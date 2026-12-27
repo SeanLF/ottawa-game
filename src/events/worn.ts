@@ -7,7 +7,6 @@ import { WORN } from "./mass/look.ts";
 import { BACK, cap, cape, foam, HEAD, headOf, type Shape, sizeOf } from "./mass/shapes.ts";
 
 const MOST = 110;
-/** Caps, foam hats and flags over the shoulders of our own people: three draws for all of them, each piece hung on the joint that carries it. */
 export const worn = async (scene: THREE.Object3D, folk: Company) => {
   const cloth = ({ at, up, rest, index }: Shape, name: string, colour: string): THREE.InstancedMesh => {
     const geometry = new THREE.BufferGeometry()

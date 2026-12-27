@@ -1,11 +1,8 @@
 import type { Bird, Fear, Flock, Habits, Him, Passer } from "./flock.ts";
 
-/** What he rides, as a goose sees it: something that tips over, something of steel, or another animal. */
 export type Mount = false | "light" | "heavy" | "horse";
-/** What one peck does. Kinds of the event `pecked` are the first three. */
 export type Bite = "peck" | "three in a row" | "off the ride" | "paint" | "hiss";
 export type Told = (what: "honk" | "up" | "chased" | "scares" | Bite, x: number, y: number, at?: Passer) => void;
-/** Who is angry and at whom: at him, or at somebody of the crowd. `stays`: how long he has not gone away. `last`: when one of them pecked. */
 export interface Angry {
   who: Bird[];
   at: Passer | null;
@@ -25,7 +22,6 @@ export const mountOf = (
   { light, horse }: { light: readonly string[]; horse: readonly string[] },
 ): Mount =>
   !ride ? false : ride === true ? "heavy" : light.includes(ride) ? "light" : horse.includes(ride) ? "horse" : "heavy";
-/** Steel and a horse feel nothing. On foot every third peck without a pause is one of three in a row, and from a bike with some speed on he falls. */
 export const biteOf = (
   { throws }: Chase["peck"],
   { rides, speed }: Pick<Him, "rides" | "speed">,
@@ -40,12 +36,9 @@ export const biteOf = (
         : pecks % 3 === 0
           ? "three in a row"
           : "peck";
-/** How far into its peck a bird is, from 1 when the neck darts out to 0 when it is back. */
 export const darts = ({ bit }: Pick<Bird, "bit">, t: number): number => Math.max(0, 1 - (t - bit) / DARTS);
-/** How fast she comes: she runs with open wings and only slows down before his feet. */
 export const charge = ({ hiss, charge: runs }: Habits["pace"], far: number, stops: number): number =>
   far > stops ? Math.min(runs, hiss + (far - stops) * 12) : 0;
-/** She runs to where a rider will be, not to where he is. */
 export const meets = (
   b: Pick<Bird, "x" | "y">,
   { x, y, vx = 0, vy = 0 }: { x: number; y: number; vx?: number; vy?: number },
@@ -66,7 +59,6 @@ const calms = (f: Flock, chase: Chase, t: number): void => {
   f.close = 0;
   f.rests = t + chase.rests * (f.cold ? chase.cold : 1);
 };
-/** Whether one of them has had enough, whom she goes for, who helps her, and when she pecks. */
 export const rages = (
   g: Habits,
   f: Flock,

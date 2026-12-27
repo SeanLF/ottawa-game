@@ -44,7 +44,6 @@ const say = (id: string, later: number): void => {
     line = speaks(line, id, seconds() + later + long + gap);
   });
 };
-/** Asks until the recording is there and nobody else speaks; what never comes is let go. */
 const looks = (): void => {
   const now = seconds(),
     id = next(line, now);
@@ -59,11 +58,8 @@ const looks = (): void => {
     timer = 0;
   }
 };
-/** Whether there is a recording of it. */
 export const recorded = (id: string): boolean => choice(id) !== null;
-/** How long it takes to read it out, in seconds; 0 without a recording. */
 export const lasts = (id: string): number => choice(id)?.lasts ?? 0;
-/** Reads an achievement out as soon as it is its turn. */
 export const tells = (id: string): void => {
   const picked = choice(id);
   if (!picked) return;
@@ -74,17 +70,14 @@ export const tells = (id: string): void => {
     timer = window.setInterval(looks, LOOKS);
   }
 };
-/** Fetches it, for an achievement that still waits for a calm moment. */
 export const readies = (id: string): void => {
   const picked = choice(id);
   if (picked) bring([picked.clip]);
 };
-/** Its card has gone, so nobody reads on. */
 export const stops = (id: string): void => {
   line = { waits: line.waits.filter((w) => w !== id), until: 0 };
   stop();
 };
-/** Reads it at once, because he asked for it. */
 export const again = (id: string): void => {
   line = { ...EMPTY };
   stop();

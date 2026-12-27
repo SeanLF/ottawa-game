@@ -13,7 +13,6 @@ import { sentFrom } from "../stations/stations.ts";
 import type { Ride } from "../traffic/traffic";
 import type { Site } from "./index.ts";
 
-/** Something that burns: `room` is how near a firefighter goes. */
 export interface Fire {
   of: object;
   x: number;
@@ -51,7 +50,7 @@ const LOOKS = 0.5,
   AGAIN = 2,
   REFUSES = 60,
   RISES = 2,
-  /** Whoever they have treated gets up slowly. */ HURT = 0.85,
+  HURT = 0.85,
   STANDS = 2.4,
   DOOR = 0.6,
   INSIDE = 1,
@@ -61,13 +60,12 @@ const LOOKS = 0.5,
   STEADY = 0.02,
   LESSONS = ["tackle-1", "undead-4", "paintball-1"],
   FOAM: Jet = { at: [-0.1, 1.28, 0.75], to: [0, 1.9, 7.2] };
-/** An ambulance for whoever lies hurt, a fire truck for what burns. They come out of the traffic, do their work and drive on; nobody can hurt those who help. */
 export const medics = (
   site: Site,
   of: {
-    /** Who lies there, and since when. */ hurt: () => ReadonlyMap<Person, number>;
+    hurt: () => ReadonlyMap<Person, number>;
     fires: () => readonly Fire[];
-    heals: (p: Person) => void /** One of them has set out from here. */;
+    heals: (p: Person) => void;
     called: (from: { x: number; y: number }) => void;
     officer: (p: Person) => boolean;
     crew: (model: string, own: number) => string[];
@@ -133,7 +131,6 @@ export const medics = (
     }
     return all;
   };
-  /** One on each side: whoever is called to more than one hurt person shares them out. */
   const post = (c: Call, h: Helper): ReturnType<typeof placeOf> => {
     const from = c.ride ?? h.p;
     if (c.sort === "fire") {
@@ -372,9 +369,7 @@ export const medics = (
         by: with2,
       };
     },
-    /** Those who came with it are at work beside it, so nobody sits in it. */
     empty: (ride: Ride): boolean => calls.some((c) => c.ride === ride && c.crew.length > 0),
-    /** How much of it still burns, from 1 to 0. */
     burns: (o: object): number => 1 - (out.get(o) ?? 0),
     calls,
   };

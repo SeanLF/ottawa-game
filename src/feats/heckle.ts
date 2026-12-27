@@ -5,14 +5,12 @@ export interface Heckle {
   when: When;
   says: readonly string[];
 }
-/** What the Registrar has said lately: when last, how often each row was heard, and which line of it comes next. */
 export interface Tongue {
   last: number;
   times: Readonly<Record<string, readonly number[]>>;
   next: Readonly<Record<string, number>>;
 }
 export const QUIET: Tongue = { last: -Infinity, times: {}, next: {} };
-/** At most one remark in so many seconds, or it is noise. */
 const REST = 14;
 export const heckled = (
   all: readonly Heckle[],

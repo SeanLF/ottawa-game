@@ -1,6 +1,5 @@
 import { windows } from "./rule.ts";
 
-/** Broken windows for whatever draws glass. Set `atP`, the place in the scene, and `alongP`, the way along the wall, before you ask. With no broken window near him it costs one comparison. `shatter` gives how far the glass is gone (0 or 1), how bright a crack or an edge is, and by how much this piece is tilted. */
 export const shatters = `
 uniform float uBroken; uniform vec4 uHoles[${windows.most * 3}]; vec3 atP = vec3(0.0), alongP = vec3(1.0, 0.0, 0.0);
 float tossP(float n) { return fract(sin(n * 12.9898) * 437.5453); }

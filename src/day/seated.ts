@@ -1,4 +1,3 @@
-/** A terrace table with a chair on either side; `face` as in the furniture's row, `seed` is its own number. */
 export interface Table {
   x: number;
   y: number;
@@ -19,7 +18,6 @@ const CHAIR = 0.6,
     h = Math.imul(h, 2246822519);
     return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
   };
-/** Who sits where when this share of the tables is taken. A taken table stays taken while the share grows, so nobody jumps from chair to chair; three in ten sit alone. */
 export const seated = (tables: Iterable<Table>, share: number): Seat[] =>
   [...tables].flatMap(({ x, y, face, seed }) =>
     own(seed, Math.round(x)) >= share

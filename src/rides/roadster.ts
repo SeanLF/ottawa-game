@@ -19,7 +19,6 @@ const WHITE = 0xffffff,
   ALLOY = 0xa9afb0,
   SPOKES = 36,
   SIDES = [-1, 1];
-/** How far it leans on its side stand, in radians. */
 export const LEANT = 0.17;
 const pipe = (at: readonly Three[], r: number, tone: number, bits = 28) =>
   tinted(
@@ -37,7 +36,6 @@ const pipe = (at: readonly Three[], r: number, tone: number, bits = 28) =>
   );
 const disc = (x: number, y: number, z: number, r: number, wide: number, tone: number, bits = 28) =>
   tinted(new THREE.CylinderGeometry(r, r, wide, bits).rotateX(Math.PI / 2).translate(x, y, z), tone);
-/** A strip of sheet round a wheel, from one angle to another, counted from ahead and over the top. */
 const guard = (
   x: number,
   y: number,
@@ -70,7 +68,6 @@ const guard = (
   g.computeVertexNormals();
   return tinted(g, tone);
 };
-/** Around its axle: tyre, rim, hub with its drum, and steel spokes that cross. */
 export const wheel = (tyre: number): { dull: THREE.BufferGeometry; bright: THREE.BufferGeometry } => {
   const rim = R - tyre * 1.75,
     spokes = Array.from({ length: SPOKES }, (_, k) => {
@@ -105,7 +102,6 @@ export const wheel = (tyre: number): { dull: THREE.BufferGeometry; bright: THREE
     ]),
   };
 };
-/** Two upright cylinders with cooling fins, a crankcase, and two pipes that sweep down and back. */
 export const engine = (): { dull: THREE.BufferGeometry[]; bright: THREE.BufferGeometry[] } => {
   const tilt = (g: THREE.BufferGeometry) => g.rotateZ(-0.06).translate(0.045, 0.5, 0),
     dull = [
@@ -164,7 +160,6 @@ export const engine = (): { dull: THREE.BufferGeometry[]; bright: THREE.BufferGe
   }
   return { dull, bright };
 };
-/** The bare frame with its side stand folded back, or down on the ground when it leans on it. */
 export const frame = (parked = false): { dull: THREE.BufferGeometry[]; bright: THREE.BufferGeometry[] } => {
   const down: Three = [0.3, 0.3, 0],
     dull: THREE.BufferGeometry[] = [
@@ -221,7 +216,6 @@ export const frame = (parked = false): { dull: THREE.BufferGeometry[]; bright: T
   );
   return { dull, bright };
 };
-/** What is painted, in white: the paint is laid over it. */
 export const coat = (): THREE.BufferGeometry =>
   mergeGeometries([
     hull(
@@ -275,7 +269,6 @@ export const seat = (): THREE.BufferGeometry =>
       ),
     ),
   ]);
-/** What turns with the bar, seen from the head of the frame: fork, front guard, lamp, clocks, bar and mirrors. */
 export const steered = (): { dull: THREE.BufferGeometry[]; bright: THREE.BufferGeometry[] } => {
   const dull: THREE.BufferGeometry[] = [],
     bright: THREE.BufferGeometry[] = [],

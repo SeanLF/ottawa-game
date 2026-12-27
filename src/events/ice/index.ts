@@ -8,7 +8,7 @@ import { plinthOf, SNOW } from "./plinths";
 export interface Carved {
   name: string;
   x: number;
-  y: number /** Where its foot is. */;
+  y: number;
   z: number;
   turn: number;
 }
@@ -42,7 +42,6 @@ const plain = (o: THREE.Object3D): THREE.BufferGeometry => {
     .setAttribute("_deep", new THREE.BufferAttribute(deep, 1))
     .setIndex(from.index);
 };
-/** All ice carvings in two draws, the nearest ones in their fine shape, and the light they throw on their snow. */
 export const carvings = async (scene: THREE.Object3D) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     [{ scene: made }, { scene: snow }] = await Promise.all([FILE, BLOCK].map((f) => loader.loadAsync(f))),

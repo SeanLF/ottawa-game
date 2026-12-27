@@ -1,6 +1,5 @@
 import table from "./tricks.json" with { type: "json" };
 
-/** The ride that he has fallen off: it slides on a little, lies on its side, and comes back to him while he gets up. */
 export interface Lost {
   ride: string;
   x: number;
@@ -8,7 +7,7 @@ export interface Lost {
   z: number;
   face: number;
   vx: number;
-  vy: number /** How far it is over, in radians. */;
+  vy: number;
   roll: number;
   to: number;
   from: { x: number; y: number; roll: number } | null;
@@ -26,7 +25,6 @@ export const lost = (
   at: { x: number; y: number; z: number; face: number; vx: number; vy: number },
   side: 1 | -1,
 ): Lost => ({ ride, ...at, roll: 0, to: (lies[ride] ?? 0) * side, from: null });
-/** A moment later. `gets` is how far he is on his feet again, and `him` where he stands. */
 export const slides = (
   l: Lost,
   gets: number,

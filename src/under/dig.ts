@@ -1,7 +1,6 @@
 import { cellOf } from "../core/cells.ts";
 import { facet, type Spot } from "../bridge/drape.ts";
 
-/** One underpass of the map, as the city server gives it: floor, roof and walls, the portals, and its tunnels. */
 export interface Sheet {
   v: number[];
   t: number[];
@@ -18,7 +17,6 @@ export interface Passage {
   gates: number[][];
   ways: number[][];
 }
-/** All underpasses, and the openings of the ground by block, those under deep stairs too. */
 export interface Dug {
   passages: Passage[];
   ground: Record<string, Opening>;
@@ -28,7 +26,6 @@ const CELL = 4,
   SIDE = 1e-6,
   ALONG = 0.9,
   NEAR = 1.5;
-/** Finds the height of a sheet of triangles at a spot, or null beside it. */
 export const lookup = (sheets: Sheet[]): Lookup => {
   const cells = new Map<number, number[][]>();
   for (const { v, t } of sheets)
@@ -53,7 +50,6 @@ export const lookup = (sheets: Sheet[]): Lookup => {
     return null;
   };
 };
-/** Tells whether a piece of a path is the path of a tunnel and not one that crosses above it. */
 export const follows = (ways: number[][], a: Spot, b: Spot): boolean => {
   const x = (a[0] + b[0]) / 2,
     y = (a[1] + b[1]) / 2,
@@ -73,7 +69,6 @@ export const follows = (ways: number[][], a: Spot, b: Spot): boolean => {
     return false;
   });
 };
-/** The ground mesh of a block with its opening: the triangles that stay, then the rest of those that were cut. */
 export const cut = (index: ArrayLike<number>, vertices: number, { gone, left }: Opening): number[] => {
   const out: number[] = [],
     lost = new Set(gone);
@@ -81,7 +76,6 @@ export const cut = (index: ArrayLike<number>, vertices: number, { gone, left }: 
   for (let k = 0; k < left.length / 2; k += 1) out.push(vertices + k);
   return out;
 };
-/** Gives the pieces of cut triangles the light direction of the ground they were cut from; without it they are black. */
 export const upright = (
   normal: { getComponent(k: number, c: number): number; setXYZ(k: number, x: number, y: number, z: number): unknown },
   n: number,
@@ -97,7 +91,6 @@ export const upright = (
 const PIECE = 0.2,
   OVER = 0.3,
   HOLD = 1;
-/** The walls of an open ramp leave a gap where a stair comes down through them: the city only knew the ramp. A stair that passes above the wall does not open it. The door of a hall opens the wall of a passage in the same way. */
 export const parted = (
   runs: [kind: number, nodes: number[]][],
   step: (x: number, y: number) => number | null,

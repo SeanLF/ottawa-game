@@ -2,7 +2,6 @@ import { sounds, type Way } from "../games/sounds.ts";
 import { recorded } from "../sound/recorded.ts";
 
 const AWAY = 140;
-/** What is heard in a chase: the whistle with a pea in it, hooves on stone, and the shout of whoever lost his ride. What is not recorded yet, or not loaded yet, is made. */
 export const whistle = () => {
   const own = sounds(),
     { play, out, rush, tone, voice, stop } = own,
@@ -43,7 +42,6 @@ export const whistle = () => {
       blow(way, 0.22);
       blow(way, 0.6, 0.3);
     },
-    /** Somebody else's pistol: a crack, a low push, and the street that answers. */
     shot: (way: Way): void =>
       kept.say(way.far > AWAY ? "shot away" : "pistol far", way, {
         made: (c) => {
@@ -53,7 +51,6 @@ export const whistle = () => {
           rush(c, 0.4, 0.5, 1700, 240, near, 0.05);
         },
       }),
-    /** Metal on something hard; when it is hard enough, glass too. */
     crash: (much: number): void => {
       kept.say(much > 0.75 ? "wreck" : much > 0.35 ? "crash" : "dent", undefined, {
         much: 0.5 + much * 0.5,
@@ -68,15 +65,12 @@ export const whistle = () => {
       });
       if (much > 0.5) kept.say("glass", undefined, { much, after: 0.07 });
     },
-    /** Something heavy meets somebody. */
     thud: (): void =>
       play((c) => {
         tone(c, 0.9, 0.16, 105, 42, "sine");
         rush(c, 0.5, 0.09, 700, 160);
       }),
-    /** A driver who has just seen him. */
     horn: (way: Way): void => kept.say("horn", way),
-    /** It hits him. */
     hurt: (): void =>
       play((c) => {
         tone(c, 0.9, 0.2, 120, 40, "sine");
@@ -96,7 +90,6 @@ export const whistle = () => {
         });
     },
     whinny: (way: Way): void => kept.say("whinny", way),
-    /** The breath of whoever lost his ride; made, it is a "Hey!", and once more, longer. */
     shout: (way: Way, high: boolean): void =>
       kept.say(high ? "gasp woman" : "gasp man", way, {
         made: (c) => {

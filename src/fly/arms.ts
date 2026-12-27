@@ -16,13 +16,12 @@ const ONLY: Act = [0, 1, 0, 0],
   PUSHES = 0.0045,
   MOST = 0.6,
   BENDS = 0.03,
-  /** How far his knees bend while he falls flat. */ BOWS = 1.05,
+  BOWS = 1.05,
   SIDES = [
     ["l", 1],
     ["r", -1],
   ] as const,
   SPINE = ["spine_01", "spine_02", "spine_03", "spine_04", "spine_05"];
-/** Nothing but himself. The stances are mixed by speed, climb, brake and stage; the legs and the loose arm hang behind on springs. */
 export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch(
     "/models/folk/me-stances-3.json",
@@ -133,7 +132,6 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     }
     before.copy(now);
     was.copy(v);
-    /** What hangs stays behind: against the turn of the body, and against the push along his chest or his side. */
     goal
       .set(pushed.z * PUSHES - turned.x * DRAGS, -turned.y * DRAGS, -pushed.x * PUSHES - turned.z * DRAGS)
       .clampLength(0, planted ? 0 : MOST);
@@ -203,7 +201,6 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     hangs += (Number(!planted) - hangs) * ease(12);
     all.scale.setScalar(p.sees ? 1 + (nearer(him.lift) - 1) * hangs : 1);
     if (p.sees) {
-      /** His eyes are where the camera is. On the ground his feet stay down, whatever the height of the camera. */
       all.updateWorldMatrix(false, true);
       eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(me.whole.matrixWorld).sub(p.sees);
       all.position.x -= eye.x;

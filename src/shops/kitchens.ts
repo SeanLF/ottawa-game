@@ -1,13 +1,10 @@
 // @ts-nocheck
-/** Which kitchen each place of the map has: node src/shops/kitchens.ts <folder with shops2.json and ov_place.geojson>. The places are Overture's; menus.json says which of its categories cook what. */
 import { readFileSync, writeFileSync } from "node:fs";
 
 const [from] = process.argv.slice(2),
   read = (path) => JSON.parse(readFileSync(path, "utf8")),
   { kitchens } = read("src/shops/menus.json");
-/** Places that the map calls food and that are none. */
 const never = ["Hopewell Eating Disorders", "Libyan Embassy", "Canadian Intergovernmental"];
-/** Places whose name says something else than what the map says they cook: they get no menu before there is one that fits. */
 const others = /grocery|market|sweet|convenience/i,
   doubtful = [
     "Al Pacino",
@@ -21,7 +18,6 @@ const others = /grocery|market|sweet|convenience/i,
     "steak & sushi",
     "Uncle Tetsu's Japanese Cheesecake",
   ];
-/** Places in the Rideau Centre, and others of which the map does not say what they cook. */
 const also = Object.fromEntries(
   Object.entries({
     japanese: ["Umi Sushi & Teriyaki"],

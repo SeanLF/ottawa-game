@@ -7,13 +7,12 @@ export interface Frame {
   rest: number[];
 }
 const UP = new Vector3(0, 1, 0),
-  /** How far his chest turns to the side he looks, how much of the turn of the recorded chest comes on top, how far both may go before his left hand has to let go, and how far his head goes on from there, in radians. */ LEANS = 0.75,
+  LEANS = 0.75,
   SWINGS = 0.6,
   MOST = 0.95,
   GLANCE = 0.9;
 const clamp = (v: number, most: number): number => Math.max(-most, Math.min(most, v)),
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/** On a ride with something to swing: his chest turns to the side he looks, his right arm swings as it was recorded, and his left hand stays where the ride has it. */
 export const astride = ({ bones, above, rest: flat }: Frame) => {
   const n = bones.length,
     of = (name: string): number => bones.indexOf(name),
@@ -47,7 +46,6 @@ export const astride = ({ bones, above, rest: flat }: Frame) => {
   const below = (k: number): void => {
     at[k].copy(gaps[k]).applyQuaternion(turns[above[k]]).add(at[above[k]]);
   };
-  /** `cells` are his bones, twelve numbers each, and are written over. `row` gives a bone of the recorded swing, `look` is where he looks in the space of his figure, and `moved` takes the space of the recording to where his chest is now. */
   return (cells: Float32Array, row: (bone: number, into: Matrix4) => Matrix4, look: Vector3, moved: Matrix4): void => {
     for (let k = 0; k < n; k += 1) {
       const c = cells.subarray(k * 12, k * 12 + 12);

@@ -3,25 +3,24 @@ import type { Piece, Put } from "./furnish.ts";
 import { on, type Plate, type Point, type Room, type Segment } from "./plan.ts";
 import type { Tint } from "./shell.ts";
 
-/** One department: what lies on its floor, stands along its walls, and small plans of its blocks, one letter for each thing. The first row of a plan is the one that one sees first. */
 interface Department {
   name: string;
   share: number;
   floor: ["wood" | "tile" | "carpet", Tint];
   wall: string[];
   plans: string[][];
-  cell?: number /** Its lower ceiling: plain, with timber slats, or none where the roof is glass. */;
+  cell?: number;
   field?: string;
 }
 interface Thing {
-  id: string /** What stands on it or at its back: to its left, before it, and turned. */;
+  id: string;
   with?: [id: string, left: number, ahead: number, turn: number][];
   up?: number;
 }
 export interface Block {
   own: Department;
-  at: Point /** The way its first row looks. */;
-  turn: number /** The first block of a department has its till and its name. */;
+  at: Point;
+  turn: number;
   first: boolean;
   plan: string[];
   plates: Plate[];
@@ -48,7 +47,6 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
   return Math.hypot(x - ax - dx * u, y - ay - dy * u);
 };
 const middle = ([ax, ay, bx, by]: Segment): Point => [(ax + bx) / 2, (ay + by) / 2];
-/** The tiles of a block that lie wholly in the shop, and the edges between them and the rest, each with the way out. */
 const tiled = (r: Room, [x, y]: Point, turn: number): Pick<Block, "plates" | "edges"> => {
   const n = Math.round(SIZE / CELL),
     c = Math.cos(turn),
@@ -86,7 +84,6 @@ const tiled = (r: Room, [x, y]: Point, turn: number): Pick<Block, "plates" | "ed
     }
   return { plates, edges };
 };
-/** The direction in which most of the walls of a room run. */
 const along = (walls: readonly Segment[]): number => {
   const all = walls.map(([ax, ay, bx, by]) => ({
       a: ((Math.atan2(by - ay, bx - ax) % EVEN) + EVEN) % EVEN,
@@ -176,16 +173,13 @@ const lay = (r: Room): Block[] => {
   });
   return out;
 };
-/** The blocks of a large shop with its departments: the first ones are nearest to the door. A small shop has none. */
 export const blocks = (r: Room): Block[] => {
   const had = known.get(r) ?? lay(r);
   known.set(r, had);
   return had;
 };
-/** The department whose block is nearest to a place. */
 export const nearest = (all: readonly Block[], x: number, y: number): Block =>
   all.reduce((a, b) => (Math.hypot(b.at[0] - x, b.at[1] - y) < Math.hypot(a.at[0] - x, a.at[1] - y) ? b : a));
-/** Whether a thing half so wide has room there: clear of the walls, the windows and the doors. */
 const roomy =
   (r: Room, gates: readonly Point[]) =>
   (x: number, y: number, half: number): boolean =>
@@ -194,7 +188,6 @@ const roomy =
     r.glass.every((w) => near(w, x, y) > half + WINDOW) &&
     (!r.door || near(r.door, x, y) > half + DOOR) &&
     gates.every((g) => Math.hypot(g[0] - x, g[1] - y) > half + STREET);
-/** One column at a corner of every block. */
 export const columns = (r: Room, gates: readonly Point[]): { x: number; y: number; turn: number }[] => {
   const free = roomy(r, gates);
   return r.once
@@ -208,7 +201,6 @@ export const columns = (r: Room, gates: readonly Point[]): { x: number; y: numbe
         })
         .filter(({ x, y }) => free(x, y, COLUMN));
 };
-/** Everything that stands in the blocks of a shop, clear of the walls, the windows, the doors and of what is there already. `stage`: what the seats look at. */
 export const stock = function* (
   r: Room,
   z: number,

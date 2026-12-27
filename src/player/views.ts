@@ -11,7 +11,7 @@ import type { Player } from "./player";
 const FADE = "opacity 0.25s",
   LOOK = 300,
   TIMES = 5,
-  /** Metres a second at which one can step out. */ STILL = 1.5;
+  STILL = 1.5;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
   let before: State["camera"] = "eyes",
@@ -26,7 +26,6 @@ export const views = (player: Player): void => {
     }
   };
   const back = () => world.set({ camera: before === "photo" ? "eyes" : before });
-  /** On a ride, in the air and for a dance or a cartwheel the shoulder view is lent to him; what he chose himself comes back after it. */
   const lends = (): void => {
     const { ride, camera } = world.get(),
       out = ride !== "walk" || sky.up || sky.asks === "up" || emotes.outside();
@@ -44,7 +43,6 @@ export const views = (player: Player): void => {
   if (world.get().camera === "photo") world.set({ camera: "eyes" });
   emotes.heard(lends);
   if (world.get().ride !== "walk" && owned(world.get().ride)) last = world.get().ride;
-  /** The photo camera lies on the wheel, so this only steps in and out of his eyes. */
   input.on("view", () => {
     const { camera } = world.get();
     if (camera === "photo") back();
@@ -53,7 +51,6 @@ export const views = (player: Player): void => {
   input.on("board", () => {
     if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" });
   });
-  /** Out of anything with a motor once it stands, with the button that also took it. */
   input.on("leave", () => {
     const { ride, camera } = world.get();
     if (ride === "walk" || camera === "photo" || rows[ride].draw !== "motor" || player.pose().speed > STILL)
@@ -88,7 +85,6 @@ export const views = (player: Player): void => {
     }
     const now = player.onIce(),
       { ride, camera } = world.get();
-    /** Said again while he stands on the ice in his boots, for the first time may lie behind the loading screen. */
     if (
       now &&
       ride === "walk" &&

@@ -111,42 +111,42 @@ interface Mind {
   nears: Nearing | null;
   shut: number;
   inside: number;
-  duck: number /** Which sort it is. */;
-  sort: string /** It comes for him, not for whoever is nearest. */;
-  his: boolean /** It hurries until then. */;
+  duck: number;
+  sort: string;
+  his: boolean;
   quick: number;
-  cries: number /** It was sent as one of the wave. */;
-  sent: boolean /** Taken away where nobody looks. */;
-  left: boolean /** How it walks. */;
-  walk: Act /** How hard its legs were hit in all. */;
-  legs: number /** Since when it lies and can only crawl. */;
+  cries: number;
+  sent: boolean;
+  left: boolean;
+  walk: Act;
+  legs: number;
   sank: number;
-  jerk: Act /** Metres a second it is pushed back by a hit, for a moment. */;
+  jerk: Act;
   kick: Spot;
-  fall: Fall /** Which way it turns as it falls. */;
-  turns: number /** He put down the one that was after this person. */;
+  fall: Fall;
+  turns: number;
   saved: boolean;
 }
 interface Target extends Body {
   b: Being;
 }
 const SMALL = 0.82,
-  /** The dot of a gift on the map, and how long the line about it stays. */ GIFT = "#2f9e63",
+  GIFT = "#2f9e63",
   FOUND = 2.2,
   LOW = 0.45,
-  /** How long it goes to one side once it is stuck, counted as `stuck`. */ ROUNDS = 1.25,
-  /** Magazines he carries for each gun, and how often one of them leaves something once he runs short. */ SPARE = 5,
+  ROUNDS = 1.25,
+  SPARE = 5,
   LOWGIVES = 0.5,
-  /** The least of the sight that anybody has, and how many run because others run. */ EYES = 0.7,
+  EYES = 0.7,
   FOLLOWS = 0.9,
-  /** Seconds until it looks again for a street outside. */ ASKS = 3,
-  /** Larger than this, no hit in the legs or shove moves it. */ HEAVY = 1.15,
-  /** What a hit in the leg counts for the rest of it. */ LIMB = 0.5,
+  ASKS = 3,
+  HEAVY = 1.15,
+  LIMB = 0.5,
   KICKS = 3.2,
   KICK_ENDS = 9,
   TOPPLES = 0.4,
-  /** Metres ahead of its feet it lies once it has fallen on its face. */ SPRAWLS = 0.72,
-  /** So much faster than recorded a walk may be played. */ BEATS = 1.6,
+  SPRAWLS = 0.72,
+  BEATS = 1.6,
   TELLS = 5,
   SCREAMS = 3,
   DOORSTEP = 1.5,
@@ -159,9 +159,9 @@ const SMALL = 0.82,
   CLOSE = 0.8,
   FROZEN = 1.05,
   SAFE = 2.4,
-  /** So near, an arrow tells him of one that he does not see. */ WARNS = 11,
+  WARNS = 11,
   HALF = 0.7,
-  /** Without a bite for so long, he gets a heart back. */ MENDS = 9,
+  MENDS = 9,
   HELLO = 9,
   SAYS = 5,
   STEP_BACK = 6,
@@ -169,7 +169,7 @@ const SMALL = 0.82,
   FALLS = 1,
   LAST = 1.4,
   HURRY = 1.5,
-  /** So long the first one hurries and wants nobody but him. */ SETS_OUT = 10,
+  SETS_OUT = 10,
   SURE = 1.1,
   DRAWN = 4,
   CRIES = 9,
@@ -191,7 +191,7 @@ const address = new URLSearchParams(location.search),
   quietly = address.has("still");
 const isDog = (b: Being): b is Dog => "breed" in b;
 export const start: Module["start"] = async (stage, row) => {
-  plagued(); // here, while the game begins, and not when the first of them comes round a corner
+  plagued();
   const rules = numbers.parse(row.numbers),
     who = kinds.parse(row.kinds),
     sorts: Record<string, Sort> = row.sorts ?? {},
@@ -204,7 +204,6 @@ export const start: Module["start"] = async (stage, row) => {
   await Promise.all([crowd.learn("undead-4"), crowd.learn("undead-5")]);
   const first = quietly && address.get("zombieWave") === "3" ? 2 : 0;
 
-  /** The street where it goes on while he stands beside the Tomb. */
   let exit: Place | null = null,
     asked = -9;
   let supply: Place | null = null,
@@ -241,7 +240,6 @@ export const start: Module["start"] = async (stage, row) => {
     let left = lot * all.reduce((a, [, n]) => a + n, 0);
     return (all.find(([, n]) => (left -= n) < 0) ?? all[0])[0] as Act;
   };
-  /** What lies about for him, what the wave has brought so far, and what he found last. */
   const mark = stage.view && marker(stage.view.scene, "#246647", false);
   const lies = stage.view && tins(stage.view.scene, rules.stays),
     wins = { downs: 0, heads: 0, saved: 0 },
@@ -490,7 +488,6 @@ export const start: Module["start"] = async (stage, row) => {
       spare: SPARE,
       wild: true,
     });
-  /** No rounds left but these many magazines. */
   const dryNow = (magazines = 0): boolean => {
     const s = gun?.state();
     return (
@@ -501,19 +498,16 @@ export const start: Module["start"] = async (stage, row) => {
       (magazines ? s.spare <= (s.rounds ?? 0) * magazines : s.spare + (s.rounds ?? 0) === 0)
     );
   };
-  /** The last magazine has begun. */
   const lowNow = (): boolean => {
     const s = gun?.state(),
       row = s && gun?.left()[s.id];
     return !!row && row[0] <= row[1];
   };
-  /** What he chose on the wheel; with empty hands he would be lost here. */
   const weapon = (): ArmId => {
     const id = see("hand");
     return isArm(id) ? id : armOf("pistol", world.get().style, "zombies", chosen().age);
   };
   gun?.fetch(weapon());
-  /** A shot or a scream: whoever hears it leaves what it was after and comes for him, faster for a while. */
   const draws = (x: number, y: number, far: number, t: number): void => {
     for (const b of undead) {
       const m = mindOf(b);
@@ -523,7 +517,6 @@ export const start: Module["start"] = async (stage, row) => {
       }
     }
   };
-  /** A child has none. */
   let pocket = isYoung(chosen().age) ? 0 : grenades.starts;
   const carries = (more: number): void => {
     if (!isYoung(chosen().age)) pocket = Math.min(grenades.holds, pocket + more);
@@ -538,7 +531,6 @@ export const start: Module["start"] = async (stage, row) => {
         const t = uni.uT.value,
           wall = stage.view?.wall ?? (() => false),
           near = (b: Spot): number => Math.hypot(b.x - at.x, b.y - at.y);
-        /** The well only throw themselves down: in a street full of people nobody could use it otherwise. */
         for (const b of undead) {
           const far = near(b),
             push = solemn(b) || hidden(at, b, wall) ? 0 : felt(far);
@@ -632,10 +624,7 @@ export const start: Module["start"] = async (stage, row) => {
       m.prey = null;
       const you = stage.player();
       if (you && hunted("player")) {
-        /* Low down he seems farther away to them, unless one is after him already. */ const far = tempts(
-          Math.hypot(you.x - b.x, you.y - b.y) / crouched().seen,
-          m.his,
-        );
+        const far = tempts(Math.hypot(you.x - b.x, you.y - b.y) / crouched().seen, m.his);
         if (far < best) {
           best = far;
           m.prey = "player";
@@ -927,7 +916,6 @@ export const start: Module["start"] = async (stage, row) => {
     hits: hit(),
     run: run.best,
   });
-  /** His best is kept after every wave, for he may leave without being caught. */
   const keeps = (t: number): void => {
     if (!quietly) best.keep(better(best.read(), now(t)));
   };
@@ -958,7 +946,6 @@ export const start: Module["start"] = async (stage, row) => {
   };
   let short = -99,
     wasShort = false;
-  /** He hears of it once, when the last magazine begins, and again after a box ran out. */
   const lineOf = (t: number): string => {
     if (over) return "";
     if (t - wrong < TELLS) return "You shot a passer-by. People are running from you.";

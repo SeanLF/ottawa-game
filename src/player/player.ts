@@ -135,24 +135,23 @@ interface Trip {
   look0: number;
   tilt0: number;
   face: number | null;
-  then: (() => void) | null /** Through a wall: his own steps do not end it. */;
+  then: (() => void) | null;
   firm?: true;
   z0?: number;
   z1?: number;
   rush?: Rush;
 }
-/** He sits, or is on his way down or up between where he stood and the seat; `t` runs from 0 to 1 and back. */
 interface Rest {
   seat: Seat;
   x: number;
-  y: number /** The ground where he stood or will stand, and the floor under his feet now. */;
+  y: number;
   ground: number;
   low: number;
   t: number;
   long: number;
   up: boolean;
   turned: number;
-  way: Way /** He has let go of the stick since he got on a car. */;
+  way: Way;
   free: boolean;
 }
 interface More {
@@ -164,19 +163,13 @@ interface More {
 }
 interface Ways {
   blocks: Map<string, Block>;
-  land: Terrain /** The height at which a thing at a place stands, of which nobody knows more. */;
+  land: Terrain;
   foots: (x: number, y: number) => number | null;
-  camera: THREE.PerspectiveCamera /** The house at a place, or the nearest one to it. */;
+  camera: THREE.PerspectiveCamera;
   mall: (x?: number, y?: number) => Inside | null;
-  rides: () => Iterable<Box> /** What one of them is. */;
-  named: (
-    box: Box,
-  ) => string /** He pushes against one of them, this far. It goes its part of the way, and the answer is his, 0 to 1. */;
-  yields: (
-    box: Box,
-    dx: number,
-    dy: number,
-  ) => number /** His car crashes into something at this spot, `n` being the way from it to him: what the blow does to him. Null when they only lean on each other. */;
+  rides: () => Iterable<Box>;
+  named: (box: Box) => string;
+  yields: (box: Box, dx: number, dy: number) => number;
   clashes?: (
     box: Box,
     him: { vx: number; vy: number; face: number; spin: number },
@@ -205,26 +198,24 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"),
   steady = (): boolean => calm.matches,
   LEVEL = { up: 0, left: 0 },
   SURE: readonly [number, number] = [0, 0];
-/** A trigger pulled this far is full throttle, without the run button. */
 const GIVEN = 90,
   SAYS = 4200,
-  /** Without an engine the nose goes down at least so far. */ SAGS = -0.2,
-  /** So fast his eyes come round to the way his body looks when he gets up, and so much of the way his head hangs they show. */ COMES =
-    { soon: 3, most: 1.8, after: 0.4 },
+  SAGS = -0.2,
+  COMES = { soon: 3, most: 1.8, after: 0.4 },
   HEADS = {
     nods: 0.8,
     leans: 0.4,
     soon: 9,
-    /** Lower than this the picture would cut through the ground. */ low: 0.24,
+    low: 0.24,
   },
-  /** On a motorcycle a press shorter than this is a hop, this high, and a longer one the hand brake. */ TAP = 0.25,
+  TAP = 0.25,
   TAPPED = 0.3,
-  /** So much of his speed turns him over when he falls off by himself. */ TRIPS = 0.18,
-  /** So much faster he may still go up for a trick, in m/s. */ SPRINGS = 1.5,
-  /** So far over his chest is what the view follows when he is thrown. */ OVER = 0.3,
-  /** So near the Hill or the War Memorial nothing blows up. */ HUSH = 250,
-  /** So far before the wall it burns. */ OFF = 2,
-  /** Closer than this the camera is in the cockpit. */ CABIN = 1.5,
+  TRIPS = 0.18,
+  SPRINGS = 1.5,
+  OVER = 0.3,
+  HUSH = 250,
+  OFF = 2,
+  CABIN = 1.5,
   NOSE = 0.35,
   STEP_DOGS = 0.4,
   STEP_UP = 0.35,
@@ -270,14 +261,12 @@ const GIVEN = 90,
   AIRS = { ...rows.walk, gain: 1.5, ease: 0.2 },
   SKY = { back: 5.5, up: 0.8, feels: 0.9 },
   HANGS = { back: 13, up: 3, feels: 0.2 },
-  /** The red of the small plane from the wheel, see coats.ts. */ RED = 0.2,
-  /** How fast he pushes off, and how far under the wing he starts. */ PUSHED = 6,
+  RED = 0.2,
+  PUSHED = 6,
   BELOW = 2,
-  /** With so much damage the afterburner is gone. */ LAME = 0.3,
+  LAME = 0.3,
   LENS = { ...rows.walk, gain: 2.2, ease: 3 };
-/** How high his eyes are at his age. */
 const brow = (): number => EYES * years().size;
-/** The small red plane from the wheel, which stands on no apron. */
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
 export const player = ({
@@ -305,11 +294,10 @@ export const player = ({
     near: number[] = [],
     sides: Edges = {};
   const springs = knees();
-  /** A long fall, how deep it was, and when he was told the key. */
   let drop: Drop | null = null,
     fell = 0,
     told = -Infinity,
-    /** He has been told in this flight that he can jump. */ knows = false;
+    knows = false;
   let behind: Far = { far: 1, owed: 0, eyes: false };
   let trip: Trip | null = null,
     eye: number | null = null,
@@ -337,26 +325,21 @@ export const player = ({
     folk: { x: number; y: number; z?: number }[] = [];
   let touches: Contact[] = [],
     against: Held[] = [];
-  /** He holds himself up in the air. Else what is over the ground falls. */
   let aloft = me.lift > 0;
-  /** High enough for what he flies on, and on it until he lands. */
-  /** How far his hand has wandered off where he aims, after some drinks. */
   const wavers = { side: 0, up: 0 };
   const heads = { nods: 0, leans: 0 };
   let flying = false,
     rises: number | null = null,
     rise = 0,
-    /** Up or down under the balloon, in m/s. */ heat = 0,
+    heat = 0,
     crashed = -Infinity,
     fling: Tumble | null = null,
     bound = false,
-    /** What he fell off with a trick, until he is on his feet again. */ spilt: Lost | null = null,
-    /** The stick that chose a trick turns nothing until he lets go of it. */ mute = false,
-    /** Since when the hop button is down on something with a motor, where it is the hand brake. */ taps:
-      | number
-      | null = null,
-    /** Since when he watches his plane burn. */ blown: number | null = null,
-    /** Where his ride met something so hard that he is thrown off it: the view stays there for a moment. */ smash: {
+    spilt: Lost | null = null,
+    mute = false,
+    taps: number | null = null,
+    blown: number | null = null,
+    smash: {
       t: number;
       x: number;
       y: number;
@@ -364,27 +347,24 @@ export const player = ({
       tilt: number;
       shot: Shot;
     } | null = null,
-    /** When he was last told that he may not fly there. */ warned = -Infinity;
-  /** On his own arms he crouches before he goes up, and comes down on one knee. */
+    warned = -Infinity;
   let stage: Stage | null = null,
     shoots = 0,
     soars = false,
-    /** So high a step carries him now. */ takes = NEAR,
-    /** He walks on a roof. There the roofs say where he can go: the walls below end at the eaves, and the map draws them up to the ridge. */ roofed = false,
+    takes = NEAR,
+    roofed = false,
     sank = 0,
     surge = 0,
     paced = 0;
-  /** He left the ground with his own legs, and not to fly. */
   let jumped = false,
     flew = false,
-    /** How high he is over the ice of a track that carries him. */ skated: number | null = null;
+    skated: number | null = null;
   let ace: Hands = RESTS;
   const sight = gaze();
   let rests: Rest | null = null,
     whip = idle,
     squat = UPRIGHT,
     slipping = 0;
-  /** From how far one looks at a ride from behind: a long one that he took from the street needs more than others that drive like it. */
   const shotOf = (ride: Vehicle): Shot => {
     const on = taken.now;
     return ((on?.ride === ride ? (shots.of as Partial<Record<string, string>>)[on.model] : undefined) ??
@@ -403,7 +383,6 @@ export const player = ({
     const pulls = ride === lost.ride ? eased(now, 1 + lost.kilos / weightOf(ride)) : now;
     return worn.flat ? limps(pulls) : pulls;
   };
-  /** The ride he is on now: none indoors, and none where the ground, the season or the time does not have it. Then he goes on foot until it does. */
   const riding = (): Vehicle | null => {
     const { ride } = world.get();
     return ride === "walk" ||
@@ -447,7 +426,6 @@ export const player = ({
     wrote = me.look;
     view.jump();
   };
-  /** Out of the wall he was put into. False when there was nothing to do. */
   const freed = (x: number, y: number, { face }: More): boolean => {
     if (!solid(me.x, me.y) || deckAt(me.x, me.y) !== null) return false;
     const [a, b] = clearSpot(x, y);
@@ -466,7 +444,6 @@ export const player = ({
       () => mine !== cuts || (run.settled(x, y) && !freed(x, y, more)),
     );
   };
-  /** Moves him at once, however far, for a jump behind the loading screen. He is moved out of a wall when the blocks there stand, however long that takes. */
   const put = (x: number, y: number, more: More = {}): void => {
     cuts += 1;
     place(x, y, more);
@@ -662,7 +639,6 @@ export const player = ({
     if (!down) me.indoors = null;
     go(x, y, down, more);
   };
-  /** The photo camera changes its lens, any other its place behind him. */
   const closer = (out: number): void => {
     if (left) {
       wanted = THREE.MathUtils.clamp(wanted * Math.exp(out), lens.longest, lens.widest);
@@ -673,7 +649,6 @@ export const player = ({
     behind = zooms(behind.eyes === eyes ? behind : { ...behind, owed: 0, eyes }, out);
     if (behind.eyes !== eyes) world.set({ camera: behind.eyes ? "eyes" : "shoulder" });
   };
-  /** How far he sits. On a platform he stands. */
   const sunk = ({ seat: { on }, way }: Rest): number => (on?.stands ? 0 : way.there);
   const standable = (x: number, y: number): boolean => {
     const room = indoors(),
@@ -687,7 +662,6 @@ export const player = ({
       clear(posts(x, y, 1))
     );
   };
-  /** Down on a seat, or up from it. Says whether he does it. */
   const sit = (to: Seat | null): boolean => {
     if (!to) {
       if (!rests || rests.up || (offered.within && !getsOff())) return false;
@@ -716,7 +690,6 @@ export const player = ({
     hop = 0;
     return true;
   };
-  /** Whether there is ground for him to get off to. Only behind doors can he be where there is none. */
   const getsOff = (): boolean => {
     const on = rests?.seat.on,
       was = eye;
@@ -737,7 +710,6 @@ export const player = ({
       low = room ? rests.low : surface(x, y, rests.low + 1);
     rests = { ...rests, x, y, low, ground: low, up: true };
   };
-  /** The place beside the car where he comes to the street. */
   const alight = (r: Rest, on: Aboard): void => {
     if (on.land) {
       const at = on.land();
@@ -750,7 +722,6 @@ export const player = ({
     [r.x, r.y] = alights(on, standable);
     r.ground = surface(r.x, r.y, on.road + 1);
   };
-  /** Something else happens to him: he stands before the seat at once. */
   const risen = (): void => {
     if (!rests) return;
     const {
@@ -789,7 +760,6 @@ export const player = ({
         rests.free = false;
       } else gets();
     }
-    /** Before shut doors he waits until they open. */
     const before = on?.open === false && !rests.up && rests.t < WALKS ? Math.min(rests.t, WALKS * WAITS) : rests.t;
     rests.t = Math.min(
       1,
@@ -817,16 +787,13 @@ export const player = ({
     m.vx = m.vy = fall = 0;
     if (rests.up && rests.t === 0) risen();
   };
-  /** The free height over his feet, for whoever is under something. */
   const headroom = (): number => {
     const z = (eye ?? 0) + me.lift,
       lids = indoors() ? [] : [lidAt(me.x, me.y, z), roofAt(me.x, me.y, z)];
     return Math.min(tall.under(me.x, me.y, z) + HEAD - z, ...lids.map((lid) => (lid === null ? Infinity : lid - z)));
   };
-  /** Even enough to lie on, the way he faces. */
   const level = (): boolean =>
     indoors() !== null || lying(slopes((x, y) => surface(x, y, (eye ?? 0) + me.lift + 1), me.x, me.y, m.face));
-  /** On his own feet, and on the ground: only there he crouches. A step down does not get him up. */
   const afoot = (runs = false): Afoot => ({
     may:
       !left &&
@@ -850,9 +817,7 @@ export const player = ({
     runs,
     holds: input.pushed("crouch") || input.pushed("close"),
   });
-  /** How much lower his eyes are now than on his feet. */
   const bows = (): number => (left ? 0 : dip(squat, crouched().slides, brow()));
-  /** The button for it: down, and up again; held, flat on the ground. */
   const crouches = (): boolean => {
     const was = squat;
     squat = tapped(squat, afoot(), m);
@@ -869,7 +834,6 @@ export const player = ({
     if (facts.holds && emotes.now() === null && !facts.lies)
       note({ symbol: "", says: "Too steep to lie down here" }, SAYS);
   };
-  /** What a trick goes by. The stick that looks around picks it, and the one that steers when the thumb is on the hop button; the brake counts as a push ahead, because it lifts the back wheel. */
   const stunt = (ride: Vehicle): Now => {
     const [ax, ay] = input.stick("look"),
       [bx, by] = input.stick("walk"),
@@ -887,14 +851,12 @@ export const player = ({
       happen("jumped");
     }
   };
-  /** He and what he rides leave the ground. */
   const bounds = (high: number): void => {
     if (me.lift > rest() + 0.02 || m.down) return;
     fall = Math.sqrt(2 * G * high);
     me.lift += 0.01;
     rumble("jump", 0.1, 0.25, 60);
   };
-  /** A trick went wrong: he flies on without his ride, and that one slides over the street by itself. */
   const spills = (row: Trick, ride: Vehicle): void => {
     const [keeps, up] = thrownBy(row),
       { vx: sx, vy: sy } = m;
@@ -942,11 +904,9 @@ export const player = ({
       return true;
     }
     if (squat.down && headroom() < crouch.stands) return true;
-    /** He hops at once, and because this says so the key counts as held only a quarter of a second later: then it takes him on into the air. */
     hops();
     return true;
   };
-  /** A long fall begins, with the speed that he has. */
   const plunges = (): void => {
     drop = dropped(m.vx, m.vy, fall, m.face);
     fell = me.lift;
@@ -956,7 +916,6 @@ export const player = ({
     stage = null;
     hop = shoots = heat = 0;
   };
-  /** Out of what he flies in. The plane goes on without him, and he falls beside it. */
   const bail = (): boolean => {
     const { fly } = world.get(),
       own = jet.now;
@@ -1001,15 +960,12 @@ export const player = ({
     rumble("wind", 0.7, 0.5, 260);
     return true;
   };
-  /** It hurts. A child only sits down. */
   const pains = (kind: "landing" | "crash", much: number): void => {
     if (!young()) happen("hurt", kind, much);
     else if (!riding()) small.sat ??= 0;
   };
-  /** The height of the roof that carries him, and 0 over the street. */
   const rest = (): number =>
     carries(aloft ? roof(me.x, me.y) : underfoot(roof, me.x, me.y, me.lift, takes), me.lift, takes);
-  /** Down he comes. Water takes him softly, stone does not. */
   const falls = (dt: number, base: number): void => {
     fall = Math.max(-SINK, fall - (jumped ? PULL : G) * dt);
     me.lift += fall * dt;
@@ -1017,7 +973,6 @@ export const player = ({
     me.lift = base;
     comesDown(-fall);
   };
-  /** His feet meet the ground or a roof. */
   const comesDown = (speed: number): void => {
     fall = 0;
     if (speed > 2) rumble("landing", speed / 14, speed / 8, 90);
@@ -1056,7 +1011,6 @@ export const player = ({
     aloft = me.lift > rest() + 0.5;
     then?.();
   };
-  /** Notes what a ride runs into, before the knock takes its speed. What has not been drawn yet is no contact. */
   const meets = (
     contact: (at: { x: number; y: number; vx: number; vy: number }) => Contact | null,
     ahead = 0,
@@ -1066,7 +1020,6 @@ export const player = ({
     if (c) touches.push(c);
     return c !== null;
   };
-  /** The rough map of the roofs can stop him more than a metre before the wall that is drawn, so we look a little ahead of the front wheel too. */
   const meetsWall = (): void => {
     const ride = riding(),
       tall = (eye ?? 0) + brow() + me.lift - low - bows(),
@@ -1147,7 +1100,6 @@ export const player = ({
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
       meets((at) => atPost(stems, at));
       yielding(x, y);
-      /** Two cars that crash share the blow by their weight and by where they meet. */
       const got =
         met && touch && ride && own(ride).draw === "motor"
           ? clashes?.(met, { ...was, face: m.face, spin: twist.spin }, touch.at, touch.n)
@@ -1186,11 +1138,9 @@ export const player = ({
     const ride = riding();
     return ride !== null && own(ride).floats;
   };
-  /** He gets up as he lies: brisk after a stumble, slower when a car had him and slower still when he is old. For his own eyes he comes round to where his body will look. */
   const getsUp = (f: Tumble, body: Lying, dt: number): void => {
     const age = rising(f);
     if (age === null) return;
-    /** In the water nobody gets up: what brings him ashore takes over. */
     if (!f.up && drowned(body.hips.x, body.hips.y)) {
       f.up = true;
       f.rises = 0;
@@ -1257,7 +1207,6 @@ export const player = ({
     chute.lane(x, y, eye === null ? Infinity : eye + me.lift) !== null ||
     iced(ice(x, y), deckAt(x, y), eye === null ? null : eye + me.lift);
   const GUARDS = { ...rows.walk, ...rows.skates.guards };
-  /** He has the ice skates on and stands beside the ice. */
   const laced = (): boolean => {
     const { ride } = world.get();
     return (
@@ -1268,7 +1217,6 @@ export const player = ({
       waits(rows.skates.needs, uni.uSeason.value.x) === null
     );
   };
-  /** Off his ground he goes on for a moment, so that a crack in the paving does not stop him. */
   const stood = (dt: number): void => {
     const { ride } = world.get(),
       row = ride === "walk" ? null : rows[ride];
@@ -1312,7 +1260,6 @@ export const player = ({
       b,
     );
   };
-  /** A team of dogs never runs into a wall: how fast it may go with the room that its line has ahead. */
   const pulled = (ride: Vehicle, wish: Wish, dt: number): number => {
     const { team, brake } = own(ride);
     if (!team) return Infinity;
@@ -1398,7 +1345,6 @@ export const player = ({
     if (upright && m.down) rumble("tip", 1, 1, 320);
     const turned = wrap(m.face - face),
       speed = Math.hypot(m.vx, m.vy);
-    /** In a slide the view goes with the car's way more than with its nose, so he sees it stand across the road. */
     const swung = ride && own(ride).engine && speed > 3 ? m.drift * SWUNG : 0;
     me.look += turned * (1 - swung);
     if (speed > 1.2 && (quiet > 0.9 || swung))
@@ -1406,7 +1352,6 @@ export const player = ({
         wrap(m.face + wrap(Math.atan2(m.vy, m.vx) - m.face) * swung - me.look) *
         (1 - Math.exp(-(quiet > 0.9 ? 2.4 : 1.2) * dt));
   };
-  /** Under warm air: the fire lifts him slowly, and he is on his feet again when the basket stands. Over water it does not come down. */
   const hangs = (b: Buoy, dt: number, up: number, base: number): void => {
     const over = barred() && drowned(me.x, me.y),
       low = over ? Math.max(base, ABOVE) : base;
@@ -1502,12 +1447,10 @@ export const player = ({
       HIGH,
     );
   };
-  /** Down from high up: he falls, and the key opens the parachute. */
   const drops = (d: Drop, dt: number, wish: Wish, up: number): void => {
     const base = rest(),
       was = d.face,
       now = fallen({ ...d, vx: m.vx, vy: m.vy }, { ahead: wish.ahead, side: wish.side, look: me.look }, dt);
-    /** With the trigger he can still fly on by himself. The key for that on a keyboard is the one for the parachute. */
     if (d.act === "falls" && up > 0.1 && input.device() === "pad" && world.get().fly === "arms" && !past()) {
       drop = null;
       aloft = flying = true;
@@ -1543,7 +1486,6 @@ export const player = ({
         fell,
       );
   };
-  /** A wall in the air: once in a while, however long he leans on it. */
   const crashes = (lost: number): boolean => {
     const now = performance.now() / 1000;
     if (lost < CRASH || now - crashed < AGAIN) return false;
@@ -1562,7 +1504,6 @@ export const player = ({
     stage = { act: "off", t: 0, hard: 1 };
     shoots = PUSH;
   };
-  /** A toddler does not fly: it giggles, and that lifts it. */
   const balloon = (): boolean => tiny() && world.get().fly === "arms";
   const giggles = (dt: number, up: number, base: number): void => {
     const low = barred() && drowned(me.x, me.y) ? Math.max(base, ABOVE) : base;
@@ -1574,7 +1515,6 @@ export const player = ({
       fall = powers.up = powers.giggles = 0;
     }
   };
-  /** It runs into a house and comes out behind it. */
   const bolts = (room: Inside | null, ride: Vehicle | null, wish: Wish): void => {
     const { walls: thin } = able;
     if (
@@ -1601,7 +1541,6 @@ export const player = ({
       walled = (x: number, y: number): boolean =>
         roof(x, y) > over(height(x, y), deckAt(x, y), top, me.lift) && !down(x, y, top),
       meets = (nose: number): boolean => walled(me.x + Math.cos(way) * nose, me.y + Math.sin(way) * nose);
-    /** It is stopped 0.7 m before a wall, so from about 20 degrees on it runs into it, and along it below that. */
     if (walled(me.x, me.y) || ![0.8, 1.2, 1.6, 2].some(meets)) return;
     const far = through(walled, (x, y) => (drowned(x, y) || coming(x, y) ? null : foots(x, y)), me, way);
     if (far === null) return;
@@ -1623,7 +1562,6 @@ export const player = ({
     };
     happen("power", "wall");
   };
-  /** What the wheel asked: up into the air, or let go of it. */
   const asked = (): void => {
     const { asks } = sky;
     sky.asks = null;
@@ -1641,7 +1579,6 @@ export const player = ({
     aloft = true;
     fall = 0;
   };
-  /** Around where it blew up, the nearest place to lie. */
   const laid = (): void => {
     for (let d = 0; d < 90; d += 3)
       for (let k = 0; k < 12; k += 1) {
@@ -1664,7 +1601,6 @@ export const player = ({
     happen("blown");
   };
   const dwells = () => (smash && !riding() && uni.uT.value - smash.t < health.smash.watches ? smash : null);
-  /** Fast into something: it blows up, and he sees it from behind before he is taken out. */
   const blows = (into: Into, v: number, craft?: { kind: number; coat: number }): void => {
     const own = craft?.kind ?? jet.now?.kind ?? 0,
       { long } = JETS[own],
@@ -1718,7 +1654,6 @@ export const player = ({
     blown = uni.uT.value;
     fall = m.vx = m.vy = m.lean = 0;
   };
-  /** The big plane is done for: he is out of it, on his own arms when it was still in the air. */
   const wrecked = (hit: number, v: number, into: Into): void => {
     if (bursts(v, true) && !hallowed(me, HUSH)) {
       blows(into, Math.abs(v));
@@ -1738,7 +1673,6 @@ export const player = ({
     m.vy *= RECOIL;
     note({ symbol: "", says: wet ? `The ${thing} is in the river` : `The ${thing} is a wreck` }, SAYS);
   };
-  /** The fighter does more than fly: over the top, round its own nose, and hard on the brake. Above houses the way down has to be free. */
   const turns = (was: Run, helm: Helm, dt: number, base: number, may: boolean): ReturnType<typeof aerobatic> => {
     const floor = (eye ?? 0) + base,
       c = Math.cos(was.face),
@@ -1768,7 +1702,6 @@ export const player = ({
       rumble("wind", next.began === "brake" ? 0.7 : 0.3, 0.6, next.began === "brake" ? 700 : 300);
     return next;
   };
-  /** In the big plane he rolls, lifts off, flies and lands as run.ts says. Nose, tail and wings stop at walls, bridges and other planes. */
   const jetted = (dt: number, wish: Wish, up: number): void => {
     const base = rest(),
       was = { ...jet.run, lift: me.lift - base },
@@ -1859,7 +1792,6 @@ export const player = ({
       wrecked(touched * 2, fast, river ? "water" : "ground");
     else rumble("landing", 0.5, 0.7, 260);
   };
-  /** On the ice of a slide he sits down by himself, and at its end he gets up. */
   const sledges = (dt: number, wish: Wish, grounded: boolean): void => {
     const ice = grounded ? icy.at(me.x, me.y) : null,
       was = slipping;
@@ -1976,7 +1908,6 @@ export const player = ({
       me.look += turned;
       me.lift = THREE.MathUtils.clamp(me.lift + climbed, base, HIGH);
     } else {
-      /** Who only falls keeps the speed with which he left the edge, and turns it a little. */
       const high = !room && !perch && aloft && me.lift > 0.5,
         airs = !room && !aloft && fall !== 0,
         top = airs
@@ -2058,7 +1989,6 @@ export const player = ({
           m.vx = m.vy = 0;
         }
       }
-      /** With nothing under him a hop is a jump: he flies on from there, over the gap to the next roof. */
       if (
         hop &&
         !room &&
@@ -2158,7 +2088,6 @@ export const player = ({
     wrote = me.look;
     view.jump();
   };
-  /** He has the big plane only while he sits in it: not on a ride, not indoors, not on a way, and not where or when there is none. */
   const seated = (): void => {
     const { fly, style } = world.get();
     if (!jet.now && fly === "jet") {
@@ -2174,7 +2103,6 @@ export const player = ({
     jets.drops(dry);
     aloft = flying = me.lift > ROOM;
   };
-  /** Once in every flight he hears that he can jump. */
   const tells = (): void => {
     const up = jet.now ? !jet.run.down : flying;
     if (!up) {
@@ -2257,7 +2185,6 @@ export const player = ({
         (mute && Math.hypot(...input.stick("look")) > 0.3),
       wheel = tricks.row()?.holds;
     if (!now) tricks.stops();
-    /** What needs more time goes up a little higher, if it begins while he still rises. */
     if (began?.up && fall > 0)
       fall = Math.max(fall, Math.min(fall + SPRINGS, Math.sqrt(2 * G * Math.max(0, began.up - me.lift + rest()))));
     mute = deaf;
@@ -2325,7 +2252,6 @@ export const player = ({
         ? Math.min(hurry ? Infinity : crowdPace(own(ride), m, me.x, me.y, folk), pulled(ride, wish, dt))
         : Infinity,
       n = dt ? steps(dt, speed, me.lift > LOW ? 1 : 0.3) : 0;
-    /** Tagged by the undead it stays there until the round is over. */
     if (hold.down && young()) small.sat = Math.min(small.sat ?? 0, 1);
     if (small.sat !== null && (small.sat += dt) > SITS) small.sat = null;
     if (tiny() ? sneezed(dt) : powers.sneeze !== null) {
@@ -2345,14 +2271,9 @@ export const player = ({
     touches = [];
     stage = later(stage, going > 0.2, dt);
     const drove = rests?.seat.on;
-    /** What he drives from a seat takes the same stick and triggers as a car, so walking does not let him down there. */
     if (drove?.steer !== undefined) drove.steer = side;
     if (drove?.wish !== undefined) drove.wish = THREE.MathUtils.clamp(ahead + (pad ? up : 0), -1, 1);
-    if (rests)
-      resting(
-        dt,
-        drove?.wish === undefined && (going > GETS || /** The same key rings there. */ (up > 0.1 && !drove?.rings)),
-      );
+    if (rests) resting(dt, drove?.wish === undefined && (going > GETS || (up > 0.1 && !drove?.rings)));
     else
       for (let k = 0; k < n; k += 1) {
         wish.look = me.look;
@@ -2427,8 +2348,7 @@ export const player = ({
                       : fling?.thrown
                         ? "thrown"
                         : "walk",
-      /** Thrown, his body is where the physics has it: the view goes with his chest until he stands again. */ body =
-        fling?.thrown ? tumbling.his.now() : null,
+      body = fling?.thrown ? tumbling.his.now() : null,
       inside = body && shot === "eyes" && !fallen ? body.eyes : null,
       home = upAgain(fling),
       seen = inside
@@ -2458,7 +2378,6 @@ export const player = ({
       slow = 1 - Math.exp(-4 * dt),
       quick = jet.now && jet.run.craft === "fighter" ? Math.abs(jet.run.v) : Math.hypot(m.vx, m.vy),
       fast = THREE.MathUtils.smoothstep(quick, 8, 110) * feels;
-    /** The view stays behind when he shoots off, and comes close again when he brakes. */
     if (dt)
       surge +=
         (THREE.MathUtils.clamp(((quick - paced) / dt) * 0.05, -0.9, 2.2) * feels - surge) * (1 - Math.exp(-3 * dt));
@@ -2483,7 +2402,6 @@ export const player = ({
               ...round.map((a) => wallsNear(walls, me.x - Math.cos(a) * 4, me.y - Math.sin(a) * 4, top)),
             ].flat();
     const lies = flat(fling);
-    /** His own eyes are in the cockpit or behind the windshield, far ahead of the middle of what he drives, higher than on his feet and on the left of the cab. */
     const cab =
       shot === "eyes" && ride && !jet.now
         ? (shots.cabs as unknown as Partial<Record<string, [number, number, number]>>)[
@@ -2506,7 +2424,6 @@ export const player = ({
       sat = jet.now ? sees.up - brow() : high - brow(),
       before = jet.now ? sees.ahead : fore,
       beside = jet.now ? sees.right : 0;
-    /** On his feet his eyes go with his steps, unless he asked the system for less movement. */
     const { up: bob, left: aside } = shot === "eyes" && !ride && !rush && !rests && !steady() ? eyes.sway : LEVEL,
       gives = springs(dt, leaps(), !left && !ride && !trip && !rests && !fling && !flying && !aloft && !stage);
     if (dt) settles(squat, left ? 0 : Math.hypot(vx, vy), dt);
@@ -2574,7 +2491,6 @@ export const player = ({
     uni.uMe.value.set(me.x, me.y, top);
     camera.updateMatrixWorld();
   };
-  /** Something of the street gave way before him or held: this share of his speed is left, and his ride shows what it lost. */
   const rams = (keeps: number, into: number, side: number): void => {
     const under = riding(),
       model = under && own(under).engine && (taken.now?.ride === under ? taken.now.model : own(under).model);
@@ -2587,7 +2503,6 @@ export const player = ({
     if (into > KNOCKS) pains("crash", into);
   };
   const twist: Twist = { spin: 0 };
-  /** Another car pushes his: it slides that way and turns, and he has to catch it. */
   const pushed = (vx: number, vy: number, spin: number): void => {
     if (!riding()) return;
     const much = Math.hypot(vx, vy);
@@ -2595,15 +2510,7 @@ export const player = ({
     m.jolt = Math.max(m.jolt, Math.min(0.45, much / 14));
     rumble("post", Math.min(1, 0.2 + much / 6), Math.min(1, much / 5), 120);
   };
-  /** Something heavier has met him: up he goes, that way. What has a shape of its own in the physics throws him by itself, everything else by this blow. */
-  const throws = (
-    sx: number,
-    sy: number,
-    up: number,
-    lies?: number,
-    shaped = false,
-    /** Nothing met him: that fast he goes already, and only his feet are held back. */ trips = false,
-  ): boolean => {
+  const throws = (sx: number, sy: number, up: number, lies?: number, shaped = false, trips = false): boolean => {
     if (young()) {
       if (left || riding()) return false;
       small.sat ??= 0;
@@ -2612,7 +2519,6 @@ export const player = ({
       m.vx = m.vy = 0;
       return true;
     }
-    /** Half way up he falls again from how he is then: whoever draws him begins there. */
     const again = lies !== undefined && fling?.up === true;
     if (lies !== undefined && fling && !again) {
       fling.lies = lies;
@@ -2621,7 +2527,6 @@ export const player = ({
     if (left || (fling && !again) || riding() || (lies === undefined && me.lift > LOW)) return false;
     risen();
     trip = null;
-    /** The physics knows the street and no floor of a house. */
     fling = {
       ...thrown(sx, sy, lies),
       ...(!indoors() && {
@@ -2642,7 +2547,6 @@ export const player = ({
     rumble("tip", 1, 1, 380);
     return true;
   };
-  /** Off the ground on his own legs: how fast he rises, how high he is over what is below, and whether he meant to. */
   const leaps = (): Air | null => {
     if (
       left ||
@@ -2662,10 +2566,10 @@ export const player = ({
     return hop || falls ? { up: (hop ? leap : 0) + (falls ? fall : 0), over: hop + Math.max(0, over), jumped } : null;
   };
   const pose = () => ({
-    /** The map or a click takes him somewhere: he does not drive himself. */ trips: trip !== null,
-    /** A child that sits on the ground, from 0 to 1, or is led by the hand. */ sat: satAt(small.sat),
+    trips: trip !== null,
+    sat: satAt(small.sat),
     led: small.led,
-    /** What a toddler does with its powers. */ power: {
+    power: {
       floats: !left && aloft && balloon(),
       holds: powers.holds,
       ...sneezing(powers.sneeze),
@@ -2673,7 +2577,7 @@ export const player = ({
     squat: left ? UPRIGHT : squat,
     air: leaps(),
     flat: flat(fling),
-    /** Thrown, and how far he has got up again. */ flung: fling?.thrown ?? null,
+    flung: fling?.thrown ?? null,
     gets: upAgain(fling),
     way: fling?.way ?? 0,
     x: left?.x ?? me.x,
@@ -2684,7 +2588,7 @@ export const player = ({
     down: m.down,
     jolt: m.jolt,
     drift: m.drift,
-    /** How fast he scrapes along a wall. */ grinds: Math.max(0, ...touches.map((c) => c.along)),
+    grinds: Math.max(0, ...touches.map((c) => c.along)),
     beat: m.beat,
     stop: m.stop,
     on: footing,
@@ -2694,14 +2598,13 @@ export const player = ({
     under: (x: number, y: number) => surface(x, y, (eye ?? 0) + me.lift + 1),
     ride: left ? null : riding(),
     trick: left ? null : tricks.now(),
-    /** What he fell off, by itself in the street. */ lost: left ? null : spilt,
+    lost: left ? null : spilt,
     laced: laced(),
     speed: left ? 0 : Math.hypot(vx, vy),
     goes: left ? { x: 0, y: 0 } : { x: vx, y: vy },
     ahead: m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face),
     high: !left && me.lift - rest() > LOW,
-    /** His feet are on the street, a deck or a roof. */ stands:
-      !left && !flying && !aloft && me.lift - rest() < STEP.down,
+    stands: !left && !flying && !aloft && me.lift - rest() < STEP.down,
     rise: left ? 0 : rise,
     drop: left ? null : drop,
     fly: (!left && balloon() && !drop
@@ -2714,7 +2617,7 @@ export const player = ({
             ? "arms"
             : null) as Fly | null,
     stage: left ? null : stage,
-    /** On a seat: how far down he is, the floor under it and how high it is over that. */ sits:
+    sits:
       rests && !left && (!rests.seat.on || sunk(rests) > 0)
         ? {
             down: sunk(rests),
@@ -2725,11 +2628,11 @@ export const player = ({
         : null,
     falls: sky.up && !flying && !stage && !trip && !left && !drop,
     far: left ? Math.hypot(me.x - left.x, me.y - left.y) : view.away(),
-    /** Where he looks from, in the scene. */ eyes: left ? null : camera.position,
+    eyes: left ? null : camera.position,
     known: eye !== null && blown === null,
   });
   return {
-    /** Walls and rails around him, as they stop him. */ walls: () => walls,
+    walls: () => walls,
     sit,
     getsOff,
     seated: () => rests !== null,
@@ -2747,11 +2650,10 @@ export const player = ({
     throws,
     pushed,
     rams,
-    /** He may look round, and that is all. */ /** Somebody puts him somewhere and may hold him there. No way he was on goes on. */ binds:
-      (on: boolean) => {
-        bound = on;
-        trip = landing = rests = null;
-      },
+    binds: (on: boolean) => {
+      bound = on;
+      trip = landing = rests = null;
+    },
     rises: () => {
       if (fling) stands(fling);
     },
@@ -2774,7 +2676,7 @@ export const player = ({
         ? { much: run.full(r), aside: wrap(r.way - me.look), speed: r.speed, ready: r.ready, way: r.ride }
         : null;
     },
-    /** How much the air blurs past the edge of the picture, or what he drank, from 0 to 1. */ gusts: () =>
+    gusts: () =>
       Math.max(
         steady() || left ? 0 : softens(glass.had()),
         flying ? 0.32 * flyers[world.get().fly].feels * THREE.MathUtils.smoothstep(Math.hypot(m.vx, m.vy), 55, 110) : 0,

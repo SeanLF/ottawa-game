@@ -5,14 +5,13 @@ import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 import table from "./bones.json" with { type: "json" };
 
-/** A place on an animal: metres ahead, up and to its left. */
 type Joint = readonly number[];
 type V3 = [number, number, number];
 interface Run {
-  /** Up to which point of the spine. */ to: number /** How many vertebrae. */;
+  to: number;
   n: number;
-  thick: Joint /** How high the spines stand on them. */;
-  spines: Joint /** How long the bones hang under them. */;
+  thick: Joint;
+  spines: Joint;
   under?: Joint;
   ribs?: { long: Joint; wide: Joint; slant: number };
 }
@@ -22,14 +21,14 @@ interface Foot {
   spread: number;
   claw: number;
   thick: number;
-  bones: number /** The way it points, degrees to its left. */;
-  turn?: number /** How far the toes fall over their length. */;
+  bones: number;
+  turn?: number;
   down?: number;
 }
 interface Limb {
   joints: Joint[];
   thick: number[];
-  foot?: Foot /** Whether the other side has the same one. */;
+  foot?: Foot;
   both: boolean;
   twin?: { joint: number[]; off: number[]; thick: number };
 }
@@ -78,7 +77,6 @@ const shade = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k],
     const s = Math.sin(k * 127.1 + 3.7) * 43758.5453;
     return s - Math.floor(s);
   };
-/** A smooth line through all its points, `each` steps between two of them. */
 export const curve = (points: readonly Joint[], each = 12): V3[] => {
   const p = points.map(v3),
     out: V3[] = [];
@@ -101,7 +99,6 @@ export const curve = (points: readonly Joint[], each = 12): V3[] => {
   out.push(p[p.length - 1]);
   return out;
 };
-/** The places of n + 1 marks that lie equally far apart on a line. */
 export const evenly = (line: readonly V3[], n: number): V3[] => {
   const far = [0];
   for (let k = 1; k < line.length; k += 1) far.push(far[k - 1] + long(minus(line[k], line[k - 1])));
@@ -115,9 +112,7 @@ export const evenly = (line: readonly V3[], n: number): V3[] => {
   });
 };
 
-/** The pen of a skeleton: everything is given in metres ahead, up and to the left of the animal. */
 const pen = (m: Mason, put: (p: V3) => Spot) => {
-  /** A round bone along a line, so thick at each point; flat when `deep` is not one. */
   const tube = (
     line: readonly V3[],
     thick: readonly number[],
@@ -143,7 +138,6 @@ const pen = (m: Mason, put: (p: V3) => Spot) => {
       true,
     );
   };
-  /** A long bone with two heads. */
   const KNOB: Joint[] = [
       [0, 0.55],
       [0.04, 1.18],
@@ -168,7 +162,6 @@ const pen = (m: Mason, put: (p: V3) => Spot) => {
       n,
     );
   };
-  /** Four corners in space. */
   const leaf = (a: V3, b: V3, c: V3, d: V3, tint: Tint): void => {
     m.quad(
       [put(a), put(b), put(c), put(d)],
@@ -181,7 +174,6 @@ const pen = (m: Mason, put: (p: V3) => Spot) => {
       tint,
     );
   };
-  /** A flat bone: an outline, bent into space by `at`, with a rim, and a second face where one can walk round it. */
   const plate = (
     outline: readonly Point[],
     holes: readonly (readonly Point[])[],
@@ -217,7 +209,6 @@ const pen = (m: Mason, put: (p: V3) => Spot) => {
   return { tube, bone, leaf, plate };
 };
 type Pen = ReturnType<typeof pen>;
-/** An outline with holes as triangles whose sides are no longer than `fine`, so that they can be bent. Neighbours share their corners. */
 export const skin = (
   outline: readonly Point[],
   holes: readonly (readonly Point[])[],
@@ -327,7 +318,6 @@ const skullUp = ({ tube, plate, leaf }: Pen, s: Skull, at: V3, way: V3, tint: Ti
       ink,
       false,
     );
-  /** The roof of the skull, from one cheek to the other. */
   const top = s.outline
     .filter((_, k) => k >= 1 && k <= s.outline.findIndex(([x]) => x === Math.max(...s.outline.map((p) => p[0]))))
     .map(([x, z]): Point => [x, z]);
@@ -473,7 +463,6 @@ const footUp = (
       );
   }
 };
-/** Draws a skeleton. `put` says where a place on the animal is in the hall. */
 export const skeleton = (m: Mason, animal: Animal, put: (p: V3) => Spot): void => {
   const p = pen(m, put),
     { tube, bone, leaf } = p,
@@ -598,7 +587,6 @@ export const skeleton = (m: Mason, animal: Animal, put: (p: V3) => Spot): void =
   skullUp(p, animal.skull, last, unit(minus(last, back)), tint);
   if (animal.shell) shellUp(p, animal, tint);
 };
-/** The open shell of a sea turtle: flat ribs that end in a rim. */
 const shellUp = ({ tube, plate }: Pen, { shell, spine }: Animal, tint: Tint): void => {
   if (!shell) return;
   const {
@@ -643,7 +631,6 @@ const shellUp = ({ tube, plate }: Pen, { shell, spine }: Animal, tint: Tint): vo
       shade(tint, 0.85),
     );
 };
-/** A steel rod from the floor to each place that is held. */
 const heldUp = ({ kit, spot, z }: Tools, posts: readonly Joint[], foot: number): void => {
   for (const [a, u, l = 0] of posts)
     kit.metal.turned(
@@ -660,7 +647,6 @@ const heldUp = ({ kit, spot, z }: Tools, posts: readonly Joint[], foot: number):
     );
 };
 const FOOT = 0.24;
-/** The skeletons of the museum. One that stands has a low stage of its own, one that swims hangs from the ceiling, and one lies in its rock on the wall. */
 export const BONES: Record<string, (k: Tools) => void> = Object.fromEntries(
   Object.entries(ANIMALS).map(([id, animal]) => [
     `bones_${id}`,

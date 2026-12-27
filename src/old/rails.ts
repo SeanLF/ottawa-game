@@ -20,7 +20,6 @@ const GAUGE = 0.7175,
   POSTS = 5,
   CANAL = 60,
   SPLIT = 2.6;
-/** Everything that lies flat: cinders with sleepers in them, the open sleepers of a bridge, the rails and the planks of a crossing. `way` is the metres along, the metres to the left and which of them it is. */
 const look = patch(
   new THREE.MeshStandardMaterial({ roughness: 0.95 }),
   "old-railway",
@@ -51,7 +50,6 @@ interface Flat {
   way: number[];
   index: number[];
 }
-/** A strip from one place to the next, from `u` to `v` metres on its left, each end of it with a height under the rails. */
 const strip = (f: Flat, a: Tie, b: Tie, [u, uz]: readonly number[], [v, vz]: readonly number[], kind: number): void => {
   const o = f.at.length / 3,
     l = Math.hypot(v - u, vz - uz) || 1,
@@ -74,7 +72,6 @@ const at = (p: Tie, off: number, z: number, on = 0): Spot => [
   p.y + p.ny * off - p.nx * on,
   z,
 ];
-/** The posts under a line that is higher than the ground: a cap, four legs, the outer two set wide, and two boards across. */
 const bent = (h: Heap, p: Tie, low: (off: number) => number, level: number): void => {
   const top = p.z - SLEEPER - 0.62;
   beam(h, at(p, -1.9, top), at(p, 1.9, top), 0.32, 0.3, OAK, level);
@@ -113,7 +110,6 @@ const bent = (h: Heap, p: Tie, low: (off: number) => number, level: number): voi
         level,
       );
 };
-/** The railways of 1893, block by block: bed, sleepers and rails on the ground, posts or iron girders where they cross a hollow or water. */
 export const tracks = (scene: THREE.Scene, { near }: Pick<Net, "near">) => {
   const up = new Map<Block, THREE.Mesh[]>();
   const lift = (block: Block): void => {
@@ -123,7 +119,6 @@ export const tracks = (scene: THREE.Scene, { near }: Pick<Net, "near">) => {
     }
     up.delete(block);
   };
-  /** `ground` is the one of the 1890s, `wet` the height of the water of today. */
   const lay = (block: Block, ground: Height, wet: Height): void => {
     lift(block);
     const f: Flat = { at: [], up: [], way: [], index: [] },

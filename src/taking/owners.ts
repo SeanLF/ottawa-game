@@ -10,7 +10,7 @@ import { upset } from "./taking.ts";
 interface Robbed {
   since: number;
   who: Who;
-  phases: readonly Phase[] /** For how long he has hold of the door, and that he has had his try. */;
+  phases: readonly Phase[];
   grips: number;
   tried: boolean;
 }
@@ -19,7 +19,6 @@ const FACES = 0.02,
   LATELY = 9,
   FILMS = "alarmed-1",
   hex = (c: string): number => Number.parseInt(c.slice(1), 16);
-/** Those whose rides he takes: who they are, and what they do about it. */
 export const owners = () => {
   const robbed = new Map<Person, Robbed>(),
     ids = new Map<string, Map<string, string>>(),
@@ -54,7 +53,6 @@ export const owners = () => {
   };
   return {
     police,
-    /** Has the clothes ready of those who drive what is near him. */
     near: (of: Folk | null, models: Iterable<string>): void => {
       if (of !== crowd) {
         crowd = of;
@@ -78,17 +76,14 @@ export const owners = () => {
       }
     },
     driver,
-    /** Everybody in a car, bus or snow machine: the driver first. */
     crew: (model: string, own: number): string[] => {
       const mate = mateOf(model, own, cold()),
         along = mate ? ids.get(mate.clothes)?.get(mate.body) : alongOf(model, own);
       return [driver(model, own) ?? driverOf("sedan", own, false).body, ...(along ? [along] : [])];
     },
-    /** He took it from them. It says what the driver shouts. */
     lost: (p: Person, model: string, own: number, ride: string, drives = true): string | null => {
       const row = whoOf(model),
-        /** While the clothes are still on their way, somebody in plain clothes gets out and is nobody special. */ dressed =
-          !row.clothes || (crowd?.nameOf(p).includes("-") ?? false),
+        dressed = !row.clothes || (crowd?.nameOf(p).includes("-") ?? false),
         who = drives && dressed ? row : table.who.anyone;
       robbed.set(p, {
         since: uni.uT.value,
@@ -101,22 +96,18 @@ export const owners = () => {
       return drives ? lineOf(who, own, ride) : null;
     },
     officer: (model: string): boolean => whoOf(model).officer === true,
-    /** He hit it and did not take it: they get out as angry as if he had. It says what the driver shouts. */
     hit: (p: Person, model: string, own: number, ride: string): string => {
       const who = whoOf(model);
       robbed.set(p, { since: uni.uT.value, who, phases: table.tempers[temperOf(who, own)], grips: 0, tried: true });
       if (who.officer) police.set(p, false);
       return moans(who, own, ride);
     },
-    /** An officer who got out on his own comes after him without a call. */
     enlist: (p: Person, model: string): boolean => {
       if (!whoOf(model).officer) return false;
       police.set(p, true);
       return true;
     },
-    /** Those who saw him take it just now. */
     angry: (): Person[] => [...robbed].filter(([, r]) => uni.uT.value - r.since < LATELY).map(([p]) => p),
-    /** Whoever holds the door while he does not get away has him out of it, once. An officer who has told the others comes after him: `calls` is true at that moment. */
     step: (
       dt: number,
       body: { x: number; y: number; wide: number; speed: number } | null,

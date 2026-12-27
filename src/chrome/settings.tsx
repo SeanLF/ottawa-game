@@ -139,12 +139,10 @@ const titles: Record<string, string> = {
   "/contrast": "Contrast and colours",
   "/status": "On the screen",
 };
-/** What the switches of the street are called where Today has other words for them. */
 const said: Partial<Record<State["style"], Record<string, string>>> = {
   old: { "/layers/today/transit": "Trams", "/layers/today/cars": "Carts", "/layers/today/bikes": "Bicycles" },
   solarpunk: { "/layers/solarpunk/transit": "Trams and trains" },
 };
-/** The same settings twice: narrow in the panel beside the city, wide in the menu, where a choice of worlds is three pictures and every group has a name. */
 const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> = symbols): Page => {
   const rows = rowsOf(fields).map((row) => (wide && row[0].path === "/style" ? apart(row[0]) : row)),
     groups = groupsOf(rows, wide ? Object.keys(titles) : starts),
@@ -223,7 +221,6 @@ const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> 
   if (!told.success) throw new Error(`the settings do not fit the catalog: ${told.error?.message ?? "unknown"}`);
   return { rows, spec };
 };
-/** Rides are in the inventory, so the wide page leaves them out. */
 const offered = (f: Field): Field =>
   f.kind === "choice" && f.path === "/style"
     ? { ...f, options: f.options.filter((o) => (LISTED as string[]).includes(o.value)) }
@@ -251,7 +248,6 @@ const functions = {
   },
   waits,
 };
-/** Only what changed is written, for a month or an hour chosen by hand also leaves the real clock. */
 const written = (next: State): Partial<State> => {
   const now = record.get();
   return Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== now[k as keyof State]));
@@ -268,7 +264,6 @@ const comforts = createStoreAdapter({
 });
 
 const byKeys = () => document.documentElement.dataset.by === "keys";
-/** Gives the keyboard the control of the row he is on. `again` also when it is in that row already, for a choice moves on inside it. */
 const hold = (all: Element | null, again = false): void => {
   const here = all?.querySelector("[data-here]");
   if (!here || (!again && here.contains(document.activeElement))) return;
@@ -278,7 +273,6 @@ const hold = (all: Element | null, again = false): void => {
   )?.focus({ preventScroll: true });
   here.scrollIntoView({ block: "nearest" });
 };
-/** The ring stands in its new place at once, and is only drawn on its way there: nothing on the page is laid out again while it moves. */
 const useGlides = (ring: RefObject<HTMLElement | null>, row: unknown): void => {
   const was = useRef<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
@@ -370,7 +364,6 @@ export const EaseRows = () => <Rows page={comfort} store={comforts} wide />;
 const names = new Map(
   [broad.today, broad.solarpunk, comfort].flatMap(({ rows }) => rows.flat().map((f) => [f.path, f.says] as const)),
 );
-/** Every setting of the menu's two pages, for the search. Rows with a picture carry the name of their choice. */
 export const settings = (): Entry[] => {
   const { style } = record.get(),
     of = (tab: "city" | "ease", { rows }: Page): Entry[] =>
@@ -383,7 +376,6 @@ export const settings = (): Entry[] => {
       }));
   return [...of("city", broad[style]), ...of("ease", comfort)];
 };
-/** What the row he is on is called and what it does. */
 export const aboutRow = (path: string): { says: string; line: string; last: string } => {
   const last = path.slice(path.lastIndexOf("/")),
     all: Record<string, string> = about;

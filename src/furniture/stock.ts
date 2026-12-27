@@ -34,9 +34,9 @@ export interface Kind {
   tints?: (string | string[])[];
   wear?: [number, number];
   size?: [number, number];
-  solid: [out: number, side: number, r: number][] /** All of it is lower than somebody who sits. */;
+  solid: [out: number, side: number, r: number][];
   low?: boolean;
-  months?: [from: number, to: number] /** It stood in the streets of the 1890s too. */;
+  months?: [from: number, to: number];
   old?: boolean;
   rest?: number;
   glow?: [out: number, reach: number, power: number, colour: string];

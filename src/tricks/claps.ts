@@ -3,7 +3,6 @@ import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import { bake } from "../people/bakes.ts";
 
-/** People who clap: the recorded take (Mesh2Motion, CC0) on every body of the crowd. Run: node src/tricks/claps.ts <folder of the models> <folder of the recordings> <out folder> */
 const [folk, from, out] = process.argv.slice(2),
   LONG = 20,
   FPS = 30,

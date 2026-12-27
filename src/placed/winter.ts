@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { cross, dice, Form, GLOW, LARCH, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
 
-/** Added to a look: this stands under a roof or is in use, so no snow lies on it. The skin knows the same number. */
 export const DRY = 0.25;
 const FIR = [
     [0.045, 0.115, 0.055],
@@ -41,13 +40,11 @@ const WOOL = [
 const TAU = Math.PI * 2,
   add = (a, b, k = 1) => a.map((v, n) => v + b[n] * k);
 
-/** Things turned on a lathe and things made of thread and twigs, on top of what the roof gardens need. */
 class Craft extends Form {
   constructor(level) {
     super();
     this.level = level;
   }
-  /** Rings of [radius, height] round an axis through `at`; `flat` squeezes it along z, `tone` may give each face its own colour. */
   lathe(at, rings, sides, tone, look, { flat = 1, dir = [0, 1, 0] } = {}) {
     const up = unit(dir),
       side = unit(cross(Math.abs(up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], up)),
@@ -87,7 +84,6 @@ class Craft extends Form {
       look,
     );
   }
-  /** A twig of fir: needles in pairs on a stem, all in one plane. */
   sprig(roll, at, dir, long, wide, colour) {
     const way = unit(dir),
       side = unit(cross(way, [roll() - 0.5, roll() + 0.2, roll() - 0.5])),
@@ -137,7 +133,6 @@ class Craft extends Form {
       METAL + DRY,
     );
   }
-  /** Boughs, twigs or stalks standing in a bucket, wide at the top. */
   sheaf(roll, at, many, tall, spread, make) {
     for (let k = 0; k < many; k += 1) {
       const a = (k + roll()) * 2.4,
@@ -189,7 +184,6 @@ class Craft extends Form {
       flap(m * 0.045, -0.13, 0.018);
     }
   }
-  /** A tin lantern with a candle: panes glow in the evening. */
   lantern([x, y, z], k = 1) {
     const w = 0.055 * k,
       h = 0.15 * k;
@@ -224,7 +218,6 @@ class Craft extends Form {
       METAL + DRY,
     );
   }
-  /** Wool hanging over a line of points, so wide, with bands across it. */
   drape(points, wide, colour, band, [x0, z0, turn] = [0, 0, 0]) {
     const c = Math.cos(turn),
       s = Math.sin(turn),
@@ -243,7 +236,6 @@ const greens = (level) => {
   const f = new Craft(level),
     roll = dice(811),
     n = (a, b, c) => pick(level, a, b, c);
-  // front bench, 0.20 m high: buckets of boughs
   [-1.32, -0.68, -0.02, 0.64, 1.3].forEach((x, k) => {
     const at = [x, 0.2, -0.62],
       kind = k % 3 === 1 ? CEDAR : FIR;
@@ -261,7 +253,6 @@ const greens = (level) => {
         );
     });
   });
-  // second, 0.42: red dogwood, birch, dried flowers in brown paper
   [-1.35, 0.12].forEach((x) => {
     f.bucket([x, 0.42, -0.26], 0.12, 0.25);
     f.sheaf(roll, [x, 0.6, -0.26], n(24, 12, 4), 0.62, 0.42, (o, d, l) =>
@@ -307,7 +298,6 @@ const greens = (level) => {
       );
     });
   });
-  // third, 0.64: small firs in pots, a crate of cones, lanterns
   [-1.3, -0.86, 0.95, 1.36].forEach((x, k) => {
     const at = [x, 0.64, 0.1],
       tall = 0.42 + 0.12 * roll();
@@ -360,7 +350,6 @@ const greens = (level) => {
     [0.42, 1],
     [0.6, 1.4],
   ].forEach(([x, k]) => f.lantern([x, 0.64, 0.1], k));
-  // top, 0.93: wreaths leaning against the ribs
   [-1.28, -0.64, 0, 0.64, 1.28].forEach((x, k) =>
     f.wreath(roll, [x, 1.19, 0.44], 0.215, -0.14, k % 2 ? CEDAR.concat(FIR.slice(0, 2)) : FIR, k === 2 ? CREAM : RED),
   );
@@ -372,7 +361,6 @@ const hot = (level) => {
     n = (a, b, c) => pick(level, a, b, c),
     top = 0.94,
     nut = [0.2, 0.075, 0.03];
-  // chestnuts over embers
   const pan = [-1.08, top, -0.36];
   f.lathe(
     pan,
@@ -427,7 +415,6 @@ const hot = (level) => {
       { dir: [roll() - 0.5, 1, roll() - 0.5] },
     );
   }
-  // paper cones of them, in a rack
   f.box([-0.62, top + 0.09, -0.64], [0.02, top + 0.105, -0.44], LARCH, WOOD + DRY);
   for (const x of [-0.61, 0]) f.box([x, top, -0.62], [x + 0.015, top + 0.09, -0.46], LARCH, WOOD + DRY);
   for (let k = 0; k < 5; k += 1) {
@@ -455,7 +442,6 @@ const hot = (level) => {
         MATTE + DRY,
       );
   }
-  // two enamel pots with ladles: cider and chocolate
   [
     [0.42, [0.44, 0.05, 0.04], [0.34, 0.14, 0.03]],
     [0.98, [0.05, 0.15, 0.22], [0.11, 0.045, 0.02]],
@@ -480,7 +466,6 @@ const hot = (level) => {
       f.box([x + m * 0.235 - 0.02, top + 0.2, -0.46], [x + m * 0.235 + 0.02, top + 0.222, -0.38], IRON, METAL + DRY);
     f.beam([x + 0.05, top + 0.22, -0.4], [x + 0.17, top + 0.5, -0.3], 0.012, 0.012, TIN, METAL + DRY);
   });
-  // mugs, gingerbread, wood for the fire, lanterns
   for (let k = 0; k < 9; k += 1) {
     const at = [1.3 + 0.115 * (k % 3), top, -0.68 + 0.115 * Math.floor(k / 3)];
     f.lathe(
@@ -526,7 +511,6 @@ const wool = (level) => {
     roll = dice(523),
     n = (a, b, c) => pick(level, a, b, c),
     hue = () => WOOL[Math.floor(roll() * WOOL.length)];
-  // front shelf, 0.66: skeins in rows; middle, 0.82: balls in baskets and folded blankets; back, 0.98: hats
   for (let k = 0; k < n(22, 22, 9); k += 1) {
     const x = -1.5 + (3 * k) / (n(22, 22, 9) - 1),
       c = WOOL[Math.floor(k / 3) % WOOL.length];
@@ -611,7 +595,6 @@ const wool = (level) => {
     );
     f.ball([x, 1.225, 0.14], 0.036, tint(c2, 1.1));
   }
-  // a line with mittens, socks and scarves
   const y = 1.74,
     z = 0.3;
   f.beam([-1.6, y, z], [1.6, y, z], 0.008, 0.008, KRAFT, MATTE + DRY);
@@ -684,7 +667,6 @@ const wool = (level) => {
   }
   return f;
 };
-/** Snow nobody has swept off a seat of this size: thick in the middle, round at the edges, a little uneven. */
 const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
   const nx = pick(level, 18, 8, 3),
     nz = pick(level, 6, 4, 3),
@@ -750,13 +732,11 @@ const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
     );
   }
 };
-/** Three wide timber chairs round a middle, their backs to the outside; the third number turns a chair by degrees. */
 const SEATS = [
   [0, 1.2, 0],
   [1.12, -0.6, 120],
   [-1.12, -0.6, -120],
 ];
-/** A blanket thrown over the back of a chair that leans outwards. */
 const blanket = (f, [x, z, turn], colour, band, over = 0.4) =>
   f.drape(
     [
@@ -866,7 +846,6 @@ const seatSnow = (level) => {
   cushion(f, [-0.88, 0.84], [-0.27, 0.27], 0.445, 0.1, level);
   return f;
 };
-/** A small fir in a clay pot, where the asters stood. */
 const potFir = (level) => {
   const f = new Craft(level),
     roll = dice(41),

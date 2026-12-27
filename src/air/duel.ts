@@ -23,7 +23,6 @@ import {
   thrown,
 } from "./fight.ts";
 
-/** The whole fight of this moment, without anything that is drawn or heard. */
 export interface Duel {
   waves: Waves;
   foes: readonly Foe[];
@@ -31,11 +30,11 @@ export interface Duel {
   flares: readonly Flare[];
   lock: Lock;
   missile: Stock;
-  flare: Stock /** When he, and when they last sent one off, and when his cannon last fired. */;
+  flare: Stock;
   sent: number;
   theirs: number;
   shot: number;
-  next: number /** How he has turned lately: they fly by that and not by every flick of the stick. */;
+  next: number;
   yaw: number;
 }
 export interface Presses {
@@ -75,7 +74,6 @@ const heads = (p: { v: number; face: number; pitch: number }): { vx: number; vy:
   const w = nose(p.face, p.pitch);
   return { vx: w.x * p.v, vy: w.y * p.v, vz: w.z * p.v };
 };
-/** The next moment. `may`: whether anybody may shoot here; `floor`: how low they fly there, from the sea up; `ground`: what is under a missile there, over which it blows itself up. */
 export const fights = (
   d: Duel,
   him: Him,
@@ -100,7 +98,6 @@ export const fights = (
     next += foes.length;
     theirs = t;
   }
-  /** His lock, his cannon and his missiles. Where nobody may shoot he keeps the lock and waits. */
   const lock = locks(
     d.lock,
     foes.map((f) => ({ id: f.id, off: beside(him, way, f), far: apart(him, f) })),
@@ -135,7 +132,6 @@ export const fights = (
       told.push({ what: "threw" });
     }
   }
-  /** They fly, and send theirs, one at a time and never two at once. */
   const calm = t - theirs > row.each && !missiles.some((m) => m.at === "him"),
     wants = roles(foes, row.hunt, t);
   foes = wants.map((f) => {
@@ -176,7 +172,6 @@ export const fights = (
         at !== null && typeof at === "object" && "flare" in at ? (flares.find((f) => f.id === at.flare) ?? null) : null,
       target: (Point & { vx: number; vy: number; vz: number }) | null =
         at === "him" ? { ...him, ...goes } : foe ? { ...foe, ...heads(foe) } : light;
-    /** Some of them throw flares as well, just in time. */
     if (foe && apart(m, foe) < 260 && Math.abs(Math.sin(m.id * 12.9898) * 43758.5453) % 1 < row.dodges) {
       const out = thrown({ ...foe, turns: 0, yaw: 0, act: null }, next, t);
       next += out.length;
@@ -226,7 +221,6 @@ export const fights = (
     told,
   };
 };
-/** The nearest one that is after him, in metres, and whether flares help now. */
 export const warns = (d: Duel, him: Him): { missile: Missile; far: number; now: boolean } | null =>
   d.missiles
     .filter((m) => m.at === "him")

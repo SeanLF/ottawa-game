@@ -8,11 +8,9 @@ import { chosen } from "../traffic/riders";
 import { boot, HIGH } from "../rides/boot";
 import type { Clip, Spot } from "./goers";
 
-/** Where a foot or the head stands in a frame of a skating act: the sole or the joint, and its turn as x, y, z, w. */
 export type Joint = readonly [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 type Rows = Record<string, Record<string, [left: Joint, right: Joint, head: Joint][]>>;
 const CAPPED = 0.65;
-/** Skating boots for people of the crowd, on blades or on wheels. On wheels most of them wear a helmet. */
 export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, most: number) => {
   const [rows, shell, people] = await Promise.all([
     fetch("/models/folk/shod-2.json").then((r) => {

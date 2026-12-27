@@ -53,7 +53,6 @@ const BEAM = new THREE.ShaderMaterial({
   fragmentShader:
     "uniform float uNight; varying vec2 p; void main() { float side = abs(p.y) * 2.0, a = smoothstep(0.0, 0.3, p.x) * pow(1.0 - p.x, 1.2) * smoothstep(1.0, 0.05, side / (0.35 + 0.65 * p.x)); gl_FragColor = vec4(vec3(1.0, 0.9, 0.74) * a * 0.75 * uNight, 1.0); }",
 });
-/** An upright roadster of no make: he leans it over, it lifts its front on full gas, and a hard wall throws him off it. */
 export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);

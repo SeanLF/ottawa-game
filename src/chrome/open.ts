@@ -1,7 +1,6 @@
 import art from "./padart.json" with { type: "json" };
 import icons from "./icons.json" with { type: "json" };
 
-/** MIT artwork under the symbol names used by the page. Each row names its set and source glyph; its box centres open artwork at a common optical size. The buttons of a controller are Kenney's (CC0), in padart.json. */
 export const buttonOf = (name: string): string | null => {
   const body = (art as Record<string, string>)[name.replace(/\.fill$/, "")];
   return body ? `<svg width="24" height="24" viewBox="6 6 52 52">${body}</svg>` : null;
@@ -21,5 +20,4 @@ const framed = (key: string, body: string): string => {
   return made;
 };
 export const pictureOf = (name: string): string => framed(name, drawing(name) ?? "");
-/** A button of the controller, where Apple has none. */
 export const buttonPicture = (name: string): string => framed(`button ${name}`, buttonOf(name) ?? drawing(name) ?? "");

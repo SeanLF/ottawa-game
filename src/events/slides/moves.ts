@@ -5,7 +5,6 @@ import { rig } from "../../people/pose.ts";
 import { facing } from "../../people/stance.ts";
 import { SLEDGE } from "./sledge.ts";
 
-/** Somebody who sits on a sheet of plastic and slides on it, legs ahead. Run: node src/events/slides/moves.ts <folder of the models> <out folder> */
 const [folk, out] = process.argv.slice(2),
   v = (x, y, z) => new Vector3(x, y, z),
   tip = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180);

@@ -9,11 +9,11 @@ import { dear } from "./makes.ts";
 import { landing, rides } from "./taking.ts";
 
 interface Out {
-  p: Person /** Where his door is, from the middle of the car. */;
+  p: Person;
   door: { x: number; y: number };
   back: number | null;
 }
-const /** Seconds before he opens the door, and how long he tries. */ OPENS = 0.7,
+const OPENS = 0.7,
   TRIES = 7,
   STILL = 0.3,
   DOOR = 0.6,
@@ -23,7 +23,6 @@ const /** Seconds before he opens the door, and how long he tries. */ OPENS = 0.
   WALKS = 1.4,
   LOST = 120,
   STAYS = new Set(["rides", "starts", "stands"]);
-/** What he does to vehicles: each one goes on the bill once, for what it has suffered. Whoever drives it gets out and tells him, and then drives on. */
 export const damage = (
   site: Site,
   of: {
@@ -35,7 +34,6 @@ export const damage = (
   const holes = new WeakMap<object, number>(),
     waits = new Map<Ride, number>(),
     out = new Map<Ride, Out>();
-  /** Only from a car with somebody in it who has not run away already. */
   const drives = (r: Ride): boolean =>
     r.fleet === "cars" &&
     !r.team &&
@@ -71,7 +69,7 @@ export const damage = (
         if (!on) continue;
         if (by === "shot") holes.set(car, (holes.get(car) ?? 0) + 1);
         const { model = "", paint } = car as {
-            model?: string /** A colour, a word for one, or a number on what has only a few coats. */;
+            model?: string;
             paint?: unknown;
           },
           coat = typeof paint === "string" ? paint : paint instanceof Color ? `#${paint.getHexString()}` : "";
@@ -109,7 +107,6 @@ export const damage = (
         }
       }
     },
-    /** Back to his car, when he has said all he had to say. */
     order: (p: Person): Order | null => {
       for (const [r, one] of out) {
         if (one.p !== p) continue;
@@ -123,7 +120,6 @@ export const damage = (
       }
       return null;
     },
-    /** Its driver stands in the street. */
     empty: (r: Ride): boolean => out.has(r),
   };
 };

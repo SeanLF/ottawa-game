@@ -9,9 +9,8 @@ import { PUBLIC, way } from "../core/ways.ts";
 export interface Ask extends From {
   text: string;
 }
-/** What the page knows and this list does not: the rooms of the halls, and the French names. */
 export interface More {
-  rooms: Row[] /** The shops that a stall of a market stands for. */;
+  rooms: Row[];
   stalled: Row[];
   book: Readonly<Record<string, string>>;
 }
@@ -83,9 +82,7 @@ const names = once(async () => {
     ...(plan ? withShops(rows, plan) : rows),
   ]);
 });
-/** A house that has a hall behind its door weighs as much as a landmark, so that a side street named after it does not come first. */
 const HALL = 3;
-/** The house numbers may not be passed on (Overture marks those of Ottawa LicenseRef-Proprietary), so the public page finds streets only. */
 const streets = once(async () => (PUBLIC ? null : homes(await get<Street[]>("/models/finds-homes-1.json"))));
 self.addEventListener("message", async ({ data }: MessageEvent<Ask | More>) => {
   if ("rooms" in data) {

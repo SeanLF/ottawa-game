@@ -6,18 +6,15 @@ import type { Spoken } from "./clips.ts";
 import type { Part } from "./gun.ts";
 import type { Stuff } from "./strikes.ts";
 
-/** How fast the air of a swing goes: a sword cuts high, an axe and a pole push slowly. */
 const MEN = 0.4,
   PEAKS = 0.1,
   AIR: Record<BladeId, number> = { bat: 0.86, sword: 1.22, axe: 0.95, pike: 0.84, spade: 0.98, glow: 1.3, lance: 0.9 };
-/** What no recording was made of. */
 const quiet: Record<string, (c: AudioContext, own: Pick<ReturnType<typeof sounds>, "tone" | "rush">) => void> = {
   snap: (c, { tone, rush }) => {
     tone(c, 0.5, 0.05, 900, 240, "triangle");
     tone(c, 0.35, 0.16, 210, 150, "triangle", undefined, 0.01);
     rush(c, 0.4, 0.05, 5200, 1800, undefined, 0, "bandpass");
   },
-  /** What a mouth says for it. */
   pew: (c, { tone, rush }) => {
     rush(c, 0.16, 0.03, 3200, 1800, undefined, 0, "bandpass");
     tone(c, 0.3, 0.2, 1150 + Math.random() * 120, 330, "triangle");
@@ -29,7 +26,6 @@ const quiet: Record<string, (c: AudioContext, own: Pick<ReturnType<typeof sounds
     rush(c, 0.25, 0.35, 7000, 4200, undefined, 0.04, "bandpass");
   },
 };
-/** Whose recordings a blade has: a spade goes through the air and meets somebody as an axe does, and rings on a wall. */
 const voiceOf = (blade: BladeId, on = "") =>
   blade === "glow" ? "sword" : blade === "spade" ? (on === "wall" ? "sword" : "axe") : blade;
 const steel = (blade: BladeId): boolean => blade === "sword" || blade === "glow";
@@ -79,7 +75,6 @@ export const noise = () => {
     wobble.stop(t + lasts);
   };
   return {
-    /** Asks for the recordings of a weapon before its first shot. */
     fetch: (name: string) =>
       play((c) => {
         if (name === "pew") return;
@@ -92,7 +87,6 @@ export const noise = () => {
           console.warn("no recording", String(e));
         });
       }),
-    /** The recorded shot, a push in the low notes that a speaker can still show, and the walls that answer. Until the recording is there a made one stands in. */
     shot: (name: string, walls: ReturnType<typeof echoes>) =>
       play((c) => {
         if (name === "snap") {
@@ -117,12 +111,10 @@ export const noise = () => {
       play((c) => {
         if (!kept.say(c, name, "empty", 0.7)) tone(c, 0.12, 0.03, 2100, 1500, "square");
       }),
-    /** One step of loading: the magazine out, the next one in, the slide. */
     load: (name: string, is: Spoken) =>
       play((c) => {
         if (!kept.say(c, name, is, 0.75)) rush(c, 0.3, 0.06, 2600, 1300, undefined, 0, "bandpass");
       }),
-    /** A revolver: the drum swings out or shut, and one round goes in. */
     drum: () => real.say("cylinder"),
     round: () =>
       real.say("round in", undefined, {
@@ -130,8 +122,6 @@ export const noise = () => {
           rush(c, 0.3, 0.06, 2600, 1300, undefined, 0, "bandpass");
         },
       }),
-    /** A shell that hops on the ground. */
-    /** He picked something up: two soft notes, the second one higher. */
     gains: () =>
       play((c) => {
         for (const [after, hz] of [
@@ -154,7 +144,6 @@ export const noise = () => {
           }
         },
       }),
-    /** What he hears when a shot lands, by what it hit. */
     lands: (stuff: Stuff, way: Way) =>
       play((c) => {
         if (stuff === "metal")
@@ -175,7 +164,6 @@ export const noise = () => {
           if (Math.random() < 0.3) tone(c, 0.12, 0.4, 2600, 900, "sine", way, 0.03);
         }
       }),
-    /** A grenade: short and hard near him, a dull push from afar. */
     blast: (way: Way) => {
       real.say("blast", way, { rate: 1.25, much: 0.8 });
       play((c) => {
@@ -183,7 +171,6 @@ export const noise = () => {
         rush(c, 0.9, 0.5, 3200, 120, way);
       });
     },
-    /** A hit must be heard as one at once: a dull blow for the body, a hard short crack with a high edge for the head. */
     meets: (part: Part, way: Way) =>
       play((c) => {
         const near = { ...way, reach: 40 };
@@ -196,7 +183,6 @@ export const noise = () => {
           rush(c, 0.8, 0.07, 1500, 380, near);
         }
       }),
-    /** The air round something that is swung, loudest `after` seconds from now, when it meets. */
     swish: (blade: BladeId, after: number, deep = false) =>
       real.say(`swing ${voiceOf(blade)}`, undefined, {
         after: Math.max(0, after - PEAKS),
@@ -211,7 +197,6 @@ export const noise = () => {
           }
         },
       }),
-    /** A bat on a body is a hollow knock, a blade a short wet one; on a wall the wood cracks and the steel rings. */
     strikes: (blade: BladeId, on: "body" | "wall", way: Way) =>
       real.say(`${voiceOf(blade, on)} ${on}`, way, {
         made: (c) => {
@@ -234,12 +219,9 @@ export const noise = () => {
           }
         },
       }),
-    /** Asks for the recordings of a blade before the first swing. */
     draws: (blade: BladeId) =>
       real.wants(`swing ${voiceOf(blade)}`, `${voiceOf(blade)} body`, `${voiceOf(blade, "wall")} wall`, "blow metal"),
-    /** Whatever he swings meets the side of a car. */
     clanks: (way: Way) => real.say("blow metal", way),
-    /** The one that calls the others: high, hoarse, and longer than any scream of a person. */
     screech: (way: Way) =>
       play((c) => {
         const near = { ...way, reach: 60 };

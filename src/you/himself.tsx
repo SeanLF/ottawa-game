@@ -10,7 +10,6 @@ import { type Portrait as Live, portrait, type Sight } from "./portrait.ts";
 const DRAG = 0.011,
   STICK = 3.2,
   PRESS = Math.PI / 4;
-/** He himself, as large as there is room: he turns under a finger, the mouse, the right stick and the two buttons. */
 export const Portrait = ({ sight, className }: { sight: Sight; className?: string }) => {
   const box = useRef<HTMLCanvasElement>(null),
     live = useRef<Live | null>(null),

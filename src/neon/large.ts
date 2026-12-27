@@ -1,13 +1,11 @@
 import { chance } from "./rules.ts";
 import type { Spot, Tube } from "./tubes.ts";
 
-/** One shop: where its name is in the picture of all words, how long that name is for its height, and its symbol. */
 export interface Shop {
   says: number;
   ratio: number;
   mark: number;
 }
-/** What hangs large, and where: on so many of the places at a busy street, and of those elsewhere. */
 export interface Large {
   shops: readonly Shop[];
   busy: (mx: number, my: number, nx: number, ny: number) => boolean;
@@ -19,11 +17,8 @@ const HEADS = 5.2,
   TALLEST = 26,
   WIDEST = 3.4,
   LEAST = 1.1;
-/** So much of the street before a large sign is free of houses. */
 export const CLEAR = 9;
-/** A tall sign, from top to bottom: the symbol, then the name as wide as the symbol. All as shares of its width, but the three gaps. */
 const LAID = { gap: 0.3, mark: 0.95, word: 0.95 } as const;
-/** The first wall of the same block that a level line from x, y meets within so many metres: which one, how far, and whether it faces the line squarely with its front. */
 export const across = (
   walls: ArrayLike<number>,
   x: number,
@@ -52,7 +47,6 @@ export const across = (
   }
   return wall < 0 ? null : { wall, far, faces };
 };
-/** One large sign on a stretch of wall: a screen that leans out over the street, or a tall sign across the pavement that may stand higher than the roof. */
 export const largeOn = (
   on: (s: number, z: number, off: number) => Spot,
   [ux, uy]: readonly number[],
@@ -105,7 +99,6 @@ export const largeOn = (
 };
 
 type Quad = (p: readonly number[], w: readonly number[], h: readonly number[], look: number[][], lit: number[]) => void;
-/** Where a word or a symbol is in the picture of all words: left, top, width and height as shares of it. */
 export type Cut = readonly number[];
 const THICK = 0.17,
   PROUD = 0.03,
@@ -132,7 +125,6 @@ const level = ([x, y, w, h]: Cut): number[][] => [
     [x, y + h, 0, 0],
   ],
   turned = (c: number[][]): number[][] => [c[1], c[0], c[3], c[2]];
-/** A tall sign with a body: two faces, a lit edge towards the street, and the underside that people on the pavement see. Some are boxes of light with dark letters. */
 export const tallSign = (quad: Quad, { at, wide, tall, hue, own }: Tube, word: Cut, ratio: number, mark: Cut): void => {
   const broad = Math.hypot(wide[0], wide[1]),
     high = tall[2],
@@ -159,7 +151,6 @@ export const tallSign = (quad: Quad, { at, wide, tall, hue, own }: Tube, word: C
   quad(plus(at, wide, times(a, -THICK)), times(a, 2 * THICK), tall, plain(0.4), lit);
   quad(plus(at, times(a, -THICK)), wide, times(a, 2 * THICK), plain(0.3), lit);
 };
-/** A screen in a deep frame that leans over the street: its picture is made in the shader, its name runs along the foot, or down one side when it is written upright. */
 export const screenSign = (
   quad: Quad,
   { at, wide, tall, hue, own, mark = 0 }: Tube,

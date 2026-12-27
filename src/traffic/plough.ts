@@ -8,7 +8,7 @@ export interface Machine {
   tall: number;
   front: number;
   rear: number;
-  lamps?: [side: number, up: number, ahead: number][] /** Metres between two belts; a machine without is on wheels. */;
+  lamps?: [side: number, up: number, ahead: number][];
   belts?: number;
   jets?: Jet[];
 }

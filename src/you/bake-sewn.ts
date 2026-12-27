@@ -6,7 +6,6 @@ import { packs } from "./packed.ts";
 import rules from "./parts.json" with { type: "json" };
 import { fileOf } from "./recipe.ts";
 
-/** Sews what no library has: shapes, pictures and measures of the clothes in `sewn.json`, each on somebody of the library. The raw shapes of those come from bake-parts.py. Run: node src/you/bake-sewn.ts <folder of the raw shapes> <folder of the models> <new folder> [clothes ...] */
 import rows from "./sewn.json" with { type: "json" };
 
 const [raw, folk, to, ...only] = process.argv.slice(2),
@@ -22,13 +21,11 @@ const cuts = { kameez, kurta, sari, turban };
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
   bytes = (hex) => [1, 3, 5].map((k) => Number.parseInt(hex.slice(k, k + 2), 16)),
   hexed = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
-/** The same number for the same spot on every run. */
 const chance = (x, y, k) => {
   let h = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(k + 1, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
-/** A plain weave: threads across and along, each a little lighter or darker for a while. */
 const weave = (x, y) => 1 + 0.045 * (chance(x, y >> 4, 1) + chance(x >> 4, y, 2) - 1) + 0.03 * (chance(x, y, 3) - 0.5);
 const picture = async (id, kind) => {
   const { data, info } = await sharp(`${folk}/${rules.files}-${id}-${kind}.webp`)
@@ -41,7 +38,6 @@ const kept = async ({ data, wide, high }, file) =>
   sharp(data, { raw: { width: wide, height: high, channels: 3 } })
     .webp({ quality: 88, effort: 6 })
     .toFile(file);
-/** Paints cloth where `paints` has any, over a square of a picture, and says how light it is in the middle. `mark` tells what a colour may dye. */
 const painted = (p, [x0, size], paints, inks, mark) => {
   const sum = [0, 0, 0];
   let count = 0;
@@ -87,7 +83,6 @@ for (const [id, row] of Object.entries(rows.clothes)) {
       p = { wide: 2 * FINE + 512, high: FINE, data: Buffer.alloc((2 * FINE + 512) * FINE * 3) };
     for (let y = 0; y < FINE; y += 1)
       from.data.copy(p.data, y * p.wide * 3, y * from.wide * 3, (y * from.wide + FINE + 512) * 3);
-    /** What one sees of his hair is dark, whomever it comes from. */
     const locks = (x, y) => from.data[((y >> 1) * from.wide + FINE + (x >> 1)) * 3] / 255,
       ink = inks[1],
       was = LIGHT.reduce((n, w, d) => n + w * bytes(measured.hair)[d], 0);
@@ -125,7 +120,6 @@ for (const [id, row] of Object.entries(rows.clothes)) {
   for (let y = FINE; y < p.high; y += 1)
     for (let x = 0; x < p.wide; x += 1)
       for (let d = 0; d < 3; d += 1) p.data[(y * p.wide + x) * 3 + d] = strip.data[(y * strip.wide + x) * 3 + d];
-  /** The shoes of another, which lie at the same place on her picture; the skin above them as light as the hands. */
   if (row.shoes) {
     const q = await picture(row.shoes, "body"),
       by = [0, 1, 2].map((d) => bytes(table[row.hands].hand)[d] / bytes(table[row.shoes].hand)[d]);

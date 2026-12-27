@@ -16,7 +16,6 @@ for (const h of HALLS) {
     walls = barriers(porch.walls),
     { piers, rim } = h.under,
     front = Math.min(...rim.map(([, y]) => y));
-  /** Whether he can stand there: on ground that is no house, and with room beside every wall. */
   const free = (p: Point): boolean => {
     const [x, y] = page(p);
     return (

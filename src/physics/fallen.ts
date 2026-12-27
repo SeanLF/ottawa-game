@@ -4,7 +4,6 @@ import type { Start } from "./dolls.ts";
 import type { Physics, Pose } from "./index.ts";
 import { rising } from "./rising.ts";
 
-/** Pose rows on loan from the crowd, which draws them like any other. `now` gives the bones somebody has at this instant, twelve numbers for each. */
 export interface Lent<P> {
   sort: (p: P) => Sort | null;
   take: (p: P) => number | null;
@@ -19,15 +18,11 @@ interface Body {
   face: number;
   size: number;
 }
-/** How people get up again. `free`: somebody can stand there. */
 export interface Rises<P> {
   takes: (sort: Sort) => Takes | null;
   old: (p: P) => boolean;
   level: (x: number, y: number, z: number) => number;
-  free: (
-    x: number,
-    y: number,
-  ) => boolean /** In the water: how far under it his feet are when he treads it, or null on land. */;
+  free: (x: number, y: number) => boolean;
   treads?: (p: P) => number | null;
 }
 interface Told {
@@ -40,7 +35,6 @@ interface Told {
   keep?: boolean | number;
   rate?: number;
 }
-/** `slot` while the physics moves him, `rested` since when he lies still, `up` while he gets up. */
 interface Down {
   row: number;
   slot: number | null;
@@ -48,19 +42,16 @@ interface Down {
   rested: number | null;
   up: {
     since: number;
-    how: Pick<Getup, "lasts" | "at"> /** So far over the ground he is drawn meanwhile, in metres. */;
+    how: Pick<Getup, "lasts" | "at">;
     high: number;
   } | null;
 }
-/** What throws him, as `scene` turns it round. */
 export type Thrown = Pick<Start, "burst" | "blow"> & { speed: Start["speed"] };
 const LIES: ReadonlySet<string> = new Set(["struck", "holds", "lie"]),
   WAKES = "wake",
-  /** Whatever he is told while he still flies: first he lands. */ LANDS = "struck",
-  /** In the water it goes so fast: nothing carries his weight. */ TURNS = 0.9;
-/** From map metres to those of the picture. */
+  LANDS = "struck",
+  TURNS = 0.9;
 export const scene = (x: number, y: number, up = 0): [number, number, number] => [x, up, -y];
-/** People of the crowd who were thrown. How long they lie, who comes and when they stand up is not decided here: this only draws what the rules of the city order, in the pose that he really has. */
 export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Rises<P>, clock: () => number) => {
   const down = new Map<P, Down>(),
     took = new WeakMap<P, number>();
@@ -70,7 +61,6 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
     down.delete(p);
   };
   const rootOf = (p: P): Root => ({ x: p.x, y: p.z, z: -p.y, turn: p.face + Math.PI / 2, size: p.size });
-  /** From now on he stands, for the city, where his feet will be in the end; his bones are drawn from there, so nobody sees him move. */
   const starts = (p: P, d: Down, rate = 1): boolean => {
     const sort = lent.sort(p),
       takes = sort && rises.takes(sort),
@@ -88,7 +78,6 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
     took.set(p, how.lasts);
     return true;
   };
-  /** In the water nobody gets up from anything: he turns upright where he floats. */
   const treads = (p: P, d: Down, deep: number): boolean => {
     const sort = lent.sort(p),
       takes = sort && rises.takes(sort);
@@ -115,7 +104,6 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
     };
     return true;
   };
-  /** Somebody whom no physics threw, but who lies there, gets up in the same way when there is a row for him. */
   const lays = (p: P): Down | null => {
     const cells = lent.now(p),
       row = cells && lent.sort(p) ? lent.take(p) : null;
@@ -125,7 +113,6 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
     return d;
   };
   return {
-    /** He is thrown. False when the physics has no room or is not there yet; then the recorded fall plays. */
     begin: (p: P, thrown: Thrown): boolean => {
       const had = down.get(p),
         sort = lent.sort(p),
@@ -154,11 +141,8 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
       return true;
     },
     has: (p: P): boolean => down.has(p),
-    /** Since when he lies still: null while he falls, or when it was not the physics that threw him. */
     rested: (p: P): number | null => down.get(p)?.rested ?? null,
-    /** How many seconds he needs to get up, or needed the last time: null before he has begun. */
     wakes: (p: P): number | null => took.get(p) ?? null,
-    /** The order as the city gave it, with the row to draw him from as long as he lies as he fell. Whatever comes after that, he gets up first. */
     order: <O extends Told>(p: P, order: O | null): O | null => {
       const d = down.get(p) ?? (order?.act === WAKES ? lays(p) : null);
       if (!d) return order;
@@ -169,7 +153,6 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
         return order;
       }
       if (order?.lies && LIES.has(order.act) && !d.up) return { ...order, high: 0, row: d.row };
-      /** With `since` the crowd leaves his legs to the row. */
       const drawn = (act: string, since: number): O =>
         ({ act, since, lies: true, pace: 0, high: d.up?.high ?? 0, keep: true, row: d.row }) as O;
       if (d.slot !== null) return drawn(LANDS, 0);
@@ -187,7 +170,6 @@ export const fallen = <P extends Body>(world: Physics, lent: Lent<P>, rises: Ris
       lent.write(p, d.row, d.cells);
       return drawn("stand", since);
     },
-    /** Forgets who is not in the street any more. */
     step: (people: readonly P[]): void => {
       for (const [p, d] of down) if (!people.includes(p)) leave(p, d);
     },

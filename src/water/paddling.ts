@@ -12,11 +12,9 @@ const RAD = Math.PI / 180,
   about = (axis, deg) => new Quaternion().setFromAxisAngle(axis, deg * RAD),
   X = v(1, 0, 0),
   Y = v(0, 1, 0);
-/** The bones of the men's shoulders are so high over the hips; whoever is smaller has a smaller paddle. */
 const TALL = 0.533,
   SEAT = v(0, 0.098, 0);
 export const sizeOf = (body) => +Math.min(1, rig(body).gap("pelvis", "upperarm_l").y / TALL).toFixed(3);
-/** Draws somebody who paddles, bone by bone: both hands on the shaft where `stroke.ts` has it, the arms by two bones from the shoulder. The seat's top is the origin. `off` is how far a palm is from the shaft at worst. */
 export const paddler = (body) => {
   const { start, grip, arm, of } = rig(body),
     own = sizeOf(body);
@@ -52,7 +50,6 @@ export const paddler = (body) => {
         along = sign > 0 ? left : right,
         spot = from.clone().addScaledVector(shaft, along * size),
         shoulder = now.at[of(`upperarm_${s}`)];
-      /** The upper hand lies over the end of the shaft, the lower one goes round it; on its way from one place to the other it turns. */
       const low = two || pair ? 1 : Math.min(1, Math.max(0, along / 0.35)),
         reach = spot.clone().sub(shoulder),
         over = reach.clone().addScaledVector(shaft, -reach.dot(shaft)).normalize(),

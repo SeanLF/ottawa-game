@@ -1,7 +1,6 @@
 import { Vector3 } from "three";
 import type { Spot } from "./tailor.ts";
 
-/** What a piper wears below the tunic, and on the head. Metres of the resting body; an angle of 0 looks ahead, rings run upwards as in the tailor's sheets. */
 interface Hat {
   crown: Vector3;
   wide: number;
@@ -25,7 +24,6 @@ const TURN = Math.PI * 2,
 const around = <T>(n: number, at: (a: number, k: number) => T): T[] =>
     Array.from({ length: n + 1 }, (_, k) => at((k / n) * TURN - Math.PI, k)),
   steps = (n: number): number[] => Array.from({ length: n + 1 }, (_, k) => k / n);
-/** From under the tunic to the knee: flat in front, in pleats round the sides and the back. */
 export const kiltRadius =
   (radius: Radius, { edge, hem }: { edge: number; hem: number }): Radius =>
   (y, a) => {
@@ -62,7 +60,6 @@ export const kilt = (
       .map((t) => ring(hem + (edge + 0.05 - hem) * t, 0)),
   ];
 };
-/** A leg in a long stocking by its height, both as parts of the body's: thin at the ankle, round at the calf. Above the knee, under the kilt, it keeps its own shape. */
 const HOSE = [
   [0.04, 0.04],
   [0.1, 0.037],
@@ -83,7 +80,6 @@ export const hose = (h: number): number | null => {
     [a, b] = [HOSE[k - 1], HOSE[k]];
   return a[1] + (b[1] - a[1]) * Math.max(0, (h - a[0]) / (b[0] - a[0]));
 };
-/** The purse of long hair before it: `v` runs from 0.5 at the ends of the hair to 1 at its upper edge. */
 export const sporran = (
   of: Radius,
   { edge, hem, middle, tall }: { edge: number; hem: number; middle: (y: number) => number; tall: number },
@@ -109,7 +105,6 @@ export const sporran = (
     });
   });
 };
-/** A broad band from the left shoulder to the right hip, before and behind. */
 export const sash = (
   radius: Radius,
   { waist, shoulder, tall, middle }: { waist: number; shoulder: number; tall: number; middle: (y: number) => number },
@@ -144,7 +139,6 @@ export const sash = (
       ];
     return back ? rows : rows.reverse();
   });
-/** The cap like a boat: high in front, lower behind, a crease along the top, two ribbons down the neck and a bobble. */
 export const glengarry = ({ crown, wide, high, deep }: Hat): { rings: Spot[][]; trim?: true }[] => {
   const N = 36,
     X = wide * 1.1,

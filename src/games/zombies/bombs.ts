@@ -17,7 +17,6 @@ const shape = (): THREE.BufferGeometry =>
     toned(new THREE.CylinderGeometry(0.017, 0.02, 0.03, 8).translate(0, 0.062, 0).toNonIndexed(), STEEL),
     toned(new THREE.BoxGeometry(0.012, 0.075, 0.018).rotateZ(0.35).translate(0.036, 0.045, 0).toNonIndexed(), STEEL),
   ]);
-/** The grenades in the air and on the ground, and how they go off. Whom that hurts is for the game to say. */
 export const bombs = (
   view: View,
   ground: (x: number, y: number) => number,
@@ -49,7 +48,6 @@ export const bombs = (
     far: Math.hypot(x - me.x, y - me.y),
   });
   return {
-    /** Lets one go along his look; false while his hand is still coming back. */
     throws: (): boolean => {
       const t = uni.uT.value,
         { position: p } = view.camera;

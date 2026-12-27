@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { RED } from "../events/guests.ts";
 
-/** Long and wide in metres, how far it swings in gusts, and how quickly it turns into another wind. */
 const LONG = 1.25,
   WIDE = 0.98,
   ACROSS = 10,
@@ -42,7 +41,6 @@ const drawn = (): THREE.CanvasTexture => {
   map.anisotropy = 4;
   return map;
 };
-/** The cape of whoever flies on 1 July. It hangs from both shoulders, streams away from where he flies to, and never comes over his head. */
 export const cape = (scene: THREE.Scene) => {
   const shape = new THREE.PlaneGeometry(1, 1, ACROSS, DOWN),
     at = shape.getAttribute("position") as THREE.BufferAttribute,
@@ -69,7 +67,6 @@ export const cape = (scene: THREE.Scene) => {
   let clock = 0;
   return {
     mesh,
-    /** Both shoulders, which way his back looks, and how fast he goes, all in the scene. */
     hangs: (
       left: THREE.Vector3,
       right: THREE.Vector3,
@@ -91,7 +88,6 @@ export const cape = (scene: THREE.Scene) => {
       to.copy(speed).multiplyScalar(-1);
       to.y -= WEIGHT;
       to.normalize();
-      /** Not up past his head, and not through his back. */
       const high = to.dot(up);
       if (high > -0.35) to.addScaledVector(up, -0.35 - high);
       const deep = to.dot(back);

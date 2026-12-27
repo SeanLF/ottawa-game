@@ -33,7 +33,6 @@ const missile = (): THREE.BufferGeometry =>
       ),
     ),
   ]);
-/** A pilot who hangs in his straps, small under his parachute: nobody comes nearer than a hundred metres. */
 const pilot = (): THREE.BufferGeometry => {
   const limb = (
     r: number,
@@ -67,7 +66,6 @@ export interface Glow extends Point {
   size: number;
   hot: boolean;
 }
-/** The missiles, the lights of their engines and of the flares, and the pilots who got out. */
 export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => number) => {
   const bodies = new THREE.InstancedMesh(
       missile(),
@@ -95,7 +93,6 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
   let person: THREE.BufferGeometry | null = null;
   return {
     things: [bodies, lights],
-    /** `eye`: from where they are seen, so that a light far away is still a dot. */
     draws: (missiles: readonly Missile[], glows: readonly Glow[], eye: THREE.Vector3): void => {
       bodies.count = Math.min(MOST, missiles.length);
       for (let k = 0; k < bodies.count; k += 1) {
@@ -183,7 +180,6 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
         p.draws(dt, { x: a.x, y: a.y, z: a.z, face: p.face, lean: 0, drop: p.drop, under: ground });
       }
     },
-    /** For whoever checks it. */
     pilots: (): readonly Point[] => pilots.filter((p) => p.drop).map((p) => p.at),
   };
 };

@@ -3,10 +3,8 @@ import frame from "../people/bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "../people/pose.ts";
 import { acts } from "./answer.ts";
 
-/** Moves drawn in code: x is left, y up, z ahead, in metres for an arm of 0.56 m. `own` is the same for his own eyes, further ahead and lower. */
 export const MADE = { wave: 14, thumb: 57, sorry: 69, cartwheel: 53, finger: 72, fingers: 78 } as const;
 export type Made = keyof typeof MADE;
-/** For the people in the street, from standing and back to it. */
 export const REPLIES = {
   greets: { ...acts.greets, speed: 0 },
   refuses: { ...acts.refuses, speed: 0 },
@@ -30,7 +28,7 @@ const ease = (a: number, b: number, u: number): number => {
   bump = (a: number, b: number, u: number): number =>
     Math.sin(Math.PI * Math.max(0, Math.min(1, (u - a) / (b - a)))) ** 2;
 interface Hand {
-  /** From the shoulder. */ at: Vector3;
+  at: Vector3;
   fingers: Vector3;
   palm: Vector3;
   elbow: Vector3;
@@ -42,7 +40,6 @@ interface Stance {
   l?: Hand;
   r?: Hand;
 }
-/** A cartwheel, over its time from 0 to 1. His hips go this way ahead and this high, his chest and his hips turn over by these degrees, his side turns to where he goes; each foot and hand stands at a place on the ground from one moment to another. */
 const WHEEL = {
   at: [0, 0.2, 0.38, 0.54, 0.7, 0.84, 1],
   ahead: [0, 0.3, 0.84, 1.35, 1.84, 2.2, 2.38],
@@ -181,7 +178,6 @@ export const poser = (body: Body) => {
         z = ahead(u);
       now.trunk(v(0, (high(u) - 0.075) * scale, z), low, turned);
       now.head(top.clone().multiply(facing(0, -14 * wide)));
-      /** How much this one stands on the ground, and where. */
       const stands = (name: string): { much: number; to: Vector3 } => {
         const all = WHEEL.stands[name].map(([from, to, x, z]) => ({
           much: ease(from - 0.08, from, u) - ease(to, to + 0.08, u),

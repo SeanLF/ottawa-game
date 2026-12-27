@@ -3,12 +3,12 @@ import raw from "./course.json" with { type: "json" };
 type Point = readonly [x: number, y: number];
 type Knots = readonly (readonly number[])[];
 export interface Plan {
-  /** Corners as x, y and the radius of the bend there. */ line: Knots;
-  /** Everything below begins with metres from the back of the start. The height of the ice, half its width, how much it brakes. */ high: Knots;
+  line: Knots;
+  high: Knots;
   wide: Knots;
   rough: Knots;
-  /** Where it is highest, how long it is, how high. */ bumps: Knots;
-  /** How far the ice climbs at the outside of a bend that is as sharp as `bend`, in 1/m. */ bank: {
+  bumps: Knots;
+  bank: {
     high: number;
     bend: number;
     eases: number;
@@ -16,15 +16,14 @@ export interface Plan {
   gate: number;
   finish: number;
   stairs: { long: number; half: number; foot: number };
-  /** Ways out through the boards: from, to, and 1 for the left, -1 for the right. */ open: Knots;
-  /** Where the way crosses the first gates of the locks, how far it is to the next, and into how many bays the trestles part that. */ locks: {
+  open: Knots;
+  locks: {
     first: number;
     each: number;
     bays: number;
   };
   board: number;
 }
-/** A spot on the way: where it is, the way down in radians, how sharp it bends to the left in 1/m, and half the width of the ice. */
 interface Spot {
   x: number;
   y: number;
@@ -35,17 +34,11 @@ interface Spot {
 export interface Course {
   plan: Plan;
   long: number;
-  at: (s: number) => Spot /** The height of the ice, `d` metres to the left of the middle. */;
-  top: (
-    s: number,
-    d: number,
-  ) => number /** How much it falls or climbs down the way and to the left, in metres a metre. */;
+  at: (s: number) => Spot;
+  top: (s: number, d: number) => number;
   slopes: (s: number, d: number) => { along: number; aside: number };
   rough: (s: number) => number;
-  spot: (
-    s: number,
-    d: number,
-  ) => Point /** The place on the way that is nearest, when it is not further from the middle than `most`. */;
+  spot: (s: number, d: number) => Point;
   near: (x: number, y: number, most?: number) => { s: number; d: number } | null;
 }
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t,
@@ -62,7 +55,6 @@ const between = (k: Knots, s: number): number => {
       ? k[0][1]
       : lerp(k[n - 1][1], k[n][1], smooth((s - k[n - 1][0]) / (k[n][0] - k[n - 1][0])));
 };
-/** A curve through all heights that never swings over them: Fritsch and Carlson's monotone cubic. */
 export const flowing = (k: Knots): ((s: number) => number) => {
   const n = k.length,
     step = k.slice(1).map((q, i) => (q[1] - k[i][1]) / (q[0] - k[i][0])),
@@ -90,7 +82,6 @@ export const flowing = (k: Knots): ((s: number) => number) => {
     );
   };
 };
-/** The way with its round corners, one spot for every metre. */
 const walked = (line: Knots): { x: number; y: number; way: number }[] => {
   const pieces: { from: Point; way: number; long: number; bend: number }[] = [];
   let [x, y] = line[0],

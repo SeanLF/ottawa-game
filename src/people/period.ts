@@ -2,7 +2,6 @@ import { Vector3 } from "three";
 import { glengarry } from "./highland.ts";
 import { outline, type Shares, type Spot } from "./tailor.ts";
 
-/** Shapes for the clothes of the 1890s. Metres of the resting body; an angle of 0 looks ahead, and rings run from the lowest to the highest, as in the tailor's sheets. */
 interface Build {
   hip: number;
   waist: number;
@@ -34,7 +33,6 @@ const read = (rows: readonly (readonly number[])[], q: number, of: number): numb
     [a, b] = q >= rows[last][0] ? [rows[last], rows[last]] : [rows[k - 1], rows[k]];
   return mix(a[of], b[of], b[0] > a[0] ? Math.min(1, Math.max(0, (q - a[0]) / (b[0] - a[0]))) : 0);
 };
-/** Half the width, the front and the back of a tailored body: at the hips 0, at the waist 1, at the neck 2. */
 const HERS = [
     [0, 0.172, 0.112, 0.15],
     [0.5, 0.15, 0.108, 0.13],
@@ -66,7 +64,6 @@ const skirted = (y: number, a: number, { hip, waist, shoulder }: Build, hem: num
     (1 + 0.03 * t * Math.cos(a * 10))
   );
 };
-/** Cloth of today hangs wide; this keeps a body within a tailored shape, and a coat outside the skirt beneath it. */
 export const figured = (row: { gown?: number }, build: Build) => {
   const table = row.gown ? HERS : HIS,
     size = build.shoulder / (row.gown ? 0.17 : 0.21);
@@ -80,9 +77,7 @@ export const figured = (row: { gown?: number }, build: Build) => {
     return row.gown && y < build.waist ? Math.max(kept, skirted(y, a, build, row.gown) + 0.004) : kept;
   };
 };
-/** How much a sleeve stands out, from the shoulder 0 to the wrist 1. */
 export const puffs = (t: number): number => Math.exp(-(((t - 0.17) / 0.13) ** 2));
-/** A long skirt. It follows both thighs together, so that a step shows in it; `lap` says how much of it lies over the knees of somebody who sits: below a half it goes with the thigh, above with the shin. */
 export const gown = {
   rings: ({ hem, tall, middle, ...build }: Build & { hem: number; tall: number; middle: number }): Spot[][] => {
     const levels = Array.from({ length: 16 }, (_, k) => mix(hem, build.waist, (k / 15) ** 0.92)),
@@ -114,7 +109,6 @@ export const gown = {
   lap: (y: number, knee: number, hip = knee * 1.85): number =>
     y > knee ? 0.45 * soft((hip - y) / 0.16) : 0.55 + 0.45 * soft((knee - y) / 0.1),
 };
-/** A shawl over the shoulders and the upper arms, long at the back. */
 export const cloak = ({
   y: neck,
   tall,
@@ -165,10 +159,7 @@ export const cloak = ({
     ring(0.97, 0.004),
   ];
 };
-/** The edge of a bonnet around the face: high over the brow, down before the ears, low in the neck. */
 export const bonnetRim = (z: number): number => (z > 0 ? -0.6 + 1.3 * z ** 1.4 : -0.6 + 0.3 * z);
-/** Hats as rings, and what is sewn on them. Their marks tell the painter which hat it is: straw below 0.46, bowler to 0.7, bonnet to 0.9, cap above. */
-/** How low a hockey helmet comes: over the brow in front, over the ears and down the neck behind. */
 export const helmetRim = (z: number): number => 0.2 - 0.62 * (0.5 - z / 2);
 export const headwear = (
   kind: unknown,
@@ -191,7 +182,6 @@ export const headwear = (
     );
   };
   if (kind === "helmet") {
-    /** The shell of a skater: ridges along the top, a step round it, and a cup over each ear. */
     const cap = (l: number, grow: number, v: number): Spot[] =>
       round(N, (a, k) => {
         const x = Math.sin(a),
@@ -223,7 +213,6 @@ export const headwear = (
     ];
   }
   if (kind === "fire") {
-    /** A ribbed dome over a brim that is short in front and long behind, and a plain shield on the front. */
     const low = 0.1 * high,
       X = wide * 1.17,
       Z = deep * 1.15,

@@ -8,7 +8,6 @@ import { bare } from "./bare.ts";
 import { armed } from "./grip.ts";
 import { library, yaw } from "./recorded.ts";
 
-/** Motion with a gun from Mesh2Motion (CC0), put on his body: how each bone is turned in every picture, so that the page can mix them. The bones of the recording give the ways of the limbs, his own arms their length, and the hands close on the gun as in grip.ts. Run: node src/games/zombies/moves.ts <folder of the models> <folder of the recordings> [short | long] */
 const [out, from, holds = "short"] = process.argv.slice(2),
   NAME = `me-guns-4-${holds}`,
   ARMS = `arms-5-${holds}`,
@@ -40,7 +39,6 @@ const smooth = (t) => {
   middle = (list) => list.reduce((a, p) => a.add(p), new Vector3()).divideScalar(list.length);
 const round = (list) => list.map((q) => +q.toFixed(4));
 const UPPER = /^(mid|chest|neck|head|clavicle|upperarm|lowerarm|hand)/;
-/** The pictures of a take. `over`: from the waist up he is another take, and sways with this one as far as `bobs`. A `cycle` is played three times, so that a whole stride with room at both ends lies in it. */
 const pictures = async ({ take, first = 0, last, over, cycle }) => {
   const own = await read(take),
     list = Array.from({ length: (last ?? own.frames - 1) - first + 1 }, (_, k) => own.at(first + k)),
@@ -65,7 +63,6 @@ const pictures = async ({ take, first = 0, last, over, cycle }) => {
       });
   return { ...own, list: cycle ? [0, 1, 2].flatMap(() => both.slice(0, -1)) : both };
 };
-/** Where a knee points: away from the line between hip and foot, and ahead as he stands where the leg is nearly straight. */
 const juts = (p, s) => {
   const hip = p[`thigh_${s}`].p,
     way = p[`foot_${s}`].p.clone().sub(hip).normalize(),
@@ -75,7 +72,6 @@ const juts = (p, s) => {
     .addScaledVector(new Vector3(0, 0, 1).applyQuaternion(p[`foot_${s}`].q), 0.05);
 };
 const hangs = (p, s) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);
-/** How the recorded hand lay on the gun: between two takes the man took hold of it anew. */
 const reference = async (row) => {
   const { list } = await pictures(row),
     hand = mean(list.map((p) => p.hand_r.q)),
@@ -94,7 +90,6 @@ const kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
     while (up >= 0 && !kept.includes(up)) up = body.parents[up];
     return kept.indexOf(up);
   });
-/** One picture on his body. `soles`: his feet stay where they are. `sways`: how much of the wavering of the gun is kept, for the man who was recorded aimed at nothing. `both`: the left hand stays on the gun, wherever it lay on the one he had. `lifts` and `dips`: degrees by which the arms go up and the muzzle down, `near`: how far out the hands are of what they were. `belt`: 1 with the gun at his belt and the left hand off it, 0 when it is out. */
 const tilted = (degrees) => one().setFromAxisAngle(new Vector3(1, 0, 0), (degrees * Math.PI) / 180),
   BELT = { dips: 86, right: [-0.1, -0.82, -0.04], left: [-0.06, -0.72, 0.36], out: [-0.14, 0.05, 0.12] };
 const posed = (
@@ -222,13 +217,11 @@ const between = (a, b, t) => ({
   left: a.left.clone().lerp(b.left, t),
   roll: a.roll.clone().slerp(b.roll, t),
 });
-/** A piece that begins as it ends: its last pictures go over into those before its first. */
 const looped = (list, first, count, loops) =>
   Array.from({ length: count }, (_, k) => {
     const t = smooth((k - (count - loops)) / loops);
     return t > 0 ? between(list[first + k], list[first + k - count], t) : list[first + k];
   });
-/** Where the left foot is furthest ahead, twice: one step of each foot lies between. */
 const strides = (list, room) => {
   const tops = list
     .flatMap((p, k) =>
@@ -310,7 +303,6 @@ for (const [name, act] of Object.entries(acts)) {
     ]),
   );
 }
-/** Standing with the gun low: the middle of a low stride, with the breath of the man who stood and aimed. */
 {
   const [low, many] = table.low,
     [aim, count] = table.aim,

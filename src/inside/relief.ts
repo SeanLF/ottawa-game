@@ -4,7 +4,6 @@ import { atOnce } from "./bites.ts";
 
 type Pen = CanvasRenderingContext2D;
 type Painting = Generator<"more", void>;
-/** So many strokes are painted in one bite. */
 const STROKES = 500;
 export type Drawn =
   | "stone"
@@ -30,7 +29,6 @@ const smooth = (a: number, b: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** How deep the plaster of a coffered vault lies at a place of its pattern, both from 0 to 1: eight-sided coffers with a flower in each, and a small square panel between four of them. */
 const coffer = (u: number, v: number): number => {
   const wrap = (a: number): number => a - Math.round(a),
     near = [
@@ -61,7 +59,6 @@ const coffer = (u: number, v: number): number => {
 };
 const SIZE = 384,
   LIGHT = [0.42, 0.55, 0.72];
-/** The coffers with their own light and shade painted in: it falls from the cornice up into them, and no lamp has to do it. */
 const plaster = function* (g: Pen): Painting {
   const image = g.createImageData(SIZE, SIZE),
     deep = new Float32Array(SIZE * SIZE),
@@ -92,7 +89,6 @@ const fill = (g: Pen, c: string, x = 0, y = 0, w = 9999, h = 9999): void => {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 };
-/** Blocks of travertine with its small dark pits in rows. */
 const stone = function* (g: Pen): Painting {
   const chance = lots(31),
     rows = 4,
@@ -131,7 +127,6 @@ const stone = function* (g: Pen): Painting {
     for (let k = 0; k < 2; k += 1) fill(g, "rgba(110,94,72,0.42)", k * 512 + (j % 2) * 256, j * high, 2, high);
   }
 };
-/** Large squares of pale marble in rows of a darker one, with a small square at each crossing. */
 const marble = function* (g: Pen): Painting {
   const chance = lots(57),
     band = 120;
@@ -173,7 +168,6 @@ const marble = function* (g: Pen): Painting {
     g.stroke();
   }
 };
-/** A plain maple leaf, from its stalk round and back, about one unit high. */
 const LEAF = [
   [0.03, 0.5],
   [0.03, 0.2],
@@ -198,7 +192,6 @@ const leaf = (g: Pen, x: number, y: number, size: number, turn: number): void =>
   g.closePath();
   g.fill();
 };
-/** A plain carpet. */
 const pile = function* (g: Pen, ground: string, chance = lots(73)): Painting {
   fill(g, ground);
   for (let k = 0; k < 9000; k += 1) {
@@ -213,7 +206,6 @@ const pile = function* (g: Pen, ground: string, chance = lots(73)): Painting {
     if (k % STROKES === STROKES - 1) yield "more";
   }
 };
-/** A carpet strewn with small leaves. */
 const carpet = function* (g: Pen, ground: string): Painting {
   const chance = lots(91),
     inks = ["#e0a63a", "#4c7a4a", "#3d5f9e", "#d9793a", "#8a2f55"];
@@ -235,7 +227,6 @@ const wood = function* (g: Pen): Painting {
     fill(g, "rgba(30,16,8,0.55)", k * 256, 0, 3, 1024);
   }
 };
-/** Rough stones of many lengths in uneven rows, grey and buff, with pale mortar between them. */
 const rubble = function* (g: Pen): Painting {
   const chance = lots(43),
     rows = [58, 74, 46, 82, 62, 50, 90, 54, 70, 48, 84, 60, 76, 52, 66, 52];
@@ -280,7 +271,6 @@ const rubble = function* (g: Pen): Painting {
     if (k % STROKES === STROKES - 1) yield "more";
   }
 };
-/** Sheets of old copper between standing seams. */
 const copper = function* (g: Pen): Painting {
   const chance = lots(29);
   for (let k = 0; k < 8; k += 1) {
@@ -310,7 +300,6 @@ const copper = function* (g: Pen): Painting {
     fill(g, "rgba(16,42,36,0.55)", k * 128 + 4, 0, 5, 1024);
   }
 };
-/** Smooth pale blocks of limestone in rows, with thin dark joints. */
 const ashlar = function* (g: Pen): Painting {
   const chance = lots(61),
     rows = 8,
@@ -341,7 +330,6 @@ const ashlar = function* (g: Pen): Painting {
     if (k % STROKES === STROKES - 1) yield "more";
   }
 };
-/** Shelves full of books, six to a drawing. */
 const books = function* (g: Pen): Painting {
   const chance = lots(83),
     inks = [
@@ -381,7 +369,6 @@ const books = function* (g: Pen): Painting {
     fill(g, "rgba(0,0,0,0.45)", 0, foot + 11 - high, 1024, 14);
   }
 };
-/** Long pale slabs with thin joints and a few veins. */
 const slabs = function* (g: Pen): Painting {
   const chance = lots(71);
   for (let j = 0; j < 4; j += 1)
@@ -406,7 +393,6 @@ const slabs = function* (g: Pen): Painting {
     if (k % STROKES === STROKES - 1) yield "more";
   }
 };
-/** A floor of three woods: a star in every square, and strips between them. */
 const parquet = function* (g: Pen): Painting {
   const chance = lots(97),
     pale = "#d9a85f",
@@ -458,7 +444,6 @@ const parquet = function* (g: Pen): Painting {
     if (k % STROKES === STROKES - 1) yield "more";
   }
 };
-/** Cloth with broad stripes of red and white and a fine weave. */
 const stripes = function* (g: Pen): Painting {
   const chance = lots(37);
   for (let k = 0; k < 4; k += 1) {
@@ -475,7 +460,6 @@ const stripes = function* (g: Pen): Painting {
       );
   }
 };
-/** Bricks in rows, half over each other, in pale joints. */
 const bricks = function* (g: Pen): Painting {
   const chance = lots(53),
     wide = 128,
@@ -521,9 +505,7 @@ const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground:
   bricks: { size: 1024, metres: 1.76, how: bricks },
 };
 const made = new Map<string, THREE.Texture>();
-/** A surface drawn by the page itself. Every hall shares it; its colour is in the shape or the material, only a carpet is drawn on its own `ground`. */
 export const drawn = (kind: Drawn, ground?: string): THREE.Texture => atOnce(drawing(kind, ground));
-/** The same, but it pauses. */
 export const drawing = function* (kind: Drawn, ground = "#ffffff"): Generator<"more", THREE.Texture> {
   const key = `${kind} ${ground}`,
     had = made.get(key);

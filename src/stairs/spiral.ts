@@ -1,4 +1,3 @@
-/** A stair that winds round a column beside a bridge. Angles are in radians against the clock from east; it climbs against the clock. */
 export interface Spiral {
   id: number;
   x: number;
@@ -9,8 +8,8 @@ export interface Spiral {
   high: number;
   n: number;
   from: number;
-  turn: number /** The flat piece after the last step. */;
-  flat: number /** Where it meets the edge of the bridge, the way along that edge, and half the width of the opening. */;
+  turn: number;
+  flat: number;
   door: [x: number, y: number, ux: number, uy: number, half: number];
 }
 type Spot = [x: number, y: number, z: number];
@@ -22,7 +21,7 @@ const ROUND = Math.PI * 2,
   LIP = 0.55,
   SLACK = 0.06,
   RAIL = 1.08,
-  /** Walls are felt at the height of his eyes, so a railing stops him up to here; the next turn is higher. */ TALL = 2.4,
+  TALL = 2.4,
   DEEP = 0.26,
   STEEL: Spot = [0.42, 0.45, 0.42],
   TREAD: Spot = [0.5, 0.49, 0.46],
@@ -31,7 +30,6 @@ export const pointAt = (s: Spiral, r: number, a: number): [number, number] => [
   s.x + Math.cos(s.from + a) * r,
   s.y + Math.sin(s.from + a) * r,
 ];
-/** The slope through the steps, at an angle from the foot. */
 const slopeAt = (s: Spiral, a: number): number => s.low + (s.high - s.low) * Math.min(1, Math.max(0, a / s.turn));
 const stepAt = (s: Spiral, a: number): number =>
   s.low + (s.high - s.low) * Math.min(1, (Math.floor((a / s.turn) * s.n + 1e-6) + 1) / s.n);
@@ -44,7 +42,6 @@ const doorway = (s: Spiral, x: number, y: number): boolean => {
     off = ((x - dx) * nx + (y - dy) * ny) / l;
   return Math.abs(along) <= half && off >= -SLACK && off <= l - s.inner;
 };
-/** The step under somebody whose feet are at this height: the highest one he can step on, or null where he passes below or beside it. */
 export const stepOn = (s: Spiral, x: number, y: number, z: number): number | null => {
   const reach = z + LIP,
     r = Math.hypot(x - s.x, y - s.y);
@@ -58,7 +55,6 @@ export const stepOn = (s: Spiral, x: number, y: number, z: number): number | nul
   }
   return best;
 };
-/** On it or right beside it, where whoever comes makes himself narrow. */
 export const tightAt = (s: Spiral, x: number, y: number): boolean => Math.hypot(x - s.x, y - s.y) < s.outer + 1.2;
 const guarded = (s: Spiral, a: number, r: number): boolean => {
   const [x, y] = pointAt(s, r, a),
@@ -79,7 +75,6 @@ const cuts = (s: Spiral, each: number): number[] => {
     ...Array.from({ length: on + 1 }, (_, k) => s.turn + (s.flat * k) / on),
   ];
 };
-/** The railings as walls at their own height: over and under them the way is free. */
 export const railings = (s: Spiral): number[] => {
   const out: number[] = [],
     wall = (a: readonly number[], b: readonly number[], z: number) => {
@@ -126,7 +121,6 @@ const bar = (h: Skin, a: Spot, b: Spot, wide: number, tint: Spot): void => {
     quad(h, at(a, s, t), at(b, s, t), at(b, q, w), at(a, q, w), tint);
   });
 };
-/** Its steps, its two curved beams, its railings and the column with its arms, as triangles with a colour. */
 export const wound = (s: Spiral): Skin => {
   const h: Skin = { at: [], tint: [] },
     one = s.turn / s.n,

@@ -34,7 +34,6 @@ const face = (): THREE.CanvasTexture => {
   t.anisotropy = 4;
   return t;
 };
-/** Takes the stiff sign off the model that he drives: its corners go into the body, where nobody sees them. */
 export const tucked = (g: THREE.BufferGeometry, model: string): void => {
   const board = boards[model],
     at = g.getAttribute("position");
@@ -45,7 +44,6 @@ export const tucked = (g: THREE.BufferGeometry, model: string): void => {
       at.setXYZ(k, 0, low[1], low[2]);
   at.needsUpdate = true;
 };
-/** The stop sign on the driver's side of a school bus. It lies against the side and swings out across the road. */
 export const stopsign = (scene: THREE.Scene) => {
   const plate = new THREE.CircleGeometry(1, 8, Math.PI / 8),
     sign = new THREE.MeshStandardMaterial({ map: face(), roughness: 0.4, emissive: 0xffffff, emissiveIntensity: 0.12 }),

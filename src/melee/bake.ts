@@ -6,7 +6,6 @@ import { MINE } from "../people/mine.ts";
 import { cell } from "../people/pose.ts";
 import { ACTS, player } from "../people/swings.ts";
 
-/** His own upper body in the recorded swings of the courts, seen from his hips, so that his legs can walk under it. Run: node src/melee/bake.ts <folder of the models> */
 const [out] = process.argv.slice(2),
   NAME = "me-swings-2",
   body = bodyOf(MINE.person),
@@ -33,7 +32,6 @@ const rowOf = ({ pose }) => {
     cell(body, pose, kept[k]).map((v, q) => (q % 4 === 3 ? v - from.getComponent((q - 3) / 4) : v)),
   );
 };
-/** For a blade that one hand holds, the other arm hangs free: it goes with the recorded swing only while that moves it away. */
 const names = upper.map((k) => body.names[kept[k]]),
   spine = names.indexOf("spine_05"),
   left = names.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_l$/.test(n) ? [k] : [])),

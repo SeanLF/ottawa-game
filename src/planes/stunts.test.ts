@@ -15,7 +15,6 @@ interface Seen {
   ahead: number;
   began: Act | null;
 }
-/** Flies on; `asks` says from the time and the plane what he does. His look goes with the plane. */
 const goes = (
   from: Run,
   seconds: number,
@@ -40,7 +39,6 @@ const goes = (
 const least = (all: Seen[]): number => Math.min(...all.map((s) => s.run.lift)),
   most = (all: Seen[]): number => Math.max(...all.map((s) => s.run.lift)),
   last = (all: Seen[]): Seen => all[all.length - 1];
-/** Where its nose points and where its top points, up from the ground. */
 const lies = ({ face, pitch, aero }: Run): number[] => {
   const p = pitch + (aero?.nose ?? 0),
     r = aero?.roll ?? 0;

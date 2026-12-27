@@ -1,11 +1,9 @@
 import { type Field, field } from "../design/field.ts";
 import type { Heap } from "./sink.ts";
 
-/** What looks up at least so much carries somebody, when it is so wide and so high over the foot of its house. */
 const UP = 0.3,
   WIDE = 0.3,
   OVER = 2;
-/** What one can stand on, on the houses of a block: their roofs as they are drawn, and the wider ledges. */
 export const topsOf = (
   built: readonly { sink: { solid: Pick<Heap, "at" | "up" | "index"> }; home: readonly [number, number, number] }[],
 ): Field => {

@@ -5,5 +5,5 @@ set -euo pipefail
 npx biome lint --write --log-level=error . || true
 ruff check --fix --quiet . || true
 npx knip --fix --fix-type exports >/dev/null 2>&1 || true
-node tools/guard-comments.ts --prune || true
+node tools/guard-comments.ts
 sh tools/format.sh

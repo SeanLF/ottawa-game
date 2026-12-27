@@ -51,7 +51,6 @@ export const paint = patch(
       "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * uNight * 1.1 * min(vLie.z, 1.2);",
   },
 );
-/** A colour of the air photo without the haze of the flight. */
 const clean = ([r, g, b]: number[]): THREE.Color => {
   const { colour, light } = rules.vivid,
     m = (r + g + b) / 3;
@@ -88,7 +87,6 @@ export interface Sheet {
   at: number[];
   index: number[];
 }
-/** One flat part of a shape, laid on the ground; false where the ground has not come. */
 export const drape = (
   level: ReturnType<typeof flat>,
   part: Spot[],
@@ -113,7 +111,6 @@ export const drape = (
   for (let k = 2; k < part.length; k += 1) to.index.push(...(turn ? [o, o + k - 1, o + k] : [o, o + k, o + k - 1]));
   return true;
 };
-/** A painted line through points of a frame that `spot` places in the city. */
 export const stripe = (
   level: ReturnType<typeof flat>,
   L: Sheet & { tone: number[]; lie: number[] },

@@ -22,7 +22,6 @@ export const flies = (s: Shot, dt: number): Shot => ({
   go: [s.go[0], s.go[1], s.go[2] - G * dt],
   age: s.age + dt,
 });
-/** The way to hold the marker so that a ball of this speed comes down on a spot: a little above it. Null when it is too far. */
 export const aimed = (from: Triple, to: Triple, speed: number): Triple | null => {
   const dx = to[0] - from[0],
     dy = to[1] - from[1],
@@ -35,7 +34,6 @@ export const aimed = (from: Triple, to: Triple, speed: number): Triple | null =>
     flat = Math.cos(up);
   return [(dx / d) * flat, (dy / d) * flat, Math.sin(up)];
 };
-/** Turns a way a little aside and up or down, by angles. */
 export const spread = ([x, y, z]: Triple, aside: number, up: number): Triple => {
   const a = Math.atan2(y, x) + aside,
     e = Math.asin(Math.max(-1, Math.min(1, z))) + up;

@@ -114,7 +114,6 @@ test("without a gun he is the man who walks there anyway", { skip: !here }, () =
     );
   });
 });
-/** The board has him sideways, a bike bends him over the bars. */
 const RIDES = {
   board: ["me.bones", 270],
   horse: ["me-horse.bones", 60],

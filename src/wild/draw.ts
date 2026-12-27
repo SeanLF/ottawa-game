@@ -12,7 +12,6 @@ import { bodies, FOUND, PELTS, peltOf } from "./found.ts";
 import { FAR, type Grain, type Kind, LOFTED, loft, type Lofted, NEAR, OWN, ownOf, ROWS, shapes } from "./loft.ts";
 import { type Held, poseOf } from "./pose.ts";
 
-/** Found bodies have one coat each, by the name of their kind. */
 export type Coat = keyof typeof list | keyof typeof table;
 const COATS: string[] = Object.keys(list);
 const STILL = [0, 0, 0] as const,
@@ -27,9 +26,8 @@ const PICTURE = "/wild/coats-5.webp",
   SHADES = 70,
   BEHIND = 25,
   NAMES = ["at", "neck", "gait", "wing", "who"] as const;
-/** What one animal does now. Everything else about it is in the net and in the shader. */
 export interface Shown extends Omit<Held, "tail"> {
-  kind: Kind /** Its first coat, if none is named. */;
+  kind: Kind;
   coat?: Coat;
   tail?: Held["tail"];
   x: number;
@@ -42,12 +40,11 @@ export interface Shown extends Omit<Held, "tail"> {
   stride: number;
   flap: number;
   beat: number;
-  roll: number /** Up a trunk: 1.57 with its head to the sky. */;
-  lean?: number /** It throws no shadow on what is under it: it flies or swims. */;
+  roll: number;
+  lean?: number;
   aloft: boolean;
 }
 
-/** Two lists of a neck of three arcs and all that hangs on a body, for a mesh whose corners only know their own number. `curl` in loft.ts is the same sum. */
 const MOVES = `
 attribute vec4 at; attribute vec4 neck; attribute vec4 gait; attribute vec4 wing; attribute vec4 who; uniform highp sampler2D uShapes; uniform float uCells; varying vec3 vCoat; varying float vTint; vec3 beastN;
 vec4 cellAt(float k, float row) { return texelFetch(uShapes, ivec2(int(k + 0.5), int(who.x * ${ROWS}.0 + row + 0.5)), 0); }
@@ -123,7 +120,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     return all;
   };
   const coats = await layers(PICTURE, SIZE, COATS.length);
-  /** Draws kinds whose nets have the same corners in the same order. */
   const make = (
     kinds: readonly Kind[],
     lofts: readonly Lofted[],
@@ -240,7 +236,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     far: make(LOFTED, small, coats, own, ROOM.far, "far", false),
     shade: make(LOFTED, small, coats, own, ROOM.shade, "shade", true),
   };
-  /** Every found body is a mesh of its own, with the same program. */
   const herds = new Map<Kind, Set3>(),
     sets = (): Set3[] => [lofted, ...herds.values()],
     meshes = () => sets().flatMap(({ near, far, shade }) => [near, far, shade]),
@@ -286,7 +281,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
       else set.far.put(o);
       if (!o.aloft && off < SHADES) set.shade.put(o);
     },
-    /** Draws just this one, from close by. */
     one: (o: Shown): void => {
       const set = setOf(o.kind);
       if (!set) return;
@@ -309,7 +303,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     show: (): void => {
       for (const m of meshes()) m.done();
     },
-    /** Triangles and draw calls of the last picture, for the numbers panel and the checks. */
     costs: () =>
       meshes().map((m) => ({
         name: m.name,

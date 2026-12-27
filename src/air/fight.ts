@@ -76,7 +76,6 @@ export const fight = z
     }),
   })
   .parse(raw);
-/** Hospitals and places of worship, from OpenStreetMap, whole metres. */
 export const quiet = z
   .array(z.tuple([z.number(), z.number()]))
   .min(200)
@@ -89,38 +88,32 @@ export interface Point extends Spot {
   z: number;
 }
 const G = 9.81,
-  /** Going away from so near, a missile has missed. */ PASSED = 180,
+  PASSED = 180,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   toward = (v: number, to: number, step: number): number => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
 export const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-/** Nothing that shoots or was shot flies over here. */
 export const open = (at: Spot): boolean =>
   mayFire(at) && !quiet.some(([x, y]) => Math.abs(x - at.x) < fight.shy && Math.hypot(x - at.x, y - at.y) < fight.shy);
-/** Whether anybody may shoot here at all, so high over the ground. */
 export const free = (at: Spot, lift: number): boolean => lift >= fight.low && open(at);
-/** Where a nose points. */
 export const nose = (face: number, pitch: number): Point => ({
   x: Math.cos(face) * Math.cos(pitch),
   y: Math.sin(face) * Math.cos(pitch),
   z: Math.sin(pitch),
 });
-/** How far beside where he points something is, in radians. */
 export const beside = (from: Point, way: Point, to: Point): number => {
   const far = apart(from, to) || 1;
   return Math.acos(clamp(((to.x - from.x) * way.x + (to.y - from.y) * way.y + (to.z - from.z) * way.z) / far, -1, 1));
 };
 
-/** Him in his plane. `turns`: how hard, as a share of what it can. */
 export interface Him extends Point {
   face: number;
   pitch: number;
   v: number;
-  turns: number /** How fast his nose goes round, to the left, in radians a second. */;
+  turns: number;
   yaw: number;
   act: Aero["act"];
 }
-/** Where he will be in a while when he goes on turning like this, and where his nose points then. */
 const soon = (him: Him, s: number): Point & { face: number } => {
   const face = him.face + him.yaw * s,
     mid = him.face + (him.yaw * s) / 2,
@@ -133,7 +126,6 @@ const soon = (him: Him, s: number): Point & { face: number } => {
     face,
   };
 };
-/** `brakes` before him, so that he flies past; `hunts` behind him, `runs` before him, `breaks` away from his lock, `passes` by because he braked. */
 type Role = "brakes" | "hunts" | "runs" | "breaks" | "passes";
 export interface Foe extends Point {
   id: number;
@@ -142,11 +134,11 @@ export interface Foe extends Point {
   pitch: number;
   bank: number;
   role: Role;
-  since: number /** It knows how to brake. */;
-  ace: boolean /** Which way it turns first. */;
+  since: number;
+  ace: boolean;
   side: 1 | -1;
-  hp: number /** How long it has him before its nose. */;
-  held: number /** How long he has it in his lock. */;
+  hp: number;
+  held: number;
   feels: number;
 }
 export const comes = (him: Him, k: number, many: number, id: number, t: number, ace = false): Foe => {
@@ -172,7 +164,6 @@ export const comes = (him: Him, k: number, many: number, id: number, t: number, 
     feels: 0,
   };
 };
-/** It turns its nose no faster than it can, and lies in its turn. `floor` from the sea up. */
 const steers = (f: Foe, to: Point, v: number, hard: number, floor: number, dt: number): Foe => {
   const { foe } = fight,
     off = wrap(Math.atan2(to.y - f.y, to.x - f.x) - f.face),
@@ -194,7 +185,6 @@ const steers = (f: Foe, to: Point, v: number, hard: number, floor: number, dt: n
     z: Math.max(floor - 60, f.z + Math.sin(pitch) * fast * dt),
   };
 };
-/** One of them a moment later. `fires` when it has had him before its nose for long enough and may. */
 export const flies = (
   was: Foe,
   him: Him,
@@ -227,7 +217,6 @@ export const flies = (
   let to: Point,
     v: number,
     hard = Math.max(foe.turns, Math.abs(him.yaw) * 1.1);
-  /** In a tight turn everything is nearer. */
   const round = him.v / Math.max(0.01, Math.abs(him.yaw)),
     before = Math.min(foe.ahead, round * 0.55),
     lead = Math.min(before + foe.leads, round * 0.95);
@@ -269,10 +258,8 @@ export const flies = (
     v = him.v + clamp((before - ahead) * 0.5, -110, 270);
     hard = beside(him, way, f) > foe.sees ? foe.cuts : Math.max(foe.turns, Math.abs(him.yaw) * 1.4);
   }
-  /** He could not follow them any higher. */
   to.z = Math.min(to.z, foe.high);
   if (far < 1500) v = Math.min(v, him.v + foe.over);
-  /** Nobody flies through anybody. */
   for (const o of [him, ...others]) {
     const near = apart(f, o);
     if (o !== was && near < foe.apart * 2.5) {
@@ -290,7 +277,6 @@ export const flies = (
     fires = may && held >= theirs.takes;
   return { foe: { ...next, held: fires ? 0 : held }, fires };
 };
-/** It is over for them: away from the Hill, and up. */
 export const goes = (f: Foe, floor: number, dt: number): Foe => {
   const away = Math.atan2(f.y - escort.hill[1], f.x - escort.hill[0]) + f.side * 0.3;
   return steers(
@@ -302,7 +288,6 @@ export const goes = (f: Foe, floor: number, dt: number): Foe => {
     dt,
   );
 };
-/** Who hunts and who runs before him: never more behind him than this wave has, never everybody, and they change places. The last one does both in turn. */
 export const roles = (foes: readonly Foe[], hunt: number, t: number): Foe[] => {
   const settled = foes.filter((f) => f.role === "hunts" || f.role === "runs"),
     hunters = settled.filter((f) => f.role === "hunts"),
@@ -335,7 +320,6 @@ export const roles = (foes: readonly Foe[], hunt: number, t: number): Foe[] => {
   });
 };
 
-/** `at`: whom it flies for, a plane, him, or one of the flares; null when it has lost everybody and goes straight on. */
 export interface Missile extends Point {
   id: number;
   mine: boolean;
@@ -343,8 +327,8 @@ export interface Missile extends Point {
   vy: number;
   vz: number;
   born: number;
-  at: { foe: number } | { flare: number } | "him" | null /** How long he has turned hard before it. */;
-  strain: number /** So long he had turned hard already when it came near: it follows that, until he lets the turn down. */;
+  at: { foe: number } | { flare: number } | "him" | null;
+  strain: number;
   early: number;
 }
 export interface Flare extends Point {
@@ -377,7 +361,6 @@ export const launched = (
     early: 0,
   };
 };
-/** It turns towards where its target will be, no faster than it can, and hits when it passes close by within this step. Once it is past, it is lost. */
 export const homes = (
   m: Missile,
   target: (Point & { vx: number; vy: number; vz: number }) | null,
@@ -405,7 +388,6 @@ export const homes = (
     x /= s;
     y /= s;
     z /= s;
-    /** The nearest it comes in this step, seen from the target. */
     const rx = m.x - target.x,
       ry = m.y - target.y,
       rz = m.z - target.z,
@@ -431,7 +413,6 @@ export const homes = (
     hit,
   };
 };
-/** Whether he has shaken it off with his flying: a hard turn that begins while it is near, a roll or a loop. Whoever goes round and round all the time does not lose it. */
 export const shaken = (m: Missile, him: Him, dt: number): Missile => {
   const { escape: e } = fight,
     far = apart(m, him);
@@ -446,7 +427,6 @@ export const shaken = (m: Missile, him: Him, dt: number): Missile => {
           : Math.max(0, m.strain - dt);
   return strain >= e.holds ? { ...m, strain, early, at: null } : { ...m, strain, early };
 };
-/** The flares he throws go down and to both sides behind him. The nearest missile that is in reach takes one, and so does every other. */
 export const thrown = (him: Him, id: number, t: number): Flare[] =>
   Array.from({ length: fight.flares.throws }, (_, k) => {
     const w = nose(him.face, him.pitch),
@@ -482,7 +462,6 @@ export const burns = (f: Flare, dt: number): Flare => {
     vz: f.vz * slow - 7 * dt,
   };
 };
-/** Which one his cannon meets now, if any. */
 export const struck = (him: Him, foes: readonly Foe[]): Foe | null => {
   const way = nose(him.face, him.pitch),
     { far, cone } = fight.cannon;

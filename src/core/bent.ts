@@ -1,7 +1,6 @@
 import type { Frame } from "./frame";
 
 type Pair = [number, number];
-/** The city grid is a map projection, not a flat sheet: 16 km from the Hill the flat frame is up to 40 m off. These terms, fitted against EPSG:2959 over the whole region, leave 0.1 m. */
 const X = [-0.0577, -0.2209, 0.1052, -1380.87, 8.3617],
   Y = [-6.2145, -0.1722, 486.375, 0.2944, 9.6119];
 const bend = (a: number, b: number): Pair => {

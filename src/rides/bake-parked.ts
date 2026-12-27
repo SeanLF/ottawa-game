@@ -25,7 +25,6 @@ import {
   wheel,
 } from "./roadster.ts";
 
-/** Bakes the motorcycle as it leans on its stand, for the street: `node src/rides/bake-parked.ts <rides folder>`. Street models look along z. */
 const [to] = process.argv.slice(2),
   write = writer(io, true),
   TURNED = 0.42,

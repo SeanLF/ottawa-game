@@ -34,12 +34,11 @@ export const escort = z
     port: much,
   })
   .parse(raw);
-/** `comes` until they are beside him, then `first` and `last` for the two warnings, `burst` past his nose, `hits`, and `home` when they have lost him, he is down or it is over. */
 type Phase = "none" | "waits" | "comes" | "first" | "last" | "burst" | "hits" | "home";
 export interface Escort {
-  phase: Phase /** Since when it is this phase, without the time in which he obeyed. */;
-  since: number /** For how long he has been low. */;
-  low: number /** When they last fired, and last spoke. */;
+  phase: Phase;
+  since: number;
+  low: number;
   fired: number;
   spoke: number;
 }
@@ -49,12 +48,12 @@ interface Spot {
   y: number;
 }
 export interface Flown extends Spot {
-  /** In the air with something that they come for. */ up: boolean;
-  shoots: boolean /** Over the ground. */;
-  lift: number /** How hard he turns, from 0 to 1. */;
-  turns: number /** His nose is on the airport and it comes nearer. */;
-  obeys: boolean /** Its engine is dead already. */;
-  dead: boolean /** They have reached him. */;
+  up: boolean;
+  shoots: boolean;
+  lift: number;
+  turns: number;
+  obeys: boolean;
+  dead: boolean;
   beside: boolean;
 }
 export type Says = "follow" | "last" | "warned" | "lost";
@@ -62,7 +61,6 @@ export const mayFire = (
   { x, y }: Spot,
   { hill: [hx, hy], quiet, downtown: [west, south, east, north] } = escort,
 ): boolean => Math.hypot(x - hx, y - hy) >= quiet && !(x >= west && x <= east && y >= south && y <= north);
-/** The next moment. `fires`: past his nose, at him and beside it, or into his plane. */
 export const escorts = (
   was: Escort,
   him: Flown,
@@ -122,7 +120,6 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   G = 9.81,
   EASES = 0.55,
   LEANS = 1.25;
-/** The two of them behind him, out of his sight. */
 export const arrive = (him: Body): Wing[] => {
   const c = Math.cos(him.face),
     s = Math.sin(him.face);
@@ -138,7 +135,6 @@ export const arrive = (him: Body): Wing[] => {
     bank: 0,
   }));
 };
-/** Where one flies: on his left (1) or his right (-1), or behind him to shoot. */
 export const slot = (him: Body, side: number, tails: boolean): Spot & { z: number } => {
   const c = Math.cos(him.face),
     s = Math.sin(him.face),
@@ -146,7 +142,6 @@ export const slot = (him: Body, side: number, tails: boolean): Spot & { z: numbe
     off = tails ? 0 : side * escort.side;
   return { x: him.x - c * back - s * off, y: him.y - s * back + c * off, z: him.z + (tails ? 12 : escort.over) };
 };
-/** One of them for one step: it flies as he flies, and as much faster as it is away from its place. */
 export const flown = (
   w: Wing,
   to: Spot & { z: number },

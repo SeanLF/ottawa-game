@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Curved skins, slabs of any outline and clear balustrades, for buildings that are no boxes. A line runs with the outside on its right, a ring against the clock. */
 import { ShapeUtils, Vector2 } from "three";
 import { cross, dot, unit } from "./sheet.ts";
 
@@ -11,13 +10,11 @@ const minus = (a, b) => a.map((v, k) => v - b[k]),
     }, 0) / 2;
 export const range = (n) => Array.from({ length: n }, (_, k) => k);
 export const against = (ring) => (size(ring) < 0 ? [...ring].reverse() : ring);
-/** A flat face that turns itself towards n. */
 export const facing = (s, points, n, look, tone, wall = points.map(([x, y]) => [x, y, 9, 1]), kind = "solid") => {
   const back = dot(cross(minus(points[1], points[0]), minus(points[2], points[0])), n) < 0,
     turn = (l) => (back ? [...l].reverse() : l);
   s.put(kind, turn(points), unit(n), turn(wall), look, tone);
 };
-/** A bent skin over rows of points, the lowest row first, with soft light over its bends. */
 export const draped = (s, net, look, tone) => {
   const rows = net.length,
     wide = net[0].length,
@@ -53,7 +50,6 @@ export const draped = (s, net, look, tone) => {
       );
     }
 };
-/** A level face of any outline, seen from above or from below. */
 export const level = (s, ring, z, look, tone, { under = false, holes = [] } = {}) => {
   const all = [ring, ...holes].flat(),
     v = (l) => l.map(([x, y]) => new Vector2(x, y));
@@ -66,7 +62,6 @@ export const level = (s, ring, z, look, tone, { under = false, holes = [] } = {}
       tone,
     );
 };
-/** Walls along a line. z0 and z1 are heights, or tell them for a place. each: every piece counts as a wall of its own, as panes need it; sheet: all of it is one wall of glass, so high. */
 export const upright = (
   s,
   line,
@@ -113,13 +108,11 @@ export const upright = (
     u += l;
   }
 };
-/** A body with straight walls over an outline. */
 export const body = (s, ring, z0, z1, look, tone, { top = [look, tone], under = null, holes = [] } = {}) => {
   upright(s, against(ring), z0, z1, look, tone, { closed: true });
   if (top) level(s, ring, z1, ...top, { holes });
   if (under) level(s, ring, z0, ...under, { under: true });
 };
-/** A balustrade of clear glass with a slim cap of steel. */
 export const clear = (s, line, z, high, fine, cap = [0.2, 0.21, 0.21]) => {
   upright(s, line, z, z + high, 3, undefined, { kind: "glass" });
   if (fine)
@@ -129,7 +122,6 @@ export const clear = (s, line, z, high, fine, cap = [0.2, 0.21, 0.21]) => {
         s.bar([a[0], a[1], z + high], [b[0], b[1], z + high], 0.05, "steel", [0, 0, 1], 0.04, cap);
     }
 };
-/** The ring with round corners: how far each of them is cut. */
 export const rounded = (ring, cuts, n = 5) =>
   ring.flatMap((p, k) => {
     const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]],
@@ -141,7 +133,6 @@ export const rounded = (ring, cuts, n = 5) =>
       return [0, 1].map((i) => e[i] * (1 - t) ** 2 + 2 * p[i] * t * (1 - t) + f[i] * t * t);
     });
   });
-/** The same line in pieces no longer than step. */
 export const pieces = (line, step) =>
   line.flatMap((a, k) => {
     const b = line[k + 1];
@@ -149,7 +140,6 @@ export const pieces = (line, step) =>
     const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
     return range(n).map((m) => [0, 1].map((i) => a[i] + ((b[i] - a[i]) * m) / n));
   });
-/** A smooth ring through a few places. */
 export const smooth = (ring, each = 4) =>
   ring.flatMap((b, k) => {
     const [a, c, d] = [ring.at(k - 1), ring[(k + 1) % ring.length], ring[(k + 2) % ring.length]];
@@ -165,7 +155,6 @@ export const smooth = (ring, each = 4) =>
       );
     });
   });
-/** A box pushed out of a wall with one great window: frame turns [along, out] into a place on the map, rim is the width of its edge. */
 export const showcase = (
   s,
   frame,
@@ -213,7 +202,6 @@ export const showcase = (
     [0, h, l, h],
   ]);
 };
-/** A low mound of leaves in a planter, soft and uneven. */
 export const shrub = (s, [x, y, z], r, seed, fine) => {
   const n = fine ? 8 : 4,
     dice = (k) => {

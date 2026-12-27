@@ -1,4 +1,3 @@
-/** Radio of the city, passed on. The page is isolated and may not play a stranger's stream, and the stations see a request of this Mac and not the address he plays at. Only the stations of the list, so nobody can fetch anything else through here. */
 import type { ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -28,7 +27,6 @@ export const onair = (stations: readonly { id: string; from: string }[] = list.s
     const late = setTimeout(() => gone.abort(), wait);
     to.on("close", () => gone.abort());
     try {
-      /** Safari asks for the first two bytes to learn whether it can jump about. On the air nobody can: it gets the whole stream and plays it. */
       const r = await fetch(at, { headers: { "user-agent": "map-sketch/1.0" }, signal: gone.signal }),
         kind = r.headers.get("content-type") ?? "";
       clearTimeout(late);

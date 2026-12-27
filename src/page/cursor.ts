@@ -33,7 +33,6 @@ void main() {
   light = max(light, wave); float a = max(light, dark); if (a < 0.004) discard;
   gl_FragColor = vec4(vec3(light / max(a, light + dark * (1.0 - light))), (light + dark * (1.0 - light)) * fade * ghost);
 }`;
-/** `marks`: it does not say "go here" but holds the place of a report, in orange. */
 export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground, marks = false) => {
   const state = { frame: { value: 0 }, pulse: { value: 1 }, fade: { value: 0 } },
     group = new THREE.Group(),

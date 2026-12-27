@@ -37,7 +37,6 @@ const bundle = z.strictObject({ v: z.literal(1), here: number, me: spot, kept })
 const notes = z.array(z.looseObject({ id: z.string() }));
 export type Bundle = z.infer<typeof bundle>;
 export type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-/** Older pages still bring a veil, which nothing reads any more. */
 const TRAVELS = stored.filter((r) => r.hand).map((r) => r.key as keyof typeof kept.shape);
 
 export const read = (text: string): Bundle | null => {

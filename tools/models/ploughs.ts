@@ -19,9 +19,7 @@ import { holes, smears, worst } from "../../src/people/hull.ts";
 import { looksOf, plainer } from "../../src/people/plainer.ts";
 import { io, shellOf } from "../../src/people/source.ts";
 const [rides, set = "machines"] = process.argv.slice(2);
-/** The live page reads the older files, so what is built here gets a new number whenever it changes. */
 const VERSION = 4;
-/** What a corner of a machine moves with; src/traffic/wheels.ts knows the same numbers. */
 const GEAR = {
   wheel: 1,
   linkLeft: 9,
@@ -66,7 +64,6 @@ const heap = () => {
     }
     for (let k = 0; k < (own.index?.count ?? n); k += 1) index.push(base + (own.index ? own.index.getX(k) : k));
   };
-  /** Everything added while `build` runs moves together. */
   const moving = (gear, build) => {
     const was = now;
     parts.push(gear);
@@ -128,7 +125,6 @@ const lump = (seed, detail = 1) => {
   g.computeVertexNormals();
   return g;
 };
-/** A wave of loose snow as long as the blade, thick at one end; it lies along x. */
 const wave = (wide, r0, r1, seed) => {
   const g = new CylinderGeometry(1, 1, 1, coarse ? 7 : 18, coarse ? 5 : 20).rotateZ(Math.PI / 2);
   g.deleteAttribute("uv");
@@ -385,7 +381,6 @@ const pane = (h, a, b, c, d) => {
   h.add(g, "#1c2a33", KIND.glass);
   return mid;
 };
-/** A snow blower's head: an auger that draws the snow to the middle, and a chute that turns to the side it throws to. */
 const blower = (h) => {
   const red = "#ffffff",
     shut = (u) =>
@@ -666,7 +661,6 @@ const MACHINES = {
     });
   },
 };
-/** Letters of three by five squares, row by row, enough for what stands on a school bus. */
 const FONT = {
   S: "111100111001111",
   C: "111100100100111",
@@ -831,7 +825,6 @@ const SCHOOL = {
     }
   },
 };
-/** Where snow and breath leave a machine, and how fast (metres, metres per second; left, up, ahead); and how far apart its belts are. */
 const LIVES = {
   tractor: {
     belts: 0.92,

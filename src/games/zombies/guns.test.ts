@@ -5,7 +5,6 @@ import { clips } from "./clips.ts";
 import { GUNS, guns, rolled, slid, sprung } from "./guns.ts";
 import { strayed } from "./steady.ts";
 
-/** The pictures come with the assets, which the public code does not hold. */
 const PICTURES = new URL("../../wheel/pictures/", import.meta.url),
   here = existsSync(PICTURES);
 test("every weapon has its recordings and its picture on the wheel", () => {
@@ -45,7 +44,6 @@ test("the pump and the bolt are home again before the next shot", () => {
       );
   }
 });
-/** Bodies 0.55 m wide in a row, one every 0.7 m: how many get enough pellets of one shot to go down, on average. */
 const downed = (
   id: "shotgun" | "sawn",
   far: number,

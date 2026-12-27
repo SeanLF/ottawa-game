@@ -15,9 +15,8 @@ import { unwalled } from "./unwalled.ts";
 import { edges, floors, type Run, timber, yard } from "./wharf.ts";
 
 const CELL = 128,
-  /** The water of a canal mirrors trees along its banks. Round the basin stand none: it mirrors the sky. */ BARE = 2000,
+  BARE = 2000,
   HOME = [Math.floor(430 / CELL), Math.floor(330 / CELL)] as const;
-/** Trodden earth round the basin, with cinders where coal lies and sawdust where boards lie. It ends in grass, ragged. */
 const trodden = patch(
   new THREE.MeshStandardMaterial({
     roughness: 0.97,
@@ -37,7 +36,6 @@ earthQ = mix(earthQ, cinderQ, vHow2.z * smoothstep(0.36, 0.60, slowQ + 0.12 * mi
 diffuseColor.rgb = mix(earthQ, grassQ, max(0.8 * (1.0 - smoothstep(0.2, 1.4, rimQ)), 0.7 * smoothstep(0.60, 0.72, fbm(vAtQ * 0.23 + 21.0)) * smoothstep(3.0, 7.0, vHow2.y)));`,
   },
 );
-/** He walks on the timber that is drawn: with more blocks round it the edge has other gaps, and each shape is laid down once. */
 const laid = new Set<string>();
 let drawn = "";
 const floored = (runs: readonly Run[]): void => {
@@ -50,7 +48,6 @@ const floored = (runs: readonly Run[]): void => {
     stands: () => past((HOME[0] + 0.5) * CELL, (HOME[1] + 0.5) * CELL) && drawn === key,
   });
 };
-/** The basin itself: water, walls and quays. It is there while the block in its middle is one of the 1890s. */
 export const basin = (scene: THREE.Scene) => {
   const wets = new Map<Block, Block["wet"]>(),
     opened = new Map<Held, Float32Array>();
@@ -61,7 +58,6 @@ export const basin = (scene: THREE.Scene) => {
     for (const m of group.children) (m as THREE.Mesh).geometry.dispose();
     group = null;
   };
-  /** Takes away the walls of today's canal that would stand in the basin. They lie in the batch that all blocks share. */
   const open = (block: Block): void => {
     for (const h of block.held) {
       const { geometry } = h.bed;

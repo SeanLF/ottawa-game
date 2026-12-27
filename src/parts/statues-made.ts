@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Bakes the figures of statues: a free body of Microsoft Rocketbox (MIT) is put into its pose, joined and thinned out, and only the shape is kept. usage: node statues-made.ts <folder with the .fbx files>
- * From github.com/microsoft/Microsoft-Rocketbox, Assets/Avatars/Professions/<body>/Export/<body>.fbx. Figure space: y up, looks along +z, its left hand at +x, one is a metre.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";

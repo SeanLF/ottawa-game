@@ -55,7 +55,7 @@ interface Frame {
   steer: number;
 }
 export interface Bus {
-  /** He wants the wheel, so it stands. */ seized?: boolean;
+  seized?: boolean;
   trip: Trip;
   path: Path;
   kind: Kind;
@@ -64,7 +64,7 @@ export interface Bus {
   now: Moment;
   gap: number;
   held: number;
-  bold: number /** For how long its driver has him in view. */;
+  bold: number;
   sees?: number;
   seed: number;
   load: number;
@@ -74,22 +74,20 @@ export interface Bus {
   seen: number;
   swap: boolean;
   boxes: Box[];
-  look: number /** When its driver last heard a shot, and how far the doors stand open because of it. */;
+  look: number;
   shot: number;
-  open: number /** The stop it stands at, or -1, and for how long. */;
+  open: number;
   halt: number;
-  since: number /** When it was last offered to him, and for how long at this stop. */;
+  since: number;
   called: number;
-  told: number /** Its driver has seen him. */;
-  nods: boolean /** It stands for him, also between two stops. */;
-  stays: boolean /** It has moved already in this frame. */;
+  told: number;
+  nods: boolean;
+  stays: boolean;
   moved: boolean;
 }
 const NOTICES = 0.9,
   BRAKES = 45;
-/** Seconds a bus stands with open doors after the last shot. */
 const WAITS = [18, 22] as const;
-/** How long a bus waits for him, how near its stop it stands, what is a jump of the clock, how fast it still counts as standing once it stood, how far from it he may be while it stands and while it drives, how fast it may drive then, and from where on it forgets that it waited for him. */
 const DWELL = 9,
   AT = 0.6,
   JUMPS = 5,
@@ -148,7 +146,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     ),
   );
   let clock = world.get().hour * 3600;
-  /** What the clock will show in the next step, for whatever carries him. */
   const clockIn = (dt: number): number => (live() ? clockOf(Date.now() / 1000) : clock + dt);
   const live = () => world.get().now,
     cabin = cabins(scene),
@@ -215,7 +212,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     head = { ...tail },
     under = { ...tail },
     soon = { ...tail };
-  /** Where the sections of a bus stand; they are written over at the next call, as this runs for every bus in every frame. */
   const FRAMES: Frame[] = [],
     frames = (b: Pick<Bus, "kind" | "path">, s: number): Frame[] => {
       const axle = s + NOSE - b.kind.front,
@@ -362,10 +358,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     b.bold -= dt;
   };
   const runs = (): boolean => layers().transit && !me.dream;
-  /** The kerb side of a bus that stands at a stop, where somebody waits to get in. */
   const waited = (b: Bus): boolean =>
     !offered.carried && !me.indoors && me.lift < 1 && b.boxes.some((p) => besides(p, -1, me.x, me.y));
-  /** One bus goes on to where it is at `now`. */
   const moves = (b: Bus, now: number, dt: number): void => {
     const { trip, now: before } = b,
       close = Math.hypot(b.boxes[0]?.x - me.x, b.boxes[0]?.y - me.y) < rules.watch,
@@ -374,7 +368,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         close && speed < (b.halt < 0 ? 0.05 : CREEPS) ? trip.dist.findIndex((d) => Math.abs(d - before.s) < AT) : -1;
     b.since = halt >= 0 && halt === b.halt ? b.since + dt : 0;
     b.halt = halt;
-    /** Somebody at the kerb who looks at it stops it as at a stop, and so does he when he gets on while it drives. */
     const p = b.boxes[0],
       mine = his.id === b,
       left =
@@ -400,7 +393,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         uni.uT.value,
         () => false,
       )?.t ?? b.shot;
-    /** Its doors open for him and wait a while, also where the timetable has it leave at once. */
     const waits =
       uni.uT.value - b.shot < WAITS[0] + b.seed * WAITS[1] ||
       (halt >= 0 &&
@@ -445,7 +437,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
             : 0;
   };
   const opened = (b: Bus): boolean => b.open > 0.6 || (b.halt >= 0 && Math.abs(b.now.door) > 0.6);
-  /** A bus as he rides along on it. */
   const carrier = (b: Bus): Carrier => {
     const { trip, kind, seed, load } = b,
       names = trip.stops.map((k) => said(book.stops[k][2])),
@@ -536,7 +527,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     const side = cabSide({ ...box, v: b.now.v * b.pace.rate }, c.section.doors[0], { x, y }, b.seen);
     return side ? { box, c, side } : null;
   };
-  /** It becomes his: out of the timetable, and everybody who sat in it stands at the curb. */
   const handed = (b: Bus, box: Box, c: Coach) => {
     const centre = busCentre(box),
       d = c.section.doors[0],
@@ -573,7 +563,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         };
     }
   };
-  /** The same from his seat in it, as soon as it stands. */
   const gives = (b: Bus): (BusOffer & { z: number }) | null => {
     const box = b.boxes[0],
       c = coaches.get(b.kind.sections[0]);
@@ -592,7 +581,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
       if (!c || f.z === null) return;
-      /** The same box again, so that a mark on it stays and the bill knows it. */
       b.boxes[many] = Object.assign(b.boxes[many] ?? { model: "bus", tall: 3.2, flush: true }, {
         x: f.x,
         y: f.y,
@@ -643,7 +631,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   };
   let bygone: Awaited<ReturnType<typeof import("../old/trams")["trams"]>> | null = null,
     laying = false;
-  /** The trams of the 1890s are fetched when that city is first there. */
   const lay = (): void => {
     laying = true;
     import("../old/trams")
@@ -695,7 +682,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         }
         rides.push(...b.boxes);
       }
-      /** His own bus moves before the next step, and must not take its old place for something in its way. */
       if (his.live) near = [...cars, ...[...fleet.values()].flatMap((b) => b.boxes)];
     } else if (fleet.size) fleet.clear();
     line1?.step(clock, dt, layers().transit);
@@ -712,7 +698,6 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     beam.visible = beam.count > 0;
     if (beam.count) beam.instanceMatrix.needsUpdate = true;
   };
-  /** The trams of the 1890s, as what walkers go round. */
   const posts = (x: number, y: number) => bygone?.posts(x, y) ?? [];
   return { step, rides, posts, offers, fleet, book, trains: line1, waiting: line.here, clock: () => clock };
 };

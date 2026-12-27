@@ -4,7 +4,6 @@ import { pulled } from "../planes/look";
 import { clouds } from "../traffic/plume";
 import type { Point } from "./fight.ts";
 
-/** How a puff looks: its size at first and what it gains in its life in metres, how many seconds it lasts, and 0 for white smoke, 1 for dark smoke, 2 for fire. */
 export interface Puff {
   size: number;
   grows: number;
@@ -12,7 +11,6 @@ export interface Puff {
   tone: 0 | 1 | 2;
 }
 const MOST = 1400;
-/** Smoke and fire that stay where they were made. A puff is written once and ages by the clock on the graphics card: one draw call for all of them. */
 export const smoke = (scene: THREE.Scene) => {
   const sheet = new THREE.PlaneGeometry(1, 1),
     geometry = new THREE.InstancedBufferGeometry(),

@@ -6,7 +6,6 @@ import { type Course, curve, iceIn, reach, type Row, stopsOf } from "./course.ts
 import { STEP } from "./lane.ts";
 import plan from "./plan.json" with { type: "json" };
 
-/** Makes the Skateway: `node src/water/skateway-bake.ts <ov_water.geojson> <file to write>` with the city data server up. The north comes from the blocks, the rest from the map and plan.json. */
 const [map, file] = process.argv.slice(2),
   CITY = "http://127.0.0.1:8318",
   AHEAD = 960,
@@ -76,7 +75,6 @@ const sided = (points: Point[], half: number, round: boolean): Row[] =>
       ny = (bx - ax) / long;
     return [p[0], p[1], reach(on, p, [nx, ny], half), reach(on, p, [-nx, -ny], half)];
   });
-/** Slides the line to the middle of the canal wherever both banks are near. */
 const middle = (points: Point[]): Point[] => {
   let now = points;
   for (let turn = 0; turn < 6; turn += 1) {

@@ -3,7 +3,6 @@ import { patch } from "../core/core";
 import { aloft, pulled } from "../planes/look";
 import { both, joined, leaf, PART, tube, wing } from "../planes/shapes";
 
-/** Our own drawing of a small trainer with two seats side by side, after photographs and its size on the page of the air force: 9.75 m long, 11.13 m wide, the tail wing on top of the fin. Ahead is x, up is y. */
 export const TAIL = 4.85;
 export const tutor = (): THREE.BufferGeometry =>
   joined([
@@ -71,7 +70,6 @@ export const tutor = (): THREE.BufferGeometry =>
     ),
     ...both((s) => leaf(-4.02, 1.2, s * 0.09, 0.62, false)),
   ]);
-/** White above, red below, and a blue band between them. */
 export const livery = (): THREE.MeshStandardMaterial =>
   aloft(
     patch(

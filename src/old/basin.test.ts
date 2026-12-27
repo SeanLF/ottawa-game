@@ -10,7 +10,6 @@ import { heap } from "../water/sweep.ts";
 
 const mid = [430, 330] as const,
   dry = [600, 330] as const;
-/** A wall from a to b as src/water/sweep.ts makes one face of it. */
 const wall = (a: readonly number[], b: readonly number[]): Float32Array =>
     Float32Array.from(
       [

@@ -45,7 +45,6 @@ const stairs = (plan: Plan, s: Story, x: number, y: number) =>
     99,
     ...plan.ramps.filter((r) => r.levels.includes(s.level)).map((r) => near([...r.low, ...r.high], x, y) - plan.half),
   );
-/** The smallest box around an opening, along its longer side. */
 export const boxOf = (outer: readonly Point[]): Box => {
   let best: Box | null = null;
   for (const [ax, ay, bx, by] of ring(outer)) {
@@ -70,7 +69,6 @@ export const boxOf = (outer: readonly Point[]): Box => {
   }
   return best ?? { mid: outer[0] as Point, along: [1, 0], long: 0, span: 0 };
 };
-/** Beams across a room, cut to its walls. */
 export const beams = (p: Plate, every: number): Segment[] => {
   const {
       mid,
@@ -94,7 +92,6 @@ export const beams = (p: Plate, every: number): Segment[] => {
   }
   return out;
 };
-/** Where large trees stand: on a floor that is open above, with room to walk around them. Pauses after every column of the search. */
 export const groveOf = function* (plan: Plan): Generator<"more", Tree[]> {
   const out: Tree[] = [];
   for (const s of plan.stories) {
@@ -127,7 +124,6 @@ export const groveOf = function* (plan: Plan): Generator<"more", Tree[]> {
   return out;
 };
 export const grove = (plan: Plan): Tree[] => atOnce(groveOf(plan));
-/** The stream in the middle of the halls, cut into stretches with a crossing between them. Pauses often. */
 export const brookOf = function* (s: Story, plan: Plan, trees: readonly Tree[]): Generator<"more", Reach[]> {
   const out: Reach[] = [],
     edges = hard(s),

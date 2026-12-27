@@ -11,7 +11,6 @@ import shapely
 
 CELL = 64
 USES = ["work", "home", "food", "night", "shop", "school", "sight", "stay"]
-# How many people come to one such place on its good day: rough numbers, only their ratio matters.
 RULES = [
     ("nightlife_venue", "night", 300),
     ("alcoholic_beverage_venue", "night", 220),
@@ -104,7 +103,7 @@ def main(region, out):
             add(x, y, "school", 900)
         if young:
             schools.append([name, round(x), round(y), round((r["x1"] - r["x0"]) / 2), round((r["y1"] - r["y0"]) / 2)])
-    rows = []  # a cell that is not listed has homes and nothing else
+    rows = []
     for (i, j), v in sorted(grid.items()):
         if v.sum() - v[1] >= 60:
             rows.append([i, j, *[int(float(f"{n:.2g}")) for n in v]])

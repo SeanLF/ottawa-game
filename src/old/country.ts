@@ -6,13 +6,12 @@ import fields from "./fields.json" with { type: "json" };
 import { builtAt, inTown, isBare, isOpen } from "./limits.ts";
 import { on, type Plot } from "./stock.ts";
 
-/** One length of a fence, from corner to corner of its zigzag. */
 export type Panel = readonly [ax: number, ay: number, bx: number, by: number];
 export interface Tree {
   x: number;
   y: number;
   high: number;
-  wide: number /** Its place in KINDS. */;
+  wide: number;
   kind: number;
 }
 const { yard, fence, hay, stumps, trees, half } = fields,
@@ -32,7 +31,6 @@ const inside = (x: number, y: number, i: number, j: number): boolean =>
   Math.floor(x / CELL) === i && Math.floor(y / CELL) === j;
 const rim = ({ u, v, long, deep }: Field): number => Math.min(u, v, long - u, deep - v);
 
-/** The buildings of a farm: the house at the road, a barn behind it and a shed. */
 const farmOf = (i: number, j: number, { long, deep }: Field): Plot[] => {
   const high = !beside(j, false),
     seed = Math.abs(i * 7.31 + j * 13.17) % 97,
@@ -50,7 +48,6 @@ const farmOf = (i: number, j: number, { long, deep }: Field): Plot[] => {
     plot("back", left - 9, behind - 6, yard.shed, 62),
   ];
 };
-/** The fields that reach into a block. */
 const fieldsIn = (i: number, j: number): Field[] => {
   const out = new Map<string, Field>();
   for (let v = 0; v <= CELL; v += 16)
@@ -60,7 +57,6 @@ const fieldsIn = (i: number, j: number): Field[] => {
     }
   return [...out.values()];
 };
-/** The buildings of the farms whose front lies in this block. */
 export const farmsIn = (i: number, j: number): Plot[] =>
   fieldsIn(i, j)
     .filter((f) => isFarm(f.i, f.j))
@@ -77,14 +73,12 @@ const atFarm = (x: number, y: number): boolean => {
     farmOf(f.i, f.j, f).some(({ a, b }) => Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < OFF)
   );
 };
-/** Does a simple house of the far ring stand in the 1890s? Of today's only small ones can pass for it: in the town as many as there were lots with a house, beyond it those near a farm. None is on a railway; `half` is how far it reaches from its middle. */
 export const farStands = (x: number, y: number, area: number, top: number, half: number): boolean =>
   area < SMALL.area &&
   top < SMALL.top &&
   !onRailway(x, y, half) &&
   (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
 
-/** A tree of a kind that src/green draws. */
 export const treeOf = (name: string, x: number, y: number, high: number): Tree => ({
   x,
   y,
@@ -95,7 +89,6 @@ export const treeOf = (name: string, x: number, y: number, high: number): Tree =
     KINDS.findIndex((k) => k === name),
   ),
 });
-/** Did a tree of today stand there? */
 export const keeps = (x: number, y: number): boolean => {
   if (onRailway(x, y) || isBare(x, y)) return false;
   if (inTown(x, y)) return true;
@@ -108,7 +101,6 @@ export const keeps = (x: number, y: number): boolean => {
         : (f.crop === "pasture" || f.crop === "stumps") && dice(x, y, 3) < trees.lone))
   );
 };
-/** What grows in a block by rule: the bush, and trees in the line of a fence. */
 export const wild = (i: number, j: number): Tree[] => {
   const out: Tree[] = [],
     step = trees.apart;
@@ -139,7 +131,6 @@ export const wild = (i: number, j: number): Tree[] => {
     }
   return out;
 };
-/** Things that stand in rows over a field, those of one block. */
 const strewn = (i: number, j: number, apart: number, share: number, fits: (f: Field) => boolean): Spot[] => {
   const out: Spot[] = [];
   for (const f of fieldsIn(i, j))
@@ -168,7 +159,6 @@ export const haycocks = (i: number, j: number): Spot[] =>
   strewn(i, j, hay.apart, hay.share, (f) => f.crop === "hay" && f.mown);
 export const stumpsIn = (i: number, j: number): Spot[] =>
   strewn(i, j, stumps.apart, stumps.share, (f) => f.crop === "stumps");
-/** The rail fences of a block: along each road, and between two fields unless both are bush. Every field has its opening. */
 export const fencesIn = (i: number, j: number): Panel[] => {
   const out: Panel[] = [],
     { panel, zig, road, gate } = fence;

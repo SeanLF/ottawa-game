@@ -92,7 +92,6 @@ STREET = {
     "tertiary_link": 6,
     "service": 3.5,
 }
-# Lines of floating logs, chained end to end, and the water they hold: how full it is.
 BOOMS = [
     {"line": [[-2290, -520], [-2150, -455], [-2020, -400], [-1935, -335], [-1880, -262]], "full": None},
     {

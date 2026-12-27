@@ -27,7 +27,6 @@
       "!!builder/sheets",
       "!pnpm-lock.yaml",
       "!.dependency-cruiser-known-violations.json",
-      "!tools/comments-most.json",
       "!public"
     ]
   },

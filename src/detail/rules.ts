@@ -33,7 +33,6 @@ export const first = (
   return { level, slow: 0, fast: 0, drops: 0 };
 };
 
-/** `most`: a tablet that runs smoothly still has no memory for a larger city. */
 export const sample = (state: Detail, fps: number, seconds: number, most: Level = "high"): Detail => {
   const { slowFps, fastFps, slowSeconds, fastSeconds, retrySeconds } = levels.automatic;
   const slow = fps < slowFps ? state.slow + seconds : 0,
@@ -51,7 +50,6 @@ export interface Frames {
   spikes: number;
 }
 
-/** A visible minute of the same choice. A single long frame cannot trigger an offer. */
 export const history = (before: readonly Frames[], next: Frames): Frames[] => {
   const out = [...before, next];
   let seconds = 0,

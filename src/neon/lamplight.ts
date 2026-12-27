@@ -1,4 +1,3 @@
-/** `places` are matrices of sixteen numbers, `tones` colour and power, of the light that a lamp throws on the ground. */
 export interface Lamplight {
   city: number;
   places: ArrayLike<number>;
@@ -6,8 +5,8 @@ export interface Lamplight {
 }
 export interface Lit {
   x: number;
-  y: number /** Where it hangs. */;
-  z: number /** How far above the ground. */;
+  y: number;
+  z: number;
   high: number;
   tone: readonly [number, number, number];
   much: number;
@@ -20,13 +19,11 @@ export interface Sheet {
   low: number;
   span: number;
 }
-/** What the brightest texel stands for; src/neon/shader.ts reads it back with the same number. */
 export const FULLEST = 3;
 const HANGS = 0.62,
   SHOP = { high: 2.6, out: 1.4, tone: [1, 0.8, 0.55], much: 0.5 } as const,
   FAR = 4.4;
 type Named = readonly [ax: number, ay: number, bx: number, by: number, base: number, ...unknown[]];
-/** The lamps that stand in this city, 1 for Today and 2 for Solarpunk, and a light before every shop that is given. A lamp without power is broken. */
 export const lampsIn = (all: readonly Lamplight[], city: number, shops: readonly Named[]): Lit[] => [
   ...all
     .filter((g) => g.city === 0 || g.city === city)
@@ -56,7 +53,6 @@ export const lampsIn = (all: readonly Lamplight[], city: number, shops: readonly
     };
   }),
 ];
-/** Paints the lights as they fall on the ground: full under a lamp, and less with the square of the way. Colours are kept as their roots, and the last number is how high the lamps of a place hang. */
 export const painted = (
   lamps: readonly Lit[],
   { x0, y0, wide, texel, low, span }: Sheet,

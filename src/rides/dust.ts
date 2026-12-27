@@ -3,7 +3,6 @@ import { uni } from "../core/core";
 
 const MOST = 320,
   FALL = 5.2;
-/** Snow thrown up by an edge or by paws: soft grains that fly, fall and fade. */
 export const dust = (scene: THREE.Scene, colour = 0xf4f7fb, big = 1) => {
   const at = new Float32Array(MOST * 3),
     way = new Float32Array(MOST * 3),
@@ -43,7 +42,6 @@ export const dust = (scene: THREE.Scene, colour = 0xf4f7fb, big = 1) => {
   cloud.visible = false;
   scene.add(cloud);
   return {
-    /** One grain from a place (x east, y north, z up) with its own speed and life in seconds. */
     throw: (x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number): void => {
       at.set([x, z, -y], next * 3);
       way.set([vx, vz, -vy], next * 3);

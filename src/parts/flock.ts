@@ -5,7 +5,6 @@ interface Run {
   from: number;
   to: number;
 }
-/** Many far models in one mesh, so that they cost one draw: `show` says which of them stand there, and the list of triangles is written again only when that changes. */
 export const flock = (whole: THREE.Object3D, material: THREE.Material) => {
   const at: number[] = [],
     wall: number[] = [],
@@ -62,7 +61,6 @@ export const flock = (whole: THREE.Object3D, material: THREE.Material) => {
     live.needsUpdate = true;
     g.setDrawRange(0, to);
   };
-  /** One of them alone, for whoever wants to know where it is solid. */
   const shape = (name: string): Shape | null => {
     const r = runs.get(name);
     return r

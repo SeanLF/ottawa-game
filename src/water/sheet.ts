@@ -5,7 +5,6 @@ import { pieces } from "../city/cut.ts";
 export const SIZE = 128;
 const GRID = SIZE / 24;
 type Tri = Point[];
-/** The outlines as triangles, sorted by the block of 128 m they lie in. */
 export const byBlock = (rings: readonly Point[][]): Map<string, Tri[]> => {
   const out = new Map<string, Tri[]>();
   for (const ring of rings)
@@ -28,7 +27,6 @@ export const byBlock = (rings: readonly Point[][]): Map<string, Tri[]> => {
         }
   return out;
 };
-/** One block of still water as rows for `surface`: cut into squares fine enough to carry the edge of the swept lane. */
 export const sheet = (
   tris: readonly Tri[],
   tell: (x: number, y: number) => readonly number[],

@@ -36,7 +36,6 @@ const KEY = "guide",
   RESTS = 14,
   ROLLS = 30,
   WILD = new Set(["took", "fired"]);
-/** Looks at what he does and where he stands, and lets the rules in `guide.ts` say what he sees. */
 export const lesson = (world: World) => {
   const { me, still } = world,
     begins = new URLSearchParams(location.search).get("guide") === "1";
@@ -84,9 +83,7 @@ export const lesson = (world: World) => {
       notice = see("notice"),
       low = me.lift < 1;
     if (!trip && !was.trip) {
-      /** A bike turns him too, so there only his thumb or his mouse counts. */
       did.turned = foot || Math.abs(input.stick("look")[0]) > 0.3 ? turned : 0;
-      /** A car may push him along, and that is not walking. */
       if (foot && low && stick > 0.1) did.walked = Math.min(went, dt * 12);
       if (!foot) did.ridden = Math.min(went, dt * 40);
       if (foot && input.hurries()) did.ran = dt;
@@ -145,7 +142,6 @@ export const lesson = (world: World) => {
     if (!on) return;
     const { ride, style, game, camera } = record.get(),
       { sheet, telling, wheel } = { sheet: see("sheet"), telling: see("telling"), wheel: see("wheel") };
-    /** While he reads, plays or chooses something, nobody teaches him. */
     if (
       world.shown() &&
       !see("sizing") &&
@@ -164,7 +160,6 @@ export const lesson = (world: World) => {
     learning.on = calm(m, input.device());
     draw();
   };
-  /** A plain hop and a fall teach him nothing about the stick. */
   onHappen(({ what, kind }) => {
     if (what === "jumped") hops += 1;
     if (what === "trick" && kind !== "hop" && kind !== "missed") stunts += 1;
@@ -172,7 +167,6 @@ export const lesson = (world: World) => {
   });
   return {
     step,
-    /** One press ends the lessons; what the city needs him to know still comes when he needs it. */
     skip: () => {
       const { now } = m;
       if (!on || !now || now.id === "all") return false;

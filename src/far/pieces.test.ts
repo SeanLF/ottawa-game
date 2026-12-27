@@ -3,7 +3,6 @@ import { gzipSync } from "node:zlib";
 import { test } from "node:test";
 import { larger, MARGIN, type Piece, pieces, sizeOf, standing, TABLE, WORDS } from "./pieces.ts";
 
-/** Houses as the builder writes them: x, y, length, width, wall height, all in metres, turned by 45 degrees, with a roof 3 m high. */
 const table = (...houses: [x: number, y: number, long: number, wide: number, wall: number][]): Uint16Array => {
   const out = new Uint16Array(Math.ceil(houses.length / TABLE) * TABLE * WORDS);
   houses.forEach(([x, y, long, wide, wall], k) =>

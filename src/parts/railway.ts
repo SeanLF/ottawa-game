@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Ottawa's railway station of 1966: a glass hall under one great roof on trusses of black steel, which reaches over the drive in front and over the first track behind, two low wings of concrete, and the canopies of the platforms with a train. */
 import { penOf } from "./bands.ts";
 import { letters } from "./extras.ts";
 import place from "./railway.json" with { type: "json" };
@@ -35,7 +34,6 @@ const p = (e, n, z) => [...onGround([e, n]), z],
   NORTH = way(0, 1),
   UP = [0, 0, 1],
   range = (n) => Array.from({ length: n }, (_, k) => k);
-/** A block between two corners. */
 const block = (d, [e0, e1], [n0, n1], [z0, z1], look, tone, top = [look, tone], under = null) => {
   const w = e1 - e0,
     l = n1 - n0,
@@ -60,7 +58,6 @@ const block = (d, [e0, e1], [n0, n1], [z0, z1], look, tone, top = [look, tone], 
   d.face([p(e0, n0, z1), p(e1, n0, z1), p(e1, n1, z1), p(e0, n1, z1)], UP, ...top, flat);
   if (under && h) d.face([p(e0, n1, z0), p(e1, n1, z0), p(e1, n0, z0), p(e0, n0, z0)], [0, 0, -1], ...under, flat);
 };
-/** A truss between two points of the plan: two chords, posts, and braces that lean to and fro. */
 const truss = (s, [e0, n0], [e1, n1], many, thick) => {
   const at = (k, z) => p(e0 + ((e1 - e0) * k) / many, n0 + ((n1 - n0) * k) / many, z),
     top = roof.deck - 0.15,
@@ -102,7 +99,6 @@ const canopy = (s, d, { from, to, at, wide, high }, fine) => {
     }
   }
 };
-/** A plain train of day cars behind its engine. */
 const cars = (s, d, fine) => {
   const { at, from, cars: many, long, gap } = train,
     half = 1.52;
@@ -311,7 +307,6 @@ export const railway = (s, _x, _y, fine) => {
   for (const row of canopies) canopy(s, d, row, fine);
   cars(s, d, fine);
 };
-/** What holds a walker off: the hall with the wings, open at its doors, and the pillars. */
 export const RAILWAY_WALLS = (() => {
   const { from, to, north, south } = wings,
     { half: h, deep } = doors,

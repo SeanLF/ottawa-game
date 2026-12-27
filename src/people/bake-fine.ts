@@ -11,11 +11,6 @@ import { BALLS, FACE, MARKS, model, SKIN, WHOLE } from "./ict.ts";
 import { keptOf } from "./body.ts";
 import { io } from "./source.ts";
 
-/**
- * A fine face for everybody of the library: the net of the ICT model on the head that they have, with the same picture, and how it moves.
- * Run: node src/people/bake-fine.ts <folder of the people> <ICT-FaceKit> <folder with the bodies of the game> <folder for the faces> [person ...]
- * All men share one layout of the picture of a head, and so do all women. So the net is laid on the picture once for each, and a person is only where its corners are: nothing slides, and one face can be mixed with another corner by corner.
- */
 const [PEOPLE, ICT, BODIES, TO, ...only] = process.argv.slice(2),
   ict = model(ICT),
   NONE = -1;
@@ -71,7 +66,6 @@ const nearest = (p) =>
     [NONE, Infinity],
   )[0];
 const twins = new Map(used.map((k) => [k, nearest([-ict.at[k * 3], ict.at[k * 3 + 1], ict.at[k * 3 + 2]])]));
-/** Rings of corners from a hole of the net outwards. */
 const ringsFrom = (first, count) => {
   const out = [first],
     seen = new Set(first);
@@ -96,12 +90,10 @@ const rightEye = ringsFrom(
     3,
   ),
   lips = ringsFrom(edge.filter(isMouth), 6);
-/** The third ring is the edge of the lids that one sees. */
 const lids = rightEye[2],
   both = (list) => [...list, ...list.map((k) => twins.get(k))],
   within = new Set([...both(rightEye.slice(0, 2).flat()), ...lips.flat()]),
   lidded = new Set(both(lids));
-/** How many corners it is from here to the outer edge of the piece. */
 const inward = (() => {
   const steps = new Map();
   let now = edge.filter((k) => !isEye(k) && !isMouth(k));
@@ -117,7 +109,6 @@ const solid = (points, list) => {
     .setIndex(list.flat());
   return { g, tree: new MeshBVH(g, { indirect: true }) };
 };
-/** The hollow of the nose: from there the nose is seen from within. */
 const hollow = (() => {
   const { g, tree } = solid(ict.at.slice(0, SKIN * 3), triangles),
     ray = new Ray(),
@@ -134,7 +125,6 @@ const hollow = (() => {
   return out;
 })();
 
-/** The head of one person in the axes of the game, in centimetres. */
 const headOf = (id) => {
   const d = JSON.parse(readFileSync(`${PEOPLE}/bound/${id}.json`, "utf8")),
     h = d.parts.find((p) => p.slot.endsWith("_head")),
@@ -150,10 +140,8 @@ const headOf = (id) => {
     shares: h.weights,
   };
 };
-/** The skin on the picture of a head: below it to the left lie mouth and eyes, to the right perhaps a tail of hair. */
 const isSkin = ([u, v]) => !(v > 0.6 && u < 0.36) && v < 0.78,
   CELLS = 128;
-/** Finds the triangle that a spot of the picture is in, or the one it is least outside of. */
 const finder = (h) => {
   const cells = Array.from({ length: CELLS ** 2 }, () => []),
     cell = (v) => Math.min(CELLS - 1, Math.max(0, Math.floor(v * CELLS)));
@@ -181,7 +169,6 @@ const finder = (h) => {
 };
 const taken = ({ t, w }, list) => [0, 1, 2].map((d) => t.reduce((s, i, q) => s + list[i][d] * w[q], 0));
 
-/** Lays the net on the picture that all heads of one sex share, by the middle of all of them. */
 const laid = (sex, ids) => {
   const all = ids.map(headOf),
     find = all.map(finder),
@@ -212,7 +199,6 @@ const laid = (sex, ids) => {
         ]
       : [{ k, uv: [u, v], w: 2 }];
   });
-  // the edge of the lids in the picture is the ring round the hub of the hole in the old net
   const fans = new Map();
   for (const t of ref.t)
     t.forEach((i, k) => {
@@ -270,7 +256,6 @@ const laid = (sex, ids) => {
   const marks = pins.map((p) => ({ ...p, p: taken(find[0](p.uv), mean) })),
     hit = {},
     v = new Vector3();
-  /** The nearest spot of the skin for each corner that looks the same way. */
   const lands = (x, reach) => {
     const { g: net } = solid(x.slice(0, SKIN * 3), cut(skin));
     net.computeVertexNormals();
@@ -339,7 +324,6 @@ const laid = (sex, ids) => {
         return [k, q ? [(p[0] + 1 - q[0]) / 2, (p[1] + q[1]) / 2] : p];
       }),
   );
-  // what has no place of its own takes that of its surroundings
   const bare = used.filter((k) => !even.has(k)),
     known = new Set(even.keys());
   for (const k of bare) {
@@ -380,7 +364,6 @@ const laid = (sex, ids) => {
 };
 
 const moves = Object.entries(rules.moves).map(([name, parts]) => ({ name, by: ict.move(parts) }));
-/** The same smaller net for everybody: coarse on the cheeks, fine where the face moves. */
 const thin = (() => {
   const n = SKIN,
     wide = moves.length * 3,
@@ -414,7 +397,6 @@ const thin = (() => {
   });
   return { from, index: index.map((k) => order[k]) };
 })();
-/** The front of an eyeball: a piece of a ball, as wide as the lids open. */
 const ACROSS = 20,
   DOWN = 16,
   WIDE = 1.12,
@@ -449,7 +431,6 @@ const normalsOf = (x, list) => {
   for (const [k, n] of out) out.set(k, unit(n));
   return out;
 };
-/** The bones that the game keeps; the lids move by themselves here, and go with the head. */
 const bonesOf = (h) => {
   const kept = keptOf(h.bones);
   return h.bones.map((_, k) => {
@@ -458,7 +439,6 @@ const bonesOf = (h) => {
     return q < 0 ? 0 : kept.indexOf(h.bones[q]);
   });
 };
-/** How much light reaches a spot, by rays over the half round. */
 const RAYS = 96,
   AROUND = Array.from({ length: RAYS }, (_, k) => {
     const r = Math.sqrt((k + 0.5) / RAYS),
@@ -480,9 +460,7 @@ const lightAt = (tree, p, n, reach) => {
   return open / RAYS;
 };
 
-/** The way the skin looks on the body that the game draws. Its corners are fewer and it was made smooth anew, about 11 degrees off from the library, and the light would break at the edge of the new face. */
 const lookOf = async (id) => {
-  // some of them are only for the player
   const near = [`${BODIES}/${id}-near.glb`, `${BODIES}/you-1-${id}.glb`].find((f) => existsSync(f));
   const at = [],
     way = [],
@@ -527,7 +505,6 @@ const made = (id, { uv, hidden }, looks) => {
   }
   const spots = [...own].filter(([k]) => inward.get(k) > 5).map(([k, p]) => ({ k, p, w: lidded.has(k) ? 0.4 : 0.02 }));
   let fit = fitted(ict, spots, rules.strict);
-  // hair over the brow is no brow: what lies far off counts for less the second time
   fit = fitted(
     ict,
     spots.map((s) => ({ ...s, w: s.w / (1 + (long(minus(fit.corner(s.k), s.p)) / 0.4) ** 2) })),
@@ -535,7 +512,6 @@ const made = (id, { uv, hidden }, looks) => {
   );
   const shape = new Map(used.map((k) => [k, fit.corner(k)])),
     left = new Map([...own].map(([k, p]) => [k, minus(p, shape.get(k))]));
-  /** What the shapes leave over, averaged with its surroundings: the likeness stays, the corners of the old net do not. */
   const soft = (much, rounds) => {
     const out = new Map(used.map((k) => [k, left.get(k) ?? [0, 0, 0]]));
     for (let n = 0; n < rounds; n += 1)
@@ -559,7 +535,6 @@ const made = (id, { uv, hidden }, looks) => {
         return [k, shape.get(k).map((v, d) => v + r[d])];
       }),
     );
-  // the hollow of the nose is drawn together, or it would show through a narrower nose
   for (const side of [-1, 1]) {
     const mine = [...hollow].filter((k) => Math.sign(ict.at[k * 3]) === side),
       deep = new Map(mine.filter((k) => near[k].some((q) => !hollow.has(q))).map((k) => [k, 0])),
@@ -596,7 +571,6 @@ const made = (id, { uv, hidden }, looks) => {
       hit = hits.get(k);
     if (e < 1 && own.has(k)) up.set(k, unit(mix(looks(x.get(k), unit(taken(hit, h.up))), up.get(k), e)));
   }
-  /** The movements on this head. Closed lids meet where the lower one is, whatever the old lids were like. */
   const most = Math.max(
       ...used.map((k) => Math.hypot(moves[0].by[k * 3], moves[0].by[k * 3 + 1], moves[0].by[k * 3 + 2])),
     ),
@@ -621,7 +595,6 @@ const made = (id, { uv, hidden }, looks) => {
       before = normalsOf(x, triangles);
     return { name, to, way: new Map(used.map((k) => [k, minus(then.get(k), before.get(k))])) };
   });
-  // where his skin ends under the hair a corner goes with the nearest that has some
   const held = (k) =>
     used
       .filter((q) => hits.get(q))
@@ -655,7 +628,6 @@ const made = (id, { uv, hidden }, looks) => {
   const { tree } = solid(all.flat(), faces),
     open = all.map((p, k) => lightAt(tree, p, k < n ? up.get(thin.from[k]) : eyes[k - n].n, k < n ? 1.6 : 1)),
     shade = open.map((v, k) => (k < n ? 1 + (v - 1) * ease(1, 9, inward.get(thin.from[k])) : v));
-  // what the net covers in each row and each column of the picture, a little inside its edge: its outline has dents that one of the two alone would bridge
   const span = (n, by) => {
       const at = (n + 0.5) / rules.rows,
         to = 1 - by,
@@ -691,7 +663,6 @@ const made = (id, { uv, hidden }, looks) => {
   };
 };
 
-/** Metres that a whole number stands for: where a corner is, and how far it moves. */
 const AT = 2,
   GOES = 0.05,
   whole = (v, by) => Math.round(Math.max(-1, Math.min(1, v / by)) * 32767),

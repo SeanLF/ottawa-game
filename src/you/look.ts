@@ -34,28 +34,25 @@ import type { Bones, Limbs } from "./fitted.ts";
 import { childOf } from "./young.ts";
 import { armsIn, beneath, coverOf, fileOf, keyOf, pure, type Recipe, shodAs, tailor, worn } from "./recipe.ts";
 
-/** Everything that he is drawn from. */
 export interface Look {
-  /** Whose coats and sleeves he has, from the library. */ person: string /** Whose face he has, and whether the hair around it is that person's too. */;
+  person: string;
   face: string;
   whole: boolean;
   row: Row;
   hers: boolean;
   map: THREE.Texture;
-  /** Whose skeleton it is, how large he is drawn beside a grown person, and how broad for that. */ bones: Bones;
+  bones: Bones;
   tall: number;
-  slim: number /** How a toddler differs from the child whose body it has. On a ride only its head does, so that its feet reach the pedals. */;
+  slim: number;
   shape?: Limbs | null;
-  /** Whose bare arms he has, and the picture they are painted from. */ arms: string;
-  skin: THREE.Texture /** How much of the width of his sheet the picture of a body has. */;
+  arms: string;
+  skin: THREE.Texture;
   narrow: number;
-  /** What he has on instead of his own clothes. */ costume: Costume | null;
-  /** In his own clothes. */ summer: THREE.BufferGeometry;
-  /** In a coat, or in the clothes of the 1890s. */ in: (model: string) => Promise<THREE.BufferGeometry>;
-  /** His face as one sees it close by. The young have none yet, and a horse has none at all. */ fine:
-    | (() => Promise<Fine>)
-    | null;
-  /** The middle of his head, and half its width, height and depth. */ skull: readonly [number, number, number];
+  costume: Costume | null;
+  summer: THREE.BufferGeometry;
+  in: (model: string) => Promise<THREE.BufferGeometry>;
+  fine: (() => Promise<Fine>) | null;
+  skull: readonly [number, number, number];
   size: readonly number[];
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
@@ -71,9 +68,7 @@ type Skulls = Record<string, { skull: [number, number, number] }>;
 type Seats = { people: Record<string, { skull: { at: [number, number, number]; size: [number, number, number] } }> };
 const skulls = (): Promise<Skulls> => once("skulls in coats", () => json<Skulls>("coat-3.json")),
   rounds = (): Promise<Seats> => once("rounds of heads", () => json<Seats>("seats.json"));
-/** What was measured in the pictures of everybody. */
 export const measured = (): Promise<Table> => once("what was measured", () => json<Table>(`${rows.table}.json`));
-/** Somebody of the library as the crowd draws him. */
 export const library = async (id: string): Promise<Look> => {
   const small = childOf(id),
     [map, summer, middles, { people }, bare] = await Promise.all([
@@ -112,7 +107,6 @@ const numbers = (g: THREE.BufferGeometry, name: string, size: number, by = 1): F
   for (let k = 0; k < a.count; k += 1) for (let d = 0; d < size; d += 1) out[k * size + d] = a.getComponent(k, d) * by;
   return out;
 };
-/** The pieces that one person of the library lends. */
 const person = (id: string): Promise<Person> =>
   once(`parts of ${id}`, async () => {
     const { scene } = await modelOf(loader, `${FOLK}/${fileOf(id)}`),
@@ -162,7 +156,6 @@ const cut = (g: THREE.BufferGeometry): Shape => ({
   puff: numbers(g, "puff", 1),
   index: g.getIndex()?.array ?? [],
 });
-/** Pictures that he was painted from lately, so that the next change is quick; a while after the last one they all go. */
 const MOST = 10,
   AWHILE = 30_000,
   lent = new Map<string, Promise<THREE.Texture>>();
@@ -194,7 +187,6 @@ const brush = (): ReturnType<typeof painter> => {
 };
 let hand: ReturnType<typeof painter> | null = null,
   painted = "";
-/** How the knitted hat, the bonnet and the other hats of the 1890s sit, as in people/coats.ts. */
 const RIMS: Record<string, Coat["rim"]> = {
   knit: (z) => 0.02 - 0.92 * (0.5 - z / 2),
   bonnet: bonnetRim,
@@ -274,7 +266,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
     skull: skull.at,
     size: skull.size,
     in: (model) => {
-      if (stays && model !== "coat-3") return Promise.resolve(summer); // a robe is worn in every century
+      if (stays && model !== "coat-3") return Promise.resolve(summer);
       const made =
         coats.get(model) ??
         Promise.all([
@@ -313,7 +305,6 @@ const mixed = async (r: Recipe): Promise<Look> => {
   };
 };
 let last: { key: string; look: Promise<Look> } | null = null;
-/** The same person as large as people of his age are. */
 const aged =
   (r: Recipe) =>
   (look: Look): Look => ({
@@ -323,7 +314,6 @@ const aged =
     slim: ages[r.age].slim,
     shape: ages[r.age].shape ?? null,
   });
-/** How he looks with these choices. What cannot be put together is drawn as whoever his face comes from: he is never without a body, and never somebody else. */
 export const lookOf = (r: Recipe): Promise<Look> => {
   const key = keyOf(r),
     same = pure(r);

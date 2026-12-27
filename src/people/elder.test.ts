@@ -7,7 +7,7 @@ import { person } from "./person.fixture.ts";
 
 const { frames, fps, speed } = ACTS.cane,
   TALL = [1.62, 1.72, 1.82],
-  /** From the middle of the hand to its palm, and a little. */ THICK = 0.04;
+  THICK = 0.04;
 const palmOf = (tall: number, act: keyof typeof ACTS, k: number, s: "l" | "r") => {
   const body = person(tall),
     { pose, of } = elder(body),

@@ -8,7 +8,6 @@ const SILVER = "#b4b9bd",
   DARK = "#4a4c48",
   KEYS = "#cfcabb",
   GRANITE = "#a9abad";
-/** The bowl of the first Stanley Cup: how far from the middle its bands are at each height. */
 const BOWL: readonly (readonly [high: number, out: number])[] = [
     [0, 1.02],
     [0.12, 0.98],
@@ -31,7 +30,6 @@ const outAt = (y: number): number => {
     [a, b] = [BOWL[k - 1], BOWL[k]];
   return a[1] + ((b[1] - a[1]) * (y - a[0])) / (b[0] - a[0]);
 };
-/** A flat band that leaves the way through the middle free at the foot and closes it at the rim. */
 const band = (k: number, steps: number): BufferGeometry => {
   const half = k < BANDS / 2 ? 0 : 1,
     part = ((k % (BANDS / 2)) + 0.5) / (BANDS / 2),
@@ -105,7 +103,6 @@ const LEDGE = 0.45,
     [0.45, -0.1, 0.48],
     [-0.35, -0.25, 0.46],
   ] as const;
-/** It stands on its hind legs and holds a salmon up in its right paw; its cub sits at its feet. */
 const sparks_bear = (fine: boolean): BufferGeometry => {
   const part = (...beads: Bead[]) =>
       limb(
@@ -171,9 +168,7 @@ const CASE = [
     [0, 1.56],
   ] as const,
   OPEN = 0.72;
-/** Flat on its back: what runs up in the outline runs away from who looks at it. */
 const level = (high: number, thick: number): BufferGeometry => sheet(CASE, thick, high, DARK).rotateX(-Math.PI / 2);
-/** He sits at the left end of the keys and has turned to whoever comes by. The face is left plain. */
 const peterson = (fine: boolean): BufferGeometry => {
   const part = (...beads: Bead[]) => limb(beads, DARK, fine),
     leg = (x: number, z: number, high: number, wide = 0.09) => block([wide, high, wide], [x, high / 2, z], DARK);
@@ -211,7 +206,6 @@ const ring = (r: number, many: number): [number, number][] =>
     Math.sin((k / many) * 2 * Math.PI) * r,
     Math.cos((k / many) * 2 * Math.PI) * r + 2.62,
   ]);
-/** Plain granite: the knots and pictures cut into the real one are left out. */
 const celtic_cross = (fine: boolean): BufferGeometry =>
   joined([
     block([1.5, 0.16, 0.95], [0, 0.08, 0], GRANITE),
@@ -252,7 +246,6 @@ const PINK = "#8b6660",
   TREAD = 0.4,
   DECK = 0.85,
   FRONT = -STEPS * TREAD - 0.35;
-/** The red gate towards Elgin Street, up five steps, and the passage of concrete frames behind it. */
 const rights_arch = (): BufferGeometry =>
   joined([
     ...Array.from({ length: STEPS }, (_, k) => {
@@ -390,7 +383,6 @@ const DANCERS: readonly Dancer[] = [
     ],
   },
 ];
-/** Somebody long and thin who dances. */
 const dancer = ({ at: [x, z], tall, lean, hair, legs, arms }: Dancer, fine: boolean): BufferGeometry[] => {
   const made = (near: boolean, beads: readonly Bead[]) =>
       limb(

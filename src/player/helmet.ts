@@ -6,7 +6,6 @@ import type { Figure } from "./figure";
 
 type Style = "town" | "bowl" | "vent";
 type Three = [number, number, number];
-/** A helmet file as a mesh around a head of size one; where the last number of its colour is a half, it takes the colour of its owner. */
 export const shellOf = async (style: Style): Promise<THREE.BufferGeometry> => {
   const g = flat(
     (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/models/rides/helmet-${style}-near.glb?4`))
@@ -16,13 +15,11 @@ export const shellOf = async (style: Style): Promise<THREE.BufferGeometry> => {
   g.deleteAttribute("gear");
   return g;
 };
-/** The round of the head of each person in the crowd: its middle, seen from the joint of the head, and its half width, height and depth. */
 export const skulls = async (): Promise<Record<string, { skull: { at: Three; size: Three } }>> => {
   const r = await fetch("/models/folk/seats.json");
   if (!r.ok) throw new Error(`seats.json ${r.status}`);
   return ((await r.json()) as { people: Record<string, { skull: { at: Three; size: Three } }> }).people;
 };
-/** The helmets of the cyclists, on the player's own head: one shell for each colour. Call `sit` after `play`, with the number of the colour. */
 export const helmet = async (
   me: Figure,
   head: number,

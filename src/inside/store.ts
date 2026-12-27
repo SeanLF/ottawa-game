@@ -27,7 +27,6 @@ export interface Named {
   plain: boolean;
   size: number;
 }
-/** The floor of every department, a lower ceiling with a soft light round it over its block, the columns, and the names of the departments. */
 export const store = (
   all: readonly Block[],
   floor: number,

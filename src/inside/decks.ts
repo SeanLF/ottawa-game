@@ -19,7 +19,6 @@ const GREY = (v: number): Tint => [v, v, v],
   UNDER = 0.12;
 const mix = (a: number, b: number, u: number): number => a + (b - a) * u,
   along = (a: Spot, b: Spot, u: number): Spot => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
-/** A thin upright bar of two crossed strips: from any side it looks like one. */
 const stick = (m: Mason, [x, y, z]: Spot, high: number, thick: number, tint: Tint): void => {
   for (const [u, v] of [
     [thick, 0],
@@ -36,7 +35,6 @@ const stick = (m: Mason, [x, y, z]: Spot, high: number, thick: number, tint: Tin
       tint,
     );
 };
-/** The rail beside a floor or a flight, from one end of its foot to the other. */
 const railUp = (kit: Kit, a: Spot, b: Spot, kind: Rail): void => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
     up = ([x, y, z]: Spot, h: number): Spot => [x, y, z + h];
@@ -69,7 +67,6 @@ const railUp = (kit: Kit, a: Spot, b: Spot, kind: Rail): void => {
 };
 
 const round = (s: number): number => Math.sqrt(Math.max(0, 1 - s * s));
-/** Small vaults between a wall and an edge in the air: they grow out of slim shafts on the wall and are flat at the edge. */
 const vaultsUnder = (
   kit: Kit,
   box: Box,
@@ -97,7 +94,6 @@ const vaultsUnder = (
       6,
     );
   };
-  /** One field: `u` runs along the wall, `v` from it to the edge, both as shares of the field. */
   const field = (
     at: (u: number, v: number) => Point,
     up: (u: number, v: number) => number,
@@ -171,14 +167,12 @@ const vaultsUnder = (
   else if (left && !right) strip((u, v) => [mix(x0, x1, v), mix(y0, y1, u)], y1 - y0, x1 - x0, [false, false]);
   else if (right && !left) strip((u, v) => [mix(x1, x0, v), mix(y0, y1, u)], y1 - y0, x1 - x0, [false, false]);
 };
-/** Whether an edge lies on a wall. */
 const touches = (e: Segment, wall: Segment): boolean => {
   const long = Math.hypot(e[2] - e[0], e[3] - e[1]);
   return gaps(e, [
     [Math.min(wall[0], wall[2]), Math.min(wall[1], wall[3]), Math.max(wall[0], wall[2]), Math.max(wall[1], wall[3])],
   ]).some(([a, b]) => b - a > long * 0.9);
 };
-/** The floors that hang in the tall rooms, with their edges, their rails and what one sees of them from below. */
 export const decksUp = (kit: Kit, h: Shape): void => {
   for (const d of h.decks) {
     const z = heightOf(h, d.level),
@@ -245,7 +239,6 @@ export const decksUp = (kit: Kit, h: Shape): void => {
     }
   }
 };
-/** Flights that stand free in a room. One of stone is solid down to the floor that it starts from, one with glass beside it is only as thick as its steps. */
 export const flightsUp = (kit: Kit, h: Shape): void => {
   for (const s of h.stairs) {
     if (!s.rail) continue;
@@ -316,7 +309,6 @@ export const flightsUp = (kit: Kit, h: Shape): void => {
 };
 
 const HEAD = 0.52;
-/** The outline of a wide window with a flat arch: how high its head stands over the spring at a share of its half width. */
 const headAt = (u: number): number => 0.72 * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 2.6)) + 0.28 * (1 - Math.abs(u));
 export const lightOutline = ({
   at,
@@ -340,7 +332,6 @@ export const lightOutline = ({
     }),
   ];
 };
-/** The windows between two rooms: their deep frames and their bars of stone, with arches that cross in the head. */
 export const lightsUp = (kit: Kit, h: Shape): void => {
   for (const {
     box: [x0, y0, x1, y1],
@@ -403,7 +394,6 @@ export const lightsUp = (kit: Kit, h: Shape): void => {
       foot = spring - each * 0.35;
     for (let k = 1; k < panes; k += 1) bar([each * k, from], [each * k, Math.min(over(each * k), foot + each)], 0.17);
     bar([0, mix(from, spring, 0.36)], [half * 2, mix(from, spring, 0.36)], 0.17);
-    /** Every bar goes on in two curves, one to each side, until it meets the head. */
     for (let k = 0; k <= panes; k += 1)
       for (const e of [-1, 1]) {
         const r = each * 2,

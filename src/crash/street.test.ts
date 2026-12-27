@@ -10,7 +10,6 @@ import { bodiesOf, kilosOf } from "./thrown.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine;
 await E.init();
-/** One thing of the street from the blow until it lies: how upright it is then (1 as it stood), how far it went, how long that took, and when it leaned over for the first time. */
 const goes = (name: string, [wide, high, deep]: readonly [number, number, number], speed: number, heavy = 1500) => {
   const slab: Slab = { low: [-wide / 2, 0, -deep / 2], high: [wide / 2, high, deep / 2] },
     [{ thing }] = bodiesOf(

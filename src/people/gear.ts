@@ -8,14 +8,12 @@ const UP = new Vector3(0, 1, 0),
   COLUMNS = 16,
   AROUND = 14;
 const line = (n) => Array.from({ length: n + 1 }, (_, k) => k / n);
-/** The vest over the shirt and the small pouches on the belt; nobody wears a holster. `rich` is the fuller belt of the Mounted Police. */
 export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) => {
   const low = waist + 0.058 * tall,
     arm = shoulder.y - 0.13 * tall,
     narrow = shoulder.y - 0.045 * tall,
     top = shoulder.y + 0.022 * tall,
     half = shoulder.x * 0.67;
-  /** The angle at which the body is `x` metres beside its middle. */
   const aimed = (y, x) => {
     let a = 0,
       b = Math.PI / 2;
@@ -55,7 +53,6 @@ export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) 
       weigh,
     );
   }
-  /** The highest place of the body at this angle that is still `x` metres beside the middle. */
   const crest = (a, x) => {
     let y = shoulder.y + 0.1 * tall;
     while (y > narrow && radius(y, a) * Math.sin(a) < x) y -= 0.002;

@@ -1,18 +1,11 @@
-/** What people wear on Canada Day over their clothes, in metres: a cap and a tall foam hat round the middle of the skull, and a flag of Canada over the shoulders, measured from the joint of the neck. The figures of the crowd and our own people take the same shapes. */
 export interface Shape {
   at: [number, number, number][];
-  up: [
-    number,
-    number,
-    number,
-  ][] /** For the cap how far round the brow and how high, for the foam hat how high, for the flag its own length and height. */;
+  up: [number, number, number][];
   rest: [number, number][];
   index: number[];
 }
-/** The joints of our people that carry them. */
 export const HEAD = 8,
   BACK = 5;
-/** Children have a smaller head, and everybody a flag as long as he is tall. */
 export const headOf = (skull: number): number => (skull < 1.5 ? 0.82 : 1),
   sizeOf = (neck: number): number => neck / 1.55;
 const X = 0.112,
@@ -42,7 +35,6 @@ const rings = (
   });
   return made;
 };
-/** Its peak looks the way the face does. */
 export const cap = (n: number): Shape => {
   const rest = (k: number, y: number): [number, number] => [(k / n) * 0.76, y],
     made = rings(
@@ -82,7 +74,6 @@ export const foam = (n: number): Shape =>
     ],
     (_, y) => [0, (y - 0.034) / 0.326],
   );
-/** From far off a cap is a tent of four sides; a foam hat is the same one, drawn out at its tip. */
 export const tent = (n: number): Shape =>
   rings(
     n,

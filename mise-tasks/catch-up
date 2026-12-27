@@ -43,7 +43,7 @@ git merge-tree --write-tree --name-only --merge-base="$base" HEAD "$target" >"$r
 }
 git merge -q -s ours --no-commit "$target"
 git read-tree -u --reset "$(head -1 "$room/said")"
-for list in tools/comments-most.json .dependency-cruiser-known-violations.json; do git checkout -q "$target" -- "$list"; done
+git checkout -q "$target" -- .dependency-cruiser-known-violations.json
 left=$(git grep -l '^<<<<<<< ' || true)
 [ -z "$left" ] || {
   printf 'catch-up: settle these real conflicts and commit:\n%s\n' "$left" >&2

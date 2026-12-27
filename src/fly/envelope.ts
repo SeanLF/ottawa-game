@@ -21,7 +21,6 @@ const WILLOW = [0xa27a45, 0x8f6a3a, 0xb0884f],
   HIGH = 1.08,
   ROWS = 20,
   LOAD = 2.75;
-/** Where the cloth begins, how wide it is there, and how high its crown is, in metres over his feet. */
 export const MOUTH = 4;
 const OPEN = 1.3,
   CROWN = 18.7;
@@ -38,10 +37,8 @@ const side = new THREE.SplineCurve(
     [0.02, CROWN],
   ].map(([r, y]) => new THREE.Vector2(r, y)),
 ).getSpacedPoints(RISE);
-/** The cloth between two cords is blown a little outwards, not at the mouth and not at the crown. */
 const swells = (k: number, a: number): number =>
   1 + SWELLS * Math.abs(Math.sin((a * GORES) / 2)) * Math.sin((Math.PI * k) / RISE) ** 0.5;
-/** Sewn from long pieces in two colours, with a band round the widest place. It keeps its `uv`: `v` is 0 at the mouth. */
 export const cloth = (): THREE.BufferGeometry => {
   const smooth = new THREE.LatheGeometry(side, GORES * EACH),
     at = smooth.getAttribute("position");
@@ -67,7 +64,6 @@ export const cloth = (): THREE.BufferGeometry => {
   smooth.dispose();
   return g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
 };
-/** The cords that lie in the seams, and two rings round it. */
 export const net = (): THREE.BufferGeometry =>
   mergeGeometries([
     ...Array.from({ length: GORES }, (_, n) => {
@@ -131,7 +127,6 @@ const loop = (
     ),
     tone,
   );
-/** A basket of willow with a floor of boards, sacks of sand and a cask of oil in it. */
 export const basket = (): THREE.BufferGeometry => {
   const line = square(HALF, 0.14),
     posts = line.filter((_, k) => k % 2 === 0);
@@ -198,7 +193,6 @@ export const basket = (): THREE.BufferGeometry => {
     ]),
   ]);
 };
-/** Four poles with the burner between them, the hoop that carries the basket, and the ropes. */
 export const rig = (): THREE.BufferGeometry => {
   const c = HALF - 0.06,
     i = 0.27,
@@ -249,7 +243,6 @@ export const rig = (): THREE.BufferGeometry => {
     ...ropes.map(([a, b]) => rod(a, b, 0.009, CORD)),
   ]);
 };
-/** Where the fire comes out, and its shape: blue at the root, then yellow, and nothing at the tip. */
 export const FIRE = 2.32;
 export const flame = (): THREE.BufferGeometry => {
   const rings: [number, number, number][] = [

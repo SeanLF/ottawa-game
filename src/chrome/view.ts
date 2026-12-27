@@ -14,13 +14,12 @@ import { post } from "./toasts.ts";
 export type MapSize = "small" | "near" | "large";
 export type StatsSize = "off" | "small" | "large";
 export { type Link, type Tab, TABS } from "./tabs.ts";
-/** The tabs of the menu, and `world`, the small panel at the sun with the city in view beside it. */
-export type SheetName = "none" | "world" | /** The small panel of the music. */ "player" | "shop" | Tab;
+export type SheetName = "none" | "world" | "player" | "shop" | Tab;
 export interface Notice {
   symbol: string;
   says: string;
   action?: string;
-  accept?: () => void /** What another key would do here. */;
+  accept?: () => void;
   other?: { says: string; action: string };
 }
 export interface Radio {
@@ -29,9 +28,9 @@ export interface Radio {
   on: boolean;
   since: number;
   loved: readonly string[];
-  never: readonly string[] /** The live station that he is tuning in, and those that did not answer. */;
+  never: readonly string[];
   tuning: string | null;
-  dead: readonly string[] /** The quick player while it is open, the live station it stands on, and how often he has opened it. */;
+  dead: readonly string[];
   dial: Mode | null;
   aimed: string;
   dials: number;
@@ -39,7 +38,7 @@ export interface Radio {
 export type Leaf =
   "" | "load" | "credits" | `credits ${string}` | "about" | "privacy" | "you" | "data" | "export" | "import";
 export interface View {
-  game: Board | null /** The fight in the air. */;
+  game: Board | null;
   duel: Duelling | null;
   dream: number;
   device: Device;
@@ -50,31 +49,31 @@ export interface View {
   held: boolean;
   floor: number | null;
   floors: number[];
-  sheet: SheetName /** What to stand on in the tab. */;
-  about: string /** The page behind the first tab. */;
+  sheet: SheetName;
+  about: string;
   page: Leaf;
   row: string;
   tab: "desk" | "pad";
   stats: StatsSize;
-  place: string /** The number on the speed limit sign, 0 without one, and whether he is faster. */;
+  place: string;
   limit: number;
-  over: boolean /** Which hint the guide shows now. */;
+  over: boolean;
   step: string;
   hint: Hint | null;
   sizing: boolean;
   notice: Notice;
-  told: boolean /** The health of his meals that he has not needed yet. */;
+  told: boolean;
   fed: number;
   finding: boolean;
-  telling: boolean /** The browser still keeps the page silent. */;
-  mute: boolean /** What plays, and which station he listens to. `since` counts every change, so the player shows itself again. */;
+  telling: boolean;
+  mute: boolean;
   radio: Radio;
   ready: boolean;
   named: boolean;
   broken: boolean;
   drawn: boolean;
   hand: Hand;
-  wheel: { /** The button that holds it open. */ by: string; page: number; at: number | null } | null;
+  wheel: { by: string; page: number; at: number | null } | null;
   quick: readonly string[];
 }
 const start: View = {
@@ -154,9 +153,7 @@ const notify = () => {
   store.update({ "/notice": notice, "/told": true });
   hide = window.setTimeout(() => show("told", false), HOLD);
 };
-/** Whether something here has offered itself to his hand. Its line fades after a moment, the thing stays. */
 export const reach = { on: false };
-/** What a key would do stands in the middle and goes when he goes. News joins the pile on the left. */
 export const note = (notice: Notice, hold = HOLD): void => {
   if (!notice.action && !notice.accept) {
     post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
@@ -172,7 +169,6 @@ export const hush = (): void => {
   reach.on = false;
   if (see("told")) show("told", false);
 };
-/** A short notice of what a key would do here, such as the skates on the ice. */
 export const offer = (action: string, says: string): void => note({ symbol: "", says, action }, HOLD * 2);
 document.documentElement.dataset.device = input.device();
 presses();

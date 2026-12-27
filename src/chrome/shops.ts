@@ -26,7 +26,6 @@ export const withShops = (rows: Row[], plan: Rooms): Row[] => [
   ...shopsOf(plan),
 ];
 const NEAR = 100;
-/** A shop that a stall of a market stands for is found at that stall. Another one of its name, elsewhere in the city, stays where it is. */
 export const atStalls = (rows: Row[], stalled: readonly Row[]): Row[] =>
   rows.map((row) => {
     const to = LISTED.has(row[2])

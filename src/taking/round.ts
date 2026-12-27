@@ -1,16 +1,14 @@
 import type { Spot } from "./chase.ts";
 
-/** Him in the middle of them: on his feet, with the first of them on the side `way`, or lying from his feet along `way`, with the first of them on his left (1) or right (-1). */
 export interface Middle extends Spot {
   way: number;
   lies: boolean;
   side: 1 | -1;
 }
 export interface Place extends Spot {
-  face: number /** He holds him; everybody else only stands there. */;
+  face: number;
   holds: boolean;
 }
-/** Metres: from one to the next, both circles, and where the two who hold him are. `OUT`: every third one keeps the street in view. */
 const APART = 1.2,
   CIRCLES = [2.2, 3.4],
   ARM = 0.85,
@@ -25,7 +23,6 @@ const APART = 1.2,
   OUTER = 3.1;
 export const centre = ({ x, y, way, lies }: Middle): Spot =>
   lies ? { x: x + Math.cos(way) * HIPS, y: y + Math.sin(way) * HIPS } : { x, y };
-/** Every place round him: first the two who hold him, one at the hips and one at the shoulders when he lies, then the inner circle and the outer one. */
 export const places = (him: Middle): Place[] => {
   const { x, y, way, lies, side } = him,
     c = Math.cos(way),
@@ -58,7 +55,6 @@ export const places = (him: Middle): Place[] => {
     }),
   ];
 };
-/** Who has which place. Everybody keeps his own; when nobody holds him the nearest steps up, and whoever comes late takes the free place nearest to him, on the outer circle only when the inner one is full. The first place counts as open everywhere, so a corner saves nobody. */
 export const settled = <T extends Spot>(
   who: readonly T[],
   all: readonly Place[],
@@ -105,7 +101,6 @@ export const settled = <T extends Spot>(
   }
   return now;
 };
-/** Where he walks next on the way to his place: round him, never over him. */
 export const roundTo = (p: Spot, mid: Spot, at: Place): Spot => {
   const from = Math.atan2(p.y - mid.y, p.x - mid.x),
     to = Math.atan2(at.y - mid.y, at.x - mid.x),

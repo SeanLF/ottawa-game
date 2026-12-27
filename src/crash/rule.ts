@@ -10,7 +10,6 @@ const row = z.strictObject({
   sound: z.enum(["metal", "wood", "glass"]),
   spills: z.literal("letters").optional(),
 });
-/** What stands in the streets and how much it takes: `holds` in kilojoules. What has no row here never gives. */
 export const { things, hard, never, sacred, again, shots, windows } = z
   .strictObject({
     sources: z.array(z.string()),
@@ -35,15 +34,13 @@ export const { things, hard, never, sacred, again, shots, windows } = z
   .parse(raw);
 export type Does = (typeof DOES)[number];
 export type Rule = z.infer<typeof row>;
-/** Null for what never gives, and for everything round the War Memorial. */
 export const ruleOf = (name: string, x: number, y: number): Rule | null =>
   Math.hypot(x - sacred.x, y - sacred.y) < sacred.far ? null : (things[name] ?? null);
 
 export interface Outcome {
-  falls: boolean /** The speed he still has, m/s. */;
+  falls: boolean;
   left: number;
 }
-/** Mass in kg, speed in m/s, `share` of the energy that reaches the thing. Over what it holds it gives way and takes that much of the energy; under it nothing happens to it. */
 export const meets = (mass: number, speed: number, share: number, holds: number | null): Outcome => {
   const energy = (mass * speed * speed * share) / 2000;
   return holds === null || energy <= holds
@@ -54,7 +51,6 @@ export interface Worn {
   had: number;
   t: number;
 }
-/** What a shot or a blow of `more` kilojoules does to a thing that took `was` before. */
 export const wears = (
   { holds, deed }: Pick<Rule, "holds" | "deed">,
   was: Worn | undefined,
@@ -64,7 +60,6 @@ export const wears = (
   const had = (was && t - was.t < shots.rests ? was.had : 0) + more;
   return { had, t, falls: holds <= shots.thin && deed !== "lamp" && deed !== "signal" && had > holds };
 };
-/** Whether he has been away long enough for it to stand again: far off, or behind his back. */
 export const mended = (since: number, dx: number, dy: number, look: number): boolean => {
   const far = Math.hypot(dx, dy);
   return (

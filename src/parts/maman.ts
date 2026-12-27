@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Maman, the bronze spider in front of the Gallery: 9.27 m high, eight knotted legs that stand on points, a ribbed body and a sac of pale eggs under it. */
 const add = (a, b, k = 1) => a.map((v, q) => v + b[q] * k),
   cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   unit = (v) => {
@@ -26,7 +25,6 @@ export const curve = (p, n) => {
     }
   return [...out, p.at(-1)];
 };
-/** A round body along a path; every point is [x, y, z, radius]. */
 export const tube = (path, sides) => {
   const at = [],
     up = [],

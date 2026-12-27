@@ -2,14 +2,13 @@ import { z } from "zod";
 import raw from "./blast.json" with { type: "json" };
 
 const much = z.number().positive();
-/** From which speed a wreck blows up, in m/s, and how long each thing after it lasts, in seconds. */
 export const row = z
   .strictObject({
     from: much,
     watches: much,
     fire: much,
     smokes: much,
-    /** So long a car burns when nobody puts it out. */ burns: much,
+    burns: much,
     fades: much,
     lies: much,
     rests: much,
@@ -21,7 +20,6 @@ export const row = z
   })
   .parse(raw);
 export type Into = "wall" | "ground" | "water";
-/** Where a plane blew up: east, north, height over the sea, the ground under it, when, how it flew, and how large it was: a fighter is 1. */
 export interface Blast {
   x: number;
   y: number;
@@ -33,24 +31,20 @@ export interface Blast {
   into: Into;
   size: number;
   kind: number;
-  coat: number /** The stand that is empty because of it. */;
+  coat: number;
   stand?: number;
 }
-/** A plane that is done for blows up when it was fast; a slow one only stands there broken. */
 export const bursts = (v: number, breaks: boolean): boolean => breaks && Math.abs(v) >= row.from;
-/** A car or a motorcycle has no tanks full of kerosene: it only burns, and only when one blow took this many joules from each kilogram of it, which is 125 km/h into a wall. */
 export const ignites = (into: number): boolean => (into * into) / 2 >= row.rides.kilo;
-/** What burns without a bang: which ride, where, since when, and how large against a car. */
 export interface Flames {
   of: object;
   x: number;
   y: number;
   z: number;
   t: number;
-  size: number /** How much of it the firefighters have left, 1 to 0. */;
+  size: number;
   left?: number;
 }
-/** Its flames and its smoke are gone. */
 export const burnt = (since: number): boolean => since < 0 || since > row.burns + 8;
 export const sizeOf = (long: number): number => 0.5 + long / 17;
 const G = 9.81,
@@ -63,11 +57,10 @@ const dice = (k: number, n: number): number => {
 export interface Piece {
   x: number;
   y: number;
-  z: number /** How far it has turned about its own axis. */;
+  z: number;
   turn: number;
   lies: boolean;
 }
-/** How a piece leaves, in m/s: off a wall back to where it came from, on the ground on and up, on water hardly at all. */
 export const leaves = (k: number, { face, v, into, size }: Blast): [vx: number, vy: number, up: number] => {
   const on = { wall: -0.12, ground: 0.3, water: 0.12 }[into] * Math.min(v, 160),
     wide = (into === "wall" ? 0.42 : 1) * Math.PI,
@@ -79,7 +72,6 @@ export const leaves = (k: number, { face, v, into, size }: Blast): [vx: number, 
     (into === "wall" ? 3 : 8) + 15 * dice(k, 4),
   ];
 };
-/** Where a piece is so many seconds after it: thrown, one bounce, a short slide, and then it lies there. */
 export const piece = (k: number, b: Blast, since: number, floor = b.floor): Piece => {
   const [vx, vy, up] = leaves(k, b),
     high = Math.max(0, b.z - floor),
@@ -98,13 +90,11 @@ export const piece = (k: number, b: Blast, since: number, floor = b.floor): Piec
     lies: since >= first + again,
   };
 };
-/** How hard the picture shakes, from 0 to 1, so far away and so long after it: the shock takes its time like the sound. */
 export const quakes = (far: number, since: number): number => {
   const { lasts, near } = row.quake,
     s = since - far / row.sound;
   return s < 0 || s > lasts ? 0 : (1 - s / lasts) ** 2 * Math.min(1, (near / Math.max(1, far)) ** 1.2);
 };
-/** Black on a wall or on the ground, that rain and time take away: its middle, which way it faces (east, north), or up, and since when. */
 export interface Soot {
   x: number;
   y: number;
@@ -116,7 +106,6 @@ export interface Soot {
 }
 const FLUSH = 0.4,
   INSIDE = 1.2;
-/** A wall is drawn in pieces between its windows and corners: from where to where it goes on in one line, in metres along the piece `k`. */
 const whole = (walls: ArrayLike<number>, k: number): [from: number, to: number] => {
   const x = walls[k],
     y = walls[k + 1],
@@ -145,7 +134,6 @@ const whole = (walls: ArrayLike<number>, k: number): [from: number, to: number] 
   }
   return [from, to];
 };
-/** Where on the drawn walls the nose or a wing met, whichever was first, and how much of a wall there is for it: it never hangs over the edge of a house. `walls` as x and y of both ends, one after the other; `top` is the height of the roof at a place. */
 export const sooted = (
   walls: ArrayLike<number>,
   from: readonly { x: number; y: number; z: number; face: number }[],
@@ -188,5 +176,4 @@ export const sooted = (
     ? null
     : { x, y, z: Math.min(roof - high / 2, Math.max(floor + high / 2, z)), out, wide, high, t };
 };
-/** What is left of it after so many seconds: nothing, and the stand gets its plane back when nothing is. */
 export const over = (since: number): boolean => since > row.lies || since < 0;

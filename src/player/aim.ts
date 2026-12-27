@@ -68,7 +68,6 @@ export const aimer = (blocks: Map<string, Block>, land: Terrain, camera: THREE.P
     const n = new THREE.Vector3(around[0] - around[1], 1, around[3] - around[2]).normalize();
     return [n.x, n.y, n.z];
   };
-  /** What a straight line meets first, from any point; a flying thing starts its next piece right where the last one ended. */
   const ray = (from: THREE.Vector3, v: THREE.Vector3, far: number, start = 0): Hit | null => {
     const at = (t: number): [number, number, number] => [from.x + v.x * t, -(from.z + v.z * t), from.y + v.y * t];
     const meets = (t: number) => {

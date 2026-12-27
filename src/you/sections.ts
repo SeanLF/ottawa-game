@@ -10,7 +10,6 @@ const { says } = names,
 export const PARTS = ["body", "face", "skin", "hair", "clothes"] as const;
 export type Part = (typeof PARTS)[number];
 const AT = "part:";
-/** The part of the character page that a row of the search leads to, or null. */
 export const partOf = (row: string): Part | null =>
   PARTS.find((id) => row === `${AT}${id}` || row.startsWith(`${AT}${id}:`)) ?? null;
 const also: Record<Part, string[]> = {
@@ -21,7 +20,6 @@ const also: Record<Part, string[]> = {
   clothes: [page.costumes, page.top, page.bottom, "Costume", "Uniform", ...listed(says.tops, says.trousers)],
 };
 const both = (name: string | { man: string; woman: string }): string => (typeof name === "string" ? name : name.man);
-/** What can be found inside the pages about himself: the parts of his character, each outfit and each skill. */
 export const sections: readonly Entry[] = [
   ...PARTS.map((id): Entry => ({ tab: "you", id: `${AT}${id}`, says: says.parts[id], symbol, also: also[id] })),
   ...Object.entries({ ...raw.costumes, ...raw.outfits }).map(

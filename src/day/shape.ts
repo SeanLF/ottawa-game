@@ -27,7 +27,6 @@ const before = z.strictObject({
 const dated = z.tuple([z.int().min(1).max(12), z.int().min(1).max(31)]);
 const shape = z.strictObject({
   people: z.record(z.enum(USES), curve),
-  /** Which use lives by the night, and how lively each evening of the week is, Sunday first. The hours before `until` belong to the evening before; `pull` counts how much longer people stay than in a shop. */
   nights: z.strictObject({
     of: z.enum(USES),
     until: z.number().min(0).max(12),
@@ -37,16 +36,13 @@ const shape = z.strictObject({
   }),
   feast: z.record(z.enum(USES), share),
   idle: z.partialRecord(z.enum(USES), share),
-  /** How much of the traffic only passes through and does not care what stands beside the street. */
   through: z.object({ cars: share, bikes: share }),
   rest: z.object({ cars: hours, bikes: hours }),
   floor: share,
-  /** When school buses drive on a school day, and their share among the kinds of cars in traffic.json. */
   bus: z.strictObject({
     hours: z.array(z.tuple([z.number().min(0).max(24), z.number().min(0).max(24)])),
     share: z.number().min(0).max(5),
   }),
-  /** The universities: how full they are by the hour on a day of lectures, as many times the best ordinary hour of their paths (`usual`, and `rush` in the `before` hours ahead of every start of a lecture), which share of the people are students, the terms, the reading weeks by their Monday, and the outline of each ground as x, y, x, y. */
   campus: z.strictObject({
     hours,
     usual: z.number().min(0).max(5),
@@ -89,7 +85,6 @@ const shape = z.strictObject({
 });
 export type Table = z.infer<typeof shape>;
 export const table: Table = shape.parse(rows);
-/** The grid of src/day/uses.py: visits a day per use, for every square of `cell` metres that is more than homes. */
 export const grid = z.object({
   cell: z.number().positive(),
   uses: z.tuple(USES.map((u) => z.literal(u)) as unknown as [z.ZodLiteral<Use>]).rest(z.enum(USES)),

@@ -19,8 +19,6 @@ const tris = rows.map((r) =>
     [],
   ),
 );
-/** A measured plaza replaces the grid, never the city data. Boundary levels are
- * sampled from the unchanged input so adjacent ground joins without a step. */
 const segment = (x: number, y: number, a: number[], b: number[]) => {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
@@ -37,7 +35,6 @@ export const laidAt = (x: number, y: number, style: string) =>
       y <= bounds[i][3] &&
       contains(r.polygon, x, y, i),
   );
-// Three supplies polygon triangulation; the same triangles define inclusion.
 const contains = (ring: number[][], x: number, y: number, i: number, inner = false) =>
   (inner ? innerTris[i] : tris[i]).some((t) => {
     const p = new Vector2(x, y),

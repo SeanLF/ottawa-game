@@ -14,7 +14,6 @@ interface Spot {
   y: number;
   z: number;
 }
-/** Something with wheels as the city knows it: map metres, its nose and tail from its middle, and its speed. */
 export interface Rolling extends Spot {
   of: object;
   model: string;
@@ -27,27 +26,14 @@ export interface Rolling extends Spot {
   heavy: number;
 }
 export interface Site {
-  /** The ground or the floor under a spot, in map metres. */ height: (
-    x: number,
-    y: number,
-  ) => number /** The height of the water at a spot, or null where nobody can fall in. */;
-  wet?: (
-    x: number,
-    y: number,
-  ) =>
-    | number
-    | null /** Something went into the water: where, how high that is, how fast it came down and how large it is in metres. */;
-  splashes?: (splash: Splash) => void /** The walls near a spot, as x, y, x, y. */;
-  walls: (x: number, y: number) => ArrayLike<number> /** What stands near a spot and holds: trees, poles, planters. */;
-  posts?: (
-    x: number,
-    y: number,
-    room: number,
-  ) => Iterable<{ x: number; y: number; r: number }> /** What drives or stands where `near` says yes. */;
+  height: (x: number, y: number) => number;
+  wet?: (x: number, y: number) => number | null;
+  splashes?: (splash: Splash) => void;
+  walls: (x: number, y: number) => ArrayLike<number>;
+  posts?: (x: number, y: number, room: number) => Iterable<{ x: number; y: number; r: number }>;
   rides: (near: (at: { x: number; y: number }) => boolean) => Iterable<Rolling>;
   worker?: () => Pick<Worker, "postMessage" | "terminate"> & { onmessage: ((e: MessageEvent<Tells>) => void) | null };
 }
-/** Somebody as the last step left him. The spot is in map metres and `cells` are his bones, to be copied at once. */
 export interface Pose extends Spot {
   falls: boolean;
   face: number;
@@ -57,22 +43,20 @@ export interface Pose extends Spot {
   cells: Float32Array;
 }
 type Then = (pose: Pose) => void;
-/** Where a thing is now, in scene metres, to be read at once: x, y, z, four numbers for its turn, and its speed east and south, from `at` on. */
 export type Lands = (lies: boolean, out: Float32Array, at: number) => void;
 const NEAR = 14,
-  /** Half as long as a car, and a little more. */ LONG = 3,
+  LONG = 3,
   LONGEST = 0.1,
-  /** So near each other two things have the same posts round them. */ BESIDE = 2.5,
-  /** For so many steps they are taken for the same, unless something new flies. */ POSTS = 5,
-  /** So many milliseconds of a frame go into telling the ground. */ SHARE = 0.3,
+  BESIDE = 2.5,
+  POSTS = 5,
+  SHARE = 0.3,
   AGAIN = 60,
-  /** What is drawn next is one frame later than now. */ LEAD = 1 / 60,
+  LEAD = 1 / 60,
   AHEAD = 0.3,
   QUARTER = Math.PI / 2,
-  /** So far out of the water it has to be before it can fall in again. */ OUT = 0.6,
+  OUT = 0.6,
   MAN = 0.45,
   sea = numbers.water;
-/** Whoever flies, with how high he was a step ago, and how large he is as the edge of a cube. */
 interface Aloft<T> {
   x: number;
   y: number;
@@ -82,16 +66,13 @@ interface Aloft<T> {
   size: number;
 }
 const cube = (kilos: number, dense: number): number => Math.cbrt(kilos / dense / 1000);
-/** The page's end of the physics: it says who is hit and what drives near by, and hears where everybody is now. The world itself lives in a worker, so a hard step never holds up a frame. */
 export const physics = (site: Site) => {
   const slots: (Aloft<Then> | null)[] = Array.from({ length: PEOPLE }, () => null),
     flying: (Aloft<Lands> | null)[] = Array.from({ length: THINGS }, () => null),
-    /** The ground that the worker is or was told of, and at which step. What it still misses long after that it has forgotten. */ told =
-      new Map<string, number>(),
+    told = new Map<string, number>(),
     ids = new WeakMap<object, number>(),
     known = new Set<number>(),
     queue: [number, number][] = [];
-  /** Squares that are asked for and not told yet, and the ground under the posts so far. */
   const waits = new Set<string>(),
     levels = new Map<string, number>();
   let worker: ReturnType<NonNullable<Site["worker"]>> | null = null,
@@ -119,7 +100,6 @@ export const physics = (site: Site) => {
     fresh = true;
     for (const w of data.wants) asks(...w);
   };
-  /** The ground is told in small shares, however much of it is asked for. Until it is known nobody sinks below the height that he fell from. */
   const tiles = (): void => {
     const until = performance.now() + SHARE;
     while (performance.now() < until) {
@@ -155,7 +135,6 @@ export const physics = (site: Site) => {
       s !== null && Math.abs(s.x - r.x) < NEAR && Math.abs(s.y - r.y) < NEAR;
     return slots.some(by) || flying.some(by);
   };
-  /** Always the same way ahead, however long this frame was: else they would seem to drive faster after every slow one. */
   const traffic = (): Float32Array => {
     const list: number[] = [],
       now = new Set<number>();
@@ -172,13 +151,11 @@ export const physics = (site: Site) => {
     for (const id of now) known.add(id);
     return Float32Array.from(list);
   };
-  /** What stands in the way of the things that fly. */
   const standing = (): Float32Array => {
     if (stood && steps - stood.at < POSTS) return stood.list.slice();
     const list: number[] = [],
       had = new Set<string>(),
       asked: { x: number; y: number }[] = [];
-    /** Things that fly side by side share one question. */
     for (const one of flying)
       if (
         one &&
@@ -242,14 +219,12 @@ export const physics = (site: Site) => {
     });
   };
   return {
-    /** Fetches the engine. Not on the way to the first picture. */
     warm: (): void => {
       if (worker) return;
       worker = site.worker?.() ?? new Worker(new URL("./physics.worker.ts", import.meta.url), { type: "module" });
       worker.onmessage = hears;
     },
     ready: (): boolean => ready,
-    /** Somebody is hit. `then` hears how he lies after every step, for the last time when he has come to rest. Null when too many fall already, or the engine is not there yet: then he falls as before. */
     begin: (
       at: Spot & { face: number },
       { root, ...start }: Omit<Start, "root"> & { root: { size: number } },
@@ -268,7 +243,6 @@ export const physics = (site: Site) => {
       });
       return slot;
     },
-    /** Something is knocked over. `then` hears where it is after every step, for the last time when it lies. Null when there is no room or no engine. */
     throws: (thing: Thrown, then: Lands): number | null => {
       const slot = ready ? flying.indexOf(null) : -1,
         [x, , z] = thing.at;
@@ -287,7 +261,6 @@ export const physics = (site: Site) => {
       tell({ do: "throw", slot, thing });
       return slot;
     },
-    /** A car is torn off its way. It shares the rows of the things, and `then` hears of it as of them. */
     skids: (car: Skid, then: Lands): number | null => {
       const slot = ready ? flying.indexOf(null) : -1,
         [x, , z] = car.at;
@@ -312,7 +285,6 @@ export const physics = (site: Site) => {
         tell({ do: "drop", slot });
       }
     },
-    /** Once a frame. What was reckoned meanwhile is handed out first, then the worker gets the next step, reckoned for the frame after this one. */
     step: (dt: number): void => {
       if (fresh && home) {
         fresh = false;
@@ -344,7 +316,6 @@ export const physics = (site: Site) => {
       lasted = owed;
       owed = 0;
     },
-    /** How many fall just now, and how long the worker took for its last step. */
     now: (): { falls: number; things: number; ms: number } => ({
       falls: slots.filter(Boolean).length,
       things: flying.filter(Boolean).length,

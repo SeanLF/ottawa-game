@@ -4,7 +4,6 @@ import numbers from "./numbers.json" with { type: "json" };
 import { buoys, type Dips, dipsOf, type Level } from "./water.ts";
 
 type Three = readonly [number, number, number];
-/** One stiff piece of a thing as it stands: its middle from the middle of the thing, half its size, its turn as four numbers, and its share of the weight. */
 export type Box = readonly [
   x: number,
   y: number,
@@ -18,19 +17,17 @@ export type Box = readonly [
   w: number,
   share: number,
 ];
-/** Something that is knocked over or thrown, in scene metres. `at` is its middle, `hit` the spot that the blow meets, and `speed` how fast the blow makes that spot. */
 export interface Thrown {
   at: Three;
   boxes: readonly Box[];
   kilos: number;
   speed: Three;
-  hit: Three /** Its weight as a share of the water it pushes away: what is over one sinks. */;
-  dense?: number /** Its boxes are round along their longest side, as a log is: it rolls, and for longer than what has edges. */;
-  round?: boolean /** It leaves a ride that it lies on or in, and is not pushed out of that. */;
-  rode?: boolean /** The pile it belongs to: on dry land all of it comes to rest at once, or what lies on top would fall through what lies already. */;
+  hit: Three;
+  dense?: number;
+  round?: boolean;
+  rode?: boolean;
   pile?: number;
 }
-/** What fills with water, and from which end. */
 export interface Fills {
   over: number;
   nose: number;
@@ -41,22 +38,21 @@ interface Body {
   body: Rapier.RigidBody;
   age: number;
   calm: number;
-  lies: boolean /** The last ground that is known under it, and how near its middle can come to that. */;
+  lies: boolean;
   ground: number;
-  least: number /** The corners of its boxes, from its middle, and how far the furthest is. */;
+  least: number;
   rim: Float32Array;
-  reach: number /** How far its skin is from those corners: nothing for a box, and for a log, whose corners are the ends of its middle line, half its thickness. */;
-  thick: number /** Seconds after which it lies in any case. */;
+  reach: number;
+  thick: number;
   most: number;
   dips: Dips;
-  pile?: number /** It is quiet, and waits for the rest of its pile. */;
-  rests: boolean /** How much of it is under water, and since when. */;
+  pile?: number;
+  rests: boolean;
   wet: number;
   soaked: number;
   fills?: Fills;
 }
 type Point = { at: { x: number; y: number; z: number } };
-/** The corners of its boxes that a ride can meet, and the lowest of all. */
 const feet = ({ at, boxes }: Thrown): { low: number; points: Point[]; rim: Float32Array } => {
   const all = boxes.flatMap(([x, y, z, wide, high, deep, a, b, c, w]) =>
       [-1, 1].flatMap((i) =>
@@ -86,13 +82,11 @@ const feet = ({ at, boxes }: Thrown): { low: number; points: Point[]; rim: Float
     rim: Float32Array.from(all.flatMap((p) => [p.at.x - at[0], p.at.y - at[1], p.at.z - at[2]])),
   };
 };
-/** A log as a capsule: the long way of its box, how far its round ends are from the middle, and its radius. */
 const capsuleOf = ([, , , ...sides]: Box): { long: number; half: number; r: number } => {
   const long = sides.slice(0, 3).indexOf(Math.max(sides[0], sides[1], sides[2])),
     r = Math.max(own.least, Math.min(sides[0], sides[1], sides[2]));
   return { long, half: Math.max(own.least, sides[long] - r), r };
 };
-/** From the upright that the engine gives a capsule to the long way of its box, one after the other of the four numbers. */
 const LONG = [
   [0, 0, -Math.SQRT1_2, Math.SQRT1_2],
   [0, 0, 0, 1],
@@ -104,7 +98,6 @@ const after = (a: readonly number[], b: readonly number[]): { x: number; y: numb
   z: a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
   w: a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
 });
-/** Both ends and the middle of each middle line, from the middle of the thing. */
 const lineOf = (boxes: readonly Box[]): Float32Array =>
   Float32Array.from(
     boxes.flatMap((b) => {
@@ -124,7 +117,6 @@ const reachOf = (rim: Float32Array): number => {
   for (let k = 0; k < rim.length; k += 3) far = Math.max(far, Math.hypot(rim[k], rim[k + 1], rim[k + 2]));
   return far;
 };
-/** The square of ground that something so long can touch soon: where it begins, and how far it goes. */
 export const under = (
   x: number,
   z: number,
@@ -139,7 +131,6 @@ export const under = (
 ];
 export const longOf = ({ boxes }: Pick<Thrown, "boxes">): number =>
   Math.max(...boxes.map(([x, y, z, wide, high, deep]) => Math.hypot(x, y, z) + Math.hypot(wide, high, deep)));
-/** What stands in the streets, once it has been hit. */
 export const things = (
   R: Engine,
   world: Rapier.World,
@@ -149,7 +140,6 @@ export const things = (
   const all = new Map<number, Body>(),
     fresh = new Map<number, Point[]>(),
     awake = (): Body[] => [...all.values()].filter((b) => !b.lies);
-  /** The thin end of a post would slip through the ground, which is a mere surface, and stay stuck in it. */
   const lifts = ({ body, rim, thick }: Body): void => {
     const p = body.translation(),
       { x: a, y: b, z: c, w } = body.rotation();
@@ -183,7 +173,6 @@ export const things = (
     all,
     drop,
     alive: (): number => awake().length,
-    /** Once, before its first step: out of whatever is already in it. */
     shifts: (frees: (points: readonly Point[]) => { x: number; z: number }): void => {
       for (const [slot, points] of fresh) {
         const by = frees(points),
@@ -292,7 +281,6 @@ export const things = (
         }
       return most;
     },
-    /** What is in the water is lifted by it. A car fills while it floats, and first at its heavy end. */
     before: (dt: number): void => {
       for (const b of all.values()) {
         if (b.lies) continue;
@@ -312,7 +300,6 @@ export const things = (
         if (b.wet) b.soaked += dt;
       }
     },
-    /** After each small step: who is quiet for a while lies, and nothing goes under the street. */
     after: (dt: number): void => {
       for (const b of all.values()) {
         if (b.lies) continue;
@@ -353,7 +340,6 @@ export const things = (
         out.set([lies ? 2 : 1, x, y, z, q.x, q.y, q.z, q.w, v.x, v.z], at + slot * row);
       }
     },
-    /** What lies has been told once and is drawn by the street again. */
     clears: (): void => {
       for (const [slot, { lies }] of [...all]) if (lies) drop(slot);
     },

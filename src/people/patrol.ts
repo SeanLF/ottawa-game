@@ -18,14 +18,12 @@ if (existsSync(`${to}/rides/${NAME}.json`))
     `${NAME} is there already and the page may read it: choose a new name here and in the lists of the traffic`,
   );
 const suv = JSON.parse(readFileSync(`${to}/rides/index.json`, "utf8")).find((v) => v.id === "suv");
-/** The flat bar of lamps on the roof, dark while nobody is chased. */
 const lamps = (b) => {
   for (const s of [1, -1]) b.box(0.05, 0.07, 0.16, BLACK, s * 0.5, ROOF + 0.02, BAR);
   b.box(1.16, 0.022, 0.27, BLACK, 0, ROOF + 0.058, BAR);
   b.add(new RoundedBoxGeometry(1.2, 0.058, 0.29, b.fine ? 3 : 1, 0.024), LENS, { m: b.at(0, ROOF + 0.095, BAR) });
   if (b.fine) for (const x of [-0.4, -0.2, 0, 0.2, 0.4]) b.box(0.014, 0.061, 0.293, "#5d666c", x, ROOF + 0.095, BAR);
 };
-/** The black frame before the grille, with a loop around each headlamp. */
 const push = (b) => {
   for (const s of [1, -1]) {
     b.box(0.035, 0.7, 0.09, BLACK, s * 0.3, 0.77, 2.6);

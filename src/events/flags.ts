@@ -6,8 +6,7 @@ import { sendRows } from "../draw/rows";
 const MOST = 240,
   STICK = 0.013,
   FOLDS = 12,
-  /** White stands for the flag with the leaf. */ CANADA = new THREE.Color(1, 1, 1);
-/** One metre of cloth, twice as long as high, on a stick that ends above it. `part` is 0 for the stick; its lower end goes as far down as the row says. */
+  CANADA = new THREE.Color(1, 1, 1);
 const cloth = (): THREE.BufferGeometry => {
   const at: number[] = [],
     up: number[] = [],
@@ -43,7 +42,6 @@ const cloth = (): THREE.BufferGeometry => {
     .setAttribute("part", new THREE.Float32BufferAttribute(part, 1))
     .setIndex(index);
 };
-/** Flags in hands and on poles, of Canada or in one plain colour: one draw. Each has the length of its stick under the cloth, a beat of its own, how much it flutters, and how thick the stick is, in lengths of its cloth. */
 export const flags = async (scene: THREE.Object3D) => {
   const paint = patch(
       new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }),
@@ -80,7 +78,6 @@ else { transformed.xz *= own.w; if (position.y < 0.0) transformed.y = -own.x; }`
       mesh.count = 0;
       mesh.visible = false;
     },
-    /** Where the cloth begins at the bottom, its length, the stick below it, the way the wind blows, and how far the stick leans. */
     put: (
       x: number,
       y: number,

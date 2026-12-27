@@ -35,7 +35,6 @@ const ROWS = Math.ceil(look.says.length / ACROSS),
   marks = Object.values(symbols),
   names = Object.keys(symbols);
 const colours = [...look.colours, look.lamp].map((c) => new THREE.Color(c));
-/** All words in one picture, four across, and the symbols of the shops in a row under them. A word that is set upright on a blade lies on its side here, letter by letter. */
 const words = () => {
   const canvas = document.createElement("canvas"),
     g = canvas.getContext("2d");
@@ -335,7 +334,6 @@ float shine = neonHere(vec2(vAir.x, -vAir.z)).x; if (vHere < 0.98 || shine <= 0.
   let at = { x: Infinity, y: Infinity },
     changed = true,
     due = 0;
-  /** Paints every light into the picture of the street seen from above. */
   const spread = (): void => {
     const x0 = Math.round(me.x / STEP) * STEP - (WIDE * TEXEL) / 2,
       y0 = Math.round(me.y / STEP) * STEP - (WIDE * TEXEL) / 2;
@@ -425,13 +423,11 @@ float shine = neonHere(vec2(vAir.x, -vAir.z)).x; if (vHere < 0.98 || shine <= 0.
   tall.add(solid, () => neonWave() || uNeon.value.w > GROWN);
   return {
     group,
-    /** Draws the reflection for the wet streets, just before the picture itself. */
     reflect: (eye: THREE.PerspectiveCamera): void => {
       if ((neonWave() ? uNeonFull.value.y : uNeon.value.y) > 0.01) under.draw(eye, height(me.x, me.y) ?? 60);
       else under.off();
     },
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
-    /** Metres to the nearest light, for its hum. */
     close: (x: number, y: number): number => {
       let far = Infinity;
       for (const { lamps } of built.values()) for (const l of lamps) far = Math.min(far, Math.hypot(l.x - x, l.y - y));

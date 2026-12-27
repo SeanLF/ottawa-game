@@ -1,6 +1,5 @@
 import type { Post } from "./room";
 
-/** A model that stands in the open, not on the map as a house: its outline on the ground, closed, in metres on the map. */
 export type Outline = [number, number][];
 interface Kept {
   ring: Outline;
@@ -9,7 +8,6 @@ interface Kept {
 }
 const all: Kept[] = [],
   THICK = 0.3;
-/** `stands` says whether the model is there now: some stand in only one version of the city. */
 export const keepOut = (rings: Outline[], stands: () => boolean = () => true): void => {
   for (const ring of rings) {
     const xs = ring.map((p) => p[0]),
@@ -17,7 +15,6 @@ export const keepOut = (rings: Outline[], stands: () => boolean = () => true): v
     all.push({ ring, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], stands });
   }
 };
-/** The nearest piece of each wall within reach, as a post that holds a person off. */
 export const around = (x: number, y: number, room: number): Post[] => {
   const out: Post[] = [];
   for (const {

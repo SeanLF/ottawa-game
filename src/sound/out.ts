@@ -13,11 +13,11 @@ const doors = new Map<BaseAudioContext, Door>(),
   ATTACK = 0.05,
   RELEASE = 0.7 / 3,
   RETURNS = 0.7,
-  /** Behind the menu the city is silent, and the music plays far away. */ FAR = 0.3,
+  FAR = 0.3,
   SHUTS = 0.12;
 const readings = new Set<number>();
 let shut = false,
-  /** He is choosing music: it plays near, though the city is silent. */ choosing = false,
+  choosing = false,
   hushed = 0,
   radio = 1,
   beat: ReturnType<typeof setTimeout> | undefined,
@@ -28,7 +28,6 @@ const deadline = (now: number): number => {
   return ease.get().voices ? Math.max(0, ...readings) : 0;
 };
 const under = (now: number, dip: number): number => (now < hushed ? HUSHED : now < dip ? DIPPED : 1);
-/** What plays outside of the graph is told here how much of it may be heard: the live radio. */
 export const beside = new (class extends Set<(share: number) => void> {
   override add(tell: (share: number) => void): this {
     super.add(tell);
@@ -61,7 +60,6 @@ const follows = (): void => {
   else if (Math.max(hushed, dip) > now)
     beat = setTimeout(follows, Math.min(...[hushed, dip].filter((end) => end > now)) - now);
 };
-/** A step on the slider sounds as large as the one before it, so the loudness follows its square. */
 export const strength = (loud: number): number => loud * loud;
 const level = (): number => (ease.get().mute ? 0 : strength(ease.get().loud));
 let master = level(),
@@ -128,14 +126,10 @@ const door = (c: BaseAudioContext): Door => {
   if (share < 1) moves(GLIDE, [c, made]);
   return made;
 };
-/** The one way out for every sound, so that the slider in the menu reaches them all. */
 export const out = (c: BaseAudioContext): AudioNode => door(c).city;
-/** The way out for the music, which goes on quietly while the city is silent behind the menu. */
 export const tunes = (c: BaseAudioContext): AudioNode => door(c).music;
 export const voices = (c: BaseAudioContext): AudioNode => door(c).voices;
-/** The way out for what is not of the city: the menu, and what the game tells him. It is heard while the city is hushed. */
 export const above = (c: BaseAudioContext): AudioNode => door(c).all;
-/** The whole city falls silent for some seconds and comes back slowly. */
 export const hush = (seconds: number): void => {
   hushed = Math.max(hushed, performance.now() + seconds * 1000);
   moves(GLIDE);
@@ -149,14 +143,12 @@ export const dips = (seconds: number): (() => void) => {
     if (readings.delete(end)) moves(RELEASE);
   };
 };
-/** He opens the menu, or closes it: engines, sirens, steps and voices of the street stay behind the door. */
 export const behindDoor = (on: boolean): void => {
   if (on !== shut) {
     shut = on;
     moves(SHUTS);
   }
 };
-/** While the page of the music is open. */
 export const listening = (on: boolean): void => {
   choosing = on;
   moves(SHUTS);

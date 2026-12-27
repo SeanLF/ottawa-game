@@ -10,7 +10,6 @@ const pane = (x: [number, number], y: [number, number], z: [number, number]): Pa
   low: [x[0], y[0], z[0]],
   high: [x[1], y[1], z[1]],
 });
-/** Measured in the models: the windshield, the windows of the left side, and one on the right. */
 const SEDAN = [
   pane([-0.7, 0.7], [1, 1.4], [0.6, 1.3]),
   pane([-0.82, -0.71], [1.01, 1.43], [-0.12, 0.78]),

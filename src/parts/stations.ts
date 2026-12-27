@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Street doors of the three stations of Line 1 below the middle of the city: glazed doors in a pale frame, a dark board with the name, a glass canopy and the red ring that says O-Train. They stand in front of the wall that is there already.
- * Places: OpenStreetMap contributors (ODbL), each named by its node; shapes after photos of the William Street door by zzptichka and of Parliament by rps333 (Fotoshi, CC BY 4.0). Widths are estimates.
- */
 import { penOf } from "./bands.ts";
 import { letters } from "./extras.ts";
 import { word } from "./word.ts";
@@ -12,7 +8,6 @@ const BOARD = [0.022, 0.028, 0.042],
   RED = [0.6, 0.012, 0.022],
   WHITE = [0.8, 0.8, 0.78],
   STEEL = [0.3, 0.31, 0.32];
-/** a and b: ends of the wall, with the street on the right hand from a to b. along: metres from a to the middle of the doors. high: the wall behind. */
 const DOORS = [
   {
     node: 6761628251,
@@ -155,7 +150,6 @@ const frame = ({ a, b, along, z }) => {
     face: (Math.atan2(n[1], n[0]) * 180) / Math.PI,
   };
 };
-/** A flat ring with its edge: across is the way it spreads, out the way its face looks. */
 const ring = (s, mid, across, out, [r0, r1], thick, tone, detail, both) => {
   const d = penOf(s),
     n = detail ? 28 : 10,
@@ -271,7 +265,6 @@ const station = (row) => (s, _x, _y, detail) => {
   for (const e of [-1, 1]) box(e > 0 ? H - 0.16 : -H, e > 0 ? H : -H + 0.16, 0, OUT, -0.5, TOP, "plaster", FRAME);
   box(-H, H, 0, OUT, TOP, TOP + 0.12, "plaster", FRAME);
   box(-H - 0.05, H + 0.05, 0, OUT + 0.08, TOP + 0.12, TOP + 0.84, "plaster", BOARD);
-  /** Doors to one side, a wall of glass to the other, as on William Street. */
   const pair = 1.9,
     doors = Math.min(H * 2 - 0.32, row.leaves * pair + (row.leaves - 1) * 0.12),
     from = -H + 0.16,
@@ -318,7 +311,6 @@ const station = (row) => (s, _x, _y, detail) => {
     word(row.name, 0.34),
     false,
   );
-  /** The canopy: panes on steel arms. */
   if (!row.low) {
     const Z = TOP + 1.02,
       far = 1.75,
@@ -343,7 +335,6 @@ const station = (row) => (s, _x, _y, detail) => {
     }
     s.bar(p(-u, far, Z + rise - 0.03), p(u, far, Z + rise - 0.03), 0.06, "plaster", [0, 0, 1], 0.1, STEEL);
   }
-  /** The red ring stands out from the wall, so that it is seen along the street. */
   const up = row.high > 7 ? 5.35 : row.high + 0.1,
     hold = Math.min(up, row.high - 0.2),
     side = row.wide > 4 ? -H + 0.2 : 0,

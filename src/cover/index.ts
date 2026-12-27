@@ -86,12 +86,10 @@ const speak = ({ x, y }: { x: number; y: number }): void => {
   clearTimeout(turns);
   turns = window.setTimeout(() => speak({ x, y }), READ);
 };
-/** The first line may stand there before the French book has come. */
 void words.speak(document.documentElement.lang === "fr" ? "fr" : "en").then(() => {
   if (line.textContent) line.textContent = say(line.textContent);
   if (busy.textContent) busy.textContent = say(busy.textContent);
 });
-/** Everything else waits for the data server, which is away for some 15 s when it starts again. Only this part can say so. */
 const server = async (): Promise<void> => {
   const slow = setTimeout(() => {
     clearTimeout(turns);
@@ -118,12 +116,10 @@ const store = (image: string): void => {
     console.warn("no room for the last view", String(e));
   }
 };
-/** Safari writes no webp and answers with a png four times as large. */
 const type = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp")
   ? "image/webp"
   : "image/jpeg";
 export const cover = {
-  /** How much of the city stands, and where he is. */
   city: (share: number, name: string): void => {
     if (name) place.textContent = name;
     if (share !== city) {
@@ -149,7 +145,6 @@ export const cover = {
       other?.remove();
     }, GONE);
   },
-  /** Before a long jump: the picture he sees now stays while the next place is made. */
   close: (now: HTMLCanvasElement, to: { x: number; y: number }): void => {
     clearTimeout(clearing);
     city = most = 0;
@@ -164,7 +159,6 @@ export const cover = {
     line.textContent = say("The city did not load.");
     retry.hidden = false;
   },
-  /** Keeps his view for the next start: at once when the page goes, in the background while he stands. */
   keep: (now: HTMLCanvasElement): void => store(now.toDataURL(type, FINE)),
   remember: (now: HTMLCanvasElement): void =>
     now.toBlob(

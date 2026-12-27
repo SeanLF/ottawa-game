@@ -5,7 +5,6 @@ import { rig } from "../../people/pose.ts";
 const HANGS = 0.5,
   ZERO = new Vector3();
 const hangs = (p, s) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);
-/** Puts one picture of a recording on a body. The recording gives the ways of the limbs, the body's own bones their length. `middle` is where the feet stand in the recording, `lift` moves it up. */
 export const onto = (body) => {
   const { of, rest, arm, start, grip } = rig(body);
   return (p, { hangs: loose, tall, sole }, middle = ZERO, lift = 0) => {

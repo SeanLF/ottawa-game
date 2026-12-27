@@ -11,7 +11,6 @@ const GREY = (v: number): Tint => [v, v, v],
   RIPPLE: Tint = [0.05, 0.15, 0.16],
   GO: Tint = [0.12, 0.6, 0.25];
 const about = (at: number, half: number): Point => [at - half, at + half];
-/** A ring round a long shape with two round ends, `r` from its middle line. */
 const oval = (t: Tools, z: number, straight: number, r: number): Spot[] =>
   Array.from({ length: 28 }, (_, k): Spot => {
     const e = k < 14 ? 1 : -1,
@@ -22,9 +21,7 @@ const oval = (t: Tools, z: number, straight: number, r: number): Spot[] =>
 const ring = (kit: Kit[keyof Kit], t: Tools, straight: number, from: Point, to: Point, tint: Tint): void => {
   kit.sheet([oval(t, t.z + from[1], straight, from[0]), oval(t, t.z + to[1], straight, to[0])], tint, undefined, true);
 };
-/** What stands in an airport. */
 export const AIRPORT: Record<string, (k: Tools) => void> = {
-  /** A slim round post with four arms that carry a vault. `size`: its foot, the height of the ends of its two arms in front, how far they reach, the height where they begin, and that of the ends of the two behind. */
   mast: ({ kit, t, z }) => {
     const [foot, , high = 8, reach = 4, neck = high * 0.55, back = high] = t.size;
     kit.trim.turned(
@@ -53,7 +50,6 @@ export const AIRPORT: Record<string, (k: Tools) => void> = {
         GREY(1),
       );
   },
-  /** One place to check in: a desk with a screen, and beside it the belt on which the luggage is weighed. */
   checkin: ({ put, half }) => {
     const mid = half - 0.72;
     put("wood", [-0.28, 0.3], [-half + 0.02, mid], [0, 1.04]);
@@ -63,7 +59,6 @@ export const AIRPORT: Record<string, (k: Tools) => void> = {
     put("metal", [-1.1, 0.36], [mid + 0.07, half - 0.03], [0, 0.3], GREY(1.1));
     put("paint", [-1.08, 0.3], [mid + 0.12, half - 0.08], [0.3, 0.315], DARK);
   },
-  /** A frame that one walks through, with a green light. */
   arch: ({ put, half }) => {
     for (const e of [-1, 1]) {
       put("trim", [-0.26, 0.26], about(e * (half - 0.05), 0.05), [0, 2.2]);
@@ -71,7 +66,6 @@ export const AIRPORT: Record<string, (k: Tools) => void> = {
     }
     put("trim", [-0.26, 0.26], [-half, half], [2.2, 2.42]);
   },
-  /** A belt with trays that runs through a box with a camera, and the screen of whoever looks into the bags. */
   scanner: ({ put, half }) => {
     put("metal", [-0.4, 0.4], [-half, half], [0.52, 0.7], GREY(1.1));
     put("paint", [-0.32, 0.32], [-half + 0.02, half - 0.02], [0.7, 0.712], DARK);
@@ -90,13 +84,11 @@ export const AIRPORT: Record<string, (k: Tools) => void> = {
     put("glow", [-0.626, -0.62], [-0.28, 0.28], [1.18, 1.5], LIT);
     put("metal", [-0.61, -0.59], [-0.02, 0.02], [0, 1.16]);
   },
-  /** A screen of wood on two feet that shows where the way goes. */
   partition: ({ put, half }) => {
     put("wood", [-0.03, 0.03], [-half, half], [0.12, 1.3]);
     put("metal", [-0.045, 0.045], [-half, half], [1.3, 1.34], GREY(1.1));
     for (const e of [-1, 1]) put("metal", [-0.2, 0.2], about(e * Math.max(0, half - 0.25), 0.03), [0, 0.12]);
   },
-  /** A round belt for the luggage of those who land, with an island in its middle. */
   carousel: (k) => {
     const { kit, half, t } = k,
       r = t.deep / 2,
@@ -107,7 +99,6 @@ export const AIRPORT: Record<string, (k: Tools) => void> = {
     ring(kit.trim, k, straight, [r - 1, 0.5], [r - 1.02, 0.95], GREY(0.9));
     ring(kit.trim, k, straight, [r - 1.02, 0.95], [0.02, 0.96], GREY(1));
   },
-  /** A long low bowl of stone with still water in it. */
   basin: ({ put, half, t }) => {
     const a = t.deep / 2;
     for (const e of [-1, 1]) {
@@ -118,7 +109,6 @@ export const AIRPORT: Record<string, (k: Tools) => void> = {
     for (let s = -half + 0.7, k = 0; s < half - 0.6; s += 0.83, k += 1)
       put("paint", about(((k % 3) - 1) * a * 0.4, a * 0.2), about(s, 0.02), [0.36, 0.363], RIPPLE);
   },
-  /** Four seats in a row on one beam, with arms between them. */
   tandem: ({ put, half }) => {
     put("metal", [-0.06, 0.06], [-half + 0.1, half - 0.1], [0.3, 0.36]);
     for (const e of [-1, 1]) {

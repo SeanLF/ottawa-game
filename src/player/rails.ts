@@ -22,7 +22,6 @@ const crosses = (a: Spot, b: Spot, c: Spot, d: Spot): boolean => {
     t >= -0.02 && t <= 1.02 && u >= 0 && u <= 1 && Math.abs(a[2] + (b[2] - a[2]) * t - c[2] - (d[2] - c[2]) * u) < LEVEL
   );
 };
-/** The walls under the ends of a bridge, from the ground up to the road: they stop whoever walks below it, and nobody on it. */
 export const endsOf = (decks: readonly Pick<Deck, "rings">[]): number[] =>
   decks
     .flatMap(({ rings }) => rings.flatMap(abutments))

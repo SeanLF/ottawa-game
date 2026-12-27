@@ -45,7 +45,6 @@ export const clear = (
   }
   return land.posts(x, y, room + 3).some((p) => Math.hypot(p.x - x, p.y - y) < p.r + room) ? null : z;
 };
-/** A pole needs a reviewed entrance, not a guess at a building's front. */
 const place = (
   e: Embassy,
   entrance: readonly [number, number],
@@ -56,7 +55,6 @@ const place = (
     z = clear(x, y, land, kerb);
   return z === null ? null : { x, y, z, country: e.country };
 };
-/** Sample the frontage toward the road; the owner permits this where entrance photos are absent. */
 export const frontage = (e: Embassy, land: Ground, kerb: (x: number, y: number) => Kerb | null) => {
   const candidates: { x: number; y: number; z: number; country: string; off: number }[] = [];
   for (let i = 1; i < e.ring.length; i++) {

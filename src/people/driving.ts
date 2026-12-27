@@ -4,7 +4,6 @@ import { type Body, type Pose, rig } from "./pose.ts";
 import { SEAT } from "./sitting.ts";
 
 export const ACTS = { drives: { frames: 24, fps: 9, speed: 0 } } as const;
-/** Where the reins run through his hands, from the middle of the seat on the height of his feet. The carriages end their reins here. */
 export const REINS = [0.075, SEAT + 0.27, 0.34] as const;
 const RAD = Math.PI / 180,
   UP = new Vector3(0, 1, 0),
@@ -17,7 +16,6 @@ const RAD = Math.PI / 180,
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z),
   facing = (yaw: number, nod: number): Quaternion =>
     new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
-/** Whoever drives a horse: upright on the board, elbows in, a rein in each hand, and the road shakes him a little. */
 export const coachman = (body: Body) => {
   const { of, rest, foot, start, grip } = rig(body),
     thigh = rest("pelvis").y - rest("thigh_l").y;

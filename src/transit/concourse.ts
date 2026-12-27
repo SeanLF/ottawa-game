@@ -3,7 +3,6 @@ import { carve } from "../under/carve.ts";
 import type { Dug, Passage } from "../under/dig.ts";
 import plan from "./concourse.json" with { type: "json" };
 
-/** A hall under the tracks: a door in the side of a passage that is there already, and a stair up to each platform. `at` is the middle of the door, `along` runs with the rails into the hall. */
 export type Hall = (typeof plan.halls)[number];
 type Point = [x: number, y: number];
 type Turn = readonly [along: number, across: number];
@@ -29,7 +28,6 @@ export const spotOf = ({ at: [x, y], along: [c, s] }: Hall, along: number, acros
   x + c * along - s * across,
   y + s * along + c * across,
 ];
-/** A line of walls with the room to its left, each corner with the way out of the room. */
 const wall = (h: Hall, line: readonly Turn[], low: number, high: number): number[] => {
   const p = line.map(([a, b]) => spotOf(h, a, b)),
     out = p.slice(1).map(([x, y], k): Point => {
@@ -117,7 +115,6 @@ export const roomOf = (h: Hall): Passage => {
     ],
   };
 };
-/** The stairs up to both platforms, and the steps from the street to the back of the nearer one. */
 export const stairsOf = (h: Hall): Stair[] => {
   const { floor, level, street, back } = h,
     flight = (id: number, a: Point, b: Point, low: number, wide: number, n: number): Stair => ({
@@ -143,7 +140,6 @@ export const stairsOf = (h: Hall): Stair[] => {
     ),
   ];
 };
-/** The openings of the stairs in the platforms, and in the ground under them. */
 export const wellsOf = (h: Hall): Point[][] => {
   const end = to + run,
     a = near - jamb / 2,
@@ -162,7 +158,6 @@ export const wellsOf = (h: Hall): Point[][] => {
     ).map(([u, v]) => spotOf(h, u, v)),
   );
 };
-/** The floor in the door, where the wall of the passage has to open. */
 export const doorAt = (x: number, y: number): number | null => {
   for (const h of halls) {
     const {
@@ -176,7 +171,6 @@ export const doorAt = (x: number, y: number): number | null => {
   }
   return null;
 };
-/** The ways under the ground with these halls among them, and the ground open over their stairs. */
 export const withHalls = ({ passages, ground }: Dug): Dug => ({
   passages: [...passages, ...halls.map(roomOf)],
   ground: halls.flatMap(wellsOf).reduce<Dug["ground"]>(carve, ground),

@@ -11,7 +11,6 @@ import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { Kbd } from "./ui/kbd";
 import { useSeen } from "./seen.ts";
 
-/** Finds a page or a single setting while the menu is open. The key opens and closes it at once. */
 export const Palette = ({ go }: { go: (to: Entry) => void }) => {
   const [open, setOpen] = useState(false),
     [text, setText] = useState(""),

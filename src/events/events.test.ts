@@ -95,7 +95,6 @@ const plans = Object.entries(laid) as unknown as [
     flags?: [number, number][];
   },
 ][];
-/** The War Memorial with the Tomb of the Unknown Soldier: x, y and the ground around it that stays quiet. */
 const QUIET = [
   [95.5, 375.5, 45],
   [102.2, 363.4, 45],
@@ -144,7 +143,7 @@ test("something is on in every month that has a festival", () => {
 test("whoever follows the pin stands in front of the event and looks at it", () => {
   for (const e of all) {
     const [x, y, look] = e.see,
-      /** A concert on the ground of a festival has its stage from there. */ here = plans.filter(
+      here = plans.filter(
         ([id]) =>
           id === e.id ||
           all.some((o) => o.id === id && String(o.line) === String(e.line) && String(e.days) !== String(o.days)),

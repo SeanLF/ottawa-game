@@ -9,7 +9,6 @@ const GAP = 140,
   KEPT = 10,
   QUIET = 420;
 let last = 0;
-/** The last rumbles that went out, the newest first, for the statistics and the report. */
 export const felt: { cause: Cause; at: number; x: number; y: number; lift: number; strong: number }[] = [];
 const keep = (cause: Cause, strong: number): void => {
   felt.unshift({
@@ -22,7 +21,6 @@ const keep = (cause: Cause, strong: number): void => {
   });
   felt.length = Math.min(felt.length, KEPT);
 };
-/** Something that goes on, such as the wind, felt under everything else: a real knock always goes before it. */
 export const purr = (strong: number, weak: number, duration: number): void => {
   const motor = input.holder()?.vibrationActuator;
   if (!motor || !world.get().vibration || document.hidden || performance.now() - last <= QUIET) return;
@@ -47,7 +45,6 @@ addEventListener("pagehide", still);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) still();
 });
-/** Shakes the controller in his hands, no other one, and remembers why. */
 export const rumble = (cause: Cause, strong: number, weak: number, duration: number): void => {
   happen("felt", cause, Math.min(1, strong));
   const now = performance.now(),

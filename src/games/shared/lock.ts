@@ -1,13 +1,12 @@
-/** A target lock: whatever is before him long enough is his. The numbers come from the game that uses it. */
 export interface LockRow {
-  /** How far beside his aim it may be when it begins, and while it is held, in radians. */ wide: number;
-  keeps: number /** Nearer and farther than this there is none, in metres. */;
+  wide: number;
+  keeps: number;
   near: number;
-  far: number /** Seconds until it is locked. */;
+  far: number;
   takes: number;
 }
 export interface Sighted {
-  id: number /** How far beside his aim, in radians, and how far away. */;
+  id: number;
   off: number;
   far: number;
 }
@@ -17,7 +16,6 @@ export interface Lock {
   on: boolean;
 }
 export const FREE: Lock = { id: null, held: 0, on: false };
-/** It stays with the one it has while that is anywhere near his aim, and otherwise takes the one nearest to it. */
 export const locks = (was: Lock, seen: readonly Sighted[], dt: number, row: LockRow): Lock => {
   const fits = (s: Sighted, wide: number): boolean => s.off < wide && s.far > row.near && s.far < row.far,
     same = seen.find((s) => s.id === was.id && fits(s, row.keeps));
@@ -30,9 +28,8 @@ export const locks = (was: Lock, seen: readonly Sighted[], dt: number, row: Lock
     .reduce<Sighted | null>((a, b) => (a && a.off <= b.off ? a : b), null);
   return best ? { id: best.id, held: 0, on: false } : FREE;
 };
-/** So many of something, one of which comes back after a while. */
 export interface Stock {
-  now: number /** Seconds until the next one. */;
+  now: number;
   next: number;
 }
 export interface StockRow {

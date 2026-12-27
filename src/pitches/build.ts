@@ -18,7 +18,7 @@ export interface Made {
   group: THREE.Group;
   box: [number, number, number, number];
   posts: Post[];
-  nets: Post[] /** Posts that stand only while src/beach has none there. */;
+  nets: Post[];
   spare: THREE.Object3D | null;
 }
 const GOAL = [0.12, 0.006, 1],
@@ -81,7 +81,6 @@ export const build = (place: Place, height: Height): Made | null => {
             S.on1.push(0, 0, 0, 0);
           }) && whole;
   };
-  /** A line that lies with the slab under it, and so goes under snow with it. */
   const taped = ([a, b]: Point[], w: number, tone: number[]) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
       ux = (((b[0] - a[0]) / l) * w) / 2,

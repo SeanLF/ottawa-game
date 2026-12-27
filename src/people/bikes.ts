@@ -213,7 +213,6 @@ const lowFrame = (b, spec, { thick = 0.019, battery = false, colour = "#ffffff" 
   }
   return { up, rr, rz, fr, fz, top, high };
 };
-/** What both bicycles of the 1890s share: tyres of pale rubber, a sprung leather saddle, a brake that presses on the front tyre, and an oil lamp. */
 const early = (b, spec) => {
   const [[fr, fz], [rr, rz]] = spec.wheels,
     fit = frame.fits.upright,

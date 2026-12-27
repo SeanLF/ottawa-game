@@ -1,5 +1,4 @@
 #!/bin/sh
-# An open tab still asks for parts of the version it was loaded with, so the files of the last two days stay.
 set -e
 cd "$(dirname "$0")/../web"
 git merge --ff-only lead | tail -1

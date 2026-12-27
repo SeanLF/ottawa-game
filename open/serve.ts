@@ -1,4 +1,3 @@
-/** Serves dist-public the way the host does, to look at it before it is published: node open/serve.ts [port]. Without a port it takes a free one and says which. */
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";

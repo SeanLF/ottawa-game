@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-/** A pixel knows where it is and how it leans. What follows from that it works out itself, and its corners do not hand it over: a phone writes all that corners hand over to memory and reads it back, for millions of them. */
 const LIT = "#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )",
   SHADOW = "varying vec4 vDirectionalShadowCoord[ NUM_DIR_LIGHT_SHADOWS ];",
   PLACE = "vDirectionalShadowCoord[ i ] = directionalShadowMatrix[ i ] * shadowWorldPosition;",
@@ -26,7 +25,6 @@ const swap = (name: Chunk, from: string, to: string, when = LIT): void => {
   if (!was.includes(from)) throw new Error(`three moved its line in ${name}`);
   THREE.ShaderChunk[name] = was.replace(from, `\n${when}\n${to}\n#else\n${from}\n#endif\n`);
 };
-/** Once, before the first material is made. A material whose haze is no plain depth says so: FOG_ROUND for the way from the eye, FOG_OWN for one that its corners know. SOLID is for painted corners without glass: they hand over no fourth number. */
 export const corners = (): void => {
   swap("shadowmap_pars_vertex", SHADOW, "");
   swap("shadowmap_vertex", PLACE, "");

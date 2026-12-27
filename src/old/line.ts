@@ -5,39 +5,35 @@ import tram from "./tram.json" with { type: "json" };
 import rules from "./trams.json" with { type: "json" };
 
 export type Rule = (typeof rules)["electric" | "horse"];
-/** One car of a line. It goes there and back all day, and every round is a trip of its own that begins where the last one ended. */
 export interface Car {
   line: number;
   path: Path;
   trips: Trip[];
   first: number;
   lap: number;
-  seed: number /** How far along its way it goes back. */;
+  seed: number;
   turns: number;
 }
 export interface Lines {
   book: Timetable;
   cars: Car[];
 }
-/** A bridge begins this many points before its street is marked as one. */
 const ABUT = 10,
   STEP = 1.5,
-  /** How far a halt may be moved, as a share of the way to the next one. */ SHIFTS = 0.42,
-  /** How far the end of a line may be drawn back, and how much room is left before a junction. */ DRAWS = 75,
+  SHIFTS = 0.42,
+  DRAWS = 75,
   SPACE = 1.5,
   HOUR = 3600,
   soft = (t: number): number => {
     const s = Math.min(1, Math.max(0, t));
     return s * s * (3 - 2 * s);
   };
-/** What stands in the street when it halts: metres before and behind its point, and where it may not stand. */
 export interface Standing {
   front: number;
   rear: number;
   meets: (x: number, y: number) => boolean;
 }
 const ANYWHERE: Standing = { front: 0, rear: 0, meets: () => false };
-/** How many points are left out at an end of a line, so that a tram that rests there stands in no junction. */
 const cutOf = (marks: readonly { x: number; y: number }[], ends: number, { front, rear, meets }: Standing): number => {
   const least = Math.ceil(ends / STEP),
     half = Math.ceil((Math.max(front, -rear) + SPACE) / STEP);
@@ -45,7 +41,6 @@ const cutOf = (marks: readonly { x: number; y: number }[], ends: number, { front
     if (!marks.slice(Math.max(0, k - half), k + half + 1).some(({ x, y }) => meets(x, y))) return k;
   return least;
 };
-/** The way of a car: out on the track to its right, back on the other. It leaves each end on the track it came on and crosses over at once. `far` are the metres along it, `turns` the number of the point where it goes back. */
 export const loopOf = (
   line: readonly Spot[],
   { ends, cross }: Pick<Rule, "ends" | "cross"> = rules.electric,
@@ -67,7 +62,6 @@ export const loopOf = (
     far.push(far[k - 1] + Math.hypot(all[k][0] - all[k - 1][0], all[k][1] - all[k - 1][1]));
   return { at: all, far, turns: last };
 };
-/** Where it halts, as points of its way: both ends, and evenly between them, each at the nearest place that is `free`, for a tram that stands in a junction holds up everybody who wants to cross. */
 export const haltsOf = (
   { far, turns }: Pick<ReturnType<typeof loopOf>, "far" | "turns">,
   apart = rules.electric.stops,
@@ -89,7 +83,6 @@ export const haltsOf = (
   };
   return [...leg(0, turns), ...leg(turns, far.length - 1), far.length - 1];
 };
-/** Whether the street that runs this way at a place stands on a bridge. A road that only crosses above does not count. */
 export const raised = (ways: readonly (readonly number[])[], reach = 12, cell = 64) => {
   const cells = new Map<string, number[][]>(),
     of = (v: number): number => Math.floor(v / cell);
@@ -122,7 +115,6 @@ export const raised = (ways: readonly (readonly number[])[], reach = 12, cell = 
     return on;
   };
 };
-/** Whether a place lies where streets meet: round the ends of three or more, and in the whole of the large crossings, which are known by the lights they have today. */
 export const meeting = ({ ways, trim, lights }: Pick<Net, "ways" | "trim" | "lights">, cell = 64) => {
   const arms = new Map<number, [x: number, y: number, many: number]>(),
     cells = new Map<string, [x: number, y: number, r: number][]>();
@@ -225,7 +217,6 @@ export const linesOf = (
     })),
   };
 };
-/** The round that a car is on at that second, or nothing by night. */
 export const roundOf = ({ trips, first, lap }: Pick<Car, "trips" | "first" | "lap">, own: number): Trip | null =>
   trips[Math.floor((own - first) / lap)] ?? null;
 export const whereAt = (car: Car, trip: Trip, own: number): Moment => at(trip, car.path, own);

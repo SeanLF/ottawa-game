@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The way down to the car park under City Hall, from Laurier Avenue: floor, walls with planted beds, portal, sign and barriers. Each station of the ramp is [x, y, floor, right wall, right edge, its ground, left wall, left edge, its ground]; the walls are metres to the side, heights are of the scan. */
 import { letters } from "./extras.ts";
 import { unit } from "./sheet.ts";
 import { word } from "./word.ts";

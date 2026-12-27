@@ -25,9 +25,7 @@ export const bytesOf = async (url: string): Promise<ArrayBuffer> => {
   if (gzip) {
     try {
       return await expanded(gzip);
-    } catch {
-      /* The original is available if this variant is missing or damaged. */
-    }
+    } catch {}
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} ${response.status}`);
@@ -42,9 +40,7 @@ export const modelOf = async <T>(
   if (gzip) {
     try {
       return await loader.parseAsync(await expanded(gzip), new URL(".", gzip).href);
-    } catch {
-      /* Use the original GLB on failure. */
-    }
+    } catch {}
   }
   return loader.loadAsync(url);
 };

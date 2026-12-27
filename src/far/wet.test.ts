@@ -8,7 +8,6 @@ const at = (v: number): number => (v + MARGIN) * UNIT,
   ROAD = 0,
   WALK = 1,
   WATER = 3;
-/** A painted square of one kind, and a line of a width in metres; the builder writes half of it, in fortieths of a metre. */
 const square = (kind: number, x0: number, y0: number, x1: number, y1: number): number[] =>
   [
     [x0, y0],

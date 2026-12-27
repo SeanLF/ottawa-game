@@ -172,7 +172,6 @@ const looks: Record<Act, (u: number) => Look> = {
     };
   },
 };
-/** The paintball players' stances on one body, with the places of the marker, the goggles and the coat in each frame. */
 export const soldier = (body: Body) => {
   const { of, rest, leg, arm, foot, start, grip } = rig(body),
     tall = rest("pelvis").y,

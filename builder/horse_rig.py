@@ -10,7 +10,6 @@ KIND, WIDE = (
     {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4},
 )
 WITHERS, FRAMES = 1.64, 12
-# joints as (x, y, reach) in the first shape's own units, found on the elk's rig: the lead legs differ from the trailing ones
 FORE = {
     "r": {
         "shoulder": (7.0, 10.8, 1.1),

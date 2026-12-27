@@ -34,7 +34,6 @@ for (const p of ties) {
   if (had) had.push(p);
   else near.set(at, [p]);
 }
-/** Metres from a line to the nearest track, measured from a place every half a metre of the track. */
 const off = ([ax, ay]: Spot, [bx, by]: Spot): number => {
   const ex = bx - ax,
     ey = by - ay,
@@ -126,7 +125,6 @@ test("a track that runs between the corners of a house is found, and one past it
   assert.equal(railwayIn([at(-1, 5.2), at(1, 5.2), at(1, 9), at(-1, 9)]), false);
   assert.equal(farStands(x, y, 80, 6, 6), false);
 });
-/** Every two metres of a line, with the way it runs. */
 const steps = (line: readonly Spot[]): { x: number; y: number; dx: number; dy: number }[] =>
   line.slice(1).flatMap((b, k) => {
     const a = line[k],
@@ -139,7 +137,6 @@ const steps = (line: readonly Spot[]): { x: number; y: number; dx: number; dy: n
       dy: (b[1] - a[1]) / l,
     }));
   });
-/** The longest stretch, in metres, on which `bad` holds. */
 const stretch = <T>(all: readonly T[], bad: (one: T) => boolean): number => {
   let most = 0,
     now = 0;

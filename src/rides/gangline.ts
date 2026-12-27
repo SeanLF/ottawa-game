@@ -1,4 +1,3 @@
-/** Dogs in pairs before a sled: where the first pair runs, how far the pairs are apart, how far each runs from the line, and the tightest bend of the line in 1/m. */
 export interface Team {
   first: number;
   apart: number;
@@ -18,16 +17,13 @@ const NOSE = 0.75,
   CARE = 0.45,
   LAG = 1,
   WAYS = 6;
-/** From the sled to the noses of the leaders; `share` is how far the pairs have closed up. */
 export const longOf = (team: Team, share = 1): number => team.first + (team.pairs - 1) * team.apart * share + NOSE;
-/** The line is an arc that starts at the sled in its direction, so the leaders turn first and the sled comes after. */
 export const along = ({ x, y, face }: Spot, bend: number, far: number): Spot => {
   const turn = bend * far,
     half = turn / 2,
     chord = Math.abs(half) < 1e-4 ? far : (far * Math.sin(half)) / half;
   return { x: x + Math.cos(face + half) * chord, y: y + Math.sin(face + half) * chord, face: face + turn };
 };
-/** How many metres are free before a wall or water, along the line and on from its leaders as far as the sled needs to stop. */
 export const room = (
   at: Spot,
   bend: number,
@@ -45,7 +41,6 @@ export const room = (
   }
   return Infinity;
 };
-/** The dogs find their own way round a wall: the bend nearest to the wished one with room for the whole line, else the one with the most room. */
 export const around = (at: Spot, wished: number, team: Team, open: () => (x: number, y: number) => boolean): number => {
   const free = (bend: number): number => {
     const can = open(),
@@ -71,10 +66,8 @@ export const around = (at: Spot, wished: number, team: Team, open: () => (x: num
   }
   return best;
 };
-/** Before a wall the pairs close up, down to half of the space between them. */
 export const closed = (team: Team, free: number): number =>
   Math.max(LEAST, Math.min(1, (free - longOf(team, 0)) / (longOf(team) - longOf(team, 0))));
-/** The speed from which the team still stops before the wall, 0 when there is no room left to go on. */
 export const allowed = (team: Team, brake: number, free: number): number =>
   free === Infinity
     ? Infinity
@@ -84,7 +77,6 @@ export const dogAt = (at: Spot, bend: number, team: Team, share: number, dog: nu
     out = (dog % 2 ? -1 : 1) * team.side;
   return { x: p.x - Math.sin(p.face) * out, y: p.y + Math.cos(p.face) * out, face: p.face };
 };
-/** The room each pair takes on the road, so that cars brake for the dogs and not only for the sled. */
 export const pairs = (
   at: Spot,
   bend: number,
@@ -108,7 +100,6 @@ const WALK = 0.35,
   RUN = 2.1,
   REST = 9,
   EACH = 2.3;
-/** What a dog does after `still` seconds without moving; each lies down in its own time, and one of them sniffs first. */
 export const doing = (speed: number, still: number, dog: number): Doing =>
   speed > RUN
     ? "run"

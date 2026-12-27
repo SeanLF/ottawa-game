@@ -109,9 +109,9 @@ interface Way {
   bike: number;
   at: number[];
   far: number[];
-  long: number /** Did its street not exist in 1893? Null until the streets of that year are known. */;
-  later: boolean | null /** Is it not there in the 1890s? Null until somebody asks. */;
-  unbuilt: boolean | null /** Does the crowd of a feast day stand there? Unknown until somebody asks on that day. */;
+  long: number;
+  later: boolean | null;
+  unbuilt: boolean | null;
   shut?: boolean;
 }
 type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
@@ -133,7 +133,6 @@ interface Path {
   far: number[];
   pace: number[];
 }
-/** A car that is no longer on a road: where it is and how it is turned, in scene metres. */
 interface Sunk {
   at: THREE.Vector3;
   turn: THREE.Quaternion;
@@ -141,31 +140,31 @@ interface Sunk {
 }
 export interface Ride {
   collection?: Collection;
-  sunk?: Sunk /** He left it here: it is not cleared away with the rest. */;
+  sunk?: Sunk;
   kept?: boolean;
-  harm?: Harm /** When he last was on his way onto it, how long it has waited for him, and how it climbs. */;
+  harm?: Harm;
   calls?: number;
-  waited?: number /** Its driver has seen him. */;
-  nods?: boolean /** When its driver last flashed the lights at him. */;
-  blinks?: number /** Until when he goes on faster, because somebody behind him honked. */;
-  urged?: number /** Stopped at the side: by a patrol car, as that patrol car, or after a bump. */;
+  waited?: number;
+  nods?: boolean;
+  blinks?: number;
+  urged?: number;
   halt?: {
     until: number;
     as: "stopped" | "patrol" | "bumped" | "aside" | "called";
-  } /** Somebody needs it: the streets that lead there, the place, how far before the end of the last street it stops, and whether it is there. */;
+  };
   call?: {
     route: readonly Leg[];
     x: number;
     y: number;
     stops: number;
-    rest: number | null /** For how long it has not come on. */;
+    rest: number | null;
     held: number;
     there: boolean;
-  } /** The car a patrol follows. */;
-  after?: Ride /** Somebody else drives it, off every lane: the police in a chase. */;
-  free?: Free /** Until then its roof lights are on, for him. */;
-  wails?: number /** He was stopped once and minds his speed. */;
-  meek?: boolean /** Until then he looks at his phone and not at the road. */;
+  };
+  after?: Ride;
+  free?: Free;
+  wails?: number;
+  meek?: boolean;
   blind?: number;
   rise?: number;
   fleet: Fleet;
@@ -191,7 +190,7 @@ export interface Ride {
   dx: number;
   dy: number;
   move: Motion;
-  rider: Rider | null /** The horse before it and its driver. */;
+  rider: Rider | null;
   team?: Team;
   draw: number;
   look: number;
@@ -212,24 +211,23 @@ export interface Ride {
   by: unknown;
   legs: { key: number; lane: number; end: number }[];
   own: number;
-  nerve: Nerve /** Turning round in the street: the way, and how far along it. */;
-  turn: Turning | null /** Metres to the left of its lane, to get past something that stands there. */;
-  over: number /** The driver is gone, the door is open. */;
+  nerve: Nerve;
+  turn: Turning | null;
+  over: number;
   left: boolean;
-  open: number /** Whether its driver has seen him: since when he is in the way, and how long the foot takes to the brake. */;
+  open: number;
   eyes?: { since: number; last: number; slow: number; honks: boolean };
-  him?: boolean /** What stands before it has nobody at the wheel. */;
-  stuck?: boolean /** Somebody drove into it: it slides aside and stands for a while. */;
+  him?: boolean;
+  stuck?: boolean;
   hit?: {
     until: number;
     x: number;
     y: number;
     vx: number;
     vy: number;
-  } /** It stands where a crash has left it, until its driver finds a way back to its line. */;
+  };
   lost?: boolean;
 }
-/** Where a car is that drives by itself, and how it moves. */
 export interface Free {
   x: number;
   y: number;
@@ -240,19 +238,18 @@ interface Turning {
   k: number;
   to: number;
   forth: boolean;
-  line: number[] /** Back to its own line after a crash: where on that it ends, and it takes its time. */;
+  line: number[];
   home?: number;
 }
 interface Post {
   x: number;
   y: number;
-  r: number /** How it moves, when it does. */;
+  r: number;
   vx?: number;
   vy?: number;
 }
 const NOWHERE: readonly Post[] = [],
   GIVES = 1.2;
-/** How long a carriage waits for him, how straight he looks at it, how far to the side he may stand, from where on it forgets him, how hard it brakes for him, and which point of it stops beside him, ahead of its hind axle. */
 const WAITED = 6,
   SEES = 0.9,
   KERB = 9,
@@ -260,7 +257,7 @@ const WAITED = 6,
   EASY = 1.3,
   HALTS = 0.5;
 export interface Taken {
-  /** Which one of all it was: by this its driver is known. */ own: number;
+  own: number;
   harm?: Harm;
   model: string;
   paint: string;
@@ -268,8 +265,8 @@ export interface Taken {
   y: number;
   z: number;
   face: number;
-  rider: string /** Who sat on a carriage. */;
-  people: string[] /** The carriage itself with its horse, to be put back where he leaves it. */;
+  rider: string;
+  people: string[];
   wagon?: Ride;
 }
 export interface Parked {
@@ -285,12 +282,11 @@ export interface Parked {
   face: number;
   kind: number;
   draw: number;
-  yard: Yard /** It lies where somebody dropped it. */;
-  lies?: boolean /** A truck without its load. */;
-  bare?: boolean /** What a car is for bullets and blows; a bike has none. */;
+  yard: Yard;
+  lies?: boolean;
+  bare?: boolean;
   car?: Standing;
 }
-/** One round piece of what stands or moves in the street. */
 interface Disc {
   x: number;
   y: number;
@@ -307,7 +303,7 @@ interface His {
   front: number;
   rear: number;
   wide: number;
-  serves: boolean /** The stop sign of his school bus is out and shuts so many metres of the road on its left. */;
+  serves: boolean;
   halts?: number;
 }
 interface Walker {
@@ -323,16 +319,16 @@ interface Ground {
   height: (x: number, y: number) => number | null;
   deck: (x: number, y: number) => number | null;
   people: () => Walker[];
-  buses?: () => Box[] /** What he drives, as long and wide as it is, and whether it serves: then nobody honks at it. */;
-  his?: () => His | null /** What fell off a truck, as circles. */;
+  buses?: () => Box[];
+  his?: () => His | null;
   loose?: () => readonly {
     x: number;
     y: number;
     z: number;
     r: number;
     stuck: boolean;
-  }[] /** Who drives this one, by name. */;
-  drives?: (r: Ride) => string | null /** Somebody gets off and is a walker from now on. */;
+  }[];
+  drives?: (r: Ride) => string | null;
   alight?: (
     id: string,
     at: { x: number; y: number; z: number; face: number },
@@ -341,8 +337,8 @@ interface Ground {
   ) => void;
   swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void;
 }
-const /** A car that a crash has left across the road goes when he is so far off and does not see it. */ STAYS = 90,
-  /** After a crash it may stand so close to another that it touches it. */ TOUCHES = 0.85,
+const STAYS = 90,
+  TOUCHES = 0.85,
   REACH = 300,
   NEAR = 55,
   GRID = 64,
@@ -364,11 +360,11 @@ const /** A car that a crash has left across the road goes when he is so far off
   LIES = 1.36,
   PASS = 3.1,
   ROOMY = 2,
-  /** How fast one pulls out round something, until it is so far to the side. */ CREEPS = 1.8,
-  /** And how fast it rolls forward meanwhile: he stands two metres ahead. */ NOSES = 0.7,
-  /** The room it leaves between them as it creeps past him. */ BESIDE = 0.3,
+  CREEPS = 1.8,
+  NOSES = 0.7,
+  BESIDE = 0.3,
   EDGES = 0.9,
-  /** The lamps of a machine that nobody sits in are out. */ DARK = 2,
+  DARK = 2,
   SHY = 2.2,
   SLAMS = 7.5,
   PANIC = 4.2,
@@ -379,9 +375,8 @@ const /** A car that a crash has left across the road goes when he is so far off
   FORE = 80,
   BLINKS = 0.9,
   JAM = 5,
-  /** So many metres before the place it begins to brake. */ SLOWS = 48,
-  /** Places to start from that are in the middle of a junction. */ TRIED = 8;
-/** A place on a path. Hundreds are asked for in every frame, so `spot` fills the one it is given. */
+  SLOWS = 48,
+  TRIED = 8;
 interface Spot {
   k: number;
   x: number;
@@ -391,16 +386,12 @@ interface Spot {
   up: boolean;
   pace: number;
 }
-/** Cars on duty, with their share among the kinds and their own paint. */
 const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty,
   onDuty = () => Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
-/** Bikes lean on their stand, everything with an engine stands by itself. */
 const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"),
   HANDLE = 0.45;
-/** The ground a standing ride takes up, as circles along it. */
 const roundsOf = (x: number, y: number, face: number, v: Vehicle): Post[] =>
   isMotor(v) ? rowOf(x, y, face, v) : [{ x, y, r: HANDLE }];
-/** Something long as a row of circles from its tail to its nose. */
 const rowOf = (x: number, y: number, face: number, v: { front: number; rear: number; wide: number }): Post[] => {
   const r = v.wide / 2,
     out: Post[] = [];
@@ -425,7 +416,6 @@ const lane = (w: Way, forth: boolean, n: number, bike: boolean) => {
         total / 2 -
         (w.bike === 1 && n >= mine - 1 ? Math.max(0, Math.min(BERTH, w.wide / 2 - TRUCK)) : 0);
 };
-/** A way of today that the 1890s do not have: over a later bridge, or where no road was. */
 const ONE = new THREE.Vector3(1, 1, 1),
   ALONG = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 const lost = (w: Way): boolean =>
@@ -440,7 +430,6 @@ const lost = (w: Way): boolean =>
         w.at[k * 2 + 1] + (w.at[k * 2 + 3] - w.at[k * 2 + 1]) * q,
       );
     }));
-/** A street where the crowd of a feast day stands. */
 const closed = (w: Way): boolean =>
   (w.shut ??= [0.2, 0.5, 0.8].some((t) => {
     const k = Math.min(w.far.length - 2, Math.max(0, w.far.findIndex((s) => s > w.long * t) - 1)),
@@ -860,16 +849,12 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         }
     return true;
   };
-  /** 0 in an ordinary hour, 1 in the fullest: then the cars crowd on the big streets. */
   const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
-  /** An ordinary hour fills the lanes as `room` says; from there to the fullest hour the cars grow to `rush` times as many, never above `most`. */
   const rushed = (level: number): number => level * (1 + (rules.cars.rush - 1) * peak(level));
-  /** Says no more often the quieter a street is than the place where I stand: after eleven the cars are at the bars, not between the offices. */
   const quieter = (w: (typeof ways)[number], fleet: "cars" | "bikes"): boolean => {
     const k = Math.floor(w.at.length / 4) * 2;
     return chance() * 1.3 * much(fleet, me.x, me.y) > much(fleet, w.at[k], w.at[k + 1]);
   };
-  /** Puts a patrol car behind one that is just coming. It takes the same turns, and stops it where he can see it. */
   const patrols = (one: Ride, w: Way, forth: boolean, rule: Rule): void => {
     const kind = street.list.findIndex((v) => v.id === manners.patrol.model),
       car = street.list[kind],
@@ -915,7 +900,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     rides.push(r);
     lay(r.x, r.y, r.z, 2, r);
   };
-  /** What the law and bad luck do to a driver: a patrol car stops the one it follows, and one who looks at his phone rolls into the car ahead. */
   const strict = (r: Ride, far: number): void => {
     const { patrol, bump } = manners,
       o = r.after,
@@ -982,7 +966,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       r.blind = clock + 6;
     }
   };
-  /** The one that is called: it takes the streets that lead there, and starts out of his sight. When one of its `homes` is near, it comes from there. */
   const send = (
     model: string,
     to: { x: number; y: number },
@@ -1032,7 +1015,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         const p = spot(laid(leg), along);
         return Math.hypot(p.x - home.x, p.y - home.y) < rescue.yard && leaves(leg, along);
       };
-    /** Where every street is in his sight it comes from farther away. */
     const way =
       goal &&
       ((home && leads(ways, arms, goal, { from: rescue.from / 2, to: rescue.home }, out)) ??
@@ -1108,7 +1090,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let d = 2; d < far - 1; d += 2) if (world.solid(me.x + (ex * d) / far, me.y + (ey * d) / far)) return false;
     return true;
   };
-  /** Metres until the place where it is needed: Infinity while that street is not in its path yet. */
   const until = (r: Ride): number => {
     const { call } = r,
       [way, forth] = call!.route[call!.route.length - 1],
@@ -1130,18 +1111,16 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     return leg.end - (call!.rest ?? 0) - r.s;
   };
-  /** Its work is done: it is a car like the others again. */
   const released = (r: Ride): void => {
     r.call = r.halt = undefined;
     r.over = 0;
   };
-  /** Everybody ahead of a siren goes to the side and stands. Before a junction, where nobody can get past them, and when it has waited behind them for long, they drive on instead. */
   const yields = (
     from: {
       x: number;
       y: number;
       dx: number;
-      dy: number /** The whole road makes way, also what comes towards it. */;
+      dy: number;
       all?: boolean;
     },
     held = 0,
@@ -1361,9 +1340,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     return null;
   };
-  /** Solarpunk needs no traffic lights, and the 1890s had none. */
   const lit = (): boolean => !me.dream && !past();
-  /** Where a post with lamps lies on the ground, nobody waits for its light. */
   let dark: ReadonlySet<number> = new Set();
   const green = (k: number, dx: number, dy: number, t: number) =>
     dark.has(k) || lamp(k, side(net.lights[k][3], dx, dy), t) === "green";
@@ -1431,7 +1408,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
                 (same > 0.5 && (past < 0 || (past === 0 && mate && rides.indexOf(mate) > rides.indexOf(r)))))
             )
               continue;
-            /** Behind him a driver leaves room to pull out. */
             r.gap = Math.max(0.05, d + along - o.r - (o.him ? ROOMY : 0));
             r.lead = o.who && same > 0.3 ? o.who.v * same : 0;
             r.by = o.who;
@@ -1450,7 +1426,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const stays: Counts = (who, g, left) => !holds(who, g.knot, g.exit) && (who.v * who.v) / 5 < left,
     bars: Counts = (who, g) => !("gates" in who) || stops(who) || (who.v < 0.25 && !holds(who, g.knot)),
     point: [number, number] = [0, 0];
-  /** Whether another one that counts stands where `m` will be at the length `s` of its path. */
   const taken = (
     m: Mover,
     g: Gate,
@@ -1625,7 +1600,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   };
   const bikeOf = (r: Ride): boolean => r.fleet === "bikes",
     quiet = (): number => uni.uT.value - (alarm.latest()?.t ?? -1e9);
-  /** Whether nothing but itself stands within `room` of this place. Of what comes towards it, only what moves counts with `oncoming`. */
   const bare = (r: Ride, x: number, y: number, room: number, oncoming = false): boolean => {
     for (let i = -1; i < 2; i += 1)
       for (let j = -1; j < 2; j += 1)
@@ -1641,7 +1615,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         }
     return true;
   };
-  /** Whether it lies ahead of him with no wall between. */
   const views = (r: Ride, { x, y }: { x: number; y: number }): boolean => {
     const ex = x - r.x,
       ey = y - r.y,
@@ -1650,7 +1623,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     for (let d = 1.5; d < far - 1; d += 1.5) if (world.solid(r.x + (ex * d) / far, r.y + (ey * d) / far)) return false;
     return true;
   };
-  /** The way to turn round in the street from where it is, or null at a junction, in a street of one direction, or against a wall. */
   const about = (r: Ride): Turning | null => {
     const bike = bikeOf(r),
       leg = r.legs[0],
@@ -1714,7 +1686,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     return { way, k: 0, to: leg.key >> 1, forth: !forth, line };
   };
-  /** One frame of turning round. True once it stands in the other lane and goes on from there. */
   const turned = (r: Ride, turn: Turning, dt: number): boolean => {
     const { way } = turn,
       k = Math.min(way.length - 2, Math.floor(turn.k)),
@@ -1747,7 +1718,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       b = way[i + 1];
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, face: a.face + (b.face - a.face) * f, way: b.way };
   };
-  /** Puts it on the other lane, where it ended its turn. */
   const rejoin = (r: Ride, { to, forth, line, way }: Turning): void => {
     const path: Path = { at: [], up: [], far: [], pace: [] },
       end = way[way.length - 1],
@@ -1782,13 +1752,11 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       legs: [{ key: to * 2 + Number(forth), lane: 0, end: path.far[path.far.length - 1] }],
     });
   };
-  /** Its way leads straight over the junction, so the lane beside it does too. */
   const onward = (p: Path, from: number, to: number): boolean => {
     const a = spot(p, from),
       b = spot(p, to + 6);
     return a.dx * b.dx + a.dy * b.dy > 0.985;
   };
-  /** Something stands in its lane and will not go: past it on the left, when nothing comes and no junction is near. */
   const passes = (r: Ride): void => {
     const p = r.path,
       long = r.front - r.rear;
@@ -1804,7 +1772,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       w = ways[leg.key >> 1],
       forth = (leg.key & 1) === 1,
       gate = r.gates[0];
-    /** He stands there, or what he left: with a lane of their own beside it they do not wait long. */
     const line = r.gap < 9 ? behind(r) : 0;
     if (
       line &&
@@ -1864,7 +1831,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const [x, y] = [r.x - r.dy * far, r.y + r.dx * far];
     return world.solid(x, y) ? { x: r.x + r.dy * far, y: r.y - r.dx * far } : { x, y };
   };
-  /** He gets off and runs. A bicycle falls where he drops it, a car keeps its open door. */
   const quits = (r: Ride, k: number): void => {
     const { nerve, model, paint, x, y, z, dx, dy } = r,
       bike = bikeOf(r),
@@ -2288,7 +2254,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           r.halt = { until: Infinity, as: "called" };
         }
       }
-      /** A carriage stops for somebody at the kerb who looks at it, and for him while he gets on. */
       const asks = uni.uT.value - (r.calls ?? -9) < 0.3,
         left3 =
           team && !r.left && !asks && far < 60 && (r.waited ?? 0) < WAITED
@@ -2555,7 +2520,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const stood = new THREE.Vector3(),
     upright = new THREE.Vector3(),
     axis = new THREE.Vector3();
-  /** Takes a ride out of the traffic: whoever sat on it is left over. */
   const take = (r: Ride): Taken | null => {
     const k = rides.indexOf(r);
     if (k < 0 || !r.yard) return null;
@@ -2578,7 +2542,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     gone(k);
     return out;
   };
-  /** Puts a car in the street that somebody else drives: null where there is no room for it. */
   const enters = (model: string, paint: string, at: Free): Ride | null => {
     const kind = street.list.findIndex((v) => v.id === model),
       car = street.list[kind],
@@ -2657,12 +2620,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     rides.push(r);
     return r;
   };
-  /** What he had left there is cleared away. */
   const clears = (r: Ride): void => {
     const k = rides.indexOf(r);
     if (k >= 0) gone(k);
   };
-  /** Puts a carriage that he took back into the street. It stands there with its horse and nobody on it. */
   const returns = (r: Ride, { x, y, z, face }: { x: number; y: number; z: number; face: number }): boolean => {
     const draw = r.yard?.slots.pop(),
       dx = Math.cos(face),
@@ -2707,11 +2668,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     rides.push(r);
     return true;
   };
-  /** Somebody drove into it, at this velocity. */
   const shove = (r: Ride, vx: number, vy: number, stands: number): void => {
     if (!r.free) r.hit = { x: r.hit?.x ?? 0, y: r.hit?.y ?? 0, vx, vy, until: clock + stands };
   };
-  /** Somebody heavier leans on it: it stops and goes aside by this much, and finds back to its line later. */
   const nudge = (r: Ride, dx: number, dy: number): void => {
     if (r.free) {
       r.free.x += dx;
@@ -2720,7 +2679,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       r.y += dy;
       return;
     }
-    /** Pushed from the front it rolls back on its way and stays there, or it would come forward into him again and again. */
     const back = Math.min(0, dx * r.dx + dy * r.dy),
       gives = Math.min(-back, Math.max(0, r.s + r.rear));
     r.s -= gives;
@@ -2743,7 +2701,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     return [...base, ...rowOf(tail.x, tail.y, tail.face, tail)];
   };
   const stand = (): void => standsIn("street", stands());
-  /** Puts what is parked on its wheels where it says it stands. */
   const lays = (one: Parked): boolean => {
     const { kind, draw, yard } = one,
       deck = world.deck(one.x, one.y),
@@ -2807,7 +2764,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     parked.push(one);
     stand();
   };
-  /** Leaves a ride standing on its wheels, drawn by the garage it came from. For what he rode himself some room is always left there. */
   const park = (at: Omit<Parked, "kind" | "draw" | "yard">, his = false): Parked | null => {
     const home = housed([street, depot, stable?.yard], at.model),
       draw = home && (his || home.yard.slots.length > HELD) ? home.yard.slots.pop() : undefined;
@@ -2816,7 +2772,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     sets(one);
     return one;
   };
-  /** Somebody lifts what is parked: it stands nowhere until he puts it down, and is drawn where he holds it. */
   const lifts = (
     one: Parked,
   ): {
@@ -2843,7 +2798,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       },
     };
   };
-  /** It stands after a crash, and its driver sits there for a moment. If he got out to talk, it waits for him and not for the clock. */
   const settles = (r: Ride): void => {
     if (!r.free) return;
     const [least, most] = crashes.returns.sits,
@@ -2858,7 +2812,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       halt: r.halt?.as === "bumped" && r.halt.until > until ? r.halt : { until, as: "bumped" },
     });
   };
-  /** Something came into its way back: it stands where it is and looks again. */
   const astray = (r: Ride): void => {
     Object.assign(r, {
       free: { x: r.x, y: r.y, m: standing(Math.atan2(r.dy, r.dx)) },
@@ -2868,7 +2821,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       wait: 0,
     });
   };
-  /** Its driver goes on, if there is a way back to its line. Where all are blocked it stays, and goes when nobody looks. */
   const leaves = (r: Ride): void => {
     if (!r.free || r.left) return;
     const {
@@ -2908,7 +2860,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       turn: { way: home.way, k: 0, to: leg.key >> 1, forth: (leg.key & 1) === 1, line: [], home: home.s - back },
     });
   };
-  /** The physics has a car look along x, and it is drawn along z. */
   const sinking: Sunk = { at: new THREE.Vector3(), turn: new THREE.Quaternion(), gone: false },
     tilted = (
       one: Sunk,
@@ -2918,7 +2869,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       one.at.set(...at);
       one.turn.set(...turn).multiply(ALONG);
     };
-  /** A crash tears a car off its way, whether somebody drives it or it is parked. */
   const slides = (box: object): Slides | null => {
     const r = rides.find((one) => one === box);
     if (r) {
@@ -3033,7 +2983,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     red: (k: number, dx: number, dy: number) =>
       lit() && !dark.has(k) && lamp(k, side(net.lights[k][3], dx, dy), clock) === "red",
   };
-  /** What the street here allows, in metres a second: null away from every street. */
   const limit = (x: number, y: number): number | null => {
     let best = 12,
       pace: number | null = null;
@@ -3055,11 +3004,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     return pace;
   };
-  /** The stop signs at both ends of a way: metres from that end to the line. */
   const signsAt = new Map(
     (net.stops ?? []).filter(([, , light]) => light === -1).map(([way, end, , before]) => [way * 2 + end, before]),
   );
-  /** Every street and cycle track beside him, and where on it he is while he goes that way. */
   const streets = (x: number, y: number, dx: number, dy: number): On[] =>
     [...(near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? [])].flatMap((k): On[] => {
       const w = ways[k];
@@ -3086,7 +3033,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         left = goes > 0 ? w.long - best.s : best.s;
       return [{ street: w, right: best.right, goes, sign: line === undefined || left < line ? null : left - line }];
     });
-  /** Where something of his can stand at the side of the road nearest to him. */
   const kerb = (x: number, y: number, within: number, wide: number): ReturnType<typeof kerbs> => {
     const i = Math.floor(x / GRID),
       j = Math.floor(y / GRID);
@@ -3098,13 +3044,11 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       wide,
     );
   };
-  /** Whether this make can stand in the street. The ploughs are fetched for whoever asks for one. */
   const ready = (model: string): boolean => {
     const home = housed([street, depot, stable?.yard], model);
     if (!home && !past()) wished = true;
     return Boolean(home);
   };
-  /** The nearest patrol car that has him in view. It turns its lights on. */
   const patrol = (at: { x: number; y: number }, reach: number): Ride | null => {
     const one =
       rides
@@ -3113,7 +3057,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (one) one.wails = clock + 9;
     return one;
   };
-  /** Everything on wheels near a place, as circles, with the horse before it: nobody walks through a wagon, whether it is parked, waits or rolls. Who rides a bicycle looks out for himself. */
   const posts = (x: number, y: number): readonly Post[] => {
     let out: Post[] | null = null;
     for (const p of parked)
@@ -3130,7 +3073,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     return out ?? NOWHERE;
   };
-  /** The horse of this one breaks loose and runs that way; the driver gets down and walks off, the carriage is left in the street. */
   const unhitch = (r: Ride, way: number): Loose | null => {
     if (!r.team || r.team.gone || !stable) return null;
     const { horse, people } = stable.drives.loosen(r.team, way);
@@ -3146,9 +3088,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     Object.assign(r, { left: true, gates: [], nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
     return horse;
   };
-  /** What stands parked, as solid as what drives: nobody walks or drives through it. */
   const stands = (): Standing[] => parked.flatMap((p) => (p.tail && p.car ? [p.car, p.tail] : (p.car ?? [])));
-  /** What he drives into, in one word. Of a child on a bicycle nobody speaks. */
   const named = (box: object): string | null => {
     const r = rides.find((one) => one === box);
     return !r

@@ -1,8 +1,6 @@
-/** Seconds after the last touch, key or stick until the phone may sleep, and how often that is looked at. */
 const RESTS = 180,
   LOOKS = 5000,
   TAPS = ["pointerup", "touchend", "keydown"];
-/** A phone dims its screen when nobody touches it, and who plays with a controller never does. So it stays on while he plays, and may sleep once he has put it down. Safari grants that only from inside a tap, so every tap asks again until it has. */
 export const awake = (
   quiet: () => number,
   lock: Pick<WakeLock, "request"> | undefined = navigator.wakeLock,
@@ -23,9 +21,7 @@ export const awake = (
       .then((one) => {
         held = one;
       })
-      .catch(() => {
-        /* A nearly empty battery keeps the right to sleep. */
-      })
+      .catch(() => {})
       .finally(() => {
         asks = false;
       });

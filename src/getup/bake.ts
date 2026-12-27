@@ -1,6 +1,4 @@
 // @ts-nocheck
-// Puts the recordings of recorded.json on the bodies of the grown people.
-// node src/getup/bake.ts <folder with cmu/*.bvh and m2m/*.glb> <folk folder> <out folder>
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { AnimationMixer, Quaternion, Vector3 } from "three";
 import { BVHLoader } from "three/examples/jsm/loaders/BVHLoader.js";
@@ -43,7 +41,6 @@ const BONES = {
     ),
   ),
 };
-/** One recording: every bone as it is turned from the body that stands with its arms out, which is the first picture of each file. */
 const recording = (file) => {
   const { skeleton, clip } = new BVHLoader().parse(readFileSync(file, "utf8")),
     [root] = skeleton.bones,
@@ -70,15 +67,12 @@ const recording = (file) => {
   const heel = (p) => (p.foot_l.p.y + p.foot_r.p.y) / 2;
   return {
     at: (t) => turned(at(t)),
-    /** The hips of the first picture are anywhere, so its legs give the height, over soles that stand on the ground in the last. */ like: (
-      last,
-    ) => {
+    like: (last) => {
       const sole = heel(last);
       return { hangs: turned(at(0)), tall: stands.pelvis.p.y - heel(stands) + sole, sole };
     },
   };
 };
-/** The same picture seen from where he will stand in the end, facing ahead. No hand and no elbow goes under the floor, as some do in the recordings. */
 const seen = (p, middle, turn) =>
   Object.fromEntries(
     Object.entries(p).map(([n, { p: at, q }]) => {
@@ -87,7 +81,6 @@ const seen = (p, middle, turn) =>
       return [n, { p: to, q: turn.clone().multiply(q) }];
     }),
   );
-/** Goes over from the last pictures into somebody who stands at ease. His feet do not slide there: one after the other takes a step. */
 const settles = (body) => {
   const { of, start } = rig(body),
     { solve, show } = stances(body),
@@ -157,7 +150,6 @@ const settles = (body) => {
   };
 };
 const raised = (pose, by) => ({ ...pose, at: pose.at.map((p) => p.clone().addScaledVector(UP, by)) });
-/** The highest of the neighbours, then their middle: he is lifted out of the ground and never jumps. */
 const evened = (list, wide) => {
   const near = (k) => list.slice(Math.max(0, k - wide), k + wide + 1),
     most = list.map((_, k) => Math.max(...near(k)));
@@ -168,7 +160,6 @@ const evened = (list, wide) => {
 };
 const [, , raw, folk, out] = process.argv,
   m2m = library(raw);
-/** Its pictures come at 30 a second, turned already as `recording` does it. */
 const drawn = async (take) => {
   const { at, hangs, tall, sole } = await m2m(take);
   return { at: (t) => at(t * 30), like: () => ({ hangs, tall, sole }) };

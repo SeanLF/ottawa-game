@@ -4,7 +4,6 @@ import type { Fly } from "./flight.ts";
 import raw from "./chute.json" with { type: "json" };
 
 const much = z.number().positive();
-/** Metres, seconds and radians. `fall`: how fast he falls flat, head down and with his chest up. `opens`: `high` is where a fall is long enough for a chute, `least` how high he must be to jump out. `glide`: `lifts` turns the speed he brakes away into lift, and below `soft` he stays on his feet. */
 const table = z
   .strictObject({
     fall: z.strictObject({
@@ -38,7 +37,6 @@ const table = z
 const { fall } = table;
 export const { opens, glide } = table;
 
-/** A long fall, and the parachute that ends it. `pitch` from -1, chest up or brakes pulled, to 1, head down. */
 export interface Drop {
   act: "falls" | "opens" | "glides";
   t: number;
@@ -54,9 +52,7 @@ export interface Pull {
   side: number;
   look: number;
 }
-/** Everybody but a witch has one with him, and in the 1890s only who went up with the balloon. */
 export const packed = (fly: Fly, old: boolean): boolean => fly !== "broom" && (!old || fly === "balloon");
-/** From these he can jump out. */
 export const jumps = (fly: Fly, old: boolean): boolean => fly !== "arms" && packed(fly, old);
 export const dropped = (vx: number, vy: number, vz: number, face: number): Drop => ({
   act: "falls",
@@ -69,11 +65,9 @@ export const dropped = (vx: number, vy: number, vz: number, face: number): Drop 
   pitch: 0,
 });
 export const opened = (d: Drop): Drop => (d.act === "falls" ? { ...d, act: "opens", t: 0 } : d);
-/** Time to say which key it is. */
 export const warns = (d: Drop, over: number): boolean =>
   d.act === "falls" && d.vz < 0 && (over < opens.near || over < -d.vz * opens.warns);
 export const softly = (sank: number): boolean => sank < glide.soft;
-/** How far the canopy is open, from 0 to 1. */
 export const spread = (d: Drop): number =>
   d.act === "falls" ? 0 : d.act === "glides" ? 1 : Math.min(1, d.t / opens.lasts);
 
@@ -99,7 +93,6 @@ const falling = (d: Drop, { ahead, side, look }: Pull, dt: number): Drop => {
     pitch,
   };
 };
-/** The next moment. Braking turns speed into lift, so a pull just before the ground sets him down softly, and one held too long does not. */
 export const next = (d: Drop, pull: Pull, dt: number): Drop => {
   if (d.act === "falls") return falling(d, pull, dt);
   const share = (rate: number): number => 1 - Math.exp(-rate * dt),
@@ -131,6 +124,5 @@ export const next = (d: Drop, pull: Pull, dt: number): Drop => {
     pitch,
   };
 };
-/** Where he has come down, for whoever keeps count: high is the roof under him in metres. */
 export const spot = ({ high, ice, lawn }: { high: number; ice: boolean; lawn: boolean }): string =>
   high > 30 ? "tower" : high > 0 ? "roof" : ice ? "canal ice" : lawn ? "hill lawn" : "ground";

@@ -4,21 +4,18 @@ import type { Stack } from "../old/stock.ts";
 import { codeOf, tradeOf } from "../old/trades.ts";
 import type { Row } from "./shape.ts";
 
-/** Added to the kind of a wall where nothing is sold, for facade.glsl.ts: with a low ground floor, or with one as high as the shops beside it. */
 const LOW_HOME = 0.15,
   HIGH_HOME = 0.35;
-/** What the city data says about a house: its kind as /kinds numbers it, its height, the ground it covers and its middle. */
 export interface Lot {
   own: number;
   kind: number;
   top: number;
   area: number;
-  at: Spot /** Is it known to be no home: a shop, an office, anything one can visit? */;
-  used?: boolean /** How it looks, where that is known already: the houses of the 1890s come with their row and their chimneys. */;
+  at: Spot;
+  used?: boolean;
   row?: Row;
   stacks?: readonly Stack[];
 }
-/** A lot with all that is needed to build it. For each side: whether a neighbour stands against it, and how many metres in front of it the street begins. */
 export interface Site extends Lot {
   rings: Ring[];
   shut: boolean[][];
@@ -26,7 +23,6 @@ export interface Site extends Lot {
   seed: number;
 }
 
-/** The houses of a block from its wall pieces, eight numbers a piece. */
 export const lotsOf = (own: readonly number[], walls: Float32Array, kinds: Record<string, number>): Lot[] => {
   const sum = own.map(() => ({ x: 0, y: 0, n: 0, top: 0, area: 0 }));
   for (let k = 0; k < walls.length; k += 8) {
@@ -49,14 +45,12 @@ export const lotsOf = (own: readonly number[], walls: Float32Array, kinds: Recor
 };
 
 export type Shop = Parameters<typeof stretches>[1][number];
-/** A stretch of a wall with one shop, or one office, behind it. `code` is the room as rooms.glsl.ts numbers it. */
 export interface Room {
   from: number;
   to: number;
   code: number;
   signed: boolean;
 }
-/** The rooms behind each side of each house of a block. `aged`: as they were in the 1890s, by the boards of that time. */
 export const roomsOf = (
   sites: readonly Pick<Site, "rings" | "seed">[],
   shops: readonly Shop[],
@@ -86,7 +80,6 @@ export const roomsOf = (
   return sites.map(({ rings: [ring] }) => (ring?.sides ?? []).map(() => out[k++]));
 };
 
-/** Which house of a block stands at a place, from its wall pieces, or -1: exact, where the map of closed ground is only as fine as two metres. */
 export const whose = (walls: Float32Array): ((x: number, y: number, but: number) => number) => {
   const all = new Map<number, { low: Spot; high: Spot; rows: number[] }>();
   for (let k = 0; k < walls.length; k += 8) {
@@ -118,7 +111,6 @@ export const whose = (walls: Float32Array): ((x: number, y: number, but: number)
         }, false),
     )?.[0] ?? -1;
 };
-/** Whether one of them stands there, but for one. */
 export const standing = (walls: Float32Array): ((x: number, y: number, but: number) => boolean) => {
   const at = whose(walls);
   return (x, y, but) => at(x, y, but) >= 0;
@@ -126,18 +118,13 @@ export const standing = (walls: Float32Array): ((x: number, y: number, but: numb
 
 const DWELT = new Set([1, 6]),
   FLATS = 13;
-/** Is there shop glass at a stretch of the ground floor? In a house or below flats only where a shop is `here`, in a building of unknown sort only when something is known to be in it. */
 export const sells = ({ kind, used }: Pick<Lot, "kind" | "used">, here: boolean): boolean =>
   here || (!DWELT.has(kind) && (kind !== 0 || used === true));
-/** Above this a house stands free over its neighbours and looks the same from all sides. */
 export const TOWER = 18;
-/** Low and small, as a house for one family. */
 export const homely = ({ top, area }: Pick<Lot, "top" | "area">): boolean => top < 12.5 && area < 420;
-/** Are the upper floors offices? Not in houses and apartments, and a low house on a shopping street has flats over its shops. */
 export const offices = ({ kind, top }: Pick<Lot, "kind" | "top">): boolean =>
   !DWELT.has(kind) && (kind === 5 || top > FLATS);
 
-/** The kind a plain wall is drawn as, from the kind its height gives it. A small house of unknown sort is drawn as a home. `here`: a shop at this stretch, `some`: a shop anywhere in the house. */
 export const wallKind = (kind: number, lot: Lot, here: boolean, some: boolean): number => {
   const known = { ...lot, used: lot.used || some };
   if (kind === 1 || kind > 4 || sells(known, here)) return kind;
@@ -158,12 +145,7 @@ export const placeOf = ({
     },
   ],
 }: Row): Spot => [(ax + bx) / 2, (ay + by) / 2];
-/** May a house without a photo take its look from the photographed ones? Not a shed, a church or a tower of offices, and only where such houses are near. */
-export const learns = (
-  { kind, top, area, at: [x, y] }: Lot,
-  taught: readonly Spot[],
-  /** It is known to be an old house, so it learns from the old ones however far they are. */ old = false,
-): boolean =>
+export const learns = ({ kind, top, area, at: [x, y] }: Lot, taught: readonly Spot[], old = false): boolean =>
   KINDS.has(kind) &&
   top > LOW &&
   top < (kind === 6 ? TALL : HIGH) &&

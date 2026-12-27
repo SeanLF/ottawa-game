@@ -14,13 +14,11 @@ interface Box {
   w: number;
   h: number;
 }
-/** One world behind some openings, and what fills them where it has nothing. */
 export interface Look {
   seen: readonly { o: Opening; box: Box }[];
   back: THREE.Color;
   world: (eye: THREE.PerspectiveCamera) => void;
 }
-/** The first mark of an opening; the shadows of all worlds use 1. */
 const MARK = 2,
   CLOSE = 0.5,
   POOL = 12;
@@ -45,7 +43,6 @@ const flat = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, 
     ...more,
   });
 
-/** Draws the world on the far side of a doorway into the picture that is already there. Both worlds share one set of coordinates, so the same eye serves both. */
 export const portal = (renderer: THREE.WebGLRenderer) => {
   const scene = new THREE.Scene(),
     lens = new THREE.OrthographicCamera(),
@@ -198,7 +195,6 @@ export const portal = (renderer: THREE.WebGLRenderer) => {
       h: Math.max(...list.map((l) => l.box.y + l.box.h)) - y,
     };
   };
-  /** All openings are marked first, while the depth of the picture is whole: each world hides what is beside its own. */
   const draw = (camera: THREE.PerspectiveCamera, looks: readonly Look[], cut: boolean): void => {
     const ratio = renderer.getPixelRatio(),
       auto = renderer.autoClear,

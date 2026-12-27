@@ -1,6 +1,5 @@
 import { hash } from "../green/chance.ts";
 
-/** The file of one 2 km square: how many things each cell of 128 m holds, then where they stand, then what they are, and last how high trees stand in every 8 m, in tenths of a metre. `yards.py` in grow writes it. */
 const SIDE = 2048;
 export const CELL = 128;
 const ACROSS = SIDE / CELL,
@@ -63,7 +62,6 @@ export const thingsIn = (s: Square, names: readonly string[], i: number, j: numb
   }
   return out;
 };
-/** Trees that no list names but the laser saw: one in every 8 m under a crown, thinned where a wood stands. */
 export const crownsIn = (s: Square, i: number, j: number, most: number): { x: number; y: number; high: number }[] => {
   const n = CELL / GRAIN,
     u0 = (i - s.a * ACROSS) * n,

@@ -40,7 +40,6 @@ export const { numbers, yard, loads } = z
   })
   .parse(raw);
 type Three = readonly [number, number, number];
-/** One thing of a load, in metres of the model: its middle, half its size, and how fast it leaves: to the left, up and ahead. */
 export interface Piece {
   at: Three;
   half: Three;
@@ -50,7 +49,6 @@ export interface Piece {
 const GOLDEN = 0.6180339887,
   between = ([a, b]: readonly [number, number], k: number): number => a + (b - a) * k,
   luck = (k: number, n: number): number => (k * GOLDEN + n * 0.377 + 0.21) % 1;
-/** What comes off a truck. The higher a log lies, the sooner and the faster it goes, so that none of them is pushed by one that is over it. */
 export const piecesOf = (row: Load): Piece[] => {
   const low = Math.min(...row.logs.map(([, y]) => y)),
     tall = Math.max(...row.logs.map(([, y]) => y)) - low || 1;
@@ -65,13 +63,9 @@ export const piecesOf = (row: Load): Piece[] => {
     kilos: Math.PI * r * r * (front - back) * row.heavy,
   }));
 };
-/** What a truck weighs less once its load is gone, in kilograms. */
 export const weighs = (row: Load): number => piecesOf(row).reduce((sum, p) => sum + p.kilos, 0);
-/** The load of the truck under him: closed, on its way out with the seconds since he let it go, or gone. */
 export type Bed = { does: "full" } | { does: "drops"; since: number } | { does: "bare" };
-/** Whether the truck has nothing behind its cab any more that is high. However long ago he opened it: the logs may take longer than the clock. */
 export const isLow = (bed: Bed): boolean => bed.does !== "full";
-/** How far the truck is open and how much of its load is gone at that moment, both from 0 to 1. */
 export const looks = (row: Load, bed: Bed, t: number): { open: number; gone: number } => {
   if (bed.does === "full") return { open: 0, gone: 0 };
   if (bed.does === "bare") return { open: 1, gone: 1 };
@@ -84,7 +78,6 @@ interface Lying {
   y: number;
   since: number;
 }
-/** Which of those that lie there have to go, so that no more than `most` do with the new ones: first the oldest that he cannot see, and when he sees all of them, the ones farthest from him. */
 export const spares = <T extends Lying>(
   all: readonly T[],
   more: number,
@@ -98,10 +91,8 @@ export const spares = <T extends Lying>(
     open = all.filter(seen).sort((a, b) => off(b) - off(a));
   return [...hidden, ...open].slice(0, over);
 };
-/** What lies there long enough goes when he does not look, and at once when he is far away. */
 export const forgotten = (one: Lying, t: number, seen: boolean, off: number): boolean =>
   off > numbers.far || (!seen && t - one.since > numbers.forgets);
-/** One thing on the ground as a line with a thickness: from its middle to its end, on the map. */
 export interface Bar {
   x: number;
   y: number;
@@ -118,7 +109,6 @@ interface Hull {
   rear: number;
   wide: number;
 }
-/** Where a bar touches something with four sides, or null: the way out of that is `n`, and `at` is the spot. */
 export const touches = (
   bar: Bar,
   car: Hull,
@@ -155,7 +145,6 @@ const toLine = (x: number, y: number, b: Bar): number => {
     k = long ? Math.max(-1, Math.min(1, ((x - b.x) * b.ax + (y - b.y) * b.ay) / long)) : 0;
   return Math.hypot(x - b.x - b.ax * k, y - b.y - b.ay * k);
 };
-/** How much room there is between two bars; they lie on each other below zero. */
 export const apart = (a: Bar, b: Bar): number => {
   const turn = a.ax * b.ay - a.ay * b.ax,
     dx = b.x - a.x,
@@ -177,7 +166,6 @@ export const apart = (a: Bar, b: Bar): number => {
     b.r
   );
 };
-/** Whether something there bursts in on a place where nothing of his may roll: the spots that have to be free, round him and as far ahead as his speed carries it. */
 export const around = (
   at: { x: number; y: number },
   vx: number,
@@ -196,7 +184,6 @@ export const around = (
       })),
     ];
   });
-/** Seconds until something that rolls so is at somebody, or null when it passes him. */
 export const comes = (bar: Bar, vx: number, vy: number, p: { x: number; y: number }, room: number): number | null => {
   const v = Math.hypot(vx, vy);
   if (v < 0.1) return null;
@@ -210,7 +197,6 @@ export const comes = (bar: Bar, vx: number, vy: number, p: { x: number; y: numbe
   }
   return soon;
 };
-/** The one box of a piece, from its middle. */
 export const boxOf = ({ half }: Pick<Piece, "half">, [a, b, c, w]: readonly [number, number, number, number]): Box => [
   0,
   0,

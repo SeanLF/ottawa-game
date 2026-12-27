@@ -7,11 +7,10 @@ import { spotOf } from "./lanes.ts";
 import type { Ramp } from "./plan.ts";
 import type { Public } from "./public";
 
-/** Somebody who heard a shot in a house. `act` is what he is drawn doing since `turned`; the row belongs to whoever draws him. */
 export interface Plight {
   does: "hears" | "runs" | "ducks" | "hit";
   since: number;
-  own: number /** The crowd moves him, not this file. */;
+  own: number;
   walks: boolean;
   staff: boolean;
   child: boolean;
@@ -30,7 +29,6 @@ export interface Plight {
   shown?: string;
   row?: number[];
 }
-/** Everybody on one floor: those who walk about and those who have a place. */
 export interface Souls {
   folk: Folk | null;
   standers: Public | null;
@@ -51,7 +49,7 @@ const HEARS = 48,
   FORGETS = 90,
   MOVED = 14,
   SLICE = 2.5,
-  /** So long whoever comes nearer sees that something is wrong, asked every so often. */ WARY = 45,
+  WARY = 45,
   EVERY = 0.6,
   INNER = 2.4,
   BESIDE = 1.2;
@@ -62,13 +60,12 @@ let house: Inside | null = null,
   work: Generator<"more", Known> | null = null,
   bang = -Infinity,
   left = 0,
-  /** When he last looked who else has come near. */ asked = 0;
+  asked = 0;
 const clear = (): void => {
   all.clear();
   house = map = work = null;
   bang = -Infinity;
 };
-/** One end of an escalator or a stair: whoever takes it comes out at the other end. */
 const ends = (one: Inside, { levels, low, high }: Ramp, level: number): Exit => {
   const up = levels[0] === level,
     [from, to] = up ? [low, high] : [high, low],
@@ -80,7 +77,6 @@ const ends = (one: Inside, { levels, low, high }: Ramp, level: number): Exit => 
     rise,
   };
 };
-/** The doors of a floor, and its stairs where it has none. */
 const exits = (one: Inside, level: number): Exit[] => {
   const doors = one.plan.doors
     .filter((d) => d.level === level)
@@ -124,7 +120,6 @@ const decides = (p: Plight, known: Known): void => {
   p.does = "ducks";
   p.to = p.staff || !house ? null : cover(house.posts(p.x, p.y, p.z), known.open, p, me);
 };
-/** Where somebody goes now, as a direction; null when he stays where he is. */
 const course = (p: Plight, x: number, y: number): number | null => {
   const towards = ([a, b]: readonly [number, number], within: number): number | null =>
     Math.hypot(a - x, b - y) < within ? null : Math.atan2(b - y, a - x);
@@ -142,7 +137,6 @@ const course = (p: Plight, x: number, y: number): number | null => {
   }
   return heads(p.way, x, y);
 };
-/** What he is drawn doing, from what he does and whether he moves. */
 const shows = (p: Plight, goes: boolean): void => {
   if (p.does === "hit") does(p, uni.uT.value - p.since < long("struck") ? "struck" : "holds");
   else if (goes) does(p, "jog");
@@ -199,7 +193,6 @@ const plight = (
   turned: -1,
   gone: false,
 });
-/** Everybody on his floor who is near enough and does not know yet. */
 const frightens = (one: Inside, z: number): void => {
   const { folk, standers } = one.souls(z),
     level = one.walk.near(z).floor,
@@ -211,16 +204,13 @@ const frightens = (one: Inside, z: number): void => {
     if (folk && !all.has(p) && !folk.parts.get(p)?.lead && !guards?.is(p) && near(p))
       all.set(p, plight(p, p.own, { walks: true, child: folk.child(p) }));
 };
-/** The police in a house: they are in its crowd, but they obey somebody else. */
 interface Guards {
   is: (p: Person) => boolean;
   order: (p: Person) => Order | null;
   placed: () => void;
 }
 let guards: Guards | null = null;
-/** What everybody in a house does after a shot in it: one house at a time, the one he is in. They come back when he has been away for a while. */
 export const panic = {
-  /** He holds a weapon here: the ways out are looked for before anybody needs them. */
   readies: (one: Inside, z: number): void => {
     const level = one.walk.near(z).level;
     if (house === one && floor === level && (work || (map && Math.hypot(map.x - me.x, map.y - me.y) < MOVED))) return;
@@ -236,7 +226,6 @@ export const panic = {
     Object.assign(p, { does: "hit", since: uni.uT.value, to: null, through: false });
     all.set(who, p);
   },
-  /** A shot went right past him. */
   ducks: (who: object): void => {
     const p = all.get(who);
     if (p && p.does !== "hit" && !p.through && !p.gone)
@@ -275,14 +264,11 @@ export const panic = {
     }
   },
   of: (who: object): Plight | undefined => all.get(who),
-  /** Who comes in after him, until they are asked to leave. */
   guarded: (by: Guards | null): void => {
     guards = by;
   },
   placed: (): void => guards?.placed(),
-  /** What is open on his floor, and the ways out of it; null until it is known. */
   known: (): Known | null => map,
-  /** The same for somebody who walks about: the crowd moves him itself. */
   order: (p: Person): Order | null => {
     const own = all.get(p),
       t = uni.uT.value;
@@ -300,9 +286,7 @@ export const panic = {
       ...(own.through && { into: true, high: own.high }),
     };
   },
-  /** Nobody comes into a house where somebody shoots. */
   shut: (one: { scene: unknown }): boolean => house !== null && bang > 0 && house.scene === one.scene,
-  /** Those who run and are no walkers, for the doors. */
   runs: (one: { scene: unknown }): Iterable<{ x: number; y: number }> =>
     house?.scene === one.scene ? [...all.values()].filter((p) => p.does === "runs" && !p.gone) : [],
 };

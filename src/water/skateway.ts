@@ -13,7 +13,6 @@ import { built } from "./stone";
 import { CANAL, RIVER, surface } from "./surface";
 import { heap } from "./sweep";
 
-/** The canal south of the last block with water, Dow's Lake, and everything that stands on the ice from downtown to Hartwells. */
 const BESIDE = 8,
   FAR = 1500,
   HUTS = 700,
@@ -26,7 +25,6 @@ const BESIDE = 8,
 let level = 0,
   on: ((x: number, y: number) => boolean) | null = null,
   by: (x: number, y: number) => boolean = () => false;
-/** The height of the still water here, or null where the skateway file knows none. */
 export const pondAt = (x: number, y: number): number | null => (on?.(x, y) ? level : null);
 export const skateway = import("./skateway-1.json").then((m) => {
   const course = m.default as unknown as Course,
@@ -41,14 +39,13 @@ export const skateway = import("./skateway-1.json").then((m) => {
   keep(stops);
   return { course, stops };
 });
-/** Whether a spot lies along the edge of the canal or the lake. No fence stands there. */
 export const atWater = (x: number, y: number): boolean => by(x, y);
 interface Part {
   x: number;
   y: number;
   reach: number;
   make: (winter: boolean) => THREE.Object3D | null;
-  end?: () => void /** A row of huts, which has its own months. */;
+  end?: () => void;
   hut?: true;
 }
 const boxOf = (posts: Post[]): [number, number, number, number] => {
@@ -130,7 +127,6 @@ export const laid = async (scene: THREE.Scene) => {
     p.end?.();
     up.delete(p);
   };
-  /** Puts up at most one part in a frame, the nearest first. */
   return (snow: number, month: number): void => {
     const cold = snow > COLD - FLUSH,
       up1 = stand(month),

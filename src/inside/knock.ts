@@ -14,9 +14,7 @@ const when = (): When => {
     { month, day: date } = day();
   return { style, month, day: date, hour, always: versionOf(style)?.open === true };
 };
-/** What he is told at the door of a hall now; null when it lets him in. */
 export const refusal = (h: Pick<Blueprint, "cities" | "visits">): string | null => turnedAway(h, when());
-/** Tells him once why a door stays shut, when he comes up to it, and again when the reason is another one. */
 export const knock = (h: Blueprint): (() => void) => {
   const { own } = placed(h),
     deep = h.door.porch?.deep ?? 0,

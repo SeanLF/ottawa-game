@@ -3,7 +3,6 @@ import { Vector2, Vector3 } from "three";
 import { band, caster, closest, evened } from "../people/tailor.ts";
 import frame from "./frame.json" with { type: "json" };
 
-/** Clothes that are cut and sewn here, on the raw shapes of bake-parts.py: in centimetres, with the bones of frame.json. */
 const TURN = Math.PI * 2,
   AROUND = 56,
   ROUND = 20,
@@ -17,7 +16,6 @@ const TURN = Math.PI * 2,
 const KEYS = ["v", "n", "uv", "j", "w"];
 export const bone = (hers, name) =>
   v3(...frame[hers ? "hers" : "his"].rest[frame.bones.indexOf(name)]).multiplyScalar(100);
-/** Several shapes as one. */
 export const joined = (...all) => {
   const out = { v: [], n: [], uv: [], j: [], w: [], t: [] };
   for (const m of all) {
@@ -27,7 +25,6 @@ export const joined = (...all) => {
   }
   return out;
 };
-/** The part of a shape where the field is above zero, cut through its triangles. */
 export const clipped = (m, field) => {
   const out = Object.fromEntries(KEYS.map((k) => [k, [...m[k]]])),
     f = m.v.map((v, k) => field(v, k)),
@@ -81,7 +78,6 @@ const axis = (hers) => {
     return lerp(a.z, b.z, held((y - a.y) / (b.y - a.y), 0, 1));
   };
 };
-/** Fits the place on a picture to numbers of a spot, by least squares. */
 const fitted = (rows, uv) => {
   const n = rows[0].length,
     A = Array.from({ length: n }, (_, i) =>
@@ -98,7 +94,6 @@ const fitted = (rows, uv) => {
   }
   return (row) => [0, 1].map((d) => row.reduce((s, x, i) => s + (x * A[i][n + d]) / A[i][i], 0));
 };
-/** The skin of a field of numbers, positive inside, on a grid of `cell` centimetres between two corners: one spot in every cell that it goes through (surface nets), lit by the slope of the field. */
 const skinned = (field, [low, high], cell) => {
   const n = low.map((v, d) => Math.ceil((high[d] - v) / cell[d]) + 1),
     at = (i, j, k) => i + n[0] * (j + n[1] * k),
@@ -177,7 +172,6 @@ const skinned = (field, [low, high], cell) => {
     ),
   };
 };
-/** How far from the middle line of an arm: down it, round it and out. */
 const armed = (hers, sign) => {
   const joints = ["upperarm", "lowerarm", "hand"].map((n) => bone(hers, `${n}_${sign > 0 ? "l" : "r"}`)),
     long = [joints[0].distanceTo(joints[1]), joints[1].distanceTo(joints[2])],
@@ -214,7 +208,6 @@ const armed = (hers, sign) => {
     },
   };
 };
-/** Between the numbers of rows that go once round. */
 const table = (rows, from, step) => (y, a) => {
   const n = rows[0].length,
     t = held((y - from) / step, 0, rows.length - 1.001),
@@ -225,10 +218,6 @@ const table = (rows, from, step) => (y, a) => {
     on = (r) => rows[r][k % n] * (1 - f) + rows[r][(k + 1) % n] * f;
   return lerp(on(i), on(i + 1), t - i);
 };
-/**
- * A shirt or a dress over a body, in one piece with its sleeves. `under` is whom it is cut for, `ease(y)` how loose it is and `flare(y, a, r)` what becomes of its width; `over` are clothes that it has to meet at `low` and at the end of the sleeve, `arm`.
- * Below `falls` it hangs from what is widest above. `neck` tells how high its edge lies in front, at the side and behind, and how pointed that is. `print` gives a spot its place on the picture, by the part it belongs to.
- */
 export const shirt = ({
   hers,
   under,
@@ -333,7 +322,6 @@ export const shirt = ({
     const c = Math.cos(a);
     return c > 0 ? lerp(neck[1], neck[0], c ** neck[3]) : lerp(neck[1], neck[2], (-c) ** 1.5);
   };
-  /** Front, back or a sleeve: every triangle belongs to one, for each has its own place on the picture. */
   const partOf = (p) => {
       if (Math.abs(p.x) > shoulder.x * 0.9 && limb(p) > body(p)) return p.x < 0 ? "right" : "left";
       return p.z >= middle(p.y) ? "front" : "back";
@@ -367,7 +355,6 @@ export const shirt = ({
   );
   return { shape: cut, edge, middle, radius: wide, sleeves };
 };
-/** How far down the arm a spot is, and how it lies round it: as `bodice` counts. */
 export const onArm = (hers, sign) => {
   const [a, b, c] = ["upperarm", "lowerarm", "hand"].map((n) => bone(hers, `${n}_${sign > 0 ? "l" : "r"}`)),
     one = a.distanceTo(b);
@@ -381,7 +368,6 @@ export const onArm = (hers, sign) => {
   };
 };
 
-/** The light of a shape evened over `reach` centimetres, so that nobody sees where two pieces go into each other. `where` leaves the rest as it is. */
 const softened = (m, reach, where) => ({
   ...m,
   n: m.n.map((n, k) => {
@@ -400,7 +386,6 @@ const softened = (m, reach, where) => ({
     return sum.normalize().toArray();
   }),
 });
-/** Her dress was made to be worn under her scarf and has no shoulders. With other hair a shirt of its own cloth closes it; `open` is what it was. */
 export const closes = (shapes, body) => {
   const LOW = 101,
     ARM = 19,

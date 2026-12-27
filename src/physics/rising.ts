@@ -5,9 +5,7 @@ const ROLL = 0.12,
   ahead = new Vector3(),
   between: Placed[] = placed(),
   turned = new Quaternion();
-/** Which way his front looks: 1 is up, on his back. */
 const front = (p: Placed): number => ahead.set(0, 0, 1).applyQuaternion(p.turn).y;
-/** From how he came to lie into the pose that a take begins with: every piece turns on its own way, the hips go across and lift a little when he has to roll over. `share` goes from 0 to 1. */
 export const rising = (
   sort: Sort,
   from: ArrayLike<number>,

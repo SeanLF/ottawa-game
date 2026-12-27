@@ -1,11 +1,9 @@
 #!/bin/sh
-# Puts dist-public online, waits until it is what people get, and lets every open page know. Build and pack first.
 set -eu
 cd "$(dirname "$0")/.."
 SITE=${SITE:-https://bytown.pages.dev}
 new=$(grep -oE 'assets/index-[^"]*\.js' dist-public/index.html | head -1)
 build=$(echo "$new" | sed 's/^assets\/index-//; s/\.js$//')
-# Types, every test and one page opened in the engine of Safari: nothing goes online before all three are fine.
 [ -z "$(git status --porcelain)" ] || {
   echo "not committed" >&2; exit 1
 }
@@ -13,7 +11,6 @@ L=$(mktemp -d)
 PORT=8396
 GROW=${GROW:-${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}/grow}
 npx tsc --noEmit >"$L/tsc" 2>&1 && touch "$L/ok-tsc" &
-# The roads and stations are tested against the real city, so its data is served for as long as the tests run.
 (
   node src/server/serve.ts "$GROW" dist-public/index.html 8397 >"$L/city" 2>&1 &
   city=$!
@@ -42,7 +39,6 @@ WRANGLER_HIDE_BANNER=true npx --yes wrangler@4 pages deploy dist-public --projec
 }
 grep -E 'Uploaded|complete' "$L/deploy" || true
 for _ in $(seq 20); do
-  # The live server may read the page from a place that still has the old one, so it is asked until it names the new build.
   if curl -s "$SITE/" | grep -q "$new" && curl -s -X POST "$SITE/released" | grep -qF "$build"; then
     echo "told: $build"; exit 0
   fi

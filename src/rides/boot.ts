@@ -5,7 +5,6 @@ import { hull, rod, soft, tinted } from "./parts";
 const QUIET = { shell: 0x2c3137, cuff: 0x3a4148, toe: 0x23272c, sole: 0x8a5a34, lace: 0xd9cfbb, hub: 0xc8643a },
   STEEL = 0xc6ced3,
   LEATHER = { shell: 0x4c2f1c, cuff: 0x5b3a24, toe: 0x3b2415, sole: 0x23170f, lace: 0xcdb78e };
-/** The boots of the crowd are quiet. His own can be told from behind and five metres off. In the 1890s they are leather, with iron under them or wheels of wood. */
 const TONES = {
   crowd: {
     blades: { ...QUIET, holder: 0xd9cfbb, run: 0x9aa3a8 },
@@ -40,7 +39,6 @@ const TONES = {
 };
 export type Whose = keyof typeof TONES;
 type Ring = [at: number, low: number, high: number, half: number];
-/** From heel to toe, and from the ankle up: rings with a lowest and a highest point, or a back and a front. */
 const along = (rings: Ring[], tone: number) => hull(rings, tone).rotateY(-Math.PI / 2),
   RISE = new THREE.Matrix4().makeBasis(
     new THREE.Vector3(0, 1, 0),
@@ -48,14 +46,8 @@ const along = (rings: Ring[], tone: number) => hull(rings, tone).rotateY(-Math.P
     new THREE.Vector3(1, 0, 0),
   ),
   upward = (rings: Ring[], tone: number) => hull(rings, tone).applyMatrix4(RISE);
-/** How high the sole stands on wheels or blades. */
 export const HIGH = 0.09;
-/** A boot in the space of the standing body: up is y, the toes point along z, the sole is at 0. */
-export const boot = (
-  paved: boolean,
-  whose: Whose = "crowd",
-  /** A cover on the blade, to walk on. */ guards = false,
-): THREE.BufferGeometry => {
+export const boot = (paved: boolean, whose: Whose = "crowd", guards = false): THREE.BufferGeometry => {
   const t = TONES[whose][paved ? "wheels" : "blades"],
     down = -HIGH;
   const parts = [

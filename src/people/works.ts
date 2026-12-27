@@ -23,7 +23,6 @@ const rounded = (b, w, h, l, color, x, y, z, radius) => {
   else b.box(w, h, l, color, x, y, z);
 };
 const pane = { kind: KIND.glass };
-/** The wheels come first; then what is loaded, and the parts that move when the load goes. Their rows are a code of the shader in src/traffic/wheels.ts, where the hinge is (y, z), and how far it turns. */
 const LOAD = 21,
   MOVES = 22,
   GATE = 23;

@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Seven animals by John Tenasco (Algonquin), 2025, along the walk of Kiweki Point: plates of weathering steel set side by side, each with its own outline, on the ground or on a boulder.
- * Places from OpenStreetMap; outlines traced and sizes estimated from photos by zzptichka of 19 November 2026 (Fotoshi, CC BY 4.0).
- */
 import { ShapeUtils, Vector2 } from "three";
 import { band, boulder, penOf } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
@@ -11,13 +7,11 @@ import shapes from "./tenasco.json" with { type: "json" };
 const RUST = [0.165, 0.068, 0.036],
   ROCK = [0.43, 0.42, 0.395],
   PALE = [0.5, 0.51, 0.52];
-/** One round of corner cutting, so that a traced outline runs in curves. */
 const softer = (ring) =>
   ring.flatMap((p, k) => {
     const q = ring[(k + 1) % ring.length];
     return [p.map((v, i) => v * 0.78 + q[i] * 0.22), p.map((v, i) => v * 0.22 + q[i] * 0.78)];
   });
-/** A plate that stands upright: its outline as [ahead, up], how far it lies to the left, and its thickness. */
 const plate = (s, to, ring, aside, thick, tone, turned = 0) => {
   const d = penOf(s),
     c = Math.cos(turned),
@@ -87,7 +81,6 @@ export const beast = (name) => (s, _x, _y, detail) => {
         (turned * Math.PI) / 180,
       );
     }
-  /** The board with its story at the edge of the path. */
   const l = Math.hypot(px - wx, py - wy),
     o = [(px - wx) / l, (py - wy) / l],
     t = [-o[1], o[0]],

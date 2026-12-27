@@ -6,7 +6,6 @@ import { rowOf, type Wear, WORN } from "../people/clothes";
 import { type Pace, pace, still } from "../rides/gaits.ts";
 import { type Drawn, hideAt, hitch, rules } from "./drawn.ts";
 
-/** The horse before a carriage and whoever sits on it. `fell`: 0 while the horse is in its shafts, 1 when they lie on the ground. */
 export interface Team extends Loose {
   hide: Wear;
   points: number;
@@ -27,9 +26,7 @@ export const teams = async (scene: THREE.Scene) => {
     { acts } = all[kind];
   await town.learn("driver-1");
   const long = { stand: acts.stand[3], walk: acts.walk[3], trot: acts.trot[3], gallop: acts.gallop[3] },
-    /** Nobody in religious dress sits where he can take the reins. */ folks = list.flatMap(({ id }, k) =>
-      rowOf(id).spared ? [] : [k],
-    ),
+    folks = list.flatMap(({ id }, k) => (rowOf(id).spared ? [] : [k])),
     men = folks.filter((k) => list[k].id.startsWith("Male"));
   const seat = new THREE.Matrix4(),
     stands = new THREE.Matrix4(),
@@ -58,7 +55,6 @@ export const teams = async (scene: THREE.Scene) => {
       beat: 0,
     };
   };
-  /** `place` is the carriage as it stands on the road, `x` and `y` lead from the front axle to where the horse wants to be, `z` is the road under it. */
   const show = (
     t: Team,
     { horse, pin, floor, seat: far, at, aside = 0 }: Drawn,
@@ -119,7 +115,6 @@ export const teams = async (scene: THREE.Scene) => {
       );
     }
   };
-  /** The horse breaks out of the shafts: what runs off, and who sat there. */
   const loosen = (t: Team, way: number): { horse: Loose; people: string[] } => {
     t.gone = true;
     const people = t.sits.map(({ who }) => list[who].id);

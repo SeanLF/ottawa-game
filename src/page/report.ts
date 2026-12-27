@@ -8,7 +8,6 @@ interface Timer {
   GPU_DISJOINT_EXT: number;
 }
 const EVERY = 5000;
-/** What the page fetched until it opened, and when: the number of files, their size on the way, the last one, the opening, in seconds. */
 const fetched = (): { files: number; mb: number; last: number; opened: number } | undefined => {
   const [open] = performance.getEntriesByName("open");
   if (!open) return undefined;
@@ -56,7 +55,6 @@ export const report = (
   };
   const send = (t: number) => {
     if (PUBLIC) {
-      /** Sent to nobody: tools/phone.py reads it from the page of a phone on a cable. */
       document.body.dataset.parts = JSON.stringify({
         frames: frames.length,
         shadows,

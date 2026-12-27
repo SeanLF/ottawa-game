@@ -6,7 +6,6 @@ import { aloft, crafts, type Craft, type Helm, next, parked } from "./run.ts";
 
 const DT = 1 / 60,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/** A pilot who wants to hit the Hill: he always looks at it, and goes down or stays level. */
 const flown = (
   craft: Craft,
   from: number,

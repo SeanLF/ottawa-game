@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Packs the pictures of list.ts for the chip: `node src/packed/bake.ts <ktx> <folder with models> [id ...]`. `ktx` is the command line tool of KTX-Software 4.4. */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
@@ -19,7 +18,6 @@ const read = async ({ file, top = 0 }, { size, tall = size, flip }) => {
   const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true });
   return { data: new Uint8ClampedArray(data), wide: info.width, tall: info.height };
 };
-/** How far the packed picture is from the plain one where it can be seen, in decibels, for the worst page. */
 const nearness = async (pages, out, work) => {
   let worst = Infinity;
   for (const [k, { data }] of pages.entries()) {

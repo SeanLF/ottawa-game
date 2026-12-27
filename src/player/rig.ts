@@ -26,26 +26,25 @@ interface Pose {
   z: number;
   look: number;
   tilt: number;
-  lean: number /** The whole picture leans this far, whatever the shot. */;
-  rolls?: number /** So much of its top is square to its way and not the sky, for a loop, and rolled by so much. */;
+  lean: number;
+  rolls?: number;
   turns?: { share: number; roll: number } | null;
   speed: number;
   shot: Shot;
   zoom: number | null;
-  wide: number /** The camera goes this much further back than the shot asks. */;
-  far?: number /** He sits or is held down, so the camera may go round him. */;
-  sits?: boolean /** He holds something to aim, so on foot the camera looks past him. */;
-  aims?: boolean /** In place of the row of the shot. */;
+  wide: number;
+  far?: number;
+  sits?: boolean;
+  aims?: boolean;
   own?: { back: number; up: number; wide: number } | null;
 }
 interface Around {
-  walls: readonly number[] /** The sides of what drives around him, see `flanks`. */;
+  walls: readonly number[];
   sides?: readonly number[];
   ground: (x: number, y: number) => number;
   posts: readonly Post[];
   lid: (x: number, y: number) => number | null;
 }
-/** For so long after he got up the camera may stay beside him, until the wall is no longer right behind him. */
 const STAYS = 1.5,
   SWINGS = 7,
   SLIDES = 5,
@@ -80,7 +79,6 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
     far +=
       ((p.shot === "down" || p.shot === "thrown" ? 1 : p.own ? Math.max(1, p.far ?? 1) : (p.far ?? 1)) - far) *
       (1 - Math.exp(-ZOOMS * dt));
-    /** With empty hands he stands in the middle. On a narrow screen a step to the side is soon at its edge, so it is smaller there. */
     beyond += ((p.aims ? 1 : 0) - beyond) * (1 - Math.exp(-STEPS * dt));
     const of = { ...shots[p.shot], ...p.own },
       aside = of.side * (p.shot === "walk" ? beyond * Math.min(1, camera.aspect) : 1),
@@ -125,7 +123,7 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
         rollFrom = roll;
         pull = 1;
       }
-      if ((jumped && from.length() > 40) || p.shot === "down") t = 1; // whoever holds him down is where the camera would pass
+      if ((jumped && from.length() > 40) || p.shot === "down") t = 1;
       shot = p.shot;
       jumped = false;
     }
@@ -140,9 +138,8 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
       off.lengthSq() > 1e-4 && from.length() * (1 - k) < 8
         ? reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts, lid, sides)
         : 1;
-    /** Whatever stands behind a truck, the camera stays behind its load and not in it. */
     const least = ("least" in row ? row.least : 0) / Math.max(off.length(), 0.1),
-      /** Whoever was hit has the car right behind him: the view may go through that, but through no wall. */ kept =
+      kept =
         least && p.sits
           ? Math.min(least, reach(p.x, p.y, p.z, off.x, -off.z, off.y, walls, ground, posts, lid, []))
           : least;

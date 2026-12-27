@@ -12,7 +12,6 @@ const LOUD = 0.2,
       (t: number): Vector3 =>
         whereIs(p, t),
   );
-/** The nine jets as one roar: noise, deep from far and hissing from close, higher while they come and lower when they go. */
 export const roar = () => {
   let on: AudioContext | null = null,
     deep: GainNode,

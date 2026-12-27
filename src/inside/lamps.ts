@@ -17,13 +17,11 @@ const STEP = 0.62,
   HALF = 1.9,
   APART = 2.3,
   RIM = 0.7;
-/** The size of one field of the ceiling, with a lamp in its middle, and the direction in which the fields lie. */
 export const FIELD = 4.8;
 export const lie = (plan: Plan): number => {
   const [x, y] = boxOf(plan.outline[0]).along;
   return Math.atan2(y, x);
 };
-/** Where the timber band of a hall runs, and where the lamps beside it hang. Pauses often. */
 export const ceilingOf = function* (s: Story, plan: Plan): Generator<"more", Ceiling> {
   const slats: Slat[] = [],
     lamps: Point[] = [],

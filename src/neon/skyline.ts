@@ -4,7 +4,6 @@ import { AIR } from "./shader";
 import { bridgesOf, type Piece, stackOf, type Tower } from "./stack";
 import towers from "./towers.json";
 
-/** An upright block with eight sides: the corners are cut by as many metres as an instance says. */
 const block = () => {
   const at: number[] = [],
     inward: number[] = [],
@@ -66,7 +65,6 @@ float strengthT = min(neonHere(anchors.xy).w, neonHere(anchors.zw).w), growT = s
 transformed = vec3(spot.x + flatT.x * wayT.x - flatT.y * wayT.y, upT, -(spot.y + flatT.x * wayT.y + flatT.y * wayT.x));
 vKind = kind; vWall = abs(normal.y) > 0.5 ? flatT : vec2(dot(flatT, vec2(-normal.z, normal.x)) + 400.0, position.y * size.z); vOut = outT; vAir = transformed; vHigh = size.z;
 if (strengthT < 0.004) transformed = vec3(0.0, -900.0, 0.0);`;
-/** Lit windows on a wall, in metres along and up it: near ones one by one, far ones as a mean, so nothing glitters. */
 export const PANES = `
 vec3 neonPanes(vec2 wall, float own, float kind, float lit) {
   vec2 cell = wall / (kind < 0.5 ? vec2(2.3, 3.2) : kind < 1.5 ? vec2(7.0, 3.2) : vec2(1.9, 6.4)), px = max(fwidth(cell), vec2(1e-4)), mid = fract(cell) - 0.5, gap = kind < 0.5 ? vec2(0.31, 0.27) : kind < 1.5 ? vec2(0.47, 0.20) : vec2(0.27, 0.44);
@@ -87,9 +85,7 @@ else {
   if (frontT < 2.5) diffuseColor.rgb += (neonPanes(vWall, vKind.x, frontT, vKind.z) * mix(1.0, 0.25, dayT) + vec3(0.18, 0.76, 0.72) * smoothstep(0.9, 0.5, vHigh - vWall.y) * step(0.78, vKind.x)) * sideT;
 }
 diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) + frontLight(vec2(vAir.x, -vAir.z));`;
-/** Every block of the towers and their bridges: what is drawn, and what stops him in the air. */
 export const piecesOf = (): Piece[] => [...(towers as Tower[]).flatMap(stackOf), ...bridgesOf(towers as Tower[])];
-/** The towers of the city, and the same once more for the wet ground: one draw call each. */
 export const skyline = (pieces: readonly Piece[]): [seen: THREE.Mesh, mirrored: THREE.Mesh] => {
   const g = block(),
     many = (of: (p: Piece) => number[]) => new THREE.InstancedBufferAttribute(Float32Array.from(pieces.flatMap(of)), 4);

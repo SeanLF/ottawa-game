@@ -8,7 +8,6 @@ const END = "#c9a47a",
   SIDES = 9,
   white = new THREE.Color(0xffffff);
 const hex = (tone: string): number => new THREE.Color(tone).getHex();
-/** A log of the model with its cut ends: it lies along z, from -1 to 1 and one wide to each side. */
 const log = (bark: string): THREE.BufferGeometry =>
   mergeGeometries([
     tinted(new THREE.CylinderGeometry(1, 1, 2, SIDES, 1, true).rotateX(Math.PI / 2), hex(bark)),
@@ -26,7 +25,6 @@ const log = (bark: string): THREE.BufferGeometry =>
       ),
     ),
   ]);
-/** Everything of one kind that lies about or is on its way, in one draw. */
 export const pile = (scene: THREE.Scene, row: Load) => {
   const first = new THREE.Color(row.tones[0]),
     tones = row.tones.map((t) => {
@@ -46,7 +44,6 @@ export const pile = (scene: THREE.Scene, row: Load) => {
   scene.add(all);
   return {
     all,
-    /** Draws them; without `fresh` only their places are new. */
     draws: (list: readonly { place: THREE.Matrix4; tone: number }[], fresh: boolean): void => {
       all.count = list.length;
       all.visible = list.length > 0;

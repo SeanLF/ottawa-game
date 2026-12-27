@@ -20,7 +20,6 @@ const GRID = 2,
   MOST = 7,
   APART = 40,
   SUBJECT: Record<string, string> = { school: "paint-pencils", playground: "paint-fish", market: "paint-tulips" };
-/** From one kerb to the other through this point, or null when it is no plain way here. */
 const across = (
   stone: Paving["stone"],
   x: number,
@@ -38,7 +37,6 @@ const across = (
     mid = (ends[0] - ends[1]) / 2;
   return stone(x, y) > 0 && wide >= LEAST && wide <= MOST ? { x: x + c * mid, y: y + s * mid, wide } : null;
 };
-/** What the neighbours painted to stay: a crossing where the way passes a school, a playground or the market, and a bench beside it. The same in every season and after every rain. */
 export const fixturesIn = (
   i: number,
   j: number,

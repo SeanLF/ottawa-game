@@ -19,7 +19,6 @@ export const { pictures } = z
     ),
   })
   .parse(raw);
-/** How far before the wall the canvas is, from how far he reads its plate, and how far beside the middle of his view it may hang, in radians. */
 const OUT = 0.056,
   READS = 9,
   ASIDE = 0.2;
@@ -27,15 +26,13 @@ const bare = Object.assign(new THREE.DataTexture(new Uint8Array([255, 255, 255, 
   colorSpace: THREE.SRGBColorSpace,
   needsUpdate: true,
 });
-/** What is painted, in the frame of the hall: each picture comes from its own file, and until it is there the canvas is bare. */
 export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.Group => {
   const all = new THREE.Group(),
-    /** It reads a picture beside the page. An image element is read in the middle of a frame. */ loader =
-      new THREE.ImageBitmapLoader().setOptions({
-        imageOrientation: "flipY",
-        premultiplyAlpha: "none",
-        colorSpaceConversion: "none",
-      });
+    loader = new THREE.ImageBitmapLoader().setOptions({
+      imageOrientation: "flipY",
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    });
   for (const t of things) {
     if (!t.picture) continue;
     const high = t.size[1] ?? 3,
@@ -68,7 +65,6 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
   }
   return all;
 };
-/** The picture he looks at, from its front and near enough to read what is under it. */
 export const looked = (things: readonly Laid[], him: { x: number; y: number; look: number }): Laid | null => {
   let best: Laid | null = null,
     least = ASIDE;

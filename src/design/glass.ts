@@ -21,7 +21,6 @@ export const glass = (): THREE.MeshStandardMaterial =>
   totalEmissiveRadiance = room * 0.8 * (1.0 - fres) + skyIn(normalize(mirror), one * 97.0) * fres * 0.85; }`,
     },
   );
-/** A shop front you look through: only what the sky puts on the pane is drawn, the shop behind it stays visible. */
 export const clear = (): THREE.MeshStandardMaterial =>
   patch(
     new THREE.MeshStandardMaterial({

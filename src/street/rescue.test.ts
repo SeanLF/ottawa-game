@@ -32,7 +32,6 @@ test("one is enough for a place, two are out at most, and the next takes a while
   assert.equal(calledFor([need("a", 30, 0)], [], HIM, { hurt: 99 - rescue.again + 1 }, 99), null);
   assert.equal(calledFor([need("a", 30, 0)], [], HIM, { fire: 98 }, 99)?.of.name, "a");
 });
-/** A main street from west to east in three pieces, a side street that comes from the north into its first corner, and one with a single direction that leads away to the south. */
 const road = (ends: [number, number], at: number[], lanes: [number, number] = [1, 1], rank = 1) => ({
   ends,
   at,

@@ -3,7 +3,6 @@ import { all, named, open, type Style, stands } from "../events/on.ts";
 import { away, stand } from "./ear.ts";
 import { carried } from "./mix.ts";
 
-/** Music that is played at a place: metres within which it is as loud as it gets, and from which on nobody hears it. */
 export interface Stage {
   id: string;
   at: number[];
@@ -12,12 +11,10 @@ export interface Stage {
   songs: string[];
 }
 export const stages: readonly Stage[] = rows;
-/** What is left of a stage's music so far away. */
 export const share = (far: number, { full, reach }: Pick<Stage, "full" | "reach">): number => {
   const k = 1 - Math.max(0, Math.min(1, (far - full) / (reach - full)));
   return k * k;
 };
-/** The stage he hears best, while its event is open. */
 export const nearest = (
   x: number,
   y: number,
@@ -36,16 +33,13 @@ export const nearest = (
   }
   return best;
 };
-/** His own music gives way to what is played beside him. It comes back only a little further off than it went, or it would come and go with every step. */
 export const yields = (was: boolean, k: number): boolean => k > (was ? 0.06 : 0.14);
 const others = new Map<string, number>();
 let own = 0,
   hushed = false;
-/** Others who play in the street say here how much of them he hears. */
 export const plays = (id: string, k: number): void => {
   others.set(id, k);
 };
-/** Whether his radio and his songs are silent now, because a band is close. */
 export const live = (): boolean => {
   hushed = yields(hushed, Math.max(own, ...others.values()));
   return hushed;
@@ -53,8 +47,7 @@ export const live = (): boolean => {
 const LOUD = 0.9,
   SLIDES = 0.35,
   NEXT = 2.5,
-  /** Metres in which the sound goes from one ear to both. */ WIDE = 6;
-/** Lets the stage near him play, one song after the other. Each of its songs begins where the evening is by now, so that whoever comes back does not hear the same bars again. */
+  WIDE = 6;
 export const stagehand = () => {
   let now: { id: string; ends: () => void } | null = null,
     busy = false,

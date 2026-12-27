@@ -65,7 +65,7 @@ def stack(parts, outline, low=None):
     tops = [top(p) for p in parts]
     if low and bare.area > RULES["bare"] * outline.area:
         shapes.append(bare)
-        tops.append(min(low, max(tops)))  # what no part covers is as high as the scan's lowest level
+        tops.append(min(low, max(tops)))
     high = levels(tops, [max(q.area, 0.1) for q in shapes])
     steps = sorted(set(high.tolist()))
     layers = [([outline], 0.0, steps[0])]

@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-/** A place to sit in the space of its own thing: the middle of the seat, the way he looks as `dx`, `dz`, and how good it is. */
 export interface Spot {
   x: number;
   y: number;
@@ -41,7 +40,6 @@ const DOWN = new THREE.Vector3(0, -1, 0),
   ];
 const SQUARE = Math.cos(0.4),
   SIDE = 0.8;
-/** Things are built square, so nobody looks a little askew, and at the end of a bench he looks as the one beside him does. */
 const squared = (all: Spot[]): Spot[] => {
   const straight = all.map(
     (s): Spot =>
@@ -64,7 +62,6 @@ const squared = (all: Spot[]): Spot[] => {
         : [s];
   });
 };
-/** Finds where one can sit on a shape that stands on y = 0: a flat place at the height of a knee with room for the legs before it, or legs under a table when the thing has one. */
 export const spotsOf = (shape: THREE.BufferGeometry, tables = false): Spot[] => {
   const mesh = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),
     ray = new THREE.Raycaster(),
@@ -138,13 +135,11 @@ export const spotsOf = (shape: THREE.BufferGeometry, tables = false): Spot[] => 
             Math.min(1, side) * 0.5 +
             (Math.abs(dx) < 0.01 || Math.abs(dz) < 0.01 ? 0.8 : 0),
           elbows = [-0.17, 0.17].filter((w) => Math.abs(top(x - dz * w, z + dx * w) - y) < FLAT).length;
-        /** Half on the seat and half on its arm rest is no place. */
         if (elbows < 2) continue;
         if (!best || worth > best.worth) best = { x, y, z, dx, dz, worth };
       }
       if (best) found.push(best);
     }
-  /** He sits with the edge of the seat under his thighs, however deep it is. */
   const settled = (s: Spot): Spot => {
     const reach = (sign: number): number => {
         let d = 0;

@@ -1,9 +1,7 @@
-/** Who walks among others picks the speed nearest to the one he wants with which he meets nobody for the next seconds: optimal reciprocal collision avoidance (van den Berg, Guy, Lin and Manocha), after the RVO2 library, Apache 2.0. It knows circles only, and no map. */
 const MOST = 32,
   EPS = 1e-5,
-  /** How long it takes to get out of somebody one stands in, in seconds. */ LEAVES = 0.4,
-  /** Everybody keeps a little to the right of his way: two who want exactly opposite things would stand before each other for good. */ KEEPS =
-    Math.cos(0.06),
+  LEAVES = 0.4,
+  KEEPS = Math.cos(0.06),
   RIGHT = Math.sin(0.06);
 export const orca = () => {
   const px = new Float64Array(MOST),
@@ -21,7 +19,6 @@ export const orca = () => {
     y = 0,
     vx = 0,
     vy = 0;
-  /** The point on line `k` nearest to the wish, inside the circle of the top speed and right of nothing before it. */
   const along = (
     lx: Float64Array,
     ly: Float64Array,
@@ -60,7 +57,6 @@ export const orca = () => {
     out.y = ly[k] + t * uy[k];
     return true;
   };
-  /** The first line that cannot be kept, or how many there are. */
   const within = (
     lx: Float64Array,
     ly: Float64Array,
@@ -89,7 +85,6 @@ export const orca = () => {
     return many;
   };
   return {
-    /** Somebody at a place with the speed he has. */
     begin: (atX: number, atY: number, hasX: number, hasY: number): void => {
       n = firm = 0;
       x = atX;
@@ -97,7 +92,6 @@ export const orca = () => {
       vx = hasX;
       vy = hasY;
     },
-    /** A circle he must not enter within `soon` seconds: `room` between the middles, and the `share` of the way that is his to give, 1 for what gives none. What is `hard` comes first and holds also in a crush. */
     near: (
       ox: number,
       oy: number,
@@ -148,7 +142,6 @@ export const orca = () => {
       n += 1;
       if (hard) firm = n;
     },
-    /** The speed to take for the one he wants. In a crush it is the one that comes least near to anybody. The answer is used again by the next call. */
     solve: (wantX: number, wantY: number, top: number): { x: number; y: number } => {
       const first = n
         ? within(px, py, dx, dy, n, top, wantX * KEEPS + wantY * RIGHT, wantY * KEEPS - wantX * RIGHT, false)

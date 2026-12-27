@@ -17,7 +17,6 @@ const roof = (s: Sink, f: Frame, u0: number, u1: number, high: number, low: numb
     tone,
     true,
   );
-/** One face of a house as it looks from more than about 250 metres: its walls, one pane for each bay, and flat pieces for what stands out by half a metre. No reveals, sills, bays or cornices with a profile. */
 export const afar = (s: Sink, f: Frame, face: Face, at: Stand) => {
   const { u0, u1, ground: g, seed } = at,
     wall = dyed(face.wall.tone, face.wall.made),

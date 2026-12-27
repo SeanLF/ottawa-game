@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { begins, type Match, next, pulls, TUG } from "./match.ts";
 
 const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-/** Plays one round, he taps so many times a second. */
 const round = (seed: number, side: 1 | -1 | 0, taps: number): { m: Match; t: number } => {
   const chance = lots(seed * 7919 + 3),
     m = begins(chance);

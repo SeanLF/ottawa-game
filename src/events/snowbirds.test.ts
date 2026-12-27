@@ -10,7 +10,6 @@ const STEP = 0.25,
   times = Array.from({ length: LASTS / STEP }, (_, k) => k * STEP),
   nine = [...Array(PLANES).keys()],
   flown = times.map((t) => nine.map((p) => placeOf(p, t)));
-/** Over the sea; the Peace Tower ends 92 m higher. */
 const STREET = 80,
   LOW = 150;
 test("the Snowbirds stay over 150 m and never touch each other", () => {

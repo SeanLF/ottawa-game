@@ -8,7 +8,6 @@ export interface Sharp {
   barred: number;
   tries: number;
 }
-/** How sharp a screen in the hand may get and how blurred it may become, in pixels per point. It is counted in pixels of the whole picture: a phone has few points, so it can draw each of them finely, and a tablet has to save memory. */
 const PICTURE = { least: 6e5, most: 2.2e6 };
 export const held = (wide: number, high: number, screen: number): { low: number; most: number } => {
   const at = (pixels: number): number => Math.floor(Math.sqrt(pixels / (wide * high)) / STEP) * STEP,

@@ -78,7 +78,6 @@ const small = (from: HTMLCanvasElement): string => {
   );
   return to.toDataURL("image/jpeg", FINE);
 };
-/** The game he is in. On the first page the city is not there to ask, so what was kept on leaving it says how it looked. */
 const current = (me: Save["me"]): Save => {
   const { game, tip, from } = shelf.branch,
     had = sight ? undefined : shelf.all.find((s) => s.id === tip);
@@ -104,14 +103,12 @@ const currentTip = (): readonly Save[] => {
   const now = active();
   return now ? added(shelf.all, now) : shelf.all;
 };
-/** The page starts again with what lies in the store now. */
 const again = (title = false): void => {
   left.now = true;
   if (title) sessionStorage.setItem(TITLE, "1");
   else sessionStorage.removeItem(TITLE);
   location.reload();
 };
-/** The frames go on until the page is gone, and some of them write: from here on the store that lasts takes nothing. */
 const shut = (): void => {
   left.now = true;
   const { setItem, removeItem } = Storage.prototype;
@@ -152,7 +149,6 @@ const fresh = (plus: boolean): void => {
     begun(store, plus),
   );
 };
-/** His saved games, in this browser. */
 export const saves = {
   current,
   bring: (game: Game, backup: Save): void => {
@@ -189,7 +185,6 @@ export const saves = {
       ears.delete(f);
     };
   },
-  /** The city says how it looks from where he stands. */
   sees: (s: Sight): void => {
     sight = s;
   },
@@ -205,7 +200,6 @@ export const saves = {
   },
   rename: (id: string, name: string): boolean =>
     write({ ...shelf, games: shelf.games.map((g) => (g.id === id ? { ...g, name: name.trim().slice(0, NAME) } : g)) }),
-  /** The game he is in is kept first, so that a wrong choice costs nothing. */
   load: (one: Save): void => {
     const branch = branched(one, newId()),
       all = one.auto && branch.tip === shelf.branch.tip ? shelf.all : currentTip();
@@ -214,11 +208,9 @@ export const saves = {
   },
   fresh: (): void => fresh(false),
   plus: (): void => fresh(true),
-  /** Trouble begins: this is where he can go back to. */
   marks: (): void => {
     if (sight) before = current(sight.me);
   },
-  /** After his death. Whatever he chooses, the moment before the trouble stays among his games. */
   ends: (how: Ending): void => {
     const to = before,
       all = to ? memorial(shelf.all, to) : shelf.all;
@@ -239,7 +231,6 @@ export const saves = {
       store.removeItem("discovered");
     });
   },
-  /** Out of the city and to the first page, which costs the computer next to nothing. */
   quit: (): void => {
     if (!sight || !write({ ...shelf, all: currentTip() })) return;
     sessionStorage.setItem("me", JSON.stringify(sight.me));

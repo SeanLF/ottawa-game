@@ -11,7 +11,7 @@ import type { Swing } from "./blades.ts";
 import { endsOf, gleams } from "./edge.ts";
 
 interface Table {
-  bones: string[] /** The rows of the bones that the swing moves; the rest walks. */;
+  bones: string[];
   upper: number[];
   hips: [number, number, number];
   eye: [number, number, number];
@@ -21,18 +21,14 @@ interface Table {
   mounts: [number, number, number, number, number, number, number][];
 }
 const UPWARD = new THREE.Vector3(0, 1, 0),
-  /** How far a lance dips, in radians, and how far a thrust carries it, in metres. */ DIPS = 0.17,
+  DIPS = 0.17,
   THRUSTS = 0.5,
-  /** How steep it stands at a walk, in radians. */ STANDS = 1.4;
+  STANDS = 1.4;
 const NAME = "me-swings-2",
   ONLY: Act = [0, 1, 0, 0],
   ARMS = /^(lowerarm|hand)/,
   SOFT = 0.1,
-  /** For his own eyes the hands come up into the picture, and a little forward. */ LIFTS = new THREE.Vector3(
-    0,
-    0.2,
-    0.06,
-  ),
+  LIFTS = new THREE.Vector3(0, 0.2, 0.06),
   none = new THREE.Vector3(),
   DAY = new THREE.Color(1, 1, 1),
   NIGHT = new THREE.Color(0.34, 0.5, 0.78);
@@ -43,13 +39,12 @@ const get = async (file: string): Promise<Response> => {
 };
 const floats = (half: ArrayBuffer): Float32Array =>
   Float32Array.from(new Uint16Array(half), (v) => THREE.DataUtils.fromHalfFloat(v));
-/** His body with something in his hands: his legs walk, and above the hips he holds it ready or swings it. `row` is the picture of the recorded swing, and may lie between two. */
 export const body = async (
   scene: THREE.Scene,
   shape: THREE.BufferGeometry,
   look: THREE.Material,
   fists: readonly [left: number, right: number],
-  /** On a ride: how far he thrusts it now, and how far it stands upright, both 0 to 1; else null. */ low: () => {
+  low: () => {
     thrust: number;
     stands: number;
   } | null = () => null,
@@ -95,7 +90,6 @@ export const body = async (
     return { cells, floor, figure: one, hips: hips.clone() };
   };
   const lower = table.bones.flatMap((_, k) => (table.upper.includes(k) ? [] : [k]));
-  /** Before his own eyes his legs are not drawn, but they stand at rest: the arms of another body are found from the hips. */
   const stands = (cells: Uint16Array): void => {
     const set = new THREE.Matrix4().makeTranslation(hips.clone().sub(at.fromArray(frame.rest))).elements;
     for (const bone of lower)
@@ -117,7 +111,6 @@ export const body = async (
   ];
   shade.visible = false;
   const shines = gleams(skin.material, endsOf(shape, 1));
-  /** Only his arms: everything whose corners hang on an arm. The coat of the season brings another shape, so this is asked for each time. */
   const arms = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(),
     cut = new WeakSet<THREE.BufferGeometry>(),
     limbs = new Set(table.bones.flatMap((n, k) => (ARMS.test(n) ? [k] : [])));
@@ -183,7 +176,6 @@ export const body = async (
     over = new THREE.Vector3(),
     across = new THREE.Vector3(),
     base = new THREE.Matrix4();
-  /** The hand stays where it is, and what it holds points where he looks and a little down, further ahead in a thrust; at a walk it stands upright. */
   const levels = (into: THREE.Matrix4): void => {
     const held = low();
     if (held === null) return;
@@ -201,7 +193,6 @@ export const body = async (
     into.matrix.multiplyMatrices(whole.matrixWorld, mounts(from));
     levels(into.matrix);
   };
-  /** The legs of a row of his walk, between two of them, and a second one that it goes over into. */
   const legs = (a: Act, x: number, b: Act, y: number, k: number): void => {
     const parts = (
       [
@@ -228,7 +219,6 @@ export const body = async (
       ) as [number, number, number]),
     );
   };
-  /** In a jump his legs and hips are those of the jump, and his arms stay on what he holds. */
   const leaps = ({ cells, hips: at }: Jumped): void => {
     for (const bone of lower)
       for (let q = 0; q < 12; q += 1) far.cells[bone * 12 + q] = THREE.DataUtils.toHalfFloat(cells[bone * 12 + q]);
@@ -246,7 +236,7 @@ export const body = async (
       },
     },
     floor: far.floor,
-    /** On a ride his eyes go back to the road between two blows. */ aims: () => hands.mount === null || busy,
+    aims: () => hands.mount === null || busy,
     swings: true,
     rides: (whole, cells, feel) => {
       whole.updateWorldMatrix(true, false);
@@ -277,7 +267,6 @@ export const body = async (
     hold,
     table,
     all: [far.figure.whole, near.figure.whole, held.far, held.near],
-    /** The picture he stands in now. Where the swing begins somewhere else, both are mixed for a moment. */
     pose: (now: number, dt: number, jumps: boolean, swings: boolean): void => {
       busy = swings;
       if (jumps) {
@@ -287,7 +276,6 @@ export const body = async (
       mixed = Math.min(1, mixed + dt / SOFT);
       row = now;
     },
-    /** What he sees of it himself: his arms from the place of his eyes. */
     first: (camera: THREE.Camera, on: boolean, step: number, go: number): void => {
       near.figure.whole.visible = held.near.visible = on;
       if (!on) return;
@@ -309,7 +297,6 @@ export const body = async (
       holds(whole, near.hips, held.near);
       shines(held.near.matrix);
     },
-    /** Where the thick end is now, for what flies off it. */
     tip: (into: THREE.Vector3): THREE.Vector3 =>
       into.set(0, 0.72, 0).applyMatrix4((held.near.visible ? held.near : held.far).matrix),
     stow: (): void => {

@@ -4,7 +4,6 @@ import { CELL, opaque } from "../core/core";
 import type { Net, Strip } from "./net";
 import { FAR, inked, relaid } from "./roadbed";
 
-/** The two pictures through which src/city/look.ts knows the roads of a block. */
 export interface Roads {
   drive: { value: THREE.Texture };
   pave: { value: THREE.Texture };
@@ -14,7 +13,6 @@ const ZERO = 0.50196,
   WIDEST = 12;
 const coded = (metres: number, range: number): number =>
   Math.max(0, Math.min(255, Math.round((metres / range + ZERO) * 255)));
-/** The strips that reach into each block. */
 const byBlock = (strips: readonly Strip[]): Map<string, Strip[]> => {
   const out = new Map<string, Strip[]>(),
     room = WIDEST - FAR;
@@ -36,7 +34,6 @@ const byBlock = (strips: readonly Strip[]): Map<string, Strip[]> => {
       }
   return out;
 };
-/** Lays the streets of 1893 into the ground pictures of the blocks where they differ from today's, and gives today's back. */
 export const beds = ({ kept, gone, lost }: Net) => {
   const [stay, left, back] = [kept, gone, lost].map(byBlock),
     laid = new Map<Block, (Roads & { was: [THREE.Texture, THREE.Texture] }) | null>();

@@ -20,7 +20,7 @@ export interface Put {
   w: number;
   d: number;
   size?: number;
-  month?: number /** It hangs on the wall, over what stands there: nobody walks into it and it throws no shadow on the floor. */;
+  month?: number;
   hangs?: boolean;
 }
 
@@ -52,10 +52,9 @@ const SERVED = { counter_hot: 1, counter_till: 1 },
   ROOMY = 250,
   KITCHEN = 6,
   WIDEST = 3.6,
-  /** Nothing stands on a walkway that runs so close along the eating hall. */ LANE = 2.6,
+  LANE = 2.6,
   LIKE: Record<string, string> = { ticket: "service", information: "service", music: "home", "": "beauty" };
 
-/** What stands in a shop. `gates`: the doors to the street that open into it. Pauses often, because a department store takes long. */
 export const fillOf = function* (
   r: Room,
   z: number,

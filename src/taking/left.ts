@@ -2,11 +2,10 @@ import { z } from "zod";
 import raw from "./left.json" with { type: "json" };
 
 const row = z.strictObject({
-  /** Metres from him, and seconds since he got off, before it may go. */ far: z.number().positive(),
+  far: z.number().positive(),
   after: z.number().positive(),
-  /** More than these do not stand about. */ most: z.number().int().positive(),
+  most: z.number().int().positive(),
 });
-/** What stands about because of him: what he took and left, what somebody fell off, and his own car, which stays for good. */
 export const table = z
   .strictObject({
     sorts: z.strictObject({ took: row, lies: row, own: z.null() }),
@@ -15,7 +14,7 @@ export const table = z
       ahead: z.number(),
       aside: z.number(),
       waits: z.number(),
-      /** Seconds that others stood behind it until somebody calls a tow truck. */ tow: z.number(),
+      tow: z.number(),
     }),
   })
   .parse(raw);
@@ -36,7 +35,6 @@ export interface Stay {
   thing: Spot;
 }
 const off = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
-/** Does he have it in view, or is it so near that he would notice? */
 export const inView = (me: Eye, o: Spot, { close, far, high } = table.sight): boolean => {
   const d = off(me, o);
   return (
@@ -44,7 +42,6 @@ export const inView = (me: Eye, o: Spot, { close, far, high } = table.sight): bo
     (d < far && (me.lift >= high || (o.x - me.x) * Math.cos(me.look) + (o.y - me.y) * Math.sin(me.look) > d * 0.3))
   );
 };
-/** What may be cleared away now: far, long ago and out of view; when too many stand about, the oldest that he does not see. */
 export const mayGo = <T extends Stay>(all: readonly T[], me: Eye, t: number): T[] =>
   (Object.keys(table.sorts) as Sort[]).flatMap((sort) => {
     const rule = table.sorts[sort];
@@ -60,7 +57,6 @@ interface Waits extends Spot {
   wait: number;
   stuck?: boolean;
 }
-/** Who stands behind it in its lane and cannot go on. */
 export const behindIt = <T extends Waits>(o: Spot, all: readonly T[], { ahead, aside, waits } = table.blocks): T[] =>
   all.filter((r) => {
     const x = o.x - r.x,

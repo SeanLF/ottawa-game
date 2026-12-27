@@ -89,27 +89,23 @@ export interface Block {
   look: string;
   roof?: Roof | null;
   fronts: NonNullable<Fronted["fronts"]>;
-  /** The houses that src/houses draws in Today. */ lots: Lot[] /** For each house: does it make room for older ones in the 1890s? */;
+  lots: Lot[];
   modern: readonly boolean[];
-  signs: Sign[] /** Shops in a house whose model has no room for their boards: nothing of them is drawn. */;
-  silent: Sign[] /** Names over doors that are no shops. */;
+  signs: Sign[];
+  silent: Sign[];
   titles: Sign[];
   sign: THREE.Mesh | null;
   low: THREE.Mesh | null;
   cap: THREE.Mesh | null;
-  maps: THREE.Texture[] /** Files, which the browser keeps outside the page. */;
+  maps: THREE.Texture[];
   pictures: { mask: Blob; drive: Blob; pave: Blob | null };
   gone?: boolean;
-  dug?: THREE.BufferAttribute | null /** It was shown before its air photo came, so that one fades in. */;
-  plain?: boolean /** The same block in the 1890s, while he is there. */;
+  dug?: THREE.BufferAttribute | null;
+  plain?: boolean;
   older: Older | null;
 }
-/** A block as it was in the 1890s. Its posts are only those that are not there today. */
 export type Older = Block & {
-  /** Is a tree of today not there? */ felled: (
-    x: number,
-    y: number,
-  ) => boolean /** The nearest spots of its fences and piles. */;
+  felled: (x: number, y: number) => boolean;
   fenced: (x: number, y: number, room: number) => Post[];
 };
 export const SHARED: ReadonlySet<string> = new Set([
@@ -171,21 +167,19 @@ export const aerial = (tile: Pick<Block, "i" | "j" | "air" | "haveAir" | "fine" 
 };
 const FINE = 255 / 32,
   COARSE = 255 / 16;
-/** Added to the kind of a house that src/houses or a model from src/parts draws in Today: its plain walls stand in Solarpunk only. core.ts knows the same number. */
 const DREAMT = 4;
-/** Added to the kind of a house that is not there in the 1890s. core.ts knows this number too. */
 const LATER = 8;
 interface Ways {
   scene: THREE.Scene;
   read: (lot: Lot) => boolean;
   marks: {
     own: ReadonlySet<number>;
-    today: ReadonlySet<number> /** Buildings that carry no shop signs, such as churches. */;
+    today: ReadonlySet<number>;
     bare: ReadonlySet<number>;
     thin: (trees: Float32Array, sort: Float32Array) => [Float32Array, Float32Array];
   };
   kinds: Record<string, number>;
-  books: Buildings /** The block that stands at a place now. */;
+  books: Buildings;
   at: (i: number, j: number) => Pick<Block, "air" | "haveAir"> | undefined;
 }
 let mainWays: Lane[] | null = null;
@@ -197,7 +191,6 @@ const mainRoads = async (): Promise<Lane[]> => {
 const bytes = (code: string) => Uint8Array.fromBase64(code);
 export const maskOf = async ({ pictures }: Pick<Block, "pictures">, which: "mask" | "drive"): Promise<Blob> =>
   pictures[which];
-/* What a block keeps for later is made out here: a function made inside `raise` would keep everything else that `raise` ever held, 0.2 MB a block. */
 type Whose = (own: number) => boolean;
 type Kept = (rows: Float32Array, by: number, whose: number) => Float32Array;
 const skipIn =
@@ -248,7 +241,6 @@ const edged = (tile: Block, today: Float32Array, keep: Kept): void => {
       tile.older ? tile.older.edges : me.dream && tile.roof ? (dreamt ??= keep(tile.roof.edges, 8, 7)) : today,
   });
 };
-/** How long each step of a block took, added up over all blocks of this visit, in ms: tools/phone.py reads it from the page of a phone on a cable. */
 const spent: Record<string, number> = { blocks: 0 };
 const laps = () => {
   let at = performance.now();
@@ -566,7 +558,6 @@ export const raise = async (
     }
     group.add(built(h));
   }
-  // Slabs use the very same corrected vertices as the earth and walking grid.
   const plaza: number[] = [];
   for (let k = 0; k < gi.length; k += 3)
     if (gi.slice(k, k + 3).every((v) => laidAt(ga[v * 3], -ga[v * 3 + 2], world.get().style)?.paved))
@@ -713,7 +704,7 @@ export const tend = (
   else if (!tile.fine && (far < limits.airNear || airAhead)) aerial(tile, Math.min(512, best));
   if (tile.haveAir.value) tile.haveAir.value = Math.min(1, tile.haveAir.value + STEP);
   const old = past(tile.i * CELL + HALF, tile.j * CELL + HALF);
-  const fine = far < 230 ? (!old && tile.dug) || LEVELS[0] : LEVELS[far < 460 ? 1 : 2]; // the ground of the 1890s has no holes for tunnels and stairs
+  const fine = far < 230 ? (!old && tile.dug) || LEVELS[0] : LEVELS[far < 460 ? 1 : 2];
   if (tile.land.geometry.index !== fine) tile.land.geometry.setIndex(fine);
   showPlants(tile, far);
   signs(tile, me.x, me.y, covers, fronts, !old);

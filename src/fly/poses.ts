@@ -5,7 +5,6 @@ import { bodyOf, half, keptOf } from "../people/body.ts";
 import { cell, rig } from "../people/pose.ts";
 import { STICK } from "./stick.ts";
 
-/** Bakes how he sits on the broom: `node src/fly/poses.ts <folk folder>`. The numbers are metres in his own frame: x to his left, y up, z ahead. */
 const [folk] = process.argv.slice(2),
   TAKE = 1,
   NAME = `me-fly-${TAKE}`,

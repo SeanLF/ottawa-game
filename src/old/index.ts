@@ -72,7 +72,6 @@ const rail = patch(
   "",
   {},
 );
-/** A wire is thinner than a pixel from ten metres on, so its line fades instead of growing. */
 const wire = patch(
   new THREE.LineBasicMaterial({ color: 0x100e0c, transparent: true, depthWrite: false }),
   "old-wire",
@@ -82,7 +81,6 @@ const wire = patch(
   { color_fragment: "diffuseColor.a = min(1.0, 13.0 / vFar);" },
 );
 
-/** The light round a flame, a disc that faces him. From afar it keeps a size that can be seen. */
 const halo = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
@@ -92,7 +90,6 @@ const halo = new THREE.ShaderMaterial({
   fragmentShader:
     "uniform float uNight; uniform vec3 hue; varying vec2 p; varying float weak; void main() { float r = max(0.0, 1.0 - length(p)); gl_FragColor = vec4((hue * r * r * 0.34 + vec3(1.0, 0.80, 0.52) * pow(r, 9.0) * 1.5) * uNight * weak, 1.0); }",
 });
-/** The light of a lamp lies on the floor, also where that is a slope. Beyond a parapet the floor ends, so a side that drops away does not count. */
 const poolOn = (height: (x: number, y: number) => number | null, x: number, y: number, z: number): THREE.Matrix4 => {
   const lean = (ux: number, uy: number) => {
     const all = [5, -5].flatMap((s) => {
@@ -108,7 +105,6 @@ const poolOn = (height: (x: number, y: number) => number | null, x: number, y: n
   m.elements[9] = -lean(0, 1) * wide;
   return m.setPosition(x, z + 0.07, -y);
 };
-/** What stands on the streets of the old city: gas lamps, the rails of the trams, and the poles and wires of the electric ones. It is made block by block when he is there, and taken away when he leaves. */
 export const old = (
   scene: THREE.Scene,
   blocks: ReadonlyMap<string, Block>,
@@ -162,7 +158,6 @@ export const old = (
   group.add(glow, shine);
   group.visible = false;
   scene.add(group);
-  /** Poles and wires whose span begins in this block. Null while the ground of the next one is not there yet. */
   const strung = (key: string): Laid | null => {
     const out: Laid = { tall: [], short: [], wires: [] },
       hooks = pins(look.poles.tall);
@@ -323,14 +318,12 @@ export const old = (
     }
     for (const mesh of [lamps, glow, tall, short]) mesh.instanceMatrix.needsUpdate = true;
   };
-  /** Blocks whose neighbour is not there yet, and when to ask again. */
   const waits = new Map<string, number>(),
     wood = lumber(scene),
     port = harbour(scene);
   let due = 0;
   return {
     group,
-    /** Every frame. Looks round only a few times a second and makes at most one block each time. */
     step: (now: number, night: number): void => {
       group.visible = past() || oldWave();
       wood.step(now);

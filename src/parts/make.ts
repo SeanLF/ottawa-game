@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Buildings out of their mapped parts: node src/parts/make.ts /full/path/grow. Reads grow/cache/parts/parts.json (grow/parts.py), writes grow/page/models/kit/parts<version>-<file>-near.glb and -far.glb, and the rows of all of them to kit/parts-<version>.json. They do not stand in models/index.json, because the block builder reads that one. A look can carry the number of its window kind ("storeys:3"). cities says where the model stands; without a city the row waits. Give looks.json a new version with every new look: a page with older code keeps its own list then. */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -81,7 +80,6 @@ import { watchmen } from "./watchmen.ts";
 import { covers, edges, wallsOf } from "./shape.ts";
 import { sheet, unit } from "./sheet.ts";
 
-/** The page of the lead reads the files of its own version, so those are never written again: a new model needs a new number in looks.json. */
 const live = `${process.argv[2]}/../web/src/parts/looks.json`;
 if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version)
   throw new Error(`version ${table.version} is on the live page; raise it in looks.json first`);
@@ -101,7 +99,6 @@ const sizeOf = (ring) =>
     }, 0),
   ) / 2;
 const middle = (ring) => ring.reduce((s, p) => [s[0] + p[0] / ring.length, s[1] + p[1] / ring.length], [0, 0]);
-/** Dark perforated sun shades of the glass fronts. */
 const SHADE = [0.16, 0.165, 0.17];
 const shaded = (s, part, { levels, out = 1.1, least = 3.6 }) =>
   part.ring.forEach((a, k) => {
@@ -514,13 +511,11 @@ const build = async (row, detail) => {
     },
   };
 };
-/** How many rows of windows the table gives this body; none where the storeys would come out too low or too high. */
 const storeys = ({ floors, parts: [main] }, { eaves }) => {
   const n = Math.max(1, Math.round((floors * eaves) / main.eaves)),
     each = eaves / n;
   return each > 2.7 && each < 6.6 ? n : 0;
 };
-/** A wall of an old landmark: windows up to its eaves, a gable of plain stone with one great window, piers and a moulding. */
 const older = (s, w, p, row, detail) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     gable = Math.abs(w.a[2] - w.b[2]) > 0.05,
@@ -563,7 +558,6 @@ const older = (s, w, p, row, detail) => {
     });
   if (detail && row.crown && !gable) battlements(s, w, CROWN, row.kit.plain, row.kit.trim);
 };
-/** Writes one model. A heap is [name, triangles, where it stands]; one without a name stands round its own middle. */
 const save = async (path, heaps) => {
   const doc = new Document().setLogger(new Logger(Logger.Verbosity.ERROR)),
     buffer = doc.createBuffer(),
@@ -610,7 +604,6 @@ const save = async (path, heaps) => {
   return `${count} triangles, ${Math.round(statSync(path).size / 1000)} kB`;
 };
 const rows = [];
-/** The wall of an old landmark that looks at its street: middle, direction, length, height and the name of the house. */
 const frontOf = ({ name, turn, parts: [{ ring, eaves }] }) => {
   const face = turn - 90,
     t = (face * Math.PI) / 180,
@@ -642,7 +635,6 @@ const onMap = (ring, frame = FRAME) =>
       .slice(0, 2)
       .map((v) => +v.toFixed(2)),
   );
-/** A work of art at its place on Kiweki Point or round the Gallery, with free ground of so many metres round it. */
 const work = (name, by, file, r, draw) => ({
   name,
   by,

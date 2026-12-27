@@ -22,7 +22,6 @@ const REACH = 40,
   STEP = 0.1,
   COMES: readonly Force[] = Array.from({ length: 5 }, () => ({ foot: siege.pair, horse: 0 }));
 const NOTHING: ReturnType<Officers["step"]> = { seen: false, held: null, floored: false, arrows: [], hits: [] };
-/** He shot in a house and is still in it: the door the others wait at, what they say there, and the two who come in after him. */
 export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>) => {
   const all = new WeakMap<Folk, { made: Officers | null }>();
   let now: Siege | null = null,
@@ -40,7 +39,6 @@ export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>
       map = field(known.open, me.x, me.y, REACH, CELL, REACH * 3);
     return heads({ field: map, open: known.open }, x, y);
   };
-  /** In the doorway nearest to him that is not right beside him. */
   const enters = (on: number): { x: number; y: number; z: number; face: number } | null => {
     const s = now,
       t = uni.uT.value,
@@ -62,7 +60,6 @@ export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>
     last = t;
     return { x: ax + (bx - ax) * u, y: ay + (by - ay) * u, z: s.floor, face: Math.atan2(ay - by, ax - bx) };
   };
-  /** Only the first of them says it aloud. */
   const asks = (p: Person): void => {
     const t = uni.uT.value;
     if (t - asked < siege.after) return;
@@ -112,7 +109,6 @@ export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>
     panic.guarded(null);
   };
   return {
-    /** Where the others wait; null while he is in no such house. */
     door: (s: Siege | null): Post | null => {
       if (!s) {
         door = null;
@@ -123,7 +119,6 @@ export const raid = (site: Site, rules: Chase, sound: ReturnType<typeof whistle>
       const [x, y] = s.house.outside(s.house.nearest(door.at[0], door.at[1]), 0);
       return { x, y, out: Math.atan2(door.out[1], door.out[0]) };
     },
-    /** One of them speaks to him once when he comes near the door; without a joke when somebody was hurt. */
     speaks: (at: Post | null, s: Siege | null, hurt: boolean): void => {
       if (!at || !s || told === s.since || Math.hypot(at.x - me.x, at.y - me.y) > siege.calls) return;
       told = s.since;

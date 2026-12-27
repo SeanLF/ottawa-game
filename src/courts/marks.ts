@@ -51,7 +51,6 @@ const sheets: Record<Sport, (l: number, w: number) => Point[][]> = {
     ]),
   ],
 };
-/** The painted lines of a court, in metres from its middle, the first number along it. */
 export const marks = (sport: Sport, also?: string): Stroke[] => {
   const [l, w] = rules.sports[sport].size,
     own = sheets[sport](l / 2, w / 2).map((at): Stroke => ({ at, wide: rules.line }));

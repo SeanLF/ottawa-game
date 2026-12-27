@@ -10,7 +10,7 @@ export interface Clip {
   loop: boolean | number[];
 }
 export interface Wave {
-  wave: AudioBuffer /** Where it opens: a decoder may put a little silence in front. */;
+  wave: AudioBuffer;
   from: number;
 }
 const LEVEL = -18,
@@ -29,7 +29,6 @@ const clips = new Map<string, Clip>(
   ),
   waves = new Map<string, Wave | null>();
 let first: Promise<void> | null = null;
-/** He has pressed something: before that a page may not sound, so nothing is loaded for it either. */
 const begun = (): Promise<void> =>
   (first ??= new Promise((done) => {
     for (const e of ["keydown", "pointerdown"])
@@ -47,7 +46,6 @@ const opens = (wave: AudioBuffer): number => {
   for (let k = 0; k < last; k += 1) if (Math.abs(data[k]) > OPENS) return Math.max(0, k / wave.sampleRate - 0.002);
   return 0;
 };
-/** The loudness stands in the address, so that a clip recorded again is not taken from the copy that the browser kept. */
 const load = async ({ id, file, loudness }: Clip): Promise<void> => {
   if (waves.has(id)) return;
   waves.set(id, null);
@@ -67,12 +65,10 @@ export const bring = (ids: readonly string[]): void => {
       });
   }
 };
-/** Loads clips that will be needed soon, as soon as he has pressed something. */
 export const want = (ids: readonly string[]): void => {
   if (!silent())
     void begun().then(() => {
       bring(ids);
     });
 };
-/** What brings a clip to the one loudness they all share. */
 export const even = (loudness: number): number => 10 ** ((LEVEL - loudness) / 20);

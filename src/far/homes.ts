@@ -7,12 +7,11 @@ const MOST = 60000,
   EDGE = CELL * 0.71 + 40,
   SLACK = 0.14;
 interface Fewer {
-  /** Where the houses of each cell begin in the list. */ from: Uint32Array;
-  ids: Uint16Array /** The railways of 1893 come later than the first houses. */;
+  from: Uint32Array;
+  ids: Uint16Array;
   track: typeof bygone.track;
 }
 const early = new WeakMap<Piece, Fewer>();
-/** Does house `k` of a piece stand in the 1890s? */
 export const stayed = ({ x, y, table: t }: Piece, k: number): boolean => {
   const o = k * WORDS;
   return (
@@ -26,7 +25,6 @@ export const stayed = ({ x, y, table: t }: Piece, k: number): boolean => {
     )
   );
 };
-/** The houses of a piece that stand in the 1890s, cell by cell and largest first, as in the table. */
 const fewer = (p: Piece): Fewer => {
   const had = early.get(p);
   if (had?.track === bygone.track) return had;
@@ -40,7 +38,6 @@ const fewer = (p: Piece): Fewer => {
   early.set(p, made);
   return made;
 };
-/** All simple houses are one draw. Their shapes lie in one table on the chip; a short list names those that are in view and large enough to see. */
 export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.BufferGeometry) => {
   const table = new THREE.DataTexture(null, TABLE * 3, rows, THREE.RGBAIntegerFormat, THREE.UnsignedShortType),
     ids = new THREE.InstancedBufferAttribute(new Uint32Array(MOST), 1).setUsage(THREE.DynamicDrawUsage),
@@ -67,7 +64,6 @@ export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.B
     renderer.copyTextureToTexture(part, table, null, new THREE.Vector2(0, p.start));
     part.dispose();
   };
-  /** Names the houses anew. The view is taken a little wider than it is, so that this need not happen at every small turn. */
   const list = (
     all: Iterable<Piece>,
     x: number,

@@ -1,6 +1,5 @@
 import type { Piste } from "./lines.ts";
 
-/** A skier on a trail: metres from its first point, and whether the way goes with its points or against them. */
 export interface Run {
   trail: number;
   s: number;
@@ -38,7 +37,6 @@ export const placeOn = (net: Net, { trail, s, forth }: Run, aside = 0): { x: num
     face: Math.atan2(dy * way, dx * way),
   };
 };
-/** Goes on by some metres. Where a trail ends another one that begins there is taken, `pick` from 0 to 1 says which; where none does, the skier turns round. */
 export const onward = (net: Net, run: Run, by: number, pick: number): Run => {
   const s = run.s + (run.forth ? by : -by),
     long = longOf(net[run.trail]);
@@ -61,7 +59,6 @@ export const onward = (net: Net, run: Run, by: number, pick: number): Run => {
 };
 
 const HOURS = [8.5, 20.5];
-/** People roll on dry paths by day from May to October. */
 export const rolls = ({
   month,
   hour,

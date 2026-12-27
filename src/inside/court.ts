@@ -2,7 +2,6 @@ import type { Put } from "./furnish.ts";
 import table from "./court.json" with { type: "json" };
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
-/** One thing that stands in the eating hall: its middle, the way it looks, how wide it is and how deep. */
 interface Setting {
   id: string;
   x: number;
@@ -39,7 +38,7 @@ const {
   HANG = 2.16,
   DEEP = 5.6,
   TOUCH = 0.12,
-  /** Nothing stands alone: metres to at least three others. */ COMPANY = 4.2;
+  COMPANY = 4.2;
 const SERVES = new Set(["fast_food", "kitchen", "cafe", "restaurant", "food_court"]),
   WIDE: Record<string, number> = { counter_hot: 2.2, counter_till: 1.8 },
   ORDER = ["counter_hot", "counter_till", "counter_hot"];
@@ -52,11 +51,9 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
 const least = (list: readonly number[]) => list.reduce((a, b) => Math.min(a, b), 99);
 const middle = ([ax, ay, bx, by]: Segment): Point => [(ax + bx) / 2, (ay + by) / 2];
 export const serves = (r: Room): boolean => r.group === "food" && !r.shut && SERVES.has(r.kind);
-/** A food room so small that its whole front is the counter. */
 export const stall = (r: Room): boolean => r.group === "food" && r.area < STALL;
 
 const round = (k: number, n: number): number => ((k % n) + n) % n;
-/** The largest pieces of free floor, each as a list of places on a grid. */
 const pieces = (spots: readonly Point[]): Point[][] => {
   const key = ([x, y]: Point): string => `${Math.round(x / FINE)},${Math.round(y / FINE)}`,
     left = new Map(spots.map((p) => [key(p), p])),
@@ -82,7 +79,6 @@ const pieces = (spots: readonly Point[]): Point[][] => {
   }
   return out;
 };
-/** Rows of tables in groups with a cross aisle between them, side by side in blocks, and between the blocks a line of counters, booths and planting. They run along the longest way beside them. */
 const seatedIn = (s: Story, plan: Plan): Court | undefined => {
   const stalls = s.rooms.filter((r) => serves(r) && r.door).map((r) => middle(r.door as Segment));
   if (stalls.length < FOODS) return undefined;
@@ -158,7 +154,6 @@ const seatedIn = (s: Story, plan: Plan): Court | undefined => {
     settings: settings.filter((o) => settings.filter((p) => Math.hypot(p.x - o.x, p.y - o.y) < COMPANY).length > 3),
   };
 };
-/** The plan with a place to eat in the middle of every hall that has enough food around it. */
 export const courted = (plan: Plan): Plan => ({
   ...plan,
   stories: plan.stories.map((s) => {
@@ -166,7 +161,6 @@ export const courted = (plan: Plan): Plan => ({
     return court ? { ...s, court } : s;
   }),
 });
-/** How far a point is from the nearest thing of the eating hall. */
 export const away = (s: Story, x: number, y: number): number =>
   least(
     (s.court?.settings ?? []).map((o) => {
@@ -190,7 +184,6 @@ const thing = (
   d: number,
   more: Partial<Put> = {},
 ): Put => ({ id, x, y, z, turn, r: Math.min(0.75, Math.max(w, d) / 2), w, d, ...more });
-/** Everything in the eating hall. The winter garden has the same places in other wood. */
 export const eating = (s: Story, garden: boolean): Put[] =>
   (s.court?.settings ?? []).map(({ id, x, y, turn, w, d }, k) =>
     thing(
@@ -204,7 +197,6 @@ export const eating = (s: Story, garden: boolean): Put[] =>
       id === "tree" ? { size: 0.92 } : {},
     ),
   );
-/** The counters of a food room with their menus above: along the open front of a stall, across the room in a larger one. */
 export const counters = (r: Room, z: number, into: (w: Segment) => Point): Put[] => {
   if (!serves(r) || !r.door) return [];
   const gate = r.door,
@@ -273,12 +265,10 @@ export const counters = (r: Room, z: number, into: (w: Segment) => Point): Put[]
   }
   return out;
 };
-/** Where the soil is in the boxes that have some, and how large their plants are. */
 const SOIL: Record<string, { up: number; size: number }> = {
   divider: { up: 0.66, size: 1 },
   perch: { up: 1.02, size: 0.55 },
 };
-/** The plants in the boxes between the tables. */
 export const greens = (
   s: Story,
 ): { x: number; y: number; z: number; turn: number; size: number; sort: "fern" | "pink" | "sedge" }[] => {

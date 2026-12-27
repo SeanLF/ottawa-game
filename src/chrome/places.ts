@@ -42,8 +42,8 @@ export interface Plan {
   tilt?: number;
   needs: Spot[];
   room?(): Room | null;
-  inside?: boolean /** A place in a hall. */;
-  stand?: Stand /** What he is told when he is there. */;
+  inside?: boolean;
+  stand?: Stand;
   says?: string;
 }
 
@@ -105,7 +105,6 @@ export const spotOn = (world: World, p: Spot, level = 0): Plan => {
   };
 };
 
-/** Beside something that stands there, with his eyes on it. */
 export const lookingAt = (world: World, at: Spot, far = 9): Plan => ({
   spot: () => clear(world, { x: at.x + far * Math.SQRT1_2, y: at.y + far * Math.SQRT1_2 }),
   towards: () => at,
@@ -207,7 +206,6 @@ const onStreet = (world: World, lines: number[][]): Plan => {
   }
   return { spot: () => clear(world, p), towards: along(world, p), needs: [p] };
 };
-/** Into a room of a hall, or before the house while its door is shut for visitors, and why. */
 export const inRoom = (world: World, room: Named): Plan => {
   const h = HALLS.find((one) => one.id === room.hall),
     steps = stepsOf(room.hall),
@@ -221,7 +219,6 @@ export const inRoom = (world: World, room: Named): Plan => {
     };
   return { spot: () => room, needs: [], stand: room };
 };
-/** Where he comes to when he points at the plan of a hall on the map; nothing for the shopping centre. */
 export const onPlan = (world: World, plan: { name?: string }, p: Spot, level: number): Plan | null => {
   const from = world.house()?.plan.name === plan.name ? world.me.indoors : null,
     to = plan.name ? pointed(plan.name, city.get().style, p, level, from) : null,

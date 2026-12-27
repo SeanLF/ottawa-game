@@ -42,7 +42,6 @@ export const CUTS = [
   "field",
   "stripes",
 ] as const;
-/** Red serge, felt hat, brown leather, dark blue breeches. */
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table,
   people: Record<string, Row> = table.people;
@@ -55,7 +54,6 @@ const one = (of: Record<string, number>, at: number): number => {
   let left = at * all.reduce((a, [, n]) => a + n, 0);
   return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16);
 };
-/** Whoever is hired for his dress is called after his body and that. */
 const attire: Readonly<Record<string, Row | undefined>> = table.attire;
 export const rowOf = (id: string): Row => people[id] ?? attire[id.split("-")[1]] ?? { cut: "parka" };
 export const chillOf = (month: number, snow: number): number =>
@@ -79,13 +77,11 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
 };
 const older = table.olden,
   once = older.people as Record<string, { cut?: string; cold?: string; hat: string | false; shawled?: boolean }>;
-/** What somebody wears in the 1890s: which model, and how it is painted. Nobody goes out without a hat and boots. */
 export const olden = (id: string, row: Row, cold: number): { model: "old-3" | "old-4"; cut: string } => {
   const own = once[id],
     winter = coated(row, cold);
   return { model: winter ? "old-4" : "old-3", cut: (winter ? (own?.cold ?? "mantle") : own?.cut) ?? "bodice" };
 };
-/** Coat or blouse, what is worn at the neck, trousers or skirt, and the pieces with the number of the hat's colour. */
 export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear => {
   const own = once[id],
     hers = !own?.cut,
@@ -105,30 +101,25 @@ export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear 
       16 * Math.floor(toss(seed, 8) * older.hats.length),
   ];
 };
-/** In the 1890s a man takes his hat off in a house, a woman keeps hers on. */
 export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [
   coat,
   wrap,
   lower,
   once[id]?.cut ? on & ~WORN.hat : on,
 ];
-/** What is left of it under a roof: no gloves, and half of the hats and scarves in a pocket. */
 export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [
   coat,
   accent,
   trousers,
   on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0)),
 ];
-/** Swimwear is told by a coat below zero: its colour is that of the trunks, and the accent says whether it reaches the chest. The whole body below the head is painted, so no other model is needed. */
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
-/** A T-shirt over what somebody wears anyway, told like swimwear: its colour, whether it has a maple leaf in the other colour, and whether a leaf is painted on both cheeks too. */
 export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [
   -1 - colour,
   2 + (leafed ? 1 : 0) + (painted ? 2 : 0),
   0,
   0,
 ];
-/** The suit that he flies in on 1 July, painted over what he wears: white boots, gloves and belt, and a leaf on the chest. */
 export const captain = (colour: number): Wear => [-1 - colour, 7, 0, 0];
 const inks = (list: readonly string[]): string =>
     list
@@ -138,19 +129,16 @@ const inks = (list: readonly string[]): string =>
       )
       .join(),
   LEGS = inks(legs);
-/** Added to the pieces somebody wears: 128 for each of the seven steps of an illness, and grey hair. */
 export const ILL = 128,
   GREY = 1024,
-  /** And one more when the fine face is drawn, so that the old skin under it is not. */ BARE = 2048,
-  /** And one more for whoever sits in a bus or a train, where it is dull. */ ABOARD = 4096;
-/** Hair of any colour goes grey and keeps its locks. Loose strands have a sheet of their own; the rest is painted round the face, where it is what is dark outside the oval of eyes and mouth, and not the eyeballs in the lower corner. */
+  BARE = 2048,
+  ABOARD = 4096;
 const AGED = `if (vGarb > 0.03 && vGarb < 0.1 || vGarb > 0.3 && vGarb < 0.5) {
   const vec3 TONES3 = vec3(0.3, 0.59, 0.11); float light = dot(diffuseColor.rgb, TONES3), lock = light / max(0.004, dot(textureLod(map, vMapUv, 4.0).rgb, TONES3)), share = 1.0; vec2 q = vec2((vMapUv.x - 0.6667) * 3.0, vMapUv.y * 2.0);
   if (vGarb < 0.1) share = q.x < 0.0 || q.y > 1.0 || (q.y > 0.56 && q.x < 0.48) ? 0.0 : (1.0 - smoothstep(0.08, 0.16, light)) * smoothstep(0.9, 1.1, length((q - vec2(0.5, 0.34)) / 0.17));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.41, 0.40, 0.39) * clamp(0.45 + 0.5 * lock, 0.3, 1.5), share);
 }`;
 const AGED_MODEL = "old";
-/** How the hat of this model sits on the brow: 0 a knitted one, 1 one with a brim, 2 a bonnet, 3 the helmet of a skater. As in coats.ts. */
 export const rimOf = (id: string, model: string): number =>
   model.includes(AGED_MODEL)
     ? (table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet"
@@ -161,9 +149,7 @@ export const rimOf = (id: string, model: string): number =>
       : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet"
         ? 3
         : 1;
-/** In the 1890s the third colour is that of the skirt or the trousers, the second that of what is worn at the neck. */
 const OLDER = `if (uCut > 8.5) { float g = floor(garb + 0.5); if (g == 4.0 || g == 10.0) vDye = dyeOf(wear.z); else if (g == 5.0) vDye = vTwo.rgb; }`;
-/** The fringe of a scarf has the place of loose hair on the sheet, but its garb is -1, so it is lit as cloth. */
 export const FITTED = `
 const vec3 LEGS[${legs.length}] = vec3[${legs.length}](${LEGS});
 #ifdef FINE
@@ -191,10 +177,8 @@ vec3 fitted(vec3 p) {
   return hat ? p : uSkull + (p - uSkull) * (1.0 + (g > 3.5 && g < 4.5 ? 0.0 : puff) * 1.5);
 }`;
 export const HIDDEN = "if (gone) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);";
-/** A plain maple leaf, 19 high with its tip at 2 and the end of its stem at 21. */
 export const LEAFED = `const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
 bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }`;
-/** The colours of all clothes, by piece and cut. The cuts "duty" (Mounted Police) and "hill" (Parliamentary Protective Service) use the fur piece as a vest: metres from its middle and its lower edge, the back in the lower half. A letter is a set of strokes: top, upper left, upper right, middle, lower left, lower right, bottom, and one down the middle for I. */
 export const CLOTH = `
 flat varying float vGarb; flat varying float vIll; flat varying vec3 vDye; flat varying vec4 vTwo; flat varying float vSwim; varying vec2 vRest; uniform float uCut;
 float seamAt(float d, float w) { float e = max(fwidth(d), 0.0006); return 1.0 - smoothstep(w - e, w + e, abs(d)); }
@@ -530,11 +514,9 @@ vec3 clothAt(vec2 at) {
   if (vGarb > 8.5 && vGarb < 9.5) c = mix(vec3(0.012), c, smoothstep(0.006, 0.011, at.y));
   return c * weave;
 }`;
-/** The library gives all its skin too much orange. Whatever has the hue of skin gets more blue and a little more green, and stays as light as it was: by its hue, so that face, neck and hands change together. Brown eyes have that hue too and keep theirs. */
 export const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;
 const PALER =
   "bool sees = false;\n#ifdef FINE\nsees = vKind > 1.5;\n#endif\nif (vGarb < 0.5 && !sees) diffuseColor.rgb = paler(diffuseColor.rgb);";
-/** The head keeps the right third of the picture, the body the rest. Skin takes the tone of the cheek and the folds of the cloth that was there. */
 const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   float x = vRest.x, y = vRest.y * 1.65, soft1 = fwidth(y) + 0.003, sleeve = (x - 0.21) * 0.72 - (y - 1.43) * 0.69; bool arm1 = x > 0.24 && y > 0.70; vec3 around1 = textureLod(map, vMapUv, 5.0).rgb, dye = vDye; float fold = clamp(dot(diffuseColor.rgb, vec3(0.33)) / max(dot(around1, vec3(0.33)), 0.01), 0.72, 1.2);
   const vec3 PALE1 = vec3(0.80, 0.79, 0.76); if (arm1) dye = mix(dye, PALE1, smoothstep(0.30 - soft1, 0.30 + soft1, sleeve)); else { dye = mix(dye, PALE1, 1.0 - smoothstep(0.40 - soft1, 0.40 + soft1, y + 0.10 * x)); float belt1 = abs(y - 0.985); dye = mix(dye, PALE1, 1.0 - smoothstep(0.026 - soft1, 0.026 + soft1, belt1)); if (x < 0.17 && leafAt(vec2(x * 62.0, 11.5 - (y - 1.255) * 62.0))) dye = PALE1; }
@@ -552,18 +534,15 @@ const SWIM = `if (vSwim > 7.5 && vGarb < 0.1 && vMapUv.x < 0.6667) {
   diffuseColor = vec4(mix(cheek * fold, vDye * (0.7 + 0.3 * fold), on1), 1.0);
 }`;
 const dressed = new Set<{ needsUpdate: boolean }>(),
-  /** The cut of an animal. What is ill in a person is in a horse how dark its legs are, so it always reads that number and no plague changes it. */ HIDE = 8;
+  HIDE = 8;
 let plague = false;
-/** From now on somebody may be ill: the paint of the dead goes into every program. Until then nobody pays for it. */
 export const plagued = (): void => {
   if (!plague) {
     plague = true;
     for (const m of dressed) m.needsUpdate = true;
   }
 };
-/** What sets one program for people apart from the next: its cut, and whether there is a plague. */
 export const sewn = (cut: number): string => (cut === HIDE ? `${cut}` : `${cut}${plague}`);
-/** A program knows only the cut it is for. With all two dozen in it, whoever stood close cost the chip four times as much (75 ms a frame against 18 with 80 people at a concert). */
 export const tailored = (
   s: { vertexShader: string; fragmentShader: string },
   cut: number,

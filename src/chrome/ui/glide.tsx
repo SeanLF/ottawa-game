@@ -6,7 +6,6 @@ const LONG = 2.5,
   SQUEEZE = 0.45,
   REST = 110,
   WATCHED = ["data-here", "data-selected", "data-active", "aria-pressed", "data-by"];
-/** A drop of glass: it lies on what `on` finds among its siblings, stretches along the way it goes, squeezes across, and springs back. CSS places it, this only pulls it. */
 export const Glide = ({ on, className }: { on: string; className?: string }) => {
   const drop = useRef<HTMLElement>(null);
   useEffect(() => {

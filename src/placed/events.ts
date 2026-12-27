@@ -12,7 +12,6 @@ const DARK = [0.24, 0.14, 0.08],
   ];
 const ring = (n, f) => Array.from({ length: n }, (_, k) => f((k / n) * Math.PI * 2, k)),
   plus = (a, b) => a.map((v, k) => v + b[k]);
-/** A bulb as an octahedron: eight faces look round enough at the size of a fist. */
 export const bulb = (f, [x, y, z], r, colour = WARM, look = GLOW) => {
   const p = [
     [r, 0, 0],
@@ -42,7 +41,6 @@ const path = (f, points, wide, tall, colour, look = WOOD) => {
   for (let k = 1; k < points.length; k += 1) f.beam(points[k - 1], points[k], wide, tall, colour, look);
 };
 
-/** Lights over a street, hung between two house fronts `wide` metres apart. The lowest bulb stays 4.9 m above the ground, clear of a delivery van. */
 const HANG = 5.9,
   SAG = 0.95;
 const string = (wide) => (level) => {
@@ -74,7 +72,6 @@ const CLOTH = 4,
   BLUE = [0.04, 0.17, 0.24],
   IRON = [0.028, 0.028, 0.03],
   MEAT = [0.2, 0.055, 0.02];
-/** Little flags over a street, hung as the lights are. */
 const bunting =
   (wide, tones = [RED, CREAM, BLUE, GOLD, GREEN]) =>
   (level) => {
@@ -110,7 +107,6 @@ const FLAGS = [
   [0.5, 0.012, 0.018],
   [0.8, 0.78, 0.74],
 ];
-/** Letters drawn as strokes on a grid 2 wide and 4 high. */
 const STROKES = {
   C: [
     [2, 3.3, 1.5, 4],
@@ -251,7 +247,6 @@ export const drum = (f, [x, y, z], r, long, n, colour, look) => {
     f.face([at(b, -1), at(a, -1), [x - long / 2 - 0.05, y, z]], colour, look, [-1, 0, 0]);
   }
 };
-/** A stand: canvas roof on timber, a counter in front, a board with its word above, and what it sells. */
 const stand = (paint, word, sells) => (level) => {
   const f = new Form(),
     w = 4.8,
@@ -323,7 +318,6 @@ export const can = (f, [x, y, z], r, high, n, side, top, look = MATTE) => {
     f.face([at(b, high), at(a, high), [x, y + high, z]], top, look, [0, 1, 0]);
   }
 };
-/** A grill full of ribs and a smoker behind it. */
 const grill = (f, level, { d }) => {
   const close = level === "close";
   f.box([-0.4, 0.72, -0.62], [2.0, 0.94, 0.12], IRON, METAL, "t");
@@ -368,7 +362,6 @@ const DOUGH = [0.52, 0.27, 0.085],
   GLASS = [0.62, 0.66, 0.6],
   LEMON = [0.82, 0.62, 0.05],
   PEEL = [0.86, 0.7, 0.1];
-/** Fried dough, flat and long, on trays; two pans behind the counter. */
 const pastry = (f, level, { w, d }) => {
   const z = d / 2 - 0.35,
     many = pick(level, 14, 8, 3),
@@ -390,7 +383,6 @@ const pastry = (f, level, { w, d }) => {
     }
   }
 };
-/** Lemonade in tall jars, cups, and a crate of lemons. */
 const lemonade = (f, level, { w, d }) => {
   const z = d / 2 - 0.34,
     n = pick(level, 16, 9, 5);
@@ -409,7 +401,6 @@ const lemonade = (f, level, { w, d }) => {
     bulb(f, [x + 0.06 * (row % 2), 0.76 + 0.03 * ((k * 0.618) % 1), -0.76 + 0.19 * row], r, PEEL, MATTE);
   }
 };
-/** Piles of folded shirts, one colour each, and the boxes that they came in. */
 const SHIRTS = [
   [0.012, 0.115, 0.42],
   [0.025, 0.25, 0.075],
@@ -448,9 +439,7 @@ const shirts = (f, level, { w, d }) => {
     f.box([x - s / 2, y, z0 - s / 2], [x + s / 2, y + s * 0.9, z0 + s / 2], [0.36, 0.24, 0.13], MATTE, "b");
   }
 };
-/** How high the boards of the stage are; lay.py lifts the players by the same number. */
 const FLOOR = 0.9;
-/** A stage for a band: boards on timber, a canvas vault on five hoops, open to the front. Drums, double bass, piano and microphones stand on it. */
 const stage = (paint) => (level) => {
   const f = new Form(),
     wide = 5.6,
@@ -633,7 +622,6 @@ const stage = (paint) => (level) => {
     );
   return f;
 };
-/** A bed of tulips six metres long: two colours that run into each other, on their leaves. */
 const tulips = (one, two) => (level) => {
   const f = new Form(),
     long = 6,
@@ -723,7 +711,6 @@ const tulips = (one, two) => (level) => {
   return f;
 };
 const SNOW = [0.8, 0.86, 0.92];
-/** A block of pressed snow with a worn edge and drifts at its foot, one metre by one: it is stretched to what stands on it. */
 const snowBlock = (level) => {
   const f = new Form(),
     n = pick(level, 40, 40, 12),
@@ -789,7 +776,6 @@ export const shown = {
   lights_18: string(18),
   lights_19: string(19),
   lights_20: string(20),
-  /** Five timber hoops to walk through, 4 m wide and 3.8 m high. */
   lit_gate: (level) => {
     const f = new Form(),
       n = pick(level, 14, 9, 6),
@@ -819,7 +805,6 @@ export const shown = {
     }
     return f;
   },
-  /** A paper star of 26 points on a timber foot, 3.4 m high. */
   lit_star: (level) => {
     const f = new Form(),
       mid = [0, 2.1, 0],
@@ -854,7 +839,6 @@ export const shown = {
       f.beam([x, 0, z], [x * 0.12, 1.3, z * 0.12], 0.07, 0.07, DARK);
     return f;
   },
-  /** Three balls of willow with a light inside, the largest taller than a grown man. */
   lit_balls: (level) => {
     const f = new Form();
     for (const [x, z, r] of [
@@ -892,7 +876,6 @@ export const shown = {
     }
     return f;
   },
-  /** The tree of the street, 8.6 m, with lights from bottom to top. */
   lit_tree: (level) => {
     const f = new Form(),
       high = 8.6,

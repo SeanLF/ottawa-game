@@ -1,13 +1,11 @@
 import type { Spot } from "../houses/outline.ts";
 
-/** Puts the tracks of a map drawn by hand into the order that rails need: beside each other at a fixed distance, or joined by a switch. src/old/ohm.ts runs it once. */
 interface Tie {
   x: number;
   y: number;
   hx: number;
   hy: number;
 }
-/** One end of track `own` that lies on track `on`. */
 interface Joint {
   own: number;
   at: number;
@@ -15,7 +13,6 @@ interface Joint {
   x: number;
   y: number;
 }
-/** `GAP`: metres between the middles of two tracks. `EASY` and `TIGHT`: the widest and the sharpest curve of a switch, by radius. `REACH`: how far a switch reaches along its tracks. */
 export const GAP = 4,
   REACH = 45;
 const PACE = 5,
@@ -41,7 +38,6 @@ const heading = (line: readonly Spot[], from: number): Spot => {
   const l = far(...line[k], x, y) || 1;
   return [(line[k][0] - x) / l, (line[k][1] - y) / l];
 };
-/** The nearest place on a line of places. */
 const onLine = (line: readonly Spot[], x: number, y: number): { off: number; x: number; y: number } => {
   let best = { off: Infinity, x, y };
   for (let k = 1; k < line.length; k += 1) {
@@ -56,7 +52,6 @@ const onLine = (line: readonly Spot[], x: number, y: number): { off: number; x: 
   }
   return best;
 };
-/** Lines that go on where another ends are one track, unless a third runs through that place. */
 const merged = (all: readonly Spot[][]): Spot[][] => {
   const lines = all.map((l) => [...l]);
   for (;;) {
@@ -113,7 +108,6 @@ const paced = (line: readonly Spot[]): Tie[] => {
   }
   return out;
 };
-/** Where a track ends on another one. Of two that end at one place, the longer one goes through. */
 const jointsOf = (tracks: readonly Tie[][]): Joint[] => {
   const out: Joint[] = [],
     flat = tracks.map((t) => t.map(({ hx, hy }): Spot => [hx, hy]));
@@ -136,13 +130,11 @@ const jointsOf = (tracks: readonly Tie[][]): Joint[] => {
   });
   return out;
 };
-/** The tracks in order. A place moves no further than `MOST` metres from where the map has it. */
 export const ordered = (map: readonly Spot[][]): { lines: Spot[][]; joints: { x: number; y: number }[] } => {
   const tracks = merged(map).map(paced),
     joints = jointsOf(tracks),
     many = tracks.length,
     pair = (a: number, b: number): number => a * many + b;
-  /** The switches that let two tracks be near each other. */
   const shared = new Map<number, Joint[]>(),
     let2 = (a: number, b: number, j: Joint): void => {
       for (const k of [pair(a, b), pair(b, a)]) shared.set(k, [...(shared.get(k) ?? []), j]);
@@ -180,7 +172,6 @@ export const ordered = (map: readonly Spot[][]): { lines: Spot[][]; joints: { x:
         }
       });
     };
-  /** For each other track near a place: how far to its left the place lies, and that way. The longer of two tracks gives way less. */
   const beside = (
     own: number,
     x: number,
@@ -201,11 +192,10 @@ export const ordered = (map: readonly Spot[][]): { lines: Spot[][]; joints: { x:
       if (d < SEEN && d < Math.abs(out.get(n)?.off ?? Infinity))
         out.set(n, { off: ex * dy - ey * dx < 0 ? -d : d, nx: -ey / l, ny: ex / l, k, t });
     }
-    for (const [n, { k, t }] of out) if ((k === 1 && t === 0) || (k === tracks[n].length - 1 && t === 1)) out.delete(n); // past its end a track has no side
+    for (const [n, { k, t }] of out) if ((k === 1 && t === 0) || (k === tracks[n].length - 1 && t === 1)) out.delete(n);
     return out;
   };
   sort();
-  /** On which side of its neighbour a track stays: the side the map has it on over that stretch. Nought where it crosses. */
   const sides = tracks.map((t, own) => {
     const rows = t.map(({ x, y }) => beside(own, x, y)),
       out = t.map(() => new Map<number, number>());
@@ -287,7 +277,6 @@ export const ordered = (map: readonly Spot[][]): { lines: Spot[][]; joints: { x:
   }
   return { lines: tracks.map((t) => t.map(({ x, y }): Spot => [x, y])), joints: joints.map(({ x, y }) => ({ x, y })) };
 };
-/** The nearest track that runs the same way as a line does at a place, up to `most` metres off. */
 export const alongside = (tracks: readonly (readonly Spot[])[], most: number) => {
   const cells = new Map<string, readonly number[][]>();
   for (const t of tracks)
@@ -323,13 +312,11 @@ export const alongside = (tracks: readonly (readonly Spot[])[], most: number) =>
           );
     }, Infinity);
 };
-/** How long a street may share the ground of a track, which is where it crosses one at a slant, and how much room there is between the two. */
 export const SLANT = 30;
 const VERGE = 3.2;
 const SAMEWAY = 0.87,
   MOVES = 11,
   TAPER = 4;
-/** The streets of the map beside its tracks: one that lies along a track moves to the side with room, and where there is none, in a yard, it ends. What ended on it goes with it. */
 export const aside = <S extends { line: number[] }>(
   streets: readonly S[],
   tracks: readonly (readonly Spot[])[],

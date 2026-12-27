@@ -13,13 +13,11 @@ interface Model {
   walls?: Outline[];
   decks?: Raised[];
 }
-/** Models within so many metres become solid, before anybody flies there; a frame gives them so many milliseconds, and more when he is in the air right beside one. */
 const LOOKS = 400,
   LEAVES = 0.5,
   SPENDS = 2,
   BESIDE = 60,
   HASTE = 5;
-/** Gives each model that he comes near its roof and its walls in the air, once and one at a time. */
 export const firm = <M extends Model>(
   models: readonly M[],
   shape: (model: M) => Promise<Shape | null>,
@@ -41,7 +39,6 @@ export const firm = <M extends Model>(
     return best;
   };
   return (ground: (x: number, y: number) => number | null): void => {
-    /** On the street the posts of around.ts hold him off. A phone has no time for roofs before he leaves the ground. */
     if (spare && me.lift < LEAVES) return;
     if (work) {
       const { model, run } = work,

@@ -14,9 +14,8 @@ import type { Form } from "./state.ts";
 import { topsOf } from "./tops.ts";
 import { type Sink, worked } from "./sink";
 
-/** What the page tells: the houses of a block, how close to look at them, or that the block is gone. `turn` counts the versions of a block. */
 export type Told = { key: string; turn: number } & (
-  | { sites: Site[]; shops: Shop[] /** Do they stand in the 1890s? */; aged: boolean }
+  | { sites: Site[]; shops: Shop[]; aged: boolean }
   | { form: Form }
   | { gone: true }
 );
@@ -25,7 +24,7 @@ export interface Made {
   turn: number;
   form: Form;
   packs: Pack[];
-  boards: Board[] /** What one can stand on. */;
+  boards: Board[];
   tops: Field;
 }
 interface Known {

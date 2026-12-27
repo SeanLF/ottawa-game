@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { type Air, type Leap, joined, next, pictures, PUSH, share, sinks } from "./leaps.ts";
 
 const DT = 1 / 120;
-/** Every moment from the push, or from the edge, until he walks again. */
 const seen = ({
   up,
   over,

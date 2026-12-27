@@ -5,7 +5,6 @@ import type { Plan, Plate, Point, Room, Segment, Story } from "./plan.ts";
 const [OX, OY] = table.at,
   [AX, AY] = table.along,
   INSET = 0.1;
-/** A place of the passage's own frame in the metres of the city. */
 export const placed = ([s, t]: readonly number[]): Point => [OX + AX * s - AY * t, OY + AY * s + AX * t];
 const boxed = ([s0, t0, s1, t1]: readonly number[]): Point[] =>
     [
@@ -16,7 +15,6 @@ const boxed = ([s0, t0, s1, t1]: readonly number[]): Point[] =>
     ].map(placed),
   line = (points: readonly (readonly number[])[]): Segment[] =>
     points.slice(1).map((p, k): Segment => [...placed(points[k]), ...placed(p)]);
-/** The part of an outline to the right of a straight line from one place to another. */
 const right = (ring: readonly Point[], a: Point, b: Point): Point[] => {
   const side = ([x, y]: Point): number => (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
   return ring.flatMap((p, k) => {
@@ -45,7 +43,6 @@ const between = ([ax, ay, bx, by]: Segment, from: number, to: number): Segment =
   ay + (by - ay) * to,
 ];
 
-/** The shop next to the passage gives the ground for it, and opens: what is left of its front is a gate between two panes. */
 const beside = (r: Room): Room => {
   const {
       line: [a, b],
@@ -78,7 +75,6 @@ const beside = (r: Room): Room => {
     door: between(front, 0.5 - half, 0.5 + half),
   };
 };
-/** The hall behind the glass at the far end: nobody but the guard gets in. */
 const guard = (floor: number): Room => {
   const { guard: g } = table,
     ring = g.ring.map(placed),
@@ -115,7 +111,6 @@ const guard = (floor: number): Room => {
   };
 };
 
-/** The plan with the way from the food court past A&W: escalators up to the level of the Mackenzie King Bridge, and down to a passage under it that ends before the National Defence Headquarters. It does nothing to a plan without that shop. */
 export const passed = (plan: Plan): Plan => {
   const { beside: shop, behind, cut } = table,
     [bx, by] = behind.near;

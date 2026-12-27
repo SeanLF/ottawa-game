@@ -8,7 +8,6 @@ import { SLOTS, STARS } from "./slots.ts";
 import type { Spot } from "./shows";
 import { whole } from "./whole";
 
-/** Everybody looks at the site nearer to the visitor. */
 const SITES: readonly Spot[] = Object.values(table.sites).map((site) => (([x, y]) => ({ x, y }))(site[2])),
   over = (): Spot =>
     SITES.reduce((a, b) => (Math.hypot(a.x - me.x, a.y - me.y) < Math.hypot(b.x - me.x, b.y - me.y) ? a : b));
@@ -33,7 +32,6 @@ const f = (v: number): string => v.toFixed(4),
   kinds = Object.values(table.kinds),
   index = (name: string): string =>
     `(kind > ${f(KINDS.indexOf(name as Shell["kind"]) - 0.5)} && kind < ${f(KINDS.indexOf(name as Shell["kind"]) + 0.5)})`;
-/** Every star is one quad along the way it has just flown. The last star of a shell is its flash. Mirrored, the same stars lie in the river: they are drawn at the depth of the water in which they are seen, so only water shows them. */
 const stars = (mirrored: boolean, shared: Record<string, THREE.IUniform>): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -89,7 +87,6 @@ void main() { float d = abs(vAt.x), side = max(0.0, 1.0 - d), round1 = max(0.0, 
   gl_FragColor.a = a;
 }`,
   });
-/** The hemisphere light of the city, brighter by a flash. Whatever else sets it in the meantime is the new ground on which the flash is laid. */
 const lights = (scene: THREE.Object3D) => {
   const fill = whole(scene).getObjectByProperty("isHemisphereLight", true) as THREE.HemisphereLight | undefined,
     base = new THREE.Color(),
@@ -108,7 +105,6 @@ const lights = (scene: THREE.Object3D) => {
     laid.copy(fill.color);
   };
 };
-/** A shell is heard three seconds later for every kilometre: the thump when it leaves, the bang when it opens, and its echo from the city. */
 const booms = () => {
   const own = sounds(),
     heard = new Set<string>(),

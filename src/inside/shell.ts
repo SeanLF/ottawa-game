@@ -3,7 +3,6 @@ import type { Plate, Point, Segment } from "./plan";
 
 export type Spot = [x: number, y: number, z: number];
 export type Tint = [r: number, g: number, b: number];
-/** So many numbers or corners are copied or reckoned in one piece of work. */
 const SLICE = 12_000;
 const copied = function* (list: readonly number[], size: number): Generator<"more", THREE.BufferAttribute> {
   const out = new Float32Array(list.length);
@@ -13,7 +12,6 @@ const copied = function* (list: readonly number[], size: number): Generator<"mor
   }
   return new THREE.BufferAttribute(out, size);
 };
-/** What `computeVertexNormals` of three does, with pauses, which that one does not have. */
 const normals = function* (
   { array: at }: THREE.BufferAttribute,
   index: ArrayLike<number>,
@@ -139,7 +137,6 @@ export class Shell {
     g.computeVertexNormals();
     return g;
   }
-  /** The same as `geometry`, but it pauses. */
   *shape(): Generator<"more", THREE.BufferGeometry> {
     const g = new THREE.BufferGeometry(),
       at = yield* copied(this.at, 3),
@@ -156,7 +153,6 @@ export class Shell {
     g.setAttribute("normal", yield* normals(at, index));
     return g;
   }
-  /** The same as `mesh`, but it pauses. */
   *solid(material: THREE.Material, order = 0): Generator<"more", THREE.Mesh> {
     const m = new THREE.Mesh(yield* this.shape(), material);
     m.renderOrder = order;

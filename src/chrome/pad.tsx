@@ -10,7 +10,6 @@ const STICKS = ["Gamepad_Left2D", "Gamepad_Right2D"] as const;
 const CAP = 0.92,
   REACH = 0.5,
   drawn = ["Gamepad_LeftTriggerAxis", "Gamepad_RightTriggerAxis"] as const;
-/** What he holds down lights up, here and in the words beside the picture. */
 export const light = (root: ParentNode | null): void => {
   for (const e of root?.querySelectorAll<HTMLElement | SVGElement>("[data-key]") ?? [])
     e.toggleAttribute(
@@ -18,7 +17,6 @@ export const light = (root: ParentNode | null): void => {
       (e.dataset.key ?? "").split(" ").some((k) => isPadKey(k) && input.down.has(k)),
     );
 };
-/** The PlayStation one is white everywhere, so that it is the same thing in a lesson and in the menu. A line of shadow keeps its edge on a white card. */
 const Shot = ({ family }: { family: Family }) => {
   const { wide, high } = padOf(family),
     size = { width: wide, height: high };
@@ -38,7 +36,6 @@ const arrows: Partial<Record<Way["moves"], readonly number[]>> = {
   steer: [0, 90, 270],
 };
 
-/** His own controller. What he presses lights up on it at once; what he shall press glows, and moves as his thumb should. */
 export const PadPicture = ({
   teach = null,
   className,

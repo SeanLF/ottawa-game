@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor as P
 
 from write import L, strip
 
-NEW = {  # what is not in the list yet: group, symbol, how rare, when
+NEW = {
     "caught-again": ("Trouble", "caught", "common", {"event": "caught", "count": 2}),
     "truck": ("Trouble", "every-ride", "common", {"event": "took", "kinds": ["truck"]}),
     "cyber-car": (

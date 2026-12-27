@@ -1,6 +1,5 @@
 import * as T from "three";
 
-/** The light of a lamp in the air: soft at its edge, gone at its end. It points along z. */
 export const flash = (reach: number, angle: number) => {
   const beam = new T.Mesh(
     new T.ConeGeometry(Math.tan(angle) * reach, reach, 32, 1, true).rotateX(-Math.PI / 2).translate(0, 0, reach / 2),

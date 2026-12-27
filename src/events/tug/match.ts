@@ -1,5 +1,4 @@
 export const isTug = (model: string): boolean => model === "tug_rope";
-/** A tug of war. `at`: how many metres the rope has moved towards side 1, `luck`: which side is the stronger one this time, `his`: how hard he pulls. */
 export interface Match {
   phase: "ready" | "pulls" | "won";
   t: number;
@@ -29,11 +28,9 @@ export const begins = (chance: Chance): Match => ({
   his: 0,
   winner: 0,
 });
-/** One tap of his. */
 export const pulls = (m: Match): void => {
   if (m.phase === "pulls") m.his = Math.min(MOST, m.his + TAP);
 };
-/** The next moment; `side` is where he pulls along, 0 when he does not. The others leave him a gap to fill, so his side loses when he only stands there. */
 export const next = (m: Match, side: 1 | -1 | 0, dt: number, chance: Chance): void => {
   m.t += dt;
   m.his = Math.max(0, m.his - TIRES * dt);
@@ -54,5 +51,4 @@ export const next = (m: Match, side: 1 | -1 | 0, dt: number, chance: Chance): vo
   if (Math.abs(m.at) >= TUG.lines)
     Object.assign(m, { phase: "won", t: 0, v: 0, his: 0, at: Math.sign(m.at) * TUG.lines, winner: Math.sign(m.at) });
 };
-/** How far along the rope from its middle somebody stands: the first is the nearest, and the place after the last is his. */
 export const spotOf = (side: 1 | -1, k: number, at: number): number => side * (TUG.first + TUG.apart * k) + at;

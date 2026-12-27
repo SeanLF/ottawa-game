@@ -61,7 +61,6 @@ const night: typeof today = {
   photo: "#5aa9ff",
   room: "#8cc4ff",
 };
-/** The town of 1893 as a printer of the time cut it in stone: brown ink on yellowed paper, washes of colour by hand. */
 const old: typeof today = {
   land: "#efe2c4",
   park: "#d9d8a8",
@@ -82,7 +81,6 @@ const old: typeof today = {
   photo: "#1a7bf2",
   room: "#8a2f1c",
 };
-/** The same sheet by the light of a lamp. */
 const lamp: typeof today = {
   land: "#2b2116",
   park: "#33321b",
@@ -181,7 +179,6 @@ export const stages = (layers: LayerSpecification[]): Laid[][] => {
       }),
   );
 };
-/** A house on the plate: a wash of red under fine slanted strokes. */
 export const hatched = (wash: string, ink: string): { width: number; height: number; data: Uint8ClampedArray } => {
   const n = 12,
     data = new Uint8ClampedArray(n * n * 4),
@@ -196,16 +193,13 @@ export const hatched = (wash: string, ink: string): { width: number; height: num
     }
   return { width: n, height: n, data };
 };
-/** What of the map of today was not there in 1893. */
 const younger = /^(park|landcover_.*|landuse_.*|building|highway-name-.*|(road|bridge)_.*)$/;
-/** The names are set in the type of the time, drawn from the fonts of his own machine. */
 const FACES = {
     "then-name": ["Baskerville", "Georgia", "serif"],
     landmarks: ["Copperplate", "Georgia", "serif"],
     water: ["Baskerville", "Georgia", "serif"],
   },
   SANS = { landmarks: ["Noto Sans Bold"], water: ["Noto Sans Italic"] };
-/** Names of places, set alike. */
 const NAMES = ["landmarks", "rooms"];
 let glyphs: string | null = null;
 export const dress = (map: Chart, look: Look) => {

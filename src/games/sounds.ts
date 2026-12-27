@@ -2,7 +2,6 @@ import { ear, silent } from "../sound/ear.ts";
 import { out as door } from "../sound/out.ts";
 const LOUD = 0.5,
   CLEAR = 20000;
-/** From where a sound comes: how far to the left, how many metres away, and at how many metres it is half as loud. */
 export interface Way {
   left: number;
   far: number;
@@ -10,10 +9,8 @@ export interface Way {
 }
 export { silent };
 let noise: AudioBuffer | null = null;
-/** The few building blocks from which the games make their sounds; with `?still` nothing sounds. */
 export const sounds = () => {
   let last: BiquadFilterNode | null = null;
-  /** What every sound of a game goes into, so that all of them can go dull at once. */
   const into = (c: AudioContext): AudioNode => {
     if (!last) {
       last = c.createBiquadFilter();
@@ -93,7 +90,6 @@ export const sounds = () => {
     o.start(t);
     o.stop(t + lasts + 0.05);
   };
-  /** A voice that calls out: a hard start, then it falls. */
   const voice = (
     c: AudioContext,
     loud: number,

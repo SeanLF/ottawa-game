@@ -39,7 +39,6 @@ interface Held {
   to: Stood | null;
   t: number;
 }
-/** How near a body has to be for its hands, how far the floor of a car is over the road, how much room people and other cars keep, and how high its hands are for its size. */
 const USUAL: Shape = { front: 2.2, rear: -2.2, wide: 1.8 },
   REACH = 1.5,
   FLOOR = 0.24,
@@ -51,12 +50,10 @@ const eased = (t: number): number => {
   const k = Math.min(1, Math.max(0, t));
   return k * k * (3 - 2 * k);
 };
-/** Where a car goes that he puts down: before him, pointing where he looks, with its tail clear of him. */
 export const before = (him: Spot & { face: number }, { rear }: Shape): Spot & { face: number } => {
   const far = rules.lifts.ahead - rear;
   return { x: him.x + Math.cos(him.face) * far, y: him.y + Math.sin(him.face) * far, face: him.face };
 };
-/** Whether a car has room there: no wall, no post, nobody and no other car. */
 export const fitted = (
   { x, y, face }: Spot & { face: number },
   { front, rear, wide }: Shape,
@@ -81,7 +78,6 @@ export const fitted = (
     })
   );
 };
-/** A toddler lifts a parked car over its head and puts it down again. */
 export const hoist = ({ street, yard, free, ground, people, may, stays }: Yard) => {
   let held: Held | null = null;
   const place = new Matrix4(),
@@ -126,7 +122,6 @@ export const hoist = ({ street, yard, free, ground, people, may, stays }: Yard) 
   return {
     holds: (): boolean => held !== null,
     near,
-    /** The key: up with the nearest, or down with what he holds. False when there is neither, and null when it has no room. */
     press: (him: Stood): boolean | null => {
       const town = street();
       if (held) {
@@ -158,7 +153,6 @@ export const hoist = ({ street, yard, free, ground, people, may, stays }: Yard) 
       powers.holds = true;
       return true;
     },
-    /** `keeps` is false when he may not hold it any longer, as in a hall, by the hand of an officer or in another city: then it stands again where it stood. */
     step: (dt: number, him: Stood, tall: number, keeps: boolean, seconds: number): void => {
       if (!held) return;
       if (!keeps) {

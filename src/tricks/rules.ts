@@ -1,9 +1,8 @@
 import table from "./tricks.json" with { type: "json" };
 
-/** One trick. `starts`: with his wheels on the ground or in a hop. `way`: where the stick goes with the hop, or null for the hop alone; `both` sides are the same trick the other way round, and slower than `alone` the hop does it without the stick. A `take` is played as it was keyed, a `deck` turns under him, he `spins` with all he rides, what he `holds` stays up for as long as the button is down, and he `grabs` the deck for as long as the stick is. */
 export interface Trick {
   id: string;
-  says: string /** What to mind, for the page of the controls. */;
+  says: string;
   how?: string;
   rides: string[];
   starts: "ground" | "air";
@@ -13,39 +12,38 @@ export interface Trick {
   speed: number[];
   seconds: number;
   points: number;
-  /** Nobody makes a word of it, unless it is one of several. */ quiet?: boolean;
-  /** How high this hop goes at least, in metres. */ up?: number;
+  quiet?: boolean;
+  up?: number;
   take?: string;
   deck?: { roll?: number; yaw?: number; drops?: number };
   spins?: number;
-  /** Front up first and then the back, in degrees. */ rocks?: number;
-  /** How far he draws up his feet, in metres. */ tucks?: number;
+  rocks?: number;
+  tucks?: number;
   grabs?: { takes: number; lets: number };
   holds?: {
     pitch: number;
     rises: number;
     sinks: number;
-    over: number /** On the front wheel. */;
+    over: number;
     front?: boolean;
     brakes?: number;
   };
-  /** What a miss does: how much of his speed he keeps, and how fast he goes up. */ throws?: number[];
+  throws?: number[];
 }
 export interface Doing {
   row: Trick;
-  t: number /** To the right or to the left. */;
-  side: 1 | -1 /** How far a wheel is up, in degrees. */;
-  pitch: number /** Since when he has let go. */;
+  t: number;
+  side: 1 | -1;
+  pitch: number;
   let: number | null;
 }
 export interface Now {
   ride: string;
-  speed: number /** Off the ground. */;
-  air: boolean /** The hop button is down. */;
+  speed: number;
+  air: boolean;
   hop: boolean;
   way: readonly [aside: number, along: number];
 }
-/** What the drawers need. `pitch` lifts the front, or the back when it is below nothing; `roll`, `yaw` and `drops` are the deck's own; `spin` turns him and all; `reach` is how much of the way his hand is to the deck. */
 export interface Turned {
   id: string;
   pitch: number;
@@ -60,12 +58,7 @@ export interface Turned {
 }
 export const tricks = table.rows as readonly Trick[];
 export const { bill, stops } = table;
-const {
-    way: PUSHED,
-    late,
-    caught,
-    /** A key that is held counts as held only so long after it went down. */ tells,
-  } = table,
+const { way: PUSHED, late, caught, tells } = table,
   HALF = Math.PI / 180,
   axles = table.axle as Partial<Record<string, number[]>>;
 const smooth = (k: number): number => {
@@ -82,7 +75,6 @@ const along = (row: Trick, way: Now["way"]): boolean => {
 const fits = (row: Trick, { way, speed }: Now): boolean =>
   along(row, way) || (!pushes(way) && (row.way === null || speed <= (row.alone ?? -1)));
 export const doable = (ride: string): readonly Trick[] => tricks.filter((r) => r.rides.includes(ride));
-/** What he begins now, or null. `since` is how long he has been in the air: a flip has to begin early in the hop. */
 export const begins = (now: Now, since: number, rows = tricks): Trick | null =>
   rows.find(
     (r) =>
@@ -99,12 +91,10 @@ export const begun = (row: Trick, way: Now["way"] = [1, 0]): Doing => ({
   pitch: 0,
   let: null,
 });
-/** A plain hop may still become another trick while it is young. */
 export const turnsInto = (d: Doing, now: Now, since: number): Trick | null => {
   const next = d.row.way === null && d.row.starts === "air" && pushes(now.way) ? begins(now, since) : null;
   return next && next !== d.row ? next : null;
 };
-/** A moment later: still at it, done, or he falls. In the air it has to be round before the ground comes, and he has to have let go of his deck; on one wheel he has to let go before he is over. */
 export const goes = (d: Doing, now: Now, dt: number): { doing: Doing; end: "landed" | "missed" | null } => {
   const { row } = d,
     t = d.t + dt;
@@ -152,7 +142,6 @@ export const turned = ({ row, t, side, pitch, let: gone }: Doing): Turned => {
     take: row.take ? { name: row.take, t, seconds: row.seconds } : null,
   };
 };
-/** How far the middle of a ride moves ahead and up when it stands on one wheel, so that this wheel stays where it is: the back one with its front up, and the front one with its back up. */
 export const tipped = (ride: string, pitch: number): { ahead: number; up: number } => {
   const [back, high, front] = axles[ride] ?? [0.5, 0.35, 0.5],
     x = pitch < 0 ? front : -back,
@@ -164,13 +153,11 @@ export const thrownBy = (row: Trick): readonly [keeps: number, up: number] =>
   (row.throws ?? table.throws) as [number, number];
 
 export interface Combo {
-  ids: readonly string[] /** When the last one was done. */;
+  ids: readonly string[];
   t: number;
 }
 const { within, again, most, praise } = table.combo;
-/** What a wheel in the air is worth grows with the time it stays there, and a short bump is worth nothing. */
 export const worth = (row: Trick, t: number): number => (!row.holds ? 1 : t < 0.7 ? 0 : Math.min(3, t / 1.5));
-/** One more trick done, and what it is worth: each other one that came shortly before makes it dearer, and the same one again is cheap. */
 export const strung = (was: Combo | null, row: Trick, t: number, much = 1): { combo: Combo; pays: number } => {
   const before = was && t - was.t < within ? was.ids : [],
     times = Math.min(most, new Set([...before, row.id]).size);
@@ -179,7 +166,6 @@ export const strung = (was: Combo | null, row: Trick, t: number, much = 1): { co
     pays: Math.round(row.points * much * (before.includes(row.id) ? again : times)),
   };
 };
-/** One short line about it, or none. */
 export const lineOf = ({ ids }: Combo, pays: number): string | null => {
   const names = ids.map((id) => tricks.find((r) => r.id === id)),
     last = names.at(-1);
@@ -202,7 +188,6 @@ const { far: SEES, looks, claps, crowd: MOST } = table.watchers,
     const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453;
     return v - Math.floor(v);
   };
-/** What somebody makes of it who is so many metres away: nothing, a look, or a hand. Only a trick that worked is clapped for, and by more people the more he strings together. */
 export const watches = (
   own: number,
   salt: number,

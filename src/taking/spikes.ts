@@ -9,7 +9,6 @@ const BLACK = 0x1b1d1f,
   YELLOW = 0xe0b52a,
   EACH = 0.3,
   FEW = 0.12;
-/** The strip with spikes that the police pull across a lane: `long` metres, flat on the street. */
 export const spikes = (scene: THREE.Scene, long: number): ((at: (Pose & { z: number }) | null) => void) => {
   const parts = [
     tinted(soft(0.34, 0.03, long, 0.012).translate(0, 0.015, 0), BLACK),

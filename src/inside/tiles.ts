@@ -11,7 +11,6 @@ const UNDER = 0.35,
   RIM = 0.035,
   HEAD = 2.8,
   SILVER: Tint = [0.9, 0.93, 0.94];
-/** The tiled walls of a washroom, the timber round its open doorways, and its mirrors. */
 export const tiled = (
   r: Room,
   { ways, high, mirrors, mirror: [low, top] }: Fitted,
@@ -49,7 +48,6 @@ export const tiled = (
     mirror.wall(w, s.floor + low, s.floor + top, SILVER, false);
   }
 };
-/** A board with words on it. */
 export const board = ({ seg, out, low, high, name, size }: Label, floor: number, dark: Tint, frame: Shell): Sign => {
   frame.box(seg, floor + low, floor + high, 0.05, dark);
   return {

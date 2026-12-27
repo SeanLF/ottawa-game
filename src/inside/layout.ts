@@ -22,19 +22,15 @@ const {
   GLASS = 0.1,
   MIDDLE = 1.5,
   LINE = 1;
-/** Which way a thing looks, in the frame of the room. */
 type Way = "door" | "in" | "left" | "right";
 const TURN: Record<Way, number> = { in: 0, right: -Math.PI / 2, door: Math.PI, left: Math.PI / 2 };
-/** The level of every room behind a shop front. No other house has it, so that one knows where he was when the page comes back. */
 export const LEVEL = 70;
-/** How far the glass stands before the wall, and where the way in begins behind it. */
 export const sillAt = sizes.front - OUT;
 const lots = (seed: number) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
 };
 const pick = <T>(all: readonly T[], k: number): T => all[((k % all.length) + all.length) % all.length];
-/** The colours of a shop, always the same ones for the same shop. */
 export const coloursOf = ({
   kind,
   seed,
@@ -43,7 +39,6 @@ export const coloursOf = ({
   return { wall: table.walls[pick(kind.walls, seed >>> 3)], floor: floor as "wood" | "slabs", tone };
 };
 
-/** Everything that stands in a shop: shelves or tables along its walls, rows in the middle with ways between them, the counter before the back wall, and the window. */
 export const layout = (p: Premise, pieces: readonly Piece[]): Put[] => {
   const known = new Map(pieces.map((q) => [q.id, q])),
     of = (ids: readonly string[]): Piece[] => ids.flatMap((id) => known.get(id) ?? []),
@@ -71,7 +66,6 @@ export const layout = (p: Premise, pieces: readonly Piece[]): Put[] => {
     put(q, x, y, way, up);
     Object.assign(out[out.length - 1], { r: 0, hangs: true });
   };
-  /** Things side by side from the left, as many as there is room for. */
   const line = (list: readonly Piece[], room: number, once: boolean): Piece[] => {
     const got: Piece[] = [];
     let left = room;
@@ -180,7 +174,6 @@ const segment = (p: Premise, ax: number, ay: number, bx: number, by: number): Se
   ...paged(p, ax, ay),
   ...paged(p, bx, by),
 ];
-/** The plan that the walk rules, the door, the staff and the map ask. */
 export const planOf = (p: Premise, puts: readonly Put[]): Plan => {
   const { half: H, deep: D, street, high, name, kind, facing } = p,
     out: Point = [-Math.cos(facing), -Math.sin(facing)],

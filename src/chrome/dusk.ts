@@ -11,15 +11,12 @@ const size = (c: HTMLCanvasElement, [w, h]: readonly [number, number]): CanvasRe
   g.imageSmoothingQuality = "high";
   return g;
 };
-/** Whether the menu stands before the city without a picture of it yet. */
 export const wants = (): boolean => {
   const c = live.get("dusk") ?? null;
   if (!c) of = null;
   return c !== null && c !== of;
 };
-/** Whether the menu has its picture. */
 export const pictured = (): boolean => of !== null && live.get("dusk") === of;
-/** One soft picture of the city behind the menu, taken right after it was drawn. A live blur of the whole screen would be worked out again with every step in the menu. */
 export const takes = (view: HTMLCanvasElement): void => {
   const c = live.get("dusk") as unknown as HTMLCanvasElement | undefined;
   if (!c) return;

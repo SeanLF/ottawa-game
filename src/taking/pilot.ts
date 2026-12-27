@@ -3,7 +3,6 @@ import type { Motion } from "../player/move.ts";
 import { offBoxes } from "../core/room.ts";
 import type { Spot } from "./lanes.ts";
 
-/** Something as long and wide as a car: `dx`, `dy` is the way its nose points, `v` how fast it goes that way. */
 export interface Hull extends Spot {
   z: number;
   dx: number;
@@ -26,10 +25,9 @@ const LEVEL = { slope: 0, most: 0 },
   ROOM = 0.35,
   FEET = 1.65,
   STOPS = 2.6,
-  /** Slower than this it looks where it turns to, not where its nose points. */ SLOW = 4;
+  SLOW = 4;
 const within = (v: number, least: number, most: number): number => Math.max(least, Math.min(most, v));
 export const paceOf = (m: Motion): number => m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face);
-/** The point of the line that is nearest to the car, looked for a little behind the last one and some way ahead. */
 export const along = (line: readonly Spot[], k: number, p: Spot): number => {
   let best = Math.min(k, line.length - 1),
     least = Infinity;
@@ -42,7 +40,6 @@ export const along = (line: readonly Spot[], k: number, p: Spot): number => {
   }
   return best;
 };
-/** The place this far down the line from a point of it, and so far to the left of it. */
 export const ahead = (line: readonly Spot[], k: number, far: number, off = 0): Spot => {
   const n = Math.min(line.length - 1, k + Math.max(1, Math.round(far / EVERY))),
     a = line[Math.max(0, n - 1)],
@@ -50,7 +47,6 @@ export const ahead = (line: readonly Spot[], k: number, far: number, off = 0): S
     l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   return { x: b.x - ((b.y - a.y) / l) * off, y: b.y + ((b.x - a.x) / l) * off };
 };
-/** How fast it may go here, so that it can still brake for every bend of the line and for its end. */
 export const bends = (
   line: readonly Spot[],
   k: number,
@@ -78,7 +74,6 @@ export const bends = (
   const left = (line.length - 1 - k) * EVERY;
   return Math.min(least, Math.sqrt(end * end + 2 * stop * 0.6 * Math.max(0, left - 1)));
 };
-/** How far it has to turn the wheel to meet a place: pure pursuit, the arc from its hind axle through that place. */
 const steers = (e: Engine, p: Spot, m: Motion, to: Spot): number => {
   const v = paceOf(m),
     dx = to.x - p.x,
@@ -89,7 +84,6 @@ const steers = (e: Engine, p: Spot, m: Motion, to: Spot): number => {
     sharp = Math.cos(turn) < 0 ? Math.sign(side || 1) : side;
   return within((-Math.atan((2 * sharp * e.base) / far) / locked(e, v)) * Math.sign(v < -0.3 ? -1 : 1), -1, 1);
 };
-/** One step at this speed towards that place. Below zero it goes backwards. */
 export const goes = (e: Engine, p: Spot, m: Motion, to: Spot, want: number, dt: number): void => {
   const v = paceOf(m),
     more = want - v,
@@ -123,11 +117,10 @@ const inside = (o: Hull, x: number, y: number, wide: number): boolean => {
   return a > o.rear - ROOM - 0.6 && a < o.front + ROOM + 0.6 && Math.abs(l) < (o.wide + wide) / 2 + ROOM;
 };
 export interface Clear {
-  off: number /** Metres until something stands or drives there, and how fast that goes. */;
+  off: number;
   gap: number;
   lead: number;
 }
-/** Which way past what is in the street: beside the line on one side or the other, the one that is free the longest. */
 export const dodges = (
   line: readonly Spot[],
   k: number,
@@ -170,10 +163,8 @@ export const dodges = (
   }
   return best;
 };
-/** The speed at which it still stops behind that. */
 export const behind = ({ gap, lead }: Clear, front: number, brake: number): number =>
   gap === Infinity ? Infinity : Math.sqrt(lead * lead + 2 * brake * 0.6 * Math.max(0, gap - front - SAFE * 0.5));
-/** People come first: how fast it may go with these in its way. `room` is how far beside it nobody may stand, `stop` how far before them it stands, `to` where it drives. */
 export const spares = (
   p: Spot,
   m: Motion,
@@ -201,7 +192,6 @@ export const spares = (
   }
   return least;
 };
-/** How far somebody is from its body. */
 const clearance = (p: Spot, face: number, { front, rear, wide }: Size, q: Spot): number => {
   const c = Math.cos(face),
     s = Math.sin(face),
@@ -211,7 +201,6 @@ const clearance = (p: Spot, face: number, { front, rear, wide }: Size, q: Spot):
     l = Math.abs(dy * c - dx * s);
   return Math.hypot(Math.max(0, a - front, rear - a), Math.max(0, l - wide / 2));
 };
-/** Whether this step brings it to somebody, nearer than `room`: then it stands, whatever it was doing. Past somebody who stands at its side it may go. */
 export const touches = (
   from: Spot,
   to: Spot,
@@ -227,12 +216,10 @@ export const touches = (
   }
   return false;
 };
-/** Its body as three circles from tail to nose. */
 const rounds = ({ front, rear, wide }: Size): number[] => {
   const r = wide / 2;
   return [rear + r, (front + rear) / 2, front - r];
 };
-/** How deep two hulls are in each other, which way the first has to go to be free, and where on the second they touch, ahead of its middle. Null when they do not touch. */
 export const meets = (
   p: Spot,
   face: number,
@@ -254,6 +241,5 @@ export const meets = (
   }
   return best;
 };
-/** Whether it fits there between the walls. */
 export const fits = (p: Spot, face: number, size: Size, solid: (x: number, y: number) => boolean): boolean =>
   rounds(size).every((d) => !solid(p.x + Math.cos(face) * d, p.y + Math.sin(face) * d));

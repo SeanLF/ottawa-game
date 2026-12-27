@@ -1,5 +1,4 @@
 #!/bin/sh
-# What is committed on lead goes live when types, every test and one opened page are fine. The very build that was opened is what goes live.
 HERE=$(cd "$(dirname "$0")" && pwd) || exit 1
 W=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}
 cd "$W" || exit 1

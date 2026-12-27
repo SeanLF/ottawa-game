@@ -868,7 +868,6 @@ test("no bull carries antlers in March", () => {
       .every(({ kind }) => found[kind]?.bare),
   );
 });
-/** The bodies that others made, as they stand: every corner put back in its place by the same sums as in draw.ts. */
 const bodies = unpack(new Uint8Array(readFileSync("public/wild/found-1.bin")).buffer),
   standing = (k: number, far: number): { at: number[]; part: number; free: number; z: number }[] => {
     const kind = FOUND[k],
@@ -965,7 +964,6 @@ test("a packed body comes back as it was", () => {
   assert.ok(a.cells.every((v, n) => Math.abs(v - net.cells[n]) < 1e-4));
 });
 
-/** A meadow with a tree right before him, and a wood on one side. */
 const meadow = (at: { x: number; y: number }, look: number): View & Range => {
   const trees = [
     [12, 0],

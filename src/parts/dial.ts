@@ -1,4 +1,3 @@
-/** The clock face of the Peace Tower as numbers, after a photo of the real one: Ottawa Peace Tower (l'horloge).JPG, Wikimedia Commons. The middle is 0,0, the rim is 1, right is x and up is y as somebody in front of the clock sees them. */
 export type Point = readonly [number, number];
 export interface Bar {
   from: Point;
@@ -12,25 +11,20 @@ const TOP = 0.852,
   STEP = 0.055,
   STROKE = 0.03,
   HAIR = 0.012;
-/** The spot at so many degrees clockwise from the top. */
 export const spot = (degrees: number, r: number): Point => {
   const t = (degrees * Math.PI) / 180;
   return [Math.sin(t) * r, Math.cos(t) * r];
 };
-/** Degrees clockwise from the top, for an hour of the day such as 9.6. */
 export const hands = (hour: number) => ({
   hour: ((((hour % 12) + 12) % 12) / 12) * 360,
   minute: (((hour % 1) + 1) % 1) * 360,
 });
-/** Where a numeral stands. */
 export const numeralAt = (hour: number) => (hour % 12) * 30;
-/** The strokes of a numeral, from its left to its right: a five is two strokes that meet at the foot, a ten is one stroke with a small cross, as on the real face. */
 const strokes = (numeral: string) => {
   const parts = [...numeral].flatMap((c) => (c === "V" ? ["left", "right"] : [c])),
     wide = (parts.length - 1) * STEP;
   return parts.map((kind, k) => ({ kind, x: k * STEP - wide / 2 }));
 };
-/** A numeral with its foot to the middle: across is measured clockwise. */
 export const numeral = (hour: number): Bar[] => {
   const t = (numeralAt(hour) * Math.PI) / 180,
     at = (across: number, r: number): Point => [
@@ -57,7 +51,6 @@ export const numeral = (hour: number): Bar[] => {
     return [{ from: at(x, TOP), to: at(x, FOOT), wide: STROKE }, serif(TOP), serif(FOOT), ...ten];
   });
 };
-/** Two great triangles with their points at the even hours, and between them a small one that points at each odd hour. */
 export const star = (r = RINGS.middle[0] - 0.008): Bar[] => {
   const line = (a: Point, b: Point): Bar => ({ from: a, to: b, wide: HAIR }),
     great = [0, 60].flatMap((turn) =>
@@ -70,7 +63,6 @@ export const star = (r = RINGS.middle[0] - 0.008): Bar[] => {
     ),
   ];
 };
-/** The ring of the minutes: a bar for each, and a small cross at the hours. */
 const minutes = (): Bar[] =>
   Array.from({ length: 60 }, (_, k) => k).flatMap((k): Bar[] => {
     const low = RINGS.minutes[0],

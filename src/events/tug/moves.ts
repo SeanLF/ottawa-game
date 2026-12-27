@@ -9,7 +9,6 @@ import { HIS } from "./hauls.ts";
 import { PULLS } from "./lesson.ts";
 import { TUG } from "./match.ts";
 
-/** Somebody at the rope of a tug of war. Run: node src/events/tug/moves.ts <folder of the models> <out folder> */
 const [folk, out] = process.argv.slice(2),
   v = (x, y, z) => new Vector3(x, y, z),
   tip = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180),
@@ -63,7 +62,6 @@ const puller = (body) => {
     return now.pose;
   };
 };
-/** He himself has the rope at his left always. */
 if (!existsSync(`${out}/${HIS}.json`)) {
   const body = bodyOf("Male_Adult_08"),
     names = keptOf(body.names),

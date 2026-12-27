@@ -53,7 +53,6 @@ const facts = (more: Partial<Facts> = {}): Facts => ({
   broken: false,
   ...more,
 });
-/** Lets them come for somebody who does what `moves` says. */
 const watch = (
   who: Him,
   leaves: number,
@@ -92,7 +91,6 @@ const watch = (
   }
   return chase;
 };
-/** How far a car's body is from a place. */
 const gap = (
   c: { x: number; y: number; m: { face: number }; size: { front: number; rear: number; wide: number } },
   p: { x: number; y: number },

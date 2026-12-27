@@ -3,13 +3,12 @@ import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
 const ROWS = 7,
-  /** How much the cloth hangs through between the eaves and the ridge. */ SAG = 1.45,
+  SAG = 1.45,
   SCALLOP = 0.6,
   DROP = 0.42,
   OUT = 0.07,
   WHITE: Tint = [1, 1, 1],
   CORD: Tint = [1.1, 1.1, 1.1];
-/** A striped cloth over a room, like the roof of a tent: it climbs from all four walls to a ridge along the middle, its stripes run on from those of the walls, and an edge of scallops hangs down along them. */
 export const tent = (
   kit: Kit,
   [x0, y0, x1, y1]: readonly [number, number, number, number],

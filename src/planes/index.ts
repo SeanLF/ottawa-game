@@ -24,7 +24,6 @@ import { hold } from "../player/hold.ts";
 import { plume } from "../traffic/plume";
 import { kinds, shared } from "./shapes";
 
-/** What the data server says: the clock of the answer, whether it is live, and how long to wait before asking again. */
 export interface Heard {
   now: number;
   at: number;
@@ -43,7 +42,7 @@ interface Seen {
   pitch: number;
   bank: number;
   speed: number;
-  flies: boolean /** Its wheels are in, however low it flies. */;
+  flies: boolean;
   clean?: boolean;
   wreck?: boolean;
   burns?: number;
@@ -60,26 +59,24 @@ const MOST = 64,
   SHOWN = 2500,
   G = 9.81,
   STREAK = 900;
-/** A broken one lies on its belly, a little on one wing: how far down, and how far over. Smoke comes from the engine on that side. */
 const BELLY = 1.15,
   TIPPED = 0.07,
-  /** The same for a helicopter, which stands on skids. */ SKIDS = 0.35,
+  SKIDS = 0.35,
   ASKEW = 0.2,
-  /** Up to this speed on the ground, in metres per second, he can still get into it: it taxies at 9. */ CATCH = 12,
+  CATCH = 12,
   SMOKES = { at: [-5.7, 1.8, 3], to: [0, 1, 0], fume: true },
   ENGINE = { at: [0, 2.3, 0.4], to: [0, 1, 0], fume: true },
-  /** How long it smokes over the water, how far over the roofs an empty one stays, and how fast it can climb for that. */ FUMES = 90,
+  FUMES = 90,
   OVER = 18,
   LEAPS = 45,
-  /** How near his own engines sound, idle and at full power, in metres. */ IDLE = 900,
+  IDLE = 900,
   FULL = 60,
-  /** The same for a rotor, from the seat and from behind it. */ ABOARD = 70,
+  ABOARD = 70,
   BESIDE = 45;
 const soft = (a: number, b: number, v: number): number => {
   const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
-/** The planes around the airport: the real ones while the city shows this very minute, a few invented ones otherwise. */
 export const planes = async (
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
@@ -203,7 +200,6 @@ export const planes = async (
             ]
           : [],
     );
-  /** One stands beside the aviation museum, two before the halls in the south of the airport. */
   const guests = (dream: boolean): Seen[] =>
     dream
       ? []
@@ -213,7 +209,6 @@ export const planes = async (
             ? []
             : [{ id: GUEST + k, kind: FIGHTER, coat: 0, x, y, z, way, pitch: 0, bank: 0, speed: 0, flies: false }];
         });
-  /** The helicopters on their pads, where this city has them. */
   const pads = helis.flatMap(({ places, cities }, k) =>
     places.map(([lng, lat, way], n) => {
       const [x, y] = toLocal(lng, lat);
@@ -395,7 +390,6 @@ export const planes = async (
         runs = s.speed > 0 || s.flies,
         wheels = !s.wreck && !s.clean && (!s.flies || (up < DOWN && s.pitch < 0.1) || s.kind === 2);
       if (n >= MOST || lights.count >= MOST) continue;
-      /** A dot in the sky catches the eye better than it does on a screen: beyond 2.5 km a flying plane is drawn larger, three times at 10 km. */
       const big = 1 + (Math.max(1, far / SHOWN) ** 0.8 - 1) * soft(60, 400, up);
       const sits = s.flies || s.wreck ? undefined : shapes[s.kind].sits;
       place.compose(
@@ -436,7 +430,6 @@ export const planes = async (
         lines.count += 1;
       }
     }
-    /** Shot at, his own leaves a trail of smoke behind it. */
     if (jet.now && !jet.run.down && (jet.now.harm ?? 0) >= SMOKY && lines.count < MOST) {
       const { face, pitch } = jet.run,
         c = Math.cos(pitch);

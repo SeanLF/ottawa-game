@@ -13,7 +13,6 @@ import { useFrame, useView } from "./view";
 const byKeys = () => document.documentElement.dataset.by === "keys";
 const SPEED = 1100,
   inMenu = layered("sheet");
-/** Keys on a keyboard, buttons on a controller, nothing on a touch screen. It stands in menus only, so the buttons are the ones that this maker has for yes and back. */
 export const Cap = ({ keys, buttons }: { keys: readonly string[]; buttons: readonly PadKey[] }) => {
   const device = useView("device"),
     family = useView("family");
@@ -30,14 +29,7 @@ export const Cap = ({ keys, buttons }: { keys: readonly string[]; buttons: reado
     </span>
   );
 };
-/** The key or the button of the menu itself; what stands under it keeps its own. */
-export const Hint = ({
-  action,
-  or,
-}: {
-  action: string /** The symbol where this hand has no key for it. */;
-  or?: string;
-}) => {
+export const Hint = ({ action, or }: { action: string; or?: string }) => {
   const c = inMenu.find((one) => one.action === action),
     k = keyOn(useView("family"), c?.gamepad),
     device = useView("device");
@@ -45,7 +37,6 @@ export const Hint = ({
     return <Sf name={or} className="size-4.5" />;
   return <Cap keys={c?.keyboard.slice(0, 1) ?? []} buttons={k ? [k] : []} />;
 };
-/** D-pad and left stick choose, the right stick scrolls, L1 and R1 turn the page. `felt` hears every push. */
 export const useThumbs = ({
   page,
   inside,

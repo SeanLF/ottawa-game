@@ -26,17 +26,9 @@ import { isTug } from "./tug/match.ts";
 
 interface Laid {
   pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][];
-  people: Place[] /** Poles with a flag. */;
+  people: Place[];
   flags?: [x: number, y: number][];
-  lights: [
-    x: number,
-    y: number,
-    turn: number,
-    long: number,
-    wide: number,
-    power: number,
-    /** 1 for the changing colours of the ice. */ ice?: number,
-  ][];
+  lights: [x: number, y: number, turn: number, long: number, wide: number, power: number, ice?: number][];
 }
 interface Placed {
   put: (row: Row) => void;
@@ -54,11 +46,10 @@ const REACH = 750,
   HIGH = 90,
   STEP = 2,
   WAIT = 0.5,
-  /** Looks he stands still before he is told what begins here later. */ STANDS = 8,
+  STANDS = 8,
   ABOVE = 0.07,
   TOWN = [-800, 0, 4000];
 const style = (): Style => (me.dream ? "solarpunk" : "today");
-/** The light of an event on the ground: one mesh that follows the street, brightest in the middle of every lamp's ground. */
 const glow = () =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -176,7 +167,6 @@ export const events = async (
     }
     up.delete(event.id);
   };
-  /** The great crowd of a single day is fetched when he is in the middle of the city on it. */
   const calls = (month: number, date: number): void => {
     Object.assign(today, past() ? { month: 0, day: 0 } : { month, day: date });
     red = crowdDay() && Math.hypot(me.x - TOWN[0], me.y - TOWN[1]) < TOWN[2];
@@ -197,7 +187,6 @@ export const events = async (
         );
     }
   };
-  /** The rib stands get their cloths and their flags as soon as the ground below them is known. */
   const hangs = (): void => {
     const { hour } = world.get(),
       ribbers = ({ laid }: Up) => laid.pieces.filter(([model]) => crewOf(model) >= 0),
@@ -237,7 +226,6 @@ export const events = async (
       ]),
     );
   };
-  /** Told once, when he has stood there for a while, and again after he has been away or has changed the hour. */
   const offers = (month: number, date: number): void => {
     const { hour } = world.get(),
       x = me.x,
@@ -257,7 +245,6 @@ export const events = async (
     told = what;
     awaited(next.name, next.from, next.at, () => Math.hypot(me.x - x, me.y - y) < 12);
   };
-  /** The carvings stand on blocks of snow, which are placed like any other thing. */
   const freezes = (): void => {
     const own = [...up.values()].flatMap(({ laid }) => laid.pieces.filter(([model]) => isCarved(model)));
     if (own.length && !cut) {
@@ -281,7 +268,6 @@ export const events = async (
       ice.show(all);
     }
   };
-  /** The hill of the snow slides is made once, when he first comes near it in its month. */
   const heaped = (): void => {
     const [piece] = [...up.values()].flatMap(({ laid }) => laid.pieces.filter(([model]) => isHill(model)));
     if (!piece || heaps || height(piece[1], piece[2]) === null) return;
@@ -299,7 +285,6 @@ export const events = async (
         },
       );
   };
-  /** A rope for a tug of war is there as long as its event, and kept for the next day. */
   const played = new Map<string, ReturnType<typeof import("./tug").tug>>(),
     plays = (dt: number, people: boolean): void => {
       const now = [...up.values()].flatMap(({ event, laid }) =>

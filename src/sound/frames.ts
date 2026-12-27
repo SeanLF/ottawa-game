@@ -43,7 +43,6 @@ const header = (b: Uint8Array, at: number): Header | null => {
     size: Math.floor(((samples / 8) * (version === 3 ? high : low)[index] * 1000) / sampleRate) + ((c >> 1) & 1),
   };
 };
-/** Keeps the last frame until the following header confirms its boundary. */
 export const frames = (bytes: Uint8Array): { whole: Frame[]; rest: Uint8Array } => {
   const whole: Frame[] = [];
   let at = 0;

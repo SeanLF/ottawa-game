@@ -209,7 +209,6 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
     }
     return field && spotFor(team, me.look, field.flag);
   };
-  /** Moves the plans of all players on; `shot` sends a ball from somebody's marker. */
   const begin = (
     dt: number,
     you: (Spot & { z: number }) | null,
@@ -318,7 +317,6 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
     into.compose(at, turn, scale ? size.set(...scale) : size.set(1, 1, 1));
     return true;
   };
-  /** Puts marker, mask and paint on everybody, after the crowd has moved. */
   const placed = (paint: ReturnType<typeof splats>): void => {
     const coats: Parameters<typeof paint.wears>[0][number][] = [];
     let g = 0,

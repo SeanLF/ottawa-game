@@ -1,4 +1,3 @@
-/** A place on the way of a turn: where the rear axle is, where the nose points, and whether the wheels roll forward or back. */
 export interface Pose {
   x: number;
   y: number;
@@ -36,7 +35,6 @@ const straight = (out: Pose[], long: number, way: 1 | -1): void => {
       way,
     });
 };
-/** Turns round to the lane `across` metres to the left: in one sweep where the street is wide enough for it, else forward, back and forward again. It ends level with where it began, after `back` metres in reverse at first. */
 export const round = (start: Start, across: number, radius: number, back = 0): Pose[] => {
   const out: Pose[] = [{ ...start, way: back > 0 ? -1 : 1 }];
   if (back > 0) straight(out, back, -1);
@@ -52,7 +50,6 @@ export const round = (start: Start, across: number, radius: number, back = 0): P
   arc(out, radius, first, 1);
   return out;
 };
-/** How fast it may go here, so that it stands when the wheels change their way. */
 export const paceAt = (way: readonly Pose[], k: number, most: number, brakes: number): number => {
   let far = 0;
   for (let i = k; i + 1 < way.length && far < 8; i += 1) {

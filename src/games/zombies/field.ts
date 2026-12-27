@@ -1,4 +1,3 @@
-/** How far it is on foot to him from every square metre around him (Dijkstra with buckets, one map for all of them), so that they come round corners and out of alleys. */
 export interface Field {
   x: number;
   y: number;
@@ -22,7 +21,6 @@ const STEPS = [
   [-1, 1, ACROSS],
   [-1, -1, ACROSS],
 ] as const;
-/** Remembers what is open, and asks again for a small part of it at every new map, because cars and gates move. */
 export const kept = (free: (x: number, y: number) => boolean) => {
   const known = new Map<number, boolean>(),
     PARTS = 32,
@@ -93,7 +91,6 @@ export const field = (
     const k = cellOf(px, py);
     return k < 0 || cost[k] === NEVER ? Infinity : (cost[k] * cell) / METRE;
   };
-  /** Whether the straight way to a square touches nothing shut. */
   const clears = (px: number, py: number, k: number): boolean => {
     const dx = (i0 + (k % WIDE) + 0.5) * cell - px,
       dy = (j0 + Math.floor(k / WIDE) + 0.5) * cell - py,
@@ -104,7 +101,6 @@ export const field = (
     }
     return true;
   };
-  /** Which way to go from there: towards the place a few steps further down that he can walk to in a straight line. */
   const way = (px: number, py: number): number | null => {
     let k = cellOf(px, py);
     if (k < 0 || cost[k] === NEVER) return null;

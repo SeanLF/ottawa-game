@@ -13,7 +13,6 @@ const GLASS = 2,
   none = () => null;
 const arched = (t: Through): boolean => rules.arched.includes(t.house),
   bare = (t: Through): boolean => rules.bare.includes(t.house) || arched(t);
-/** What the halls say about the ways through their houses. */
 const porches = new Map<number, Porch>();
 let given: Through[] = [],
   more: Through[] = [],
@@ -22,7 +21,6 @@ let given: Through[] = [],
   walled: number[] = [],
   free: (x: number, y: number) => Through | null = none,
   rooms: (x: number, y: number) => Through | null = none;
-/** Takes the list of houses that streets and paths pass through. */
 export const pierce = (list: Through[]): Through[] => {
   const known = new Set(list.map((t) => t.house));
   given = [
@@ -34,11 +32,9 @@ export const pierce = (list: Through[]): Through[] => {
   gather();
   return given;
 };
-/** A way through a house as the hall in that house knows it; it has to be there before the list of all ways comes. */
 export const porched = (p: Porch): void => {
   porches.set(p.house, p);
 };
-/** Takes ways through houses whose own model draws the ceiling and the walls of the way. */
 export const pierceMore = (list: Through[]): void => {
   more = [...more, ...list];
   gather();
@@ -50,18 +46,14 @@ const gather = (): void => {
   free = finder(all, (t) => t.open);
   rooms = finder(all, (t) => t.room);
 };
-/** Whether a street or path passes here through or under a house, so that its wall is no wall. */
 export const passes = (x: number, y: number): boolean => free(x, y) !== null;
-/** The ceiling over somebody who stands or drives under a house, or null under the open sky and on the roof. */
 export const lidAt = (x: number, y: number, z: number): number | null => {
   const t = rooms(x, y);
   return t && z < t.z ? t.z : null;
 };
-/** The underside of the house over a way through it, also on the strip beside the way where nobody meets a wall. */
 export const overAt = (x: number, y: number): number | null => free(x, y)?.z ?? null;
 export const inner = (): number[] => (past() ? [] : me.dream ? sides : walled);
 export const hollow = (given: Walls, own: readonly number[]): Walls => opened(given, own, all);
-/** A house that is only a bridge between two others is glass; houses that a street passes are drawn with plain walls. */
 export const airy = (own: number): number | null =>
   all.some((t) => t.house === own && t.kind === "link") ? GLASS : null;
 export const pierced = (own: number): boolean => all.some((t) => t.house === own);

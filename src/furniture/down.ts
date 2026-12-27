@@ -3,7 +3,6 @@ import { PANEL, POOL } from "./parts.ts";
 import type { Group } from "./stage.ts";
 
 type Point = readonly [x: number, y: number];
-/** Something in the streets that can be knocked over: where it touches the ground, and a fence its two ends. */
 export interface Thing {
   name: string;
   x: number;
@@ -13,18 +12,15 @@ export interface Thing {
   span?: readonly [Point, Point];
   of: Pick<Group, "city" | "months" | "old">;
 }
-/** One drawn part of it, taken out of its group. */
 export interface Taken {
   shape: string;
   place: Float32Array;
   tone: Float32Array;
   back: () => void;
 }
-/** Written into the last number of its tone: its glass is out and its lamp is dark. src/furniture/look.ts reads it. */
 const BARE = -1;
 const SAME = 0.004,
   AWAY = 1e7;
-/** The two ends of a piece of fence on the map. */
 export const spanOf = ({ x, y, turn, long }: Pick<Part, "x" | "y" | "turn" | "long">): readonly [Point, Point] => {
   const dx = (Math.cos(turn) * long * PANEL) / 2,
     dy = (Math.sin(turn) * long * PANEL) / 2;
@@ -33,7 +29,6 @@ export const spanOf = ({ x, y, turn, long }: Pick<Part, "x" | "y" | "turn" | "lo
     [x + dx, y + dy],
   ];
 };
-/** The spot of it that is nearest to a place, and how thick it is there. */
 export const nearestOf = (
   { spots, span }: Pick<Thing, "spots" | "span">,
   x: number,
@@ -48,7 +43,6 @@ export const nearestOf = (
   }
   return spots.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) - b.r < Math.hypot(a.x - x, a.y - y) - a.r ? b : a));
 };
-/** Where in the groups these parts are drawn. */
 export const drawnIn = (parts: readonly Part[], groups: readonly Group[]): { g: Group; k: number }[] => {
   const out: { g: Group; k: number }[] = [];
   for (const p of parts)
@@ -64,7 +58,6 @@ export const drawnIn = (parts: readonly Part[], groups: readonly Group[]): { g: 
     }
   return out;
 };
-/** Takes the parts out of the groups that draw them: they are moved so far off that nothing shows them or sits on them, and `back` puts each where it was. */
 export const takenOut = (parts: readonly Part[], groups: readonly Group[]): Taken[] => {
   const out: Taken[] = [];
   for (const { g, k } of drawnIn(parts, groups)) {
@@ -83,7 +76,6 @@ export const takenOut = (parts: readonly Part[], groups: readonly Group[]): Take
   }
   return out;
 };
-/** Breaks the glass and the lamps of a thing that goes on standing, with their light on the ground. What it gives back makes them whole. */
 export const bared = (parts: readonly Part[], groups: readonly Group[]): (() => void) => {
   const all = drawnIn(parts, groups).map(({ g, k }) => ({ g, k, was: g.tones[k * 4 + 3] }));
   for (const { g, k } of all) g.tones[k * 4 + 3] = g.shape === POOL ? 0 : BARE;
@@ -91,12 +83,9 @@ export const bared = (parts: readonly Part[], groups: readonly Group[]): (() => 
     for (const { g, k, was } of all) g.tones[k * 4 + 3] = was;
   };
 };
-/** What no longer stands: posts by their place, fences by the part that is gone. */
-/** How far the way to a door goes, and half its width; how far only a terrace makes room. */
 export const WAY = 3.4;
 const BESIDE = 0.45,
   STEP = 1;
-/** Whether it stands in the way to a door, `out` being the way out of it: a terrace table anywhere on it, a bench or a lamp only right before the door. A fence stays. */
 export const inTheWay = (
   { name, spots, span }: Pick<Thing, "name" | "spots" | "span">,
   [x, y]: Point,
@@ -124,7 +113,6 @@ export const absent = () => {
       else for (const s of spots) posts.delete(key(s.x, s.y));
     },
     post: ({ x, y }: Pick<Stand, "x" | "y">): boolean => posts.size > 0 && posts.has(key(x, y)),
-    /** Whether this spot of a fence lies in a part that is down. */
     fence: (x: number, y: number): boolean => {
       for (const [[ax, ay], [bx, by]] of gaps) {
         const ux = bx - ax,

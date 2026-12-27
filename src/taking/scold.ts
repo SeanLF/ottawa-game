@@ -5,13 +5,11 @@ import type { Folk } from "../people/folk";
 import { utters } from "../people/tongue.ts";
 import words from "./scold.json";
 
-/** So tall is a child at most, for a shot that goes through where it stands. */
 export const CHILD = 1.35;
 const LASTS = 6000,
   SPEAKS = 2600;
 let last = -Infinity,
   turn = 0;
-/** Says it, and whether it was said now: many pellets of one shot are one deed. */
 export const scold = (crowd: Folk | null, t: number): boolean => {
   if (t - last < words.rests) return false;
   last = t;

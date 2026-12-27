@@ -49,11 +49,9 @@ const SIGHTS: Record<(typeof PARTS)[number], Sight> = {
 const EYES = { brown: "#5a3a24", green: "#6f7d4e", blue: "#6d90b0" },
   FOCUS = "outline-none in-data-[by=keys]:focus:ringing",
   said = (of: object, id: string): string => (of as Record<string, string>)[id] ?? id;
-/** How wide a tile is where a piece of its cloth is shown, in rem, and where on the tile that piece is. */
 const WIDE = 9,
   PATCH = { tops: [0.4, 0.45], trousers: [0.4, 0.4] } as const;
 type Kind = keyof typeof choices;
-/** A child is somebody from head to foot, so there is no other skin and hair for it. */
 const SHORT: readonly (typeof PARTS)[number][] = PARTS.filter((id) => id !== "skin" && id !== "hair");
 const change = (some: Partial<Recipe>): void => {
   world.set({ who: settled({ ...world.get().who, ...some }) });
@@ -74,7 +72,6 @@ const Check = () => (
   </span>
 );
 const SMALL: Record<Body, string> = { woman: "girl", man: "boy" };
-/** Pictures of what there is, cut from one strip. */
 const Tiles = ({
   kind,
   body,
@@ -84,7 +81,7 @@ const Tiles = ({
   pick,
 }: {
   kind: Kind;
-  body: Body /** Those that he can have at his age. */;
+  body: Body;
   only?: readonly string[];
   now: string;
   name: (id: string, k: number) => string;
@@ -156,7 +153,6 @@ const Dot = ({
     {on && <Sf name="checkmark" className="size-4.5" />}
   </button>
 );
-/** Colours to choose from; before them, a little apart, the one that the thing has by itself. */
 const Dots = <T extends string>({
   own,
   all,
@@ -194,7 +190,7 @@ const Own = ({
 }: {
   says: string;
   on: boolean;
-  hex?: string | false /** A piece of its picture, where that is more than one colour. */;
+  hex?: string | false;
   look?: CSSProperties;
   pick: () => void;
 }) => (
@@ -208,7 +204,6 @@ const Own = ({
     />
   </li>
 );
-/** The cloth in the middle of a tile, without its tile. */
 const patch = (kind: "tops" | "trousers", body: Body, id: string): CSSProperties => {
   const all = choices[kind][body],
     tall = (WIDE * 223) / 192;
@@ -274,7 +269,6 @@ const Bodies = ({ now, age, pick }: { now: Body; age: Age; pick: (body: Body) =>
   </ul>
 );
 const DRESSED = ["none", ...COSTUMES] as const;
-/** One that he has to earn shows where, until he has been there. */
 const Dressed = ({
   name,
   on,
@@ -316,7 +310,6 @@ const Dressed = ({
     </button>
   </li>
 );
-/** Everything at once from head to foot; the first tile is his own clothes. */
 const Costumes = ({ r }: { r: Recipe }) => {
   const outfit = outfitOf(r),
     small = isYoung(r.age),
@@ -353,7 +346,6 @@ const Costumes = ({ r }: { r: Recipe }) => {
     </ul>
   );
 };
-/** What covers his own clothes outside at this moment. */
 const over = (r: Recipe): string | null =>
   r.costume !== "none"
     ? says.page.covers
@@ -433,7 +425,6 @@ const Clothes = ({ r }: { r: Recipe }) => {
     </>
   );
 };
-/** Everything he can choose about himself, and himself beside it, large. */
 export const Maker = ({
   inside,
   head,
@@ -441,8 +432,8 @@ export const Maker = ({
   turns = false,
 }: {
   inside: Inside;
-  head: ReactNode /** L2 and R2 lead from part to part. */;
-  turns?: boolean /** What stands before the body: somebody ready-made. */;
+  head: ReactNode;
+  turns?: boolean;
   first?: ReactNode;
 }) => {
   const r = useSyncExternalStore(world.on, () => world.get().who),
@@ -479,7 +470,6 @@ export const Maker = ({
       input.on("lastpart", () => undefined);
     };
   }, [turns, parts, part]);
-  /** He stands on what he has on in the new part, so that the next push already chooses there. */
   useEffect(() => {
     const all = inside.current;
     if (!turned.current || !all) return;

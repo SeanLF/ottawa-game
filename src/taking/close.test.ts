@@ -26,7 +26,6 @@ const car = (more: Partial<Moving> = {}): Moving => ({
   wide: 1.8,
   ...more,
 });
-/** Lets it drive for a second and says whether he was missed by it. */
 const drives = (me: Moving, o: Moving, sort: "foot" | "ride" = "foot"): boolean => {
   const eyes = misses();
   let close = false;

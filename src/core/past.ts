@@ -3,7 +3,6 @@ import { uni } from "./core";
 import { beforeFront } from "../draw/wave";
 import { world } from "./world";
 
-/** Whether the city of the 1890s stands: no engines, no phones, and horses in the street. */
 export const past = (x?: number, y?: number): boolean => {
   const { value: edge } = uni.uFront;
   if (!edge.w) return shows(world.get().style, "old");

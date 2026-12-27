@@ -2,7 +2,6 @@ import { z } from "zod";
 import raw from "./band.json" with { type: "json" };
 import music from "./tunes.json" with { type: "json" };
 
-/** People in ranks who march in step along a way. Nothing here knows a screen, a sound or a body: where everybody is follows from the seconds since the music began. */
 const metres = z.number().positive(),
   beats = z.int().nonnegative(),
   spot = z.tuple([z.number(), z.number()]);
@@ -32,7 +31,6 @@ export const table = z
   })
   .parse(raw);
 export type Marcher = (typeof table.people)[number];
-/** Which way somebody looks in the lawn's frame, and where to he goes; without a place he goes back to his own. */
 export interface Goes {
   beat: number;
   to?: Spot;
@@ -52,7 +50,6 @@ const piece = z.strictObject({
 export type Piece = z.infer<typeof piece>;
 export const { pieces } = z.strictObject({ why: z.string(), pieces: z.array(piece).min(1) }).parse(music);
 
-/** The way as straight pieces and bends: `bend` is one over the radius, above zero to the left. */
 interface Part {
   from: number;
   long: number;
@@ -68,8 +65,8 @@ export interface Way {
 export interface Place {
   x: number;
   y: number;
-  face: number /** Of a whole pace: 1 on a straight way, less for whoever walks inside a bend. */;
-  pace: number /** How much of the walk there is in his legs. */;
+  face: number;
+  pace: number;
   walks: number;
 }
 const turnOf = (a: number, b: number): number => {
@@ -109,7 +106,6 @@ export const wayOf = (points: readonly (readonly [number, number])[], round: num
   }
   return { parts, long };
 };
-/** Where somebody is who walks `side` metres to the left of the way, so many metres along it. Before its beginning and after its end the way goes straight on. */
 export const placeAt = (
   { parts, long }: Way,
   along: number,
@@ -131,13 +127,11 @@ export const placeAt = (
   return out;
 };
 
-/** A piece in which nothing sounds. The beats go on, for the feet. */
 const REST = "";
 export const restOf = (beats: number, by: Piece): Piece => {
   const each = by.lasts / by.beats.length;
   return { clip: REST, lasts: beats * each, beats: Array.from({ length: beats }, (_, k) => by.beats[0] + k * each) };
 };
-/** How many beats have sounded at a time, with the part of the next one, and which piece is on. The pieces go round for ever. */
 export interface Beat {
   beats: number;
   piece: number;
@@ -172,7 +166,6 @@ export const beatAt = (list: readonly Piece[], t: number, out: Beat = { beats: 0
   out.into = left;
   return out;
 };
-/** The end of the first piece that ends at or after this time. */
 const endOf = (list: readonly Piece[], t: number): number => {
   const { lasts } = total(list);
   let at = Math.floor(Math.max(0, t) / lasts) * lasts,
@@ -184,7 +177,6 @@ const endOf = (list: readonly Piece[], t: number): number => {
   return at;
 };
 
-/** They stand still from the beat they arrive until the beat they step off again, and turn on the spot in between: `turned` in radians, to the left. */
 interface Stop {
   at: number;
   until: number;
@@ -200,7 +192,7 @@ export interface Plan {
   stands: number;
   falls: number;
   stops?: readonly Stop[];
-  list: readonly Piece[] /** The pieces are played once, not for ever. */;
+  list: readonly Piece[];
   once?: boolean;
 }
 interface Leg {
@@ -210,13 +202,12 @@ interface Leg {
   turned: number;
   until: number;
 }
-/** A whole march. Every leg has an even number of paces, so that both feet end side by side. */
 export interface March {
   way: Way;
   legs: Leg[];
   paces: number;
   depth: number;
-  plan: Plan /** Seconds: when the last pace is made, when the music ends, and when they fall out. */;
+  plan: Plan;
   halts: number;
   quiet: number;
   over: number;
@@ -247,7 +238,6 @@ export const marchOf = (plan: Plan): March => {
   const quiet = once ? total(list).lasts : endOf(list, high);
   return { way, legs, paces, depth, plan, halts: high, quiet, over: Math.max(quiet, high) + falls };
 };
-/** What all of them do at a time: how far the last rank has come, where the feet are (two beats for a round of both), how much of the walk there is in them, and how far they have turned on the spot. */
 export interface Now {
   along: number;
   beats: number;
@@ -264,7 +254,7 @@ const soft = (t: number): number => {
     return s * s * (3 - 2 * s);
   },
   beat: Beat = { beats: 0, piece: 0, into: 0 },
-  /** Beats: a breath before a turn, and how long it takes. */ BREATH = 2,
+  BREATH = 2,
   TURNS = 2;
 const starts = (gone: number, paces: number): number => Math.min(soft(gone * 2), soft((paces - gone) * 2));
 export const nowOf = ({ legs, quiet, plan: { list, step } }: March, t: number, out: Now = now0()): Now => {
@@ -284,7 +274,6 @@ export const nowOf = ({ legs, quiet, plan: { list, step } }: March, t: number, o
   out.into = into;
   return out;
 };
-/** Where one of them is then, in the ranks. */
 export const stand = (
   { way, depth, plan }: March,
   { along, turned, walks }: Pick<Now, "along"> & Partial<Now>,
@@ -296,7 +285,6 @@ export const stand = (
   place.walks = walks ?? 0;
   return place;
 };
-/** How many seconds into the march they first come so near to him: 0 when they never do. */
 export const meets = (march: March, him: { x: number; y: number }, near = 55): number => {
   const spot: Place = { x: 0, y: 0, face: 0, pace: 1, walks: 0 };
   for (let t = 0; t < march.halts; t += 1) {
@@ -305,7 +293,6 @@ export const meets = (march: March, him: { x: number; y: number }, near = 55): n
   }
   return 0;
 };
-/** Where somebody is who leaves the ranks alone: he turns, goes straight there in step, and turns to where he looks. `place` is his own place in the ranks and is changed. */
 export const alone = (place: Place, goes: readonly Goes[], beats: number, step: number): Place => {
   let { x, y, face } = place,
     at = 0;

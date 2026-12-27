@@ -36,7 +36,7 @@ const wish = z.strictObject({
     indoors: z.number().nullable().default(null),
   }),
   world: z.enum(worlds),
-  /** Which of the four cities it was; older notes do not know. */ style: z.enum(STYLES).optional(),
+  style: z.enum(STYLES).optional(),
   month: z.number().int().min(1).max(12),
   hour: z.number().min(0).max(24),
   shot: id.nullable().default(null),

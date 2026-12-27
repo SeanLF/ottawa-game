@@ -5,7 +5,6 @@ const nameOf = (o: THREE.Mesh): string => {
     key = m.name || m.customProgramCacheKey();
   return key && key.length < 40 ? key : `${m.type} ${o.name || o.parent?.name || ""}`;
 };
-/** For tools/phone.py: which kinds of material are in the picture with how many triangles, and one of them left out until it asks for another. */
 export const kinds = (scene: THREE.Scene) => {
   let out = "";
   const held = new Set<THREE.Object3D>(),
@@ -37,7 +36,6 @@ export const kinds = (scene: THREE.Scene) => {
     leave: (name: string): void => {
       out = name;
     },
-    /** Around the drawing of a picture, so whoever shows and hides things for the game never notices. */
     hide: (): void => {
       if (out)
         each((o, name) => {

@@ -1,7 +1,6 @@
 import { sounds } from "../games/sounds.ts";
 
 const LOUD = 0.3;
-/** The wind in his ears: a hiss that never stops, higher and louder the faster he is. `much` from 0 to 1. */
 export const wind = () => {
   const { play, into, rush, tone } = sounds();
   let air: { c: AudioContext; high: BiquadFilterNode; low: BiquadFilterNode; gain: GainNode } | null = null,

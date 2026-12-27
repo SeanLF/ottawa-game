@@ -85,7 +85,6 @@ const make: Record<Grown["from"], () => Promise<THREE.Mesh[]>> = {
     return [part(scene, "near", leafy(page, 0xffffff), true)];
   },
 };
-/** Adds the plant to a tub or a planted ring: the same trees and ferns as outside. */
 export const planted = async (id: string, root: THREE.Group): Promise<THREE.Group> => {
   const how = GROWN[id],
     cloth = CANVAS[id];
@@ -172,7 +171,6 @@ export interface Leaf {
   sort: Sort;
 }
 const drawn = new Map<Sort, Promise<THREE.MeshStandardMaterial>>();
-/** All small plants of one floor. */
 export const leaves = async (all: readonly Leaf[]): Promise<THREE.InstancedMesh[]> => {
   const m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),

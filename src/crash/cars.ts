@@ -9,7 +9,6 @@ interface Spot {
   x: number;
   y: number;
 }
-/** A car that can be torn off its way, as whoever drives or parks it hands it out. `moves` puts it somewhere, `rests` gives it back where it stands now. */
 export interface Slides {
   model: string;
   heavy: number;
@@ -24,11 +23,8 @@ export interface Slides {
   vy: number;
   begins: () => void;
   moves: (x: number, y: number, face: number, vx: number, vy: number) => void;
-  rests: () => void /** It is over an edge or in the water: where its middle of the road is now, and how it is turned, in scene metres. */;
-  sinks: (
-    at: Three,
-    turn: readonly [number, number, number, number],
-  ) => void /** It lies on the bottom, and nobody sees it any more. */;
+  rests: () => void;
+  sinks: (at: Three, turn: readonly [number, number, number, number]) => void;
   drowns: () => void;
 }
 type Three = readonly [number, number, number];
@@ -38,7 +34,6 @@ interface Walker extends Spot {
 }
 export interface Site {
   slides: (box: object) => Slides | null;
-  /** What drives or stands on wheels, and how heavy it is. */
   others: () => Iterable<Other>;
   heavy: (box: Other) => number;
   speed: (box: Other) => { vx: number; vy: number };
@@ -46,14 +41,10 @@ export interface Site {
     skids: (car: object, how: Skid, then: (lies: boolean, out: Float32Array, at: number) => void) => number | null;
     kicks: (slot: number, by: Kick) => void;
   };
-  /** Who stands about and can jump, and whether there is room at a spot. */
   people: () => Iterable<Walker>;
   free: (x: number, y: number) => boolean;
-  /** Two cars met at that speed. */
   met: (a: object, b: object, at: Spot, into: number) => void;
-  /** How high the water is there, if there is any. */
   wet?: (x: number, y: number) => number | null;
-  /** Whoever drives it gets out into the water. */
   leaves?: (box: object, at: Spot & { z: number }) => void;
   now: () => number;
 }
@@ -67,17 +58,16 @@ interface Loose {
   vx: number;
   vy: number;
   spin: number;
-  deaf: number /** Since when it is in the water. */;
-  wet: number | null /** Whoever drove it is out. */;
+  deaf: number;
+  wet: number | null;
   empty: boolean;
 }
 const { least, moves, deaf, room, near, leaps } = raw,
   STOREY = 2,
   AHEAD = 0.25,
-  /** Leaning more than this it is no longer on a road. */ LEVEL = 0.995,
-  /** So long the driver needs to get out. */ OUTS = 2.5,
+  LEVEL = 0.995,
+  OUTS = 2.5,
   BESIDE = 1.1;
-/** A car as a stiff body: its middle is not where it is drawn from. */
 export const bodyOf = (
   {
     x,
@@ -95,16 +85,13 @@ export const bodyOf = (
   const mid = (front + rear) / 2;
   return { x: x + Math.cos(face) * mid, y: y + Math.sin(face) * mid, vx, vy, spin, kilos, long: front - rear, wide };
 };
-/** Where the skin of a car is touched: `n` is the way out of it, `at` how far ahead of its middle. */
 export const spotOf = ({ x, y, dx, dy, front, rear, wide }: Hull, n: Spot & { at: number }): Spot => {
   const on = Math.max(rear, Math.min(front, n.at)),
     aside = (n.y * dx - n.x * dy) * (wide / 2);
   return { x: x + dx * on - dy * aside, y: y + dy * on + dx * aside };
 };
-/** Whether a blow is worth tearing a car off its way. */
 const isMoved = ({ vx, vy, spin }: Change, { long }: Pick<Clashing, "long">): boolean =>
   Math.hypot(vx, vy) + Math.abs(spin) * long * 0.25 > moves;
-/** Cars that a crash has torn off their way. Each slides in the physics; this keeps who they are, and passes blows on from one to the next. */
 export const crashing = (site: Site) => {
   const loose = new Map<object, Loose>();
   const gives = (box: object, by: Change): boolean => {
@@ -196,7 +183,6 @@ export const crashing = (site: Site) => {
       if (site.free(to.x, to.y)) Object.assign(p, to);
     }
   };
-  /** A sliding car meets one that still drives or stands. Two that slide meet in the physics. */
   const passes = (box: object, one: Loose): void => {
     if (site.now() < one.deaf) return;
     for (const other of site.others()) {
@@ -237,10 +223,8 @@ export const crashing = (site: Site) => {
   };
   return {
     has: (box: object): boolean => loose.has(box),
-    /** It was hit just now, and is about to move away. */
     fresh: (box: object): boolean => (loose.get(box)?.deaf ?? -Infinity) > site.now(),
     all: (): ReadonlyMap<object, Loose> => loose,
-    /** What he drives runs into one of them: `n` is the way from it to him. Gives what the blow does to him, or null when they only lean on each other or nobody can move it. */
     met: (box: Other, him: Clashing, at: Spot, n: Spot): Change | null => {
       const one = loose.get(box),
         of = one ? { ...one.of, ...one } : site.slides(box);
@@ -250,7 +234,6 @@ export const crashing = (site: Site) => {
       if (r.into < least || (!one && !isMoved(r.b, b)) || !gives(box, r.b)) return null;
       return r.a;
     },
-    /** Something loose rolls into a car, or the car drives onto it: `n` is the way from the car to that thing. Gives what the blow does to the thing, or null when they only touch. */
     strikes: (box: Other, thing: Clashing, at: Spot, n: Spot, softest: number): { by: Change; into: number } | null => {
       const one = loose.get(box),
         size = one ? { ...one.of, ...one } : { ...box, face: Math.atan2(box.dy, box.dx), ...site.speed(box) },

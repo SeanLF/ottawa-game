@@ -9,7 +9,6 @@ const drawn = (fine: boolean): { at: number[]; index: number[] } => {
   cliff(s, 0, 0, fine);
   return s.heap.solid;
 };
-/** The corners of a model as places on the map: east, north, height. */
 const corners = (at: number[]): number[][] =>
   Array.from({ length: at.length / 3 }, (_, k) => [at[k * 3], -at[k * 3 + 2], at[k * 3 + 1]]);
 test("both models are whole and light enough", () => {

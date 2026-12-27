@@ -24,7 +24,6 @@ const LISTS = ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machine
   SMOOTH = 8,
   SLOW = 0.2,
   BRAKES = -0.9;
-/** The makes of the street, each from the list it stands in. */
 let makes: Promise<Vehicle[]> | null = null;
 const listed = (): Promise<Vehicle[]> =>
   (makes ??= Promise.all(
@@ -34,7 +33,6 @@ const listed = (): Promise<Vehicle[]> =>
       return r.json() as Promise<Vehicle[]>;
     }),
   ).then((all) => [...all.flat(), ...busModels]));
-/** Anything with an engine that he drives: the same model, paint and wheels as in the traffic. */
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
   const make = (await listed()).find((v) => v.id === model);
   if (!make) throw new Error(`no ${model}`);

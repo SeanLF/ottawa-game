@@ -16,7 +16,6 @@ const COUNT = 12,
   PEOPLE = 95,
   DRAGS = 0.8;
 type Guests = { person: (place: [number, number, number, string], red: boolean) => Person; put: (p: Person) => void };
-/** A hill of snow with four slides: he and the visitors climb its steps and come down on the ice. It is there while `stands` says so. */
 export const slides = async (
   scene: THREE.Object3D,
   site: Site,
@@ -121,7 +120,6 @@ export const slides = async (
     sheets.count += 1;
   };
   return {
-    /** `out`: the visitors are there. `rides`: he slides himself, and this way. */
     step: (dt: number, out: boolean, rides: number | null): void => {
       const on = stands(),
         away = Math.hypot(site.x - me.x, site.y - me.y);

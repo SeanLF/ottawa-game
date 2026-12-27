@@ -1,7 +1,5 @@
 // @ts-nocheck
-/** Walls with holes cut into them, drawn with the pen of classic.ts. A hole is { u0, u1, z0, z1 } on its wall; with rise its head is an arch of that height. */
 const place = (w) => (u, e, z) => [w.a[0] + w.way[0] * u + w.n[0] * e, w.a[1] + w.way[1] * u + w.n[1] * e, z];
-/** The head of a hole from left to right, grown outwards by some metres. */
 export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {
   const mid = (u0 + u1) / 2,
     half = (u1 - u0) / 2 + grow;
@@ -10,7 +8,6 @@ export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {
     return [mid + Math.cos(t) * half, z1 - rise + Math.sin(t) * (rise + (rise ? grow : 0))];
   });
 };
-/** skins: [top, look, tone, out] from the foot up, out being how far that band stands before the wall. */
 export const pierced = (d, w, { from = -4, to, skins, holes = [], deep = 0.28 }, detail) => {
   const at = place(w),
     skin = (z) => skins.find(([top]) => z < top) ?? skins[skins.length - 1],
@@ -106,7 +103,6 @@ export const pierced = (d, w, { from = -4, to, skins, holes = [], deep = 0.28 },
       d.plate(w, u0, u1, foot - bar / 2, foot + bar / 2, back + 0.035, "plaster", h.sash ?? tone);
   }
 };
-/** An arched band over a hole, standing out from the wall by d. */
 export const hood = (d, w, hole, { wide, out, look, tone, base = 0 }, detail) => {
   const at = place(w),
     inner = arch(hole, 0.02, detail ? 10 : 6),

@@ -2,7 +2,6 @@ import { inside, type Point, toWater } from "../beach/shore.ts";
 import { STEP, type Stop } from "./lane.ts";
 
 export type Row = [x: number, y: number, left: number, right: number];
-/** The Skateway: outlines of the ice the blocks do not hold, the banks round it, and a row for every five metres of each line. */
 export interface Course {
   level: number;
   ice: Point[][];
@@ -42,7 +41,6 @@ export const iceIn = ({ ice }: Pick<Course, "ice">): ((x: number, y: number) => 
   }));
   return (x, y) => all.some((o) => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1 && inside(o.ring, x, y));
 };
-/** A round curve through the points, one point for every `step` metres. A closed one gets a number of points that `whole` divides. */
 export const curve = (points: readonly Point[], step: number, round = false, whole = 1): Point[] => {
   const many = points.length,
     at = (k: number): Point => (round ? points[(k + many) % many] : points[Math.max(0, Math.min(many - 1, k))]),
@@ -76,13 +74,11 @@ export const curve = (points: readonly Point[], step: number, round = false, who
   }
   return out;
 };
-/** How far the ice reaches from a point to one side, at most `most`. */
 export const reach = (on: (x: number, y: number) => boolean, [x, y]: Point, [nx, ny]: Point, most: number): number => {
   let far = 0;
   while (far < most && on(x + nx * (far + 0.5), y + ny * (far + 0.5))) far += 0.5;
   return far;
 };
-/** How much swept ice lies on both sides of a point: metres to the edge of the lane on its left and right, below 0 beyond it. */
 export const sweptBy = (stops: readonly Stop[]): ((x: number, y: number) => [left: number, right: number]) => {
   const WIDE = 32,
     cells = new Map<string, Stop[]>();
@@ -114,7 +110,6 @@ export const sweptBy = (stops: readonly Stop[]): ((x: number, y: number) => [lef
   };
 };
 const BOX = 32;
-/** Whether a spot lies less than so many metres from the edge of the water. It asks only the pieces of shore round the spot, for the whole shore is long and every fence asks. */
 export const beside = (shore: readonly Point[][], reach: number): ((x: number, y: number) => boolean) => {
   const cells = new Map<string, Point[][]>(),
     cell = (v: number): number => Math.floor(v / BOX);

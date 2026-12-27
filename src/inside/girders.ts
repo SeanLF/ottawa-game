@@ -3,17 +3,16 @@ import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 
 export interface Girders {
-  /** The underside of the trusses, metres over the floor. */ low: number /** Metres between two posts of a truss. */;
-  step: number /** Where trusses run from side to side, and from front to back. */;
+  low: number;
+  step: number;
   across: readonly number[];
-  along: readonly number[] /** Half of a square of sky between them, and its middles. */;
+  along: readonly number[];
   light: number;
   lights: readonly Point[];
 }
 const GREY = (v: number): Tint => [v, v, v],
   CHORD = 0.34,
   POST = 0.18;
-/** A flat roof of boards, with squares of sky in it, on trusses of steel that cross. */
 export const girders = (
   kit: Kit,
   [x0, y0, x1, y1]: readonly [number, number, number, number],

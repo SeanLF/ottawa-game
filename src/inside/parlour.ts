@@ -15,9 +15,7 @@ const GREY = (v: number): Tint => [v, v, v],
     [0.36, 0.38, 0.44],
     [1.12, 1.02, 0.84],
   ];
-/** What stands and hangs in the state rooms of a house that receives guests. */
 export const PARLOUR: Record<string, (k: Tools) => void> = {
-  /** A chandelier of cut glass: strings of drops from a small crown out to a wide ring, a bowl of them under it, and candles round it. `size` is how wide it is and how far under the ceiling its middle hangs. */
   crystal: ({ kit, t, z }) => {
     const [x, y] = t.at,
       r = t.wide / 2,
@@ -32,7 +30,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
     const dusk: Tint = [0.42, 0.44, 0.5],
       core = 0.86,
       long = Math.max(0.12, r * 0.11);
-    /** A ring of drops of cut glass, bright ones between dark ones. */
     const drops = (far: number, up: number, j: number): void => {
       const n = Math.max(6, Math.round((2 * Math.PI * far) / (long * 0.72)));
       for (let k = 0; k < n; k += 1) {
@@ -122,7 +119,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A tall jar of white china with blue bands, on a low foot of dark wood. */
   jar: ({ kit, t, z }) => {
     kit.wood.turned(
       t.at,
@@ -157,7 +153,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
       );
     kit.paint.sheet(section, (j) => (j === 1 || j === 4 || j === 7 ? BLUE : CHINA), undefined, true);
   },
-  /** A cabinet of dark lacquer on legs, two doors with a round plate of brass. */
   lacquer: ({ kit, put, half, line, z }) => {
     put("paint", [-0.22, 0.22], [-half, half], [0.55, 1.6], LACQUER);
     put("paint", [-0.26, 0.26], [-half - 0.05, half + 0.05], [1.6, 1.66], [0.09, 0.02, 0.015]);
@@ -190,7 +185,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
       GREY(1.2),
     );
   },
-  /** A panel of wood with rows of small plates, each for one name; nothing is written on them. */
   names: ({ put, half, t }) => {
     const high = t.size[1] ?? 2.6,
       across = Math.max(2, Math.round(t.wide / 0.5)),
@@ -206,7 +200,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
         put("metal", [0.05, 0.06], [mid - 0.17, mid + 0.17], [up - 0.06, up + 0.06], GREY(1.15));
       }
   },
-  /** A plain canvas in a gilt frame: it keeps the place of a picture. */
   frame: ({ put, half, t }) => {
     const high = t.size[1] ?? 1.5,
       rim = 0.09,
@@ -234,7 +227,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
     ])
       put("metal", [0, 0.08], [-half, half], [a, b], GREY(1.05));
   },
-  /** A round table under a cloth that reaches the floor. */
   tea_table: ({ kit, t, z }) => {
     const r = t.wide / 2,
       n = 32,
@@ -263,7 +255,6 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
       12,
     );
   },
-  /** A carpet laid on the floor of a room: `size` is across and along where it looks. */
   rug: ({ kit, t, z }) => {
     const long = t.size[1] ?? 2,
       c = Math.cos(t.turn),

@@ -22,7 +22,6 @@ test("from anywhere over the city an empty plane comes down in an open place, ou
         for (let k = 0; k < 8; k += 1) {
           const from = { x, y, z, v, face: (k * Math.PI) / 4, pitch: 0, bank: 0 },
             says = `${x} ${y} ${z} ${v} ${k}`;
-          /** Aimed at the Hill from just outside, no wing turns on the spot. */
           const near = hallowed(from, 1500) ? 550 : 900;
           let a = alone(from),
             t = 0,

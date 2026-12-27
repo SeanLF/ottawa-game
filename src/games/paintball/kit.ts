@@ -21,7 +21,6 @@ const box = (wide: number, high: number, long: number, x: number, y: number, z: 
   toned(new THREE.BoxGeometry(wide, high, long).rotateX(nod).translate(x, y, z), tone);
 const tube = (r: number, long: number, y: number, z: number, tone: number, thin = r, sides = 14) =>
   toned(new THREE.CylinderGeometry(thin, r, long, sides).rotateX(Math.PI / 2).translate(0, y, z + long / 2), tone);
-/** A paintball marker: the grip at the origin, the barrel along z, balls in the hopper on top, air in the bottle behind. */
 export const marker = (): THREE.BufferGeometry =>
   mergeGeometries([
     box(0.032, 0.11, 0.045, 0, -0.045, -0.012, BLACK, 0.22),
@@ -49,7 +48,6 @@ const band = (r: number, from: number, to: number, half: number, tone: number, b
   g.computeVertexNormals();
   return toned(g, tone);
 };
-/** A mask with a wide lens and a strap, on a skull of the size one with the eyes a little below the middle. */
 export const mask = (): THREE.BufferGeometry =>
   mergeGeometries([
     band(1.2, -0.72, 0.12, 1.32, LENS, 0.07),

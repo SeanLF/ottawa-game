@@ -23,14 +23,9 @@ export const homes = z
   })
   .parse(raw);
 export type Why = "motor" | "broke" | "any" | "solemn";
-/** What happens to a child instead of an arrest: an officer walks up, takes it by the hand, and brings it home while it is dark. */
 export type Walk =
   { does: "comes" | "leads" | "calls"; since: number; why: Why } | { does: "rests"; since: number } | null;
-/** One step of it. `far`: metres between them, null when nobody who minds children is near. */
-export const walked = (
-  was: Walk,
-  { t, far, asks }: { t: number; far: number | null /** What the child just did. */; asks: Why | null },
-): Walk => {
+export const walked = (was: Walk, { t, far, asks }: { t: number; far: number | null; asks: Why | null }): Walk => {
   if (!was) return asks && far !== null && far < homes.sees ? { does: "comes", since: t, why: asks } : null;
   const past = t - was.since;
   if (was.does === "rests") return past > homes.quiet ? null : was;
@@ -39,7 +34,6 @@ export const walked = (
   if (was.does === "leads") return past > homes.leads ? { ...was, does: "calls", since: t } : was;
   return past > homes.calls ? { does: "rests", since: t } : was;
 };
-/** What stands on the dark screen. In the 1890s nobody rings, and at the War Memorial nobody jokes. */
 export const callOf = (why: Why, style: State["style"], roll: number): string => {
   const all = why === "solemn" ? homes.words.solemn : cityOf(style).year !== null ? homes.words.old : homes.words[why];
   return all[Math.min(all.length - 1, Math.floor(roll * all.length))];

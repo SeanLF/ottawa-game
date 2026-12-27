@@ -22,7 +22,6 @@ import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
 import { begins, moves, RESTS, type Touch } from "./thumb.ts";
 
-/** Each thing lies on a disc of its own around the middle. He points roughly its way: the whole direction counts, not the disc alone. */
 const ACROSS = 474,
   RIM = ACROSS / 2 - 6,
   MOST = 120,
@@ -30,7 +29,6 @@ const ACROSS = 474,
   HUB = 108,
   REST = 250,
   rem = (px: number): string => `${px / 16}rem`;
-/** How large the discs are when so many share the ring, and how far from the middle they lie. */
 const discs = (of: number): { size: number; far: number } => {
   const s = of < 3 ? 1 : Math.sin(Math.PI / of),
     size = Math.min(MOST, (2 * RIM * s - AIR) / (1 + s));
@@ -40,7 +38,6 @@ const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", impo
   sceneAt = (s: Slot): string | undefined => (s.set?.style ? scenes[`./scenes/${s.id}.webp`] : undefined);
 const RING = { inner: HUB + 8, outer: RIM, air: 8, soft: 12 },
   VIEW = `${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`;
-/** The cities, a picture of each on its part of the ring. The one he points at has the blue edge and lies on top. */
 const Scenes = ({ slots, at }: { slots: readonly Slot[]; at: number | null }) => {
   const all = slots.map((one, n) => ({ one, n, ...partOf(n, slots.length, RING) }));
   return (
@@ -96,13 +93,11 @@ const Scenes = ({ slots, at }: { slots: readonly Slot[]; at: number | null }) =>
     </>
   );
 };
-/** In use. */
 const Tick = (props: ComponentProps<"i">) => (
   <i {...props} className="grid size-4 place-items-center rounded-full bg-[#34c759] text-white">
     <Sf name="checkmark" className="size-2.5" />
   </i>
 );
-/** What is left in a gun, where rounds are counted. */
 const Left = ({ s, long = false, className }: { s: Slot; long?: boolean; className?: string }) => {
   const [left, magazine] = useView("game")?.ammo?.[s.hand ?? ""] ?? [];
   if (left === undefined || magazine === undefined) return null;
@@ -115,7 +110,6 @@ const Left = ({ s, long = false, className }: { s: Slot; long?: boolean; classNa
   );
 };
 let turned = 0;
-/** The two buttons that turn the page stand at the ends of the row they turn. */
 const TURNS = "h-7! w-auto! min-w-7! text-sm!";
 const Turn = ({ action, on }: { action: string; on: boolean }) => (
   <span
@@ -179,7 +173,6 @@ const Hub = ({ s, says, hint }: { s: Slot | null; says: string; hint: boolean })
     </>
   );
 };
-/** How much of its full size the wheel has room for: all of it on a desk, less on a phone. */
 const useFit = (open: boolean): [RefObject<HTMLDivElement | null>, number] => {
   const room = useRef<HTMLDivElement>(null),
     [fit, setFit] = useState(1);
@@ -197,7 +190,6 @@ const useFit = (open: boolean): [RefObject<HTMLDivElement | null>, number] => {
   }, [open]);
   return [room, fit];
 };
-/** A finger on the wheel. After it looked or turned a page, letting go takes nothing. */
 const useFinger = (on: boolean, round: RefObject<HTMLDivElement | null>) => {
   const touch = useRef<Touch | null>(null),
     rests = useRef(0),
@@ -245,7 +237,6 @@ const useFinger = (on: boolean, round: RefObject<HTMLDivElement | null>) => {
         },
   };
 };
-/** Held open by one button: what he has, what he rides and what he plays. */
 export const Wheel = () => {
   const now = useView("wheel"),
     quick = useView("quick"),
@@ -367,7 +358,6 @@ export const Wheel = () => {
                           at && "scale-116",
                         )}
                       >
-                        {/** The ring is a body and no outline: Safari left pieces of the outline behind. */}
                         <i aria-hidden className={cn("absolute -inset-1 rounded-full bg-ring", !at && "invisible")} />
                         <span className="relative grid size-full grid-cols-1 grid-rows-1 place-items-center rounded-full bg-card shadow-lift">
                           {picture ? (
@@ -405,7 +395,7 @@ export const Wheel = () => {
         </div>
       </div>
       {finger && <i aria-hidden className="hidden w-24 shrink-0 thumbs:low:block" />}
-      {/** It stays only while the button is down, so it says what letting go does and needs no way out. */}
+
       {!finger && (
         <ul className="flex shrink-0 gap-5 rounded-full bg-card px-4 py-2 text-sm shadow-lift text-muted-foreground *:flex *:items-center *:gap-2 low:w-36 low:flex-col low:gap-2.5 low:self-end low:rounded-3xl low:py-3 low:leading-4.5 low:text-balance">
           {pad && (

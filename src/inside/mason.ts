@@ -4,7 +4,6 @@ import type { Point, Segment } from "./plan.ts";
 import { Shell, type Spot, type Tint } from "./shell.ts";
 
 export type Side = readonly [out: number, up: number];
-/** An opening in a wall: its middle and half its width along the wall, from `low` to `top`; a round one ends in a half circle, a pointed one in a pointed arch. */
 export interface Hole {
   at: number;
   half: number;
@@ -30,9 +29,7 @@ const cross = (a: Point, b: Point): Point => {
   return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
 };
 
-/** Walls, mouldings and round things, put into one shape for each material. */
 export class Mason extends Shell {
-  /** A curved sheet through rows of points; neighbours share their corners, so that it looks smooth. */
   sheet(
     rows: readonly (readonly Spot[])[],
     tint: Tint | ((row: number, column: number) => Tint),
@@ -58,7 +55,6 @@ export class Mason extends Shell {
         this.index.push(a, b, c, a, c, d);
       }
   }
-  /** A flat outline on a wall, with openings, in metres along the wall and over its foot. */
   face(
     [ax, ay, bx, by]: Segment,
     foot: number,
@@ -81,7 +77,6 @@ export class Mason extends Shell {
     }
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(rim, inner)) this.index.push(o + a, o + b, o + c);
   }
-  /** The inside of an opening through a thick wall: its two sides and its head, and its foot where one does not walk. */
   reveal([ax, ay, bx, by]: Segment, foot: number, hole: Hole, thick: number, tint: Tint, sill = false) {
     const l = Math.hypot(bx - ax, by - ay),
       ux = (bx - ax) / l,
@@ -105,7 +100,6 @@ export class Mason extends Shell {
       from = to;
     }
   }
-  /** A moulding: a section, out from the wall and up, drawn along a line with clean corners. The wall is on the left of the line. */
   course(path: readonly Point[], section: readonly Side[], tint: Tint, closed = false) {
     const n = path.length,
       turns = path.map((p, k): Point => {
@@ -132,7 +126,6 @@ export class Mason extends Shell {
         );
       }
   }
-  /** A turned thing: radius and height from its foot up. */
   turned([x, y]: Point, foot: number, section: readonly Side[], tint: Tint, round = 24, flutes = 0) {
     const n = flutes ? flutes * 4 : round,
       dent = [0, 0.045, 0.06, 0.045];
@@ -149,13 +142,11 @@ export class Mason extends Shell {
       true,
     );
   }
-  /** A bar between two places in the air; one that climbs is as thick as one that lies. */
   beam([ax, ay, az]: Spot, [bx, by, bz]: Spot, thick: number, tint: Tint) {
     const far = Math.hypot(bx - ax, by - ay) || 0.01,
       tall = Math.min(thick * 3, (thick * Math.hypot(far, bz - az)) / far);
     this.box([ax, ay, bx, by], az - tall / 2, az + tall / 2, thick, tint, 0, 1, bz - az);
   }
-  /** A box with its middle at a place, turned: long along the way it is turned, wide across. */
   block([x, y]: Point, turn: number, [a0, a1]: Point, [b0, b1]: Point, [low, high]: Point, tint: Tint) {
     const c = Math.cos(turn),
       s = Math.sin(turn),

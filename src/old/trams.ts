@@ -59,16 +59,15 @@ interface Tram extends Car {
   paint: number;
   crew: number;
   boxes: Coach[];
-  rung: number /** How it climbs, and -1 while its front end goes last: the people stay where they are when it goes back. */;
+  rung: number;
   rise: number;
-  flip: 1 | -1 /** When it was last offered to him, and for how long while it stood. */;
+  flip: 1 | -1;
   called: number;
-  told: number /** He took it from its driver, and how fast it goes. It keeps no timetable until he has left it far behind. */;
-  own: { v: number } | null /** Its driver has seen him. */;
-  nods: boolean /** It has moved already in this frame. */;
+  told: number;
+  own: { v: number } | null;
+  nods: boolean;
   moved: boolean;
 }
-/** How far beside the rails somebody is still in its way, and how far one hears that it means him. */
 const BODY = 1.6,
   HEARS = 1.9,
   NOWHERE: readonly Post[] = [];
@@ -96,7 +95,6 @@ const HORSES = [stall.apart, -stall.apart].map(
   (aside): Drawn => ({ horse: 0, pin: null, floor: 0, seat: 0, at: [], pace: 1, aside }),
 );
 const part = (v: number): number => v - Math.floor(v);
-/** The trams of 1893. The electric ones are open cars in summer and closed ones with a stove in the snow; the horse trams are small closed cars behind two horses, and stand on runners in the snow. They follow the rails and a timetable, ring for whoever is in their way, and take up the people at their stops. */
 export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) => number) => {
   const lists = await Promise.all(
       ["tram-1", "horsecar-1"].map((name) =>
@@ -251,7 +249,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     }
     return -1;
   };
-  /** He is put down where he is. */
   const drops = (): void => {
     if (his) his.on.gone = true;
     his = null;
@@ -268,7 +265,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     t.boxes[0].x = 1e9;
     leaves(t);
   };
-  /** Whoever walks on the rails steps aside when it rings; it brakes for those who are still there. */
   const rings = (t: Tram, nose: number, v: number): void => {
     const [b] = t.boxes,
       reach = Math.min(24, 5 + v * 2.6);
@@ -285,7 +281,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
       }
     }
   };
-  /** What is ahead of it: carts, other trams, people, and he himself. */
   const mind = (t: Tram, dt: number): void => {
     const [b] = t.boxes,
       nose = t.now.s + t.nose,
@@ -319,7 +314,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     }
     t.bold -= dt;
   };
-  /** Somebody on a car or beside it: `turn` to the left of its way, `pace` when he walks. */
   const sit = (
     b: Box,
     who: number,
@@ -415,7 +409,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
       drives.show(team, HORSES[k], bar, Math.abs(p.v), p.face, c, s, z, dt);
     });
   };
-  /** Puts its box where it is now. It says no where there is no ground yet, or too far away. */
   const stands = (t: Tram): boolean => {
     spot(t.path, t.now.s, mid);
     spot(t.path, Math.min(t.path.long, t.now.s + HALF), fore);
@@ -480,7 +473,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     if (far + me.lift < rules.people) aboard(t, kind === first.electric);
     if (far < rules.watch) rides.push(b);
   };
-  /** He drives it along its rails. It brakes by itself for what stands on them, and when nobody holds the handle. At the end of the line the horses are led round before it can go back. */
   const driving = (t: Tram, own: { v: number }, dt: number): boolean => {
     mind(t, dt);
     const { s } = t.now,
@@ -505,7 +497,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     rests(t);
     return false;
   };
-  /** One tram goes on to where it is at `now`. */
   const goes = (t: Tram, now: number, dt: number): boolean => {
     if (t.own && his?.t !== t && Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y) > LEAVES) {
       t.own = null;
@@ -527,7 +518,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
       here = Math.hypot(t.boxes[0].x - me.x, t.boxes[0].y - me.y) < rules.watch;
     if (here) mind(t, dt);
     else t.gap = Infinity;
-    /** It stops for him when he looks at it from the side of the street, waits while it is offered to him, and until he is on it. */
     const [b] = t.boxes,
       over = t.told >= OFFERS,
       left =
@@ -583,7 +573,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     }
     for (const q of queues) q.step(now, dt);
   };
-  /** His seat goes with the tram: `x` to the left and `z` ahead in the car as it first stood, `side` the way he looks from it, 0 for ahead. */
   const seatOn = (
     t: Tram,
     n: number,
@@ -630,7 +619,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     let atX = x,
       atZ = z,
       flipped: 1 | -1 = 1;
-    /** Its driver gets down, and he goes to the front, where the handle or the reins are. */
     on.takes = {
       says: t.rule.drive.says,
       go: () => {
@@ -671,7 +659,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     puts(Infinity);
     return seat;
   };
-  /** Any tram that stands or goes slowly takes him: on an open one a free place at the side, in a horse tram the last place by the door, on a closed one the platform at the back. */
   const free = function* (x: number, y: number): Generator<Seat> {
     if (!past(x, y)) return;
     for (const t of all) {
@@ -705,7 +692,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     }
   };
   banks.set("trams", { near: free });
-  /** Where the trams near a place are, as circles, and a little ahead of them: nobody walks through one, and nobody stays standing before it. */
   const posts = (x: number, y: number): readonly Post[] => {
     let out: Post[] | null = null;
     for (const {

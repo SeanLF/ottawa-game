@@ -41,7 +41,6 @@ export const veil = (l: Light, milky: number, cloud: number): Light => {
 const NEARLY = 0.68,
   FOLDS = 0.08,
   SINKS = 0.04;
-/** The sky at the top of the picture, as CSS and as the screen shows it (three's neutral tone curve under its bend). Safari paints the strip behind the clock of a phone in the colour of the page. */
 export const strip = (l: Light): string => {
   const c = blend(l.haze, l.top, NEARLY).map((v) => v * l.exposure),
     low = Math.min(...c),

@@ -4,9 +4,8 @@ import { over } from "../planes/stunts.ts";
 const FADES = 6,
   TAKES = 0.35,
   MOST = 1.4,
-  /** With less movement asked for, the camera stays level and the plane goes round before it. */ CALM = 0.08,
+  CALM = 0.08,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/** Where his eyes are from the wheels of the plane: `ahead`, `right` and `up` in metres. The rest is for the camera: how far up it looks, how much of its top is the plane's, and how far it rolls. */
 export interface Gaze {
   ahead: number;
   right: number;
@@ -15,14 +14,12 @@ export interface Gaze {
   turns: { share: number; roll: number } | null;
   rolls: number;
 }
-/** The camera of a plane that may go over the top: it goes with it and never flips, and comes from his own look and back to it in its own time. */
 export const gaze = () => {
   let last = 0,
     gap = 0,
     share = 0,
     on = false;
   return {
-    /** The plane on its back is an upright one that goes the other way: what he sees stays the same. */
     flips: (): void => {
       last = Math.PI - last;
       gap = -gap;
@@ -37,7 +34,7 @@ export const gaze = () => {
         eyes,
         calm,
       }: {
-        tilt: number /** His seat, over the wheels and ahead of the middle. */;
+        tilt: number;
         fore: number;
         high: number;
         eyes: boolean;

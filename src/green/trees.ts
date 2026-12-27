@@ -27,7 +27,6 @@ import { lows, underfoot, type Drift } from "./low";
 import { lightOf, trunkOf } from "./light.ts";
 import { bushes, tend, type Plot } from "./shrubs";
 
-/** A phone goes over to the simpler models after this much of the way. */
 const HANDY = 0.8,
   uClose = { value: 1 };
 const range = (from: number[] | null, to: number[] | null) =>
@@ -45,7 +44,7 @@ export interface Grove {
   y: number;
   z: number;
   low: Drift | null;
-  plot: Plot | null /** What grows by itself on its steep slopes. */;
+  plot: Plot | null;
   bank?: Plot;
 }
 
@@ -223,8 +222,7 @@ vec3 twig() { return (vType > 4.5 && vType < 5.5 ? vec3(0.17, 0.12, 0.10) : vec3
 #ifdef LEAF
 uniform sampler2D twigs;
 #endif`;
-const fade =
-    "diffuseColor.a *= kept(); if (diffuseColor.a <= 0.0) discard;" /** Bare twigs. Their edge is one dot wide, and what is thinner covers a whole number of the four samples of a dot: anything between those a phone draws as a pattern of dots. */,
+const fade = "diffuseColor.a *= kept(); if (diffuseColor.a <= 0.0) discard;",
   haze =
     "if (haze >= 0.0) { float thin = clamp((haze - 0.42) / max(1.2 * fwidth(haze), 0.05) + 0.5, 0.0, 1.0); thin = floor(thin * 4.0 + 0.5) / 4.0; if (thin < 0.2) discard; diffuseColor.a = thin; }";
 const stack = (tail: string, colour: boolean) =>
@@ -464,7 +462,6 @@ interface Close {
   wide: number;
   lift: number;
 }
-/** The near trees of this frame, and the same objects kept for the next one. */
 const close: Close[] = [],
   spare: Close[] = [],
   nearer = (a: Close, b: Close) => a.d - b.d;

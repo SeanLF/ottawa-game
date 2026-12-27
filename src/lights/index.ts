@@ -10,7 +10,6 @@ import table from "./hill.json" with { type: "json" };
 import { scenes } from "./scenes.ts";
 import trees from "./trees.json" with { type: "json" };
 
-/** With `beam=` in the address the show begins so many seconds later. */
 const TRIES = new URLSearchParams(location.search).has("beam"),
   skips = (): number => (TRIES ? Number(new URLSearchParams(location.search).get("beam")) : 0);
 const { wide, high, deep, foot, dots, front, mid } = table,
@@ -26,7 +25,6 @@ const DYES = [
   [0.75, 0.08, 0.9],
   [0.55, 0.78, 1],
 ];
-/** The film falls on the building's own walls once more, on whatever looks at the lawn, and dimmer on glass. */
 const thrown = (film: THREE.Texture, glass: boolean): THREE.ShaderMaterial =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -88,7 +86,6 @@ const strung = (): THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> => {
   points.frustumCulled = false;
   return points;
 };
-/** The light shows on the Centre Block. Nothing of it is made before the first evening, and nothing is drawn while no show is on. */
 export const lights = (
   scene: THREE.Scene,
   renderer: THREE.WebGLRenderer,

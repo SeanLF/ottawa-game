@@ -34,15 +34,15 @@ export interface Riding {
   line: number;
   sits?: { down: number; low: number; z: number; high: number } | null;
   under: (x: number, y: number) => number;
-  paint?: string /** Up or down through the air, in m/s. */;
-  rise?: number /** He has fallen off, and it lies so far over. */;
-  empty?: { roll: number } | null /** He falls and nothing holds him. */;
-  falls?: boolean /** A long fall, with or without the parachute. */;
-  drop?: Drop | null /** He crouches to go up, is just off, or has just landed. */;
-  stage?: Stage | null /** He looks out of it with his own eyes, so he himself is not drawn. */;
-  within?: boolean /** Where his eyes are in the scene, while he sees himself with them. */;
-  sees?: THREE.Vector3 | null /** Something is in his hands. */;
-  holds?: boolean /** What he does on it that is more than riding. */;
+  paint?: string;
+  rise?: number;
+  empty?: { roll: number } | null;
+  falls?: boolean;
+  drop?: Drop | null;
+  stage?: Stage | null;
+  within?: boolean;
+  sees?: THREE.Vector3 | null;
+  holds?: boolean;
   trick?: Turned | null;
 }
 export type Drawer = (dt: number, p: Riding | null) => void;
@@ -61,7 +61,7 @@ export const cycle = async (
     ]),
     make = bikes.find((b) => b.id === model),
     early = then && bikes.find((b) => b.id === then.model),
-    /** A child has no seat there: it is always drawn by itself. */ seatOf = (): number =>
+    seatOf = (): number =>
       Math.max(
         0,
         people.list.findIndex((p) => p.id === who()),
@@ -105,7 +105,6 @@ export const cycle = async (
     { rows, people: seated } = people.seats,
     bendsOf = (v: Vehicle) => rows[(v.fit ?? "upright") as keyof typeof rows],
     poses = Math.max(...Object.values(rows).flatMap(({ ride, stop }) => [ride[0] + ride[1], stop[0] + stop[1]]));
-  /** In the crowd he cannot hold a gun, and nobody there has a face that he put together: then he is drawn by himself, on the same poses. */
   const alone = (): void => {
     asked = true;
     figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`, false, false, false, "ride")
@@ -123,7 +122,6 @@ export const cycle = async (
       });
   };
   let bends = bendsOf(make);
-  /** In the 1890s he rides a bicycle of that time. */
   const mounts = (kind: number): void => {
     const v = yard.list[kind];
     me.kind = kind;

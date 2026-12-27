@@ -4,7 +4,6 @@ import { clouds } from "../traffic/plume";
 
 const EACH = 14,
   REACH = 2600;
-/** White vapour over the vents of a mill: soft clouds that rise, grow and drift off with the wind, thicker in the cold. Each vent is a place on the map, its height over the sea, its size and how much coal smoke is in it, 0 to 1. The shader moves them all in one draw. */
 export const vapour = (vents: readonly (readonly number[])[]): THREE.Mesh => {
   const puff = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1),

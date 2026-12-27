@@ -9,7 +9,6 @@ import { Kbd } from "./ui/kbd";
 import { useView } from "./view";
 import { buttonPicture, pictureOf } from "./open.ts";
 
-/** Apple's symbols. They never go into the public code, and there the free drawings stand in for them. */
 const symbols: Record<string, string> = import.meta.glob<string>("./symbols/*.webp", {
   query: "?inline",
   import: "default",
@@ -44,7 +43,6 @@ export const PadGlyph = ({ k, className }: { k: PadKey; className?: string }) =>
   const glyph = glyphs[useView("family")][k];
   return glyph ? <Shape url={buttonOn(glyph[0])} label={glyph[1]} className={className} /> : null;
 };
-/** The whole cross, for what works in every direction. */
 const Cross = ({ label, className }: Picture) => <Shape url={buttonOn("dpad")} label={label} className={className} />;
 const caps: Record<string, string> = {
   ArrowLeft: "←",
@@ -61,7 +59,6 @@ export const Cue = ({ action, className }: { action: string; className?: string 
     k = keyOn(useView("family"), useView("keys").find((c) => c.action === action)?.gamepad);
   return device === "pad" && k ? <PadGlyph k={k} className={className} /> : null;
 };
-/** What one hand can do, on a pill: its buttons and one word. The word is the control's own unless another is given. */
 export const Hint = ({ actions, says }: { actions: string[]; says?: string }) => {
   const all = useView("keys"),
     family = useView("family"),
@@ -114,7 +111,7 @@ export const Sign = ({
   className,
 }: {
   action: string;
-  off?: boolean /** The picture that is there already: a button with the same one needs no sign. */;
+  off?: boolean;
   beside?: string;
   className?: string;
 }) => {
@@ -160,7 +157,6 @@ export const Cues = ({ actions, className }: { actions: string[]; className?: st
 };
 const deeper = (family: Family) => ["sheet", "world"].flatMap((l) => fitted(layered(l), family, [l])),
   big = "-my-0.5 size-[1.6em] align-middle";
-/** The key or button of an action; of a stick on a keyboard one side alone, when asked. */
 export const Slot = ({ action, side }: { action: string; side?: Side }) => {
   const device = useView("device"),
     pad = device === "pad",

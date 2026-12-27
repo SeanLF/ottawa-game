@@ -11,7 +11,6 @@ const one = (file, colour, flip = true, fine = false) => ({
   fine,
   pages: [{ file: `${file}.webp` }],
 });
-/** Every picture that lies packed beside the models. `flip` stands it on its head, as the page would when it unpacks it. The `pages` of a sheet are cut from their files `top` dots from above; `mask` gives them their alpha and `edges` a colour where they are clear; `fine` takes the best and slowest packing, for thin twigs and grass. */
 export const LIST = [
   { id: "trees-page", colour: true, size: SIDE, pages: KINDS.map((k) => ({ file: `trees/${k}-page.webp` })) },
   {

@@ -23,13 +23,11 @@ const {
   LIP = 0.015,
   OVER = 0.4,
   KNEE = 0.35,
-  /** The floor reaches under the beam and past the rail: those two hold him, not the edge of the floor. */ FEW = -0.2,
+  FEW = -0.2,
   EDGE = 0.3,
-  /** The rail stops his middle, so its wall stands a little farther out than the wood. */ RAIL = 0.86,
-  /** From the end of the rail the water's edge of the stone is shut at a slant, so that whoever walks straight at the water comes to the planks. */ LEADS = 0.25;
-/** Where the winch stands: metres up the canal from the hinge, and metres from the water. */
+  RAIL = 0.86,
+  LEADS = 0.25;
 export const WINCH = [2.6, 2.7] as const;
-/** A pair of lock gates as he meets it: both hinges, the point where the leaves meet, and the height of the stone. `u` leads up the canal, against which the leaves lean. */
 export const gateOf = ([ax, ay, bx, by, ux, uy, high, , above, below]: Row) => {
   const mx = (ax + bx) / 2,
     my = (ay + by) / 2,
@@ -49,9 +47,7 @@ export const gateOf = ([ax, ay, bx, by, ux, uy, high, , above, below]: Row) => {
       return {
         long,
         way: [vx, vy] as Flat,
-        /** On land: metres up the canal from the hinge, and metres from the water. */
         land: (d: number, o: number): Flat => [x + ux * d + nx * o, y + uy * d + ny * o],
-        /** On the leaf: metres from the mitre, and metres down the canal from its middle. */
         leaf: (s: number, off: number): Flat => [
           mitre[0] + vx * s + vy * side * off,
           mitre[1] + vy * s - vx * side * off,
@@ -65,9 +61,7 @@ export const gateOf = ([ax, ay, bx, by, ux, uy, high, , above, below]: Row) => {
     mitre,
     u: [ux, uy] as Flat,
     leaves,
-    /** The middle of the walk, `off` metres down the canal from the leaves: there both halves of it meet. */ corner: (
-      off: number,
-    ): Flat => {
+    corner: (off: number): Flat => {
       const d = off * Math.hypot(1, LEAN);
       return [mitre[0] - ux * d, mitre[1] - uy * d];
     },
@@ -75,7 +69,6 @@ export const gateOf = ([ax, ay, bx, by, ux, uy, high, , above, below]: Row) => {
   };
 };
 type Gate = ReturnType<typeof gateOf>;
-/** The landing of the steps ends so many metres before the hinge. */
 export const LANDS = 0.2;
 const STAIRS = [2.35 - 0.85, 2.35 + 0.85] as const,
   SIDES = [pier / 2 - 0.1 - pier / 2 - 0.08, pier / 2 - 0.1 + pier / 2 + 0.08] as const,
@@ -105,10 +98,8 @@ const planks = ({ corner, leaves: [a, b] }: Gate, inner: number, outer: number, 
   corner(outer),
   a.leaf(a.long + end, outer),
 ];
-/** How high the steps are, `d` metres up the canal from the hinge. */
 const stepAt = ({ below, top, rungs }: Gate, d: number): number =>
   below + (top - below) * ((d + climb + ends) / climb + 0.5 / rungs);
-/** The stone at both ends of a gate and the steps up to it. */
 export const stones = (row: Row): Raised[] => {
   const g = gateOf(row),
     { stone, rungs, u } = g;
@@ -132,12 +123,10 @@ export const stones = (row: Row): Raised[] => {
     ];
   });
 };
-/** The walk over a gate: for feet only. */
 export const walk = (row: Row): Raised => {
   const g = gateOf(row);
   return floor(planks(g, FEW, to + EDGE, onto), () => g.stone);
 };
-/** What stops him, eight numbers a wall as src/player/rails.ts has them: the balance beams from under his head to over his knees, the rail that leads him along the planks, the winches, and the sides of the stone for whoever stands lower. */
 export const bars = (row: Row): number[] => {
   const g = gateOf(row),
     { leaves, corner, top, stone, rungs, below } = g,
@@ -173,7 +162,6 @@ export const bars = (row: Row): number[] => {
     ];
   });
 };
-/** Is this on or at a walk over a gate, where he goes sideways past the beam? */
 export const slim = (row: Row, x: number, y: number): boolean => {
   const { mitre, leaves, u } = gateOf(row),
     dx = x - mitre[0],
@@ -189,7 +177,6 @@ export const slim = (row: Row, x: number, y: number): boolean => {
   );
 };
 
-/** Draws the walk: planks on brackets beside the balance beams, level with the stone, and a white rail on its outer side. */
 export const footway = (h: Heap, row: Row): void => {
   const { leaves, corner, stone, below } = gateOf(row),
     level = below - 9,

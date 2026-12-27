@@ -5,7 +5,6 @@ import { LITTLE, little } from "../people/little.ts";
 import { MINE } from "../people/mine.ts";
 import { TINY, tiny } from "../people/tiny.ts";
 
-/** How a child sits on the ground after a fall and walks by the hand, on a grown body for croucher.ts, which lays it over its own steps, and with `tiny` how a toddler waddles, giggles, sneezes and holds a car. Run: node src/player/little.ts <out folder> [tiny] */
 const [out, small] = process.argv.slice(2),
   ALL = small ? TINY : LITTLE,
   NAME = small ? "me-tiny-1" : "me-little-1";
@@ -34,7 +33,6 @@ for (const [name, { frames, fps, speed }] of Object.entries(ALL)) {
 }
 const cells = rows.flat();
 if (cells.some((q) => !Number.isFinite(q))) throw new Error("a number is missing");
-/** Nobody slides or crawls out of this table; those acts only stand there so that it reads like the crouch. */
 const acts = (wait, go) => ({ wait: act[wait], go: act[go], slide: act[wait], lies: act[wait], creeps: act[go] }),
   balls = ["l", "r"].map((s) => {
     const at = body.rest[of(`ball_${s}`)],

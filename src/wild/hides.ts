@@ -1,11 +1,10 @@
 import sharp from "sharp";
 import { E, hex, HORN, mix, noise, type Rgb, shaded, soft, TIP } from "./coats.ts";
 
-/** Paints the pictures of the bodies in found.json for fit.ts, on the picture their maker laid out. */
 export interface Point {
   at: [number, number, number];
   up: [number, number, number];
-  uv: [number, number] /** How far along the neck, and how much of it is head. */;
+  uv: [number, number];
   s: number;
   head: number;
   horn: boolean;
@@ -13,7 +12,6 @@ export interface Point {
   leg: number;
   tail: number;
 }
-/** `was` is the maker's own colour there, `grain` how much lighter than its surroundings that dot is. */
 type Paint = (p: Point, was: Rgb, grain: number) => Rgb;
 const hair = ([x, y, z]: readonly number[]): number =>
   noise(x * 110 + y * 60, y * 330 + z * 240) * 0.15 +
@@ -92,7 +90,6 @@ const deer: Paint = ({ at, up, s, head, horn, tail, leg }) => {
 };
 const paints: Record<string, Paint> = { elk, deer, moose: (_, was) => was };
 
-/** One picture, square, in rows of three bytes. */
 export const coated = async (
   coat: string,
   image: Uint8Array | null,

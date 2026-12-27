@@ -3,7 +3,6 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { toned } from "../../melee/shapes.ts";
 import type { Triple } from "./gun.ts";
 
-/** What flies off where seeds land: the tone, and chips and dust in pieces. */
 export const PETALS = { tone: [0.9, 0.62, 0.3] as const, chips: 5, dust: 3 };
 const MOST = 280,
   STANDS = 60,
@@ -43,13 +42,11 @@ const petals = (): THREE.BufferGeometry =>
       ),
     ),
   );
-/** From nothing to its full height, there for a minute, and gone again: its share of its size so many seconds after it was sown. */
 const tallAt = (age: number): number => {
   const up = Math.max(0, Math.min(1, age / GROWS)),
     down = Math.max(0, Math.min(1, (STANDS + FADES - age) / FADES));
   return (1 - (1 - up) ** 3) * down;
 };
-/** Flowers that stand where seeds came down. The oldest goes when there are too many. Places are east, north, up. */
 export const blooms = (scene: THREE.Scene) => {
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }),
     green = new THREE.InstancedMesh(mergeGeometries([stalk(), heart()]), paint, MOST),
@@ -94,13 +91,11 @@ export const blooms = (scene: THREE.Scene) => {
   };
   return {
     all,
-    /** One seed came down here; on a wall nothing grows. */
     lands: ([x, y, z]: Triple, [, , up]: Triple, t: number): void => {
       if (up < FLAT) return;
       for (let k = 0; k < 2; k += 1)
         sow(x + (Math.random() - 0.5) * 2 * WIDE, y + (Math.random() - 0.5) * 2 * WIDE, z, t);
     },
-    /** Around the feet of somebody who got a load of it. */
     rings: ({ x, y, z }: { x: number; y: number; z: number }, t: number): void => {
       for (let k = 0; k < 7; k += 1) {
         const a = ((k + Math.random()) / 7) * Math.PI * 2,

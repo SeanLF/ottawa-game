@@ -1,7 +1,6 @@
 const SOFT = 0.35,
   HOLD = 2500,
   LEAST = 3;
-/** A short cross-fade: the last picture stays on top while the place below it changes, and goes away when the new place is there. */
 export const fade = (view: HTMLCanvasElement, source: HTMLCanvasElement | OffscreenCanvas) => {
   const over = document.createElement("canvas"),
     pen = over.getContext("2d");
@@ -31,7 +30,6 @@ export const fade = (view: HTMLCanvasElement, source: HTMLCanvasElement | Offscr
       ready = there;
     },
     busy: () => move !== null || ready !== null,
-    /** Call this right after a frame is drawn, while its picture can still be read. */
     drawn: (now: number): void => {
       if (move) {
         over.width = source.width;

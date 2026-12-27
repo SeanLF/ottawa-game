@@ -20,7 +20,6 @@ const Words = ({ says }: { says: string }) => (
 );
 const pill =
   "flex min-h-8 max-w-full flex-wrap justify-center items-center gap-2 rounded-3xl bg-card py-1 pr-4 pl-3 font-medium shadow-lift transition-opacity duration-200 ease-sheet";
-/** The guide stands at the left on a large window and beside the map on a narrow touch screen. */
 const Shows = ({
   hint: { title, way, says, slow, yes, step },
   upright,
@@ -103,7 +102,6 @@ const Shows = ({
     </div>
   </Card>
 );
-/** One thing at a time, at the foot of the picture: what a key does here, or how to do what he has not managed yet. */
 export const Guide = ({ lesson }: { lesson: Lesson }) => {
   const device = useView("device"),
     sizing = useView("sizing"),
@@ -122,8 +120,7 @@ export const Guide = ({ lesson }: { lesson: Lesson }) => {
     ].some(Boolean),
     card = hint && !hint.small && !busy;
   const near = useView("map") === "near",
-    /** On glass a lesson comes where the messages come, and under them. What he can tap stays by his thumbs. */ aside =
-      glass && !!(card || (hint?.small && !busy && !told));
+    aside = glass && !!(card || (hint?.small && !busy && !told));
   return (
     <div
       className={cn(

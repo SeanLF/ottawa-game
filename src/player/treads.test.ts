@@ -4,7 +4,6 @@ import { carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts
 
 const DT = 1 / 60,
   tan = (deg: number): number => Math.tan((deg * Math.PI) / 180);
-/** Somebody walks east over these roofs from `x` until he falls or has gone `far`. Every step: where he is, and the roof under his soles. */
 const walks = (
   roof: (x: number, y: number) => number,
   x: number,

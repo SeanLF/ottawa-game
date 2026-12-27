@@ -11,7 +11,6 @@ const BOX: Slab = { low: [-0.3, 0, -0.3], high: [0.3, 1, 0.3] },
     slabs: [slab],
   }),
   EAST = { speed: 12, dx: 1, dy: 0, heavy: 1500 };
-/** The edges of a post with an arm at its top, as thin triangles. */
 const lamp = [0, 0, 0, 0.1, 0, 0, 0, 8, 0, 0, 7.9, 0, 0, 8, 0.1, 2.5, 8, 0];
 test("a lamp with an arm is sliced, and its post stays thin", () => {
   const all = slabs(lamp, null);

@@ -4,9 +4,7 @@ import { past } from "../core/past";
 import { boot, HIGH } from "./boot";
 
 export type Feet = Record<"l" | "r", { bone: number; at: [number, number, number] }>;
-/** How far his feet point outwards as he stands. */
 const SPLAY = 0.175;
-/** Skating boots on his feet, in place of his shoes. Call `step` after `play`; the figure has to stand `HIGH` above the ground. */
 export const shoes = (
   me: Awaited<ReturnType<typeof figure>>,
   feet: Feet,

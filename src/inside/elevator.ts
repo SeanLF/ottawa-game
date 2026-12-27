@@ -11,7 +11,6 @@ import type { Segment } from "./plan";
 import { barred, height, rests, step as next } from "./ride";
 import { faceOf, LEAF, leafUp, PROUD } from "./shaft";
 
-/** Metres from its doors at which they open for him, and how far he must be from them in the car. */
 const NEAR = 3.2,
   CLEAR = 0.34,
   BEHIND = 0.012 + LEAF / 2,
@@ -19,9 +18,8 @@ const NEAR = 3.2,
   SCREEN = [256, 96] as const,
   SHOWN = 0.46,
   OVER = 0.26,
-  /** The part of an edge that says how high it is. */ TALL = 5,
+  TALL = 5,
   EACH = 8;
-/** The elevator of a hall. He goes in, presses the usual button, and its doors open again on the other floor. `edges` are the walls of the hall as they stop him: the doors are two of them. */
 export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, stand: (floor: number) => void) => {
   const { lift } = h;
   if (!lift) return null;
@@ -73,7 +71,6 @@ export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, st
         ),
     );
   });
-  /** The wall of a door in the list of edges, and how high it is while it is shut. */
   const gates = stops.map((s, k) => {
     const [ax, ay, bx, by] = gateOf(lift, k as 0 | 1),
       line: Segment = [...page([ax, ay]), ...page([bx, by])];

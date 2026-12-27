@@ -19,21 +19,18 @@ interface Spot {
   x: number;
   y: number;
 }
-/** What the powers of a toddler are doing now. */
 export const powers: {
-  /** How fast it rises while it floats, in m/s. */ up: number /** From 0 to 1, how much it giggles. */;
-  giggles: number /** Seconds since the sneeze began, or null. */;
-  sneeze: number | null /** It holds a car over its head. */;
-  holds: boolean /** What the sneeze blows at. */;
+  up: number;
+  giggles: number;
+  sneeze: number | null;
+  holds: boolean;
   blows: ((from: Spot, look: number) => void) | null;
 } = { up: 0, giggles: 0, sneeze: null, holds: false, blows: null };
-/** How fast it rises after `dt`: up while it giggles and is not too high, and down like a balloon after. */
 export const floated = (up: number, high: number, giggles: boolean, dt: number): number => {
   const { rises, sinks, eases, high: top } = rules.floats,
     wish = giggles ? rises * Math.min(1, Math.max(0, top - high)) : -sinks;
   return up + (wish - up) * (1 - Math.exp(-eases * dt));
 };
-/** How many metres on it comes out of the house in its way, or null when it cannot: too thick, or nowhere to stand behind it. `walled` says where a house stands and `ground` how high the ground is, null where nobody can stand. */
 export const through = (
   walled: (x: number, y: number) => boolean,
   ground: (x: number, y: number) => number | null,
@@ -55,7 +52,6 @@ export const through = (
   }
   return null;
 };
-/** What the sneeze reaches, nearest first, with how fast it is when it arrives. */
 export const blown = <T extends Spot>(
   all: readonly T[],
   from: Spot,
@@ -79,7 +75,6 @@ const eased = (t: number): number => {
   const k = Math.min(1, Math.max(0, t));
   return k * k * (3 - 2 * k);
 };
-/** The breath before the sneeze and the sneeze itself, each from 0 to 1, `t` seconds after it began. */
 export const sneezing = (t: number | null): { ah: number; choo: number } => {
   const { builds, bent } = rules.sneezes;
   return t === null
@@ -89,11 +84,9 @@ export const sneezing = (t: number | null): { ah: number; choo: number } => {
         choo: eased((t - builds) / 0.09) * (1 - eased((t - builds - bent) / 0.4)),
       };
 };
-/** The key for it. While it sneezes nothing new begins, and under a car it does not. */
 export const sneezes = (): void => {
   if (powers.sneeze === null && !powers.holds) powers.sneeze = 0;
 };
-/** Goes on with the sneeze. True in the moment in which it comes. */
 export const sneezed = (dt: number): boolean => {
   const { builds, bent, rests } = rules.sneezes;
   if (powers.sneeze === null) return false;

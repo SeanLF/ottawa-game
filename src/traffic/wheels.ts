@@ -29,7 +29,7 @@ export interface Vehicle extends Machine {
   wheels?: [x: number, y: number, z: number, r: number][];
   fit?: string;
   gear?: number;
-  base?: number /** A horse pulls it. */;
+  base?: number;
   drawn?: Drawn;
 }
 export interface Yard {
@@ -91,7 +91,6 @@ export const packed = (c: THREE.Color): number =>
   [c.r, c.g, c.b].reduce((all, v) => all * 256 + Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255), 0);
 export const drive = (crank: number, raise: number): number =>
   (((crank % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) + Math.max(0, Math.round(raise * 100)) * 10;
-/** The turn of the front wheels, and with it how far the stakes, the box or the hatch of a truck are open and how much of its load is gone, both from 0 to 1. */
 export const laden = (turn: number, open: number, gone: number): number =>
   turn + 4 * (Math.round(open * 127) + 128 * Math.round(gone * 127));
 const busInk = 160 / 255;
@@ -189,7 +188,6 @@ if (joint > 0.0 && stamp >= 12.0 && stamp < 21.0) transformed = jointed(transfor
 };
 const partsOf = (v: Vehicle): (Part | null)[] =>
   v.parts ?? (v.wheels ?? []).map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]);
-/** The one mesh of a vehicle or helmet file as plain numbers. */
 export const flat = (
   scene: THREE.Group,
   parts: (Part | null)[],
@@ -246,7 +244,6 @@ export const flat = (
     .setAttribute("gear", new THREE.BufferAttribute(gear, 4))
     .setAttribute("joint", new THREE.BufferAttribute(joint, 1));
 };
-/** The paint as the bytes that stand in the file. */
 const inked = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
   g.setAttribute(
     "color",
@@ -256,14 +253,12 @@ const inked = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
       true,
     ),
   );
-/** What lies on the street under a car is always its far shape, and needs no paint. */
 const shadeOf = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
   new THREE.BufferGeometry()
     .setAttribute("position", g.getAttribute("position"))
     .setAttribute("normal", g.getAttribute("normal"))
     .setAttribute("joint", g.getAttribute("joint"))
     .setIndex(g.getIndex());
-/** Stands outside the garage, or it would keep every shape of it a second time. */
 const nearOf =
   (shapeAt: readonly number[]) =>
   (kind: number): number =>
@@ -309,7 +304,6 @@ export const garage = async (
       ...glazed(at.array, (v) => Math.abs(color.getW(v) - 0.25) < 0.1 && gear.getX(v) < 0.5, index?.array ?? []),
     };
   });
-  /** Glass has no place among the moving parts, so there its number, its kind and its sill are kept. */
   for (const { g, k, at, of, panes: own } of panes) {
     const near = panes[farOnly ? k : k - (k % 2)].panes,
       to = own.map((p) => (near.length ? nearest(near, p) + 1 : 0));

@@ -3,7 +3,6 @@ import { type Engine, RIDE } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
 export type Form = keyof typeof numbers.rides.forms;
-/** What a ride looks like to those who hit it: its nose and its tail from its own middle, how wide it is, and whether it has a hood to roll over, a flat front or a low bed. */
 export interface Hull {
   id: number;
   form: Form;
@@ -11,7 +10,6 @@ export interface Hull {
   rear: number;
   wide: number;
 }
-/** One ride at one instant in the list that is sent: id, x, y, z, the way it faces as a turn about the vertical, and its speed east and south. */
 const RIDE_ROW = 7;
 const own = numbers.rides,
   UP = 1e-9;
@@ -22,11 +20,9 @@ interface Ride {
   speed: number;
   seen: number;
 }
-/** What an open timber truck is called here: low behind its cab, so that the logs that leave it have something to lie on. */
 export const BED = "timber bed";
 export const formOf = (kind: string): Form =>
   kind === BED ? "bed" : /bus|truck|plough|van|tram|blower|tractor/.test(kind) ? "flat" : "car";
-/** The corners of its parts: each row is how far behind the nose (or, below zero, ahead of the tail), how high, and which share of the width, to the right and, where that is another, to the left. */
 export const corners = ({ form, front, rear, wide }: Hull): Float32Array[] =>
   own.forms[form].map((rows) => {
     const out: number[] = [];
@@ -36,7 +32,6 @@ export const corners = ({ form, front, rear, wide }: Hull): Float32Array[] =>
     });
     return Float32Array.from(out);
   });
-/** What drives and what stands parked: it moves as it is told to, and nobody who is hit moves it. */
 export const rides = (R: Engine, world: Rapier.World) => {
   const hulls = new Map<number, Hull>(),
     all = new Map<number, Ride>();
@@ -61,7 +56,6 @@ export const rides = (R: Engine, world: Rapier.World) => {
     shape: (hull: Hull): void => {
       hulls.set(hull.id, hull);
     },
-    /** Where they all are at the end of this step. Who is not in the list any more is gone. */
     moves: (list: ArrayLike<number>, dt: number): void => {
       round += 1;
       for (let o = 0; o + RIDE_ROW <= list.length; o += RIDE_ROW) {
@@ -100,7 +94,6 @@ export const rides = (R: Engine, world: Rapier.World) => {
           hulls.delete(id);
         }
     },
-    /** How far somebody has to go to be clear of what is already in him: before the nose of what drives, as when a hit is noticed one picture late, and out on the nearest side of what stands. Two bodies in one place fly apart like shot. */
     frees: (points: readonly { at: { x: number; y: number; z: number } }[]): { x: number; z: number } => {
       const by = { x: 0, z: 0 };
       for (const [id, { from, to, speed }] of all) {
@@ -138,7 +131,6 @@ export const rides = (R: Engine, world: Rapier.World) => {
       }
       return by;
     },
-    /** Nobody fell for a while, so nothing is known of where they were. */
     clears: (): void => {
       for (const r of all.values()) world.removeRigidBody(r.body);
       all.clear();

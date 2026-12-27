@@ -15,13 +15,9 @@ import { Shell, type Spot, type Tint } from "./shell";
 import { plates } from "./signs";
 import { asked, type Before, type Car, IDLE, offerOf, onward, type Valet } from "./valet";
 
-/** What a house needs from the street before it. */
 export interface Street {
   height: (x: number, y: number) => number | null;
-  cars: () => Pick<
-    Awaited<ReturnType<typeof traffic>>,
-    "park" | "unpark" | "ready"
-  > | null /** Puts his own car somewhere, wherever it stood. */;
+  cars: () => Pick<Awaited<ReturnType<typeof traffic>>, "park" | "unpark" | "ready"> | null;
   puts: (car: Car & { x: number; y: number; face: number }) => boolean;
 }
 const RED: Tint = [0.3, 0.012, 0.018],
@@ -32,11 +28,10 @@ const RED: Tint = [0.3, 0.012, 0.018],
   LAID = 0.01,
   STEP = 0.5,
   EDGE = 0.09,
-  /** Metres to the valet for somebody on foot. */ WALKS = 2.8,
+  WALKS = 2.8,
   SLOW = 1.2,
   SEES = 60,
   SAYS = 3500;
-/** What stands before a hotel: the carpet, the stand with the keys, a car that waits, and the valet's work. */
 export const forecourt = (h: Stage, outdoors: THREE.Scene, street: Street) => {
   const court = h.forecourt;
   if (!court) return null;
@@ -53,7 +48,6 @@ export const forecourt = (h: Stage, outdoors: THREE.Scene, street: Street) => {
     waits: (Parked | null)[] | null = null,
     valet: Valet = IDLE,
     now: Before = { t: 0, stops: null, drives: null, beside: false, sees: false };
-  /** A car that he left with the valet, also on another day: the Garage remembers it. It stands in its place again. */
   let kept = shelf.kept(h.id);
   const finds = (cars: NonNullable<ReturnType<Street["cars"]>>): void => {
     if (!kept || !cars.ready(kept.model)) return;
@@ -64,7 +58,6 @@ export const forecourt = (h: Stage, outdoors: THREE.Scene, street: Street) => {
       kept = null;
     }
   };
-  /** Laid over the ground, piece by piece: it is there as soon as the street is. */
   const lay = (): boolean => {
     const s = new Shell(),
       { half, from, to } = carpet,
@@ -109,7 +102,6 @@ export const forecourt = (h: Stage, outdoors: THREE.Scene, street: Street) => {
     own.add(m);
     return true;
   };
-  /** The slopes of stone from the porch down to the ground. */
   const slopes = (): void => {
     const s = new Shell(),
       c = new THREE.Color(court.tone),

@@ -8,12 +8,11 @@ const { most, spray } = raw,
   OVER = 0.035,
   FAR = 220,
   SPRAYS = 8,
-  /** Water flies up to every side and a little outward. */ WAYS = [
+  WAYS = [
     [1, 0],
     [-0.5, 0.87],
     [-0.5, -0.87],
   ] as const;
-/** Rings and wakes on every water, in one draw, and the spray over a splash. */
 export const marks = (scene: THREE.Scene) => {
   const flat = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -80,7 +79,6 @@ void main() {
         if (up.length > SPRAYS) up.shift();
       }
     },
-    /** A boat drives there, `long` metres from bow to stern. To be told in every frame, before `step`. */
     wake: (x: number, y: number, z: number, face: number, pace: number, long: number): void => {
       const w = wakeOf(Math.abs(pace), long);
       if (!w) return;

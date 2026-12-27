@@ -12,20 +12,17 @@ export interface Vault {
   spring: number;
   bays: readonly Bay[];
 }
-/** Metres of the ceiling that one coffer with its neighbours takes. */
 const COFFER = 1.5;
 const ROUND = 30,
   ACROSS = 14,
   DEEP = 6;
 
 const bayAt = ({ bays }: Vault, x: number): Bay | null => bays.find((b) => Math.abs(x - b.at) < b.radius) ?? null;
-/** The height of a barrel vault with smaller vaults across it, over a place `out` metres from its middle line. */
 export const risesTo = (v: Vault, x: number, out: number): number => {
   const bay = bayAt(v, x),
     barrel = Math.abs(out) < v.radius ? Math.sqrt(v.radius ** 2 - out ** 2) : 0;
   return v.spring + Math.max(barrel, bay ? Math.sqrt(bay.radius ** 2 - (x - bay.at) ** 2) : 0);
 };
-/** Where along the hall the vault is cut, so that every bay is round and begins at its own edge. */
 const cuts = (v: Vault, x0: number, x1: number): number[] => {
   const all = v.bays.flatMap((b) =>
     Array.from({ length: ROUND + 1 }, (_, k) => b.at - b.radius * Math.cos((Math.PI * k) / ROUND)),
@@ -34,7 +31,6 @@ const cuts = (v: Vault, x0: number, x1: number): number[] => {
     .filter((x) => x >= x0 && x <= x1)
     .sort((a, b) => a - b);
 };
-/** The barrel vault of a hall and the vaults over its windows, each ending exactly where the two meet. */
 export const barrel = (into: Mason, [x0, y0, x1, y1]: Box, foot: number, v: Vault, tint: Tint): void => {
   const mid = (y0 + y1) / 2,
     half = (y1 - y0) / 2,
@@ -69,7 +65,6 @@ export const barrel = (into: Mason, [x0, y0, x1, y1]: Box, foot: number, v: Vaul
       into.sheet(rows, tint, (j, k) => [(arc[j] * b.radius) / COFFER, (rows[j][k][1] - mid) / COFFER]);
     }
 };
-/** The outline of a long wall under such a vault, along the wall and up. */
 export const underBays = (long: number, v: Vault, from: number, sign: 1 | -1): Point[] => {
   const heads = v.bays.map((b) => ({ at: (b.at - from) * sign, radius: b.radius })).sort((a, b) => b.at - a.at);
   return [
@@ -85,7 +80,6 @@ export const underBays = (long: number, v: Vault, from: number, sign: 1 | -1): P
     [0, v.spring],
   ];
 };
-/** The outline of the wall at the end of a round vault. */
 export const underArch = (long: number, spring: number, radius: number): Point[] => [
   [0, 0],
   [long, 0],
@@ -96,7 +90,6 @@ export const underArch = (long: number, spring: number, radius: number): Point[]
   }),
   [0, spring],
 ];
-/** A shallow vault `wide` metres across: how high it is so far from its middle line. */
 export const arcAt = (spring: number, high: number, wide: number, out: number): number => {
   const rise = high - spring,
     r = (rise ** 2 + (wide / 2) ** 2) / (2 * rise);

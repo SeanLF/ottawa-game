@@ -6,7 +6,6 @@ let worker: Worker | null = null,
   next: Ask | null = null,
   busy = false,
   answer: Answer | null = null;
-/** The French book comes for the search as well: both names of a place find it, whichever language the page speaks. */
 const more = async (): Promise<More> => {
   const book = await import("../shell/fr.json").then(
     (m): More["book"] => m.default,

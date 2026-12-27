@@ -1,26 +1,22 @@
 import rules from "./rules.json" with { type: "json" };
 
-/** Outside steps of a landmark as src/steps/find.ts writes them: in cells of rules.cell metres from the corner `at`, turned by so many degrees. */
 export interface Row {
   name: string;
   file: string;
   own: number | null;
   up: number;
   at: number[];
-  turn: number /** Across, along, how many cells wide, how many long, height in metres. */;
-  treads: number[][] /** From, to, base and the height over it. */;
-  walls: number[][] /** Cells of the house on the map that the steps lie on, and the same with a strip round them. */;
+  turn: number;
+  treads: number[][];
+  walls: number[][];
   room: number[][];
   open: number[][];
 }
 export type Spot = [x: number, y: number];
 export interface Steps {
-  /** The floor under a place, or null beside the steps. */ top: (
-    x: number,
-    y: number,
-  ) => number | null /** The box round all of it, closed. */;
-  ring: Spot[] /** Walls as the player meets them. */;
-  edges: Float32Array /** Closed outlines of [x, y, x, y ...] on the house, see Row. */;
+  top: (x: number, y: number) => number | null;
+  ring: Spot[];
+  edges: Float32Array;
   room: number[][];
   open: number[][];
   middle: Spot;
@@ -78,7 +74,6 @@ export const laid = ({ at, turn, treads, walls, room, open }: Row): Steps => {
     reach: (Math.hypot(wide, y1 - y0) / 2) * cell,
   };
 };
-/** Whether an outline that keeps people out stands on the steps: then it gives way to the walls of the steps. */
 export const under = ({ top }: Steps, ring: readonly Spot[]): boolean => {
   const xs = ring.map((p) => p[0]),
     ys = ring.map((p) => p[1]),

@@ -903,7 +903,6 @@ const box = (ring: Point[]) => [
   Math.max(...ring.map((p) => p[0])),
   Math.max(...ring.map((p) => p[1])),
 ];
-/** No wall stands above the roof next to it: splinters in the map data that belong to no roof go, and the rest ends where the roof is. */
 const trim = (W: Float32Array, tops: Float32Array, roof: Field, skip: Uint8Array) => {
   for (let k = 0; k < W.length; k += 8) {
     const [ax, ay, bx, by, from, , base, own] = W.subarray(k, k + 8),

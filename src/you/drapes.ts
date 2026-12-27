@@ -6,7 +6,6 @@ import { band, caster } from "../people/tailor.ts";
 import frame from "./frame.json" with { type: "json" };
 import { bone, clipped, joined, onArm, shirt, weigher } from "./sewn.ts";
 
-/** Kurta, kameez, sari and turban, cut and wound here on bodies of the library, in centimetres. What `paints` says of a spot of the picture is how light the cloth is there; `bake-sewn.ts` weaves it. */
 const TURN = Math.PI * 2,
   HALF = Math.PI / 2,
   v3 = (x, y, z) => new Vector3(x, y, z),
@@ -25,7 +24,6 @@ const at = (name) => frame.bones.indexOf(name),
     const four = [...s, [0, 0], [0, 0], [0, 0], [0, 0]].slice(0, 4);
     return { j: four.map(([b]) => b), w: four.map(([, w]) => w) };
   };
-/** Rows of spots `{ v, uv }` as one sheet; `weigh` gives their bones. The light comes from the sheet itself. */
 const sheeted = (rows, weigh, { closed = false, out = true } = {}) => {
   const wide = rows[0].length,
     all = rows.flat(),
@@ -67,7 +65,6 @@ const sheeted = (rows, weigh, { closed = false, out = true } = {}) => {
   }
   return m;
 };
-/** The other side of cloth that one sees from within, a little behind it. */
 const lined = (m, deep = 0.25) =>
   joined(m, {
     ...m,
@@ -76,7 +73,6 @@ const lined = (m, deep = 0.25) =>
     t: m.t.map(([a, b, c]) => [a, c, b]),
   });
 await MeshoptSimplifier.ready;
-/** The same cloth in fewer triangles: no more than `goal`, as long as nobody sees it. */
 const thinned = (m, goal, error = 0.006) => {
   const n = m.v.length,
     looks = new Float32Array(n * 5);
@@ -105,7 +101,6 @@ const thinned = (m, goal, error = 0.006) => {
   for (let k = 0; k < index.length; k += 3) out.t.push([take(index[k]), take(index[k + 1]), take(index[k + 2])]);
   return out;
 };
-/** The three bones that matter most to a spot: the game counts no more. */
 const three = (shares) => {
   const sum = new Map();
   for (const [b, s] of shares) sum.set(b, (sum.get(b) ?? 0) + s);
@@ -113,7 +108,6 @@ const three = (shares) => {
     all = top.reduce((n, [, s]) => n + s, 0);
   return top.map(([b, s]) => [b, s / all]);
 };
-/** Below the hips it goes with the thighs, nearly as far as the trousers under it do, or knees would come through it on a bench or a bicycle. */
 const hung = (weigh, hip) => (p) => {
   const s = 0.96 * smooth(hip + 3, hip - 14, p.y),
     side = 1 / (1 + Math.exp(-p.x / 3.2));
@@ -121,13 +115,11 @@ const hung = (weigh, hip) => (p) => {
     ? weigh(p)
     : three([...weigh(p).map(([b, w]) => [b, w * (1 - s)]), [PELVIS[1], s * side], [PELVIS[2], s * (1 - side)]]);
 };
-/** Where the hands begin that come with a body. */
 const wrist = (hers, arms) => {
   const down = [1, -1].map((s) => onArm(hers, s));
   return Math.min(...arms.v.map((v) => down[v[0] < 0 ? 1 : 0](v)));
 };
 
-/** Where cloth lies on the picture of a body: front and back in the middle, a sleeve on each side, both of its halves on the same place, and beside the shoes and hands of that body. His sleeves hang, hers lie. */
 const HIS = { front: [0.465, 0.895], back: [0.455, 0.01], sleeve: { x: [0.02, 0.29], y: [0.45, 0.705] } },
   HERS = { front: [0.565, 0.985], back: [0.435, 0.015], sleeve: { x: [0.27, 0.03], y: [0.4, 0.59], lies: true } },
   WIDE = 0.15;
@@ -142,7 +134,6 @@ const printed = (at1, high, low, long) => (part, p, s) => {
   const a = part === "front" ? Math.atan2(p.x, p.z + 1) : wrap(Math.atan2(p.x, p.z + 1) - Math.PI);
   return [0.5 + held(a / HALF, -1.1, 1.1) * WIDE, lerp(...at1[part], held((high - p.y) / (high - low), 0, 1))];
 };
-/** Which spot of the cloth a place on that picture is: `{ part, a, y }` or `{ part, a, d }`, or null beside it. */
 const unprinted = (at1, high, low, long) => (u, v) => {
   if (Math.abs(u - 0.5) < (v > 0.84 ? 0.158 : 0.172)) {
     const part = v > at1.front[0] - 0.01 ? "front" : "back",
@@ -159,7 +150,6 @@ const unprinted = (at1, high, low, long) => (u, v) => {
     [x, d] = lies ? [q, p] : [p, q];
   return x < -0.07 || x > 1.06 || d < -0.03 || d > 1.03 ? null : { part: "sleeve", a: x * Math.PI, d: d * long };
 };
-/** A collar that stands, open in front. */
 const stands = (cut, { tall, gap, off }, weigh) => {
   const N = 40,
     row = (up, more) =>
@@ -185,14 +175,12 @@ const stands = (cut, { tall, gap, off }, weigh) => {
     { out: true },
   );
 };
-/** Slits at both sides, from `top` down. */
 const slit = (middle, low, top, wide) => (v) => {
   if (v[1] > top) return 1;
   const z = v[2] - middle(v[1]);
   return Math.abs(z + 1.5) - wide * ((top - v[1]) / (top - low)) ** 0.8;
 };
 
-/** A long shirt that hangs straight, with slits at the sides, a standing collar for him and a round neck for her, over loose trousers. */
 const tunic = ({
   hers,
   places,
@@ -237,7 +225,7 @@ const tunic = ({
   const spot = unprinted(places, HIGH, low, long);
   return {
     cut,
-    /** Without its inner side. */ outer: open,
+    outer: open,
     shape: joined(...pieces),
     arms,
     paints: (u, v) => {
@@ -274,7 +262,6 @@ const tunic = ({
     },
   };
 };
-/** His kurta to the knee, and wide trousers of the same body. */
 export const kurta = (body, robe) => {
   const end = wrist(false, robe.arms),
     arms = robe.arms,
@@ -297,7 +284,6 @@ export const kurta = (body, robe) => {
   return { paints: one.paints, shapes: { top: one.shape, arms, trousers: robe.trousers, legs: robe.legs } };
 };
 
-/** Cloth laid over what somebody wears already: the part of `m` where `field` is above zero, `off` centimetres above it. */
 const laid = (m, field, off, uv) => {
   const part = clipped(m, field);
   return {
@@ -309,7 +295,6 @@ const laid = (m, field, off, uv) => {
     uv: part.v.map((v) => uv(v)),
   };
 };
-/** How far a spot is from a line through some points, and how far along it. */
 const along = (points) => (x, y) => {
   let best = [Infinity, 0],
     done = 0;
@@ -326,7 +311,6 @@ const along = (points) => (x, y) => {
   }
   return best;
 };
-/** Trousers made wide: every spot goes out from the middle of its leg. */
 const loose = (m, hers, by) => {
   const legs = [1, -1].map((s) => ["thigh", "calf", "foot"].map((n) => bone(hers, `${n}_${s > 0 ? "l" : "r"}`)));
   return {
@@ -343,7 +327,6 @@ const loose = (m, hers, by) => {
     }),
   };
 };
-/** Her kameez to the knee with slits at the sides, the wide trousers that belong to it, and a dupatta that lies over the chest and hangs behind both shoulders. */
 export const kameez = (body, robe) => {
   const trousers = loose(robe.trousers, true, (y) => 3.2 * smooth(5, 16, y) * smooth(90, 62, y)),
     one = tunic({
@@ -435,11 +418,10 @@ export const kameez = (body, robe) => {
             (1 - 0.16 * bump(Math.abs(far), 0.88, 0.035)),
         };
       }
-      return one.paints(u, v) ?? (v > 0.375 && v < 0.605 && Math.abs(u - 0.5) > 0.13 ? { tone: 1 } : null); // the sleeve that she sees before her is another's and reaches further
+      return one.paints(u, v) ?? (v > 0.375 && v < 0.605 && Math.abs(u - 0.5) > 0.13 ? { tone: 1 } : null);
     },
   };
 };
-/** A sari as most women in India wrap it: round the hips down to the feet, with pleats in front that are tucked in at the waist, then across the chest and over the left shoulder, from where the end hangs down the back. Under it a blouse with short sleeves that goes into the waist. */
 const SARI = { waist: 104.5, hem: 3, end: 50, border: 3.4 };
 export const sari = (body, other) => {
   const { waist, hem, end, border } = SARI,
@@ -450,7 +432,6 @@ export const sari = (body, other) => {
     neck = [137.5, 145.5, 147, 1.3],
     arm = 13.5,
     knee = bone(true, "calf_l").y;
-  /** It goes with both thighs, and below the knees with the shins, or the feet would step out of it. */
   const hangs = (p) => {
     if (p.y >= hip) return own(p);
     const [whole, ...legs] = gown.shares({ x: p.x / 100, y: p.y / 100 }, { hip: hip / 100 }, own(p), PELVIS),
@@ -517,7 +498,6 @@ export const sari = (body, other) => {
     slope = 1.55,
     long = Math.hypot(1, slope),
     low = waist - 1.5;
-  /** How far below its upper edge a spot of the end is in front, and how far from both of its edges behind. */
   const below = (x, y) => (113 + (x + 16) * slope - y) / long,
     middle = (y) => lerp(8.5, 10, smooth(110, 146, y)),
     wide = (y) => lerp(9.5, 5.4, smooth(84, 143, y)),
@@ -533,7 +513,6 @@ export const sari = (body, other) => {
           Math.min(lerp(low, 115.3, held(-x / 14.5, 0, 1)) - y, 6 - x, y - low),
         );
   };
-  /** What is in front and what is behind have a place each on the picture, so no triangle belongs to both. */
   const lies = (ahead) => (v) => {
     const [x, y] = v;
     return ahead
@@ -618,7 +597,6 @@ export const sari = (body, other) => {
     },
   };
 };
-/** A turban after the way that most Sikh men tie it: cloth laid round the head in turns that climb from over the ears to a point above the brow, each a finger higher than the one before, and the last spread over the crown. It hides the hair and the tops of the ears. */
 const WOUND = { turns: 6, around: 72, rows: 34, top: 187, wide: 174.5 };
 export const turban = (body) => {
   const skin = body.hair,
@@ -626,7 +604,6 @@ export const turban = (body) => {
     ray = caster(new Float32Array(skin.v.flat()), skin.t.flat()),
     N = 48,
     table = new Map();
-  /** How far out the head is at this height, ears and all. */
   const head = (y, a) => {
     const key = Math.round(y * 2) / 2;
     if (!table.has(key))
@@ -653,7 +630,6 @@ export const turban = (body) => {
         ? lerp(175.4, 165.8, smooth(0, 1.75, t) * 0.55 + (t / 1.75) * 0.45)
         : lerp(165.8, 162.2, smooth(1.75, 3.0, t));
     };
-  /** Which turn of the cloth a spot is on: whole numbers are its lower edges. The two sides meet above the brow, one over the other. */
   const seam = (t) => lerp(-0.1, 0.36, t / 0.74),
     layer = (a, t) => {
       const b = a - seam(t),
@@ -661,7 +637,6 @@ export const turban = (body) => {
         left = b > 0;
       return (turns * t) / lerp(0.74, 0.3, Math.min(1, far / 2.3)) + (left ? 0.5 : 0) * smooth(2.6, 2.1, far);
     };
-  /** As wide as the head is anywhere under the cloth: not lower, or the nose pushes it out over the brow. */
   const most = (a) => {
     let m = 0;
     for (let y = Math.max(165, rim(a)); y < 180; y += 1) m = Math.max(m, head(y, a));
@@ -703,7 +678,6 @@ export const turban = (body) => {
     () => [[at("head"), 1]],
     { closed: true },
   );
-  /** The skin under it is not needed, but for what one sees below its rim. */
   const bare = clipped(skin, (v) => rim(Math.atan2(v[0], v[2] - axis)) + 2.2 - v[1]);
   return {
     shapes: { hair: bare, strands: { ...shape, to: undefined } },

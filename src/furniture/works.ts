@@ -22,11 +22,10 @@ const work = z.strictObject({
   city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0),
   see: away,
   near: away,
-  /** None, if another part of the page draws the work and only its plate stands here. */ parts: z.array(piece),
-  /** Every part stands on the ground under it, for a group of figures on a slope. */ apart: z.boolean().default(false),
+  parts: z.array(piece),
+  apart: z.boolean().default(false),
   solid: z.array(z.tuple([n, n, away])).default([]),
-  /** Where the laser scan has a tree that is the work itself or hides it, and that is in no list of the City. */ clears:
-    z.array(z.tuple([n, n, away])).default([]),
+  clears: z.array(z.tuple([n, n, away])).default([]),
   walls: z.tuple([away, away]).optional(),
   credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(),
   names: z.array(z.strictObject({ part: piece, says })).default([]),
@@ -37,8 +36,7 @@ export const works = z.array(work).parse(raw);
 type Work = (typeof works)[number];
 const CELL = 128,
   GENERIC: ReadonlySet<string> = new Set(["statue", "bust"]),
-  /** A ring, stones or a sail for an artwork that nobody has drawn yet: its place stays empty until the real one stands there. */ MADE_UP =
-    "art",
+  MADE_UP = "art",
   POST = 0.4,
   READS = 16;
 const cellOf = (x: number, y: number): string => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
@@ -73,7 +71,6 @@ const inWalls = (x: number, y: number): boolean =>
       side = dy * Math.cos(face) - dx * Math.sin(face);
     return Math.abs(side) < walls[0] / 2 && out < 0 && out > -walls[1];
   });
-/** Where no plant of the city data can be: in the walls of a work, or a tree that is the work itself or hides it. */
 export const onWork = (x: number, y: number): boolean =>
   works.some(({ clears }) => clears.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r)) || inWalls(x, y);
 const spread = ({ parts }: Pick<Work, "parts">) =>

@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Turns the downloaded helicopter into ours, in the format of make.ts. Its parts have materials and no names, every wall is there twice, once for the inside, and its stripes become paint. Run by hand: node src/planes/heli.ts <the original> <the result>. */
 import { writeFileSync } from "node:fs";
 import { Document, NodeIO, VertexLayout } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
@@ -16,7 +15,6 @@ const [from, to] = process.argv.slice(2),
   BIN = 0.3;
 const PART = { coat: 1, hull: 5, rotor: 7, tail: 8 },
   SIGN = { wide: 1024, high: 128, white: 32 };
-/** How much white is in a stripe; the rest is the colour of the paint. */
 const STRIPES = { DarkBlue: 0, SteelBlue: 0.35, SkyBlue: 0.65 },
   GREYS = {
     "CD-METRF_LTGRAY1": 0.42,

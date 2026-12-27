@@ -11,7 +11,6 @@ const WIDE = 1024,
   TEXT = "#f4efe2",
   AMBER = "#f2b84b",
   FAINT = "#a9a79f";
-/** The boards that say what leaves next. They are painted anew only when something has left. */
 export const departures = (h: Hall) => {
   if (!h.departures.length) return null;
   const group = new THREE.Group(),

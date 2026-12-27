@@ -6,7 +6,6 @@ export interface Picture {
   shape: number;
   at: [u: number, v: number, wide: number, high: number];
 }
-/** A whole gable of boards, `long` by `tall` metres from its foot at x, y, z, with a picture on it: `rect` is left, bottom, width and height in metres of the wall. */
 export interface Mural {
   x: number;
   y: number;
@@ -29,13 +28,11 @@ const SAME = 0.7,
   LEAST = 3.5,
   KEEP_LOW = 0.35;
 type Row = [x: number, y: number, picture: string];
-/** The neighbours painted this wall: then it has no bays. A wall is known by the middle of its foot, because its number changes when the blocks are built again. */
 export const paintingOn = (
   { ax, ay, bx, by, from }: Pick<Wall, "ax" | "ay" | "bx" | "by" | "from">,
   rows = gables as Row[],
 ): string | null =>
   from > 0.5 ? null : (rows.find(([x, y]) => Math.hypot(x - (ax + bx) / 2, y - (ay + by) / 2) < SAME)?.[2] ?? null);
-/** The painting on its wall: as large as the wall allows, in the format that suits it best, stretched by an eighth at most and then cut to fit. */
 export const muralOn = (
   wall: Pick<Wall, "ax" | "ay" | "bx" | "by" | "from" | "to" | "base">,
   id: string,

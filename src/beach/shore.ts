@@ -12,7 +12,6 @@ export interface Sands {
   nets: [x: number, y: number, turn: number, guess: number][];
 }
 
-/** The map of the water's edge around one beach: how far it is to the water and to the sand, up to 16 m to either side. The ground is painted with it. */
 export const WIDE = 512,
   REACH = 16;
 const nearest = (
@@ -37,7 +36,6 @@ export const inside = (ring: readonly Point[], x: number, y: number): boolean =>
   }
   return within;
 };
-/** Metres to the edge of the water, positive in the water. The water lies on the left of every line. */
 export const toWater = (shore: readonly Point[][], x: number, y: number): number => {
   let far = Infinity,
     sign = -1;
@@ -52,7 +50,6 @@ export const toWater = (shore: readonly Point[][], x: number, y: number): number
   return far * sign;
 };
 const byte = (metres: number): number => Math.round(Math.min(1, Math.max(0, metres / (2 * REACH) + 0.5)) * 255);
-/** One texel a metre, two channels: the way to the water and the way to the sand, both positive inside. */
 export const edges = (beaches: readonly Beach[], x0: number, y0: number, size = WIDE): Uint8Array => {
   const water = new Float32Array(size * size).fill(-REACH),
     sand = new Float32Array(size * size).fill(-REACH),

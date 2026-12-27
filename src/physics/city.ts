@@ -11,7 +11,6 @@ import { type Swims, swims } from "../water/swims.ts";
 import { type Lands, type Physics, physics, type Rolling, type Site } from "./index.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
-/** Anything on wheels as the streets, the rails and the parking places know it. */
 interface Wheeled {
   x: number;
   y: number;
@@ -24,13 +23,13 @@ interface Wheeled {
   v?: number;
   model?: string;
   fleet?: string;
-  team?: unknown /** A truck without its load. */;
+  team?: unknown;
   bare?: boolean;
 }
 export interface City extends Pick<Site, "height" | "walls" | "posts" | "splashes"> {
-  /** The height of the water where somebody can fall in, or null. */ wet: (x: number, y: number) => number | null;
-  wheeled: () => Iterable<readonly Wheeled[]> /** Somebody can stand there. */;
-  free: (x: number, y: number) => boolean /** What he drives, when it is made of steel. */;
+  wet: (x: number, y: number) => number | null;
+  wheeled: () => Iterable<readonly Wheeled[]>;
+  free: (x: number, y: number) => boolean;
   his: () => Rolling | null;
 }
 const ROWS = 40,
@@ -38,22 +37,18 @@ const ROWS = 40,
   PERSON = 75,
   HANDS = 0.85,
   LIFTS = 0.06,
-  /** Higher than this it is another floor, not the ground he lies on. */ STEP = 0.6,
-  /** Whoever is higher over the water than this stands on a bridge. */ OVER = 0.6,
+  STEP = 0.6,
+  OVER = 0.6,
   TALL = 1.75;
 const isWheeled = (r: Pick<Wheeled, "fleet" | "team">): boolean => r.fleet !== "bikes" && !r.team,
   heavyOf = (r: Pick<Wheeled, "fleet" | "model">): number =>
     heft({ fleet: r.fleet ?? "", model: r.model ?? r.fleet ?? BUS });
-/** Something light that meets a person: it gives him the share of its speed that its weight allows, and it meets him at the height of its handlebar. */
 export const blowOf = (heavy: number, vx: number, vy: number): Thrown["blow"] => {
   const share = heavy / (heavy + PERSON);
   return { way: scene(vx * share, vy * share, Math.hypot(vx, vy) * LIFTS), high: HANDS };
 };
-/** Too light to be a body of its own in the physics. */
 export const isLight = (heavy: number): boolean => heavy < numbers.rides.light;
-/** It has a body of its own in the physics and needs no blow. */
 export const isShaped = (r: Pick<Wheeled, "fleet" | "team" | "model">): boolean => isWheeled(r) && !isLight(heavyOf(r));
-/** The one physics of the page. Without it, before it is loaded or when too many fall, everybody falls as recorded. */
 export const tumbling = (() => {
   let world: Physics | null = null,
     people: Fallen<Person> | null = null,
@@ -115,7 +110,6 @@ export const tumbling = (() => {
       world?.warm();
       void learns();
     },
-    /** The crowd that is in the street now. */
     joins: (crowd: Folk): void => {
       if (folk === crowd || !world?.ready()) return;
       people?.clear();
@@ -154,26 +148,19 @@ export const tumbling = (() => {
           console.warn("nobody can be thrown", String(e));
         });
     },
-    /** A ride meets him. Something heavy pushes him by itself; `blow` is for what is too light for that. */
     met: (p: Person, blow?: Thrown["blow"]): boolean => people?.begin(p, { speed: speedOf(p), blow }) ?? false,
-    /** Something bursts there and makes him so fast. */
     burst: (p: Person, from: { x: number; y: number; z: number }, push: number): boolean =>
       people?.begin(p, { speed: speedOf(p), burst: { from: scene(from.x, from.y, from.z), push } }) ?? false,
-    /** He has not come to rest yet. */
     falls: (p: Person): boolean => people !== null && people.has(p) && people.rested(p) === null,
-    /** He is in the water without having fallen, and swims out. */
     soaks: (p: Person): void => {
       swim?.soaks(p);
     },
-    /** Seconds that he needs to get up, once he has begun. */
     wakes: (p: Person): number | null => people?.wakes(p) ?? null,
     his,
-    /** Something in the street is knocked over or thrown. Null when there is no room or no engine: then it falls as before. */
     throws: (thing: Thing, then: Lands): number | null => world?.throws(thing, then) ?? null,
     leaves: (slot: number): void => {
       world?.leaves(slot);
     },
-    /** This car slides from now on, until it stands. Null when there is no room or no engine. */
     skids: (car: object, how: Skid, then: Lands): number | null => {
       const slot =
         world?.skids(how, (lies, out, at) => {

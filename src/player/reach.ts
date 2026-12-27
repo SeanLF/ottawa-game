@@ -12,7 +12,6 @@ export interface Body {
   z?: number;
   tall?: number;
 }
-/** The four sides of every car, wagon and tram around him, each with the height of its top. The one he is in himself has none. */
 export const flanks = (bodies: Iterable<Body>, hx: number, hy: number, ground: number): number[] => {
   const out: number[] = [];
   for (const { x, y, dx, dy, front, rear, wide, z = ground, tall = TALL } of bodies) {
@@ -51,7 +50,7 @@ export const reach = (
   ground: (x: number, y: number) => number,
   posts: Iterable<{ x: number; y: number; r: number; low?: boolean }> = [],
   lid: (x: number, y: number) => number | null = () => null,
-  /** As `flanks` gives them: over their top the camera is free. */ sides: readonly number[] = [],
+  sides: readonly number[] = [],
 ): number => {
   const long = Math.hypot(ox, oy, oz);
   if (long < 1e-3) return 1;
@@ -103,12 +102,8 @@ const TIGHT = 1.2,
   LOOSE = 1.6,
   ROOMY = 2.2,
   FINE = 0.05,
-  /** So far from the wall, as an angle, that it does not fill half of the picture. */ BESIDE = 0.3,
+  BESIDE = 0.3,
   wrapped = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-/**
- * How far round him the camera goes when something stands right behind his seat. `free` gives the metres that it has in a direction of the look.
- * It stays behind him while there is room. Else it stays where it is now, or takes the next free place on either side, so that it slides along a wall and never jumps.
- */
 export const swings = (look: number, now: number, free: (look: number) => number): number => {
   if (free(look) >= (now ? LOOSE : TIGHT)) return 0;
   const wide = (a: number): number => Math.min(free(look + a), free(look + a - BESIDE), free(look + a + BESIDE));

@@ -25,7 +25,6 @@ SPORTS = {
 }
 KIND = {"baseball": "diamond", "softball": "diamond"}
 LEAST = {"basketball": (6, 6), "soccer": (15, 10), "football": (30, 18), "volleyball": (8, 6), "skate": (5, 4)}
-# A square outline whose backstop stands at the other corner in the air photo.
 BACKWARDS = [(2837.52, 891.75)]
 
 

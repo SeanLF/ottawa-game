@@ -48,12 +48,10 @@ const floorOf = (kind: "wood" | "slabs"): THREE.MeshStandardMaterial => {
   floors.set(kind, had);
   return had;
 };
-/** How bright the lamps of all shops are now. */
 export const lampsAt = (night: number): void => {
   bright.color.setRGB(1, 0.86, 0.66).multiplyScalar(1.1 + 0.45 * night);
 };
 
-/** The empty room behind a shop front: floor, walls, ceiling, the sill of the window, and lamps that hang from the ceiling. */
 export const shell = (p: Premise): THREE.Group => {
   const { half: H, deep: D, street, high, head } = p,
     { wall, floor, tone } = coloursOf(p),

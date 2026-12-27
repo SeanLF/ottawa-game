@@ -1,7 +1,7 @@
 type Spot = [x: number, y: number];
 export interface Lip {
   a: Spot;
-  b: Spot /** Height of the ground along the edge, and of what lies lower behind it. */;
+  b: Spot;
   top: [number, number];
   foot: [number, number];
 }
@@ -10,12 +10,10 @@ const GRID = 2,
   PAST = 0.06,
   LEAST = 0.01;
 const whole = (v: number) => Math.abs(v / GRID - Math.round(v / GRID)) * GRID < OFF;
-/** Whether an edge lies on the lines between the triangles of the ground, where the next triangle goes on. */
 const onLines = ([ax, ay]: Spot, [bx, by]: Spot) =>
   (whole(ax) && Math.abs(ax - bx) < OFF) ||
   (whole(ay) && Math.abs(ay - by) < OFF) ||
   (whole(ax + ay) && Math.abs(ax + ay - bx - by) < OFF);
-/** The rim of an opening in the ground of a block: the edges of the cut triangles that no other triangle shares, each with the hole to its right. */
 export const rim = (left: readonly number[]): [Spot, Spot][] => {
   const edges = new Map<string, [Spot, Spot]>(),
     name = ([x, y]: Spot) => `${Math.round(x * 500)},${Math.round(y * 500)}`;
@@ -31,7 +29,6 @@ export const rim = (left: readonly number[]): [Spot, Spot][] => {
   }
   return [...edges.values()].filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > OFF && !onLines(a, b));
 };
-/** Where the ground at the rim stands higher than the step or ramp that starts there, you would look under the ground: those places get a side. The front edge over the mouth of a tunnel gets none, or it would wall the tunnel up. */
 export const lips = (
   left: readonly number[],
   x0: number,

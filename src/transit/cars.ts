@@ -20,7 +20,7 @@ export interface Place {
   dx: number;
   dy: number;
   rise: number;
-  hidden: boolean /** It is in a tunnel, near its mouth or deep inside. */;
+  hidden: boolean;
   under: boolean;
 }
 const a: Spot = { x: 0, y: 0, dx: 0, dy: 0, kind: 0 },

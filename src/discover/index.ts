@@ -24,7 +24,6 @@ const kept = (): string[] => {
     return [];
   }
 };
-/** Small lines about what else there is. `calm`: nothing is on that they would disturb. What he has found himself is not said any more. */
 export const discover = ({
   me,
   calm,

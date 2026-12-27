@@ -1,7 +1,6 @@
 import type { Pose } from "../street/round.ts";
 import raw from "./cars.json" with { type: "json" };
 
-/** A spot on the line of a ride, and the way the line goes there. */
 export interface OnLine {
   x: number;
   y: number;
@@ -13,13 +12,12 @@ interface Spot {
   y: number;
   face: number;
 }
-/** A way back: where its hind axle goes, and how far down the line it ends. */
 export interface Home {
   way: Pose[];
   s: number;
 }
 const STEP = 0.25,
-  /** Whoever stands on his line already still drives on a piece. */ LEAST = 4,
+  LEAST = 4,
   { radius, looks, shunts, change, longest, off, askew } = raw.returns;
 const turnOf = (face: number, on: OnLine): number => {
   const a = face - Math.atan2(on.dy, on.dx);
@@ -27,13 +25,11 @@ const turnOf = (face: number, on: OnLine): number => {
 };
 const alongOf = (p: Spot, on: OnLine): number => (p.x - on.x) * on.dx + (p.y - on.y) * on.dy,
   offOf = (p: Spot, on: OnLine): number => (p.y - on.y) * on.dx - (p.x - on.x) * on.dy;
-/** Drives as a car does: the hind axle rolls, the nose follows the wheel. */
 const rolls = (p: Spot, bend: number, way: 1 | -1): Pose => {
   const face = p.face + bend * STEP * way,
     mid = (p.face + face) / 2;
   return { x: p.x + Math.cos(mid) * STEP * way, y: p.y + Math.sin(mid) * STEP * way, face, way };
 };
-/** Back and forth with the wheel hard over, `part` radians each time, until it nearly faces down the line, and from there in a curve onto it. Without `part` at once in that curve. */
 const tries = (
   from: Spot,
   line: (s: number) => OnLine,
@@ -72,7 +68,6 @@ const tries = (
   }
   return null;
 };
-/** How a car that stands somewhere after a crash gets back onto its line, or null when every way is blocked. `s` is about where on the line it stands. */
 export const homeward = (
   from: Spot,
   line: (s: number) => OnLine,

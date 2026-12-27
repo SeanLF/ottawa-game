@@ -12,15 +12,13 @@ import { kinds, shared } from "../planes/shapes";
 import type { Flyer } from "./flight.ts";
 import { aloft, eased } from "./parts";
 
-/** From this height up the wheels are in, in metres; in the air the nose is a little higher than the way it goes. */
 const WHEELS = 45,
   NOSE = 0.045,
   RUNS = 2,
   OUT = 1,
   STILL: Act = [1, 1, 0, 0],
-  /** How far his seat is under his eyes. */ SEAT = 0.8,
+  SEAT = 0.8,
   LONG = 3.4;
-/** Fire behind an engine: blue at its mouth, then orange, then nothing. */
 const flame = (): THREE.BufferGeometry => {
   const g = new THREE.CylinderGeometry(0.05, 1, 1, 14, 6, true).rotateZ(Math.PI / 2).translate(-0.5, 0, 0),
     at = g.attributes.position,
@@ -35,7 +33,6 @@ const flame = (): THREE.BufferGeometry => {
   }
   return g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
 };
-/** What the fighter puts into the wind to be slow: a plate behind the cockpit, and the flaps behind both wings, which slide out and hang down. Each is drawn from its hinge backwards, in metres. */
 const PLATES: readonly {
   at: readonly [number, number, number];
   long: number;
@@ -54,7 +51,6 @@ const PLATES: readonly {
     sweep: s * 0.19,
   })),
 ];
-/** The airliner he took, in the paint it had. */
 export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
   const floor = { value: 0 },
     all = new THREE.Group(),

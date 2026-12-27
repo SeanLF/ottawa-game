@@ -8,7 +8,7 @@ const at = z.record(
 export const rides = z
   .strictObject({
     reach: z.number().positive(),
-    /** From how far he can take what a driver stops before the kerb. */ kerb: z.number().positive(),
+    kerb: z.number().positive(),
     leaps: z.number().positive(),
     aside: z.number().positive(),
     stands: z.strictObject({
@@ -30,19 +30,15 @@ export const rides = z
       z.strictObject({
         ride: z.string(),
         says: z.string().min(1),
-        /** What taking it is called on the bill, when that is more than a ride. */ deed: z
-          .enum(["ambulance", "firetruck"])
-          .optional(),
-        /** Where a passenger sits. */ seat: z
-          .strictObject({ x: z.number(), z: z.number(), floor: z.number() })
-          .optional(),
+        deed: z.enum(["ambulance", "firetruck"]).optional(),
+        seat: z.strictObject({ x: z.number(), z: z.number(), floor: z.number() }).optional(),
       }),
     ),
   })
   .parse(raw);
 export interface Spot {
   x: number;
-  y: number /** From how far away he may mean it, when that is farther than usual: only before him. */;
+  y: number;
   reach?: number;
 }
 
@@ -51,12 +47,10 @@ const HOLDS = 1.3,
   BEHIND = -0.2,
   TURNED = 0.9,
   FACES = 0.6;
-/** How much he looks at it: 1 straight, -1 away from it. */
 const faces = ({ x, y, look }: Spot & { look: number }, o: Spot): number => {
   const far = Math.hypot(o.x - x, o.y - y);
   return far < 0.01 ? 1 : ((o.x - x) * Math.cos(look) + (o.y - y) * Math.sin(look)) / far;
 };
-/** The ride he means: near, and rather in front of him than beside. The one he was offered keeps the offer a little longer. */
 export const meant = <T extends Spot>(
   { x, y, look }: Spot & { look: number },
   all: Iterable<T>,
@@ -79,7 +73,6 @@ export const meant = <T extends Spot>(
   }
   return best;
 };
-/** What somebody does who lost the ride: `null` once they are over it. */
 export const upset = <P extends { lasts: number }>(
   phases: readonly P[],
   since: number,
@@ -92,7 +85,6 @@ export const upset = <P extends { lasts: number }>(
   }
   return null;
 };
-/** A free spot beside the ride, on his side first: there the rider lands. */
 export const landing = (
   { x, y, face }: Spot & { face: number },
   by: Spot,
@@ -113,7 +105,6 @@ export const landing = (
   return spots.find((s) => free(s.x, s.y)) ?? { x, y };
 };
 const ROAD = 9;
-/** Which way he sets off: as the ride stands, unless a wall or a window is close before it. */
 export const headway = ({ x, y, face }: Spot & { face: number }, free: (x: number, y: number) => boolean): number => {
   const run = (turn: number): number => {
     for (let d = 1; d <= ROAD; d += 0.5) if (!free(x + Math.cos(turn) * d, y + Math.sin(turn) * d)) return d;
@@ -130,7 +121,6 @@ export const headway = ({ x, y, face }: Spot & { face: number }, free: (x: numbe
   }
   return best;
 };
-/** The point of a car, bus or plough that is nearest to him, a step inside its skin. */
 export const beside = (
   { x, y }: Spot,
   dx: number,

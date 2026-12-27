@@ -6,7 +6,6 @@ import { CHEST_AT, hipsOf, pointOf, type Root } from "./body.ts";
 import type { Thrown } from "./fallen.ts";
 import type { Physics, Pose } from "./index.ts";
 
-/** His own eyes: where they are in map metres, how far they look up, and how far his head leans to its right, in radians. */
 interface Eyes {
   x: number;
   y: number;
@@ -14,7 +13,6 @@ interface Eyes {
   nod: number;
   leans: number;
 }
-/** Where he is drawn from while he falls and gets up, in map metres, how high his chest is over that, and where his hips are: there he is for the city. */
 export interface Lying {
   x: number;
   y: number;
@@ -44,13 +42,11 @@ const MAN = "Male_Adult",
   BEFORE = [EYE.x, EYE.y, EYE.z + 1],
   BESIDE = [EYE.x + 1, EYE.y, EYE.z],
   eye = EYE.toArray();
-/** The player himself, thrown by the same physics as the street. Whoever draws him begins it, for only he knows the pose; whoever moves him reads where he is, and says when he gets up. */
 export const himself = (world: () => Physics | null, takes: () => Takes | null) => {
   let slot: number | null = null,
     now: Lying | null = null,
     up: Getup | null = null;
   const rootOf = (at: Spot): Root => ({ x: at.x, y: at.z, z: -at.y, turn: at.face + Math.PI / 2, size: 1 });
-  /** Reads his hips, his chest and his eyes from his bones. */
   const reads = (one: Lying): void => {
     const root = rootOf(one),
       { x, z } = hipsOf(one.cells, root),
@@ -101,7 +97,6 @@ export const himself = (world: () => Physics | null, takes: () => Takes | null) 
       now = mine;
       return true;
     },
-    /** He begins to get up from how he lies. Says how many seconds that takes: none when he has not learnt it. */
     rises: ({ manner, rate, level, free }: Rises): number => {
       const known = takes();
       if (!now || !known) return 0;
@@ -116,7 +111,6 @@ export const himself = (world: () => Physics | null, takes: () => Takes | null) 
       Object.assign(now, { x, y: -z, z: level(x, -z, now.z), face: turn - Math.PI / 2 });
       return up.lasts;
     },
-    /** So many seconds he is at it. */
     risen: (age: number): void => {
       if (!now || !up) return;
       up.at(age, now.cells);

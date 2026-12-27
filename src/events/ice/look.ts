@@ -3,7 +3,6 @@ import { patch } from "../../core/core";
 import { sky } from "../../buildings/facade.glsl.ts";
 import { LAMPS, SLOW } from "./lamps.ts";
 
-/** Clear ice: what is behind it shows through thin parts, thick ones are milky inside; bubbles lie below the skin and move against it as one walks by. Seen from the side every edge is bright. At night the lamps shine up through it. */
 export const ice = () =>
   patch(
     new THREE.MeshStandardMaterial({
@@ -37,7 +36,6 @@ totalEmissiveRadiance += lampS * uNight * (exp(-1.1 * up) * 0.95 + 0.30) * (0.14
       opaque_fragment: "gl_FragColor.a = clamp(0.60 + 0.36 * vDeep + 0.5 * rimI + frost + 0.3 * bubbles, 0.0, 1.0);",
     },
   );
-/** Drawn first and invisible: only the front of the ice shows, however its triangles are ordered. */
 export const front = () =>
   Object.assign(
     new THREE.MeshBasicMaterial({
@@ -49,7 +47,6 @@ export const front = () =>
     }),
     { name: "front of the ice" },
   );
-/** The coloured light on the block of snow below a carving: the block once more, a little larger, that only adds light. */
 export const shine = () =>
   patch(
     new THREE.MeshBasicMaterial({

@@ -3,7 +3,6 @@ import { bygone } from "./bygone.ts";
 import ohm from "./ohm.json" with { type: "json" };
 
 type Height = (x: number, y: number) => number | null;
-/** A place on a track: where it is, how high the head of the rails, the way to its left, and the metres from its start. */
 export interface Tie {
   x: number;
   y: number;
@@ -12,17 +11,14 @@ export interface Tie {
   ny: number;
   s: number;
 }
-/** How far the nearest track is, and where. */
 export interface Beside {
   off: number;
   x: number;
   y: number;
   z: number;
 }
-/** From the head of the rails down to the ground beside them, and how high over the ground a line stands on posts. */
 export const FOOT = 0.34;
 const LIFT = 2.4;
-/** How far the cinders reach from the middle of a track. */
 export const BED = 2.7;
 const STRIP = 4.5,
   LEVEL = 4.4,
@@ -47,7 +43,6 @@ export const lines: readonly (readonly Tie[])[] = ohm.rails.map((run) => {
 });
 type Piece = readonly [a: Tie, b: Tie];
 const pieces = lines.flatMap((line) => line.slice(1).map((b, k): Piece => [line[k], b]));
-/** The pieces of track that come nearer than `room` to each square of the ground. */
 const sorted = (room: number, wide: number) => {
   const cells = new Map<string, Piece[]>();
   for (const p of pieces) {
@@ -86,14 +81,11 @@ const nearest = (list: readonly Piece[], x: number, y: number): Beside | null =>
 const close = sorted(STRIP, 16),
   wide = sorted(REACH, 32),
   touched = sorted(REACH, CELL);
-/** Does a track run through this block, or so near that its ground is another one? */
 export const railed = (i: number, j: number): boolean => touched((i + 0.5) * CELL, (j + 0.5) * CELL).length > 0;
-/** Is this on the ground of a railway, or no more than `room` metres from it? */
 export const onRailway = (x: number, y: number, room = 0): boolean =>
   (nearest((room ? wide : close)(x, y), x, y)?.off ?? Infinity) < STRIP + room;
 const side = new Line3(new Vector3(), new Vector3()),
   track = new Line3(new Vector3(), new Vector3());
-/** Does a track come nearer than `room` to this outline, or run through it? Places on the outline are not enough: a track fits between two of them. */
 export const railwayIn = (outline: readonly (readonly [number, number])[], room = STRIP): boolean =>
   [...new Set(outline.flatMap(([x, y]) => touched(x, y)))].some(([a, b]) => {
     track.start.set(a.x, a.y, 0);
@@ -105,7 +97,6 @@ export const railwayIn = (outline: readonly (readonly [number, number])[], room 
     });
   });
 bygone.track = onRailway;
-/** The ground made level for the tracks: dug away or heaped up beside them, with a longer slope where a street crosses. Where a line is much higher than the ground it stands on posts and the ground stays. */
 export const graded =
   (height: Height): Height =>
   (x, y) => {

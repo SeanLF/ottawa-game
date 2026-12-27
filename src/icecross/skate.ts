@@ -1,7 +1,6 @@
 import type { Course } from "./course.ts";
 import rules from "./skate.json" with { type: "json" };
 
-/** Somebody on the ice: metres down the way and to the left of the middle, his speeds along both, how high his blades are over the ice, how fast he rises, and how much longer he lies there after a fall. */
 export interface Racer {
   s: number;
   d: number;
@@ -9,11 +8,10 @@ export interface Racer {
   w: number;
   high: number;
   up: number;
-  lies: number /** Where he is in a stride, 0 to 1. */;
-  beat: number /** How low he crouches, 0 to 1. */;
+  lies: number;
+  beat: number;
   low: number;
 }
-/** What he wants: `side` is 1 to the right. */
 export interface Asks {
   go: number;
   brake: number;
@@ -35,7 +33,6 @@ export const racer = (s: number, d: number, v = 0): Racer => ({
   low: 0,
 });
 const clamp = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
-/** One moment on the track, for him and for the others alike. Gravity pulls him down the way and off the banks, a bend carries him outwards as far as his edges do not hold, and a crest that falls away faster than he does lets him fly. */
 export const skates = (c: Course, r: Racer, asks: Asks, dt: number): { now: Racer; felt: Felt; hard: number } => {
   const here = c.at(r.s),
     { along, aside } = c.slopes(r.s, r.d),
@@ -89,7 +86,6 @@ export const skates = (c: Course, r: Racer, asks: Asks, dt: number): { now: Race
     if (air && hit > rules.soft) felt = "falls";
     high = 0;
     rises = rate;
-    /** What he fell pushes him on where the ice goes down, and holds him up where it climbs. */
     if (r.high > 0) {
       const { along: lands } = c.slopes(s, d);
       v = Math.max(0, (v + up * lands) / Math.hypot(1, lands));

@@ -13,7 +13,6 @@ const MOTES = 260,
   PURRS = 0.22,
   SLOW = 14,
   TOP = 105;
-/** Threads of air that stand still in the world, so that he sees how fast he passes them. Only towards the edge of the picture. */
 const threads = (): THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial> => {
   const g = new THREE.InstancedBufferGeometry(),
     seeds = new Float32Array(MOTES * 4).map(() => Math.random());
@@ -43,7 +42,6 @@ void main() {
     }),
   );
 };
-/** A ring of mist that he bursts out of: round his way, wider and thinner until it is gone. */
 export const mist = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
   new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
@@ -60,7 +58,6 @@ float lump(float a) { return 0.5 + 0.22 * sin(a * 5.0 + 1.3) + 0.16 * sin(a * 11
 void main() { float r = length(p), a = atan(p.y, p.x), band = mix(0.34, 0.16, age), edge = 0.82 + 0.05 * sin(a * 9.0 + age * 3.0); float k = smoothstep(edge - band, edge, r) * (1.0 - smoothstep(edge, edge + 0.13, r)); gl_FragColor = vec4(vec3(0.97, 0.985, 1.0) * mix(1.0, 0.4, uNight), k * lump(a) * smoothstep(0.0, 0.08, age) * pow(1.0 - age, 1.3) * 0.95); }`,
     }),
   );
-/** Everything about flying that is not himself: dust under him, threads of air, the ring at full speed, wind and the pad. */
 export const air = (scene: THREE.Scene) => {
   const lines = threads(),
     ring = mist(),

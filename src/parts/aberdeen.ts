@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** The Aberdeen Pavilion of 1898: one long hall of steel and pressed metal under a curved silver roof with a row of windows along its top, a dome on the ridge, a tower on each corner and a front with a door in the middle of all four sides. aberdeen.json says where each measure is from. */
 import place from "./aberdeen.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { cupola } from "./college.ts";
@@ -32,7 +31,6 @@ const SKINS = (to) => [
   [0.5, "concrete", FOOT, 0.08],
   [to, METAL, CREAM],
 ];
-/** The four fronts: a wall from its left end to its right one, seen from outside, and how far it stands before the hall. */
 const FRONTS = place.porches.map((p) => {
   const ends = {
       south: [
@@ -58,7 +56,6 @@ const FRONTS = place.porches.map((p) => {
 
 const moulding = (d, w, u0, u1, z0, z1, out, tone = TRIM) =>
   d.block(w, u0, u1, z0, z1, 0, out, "plaster", tone, { top: out > 0.12, under: out > 0.12 });
-/** A flat pillar on a wall with a foot and a head. */
 const pilaster = (d, w, u, z1, detail, wide = 0.55) => {
   moulding(d, w, u - wide / 2, u + wide / 2, 0, z1, 0.16);
   if (!detail) return;
@@ -102,7 +99,6 @@ const shingles = (d, a, b, u0, u1, look = "metal", tone = SILVER) => {
   );
 };
 
-/** The long hall: its low walls with a band of windows, the curved roof, and the raised windows over it. */
 const hall = (d, detail) => {
   const { from, to, half, every } = place.band,
     up = place.roof,
@@ -271,7 +267,6 @@ const hall = (d, detail) => {
       }
   }
 };
-/** The great octagon on the ridge: a drum, a dome of eight sides with ribs, and an open lantern. */
 const dome = (d, detail) => {
   const profile = [
       [7.7, 19.6],
@@ -312,7 +307,6 @@ const dome = (d, detail) => {
   }
   cupola(d, [0, 0, 1.55, 8], 31.3, detail, [TRIM, SILVER]);
 };
-/** A square tower with a small gable on each side, an open bell house and a silver cap. */
 const tower = (d, [u, v], half, top, detail) => {
   const ring = box(u - half, u + half, v - half, v + half),
     sides = sidesOf(ring);
@@ -347,7 +341,6 @@ const tower = (d, [u, v], half, top, detail) => {
   d.lid(ring, top, "metal", SILVER);
   cupola(d, [u, v, half * 0.92, 4], top - 0.2, detail, [TRIM, SILVER]);
 };
-/** A front of one of the long sides: three bays between flat pillars, the door with a round window over it, an attic with the name, a gable, and a roof that runs back into the great one. */
 const porch = (d, { w, deep, wide, door, side: name }, detail) => {
   const m = w.long / 2,
     top = 8.6,
@@ -421,7 +414,6 @@ const porch = (d, { w, deep, wide, door, side: name }, detail) => {
       "plaster",
       TRIM,
     );
-  /* the sides of the front, and its roofs back to the great one */
   const v0 = s * (H + deep),
     back = s * 7.2;
   for (const e of [-1, 1]) {
@@ -478,7 +470,6 @@ const porch = (d, { w, deep, wide, door, side: name }, detail) => {
         false,
       );
 };
-/** A front at an end of the hall: the door with a round window over it, a second storey and a gable. */
 const portal = (d, { w, deep, door }, detail) => {
   const m = w.long / 2,
     top = 8.2,

@@ -47,7 +47,6 @@ const bent = (points: readonly (readonly [number, number, number])[], thick: num
     ),
     tone,
   );
-/** A basket sled of bent ash, lashed with hide: x ahead, y up, 0 where he stands. */
 const sled = (): THREE.BufferGeometry => {
   const parts: THREE.BufferGeometry[] = [],
     posts = [0.34, 0.98, 1.62];

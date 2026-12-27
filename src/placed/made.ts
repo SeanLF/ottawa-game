@@ -411,7 +411,6 @@ export const made = {
     if (level !== "far") for (const x of [-1, 1]) f.box([x - 0.05, 0, -0.3], [x + 0.05, 0.7, 0.3], DARK, WOOD, "bt");
     return f;
   },
-  /** The two sentry huts beside the Tomb of the Unknown Soldier, after photos of August 2025 on Wikimedia Commons (Dpalma01, CC BY-SA 4.0). It looks along +z. */
   sentry_hut: (level) => {
     const f = new Form(),
       W = 0.58,

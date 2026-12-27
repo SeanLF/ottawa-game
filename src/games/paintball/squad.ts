@@ -32,7 +32,6 @@ export interface Ways {
 }
 const between = ([a, b]: number[], roll: number) => a + (b - a) * roll;
 export const fresh = (t: number): Mind => ({ does: "runs", since: t, until: Infinity, peeks: 0, goal: null, safe: t });
-/** What a player does next: runs to cover, hides, looks out and shoots, and after a few looks goes on to the next cover. Whoever is hit walks off with both hands up. */
 export const next = (m: Mind, { t, sees, there, stuck, hit, roll }: Sense, ways: Ways): Mind => {
   const to = (does: Does, lasts: number, more: Partial<Mind> = {}): Mind => ({
     ...m,
@@ -56,7 +55,6 @@ export const next = (m: Mind, { t, sees, there, stuck, hit, roll }: Sense, ways:
     : to("hides", between(ways.hides, roll));
 };
 const ROOM = 0.6;
-/** The best place to stand behind something: hidden from the others, at a good distance from them, not far to walk and not taken. */
 export const cover = (
   me: Spot,
   foe: Spot,
@@ -84,7 +82,6 @@ export const cover = (
   }
   return best;
 };
-/** Whether nothing stands between two spots. */
 export const clear = (a: Spot, b: Spot, wall: (x: number, y: number) => boolean, step = 0.8): boolean => {
   const far = Math.hypot(b.x - a.x, b.y - a.y),
     n = Math.max(1, Math.ceil(far / step));

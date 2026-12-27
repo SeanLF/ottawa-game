@@ -13,7 +13,6 @@ const DEEP = 0.12,
     const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
     return s - Math.floor(s);
   };
-/** The wall between two points of the plan, each given as metres along the front and out of it. */
 const facet = (f: Frame, [pu, pd]: readonly [number, number], [qu, qd]: readonly [number, number]): Frame => {
   const long = Math.hypot(qu - pu, qd - pd),
     x = (u: number, d: number) => f.ax + f.dx * u + f.dy * d,
@@ -27,7 +26,6 @@ const facet = (f: Frame, [pu, pd]: readonly [number, number], [qu, qd]: readonly
     long,
   };
 };
-/** A bay window: three walls that stand out of the front over the storeys `from` to `to`, 0 being the ground floor. */
 export const bay = (
   s: Sink,
   f: Frame,

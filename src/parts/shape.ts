@@ -13,7 +13,6 @@ export const inside = (ring, x, y) => {
   return odd;
 };
 export const covers = ({ ring, holes }, x, y) => inside(ring, x, y) && !holes.some((h) => inside(h, x, y));
-/** The highest roof point of a part over (x, y). roof is a list of triangles, each three corners [x, y, z]. */
 export const topAt = (roof, x, y) => {
   let best = null;
   for (const [a, b, c] of roof) {
@@ -37,7 +36,6 @@ export const normal = ([a, b, c]) => {
     l = Math.hypot(...n) || 1;
   return n.map((v) => v / l);
 };
-/** The edges of a roof: rim has the outside on its right, creases lie between two slopes. */
 export const edges = (roof) => {
   const seen = new Map();
   for (const t of roof.map(turned))
@@ -68,7 +66,6 @@ const cuts = (a, b, points) => {
   }
   return at.sort((p, q) => p - q).filter((t, k, l) => !k || (t - l[k - 1]) * long > NEAR);
 };
-/** The walls of part k that anybody can see: from the edge of its roof down to its foot, or to the roof of the neighbour that stands in front of it. A neighbour of glass hides only other glass. */
 export const wallsOf = (parts, k, foot) => {
   const me = parts[k],
     out = [],

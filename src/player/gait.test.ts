@@ -20,7 +20,6 @@ const long = (name: keyof Acts): number => {
   const [, count, fps, own] = acts[name];
   return (own * count) / fps;
 };
-/** How much of each act is seen. */
 const parts = (g: Gait): Map<string, number> => {
   const { a, b, k } = shown(g, acts),
     all = new Map([[a as string, 1 - k]]);

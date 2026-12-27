@@ -2,7 +2,6 @@ import { CatmullRomCurve3, Vector3 } from "three";
 import { type Moment, type Path, spot, type Spot } from "../transit/timetable.ts";
 import rules from "./trams.json" with { type: "json" };
 
-/** Where the pair stands against its car: `x` to the left of the middle, `z` forwards, `turn` to the left, all as the car came in. */
 export interface Led {
   x: number;
   z: number;
@@ -30,9 +29,7 @@ const way = new CatmullRomCurve3(
   long = way.getLength(),
   point = new Vector3(),
   ahead = new Vector3();
-/** Seconds until it stands at the other end. */
 export const TAKES = (long + OVER) / PACE;
-/** At the end of the line the car stays and the pair is led round it: out to the right, past its side, in again before the other end, and a step back to the pole. */
 export const ledAt = (t: number, out: Led): Led => {
   const s = Math.min(TAKES, Math.max(0, t)) * PACE;
   out.v = t > 0 && t < TAKES ? (s < long ? PACE : -PACE) : 0;
@@ -49,7 +46,6 @@ export const ledAt = (t: number, out: Led): Led => {
   out.turn = Math.atan2(ahead.x, ahead.z);
   return out;
 };
-/** The pair on its way. `since` counts the seconds at the end of the line and is below 0 on the road; `ex`, `ey` and `off` are how far it still stands beside the place it goes to, and turned against it. */
 export interface Guided {
   since: number;
   x: number;
@@ -70,7 +66,6 @@ const AT_END = 0.6,
   fore = { ...mid },
   aft = { ...mid },
   round: Led = { x: 0, z: 0, turn: 0, v: 0 };
-/** It changes over from one way to the other without a jump. */
 const goes = (p: Guided, x: number, y: number, face: number, fresh: boolean, dt: number): void => {
   if (fresh) {
     const near = Math.hypot(p.x - x, p.y - y) < FAR,
@@ -87,7 +82,6 @@ const goes = (p: Guided, x: number, y: number, face: number, fresh: boolean, dt:
   p.y = y + p.ey;
   p.face = face + p.off;
 };
-/** Where the horses go: before their car along the rails, straight on where the line ends, and round the car while it stands there. */
 export const guide = (
   p: Guided,
   { path, now: { s, stop }, turns }: { path: Path; now: Moment; turns: number },

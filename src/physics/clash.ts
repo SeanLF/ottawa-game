@@ -1,6 +1,5 @@
 import numbers from "./numbers.json" with { type: "json" };
 
-/** Something on wheels at the moment of a crash, in map metres: its middle, its speed and how fast it turns, its weight in kilograms, its length and its width. */
 export interface Clashing {
   x: number;
   y: number;
@@ -11,7 +10,6 @@ export interface Clashing {
   long: number;
   wide: number;
 }
-/** What a crash changes for one of them. */
 export interface Change {
   vx: number;
   vy: number;
@@ -19,13 +17,12 @@ export interface Change {
 }
 export interface Clash {
   a: Change;
-  b: Change /** How fast they came together at that spot, m/s. */;
+  b: Change;
   into: number;
 }
 const { bounces, rubs } = numbers.clash,
   STILL: Change = { vx: 0, vy: 0, spin: 0 };
 const cross = (ax: number, ay: number, bx: number, by: number): number => ax * by - ay * bx;
-/** Two stiff bodies touch at a spot; `n` points from the second to the first. The usual impulse for bodies that turn: what one gets the other loses, and steel that rubs along steel turns both. */
 export const clash = (a: Clashing, b: Clashing, at: { x: number; y: number }, n: { x: number; y: number }): Clash => {
   const [ax, ay, bx, by] = [at.x - a.x, at.y - a.y, at.x - b.x, at.y - b.y],
     turns = (c: Clashing): number => (c.kilos * (c.long * c.long + c.wide * c.wide)) / 12,

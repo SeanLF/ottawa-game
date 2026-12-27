@@ -5,7 +5,6 @@ import { lighter, winter } from "./coats.ts";
 import { io } from "./source.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
-/** Uniforms, and with a list of people the same one for each of them as a costume, seen from close by only. Run: node src/people/uniforms.ts <folder of the people> <out folder> <suit> [person ...] */
 const [to, NAME, ...others] = process.argv.slice(3),
   suit = table.suits[NAME],
   write = writer(io, true),

@@ -1,6 +1,4 @@
 // @ts-nocheck
-/** Reads a sampled allocation profile of Chrome (interval 8192) from stdin and prints the functions that make most, by their names in src.
- * Chrome boxes numbers and Safari does not, so boxed numbers are left out: 12 bytes each, and every sample of one stands for 683 of them. */
 import { SourceMap } from "node:module";
 import { json } from "node:stream/consumers";
 

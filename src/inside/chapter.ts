@@ -10,9 +10,7 @@ const GREY = (v: number): Tint => [v, v, v],
 const FLOORS = [0, 3.15, 6.3],
   SHELVES = 2.56,
   AROUND = [0, 1, 2, 3].map((k) => (Math.PI * k) / 2 + Math.PI / 4);
-/** What stands in the halls of the Centre Block and in its Library. */
 export const CHAPTER: Record<string, (k: Tools) => void> = {
-  /** A bundle of slim columns of pale stone on a dark foot. */
   pier: ({ kit, t, z }) => {
     const high = t.size[1] ?? 5,
       r = t.wide / 2;
@@ -66,7 +64,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
       10,
     );
   },
-  /** A slim round shaft of dark polished stone under an arch. */
   shaft: ({ kit, put, t, z }) => {
     const high = t.size[1] ?? 2.5,
       r = t.wide / 2;
@@ -97,7 +94,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
     );
     put("trim", [-r * 2, r * 2], [-0.36, 0.36], [high - 0.11, high + 0.01], GREY(1.05));
   },
-  /** The one column that carries the vault in the middle of a round hall. */
   trunk: ({ kit, t, z }) => {
     const high = t.size[1] ?? 4.6,
       r = t.wide / 2;
@@ -130,7 +126,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
       24,
     );
   },
-  /** A bookcase that stands out into the room, three floors high, with a carved front. */
   stack: ({ kit, put, line, spot, z }) => {
     const top = FLOORS.length * 3.15;
     put("wood", [-1.7, 1.6], [-0.35, 0.35], [0, top], GREY(0.6));
@@ -233,7 +228,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A balcony high in an end wall, with a lit hall behind it. */
   balcony: ({ kit, put, line, half, t, z }) => {
     const up = t.size[1] ?? 5.4,
       tall = half * Math.sqrt(3) * 0.92,
@@ -261,12 +255,10 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
     for (let s = -half - 0.25; s < half + 0.3; s += 0.2)
       put("paint", [0.52, 0.54], [s - 0.012, s + 0.012], [up, up + 0.95], SYENITE);
   },
-  /** A strip of dark green stone in the floor. */
   band: ({ put, half, t }) => {
     const wide = (t.size[1] ?? 0.4) / 2;
     put("paint", [-wide, wide], [-half, half], [-0.02, 0.008], GREEN);
   },
-  /** A round counter with somebody inside it. */
   ring_desk: ({ kit, t, z }) => {
     const r = t.wide / 2;
     kit.wood.turned(
@@ -299,7 +291,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** A round table with a red top and a low lamp in its middle. */
   reading: ({ kit, t, z }) => {
     const r = t.wide / 2;
     kit.wood.turned(
@@ -359,7 +350,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
         PAPER,
       );
   },
-  /** A plain figure of white marble in a long robe, on a plinth. */
   figure: ({ kit, t, z }) => {
     const w = MARBLE;
     kit.trim.turned(
@@ -409,7 +399,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
       14,
     );
   },
-  /** A lamp like a crown of brass on a long cord. */
   pendant: ({ kit, t, z }) => {
     const cord = t.size[1] ?? 8;
     kit.metal.turned(
@@ -459,7 +448,6 @@ export const CHAPTER: Record<string, (k: Tools) => void> = {
       12,
     );
   },
-  /** A round lamp on a brass stalk. */
   globe: ({ kit, t, z }) => {
     const high = t.size[1] ?? 0.6;
     kit.metal.turned(

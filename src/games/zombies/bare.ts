@@ -6,7 +6,6 @@ import { bodyOf, keptOf, PEOPLE } from "../../people/body.ts";
 import { io } from "../../people/source.ts";
 import { armed } from "./grip.ts";
 
-/** Somebody's bare arms for their own eyes: they hang on eight bones, and the fingers are closed already. */
 export const bare = async (person, holds, out, name) => {
   const body = bodyOf(person),
     of = (n) => body.names.indexOf(n),

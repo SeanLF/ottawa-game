@@ -44,62 +44,58 @@ interface Spot {
   x: number;
   y: number;
 }
-/** `comes` until he is caught, `waits` at the bank while he is ashore, `home` when nobody needs it, `drifts` with a dead motor. */
 type Does = "comes" | "waits" | "home" | "drifts";
 interface Launch {
   at: Helm;
   does: Does;
   since: number;
-  hits: number /** When it last saw him, and where. */;
+  hits: number;
   saw: number;
-  last: Spot /** Since when it lies beside him. */;
-  near: number | null /** For how long it has not come on; which way out it takes, and until when. */;
+  last: Spot;
+  near: number | null;
   stuck: number;
   how: number;
   way: number;
   backs: number;
 }
 export interface Patrol {
-  /** Since when he is wanted on the water. */ since: number | null /** Before that no other one comes. */;
+  since: number | null;
   next: number;
   launch: Launch | null;
 }
 export const NONE: Patrol = { since: null, next: -Infinity, launch: null };
-/** `heavy`: what he and his boat weigh; `long` and `wide` are 0 for a swimmer. */
 export interface Him extends Spot {
   z: number;
   face: number;
   v: number;
   long: number;
   wide: number;
-  heavy: number /** So fast his boat can go here. */;
+  heavy: number;
   pace: number;
   afloat: boolean;
   leaves: number;
 }
 export interface River {
   water: Water;
-  flood: Flooded /** Nothing stands between the two. */;
-  clear: (from: Spot & { z: number }, to: Spot & { z: number }) => boolean /** He would see it appear there. */;
+  flood: Flooded;
+  clear: (from: Spot & { z: number }, to: Spot & { z: number }) => boolean;
   inView: (p: Spot) => boolean;
 }
 export interface Out {
   patrol: Patrol;
-  sees: boolean /** It has had him beside it for long enough. */;
+  sees: boolean;
   has: boolean;
-  came: boolean /** What a blow does to his boat: metres, and a turn to the left. */;
+  came: boolean;
   push: { x: number; y: number; spin: number } | null;
 }
 const SIZE: Size = { front: patrol.boat.long / 2, rear: -patrol.boat.long / 2, wide: patrol.boat.wide },
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   off = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
-/** The water on which it may go: not near the War Memorial. */
 export const allowed =
   (water: Water): Water =>
   (x, y) =>
     byGrave({ x, y }, patrol.grave) ? null : water(x, y);
-/** How far a place is from its hull. */
 export const gap = ({ x, y, face }: Pick<Helm, "x" | "y" | "face">, p: Spot): number => {
   const c = Math.cos(face),
     s = Math.sin(face),
@@ -110,7 +106,6 @@ export const gap = ({ x, y, face }: Pick<Helm, "x" | "y" | "face">, p: Spot): nu
     Math.max(0, Math.abs(dy * c - dx * s) - SIZE.wide / 2),
   );
 };
-/** Where it begins: rather far than near, and never where he would see it appear. */
 const starts = ({ flood, inView, water }: River, him: Him, toss: () => number): Helm | null => {
   const all = flood.between(...patrol.from).filter((p) => off(p, GRAVE) > patrol.grave && !inView(p));
   for (let k = 0; k < 6 && all.length; k += 1) {
@@ -121,7 +116,6 @@ const starts = ({ flood, inView, water }: River, him: Him, toss: () => number): 
   }
   return null;
 };
-/** What they do when the hull touches something: metres a second ahead and to the side of the target, and which way it turns on the spot. */
 const FREES: readonly (readonly [ahead: number, side: number, turns: number])[] = [
     [-1.4, 0.6, 0],
     [0, 0.6, 0],
@@ -145,7 +139,6 @@ const freed = (at: Helm, how: number, way: number, dt: number, water: Water): He
     };
   return fits(to, patrol.boat, water) ? to : null;
 };
-/** One step at the helm toward a place, at most so fast. */
 const steers = (
   l: Launch,
   to: Spot | null,
@@ -238,7 +231,6 @@ export const patrols = (was: Patrol, him: Him, river: River, t: number, dt: numb
     room = (him.wide + patrol.boat.wide) / 2 + patrol.beside,
     top = Math.max(patrol.boat.pace, him.pace * patrol.after),
     lead = Math.min(2, far / top);
-  /** Beside him, bow to bow, when it has him before it; else along the water. */
   const beside = { x: him.x + c * him.v * lead - s * side * room, y: him.y + s * him.v * lead + c * side * room },
     direct = eyes && far < 30 && river.water(beside.x, beside.y) !== null,
     to = direct ? beside : (river.flood.toward(l.at) ?? (eyes ? him : null)),
@@ -298,7 +290,6 @@ export const patrols = (was: Patrol, him: Him, river: River, t: number, dt: numb
     push,
   };
 };
-/** A shot has met it. Nobody on it is hurt, but its motor stops after a few. */
 export const struck = (was: Patrol, t: number): Patrol => {
   const l = was.launch;
   return !l || l.does === "drifts"

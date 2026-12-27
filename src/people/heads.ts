@@ -3,12 +3,11 @@ import { unpack } from "../packed/packed";
 import { type FineUniforms, fineUniforms } from "./fine";
 import rows from "./heads.json";
 
-/** What a head shows from close by: `uHead` holds slope, shine and the light that the sheet of the person has lost, `uClose` is 0 until it is there. With `uOval` it goes only as far as the face, because the hair around it may be somebody else's. */
 export interface Head {
   uHead: THREE.IUniform<THREE.Texture | null>;
   uClose: THREE.IUniform<number>;
-  uOval: THREE.IUniform<number> /** The fine face, see fine.ts. */;
-  fine: FineUniforms /** It is his own, which nobody may take back. */;
+  uOval: THREE.IUniform<number>;
+  fine: FineUniforms;
   kept: boolean;
 }
 export const REACH = rows.reach;
@@ -25,7 +24,6 @@ export const headOf = (kept = false): Head => ({
 });
 
 const held = new Map<string, { head: Promise<THREE.Texture>; users: Set<Head>; at: number; there: boolean }>();
-/** Lends the picture of a face, and takes back the one that nobody has come close to for longest. None goes while it is on its way or in sight: asked for again too soon it would come twice, and in a full room every one of them all the time. */
 export const lends = (id: string, to: Head): void => {
   const now = performance.now(),
     had = held.get(id);
@@ -75,7 +73,6 @@ export const lends = (id: string, to: Head): void => {
     () => undefined,
   );
 };
-/** He has another face now. */
 export const leaves = (id: string, from: Head): void => {
   held.get(id)?.users.delete(from);
   from.uHead.value = blank;
@@ -89,7 +86,6 @@ flat varying float vKind; varying float vShade; varying vec3 vBall; flat varying
 float pored = 0.0, wet = 0.0, hairy = 0.0, strand = 0.0; vec4 skinned = vec4(0.5, 0.5, 0.0, 0.5); vec2 faceAt = vec2(0.0), eyeAt = vec2(0.0);
 /** The threads of an iris: light and dark by the way round, and wavering outwards. */
 float threadAt(float turn, float many, float out1) { float at = (turn * 0.159155 + 0.5) * many, i = floor(at), f = at - i, seed = floor(out1); f = f * f * (3.0 - 2.0 * f); vec4 q = fract(sin(vec4(mod(i, many), mod(i + 1.0, many), mod(i, many) + 57.0 * seed, mod(i + 1.0, many) + 57.0 * seed) * 12.9898) * 43758.5453); return mix(mix(q.x, q.y, f), mix(q.z, q.w, f), 0.35); }`;
-/** The head has the right third of the sheet, its upper half; below it are the locks of hair, whose own picture tells one strand from the next. */
 const COLOUR = `
 faceAt = (vMapUv - vec2(0.66667, 0.0)) * vec2(3.0, 2.0);
 vec3 mild = texture2D(map, vMapUv, ${f(rows.hair.blur)}).rgb;
@@ -136,7 +132,6 @@ if (vKind > 1.5) {
   diffuseColor = vec4(mix(iris, white * ${f(rows.eye.white)}, smoothstep(${f(rows.eye.iris)} - soft - 0.012, ${f(rows.eye.iris)} + soft + 0.012, length(eyeAt))), 1.0); pored = 0.0; wet = 1.0;
 }
 #endif`;
-/** A lock seen from behind is lit as from the front, for its normal points away from the head on both sides; turned round, every second lock would be black. */
 const SLOPE = `
 if (hairy > 0.0) normal = normalize(mix(normal, normalize(vNormal), hairy));
 #ifdef FINE
@@ -151,7 +146,6 @@ if (pored > 0.0) {
 const SHINE = `
 if (pored > 0.0) roughnessFactor = mix(roughnessFactor, mix(${f(rows.dull)}, ${f(rows.oily)}, clamp(skinned.b * ${f(rows.shine)}, 0.0, 1.0)), pored);
 roughnessFactor = mix(roughnessFactor, 0.09, wet);`;
-/** Light goes a little way through skin: past the edge of the shade it is red. A face close by gets a little soft light from above the one who looks, or it is flat in the shade. An eye shows the sky above it. */
 const GLOW = `
 #if NUM_HEMI_LIGHTS > 0
 vec3 above = hemisphereLights[0].skyColor;
@@ -163,13 +157,11 @@ if (pored > 0.0) { vec3 wide = vec3(${rows.through.map(f).join()}); float lit = 
 #endif
 if (pored > 0.0) { vec3 from = normalize(geometryViewDir + 0.6 * (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz + vec3(0.4, 0.0, 0.0)); reflectedLight.indirectDiffuse += pored * ${f(rows.soft)} * max(0.0, dot(geometryNormal, from)) * above * BRDF_Lambert(material.diffuseColor); }
 if (wet > 0.0) { vec3 sky = reflect(-geometryViewDir, geometryNormal); float up = (vec4(sky, 0.0) * viewMatrix).y; reflectedLight.indirectSpecular += wet * smoothstep(0.25, 0.62, up) * ${f(rows.glint)} * above; }`;
-/** Under the lids, in the nostrils and between the lips less light comes in; the lids shade an eye from the sun too, and most of the room that a wet eye would mirror is hidden from it. */
 const SHADED = `
 if (hairy > 0.0) reflectedLight.indirectSpecular *= mix(1.0, ${f(rows.hair.room)}, hairy);
 #ifdef FINE
 if (vKind > 0.5) { float open = vKind > 1.5 ? mix(${f(rows.eye.shade)}, 1.0, smoothstep(0.15, 0.85, vShade)) : mix(1.0, vShade, ${f(rows.hollows)}); reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= vKind > 1.5 ? open * ${f(rows.eye.mirror)} : open; reflectedLight.directDiffuse *= vKind > 1.5 ? open : 1.0; }
 #endif`;
-/** The tips of the locks grow thin instead of ending at a hard line: as much of a dot is covered as the picture says. Needs `alphaToCoverage`. All else ends hard: three.js would ask the dots beside it how soft an edge is, and beside the fine face those are left out, which made dark specks along it. */
 const TIPS = `
 #ifdef ALPHA_TO_COVERAGE
 if (lock && hairy > 0.0) diffuseColor.a = smoothstep(${f(rows.hair.soft[0])}, ${f(rows.hair.soft[1])}, diffuseColor.a);
@@ -178,7 +170,6 @@ if (diffuseColor.a < 0.1) discard;
 #else
 #include <alphatest_fragment>
 #endif`;
-/** Adds all that to the picture of a person, after his clothes. */
 export const faced = (s: { fragmentShader: string; uniforms: Record<string, THREE.IUniform> }, head: Head): void => {
   Object.assign(s.uniforms, { uHead: head.uHead, uClose: head.uClose, uOval: head.uOval }, head.fine);
   s.fragmentShader = s.fragmentShader

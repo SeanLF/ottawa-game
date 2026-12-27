@@ -10,15 +10,12 @@ const GREY = (v: number): Tint => [v, v, v],
   LINEN: Tint = [0.47, 0.44, 0.39],
   PLATE: Tint = [0.16, 0.18, 0.2],
   TREAD: Tint = [0.13, 0.125, 0.12];
-/** The rows of a gallery: how deep and how high each step is, how wide a seat, and where the rows are cut by a stair. */
 const ROW = 0.92,
   STEP = 0.3,
   SEAT = 0.58,
   BLOCK = 11,
   GAP = 1.1;
-/** The furniture of the House of Commons. */
 export const COMMONS: Record<string, (k: Tools) => void> = {
-  /** A desk for two members with its two chairs. */
   member: ({ put, half }) => {
     put("wood", [-0.05, 0.52], [-half, half], [0.71, 0.76], GREY(1.05));
     put("wood", [0.4, 0.56], [-half, half], [0.76, 0.88], GREY(0.9));
@@ -37,7 +34,6 @@ export const COMMONS: Record<string, (k: Tools) => void> = {
         put("wood", [-0.94, -0.52], [m + e * 0.28 - 0.025, m + e * 0.28 + 0.025], [0.6, 0.66], GREY(0.95));
     }
   },
-  /** The chair of the Speaker on its steps, with his desk before it. */
   speaker: ({ kit, put, line, z }) => {
     put("carpet", [-1.6, 1.5], [-1.9, 1.9], [0, 0.18]);
     put("carpet", [-1.5, 1.2], [-1.55, 1.55], [0.18, 0.45]);
@@ -82,7 +78,6 @@ export const COMMONS: Record<string, (k: Tools) => void> = {
     }
     put("paint", [0.42, 0.66], [-0.16, 0.16], [1.22, 1.235], PAPER);
   },
-  /** The long table of the clerks, with the mace on it, plain and without arms. */
   clerks: ({ kit, put, chair, spot, z }) => {
     put("wood", [-2.8, 2.8], [-0.8, 0.8], [0.74, 0.83], GREY(1.15));
     put("wood", [-2.7, 2.7], [-0.7, 0.7], [0.6, 0.74], GREY(0.85));
@@ -114,7 +109,6 @@ export const COMMONS: Record<string, (k: Tools) => void> = {
       12,
     );
   },
-  /** Curtains in deep folds. */
   drape: ({ kit, half, t, spot, z }) => {
     const high = t.size[1] ?? 3.2,
       n = Math.round(t.wide / 0.11),
@@ -125,7 +119,6 @@ export const COMMONS: Record<string, (k: Tools) => void> = {
         });
     kit.paint.sheet([row(0.03), row(high)], (_, k) => GOLD.map((v) => v * (0.72 + 0.4 * Math.sin(k * 1.55))) as Tint);
   },
-  /** Thin rods of wood side by side, each as long as it likes at its upper end. */
   slats: ({ put, half, t }) => {
     const high = t.size[1] ?? 3.4,
       wild = t.size[2] ?? 0,
@@ -137,7 +130,6 @@ export const COMMONS: Record<string, (k: Tools) => void> = {
       put("wood", [0.03, 0.09], [s - 0.028, s + 0.028], [0.1, up], GREY(k % 3 ? 1.15 : 0.95));
     }
   },
-  /** A gallery with rows of seats that climb away from its front. */
   tribune: ({ kit, put, half, t, spot, z }) => {
     const up = t.size[1] ?? 4,
       rows = t.size[2] ?? 7,

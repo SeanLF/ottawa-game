@@ -21,9 +21,7 @@ const ask = async (url: string, key?: string): Promise<unknown> => {
   if (!r.ok) throw new Away(r.status, Number(r.headers.get("retry-after")) || 0);
   return r.json();
 };
-/** One room for everybody: it counts the open pages, and asks for the planes and the weather once for all of them. It sleeps while nobody comes or goes, and keeps nothing about anybody. */
 export class Room extends DurableObject {
-  /** Without a key of its own the server shares the 500 questions a day of its address with all of Cloudflare, and gets none: `npx wrangler secret put ADSB_KEY` in live/. */
   key = (this.env as { ADSB_KEY?: string }).ADSB_KEY;
   sky = planes(
     () => ask(FEED, this.key),
@@ -56,7 +54,6 @@ export class Room extends DurableObject {
     await this.soon();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
   }
-  /** Looks which version is out, at most every few seconds, and calls out a new one to every open page. */
   async released(): Promise<string | null> {
     const { kv } = this.ctx.storage,
       had = kv.get<string>("build");
@@ -89,7 +86,6 @@ export class Room extends DurableObject {
     await this.going;
     return kv.get<{ live: Live | null }>("weather")?.live ?? null;
   }
-  /** A network under a salt that is new every day. It stands beside the line while that is open, and nowhere after. */
   async scrambled(net: string): Promise<string> {
     const day = Math.floor(Date.now() / DAY),
       had = this.ctx.storage.kv.get<{ day: number; salt: string }>("salt"),
@@ -100,16 +96,13 @@ export class Room extends DurableObject {
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
   }
-  /** Everybody hears of it together, however many come at once. */
   async soon(): Promise<void> {
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + SOON);
   }
   alarm(): void {
     tellAll(this.ctx.getWebSockets());
   }
-  webSocketMessage(): void {
-    /* The pages say nothing. */
-  }
+  webSocketMessage(): void {}
   async webSocketClose(): Promise<void> {
     await this.soon();
   }
@@ -122,7 +115,6 @@ interface Env {
 }
 export default {
   fetch: (): Response => new Response("nothing here", { status: 404 }),
-  /** Once a day what is too old goes, also when nobody writes. */
   scheduled: async (_: unknown, { NOTES }: Env): Promise<void> => {
     const now = Date.now(),
       day = Math.floor(now / DAY);

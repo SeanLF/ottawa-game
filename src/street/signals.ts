@@ -19,7 +19,6 @@ const tinted = (g: THREE.BufferGeometry, tone: number, own: number): THREE.Buffe
 };
 const slab = (x: number, y: number, z: number, at: [number, number, number]): THREE.BufferGeometry =>
   new THREE.BoxGeometry(x, y, z).translate(...at);
-/** The door hangs on its front edge at 0,0,0 and reaches back. Only its panel takes the paint of the car. */
 const leaf = (): THREE.BufferGeometry =>
   mergeGeometries([
     tinted(slab(0.07, WAIST, LONG, [0, WAIST / 2, -LONG / 2]), 0xffffff, 1),
@@ -28,7 +27,6 @@ const leaf = (): THREE.BufferGeometry =>
     tinted(slab(0.035, 0.05, LONG * 0.8, [0, WAIST + WINDOW, -LONG * 0.58]), 0x15171a, 0),
     tinted(slab(0.02, WINDOW, LONG * 0.74, [0, WAIST + WINDOW / 2, -LONG * 0.58]), 0x46525a, 0),
   ]);
-/** What shows that a driver took fright: hazard lights, and the door he left open. */
 export const signals = (scene: THREE.Scene) => {
   const glow = (rim: string, core: string): THREE.ShaderMaterial =>
       new THREE.ShaderMaterial({
@@ -102,7 +100,6 @@ export const signals = (scene: THREE.Scene) => {
         for (const side of [-1, 1])
           put(lamps, own.makeTranslation(at.set(side * wide * 0.42, tall * y, z).applyMatrix4(place)));
     },
-    /** Full beam at whoever stands before it: three times, `since` seconds after the first. */
     flash: (
       place: THREE.Matrix4,
       { front, wide, tall }: { front: number; wide: number; tall: number },
@@ -115,7 +112,6 @@ export const signals = (scene: THREE.Scene) => {
           own.makeTranslation(at.set(side * wide * 0.4, Math.min(0.72, tall * 0.42), front + 0.04).applyMatrix4(place)),
         );
     },
-    /** The bar on the roof of a patrol car: red and blue in turn, each with a short double blink. */
     siren: (place: THREE.Matrix4, at2: readonly [number, number, number][]): void => {
       at2.forEach((l, k) => {
         const t = (uni.uT.value * 1.5 + k * 0.5) % 1,
@@ -124,14 +120,12 @@ export const signals = (scene: THREE.Scene) => {
           put(mesh, own.makeTranslation(at.set(...l).applyMatrix4(place)));
       });
     },
-    /** The red lights of a school bus that lets children off: left and right in turn. */
     warns: (place: THREE.Matrix4, at2: readonly (readonly [number, number, number])[]): void => {
       at2.forEach((l, k) => {
         if ((uni.uT.value * 1.1 + k * 0.5) % 1 < 0.5 && reds.count < MOST)
           put(reds, own.makeTranslation(at.set(...l).applyMatrix4(place)));
       });
     },
-    /** `open` goes from 0 to 1. The driver sits on the left. */
     door: (
       place: THREE.Matrix4,
       open: number,

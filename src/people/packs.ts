@@ -15,7 +15,6 @@ const [to] = process.argv.slice(2),
   LOOSE = [PIECE.hood, PIECE.fur, PIECE.scarf, PIECE.pom];
 if (existsSync(`${to}/folk/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in props.ts`);
-/** The trunk without hair, hood and scarf. */
 const trunkOf = async (file, neck, wide) => {
   const at = [],
     loose = [],

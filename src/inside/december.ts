@@ -16,7 +16,6 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
     u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(x - ax - dx * u, y - ay - dy * u);
 };
-/** The widest free place on the lowest floor that is open to the floor above. */
 const court = function* (plan: Plan): Generator<"more", Point | null> {
   const s = plan.stories[0],
     up = plan.stories[1],

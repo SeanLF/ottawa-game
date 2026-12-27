@@ -1,14 +1,9 @@
-/**
- * The page speaks English or French. English is the source everywhere in the code; French is looked up at the one place where text reaches the page (src/jsx).
- * Written here instead of taking i18next, which wants a call around each of some 900 texts: this way nobody has to think of it, and a text without a French line shows in English.
- */
 export const TONGUES = ["en", "fr"] as const;
 export type Tongue = (typeof TONGUES)[number];
 export type Book = Readonly<Record<string, string>>;
 const GAP = /\{(\d)\}/g,
   MOST = 4000,
   plain = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Looks a text up as it is, then as a sentence with gaps: "Level {0}" also finds "Level 4", and what stands in the gap is looked up too. */
 export const reader = (book: Book, misses?: Set<string>): ((text: string) => string) => {
   const gaps = Object.entries(book)
       .filter(([en]) => /\{\d\}/.test(en))
@@ -63,7 +58,6 @@ export const words = {
     for (const f of all) f();
   },
 };
-/** A formatter for numbers, sums or dates in the language of the page. */
 export const local = <T>(make: (locale: string) => T): (() => T) => {
   const made = new Map<Tongue, T>();
   return () => {

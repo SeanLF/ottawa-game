@@ -1,10 +1,4 @@
 // @ts-nocheck
-/**
- * The Lock Office of 1884 at the top of the Ottawa Locks, 3 Canal Lane, by Thomas Fuller: one storey and a half of rough coursed stone under a slate roof, a gable with a great round window towards the canal, a glazed bay to the south, a glazed porch to the north.
- * Outline from the map (OSM way 264165569). Shapes and stones after the photographs of the Canadian Register of Historic Places (1992, 2002), one of 1894 (Topley Studio, public domain) and one on Fotoshi (zzptichka, CC BY-SA 4.0), only looked at.
- * Guessed: all heights but the ridge, where the windows of the hill side sit to the half metre, what is behind the bay's shutters (they are drawn open), the size of the porch, which the map leaves out, and the board with the name.
- * Points are [along the canal front to the north, behind it], from its south corner.
- */
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { mason } from "./county.ts";
 import { letters } from "./extras.ts";
@@ -129,7 +123,6 @@ export const lockoffice = (s, x, y, detail) => {
   });
   quoin(sides, 1, 0.55, side - 0.55, TRIM, 0.7, 0.34);
   quoin(sides, 2, 0.55, side - 0.55, TRIM, 0.7, 0.34);
-  /** The foot stands out before the wall: a sloped stone lies on it, and the corners are closed. */
   sides.forEach((w, k) => {
     if ([0, 2, 3, 4, 6, 7].includes(k)) {
       d.block(
@@ -157,7 +150,6 @@ export const lockoffice = (s, x, y, detail) => {
     const h = holes[0][0];
     d.block(sides[0], h.u0 - 0.2, h.u1 + 0.2, h.z1, h.z1 + 0.3, 0, 0.07, "masonry:3", TRIM, { top: true, under: true });
   }
-  /** The gable of the great window: its wall goes up past the roof to a point. */
   const w = sides[2],
     at = spot(w),
     L = w.long,
@@ -184,7 +176,6 @@ export const lockoffice = (s, x, y, detail) => {
     [u1, L],
   ])
     d.plate(w, a, b, z0, spring, 0, "masonry:0", STONE);
-  /** The wall over the spring of the arch reaches past the eaves, so it is one piece on each side of the middle. */
   const n = detail ? 16 : 6,
     head = Array.from({ length: n + 1 }, (_, k) => {
       const t = Math.PI - (k / n) * Math.PI;
@@ -278,7 +269,6 @@ export const lockoffice = (s, x, y, detail) => {
         [0, 4, 2, 1],
       ],
     );
-    /** The roof behind the gable. */
     const c = G0 + m;
     d.face(
       [
@@ -298,7 +288,6 @@ export const lockoffice = (s, x, y, detail) => {
       ],
     );
   }
-  /** The main roof. Its front begins behind the glass of the great window, which reaches higher than the eaves. */
   const [r0, r1, q0, q1, e] = [-0.35, W + 0.3, -0.35, V2 + 0.25, 4.4],
     up = (RIDGE - EAVES) / 4.75,
     slope = (list, way) =>
@@ -365,7 +354,6 @@ export const lockoffice = (s, x, y, detail) => {
     (k) => k !== 0,
   );
   d.block(sides[0], -0.3, G0, EAVES - 0.16, EAVES + 0.02, 0, 0.36, "plaster", LEAD, { under: true });
-  /** A small dormer with a half round window over the door side. */
   const [f] = sidesOf([
       [3.6, 1.25],
       [5.4, 1.25],
@@ -400,13 +388,11 @@ export const lockoffice = (s, x, y, detail) => {
       "slate",
       SLATE,
     );
-  /** The chimney. */
   const p = (z) => d.place([9.6, 5.1, z]),
     way = [...FRAME.way([1, 0]).slice(0, 2), 0];
   s.bar(p(5.6), p(7.5), 0.75, "masonry:0", way, 1.15, STONE);
   s.bar(p(7.42), p(7.62), 0.95, "masonry:3", way, 1.35, TRIM);
   s.bar(p(7.6), p(7.78), 0.6, "plaster", way, 0.95, DARK);
-  /** The bay: a stone foot, timber and glass, and a roof of slate that leans on the house. */
   const bay = sidesOf(BAY).slice(0, 5),
     crown = [1, 3.62, 4];
   bay.forEach((b) => {
@@ -441,7 +427,6 @@ export const lockoffice = (s, x, y, detail) => {
       [b.long / 2, 2, 99, -99],
     ]);
   });
-  /** The porch: posts and glass on a low stone foot, a metal roof with three slopes. */
   const porch = sidesOf(PORCH).slice(0, 3);
   porch.forEach((b, k) => {
     d.plate(b, 0, b.long, -1.2, 0.35, 0.05, "masonry:0", STONE);
@@ -525,7 +510,6 @@ export const lockoffice = (s, x, y, detail) => {
       [0, 1.6, 9, -9],
     ],
   );
-  /** The flagstaff at the gable and the board with the name beside the door. */
   s.bar(
     d.place([9.4, OUT - 0.5, 0]),
     d.place([9.4, OUT - 0.5, 9.5]),

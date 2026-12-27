@@ -35,7 +35,6 @@ interface Does {
   idle?: boolean;
   trouble?: boolean;
 }
-/** Lets some seconds pass while he does one thing all the time; what he did is given per second. */
 const pass = (
   m: Memory,
   seconds: number,

@@ -64,7 +64,6 @@ const over = (all: Ring[], x0: number, y0: number, size: number): Taken | null =
   return (x, y) => some.some((ring) => within(ring, x, y));
 };
 export const taken = (x0: number, y0: number, size: number): Taken | null => over(rings, x0, y0, size);
-/** Hard ground of ours on what the city's picture has as a lawn, so no grass stands there. */
 export const covered = (x0: number, y0: number, size: number): Taken | null =>
   over([...played, ...pitched.filter(({ hard }) => hard)], x0, y0, size);
 export const without = (

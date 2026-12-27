@@ -21,7 +21,6 @@ export interface Tones {
   stone: Tint;
 }
 type Shells = Record<"tile" | "wall" | "frame" | "glass", Shell>;
-/** The inner half of a street door: its bay of glass, and the ramp or stairs from the pavement to the floor. */
 export const doorway = (
   { door, high, walled }: Lane,
   s: Story,

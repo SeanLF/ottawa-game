@@ -27,7 +27,6 @@ const FLAT: [number, number][] = [
   GOLD: Tint = [0.66, 0.42, 0.08],
   CAKE: Tint = [0.4, 0.17, 0.055],
   RUBBER: Tint = [0.02, 0.02, 0.022];
-/** Plain colours of teams that never were, the ground first and then the stripe. */
 const TEAMS: [Tint, Tint][] = [
   [[0.5, 0.03, 0.04], WHITE],
   [[0.04, 0.1, 0.32], WHITE],
@@ -42,7 +41,6 @@ const TEAMS: [Tint, Tint][] = [
     [0.05, 0.08, 0.2],
   ],
 ];
-/** A table: from where to where it stands before its middle, how high it is, and where the wall of boards behind the seller stands. */
 const NEAR = 0.2,
   FRONT = 0.96,
   TOP = 0.76,
@@ -57,7 +55,6 @@ const flat = ({ kit, spot, z }: Tools, left: Range, ahead: Range, up: number, ti
     tint,
   );
 };
-/** A flat piece that stands and looks to the front: its corners as metres to the left and up. */
 const upright = (
   { kit, spot, z }: Tools,
   ahead: number,
@@ -107,7 +104,6 @@ const bulb = (k: Tools, left: number, ahead: number, up: number, r: number, tint
     "glow",
   );
 };
-/** A long table under a cloth to the floor, and a low wall of boards behind whoever sells there. */
 const table = (k: Tools, cloth: Tint, wall = true): number => {
   const { put, half } = k,
     end = half - 0.18,
@@ -130,7 +126,6 @@ const table = (k: Tools, cloth: Tint, wall = true): number => {
   put("wood", about(WALL + 0.05, 0.05), [-end, end], [HEAD, HEAD + 0.06], GREY(0.75));
   return end;
 };
-/** A hockey sweater that hangs with its front to him: a yoke, two sleeves and three stripes, no number and no crest. */
 const sweater = (
   k: Tools,
   left: number,
@@ -159,7 +154,6 @@ const sweater = (
   upright(k, ahead + 0.004, [at(-0.12, 0.74), at(0, 0.6), at(0, 0.66), at(-0.07, 0.75)], stripe);
   upright(k, ahead + 0.004, [at(0, 0.6), at(0.12, 0.74), at(0.07, 0.75), at(0, 0.66)], stripe);
 };
-/** One card: a pale edge, a picture in the colours of a team, and who is on it as a small dark shape. */
 const card = (k: Tools, ahead: number, left: number, up: number, wide: number, n: number): void => {
   const high = wide * 1.4,
     [ground, stripe] = of(TEAMS, n),
@@ -197,7 +191,6 @@ const pine = (k: Tools, left: number, ahead: number, up: number, high: number, n
       n,
     );
 };
-/** A ring of twigs with a bow, that hangs with its front to him. */
 const wreath = (k: Tools, left: number, ahead: number, up: number, r: number): void => {
   const n = 16,
     ring = (out: number, on: number): Spot[] =>
@@ -235,9 +228,7 @@ const wreath = (k: Tools, left: number, ahead: number, up: number, r: number): v
   }
 };
 
-/** The tables of a fair in the pavilion, the steel feet of its arches, and what hangs there in December. */
 export const FAIR: Record<string, (k: Tools) => void> = {
-  /** Boxes of cards in rows, open binders, a stand with the good ones, and sweaters on the wall. */
   fair_cards: (k) => {
     const end = table(k, [0.05, 0.09, 0.16]),
       { put } = k,
@@ -275,7 +266,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
     }
     for (let i = 0; i < 3; i += 1) sweater(k, (i - 1) * 0.72, WALL + 0.07, 1.44, 0.6, of(TEAMS, n + i));
   },
-  /** Hockey sweaters: three on the wall, a rail full of them, and wool hats on the table. */
   fair_sweaters: (k) => {
     const end = table(k, [0.24, 0.045, 0.04]),
       n = Math.round(k.t.at[0] * 3 + k.t.at[1]);
@@ -320,7 +310,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
       );
     }
   },
-  /** Sticks in two barrels and along the wall, and pucks in piles. */
   fair_sticks: (k) => {
     const end = table(k, [0.17, 0.17, 0.165]),
       { kit, spot, z } = k;
@@ -397,7 +386,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
           9,
         );
   },
-  /** Jam, honey and pickles in jars on two steps, and more on the wall. */
   fair_jam: (k) => {
     const end = table(k, [0.3, 0.33, 0.24]),
       JAMS: Tint[] = [
@@ -445,7 +433,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
       for (let i = 0; i < 11; i += 1) jar((i - 5) * 0.18, WALL + 0.15, up, Math.floor(i / 3) + (up > 1.2 ? 1 : 3));
     }
   },
-  /** Gingerbread houses with a roof of sugar, and trays of biscuits. */
   fair_ginger: (k) => {
     const end = table(k, [0.42, 0.05, 0.045]),
       { kit, spot, z, put } = k;
@@ -492,7 +479,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
     for (let i = 0; i < 9; i += 1)
       bulb(k, -end + 0.1 + (i * (end * 2 - 0.2)) / 8, WALL + 0.12, HEAD - 0.05 * (1 - Math.abs(i / 4 - 1)), 0.022);
   },
-  /** Candles in all heights, some of them lit, and lanterns. */
   fair_candles: (k) => {
     const end = table(k, [0.2, 0.23, 0.2]),
       WAX: Tint[] = [
@@ -564,7 +550,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
     }
     wreath(k, 0, WALL + 0.06, 1.66, 0.2);
   },
-  /** Hats with a bobble, mittens and scarves. */
   fair_wool: (k) => {
     const end = table(k, [0.32, 0.27, 0.2]),
       WOOLS: Tint[] = [
@@ -627,7 +612,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
     }
     k.put("wood", about(WALL + 0.08, 0.02), [-end + 0.05, end - 0.05], [1.83, 1.87], GREY(1.1));
   },
-  /** Wreaths on the wall and small firs in pots. */
   fair_wreaths: (k) => {
     const end = table(k, [0.36, 0.045, 0.04]);
     for (let i = 0; i < 4; i += 1) wreath(k, (i - 1.5) * 0.54, WALL + 0.06, i % 2 ? 1.3 : 1.56, 0.24);
@@ -650,7 +634,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
       pine(k, l, a, TOP + 0.06, 0.42 + (i % 3) * 0.08);
     }
   },
-  /** Wooden trains, blocks, and sleds against the wall. */
   fair_toys: (k) => {
     const end = table(k, [0.09, 0.2, 0.2]),
       { put } = k,
@@ -701,12 +684,10 @@ export const FAIR: Record<string, (k: Tools) => void> = {
         put("paint", about(WALL + 0.115, 0.012), about(l, 0.2), [up, up + 0.05], of(INKS, i));
     }
   },
-  /** The steel shoe in which an arch stands. */
   shoe: ({ put, half }) => {
     put("stone", about(0, 0.62), [-half, half], [0, 0.36], GREY(0.9));
     put("stone", about(0, 0.56), [-half + 0.06, half - 0.06], [0.36, 0.42], GREY(1));
   },
-  /** A tall fir in a tub, with lamps, balls and a star. `size`: how wide it is with its tub, and how high. */
   fir: (k) => {
     const high = k.t.size[1] ?? 9,
       wide = k.half * 0.94,
@@ -816,7 +797,6 @@ export const FAIR: Record<string, (k: Tools) => void> = {
       k.put("paint", about(f, 0.02), about(l, s + 0.004), [0, s * 1.7 + 0.004], n % 5 === 4 ? RED : WHITE);
     }
   },
-  /** Small lamps on a wire from one side to the other. `size`: how long it is, and how far it hangs down in the middle. */
   garland: (k) => {
     const sag = k.t.size[1] ?? 1,
       n = Math.max(2, Math.round((k.half * 2) / 0.6)),

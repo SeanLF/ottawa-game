@@ -31,13 +31,11 @@ export const frameOf = ({ sport, at, turn }: Court): Frame => ({
   wide: rules.sports[sport].size[1],
 });
 export const spot = (court: Court, u: number, v: number): Point => world(frameOf(court), u, v);
-/** Where a point of the city lies on a court: along it and across it, from its middle. */
 export const onto = ({ at: [mx, my], turn }: Court, x: number, y: number): Point => {
   const c = Math.cos(turn),
     s = Math.sin(turn);
   return [(x - mx) * c + (y - my) * s, (y - my) * c - (x - mx) * s];
 };
-/** Where a ball goes that is hit along this look: how far across the court at the other end. */
 export const aimOf = ({ turn }: Court, [u, v]: Point, look: number, long: number): number => {
   const side = u < 0 ? -1 : 1,
     off = Math.atan2(
@@ -63,7 +61,6 @@ const inside = (ring: Point[], x: number, y: number): number => {
   });
   return on ? -near : near;
 };
-/** The parts of a fence that do not run along a court or across it. The court has its own, high one. */
 export const beside = (line: Line, i: number, j: number, rings: Point[][] = yards.map((y) => y.ring)): Line[] => {
   const at: Point[] = [];
   for (let k = 3, x = i * CELL, y = j * CELL; k + 1 < line.length; k += 2) {
@@ -85,6 +82,5 @@ export const fenced = (key: string, had: Line[], names: readonly string[]): Line
     ...(mesh < 0 ? [] : (own[key] ?? [])).map(([, ...rest]): Line => [mesh, ...rest] as Line),
   ];
 };
-/** How far a gate stands open, from 0 to 1, when somebody is so near. */
 export const swing = (open: number, far: number, dt: number): number =>
   Math.max(0, Math.min(1, open + (far < rules.gate.near ? 1 : -0.45) * rules.gate.pace * dt));

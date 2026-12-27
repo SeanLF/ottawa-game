@@ -39,13 +39,11 @@ interface Spot {
   x: number;
   y: number;
 }
-/** A round piece of ground that is taken. What lies is driven round; before what still rolls a car only brakes. */
 export interface Round extends Spot {
   z: number;
   r: number;
   stuck: boolean;
 }
-/** One time that he let a load go. */
 interface Fall {
   row: Load;
   model: string;
@@ -65,14 +63,10 @@ interface Loose extends Bar {
   tone: number;
   since: number;
   of: Fall;
-  /** Its row in the physics while it moves. */
   slot: number | null;
-  /** Where it is on the truck until the physics has told of it. */
   rides: THREE.Matrix4 | null;
-  /** Until then no car and nothing of his meets it again. */
   deaf: number;
   mine: number;
-  /** It lies against his truck, or on it, and falls when that drives off. */
   leans: boolean;
   rounds: Round[];
 }
@@ -95,14 +89,12 @@ export interface Site {
   others: () => readonly Other[];
   crashed: Pick<Crashing, "strikes">;
   body: (ride: string | null) => { front: number; rear: number; wide: number; steel: boolean };
-  people: () => readonly Person[] /** It comes at somebody on foot, or at somebody on two wheels. True when that hurts him. */;
+  people: () => readonly Person[];
   meets: (p: Person, from: Spot, wide: number, vx: number, vy: number) => boolean;
   tips: (box: Other, vx: number, vy: number) => boolean;
-  /** He himself is brought down, or his ride is held back by so much. */
   spills: (vx: number, vy: number, up: number) => boolean;
   rams: (keeps: number, into: number, side: number) => void;
   peace: (at: Spot) => boolean;
-  /** Gets something ready to be drawn, so that nobody waits when it is needed. */
   warm: (things: readonly THREE.Object3D[]) => void;
 }
 const LEANS = 0.12,
@@ -111,7 +103,7 @@ const LEANS = 0.12,
   EACH = 0.9,
   SOON = 0.12,
   AGAIN = 0.4,
-  /** So long nothing that left his truck hits that truck. */ LEAVES = 3,
+  LEAVES = 3,
   STOREY = 1.6,
   LOOKS = 0.5,
   SHY = 1.2,
@@ -123,7 +115,6 @@ const spot = new THREE.Vector3(),
   size = new THREE.Vector3(),
   now2 = new THREE.Quaternion();
 const SOUND = { logs: { goes: "blow metal", lands: "axe wall", rate: 0.62 } } as const;
-/** What the working trucks let go, from the moment he holds the signal until nobody sees it any more. The rules are in rule.ts, the numbers in loads.json; the bodies are in the physics as long as they move, and this keeps them afterwards. */
 export const loading = (site: Site) => {
   const { say, wants } = recorded(sounds()),
     all: Loose[] = [],
@@ -164,7 +155,6 @@ export const loading = (site: Site) => {
       d.stuck = one.slot === null;
     });
   };
-  /** What he drives as a box, with some room round it. */
   const hisHull = (room: number): Parameters<typeof touches>[1] | null => {
     const { ride, face } = site.pose(),
       body = ride ? site.body(ride) : null;
@@ -185,7 +175,6 @@ export const loading = (site: Site) => {
     all.splice(all.indexOf(one), 1);
     stale = true;
   };
-  /** Gives one to the physics as it lies or hangs there. */
   const throws = (one: Loose, speed: readonly [number, number, number], group: number, rode: boolean): boolean => {
     one.place.decompose(spot, turn, size);
     const from = turn.clone(),
@@ -246,7 +235,6 @@ export const loading = (site: Site) => {
     const row = SOUND[one.of.row.kind];
     say(row.lands, heard(one), { much: Math.min(1, 0.25 + much), rate: row.rate * (0.9 + (one.tone % 3) * 0.1) });
   };
-  /** What lies moves again, and with it all that lies on it or against it. */
   const wakes = (one: Loose, vx: number, vy: number, up: number): void => {
     count += 1;
     const group = [one];
@@ -307,7 +295,6 @@ export const loading = (site: Site) => {
     spot.set(left, up, ahead).applyQuaternion(now2);
     const speed: [number, number, number] = [spot.x + goes.x, spot.y, spot.z - goes.y];
     all.push(one);
-    /** Without the physics it lies beside the truck at once. */
     if (!throws(one, speed, of.pile, true)) {
       const c = 2.4 + all.length * 0.05;
       one.rides = null;
@@ -340,7 +327,6 @@ export const loading = (site: Site) => {
     say(SOUND[row.kind].goes, undefined, { much: 0.7, rate: 0.7 });
     happen("dropped", row.kind, pieces.length);
   };
-  /** Whoever is in the way of what rolls gets out of it, or is brought down. */
   const people = (): void => {
     const rolls = all.filter((o) => o.slot !== null && Math.hypot(o.vx, o.vy) > numbers.hits);
     if (!rolls.length) return;
@@ -389,7 +375,6 @@ export const loading = (site: Site) => {
       o.kilos,
     );
   };
-  /** Cars and buses that run into it, or that it rolls into. Whoever rides a bicycle falls off. */
   const wheeled = (): void => {
     if (!box) return;
     const [x0, y0, x1, y1] = box,
@@ -414,7 +399,6 @@ export const loading = (site: Site) => {
         }
       }
   };
-  /** What he drives runs into what lies there: it moves, and he feels it. */
   const his = (): void => {
     const pose = site.pose(),
       t = now(),
@@ -483,7 +467,6 @@ export const loading = (site: Site) => {
         all.filter((o) => o.of.model === model),
         stale,
       );
-      /** The picture of the shadows is not made anew in every frame, so what rolls has none. */
       own.all.castShadow = !moving;
     }
     if (stale) {
@@ -503,7 +486,6 @@ export const loading = (site: Site) => {
         )
       : null;
   };
-  /** The truck under him now: another one brings its own load along, and beside the tracks of the station an empty one is loaded again. */
   const minds = (dt: number): void => {
     const { ride, speed } = site.pose(),
       model = modelOf(),
@@ -547,7 +529,6 @@ export const loading = (site: Site) => {
   };
   return {
     all,
-    /** What the button of the signal does when he holds it, or null when there is nothing to let go. */
     load: (): { says: string; goes: () => void } | null => {
       const model = modelOf(),
         row = site.pose().ride ? (loads[model] as Load | undefined) : undefined;
@@ -560,16 +541,13 @@ export const loading = (site: Site) => {
           }
         : null;
     },
-    /** Once his timber truck is open, the physics has it low behind its cab until it is loaded again: a high one would throw the logs that still lie on it into the air. */
     hull: (): { of: object; model: string } | null =>
       isLow(state) && site.pose().ride && modelOf() in loads ? { of: hull, model: BED } : null,
-    /** What lies in the street, as circles: for whoever drives there, and those near a spot for whoever walks there. */
     rounds: (): readonly Round[] => rounds,
     posts: (x: number, y: number): readonly Round[] =>
       box && x > box[0] && x < box[2] && y > box[1] && y < box[3]
         ? rounds.filter((d) => Math.abs(d.x - x) < HEARS / 10 && Math.abs(d.y - y) < HEARS / 10)
         : [],
-    /** Counts what came to lie and what went away, for whoever keeps a picture of the street. */
     mark: (): number => changed,
     step: (dt: number): void => {
       minds(dt);

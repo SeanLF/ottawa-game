@@ -47,7 +47,6 @@ const within = (x: number, y: number, z: number): Lane | null => {
 };
 let his: Racer | null = null,
   sprang = false;
-/** He goes down the way on his skates like everybody else on the track. At its flat ends and when he turns round he skates as on any ice. */
 const carries = (
   m: Motion,
   at: { x: number; y: number },
@@ -102,7 +101,6 @@ const carries = (
     (1 - Math.exp(-7 * dt));
   return now.high;
 };
-/** Crashed Ice: a track of ice from Major's Hill over the locks down to the river, in its season. */
 export const icecross = async (scene: THREE.Scene) => {
   let up: THREE.Mesh[] = [],
     next: Iterator<THREE.Mesh> | null = null,

@@ -1,10 +1,8 @@
 // @ts-nocheck
-/** Pointed openings in stone walls: a wall is one face with holes, each hole has its depth, its glass and a rim of red stone. From far everything lies flat on the wall. */
 import { ShapeUtils, Vector2 } from "three";
 
 const flat = (p) => new Vector2(...p);
 export const spot = (w, u, z, d) => [w.a[0] + w.way[0] * u + w.n[0] * d, w.a[1] + w.way[1] * u + w.n[1] * d, z];
-/** The outline of an opening round a middle: from the foot over the right side to the point and down again. A rise as high as half the width makes a round arch. */
 export const pointed = ({ mid, half, from, spring, rise }, steps = 4) => {
   const c = (rise * rise - half * half) / (2 * half),
     r = half + c,
@@ -23,7 +21,6 @@ export const pointed = ({ mid, half, from, spring, rise }, steps = 4) => {
       .map(([u, z]) => [mid - u, z]),
   ];
 };
-/** A flat piece of a wall with holes, d in front of it. */
 export const panel = (draw, w, ring, holes, d, look, tone, told = ([u, z]) => [u, z, w.long, 1]) => {
   const all = [ring, ...holes].flat();
   for (const t of ShapeUtils.triangulateShape(
@@ -38,7 +35,6 @@ export const panel = (draw, w, ring, holes, d, look, tone, told = ([u, z]) => [u
       t.map((k) => told(all[k])),
     );
 };
-/** The sides of a hole, from depth d back to d - deep. */
 export const reveal = (draw, w, hole, d, deep, look, tone, on = () => true) =>
   hole.forEach(([u, z], k) => {
     const [p, q] = hole[(k + 1) % hole.length],
@@ -57,7 +53,6 @@ export const reveal = (draw, w, hole, d, deep, look, tone, on = () => true) =>
       ],
     );
   });
-/** A rim round the arch of an opening, some of it down the sides. */
 export const hood = (draw, w, o, thick, d, look, tone, steps, drop = 0.3) => {
   const from = o.spring - drop,
     [a, b] = [o, { ...o, half: o.half + thick, rise: o.rise + thick * 1.3 }].map((q) =>
@@ -103,7 +98,6 @@ export const pane = (draw, w, ring, d, look, tone) => {
     high = Math.max(...ring.map((p) => p[1])) - z0;
   panel(draw, w, ring, [], d, look, tone, ([u, z]) => [u - u0, z - z0, wide, high]);
 };
-/** One storey of a wall from u0 to u1 and z0 to z1 with its openings. style: look and tone of the wall, red the rim, trim the sill, sash the glass. */
 export const storey = (draw, w, [u0, u1, z0, z1], openings, { look, tone, trim, red, sash, deep = 0.38 }, detail) => {
   if (!detail) {
     draw.plate(w, u0, u1, z0, z1, 0, look, tone);

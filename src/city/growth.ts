@@ -42,7 +42,6 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
     const [i, j] = key.split(",").map(Number);
     return [i, j];
   };
-  /** The blocks around him, and around the place where he will be in a moment, unless the city is too small for both. `wider`: what stands is kept so many metres farther out than it is asked for, or a step to and fro builds it again. */
   const needed = (wider = 0): Set<string> => {
     const to = goal() ?? me,
       [vx, vy] = speed(),
@@ -76,7 +75,6 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
     };
   };
   let took = 0;
-  /** While the view turns, only blocks close by are fetched. */
   const grow = (rests = true, spread = false): void => {
     const { reach, forget } = quality();
     if (busy.size >= (covered() ? FULL : 5)) return;

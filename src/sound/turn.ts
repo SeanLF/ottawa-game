@@ -1,4 +1,3 @@
-/** Who speaks next: one at a time, the newest first in line only when the line is full, because what happened long ago is no news. */
 export interface Line {
   waits: readonly string[];
   until: number;

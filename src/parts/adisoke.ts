@@ -1,9 +1,4 @@
 // @ts-nocheck
-/**
- * Ādisōke, 555 Albert Street, by Diamond Schmitt and KWC: the library of the city and of the country. Bands of pale limestone and long windows on a warm wooden ground floor, two halves with a joint of glass between them, a storey all of glass on top and over it one timber roof that rises and falls, with grass and solar cells.
- * Outline from the map (OSM way 1271833261), ground from our own data. The form after two pictures of its designers on adisoke.ca, only looked at.
- * Guessed: all heights (the roof 24 to 28.5 m over the floor), where the wood and the stone of the ground floor stand, the columns, the solar cells. No art and no pattern is drawn on it: what is really there is made by Anishinābe artists and is not ours to invent.
- */
 import { grown } from "./classic.ts";
 import { against, draped, facing, level, pieces, range, rounded, upright } from "./shell.ts";
 
@@ -22,7 +17,6 @@ const STONE = [0.5, 0.46, 0.385],
   PILLAR = [0.6, 0.58, 0.53],
   CELL = [0.014, 0.022, 0.045];
 const fix = (p) => p.map((v) => +v.toFixed(2));
-/** s: metres north-east along Albert Street from the south-west end; w: metres towards the street. */
 export const along = (s, w) => [O[0] + D[0] * (s - AT) + N[0] * w, O[1] + D[1] * (s - AT) + N[1] * w];
 const back = ([x, y]) => [(x - O[0]) * D[0] + (y - O[1]) * D[1] + AT, (x - O[0]) * N[0] + (y - O[1]) * N[1]];
 const SOUTH = [
@@ -47,7 +41,6 @@ const SOUTH = [
 const WHOLE = [...SOUTH.slice(0, 3), ...NORTH.slice(0, 9)],
   HALVES = [rounded(SOUTH, [3, 3, 9, 7, 4]), rounded(NORTH, [7, 9, 9, 6, 3.5, 3.5, 8, 6, 6, 4])],
   GROUND = rounded(grown(WHOLE, -3.4), 4);
-/** Height of the roof over the floor: ridges and valleys that cross the building a little askew. */
 const RIDGES = [
   [-4, 28.6],
   [6, 28.2],
@@ -69,7 +62,6 @@ export const roofAt = (s, w) => {
 };
 const roof = (x, y) => FLOOR + roofAt(...back([x, y]));
 const EAVES = rounded(grown(WHOLE, 2.6), 4).map(back);
-/** How wide the roof is at s: from its back to its street side. */
 const span = (s) => {
   const w = EAVES.flatMap((a, k) => {
     const b = EAVES[(k + 1) % EAVES.length];
@@ -77,7 +69,6 @@ const span = (s) => {
   });
   return [Math.min(...w), Math.max(...w)];
 };
-/** What the ground floor is made of, along the street. */
 const made = (x, y) => {
   const [s, w] = back([x, y]),
     t = w > -24 ? s : s + 7;
@@ -130,7 +121,6 @@ export const adisoke = (s, _x, _y, fine) => {
       );
     }
   };
-  /** The ground floor, piece by piece, under a wooden canopy that goes all round. */
   const low = against(GROUND),
     line = pieces([...low, low[0]], fine ? 1.5 : 5),
     runs = line.slice(1).reduce((out, b, k) => {
@@ -185,7 +175,6 @@ export const adisoke = (s, _x, _y, fine) => {
       PILLAR,
       { closed: true },
     );
-  /** The three storeys of stone and windows in two halves. */
   for (const half of HALVES.map(thin)) {
     upright(s, half, z(SOFFIT + 0.7), z(TOP), "curtain:7", undefined, { closed: true, sheet: TOP - SOFFIT });
     for (const [a, b] of [
@@ -206,7 +195,6 @@ export const adisoke = (s, _x, _y, fine) => {
     }
     level(s, half, z(TOP), "terrace", undefined);
   }
-  /** The joint of glass, with the bridges from half to half. */
   const cut = (w) => [along(33.5, w), along(45.5, w)];
   for (const [l, toward] of [
     [cut(-5.6), false],
@@ -215,7 +203,6 @@ export const adisoke = (s, _x, _y, fine) => {
     upright(s, l, z(SOFFIT + 0.7), z(TOP), "curtain:7", undefined, { sheet: TOP - SOFFIT, back: toward });
     for (const h of [10.4, 14.8]) s.bar([...l[0], z(h)], [...l[1], z(h)], 1.6, "boards", [0, 0, 1], 0.7, WOOD);
   }
-  /** The storey of glass on top and the struts of timber before it. */
   const crown = grown(whole, -1.2),
     glazed = pieces([...crown, crown[0]], 6);
   upright(s, glazed, z(TOP), (x, y) => roof(x, y) - 0.7, "curtain:7", undefined, { sheet: 8.5 });
@@ -233,7 +220,6 @@ export const adisoke = (s, _x, _y, fine) => {
         }
     }
   }
-  /** The roof: one skin over ridges and valleys, wood below and at its edge, grass on it. */
   const [from, to] = [Math.min(...EAVES.map((p) => p[0])) + 0.02, Math.max(...EAVES.map((p) => p[0])) - 0.02],
     many = fine ? 52 : 18,
     net = (h, cols) =>

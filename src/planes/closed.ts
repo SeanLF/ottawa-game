@@ -1,9 +1,8 @@
 import { bends, type Craft, type Helm, type Run } from "./run.ts";
 
-/** No plane flies here, as in reality: one round place that holds 900 m around the Hill and around the War Memorial, up to 600 m over the ground. */
 export const CLOSED = { x: -52, y: 387, far: 1050, high: 600 };
 const ROOM = 110,
-  /** Seconds of a dive that it still goes on falling, and metres on top of that. */ FALLS = 1.7,
+  FALLS = 1.7,
   OVER = 70,
   CLIMBS = 0.6,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -11,7 +10,6 @@ interface Spot {
   x: number;
   y: number;
 }
-/** How near to the middle it comes if from now on it turns as hard as it can, to the left (1) or to the right (-1). */
 const nearest = (
   { x, y }: Spot,
   { face, v, craft }: { face: number; v: number; craft: Craft },
@@ -22,7 +20,6 @@ const nearest = (
     cy = y + Math.cos(face) * r * side - CLOSED.y;
   return Math.abs(Math.hypot(cx, cy) - r);
 };
-/** The stick is taken out of his hands at the last moment at which a turn still stays outside; over the top he may fly, and does not come down there. Null while he may do what he likes. */
 export const turned = (at: Spot, run: Run, helm: Helm): Helm | null => {
   if (run.down) return null;
   const dx = at.x - CLOSED.x,
@@ -35,7 +32,6 @@ export const turned = (at: Spot, run: Run, helm: Helm): Helm | null => {
   if (!inside && (!comes || Math.max(left, right) > CLOSED.far + ROOM)) return null;
   const sinks = Math.max(0, -Math.sin(run.pitch) * run.v) * FALLS;
   if (run.lift - sinks > CLOSED.high + OVER) return null;
-  /** Whoever came down from above it too late for a turn has to go up again as well. */
   if (!inside)
     return {
       ...helm,
@@ -54,10 +50,8 @@ export const turned = (at: Spot, run: Run, helm: Helm): Helm | null => {
     look: run.face,
   };
 };
-/** The land is drawn this far to the west, south, east and north, and a plane turns back before it comes to the end. */
 export const LAND = { west: -24576, south: -24576, east: 24576, north: 20480 };
 const SHORT = 2600;
-/** Whether a loop may pass here, so high over the ground: clear of the closed airspace and of the end of the map. */
 export const open = ({ x, y }: Spot, lift: number): boolean =>
   (Math.hypot(x - CLOSED.x, y - CLOSED.y) > CLOSED.far + ROOM / 2 || lift > CLOSED.high + OVER) &&
   x > LAND.west + SHORT &&

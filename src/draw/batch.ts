@@ -10,7 +10,6 @@ export interface Held {
 const beds = new Map<THREE.Material, THREE.BatchedMesh>(),
   still = new THREE.Matrix4(),
   START = { vertices: 12000, indices: 24000, pieces: 256 };
-/** The lists that three.js draws a batch from. It has no public way to draw a part of them. */
 interface Lists {
   _multiDrawStarts: Int32Array;
   _multiDrawCounts: Int32Array;
@@ -18,9 +17,7 @@ interface Lists {
   _indirectTexture: THREE.DataTexture;
   _visibilityChanged: boolean;
 }
-/** Pieces of a batch that only the sun's shadow needs, since they lie outside the picture. */
 const shaded = new WeakMap<THREE.BatchedMesh, Set<number>>();
-/** Puts what the picture needs at the front of the list and draws the picture only so far, the shadow in full. So the list is written once for both, as before: Safari waits for every rewrite. */
 const splits = (bed: THREE.BatchedMesh): void => {
   const only = new Set<number>(),
     lists = bed as unknown as Lists,
@@ -114,7 +111,6 @@ export const rowsOf = ({ bed, geometry }: Held, name: string): THREE.TypedArray 
 };
 export const isOf = ({ bed }: Held, m: THREE.Material): boolean => beds.get(m) === bed;
 const GONE = -1;
-/** three gives a freed number to the next piece, so a released piece forgets its own and can no longer hide someone else's. */
 export const release = (h: Held) => {
   if (h.instance === GONE) return;
   h.bed.deleteGeometry(h.geometry);
@@ -124,7 +120,6 @@ export const release = (h: Held) => {
 export const appear = ({ bed, instance }: Pick<Held, "bed" | "instance">, on: boolean) => {
   if (instance !== GONE) bed.setVisibleAt(instance, on);
 };
-/** Whether only the shadow needs this piece. */
 export const shades = ({ bed, instance }: Pick<Held, "bed" | "instance">, only: boolean): void => {
   const set = shaded.get(bed);
   if (instance === GONE || !set || set.has(instance) === only) return;

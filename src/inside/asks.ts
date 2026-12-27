@@ -3,13 +3,11 @@ import { input } from "../core/controls";
 
 const SHOW = 1600,
   AGAIN = 1;
-/** Who in a house does something for him when he presses the usual button. The first one that says yes has done it. */
 const all = new Set<() => boolean>();
 input.on("lift", () => {
   for (const one of all) if (one()) return true;
   return false;
 });
-/** One who offers something: `step` shows what it is, or nothing, and `drop` ends it. */
 export const asking = (does: () => void) => {
   let told: string | null = null,
     said = Infinity;

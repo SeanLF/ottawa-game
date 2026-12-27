@@ -3,7 +3,6 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FIGHTER } from "./hull.ts";
 import { jet } from "./jet";
 
-/** Seen from the left seat, in metres: ahead, up and to the right of his eyes, and how long, high and wide. */
 const PARTS: readonly {
   at: readonly [number, number, number];
   size: readonly [number, number, number];
@@ -17,7 +16,6 @@ const PARTS: readonly {
   { at: [0.89, 0.14, 1.5], size: [0.06, 1.5, 0.08], tips: 0.4, turns: -0.5 },
   { at: [0.45, 0.82, 0.45], size: [0.9, 0.08, 2.3], tips: -0.1 },
 ];
-/** In the fighter: the top of the panel, and the frame of the canopy before him. */
 const BOW: typeof PARTS = [
   { at: [0.95, -0.5, 0], size: [0.6, 0.1, 0.86], tips: 0.1 },
   { at: [0.72, -0.72, 0], size: [0.1, 0.4, 0.86] },
@@ -30,7 +28,6 @@ const BOW: typeof PARTS = [
 ];
 const ROLLS = 0.4,
   still = matchMedia("(prefers-reduced-motion: reduce)");
-/** The frame of the windows and the top of the panel, around his eyes while he looks out of the cockpit. */
 export const cockpit = (scene: THREE.Scene, camera: THREE.Camera) => {
   const framed = (parts: typeof PARTS): THREE.BufferGeometry => {
     const made = parts.map(({ at: [x, y, z], size: [a, b, c], tips = 0, turns = 0 }) =>

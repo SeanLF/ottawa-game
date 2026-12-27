@@ -1,7 +1,6 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Stance } from "./stage.ts";
 
-/** One way to hold himself: where the hips are, and four numbers for the turn of each bone against the one that carries it. */
 export interface Held {
   hips: number[];
   turns: number[];
@@ -13,7 +12,6 @@ export interface Limbs {
   rest: number[][];
   stances: Record<Stance, Held>;
 }
-/** Mixes stances joint by joint, so no bone gets shorter on the way from one to the other, and turns single bones further. */
 export const limbs = ({ bones, parents, rest, stances }: Limbs) => {
   const at = rest.map((p) => new Vector3(...p)),
     gaps = at.map((p, k) => (parents[k] < 0 ? p.clone() : p.clone().sub(at[parents[k]]))),
@@ -38,7 +36,6 @@ export const limbs = ({ bones, parents, rest, stances }: Limbs) => {
     fists,
     turn,
     place,
-    /** How much further a bone turns than its stance says: an axis in his own frame, as long as the angle in radians. */
     nudge: (bone: string): Vector3 => more[of(bone)],
     mix: (share: Readonly<Record<Stance, number>>): void => {
       const all = names.reduce((sum, n) => sum + share[n], 0) || 1;
@@ -100,7 +97,6 @@ export const limbs = ({ bones, parents, rest, stances }: Limbs) => {
     },
   };
 };
-/** Follows a goal like a weight on a spring: late, and a little past it. `beat` in rad/s, `calm` 1 is without swinging. `knock` gives it speed at once. */
 export const spring = (beat: number, calm: number) => {
   const at = new Vector3(),
     speed = new Vector3();

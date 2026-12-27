@@ -6,7 +6,6 @@ import { shatters } from "./panes.glsl.ts";
 import { windows } from "./rule.ts";
 
 const NIGHT = "mix(1.0, 0.12, uNight)";
-/** What is left of the glass before the shops that have a room: cracks, or the teeth round a hole. It writes depth, because the room is drawn into the picture afterwards, behind whatever stands there. */
 const skin = () =>
   patch(
     new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.15, metalness: 0 }),
@@ -21,7 +20,6 @@ const skin = () =>
   totalEmissiveRadiance = burst.y * vec3(0.50, 0.56, 0.57) * ${NIGHT} + (open1 ? vec3(0.05, 0.075, 0.075) * ${NIGHT} + skyIn(normalize(mirror), vHits.w * 97.0) * 0.35 : vec3(0.0)); }`,
     },
   );
-/** One draw call for all of them, and none while nothing is broken. */
 export const fronts = (scene: THREE.Scene) => {
   const g = new THREE.PlaneGeometry(1, 1),
     hits = new THREE.InstancedBufferAttribute(new Float32Array(windows.most * 4), 4),

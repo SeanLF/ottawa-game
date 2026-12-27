@@ -4,18 +4,12 @@ import { type Watches, watches } from "./rules.ts";
 
 const LESSON = "cheers-1",
   FACES = 0.02,
-  /** Whoever has a cane, a bag or a telephone in his hands only looks. */ FREE = new Set([
-    "walk",
-    "stand",
-    "talk",
-    "hear",
-  ]);
+  FREE = new Set(["walk", "stand", "talk", "hear"]);
 let seen: { t: number; x: number; y: number; good: boolean; many: number; salt: number; claps: number } | null = null,
   taught: Folk | null = null,
   knows = false,
   crowd: () => Folk | null = () => null;
 const all = new WeakMap<Person, { salt: number; does: Watches | null }>();
-/** Whoever stands close by looks at him when he lands a trick or falls, and one or two clap. */
 export const watchers = {
   begin: (from: () => Folk | null): void => {
     crowd = from;

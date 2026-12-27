@@ -1,7 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { track } from "./course.ts";
 
-/** Reads the ground under both edges of the track every two metres: `node src/icecross/ground-bake.ts <file to write>` with the city data server up. */
 const CITY = "http://127.0.0.1:8318",
   CELL = 128,
   blocks = new Map<string, Promise<{ n: number; ground: Float32Array; levels: Float32Array | null }>>(),

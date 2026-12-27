@@ -1,5 +1,4 @@
 // @ts-nocheck
-/** Solids as distance functions, to carve with: every part says how far a point is from its skin, less than zero inside. Parts melt into each other over `k` metres, as ice does under a warm iron. */
 const less = (a, b) => a.map((v, k) => v - b[k]),
   dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
   cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
@@ -8,7 +7,6 @@ const less = (a, b) => a.map((v, k) => v - b[k]),
     return a.map((v) => v / l);
   };
 const part = (d, mid, reach, { k = 0.03, cut = false } = {}) => ({ d, mid, reach, k, cut });
-/** A smooth line through points that each have a thickness of their own: legs, necks, tails. */
 export const limb = (points, { steps = 6, flat = 1, ...more } = {}) => {
   const line = [],
     at = (k) => points[Math.max(0, Math.min(points.length - 1, k))];
@@ -99,7 +97,6 @@ export const box = (mid, half, { round = 0.02, turn = [], ...more } = {}) => {
     more,
   );
 };
-/** A round tower or cone that stands on `foot`. */
 export const drum = (foot, high, low, top, { round = 0.01, ...more } = {}) => {
   const mid = [foot[0], foot[1] + high / 2, foot[2]];
   return part(
@@ -117,7 +114,6 @@ export const drum = (foot, high, low, top, { round = 0.01, ...more } = {}) => {
     more,
   );
 };
-/** An outline on a plane, `thick` metres deep: fins, wings, leaves. `u` and `v` span the plane; `bend` curls it along u, `slim` thins it towards the far end. */
 export const plate = (
   outline,
   { at = [0, 0, 0], u = [1, 0, 0], v = [0, 1, 0], thick = 0.05, round = 0.02, bend = 0, slim = 0, ...more } = {},
@@ -174,10 +170,8 @@ export const hoop = (mid, wide, thick, { turn = [], ...more } = {}) => {
     more,
   );
 };
-/** The same part again on the other side of x = 0. */
 export const both = (...parts) =>
   parts.flatMap((p) => [p, { ...p, d: (x, y, z) => p.d(-x, y, z), mid: [-p.mid[0], p.mid[1], p.mid[2]] }]);
-/** Moved, turned round the upright and made larger as a whole. */
 export const set = (parts, [x0, y0, z0], face = 0, size = 1) => {
   const c = Math.cos((face * Math.PI) / 180),
     s = Math.sin((face * Math.PI) / 180);
@@ -195,7 +189,6 @@ export const set = (parts, [x0, y0, z0], face = 0, size = 1) => {
   }));
 };
 export const cut = (p, k = 0.01) => ({ ...p, cut: true, k });
-/** All parts as one skin. */
 export const whole = (parts) => (x, y, z) => {
   let d = 1e9;
   for (const p of parts) {

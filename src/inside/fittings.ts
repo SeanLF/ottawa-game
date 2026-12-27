@@ -29,24 +29,24 @@ export type Stuff =
   | "paint"
   | "glow"
   | "glass"
-  | /** Glass that one half sees through. */ "frost";
+  | "frost";
 export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
 interface Kind {
   size: number[];
-  keeps: string /** Metres to its left, metres to its front, and degrees from where it looks. */;
-  seats: number[][] /** A long seat: one place every so many metres. */;
-  every?: number /** The second number of its size says how deep it is. */;
+  keeps: string;
+  seats: number[][];
+  every?: number;
   deep?: boolean;
 }
 const KINDS: Record<string, Kind> = kinds;
 export interface Laid {
   kind: string;
   level: number;
-  at: Point /** Where it looks, in the frame of the house. */;
+  at: Point;
   turn: number;
   wide: number;
-  deep: number /** Its foot over the floor. */;
+  deep: number;
   up: number;
   size: readonly number[];
   picture?: string;
@@ -57,7 +57,6 @@ export interface Place {
   turn: number;
 }
 const rad = (d: number): number => (d * Math.PI) / 180;
-/** Every single thing of a hall, the rows taken apart. */
 export const laidOf = (h: Pick<Blueprint, "things">): Laid[] =>
   h.things.flatMap((t: Thing) => {
     const kind = KINDS[t.kind];
@@ -77,7 +76,6 @@ export const laidOf = (h: Pick<Blueprint, "things">): Laid[] =>
       }),
     );
   });
-/** Whether a thing does not stand on the floor, so that it has no shadow at its foot. */
 export const hangs = (t: Laid): boolean => KINDS[t.kind].keeps === "none";
 const from = ({ at: [x, y], turn }: Laid, left: number, ahead: number): Point => [
   x + Math.cos(turn) * ahead - Math.sin(turn) * left,
@@ -94,7 +92,6 @@ export const seatsIn = (all: readonly Laid[]): Place[] =>
       ([left, ahead, turn]): Place => ({ level: t.level, at: from(t, left, ahead), turn: t.turn + rad(turn) }),
     ),
   );
-/** The circles that keep him out of the furniture. */
 export const roundsOf = (all: readonly Laid[]): (Place & { r: number })[] =>
   all.flatMap((t) => {
     const { keeps } = KINDS[t.kind],
@@ -108,11 +105,8 @@ export const roundsOf = (all: readonly Laid[]): (Place & { r: number })[] =>
       return { level: t.level, at: t.wide >= t.deep ? from(t, s, 0) : from(t, 0, s), turn: 0, r: Math.max(0.35, slim) };
     });
   });
-/** Things that stand like a wall. */
-/** Metres round somebody who sits, within which a seat is his. */
 const TAKEN = 0.4,
-  /** The sides of a round thing that keeps him out. */ RING = 12;
-/** The seats that nobody has yet. */
+  RING = 12;
 export const vacant = (seats: readonly Place[], people: readonly { level: number; at: readonly number[] }[]): Place[] =>
   seats.filter(
     (s) => !people.some((p) => p.level === s.level && Math.hypot(p.at[0] - s.at[0], p.at[1] - s.at[1]) < TAKEN),
@@ -169,7 +163,6 @@ const ball = (r: number, n = 7): Side[] =>
     const a = (Math.PI * k) / (n - 1);
     return [Math.max(0.001, r * Math.sin(a)), r - r * Math.cos(a)] as const;
   });
-/** A piece that the shops have too, put into the hall with all the others. */
 const cast = (into: Mason, id: string, [x, y]: Point, turn: number, z: number): void => {
   const { at, uv, ink, index } = pieceOf(id),
     a = turn + Math.PI / 2,
@@ -183,7 +176,6 @@ const cast = (into: Mason, id: string, [x, y]: Point, turn: number, z: number): 
   for (const k of index) into.index.push(o + k);
 };
 
-/** Draws one thing with its foot at a height. */
 export const fit = (kit: Kit, t: Laid, z: number): void => {
   if (t.kind.startsWith(MADE)) {
     cast(kit.paint, t.kind.slice(MADE.length), t.at, t.turn, z);

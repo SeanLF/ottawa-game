@@ -3,14 +3,12 @@ import { type Berth, placed } from "../seats/aboard.ts";
 import { type Aboard, offered, type Seat, type Spot } from "../seats/places.ts";
 import type { Ride } from "../traffic/traffic";
 
-/** Where a passenger sits on a carriage: metres to the left of its middle and ahead of its hind axle, and how high the floor under his feet is. */
 export interface Place {
   x: number;
   z: number;
   floor: number;
 }
 const BESIDE = 0.5;
-/** A seat on a carriage that somebody else drives. It moves in the street's own step, after him, so he is put where it will be in this frame. */
 export const fare = (r: Ride, at: Place, by: Spot, runs: () => boolean): Seat => {
   const side = (by.y - r.y) * r.dx - (by.x - r.x) * r.dy < 0 ? -1 : 1,
     seat: Seat = { x: 0, y: 0, z: 0, face: 0 },

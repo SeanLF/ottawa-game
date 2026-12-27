@@ -3,7 +3,6 @@ import { bare } from "../games/zombies/bare.ts";
 import { MINE } from "../people/mine.ts";
 import { armsIn, choices } from "./recipe.ts";
 
-/** The arms with a finger gun, for his and her own eyes. Run: node src/you/bake-fingers.ts <folder of the models> */
 const [out] = process.argv.slice(2);
 for (const [name, id] of [
   ["arms-5-finger", MINE.person],

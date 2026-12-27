@@ -4,7 +4,6 @@ export interface Piste {
   at: [x: number, y: number][];
   box: [number, number, number, number];
 }
-/** A trail is written as its kind, its first point and then steps, all in tenths of a metre. */
 export const unpacked = (rows: readonly (readonly number[])[]): Piste[] =>
   rows.map(([kind, x0, y0, ...steps]) => {
     const at: [number, number][] = [[x0 / 10, y0 / 10]];
@@ -26,7 +25,6 @@ export const unpacked = (rows: readonly (readonly number[])[]): Piste[] =>
   });
 export const near = ({ box: [ax, ay, bx, by] }: Piste, x: number, y: number, reach: number): boolean =>
   x > ax - reach && x < bx + reach && y > ay - reach && y < by + reach;
-/** The pieces of a trail within reach, each as a run of points without a gap. */
 export const pieces = ({ at }: Piste, x: number, y: number, reach: number): [number, number][][] => {
   const out: [number, number][][] = [];
   let now: [number, number][] = [];
@@ -40,7 +38,6 @@ export const pieces = ({ at }: Piste, x: number, y: number, reach: number): [num
   if (now.length > 1) out.push(now);
   return out;
 };
-/** The same run with a point at least every `most` metres, so that a ribbon follows the ground between two points of the map. */
 export const finer = (run: readonly (readonly [number, number])[], most: number): [number, number][] =>
   run.flatMap(([x, y], k): [number, number][] => {
     if (!k) return [[x, y]];
@@ -48,7 +45,6 @@ export const finer = (run: readonly (readonly [number, number])[], most: number)
       n = Math.max(1, Math.ceil(Math.hypot(x - ox, y - oy) / most));
     return Array.from({ length: n }, (_, q) => [ox + ((x - ox) * (q + 1)) / n, oy + ((y - oy) * (q + 1)) / n]);
   });
-/** The ribbons on the ground, `half` metres to each side of their line, so that asking whether a place lies on one costs little. */
 export const covered = (half: number) => {
   type Place = readonly [number, number];
   const ROOM = 4,
@@ -77,7 +73,6 @@ export const covered = (half: number) => {
       }),
   };
 };
-/** The direction to the left of the trail at each point, so that a ribbon keeps its width in bends. */
 export const sideways = (run: readonly (readonly [number, number])[]): [number, number][] =>
   run.map((_, k) => {
     const [ax, ay] = run[Math.max(0, k - 1)],

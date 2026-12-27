@@ -16,18 +16,17 @@ const PIXELS = 1024,
   INTO = 0.1,
   THICK = 0.02,
   ARROW = { left: "\u2190", aside: "\u2196", ahead: "\u2191", veer: "\u2197", right: "\u2192" },
-  /** A signpost: how wide, and the middle of its highest line. */ GUIDE = 1.26,
+  GUIDE = 1.26,
   EYES = 1.84;
 export interface Sign {
   en: string;
-  fr: string /** Its middle, the way it looks in the frame of the house, how far it is tipped back, and its size. */;
+  fr: string;
   at: [number, number, number];
   turn: number;
   tip: number;
   wide: number;
 }
 const TURN: Record<Plate["side"], number> = { front: 90, right: 180, back: -90, left: 0 };
-/** All signs of a part of the hall: the plates under its clear windows, the name over the door of the elevator that he takes to get up, the boards across the doorways, and the signposts on the floor. */
 const signsOf = (h: Omit<Blueprint, "looks">): Sign[] => {
   const rooms = h.rooms.filter(
       (r) =>
@@ -120,9 +119,7 @@ const signsOf = (h: Omit<Blueprint, "looks">): Sign[] => {
       : []),
   ];
 };
-/** One picture with all signs of a hall, and one sheet that shows them where they hang. */
 export const signs = (h: Omit<Blueprint, "looks">): THREE.Mesh | null => plates(signsOf(h));
-/** White on dark wood, English over French. */
 export const plates = (list: readonly Sign[]): THREE.Mesh | null => {
   const rows = Math.ceil(list.length / 2),
     high = THREE.MathUtils.ceilPowerOfTwo(rows * TALL);

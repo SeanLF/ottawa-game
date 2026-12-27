@@ -12,7 +12,6 @@ import { input } from "../core/controls";
 import { saves } from "../saves";
 
 const none = (): void => undefined;
-/** The first page: the city is not loaded, so it costs next to nothing to leave it open. */
 const Title = () => {
   useSyncExternalStore(words.on, words.get);
   const page = useView("page"),

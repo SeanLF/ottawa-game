@@ -3,7 +3,6 @@ import { flames, pool, quads, steam } from "./fire";
 import { kindle } from "./lamps";
 import type { Heat as Any } from "./rows";
 
-/** Everything but a lamp has a picture of its own here; a lamp only lights what stands around it. */
 type Heat = Exclude<Any, "lamp">;
 
 const MOST: Record<Heat, number> = { fire: 10, steam: 14, smoke: 10 },
@@ -15,7 +14,6 @@ export interface Hearth {
   z: number;
   size: number;
 }
-/** Small fires and steaming pots: one draw call for all flames, one for all steam, one for the light on the ground at night. The nearest ones win. */
 export const hearths = (scene: THREE.Scene) => {
   const make = (
     heat: Heat | "light",

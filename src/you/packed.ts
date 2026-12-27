@@ -9,13 +9,11 @@ const WIDE = rules.metres,
   short = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 32767),
   byte = (v) => Math.round(Math.max(-1, Math.min(1, v)) * 127),
   flat = (list, f) => list.flatMap((p) => p.map(f));
-/** Shares in whole parts of 255 that still make up the whole. */
 const parted = (w) => {
   const out = w.map((v) => Math.round(v * 255));
   out[out.indexOf(Math.max(...out))] += 255 - out.reduce((a, b) => a + b, 0);
   return out;
 };
-/** The sheet he is painted on: the body that the top comes from, that of the trousers, a narrow strip with the neck on its side, and the head over the loose strands of its hair. */
 const { top, trousers, neck, head } = rules.cells,
   [high, low] = rules.neck,
   body =
@@ -34,7 +32,6 @@ const PLACE = {
   neck: round,
   nape: round,
 };
-/** Writes the pieces of one person as one file: `shapes` in centimetres, and the lie of the head, see join.ts. */
 export const packs = async ({ shapes, off, way }, out) => {
   const doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)),
     buffer = doc.createBuffer(),

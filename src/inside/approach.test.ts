@@ -60,7 +60,6 @@ for (const h of HALLS.filter((one) => one.approach && !one.approach.within)) {
     }
   });
 }
-/** The way to the door and in: from the foot of a flight beside it round the corner of the landing, or from the street between the pillars of the porch. */
 const WAYS: Record<string, [number, number][]> = {
   west: [
     [-4.2, -2.9],
@@ -75,7 +74,6 @@ const WAYS: Record<string, [number, number][]> = {
     [0, 0.6],
   ],
 };
-/** Where stone holds him: from a place towards another one, of which he stays so many metres away. */
 const HELD: Record<string, [from: [number, number], to: [number, number], least: number]> = {
   west: [[-3, -2.9], [-3, -6], 2.2],
   chateau: [[-1.6, -14.3], [-1.6, -10], 3.7],

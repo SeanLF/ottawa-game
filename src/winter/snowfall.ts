@@ -4,7 +4,6 @@ import { shared } from "../buildings/facade.glsl.ts";
 import { warm } from "./slush";
 import rules from "./winter.json";
 
-/** Turns a place into the room that stays dry, from -1 to 1 along each side: the bus he sits in. Nothing is dry while it moves everything out of there. */
 export const dry = { value: new THREE.Matrix4().makeScale(0, 0, 0).setPosition(2, 2, 2) };
 const SHELTER =
   "uniform mat4 uDry; float falls(vec3 p) { vec3 q = abs((uDry * vec4(p, 1.0)).xyz); return step(1.0, max(q.x, max(q.y, q.z))); }";

@@ -13,7 +13,6 @@ const OAK: Tint = [0.5, 0.33, 0.19],
 const FOOT = 0.18,
   TOP = 2.03;
 
-/** A toilet against the wall behind it, with its paper on the left. */
 const bowl = ({ box, round }: Tools): void => {
   box([0, 0.14], [-0.2, 0.2], [0.36, 0.8], CHINA);
   box([0.14, 0.3], [-0.12, 0.12], [0, 0.36], CHINA);
@@ -49,7 +48,6 @@ const bowl = ({ box, round }: Tools): void => {
 const bar = ({ box }: Tools, ahead: [number, number], left: number, up: number): void => {
   box(ahead, [left - 0.016, left + 0.016], [up - 0.016, up + 0.016], BRASS);
 };
-/** A front of a stall between two places along the wall: boards with a gap under them. */
 const boards = ({ box }: Tools, from: number, to: number, tint: Tint): void => {
   box([1.47, 1.5], [from, to], [FOOT, TOP], tint);
   for (let q = from + 0.12; q < to - 0.05; q += 0.12)
@@ -59,7 +57,6 @@ const side = ({ box }: Tools, left: number): void => {
   box([0, 1.5], [left - 0.015, left + 0.015], [FOOT, TOP], OAK);
   box([1.4, 1.5], [left - 0.03, left + 0.03], [0, TOP + 0.03], WOOD);
 };
-/** A stall for a wheelchair, with its door open against the wall on one side. */
 const wide =
   (e: 1 | -1) =>
   (t: Tools): void => {
@@ -123,7 +120,6 @@ const basin = ({ box, round }: Tools): void => {
   );
   box([0.02, 0.07], [-0.4, 0.4], [2.03, 2.07], [1, 0.86, 0.62]);
 };
-/** The furniture of a washroom. Everything stands with its back to a wall. */
 export const BASINS: Record<string, (t: Tools) => void> = {
   wash_bowl: bowl,
   wash_basin: basin,
@@ -175,7 +171,6 @@ export const BASINS: Record<string, (t: Tools) => void> = {
     for (const e of [-1, 1]) box([0.06, 0.55], [e * 0.44 - 0.02, e * 0.44 + 0.02], [0.88, 0.95], PAPER);
     box([0.12, 0.5], [-0.38, 0.38], [0.88, 0.9], LEAF);
   },
-  /** The desk of a guard: a high front, papers, a lamp and a screen that looks at whoever sits behind it. */
   reception: ({ box, round }) => {
     box([0.02, 0.4], [-1.2, 1.2], [0, 1.06], OAK);
     for (let q = -1.1; q < 1.15; q += 0.2) box([0.4, 0.404], [q - 0.005, q + 0.005], [0.06, 1.04], WOOD);

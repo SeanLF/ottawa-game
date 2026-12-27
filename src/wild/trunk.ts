@@ -1,7 +1,6 @@
 import { KINDS, type Kind } from "../green/kinds.ts";
 import table from "./trunks.json" with { type: "json" };
 
-/** A tree as it is drawn. `rise`: how far its crown is lifted over a street. */
 export interface Stem {
   kind: number;
   high: number;
@@ -16,7 +15,6 @@ interface Trunk {
 }
 const trunks = table as unknown as Readonly<Record<Kind, Trunk>>,
   CLEAR = 2.7;
-/** One row of a grove as `forest` in green/trees.ts draws it: the same limits for its width and the same lift. */
 export const stemOf = (rows: ArrayLike<number>, from: number, kind: number): Stem => {
   const { wide, low } = trunks[KINDS[kind]],
     high = rows[from + 3];
@@ -29,7 +27,6 @@ export const stemOf = (rows: ArrayLike<number>, from: number, kind: number): Ste
       rows[from + 6] % 1 && low > 0.12 ? Math.min(3.6, high * 0.34, Math.max(0, (CLEAR - low * high) / (1 - low))) : 0,
   };
 };
-/** Where the middle of its trunk is at this height over the foot, east and north of it, and how thick the trunk is there; as `body` in green/trees.ts bends it. */
 export const stemAt = ({ kind, high, wide, turn, rise }: Stem, up: number): { x: number; y: number; r: number } => {
   const { rows } = trunks[KINDS[kind]],
     tall = (y: number): number => {

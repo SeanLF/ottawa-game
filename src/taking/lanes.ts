@@ -9,7 +9,6 @@ const STREET = 3,
   EVERY = 2,
   JOINS = 9,
   SHARP = 0.6;
-/** The lanes that cars drive in, each in its own direction, for the route finder of the map. On a street with more lanes it is the one in the middle, which a siren takes. */
 export const lanesOf = ({ ways, trim }: { ways: readonly number[][]; trim: readonly number[] }): Net => {
   const rows: number[][] = [],
     cost: number[] = [];
@@ -39,7 +38,6 @@ export const lanesOf = ({ ways, trim }: { ways: readonly number[][]; trim: reado
   });
   return lanes;
 };
-/** The way along the lanes, a point every two metres, or null when no lane is near one of the two. It begins at the car itself and joins the lane a little ahead of it. `open`: whether nothing solid is between two places. */
 export const wayTo = (
   lanes: Net,
   from: Spot & { face: number },
@@ -53,7 +51,6 @@ export const wayTo = (
   while (k < way.length - 2 && Math.hypot(way[k] - from.x, way[k + 1] - from.y) < joins) k += 2;
   return smoothed([from.x, from.y, ...way.slice(k)], ROUND, EVERY);
 };
-/** Whether a lane runs so near to a place. */
 export const byLane = ({ edges, near }: Net, { x, y }: Spot, within: number): boolean => {
   for (const id of new Set(
     [-1, 1].flatMap((i) =>
@@ -72,7 +69,6 @@ export const byLane = ({ edges, near }: Net, { x, y }: Spot, within: number): bo
   }
   return false;
 };
-/** Where the lane that he is in leads, if he goes straight on: a place this many metres ahead of him, and the direction of the lane there. Null where he is in no lane. */
 export const onward = (
   { edges, meets, near }: Net,
   from: Spot & { face: number },
@@ -132,7 +128,6 @@ export const onward = (
   }
   return null;
 };
-/** Places on the lanes round him where a car may come from. `toss` gives numbers from 0 to 1. */
 export const entries = (
   { edges, near }: Net,
   him: Spot,

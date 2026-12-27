@@ -18,7 +18,6 @@ export const travel = (world: World) => {
     face: number | null = null,
     tilt: number | null = null,
     wrote = 0;
-  /** Whether he is in the shopping centre: from another house he goes out to the street first. */
   const inMall = (): boolean => me.indoors !== null && world.house()?.plan === world.mall()?.plan;
   const turnTo = (look: number) => {
     face = look;
@@ -63,7 +62,6 @@ export const travel = (world: World) => {
     approach(room);
     return goal;
   };
-  /** Into a hall. On the floors that he can walk to he goes there himself, to any other room he is brought. */
   const stands = (to: Stand) => {
     face = waits = leg = null;
     goal = to;

@@ -27,14 +27,12 @@ const current = () => {
   skills.keep();
   return saves.current(me);
 };
-/** His game on its way out: the clipboard, or a file. */
 export const Export = () => {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
     [manual, setManual] = useState(""),
     selection = useRef<HTMLTextAreaElement>(null);
-  /** Where the browser does not let the page write the clipboard, he copies the text himself. */
   const select = async (): Promise<void> => {
     try {
       const got = await encodeGame(collect(localStorage, current()));
@@ -139,7 +137,6 @@ export const Export = () => {
     </div>
   );
 };
-/** A game from elsewhere is only a proposal until he has read what comes with it. */
 export const Import = () => {
   const [text, setText] = useState(""),
     [game, setGame] = useState<Game | null>(null),
@@ -178,7 +175,6 @@ export const Import = () => {
     );
   };
   const choose = (): void => {
-    /** A controller is no hand to the browser, and it opens no file for one. */
     if (navigator.userActivation && !navigator.userActivation.isActive)
       setError("The browser opens files only for a click, a key or a touch.");
     else file.current?.click();
@@ -295,7 +291,6 @@ export const Import = () => {
   );
 };
 
-/** What lies in this browser, one line for each kind. What is empty is not worth a line. */
 export const Stored = () => {
   const [chosen, choose] = useState(""),
     was = useRef("");

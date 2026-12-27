@@ -109,7 +109,7 @@ doors = {}
 for k, (own, g, t) in enumerate(rows):
     c = t.get("class")
     if c in HOMES or c in FLATS:
-        if c in FLATS and k in shop:  # shops below flats, each at the wall that is nearest to where the data has it
+        if c in FLATS and k in shop:
             line = g.exterior
             doors.setdefault(own, []).extend(
                 round(v, 1) for x, y in shop[k] for v in line.interpolate(line.project(shapely.Point(x, y))).coords[0]

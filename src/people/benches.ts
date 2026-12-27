@@ -13,11 +13,7 @@ import { benchesOf, type Rester, resting } from "./resting.ts";
 const FAR = 60,
   MOVED = 6,
   MOST = 24;
-/** Old couples and others on the benches of the streets, by the hour and the season. They only sit, so they cost nothing but their drawing; nobody sits in the rain. */
-export const benches = async (
-  scene: THREE.Scene,
-  /** Another number whenever a bench or a chair went or came back. */ turns: () => number = () => 0,
-) => {
+export const benches = async (scene: THREE.Scene, turns: () => number = () => 0) => {
   const crowd = await company(scene),
     { all, grown } = crowd,
     ids = all.slice(0, grown).map((k) => k.id),

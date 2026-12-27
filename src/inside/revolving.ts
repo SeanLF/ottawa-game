@@ -15,7 +15,6 @@ const HIGH = 2.35,
   LEAP = 1.2,
   WOOD: Tint = [0.9, 0.9, 0.9],
   CLEAR: Tint = [1, 1, 1];
-/** Four wings on a post, round a middle at 0, 0. */
 const wings = (wood: Mason, glass: Mason, r: number): void => {
   for (let k = 0; k < 4; k += 1) {
     const a = Math.PI / 4 + (k * Math.PI) / 2,
@@ -31,7 +30,6 @@ const wings = (wood: Mason, glass: Mason, r: number): void => {
     glass.wall(line, 0.34, HIGH - 0.12, CLEAR, false);
   }
 };
-/** The panes of its case, between the two openings. */
 const panes = (glass: Mason, r: number): void => {
   const wide = Math.PI - 2 * rules.open;
   for (const side of [1, -1])
@@ -40,7 +38,6 @@ const panes = (glass: Mason, r: number): void => {
       glass.wall([r * Math.cos(a), r * Math.sin(a), r * Math.cos(b), r * Math.sin(b)], 0.42, HIGH - 0.1, CLEAR, false);
     }
 };
-/** The doors of a hall that turn. He pushes them as he walks; nobody else does. */
 export const revolving = (h: Stage, things: readonly Laid[], wood: THREE.Material) => {
   const { page, turn } = placed(h),
     all = things
@@ -103,7 +100,6 @@ export const revolving = (h: Stage, things: readonly Laid[], wood: THREE.Materia
   });
   let last: Point | null = null,
     tick = 0;
-  /** Where he is after a step to `to`, because the door leads him. */
   const led = (to: Point, dt: number, z: number): Point => {
     if (!last || Math.hypot(to[0] - last[0], to[1] - last[1]) > LEAP) return to;
     const from = last;
@@ -121,11 +117,9 @@ export const revolving = (h: Stage, things: readonly Laid[], wood: THREE.Materia
   };
   return {
     group,
-    /** Leads him in a room, after he took his step. */
     carry: (dt: number, z: number): void => {
       [me.x, me.y] = led([me.x, me.y], dt, z);
     },
-    /** The same on the way through the wall to the street, where the way itself holds him. */
     leads: ([x, y]: Point, z: number): Point => led([x, y], tick, z),
     step: (dt: number): void => {
       tick = dt;

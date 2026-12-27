@@ -1,11 +1,10 @@
 import { apart } from "../road/junction.ts";
 import { type Path, spot } from "./timetable.ts";
 
-/** Those that a shot or a blow can meet. */
 export const coaches = (all: readonly Box[]): (Box & { model: string; tall: number })[] =>
   all.filter((b): b is Box & { model: string; tall: number } => b.model !== undefined && b.tall !== undefined);
 export interface Box {
-  id?: string /** What it is and how high, for whoever shoots at it. */;
+  id?: string;
   model?: string;
   tall?: number;
   flush?: boolean;
@@ -17,7 +16,7 @@ export interface Box {
   front: number;
   rear: number;
   wide: number;
-  v: number /** How far its doors stand open, 0 to 1, for whoever hears them; -1 for the rear parts of a bus. */;
+  v: number;
   door?: number;
 }
 export interface Lights {

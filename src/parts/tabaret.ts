@@ -1,8 +1,4 @@
 // @ts-nocheck
-/**
- * Tabaret Hall, University of Ottawa, 1905: two wings and a middle with three porticos. Its plan is the map's outline turned by 30 degrees, corrected where the laser scan shows a lower house (the annexes behind); heights from the scan, storeys and stone from photos on Wikimedia Commons (Tabaret Hall - 01 to 06, Jeangagnon, CC BY-SA 4.0; UOttawa-Tabaret Hall-2008-05-05, public domain).
- * Points are [out, along]: metres in front of the main portico, and along the front from the south to the north.
- */
 import { column, cornices, front, frameOf, pen, sidesOf } from "./classic.ts";
 
 const STONE = [0.47, 0.425, 0.35],
@@ -26,7 +22,6 @@ const IRON = [0.05, 0.045, 0.04],
   COPPER = [0.2, 0.34, 0.27],
   DARK = [0.075, 0.062, 0.052],
   ORDER = [STYLE.plinth, STYLE.order];
-/** The house itself, the outside on the right: each corner, then what the wall to the next corner has. */
 const PLAN = [
   [[4, -47.5], { bays: 5 }],
   [[4, -29.9], { bays: 3, end: 1.2 }],
@@ -55,7 +50,6 @@ const PLAN = [
   [[-35.9, -29.9], { bays: 5 }],
   [[-35.9, -47.5], { bays: 13, skip: (k, r) => (r === 0 && k > 4 && k < 8) || (r === 1 && k === 6) }],
 ];
-/** The houses behind: their box, height and rows of windows. They stand in nobody's street view, so they stay plain. */
 const BEHIND = [
   [-57, -19.5, -9.5, 8.5, 21.4, 5],
   [-57, -41.5, 8.5, 43.8, 11.1, 3],
@@ -69,7 +63,6 @@ const box = (u0, u1, v0, v1) => [
   [u1, v1],
   [u0, v1],
 ];
-/** A portico on n: rows of columns on a stone foot, a beam that carries on the cornice of the house, and on top a balustrade or a gable. mid is its middle on the wall. */
 const portico = (d, { mid, n, wide, deep, columns, gable }, detail) => {
   const way = [-n[1], n[0]],
     at = (u, e, z) => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, ...(z === undefined ? [] : [z])],
@@ -184,7 +177,6 @@ const portico = (d, { mid, n, wide, deep, columns, gable }, detail) => {
     d.face(p, n, "bronze", [0.22, 0.13, 0.065]);
   }
 };
-/** The broad stair before the main door, between two blocks of rough stone. */
 const stair = (d, { from, to, half, high }, detail) => {
   const steps = 18,
     deep = (to - from) / steps,
@@ -247,7 +239,6 @@ const stair = (d, { from, to, half, high }, detail) => {
       }
     }
 };
-/** The stair on Laurier: a landing behind a stone wall, and from it a flight down to each side. Two lamps with globes stand on the wall. */
 const flights = (d, { mid, n, from, to }, detail) => {
   const way = [-n[1], n[0]],
     at = (u, e, z) => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, z],

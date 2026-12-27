@@ -5,13 +5,11 @@ import { window } from "./opening.ts";
 import { inset, type Side } from "./outline.ts";
 import { dim, flat, type Frame, rect, type Sink, type Tone } from "./sink.ts";
 
-/** A roof over any outline: for each side the slope that starts there. A corner's height is its distance from the eaves. */
 export interface Bones {
   faces: number[][];
   at: [x: number, y: number, far: number][];
   most: number;
 }
-/** The straight skeleton of an outline, or null when there is none. str8 has to be started before. */
 export const bonesOf = (sides: readonly Side[]): Bones | null => {
   let made: ReturnType<typeof buildFromPolygon> = null;
   try {
@@ -28,7 +26,6 @@ export const bonesOf = (sides: readonly Side[]): Bones | null => {
     ]);
   return { faces: faces.map((f) => [...f]), at, most: Math.max(...at.map((p) => p[2])) };
 };
-/** Turns the lean ends of a roof into gables: the tip over a side that wants one moves out until it stands on that side. */
 export const gabled = (
   { faces, at, most }: Bones,
   wants: (ax: number, ay: number, bx: number, by: number) => boolean,
@@ -57,7 +54,6 @@ export const gabled = (
 };
 const OVER = 0.32,
   BOARD = 0.17;
-/** Draws the roof from `low` up, `steep` metres for every metre from the eaves. Sides against a neighbour have no eaves. */
 export const ridged = (
   s: Sink,
   f: Frame,

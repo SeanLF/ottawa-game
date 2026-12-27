@@ -35,7 +35,6 @@ interface Spot {
   x: number;
   y: number;
 }
-/** `comes` and `circles` while it is after him, `home` when nobody needs it any more, `hurt` from the last hit until it stands on the ground. */
 type Does = "comes" | "circles" | "home" | "hurt" | "landed";
 interface Heli extends Spot {
   z: number;
@@ -45,12 +44,11 @@ interface Heli extends Spot {
   face: number;
   does: Does;
   since: number;
-  hits: number /** When it last saw him, and where. */;
+  hits: number;
   saw: number;
-  last: Spot /** Where it lands. */;
+  last: Spot;
   pad: Spot | null;
 }
-/** `since`: from when on he has had enough leaves; `next`: before that no other one comes. */
 export interface Hunt {
   since: number | null;
   next: number;
@@ -59,22 +57,18 @@ export interface Hunt {
 export const NONE: Hunt = { since: null, next: -Infinity, heli: null };
 export interface Him extends Spot {
   z: number;
-  leaves: number /** Under a roof, a bridge or in a house. */;
-  covered: boolean /** The share of the distance from which he is noticed. */;
+  leaves: number;
+  covered: boolean;
   seen: number;
 }
 export interface City {
-  /** The highest thing at a place, from the sea up. */ top: (
-    x: number,
-    y: number,
-  ) => number /** Room to land, on dry ground. */;
+  top: (x: number, y: number) => number;
   open: (x: number, y: number) => boolean;
 }
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   TALL = 1.4,
   NEAR = 6;
-/** Whether nothing stands between it and him. */
 export const clear = (h: Spot & { z: number }, him: Spot & { z: number }, top: City["top"]): boolean => {
   const far = Math.hypot(h.x - him.x, h.y - him.y),
     n = Math.max(1, Math.ceil(far / hunter.step));
@@ -90,7 +84,6 @@ export const clear = (h: Spot & { z: number }, him: Spot & { z: number }, top: C
 };
 const sees = (h: Heli, him: Him, { top }: City): boolean =>
   !him.covered && Math.hypot(h.x - him.x, h.y - him.y, h.z - him.z) < hunter.eyes * him.seen && clear(h, him, top);
-/** A place to land on the side away from him, the nearest first. */
 const pad = (h: Spot, him: Spot, open: City["open"]): Spot | null => {
   const way = Math.atan2(h.y - him.y, h.x - him.x),
     [from, to] = hunter.lands;
@@ -148,7 +141,6 @@ const flies = (h: Heli, to: Spot & { z: number }, pace: number, look: number | n
     face: wrap(h.face + clamp(wrap(way - h.face), -hunter.yaw * dt, hunter.yaw * dt)),
   };
 };
-/** The next moment. `random` says from which side it comes. */
 export const hunts = (
   was: Hunt,
   him: Him,
@@ -266,7 +258,6 @@ export const hunts = (
     came: h.does === "comes" && near,
   };
 };
-/** A shot has met it. */
 export const hit = (was: Hunt, him: Spot, { open }: Pick<City, "open">, t: number): Hunt => {
   const h = was.heli;
   if (!h || h.does === "hurt" || h.does === "landed") return was;

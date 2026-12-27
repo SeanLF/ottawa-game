@@ -7,7 +7,6 @@ const { most: MOST, reach: REACH, share, long, wide, wind } = look,
   ROWS = 8,
   MOVED = 25,
   PAUSE = 500;
-/** Coal smoke over the chimneys near him: one strip for each, which turns to him, bends with the wind and thins out. The shader moves it, so a frame costs one draw and no work here. */
 export const smoke = (scene: THREE.Scene, blocks: ReadonlyMap<string, { readonly homes: readonly Home[] }>) => {
   const spots = new Float32Array(MOST * 4),
     spot = new THREE.InstancedBufferAttribute(spots, 4).setUsage(THREE.DynamicDrawUsage),
@@ -46,7 +45,6 @@ void main() { vec2 q = vec2(p.x * (0.8 + 1.4 * p.y) + own * 91.0, p.y * 9.0 - uT
     had = -1,
     cold = -1;
   return {
-    /** Cheap in most frames: it looks for chimneys only when he has walked on, a block has come or gone, or it is colder. */
     step: (now: number): void => {
       if (now < due) return;
       due = now + PAUSE;

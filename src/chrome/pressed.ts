@@ -1,10 +1,7 @@
-/** What can be pressed. */
 const PRESSED =
   'button, a[href], label, [role="button"], [role="tab"], [role="menuitem"], [role="switch"], [role="option"], [role="radio"], [data-slot="command-item"]';
-/** Milliseconds that a press shows at least, so that the shortest tap is seen. */
 const SHOWS = 140;
 const downs = new Map<number, { at: Element; since: number }>();
-/** A browser shows a touch as pressed late or not at all, so the page marks it itself, the moment the finger lands. */
 export const presses = (): void => {
   addEventListener(
     "pointerdown",

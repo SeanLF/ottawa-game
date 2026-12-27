@@ -13,7 +13,6 @@ import { skates } from "./skates";
 import { skis } from "./skis";
 import { snowmobile } from "./snowmobile";
 
-/** The snow machines are drawn with the rest of their fleet. */
 const none = (): Promise<Drawer> => Promise.resolve(() => {});
 export const drawers: Record<string, (scene: THREE.Scene, row: Wheels) => Promise<Drawer>> = {
   none,

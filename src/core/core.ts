@@ -17,7 +17,6 @@ neon();
 old();
 
 export const ask = new URLSearchParams(location.search);
-/** A tablet or a phone gets a smaller city around him: fewer blocks, fewer people, softer shadows. `?lean` shows it anywhere, `?whole` everything on a tablet. An iPad calls itself a Mac, and with a keyboard it hovers too; a Mac has no touch points. */
 export { spare as lean };
 export const CELL = 128,
   HALF = 64,
@@ -60,7 +59,7 @@ export const uni = {
   uStyles: { value: 1 },
   uTimber: { value: new Float32Array(32) },
   uDoors: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e6, 1e6, 0, 0)) },
-  /** The broken windows near him, see src/crash/panes.glsl.ts. */ uBroken: { value: 0 },
+  uBroken: { value: 0 },
   uHoles: { value: Array.from({ length: windows.most * 3 }, () => new THREE.Vector4()) },
 };
 export const patch = <M extends THREE.Material>(
@@ -97,7 +96,6 @@ float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who1
 vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if ((who1.y > 1.5 && vDream < 0.02) || (later1 > 0.5 && oldAt(mid) > 0.5)) transformed = vec3(0.0, -900.0, 0.0);`;
 export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const names = new Map<number, string>();
-/** The key of a block. Asked thousands of times a frame, so each is made once. */
 export const name = (i: number, j: number): string => {
   const k = (i + 32768) * 65536 + j + 32768,
     had = names.get(k);
@@ -116,7 +114,6 @@ export const lifts = (renderer: THREE.WebGLRenderer) => {
     chip = renderer;
   },
   onChip = () => chip;
-/** Sends waiting pictures until so many bytes or milliseconds are spent, and says whether some are left. */
 export const drain = (most: number, room: number, ms = Infinity): boolean => {
   const from = performance.now();
   for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {
@@ -194,7 +191,6 @@ export const image = async (
   if (colour && chip) await upload(t);
   return t;
 };
-/** For a thing that never moves: its place and those of its parts are worked out once, when they come, and not in every frame again. Whoever moves it all the same calls `updateMatrix` himself. */
 export const stands = <T extends THREE.Object3D>(root: T, fixed = false): T => {
   const settle = (o: THREE.Object3D): void => {
     o.traverse((p) => {
@@ -212,7 +208,7 @@ export const stands = <T extends THREE.Object3D>(root: T, fixed = false): T => {
   const works = root.updateMatrixWorld;
   root.updateMatrixWorld = function (this: T) {
     if (this.matrixWorldNeedsUpdate) works.call(this, true);
-  }; // the scene counts as moved in every picture and would work all of it out again
+  };
   return root;
 };
 export const mesh = (

@@ -8,7 +8,6 @@ import { laid, type Row, type Spot, under } from "./tread.ts";
 const rows = found.rows as Row[],
   EYES = 1.7,
   STRIDE = 0.08;
-/** Walks from place to place as the player does: a step up of 0.35 m at most, held off by the walls. Gives where he ends. */
 const walk = (list: readonly Row[], ground: number, places: readonly Spot[]): [x: number, y: number, z: number] => {
   const steps = list.map(laid),
     walls: Edges[] = steps.map(({ edges }) => ({ edges })),

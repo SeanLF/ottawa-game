@@ -4,7 +4,6 @@ import { recorded } from "./recorded.ts";
 
 const GROUNDS = ["stone", "asphalt", "inside", "wood", "gravel", "grass", "snow", "earth"] as const;
 export type Ground = (typeof GROUNDS)[number];
-/** What lies under his feet. `on` comes from the pictures of the ground, see paving.ts; null while they are still on their way. */
 export interface Under {
   room: boolean;
   ice: boolean;
@@ -16,7 +15,6 @@ export interface Under {
   past: boolean;
 }
 const LIES = 0.35;
-/** Null is water: there he has no steps. In the 1890s the streets are of earth and the sidewalks of planks; the roads of today are cleared of snow, all others are not. */
 export const groundOf = ({ room, ice, deck, roof, on, snow, dream, past }: Under): Ground | null => {
   if (room) return "inside";
   if (ice) return "snow";
@@ -29,7 +27,6 @@ export const groundOf = ({ room, ice, deck, roof, on, snow, dream, past }: Under
   if (past) return road === "road" ? "earth" : road === "slab" ? "wood" : "grass";
   return { road: "asphalt", slab: "stone", way: "gravel", bare: "grass", none: "stone" }[road ?? "none"] as Ground;
 };
-/** Where in its row of pictures a foot comes down, as a share of the row; measured in the bones of me-4.bones. */
 const DOWN: Record<string, readonly number[]> = {
   walk: [0.04, 0.54],
   run: [0.17, 0.67],
@@ -40,7 +37,6 @@ const DOWN: Record<string, readonly number[]> = {
   crouch: [0.98, 0.56],
   crawl: [0.3, 0.8],
 };
-/** Which foot has come down between two pictures: 0, 1, or null. He may also walk backwards. */
 export const trod = (act: string, was: number, now: number): number | null => {
   const went = ((now - was + 1.5) % 1) - 0.5,
     at = (DOWN[act] ?? []).findIndex((d) => {
@@ -49,7 +45,6 @@ export const trod = (act: string, was: number, now: number): number | null => {
     });
   return at < 0 ? null : at;
 };
-/** The ear gets used to an even walk: after so many steps they are only this loud. A stand, a jump or another ground wakes it again. */
 const USED = { after: 6, to: 0.4, rests: 5 } as const;
 const SOON = 0.17,
   SIDE = 0.14,
@@ -58,10 +53,8 @@ const SOON = 0.17,
   HARD = 9,
   SOFT = 1.6,
   BOTH = 0.035;
-/** How loud a step is at that speed in m/s, 1 at a run. */
 export const weight = (speed: number): number => SLOW + (1 - SLOW) * Math.min(1, speed / RUNS) ** 1.5;
 export const used = (even: number): number => 1 - (1 - USED.to) * Math.min(1, even / USED.after);
-/** His own feet: a step whenever one comes down in the picture, a push when he jumps and both feet when he lands. */
 export const steps = (under: () => Under) => {
   const real = recorded(sounds()),
     asked = new Set<Ground>();
@@ -74,13 +67,7 @@ export const steps = (under: () => Under) => {
   const say = (ground: Ground, much: number, side: number, rate = 1, after = 0): void =>
     real.say(`step ${ground}`, { left: side * SIDE, far: 0 }, { much, rate, after });
   real.wants("cloth", "thump");
-  return (
-    dt: number,
-    act: string,
-    at: number,
-    p: { air: Air | null; speed: number },
-    /** What is left of it when he takes care. */ soft = 1,
-  ): void => {
+  return (dt: number, act: string, at: number, p: { air: Air | null; speed: number }, soft = 1): void => {
     clock += dt;
     const before = was,
       fell = air,
@@ -131,5 +118,4 @@ export const steps = (under: () => Under) => {
     say(ground, weight(p.speed) * used(even) * soft, foot ? 1 : -1);
   };
 };
-/** Set once the city stands; until then he walks without a sound. */
 export const feet: { now: ReturnType<typeof steps> | null } = { now: null };

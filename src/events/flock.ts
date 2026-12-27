@@ -8,14 +8,12 @@ import { livery, TAIL, tutor } from "./tutor";
 import type { Spot } from "./shows";
 import { whole } from "./whole";
 
-/** One puff every so many seconds, and the show laid down every so many. */
 const PUFF = 0.025,
   STEP = 0.2,
   MANY = Math.round(FADES / PUFF),
   WIDE = Math.ceil(LASTS / STEP) + 1,
-  /** From here on a plane is drawn a little larger, for a dot in the sky catches the eye better than on a screen. */ NEAR = 300,
+  NEAR = 300,
   MOST = 1.9;
-/** Where every tail was, for the smoke: the shader reads it, so that nothing is sent while they fly. One plane at a time, or the page would stop for a moment. */
 const tails = async (): Promise<THREE.DataTexture> => {
   const data = new Float32Array(WIDE * PLANES * 4);
   for (let p = 0; p < PLANES; p += 1) {
@@ -32,7 +30,6 @@ const tails = async (): Promise<THREE.DataTexture> => {
     needsUpdate: true,
   });
 };
-/** Puffs that stay where the plane was, grow and thin out. The older the smoke, the fewer and the wider they are. */
 const trails = (where: THREE.DataTexture): THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial> => {
   const sheet = new THREE.PlaneGeometry(1, 1),
     g = new THREE.InstancedBufferGeometry();
@@ -68,7 +65,6 @@ void main() { float c = texture2D(uCloud, vAt).r, a = c * vThin * (1.0 - smooths
     { frustumCulled: false, renderOrder: 9.6, visible: false, name: "snowbirds smoke" },
   );
 };
-/** The nine planes with their smoke and their sound; `null` puts them away. */
 export const flock = async (scene: THREE.Object3D) => {
   const planes = Object.assign(new THREE.InstancedMesh(tutor(), livery(), PLANES), {
       frustumCulled: false,

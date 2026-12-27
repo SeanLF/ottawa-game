@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="No comments but tool directives and types; -- --prune shrinks the baseline"
+#MISE description="No comments but tool directives and types"
 #MISE depends=["deps"]
 set -euo pipefail
 node tools/guard-comments.ts "$@"

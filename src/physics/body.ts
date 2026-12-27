@@ -15,7 +15,6 @@ export type Limb =
   | "thigh_r"
   | "calf_r";
 type Triple = readonly [number, number, number];
-/** One stiff piece of a body. `bone` tells where it is and `from` is the joint it is held at. `boxes`: rounded boxes, by their middle from that joint and half their size; `rods`: from where to where, and how thick. `on` and `joint`: on which piece it hangs and where. A `hinge` bends between two angles, a `cone` lets a joint swing so far, in radians. */
 interface Piece {
   bone: string;
   from: string;
@@ -101,7 +100,6 @@ export const PIECES = {
   ...leg("r"),
 } as unknown as Record<Limb, Piece>;
 export const LIMBS = Object.keys(PIECES) as Limb[];
-/** Which piece moves each bone; between two of them it takes a share of both, so the waist and the neck bend softly. */
 const FOLLOWS: Record<string, Limb | readonly [Limb, Limb, number]> = {
   pelvis: "pelvis",
   spine_01: ["pelvis", "chest", 0.25],
@@ -129,13 +127,11 @@ const FOLLOWS: Record<string, Limb | readonly [Limb, Limb, number]> = {
   calf_r: "calf_r",
   foot_r: "calf_r",
 };
-/** Where a piece is held and how it is turned from the body that stands with its bones at rest. Scene metres: x east, y up, z south. */
 export interface Placed {
   at: Vector3;
   turn: Quaternion;
 }
 export const placed = (): Placed[] => LIMBS.map(() => ({ at: new Vector3(), turn: new Quaternion() }));
-/** Where somebody is drawn from: his feet, the way he faces as a turn about the vertical, and his size. */
 export interface Root {
   x: number;
   y: number;
@@ -145,14 +141,13 @@ export interface Root {
 }
 export interface Frame {
   bones: readonly string[];
-  at: (bone: string) => Vector3 /** The joint each piece is held at. */;
-  holds: readonly Vector3[] /** The joint it hangs from. */;
+  at: (bone: string) => Vector3;
+  holds: readonly Vector3[];
   joints: readonly (Vector3 | null)[];
   end: (limb: Limb, p: string | Triple) => Vector3;
 }
 const UP = new Vector3(0, 1, 0),
   frames = new Map<Sort, Frame>();
-/** The joints of one skeleton of size 1, in metres. */
 export const frame = (sort: Sort): Frame => {
   const had = frames.get(sort);
   if (had) return had;
@@ -188,7 +183,6 @@ const q = new Quaternion(),
   v = new Vector3(),
   w = new Vector3(),
   u = new Vector3();
-/** The pieces of somebody as his bones stand now: `cells` has twelve numbers for each bone, three rows of a matrix that takes the resting body to where it is. */
 export const piecesOf = (sort: Sort, cells: ArrayLike<number>, root: Root, into: Placed[]): void => {
   const f = frame(sort);
   q.setFromAxisAngle(UP, root.turn);
@@ -219,7 +213,6 @@ export const piecesOf = (sort: Sort, cells: ArrayLike<number>, root: Root, into:
     turnOf(m, one.turn).premultiply(q);
   });
 };
-/** The turn in a matrix given by its rows. */
 const turnOf = (m: readonly number[], to: Quaternion): Quaternion => {
   const [a, b, c, d, e, f, g, h, i] = m,
     sum = a + e + i;
@@ -238,10 +231,8 @@ const turnOf = (m: readonly number[], to: Quaternion): Quaternion => {
   const s = 2 * Math.sqrt(1 + i - a - e);
   return to.set((c + g) / s, (f + h) / s, 0.25 * s, (d - b) / s).normalize();
 };
-/** Where a joint of the resting body is now, by the piece that it moves with. */
 const moved = (f: Frame, pieces: readonly Placed[], i: number, rest: Vector3, size: number, to: Vector3): Vector3 =>
   to.copy(rest).sub(f.holds[i]).multiplyScalar(size).applyQuaternion(pieces[i].turn).add(pieces[i].at);
-/** Where a point of the resting body is now that goes with this bone, by the bones as they are drawn. */
 export const pointOf = (
   cells: ArrayLike<number>,
   { x, y, z, turn, size }: Root,
@@ -258,7 +249,6 @@ export const pointOf = (
   at.multiplyScalar(size).applyAxisAngle(UP, turn);
   return at.set(at.x + x, at.y + y, at.z + z);
 };
-/** Where his hips are. */
 export const hipsOf = (cells: ArrayLike<number>, root: Root): Vector3 =>
   pointOf(cells, root, "pelvis", table.Male_Adult.pelvis);
 export const CHEST_AT: readonly number[] = table.Male_Adult.spine_05;
@@ -271,7 +261,6 @@ const follows = new Map<string, { a: number; b: number; share: number }>(
     ]),
   ),
   rests = new Map<Sort, Vector3[]>();
-/** The other way round: all bones of him, seen from the root, as the crowd and the player draw them. */
 export const cellsOf = (sort: Sort, pieces: readonly Placed[], root: Root, out: Float32Array, from = 0): void => {
   const f = frame(sort),
     at = rests.get(sort) ?? f.bones.map((b) => f.at(b)),
@@ -313,7 +302,6 @@ export const cellsOf = (sort: Sort, pieces: readonly Placed[], root: Root, out: 
     }
   });
 };
-/** Puts the pieces together again from the hips outward, after only their turns and the hips were changed. */
 export const strung = (sort: Sort, size: number, pieces: Placed[]): void => {
   const f = frame(sort);
   LIMBS.forEach((limb, i) => {

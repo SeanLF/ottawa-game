@@ -33,7 +33,6 @@ const One = ({
     )}
   </span>
 );
-/** The keyboard with what each key does written on it. A key he presses lights up. */
 export const Keyboard = () => {
   const root = useRef<HTMLDivElement>(null),
     [on, point] = useState<KeyCap | null>(null);

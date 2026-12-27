@@ -55,7 +55,6 @@
   --animate-leaf-sways:
     leaf-sways 2.1s ease-in-out forwards, leaf-turns 2.1s ease-in-out forwards, leaf-greens 2.1s linear forwards;
   --animate-runs: runs linear both;
-  /* As on a phone: it drops in from the top, and goes back up before the voice has finished. */
   --animate-drops: drops 0.35s var(--ease-sheet) both, lifts 0.3s var(--leaves, 5s) ease-in forwards;
   --animate-low: low 0.9s ease-in-out infinite alternate;
   @keyframes drops {
@@ -219,11 +218,9 @@
     --side-l: min(env(safe-area-inset-left), 1.25rem);
   }
   --wide: calc(100vw - 28px - var(--side-l) - var(--side-r));
-  /** What a panel may take of a small screen, between the notch and the other side. */
   --across: calc(100vw - 1.75rem - max(0px, var(--side-l) - 0.875rem) - max(0px, var(--side-r) - 0.875rem));
   --tall: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   --foot: 2rem;
-  /* The room under the small map while his health stands there. */
   --bars: 0rem;
   --key: min(3.75rem, calc((100vw - 5rem) / 10.5), 7.2dvh);
   --under: 0px;
@@ -254,7 +251,6 @@
     --compass: #ff6a5a;
   }
 }
-/** Asked for by a person in the menu, or by their system. */
 :root[data-contrast="more"] {
   --card: #fff;
   --popover: #fff;
@@ -273,7 +269,6 @@
     --edge: #ffffffb8;
   }
 }
-/** The menu lies over the city, so it is dark in every light. */
 .menu {
   color-scheme: dark;
   --foreground: #f5f5f7;
@@ -333,11 +328,9 @@
   --tint: #1673e6;
   color: var(--foreground);
 }
-/** A leaf that fades to green says nothing to an eye that takes red for green. */
 :root:is([data-colours="protan"], [data-colours="deutan"]) {
   --lost: #4f8fd0;
 }
-/** The row shows where he is, so the control inside it needs no second ring. */
 @layer base {
   [data-by="keys"] [data-here] :focus-visible {
     box-shadow: none !important;
@@ -400,7 +393,6 @@
     anchor-name: --aim;
   }
 }
-/** The same ring on a tile that holds the focus itself. */
 @utility ringing {
   outline: 3px solid var(--foreground);
   outline-offset: 1px;
@@ -412,7 +404,6 @@
   color: #fff;
   filter: drop-shadow(0 0 0.8px #000) drop-shadow(0 0 1.2px #000d) drop-shadow(0 0 3px #0009);
   pointer-events: none !important;
-  /* A layer of its own: when the words change, Safari left parts of the old ones with their shadow on the page. */
   will-change: transform;
   [data-contrast="more"] & {
     background: #000c;
@@ -428,7 +419,6 @@
   mask: var(--symbol) center / contain no-repeat;
 }
 @utility inset-safe {
-  /* `--far-*`: the edges of another screen that shows this page as a picture. */
   inset: max(env(safe-area-inset-top), var(--far-top, 0px)) max(0px, var(--side-r) - 0.875rem)
     max(env(safe-area-inset-bottom) - 0.875rem, var(--far-foot, 0px), 0px) max(0px, var(--side-l) - 0.875rem);
 }
@@ -591,7 +581,6 @@
   [data-glow] {
     --teach: teach-glow;
   }
-  /** His own hand comes before the example. */
   [data-drawing] :is([data-own], [data-moves][data-lit]) {
     animation: none;
   }
@@ -617,7 +606,6 @@
     background: #171b20;
     mask-image: radial-gradient(circle farthest-corner, transparent var(--hole), #000 calc(var(--hole) + 45%));
   }
-  /** A shade in even steps to the eye: a plain fade to black shows a band where it starts. */
   #cover {
     --shade: linear-gradient(
       to top,
@@ -640,7 +628,6 @@
       transform: none;
     }
   }
-  /** On a first visit the light over Parliament turns to the hour of his game while the city loads. */
   #cover img + img {
     position: absolute;
     inset: 0;
@@ -739,7 +726,6 @@
       opacity 0.3s var(--ease-sheet),
       visibility 0.3s;
   }
-  /** While he is asked something, only the question is on the screen. */
   .behind:has([data-verdict]) > .contents > :not([data-verdict], [data-stays]) {
     opacity: 0;
     visibility: hidden;
@@ -756,7 +742,6 @@
   .chart[data-drawn] .maplibregl-canvas {
     opacity: 1;
   }
-  /** A sheet of 1893: the paper is darker towards its edge, and a double rule runs round the plate. */
   .chart[data-look^="old"]::after {
     content: "";
     position: absolute;
@@ -812,7 +797,6 @@
     background: var(--hover);
     box-shadow: var(--shadow-aim);
   }
-  /** Where he is, for keys and a controller. He moves it hundreds of times, so it is quick and never bounces, lies over pictures and buttons alike, and changes no colour under it. */
   .halo {
     transition: none;
   }
@@ -886,7 +870,6 @@
 [data-device="pad"] * {
   cursor: none !important;
 }
-/* A press, over whatever colour or picture is there. */
 [data-down] {
   scale: 0.95;
   background-image: linear-gradient(var(--down, #7f7f7f59), var(--down, #7f7f7f59));
@@ -895,7 +878,6 @@
 [data-down] > img {
   opacity: 0.75;
 }
-/* A row with a switch, and a link in a text, have no shape of their own to press in: the switch or the word answers. */
 :is(label, summary)[data-down],
 .underline[data-down] {
   scale: none;
@@ -912,7 +894,6 @@ label[data-down] [data-slot="switch-thumb"],
 [data-slot="switch"][data-down] [data-slot="switch-thumb"] {
   scale: 1.18 1;
 }
-/* A list says at its own edges that more of it is there: the fade is as deep as what is still hidden, up to a line. */
 @property --over {
   syntax: "<length>";
   inherits: false;
@@ -947,7 +928,6 @@ label[data-down] [data-slot="switch-thumb"],
     #0000
   );
 }
-/* Two blocks, because the build would fold the timeline into the short form, which no browser reads. */
 @supports (animation-timeline: scroll(self)) {
   .scrolls {
     animation:

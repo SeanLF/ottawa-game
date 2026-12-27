@@ -1,11 +1,8 @@
 import { type Croucher, croucher, type Sheet } from "./croucher.ts";
 import type { Jumped, Moved } from "./jumper.ts";
 
-/** What little.ts wrote: sitting on the ground, and walking by the hand. */
 type Table = Omit<Sheet, "acts"> & Record<"sits" | "led", Sheet["acts"]>;
-/** And what it wrote for a toddler. */
 type Tiny = Omit<Sheet, "acts"> & Record<"walks" | "runs" | "led" | "holds" | "giggles" | "ah" | "choo", Sheet["acts"]>;
-/** What a toddler does with its powers: whether it floats and holds a car, and how far into a sneeze it is. */
 interface Power {
   floats: boolean;
   holds: boolean;
@@ -15,8 +12,7 @@ interface Power {
 const NAME = "me-little-1",
   TINY = "me-tiny-1",
   TAKES = 7,
-  /** From here on, in m/s for legs as long as his, it runs. */ RUNS = [3.2, 4.2] as const;
-/** Lays what only a child does over what his body does anyway. */
+  RUNS = [3.2, 4.2] as const;
 const smallBody = ({ sits, led, ...rest }: Table, cells: Uint16Array) => {
   const down = croucher({ ...rest, acts: sits }, cells),
     hand = croucher({ ...rest, acts: led }, cells);
@@ -37,7 +33,6 @@ const smallBody = ({ sits, led, ...rest }: Table, cells: Uint16Array) => {
       : with2;
   };
 };
-/** A toddler waddles instead of walking, whatever his body did before, and its powers come over that. */
 const tinyBody = (
   { walks, runs, led, holds, giggles, ah, choo, ...rest }: Tiny,
   cells: Uint16Array,

@@ -1,5 +1,4 @@
 #!/bin/sh
-# Starts the game on this Mac in the Rex session "ottawa-game", one tab for each server: the city's data (8318), the door for saves and notes (8319), the page (8317), the page for the home (8321) and the picture for the iPad (8322).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd) || exit 1
 W=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}

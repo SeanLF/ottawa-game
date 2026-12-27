@@ -17,7 +17,6 @@ import { trusses, under } from "./truss.ts";
 import { arcAt, barrel, underArch, underBays, type Vault } from "./vault.ts";
 import { yardUp } from "./yard.ts";
 
-/** What the builder needs of a hall. */
 type Shape = Omit<Blueprint, "looks">;
 type Room = Blueprint["rooms"][number];
 type Edge = Blueprint["windows"][number]["side"];
@@ -28,7 +27,6 @@ const SIDES: Edge[] = ["front", "right", "back", "left"],
   PANEL = 4.3,
   CURVE = 18;
 const longOf = ([ax, ay, bx, by]: Segment): number => Math.hypot(bx - ax, by - ay);
-/** The mouldings, out from the wall and up, their top at nothing. */
 const CORNICE: Side[] = [
     [0, -1.7],
     [0.07, -1.7],
@@ -53,7 +51,6 @@ const CORNICE: Side[] = [
     [0, 0.3],
   ];
 const lifted = (s: readonly Side[], up: number, high = 1): Side[] => s.map(([a, b]) => [a, up + b * high]);
-/** A row of small blocks under a cornice. */
 const teeth = (m: Mason, [ax, ay, bx, by]: Segment, up: number, tint: Tint, step = 0.34): void => {
   const l = Math.hypot(bx - ax, by - ay),
     ux = (bx - ax) / l,
@@ -63,7 +60,6 @@ const teeth = (m: Mason, [ax, ay, bx, by]: Segment, up: number, tint: Tint, step
     m.block([ax + ux * s, ay + uy * s], turn, [-step * 0.3, step * 0.3], [-0.36, -0.08], [up - 0.52, up - 0.35], tint);
 };
 
-/** Where along a wall something begins and ends, as a hole in it. */
 const holesOf = (h: Shape, r: Room, wall: Segment): Hole[] => {
   const own = (boxes: readonly { box: Box; high: number; round?: boolean; pointed?: boolean }[]): Hole[] =>
     boxes.flatMap(({ box, high, round, pointed }) =>
@@ -82,7 +78,6 @@ const holesOf = (h: Shape, r: Room, wall: Segment): Hole[] => {
     ...(h.door.level === r.level ? doorsOf(h) : []),
   ]);
 };
-/** The doorways of the floors that hang in a tall room, and the windows between it and the next one, as holes in the middle of a wall. */
 const upperOf = (h: Shape, r: Room, wall: Segment): Point[][] => {
   const z = heightOf(h, r.level),
     on = (box: Box, make: (at: number, half: number) => Point[]): Point[][] =>
@@ -101,8 +96,6 @@ const upperOf = (h: Shape, r: Room, wall: Segment): Point[][] => {
       .flatMap((l) => on(l.box, (at, half) => lightOutline({ at, half, low: l.from - z, top: l.to - z }))),
   ];
 };
-/** An outline that stands on the floor, with the doorways cut out of its foot. */
-/** The panels under a height, with the lower parts of the windows cut out of their upper edge. */
 const cutTop = (a: number, b: number, top: number, panes: readonly Hole[]): Point[] => [
   [a, 0],
   [b, 0],
@@ -206,12 +199,9 @@ const topOf = (r: Room, side: Edge | undefined, wall: Segment): Point[] => {
     [0, high],
   ];
 };
-/** A window narrower than twice this has two sashes of wide panes and thin bars. */
 const SLIM = 0.9,
-  /** Half as wide as the frame of a large pane. */ EDGE = 0.035;
-/** Lighter and less red than the wood of the old halls. */
+  EDGE = 0.035;
 const OAK: Tint = [0.92, 1.05, 1.4];
-/** A window without glass or bars, through which one sees the city: a frame of wood, a broad sill, and a slim post between two of them. */
 const clear = (kit: Kit, wall: Segment, z: number, w: Hole, lined: Lined): void => {
   const long = longOf(wall),
     ux = (wall[2] - wall[0]) / long,
@@ -238,7 +228,6 @@ const clear = (kit: Kit, wall: Segment, z: number, w: Hole, lined: Lined): void 
     OAK,
   );
 };
-/** The colours of stained glass, and how large its panes are. */
 const INKS = {
     rim: [
       [0.72, 0.13, 0.1],
@@ -257,7 +246,6 @@ const INKS = {
   } satisfies Record<string, Tint[]>,
   PANE = 0.2,
   LEAD = 0.012;
-/** Panes of many colours in a pattern without a picture, before the daylight of a window: pale ones, a border of red and blue, and lozenges of gold and green up the middle. */
 const stain = (kit: Kit, wall: Segment, z: number, w: Hole): void => {
   const n = Math.max(2, Math.round((w.half * 2) / PANE)),
     each = (w.half * 2) / n,
@@ -288,7 +276,6 @@ const stain = (kit: Kit, wall: Segment, z: number, w: Hole): void => {
       );
     }
 };
-/** A window with its deep frame, its bars, and the daylight behind them. */
 const glaze = (
   kit: Kit,
   wall: Segment,
@@ -700,7 +687,6 @@ const wallsUp = function* (kit: Kit, h: Shape, r: Room): Generator<"more", void>
   const [a, b, c, d] = edgesOf(r.box).map(([x, y]): Point => [x, y]);
   for (const up of r.courses) kit.trim.course([a, d, c, b], lifted(CORNICE, z + up), GREY(1), true);
 };
-/** One leaf of a capital: a strip that climbs the bell and bends out at its tip. */
 const leafUp = (
   m: Mason,
   [x, y]: Point,
@@ -999,12 +985,10 @@ const waysUp = (kit: Kit, h: Shape): void => {
     );
   }
 };
-/** What a room is built with: one with its own colour has it on its carpet and its seats. */
 const dressed = (kit: Kit, r: Room | undefined): Kit =>
   r?.dress ? { ...kit, cloth: kit[r.dress], carpet: kit[r.dress] } : kit;
 const holding = (h: Shape, { level, at: [x, y] }: Laid): Room | undefined =>
   h.rooms.find(({ level: own, box: [x0, y0, x1, y1] }) => own === level && x >= x0 && x <= x1 && y >= y0 && y <= y1);
-/** Builds a hall in its own frame, a part at a time. */
 export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Generator<"more" | "frame", void> {
   for (const r of h.rooms) {
     const own = dressed(kit, r);
@@ -1075,7 +1059,6 @@ export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Ge
     yield k % 12 === 11 ? "frame" : "more";
   }
 };
-/** Dark seams where the walls meet the floor and under the furniture: a strip with its two ends, and how dark it is at each. */
 export const seams = (h: Shape, things: readonly Laid[]): { at: number[]; ink: number[]; index: number[] } => {
   const at: number[] = [],
     ink: number[] = [],

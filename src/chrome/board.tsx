@@ -9,7 +9,6 @@ import { useFrame, useView } from "./view";
 const sides: Side[] = ["left", "right"],
   trigger = { left: "Gamepad_LeftTriggerAxis", right: "Gamepad_RightTriggerAxis" } as const;
 const homes = { left: spotOf("left", "f"), right: spotOf("right", "j") };
-/** The keyboard on the screen, a half for each thumb, every key as wide as the others. Space and delete are buttons of the controller, so they are no keys. `more`: what else the buttons do here, beside typing. */
 export const Board = ({
   press,
   more,

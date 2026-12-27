@@ -3,16 +3,13 @@ import { frame } from "./fit.ts";
 import { merged, type Shape } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 
-/** Half the way between the lenses, half a lens across and up, how far the rims lie before the middle of the eyes, and where the arms rest on the ears; all in metres. */
 const ASIDE = 0.0325,
   WIDE = 0.026,
   TALL = 0.0185,
   BEFORE = 0.029,
   EAR = { x: [0.0765, 0.0815], z: -0.074 } as const,
   HEAD = frame.bones.indexOf("head");
-/** The lens rims bend back round the face. */
 const bent = (x: number): number => BEFORE - (x / 0.06) ** 2 * 0.0105;
-/** A pair of plain glasses. The library has one pair, but as a see-through picture that would need a place of its own on his sheet; these are thin tubes in one dark colour. */
 export const glasses = (hers: boolean, off: readonly number[]): Shape => {
   const { eye } = hers ? frame.hers : frame.his,
     at = (x: number, y: number, z: number): Vector3 =>

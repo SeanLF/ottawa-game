@@ -47,10 +47,8 @@ const from = (p: { x: number; y: number; turn: number }, a: number, b: number): 
   p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b,
   p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b,
 ];
-/** Whether something with this month belongs to the present one: a plain month is only then, a negative one is every month but that. */
 export const due = (month: number | undefined, now: number): boolean =>
   month === undefined || (month > 0 ? now === month : now !== -month);
-/** What stands in the wide places of a hall: a play place, a piano, long tables, planted beds, stalls in December. It stops after every column of the search, so that a frame can come in between. */
 export const search = function* (
   s: Story,
   plan: Plan,
@@ -73,7 +71,6 @@ export const search = function* (
     spots: { x: number; y: number; room: number; bright: number }[] = [],
     out: Island[] = [];
   const least = (list: number[]) => list.reduce((a, b) => Math.min(a, b), 99);
-  /** Nothing further off than this changes the choice, so every column looks only at what is near it. */
   const edges = [
     ...hard.map((e) => ({ e, pad: PASS })),
     ...ramps.map((e) => ({ e, pad: plan.half + PASS })),
@@ -144,7 +141,6 @@ const put = (id: string, p: Point, z: number, turn: number, w: number, d: number
   d,
   ...more,
 });
-/** The things that belong to an island. */
 export const laid = (i: Island): Put[] => {
   if (i.kind === "play")
     return [
@@ -167,7 +163,6 @@ export const laid = (i: Island): Put[] => {
     ];
   return [put("tree_bed", [i.x, i.y], i.z, i.number * 1.7, 0.3, 0.3, { r: i.r, size: 0.9 + (i.number % 3) * 0.12 })];
 };
-/** Who sits, stands and listens on an island. */
 export const met = (i: Island): Guest[] => {
   const one = (p: Point, face: number, act: Guest["act"], who?: "child"): Guest => ({
     x: p[0],
@@ -229,7 +224,6 @@ const loop = (
     total = legs.reduce((s, l) => s + l.secs, 0);
   return { legs, total, at: at * total };
 };
-/** Children who climb, slide and run back around a play house, and two who race around it. */
 export const playing = (i: Island): Mover[] => {
   if (i.kind !== "play") return [];
   const home = put("playhouse", from(i, -0.5, 0), i.z, i.turn, 2, 1.5),
@@ -250,7 +244,6 @@ export const playing = (i: Island): Mover[] => {
   });
   return [...[0, 0.3, 0.62].map((t) => loop(slide, home, t)), ...[0, 0.13].map((t) => loop(ring, home, t))];
 };
-/** Where somebody on a round is now. */
 export const where = (
   { legs, total, at }: Mover,
   t: number,

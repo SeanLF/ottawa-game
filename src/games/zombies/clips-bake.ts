@@ -1,6 +1,4 @@
 // @ts-nocheck
-// Cuts the recordings of clips.json out of the Free Firearm Sound Library (CC0) with ffmpeg, one mp3 for each weapon.
-// node src/games/zombies/clips-bake.ts <folder with the wav files> <out folder>
 import { execFileSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { clips, GAP } from "./clips.ts";
@@ -11,7 +9,6 @@ const [, , raw, out] = process.argv,
   OPENS = 0.002,
   CLOSES = 0.3,
   PRESS = 4;
-/** A shot is one sharp peak with a quiet body behind it; pressed, the body carries the weight that small speakers lose. */
 const pressed = (v, much) => Math.tanh(v * much) / Math.tanh(much);
 const cut = ({ is, from, at, long, loud }) => {
   const bytes = execFileSync(

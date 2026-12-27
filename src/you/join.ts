@@ -3,7 +3,6 @@ import { caster, PIECE, slimmed } from "../people/tailor.ts";
 import { frame } from "./fit.ts";
 import rows from "./parts.json" with { type: "json" };
 
-/** A piece of him as plain numbers: metres, the place on his sheet, four bones a corner and their shares. `to` is what a corner goes by: for eyes and mouth a spot of the face, for the neck how far down it is. */
 export interface Shape {
   at: Float32Array;
   up: Float32Array;
@@ -15,7 +14,6 @@ export interface Shape {
   garb?: Float32Array;
   puff?: Float32Array;
 }
-/** Against the middle of all heads of that body: where each spot of the skin lies and which way it looks, on a grid over the picture of a head. */
 interface Lie {
   at: Float32Array;
   way: Float32Array;
@@ -23,8 +21,8 @@ interface Lie {
 const PIECES = ["hair", "loose", "neck", "top", "arms", "trousers"] as const;
 export type Person = Record<(typeof PIECES)[number], Shape> & {
   strands?: Shape;
-  legs?: Shape /** Her dress as it is under her own scarf, which hides its shoulders. */;
-  open?: Shape /** The back of the neck under long hair, which another has lent. */;
+  legs?: Shape;
+  open?: Shape;
   nape?: Shape;
   map: Lie;
 };
@@ -43,21 +41,17 @@ const { head: HEAD, neck: NECK } = rows.cells,
   MIDDLE = 0.015,
   INSIDE = 0.007,
   TURN = Math.PI * 2,
-  /** Left of this in the picture of a head are gums, teeth and tongue; in metres, how far back they go. */ MOUTH = 0.19,
+  MOUTH = 0.19,
   DEEP = 0.005;
 const smooth = (a: number, b: number, v: number): number => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-/** Further out than this are arms. */
 export const WIDE = 0.26;
-/** Below this no neck reaches on its strip of the sheet: that rim is dark, for his glasses. */
 export const GAP = 0.9;
-/** How much of a spot of the head belongs to the face, which can be another's than the hair. The same oval is in paint.ts. */
 export const OVAL = [0.5, 0.355, 0.165, 0.185] as const;
 export const faced = (u: number, v: number): number =>
   1 - smooth(0.72, 1, Math.hypot((u - OVAL[0]) / OVAL[2], (v - OVAL[1]) / OVAL[3]));
-/** Three numbers of a grid between its points. */
 const read = (g: Float32Array, u: number, v: number, into: number[]): number[] => {
   const x = Math.min(Math.max(u, 0) * (GRID - 1), GRID - 1.001),
     y = Math.min(Math.max(v, 0) * (GRID - 1), GRID - 1.001),
@@ -74,7 +68,6 @@ const read = (g: Float32Array, u: number, v: number, into: number[]): number[] =
 };
 const p = [0, 0, 0],
   q = [0, 0, 0];
-/** Moves the skin of one head to where it lies on another, as far as `share` says. */
 const moved = (
   s: Shape,
   from: Lie,
@@ -100,14 +93,12 @@ const moved = (
   }
   return { ...s, at, up };
 };
-/** Gums and teeth lie a little deeper under another's lips, which are not as full everywhere. */
 const deeper = (s: Shape): Shape => {
   for (let k = 0; k < s.at.length / 3; k += 1)
     if ((s.to?.[k * 2] ?? 0) > 0 && (s.uv[k * 2] - HEAD[0]) / HEAD[1] < MOUTH && s.uv[k * 2 + 1] * 2 > 0.6)
       s.at[k * 3 + 2] -= DEEP;
   return s;
 };
-/** Another's face on this head, with the eyes and the mouth in it. */
 export const masked = ({ hair, loose, map }: Person, face: Person): Shape[] =>
   face.map === map
     ? [hair, loose]
@@ -125,7 +116,6 @@ export const masked = ({ hair, loose, map }: Person, face: Person): Shape[] =>
           }),
         ),
       ];
-/** The neck of the body that the top comes from, bent at its upper end to meet the head. */
 export const collared = ({ neck, map }: Person, head: Person): Shape =>
   head.map === map
     ? neck
@@ -135,7 +125,6 @@ export const collared = ({ neck, map }: Person, head: Person): Shape =>
         HIGH + ((x - NECK[0]) / NECK[1]) * (LOW - HIGH),
       ]);
 
-/** Spots all over the triangles that `takes` lets through, each with the corner it is nearest to. */
 const spread = (
   { at, index }: Pick<Shape, "at" | "index">,
   N: number,
@@ -161,7 +150,6 @@ const spread = (
       }
   }
 };
-/** How far out the inner side of a top is, by height and angle, and where it ends below. */
 export const hollow = (top: Shape): { low: number; high: number; hem: number[]; room: Float32Array } => {
   const spots: number[] = [];
   spread(
@@ -199,9 +187,7 @@ export const hollow = (top: Shape): { low: number; high: number; hem: number[]; 
           );
   return { low, high, hem, room };
 };
-/** How far above its hem a top still has the trousers under it: higher up nobody sees them, and they would come through when he sits. */
 export const UP = 0.08;
-/** The trousers of one under the top of another: they go on up under it, narrower than it is, with a band of their own cloth where they are too low to reach it. */
 export const tucked = (top: Shape, own: Shape): Shape => {
   const { low, high, hem, room } = hollow(top),
     at = own.at.slice(),
@@ -230,7 +216,6 @@ export const tucked = (top: Shape, own: Shape): Shape => {
     const tri = [own.index[t], own.index[t + 1], own.index[t + 2]];
     if (!tri.every((k) => Math.abs(at[k * 3]) < WIDE && at[k * 3 + 1] > edge[k] + UP)) index.push(...tri);
   }
-  /** The rim of the trousers by angle: how high they reach there, how far out that is, and the corner nearest to it. */
   const rim = Array.from({ length: AROUND }, () => ({ y: -1, r: 0, k: -1 }));
   spread(
     { at, index: own.index },
@@ -260,7 +245,6 @@ export const tucked = (top: Shape, own: Shape): Shape => {
     to = hem.map((y) => y + 0.022),
     base = count;
   if (from.every((y, x) => y >= to[x])) return { ...own, at, index };
-  /** One spot of the cloth at his side for the whole band: seen round the waist the pictures of belt and pockets would be stripes. */
   const plain = source[Math.round(AROUND * 0.75)].k;
   const spots: number[] = [],
     ups: number[] = [],
@@ -303,7 +287,6 @@ export const tucked = (top: Shape, own: Shape): Shape => {
     index,
   };
 };
-/** All pieces as one. */
 export const merged = (
   all: readonly Shape[],
 ): Required<Omit<Shape, "to" | "index">> & { index: Uint32Array<ArrayBuffer> } => {
@@ -336,11 +319,8 @@ export const merged = (
 };
 export type Joined = ReturnType<typeof merged>;
 const there = (list: readonly (Shape | undefined)[]): Shape[] => list.filter((s): s is Shape => s !== undefined);
-/** Where the bridge of the nose of this face lies, against the middle of all of them. */
 export const bridgeOf = ({ map }: Person): readonly number[] => read(map.at, 0.5, 0.33, [0, 0, 0]);
-/** Cloth where others have loose hair, see clothes.ts. */
 const fringe = (s: Shape): Shape => ({ ...s, garb: new Float32Array(s.at.length / 3).fill(-1) });
-/** Head and neck, whatever he wears. */
 const headed = ({ face, hair, top }: Parts, covered: Coat["covered"] = null): Shape[] =>
   there([
     ...masked(hair, face),
@@ -348,13 +328,11 @@ const headed = ({ face, hair, top }: Parts, covered: Coat["covered"] = null): Sh
     hair.nape,
     collared(top, hair),
   ]);
-/** How far the cloth of a scarf stays off what it lies on, and how thick that can be. */
 const OFF = 0.007,
   THICK = 0.1,
-  /** Into how many parts an edge of it is cut to look for them. */ SPOTS = 3,
-  /** How far around a spot the cloth goes with it. */ WITH = 0.025,
-  /** The inner side of a fold stays so much behind the outer one. */ LINED = 0.003;
-/** A scarf over clothes that it was not made for: wherever they come through it is lifted the way that it looks itself, and what is next to it goes along, or there would be dents. Eyes and mouth, which come in the same piece, stay. The fringe is `led` by the scarf. */
+  SPOTS = 3,
+  WITH = 0.025,
+  LINED = 0.003;
 export const draped = (
   scarf: Shape,
   onto: readonly Shape[],
@@ -384,7 +362,6 @@ export const draped = (
   }
   const ones = Array.from(same.keys()).filter((k) => same[k] === k && moves(k)),
     outer = (k: number): boolean => up[k * 3] * at[k * 3] + up[k * 3 + 2] * (at[k * 3 + 2] + 0.03) > 0;
-  /** Three numbers of every spot, evened with those of the spots around it. */
   const around = (of: Float32Array, reach: number, takes = (_: number): boolean => true): Float32Array => {
     const out = new Float32Array(count * 3),
       from1 = ones.filter(takes);
@@ -453,7 +430,6 @@ export const draped = (
         .fromArray(up, k * 3)
         .multiplyScalar(lift[k])
         .toArray(by, k * 3);
-  /** Every spot goes as those around it do, whichever layer they are of, but far enough itself. */
   for (let n = 0; n < 3; n += 1) {
     const mean = around(by, WITH);
     for (const k of ones) {
@@ -474,14 +450,12 @@ export const draped = (
     }
   return { shape: { ...scarf, at }, by };
 };
-/** The head and what is wound round it, laid over the clothes that he has on. */
 const scarfed = (parts: Parts, onto: readonly Shape[]): Shape[] => {
   const [skin, loose] = masked(parts.hair, parts.face),
     over = draped(loose, onto),
     { strands } = parts.hair;
   return there([skin, over.shape, strands && fringe(draped(strands, onto, { at: loose.at, by: over.by }).shape)]);
 };
-/** He himself in his own clothes: a head with a face, a neck, a top with hands, trousers with feet. */
 export const joined = (parts: Parts, more: readonly Shape[] = [], covered: Coat["covered"] = null): Joined => {
   const { hair, top, trousers } = parts,
     wound = covered === "all",
@@ -502,19 +476,16 @@ export interface Skull {
   at: readonly number[];
   size: readonly number[];
 }
-/** A coat, or the clothes of the 1890s, of somebody in the library, and whose hat it has. */
 export interface Coat {
   shape: Shape;
-  old: boolean /** The head that the hat was made for, and the one it goes on now. */;
+  old: boolean;
   was: Skull;
-  now: Skull /** How low the hat comes on a head of size one, from its back to its front. */;
-  rim: (
-    z: number,
-  ) => number /** The coat of the person whose bare legs he has: they are covered in winter as hers are. */;
-  legs?: Shape /** The coat of the person whose boots he has under his own trousers. */;
-  boots?: Shape /** It has gloves of its own, so nothing is seen of his hands. */;
-  gloved?: boolean /** Its collar is so thick that long hair goes into it. */;
-  tucks?: boolean /** What he has on his head already: then this coat has no hat and no shawl, and a scarf lies over it. */;
+  now: Skull;
+  rim: (z: number) => number;
+  legs?: Shape;
+  boots?: Shape;
+  gloved?: boolean;
+  tucks?: boolean;
   covered?: "all" | "crown" | null;
 }
 const {
@@ -532,18 +503,16 @@ const {
   } = PIECE,
   NECK_AT = 0.03,
   WRIST = 0.03,
-  /** Long hair goes into the collar of a winter coat: this much above the foot of the neck it ends. */ TUCKED = 0.04;
+  TUCKED = 0.04;
 const bone = (n: string): number => frame.bones.indexOf(n),
   HANDS = [bone("hand_l"), bone("hand_r")],
   CLOTHED = new Set(frame.bones.flatMap((n, k) => (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(n) ? [k] : []))),
   HIPS = new Set(frame.bones.flatMap((n, k) => (/^(pelvis|thigh|calf)/.test(n) ? [k] : [])));
-/** The bone that a corner follows most. */
 const mainOf = ({ joints, shares }: Shape, k: number): number => {
   let best = 0;
   for (let d = 1; d < 4; d += 1) if (shares[k * 4 + d] > shares[k * 4 + best]) best = d;
   return joints[k * 4 + best];
 };
-/** A shape without the triangles whose three corners are all covered. */
 const without = (s: Shape, gone: (k: number) => boolean): Shape => {
   const index: number[] = [];
   for (let t = 0; t < s.index.length; t += 3)
@@ -551,7 +520,6 @@ const without = (s: Shape, gone: (k: number) => boolean): Shape => {
       index.push(s.index[t], s.index[t + 1], s.index[t + 2]);
   return { ...s, index };
 };
-/** Hair and forehead pressed in under a hat; `puff` is how far they come out again when he takes it off, and what stands above it is hidden. As in people/coats.ts. */
 const pressed = (s: Shape, { at: mid, size }: Skull, rim: Coat["rim"]): Shape[] => {
   const at = s.at.slice(),
     count = at.length / 3,
@@ -582,7 +550,6 @@ const pressed = (s: Shape, { at: mid, size }: Skull, rim: Coat["rim"]): Shape[] 
     { ...part, index: below, garb: new Float32Array(count).fill(UNDER) },
   ];
 };
-/** He in a coat, or in the clothes of the 1890s: the pieces of that coat, his own head, neck and hands, and under a winter coat his own trousers and shoes. */
 export const wrapped = (
   parts: Parts,
   { shape, old, was, now, rim, legs, boots, gloved, tucks = !old, covered }: Coat,
@@ -664,7 +631,6 @@ export const wrapped = (
     ]),
   );
 };
-/** What a coat of the library has below the hips, at the place that trousers have on his sheet. */
 const lower = (s: Shape): Shape => {
   const garb = s.garb ?? new Float32Array(s.at.length / 3),
     uv = s.uv.slice(),

@@ -4,7 +4,6 @@ import type { Spot, Tint } from "./shell.ts";
 
 const CURVE = 6,
   SLIM = 0.9;
-/** A pointed arch over a straight opening: each half is a part of a circle round the foot of the other one. */
 export const pointed = (at: number, half: number, low: number, straight: number, curve = CURVE): Point[] => {
   const spring = low + straight,
     arc = Array.from({ length: curve + 1 }, (_, k): Point => {
@@ -21,10 +20,8 @@ export const pointed = (at: number, half: number, low: number, straight: number,
       .map(([s, h]): Point => [2 * at - s, h]),
   ];
 };
-/** How high such an arch is, from 1 in its middle to 0 at its foot, `u` of its half width away from the middle. */
 export const lancet = (u: number): number => Math.sqrt(Math.max(0, 4 - (1 + Math.min(1, Math.abs(u))) ** 2) / 3);
 
-/** A wall by itself: metres along it, and metres out from it to who looks at it. */
 export interface Plane {
   line: Segment;
   long: number;
@@ -36,7 +33,6 @@ export const planeOf = (line: Segment): Plane => {
     uy = (line[3] - line[1]) / long;
   return { line, long, spot: (s, out) => [line[0] + ux * s + uy * out, line[1] + uy * s - ux * out] };
 };
-/** One side of a room with many sides, seen from its middle: how far it is away, in which direction, and half its length. */
 export const facet = ([x, y]: Point, far: number, turn: number, half: number): Plane => {
   const c = Math.cos(turn),
     s = Math.sin(turn);
@@ -50,7 +46,6 @@ export interface Arch {
 }
 const over = (a: Arch): Point[] => pointed(a.at, a.half, 0, a.straight).slice(2).reverse(),
   slim = (a?: Arch, b?: Arch): boolean => a !== undefined && b !== undefined && b.at - b.half - a.at - a.half < SLIM;
-/** The outline of a wall that stands on arches. Between two that are close together it ends above the ground, on a shaft. */
 export const onArches = (head: readonly Point[], arches: readonly Arch[]): Point[] => [
   head[0],
   ...arches.flatMap((a, k): Point[] => [
@@ -60,7 +55,6 @@ export const onArches = (head: readonly Point[], arches: readonly Arch[]): Point
   ]),
   ...head.slice(1),
 ];
-/** The inside of those arches through the thickness of the wall, and a moulding round the head of each. */
 export const soffits = (
   wall: Mason,
   trim: Mason,
@@ -93,7 +87,6 @@ export const soffits = (
     trim.face(p.line, foot, [...curve, ...rim.reverse()], [], tint.map((v) => v * 1.12) as Tint, 0.07);
   });
 };
-/** Lancets with their deep sides, and what one sees behind them. */
 export const lancets = (
   wall: Mason,
   behind: Mason,
@@ -122,7 +115,6 @@ export const lancets = (
     behind.face(p.line, foot, ring, [], light, -deep);
   }
 };
-/** A rib of stone along a way through the air. */
 export const rib = (m: Mason, way: (u: number) => Spot, parts: number, thick: number, tint: Tint): void => {
   let last = way(0);
   for (let k = 1; k <= parts; k += 1) {
@@ -131,7 +123,6 @@ export const rib = (m: Mason, way: (u: number) => Spot, parts: number, thick: nu
     last = next;
   }
 };
-/** A carved knot where ribs meet. */
 export const boss = (m: Mason, [x, y, z]: Spot, r: number, tint: Tint): void =>
   m.turned(
     [x, y],

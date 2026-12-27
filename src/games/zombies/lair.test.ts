@@ -4,7 +4,6 @@ import { register } from "../register.ts";
 import { field } from "./field.ts";
 import { hidden, lair, sees } from "./lair.ts";
 
-/** A street 16 m wide along x with houses on both sides, and an alley 4 m wide every 30 m. */
 const street = (x: number, y: number): boolean => Math.abs(y) < 8 || ((x % 30) + 30) % 30 < 4,
   eye = { x: 15, y: 0, look: 0 };
 const dice = (seed: number) => () => {

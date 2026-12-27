@@ -1,0 +1,34 @@
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.glb binary
+*.bin binary
+*.m4a binary
+*.mp3 binary
+*.woff2 binary
+pnpm-lock.yaml linguist-generated -diff
+.dependency-cruiser-known-violations.json linguist-generated -diff
+builder/indoor/*.json linguist-generated -diff
+builder/art-raw.json linguist-generated -diff
+src/embassies/osm.json linguist-generated -diff
+src/old/ohm.json linguist-generated -diff
+src/placed/rows.json linguist-generated -diff
+src/placed/roofs.json linguist-generated -diff
+src/chrome/icons.json linguist-generated -diff
+builder/me/m_run_neutral.json linguist-generated -diff
+src/design/roof.sample.json linguist-generated -diff
+src/houses/uses.json linguist-generated -diff
+src/inside/halls/aberdeen.json linguist-generated -diff
+src/inside/halls/nature.json linguist-generated -diff
+src/old/drift.json linguist-generated -diff
+src/old/lumber.json linguist-generated -diff
+src/old/map.json linguist-generated -diff
+src/parts/holocaust.json linguist-generated -diff
+src/parts/kiweki.json linguist-generated -diff
+src/parts/letters.json linguist-generated -diff
+src/parts/statues.json linguist-generated -diff
+src/parts/thunderhead.json linguist-generated -diff
+src/parts/watchmen.json linguist-generated -diff
+src/people/swings.json linguist-generated -diff
+src/water/skateway-1.json linguist-generated -diff

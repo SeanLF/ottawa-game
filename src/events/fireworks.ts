@@ -2,7 +2,6 @@ import table from "./fireworks.json" with { type: "json" };
 
 export type Kind = keyof typeof table.kinds;
 type Colour = readonly [number, number, number];
-/** One shell: `leaves` the water, opens at `opens`, both in seconds of the show, at x, y and `high` metres over the sea. The stars begin in one colour and end in the other. */
 export interface Shell {
   leaves: number;
   opens: number;
@@ -23,10 +22,8 @@ const own = (n: number): number => {
   return v - Math.floor(v);
 };
 const among = ([a, b]: number[], share: number): number => a + (b - a) * share;
-/** A shell needs longer to a greater height. */
 const climbs = (up: number): number => 0.9 + up / 170;
 const SITES = Object.values(table.sites);
-/** All shells of the evening in the order in which they open, worked out from the acts: the same for everybody, and the same at both sites but for a hair's breadth. */
 export const score: readonly Shell[] = SITES.flatMap((site, q) =>
   table.acts.flatMap((act, n) =>
     Array.from({ length: Math.ceil((act.to - act.from) / act.every) }, (_, k) => {
@@ -56,9 +53,7 @@ export const score: readonly Shell[] = SITES.flatMap((site, q) =>
   ),
 ).sort((a, b) => a.opens - b.opens);
 export const burns = ({ kind }: Shell): number => table.kinds[kind].burns;
-/** What is in the air at this second. */
 export const inAir = (t: number): Shell[] => score.filter((s) => t >= s.leaves && t < s.opens + burns(s));
-/** How brightly a shell lights the city: a flash that is soon over, and the glow of its stars. */
 export const shines = (s: Shell, t: number): number => {
   const age = t - s.opens;
   return age < 0 ? 0 : s.size * (Math.exp(-age * 5) + 0.22 * Math.max(0, 1 - age / burns(s)));

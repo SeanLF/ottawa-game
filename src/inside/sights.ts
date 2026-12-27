@@ -10,7 +10,6 @@ export interface Sight {
   fr: string;
   at: Point;
 }
-/** A small plate under a window: how far along the wall its middle is, in the frame of the house. */
 export interface Plate {
   en: string;
   fr: string;
@@ -25,11 +24,9 @@ export const { sights } = z
     ),
   })
   .parse(raw);
-/** How wide a plate is, and how much room each one has on the sill. */
 export const PLATE = 0.72,
   ROOM = 0.78;
 
-/** Where the line from the middle of a room to a place goes through its walls. */
 const through = ([x0, y0, x1, y1]: Box, [x, y]: Point): { side: Side; along: number } => {
   const mx = (x0 + x1) / 2,
     my = (y0 + y1) / 2,
@@ -41,7 +38,6 @@ const through = ([x0, y0, x1, y1]: Box, [x, y]: Point): { side: Side; along: num
     ? { side: dx > 0 ? "right" : "left", along: my + dy * t }
     : { side: dy > 0 ? "back" : "front", along: mx + dx * t };
 };
-/** Every sight gets its plate under the window through which one sees it, in the order in which they stand out there, and none lies on another. */
 export const platesOf = (
   h: Pick<Blueprint, "at" | "facing" | "windows">,
   room: { id: string; box: Box },

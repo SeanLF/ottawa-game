@@ -1,6 +1,5 @@
 import AppKit
 
-/// Buttons of a controller go into the folder `pad`, where they fill their picture.
 let folder = URL(fileURLWithPath: CommandLine.arguments[1]), pad = folder.lastPathComponent == "pad", side = pad ? 128.0 : 96.0, points = pad ? 104.0 : 58.0
 for name in CommandLine.arguments.dropFirst(2) {
   let set = NSImage.SymbolConfiguration(pointSize: points, weight: .medium)

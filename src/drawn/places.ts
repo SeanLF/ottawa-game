@@ -44,7 +44,6 @@ const GRID = 1.5,
   SECOND = 5;
 const BAND = 4.4,
   SHY = 0.5;
-/** In winter the same children draw with their mittens in the snow beside the path: other drawings, no chalk, no hopscotch. */
 export const inSnow = (drawings: readonly Drawing[]): Drawing[] =>
   drawings.map((d) => ({ ...d, sort: d.sort === "snow" ? "whole" : d.sort === "trace" ? "scribble" : "glow" }));
 export const beside =
@@ -67,7 +66,6 @@ const sides = ({ x, y, turn, size, which }: Mark, drawings: readonly Drawing[]) 
   return { x, y, c: Math.cos(turn), s: Math.sin(turn), w: (w * size) / 2, h: (h * size) / 2 };
 };
 type Box = ReturnType<typeof sides>;
-/** Two turned rectangles are apart when one of their four sides separates them. */
 export const apart = (a: Box, b: Box, gap: number): boolean =>
   [a, b].some(({ c, s }) =>
     [
@@ -93,7 +91,6 @@ const fits = (stone: Paving["stone"], { x, y, c, s, w, h }: Box): boolean =>
     [0, 0.5],
     [0, -0.5],
   ].every(([p, q]) => stone(x + c * p * w - s * q * h, y + s * p * w + c * q * h) > RIM);
-/** Which way the path runs here: the direction in which you stay on it longest. */
 export const wayOf = (stone: Paving["stone"], x: number, y: number): number => {
   let best = 0,
     most = -1;
@@ -111,7 +108,6 @@ export const wayOf = (stone: Paving["stone"], x: number, y: number): number => {
   }
   return best;
 };
-/** One group of children at work: a few drawings of different sizes, one not finished, scribbles where a stick was tried, and the chalk beside it. */
 const gathering = (
   { x, y, along, game }: Site,
   drawings: readonly Drawing[],
@@ -177,7 +173,6 @@ const gathering = (
   }
   return drawn < FEWEST ? [] : out;
 };
-/** Blocks do not know each other: of two groups too near to each other the one with the higher rank stays, whichever came first. */
 export const spaced = <G extends Group>(groups: readonly G[]): G[] =>
   groups.filter(
     (g) =>
@@ -188,7 +183,6 @@ export const spaced = <G extends Group>(groups: readonly G[]): G[] =>
           (o.rank > g.rank || (o.rank === g.rank && o.x + o.y > g.x + g.y)),
       ),
   );
-/** All the chalk of one block. Children draw where they are: beside each playground, school and market on the nearest paving, at most NEAR metres off, and now and then in front of a house. Between two groups there is nothing. */
 export const groupsIn = (
   i: number,
   j: number,

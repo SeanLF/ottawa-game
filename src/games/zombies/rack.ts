@@ -14,12 +14,11 @@ interface Range<T> {
   hit: (body: T, part: Part, blow: Blow) => void;
   others?: () => readonly T[];
   past?: (from: Triple, way: Triple, reach: number) => void;
-  town?: Town /** Whoever loses blood when a shot meets them; nobody in a game. */;
-  bleeds?: (body: T) => boolean /** How many magazines he carries for each gun; without it there is no end. */;
-  spare?: number /** Against a horde: every gun with its `wild` numbers. */;
+  town?: Town;
+  bleeds?: (body: T) => boolean;
+  spare?: number;
   wild?: boolean;
 }
-/** Every weapon he can hold. One is loaded when he first takes it, keeps its rounds when he puts it away, and only one is up at a time. */
 export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bleeds, spare, wild }: Range<T>) => {
   const all = new Map<ArmId, Awaited<ReturnType<typeof shooter<T>>> | Awaited<ReturnType<typeof club<T>>> | null>();
   let id: ArmId = "pistol",
@@ -72,12 +71,10 @@ export const rack = <T extends Body>({ view, sounds, hit, others, past, town, bl
         }
       return all.get(id)?.step(dt, may && !busy, targets) ?? { bang: false };
     },
-    /** Whether he has a gun that can be filled, and filling them all: a box fits every gun. One he never took is full anyway. */
     takes: (): boolean => [...all.values()].some((s) => s && "gives" in s),
     gives: (): void => {
       for (const s of all.values()) if (s && "gives" in s && typeof s.gives === "function") s.gives();
     },
-    /** What is left for every gun, in it and on him, beside what one magazine holds; nothing where nobody counts. */
     left: (): Record<string, [left: number, magazine: number]> =>
       spare === undefined
         ? {}

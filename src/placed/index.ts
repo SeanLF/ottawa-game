@@ -47,7 +47,6 @@ interface Standing {
   wide: number;
   field: Field;
 }
-/** A square of the map whose things hide together when they are behind the player. */
 interface Field {
   rows: Set<Standing>;
   ball: THREE.Sphere | null;
@@ -149,7 +148,6 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
   const heat = hearths(scene),
     warm: (Hearth & { away: number })[] = [],
     air = { month: 0, deep: -1 };
-  /** What a row shows in this month, with the names of its models made once, because show() asks for them many times a second. */
   const worn = (row: Row): Pick<Standing, "wears" | "keys"> => {
     const wears = dressed(row, KIND[row.model], air.month, air.deep),
       of = wears ?? row.model;
@@ -213,7 +211,6 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       for (const s of f.rows) s.bed.mesh.setVisibleAt(s.instance, on && s.shown !== "");
     },
   );
-  /** Outside the loop over the rows, because a closure in there makes a scope for each of them. */
   const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
   const show = (x: number, y: number, lift = 0) => {
     const wave = uni.uWave.value.z,

@@ -4,7 +4,6 @@ import { KERB } from "./nightly.ts";
 import type { Body, Pose } from "./pose.ts";
 import { type Arm, flat, type Stance, stances } from "./stance.ts";
 
-/** How far a body bends from the hips up, in degrees: ahead, to its left, to and fro with every two steps, and the head beyond that. */
 export interface Bow {
   nod: number;
   roll: number;
@@ -23,7 +22,6 @@ const HANDLE: Hold["arms"] = {
     [0, -1, -0.1],
   ],
 };
-/** Somebody pushes a cart with what he owns. Somebody has an arm round the back of a friend and holds the hand that lies over the own shoulder; the friend leans on him and is unsteady. */
 export const WALKS: Record<string, Hold & { bow?: Bow }> = {
   carts: { base: "walk", arms: HANDLE },
   "carts-stand": { base: "stand", most: 24, arms: HANDLE },
@@ -84,19 +82,13 @@ export const WALKS: Record<string, Hold & { bow?: Bow }> = {
     },
   },
 };
-/** How far beside him the one goes who is held. */
 export const HELD_AT = 0.42;
 export const LOW = { huddles: { frames: 40, fps: 6, speed: 0 }, sleeps: { frames: 36, fps: 5, speed: 0 } } as const;
-/** Who sits or lies on the ground: he stays there, whatever goes by. */
 export const isLow = (act: string): boolean => act in LOW || act in KERB;
-/** With a sleeping bag over the legs. */
 export const isBedded = (act: string): boolean => act in LOW;
-/** Who is held by the one he goes with, and never goes alone. */
 export const isHeld = (act: string): boolean => act === "leans";
-/** What each of these does when he has to stand on his own feet, because a game begins or nobody is with him any more. */
 export const upright = (act: string): string | null =>
   isLow(act) ? "stand" : act === "leans" || act === "helps" || act === "carts" ? "walk" : null;
-/** What somebody makes of an order who carries, holds or is held, or who is on the ground. Hands that hold somebody stay where they are, nobody lets a friend fall, and whoever sits or lies stays there unless he is hurt himself. */
 export const heeds = (act: string, withFriend: boolean, told: Order | null): Order | null => {
   if (!told) return null;
   const { pace, to, from, keep, gone, into } = told,
@@ -138,7 +130,6 @@ const LIES: Stance = {
   r: BELLY(-1),
   feet: { l: { ...flat(0.09, 0.95), tip: -7 }, r: { ...flat(-0.09, 0.95), tip: -7 } },
 };
-/** The seat is the origin, the back is towards the wall; whoever sleeps lies with the head behind the origin. */
 export const resting = (body: Body) => {
   const { of, solve, show } = stances(body),
     poses = { huddles: SITS, sleeps: LIES };

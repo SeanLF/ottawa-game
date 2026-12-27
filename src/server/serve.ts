@@ -1,4 +1,3 @@
-/** The city's data for the page: finished files, and three live feeds. Nothing is computed here. */
 import { appendFileSync, readdirSync, readFileSync, renameSync, statSync, watchFile } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { join } from "node:path";
@@ -90,7 +89,6 @@ watchFile(page, { interval: 1000 }, (now, old) => {
 setInterval(() => {
   for (const ear of ears) ear.write(": here\n\n");
 }, HERE);
-/** Where the file of an address lies. */
 const ways: [RegExp, (hit: RegExpExecArray) => string, RequestHandler][] = [
   [
     /^\/tile\/(-?\d{1,3})\/(-?\d{1,3})$/,
@@ -104,7 +102,6 @@ const ways: [RegExp, (hit: RegExpExecArray) => string, RequestHandler][] = [
   [/^\/buses$/, () => `/buses/${dayFor(readdirSync(join(CITY, "buses")), new Date())}`, city],
   [/^\/[a-z]+$/, ([all]) => all, city],
 ];
-/** An idle connection stays open: a test that computed for seconds met one that had just been closed. */
 const server = createServer({ keepAliveTimeout: 0 }, async (from, to) => {
   const { method, url = "/" } = from,
     path = url.split("?")[0],

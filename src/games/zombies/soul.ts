@@ -69,7 +69,6 @@ export const petted = ({ state, since, until }: Soul, t: number): Petted | null 
     return t < until - FALL ? { act: "fall", since } : { act: "fall", since: until - FALL, back: true };
   return null;
 };
-/** What it does while it cannot choose: `fall` is how it goes down, and it lies as that fall leaves it. */
 export const posed = (
   { state, since, lay }: Soul,
   t: number,
