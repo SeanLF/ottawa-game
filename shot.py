@@ -3,10 +3,10 @@ import sys,time,json,fcntl
 def slot(since=time.time()):
     while True:
         for n in ("browser-3.lock","browser-2.lock","browser.lock"):
-            f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+n,"w")
+            f=open("/Users/sean/Developer/ottawa-workshop/bank/"+n,"w")
             try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
             except OSError: f.close()
-        if time.time()-since>5: f=open("/Users/sean/Developer/ottawa-3000/.work/splat/bank/"+("browser-3.lock","browser-2.lock")[os.getpid()%2],"w"); fcntl.flock(f,fcntl.LOCK_EX); return f
+        if time.time()-since>5: f=open("/Users/sean/Developer/ottawa-workshop/bank/"+("browser-3.lock","browser-2.lock")[os.getpid()%2],"w"); fcntl.flock(f,fcntl.LOCK_EX); return f
         time.sleep(.2)
 LOCK=slot()
 from playwright.sync_api import sync_playwright
@@ -18,5 +18,5 @@ with sync_playwright() as p:
         g.goto(f"{base}/?still&{q}",wait_until="domcontentloaded"); t=time.time()
         try: g.wait_for_function("window.lab && lab.tiles.size>40",timeout=20000)
         except Exception: print(n,"slow",g.evaluate("window.lab?lab.tiles.size:-1"))
-        g.wait_for_timeout(3500); g.screenshot(path=f"/Users/sean/Developer/ottawa-3000/.work/splat/bank/{n}.png"); print(n,round(time.time()-t,1),"s",g.evaluate("[lab.tiles.size,lab.renderer.info.render.calls,lab.renderer.info.render.triangles]")); g.close()
+        g.wait_for_timeout(3500); g.screenshot(path=f"/Users/sean/Developer/ottawa-workshop/bank/{n}.png"); print(n,round(time.time()-t,1),"s",g.evaluate("[lab.tiles.size,lab.renderer.info.render.calls,lab.renderer.info.render.triangles]")); g.close()
     b.close(); [print("!",e) for e in list(errs)[:8]]

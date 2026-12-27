@@ -1,6 +1,6 @@
 import datetime, json, shutil, sys, time
 
-LOG = "/Users/sean/Developer/ottawa-3000/.work/splat/grow/cache/perf.jsonl"
+LOG = "/Users/sean/Developer/ottawa-workshop/grow/cache/perf.jsonl"
 
 
 def his():

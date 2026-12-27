@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-cd /Users/sean/Developer/ottawa-3000/.work/splat
+cd /Users/sean/Developer/ottawa-workshop
 if [ "$(git -C grow rev-parse HEAD)" != "$(git -C grow rev-parse lead)" ]; then
   git -C grow merge --ff-only lead | tail -1
   sh tools/again.sh

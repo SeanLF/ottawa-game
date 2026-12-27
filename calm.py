@@ -5,7 +5,7 @@ if sys.argv[1:] in (["npm", "test"], ["npx", "tsc", "--noEmit"]) or sys.argv[1:4
 if any("playwright" in word for word in sys.argv[1:]):
     os.nice(12)
     os.execvp(sys.argv[1], sys.argv[1:])
-bank = "/Users/sean/Developer/ottawa-3000/.work/splat/bank"
+bank = "/Users/sean/Developer/ottawa-workshop/bank"
 line = f"{bank}/line"
 os.makedirs(line, exist_ok=True)
 mine = f"{time.time():017.3f}-{os.getpid()}"

@@ -1,6 +1,6 @@
 """Recordings of the announcer -> the game: loudness measured, a little room round the voice, m4a."""
 import json,re,subprocess,sys
-W='/Users/sean/Developer/ottawa-3000/.work/splat/'; B=W+'bank/told/'; O=W+'lanes/lead/public/sounds/'; T=W+'lanes/lead/src/sound/told.json'
+W='/Users/sean/Developer/ottawa-workshop/'; B=W+'bank/told/'; O=W+'lanes/lead/public/sounds/'; T=W+'lanes/lead/src/sound/told.json'
 t=json.load(open(T)); ids=json.load(open(B+'ready.json')); new=[i for i in ids if i not in t['clips'] or '--all' in sys.argv]
 FX='apad=pad_dur=0.35,aecho=0.9:0.6:95|210:0.22|0.12,acompressor=threshold=-22dB:ratio=3:attack=5:release=80,alimiter=limit=0.89'
 def run(i):

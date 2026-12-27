@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
-ROOT = pathlib.Path("/Users/sean/Developer/ottawa-3000/.work/splat")
+ROOT = pathlib.Path("/Users/sean/Developer/ottawa-workshop")
 source, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 kinds = {".js": "text/javascript", ".html": "text/html", ".ply": "application/octet-stream", ".wasm": "application/wasm"}
 PAGE = '<script type="importmap">{"imports":{"three":"/three/three.module.js","three/addons/":"/three/examples/jsm/","@sparkjsdev/spark":"/spark/spark.module.js"}}</script>'

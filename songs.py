@@ -1,7 +1,7 @@
 """Picked songs -> the game: even loudness, m4a, and the list in music.json."""
 import json,re,subprocess,unicodedata,os
 from concurrent.futures import ThreadPoolExecutor as P
-W='/Users/sean/Developer/ottawa-3000/.work/splat/'; B=W+'bank/songs2/'; O=W+'grow/page/models/music/'; M=W+'lanes/lead/src/sound/music.json'
+W='/Users/sean/Developer/ottawa-workshop/'; B=W+'bank/songs2/'; O=W+'grow/page/models/music/'; M=W+'lanes/lead/src/sound/music.json'
 SKIP={'Escaping Like Indiana Jones'}; KEEP={'oldchase':['old-time-piano-slow-car-chase']}
 rows=[r for r in json.load(open(B+'sources.json')) if r['title'] not in SKIP and os.path.exists(B+r['file'])]; had={s['id']:s for l in json.load(open(M)).values() for s in l}
 slug=lambda s: re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower().replace("'",'')).strip('-')

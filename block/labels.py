@@ -1,5 +1,5 @@
 import os, pathlib, sys, time
-os.environ.update(HF_HOME="/Users/sean/Developer/ottawa-3000/.work/splat/models", HF_HUB_OFFLINE="1")
+os.environ.update(HF_HOME="/Users/sean/Developer/ottawa-workshop/models", HF_HUB_OFFLINE="1")
 import numpy as np, torch
 from PIL import Image
 from transformers import SegformerForSemanticSegmentation

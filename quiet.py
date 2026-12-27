@@ -1,6 +1,6 @@
 """Runs a command while our own heavy runs wait: takes every browser and heavy slot, pauses block builders, lets them go on afterwards (at most five minutes)."""
 import fcntl, os, signal, subprocess, sys, time
-BANK = "/Users/sean/Developer/ottawa-3000/.work/splat/bank/"
+BANK = "/Users/sean/Developer/ottawa-workshop/bank/"
 held = [open(BANK + n, "w") for n in ("browser.lock", "browser-2.lock", "browser-3.lock", "browser-lead.lock", "heavy-0.lock", "heavy-1.lock")]
 end = time.time() + 300
 for f in held:

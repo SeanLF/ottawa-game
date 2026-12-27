@@ -1,7 +1,7 @@
 #!/bin/sh
 # Starts the game on this Mac in the Rex session "ottawa-game", one tab for each server: the city's data (8318), the door for saves and notes (8319), the page (8317), the page for the home (8321) and the picture for the iPad (8322).
 set -e
-W=/Users/sean/Developer/ottawa-3000/.work/splat
+W=/Users/sean/Developer/ottawa-workshop
 if [ "${1:-}" ]; then
   N="$(tailscale status --json | jq -r '.Self.DNSName|rtrimstr(".")')"
   case "$1" in

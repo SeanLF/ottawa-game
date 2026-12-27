@@ -1,7 +1,7 @@
 import json,sys,math,os
 from concurrent.futures import ThreadPoolExecutor
 from remotezip import RemoteZip
-W="/Users/sean/Developer/ottawa-3000/.work/splat/"
+W="/Users/sean/Developer/ottawa-workshop/"
 def far(a,b,lat,lon): return math.hypot((a-lat)*111200,(b-lon)*111200*math.cos(math.radians(lat)))
 rides=json.load(open(W+"bank/rides.json")); names={n.rsplit("/",1)[-1][:-4]:n for n in json.load(open(W+"meta/vol2.json"))}
 jobs=[]

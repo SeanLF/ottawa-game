@@ -1,7 +1,7 @@
 """Keeps Sean's own window smooth: closes test slots while it stutters, and lets test browsers give way to it. Opens the slots again when it is smooth or idle."""
 import datetime, fcntl, json, os, statistics, subprocess, threading, time
 
-home = "/Users/sean/Developer/ottawa-3000/.work/splat"
+home = "/Users/sean/Developer/ottawa-workshop"
 order = ["browser-3", "browser-2"]
 wanted, held, waiting = set(), {}, set()
 say = lambda *words: print(time.strftime("%H:%M:%S"), *words, flush=True)
