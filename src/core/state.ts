@@ -33,6 +33,22 @@ export const shape = z.object({
   vibration: z.boolean().default(true),
 });
 export type State = z.infer<typeof shape>;
+const change = z.object({
+  clock: z.enum(["own", "city"]),
+  resumes: z.boolean(),
+  hands: z.enum(["none", "all"]),
+  findsGuns: z.boolean(),
+  needs: z.array(z.enum(["halls", "animals"])),
+});
+type Change = z.infer<typeof change>;
+const GAMES = Object.fromEntries(Object.entries(table).map(([id, row]) => [id, change.parse(row)])) as Record<
+  keyof typeof table,
+  Change
+>;
+const NONE: Change = { clock: "city", resumes: true, hands: "all", findsGuns: false, needs: [] };
+Object.freeze(NONE.needs);
+Object.freeze(NONE);
+export const gameOf = (game: State["game"]): Change => (game === "none" ? NONE : GAMES[game]);
 const known = (of: z.ZodObject, all: object): object =>
   Object.fromEntries(Object.entries(all).filter(([k, v]) => k in of.shape && z.safeParse(of.shape[k], v).success));
 /** What was saved, without the parts that do not fit any more. */
