@@ -121,7 +121,7 @@ write(
   `${JSON.stringify({ ...tsconfig, include: ["src", "tools", "functions", "live", "vite.config.ts"] }, null, 2)}\n`,
 );
 cpSync(join(root, "open/repo"), out, { recursive: true });
-for (const f of ["README.md", "LICENSE", "CREDITS.md"]) write(f, read(f));
+for (const f of ["README.md", "LICENSE", "LICENSES/MIT.txt", "CREDITS.md"]) write(f, read(f));
 write(
   ".gitignore",
   `node_modules\n.vite\ndist-public\n.wrangler\n/public/*\n!/public/credits.txt\n!/public/hop.html\n!/public/privacy.html\n!/public/favicon.*\n!/public/icon-*.png\n!/public/apple-touch-icon.png\n!/public/og.jpg\n!/public/manifest.webmanifest\n!/public/robots.txt\n!/public/sitemap.xml\n!/public/llms.txt\n!/public/.well-known/\n!/public/_headers\n!/public/_routes.json\n/src/chrome/scenes/\n/src/wheel/pictures/\n/src/wheel/scenes/\n`,
@@ -169,7 +169,7 @@ const runs = Object.keys(pack.dependencies).filter((n) => !typed(n) && used(n)),
     .sort();
 write(
   "package.json",
-  `${JSON.stringify({ name: "ottawa", version: "1.0.0", private: true, type: "module", license: "MIT", homepage: process.env.SITE ?? "", repository: process.env.REPO ?? "", engines: { node: ">=26" }, scripts: { dev: "vite", build: "vite build", preview: "vite preview", check: "tsc --noEmit", test: "node --test 'src/**/*.test.ts' 'tools/**/*.test.ts'", assets: "node tools/assets.ts" }, dependencies: exact(runs), devDependencies: exact(builds) }, null, 2)}\n`,
+  `${JSON.stringify({ name: "ottawa", version: "1.0.0", private: true, type: "module", license: "AGPL-3.0-or-later", homepage: process.env.SITE ?? "", repository: process.env.REPO ?? "", engines: { node: ">=26" }, scripts: { dev: "vite", build: "vite build", preview: "vite preview", check: "tsc --noEmit", test: "node --test 'src/**/*.test.ts' 'tools/**/*.test.ts'", assets: "node tools/assets.ts" }, dependencies: exact(runs), devDependencies: exact(builds) }, null, 2)}\n`,
 );
 
 const who = secrets(),

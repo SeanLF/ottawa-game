@@ -20,6 +20,10 @@ If you find something wrong, please fix it if you can, and send it in as a pull 
 
 If something reads as unfair or biased towards anybody, please say so, and say what would be better. Nobody is meant to be made small here. It is for fun, and to share Canadian things.
 
+You keep the rights to what you send in, and share it under the licence of this repository. Everybody who helps is named in the credits, whatever kind of help it was.
+
+Nobody is paid today. If money comes in, the budget will be public and paid work will be agreed in advance.
+
 ## Work on it
 
 You need [mise](https://mise.jdx.dev). It brings Node, pnpm, uv and the other tools in the right versions.
@@ -75,4 +79,4 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org). From
 
 ## Licence
 
-The code is under the MIT licence, see [LICENSE](LICENSE). The data tables and the symbols of Apple have their own licences, see [CREDITS.md](CREDITS.md). Models, sounds and music are credited in [public/credits.txt](public/credits.txt). Some songs and sounds there may not be used for money.
+The code is under the GNU Affero General Public License, version 3 or later, see [LICENSE](LICENSE): you may use, change and share it, and whoever runs a changed version for others shares those changes too. The data tables and the symbols of Apple have their own licences, see [CREDITS.md](CREDITS.md). Models, sounds and music are credited in [public/credits.txt](public/credits.txt). Some songs and sounds there may not be used for money.
