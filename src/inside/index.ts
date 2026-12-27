@@ -100,7 +100,6 @@ export const inside = async (
     } = house({
       outdoors,
       scene,
-      renderer,
       camera,
       plan,
       view,
@@ -264,7 +263,6 @@ export const inside = async (
       prep.add(
         surroundings(renderer, scene),
         (function* (): Work {
-          renderer.compile(view.scene, view.lens);
           yield "frame";
         })(),
       );

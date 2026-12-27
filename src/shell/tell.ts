@@ -38,6 +38,7 @@ interface State {
 type Draft = Pick<State, "draft" | "pin" | "again" | "name">;
 interface Ways {
   canvas: HTMLCanvasElement | OffscreenCanvas;
+  chip: string;
   camera: THREE.PerspectiveCamera;
   things: Things;
   hit: (x: number, y: number) => Hit | null;
@@ -171,7 +172,7 @@ const onScreen = ({ x, y, z }: Pick<Spot, "x" | "y" | "z">): { x: number; y: num
     ? null
     : { x: ((u + 1) / 2) * innerWidth, y: ((1 - v) / 2) * innerHeight, far };
 };
-export const details = (): string => (ways ? listed(machine(ways.canvas)) : "");
+export const details = (): string => (ways ? listed(machine(ways.canvas, ways.chip)) : "");
 const mail = async (at: Spot, text: string): Promise<Fate> => {
   const { month, hour, style } = world.get(),
     street = ways?.street(at.x, at.y) ?? "",

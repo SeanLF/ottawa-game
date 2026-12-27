@@ -58,14 +58,10 @@ export const written = (
     .map(([k, v]) => `${k}: ${v}`)
     .join("\n")
     .slice(0, 3000);
-export const machine = (canvas: HTMLCanvasElement | OffscreenCanvas): Machine => {
-  const gl = canvas.getContext("webgl2"),
-    named = gl?.getExtension("WEBGL_debug_renderer_info");
-  return {
-    build: running(),
-    browser: navigator.userAgent,
-    chip: String(gl?.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ""),
-    screen: `${canvas.width} × ${canvas.height}`,
-    pad: navigator.getGamepads().find((p) => p)?.id ?? "",
-  };
-};
+export const machine = (canvas: HTMLCanvasElement | OffscreenCanvas, chip: string): Machine => ({
+  build: running(),
+  browser: navigator.userAgent,
+  chip,
+  screen: `${canvas.width} × ${canvas.height}`,
+  pad: navigator.getGamepads().find((p) => p)?.id ?? "",
+});

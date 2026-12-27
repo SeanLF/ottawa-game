@@ -182,7 +182,6 @@ export const hall = (
     } = house({
       outdoors,
       scene,
-      renderer,
       camera,
       plan,
       view,

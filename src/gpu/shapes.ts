@@ -34,10 +34,15 @@ interface Placed {
   at: V3;
   up: V3;
 }
+const drySeason = new THREE.Vector4(),
+  citySeason = new THREE.Vector4();
+export const rooms = new WeakSet<THREE.Object3D>();
 export const live = {
   time: uniform(0).setGroup(renderGroup),
   me: uniform(uni.uMe.value as THREE.Vector3).setGroup(renderGroup),
-  season: uniform(new THREE.Vector4()).setGroup(renderGroup),
+  season: uniform(new THREE.Vector4())
+    .setGroup(renderGroup)
+    .onRenderUpdate(({ scene }) => (scene && rooms.has(scene) ? drySeason : citySeason.copy(uni.uSeason.value))),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
 const placed = (shape: () => Placed): V3 =>

@@ -16,13 +16,13 @@ import { apart } from "./blueprint";
 import type { Piece } from "./furnish";
 import { type Guest, placing, seatsOf } from "./guests";
 import { CALM, down, gait, HASTE, slow } from "./coming";
-import { house, type Seen, WARM, type World } from "./house";
+import { house, type Look, type Seen } from "./house";
 import type { Inside } from "./index";
 import { layout, LEVEL, planOf } from "./layout";
 import { panic } from "./panic.ts";
 import type { Point } from "./plan";
 import places from "./places.json";
-import type { Look, Portal } from "./portal";
+import type { Portal } from "./portal";
 import { before, type House, type Premise, premisesOf } from "./premises";
 import table from "./premises.json";
 import { type Public, visitors } from "./public";
@@ -72,7 +72,7 @@ type Shop = Inside & {
   glass: ReturnType<typeof glassOf>;
   drawn: boolean;
   sights: () => readonly Seen[];
-  room: World;
+  room: ReturnType<typeof house>["room"];
   drop: () => void;
 };
 export const opens = ({ kind }: { kind: Pick<Premise["kind"], "hours"> }): boolean => {
@@ -106,7 +106,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     stands: Awaited<ReturnType<typeof visitors>> | null = null,
     standers: Public | null = null,
     since = 0,
-    room: World | null = null,
     told: Premise | null = null;
   sun.position.set(0.35, 1, 0.25);
   const wait = function* (all: Promise<unknown>): Work {
@@ -118,7 +117,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
   };
   const begin = function* (): Work {
     yield* surroundings(renderer, scene);
-    renderer.compile(view().scene, view().lens);
     yield "frame";
     prep.light(sky);
     prep.light(sun);
@@ -177,17 +175,9 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       guests: Guest[] = [];
     const far = (): number => Math.hypot(gate.at[0] - me.x, gate.at[1] - me.y),
       shown = (): boolean => built && (far() < SHOWS || now() === own);
-    const {
-      doors,
-      within,
-      base,
-      room: inner,
-      peeked,
-      sights,
-    } = house({
+    const { doors, within, base, peeked, room, sights } = house({
       outdoors,
       scene,
-      renderer,
       camera,
       plan,
       view: view(),
@@ -206,7 +196,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     });
     const seats = seatsOf(puts),
       hoursOf = (): number => Math.max(QUIET, Math.min(1, draws(premise.kind.use, day(), world.get().hour)));
-    room ??= inner;
     doors.own.add(frame);
     doors.own.visible = false;
     all.visible = false;
@@ -257,8 +246,8 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       premise,
       far,
       all,
-      room: inner,
       sights,
+      room,
       front: doors.own,
       glass: glassOf(premise),
       drawn: false,
@@ -428,9 +417,9 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     glass: () => live.filter((s) => s.front.visible).map((s) => s.glass),
     peek: (): Look[] => {
       const seen = live.filter((s) => (s.all.visible = s.sights().length > 0));
-      if (!seen.length || !room) return [];
+      if (!seen.length) return [];
       for (const s of seen) s.drawn = true;
-      return [{ seen: seen.flatMap((s) => s.sights()), back: WARM, world: room }];
+      return [{ openings: seen.flatMap((s) => s.sights().map(({ o }) => o)), room: seen[0].room }];
     },
     before: (x: number, y: number): boolean => live.some((s) => s.built() && before(s.premise, x, y)),
     step: (dt: number, z: number, pace: number): void => {
