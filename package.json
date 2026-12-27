@@ -58,5 +58,6 @@
     "sharp": "0.35.6",
     "tailwindcss": "^4.3.5"
   },
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "packageManager": "pnpm@12.30.1"
 }

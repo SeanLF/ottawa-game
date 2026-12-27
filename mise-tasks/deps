@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
 #MISE description="Install exactly the locked packages, for the page and for the builder"
 set -euo pipefail
-lock=$(shasum package-lock.json | cut -d' ' -f1)
-if [ "$(cat node_modules/.lock-sum 2>/dev/null)" != "$lock" ]; then
-  if [ -L node_modules ]; then
-    echo "deps: node_modules is a link to another lane with other packages; remove the link and run this again" >&2
-    exit 1
-  fi
-  npm ci --prefer-offline --no-audit --no-fund --loglevel=error
-  echo "$lock" >node_modules/.lock-sum
+if [ -L node_modules ]; then
+  echo "deps: node_modules is a link to another lane; remove the link and run this again, pnpm gives each lane its own" >&2
+  exit 1
 fi
+CI=true pnpm install --frozen-lockfile --prefer-offline --reporter=silent
 uv sync --quiet --locked --project builder

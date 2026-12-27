@@ -25,7 +25,7 @@
       "!!builder/raw3d",
       "!!builder/rides",
       "!!builder/sheets",
-      "!package-lock.json",
+      "!pnpm-lock.yaml",
       "!.dependency-cruiser-known-violations.json",
       "!tools/comments-most.json",
       "!public"
