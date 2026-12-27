@@ -5,7 +5,7 @@ import { bare, type Stretch } from "./plots.ts";
 import { weathered } from "./weather.ts";
 import { openings } from "./gen/js/facade.js";
 import type { Mesh } from "./gen/mesh.ts";
-import { sideFrame } from "./gen/roof.ts";
+import { sideFrame } from "./gen/side.ts";
 import { colour, type Slot, tintOf, wallSlot } from "./gen/slots.ts";
 import table from "./gen/data/slots.json" with { type: "json" };
 import { type Dressed, pieces } from "./street.ts";

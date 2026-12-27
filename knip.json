@@ -2,6 +2,7 @@
   "$schema": "./node_modules/knip/schema.json",
   "entry": [
     "src/main.ts",
+    "bare/**/*.{ts,html}",
     "src/**/*.test.{ts,tsx}",
     "src/server/serve.ts",
     "open/{pack,serve,copy}.ts",

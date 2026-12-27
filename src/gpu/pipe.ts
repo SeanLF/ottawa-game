@@ -23,7 +23,6 @@ import { traa } from "three/addons/tsl/display/TRAANode.js";
 
 const CONTRAST = 0.4,
   COLOUR = 1.12;
-export type Part = "ao" | "gi" | "traa" | "bloom";
 const shown = (picture: THREE.Node<"vec4">, tone: THREE.ToneMapping): THREE.Node<"vec4"> => {
   const seen = renderOutput(picture, tone, THREE.SRGBColorSpace) as unknown as THREE.Node<"vec4">,
     c = seen.rgb.clamp(0, 1),

@@ -45,20 +45,6 @@
   {
     "type": "dependency",
     "from": "src/cities/city.ts",
-    "to": "src/paving/plan.ts",
-    "unresolvedTo": "../paving/plan.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/cities/city.ts",
     "to": "src/sky/light.ts",
     "unresolvedTo": "../sky/light",
     "dependencyTypes": [
@@ -3254,36 +3240,6 @@
         "dependencyTypes": [
           "local",
           "export"
-        ]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
-    "from": "src/nordic/gen/gable.ts",
-    "to": "src/nordic/gen/roof.ts",
-    "unresolvedTo": "./roof.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "no-circles"
-    },
-    "cycle": [
-      {
-        "name": "src/nordic/gen/roof.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/nordic/gen/gable.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
         ]
       }
     ]

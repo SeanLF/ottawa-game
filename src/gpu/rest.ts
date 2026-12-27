@@ -34,7 +34,7 @@ const NONE = 0,
   SETTLED = 3,
   AGAIN = 24;
 export const alive = new WeakSet<THREE.Material>();
-export const versions = (o: THREE.Object3D, g: THREE.BufferGeometry): number => {
+const versions = (o: THREE.Object3D, g: THREE.BufferGeometry): number => {
   let sum = g.index?.version ?? 0;
   for (const name in g.attributes) {
     const a = g.attributes[name];

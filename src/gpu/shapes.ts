@@ -30,7 +30,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-export interface Placed {
+interface Placed {
   at: V3;
   up: V3;
 }
@@ -40,7 +40,7 @@ export const live = {
   season: uniform(new THREE.Vector4()).setGroup(renderGroup),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
-export const placed = (shape: () => Placed): V3 =>
+const placed = (shape: () => Placed): V3 =>
   Fn((_: unknown, builder: THREE.NodeBuilder) => {
     const { at, up } = shape(),
       { object } = builder as unknown as { object: THREE.Object3D },

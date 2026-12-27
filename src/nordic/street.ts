@@ -4,7 +4,7 @@ import { fittingsOf } from "./gen/fittings.ts";
 import { dressLots, LEFT, RIGHT, useRules } from "./gen/fronts.ts";
 import { buildHouse } from "./gen/house.ts";
 import { Kit } from "./gen/kit.ts";
-import { sideFrame } from "./gen/roof.ts";
+import { sideFrame } from "./gen/side.ts";
 import { settled } from "./gen/slots.ts";
 import type { Plot } from "./plots.ts";
 import rules from "./rules.json" with { type: "json" };

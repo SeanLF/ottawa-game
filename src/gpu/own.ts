@@ -22,7 +22,7 @@ const dot = (value: number, type: THREE.TextureDataType = THREE.UnsignedByteType
     ),
     { needsUpdate: true },
   );
-export const DARK = dot(0),
+const DARK = dot(0),
   WHITE = dot(255);
 const TABLE = dot(0, THREE.FloatType),
   NOWHERE = new THREE.Vector2(),

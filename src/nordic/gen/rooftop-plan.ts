@@ -1,6 +1,7 @@
 import type { Point } from "./mesh.ts";
 import type { House } from "./style.ts";
-import { roofOf, floorOf, sideFrame, facetsOf, planeOf, heightAt } from "./roof.ts";
+import { roofOf, floorOf, facetsOf, planeOf, heightAt } from "./roof.ts";
+import { sideFrame } from "./side.ts";
 import { dormersOf } from "./dormers.ts";
 import { timberRoof } from "./timber-plan.ts";
 import type { Roof } from "./roof.ts";

@@ -9,7 +9,7 @@ import { nordic } from "../../src/nordic";
 import { skins as before } from "../../src/nordic/skins";
 import type { Skin } from "../../src/nordic/soup.ts";
 import { paving } from "../../src/paving";
-import type { Pattern } from "../../src/paving/plan.ts";
+import type { Pattern } from "../../src/contracts/paving.ts";
 import rows from "../../src/placed/rows.json";
 import type { Row } from "../../src/placed/rows.ts";
 import { isStall } from "../../src/street/market.ts";

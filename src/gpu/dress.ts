@@ -16,9 +16,9 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import type { Pattern } from "../paving/plan.ts";
+import type { Pattern } from "../contracts/paving.ts";
 import { CELL } from "../core/core";
-import { ACROSS, DOWN, GRATE, STUDS } from "../furniture/covers-art";
+import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
 import { effects } from "./effects";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
@@ -34,7 +34,7 @@ type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const absent = new Map<string, number>();
-export const nameOf = (m: THREE.Material, o: THREE.Object3D): string => {
+const nameOf = (m: THREE.Material, o: THREE.Object3D): string => {
   const key = m.name || m.customProgramCacheKey();
   return key && key.length < 60 && !key.startsWith("onBefore") && !key.startsWith("(")
     ? key

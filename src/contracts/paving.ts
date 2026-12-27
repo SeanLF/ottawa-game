@@ -1,8 +1,8 @@
 import { z } from "zod";
-import patterns from "./patterns.json" with { type: "json" };
+import patterns from "./paving-patterns.json" with { type: "json" };
 
 export type Pattern = keyof typeof patterns;
-export const SURFACES = ["road", "gutter", "walk", "square", "verge"] as const;
+const SURFACES = ["road", "gutter", "walk", "square", "verge"] as const;
 export type Surface = (typeof SURFACES)[number];
 const says = z.string().min(1),
   spot = z.tuple([z.number(), z.number()]);

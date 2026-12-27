@@ -25,7 +25,7 @@ import {
   vec4,
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
-import type { Pattern } from "../paving/plan.ts";
+import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 
@@ -52,13 +52,13 @@ const CALM = 0.72,
   SOIL = vec3(0.16, 0.135, 0.105),
   room = uniform(1).setGroup(renderGroup);
 const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
-export const across = (): V2 => {
+const across = (): V2 => {
   const n = normalWorldGeometry,
     flat = abs(n.y).greaterThan(0.75),
     side = vec2(n.z, n.x.negate()).normalize();
   return flat.select(positionWorld.xz, vec2(positionWorld.xz.dot(side), positionWorld.y));
 };
-export const riseOver = ({ land }: World): F =>
+const riseOver = ({ land }: World): F =>
   land
     ? positionWorld.y.sub(
         texture(land.map, positionWorld.xz.sub(vec2(land.x, land.z)).div(land.wide)).level(float(0)).r,
@@ -70,7 +70,7 @@ const sides = () => {
     z = n.z.mul(n.z);
   return { east: x.div(max(x.add(z), 0.0001)), flat: smoothstep(0.72, 0.8, abs(n.y)) };
 };
-export const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => {
+const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => {
   const { east, flat } = sides(),
     size = vec2(wide, high),
     p = positionWorld;
@@ -317,7 +317,7 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
 };
 
 type Picture = THREE.TextureNode<"vec4">;
-export type Seen = THREE.Texture | ((at: V2) => Picture);
+type Seen = THREE.Texture | ((at: V2) => Picture);
 const look = (seen: Seen, at: V2): Picture => (typeof seen === "function" ? seen(at) : texture(seen, at)) as Picture;
 export interface Plot {
   air: Seen;

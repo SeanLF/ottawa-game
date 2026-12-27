@@ -42,7 +42,7 @@ void main() {
     }),
   );
 };
-export const mist = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
+const mist = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
   new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({

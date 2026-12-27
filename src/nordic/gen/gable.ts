@@ -1,7 +1,7 @@
 import type { House } from "./style.ts";
 import type { Spot, Mesh } from "./mesh.ts";
 import type { Skin } from "./site.ts";
-import { sideFrame } from "./roof.ts";
+import { sideFrame } from "./side.ts";
 import { tintOf } from "./slots.ts";
 import { inFrame } from "./mesh.ts";
 

@@ -44,8 +44,8 @@ export function hexOf(tint: Colour): string {
     )
     .join("")}`;
 }
-export const lightOf = ([r, g, b]: Colour) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-export function fired(brick: Colour): Colour {
+const lightOf = ([r, g, b]: Colour) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+function fired(brick: Colour): Colour {
   const [r, g] = brick;
   if (r / g < REDDEST.from) return brick;
   const goal = REDDEST.from + (r / g - REDDEST.from) * REDDEST.share;

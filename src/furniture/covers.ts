@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CELL, me, name, patch, uni } from "../core/core";
 import { oneDrawing } from "../draw/onecopy";
-import { ACROSS, art, DOWN, FIRST, GRATE, IRONS, MOTIFS, STUDS } from "./covers-art";
+import { ACROSS, art, DOWN, FIRST, GRATE, IRONS, MOTIFS, STUDS } from "../draw/covers-art";
 import { steam } from "./steam";
 
 export type Cover = [x: number, y: number, turn: number, sort: number, seed: number];

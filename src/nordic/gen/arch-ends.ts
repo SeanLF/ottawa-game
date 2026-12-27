@@ -1,7 +1,7 @@
 import type { Spot } from "./mesh.ts";
 import { headOf } from "./bow.ts";
 
-export type Mouth = { line: Spot[]; deep: number; clear: { u: Spot; high: number } };
+type Mouth = { line: Spot[]; deep: number; clear: { u: Spot; high: number } };
 export type End = { wide: number; crown: number; roof: "vault" | "beams"; jamb: number; mouth?: Mouth };
 const quiet = { wide: 3, crown: 3.2 };
 function round(wide: number, crown: number): Spot[] {

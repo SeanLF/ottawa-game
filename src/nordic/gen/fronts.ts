@@ -20,7 +20,7 @@ export function useRules(table: Rules): void {
   ({ plots, row: rules, quarters, corners } = table);
   useStyles(table);
 }
-export const PUBLIC = new Set(["school", "station", "lobby", "shared"]);
+const PUBLIC = new Set(["school", "station", "lobby", "shared"]);
 export const [LEFT, RIGHT] = [16, 32];
 const BACK = 64;
 const CAP = 0.28;
@@ -32,8 +32,8 @@ const BEND = 0.45;
 const STEPS = [0.4, 0.6, 0.8, 1.05, 1.3];
 const LEAPS = [2.7, 3.3, 4.1, 5.2];
 type Column = Float32Array | Uint8Array | Uint16Array;
-export type Part = { of: number; px: number; pz: number; l: number; d: number; turn: -1 | 0 | 1; front: number };
-export function partsOf(lots: Lots, i: number): Part[] {
+type Part = { of: number; px: number; pz: number; l: number; d: number; turn: -1 | 0 | 1; front: number };
+function partsOf(lots: Lots, i: number): Part[] {
   const [long, deep, flags] = [lots.l[i], lots.d[i], lots.front[i]];
   const count = long > plots.wide ? Math.ceil(long / (plots.wide - 0.6)) : 1;
   const each = long / count;
@@ -65,7 +65,7 @@ export function partsOf(lots: Lots, i: number): Part[] {
     ];
   }).flat();
 }
-export function splitLots(lots: Lots, stays: (i: number) => boolean, cut = partsOf) {
+function splitLots(lots: Lots, stays: (i: number) => boolean, cut = partsOf) {
   const key = (i: number) =>
     Math.floor((lots.x[i] - lots.origin[0]) / 1000) * 64 + Math.floor((lots.z[i] - lots.origin[1]) / 1000);
   const first = new Map<number, Part>();
@@ -114,7 +114,7 @@ export function splitLots(lots: Lots, stays: (i: number) => boolean, cut = parts
   }
   return { lots: { ...Object.fromEntries(grown), n, cells } as Lots, beside, parts: from.map(({ of }) => of) };
 }
-export function rowsOf(lots: Lots, list: number[]): number[][] {
+function rowsOf(lots: Lots, list: number[]): number[][] {
   const corner = (i: number, way: 1 | -1) => {
     const [px, pz] = [(way * lots.l[i]) / 2, -lots.d[i] / 2];
     return [lots.x[i] + px * lots.cos[i] - pz * lots.sin[i], lots.z[i] + px * lots.sin[i] + pz * lots.cos[i]];
@@ -268,7 +268,7 @@ function familiesOf(x: number, z: number, street: number) {
     quarters.find(({ at, reach }) => Math.hypot(x - at[0], z - at[1]) < reach) ?? quarters[quarters.length - 1];
   return { main, guests: guests[street % guests.length] };
 }
-export const seedAt = (lots: Lots, i: number) =>
+const seedAt = (lots: Lots, i: number) =>
   Math.imul(lots.seed[i] + 1, 7919) + Math.round(lots.x[i] * 4) * 31 + Math.round(lots.z[i] * 4);
 function streetOf(lots: Lots, i: number) {
   const a = Math.round((Math.atan2(lots.sin[i], lots.cos[i]) / Math.PI) * 6);

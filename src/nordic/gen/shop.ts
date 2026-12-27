@@ -160,7 +160,7 @@ function addRoom(site: Site, { u: [u0, u1], y: [foot, head] }: { u: Spot; y: Spo
   put([from, foot, -JAMB], [to, foot, -JAMB], [to, foot, -back], [from, foot, -back]);
   put([from, head, -back], [to, head, -back], [to, head, -JAMB], [from, head, -JAMB]);
 }
-export function addAwning({ kit, put }: Site, [from, to]: Spot, y: number, { shade: paint, striped }: Awning) {
+function addAwning({ kit, put }: Site, [from, to]: Spot, y: number, { shade: paint, striped }: Awning) {
   const shade = hexOf(colour(paint));
   for (const { at, wide } of cut(from, to, Math.ceil((to - from) / LONGEST))) {
     const [w, sx] = fitted(wide);

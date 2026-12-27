@@ -6,10 +6,10 @@ import { inFrame } from "./mesh.ts";
 import { rounded, fitted } from "./kit.ts";
 import type { Spot } from "./mesh.ts";
 
-export const DEEP = 1.35;
+const DEEP = 1.35;
 const SLAB = 0.2;
 const CEILING = 0.01;
-export const DOOR = { share: 0.62, height: 2.1 };
+const DOOR = { share: 0.62, height: 2.1 };
 const RAIL = 0.4;
 const RAIL_IN = -0.05;
 const IRON = "#3a3d3f";

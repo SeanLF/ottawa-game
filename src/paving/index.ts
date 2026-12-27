@@ -6,8 +6,8 @@ import { facet } from "../bridge/drape";
 import { within } from "../stone/zones";
 import { world } from "../core/world";
 import { laid } from "./lay";
-import patterns from "./patterns.json";
-import type { Pattern, Plan } from "./plan";
+import patterns from "../contracts/paving-patterns.json";
+import type { Pattern, Plan } from "../contracts/paving";
 
 const OVER = 0.03,
   SNOW = 0.3,

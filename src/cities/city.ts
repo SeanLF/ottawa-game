@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Climate } from "../core/calendar";
 import type { Light } from "../sky/light";
-import { plan } from "../paving/plan.ts";
+import { plan } from "../contracts/paving.ts";
 import type { Factors } from "../neon/rules";
 import neon from "../neon/look.json" with { type: "json" };
 import bygone from "../old/look.json" with { type: "json" };

@@ -8,7 +8,7 @@ const STEPS = 20,
   JUMP = 4;
 const curve = z.array(z.number().nonnegative()).length(STEPS + 1);
 export type Curve = z.infer<typeof curve>;
-export const kept = z.object({ build: z.string(), runs: z.record(z.string(), curve) });
+const kept = z.object({ build: z.string(), runs: z.record(z.string(), curve) });
 export type Kept = z.infer<typeof kept>;
 export const read = (text: string | null): Kept | null => {
   try {

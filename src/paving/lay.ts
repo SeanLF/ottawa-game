@@ -1,10 +1,10 @@
 import { within } from "../stone/zones.ts";
-import type { Pattern, Plan, Surface } from "./plan.ts";
+import type { Pattern, Plan, Surface } from "../contracts/paving.ts";
 
 export type Ground = (x: number, y: number) => [road: number, walk: number, hard: number];
 type Corner = [x: number, y: number, road: number, walk: number, hard: number];
-export const GUTTER = 0.45,
-  CELL = 2;
+export const GUTTER = 0.45;
+const CELL = 2;
 const keep = (poly: Corner[], far: (c: Corner) => number): Corner[] =>
   poly.flatMap((a, k) => {
     const b = poly[(k + 1) % poly.length],

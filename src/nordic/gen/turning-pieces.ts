@@ -3,12 +3,12 @@ import type { Slot } from "./slots.ts";
 import { shaded, WHITE } from "./slots.ts";
 import type { Spot } from "./mesh.ts";
 
-export const SNOW_DOOR = { wide: 1.9, deep: 1.5, low: 2.25, high: 2.85, way: 1.05, head: 2.1 };
-export const FLY_PORCH = { bays: 3, bay: 0.95, deep: 1.9, sill: 0.55, head: 2.35 };
-export const PATTERNS = ["net", "saw", "basket", "barley"] as const;
+const SNOW_DOOR = { wide: 1.9, deep: 1.5, low: 2.25, high: 2.85, way: 1.05, head: 2.1 };
+const FLY_PORCH = { bays: 3, bay: 0.95, deep: 1.9, sill: 0.55, head: 2.35 };
+const PATTERNS = ["net", "saw", "basket", "barley"] as const;
 export type Pattern = (typeof PATTERNS)[number];
 const FOOT = -0.95;
-export const STEP = { riser: 0.17, tread: 0.28 };
+const STEP = { riser: 0.17, tread: 0.28 };
 const PAINT: Slot = "shop_wood";
 const RAW: Slot = "larch";
 const sides = [-1, 1] as const;
@@ -31,7 +31,6 @@ function roofs(mesh: Mesh, half: number, deep: number, [low, high]: Spot, lap: n
     mesh.bar(PAINT, WHITE, [top, foot], [0, 0, -1], [0.16, 0.03]);
   }
 }
-export const LEAF = SNOW_DOOR.way / 2 + 0.045;
 export function snowDoorLeaf() {
   const mesh = new Mesh();
   const { way, head } = SNOW_DOOR;
@@ -163,8 +162,8 @@ export function woodenSteps(count: number) {
   }
   return mesh;
 }
-export const LANDING = 1.4;
-export const RAMP = { wide: 1.1, run: 12, rail: 0.25, longest: 4.5, foot: 1.2 };
+const LANDING = 1.4;
+const RAMP = { wide: 1.1, run: 12, rail: 0.25, longest: 4.5, foot: 1.2 };
 export function ramp(drop: number) {
   const mesh = new Mesh();
   const { wide, run, rail } = RAMP;
@@ -201,7 +200,6 @@ export function landing() {
       mesh.block(RAW, shaded(WHITE, 0.7), KIT, about(u, 0.05), [FOOT, -0.06], about(out, 0.05));
   return mesh;
 }
-export const FLY_DOOR = 65;
 export function flyDoor() {
   const mesh = new Mesh();
   const { sill, head, bay } = FLY_PORCH;
@@ -217,7 +215,7 @@ export function linen() {
   mesh.box("sheet", WHITE, KIT, [-WIDE / 2 + 0.03, WIDE / 2 - 0.03], [0.03, TALL - 0.03], [-0.03, -0.024]);
   return mesh;
 }
-export const STACK = { wide: 1.5, tall: 2.15, deep: 0.36 };
+const STACK = { wide: 1.5, tall: 2.15, deep: 0.36 };
 export function snowDoorStacked() {
   const mesh = new Mesh();
   const [half, tall] = [STACK.wide / 2, STACK.tall];
@@ -246,7 +244,6 @@ export function snowDoorStacked() {
 }
 type Stroke = [Spot, Spot];
 const [WIDE, TALL] = [FLY_PORCH.bay - 0.09, FLY_PORCH.head - FLY_PORCH.sill - 0.05];
-export const SCREEN = { wide: WIDE, tall: TALL };
 function cut([a, b]: Stroke): Stroke | null {
   let [from, to] = [0, 1];
   for (const [axis, low, high] of [

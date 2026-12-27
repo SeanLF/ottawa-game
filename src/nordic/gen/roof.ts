@@ -1,13 +1,14 @@
 import type { House } from "./style.ts";
 import type { Layout } from "./js/facade.js";
 import { isShaped, gableLine, addGable } from "./gable.ts";
-import type { Frame, Point, Spot, Mesh } from "./mesh.ts";
+import type { Point, Spot, Mesh } from "./mesh.ts";
 import type { Dormer } from "./dormers.ts";
 import type { Skin } from "./site.ts";
 import { trimSlot, shaded, ROOF_SLOT, tintOf, WHITE, STONE } from "./slots.ts";
 import type { Colour, Slot } from "./slots.ts";
 import { inFrame } from "./mesh.ts";
 import { partySkin } from "./walls.ts";
+import { sideFrame } from "./side.ts";
 
 export type Flat = readonly [x: number, z: number];
 type Knot = readonly [reach: number, height: number];
@@ -32,14 +33,7 @@ const FALLS: Partial<Record<Layout["roof"]["kind"], number[]>> = {
   mansard: [0, 1, 2, 3],
   bellcast: [0, 1, 2, 3],
 };
-export const sideFrame = ({ width: w, depth: d }: Layout, side: number): Frame =>
-  [
-    { at: [w / 2, 0, -d / 2], u: [-1, 0, 0], out: [0, 0, -1] } as const,
-    { at: [w / 2, 0, d / 2], u: [0, 0, -1], out: [1, 0, 0] } as const,
-    { at: [-w / 2, 0, d / 2], u: [1, 0, 0], out: [0, 0, 1] } as const,
-    { at: [-w / 2, 0, -d / 2], u: [0, 0, 1], out: [-1, 0, 0] } as const,
-  ][side];
-export const inward = ({ width: w, depth: d }: Layout, side: number, [x, z]: Flat) =>
+const inward = ({ width: w, depth: d }: Layout, side: number, [x, z]: Flat) =>
   [z + d / 2, w / 2 - x, d / 2 - z, x + w / 2][side];
 function cut(shape: Flat[], keep: (p: Flat) => number): Flat[] {
   return shape.flatMap((from, k) => {

@@ -4,7 +4,7 @@ import { inFrame, sub } from "./mesh.ts";
 
 export type Bow = { u: Spot; y: Spot; rise?: number };
 export type Loop = { line: Spot[]; out: number };
-export function curveOf({ u: [u0, u1], y: [, top], rise = 0 }: Bow) {
+function curveOf({ u: [u0, u1], y: [, top], rise = 0 }: Bow) {
   const half = (u1 - u0) / 2;
   const radius = (half * half + rise * rise) / (2 * rise);
   return { middle: (u0 + u1) / 2, centre: top - radius, radius, turn: Math.asin(Math.min(1, half / radius)) };
