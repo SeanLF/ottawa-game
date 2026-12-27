@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
-import { STYLES } from "../state.ts";
+import { LISTED } from "../cities/city.ts";
 import { heft, weightOf } from "../weight.ts";
 import { all, known } from "../wheel/slots.ts";
 import { slotOf } from "../taking/garage.ts";
@@ -63,7 +63,7 @@ test("each work vehicle is heavy, has a deep horn, and has a Today-only Garage s
   for (const [model, spec] of Object.entries(works.models)) {
     const slot = all.get(slotOf(model)!);
     assert.ok(slot, model);
-    assert.deepEqual(STYLES.filter((style) => known(slot, style)), ["today"]);
+    assert.deepEqual(LISTED.filter((style) => known(slot, style)), ["today"]);
     assert.ok(weightOf(model) > weightOf("car"), model);
     assert.equal(heft({ fleet: "cars", model }), weightOf(model));
     assert.ok(spec.horn < 0.9, model);
