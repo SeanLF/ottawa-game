@@ -42,3 +42,16 @@ test("and against a wall the view goes round him and never through it", () => {
   for (let k = 0; k < 200; k += 1) { view.step(DT, { x: 0, y: 0, z: 1.2, look: 0, tilt: 0, lean: 0, speed: 0, shot: "thrown", zoom: null, wide: 0, sits: true }, { walls: [-0.8, -30, -0.8, 30], ground: () => 0, posts: [], lid: () => null }); assert.ok(camera.position.x > -0.8, `${k}: ${camera.position.x}`); }
   assert.ok(Math.hypot(camera.position.x, camera.position.z) > 2);
 });
+
+test("he stands in the middle with empty hands, and with something to aim to the left but never near the edge, also on an upright phone", () => {
+  const at = (aims: boolean, aspect: number): number => {
+    const camera = new THREE.PerspectiveCamera(60, aspect), view = rig(camera);
+    for (let k = 0; k < 120; k += 1) view.step(DT, { x: 0, y: 0, z: EYES, look: 0, tilt: 0, lean: 0, speed: 0, shot: "walk", zoom: null, wide: 0, aims }, { walls: [], ground: () => 0, posts: [], lid: () => null });
+    camera.updateMatrixWorld();
+    return new THREE.Vector3(0, EYES, 0).project(camera).x;
+  };
+  for (const aspect of [0.46, 2.17]) {
+    assert.ok(Math.abs(at(false, aspect)) < 0.01, `empty hands, ${aspect}: ${at(false, aspect)}`);
+    assert.ok(at(true, aspect) < -0.08 && at(true, aspect) > -0.35, `armed, ${aspect}: ${at(true, aspect)}`);
+  }
+});

@@ -5,17 +5,19 @@ import shots from "./shots.json" with { type: "json" };
 
 export type Shot = "eyes" | "walk" | "bike" | "board" | "boat" | "launch" | "cutter" | "car" | "truck" | "articulated" | "log" | "fly" | "photo" | "down" | "thrown";
 export const lens = shots.lens;
-interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; /** The whole picture leans this far, whatever the shot. */ rolls?: number; /** So much of its top is square to its way and not the sky, for a loop, and rolled by so much. */ turns?: { share: number; roll: number } | null; speed: number; shot: Shot; zoom: number | null; wide: number; /** The camera goes this much further back than the shot asks. */ far?: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
+interface Pose { x: number; y: number; z: number; look: number; tilt: number; lean: number; /** The whole picture leans this far, whatever the shot. */ rolls?: number; /** So much of its top is square to its way and not the sky, for a loop, and rolled by so much. */ turns?: { share: number; roll: number } | null; speed: number; shot: Shot; zoom: number | null; wide: number; /** The camera goes this much further back than the shot asks. */ far?: number; /** He sits or is held down, so the camera may go round him. */ sits?: boolean; /** He holds something to aim, so on foot the camera looks past him. */ aims?: boolean; /** In place of the row of the shot. */ own?: { back: number; up: number; wide: number } | null }
 interface Around { walls: readonly number[]; /** The sides of what drives around him, see `flanks`. */ sides?: readonly number[]; ground: (x: number, y: number) => number; posts: readonly Post[]; lid: (x: number, y: number) => number | null }
 /** For so long after he got up the camera may stay beside him, until the wall is no longer right behind him. */
-const STAYS = 1.5, SWINGS = 7, SLIDES = 5, ZOOMS = 12, turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const STAYS = 1.5, SWINGS = 7, SLIDES = 5, ZOOMS = 12, STEPS = 7, turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(), from = new THREE.Vector3(), goal = new THREE.Vector3(), head = new THREE.Vector3(), way = new THREE.Vector3(), aim = new THREE.Vector3(), tops = new THREE.Vector3(), beside = new THREE.Vector3();
-  let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false, swing = 0, goes = 0, stays = 0, far = 1;
+  let shot: Shot | null = null, t = 1, wide = shots.eyes.wide, wideFrom = wide, roll = 0, rollFrom = 0, thin = 0, pull = 1, jumped = false, swing = 0, goes = 0, stays = 0, far = 1, beyond = 0;
   const step = (dt: number, p: Pose, { walls, sides, ground, posts, lid }: Around): void => {
     far += ((p.shot === "down" || p.shot === "thrown" ? 1 : p.own ? Math.max(1, p.far ?? 1) : p.far ?? 1) - far) * (1 - Math.exp(-ZOOMS * dt));
-    const of = { ...shots[p.shot], ...p.own }, row = { ...of, back: of.back * far, up: of.up * far }, flat = Math.cos(p.tilt), back = row.back + (row.back && !p.own ? p.speed * 0.045 : 0);
+    /** With empty hands he stands in the middle. On a narrow screen a step to the side is soon at its edge, so it is smaller there. */
+    beyond += ((p.aims ? 1 : 0) - beyond) * (1 - Math.exp(-STEPS * dt));
+    const of = { ...shots[p.shot], ...p.own }, aside = of.side * (p.shot === "walk" ? beyond * Math.min(1, camera.aspect) : 1), row = { ...of, side: aside, back: of.back * far, up: of.up * far }, flat = Math.cos(p.tilt), back = row.back + (row.back && !p.own ? p.speed * 0.045 : 0);
     if (p.sits) stays = STAYS; else stays -= dt;
     if (!row.back || stays <= 0) goes = 0;
     else if (p.sits || goes) goes = swings(p.look, goes, (look) => { const x = Math.cos(look), y = Math.sin(look), ox = -x * flat * back + y * row.side, oy = -y * flat * back - x * row.side, oz = row.up - Math.sin(p.tilt) * back; return reach(p.x, p.y, p.z, ox, oy, oz, walls, ground, posts, lid, sides) * Math.hypot(ox, oy, oz); });
