@@ -30,7 +30,7 @@ const PAINTS = [
   "#4d3342",
   "#5d7f93",
 ];
-const [KINDS, FACES_SALT, TONE] = [960, 970, 980];
+const TONE = 980;
 export const toneOf = (seed) => Math.floor(chance(seed, TONE) * BOARDS.length);
 const paintAt = (tone, rank) => (tone + rank * 3) % PAINTS.length;
 export const paintOf = (b, rank) => (rank ? PAINTS[paintAt(toneOf(b.seed), rank)] : b.colours.door);

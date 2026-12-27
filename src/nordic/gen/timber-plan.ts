@@ -46,7 +46,7 @@ export type Standing = {
   tint?: string;
   kind?: "things" | "trees";
 };
-const { rules, boards, bases, sashes, changes: reasons } = table;
+const { rules } = table;
 const BALCONIES = 0.4;
 const CLOTHS = ["#7a2f28", "#2f4f43", "#d9cfb8", "#33475a", "#b07a33"];
 const EDGE = 0.3;

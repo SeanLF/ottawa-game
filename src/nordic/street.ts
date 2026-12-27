@@ -13,7 +13,7 @@ export interface Lot extends Plot {
   floors: number;
   base: number;
 }
-useRules(rules as unknown as Parameters<typeof useRules>[0]);
+useRules(rules);
 const kit = new Kit(),
   CLUTTER = ["vent_", "roof_", "aerial", "anchor", "turbine"],
   MOST = 6000,

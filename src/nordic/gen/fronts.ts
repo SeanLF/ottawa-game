@@ -7,8 +7,16 @@ import { chance, choose } from "./js/lots.js";
 import { builtIn, fireIn, folded, changesFor } from "./history.ts";
 import streets from "./data/chain.json" with { type: "json" };
 
-let plots: any, rules: any, quarters: any[], corners: string[];
-export function useRules(table: any) {
+export interface Rules {
+  plots: { narrow: number; wide: number; corner: number; floors: number };
+  row: { apart: number; step: readonly number[]; main: number; showpiece: number; leaps: number; calm: number };
+  quarters: { at: readonly number[]; reach: number; main: string; guests: string[][] }[];
+  corners: string[];
+  stones: string[];
+  families: unknown;
+}
+let plots: Rules["plots"], rules: Rules["row"], quarters: Rules["quarters"], corners: string[];
+export function useRules(table: Rules): void {
   ({ plots, row: rules, quarters, corners } = table);
   useStyles(table);
 }
@@ -293,7 +301,7 @@ export function dressLots(
       const seed = seedAt(parts, i);
       const corner = (parts.front[i] & (LEFT | RIGHT)) > 0;
       const { main, guests } = familiesOf(parts.x[i], parts.z[i], streetOf(parts, row[0]));
-      const open = guests.filter((one: string) => corner || !corners.includes(one));
+      const open = guests.filter((one) => corner || !corners.includes(one));
       const roll = chance(seed, 801);
       const guest = open[Math.floor(((roll - rules.main) / (1 - rules.main)) * open.length)];
       const first = roll < rules.main || !guest ? main : guest;
