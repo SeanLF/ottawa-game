@@ -300,8 +300,8 @@ export interface Coil {
   damp: number;
 }
 /** The view comes back without swinging; what he holds in his hands swings once past its rest. */
-export const VIEW: Coil = { stiff: 230, damp: 25 },
-  HANDS: Coil = { stiff: 520, damp: 25 };
+export const HANDS: Coil = { stiff: 520, damp: 25 };
+const VIEW: Coil = { stiff: 230, damp: 25 };
 export const REST: Spring = { at: 0, speed: 0 };
 export const sprung = ({ at, speed }: Spring, dt: number, { stiff, damp }: Coil = VIEW): Spring => {
   const n = Math.max(1, Math.ceil(dt / 0.008)),

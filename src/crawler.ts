@@ -8,8 +8,8 @@ export interface Gear {
   flow: number;
 }
 export const still = (): Gear => ({ left: 0, right: 0, brush: 0, lift: 1, chute: 0, flow: 0 });
-export const SPIN = 5,
-  LIFTS = 0.9,
+export const LIFTS = 0.9;
+const SPIN = 5,
   TURNS = 1.6;
 const toward = (now: number, goal: number, most: number): number => now + Math.max(-most, Math.min(most, goal - now));
 /** One step of a machine that goes `ahead` metres and turns by `turn` (to the left is positive). Each side runs as far as the ground passes under it, so in a curve the outer side runs further. The brush and the blade follow the work. */

@@ -1,6 +1,6 @@
 export const FOOT = 2.7,
-  STREET = 4.5,
-  MOST = 3.6,
+  STREET = 4.5;
+const MOST = 3.6,
   HARD = 40;
 const RINGS = [0.45, 0.85],
   ROUND = 8,

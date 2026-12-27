@@ -50,7 +50,7 @@ export interface Guard extends Spot {
   goes: number;
 }
 
-export const TALL = 1.22,
+const TALL = 1.22,
   LOW = 0.8;
 const away = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y),
   to = (a: Spot, b: Spot): number => Math.atan2(b.y - a.y, b.x - a.x);

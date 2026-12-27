@@ -1,8 +1,8 @@
 import { cellOf } from "../cells.ts";
 
 export const CELL = 128,
-  WORLD = 32768,
-  ROOT = 32768;
+  WORLD = 32768;
+const ROOT = 32768;
 const FINE = 3.2,
   FADE = 0.7,
   GROWN = 1.3,

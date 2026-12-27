@@ -8,8 +8,8 @@ export interface Met {
   look: number;
 }
 /** What the looks are made of, for the sound and the chips. All others are metal. */
-export const GLASS = 5,
-  LAMP = 6;
+export const GLASS = 5;
+const LAMP = 6;
 const WOOD: ReadonlySet<number> = new Set([1, 2, 12]),
   SNOW = 13;
 export const stuffOf = (look: number): "glass" | "wood" | "metal" =>

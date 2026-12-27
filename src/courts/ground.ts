@@ -6,8 +6,8 @@ import rules from "./courts.json";
 import { type Court, spot, type Yard } from "./yards";
 
 type Height = (x: number, y: number) => number | null;
-export const LIFT = 0.02,
-  PAD = 0.2,
+export const LIFT = 0.02;
+const PAD = 0.2,
   STEP = 2;
 const vary = "varying vec3 vTone; varying vec3 vLater; varying vec4 vOn; varying vec2 vAt; varying float vDream;";
 export const surface = patch(

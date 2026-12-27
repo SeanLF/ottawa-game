@@ -17,8 +17,7 @@ export interface Shell {
 }
 export const LASTS = table.lasts,
   WATER = table.water,
-  KINDS = Object.keys(table.kinds) as Kind[],
-  LONGEST = Math.max(...Object.values(table.kinds).map((k) => k.burns));
+  KINDS = Object.keys(table.kinds) as Kind[];
 const own = (n: number): number => {
   const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
   return v - Math.floor(v);

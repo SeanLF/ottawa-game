@@ -5,7 +5,7 @@ import raw from "./chute.json" with { type: "json" };
 
 const much = z.number().positive();
 /** Metres, seconds and radians. `fall`: how fast he falls flat, head down and with his chest up. `opens`: `high` is where a fall is long enough for a chute, `least` how high he must be to jump out. `glide`: `lifts` turns the speed he brakes away into lift, and below `soft` he stays on his feet. */
-export const { fall, opens, glide } = z
+const table = z
   .strictObject({
     fall: z.strictObject({
       flat: much,
@@ -35,6 +35,8 @@ export const { fall, opens, glide } = z
     }),
   })
   .parse(raw);
+const { fall } = table;
+export const { opens, glide } = table;
 
 /** A long fall, and the parachute that ends it. `pitch` from -1, chest up or brakes pulled, to 1, head down. */
 export interface Drop {
