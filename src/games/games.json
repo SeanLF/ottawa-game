@@ -2,6 +2,7 @@
   "zombies": {
     "says": "Zombies",
     "clock": "city",
+    "mood": "chaos",
     "resumes": true,
     "hands": "all",
     "findsGuns": true,
@@ -32,6 +33,7 @@
   },
   "goose": {
     "says": "Goose on the Loose",
+    "mood": "calm",
     "clock": "own",
     "resumes": false,
     "hands": "none",
@@ -41,6 +43,7 @@
   },
   "paintball": {
     "says": "Paintball",
+    "mood": "calm",
     "clock": "city",
     "resumes": true,
     "hands": "all",

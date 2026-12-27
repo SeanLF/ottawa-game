@@ -1,3 +1,5 @@
+import { mood } from "../street/mood-live.ts";
+import { braking } from "./evacuate.ts";
 import { balks } from "../taking/oath";
 import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
@@ -21,7 +23,19 @@ import { cabins } from "./cabin";
 import type { Ends } from "./lining.ts";
 import { type Box, clash, type Lights, sight } from "./sight";
 import { high } from "./high.ts";
-import { at, type Moment, open, type Path, type Raw, running, type Spot, spot, type Trip, TUNNEL } from "./timetable";
+import {
+  at,
+  type Moment,
+  open,
+  type Path,
+  type Raw,
+  running,
+  type Spot,
+  spot,
+  type Trip,
+  TUNNEL,
+  when,
+} from "./timetable";
 import { type Rails, trains } from "./trains";
 import { jointLimit } from "./joint";
 import { busCentre, busTake, cabSide, type BusOffer } from "./take";
@@ -55,6 +69,7 @@ interface Frame {
   steer: number;
 }
 export interface Bus {
+  emergency?: { edge: number; reached?: number };
   seized?: boolean;
   trip: Trip;
   path: Path;
@@ -366,6 +381,29 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       speed = before.v * b.pace.rate,
       halt =
         close && speed < (b.halt < 0 ? 0.05 : CREEPS) ? trip.dist.findIndex((d) => Math.abs(d - before.s) < AT) : -1;
+    const { busBrake } = mood();
+    if (busBrake > 0) {
+      if (!b.emergency) {
+        const kerb = trip.dist.find((d) => d >= before.s && d <= before.s + speed ** 2 / (2 * busBrake)),
+          edge = Math.min(kerb ?? b.path.long, before.s + Math.max(0, b.gap - ride.gap));
+        b.emergency = { edge };
+      }
+      if (close) mind(b, near, null, dt);
+      const edge = Math.min(b.emergency.edge, before.s + Math.max(0, b.gap - ride.gap)),
+        stop = braking({ ...before, v: speed }, dt, busBrake, edge, trip.dist);
+      b.open = Math.max(0, Math.min(1, b.open + (stop.door ? dt : -dt)));
+      b.now = { ...stop, door: b.open };
+      b.pace = { rate: 1, late: b.pace.late + dt };
+      b.roll = (b.roll + (stop.s - before.s) / TYRE) % (Math.PI * 2);
+      b.brake = 1;
+      b.swap = false;
+      if (stop.v === 0) b.emergency.reached ??= when(trip, b.path, stop.s);
+      return;
+    }
+    if (b.emergency) {
+      b.pace = { rate: b.now.v ? 1 : 0, late: now - (b.emergency.reached ?? when(trip, b.path, b.now.s)) };
+      b.emergency = undefined;
+    }
     b.since = halt >= 0 && halt === b.halt ? b.since + dt : 0;
     b.halt = halt;
     const p = b.boxes[0],
@@ -464,7 +502,11 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       parts: kind.sections.flatMap((id) => coaches.get(id) ?? []),
       goes: (dt) => {
         const now = clockIn(dt);
-        if (!runs() || fleet.get(trip) !== b || Math.abs(now - clock) > JUMPS || now - b.pace.late > trip.to - 1)
+        if (
+          !runs() ||
+          fleet.get(trip) !== b ||
+          (!b.emergency && (Math.abs(now - clock) > JUMPS || now - b.pace.late > trip.to - 1))
+        )
           return false;
         if (!b.moved) {
           moves(b, now, dt);
@@ -494,7 +536,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   };
   banks.set("buses", {
     near: function* (x, y) {
-      if (!runs()) return;
+      if (!runs() || mood().busBrake > 0) return;
       for (const b of fleet.values()) {
         const v = b.now.v * b.pace.rate;
         if (
@@ -664,7 +706,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     clock = live() ? clockOf(Date.now() / 1000) : clock + dt;
     if (on) {
       if (live()) ask(performance.now() / 1000);
-      if (Math.abs(clock - listed) > 1) {
+      if (!mood().busBrake && Math.abs(clock - listed) > 1) {
         listed = clock;
         roll();
       }
@@ -676,7 +718,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         b.moved = false;
         const away = show(b, dt),
           own = clock - b.pace.late;
-        if (own > trip.to || own < trip.from - 1 || away > rules.see * 1.15) {
+        if (!b.emergency && (own > trip.to || own < trip.from - 1 || away > rules.see * 1.15)) {
           b.seen -= dt * 2.6;
           if (b.seen <= 0 || away > 250) fleet.delete(trip);
         }

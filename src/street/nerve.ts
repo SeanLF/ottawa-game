@@ -30,6 +30,7 @@ export interface Now {
   v: number;
   can: () => Can;
   done: boolean;
+  escape?: boolean;
 }
 type Weights = Partial<Record<Choice, number>>;
 
@@ -76,6 +77,8 @@ export const next = (was: Nerve, fleet: Fleet, now: Now): Nerve => {
   const to = (does: Does): Nerve => ({ ...n, does, since: t, stuck: 0 }),
     choose = (weights: Weights, salt: number): Nerve =>
       to(pick(weights, now.can(), far < row.near, luck(own + n.heard, salt)));
+  if (now.escape && (n.does === "rides" || n.does === "starts" || n.does === "stands")) return to("flees");
+  if (now.escape && n.does === "flees") return n;
   switch (n.does) {
     case "rides":
       return news ? to("starts") : n;

@@ -1,3 +1,4 @@
+import { mood, nearDanger } from "../street/mood-live.ts";
 import { cityOf } from "../cities/city";
 import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
@@ -212,6 +213,7 @@ export interface Ride {
   legs: { key: number; lane: number; end: number }[];
   own: number;
   nerve: Nerve;
+  escape?: boolean;
   turn: Turning | null;
   over: number;
   left: boolean;
@@ -1453,7 +1455,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   };
   const may = {
     green: (m: Mover, g: Gate) => {
-      if (g.light < 0 || !lit() || (m as Ride).nerve.does === "flees") return true;
+      if (g.light < 0 || !lit() || (m as Ride).escape || (m as Ride).nerve.does === "flees") return true;
       const [x, y] = spotOn(m.path, g.a - 1),
         [u, v] = spotOn(m.path, g.a),
         slack = (m as Ride).fleet === "cars" ? late((m as Ride).own) : 0;
@@ -2052,6 +2054,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (have.ploughs < want.ploughs) arrive("ploughs", fresh > 0 && !have.ploughs);
       if (fresh > 0) fresh -= 1;
     }
+    const { impatientHorns, notice } = mood();
+    for (const r of rides) r.escape = notice > 0 && nearDanger(r, (at) => views(r, at));
     settle(rides, clock, may, back);
     const now = uni.uT.value,
       awake = quiet() < NEWS;
@@ -2108,7 +2112,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const fleet: Scared | null = bike ? "bikes" : r.fleet === "cars" || r.fleet === "carts" ? r.fleet : null,
         team = r.team ?? null,
         drawn = team ? (r.yard?.list[r.kind].drawn ?? null) : null;
-      if (fleet && !r.call && !r.free && (awake || r.nerve.does !== "rides")) {
+      if (fleet && !r.call && !r.free && (awake || r.escape || r.nerve.does !== "rides")) {
         const was = r.nerve.does,
           plan: { now: Turning | null } = { now: null },
           can = (): Can => {
@@ -2136,6 +2140,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           v: r.v,
           can,
           done,
+          escape: r.escape,
         });
         const { does } = r.nerve,
           luck = (r.own * 0.381966) % 1;
@@ -2165,6 +2170,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           now - r.rang > 3 + luck * 5 &&
           r.by &&
           quiet() < 45 &&
+          impatientHorns &&
           noise.horn(r, now, luck, luck > 0.5)
         )
           r.rang = now;
@@ -2177,7 +2183,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (does === "flash") {
           r.rang = now;
           r.blinks = now;
-        } else if (does && noise.horn(r, now, (r.own * 0.381966) % 1, does === "long")) {
+        } else if (impatientHorns && does && noise.horn(r, now, (r.own * 0.381966) % 1, does === "long")) {
           r.rang = now;
           if (place3 === 1) r.blinks = now;
         }
@@ -2265,7 +2271,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         eased = Math.sqrt(2 * EASY * Math.max(0, left3 ?? 0));
       r.nods = left3 !== null;
       if (team) r.waited = far > FORGETS ? 0 : (r.waited ?? 0) + (left3 !== null && r.v < 0.3 ? dt : 0);
-      if (r.fleet === "cars" && !team && !r.free && !past()) strict(r, far);
+      if (!r.escape && r.fleet === "cars" && !team && !r.free && !past()) strict(r, far);
       const wish = Math.max(
           0.01,
           Math.min(

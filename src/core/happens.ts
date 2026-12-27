@@ -55,7 +55,7 @@ export const WHAT = {
   },
   fined: { says: "he is arrested and gets a bill; much: dollars", kinds: [] },
   head: { says: "his shot hits a head", kinds: ["zombie", "officer", "person"] },
-  cured: { says: "somebody bitten is well again because of him", kinds: ["adult", "dog"] },
+  cured: { says: "somebody bitten is well again because of him", kinds: ["adult", "child", "dog"] },
   over: {
     says: "a round ends; much: seconds it lasted",
     kinds: ["zombies won", "zombies lost", "paintball won", "dogfight won", "goose won"],

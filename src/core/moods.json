@@ -1,0 +1,4 @@
+{
+  "calm": { "impatientHorns": true, "notice": 0, "busBrake": 0 },
+  "chaos": { "impatientHorns": false, "notice": 42, "busBrake": 3.5 }
+}
