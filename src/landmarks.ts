@@ -29,6 +29,7 @@ import { pierceMore } from "./through";
 import type { Through } from "./through/open";
 import halls from "./transit/halls.json" with { type: "json" };
 import type { State } from "./state";
+import { coursed, fileOf } from "./stone/coursed";
 import { works } from "./works";
 import { quieten } from "./neon/quiet";
 import { world } from "./world";
@@ -48,7 +49,7 @@ const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
   gold: { roughness: 0.3, metalness: 0.9 },
   copper_green: { roughness: 0.7 }, copper_brown: { roughness: 0.6 }, iron: { roughness: 0.6, metalness: 0.4 }, room: { roughness: 1 },
 };
-const special: Record<string, () => THREE.MeshStandardMaterial> = { glass_window: glass, glass_clear: clear, glow, parts_solid: solid, parts_glass: glassy };
+const special: Record<string, () => THREE.MeshStandardMaterial> = { glass_window: glass, glass_clear: clear, glow, parts_solid: solid, parts_glass: glassy, sandstone_coursed: coursed };
 /** One part as pieces of at most MOST triangles, so that no single frame has to send a whole building to the graphics card. */
 const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (() => THREE.Mesh)[] => runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(({ from, to, low, high }) => () => {
   const own = new THREE.BufferGeometry(), shared = new Map<THREE.InterleavedBuffer, THREE.InterleavedBuffer>(), list = (g.index?.array ?? Uint32Array.from({ length: to }, (_, k) => k)).slice(from, to);
@@ -101,7 +102,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     return m;
   };
   const load = async (mark: Placed, tag: Level) => {
-    const { scene: whole } = await modelOf(loader, `/models/${mark.file}-${tag}.glb`), thing = new THREE.Group(), parts: Part[] = [];
+    const { scene: whole } = await modelOf(loader, `/models/${fileOf(mark.file, tag)}.glb`), thing = new THREE.Group(), parts: Part[] = [];
     whole.updateMatrixWorld(true);
     whole.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
     const right = named(parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })), (names as Record<string, string[]>)[mark.file] ?? []);

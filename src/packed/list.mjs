@@ -15,6 +15,8 @@ export const LIST = [
   ...KINDS.flatMap((k) => [one(`trees/${k}-leaf`, true, true, true), one(`trees/${k}-clump`, true, true, true)]),
   ...[...new Set(Object.values(BARK))].flatMap((k) => [one(`trees/bark-${k}-color`, true), one(`trees/bark-${k}-normal`, false)]),
   ...LOW.map((k) => one(`low/${k}-page`, true, false, true)),
+  one("stone/wall-color", true),
+  one("stone/wall-form", false),
   one("models/drawn-murals-1", true),
   one("models/drawn-chalk-6", true),
   one("models/far/near-5", true, false),
