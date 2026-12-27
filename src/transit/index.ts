@@ -12,7 +12,7 @@ import { blinds, lines } from "./blinds";
 import { type Coach, coach, type Look, type Section } from "./coach";
 import kinds from "./kinds.json" with { type: "json" };
 import { clockOf, lateness, type Report, reports } from "./live";
-import { keep, type Pace } from "./pace";
+import { keep, type Pace, resumes, swaps } from "./pace";
 import { type Person, queue } from "./queue";
 import rules from "./rules.json" with { type: "json" };
 import type { Car } from "../seats/aboard.ts";
@@ -32,6 +32,7 @@ import {
   running,
   type Spot,
   spot,
+  stay,
   type Trip,
   TUNNEL,
   when,
@@ -88,6 +89,7 @@ export interface Bus {
   turn: number;
   seen: number;
   swap: boolean;
+  stood: boolean;
   boxes: Box[];
   look: number;
   shot: number;
@@ -303,6 +305,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       turn: 0,
       seen: performance.now() - started < 6000 || still ? 1 : 0,
       swap: false,
+      stood: false,
       shot: -99,
       open: 0,
       halt: -1,
@@ -328,7 +331,9 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     for (const b of fleet.values()) {
       const goal = goalOf(b.trip);
       b.goal = goal ?? 0;
-      if (his.id !== b && Math.abs(b.goal - b.pace.late) > rules.live.slew) b.swap = true;
+      if (Math.abs(b.goal - b.pace.late) <= rules.live.slew) b.stood = false;
+      if (his.id !== b && swaps(b.goal, b.pace.late, b.stood, b.seen < 0.02, clock - b.pace.late > b.trip.to))
+        b.swap = true;
     }
   };
   const mind = (b: Bus, cars: Box[], lights: Lights | null, dt: number): void => {
@@ -401,7 +406,10 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       return;
     }
     if (b.emergency) {
-      b.pace = { rate: b.now.v ? 1 : 0, late: now - (b.emergency.reached ?? when(trip, b.path, b.now.s)) };
+      const stop = b.now.stop,
+        reached = b.emergency.reached ?? when(trip, b.path, b.now.s);
+      b.stood = b.emergency.reached !== undefined;
+      b.pace = resumes(now, reached, stop >= 0 ? stay(trip, stop) : 0);
       b.emergency = undefined;
     }
     b.since = halt >= 0 && halt === b.halt ? b.since + dt : 0;
@@ -447,6 +455,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     if (b.swap && b.seen < 0.02) {
       b.pace = { late: berth(trip, b, b.goal), rate: 1 };
       b.swap = false;
+      b.stood = false;
     } else
       b.pace = keep(b.pace, before.v, dt, {
         gap: waits || b.open > 0 ? 0.2 : stops ? Math.min(b.gap, eases(speed, left ?? 0)) : b.gap,

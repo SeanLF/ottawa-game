@@ -33,3 +33,9 @@ export const keep = (
 };
 export const fits = (late: number): boolean => late > -live.early && late < live.late;
 export const fresh = (reported: number, now: number): boolean => now - reported < live.stale;
+export const resumes = (now: number, reached: number, dwell: number): Pace => ({
+  rate: 1,
+  late: now - reached - dwell,
+});
+export const swaps = (goal: number, late: number, stood: boolean, outOfSight: boolean, ended: boolean): boolean =>
+  Math.abs(goal - late) > live.slew && (!stood || outOfSight || ended);

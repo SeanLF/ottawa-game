@@ -38,7 +38,7 @@ import { bombs } from "./bombs.ts";
 import { felt, grenades, hidden } from "./grenades.ts";
 import { isYoung } from "../../you/young.ts";
 import { grazed, mayHit, seems } from "./bystander";
-import { best, better, ending, falls, waveOver } from "./end";
+import { best, better, ending, falls, reunites, waveOver } from "./end";
 import { tempo } from "../tempo";
 import { marker } from "../marker";
 import { distance, type Place, solemn, shielded, wayOut } from "../places";
@@ -107,6 +107,7 @@ interface Mind {
   stuck: number;
   at: Spot;
   kind: Kind;
+  parent?: Person;
   safe: boolean;
   healed: boolean;
   door: Door | null;
@@ -345,6 +346,15 @@ export const start: Module["start"] = async (stage, row) => {
   const isWell = (b: Being): boolean => {
     const state = minds.get(b)?.soul.state;
     return state === "calm" || state === "flees";
+  };
+  const reunite = (people: Person[]): void => {
+    for (const b of people) {
+      const part = crowd.parts.get(b),
+        m = minds.get(b);
+      if (!part || part.lead || !m?.parent) continue;
+      const parent = reunites(m.parent, people, (one) => minds.get(one)?.soul.state === "zombie");
+      if (parent) part.lead = parent;
+    }
   };
   const spotOf = (prey: Being | "player"): Spot | null => (prey === "player" ? stage.player() : prey);
   const hunted = (prey: Being | "player"): boolean => {
@@ -840,6 +850,7 @@ export const start: Module["start"] = async (stage, row) => {
           m.threat = part.lead;
           m.fear = true;
         }
+        m.parent = part.lead;
         part.lead = undefined;
       }
       m.soul = next(m.soul, {
@@ -866,6 +877,7 @@ export const start: Module["start"] = async (stage, row) => {
       }
       m.bite = m.shot = false;
     }
+    if (over) reunite(people);
   };
   const of = (p: Person): Order | null => {
     const lead = crowd.parts.get(p)?.lead,
@@ -1150,6 +1162,7 @@ export const start: Module["start"] = async (stage, row) => {
       hold.down = false;
       lights.now = [];
       lights.close = false;
+      reunite(crowd.people);
       crowd.rule(null);
       gun?.stow();
       lobs?.stow();
