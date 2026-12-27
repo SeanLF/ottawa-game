@@ -1,13 +1,14 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { bodyOf } from "../people/body.ts";
 import frame from "../people/bikes.json" with { type: "json" };
-import { MOVES, mover } from "../people/moves.ts";
+import { MOVES, type Move, mover } from "../people/moves.ts";
+
+type Pose = ReturnType<ReturnType<typeof mover>["pose"]>;
 
 const [folk, out = folk] = process.argv.slice(2),
   NAME = "shod-2",
-  sorts = {};
+  sorts: Record<string, Record<string, number[][][]>> = {};
 if (existsSync(`${out}/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in shod.ts`);
 for (const { id } of JSON.parse(readFileSync(`${folk}/index.json`, "utf8"))) {
@@ -15,8 +16,8 @@ for (const { id } of JSON.parse(readFileSync(`${folk}/index.json`, "utf8"))) {
   if (sorts[sort]) continue;
   const body = bodyOf(id),
     { pose, of } = mover(body),
-    rest = (n) => body.rest[of(n)];
-  const foot = ({ at, turn }, s) => {
+    rest = (n: string) => body.rest[of(n)];
+  const foot = ({ at, turn }: Pose, s: string) => {
     const q = of(`foot_${s}`),
       toe = rest(`ball_${s}`)
         .clone()
@@ -25,12 +26,13 @@ for (const { id } of JSON.parse(readFileSync(`${folk}/index.json`, "utf8"))) {
       sole = at[q].clone().add(new Vector3(0, -rest(`foot_${s}`).y - 2 * frame.sole, 0).applyQuaternion(turn[q]));
     return [...sole.toArray(), ...way.toArray()].map((v) => +v.toFixed(4));
   };
-  const head = ({ at, turn }) => {
+  const head = ({ at, turn }: Pose) => {
     const q = of("head");
     return [...at[q].toArray(), ...turn[q].toArray()].map((v) => +v.toFixed(4));
   };
+  const names: Move[] = ["skate", "skate-calm"];
   sorts[sort] = Object.fromEntries(
-    ["skate", "skate-calm"].map((name) => [
+    names.map((name) => [
       name,
       Array.from({ length: MOVES[name].frames }, (_, k) => {
         const p = pose(name, k);

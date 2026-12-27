@@ -1,39 +1,58 @@
-// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { LITTLE, little } from "../people/little.ts";
 import { MINE } from "../people/mine.ts";
 import { TINY, tiny } from "../people/tiny.ts";
 
+const isTiny = (name: string): name is keyof typeof TINY => name in TINY,
+  isLittle = (name: string): name is keyof typeof LITTLE => name in LITTLE;
 const [out, small] = process.argv.slice(2),
-  ALL = small ? TINY : LITTLE,
   NAME = small ? "me-tiny-1" : "me-little-1";
 for (const file of [`${NAME}.json`, `${NAME}.bones`])
   if (existsSync(`${out}/${file}`))
     throw new Error(`${file} is there already and the page may read it: choose a new name here and in small-body.ts`);
 const body = bodyOf(MINE.person),
-  of = (name) => body.names.indexOf(name),
-  kept = keptOf(body.names).map(of),
+  of = (name: string) => body.names.indexOf(name),
+  kept: number[] = keptOf(body.names).map(of),
   names = kept.map((b) => body.names[b]),
   above = kept.map((b) => {
     let up = body.parents[b];
     while (up >= 0 && !kept.includes(up)) up = body.parents[up];
     return kept.indexOf(up);
   });
-const { pose } = (small ? tiny : little)(body),
-  rows = [],
-  act = {},
-  round = (list) => list.map((q) => +q.toFixed(5));
-for (const [name, { frames, fps, speed }] of Object.entries(ALL)) {
-  act[name] = [rows.length, frames, fps, speed];
-  for (let k = 0; k < frames; k += 1) {
-    const { turn, at } = pose(name, k);
-    rows.push([...kept.flatMap((b) => turn[b].clone().normalize().toArray()), ...at[of("pelvis")].toArray()]);
+const rows: number[][] = [],
+  act: Record<string, number[]> = {},
+  round = (list: number[]) => list.map((q) => +q.toFixed(5));
+if (small) {
+  const { pose } = tiny(body);
+  for (const [name, { frames, fps, speed }] of Object.entries(TINY)) {
+    if (!isTiny(name)) throw new Error("no act");
+    act[name] = [rows.length, frames, fps, speed];
+    for (let k = 0; k < frames; k += 1) {
+      const { turn, at } = pose(name, k);
+      rows.push([...kept.flatMap((b) => turn[b].clone().normalize().toArray()), ...at[of("pelvis")].toArray()]);
+    }
+  }
+} else {
+  const { pose } = little(body);
+  for (const [name, { frames, fps, speed }] of Object.entries(LITTLE)) {
+    if (!isLittle(name)) throw new Error("no act");
+    act[name] = [rows.length, frames, fps, speed];
+    for (let k = 0; k < frames; k += 1) {
+      const { turn, at } = pose(name, k);
+      rows.push([...kept.flatMap((b) => turn[b].clone().normalize().toArray()), ...at[of("pelvis")].toArray()]);
+    }
   }
 }
 const cells = rows.flat();
 if (cells.some((q) => !Number.isFinite(q))) throw new Error("a number is missing");
-const acts = (wait, go) => ({ wait: act[wait], go: act[go], slide: act[wait], lies: act[wait], creeps: act[go] }),
+const acts = (wait: string, go: string) => ({
+    wait: act[wait],
+    go: act[go],
+    slide: act[wait],
+    lies: act[wait],
+    creeps: act[go],
+  }),
   balls = ["l", "r"].map((s) => {
     const at = body.rest[of(`ball_${s}`)],
       foot = body.rest[of(`foot_${s}`)];

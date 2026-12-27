@@ -1,17 +1,20 @@
-// @ts-nocheck
 import { ShapeUtils } from "three";
-import { Font } from "three/addons/loaders/FontLoader.js";
+import { Font, type FontData } from "three/addons/loaders/FontLoader.js";
 import carlito from "./letters.json" with { type: "json" };
 
-const font = new Font(carlito);
-export const word = (text, high) => {
-  const points = [],
-    faces = [],
-    sides = [];
-  for (const shape of font.generateShapes(text, high * 1.56, 3)) {
+const font = new Font(carlito as unknown as FontData);
+export const word = (text: string, high: number) => {
+  const points: [number, number][] = [],
+    faces: number[][] = [],
+    sides: number[][] = [];
+  for (const shape of font.generateShapes(text, high * 1.56, 3 as unknown as "ltr")) {
     const { shape: rim, holes } = shape.extractPoints(3),
       o = points.length,
-      clean = [rim, ...holes].map((l) => (l[0].equals(l.at(-1)) ? l.slice(0, -1) : l));
+      clean = [rim, ...holes].map((l) => {
+        const last = l.at(-1);
+        if (!last) throw new Error("no point");
+        return l[0].equals(last) ? l.slice(0, -1) : l;
+      });
     if (ShapeUtils.isClockWise(clean[0])) clean[0].reverse();
     clean.slice(1).forEach((l) => {
       if (!ShapeUtils.isClockWise(l)) l.reverse();

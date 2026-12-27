@@ -1,20 +1,19 @@
-// @ts-nocheck
 import { Vector3 } from "three";
 import frame from "../../people/bikes.json" with { type: "json" };
 import { bake } from "../../people/bakes.ts";
-import { rig } from "../../people/pose.ts";
+import { type Body, rig } from "../../people/pose.ts";
 import { facing } from "../../people/stance.ts";
 import { CARVER, swung } from "./carver.ts";
 
 const [folk, out] = process.argv.slice(2),
-  v = (x, y, z) => new Vector3(x, y, z),
+  v = (x: number, y: number, z: number) => new Vector3(x, y, z),
   { frames, fps } = CARVER;
-const carver = (body) => {
+const carver = (body: Body) => {
   const { of, rest, arm, foot, start, grip } = rig(body),
     reach = arm("l")[0] + arm("l")[1],
     size = reach / 0.56,
     tall = rest("pelvis").y;
-  return (k) => {
+  return (k: number) => {
     const now = start(),
       b = swung(k / frames),
       look = Math.max(0, k / frames - 0.75) * 4,
@@ -22,7 +21,7 @@ const carver = (body) => {
       top = facing([12 - 14 * b, 9, 0]);
     now.trunk(v(0.02, tall - 0.03, 0.02), low, (share) => low.clone().slerp(top, share));
     now.head(facing([-6 + 10 * Math.sin(look * Math.PI), 13, 0]));
-    const hands = [
+    const hands: [string, number, Vector3, Vector3, Vector3, Vector3][] = [
       ["l", 1, v(-0.02, -0.1, 0.4), v(-0.85, 0.35, 0.3), v(-0.15, -0.25, 1), v(0.7, -0.8, 0)],
       [
         "r",
@@ -58,9 +57,9 @@ const carver = (body) => {
 bake(
   CARVER.lesson,
   { [CARVER.does]: { frames, fps, speed: 0 } },
-  (body) => {
+  (body: Body) => {
     const pose = carver(body);
-    return { pose: (_, k) => pose(k) };
+    return { pose: (_: string, k: number) => pose(k) };
   },
   folk,
   out,

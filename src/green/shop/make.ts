@@ -1,18 +1,33 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
-import { Document, NodeIO } from "@gltf-transform/core";
+import { Document, NodeIO, type GLTF } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { dedup, getBounds, meshopt, prune, simplify, textureCompress, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import type { BufferGeometry } from "three";
 
+interface PieceDone {
+  skins: Record<string, BufferGeometry>;
+  size: number[];
+  tris: number;
+}
+interface ShopPiece {
+  against: string;
+  for: string[];
+  both?: boolean;
+  make: () => { done: () => PieceDone };
+}
+interface PieceSource {
+  pieces: Record<string, ShopPiece>;
+}
+const ROUGHNESS: Record<string, number> = { paint: 0.72, wood: 0.62, glass: 0.06 };
 const [raw, out, from = "pieces"] = process.argv.slice(2),
-  { pieces } = await import(`./${from}.ts`),
+  { pieces }: PieceSource = await import(`./${from}.ts`),
   index = [],
   credits = [],
   oak = readFileSync(new URL("./oak.webp", import.meta.url));
 await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
-const tidy = (size) => size.map((v) => Number(v.toFixed(3)));
+const tidy = (size: number[]) => size.map((v) => Number(v.toFixed(3)));
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 for (const [id, piece] of Object.entries(pieces)) {
   const { skins, size, tris } = piece.make().done(),
@@ -23,24 +38,25 @@ for (const [id, piece] of Object.entries(pieces)) {
     const stuff = doc
       .createMaterial(skin)
       .setMetallicFactor(0)
-      .setRoughnessFactor({ paint: 0.72, wood: 0.62, glass: 0.06 }[skin])
+      .setRoughnessFactor(ROUGHNESS[skin])
       .setDoubleSided(!!piece.both);
     if (skin === "glass") stuff.setAlphaMode("BLEND").setBaseColorFactor([0.86, 0.93, 0.92, 0.2]);
     if (skin === "wood") {
       doc.createExtension(EXTTextureWebP).setRequired(true);
       stuff.setBaseColorTexture(doc.createTexture("oak").setImage(oak).setMimeType("image/webp"));
     }
+    const indexOf = g.getIndex();
+    if (!indexOf) throw new Error("no index");
     const part = doc
       .createPrimitive()
       .setMaterial(stuff)
-      .setIndices(
-        doc.createAccessor().setType("SCALAR").setArray(new Uint16Array(g.getIndex().array)).setBuffer(buffer),
-      );
-    for (const [name, key, type] of [
+      .setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint16Array(indexOf.array)).setBuffer(buffer));
+    const attributes: [name: string, key: string, type: GLTF.AccessorType][] = [
       ["position", "POSITION", "VEC3"],
       ["normal", "NORMAL", "VEC3"],
       ["uv", "TEXCOORD_0", "VEC2"],
-    ])
+    ];
+    for (const [name, key, type] of attributes)
       if (g.getAttribute(name))
         part.setAttribute(
           key,
