@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Kind } from "../traffic/alarm.ts";
-import { calm, type Can, type Does, type Fleet, type Nerve, next, type Now } from "./nerve.ts";
+import { calm, type Can, type Does, type Fleet, type Nerve, next, type Now, standsGround } from "./nerve.ts";
 
 const ALL: Can = { turns: true, leaves: true, stands: true },
   DT = 1 / 30;
@@ -140,4 +140,22 @@ test("seeing a zombie makes every driver who was waiting set off", () => {
       });
       assert.equal(after.does, "flees");
     }
+});
+
+test("officers stand their ground, and the others run", () => {
+  assert.ok(standsGround("officers"));
+  for (const fleet of ["cars", "carts", "bikes"] as const) assert.ok(!standsGround(fleet), fleet);
+  for (const own of EACH) {
+    const { all } = run(
+      "officers",
+      own,
+      [
+        { t: 1, x: -20, y: 0 },
+        { t: 4, x: 15, y: 0 },
+      ],
+      12,
+    );
+    assert.ok(!all.has("flees"));
+    assert.ok(all.has("stands"));
+  }
 });

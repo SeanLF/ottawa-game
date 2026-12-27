@@ -16,6 +16,7 @@ export interface Happens {
   shot: boolean;
   cures: boolean;
   gentle?: boolean;
+  steady?: boolean;
   spared: boolean;
   calms: number;
   turns: number;
@@ -26,14 +27,17 @@ const LIES = 1.1,
   KNEELS = long("wake") / 2;
 export const CALM: Soul = { state: "calm", since: 0, until: 0 };
 const to = (state: State, since: number, lasts = Infinity): Soul => ({ state, since, until: since + lasts });
-export const next = (soul: Soul, { t, fear, bite, shot, cures, gentle, spared, calms, turns }: Happens): Soul => {
+export const next = (
+  soul: Soul,
+  { t, fear, bite, shot, cures, gentle, steady, spared, calms, turns }: Happens,
+): Soul => {
   switch (soul.state) {
     case "calm":
     case "flees":
       if (bite && !spared) return to("bitten", t, long("bitten"));
       if (shot && !spared && !gentle) return to("hurt", t);
-      if (fear) return soul.state === "flees" ? { ...soul, until: t + calms } : to("flees", t, calms);
-      return soul.state === "flees" && t >= soul.until ? to("calm", t) : soul;
+      if (fear && !steady) return soul.state === "flees" ? { ...soul, until: t + calms } : to("flees", t, calms);
+      return soul.state === "flees" && (steady || t >= soul.until) ? to("calm", t) : soul;
     case "bitten":
       return t >= soul.until ? to("turning", soul.until, turns) : soul;
     case "turning":

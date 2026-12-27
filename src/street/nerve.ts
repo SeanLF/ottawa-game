@@ -106,6 +106,9 @@ export const next = (was: Nerve, fleet: Fleet, now: Now): Nerve => {
       return n;
   }
 };
+const fleesIn = (weights: Partial<Record<Choice, number>>): boolean => (weights.flees ?? 0) > 0;
+export const standsGround = (fleet: Fleet): boolean =>
+  ![table[fleet].sees, table[fleet].ahead, table[fleet].behind, table[fleet].jammed].some(fleesIn);
 export const drives = (
   { does }: Pick<Nerve, "does">,
   fleet: Fleet,
