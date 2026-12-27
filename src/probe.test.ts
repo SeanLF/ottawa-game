@@ -16,3 +16,10 @@ test("a tablet that runs well is left alone, a slow one tells once what costs wh
   assert.equal(runs(200).length, 1);
   assert.deepEqual(Object.keys(runs(200)[0]).sort(), [...STEPS].sort());
 });
+test("what is asked for from outside is left out until something else is asked", () => {
+  const probe = probing({ asked: false, minds: false });
+  probe.wish("shade");
+  assert.deepEqual([probe.lacks("shade"), probe.lacks("crowd")], [true, false]);
+  probe.wish("no such part");
+  assert.equal(probe.lacks("shade"), false);
+});

@@ -488,6 +488,7 @@ const arrive = (to: Stand): void => {
 const ui = chrome({ me, still, tiles: blocks, busy: city.busy, decks, go: leave, enter: walker.enter, arrive, there: (x, y) => (land.at(x, y) !== undefined ? true : !land.coming(x, y) && (beyond.now?.there(x, y) ?? false)), mall: halls, house: () => (inDoors() ? indoor?.at() ?? null : null), clearSpot: land.clearSpot, solid: land.solid, turn, tour: walker.trip, speed: walker.speed, limit: () => (engined(world.get().ride) && me.lift < 1 && me.indoors === null && me.dream < 0.5 && !past() ? wheels.now?.limit(me.x, me.y) ?? null : null), street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street, roads: ways, shown: () => curtain.phase === "open", share: () => curtain.share });
 known.catch(() => ui.broken());
 const probe = probing({ asked: ask.has("probe"), minds: lean && !still });
+addEventListener("lacks", (e) => { probe.wish(String((e as CustomEvent).detail)); });
 const nerd = stats(renderer, () => ({ blocks: blocks.size, growing: city.busy.size, built: city.took(), fronts: [...blocks.values()].filter((t) => t.fronts?.group).length, x: me.x, y: me.y, height: (walker.eye() ?? 0) + me.lift, speed: walker.speed(), scale: sharp, finished: beat.finished() })), log = report(renderer, still, buildOf(mine), probe.told), start = performance.now();
 input.on("stats", nerd.cycle);
 if (still) Object.assign(window, { lab: Object.assign(lab, { alarm, justice, shops: () => indoor?.shops() ?? [], now: () => uni.uT.value, happen, onHappen, knocks: () => knocks, street: () => stuff.now, crashed, loads: () => loads, traffic: () => wheels.now, people: () => crowd.now, takes, renderer, scene, mall: halls, homes, tiles: blocks, camera, THREE, hit, pointer, beat, me, land, floor, solid: land.solid, wallAt, trip: walker.trip, walker, turn: walker.turn, drowned: walker.drowned, world, cast: shadows.drawn, sunWay, frost, seen }) });
@@ -626,7 +627,7 @@ const measure = (raw: number): void => {
   }
   const next = pixels();
   if (next !== sharp) { sharp = next; renderer.setPixelRatio(halved ? sharp / 2 : sharp); }
-  Object.assign(document.body.dataset, { detail: detailLevel(), tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
+  Object.assign(document.body.dataset, { detail: detailLevel(), tiles: shown().length, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, shapes: renderer.info.memory.geometries, pictures: renderer.info.memory.textures });
 };
 MeshoptDecoder.useWorkers(spare ? tablet.workers : 2);
 const rounds = new URLSearchParams(location.search).get("sweep"), broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);

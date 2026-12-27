@@ -16,7 +16,7 @@ export const sums = (all: readonly Told[]): Record<string, [mid: number, most: n
 /** `asked`: `?probe` in the address. A tablet that is slow by itself (`minds`) does it unasked, once. Then the report says what each part costs there. */
 export const probing = ({ asked, minds }: { asked: boolean; minds: boolean }) => {
   const all: Told[] = [], before: number[] = [];
-  let opened = -1, now: Step | null = null, done = !asked && !minds;
+  let opened = -1, now: Step | null = null, done = !asked && !minds, wished: Step | null = null;
   return {
     step: (t: number, raw: number, open: boolean): void => {
       if (done || !open) return;
@@ -28,7 +28,9 @@ export const probing = ({ asked, minds }: { asked: boolean; minds: boolean }) =>
       if (at?.counts && was === now) all.push({ step: at.step, ms: raw });
       done = now === null;
     },
-    lacks: (step: Step): boolean => now === step,
+    lacks: (step: Step): boolean => now === step || wished === step,
+    /** From outside, by tools/phone.py: leaves this out until it asks for something else. */
+    wish: (step: string): void => { wished = STEPS.find((one) => one === step) ?? null; },
     /** Once, when it is through. */
     told: (): Record<string, [number, number]> | undefined => (done && all.length ? sums(all.splice(0)) : undefined),
   };
