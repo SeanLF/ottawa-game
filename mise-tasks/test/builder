@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #MISE description="Tests of the city builder"
 #MISE depends=["deps"]
+#MISE sources=["builder/**/*.py", "builder/*.json", "builder/*.toml", "builder/*.tsv", "builder/uv.lock", "builder/link.sh", "src/**/*.json", "mise-tasks/test/builder"]
+#MISE outputs={auto=true}
 set -euo pipefail
 [ -L builder/cache ] || sh builder/link.sh
 cd builder
