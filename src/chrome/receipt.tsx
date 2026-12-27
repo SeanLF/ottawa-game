@@ -57,23 +57,24 @@ const Postage = ({ at }: Pick<Sheet, "at">) => (
     <g fill="none" stroke="#2a2620" strokeWidth="1.500" opacity="0.72" transform="rotate(-9 60 38)"><circle cx="58" cy="36" r="25" /><circle cx="58" cy="36" r="15.500" strokeWidth="0.800" /><path d="M84 26h52M84 32h52M84 38h52M84 44h52" /><g fill="#2a2620" stroke="none" fontFamily="Copperplate, serif" textAnchor="middle"><text x="58" y="20" fontSize="7.500">OTTAWA</text><text x="58" y="35" fontSize="7">{SHORT[at.month - 1]} {at.day}</text><text x="58" y="43" fontSize="7">{String(at.year).slice(2)}</text><text x="58" y="58.500" fontSize="6">ONT.</text></g></g>
   </svg>
 );
-const HAND = "[font-family:Snell_Roundhand,Apple_Chancery,cursive] font-bold text-[#23305e]";
+/** What the clerk filled in, on a typewriter: script was too hard to read. */
+const TYPED = "[font-family:American_Typewriter,Courier_New,monospace] font-semibold text-[#1c2750]";
 const Billhead = ({ rows, mailed, at, number }: Sheet) => {
   const p = papers.old;
   return (
-    <div className="w-104 bg-[radial-gradient(ellipse_at_50%_42%,#f5ebd0_38%,#e9d9b2_78%,#cfb884)] p-3 [font-family:Baskerville,Georgia,serif] text-[#2a2118]">
+    <div className="w-104 max-w-[calc(100vw-2.5rem)] bg-[radial-gradient(ellipse_at_50%_42%,#f5ebd0_38%,#e9d9b2_78%,#cfb884)] p-3 [font-family:Baskerville,Georgia,serif] text-[#2a2118]">
       <div className="border-3 border-double border-[#2a2118cc] px-5 pt-4 pb-4">
         <div className={cn("grid", mailed ? "justify-items-start pr-28" : "justify-items-center text-center")}>
-          <span className="[font-family:Copperplate,serif] text-[0.6875rem] tracking-widest uppercase">{p.from[0]}</span>
+          <span className="[font-family:Copperplate,serif] text-[0.8125rem] tracking-widest uppercase">{p.from[0]}</span>
           <span className="[font-family:Bodoni_72,Didot,serif] text-[2.125rem] leading-none font-bold tracking-tight">{p.from[1]}</span>
-          <span className="mt-1.5 text-[0.75rem] italic">{p.at}</span>
+          <span className="mt-1.5 text-[0.875rem] italic">{p.at}</span>
         </div>
         {mailed && <Postage at={at} />}
         <div className="mt-3 flex items-center gap-2 text-[#2a2118]"><i className="h-px flex-1 bg-current" /><Leaf className="size-3.5" /><i className="h-px flex-1 bg-current" /></div>
-        <p className="mt-2 flex items-baseline justify-between text-[0.8125rem]"><span>{p.number} <span className={cn(HAND, "text-[1.0625rem]")}>{number % 1000}</span></span><span>Ottawa, <span className={cn(HAND, "text-[1.1875rem]")}>{ordinal(at.day)} {MONTHS[at.month - 1]}</span> {at.year}</span></p>
-        <p className="mt-0.5 mb-1.5 text-[0.8125rem]">To <span className={cn(HAND, "text-[1.1875rem]")}>the Undersigned Person</span>, Debtor</p>
-        <Lines rows={rows} each={cn(HAND, "border-b border-[#2a211840] py-1 text-[1.25rem] leading-6")} french="[font-family:Baskerville,serif] text-[0.75rem] leading-4 font-normal text-[#2a2118b3] italic" total="relative border-b-3 border-double border-[#2a2118] py-2 text-[1.625rem]" />
-        <p className="mt-3 text-center text-[0.6875rem] leading-4 italic">{p.foot.map((f) => <span key={f} className="block">{f}</span>)}</p>
+        <p className="mt-2 flex items-baseline justify-between text-[0.9375rem]"><span>{p.number} <span className={cn(TYPED, "text-[0.9375rem]")}>{number % 1000}</span></span><span>Ottawa, <span className={cn(TYPED, "text-[0.9375rem]")}>{ordinal(at.day)} {MONTHS[at.month - 1]}</span> {at.year}</span></p>
+        <p className="mt-0.5 mb-1.5 text-[0.9375rem]">To <span className={cn(TYPED, "text-[0.9375rem]")}>the Undersigned Person</span>, Debtor</p>
+        <Lines rows={rows} each={cn(TYPED, "border-b border-[#2a211840] py-1.5 text-[1.0625rem] leading-6")} french="[font-family:Baskerville,serif] text-[0.875rem] leading-5 font-normal text-[#2a2118d9] italic" total="relative border-b-3 border-double border-[#2a2118] py-2 text-[1.5rem]" />
+        <p className="mt-3 text-center text-[0.8125rem] leading-5 italic">{p.foot.map((f) => <span key={f} className="block">{f}</span>)}</p>
       </div>
       <Stamp mailed={mailed} className="bottom-14 left-1/2 -translate-x-1/2 -rotate-11 rounded-full px-6 py-2 [font-family:Rockwell,serif] text-base text-[#a02c22] mix-blend-multiply" />
     </div>
