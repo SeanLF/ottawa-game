@@ -5,7 +5,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut, type Outline } from "./around";
 import { me, stands, uni } from "./core";
-import { spare, tablet } from "./detail/settings";
+import { phone, spare, tablet } from "./detail/settings";
 import { boxOf, holds as inRing } from "./rinks/ice";
 import { clear, glass, glow, panes } from "./design/glass";
 import { named } from "./design/panes";
@@ -80,7 +80,7 @@ const goneAt = (mark: Mark): number => {
 };
 /** An old landmark is one of many: its fine model shows only close by, its far one is part of the flock. */
 /** With low detail the lighter form of tools/middle.mjs takes over from here; otherwise the fine one stays for as long as before. */
-const LIGHT = 70;
+const LIGHT = phone ? 8 : 70;
 const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
 const middle = (parts: THREE.Mesh[]): number => { const at = new THREE.Vector3(), all = parts.flatMap((m) => { const p = m.geometry.attributes.position; return Array.from({ length: p.count }, (_, k) => at.fromBufferAttribute(p, k).applyMatrix4(m.matrix).y); }).sort((a, b) => a - b); return all[all.length >> 1] ?? 0; };
 /** A large model is cut up over several frames: after so many milliseconds of work the page draws first. */
