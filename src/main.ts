@@ -123,7 +123,7 @@ import { tell } from "./shell/tell.ts";
 import { shade } from "./shade";
 import { begin, held, judge } from "./sharp";
 import { constrained, detailChoice, detailLevel, fell, handheld, phone, quality, spare, tablet, watching } from "./detail/settings";
-import { small as shrinks } from "./detail/fell.ts";
+import { blinded, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -448,7 +448,7 @@ addEventListener("pagehide", () => {
 addEventListener("pageshow", ({ persisted }) => { if (persisted) location.reload(); });
 /** When the browser takes the graphics back, the pictures are gone for good: they were let go once they lay on the chip, and all would stand there as dark shapes. So the page opens again where he was, and if he was looking at it, with a smaller city. */
 const LOST = 700, again = (): void => { if (document.hidden) document.addEventListener("visibilitychange", () => location.reload(), { once: true }); else location.reload(); };
-renderer.domElement.addEventListener("webglcontextlost", () => { if (handheld && !document.hidden) shrinks(); window.setTimeout(again, LOST); });
+renderer.domElement.addEventListener("webglcontextlost", () => { if (handheld) blinded(); if (handheld && !document.hidden) shrinks(); window.setTimeout(again, LOST); });
 
 const paint = (now: number, longer = 1): void => {
   if (!me.indoors) neon?.now?.reflect(camera);

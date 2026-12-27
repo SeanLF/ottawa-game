@@ -29,5 +29,7 @@
  { "key": "sent notes", "group": "notes", "hand": false, "copy": false },
  { "key": "last here", "group": "cache", "hand": false, "copy": false },
  { "key": "playing", "group": "cache", "hand": false, "copy": false },
- { "key": "small city", "group": "cache", "hand": false, "copy": false }
+ { "key": "small city", "group": "cache", "hand": false, "copy": false },
+ { "key": "pulse", "group": "cache", "hand": false, "copy": false },
+ { "key": "endings", "group": "cache", "hand": false, "copy": false }
 ]
