@@ -26,7 +26,7 @@ export interface Placed {
   seed: number;
   plants: boolean;
 }
-export const FIRST = 4.1,
+const FIRST = 4.1,
   STOREY = 3.3;
 export const low = (h: number) => (h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2);
 export const hash = (a: number, b = 0, c = 0) => {

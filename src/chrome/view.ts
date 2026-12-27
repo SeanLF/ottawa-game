@@ -158,8 +158,10 @@ const notify = () => {
 export const reach = { on: false };
 /** What a key would do stands in the middle and goes when he goes. News joins the pile on the left. */
 export const note = (notice: Notice, hold = HOLD): void => {
-  if (!notice.action && !notice.accept)
-    return post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
+  if (!notice.action && !notice.accept) {
+    post({ title: notice.says, symbol: notice.symbol || undefined, least: hold });
+    return;
+  }
   clearTimeout(hide);
   if (notice.action === "arms" || notice.action === "board") reach.on = true;
   store.update({ "/notice": notice, "/told": true });

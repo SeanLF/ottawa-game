@@ -1,8 +1,8 @@
 export const PATIENCE = 4000,
-  SMOOTH = 20,
   REST = 3,
   LEAST = 1,
-  MOST = 8,
+  MOST = 8;
+const SMOOTH = 20,
   BEHIND = 160;
 export interface Pace {
   room: number;

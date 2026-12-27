@@ -115,12 +115,12 @@ const table = z
   .parse(raw);
 export type Row = (typeof table.rows)[number];
 export const ROWS: readonly Row[] = table.rows,
-  WET = table.wet,
   COLOURS = table.colours,
   LEARNT: Readonly<Record<string, string>> = table.learnt,
   SLOWED: Readonly<Record<string, number | undefined>> = table.slowed,
   ONCE: ReadonlySet<string> = new Set(ROWS.filter((r) => r.once).map((r) => r.id)),
   QUIET: ReadonlySet<string> = new Set(ROWS.filter((r) => r.quiet).map((r) => r.id));
+const WET = table.wet;
 const ends = new Map(ROWS.flatMap((r) => (r.ends && r.hours ? [[r.id, r.hours] as const] : []))),
   free = (r: Row): boolean => r.stand === true && !r.wall && !r.by;
 /** The bar shuts, or the queue is let in no more: whoever stood there goes. */

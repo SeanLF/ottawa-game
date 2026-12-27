@@ -18,7 +18,6 @@ const STONE = [0.55, 0.5, 0.395],
   SASH = [0.085, 0.07, 0.055],
   SLATE = [0.115, 0.115, 0.13],
   LEAD = [0.17, 0.165, 0.17],
-  IRON = [0.05, 0.05, 0.055],
   OAK = [0.12, 0.07, 0.04],
   CUT = "masonry:3",
   STYLE = { look: CUT, tone: STONE, trim: TRIM, red: TRIM, sash: SASH };
@@ -115,7 +114,6 @@ const gable = (d, detail) => {
       [-MID, 4],
     ],
     [w] = sidesOf(box),
-    L = MID * 2,
     top = 14.9;
   sidesOf(box).forEach((q) => d.plate(q, 0, q.long, ATTIC, top, 0, CUT, STONE));
   d.belt(box, top - 0.35, top, 0.3, CUT, TRIM);

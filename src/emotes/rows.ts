@@ -29,9 +29,9 @@ export interface Playing {
   t: number;
   ends: number;
 }
-export const JOIN = 0.2,
-  LEAVE = 0.26,
+export const LEAVE = 0.26,
   LEAD = 0.5;
+const JOIN = 0.2;
 const smooth = (x: number): number => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);

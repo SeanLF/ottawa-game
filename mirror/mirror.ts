@@ -68,14 +68,19 @@ const tab = await until(async () => {
   if (!one) throw new Error("no page");
   return one;
 });
+interface CdpReply {
+  result?: { value?: unknown };
+  windowId?: number;
+  [key: string]: unknown;
+}
 const ws = new WebSocket(tab.webSocketDebuggerUrl),
-  waits = new Map<number, (v: any) => void>();
+  waits = new Map<number, (v: CdpReply) => void>();
 let turn = 0;
 await new Promise((d) => {
   ws.onopen = d;
 });
-const cdp = (method: string, params: object = {}): Promise<any> =>
-  new Promise((d) => {
+const cdp = (method: string, params: object = {}): Promise<CdpReply> =>
+  new Promise<CdpReply>((d) => {
     turn += 1;
     waits.set(turn, d);
     ws.send(JSON.stringify({ id: turn, method, params }));
@@ -176,7 +181,7 @@ const fits = async (w: number, h: number, dpr: number): Promise<void> => {
         expression: "JSON.stringify([innerWidth, innerHeight])",
         returnByValue: true,
       }),
-      [iw, ih] = JSON.parse(v.result.value) as number[];
+      [iw, ih] = JSON.parse(String(v.result?.value)) as number[];
     if (iw === w && ih === h) break;
     more = [more[0] + w - iw, more[1] + h - ih];
   }

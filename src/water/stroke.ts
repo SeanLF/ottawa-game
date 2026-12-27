@@ -43,7 +43,8 @@ const table = z
     ),
   })
   .parse(raw);
-export const { frames, boats, tools, bends, sizes, crew } = table;
+const { bends } = table;
+export const { frames, boats, tools, sizes, crew } = table;
 export type Paddled = keyof typeof boats;
 export type Tool = keyof typeof tools;
 export type Side = 1 | -1;

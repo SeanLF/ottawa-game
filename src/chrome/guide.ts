@@ -88,7 +88,9 @@ const plan = z.strictObject({
   ),
   all: z.strictObject({ lasts: seconds, says: z.record(devices, line) }),
 });
-export const { patience, quick, lessons, slips, needs, all } = plan.parse(raw);
+const parsed = plan.parse(raw);
+const { quick } = parsed;
+export const { patience, lessons, slips, needs, all } = parsed;
 const ALL = "all",
   TRIES = 2,
   SLOWEST = 0.25;

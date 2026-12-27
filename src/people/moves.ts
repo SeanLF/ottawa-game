@@ -24,8 +24,8 @@ const about = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAn
     return t * t * (3 - 2 * t);
   },
   mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const STANCE = 0.32,
-  OFF = 0.25;
+export const STANCE = 0.32;
+const OFF = 0.25;
 interface Step {
   at: Vector3;
   out: number;

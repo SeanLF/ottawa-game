@@ -28,8 +28,7 @@ export interface Lamp {
 }
 export type Spot = [x: number, y: number, z: number];
 /** How many colours signs have; the plain warm lamp comes after them. */
-export const HUES = 10,
-  WARM = HUES;
+export const HUES = 10;
 const HIGH = 14,
   SLOT = 24,
   CLOSE = 10,
@@ -164,7 +163,7 @@ export const frontsOf = (
           x,
           y,
           z: walls[k + 6] + (lit ? 5 : 2.5),
-          hue: lit ? (chance(walls[k + 7], 3) < 0.35 ? 6 : 2) : WARM,
+          hue: lit ? (chance(walls[k + 7], 3) < 0.35 ? 6 : 2) : HUES,
           much: lit ? 1.1 : 0.35 + 0.4 * own,
         });
     }
@@ -179,7 +178,7 @@ export const postsOf = (pools: ArrayLike<number>, may: (x: number, y: number) =>
       x: pools[k * 16 + 12],
       y: -pools[k * 16 + 14],
       z: pools[k * 16 + 13] + 4.5,
-      hue: WARM,
+      hue: HUES,
       much: 0.8,
     }),
   ).filter(({ x, y }) => may(x, y));

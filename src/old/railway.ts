@@ -20,8 +20,8 @@ export interface Beside {
   z: number;
 }
 /** From the head of the rails down to the ground beside them, and how high over the ground a line stands on posts. */
-export const FOOT = 0.34,
-  LIFT = 2.4;
+export const FOOT = 0.34;
+const LIFT = 2.4;
 /** How far the cinders reach from the middle of a track. */
 export const BED = 2.7;
 const STRIP = 4.5,

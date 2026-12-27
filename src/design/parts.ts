@@ -3,7 +3,7 @@ import type { Placed } from "./compose";
 
 export const W = 3.6,
   H = 3.3;
-export const FRAME = 0,
+const FRAME = 0,
   BOARD = 1,
   GLASS = 2,
   LEAF = 3,

@@ -64,14 +64,14 @@ export interface May {
   room: (m: Mover, g: Gate) => boolean;
   clear: (m: Mover, g: Gate) => boolean;
 }
-export const STORE = 14,
+export const TAPER = 14;
+const STORE = 14,
   ASIDE = 0.5,
   BESIDE = 0.9,
   PAIR = 1.12,
   STRAIGHT = 0.95,
   ACROSS = 0.7,
-  SWING = 0.95,
-  TAPER = 14;
+  SWING = 0.95;
 const STRIDE = 1.4,
   BACK = 12,
   GRID = 32,

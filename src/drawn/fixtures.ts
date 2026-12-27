@@ -10,8 +10,8 @@ export interface Fixtures {
   crossings: Mark[];
   benches: Bench[];
 }
-export const PAINT = 10,
-  BENCH = { w: 0.95, h: 0.4 };
+export const BENCH = { w: 0.95, h: 0.4 };
+const PAINT = 10;
 const GRID = 2,
   AWAY = [7.5, 9, 10.5, 12, -7.5, -9, -10.5, -12],
   SEAT = [3.5, -3.5, 5, -5, 6.5, -6.5],

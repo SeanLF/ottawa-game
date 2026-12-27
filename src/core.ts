@@ -1,6 +1,6 @@
 import { uFront } from "./wave.glsl.js";
 import * as THREE from "three";
-import { lean, spare, tablet } from "./detail/settings";
+import { spare, tablet } from "./detail/settings";
 import { type Pixels, pixels } from "./pixels";
 import { windows } from "./crash/rule.ts";
 import { era, shared } from "./facade.glsl.js";
@@ -18,7 +18,7 @@ old();
 
 export const ask = new URLSearchParams(location.search);
 /** A tablet or a phone gets a smaller city around him: fewer blocks, fewer people, softer shadows. `?lean` shows it anywhere, `?whole` everything on a tablet. An iPad calls itself a Mac, and with a keyboard it hovers too; a Mac has no touch points. */
-export { lean };
+export { spare as lean };
 export const CELL = 128,
   HALF = 64,
   FORGET = 1150;
@@ -182,7 +182,10 @@ export const image = async (
   t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = colour ? (spare ? tablet.anisotropy : 8) : 1;
   t.flipY = false;
-  if (!colour) (t.generateMipmaps = false), (t.minFilter = THREE.LinearFilter);
+  if (!colour) {
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+  }
   t.needsUpdate = true;
   t.onUpdate = () => {
     bitmap.close();

@@ -178,12 +178,10 @@ test("a horse needs room to turn, the more the faster it goes, and never goes si
     const g = { ...gait(), v };
     let face = 0,
       x = 0,
-      y = 0,
       far = 0;
     for (let t = 0; t < 8 && face < Math.PI / 2 - 0.02; t += DT) {
       face = canters(g, face, Math.PI / 2, v, DT);
       x += Math.cos(face) * g.v * DT;
-      y += Math.sin(face) * g.v * DT;
       far = Math.max(far, x);
     }
     assert.ok(face > 1.5);

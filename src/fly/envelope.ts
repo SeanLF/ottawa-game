@@ -22,8 +22,8 @@ const WILLOW = [0xa27a45, 0x8f6a3a, 0xb0884f],
   ROWS = 20,
   LOAD = 2.75;
 /** Where the cloth begins, how wide it is there, and how high its crown is, in metres over his feet. */
-export const MOUTH = 4,
-  OPEN = 1.3,
+export const MOUTH = 4;
+const OPEN = 1.3,
   CROWN = 18.7;
 const side = new THREE.SplineCurve(
   [

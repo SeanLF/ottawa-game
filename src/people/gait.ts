@@ -49,8 +49,8 @@ export const gait = (): Gait => ({
 });
 
 /** Radians a second: walking, and standing on one spot. */
-export const TURNS = 2.6,
-  PIVOTS = 1.9;
+export const TURNS = 2.6;
+const PIVOTS = 1.9;
 const REAL = 0.6,
   SLACK = 0.25,
   SETTLES = 1.5,

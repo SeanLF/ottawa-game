@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { upload } from "../core";
-import { lean, spare, tablet } from "../detail/settings";
+import { spare, tablet } from "../detail/settings";
 
 export interface Page {
   file: string;
@@ -29,7 +29,7 @@ const run = (what: Wanted) =>
     worker.postMessage(what);
   });
 const read = (what: Wanted): Promise<Uint8Array<ArrayBuffer>> => {
-  if (!lean) return run(what);
+  if (!spare) return run(what);
   const next = line.then(
     () => run(what),
     () => run(what),

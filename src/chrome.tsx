@@ -94,7 +94,7 @@ const world: World = {
 let marks: Landmark[] = [],
   attached = false,
   walked = false;
-landmarks.then((l) => {
+void landmarks.then((l) => {
   marks = l;
 });
 const gone = (m: Landmark): boolean => past() && missing(m);
@@ -127,7 +127,6 @@ const tick = () => {
   }
   if (!see("named") && (here || see("ready"))) show("named", true);
   show("place", here);
-  const { month, hour } = record.get();
   say("work", see("game")?.leaves ? "" : creditAt(works, me.x, me.y, me.look, here));
   const kmh = Math.round(fast * 3.6),
     sign = posted(world.limit());

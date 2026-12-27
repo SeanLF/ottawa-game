@@ -177,7 +177,7 @@ export const gate = (
     a.since = performance.now();
     const all = [...new Set(a.list.flatMap(pictures))];
     for (const t of all) sent.add(t);
-    Promise.all(all.map((t) => upload(t, [], a.rank < 3))).then(() => {
+    void Promise.all(all.map((t) => upload(t, [], a.rank < 3))).then(() => {
       a.stage = "ready";
       a.since = performance.now();
     });

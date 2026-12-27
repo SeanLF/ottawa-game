@@ -22,7 +22,7 @@ const pool = () => {
   for (let i = -2; i < 2; i += 1) for (let j = -1; j < 1; j += 1) tells(i, j);
   return {
     s,
-    goes: (seconds: number, each: (t: number) => boolean | void = () => {}): void => {
+    goes: (seconds: number, each: (t: number) => boolean | undefined = () => {}): void => {
       for (let n = 1; n <= seconds * 60; n += 1) {
         for (const [i, j] of [...s.floor.wants.values()]) tells(i, j);
         s.step(1 / 60);

@@ -14,7 +14,6 @@ const [out, ...only] = process.argv.slice(2),
   FILE = "carved-1.glb",
   STEP = 0.018,
   BLOCK = 8,
-  MARGIN = 5,
   MOST = 0.7,
   WANT = { near: 16000, far: 2600 },
   GATE = 1.7;

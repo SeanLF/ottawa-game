@@ -5,7 +5,7 @@ export const quietWork = (canStart: () => boolean) => {
   let working = false,
     queued = false,
     last = -Infinity;
-  return (work: () => void | Promise<unknown>): boolean => {
+  return (work: () => undefined | Promise<unknown>): boolean => {
     if (working || queued || performance.now() - last < limits.quietMs || !canStart()) return false;
     queued = true;
     const start = (room: number): void => {

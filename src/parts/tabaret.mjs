@@ -517,5 +517,3 @@ export const tabaret = (s, x, y, detail) => {
       }
   }
 };
-/** Where the way in is, for the search and the arrow. */
-const DOOR = [5.5, -1.55];

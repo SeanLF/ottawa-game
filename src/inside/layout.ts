@@ -28,8 +28,7 @@ const TURN: Record<Way, number> = { in: 0, right: -Math.PI / 2, door: Math.PI, l
 /** The level of every room behind a shop front. No other house has it, so that one knows where he was when the page comes back. */
 export const LEVEL = 70;
 /** How far the glass stands before the wall, and where the way in begins behind it. */
-export const glassAt = -OUT,
-  sillAt = sizes.front - OUT;
+export const sillAt = sizes.front - OUT;
 const lots = (seed: number) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;

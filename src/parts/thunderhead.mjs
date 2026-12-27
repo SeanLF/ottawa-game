@@ -51,7 +51,7 @@ export const thunderhead = (s, x, y, fine) => {
         [6.85, -0.15],
         [7.4, -0.3],
       ]
-    : [[7, -0.1]])
+    : [[7, -0.1]]) {
     lathe(
       s,
       [x, y],
@@ -63,17 +63,18 @@ export const thunderhead = (s, x, y, fine) => {
       0,
       "concrete",
       FLOOR,
-    ),
-      lathe(
-        s,
-        [x, y],
-        [
-          [r, z],
-          [0, z + 0.002],
-        ],
-        sides,
-        0,
-        "concrete",
-        FLOOR,
-      );
+    );
+    lathe(
+      s,
+      [x, y],
+      [
+        [r, z],
+        [0, z + 0.002],
+      ],
+      sides,
+      0,
+      "concrete",
+      FLOOR,
+    );
+  }
 };

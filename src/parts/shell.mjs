@@ -20,10 +20,10 @@ export const facing = (s, points, n, look, tone, wall = points.map(([x, y]) => [
 export const draped = (s, net, look, tone) => {
   const rows = net.length,
     wide = net[0].length,
-    far = net[0].reduce(
-      (out, p, k) => [...out, k ? out[k - 1] + Math.hypot(p[0] - net[0][k - 1][0], p[1] - net[0][k - 1][1]) : 0],
-      [],
-    ),
+    far = net[0].reduce((out, p, k) => {
+      out.push(k ? out[k - 1] + Math.hypot(p[0] - net[0][k - 1][0], p[1] - net[0][k - 1][1]) : 0);
+      return out;
+    }, []),
     way = (r, k) =>
       unit(
         cross(

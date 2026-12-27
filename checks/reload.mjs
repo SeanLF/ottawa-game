@@ -5,7 +5,6 @@ const code = stripTypeScriptTypes(readFileSync(new URL("../src/news.ts", import.
 let port = 0,
   mode = "ok",
   build = "a",
-  loads = 0,
   lines = new Set();
 const page =
   () => `<!doctype html><script type="module" src="/assets/index-${build}.js"></script><script type="module">import { upToDate } from "/news.js";

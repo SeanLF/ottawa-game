@@ -91,7 +91,7 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
   }
   return { parts, stands };
 };
-export const FLAT = 0.35,
+const FLAT = 0.35,
   TALL = 2,
   CLOSE = 25,
   SPECK = 110;

@@ -187,8 +187,7 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
     if (front) shell.face(corner(i, 1), corner(j, 1), corner(l, 1));
     if (back) shell.face(corner(i, -1), corner(l, -1), corner(j, -1));
   }
-  const n = shell.at.length / 3,
-    at = new Float32Array(shell.at),
+  const at = new Float32Array(shell.at),
     up = new Float32Array(shell.up),
     index = new Uint32Array(shell.index),
     attr = looksOf(shell.up, shell.tone),
