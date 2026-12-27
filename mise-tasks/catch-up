@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#MISE description="Merge main into a lane from before the format commit, without false conflicts"
+set -euo pipefail
+target=${1:-main}
+format=$(git log --format=%H --grep='^Format-Commit: yes$' "$target" | tail -1)
+[ -n "$format" ] || {
+  echo "catch-up: $target has no format commit" >&2
+  exit 1
+}
+[ -z "$(git status --porcelain)" ] || {
+  echo "catch-up: commit first" >&2
+  exit 1
+}
+if ! git merge-base --is-ancestor "$format" HEAD; then
+  if ! git merge-base --is-ancestor "$format^" HEAD; then
+    git merge --no-edit "$format^" || {
+      echo "catch-up: settle these real conflicts, commit, and run it again" >&2
+      exit 1
+    }
+  fi
+  sh tools/format.sh
+  git add -u
+  git diff --cached --quiet || git commit --no-verify -qm "style: format this lane, because main is formatted"
+  git merge -s ours -m "chore: count the format commit as merged, because this lane is formatted the same way" "$format"
+fi
+git merge --no-edit "$target"

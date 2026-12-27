@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Unused files, exports and packages (knip)"
+#MISE depends=["deps"]
+set -euo pipefail
+npx knip

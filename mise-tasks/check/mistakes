@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="docs/mistakes.yaml matches its schema"
+set -euo pipefail
+check-jsonschema --schemafile docs/mistakes.schema.json docs/mistakes.yaml

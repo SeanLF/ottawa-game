@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Tests of the city builder"
+#MISE depends=["deps"]
+set -euo pipefail
+[ -L builder/cache ] || sh builder/link.sh
+cd builder
+uv run --locked --offline python -B -m pytest "$@"

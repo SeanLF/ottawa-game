@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Types (tsc)"
+#MISE depends=["deps"]
+set -euo pipefail
+npx tsc --noEmit

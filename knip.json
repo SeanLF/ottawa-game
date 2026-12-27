@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": [
+    "src/main.ts",
+    "src/**/*.test.{ts,tsx}",
+    "src/**/*.mjs",
+    "src/server/serve.ts",
+    "open/{pack,serve,copy}.ts",
+    "functions/*.ts",
+    "live/*.ts",
+    "checks/*.{ts,mjs}",
+    "mirror/mirror.ts",
+    "tools/**/*.{ts,mjs}",
+    "vite.*.ts",
+    "src/**/{bake,shoot,look,fetch,fit}.ts",
+    "src/**/*-bake.ts",
+    "src/old/{lasting,ohm}.ts",
+    "src/shell/{door,put}.ts",
+    "src/jsx/jsx{,-dev}-runtime.ts",
+    "src/checks/unseen.ts"
+  ],
+  "project": [
+    "{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx,mjs}",
+    "src/**/*.css"
+  ],
+  "ignoreBinaries": [
+    "ffmpeg"
+  ],
+  "ignoreDependencies": [
+    "@swc/core",
+    "@biomejs/biome",
+    "dependency-cruiser",
+    "knip"
+  ],
+  "ignoreUnresolved": [
+    "@/jsx"
+  ]
+}

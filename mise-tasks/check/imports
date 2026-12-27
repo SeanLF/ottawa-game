@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Import rules; the list of known violations only shrinks"
+#MISE depends=["deps"]
+set -euo pipefail
+npx depcruise src open live functions --config .dependency-cruiser.cjs --ignore-known

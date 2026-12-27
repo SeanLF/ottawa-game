@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Install exactly the locked packages, for the page and for the builder"
+set -euo pipefail
+lock=$(shasum package-lock.json | cut -d' ' -f1)
+if [ ! -d node_modules ] || [ "$(cat node_modules/.lock-sum 2>/dev/null)" != "$lock" ]; then
+  npm ci --prefer-offline --no-audit --no-fund --loglevel=error
+  echo "$lock" >node_modules/.lock-sum
+fi
+uv sync --quiet --locked --project builder

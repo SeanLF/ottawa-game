@@ -1,0 +1,6 @@
+- mistake: a format pass was kept on a branch until 1,413 commits made it useless
+  no_matcher: it is a habit; the catch-up task now lets lanes merge across a format commit
+- mistake: paths two folders up broke when the project folder was renamed
+  check: builder/home.py is the only place with folders, and test:builder loads it
+- mistake: test data was made in a cache folder and lost, so five place tests could not run
+  check: strict xfail in builder/place_test.py

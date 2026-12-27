@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Apply the safe fixes, then format everything"
+#MISE depends=["deps"]
+set -euo pipefail
+npx biome lint --write --log-level=error . || true
+ruff check --fix --quiet . || true
+sh tools/format.sh

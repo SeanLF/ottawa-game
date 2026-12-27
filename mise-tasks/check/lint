@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Faults in code: Biome, Ruff, ShellCheck; warnings fail"
+#MISE depends=["deps"]
+set -euo pipefail
+npx biome lint --error-on-warnings .
+ruff check --quiet .
+git ls-files '*.sh' mise-tasks | xargs shellcheck --severity=warning
