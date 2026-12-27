@@ -81,7 +81,7 @@ export const sunlight = (colour: THREE.Color, way: THREE.Vector3, cascades: bool
 };
 export const mirror = { map: null as THREE.Texture | null, much: uniform(1).setGroup(renderGroup) };
 class Mirror extends THREE.LightingNode {
-  setup(builder: THREE.NodeBuilder): undefined {
+  override setup(builder: THREE.NodeBuilder): undefined {
     if (!mirror.map) return;
     const { radiance } = builder.context as unknown as {
       radiance: Node<"vec3"> & { addAssign: (v: Node<"vec3">) => void };

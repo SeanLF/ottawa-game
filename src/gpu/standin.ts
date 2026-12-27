@@ -15,6 +15,14 @@ const OWN = new Set<PropertyKey>([
 ]);
 const RAW = new Set<THREE.AnyPixelFormat>([THREE.RGBAIntegerFormat]),
   nothing = (): undefined => undefined;
+export const frameOf = ({ render }: Pick<WebGPURenderer["info"], "render">) => ({
+  get calls() {
+    return render.drawCalls;
+  },
+  get triangles() {
+    return render.triangles;
+  },
+});
 export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
   const context = new Proxy({}, { get: () => () => null }),
     { info } = renderer,
@@ -29,7 +37,7 @@ export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
         has: (name: string) =>
           name === "WEBGL_compressed_texture_astc" && renderer.hasFeature("texture-compression-astc"),
       },
-      info: { render: info.render, memory: info.memory, programs: [], reset: () => info.reset(), autoReset: false },
+      info: { render: frameOf(info), memory: info.memory, programs: [], reset: () => info.reset(), autoReset: false },
       getContext: () => context,
       getRenderTarget: () => null,
       getClearAlpha: () => 1,

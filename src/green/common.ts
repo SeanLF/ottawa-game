@@ -45,13 +45,15 @@ export class Bed {
   count = 0;
   buffer: THREE.InstancedInterleavedBuffer;
   geometries: THREE.InstancedBufferGeometry[] = [];
+  private room: number;
   constructor(
     scene: THREE.Scene,
-    private room: number,
+    room: number,
     parts: [THREE.BufferGeometry, THREE.Material, THREE.Material | null][],
     how: "seen" | "shadow",
     receive: boolean,
   ) {
+    this.room = room;
     this.data = new Float32Array(room * ROW);
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, ROW, 1);
     this.buffer.setUsage(THREE.DynamicDrawUsage);

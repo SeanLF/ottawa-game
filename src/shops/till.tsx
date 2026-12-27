@@ -143,10 +143,10 @@ export const Till = () => {
     popup = useRef<HTMLDivElement>(null),
     inside = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (open)
-      return () => {
-        counter.left();
-      };
+    if (!open) return undefined;
+    return () => {
+      counter.left();
+    };
   }, [open]);
   const keys = (e: KeyboardEvent): void => {
     const way = wayOf(e.nativeEvent),
