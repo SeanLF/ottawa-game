@@ -40,7 +40,7 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
     for (const [key, [i, j]] of edge) {
       if (!sourced(i, j) || blocks.has(key) || busy.has(key) || (sour.get(key) ?? 0) > performance.now() || away({ i, j }) > last) continue;
       const urgent = need.has(key), distance = away({ i, j });
-      if (!urgent && !covered() && !spread) continue;
+      if (!urgent && ((!covered() && !spread) || distance > forget)) continue; // what `forget` would drop at once is not built
       const v = urgent || covered() ? distance + (urgent ? 0 : reach) : worth(i * CELL + HALF, j * CELL + HALF, eye, goal(), reach, forget, idle);
       if (v < least) [best, least] = [[key, [i, j]], v];
     }
@@ -60,7 +60,9 @@ export const growth = (blocks: Map<string, Block>, { raise, raze, goal, speed, c
     busy, grow, again, took: () => took, failed: (i: number, j: number) => sour.has(name(i, j)),
     forget: () => {
       const { forget, blocks: most } = quality();
-      for (const t of new Set([...[...blocks.values()].filter((b) => away(b) > forget), ...surplus(blocks.values(), away, most)])) { raze(t); blocks.delete(name(t.i, t.j)); }
+      /** What `grow` asks for around him stays, or the two build and drop the same block for ever: in the smallest city that was 14 times in 6 s. */
+      const to = goal() ?? me, need = new Set(cellsWithin(to.x, to.y, NEAR, CELL).map(([i, j]) => name(i, j))), spare = [...blocks.values()].filter((b) => !need.has(name(b.i, b.j)));
+      for (const t of new Set([...spare.filter((b) => away(b) > forget), ...surplus(spare, away, Math.max(0, most - (blocks.size - spare.length)))])) { raze(t); blocks.delete(name(t.i, t.j)); }
     },
   };
 };
