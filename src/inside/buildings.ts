@@ -188,8 +188,7 @@ export const buildings = ({
         h.draw(city, more);
         return;
       }
-      city(camera);
-      if (more.length) lens().draw(camera, more, false);
+      city.draw([{ ...city.city, doorways: more }]);
     },
     aloft: (): boolean => inn() && (at()?.aloft() ?? false),
     before: row.before,

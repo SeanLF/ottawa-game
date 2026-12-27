@@ -1,14 +1,20 @@
 import * as THREE from "three";
-import { me, sunWay } from "../core/core";
+import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture";
+import { me } from "../core/core";
 import { cursor, type Hit } from "../page/cursor";
-import { uSeason } from "../winter/season";
 import sizes from "./doors.json";
-import { dry } from "./dry";
 import { type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
-import type { Look, Opening, Portal } from "./portal";
+import { beyond, type Opening, type Portal } from "./portal";
+import { pictureOf } from "./picture";
 
-export type World = (eye: THREE.PerspectiveCamera) => void;
+type CityPicture = CityView<THREE.Scene, THREE.PerspectiveCamera>;
+export type Look = Doorway<THREE.Scene, THREE.PerspectiveCamera>;
+export interface World {
+  city: CityPicture;
+  warm: (city: CityPicture, eye: () => THREE.PerspectiveCamera) => void;
+  draw: (views: Picture<THREE.Scene, THREE.PerspectiveCamera>) => void;
+}
 export interface Leaves {
   day: THREE.MeshBasicMaterial;
   street: THREE.Object3D;
@@ -34,7 +40,6 @@ export interface View {
 interface Walls {
   outdoors: THREE.Scene;
   scene: THREE.Scene;
-  renderer: THREE.WebGLRenderer;
   camera: THREE.PerspectiveCamera;
   plan: Plan;
   view: Portal;
@@ -46,19 +51,16 @@ interface Walls {
   over?: ReadonlyMap<number, number>;
 }
 const BEFORE = 0.7,
-  TRICKLE = 45,
   HOLD = 4,
   SETTLE = 900;
 const NONE: ReadonlySet<Lane> = new Set();
 const inLine = (a: Opening, b: Opening): boolean =>
   Math.abs((a.at[0] - b.at[0]) * b.out[0] + (a.at[1] - b.at[1]) * b.out[1]) < 0.1 &&
   a.out[0] * b.out[0] + a.out[1] * b.out[1] > 0.99;
-export const WARM = new THREE.Color(0.72, 0.64, 0.52);
 
 export const house = ({
   outdoors,
   scene,
-  renderer,
   camera,
   plan,
   view,
@@ -71,15 +73,13 @@ export const house = ({
 }: Walls) => {
   const gates = lanes(plan),
     sides: Record<number, Segment[]> = {},
-    sight = sights(plan),
-    size = new THREE.Vector2(),
-    scout = new THREE.PerspectiveCamera(100, 1.8, camera.near, camera.far);
+    sight = sights(plan);
   for (const s of plan.stories)
     sides[s.level] = lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner;
   const walk = rules(plan, sides),
     doors = leaves(gates),
-    pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near),
-    way = new THREE.Vector3();
+    pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near);
+  doors.street.visible = false;
   const opening = ({ door, high }: Lane, more: number): Opening => ({
       at: spotOf(door, 0, sizes.front + more),
       out: door.out,
@@ -88,8 +88,7 @@ export const house = ({
       high: door.street + high,
     }),
     openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.proud ?? 0) }]));
-  let turn = 0,
-    joined = false,
+  let joined = false,
     settling = SETTLE,
     seen: Seen[] = [],
     high: number | null = null;
@@ -98,51 +97,26 @@ export const house = ({
     gates.all.reduce((a, b) =>
       Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a,
     );
-  const room: World = (eye) => {
-    const snow = { ...uSeason.value },
-      light = renderer.toneMappingExposure,
-      sun = way.copy(sunWay);
-    Object.assign(uSeason.value, { x: 0, y: 0, z: 0, w: 0 });
-    sunWay.set(0.1, 1, 0.06);
-    renderer.toneMappingExposure = 1;
-    dry(() => {
-      renderer.render(scene, eye);
-    });
-    Object.assign(uSeason.value, snow);
-    sunWay.copy(sun);
-    renderer.toneMappingExposure = light;
+  const room: RoomView<THREE.Scene, THREE.PerspectiveCamera> = { kind: "room", scene, camera };
+  const above = new THREE.PerspectiveCamera();
+  const towardOutside = (): THREE.PerspectiveCamera => {
+    const opening =
+      views.find((v) => v.sees(me.x, me.y, camera.position.y))?.o ?? openings.get(nearest(me.x, me.y))?.from;
+    if (!opening) return camera;
+    const eye = camera.clone();
+    eye.lookAt(opening.at[0], camera.position.y, -opening.at[1]);
+    return eye;
   };
-  const above = (city: World, clear: number): void => {
-    const { near } = camera,
-      auto = renderer.autoClear;
-    camera.near = clear;
-    camera.updateProjectionMatrix();
-    try {
-      city(camera);
-    } finally {
-      camera.near = near;
-      camera.updateProjectionMatrix();
+  const cityThrough = (city: CityPicture): CityPicture => {
+    if (high === null && (joined || !seen.length)) return city;
+    above.copy(camera, false);
+    if (high !== null) {
+      above.near = high;
+      above.updateProjectionMatrix();
+    } else {
+      beyond(above, seen[0].o);
     }
-    renderer.autoClear = false;
-    renderer.clear(false, true, true);
-    try {
-      room(camera);
-    } finally {
-      renderer.autoClear = auto;
-    }
-  };
-  const trickle = (city: World): void => {
-    const { door } = nearest(me.x, me.y),
-      z = door.street + 1.7,
-      [x, y] = spotOf(door, 0, 0),
-      [tx, ty] = spotOf(door, 0, 9);
-    scout.position.set(x, z, -y);
-    scout.lookAt(tx, z, -ty);
-    scout.updateMatrixWorld();
-    renderer.setViewport(0, 0, 2, 2);
-    city(scout);
-    renderer.getSize(size);
-    renderer.setViewport(0, 0, size.x, size.y);
+    return { ...city, camera: above };
   };
   const open = (): boolean => within() || (shown() && welcome());
   const lane: typeof gates.lane = (x, y, z) => {
@@ -272,23 +246,18 @@ export const house = ({
       high = null;
       doors.sees?.(NONE);
     },
-    draw: (city: World, more: readonly Look[] = []): void => {
-      doors.street.visible = within();
+    draw: ({ city, draw, warm }: World, more: readonly Look[] = []): void => {
       if (!within()) {
-        city(camera);
-        const looks = seen.length ? [{ seen, back: WARM, world: room }, ...more] : more;
-        if (looks.length) view.draw(camera, looks, false);
+        doors.street.visible = false;
+        const doorways = seen.length ? [{ openings: seen.map(({ o }) => o), room }, ...more] : more;
+        draw([{ ...city, doorways }]);
         return;
       }
-      if (high !== null) {
-        above(city, high);
-        return;
-      }
-      turn += 1;
-      if (!seen.length && turn % TRICKLE === 0) trickle(city);
       if (outdoors.fog) doors.day.color.copy(outdoors.fog.color);
-      room(camera);
-      if (seen.length) view.draw(camera, [{ seen, back: doors.day.color, world: city }], !joined);
+      const outsideVisible = high !== null || seen.length > 0;
+      doors.street.visible = !outsideVisible;
+      draw(pictureOf(cityThrough(city), room, outsideVisible));
+      if (!outsideVisible) warm(city, towardOutside);
     },
   };
   return {
@@ -296,8 +265,8 @@ export const house = ({
     doors,
     within,
     base,
-    room,
     open,
+    room,
     sights: (): readonly Seen[] => seen,
     peeked: () => seen.length > 0,
   };

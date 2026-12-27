@@ -1071,6 +1071,7 @@ const pointer = hands(canvas, {
 });
 tell.start({
   canvas: canvas,
+  chip: gpu.chip,
   camera,
   things: put,
   pointer: pointer.at,
@@ -1348,11 +1349,13 @@ renderer.domElement.addEventListener("webglcontextlost", () => {
 
 const paint = (now: number, longer = 1): void => {
   if (!me.indoors && spring?.at !== null) extras.neon?.now?.reflect(camera);
-  const town = (eye: THREE.PerspectiveCamera) => {
-    seen.render(scene, eye, now, longer);
+  const town = {
+    city: { kind: "city" as const, scene, camera },
+    warm: gpu.warm,
+    draw: (views: Parameters<typeof seen.draw>[0]) => seen.draw(views, longer),
   };
   if (indoor) indoor.draw(town);
-  else town(camera);
+  else town.draw([town.city]);
 };
 const small = document.createElement("canvas"),
   pen = small.getContext("2d"),
@@ -1550,7 +1553,7 @@ const needed = (): Part[] => {
       })),
     ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []),
     { name: "plants", all: 1, done: Number(grown) },
-    gpu.shaders(scene, camera),
+    ...(inDoors() ? [] : [gpu.shaders(scene, camera)]),
     { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
   ];
 };

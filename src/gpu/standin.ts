@@ -13,8 +13,7 @@ const OWN = new Set<PropertyKey>([
   "domElement",
   "dispose",
 ]);
-const RAW = new Set<THREE.AnyPixelFormat>([THREE.RGBAIntegerFormat]),
-  nothing = (): undefined => undefined;
+const RAW = new Set<THREE.AnyPixelFormat>([THREE.RGBAIntegerFormat]);
 export const frameOf = ({ render }: Pick<WebGPURenderer["info"], "render">) => ({
   get calls() {
     return render.drawCalls;
@@ -24,7 +23,25 @@ export const frameOf = ({ render }: Pick<WebGPURenderer["info"], "render">) => (
   },
 });
 export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
-  const context = new Proxy({}, { get: () => () => null }),
+  const warned = new Set<PropertyKey>(),
+    warn = (name: PropertyKey): void => {
+      if (!import.meta.env?.DEV || warned.has(name)) return;
+      warned.add(name);
+      console.warn(`WebGPU stand-in skipped ${String(name)}`);
+    },
+    skipped = (name: string) => () => {
+      warn(name);
+      return Promise.resolve();
+    },
+    context = new Proxy(
+      {},
+      {
+        get: (_, name) => () => {
+          warn(name);
+          return null;
+        },
+      },
+    ),
     { info } = renderer,
     held: Record<PropertyKey, unknown> = {
       shadowMap: { enabled: true, autoUpdate: false, needsUpdate: true },
@@ -46,13 +63,13 @@ export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
       initTexture: (t: THREE.Texture) => {
         if (!RAW.has(t.format)) renderer.initTexture(t);
       },
-      compileAsync: () => Promise.resolve(),
-      readRenderTargetPixelsAsync: () => Promise.resolve(),
+      compileAsync: skipped("compileAsync"),
+      readRenderTargetPixelsAsync: skipped("readRenderTargetPixelsAsync"),
     };
   return new Proxy(renderer, {
     get: (real, name) => {
       if (name in held) return held[name];
-      if (!OWN.has(name)) return name === "then" ? undefined : nothing;
+      if (!OWN.has(name)) return name === "then" ? undefined : () => warn(name);
       const value: unknown = Reflect.get(real, name, real);
       return typeof value === "function" ? value.bind(real) : value;
     },

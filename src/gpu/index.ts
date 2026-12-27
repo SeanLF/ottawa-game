@@ -1,9 +1,11 @@
 import * as THREE from "three/webgpu";
+import { pass } from "three/tsl";
+import type { CityView, Picture } from "../contracts/picture";
 import { uni } from "../core/core";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
-import { once } from "./pipe";
+import { compose, doorways, once } from "./pipe";
 import { resting, type Inner, type Making } from "./rest";
 import { blotches } from "./sets";
 import { live } from "./shapes";
@@ -11,6 +13,8 @@ import { air, moodOf, sky } from "./sky";
 import { standIn } from "./standin";
 import { whole } from "./whole";
 
+type Frame = Picture<THREE.Scene, THREE.PerspectiveCamera>;
+type City = CityView<THREE.Scene, THREE.PerspectiveCamera>;
 type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
 class Renderer extends THREE.WebGPURenderer {
   dress: ReturnType<typeof dresser> | null = null;
@@ -38,8 +42,13 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     reportError(new Error(`graphics lost: ${message}`));
     canvas.dispatchEvent(new Event("webglcontextlost"));
   });
-  let own: (ReturnType<typeof once> & { scene: THREE.Scene; camera: THREE.Camera }) | null = null,
-    busy = false,
+  const streets = new WeakMap<THREE.Scene, ReturnType<typeof once>>(),
+    rooms = new WeakMap<THREE.Scene, ReturnType<typeof compose>>(),
+    portals = doorways(),
+    windowPasses = new WeakMap<THREE.Scene, THREE.PassNode>(),
+    warmed = new WeakSet<THREE.Scene>(),
+    pairs = new WeakMap<THREE.Scene, WeakMap<THREE.Scene, ReturnType<typeof compose>>>();
+  let busy = false,
     settled = false,
     from = 0,
     made = 0,
@@ -73,20 +82,63 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     shade = (scene: THREE.Scene): void => {
       for (const o of scene.children) if (o instanceof THREE.DirectionalLight) o.shadow.needsUpdate = true;
     };
-  const drawing = (scene: THREE.Scene, camera: THREE.Camera) => {
-    if (own?.scene === scene && own.camera === camera) return own;
-    own?.line.dispose();
-    own = { scene, camera, ...once(real, scene, camera as THREE.PerspectiveCamera, THREE.AgXToneMapping) };
-    return own;
+  const drawing = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
+    let kept = streets.get(scene);
+    if (!kept) {
+      kept = once(real, scene, camera, THREE.AgXToneMapping);
+      streets.set(scene, kept);
+    }
+    kept.eye.copy(camera, false);
+    return kept.line;
   };
-  const paint = (scene: THREE.Scene, camera: THREE.Camera): void => {
-    const { overrideMaterial, background } = scene,
-      { mask } = camera.layers,
-      { line } = drawing(scene, camera);
+  const windowPass = ({ scene, camera }: City): THREE.PassNode => {
+    let kept = windowPasses.get(scene);
+    if (!kept) {
+      kept = pass(scene, camera, { samples: 0 });
+      windowPasses.set(scene, kept);
+    }
+    return kept;
+  };
+  const warm = (city: City, eye: () => THREE.PerspectiveCamera): void => {
+    if (busy || warmed.has(city.scene)) return;
+    warmed.add(city.scene);
+    busy = true;
+    const layer = windowPass(city);
+    layer.camera = eye();
+    layer.renderTarget.texture.type = real.getOutputBufferType();
+    void layer
+      .compileAsync(real)
+      .catch(reportError)
+      .finally(() => {
+        busy = false;
+      });
+  };
+  const paint = (views: Frame): void => {
+    const [{ scene, camera }] = views,
+      { overrideMaterial, background } = scene,
+      { mask } = camera.layers;
     whole(
       real,
       () => {
-        line.render();
+        if (views.length === 1 && views[0].kind === "city") {
+          const draw = () => drawing(scene, camera).render();
+          if (views[0].doorways?.length) portals(views[0], real.toneMappingExposure, draw);
+          else draw();
+          return;
+        }
+        const layers = views as Exclude<Frame, readonly [City]>;
+        let cache = rooms;
+        if (layers.length === 2) {
+          cache = pairs.get(scene) ?? new WeakMap();
+          pairs.set(scene, cache);
+        }
+        const room = layers.at(-1)?.scene ?? scene;
+        let draw = cache.get(room);
+        if (!draw) {
+          draw = compose(real, layers, layers.length === 2 ? windowPass(layers[0]) : undefined);
+          cache.set(room, draw);
+        }
+        draw(layers, real.toneMappingExposure);
       },
       (error) => {
         sessionStorage.setItem(
@@ -98,14 +150,14 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       },
     );
   };
-  const ready = (scene: THREE.Scene, camera: THREE.Camera): void => {
+  const ready = (scene: THREE.Scene, camera: THREE.PerspectiveCamera): void => {
     const { mask } = camera.layers;
     made = 0;
     from = performance.now();
     shade(scene);
     camera.layers.enableAll();
     try {
-      paint(scene, camera);
+      paint([{ kind: "city", scene, camera }]);
     } finally {
       camera.layers.mask = mask;
     }
@@ -128,21 +180,22 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   }, TELLS);
   return {
     real,
+    chip: device ? device.adapterInfo?.description || device.adapterInfo?.vendor || "WebGPU" : "WebGL 2",
     renderer,
     sky: heaven,
-    shaders: (scene: THREE.Scene, camera: THREE.Camera) => {
+    warm,
+    shaders: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
       if (!busy && !settled && performance.now() - from > AGAIN) ready(scene, camera);
       return { name: "shaders", all: 1, done: Number(settled) };
     },
     look: (light: () => Light, sun: THREE.DirectionalLight) => ({
-      render: (scene: THREE.Scene, camera: THREE.Camera, _now: number, longer = 1): void => {
+      draw: (views: Frame, longer = 1): void => {
         if (busy || pictures.full()) return;
         if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
         renderer.shadowMap.needsUpdate = late = false;
         live.time.value = uni.uT.value;
-        live.season.value.copy(uni.uSeason.value);
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        paint(scene, camera);
+        paint(views);
         if (queue) pictures.send(queue.onSubmittedWorkDone());
       },
     }),
