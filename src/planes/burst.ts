@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { uni } from "../core/core";
 import { recorded } from "../sound/recorded.ts";
 import { sounds } from "../games/sounds.ts";
-import { clouds } from "../traffic/plume";
+import { clouds } from "../draw/blocks/masks.ts";
 import { type Blast, type Flames, piece, row, type Soot } from "./blast.ts";
 
 const MOST = 4,

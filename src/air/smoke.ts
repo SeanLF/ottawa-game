@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { uni } from "../core/core";
 import { pulled } from "../planes/look";
-import { clouds } from "../traffic/plume";
+import { clouds } from "../draw/blocks/masks.ts";
 import type { Point } from "./fight.ts";
 
 export interface Puff {

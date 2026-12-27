@@ -1,55 +1,16 @@
 import * as THREE from "three";
 import { uni } from "../core/core";
+import { clouds } from "../draw/blocks/masks.ts";
 import { flight } from "./crawler.ts";
 
 const EACH = 84,
-  REST = 0.7,
-  CELL = 64;
+  REST = 0.7;
 export interface Jet {
   at: number[];
   to: number[];
   fume?: boolean;
   chute?: number;
 }
-export const clouds = (): THREE.DataTexture => {
-  const side = CELL * 2,
-    data = new Uint8Array(side * side),
-    hash = (x: number, y: number) => {
-      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    };
-  const noise = (x: number, y: number) => {
-    const a = Math.floor(x),
-      b = Math.floor(y),
-      u = x - a,
-      v = y - b,
-      f = u * u * (3 - 2 * u),
-      g = v * v * (3 - 2 * v);
-    return (
-      (hash(a, b) * (1 - f) + hash(a + 1, b) * f) * (1 - g) + (hash(a, b + 1) * (1 - f) + hash(a + 1, b + 1) * f) * g
-    );
-  };
-  for (let y = 0; y < side; y += 1)
-    for (let x = 0; x < side; x += 1) {
-      const u = (((x % CELL) + 0.5) / CELL) * 2 - 1,
-        v = (((y % CELL) + 0.5) / CELL) * 2 - 1,
-        own = Math.floor(x / CELL) * 17 + Math.floor(y / CELL) * 41,
-        billow = (k: number) => 1 - Math.abs(2 * noise(u * k + own, v * k + own * 1.7) - 1);
-      const torn = 0.55 * billow(1.7) + 0.3 * billow(3.6) + 0.15 * billow(7.5),
-        far = Math.hypot(u, v) + (0.55 - torn) * 0.75;
-      data[y * side + x] = Math.round(
-        255 * Math.max(0, Math.min(1, (1 - far) * 1.5)) * Math.max(0, Math.min(1, (1 - Math.hypot(u, v)) * 4)),
-      );
-    }
-  const picture = new THREE.DataTexture(data, side, side, THREE.RedFormat);
-  Object.assign(picture, {
-    magFilter: THREE.LinearFilter,
-    minFilter: THREE.LinearMipmapLinearFilter,
-    generateMipmaps: true,
-    needsUpdate: true,
-  });
-  return picture;
-};
 export const plume = (scene: THREE.Scene, most = 12) => {
   const puff = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1),

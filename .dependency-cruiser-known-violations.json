@@ -4324,20 +4324,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/parts/vapour.ts",
-    "to": "src/traffic/plume.ts",
-    "unresolvedTo": "../traffic/plume",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/pistes/bake.ts",
     "to": "src/people/body.ts",
     "unresolvedTo": "../people/body.ts",

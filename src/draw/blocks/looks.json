@@ -1,0 +1,5 @@
+{
+  "vapour": { "block": "billboard", "mask": "cloud", "blend": "over", "day": [0.9, 0.92, 0.95], "night": [0.2, 0.21, 0.26], "opacity": 1, "least": 0, "order": 14 },
+  "bulbs": { "block": "billboard", "mask": "dot", "blend": "add", "day": [2.6, 2.6, 2.6], "night": [2.6, 2.6, 2.6], "opacity": 1, "least": 2.2, "order": 13 },
+  "snow": { "block": "billboard", "mask": "dot", "blend": "over", "day": [1, 1, 1], "night": [0.45, 0.45, 0.45], "opacity": 0.85, "least": 1.5, "order": 20 }
+}
