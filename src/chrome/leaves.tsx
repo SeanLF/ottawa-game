@@ -22,7 +22,7 @@ export const Leaves = ({ className }: { className: string }) => {
   if (says) last.current = says;
   if (!now && !fallen.length && !sum) return null;
   return (
-    <div role="region" aria-label="Wanted" className={cn("pointer-events-none! flex w-max max-w-64 items-center gap-3 rounded-2xl bg-card px-3 py-2 shadow-lift", className)}>
+    <div role="region" aria-label="Wanted" className={cn("pointer-events-none! flex w-max max-w-64 items-center gap-3 rounded-full bg-card px-4 py-2 shadow-lift", className)}>
       {(last.current || sum > 0) && <div role="status" className="min-w-0 text-sm leading-4.5">
         {last.current && <p className="truncate font-semibold">{last.current}</p>}
         {sum > 0 && <p className="text-muted-foreground tabular-nums">{`Bill ${money(sum, past())}`}</p>}

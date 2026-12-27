@@ -47,7 +47,10 @@
   --animate-mark: mark .16s ease-out;
   --animate-leaf: leaf 2s linear forwards;
   --animate-runs: runs linear both;
+  /* As on a phone: it drops in from the top, and goes back up before the voice has finished. */
+  --animate-drops: drops 5s var(--ease-sheet) both;
   --animate-low: low .9s ease-in-out infinite alternate;
+  @keyframes drops { 0%, 100% { transform: translateY(-4.5rem) scale(.92); opacity: 0; } 7%, 93% { transform: none; opacity: 1; } 100% { visibility: hidden; } }
   @keyframes runs { to { scale: 0 1; } }
   @keyframes low { to { opacity: .45; } }
 @keyframes hurt { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }

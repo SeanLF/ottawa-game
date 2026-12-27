@@ -62,12 +62,12 @@ export const Held = () => {
   if (busy || way === "never" || now?.end || now?.drained || !(counts.length || keys.length)) return null;
   return (
     <div role="region" aria-label="Game" className="flex flex-col items-start gap-1.5">
-      {counts.length > 0 && <p className="flex items-baseline gap-3 rounded-2xl bg-card px-3 py-1.5 whitespace-nowrap tabular-nums shadow-lift">{counts.map((c) => <span key={c.says} className="flex items-baseline gap-1.5">{c.tone && <i aria-hidden className="size-2.5 self-center rounded-full" style={{ backgroundColor: c.tone }} />}<b className="text-lg leading-6 font-semibold">{c.value}</b>{c.more !== undefined && <span className="text-sm text-muted-foreground">/ {c.more}</span>}<span className="text-sm text-muted-foreground">{c.says}</span></span>)}</p>}
+      {counts.length > 0 && <p className="flex items-baseline gap-3 rounded-full bg-card px-4 py-1.5 whitespace-nowrap tabular-nums shadow-lift">{counts.map((c) => <span key={c.says} className="flex items-baseline gap-1.5">{c.tone && <i aria-hidden className="size-2.5 self-center rounded-full" style={{ backgroundColor: c.tone }} />}<b className="text-lg leading-6 font-semibold">{c.value}</b>{c.more !== undefined && <span className="text-sm text-muted-foreground">/ {c.more}</span>}<span className="text-sm text-muted-foreground">{c.says}</span></span>)}</p>}
       {capture && <div className="info w-56 space-y-1 pl-1 text-sm font-semibold">
         <p>{`Flag ${capture.place} of ${capture.total}`} · {capture.name}</p>
         <Progress aria-label="Flag capture" value={capture.share} style={{ "--tone": capture.tone ?? "#fff" } as CSSProperties} className="**:data-[slot=progress-indicator]:bg-(--tone) **:data-[slot=progress-track]:bg-white/30" />
       </div>}
-      {keys.length > 0 && <Card className="pointer-events-none flex-row items-center gap-3 rounded-[10px] px-3 py-2 shadow-lift ring-0">{keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground">{pad ? <Cue action={k.action} /> : <Keys action={k.action} />}{k.says}</span>)}</Card>}
+      {keys.length > 0 && <Card className="pointer-events-none flex-row items-center gap-3 rounded-full px-4 py-2 shadow-lift ring-0">{keys.map((k) => <span key={k.action} className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground">{pad ? <Cue action={k.action} /> : <Keys action={k.action} />}{k.says}</span>)}</Card>}
     </div>
   );
 };

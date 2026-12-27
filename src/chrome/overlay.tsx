@@ -74,7 +74,7 @@ const Where = () => {
   const when = useSyncExternalStore(city.on, now);
   const bare = useBare(), place = useView("place"), size = useView("map"), named = useView("named");
   return (
-    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] mb-2 h-auto! px-1 transition-[width,translate,bottom,top,opacity] low:in-[body:has([data-honour])]:opacity-0 duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-[calc(var(--h)+1.2rem+var(--life,0rem))] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
+    <div data-map={size} className={cn(sized, named && "info", "[anchor-name:--where] pointer-events-none! absolute right-3.5 bottom-[calc(.875rem+var(--bars))] mb-2 h-auto! px-1 transition-[width,translate,bottom,top] duration-220 ease-sheet motion-reduce:transition-none max-sm:bottom-[calc(var(--foot)+var(--bars))] thumbs:top-[calc(var(--h)+1.2rem+var(--life,0rem))] thumbs:right-auto! thumbs:bottom-auto! thumbs:left-3.5 thumbs:translate-y-0!", !bare && "translate-y-[calc(-1*var(--h))]", size === "large" && "hidden")}>
       <p ref={bind("work")} className="thumbs:hidden mb-0.5 text-right thumbs:text-left text-[0.8125rem] leading-tight text-balance empty:hidden" />
       <p className="mb-0.5 text-right text-[0.8125rem] leading-tight tabular-nums thumbs:hidden">{when}</p>
       <div className="flex justify-end gap-2 thumbs:justify-start">
@@ -132,7 +132,7 @@ export const Overlay = ({ world, chart, deeds }: { world: World; chart: MiniMap;
           <div className={cn("contents", away && "*:invisible")}>
           <Keep><Renderer spec={statsSpec} registry={registry} /></Keep>
           <Keep><Renderer spec={gameSpec} registry={registry} /></Keep>
-          <div className="pointer-events-none! absolute top-14.5 right-3.5 z-10 flex flex-col items-end *:pointer-events-auto touch:top-15.5"><Keep><Toaster open={deeds.open} /></Keep></div>
+          <div className={cn("pointer-events-none! absolute top-14.5 right-3.5 z-10 flex flex-col items-end *:pointer-events-auto touch:top-15.5 low:inset-x-0 low:top-3.5 low:items-center", /** On an upright phone the small map and the buttons of the touch screen fill the top. */ !glass && "slim:inset-x-0 slim:top-3.5 slim:items-center")}><Keep><Toaster open={deeds.open} /></Keep></div>
           <Keep><Guide lesson={deeds.lesson} /></Keep>
           <Keep><Glass /></Keep>
           <Keep><Where /></Keep>

@@ -14,7 +14,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
       data-slot="toast"
       swipeDirection={["right", "up"]}
       className={cn(
-        "absolute top-0 right-0 [anchor-name:--news] z-[calc(100-var(--toast-index))] w-full rounded-xl thumbs:rounded-2xl bg-card text-sm text-card-foreground shadow-lift select-none [transition:translate_.35s_var(--ease-sheet),opacity_.25s] [translate:var(--toast-swipe-movement-x)_calc((var(--toast-offset-y)+var(--toast-index)*.5rem)+var(--toast-swipe-movement-y))]",
+        "absolute top-0 right-0 [anchor-name:--news] z-[calc(100-var(--toast-index))] w-full rounded-2xl bg-card text-sm text-card-foreground shadow-lift select-none [transition:translate_.35s_var(--ease-sheet),opacity_.25s] [translate:var(--toast-swipe-movement-x)_calc((var(--toast-offset-y)+var(--toast-index)*.5rem)+var(--toast-swipe-movement-y))]",
         "data-starting-style:opacity-0 data-starting-style:[translate:1.5rem_0] data-ending-style:opacity-0 data-ending-style:[translate:1.5rem_calc(var(--toast-offset-y)+var(--toast-index)*.5rem)] data-limited:pointer-events-none data-limited:opacity-0 data-swiping:[transition:none] motion-reduce:[transition:opacity_.25s]",
         className
       )}
