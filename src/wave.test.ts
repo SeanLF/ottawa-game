@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { beforeFront, front, warmed } from "./wave.ts";
+import { beforeFront, front, mayStart } from "./wave.ts";
 
 test("the front covers the height-adjusted reach in three seconds", () => {
   for (const [lift, reach] of [[-5, 600], [0, 600], [150, 2400], [1000, 5000]]) assert.equal(front(3, lift), reach);
@@ -24,9 +24,8 @@ test("a positioned reader changes sides at the front, and an unplaced reader wai
   assert.equal(beforeFront({ ...edge, w: 0 }), false);
 });
 
-test("warmup releases on completion, failure or the deadline", async () => {
-  const pending = new Promise<void>(() => {});
-  assert.equal(await warmed(Promise.resolve(), pending), "ready");
-  assert.equal(await warmed(Promise.reject(new Error("compile failed")), pending), "failed");
-  assert.equal(await warmed(pending, Promise.resolve()), "deadline");
+test("a pending front releases when its destination is ready or its deadline expires", () => {
+  assert.equal(mayStart(false, 1499, 1500), false);
+  assert.equal(mayStart(true, 100, 1500), true);
+  assert.equal(mayStart(false, 1500, 1500), true);
 });

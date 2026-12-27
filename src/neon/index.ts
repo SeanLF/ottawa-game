@@ -157,6 +157,7 @@ float shine = neonHere(vec2(vAir.x, -vAir.z)).x; if (vHere < 0.98 || shine <= 0.
   scene.add(group);
   tall.add(solid, () => neonWave() || uNeon.value.w > GROWN);
   return {
+    group,
     /** Draws the reflection for the wet streets, just before the picture itself. */
     reflect: (eye: THREE.PerspectiveCamera): void => { if ((neonWave() ? uNeonFull.value.y : uNeon.value.y) > 0.01) under.draw(eye, height(me.x, me.y) ?? 60); else under.off(); },
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
