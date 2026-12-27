@@ -43,6 +43,6 @@ test("nothing saved gives a July morning on foot", () => assert.deepEqual(restor
 test("every game has a row of what it changes, and none changes nothing", () => {
   for (const id of Object.keys(table)) assert.ok(gameOf(id as keyof typeof table), id);
   const none = gameOf("none");
-  assert.deepEqual(none, { clock: "city", resumes: true, hands: "all", findsGuns: false, needs: [] });
+  assert.deepEqual(none, { mood: "calm", clock: "city", resumes: true, hands: "all", findsGuns: false, needs: [] });
   assert.ok(Object.isFrozen(none) && Object.isFrozen(none.needs));
 });

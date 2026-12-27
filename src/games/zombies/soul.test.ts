@@ -79,3 +79,19 @@ test("a new zombie gets up before it walks, and a shot one falls before it lies"
     ["backs", "backs-lies"],
   );
 });
+test("a child turns only from a bite and recovers upright on the first hit", () => {
+  for (let seed = 1; seed <= 300; seed += 1) {
+    const t = dice(seed)() * 100,
+      child = { ...quiet, t, gentle: true, cures: true };
+    assert.equal(next(CALM, { ...child, shot: true }).state, "calm");
+    const bitten = next(CALM, { ...child, bite: true }),
+      turning = next(bitten, { ...child, t: bitten.until }),
+      zombie = next(turning, { ...child, t: turning.until }),
+      cured = next(zombie, { ...child, t: turning.until, shot: true });
+    assert.deepEqual(
+      [bitten.state, turning.state, zombie.state, cured.state],
+      ["bitten", "turning", "zombie", "cured"],
+    );
+    assert.equal(posed(cured, cured.since), null);
+  }
+});

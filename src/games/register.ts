@@ -1,3 +1,4 @@
+import { moodName } from "../core/state.ts";
 import { z } from "zod";
 import table from "./games.json" with { type: "json" };
 
@@ -32,6 +33,7 @@ const wave = z.strictObject({
   sorts: z.record(z.string(), z.number().int().positive()),
 });
 const row = z.strictObject({
+  mood: moodName,
   says: z.string().min(1),
   clock: z.enum(["own", "city"]),
   resumes: z.boolean(),

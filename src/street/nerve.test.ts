@@ -121,3 +121,23 @@ test("an empty car stays empty", () =>
     ).at(199),
     "left",
   ));
+test("seeing a zombie makes every driver who was waiting set off", () => {
+  for (const own of EACH)
+    for (const does of ["rides", "starts", "stands"] as const) {
+      const after = next({ ...calm(), does }, "cars", {
+        t: 1,
+        dt: DT,
+        own,
+        news: null,
+        x: 0,
+        y: 0,
+        dx: 1,
+        dy: 0,
+        v: 0,
+        can: () => ALL,
+        done: false,
+        escape: true,
+      });
+      assert.equal(after.does, "flees");
+    }
+});

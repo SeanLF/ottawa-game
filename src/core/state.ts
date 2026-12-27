@@ -4,6 +4,7 @@ import table from "../games/games.json" with { type: "json" };
 import flyers from "../fly/flyers.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { recipe } from "../you/recipe.ts";
+import moods from "./moods.json" with { type: "json" };
 import { PUBLIC } from "./ways.ts";
 
 const shown = z.object({
@@ -31,7 +32,9 @@ export const shape = z.object({
   vibration: z.boolean().default(true),
 });
 export type State = z.infer<typeof shape>;
+export const moodName = z.enum(Object.keys(moods) as (keyof typeof moods)[]);
 const change = z.object({
+  mood: moodName,
   clock: z.enum(["own", "city"]),
   resumes: z.boolean(),
   hands: z.enum(["none", "all"]),
@@ -43,7 +46,7 @@ const GAMES = Object.fromEntries(Object.entries(table).map(([id, row]) => [id, c
   keyof typeof table,
   Change
 >;
-const NONE: Change = { clock: "city", resumes: true, hands: "all", findsGuns: false, needs: [] };
+const NONE: Change = { mood: "calm", clock: "city", resumes: true, hands: "all", findsGuns: false, needs: [] };
 Object.freeze(NONE.needs);
 Object.freeze(NONE);
 export const gameOf = (game: State["game"]): Change => (game === "none" ? NONE : GAMES[game]);
