@@ -10,6 +10,7 @@ import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
 import { projections } from "./projections";
 import { piecesOf, skyline } from "./skyline";
+import { towersNear } from "./towers-near.ts";
 import { tall } from "../core/solids";
 import { solidOf } from "./solid";
 import { bannersOf, type Tower } from "./stack";
@@ -360,7 +361,8 @@ export const neon = (
     built.delete(key);
     changed = true;
   };
-  group.add(towers);
+  const dressed = towersNear(pieces, towers.geometry.getAttribute("size") as THREE.InstancedBufferAttribute);
+  group.add(towers, dressed.group);
   under.all.add(sunk);
   const high = meshOf(
     bannersOf(
@@ -411,6 +413,7 @@ export const neon = (
       const on = neonWave() || uNeon.value.x > 0.004;
       group.visible = on;
       solid.refresh(neonWave());
+      dressed.step(on);
       if (!on) {
         if (built.size) for (const key of [...built.keys()]) drop(key);
         return;

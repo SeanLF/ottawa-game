@@ -97,7 +97,7 @@ export const partWall = (): Wall => {
     tone: ink.rgb as unknown as V3,
     dwelt: float(1),
     sort: float(0),
-    home: float(0),
+    home: float(1),
   };
 };
 export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
@@ -132,10 +132,22 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
     dwelt: step(0.1, own.sub(code)) as unknown as F,
     sort: foot.y.add(0.005).fract().mul(16).floor() as unknown as F,
-    home: step(code.sub(1).abs(), 0.5) as unknown as F,
+    home: livedIn(code, how.z.abs() as unknown as F, toss(9)),
   };
 };
-const STEPS_OPEN = 63,
+const HOUSE = 1,
+  GLASS = 2,
+  ROWS = 4,
+  FLATS = 13,
+  LIVED_TOWERS = 0.45;
+const livedIn = (code: F, high: F, luck: F): F => {
+  const low = step(high, FLATS).max(step(luck, LIVED_TOWERS)),
+    glass = step(code.sub(GLASS).abs(), 0.5),
+    flats = step(code, ROWS + 0.5).mul(glass.oneMinus());
+  return step(code.sub(HOUSE).abs(), 0.5).max(flats.mul(low)) as unknown as F;
+};
+const LEFT_ON = 0.12,
+  STEPS_OPEN = 63,
   hours = ({ sort, home }: Wall): F => {
     const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F),
       share = lights.element(home.clamp(0, 1).toInt()) as unknown as F;
@@ -296,7 +308,7 @@ export const openings = (wall: Wall): Openings => {
       .mul(sells.oneMinus())
       .mul(step(mix(head, sill, drop), gy)) as unknown as F,
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: max(step(room.mul(0.75).add(luck.mul(0.25)), share), sells.mul(open)) as unknown as F,
+    lit: step(room.mul(0.75).add(luck.mul(0.25)), mix(share, mix(LEFT_ON, 1, open), sells)) as unknown as F,
     shop: sells as F,
     own: luck.mul(13.7).fract() as unknown as F,
   };
