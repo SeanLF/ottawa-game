@@ -401,7 +401,6 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       colour: colour.mul(mix(0.5, 1, form.r)),
       rough: form.g.add(rough).clamp(0.28, 1),
       high: form.b,
-      open: true,
       normal: way as unknown as V3,
     });
   m.colorNode = top.colour;

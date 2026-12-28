@@ -1,0 +1,32 @@
+{
+  "road": {
+    "snow": 0.42,
+    "swept": true,
+    "rain": true
+  },
+  "lane": {
+    "snow": 0.42,
+    "swept": true,
+    "rain": true
+  },
+  "walk": {
+    "snow": 0.6,
+    "swept": true,
+    "rain": true
+  },
+  "square": {
+    "snow": 0.68,
+    "swept": false,
+    "rain": true
+  },
+  "lawn": {
+    "snow": 1.15,
+    "swept": false,
+    "rain": true
+  },
+  "thing": {
+    "snow": 1.05,
+    "swept": false,
+    "rain": false
+  }
+}

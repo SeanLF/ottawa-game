@@ -1,0 +1,135 @@
+{
+  "cloth": {
+    "rough": 0.92,
+    "snow": "none",
+    "rain": false
+  },
+  "fur": {
+    "rough": 0.95,
+    "snow": "none",
+    "rain": false
+  },
+  "skin": {
+    "rough": 0.6,
+    "snow": "none",
+    "rain": false
+  },
+  "plastic": {
+    "rough": 0.45,
+    "snow": "none",
+    "rain": false
+  },
+  "metal": {
+    "rough": 0.38,
+    "metal": 0.85,
+    "snow": "none",
+    "rain": false,
+    "why": "weathered sheet metal reads at 0.85, not a mirror"
+  },
+  "paint": {
+    "rough": 0.42,
+    "worn": true,
+    "snow": "thing",
+    "rain": false
+  },
+  "coachwork": {
+    "rough": 0.38,
+    "coat": 1,
+    "snow": "none",
+    "rain": false
+  },
+  "wood": {
+    "rough": 0.85,
+    "scan": "wood",
+    "snow": "thing",
+    "rain": false
+  },
+  "gravel": {
+    "rough": 0.95,
+    "scan": "stone",
+    "snow": "thing",
+    "rain": false
+  },
+  "boat": {
+    "rough": 0.6,
+    "snow": "none",
+    "rain": false
+  },
+  "mark": {
+    "rough": 0.5,
+    "snow": "none",
+    "rain": false
+  },
+  "step": {
+    "rough": 0.75,
+    "snow": "none",
+    "rain": false
+  },
+  "clock": {
+    "rough": 0.45,
+    "snow": "none",
+    "rain": false
+  },
+  "prop": {
+    "rough": 0.78,
+    "snow": "none",
+    "rain": false
+  },
+  "iron": {
+    "rough": 0.7,
+    "snow": "none",
+    "rain": false
+  },
+  "snow": {
+    "rough": 0.92,
+    "snow": "none",
+    "rain": false
+  },
+  "piece": {
+    "rough": 0.6,
+    "snow": "none",
+    "rain": false
+  },
+  "brokenfront": {
+    "rough": 0.15,
+    "snow": "none",
+    "rain": false
+  },
+  "roof": {
+    "rough": 0.9,
+    "snow": "none",
+    "rain": false
+  },
+  "placed": {
+    "rough": 0.85,
+    "snow": "none",
+    "rain": false
+  },
+  "court": {
+    "rough": 0.86,
+    "snow": "none",
+    "rain": false
+  },
+  "neon": {
+    "rough": 0.4,
+    "snow": "none",
+    "rain": false
+  },
+  "brolly": {
+    "rough": 0.82,
+    "coat": 1,
+    "snow": "none",
+    "rain": false
+  },
+  "ice": {
+    "rough": 0.2,
+    "coat": 0.6,
+    "snow": "none",
+    "rain": false
+  },
+  "frost": {
+    "rough": 0.62,
+    "snow": "none",
+    "rain": false
+  }
+}
