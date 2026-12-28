@@ -13,6 +13,7 @@ export const shellOf = async (style: Style): Promise<THREE.BufferGeometry> => {
     [],
   );
   g.deleteAttribute("gear");
+  g.deleteAttribute("wheelRadius");
   return g;
 };
 export const skulls = async (): Promise<Record<string, { skull: { at: Three; size: Three } }>> => {

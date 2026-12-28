@@ -51,7 +51,10 @@ const fitted = (body: THREE.Mesh, row: Row, end: "head" | "tail", from: number):
     const [met] = ray.intersectObject(body);
     if (!met?.face || lampNear(body.geometry, met.point, way > 0)) return [];
     const normal = met.face.normal.clone();
-    return [lens(met.point, normal.z * way < 0 ? normal.negate() : normal, lamp, table[end])];
+    const g = lens(met.point, normal.z * way < 0 ? normal.negate() : normal, lamp, table[end]);
+    if (body.geometry.hasAttribute("wheelRadius"))
+      g.setAttribute("wheelRadius", new THREE.BufferAttribute(new Float32Array(g.getAttribute("position").count), 1));
+    return [g];
   });
 };
 

@@ -5,6 +5,13 @@ const mass = z.number().positive(),
   name = z.string().min(1),
   row = z.strictObject({ mass });
 
+export const wheel = z.strictObject({
+  at: z.tuple([z.number(), z.number(), z.number()]),
+  radius: z.number().positive(),
+  steer: z.boolean(),
+});
+export type Wheel = z.infer<typeof wheel>;
+
 const { models, riders, fleets, holds } = z
   .strictObject({
     models: z.record(name, row),

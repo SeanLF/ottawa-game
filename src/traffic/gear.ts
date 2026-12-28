@@ -43,7 +43,7 @@ const beltAt = Fn(([along, reach, radius]: [F, F, F]) => {
   });
   return at;
 });
-export const geared = (rest: Placed, gear: V4, own: V4): Placed => {
+export const geared = (rest: Placed, gear: V4, own: V4, radius: F): Placed => {
   const code = gear.x.add(0.5).floor(),
     at = rest.at.toVar(),
     up = rest.up.toVar();
@@ -111,7 +111,7 @@ export const geared = (rest: Placed, gear: V4, own: V4): Placed => {
       const wound = own.w.lessThan(-0.5).select(own.w.negate().sub(1), own.w),
         crank = wound.mod(10),
         raise = wound.div(10).floor().mul(0.01),
-        roll = own.y.div(gear.z.max(0.1)),
+        roll = own.y.div(radius.greaterThan(0).select(radius, gear.z.max(0.1))),
         pin = gear.yzw;
       If(code.lessThan(2.5), () => {
         const turn = own.z.sub(own.z.add(2).div(4).floor().mul(4)).mul(code.greaterThan(1.5).toFloat());

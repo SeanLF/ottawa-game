@@ -41,8 +41,9 @@ import { coated, coatRow } from "../taking/livery.ts";
 import { climate } from "../core/calendar";
 import { world } from "../core/world";
 import { works } from "../street/works";
+import { type Part, partsOf, wheelParts } from "./wheel-parts.ts";
+import type { Wheel } from "../contracts/vehicles.ts";
 
-export type Part = [code: number, x: number, y: number, z: number];
 export interface Vehicle extends Machine {
   file?: string;
   parts?: (Part | null)[];
@@ -181,7 +182,12 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
           )
           .mul(light),
         shape: () => {
-          const placed = geared({ at: positionGeometry, up: normalGeometry }, gear, batchColor),
+          const placed = geared(
+              { at: positionGeometry, up: normalGeometry },
+              gear,
+              batchColor,
+              attribute<"float">("wheelRadius", "float"),
+            ),
             turn = joint.max(0).mul(steerJoint ? onJoint : batchColor.w.mod(3).sub(1.2)),
             pin = vec3(0, 0, hinge),
             at = aboutY(placed.at.sub(pin), turn).add(pin).toVar(),
@@ -197,13 +203,12 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
     THREE.DoubleSide,
   );
 };
-const partsOf = (v: Vehicle): (Part | null)[] =>
-  v.parts ?? (v.wheels ?? []).map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]);
 export const flat = (
   scene: THREE.Group,
   parts: (Part | null)[],
   busShift?: number,
   section?: "front" | "rear",
+  wheels: readonly (Wheel | null)[] = [],
 ): THREE.BufferGeometry => {
   let g = new THREE.BufferGeometry(),
     at = new THREE.Matrix4();
@@ -217,7 +222,8 @@ export const flat = (
   const out = new THREE.BufferGeometry(),
     count = g.getAttribute("position").count,
     own = g.getAttribute("_part"),
-    gear = new Float32Array(count * 4);
+    gear = new Float32Array(count * 4),
+    radius = new Float32Array(count);
   for (const [name, size] of [
     ["position", 3],
     ["normal", 3],
@@ -230,8 +236,10 @@ export const flat = (
   }
   if (own)
     for (let k = 0; k < count; k += 1) {
-      const part = parts[own.getX(k) - 1];
+      const id = own.getX(k) - 1,
+        part = parts[id];
       if (part) gear.set(part, k * 4);
+      radius[k] = wheels[id]?.radius ?? 0;
     }
   out.setIndex(g.getIndex()).applyMatrix4(at);
   const joint = new Float32Array(count);
@@ -243,7 +251,10 @@ export const flat = (
       const code = Math.round(own.getX(k)),
         mark = Math.round(color.getW(k) * 255);
       if (section) joint[k] = section === "front" ? -1 : code === 5 ? own.getY(k) || -1 : 1;
-      if (code === 1 || code === 2) gear.set([code, own.getW(k), own.getY(k), own.getZ(k) + shift], k * 4);
+      if (code === 1 || code === 2) {
+        gear.set([code, own.getW(k), own.getY(k), own.getZ(k) + shift], k * 4);
+        radius[k] = own.getY(k);
+      }
       if (mark === 128) color.setW(k, busInk);
       if (mark === 32 || mark === 80 || mark === 64) {
         const dark = mark === 64 ? 0.06 : 0.015;
@@ -253,7 +264,8 @@ export const flat = (
   }
   return out
     .setAttribute("gear", new THREE.BufferAttribute(gear, 4))
-    .setAttribute("joint", new THREE.BufferAttribute(joint, 1));
+    .setAttribute("joint", new THREE.BufferAttribute(joint, 1))
+    .setAttribute("wheelRadius", new THREE.BufferAttribute(radius, 1));
 };
 const inked = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
   g.setAttribute(
@@ -287,10 +299,13 @@ export const garage = async (
           return inked(mergeGeometries([flat(front, [], frontShift, "front"), flat(rear, [], hinge, "rear")]));
         }
         const shift = c.id === busTake.coach.id ? busTake.coach.front - cityKinds.bus.front : undefined;
+        const parts = (level === "far" && c.farParts) || partsOf(c);
         const body = flat(
           await load(c.file ?? files.get(c.id) ?? c.id, level),
-          (level === "far" && c.farParts) || partsOf(c),
+          parts,
           shift,
+          undefined,
+          wheelParts({ parts, wheels: c.wheels }),
         );
         return inked(lensed(body, c.id));
       }),
