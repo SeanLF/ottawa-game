@@ -29,13 +29,13 @@ export const boardedDoor = (tone: ServiceTone = SERVICE): BufferGeometry[] => {
   for (const y of [0.48, 1.55]) out.push(block([leaf + 0.04, 0.09, 0.035], [0, y, 0.065], tone.dark, WOOD));
   for (const y of [0.55, 1.55]) {
     out.push(
-      block([0.2, 0.07, 0.025], [-0.34, y, 0.09], tone.iron),
-      block([0.05, 0.12, 0.04], [-0.46, y, 0.085], tone.iron),
+      block([0.2, 0.07, 0.025], [-0.34, y, 0.0625], tone.iron),
+      block([0.05, 0.12, 0.04], [-0.46, y, 0.07], tone.iron),
     );
   }
   out.push(
-    block([0.06, 0.16, 0.02], [0.33, 1.02, 0.09], tone.metal),
-    block([0.14, 0.035, 0.035], [0.29, 1.02, 0.11], tone.metal),
+    block([0.06, 0.16, 0.02], [0.33, 1.02, 0.06], tone.metal),
+    block([0.14, 0.035, 0.035], [0.29, 1.02, 0.0875], tone.metal),
   );
   return out;
 };
@@ -79,8 +79,8 @@ export const bottleCage = (tone: ServiceTone = SERVICE): BufferGeometry[] => {
     [0.18, tone.iron],
   ] as const) {
     out.push(
-      disc(0.13, 0.68, color, false).translate(x, 0.09, 0.22),
-      block([0.07, 0.09, 0.07], [x, 0.81, 0.22], tone.iron),
+      disc(0.13, 0.68, color, false).translate(x, 0.06, 0.22),
+      block([0.07, 0.09, 0.07], [x, 0.785, 0.22], tone.iron),
     );
   }
   return out;
