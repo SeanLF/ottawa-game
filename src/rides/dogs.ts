@@ -1,9 +1,28 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  fwidth,
+  ivec2,
+  max,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  referenceAttribute,
+  smoothstep,
+  step,
+  uniform,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { sunWay, uni } from "../core/core";
-import { BONE, LAID } from "../people/bones.glsl";
-import { shadow } from "../people/shadow";
+import { sunWay } from "../core/core";
+import { type Bones, bonesIn } from "../draw/blocks/pose.ts";
+import type { Placed, Parts } from "../draw/blocks/surface.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import type { Act } from "../player/figure";
 import type { Doing } from "./gangline.ts";
 
@@ -12,40 +31,109 @@ interface About {
   frames: number;
   acts: Record<Doing, Act>;
 }
+type F = Node<"float">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 const FADE = 0.28,
-  posed = `attribute vec4 joints; attribute vec4 shares; attribute vec3 one; attribute vec3 two; attribute vec4 coat; uniform sampler2D uBones; uniform vec3 uSun;
-${BONE}
-mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }
-mat4 actAt(vec3 a) { float i = floor(a.z); return poseAt(a.x + mod(i, a.y)) * (1.0 - a.z + i) + poseAt(a.x + mod(i + 1.0, a.y)) * (a.z - i); }`;
-const FUR = `float grain(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 a = vec4(0.0, 1.0, 57.0, 58.0) + dot(i, vec3(1.0, 57.0, 113.0)), h = fract(sin(a) * 43758.5453), g = fract(sin(a + 113.0) * 43758.5453); return mix(mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y), mix(mix(g.x, g.y, f.x), mix(g.z, g.w, f.x), f.y), f.z); }
-float strap(float d, float wide) { float e = fwidth(d) + 0.0006; return 1.0 - smoothstep(wide - e, wide + e, abs(d)); }`;
-const DRESSED = `diffuseColor = vec4(mix(vColor.rgb, vCoat, vColor.a), 1.0);
-float hair = grain(vRest * vec3(150.0, 90.0, 34.0)) * 0.6 + grain(vRest * vec3(330.0, 210.0, 80.0)) * 0.4, soft = 1.0 - smoothstep(0.002, 0.012, fwidth(vRest.z) + fwidth(vRest.y));
-diffuseColor.rgb *= mix(1.0, 0.72 + 0.5 * hair, soft * step(0.05, vColor.r + vColor.a));
-float flank = step(-0.2, vRest.z) * step(vRest.z, 0.33), hung = max(max(strap(dot(vRest - vec3(0.0, 0.5, 0.335), vec3(0.0, 0.5, 0.866)), 0.013) * step(0.24, vRest.y) * step(vRest.z, 0.44) * step(0.2, vRest.z), strap(vRest.z - 0.175, 0.011) * step(0.3, vRest.y) * step(vRest.y, 0.62)), strap(vRest.y - 0.455 - 0.12 * max(0.0, vRest.z - 0.1), 0.011) * flank);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.055, 0.045) * (0.8 + 0.3 * grain(vRest * 420.0)), hung);
-ploughed = 1.0;`;
-const furry = <M extends THREE.Material>(material: M, bones: THREE.Texture, flat: boolean): M => {
-  material.customProgramCacheKey = () => `sled dog ${flat}`;
-  material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uBones: { value: bones }, uSun: { value: sunWay }, uNight: uni.uNight });
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\n${posed}\nvarying vec3 vCoat; varying vec3 vRest;`)
-      .replace(
-        "#include <beginnormal_vertex>",
-        "mat4 pose = actAt(one) * (1.0 - coat.a) + actAt(two) * coat.a; vec3 objectNormal = mat3(pose) * normal;",
-      )
-      .replace(
-        "#include <begin_vertex>",
-        `vec3 transformed = (pose * vec4(position, 1.0)).xyz; vCoat = coat.rgb; vRest = position; float floorAt = instanceMatrix[3].y; ${flat ? `{ ${LAID} }` : ""}`,
-      );
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vCoat; varying vec3 vRest;\n${flat ? "" : FUR}`)
-      .replace("#include <color_fragment>", flat ? "ploughed = 1.0;" : DRESSED);
-    if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-  };
-  return material;
+  sun = uniform(new THREE.Vector3().copy(sunWay));
+const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
+  const o = ivec2(bone.add(0.5).floor().toInt().mul(3), line.add(0.5).floor().toInt()),
+    at = (k: number) => bones(o.add(ivec2(k, 0)) as unknown as Node<"ivec2">).dot(v);
+  return vec3(at(0), at(1), at(2)) as unknown as V3;
 };
+const posedBy = (bones: Bones, line: F, v: V4): V3 => {
+  const joints = attribute<"vec4">("joints", "vec4") as V4,
+    shares = attribute<"vec4">("shares", "vec4") as V4;
+  return boned(bones, joints.x, line, v)
+    .mul(shares.x)
+    .add(boned(bones, joints.y, line, v).mul(shares.y))
+    .add(boned(bones, joints.z, line, v).mul(shares.z)) as unknown as V3;
+};
+const hash = (s: F, offset: number): F => s.add(offset).sin().mul(43758.5453).fract() as F;
+const grain = (p: V3): F => {
+  const i = p.floor() as unknown as V3,
+    f0 = p.fract() as unknown as V3,
+    f = f0.mul(f0).mul(f0.mul(-2).add(3)) as unknown as V3,
+    s = i.dot(vec3(1, 57, 113)) as F,
+    low = mix(mix(hash(s, 0), hash(s, 1), f.x), mix(hash(s, 57), hash(s, 58), f.x), f.y) as F,
+    high = mix(mix(hash(s, 113), hash(s, 114), f.x), mix(hash(s, 170), hash(s, 171), f.x), f.y) as F;
+  return mix(low, high, f.z) as F;
+};
+const strap = (d: F, wide: number): F => {
+  const e = fwidth(d).add(0.0006),
+    w = float(wide);
+  return float(1).sub(smoothstep(w.sub(e), w.add(e), d.abs())) as F;
+};
+const formed = (bones: THREE.Texture, flat: boolean) => {
+  const sampled = bonesIn(bones);
+  return (): Placed => {
+    const one = attribute<"vec3">("one", "vec3") as V3,
+      two = attribute<"vec3">("two", "vec3") as V3,
+      coat = attribute<"vec4">("coat", "vec4") as V4,
+      pose = (which: V3, v: V4): V3 => {
+        const i = which.z.floor() as F,
+          part = which.z.sub(i) as F,
+          first = which.x.add(i.mod(which.y)) as F,
+          next = which.x.add(i.add(1).mod(which.y)) as F;
+        return mix(posedBy(sampled, first, v), posedBy(sampled, next, v), part) as V3;
+      },
+      pos = vec4(positionGeometry, 1) as unknown as V4,
+      nor = vec4(normalGeometry, 0) as unknown as V4,
+      at = mix(pose(one, pos), pose(two, pos), coat.a) as unknown as V3,
+      up = mix(pose(one, nor), pose(two, nor), coat.a) as unknown as V3;
+    if (!flat) return { at, up };
+    const im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+        mul: (v: V4) => V4;
+        inverse: () => { mul: (v: V4) => V4 };
+      },
+      there = im.mul(vec4(at, 1) as unknown as V4) as V4,
+      floorAt = (im.mul(vec4(0, 0, 0, 1) as unknown as V4) as V4).y,
+      lift = max(float(0), there.y.sub(floorAt)) as F,
+      ground = vec4(
+        there.x.sub(sun.x.div(sun.y).mul(lift)),
+        floorAt.add(0.035),
+        there.z.sub(sun.z.div(sun.y).mul(lift)),
+        1,
+      ) as unknown as V4;
+    return { at: im.inverse().mul(ground).xyz as unknown as V3, up };
+  };
+};
+const dressed = (): V3 => {
+  const ink = varying(attribute<"vec4">("color", "vec4")) as unknown as V4,
+    coat = varying(attribute<"vec4">("coat", "vec4")) as unknown as V4,
+    rest = varying(positionGeometry) as unknown as V3,
+    own = mix(ink.rgb, coat.rgb, ink.a) as unknown as V3,
+    hair = grain(rest.mul(vec3(150, 90, 34)))
+      .mul(0.6)
+      .add(grain(rest.mul(vec3(330, 210, 80))).mul(0.4)),
+    soft = float(1).sub(smoothstep(0.002, 0.012, fwidth(rest.z).add(fwidth(rest.y)))) as unknown as F,
+    coat1 = own.mul(mix(float(1), hair.mul(0.5).add(0.72), soft.mul(step(0.05, ink.r.add(ink.a))))) as unknown as V3,
+    flank = step(-0.2, rest.z).mul(step(rest.z, 0.33)) as F,
+    along = rest.sub(vec3(0, 0.5, 0.335)).dot(vec3(0, 0.5, 0.866)) as F;
+  const first = strap(along, 0.013).mul(step(0.24, rest.y)).mul(step(rest.z, 0.44)).mul(step(0.2, rest.z)),
+    second = strap(rest.z.sub(0.175), 0.011).mul(step(0.3, rest.y)).mul(step(rest.y, 0.62)),
+    third = strap(rest.y.sub(0.455).sub(max(float(0), rest.z.sub(0.1)).mul(0.12)), 0.011).mul(flank),
+    mark = max(max(first, second), third);
+  return mix(coat1, vec3(0.5, 0.055, 0.045).mul(grain(rest.mul(420)).mul(0.3).add(0.8)), mark) as unknown as V3;
+};
+const furry = (bones: THREE.Texture, flat: boolean): Surface =>
+  new Surface(
+    flat ? "sled dog shadow" : "sled dog",
+    (): Parts =>
+      flat
+        ? {
+            look: "fur",
+            unlit: true,
+            pixel: vec3(0.004, 0.009, 0.016) as unknown as V3,
+            shape: formed(bones, true),
+          }
+        : {
+            look: "fur",
+            pixel: dressed(),
+            rough: float(0.92),
+            shape: formed(bones, false),
+          },
+  );
 const got = async <T>(url: string, as: (r: Response) => Promise<T>): Promise<T> => {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url} ${r.status}`);
@@ -91,10 +179,19 @@ export const sledDogs = async (coats: readonly number[]) => {
     coat = new THREE.InstancedBufferAttribute(new Float32Array(many * 4), 4),
     whole = new THREE.Group();
   bones.needsUpdate = true;
-  const drawn = (
+  const nearSkin = furry(bones, false),
+    farSkin = Object.assign(furry(bones, true), {
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -8,
+    }),
+    drawn = (
       [
-        [near, furry(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }), bones, false)],
-        [far, furry(shadow(), bones, true)],
+        [near, nearSkin],
+        [far, farSkin],
       ] as const
     ).map(([g, m]) => {
       const mesh = new THREE.InstancedMesh(g, m, many);

@@ -1,7 +1,29 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { float, mix, positionWorld, smoothstep, step, texture, uniform, uv, vec2, vec3, vertexColor } from "three/tsl";
+import { Surface } from "../draw/blocks/surface.ts";
+import { FULL, glow as neonGlow, uNeonBox } from "../neon/shader.ts";
 import type { BladeId } from "./blades.ts";
-import { EDGE, EDGED, SHINES } from "./edge.ts";
+import { EDGE } from "./edge.ts";
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const box = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+  const b = uNeonBox.value;
+  self.value.set(b.x, b.y, b.z, 0);
+});
+const edgeHue = (): V3 => {
+  const at = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+    q = at.sub(box.xy).mul(box.z) as unknown as V2,
+    edge = float(1).sub(smoothstep(0.42, 0.49, q.sub(0.5).abs().x.max(q.sub(0.5).abs().y))) as unknown as F,
+    g = (texture(neonGlow, q).level(float(3)) as unknown as V4).rgb as unknown as V3,
+    c = g.mul(g).mul(FULL).mul(edge) as unknown as V3,
+    cut = c.sub(c.r.min(c.g).min(c.b).mul(0.7)).max(0) as unknown as V3,
+    most = cut.r.max(cut.g).max(cut.b) as unknown as F;
+  return mix(vec3(0.08, 0.72, 1), cut.div(most.max(1e-4)), smoothstep(0.004, 0.05, most)) as unknown as V3;
+};
 
 export const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
   const c = new THREE.Color(tone),
@@ -530,18 +552,19 @@ const lance = (): THREE.BufferGeometry => {
   ]);
 };
 export const shapes: Record<BladeId, () => THREE.BufferGeometry> = { bat, sword, axe, pike, spade, glow, lance };
-export const stuff = (): THREE.MeshStandardMaterial =>
-  Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }), {
-    customProgramCacheKey: () => "blade",
-    onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
-      s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying float vSteel;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSteel = uv.y;");
-      s.fragmentShader = s.fragmentShader
-        .replace("#include <common>", `#include <common>\nvarying float vSteel;${EDGED}`)
-        .replace("#include <color_fragment>", "#include <color_fragment>\nploughed = 1.0;")
-        .replace("#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.24, min(vSteel, 1.0));")
-        .replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.75 * min(vSteel, 1.0);")
-        .replace("#include <emissivemap_fragment>", SHINES);
+export const stuff = (): Surface =>
+  new Surface(
+    "blade",
+    () => {
+      const steel = uv().y,
+        shine = steel.min(1) as unknown as F;
+      return {
+        look: "piece",
+        pixel: vertexColor().rgb as unknown as V3,
+        rough: mix(0.5, 0.24, shine) as unknown as F,
+        metal: shine.mul(0.75) as unknown as F,
+        glow: step(1.5, steel).mul(edgeHue()).mul(2.4) as unknown as V3,
+      };
     },
-  });
+    THREE.DoubleSide,
+  );
