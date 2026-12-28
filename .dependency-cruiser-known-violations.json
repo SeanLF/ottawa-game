@@ -491,20 +491,6 @@
   {
     "type": "dependency",
     "from": "src/core/core.ts",
-    "to": "src/buildings/facade.glsl.ts",
-    "unresolvedTo": "../buildings/facade.glsl.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
     "to": "src/crash/rule.ts",
     "unresolvedTo": "../crash/rule.ts",
     "dependencyTypes": [
@@ -707,20 +693,6 @@
       "local",
       "import",
       "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/draw/nearby.ts",
-    "to": "src/city/sourced.ts",
-    "unresolvedTo": "../city/sourced.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
     ],
     "rule": {
       "severity": "error",
@@ -1462,20 +1434,6 @@
     "from": "src/core/controls.ts",
     "to": "src/games/games.json",
     "unresolvedTo": "../games/games.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/buildings/facade.glsl.ts",
-    "unresolvedTo": "../buildings/facade.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
