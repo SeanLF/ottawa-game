@@ -597,6 +597,21 @@ export const waterside = async (
     near: () => (frozen ? near.flatMap(seatsAt).map((s) => ({ ...s, z: s.z + SITS })) : []),
     sat: () => (busy ? guests.filter((g) => g.does === "sit") : []),
   });
+  const lamps = () => {
+    const lit = afloat.flatMap((b) => {
+      const at = b.at,
+        name = rules.kinds[b.what].name;
+      if (!at || !isBoatKind(name)) return [];
+      const { long } = boatRow[name];
+      return [{ x: at.x, y: at.y, z: at.z, dx: Math.cos(at.face), dy: Math.sin(at.face), front: long / 2 }];
+    });
+    if (active && his) {
+      const at = his.now(),
+        { long } = boatRow[his.model];
+      lit.push({ x: at.x, y: at.y, z: at.z, dx: Math.cos(at.face), dy: Math.sin(at.face), front: long / 2 });
+    }
+    return lit;
+  };
   const step = (dt: number, now: number) => {
     if (active && now - tended > boatRules.stroke) active = rowed.now = null;
     look();
@@ -623,5 +638,6 @@ export const waterside = async (
     sizes: boatRow,
     wake: world.wake,
     his: () => (active ? his : null),
+    lamps,
   });
 };
