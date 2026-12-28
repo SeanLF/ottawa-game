@@ -4,6 +4,8 @@ import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
 import { ram } from "../taking/ram.ts";
 import * as THREE from "three";
+import { MeshBasicNodeMaterial } from "three/webgpu";
+import { positionGeometry, smoothstep, vec3 } from "three/tsl";
 import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -16,6 +18,7 @@ import { beat, lamp, side } from "../furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
 import { berth, due, hold } from "./plough";
 import { spray } from "./spray.ts";
+import { now as skyNow } from "../draw/blocks/now.ts";
 import type { Model, Row } from "../placed/rows";
 import { beside, drives, trimmed } from "../road/roads";
 import {
@@ -543,23 +546,22 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     fresh = 160,
     stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null,
     harnessed = false;
-  const beam = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    new THREE.ShaderMaterial({
+  const beamMaterial = new MeshBasicNodeMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       polygonOffset: true,
       polygonOffsetFactor: -6,
       polygonOffsetUnits: -12,
-      uniforms: { uNight: uni.uNight },
-      vertexShader:
-        "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }",
-      fragmentShader:
-        "uniform float uNight; varying vec2 p; void main() { float along = p.y + 0.5, side = abs(p.x) * 2.0; float a = smoothstep(0.0, 0.12, along) * pow(1.0 - along, 1.6) * smoothstep(1.0, 0.1, side / (0.45 + 0.55 * along)); gl_FragColor = vec4(vec3(1.0, 0.88, 0.70) * a * 0.42 * uNight, 1.0); }",
     }),
-    MOST,
-  );
+    beamP = positionGeometry.xz,
+    beamAlong = beamP.y.add(0.5),
+    beamSide = beamP.x.abs().mul(2),
+    beamLight = smoothstep(0, 0.12, beamAlong)
+      .mul(beamAlong.oneMinus().pow(1.6))
+      .mul(smoothstep(1, 0.1, beamSide.div(beamAlong.mul(0.55).add(0.45))));
+  beamMaterial.colorNode = vec3(1, 0.88, 0.7).mul(beamLight).mul(0.42).mul(skyNow.night);
+  const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), beamMaterial, MOST);
   beam.frustumCulled = false;
   beam.renderOrder = 12;
   scene.add(beam);
@@ -2530,7 +2532,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         riders.show(r, place, clock - r.turned < 0.9 ? r.peek * 1.2 : 0, dt);
         continue;
       }
-      if (!team && uni.uNight.value > 0.05 && far < 200) {
+      if (!team && skyNow.night.value > 0.05 && far < 200) {
         ray
           .makeBasis(left.multiplyScalar(5.5), up, ahead.multiplyScalar(17))
           .setPosition(

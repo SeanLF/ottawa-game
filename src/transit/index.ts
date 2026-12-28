@@ -3,10 +3,13 @@ import { braking } from "./evacuate.ts";
 import { balks } from "../taking/oath";
 import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
+import { MeshBasicNodeMaterial } from "three/webgpu";
+import { positionGeometry, smoothstep, vec3 } from "three/tsl";
 import { alarm } from "../traffic/alarm.ts";
 import { me, still, uni } from "../core/core";
 import { apart } from "../road/junction";
 import { past } from "../core/past";
+import { now as skyNow } from "../draw/blocks/now.ts";
 import { flow, layers, world } from "../core/world";
 import { blinds, lines } from "./blinds";
 import { type Coach, coach, type Look, type Section } from "./coach";
@@ -168,23 +171,22 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     cabin = cabins(scene),
     line1 = raw.trains ? await trains(scene, raw.trains, sections, blind, cells, land, { clockIn, cabin }) : null;
   const all = [...coaches.values(), ...(line1?.models ?? [])],
-    beam = new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        polygonOffset: true,
-        polygonOffsetFactor: -6,
-        polygonOffsetUnits: -12,
-        uniforms: { uNight: uni.uNight },
-        vertexShader:
-          "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }",
-        fragmentShader:
-          "uniform float uNight; varying vec2 p; void main() { float along = p.y + 0.5, side = abs(p.x) * 2.0; float a = smoothstep(0.0, 0.1, along) * pow(1.0 - along, 1.6) * smoothstep(1.0, 0.1, side / (0.5 + 0.5 * along)); gl_FragColor = vec4(vec3(1.0, 0.93, 0.80) * a * 0.42 * uNight, 1.0); }",
-      }),
-      rules.most,
-    );
+    beamMaterial = new MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -6,
+      polygonOffsetUnits: -12,
+    }),
+    beamP = positionGeometry.xz,
+    beamAlong = beamP.y.add(0.5),
+    beamSide = beamP.x.abs().mul(2),
+    beamLight = smoothstep(0, 0.1, beamAlong)
+      .mul(beamAlong.oneMinus().pow(1.6))
+      .mul(smoothstep(1, 0.1, beamSide.div(beamAlong.mul(0.5).add(0.5))));
+  beamMaterial.colorNode = vec3(1, 0.93, 0.8).mul(beamLight).mul(0.42).mul(skyNow.night);
+  const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), beamMaterial, rules.most);
   Object.assign(beam, { frustumCulled: false, renderOrder: 12, count: 0, visible: false });
   scene.add(beam);
 
@@ -667,7 +669,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         cabin.show(c.section, endsOf(b.kind.sections.length, k), place, l.door, false);
       }
       if (b.seen > 0.01) c.put(place, l, away);
-      if (!k && beam.count < rules.most && uni.uNight.value > 0.05 && away < 260 && b.seen > 0.5) {
+      if (!k && beam.count < rules.most && skyNow.night.value > 0.05 && away < 260 && b.seen > 0.5) {
         beam.setMatrixAt(
           beam.count,
           ray
