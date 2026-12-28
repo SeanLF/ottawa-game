@@ -1,0 +1,9 @@
+{
+  "why": "What people who see the decorated car do. Within `far` metres a `share` of them stops for it, `films` of those take a picture and the rest wave. A car is forgotten `gone` seconds after it was last seen there, and each person does it once a `rest` seconds.",
+  "far": 14,
+  "share": 0.35,
+  "films": 0.5,
+  "lasts": 6,
+  "gone": 0.5,
+  "rest": 60
+}

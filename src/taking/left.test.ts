@@ -70,7 +70,17 @@ test("every ride he can take has a garage that draws it when he gets off", {
   skip: !existsSync(new URL("rescue-1.json", RIDES)),
 }, () => {
   const street = {
-      list: ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"]
+      list: [
+        "index",
+        "school-1",
+        "police-1",
+        "rescue-1",
+        "decorated-1",
+        WORKS_LIST,
+        "bikes-2",
+        "helmets",
+        "motorcycle-1",
+      ]
         .flatMap((n) => list(n).list)
         .concat(busModels),
     },

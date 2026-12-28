@@ -12,6 +12,8 @@ import { worn } from "../player/taken.ts";
 import type { Drawer } from "../player/cycle";
 import type { Wheels } from "../player/move.ts";
 import { dressed } from "../taking/livery.ts";
+import { decoratedGlow } from "../traffic/decorated-glow.ts";
+import { admired } from "../street/admired.ts";
 import { garage, packed, type Vehicle } from "../traffic/wheels";
 import { models } from "../harm/harm.ts";
 import { bed, hauls } from "../loads/bed.ts";
@@ -20,7 +22,7 @@ import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
 import { beside, lowered } from "./window.ts";
 
-const LISTS = ["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "machines-4"],
+const LISTS = ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "machines-4"],
   SMOOTH = 8,
   SLOW = 0.2,
   BRAKES = -0.9;
@@ -61,7 +63,8 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   const panes = models.get(make.id)?.panes ?? [],
     glass = beside(panes),
     down = lowered();
-  const lamps = model === "tow-truck" ? beacons(scene) : null;
+  const lamps = model === "tow-truck" ? beacons(scene) : null,
+    glows = model === "decorated" ? decoratedGlow(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null,
     asked = false;
   let shown = false,
@@ -86,6 +89,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
       }
     }
     lamps?.begin();
+    glows?.begin();
     if (!p) {
       lamps?.end();
       return;
@@ -127,6 +131,10 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     const flash = lamps && model && workLights(model, uni.uT.value, false);
     if (flash) lamps.put(place, flash, false);
     lamps?.end();
+    if (glows) {
+      glows.put(place);
+      admired.seen(p.x, p.y);
+    }
     cars.setMatrixAt(0, place);
     bed.place.copy(place);
     cars.setColorAt(

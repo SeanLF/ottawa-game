@@ -52,6 +52,7 @@
     { "says": "Cars", "slots": [
       { "id": "sedan", "about": "The one you borrowed. Nobody asks for it back.", "says": "Car", "symbol": "car.fill", "where": "On nearly every street.", "found": ["sedan", "suv", "hatch"], "not": ["old", "solarpunk"] },
       { "id": "taxi", "about": "The meter is off. People wave all the same.", "says": "Taxi", "symbol": "car.fill", "where": "On the main streets, now and then.", "found": ["taxi"], "not": ["old", "solarpunk"] },
+      { "id": "decorated", "about": "One of a kind. Everybody wants a picture.", "says": "Decorated car", "symbol": "car.fill", "where": "Downtown and in the ByWard Market. Rare.", "found": ["decorated"], "not": ["old", "solarpunk", "cyberpunk"] },
       { "id": "van", "about": "Room for a sofa, and a smell of paint.", "says": "Van", "symbol": "car.fill", "where": "With the couriers, on any street.", "found": ["van"], "not": ["old", "solarpunk"] },
       { "id": "cruiser", "about": "Lights, siren and trouble. An officer who sees you calls it in.", "says": "Police car", "symbol": "car.fill", "where": "On patrol in the streets. It also comes when you get into trouble.", "found": ["police-suv", "guard-suv"], "not": ["old", "solarpunk"] },
       { "id": "ambulance", "about": "Fast and tall. Police fine you if they see you driving it.", "says": "Ambulance", "symbol": "car.fill", "where": "It comes when somebody is hurt.", "found": ["ambulance"], "not": ["old", "solarpunk"] }

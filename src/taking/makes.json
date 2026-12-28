@@ -48,6 +48,7 @@
     "#c8742c": { "name": "Faster Than It Looks", "runs": "electric", "launch": 14, "power": 240, "top": 64, "worth": 97000 },
     "*": { "name": "Road Trip", "runs": "gas", "launch": 6, "power": 72, "top": 43, "worth": 39500 }
   },
+  "decorated": { "*": { "name": "Decorated car", "runs": "gas", "launch": 4, "power": 60, "top": 40, "worth": 3000 } },
   "taxi": { "*": { "name": "City Cab", "runs": "hybrid", "launch": 7.5, "power": 85, "top": 46, "worth": 33000 } },
   "police-suv": { "#f3f5f7": { "name": "Mounties' car", "runs": "gas", "launch": 9, "power": 140, "top": 58, "worth": 78000 }, "*": { "name": "Ottawa police car", "runs": "gas", "launch": 9, "power": 140, "top": 58, "worth": 78000 } },
   "guard-suv": { "*": { "name": "Patrol car", "runs": "gas", "launch": 9, "power": 140, "top": 58, "worth": 78000 } }

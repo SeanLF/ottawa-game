@@ -31,6 +31,7 @@
     "hatch": { "ride": "car", "says": "car" },
     "van": { "ride": "car", "says": "van" },
     "taxi": { "ride": "car", "says": "taxi" },
+    "decorated": { "ride": "car", "says": "decorated car" },
     "ambulance": { "ride": "car", "says": "ambulance", "deed": "ambulance" },
     "garbage-truck": {"ride": "garbage-truck", "says": "garbage truck"},
     "dump-truck": {"ride": "dump-truck", "says": "dump truck"},
