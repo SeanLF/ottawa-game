@@ -4,7 +4,11 @@ import { stage, type Work } from "./stage";
 
 export type { Work };
 export type Put = (o: THREE.Object3D) => Work;
-export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: (m: THREE.Material) => void) => {
+export const ready = (
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  dress: (m: THREE.Material, o: THREE.Mesh) => THREE.Material | undefined,
+) => {
   const jobs: Work[] = [],
     known = new WeakSet<THREE.Object3D>(),
     { layer, light, prove, show } = stage(renderer, scene);
@@ -13,7 +17,9 @@ export const ready = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, dress: 
     o.traverse((m) => {
       if (m instanceof THREE.Mesh && !known.has(m)) {
         known.add(m);
-        for (const one of [m.material].flat()) dress(one);
+        const old = [m.material].flat(),
+          next = old.map((one) => dress(one, m) ?? one);
+        m.material = Array.isArray(m.material) ? next : next[0];
         list.push(m);
       }
     });

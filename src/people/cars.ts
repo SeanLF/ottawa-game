@@ -1,19 +1,26 @@
-// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import type { Root } from "@gltf-transform/core";
 import { Vector3 } from "three";
 import { writer } from "../../tools/models/glb.ts";
 import { holes, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
 import { looksOf, plainer } from "./plainer.ts";
-import { heap, io, linear, shellOf } from "./source.ts";
+import { heap, io, linear, shellOf, type Shell } from "./source.ts";
 
+interface Loaded {
+  at: number[];
+  up: number[];
+  rgb: number[][];
+  glass: boolean[];
+  index: number[];
+}
 const [from, to] = process.argv.slice(2),
   write = writer(io, true),
-  LIMIT = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
-const GOAL = { van: 3600, suv: 3000, truck: 3400 };
+  LIMIT: Record<string, [number, number]> = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
+const GOAL: Record<string, number> = { van: 3600, suv: 3000, truck: 3400 };
 const KIND = { plain: 0, glass: 64, paint: 128, lamp: 191, brake: 255 };
-const CARS = {
+const CARS: Record<string, [string, boolean]> = {
   sedan: ["sedan", true],
   suv: ["suv", true],
   hatch: ["toyota-prius", true],
@@ -21,23 +28,26 @@ const CARS = {
   truck: ["box-truck", true],
   taxi: ["sedan-taxi", false],
 };
-const palette = (root) => {
-  const h = createHash("md5").update(root.listTextures()[0].getImage()).digest("hex").slice(0, 8),
+const palette = (root: Root) => {
+  const image = root.listTextures()[0].getImage();
+  if (!image) throw new Error("the atlas has no image");
+  const h = createHash("md5").update(image).digest("hex").slice(0, 8),
     rgb = readFileSync(`${from}/atlas-${h}.rgb`),
-    cell = (v) => Math.min(511, Math.max(0, Math.floor((v - Math.floor(v)) * 512)));
-  return (u, v) => {
+    cell = (v: number) => Math.min(511, Math.max(0, Math.floor((v - Math.floor(v)) * 512)));
+  return (u: number, v: number): number[] => {
     const k = (cell(v) * 512 + cell(u)) * 3;
     return [rgb[k], rgb[k + 1], rgb[k + 2]];
   };
 };
-const load = async (file) => {
+const load = async (file: string): Promise<Loaded> => {
   const root = (await io.read(`${from}/${file}.glb`)).getRoot(),
     ink = palette(root),
-    at = [],
-    up = [],
-    rgb = [],
-    glass = [],
-    index = [];
+    at: number[] = [],
+    up: number[] = [],
+    rgb: number[][] = [],
+    glass: boolean[] = [],
+    index: number[] = [],
+    point: number[] = [];
   for (const node of root.listNodes())
     for (const p of node.getMesh()?.listPrimitives() ?? []) {
       const P = p.getAttribute("POSITION"),
@@ -45,18 +55,20 @@ const load = async (file) => {
         U = p.getAttribute("TEXCOORD_0"),
         I = p.getIndices(),
         base = at.length / 3,
-        clear = /glass/i.test(p.getMaterial().getName());
+        clear = /glass/i.test(p.getMaterial()?.getName() ?? "");
+      if (!P || !N || !U || !I) continue;
       for (let k = 0; k < P.getCount(); k += 1) {
-        at.push(...P.getElement(k, []));
-        up.push(...N.getElement(k, []));
-        rgb.push(clear ? [16, 22, 28] : ink(...U.getElement(k, [])));
+        at.push(...P.getElement(k, point));
+        up.push(...N.getElement(k, point));
+        const [u, v] = U.getElement(k, point);
+        rgb.push(clear ? [16, 22, 28] : ink(u, v));
         glass.push(clear);
       }
       for (let k = 0; k < I.getCount(); k += 1) index.push(base + I.getScalar(k));
     }
   return { at, up, rgb, glass, index };
 };
-const emblem = ({ low, high }, nose, tail) =>
+const emblem = ({ low, high }: ReturnType<typeof islands>[number], nose: Vector3, tail: Vector3) =>
   Math.abs(low[0] + high[0]) < 0.04 &&
   high[0] - low[0] < 0.22 &&
   high[1] - low[1] < 0.2 &&
@@ -68,17 +80,18 @@ const emblem = ({ low, high }, nose, tail) =>
 const HUE = 0.25,
   STEP = 3,
   GREY = 0.2;
-const coat = (order) => {
+const coat = (order: [string, number][]) => {
   const cells = order
       .map(([t, m2]) => ({ t, m2, rgb: t.split(",").map(Number) }))
       .filter(({ rgb }) => Math.max(...rgb) > 5),
     [body] = cells,
-    top = (c) => Math.max(...c.rgb),
-    dye = (c) => (top(c) - Math.min(...c.rgb)) / top(c),
-    way = (c) => c.rgb.map((v) => v / top(c)),
-    like = (a, b) => Math.hypot(...way(a).map((v, k) => v - way(b)[k])) < HUE;
-  return new Map(
-    cells.flatMap((c) =>
+    top = (c: (typeof cells)[number]) => Math.max(...c.rgb),
+    dye = (c: (typeof cells)[number]) => (top(c) - Math.min(...c.rgb)) / top(c),
+    way = (c: (typeof cells)[number]) => c.rgb.map((v) => v / top(c)),
+    like = (a: (typeof cells)[number], b: (typeof cells)[number]) =>
+      Math.hypot(...way(a).map((v, k) => v - way(b)[k])) < HUE;
+  return new Map<string, number>(
+    cells.flatMap((c): [string, number][] =>
       like(c, body) && Math.abs(top(c) - top(body)) <= STEP
         ? [[c.t, 255]]
         : dye(c) > GREY && c.m2 > 0.25
@@ -87,7 +100,7 @@ const coat = (order) => {
     ),
   );
 };
-const list = [];
+const list: Record<string, unknown>[] = [];
 let sound = true;
 for (const [id, [file, paints]] of Object.entries(CARS)) {
   const raw = await load(file),
@@ -100,8 +113,8 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
     a = new Vector3(),
     b = new Vector3(),
     c = new Vector3(),
-    area = new Map(),
-    key = (rgb) => rgb.map((q) => q >> 3).join();
+    area = new Map<string, number>(),
+    key = (rgb: number[]) => rgb.map((q) => q >> 3).join();
   for (let k = 0; k < raw.at.length; k += 3) {
     a.fromArray(raw.at, k);
     low.min(a);
@@ -117,9 +130,9 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
     if (mark)
       console.log(id, "badge off", isle.low.map((v) => v.toFixed(2)).join(), isle.high.map((v) => v.toFixed(2)).join());
   }
-  const pick = (own) => {
-      const at3 = [],
-        index = [];
+  const pick = (own: (k: number) => boolean) => {
+      const at3: number[] = [],
+        index: number[] = [];
       for (let t = 0; t < raw.index.length; t += 3)
         if (own(raw.index[t])) {
           at3.push(t / 3);
@@ -153,7 +166,7 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
   const shades = coat(order),
     shell = heap(),
     counts = { kept: 0, flipped: 0, both: 0, hidden: 0 };
-  const kindOf = (k) => {
+  const kindOf = (k: number) => {
     const [r, q, s] = raw.rgb[k],
       z = raw.at[k * 3 + 2],
       end = Math.min(z - low.z, high.z - z) < 0.5 && raw.at[k * 3 + 1] < 1.4;
@@ -169,13 +182,13 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
               ? KIND.lamp
               : KIND.plain;
   };
-  const corner = (k, sign) => {
+  const corner = (k: number, sign: number) => {
     const kind = kindOf(k);
     return shell.point(
       raw.at.slice(k * 3, k * 3 + 3),
       raw.up.slice(k * 3, k * 3 + 3).map((v) => v * sign),
       kind === KIND.paint
-        ? Array(3).fill(shades.get(key(raw.rgb[k])))
+        ? Array<number>(3).fill(shades.get(key(raw.rgb[k])) ?? 0)
         : raw.rgb[k].map((v) => Math.round(linear(v) * 255)),
       kind,
       part[k],
@@ -196,12 +209,13 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
       COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(shell.tone), true],
       _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(shell.part), false],
     };
-  const told = [];
-  let fine = null;
-  for (const [level, tris] of [
+  const told: string[] = [];
+  let fine: Shell | null = null;
+  const levels: [string, Uint32Array][] = [
     ["near", index],
     ["far", plainer(index, at, shell.tone, attr, GOAL[id] ?? 2400)],
-  ]) {
+  ];
+  for (const [level, tris] of levels) {
     const path = `${to}/rides/${id}-${level}.glb`,
       count = await write(path, at, up, extra, tris),
       [slack, most] = LIMIT[level],

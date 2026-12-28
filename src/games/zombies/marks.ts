@@ -1,5 +1,6 @@
+import { sineNode } from "../../core/chance.ts";
 import * as THREE from "three/webgpu";
-import { attribute, atan, float, floor, fract, length, mix, mod, smoothstep, sin, uv, varying } from "three/tsl";
+import { attribute, atan, float, floor, fract, length, mix, mod, smoothstep, uv, varying } from "three/tsl";
 import type { Triple } from "./gun";
 
 const MOST = 64,
@@ -20,12 +21,8 @@ export const marks = (scene: THREE.Scene) => {
     a = atan(spot2.y, spot2.x).div(6.2831853).mul(9),
     i = floor(a),
     f = fract(a),
-    ridge = sin(mod(i, 9).mul(78.233).add(shade.a.mul(41.7)))
-      .mul(43758.5453)
-      .fract(),
-    nextRidge = sin(mod(i.add(1), 9).mul(78.233).add(shade.a.mul(41.7)))
-      .mul(43758.5453)
-      .fract(),
+    ridge = sineNode(mod(i, 9).mul(78.233).add(shade.a.mul(41.7))),
+    nextRidge = sineNode(mod(i.add(1), 9).mul(78.233).add(shade.a.mul(41.7))),
     torn = mix(ridge, nextRidge, f.mul(f).mul(float(3).sub(f.mul(2)))),
     r = length(spot2).div(torn.mul(0.38).add(0.62)),
     hole = float(1).sub(smoothstep(0.32, 0.42, r)),

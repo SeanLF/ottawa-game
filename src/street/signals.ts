@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { cameraPosition } from "three/tsl";
+import { box, join } from "../draw/shape.ts";
 import { me, uni } from "../core/core";
 import { billboard, flock } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
@@ -20,15 +20,13 @@ const tinted = (g: THREE.BufferGeometry, tone: number): THREE.BufferGeometry => 
   g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3));
   return g;
 };
-const slab = (x: number, y: number, z: number, at: [number, number, number]): THREE.BufferGeometry =>
-  new THREE.BoxGeometry(x, y, z).translate(...at);
 const leaf = (): THREE.BufferGeometry =>
-  mergeGeometries([
-    tinted(slab(0.07, WAIST, LONG, [0, WAIST / 2, -LONG / 2]), 0xffffff),
-    tinted(slab(0.03, WAIST - 0.1, LONG - 0.1, [-0.05, WAIST / 2, -LONG / 2]), 0x2a2c2f),
-    tinted(slab(0.035, WINDOW, 0.05, [0, WAIST + WINDOW / 2, -LONG + 0.03]), 0x15171a),
-    tinted(slab(0.035, 0.05, LONG * 0.8, [0, WAIST + WINDOW, -LONG * 0.58]), 0x15171a),
-    tinted(slab(0.02, WINDOW, LONG * 0.74, [0, WAIST + WINDOW / 2, -LONG * 0.58]), 0x46525a),
+  join([
+    tinted(box([0.07, WAIST, LONG], { at: [0, WAIST / 2, -LONG / 2] }), 0xffffff),
+    tinted(box([0.03, WAIST - 0.1, LONG - 0.1], { at: [-0.05, WAIST / 2, -LONG / 2] }), 0x2a2c2f),
+    tinted(box([0.035, WINDOW, 0.05], { at: [0, WAIST + WINDOW / 2, -LONG + 0.03] }), 0x15171a),
+    tinted(box([0.035, 0.05, LONG * 0.8], { at: [0, WAIST + WINDOW, -LONG * 0.58] }), 0x15171a),
+    tinted(box([0.02, WINDOW, LONG * 0.74], { at: [0, WAIST + WINDOW / 2, -LONG * 0.58] }), 0x46525a),
   ]);
 export const signals = (scene: THREE.Scene) => {
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 });

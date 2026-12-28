@@ -32,8 +32,9 @@ for (const [kind, { over }] of Object.entries(boats)) {
   if (!isPaddled(kind)) throw new Error("no boat");
   const moves: Exclude<Act, "stows">[] = ["rest", "takes", "pulls", "lays"];
   if (over) moves.push("over");
-  for (const act of moves)
-    for (const side of boats[kind].tool === "oars" ? [1] : [1, -1]) {
+  for (const act of moves) {
+    const sides: Side[] = boats[kind].tool === "oars" ? [1] : [1, -1];
+    for (const side of sides) {
       const count = act === "rest" ? 1 : frames[act] + 1;
       acts[`${kind} ${act} ${side > 0 ? "left" : "right"}`] = [rows.length, count, 0, 0];
       for (let k = 0; k < count; k += 1) {
@@ -42,6 +43,7 @@ for (const [kind, { over }] of Object.entries(boats)) {
         rows.push(kept.flatMap((q) => cell(body, made.pose, q).map(half)));
       }
     }
+  }
 }
 const { hands } = JSON.parse(readFileSync(`${folk}/me-stances-1.json`, "utf8"));
 writeFileSync(`${out}/${HIS}.bones`, Uint16Array.from(rows.flat()));

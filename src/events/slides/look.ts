@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { attribute, float, mix, mx_noise_float, smoothstep, varying, vec3 } from "three/tsl";
-import { patch } from "../../core/core";
 import { now } from "../../draw/blocks/now.ts";
 import { Surface } from "../../draw/blocks/surface.ts";
 import { HILL, type Hill } from "./hill.ts";
@@ -194,19 +193,11 @@ export const timber = (hill: Hill): THREE.BufferGeometry => {
     );
   return mergeGeometries(parts);
 };
-export const wooden = () =>
-  patch(
-    new THREE.MeshStandardMaterial({ roughness: 0.8 }),
-    "slide timber",
-    "attribute vec4 tint; varying vec4 vTintS;",
-    "vTintS = tint;",
-    "varying vec4 vTintS;",
-    {
-      color_fragment:
-        "ploughed = vTintS.a > 0.5 ? 1.0 : 0.4; diffuseColor.rgb = vTintS.rgb * (vTintS.a > 0.5 ? 0.8 : 1.0);",
-      emissivemap_fragment: "totalEmissiveRadiance += vTintS.rgb * vTintS.a * (0.12 + 2.3 * uNight);",
-    },
-  );
+export const wooden = () => {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+  m.name = "slide timber";
+  return m;
+};
 export const sheet = (): THREE.BufferGeometry => {
   const g = new THREE.PlaneGeometry(0.5, 1.15, 4, 12).rotateX(-Math.PI / 2),
     { position: p } = g.attributes;

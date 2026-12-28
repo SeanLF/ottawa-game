@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { type Hole, reveal, pierced, window, outline } from "./opening.ts";
 import type { Face } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, type Tone } from "./sink.ts";
@@ -8,11 +9,7 @@ interface Level {
   v1: number;
 }
 const DEEP = 0.12,
-  LIP = 0.1,
-  roll = (a: number, b: number) => {
-    const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-    return s - Math.floor(s);
-  };
+  LIP = 0.1;
 const facet = (f: Frame, [pu, pd]: readonly [number, number], [qu, qd]: readonly [number, number]): Frame => {
   const long = Math.hypot(qu - pu, qd - pd),
     x = (u: number, d: number) => f.ax + f.dx * u + f.dy * d,
@@ -77,13 +74,13 @@ export const bay = (
           : [];
       if (!fine) {
         rect(s, w, 0, w.long, v0, v1, 0, wall);
-        for (const h of holes) pane(s, w, outline(h), 0.02, -1, roll(seed + side, level), h.v0);
+        for (const h of holes) pane(s, w, outline(h), 0.02, -1, chance(seed + side, level), h.v0);
         return;
       }
       pierced(s, w, [0, w.long, v0, v1], holes, wall);
       holes.forEach((h, k) => {
         reveal(s, w, h, DEEP, trim);
-        window(s, w, h, DEEP, b.bars, tones.frame, roll(seed + side * 3.1 + k, level));
+        window(s, w, h, DEEP, b.bars, tones.frame, chance(seed + side * 3.1 + k, level));
       });
       if (holes.length) box(s, w, from - 0.08, w.long - from + 0.08, holes[0].v0 - 0.12, holes[0].v0, 0, 0.07, trim);
       if (level) box(s, w, 0, w.long, v0 - 0.08, v0 + 0.08, 0, 0.05, trim);

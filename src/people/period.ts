@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Vector3 } from "three";
 import { glengarry } from "./highland.ts";
 import { outline, type Shares, type Spot } from "./tailor.ts";
@@ -16,12 +17,7 @@ interface Hat {
 }
 const TURN = Math.PI * 2,
   AROUND = 40,
-  way = (a: number): Vector3 => new Vector3(Math.sin(a), 0, Math.cos(a)),
-  mix = (a: number, b: number, t: number): number => a + (b - a) * t,
-  soft = (t: number): number => {
-    const s = Math.min(1, Math.max(0, t));
-    return s * s * (3 - 2 * s);
-  };
+  way = (a: number): Vector3 => new Vector3(Math.sin(a), 0, Math.cos(a));
 const round = <T>(n: number, at: (a: number, k: number) => T): T[] =>
   Array.from({ length: n + 1 }, (_, k) => at((k / n) * TURN - Math.PI, k));
 const read = (rows: readonly (readonly number[])[], q: number, of: number): number => {
@@ -31,7 +27,7 @@ const read = (rows: readonly (readonly number[])[], q: number, of: number): numb
     ),
     last = rows.length - 1,
     [a, b] = q >= rows[last][0] ? [rows[last], rows[last]] : [rows[k - 1], rows[k]];
-  return mix(a[of], b[of], b[0] > a[0] ? Math.min(1, Math.max(0, (q - a[0]) / (b[0] - a[0]))) : 0);
+  return MathUtils.lerp(a[of], b[of], b[0] > a[0] ? Math.min(1, Math.max(0, (q - a[0]) / (b[0] - a[0]))) : 0);
 };
 const HERS = [
     [0, 0.172, 0.112, 0.15],
@@ -55,12 +51,22 @@ const oval = (a: number, w: number, front: number, back: number): number => {
 const skirted = (y: number, a: number, { hip, waist, shoulder }: Build, hem: number): number => {
   const size = shoulder / 0.17;
   if (y > hip) {
-    const u = soft((y - hip) / (waist - hip));
-    return oval(a, mix(0.2, 0.132, u) * size, mix(0.15, 0.106, u) * size, mix(0.185, 0.112, u) * size);
+    const u = MathUtils.smoothstep((y - hip) / (waist - hip), 0, 1);
+    return oval(
+      a,
+      MathUtils.lerp(0.2, 0.132, u) * size,
+      MathUtils.lerp(0.15, 0.106, u) * size,
+      MathUtils.lerp(0.185, 0.112, u) * size,
+    );
   }
   const t = Math.min(1, (hip - y) / (hip - hem));
   return (
-    oval(a, mix(0.2, 0.335, t) * size, mix(0.15, 0.325, t) * size, mix(0.185, 0.41, t ** 0.85) * size) *
+    oval(
+      a,
+      MathUtils.lerp(0.2, 0.335, t) * size,
+      MathUtils.lerp(0.15, 0.325, t) * size,
+      MathUtils.lerp(0.185, 0.41, t ** 0.85) * size,
+    ) *
     (1 + 0.03 * t * Math.cos(a * 10))
   );
 };
@@ -80,7 +86,7 @@ export const figured = (row: { gown?: number }, build: Build) => {
 export const puffs = (t: number): number => Math.exp(-(((t - 0.17) / 0.13) ** 2));
 export const gown = {
   rings: ({ hem, tall, middle, ...build }: Build & { hem: number; tall: number; middle: number }): Spot[][] => {
-    const levels = Array.from({ length: 16 }, (_, k) => mix(hem, build.waist, (k / 15) ** 0.92)),
+    const levels = Array.from({ length: 16 }, (_, k) => MathUtils.lerp(hem, build.waist, (k / 15) ** 0.92)),
       ring = (y: number, more: number): Spot[] =>
         round(AROUND, (a, k) => ({
           p: way(a)
@@ -98,7 +104,7 @@ export const gown = {
   },
   shares: ({ x, y }: Vector3, { hip }: Build, own: Shares, [pelvis, left, right]: [number, number, number]): Shares => {
     if (y >= hip) return own;
-    const s = 0.72 * soft((hip - y) / (hip * 0.42)),
+    const s = 0.72 * MathUtils.smoothstep((hip - y) / (hip * 0.42), 0, 1),
       side = 1 / (1 + Math.exp(-x / 0.07));
     return [
       [pelvis, 1 - s],
@@ -107,7 +113,9 @@ export const gown = {
     ];
   },
   lap: (y: number, knee: number, hip = knee * 1.85): number =>
-    y > knee ? 0.45 * soft((hip - y) / 0.16) : 0.55 + 0.45 * soft((knee - y) / 0.1),
+    y > knee
+      ? 0.45 * MathUtils.smoothstep((hip - y) / 0.16, 0, 1)
+      : 0.55 + 0.45 * MathUtils.smoothstep((knee - y) / 0.1, 0, 1),
 };
 export const cloak = ({
   y: neck,
@@ -122,7 +130,7 @@ export const cloak = ({
 }): Spot[][] => {
   const top = neck + 0.03 * tall,
     low = 0.94 * tall,
-    levels = Array.from({ length: 24 }, (_, k) => mix(top, low, k / 23));
+    levels = Array.from({ length: 24 }, (_, k) => MathUtils.lerp(top, low, k / 23));
   let last = Array<number>(AROUND).fill(0.07);
   const girths = levels.map((y) => {
     const got = outline(
@@ -135,14 +143,14 @@ export const cloak = ({
   });
   const edge = (a: number): number => {
     const c = Math.cos(a);
-    return tall * (c > 0 ? mix(1.17, 1.12, c * c) : mix(1.17, 0.97, c * c));
+    return tall * (c > 0 ? MathUtils.lerp(1.17, 1.12, c * c) : MathUtils.lerp(1.17, 0.97, c * c));
   };
   const ring = (t: number, more: number): Spot[] =>
     round(AROUND, (a, k) => {
-      const y = mix(edge(a), top, t),
+      const y = MathUtils.lerp(edge(a), top, t),
         s = ((top - y) / (top - low)) * 23,
         i = Math.min(22, Math.floor(s)),
-        r = mix(girths[i][k % AROUND], girths[i + 1][k % AROUND], s - i);
+        r = MathUtils.lerp(girths[i][k % AROUND], girths[i + 1][k % AROUND], s - i);
       return {
         p: way(a)
           .multiplyScalar(r + more)

@@ -1,16 +1,37 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  mix,
+  mx_noise_float,
+  normalGeometry,
+  positionGeometry,
+  positionWorld,
+  smoothstep,
+  step,
+  texture,
+  uniform,
+  uv,
+  varying,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { type Block, maskOf } from "../city/block";
-import { CELL, me, patch, uni } from "../core/core";
+import { CELL, me, uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import { packed } from "../packed/packed";
+import { uSeason } from "../winter/season.ts";
 import { banks } from "../seats/places.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import { children } from "./children";
 import { crewOf, type Hand } from "./crew.ts";
-import { warm } from "../winter/slush";
 import { benches } from "./bench";
 import { type Bench, BENCH, type Fixtures, fixturesIn } from "./fixtures.ts";
-import { DYE, ice } from "./ice";
+import { ice } from "./ice";
 import { type Lantern, lanternsOf } from "./lanterns.ts";
 import {
   apart,
@@ -74,6 +95,127 @@ const paving = async (tile: Block): Promise<(x: number, y: number) => number> =>
     );
   };
 };
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+  const { x, y, z, w } = uSeason.value;
+  self.value.set(x, y, z, w);
+});
+const eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => {
+  self.value.copy(uni.uMe.value);
+});
+const dyeOf = (k: F): V3 =>
+  k
+    .lessThan(0.5)
+    .select(
+      vec3(0.92, 0.42, 0.44),
+      k
+        .lessThan(1.5)
+        .select(
+          vec3(0.96, 0.62, 0.24),
+          k
+            .lessThan(2.5)
+            .select(vec3(0.48, 0.76, 0.52), k.lessThan(3.5).select(vec3(0.36, 0.6, 0.92), vec3(0.74, 0.84, 0.92))),
+        ),
+    ) as unknown as V3;
+const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface => {
+  const fade = uniform(0).onRenderUpdate((_, self) => {
+    self.value = wash.value;
+  });
+  return Object.assign(
+    new Surface("chalk", () => {
+      const cell = varying(attribute<"vec4">("cell", "vec4")) as unknown as V4,
+        fresh = varying(attribute<"vec2">("fresh", "vec2")) as unknown as V2,
+        at = uv() as unknown as V2,
+        local = at.mul(2).sub(1) as unknown as V2,
+        mapAt = cell.xy.add(at.mul(cell.zw)) as unknown as V2,
+        seen = texture(sheet, mapAt) as unknown as V4,
+        mapRgb = seen.rgb as unknown as V3,
+        spot = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+        ink = fresh.y,
+        paint = ink.greaterThan(9.5),
+        pressed = ink.greaterThan(8.5).and(paint.not()),
+        light = ink.greaterThan(2.5).and(ink.lessThan(8.5)),
+        deep = light.select(float(1).sub(local.length()).max(0).pow(2.2), seen.a),
+        cold = smoothstep(0.15, 0.45, season.x) as unknown as F,
+        flick = float(0.9).add(now.time.mul(5).add(fresh.x.mul(40)).sin().mul(0.1)) as unknown as F,
+        noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5) as unknown as F,
+        thawed = smoothstep(
+          0.46,
+          0.66,
+          noise(spot.mul(0.8))
+            .mul(0.36)
+            .add(noise(spot.mul(3.7)).mul(0.16))
+            .add(0.5),
+        ) as unknown as F,
+        far = spot.distance(eye.xy) as unknown as F,
+        laid = paint
+          .select(
+            deep.mul(0.94).mul(mix(float(1), thawed.mul(0.6), cold)),
+            pressed.select(
+              smoothstep(0.03, 0.45, deep).mul(0.9).mul(cold).mul(float(1).sub(fade)),
+              light.select(
+                deep.mul(0.34).mul(now.night).mul(cold).mul(flick),
+                deep
+                  .sub(fade.mul(1.02))
+                  .max(0)
+                  .mul(fresh.x)
+                  .mul(smoothstep(0, 0.12, season.x).oneMinus()),
+              ),
+            ),
+          )
+          .mul(smoothstep(0.35, 0.65, dreamAt(spot)))
+          .mul(smoothstep(FAR * 0.75, FAR, far).oneMinus()) as unknown as F,
+        most = mapRgb.r.max(mapRgb.g).max(mapRgb.b) as unknown as F,
+        least = mapRgb.r.min(mapRgb.g).min(mapRgb.b) as unknown as F,
+        white = step(0.5, ink)
+          .mul(smoothstep(0.15, 0.4, most.sub(least).div(most.max(0.01))).oneMinus())
+          .mul(smoothstep(0.45, 0.7, most)) as unknown as F,
+        chalk = mix(mapRgb, ink.lessThan(1.5).select(vec3(0.17, 0.08, 0.46), vec3(0.86, 0.5, 0.03)), white).mul(
+          0.86,
+        ) as unknown as V3,
+        lain = smoothstep(0.12, 0.6, seen.r).oneMinus() as unknown as F,
+        wall = mix(smoothstep(0.15, 0.9, deep), deep.mul(4).mul(float(1).sub(deep)).add(0.28), lain).min(
+          1,
+        ) as unknown as F,
+        pressedColor = mix(vec3(0.7, 0.76, 0.85), vec3(0.27, 0.35, 0.51), wall) as unknown as V3,
+        painted = mapRgb.mul(mix(float(0.82), float(0.55), cold)) as unknown as V3,
+        pixel = light.select(vec3(0), pressed.select(pressedColor, paint.select(painted, chalk))) as unknown as V3,
+        glow = light.select(
+          vec3(1, 0.56, 0.22)
+            .mul(mix(vec3(1), dyeOf(ink.sub(3)), 0.35))
+            .mul(0.8),
+          vec3(0),
+        ) as unknown as V3;
+      return {
+        look: "piece",
+        pixel,
+        rough: float(0.95),
+        glow,
+        hole: laid as unknown as F,
+        shape: () => {
+          const lifts = attribute<"vec4">("lifts", "vec4") as unknown as V4,
+            uvA = uv() as unknown as V2,
+            lift = mix(mix(lifts.x, lifts.y, uvA.x), mix(lifts.z, lifts.w, uvA.x), uvA.y).add(LIFT);
+          return {
+            at: vec3(positionGeometry.x, lift, positionGeometry.z) as unknown as V3,
+            up: normalGeometry as unknown as V3,
+          };
+        },
+      };
+    }),
+    {
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -6,
+      alphaTest: 0.01,
+    },
+  );
+};
 export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, land: Land) => {
   const [sheet, drawings] = await Promise.all([
     packed(PACKED, true),
@@ -88,28 +230,7 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     lifts = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4),
     fresh = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2);
   quad.setAttribute("cell", cells).setAttribute("lifts", lifts).setAttribute("fresh", fresh);
-  const stuff = patch(
-    new THREE.MeshStandardMaterial({
-      map: sheet,
-      roughness: 0.95,
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -6,
-    }),
-    "chalk",
-    "attribute vec4 cell; attribute vec4 lifts; attribute vec2 fresh; varying vec4 vMark; varying vec2 vLocal;",
-    `vLocal = uv * 2.0 - 1.0; vMapUv = cell.xy + uv * cell.zw; transformed.y = mix(mix(lifts.x, lifts.y, uv.x), mix(lifts.z, lifts.w, uv.x), uv.y) + ${LIFT}; vMark = vec4((instanceMatrix * vec4(position.x, 0.0, position.z, 1.0)).xz * vec2(1.0, -1.0), fresh);`,
-    `varying vec4 vMark; varying vec2 vLocal; uniform float uWash; ${DYE} ${warm}`,
-    {
-      map_fragment: `bool paint = vMark.w > 9.5, pressed = vMark.w > 8.5 && !paint, light = vMark.w > 2.5 && vMark.w < 8.5; float deep = light ? pow(max(0.0, 1.0 - length(vLocal)), 2.2) : diffuseColor.a, cold = smoothstep(0.15, 0.45, uSeason.x), flick = 0.9 + 0.1 * sin(uT * 5.0 + vMark.z * 40.0); float thawed = smoothstep(0.46, 0.66, warmAt(vMark.xy) + (noise2(vMark.xy * 0.8) - 0.5) * 0.36 + (noise2(vMark.xy * 3.7) - 0.5) * 0.16); float laid = (paint ? deep * 0.94 * mix(1.0, 0.6 * thawed, cold) : pressed ? smoothstep(0.03, 0.45, deep) * 0.9 * cold * (1.0 - uWash) : light ? deep * 0.34 * uNight * cold * flick : max(0.0, deep - uWash * 1.02) * vMark.z * (1.0 - smoothstep(0.0, 0.12, uSeason.x))) * smoothstep(0.35, 0.65, dreamAt(vMark.xy)) * (1.0 - smoothstep(${(FAR * 0.75).toFixed(1)}, ${FAR.toFixed(1)}, distance(vMark.xy, uMe.xy))); if (laid < 0.01) discard; float most = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), least = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)), white = step(0.5, vMark.w) * (1.0 - smoothstep(0.15, 0.4, (most - least) / max(most, 0.01))) * smoothstep(0.45, 0.7, most); diffuseColor = vec4(mix(diffuseColor.rgb, vMark.w < 1.5 ? vec3(0.17, 0.08, 0.46) : vec3(0.86, 0.50, 0.03), white) * 0.86, laid); if (pressed) { float lain = 1.0 - smoothstep(0.12, 0.6, texture2D(map, vMapUv).r), wall = mix(smoothstep(0.15, 0.9, deep), 4.0 * deep * (1.0 - deep) + 0.28, lain); diffuseColor.rgb = mix(vec3(0.70, 0.76, 0.85), vec3(0.27, 0.35, 0.51), min(1.0, wall)); } if (paint) diffuseColor.rgb = texture2D(map, vMapUv).rgb * mix(0.82, 0.55, cold); if (light) diffuseColor.rgb = vec3(0.0); ploughed = 1.0;`,
-      emissivemap_fragment:
-        "if (light) totalEmissiveRadiance = vec3(1.0, 0.56, 0.22) * mix(vec3(1.0), dye(vMark.w - 3.0), 0.35) * 0.8;",
-      normal_fragment_maps: `if (pressed) { vec2 dH = -0.05 * vec2(dFdx(deep), dFdy(deep)); vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), r1 = cross(sY, normal), r2 = cross(normal, sX); float det = dot(sX, r1) * faceDirection; normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }`,
-    },
-    { uWash: wash },
-  );
+  const stuff = chalkSurface(sheet, wash);
   const all = new THREE.InstancedMesh(quad, stuff, MOST),
     cups = ice(scene),
     seats = benches(scene),

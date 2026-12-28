@@ -1,12 +1,18 @@
 import * as THREE from "three";
-import { onChip, patch } from "../core/core";
-import { LEAFED } from "../people/clothes";
+import type { Node } from "three/webgpu";
+import { attribute, dot, normalGeometry, positionGeometry, varying, vec2, vec3 } from "three/tsl";
+import { onChip } from "../core/core";
+import { leafAt } from "../people/cloth-stitch.ts";
+import { now } from "../draw/blocks/now.ts";
 import { sendRows } from "../draw/rows";
+import { Surface } from "../draw/blocks/surface.ts";
 
 const MOST = 240,
   STICK = 0.013,
   FOLDS = 12,
   CANADA = new THREE.Color(1, 1, 1);
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
 const cloth = (): THREE.BufferGeometry => {
   const at: number[] = [],
     up: number[] = [],
@@ -42,29 +48,61 @@ const cloth = (): THREE.BufferGeometry => {
     .setAttribute("part", new THREE.Float32BufferAttribute(part, 1))
     .setIndex(index);
 };
+const flagged = (): Surface =>
+  new Surface(
+    "small flags",
+    () => {
+      const part = attribute<"float">("part", "float"),
+        own = attribute<"vec4">("own", "vec4"),
+        dye = attribute<"vec3">("dye", "vec3"),
+        x = positionGeometry.x,
+        y = positionGeometry.y,
+        w = x
+          .mul(7)
+          .sub(now.time.mul(own.z.mul(10).add(6)))
+          .add(own.y),
+        flag = varying(vec3(x, y, part)) as unknown as V3,
+        fold = varying(own.z.mul(w.cos()).mul(3)) as unknown as Node<"float">,
+        ink = varying(dye) as unknown as V3,
+        leaf = leafAt(vec2(flag.x.sub(0.5).mul(47.5), flag.y.sub(0.25).mul(47.5).negate().add(11.5)) as unknown as V2),
+        red1 = flag.x.sub(0.5).abs().greaterThan(0.25).or(leaf),
+        red = vec3(0.56, 0.008, 0.014),
+        white = vec3(0.84, 0.83, 0.8),
+        colour = red1.select(red, white) as unknown as V3,
+        custom = dot(ink, vec3(1, 1, 1)).lessThan(2.99),
+        factor = fold.mul(0.22).add(1),
+        cloth = custom.select(ink, colour).mul(factor),
+        stick = vec3(0.36, 0.21, 0.1),
+        folded = vec3(
+          x,
+          y.sub(x.mul(x).mul(0.1).mul(own.z.oneMinus())).sub(x.mul(w.mul(0.7).sin()).mul(0.02)),
+          own.z.mul(x).mul(w.sin()),
+        ) as unknown as V3,
+        poleY = y.lessThan(0).select(own.x.negate(), y),
+        pole = vec3(x.mul(own.w), poleY, positionGeometry.z.mul(own.w)) as unknown as V3;
+      return {
+        look: "cloth",
+        pixel: part.greaterThan(0.5).select(cloth, stick) as unknown as V3,
+        shape: () => ({
+          at: part.greaterThan(0.5).select(folded, pole) as unknown as V3,
+          up: normalGeometry as unknown as V3,
+        }),
+      };
+    },
+    THREE.DoubleSide,
+  );
 export const flags = async (scene: THREE.Object3D) => {
-  const paint = patch(
-      new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }),
-      "small flags",
-      "attribute float part; attribute vec4 own; varying vec3 vFlag; varying float vFold;",
-      `
-vFlag = vec3(position.xy, part); vFold = 0.0;
-if (part > 0.5) { float x = position.x, w = 7.0 * x - uT * (6.0 + own.z * 10.0) + own.y; transformed.z = own.z * x * sin(w); transformed.y -= 0.10 * x * x * (1.0 - own.z) + 0.02 * x * sin(w * 0.7); vFold = own.z * cos(w) * 3.0; }
-else { transformed.xz *= own.w; if (position.y < 0.0) transformed.y = -own.x; }`,
-      `varying vec3 vFlag; varying float vFold;\n${LEAFED}`,
-      {
-        color_fragment: `if (vFlag.z > 0.5 && vColor.r + vColor.g + vColor.b < 2.99) diffuseColor.rgb = vColor.rgb * (1.0 + 0.22 * vFold); else if (vFlag.z > 0.5) { bool red1 = abs(vFlag.x - 0.5) > 0.25 || leafAt(vec2((vFlag.x - 0.5) * 47.5, 11.5 - (vFlag.y - 0.25) * 47.5)); diffuseColor.rgb = (red1 ? vec3(0.56, 0.008, 0.014) : vec3(0.84, 0.83, 0.80)) * (1.0 + 0.22 * vFold); } else diffuseColor.rgb = vec3(0.36, 0.21, 0.10);`,
-      },
-    ),
+  const paint = flagged(),
     mesh = Object.assign(new THREE.InstancedMesh(cloth(), paint, MOST), {
       frustumCulled: false,
       visible: false,
       receiveShadow: true,
       name: "festival flags",
     }),
-    own = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage);
-  mesh.geometry.setAttribute("own", own);
-  mesh.setColorAt(0, CANADA);
+    own = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage),
+    dye = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  mesh.geometry.setAttribute("own", own).setAttribute("dye", dye);
+  dye.setXYZ(0, CANADA.r, CANADA.g, CANADA.b);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   await onChip()?.compileAsync(mesh, new THREE.PerspectiveCamera());
   scene.add(mesh);
@@ -96,13 +134,13 @@ else { transformed.xz *= own.w; if (position.y < 0.0) transformed.y = -own.x; }`
         mesh.count,
         place.compose(at.set(x, z, -y), turn.setFromEuler(way.set(0, blows, lean)), size.setScalar(long)),
       );
-      mesh.setColorAt(mesh.count, colour);
+      dye.setXYZ(mesh.count, colour.r, colour.g, colour.b);
       own.setXYZW(mesh.count, stick / long, beat, flutter, thick / long);
       mesh.count += 1;
       mesh.visible = true;
       sendRows(mesh.instanceMatrix, mesh.count);
       sendRows(own, mesh.count);
-      if (mesh.instanceColor) sendRows(mesh.instanceColor, mesh.count);
+      sendRows(dye, mesh.count);
     },
   };
 };

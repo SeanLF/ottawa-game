@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { hash } from "../green/chance";
+import { hash } from "../core/chance.ts";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import type { Post } from "../core/room";
 import { boxOf } from "../rinks/ice";

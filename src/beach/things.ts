@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshStandardNodeMaterial } from "three/webgpu";
 import { fwidth, fract, mix, positionGeometry, smoothstep, vec2, varying } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox, join } from "../draw/shape.ts";
 
 const WHITE = "#f0ebe0",
   TIMBER = "#b08a5a",
@@ -33,7 +33,13 @@ const box = (
   tone: string,
   lean = 0,
   roll = 0,
-): THREE.BufferGeometry => dyed(new THREE.BoxGeometry(w, h, d).rotateX(lean).rotateZ(roll).translate(x, y, z), tone);
+): THREE.BufferGeometry =>
+  dyed(
+    shapeBox([w, h, d], { turn: [lean, 0, 0] })
+      .rotateZ(roll)
+      .translate(x, y, z),
+    tone,
+  );
 const beam = (
   a: [number, number, number],
   b: [number, number, number],
@@ -51,11 +57,7 @@ const beam = (
     tone,
   );
 };
-const one = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => {
-  const g = mergeGeometries(parts);
-  if (!g) throw new Error("beach parts do not fit together");
-  return g;
-};
+const one = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => join(parts);
 const panels = (odd: 0 | 1, tone: string): THREE.BufferGeometry[] =>
   Array.from({ length: PANELS / 2 }, (_, k) => {
     const a = ((k * 2 + odd) / PANELS) * 2 * Math.PI,

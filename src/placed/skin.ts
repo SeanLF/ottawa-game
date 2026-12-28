@@ -1,4 +1,5 @@
 import { TODAY } from "../cities/city";
+import { family, identified } from "../contracts/material-looks.ts";
 import type { Node } from "three/webgpu";
 import * as THREE from "three";
 import {
@@ -40,7 +41,7 @@ const clothP = (k: F): V3 =>
     ) as unknown as V3;
 export const skin = (world: World) =>
   new Surface(
-    `placed ${world}`,
+    identified(family("placed", world)),
     () => {
       const ink = attribute<"vec4">("color", "vec4") as V4,
         p = positionGeometry,

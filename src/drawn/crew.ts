@@ -1,3 +1,4 @@
+import { fraction } from "../core/chance.ts";
 import { apart, boxOf, type Drawing, type Group, type Mark, type Paving } from "./places.ts";
 
 export interface Hand {
@@ -13,7 +14,7 @@ const REACH = 0.2,
   BUSY = 0.55;
 export const crewOf = ({ x, y, rank, marks }: Group, drawings: readonly Drawing[], { stone, free }: Paving): Hand[] => {
   if (rank > BUSY) return [];
-  const luck = (k: number) => (rank * 7919 * (k + 1)) % 1,
+  const luck = (k: number) => fraction(rank * 7919, k + 1),
     boxes = marks.map((m) => boxOf(m, drawings)),
     out: Hand[] = [],
     sort = (m: Mark) => drawings[m.which].sort,

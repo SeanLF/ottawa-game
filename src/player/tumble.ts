@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Thrown } from "../physics/fallen.ts";
 
 export interface Tumble {
@@ -46,12 +47,8 @@ export const tumbles = (f: Tumble, air: boolean, dt: number): boolean => {
   }
   return f.ground === null || f.t < f.ground + f.lies + f.rises;
 };
-const smooth = (k: number): number => {
-  const c = Math.min(1, Math.max(0, k));
-  return c * c * (3 - 2 * c);
-};
-export const flat = (f: Tumble | null): number => (f ? smooth(f.t / DOWN) * (1 - gets(f)) : 0);
+export const flat = (f: Tumble | null): number => (f ? MathUtils.smoothstep(f.t / DOWN, 0, 1) * (1 - gets(f)) : 0);
 export const gets = (f: Tumble | null): number => {
   const age = since(f);
-  return f && age !== null ? smooth(age / f.rises) : 0;
+  return f && age !== null ? MathUtils.smoothstep(age / f.rises, 0, 1) : 0;
 };

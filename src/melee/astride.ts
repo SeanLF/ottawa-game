@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../people/pose.ts";
 
@@ -11,8 +12,7 @@ const UP = new Vector3(0, 1, 0),
   SWINGS = 0.6,
   MOST = 0.95,
   GLANCE = 0.9;
-const clamp = (v: number, most: number): number => Math.max(-most, Math.min(most, v)),
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const astride = ({ bones, above, rest: flat }: Frame) => {
   const n = bones.length,
     of = (name: string): number => bones.indexOf(name),
@@ -57,8 +57,12 @@ export const astride = ({ bones, above, rest: flat }: Frame) => {
     hand.copy(turns[wrist]);
     row(chest, own);
     const aside = wrap(Math.atan2(look.x, look.z) - heading(turns[chest])),
-      twist = clamp(clamp(aside, LEANS) + clamp(heading(q.setFromRotationMatrix(own)), 1) * SWINGS, MOST),
-      glance = clamp(aside - twist, GLANCE);
+      twist = MathUtils.clamp(
+        MathUtils.clamp(aside, -LEANS, LEANS) + MathUtils.clamp(heading(q.setFromRotationMatrix(own)), -1, 1) * SWINGS,
+        -MOST,
+        MOST,
+      ),
+      glance = MathUtils.clamp(aside - twist, -GLANCE, GLANCE);
     for (let k = 0; k < n; k += 1)
       if (!stays[k]) {
         const share = chain.includes(k) ? (chain.indexOf(k) + 1) / chain.length : 1;

@@ -1,9 +1,18 @@
 import * as THREE from "three";
+import { family, type Variant } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 
-const named = (name: string, seen: boolean): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ name, side: THREE.DoubleSide, transparent: seen, depthWrite: !seen });
+const skin = (part: Variant<"fountain">, seen: boolean): THREE.MeshStandardMaterial =>
+  named(
+    family("fountain", part),
+    new THREE.MeshStandardMaterial({
+      side: THREE.DoubleSide,
+      transparent: seen,
+      depthWrite: !seen,
+    }),
+  );
 
 export const SKINNED: Record<string, THREE.Material | THREE.Material[]> = {
-  fountain_bowl: named("fountain stone", false),
-  fountain_water: [named("fountain water", true), named("fountain falls", true)],
+  fountain_bowl: skin("stone", false),
+  fountain_water: [skin("water", true), skin("falls", true)],
 };

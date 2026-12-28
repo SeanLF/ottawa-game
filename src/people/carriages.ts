@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { chanceMod } from "../core/chance.ts";
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from "three";
 import { writer } from "../../tools/models/glb.ts";
@@ -214,7 +215,7 @@ const KINDS = {
         b.box(0.05, 0.11, 3.32, "#ffffff", s * 0.765, 0.99, 0.8, PAINT);
         for (const z of [-0.6, 0.55, 1.6]) b.box(0.06, 0.62, 0.07, PLANK, s * 0.735, 1.32, z);
       }
-      const jog = (k) => ((Math.sin(k * 12.9898) * 43758.5453) % 1) * 0.12;
+      const jog = (k) => chanceMod(k) * 0.12;
       if (b.fine)
         for (let y = 0; y < 5; y += 1)
           for (let k = 0; k < 5; k += 1)

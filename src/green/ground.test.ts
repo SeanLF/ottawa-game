@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drawnAt, lean, seat, steep } from "./ground.ts";
@@ -7,7 +8,6 @@ const n = 65,
     n,
     ground: Float32Array.from({ length: n * n }, (_, k) => f((k % n) * 2, Math.floor(k / n) * 2)),
   });
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 
 test("height is read from the triangle that is drawn, not from a smooth surface", () => {
   const twist = grid((x, y) => (x === 2 && y === 2 ? 4 : 0));
@@ -26,7 +26,7 @@ test("on an even slope a plant leans with the ground and does not sink", () => {
   );
 });
 test("on rough ground no edge of a plant hangs in the air", () => {
-  const r = lots(7),
+  const r = dice(7),
     rough = grid(() => r() * 3);
   for (let k = 0; k < 2000; k += 1) {
     const u = 4 + r() * 120,
@@ -48,7 +48,7 @@ test("ground over 35 degrees is too steep", () => {
   assert.equal(steep({ z: 0, gx: 0.6, gy: 0.4 }), true);
 });
 test("turn and lean survive one 32 bit float", () => {
-  const r = lots(3);
+  const r = dice(3);
   for (let k = 0; k < 2000; k += 1) {
     const turn = (r() - 0.5) * 12,
       gx = r() * 2 - 1,

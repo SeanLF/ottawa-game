@@ -1,24 +1,33 @@
-// @ts-nocheck
+import { diceWide } from "../core/chance.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { RAFT } from "./timber.ts";
-import { within } from "../design/polygon.ts";
+import { type Point, type Rings, within } from "../design/polygon.ts";
 
-const pieces = JSON.parse(readFileSync(`${process.argv[2]}/cache/water7.json`, "utf8")).pieces.map(([wkt, z]) => ({
+interface Shape {
+  z: number;
+  areas: Rings;
+}
+interface Lines {
+  flow: Point[];
+  astray: number;
+  booms: { ring: Point[]; full: number }[];
+  rafts: { at: Point; turn: number; cribs: [number, number] }[];
+}
+const loaded = JSON.parse(readFileSync(`${process.argv[2]}/cache/water7.json`, "utf8")) as {
+  pieces: [string, number][];
+};
+const pieces: Shape[] = loaded.pieces.map(([wkt, z]) => ({
   z,
   areas: [...wkt.matchAll(/\(([^()]+)\)/g)].map(([, ring]) =>
-    ring.split(",").map((p) => p.trim().split(" ").map(Number)),
+    ring.split(",").map((p) => p.trim().split(" ").map(Number) as Point),
   ),
 }));
 const river = pieces.filter(({ z }) => z && Math.abs(z - 41.55) < 0.02),
-  level = (x, y) => river.find(({ areas }) => within(areas, x, y))?.z;
-let seed = 1893;
-const roll = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-  },
-  tidy = (n) => Math.round(n * 10) / 10;
-const LINES = JSON.parse(readFileSync(new URL("./drift-lines.json", import.meta.url), "utf8"));
-const flowAt = (x, y) => {
+  level = (x: number, y: number): number | undefined => river.find(({ areas }) => within(areas, x, y))?.z;
+const roll = diceWide(1893),
+  tidy = (n: number): number => Math.round(n * 10) / 10;
+const LINES: Lines = JSON.parse(readFileSync(new URL("./drift-lines.json", import.meta.url), "utf8"));
+const flowAt = (x: number, y: number): number => {
   let best = 0,
     far = Infinity;
   LINES.flow.slice(1).forEach(([bx, by], k) => {
@@ -31,9 +40,9 @@ const flowAt = (x, y) => {
   });
   return best;
 };
-const wet = (x, y, way, half) =>
+const wet = (x: number, y: number, way: number, half: number): boolean =>
   [-1, -0.4, 0.4, 1].every((q) => level(x + Math.cos(way) * half * q, y + Math.sin(way) * half * q));
-const lone = (x, y, loose) => {
+const lone = (x: number, y: number, loose: number): (number | undefined)[] => {
   const way = flowAt(x, y) + (roll() + roll() - 1) * loose,
     long = 4.6 + roll() * 2.8;
   return wet(x, y, way, long / 2 + 0.6)
@@ -47,11 +56,11 @@ const lone = (x, y, loose) => {
       ]
     : [];
 };
-const booms = [],
-  logs = [];
+const booms: number[][] = [],
+  logs: (number | undefined)[][] = [];
 for (const { ring, full } of LINES.booms) {
-  const chain = [],
-    held = [],
+  const chain: number[] = [],
+    held: (number | undefined)[] = [],
     path = [...ring, ring[0]];
   let rest = 0;
   path.slice(1).forEach(([bx, by], k) => {
@@ -78,7 +87,7 @@ for (const { ring, full } of LINES.booms) {
   booms.push(chain);
   logs.push(held);
 }
-const away = [];
+const away: (number | undefined)[] = [];
 LINES.flow.slice(1).forEach(([bx, by], k) => {
   const [ax, ay] = LINES.flow[k],
     l = Math.hypot(bx - ax, by - ay);

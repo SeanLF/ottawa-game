@@ -501,6 +501,13 @@ def others():
         m = models[r["model"]]
         wide, _, deep = r["size"] if isinstance(r["size"], list) else [r["size"]] * 3
         city = {"both": 0, "today": 1, "solarpunk": 2}[r["world"]]
+        if "solid" in m:
+            c, s = math.cos(r["turn"]), math.sin(r["turn"])
+            out.extend(
+                (r["x"] + c * a * deep - s * b * wide, r["y"] + s * a * deep + c * b * wide, q * max(wide, deep), city)
+                for a, b, q in m["solid"]
+            )
+            continue
         if m.get("wide"):
             out.append((r["x"], r["y"], m["wide"] * max(wide, deep), city))
             continue

@@ -1,4 +1,4 @@
-import { roll } from "../houses/learn.ts";
+import { chance } from "../core/chance.ts";
 import { fencesIn, haycocks, stumpsIn, type Tree, treeOf } from "./country.ts";
 import type { Spot } from "../houses/outline.ts";
 import type { Lot } from "./lots.ts";
@@ -64,19 +64,19 @@ const yard = ({ lot, stands: [house, shed] }: Held): Thing[] => {
     [u1] = along(house.b),
     mid = (u0 + u1) / 2,
     back = v0 + house.deep,
-    left = shed ? along(shed.a)[0] < l / 2 : roll(seed, 40) < 0.5;
-  const face = roll(seed, 41),
+    left = shed ? along(shed.a)[0] < l / 2 : chance(seed, 40) < 0.5;
+  const face = chance(seed, 41),
     front = face < set.front.pickets ? "pickets" : face < set.front.boards ? "boards" : null,
     gate = set.front.gate / 2;
   if (front)
     out.push(...fence(front, at(0, 0), at(mid - gate, 0), seed), ...fence(front, at(mid + gate, 0), at(l, 0), seed));
   for (const u of [0, l]) {
     const line = edge(at(u, end / 2)),
-      kind = roll(line, 1),
+      kind = chance(line, 1),
       shape = kind < set.side.boards ? "boards" : kind < set.side.rails ? "rails" : null;
-    if (shape) out.push(...fence(shape, at(u, roll(line, 2) < 0.5 ? 0 : 6), at(u, end), line));
+    if (shape) out.push(...fence(shape, at(u, chance(line, 2) < 0.5 ? 0 : 6), at(u, end), line));
   }
-  if (roll(seed, 42) < set.back.boards) {
+  if (chance(seed, 42) < set.back.boards) {
     const open = left ? l - 1.9 : 1.9,
       half = set.back.gate / 2;
     out.push(
@@ -84,22 +84,22 @@ const yard = ({ lot, stands: [house, shed] }: Held): Thing[] => {
       ...fence("boards", at(open + half, end), at(l, end), seed),
     );
   }
-  if (roll(seed, 43) < set.wood.share) {
-    const long = between(set.wood.long, roll(seed, 44)),
+  if (chance(seed, 43) < set.wood.share) {
+    const long = between(set.wood.long, chance(seed, 44)),
       u = left ? l - 0.7 : 0.7,
-      v = back + 1 + 3 * roll(seed, 45);
+      v = back + 1 + 3 * chance(seed, 45);
     if (v + long < end - 2.5)
       out.push({
         shape: "wood",
         a: at(u, v),
         b: at(u, v + long),
-        tall: between(set.wood.tall, roll(seed, 46)),
+        tall: between(set.wood.tall, chance(seed, 46)),
         deep: set.wood.deep,
         seed,
       });
   }
-  if (roll(seed, 47) < set.beds.share) {
-    const long = between(set.beds.long, roll(seed, 48)),
+  if (chance(seed, 47) < set.beds.share) {
+    const long = between(set.beds.long, chance(seed, 48)),
       u = left ? l - 2.4 - long : 2.4,
       from = back + 2.4,
       n = Math.min(set.beds.most, Math.floor((end - (shed ? shed.deep + 1.8 : 1.5) - from) / set.beds.apart));
@@ -113,19 +113,22 @@ const yard = ({ lot, stands: [house, shed] }: Held): Thing[] => {
         seed: seed + k,
       });
   }
-  if (roll(seed, 49) < set.path.share)
+  if (chance(seed, 49) < set.path.share)
     out.push({ shape: "path", a: at(mid, -0.5), b: at(mid, v0 - 0.1), tall: 1, deep: set.path.wide, seed });
-  if (roll(seed, 50) < set.barrel.share)
+  if (chance(seed, 50) < set.barrel.share)
     out.push(round("barrel", at(left ? u1 + 0.42 : u0 - 0.42, back - 0.9), set.barrel.r, set.barrel.tall, seed));
   return out;
 };
 export const shade = ({ lot, stands }: Held): Tree[] => {
   const { seed, deep } = lot,
     { l, at } = frame(lot);
-  if (lot.use !== "home" || !stands.length || roll(seed, 51) > set.tree.share) return [];
-  const [x, y] = at(l * (0.3 + 0.4 * roll(seed, 52)), roll(seed, 53) < 0.25 ? 1.4 : deep - 4 - 3 * roll(seed, 54)),
-    name = set.tree.kinds[Math.floor(roll(seed, 55) * set.tree.kinds.length)];
-  return stands.some((p) => on(p, x, y, -1.6)) ? [] : [treeOf(name, x, y, between(set.tree.high, roll(seed, 56)))];
+  if (lot.use !== "home" || !stands.length || chance(seed, 51) > set.tree.share) return [];
+  const [x, y] = at(
+      l * (0.3 + 0.4 * chance(seed, 52)),
+      chance(seed, 53) < 0.25 ? 1.4 : deep - 4 - 3 * chance(seed, 54),
+    ),
+    name = set.tree.kinds[Math.floor(chance(seed, 55) * set.tree.kinds.length)];
+  return stands.some((p) => on(p, x, y, -1.6)) ? [] : [treeOf(name, x, y, between(set.tree.high, chance(seed, 56)))];
 };
 export const yardsOf = (
   held: readonly Held[],
@@ -153,12 +156,12 @@ export const yardsOf = (
     for (const [ax, ay, bx, by] of fencesIn(i, j))
       all.push({ shape: "rails", a: [ax, ay], b: [bx, by], tall: set.tall.rails, deep: 1, seed: ax + by });
     for (const p of haycocks(i, j)) {
-      const s = roll(p[0], p[1]);
+      const s = chance(p[0], p[1]);
       all.push(round("cock", p, set.cock.r * (0.85 + 0.3 * s), set.cock.tall * (0.88 + 0.24 * s), s * 97));
     }
     for (const p of stumpsIn(i, j)) {
-      const s = roll(p[0], p[1]);
-      all.push(round("stump", p, between(set.stump.r, s), between(set.stump.tall, roll(p[1], p[0])), s * 97));
+      const s = chance(p[0], p[1]);
+      all.push(round("stump", p, between(set.stump.r, s), between(set.stump.tall, chance(p[1], p[0])), s * 97));
     }
   }
   return all.filter(({ shape, a, b }) => {

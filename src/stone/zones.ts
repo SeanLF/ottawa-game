@@ -38,8 +38,6 @@ export const within = (ring: readonly (readonly [number, number])[], x: number, 
   });
   return inside ? best : -best;
 };
-export const base = kindOf(book.base),
-  turn = (book.turn * Math.PI) / 180;
 const near = (x0: number, y0: number, wide: number) =>
   book.zones.filter((q) => {
     const [a, b, c, d] = boxes.get(q)!;

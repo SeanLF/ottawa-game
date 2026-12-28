@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actOf, lean, type Motion, pedal, pickOther, start, steer, travel } from "./motion.ts";
+import { actOf, lean, type Motion, pedal, pickOther, pitch, start, steer, sway, travel } from "./motion.ts";
 
 const run = (m: Motion, seconds: number, step: (m: Motion) => Motion): Motion => {
   let now = m;
@@ -34,6 +34,16 @@ test("in a left bend of 10 m the wheel turns left and a bike leans in as physics
 });
 test("a heading that wraps round is no sharp bend", () => {
   near(run({ ...start(Math.PI - 0.001, 0) }, 1, (m) => travel(m, -Math.PI + 0.001, 5, 0, 1 / 60)).bend, 0, 0.01);
+});
+test("lean, sway and dip stop at their limits on both sides", () => {
+  const fast = { ...start(0, 0), bend: 100, dip: 100 },
+    back = { ...start(0, 0), bend: -100, dip: -100 };
+  assert.equal(lean(fast, 100), 0.42);
+  assert.equal(lean(back, 100), -0.42);
+  assert.equal(sway(fast, 100), -0.045);
+  assert.equal(sway(back, 100), 0.045);
+  assert.equal(pitch(fast), 0.022);
+  assert.equal(pitch(back), -0.022);
 });
 test("legs rest while braking, then a foot goes down, and comes up before the pedals turn", () => {
   const rolling = pedal({ ...start(0, 0.2) }, 5, -2, 5, 3.5, 1 / 60);

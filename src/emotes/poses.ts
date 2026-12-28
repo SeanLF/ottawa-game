@@ -1,4 +1,4 @@
-import { CubicInterpolant, Quaternion, Vector3 } from "three";
+import { CubicInterpolant, MathUtils, Quaternion, Vector3 } from "three";
 import frame from "../people/bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "../people/pose.ts";
 import { acts } from "./answer.ts";
@@ -21,10 +21,7 @@ const RAD = Math.PI / 180,
   v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
 const about = (axis: Vector3, a: number): Quaternion => new Quaternion().setFromAxisAngle(axis, a),
   facing = (yaw: number, nod: number): Quaternion => about(UP, yaw * RAD).multiply(about(LEFT, nod * RAD));
-const ease = (a: number, b: number, u: number): number => {
-    const t = Math.max(0, Math.min(1, (u - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  },
+const ease = (a: number, b: number, u: number): number => MathUtils.smoothstep(u, a, b),
   bump = (a: number, b: number, u: number): number =>
     Math.sin(Math.PI * Math.max(0, Math.min(1, (u - a) / (b - a)))) ** 2;
 interface Hand {

@@ -16,7 +16,7 @@ export interface GableSpec {
 export interface Coat {
   plain: string;
   trim: number[];
-  tone: number[];
+  tone?: number[];
   roof: [Look, number[]];
 }
 export const gable = (

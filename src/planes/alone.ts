@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import { GRAVE } from "../taking/grave.ts";
 import raw from "./open.json" with { type: "json" };
@@ -31,8 +32,7 @@ const HILL = { x: -200, y: 400 },
   TRIES = 14,
   LONGEST = 420,
   G = 9.81;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
+const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const hallowed = ({ x, y }: { x: number; y: number }, far = KEEPS): boolean =>
   Math.hypot(x - HILL.x, y - HILL.y) < far || Math.hypot(x - GRAVE.x, y - GRAVE.y) < far;
 export const onward = (a: Alone, dt: number): Alone => {
@@ -44,11 +44,12 @@ export const onward = (a: Alone, dt: number): Alone => {
   const dives = a.dives || (Math.abs(off) < 0.1 && far < high / Math.tan(STEEP) + a.v),
     most = hallowed(a, BESIDE) ? SHARP : TURN,
     tight = far < (2.3 * a.v * Math.abs(Math.sin(off))) / most,
-    turn = tight && !hallowed(a, BESIDE) ? 0 : clamp(off * 0.9, -most, most),
-    v = a.v + clamp(SLOW - a.v, -14 * dt, 5 * dt),
+    turn = tight && !hallowed(a, BESIDE) ? 0 : MathUtils.clamp(off * 0.9, -most, most),
+    v = a.v + MathUtils.clamp(SLOW - a.v, -14 * dt, 5 * dt),
     pitch =
       a.pitch +
-      ((dives ? -Math.atan2(high, Math.max(1, far)) : clamp((gz + LOFTY - a.z) * 0.004, -0.14, CLIMBS)) - a.pitch) *
+      ((dives ? -Math.atan2(high, Math.max(1, far)) : MathUtils.clamp((gz + LOFTY - a.z) * 0.004, -0.14, CLIMBS)) -
+        a.pitch) *
         share(dives ? 2.2 : 1),
     flat = v * Math.cos(pitch) * dt;
   return {

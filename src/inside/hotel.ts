@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
@@ -495,9 +496,12 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
       for (let j = 0; j < 6; j += 1) {
         const v = 0.12 + j * 0.13,
           w = v + 0.075,
-          mix = (a: number, b: number, s: number): number => a + (b - a) * s,
           row = (s: number, u: number, off: number): Spot =>
-            p(e * u * 0.29, mix(mix(0.4, 0.54, s), mix(0.34, 0.48, s), u) + off, mix(0.68, 1.03, s));
+            p(
+              e * u * 0.29,
+              MathUtils.lerp(MathUtils.lerp(0.4, 0.54, s), MathUtils.lerp(0.34, 0.48, s), u) + off,
+              MathUtils.lerp(0.68, 1.03, s),
+            );
         for (const off of [-0.004, 0.004])
           kit.paint.quad(
             [row(v, 0.12, off), row(v, 0.9, off), row(w, 0.9, off), row(w, 0.12, off)],

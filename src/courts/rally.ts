@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Point } from "./marks.ts";
 
 export type Three = [u: number, v: number, h: number];
@@ -82,10 +83,6 @@ const G = 9.81,
   CYCLE = 1.2,
   STEPS = 12,
   NEUTRAL = 0.18;
-const ease = (t: number) => {
-  const u = Math.max(0, Math.min(1, t));
-  return u * u * (3 - 2 * u);
-};
 const between = ([a, b]: number[], chance: () => number) => a + (b - a) * chance();
 export const placeOf = ({ from, to, at, go, roll }: Arc, t: number): Three => {
   const s = Math.max(0, Math.min(to - from, t - from)),
@@ -201,7 +198,7 @@ export const stanceOf = (player: Player, t: number): Stance => {
     return { at: add(leg.a, pathOf(player, leg.act, k)), act: leg.act, k };
   }
   if (leg.act === "step") {
-    const s = ease(u),
+    const s = MathUtils.smoothstep(u, 0, 1),
       left = (leg.b[1] - leg.a[1]) * -player.side >= 0,
       far = gap(leg.a, leg.b),
       many = Math.max(1, Math.round(far / CYCLE));

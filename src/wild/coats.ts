@@ -1,3 +1,5 @@
+import { MathUtils } from "three";
+import { grain } from "../core/chance.ts";
 import list from "./coats.json" with { type: "json" };
 import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 
@@ -13,16 +15,12 @@ interface Spot {
 export const hex = (v: string): Rgb =>
   [0, 2, 4].map((k) => Number.parseInt(v.slice(k, k + 2), 16) / 255) as unknown as Rgb;
 export const mix = (a: Rgb, b: Rgb, t: number): Rgb => {
-  const k = Math.max(0, Math.min(1, t));
-  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const k = MathUtils.clamp(t, 0, 1);
+  return [MathUtils.lerp(a[0], b[0], k), MathUtils.lerp(a[1], b[1], k), MathUtils.lerp(a[2], b[2], k)];
 };
 export const soft = (a: number, b: number, v: number): number => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
-};
-const hash = (x: number, y: number): number => {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return s - Math.floor(s);
 };
 export const noise = (x: number, y: number): number => {
   const i = Math.floor(x),
@@ -30,7 +28,7 @@ export const noise = (x: number, y: number): number => {
     u = soft(0, 1, x - i),
     v = soft(0, 1, y - j);
   return (
-    (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
+    (grain(i, j) * (1 - u) + grain(i + 1, j) * u) * (1 - v) + (grain(i, j + 1) * (1 - u) + grain(i + 1, j + 1) * u) * v
   );
 };
 const feathers = (
@@ -50,7 +48,7 @@ const feathers = (
         edge = Math.hypot(Math.max(0, dx + 0.25) / 1.05, dy);
       if (edge < 1 && r > top) {
         top = r;
-        best = { rim: soft(0.72, 0.97, edge), own: hash(r, c), shaft: Math.abs(dy) };
+        best = { rim: soft(0.72, 0.97, edge), own: grain(r, c), shaft: Math.abs(dy) };
       }
     }
   return best;

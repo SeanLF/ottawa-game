@@ -1,5 +1,6 @@
+import { chance } from "../core/chance.ts";
 import type { Spot } from "../houses/outline.ts";
-import { roll, shifted } from "../houses/learn.ts";
+import { shifted } from "../houses/learn.ts";
 import { type Row, rows, type Unit } from "../houses/shape.ts";
 import lasting from "./lasting.json" with { type: "json" };
 import stock from "./stock.json" with { type: "json" };
@@ -82,11 +83,11 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
   const wide = Math.hypot(b[0] - a[0], b[1] - a[1]),
     model = byMany(models[use], like),
     [face] = model.row.faces,
-    tone = shifted(one(model.tones, roll(seed, 22)), 0.92 + 0.16 * roll(seed, 23), 0.06 * (roll(seed, 24) - 0.5)),
+    tone = shifted(one(model.tones, chance(seed, 22)), 0.92 + 0.16 * chance(seed, 23), 0.06 * (chance(seed, 24) - 0.5)),
     [least, most] = model.floors,
-    storeys = least + Math.round(roll(seed, 25) * (most - least));
-  const board = one(stock.boards, roll(seed, 26)),
-    paint = one(stock.boards.slice(0, 3).concat("#5a3a22", "#6f6a58"), roll(seed, 27)),
+    storeys = least + Math.round(chance(seed, 25) * (most - least));
+  const board = one(stock.boards, chance(seed, 26)),
+    paint = one(stock.boards.slice(0, 3).concat("#5a3a22", "#6f6a58"), chance(seed, 27)),
     steep = model.row.roof,
     tall =
       steep.form === "flat"
@@ -94,8 +95,8 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
         : use === "tower"
           ? steep.tall
           : Math.min(steep.tall, (steep.form === "gable" && steep.ridge === "across" ? wide : deep) * 0.55),
-    first = face.ground.tall + 0.25 * (roll(seed, 28) - 0.5),
-    top = first + storeys * model.each + face.top + (face.cornice?.tall ?? 0) * 0.6 + tall + 0.35 * roll(seed, 29);
+    first = face.ground.tall + 0.25 * (chance(seed, 28) - 0.5),
+    top = first + storeys * model.each + face.top + (face.cornice?.tall ?? 0) * 0.6 + tall + 0.35 * chance(seed, 29);
   const front = {
     ...face,
     aged: true,
@@ -104,8 +105,8 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
       ...face.ground,
       tall: first,
       ...(use === "shop"
-        ? { units: fronts(wide, paint, roll(seed, 30)), sign: board }
-        : { units: roll(seed, 31) < 0.5 ? face.ground.units : [...face.ground.units].reverse() }),
+        ? { units: fronts(wide, paint, chance(seed, 30)), sign: board }
+        : { units: chance(seed, 31) < 0.5 ? face.ground.units : [...face.ground.units].reverse() }),
     },
     floors: storeys ? [{ ...face.floors[0], n: storeys }] : [],
     porch: wide > 5 && wide < 12 ? face.porch : undefined,
@@ -114,7 +115,7 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
   const row: Row = {
     ...model.row,
     faces: [front],
-    roof: { ...steep, tall, tone: shifted(steep.tone, 0.85 + 0.3 * roll(seed, 32), 0) },
+    roof: { ...steep, tall, tone: shifted(steep.tone, 0.85 + 0.3 * chance(seed, 32), 0) },
     pictures: [{ on: 0, file: "", credit: "", line: [a[0], a[1], b[0], b[1]] }],
   };
   const high = top + (steep.form === "gable" ? 0.7 : 1.1),
@@ -123,14 +124,14 @@ export const houseOf = ({ a, b, deep, use, seed, like }: Plot): { row: Row; top:
       (_, k): Stack =>
         steep.form === "gable" && steep.ridge === "across"
           ? [wide * 0.5 + 0.9, deep * 0.62, high]
-          : [k ? wide - 0.6 : 0.6, deep * (0.42 + 0.16 * roll(seed, 33 + k)), high],
+          : [k ? wide - 0.6 : 0.6, deep * (0.42 + 0.16 * chance(seed, 33 + k)), high],
     );
   return { row, top, stacks };
 };
 export const shopOf = (seed: number): { name: string; sort: string } => {
-  const who = one(stock.names.of, roll(seed, 42)),
-    { what, sort } = one(boards, roll(seed, 41));
-  return { name: roll(seed, 44) < 0.7 ? `${who}  ${what}` : what, sort };
+  const who = one(stock.names.of, chance(seed, 42)),
+    { what, sort } = one(boards, chance(seed, 41));
+  return { name: chance(seed, 44) < 0.7 ? `${who}  ${what}` : what, sort };
 };
 export const wallsOf = ({ a, b, deep }: Plot): [Spot, Spot][] => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),

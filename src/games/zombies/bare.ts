@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { Box3, Matrix4, Vector3 } from "three";
 import { writer } from "../../../tools/models/glb.ts";
@@ -6,25 +5,39 @@ import { bodyOf, keptOf, PEOPLE } from "../../people/body.ts";
 import { io } from "../../people/source.ts";
 import { armed } from "./grip.ts";
 
-export const bare = async (person, holds, out, name) => {
+interface SkinPart {
+  slot: string;
+  v: number[][];
+  n: number[][];
+  uv: number[][];
+  t: number[][];
+  bones: number[][];
+  weights: number[][];
+}
+export const bare = async (
+  person: string,
+  holds: Parameters<typeof armed>[1],
+  out: string,
+  name: string,
+): Promise<void> => {
   const body = bodyOf(person),
-    of = (n) => body.names.indexOf(n),
+    of = (n: string): number => body.names.indexOf(n),
     { moved } = armed(body, holds),
     kept = keptOf(body.names).map(of),
     names = kept.map((b) => body.names[b]);
-  const { parts } = JSON.parse(readFileSync(`${PEOPLE}/bound/${person}.json`, "utf8")),
-    skin = parts.find((p) => p.slot.endsWith("_body")),
+  const { parts }: { parts: SkinPart[] } = JSON.parse(readFileSync(`${PEOPLE}/bound/${person}.json`, "utf8")),
+    skin = parts.find((p) => p.slot.endsWith("_body"))!,
     FINGER = /^(thumb|index|middle|ring|pinky)/,
     LIMB = /^(upperarm|lowerarm|hand)/,
     limbs = names.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])),
-    spots = new Map(),
-    at = [],
-    up = [],
-    uv = [],
-    joints = [],
-    shares = [],
-    index = [];
-  const homes = body.names.map((n, b) => {
+    spots = new Map<number, number>(),
+    at: number[] = [],
+    up: number[] = [],
+    uv: number[] = [],
+    joints: number[] = [],
+    shares: number[] = [],
+    index: number[] = [];
+  const homes: ({ bone: number; bent: Matrix4 } | null)[] = body.names.map((n, b) => {
       const s = n.at(-1),
         hand = of(`hand_${s}`);
       if (FINGER.test(n))
@@ -33,7 +46,7 @@ export const bare = async (person, holds, out, name) => {
       while (own >= 0 && !limbs.includes(kept.indexOf(own))) own = body.parents[own];
       return own < 0 ? null : { bone: limbs.indexOf(kept.indexOf(own)), bent: new Matrix4() };
     }),
-    share = (k) =>
+    share = (k: number): number =>
       skin.bones[k].reduce(
         (a, b, q) => a + (FINGER.test(body.names[b]) || LIMB.test(body.names[b]) ? skin.weights[k][q] : 0),
         0,
@@ -70,7 +83,7 @@ export const bare = async (person, holds, out, name) => {
           shares.push(best[q] ? best[q][1] / all : 0);
         }
       }
-      index.push(spots.get(k));
+      index.push(spots.get(k)!);
     }
   }
   console.log(

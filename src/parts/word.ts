@@ -30,5 +30,5 @@ export const word = (text: string, high: number) => {
     faces.push(...ShapeUtils.triangulateShape(clean[0], clean.slice(1)).map((f) => f.map((q) => q + o)));
   }
   const mid = (Math.min(...points.map((p) => p[0])) + Math.max(...points.map((p) => p[0]))) / 2;
-  return { points: points.map(([u, v]) => [u - mid, v]), faces, sides };
+  return { points: points.map(([u, v]): [number, number] => [u - mid, v]), faces, sides };
 };

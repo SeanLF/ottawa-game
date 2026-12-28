@@ -1,4 +1,5 @@
 import type { Sign } from "../buildings/signs";
+import { hashText } from "../core/chance.ts";
 import { draws } from "./busy.ts";
 import type { Day } from "./date.ts";
 import { table, type Use } from "./shape.ts";
@@ -16,13 +17,7 @@ const NIGHT = ["alcoholic", "bar", "pub", "lounge", "brewery", "nightlife", "dan
   OUT = 1.6,
   ROW = 1.9,
   EACH = 2.4;
-export const fameOf = (name: string): number => {
-  let h = 2166136261;
-  for (let k = 0; k < name.length; k += 1) h = Math.imul(h ^ name.charCodeAt(k), 16777619);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519);
-  return 0.04 + 0.96 * (((h ^ (h >>> 13)) >>> 0) / 4294967296) ** 3;
-};
+export const fameOf = (name: string): number => 0.04 + 0.96 * (hashText(name) / 4294967296) ** 3;
 export const useOf = (sort: string): Door["use"] | null => {
   const last = sort.split("/").pop() ?? "";
   return NIGHT.some((w) => last.includes(w)) && !CALM.some((w) => last.includes(w))

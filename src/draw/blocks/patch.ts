@@ -2,7 +2,7 @@ import { MeshBasicNodeMaterial } from "three/webgpu";
 import { lookOf, type Name } from "./looks.ts";
 import { type Ink, paint } from "./paint.ts";
 
-export const patch = (name: Name, ink: Ink) => {
+export const patchOf = (name: Name, ink: Ink) => {
   const row = lookOf(name, "patch"),
     material = new MeshBasicNodeMaterial({
       polygonOffset: true,

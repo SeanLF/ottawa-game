@@ -79,7 +79,7 @@ import { drones as fleet, rules } from "./law.ts";
 import { workModel } from "../street/works";
 import { heft, share, weightOf } from "../traffic/weight.ts";
 import { behindIt, mayGo, type Sort, type Stay, table as stays } from "./left.ts";
-import { type Body, type Build, leapt, ram, under, wears, WRECK } from "./ram.ts";
+import { type Body, type Build, leapt, pushed, ram, under, wears, WRECK } from "./ram.ts";
 import { blowOf, isLight, isShaped, tumbling } from "../physics/city.ts";
 import { hurls, mayBeHit } from "../physics/hit.ts";
 import { loan } from "../placed/loan";
@@ -161,7 +161,7 @@ const LATELY = 0.7,
   HORNS = 45,
   STOREY = 2.2,
   EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const BLACK = "#17181a",
+const BLACK = "#303133",
   PERCHES = 0.8,
   KERB = 45,
   APART = 3,
@@ -321,7 +321,7 @@ export const taking = (
       ride: rides.takes[model].ride as Vehicle,
       model,
       joint: p.stands?.joint,
-      paint: p.ride ? `#${p.ride.paint.getHexString()}` : (p.stands?.paint ?? (p.bus ? "#f2f2ee" : "")),
+      paint: p.ride ? `#${p.ride.paint.getHexString()}` : (p.stands?.paint ?? (p.bus ? "#ededec" : "")),
       harm: p.ride?.harm ?? p.stands?.car?.harm,
       team: p.ride?.team,
       bare: p.stands?.bare,
@@ -1164,14 +1164,6 @@ export const taking = (
       if (ride) suffers(wears(build(ride as Vehicle), into) * SHOVED, into);
     },
   });
-  const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => {
-    const c = Math.cos(at.face),
-      s = Math.sin(at.face),
-      l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1,
-      out = Math.min(speed, 9) * 0.22 * l,
-      on = speed * 0.78;
-    return [c * on - s * out, s * on + c * out];
-  };
   const blows = (ride: Vehicle, speed: number): ReturnType<typeof blowOf> =>
     isLight(weightOf(ride)) || !rows[ride].engine
       ? blowOf(weightOf(ride), Math.cos(last.face) * speed, Math.sin(last.face) * speed)

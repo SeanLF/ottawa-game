@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leapt, under, wears, WRECK } from "./ram.ts";
+import { leapt, pushed, under, wears, WRECK } from "./ram.ts";
 
 const car = { front: 2.3, rear: -2.3, wide: 1.8 },
   at = { x: 10, y: 5, face: Math.PI / 2 };
+test("a ram pushes forward and toward the nearer side, with sideways speed capped", () => {
+  const front = { x: 10, y: 5, face: 0 };
+  assert.deepEqual(pushed(front, { x: 12, y: 6 }, 5), [3.9000000000000004, 1.1]);
+  assert.deepEqual(pushed(front, { x: 12, y: 4 }, 20), [15.600000000000001, -1.98]);
+  assert.deepEqual(pushed(front, { x: 12, y: 5 }, 20), [15.600000000000001, 1.98]);
+  const [x, y] = pushed(at, { x: 9, y: 7 }, 20);
+  assert.ok(Math.abs(x + 1.98) < 1e-12 && Math.abs(y - 15.6) < 1e-12);
+});
 test("who stands before the bonnet is hit, who stands beside or behind it is not", () => {
   assert.deepEqual(
     [

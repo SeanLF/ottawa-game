@@ -1,5 +1,4 @@
-import { hash } from "../design/compose.ts";
-
+import { chance } from "../core/chance.ts";
 export interface Airport {
   runways: [ax: number, ay: number, dx: number, dy: number, leave: number][];
   seats: Stand[];
@@ -202,13 +201,13 @@ const over = (
   aside: number,
   up: number,
 ): Omit<Pose, "id" | "kind" | "coat"> => {
-  const way = hash(k, 5) * Math.PI * 2,
-    off = (hash(k, 6) - 0.5) * aside,
+  const way = chance(k, 5) * Math.PI * 2,
+    off = (chance(k, 6) - 0.5) * aside,
     s = (t - all / 2) * speed;
   return {
     x: Math.cos(way) * s - Math.sin(way) * off,
     y: Math.sin(way) * s + Math.cos(way) * off,
-    up: up * (1 + hash(k, 7) * 0.2),
+    up: up * (1 + chance(k, 7) * 0.2),
     way,
     pitch: 0.02,
     bank: 0,
@@ -221,17 +220,17 @@ export const pattern = (port: Airport, now: number, { every, share, tour, high }
     life = OUT + 900 + GONE;
   for (let k = newest; k > newest - Math.ceil(life / every); k -= 1) {
     const start = k * every,
-      wind = hash(Math.floor(start / SHIFT), 1) < 0.5 ? 0 : 1,
-      dir = wind + (hash(k % 1e5, 2) < 0.8 ? 0 : 2),
-      p = visit(port, dir, k % port.seats.length, (hash(k % 1e5, 3) - 0.5) * 3, now - start);
-    if (p) out.push({ id: k, kind: hash(k % 1e5, 4) < share ? 1 : 0, coat: hash(k % 1e5, 8), ...p });
+      wind = chance(Math.floor(start / SHIFT), 1) < 0.5 ? 0 : 1,
+      dir = wind + (chance(k % 1e5, 2) < 0.8 ? 0 : 2),
+      p = visit(port, dir, k % port.seats.length, (chance(k % 1e5, 3) - 0.5) * 3, now - start);
+    if (p) out.push({ id: k, kind: chance(k % 1e5, 4) < share ? 1 : 0, coat: chance(k % 1e5, 8), ...p });
   }
   const k = Math.floor(now / tour),
     low = now - k * tour,
     n = Math.floor(now / high),
     above = now - n * high;
-  if (low < TOUR) out.push({ id: -k, kind: 2, coat: hash(k % 1e5, 9), ...over(k % 1e5, low, TOUR, 58, 5000, 450) });
+  if (low < TOUR) out.push({ id: -k, kind: 2, coat: chance(k % 1e5, 9), ...over(k % 1e5, low, TOUR, 58, 5000, 450) });
   if (above < CROSS)
-    out.push({ id: -1e9 - n, kind: 0, coat: hash(n % 1e5, 10), ...over(n % 1e5, above, CROSS, 225, 16000, 9800) });
+    out.push({ id: -1e9 - n, kind: 0, coat: chance(n % 1e5, 10), ...over(n % 1e5, above, CROSS, 225, 16000, 9800) });
   return out;
 };

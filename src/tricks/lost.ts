@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import table from "./tricks.json" with { type: "json" };
 
 export interface Lost {
@@ -16,10 +17,6 @@ const SLIDES = 2.6,
   OVER = 9,
   COMES = 0.45,
   lies = table.lies as Partial<Record<string, number>>;
-const smooth = (k: number): number => {
-  const c = Math.min(1, Math.max(0, k));
-  return c * c * (3 - 2 * c);
-};
 export const lost = (
   ride: string,
   at: { x: number; y: number; z: number; face: number; vx: number; vy: number },
@@ -34,7 +31,7 @@ export const slides = (
 ): Lost => {
   if (gets > COMES) {
     const from = l.from ?? { x: l.x, y: l.y, roll: l.roll },
-      k = smooth((gets - COMES) / (1 - COMES)),
+      k = MathUtils.smoothstep((gets - COMES) / (1 - COMES), 0, 1),
       x = from.x + (him.x - from.x) * k,
       y = from.y + (him.y - from.y) * k;
     return { ...l, from, x, y, z: ground(x, y), roll: from.roll * (1 - k), vx: 0, vy: 0 };

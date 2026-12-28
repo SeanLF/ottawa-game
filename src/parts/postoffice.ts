@@ -1,9 +1,28 @@
-// @ts-nocheck
 import { WALL } from "../old/quay.ts";
 import { wallOf } from "./bridges.ts";
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { spot, storey } from "./gothic.ts";
 import { crest, hip } from "./wings.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Pen = ReturnType<typeof pen>;
+interface Draw extends Pen {
+  s: Sheet;
+}
+interface Shape {
+  half: number;
+  from: number;
+  spring: number;
+  rise: number;
+  rim: number;
+  look?: string | number;
+  tone?: number[];
+}
+interface Opening extends Shape {
+  mid: number;
+}
 
 const TURN = (Math.atan2(-WALL.way[1], -WALL.way[0]) * 180) / Math.PI,
   FRAME = frameOf(TURN, WALL.at(23.5, -8.5));
@@ -52,16 +71,16 @@ const OUTLINE = [
   [-H + 0.5, C],
   [-H, C],
 ];
-const row = (long, n, shape, end = 0) =>
+const row = (long: number, n: number, shape: Shape, end = 0): Opening[] =>
   Array.from({ length: n }, (_, k) => ({ ...shape, mid: end + ((k + 0.5) * (long - 2 * end)) / n }));
-const LOW = { half: 0.58, from: 1.1, spring: 3.35, rise: 0.58, rim: 0.2 },
-  BIG = { half: 0.95, from: 0.9, spring: 3.1, rise: 0.95, rim: 0.34 },
-  HIGH = { half: 0.56, from: 6.35, spring: 8.5, rise: 0.56, rim: 0.2 },
-  WIDE = { half: 0.85, from: 6.2, spring: 8.35, rise: 0.85, rim: 0.3 },
-  DOOR = { half: 1.1, from: -0.02, spring: 3.05, rise: 1.1, rim: 0.36, look: "arch:1", tone: OAK },
-  SMALL = { half: 0.42, from: 12.15, spring: 13.1, rise: 0.42, rim: 0.16 },
-  ROUND = { half: 0.72, from: 11.9, spring: 13.0, rise: 0.72, rim: 0.24 };
-const holes = (long, front) => {
+const LOW: Shape = { half: 0.58, from: 1.1, spring: 3.35, rise: 0.58, rim: 0.2 },
+  BIG: Shape = { half: 0.95, from: 0.9, spring: 3.1, rise: 0.95, rim: 0.34 },
+  HIGH: Shape = { half: 0.56, from: 6.35, spring: 8.5, rise: 0.56, rim: 0.2 },
+  WIDE: Shape = { half: 0.85, from: 6.2, spring: 8.35, rise: 0.85, rim: 0.3 },
+  DOOR: Shape = { half: 1.1, from: -0.02, spring: 3.05, rise: 1.1, rim: 0.36, look: "arch:1", tone: OAK },
+  SMALL: Shape = { half: 0.42, from: 12.15, spring: 13.1, rise: 0.42, rim: 0.16 },
+  ROUND: Shape = { half: 0.72, from: 11.9, spring: 13.0, rise: 0.72, rim: 0.24 };
+const holes = (long: number, front: boolean): Opening[][] => {
   if (long < 1.5) return [[], [], []];
   if (long < 5) return [row(long, 1, BIG), row(long, 1, WIDE), row(long, 1, ROUND)];
   if (long < 7) return [row(long, 3, LOW, 0.5), row(long, 3, HIGH, 0.5), row(long, 3, SMALL, 0.5)];
@@ -82,11 +101,11 @@ export const CLOCK = {
     turn: -Math.atan2(WALL.way[0], -WALL.way[1]),
   },
   PLACE = FRAME.place([0, MIDDLE]).slice(0, 2);
-const place2 = ([u, v]) =>
+const place2 = ([u, v]: Point): Point =>
   FRAME.place([u, v])
     .slice(0, 2)
     .map((c) => +c.toFixed(2));
-export const POST_WALLS = [
+export const POST_WALLS: Point[][] = [
   [
     [-H, 0],
     [-MID, 0],
@@ -99,7 +118,7 @@ export const POST_WALLS = [
   ].map(place2),
 ];
 
-const gable = (d, detail) => {
+const gable = (d: Draw, detail: boolean) => {
   const box = [
       [-MID, -0.5],
       [MID, -0.5],
@@ -120,13 +139,13 @@ const gable = (d, detail) => {
     out = 0.12;
   for (const t of [[ring[0], ring[1], ring[2]]])
     d.face(
-      t.map(([u, z]) => spot(w, u, z, out)),
+      t.map(([u, z]: Point) => spot(w, u, z, out)),
       w.n,
       CUT,
       STONE,
     );
   for (const e of [-1, 1]) {
-    const at = (u, z, q) => d.place(spot(w, m + e * u, z, q));
+    const at = (u: number, z: number, q: number): Point => d.place(spot(w, m + e * u, z, q));
     d.s.bar(at(3.5, top + 0.02, 0.1), at(0, 17.75, 0.1), 0.55, CUT, [0, 0, 1], 0.32, TRIM);
     d.face(
       [
@@ -148,7 +167,7 @@ const gable = (d, detail) => {
     for (const u of detail ? [1.35, 2.6] : [2])
       d.block(w, m + e * u - 0.28, m + e * u + 0.28, ATTIC + 0.1, top - 0.35, 0, 0.16, CUT, TRIM);
   }
-  const disc = (r, e, look, tone) => {
+  const disc = (r: number, e: number, look: string | number, tone: number[] | undefined) => {
     const n = detail ? 24 : 10;
     d.face(
       Array.from({ length: n }, (_, k) => {
@@ -165,11 +184,11 @@ const gable = (d, detail) => {
   if (detail)
     for (let k = 0; k < 24; k += 1) {
       const t = ((k + 0.5) / 24) * Math.PI * 2,
-        at = (r, q) => d.place(spot(w, m + Math.cos(q) * r, FACE + Math.sin(q) * r, 0.06));
+        at = (r: number, q: number): Point => d.place(spot(w, m + Math.cos(q) * r, FACE + Math.sin(q) * r, 0.06));
       d.s.bar(at(1.08, t - 0.14), at(1.08, t + 0.14), 0.2, CUT, [...FRAME.way(w.n)].slice(0, 2).concat(0), 0.14, TRIM);
     }
 };
-const tower = (d, detail) => {
+const tower = (d: Draw, detail: boolean) => {
   const mid = [0, 8],
     h = 4.5,
     ring = [
@@ -182,7 +201,7 @@ const tower = (d, detail) => {
   sidesOf(ring).forEach((w) => {
     d.plate(w, 0, w.long, EAVES, 18.7, 0, CUT, STONE);
     const n = detail ? 16 : 8,
-      disc = (r, e, look, tone) =>
+      disc = (r: number, e: number, look: string | number, tone: number[] | undefined) =>
         d.face(
           Array.from({ length: n }, (_, k) => {
             const t = (k / n) * Math.PI * 2;
@@ -267,7 +286,7 @@ const tower = (d, detail) => {
   );
   s.bar(place([...mid, 29.9]), place([...mid, 41]), 0.16, "plaster", [1, 0, 0], 0.16, [0.55, 0.53, 0.48]);
 };
-const pavilion = (d, [u, v], detail) => {
+const pavilion = (d: Draw, [u, v]: [number, number], detail: boolean) => {
   const h = C / 2,
     ring = [
       [u - h, v - h],
@@ -303,18 +322,19 @@ const pavilion = (d, [u, v], detail) => {
   sidesOf(top).forEach((w) => crest(d, w.a, w.b, 19.8, 0.7, 0.45, detail));
 };
 
-export const office = (s, x, y, detail) => {
+export const office = (s: Sheet, x: number, y: number, detail: boolean) => {
   wallOf(s, detail);
   const base = pen(s, FRAME),
-    up = (p) => [p[0], p[1], (p[2] ?? 0) + FLOOR],
-    d = pen(s, { ...FRAME, place: (p) => up(FRAME.place(p)) });
-  d.s = s;
-  d.turned = (p, list, ...more) =>
-    base.turned(
-      p,
-      list.map(([r, z]) => [r, z + FLOOR]),
-      ...more,
-    );
+    up = (p: Point): Point => [p[0], p[1], (p[2] ?? 0) + FLOOR],
+    d: Draw = Object.assign(pen(s, { ...FRAME, place: (p: Point): Point => up(FRAME.place(p)) }), {
+      s,
+      turned: (p: Point, list: Point[], ...more: [number, string, number[]?, boolean?]) =>
+        base.turned(
+          p,
+          list.map(([r, z]) => [r, z + FLOOR]),
+          ...more,
+        ),
+    });
   sidesOf(OUTLINE).forEach((w, k) => {
     const [low, high, small] = holes(w.long, k === 4),
       L = w.long;
@@ -393,7 +413,7 @@ export const office = (s, x, y, detail) => {
     [10, 20.5],
     [0, 24.3],
   ]) {
-    const p = (z) => d.place([u, v, z]);
+    const p = (z: number): Point => d.place([u, v, z]);
     s.bar(p(17), p(21.6), 1.0, CUT, [...FRAME.way([1, 0]).slice(0, 2), 0], 1.9, STONE);
     s.bar(p(21.4), p(21.9), 1.25, CUT, [...FRAME.way([1, 0]).slice(0, 2), 0], 2.15, TRIM);
     if (detail)

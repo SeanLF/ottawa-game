@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { me, uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
-import { type Act, dark, dress, figure } from "../player/figure";
+import { type Act, dark, figure } from "../player/figure";
 import { ROWS } from "../seats/rest.ts";
 import { FIGHTER, HELI, KINDS, NAMES } from "../planes/hull.ts";
 import { about } from "../rides/board";
@@ -58,7 +58,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
     made = shapes.map((kind, n) => {
       const g = shared(kind.body),
         body = new THREE.InstancedMesh(g, paint(kind, NAMES[n]), 1),
-        shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false)),
+        shade = new THREE.Mesh(g, dark(floor)),
         coat = new THREE.InstancedBufferAttribute(new Float32Array(4), 4),
         whole = new THREE.Group();
       g.setAttribute("coat", coat);

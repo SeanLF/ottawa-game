@@ -1,6 +1,11 @@
 import * as THREE from "three";
-import { image, patch } from "../core/core";
+import type { Node } from "three/webgpu";
+import { float, positionGeometry, step, texture, uv, vec2 } from "three/tsl";
+import { image } from "../core/core";
 import { way } from "../core/ways.ts";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 
 export interface Face {
   ax: number;
@@ -13,9 +18,11 @@ export interface Face {
   credit: string;
   own: string;
 }
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 const NEAR = 240,
-  FAR = 300,
-  head = "varying float vDream; varying vec2 vPic;";
+  FAR = 300;
 export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean) => {
   const list: Face[] = await fetch(way("/faces"))
       .then((r) => r.json())
@@ -44,18 +51,19 @@ export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean
     g.setIndex([0, 1, 2, 0, 2, 3]);
     const m = new THREE.Mesh(
       g,
-      patch(
-        new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 }),
+      new Surface(
         "face",
-        head,
-        "vDream = dreamAt(vec2(position.x, -position.z)); vPic = uv;",
-        `${head} uniform sampler2D picture;`,
-        {
-          color_fragment:
-            "vec4 pic = texture2D(picture, vPic); if (vDream > 0.45 || pic.a < 0.5) discard; diffuseColor.rgb = pic.rgb * 0.62;",
-          emissivemap_fragment: "totalEmissiveRadiance = pic.rgb * (0.42 - 0.36 * uNight);",
+        () => {
+          const pic = texture(map, uv()) as unknown as V4,
+            dream = dreamAt(vec2(positionGeometry.x, positionGeometry.z.negate()) as unknown as V2);
+          return {
+            look: "cloth",
+            pixel: pic.rgb.mul(0.62) as unknown as V3,
+            glow: pic.rgb.mul(float(0.42).sub(now.night.mul(0.36))) as unknown as V3,
+            hole: pic.a.mul(step(dream, 0.45)) as unknown as Node<"float">,
+          };
         },
-        { picture: { value: map } },
+        THREE.DoubleSide,
       ),
     );
     m.receiveShadow = true;

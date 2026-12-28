@@ -1,3 +1,5 @@
+import { hashNode } from "../core/chance.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import {
   attribute,
   Break,
@@ -28,7 +30,6 @@ import * as THREE from "three/webgpu";
 import { Surface } from "../draw/blocks/surface.ts";
 import { areas } from "../city/sourced.ts";
 import { uni } from "../core/core.ts";
-import { blend } from "../draw/wave.ts";
 import type { Files } from "./files.ts";
 import type { plan } from "./plan.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
@@ -40,24 +41,11 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const ROW = 16,
   BASE = 8,
-  WOODS = 12288,
-  RAND = 0.1031;
-const hash2 = (p: V2): F => {
-  const q = vec3(p.x, p.y, p.x).mul(RAND).fract(),
-    d = q.dot(vec3(q.y, q.z, q.x).add(33.33)),
-    a = q.add(d);
-  return a.x.add(a.y).mul(a.z).fract() as F;
-};
+  WOODS = 12288;
 const me = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value));
-const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
 const sprout = uniform(0).onRenderUpdate((_, self) => {
   self.value = uSprout.value;
 });
-const dreamAt = (p: V2): F => {
-  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
-};
 const sproutAt = (p: V2): F => {
   const t = clamp(sprout.sub(p.distance(me.xy)).div(sprout.mul(0.25).add(60)), 0, 1) as F;
   return pow(float(1).sub(t), 3).oneMinus() as F;
@@ -114,7 +102,7 @@ const placementOf = (
     size = unit.toVar(),
     id = floor(home.add(rawNode.xy).div(BASE).add(0.5)).add(rawSpot.mul(unit)) as V2,
     up = floor(id.div(unit.mul(2))).mul(unit.mul(2)) as V2,
-    r1 = hash2(up.add(unit.mul(0.37))),
+    r1 = hashNode(up.add(unit.mul(0.37))),
     upAt = up.add(unit.mul(vec2(step(0.5, fract(r1.mul(2))), step(0.5, r1)))),
     stays = id.sub(upAt).length().lessThan(0.5),
     cell = id.toVar();
@@ -123,14 +111,14 @@ const placementOf = (
       Break();
     });
     size.mulAssign(0.5);
-    const q = hash2(cell.add(size.mul(0.37)));
+    const q = hashNode(cell.add(size.mul(0.37)));
     cell.addAssign(size.mul(vec2(step(0.5, fract(q.mul(2))), step(0.5, q))));
   });
   const at = cell
       .add(0.15)
-      .add(vec2(hash2(cell.add(3.1)), hash2(cell.yx.add(7.7))).mul(0.7))
+      .add(vec2(hashNode(cell.add(3.1)), hashNode(cell.yx.add(7.7))).mul(0.7))
       .mul(BASE) as V2,
-    tone = vec3(hash2(cell.add(0.5)), hash2(cell.yx.add(17)), 0) as V3,
+    tone = vec3(hashNode(cell.add(0.5)), hashNode(cell.yx.add(17)), 0) as V3,
     wide = unit.mul(BASE),
     reach = at.x.abs().max(at.y.abs()),
     canopyAt = (lod: F): F => (texture(canopy, at.div(WOODS * 2).add(0.5) as V2).level(lod) as unknown as V4).r as F,
@@ -167,7 +155,7 @@ const leafColourOf = (leaf: V2, tone: V3): { mask: F; pixel: V3 } => {
       .and(leaf.y.greaterThan(0.02))
       .and(leaf.y.lessThan(0.34))
       .select(float(1), float(0)) as F,
-    crumb = hash2(leaf.mul(vec2(5, 3)).add(tone.xy.mul(50))),
+    crumb = hashNode(leaf.mul(vec2(5, 3)).add(tone.xy.mul(50))),
     l = mix(0.055, 0.135, crumb).mul(tone.y.mul(0.5).add(0.8)) as F,
     green = l.mul(mix(vec3(0.52, 0.78, 0.27), vec3(0.68, 0.86, 0.32), tone.y)) as V3,
     fresh = mix(green, l.mul(vec3(1.5, 1.9, 0.5)), season.z.mul(0.7)) as V3,
@@ -230,7 +218,7 @@ const treeParts =
       paint = leafColourOf(leaf, toneV),
       hidden = tall.lessThan(1).or(drawWide.lessThan(1)),
       pos = positionGeometry,
-      bump = hash2(place.tone.xy.mul(91).add(pos.xy.mul(7)))
+      bump = hashNode(place.tone.xy.mul(91).add(pos.xy.mul(7)))
         .mul(0.28)
         .add(0.86) as F,
       local = foot
@@ -240,7 +228,6 @@ const treeParts =
     return {
       look: "cloth",
       pixel: paint.pixel,
-      rough: float(0.9),
       hole: paint.mask.mul(holeOf(gone)) as F,
       shape: () => ({
         at: hidden.select(vec3(0, -900, 0), local) as V3,

@@ -1,3 +1,4 @@
+import { fraction } from "../core/chance.ts";
 import type { Group, Paving } from "./places.ts";
 
 export interface Lantern {
@@ -21,7 +22,7 @@ const uphill = (stone: Paving["stone"], x: number, y: number): [number, number] 
   return [a / l, b / l];
 };
 export const lanternsOf = ({ x, y, rank }: Pick<Group, "x" | "y" | "rank">, { stone, free }: Paving): Lantern[] => {
-  const luck = (k: number) => (rank * 6991 * (k + 1)) % 1,
+  const luck = (k: number) => fraction(rank * 6991, k + 1),
     out: Lantern[] = [],
     [gx, gy] = uphill(stone, x, y),
     many = 3 + Math.floor(luck(1) * 3);

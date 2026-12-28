@@ -1,3 +1,5 @@
+import { MathUtils } from "three/src/math/MathUtils.js";
+import { chance } from "../core/chance.ts";
 import table from "./tricks.json" with { type: "json" };
 
 export interface Trick {
@@ -61,10 +63,6 @@ export const { bill, stops } = table;
 const { way: PUSHED, late, caught, tells } = table,
   HALF = Math.PI / 180,
   axles = table.axle as Partial<Record<string, number[]>>;
-const smooth = (k: number): number => {
-  const c = Math.min(1, Math.max(0, k));
-  return c * c * (3 - 2 * c);
-};
 const pushes = ([x, y]: Now["way"]): boolean => Math.hypot(x, y) > PUSHED;
 const along = (row: Trick, way: Now["way"]): boolean => {
   if (!row.way || !pushes(way)) return false;
@@ -101,10 +99,12 @@ export const goes = (d: Doing, now: Now, dt: number): { doing: Doing; end: "land
   if (row.holds) {
     const { pitch, rises, sinks, over } = row.holds,
       gone = d.let ?? ((now.hop || t < tells) && now.speed >= row.speed[0] ? null : t),
-      tires = smooth((t - row.seconds * 0.7) / (row.seconds * 0.3));
+      tires = MathUtils.smoothstep((t - row.seconds * 0.7) / (row.seconds * 0.3), 0, 1);
     const up =
       gone === null
-        ? smooth(t / rises) * pitch + tires * (over - pitch) + Math.sin(t * 5.3) * 1.6 * smooth(t / rises)
+        ? MathUtils.smoothstep(t / rises, 0, 1) * pitch +
+          tires * (over - pitch) +
+          Math.sin(t * 5.3) * 1.6 * MathUtils.smoothstep(t / rises, 0, 1)
         : Math.max(0, d.pitch - (pitch / sinks) * dt);
     return {
       doing: { ...d, t, pitch: up, let: gone },
@@ -126,8 +126,11 @@ export const goes = (d: Doing, now: Now, dt: number): { doing: Doing; end: "land
 };
 export const turned = ({ row, t, side, pitch, let: gone }: Doing): Turned => {
   const k = Math.min(1, t / row.seconds),
-    round = smooth(k) * side,
-    held = row.grabs ? smooth(t / row.grabs.takes) * (gone === null ? 1 : 1 - smooth((t - gone) / row.grabs.lets)) : 0,
+    round = MathUtils.smoothstep(k, 0, 1) * side,
+    held = row.grabs
+      ? MathUtils.smoothstep(t / row.grabs.takes, 0, 1) *
+        (gone === null ? 1 : 1 - MathUtils.smoothstep((t - gone) / row.grabs.lets, 0, 1))
+      : 0,
     hump = row.grabs ? held : Math.sin(Math.PI * k) ** 0.7;
   return {
     id: row.id,
@@ -183,22 +186,18 @@ export interface Watches {
   after: number;
   lasts: number;
 }
-const { far: SEES, looks, claps, crowd: MOST } = table.watchers,
-  luck = (own: number, salt: number): number => {
-    const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453;
-    return v - Math.floor(v);
-  };
+const { far: SEES, looks, claps, crowd: MOST } = table.watchers;
 export const watches = (
   own: number,
   salt: number,
   far: number,
   { good, many, claps: had }: { good: boolean; many: number; claps: number },
 ): Watches | null => {
-  if (far > SEES || luck(own, salt) > looks) return null;
-  const hands = good && had < Math.min(MOST, 1 + many) && luck(own, salt + 0.5) < claps;
+  if (far > SEES || chance(own, salt) > looks) return null;
+  const hands = good && had < Math.min(MOST, 1 + many) && chance(own, salt + 0.5) < claps;
   return {
     claps: hands,
-    after: 0.25 + 0.6 * luck(own, salt + 0.25),
-    lasts: hands ? 2 + 1.6 * luck(own, 7) : 1.6 + 1.6 * luck(own, 5),
+    after: 0.25 + 0.6 * chance(own, salt + 0.25),
+    lasts: hands ? 2 + 1.6 * chance(own, 7) : 1.6 + 1.6 * chance(own, 5),
   };
 };

@@ -1,3 +1,4 @@
+import { toss } from "../core/chance.ts";
 export type Spot = [kind: string, x: number, y: number, reach: number];
 export type Sort = "game" | "whole" | "half" | "scribble" | "stick" | "snow" | "trace" | "glow" | "paint";
 export interface Drawing {
@@ -52,11 +53,6 @@ export const beside =
     const s = stone(x, y);
     return Math.min(-SHY - s, s + BAND);
   };
-const toss = (a: number, b: number, salt: number): number => {
-  let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(salt, 2147483647);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
 const dice = (a: number, b: number, salt: number): (() => number) => {
   let n = salt * 100003;
   return () => toss(a, b, (n += 1));

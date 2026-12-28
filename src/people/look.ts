@@ -2,6 +2,8 @@ import { holder } from "../core/holder.ts";
 import type { GunId } from "../games/zombies/guns.ts";
 import { PMREMGenerator, WebGLRenderer } from "three";
 import * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
+import { attribute, float, uniform } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { surfaced } from "../gpu/surfaces.ts";
@@ -86,8 +88,8 @@ interface Shot {
   turn: number;
   tilt?: number;
 }
-const sheet = (shots: Shot[], across: number) => {
-  const scene = stage(),
+const sheet = (shots: Shot[], across: number, live = false) => {
+  const scene = stage(live),
     rows = Math.ceil(shots.length / across),
     w = innerWidth / across,
     h = innerHeight / rows,
@@ -123,29 +125,35 @@ const painted = async (ids: string[], paints: string[], turns: [turn: number, ti
   const models = await Promise.all(
     ids.map((id) => loader.loadAsync(`${id.startsWith("/") ? id : `/models/rides/${id}`}.glb?${Math.random()}`)),
   );
+  await lightNodes();
   return sheet(
     models.flatMap(({ scene }, k) => {
+      const paint = uniform(new THREE.Color(paints[k % paints.length])) as unknown as Node<"vec3">;
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
-        const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 }),
-          paint = new THREE.Color(paints[k % paints.length]);
-        m.onBeforeCompile = (s) => {
-          s.uniforms.paint = { value: paint };
-          s.vertexShader = s.vertexShader
-            .replace("#include <common>", "#include <common>\nuniform vec3 paint;")
-            .replace("#include <color_vertex>", "vColor = color; if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paint;");
-          s.fragmentShader = s.fragmentShader
-            .replace("#include <color_fragment>", "diffuseColor.rgb *= vColor.rgb;")
-            .replace(
-              "#include <roughnessmap_fragment>",
-              "float roughnessFactor = abs(vColor.a - 0.25) < 0.1 ? 0.06 : abs(vColor.a - 0.5) < 0.1 ? 0.3 : 0.7;",
-            );
-        };
-        o.material = m;
+        o.material = new Surface("painted", () => {
+          const ink = attribute<"vec4">("color", "vec4"),
+            tinted = ink.a.sub(0.5).abs().lessThan(0.1),
+            rough = ink.a
+              .sub(0.25)
+              .abs()
+              .lessThan(0.1)
+              .select(
+                float(0.06),
+                ink.a.sub(0.5).abs().lessThan(0.1).select(float(0.3), float(0.7)),
+              ) as unknown as Node<"float">;
+          return {
+            look: "plastic",
+            pixel: tinted.select(ink.rgb.mul(paint), ink.rgb) as unknown as Node<"vec3">,
+            rough,
+            metal: float(0.05),
+          };
+        });
       });
       return turns.map(([turn, tilt]) => ({ model: scene, turn, tilt }));
     }),
     across,
+    true,
   );
 };
 const riding = async (

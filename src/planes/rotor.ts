@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./rotor.json" with { type: "json" };
 import type { Helm, Run } from "./run.ts";
@@ -36,8 +37,7 @@ export const rotor = z
   })
   .refine((r) => r.speed < r.hurry && r.soft < r.hard && r.sink < r.drops, "the speeds are out of order")
   .parse(raw);
-const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const turning = (v: number): number => rotor.turns * Math.min(1, Math.max(0, v) / rotor.speed);
 export const hovers = (r: Run, h: Helm, dt: number): Run => {
   const share = (rate: number): number => 1 - Math.exp(-rate * dt),
@@ -55,7 +55,8 @@ export const hovers = (r: Run, h: Helm, dt: number): Run => {
       up: 0,
       down: true,
     };
-  const turn = clamp(wrap(h.look - r.face) * rotor.follows - h.side * turning(r.v), -rotor.yaw, rotor.yaw) * dt,
+  const turn =
+      MathUtils.clamp(wrap(h.look - r.face) * rotor.follows - h.side * turning(r.v), -rotor.yaw, rotor.yaw) * dt,
     c = Math.cos(turn),
     s = Math.sin(turn),
     v0 = r.v * c + r.slip * s,
@@ -75,12 +76,12 @@ export const hovers = (r: Run, h: Helm, dt: number): Run => {
           : 0,
     up = r.up + (want - r.up) * share(rotor.vertical),
     lift = Math.max(0, r.lift + up * dt);
-  const nose = clamp(
+  const nose = MathUtils.clamp(
       -(v / rotor.speed) * rotor.nods - ((goes - v) / rotor.speed) * rotor.rolls,
       -rotor.most,
       rotor.most,
     ),
-    lean = clamp(
+    lean = MathUtils.clamp(
       -slip * rotor.leans + Math.atan(((-turn / Math.max(dt, 1e-4)) * v) / 9.81) * 0.6,
       -rotor.most,
       rotor.most,

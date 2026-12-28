@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { at, type Moment, open, type Path, type Timetable, type Trip } from "../transit/timetable.ts";
 import type { Net } from "../road/roads.ts";
 import { paced, type Spot } from "./street.ts";
@@ -23,11 +24,7 @@ const ABUT = 10,
   SHIFTS = 0.42,
   DRAWS = 75,
   SPACE = 1.5,
-  HOUR = 3600,
-  soft = (t: number): number => {
-    const s = Math.min(1, Math.max(0, t));
-    return s * s * (3 - 2 * s);
-  };
+  HOUR = 3600;
 export interface Standing {
   front: number;
   rear: number;
@@ -50,7 +47,7 @@ export const loopOf = (
   const marks = paced(line, STEP),
     kept = marks.slice(cutOf(marks, ends, body), marks.length - cutOf([...marks].reverse(), ends, body)),
     last = kept.length - 1,
-    side = (k: number): number => apart * (2 * soft((k * STEP) / cross) - 1);
+    side = (k: number): number => apart * (2 * MathUtils.smoothstep((k * STEP) / cross, 0, 1) - 1);
   const there = kept.map(({ x, y, dx, dy }, k): Spot => [x + dy * side(k), y - dx * side(k)]),
     back = kept.map((_, k): Spot => {
       const { x, y, dx, dy } = kept[last - k];

@@ -1,34 +1,81 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  fwidth,
+  mix,
+  mx_noise_float,
+  smoothstep,
+  step,
+  uniform,
+  varying,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { type Course, track } from "./course.ts";
 
 const ACROSS = 10,
-  vary = "varying vec2 vOn; varying vec2 vAt; varying float vHalf;",
-  uFlood = { value: 0 };
-const material = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.2 }),
-  "icecross",
-  `attribute vec3 on1; ${vary}`,
-  "vOn = on1.xy; vHalf = on1.z; vAt = vec2(position.x, -position.z);",
-  `${vary} uniform float uFlood;`,
-  {
-    color_fragment: `
-vec2 p = vOn; float px = max(fwidth(p.x), fwidth(p.y)) + 0.004, near = 1.0 - smoothstep(0.02, 0.09, px), cloud = fbm(vAt * 0.35), cuts = 0.0, rim = abs(p.x) - vHalf;
-for (int k = 0; k < 3; k++) { float a = (float(k) - 1.0) * 0.16 + 0.10 * noise2(vAt * 0.11 + float(k) * 7.0); vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * p; cuts = max(cuts, smoothstep(0.78, 0.93, noise2(vec2(q.x * 22.0, q.y * 0.42) + float(k) * 19.0)) * smoothstep(0.35, 0.65, noise2(vAt * 0.6 + float(k) * 5.0))); }
-vec3 c = mix(vec3(0.46, 0.60, 0.70), vec3(0.68, 0.78, 0.84), cloud); c = mix(c, vec3(0.88, 0.92, 0.95), 0.6 * cuts * near);
-float dust = smoothstep(0.50, 0.74, fbm(vAt * 0.8 + 13.0) + 0.26 * smoothstep(-1.5, -0.1, rim)); c = mix(c, vec3(0.80, 0.85, 0.92), dust * 0.8);
-float snowy = smoothstep(FINISH + 14.0, FINISH + 26.0, p.y + 3.0 * fbm(vAt * 0.5)); c = mix(c, vec3(0.80, 0.85, 0.92) * (0.9 + 0.12 * cloud), snowy * 0.92);
-float line = 1.0 - smoothstep(0.09, 0.09 + px, abs(p.y - GATE)); c = mix(c, vec3(0.10, 0.24, 0.15), line * 0.8);
-vec2 q = vec2(floor((p.x + 20.0) / 0.5), floor((p.y - FINISH) / 0.5)); float check = mod(q.x + q.y, 2.0), band = step(0.0, p.y - FINISH) * step(p.y - FINISH, 1.0); c = mix(c, mix(vec3(0.80), vec3(0.09, 0.10, 0.11), check), band * 0.85);
-diffuseColor.rgb = c; ploughed = 1.0; float lamp = mod(p.y, 16.2) - 8.1, lit = exp(-lamp * lamp / 34.0);`
-      .replaceAll("FINISH", track.plan.finish.toFixed(1))
-      .replaceAll("GATE", track.plan.gate.toFixed(1)),
-    emissivemap_fragment:
-      "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * uNight * (0.07 + uFlood * (0.24 + 0.85 * lit));",
-    roughnessmap_fragment: "roughnessFactor = mix(0.13, 0.8, max(max(dust * 0.9, snowy), cuts * 0.5 * near));",
-  },
-  { uFlood },
-);
+  flood = uniform(0);
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const nz = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5) as unknown as F;
+const fbm = (p: V2): F =>
+  nz(p)
+    .mul(0.5)
+    .add(nz(p.mul(2.1).add(7.3)).mul(0.3))
+    .add(nz(p.mul(4.3).add(1.7)).mul(0.2)) as unknown as F;
+const material = new Surface("icecross", () => {
+  const on = varying(attribute<"vec3">("on1", "vec3")) as unknown as V3,
+    p = on.xy as unknown as V2,
+    half = on.z as unknown as F,
+    at = vec2(
+      attribute<"vec3">("position", "vec3").x,
+      attribute<"vec3">("position", "vec3").z.negate(),
+    ) as unknown as V2,
+    px = fwidth(p.x).max(fwidth(p.y)).add(0.004) as unknown as F,
+    near = float(1).sub(smoothstep(0.02, 0.09, px)) as unknown as F,
+    cloud = fbm(at.mul(0.35)) as unknown as F,
+    rim = p.x.abs().sub(half) as unknown as F;
+  let cuts = float(0) as F;
+  for (let k = 0; k < 3; k += 1) {
+    const a = float((k - 1) * 0.16).add(nz(at.mul(0.11).add(k * 7)).mul(0.1)) as unknown as F,
+      ca = a.cos(),
+      sa = a.sin(),
+      q = vec2(ca.mul(p.x).sub(sa.mul(p.y)), sa.mul(p.x).add(ca.mul(p.y))) as unknown as V2,
+      cut = smoothstep(0.78, 0.93, nz(vec2(q.x.mul(22), q.y.mul(0.42)).add(k * 19))).mul(
+        smoothstep(0.35, 0.65, nz(at.mul(0.6).add(k * 5))),
+      ) as unknown as F;
+    cuts = cuts.max(cut) as unknown as F;
+  }
+  const ice1 = mix(vec3(0.46, 0.6, 0.7), vec3(0.68, 0.78, 0.84), cloud).mul(1) as unknown as V3,
+    cutCol = mix(ice1, vec3(0.88, 0.92, 0.95), cuts.mul(near).mul(0.6)) as unknown as V3,
+    dust = smoothstep(0.5, 0.74, fbm(at.mul(0.8).add(13)).add(smoothstep(-1.5, -0.1, rim).mul(0.26))) as unknown as F,
+    dusted = mix(cutCol, vec3(0.8, 0.85, 0.92), dust.mul(0.8)) as unknown as V3,
+    snowy = smoothstep(
+      track.plan.finish + 14,
+      track.plan.finish + 26,
+      p.y.add(fbm(at.mul(0.5)).mul(3)),
+    ) as unknown as F,
+    snowCol = mix(dusted, vec3(0.8, 0.85, 0.92).mul(float(0.9).add(cloud.mul(0.12))), snowy.mul(0.92)) as unknown as V3,
+    line = float(1).sub(smoothstep(0.09, float(0.09).add(px), p.y.sub(track.plan.gate).abs())) as unknown as F,
+    lined = mix(snowCol, vec3(0.1, 0.24, 0.15), line.mul(0.8)) as unknown as V3,
+    q = vec2(p.x.add(20).div(0.5).floor(), p.y.sub(track.plan.finish).div(0.5).floor()) as unknown as V2,
+    check = q.x.add(q.y).mod(2) as unknown as F,
+    band = step(0, p.y.sub(track.plan.finish)).mul(step(p.y.sub(track.plan.finish), 1)) as unknown as F,
+    colour = mix(lined, mix(vec3(0.8), vec3(0.09, 0.1, 0.11), check), band.mul(0.85)) as unknown as V3,
+    lamp = p.y.mod(16.2).sub(8.1) as unknown as F,
+    lit = lamp.mul(lamp).div(34).negate().exp() as unknown as F,
+    glow = colour
+      .mul(vec3(1, 0.86, 0.66))
+      .mul(now.night)
+      .mul(float(0.07).add(flood.mul(float(0.24).add(lit.mul(0.85))))) as unknown as V3,
+    rough = mix(float(0.13), float(0.8), dust.mul(0.9).max(snowy).max(cuts.mul(0.5).mul(near))) as unknown as F;
+  return { look: "ice", pixel: colour, rough, glow };
+});
 export const ice = (c: Course, from: number): THREE.Mesh => {
   const at: number[] = [],
     up: number[] = [],

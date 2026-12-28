@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Drawer } from "../player/cycle";
-import { type Act as Clip, dark, dress, figure } from "../player/figure";
+import { type Act as Clip, dark, figure } from "../player/figure";
 import { hold } from "../player/hold";
 import type { Wheels } from "../player/move.ts";
 import { dust } from "./dust";
@@ -27,9 +27,8 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
   const floor = { value: 0 },
     me = await figure(id, bones, frames, floor, poses, false, false, false, "ride"),
     all = new THREE.Group(),
-    more = { uFloor: floor },
-    lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), false, more, false),
-    cast = dress(dark(), true, more, false),
+    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+    cast = dark(floor),
     [, , , , , gs, ga, gu, ts, ta, tu] = gear[0][0],
     long = Math.hypot(gs - ts, ga - ta, gu - tu);
   const pair = (g: THREE.BufferGeometry): THREE.Group => {

@@ -1,6 +1,5 @@
-// @ts-nocheck
-import { frameOf, pen, sidesOf } from "./classic.ts";
-import { arch, hood, pierced, spot } from "./walls.ts";
+import { frameOf, pen, sidesOf, type Sheet } from "./classic.ts";
+import { arch, hood, pierced, spot, type Skin } from "./walls.ts";
 import { word } from "./word.ts";
 
 export const FRAME = frameOf(30.9, [581.7, 492.2]),
@@ -24,7 +23,7 @@ export const RING = [
   [BACK, H],
   [BACK, -H],
 ];
-const opening = (mid, wide, z0, z1) => ({
+const opening = (mid: number, wide: number, z0: number, z1: number) => ({
   u0: mid - wide / 2,
   u1: mid + wide / 2,
   z0,
@@ -35,16 +34,16 @@ const opening = (mid, wide, z0, z1) => ({
 });
 const DOOR = opening(H, 1.06, FLOOR, 4.25),
   FRONT = [DOOR, opening(H - 2.72, 1.12, 1.58, 4.3), opening(H + 2.72, 1.12, 1.58, 4.3)];
-export const registry = (s, x, y, detail) => {
+export const registry = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, FRAME),
     sides = sidesOf(RING),
     [w] = sides,
     at = spot(w),
-    skins = [
+    skins: Skin[] = [
       [FLOOR, "masonry:0", ROCK],
       [EAVES, "masonry:1", BRICK],
     ],
-    flat = (points, out, look, tone) =>
+    flat = (points: number[][], out: number, look: string | number, tone: number[] | undefined) =>
       d.face(
         points.map(([u, z]) => at(u, out, z)),
         w.n,
@@ -52,7 +51,7 @@ export const registry = (s, x, y, detail) => {
         tone,
         points.map(([u, z]) => [u, z, w.long, 1]),
       );
-  const disc = (u, z, r, n) =>
+  const disc = (u: number, z: number, r: number, n: number) =>
     Array.from({ length: n }, (_, k) => [
       u + Math.cos((k / n) * Math.PI * 2) * r,
       z + Math.sin((k / n) * Math.PI * 2) * r,
@@ -150,12 +149,32 @@ export const registry = (s, x, y, detail) => {
       );
     }
   }
-  const stack = { a: [-6.7, -0.75], way: [0, 1], n: [1, 0], long: 1.5 },
-    brick = (v0, v1, z0, z1, d0, d1, look, tone) => {
+  const stack = { a: [-6.7, -0.75], b: [-6.7, 0.75], way: [0, 1], n: [1, 0], long: 1.5 },
+    brick = (
+      v0: number,
+      v1: number,
+      z0: number,
+      z1: number,
+      d0: number,
+      d1: number,
+      look: string | number,
+      tone: number[] | undefined,
+    ) => {
       d.block(stack, v0, v1, z0, z1, d0, d1, look, tone, { top: true, under: true });
-      d.block({ a: [-6.7, 0.75], way: [0, -1], n: [-1, 0], long: 1.5 }, v0, v1, z0, z1, -d1, -d0, look, tone, {
-        sides: false,
-      });
+      d.block(
+        { a: [-6.7, 0.75], b: [-6.7, -0.75], way: [0, -1], n: [-1, 0], long: 1.5 },
+        v0,
+        v1,
+        z0,
+        z1,
+        -d1,
+        -d0,
+        look,
+        tone,
+        {
+          sides: false,
+        },
+      );
     };
   brick(0, 1.5, 8.6, 9.75, 0, 1.3, "masonry:3", STONE);
   brick(0.12, 1.38, 9.75, 11.2, 0.12, 1.18, "masonry:1", BRICK);
@@ -202,7 +221,7 @@ export const registry = (s, x, y, detail) => {
     ]) {
       const c = Math.cos(t * Math.PI),
         q = Math.sin(t * Math.PI),
-        p = (g) => d.place(at(mid + c * (r + g), 0.12, spring + q * (r + g)));
+        p = (g: number) => d.place(at(mid + c * (r + g), 0.12, spring + q * (r + g)));
       s.bar(p(0), p(tall), 0.27, "masonry:3", d.way([1, 0]), 0.2, STONE);
     }
     if (!door)
@@ -228,7 +247,7 @@ export const registry = (s, x, y, detail) => {
       BLACK.map((v) => v * 1.7),
     );
   for (const e of [-1, 1]) {
-    const t = (v) => EAVES + (H - Math.abs(v)) * LEAN;
+    const t = (v: number) => EAVES + (H - Math.abs(v)) * LEAN;
     flat(
       [
         [H + e * H, EAVES],
@@ -251,7 +270,7 @@ export const registry = (s, x, y, detail) => {
     if (c === " ") return;
     const t = Math.PI * (0.955 - (0.91 * (k + 0.5)) / text.length),
       { points, faces } = word(c, 0.24),
-      turn = ([u, v]) => {
+      turn = ([u, v]: [number, number]) => {
         const g = 1.06 + v;
         return [mid[0] + Math.cos(t) * g + Math.sin(t) * u, mid[1] + Math.sin(t) * g - Math.cos(t) * u];
       };

@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../tools/models/glb.ts";
-import { builder, KIND, p3 } from "./shapes.ts";
+import { type Builder, builder, KIND, p3 } from "./shapes.ts";
 import { bareTruck, io, shellOf, without } from "./source.ts";
 
 const [to] = process.argv.slice(2),
@@ -19,16 +18,16 @@ if (existsSync(`${to}/rides/${NAME}.json`))
   throw new Error(
     `${NAME} is there already and the page may read it: choose a new name here and in the lists of the traffic`,
   );
-const all = JSON.parse(readFileSync(`${to}/rides/index.json`, "utf8")),
+const all: (Record<string, unknown> & { id: string })[] = JSON.parse(readFileSync(`${to}/rides/index.json`, "utf8")),
   painted = { kind: KIND.paint };
-const bar = (b, y, z, wide) => {
+const bar = (b: Builder, y: number, z: number, wide: number) => {
   b.box(wide - 0.1, 0.05, 0.2, BLACK, 0, y, z);
   b.add(new RoundedBoxGeometry(wide, 0.12, 0.28, b.fine ? 3 : 1, 0.03), LENS, { m: b.at(0, y + 0.08, z) });
   for (const s of [1, -1]) b.box(wide * 0.26, 0.09, 0.285, RED, s * wide * 0.33, y + 0.08, z);
   if (b.fine)
     for (let x = -wide / 2 + 0.2; x < wide / 2 - 0.1; x += 0.2) b.box(0.012, 0.122, 0.284, "#5d666c", x, y + 0.08, z);
 };
-const ambulance = (b) => {
+const ambulance = (b: Builder) => {
   b.add(new RoundedBoxGeometry(1.38, 0.5, 3, b.fine ? 4 : 1, 0.1), "#ffffff", { ...painted, m: b.at(0, 2.19, -0.72) });
   bar(b, 2.09, 1.12, 1.24);
   for (const s of [1, -1]) {
@@ -39,7 +38,7 @@ const ambulance = (b) => {
   }
   b.box(1.5, 0.17, 0.03, BLUE, 0, 1.03, -2.47);
 };
-const engine = (b) => {
+const engine = (b: Builder) => {
   b.box(2.5, 1.42, 4.96, "#ffffff", 0, 1.97, -0.6, painted);
   b.box(2.3, 0.2, 4.96, BLACK, 0, 1.2, -0.6);
   for (const s of [1, -1]) {
@@ -66,12 +65,14 @@ const engine = (b) => {
     for (const x of [-0.6, 0, 0.6]) b.tube([p3(x, 1.8, -3.09), p3(x, 1.8, -3.17)], 0.075, "#8c1d1d", { sides: 12 });
   bar(b, 2.82, 2.9, 1.7);
 };
-const list = [],
-  vanRoof = (tone, p) => p.every(([x, y, z]) => (y > 2.02 || z < -2.38) && y > 1.03) && tone.every((v) => v === 2);
-for (const [id, from, gear, tall] of [
+const list: Record<string, unknown>[] = [],
+  vanRoof = (tone: number[], p: number[][]) =>
+    p.every(([, y, z]) => (y > 2.02 || z < -2.38) && y > 1.03) && tone.every((v) => v === 2);
+const vehicles: [string, string, (b: Builder) => void, number][] = [
   ["ambulance", "van", ambulance, 2.46],
   ["firetruck", "truck", engine, 3.05],
-]) {
+];
+for (const [id, from, gear, tall] of vehicles) {
   const model = all.find((v) => v.id === from);
   for (const level of LEVELS) {
     const base = await shellOf(`${to}/rides/${from}-${level}.glb`),

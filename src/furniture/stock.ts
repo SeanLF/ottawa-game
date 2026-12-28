@@ -1,14 +1,15 @@
-import { backed } from "./print";
-import { modelOf } from "../packed/binary";
+import { backed } from "./print.ts";
+import { modelOf } from "../packed/binary.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cover } from "./covers";
 import type { Fences } from "./fences";
 import { siteShapes, withSites } from "../sites/index.ts";
-import { forms, withWorks } from "./works";
+import { forms, withWorks } from "./works.ts";
 import boxes from "../green/small.json" with { type: "json" };
 import { fountainShapes } from "../fountains/shape.ts";
+import type { Kind } from "../design/item-kind.ts";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
@@ -28,23 +29,6 @@ export interface Signals {
   names?: [pole: number, out: number, turn: number, up: number, face: number, wide: number, name: string][];
   dark?: number[];
 }
-type Piece = [shape: string, out?: number, side?: number, up?: number, turn?: number, paint?: number];
-export interface Kind {
-  name: string;
-  city: 0 | 1 | 2;
-  see: number;
-  near: number;
-  looks: { share?: number; parts: Piece[] }[];
-  tints?: (string | string[])[];
-  wear?: [number, number];
-  size?: [number, number];
-  solid: [out: number, side: number, r: number][];
-  low?: boolean;
-  months?: [from: number, to: number];
-  old?: boolean;
-  rest?: number;
-  glow?: [out: number, reach: number, power: number, colour: string];
-}
 export type Row = [
   kind: number,
   x: number,
@@ -62,11 +46,10 @@ export interface Stock {
   rows?: Record<string, Row[]>;
   covers?: Record<string, Cover[]>;
 }
-const HOME = "/models/kit/",
-  NOW = "furniture-9.json",
-  BEFORE = "furniture-8.json";
+const HOME = "/models/kit/";
+export const stockLists = ["furniture-9.json", "furniture-8.json"];
 const listed = async (): Promise<Stock> => {
-  for (const name of [NOW, BEFORE]) {
+  for (const name of stockLists) {
     const r = await fetch(HOME + name);
     if (r.ok) return r.json() as Promise<Stock>;
   }

@@ -1,6 +1,34 @@
-// @ts-nocheck
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { panel, spot, storey } from "./gothic.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Pen = ReturnType<typeof pen>;
+type Side = ReturnType<typeof sidesOf>[number];
+type Spot = Parameters<typeof panel>[2][number];
+interface Draw extends Pen {
+  s: Sheet;
+}
+interface Mill {
+  file: string;
+  at: [number, number];
+  turn: number;
+  z: number;
+  long: number;
+  wide: number;
+  tone: number[];
+  slide?: { side: number; run: number; down: number };
+  yard: number;
+  turret?: boolean;
+  deck?: number;
+  burner?: boolean;
+}
+interface Plan {
+  boiler: [number, number, number, number];
+  stack: [number, number];
+  burner: [number, number] | null;
+}
 
 const GREY = [0.36, 0.335, 0.29],
   PALE = [0.5, 0.47, 0.39],
@@ -13,7 +41,7 @@ const GREY = [0.36, 0.335, 0.29],
   FRESH = [0.5, 0.375, 0.215],
   BRICK = [0.28, 0.115, 0.07],
   RUST = [0.105, 0.065, 0.045];
-const MILLS = [
+const MILLS: Mill[] = [
   {
     file: "sawmill-channel",
     at: [-1693, -135],
@@ -76,22 +104,36 @@ const MILLS = [
 ];
 const FLOOR = 1.5,
   HIGH = 27,
-  box = (u0, u1, v0, v1) => [
+  box = (u0: number, u1: number, v0: number, v1: number): Point[] => [
     [u0, v0],
     [u1, v0],
     [u1, v1],
     [u0, v1],
   ];
-const plan = ({ long, wide, yard, burner }) => {
+const plan = ({ long, wide, yard, burner }: Pick<Mill, "long" | "wide" | "yard" | "burner">): Plan => {
   const v = wide / 2,
-    boiler = [long / 2 - 11, long / 2 - 2, ...(yard > 0 ? [v, v + 7] : [-v - 7, -v])];
-  return { boiler, stack: [long / 2 + 0.6, yard * (v + 3.4)], burner: burner ? [-long / 2 + 5, yard * (v + 9)] : null };
+    boiler: [number, number, number, number] =
+      yard > 0 ? [long / 2 - 11, long / 2 - 2, v, v + 7] : [long / 2 - 11, long / 2 - 2, -v - 7, -v];
+  return {
+    boiler,
+    stack: [long / 2 + 0.6, yard * (v + 3.4)],
+    burner: burner ? [-long / 2 + 5, yard * (v + 9)] : null,
+  };
 };
-const upright = ([u, z]) => [z, u, 1, 1];
-const gable = (d, w, { wide, tone }, eaves, knee, ridge, doors, detail) => {
+const upright = ([u, z]: Spot): Point => [z, u, 1, 1];
+const gable = (
+  d: Draw,
+  w: Side,
+  { wide, tone }: Pick<Mill, "wide" | "tone">,
+  eaves: number,
+  knee: number,
+  ridge: number,
+  doors: number[],
+  detail: boolean,
+): void => {
   const m = wide / 2,
     k = wide / 18,
-    ring = [
+    ring: Spot[] = [
       [0, FLOOR],
       [w.long, FLOOR],
       [w.long, eaves],
@@ -101,11 +143,12 @@ const gable = (d, w, { wide, tone }, eaves, knee, ridge, doors, detail) => {
       [0, eaves],
     ];
   panel(d, w, ring, [], 0, "boards", tone, upright);
-  const diamond = (u, z, r) => {
-    for (const [q, e, look, c] of [
+  const diamond = (u: number, z: number, r: number): void => {
+    const rings: [number, number, string, number[]][] = [
       [r + 0.16, 0.05, "plaster", TRIM],
       [r, 0.08, "flat", DARK],
-    ])
+    ];
+    for (const [q, e, look, c] of rings)
       if (detail || look === "flat")
         panel(
           d,
@@ -159,16 +202,24 @@ const gable = (d, w, { wide, tone }, eaves, knee, ridge, doors, detail) => {
         [w.long, eaves],
       ],
     ])
-      d.s.bar(d.place(spot(w, ...a, 0.3)), d.place(spot(w, ...b, 0.3)), 0.12, "plaster", [0, 0, 1], 0.34, TRIM);
+      d.s.bar(
+        d.place(spot(w, a[0], a[1], 0.3)),
+        d.place(spot(w, b[0], b[1], 0.3)),
+        0.12,
+        "plaster",
+        [0, 0, 1],
+        0.34,
+        TRIM,
+      );
 };
-const slides = (d, w, { run, down }, detail) => {
+const slides = (d: Draw, w: Side, { run, down }: NonNullable<Mill["slide"]>, detail: boolean): void => {
   const { s, place } = d,
     m = w.long / 2,
     far = run + 5,
     foot = down - 0.4,
     top = FLOOR + 0.15,
-    z = (e) => top + (foot - top) * (e / far),
-    at = (u, e, up) => place(spot(w, m + u, z(e) + up, e));
+    z = (e: number): number => top + (foot - top) * (e / far),
+    at = (u: number, e: number, up: number): Point => place(spot(w, m + u, z(e) + up, e));
   for (const c of [-4.6, 4.6]) {
     s.bar(at(c, 0, 0), at(c, far, 0), 1.7, "boards", [0, 0, 1], 0.14, TIMBER);
     for (const e of [-0.95, 0.95])
@@ -202,9 +253,9 @@ const slides = (d, w, { run, down }, detail) => {
       });
   }
 };
-const sawmill = (mill) => (s, x, y, detail) => {
+const sawmill = (mill: Mill) => (s: Sheet, x: number, y: number, detail: boolean) => {
   const { at, turn, long, wide, tone, slide, yard, turret } = mill,
-    d = { ...pen(s, frameOf(turn, at)), s },
+    d: Draw = { ...pen(s, frameOf(turn, at)), s },
     { turned, face, place } = d,
     h = long / 2,
     v = wide / 2,
@@ -413,7 +464,7 @@ const sawmill = (mill) => (s, x, y, detail) => {
     ],
   );
   for (const w of [sidesOf(house)[1], sidesOf(house)[3]]) {
-    const g =
+    const g: Spot[] =
       w.a[1] === near
         ? [
             [0, top],
@@ -548,13 +599,13 @@ const sawmill = (mill) => (s, x, y, detail) => {
     );
   }
 };
-const round = ([u, v], r) => box(u - r, u + r, v - r, v + r);
+const round = ([u, v]: Point, r: number): Point[] => box(u - r, u + r, v - r, v + r);
 export const SAWMILLS = MILLS.map((mill) => {
   const { at, turn, z, file, long, wide, yard } = mill,
     { place } = frameOf(turn, at),
     { boiler, stack, burner } = plan(mill),
-    on = (ring) => ring.map((p) => place(p).slice(0, 2)),
-    deck = yard > 0 ? [wide / 2, wide / 2 + 3.5] : [-wide / 2 - 3.5, -wide / 2],
+    on = (ring: Point[]): Point[] => ring.map((p): Point => place(p).slice(0, 2)),
+    deck: [number, number] = yard > 0 ? [wide / 2, wide / 2 + 3.5] : [-wide / 2 - 3.5, -wide / 2],
     [u0, u1] = [-long / 2 + (mill.deck ?? (burner ? 10 : 2)), long / 2 - (burner ? 13 : 14)];
   return {
     name: "Sawmill of the 1890s",

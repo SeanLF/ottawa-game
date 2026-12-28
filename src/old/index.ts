@@ -7,7 +7,7 @@ import type { Block } from "../city/block";
 import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { unbuilt } from "../bridge/decks";
-import { patch as onGround } from "../draw/blocks/patch.ts";
+import { patchOf as onGround } from "../draw/blocks/patch.ts";
 import { beside } from "../road/roads";
 import bridges from "./bridges.json";
 import look from "./look.json";
@@ -69,8 +69,6 @@ const railInk = new THREE.Color(0x6d655c),
     new Surface("old rails", () => ({
       look: "metal",
       tone: vec3(railInk.r, railInk.g, railInk.b) as unknown as ReturnType<typeof vec3>,
-      rough: float(0.35),
-      metal: float(0.75),
     })),
     { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 },
   );

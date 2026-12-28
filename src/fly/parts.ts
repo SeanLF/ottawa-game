@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Riding } from "../player/cycle";
-import { type Act, dark, dress, figure } from "../player/figure";
+import { type Act, dark, figure } from "../player/figure";
 import { years } from "../you/who";
 
 interface About {
@@ -27,14 +27,9 @@ export const solid = (
   const whole = new THREE.Group(),
     body = new THREE.Mesh(
       g,
-      dress(
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide, ...look }),
-        false,
-        { uFloor: floor },
-        false,
-      ),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide, ...look }),
     ),
-    shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false));
+    shade = new THREE.Mesh(g, dark(floor));
   body.receiveShadow = shade.receiveShadow = true;
   shade.frustumCulled = false;
   whole.add(body, shade);

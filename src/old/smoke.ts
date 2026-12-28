@@ -1,3 +1,4 @@
+import { chanceAbs } from "../core/chance.ts";
 import * as THREE from "three";
 import { cameraPosition, distance, float, hash, instanceIndex, mix, smoothstep, vec3 } from "three/tsl";
 import { billboard, pieces, sources } from "../draw/blocks/billboard.ts";
@@ -66,7 +67,7 @@ export const smoke = (scene: THREE.Scene, blocks: ReadonlyMap<string, { readonly
             dx = (b[0] - a[0]) / l,
             dy = (b[1] - a[1]) / l;
           stacks.forEach(([along, behind, top], k) => {
-            const own = Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
+            const own = chanceAbs(seed, k);
             if (own > lit) return;
             const u = a[0] + dx * along - dy * behind,
               v = a[1] + dy * along + dx * behind;
