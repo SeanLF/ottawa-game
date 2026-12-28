@@ -81,11 +81,13 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
     if (!p) {
       full = 0;
       roars(0);
+      sky.heat = 0;
       return;
     }
     const t = uni.uT.value,
       look = body.look - p.face;
     burns += (Number(sky.burns) - burns) * eased(sky.burns ? 14 : 7, dt);
+    sky.heat = burns;
     full += (1 - full) * eased(FILLS, dt);
     turned += Math.atan2(Math.sin(look - turned), Math.cos(look - turned)) * eased(5, dt);
     roars(Number(sky.burns));
