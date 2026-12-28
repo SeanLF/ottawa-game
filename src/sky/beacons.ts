@@ -1,11 +1,20 @@
 import * as THREE from "three";
-import { cameraPosition, dot, float, instanceIndex, normalize, vec2 } from "three/tsl";
-import { uni } from "../core/core";
+import { MeshBasicNodeMaterial } from "three/webgpu";
+import {
+  cameraPosition,
+  dot,
+  float,
+  instanceIndex,
+  normalize,
+  positionGeometry,
+  smoothstep,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { billboard, flock } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 
 const MOST = 48;
-export const TURN = "float turnAt(float own) { return uT * 4.2 + own * 2.4; }";
 const flares = () =>
   flock(MOST, (spot) => {
     const eye = cameraPosition.sub(spot.xyz),
@@ -18,20 +27,25 @@ const flares = () =>
       shows: face.pow(5).mul(1.5).add(0.12).min(1),
     });
   });
-const sweep = () =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    polygonOffset: true,
-    polygonOffsetFactor: -6,
-    polygonOffsetUnits: -12,
-    uniforms: { uNight: uni.uNight, uT: uni.uT },
-    vertexShader: `uniform float uT; varying vec2 p; varying float a; ${TURN}
-void main() { p = position.xz * 2.0; a = turnAt(float(gl_InstanceID)); gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }`,
-    fragmentShader:
-      "uniform float uNight; varying vec2 p; varying float a; void main() { float r = length(p), beam = pow(max(0.0, dot(p / max(r, 0.01), vec2(cos(a), sin(a)))), 6.0); gl_FragColor = vec4(vec3(1.0, 0.45, 0.05) * smoothstep(1.0, 0.1, r) * (0.10 + 0.55 * beam) * (0.05 + 0.75 * uNight), 1.0); }",
-  });
+const sweep = () => {
+  const p = positionGeometry.xz.mul(2),
+    a = now.time.mul(4.2).add(float(instanceIndex).mul(2.4)),
+    r = p.length(),
+    beam = p.div(r.max(0.01)).dot(vec2(a.cos(), a.sin())).max(0).pow(6),
+    material = new MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -6,
+      polygonOffsetUnits: -12,
+    });
+  material.colorNode = vec3(1, 0.45, 0.05)
+    .mul(smoothstep(1, 0.1, r))
+    .mul(beam.mul(0.55).add(0.1))
+    .mul(now.night.mul(0.75).add(0.05));
+  return material;
+};
 export const beacons = (scene: THREE.Scene, sweeps = 22) => {
   const add = (g: THREE.BufferGeometry, m: THREE.Material, order: number) => {
     const mesh = new THREE.InstancedMesh(g, m, MOST);
