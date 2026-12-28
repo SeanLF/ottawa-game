@@ -1,3 +1,4 @@
+import { shown } from "../draw/blocks/moves.ts";
 import * as THREE from "three";
 import { appear, type Held } from "../draw/batch";
 import { CELL, me, name, sentAt, upload } from "../core/core";
@@ -297,7 +298,7 @@ export const gate = (
     fixed = sightOf(),
     always: { held: Held[] }[] = [];
   const show = (a: Arrival): void => {
-    for (const o of a.list) o.layers.set(0);
+    for (const o of a.list) shown(o);
     if (a.block) {
       a.block.plain = !a.block.haveAir.value;
       hide(a.block);
@@ -405,7 +406,7 @@ export const gate = (
         waiting.splice(waiting.indexOf(a), 1);
         for (const o of a.list) {
           known.delete(o);
-          o.layers.set(0);
+          shown(o);
         }
       } else if (!complete(a) && (stuck(quiet(a), opened, from) || (jammed && ALONE.has(lack(a) ?? "")))) {
         console.warn(

@@ -223,13 +223,6 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
         side: THREE.DoubleSide,
       }),
     );
-  lugs.material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <color_fragment>",
-      "#include <color_fragment>\nploughed = 1.0;",
-    );
-  };
-  lugs.material.customProgramCacheKey = () => "lugs";
   Object.assign(lugs, { frustumCulled: false, receiveShadow: true });
   glass.rotation.z = 0.42;
   glass.position.set(0.5, 1.0, 0);

@@ -1,3 +1,4 @@
+import { moves } from "../draw/blocks/moves.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -330,6 +331,7 @@ export const garage = async (
       m.sortObjects = false;
       m.frustumCulled = false;
       m.receiveShadow = true;
+      if (own) moves(m);
       scene.add(m);
       return m;
     };

@@ -7,8 +7,6 @@ import {
   batchColor,
   float,
   instancedMesh,
-  int,
-  ivec2,
   mix,
   normalLocal,
   positionGeometry,
@@ -21,20 +19,16 @@ import {
   uniform,
   vec2,
   vec3,
-  vec4,
 } from "three/tsl";
 import { uni } from "../core/core";
+import { acted } from "../draw/blocks/pose.ts";
+import type { Placed } from "../draw/blocks/surface.ts";
 import { ofObject } from "./own";
 import { oldAt } from "./years";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
-interface Placed {
-  at: V3;
-  up: V3;
-}
 const drySeason = new THREE.Vector4(),
   citySeason = new THREE.Vector4();
 export const rooms = new WeakSet<THREE.Object3D>();
@@ -46,7 +40,7 @@ export const live = {
     .onRenderUpdate(({ scene }) => (scene && rooms.has(scene) ? drySeason : citySeason.copy(uni.uSeason.value))),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
-const placed = (shape: () => Placed): V3 =>
+export const placed = (shape: () => Placed): V3 =>
   Fn((_: unknown, builder: THREE.NodeBuilder) => {
     const { at, up } = shape(),
       { object } = builder as unknown as { object: THREE.Object3D },
@@ -187,32 +181,10 @@ export const told = (): V3 =>
     };
   });
 
-const boned = (bones: ReturnType<typeof ofObject.table>, bone: F, line: F, v: V4): V3 => {
-  const o = ivec2(int(bone.add(0.5)).mul(3), int(line.add(0.5))),
-    at = (k: number) => bones(o.add(ivec2(k, 0))).dot(v);
-  return vec3(at(0), at(1), at(2));
-};
-const posedBy = (line: F, v: V4): V3 => {
-  const bones = ofObject.table("bones"),
-    joints = row("joints"),
-    shares = row("shares");
-  return boned(bones, joints.x, line, v)
-    .mul(shares.x)
-    .add(boned(bones, joints.y, line, v).mul(shares.y))
-    .add(boned(bones, joints.z, line, v).mul(shares.z)) as unknown as V3;
-};
-const acted = (first: F, count: F, frame: F): Placed => {
-  const i = frame.floor(),
-    part = frame.sub(i),
-    one = first.add(i.mod(count)).toVar(),
-    two = first.add(i.add(1).mod(count)).toVar(),
-    of = (v: V4) => mix(posedBy(one, v), posedBy(two, v), part) as unknown as V3;
-  return { at: of(vec4(positionGeometry, 1)), up: of(vec4(normalGeometry, 0)) };
-};
 export const walking = (): V3 =>
   placed(() => {
     const act = row("act");
-    return acted(act.x, act.y, live.time.mul(act.z).add(act.w));
+    return acted(ofObject.table("bones"), { first: act.x, count: act.y, frame: live.time.mul(act.z).add(act.w) });
   });
 export const himself = (): V3 =>
   placed(() => {
@@ -220,8 +192,9 @@ export const himself = (): V3 =>
       two = ofObject.triple("two"),
       much = ofObject.number("mix"),
       tall = ofObject.triple("tall"),
-      a = acted(one.x, one.y, one.z),
-      b = acted(two.x, two.y, two.z);
+      bones = ofObject.table("bones"),
+      a = acted(bones, { first: one.x, count: one.y, frame: one.z }),
+      b = acted(bones, { first: two.x, count: two.y, frame: two.z });
     return { at: mix(a.at, b.at, much).mul(tall) as unknown as V3, up: mix(a.up, b.up, much) as unknown as V3 };
   });
 

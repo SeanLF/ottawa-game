@@ -1,0 +1,35 @@
+import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import looks from "./surfaces.json" with { type: "json" };
+
+export type Look = keyof typeof looks;
+export interface Row {
+  rough: number;
+  metal?: number;
+  coat?: number;
+  worn?: boolean;
+  scan?: string;
+}
+export const rowOf = (look: Look): Row => looks[look];
+export interface Placed {
+  at: Node<"vec3">;
+  up: Node<"vec3">;
+}
+export interface Parts {
+  look: Look;
+  tone: Node<"vec3">;
+  rough?: Node<"float">;
+  shine?: Node<"float">;
+  glow?: Node<"vec3">;
+  hole?: Node<"float">;
+  shape?: () => Placed;
+}
+export class Surface extends THREE.Material {
+  readonly parts: () => Parts;
+  constructor(name: string, parts: () => Parts, sides: THREE.Side = THREE.FrontSide) {
+    super();
+    this.name = name;
+    this.parts = parts;
+    this.side = sides;
+  }
+}

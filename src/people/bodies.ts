@@ -1,3 +1,4 @@
+import { moves as casting } from "../draw/blocks/moves.ts";
 import { bytesOf, modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -451,6 +452,7 @@ const bodies = (
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
+      if (m !== dark) casting(mesh);
       mesh.count = 0;
       scene.add(mesh);
       return mesh;
@@ -526,6 +528,7 @@ const bodies = (
           mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           mesh.frustumCulled = false;
           mesh.receiveShadow = true;
+          casting(mesh);
           mesh.count = 0;
           scene.add(mesh);
           return Promise.resolve(onChip()?.compileAsync(mesh, ahead, whole(scene))).then(() => {

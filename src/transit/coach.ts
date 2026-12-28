@@ -1,3 +1,4 @@
+import { moves } from "../draw/blocks/moves.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -152,6 +153,7 @@ export const coach = async (
         });
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { frustumCulled: false, receiveShadow: true, count: 0, visible: false });
+      if (m !== dark) moves(mesh);
       scene.add(mesh);
       return { mesh, own, lamp, self };
     },

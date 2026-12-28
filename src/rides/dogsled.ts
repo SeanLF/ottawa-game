@@ -220,13 +220,6 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     new THREE.MeshStandardMaterial({ color: ROPE, roughness: 0.9 }),
     12 + many * 2 + 2,
   );
-  ropes.material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <color_fragment>",
-      "#include <color_fragment>\nploughed = 1.0;",
-    );
-  };
-  ropes.material.customProgramCacheKey = () => "gangline";
   Object.assign(ropes, { frustumCulled: false, receiveShadow: true });
   me.whole.position.y = DECK;
   body.add(pair(sled()), claw, me.whole);

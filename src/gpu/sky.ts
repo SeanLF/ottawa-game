@@ -1,3 +1,4 @@
+import { twoShadows } from "./shadows";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -109,6 +110,7 @@ export const sky = (real: THREE.WebGPURenderer) => {
     Object.assign(sun.shadow, { bias: -0.0003, normalBias: 0.06, radius: 1.6, autoUpdate: false, needsUpdate: true });
     sun.shadow.mapSize.set(shadows, shadows);
     sun.castShadow = true;
+    twoShadows(sun);
     scene.fog = fog;
     (scene as unknown as { backgroundNode: unknown }).backgroundNode = seen;
     scene.add(sun, sun.target, fill);

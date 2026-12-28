@@ -33,6 +33,8 @@ import * as shapes from "./shapes";
 import { groundSkin, houseSkins, painted, paneSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
+import { Surface } from "../draw/blocks/surface.ts";
+import { surfaced } from "./surfaces";
 import { oldHere } from "./years";
 
 type F = Node<"float">;
@@ -263,14 +265,6 @@ const makers = (world: World) => {
       m.positionNode = him ? shapes.himself() : shapes.walking();
       return m;
     },
-    beast: () => {
-      const ink = four("color"),
-        coat = four("coat"),
-        m = new Stuff({ roughness: 0.95 });
-      m.colorNode = varying(mix(ink.rgb, coat.rgb, ink.a));
-      m.positionNode = shapes.walking();
-      return m;
-    },
     leaf: () => {
       const seen = ofObject.map(uv()) as unknown as V4,
         tone = varying(shapes.treeTone()),
@@ -394,12 +388,18 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   return next;
 };
 const SHARED = new Set<Kind>(["piece", "glass", "folk"]),
-  MOVING = new Set<Kind>(["folk", "beast", "car"]);
+  MOVING = new Set<Kind>(["folk", "car"]);
 export const dresser = (world: World) => {
   const make = makers(world),
     shared = new Map<string, THREE.NodeMaterial>(),
     chosen = new WeakMap<THREE.Material, THREE.NodeMaterial | null>();
   const choose = (m: Coloured, o: THREE.Mesh | THREE.LineSegments): THREE.NodeMaterial | null => {
+    if (m instanceof Surface) {
+      const { made, hole } = surfaced(world, m);
+      if (hole) holes.set(made, hole);
+      alive.add(made);
+      return made;
+    }
     const effect = effects[m.name];
     if (effect && "uniforms" in m) return effect((m as unknown as { uniforms: Told }).uniforms);
     const key = nameOf(m, o),

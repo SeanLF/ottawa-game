@@ -1,3 +1,4 @@
+import { moves } from "../draw/blocks/moves.ts";
 import { bytesOf } from "../packed/binary";
 import { dressed as feasted } from "../you/feast.ts";
 import * as THREE from "three";
@@ -265,6 +266,7 @@ export const figure = async (
     whole = new THREE.Group();
   skinned.receiveShadow = shade.receiveShadow = true;
   skinned.frustumCulled = shade.frustumCulled = false;
+  moves(skinned);
   whole.add(skinned, shade);
   const mien = { mood: { value: new THREE.Vector4() }, mien: { value: new THREE.Vector4() } },
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
@@ -281,6 +283,7 @@ export const figure = async (
     );
   let pieces = 0,
     met: Met | null = null;
+  moves(fine);
   fine.receiveShadow = true;
   fine.frustumCulled = false;
   const dons = (on: number): void => {

@@ -1,0 +1,15 @@
+{
+  "cloth": { "rough": 0.92 },
+  "fur": { "rough": 0.95 },
+  "skin": { "rough": 0.6 },
+  "rubber": { "rough": 0.9 },
+  "plastic": { "rough": 0.45 },
+  "metal": { "rough": 0.38, "metal": 0.85 },
+  "paint": { "rough": 0.42, "worn": true },
+  "coachwork": { "rough": 0.38, "coat": 1 },
+  "glass": { "rough": 0.04, "coat": 1 },
+  "brick": { "rough": 0.9, "scan": "brick" },
+  "stone": { "rough": 0.9, "scan": "stone" },
+  "concrete": { "rough": 0.9, "scan": "concrete" },
+  "wood": { "rough": 0.85, "scan": "wood" }
+}
