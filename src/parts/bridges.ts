@@ -159,19 +159,19 @@ const between = (x, y) => {
     q = Math.abs(SAPPERS.of(x, y)[1] - DECK) + 0.01;
   return (a * q + b * p) / (p + q);
 };
-const patch = (edge) => {
+const lip = (edge) => {
   const top = (p) => [...p, between(...p)],
     near = [SAPPERS.at(SAPPERS.long, edge), DUFFERIN.at(DUFFERIN.long, -edge)].map(top);
   return { bend: BEND.map(top), near };
 };
 export const CORNERS = (() => {
-  const { bend, near } = patch(DECK),
+  const { bend, near } = lip(DECK),
     flat = [...bend, ...near],
     shut = ([x, y, z]) => [x, y, z, z],
     ring = [
       ...bend.map(([x, y, z]) => [x, y, z, Math.min(ground(x, y), z - 2)]),
       shut(bend.at(-1)),
-      ...patch(DECK - 0.4).near.map(shut),
+      ...lip(DECK - 0.4).near.map(shut),
       shut(bend[0]),
     ],
     t = ShapeUtils.triangulateShape(
