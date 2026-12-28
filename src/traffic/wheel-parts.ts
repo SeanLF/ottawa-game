@@ -30,48 +30,79 @@ export const wheelParts = (row: RunningGear): (Wheel | null)[] =>
     return { at: [x, y, z], radius: tyre?.[3] ?? y, steer: code !== 1 };
   });
 
-const wheelAt = (
-  points: Points,
-  k: number,
-  parts: readonly (Part | null)[],
-  wheels: readonly (Wheel | null)[],
-): [Part, Wheel] | null => {
-  const x = points.getX(k),
-    y = points.getY(k),
-    z = points.getZ(k);
-  for (let i = 0; i < parts.length; i += 1) {
-    const part = parts[i],
-      wheel = wheels[i];
-    if (!part || !wheel) continue;
-    const [, wx, wy, wz] = part;
-    if (Math.abs(x - wx) <= WHEEL_WIDTH && Math.hypot(y - wy, z - wz) <= wheel.radius) return [part, wheel];
+const CENTRED = 0.12;
+interface Lump {
+  low: [number, number, number];
+  high: [number, number, number];
+}
+
+const lumpsOf = (points: Points, index: ArrayLike<number> | null, skip: (k: number) => boolean): Int32Array => {
+  const root = Int32Array.from({ length: points.count }, (_, k) => k),
+    at = new Map<string, number>(),
+    top = (k: number): number => {
+      let up = k;
+      while (root[up] !== up) up = root[up] = root[root[up]];
+      return up;
+    };
+  for (let k = 0; k < points.count; k += 1) {
+    if (skip(k)) continue;
+    const key = [points.getX(k), points.getY(k), points.getZ(k)].map((v) => Math.round(v * 1e4)).join(),
+      same = at.get(key);
+    if (same === undefined) at.set(key, k);
+    else root[top(k)] = top(same);
   }
-  return null;
+  for (let t = 0; index && t < index.length; t += 3)
+    for (const other of [index[t + 1], index[t + 2]])
+      if (!skip(index[t]) && !skip(other)) root[top(other)] = top(index[t]);
+  return root.map((_, k) => top(k));
 };
+
+const boxesOf = (points: Points, lumps: Int32Array): Map<number, Lump> => {
+  const boxes = new Map<number, Lump>();
+  lumps.forEach((id, k) => {
+    const spot = [points.getX(k), points.getY(k), points.getZ(k)],
+      box = boxes.get(id) ?? { low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity] };
+    for (const q of [0, 1, 2]) {
+      box.low[q] = Math.min(box.low[q], spot[q]);
+      box.high[q] = Math.max(box.high[q], spot[q]);
+    }
+    boxes.set(id, box);
+  });
+  return boxes;
+};
+
+export const isWheelPiece = ({ low, high }: Lump, [, x, y, z]: Part, radius: number): boolean =>
+  low[0] >= x - WHEEL_WIDTH &&
+  high[0] <= x + WHEEL_WIDTH &&
+  Math.abs((low[1] + high[1]) / 2 - y) <= radius * CENTRED &&
+  Math.abs((low[2] + high[2]) / 2 - z) <= radius * CENTRED &&
+  Math.max(high[1] - low[1], high[2] - low[2]) <= radius * 2.1;
 
 export const wheelGears = (
   points: Points,
   own: PartIds | undefined,
   parts: readonly (Part | null)[],
   wheels: readonly (Wheel | null)[],
+  index: ArrayLike<number> | null,
 ): { gear: Float32Array; radius: Float32Array } => {
-  const count = points.count,
+  const { count } = points,
     gear = new Float32Array(count * 4),
     radius = new Float32Array(count);
   if (!own) return { gear, radius };
+  const named = (k: number): boolean => own.getX(k) >= 1,
+    lumps = lumpsOf(points, index, named),
+    home = new Map<number, number>();
+  for (const [id, box] of boxesOf(points, lumps))
+    if (!named(id))
+      home.set(
+        id,
+        parts.findIndex((part, i) => part && wheels[i] && isWheelPiece(box, part, wheels[i].radius)),
+      );
   for (let k = 0; k < count; k += 1) {
-    const id = own.getX(k) - 1,
-      part = parts[id];
+    const i = named(k) ? own.getX(k) - 1 : (home.get(lumps[k]) ?? -1),
+      part = parts[i];
     if (part) gear.set(part, k * 4);
-    radius[k] = wheels[id]?.radius ?? 0;
-  }
-  for (let k = 0; k < count; k += 1) {
-    if (own.getX(k) - 1 >= 0) continue;
-    const hit = wheelAt(points, k, parts, wheels);
-    if (!hit) continue;
-    const [part, wheel] = hit;
-    gear.set(part, k * 4);
-    radius[k] = wheel.radius;
+    radius[k] = wheels[i]?.radius ?? 0;
   }
   return { gear, radius };
 };

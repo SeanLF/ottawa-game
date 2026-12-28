@@ -234,7 +234,7 @@ export const flat = (
     out.setAttribute(name, new THREE.BufferAttribute(data, size));
   }
   out.setIndex(g.getIndex()).applyMatrix4(at);
-  const { gear, radius } = wheelGears(out.getAttribute("position"), own, parts, wheels);
+  const { gear, radius } = wheelGears(out.getAttribute("position"), own, parts, wheels, out.getIndex()?.array ?? null);
   const joint = new Float32Array(count);
   if (busShift !== undefined) {
     const shift = busShift,

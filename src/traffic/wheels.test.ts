@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { shellOf } from "../people/source.ts";
-import { partsOf, resting, WHEEL_WIDTH, wheelGears, wheelParts } from "./wheel-parts.ts";
+import { isWheelPiece, partsOf, resting, wheelGears, wheelParts } from "./wheel-parts.ts";
 import type { Vehicle } from "./wheels.ts";
 
 const BASE = new URL("../../builder/page/models/rides/", import.meta.url);
@@ -57,40 +57,36 @@ test("the resting state has straight wheels, clean paint and no damage", () => {
   assert.equal(rest.w, 0);
 });
 
-test("every vertex of a wheel shares its gear across all vehicles", {
+test("no triangle of any vehicle is torn between a wheel and the body", {
   skip: existsSync(BASE) ? false : "needs the city data",
 }, async () => {
   const failed: string[] = [];
   for (const { row, file } of rows()) {
     const parts = partsOf(row),
-      wheels = wheelParts({ parts, wheels: row.wheels }),
       sh = await shellOf(new URL(`${file}-near.glb`, BASE).pathname),
-      n = sh.at.length / 3,
       points = {
-        count: n,
+        count: sh.at.length / 3,
         getX: (k: number) => sh.at[k * 3],
         getY: (k: number) => sh.at[k * 3 + 1],
         getZ: (k: number) => sh.at[k * 3 + 2],
       },
-      { gear } = wheelGears(points, { getX: (k: number) => sh.part[k] }, parts, wheels),
-      bad: string[] = [];
-    for (let i = 0; i < parts.length; i += 1) {
-      const part = parts[i],
-        wheel = wheels[i];
-      if (!part || !wheel) continue;
-      const [, x0, y0, z0] = part;
-      let wrong = 0;
-      for (let k = 0; k < n; k += 1) {
-        if (sh.part[k] !== 0 && sh.part[k] !== i + 1) continue;
-        const x = points.getX(k),
-          y = points.getY(k),
-          z = points.getZ(k);
-        if (Math.abs(x - x0) > WHEEL_WIDTH || Math.hypot(y - y0, z - z0) > wheel.radius) continue;
-        if (Math.round(gear[k * 4]) !== part[0]) wrong += 1;
-      }
-      if (wrong) bad.push(`wheel ${i + 1} (${part[0]}) has ${wrong} vertices off gear`);
+      own = { getX: (k: number) => sh.part[k] },
+      { gear } = wheelGears(points, own, parts, wheelParts({ parts, wheels: row.wheels }), sh.index),
+      same = (a: number, b: number) => [0, 1, 2, 3].every((q) => gear[a * 4 + q] === gear[b * 4 + q]);
+    let torn = 0;
+    for (let t = 0; t < sh.index.length; t += 3) {
+      const [a, b, c] = [sh.index[t], sh.index[t + 1], sh.index[t + 2]];
+      if ([a, b, c].every((k) => sh.part[k] === 0) && !(same(a, b) && same(a, c))) torn += 1;
     }
-    if (bad.length) failed.push(`${row.id}: ${bad.join("; ")}`);
+    if (torn) failed.push(`${row.id}: ${torn}`);
   }
   assert.deepEqual(failed, []);
+});
+
+test("a hub on the axle is a wheel piece; a fender, a fork and a body beside it are not", () => {
+  const axle: [number, number, number, number] = [1, 0, 0.5, 0];
+  assert.ok(isWheelPiece({ low: [-0.1, 0.3, -0.2], high: [0.1, 0.7, 0.2] }, axle, 0.5));
+  assert.ok(!isWheelPiece({ low: [-0.1, 0.6, -0.5], high: [0.1, 1, 0.5] }, axle, 0.5));
+  assert.ok(!isWheelPiece({ low: [-0.1, 0.5, -0.05], high: [0.1, 1.2, 0.05] }, axle, 0.5));
+  assert.ok(!isWheelPiece({ low: [-1, 0, -2], high: [1, 1, 2] }, axle, 0.5));
 });
