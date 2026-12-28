@@ -1,13 +1,14 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { type Floor, floorsOf } from "../../bridge/deckfloor.ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { floorsOf } from "../../bridge/deckfloor.ts";
+import type { Deck } from "../../bridge/decks.ts";
 import { type Point, within } from "../../design/polygon.ts";
 import band from "../../parade/band.json" with { type: "json" };
 import { GRAVE } from "../../taking/grave.ts";
-import { CELL, cityAt } from "../city.ts";
+import { CELL, cityAt, type Cell } from "../city.ts";
 import events from "../events.json" with { type: "json" };
-import laid from "../laid.json" with { type: "json" };
+import type { Laid } from "../laid.ts";
 import plan from "./areas.json" with { type: "json" };
-import { type Area, offCrowd, rim } from "./areas.ts";
+import { areas, offCrowd, rim } from "./areas.ts";
 import { LOW, packed, STEP, wornBy } from "./look.ts";
 
 const [kit, address, out] = process.argv.slice(2),
@@ -18,18 +19,11 @@ const [kit, address, out] = process.argv.slice(2),
   BODIES = [0.14, 0.14, 0.14, 0.15, 0.15, 0.15, 0.065, 0.065],
   ROOM: Record<string, number> = { stage: 7.4, stand: 3.1, stall: 2.5, table: 1.6 },
   STEEP = 0.45;
-interface Bridge {
-  decks: (Floor & { dry?: number })[];
-}
-interface Laid {
-  pieces: unknown[][];
-  flags?: unknown[][];
-}
-const laidOf = (id: string): Laid => (laid as Record<string, Laid>)[id],
+const laid: Record<string, Laid> = JSON.parse(readFileSync(new URL("../laid.json", import.meta.url), "utf8")),
   lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647,
   chance = lots(701),
   city = cityAt(kit, address),
-  bridges: Bridge = await (await fetch(`${address}/bridges`)).json(),
+  bridges: { decks: Deck[] } = await (await fetch(`${address}/bridges`)).json(),
   decks = floorsOf(bridges.decks.filter((d) => d.dry !== 1));
 const beside = (line: number[][], x: number, y: number): number =>
   Math.min(
@@ -69,7 +63,7 @@ const soft = (x: number, y: number): number => {
   return (v(a, b) * (1 - u) + v(a + 1, b) * u) * (1 - w) + (v(a, b + 1) * (1 - u) + v(a + 1, b + 1) * u) * w;
 };
 const stand = around<number[]>(9),
-  cells = new Map<string, Awaited<ReturnType<typeof city.cell>>>(),
+  cells = new Map<string, Cell>(),
   people: {
     x: number;
     y: number;
@@ -104,15 +98,13 @@ city.placed.forEach((p) => {
 });
 for (const e of events)
   if (e.days?.some(([m, d]) => plan.days.some(([a, b]) => a === m && b === d))) {
-    for (const [model, x, y] of laidOf(e.id).pieces) {
-      const r = ROOM[String(model).split("_")[0]];
-      if (r && typeof x === "number" && typeof y === "number") stand.add(x, y, [x, y, r]);
+    for (const [model, x, y] of laid[e.id].pieces) {
+      const r = ROOM[model.split("_")[0]];
+      if (r) stand.add(x, y, [x, y, r]);
     }
-    for (const [x, y] of laidOf(e.id).flags ?? [])
-      if (typeof x === "number" && typeof y === "number") stand.add(x, y, [x, y, 0.3]);
+    for (const [x, y] of laid[e.id].flags ?? []) stand.add(x, y, [x, y, 0.3]);
   }
 const lane = (band.ways as Record<string, number[][]>)[plan.lane.way];
-const areas: Area[] = plan.areas;
 for (const [which, area] of areas.entries()) {
   const line = area.outline ?? area.line ?? [],
     grow = area.outline ? 0 : (area.half ?? 0),

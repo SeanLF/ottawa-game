@@ -22,6 +22,7 @@ import { me, uni } from "../core/core";
 import { day } from "../day";
 import { awaited } from "../day/wait";
 import type { Row } from "../placed/rows";
+import type { Laid } from "./laid.ts";
 import { past } from "../old/shader";
 import { tall } from "../core/solids";
 import { layers, world } from "../core/world";
@@ -33,7 +34,7 @@ import { barsOf, edgeOf } from "./mass/bars";
 import type { carvings } from "./ice";
 import { lampAt, SLOW } from "./ice/lamps";
 import { isCarved, plinthOf, SNOW } from "./ice/plinths";
-import { party, type Person, type Place } from "./party";
+import { party, type Person } from "./party";
 import type { cloths, Hung } from "./ribs/cloths";
 import { counterOf, counters, crewOf } from "./ribs/counter";
 import { shows } from "./shows";
@@ -42,12 +43,6 @@ import type { slides } from "./slides";
 import { isHill } from "./slides/hill.ts";
 import { isTug } from "./tug/match.ts";
 
-interface Laid {
-  pieces: [model: string, x: number, y: number, turn: number, size: Row["size"]][];
-  people: Place[];
-  flags?: [x: number, y: number][];
-  lights: [x: number, y: number, turn: number, long: number, wide: number, power: number, ice?: number][];
-}
 interface Placed {
   put: (row: Row) => void;
   drop: (id: string) => void;
