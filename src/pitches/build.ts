@@ -100,7 +100,7 @@ export const build = (place: Place, height: Height): Made | null => {
   const upright = (u: number, v: number, thick: number, tall: number, mat = IRON) => {
     const [x, y, low] = P(u, v, 0);
     post(h, [x, y, low - 0.2], thick, tall + 0.2, mat, BOTH);
-    posts.push({ x, y, r: thick / 2 + 0.04 });
+    posts.push({ x, y, r: thick / 2 + 0.04, tall });
   };
   const bar = (a: Spot, b: Spot, thick: number, mat = WHITE, show = BOTH) => beam(h, a, b, thick, thick, mat, -9, show);
   const sheer = (p: [Spot, Spot, Spot, Spot], across: number, up: number, knit: number[], show: number) =>
@@ -130,7 +130,7 @@ export const build = (place: Place, height: Height): Made | null => {
     for (const v of [a, b]) {
       const [x, y, low] = P(u, v, 0);
       post(h, [x, y, low - 0.2], 0.12, Math.max(gh, tall) + 0.2, WHITE, BOTH);
-      posts.push({ x, y, r: 0.1 });
+      posts.push({ x, y, r: 0.1, tall: Math.max(gh, tall) });
       bar(P(u, v, gh - 0.06), P(top, v, gh - 0.06), 0.05);
       bar(P(top, v, gh - 0.06), P(back, v, 0.02), 0.05);
       bar(P(u, v, 0.02), P(back, v, 0.02), 0.05);
@@ -186,7 +186,7 @@ export const build = (place: Place, height: Height): Made | null => {
       sheer([P(...a, 0), P(...b, 0), P(...b, tall), P(...a, tall)], l / many, tall, CHAIN, BOTH);
       for (const up of [0.05, tall - 0.05]) bar(P(...a, up), P(...b, up), 0.05, IRON);
     }
-    posts.push(...dots(spot(...from), spot(...to), 0.35, 0.12));
+    posts.push(...dots(spot(...from), spot(...to), 0.35, 0.12).map((p) => ({ ...p, tall })));
   };
 
   if (sport === "basketball" || sport === "skate") lay(ring, rules.tones.asphalt);
@@ -254,6 +254,7 @@ export const build = (place: Place, height: Height): Made | null => {
         ...dots(spot((low + high) / 2, -half), spot((low + high) / 2, half), 0.6, run / 2).map((p) => ({
           ...p,
           low: true,
+          tall: 0.6,
         })),
       );
     }

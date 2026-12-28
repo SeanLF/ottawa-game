@@ -16,7 +16,17 @@ import { narrows } from "../water/gates";
 import type { Inside } from "../inside";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
-import { around, type Box, clearOf, type Edges, offBoxes, offPosts, type Post, wallsNear } from "../core/room";
+import {
+  around,
+  type Box,
+  clearOf,
+  type Edges,
+  offBoxes,
+  offPosts,
+  overPost,
+  type Post,
+  wallsNear,
+} from "../core/room";
 import { cheat } from "../core/cheat";
 import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
@@ -660,8 +670,8 @@ export const player = ({
   const sunk = ({ seat: { on }, way }: Rest): number => (on?.stands ? 0 : way.there);
   const standable = (x: number, y: number): boolean => {
     const room = indoors(),
-      clear = (all: readonly { x: number; y: number; r: number }[]): boolean =>
-        all.every((p) => Math.hypot(p.x - x, p.y - y) > p.r + ROOM);
+      clear = (all: readonly { x: number; y: number; r: number; tall?: number }[]): boolean =>
+        all.every((p) => overPost(p, me.lift) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM);
     if (room) return room.ground(x, y, eye ?? 0) !== null && clear(room.posts(x, y, eye ?? 0));
     return (
       !solid(x, y) &&
@@ -1087,7 +1097,7 @@ export const player = ({
     const was = { vx: m.vx, vy: m.vy };
     let met: Box | null = null,
       touch: { at: { x: number; y: number }; n: { x: number; y: number }; deep: number } | null = null;
-    if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25);
+    if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25, me.lift);
     else if (me.lift < 1.6) {
       for (const box of boxes)
         for (const [nose, wide] of ride ? hullOf(own(ride)) : ON_FOOT) {
@@ -1106,7 +1116,7 @@ export const player = ({
     }
     if (!room) {
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
-      meets((at) => atPost(stems, at));
+      meets((at) => atPost(stems, at, me.lift));
       yielding(x, y);
       const got =
         met && touch && ride && own(ride).draw === "motor"
@@ -1296,7 +1306,7 @@ export const player = ({
         return (a: number, b: number): boolean => {
           const z = surface(a, b, top),
             step = level === null ? 0 : Math.abs(z - level),
-            [x, y] = offBoxes(boxes, ...offPosts(trunks, a, b, 0.55), 0.6);
+            [x, y] = offBoxes(boxes, ...offPosts(trunks, a, b, 0.55, me.lift), 0.6);
           level = z;
           return step < STEP_DOGS && x === a && y === b && free(a, b, null, 0);
         };
@@ -2105,7 +2115,9 @@ export const player = ({
     stems =
       room || me.lift > 3.5
         ? []
-        : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt).filter((p) => onHis(his, p.z ?? foots(p.x, p.y)));
+        : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt).filter(
+            (p) => onHis(his, p.z ?? foots(p.x, p.y)) && !overPost(p, me.lift),
+          );
     boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()].filter(here);
     folk = riding() ? [...people()].filter(here) : [];
   };

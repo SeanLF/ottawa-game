@@ -242,7 +242,7 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
     hue.push(r * own, g * own, blue * own);
     lists.set(shape, at);
     hues.set(shape, hue);
-    if (round) posts.push({ x: mx, y: my, r: l / 2, low: true, dream: false, live: () => inSeason(shape) });
+    if (round) posts.push({ x: mx, y: my, r: l / 2, low: true, tall, dream: false, live: () => inSeason(shape) });
     else if (shape !== "path" && shape !== "bed")
       wall.add([
         [a[0], a[1]],

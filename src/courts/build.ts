@@ -96,7 +96,7 @@ const net = (
   post(h, [mid[0], mid[1], mid[2]], 0.05, middle - 0.05, WHITE, WARM);
   const ends = [-half, half].map((v): Post => {
     const [x, y] = spot(court, 0, v);
-    return { x, y, r: 0.1 };
+    return { x, y, r: 0.1, tall };
   });
   return { ends, line: dots(spot(court, 0, -half), spot(court, 0, half), 0.35, 0.12) };
 };

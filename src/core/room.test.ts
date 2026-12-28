@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { beside, clearOf, offBoxes, offPosts } from "./room.ts";
+import { beside, clearOf, offBoxes, offPosts, overPost } from "./room.ts";
 
 const wall = (ax: number, ay: number, bx: number, by: number) => [ax, ay, bx, by, 0, 12, 70, 0];
 test("nobody ends up with their eye in a wall, corner or narrow gap", () => {
@@ -52,4 +52,22 @@ test("the wall of a house that hangs over a street stands at its floors and not 
     [71.7, 73.9, 76, 81, 90].map((z) => beside(hangs, 0, z)),
     [false, false, true, true, false],
   );
+});
+
+test("a board stops low down, and is passed over once the feet are above it", () => {
+  const board = { x: 0, y: 0, r: 0.12, tall: 1.2 };
+  assert.equal(overPost(board, 0), false);
+  assert.equal(overPost(board, 1.1), false);
+  assert.equal(overPost(board, 1.3), true);
+  assert.equal(overPost({ x: 0, y: 0, r: 0.2 }, 40), false);
+});
+test("coming down on top of a board pushes him out to one side instead of trapping him", () => {
+  const board = [{ x: 0, y: 0, r: 0.5, tall: 1.2 }];
+  assert.deepEqual(offPosts(board, 0.01, 0, 0.3, 1.3), [0.01, 0]);
+  let x = 0.01,
+    y = 0;
+  for (const lift of [1.2, 1.0, 0.8, 0.5]) {
+    [x, y] = offPosts(board, x, y, 0.3, lift);
+    assert.ok(Math.hypot(x, y) >= 0.79, `${lift}: ${x},${y}`);
+  }
 });
