@@ -1,3 +1,4 @@
+import { afresh } from "./sets.ts";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { attribute, float, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
@@ -24,5 +25,5 @@ export const walked = (world: World, road: THREE.NodeMaterial, old: F): THREE.No
   m.colorNode = mix(colour, STONE.mul(walk.aoNode as unknown as F), kerb.mul(0.7));
   m.roughnessNode = mix(m.roughnessNode as unknown as F, walk.roughnessNode as unknown as F, on);
   m.normalNode = mix(m.normalNode as unknown as V3, walk.normalNode as unknown as V3, on).normalize();
-  return m;
+  return afresh(m);
 };

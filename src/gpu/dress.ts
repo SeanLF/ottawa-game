@@ -31,7 +31,7 @@ import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
-import { evenly } from "./sets.ts";
+import { afresh, evenly } from "./sets.ts";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
 import { sortOf } from "./known.ts";
@@ -168,7 +168,7 @@ const makers = (world: World) => {
         );
       return road === "deck" ? walked(world, skin, oldHere()) : skin;
     },
-    paving: (key: string) => pavingSkin(world, optionsOf(key, "paving").pattern),
+    paving: (key: string) => afresh(pavingSkin(world, optionsOf(key, "paving").pattern)),
     house: (key: string) => coats[optionsOf(key, "house").coat],
     piece: (key: string) => {
       const look = materialLook(key);
