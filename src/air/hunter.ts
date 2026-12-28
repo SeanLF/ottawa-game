@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./hunter.json" with { type: "json" };
 import { GRAVE } from "../taking/grave.ts";
@@ -66,7 +67,6 @@ export interface City {
   open: (x: number, y: number) => boolean;
 }
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   TALL = 1.4,
   NEAR = 6;
 export const clear = (h: Spot & { z: number }, him: Spot & { z: number }, top: City["top"]): boolean => {
@@ -127,7 +127,8 @@ const flies = (h: Heli, to: Spot & { z: number }, pace: number, look: number | n
     x = GRAVE.x + c * hunter.grave;
     y = GRAVE.y + s * hunter.grave;
   }
-  const up = h.up + (clamp((to.z - h.z) * 0.6, -hunter.climbs, hunter.climbs) - h.up) * (1 - Math.exp(-1.5 * dt)),
+  const up =
+      h.up + (MathUtils.clamp((to.z - h.z) * 0.6, -hunter.climbs, hunter.climbs) - h.up) * (1 - Math.exp(-1.5 * dt)),
     fast = Math.hypot(vx, vy),
     way = look ?? (fast > 3 ? Math.atan2(vy, vx) : h.face);
   return {
@@ -138,7 +139,7 @@ const flies = (h: Heli, to: Spot & { z: number }, pace: number, look: number | n
     vx,
     vy,
     up,
-    face: wrap(h.face + clamp(wrap(way - h.face), -hunter.yaw * dt, hunter.yaw * dt)),
+    face: wrap(h.face + MathUtils.clamp(wrap(way - h.face), -hunter.yaw * dt, hunter.yaw * dt)),
   };
 };
 export const hunts = (

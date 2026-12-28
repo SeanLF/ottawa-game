@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Does } from "./ranks.ts";
 
 export type Three = readonly [number, number, number];
@@ -21,9 +22,9 @@ export const STICKS = {
   mace: { long: 1.14, behind: 0.2 },
 } as const;
 const mix = (a: Three, b: Three, t: number): Three => [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
+    MathUtils.lerp(a[0], b[0], t),
+    MathUtils.lerp(a[1], b[1], t),
+    MathUtils.lerp(a[2], b[2], t),
   ],
   unit = ([x, y, z]: Three): Three => {
     const l = Math.hypot(x, y, z) || 1;

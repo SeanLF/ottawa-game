@@ -8,7 +8,7 @@ export interface Known {
   has: (attribute: string) => boolean;
 }
 export const kindOf = ({ key, type, picture, has }: Known): Kind => {
-  if (type === "ShadowMaterial" || type === "ShaderMaterial" || type === "RawShaderMaterial") return "none";
+  if (type === "ShadowMaterial") return "none";
   const kind = materialLook(key)?.kind;
   if (kind && kind !== "piece" && (kind !== "sign" || has("cell"))) return kind;
   if (has("tree") && has("kind")) return has("part") ? "shrub" : "leaf";

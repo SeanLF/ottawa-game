@@ -28,17 +28,7 @@ const blanks = new Map<string, THREE.DataTexture>(),
     return made;
   };
 const NOWHERE = new THREE.Vector2();
-const toldBy = (m: THREE.Material): Told => {
-  const had = m.userData?.told as Told | undefined;
-  if (had) return had;
-  const s = { uniforms: {}, vertexShader: "", fragmentShader: "", defines: {} };
-  try {
-    m.onBeforeCompile(s as never, null as never);
-  } catch (error) {
-    console.warn(`${m.name || m.customProgramCacheKey()} does not tell its uniforms`, error);
-  }
-  return s.uniforms;
-};
+const toldBy = (m: THREE.Material): Told => (m.userData?.told as Told | undefined) ?? {};
 const mine = new WeakMap<THREE.Material, Own>();
 export const ownOf = (m: Coloured): Own => {
   const had = mine.get(m);

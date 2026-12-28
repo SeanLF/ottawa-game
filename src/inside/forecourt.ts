@@ -124,7 +124,10 @@ export const forecourt = (h: Stage, outdoors: THREE.Scene, street: Street) => {
               [x0, y1],
               [x0, y0],
             ];
-      const mix = (m: Point, n: Point, u: number): Point => [m[0] + (n[0] - m[0]) * u, m[1] + (n[1] - m[1]) * u],
+      const mix = (m: Point, n: Point, u: number): Point => [
+          THREE.MathUtils.lerp(m[0], n[0], u),
+          THREE.MathUtils.lerp(m[1], n[1], u),
+        ],
         many = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP);
       for (let k = 0; k < many; k += 1) {
         const four: [Point, Point, Point, Point] = [

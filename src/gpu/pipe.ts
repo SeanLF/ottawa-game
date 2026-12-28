@@ -9,7 +9,6 @@ import {
   output,
   packNormalToRGB,
   pass,
-  renderOutput,
   rtt,
   sample,
   screenUV,
@@ -18,6 +17,7 @@ import {
   vec4,
   velocity,
 } from "three/tsl";
+import { finished } from "../look/colours.ts";
 import { guest } from "./guest";
 import { overlay } from "./overlay.ts";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
@@ -66,7 +66,7 @@ export const once = (
     picture = crisp.add(glow) as THREE.Node<"vec4">;
   steady.currentFrameWeight = FRESH;
   line.outputColorTransform = false;
-  line.outputNode = renderOutput(picture, tone, THREE.SRGBColorSpace);
+  line.outputNode = finished(picture, tone);
   return {
     line,
     eye,
@@ -127,7 +127,7 @@ export const pipe = (
     picture = traa(picture, depth, first.getTextureNode("velocity"), camera) as unknown as THREE.Node<"vec4">;
   if (on.has("bloom")) picture = picture.add(bloom(picture, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
-  line.outputNode = renderOutput(picture, tone, THREE.SRGBColorSpace);
+  line.outputNode = finished(picture, tone);
   return line;
 };
 

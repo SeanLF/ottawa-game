@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
@@ -22,10 +23,6 @@ export type Drawn =
   | "stripes"
   | "bricks";
 const lots = (seed: number) => dice(seed, 0);
-const smooth = (a: number, b: number, x: number): number => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 const coffer = (u: number, v: number): number => {
   const wrap = (a: number): number => a - Math.round(a),
@@ -51,9 +48,15 @@ const coffer = (u: number, v: number): number => {
       reach = 0.13 + 0.06 * leaf,
       petal = far < reach ? (1 - (far / reach) ** 3) * (0.55 + 0.45 * leaf) * (0.8 + 0.2 * Math.cos(far * 90)) : 0,
       heart = far < 0.045 ? 0.35 * (1 - (far / 0.045) ** 2) : 0;
-    return -1 + 0.35 * smooth(0.225, 0.23, sides) + 0.4 * smooth(0.25, 0.262, sides) + 0.85 * petal + heart;
+    return (
+      -1 +
+      0.35 * MathUtils.smoothstep(sides, 0.225, 0.23) +
+      0.4 * MathUtils.smoothstep(sides, 0.25, 0.262) +
+      0.85 * petal +
+      heart
+    );
   }
-  return panel < 0.085 ? -0.3 + 0.12 * smooth(0.05, 0.055, panel) : 0;
+  return panel < 0.085 ? -0.3 + 0.12 * MathUtils.smoothstep(panel, 0.05, 0.055) : 0;
 };
 const SIZE = 384,
   LIGHT = [0.42, 0.55, 0.72];

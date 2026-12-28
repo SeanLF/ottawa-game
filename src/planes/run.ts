@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import { hovers, lands as drops, rotor, turning } from "./rotor.ts";
 import raw from "./run.json" with { type: "json" };
@@ -103,7 +104,6 @@ const G = 9.81,
   SETTLES = 0.12,
   LEVEL = 0.12,
   PULLS = 0.26,
-  clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (v: number, to: number, step: number): number =>
   v < to ? Math.min(to, v + step) : Math.max(to, v - step);
@@ -148,7 +148,7 @@ const rolls = (r: Run, h: Helm, dt: number): Run => {
 };
 export const paced = (r: Run, h: Helm, dt: number): number => {
   const { air } = winged(r.craft),
-    quick = 1 + (air.thin.faster - 1) * clamp((r.lift - air.thin.from) / (air.thin.to - air.thin.from), 0, 1),
+    quick = 1 + (air.thin.faster - 1) * MathUtils.clamp((r.lift - air.thin.from) / (air.thin.to - air.thin.from), 0, 1),
     to =
       h.ahead < 0
         ? air.least
@@ -160,13 +160,13 @@ const flies = (r: Run, h: Helm, dt: number): Run => {
     most = bends(r);
   const share = (rate: number): number => 1 - Math.exp(-rate * dt),
     v = paced(r, h, dt);
-  const turn = clamp(-h.side * most + wrap(h.look - r.face) * air.chases, -most, most),
+  const turn = MathUtils.clamp(-h.side * most + wrap(h.look - r.face) * air.chases, -most, most),
     want = wanted(h, air),
     fresh = r.fresh && r.lift < air.climbs && want > -LEVEL;
   const pitch =
       r.pitch +
       (Math.min(
-        clamp(fresh ? Math.max(want, 0.14) : want, -air.steep, air.steep),
+        MathUtils.clamp(fresh ? Math.max(want, 0.14) : want, -air.steep, air.steep),
         Math.max(-SETTLES, (air.ceiling - r.lift) * LEVELS),
       ) -
         r.pitch) *
@@ -181,7 +181,7 @@ const flies = (r: Run, h: Helm, dt: number): Run => {
     v,
     face: wrap(r.face + turn * dt),
     pitch,
-    bank: r.bank + (clamp(Math.atan((-turn * v) / G), -air.bank, air.bank) - r.bank) * share(air.banks),
+    bank: r.bank + (MathUtils.clamp(Math.atan((-turn * v) / G), -air.bank, air.bank) - r.bank) * share(air.banks),
     lift: Math.max(0, r.lift + up * dt),
     up,
     down: false,

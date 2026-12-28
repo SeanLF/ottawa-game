@@ -14,7 +14,7 @@ import {
   vec3,
 } from "three/tsl";
 import { type Held, hold, release } from "../draw/batch";
-import { now } from "../draw/blocks/now.ts";
+import { bankSnow } from "../draw/blocks/weather.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { maskOf } from "../city/block";
 import type { Terrain } from "../city/terrain";
@@ -47,13 +47,7 @@ const material = new Surface("snow bank", () => {
       .oneMinus()
       .mul(mix(0.35, 0.95, heap.y))
       .max(smoothstep(0.62, 0.78, n).mul(0.55).mul(heap.y)),
-    sink = dreamAt(vec2(p.x, p.z.negate()))
-      .mul(3)
-      .add(
-        float(1)
-          .sub(smoothstep(0.1, 0.7, now.snow))
-          .mul(2),
-      );
+    sink = dreamAt(vec2(p.x, p.z.negate())).mul(3).add(float(1).sub(bankSnow()).mul(2));
   return {
     look: "snow",
     pixel: mix(snowy, grime, dirt) as unknown as V3,

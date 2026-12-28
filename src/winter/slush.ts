@@ -9,13 +9,6 @@ import rules from "./winter.json";
 const { span, points, move, gutter, shoulder, stop, lap, wear, greys, paths, heated: shares } = rules.streets,
   STRIPS = 2048,
   FADE = 1.3;
-export const warm = `
-uniform sampler2D uRoads; uniform vec4 uRoadsAt;
-float warmCell(ivec2 i) { vec4 w = texelFetch(uRoads, clamp(i, ivec2(0), ivec2(${points - 1})), 0); float many = floor(w.a / 4.0), street = w.r < 0.5 ? 1.0 : 1.0 - smoothstep(0.45, 0.9, abs(w.r - 4.0 - many * 0.5)); return max(smoothstep(1.0, 2.0, w.g), step(1.5, w.a - 4.0 * many) * street); }
-float warmAt(vec2 at) {
-  vec2 q = (at - uRoadsAt.xy) * uRoadsAt.z; if (uRoadsAt.z == 0.0 || max(abs(q.x), abs(q.y)) > 0.49) return 0.0;
-  q = (q + 0.5) * ${points}.0 - 0.5; ivec2 i = ivec2(floor(q)); vec2 f = fract(q); return mix(mix(warmCell(i), warmCell(i + ivec2(1, 0)), f.x), mix(warmCell(i + ivec2(0, 1)), warmCell(i + ivec2(1, 1)), f.x), f.y);
-}`;
 interface Strip {
   x0: number;
   y0: number;

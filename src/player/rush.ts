@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Spot } from "./route.ts";
 
 export interface Level {
@@ -35,13 +36,12 @@ const BEHIND = 5,
   SLOW = 0.14,
   BRAKE = 0.3,
   EASE = 5;
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const gentle = (t: number): number => {
-  const u = clamp(t, 0, 1);
+  const u = MathUtils.clamp(t, 0, 1);
   return u ** 4 * (35 - 84 * u + 70 * u * u - 20 * u ** 3);
 };
 export const lasting = (long: number, turned = 0): number =>
-  clamp(USUAL + 0.55 * Math.log(Math.max(1, long) / FROM) + TWIST * turned, SHORT, LONG);
+  MathUtils.clamp(USUAL + 0.55 * Math.log(Math.max(1, long) / FROM) + TWIST * turned, SHORT, LONG);
 export const heights = (levels: readonly Level[], from: number | null = null): number[] => {
   const sums: number[][] = [],
     came: number[][] = [],
@@ -120,7 +120,7 @@ const find = (all: Float64Array, v: number): [number, number] => {
     if (all[mid] <= v) lo = mid;
     else hi = mid;
   }
-  return [lo, clamp((v - all[lo]) / (all[hi] - all[lo] || 1), 0, 1)];
+  return [lo, MathUtils.clamp((v - all[lo]) / (all[hi] - all[lo] || 1), 0, 1)];
 };
 export const seat = (
   { at, z, far, when, face, lasts }: Ride,
@@ -150,7 +150,7 @@ export const seat = (
 };
 export const follow = (now: number, want: number, dt: number): number => {
   const off = Math.atan2(Math.sin(want - now), Math.cos(want - now));
-  return now + clamp(off, -SPIN * dt, SPIN * dt);
+  return now + MathUtils.clamp(off, -SPIN * dt, SPIN * dt);
 };
 export const clock = (
   t: number,
@@ -159,7 +159,7 @@ export const clock = (
   lasts: number,
   dt: number,
 ): [t: number, pace: number] => {
-  const goal = ready ? 1 : clamp((HOLD - t) / BRAKE, SLOW, 1),
+  const goal = ready ? 1 : MathUtils.clamp((HOLD - t) / BRAKE, SLOW, 1),
     next = goal + (pace - goal) * Math.exp(-EASE * dt);
   return [Math.min(1, t + (next * dt) / lasts), next];
 };

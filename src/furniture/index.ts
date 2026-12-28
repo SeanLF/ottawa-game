@@ -4,6 +4,7 @@ import { drives } from "../road/roads";
 import type { Post } from "../core/room";
 import { world } from "../core/world";
 import { oldWave, past } from "../core/past";
+import { dreamed } from "../draw/wave.ts";
 import { keeps } from "../old/look.json";
 import { covers } from "./covers";
 import { fenced } from "../courts/yards";
@@ -51,9 +52,7 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   if (!inMonth(months, world.get().month)) return false;
   if (past(x, y)) return old === true;
   if (!city) return true;
-  const w = uni.uWave.value,
-    inside = Math.hypot(x - w.x, y - w.y) < w.z - 22;
-  return (city === 2) === (w.w > 0.5 ? inside : !inside);
+  return (city === 2) === dreamed(uni.uWave.value, x, y);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 const BITE = 8;

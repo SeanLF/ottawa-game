@@ -1,3 +1,4 @@
+import { plantCover, plantSnow, plantVisible } from "../draw/blocks/weather.ts";
 import { family, identified, optionsOf, type MaterialLook } from "../contracts/material-looks.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { named } from "../draw/blocks/named.ts";
@@ -170,8 +171,8 @@ const dusted = (c: V3, open: F, at: V2): V3 => {
     grain = noiseAt(at)
       .mul(0.6)
       .add(noiseAt(at.mul(2.7)).mul(0.4)),
-    snow = season.x.mul(0.9).mul(smoothstep(0.42, 0.78, open.mul(0.62).add(up.mul(0.22)).add(grain.sub(0.5).mul(0.9))));
-  return mix(c, vec3(0.6, 0.65, 0.72), snow) as V3;
+    snow = plantCover("low-plant", season.x, open.mul(0.62).add(up.mul(0.22)).add(grain.sub(0.5).mul(0.9)));
+  return plantSnow(c, snow);
 };
 const paintLow = (c: V3, k: F, tone: F, hue: F, open: F): { colour: V3; cut: F } => {
   const p5 = smoothstep(0.1, 0.28, c.r.sub(c.g)),
@@ -290,7 +291,7 @@ const lowSurface = (name: MaterialLook, source: THREE.Texture, card: boolean): S
         have = dreamAt(tree.xy)
           .mul(risen(tree.xy, kind.w))
           .mul(smoothstep(88, 118, far).oneMinus())
-          .mul(smoothstep(0.25, 0.6, season.x).oneMinus()) as F,
+          .mul(plantVisible(season.x)) as F,
         open = (card ? uvAt.y.mul(0.65).add(0.52) : ink!.r) as F,
         bend = (card ? uvAt.y.mul(uvAt.y).mul(tree.w) : ink!.g.mul(tree.w)) as F,
         v: LowVars = { tree, kind, pos, norm, uvAt, ink, cs, sn, k, tone, hue, far, have, open, bend };
@@ -331,8 +332,8 @@ const cardShape = (() => {
   return g.setIndex(index);
 })();
 let cardLook: Surface | null = null;
-const waiting: THREE.Mesh[] = [];
-const blankCard = new THREE.MeshStandardMaterial({ color: 0x46563a, side: THREE.DoubleSide, alphaTest: 0.4 });
+const waiting = new Set<THREE.Mesh>();
+const unseen = new THREE.MeshBasicMaterial({ visible: false });
 export const cardsOf = (d: Drift) => {
   const g = new THREE.InstancedBufferGeometry(),
     each = new THREE.InstancedInterleavedBuffer(d.rows, ROW, 1);
@@ -342,15 +343,17 @@ export const cardsOf = (d: Drift) => {
   g.setAttribute("kind", new THREE.InterleavedBufferAttribute(each, 4, 4));
   g.instanceCount = d.count;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(d.x, d.z, -d.y), 98);
-  const m = new THREE.Mesh(g, cardLook ?? blankCard);
-  if (!cardLook) waiting.push(m);
+  const m = new THREE.Mesh(g, cardLook ?? unseen);
+  if (!cardLook) waiting.add(m);
   m.receiveShadow = true;
   m.visible = false;
   m.renderOrder = 1;
   return m;
 };
 
-export const free = ({ geometry }: THREE.Mesh) => {
+export const free = (m: THREE.Mesh) => {
+  const { geometry } = m;
+  waiting.delete(m);
   for (const name of Object.keys(cardShape.attributes)) geometry.deleteAttribute(name);
   geometry.setIndex(null);
   geometry.dispose();
@@ -369,7 +372,7 @@ const build = async (scene: THREE.Scene) => {
   Object.assign(all, { isArrayTexture: true });
   cardLook = lowSurface(identified(family("low", "card")), all, true);
   for (const m of waiting) m.material = cardLook;
-  waiting.length = 0;
+  waiting.clear();
   return kinds.map((kind, k) => {
     const thing = things[k],
       turf = kind === "turf" || kind === "core",

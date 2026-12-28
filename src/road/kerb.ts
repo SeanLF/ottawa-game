@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 export interface Near {
   path: number;
   beside: number;
@@ -7,13 +8,10 @@ export interface Near {
   end: number;
 }
 export type Open = Record<keyof Near, number[]>;
-const ramp = (from: number, to: number, v: number): number => {
-  const t = Math.max(0, Math.min(1, (v - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
 const openness = (open: Open, near: Near): number => {
   let least = 1;
-  for (const k of Object.keys(open) as (keyof Near)[]) least = Math.min(least, ramp(open[k][0], open[k][1], near[k]));
+  for (const k of Object.keys(open) as (keyof Near)[])
+    least = Math.min(least, MathUtils.smoothstep(near[k], open[k][0], open[k][1]));
   return least;
 };
 export const bankAt = (

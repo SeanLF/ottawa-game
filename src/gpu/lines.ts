@@ -1,3 +1,4 @@
+import { markingBare } from "../draw/blocks/weather.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import type { Node } from "three/webgpu";
 import {
@@ -56,9 +57,7 @@ export const roadLines = ({ snow }: World, worn: Node<"vec3">): Node<"vec4"> =>
       concrete = vec3(0.34, 0.33, 0.305).mul(seam.mul(0.45).oneMinus()),
       dream = dreamed(),
       here = mix(dream.oneMinus(), dream, dreamt),
-      bare = smoothstep(0.1, 0.7, snow ?? float(0))
-        .mul(0.85)
-        .oneMinus(),
+      bare = markingBare(snow),
       seen = ink
         .mul(here)
         .mul(bare)

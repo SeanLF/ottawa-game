@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../core/core";
+import { dreamed } from "../draw/wave.ts";
 import { kept } from "../rinks/ice";
 import { uSeason } from "../winter/season";
 import { build, type Made } from "./build";
@@ -15,10 +16,7 @@ interface Known {
   made: Made | null;
 }
 const MILD = 0.3;
-export const dreamt = (x: number, y: number): boolean => {
-  const w = uni.uWave.value;
-  return Math.hypot(x - w.x, y - w.y) < w.z - 22 === w.w > 0.5;
-};
+export const dreamt = (x: number, y: number): boolean => dreamed(uni.uWave.value, x, y);
 export const courts = (
   scene: THREE.Scene,
   height: (x: number, y: number) => number | null,

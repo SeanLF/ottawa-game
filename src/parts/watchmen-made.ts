@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import type { Point } from "./classic.ts";
@@ -10,10 +11,9 @@ interface Statue {
 const CELL = 0.012,
   { hypot, min, max, abs, sin, cos, PI } = Math,
   TURN = (2 * PI) / 3;
-const mix = (a: number, b: number, t: number) => a + (b - a) * t,
-  soft = (a: number, b: number, k: number) => {
+const soft = (a: number, b: number, k: number) => {
     const h = min(1, max(0, 0.5 + (0.5 * (b - a)) / k));
-    return mix(b, a, h) - k * h * (1 - h);
+    return MathUtils.lerp(b, a, h) - k * h * (1 - h);
   },
   cut = (a: number, b: number, k: number) => -soft(-a, b, k);
 const egg = (x: number, y: number, z: number, [cx, cy, cz]: Point, [rx, ry, rz]: Point) => {
@@ -28,7 +28,7 @@ const rod = (x: number, y: number, z: number, a: Point, b: Point, r: number, s =
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
     p = [x - a[0], y - a[1], z - a[2]],
     t = min(1, max(0, (p[0] * d[0] + p[1] * d[1] + p[2] * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])));
-  return hypot(p[0] - d[0] * t, p[1] - d[1] * t, p[2] - d[2] * t) - mix(r, s, t);
+  return hypot(p[0] - d[0] * t, p[1] - d[1] * t, p[2] - d[2] * t) - MathUtils.lerp(r, s, t);
 };
 const round = (turn: number, r: number, z: number): Point => [
   r * cos((turn * PI) / 180),
@@ -42,15 +42,19 @@ const hat = (x: number, y: number, z: number) => {
     wide = 0.262 - (0.03 * max(0, abs(up - 0.5) * 2 - 0.86)) / 0.14;
   const rings = max(r - wide, 2.36 - z, z - 4.27) * 0.9,
     t = min(1, max(0, (z - 2.04) / 0.34)),
-    brim = max(r - mix(0.36, 0.2, t ** 0.55), 2.035 - z, z - 2.4) * 0.8;
+    brim = max(r - MathUtils.lerp(0.36, 0.2, t ** 0.55), 2.035 - z, z - 2.4) * 0.8;
   return min(rings, brim);
 };
-const bump = (v: number) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)),
-  ridge = (d: number, wide: number) => Math.exp(-((d / wide) ** 2)),
+const ridge = (d: number, wide: number) => Math.exp(-((d / wide) ** 2)),
   along = (l: Point[], v: number) => {
     if (v <= l[0][0]) return l[0][1];
     for (let k = 1; k < l.length; k += 1)
-      if (v <= l[k][0]) return mix(l[k - 1][1], l[k][1], bump((v - l[k - 1][0]) / (l[k][0] - l[k - 1][0])));
+      if (v <= l[k][0])
+        return MathUtils.lerp(
+          l[k - 1][1],
+          l[k][1],
+          MathUtils.smoothstep((v - l[k - 1][0]) / (l[k][0] - l[k - 1][0]), 0, 1),
+        );
     return l[l.length - 1][1];
   };
 const FRONT: Point[] = [
@@ -70,27 +74,35 @@ const relief = (s: number, z: number) => {
     almond = 1 - (abs(u) / 0.215) ** 1.35 - (abs(h) / (h > 0 ? 0.108 : 0.088)) ** 1.6,
     iris = 1 - (u / 0.122) ** 2 - ((h - 0.002) / 0.084) ** 2;
   let d =
-    -0.024 * bump(almond / 0.35) +
-    0.013 * ridge(almond, 0.13) * bump((0.26 - abs(u)) / 0.05) +
+    -0.024 * MathUtils.smoothstep(almond / 0.35, 0, 1) +
+    0.013 * ridge(almond, 0.13) * MathUtils.smoothstep((0.26 - abs(u)) / 0.05, 0, 1) +
     0.03 * Math.sqrt(max(0, min(1, iris * 1.2)));
   const brow = z - (1.905 - 1.5 * max(0, s - 0.24) ** 2 - 1.1 * max(0, 0.24 - s) ** 1.6);
-  d += 0.034 * ridge(brow, 0.052) * bump((0.52 - s) / 0.12);
+  d += 0.034 * ridge(brow, 0.052) * MathUtils.smoothstep((0.52 - s) / 0.12, 0, 1);
   d +=
-    0.085 * bump((0.1 - s) / 0.085) * bump((z - 1.515) / 0.045) * bump((1.8 - z) / 0.24) +
+    0.085 *
+      MathUtils.smoothstep((0.1 - s) / 0.085, 0, 1) *
+      MathUtils.smoothstep((z - 1.515) / 0.045, 0, 1) *
+      MathUtils.smoothstep((1.8 - z) / 0.24, 0, 1) +
     0.032 * ridge(hypot((s - 0.085) / 1.15, z - 1.555), 0.042);
   const cheek = z - (1.6 - 2.2 * (s - 0.27) ** 2);
-  d += 0.014 * ridge(cheek, 0.05) * bump((s - 0.1) / 0.06) * bump((0.44 - s) / 0.08);
-  const long = bump((0.4 - s) / 0.1),
+  d +=
+    0.014 *
+    ridge(cheek, 0.05) *
+    MathUtils.smoothstep((s - 0.1) / 0.06, 0, 1) *
+    MathUtils.smoothstep((0.44 - s) / 0.08, 0, 1);
+  const long = MathUtils.smoothstep((0.4 - s) / 0.1, 0, 1),
     lips = 1.425 + 0.02 * s;
   d +=
     long *
-    (0.052 * bump((0.044 - abs(z - lips - 0.044)) / 0.026) + 0.046 * bump((0.042 - abs(z - lips + 0.044)) / 0.026));
+    (0.052 * MathUtils.smoothstep((0.044 - abs(z - lips - 0.044)) / 0.026, 0, 1) +
+      0.046 * MathUtils.smoothstep((0.042 - abs(z - lips + 0.044)) / 0.026, 0, 1));
   return d;
 };
 const head = (x: number, y: number, z: number) => {
   const w = abs(y),
     rho = along(FRONT, z),
-    cx = 0.355 - 0.04 * bump((z - 1.8) / 0.25),
+    cx = 0.355 - 0.04 * MathUtils.smoothstep((z - 1.8) / 0.25, 0, 1),
     a = (x - cx) / 1.06,
     r = hypot(a, w),
     turn = Math.atan2(w, a);

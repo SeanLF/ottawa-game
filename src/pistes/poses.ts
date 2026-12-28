@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Quaternion, Vector3 } from "three";
 import frame from "../people/bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "../people/pose.ts";
@@ -16,10 +17,6 @@ const RAD = Math.PI / 180,
   v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const about = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAngle(axis, degrees * RAD),
   wrap = (u: number) => u - Math.floor(u),
-  smooth = (k: number) => {
-    const t = Math.max(0, Math.min(1, k));
-    return t * t * (3 - 2 * t);
-  },
   POLE = 1.28,
   OUT = 0.06;
 interface Ski {
@@ -30,24 +27,24 @@ interface Ski {
 const skiAt = (u: number, sign: number): Ski => {
   if (u < 0.5) return { at: v(sign * 0.1, 0, 0.44 - 0.32 * (u / 0.5) ** 1.3), heel: 0, nose: 0 };
   if (u < 0.68) {
-    const k = smooth((u - 0.5) / 0.18);
+    const k = MathUtils.smoothstep((u - 0.5) / 0.18, 0, 1);
     return { at: v(sign * 0.1, 0, 0.12 - 0.46 * k), heel: 44 * k, nose: 0 };
   }
   const k = (u - 0.68) / 0.32;
   return {
-    at: v(sign * 0.1, 0.07 * Math.sin(Math.PI * k) * (1 - 0.4 * k), -0.34 + 0.78 * smooth(k)),
-    heel: 44 * (1 - smooth(k * 1.5)),
+    at: v(sign * 0.1, 0.07 * Math.sin(Math.PI * k) * (1 - 0.4 * k), -0.34 + 0.78 * MathUtils.smoothstep(k, 0, 1)),
+    heel: 44 * (1 - MathUtils.smoothstep(k * 1.5, 0, 1)),
     nose: 0.09 * Math.sin(Math.PI * k),
   };
 };
 const handAt = (u: number, sign: number): { at: Vector3; lift: number } => {
   if (u < PUSH) {
     const k = u / PUSH,
-      e = 0.25 * smooth(k) + 0.75 * k;
+      e = 0.25 * MathUtils.smoothstep(k, 0, 1) + 0.75 * k;
     return { at: v(sign * 0.27, 1.17 - 0.4 * Math.sin(Math.PI * 0.6 * k), 0.44 - 0.88 * e), lift: 0 };
   }
   const k = (u - PUSH) / (1 - PUSH),
-    e = smooth(k);
+    e = MathUtils.smoothstep(k, 0, 1);
   return {
     at: v(sign * 0.27, 0.79 + 0.38 * e + 0.04 * Math.sin(Math.PI * k), -0.44 + 0.88 * e),
     lift: 0.09 * Math.sin(Math.PI * k),

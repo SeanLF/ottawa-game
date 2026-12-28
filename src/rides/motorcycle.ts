@@ -4,7 +4,7 @@ import { smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { now } from "../draw/blocks/now.ts";
 import type { Drawer } from "../player/cycle";
-import { type Act, dark, dress, figure } from "../player/figure";
+import { type Act, dark, figure } from "../player/figure";
 import { helmet } from "../player/helmet";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";
@@ -66,20 +66,14 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
       return r.json();
     }),
     floor = { value: 0 },
-    more = { uFloor: floor },
     me = await figure(id, bones, frames, floor, poses, true, false, false, "real");
   const skin = (roughness: number, metalness: number) =>
-      dress(
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide }),
-        false,
-        more,
-        false,
-      ),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide }),
     dull = skin(0.62, 0.1),
     bright = skin(0.22, 0.75),
     gloss = skin(0.24, 0.1),
     paint = skin(0.24, 0.1),
-    cast = dress(dark(), true, more, false),
+    cast = dark(floor),
     cap = await helmet(me, head, "bowl", [CREAM], [gloss, cast]);
   const put = (g: THREE.BufferGeometry, m: THREE.Material, into: THREE.Object3D): void => {
     for (const one of [m, cast]) {

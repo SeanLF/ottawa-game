@@ -2,7 +2,6 @@
   "reach": 330,
   "people": 150,
   "boots": 60,
-  "frost": { "early": 0.6, "late": 0.9 },
   "kinds": {
     "court": { "edge": "seat", "frost": "early", "lines": false, "each": 42, "most": 26, "game": 0, "lamps": 11 },
     "oval": { "edge": "none", "frost": "late", "lines": false, "each": 70, "most": 26, "game": 0, "lamps": 16 },

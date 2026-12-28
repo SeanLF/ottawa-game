@@ -132,7 +132,7 @@ export const snowy = () =>
       ice = mix(vec3(0.42, 0.58, 0.69), vec3(0.72, 0.81, 0.87), run) as unknown as V3,
       colour = mix(mix(snow, trodden, trod), ice, icy) as unknown as V3;
     return {
-      look: "snow",
+      look: "sled-hill",
       pixel: colour,
       rough: mix(float(0.85), float(0.16).add(run.mul(0.22)), icy) as unknown as F,
       glow: colour

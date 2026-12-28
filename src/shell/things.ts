@@ -8,6 +8,7 @@ import { live } from "./live";
 import type { Thing } from "./records";
 import { type Foot, footing, spin, stance } from "./stance";
 import { PUBLIC } from "../core/ways.ts";
+import { dreamed } from "../draw/wave.ts";
 
 interface Part {
   shape: THREE.BufferGeometry;
@@ -60,11 +61,8 @@ const measure = (all: Part[]): { foot: Foot; tall: number } => {
     }
   return { foot: { west: low.min.x, east: low.max.x, back: low.min.z, front: low.max.z }, tall };
 };
-const dreamy = (x: number, y: number): boolean => {
-  const { x: a, y: b, z: far, w } = uni.uWave.value;
-  return Math.hypot(x - a, y - b) < far === w > 0.5;
-};
-const shown = ({ world, x, y }: Thing): boolean => world === "both" || (world === SOLAR) === dreamy(x, y);
+const shown = ({ world, x, y }: Thing): boolean =>
+  world === "both" || (world === SOLAR) === dreamed(uni.uWave.value, x, y);
 
 export type Things = ReturnType<typeof things>;
 export const things = (scene: THREE.Scene) => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { savedPaint } from "./paint.ts";
 import { rows, type Vehicle } from "../player/move.ts";
 import traffic from "../traffic/traffic.json" with { type: "json" };
 import { all } from "../wheel/slots.ts";
@@ -7,7 +8,7 @@ import { rides } from "./taking.ts";
 
 const own = z.object({
   model: z.string().min(1),
-  paint: z.string(),
+  paint: savedPaint,
   kept: z.string().optional(),
 });
 export type Own = z.infer<typeof own>;

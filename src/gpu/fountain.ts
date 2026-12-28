@@ -20,7 +20,7 @@ import { family } from "../contracts/material-looks.ts";
 import { named } from "../draw/blocks/named.ts";
 import told from "../fountains/fountain.json" with { type: "json" };
 import { Stuff } from "./light.ts";
-import { spots } from "./sets.ts";
+import { fountainWet, spots } from "../draw/blocks/weather.ts";
 import * as shapes from "./shapes.ts";
 import { stoneSkin, type World } from "./skins.ts";
 
@@ -38,7 +38,7 @@ const stone = (world: World): THREE.NodeMaterial => {
     joint = smoothstep(0.006, fwidth(off).add(0.014), off).oneMinus().mul(step(0.6, r)),
     speck = spots(world.noise, 0.35, vec2(p.x.add(p.y), p.z.sub(p.y.mul(0.7)))).a,
     inside = step(r, told.low.wide),
-    under = inside.mul(step(p.y, told.low.water + 0.04)).mul(shapes.live.season.x.oneMinus()),
+    basin = inside.mul(step(p.y, told.low.water + 0.04)),
     dish = step(r, told.high.wide).mul(step(1.1, p.y)).mul(step(p.y, told.high.water)),
     floor = max(inside.mul(step(p.y, told.floor + 0.005)), dish),
     base = mix(GRANITE.mul(speck.sub(0.5).mul(0.7).add(1)), FLOOR.mul(speck.add(0.5)), floor),
@@ -47,11 +47,11 @@ const stone = (world: World): THREE.NodeMaterial => {
       "concrete",
       base.mul(joint.mul(0.55).oneMinus()),
       0.7,
-      "thing",
+      "fountain",
     ) as THREE.MeshStandardNodeMaterial,
-    wet = mix(float(1), float(0.55), under) as unknown as F;
-  m.colorNode = (m.colorNode as V3).mul(wet);
-  m.roughnessNode = mix(m.roughnessNode as F, float(0.2), under);
+    wet = fountainWet({ colour: m.colorNode as V3, rough: m.roughnessNode as F }, basin, shapes.live.season.x);
+  m.colorNode = wet.colour;
+  m.roughnessNode = wet.rough;
   return m;
 };
 

@@ -1,5 +1,9 @@
 import { dice } from "../core/chance.ts";
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
+import { attribute, dot, float, mix, texture as sampleTexture, uniform, uv, vec4 } from "three/tsl";
+import { WebGLNodesHandler } from "three/addons/tsl/WebGLNodesHandler.js";
 import { Tree } from "@dgreenheck/ez-tree";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
@@ -684,6 +688,7 @@ const grow = (kind: Baked) => {
 };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setNodesHandler(new WebGLNodesHandler());
 document.body.append(renderer.domElement);
 const texture = (c: HTMLCanvasElement, colour: boolean) => {
   const t = new THREE.CanvasTexture(c);
@@ -705,27 +710,35 @@ const pages = (
   normals: boolean,
   right: THREE.Vector3,
   up: THREE.Vector3,
-) =>
-  new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    defines: { ...(alphaMap ? { LEAF: 1 } : {}), ...(normals ? { NORMALS: 1 } : {}) },
-    uniforms: { map: { value: map }, bare: { value: alphaMap }, right: { value: right }, up: { value: up } },
-    vertexShader:
-      "attribute vec3 color; varying vec2 vUv1; varying vec3 vN; varying float vOpen; void main() { vUv1 = uv; vN = normal; vOpen = color.r; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D map; uniform sampler2D bare; uniform vec3 right; uniform vec3 up; varying vec2 vUv1; varying vec3 vN; varying float vOpen;
-void main() {
-#ifdef LEAF
-  if (texture2D(bare, vUv1).r < 0.45) discard; float open = vOpen;
-#else
-  float open = 0.35;
-#endif
-#ifdef NORMALS
-  vec3 n = normalize(vN); gl_FragColor = vec4(dot(n, right) * 0.5 + 0.5, dot(n, up) * 0.5 + 0.5, 1.0, 1.0);
-#else
-  vec3 c = texture2D(map, vUv1).rgb * (0.25 + 0.75 * open); gl_FragColor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
-#endif
-}`,
-  });
+) => {
+  const material = new MeshBasicNodeMaterial({ side: THREE.DoubleSide }),
+    bare = alphaMap ? sampleTexture(alphaMap, uv()).r : null;
+  if (bare) {
+    material.opacityNode = bare.step(0.45) as unknown as Node<"float">;
+    material.alphaTest = 0.5;
+  }
+  if (normals) {
+    const normal = (attribute<"vec3">("normal", "vec3") as unknown as Node<"vec3">).normalize(),
+      feed = uniform(right) as unknown as Node<"vec3">,
+      rise = uniform(up) as unknown as Node<"vec3">;
+    material.colorNode = vec4(
+      dot(normal, feed).mul(0.5).add(0.5),
+      dot(normal, rise).mul(0.5).add(0.5),
+      float(1),
+      float(1),
+    );
+  } else {
+    const seen = sampleTexture(map as THREE.Texture, uv()) as unknown as Node<"vec4">,
+      open = bare ? (attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">).r : float(0.35);
+    material.colorNode = vec4(
+      mix(float(0.25), float(1), open)
+        .mul(seen.rgb)
+        .pow(float(1 / 2.2)),
+      float(1),
+    ) as unknown as Node<"vec4">;
+  }
+  return material;
+};
 export const unfold = (x: number, y: number, out = new THREE.Vector3()) => {
   const a = (x + y) / 2,
     b = (x - y) / 2;
@@ -768,6 +781,8 @@ const flatten = async (
     pixels = new Uint8Array((cell * over) ** 2 * 4),
     heart = new THREE.Vector3(0, 0.5, 0),
     way = new THREE.Vector3();
+  const wasSpace = renderer.outputColorSpace;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   for (let j = 0; j < FRAMES; j += 1)
     for (let i = 0; i < FRAMES; i += 1) {
       unfold((i / (FRAMES - 1)) * 2 - 1, (j / (FRAMES - 1)) * 2 - 1, way);
@@ -800,6 +815,7 @@ const flatten = async (
       o.putImageData(d, 0, 0);
       g.drawImage(one, i * cell, j * cell, cell, cell);
     }
+  renderer.outputColorSpace = wasSpace;
   target.dispose();
   return page;
 };
@@ -887,28 +903,16 @@ const show = async (list: Baked[], piece: "near" | "middle") => {
     const how = recipes[kind],
       made = grow(kind),
       twig = (await drawTwig(how.twig, 512))[piece === "near" ? "twig" : "clump"],
-      leaf = new THREE.MeshStandardMaterial({
-        map: texture(twig.colour, true),
-        alphaTest: 0.45,
-        side: THREE.DoubleSide,
-        roughness: 0.8,
+      map = texture(twig.colour, true),
+      bare = texture(twig.alpha, false),
+      leaf = Object.assign(new MeshStandardNodeMaterial({ alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8 }), {
+        colorNode: vec4(
+          sampleTexture(map, uv()).rgb.mul(
+            (attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">).r.mul(0.75).add(0.25),
+          ),
+          sampleTexture(bare, uv()).r,
+        ) as unknown as Node<"vec4">,
       });
-    leaf.onBeforeCompile = (s) => {
-      s.uniforms.bare = { value: texture(twig.alpha, false) };
-      s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute vec3 color; varying float vOpen;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvOpen = color.r;");
-      s.fragmentShader = s.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D bare; varying float vOpen;")
-        .replace(
-          "#include <map_fragment>",
-          "#include <map_fragment>\ndiffuseColor.a = texture2D(bare, vMapUv).r; diffuseColor.rgb *= 0.25 + 0.75 * vOpen;",
-        )
-        .replace(
-          "#include <normal_fragment_begin>",
-          "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;",
-        );
-    };
     const group = new THREE.Group();
     group.add(
       new THREE.Mesh(made[piece], leaf),

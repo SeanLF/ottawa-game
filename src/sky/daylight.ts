@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { type Light, light, veil } from "./light";
 import { uGarden, uIce, uNight, uSeason, uSky, uWet } from "../winter/season";
 import { dressed, tinted } from "../neon/rules";
@@ -83,7 +84,7 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       let gap = 0;
       const ease = (a: number, b: number) => {
           gap = Math.max(gap, Math.abs(b - a));
-          return a + (b - a) * k;
+          return MathUtils.lerp(a, b, k);
         },
         before = glow as unknown as Loose;
       goal = next;

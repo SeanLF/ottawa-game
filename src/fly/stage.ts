@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Drop } from "./chute.ts";
 
 export const STANCES = [
@@ -30,10 +31,6 @@ export const TAPS = 0.07,
 const HOLDS = 0.34,
   HURRIES = 2.6,
   SOFT = 4;
-const ramp = (v: number, a: number, b: number): number => {
-  const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
-  return k * k * (3 - 2 * k);
-};
 export const lands = (sink: number): Stage => ({ act: "lands", t: 0, hard: Math.min(1, Math.max(0.35, sink / 12)) });
 export const later = (s: Stage | null, walks: boolean, dt: number): Stage | null => {
   if (!s) return null;
@@ -42,9 +39,9 @@ export const later = (s: Stage | null, walks: boolean, dt: number): Stage | null
 };
 export const dips = (s: Stage | null): number =>
   s?.act === "crouch"
-    ? 0.42 * ramp(s.t, 0, CROUCH)
+    ? 0.42 * MathUtils.smoothstep(s.t, 0, CROUCH)
     : s?.act === "lands"
-      ? 0.75 * s.hard * ramp(s.t, 0, 0.1) * (1 - ramp(s.t, HOLDS * s.hard, LANDS))
+      ? 0.75 * s.hard * MathUtils.smoothstep(s.t, 0, 0.1) * (1 - MathUtils.smoothstep(s.t, HOLDS * s.hard, LANDS))
       : 0;
 export const kneels = (s: Stage | null): boolean => s?.act === "lands" && s.t < HOLDS * s.hard;
 export interface Going {
@@ -72,10 +69,10 @@ export const shares = (
   };
   let left = 1;
   if (act === "lands") {
-    left = part(left, "stands", ramp(t, HOLDS * hard, LANDS));
+    left = part(left, "stands", MathUtils.smoothstep(t, HOLDS * hard, LANDS));
     left = part(left, "kneels", 0.45 + 0.55 * hard);
   }
-  if (act === "crouch") left = part(left, "crouches", ramp(t, 0, CROUCH * 0.8));
+  if (act === "crouch") left = part(left, "crouches", MathUtils.smoothstep(t, 0, CROUCH * 0.8));
   if (act === "crouch" || act === "lands") {
     part(left, "stands", 1);
     return all;
@@ -96,13 +93,20 @@ export const shares = (
     part(left, "flails", 1);
     return all;
   }
-  if (act === "off") left = part(left, ahead1, 1 - ramp(t, OFF * 0.45, OFF));
+  if (act === "off") left = part(left, ahead1, 1 - MathUtils.smoothstep(t, OFF * 0.45, OFF));
   const fast = Math.hypot(ahead, Math.max(0, rise)),
-    flare = ramp(-rise, 2, 7) * (1 - ramp(over, 2.5, 7)) * (1 - ramp(ahead, 12, 24));
-  left = part(left, "brakes", Math.max(ramp(slows, 9, 34) * ramp(ahead, SOFT, 14), flare * 0.8));
-  left = part(left, own ? "pierces" : "spears", ramp(fast, 66, FULL));
-  left = part(left, ahead1, ramp(fast, 13, 24));
-  left = part(left, "drifts", ramp(fast, 1.5, 9));
+    flare =
+      MathUtils.smoothstep(-rise, 2, 7) *
+      (1 - MathUtils.smoothstep(over, 2.5, 7)) *
+      (1 - MathUtils.smoothstep(ahead, 12, 24));
+  left = part(
+    left,
+    "brakes",
+    Math.max(MathUtils.smoothstep(slows, 9, 34) * MathUtils.smoothstep(ahead, SOFT, 14), flare * 0.8),
+  );
+  left = part(left, own ? "pierces" : "spears", MathUtils.smoothstep(fast, 66, FULL));
+  left = part(left, ahead1, MathUtils.smoothstep(fast, 13, 24));
+  left = part(left, "drifts", MathUtils.smoothstep(fast, 1.5, 9));
   part(left, "hovers", 1);
   return all;
 };
@@ -113,9 +117,9 @@ export const leans = ({ ahead, rise, slows, stage, falls, drop }: Going): number
   if (falls) return 0.35;
   const fast = Math.hypot(ahead, Math.max(0, rise)),
     way = Math.atan2(rise, Math.max(rise < 0 ? 6 : 0.5, ahead)),
-    slow = ramp(slows, 9, 34) * ramp(ahead, SOFT, 14);
+    slow = MathUtils.smoothstep(slows, 9, 34) * MathUtils.smoothstep(ahead, SOFT, 14);
   return (
-    (Math.PI / 2 - way) * ramp(fast, 0, 21) * (1 - slow) -
+    (Math.PI / 2 - way) * MathUtils.smoothstep(fast, 0, 21) * (1 - slow) -
     0.2 * slow -
     (ahead < 0 ? Math.max(-0.35, ahead * 0.03) * -1 : 0)
   );

@@ -1,3 +1,4 @@
+import { plantSnow, treeCover } from "../draw/blocks/weather.ts";
 import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import {
@@ -167,10 +168,8 @@ const leafColourOf = (leaf: V2, tone: V3): { mask: F; pixel: V3 } => {
     bare = clamp(season.w.mul(1.51).sub(tone.x.mul(0.5)), 0, 1).mul(notEver) as F,
     bark = vec3(0.125, 0.102, 0.086).mul(crumb.mul(0.5).add(0.7)) as V3,
     winter = mix(autumn, bark, bare) as V3,
-    snow = season.x
-      .mul(smoothstep(0.35, 0.9, leaf.y.mul(0.6).add(crumb.mul(0.5))))
-      .mul(ever.select(float(0.55), float(0.28))) as F,
-    dusted = mix(winter, vec3(0.6, 0.65, 0.72), snow) as V3,
+    snow = treeCover(season.x, leaf.y.mul(0.6).add(crumb.mul(0.5)), ever),
+    dusted = plantSnow(winter, snow),
     trunkColour = vec3(0.105, 0.082, 0.062).mul(crumb.mul(0.6).add(0.7)) as V3;
   return { mask: crownMask.max(trunk) as F, pixel: mix(trunkColour, dusted, crownMask) as V3 };
 };

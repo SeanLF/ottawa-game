@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 export interface Motion {
   roll: number;
   face: number;
@@ -14,7 +15,6 @@ const G = 9.81,
   STEP = 2.4,
   COAST = -0.35,
   MOVING = 0.45;
-const clamp = (v: number, most: number) => Math.max(-most, Math.min(most, v));
 const swing = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const start = (face: number, toss: number): Motion => ({
   roll: toss * 2,
@@ -27,13 +27,13 @@ export const start = (face: number, toss: number): Motion => ({
 export const travel = (m: Motion, face: number, v: number, pull: number, dt: number): Motion => {
   const way = v * dt,
     soft = Math.min(1, dt * QUICK),
-    bend = way > 1e-3 ? m.bend + (clamp(swing(face - m.face) / way, TIGHT) - m.bend) * soft : m.bend;
-  return { ...m, roll: m.roll + way, face, bend, dip: m.dip + (clamp(pull, 4) - m.dip) * soft };
+    bend = way > 1e-3 ? m.bend + (MathUtils.clamp(swing(face - m.face) / way, -TIGHT, TIGHT) - m.bend) * soft : m.bend;
+  return { ...m, roll: m.roll + way, face, bend, dip: m.dip + (MathUtils.clamp(pull, -4, 4) - m.dip) * soft };
 };
 export const steer = (m: Motion, base: number): number => Math.atan(base * m.bend);
-export const lean = (m: Motion, v: number): number => clamp(Math.atan((v * v * m.bend) / G), 0.42);
-export const sway = (m: Motion, v: number): number => -clamp(v * v * m.bend * 0.01, 0.045);
-export const pitch = (m: Motion): number => clamp(m.dip * 0.006, 0.022);
+export const lean = (m: Motion, v: number): number => MathUtils.clamp(Math.atan((v * v * m.bend) / G), -0.42, 0.42);
+export const sway = (m: Motion, v: number): number => -MathUtils.clamp(v * v * m.bend * 0.01, -0.045, 0.045);
+export const pitch = (m: Motion): number => MathUtils.clamp(m.dip * 0.006, -0.022, 0.022);
 export const pedal = (m: Motion, v: number, pull: number, gear: number, stop: number, dt: number): Motion => {
   if (v > MOVING && pull > COAST)
     return m.down > 0

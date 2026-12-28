@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { Quaternion, Vector3 } from "three";
+import { MathUtils, Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../people/body.ts";
 import { MINE } from "../../people/mine.ts";
 import { rig } from "../../people/pose.ts";
@@ -91,11 +91,7 @@ const { held, moved, size } = armed(body, holds),
       ];
     }),
   );
-const smooth = (t: number): number => {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  },
-  mean = (list: Quaternion[]): Quaternion => list.reduce((a, q, k) => a.slerp(q, 1 / (k + 1)), list[0].clone()),
+const mean = (list: Quaternion[]): Quaternion => list.reduce((a, q, k) => a.slerp(q, 1 / (k + 1)), list[0].clone()),
   middle = (list: Vector3[]): Vector3 => list.reduce((a, p) => a.add(p), new Vector3()).divideScalar(list.length);
 const round = (list: number[]): number[] => list.map((q) => +q.toFixed(4));
 const UPPER = /^(mid|chest|neck|head|clavicle|upperarm|lowerarm|hand)/;
@@ -245,7 +241,7 @@ const posed = (
         .add(gap)
         .applyQuaternion(g)
         .add(grip)
-        .lerp(shoulder("l").add(spot(BELT.left)), smooth(belt * 2 - 0.4)),
+        .lerp(shoulder("l").add(spot(BELT.left)), MathUtils.smoothstep(belt * 2 - 0.4, 0, 1)),
     );
   now.hand("l", 1, g.clone().multiply(roll).multiply(grips.l.hold), left, bend("l"));
   for (const s of ["l", "r"] as const) {
@@ -279,7 +275,7 @@ const between = (a: Step, b: Step, t: number): Step => ({
 });
 const looped = (list: Posed[], first: number, count: number, loops: number): Step[] =>
   Array.from({ length: count }, (_, k) => {
-    const t = smooth((k - (count - loops)) / loops);
+    const t = MathUtils.smoothstep((k - (count - loops)) / loops, 0, 1);
     return t > 0 ? between(list[first + k], list[first + k - count], t) : list[first + k];
   });
 const strides = (list: Posed[], room: number): [number, number] => {
@@ -318,7 +314,9 @@ for (const [name, act] of Object.entries(acts)) {
     belt = act.belt ?? 0,
     loops = act.loops ?? 0;
   const list: Posed[] = belt
-    ? Array.from({ length: belt }, (_, k) => posed(got.list[0], got, ref, soles, act, 1 - smooth(k / (belt - 1))))
+    ? Array.from({ length: belt }, (_, k) =>
+        posed(got.list[0], got, ref, soles, act, 1 - MathUtils.smoothstep(k / (belt - 1), 0, 1)),
+      )
     : got.list.map((p) => posed(p, got, ref, soles, act));
   if (act.cycle) {
     const [first, count] = strides(list, act.loops!);

@@ -1,6 +1,7 @@
+import { MathUtils } from "three";
 import type { Hold } from "./holds.ts";
 import type { Body, Pose } from "./pose.ts";
-import { type Arm, ease, flat, mix, type Stance, STILL, stances, wrap } from "./stance.ts";
+import { type Arm, ease, flat, type Stance, STILL, stances, wrap } from "./stance.ts";
 import type { Bow } from "./unhoused.ts";
 
 export const WALKS: Record<string, Hold & { bow?: Bow }> = {
@@ -59,10 +60,10 @@ const MINDS: Stance = {
   feet: EDGE,
 };
 const between = (a: Arm, b: Arm, t: number): Arm => ({
-  way: a.way.map((v, k) => mix(v, b.way[k], t)) as Arm["way"],
-  fingers: a.fingers.map((v, k) => mix(v, b.fingers[k], t)) as Arm["way"],
-  palm: a.palm.map((v, k) => mix(v, b.palm[k], t)) as Arm["way"],
-  pole: a.pole.map((v, k) => mix(v, b.pole[k], t)) as Arm["way"],
+  way: a.way.map((v, k) => MathUtils.lerp(v, b.way[k], t)) as Arm["way"],
+  fingers: a.fingers.map((v, k) => MathUtils.lerp(v, b.fingers[k], t)) as Arm["way"],
+  palm: a.palm.map((v, k) => MathUtils.lerp(v, b.palm[k], t)) as Arm["way"],
+  pole: a.pole.map((v, k) => MathUtils.lerp(v, b.pole[k], t)) as Arm["way"],
 });
 export const drag = (u: number): number =>
   Math.max(

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import raw from "./course.json" with { type: "json" };
 
 type Point = readonly [x: number, y: number];
@@ -41,19 +42,13 @@ export interface Course {
   spot: (s: number, d: number) => Point;
   near: (x: number, y: number, most?: number) => { s: number; d: number } | null;
 }
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t,
-  part = (v: number): number => Math.min(1, Math.max(0, v)),
-  smooth = (v: number): number => {
-    const t = part(v);
-    return t * t * (3 - 2 * t);
-  };
 const between = (k: Knots, s: number): number => {
   const n = k.findIndex((q) => q[0] > s);
   return n < 0
     ? k[k.length - 1][1]
     : n === 0
       ? k[0][1]
-      : lerp(k[n - 1][1], k[n][1], smooth((s - k[n - 1][0]) / (k[n][0] - k[n - 1][0])));
+      : MathUtils.lerp(k[n - 1][1], k[n][1], MathUtils.smoothstep((s - k[n - 1][0]) / (k[n][0] - k[n - 1][0]), 0, 1));
 };
 export const flowing = (k: Knots): ((s: number) => number) => {
   const n = k.length,
@@ -143,15 +138,15 @@ const course = (plan: Plan): Course => {
   const at = (s: number): Spot => {
     const k = Math.min(last - 1, Math.max(0, Math.floor(s))),
       t = s - k,
-      u = part(t),
+      u = MathUtils.clamp(t, 0, 1),
       a = way[k],
       b = way[k + 1],
       over = t - u;
     return {
-      x: lerp(a.x, b.x, u) + Math.cos(b.way) * over,
-      y: lerp(a.y, b.y, u) + Math.sin(b.way) * over,
-      way: lerp(a.way, b.way, u),
-      bend: lerp(bends[k], bends[k + 1], u),
+      x: MathUtils.lerp(a.x, b.x, u) + Math.cos(b.way) * over,
+      y: MathUtils.lerp(a.y, b.y, u) + Math.sin(b.way) * over,
+      way: MathUtils.lerp(a.way, b.way, u),
+      bend: MathUtils.lerp(bends[k], bends[k + 1], u),
       half: between(plan.wide, s),
     };
   };
@@ -161,10 +156,10 @@ const course = (plan: Plan): Course => {
       return u < 1 ? z + tall * (0.5 + 0.5 * Math.cos(Math.PI * u)) : z;
     }, 0);
   const top = (s: number, d: number): number => {
-    if (s < 0) return lerp(plan.high[0][1], plan.stairs.foot, part(-s / plan.stairs.long));
+    if (s < 0) return MathUtils.lerp(plan.high[0][1], plan.stairs.foot, MathUtils.clamp(-s / plan.stairs.long, 0, 1));
     const { bend, half } = at(s),
-      out = part((half - Math.sign(bend) * d) / (2 * half));
-    return high(s) + bump(s) + plan.bank.high * part(Math.abs(bend) / plan.bank.bend) * out * out;
+      out = MathUtils.clamp((half - Math.sign(bend) * d) / (2 * half), 0, 1);
+    return high(s) + bump(s) + plan.bank.high * MathUtils.clamp(Math.abs(bend) / plan.bank.bend, 0, 1) * out * out;
   };
   const spot = (s: number, d: number): Point => {
     const p = at(s);

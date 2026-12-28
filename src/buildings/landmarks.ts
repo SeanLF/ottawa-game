@@ -13,6 +13,7 @@ import { named } from "../design/panes";
 import names from "../design/parts.json";
 import { runs } from "../design/pieces";
 import { oneCopy } from "../draw/onecopy";
+import { dreamAt } from "../draw/wave.ts";
 import looks from "../parts/looks.json" with { type: "json" };
 import { clock, type Dial } from "../parts/clock";
 import { flock } from "../parts/flock";
@@ -138,20 +139,15 @@ const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (
         return m;
       },
   );
-const dreamAt = (x: number, y: number) => {
-  const { x: a, y: b, z: r, w: on } = uni.uWave.value,
-    w = THREE.MathUtils.smoothstep(r - Math.hypot(x - a, y - b), 0, 45);
-  return on > 0.5 ? w : 1 - w;
-};
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
 const goneAt = (mark: Mark): number => {
   const { only } = mark,
     { style } = world.get();
-  if (!only) return both(mark) ? 0 : dreamAt(mark.mx, mark.my);
+  if (!only) return both(mark) ? 0 : dreamAt(uni.uWave.value, mark.mx, mark.my);
   return among(only, style) && cityOf(style).streets !== SOLAR
     ? 0
     : only.includes(SOLAR)
-      ? 1 - dreamAt(mark.mx, mark.my)
+      ? 1 - dreamAt(uni.uWave.value, mark.mx, mark.my)
       : 1;
 };
 const LIGHT = phone ? 8 : 70;

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Aboard, Seat, Spot } from "./places.ts";
 
 export const HEIGHTS = [0.32, 0.38, 0.45, 0.52, 0.6];
@@ -97,18 +98,15 @@ export const idles = (high: number, t: number): [from: number, to: number, share
     0.05 * (1 - Math.cos(((t - k * EVERY - before) / (EVERY - before)) * Math.PI * 4)),
   ];
 };
-export const eased = (t: number): number => {
-  const k = Math.min(1, Math.max(0, t));
-  return k * k * (3 - 2 * k);
-};
+export const eased = (t: number): number => MathUtils.smoothstep(t, 0, 1);
 export interface Way extends Spot {
   foot: number;
   there: number;
 }
 export const onWay = (t: number, from: Spot, seat: Seat, to: Way): Way => {
   const { on } = seat,
-    foot = (to.foot = on ? eased(t / WALKS) : 1),
-    k = eased(on ? (t - WALKS) / (1 - WALKS) : t),
+    foot = (to.foot = on ? MathUtils.smoothstep(t / WALKS, 0, 1) : 1),
+    k = MathUtils.smoothstep(on ? (t - WALKS) / (1 - WALKS) : t, 0, 1),
     a = on && foot < 1 ? from : (on?.step ?? from),
     b = on && foot < 1 ? on.step : seat,
     share = on && foot < 1 ? foot : k;

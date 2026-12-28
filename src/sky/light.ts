@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { getMoonPosition, getPosition } from "suncalc";
 import { starTurn } from "./turn.ts";
 import moods from "./light.json" with { type: "json" };
@@ -28,9 +29,10 @@ const DAY = 15,
   THIN = 0.15,
   MOONLIT = 2027;
 const steps = moods as (Omit<Light, Placed> & { up: number })[];
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const blend = <T extends number | Rgb>(a: T, b: T, t: number): T =>
-  (Array.isArray(a) ? a.map((v, k) => mix(v, (b as Rgb)[k], t)) : mix(a as number, b as number, t)) as T;
+  (Array.isArray(a)
+    ? a.map((v, k) => MathUtils.lerp(v, (b as Rgb)[k], t))
+    : MathUtils.lerp(a as number, b as number, t)) as T;
 export const veil = (l: Light, milky: number, cloud: number): Light => {
   const k = cloud * 0.92,
     grey = (c: Rgb): Rgb => {

@@ -5,14 +5,14 @@ import lies from "./lies.json" with { type: "json" };
 import { lieOf, surface } from "./surfaces.ts";
 import table from "./surfaces.json" with { type: "json" };
 
-const base = { rough: 0.5, snow: "none", rain: false };
-test("a surface row needs how it takes snow and rain, and metal is 0 or 1 unless a why says why", () => {
+const base = { rough: 0.5, weather: "none" };
+test("a surface row needs a weather kind, and metal is 0 or 1 unless a why says why", () => {
   assert.ok(surface.safeParse(base).success);
   for (const bad of [
     { rough: 0.5 },
     { rough: 0.5, rain: false },
     { rough: 0.5, snow: "none" },
-    { ...base, snow: "moon" },
+    { ...base, weather: "moon" },
     { ...base, extra: 1 },
     { ...base, rough: 2 },
     { ...base, metal: 0.5 },
@@ -41,10 +41,11 @@ test("every surface row is used and every look exists", () => {
 });
 test("every lie row is used, and a plough takes the snow off what people drive and walk on", () => {
   const files = globSync("src/**/*.{ts,tsx}", { exclude: ["src/**/*.test.ts"] }),
-    named = new Set(Object.values(table).flatMap((row) => (row.snow === "none" ? [] : [row.snow])));
+    named = new Set(Object.values(table).map((row) => row.weather));
   for (const file of files) {
     const text = readFileSync(file, "utf8");
-    for (const [, name] of text.matchAll(/\blieOf\(\s*["']([\w-]+)["']\s*\)/g)) named.add(name);
+    for (const [, name] of text.matchAll(/\b(?:lieOf|snowCover|frostCover|plantCover)\(\s*["']([\w-]+)["']/g))
+      named.add(name);
     if (!/weather\.ts|contracts\/surfaces\.ts/.test(text)) continue;
     for (const [, expr] of text.matchAll(/\bas:\s*([^,\n}]+)/g))
       for (const [, name] of expr.matchAll(/["']([\w-]+)["']/g)) named.add(name);
@@ -54,14 +55,19 @@ test("every lie row is used, and a plough takes the snow off what people drive a
     [],
   );
   assert.deepEqual(
+    [...named].filter((name) => !(name in lies)),
+    [],
+  );
+  assert.deepEqual(
     Object.entries(lies)
       .filter(([, { swept }]) => swept)
       .map(([name]) => name),
     ["road", "lane", "walk"],
   );
   assert.ok(lieOf("road").snow < lieOf("walk").snow && lieOf("walk").snow < lieOf("lawn").snow);
-  assert.equal(lieOf("thing").rain, false);
-  assert.ok(lieOf("road").rain && lieOf("walk").rain);
+  assert.equal(lieOf("thing").wet, "pools");
+  assert.equal(lieOf("road").wet, "rings");
+  assert.equal(lieOf("walk").wet, "rings");
 });
 test("only the weather reads the ploughed streets: a surface names what it is in lies", () => {
   for (const file of ["ground", "skins", "lanes", "dress", "deck"])
