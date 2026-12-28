@@ -201,6 +201,10 @@ const behind = (): V3 => {
     );
   return wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
 };
+const roomHere = (): F => {
+  const side = vec2(normalWorldGeometry.z, normalWorldGeometry.x.negate()).normalize();
+  return chanceNode(vec2(positionWorld.xz.dot(side).div(DEEP).floor(), positionWorld.y.div(STOREY).floor()));
+};
 const glass = (world: World, lit: boolean, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
     fine = spots(world.noise, 6, across()).g,
@@ -228,7 +232,7 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
         vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
         lit ? world.night : float(0),
       ).mul(top.oneMinus()) as unknown as V3;
-    m.emissiveNode = flameHere(neonPane(glassGlow, spots(world.noise, 3, across()).r as unknown as F, strength));
+    m.emissiveNode = flameHere(neonPane(glassGlow, roomHere(), strength));
   }
   return m;
 };
