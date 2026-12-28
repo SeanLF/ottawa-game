@@ -5,6 +5,6 @@
   "cobbles": { "wide": 1.6, "tint": "#a8a39b" },
   "calcada": { "wide": 2.4, "tint": "#d8d4cc" },
   "kerb": { "wide": 1.5, "tint": "#5d5e63", "picture": "cobbles" },
-  "slab": { "wide": 1.5, "tint": "#8a8782" },
-  "stone": { "wide": 1.5, "tint": "#b0ada5" }
+  "slab": { "wide": 3.0, "tint": "#8a8782" },
+  "stone": { "wide": 3.0, "tint": "#b0ada5" }
 }

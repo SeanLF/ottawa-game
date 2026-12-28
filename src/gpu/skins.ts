@@ -35,9 +35,9 @@ import { lights, shut } from "../draw/blocks/now.ts";
 import { PLANS } from "../design/shops.ts";
 import { THEN } from "../old/trades.ts";
 import { Glazing, Stuff } from "./light.ts";
-import { slabbed } from "./slabs.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
+import { pictureWide } from "../contracts/textures.ts";
 import { pitched } from "./pitch.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
@@ -399,14 +399,30 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       .mul(mix(1, speck, 0.45));
     form = { r: smoothstep(0.35, 0.85, tone), g: texture(r, at).g, b: tone.mul(0.6) };
     way = normalMap(texture(n, at), vec2(1.3));
-  } else if (pattern === "slab") {
-    ({ stone, form } = slabbed(world, from));
-    way = normalView as unknown as V3;
-  } else if (pattern === "stone") {
-    const speck = evenly(texture(scan("render").c, positionWorld.xz.div(1.6)).rgb).div(0.42);
-    stone = vec3(0.4, 0.39, 0.365).mul(mix(1, speck, 0.2));
-    form = { r: float(1), g: float(0.75), b: float(0.5) };
-    way = normalView as unknown as V3;
+  } else if (pattern === "slab" || pattern === "stone") {
+    const name = pattern,
+      wide = pictureWide(name),
+      c = flat(name, true),
+      r = flat(`${name}-r`, false),
+      n = flat(`${name}-n`, false),
+      at = positionWorld.xz.div(wide),
+      xz = positionWorld.xz,
+      cell = xz.div(1.5).floor(),
+      age = chanceNode(cell).mul(0.14).add(0.93),
+      salt = smoothstep(0.55, 0.8, spots(world.noise, 2.7, xz).r).mul(0.12),
+      stain = spots(world.noise, 5.5, xz).g.sub(0.5).mul(0.08),
+      crack = smoothstep(0.024, 0.0, spots(world.noise, 3.4, xz).b.sub(0.5).abs()).mul(0.22),
+      pic = texture(c, at).rgb.mul(1.85),
+      lum = evenly(pic).clamp(0.12, 1),
+      tint = vec3(...(pattern === "slab" ? ([0.54, 0.53, 0.51] as const) : ([0.69, 0.68, 0.65] as const))),
+      shade = age.mul(stain.add(1)).mul(crack.oneMinus()).add(salt.mul(0.35));
+    stone = tint.mul(pic).mul(shade).mul(crack.oneMinus().mul(0.4).add(0.6));
+    form = {
+      r: lum.mul(age).clamp(0.25, 1),
+      g: texture(r, at).g.add(salt.mul(0.25)).add(crack.mul(0.3)).clamp(0.25, 1),
+      b: lum.mul(0.5),
+    };
+    way = normalMap(texture(n, at), vec2(1.15));
   } else if (pattern === "kerb") {
     const grain = scan("render"),
       cell = uv().mul(SETTS),
