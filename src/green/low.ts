@@ -3,12 +3,41 @@ import * as THREE from "three";
 import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CELL, HALF, patch, uni } from "../core/core";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  clamp,
+  dFdx,
+  dFdy,
+  float,
+  log2,
+  mix,
+  mx_noise_float,
+  normalGeometry,
+  normalWorldGeometry,
+  positionGeometry,
+  smoothstep,
+  step,
+  texture,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { CELL, HALF, uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { blend } from "../draw/wave";
 import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
 import { sow } from "./lawn";
-import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, year } from "./common";
+import { Bed, hash, plain, ROW, smooth, year } from "./common";
+
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 
 const CLOSE = [12, 13.5, 15],
   HALF_CARD = 0.74,
@@ -119,40 +148,167 @@ export const drift = (
   return { sod, born, rows: rows.slice(0, used * ROW), count: used, x: x0 + HALF, y: y0 + HALF, z };
 };
 
-const stand = `
-vKind = kind.z; if (abs(vKind - ${DAISY.toFixed(1)}) < 0.5 && uSeason.z > ${MAY.toFixed(1)}) vKind = ${TULIP.toFixed(1)}; vTone = hash2(tree.xy); vHue = noise2(tree.xy * 0.13 + 5.0); vFar = distance(vec3(tree.xy, tree.z + 0.3), uMe); float cs = cos(kind.y), sn = sin(kind.y);
-float t0 = risen(tree.xy, kind.w, 1.2, 1.2), have = dreamAt(tree.xy) * t0 * (1.0 - smoothstep(88.0, 118.0, vFar)) * (1.0 - smoothstep(0.25, 0.6, uSeason.x));
-vec3 pp = position * vec3(kind.x, tree.w, kind.x); pp = vec3(pp.x * cs - pp.z * sn, pp.y, pp.x * sn + pp.z * cs);`;
-const short = (reach: number) =>
-  `have *= 1.0 - smoothstep(${(reach * 0.55).toFixed(1)}, ${reach.toFixed(1)}, vFar); have = max(have, 0.001);`;
-const settle =
-  "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs)); transformed = pp * have + vec3(tree.x, tree.z - 0.03, -tree.y);";
-const wind = (bend: string) =>
-  `pp.xz += vec2(0.8, 0.5) * ${bend} * (0.05 * sin(uT * 1.5 + tree.x * 0.5 + tree.y * 0.3) + 0.022 * sin(uT * 3.7 + tree.x * 2.1 + position.x * 5.0));`;
-const vary = "varying float vKind; varying float vTone; varying float vHue; varying float vFar; varying float vOpen;";
-const head = `attribute vec4 tree; attribute vec4 kind; ${vary}`;
-const tail = `${vary} ${thinned}
-${season}
-vec3 paint(vec3 c) {
-  float petal = 0.0, stale = 0.0; vec3 hue = vec3(1.0);
-  if (vKind > 4.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.40 ? vec3(0.95, 0.10, 0.09) : vHue < 0.52 ? vec3(1.0, 0.72, 0.10) : vHue < 0.64 ? vec3(1.0, 0.95, 0.88) : vec3(0.95, 0.36, 0.52); }
-  else if (vKind > 3.5) { petal = smoothstep(0.03, 0.10, c.b - c.g); stale = (1.0 - petal) * smoothstep(0.04, 0.14, c.r - c.g); hue = vHue < 0.36 ? vec3(0.62, 0.42, 0.95) : vHue < 0.62 ? vec3(1.0, 0.94, 0.90) : vec3(1.0, 0.36, 0.60); }
-  else if (vKind > 2.5) { petal = smoothstep(0.10, 0.28, c.r - c.g); hue = vHue < 0.42 || uSeason.z > 0.1 ? vec3(1.0, 0.95, 0.86) : vHue < 0.72 ? vec3(1.0, 0.66, 0.10) : vec3(1.0, 0.44, 0.16); }
-  else stale = 0.8 * smoothstep(0.0, 0.05, c.r - c.g);
-  float l = dot(c, vec3(0.3, 0.6, 0.1)); vec3 leaf = mix(c, vec3(0.78, 1.16, 0.34) * l, 0.35 + 0.65 * stale) * mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.10, 0.80), vTone) * 1.3;
-  leaf = mix(leaf, l * vec3(1.15, 1.6, 0.42), uSeason.z * 0.6); 
-#ifdef TURF
-  float dry = clamp(uGarden.x * 1.25 - vTone * 0.25, 0.0, 1.0);
-#else
-  float dry = clamp(max(uSeason.y * 1.3 - vTone * 0.4, uGarden.y), 0.0, 1.0); if (vKind > 2.5 && vKind < 3.5 && petal * dry > 0.35) discard;
-#endif
-  leaf = mix(leaf, l * (vKind < 0.5 ? vec3(1.8, 1.05, 0.42) : vec3(1.9, 1.5, 0.70)), dry * 0.85);
-  vec3 done = mix(leaf, mix(hue * max(c.r, c.b) * 1.05, vec3(0.20, 0.125, 0.07) * (0.5 + 2.0 * l), dry), petal); dust(done, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.9, vOpen, vec2(vHue * 90.0, vOpen * 9.0)); return done;
-}`;
-const keep = "diffuseColor.a *= 1.0; if (kept() < 0.5) discard;";
-const clear = (at: string, size: string) =>
-  `vec2 tx = ${at} * ${size}, ddx = dFdx(tx), ddy = dFdy(tx); diffuseColor.a *= 1.0 + 0.24 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`;
-
+const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+    const s = uni.uSeason.value;
+    self.value.set(s.x, s.y, s.z, s.w);
+  }),
+  garden = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+    const s = uni.uGarden.value;
+    self.value.set(s.x, s.y, s.z, s.w);
+  }),
+  eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value)),
+  wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
+const hashAt = (p: V2): F => {
+  const q = vec3(p.x, p.y, p.x).mul(0.1031).fract(),
+    d = q.dot(vec3(q.y, q.z, q.x).add(33.33)),
+    a = q.add(d);
+  return a.x.add(a.y).mul(a.z).fract() as unknown as F;
+};
+const noiseAt = (p: V2): F => mx_noise_float(p) as unknown as F;
+const dreamAt = (p: V2): F => {
+  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
+    s = w.mul(w).mul(w.mul(-2).add(3)) as F;
+  return wave.w.greaterThan(0.5).select(s, s.oneMinus()) as F;
+};
+const risen = (p: V2, born: F): F => {
+  const t = clamp(now.time.sub(born).sub(p.distance(eye.xy).mul(0.0025)).sub(0.6).div(1.2), 0, 1) as F;
+  return float(1).sub(float(1).sub(t).pow(3)) as F;
+};
+const dusted = (c: V3, open: F, at: V2): V3 => {
+  const up = normalWorldGeometry.y as F,
+    grain = noiseAt(at)
+      .mul(0.6)
+      .add(noiseAt(at.mul(2.7)).mul(0.4)),
+    snow = season.x.mul(0.9).mul(smoothstep(0.42, 0.78, open.mul(0.62).add(up.mul(0.22)).add(grain.sub(0.5).mul(0.9))));
+  return mix(c, vec3(0.6, 0.65, 0.72), snow) as V3;
+};
+const paintLow = (c: V3, k: F, tone: F, hue: F, open: F): { colour: V3; cut: F } => {
+  const p5 = smoothstep(0.1, 0.28, c.r.sub(c.g)),
+    p4 = smoothstep(0.03, 0.1, c.b.sub(c.g)),
+    p3 = smoothstep(0.1, 0.28, c.r.sub(c.g)),
+    petal = k.greaterThan(4.5).select(p5, k.greaterThan(3.5).select(p4, k.greaterThan(2.5).select(p3, float(0)))) as F,
+    stale = k
+      .greaterThan(4.5)
+      .select(
+        float(0),
+        k
+          .greaterThan(3.5)
+          .select(
+            p4.oneMinus().mul(smoothstep(0.04, 0.14, c.r.sub(c.g))),
+            k.greaterThan(2.5).select(float(0), smoothstep(0, 0.05, c.r.sub(c.g)).mul(0.8)),
+          ),
+      ) as F,
+    hue5 = hue
+      .lessThan(0.4)
+      .select(
+        vec3(0.95, 0.1, 0.09),
+        hue
+          .lessThan(0.52)
+          .select(vec3(1, 0.72, 0.1), hue.lessThan(0.64).select(vec3(1, 0.95, 0.88), vec3(0.95, 0.36, 0.52))),
+      ),
+    hue4 = hue
+      .lessThan(0.36)
+      .select(vec3(0.62, 0.42, 0.95), hue.lessThan(0.62).select(vec3(1, 0.94, 0.9), vec3(1, 0.36, 0.6))),
+    hue3 = hue
+      .lessThan(0.42)
+      .or(season.z.greaterThan(0.1))
+      .select(vec3(1, 0.95, 0.86), hue.lessThan(0.72).select(vec3(1, 0.66, 0.1), vec3(1, 0.44, 0.16))),
+    dyed = k.greaterThan(4.5).select(hue5, k.greaterThan(3.5).select(hue4, hue3)) as V3,
+    l = c.dot(vec3(0.3, 0.6, 0.1)) as F,
+    leaf = mix(c, vec3(0.78, 1.16, 0.34).mul(l), stale.mul(0.65).add(0.35))
+      .mul(mix(vec3(0.82, 0.96, 0.84), vec3(1.22, 1.1, 0.8), tone))
+      .mul(1.3) as V3,
+    spring = mix(leaf, l.mul(vec3(1.15, 1.6, 0.42)), season.z.mul(0.6)) as V3,
+    dry = season.y.mul(1.3).sub(tone.mul(0.4)).max(garden.y).clamp(0, 1) as F,
+    cut = k.greaterThan(2.5).and(k.lessThan(3.5)).and(petal.mul(dry).greaterThan(0.35)).select(float(1), float(0)) as F,
+    straw = mix(spring, l.mul(k.lessThan(0.5).select(vec3(1.8, 1.05, 0.42), vec3(1.9, 1.5, 0.7))), dry.mul(0.85)) as V3,
+    bloom = mix(dyed.mul(c.r.max(c.b)).mul(1.05), vec3(0.2, 0.125, 0.07).mul(l.mul(2).add(0.5)), dry) as V3,
+    done = mix(straw, bloom, petal) as V3;
+  return { colour: dusted(done, open, vec2(hue.mul(90), open.mul(9))), cut };
+};
+const turned = (p: V3, c: F, s: F): V3 => vec3(p.x.mul(c).sub(p.z.mul(s)), p.y, p.x.mul(s).add(p.z.mul(c))) as V3;
+interface LowVars {
+  tree: V4;
+  kind: V4;
+  pos: V3;
+  norm: V3;
+  uvAt: V2;
+  ink: V3 | null;
+  cs: F;
+  sn: F;
+  k: F;
+  tone: F;
+  hue: F;
+  far: F;
+  have: F;
+  open: F;
+  bend: F;
+}
+const lowShape = (v: LowVars) => (): { at: V3; up: V3 } => {
+  const gust = vec2(0.8, 0.5)
+      .mul(v.bend)
+      .mul(
+        now.time
+          .mul(1.5)
+          .add(v.tree.x.mul(0.5))
+          .add(v.tree.y.mul(0.3))
+          .sin()
+          .mul(0.05)
+          .add(now.time.mul(3.7).add(v.tree.x.mul(2.1)).add(v.pos.x.mul(5)).sin().mul(0.022)),
+      ),
+    at = turned(v.pos.mul(vec3(v.kind.x, v.tree.w, v.kind.x)), v.cs, v.sn)
+      .add(vec3(gust.x, 0, gust.y))
+      .mul(v.have)
+      .add(vec3(v.tree.x, v.tree.z.sub(0.03), v.tree.y.negate())) as V3;
+  return { at, up: turned(v.norm, v.cs, v.sn) };
+};
+const lowPaintOf = (v: LowVars, source: THREE.Texture, card: boolean) => {
+  const tex = (card
+      ? texture(source, vec2(v.uvAt.x, v.uvAt.y.oneMinus())).depth(v.k.add(0.5).floor())
+      : texture(source, v.uvAt)) as unknown as V4,
+    tx = v.uvAt.mul(vec2(1024, 512)),
+    ddx = dFdx(tx),
+    ddy = dFdy(tx),
+    boost = log2(ddx.dot(ddx).max(ddy.dot(ddy)))
+      .mul(0.5)
+      .max(0)
+      .mul(0.24)
+      .add(1),
+    paint = paintLow(tex.rgb as unknown as V3, v.k, v.tone, v.hue, v.open),
+    kept = card ? smoothstep(12, 13.5, v.far) : smoothstep(13.5, 15, v.far).oneMinus(),
+    hole = tex.a.mul(boost).mul(step(0.5, kept)).mul(paint.cut.oneMinus()) as F,
+    pixel = (card ? paint.colour.mul(v.open.min(1)) : paint.colour.mul(v.open)) as V3;
+  return { pixel, hole };
+};
+const lowSurface = (name: string, source: THREE.Texture, card: boolean): Surface => {
+  const made = new Surface(
+    name,
+    (): ReturnType<Surface["parts"]> => {
+      const tree = attribute<"vec4">("tree", "vec4") as V4,
+        kind = attribute<"vec4">("kind", "vec4") as V4,
+        pos = positionGeometry as V3,
+        norm = normalGeometry as V3,
+        uvAt = uv() as V2,
+        ink = card ? null : (attribute<"vec3">("color", "vec3") as V3),
+        cs = kind.y.cos() as F,
+        sn = kind.y.sin() as F,
+        k = kind.z.sub(DAISY).abs().lessThan(0.5).and(season.z.greaterThan(MAY)).select(float(TULIP), kind.z) as F,
+        tone = hashAt(tree.xy),
+        hue = noiseAt(tree.xy.mul(0.13).add(5)),
+        far = vec3(tree.x, tree.y, tree.z.add(0.3)).distance(eye) as F,
+        have = dreamAt(tree.xy)
+          .mul(risen(tree.xy, kind.w))
+          .mul(smoothstep(88, 118, far).oneMinus())
+          .mul(smoothstep(0.25, 0.6, season.x).oneMinus()) as F,
+        open = (card ? uvAt.y.mul(0.65).add(0.52) : ink!.r) as F,
+        bend = (card ? uvAt.y.mul(uvAt.y).mul(tree.w) : ink!.g.mul(tree.w)) as F,
+        v: LowVars = { tree, kind, pos, norm, uvAt, ink, cs, sn, k, tone, hue, far, have, open, bend };
+      return { look: "cloth", ...lowPaintOf(v, source, card), shape: lowShape(v) };
+    },
+    THREE.DoubleSide,
+  );
+  return Object.assign(made, { alphaTest: 0.4, alphaToCoverage: true });
+};
 const cardShape = (() => {
   const at: number[] = [],
     normal: number[] = [],
@@ -183,21 +339,9 @@ const cardShape = (() => {
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   return g.setIndex(index);
 })();
-const cards = { ...world, cards: { value: null as THREE.Texture | null } };
-const cardMaterial = patch(
-  new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),
-  "low-card",
-  `${head} varying vec2 vAt;`,
-  `${stand} vAt = uv; vOpen = 0.52 + 0.65 * uv.y; ${wind("uv.y * uv.y * tree.w")} ${settle}`,
-  `${tail} varying vec2 vAt; uniform highp sampler2DArray cards;`,
-  {
-    map_fragment: `${keep} diffuseColor = texture(cards, vec3(vAt.x, 1.0 - vAt.y, vKind)); ${clear("vAt", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * min(1.0, vOpen);`,
-    normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
-    lights_fragment_begin: shine("1.0"),
-  },
-  cards,
-);
-cardMaterial.defines = { ...cardMaterial.defines, ...range(CLOSE, null) };
+let cardLook: Surface | null = null;
+const waiting: THREE.Mesh[] = [];
+const blankCard = new THREE.MeshStandardMaterial({ color: 0x46563a, side: THREE.DoubleSide, alphaTest: 0.4 });
 export const cardsOf = (d: Drift) => {
   const g = new THREE.InstancedBufferGeometry(),
     each = new THREE.InstancedInterleavedBuffer(d.rows, ROW, 1);
@@ -207,7 +351,8 @@ export const cardsOf = (d: Drift) => {
   g.setAttribute("kind", new THREE.InterleavedBufferAttribute(each, 4, 4));
   g.instanceCount = d.count;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(d.x, d.z, -d.y), 98);
-  const m = new THREE.Mesh(g, cardMaterial);
+  const m = new THREE.Mesh(g, cardLook ?? blankCard);
+  if (!cardLook) waiting.push(m);
   m.receiveShadow = true;
   m.visible = false;
   m.renderOrder = 1;
@@ -230,29 +375,22 @@ const build = async (scene: THREE.Scene) => {
     Promise.all(LOW.map((kind) => packed(`low-${kind}-page`, true))),
     sheet,
   ]);
-  cards.cards.value = all;
+  Object.assign(all, { isArrayTexture: true });
+  cardLook = lowSurface("low-card", all, true);
+  for (const m of waiting) m.material = cardLook;
+  waiting.length = 0;
   return kinds.map((kind, k) => {
     const thing = things[k],
       turf = kind === "turf" || kind === "core",
-      m = patch(
-        new THREE.MeshLambertMaterial({
-          map: pages[turf ? LOW.indexOf("meadow") : k],
-          side: THREE.DoubleSide,
-          alphaTest: 0.4,
-          alphaToCoverage: true,
-        }),
-        turf ? `low-${kind}` : "low-near",
-        `${head} attribute vec3 color;`,
-        `${stand} vOpen = color.r; ${turf ? short(kind === "turf" ? FINE : SOD) : ""} ${wind("color.g * tree.w")} ${settle}`,
-        tail,
-        {
-          map_fragment: `${keep} ${clear("vMapUv", "vec2(1024.0, 512.0)")} diffuseColor.rgb = paint(diffuseColor.rgb) * vOpen;`,
-          normal_fragment_begin: "normal = normalize(vNormal); nonPerturbedNormal = normal;",
-          lights_fragment_begin: shine("1.0"),
-        },
-        world,
-      );
-    m.defines = { ...m.defines, ...(turf ? { TURF: 1 } : {}), ...range(null, turf ? null : CLOSE) };
+      m: THREE.Material = turf
+        ? new THREE.MeshStandardMaterial({
+            map: pages[LOW.indexOf("meadow")],
+            side: THREE.DoubleSide,
+            alphaTest: 0.4,
+            alphaToCoverage: true,
+          })
+        : lowSurface("low-near", pages[k], false);
+    if (turf) m.name = `low-${kind}`;
     return new Bed(
       scene,
       turf ? 2600 : 700,
