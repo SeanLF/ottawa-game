@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { float, positionWorld } from "three/tsl";
 import looks from "../contracts/material-looks.json" with { type: "json" };
 import patterns from "../contracts/paving-patterns.json" with { type: "json" };
+import { holder } from "../core/holder.ts";
 import { iceLook } from "../draw/blocks/ice.ts";
 import { named } from "../draw/blocks/named.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -53,7 +54,7 @@ const pairWith = (key: string, material: THREE.Material, size = 3) => {
 };
 
 const toldTexture = (rgba: [number, number, number, number]) => {
-  const texture = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
+  const texture = holder(...rgba);
   Object.assign(texture, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, needsUpdate: true });
   return texture;
 };
