@@ -18,6 +18,7 @@ import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
 import { standIn } from "./standin";
 import { whole } from "./whole";
+import { casts } from "./casts";
 import { oldHere } from "./years";
 
 type Frame = Picture<THREE.Scene, THREE.PerspectiveCamera>;
@@ -26,10 +27,12 @@ type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
 class Renderer extends THREE.WebGPURenderer {
   dress: ReturnType<typeof dresser> | null = null;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
-    const mine = this.dress
-      ? this.dress(material, object, scene.overrideMaterial !== null)
-      : (material as THREE.NodeMaterial);
-    if (mine && geometry.getAttribute("position")) super.renderObject(object, scene, camera, geometry, mine, ...rest);
+    const casting = scene.overrideMaterial !== null,
+      mine = this.dress ? this.dress(material, object, casting) : (material as THREE.NodeMaterial);
+    if (!mine || !geometry.getAttribute("position")) return;
+    casts(object, geometry, casting, (shape) => {
+      super.renderObject(object, scene, camera, shape, mine, ...rest);
+    });
   }
 }
 const DEEP = 2,

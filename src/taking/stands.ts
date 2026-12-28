@@ -7,6 +7,10 @@ export interface Stand extends Spot {
   face: number;
   seed: number;
 }
+export interface Now {
+  dream: boolean;
+  snow: number;
+}
 export interface Waiting extends Spot {
   key: string;
   face: number;
@@ -20,25 +24,23 @@ const { share, room, most, shared, motors } = rides.stands,
   CLOSE = 0.2;
 const part = (seed: number, salt: number): number => ((((seed + 1) * salt) % 1) + 1) % 1;
 const at: Record<string, { turn: number; out: number; side: number; nose?: number }> = rides.stands.at;
-const motored = (s: Stand, dream: boolean): boolean => {
+const motored = (s: Stand, { dream, snow }: Now): boolean => {
   const k = part(s.seed, 0.61803);
-  return !dream && s.kind in motors.at && k >= share && k < share + motors.share;
+  return !dream && snow <= 0 && s.kind in motors.at && k >= share && k < share + motors.share;
 };
 export const KINDS: readonly string[] = Object.keys(at);
-export const waiting = (stands: readonly Stand[], me: Spot, dream: boolean): Waiting[] =>
+export const waiting = (stands: readonly Stand[], me: Spot, now: Now): Waiting[] =>
   stands
-    .filter((s) => (s.kind === "rack_way" || s.kind === "cargo") === dream)
+    .filter((s) => (s.kind === "rack_way" || s.kind === "cargo") === now.dream)
     .map((s) => ({ s, far: Math.hypot(s.x - me.x, s.y - me.y) }))
     .filter(
       ({ s, far }) =>
-        far < room * KEEPS &&
-        s.kind in at &&
-        (s.kind === "cargo" || part(s.seed, 0.61803) < share || motored(s, dream)),
+        far < room * KEEPS && s.kind in at && (s.kind === "cargo" || part(s.seed, 0.61803) < share || motored(s, now)),
     )
     .sort((a, b) => a.far - b.far)
     .slice(0, most)
     .map(({ s }) => {
-      const motor = motored(s, dream),
+      const motor = motored(s, now),
         { turn, out, side, nose = 0 } = (motor ? motors.at : at)[s.kind],
         sign = part(s.seed, 0.7549) < 0.5 ? 1 : -1,
         c = Math.cos(s.face),
@@ -53,7 +55,7 @@ export const waiting = (stands: readonly Stand[], me: Spot, dream: boolean): Wai
           ? { model: motors.model, paint: chosen(motors.paints, part(s.seed, 0.4142)) }
           : s.kind === "cargo"
             ? { model: "bike-cargo", paint: shared.paint }
-            : dream
+            : now.dream
               ? shared
               : {
                   model: chosen(street.bikes.kinds, part(s.seed, 0.3247)),

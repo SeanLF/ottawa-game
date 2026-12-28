@@ -1,6 +1,6 @@
 {
   "reach": 3.2, "kerb": 6.5, "leaps": 5, "stands": { "share": 0.6, "room": 85, "most": 16, "shared": { "model": "bike-city", "paint": "#2f6f5e" },
-    "motors": { "model": "motorcycle", "share": 0.16, "long": 1.1, "paints": { "#1f4a3b": 4, "#17181a": 5, "#7d1f1d": 3, "#e4ddca": 2, "#24456b": 3, "#8a8f92": 2, "#b5702a": 1 }, "at": { "ring": { "turn": 1.571, "out": -0.65, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.65 } } },
+    "motors": { "model": "motorcycle", "share": 0.015, "long": 1.1, "paints": { "#1f4a3b": 4, "#17181a": 5, "#7d1f1d": 3, "#e4ddca": 2, "#24456b": 3, "#8a8f92": 2, "#b5702a": 1 }, "at": { "ring": { "turn": 1.571, "out": -0.65, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.65 } } },
     "at": { "cargo": { "turn": 0, "out": 0, "side": 0 }, "ring": { "turn": 1.571, "out": -0.3, "side": 0 }, "hoop": { "turn": 0, "out": 0, "side": 0.3 }, "comb": { "turn": 0, "out": 0, "side": 0.4, "nose": 0.62 }, "rack_way": { "turn": 1.571, "out": -0.3, "side": 0.8 } } },
   "aside": 1.05,
   "takes": { "horse": { "ride": "horse", "says": "horse" }, 

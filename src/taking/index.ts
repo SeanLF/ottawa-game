@@ -412,7 +412,10 @@ export const taking = (
     const { room } = rides.stands,
       { put, away } = changes(
         locked,
-        waiting(past() ? [] : [...site.stands(KINDS, me.x, me.y, room * 1.3), ...cargo()], me, me.dream > 0),
+        waiting(past() ? [] : [...site.stands(KINDS, me.x, me.y, room * 1.3), ...cargo()], me, {
+          dream: me.dream > 0,
+          snow: uni.uSeason.value.x,
+        }),
         gone,
       );
     for (const key of away) {

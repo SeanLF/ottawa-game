@@ -57,6 +57,7 @@ export const headless = (names: readonly string[]) => {
     const full = whole.get(mesh.geometry) ?? mesh.geometry,
       to = seen === "whole" ? full : cut(full, seen);
     if (mesh.geometry !== to) mesh.geometry = to;
+    mesh.userData.casts = seen === "whole" || seen === "arm" ? undefined : full;
     masked(mesh, seen === "whole");
   };
 };
