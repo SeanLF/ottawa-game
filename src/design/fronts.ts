@@ -13,14 +13,12 @@ import {
   normalGeometry,
   reference,
   uniform,
-  referenceAttribute,
   sin,
   smoothstep,
   step,
   texture,
   vec2,
   vec3,
-  vec4,
 } from "three/tsl";
 import { CELL, HALF, lots, me, uni } from "../core/core";
 import { paintingOn } from "../drawn/gables";
@@ -124,7 +122,9 @@ interface Spot {
   slot: F;
   kind: V4;
   uvB: V2;
-  im: { mul: (v: V4) => V4 };
+  size: V3;
+  across: V3;
+  out: V3;
   trans: V3;
   place: V2;
   come: F;
@@ -135,12 +135,15 @@ const spotOf = (): Spot => {
     slot = mark.z as F,
     kind = attribute<"vec4">("kind", "vec4") as V4,
     uvB = mark.xy as V2,
-    im = referenceAttribute("instanceMatrix", "mat4") as unknown as Spot["im"],
-    trans = im.mul(vec4(0, 0, 0, 1)).xyz as V3,
+    stand = attribute<"vec4">("stand", "vec4") as V4,
+    size = attribute<"vec3">("size", "vec3") as V3,
+    trans = stand.xyz as V3,
+    across = vec3(stand.w.cos(), 0, stand.w.sin().negate()) as V3,
+    out = vec3(stand.w.sin(), 0, stand.w.cos()) as V3,
     place = vec2(trans.x, trans.z.negate()) as V2,
     come = smoothstep(0.35, 0.95, dreamAt(place)) as F,
     door = doorway(vec3(place.x, place.y, trans.y), place);
-  return { slot, kind, uvB, im, trans, place, come, door };
+  return { slot, kind, uvB, size, trans, across, out, place, come, door };
 };
 const movedOf = (p: V3, spot: Spot): V3 => {
   const time = reference("value", "float", uni.uT) as unknown as F,
@@ -253,14 +256,16 @@ const mural = (uvB: V2, seedF: F): V3 => {
   return sea.mul(noise2(uvB.mul(6)).mul(0.22).add(0.82)).mul(noise2(uvB.mul(40)).mul(0.08).add(1)) as V3;
 };
 const rayOf = (spot: Spot, vIn: V3): V3 => {
-  const col0 = spot.im.mul(vec4(1, 0, 0, 0)).xyz as V3,
-    col1 = spot.im.mul(vec4(0, 1, 0, 0)).xyz as V3,
-    col2 = spot.im.mul(vec4(0, 0, 1, 0)).xyz as V3,
-    world = spot.im.mul(vec4(vIn, 1)).xyz as V3,
+  const { size, trans, across, out } = spot,
+    inside = vIn.mul(size) as V3,
+    world = trans
+      .add(across.mul(inside.x))
+      .add(vec3(0, inside.y, 0))
+      .add(out.mul(inside.z)) as V3,
     eye = reference("value", "vec3", uni.uMe) as unknown as V3,
     out1 = world.sub(vec3(eye.x, eye.z, eye.y.negate())) as V3,
-    wide = vec3(col0.length(), col1.length(), 1) as V3;
-  return vec3(col0.normalize().dot(out1), out1.y, col2.normalize().dot(out1)).div(wide) as V3;
+    wide = vec3(size.x, size.y, 1) as V3;
+  return vec3(across.dot(out1), out1.y, out.dot(out1)).div(wide) as V3;
 };
 const woodOf = (spot: Spot, seedF: F, slot: F, kind: V4): V3 => {
   const wood = wood1(kind.x).mul(hash1(seedF).mul(0.28).add(0.86)) as V3,
@@ -406,6 +411,8 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     own.userData.plain = g.userData.plain;
     Object.assign(own.attributes, g.attributes);
     const kind = new Float32Array(list.length * 4),
+      stand = new Float32Array(list.length * 4),
+      size = new Float32Array(list.length * 3),
       m = new THREE.InstancedMesh(own, front, list.length);
     list.forEach((p, k) => {
       const style = styles[p.style];
@@ -414,12 +421,16 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
       at.scale.set(p.wide / W, part === "Eave" ? 1 : p.tall / H, part === "Eave" ? p.tall : 1);
       at.updateMatrix();
       m.setMatrixAt(k, at.matrix);
+      stand.set([p.x, p.z, -p.y, p.turn], k * 4);
+      size.set(at.scale.toArray(), k * 3);
       kind.set(
         [style.timber, style.cloth, p.seed, part === "Shopfront" || part === "Arcade" || part === "Arch" ? 1 : 0],
         k * 4,
       );
     });
     own.setAttribute("kind", new THREE.InstancedBufferAttribute(kind, 4));
+    own.setAttribute("stand", new THREE.InstancedBufferAttribute(stand, 4));
+    own.setAttribute("size", new THREE.InstancedBufferAttribute(size, 3));
     m.customDepthMaterial = shade;
     m.castShadow = m.receiveShadow = true;
     let seen = own.drawRange;
@@ -438,11 +449,12 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
   tile.group.add(group);
   return group;
 };
+const OWN: ReadonlySet<string> = new Set(["kind", "stand", "size"]);
 export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
   const group = tile.fronts?.group;
   if (!tile.fronts || !group) return;
   for (const m of group.children as THREE.InstancedMesh[]) {
-    for (const name of Object.keys(m.geometry.attributes)) if (name !== "kind") m.geometry.deleteAttribute(name);
+    for (const name of Object.keys(m.geometry.attributes)) if (!OWN.has(name)) m.geometry.deleteAttribute(name);
     m.geometry.setIndex(null).dispose();
     m.dispose();
   }
