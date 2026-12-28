@@ -15,7 +15,7 @@ import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "../
 import { beat, lamp, side } from "../furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
 import { berth, due, hold } from "./plough";
-import { plume } from "./plume";
+import { spray } from "./spray.ts";
 import type { Model, Row } from "../placed/rows";
 import { beside, drives, trimmed } from "../road/roads";
 import {
@@ -530,7 +530,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     noise = horns(),
     flashes = beacons(scene),
     glows = decoratedGlow(scene),
-    throws = plume(scene, 24);
+    throws = spray(scene, 24);
   let feast = false,
     bumped = -99,
     jammed = -99,
@@ -2485,8 +2485,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (r.gear && far < 130) {
         const load = Math.min(1, r.v / rules.ploughs.pace);
         place.multiply(ray.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + r.draw, load))));
-        for (const jet of make.jets ?? [])
-          throws.put(place, jet, jet.fume ? 0.5 + 0.5 * load : r.gear.flow, r.z, r.dx * r.v, r.dy * r.v);
+        throws.put(place, make.id, { flow: r.gear.flow, load, floor: r.z, vx: r.dx * r.v, vy: r.dy * r.v });
       }
       if (lamps && far < 260 && !r.sunk) flashes.put(place, lamps);
       if (r.model === "decorated" && far < 260 && !r.sunk) {

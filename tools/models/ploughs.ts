@@ -826,28 +826,8 @@ const SCHOOL = {
   },
 };
 const LIVES = {
-  tractor: {
-    belts: 0.92,
-    jets: [
-      { at: [-0.62, 0.3, 1.62], to: [-1.7, 1.5, 1.1] },
-      { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true },
-    ],
-  },
-  blower: {
-    belts: 0.92,
-    jets: [
-      { at: [-0.52, 1.63, 1.5], to: [-3.3, 2.2, 0.2], chute: 1.5 },
-      { at: [-0.52, 1.63, 1.5], to: [-3.0, 2.0, 0], chute: 1.5 },
-      { at: [0.42, 1.62, -0.95], to: [0, 0.3, 0], fume: true },
-    ],
-  },
-  sweeper: { jets: [{ at: [-0.2, 0.22, 1.4], to: [-1.2, 1.3, 1.3] }] },
-  plough: {
-    jets: [
-      { at: [-1.35, 0.75, 4.35], to: [-4.4, 2.8, 2.2] },
-      { at: [-1.0, 0.55, -2.5], to: [-0.4, 0.1, -0.6], fume: true },
-    ],
-  },
+  tractor: { belts: 0.92 },
+  blower: { belts: 0.92 },
 };
 const rows = [],
   { wheels } = JSON.parse(readFileSync(`${rides}/index.json`, "utf8")).find((v) => v.id === "truck");

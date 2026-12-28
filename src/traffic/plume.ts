@@ -57,24 +57,17 @@ export const plume = (scene: THREE.Scene, most = 12) => {
     { visible: false, name: "plume" },
   );
   const at = new THREE.Vector3(),
-    to = new THREE.Vector3(),
-    upward = new THREE.Vector3(0, 1, 0);
+    to = new THREE.Vector3();
   scene.add(mesh);
   let count = 0;
   return {
     begin: (): void => {
       count = 0;
     },
-    put: (place: THREE.Matrix4, jet: Jet, strength: number, floor: number, vx: number, vy: number, chute = 0): void => {
+    put: (place: THREE.Matrix4, jet: Jet, strength: number, floor: number, vx: number, vy: number): void => {
       if (count >= most || strength < 0.02) return;
       at.fromArray(jet.at);
       to.fromArray(jet.to);
-      if (jet.chute !== undefined) {
-        at.z -= jet.chute;
-        at.applyAxisAngle(upward, chute * Math.PI);
-        at.z += jet.chute;
-        to.applyAxisAngle(upward, chute * Math.PI);
-      }
       at.applyMatrix4(place);
       to.transformDirection(place).multiplyScalar(Math.hypot(...jet.to));
       root.rows[count].set(at.x, at.y, at.z, floor);
