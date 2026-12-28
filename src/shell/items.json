@@ -138,6 +138,12 @@
       "source": "animal",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Surfaces",
+      "source": "surface",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
