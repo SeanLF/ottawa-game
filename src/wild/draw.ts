@@ -8,7 +8,7 @@ import list from "./coats.json" with { type: "json" };
 import table from "./found.json" with { type: "json" };
 import { pixels } from "../draw/pixels";
 import { sendRows } from "../draw/rows";
-import { placed } from "../gpu/shapes.ts";
+import { place, placed } from "../gpu/shapes.ts";
 import { lit, moved } from "./draw-tsl.ts";
 import { bodies, FOUND, PELTS, peltOf } from "./found.ts";
 import { FAR, type Grain, type Kind, LOFTED, loft, type Lofted, NEAR, OWN, ownOf, ROWS, shapes } from "./loft.ts";
@@ -129,7 +129,7 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     const { coat, tint, shape } = moved(forms, cells),
       material = new MeshStandardNodeMaterial({ roughness: 0.82, metalness: 0 }),
       ink = texture(coats, coat.xy).depth(int(coat.z)).rgb.mul(tint) as unknown as Node<"vec3">;
-    material.positionNode = placed(shape);
+    place(material, placed(shape));
     material.colorNode = vec4(ink, 1);
     material.emissiveNode = lit(ink);
     const mesh = new THREE.Mesh(net, material);

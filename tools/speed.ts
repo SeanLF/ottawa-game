@@ -152,7 +152,13 @@ const measure = async (send: Send, { name, ...at_ }: (typeof plan.places)[number
 const home = mkdtempSync(join(tmpdir(), "speed-")),
   { child, socket } = await open(home);
 try {
-  const send = await talk(socket);
+  const send = await talk(socket),
+    refused = new Set<string>();
+  socket.addEventListener("message", ({ data }) => {
+    const said = /pipeline creation failed[^"]{0,300}/.exec(String(data))?.[0];
+    if (said) refused.add(said.replaceAll("\\n", " "));
+  });
+  await send("Runtime.enable");
   await send("Page.enable");
   await send("Profiler.enable");
   await send("Profiler.setSamplingInterval", { interval: 500 });
@@ -160,6 +166,10 @@ try {
   const [width, height] = plan.size;
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
   for (const place of plan.places) if (!ONLY || place.name.includes(ONLY)) await measure(send, place);
+  if (refused.size) {
+    console.error(`WebGPU refused ${refused.size} looks, so those things are not drawn:\n${[...refused].join("\n")}`);
+    process.exitCode = 1;
+  }
 } finally {
   socket.close();
   const ended = new Promise((done) => child.once("exit", done));

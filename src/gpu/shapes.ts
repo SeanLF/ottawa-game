@@ -16,6 +16,7 @@ import {
   renderGroup,
   smoothstep,
   step,
+  subBuild,
   uniform,
   vec2,
   vec3,
@@ -59,6 +60,17 @@ export const placed = (shape: () => Placed): V3 =>
     else if (object instanceof THREE.InstancedMesh) instancedMesh(object);
     return positionLocal;
   })() as unknown as V3;
+const setUp = THREE.NodeMaterial.prototype.setupPosition;
+export const place = (m: THREE.NodeMaterial, node: V3): void => {
+  m.positionNode = node;
+  m.setupPosition = function (builder) {
+    const { object } = builder as unknown as { object: THREE.Object3D };
+    if (!(object instanceof THREE.InstancedMesh || object instanceof THREE.BatchedMesh))
+      return setUp.call(this, builder);
+    positionLocal.assign(subBuild(node, "POSITION", "vec3") as unknown as V3);
+    return positionLocal;
+  };
+};
 const row = (name: string) => attribute<"vec4">(name, "vec4");
 const turned = (p: V3, cs: F, sn: F): V3 => vec3(p.x.mul(cs).sub(p.z.mul(sn)), p.y, p.x.mul(sn).add(p.z.mul(cs)));
 const GONE = 400;

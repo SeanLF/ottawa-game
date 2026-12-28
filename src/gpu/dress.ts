@@ -187,21 +187,21 @@ const makers = (world: World) => {
       m.aoNode = either<F>(m.aoNode, wood.aoNode, float(1));
       if (key === "shore") {
         const kind = varying(sort);
-        m.positionNode = shapes.told();
+        shapes.place(m, shapes.told());
         m.emissiveNode = vec3(1, 0.56, 0.22).mul(step(11.5, kind)).mul(step(kind, 12.5)).mul(world.night.mul(2.6));
       }
       return m;
     },
     brick: () => {
       const m = wallSkin(world, cityWall(unpacked));
-      m.positionNode = shapes.lifted();
+      shapes.place(m, shapes.lifted());
       return m;
     },
     roof: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
         seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,
         m = painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.6) as unknown as V3, 0.9);
-      m.positionNode = shapes.lifted();
+      shapes.place(m, shapes.lifted());
       return m;
     },
     flag: () => {
@@ -243,7 +243,7 @@ const makers = (world: World) => {
         .mul(is(code, 5))
         .mul(vec3(1, 0.78, 0.48))
         .mul(world.night.mul(0.3));
-      m.positionNode = shapes.unsnowed();
+      shapes.place(m, shapes.unsnowed());
       return m;
     },
     leaf: () => {
@@ -269,13 +269,13 @@ const makers = (world: World) => {
         thicknessPowerNode: float(3),
         thicknessScaleNode: float(0.6),
       });
-      m.positionNode = shapes.tree(true);
+      shapes.place(m, shapes.tree(true));
       return m;
     },
     bark: () => {
       const m = new Stuff({ roughness: 0.95 });
       m.colorNode = (ofObject.map(uv()) as unknown as V4).rgb.mul(0.7);
-      m.positionNode = shapes.tree(false);
+      shapes.place(m, shapes.tree(false));
       return m;
     },
     blade: (key: string) => {
@@ -288,7 +288,7 @@ const makers = (world: World) => {
       );
       holes.set(m, seen.a);
       m.normalNode = transformNormalToView(vec3(0, 1, 0));
-      m.positionNode = shapes.blade(key === "low-turf" ? 5.5 : 15);
+      shapes.place(m, shapes.blade(key === "low-turf" ? 5.5 : 15));
       return m;
     },
     shrub: () => {
@@ -308,7 +308,7 @@ const makers = (world: World) => {
       m.colorNode = vec4(mix(green, vec3(0.16, 0.12, 0.09), stick), whole);
       holes.set(m, whole);
       m.thicknessColorNode = green.mul(vec3(1.5, 1.7, 0.5)) as never;
-      m.positionNode = shapes.shrub();
+      shapes.place(m, shapes.shrub());
       return m;
     },
     glass: (key: string) => paneSkin(world, key === "clearpane"),
@@ -436,6 +436,7 @@ export const dresser = (world: World) => {
         shadowSide: m.shadowSide,
       });
       fresh.positionNode = m.positionNode;
+      if (Object.hasOwn(m, "setupPosition")) fresh.setupPosition = m.setupPosition;
       if (seen) {
         fresh.colorNode = vec4(0, 0, 0, seen);
         fresh.alphaTest = m.alphaTest;

@@ -30,7 +30,7 @@ import {
   vec4,
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
-import { placed } from "../gpu/shapes.ts";
+import { place, placed } from "../gpu/shapes.ts";
 import type { Placed } from "../draw/blocks/surface.ts";
 import type { Kind } from "./shapes.ts";
 
@@ -281,7 +281,7 @@ export const paint = (kind: Kind, name: string): MeshStandardNodeMaterial => {
     color = paintColor(kind, { vIn, vPart, vCoat, vDent, vTint, w: fwidth(vIn.x).max(0.0001) }),
     material = new Aloft({ roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide });
   material.name = `plane-${name}`;
-  material.positionNode = placed(shapeOf(kind, part, hub, coat, dents));
+  place(material, placed(shapeOf(kind, part, hub, coat, dents)));
   material.colorNode = vec4(color.c, 1);
   material.emissiveNode = color.lit.mul(now.night).mul(0.9);
   return material;

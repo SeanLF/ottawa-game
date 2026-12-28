@@ -35,8 +35,8 @@ const RULES: Readonly<Record<string, Finish>> = {
   steel: "metal",
   silver: "metal",
   bronze: "metal",
-  copper: "metal",
-  slate: "metal",
+  copper: "paint",
+  slate: "paint",
 };
 export const STEPS = (looks as { steps: number }).steps;
 export const LOOKS: readonly string[] = looks.looks;

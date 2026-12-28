@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Bare, fittings } from "./bare.ts";
+import { type Bare, bare, fittings } from "./bare.ts";
+import { dyed, sink } from "./sink.ts";
 
 const wall = (more: Partial<Bare> = {}): Bare => ({
     u0: 2,
@@ -42,4 +43,13 @@ test("nothing sticks out over the ends or the top, and nothing covers anything e
 test("only cast walls have joints, and a short wall stays empty", () => {
   assert.ok(!fittings(wall({ made: "stone" })).some((f) => f.kind === "joint"));
   assert.equal(fittings(wall({ u1: 4.5 })).length, 0);
+});
+test("nothing fixed to a brick wall is made of brick, so no bricks show in a vent, a meter or a pipe", () => {
+  const s = sink(),
+    brick = dyed("#8a4a38", "brick"),
+    looks = new Set<number>();
+  for (const seed of seeds)
+    bare(s, { ax: 0, ay: 0, dx: 1, dy: 0, base: 0, long: 24, top: 6 }, wall({ made: "brick", seed }), brick);
+  for (let k = 3; k < s.solid.tone.length; k += 4) looks.add(s.solid.tone[k]);
+  assert.ok(looks.size > 0 && !looks.has(brick[3]), [...looks].join());
 });

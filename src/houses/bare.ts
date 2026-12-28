@@ -82,7 +82,7 @@ export const fittings = ({ u0, u1, low, high, made, seed, aged }: Bare): Fitting
   return out;
 };
 export const bare = (s: Sink, f: Frame, at: Bare, wall: Tone): void => {
-  const dark = dim(wall, 0.42),
+  const dark = dyed("#15181a", "metal"),
     steel = dyed("#8d9091", "metal"),
     paint = dyed(PAINT[Math.floor(dice(at.seed, 3) * PAINT.length)], "boards");
   for (const { kind, u, v, wide, tall } of fittings(at)) {
@@ -90,7 +90,7 @@ export const bare = (s: Sink, f: Frame, at: Bare, wall: Tone): void => {
       b = u + wide / 2;
     if (kind === "joint") rect(s, f, a, b, v, v + tall, 0.004, dim(wall, 0.62));
     if (kind === "pipe") {
-      const pipe = dim(wall, 0.72);
+      const pipe: Tone = [wall[0] * 0.72, wall[1] * 0.72, wall[2] * 0.72, steel[3]];
       box(s, f, a, b, v, v + tall, 0.05, 0.14, pipe);
       box(s, f, u - 0.13, u + 0.13, v + tall, v + tall + 0.24, 0.01, 0.22, pipe);
       for (let h = v + 0.6; h < v + tall; h += 2.2) box(s, f, a - 0.03, b + 0.03, h, h + 0.05, 0, 0.16, dim(pipe, 0.8));

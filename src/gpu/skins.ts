@@ -153,6 +153,18 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => 
   return m;
 };
 
+export const metal = (world: World, base: V3 = own(), rough = 0.38, share = 0.85): Stuff => {
+  const m = new Stuff({ side: THREE.DoubleSide }),
+    sheet = around(world.noise, 3.2).r.sub(0.5),
+    grain = around(world.noise, 0.09, 1.6).a.sub(0.5),
+    { colour, rough: more } = weathered(world, calm(base), 0.3);
+  m.name = "metal";
+  m.colorNode = colour.mul(sheet.mul(0.12).add(1));
+  m.roughnessNode = float(rough).add(sheet.mul(0.22)).add(grain.mul(0.12)).add(more).clamp(0.2, 0.9);
+  m.metalnessNode = float(share);
+  return m;
+};
+
 const DEEP = 3.4,
   STOREY = 3.1;
 const behind = (): V3 => {
@@ -217,15 +229,13 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
     masks = new Map<Finish, F>(
       FINISHES.map((finish, k) => [finish, step(seen.finish.sub(k).abs(), 0.5) as unknown as F]),
     ),
-    metal = painted(world, tone, 0.4),
     sources: Record<Finish, Stuff> = {
       paint: painted(world, tone, 0.72),
-      metal,
+      metal: metal(world, tone),
       boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone),
       ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone),
       brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1 }, tone),
     };
-  metal.metalnessNode = float(0.45);
   const pick = <T extends V3 | F>(get: (m: Stuff) => T | undefined, or: T): T => {
     let out: T | null = null;
     for (const finish of FINISHES) {
