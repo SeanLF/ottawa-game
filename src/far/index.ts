@@ -12,8 +12,9 @@ import { bygone } from "../old/bygone";
 import { oldWave, past } from "../core/past";
 import { homes, stayed } from "./homes";
 import { house as houseOf } from "./house";
+import { tree as treeOf } from "./tree";
 import { land as landOf } from "./land";
-import { looks, ROW, uCells, uSprout, uThin } from "./look";
+import { ROW, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan, REGION } from "./plan";
 import { surface, watered, wild } from "./wet";
@@ -187,11 +188,11 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     drawn = plan(renderer, got.heights[0]),
     town = homes(homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)),
     group = new THREE.Group(),
-    { tree } = looks(got, drawn.uniforms),
     cover = covering(FORGET),
     state = new Uint8Array(CELLS * CELLS * 4),
     cells = new THREE.DataTexture(state, CELLS, CELLS),
-    house = houseOf(got, drawn.uniforms.high.value, cells);
+    house = houseOf(got, drawn.uniforms.high.value, cells),
+    tree = treeOf(got, drawn.uniforms.high.value, cells, drawn.uniforms);
   let then: Afar | null = null,
     survey: Afar | null = null;
   const aged = new Map<Piece, Float32Array>(),
@@ -234,7 +235,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
-  uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage),
     sheet = patchOf(),
     land = new THREE.Mesh(sheet, landOf(got, drawn.uniforms.high.value, cells)),
