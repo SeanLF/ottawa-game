@@ -1373,7 +1373,12 @@ export const player = ({
               0.25,
             );
     const upright = !m.down;
-    const hold = gripOn({ snow: uni.uSeason.value.x, wet: uni.uWet.value, ice: onIce(me.x, me.y) });
+    const hold = gripOn({
+      snow: uni.uSeason.value.x,
+      wet: uni.uWet.value,
+      ice: onIce(me.x, me.y),
+      glaze: uni.uIce.value,
+    });
     roll(row.engine ? { ...row, engine: onto(row.engine, hold) } : row, m, wish, { slope, most }, dt);
     spun(m, twist, dt);
     if (upright && m.down) rumble("tip", 1, 1, 320);

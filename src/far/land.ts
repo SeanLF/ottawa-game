@@ -37,11 +37,16 @@ const CELL = 128,
   CELLS = 128,
   WIDE = 32768,
   NEAR = 3072;
-const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+export const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
 });
 const square = (p: V2, half: number): V2 => p.div(2 * half).add(0.5) as unknown as V2;
+export const ownerAt = (cells: Texture, at: V2): V4 =>
+  textureLoad(cells, ivec2(at.div(CELL).floor().mod(CELLS))) as unknown as V4;
+export const goneOf = (owner: V4, close: F): F => varying(owner.r.mul(close)) as unknown as F;
+export const holeOf = (gone: F): F =>
+  step(gone, interleavedGradientNoise(screenCoordinate.xy).mul(0.998).add(0.001)) as unknown as F;
 export const heightOf =
   (high: Texture, wide: Texture) =>
   (p: V2): F => {
@@ -61,12 +66,11 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       rel = node.xy.add(positionGeometry.xy.mul(node.z)),
       up = heightOf(high, heights[0].map),
       middle = home.add(node.xy).add(CELL / 2),
-      index = middle.div(CELL).floor().mod(CELLS),
-      owner = textureLoad(cells, ivec2(index)) as unknown as V4,
+      owner = ownerAt(cells, middle),
       eye = vec2(cameraPosition.x, cameraPosition.z.negate()),
       apart = middle.sub(eye).abs(),
       close = step(node.z, CELL + 1).mul(step(apart.x.max(apart.y), 3000)),
-      gone = varying(owner.r.mul(close)),
+      gone = goneOf(owner, close),
       p = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
       off = p.sub(eye).length(),
       far = p.abs(),
@@ -77,18 +81,17 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       ) as unknown as V4,
       seen = shot.rgb,
       grey = seen.dot(vec3(0.3, 0.6, 0.1)),
-      leaf = smoothstep(0.1, 0.4, seen.g.sub(seen.r.max(seen.b)).div(seen.g.add(0.004))),
+      leaf = smoothstep(
+        0.02,
+        0.14,
+        seen.g.mul(2).sub(seen.r).sub(seen.b).div(seen.r.add(seen.g).add(seen.b).add(0.004)),
+      ),
       wood = leaf.mul(smoothstep(0.1, 0.19, grey).oneMinus()),
       water = smoothstep(0.35, 0.65, shot.a.oneMinus()),
       ice = smoothstep(0.35, 0.75, season.x),
-      summer = mix(
-        seen
-          .pow(0.86)
-          .mul(0.84)
-          .mul(vec3(1.07, 1, 0.87)),
-        seen,
-        leaf,
-      ),
+      built = mix(vec3(grey), seen, 0.35).mul(0.5),
+      grown = mix(vec3(0.62, 1, 0.3).mul(grey), seen, 0.35).mul(0.52),
+      summer = mix(built, grown, leaf),
       autumn = mix(summer, vec3(1.95, 0.95, 0.3).mul(grey), wood.mul(season.y).mul(0.8)),
       bare = mix(autumn, vec3(0.105, 0.086, 0.072).mul(grey.mul(5).add(0.6)), wood.mul(season.w).mul(0.85)),
       white = smoothstep(0.05, 0.6, season.x).mul(mix(0.92, 0.5, wood)),
@@ -107,7 +110,7 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       pixel: mix(ground, deep, water) as unknown as V3,
       rough: mix(0.95, mix(0.14, 0.5, ice), water) as unknown as F,
       normal: transformNormalToView(mix(slope, vec3(0, 1, 0), water) as unknown as V3) as unknown as V3,
-      hole: step(gone, interleavedGradientNoise(screenCoordinate.xy).mul(0.998).add(0.001)) as unknown as F,
+      hole: holeOf(gone),
       shape: () => ({
         at: vec3(
           rel.x,

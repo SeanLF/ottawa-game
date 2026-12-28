@@ -55,8 +55,8 @@ test("the same number gives the same thing, and different numbers give both look
   assert.equal(new Set(one.map((p) => p.shape)).size, 2);
   assert.equal(new Set(one.map((p) => p.tone.slice(0, 3).join())).size, 2);
 });
-test("a lamp throws its shadow from any distance, a bench only from close by, and a cover never", () => {
-  assert.deepEqual([castTo(5.4), castTo(0.9), castTo(0.05)], [Infinity, 25, 0]);
+test("a lamp throws its shadow from any distance, a bench only from nearby, and a cover never", () => {
+  assert.deepEqual([castTo(5.4), castTo(0.9), castTo(0.05)], [Infinity, 60, 0]);
 });
 test("a thing far away is drawn simply, and one without a simple form keeps its far form", () => {
   assert.deepEqual(

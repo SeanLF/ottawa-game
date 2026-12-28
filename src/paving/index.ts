@@ -5,7 +5,7 @@ import { CELL, me, opaque, uni } from "../core/core";
 import { facet } from "../bridge/drape";
 import { within } from "../stone/zones";
 import { world } from "../core/world";
-import { laid } from "./lay";
+import { laid, rounded } from "./lay";
 import patterns from "../contracts/paving-patterns.json";
 import type { Pattern, Plan } from "../contracts/paving";
 
@@ -71,8 +71,8 @@ const lay = async (plan: Plan, block: Block): Promise<Made> => {
     [
       ...laid(plan, x0, y0, CELL, (x, y) => [
         sample(drive, 0, x, y) * block.kerb,
-        sample(pave, 0, x, y) * KERB,
-        sample(mask, 1, x, y),
+        rounded((p, q) => sample(pave, 0, p, q), x, y) * KERB,
+        rounded((p, q) => sample(mask, 1, p, q), x, y),
       ]),
     ].map(([pattern, flat]) => {
       const many = flat.length / 2,

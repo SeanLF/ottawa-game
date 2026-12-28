@@ -1,3 +1,4 @@
+import { groundSkin, sodOf } from "./ground.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -10,6 +11,7 @@ import {
   positionWorld,
   smoothstep,
   step,
+  transformNormalToView,
   uv,
   varying,
   vec2,
@@ -21,7 +23,7 @@ import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
 import sheet from "../embassies/atlas.json";
 import { effects } from "./effects";
-import { facade } from "./facade";
+import { cityWall, partWall } from "./openings.ts";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Stuff } from "./light";
@@ -29,7 +31,7 @@ import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
-import { groundSkin, houseSkins, painted, paneSkin, partSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
+import { houseSkins, painted, paneSkin, wallSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -74,7 +76,7 @@ const STATES = [
   "fog",
   "metalness",
 ] as const;
-const MASONRY = [
+const TONES = [
     [0.42, 0.39, 0.33],
     [0.44, 0.42, 0.38],
     [0.19, 0.14, 0.09],
@@ -93,8 +95,19 @@ const MASONRY = [
     [0.7, 0.74, 0.8],
     [0.28, 0.2, 0.12],
   ] as const,
-  PLAIN = [3, 4, 9, 10, 11, 12, 13, 15],
-  WOODEN = [2, 5, 8, 16],
+  SHORE = { tones: TONES, plain: [3, 4, 9, 10, 11, 12, 13, 15], wooden: [2, 5, 8, 16], dyed: [8] },
+  WORKS = {
+    tones: [
+      [0.42, 0.39, 0.33],
+      [0.47, 0.46, 0.43],
+      [0.3, 0.19, 0.1],
+      [0.72, 0.71, 0.68],
+      [0.15, 0.14, 0.07],
+    ],
+    plain: [1, 3, 4],
+    wooden: [2],
+    dyed: [],
+  } as const,
   PAINTS = [
     [0.42, 0.075, 0.045],
     [0.42, 0.075, 0.045],
@@ -124,6 +137,7 @@ const makers = (world: World) => {
           air: (p) => ofObject.picture("air", p) as never,
           drive: (p) => ofObject.picture("drive", p) as never,
           pave: (p) => ofObject.picture("pave", p) as never,
+          mask: (p) => ofObject.picture("mask", p) as never,
           kerb: ofObject.number("kerb"),
         });
       m.colorNode = vec4(m.colorNode as V3, step(ofObject.picture("mask", at).b, 0.512));
@@ -149,34 +163,40 @@ const makers = (world: World) => {
     },
     piece: (key: string) =>
       key === "housewall" || key === "partsolid"
-        ? (parts ??= partSkin(world, key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
+        ? (parts ??= wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
         : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
-      const sort = four("look").z,
-        base = varying(among(sort.floor(), MASONRY)) as unknown as V3,
+      const works = key === "shore" ? SHORE : WORKS,
+        sort = four("look").z,
+        base = varying(among(sort.floor(), works.tones)) as unknown as V3,
         skin = (name: string, tone: V3) => stoneSkin(world, name, tone, 0.9) as THREE.MeshStandardNodeMaterial,
-        m = skin("masonry", base);
+        m = skin("masonry", base),
+        made = (kinds: readonly number[]) =>
+          varying(kinds.reduce<F>((sum, k) => sum.add(is(sort.floor(), k)) as unknown as F, float(0))),
+        dye = varying(among(sort.fract().mul(10).round(), PAINTS)) as unknown as V3,
+        tone = mix(base, dye, made(works.dyed)) as unknown as V3,
+        wood = skin("wood", tone),
+        even = painted(world, tone, 0.85),
+        plain = made(works.plain),
+        wooden = made(works.wooden),
+        either = <T extends V3 | F>(stone: unknown, board: unknown, flat: unknown): T =>
+          mix(mix(stone as V3, board as V3, wooden), flat as V3, plain) as unknown as T;
+      m.colorNode = either<V3>(m.colorNode, wood.colorNode, even.colorNode);
+      m.normalNode = either<V3>(m.normalNode, wood.normalNode, normalView).normalize();
+      m.roughnessNode = either<F>(m.roughnessNode, wood.roughnessNode, even.roughnessNode);
+      m.aoNode = either<F>(m.aoNode, wood.aoNode, float(1));
       if (key === "shore") {
-        const kind = varying(sort),
-          made = (kinds: readonly number[]) =>
-            varying(kinds.reduce<F>((sum, k) => sum.add(is(sort.floor(), k)) as unknown as F, float(0))),
-          dye = varying(among(sort.fract().mul(10).round(), PAINTS)) as unknown as V3,
-          tone = mix(base, dye, made([8])) as unknown as V3,
-          wood = skin("wood", tone),
-          plain = made(PLAIN),
-          wooden = made(WOODEN),
-          either = <T extends V3 | F>(stone: unknown, board: unknown, flat: unknown): T =>
-            mix(mix(stone as V3, board as V3, wooden), flat as V3, plain) as unknown as T;
-        m.colorNode = either<V3>(m.colorNode, wood.colorNode, tone);
-        m.normalNode = either<V3>(m.normalNode, wood.normalNode, normalView).normalize();
-        m.roughnessNode = either<F>(m.roughnessNode, wood.roughnessNode, float(0.85));
-        m.aoNode = either<F>(m.aoNode, wood.aoNode, float(1));
+        const kind = varying(sort);
         m.positionNode = shapes.told();
         m.emissiveNode = vec3(1, 0.56, 0.22).mul(step(11.5, kind)).mul(step(kind, 12.5)).mul(world.night.mul(2.6));
       }
       return m;
     },
-    brick: () => facade(world, unpacked),
+    brick: () => {
+      const m = wallSkin(world, cityWall(unpacked));
+      m.positionNode = shapes.lifted();
+      return m;
+    },
     roof: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
         seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,
@@ -227,30 +247,48 @@ const makers = (world: World) => {
       return m;
     },
     leaf: () => {
-      const seen = ofObject.map(uv()) as unknown as V4,
+      const ink = attribute<"vec3">("color", "vec3"),
+        ever = step(1.01, ink.b),
+        seen = ofObject.map(uv()) as unknown as V4,
         tone = varying(shapes.treeTone()),
         fall = shapes.live.season.y.mul(1.6).sub(tone.mul(0.5)).clamp(0, 1),
-        green = mix(vec3(evenly(seen.rgb)), seen.rgb, 0.8).mul(mix(vec3(0.62, 0.7, 0.5), vec3(0.82, 0.78, 0.52), tone)),
+        each = ink.b.sub(ever.mul(1.2)),
+        green = mix(vec3(evenly(seen.rgb)), seen.rgb, 0.66)
+          .mul(mix(vec3(0.72, 0.78, 0.7), vec3(1.02, 0.94, 0.78), tone.mul(0.5).add(each.mul(0.5))))
+          .mul(varying(ink.r).mul(0.8).add(0.2)),
         gold = vec3(evenly(seen.rgb)).mul(mix(vec3(1.7, 0.5, 0.18), vec3(1.9, 1.35, 0.3), tone)),
-        own = mix(green, gold, fall) as unknown as V3,
-        m = new Leaf({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.42 });
+        own = mix(green, gold, fall.mul(ever.oneMinus())) as unknown as V3,
+        m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
       holes.set(m, seen.a);
-      m.thicknessColorNode = own.mul(vec3(1.5, 1.7, 0.5)) as never;
+      m.thicknessColorNode = own.mul(vec3(1.3, 1.35, 0.7)) as never;
       Object.assign(m, {
         thicknessDistortionNode: float(0.25),
         thicknessAmbientNode: float(0.12),
         thicknessAttenuationNode: float(0.5),
         thicknessPowerNode: float(3),
-        thicknessScaleNode: float(1.4),
+        thicknessScaleNode: float(0.6),
       });
       m.positionNode = shapes.tree(true);
       return m;
     },
     bark: () => {
       const m = new Stuff({ roughness: 0.95 });
-      m.colorNode = (ofObject.map(uv().mul(vec2(2, 1))) as unknown as V4).rgb.mul(0.7);
+      m.colorNode = (ofObject.map(uv()) as unknown as V4).rgb.mul(0.7);
       m.positionNode = shapes.tree(false);
+      return m;
+    },
+    blade: (key: string) => {
+      const open = varying(attribute<"vec3">("color", "vec3").r),
+        seen = ofObject.map(uv()) as unknown as V4,
+        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.8, alphaTest: 0.4 });
+      m.colorNode = vec4(
+        sodOf(world, positionWorld.xz).mul(evenly(seen.rgb).mul(4).add(0.5)).mul(open.add(0.35)),
+        seen.a,
+      );
+      holes.set(m, seen.a);
+      m.normalNode = transformNormalToView(vec3(0, 1, 0));
+      m.positionNode = shapes.blade(key === "low-turf" ? 5.5 : 15);
       return m;
     },
     shrub: () => {

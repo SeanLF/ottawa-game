@@ -76,7 +76,7 @@ export class Bed {
         m.onBeforeShadow = () => {
           g.instanceCount = this.count;
         };
-        m.onBeforeRender = () => {
+        m.onAfterShadow = () => {
           g.instanceCount = 0;
         };
       } else this.geometries.push(g);

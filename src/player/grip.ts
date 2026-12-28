@@ -5,10 +5,17 @@ export interface Surface {
   snow: number;
   wet: number;
   ice: boolean;
+  glaze?: number;
 }
 const mix = (a: number, b: number, much: number): number => a + (b - a) * Math.min(1, Math.max(0, much));
-export const gripOn = ({ snow, wet, ice }: Surface): number =>
-  ice ? table.ice : Math.min(mix(table.dry, table.wet, wet), mix(table.dry, table.snow, snow));
+export const gripOn = ({ snow, wet, ice, glaze = 0 }: Surface): number =>
+  ice
+    ? table.ice
+    : Math.min(
+        mix(table.dry, table.wet, wet),
+        mix(table.dry, table.snow, snow),
+        glaze >= 1 ? table.ice : mix(table.dry, table.ice, glaze),
+      );
 export const onto = (e: Engine, hold: number): Engine =>
   hold >= 1
     ? e

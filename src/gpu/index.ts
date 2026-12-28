@@ -9,7 +9,7 @@ import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
-import { compose, doorways, once, RoomPass } from "./pipe";
+import { compose, doorways, once, RoomPass, TONE } from "./pipe";
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { owned } from "./scene-pipes";
@@ -125,7 +125,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       for (const o of scene.children) if (o instanceof THREE.DirectionalLight) o.shadow.needsUpdate = true;
     };
   const drawing = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
-    const kept = streets.get(scene, () => once(real, scene, camera, THREE.AgXToneMapping));
+    const kept = streets.get(scene, () => once(real, scene, camera, TONE));
     kept.eye.copy(camera, false);
     return kept.line;
   };
@@ -241,7 +241,16 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     real.setClearColor(tone, alpha);
     real.autoClear = auto;
   });
-  real.dress = dresser({ noise, land: null, night: air.night, snow: live.season.x, old: oldHere });
+  real.dress = dresser({
+    noise,
+    land: null,
+    night: air.night,
+    snow: live.season.x,
+    wet: live.fallen.x,
+    ice: live.fallen.y,
+    rain: live.fallen.z,
+    old: oldHere,
+  });
   behind();
   setTimeout(() => {
     console.info("not drawn on WebGPU:", JSON.stringify(missing()));

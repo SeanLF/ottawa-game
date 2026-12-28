@@ -2,6 +2,7 @@
   "vapour": { "block": "billboard", "mask": "cloud", "blend": "over", "day": [0.9, 0.92, 0.95], "night": [0.075, 0.08, 0.105], "opacity": 0.7, "least": 0, "order": 14 },
   "bulbs": { "block": "billboard", "mask": "dot", "blend": "add", "day": [2.6, 2.6, 2.6], "night": [2.6, 2.6, 2.6], "opacity": 1, "least": 2.2, "order": 13 },
   "snow": { "block": "billboard", "mask": "dot", "blend": "over", "day": [1, 1, 1], "night": [0.45, 0.45, 0.45], "opacity": 0.85, "least": 1.5, "order": 20 },
+  "rain": { "block": "billboard", "mask": "dot", "blend": "over", "day": [0.78, 0.82, 0.88], "night": [0.3, 0.32, 0.36], "opacity": 0.6, "least": 1.6, "order": 20 },
   "plume": { "block": "billboard", "mask": "cloud", "blend": "over", "day": [0.9, 0.93, 0.97], "night": [0.085, 0.1, 0.145], "opacity": 0.75, "least": 0, "order": 14 },
   "steam": { "block": "billboard", "mask": "cloud", "blend": "over", "day": [0.86, 0.89, 0.93], "night": [0.12, 0.125, 0.15], "opacity": 0.7, "least": 0, "order": 14 },
   "chimney-smoke": { "block": "billboard", "mask": "cloud", "blend": "over", "day": [0.52, 0.49, 0.46], "night": [0.055, 0.058, 0.075], "opacity": 0.75, "least": 0, "order": 14 },

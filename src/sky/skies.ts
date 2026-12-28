@@ -1,4 +1,4 @@
-import { climate, type Climate, type Live, ottawaNow } from "../core/calendar";
+import { climate, type Climate, type Live, ottawaNow, skiesOn } from "../core/calendar";
 import { versionOf } from "../cities/city";
 import { world } from "../core/world";
 import { weatherNow } from "../page/feeds.ts";
@@ -7,9 +7,9 @@ const CLOCK = 20_000,
   REPORT = 600_000;
 let live: Live | null = null;
 export const skies = (): Climate => {
-  const { month, now, style } = world.get(),
+  const { month, now, style, weather } = world.get(),
     own = versionOf(style),
-    usual = climate(month, now ? live : null);
+    usual = { ...climate(month, now ? live : null), ...skiesOn[weather] };
   return own ? { ...usual, ...own.air } : usual;
 };
 export const clockwork = (): void => {
