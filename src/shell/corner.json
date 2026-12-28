@@ -22,11 +22,11 @@
   },
   "view": {
     "at": [
-      -2.5,
-      -18.5
+      1.2,
+      -10.2
     ],
-    "look": 1.5708,
-    "tilt": -0.02
+    "look": 1.72,
+    "tilt": -0.03
   },
   "surfaces": {
     "brick-red": {
@@ -139,6 +139,13 @@
       "color": "#b23a2a",
       "tile": 1,
       "roughness": 0.42
+    },
+    "window-glow": {
+      "color": "#5b4b38",
+      "tile": 1,
+      "roughness": 0.5,
+      "emissive": "#ffb45e",
+      "emissiveIntensity": 0.55
     }
   },
   "shapes": {

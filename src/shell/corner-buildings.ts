@@ -1,11 +1,13 @@
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
+import { flagCloth, flagMaterial } from "../furniture/flag.ts";
+import atlas from "../embassies/atlas.json" with { type: "json" };
 import type { Built } from "./corner-build.ts";
 import type { kit } from "./corner-build.ts";
 
 export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group => {
   const group = new THREE.Group(),
-    { box, flat, stretch, lamp, tube } = tools,
+    { box, flat, lamp, tube } = tools,
     add = (...meshes: THREE.Object3D[]) => {
       group.add(...meshes);
     };
@@ -69,6 +71,9 @@ export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group 
     const pane = box(1.44, 1.62, 0.025, "glass", x, 4.85, 3.85, 0);
     pane.castShadow = false;
     add(pane);
+    const glow = box(1.34, 1.52, 0.02, "window-glow", x, 4.85, 3.79, 0);
+    glow.castShadow = false;
+    add(glow);
   }
   add(box(5.2, 0.09, 0.78, "wood-planks", -1.8, 1.06, 0.8, 0.03));
   add(box(4.6, 0.94, 0.65, "wood-painted", -1.8, 0.53, 0.8, 0.03));
@@ -83,8 +88,7 @@ export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group 
     add(bulb);
     lamp(group, x, 2.35, 0.4, 0xffb45e, 20, 0.15);
   }
-  const threshold = stretch(new THREE.PlaneGeometry(1.4, 0.1), 1.4, 0.1, "limestone");
-  void threshold;
+  lamp(group, -2.2, 3.3, 5.2, 0xffb45e, 55, 0.05);
   return group;
 };
 
@@ -225,24 +229,6 @@ export const sign = (tools: ReturnType<typeof kit>, text: string): THREE.Group =
   return group;
 };
 
-export const flagTexture = async (): Promise<THREE.Texture | null> => {
-  try {
-    const image = new Image();
-    image.src = "/embassy-flags.webp";
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 512;
-    const ink = canvas.getContext("2d")!;
-    ink.drawImage(image, 256, 384, 128, 96, 0, 0, 1024, 512);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
-  } catch {
-    return null;
-  }
-};
-
 export const flagpole = async (built: Built, tools: ReturnType<typeof kit>): Promise<THREE.Group> => {
   const group = new THREE.Group(),
     { tube, material } = tools,
@@ -252,16 +238,21 @@ export const flagpole = async (built: Built, tools: ReturnType<typeof kit>): Pro
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), material("metal-dark"));
   cap.position.set(0, 7.05, 0);
   group.add(cap);
-  const map = await flagTexture(),
-    geometry = new THREE.PlaneGeometry(width, height, 18, 9).translate(width / 2, 0, 0),
-    flagMaterial = new THREE.MeshStandardMaterial({
-      map: map ?? undefined,
-      color: map ? "#ffffff" : "#c8242c",
-      side: THREE.DoubleSide,
-      roughness: 0.88,
-    }),
-    mesh = new THREE.Mesh(geometry, flagMaterial);
-  mesh.position.set(0.06, 6.3, 0);
+  const geometry = flagCloth("ca", true).scale(width / 2.4, height / 1.8, 1),
+    flag = flagMaterial() as THREE.MeshBasicMaterial,
+    map = flag.map as THREE.Texture | null;
+  if (map) {
+    const cell = atlas.cell,
+      index = atlas.countries.indexOf("ca"),
+      left = (index % cell.across) * cell.wide,
+      top = Math.floor(index / cell.across) * cell.high;
+    map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+    map.repeat.set(cell.wide / atlas.width, cell.high / atlas.height);
+    map.offset.set(left / atlas.width, 1 - (top + cell.high) / atlas.height);
+    map.needsUpdate = true;
+  }
+  const mesh = new THREE.Mesh(geometry, flag);
+  mesh.position.set(0.06, 6.4, 0);
   mesh.castShadow = true;
   mesh.name = "canada flag";
   group.add(mesh);
