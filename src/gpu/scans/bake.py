@@ -14,7 +14,7 @@ SETS = {
     "render": "market/painted_plaster_wall",
     "boards": "market/weathered_plank_siding",
     "slate": "market/roof_slates_03",
-    "asphalt": "market/asphalt_02",
+    "asphalt": "market/clean_asphalt",
     "flags": "paving/rock_tile_floor",
     "cobbles": "paving/cobblestone_floor_08",
     "fans": "paving/floor_pattern_02",
