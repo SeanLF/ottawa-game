@@ -141,6 +141,7 @@ import {
   watching,
 } from "./detail/settings";
 import { awake as staysOn } from "./detail/awake.ts";
+import { heldSystems } from "./detail/hold.ts";
 import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
@@ -1491,11 +1492,7 @@ if (still)
     }),
   });
 
-const HOLD: ReadonlySet<string> = new Set(
-  lean && !me.dream
-    ? ["beyond", "sights", "stuff", "canal", "rinks", "crowd", "wheels"]
-    : ["beyond", "sights", "stuff", "drawn", "canal", "rinks", "crowd", "wheels"],
-);
+const HOLD: ReadonlySet<string> = new Set(heldSystems(lean, me.dream));
 const needed = (): Part[] => {
   const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j),
     near = cellsWithin(me.x, me.y, NEAR, CELL),
