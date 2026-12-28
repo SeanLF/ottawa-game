@@ -1,6 +1,15 @@
-// @ts-nocheck
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { hood, panel, pane, pointed, reveal, spot, storey } from "./gothic.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Spot = [number, number];
+type Sheet = ReturnType<typeof sheet>;
+type Pen = ReturnType<typeof pen>;
+type Side = ReturnType<typeof sidesOf>[number];
+interface Draw extends Pen {
+  s: Sheet;
+}
 
 export const FRAME = frameOf(30.457, [-225.8, 460.5]),
   FOOT = 87;
@@ -13,7 +22,7 @@ export const RUBBLE = [0.43, 0.37, 0.285],
   IRON = [0.045, 0.045, 0.05];
 export const STONE = { look: "masonry:0", tone: RUBBLE, trim: TRIM, red: RED, sash: SASH };
 const DRESSED = "masonry:3",
-  square = (h, v0, v1) => [
+  square = (h: number, v0: number, v1: number): Spot[] => [
     [-h, v0],
     [h, v0],
     [h, v1],
@@ -35,7 +44,7 @@ const STRINGS = [
   [20.25, 20.6],
 ];
 
-const pinnacle = (d, p, detail) => {
+const pinnacle = (d: Draw, p: Point, detail: boolean) => {
   const { turned } = d,
     n = detail ? 8 : 4,
     r = 0.95;
@@ -118,6 +127,7 @@ const pinnacle = (d, p, detail) => {
       const t = (k / 8) * Math.PI * 2,
         w = {
           a: [p[0] + Math.cos(t) * (each + 0.1), p[1] + Math.sin(t) * (each + 0.1)],
+          b: [p[0] + Math.cos(t) * (each + 0.1) - Math.sin(t), p[1] + Math.sin(t) * (each + 0.1) + Math.cos(t)],
           way: [-Math.sin(t), Math.cos(t)],
           n: [Math.cos(t), Math.sin(t)],
           long: 1,
@@ -133,9 +143,10 @@ const pinnacle = (d, p, detail) => {
       );
     }
 };
-const bells = (d, w, detail) => {
+const bells = (d: Draw, w: Side, detail: boolean) => {
   const each = [-1.72, 1.72].map((u) => ({ mid: HALF + u, half: 1.5, from: 21.3, spring: 28.2, rise: 3.3 })),
-    slits = ({ mid }) => [-0.42, 0.42].map((u) => ({ mid: mid + u, half: 0.27, from: 23.8, spring: 27.6, rise: 0.6 }));
+    slits = ({ mid }: { mid: number }) =>
+      [-0.42, 0.42].map((u) => ({ mid: mid + u, half: 0.27, from: 23.8, spring: 27.6, rise: 0.6 }));
   if (!detail) {
     d.plate(w, 0, w.long, 20.4, 34.4, 0, "masonry:0", RUBBLE);
     for (const o of each) {
@@ -172,7 +183,7 @@ const bells = (d, w, detail) => {
     reveal(d, w, holes[k], 0, 0.6, DRESSED, TRIM);
     hood(d, w, o, 0.42, 0.07, DRESSED, RED, 7, 0);
     const inner = slits(o).map((q) => pointed(q, 3)),
-      rose = Array.from({ length: 8 }, (_, q) => {
+      rose: Spot[] = Array.from({ length: 8 }, (_, q): Spot => {
         const t = ((q + 0.5) / 8) * Math.PI * 2;
         return [o.mid + Math.cos(t) * 0.36, 29.5 + Math.sin(t) * 0.36];
       });
@@ -207,7 +218,7 @@ const bells = (d, w, detail) => {
     d.block(w, u, u + 0.3, 32.7, 33.95, 0, 0.16, DRESSED, TRIM, { under: true });
   d.block(w, 0.9, w.long - 0.9, 32.35, 32.6, 0, 0.14, DRESSED, TRIM, { top: true, under: true });
 };
-const gable = (d, w, detail) => {
+const gable = (d: Draw, w: Side, detail: boolean) => {
   const { s, face, place } = d,
     m = HALF,
     half = 3.75,
@@ -215,7 +226,7 @@ const gable = (d, w, detail) => {
     low = 37.7,
     top = 45.3,
     clock = { mid: m, half: 1.75, from: 35.5, spring: 37.6, rise: 3.6 },
-    ring = [
+    ring: Spot[] = [
       [m - half, foot],
       [m + half, foot],
       [m + half, low],
@@ -241,11 +252,11 @@ const gable = (d, w, detail) => {
     panel(d, w, ring, [], 0, "masonry:0", RUBBLE);
   }
   const n = detail ? 24 : 8,
-    disc = (r, e, look, tone) =>
+    disc = (r: number, e: number, look: string | number, tone: number[] | undefined) =>
       panel(
         d,
         w,
-        Array.from({ length: n }, (_, k) => {
+        Array.from({ length: n }, (_, k): Spot => {
           const t = (k / n) * Math.PI * 2;
           return [m + Math.cos(t) * r, 37.4 + Math.sin(t) * r];
         }),
@@ -259,7 +270,7 @@ const gable = (d, w, detail) => {
   disc(1.0, back + 0.03, "plaster", [0.6, 0.57, 0.48]);
   for (const e of [-1, 1]) {
     const slope = (top - low) / half,
-      at = (u, z, q) => place(spot(w, m + e * u, z, q)),
+      at = (u: number, z: number, q: number): Point => place(spot(w, m + e * u, z, q)),
       way = [w.way[0] * e * slope, w.way[1] * e * slope, 1];
     face(
       [spot(w, m + e * half, low, 0), spot(w, m, top, 0), spot(w, m, top, -deep), spot(w, m + e * half, low, -deep)],
@@ -290,10 +301,10 @@ const gable = (d, w, detail) => {
       TRIM,
     );
 };
-const crown = (d, detail) => {
+const crown = (d: Draw, detail: boolean) => {
   const { s, turned, place } = d,
     mid = [0, DEEP / 2],
-    at = (r, k, z) => {
+    at = (r: number, k: number, z: number): Point => {
       const t = ((k + 0.5) / 8) * Math.PI * 2;
       return place([mid[0] + Math.cos(t) * r, mid[1] + Math.sin(t) * r, z]);
     },
@@ -360,7 +371,7 @@ const crown = (d, detail) => {
     }
     for (let q = 0; q < 4; q += 1) {
       const t = (q + 0.5) / 4,
-        on = (r, z) => {
+        on = (r: number, z: number): Point => {
           const [a, b] = [at(r, k, z), at(r, k + 1, z)];
           return a.map((v, e) => v + (b[e] - v) * t);
         };
@@ -372,8 +383,8 @@ const crown = (d, detail) => {
 };
 export const DIAL = { up: 37.4, out: HALF - 0.24, r: 1, turn: ((90 - 30.457) * Math.PI) / 180 },
   TOWER = FRAME.place([0, DEEP / 2]).slice(0, 2);
-export const victoria = (s, x, y, detail) => {
-  const d = { ...pen(s, FRAME), s },
+export const victoria = (s: Sheet, x: number, y: number, detail: boolean) => {
+  const d: Draw = { ...pen(s, FRAME), s },
     ring = square(HALF, 0, DEEP),
     sides = sidesOf(ring),
     L = HALF * 2;
@@ -381,7 +392,7 @@ export const victoria = (s, x, y, detail) => {
     const back = k === 2;
     if (!back) {
       const arch = pointed(DOOR, detail ? 7 : 2),
-        edge = [[0, -4], arch[0], ...arch.slice(2).reverse(), arch[1], [L, -4], [L, 8.5], [0, 8.5]];
+        edge: Spot[] = [[0, -4], arch[0], ...arch.slice(2).reverse(), arch[1], [L, -4], [L, 8.5], [0, 8.5]];
       panel(d, w, edge, [], 0, "masonry:0", RUBBLE);
       hood(d, w, DOOR, 0.5, 0.08, DRESSED, RED, detail ? 7 : 2, 0);
       reveal(d, w, arch, 0, WALL, DRESSED, TRIM, (q) => q !== 0);
@@ -489,7 +500,7 @@ export const victoria = (s, x, y, detail) => {
   for (const p of PIERS) pinnacle(d, p, detail);
   crown(d, detail);
 };
-const piece = (u0, u1, v0, v1) =>
+const piece = (u0: number, u1: number, v0: number, v1: number): Point[] =>
     [
       [u0, v0],
       [u1, v0],
@@ -497,7 +508,7 @@ const piece = (u0, u1, v0, v1) =>
       [u0, v1],
     ].map((p) => FRAME.place(p).slice(0, 2)),
   M = HALF - DOOR.half;
-export const TOWER_WALLS = [-1, 1]
+export const TOWER_WALLS: Point[][] = [-1, 1]
   .flatMap((e) =>
     [
       [e * DOOR.half, e * 5.7, -0.9, WALL],

@@ -1,15 +1,15 @@
 {
   "numbers": { "room": 140, "eyes": 60, "close": 14, "walks": 1.25, "back": 1.7 },
   "dress": {
-    "patrol": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "cut": "duty", "coat": "#a9aeb3", "boots": "#15161a" },
-    "hill": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "hill-3", "cut": "hill", "coat": "#20263a", "boots": "#15161a" },
-    "green": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "dress-2", "cut": "dress", "coat": "#1f2c24", "boots": "#0f0f12", "gloves": true, "sentry": true },
-    "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-3", "cut": "guard", "coat": "#b8141c", "boots": "#0f0f12", "sentry": true },
+    "patrol": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "duty-3", "cut": "duty", "coat": "#a9aeb3", "boots": "#2f3139" },
+    "hill": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "hill-3", "cut": "hill", "coat": "#20263a", "boots": "#2f3139" },
+    "green": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "dress-2", "cut": "dress", "coat": "#1f2c24", "boots": "#303036", "gloves": true, "sentry": true },
+    "scarlet": { "bodies": ["Male_Adult_08", "Female_Adult_12"], "suit": "guard-3", "cut": "guard", "coat": "#b8141c", "boots": "#303036", "sentry": true },
     "field": { "bodies": ["Male_Adult_05", "Female_Adult_12", "Male_Adult_08"], "suit": "field-2", "cut": "field", "coat": "#5f5e47", "boots": "#575641", "sentry": true },
     "serge": { "bodies": ["Male_Adult_12", "Female_Adult_09"], "suit": "serge-3" }
   },
   "cars": {
-    "pps": { "model": "guard-suv", "paint": "#12172f", "says": "patrol car" },
+    "pps": { "model": "guard-suv", "paint": "#232d5d", "says": "patrol car" },
     "rcmp": { "model": "police-suv", "paint": "#f3f5f7", "says": "police car" },
     "ops": { "model": "police-suv", "paint": "#101214", "says": "police car" }
   },

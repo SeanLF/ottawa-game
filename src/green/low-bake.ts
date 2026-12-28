@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.js";
@@ -85,7 +86,6 @@ const recipes: Record<Low | Tuft, { models: [string, string]; pieces: Piece[]; k
   },
 };
 
-const lots = (n: number) => () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
 const sheet = (w: number, h: number) => {
   const c = document.createElement("canvas");
   c.width = w;
@@ -96,7 +96,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 document.body.append(renderer.domElement);
 const tulip = () => {
   const [page, g] = sheet(512, 512),
-    r = lots(41);
+    r = dice(41);
   for (const [x, stops] of [
     [0, ["#4d6b3c", "#6f9456", "#86a86a"]],
     [256, ["#c9a040", "#c92f2a", "#e2483c"]],
@@ -240,7 +240,7 @@ const bake = async (kind: Low | Tuft) => {
   const { models, pieces, keep } = recipes[kind],
     stock = await Promise.all(models.map(dress)),
     [page, g] = sheet(1024, 512),
-    r = lots(kind.length * 97 + 5),
+    r = dice(kind.length * 97 + 5),
     all: THREE.BufferGeometry[] = [];
   for (const [k, parts] of stock.entries())
     g.drawImage(

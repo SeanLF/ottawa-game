@@ -1,3 +1,4 @@
+import { diceWide } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTS } from "./elder.ts";
@@ -9,12 +10,8 @@ import { doing, fits, kindFor, LEARNT, party, ROWS, SLOWED } from "./habits.ts";
 import { HOLDS } from "./holds.ts";
 import { MOVES } from "./moves.ts";
 
-const lots = (seed: number) => () => {
-  seed = (seed * 1664525 + 1013904223) % 4294967296;
-  return seed / 4294967296;
-};
 const many = (stand: boolean, hour: number, chill = 0, rain = 0) => {
-  const chance = lots(7);
+  const chance = diceWide(7);
   return Array.from({ length: 3000 }, () => party(stand, { hour, chill, rain }, chance));
 };
 test("at every hour, in every weather, there is somebody to send out", () => {

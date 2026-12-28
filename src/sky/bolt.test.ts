@@ -1,13 +1,10 @@
+import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bolt, glowAt, LASTS } from "./bolt.ts";
 
-const dice = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
 test("a bolt runs unbroken from the cloud to the ground, and its forks stay above the ground", () => {
-  const { trunk, forks } = bolt([0, 500, 0], [80, 10, -40], dice(7));
+  const { trunk, forks } = bolt([0, 500, 0], [80, 10, -40], dice(7, 0));
   assert.deepEqual(trunk.slice(0, 3), [0, 500, 0]);
   assert.deepEqual(trunk.slice(-3), [80, 10, -40]);
   for (let k = 6; k < trunk.length; k += 6) assert.deepEqual(trunk.slice(k, k + 3), trunk.slice(k - 3, k));

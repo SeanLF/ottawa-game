@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -18,6 +19,7 @@ import {
   vec4,
 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox } from "../draw/shape.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { uSeason } from "../winter/season.ts";
@@ -35,7 +37,7 @@ const box = (
   lean: number,
   slat: number,
 ): THREE.BufferGeometry => {
-  const g = new THREE.BoxGeometry(w, h, d).rotateX(lean).translate(x, y, z);
+  const g = shapeBox([w, h, d], { at: [x, y, z], turn: [lean, 0, 0] });
   return g.setAttribute("slat", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(slat), 1));
 };
 const heap = (w: number, d: number, y: number, z: number, thick: number): THREE.BufferGeometry => {
@@ -68,7 +70,7 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
 });
-const hash1 = (v: F): F => v.mul(127.1).add(311.7).sin().mul(43758.5453).fract() as unknown as F;
+const hash1 = (v: F): F => sineNode(v.mul(127.1).add(311.7));
 const pot = (k: F): V3 =>
   k
     .mod(7)

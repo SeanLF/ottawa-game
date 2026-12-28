@@ -1,5 +1,5 @@
+import { chance } from "../core/chance.ts";
 import { across } from "./large.ts";
-import { chance } from "./rules.ts";
 import type { Lamp, Spot } from "./tubes.ts";
 
 export interface Span {

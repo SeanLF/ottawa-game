@@ -1,11 +1,12 @@
+import { glintNode, grainNode } from "../core/chance.ts";
 import type { Node } from "three/webgpu";
 import { float, min, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
 
 export type F = Node<"float">;
 export type V2 = Node<"vec2">;
 export type V3 = Node<"vec3">;
-export const h1 = (n: F): F => n.mul(91.345).sin().mul(47453.5453).fract();
-export const h2 = (p: V2): F => p.x.mul(127.1).add(p.y.mul(311.7)).sin().mul(43758.5453).fract();
+export const h1 = (n: F): F => glintNode(n.mul(91.345));
+export const h2 = (p: V2): F => grainNode(p);
 export const n2 = (p: V2): F => {
   const i = p.floor(),
     f = p.fract(),

@@ -16,6 +16,8 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import { family } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 import told from "../fountains/fountain.json" with { type: "json" };
 import { Stuff } from "./light.ts";
 import { spots } from "./sets.ts";
@@ -111,9 +113,5 @@ const falls = (world: World): THREE.NodeMaterial => {
 };
 
 const SKINS = { stone, water, falls };
-export const fountainSkin = (world: World, key: string): THREE.NodeMaterial => {
-  const part = key.slice("fountain ".length) as keyof typeof SKINS,
-    m = SKINS[part](world);
-  m.name = key;
-  return m;
-};
+export const fountainSkin = (world: World, part: keyof typeof SKINS): THREE.NodeMaterial =>
+  named(family("fountain", part), SKINS[part](world));

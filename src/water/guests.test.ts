@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { guestsAt } from "./guests.ts";
+import { guestsAt, seatsAt } from "./guests.ts";
 import { postsAt } from "./ice.ts";
 import { across, placed, roundThings, type Stop } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
@@ -49,6 +49,13 @@ test("guests stand on the ice, not in the wall of a hut and not in the fire", ()
 });
 test("where the canal is narrow nobody stands in the way", () => {
   for (let k = 0; k < 96; k += 1) assert.equal(guestsAt(stop(k, 8)).length, 0);
+});
+test("every fire and bench keeps all the seats saved for the frozen canal", () => {
+  for (const { n, p } of all) {
+    const seats = seatsAt(n);
+    assert.equal(seats.length, (p.fire ? 4 : 0) + (p.bench ? 2 : 0));
+    assert.ok(seats.every((g) => g.does === "sit"));
+  }
 });
 test("downtown, two huts and a fire stand between every two bridges, and no other hut close by", () => {
   for (const {

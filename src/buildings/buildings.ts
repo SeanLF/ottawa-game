@@ -1,9 +1,9 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import type { Block } from "../city/block";
 import { CELL, mesh } from "../core/core";
 
-export const wallMaterial = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 });
-wallMaterial.name = "wall";
+export const wallMaterial = named("wall", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }));
 export const wallDepth = new THREE.MeshDepthMaterial({
   depthPacking: THREE.RGBADepthPacking,
   side: THREE.DoubleSide,
@@ -17,8 +17,7 @@ export const roofOf = (
   { i, j, air, haveAir }: Pick<Block, "i" | "j" | "air" | "haveAir">,
   { photos, have }: Beside,
 ) => {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 });
-  m.name = "roofAir2";
+  const m = named("roofAir2", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 }));
   m.userData.told = {
     air,
     haveAir,
@@ -28,8 +27,7 @@ export const roofOf = (
   };
   return m;
 };
-export const beam = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.75 });
-beam.name = "beam";
+export const beam = named("beam", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.75 }));
 export interface Shell {
   at: number[];
   how: number[];

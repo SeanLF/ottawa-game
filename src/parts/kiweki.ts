@@ -1,14 +1,42 @@
-// @ts-nocheck
-import { readFileSync } from "node:fs";
 import { band, boulder, penOf } from "./bands.ts";
 import { lathe } from "./old.ts";
+import data from "./kiweki.json" with { type: "json" };
+import type { sheet } from "./sheet.ts";
 
-const { floor, south, north, back, steps, under, rim, top, works } = JSON.parse(
-  readFileSync(new URL("./kiweki.json", import.meta.url)),
-);
-export const PLACES = Object.fromEntries(
-  Object.entries(works).map(([name, [x, y, z, a, b]]) => {
-    if (a === undefined) return [name, [x, y, z]];
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+interface Grid {
+  x: number;
+  y: number;
+  n: number;
+  z: number[];
+}
+interface Floor {
+  at: number[];
+  index: number[];
+  rings: number[][][];
+  grid: Grid;
+}
+interface DeckSpec {
+  rings: Point[][];
+  grid: Grid;
+  low?: boolean;
+}
+interface KiwekiData {
+  floor: Floor;
+  steps: Point[];
+  south: Point[];
+  north: Point[];
+  back: Point[];
+  under: number[];
+  rim: number[];
+  top: number;
+  works: Record<string, Point>;
+}
+const { floor, south, north, back, steps, under, rim, top, works }: KiwekiData = data;
+export const PLACES: Record<string, Point> = Object.fromEntries(
+  Object.entries(works).map(([name, [x, y, z, a, b]]): [string, Point] => {
+    if (a === undefined || b === undefined) return [name, [x, y, z]];
     const l = Math.hypot(x - a, y - b),
       far = Math.max(l, 3.1) / l;
     return [name, [a + (x - a) * far, b + (y - b) * far, z, a, b]];
@@ -31,27 +59,27 @@ const MIDDLE = [-375.9, 993.3],
   INNER = 9.1,
   TOP = top + 0.06,
   TURN = 72;
-const angle = (k) => (k / TURN) * Math.PI * 2,
-  spot = ([x, y], r, a, z) => [x + Math.cos(a) * r, y + Math.sin(a) * r, z],
-  between = (list, a) => {
+const angle = (k: number): number => (k / TURN) * Math.PI * 2,
+  spot = ([x, y]: Point, r: number, a: number, z = 0): Point => [x + Math.cos(a) * r, y + Math.sin(a) * r, z],
+  between = (list: number[], a: number): number => {
     const u = ((a / (Math.PI * 2)) * TURN + TURN) % TURN,
       k = Math.floor(u);
     return list[k % TURN] + (list[(k + 1) % TURN] - list[k % TURN]) * (u - k);
   };
-const free = (k) => TOP - under[(k + TURN) % TURN] > 3.2,
-  loose = (k) => TOP - rim[(k + TURN) % TURN] > 0.6;
-const surface = (x, y) => {
+const free = (k: number): boolean => TOP - under[(k + TURN) % TURN] > 3.2,
+  loose = (k: number): boolean => TOP - rim[(k + TURN) % TURN] > 0.6;
+const surface = (x: number, y: number): number => {
   const r = Math.hypot(x - LAWN[0], y - LAWN[1]);
   return r > INNER ? TOP : r > 3.4 ? TOP + 0.47 + 0.4 * (1 - (r - 3.4) / (INNER - 3.4)) : TOP + 0.7;
 };
-const ring = Array.from({ length: TURN + 1 }, (_, k) => {
+const ring: Point[] = Array.from({ length: TURN + 1 }, (_, k) => {
   const [x, y] = spot(MIDDLE, RIM - 0.25, angle(k));
   return [x, y, TOP, Math.min(TOP, rim[k % TURN])].map((v) => +v.toFixed(2));
 });
 const X = -395,
   Y = 974,
   N = 21;
-export const DECKS = [
+export const DECKS: DeckSpec[] = [
   {
     rings: [ring],
     grid: {
@@ -63,27 +91,28 @@ export const DECKS = [
   },
   { rings: floor.rings.map((r) => r.map(([x, y]) => [x, y, 0, 0])), grid: floor.grid, low: true },
 ];
-const sides = (line, to) =>
+const sides = (line: Point[], to: number): number[] =>
   line
     .slice(1)
     .flatMap((b, k) =>
       [...line[k].slice(0, 2), ...b.slice(0, 2), 0.01, to, Math.min(line[k][2], b[2]), -1].map((v) => +v.toFixed(2)),
     );
-const chord = (r, to) =>
+const chord = (r: number, to: number): number[] =>
   Array.from({ length: TURN }, (_, k) => k)
     .filter((k) => free(k) && free(k + 1))
     .flatMap((k) =>
       sides([spot(MIDDLE, r, angle(k), under[k]), spot(MIDDLE, r, angle(k + 1), under[(k + 1) % TURN])], to),
     );
-export const EDGES = [
+export const EDGES: number[] = [
   ...chord(FOOT - 0.1, 3),
   ...chord(FOOT + 0.85, 0.25),
   ...sides(south, 0.25),
   ...sides(north, 0.25),
   ...sides(back, 0.25),
 ];
-const along = (line, each) => line.filter((_, k) => k % each === 0).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]);
-export const CLEARS = [
+const along = (line: Point[], each: number): Point[] =>
+  line.filter((_, k) => k % each === 0).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]);
+export const CLEARS: Point[] = [
   [...MIDDLE, RIM + 0.6],
   ...[...along(south, 3), ...along(north, 3), ...along(back, 3), ...along(steps, 5)].map(([x, y]) => [x, y, 1.9]),
   ...floor.at
@@ -94,7 +123,7 @@ export const CLEARS = [
     }),
 ];
 
-const CURVE = [
+const CURVE: [number, number][] = [
   [13.95, 0],
   [13.86, 0.24],
   [13.95, 0.46],
@@ -103,9 +132,9 @@ const CURVE = [
   [16.0, 0.93],
   [17.0, 1],
 ];
-const lookout = (s, detail) => {
+const lookout = (s: Sheet, detail: boolean) => {
   const d = penOf(s),
-    sector = (k, r0, r1, z, n, look, tone) =>
+    sector = (k: number, r0: number, r1: number, z: number, n: Point, look: string, tone: Point) =>
       d.face(
         [
           spot(MIDDLE, r0, angle(k), z),
@@ -124,8 +153,8 @@ const lookout = (s, detail) => {
         ],
       );
   for (let k = 0; k < TURN; k += 1) sector(k, INNER - 1.2, RIM - 0.2, TOP, [0, 0, 1], "concrete", PAVING);
-  const high = (a) => TOP - 0.55 - between(under, a) - SILL,
-    curve = (a, q, into = 0) =>
+  const high = (a: number): number => TOP - 0.55 - between(under, a) - SILL,
+    curve = (a: number, q: number, into = 0): Point =>
       spot(
         MIDDLE,
         CURVE[q][0] - into * (q < 3 ? 1 : 0.35),
@@ -167,7 +196,7 @@ const lookout = (s, detail) => {
       slot = (a / (Math.PI * 2)) * TURN;
     if (!free(Math.floor(slot)) || !free(Math.floor(slot) + 1)) continue;
     const side = [-Math.sin(a), Math.cos(a)],
-      move = (p, e) => [p[0] + side[0] * e, p[1] + side[1] * e, p[2]],
+      move = (p: Point, e: number): Point => [p[0] + side[0] * e, p[1] + side[1] * e, p[2]],
       warm = TIMBER.map((v) => v * (0.9 + 0.2 * (Math.sin(k * 91.7) * 0.5 + 0.5)));
     for (let q = detail ? 1 : 2; q < CURVE.length; q += detail ? 1 : 2) {
       const [p, r] = [q - (detail ? 1 : 2), q].map((c) => [curve(a, c), curve(a, c, 0.3)]),
@@ -187,7 +216,7 @@ const lookout = (s, detail) => {
     if (!loose(k) && !loose(k + 1)) continue;
     const [a, b] = [angle(k), angle(k + 1)],
       n = [Math.cos((a + b) / 2), Math.sin((a + b) / 2)],
-      strip = (r0, z0, r1, z1, way) =>
+      strip = (r0: number, z0: number, r1: number, z1: number, way: Point) =>
         d.face(
           [spot(MIDDLE, r0, a, z0), spot(MIDDLE, r0, b, z0), spot(MIDDLE, r1, b, z1), spot(MIDDLE, r1, a, z1)],
           way,
@@ -298,7 +327,7 @@ const lookout = (s, detail) => {
         seed: k,
         turn: k * 40,
       });
-  const arc = [];
+  const arc: number[] = [];
   for (let k = 0; k <= TURN * 2; k += 1)
     if (free(k) && k < TURN + 40 && k > 0) arc.push(k);
     else if (arc.length > 20) break;
@@ -312,10 +341,10 @@ const lookout = (s, detail) => {
     SEAT,
   );
 };
-const paving = (s, detail) => {
-  const p = (k) => floor.at.slice(k * 3, k * 3 + 3),
+const paving = (s: Sheet, detail: boolean) => {
+  const p = (k: number): Point => floor.at.slice(k * 3, k * 3 + 3),
     d = penOf(s),
-    count = new Map(),
+    count = new Map<string, [number, number] | null>(),
     { index } = floor;
   for (let k = 0; k < index.length; k += 3) {
     const t = [0, 1, 2].map((q) => index[k + q]),
@@ -347,7 +376,7 @@ const paving = (s, detail) => {
         );
       }
 };
-const stair = (s) => {
+const stair = (s: Sheet) => {
   let from = 0;
   steps.forEach((p, k) => {
     const far = Math.hypot(p[0] - steps[from][0], p[1] - steps[from][1]);
@@ -366,7 +395,7 @@ const stair = (s) => {
     from = k;
   });
 };
-export const kiweki = (s, x, y, detail) => {
+export const kiweki = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   lookout(s, detail);
   paving(s, detail);
   if (detail) stair(s);

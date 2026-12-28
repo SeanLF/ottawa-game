@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { castTo, inMonth, levelAt, monthsOf, pick, standing, under } from "./pieces.ts";
-import type { Kind } from "./stock.ts";
+import type { Kind } from "../design/item-kind.ts";
 
 const chair: Kind = {
   name: "chair",

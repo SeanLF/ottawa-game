@@ -1,9 +1,10 @@
 // @ts-nocheck
+import { chance } from "../core/chance.ts";
 import { writeFileSync } from "node:fs";
 import look from "./look.json" with { type: "json" };
 import plan from "./skyline.json" with { type: "json" };
 import looks from "../parts/looks.json" with { type: "json" };
-import { chance, mayGlow, zonesOf } from "./rules.ts";
+import { mayGlow, zonesOf } from "./rules.ts";
 
 const [server = "http://127.0.0.1:8318", page = "http://127.0.0.1:8317"] = process.argv.slice(2),
   CELL = 128,

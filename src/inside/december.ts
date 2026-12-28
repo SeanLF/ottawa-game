@@ -1,3 +1,4 @@
+import { grainMod } from "../core/chance.ts";
 import * as THREE from "three";
 import { BAND, type Ceiling } from "./lamps";
 import { on, type Plan, type Point, type Segment } from "./plan";
@@ -53,7 +54,7 @@ export const december = function* (
   const group = new THREE.Group(),
     at = garden ? null : yield* court(plan),
     bulbs: [number, number, number, number][] = [],
-    spin = (k: number) => (Math.sin(k * 127.1) * 43758.5453) % 1;
+    spin = (k: number) => grainMod(k);
   if (at) {
     const spots: number[] = [],
       ink: number[] = [],

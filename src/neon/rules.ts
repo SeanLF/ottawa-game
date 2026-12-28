@@ -91,7 +91,3 @@ export const facing = (
     return before < metres && off(mx, my) - before > 4;
   };
 };
-export const chance = (a: number, b: number): number => {
-  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};

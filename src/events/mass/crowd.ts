@@ -1,3 +1,4 @@
+import { chanceNode } from "../../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -41,7 +42,6 @@ interface Seen {
   vDye: V3;
 }
 const PALETTE = DYES.map((hex) => [16, 8, 0].map((s) => (((hex >> s) & 255) / 255) ** 2.2) as [number, number, number]);
-const toss = (p: V2): F => p.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract() as F;
 const leaf = (p: V2): Node<"bool"> => leafAt(p);
 const dyeAt = (k: F): V3 => {
   let out = vec3(...PALETTE[0]) as V3;
@@ -116,9 +116,9 @@ type Seat = ReturnType<typeof stanceOf>;
 const waveOf = (seat: Seat) => {
   const { who, rest, show, stands, time, cheer, part, flagged } = seat,
     base = positionGeometry as unknown as V3,
-    own1 = toss(who.xy.mul(0.013)),
+    own1 = chanceNode(who.xy.mul(0.013)),
     slot = time.div(6).add(own1.mul(9)) as unknown as F,
-    luck = toss(vec2(own1, slot.floor()) as unknown as V2),
+    luck = chanceNode(vec2(own1, slot.floor()) as unknown as V2),
     over = smoothstep(0, 0.08, slot.fract()).mul(float(1).sub(smoothstep(0.9, 1, slot.fract()))) as unknown as F,
     lively = cheer.mul(
       float(0.75).add(
@@ -341,7 +341,6 @@ export const crowdOf = (map: THREE.Texture, fine: boolean, close: boolean, name:
       return {
         look: "cloth",
         pixel: paintOf(map, fine, close, seen),
-        rough: float(0.86),
         shape: () => poseOf(seat, fine, wave),
       };
     },

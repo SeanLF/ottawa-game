@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 export interface Card {
   u0: number;
   u1: number;
@@ -20,10 +21,6 @@ const GOODS = [
   ["#3f4a5e", "#9c5a4a", "#d9d2c0", "#5e6e56", "#b9965c"],
   ["#4f6b3c", "#7b8f4a", "#c25b52", "#d9b13f", "#8a6aa0"],
 ];
-const roll = (a: number, b: number): number => {
-  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 export const inside = (kind: number, from: number, to: number, sill: number, head: number, seed: number): Card[] => {
   const wide = to - from,
     k = kind % WALLS.length;
@@ -44,18 +41,18 @@ export const inside = (kind: number, from: number, to: number, sill: number, hea
     salt: number,
   ) => {
     for (let u = from + 0.08, n = 0; n < 24; n += 1) {
-      const w = size[0] + (size[1] - size[0]) * roll(seed + salt, n);
+      const w = size[0] + (size[1] - size[0]) * chance(seed + salt, n);
       if (u + w > to - 0.06) return;
       card(
         u,
         w,
         y,
-        tall[0] + (tall[1] - tall[0]) * roll(seed + salt, n + 31),
+        tall[0] + (tall[1] - tall[0]) * chance(seed + salt, n + 31),
         at,
         deep,
-        GOODS[k][Math.floor(roll(seed + salt, n + 67) * GOODS[k].length)],
+        GOODS[k][Math.floor(chance(seed + salt, n + 67) * GOODS[k].length)],
       );
-      u += w + gap * (0.5 + roll(seed + salt, n + 97));
+      u += w + gap * (0.5 + chance(seed + salt, n + 97));
     }
   };
   card(from + 0.04, wide - 0.08, sill - BOARD, BOARD, FRONT, 0.3, WOOD);

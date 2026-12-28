@@ -1,9 +1,10 @@
+import { hash, smooth } from "../core/chance.ts";
 import * as THREE from "three";
 import { detailLevel } from "../detail/settings";
 import { CELL, HALF, uni } from "../core/core";
 import { once } from "../people/once";
 import type { Pixels } from "../draw/pixels";
-import { hash, ROW, smooth } from "./common";
+import { ROW } from "./common";
 import { liftOf, MARK, underOf } from "./trim";
 import { KINDS, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";

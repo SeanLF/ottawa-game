@@ -1,7 +1,6 @@
 import { BLACK, CHASSIS, SEAT, STEEL, WHITE, YELLOW } from "./apron-paint.ts";
 import { beacon, guard, helm, lamps, roll, seat, slab, soft, type Make, type Wheel } from "./apron-parts.ts";
-import { p3 } from "./shapes.ts";
-import type { Builder } from "./works-tractor-block.ts";
+import { type Builder, p3 } from "./shapes.ts";
 
 const WHEELS = [-0.85, 0.85].flatMap((z) => [-0.57, 0.57].map((x): Wheel => [x, 0.33, z, 0.33]));
 const body = (b: Builder) => {

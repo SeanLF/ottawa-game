@@ -1,22 +1,35 @@
-// @ts-nocheck
 import { existsSync, statSync } from "node:fs";
-import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from "three";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  type ColorRepresentation,
+  CylinderGeometry,
+  SphereGeometry,
+  TorusGeometry,
+} from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { writer } from "../../tools/models/glb.ts";
 import { umbrella } from "./brolly-shape.ts";
-import FILES from "./prop-files.json" with { type: "json" };
+import PROP_FILES from "./prop-files.json" with { type: "json" };
 import { TILT } from "./press.ts";
-import { builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.ts";
+import { type AddOptions, type Builder, builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.ts";
 import { io } from "./source.ts";
 
 const [to] = process.argv.slice(2),
   write = writer(io, true),
-  PAINT = { kind: KIND.paint };
-const slab = (b, bottom, top, colour, o) => {
+  PAINT = { kind: KIND.paint },
+  FILES: Record<string, string> = PROP_FILES;
+const slab = (
+  b: Builder,
+  bottom: readonly [number, number, number, number],
+  top: readonly [number, number, number, number],
+  colour: ColorRepresentation,
+  o: AddOptions = {},
+) => {
   const g = new BufferGeometry(),
-    at = [],
-    face = (...q) => {
+    at: number[] = [],
+    face = (...q: number[][]) => {
       for (const k of [0, 1, 2, 0, 2, 3]) at.push(...q[k]);
     };
   const [a, c] = [bottom, top].map(([w, l, y, z]) => [
@@ -34,7 +47,7 @@ const slab = (b, bottom, top, colour, o) => {
   g.computeVertexNormals();
   b.add(g, colour, o);
 };
-const pramWheel = (b, x, r, z, part) => {
+const pramWheel = (b: Builder, x: number, r: number, z: number, part: number) => {
   const o = { part },
     side = b.at(x, r, z, 0, Math.PI / 2);
   b.add(new TorusGeometry(r - 0.016, 0.016, b.fine ? 7 : 4, b.fine ? 28 : 12), RUBBER, { ...o, m: side });
@@ -48,10 +61,17 @@ const pramWheel = (b, x, r, z, part) => {
   }
 };
 export const PRAM = { handle: [1.0, 0], rear: [0.15, 0.3], front: [0.11, 0.98] };
-const strap = (b, [t0, t1], [wide0, wide1], thick, side, many) => {
-  const at = [],
-    up = [],
-    edge = (t) => {
+const strap = (
+  b: Builder,
+  [t0, t1]: readonly [number, number],
+  [wide0, wide1]: readonly [number, number],
+  thick: number,
+  side: number,
+  many: number,
+) => {
+  const at: number[] = [],
+    up: number[] = [],
+    edge = (t: number) => {
       const w = wide0 + (wide1 - wide0) * ((t - t0) / (t1 - t0));
       return [
         [-w, t, -0.004],
@@ -80,12 +100,18 @@ const strap = (b, [t0, t1], [wide0, wide1], thick, side, many) => {
     .setAttribute("position", new BufferAttribute(new Float32Array(at), 3))
     .setAttribute("normal", new BufferAttribute(new Float32Array(up), 3));
 };
-const BUILD = {
+const BUILD: Record<string, (b: Builder) => void> = {
   pack: (b) => {
     const part = 3,
-      soft = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, b.fine ? 3 : 1, r),
-      put = (g, colour, x, y, z, o = {}) =>
-        b.add(g, colour, { part, m: b.at(x, y, z, o.rx ?? 0), kind: o.kind ?? KIND.plain });
+      soft = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w, h, d, b.fine ? 3 : 1, r),
+      put = (
+        g: BufferGeometry,
+        colour: ColorRepresentation,
+        x: number,
+        y: number,
+        z: number,
+        o: { rx?: number; kind?: number } = {},
+      ) => b.add(g, colour, { part, m: b.at(x, y, z, o.rx ?? 0), kind: o.kind ?? KIND.plain });
     put(soft(0.29, 0.43, 0.13, 0.05), "#ffffff", 0, -0.215, -0.062, PAINT);
     put(soft(0.225, 0.2, 0.05, 0.022), "#e4e4e4", 0, -0.3, -0.137, PAINT);
     put(soft(0.27, 0.05, 0.12, 0.022), "#8c8c8c", 0, -0.413, -0.062, PAINT);
@@ -166,7 +192,7 @@ const BUILD = {
     const H = 0.235,
       X = 0.262,
       R = 0.1,
-      wheel = (x, z) => {
+      wheel = (x: number, z: number) => {
         b.add(new TorusGeometry(R - 0.017, 0.017, b.fine ? 7 : 4, b.fine ? 22 : 10), RUBBER, {
           m: b.at(x, R, z, 0, Math.PI / 2),
         });
@@ -213,7 +239,7 @@ const BUILD = {
     }
   },
   mic: (b) => {
-    const on = (d) => p3(0, Math.sin(TILT) * d, Math.cos(TILT) * d),
+    const on = (d: number) => p3(0, Math.sin(TILT) * d, Math.cos(TILT) * d),
       sides = b.fine ? 12 : 6;
     b.tube([on(-0.075), on(0.095)], 0.0125, DARK, { sides });
     b.tube([on(0.09), on(0.102)], 0.017, STEEL, { sides });
@@ -231,7 +257,7 @@ const BUILD = {
   bedroll: (b) => {
     const many = b.fine ? 24 : 7,
       round = b.fine ? 18 : 8,
-      high = [
+      high: [number, number][] = [
         [0, 0.29],
         [0.15, 0.3],
         [0.36, 0.325],
@@ -241,7 +267,7 @@ const BUILD = {
         [0.96, 0.2],
         [1, 0.04],
       ],
-      wide = [
+      wide: [number, number][] = [
         [0, 0.29],
         [0.2, 0.29],
         [0.6, 0.25],
@@ -249,7 +275,7 @@ const BUILD = {
         [0.96, 0.19],
         [1, 0.1],
       ];
-    const read = (rows, t) => {
+    const read = (rows: [number, number][], t: number): number => {
       const k = Math.max(
           1,
           rows.findIndex(([q]) => q >= t),
@@ -260,7 +286,7 @@ const BUILD = {
         s = u * u * (3 - 2 * u);
       return p + (q - p) * s;
     };
-    const spot = (k, n, more = 0) => {
+    const spot = (k: number, n: number, more = 0): [number, number, number] => {
       const t = k / many,
         a = (n / round) * Math.PI,
         fold = 1 + 0.02 * Math.sin(n * 1.1 + t * 17) + 0.022 * Math.sin(t * 41);
@@ -270,8 +296,8 @@ const BUILD = {
         t * 1.02,
       ];
     };
-    const cloth = (from, to, more, colour, o) => {
-      const at = [];
+    const cloth = (from: number, to: number, more: number, colour: ColorRepresentation, o: AddOptions) => {
+      const at: number[] = [];
       for (let k = from; k < to; k += 1)
         for (let n = 0; n < round; n += 1) {
           const [a, c, d, e] = [spot(k, n, more), spot(k + 1, n, more), spot(k + 1, n + 1, more), spot(k, n + 1, more)];
@@ -351,7 +377,17 @@ const BUILD = {
         b.tube([p3(x, floor[2], z0), p3(x, y1, z1)], r, wire, { sides });
       b.tube([p3(x, floor[2], floor[0]), p3(x, floor[2], floor[1])], r, wire, { sides });
     }
-    const sack = (w, h, l, x, y, z, turn, colour, o = {}) =>
+    const sack = (
+      w: number,
+      h: number,
+      l: number,
+      x: number,
+      y: number,
+      z: number,
+      turn: number,
+      colour: ColorRepresentation,
+      o: AddOptions = {},
+    ) =>
       b.add(new RoundedBoxGeometry(w, h, l, b.fine ? 3 : 1, Math.min(w, h, l) * 0.35), colour, {
         ...o,
         m: b.at(x, y, z, 0.05, turn),
@@ -410,10 +446,10 @@ const BUILD = {
     b.add(new SphereGeometry(0.082, b.fine ? 14 : 8, b.fine ? 8 : 5, 0, Math.PI * 2, 0, Math.PI * 0.55), "#f1e6cf", {
       m: b.at(0, 0.77, 0.458, -0.7),
     });
-    const hood = [],
+    const hood: number[] = [],
       n = b.fine ? 10 : 5,
       m = b.fine ? 10 : 6,
-      spot = (k, q) => {
+      spot = (k: number, q: number): [number, number, number] => {
         const a = -0.08 + (k / n) * 1.75,
           w = (q / m) * Math.PI,
           out = 0.4;

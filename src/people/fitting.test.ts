@@ -1,13 +1,10 @@
+import { chance } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bent, fitted } from "./fitting.ts";
 import { SHAPES } from "./ict.ts";
 
-const any = (n: number, seed: number): number[] =>
-  Array.from({ length: n }, (_, k) => {
-    const v = Math.sin((k + 1) * 12.9898 + seed * 78.233) * 43758.5453;
-    return (v - Math.floor(v)) * 2 - 1;
-  });
+const any = (n: number, seed: number): number[] => Array.from({ length: n }, (_, k) => chance(k + 1, seed) * 2 - 1);
 const CORNERS = 200,
   at = any(CORNERS * 3, 1).map((v) => v * 10),
   heads = Array.from({ length: SHAPES }, (_, k) => any(CORNERS * 3, k + 2)),

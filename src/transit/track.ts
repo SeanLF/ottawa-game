@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me, stands, uni } from "../core/core";
 import { holds } from "../bridge/deckfloor";
@@ -39,9 +40,7 @@ const STEP = 6,
   SEEN = 1700,
   FINE = 260;
 const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
-const paint = Object.assign(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }), {
-    name: "track",
-  }),
+const paint = named("track", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),
   thread = new THREE.LineBasicMaterial({ color: 0x15191b, transparent: true, opacity: 0.4, depthWrite: false });
 interface Way {
   at: number[];

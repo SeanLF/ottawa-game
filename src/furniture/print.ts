@@ -1,12 +1,12 @@
 import type { BufferGeometry } from "three";
 
-const PRINT = 11,
-  BARE = 0.98,
+export const PRINT = 11;
+const BARE = 0.98,
   NEAR = 0.03,
   SUNK = 0.004,
   DEPTH = 20,
   ALONG = 0.95;
-const codeOf = (alpha: number): number => Math.floor((alpha * 255) / 16 + 0.02);
+export const codeOf = (alpha: number): number => Math.floor((alpha * 255) / 16 + 0.02);
 export const backed = (g: BufferGeometry): BufferGeometry => {
   const at = g.getAttribute("position"),
     out = g.getAttribute("normal"),

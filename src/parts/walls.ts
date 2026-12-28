@@ -1,7 +1,7 @@
 import type { pen } from "./classic.ts";
 
 type Point = number[];
-type Skin = [number, string, number[], number?];
+export type Skin = [number, string, number[], number?];
 interface Hole {
   u0: number;
   u1: number;

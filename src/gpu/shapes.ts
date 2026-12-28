@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import { uSky } from "../winter/season.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -24,7 +25,6 @@ import {
   subBuild,
   textureLoad,
   uniform,
-  vec2,
   vec3,
 } from "three/tsl";
 import { uni } from "../core/core";
@@ -34,7 +34,6 @@ import { ofObject } from "./own";
 import { oldAt } from "./years";
 
 type F = Node<"float">;
-type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 const drySeason = new THREE.Vector4(),
   citySeason = new THREE.Vector4();
@@ -53,7 +52,6 @@ export const live = {
         : self.value.set(uni.uWet.value, uni.uIce.value, uSky.value.x),
     ),
 };
-export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
 interface Rows {
   _indirectTexture: THREE.DataTexture;
   _colorsTexture: THREE.DataTexture | null;
@@ -94,7 +92,7 @@ const row = (name: string) => attribute<"vec4">(name, "vec4");
 const turned = (p: V3, cs: F, sn: F): V3 => vec3(p.x.mul(cs).sub(p.z.mul(sn)), p.y, p.x.mul(sn).add(p.z.mul(cs)));
 const GONE = 400;
 
-export const treeTone = (): F => chance(row("tree").xy);
+export const treeTone = (): F => chanceNode(row("tree").xy);
 export const tree = (leaves: boolean): V3 =>
   placed(() => {
     const spot = row("tree"),

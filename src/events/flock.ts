@@ -1,3 +1,4 @@
+import { glintNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { NodeMaterial } from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -89,7 +90,7 @@ const smokeOf = (where: THREE.DataTexture, show: Node<"float">): NodeMaterial =>
     fades = float(1).sub(age.div(FADES)).max(0).pow(1.4) as F,
     thin = left.mul(fades).mul(smoothstep(0, 0.05, age)) as F,
     seed = k.add(plane.mul(531)),
-    own = (n: F): F => n.mul(91.345).sin().mul(47453.5453).fract() as F,
+    own = (n: F): F => glintNode(n.mul(91.345)),
     r1 = own(seed),
     r2 = own(seed.add(17)),
     r3 = own(seed.add(41)),

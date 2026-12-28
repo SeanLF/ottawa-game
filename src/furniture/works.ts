@@ -2,6 +2,7 @@ import type { BufferGeometry } from "three";
 import { nordics } from "./nordic.ts";
 import { street } from "./nordic-street.ts";
 import { z } from "zod";
+import { itemKind, type Kind, kindReaches, piece } from "../design/item-kind.ts";
 import { beams } from "./beams.ts";
 import { downtown } from "./downtown.ts";
 import { five } from "./five.ts";
@@ -10,30 +11,29 @@ import { people } from "./people.ts";
 import { letters } from "./letters.ts";
 import { lineAt, sculptures } from "./sculptures.ts";
 import { statues } from "./statues.ts";
-import type { Kind, Row, Shape, Stock } from "./stock.ts";
+import type { Row, Shape, Stock } from "./stock.ts";
 import raw from "./works.json" with { type: "json" };
 
 const n = z.number(),
   away = n.positive(),
-  piece = z.tuple([z.string()]).rest(n),
   says = z.string().min(1).max(40);
-const work = z.strictObject({
-  name: z.string().min(1),
-  at: z.tuple([n, n]),
-  face: n,
-  city: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0),
-  see: away,
-  near: away,
-  parts: z.array(piece),
-  apart: z.boolean().default(false),
-  solid: z.array(z.tuple([n, n, away])).default([]),
-  clears: z.array(z.tuple([n, n, away])).default([]),
-  walls: z.tuple([away, away]).optional(),
-  credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(),
-  names: z.array(z.strictObject({ part: piece, says })).default([]),
-  instead: z.array(z.tuple([n, n, away])).default([]),
-  from: z.string().min(1),
-});
+const work = itemKind
+  .pick({ name: true, city: true, see: true, near: true, solid: true })
+  .extend({
+    at: z.tuple([n, n]),
+    face: n,
+    city: itemKind.shape.city.default(0),
+    parts: z.array(piece),
+    apart: z.boolean().default(false),
+    solid: itemKind.shape.solid.default([]),
+    clears: itemKind.shape.solid.default([]),
+    walls: z.tuple([away, away]).optional(),
+    credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(),
+    names: z.array(z.strictObject({ part: piece, says })).default([]),
+    instead: itemKind.shape.solid.default([]),
+    from: z.string().min(1),
+  })
+  .refine(kindReaches, { path: ["near"], message: "near exceeds see" });
 export const works = z.array(work).parse(raw);
 type Work = (typeof works)[number];
 const CELL = 128,
@@ -77,17 +77,17 @@ export const onWork = (x: number, y: number): boolean =>
   works.some(({ clears }) => clears.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r)) || inWalls(x, y);
 const spread = ({ parts }: Pick<Work, "parts">) =>
   parts.map(([name, out = 0, side = 0, ...rest]) => ({
-    part: [name, 0, 0, ...rest] as Work["parts"][number],
+    part: [name, 0, 0, ...rest] satisfies Work["parts"][number],
     out,
     side,
   }));
-const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: string[] }[] => {
+export const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: string[] }[] => {
   const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({
       name: MADE_UP,
       city: w.city,
       see,
       near,
-      looks: [{ parts: parts as Kind["looks"][number]["parts"] }],
+      looks: [{ parts }],
       solid,
     }),
     firm: Kind["solid"] = [...w.solid, ...(w.walls ? round(w.walls) : [])],

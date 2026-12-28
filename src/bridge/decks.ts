@@ -1,3 +1,4 @@
+import { named } from "../draw/blocks/named.ts";
 import { measured, sides } from "./measure";
 import * as THREE from "three";
 import { abutments, hidden } from "./abutment";
@@ -41,14 +42,16 @@ export interface Deck {
 const THICK = 1.15,
   CAP = 0.9,
   LANES = 9,
-  top = new THREE.MeshStandardMaterial({ name: "deck", roughness: 0.95 }),
-  line = new THREE.MeshStandardMaterial({
-    name: "line",
-    roughness: 0.8,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -8,
-  });
+  top = named("deck", new THREE.MeshStandardMaterial({ roughness: 0.95 })),
+  line = named(
+    "line",
+    new THREE.MeshStandardMaterial({
+      roughness: 0.8,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -8,
+    }),
+  );
 const all: {
     box: [number, number, number, number];
     rings: Deck["rings"];
@@ -57,13 +60,13 @@ const all: {
     when?: () => boolean;
     later?: boolean;
   }[] = [],
-  named = new Set(bridges.later),
+  laterDecks = new Set(bridges.later),
   lost: { held: readonly Held[]; group: THREE.Object3D; at?: readonly [number, number, ...number[]] }[] = [];
 const SQUARE = 128,
   near = new Map<number, typeof all>(),
   squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE),
   none: typeof all = [];
-export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || named.has(d.name);
+export const younger = (d: Pick<Deck, "dry" | "name">): boolean => d.dry === 1 || laterDecks.has(d.name);
 export const goes = (
   held: readonly Held[],
   group: THREE.Object3D,

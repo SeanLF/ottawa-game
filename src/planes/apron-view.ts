@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { attribute } from "three/tsl";
 import { Surface } from "../draw/blocks/surface.ts";
-import { block, joined } from "../furniture/forms.ts";
+import { block } from "../furniture/forms.ts";
 import { TERMINAL_PLAN } from "../parts/terminal.ts";
 import { apron, type Item, type Kind } from "./apron.ts";
 import { carts } from "./carts.ts";
@@ -9,6 +9,7 @@ import bridges from "./bridges.json" with { type: "json" };
 import type { Airport } from "./pattern";
 import { berthsOf, vehiclesOf } from "./ramp.ts";
 import type { Pose } from "./towing.ts";
+import { join as joined } from "../draw/shape.ts";
 
 const WHITE = "#d6d6d0",
   YELLOW = "#d9a514",

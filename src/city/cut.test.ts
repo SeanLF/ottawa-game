@@ -1,13 +1,10 @@
+import { grain } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BEYOND, pieces } from "./cut.ts";
 
 type Spot = [x: number, y: number];
 const area = ([a, b, c]: Spot[]) => ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
-const mixed = (k: number) => {
-  const s = Math.sin(k * 127.1) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 test("a roof inside its block stays one piece", () => {
   assert.deepEqual(
@@ -50,7 +47,7 @@ test("a roof inside its block stays one piece", () => {
 });
 test("the pieces cover the roof exactly, keep its winding and stay within one block each", () => {
   for (let k = 0; k < 400; k += 1) {
-    const tri = [0, 1, 2].map((q): Spot => [mixed(k * 6 + q * 2) * 300 - 90, mixed(k * 6 + q * 2 + 1) * 300 - 90]),
+    const tri = [0, 1, 2].map((q): Spot => [grain(k * 6 + q * 2) * 300 - 90, grain(k * 6 + q * 2 + 1) * 300 - 90]),
       all = pieces(tri, 0, 0, 128),
       sum = all.flatMap((p) => p.tris).reduce((s, t) => s + area(t), 0);
     assert.ok(Math.abs(sum - area(tri)) < 1e-6 * Math.max(1, Math.abs(area(tri))));

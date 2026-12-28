@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { NodeMaterial } from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -40,7 +41,7 @@ const COARSE = 4,
   ends = uniform(uNeonEnds.value) as unknown as V2,
   full = uniform(uNeonFull.value) as unknown as V4,
   high = uniform(300),
-  snowH = (p: V2): F => dot(p, vec2(12.9898, 78.233)).sin().mul(43758.5453).fract() as F,
+  snowH = chanceNode,
   cityMix = (p: V2, strengths: V3): F => {
     const near = smoothstep(0, blend, frontEdge.z.sub(p.sub(frontEdge.xy as V2).length())) as F,
       changed = mix(strengths.y, strengths.z, near) as F,

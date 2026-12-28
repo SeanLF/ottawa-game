@@ -151,7 +151,6 @@ export const cloths = async (scene: THREE.Object3D) => {
       return {
         look: "cloth",
         pixel: base,
-        rough: float(0.82),
         hole: seen.a,
         glow: base
           .mul(vec3(1, 0.76, 0.48))
