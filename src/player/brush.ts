@@ -1,4 +1,5 @@
 import type { Post } from "../core/room.ts";
+import { roundClearance } from "../core/solid.ts";
 
 export type Tree = Post & { skirt?: number };
 const PUSH = 11,
@@ -19,11 +20,8 @@ export const girth = ({ r, skirt = 0 }: Tree): number => Math.max(r, Math.min(MO
 export const brush = (trees: Iterable<Tree>, { x, y, vx, vy, face }: Moving, dt: number): Moving => {
   const give = 1 - Math.exp(-PUSH * dt);
   for (const p of trees) {
-    const core = p.r + ME,
+    const { dx, dy, far, reach: core } = roundClearance(p, x, y, ME),
       wide = girth(p) + ME,
-      dx = x - p.x,
-      dy = y - p.y,
-      far = Math.hypot(dx, dy),
       deep = wide - far;
     if (deep <= 0) continue;
     const nx = far > 0.01 ? dx / far : 1,

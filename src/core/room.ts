@@ -1,4 +1,12 @@
-import { boxClearances, nearestPoint, overlapsHeight, type Span } from "./solid.ts";
+import {
+  boxClearances,
+  type BoxFootprint,
+  nearestPoint,
+  overlapsHeight,
+  type RoundFootprint,
+  roundClearance,
+  type Span,
+} from "./solid.ts";
 
 export interface Edges {
   edges?: Float32Array;
@@ -94,10 +102,7 @@ export const around = <T>(tiles: Map<string, T>, cell: number, x: number, y: num
   return out;
 };
 
-export interface Post {
-  x: number;
-  y: number;
-  r: number;
+export interface Post extends RoundFootprint {
   z?: number;
   low?: boolean;
   skirt?: number;
@@ -110,27 +115,17 @@ export const overPost = (post: Partial<Post>, lift: number): boolean => post.tal
 export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32, lift = 0): [number, number] => {
   for (const p of posts) {
     if (overPost(p, lift)) continue;
-    const dx = x - p.x,
-      dy = y - p.y,
-      far = Math.hypot(dx, dy),
-      room = p.r + me;
-    if (far >= room) continue;
+    const { dx, dy, far, reach, inside } = roundClearance(p, x, y, me);
+    if (!inside) continue;
     const nx = far > 0.01 ? dx / far : 1,
       ny = far > 0.01 ? dy / far : 0;
-    x = p.x + nx * room;
-    y = p.y + ny * room;
+    x = p.x + nx * reach;
+    y = p.y + ny * reach;
   }
   return [x, y];
 };
-export interface Box {
-  x: number;
-  y: number;
+export interface Box extends BoxFootprint {
   z?: number;
-  dx: number;
-  dy: number;
-  front: number;
-  rear: number;
-  wide: number;
 }
 export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
   for (const b of boxes) {

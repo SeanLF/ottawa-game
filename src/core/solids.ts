@@ -1,6 +1,6 @@
 import type { Edges } from "./room.ts";
 
-export interface Solid {
+export interface SolidSource {
   top: (x: number, y: number, z: number, housed?: boolean) => number;
   under: (x: number, y: number, z: number) => number;
   near: (x: number, y: number) => Edges;
@@ -8,7 +8,7 @@ export interface Solid {
 }
 export type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 interface Source {
-  solid: Solid;
+  solid: SolidSource;
   box: Box;
   stands: () => boolean;
 }
@@ -22,7 +22,7 @@ export const solids = () => {
   const all: Source[] = [];
   let now: readonly Source[] = [];
   return {
-    add: (solid: Solid, stands: () => boolean, box: Box = [-Infinity, -Infinity, Infinity, Infinity]): void => {
+    add: (solid: SolidSource, stands: () => boolean, box: Box = [-Infinity, -Infinity, Infinity, Infinity]): void => {
       all.push({ solid, box, stands });
     },
     settle: (x: number, y: number, z: number): void => {

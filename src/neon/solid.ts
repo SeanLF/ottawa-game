@@ -1,6 +1,7 @@
 import { cellOf } from "../core/cells.ts";
 import type { Edges } from "../core/room.ts";
-import { GAP, HEAD, type Solid, WAIST } from "../core/solids.ts";
+import { solidAt, type SolidVolume } from "../core/solid.ts";
+import { GAP, HEAD, type SolidSource, WAIST } from "../core/solids.ts";
 import type { Piece } from "./stack.ts";
 
 const CELL = 16,
@@ -21,17 +22,17 @@ interface Shape {
   p: Piece;
   c: number;
   s: number;
-  top: number;
+  volume: SolidVolume;
   r: number;
 }
-const covers = ({ p, c, s }: Shape, x: number, y: number, deep: number): boolean => {
+const covers = ({ p, c, s }: Pick<Shape, "p" | "c" | "s">, x: number, y: number, deep: number): boolean => {
   const dx = x - p.x,
     dy = y - p.y,
     u = Math.abs(dx * c + dy * s),
     v = Math.abs(dy * c - dx * s);
   return u < p.w / 2 - deep && v < p.d / 2 - deep && u + v < (p.w + p.d) / 2 - p.cut - deep * Math.SQRT2;
 };
-const sidesOf = ({ p, c, s, top }: Shape): number[] => {
+const sidesOf = ({ p, c, s, volume }: Shape): number[] => {
   const at = RING.map(([a, b, i, j]) => {
     const u = (a * p.w) / 2 + i * p.cut,
       v = (b * p.d) / 2 + j * p.cut;
@@ -39,16 +40,27 @@ const sidesOf = ({ p, c, s, top }: Shape): number[] => {
   });
   return at.flatMap((a, k) => {
     const b = at[(k + 1) % at.length];
-    return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.1 ? [] : [a[0], a[1], b[0], b[1], p.z, top, 0, 0];
+    return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.1 ? [] : [a[0], a[1], b[0], b[1], volume.bottom, volume.top, 0, 0];
   });
 };
 export const solidOf = (
   pieces: readonly Piece[],
   stands: (piece: Piece) => boolean = () => true,
-): Solid & { refresh: (moving: boolean) => void } => {
-  const all = pieces.map(
-      (p): Shape => ({ p, c: Math.cos(p.turn), s: Math.sin(p.turn), top: p.z + p.h, r: Math.hypot(p.w, p.d) / 2 }),
-    ),
+): SolidSource & { refresh: (moving: boolean) => void } => {
+  const all = pieces.map((p): Shape => {
+      const pose = { p, c: Math.cos(p.turn), s: Math.sin(p.turn) };
+      return {
+        ...pose,
+        r: Math.hypot(p.w, p.d) / 2,
+        volume: {
+          footprint: { kind: "shape", contains: (x, y) => covers(pose, x, y, 0) },
+          bottom: p.z,
+          top: p.z + p.h,
+          blocks: true,
+          stand: true,
+        },
+      };
+    }),
     cells = new Map<number, Shape[]>(),
     areas = new Map<number, Edges>(),
     none: Shape[] = [],
@@ -85,14 +97,16 @@ export const solidOf = (
     },
     top: (x, y, z) => {
       let best = -Infinity;
-      for (const one of here(x, y))
-        if (stands(one.p) && one.p.z < z + HEAD && one.top > best && covers(one, x, y, 0)) best = one.top;
+      for (const { p, volume } of here(x, y))
+        if (stands(p) && volume.bottom < z + HEAD && volume.top > best)
+          best = solidAt(volume, { x, y })?.standing ?? best;
       return best;
     },
     under: (x, y, z) => {
       let least = Infinity;
-      for (const one of here(x, y))
-        if (stands(one.p) && one.p.z > z + WAIST && one.p.z < least && covers(one, x, y, 0)) least = one.p.z;
+      for (const { p, volume } of here(x, y))
+        if (stands(p) && volume.bottom > z + WAIST && volume.bottom < least)
+          least = solidAt(volume, { x, y })?.bottom ?? least;
       return least - HEAD - GAP;
     },
     near: (x, y) => {
@@ -108,7 +122,8 @@ export const solidOf = (
     },
     holds: (x, y, z) => {
       for (const one of here(x, y))
-        if (stands(one.p) && one.p.z < z + WAIST && one.top > z + WAIST && covers(one, x, y, DEEP)) return true;
+        if (stands(one.p) && one.volume.bottom < z + WAIST && one.volume.top > z + WAIST && covers(one, x, y, DEEP))
+          return true;
       return false;
     },
   };

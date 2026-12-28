@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Edges } from "../../core/room.ts";
-import type { Solid } from "../../core/solids.ts";
+import type { SolidSource } from "../../core/solids.ts";
 
 const LONG = 2.4,
   HIGH = 1.05,
@@ -12,13 +12,13 @@ export type Bar = readonly [x: number, y: number, z: number, turn: number];
 const walls = (all: readonly (readonly number[])[], high: number, base: (k: number) => number): Edges => ({
   edges: Float32Array.from(all.flatMap(([ax, ay, bx, by], k) => [ax, ay, bx, by, 0, high, base(k), 0])),
 });
-const solid = (near: Edges, holds: Solid["holds"]): Solid => ({
+const solid = (near: Edges, holds: SolidSource["holds"]): SolidSource => ({
   top: () => -Infinity,
   under: () => Infinity,
   near: () => near,
   holds,
 });
-export const barsOf = (bars: readonly Bar[]): Solid =>
+export const barsOf = (bars: readonly Bar[]): SolidSource =>
   solid(
     walls(
       bars.map(([x, y, , turn]) => {
@@ -31,7 +31,7 @@ export const barsOf = (bars: readonly Bar[]): Solid =>
     ),
     () => false,
   );
-export const edgeOf = (rim: readonly (readonly number[])[], holds: Solid["holds"]): Solid =>
+export const edgeOf = (rim: readonly (readonly number[])[], holds: SolidSource["holds"]): SolidSource =>
   solid(
     walls(rim, OFF, () => 0),
     holds,

@@ -1,4 +1,4 @@
-import type { SolidSegment } from "../core/solid.ts";
+import { segmentSolid } from "../core/solid.ts";
 import type { Gate } from "./build.ts";
 import rules from "./courts.json" with { type: "json" };
 
@@ -15,17 +15,9 @@ export const gatePose = (g: Gate, open: number, dream: boolean) => {
     y = g.y - Math.sin(g.turn) * half,
     turn = g.turn - open * open * (3 - 2 * open) * gate.turn,
     { wide, tall, thick, sill } = gateLeaf(dream);
-  const solid: SolidSegment = {
-    footprint: {
-      kind: "segment",
-      from: [x, y],
-      to: [x + Math.cos(turn) * wide, y + Math.sin(turn) * wide],
-      radius: thick / 2,
-    },
+  const solid = segmentSolid([x, y], [x + Math.cos(turn) * wide, y + Math.sin(turn) * wide], thick / 2, {
     bottom: g.z + sill,
     top: g.z + tall + Math.max(thick, sill),
-    blocks: true,
-    stand: false,
-  };
+  });
   return { x, y, turn, solid };
 };

@@ -24,7 +24,7 @@ test("a raised solid blocks at its own level and a non-standing solid offers no 
 
 test("a sampled floor supplies footing only at points with a surface", () => {
   const deck: Solid = {
-    footprint: (x, y) => (x >= 0 && y >= 0 ? { top: x + y, bottom: x + y - 1 } : null),
+    footprint: { kind: "sample", at: (x, y) => (x >= 0 && y >= 0 ? { top: x + y, bottom: x + y - 1 } : null) },
     blocks: false,
     stand: true,
   };
