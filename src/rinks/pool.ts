@@ -1,5 +1,23 @@
-import * as THREE from "three";
-import { uni } from "../core/core";
+import * as THREE from "three/webgpu";
+import {
+  abs,
+  attribute,
+  cameraProjectionMatrix,
+  cameraViewMatrix,
+  cos,
+  dot,
+  float,
+  fract,
+  max,
+  mix,
+  positionGeometry,
+  sin,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
 import { ASHLAR } from "../water/kinds";
 import { built } from "../water/stone";
 import { surface } from "../water/surface";
@@ -19,21 +37,30 @@ const spray = (jets: Point[], level: number) => {
   drop.setAttribute("position", sheet.attributes.position);
   drop.setAttribute("spot", new THREE.InstancedBufferAttribute(spots, 4));
   drop.instanceCount = jets.length * DROPS;
-  const m = new THREE.Mesh(
-    drop,
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { uT: uni.uT, uNight: uni.uNight },
-      vertexShader: `attribute vec4 spot; uniform float uT; varying vec2 p; varying float thin;
-void main() { float seed = fract(sin(spot.w * 91.7 + spot.x) * 4375.5), t = fract(uT * 0.95 + spot.w + seed * 0.3), a = seed * 6.283, out1 = 0.05 + 0.20 * fract(seed * 7.3); vec3 at = spot.xyz + vec3(cos(a) * out1 * t, 4.0 * 0.95 * t * (1.0 - t), sin(a) * out1 * t); p = position.xy * 2.0; thin = 0.75 - 0.4 * t;
-vec4 v = viewMatrix * vec4(at, 1.0); v.xy += position.xy * vec2(0.05 + 0.04 * t, 0.05 + 0.13 * abs(1.0 - 2.0 * t)); gl_Position = projectionMatrix * v; }`,
-      fragmentShader: `uniform float uNight; varying vec2 p; varying float thin; void main() { float r = max(0.0, 1.0 - dot(p, p)); gl_FragColor = vec4(mix(vec3(0.84, 0.90, 0.94), vec3(0.30, 0.33, 0.40), uNight), r * thin);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,
-    }),
-  );
+  const spot = attribute<"vec4">("spot", "vec4"),
+    pos = positionGeometry,
+    seed = fract(sin(spot.w.mul(91.7).add(spot.x)).mul(4375.5)),
+    t = fract(now.time.mul(0.95).add(spot.w).add(seed.mul(0.3))),
+    a = seed.mul(6.283),
+    out1 = float(0.05).add(fract(seed.mul(7.3)).mul(0.2)),
+    at = spot.xyz.add(
+      vec3(cos(a).mul(out1).mul(t), float(4.0).mul(0.95).mul(t).mul(float(1).sub(t)), sin(a).mul(out1).mul(t)),
+    ),
+    v = cameraViewMatrix.mul(vec4(at, 1)),
+    shift = vec2(float(0.05).add(t.mul(0.04)), float(0.05).add(abs(float(1).sub(t.mul(2))).mul(0.13))),
+    clip = cameraProjectionMatrix.mul(vec4(v.xy.add(pos.xy.mul(shift)), v.zw)),
+    p = varying(pos.xy.mul(2)),
+    thin = varying(float(0.75).sub(t.mul(0.4))),
+    r = max(float(0), float(1).sub(dot(p, p))),
+    material = new THREE.NodeMaterial();
+  Object.assign(material, {
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    vertexNode: clip,
+    fragmentNode: vec4(mix(vec3(0.84, 0.9, 0.94), vec3(0.3, 0.33, 0.4), now.night), r.mul(thin)),
+  });
+  const m = new THREE.Mesh(drop, material);
   m.frustumCulled = false;
   m.renderOrder = 12;
   return m;

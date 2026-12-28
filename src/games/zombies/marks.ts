@@ -1,4 +1,5 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import { attribute, atan, float, floor, fract, length, mix, mod, smoothstep, sin, uv, varying } from "three/tsl";
 import type { Triple } from "./gun";
 
 const MOST = 64,
@@ -13,24 +14,39 @@ export interface Bearer {
 }
 export const marks = (scene: THREE.Scene) => {
   const sheet = new THREE.PlaneGeometry(1, 1),
-    paint = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -24,
-      vertexShader:
-        "attribute vec4 tint; varying vec2 at; varying vec4 vTint; void main() { at = uv * 2.0 - 1.0; vTint = tint; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }",
-      fragmentShader: `varying vec2 at; varying vec4 vTint; float h(float n) { return fract(sin(n * 78.233 + vTint.a * 41.7) * 43758.5453); }
-void main() { float a = atan(at.y, at.x) / 6.2831853 * 9.0, i = floor(a), f = fract(a); float torn = mix(h(mod(i, 9.0)), h(mod(i + 1.0, 9.0)), f * f * (3.0 - 2.0 * f)), r = length(at) / (0.62 + 0.38 * torn), hole = 1.0 - smoothstep(0.32, 0.42, r), chip = 1.0 - smoothstep(0.82, 1.0, r);
-if (chip < 0.01) discard; gl_FragColor = vec4(mix(vTint.rgb * 1.9 + 0.08, vTint.rgb, hole), chip * (0.5 + 0.45 * hole)); }`,
-    }),
-    all = new THREE.InstancedMesh(sheet, paint, MOST),
     tint = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4),
+    spot2 = varying(uv().mul(2).sub(1)),
+    shade = varying(attribute<"vec4">("tint", "vec4")),
+    a = atan(spot2.y, spot2.x).div(6.2831853).mul(9),
+    i = floor(a),
+    f = fract(a),
+    ridge = sin(mod(i, 9).mul(78.233).add(shade.a.mul(41.7)))
+      .mul(43758.5453)
+      .fract(),
+    nextRidge = sin(mod(i.add(1), 9).mul(78.233).add(shade.a.mul(41.7)))
+      .mul(43758.5453)
+      .fract(),
+    torn = mix(ridge, nextRidge, f.mul(f).mul(float(3).sub(f.mul(2)))),
+    r = length(spot2).div(torn.mul(0.38).add(0.62)),
+    hole = float(1).sub(smoothstep(0.32, 0.42, r)),
+    chip = float(1).sub(smoothstep(0.82, 1.0, r)),
+    paint = new THREE.MeshBasicNodeMaterial();
+  Object.assign(paint, {
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -24,
+    colorNode: mix(shade.rgb.mul(1.9).add(0.08), shade.rgb, hole),
+    opacityNode: chip.mul(float(0.5).add(hole.mul(0.45))),
+    maskNode: chip.greaterThanEqual(0.01),
+  });
+  const all = new THREE.InstancedMesh(sheet, paint, MOST),
     m = new THREE.Matrix4(),
     turn = new THREE.Quaternion(),
     roll = new THREE.Quaternion(),
-    at = new THREE.Vector3(),
+    spot = new THREE.Vector3(),
     out = new THREE.Vector3(),
     size = new THREE.Vector3(),
     FRONT = new THREE.Vector3(0, 0, 1);
@@ -53,7 +69,7 @@ if (chip < 0.01) discard; gl_FragColor = vec4(mix(vTint.rgb * 1.9 + 0.08, vTint.
   const lay = (k: number, [x, y, z]: Triple, [nx, ny, nz]: Triple, wide: number, spin: number): void => {
     out.set(nx, nz, -ny).normalize();
     m.compose(
-      at.set(x, z, -y).addScaledVector(out, OFF),
+      spot.set(x, z, -y).addScaledVector(out, OFF),
       turn.setFromUnitVectors(FRONT, out).multiply(roll.setFromAxisAngle(FRONT, spin)),
       size.setScalar(wide),
     );
