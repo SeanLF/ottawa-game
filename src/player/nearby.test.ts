@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Edges } from "../core/room.ts";
+import { nearbyScene } from "./nearby.ts";
+
+const empty = {
+  posts: () => [],
+  foots: () => null,
+  rides: () => [],
+  people: () => [],
+  mounted: () => false,
+};
+const walls = {
+  shared: () => [1],
+  deckCount: () => 2,
+  past: () => false,
+  rails: () => [2],
+  street: () => [],
+  details: () => [],
+  outer: () => undefined,
+};
+const at = { x: 1, y: 2, lift: 0.5 },
+  level = { room: null, roofed: false, eye: 10, hop: 0.3 },
+  m = { vx: 3, vy: 4 };
+
+test("street, deck, detail and outer walls keep their order, and deck edges refresh on entering the past", () => {
+  let past = false;
+  const street: Edges = { edges: Float32Array.of(7) },
+    details: Edges = { edges: Float32Array.of(8) },
+    outer: Edges = { edges: Float32Array.of(9) },
+    { gather } = nearbyScene(
+      {
+        ...walls,
+        past: () => past,
+        rails: (old) => [old ? 3 : 2],
+        street: () => [street],
+        details: () => [details],
+        outer: () => outer,
+      },
+      empty,
+    );
+  const first = gather(at, m, level, 0.1),
+    rail = first.walls[1],
+    edges = rail?.edges;
+  assert.deepEqual(first.walls, [street, { edges: Float32Array.of(2, 1) }, details, outer]);
+  assert.equal(gather(at, m, level, 0.1).walls[1]?.edges, edges);
+
+  past = true;
+  const roof = gather(at, m, { ...level, roofed: true }, 0.1);
+  assert.deepEqual(roof.walls, [{ edges: Float32Array.of(3, 1) }, outer]);
+  assert.equal(roof.walls[0], rail);
+  assert.deepEqual(gather(at, m, { ...level, room: outer }, 0.1).walls, [outer]);
+});
+
+test("nearby posts use the player's speed, floor and hop, and bodies on other floors are skipped", () => {
+  const onFloor = { x: 2, y: 2, z: 11 },
+    below = { x: 0, y: 2, z: 7 },
+    trunk = { x: 1, y: 2, r: 0.3 },
+    hopOver = { x: 1, y: 2, r: 0.3, tall: 0.7, z: 11 },
+    box = { dx: 1, dy: 0, front: 1, rear: -1, wide: 1 };
+  const { gather } = nearbyScene(walls, {
+    posts: (x, y, radius) => {
+      assert.deepEqual([x, y, radius], [1, 2, 7.5]);
+      return [trunk, hopOver, { ...below, r: 0.3 }];
+    },
+    foots: () => 11,
+    rides: () => [
+      { ...box, ...onFloor },
+      { ...box, ...below },
+    ],
+    people: () => [onFloor, below],
+    mounted: () => true,
+  });
+  const found = gather(at, m, level, 0.1);
+  assert.deepEqual(found.posts, [trunk]);
+  assert.deepEqual(found.boxes, [{ ...box, ...onFloor }]);
+  assert.deepEqual(found.people, [onFloor]);
+  const flying = gather({ ...at, lift: 4 }, m, level, 0.1);
+  assert.deepEqual(flying.posts, []);
+  assert.deepEqual(flying.boxes, []);
+});
