@@ -88,7 +88,7 @@ export interface Blow {
   side: Side;
   push: number;
   by?: string;
-  soft?: "stone" | "seeds" | "air";
+  soft?: "stone" | "seeds" | "air" | "paint";
 }
 const LEAN = 0.24,
   HEAD = { high: 1.52, wide: 0.17 },

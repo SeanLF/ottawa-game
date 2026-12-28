@@ -20,6 +20,7 @@
       { "id": "glow", "about": "Reads like a sign and cuts like a sword.", "says": "Edge blade", "symbol": "figure.fencing", "hand": "glow", "not": ["today", "old", "solarpunk"], "instead": "sword" },
       { "id": "pike", "about": "Moves logs on the river, and keeps four people at a distance.", "says": "Pike pole", "symbol": "water.waves", "hand": "pike", "not": ["today", "solarpunk", "cyberpunk"] },
       { "id": "lance", "about": "Red and white, like the Musical Ride. Hold it low at a gallop. Mind the geese.", "says": "Lance", "symbol": "flag.fill", "hand": "lance", "not": ["cyberpunk"] },
+      { "id": "marker", "about": "Sixty balls of paint. Washes off by morning.", "says": "Paintball marker", "symbol": "paintbrush.pointed.fill", "hand": "marker", "not": ["old"] },
       { "id": "fingergun", "about": "Loaded with nothing. People play along. Zombies do not.", "says": "Finger guns", "symbol": "hand.tap", "hand": "fingergun" }
     ] },
     { "says": "Rides", "slots": [

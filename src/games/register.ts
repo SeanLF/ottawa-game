@@ -1,4 +1,5 @@
-import { moodName } from "../core/state.ts";
+import type { Hand } from "../contracts/hand.ts";
+import { handsSchema, moodName, type Hands } from "../core/state.ts";
 import { z } from "zod";
 import table from "./games.json" with { type: "json" };
 
@@ -37,7 +38,7 @@ const row = z.strictObject({
   says: z.string().min(1),
   clock: z.enum(["own", "city"]),
   resumes: z.boolean(),
-  hands: z.enum(["none", "all"]),
+  hands: handsSchema,
   findsGuns: z.boolean(),
   needs: z.array(z.enum(["halls", "animals"])),
   numbers: z.record(z.string(), z.number()),
@@ -51,4 +52,18 @@ export type Sort = z.infer<typeof sort>;
 export type Wave = z.infer<typeof wave>;
 export type Game = keyof typeof table;
 export type Row = z.infer<typeof row>;
+export const mayUse = (offered: Hands, hand: Hand): boolean =>
+  offered === "all" || (offered === "none" ? hand === "empty" : offered.includes(hand));
+export const roundHand = (
+  offered: Hands | null,
+  hand: Hand,
+  kept: Hand | null = null,
+): { hand: Hand; kept: Hand | null } => {
+  if (offered === null) return { hand: kept ?? hand, kept: null };
+  let next = hand;
+  if (!mayUse(offered, hand))
+    next =
+      offered === "none" ? "empty" : offered === "all" ? hand : (offered.find((one) => one !== "empty") ?? "empty");
+  return { hand: next, kept: kept ?? hand };
+};
 export const register = z.record(z.string(), row).parse(table) as Record<Game, Row>;

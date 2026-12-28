@@ -66,7 +66,6 @@ import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
 import { world } from "../core/world";
-import { gameOf } from "../core/state";
 import { armed } from "./armed.ts";
 import { fair, oath } from "./oath";
 import { nothingStolen, refusal } from "./peace.ts";
@@ -268,7 +267,6 @@ export const taking = (
       officer: (p) => law.is(p),
       crew: robbed.crew,
     });
-  let wasBare = false;
   const roams = (): boolean => world.get().game === "none";
   const minded = (): boolean => {
     const { mounties, crime, game } = world.get();
@@ -1900,8 +1898,7 @@ export const taking = (
       const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && pose.stands;
       const { game } = world.get(),
         ready = out && input.layers.every((l) => ROOMS.has(l));
-      gun?.rest(game !== "none", wasBare);
-      wasBare = gameOf(game).hands === "none";
+      gun?.rest(game !== "none", true);
       const house = game === "none" ? (site.house?.() ?? null) : null;
       if (game === "none") {
         gun?.step(dt, ready && (here !== null || roofed) && !law.held(), {

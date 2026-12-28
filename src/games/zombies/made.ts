@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plate, toned, turned } from "../../melee/shapes.ts";
 import { EDGE } from "../../melee/edge.ts";
+import { marker as paintMarker } from "../paintball/kit.ts";
 import type { GunId } from "./guns.ts";
 
 const DULL = 0x565b5e,
@@ -948,6 +949,12 @@ const pulse = (): THREE.BufferGeometry =>
       ),
     ].map((g) => part(g)),
   );
+const marker = (): THREE.BufferGeometry => {
+  const shape = paintMarker(),
+    n = shape.getAttribute("position").count;
+  shape.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
+  return shape;
+};
 const fingergun = (): THREE.BufferGeometry => toned(new THREE.PlaneGeometry(1e-5, 1e-5), DARK);
 export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = {
   revolver,
@@ -956,6 +963,7 @@ export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = {
   seeder,
   edge,
   pulse,
+  marker,
   fingergun,
 };
 export const metal = (): THREE.MeshStandardMaterial =>

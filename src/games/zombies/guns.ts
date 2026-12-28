@@ -38,7 +38,7 @@ const row = z.strictObject({
   wild: z
     .strictObject({ pellets: amount.int().optional(), wide: amount.optional(), through: amount.int().optional() })
     .optional(),
-  soft: z.enum(["stone", "seeds", "air"]).optional(),
+  soft: z.enum(["stone", "seeds", "air", "paint"]).optional(),
   endless: z.boolean().default(false),
   rides: z.boolean().default(false),
   draws: z.strictObject({ far: amount, high: amount, snap: amount, takes: amount, until: amount }).optional(),

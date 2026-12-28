@@ -23,6 +23,7 @@ import { offered, taps } from "../seats/places.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import { gameOf } from "../core/state";
+import { mayUse } from "../games/register";
 import {
   aimed,
   all,
@@ -83,8 +84,8 @@ const here = (s: Slot): boolean =>
   s.hand && !peaceful(s.hand)
     ? false
     : isYoung(chosen().age) && s.hand
-      ? mayHold(chosen().age, s.hand) && gameOf(world.get().game).hands === "all"
-      : !(gameOf(world.get().game).hands === "none" && s.hand && s.hand !== "empty") &&
+      ? mayHold(chosen().age, s.hand) && mayUse(gameOf(world.get().game).hands, s.hand)
+      : (!s.hand || mayUse(gameOf(world.get().game).hands, s.hand)) &&
         (cheat.on ||
           (known(s, world.get().style, world.get().game) &&
             (!s.found || shelf.has(s.id) || (s.set?.fly === "jet" && jet.now !== null && lit(s)))));
@@ -100,7 +101,7 @@ export const missing = (page: number): Slot[] =>
     (s) =>
       unmet(s) &&
       !tooSmall(s) &&
-      gameOf(world.get().game).hands === "all" &&
+      mayUse(gameOf(world.get().game).hands, s.hand ?? "empty") &&
       known(s, world.get().style, world.get().game),
   );
 export const numberOf = (quick: readonly string[], s: Slot): number => {
