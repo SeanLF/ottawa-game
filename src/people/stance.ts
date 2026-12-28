@@ -49,7 +49,6 @@ export const facing = ([yaw, nod, roll]: Triple): Quaternion =>
     .multiply(new Quaternion().setFromAxisAngle(Z, roll * RAD));
 export const wrap = (u: number): number => u - Math.floor(u);
 export const ease = (a: number, b: number, u: number): number => MathUtils.smoothstep(u, a, b);
-export const mix = MathUtils.lerp;
 export const flat = (x: number, z: number, tip = 0, out = 0): Foot => ({
   at: [x, 0, z],
   tip,
