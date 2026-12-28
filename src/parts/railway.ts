@@ -1,6 +1,7 @@
-// @ts-nocheck
 import { penOf } from "./bands.ts";
+import type { Pen, Point } from "./classic.ts";
 import { letters } from "./extras.ts";
+import type { sheet } from "./sheet.ts";
 import place from "./railway.json" with { type: "json" };
 import { word } from "./word.ts";
 
@@ -27,18 +28,27 @@ const BLACK = [0.03, 0.033, 0.037],
   STRIPE = [0.62, 0.42, 0.05],
   DARK = [0.02, 0.026, 0.03],
   BAND = [2.75, 3.95];
-const onGround = ([e, n]) => [mx + C * e - S * n, my + S * e + C * n];
-const p = (e, n, z) => [...onGround([e, n]), z],
-  way = (e, n) => [C * e - S * n, S * e + C * n, 0],
+const onGround = ([e, n]: Point): Point => [mx + C * e - S * n, my + S * e + C * n];
+const p = (e: number, n: number, z: number): Point => [...onGround([e, n]), z],
+  way = (e: number, n: number): Point => [C * e - S * n, S * e + C * n, 0],
   EAST = way(1, 0),
   NORTH = way(0, 1),
   UP = [0, 0, 1],
-  range = (n) => Array.from({ length: n }, (_, k) => k);
-const block = (d, [e0, e1], [n0, n1], [z0, z1], look, tone, top = [look, tone], under = null) => {
+  range = (n: number) => Array.from({ length: n }, (_, k) => k);
+const block = (
+  d: Pen,
+  [e0, e1]: number[],
+  [n0, n1]: number[],
+  [z0, z1]: number[],
+  look: string | number,
+  tone: number[] | undefined,
+  top: [string | number, number[] | undefined] = [look, tone],
+  under: [string | number, number[] | undefined] | null = null,
+) => {
   const w = e1 - e0,
     l = n1 - n0,
     h = z1 - z0,
-    side = (q, n, long) =>
+    side = (q: Point[], n: Point, long: number) =>
       d.face(q, n, look, tone, [
         [0, z0, long, z1],
         [long, z0, long, z1],
@@ -58,17 +68,22 @@ const block = (d, [e0, e1], [n0, n1], [z0, z1], look, tone, top = [look, tone], 
   d.face([p(e0, n0, z1), p(e1, n0, z1), p(e1, n1, z1), p(e0, n1, z1)], UP, ...top, flat);
   if (under && h) d.face([p(e0, n1, z0), p(e1, n1, z0), p(e1, n0, z0), p(e0, n0, z0)], [0, 0, -1], ...under, flat);
 };
-const truss = (s, [e0, n0], [e1, n1], many, thick) => {
-  const at = (k, z) => p(e0 + ((e1 - e0) * k) / many, n0 + ((n1 - n0) * k) / many, z),
+const truss = (s: ReturnType<typeof sheet>, [e0, n0]: Point, [e1, n1]: Point, many: number, thick: number) => {
+  const at = (k: number, z: number): Point => p(e0 + ((e1 - e0) * k) / many, n0 + ((n1 - n0) * k) / many, z),
     top = roof.deck - 0.15,
     low = roof.low + thick / 2,
-    bar = (u, v, w) => s.bar(u, v, w, "plaster", UP, w, BLACK);
+    bar = (u: Point, v: Point, w: number) => s.bar(u, v, w, "plaster", UP, w, BLACK);
   bar(at(0, low), at(many, low), thick);
   bar(at(0, top), at(many, top), thick * 0.8);
   for (const k of range(many + 1)) bar(at(k, low), at(k, top), thick * 0.55);
   for (const k of range(many)) bar(at(k, k % 2 ? top : low), at(k + 1, k % 2 ? low : top), thick * 0.55);
 };
-const canopy = (s, d, { from, to, at, wide, high }, fine) => {
+const canopy = (
+  s: ReturnType<typeof sheet>,
+  d: Pen,
+  { from, to, at, wide, high }: { from: number; to: number; at: number; wide: number; high: number },
+  fine: boolean,
+) => {
   block(
     d,
     [from, to],
@@ -99,7 +114,7 @@ const canopy = (s, d, { from, to, at, wide, high }, fine) => {
     }
   }
 };
-const cars = (s, d, fine) => {
+const cars = (s: ReturnType<typeof sheet>, d: Pen, fine: boolean) => {
   const { at, from, cars: many, long, gap } = train,
     half = 1.52;
   for (const k of range(many + 1)) {
@@ -153,7 +168,7 @@ const cars = (s, d, fine) => {
     block(d, [e0 + 1.5, e1 - 1.5], [at - 1.2, at + 1.2], [-0.35, 0.55], "plaster", DARK);
     for (const m of [-1, 1]) {
       const n = at + m * (half + 0.012),
-        strip = (x0, x1, z0, z1, look, tone) => {
+        strip = (x0: number, x1: number, z0: number, z1: number, look: string | number, tone: number[] | undefined) => {
           const q = [p(x0, n, z0), p(x1, n, z0), p(x1, n, z1), p(x0, n, z1)];
           d.face(m < 0 ? q : q.reverse(), way(0, m), look, tone);
         };
@@ -198,7 +213,7 @@ const cars = (s, d, fine) => {
       );
   }
 };
-export const railway = (s, _x, _y, fine) => {
+export const railway = (s: ReturnType<typeof sheet>, _x: number, _y: number, fine: boolean) => {
   const d = penOf(s),
     { half, north, south, deck, top } = roof;
   block(d, [-half, half], [south, north], [deck, top], "plaster", BLACK, ["flat", ROOF], ["plaster", PANEL]);
@@ -212,7 +227,7 @@ export const railway = (s, _x, _y, fine) => {
       RAW,
       ["flat", ROOF],
     );
-  const glazed = (e0, n0, e1, n1, z0, z1) => {
+  const glazed = (e0: number, n0: number, e1: number, n1: number, z0: number, z1: number) => {
     const long = Math.hypot(e1 - e0, n1 - n0),
       n = way((n1 - n0) / long, (e0 - e1) / long);
     d.face([p(e0, n0, z0), p(e1, n1, z0), p(e1, n1, z1), p(e0, n0, z1)], n, "curtain:7", undefined, [
@@ -250,10 +265,11 @@ export const railway = (s, _x, _y, fine) => {
       const e = -half + (2 * half * k) / (fine ? 20 : 5);
       s.bar(p(e, n + out * 0.06, BAND[1]), p(e, n + out * 0.06, deck), 0.12, "plaster", EAST, 0.12, BLACK);
     }
-    for (const [text, e] of [
+    const names: [string, number][] = [
       ["OTTAWA STATION", 11.5],
       ["GARE D'OTTAWA", -11.5],
-    ]) {
+    ];
+    for (const [text, e] of names) {
       const [x, y] = onGround([out * e, n + out * 0.16]);
       letters(
         s,
@@ -264,7 +280,7 @@ export const railway = (s, _x, _y, fine) => {
     }
   }
   for (const [e, n] of pillars) {
-    const ring = (w, z) =>
+    const ring = (w: number, z: number): Point[] =>
         [
           [-w, -w],
           [w, -w],
@@ -310,7 +326,7 @@ export const railway = (s, _x, _y, fine) => {
 export const RAILWAY_WALLS = (() => {
   const { from, to, north, south } = wings,
     { half: h, deep } = doors,
-    notch = (e, n, m) => [
+    notch = (e: number, n: number, m: number): Point[] => [
       [e + m * h, n],
       [e + m * h, n - m * deep],
       [e - m * h, n - m * deep],
