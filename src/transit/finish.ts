@@ -1,17 +1,10 @@
 import {
   attribute,
-  cameraPosition,
-  cameraProjectionMatrix,
   float,
-  Fn,
   If,
-  mat3,
   mix,
-  modelWorldMatrixInverse,
   normalGeometry,
   positionGeometry,
-  positionView,
-  referenceAttribute,
   screenCoordinate,
   smoothstep,
   step,
@@ -28,7 +21,6 @@ import type { Node } from "three/webgpu";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { aboutX, aboutY } from "../traffic/gear.ts";
-import { cabin, toss } from "./cabin-view.ts";
 import { livery } from "./livery.ts";
 
 type V3 = Node<"vec3">;
@@ -36,6 +28,12 @@ type V4 = Node<"vec4">;
 type F = Node<"float">;
 export const leaf = { value: 0 };
 const lowerRoof = uniform(0).onRenderUpdate(() => leaf.value);
+const toss = (p: Node<"vec2">): F => {
+  const q = p.xyx.mul(0.1031).fract();
+  const extra = q.dot(q.yzx.add(33.33)),
+    v = q.add(extra);
+  return v.x.add(v.y).mul(v.z).fract();
+};
 const tagged = (kind: F, mark: number) => step(kind.sub(mark / 255).abs(), 0.03);
 const oldPaint = (c: V3, p: V3) => {
   const trim = c.r.greaterThan(0.3).and(c.g.lessThan(0.1)),
@@ -120,28 +118,10 @@ const headlights = (kind: F, lamp: V4, x: F): V3 => {
   return rear.add(front).add(signal);
 };
 
-const seenThrough = (room: ReturnType<typeof cabin>, at: V3, eye: V3, self: Node<"vec2">, glass: Node<"vec2">) =>
-  Fn(() => {
-    const inside = vec4(0).toVar();
-    If(glass.x.greaterThan(0.5), () => {
-      const lit = now.night
-          .mul(1.6)
-          .clamp(0, 1)
-          .max(mix(float(0.12), float(0.35), glass.y)),
-        ray = at.sub(eye),
-        view = room(at, ray.normalize(), lit, self).toVar();
-      inside.assign(vec4(view.rgb.mul(mix(float(0.62), float(1), glass.y)), view.w.div(ray.length().max(0.001))));
-    });
-    return inside;
-  })();
 export const dress = (
   { map, cells, dots }: { map: Texture; cells: Vector2; dots: readonly [number, number] },
   span: readonly [number, number],
-  bounds: readonly [number, number],
-  entries: readonly [number, number],
 ): Surface => {
-  const nose = span[0] < 5,
-    room = cabin(vec2(...bounds), vec2(...entries), nose);
   return new Surface(
     "transit coachwork",
     () => {
@@ -152,16 +132,6 @@ export const dress = (
         ink = varying(attribute<"vec4">("color", "vec4")),
         kind = ink.a,
         at = varyingProperty("vec3", "coachAt"),
-        matrix = referenceAttribute("instanceMatrix", "mat4") as unknown as Node<"mat4">,
-        viewer = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz,
-        eye = varying(
-          vec4(
-            mat3(matrix)
-              .transpose()
-              .mul(viewer.sub(matrix.mul(vec4(0, 0, 0, 1)).xyz)),
-            riders.x,
-          ),
-        ),
         sign = varying(vec4(part.yzw, riders.y)),
         glass = tagged(kind, 64),
         inner = tagged(kind, 80),
@@ -186,17 +156,14 @@ export const dress = (
           body,
         ),
         letters = blind(map, cells, dots, sign.xyz, lamp.y).mul(board),
-        lamps = headlights(kind, lamp, at.x),
-        interior = seenThrough(room, at, eye.xyz, vec2(eye.w, sign.w), vec2(window, inner)).toVar(),
-        clip = cameraProjectionMatrix.mul(vec4(0, 0, positionView.z.mul(interior.w.add(1)), 1));
+        lamps = headlights(kind, lamp, at.x);
       return {
         look: "coachwork",
         tone: ink.rgb,
         pixel: mix(mix(skin, vec3(0.012), window), vec3(0.006), board),
         rough: mix(mix(mix(float(0.62), float(0.32), body), float(0.35), board), float(0.05), glass),
         shine: body.max(glass),
-        glow: interior.rgb.add(letters).add(lamps),
-        depth: clip.z.div(clip.w).clamp(0, 1),
+        glow: letters.add(lamps),
         hole: step(toss(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
         shape: () => {
           const posed = shell(part, own, positionGeometry, normalGeometry);

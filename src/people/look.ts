@@ -1,5 +1,10 @@
 import type { GunId } from "../games/zombies/guns.ts";
-import * as THREE from "three";
+import { PMREMGenerator, WebGLRenderer } from "three";
+import * as THREE from "three/webgpu";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { surfaced } from "../gpu/surfaces.ts";
+import { frameOf, standIn } from "../gpu/standin.ts";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -19,25 +24,57 @@ import { type DogAct, dogs } from "./dogs";
 import { COLOURS } from "./habits";
 import { start } from "./motion";
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.NeutralToneMapping;
-document.body.append(renderer.domElement);
-lifts(renderer);
+const legacy = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }),
+  nodes = new THREE.WebGPURenderer({ antialias: true }),
+  looks = new WeakMap<Surface, THREE.NodeMaterial>(),
+  noise = new THREE.DataTexture();
+let renderer: WebGLRenderer | THREE.WebGPURenderer = legacy;
+nodes.setRenderObjectFunction((object, scene, camera, geometry, material, ...rest) => {
+  let node: THREE.Material = material;
+  if (material instanceof Surface) {
+    const saved = looks.get(material) ?? surfaced({ noise, land: null, night: now.night }, material).made;
+    looks.set(material, saved);
+    node = saved;
+  }
+  nodes.renderObject(object, scene, camera, geometry, node, ...rest);
+});
+const render = (scene: THREE.Scene, camera: THREE.Camera) => {
+  now.time.value = uni.uT.value;
+  now.night.value = uni.uNight.value;
+  now.snow.value = uni.uSeason.value.x;
+  renderer.render(scene, camera);
+};
+for (const view of [legacy, nodes]) {
+  view.setSize(innerWidth, innerHeight);
+  view.toneMapping = THREE.NeutralToneMapping;
+  document.body.append(view.domElement);
+}
+nodes.domElement.hidden = true;
+lifts(legacy);
 setInterval(() => {
   drain(24, 1e9);
 }, 16);
-const air = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture,
+const air = new PMREMGenerator(legacy).fromScene(new RoomEnvironment(), 0.04).texture,
   loader = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .setDRACOLoader(new DRACOLoader().setDecoderPath("/draco/"));
-const stage = () => {
+let sky: THREE.Texture | undefined;
+const lightNodes = async () => {
+  await nodes.init();
+  sky ??= new THREE.PMREMGenerator(nodes).fromScene(new RoomEnvironment(), 0.04).texture;
+};
+const calls = () => (renderer === nodes ? frameOf(nodes.info).calls : legacy.info.render.calls);
+const stage = (live = false) => {
+  renderer = live ? nodes : legacy;
+  nodes.domElement.hidden = !live;
+  legacy.domElement.hidden = live;
+  lifts(live ? standIn(nodes) : legacy);
   const scene = new THREE.Scene(),
     lamp = new THREE.DirectionalLight(0xffeed8, 1.8);
   scene.background = new THREE.Color(0xcfd3d6);
   renderer.setScissorTest(false);
   renderer.clear();
-  scene.environment = air;
+  scene.environment = live ? (sky ?? null) : air;
   scene.environmentIntensity = 0.7;
   lamp.position.set(3, 8, 5);
   scene.add(lamp);
@@ -68,7 +105,7 @@ const sheet = (shots: Shot[], across: number) => {
     const at = [(k % across) * w, innerHeight - (Math.floor(k / across) + 1) * h, w, h] as const;
     renderer.setViewport(...at);
     renderer.setScissor(...at);
-    renderer.render(scene, camera);
+    render(scene, camera);
     scene.remove(model);
     told.push(`${k} ${box.min.toArray().map((v) => v.toFixed(2))} .. ${box.max.toArray().map((v) => v.toFixed(2))}`);
   });
@@ -128,8 +165,9 @@ const riding = async (
   lift = 0,
   month = 7,
 ) => {
+  await lightNodes();
   world.set({ month, now: false });
-  const scene = stage(),
+  const scene = stage(true),
     crowd = await riders(scene),
     list = (
       await Promise.all(
@@ -205,9 +243,9 @@ const riding = async (
     camera.lookAt(k * 6, high, 0.05);
     renderer.setViewport(...at);
     renderer.setScissor(...at);
-    renderer.render(scene, camera);
+    render(scene, camera);
   });
-  return [`${renderer.info.render.calls} calls`];
+  return [`${calls()} calls`];
 };
 const folk = async (
   who: number[],
@@ -223,9 +261,10 @@ const folk = async (
   ill = 0,
 ) => {
   world.set({ month, now: false });
-  const scene = stage(),
-    { all: list, begin, put, learn } = await company(scene);
-  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3)
+  await lightNodes();
+  const scene = stage(true),
+    { all: list, begin, put, learn, there } = await company(scene);
+  while (!list.every((_, k) => there(k)))
     await new Promise((r) => {
       setTimeout(r, 100);
     });
@@ -260,7 +299,7 @@ const folk = async (
     camera.lookAt(q * 6, high, 0);
     renderer.setViewport(...spot);
     renderer.setScissor(...spot);
-    renderer.render(scene, camera);
+    render(scene, camera);
   });
   return who.map((k) => `${k} ${list[k].id}`);
 };
@@ -319,8 +358,8 @@ const bus = async (
     camera.lookAt(...to);
     renderer.setViewport(...at);
     renderer.setScissor(...at);
-    renderer.render(scene, camera);
-    told.push(`${renderer.info.render.calls} calls ${renderer.info.render.triangles} tris`);
+    render(scene, camera);
+    told.push(`${calls()} calls ${renderer.info.render.triangles} tris`);
   });
   uni.uNight.value = 0;
   return told;
@@ -341,7 +380,7 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
       12,
     ),
     camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 400),
-    gl = renderer.getContext(),
+    gl = legacy.getContext(),
     px = new Uint8Array(4);
   while (!scene.children.some((o) => o instanceof THREE.BatchedMesh))
     await new Promise((r) => {
@@ -378,9 +417,9 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
       own.end();
       const script = performance.now() - t;
       renderer.info.reset();
-      renderer.render(scene, camera);
+      render(scene, camera);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      return [script, performance.now() - t - script, renderer.info.render.calls, renderer.info.render.triangles];
+      return [script, performance.now() - t - script, calls(), renderer.info.render.triangles];
     },
     runs = { real: [] as number[][], painted: [] as number[][] };
   for (let k = 0; k < 90; k += 1) {
@@ -405,7 +444,8 @@ const crowd = async (
   let past = -1;
   world.set({ month, hour, now: false });
   Object.assign(me, { x: 0, y: -wide / 2, look: Math.PI / 2, lift: 4, dream: false });
-  const scene = stage(),
+  await lightNodes();
+  const scene = stage(true),
     rows = [-1.5, 1.5].flatMap((q) =>
       [-6, 0, 6].map((d, k) => [
         0,
@@ -422,7 +462,7 @@ const crowd = async (
       new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: 0xa8adb0, roughness: 0.95 }),
     ),
-    { all: list } = await company(scene),
+    { all: list, there } = await company(scene),
     town = await walkers(
       scene,
       {
@@ -440,7 +480,7 @@ const crowd = async (
     );
   floor.receiveShadow = true;
   scene.add(floor);
-  while (scene.children.filter((o) => o instanceof THREE.InstancedMesh).length < list.length * 3 + 18)
+  while (!list.every((_, k) => there(k)))
     await new Promise((r) => {
       setTimeout(r, 100);
     });
@@ -484,7 +524,7 @@ const crowd = async (
     camera.lookAt(...to);
     renderer.setViewport(...at);
     renderer.setScissor(...at);
-    renderer.render(scene, camera);
+    render(scene, camera);
   });
   const count: Record<string, number> = {};
   for (const p of town.people) {
@@ -494,7 +534,7 @@ const crowd = async (
   return [
     JSON.stringify(tally),
     JSON.stringify(count),
-    `${town.people.length} people, ${renderer.info.render.calls} calls, ${renderer.info.render.triangles} tris`,
+    `${town.people.length} people, ${calls()} calls, ${renderer.info.render.triangles} tris`,
   ];
 };
 const mine = async (
@@ -502,6 +542,7 @@ const mine = async (
   turns: [turn: number, high: number, far: number][],
   across: number,
 ) => {
+  await lightNodes();
   const { id, bones, frames, acts, board } = await fetch("/models/folk/me.json").then(
       (r) =>
         r.json() as Promise<{
@@ -516,8 +557,8 @@ const mine = async (
     shots = cast.flatMap((c) => turns.map((t) => [...c, ...t] as const)),
     w = innerWidth / across,
     h = innerHeight / Math.ceil(shots.length / across),
-    body = await figure(id, bones, frames, { value: 0 }),
-    scene = stage();
+    scene = stage(true),
+    body = await figure(id, bones, frames, { value: 0 });
   scene.add(body.whole);
   renderer.setScissorTest(true);
   for (const [k, [month, act, at, turn, high, far]] of shots.entries()) {
@@ -534,7 +575,7 @@ const mine = async (
     camera.lookAt(0, high, 0);
     renderer.setViewport(...box);
     renderer.setScissor(...box);
-    renderer.render(scene, camera);
+    render(scene, camera);
     told.push(`${month} ${act} ${renderer.info.render.triangles} tris`);
   }
   return told;
@@ -542,7 +583,8 @@ const mine = async (
 const plague = async (seconds: number, every: number, busy = 90, player = true, more: Record<string, number> = {}) => {
   world.set({ month: 7, hour: 13, now: false });
   Object.assign(me, { x: 0, y: 0, look: Math.PI / 2, lift: 0, dream: false });
-  const scene = stage(),
+  await lightNodes();
+  const scene = stage(true),
     CELL = 60,
     at = [-3, -2, -1, 0, 1, 2, 3],
     node = (i: number, j: number) => (i + 3) * 7 + j + 3,
@@ -635,7 +677,8 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
 };
 const hounds = async (acts: DogAct[], ill = 0, back = 4.2) => {
   Object.assign(me, { x: 0, y: 0, look: Math.PI / 2, lift: 0 });
-  const scene = stage(),
+  await lightNodes();
+  const scene = stage(true),
     pack = await dogs(scene),
     camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.05, 200),
     floor = new THREE.Mesh(
@@ -663,15 +706,16 @@ const hounds = async (acts: DogAct[], ill = 0, back = 4.2) => {
   camera.position.set(0, 1.5, back - 4.4 + 0.6);
   camera.lookAt(0, 0.35, -3.6);
   camera.updateMatrixWorld();
-  renderer.render(scene, camera);
-  return [`${renderer.info.render.triangles} triangles, ${renderer.info.render.calls} calls`];
+  render(scene, camera);
+  return [`${renderer.info.render.triangles} triangles, ${calls()} calls`];
 };
 const held = async (
   id: GunId,
   shots: [aim: number, kick: number, load: number, view: "eyes" | "beside" | "back" | "hands", row?: number][],
   across: number,
 ) => {
-  const scene = stage(),
+  await lightNodes();
+  const scene = stage(true),
     { weapon } = await import("../games/zombies/weapon"),
     own = await weapon(scene, id),
     floor = new THREE.Mesh(
@@ -705,11 +749,11 @@ const held = async (
     own.glow(first ? eye : camera, 0.02);
     renderer.setViewport(...at);
     renderer.setScissor(...at);
-    renderer.render(scene, camera);
+    render(scene, camera);
     own.glow(eye, 1);
   });
   own.stow();
-  return [`${renderer.info.render.calls} calls`];
+  return [`${calls()} calls`];
 };
 Object.assign(window, { looks: { raw, painted, riding, folk, bus, fleet, crowd, mine, plague, held, hounds } });
 document.body.dataset.ready = "1";

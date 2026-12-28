@@ -106,5 +106,6 @@ export const puts = (u: FineUniforms, f: Fine, from = 0): void => {
   u.uGoes.value = f.goes;
   u.uSpan.value = f.spans;
   u.uFrom.value = from;
-  u.uBalls.value = f.balls;
+  u.uBalls.value[0].copy(f.balls[0]);
+  u.uBalls.value[1].copy(f.balls[1]);
 };

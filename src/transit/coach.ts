@@ -83,10 +83,7 @@ export const coach = async (
     [near, far] = await Promise.all(
       ["near", "far"].map((t) => shapeOf(loader, `/models/rides/${section.id}-${t}.glb`)),
     );
-  const body = dress({ map, cells, dots: DOTS }, [ahead, long], section.room, [
-    section.doors[0],
-    section.doors[1] ?? section.doors[0],
-  ]);
+  const body = dress({ map, cells, dots: DOTS }, [ahead, long]);
   const many = (g: THREE.BufferGeometry) => {
       const shape = g.clone(),
         mesh = moves(new THREE.InstancedMesh(shape, body, most)),

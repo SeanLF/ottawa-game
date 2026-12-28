@@ -1,3 +1,9 @@
+import type { Node } from "three/webgpu";
+import { texture, uniform, uniformArray } from "three/tsl";
+import { bonesIn } from "../draw/blocks/pose.ts";
+import { features } from "../people/expression.ts";
+import { personSurface } from "../people/person-surface.ts";
+import { closed, playerPose, tucked } from "./figure-pose.ts";
 import { moves } from "../draw/blocks/moves.ts";
 import { bytesOf } from "../packed/binary";
 import { dressed as feasted } from "../you/feast.ts";
@@ -6,25 +12,8 @@ import { sunWay, uni } from "../core/core";
 import { MINE } from "../people/mine";
 import { crowdDay } from "../events/mass/areas";
 import { RED } from "../events/guests";
-import {
-  BARE,
-  captain,
-  chillOf,
-  clad,
-  coated,
-  CUTS,
-  FITTED,
-  olden,
-  oldWear,
-  rimOf,
-  sewn,
-  tailored,
-  tee,
-  wearOf,
-  WORN,
-} from "../people/clothes";
+import { BARE, captain, chillOf, coated, CUTS, olden, oldWear, rimOf, tee, wearOf, WORN } from "../people/clothes";
 import { puts } from "../people/fine.ts";
-import { moved } from "../people/fine.glsl.ts";
 import { type Met, type Mood, moodOf } from "../people/mood.ts";
 import { past } from "../core/past";
 import { kit } from "../shops/kit.ts";
@@ -32,7 +21,7 @@ import { type Suit, suited } from "../shops/rules.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import { type Build, buildFor } from "../you/fitted.ts";
-import { faced, type Head, headOf, leaves, lends } from "../people/heads.ts";
+import { headOf, leaves, lends } from "../people/heads.ts";
 import { type Look, library, lookOf } from "../you/look.ts";
 import { chosen, chosenKey } from "../you/who";
 import { hold } from "./hold";
@@ -40,35 +29,6 @@ import type { Jumped } from "./jumper.ts";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 export { MINE };
-const skin = `
-attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform vec3 uOne; uniform vec3 uTwo; uniform float uMix;
-mat4 boneAt(float b, float row) { ivec2 o = ivec2(int(b + 0.5) * 3, int(row + 0.5)); return transpose(mat4(texelFetch(uBones, o, 0), texelFetch(uBones, o + ivec2(1, 0), 0), texelFetch(uBones, o + ivec2(2, 0), 0), vec4(0.0, 0.0, 0.0, 1.0))); }
-mat4 poseAt(float row) { return boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; }
-mat4 actAt(vec3 a) { float i = floor(a.z); return poseAt(a.x + mod(i, a.y)) * (1.0 - a.z + i) + poseAt(a.x + mod(i + 1.0, a.y)) * (a.z - i); }
-mat4 posed() { return actAt(uOne) * (1.0 - uMix) + actAt(uTwo) * uMix; }
-uniform vec3 uTall; uniform float uShod; uniform vec2 uFists; uniform vec2 uUp; uniform float uPoint; uniform vec2 uThumb; uniform vec2 uGust; uniform vec3 uHands[6]; uniform vec3 uThumbs[6];
-vec3 spun(vec3 v, vec3 e, float a) { return v * cos(a) + cross(e, v) * sin(a) + e * dot(e, v) * (1.0 - cos(a)); }
-vec3 closed(vec3 p, inout vec3 n) {
-  int k = p.x > 0.0 ? 0 : 3; float much = p.x > 0.0 ? uFists.x : uFists.y, lifts = p.x > 0.0 ? uThumb.x : uThumb.y;
-  if (abs(lifts) > 0.02) {
-    vec3 from = p - uThumbs[k], w = uThumbs[k + 1], e = uThumbs[k + 2]; float out1 = dot(from, w);
-    if (out1 > 0.0 && out1 < 0.1 && length(from - w * out1) < 0.03) { float a = lifts * smoothstep(0.0, 0.015, out1); n = spun(n, e, a); return uThumbs[k] + spun(from, e, a); }
-  }
-  if (much < 0.02) return p;
-  vec3 at = uHands[k], f = uHands[k + 1], h = uHands[k + 2], d = p - at; float far = dot(d, f), up = dot(d, h);
-  if (abs(dot(d, cross(f, h)) - (p.x > 0.0 ? 0.0 : uPoint)) < 0.0105) much *= 1.0 - (p.x > 0.0 ? uUp.x : uUp.y);
-  if (much < 0.02) return p;
-  if (far <= 0.0 || up > 0.03 || length(d) > 0.14) return p;
-  float big = 0.021 / much, t = far / big, nf = dot(n, f), nh = dot(n, h);
-  n += f * (nf * cos(t) - nh * sin(t) - nf) + h * (nf * sin(t) + nh * cos(t) - nh);
-  return at + d - f * far - h * up + h * big + (f * sin(t) - h * cos(t)) * (big - up);
-}
-vec3 tucked(vec3 p) { float much = uShod * (1.0 - smoothstep(0.235, 0.33, p.y)); vec2 leg = vec2(sign(p.x) * 0.117, -0.018); return vec3(leg.x + (p.x - leg.x) * (1.0 - 0.62 * much), mix(p.y, max(p.y, 0.05), much), leg.y + (p.z - leg.y) * (1.0 - 0.62 * much)); }
-vec3 beaten(vec3 p, vec3 rest, vec3 n, bool curls) {
-  float y = rest.y / uSkull.y, shirt = smoothstep(0.5, 0.56, y) * (1.0 - smoothstep(0.76, 0.86, y)) * (1.0 - smoothstep(0.2, 0.28, abs(rest.x))), legs = smoothstep(0.04, 0.1, y) * (1.0 - smoothstep(0.4, 0.5, y));
-  float wave = 0.6 * sin(rest.y * 34.0 - uGust.y + rest.x * 19.0) + 0.4 * sin(rest.y * 67.0 + rest.z * 41.0 - uGust.y * 1.7);
-  return p + n * wave * uGust.x * (0.013 * shirt * (1.6 - smoothstep(0.52, 0.7, y)) + 0.007 * legs + (curls ? 0.008 : 0.0));
-}`;
 export const dark = () =>
   new THREE.ShadowMaterial({
     color: 0x0b1420,
@@ -89,38 +49,18 @@ export const dress = <M extends THREE.Material>(
   material: M,
   flat: boolean,
   more: Record<string, THREE.IUniform>,
-  posed: boolean,
-  head: Head | null = null,
-  fine = false,
+  _posed: boolean,
 ): M => {
-  if (fine) material.defines = { ...material.defines, FINE: "" };
-  const cut = more.uCut as THREE.IUniform<number> | undefined;
-  material.customProgramCacheKey = () =>
-    `self${flat}${posed}${head !== null}${fine}${cut && !flat ? sewn(cut.value) : ""}`;
+  material.customProgramCacheKey = () => `self${flat}falsefalsefalse`;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>\nuniform vec3 uSun; uniform float uFloor;${posed ? `uniform float uCut;\n${moved("uniform")}\n${FITTED.replace("attribute vec4 wear", "uniform vec4 wear")}\n${skin}` : ""}`,
-      )
-      .replace(
-        "#include <begin_vertex>",
-        `vec3 transformed = ${posed ? "uTall * beaten((pose * vec4(fitted(tucked(shut)), 1.0)).xyz, position, objectNormal, hair())" : "position"};${flat ? laid : ""}`,
-      );
-    if (posed)
-      s.vertexShader = s.vertexShader.replace(
-        "#include <beginnormal_vertex>",
-        "vec3 atRest = position, plain = normal; goes(atRest, plain); vec3 shut = closed(atRest, plain); mat4 pose = posed(); vec3 objectNormal = mat3(pose) * normal;",
-      );
-    if (posed) {
-      clad(s, flat);
-      s.vertexShader = s.vertexShader.replace("combed(normal)", "combed(plain)");
-      if (head) faced(s, head);
+    if (flat) {
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nuniform vec3 uSun; uniform float uFloor;")
+        .replace("#include <begin_vertex>", `vec3 transformed = position;${laid}`);
+      s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
     }
-    if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-    else if (cut) tailored(s, cut.value, material);
   };
   return material;
 };
@@ -147,7 +87,7 @@ export const figure = async (
   id: string,
   bones: number,
   frames: number,
-  floor: THREE.IUniform<number>,
+  _floor: THREE.IUniform<number>,
   poses: string | Uint16Array = id,
   helmeted = false,
   free = false,
@@ -173,48 +113,37 @@ export const figure = async (
     mixed = new Float32Array(wide),
     before = new THREE.Vector2(),
     feel = {
-      uShod: {
-        value: 0,
-      },
-      uFists: { value: new THREE.Vector2() },
-      uUp: {
-        value: new THREE.Vector2(),
-      },
-      uPoint: { value: 0 },
-      uThumb: { value: new THREE.Vector2() },
+      uShod: uniform(0),
+      uFists: uniform(new THREE.Vector2()),
+      uUp: uniform(new THREE.Vector2()),
+      uPoint: uniform(0),
+      uThumb: uniform(new THREE.Vector2()),
       uThumbs: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
-      uGust: { value: new THREE.Vector2() },
+      uGust: uniform(new THREE.Vector2()),
       uHands: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
     },
-    hands = { uHands: { value: feel.uHands.value }, uThumbs: { value: feel.uThumbs.value } },
-    skull = new THREE.Vector3(),
+    hands = uniformArray(feel.uHands.value, "vec3"),
+    tips = uniformArray(feel.uThumbs.value, "vec3"),
+    skull = uniform(new THREE.Vector3()),
     size = new THREE.Vector3(),
     crown = new THREE.Vector3(),
     twelve = new Float64Array(12),
     rows = new THREE.DataTexture(cells, bones * 3, live ? frames : frames + 1, THREE.RGBAFormat, THREE.HalfFloatType),
-    one = { value: new THREE.Vector3(0, 1, 0) },
-    two = { value: new THREE.Vector3(0, 1, 0) },
-    mix = { value: 0 },
-    more = {
-      ...feel,
-      ...hands,
-      uTall: { value: new THREE.Vector3(1, 1, 1) },
-      uBones: { value: rows },
-      uOne: one,
-      uTwo: two,
-      uMix: mix,
-      uFloor: floor,
-      wear: { value: new THREE.Vector4() },
-      uSkull: { value: skull },
-      uCut: { value: CUTS.indexOf(body.row.cut as (typeof CUTS)[number]) },
-    },
+    tableNode = bonesIn(rows),
+    one = uniform(new THREE.Vector3(0, 1, 0)),
+    two = uniform(new THREE.Vector3(0, 1, 0)),
+    mix = uniform(0),
+    height = uniform(new THREE.Vector3(1, 1, 1)),
+    wear = uniform(new THREE.Vector4()),
+    cut = uniform(CUTS.indexOf(body.row.cut as (typeof CUTS)[number])),
+    map = texture(body.map),
     cutOf = (name: string): number => CUTS.indexOf(name as (typeof CUTS)[number]);
   let drawn = cells,
     palms = feel.uHands.value,
     thumbs = feel.uThumbs.value,
     asked = first;
   let build: Build | null = null;
-  const tall = more.uTall.value,
+  const tall = height.value,
     tell = (first: number, count: number, holds: boolean): void => {
       if (build) build.rewrite(cells, drawn, first, count, holds);
       rows.needsUpdate = true;
@@ -229,12 +158,12 @@ export const figure = async (
     tall.set(body.slim, 1, body.slim).multiplyScalar(sized === "here" ? body.tall : 1);
     drawn = build ? (drawn === cells ? new Uint16Array(cells.length) : drawn) : cells;
     rows.image.data = drawn;
-    skull.set(...body.skull);
+    skull.value.set(...body.skull);
     size.fromArray(body.size);
-    crown.copy(skull);
+    crown.copy(skull.value);
     if (build) crown.applyMatrix4(back.copy(build.shiftOf(HEAD)).invert());
-    hands.uHands.value = build?.handsOf(palms) ?? palms;
-    hands.uThumbs.value = build?.handsOf(thumbs) ?? thumbs;
+    hands.array = build?.handsOf(palms) ?? palms;
+    tips.array = build?.handsOf(thumbs) ?? thumbs;
     tell(0, frames, !free);
   };
   const back = new THREE.Matrix4(),
@@ -246,41 +175,36 @@ export const figure = async (
     };
   fills();
   faces();
-  const skinned = new THREE.Mesh(
-      body.summer,
-      dress(
-        new THREE.MeshStandardMaterial({
-          map: body.map,
-          alphaTest: 0.45,
-          alphaToCoverage: true,
-          roughness: 0.86,
-          side: THREE.DoubleSide,
-        }),
-        false,
-        more,
-        true,
-        head,
-      ),
-    ),
-    shade = new THREE.Mesh(body.summer, dress(dark(), true, more, true)),
+  const adjust = (p: Node<"vec3">, normal: Node<"vec3">) => {
+      const { rest, n } = closed(p, normal, {
+        fists: feel.uFists,
+        up: feel.uUp,
+        point: feel.uPoint,
+        thumb: feel.uThumb,
+        front: (i) => hands.element(i) as unknown as Node<"vec3">,
+        tips: (i) => tips.element(i) as unknown as Node<"vec3">,
+      });
+      return { p: tucked(rest, feel.uShod), n };
+    },
+    form = {
+      map,
+      wear,
+      skull,
+      cut,
+      head,
+      adjust,
+      pose: (p: Node<"vec3">, n: Node<"vec3">, _garb: Node<"float">, _puff: Node<"float">, hair: Node<"bool">) =>
+        playerPose(p, n, { bones: tableNode, one, two, share: mix, tall: height, gust: feel.uGust, skull, hair }),
+    },
+    skinned = moves(new THREE.Mesh(body.summer, personSurface("player", form))),
     whole = new THREE.Group();
-  skinned.receiveShadow = shade.receiveShadow = true;
-  skinned.frustumCulled = shade.frustumCulled = false;
-  moves(skinned);
-  whole.add(skinned, shade);
-  const mien = { mood: { value: new THREE.Vector4() }, mien: { value: new THREE.Vector4() } },
+  skinned.receiveShadow = true;
+  skinned.frustumCulled = false;
+  whole.add(skinned, new THREE.Object3D());
+  const mien = { mood: uniform(new THREE.Vector4()), mien: uniform(new THREE.Vector4()) },
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
-    fine = new THREE.Mesh(
-      new THREE.BufferGeometry(),
-      dress(
-        new THREE.MeshStandardMaterial({ map: body.map, roughness: 0.86, side: THREE.DoubleSide }),
-        false,
-        { ...more, ...mien },
-        true,
-        head,
-        true,
-      ),
-    );
+    detail = features(head.fine, mien.mood, mien.mien),
+    fine = new THREE.Mesh(new THREE.BufferGeometry(), personSurface("player face", { ...form, detail }));
   let pieces = 0,
     met: Met | null = null;
   moves(fine);
@@ -288,12 +212,11 @@ export const figure = async (
   fine.frustumCulled = false;
   const dons = (on: number): void => {
     pieces = on;
-    more.wear.value.w = on + (fine.parent ? BARE : 0);
+    wear.value.w = on + (fine.parent ? BARE : 0);
   };
   const masks = (): void => {
     const his = body;
     fine.removeFromParent();
-    fine.material.map = his.map;
     dons(pieces);
     his.fine?.().then(
       (f) => {
@@ -345,10 +268,9 @@ export const figure = async (
             : bought
               ? suited(wearOf(row, now, MINE.own), bought)
               : wearOf(row, now, MINE.own);
-      const cut = cutOf(party || (own && !own.model) ? row.cut : (own?.cut ?? old?.cut ?? bought?.cut ?? row.cut));
-      if (cut !== more.uCut.value) for (const m of [skinned, fine]) m.material.needsUpdate = true;
-      more.uCut.value = cut;
-      more.wear.value.set(coat, accent, leather, 0);
+      const nextCut = cutOf(party || (own && !own.model) ? row.cut : (own?.cut ?? old?.cut ?? bought?.cut ?? row.cut));
+      cut.value = nextCut;
+      wear.value.set(coat, accent, leather, 0);
       dons(helmeted ? on & ~WORN.hat : on);
       head.fine.uBrow.value.set(
         his.size[0],
@@ -356,7 +278,7 @@ export const figure = async (
         his.size[2],
         own?.hat === "helmet" ? 3 : own?.hat === "bonnet" ? 2 : rimOf(person, own?.model ?? old?.model ?? ""),
       );
-      skinned.geometry = shade.geometry = g;
+      skinned.geometry = g;
     };
     if (party || (own && !own.model)) put(summer);
     else if (own || old || bought || coated(row, now))
@@ -386,7 +308,7 @@ export const figure = async (
         leaves(body.face, head);
         body = look;
         faces();
-        skinned.material.map = body.map;
+        map.value = body.map;
         masks();
         fills();
         cold = -1;
@@ -399,11 +321,11 @@ export const figure = async (
   const closes = (): void => {
     if (feel.uHands.value !== palms) {
       palms = feel.uHands.value;
-      hands.uHands.value = build?.handsOf(palms) ?? palms;
+      hands.array = build?.handsOf(palms) ?? palms;
     }
     if (feel.uThumbs.value !== thumbs) {
       thumbs = feel.uThumbs.value;
-      hands.uThumbs.value = build?.handsOf(thumbs) ?? thumbs;
+      tips.array = build?.handsOf(thumbs) ?? thumbs;
     }
   };
   const joint = (bone: number, m: THREE.Matrix4): THREE.Matrix4 => {

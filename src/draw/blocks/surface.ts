@@ -17,8 +17,9 @@ export interface Placed {
 }
 export interface Parts {
   look: Look;
-  tone: Node<"vec3">;
+  tone?: Node<"vec3">;
   pixel?: Node<"vec3">;
+  normal?: Node<"vec3">;
   rough?: Node<"float">;
   shine?: Node<"float">;
   glow?: Node<"vec3">;
@@ -27,6 +28,7 @@ export interface Parts {
   shape?: () => Placed;
 }
 export class Surface extends THREE.Material {
+  fog = true;
   readonly parts: () => Parts;
   constructor(name: string, parts: () => Parts, sides: THREE.Side = THREE.FrontSide) {
     super();
