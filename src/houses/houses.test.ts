@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { flights, HANG } from "./escape.ts";
 import { along, holes, storeys } from "./front.ts";
 import { init } from "@matthewjacobson/str8";
-import { house, roles, shutBy, signed } from "./house.ts";
+import { house, roles, roofEave, shutBy, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
 import { away, covered, filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
@@ -216,6 +216,32 @@ test("a pitched roof looks up, and its highest line is the top of the house", ()
         assert.ok(solid.up[k + 1] > 0.1, `${form} ${ridge} has a piece that looks down`);
     }
     assert.ok(Math.abs(high - top) < 0.1, `${form} ${ridge} ends at ${high}`);
+  }
+});
+
+test("a pitched roof's eave line meets the wall top and cornice", () => {
+  for (const [low, high, run] of [
+    [82, 85, 6],
+    [80, 83, 1.5],
+    [76, 80, 4.2],
+  ]) {
+    const eave = roofEave(low, high, run);
+    assert.ok(Math.abs(eave + ((high - low) / run) * 0.35 - low) < 1e-9);
+  }
+});
+test("a pitched gable roof has a real thickness under its overhang", () => {
+  for (const [form, ridge] of [
+    ["gable", "across"],
+    ["gable", "along"],
+    ["hip", "across"],
+  ] as const) {
+    const { solid } = ask(row({ roof: { form, ridge, tone: "#883333", tall: 3 } }));
+    let down = 0;
+    for (let k = 0; k < solid.index.length; k += 3) {
+      const t = solid.index[k];
+      if (solid.at[t * 3 + 1] > 70 + 12 && solid.up[t * 3 + 1] < -0.3) down += 1;
+    }
+    assert.ok(down > 0, `${form} ${ridge} has no soffit`);
   }
 });
 test("a bay window stands out over its own storeys only, and every wall of it looks away from the house", () => {

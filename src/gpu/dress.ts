@@ -29,7 +29,7 @@ import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
-import { groundSkin, houseSkins, painted, paneSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
+import { groundSkin, houseSkins, painted, paneSkin, partSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -115,6 +115,7 @@ const MASONRY = [
 const holes = new WeakMap<THREE.Material, F>();
 const makers = (world: World) => {
   const coats = houseSkins(world);
+  let parts: THREE.NodeMaterial | null = null;
   return {
     ground: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
@@ -146,7 +147,10 @@ const makers = (world: World) => {
       const name = key.slice("nordic ".length);
       return coats[(name === "shop glass" ? "shop" : name) as keyof typeof coats] ?? coats.paint;
     },
-    piece: (key: string) => stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
+    piece: (key: string) =>
+      key === "housewall" || key === "partsolid"
+        ? (parts ??= partSkin(world, key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
+        : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
       const sort = four("look").z,
         base = varying(among(sort.floor(), MASONRY)) as unknown as V3,
@@ -317,10 +321,11 @@ const makers = (world: World) => {
     },
     sign: () => {
       const cell = varying(three("cell")),
-        ink = (ofObject.picture("names", cell.xy) as unknown as V4).r.mul(step(0.5, cell.z)),
+        face = step(0.5, cell.z),
+        ink = (ofObject.picture("names", cell.xy) as unknown as V4).r.mul(face),
         shown = mix(varying(three("board")), varying(three("ink")), ink),
-        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55 });
-      m.colorNode = shown;
+        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.25 });
+      m.colorNode = vec4(shown, mix(float(1), ink, face));
       m.emissiveNode = shown.mul(ink).mul(world.night);
       return m;
     },
