@@ -37,11 +37,16 @@ const CELL = 128,
   CELLS = 128,
   WIDE = 32768,
   NEAR = 3072;
-const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+export const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
 });
 const square = (p: V2, half: number): V2 => p.div(2 * half).add(0.5) as unknown as V2;
+export const ownerAt = (cells: Texture, at: V2): V4 =>
+  textureLoad(cells, ivec2(at.div(CELL).floor().mod(CELLS))) as unknown as V4;
+export const goneOf = (owner: V4, close: F): F => varying(owner.r.mul(close)) as unknown as F;
+export const holeOf = (gone: F): F =>
+  step(gone, interleavedGradientNoise(screenCoordinate.xy).mul(0.998).add(0.001)) as unknown as F;
 export const heightOf =
   (high: Texture, wide: Texture) =>
   (p: V2): F => {
@@ -61,12 +66,11 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       rel = node.xy.add(positionGeometry.xy.mul(node.z)),
       up = heightOf(high, heights[0].map),
       middle = home.add(node.xy).add(CELL / 2),
-      index = middle.div(CELL).floor().mod(CELLS),
-      owner = textureLoad(cells, ivec2(index)) as unknown as V4,
+      owner = ownerAt(cells, middle),
       eye = vec2(cameraPosition.x, cameraPosition.z.negate()),
       apart = middle.sub(eye).abs(),
       close = step(node.z, CELL + 1).mul(step(apart.x.max(apart.y), 3000)),
-      gone = varying(owner.r.mul(close)),
+      gone = goneOf(owner, close),
       p = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
       off = p.sub(eye).length(),
       far = p.abs(),
@@ -107,7 +111,7 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       pixel: mix(ground, deep, water) as unknown as V3,
       rough: mix(0.95, mix(0.14, 0.5, ice), water) as unknown as F,
       normal: transformNormalToView(mix(slope, vec3(0, 1, 0), water) as unknown as V3) as unknown as V3,
-      hole: step(gone, interleavedGradientNoise(screenCoordinate.xy).mul(0.998).add(0.001)) as unknown as F,
+      hole: holeOf(gone),
       shape: () => ({
         at: vec3(
           rel.x,
