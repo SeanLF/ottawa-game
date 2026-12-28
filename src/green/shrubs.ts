@@ -54,10 +54,10 @@ export type Plot = { rows: Float32Array; count: number; x: number; y: number };
 type Where = { deep?: number; turn?: number; only?: "solarpunk" | "today"; gx?: number; gy?: number };
 export type Spot = { kind: Shrub; x: number; y: number; z: number; high: number; wide: number } & Where;
 export const guests = new Set<Plot>();
+const depthOf = (deep: number): number => Math.min(0.99, deep / 8);
 const row = (s: Spot, born: number) => {
   const turn = lean(-(s.turn ?? 0), s.gx ?? 0, s.gy ?? 0);
-  const kind =
-    at(s.kind) + (s.only === SOLAR ? 16 : s.only === PLAIN_STREETS ? 32 : 0) + Math.min(0.99, (s.deep ?? s.wide) / 8);
+  const kind = at(s.kind) + (s.only === SOLAR ? 16 : s.only === PLAIN_STREETS ? 32 : 0) + depthOf(s.deep ?? s.wide);
   return [s.x, s.y, s.z, s.high, s.wide, turn, kind, born];
 };
 export const plotOf = (x: number, y: number, spots: Spot[], born = 0): Plot => ({
@@ -113,7 +113,7 @@ export const parse = (
       continue;
     }
     const leanAt = lean(-turn, sit.gx, sit.gy),
-      kd = kind + when * 16 + Math.min(0.99, deep / 8);
+      kd = kind + when * 16 + depthOf(deep);
     rows.set([x, y, ground, high, wide, leanAt, kd, born], used * ROW);
     used += 1;
   }
@@ -445,12 +445,12 @@ export const shrubObject = async (kind: string, high: number, wide: number): Pro
   if (kind === "plume" || kind === "reed") g = tuft();
   else if (kind === "climber") g = panel();
   else if (kind === "cedar" || kind === "box" || kind === "planter") g = hedge(14, 0.13, 4);
-  else g = (await grown()).near;
+  else g = (await grown()).near.clone();
   const n = g.getAttribute("position").count,
     tree = new Float32Array(n * 4),
     mark = new Float32Array(n * 4),
     row = [0, 0, 0, high],
-    code = [wide, 0, index, 0];
+    code = [wide, 0, index + depthOf(wide), 0];
   for (let k = 0; k < n; k += 1) {
     tree.set(row, k * 4);
     mark.set(code, k * 4);
