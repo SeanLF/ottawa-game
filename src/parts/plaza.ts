@@ -1,7 +1,7 @@
-// @ts-nocheck
 import { letters } from "./extras.ts";
-import { frameOf, pen } from "./classic.ts";
+import { frameOf, pen, type Point } from "./classic.ts";
 import { cross, unit } from "./sheet.ts";
+import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
 
 const GRANITE = [0.19, 0.19, 0.195],
@@ -10,10 +10,10 @@ const GRANITE = [0.19, 0.19, 0.195],
   GREEN = [0.085, 0.15, 0.04],
   PURPLE = [0.11, 0.03, 0.17],
   FLOOR = 0.6;
-const minus = (a, b) => a.map((v, k) => v - b[k]),
-  mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t),
-  long = (a, b) => Math.hypot(...minus(b, a));
-const NORTH = [
+const minus = (a: Point, b: Point): Point => a.map((v, k) => v - b[k]),
+  mix = (a: Point, b: Point, t: number): Point => a.map((v, k) => v + (b[k] - v) * t),
+  long = (a: Point, b: Point) => Math.hypot(...minus(b, a));
+const NORTH: Point[] = [
   [-448.4, 86, 0.62],
   [-424, 81, 0.62],
   [-403.2, 77.6, 0.62],
@@ -21,30 +21,31 @@ const NORTH = [
   [-418.8, 102.4, 7.2],
   [-450.4, 87.3, 0.8],
 ];
-const SOUTH = [
+const SOUTH: Point[] = [
     [-411, 60, 0.62],
     [-384.4, 56.2, 0.7],
     [-405.5, 47.2, 4.4],
   ],
-  EAST = [
+  EAST: Point[] = [
     [-397, 92, 0.62],
     [-394.5, 70.5, 0.62],
     [-387, 73.6, 3.9],
     [-390.8, 97.6, 2.3],
   ];
 export const FORMS = { north: NORTH, south: SOUTH, east: EAST };
-export const plaza = (s, x, y, detail) => {
+export const plaza = (s: ReturnType<typeof sheet>, x: number, y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     up = [0, 0, 1];
-  const sheet1 = (p, n, look, tone, pane = false) => {
-    const way = unit(minus(p[1], p[0])),
+  const sheet1 = (p: Point[], n: Point, look: string | number, tone: number[] | undefined, pane = false) => {
+    const last = p[p.length - 1],
+      way = unit(minus(p[1], p[0])),
       rise = unit(
         minus(
-          minus(p.at(-1), p[0]),
-          way.map((v) => v * minus(p.at(-1), p[0]).reduce((t, c, k) => t + c * way[k], 0)),
+          minus(last, p[0]),
+          way.map((v) => v * minus(last, p[0]).reduce((t, c, k) => t + c * way[k], 0)),
         ),
       ),
-      flat = p.map((q) => {
+      flat: Point[] = p.map((q) => {
         const r = minus(q, p[0]);
         return [r.reduce((t, c, k) => t + c * way[k], 0), r.reduce((t, c, k) => t + c * rise[k], 0)];
       }),
@@ -58,7 +59,7 @@ export const plaza = (s, x, y, detail) => {
       flat.map(([u, v]) => [u, v, wide, pane ? tall : 1]),
     );
   };
-  const plant = (p, seed, most) => {
+  const plant = (p: Point[], seed: number, most: number) => {
     let q = seed;
     const r = () => {
         q = (q * 16807) % 2147483647;
@@ -66,8 +67,8 @@ export const plaza = (s, x, y, detail) => {
       },
       box = [0, 1].map((k) => [Math.min(...p.map((c) => c[k])), Math.max(...p.map((c) => c[k]))]),
       n = unit(cross(minus(p[1], p[0]), minus(p[2], p[0]))),
-      z = (u, v) => p[0][2] - ((u - p[0][0]) * n[0] + (v - p[0][1]) * n[1]) / n[2];
-    const inside = (u, v) => {
+      z = (u: number, v: number): number => p[0][2] - ((u - p[0][0]) * n[0] + (v - p[0][1]) * n[1]) / n[2];
+    const inside = (u: number, v: number) => {
       let on = false;
       p.forEach(([ax, ay], k) => {
         const [bx, by] = p[(k + 1) % p.length];
@@ -105,7 +106,7 @@ export const plaza = (s, x, y, detail) => {
       );
     }
   };
-  const slope = (p, steps, seed) => {
+  const slope = (p: Point[], steps: number, seed: number) => {
     sheet1(p, up, "grass", GREEN);
     if (!detail) return;
     const [a, b] = p,
@@ -119,7 +120,7 @@ export const plaza = (s, x, y, detail) => {
       );
     for (let k = 0; k < steps; k += 1) {
       const t = (0.05 + k * 0.85) / far,
-        [q, r] = [mix(a, p.at(-1), t), mix(b, p[2], t)];
+        [q, r] = [mix(a, p[p.length - 1], t), mix(b, p[2], t)];
       s.bar(
         [q[0], q[1], q[2] + 0.12],
         [r[0], r[1], r[2] + 0.12],
@@ -132,7 +133,7 @@ export const plaza = (s, x, y, detail) => {
     }
     plant(p, seed, 60);
   };
-  const side = (a, b, look, tone) => {
+  const side = (a: Point, b: Point, look: string | number, tone: number[] | undefined) => {
     const n = unit([b[1] - a[1], a[0] - b[0], 0]);
     d.face([[a[0], a[1], -2], [b[0], b[1], -2], b, a], n, look, tone, [
       [0, -2, long(a, b), 1],
@@ -145,10 +146,11 @@ export const plaza = (s, x, y, detail) => {
   d.face([NORTH[2], NORTH[3], NORTH[4]], [0.3, 0.2, 1], "masonry:3", GRANITE);
   slope(SOUTH, 3, 23);
   slope(EAST, 3, 37);
-  for (const [p, on] of [
+  const edges: [Point[], number[]][] = [
     [SOUTH, [1, 2]],
     [EAST, [1, 2, 3]],
-  ])
+  ];
+  for (const [p, on] of edges)
     for (const k of on) {
       const a = p[k],
         b = p[(k + 1) % p.length];
@@ -172,7 +174,7 @@ export const plaza = (s, x, y, detail) => {
   const n = [0.878, 0.479, 0],
     A = [-417.1, 104.3, 7.15],
     B = [-402.6, 77.7, 1.15],
-    down = ([a, b, c], v, out = 0) => [a + n[0] * out, b + n[1] * out, c - v],
+    down = ([a, b, c]: Point, v: number, out = 0): Point => [a + n[0] * out, b + n[1] * out, c - v],
     back = -1.5,
     edge = 1;
   sheet1(
@@ -205,16 +207,16 @@ export const plaza = (s, x, y, detail) => {
     [3.4, -1.5, 3.4, 7],
     [0.6, TOP[2], 3.4, 7],
   ]);
-  const on = (t, z, out = 0.1) => {
+  const on = (t: number, z: number, out = 0.1): Point => {
       const p = mix(G0, G1, t);
       return [p[0] + n[0] * out, p[1] + n[1] * out, z];
     },
-    over = (t) => mix(G0, G1, t)[2];
+    over = (t: number): number => mix(G0, G1, t)[2];
   s.bar(on(0, FLOOR + 0.05), on(1, FLOOR + 0.05), 0.2, "bronze", up, 0.2, FIN);
   if (detail)
     for (let k = 1; k < 13; k += 1) s.bar(on(k / 13, FLOOR), on(k / 13, over(k / 13)), 0.08, "bronze", n, 0.16, FIN);
-  const under = (p, high) =>
-    p.flatMap(([u, z], k) => {
+  const under = (p: Point[], high: (u: number) => number): Point[] =>
+    p.flatMap(([u, z]: Point, k): Point[] => {
       const [v, w] = p[(k + 1) % p.length],
         a = high(u) - z,
         b = high(v) - w,
@@ -257,11 +259,11 @@ export const plaza = (s, x, y, detail) => {
   if (detail) {
     const face = (Math.atan2(n[1], n[0]) * 180) / Math.PI,
       WHITE = [0.85, 0.84, 0.82],
-      wideOf = (text, high) => {
+      wideOf = (text: string, high: number) => {
         const u = word(text, high).points.map((c) => c[0]);
         return Math.max(...u) - Math.min(...u);
       };
-    const say = (text, x, z, high) =>
+    const say = (text: string, x: number, z: number, high: number) =>
       letters(
         s,
         { at: on(1 - x / wide, 0, 0.24).slice(0, 2), face, from: z, out: 0.03, look: "boards", tone: WHITE },
