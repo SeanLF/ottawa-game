@@ -179,8 +179,8 @@ const armed = (hers, sign) => {
     long = [joints[0].distanceTo(joints[1]), joints[1].distanceTo(joints[2])],
     line = (d) =>
       d < long[0]
-        ? joints[0].clone().MathUtils.lerp(joints[1], d / long[0])
-        : joints[1].clone().MathUtils.lerp(joints[2], (d - long[0]) / long[1]),
+        ? joints[0].clone().lerp(joints[1], d / long[0])
+        : joints[1].clone().lerp(joints[2], (d - long[0]) / long[1]),
     heading = (d) =>
       line(d + 5)
         .sub(line(d - 5))
