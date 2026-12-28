@@ -5,6 +5,7 @@ import type { Wall } from "./shape.ts";
 type Sheet = ReturnType<typeof sheet>;
 export interface Front {
   look: string;
+  smooth: string;
   tone: number[];
   trim: number[];
   base: number;
@@ -129,7 +130,7 @@ const slab = (s: Sheet, at: At, [u0, u1, z0, z1]: number[], out: number, [look, 
   s.put("solid", [at(u0, 0, z0), at(u1, 0, z0), at(u1, out, z0), at(u0, out, z0)], [0, 0, -1], flat, look, tone);
 };
 const trimmed = (s: Sheet, at: At, g: Group, front: Front) => {
-  const trim = (box: number[], out: number) => slab(s, at, box, out, [front.look, front.trim]);
+  const trim = (box: number[], out: number) => slab(s, at, box, out, [front.smooth, front.trim]);
   trim([g.u0 - 0.18, g.u1 + 0.18, g.z0 - 0.18, g.z0], 0.14);
   if (front.strip) {
     for (let z = g.z0 + front.tall; z < g.z1 - 0.3; z += front.storey)
@@ -157,7 +158,8 @@ export const front = (s: Sheet, w: Wall, rule: Front, doors: Parameters<typeof s
   const long = along(w),
     low = Math.max(...w.down),
     top = Math.min(w.a[2], w.b[2]),
-    { holes, groups } = frontage(rule, long, low, top, skipsOf(w, doors)),
+    ways = rule.arch ? [...doors, { ...rule.arch, to: rule.arch.spring + rule.arch.wide / 2 }] : doors,
+    { holes, groups } = frontage(rule, long, low, top, skipsOf(w, ways)),
     at = placed(w);
   bays(
     s,
@@ -176,10 +178,10 @@ export const front = (s: Sheet, w: Wall, rule: Front, doors: Parameters<typeof s
   if (long < 1.5 || !level(w)) return;
   if (low < rule.base - 0.5) slab(s, at, [0, long, Math.max(low, -1), rule.base], 0.16, ["masonry:0", rule.rock]);
   for (const z of [rule.base, ...rule.courses])
-    if (z > low && z < top - 0.5) slab(s, at, [0, long, z, z + 0.22], 0.24, [rule.look, rule.trim]);
+    if (z > low && z < top - 0.5) slab(s, at, [0, long, z, z + 0.22], 0.24, [rule.smooth, rule.trim]);
   if (top > low + 2) {
-    slab(s, at, [-0.1, long + 0.1, top - 0.45, top - 0.2], 0.25, [rule.look, rule.trim]);
-    slab(s, at, [-0.1, long + 0.1, top - 0.2, top + 0.05], rule.cornice, [rule.look, rule.trim]);
+    slab(s, at, [-0.1, long + 0.1, top - 0.45, top - 0.2], 0.25, [rule.smooth, rule.trim]);
+    slab(s, at, [-0.1, long + 0.1, top - 0.2, top + 0.05], rule.cornice, [rule.smooth, rule.trim]);
   }
 };
 export const archway = (s: Sheet, { at: [x, y], face, wide, spring }: NonNullable<Front["arch"]>, rule: Front) => {
@@ -204,8 +206,8 @@ export const archway = (s: Sheet, { at: [x, y], face, wide, spring }: NonNullabl
       [c, d] = round(k, half + 0.35),
       [e, f] = round(k + 1, half + 0.35);
     s.put("solid", [at(0, 0.3, spring), at(u, 0.3, z), at(v, 0.3, q)], n, flat, "flat", dark);
-    s.bar(at(c, 0.35, d), at(e, 0.35, f), 0.6, rule.look, n, 0.7, rule.trim);
+    s.bar(at(c, 0.35, d), at(e, 0.35, f), 0.6, rule.smooth, n, 0.7, rule.trim);
   }
   for (const u of [-half - 0.35, half + 0.35])
-    s.bar(at(u, 0.35, -1), at(u, 0.35, spring), 0.6, rule.look, n, 0.7, rule.trim);
+    s.bar(at(u, 0.35, -1), at(u, 0.35, spring), 0.6, rule.smooth, n, 0.7, rule.trim);
 };
