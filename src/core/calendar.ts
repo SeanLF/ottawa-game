@@ -9,9 +9,11 @@ interface Air {
   cloud: number;
   mist: number;
   ice?: number;
+  storm?: number;
 }
 export interface Climate extends Air {
   ice: number;
+  storm: number;
   name: string;
   season: Season;
   snow: number;
@@ -31,7 +33,7 @@ export interface Live extends Air {
 const DEEP = 12,
   FREEZES = 0.5,
   GLAZES = 2.5;
-export const months = (rows as Omit<Climate, "ice">[]).map((m): Climate => ({ ...m, ice: 0 }));
+export const months = (rows as Omit<Climate, "ice" | "storm">[]).map((m): Climate => ({ ...m, ice: 0, storm: 0 }));
 export const skiesOn: Readonly<Record<string, Partial<Climate>>> = Object.fromEntries(
   weathers.map(({ id, air }) => [id, air]),
 );
@@ -49,6 +51,7 @@ export const climate = (month: number, live: Live | null = null): Climate => {
     cloud: live.cloud,
     mist: live.mist,
     ice: glazed(live),
+    storm: Number(/thunder/i.test(live.says ?? "")),
   };
 };
 const parts = new Intl.DateTimeFormat("en-CA", {

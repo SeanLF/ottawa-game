@@ -142,6 +142,7 @@ import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
 import { clockwork } from "./sky/skies";
 import { rainfall, snowfall } from "./winter/snowfall";
+import { storm } from "./sky/storm.ts";
 import { stats } from "./page/stats";
 import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
@@ -246,6 +247,7 @@ renderer.setPixelRatio(sharp);
 const heaven = gpu.sky(scene),
   flakes = snowfall(scene),
   drops = rainfall(scene),
+  lightning = storm(scene, (x, y) => beyond.now?.height(x, y) ?? 0),
   day = daylight(heaven, still),
   shadows = shade(renderer, heaven.sun);
 
@@ -2349,6 +2351,7 @@ beat.start((now) => {
   const { snow, snowing, rain, bare } = day.air();
   flakes(snowing);
   drops(rain);
+  lightning(dt);
   if (open)
     safe(
       "frost",

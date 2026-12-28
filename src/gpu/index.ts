@@ -248,6 +248,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     snow: live.season.x,
     wet: live.fallen.x,
     ice: live.fallen.y,
+    rain: live.fallen.z,
     old: oldHere,
   });
   behind();

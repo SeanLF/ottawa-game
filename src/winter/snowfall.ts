@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { LineBasicNodeMaterial, type Node } from "three/webgpu";
-import { attribute, cameraViewMatrix, max, mix, mod, smoothstep, step, uniform, varying, vec3, vec4 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { attribute, cameraViewMatrix, max, mod, smoothstep, step, uniform, vec2, vec3, vec4 } from "three/tsl";
 import { uni } from "../core/core";
 import { billboard, each, pieces } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
@@ -52,49 +52,36 @@ export const snowfall = (scene: THREE.Scene) => {
   };
 };
 
-const DROPS = 5200,
-  NEAR = 22,
-  LONG = 1.1,
-  FAST = 8.5;
+const DROPS = 11000,
+  NEAR = 24,
+  FAST = 9;
 export const rainfall = (scene: THREE.Scene) => {
-  const g = new THREE.BufferGeometry(),
-    at = new Float32Array(DROPS * 6),
-    end = new Float32Array(DROPS * 2);
-  for (let k = 0; k < DROPS; k += 1) {
-    const p = [Math.random(), Math.random(), Math.random()];
-    at.set([...p, ...p], k * 6);
-    end.set([0, 1], k * 2);
-  }
-  g.setAttribute("position", new THREE.BufferAttribute(at, 3));
-  g.setAttribute("tail", new THREE.BufferAttribute(end, 1));
   const much = uniform(0),
-    look = new LineBasicNodeMaterial({ transparent: true, depthWrite: false }),
-    seat = attribute<"vec3">("position", "vec3"),
-    tail = attribute<"float">("tail", "float"),
+    seat = attribute<"vec3">("seat", "vec3"),
     own = seat.x.mul(71.3).add(seat.z.mul(13.7)).fract(),
     me = uniform(uni.uMe.value),
     eye = vec3(me.x, me.z, me.y.negate()),
-    fallen = seat.mul(NEAR).add(vec3(now.time.mul(0.9), now.time.mul(own.mul(0.3).add(0.85)).mul(-FAST), 0)),
+    fallen = seat.mul(NEAR).add(vec3(now.time.mul(0.7), now.time.mul(own.mul(0.3).add(0.85)).mul(-FAST), 0)),
     place = mod(fallen.sub(eye), NEAR)
       .sub(NEAR / 2)
       .add(eye),
     depth = cameraViewMatrix.mul(vec4(place, 1)).z.negate(),
-    shows = falls(place as unknown as V3)
-      .mul(step(own, much))
-      .mul(smoothstep(0.5, 1.6, depth))
-      .mul(smoothstep(8, 11, depth).oneMinus())
-      .mul(tail.mul(0.6).oneMinus());
-  look.positionNode = place.add(vec3(tail.mul(LONG * -0.1), tail.mul(LONG), 0));
-  look.colorNode = vec3(mix(0.82, 0.5, now.night));
-  look.opacityNode = varying(shows).mul(0.85);
-  const m = new THREE.LineSegments(g, look);
-  m.name = "rain";
-  m.frustumCulled = false;
-  m.renderOrder = 20;
-  m.visible = false;
+    m = new THREE.Mesh(pieces(DROPS, { seat: each(new Float32Array(DROPS * 3).map(Math.random), 3) }));
+  Object.assign(
+    m,
+    billboard("rain", {
+      place,
+      size: vec2(own.mul(0.008).add(0.012), own.mul(0.4).add(0.6)),
+      shows: falls(place as unknown as V3)
+        .mul(step(own, much))
+        .mul(smoothstep(1, 3, depth))
+        .mul(smoothstep(9, 12, depth).oneMinus()),
+    }),
+    { visible: false, name: "rain" },
+  );
   scene.add(m);
   return (amount: number) => {
-    much.value = 0.25 + amount * 0.75;
+    much.value = 0.2 + amount * 0.8;
     m.visible = amount > 0.01;
   };
 };

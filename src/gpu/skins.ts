@@ -131,11 +131,17 @@ const coat = (
     form = seen(s.s),
     { colour, rough } = weathered(world, calm(base).mul(calm(cloth, hue)), dirt);
   m.name = `scan ${set}`;
-  const top = lying(world, 1.05, colour.mul(mix(0.55, 1, form.r)), form.g.add(rough).sub(gloss).clamp(0.2, 1));
+  const top = lying(world, {
+    share: 1.05,
+    colour: colour.mul(mix(0.55, 1, form.r)),
+    rough: form.g.add(rough).sub(gloss).clamp(0.2, 1),
+    high: form.b,
+    normal: (at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8)) as unknown as V3,
+  });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.metalnessNode = float(0);
-  m.normalNode = at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8);
+  m.normalNode = top.normal;
   m.aoNode = form.r;
   return m;
 };
@@ -146,15 +152,15 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => 
     chips = smoothstep(0.72, 0.76, around(world.noise, 0.24).g),
     { colour, rough: more } = weathered(world, calm(base), 0.55);
   m.name = "paint";
-  const top = lying(
-    world,
-    1.05,
-    mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
-    float(rough).add(fine.sub(0.5).mul(0.5)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
-  );
+  const top = lying(world, {
+    share: 1.05,
+    colour: mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
+    rough: float(rough).add(fine.sub(0.5).mul(0.5)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
+    normal: bumpMap(fine, float(0.12)) as unknown as V3,
+  });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
-  m.normalNode = bumpMap(fine, float(0.12));
+  m.normalNode = top.normal;
   return m;
 };
 
@@ -360,10 +366,17 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
     way = normalMap(texture(s.n, at), vec2(1.2));
   }
   const { colour, rough } = trodden(world, stone, form.b);
-  const top = lying(world, 0.6, colour.mul(mix(0.5, 1, form.r)), form.g.add(rough).clamp(0.28, 1));
+  const top = lying(world, {
+    share: 0.68,
+    colour: colour.mul(mix(0.5, 1, form.r)),
+    rough: form.g.add(rough).clamp(0.28, 1),
+    high: form.b,
+    open: true,
+    normal: way as unknown as V3,
+  });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
-  m.normalNode = way as never;
+  m.normalNode = top.normal;
   m.aoNode = form.r;
   Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   return m;
@@ -385,7 +398,7 @@ export const groundSkin = (world: World, { air, drive, pave, kerb, at = uv() }: 
     xz = positionWorld.xz,
     seen = look(air, at).rgb,
     soft = look(air, at).level(float(4)).rgb,
-    green = smoothstep(0.004, 0.03, seen.g.sub(max(seen.r, seen.b).mul(0.99)));
+    green = smoothstep(0.03, 0.11, seen.g.mul(2).sub(seen.r).sub(seen.b).div(evenly(seen).mul(3).add(0.004)));
   const road = smoothstep(-0.05, 0.05, look(drive, at).r.sub(0.50196).mul(kerb)),
     walk = pave ? smoothstep(-0.05, 0.05, look(pave, at).r.sub(0.50196).mul(3.984)) : float(0),
     light = evenly(soft).clamp(0.08, 0.4),
@@ -393,7 +406,7 @@ export const groundSkin = (world: World, { air, drive, pave, kerb, at = uv() }: 
   const mean = (s: Scan) => vec3(...(s.mean as [number, number, number])),
     black = texture(tar.c, xz.div(3))
       .rgb.div(mean(tar))
-      .mul(vec3(0.115, 0.113, 0.11))
+      .mul(vec3(0.078, 0.077, 0.076))
       .mul(light.mul(1.6).add(0.75)),
     slabs = texture(slab.c, xz.div(2.4))
       .rgb.div(mean(slab))
@@ -408,16 +421,18 @@ export const groundSkin = (world: World, { air, drive, pave, kerb, at = uv() }: 
   m.name = "ground";
   const share = mix(mix(1.15, 0.6, stone), 0.42, road.mul(old.oneMinus().mul(0.8).add(0.2))) as unknown as F,
     { bare, fresh } = cleared(),
-    top = lying(
-      world,
-      share.mul(bare.oneMinus()) as unknown as F,
-      colour.mul(mix(0.6, 1, form.r)),
-      form.g.add(rough).clamp(0.3, 1),
-    ),
+    top = lying(world, {
+      share: share.mul(bare.oneMinus()) as unknown as F,
+      colour: colour.mul(mix(0.6, 1, form.r)),
+      rough: form.g.add(rough).clamp(0.3, 1),
+      high: mix(texture(slab.s, xz.div(2.4)).b, texture(tar.s, xz.div(3)).b, road) as unknown as F,
+      open: true,
+      normal: normalMap(texture(tar.n, xz.div(3)), vec2(1)) as unknown as V3,
+    }),
     wet = fresh.mul(world.snow ?? 0);
   m.colorNode = top.colour.mul(mix(1, 0.55, wet));
   m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
-  m.normalNode = normalMap(texture(tar.n, xz.div(3)), vec2(1));
+  m.normalNode = top.normal;
   return m;
 };
 

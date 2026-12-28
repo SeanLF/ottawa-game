@@ -4,7 +4,7 @@ import { spare, tablet } from "../detail/settings";
 import { begins } from "../fly/stage.ts";
 import { EVERYWHERE, uNear } from "../draw/nearby";
 import { farFrom, type Spot } from "../draw/reach";
-import { uSeason } from "../winter/season";
+import { uSeason, uSky } from "../winter/season";
 import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
 import type { Afar } from "../old/afar";
@@ -23,6 +23,7 @@ interface Drawn {
   j: number;
 }
 type Ready = (i: number, j: number) => boolean | number;
+const MURK = 95;
 const GRID = 8,
   CELLS = 128,
   MOST = 6000,
@@ -354,8 +355,9 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       camera.updateProjectionMatrix();
     }
     if (scene.fog instanceof THREE.Fog) {
-      scene.fog.near = (260 - 120 * snow) * (1 - open);
-      scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open;
+      const mist = Math.min(1, uSky.value.y);
+      scene.fog.near = (260 - 120 * snow) * (1 - open) * (1 - mist) ** 3;
+      scene.fog.far = ((1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open) ** (1 - mist) * MURK ** mist;
     }
     show();
   };

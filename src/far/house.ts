@@ -74,7 +74,13 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     ),
     warm = vec3(1, 0.72, 0.38),
     night = now.night.mul(0.9),
-    bright = mix(float(0.14 * 0.38), win.mul(lit), detail).mul(roof.oneMinus()),
+    group = su.max(sv).mul(2.5).max(1).log2().ceil().exp2(),
+    far = vec2(u, v).div(group),
+    lamp = far.floor().dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7)).sin().mul(43758.5453).fract(),
+    dot = box(far.x.fract(), 0.28, 0.72, float(0.12) as unknown as F).mul(
+      box(far.y.fract(), 0.3, 0.74, float(0.12) as unknown as F),
+    ),
+    bright = mix(dot.mul(step(0.86, lamp)).mul(0.5), win.mul(lit), detail).mul(roof.oneMinus()),
     glow = warm.mul(night).mul(bright) as V3;
   return {
     pixel: mix(walled, roofed, roof) as V3,

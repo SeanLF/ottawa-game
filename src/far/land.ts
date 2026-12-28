@@ -81,18 +81,17 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       ) as unknown as V4,
       seen = shot.rgb,
       grey = seen.dot(vec3(0.3, 0.6, 0.1)),
-      leaf = smoothstep(0.1, 0.4, seen.g.sub(seen.r.max(seen.b)).div(seen.g.add(0.004))),
+      leaf = smoothstep(
+        0.02,
+        0.14,
+        seen.g.mul(2).sub(seen.r).sub(seen.b).div(seen.r.add(seen.g).add(seen.b).add(0.004)),
+      ),
       wood = leaf.mul(smoothstep(0.1, 0.19, grey).oneMinus()),
       water = smoothstep(0.35, 0.65, shot.a.oneMinus()),
       ice = smoothstep(0.35, 0.75, season.x),
-      summer = mix(
-        seen
-          .pow(0.86)
-          .mul(0.84)
-          .mul(vec3(1.07, 1, 0.87)),
-        seen,
-        leaf,
-      ),
+      built = mix(vec3(grey), seen, 0.35).mul(0.5),
+      grown = mix(vec3(0.62, 1, 0.3).mul(grey), seen, 0.35).mul(0.52),
+      summer = mix(built, grown, leaf),
       autumn = mix(summer, vec3(1.95, 0.95, 0.3).mul(grey), wood.mul(season.y).mul(0.8)),
       bare = mix(autumn, vec3(0.105, 0.086, 0.072).mul(grey.mul(5).add(0.6)), wood.mul(season.w).mul(0.85)),
       white = smoothstep(0.05, 0.6, season.x).mul(mix(0.92, 0.5, wood)),
