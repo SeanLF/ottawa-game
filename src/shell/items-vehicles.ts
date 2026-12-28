@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import vehicles from "../contracts/vehicles.json" with { type: "json" };
 import traffic from "../traffic/traffic.json" with { type: "json" };
+import { resting } from "../traffic/wheel-parts.ts";
 import type { Vehicle } from "../traffic/wheels.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
@@ -121,6 +122,7 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
     yard = await garage(scene, loader, [row], 1, false),
     car = yard.cars;
   car.removeFromParent();
+  car.setColorAt(0, resting() as unknown as THREE.Color);
   car.setVisibleAt(0, true);
   car.visible = true;
   return car;

@@ -11,6 +11,7 @@ import { forms, withWorks } from "./works.ts";
 import boxes from "../green/small.json" with { type: "json" };
 import { fountainShapes } from "../fountains/shape.ts";
 import type { Kind } from "../design/item-kind.ts";
+import { leaves, resolve } from "../design/things.ts";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
@@ -81,6 +82,21 @@ const stripped = (g: THREE.BufferGeometry): void => {
     index = g.getIndex()!;
   g.setIndex(Array.from(index.array).filter((v) => Math.floor((dye.getW(v) * 255) / 16 + 0.02) !== LEAF));
 };
+const leafShape = new Map(leaves.map((one) => [one.id, one.shape]));
+const flagParts = (): Kind["looks"][number]["parts"] =>
+  resolve("street:flagpole", { variant: "canada" }).map(
+    ({ leaf, matrix }): [string, number, number, number, number] => [
+      leafShape.get(leaf) ?? leaf,
+      matrix[12],
+      matrix[14],
+      matrix[13],
+      0,
+    ],
+  );
+const composeFlags = (data: Stock): Stock => {
+  for (const kind of data.kinds ?? []) if (kind.name === "flag") kind.looks = [{ parts: flagParts() }];
+  return data;
+};
 export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape> }> => {
   const data = await listed(),
     { scene } = await modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), HOME + data.pack),
@@ -95,8 +111,7 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
     if (name in boxes.boxes) stripped(shape);
     found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: shape });
   });
-  return {
-    data: withSites(withWorks(data)),
-    shapes: new Map([...(found as Map<string, Shape>), ...forms(), ...siteShapes(), ...fountainShapes()]),
-  };
+  const shapes = new Map([...(found as Map<string, Shape>), ...forms(), ...siteShapes(), ...fountainShapes()]);
+  shapes.delete("flag");
+  return { data: composeFlags(withSites(withWorks(data))), shapes };
 };

@@ -5,89 +5,1016 @@
   "main": 3.2,
   "first": 3.2,
   "field": 2.8,
-  "path": ["tile",[0.9,0.85,0.77]],
+  "path": [
+    "tile",
+    [
+      0.9,
+      0.85,
+      0.77
+    ]
+  ],
   "legend": {
-    "r": {"id":"rail"},
-    "c": {"id":"rail_coats"},
-    "f": {"id":"folded"},
-    "s": {"id":"shoe_table"},
-    "b": {"id":"perfume"},
-    "o": {"id":"cosmetics"},
-    "g": {"id":"glass_counter"},
-    "k": {"id":"kids"},
-    "l": {"id":"luggage"},
-    "h": {"id":"table_home"},
-    "B": {"id":"bed_home"},
-    "G": {"id":"gable"},
-    "M": {"id":"mirror"},
-    "T": {"id":"till"},
-    "a": {"id":"armchair"},
-    "u": {"id":"sofa"},
-    "n": {"id":"bench"},
-    "p": {"id":"planter"},
-    "e": {"id":"gondola"},
-    "y": {"id":"phones"},
-    "P": {"id":"podium","with":[["mannequin_coat",-0.6,0.3,0.2],["mannequin_knit",0.55,0.45,-0.3],["mannequin_coat",0.05,-0.6,0]],"up":0.18},
-    "K": {"id":"podium","with":[["mannequin_knit",-0.5,0.4,0.2],["mannequin_knit",0.6,0.1,-0.4]],"up":0.18},
-    "X": {"id":"shelf_books","with":[["shelf_books",0,-0.36,3.1416]]},
-    "Y": {"id":"shelf_tools","with":[["shelf_tools",0,-0.36,3.1416]]},
-    "S": {"id":"shelf_goods","with":[["shelf_goods",0,-0.42,3.1416]]},
-    "t": {"id":"long_table"},
-    "w": {"id":"workbench"},
-    "q": {"id":"fern"},
-    "A": {"id":"tree"},
-    "d": {"id":"bed"},
-    "H": {"id":"playhouse"},
-    "O": {"id":"stall_orchard"},
-    "F": {"id":"stall_flowers"},
-    "R": {"id":"stall_bakery"},
-    "z": {"id":"sewing"}
+    "r": {
+      "id": "rail",
+      "sort": "Clothing"
+    },
+    "c": {
+      "id": "rail_coats",
+      "sort": "Clothing"
+    },
+    "f": {
+      "id": "folded",
+      "sort": "Clothing"
+    },
+    "s": {
+      "id": "shoe_table",
+      "sort": "Shelves and display"
+    },
+    "b": {
+      "id": "perfume",
+      "sort": "Shelves and display"
+    },
+    "o": {
+      "id": "cosmetics",
+      "sort": "Shelves and display"
+    },
+    "g": {
+      "id": "glass_counter",
+      "sort": "Tables and counters"
+    },
+    "k": {
+      "id": "kids",
+      "sort": "Seating"
+    },
+    "l": {
+      "id": "luggage",
+      "sort": "Shelves and display"
+    },
+    "h": {
+      "id": "table_home",
+      "sort": "Tables and counters"
+    },
+    "B": {
+      "id": "bed_home",
+      "sort": "Seating"
+    },
+    "G": {
+      "id": "gable",
+      "sort": "Shelves and display"
+    },
+    "M": {
+      "id": "mirror",
+      "sort": "Shelves and display"
+    },
+    "T": {
+      "id": "till",
+      "sort": "Machines and screens"
+    },
+    "a": {
+      "id": "armchair",
+      "sort": "Seating"
+    },
+    "u": {
+      "id": "sofa",
+      "sort": "Seating"
+    },
+    "n": {
+      "id": "bench",
+      "sort": "Seating"
+    },
+    "p": {
+      "id": "planter",
+      "sort": "Plants and pots"
+    },
+    "e": {
+      "id": "gondola",
+      "sort": "Shelves and display"
+    },
+    "y": {
+      "id": "phones",
+      "sort": "Machines and screens"
+    },
+    "P": {
+      "id": "podium",
+      "with": [
+        [
+          "mannequin_coat",
+          -0.6,
+          0.3,
+          0.2
+        ],
+        [
+          "mannequin_knit",
+          0.55,
+          0.45,
+          -0.3
+        ],
+        [
+          "mannequin_coat",
+          0.05,
+          -0.6,
+          0
+        ]
+      ],
+      "up": 0.18,
+      "sort": "Tables and counters"
+    },
+    "K": {
+      "id": "podium",
+      "with": [
+        [
+          "mannequin_knit",
+          -0.5,
+          0.4,
+          0.2
+        ],
+        [
+          "mannequin_knit",
+          0.6,
+          0.1,
+          -0.4
+        ]
+      ],
+      "up": 0.18,
+      "sort": "Tables and counters"
+    },
+    "X": {
+      "id": "shelf_books",
+      "with": [
+        [
+          "shelf_books",
+          0,
+          -0.36,
+          3.1416
+        ]
+      ],
+      "sort": "Shelves and display"
+    },
+    "Y": {
+      "id": "shelf_tools",
+      "with": [
+        [
+          "shelf_tools",
+          0,
+          -0.36,
+          3.1416
+        ]
+      ],
+      "sort": "Shelves and display"
+    },
+    "S": {
+      "id": "shelf_goods",
+      "with": [
+        [
+          "shelf_goods",
+          0,
+          -0.42,
+          3.1416
+        ]
+      ],
+      "sort": "Shelves and display"
+    },
+    "t": {
+      "id": "long_table",
+      "sort": "Tables and counters"
+    },
+    "w": {
+      "id": "workbench",
+      "sort": "Tables and counters"
+    },
+    "q": {
+      "id": "fern",
+      "sort": "Plants and pots"
+    },
+    "A": {
+      "id": "tree",
+      "sort": "Plants and pots"
+    },
+    "d": {
+      "id": "bed",
+      "sort": "Seating"
+    },
+    "H": {
+      "id": "playhouse",
+      "sort": "Seating"
+    },
+    "O": {
+      "id": "stall_orchard",
+      "sort": "Shop stalls"
+    },
+    "F": {
+      "id": "stall_flowers",
+      "sort": "Shop stalls"
+    },
+    "R": {
+      "id": "stall_bakery",
+      "sort": "Shop stalls"
+    },
+    "z": {
+      "id": "sewing",
+      "sort": "Machines and screens"
+    }
   },
   "departments": {
-    "perfume": {"name":"Perfume","share":2,"floor":["tile",[0.93,0.89,0.82]],"wall":["shelf_beauty"],"plans":[["bobob","obgbo","bTPbo","obgbo","GGGGG"],["obobo","bogob","ogPgb","bobob","obobo"]],"field":"slats"},
-    "bags": {"name":"Bags","share":1,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_home","shelf_shoes"],"plans":[["gfgfg","fgMgf","gTPfg","fgfgf","GGGGG"]]},
-    "women": {"name":"Women","share":4,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_clothes","shelf_clothes","shelf_clothes","mirror","shelf_clothes","shelf_clothes","fitting"],"plans":[["frfrf","rMfcr","fTPrf","rcfMr","GGGGG"],["rfrfr","frcrf","rfPfr","fMrcf","rfrfr"],["fcfrf","rfrfM","cfPfr","rfrff","GGGGG"]]},
-    "men": {"name":"Men","share":3,"floor":["wood",[0.42,0.29,0.19]],"wall":["shelf_clothes","shelf_clothes","shelf_clothes","mirror","shelf_clothes","shelf_clothes","fitting"],"plans":[["fcfcf","cMfrc","fTPcf","crfMc","GGGGG"],["cfcfc","frfcf","cfPfc","fcfrf","cfMfc"]],"field":"slats"},
-    "shoes": {"name":"Shoes","share":2,"floor":["carpet",[0.5,0.42,0.34]],"wall":["shelf_shoes","shelf_shoes","shelf_shoes","mirror"],"plans":[["sssss","nsnsn","sTPss","nsMsn","GGGGG"],["sssss","snsns","ssPss","snsns","sssss"]]},
-    "children": {"name":"Children","share":2,"floor":["wood",[0.86,0.72,0.52]],"wall":["shelf_clothes","shelf_home","shelf_clothes","mirror"],"plans":[["kfkfk","fkrkf","kTKfk","fkfkf","GGGGG"],["fkfkf","krfrk","fkKkf","krfrk","fkfkf"]]},
-    "home": {"name":"Home","share":3,"floor":["wood",[0.62,0.45,0.29]],"wall":["shelf_home"],"plans":[["hBhBh","hahah","BTuhB","hahah","GGGGG"],["BhBhB","ahpha","huhuh","ahaha","GGGGG"]],"field":"slats"},
-    "luggage": {"name":"Luggage","share":1,"floor":["tile",[0.74,0.69,0.62]],"wall":["shelf_goods","shelf_home"],"plans":[["lflfl","flglf","lTllf","flglf","GGGGG"]]},
-    "sports": {"name":"Sports","share":3,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_shoes","shelf_clothes","shelf_clothes","mirror"],"plans":[["rfrfr","fsfsf","rTPfr","fsnsf","GGGGG"],["fcfcf","rfsfr","cfPfc","rfsfr","fcfcf"]]},
-    "groceries": {"name":"Groceries","share":4,"floor":["tile",[0.82,0.78,0.7]],"wall":["shelf_goods"],"plans":[["SSSSS","eeeee","SSSSS","eeeee","SSSSS"],["eeeee","SSSSS","eeTee","SSSSS","eeeee"]]},
-    "fresh": {"name":"Fruit and flowers","share":1,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_goods"],"plans":[["OFR","eTe","RFO"]],"cell":3.5,"field":"slats"},
-    "pharmacy": {"name":"Pharmacy","share":2,"floor":["tile",[0.84,0.84,0.8]],"wall":["shelf_goods","shelf_goods","shelf_beauty"],"plans":[["SSSSS","eeeee","SSTSS","eeeee","SSSSS"],["eoeoe","SSSSS","eeeee","SSSSS","oeoeo"]]},
-    "books": {"name":"Books","share":3,"floor":["wood",[0.62,0.45,0.29]],"wall":["shelf_books"],"plans":[["XXXXX","fafaf","XTXXX","fuhuf","XXXXX"],["fhfhf","XXXXX","afafa","XXXXX","fhfhf"]],"field":"slats"},
-    "vegetables": {"name":"Vegetable beds","share":3,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_tools"],"plans":[["ddd","qdq","ddd"],["dqd","ddd","dqd"]],"cell":3.5,"field":"none"},
-    "orchard": {"name":"Fruit trees","share":3,"floor":["carpet",[0.32,0.4,0.2]],"wall":["shelf_tools"],"plans":[["AqAqA","qnqnq","AqAqA","qnqnq","AqAqA"],["qAqAq","AqnqA","qAqAq","AqnqA","qAqAq"]],"field":"none"},
-    "seedlings": {"name":"Seedlings","share":2,"floor":["tile",[0.8,0.66,0.5]],"wall":["shelf_tools"],"plans":[["ttt","qtq","ttt"]],"cell":3.5,"field":"none"},
-    "market_food": {"name":"Farm stalls","share":3,"floor":["tile",[0.8,0.7,0.56]],"wall":["shelf_goods"],"plans":[["ORO","nTn","ROR"],["ORO","pqp","ROR"]],"cell":3.5},
-    "market_flowers": {"name":"Flowers","share":2,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_goods"],"plans":[["FqF","FFF","qTq"],["FFF","qnq","FFF"]],"cell":3.5},
-    "seats": {"name":"Seats","share":1,"floor":["carpet",[0.42,0.22,0.16]],"wall":["steps"],"plans":[["nnnnn","nnnnn","nnnnn","nnnnn","nnnnn"]]},
-    "play": {"name":"Play","share":2,"floor":["carpet",[0.5,0.56,0.3]],"wall":["steps","shelf_home"],"plans":[["HqH","qHn","HnH"],["HnH","nHq","HqH"]],"cell":3.5},
-    "kitchen": {"name":"Long tables","share":1,"floor":["wood",[0.78,0.6,0.42]],"wall":["kitchen"],"plans":[["ttt","qtq","ttt"]],"cell":3.5},
-    "workshop": {"name":"Workbenches","share":2,"floor":["wood",[0.62,0.45,0.29]],"wall":["shelf_tools"],"plans":[["wwwww","YYYYY","wwTww","YYYYY","wwwww"],["YYYYY","wwwww","YwYwY","wwwww","YYYYY"]]},
-    "reading": {"name":"Books","share":3,"floor":["wood",[0.62,0.45,0.29]],"wall":["shelf_books"],"plans":[["XXXXX","aqaqa","XXXXX","uauqu","XXXXX"],["aqaqa","XXXXX","uqauq","XXXXX","qauaq"]],"field":"slats"},
-    "reading_tables": {"name":"Reading tables","share":1,"floor":["wood",[0.78,0.6,0.42]],"wall":["shelf_books"],"plans":[["ttt","qaq","ttt"]],"cell":3.5}
+    "perfume": {
+      "name": "Perfume",
+      "share": 2,
+      "floor": [
+        "tile",
+        [
+          0.93,
+          0.89,
+          0.82
+        ]
+      ],
+      "wall": [
+        "shelf_beauty"
+      ],
+      "plans": [
+        [
+          "bobob",
+          "obgbo",
+          "bTPbo",
+          "obgbo",
+          "GGGGG"
+        ],
+        [
+          "obobo",
+          "bogob",
+          "ogPgb",
+          "bobob",
+          "obobo"
+        ]
+      ],
+      "field": "slats"
+    },
+    "bags": {
+      "name": "Bags",
+      "share": 1,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_home",
+        "shelf_shoes"
+      ],
+      "plans": [
+        [
+          "gfgfg",
+          "fgMgf",
+          "gTPfg",
+          "fgfgf",
+          "GGGGG"
+        ]
+      ]
+    },
+    "women": {
+      "name": "Women",
+      "share": 4,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_clothes",
+        "shelf_clothes",
+        "shelf_clothes",
+        "mirror",
+        "shelf_clothes",
+        "shelf_clothes",
+        "fitting"
+      ],
+      "plans": [
+        [
+          "frfrf",
+          "rMfcr",
+          "fTPrf",
+          "rcfMr",
+          "GGGGG"
+        ],
+        [
+          "rfrfr",
+          "frcrf",
+          "rfPfr",
+          "fMrcf",
+          "rfrfr"
+        ],
+        [
+          "fcfrf",
+          "rfrfM",
+          "cfPfr",
+          "rfrff",
+          "GGGGG"
+        ]
+      ]
+    },
+    "men": {
+      "name": "Men",
+      "share": 3,
+      "floor": [
+        "wood",
+        [
+          0.42,
+          0.29,
+          0.19
+        ]
+      ],
+      "wall": [
+        "shelf_clothes",
+        "shelf_clothes",
+        "shelf_clothes",
+        "mirror",
+        "shelf_clothes",
+        "shelf_clothes",
+        "fitting"
+      ],
+      "plans": [
+        [
+          "fcfcf",
+          "cMfrc",
+          "fTPcf",
+          "crfMc",
+          "GGGGG"
+        ],
+        [
+          "cfcfc",
+          "frfcf",
+          "cfPfc",
+          "fcfrf",
+          "cfMfc"
+        ]
+      ],
+      "field": "slats"
+    },
+    "shoes": {
+      "name": "Shoes",
+      "share": 2,
+      "floor": [
+        "carpet",
+        [
+          0.5,
+          0.42,
+          0.34
+        ]
+      ],
+      "wall": [
+        "shelf_shoes",
+        "shelf_shoes",
+        "shelf_shoes",
+        "mirror"
+      ],
+      "plans": [
+        [
+          "sssss",
+          "nsnsn",
+          "sTPss",
+          "nsMsn",
+          "GGGGG"
+        ],
+        [
+          "sssss",
+          "snsns",
+          "ssPss",
+          "snsns",
+          "sssss"
+        ]
+      ]
+    },
+    "children": {
+      "name": "Children",
+      "share": 2,
+      "floor": [
+        "wood",
+        [
+          0.86,
+          0.72,
+          0.52
+        ]
+      ],
+      "wall": [
+        "shelf_clothes",
+        "shelf_home",
+        "shelf_clothes",
+        "mirror"
+      ],
+      "plans": [
+        [
+          "kfkfk",
+          "fkrkf",
+          "kTKfk",
+          "fkfkf",
+          "GGGGG"
+        ],
+        [
+          "fkfkf",
+          "krfrk",
+          "fkKkf",
+          "krfrk",
+          "fkfkf"
+        ]
+      ]
+    },
+    "home": {
+      "name": "Home",
+      "share": 3,
+      "floor": [
+        "wood",
+        [
+          0.62,
+          0.45,
+          0.29
+        ]
+      ],
+      "wall": [
+        "shelf_home"
+      ],
+      "plans": [
+        [
+          "hBhBh",
+          "hahah",
+          "BTuhB",
+          "hahah",
+          "GGGGG"
+        ],
+        [
+          "BhBhB",
+          "ahpha",
+          "huhuh",
+          "ahaha",
+          "GGGGG"
+        ]
+      ],
+      "field": "slats"
+    },
+    "luggage": {
+      "name": "Luggage",
+      "share": 1,
+      "floor": [
+        "tile",
+        [
+          0.74,
+          0.69,
+          0.62
+        ]
+      ],
+      "wall": [
+        "shelf_goods",
+        "shelf_home"
+      ],
+      "plans": [
+        [
+          "lflfl",
+          "flglf",
+          "lTllf",
+          "flglf",
+          "GGGGG"
+        ]
+      ]
+    },
+    "sports": {
+      "name": "Sports",
+      "share": 3,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_shoes",
+        "shelf_clothes",
+        "shelf_clothes",
+        "mirror"
+      ],
+      "plans": [
+        [
+          "rfrfr",
+          "fsfsf",
+          "rTPfr",
+          "fsnsf",
+          "GGGGG"
+        ],
+        [
+          "fcfcf",
+          "rfsfr",
+          "cfPfc",
+          "rfsfr",
+          "fcfcf"
+        ]
+      ]
+    },
+    "groceries": {
+      "name": "Groceries",
+      "share": 4,
+      "floor": [
+        "tile",
+        [
+          0.82,
+          0.78,
+          0.7
+        ]
+      ],
+      "wall": [
+        "shelf_goods"
+      ],
+      "plans": [
+        [
+          "SSSSS",
+          "eeeee",
+          "SSSSS",
+          "eeeee",
+          "SSSSS"
+        ],
+        [
+          "eeeee",
+          "SSSSS",
+          "eeTee",
+          "SSSSS",
+          "eeeee"
+        ]
+      ]
+    },
+    "fresh": {
+      "name": "Fruit and flowers",
+      "share": 1,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_goods"
+      ],
+      "plans": [
+        [
+          "OFR",
+          "eTe",
+          "RFO"
+        ]
+      ],
+      "cell": 3.5,
+      "field": "slats"
+    },
+    "pharmacy": {
+      "name": "Pharmacy",
+      "share": 2,
+      "floor": [
+        "tile",
+        [
+          0.84,
+          0.84,
+          0.8
+        ]
+      ],
+      "wall": [
+        "shelf_goods",
+        "shelf_goods",
+        "shelf_beauty"
+      ],
+      "plans": [
+        [
+          "SSSSS",
+          "eeeee",
+          "SSTSS",
+          "eeeee",
+          "SSSSS"
+        ],
+        [
+          "eoeoe",
+          "SSSSS",
+          "eeeee",
+          "SSSSS",
+          "oeoeo"
+        ]
+      ]
+    },
+    "books": {
+      "name": "Books",
+      "share": 3,
+      "floor": [
+        "wood",
+        [
+          0.62,
+          0.45,
+          0.29
+        ]
+      ],
+      "wall": [
+        "shelf_books"
+      ],
+      "plans": [
+        [
+          "XXXXX",
+          "fafaf",
+          "XTXXX",
+          "fuhuf",
+          "XXXXX"
+        ],
+        [
+          "fhfhf",
+          "XXXXX",
+          "afafa",
+          "XXXXX",
+          "fhfhf"
+        ]
+      ],
+      "field": "slats"
+    },
+    "vegetables": {
+      "name": "Vegetable beds",
+      "share": 3,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_tools"
+      ],
+      "plans": [
+        [
+          "ddd",
+          "qdq",
+          "ddd"
+        ],
+        [
+          "dqd",
+          "ddd",
+          "dqd"
+        ]
+      ],
+      "cell": 3.5,
+      "field": "none"
+    },
+    "orchard": {
+      "name": "Fruit trees",
+      "share": 3,
+      "floor": [
+        "carpet",
+        [
+          0.32,
+          0.4,
+          0.2
+        ]
+      ],
+      "wall": [
+        "shelf_tools"
+      ],
+      "plans": [
+        [
+          "AqAqA",
+          "qnqnq",
+          "AqAqA",
+          "qnqnq",
+          "AqAqA"
+        ],
+        [
+          "qAqAq",
+          "AqnqA",
+          "qAqAq",
+          "AqnqA",
+          "qAqAq"
+        ]
+      ],
+      "field": "none"
+    },
+    "seedlings": {
+      "name": "Seedlings",
+      "share": 2,
+      "floor": [
+        "tile",
+        [
+          0.8,
+          0.66,
+          0.5
+        ]
+      ],
+      "wall": [
+        "shelf_tools"
+      ],
+      "plans": [
+        [
+          "ttt",
+          "qtq",
+          "ttt"
+        ]
+      ],
+      "cell": 3.5,
+      "field": "none"
+    },
+    "market_food": {
+      "name": "Farm stalls",
+      "share": 3,
+      "floor": [
+        "tile",
+        [
+          0.8,
+          0.7,
+          0.56
+        ]
+      ],
+      "wall": [
+        "shelf_goods"
+      ],
+      "plans": [
+        [
+          "ORO",
+          "nTn",
+          "ROR"
+        ],
+        [
+          "ORO",
+          "pqp",
+          "ROR"
+        ]
+      ],
+      "cell": 3.5
+    },
+    "market_flowers": {
+      "name": "Flowers",
+      "share": 2,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_goods"
+      ],
+      "plans": [
+        [
+          "FqF",
+          "FFF",
+          "qTq"
+        ],
+        [
+          "FFF",
+          "qnq",
+          "FFF"
+        ]
+      ],
+      "cell": 3.5
+    },
+    "seats": {
+      "name": "Seats",
+      "share": 1,
+      "floor": [
+        "carpet",
+        [
+          0.42,
+          0.22,
+          0.16
+        ]
+      ],
+      "wall": [
+        "steps"
+      ],
+      "plans": [
+        [
+          "nnnnn",
+          "nnnnn",
+          "nnnnn",
+          "nnnnn",
+          "nnnnn"
+        ]
+      ]
+    },
+    "play": {
+      "name": "Play",
+      "share": 2,
+      "floor": [
+        "carpet",
+        [
+          0.5,
+          0.56,
+          0.3
+        ]
+      ],
+      "wall": [
+        "steps",
+        "shelf_home"
+      ],
+      "plans": [
+        [
+          "HqH",
+          "qHn",
+          "HnH"
+        ],
+        [
+          "HnH",
+          "nHq",
+          "HqH"
+        ]
+      ],
+      "cell": 3.5
+    },
+    "kitchen": {
+      "name": "Long tables",
+      "share": 1,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "kitchen"
+      ],
+      "plans": [
+        [
+          "ttt",
+          "qtq",
+          "ttt"
+        ]
+      ],
+      "cell": 3.5
+    },
+    "workshop": {
+      "name": "Workbenches",
+      "share": 2,
+      "floor": [
+        "wood",
+        [
+          0.62,
+          0.45,
+          0.29
+        ]
+      ],
+      "wall": [
+        "shelf_tools"
+      ],
+      "plans": [
+        [
+          "wwwww",
+          "YYYYY",
+          "wwTww",
+          "YYYYY",
+          "wwwww"
+        ],
+        [
+          "YYYYY",
+          "wwwww",
+          "YwYwY",
+          "wwwww",
+          "YYYYY"
+        ]
+      ]
+    },
+    "reading": {
+      "name": "Books",
+      "share": 3,
+      "floor": [
+        "wood",
+        [
+          0.62,
+          0.45,
+          0.29
+        ]
+      ],
+      "wall": [
+        "shelf_books"
+      ],
+      "plans": [
+        [
+          "XXXXX",
+          "aqaqa",
+          "XXXXX",
+          "uauqu",
+          "XXXXX"
+        ],
+        [
+          "aqaqa",
+          "XXXXX",
+          "uqauq",
+          "XXXXX",
+          "qauaq"
+        ]
+      ],
+      "field": "slats"
+    },
+    "reading_tables": {
+      "name": "Reading tables",
+      "share": 1,
+      "floor": [
+        "wood",
+        [
+          0.78,
+          0.6,
+          0.42
+        ]
+      ],
+      "wall": [
+        "shelf_books"
+      ],
+      "plans": [
+        [
+          "ttt",
+          "qaq",
+          "ttt"
+        ]
+      ],
+      "cell": 3.5
+    }
   },
   "groups": {
-    "big": ["perfume","bags","women","shoes","men","children","luggage","home"],
-    "clothes": ["women","shoes","men","bags"],
-    "sport": ["shoes","sports","children"],
-    "market": ["fresh","groceries"],
-    "health": ["perfume","pharmacy"],
-    "home": ["books","home"],
-    "beauty": ["perfume"]
+    "big": [
+      "perfume",
+      "bags",
+      "women",
+      "shoes",
+      "men",
+      "children",
+      "luggage",
+      "home"
+    ],
+    "clothes": [
+      "women",
+      "shoes",
+      "men",
+      "bags"
+    ],
+    "sport": [
+      "shoes",
+      "sports",
+      "children"
+    ],
+    "market": [
+      "fresh",
+      "groceries"
+    ],
+    "health": [
+      "perfume",
+      "pharmacy"
+    ],
+    "home": [
+      "books",
+      "home"
+    ],
+    "beauty": [
+      "perfume"
+    ]
   },
   "kits": {
-    "garden": ["vegetables","orchard","seedlings"],
-    "market": ["market_food","market_flowers"],
-    "stage": ["seats"],
-    "play": ["play"],
-    "wardrobe": ["women","shoes","men","children"],
-    "kitchen": ["kitchen"],
-    "workshop": ["workshop"],
-    "reading": ["reading","reading_tables"],
-    "lending": ["workshop","shoes"],
-    "making": ["workshop","home"]
+    "garden": [
+      "vegetables",
+      "orchard",
+      "seedlings"
+    ],
+    "market": [
+      "market_food",
+      "market_flowers"
+    ],
+    "stage": [
+      "seats"
+    ],
+    "play": [
+      "play"
+    ],
+    "wardrobe": [
+      "women",
+      "shoes",
+      "men",
+      "children"
+    ],
+    "kitchen": [
+      "kitchen"
+    ],
+    "workshop": [
+      "workshop"
+    ],
+    "reading": [
+      "reading",
+      "reading_tables"
+    ],
+    "lending": [
+      "workshop",
+      "shoes"
+    ],
+    "making": [
+      "workshop",
+      "home"
+    ]
   }
 }

@@ -3,6 +3,7 @@ import { SKINNED } from "../fountains/skins.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
 import { flare, material } from "./look";
+import { flagMaterial, isFlagShape } from "./flag.ts";
 import { type Lit, lamps } from "./lamps";
 import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";
@@ -33,6 +34,8 @@ const START = 32,
     [FLARE]: flare,
   } as const,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
+const skinOf = (shape: string): THREE.Material | THREE.Material[] =>
+  isFlagShape(shape) ? flagMaterial() : (SKINNED[shape] ?? material);
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const beds = new Map<string, Bed>(),
     flat: Record<string, THREE.BufferGeometry> = {
@@ -55,7 +58,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     const room = Math.max(START, Math.ceil(need * 1.5)),
       g = new THREE.BufferGeometry(),
       tone = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4),
-      mesh = new THREE.InstancedMesh(g, SKINNED[shape] ?? material, room);
+      mesh = new THREE.InstancedMesh(g, skinOf(shape), room);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.groups = from.groups;
@@ -151,17 +154,14 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
       from = light ? flat[shape] : shape === POOL ? flat[POOL] : shapes.get(shape)?.near,
       inkTone = tone.slice();
     if (!from) return null;
-    if (word) {
-      names.next();
-      inkTone[3] = names.slot(word);
-    }
+    if (word) inkTone[3] = names.slot(word, true);
     const g = new THREE.BufferGeometry(),
       materialOf =
         shape === POOL
           ? new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })
           : light
             ? (LIGHT[shape] as unknown as THREE.Material)
-            : (SKINNED[shape] ?? material),
+            : skinOf(shape),
       mesh = new THREE.InstancedMesh(g, materialOf, 1);
     if (shape === POOL) {
       (mesh.material as THREE.MeshBasicMaterial).color.setRGB(inkTone[0], inkTone[1], inkTone[2]);

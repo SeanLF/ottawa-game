@@ -3,19 +3,25 @@ import { Sf } from "../chrome/glyphs";
 import { Button } from "../chrome/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../chrome/ui/select";
 import type { ItemRow, Place } from "./items-layout";
+import { allPlaces, type PlaceUse, usedText } from "./items-used";
 
 export function ItemsPanel({
   rows,
   visit,
   notes = [],
+  used = new Map(),
 }: {
   rows: ItemRow[];
   visit: (place: Place) => void;
   notes?: readonly string[];
+  used?: ReadonlyMap<string, readonly PlaceUse[]>;
 }) {
   const [at, setAt] = useState(0),
     [copied, setCopied] = useState(""),
-    all = rows.flatMap((row) => row.places),
+    [where, setWhere] = useState("all"),
+    places = allPlaces(used),
+    matches = (place: Place) => where === "all" || used.get(place.kind)?.some((one) => one.place === where),
+    all = rows.flatMap((row) => row.places).filter(matches),
     item = all[at],
     row = rows.find((group) => group.places.includes(item));
   const choose = (place: Place | undefined) => {
@@ -23,6 +29,15 @@ export function ItemsPanel({
     setAt(all.indexOf(place));
     setCopied("");
     visit(place);
+  };
+  const chooseWhere = (picked: string | null) => {
+    if (!picked) return;
+    setWhere(picked);
+    const first = rows
+      .flatMap((group) => group.places)
+      .find((place) => picked === "all" || used.get(place.kind)?.some((one) => one.place === picked));
+    setAt(0);
+    if (first) visit(first);
   };
   const copy = async () => {
     if (!item) return;
@@ -56,18 +71,32 @@ export function ItemsPanel({
           ))}
         </SelectContent>
       </Select>
+      <Select value={where} onValueChange={chooseWhere}>
+        <SelectTrigger aria-label="Place">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All places</SelectItem>
+          {places.map((name) => (
+            <SelectItem key={name} value={name}>
+              {name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Select value={item?.id ?? ""} onValueChange={(id) => choose(all.find((place) => place.id === id))}>
         <SelectTrigger aria-label="Item">
           <SelectValue>{item?.name}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {row?.places.map(({ id, name }) => (
+          {row?.places.filter(matches).map(({ id, name }) => (
             <SelectItem key={id} value={id}>
               {name}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
+      {item && <p className="text-xs text-muted-foreground">{usedText(used.get(item.kind))}</p>}
       <div className="flex items-center gap-1">
         <Button
           variant="outline"

@@ -1,0 +1,46 @@
+import * as THREE from "three";
+import { room } from "../draw/batch.ts";
+import type { World } from "./rows.ts";
+
+export interface Bed {
+  world: World;
+  mesh: THREE.BatchedMesh;
+  ids: Map<string, number>;
+}
+const START = { pieces: 512, vertices: 30000, indices: 65000 };
+export const bedOf = (scene: THREE.Scene, world: World, material: THREE.Material): Bed => {
+  const mesh = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, material),
+    bed = { world, mesh, ids: new Map<string, number>() };
+  Object.assign(mesh, {
+    castShadow: true,
+    receiveShadow: true,
+    frustumCulled: false,
+    perObjectFrustumCulled: false,
+    sortObjects: false,
+  });
+  scene.add(mesh);
+  return bed;
+};
+export const shapeIn = (
+  bed: Bed,
+  key: string,
+  shapes: ReadonlyMap<string, THREE.BufferGeometry | null>,
+): number | null => {
+  const had = bed.ids.get(key),
+    g = shapes.get(key);
+  if (had !== undefined) return had;
+  if (!g?.index) return null;
+  room(bed.mesh, g.attributes.position.count, g.index.count);
+  const id = bed.mesh.addGeometry(g);
+  bed.ids.set(key, id);
+  return id;
+};
+export const addSlot = (bed: Bed, id: number, matrix: THREE.Matrix4): number => {
+  if (bed.mesh.instanceCount >= bed.mesh.maxInstanceCount) bed.mesh.setInstanceCount(bed.mesh.maxInstanceCount * 2);
+  const instance = bed.mesh.addInstance(id);
+  bed.mesh.setMatrixAt(instance, matrix);
+  return instance;
+};
+export const setSlot = (bed: Bed, instance: number, id: number): void => {
+  bed.mesh.setGeometryIdAt(instance, id);
+};

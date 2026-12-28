@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 const WIDE = 1024,
-  TALL = 2560,
+  TALL = 4096,
   ACROSS = 2,
   HIGH = 100,
   ROOM = 14,
@@ -10,24 +10,26 @@ export const GRID = new THREE.Vector3(ACROSS, HIGH / TALL, 0),
   NONE = -1;
 const SLOTS = ACROSS * Math.floor(TALL / HIGH);
 export const LETTERS = { from: 0.2, dark: [0.008, 0.03, 0.1], pale: [0.86, 0.84, 0.77] } as const;
-const shelf = (size: number, draw: (word: string, slot: number) => void) => {
+export const shelf = (size: number, draw: (word: string, slot: number) => void) => {
   const at = new Map<string, number>(),
-    used = new Map<string, number>();
+    used = new Map<string, number>(),
+    held = new Set<string>();
   let round = 0;
   return {
     next: () => {
       round += 1;
     },
-    slot: (word: string): number => {
+    slot: (word: string, keep = false): number => {
       if (!word) return NONE;
       const had = at.get(word);
       used.set(word, round);
+      if (keep) held.add(word);
       if (had !== undefined) return had;
       const old =
         at.size < size
           ? null
           : [...at.keys()]
-              .filter((w) => used.get(w) !== round)
+              .filter((w) => used.get(w) !== round && !held.has(w))
               .sort((a, b) => (used.get(a) ?? 0) - (used.get(b) ?? 0))[0];
       if (old === undefined) return NONE;
       const slot = old === null ? at.size : (at.get(old) ?? NONE);

@@ -41,7 +41,7 @@ import { coated, coatRow } from "../taking/livery.ts";
 import { climate } from "../core/calendar";
 import { world } from "../core/world";
 import { works } from "../street/works";
-import { type Part, partsOf, wheelParts } from "./wheel-parts.ts";
+import { type Part, partsOf, resting, wheelGears, wheelParts } from "./wheel-parts.ts";
 import { AMBER, BRAKE, LAMP, markLamps } from "./lamps.ts";
 import type { Wheel } from "../contracts/vehicles.ts";
 
@@ -222,9 +222,7 @@ export const flat = (
   });
   const out = new THREE.BufferGeometry(),
     count = g.getAttribute("position").count,
-    own = g.getAttribute("_part"),
-    gear = new Float32Array(count * 4),
-    radius = new Float32Array(count);
+    own = g.getAttribute("_part");
   for (const [name, size] of [
     ["position", 3],
     ["normal", 3],
@@ -235,14 +233,8 @@ export const flat = (
     for (let k = 0; k < count; k += 1) for (let q = 0; q < size; q += 1) data[k * size + q] = a.getComponent(k, q);
     out.setAttribute(name, new THREE.BufferAttribute(data, size));
   }
-  if (own)
-    for (let k = 0; k < count; k += 1) {
-      const id = own.getX(k) - 1,
-        part = parts[id];
-      if (part) gear.set(part, k * 4);
-      radius[k] = wheels[id]?.radius ?? 0;
-    }
   out.setIndex(g.getIndex()).applyMatrix4(at);
+  const { gear, radius } = wheelGears(out.getAttribute("position"), own, parts, wheels, out.getIndex()?.array ?? null);
   const joint = new Float32Array(count);
   if (busShift !== undefined) {
     const shift = busShift,
@@ -365,7 +357,7 @@ export const garage = async (
   for (let k = 0; k < most; k += 1) {
     cars.addInstance(shapeAt[0]);
     cars.setVisibleAt(k, false);
-    cars.setColorAt(k, new THREE.Vector4(1, 1, 1, 0) as unknown as THREE.Color);
+    cars.setColorAt(k, resting() as unknown as THREE.Color);
     slots.push(k);
   }
   return { list: all, cars, shapeAt, slots, harm: battered(scene, cars, table, most, nearOf(shapeAt)) };

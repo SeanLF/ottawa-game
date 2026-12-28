@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { grounded } from "./items-draw.ts";
+import { facing, grounded } from "./items-draw.ts";
+import { FRONT_EAST } from "./items-source.ts";
 
 test("every exhibit is put down by its own bounding box", () => {
   for (const [offset, size] of [
@@ -18,4 +19,13 @@ test("every exhibit is put down by its own bounding box", () => {
     assert.equal(sunk.position.x, 40);
     assert.equal(sunk.position.z, -60);
   }
+});
+
+test("a maker that looks east is turned to the visitor by the source field", () => {
+  const object = new THREE.Object3D();
+  facing(object, FRONT_EAST);
+  assert.equal(object.rotation.y, -Math.PI / 2);
+  const still = new THREE.Object3D();
+  facing(still);
+  assert.equal(still.rotation.y, 0);
 });

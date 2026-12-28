@@ -148,7 +148,7 @@ export const crashes = (site: Site) => {
     changed += 1;
   };
   const lent = (stuff: NonNullable<ReturnType<Site["things"]>>, { shape, tone }: Taken): THREE.InstancedMesh | null => {
-    const mesh = spare.get(shape)?.pop() ?? stuff.loose(shape, tone);
+    const mesh = spare.get(shape)?.pop() ?? (stuff.skin(shape) ? stuff.loose(shape, tone) : null);
     if (mesh) {
       mesh.geometry.getAttribute("tone").array.set(tone);
       mesh.geometry.getAttribute("tone").needsUpdate = true;

@@ -9,7 +9,8 @@ export interface Entry {
   group: string;
   family: string;
 }
-const printed: ReadonlySet<string> = new Set(data.printed),
+const groups = data.groups as unknown as { name: string; shapes?: string[] }[],
+  printed: ReadonlySet<string> = new Set(data.printed),
   shapeOf = (kind: Kind): string => kind.looks[0].parts[0]?.[0] ?? kind.name,
   lookOf = (kind: Kind): string =>
     printed.has(kind.name) ? shapeOf(kind) : JSON.stringify(kind.looks.map(({ parts }) => parts)),
@@ -36,14 +37,15 @@ export const catalog = (kinds: readonly Kind[], words: ReadonlyMap<number, reado
     if (seen.has(look) || (printed.has(kind.name) && words.has(index))) return [];
     seen.add(look);
     const shape = shapeOf(kind),
-      group = data.groups.find(({ shapes }) => shapes?.includes(shape))?.name ?? "";
+      shaped = groups.find(({ shapes }) => shapes?.includes(shape))?.name ?? "",
+      group = kind.sort ?? shaped;
     return [
       {
         index,
         kind,
         group,
         family: familyOf(shape) ?? shape,
-        title: named.get(kind.name)!.length > 1 || group ? shape : kind.name,
+        title: named.get(kind.name)!.length > 1 || shaped ? shape : kind.name,
       },
     ];
   });

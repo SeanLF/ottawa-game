@@ -12,8 +12,9 @@ import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
 import { gallery } from "./items-draw";
-import { gather } from "./items-source";
+import { FRONT_EAST, gather } from "./items-source";
 import { sources } from "./items-sources";
+import { usedIn } from "./items-used";
 import { ItemsPanel } from "./items-panel";
 import { field, label, sign, spacing } from "./items.json";
 
@@ -131,11 +132,16 @@ const markers = (scene: THREE.Scene, rows: readonly ItemRow[]) => {
   return plaques;
 };
 
-const panel = (rows: ItemRow[], visit: (place: Place) => void, notes: readonly string[]) => {
+const panel = (
+  rows: ItemRow[],
+  visit: (place: Place) => void,
+  notes: readonly string[],
+  used: ReturnType<typeof usedIn>,
+) => {
   const node = document.createElement("div");
   document.body.append(node);
   const root = createRoot(node),
-    draw = () => root.render(createElement(ItemsPanel, { rows, visit, notes }));
+    draw = () => root.render(createElement(ItemsPanel, { rows, visit, notes, used }));
   draw();
   return draw;
 };
@@ -170,6 +176,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         const words = wordRows(stock),
           furnitureSource = {
             name: "furniture",
+            front: FRONT_EAST,
             list: async () => furnitureOf(stock, words),
             make: async (id: string) => stock.make(Number(id), words.get(Number(id))),
           },
@@ -178,7 +185,8 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           rows = layout(gathered.exhibits, field),
           places = rows.flatMap((row) => row.places),
           notes = gathered.failed.map((name) => `${name} could not be shown`),
-          byName = new Map(all.map((source) => [source.name, source]));
+          byName = new Map(all.map((source) => [source.name, source])),
+          used = usedIn(stock.list.kinds, stock.list.rows);
         plot.extend(places);
         const plaques = markers(scene, rows);
         let draw = () => {},
@@ -193,7 +201,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           scan();
         };
         Object.assign(lab, { items: places, stuff: stock, loaded: () => show.loaded() });
-        draw = panel(rows, visit, notes);
+        draw = panel(rows, visit, notes, used);
         if (places[0]) visit(places[0]);
         setInterval(() => {
           show.eye(me.x, me.y);

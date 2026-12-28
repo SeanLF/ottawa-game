@@ -249,7 +249,7 @@ const makers = (world: World) => {
         m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });
       m.colorNode = seen;
       holes.set(m, seen.a);
-      m.positionNode = shapes.flying();
+      shapes.place(m, shapes.flying());
       return m;
     },
     thing: () => signed(world, thingSkin(world)),
