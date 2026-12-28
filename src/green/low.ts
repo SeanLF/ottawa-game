@@ -1,4 +1,4 @@
-import { family, identified } from "../contracts/material-looks.ts";
+import { family, identified, optionsOf } from "../contracts/material-looks.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { quality } from "../detail/settings";
@@ -13,8 +13,8 @@ import { Bed, hash, plain, range, ROW, season, shine, smooth, thinned, world, ye
 
 const CLOSE = [12, 13.5, 15],
   HALF_CARD = 0.74,
-  SOD = 15,
-  FINE = 5.5,
+  SOD = optionsOf(family("low", "core"), "blade").height,
+  FINE = optionsOf(family("low", "turf"), "blade").height,
   CLEAR = 0.85,
   ALONE = 60,
   STEP = 0.42,
