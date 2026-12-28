@@ -211,7 +211,7 @@ export const pen = (s: Sheet, frame: Frame) => {
         t.map((k) => [ring[k][0], ring[k][1], 0, 0]),
       );
   };
-  const turned = (p: Point, steps: Point[], sides: number, look: string | number, tone?: number[], smooth = true) =>
+  const turned = (p: Point, steps: Point[], sides: number, look: string, tone?: number[], smooth = true) =>
     lathe(s, frame.place(p).slice(0, 2), steps, sides, frame.degrees, look, tone, smooth);
   return { face, plate, block, belt, lid, turned, place: frame.place, way: frame.way };
 };

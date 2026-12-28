@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
-import { cell, rig } from "../people/pose.ts";
+import { cell, type Pose, rig } from "../people/pose.ts";
 import { GRIP, PEG, SEAT } from "./astride.ts";
 
 const [folk] = process.argv.slice(2),
@@ -14,14 +13,14 @@ const [folk] = process.argv.slice(2),
   RAD = Math.PI / 180;
 if (existsSync(`${folk}/${NAME}.bones`) && !process.argv.includes("--again"))
   throw new Error(`${NAME} is there already and the page may read it: choose a new number here and in the page`);
-const v = (x, y, z) => new Vector3(x, y, z),
-  mix = (a, b, t) => a + (b - a) * t,
-  pitch = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), deg * RAD),
+const v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z),
+  mix = (a: number, b: number, t: number): number => a + (b - a) * t,
+  pitch = (deg: number): Quaternion => new Quaternion().setFromAxisAngle(v(1, 0, 0), deg * RAD),
   SIDES = [
     ["l", 1],
     ["r", -1],
-  ];
-const astride = (low, down) => {
+  ] as const;
+const astride = (low: number, down: number): Pose => {
   const now = start(),
     lean = mix(14, 50, low);
   now.trunk(v(down * 0.03, SEAT[1] + 0.095, mix(SEAT[0], SEAT[0] - 0.06, low)), pitch(lean * 0.45), (share) =>
@@ -57,7 +56,7 @@ const rides = Array.from({ length: 6 }, (_, k) => astride(k / 5, 0)),
   stands = [astride(0, 1), astride(0, 1)],
   own = [...rides, ...stands],
   cells = own.flatMap((p) => kept.flatMap((k) => cell(body, p, k).map(half)));
-const other = JSON.parse(readFileSync(`${folk}/me-monowheel.json`, "utf8")),
+const other = JSON.parse(readFileSync(`${folk}/me-monowheel.json`, "utf8")) as { bones: number; fall: number[] },
   raw = readFileSync(`${folk}/me-monowheel.bones`),
   wide = kept.length * 12,
   [first, count, fps] = other.fall,

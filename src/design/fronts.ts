@@ -1,4 +1,6 @@
-import { chanceNode, glintNode } from "../core/chance.ts";
+import { box1, mural } from "./mural.ts";
+import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
+import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -65,21 +67,6 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const hash1 = (n: F): F => glintNode(n.mul(91.3458));
-const noise2 = (p: V2): F => {
-  const i = p.floor(),
-    f = p.fract(),
-    u = f.mul(f).mul(f.mul(-2).add(3)),
-    a = chanceNode(i),
-    b = chanceNode(i.add(vec2(1, 0))),
-    c = chanceNode(i.add(vec2(0, 1))),
-    d = chanceNode(i.add(vec2(1, 1)));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) as unknown as F;
-};
-const box1 = (lo: number, hi: number, x: F, soft: F): F =>
-  smoothstep(float(lo).sub(soft), float(lo).add(soft), x).mul(
-    smoothstep(float(hi).sub(soft), float(hi).add(soft), x).oneMinus(),
-  ) as unknown as F;
 const palette = (rows: readonly (readonly [number, number, number])[], k: F): V3 => {
   let out = vec3(...rows[0]) as V3;
   for (let q = 1; q < rows.length; q += 1) out = mix(out, vec3(...rows[q]), step(q - 0.5, k)) as V3;
@@ -178,41 +165,46 @@ const room1 = (p: V3, ray: V3, seed: F, shop: F): { c: V3; lit: F } => {
     g = w.mul(vec2(2.2, 2.4)),
     id = g.floor(),
     f = g.fract(),
-    shelf = step(0.5, step(0.66, chanceNode(vec2(seed.mul(3).floor(), isX.select(1, 2))).add(shop.mul(0.35))))
+    shelf = step(0.5, step(0.66, hashNode(vec2(seed.mul(3).floor(), isX.select(1, 2))).add(shop.mul(0.35))))
       .mul(step(0.25, w.y))
       .mul(step(w.y, 2.2)) as F,
-    tall = chanceNode(id.add(vec2(seed, seed)))
+    tall = hashNode(id.add(vec2(seed, seed)))
       .mul(0.5)
       .add(0.35) as F,
     thing = mix(
-      mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.3), chanceNode(id.mul(1.7).add(vec2(seed, seed)))),
+      mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.3), hashNode(id.mul(1.7).add(vec2(seed, seed)))),
       hash1(seed.add(5))
         .lessThan(0.5)
         .select(vec3(0.2, 0.3, 0.22), vec3(0.46, 0.17, 0.1)),
-      step(0.78, chanceNode(id.add(9))),
+      step(0.78, hashNode(id.add(9))),
     ) as V3,
     shelfC = mix(
-      mix(vec3(0.22, 0.13, 0.07), thing, step(f.y, tall.add(0.09)).mul(step(0.12, f.x)).mul(step(f.x, 0.9))),
-      warm.mul(w.y.div(3).mul(0.25).add(0.6)).mul(0.55),
+      vec3(0.22, 0.13, 0.07),
+      mix(
+        warm.mul(w.y.div(3).mul(0.25).add(0.6)).mul(0.55),
+        thing,
+        step(f.y, tall.add(0.09)).mul(step(0.12, f.x)).mul(step(f.x, 0.9)),
+      ),
       step(0.09, f.y),
     ) as V3,
-    panel = step(0.86, chanceNode(id.add(vec2(seed.mul(2), seed.mul(2)))))
+    panel = step(0.86, hashNode(id.add(vec2(seed.mul(2), seed.mul(2)))))
       .mul(step(0.15, f.x))
       .mul(step(f.x, 0.85))
       .mul(step(0.2, f.y))
       .mul(step(f.y, 0.8)) as F,
     wall = mix(
       warm.mul(w.y.div(3).mul(0.25).add(0.6)),
-      mix(mix(vec3(0.2, 0.32, 0.36), vec3(0.7, 0.42, 0.2), chanceNode(id.mul(3))), shelfC, shelf),
+      mix(mix(vec3(0.2, 0.32, 0.36), vec3(0.7, 0.42, 0.2), hashNode(id.mul(3))), shelfC, shelf),
       max(shelf, panel.mul(shelf.oneMinus())),
     ) as V3;
   return { c: mix(wall, yC, isY) as V3, lit: dim.mul(q.z.mul(0.22).exp().mul(0.65).add(0.35)) as F };
 };
 const leafOf = (uvB: V2, seedF: F, vIn: V3): { c: V3; alpha: F } => {
-  const q = uvB.x.greaterThan(1.5).select(uvB.sub(vec2(2, 0)), uvB) as V2,
+  const vine = step(1.5, uvB.x) as F,
+    q = uvB.sub(vec2(vine.mul(2), 0)) as V2,
     seen = texture(leaf, q) as unknown as V4,
     n1 = noise2(vec2(vIn.x, vIn.y).mul(2.3).add(vec2(seedF, seedF))),
-    green = mix(vec3(0.075, 0.15, 0.04), vec3(0.26, 0.36, 0.1), n1).mul(seen.g.mul(0.01).add(0.5)) as V3,
+    green = mix(vec3(0.075, 0.15, 0.04), vec3(0.26, 0.36, 0.1), n1).mul(seen.g.add(0.5)) as V3,
     bloom = step(
       0.8,
       noise2(
@@ -222,38 +214,18 @@ const leafOf = (uvB: V2, seedF: F, vIn: V3): { c: V3; alpha: F } => {
       ),
     )
       .mul(step(0.55, hash1(seedF.floor())))
-      .mul(0.8) as F,
+      .mul(0.85) as F,
     pick = hash1(seedF.add(2)),
     petal = pick
       .lessThan(0.4)
       .select(vec3(0.72, 0.6, 0.5), pick.lessThan(0.7).select(vec3(0.6, 0.17, 0.12), vec3(0.66, 0.42, 0.08))) as V3;
-  return { c: mix(green, petal, bloom) as V3, alpha: step(0.45, seen.a) as F };
-};
-const mural = (uvB: V2, seedF: F): V3 => {
-  const a3 = hash1(seedF.add(1)),
-    b3 = hash1(seedF.add(2)),
-    sky3 = a3
-      .lessThan(0.35)
-      .select(vec3(0.66, 0.5, 0.3), a3.lessThan(0.7).select(vec3(0.3, 0.46, 0.5), vec3(0.66, 0.36, 0.24))) as V3,
-    far3 = b3.lessThan(0.5).select(vec3(0.16, 0.3, 0.27), vec3(0.44, 0.24, 0.3)) as V3,
-    near3 = b3.lessThan(0.5).select(vec3(0.55, 0.3, 0.1), vec3(0.12, 0.24, 0.16)) as V3,
-    q3 = uvB.div(vec2(3.6, 3.3)) as V2,
-    dist = uvB.sub(vec2(a3.mul(1.5).add(0.9), 2.35)).length(),
-    hill = sin(q3.x.mul(5).add(seedF)).mul(0.13).add(0.46) as F,
-    hill2 = sin(q3.x.mul(7).sub(seedF.mul(2)))
-      .mul(0.1)
-      .add(0.28) as F,
-    wave = sin(q3.x.mul(22).add(seedF)).mul(0.03).add(0.12) as F,
-    soft = float(0.004),
-    base = mix(sky3, sky3.mul(1.35), q3.y) as V3,
-    sun = mix(base, vec3(0.8, 0.58, 0.2), smoothstep(0.42, 0.435, dist).oneMinus()) as V3,
-    hills = mix(
-      mix(sun, far3, smoothstep(hill.sub(soft), hill.add(soft), q3.y).oneMinus()),
-      near3,
-      smoothstep(hill2.sub(soft), hill2.add(soft), q3.y).oneMinus(),
-    ) as V3,
-    sea = mix(hills, vec3(0.13, 0.32, 0.38), smoothstep(wave.sub(soft), wave.add(soft), q3.y).oneMinus()) as V3;
-  return sea.mul(noise2(uvB.mul(6)).mul(0.22).add(0.82)).mul(noise2(uvB.mul(40)).mul(0.08).add(1)) as V3;
+  const at = vec2(vIn.x, vIn.y) as V2,
+    bare = stems(q.mul(0.45).add(seedF.floor()) as V2, seedF, fwidth(q.x).mul(0.45) as F).mul(step(q.y.mul(0.9), 0.95)),
+    alpha = mix(seen.a, bare, vineBare(seedF).mul(vine));
+  return {
+    c: mix(boxed(green, petal, bloom, at, seedF), vined(green, petal, bloom, seedF), vine) as V3,
+    alpha: step(0.45, alpha) as F,
+  };
 };
 const rayOf = (spot: Spot, vIn: V3): V3 => {
   const { size, trans, across, out } = spot,
@@ -277,8 +249,9 @@ const woodOf = (spot: Spot, seedF: F, slot: F, kind: V4): V3 => {
           .mul(0.4)
           .mul(fine),
       ) as F,
-    deckOr = slot.greaterThan(7.5).select(mix(wood, vec3(0.42, 0.3, 0.18), 0.55), wood) as V3,
-    baseWood = slot.greaterThan(0.5).select(deckOr.mul(1.12), wood.mul(0.92)) as V3,
+    baseWood = slot
+      .greaterThan(7.5)
+      .select(mix(wood, vec3(0.42, 0.3, 0.18), 0.55), wood.mul(slot.greaterThan(0.5).select(1.12, 0.92))) as V3,
     boardVar = mix(
       1,
       hash1(spot.uvB.y.div(0.15).floor().add(seedF)).mul(0.24).add(0.88),
@@ -306,7 +279,7 @@ const partsOf = (spot: Spot) => {
     lampC = vec3(0.9, 0.7, 0.4) as V3,
     lampGlow = vec3(1.2, 0.75, 0.32) as V3,
     g2 = vec2(vIn.x, vIn.z).mul(9) as V2,
-    id2 = chanceNode(g2.floor().add(vec2(seedF.floor(), seedF.floor()))) as F,
+    id2 = hashNode(g2.floor().add(vec2(seedF.floor(), seedF.floor()))) as F,
     round1 = smoothstep(0.32, 0.5, g2.fract().sub(0.5).length()).oneMinus() as F,
     goodsPick = hash1(vIn.x.mul(2.56).add(9).floor().add(seedF)) as F,
     goodsColour = goodsPick
@@ -329,11 +302,7 @@ const partsOf = (spot: Spot) => {
       .mul(box1(0.05, 0.95, stoneSf.y, float(0.03)))
       .oneMinus() as F,
     stoneC = vec3(0.44, 0.38, 0.28)
-      .mul(
-        chanceNode(vec2(stoneX, stoneSt.y).floor().add(vec2(seedF, seedF)))
-          .mul(0.35)
-          .add(0.8),
-      )
+      .mul(hashNode(vec2(stoneX, stoneSt.y).floor().add(seedF.floor())).mul(0.35).add(0.8))
       .mul(seam2.mul(0.5).oneMinus()) as V3,
     zero = vec3(0) as V3,
     glassC = room.c.mul(0.12) as V3,

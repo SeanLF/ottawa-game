@@ -1,15 +1,15 @@
-// @ts-nocheck
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
+import type { Primitive } from "@gltf-transform/core";
 import { writer } from "../../tools/models/glb.ts";
 import { bleed } from "../green/pixels.ts";
 import attire from "../people/attire.json" with { type: "json" };
 import { lighter } from "../people/coats.ts";
 import { io } from "../people/source.ts";
-import { joined, wrapped } from "./join.ts";
+import { type Joined, joined, type Person, type Shape, type Skull, wrapped } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
-import { coverOf, fileOf, ready, settled, shodAs, tailor } from "./recipe.ts";
+import { asked, coverOf, fileOf, ready, settled, shodAs, tailor } from "./recipe.ts";
 
 const [ktx, folk, sheets, to] = process.argv.slice(2),
   WIDE = 2048,
@@ -17,14 +17,14 @@ const [ktx, folk, sheets, to] = process.argv.slice(2),
   NEAR = 6500,
   FAR = 1500,
   write = writer(io, true),
-  json = (f) => JSON.parse(readFileSync(`${folk}/${f}.json`, "utf8")),
-  known = json(rows.table),
-  middles = json("coat-3"),
-  { people } = json("seats");
-const numbers = (p, name, size, by = 1) => {
+  json = <T>(f: string): T => JSON.parse(readFileSync(`${folk}/${f}.json`, "utf8")),
+  known = json<Record<string, { skull: Skull }>>(rows.table),
+  middles = json<Record<string, { skull: number[] }>>("coat-3"),
+  { people } = json<{ people: Record<string, { skull: Skull }> }>("seats");
+const numbers = (p: Primitive, name: string, size: number, by = 1): Float32Array => {
   const a = p.getAttribute(name),
-    out = new Float32Array(p.getAttribute("POSITION").getCount() * size),
-    e = [];
+    out = new Float32Array(p.getAttribute("POSITION")!.getCount() * size),
+    e: number[] = [];
   if (a)
     for (let k = 0; k < out.length / size; k += 1) {
       a.getElement(k, e);
@@ -32,7 +32,7 @@ const numbers = (p, name, size, by = 1) => {
     }
   return out;
 };
-const shape = (p, by = 1) => ({
+const shape = (p: Primitive, by = 1): Shape => ({
   at: numbers(p, "POSITION", 3, by),
   up: numbers(p, "NORMAL", 3),
   uv: numbers(p, "TEXCOORD_0", 2),
@@ -40,15 +40,22 @@ const shape = (p, by = 1) => ({
   shares: numbers(p, "WEIGHTS_0", 4),
   index: p.getIndices()?.getArray() ?? [],
 });
-const people1 = new Map(),
-  person = (id) => people1.get(id) ?? people1.set(id, opened(id)).get(id);
-const opened = async (id) =>
+const people1 = new Map<string, Promise<Person>>();
+const person = (id: string): Promise<Person> => {
+  let made = people1.get(id);
+  if (!made) {
+    made = opened(id);
+    people1.set(id, made);
+  }
+  return made;
+};
+const opened = async (id: string): Promise<Person> =>
   Object.fromEntries(
     (await io.read(`${folk}/${fileOf(id)}`))
       .getRoot()
       .listNodes()
       .map((node) => {
-        const p = node.getMesh().listPrimitives()[0];
+        const p = node.getMesh()!.listPrimitives()[0];
         return [
           node.getName(),
           node.getName() === "map"
@@ -56,13 +63,13 @@ const opened = async (id) =>
             : { ...shape(p, rows.metres), to: numbers(p, "TEXCOORD_1", 2) },
         ];
       }),
-  );
-const coat = async (id) => {
+  ) as Person;
+const coat = async (id: string) => {
   const node = (await io.read(`${folk}/${id}-coat-3-near.glb`))
       .getRoot()
       .listNodes()
-      .find((n) => n.getMesh()),
-    p = node.getMesh().listPrimitives()[0],
+      .find((n) => n.getMesh())!,
+    p = node.getMesh()!.listPrimitives()[0],
     m = shape(p),
     [t, s] = [node.getWorldTranslation(), node.getWorldScale()];
   return {
@@ -72,7 +79,7 @@ const coat = async (id) => {
     puff: numbers(p, "_PUFF", 1),
   };
 };
-const saved = async (name, m) => {
+const saved = async (name: string, m: Joined): Promise<void> => {
   const garb = Int8Array.from(m.garb),
     extra = {
       TEXCOORD_0: ["VEC2", 2, Float32Array, m.uv, false],
@@ -81,10 +88,11 @@ const saved = async (name, m) => {
       _GARB: ["SCALAR", 1, Int8Array, garb, false],
       _PUFF: ["SCALAR", 1, Uint8Array, m.puff.map((v) => Math.round(v * 255)), true],
     };
-  for (const [level, goal, error, loose] of [
+  const levels: [string, number, number, boolean][] = [
     ["near", NEAR, 0.01, false],
     ["far", FAR, 0.2, true],
-  ]) {
+  ];
+  for (const [level, goal, error, loose] of levels) {
     const file = `${to}/${name}-${level}.glb`;
     if (existsSync(file)) throw new Error(`${file} is there already and the page may read it: choose a new name`);
     console.log(
@@ -100,7 +108,7 @@ const saved = async (name, m) => {
   }
 };
 for (const { body, model, who } of attire.people) {
-  const r = settled({ ...ready(who.face), ...who }),
+  const r = settled(asked.parse({ ...ready(who.face), ...who })),
     covered = coverOf(r.hair),
     donor = tailor(r),
     [face, hair, top, trousers] = await Promise.all([r.face, r.hair, r.top, r.trousers].map(person)),

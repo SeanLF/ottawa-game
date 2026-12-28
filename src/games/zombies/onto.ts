@@ -5,7 +5,7 @@ interface Joint {
   p: Vector3;
   q: Quaternion;
 }
-type RecordedPose = Record<string, Joint>;
+export type RecordedPose = Record<string, Joint>;
 const HANGS = 0.5,
   ZERO = new Vector3();
 const hangs = (p: RecordedPose, s: string) => p.chest.q.clone().invert().multiply(p[`clavicle_${s}`].q);

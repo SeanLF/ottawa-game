@@ -328,7 +328,7 @@ export const office = (s: Sheet, x: number, y: number, detail: boolean) => {
     up = (p: Point): Point => [p[0], p[1], (p[2] ?? 0) + FLOOR],
     d: Draw = Object.assign(pen(s, { ...FRAME, place: (p: Point): Point => up(FRAME.place(p)) }), {
       s,
-      turned: (p: Point, list: Point[], ...more: [number, string | number, number[]?, boolean?]) =>
+      turned: (p: Point, list: Point[], ...more: [number, string, number[]?, boolean?]) =>
         base.turned(
           p,
           list.map(([r, z]) => [r, z + FLOOR]),

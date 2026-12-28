@@ -1,8 +1,46 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { bodyOf, keptOf } from "../people/body.ts";
 import { rig } from "../people/pose.ts";
+
+type Triple = readonly [number, number, number];
+type Pair = readonly [number, number];
+interface Arm {
+  way?: Triple;
+  reach?: number;
+  fingers: Triple;
+  thumb: Triple;
+  elbow: Triple;
+  spot?: Triple;
+  shrug?: number;
+}
+interface Leg {
+  ankle: Triple;
+  toes: number;
+  knee?: Triple;
+  ground?: boolean;
+}
+interface Side {
+  arm: Arm;
+  leg: Leg;
+}
+interface StanceInput {
+  hips?: Triple;
+  low?: Triple;
+  chest: Triple;
+  gaze: Triple;
+  fists?: Pair;
+  l: Side;
+  r: Side;
+}
+interface Taken {
+  hips: number[];
+  turns: number[];
+}
+interface Result extends Taken {
+  fists: Pair;
+  bend: { knee: number; elbow: number };
+}
 
 const [folk] = process.argv.slice(2),
   body = bodyOf("Male_Adult_08"),
@@ -13,21 +51,22 @@ const [folk] = process.argv.slice(2),
   SIDES = [
     ["l", 1],
     ["r", -1],
-  ],
+  ] as const,
   LEG = 0.795;
-const v = (x, y, z) => new Vector3(x, y, z),
-  about = (x, y, z) => {
+const v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z),
+  about = (x: number, y: number, z: number): Quaternion => {
     const a = v(x, y, z).multiplyScalar(RAD);
     return new Quaternion().setFromAxisAngle(a.clone().normalize(), a.length());
   },
-  pitch = (deg) => about(deg, 0, 0),
-  of = (name) => body.names.indexOf(name);
-const above = (k) => {
+  pitch = (deg: number): Quaternion => about(deg, 0, 0),
+  of = (name: string): number => body.names.indexOf(name);
+type Now = ReturnType<typeof start>;
+const above = (k: number): number => {
     for (let p = body.parents[k]; p >= 0; p = body.parents[p]) if (ids.includes(p)) return ids.indexOf(p);
     return -1;
   },
   parents = ids.map(above);
-const stance = ({ hips = [0, 0.895, 0], low = [0, 0, 0], chest, gaze, l, r, fists = [0, 0] }) => {
+const stance = ({ hips = [0, 0.895, 0], low = [0, 0, 0], chest, gaze, l, r, fists = [0, 0] }: StanceInput): Result => {
   const now = start(),
     from = about(...low),
     to = about(...chest);
@@ -45,12 +84,12 @@ const stance = ({ hips = [0, 0.895, 0], low = [0, 0, 0], chest, gaze, l, r, fist
         arm: { way, reach = 0.97, fingers, thumb, elbow, spot },
         leg: { ankle, toes, knee = [0.12, 0.1, 1], ground = false },
       } = s === "l" ? l : r,
-      out = (p) => v(p[0] * sign, p[1], p[2]),
+      out = (p: readonly number[]): Vector3 => v(p[0] * sign, p[1], p[2]),
       from = now.at[of(`upperarm_${s}`)],
       along = out(fingers).normalize();
     const wrist = spot
         ? grip(s, sign, out(spot), along, out(thumb)).wrist
-        : from.clone().addScaledVector(out(way).normalize(), (arm(s)[0] + arm(s)[1]) * reach),
+        : from.clone().addScaledVector(out(way!).normalize(), (arm(s)[0] + arm(s)[1]) * reach),
       most = (arm(s)[0] + arm(s)[1]) * 0.985,
       far = wrist.clone().sub(from);
     now.hand(
@@ -68,38 +107,47 @@ const stance = ({ hips = [0, 0.895, 0], low = [0, 0, 0], chest, gaze, l, r, fist
   }
   return { ...taken(now.pose.turn, now.at[of("pelvis")]), fists, bend: now.pose.bend };
 };
-const from0 = (now) => now.turn[of("pelvis")];
-const taken = (turn, hips) => ({
+const from0 = (now: Now): Quaternion => now.turn[of("pelvis")];
+const taken = (turn: Quaternion[], hips: Vector3): Taken => ({
   hips: hips.toArray(),
   turns: ids.flatMap((b, k) =>
     (parents[k] < 0 ? turn[b].clone() : turn[ids[parents[k]]].clone().invert().multiply(turn[b])).normalize().toArray(),
   ),
 });
-const standing = () => {
+const standing = (): Result => {
   const {
       acts: {
         stand: [first],
       },
-    } = JSON.parse(readFileSync(`${folk}/me.json`, "utf8")),
+    } = JSON.parse(readFileSync(`${folk}/me.json`, "utf8")) as { acts: { stand: [number, ...number[]] } },
     raw = readFileSync(`${folk}/me.bones`),
     cells = new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2),
     turn = body.rest.map(() => new Quaternion());
-  const wide = (h) => {
+  const wide = (h: number): number => {
     const e = (h >> 10) & 31,
       m = h & 1023;
     return (h & 0x8000 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : 2 ** -14 * (m / 1024));
   };
-  let hips = null;
+  let hips: Vector3 | null = null;
   ids.forEach((b, k) => {
     const e = Array.from(cells.subarray((first * ids.length + k) * 12, (first * ids.length + k + 1) * 12), wide),
-      m = new Matrix4().set(...e, 0, 0, 0, 1);
+      m = new Matrix4().set(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], 0, 0, 0, 1);
     turn[b].setFromRotationMatrix(m);
     if (b === of("pelvis")) hips = body.rest[b].clone().applyMatrix4(m);
   });
-  return { ...taken(turn, hips), fists: [0, 0], bend: { knee: Math.PI, elbow: Math.PI } };
+  return { ...taken(turn, hips!), fists: [0, 0], bend: { knee: Math.PI, elbow: Math.PI } };
 };
-const down = { fingers: [0.12, -1, 0.1], thumb: [0, 0.1, 1], elbow: [0.7, 0, -1] },
-  up = { fingers: [0, 1, 0.05], thumb: [-1, 0, 0], elbow: [1, 0, 0.35], shrug: 26 };
+const down: Pick<Arm, "fingers" | "thumb" | "elbow"> = {
+    fingers: [0.12, -1, 0.1],
+    thumb: [0, 0.1, 1],
+    elbow: [0.7, 0, -1],
+  },
+  up: Pick<Arm, "fingers" | "thumb" | "elbow" | "shrug"> = {
+    fingers: [0, 1, 0.05],
+    thumb: [-1, 0, 0],
+    elbow: [1, 0, 0.35],
+    shrug: 26,
+  };
 const all = {
   stands: standing(),
   hovers: stance({
@@ -297,7 +345,7 @@ const hands = SIDES.flatMap(([s, sign]) => {
     n = f.clone().cross(a).multiplyScalar(sign).normalize();
   return [at, f, n].map((p) => p.toArray().map((x) => +x.toFixed(4)));
 });
-const short = (list) => list.map((x) => +x.toFixed(4));
+const short = (list: readonly number[]): number[] => list.map((x) => +x.toFixed(4));
 writeFileSync(
   `${folk}/me-stances-3.json`,
   JSON.stringify({

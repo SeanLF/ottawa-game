@@ -1,8 +1,31 @@
-// @ts-nocheck
 import { FRAME, IRON, RUBBLE, SASH, SLATE, STONE, TRIM } from "./centre.ts";
 import { pen, sidesOf } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 import { panel, pointed, spot, storey } from "./gothic.ts";
 
+type Point = number[];
+type Side = ReturnType<typeof sidesOf>[number];
+type Draw = ReturnType<typeof pen> & { s: ReturnType<typeof sheet> };
+type Rect = [number, number, number, number];
+interface ArchShape {
+  half: number;
+  from: number;
+  spring: number;
+  rise: number;
+  rim: number;
+  look?: string;
+  tone?: number[];
+}
+interface Opening extends ArchShape {
+  mid: number;
+}
+interface DormerSpec {
+  half: number;
+  z: number;
+  high: number;
+  out: number;
+  run: number;
+}
 const DRESSED = "masonry:3",
   LOW = -4,
   FIRST = 8.2,
@@ -17,14 +40,14 @@ const BASE = { half: 0.42, from: 0.9, spring: 1.9, rise: 0.55, rim: 0.2 },
   DOOR = { ...HALL, from: 3.45, look: "arch:1", tone: TRIM },
   GATE = { half: 1.5, from: -0.6, spring: 3.1, rise: 2.9, rim: 0.45, look: "arch:1", tone: TRIM },
   SLIT = { half: 0.27, from: 4.3, spring: 6.4, rise: 0.6, rim: 0.08 };
-const box = (u0, u1, v0, v1) => [
+const box = (u0: number, u1: number, v0: number, v1: number): Point[] => [
   [u0, v0],
   [u1, v0],
   [u1, v1],
   [u0, v1],
 ];
-const boxOn = (e, [u0, u1, v0, v1]) => (e < 0 ? [u0, u1, v0, v1] : [-u1, -u0, v0, v1]),
-  wallOn = (e, a, b) =>
+const boxOn = (e: number, [u0, u1, v0, v1]: number[]): Rect => (e < 0 ? [u0, u1, v0, v1] : [-u1, -u0, v0, v1]),
+  wallOn = (e: number, a: Point, b: Point): Side =>
     sidesOf(
       e < 0
         ? [a, b]
@@ -47,22 +70,28 @@ const WING = [-70.8, -37.2, -0.8, 31.2],
   BACK = [-33, -11, 59.3, 67.5],
   SIDE = [-41, -33, 31.2, 59];
 
-const every = (long, bays, shape, offs = [0], skip = () => false) =>
+const every = <T extends ArchShape>(
+  long: number,
+  bays: number,
+  shape: T,
+  offs: number[] = [0],
+  skip: (k: number) => boolean = () => false,
+): (T & { mid: number })[] =>
   Array.from({ length: bays }, (_, k) =>
     skip(k) ? [] : offs.map((o) => ({ ...shape, mid: ((k + 0.5) * long) / bays + o })),
   ).flat();
-const strings = (d, w, list) => {
+const strings = (d: Draw, w: Side, list: number[][]) => {
   for (const [z0, z1, out] of list)
     d.block(w, 0, w.long, z0, z1, 0, out, DRESSED, TRIM, { sides: false, top: true, under: true });
 };
-const corbels = (d, w, z0, z1, out, each) => {
+const corbels = (d: Draw, w: Side, z0: number, z1: number, out: number, each: number) => {
   const n = Math.max(1, Math.round(w.long / each));
   for (let k = 0; k < n; k += 1) {
     const u = ((k + 0.5) * w.long) / n;
     d.block(w, u - 0.15, u + 0.15, z0, z1, 0, out, DRESSED, TRIM, { under: true });
   }
 };
-const range = (d, w, low, high, detail) => {
+const range = (d: Draw, w: Side, low: Opening[], high: Opening[], detail: boolean) => {
   storey(d, w, [0, w.long, LOW, FIRST], low, STONE, detail);
   storey(d, w, [0, w.long, FIRST, EAVES], high, STONE, detail);
   strings(
@@ -76,8 +105,8 @@ const range = (d, w, low, high, detail) => {
   );
   if (detail) corbels(d, w, 12.35, 12.75, 0.28, 0.66);
 };
-const dormer = (d, w, u, { half, z, high, out, run }, detail) => {
-  const at = (o, y, e) => spot(w, u + o, y, e),
+const dormer = (d: Draw, w: Side, u: number, { half, z, high, out, run }: DormerSpec, detail: boolean) => {
+  const at = (o: number, y: number, e: number): Point => spot(w, u + o, y, e),
     slope = [half, high];
   d.face([at(-half, z, out), at(half, z, out), at(0, z + high, out)], w.n, "boards", LEAD);
   d.face(
@@ -108,7 +137,15 @@ const dormer = (d, w, u, { half, z, high, out, run }, detail) => {
     );
   }
 };
-export const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
+export const hip = (
+  d: Draw,
+  [u0, u1, v0, v1]: number[],
+  z0: number,
+  z1: number,
+  inU: number,
+  inV: number,
+  tone = SLATE,
+) => {
   const low = box(u0, u1, v0, v1),
     top = box(u0 + inU, u1 - inU, v0 + inV, v1 - inV);
   sidesOf(low).forEach((w, k) => {
@@ -134,7 +171,7 @@ export const hip = (d, [u0, u1, v0, v1], z0, z1, inU, inV, tone = SLATE) => {
   });
   d.lid(top, z1, "metal", LEAD);
 };
-const plain = (d, w, z0, z1, look, floors, tone = RUBBLE) => {
+const plain = (d: Draw, w: Side, z0: number, z1: number, look: string, floors: number, tone = RUBBLE) => {
   const h = z1 - z0 + 1000 * floors,
     foot = z0 > 0 ? 0 : -3;
   d.face(
@@ -150,18 +187,18 @@ const plain = (d, w, z0, z1, look, floors, tone = RUBBLE) => {
     ],
   );
 };
-export const crest = (d, a, b, z, high, each, detail) => {
+export const crest = (d: Draw, a: Point, b: Point, z: number, high: number, each: number, detail: boolean) => {
   const { s, place } = d,
     long = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n = Math.max(1, Math.round(long / each)),
-    at = (t, y) => place([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y]),
+    at = (t: number, y: number): Point => place([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y]),
     wide = detail ? 0.06 : 0.14;
   s.bar(at(0, z + high * 0.55), at(1, z + high * 0.55), wide, "bronze", [0, 0, 1], wide, IRON);
   if (detail)
     for (let k = 0; k <= n; k += 1)
       s.bar(at(k / n, z), at(k / n, z + high * (k % 2 ? 0.8 : 1)), 0.06, "bronze", [1, 0, 0], 0.06, IRON);
 };
-const pavilion = (d, [u, v], seen, detail) => {
+const pavilion = (d: Draw, [u, v]: number[], seen: number[], detail: boolean) => {
   const { s, turned, place } = d,
     ring = box(u - HALF, u + HALF, v - HALF, v + HALF),
     L = HALF * 2;
@@ -258,7 +295,7 @@ const pavilion = (d, [u, v], seen, detail) => {
       dormer(d, w, 2.4 + o, { half: 0.5, z, high: 1.3, out, run: 1.1 }, false);
   });
 };
-const chimney = (d, p, z0, z1, detail) => {
+const chimney = (d: Draw, p: Point, z0: number, z1: number, detail: boolean) => {
   d.turned(
     p,
     detail
@@ -295,7 +332,7 @@ const chimney = (d, p, z0, z1, detail) => {
       false,
     );
 };
-const turret = (d, [u, v], detail) => {
+const turret = (d: Draw, [u, v]: number[], detail: boolean) => {
   d.turned(
     [u, v],
     detail
@@ -325,7 +362,13 @@ const turret = (d, [u, v], detail) => {
   for (let k = 0; k < 8; k += 1) {
     const t = (k / 8) * Math.PI * 2,
       n = [Math.cos(t), Math.sin(t)],
-      w = { a: [u + n[0] * 2.02, v + n[1] * 2.02], way: [-n[1], n[0]], n, long: 1 },
+      w = {
+        a: [u + n[0] * 2.02, v + n[1] * 2.02],
+        b: [u + n[0] * 2.02 - n[1], v + n[1] * 2.02 + n[0]],
+        way: [-n[1], n[0]],
+        n,
+        long: 1,
+      },
       q = t + Math.PI / 8;
     panel(
       d,
@@ -353,13 +396,13 @@ const turret = (d, [u, v], detail) => {
       );
   }
 };
-const flights = (d, w, mid, high, foot, detail) => {
+const flights = (d: Draw, w: Side, mid: number, high: number, foot: number, detail: boolean) => {
   const deep = 1.8,
     half = 1.3,
     steps = 12,
     run = 4,
-    stone = [DRESSED, TRIM.map((v) => v * 0.9)],
-    at = (u, z) => d.place(spot(w, mid + u, z, deep));
+    stone: [string, number[]] = [DRESSED, TRIM.map((v) => v * 0.9)],
+    at = (u: number, z: number): Point => d.place(spot(w, mid + u, z, deep));
   d.block(w, mid - half, mid + half, LOW, high, 0, deep, ...stone, { top: true });
   d.s.bar(at(-half, high + 0.45), at(half, high + 0.45), 0.24, stone[0], [0, 0, 1], 0.9, stone[1]);
   for (const e of [-1, 1]) {
@@ -399,13 +442,13 @@ const DORMER = { half: 1.05, z: 14, high: 2.9, out: -0.3, run: 2.9 },
   FRONT = [-37.2, -4.5],
   BAYS = 8,
   STAIR = { wing: 9, bay: 2 };
-export const wings = (s, x, y, detail) => {
+export const wings = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
   const d = { ...pen(s, FRAME), s },
-    crests = [];
+    crests: [Point, Point][] = [];
   for (const e of [-1, 1]) {
-    const flip = (k) => (e > 0 && k % 2 ? 4 - k : k),
-      place = ([u, v]) => [-e * u, v],
-      turn = (k, n) => (e < 0 ? k : n - 1 - k);
+    const flip = (k: number) => (e > 0 && k % 2 ? 4 - k : k),
+      place = ([u, v]: number[]): Point => [-e * u, v],
+      turn = (k: number, n: number) => (e < 0 ? k : n - 1 - k);
     for (const { at, seen } of PAVILIONS) pavilion(d, place(at), seen.map(flip), detail);
     const front = wallOn(e, [-63, -0.8], [-45, -0.8]),
       west = wallOn(e, [-70.8, 23], [-70.8, 6.8]),
@@ -419,11 +462,12 @@ export const wings = (s, x, y, detail) => {
       every(18, 5, UPPER, pair),
       detail,
     );
-    for (const [w, bays] of [
+    const walls: [Side, number][] = [
       [west, 5],
       [north, 6],
       [inner, 1],
-    ])
+    ];
+    for (const [w, bays] of walls)
       range(
         d,
         w,
@@ -441,8 +485,8 @@ export const wings = (s, x, y, detail) => {
     const main = wallOn(e, [FRONT[0], 12], [FRONT[1], 12]),
       each = main.long / BAYS,
       special = [STAIR.bay, 6, 7].map((k) => turn(k, BAYS)),
-      mid = (k) => (turn(k, BAYS) + 0.5) * each,
-      normal = (k) => special.includes(k);
+      mid = (k: number) => (turn(k, BAYS) + 0.5) * each,
+      normal = (k: number) => special.includes(k);
     range(
       d,
       main,
@@ -552,15 +596,15 @@ export const wings = (s, x, y, detail) => {
       [-14.2, 54],
     ])
       turret(d, place([u, v]), detail);
-    for (const [p, h] of [
+    const stacks: [Point, number][] = [
       [[-54, 4], 23.4],
       [[-50.5, 26.5], 23.2],
       [[-66.6, 15], 23.2],
       [[-35, 17.5], 24.2],
       [[-22, 18.5], 23.2],
       [[-9, 20], 22.6],
-    ])
-      chimney(d, place(p), 16.5, h, detail);
+    ];
+    for (const [p, h] of stacks) chimney(d, place(p), 16.5, h, detail);
   }
   hip(d, [-41, 41, 11.65, 25.35], EAVES, RIDGE, 0.01, 4.6);
   crests.push(
@@ -577,7 +621,7 @@ export const wings = (s, x, y, detail) => {
   const link = box(-4.5, 4.5, 9, 12.2),
     middle = box(-11, 11, 48, 64.5),
     passage = box(-5, 5, 64.5, 75.5),
-    aisles = [
+    aisles: Rect[] = [
       [-9, -5, 64.5, 74],
       [5, 9, 64.5, 74],
     ];
@@ -626,7 +670,7 @@ export const wings = (s, x, y, detail) => {
         ([u, z]) => [z, u, 1, 1],
       );
 };
-const piece = ([u0, u1, v0, v1]) => box(u0, u1, v0, v1).map((p) => FRAME.place(p).slice(0, 2));
+const piece = ([u0, u1, v0, v1]: number[]): Point[] => box(u0, u1, v0, v1).map((p) => FRAME.place(p).slice(0, 2));
 export const WINGS_WALLS = [
   ...[-1, 1].flatMap((e) =>
     [

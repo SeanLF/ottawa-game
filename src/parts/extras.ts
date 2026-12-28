@@ -1,8 +1,46 @@
-// @ts-nocheck
-import { covers, edges, topAt } from "./shape.ts";
+import { covers, edges, type Part, topAt, type Wall } from "./shape.ts";
 import type { sheet } from "./sheet.ts";
 
 type Point = number[];
+type PutFn = (
+  kind: "solid" | "glass",
+  points: Point[],
+  n: Point,
+  walls: Point[],
+  look: string,
+  tone: number[] | undefined,
+) => void;
+type BarFn = (a: Point, b: Point, w: number, look: string, up: Point, tall: number, tone: number[] | undefined) => void;
+type WallFn = (kind: "solid" | "glass", wall: Wall, look: string | number, tone: number[] | undefined) => void;
+interface PutDraw {
+  put: PutFn;
+}
+interface LookDraw {
+  put: (
+    kind: "solid" | "glass",
+    points: Point[],
+    n: Point,
+    walls: Point[],
+    look: string | number,
+    tone: number[] | undefined,
+  ) => void;
+}
+type PartLike = Pick<Part, "ring" | "holes" | "roof">;
+interface BarDraw {
+  bar: BarFn;
+}
+interface PutBarDraw extends PutDraw, BarDraw {}
+interface WallDraw extends PutBarDraw {
+  wall: WallFn;
+}
+interface Eave {
+  a: Point;
+  b: Point;
+  long: number;
+  out: Point;
+  steep: number;
+}
+
 interface LetterOptions {
   at: Point;
   face: number;
@@ -18,17 +56,29 @@ interface Lettering {
   sides: number[][];
 }
 
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  minus = (a, b) => a.map((v, k) => v - b[k]),
-  unit = (v) => {
+const cross = (a: Point, b: Point): Point => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ],
+  minus = (a: Point, b: Point): Point => a.map((v, k) => v - b[k]),
+  unit = (v: Point): Point => {
     const l = Math.hypot(...v) || 1;
     return v.map((q) => q / l);
   };
-const spun = ([u, v], turn) => {
+const spun = ([u, v]: number[], turn: number): Point => {
   const t = (turn * Math.PI) / 180;
   return [+(u * Math.cos(t) - v * Math.sin(t)).toFixed(2), +(u * Math.sin(t) + v * Math.cos(t)).toFixed(2)];
 };
-export const framed = (frame, { uv, span, poly, ...rest }) => ({
+interface FrameSpec {
+  uv?: Point;
+  span?: Point;
+  poly?: Point[];
+  face?: number;
+  turn?: number;
+  [key: string]: unknown;
+}
+export const framed = (frame: number, { uv, span, poly, ...rest }: FrameSpec) => ({
   ...rest,
   ...(uv && { at: spun(uv, frame) }),
   ...(rest.face !== undefined && { face: rest.face + frame }),
@@ -43,9 +93,20 @@ export const framed = (frame, { uv, span, poly, ...rest }) => ({
     ].map(([a, b]) => spun([span[a], span[b]], frame)),
   }),
 });
-export const traced = ({ at, long, wide, turn = 0, round = 0, sides = 24, ring = undefined, ...rest }) => {
+interface TracedSpec {
+  at: Point;
+  long: number;
+  wide: number;
+  turn?: number;
+  round?: number;
+  sides?: number;
+  ring?: Point[];
+  height?: number;
+  [key: string]: unknown;
+}
+export const traced = ({ at, long, wide, turn = 0, round = 0, sides = 24, ring = undefined, ...rest }: TracedSpec) => {
   const t = (turn * Math.PI) / 180,
-    put = (u, v) => [
+    put = (u: number, v: number): Point => [
       +(at[0] + u * Math.cos(t) - v * Math.sin(t)).toFixed(2),
       +(at[1] + u * Math.sin(t) + v * Math.cos(t)).toFixed(2),
     ];
@@ -63,7 +124,7 @@ export const traced = ({ at, long, wide, turn = 0, round = 0, sides = 24, ring =
         : [put(-long / 2, -wide / 2), put(long / 2, -wide / 2), put(long / 2, wide / 2), put(-long / 2, wide / 2)]),
   };
 };
-export const eaves = (parts, part, least, above = 0) =>
+export const eaves = (parts: PartLike[], part: PartLike, least: number, above = 0): Eave[] =>
   edges(part.roof).rim.flatMap(({ a, b, n }) => {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
       out = [(b[1] - a[1]) / long, (a[0] - b[0]) / long],
@@ -84,7 +145,14 @@ export const eaves = (parts, part, least, above = 0) =>
       ? []
       : [{ a, b, long, out, steep }];
   });
-const face = (s, points, look, tone, away, flat) => {
+const face = (
+  s: PutDraw,
+  points: Point[],
+  look: string,
+  tone: number[] | undefined,
+  away: Point,
+  flat?: Point[],
+): void => {
   const n = unit(cross(minus(points[1], points[0]), minus(points[2], points[0]))),
     sign = n[0] * away[0] + n[1] * away[1] + n[2] * away[2] < 0 ? -1 : 1;
   s.put(
@@ -96,14 +164,26 @@ const face = (s, points, look, tone, away, flat) => {
     tone,
   );
 };
-export const dormers = (s, eave, { every, wide, high, inset = 0.5 }, look, tones) => {
+interface DormerSpec {
+  every: number;
+  wide: number;
+  high: number;
+  inset?: number;
+}
+export const dormers = (
+  s: PutDraw,
+  eave: Eave,
+  { every, wide, high, inset = 0.5 }: DormerSpec,
+  look: { wall: string; roof: string },
+  tones: { wall?: number[]; roof?: number[] },
+) => {
   const { a, b, long, out, steep } = eave,
     count = Math.max(1, Math.round(long / every)),
     way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
     peak = wide * 0.62;
   for (let k = 0; k < count; k += 1) {
     const u = ((k + 0.5) * long) / count,
-      at = (side, deep, up) => [
+      at = (side: number, deep: number, up: number): Point => [
         a[0] + way[0] * (u + side) - out[0] * deep,
         a[1] + way[1] * (u + side) - out[1] * deep,
         a[2] + ((b[2] - a[2]) * u) / long + up,
@@ -164,7 +244,13 @@ export const dormers = (s, eave, { every, wide, high, inset = 0.5 }, look, tones
     }
   }
 };
-export const battlements = (s, { a, b, n }, { every, wide, high }, look, tone) => {
+export const battlements = (
+  s: BarDraw,
+  { a, b, n }: { a: Point; b: Point; n: Point },
+  { every, wide, high }: { every: number; wide: number; high: number },
+  look: string,
+  tone: number[] | undefined,
+) => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
     count = Math.floor((long + every - wide) / every);
   if (long < wide || Math.abs(a[2] - b[2]) > 0.05) return;
@@ -175,10 +261,20 @@ export const battlements = (s, { a, b, n }, { every, wide, high }, look, tone) =
     s.bar([x, y, a[2] - 0.05], [x, y, a[2] + high], wide, look, [...n, 0], 0.4, tone);
   }
 };
-export const panel = (s, { at: [x, y], face: way, wide, from, to, look, tone, out = 0.08 }) => {
+interface PanelOptions {
+  at: Point;
+  face: number;
+  wide: number;
+  from: number;
+  to: number;
+  look: string;
+  tone?: number[];
+  out?: number;
+}
+export const panel = (s: LookDraw, { at: [x, y], face: way, wide, from, to, look, tone, out = 0.08 }: PanelOptions) => {
   const t = (way * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t), 0],
-    at = (u, z) => [x + n[0] * out - n[1] * u, y + n[1] * out + n[0] * u, z],
+    at = (u: number, z: number): Point => [x + n[0] * out - n[1] * u, y + n[1] * out + n[0] * u, z],
     high = to - from;
   s.put(
     look === "glass" ? "glass" : "solid",
@@ -194,8 +290,22 @@ export const panel = (s, { at: [x, y], face: way, wide, from, to, look, tone, ou
     tone,
   );
 };
+interface DoorOptions {
+  at: Point;
+  face: number;
+  wide: number;
+  from: number;
+  to: number;
+  tone?: number[];
+  look?: string;
+  stone?: string;
+  rock?: number[];
+  frame?: number;
+  deep?: number;
+  rows?: number;
+}
 export const doors = (
-  s,
+  s: PutBarDraw,
   {
     at: [x, y],
     face: way,
@@ -209,15 +319,15 @@ export const doors = (
     frame = 0.8,
     deep = 0.55,
     rows = 4,
-  },
-  detail,
+  }: DoorOptions,
+  detail: boolean,
 ) => {
   const t = (way * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t), 0],
-    at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
+    at = (u: number, d: number, z: number): Point => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
     leaf = wide / 2 - 0.02,
     edge = wide / 2 + frame;
-  const plate = (u0, u1, d, z0, z1, kind, c) =>
+  const plate = (u0: number, u1: number, d: number, z0: number, z1: number, kind: string, c: number[] | undefined) =>
     s.put(
       "solid",
       [at(u0, d, z0), at(u1, d, z0), at(u1, d, z1), at(u0, d, z1)],
@@ -263,21 +373,53 @@ export const doors = (
     rock,
   );
 };
-export const lined = (s, { a, b, n }, { look, high, wide, inset = 0, from = 0 }, tone) => {
+interface LinedOptions {
+  look: string;
+  high: number;
+  wide: number;
+  inset?: number;
+  from?: number;
+}
+export const lined = (
+  s: BarDraw,
+  { a, b, n }: { a: Point; b: Point; n: Point },
+  { look, high, wide, inset = 0, from = 0 }: LinedOptions,
+  tone: number[] | undefined,
+) => {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.6 || Math.abs(a[2] - b[2]) > 0.05) return;
-  const at = ([x, y, z]) => [x - n[0] * (inset + wide / 2), y - n[1] * (inset + wide / 2), z + from + high / 2];
+  const at = ([x, y, z]: Point): Point => [
+    x - n[0] * (inset + wide / 2),
+    y - n[1] * (inset + wide / 2),
+    z + from + high / 2,
+  ];
   s.bar(at(a), at(b), wide, look, [0, 0, 1], high, tone);
 };
-export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.1 }) => {
+interface RecessOptions {
+  wall: string;
+  tone?: number[];
+  detail: boolean;
+  deep?: number;
+  every?: number;
+}
+export const recess = (
+  s: WallDraw,
+  w: Wall,
+  bands: number[][],
+  { wall, tone, detail, deep = 2.6, every = 3.1 }: RecessOptions,
+) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     low = Math.max(...w.down),
     top = Math.min(w.a[2], w.b[2]),
     open = long < 4 ? [] : bands.filter(([from, to]) => from >= low && to <= top - 0.2).sort((p, q) => p[0] - q[0]),
     way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long];
-  const at = (u, d, z) => [w.a[0] + way[0] * u - w.n[0] * d, w.a[1] + way[1] * u - w.n[1] * d, z],
+  const at = (u: number, d: number, z: number): Point => [
+      w.a[0] + way[0] * u - w.n[0] * d,
+      w.a[1] + way[1] * u - w.n[1] * d,
+      z,
+    ],
     side = 0.5,
     end = long - 0.5,
-    piece = (from, to, u0, u1) =>
+    piece = (from: number[], to: Point, u0: number, u1: number) =>
       s.wall(
         "solid",
         { a: [...at(u0, 0, 0).slice(0, 2), to[0]], b: [...at(u1, 0, 0).slice(0, 2), to[1]], down: from, n: w.n },
@@ -310,19 +452,43 @@ export const recess = (s, w, bands, { wall, tone, detail, deep = 2.6, every = 3.
         "floor",
         [0.4, 0.27, 0.16],
       );
-    s.wall("glass", { a: at(side, 0.12, z1), b: at(end, 0.12, z1), down: [z0, z0], n: w.n }, 1);
+    s.wall("glass", { a: at(side, 0.12, z1), b: at(end, 0.12, z1), down: [z0, z0], n: w.n }, 1, undefined);
     if (detail) {
       const count = Math.max(1, Math.round((end - side) / every));
       for (let k = 0; k <= count; k += 1) {
         const u = side + ((end - side) * k) / count;
-        s.bar(at(u, 0.06, z0), at(u, 0.06, z1), 0.13, "steel", [...w.n, 0], 0.3);
+        s.bar(at(u, 0.06, z0), at(u, 0.06, z1), 0.13, "steel", [...w.n, 0], 0.3, undefined);
       }
     }
     from = [z1, z1];
   }
   piece(from, [w.a[2], w.b[2]], 0, long);
 };
-export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false }) => {
+interface BayRowBase {
+  first: number;
+  wide: number;
+  from: number;
+  to: number;
+  look?: string;
+  tone?: number[];
+  deep?: number;
+  bow?: number;
+  edge?: number[];
+}
+type BayRow = (BayRowBase & { every: number; last: number }) | (BayRowBase & { every?: undefined; last?: undefined });
+interface BaysOptions {
+  look: string;
+  tone?: number[];
+  frame?: number;
+  detail: boolean;
+  mid?: boolean;
+}
+export const bays = (
+  s: PutDraw,
+  w: Wall,
+  rows: BayRow[],
+  { look, tone, frame = 0, detail, mid = false }: BaysOptions,
+) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     way = [(w.b[0] - w.a[0]) / long, (w.b[1] - w.a[1]) / long],
     t = (frame * Math.PI) / 180,
@@ -343,8 +509,12 @@ export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false })
       }),
     )
     .filter((h) => h.u0 > 0.1 && h.u1 < long - 0.1 && h.z0 > low && h.z1 < top);
-  const at = (u, d, z) => [w.a[0] + way[0] * u - w.n[0] * d, w.a[1] + way[1] * u - w.n[1] * d, z],
-    stone = (u0, u1, z0, z1) =>
+  const at = (u: number, d: number, z: number): Point => [
+      w.a[0] + way[0] * u - w.n[0] * d,
+      w.a[1] + way[1] * u - w.n[1] * d,
+      z,
+    ],
+    stone = (u0: number, u1: number, z0: Point, z1: Point) =>
       s.put(
         "solid",
         [at(u0, 0, z0[0]), at(u1, 0, z0[1]), at(u1, 0, z1[1]), at(u0, 0, z1[0])],
@@ -372,15 +542,15 @@ export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false })
   }
   for (const { r, u0, u1, z0, z1 } of holes) {
     const wide = u1 - u0,
-      deep = detail || r.deep > 1 ? (r.deep ?? 0.35) : 0,
+      deep = detail || (r.deep ?? 0) > 1 ? (r.deep ?? 0.35) : 0,
       steps = r.bow && detail ? 10 : r.bow ? 3 : 1,
-      arc = (k) => {
+      arc = (k: number): number => {
         const x = (k / steps) * 2 - 1;
         return deep - (r.bow ?? 0) * (1 - x * x);
       },
       edge = r.edge ?? tone?.map((v) => v * 0.86);
-    if (deep)
-      for (const [q, n] of [
+    if (deep) {
+      const sides: [Point[], Point][] = [
         [
           [at(u0, 0, z0), at(u1, 0, z0), at(u1, deep, z0), at(u0, deep, z0)],
           [0, 0, 1],
@@ -397,7 +567,8 @@ export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false })
           [at(u1, 0, z0), at(u1, 0, z1), at(u1, deep, z1), at(u1, deep, z0)],
           [-way[0], -way[1], 0],
         ],
-      ])
+      ];
+      for (const [q, n] of sides)
         s.put(
           "solid",
           q,
@@ -406,6 +577,7 @@ export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false })
           "flat",
           edge,
         );
+    }
     for (let k = 0; k < steps; k += 1) {
       const [p, q] = [(k * wide) / steps, ((k + 1) * wide) / steps],
         [d, e] = [arc(k), arc(k + 1)],
@@ -427,16 +599,28 @@ export const bays = (s, w, rows, { look, tone, frame = 0, detail, mid = false })
     }
   }
 };
+interface VaultOptions {
+  at: Point;
+  face: number;
+  wide: number;
+  deep: number;
+  from: number;
+  rise: number;
+  thick?: number;
+  look?: string;
+  tone?: number[];
+  under?: number[];
+}
 export const vault = (
-  s,
-  { at: [x, y], face: way, wide, deep, from, rise, thick = 0.35, look = "copper", tone, under },
-  detail,
+  s: PutDraw,
+  { at: [x, y], face: way, wide, deep, from, rise, thick = 0.35, look = "copper", tone, under }: VaultOptions,
+  detail: boolean,
 ) => {
   const t = (way * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t), 0],
     steps = detail ? 16 : 6,
-    at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
-    row = Array.from({ length: steps + 1 }, (_, k) => {
+    at = (u: number, d: number, z: number): Point => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
+    row = Array.from({ length: steps + 1 }, (_, k): [number, number] => {
       const q = (k / steps) * 2 - 1;
       return [(q * wide) / 2, from + rise * (1 - q * q)];
     });
@@ -487,7 +671,13 @@ export const vault = (
       );
   }
 };
-export const porch = (s, { path, deep, high, tones }, detail) => {
+interface PorchOptions {
+  path: Point[];
+  deep: number;
+  high: number;
+  tones: number[][];
+}
+export const porch = (s: PutBarDraw, { path, deep, high, tones }: PorchOptions, detail: boolean) => {
   const none = [0, 0, 0, 0],
     ways = path.slice(1).map((b, k) => {
       const a = path[k],
@@ -502,7 +692,7 @@ export const porch = (s, { path, deep, high, tones }, detail) => {
   });
   ways.forEach(({ l, n }, k) => {
     const [a, b, c, e] = [path[k], path[k + 1], rim[k + 1], rim[k]],
-      mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t],
+      mix = (p: Point, q: Point, t: number): Point => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t],
       count = Math.max(1, Math.round(l / (detail ? 0.45 : 1.8))),
       out = Math.hypot(1, (0.32 * high) / deep),
       up = [(n[0] * 0.32 * high) / deep / out, (n[1] * 0.32 * high) / deep / out, 1 / out];
@@ -576,9 +766,9 @@ export const porch = (s, { path, deep, high, tones }, detail) => {
       }
   });
 };
-export const slope = (s, points, { look, tone }) => {
+export const slope = (s: PutDraw, points: Point[], { look, tone }: { look: string; tone?: number[] }) => {
   const [a, b, c, d] = points,
-    less = (p, q) => p.map((v, k) => v - q[k]),
+    less = (p: Point, q: Point): Point => p.map((v, k) => v - q[k]),
     u = less(b, a),
     v = less(c, a),
     n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
@@ -608,7 +798,7 @@ export const letters = (
   const t = (way * Math.PI) / 180,
     points = upright ? flat.map(([u, v]) => [-v, u]) : flat,
     n = [Math.cos(t), Math.sin(t), 0],
-    at = ([u, v], d) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, from + v],
+    at = ([u, v]: number[], d: number): Point => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, from + v],
     none = [0, 0, 1e6, 0];
   for (const f of faces)
     s.put(
@@ -634,7 +824,16 @@ export const letters = (
       );
     }
 };
-export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone, lamps }) => {
+interface MastOptions {
+  at: Point;
+  wide: number;
+  high: number;
+  turn?: number;
+  each?: number;
+  tone?: number[];
+  lamps?: number[];
+}
+export const mast = (s: BarDraw, { at: [x, y], wide, high, turn = 0, each = 3, tone, lamps }: MastOptions) => {
   const t = (turn * Math.PI) / 180,
     h = wide / 2,
     c = [
@@ -662,7 +861,7 @@ export const mast = (s, { at: [x, y], wide, high, turn = 0, each = 3, tone, lamp
     for (let k = 0; k < many; k += 1) {
       const u = ((k + 0.5) / many - 0.5) * wide * 0.86,
         z = from + ((r + 0.5) * (high - from)) / tiers,
-        p = (d) => [x + side[0] * u + face[0] * d, y + side[1] * u + face[1] * d, z];
+        p = (d: number): Point => [x + side[0] * u + face[0] * d, y + side[1] * u + face[1] * d, z];
       s.bar(p(h - 0.7), p(h + 0.05), 0.85, "steel", [0, 0, 1], 0.85, [0.05, 0.055, 0.055]);
       s.bar(p(h + 0.05), p(h + 0.09), 0.68, "floor", [0, 0, 1], 0.68, [0.62, 0.62, 0.58]);
     }
