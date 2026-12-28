@@ -17,5 +17,7 @@
   "step": { "rough": 0.75 },
   "clock": { "rough": 0.45 },
   "prop": { "rough": 0.78 },
-  "snow": { "rough": 0.92 }
+  "snow": { "rough": 0.92 },
+  "roof": { "rough": 0.9 },
+  "placed": { "rough": 0.85 }
 }
