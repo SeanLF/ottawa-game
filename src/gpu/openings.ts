@@ -259,7 +259,9 @@ export const openings = (wall: Wall): Openings => {
       .mul(cross.oneMinus()),
     thin = smoothstep(cell.mul(0.5), cell.mul(0.12), wider),
     luck = shapes.chance(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
-    drop = luck.mul(7).fract().mul(0.75).sub(0.1);
+    drop = luck.mul(7).fract().pow(2).mul(0.6).add(0.08),
+    room = shapes.chance(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
+    busy = shapes.chance(vec2(level.mul(3.1), wide.mul(23).add(half)));
   return {
     finish: more.x as unknown as F,
     tone,
@@ -271,11 +273,11 @@ export const openings = (wall: Wall): Openings => {
       .clamp(0, 1) as unknown as F,
     panel: panel as unknown as F,
     shade: shade as unknown as F,
-    blind: step(0.45, luck)
+    blind: step(0.7, luck)
       .mul(glass.oneMinus())
       .mul(sells.oneMinus())
       .mul(step(mix(head, sill, drop), gy)) as unknown as F,
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: max(step(0.55, luck), sells) as unknown as F,
+    lit: max(step(room.mul(0.75).add(luck.mul(0.25)), busy.mul(0.3).add(0.08)), sells) as unknown as F,
   };
 };

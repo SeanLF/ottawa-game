@@ -31,7 +31,7 @@ import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
-import { houseSkins, painted, paneSkin, wallSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
+import { flatRoof, houseSkins, painted, paneSkin, wallSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -201,7 +201,10 @@ const makers = (world: World) => {
     roof: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
         seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,
-        m = painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.6) as unknown as V3, 0.9);
+        m = flatRoof(
+          world,
+          painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.45) as unknown as V3, 0.9),
+        );
       shapes.place(m, shapes.lifted());
       return m;
     },

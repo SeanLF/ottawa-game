@@ -158,6 +158,25 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => 
   return m;
 };
 
+const SHEET = 1.9;
+export const flatRoof = (world: World, m: Stuff): Stuff => {
+  const at = positionWorld.xz,
+    grit = evenly(texture(scan("render").c, at.div(1.3)).rgb).div(0.42),
+    line = at.x.div(SHEET).fract().sub(0.5).abs().oneMinus().sub(0.5).mul(SHEET),
+    seam = smoothstep(0.02, at.x.fwidth().add(0.035), line)
+      .oneMinus()
+      .mul(smoothstep(0.5, 0.1, at.x.fwidth())),
+    damp = smoothstep(0.5, 0.72, spots(world.noise, 11, at).r.add(spots(world.noise, 2.2, at).a.mul(0.2))),
+    up = step(0.98, normalWorldGeometry.y),
+    felt = calm(m.colorNode as unknown as V3, 0.5)
+      .mul(mix(1, grit, 0.5))
+      .mul(seam.mul(0.3).oneMinus())
+      .mul(damp.mul(0.28).oneMinus());
+  m.colorNode = mix(m.colorNode as unknown as V3, felt, up);
+  m.roughnessNode = mix(m.roughnessNode as unknown as F, 0.94, up);
+  return m;
+};
+
 export const metal = (world: World, base: V3 = own(), rough = 0.38, share = 0.85): Stuff => {
   const m = new Stuff({ side: THREE.DoubleSide }),
     sheet = around(world.noise, 3.2).r.sub(0.5),
@@ -265,7 +284,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       .mul(hole.sub(pane).clamp(0, 1).mul(0.6).oneMinus())
       .mul(seen.shade);
   part.name = "part";
-  part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.3, 0.285, 0.25), seen.blind), pane), frame, bar);
+  part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.17, 0.16, 0.14), seen.blind), pane), frame, bar);
   part.normalNode = mix(
     pick((m) => m.normalNode as unknown as V3 | undefined, normalView as unknown as V3),
     normalView,
@@ -289,7 +308,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
   )
     .mul(clear)
     .mul(seen.blind.mul(0.8).oneMinus());
-  return carved(part);
+  return carved(flatRoof(world, part));
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   const [brick, ashlar, rubble, render, boards, slate] = [
