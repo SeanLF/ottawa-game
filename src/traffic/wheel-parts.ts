@@ -30,7 +30,8 @@ export const wheelParts = (row: RunningGear): (Wheel | null)[] =>
     return { at: [x, y, z], radius: tyre?.[3] ?? y, steer: code !== 1 };
   });
 
-const CENTRED = 0.12;
+const CENTRED = 0.12,
+  WIDEST = 2.6;
 interface Lump {
   low: [number, number, number];
   high: [number, number, number];
@@ -76,7 +77,7 @@ export const isWheelPiece = ({ low, high }: Lump, [, x, y, z]: Part, radius: num
   high[0] <= x + WHEEL_WIDTH &&
   Math.abs((low[1] + high[1]) / 2 - y) <= radius * CENTRED &&
   Math.abs((low[2] + high[2]) / 2 - z) <= radius * CENTRED &&
-  Math.max(high[1] - low[1], high[2] - low[2]) <= radius * 2.1;
+  Math.max(high[1] - low[1], high[2] - low[2]) <= radius * WIDEST;
 
 export const wheelGears = (
   points: Points,

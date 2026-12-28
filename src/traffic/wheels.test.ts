@@ -83,6 +83,23 @@ test("no triangle of any vehicle is torn between a wheel and the body", {
   assert.deepEqual(failed, []);
 });
 
+test("the school bus turns its tyres with their hubs", {
+  skip: existsSync(BASE) ? false : "needs the city data",
+}, async () => {
+  const row = (JSON.parse(readFileSync(new URL("school-1.json", BASE), "utf8")) as Vehicle[])[0],
+    parts = partsOf(row),
+    sh = await shellOf(new URL(`${row.file}-near.glb`, BASE).pathname),
+    points = {
+      count: sh.at.length / 3,
+      getX: (k: number) => sh.at[k * 3],
+      getY: (k: number) => sh.at[k * 3 + 1],
+      getZ: (k: number) => sh.at[k * 3 + 2],
+    },
+    { gear } = wheelGears(points, { getX: (k: number) => sh.part[k] }, parts, wheelParts({ parts }), sh.index),
+    still = sh.part.filter((_, k) => points.getY(k) < 0.1 && gear[k * 4] === 0);
+  assert.equal(still.length, 0);
+});
+
 test("a hub on the axle is a wheel piece; a fender, a fork and a body beside it are not", () => {
   const axle: [number, number, number, number] = [1, 0, 0.5, 0];
   assert.ok(isWheelPiece({ low: [-0.1, 0.3, -0.2], high: [0.1, 0.7, 0.2] }, axle, 0.5));
