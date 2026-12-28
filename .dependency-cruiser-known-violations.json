@@ -3032,20 +3032,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/neon/street.ts",
-    "to": "src/page/curtain.ts",
-    "unresolvedTo": "../page/curtain",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/old/clops.ts",
     "to": "src/rides/gaits.ts",
     "unresolvedTo": "../rides/gaits.ts",
