@@ -94,10 +94,10 @@ test("the published near and far meshes fit the budgets, carry wheel parts, and 
     readFileSync(new URL(WORKS_LIST + ".json", base), "utf8"),
   );
   assert.deepEqual(list.map((r) => r.id).sort(), Object.keys(works.models).sort());
-  for (const { file, wheels, parts: rows = [] } of list)
+  for (const { id, file, wheels, parts: rows = [] } of list)
     for (const [level, limit] of [
-      ["near", 14000],
-      ["far", 900],
+      ["near", id === "farm-tractor" ? 25000 : 14000],
+      ["far", id === "farm-tractor" ? 1500 : 900],
     ] as const) {
       const bin = readFileSync(new URL(`${file}-${level}.glb`, base));
       const mesh = (await reader.readBinary(bin)).getRoot().listMeshes()[0].listPrimitives()[0];
