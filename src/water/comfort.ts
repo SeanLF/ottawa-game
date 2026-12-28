@@ -1,6 +1,8 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core/core";
+import { cos, float, mix, positionGeometry, referenceAttribute, sin, uv, varying, vec3, vec4 } from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
 import { steam } from "../furniture/steam";
 import type { Cover } from "../furniture/covers";
 import { oneDrawing } from "../draw/onecopy";
@@ -82,16 +84,30 @@ const board = (words: string) => {
     roughness: 0.7,
   });
 };
-const cloth = () =>
-  new THREE.ShaderMaterial({
+const cloth = () => {
+  const im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+      mul: (v: Node<"vec4">) => Node<"vec4">;
+    },
+    turn = uv()
+      .x.mul(7)
+      .sub(now.time.mul(4.2).add(im.mul(vec4(0, 0, 0, 1)).x)),
+    p = vec3(
+      positionGeometry.x,
+      positionGeometry.y.sub(uv().x.pow(2).mul(0.1)),
+      positionGeometry.z.add(uv().x.mul(0.13).mul(sin(turn))),
+    ),
+    tone = now.snow.greaterThan(rules.skating - 0.001).select(vec3(0.05, 0.36, 0.13), vec3(0.55, 0.05, 0.04)),
+    material = new THREE.MeshBasicNodeMaterial();
+  Object.assign(material, {
     side: THREE.DoubleSide,
-    uniforms: { uT: uni.uT, uNight: uni.uNight, uSeason: uni.uSeason },
-    vertexShader: `uniform float uT; varying vec2 vUv; varying float vFold; void main() { vUv = uv; vec3 p = position; float t = uT * 4.2 + instanceMatrix[3].x; vFold = cos(uv.x * 7.0 - t); p.z += uv.x * 0.13 * sin(uv.x * 7.0 - t); p.y -= uv.x * uv.x * 0.10; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `uniform float uNight; uniform vec4 uSeason; varying vec2 vUv; varying float vFold; void main() { vec3 c = uSeason.x > ${rules.skating - 0.001} ? vec3(0.05, 0.36, 0.13) : vec3(0.55, 0.05, 0.04); gl_FragColor = vec4(c * (0.85 + 0.22 * vFold * vUv.x) * mix(1.0, 0.16, uNight), 1.0);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,
+    fog: false,
+    positionNode: im.mul(vec4(p, 1)).xyz,
+    colorNode: tone
+      .mul(float(0.85).add(varying(cos(turn)).mul(0.22).mul(varying(uv().x))))
+      .mul(mix(float(1), float(0.16), now.night)),
   });
+  return material;
+};
 export const comfort = (scene: THREE.Scene) => {
   const many = <M extends THREE.Material>(g: THREE.BufferGeometry, m: M, count = MANY) => {
     const all = new THREE.InstancedMesh(g, m, count);
@@ -182,7 +198,7 @@ export const comfort = (scene: THREE.Scene) => {
       });
     },
     tend: (open: boolean, frost: boolean) => {
-      const night = uni.uNight.value;
+      const night = now.night.value;
       for (const m of [...trays, ...signs]) m.visible = open;
       for (const m of signs) (m.material as THREE.MeshStandardMaterial).emissiveIntensity = night * 0.9;
       flags.visible = frost;
