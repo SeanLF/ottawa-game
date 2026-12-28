@@ -1,3 +1,4 @@
+import { dreamAt } from "../draw/blocks/dream.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { quality } from "../detail/settings";
@@ -27,7 +28,6 @@ import {
 import { CELL, HALF, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
-import { blend } from "../draw/wave";
 import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
@@ -156,8 +156,7 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
     const s = uni.uGarden.value;
     self.value.set(s.x, s.y, s.z, s.w);
   }),
-  eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value)),
-  wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
+  eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value));
 const hashAt = (p: V2): F => {
   const q = vec3(p.x, p.y, p.x).mul(0.1031).fract(),
     d = q.dot(vec3(q.y, q.z, q.x).add(33.33)),
@@ -165,11 +164,6 @@ const hashAt = (p: V2): F => {
   return a.x.add(a.y).mul(a.z).fract() as unknown as F;
 };
 const noiseAt = (p: V2): F => mx_noise_float(p) as unknown as F;
-const dreamAt = (p: V2): F => {
-  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    s = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(s, s.oneMinus()) as F;
-};
 const risen = (p: V2, born: F): F => {
   const t = clamp(now.time.sub(born).sub(p.distance(eye.xy).mul(0.0025)).sub(0.6).div(1.2), 0, 1) as F;
   return float(1).sub(float(1).sub(t).pow(3)) as F;
