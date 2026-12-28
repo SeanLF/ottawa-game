@@ -1,6 +1,7 @@
 import steps from "../inside/steps.json" with { type: "json" };
 import stands from "./stands.json" with { type: "json" };
 import halls from "../transit/halls.json" with { type: "json" };
+import { roofsTaken } from "../sites";
 import { footprint, inside, offWall, type Row } from "../shell/owner.ts";
 
 interface Site {
@@ -9,7 +10,7 @@ interface Site {
 }
 const EDGE = 1.2,
   sites = new Map<number, Site>(),
-  empty: ReadonlySet<number> = new Set([...halls, ...steps, ...stands.map(({ id }) => id)]);
+  empty: ReadonlySet<number> = new Set([...halls, ...steps, ...stands.map(({ id }) => id), ...roofsTaken]);
 export const isEmpty = (own: number): boolean => empty.has(own);
 export const siteOf = (rows: Row[]): Site => {
   const xs = rows.flatMap((r) => [r[0], r[2]]),
