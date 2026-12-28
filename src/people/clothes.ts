@@ -1,4 +1,3 @@
-import heads from "./heads.json" with { type: "json" };
 import table from "./wardrobe.json" with { type: "json" };
 
 export interface Row {
@@ -134,6 +133,3 @@ export const rimOf = (id: string, model: string): number =>
       : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet"
         ? 3
         : 1;
-export const LEAFED = `const vec2 LEAF[14] = vec2[14](vec2(0.00, 2.00), vec2(2.00, 5.00), vec2(4.00, 5.00), vec2(2.37, 9.90), vec2(5.79, 6.00), vec2(6.79, 7.73), vec2(10.39, 7.96), vec2(8.79, 11.19), vec2(9.79, 13.00), vec2(4.00, 16.00), vec2(5.00, 18.00), vec2(1.00, 17.25), vec2(1.00, 21.00), vec2(0.00, 21.00));
-bool leafAt(vec2 p) { p.x = abs(p.x); if (p.x > 10.4 || p.y < 2.0 || p.y > 21.0) return false; bool odd = false; for (int k = 0; k < 14; k++) { vec2 a = LEAF[k], b = LEAF[k == 13 ? 0 : k + 1]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) odd = !odd; } return odd; }`;
-export const PALE = `vec3 paler(vec3 c) { float wide = c.r - c.b, hue = (c.g - c.b) / max(wide, 0.0001), much = ${heads.paler.toFixed(3)} * smoothstep(0.02, 0.14, hue) * (1.0 - smoothstep(0.45, 0.7, hue)) * smoothstep(0.25, 0.5, wide / max(c.r, 0.001)); vec3 to = c * exp2(much * vec3(0.0, 0.35, 1.0)); const vec3 L = vec3(0.2126, 0.7152, 0.0722); return to * dot(c, L) / max(dot(to, L), 0.0001); }`;

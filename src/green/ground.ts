@@ -47,4 +47,3 @@ export const steep = ({ gx, gy }: Seat): boolean => Math.hypot(gx, gy) > STEEP;
 const byte = (g: number) => Math.round((Math.max(-1, Math.min(1, g)) + 1) * 127);
 export const lean = (turn: number, gx: number, gy: number): number =>
   (((Math.round((turn / (Math.PI * 2)) * 256) % 256) + 256) % 256) + byte(gx) * 256 + byte(gy) * 65536;
-export const unlean = `vec3 unlean(float c) { float t = mod(c, 256.0), b = floor(c / 256.0); return vec3(t / 256.0 * 6.2831853, mod(b, 256.0) / 127.0 - 1.0, floor(b / 256.0) / 127.0 - 1.0); }`;

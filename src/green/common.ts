@@ -1,18 +1,9 @@
 import * as THREE from "three";
-import { sunWay } from "../core/core";
 import { uSeason } from "../winter/season";
 
 export { hash, smooth } from "./chance";
 export const ROW = 8;
 export const year = uSeason;
-export const world = { uRay: { value: sunWay } };
-export const thinned = `float kept() { return min(1.0 - smoothstep(FADE_OUT.x, FADE_OUT.y, vFar), smoothstep(FADE_IN.x, FADE_IN.y, vFar)); }`;
-export const parted = `uniform vec4 uClear;
-float cleared(vec3 p) { if (uClear.w < 0.01) return 1.0; vec3 h = (viewMatrix * vec4(uClear.xyz, 1.0)).xyz; return smoothstep(0.5, 1.0, distance(p, h * clamp(dot(p, h) / max(dot(h, h), 0.0001), 0.0, 1.0)) / uClear.w); }`;
-export const parting = "if (cleared(-vViewPosition) < hash2(floor(gl_FragCoord.xy)) * 0.98 + 0.01) discard;";
-export const season = `void dust(inout vec3 c, vec3 n, float much, float open, vec2 at) { float up = dot(n, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), grain = noise2(at) * 0.6 + noise2(at * 2.7) * 0.4; c = mix(c, vec3(0.60, 0.65, 0.72), uSeason.x * much * smoothstep(0.42, 0.78, open * 0.62 + up * 0.22 + (grain - 0.5) * 0.9)); }`;
-export const shine = (dim: string, through = "1.0") => `
-{ float back = saturate(dot(-normal, directLight.direction)) * 0.55 + 0.14, glow = pow(saturate(dot(-geometryViewDir, directLight.direction)), 4.0) * 0.6; vec3 pass = mix(directLight.color, directionalLights[0].color, 0.45); reflectedLight.directDiffuse *= ${dim}; reflectedLight.indirectDiffuse += diffuseColor.rgb * hemisphereLights[0].skyColor * vec3(0.155, 0.185, 0.20); reflectedLight.directDiffuse += pass * diffuseColor.rgb * mix(vec3(1.1, 1.1, 0.5), vec3(0.5), uSeason.x) * (back + glow) * 0.36 * ${dim} * (${through}); }`;
 export const range = (from: number[] | null, to: number[] | null) => ({
   FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)",
   FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)",

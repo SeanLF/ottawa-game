@@ -1,7 +1,7 @@
-import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch, stands, uni } from "../core/core";
+import { me, stands, uni } from "../core/core";
 import { holds } from "../bridge/deckfloor";
 import { lay } from "../bridge/decks";
 import { block, face, type Heap, heap, raise } from "../bridge/masonry";
@@ -40,29 +40,7 @@ const STEP = 6,
   SEEN = 1700,
   FINE = 260;
 const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
-const paint = patch(
-    new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }),
-    identified("track"),
-    "attribute vec3 way; varying vec3 vWay; varying float vDream;",
-    "vWay = way; vDream = dreamAt(vec2(position.x, -position.z));",
-    "varying vec3 vWay; varying float vDream;",
-    {
-      color_fragment: `
-float part = floor(vWay.z + 0.5), grit = noise2(vWay.xy * 26.0) * 0.6 + noise2(vWay.xy * 61.0) * 0.4, fw = fwidth(vWay.y), tie = box1(0.31, 0.69, fract(vWay.y / 0.7), fw / 0.7 + 0.02) * step(abs(vWay.x), 1.22); tie = mix(tie, 0.38 * step(abs(vWay.x), 1.22), smoothstep(0.2, 0.7, fw));
-vec3 stones = mix(vec3(0.16, 0.145, 0.125), vec3(0.36, 0.335, 0.30), grit) * (0.85 + 0.3 * noise2(vWay.xy * 0.7)); stones = mix(stones, vec3(0.13, 0.085, 0.055), 0.45 * smoothstep(0.28, 0.0, abs(abs(vWay.x) - ${GAUGE.toFixed(4)})));
-vec3 c = part < 0.5 ? mix(stones, vec3(0.42, 0.40, 0.37) * (0.85 + 0.2 * grit), tie) : part < 1.5 ? mix(vec3(0.10, 0.062, 0.04), vec3(0.36, 0.35, 0.34), step(abs(vWay.x), 0.03)) : part < 2.5 ? vec3(0.018, 0.021, 0.022) : part < 3.5 ? mix(vec3(0.62, 0.56, 0.40), vec3(0.74, 0.67, 0.47), step(0.5, fract(vWay.y * 3.4)) * step(0.5, fract(vWay.x * 6.8))) : part < 4.5 ? vec3(0.55, 0.48, 0.36) : part < 5.5 ? vec3(0.006) : vec3(0.40, 0.385, 0.35) * (0.86 + 0.2 * grit);
-if (vDream > 0.01) {
-  float lush = noise2(vWay.xy * 9.0) * 0.6 + noise2(vWay.xy * 31.0) * 0.4, mown = step(abs(abs(vWay.x) - ${GAUGE.toFixed(4)}), 0.085); vec3 lawn = mix(vec3(0.060, 0.115, 0.022), vec3(0.150, 0.215, 0.048), lush) * (0.8 + 0.4 * noise2(vWay.xy * 0.6)); lawn = mix(lawn, vec3(0.17, 0.15, 0.115), mown);
-  float board = fract(vWay.x / 0.19), plank = hash2(vec2(floor(vWay.x / 0.19), 4.0)); vec3 deck = mix(vec3(0.24, 0.150, 0.080), vec3(0.36, 0.235, 0.130), plank) * (0.85 + 0.3 * noise2(vWay.xy * vec2(18.0, 1.3))) * (1.0 - 0.6 * (1.0 - box1(0.04, 0.96, board, fwidth(vWay.x / 0.19) + 0.02)));
-  c = mix(c, part < 0.5 ? lawn : part > 5.5 ? deck : c, smoothstep(0.2, 0.8, vDream)); if (part > 1.5 && part < 2.5 && vDream > 0.5) discard;
-}
-diffuseColor.rgb = c; if (part > 0.5 && part < 2.5 || part > 4.5 && part < 5.5) ploughed = 1.0;`,
-      roughnessmap_fragment: "if (vWay.z > 0.5 && vWay.z < 1.5 && abs(vWay.x) < 0.03) roughnessFactor = 0.32;",
-      emissivemap_fragment: `if (vWay.z > 3.5 && vWay.z < 4.5) totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * 1.8 * uNight;
-if (vWay.z > 2.5 && vWay.z < 3.5 || vWay.z > 5.5) totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.74, 0.46) * 0.42 * uNight;
-if (vWay.z > 4.5 && vWay.z < 5.5) for (float k = 1.0; k < 8.0; k += 1.0) { float near = 1.0 / (1.0 + k * 0.55); totalEmissiveRadiance += vec3(1.0, 0.74, 0.44) * (0.5 + 0.7 * near) * (1.0 - smoothstep(0.012 * near, 0.035 * near, distance(vec2(abs(vWay.x), vWay.y), vec2(0.9, 0.42) * near))); }`,
-    },
-  ),
+const paint = named("track", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),
   thread = new THREE.LineBasicMaterial({ color: 0x15191b, transparent: true, opacity: 0.4, depthWrite: false });
 interface Way {
   at: number[];

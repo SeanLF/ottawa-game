@@ -1,3 +1,4 @@
+import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -16,7 +17,6 @@ import { type Held, hold } from "../draw/batch";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { CELL, me, name, uni } from "../core/core";
-import { blend } from "../draw/wave.ts";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";
@@ -35,16 +35,10 @@ interface Roofed {
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value)),
-  near = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
-    const { x, y, z, w } = uni.uNear.value;
-    self.value.set(x, y, z, w);
-  });
-const dreamAt = (p: V2): F => {
-  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
-};
+const near = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+  const { x, y, z, w } = uni.uNear.value;
+  self.value.set(x, y, z, w);
+});
 const nearBy = (p: V2): F => {
   const w = clamp(near.z.sub(p.distance(near.xy)).div(near.w), 0, 1) as F;
   return w.mul(w).mul(w.mul(-2).add(3)) as F;

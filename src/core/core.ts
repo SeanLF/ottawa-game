@@ -1,12 +1,10 @@
 import { holder } from "./holder.ts";
 import { uFront } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
-import type { MaterialLook } from "../contracts/material-looks.ts";
 import { spare, tablet } from "../detail/settings";
 import { type Pixels, pixels } from "../draw/pixels";
 import { windows } from "../crash/rule.ts";
-import { era, shared } from "../buildings/facade.glsl.ts";
-import { nearby, uNear } from "../draw/nearby";
+import { uNear } from "../draw/nearby";
 import { install, uGarden, uIce, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
 import { install as neon, neons } from "../neon/shader";
 import { install as old, uOld } from "../old/shader";
@@ -65,40 +63,6 @@ export const uni = {
   uBroken: { value: 0 },
   uHoles: { value: Array.from({ length: windows.most * 3 }, () => new THREE.Vector4()) },
 };
-export const patch = <M extends THREE.Material>(
-  material: M,
-  key: string | MaterialLook,
-  vertexHead: string,
-  vertexBody: string,
-  fragmentHead: string,
-  edits: Record<string, string>,
-  more: Record<string, THREE.IUniform> = {},
-): M => {
-  const name = typeof key === "string" ? key : key.materialLook;
-  if (typeof key !== "string") Object.assign(material.userData, key);
-  material.customProgramCacheKey = () => name;
-  material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uni, more);
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\n${shared}\n${era}\n${nearby}\n${vertexHead}`)
-      .replace("#include <begin_vertex>", `vec3 transformed = position;\n${vertexBody}`);
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <common>",
-      `#include <common>\n${shared}\n${era}\n${nearby}\n${fragmentHead}`,
-    );
-    for (const [a, b] of Object.entries(edits))
-      s.fragmentShader = s.fragmentShader.replace(`#include <${a}>`, `#include <${a}>\n${b}`);
-  };
-  return material;
-};
-export const rise = `
-attribute vec4 how; attribute vec4 who; attribute vec2 mid; attribute vec2 foot; varying vec2 vFoot;
-varying vec4 vHow; varying vec4 vWho; varying float vDream;
-float grown(float born) { return risen(mid, born, 0.0, 1.1); }`;
-export const lift = `
-vDream = dreamAt(mid); vec4 who1 = who; float later1 = step(7.5, who.y); who1.y -= 8.0 * later1; vHow = how; vWho = who1; vFoot = foot; float read1 = step(3.5, who1.y), sink = vDream * step(who1.y - 4.0 * read1, 0.5);
-float hh = max(how.w, 0.0); hh = mix(hh, low(hh), sink) * grown(who.z); if (who1.y > 1.5) hh = mix(max(how.w, 0.0) * grown(who.z), hh, read1) * vDream; transformed.y = position.y + hh + min(how.w, 0.0);
-vHow.w = hh + min(how.w, 0.0); vHow.z = mix(how.z, low(how.z), clamp(sink, 0.0, 1.0)); if ((who1.y > 1.5 && vDream < 0.02) || (later1 > 0.5 && oldAt(mid) > 0.5)) transformed = vec3(0.0, -900.0, 0.0);`;
 export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const names = new Map<number, string>();
 export const name = (i: number, j: number): string => {

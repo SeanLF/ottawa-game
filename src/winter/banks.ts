@@ -1,15 +1,14 @@
+import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
   attribute,
-  clamp,
   float,
   mix,
   mx_noise_float,
   normalGeometry,
   positionGeometry,
   smoothstep,
-  uniform,
   vec2,
   vec3,
 } from "three/tsl";
@@ -18,8 +17,7 @@ import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { maskOf } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, me, uni } from "../core/core";
-import { blend } from "../draw/wave.ts";
+import { CELL, me } from "../core/core";
 import { bankAt, type Near, steady } from "../road/kerb";
 import { beside, type Net, trimmed } from "../road/roads";
 import rules from "./winter.json";
@@ -36,15 +34,7 @@ const { rank, reach, step: PACE, look, open, broad } = rules.banks,
     [0.42, 0.62],
     [0.72, 0],
   ];
-type F = Node<"float">;
-type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
-const dreamAt = (p: V2): F => {
-  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
-};
 const material = new Surface("snow bank", () => {
   const heap = attribute<"vec2">("heap", "vec2"),
     p = positionGeometry,

@@ -1,6 +1,6 @@
-import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
-import { CELL, patch } from "../core/core";
+import { named } from "../draw/blocks/named.ts";
+import { CELL } from "../core/core";
 import { oneDrawing } from "../draw/onecopy";
 import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
 import { roomOf } from "../design/shops";
@@ -47,22 +47,7 @@ export const styleOf = (sort: string, name: string) => {
     fits = told.filter((s) => (kind.startsWith(OLD) ? s.for.includes(OLD) : s.for.some((w) => w && kind.includes(w))));
   return fits[count(name) % (fits.length || 1)] ?? told[told.length - 1];
 };
-const material = patch(
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }),
-  identified("sign"),
-  "attribute vec3 board; attribute vec3 ink; attribute vec3 cell; attribute float tube; varying float vTube; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream;",
-  "vBoard = board; vInk = ink; vCell = cell; vTube = tube; vDream = dreamAt(vec2(position.x, -position.z));",
-  "varying float vTube; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream; uniform sampler2D names;",
-  {
-    color_fragment:
-      "if (vDream > 0.45) discard; float ink1 = vCell.z > 0.5 ? texture2D(names, vCell.xy).r : 0.0; vec3 c1 = vCell.z > 0.5 ? mix(vBoard, vInk, ink1) : vCell.z > -0.5 ? vBoard : mix(vBoard, vBoard * 0.55 + vInk * 0.42, step(0.5, fract(vCell.x / 0.62))); diffuseColor.rgb = c1;",
-    emissivemap_fragment: `totalEmissiveRadiance += diffuseColor.rgb * (vCell.z > 0.5 ? (0.12 + mix(0.2, 0.95, openNow((vCell.z - 1.0) * 64.0, 0.5)) * uNight) * ink1 : vCell.z > -0.5 ? 0.10 * uNight : vCell.z < -0.5 ? 0.07 : 0.0);
-vec3 atT = cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz; float shineT = neonHere(vec2(atT.x, -atT.z)).x;
-if (shineT > 0.004 && vTube > -0.5) { vec3 hueT = hueOf(vTube); float flickT = 1.0 - 0.75 * step(0.93, fract(vTube * 0.37 + floor(uT * 11.0) * 0.618)) * step(0.8, fract(vTube * 0.71)); vec3 lampT = vec3(0.0);
-  if (vCell.z > 0.5) { float haloT = textureLod(names, vCell.xy, 3.2).r; lampT = (mix(hueT, vec3(1.0), 0.45 * ink1) * 2.1 * ink1 + hueT * haloT * 0.55) * flickT; } else if (vCell.z > -0.5) lampT = hueT * 0.035;
-  diffuseColor.rgb *= 1.0 - 0.9 * shineT; totalEmissiveRadiance = mix(totalEmissiveRadiance, lampT, shineT); }`,
-  },
-);
+const material = named("sign", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }));
 export const draw = (list: Sign[]) => {
   const canvas = document.createElement("canvas"),
     tall = Math.ceil(list.length / ACROSS) * HIGH,
@@ -285,13 +270,9 @@ const build = (list: Sign[], fronts: Fronts, boards: readonly Board[]) => {
     g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3));
   g.setAttribute("tube", new THREE.Float32BufferAttribute(tube, 1));
   g.setIndex(index);
-  const m = new THREE.Mesh(g, material.clone());
-  const old = material.onBeforeCompile;
-  m.material.onBeforeCompile = (shader: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
-    old.call(material, shader, r);
-    shader.uniforms.names = { value: t };
-  };
-  m.material.customProgramCacheKey = material.customProgramCacheKey;
+  const skin = material.clone();
+  skin.userData.told = { names: { value: t } };
+  const m = new THREE.Mesh(g, skin);
   m.castShadow = m.receiveShadow = true;
   m.userData.done = () => {
     t.dispose();

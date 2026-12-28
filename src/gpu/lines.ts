@@ -1,4 +1,4 @@
-import { Vector4 } from "three/webgpu";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import type { Node } from "three/webgpu";
 import {
   attribute,
@@ -8,30 +8,20 @@ import {
   max,
   mix,
   positionWorld,
-  renderGroup,
   smoothstep,
   step,
-  uniform,
   varying,
   vec2,
   vec3,
   vec4,
 } from "three/tsl";
-import { uni } from "../core/core";
-import { blend } from "../draw/wave";
 import type { World } from "./skins";
 import { oldHere } from "./years";
 
 type F = Node<"float">;
 const KINDS = 16,
-  SLAB = 3,
-  wave = uniform(new Vector4())
-    .setGroup(renderGroup)
-    .onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
-const dreamed = (): F => {
-  const near = smoothstep(0, blend, wave.z.sub(vec2(positionWorld.x, positionWorld.z.negate()).distance(wave.xy)));
-  return mix(near.oneMinus(), near, step(0.5, wave.w)) as unknown as F;
-};
+  SLAB = 3;
+const dreamed = (): F => dreamAt(vec2(positionWorld.x, positionWorld.z.negate()) as unknown as Node<"vec2">);
 const num = (n: F | number): F => (typeof n === "number" ? float(n) : n);
 const band = (low: F | number, high: F | number, at: F, soft: F): F => {
   const near = soft.mul(0.5);

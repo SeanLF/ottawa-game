@@ -1,3 +1,4 @@
+import { dreamAt } from "../draw/blocks/dream.ts";
 import {
   attribute,
   Break,
@@ -28,7 +29,6 @@ import * as THREE from "three/webgpu";
 import { Surface } from "../draw/blocks/surface.ts";
 import { areas } from "../city/sourced.ts";
 import { uni } from "../core/core.ts";
-import { blend } from "../draw/wave.ts";
 import type { Files } from "./files.ts";
 import type { plan } from "./plan.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
@@ -49,15 +49,9 @@ const hash2 = (p: V2): F => {
   return a.x.add(a.y).mul(a.z).fract() as F;
 };
 const me = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value));
-const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
 const sprout = uniform(0).onRenderUpdate((_, self) => {
   self.value = uSprout.value;
 });
-const dreamAt = (p: V2): F => {
-  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
-};
 const sproutAt = (p: V2): F => {
   const t = clamp(sprout.sub(p.distance(me.xy)).div(sprout.mul(0.25).add(60)), 0, 1) as F;
   return pow(float(1).sub(t), 3).oneMinus() as F;
