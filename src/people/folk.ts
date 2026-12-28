@@ -4,6 +4,7 @@ import { carried } from "./carried.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
 import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
 import { letDown } from "./putdown.ts";
+import { standingShare, unseen } from "./notice.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -641,9 +642,7 @@ export const folk = async (
     }
   };
   const guests = new WeakSet<Person>();
-  const standing = (far: number): number =>
-    people.reduce((n, p) => n + (guests.has(p) && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) /
-    Math.max(20, people.length);
+  const standing = (far: number): number => standingShare(people, (p) => guests.has(p), me, far);
   const nookBy = (x: number, y: number, sort: Sort, close: boolean): Nook | undefined =>
     (world.nooks?.(x, y, sort === "wall" || sort === "shut" ? 45 : 90, sort) ?? [])
       .flatMap((n) => (sort === "kerb" ? (edgeOf(n, (a, b) => road?.(a, b, 0.05) ?? false) ?? []) : n))
@@ -1481,8 +1480,6 @@ export const folk = async (
     }
     settle(p, dt);
   };
-  const unseen = (p: Person, far: number): boolean =>
-    far > 110 || (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0.2 * far;
   const step = (dt: number) => {
     count();
     if (dream !== me.dream) {
@@ -1529,10 +1526,10 @@ export const folk = async (
       if (
         !parts.get(p)?.lead &&
         (outworn(p, chill) ||
-          (turned && !told && !rule && (far > 60 || (far > 12 && unseen(p, far)))) ||
+          (turned && !told && !rule && (far > 60 || (far > 12 && unseen(p, far, me)))) ||
           far > REACH * 1.12 ||
           (far > 115 && guests.has(p) && !rule) ||
-          (left > want * 1.15 && (!want || (far > 45 && unseen(p, far)))) ||
+          (left > want * 1.15 && (!want || (far > 45 && unseen(p, far, me)))) ||
           (!me.dream && ways[p.way].kind === 3))
       ) {
         gone.add(p);
