@@ -2,7 +2,7 @@ import table from "./looks.json" with { type: "json" };
 import { normal } from "./shape.ts";
 
 type Point = number[];
-type Kind = "solid" | "glass";
+type Kind = "solid" | "glass" | "clear" | "lamp";
 type Look = string | number;
 interface Heap {
   at: number[];
@@ -39,9 +39,11 @@ export const cross = (a: Point, b: Point) => [
   dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 export const sheet = (ox: number, oy: number) => {
-  const heap: { solid: Heap; glass: Heap } = {
+  const heap: Record<Kind, Heap> = {
     solid: { at: [], up: [], wall: [], tone: [], index: [] },
     glass: { at: [], up: [], wall: [], tone: [], index: [] },
+    clear: { at: [], up: [], wall: [], tone: [], index: [] },
+    lamp: { at: [], up: [], wall: [], tone: [], index: [] },
   };
   const put = (
     kind: Kind,
