@@ -1,3 +1,4 @@
+import { chanceAbs } from "../core/chance.ts";
 import type { Outline } from "../core/around";
 import type { Raised } from "../bridge/raised";
 import { BOARD, OAK } from "../water/kinds.ts";
@@ -78,7 +79,6 @@ export const sheds: readonly Plot[] = houses.map(({ side, from, to, out, deep },
   seed: 11 + k * 7.3,
   like: 0.1 + 0.05 * k,
 }));
-const dice = (a: number, b: number): number => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
 const stacked = lumber.flatMap(({ side, from, to, each, outs, gap }) =>
   outs.flatMap((out, row) =>
     Array.from({ length: Math.floor((to - from) / each) + 1 }, (_, k) => ({
@@ -98,7 +98,7 @@ export const boards: readonly { name: string; turn: number; piles: number[] }[] 
       .filter((p) => p.side === side)
       .flatMap(({ s, out, row, k }) => {
         const { x, y, z } = stands([side, s, out]);
-        return [x, y, z, 2.4 + 2.8 * dice(k, row), dice(k + 9, row), row];
+        return [x, y, z, 2.4 + 2.8 * chanceAbs(k, row), chanceAbs(k + 9, row), row];
       }),
   })),
   ...moored
@@ -108,12 +108,12 @@ export const boards: readonly { name: string; turn: number; piles: number[] }[] 
       turn: (b.face * 180) / Math.PI,
       piles: lain("lumber")
         .filter((p) => p.boat === b)
-        .flatMap(({ x, y, z }, k) => [x, y, z, 1.5 + 0.7 * dice(k, n + 3), 0.1 + 0.3 * dice(k, n), k % 2]),
+        .flatMap(({ x, y, z }, k) => [x, y, z, 1.5 + 0.7 * chanceAbs(k, n + 3), 0.1 + 0.3 * chanceAbs(k, n), k % 2]),
     })),
 ];
 export const heapsOfCoal: readonly (Stands & { size: readonly [number, number, number] })[] = [
   ...coal.map(([side, s, out, long, wide, high]) => ({ ...stands([side, s, out]), size: [long, wide, high] as const })),
-  ...lain("coal").map((p, k) => ({ ...p, size: [4.6, 4.7, 1.1 + 0.4 * dice(k, 5)] as const })),
+  ...lain("coal").map((p, k) => ({ ...p, size: [4.6, 4.7, 1.1 + 0.4 * chanceAbs(k, 5)] as const })),
 ];
 export const stacksOfWood: readonly Stands[] = [
   ...cord.map((p) => stands(p)),
@@ -133,7 +133,7 @@ export const cartsAt: readonly (Stands & { model: string })[] = carts.map(([mode
 export const HOURS = men.hours;
 export const hands: readonly (Stands & { act: "talk" | "hear" | "stand" | "walk"; long: number })[] = [
   ...men.talk.flatMap(([side, s, out], k) => {
-    const turn = 0.5 * (dice(k, 2) - 0.5),
+    const turn = 0.5 * (chanceAbs(k, 2) - 0.5),
       way = [Math.cos(turn), Math.sin(turn)];
     return [-1, 1].map((e) => ({
       ...stands([side, s + e * 0.55 * way[0], out - e * 0.55 * way[1]], turn + (e < 0 ? 0 : Math.PI)),

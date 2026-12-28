@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import { attribute, min, step, vec3 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -70,14 +71,14 @@ export const paint = new Surface(
   },
   THREE.DoubleSide,
 );
-const laneMaterial = Object.assign(
+const laneMaterial = named(
+  "lane",
   new THREE.MeshStandardMaterial({
     roughness: 0.9,
     polygonOffset: true,
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -8,
   }),
-  { name: "lane" },
 );
 interface Land {
   ground: ArrayLike<number>;

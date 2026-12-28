@@ -1,3 +1,5 @@
+import { family } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { cityOf, shows } from "../cities/city";
 import type { Block } from "../city/block";
@@ -28,17 +30,19 @@ const picture = (name: string, colour: boolean): THREE.Texture => {
 const material = (name: Pattern) => {
   const row = patterns[name],
     file = "picture" in row ? row.picture : name;
-  return new THREE.MeshStandardMaterial({
-    name: `paving ${name}`,
-    color: row.tint,
-    map: picture(file, true),
-    normalMap: picture(`${file}-n`, false),
-    roughnessMap: picture(`${file}-r`, false),
-    roughness: 1,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -2,
-  });
+  return named(
+    family("paving", name),
+    new THREE.MeshStandardMaterial({
+      color: row.tint,
+      map: picture(file, true),
+      normalMap: picture(`${file}-n`, false),
+      roughnessMap: picture(`${file}-r`, false),
+      roughness: 1,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -2,
+    }),
+  );
 };
 const reaches = ({ districts }: Plan, x0: number, y0: number): boolean =>
   Object.values(districts).some((ring) => within(ring, x0 + CELL / 2, y0 + CELL / 2) > -CELL * 0.71);

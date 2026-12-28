@@ -1,4 +1,4 @@
-import { hash } from "../green/chance.ts";
+import { hash } from "../core/chance.ts";
 import { UNIT, WORDS } from "../far/pieces.ts";
 
 export interface Home {

@@ -1,3 +1,4 @@
+import { glintNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -56,7 +57,7 @@ const MOST = 4,
   SOOT = new THREE.Color(0x17181a),
   UP = new THREE.Vector3(0, 1, 0),
   EAST = new THREE.Vector3(1, 0, 0),
-  roll = (n: F): F => n.mul(91.345).sin().mul(47453.5453).fract(),
+  roll = (n: F): F => glintNode(n.mul(91.345)),
   bornAttr = attribute<"float">("born", "float"),
   posG = positionGeometry,
   sootMaterial = (): THREE.MeshBasicNodeMaterial => {

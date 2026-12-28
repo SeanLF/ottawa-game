@@ -1,3 +1,4 @@
+import { grain } from "../core/chance.ts";
 import * as THREE from "three";
 import { BONES } from "./bones.ts";
 import type { Tools } from "./joinery.ts";
@@ -16,10 +17,7 @@ const GREY = (v: number): Tint => [v, v, v],
   ROCK: Tint = [0.3, 0.235, 0.16],
   WARM: Tint = [1.15, 0.92, 0.62],
   GLASS: Tint = [0.42, 0.52, 0.53];
-const spin = (k: number): number => {
-    const s = Math.sin(k * 127.1 + 11.3) * 43758.5453;
-    return s - Math.floor(s);
-  },
+const spin = (k: number): number => grain(k, 0, 11.3),
   shade = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k],
   mix = (a: Tint, b: Tint, u: number): Tint => [
     a[0] + (b[0] - a[0]) * u,

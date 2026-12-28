@@ -1,3 +1,4 @@
+import { hashText } from "../core/chance.ts";
 import { among } from "../cities/city.ts";
 import { atOnce } from "./bites.ts";
 import table from "./premises.json" with { type: "json" };
@@ -81,13 +82,6 @@ const {
   BITE = 0.25,
   PROBE = 0.15,
   SOLD = /food|shopping/;
-const hash = (s: string): number => {
-  let h = 2166136261;
-  for (const c of s) h = Math.imul(h ^ (c.codePointAt(0) ?? 0), 16777619);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519);
-  return (h ^ (h >>> 13)) >>> 0;
-};
 export const kindOf = (name: string, sort: string): Kind | null => {
   const last = sort.split("/").pop() ?? "",
     called = name.toLowerCase(),
@@ -276,7 +270,7 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
         deep,
         high: Math.min(HIGH, top - BACK),
         head: Math.max(0, board.low - street),
-        seed: hash(id),
+        seed: hashText(id),
       },
     ];
   };

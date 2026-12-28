@@ -1,12 +1,9 @@
+import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CELL, covering, type Loaded, WORLD } from "./cover.ts";
 
 const FORGET = 1150;
-const dice = (s: number) => () => {
-  s = (s * 16807) % 2147483647;
-  return s / 2147483647;
-};
 const owners = (nodes: { x: number; y: number; size: number }[]): Map<string, number> => {
   const out = new Map<string, number>();
   for (const n of nodes)
@@ -16,7 +13,7 @@ const owners = (nodes: { x: number; y: number; size: number }[]): Map<string, nu
 };
 
 test("every spot is drawn by the far city or by a block, never both and never neither, on a wild flight with blocks that come, fail and vanish", () => {
-  const roll = dice(41),
+  const roll = dice(41, 0),
     cover = covering(FORGET),
     blocks = new Map<string, Loaded>(),
     eye = { x: 100, y: -300, up: 40 },

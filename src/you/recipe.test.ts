@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -75,11 +76,7 @@ const load = (id: string): Promise<Person> => {
   kept.set(id, one);
   return one;
 };
-let seed = 7;
-const luck = (): number => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  },
+const luck = dice(7, 0),
   many = Array.from({ length: 400 }, () => surprise(luck)),
   bodies = ["woman", "man"] as const,
   { says } = names;

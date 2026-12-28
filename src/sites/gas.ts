@@ -1,7 +1,7 @@
 import { type BufferGeometry, CylinderGeometry, TorusGeometry } from "three";
-import { block, GLOW, joined, painted, PAINT, plate } from "../furniture/forms.ts";
+import { block, GLOW, painted, PAINT, plate } from "../furniture/forms.ts";
 import { within } from "../design/polygon.ts";
-import { hash } from "../green/chance.ts";
+import { hash } from "../core/chance.ts";
 import {
   canopyOf,
   clear,
@@ -16,6 +16,7 @@ import {
   toward,
 } from "./rules.ts";
 import type { Site, Stand } from "./site.ts";
+import { join as joined } from "../draw/shape.ts";
 
 export interface Row {
   sizes: [wide: number, deep: number][];

@@ -1,24 +1,37 @@
-// @ts-nocheck
 import { Vector3 } from "three";
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import frame from "../people/bikes.json" with { type: "json" };
 import { bake } from "../people/bakes.ts";
-import { rig } from "../people/pose.ts";
-import { facing } from "../people/stance.ts";
+import { type Body, rig } from "../people/pose.ts";
+import { facing, type Triple } from "../people/stance.ts";
 import { MOVES } from "./moves.ts";
 
+interface Limb {
+  at: Vector3;
+  fingers: Vector3;
+  palm: Vector3;
+  elbow: Vector3;
+}
+interface PoseSpec {
+  hips?: number[];
+  turn?: Triple;
+  chest: Triple;
+  head: Triple;
+  l?: Limb;
+  r?: Limb;
+}
 const [folk, from, out] = process.argv.slice(2),
-  v = (x, y, z) => new Vector3(x, y, z),
-  wave = (u, k = 1) => Math.sin(u * Math.PI * 2 * k),
+  v = (x: number, y: number, z: number) => new Vector3(x, y, z),
+  wave = (u: number, k = 1) => Math.sin(u * Math.PI * 2 * k),
   EVERY = 2;
-const HUNG = (sign) => ({
+const HUNG = (sign: number): Limb => ({
   at: v(sign * 0.12, -0.53, 0.04),
   fingers: v(0, -1, 0.12),
   palm: v(-sign, 0, 0),
   elbow: v(sign * 0.5, -0.6, -0.6),
 });
-const STANCES = {
+const STANCES: Record<string, (u: number) => PoseSpec> = {
   "looks-up": (u) => ({ head: [7 * wave(u), -30 + 2 * wave(u, 2), 0], chest: [3 * wave(u), -5, 0] }),
   waves: (u) => {
     const a = 0.42 * wave(u);
@@ -43,10 +56,12 @@ const STANCES = {
       head: [-5 * side, 5 + 4 * wave(u, 2), 3 * side],
       chest: [-9 * side, 4, 4 * side],
       ...Object.fromEntries(
-        [
-          ["l", 1],
-          ["r", -1],
-        ].map(([s, sign]) => [
+        (
+          [
+            ["l", 1],
+            ["r", -1],
+          ] as const
+        ).map(([s, sign]) => [
           s,
           {
             at: v(
@@ -63,12 +78,12 @@ const STANCES = {
     };
   },
 };
-const stood = (body) => {
+const stood = (body: Body) => {
   const { of, rest, arm, foot, start, grip } = rig(body),
     reach = arm("l")[0] + arm("l")[1],
     size = reach / 0.56,
     tall = rest("pelvis").y;
-  return ({ hips: [aside = 0, down = 0] = [], turn = [0, 0, 0], chest, head, ...hands }) => {
+  return ({ hips: [aside = 0, down = 0] = [], turn = [0, 0, 0], chest, head, ...hands }: PoseSpec) => {
     const now = start(),
       low = facing(turn),
       top = facing(chest);
@@ -77,7 +92,7 @@ const stood = (body) => {
     for (const [s, sign] of [
       ["l", 1],
       ["r", -1],
-    ]) {
+    ] as const) {
       const { at, fingers, palm, elbow } = hands[s] ?? HUNG(sign),
         f = fingers.clone().normalize(),
         flat = palm.clone().addScaledVector(f, -palm.dot(f)).normalize(),
@@ -104,10 +119,10 @@ const read = library(from),
   takes = Object.fromEntries(
     await Promise.all(
       Object.entries(MOVES)
-        .filter(([, m]) => m.take)
-        .map(async ([act, { take, frames }]) => {
-          const own = await read(take),
-            list = Array.from({ length: frames }, (_, k) => own.at(k * EVERY));
+        .filter(([, m]) => "take" in m && m.take)
+        .map(async ([act, m]) => {
+          const own = await read("take" in m ? m.take : ""),
+            list = Array.from({ length: m.frames }, (_, k) => own.at(k * EVERY));
           return [
             act,
             { own, list, stands: list[0].foot_l.p.clone().add(list[0].foot_r.p).multiplyScalar(0.5).setY(0) },
@@ -117,7 +132,10 @@ const read = library(from),
   );
 bake(
   "feasts-1",
-  Object.fromEntries(Object.entries(MOVES).map(([act, { frames, fps }]) => [act, { frames, fps, speed: 0 }])),
+  Object.fromEntries(Object.entries(MOVES).map(([act, { frames, fps }]) => [act, { frames, fps, speed: 0 }])) as Record<
+    keyof typeof MOVES,
+    (typeof MOVES)[keyof typeof MOVES] & { speed: number }
+  >,
   (body) => {
     const pose = stood(body),
       put = onto(body);

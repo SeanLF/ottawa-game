@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import type { Node } from "three/webgpu";
 import { attribute, cameraPosition, dot, float, mix, mod, normalize, smoothstep, step, uniform, vec3 } from "three/tsl";
 import { billboard } from "../draw/blocks/billboard.ts";
@@ -13,10 +14,8 @@ const RGB = {
   hand: [1, 0.3, 0.03],
   man: [0.92, 0.96, 1],
 } as const;
-export const material = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }), {
-  name: "furniture",
-  userData: { told: { ...clocks, uInk: page } },
-});
+export const material = named("furniture", new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }));
+material.userData.told = { ...clocks, uInk: page };
 const beat = uniform(0).onRenderUpdate(() => clocks.uBeat.value),
   turns = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.fromArray(clocks.uTurns.value)),
   hurry = uniform(0).onRenderUpdate(() => clocks.uHurry.value);

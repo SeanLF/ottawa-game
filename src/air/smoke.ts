@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import { attribute, mix, modelViewMatrix, smoothstep, step, texture, uv, varying, vec2, vec3, vec4 } from "three/tsl";
 import { pieces } from "../draw/blocks/billboard.ts";
@@ -22,11 +23,7 @@ export const smoke = (scene: THREE.Scene) => {
     l = attribute<"vec4">("look", "vec4"),
     age = now.time.sub(b.w).div(l.z),
     alive = step(0, age).mul(step(1, age).oneMinus()),
-    seed = b.xyz
-      .dot(vec3(12.9898, 78.233, 37.719))
-      .sin()
-      .mul(43758.5453)
-      .fract(),
+    seed = sineNode(b.xyz.dot(vec3(12.9898, 78.233, 37.719))),
     part = varying(vec2(step(0.5, seed), step(0.5, seed.mul(7).fract()))),
     place = vec3(b.x, b.y.add(l.w.mul(age).mul(1.5)), b.z),
     far = modelViewMatrix.mul(vec4(place, 1)).xyz.length(),

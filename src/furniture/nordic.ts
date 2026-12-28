@@ -1,5 +1,6 @@
-import { BoxGeometry, BufferAttribute, type BufferGeometry, CylinderGeometry, PlaneGeometry } from "three";
-import { block, joined, painted, plate } from "./forms.ts";
+import { BoxGeometry, BufferAttribute, type BufferGeometry, PlaneGeometry } from "three";
+import { rod, join as joined } from "../draw/shape.ts";
+import { block, painted, plate } from "./forms.ts";
 
 const DARK = "#23272b",
   SHELL = "#15181a",
@@ -11,10 +12,10 @@ const DARK = "#23272b",
   GREEN = 9,
   WALKER = 15;
 export const HEIGHTS = { head: 3, walk: 2.45, bike: 1.5, button: 1 } as const;
-const rod = (r: number, high: number, code: string, fine: boolean): BufferGeometry =>
-  painted(new CylinderGeometry(r, r, high, fine ? 14 : 6).translate(0, high / 2, 0), code);
+const upright = (r: number, high: number, code: string, fine: boolean): BufferGeometry =>
+  painted(rod(r, r, high, { at: [0, high / 2, 0], sides: fine ? 14 : 6 }), code);
 const lamp = (r: number, y: number, z: number, code: string, look: number, fine: boolean): BufferGeometry =>
-  painted(new CylinderGeometry(r, r, 0.012, fine ? 20 : 8).rotateX(Math.PI / 2).translate(0, y, z), code, look);
+  painted(rod(r, r, 0.012, { at: [0, y, z], turn: [Math.PI / 2, 0, 0], sides: fine ? 20 : 8 }), code, look);
 const lamps = (r: number, apart: number, y: number, z: number, fine: boolean): BufferGeometry[] =>
   [
     ["#5a1210", RED],
@@ -67,10 +68,11 @@ const blade = (): BufferGeometry => {
   return joined([painted(new BoxGeometry(wide, high, 0.018), RIM), side(0.0105, 0), side(-0.0105, Math.PI)]);
 };
 export const nordics = {
-  nordic_pole: (fine: boolean) => joined([rod(0.055, HEIGHTS.head + 0.34, DARK, fine), rod(0.09, 0.22, DARK, fine)]),
+  nordic_pole: (fine: boolean) =>
+    joined([upright(0.055, HEIGHTS.head + 0.34, DARK, fine), upright(0.09, 0.22, DARK, fine)]),
   nordic_head: head,
   nordic_walk: walk,
   nordic_post: (fine: boolean) =>
-    joined([rod(0.03, 2.98, DARK, fine), rod(0.042, 0.05, DARK, fine).translate(0, 2.98, 0)]),
+    joined([upright(0.03, 2.98, DARK, fine), upright(0.042, 0.05, DARK, fine).translate(0, 2.98, 0)]),
   nordic_blade: blade,
 };

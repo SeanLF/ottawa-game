@@ -1,3 +1,4 @@
+import { chance as chanceOf } from "../core/chance.ts";
 import { pick } from "../cities/city";
 import * as THREE from "three";
 import { company, type Seat } from "../people/bodies";
@@ -6,7 +7,7 @@ import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "../people
 import table from "../people/riders.json";
 import { chosen } from "../people/chosen";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
-import { toss } from "../people/clothes";
+
 import { past } from "../core/past";
 import { HELD } from "../street/parking.ts";
 import { world as town } from "../core/world";
@@ -111,7 +112,7 @@ export const riders = async (scene: THREE.Scene) => {
         size: [least, big],
       } = table.child,
       { own } = r.rider,
-      luck = (k: number) => toss(own, 20 + k);
+      luck = (k: number) => chanceOf(own, 20 + k);
     if (
       !past() &&
       luck(0) < (pick<number>(share, style) ?? 0) &&

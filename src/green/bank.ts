@@ -1,5 +1,5 @@
 import rules from "./bank.json" with { type: "json" };
-import { hash, smooth } from "./chance.ts";
+import { hash, smooth } from "../core/chance.ts";
 import { drawnAt, seat } from "./ground.ts";
 import type { SHRUBS, Spot } from "./shrubs";
 

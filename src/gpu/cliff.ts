@@ -13,7 +13,7 @@ import {
 } from "three/tsl";
 import rules from "../city/slope.json" with { type: "json" };
 import { spots } from "./sets.ts";
-import { chance } from "./shapes.ts";
+import { chanceNode } from "../core/chance.ts";
 import type { World } from "./weather.ts";
 
 type F = Node<"float">;
@@ -34,7 +34,7 @@ export const cliff = ({ noise }: World, drop: F): { share: F; colour: V3; lean: 
     within = level.fract(),
     post = at.x
       .div(JOINT)
-      .add(chance(vec2(row, 3)).mul(7))
+      .add(chanceNode(vec2(row, 3)).mul(7))
       .add(small.g.sub(0.5).mul(0.25)),
     gap = post.fract().sub(0.5).abs(),
     soft = max(level.fwidth(), post.fwidth()),
@@ -43,8 +43,8 @@ export const cliff = ({ noise }: World, drop: F): { share: F; colour: V3; lean: 
       .add(smoothstep(0.47, 0.5, gap).mul(0.7))
       .clamp(0, 1)
       .mul(near),
-    each = chance(vec2(row, post.floor())),
-    bed = chance(vec2(at.y.div(rules.bed).add(broad.r).floor(), 11)),
+    each = chanceNode(vec2(row, post.floor())),
+    bed = chanceNode(vec2(at.y.div(rules.bed).add(broad.r).floor(), 11)),
     lime = mix(
       vec3(0.17, 0.158, 0.135),
       vec3(0.36, 0.34, 0.29),

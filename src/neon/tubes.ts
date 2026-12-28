@@ -1,6 +1,6 @@
+import { chance } from "../core/chance.ts";
 import type { Sign } from "../buildings/signs.ts";
 import { across, CLEAR, type Large, largeOn } from "./large.ts";
-import { chance } from "./rules.ts";
 
 export interface Density {
   panel: number;

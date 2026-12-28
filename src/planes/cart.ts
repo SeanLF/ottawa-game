@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { joined, painted } from "../furniture/forms.ts";
+import { painted } from "../furniture/forms.ts";
+import { join as joined } from "../draw/shape.ts";
 
 export type Load = "open" | "curtain";
 type Three = readonly [number, number, number];

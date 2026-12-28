@@ -1,3 +1,4 @@
+import { diceOpen } from "../core/chance.ts";
 import { type Seat, SITS } from "../seats/places.ts";
 import { atOnce } from "./bites.ts";
 import { away } from "./court.ts";
@@ -27,10 +28,7 @@ export interface Rider {
   off: number;
   look: number;
 }
-const lots = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
+const lots = diceOpen;
 const EVERY = 8,
   ROUND = [0.4, 0.4 + Math.PI / 2 + 0.12, 0.4 + Math.PI - 0.1, 0.4 + Math.PI * 1.5 + 0.06],
   CHAIR = 0.6,

@@ -1,3 +1,4 @@
+import { hash32 } from "../core/chance.ts";
 import { windows } from "./rule.ts";
 
 export interface Pane {
@@ -81,14 +82,8 @@ export interface Hole {
   low: number;
   high: number;
 }
-const { floor, max, min, fround } = Math,
+const { floor, max, min } = Math,
   fract = (v: number): number => v - floor(v);
-const toss = (x: number, y: number): number => {
-  const p = [x, y, x].map((v) => fract(fround(v * 0.1031))),
-    d = p[0] * (p[1] + 33.33) + p[1] * (p[2] + 33.33) + p[2] * (p[0] + 33.33),
-    [a, b, c] = p.map((v) => v + d);
-  return fract((a + b) * c);
-};
 export const plainPane = ({ long, top, foot, part, seed, kind }: Plain, u: number, v: number): Hole | null => {
   const home = kind === 1,
     campus = kind > 6,
@@ -120,7 +115,7 @@ export const plainPane = ({ long, top, foot, part, seed, kind }: Plain, u: numbe
       : glassy
         ? [0.03, wide - 0.03, 0, tall - 0.9]
         : [wide / 2 - 0.65, wide / 2 + 0.65, 0.8, tall - 0.7];
-  if (home && low && part > -1 && toss(bay + part * 13 + seed, 3 + seed) < 0.4) return null;
+  if (home && low && part > -1 && hash32(bay + part * 13 + seed, 3 + seed) < 0.4) return null;
   const hole = { from: bay * wide + a, to: bay * wide + b, low: base + c, high: base + d };
   return b - a > 0.3 && u > hole.from && u < hole.to && v > hole.low && v < hole.high ? hole : null;
 };

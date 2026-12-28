@@ -1,4 +1,4 @@
-import { hash } from "../green/chance.ts";
+import { hash } from "../core/chance.ts";
 
 const SIDE = 2048;
 export const CELL = 128;

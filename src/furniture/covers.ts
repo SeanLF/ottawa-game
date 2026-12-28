@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import { CELL, me, name, uni } from "../core/core";
 import { oneDrawing } from "../draw/onecopy";
 import { art, FIRST, IRONS, MOTIFS } from "../draw/covers-art";
@@ -19,7 +20,8 @@ const material = () => {
     page = oneDrawing(new THREE.CanvasTexture(board));
   page.colorSpace = THREE.SRGBColorSpace;
   page.anisotropy = 8;
-  return Object.assign(
+  const m = named(
+    "covers",
     new THREE.MeshStandardMaterial({
       transparent: true,
       depthWrite: false,
@@ -27,8 +29,9 @@ const material = () => {
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -8,
     }),
-    { name: "covers", userData: { told: { uCovers: { value: page } } } },
   );
+  m.userData.told = { uCovers: { value: page } };
+  return m;
 };
 export const covers = (
   scene: THREE.Scene,

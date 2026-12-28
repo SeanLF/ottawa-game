@@ -1,4 +1,5 @@
 import { SOLAR } from "../cities/city.ts";
+import { hashText } from "../core/chance.ts";
 export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];
 export interface Row {
@@ -11,7 +12,7 @@ export interface Row {
   world: World;
 }
 export interface Model {
-  parts?: unknown[][];
+  parts?: [string, number?, number?, number?, number?, number?][];
   made?: boolean;
   sizes: Record<Level, number>;
   wide?: number;
@@ -19,6 +20,9 @@ export interface Model {
   wet?: boolean;
   cold?: Cold;
   hearth?: [Heat, x: number, up: number, z: number, size: number][];
+  skip?: string[];
+  goods?: string;
+  dry?: number;
 }
 export type Heat = "fire" | "steam" | "smoke" | "lamp";
 export interface Cold {
@@ -64,7 +68,7 @@ export const levelAt = (away: number, radius: number): Level | null =>
 const AGED = "hill_";
 export const here = (row: Row, dream: boolean, old = false): boolean =>
   (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));
-export const postsOf = (row: Row, model: Model): Post[] => {
+export const postsOf = (row: Row, model: Pick<Model, "wide" | "long">): Post[] => {
   const [wide, , deep] = spread(row.size);
   if (model.wide) return [{ x: row.x, y: row.y, r: model.wide * Math.max(wide, deep) }];
   if (!model.long) return [];
@@ -76,14 +80,7 @@ export const postsOf = (row: Row, model: Model): Post[] => {
     return { x: row.x - Math.sin(row.turn) * u, y: row.y + Math.cos(row.turn) * u, r };
   });
 };
-const lot = (id: string): number => {
-  let h = 2166136261;
-  for (let k = 0; k < id.length; k += 1) h = Math.imul(h ^ id.charCodeAt(k), 16777619);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-};
 export const dressed = (row: Row, { cold }: Model, month: number, snow: number): string | null => {
   if (!cold || (cold.months && !cold.months.includes(month)) || snow < (cold.snow ?? 0)) return row.model;
-  return cold.as[Math.floor(lot(row.id) * cold.as.length)];
+  return cold.as[Math.floor((hashText(row.id) / 4294967296) * cold.as.length)];
 };
