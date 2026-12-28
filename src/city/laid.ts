@@ -75,12 +75,13 @@ export const layGrid = (source: Float32Array, n: number, x0: number, y0: number,
       y = y0 + Math.floor(k / n) * 2,
       r = laidAt(x, y, style);
     if (!r) continue;
+    const row = rows.indexOf(r),
+      within = contains(r.inner, x, y, row, true);
+    if (r.keep && !within) continue;
     const near = r.polygon
         .map((a, i) => segment(x, y, a, r.polygon[(i + 1) % r.polygon.length]))
         .sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0],
-      edge = Math.hypot(near[0] - x, near[1] - y);
-    const row = rows.indexOf(r),
-      within = contains(r.inner, x, y, row, true),
+      edge = Math.hypot(near[0] - x, near[1] - y),
       distance = Math.min(
         ...r.inner.map((a, i) => {
           const p = segment(x, y, a, r.inner[(i + 1) % r.inner.length]);
