@@ -4,7 +4,7 @@ import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js
 import { Line2NodeMaterial } from "three/webgpu";
 import { me } from "../core/core.ts";
 import { now } from "../draw/blocks/now.ts";
-import { uSky } from "../winter/season.ts";
+import { uSky } from "../core/values.ts";
 import { bolt, glowAt, LASTS } from "./bolt.ts";
 
 const APART = [6, 16],

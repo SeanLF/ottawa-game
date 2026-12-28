@@ -2,7 +2,7 @@ import { ask, lean } from "../core/core";
 import { climate, ottawaNow } from "../core/calendar";
 import type { Sign } from "../buildings/signs";
 import flows from "../traffic/flow.json";
-import { uLit, uShut } from "../winter/season";
+import { uLit, uShut } from "../core/values.ts";
 import { past } from "../core/past";
 import { drawsAt, eveningOf, kindAt, type When } from "../people/kinds.ts";
 import { hatches } from "../city/shops.ts";

@@ -17,7 +17,7 @@ import symbols from "./symbols.json";
 import rows from "./towers.json";
 import { facing } from "./rules";
 import { lampsUnder, type Span, spansOf, strung } from "./overhead";
-import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./shader";
+import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./values";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };

@@ -1,9 +1,9 @@
 import { MathUtils } from "three";
 import { type Light, light, veil } from "./light";
-import { uGarden, uIce, uNight, uSeason, uSky, uWet } from "../winter/season";
+import { uGarden, uIce, uNight, uSeason, uSky, uWet } from "../core/values.ts";
 import { dressed, tinted } from "../neon/rules";
-import { uNeon, uNeonFull } from "../neon/shader";
-import { uOld } from "../old/shader";
+import { uNeon, uNeonFull } from "../neon/values";
+import { uOld } from "../core/values.ts";
 import { edition } from "../shell/tables";
 import { skies } from "./skies";
 import { LOOKS, shows, type Version, versionOf } from "../cities/city";

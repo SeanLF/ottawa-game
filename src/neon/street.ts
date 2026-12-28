@@ -4,7 +4,7 @@ import type { Block } from "../city/block";
 import { cellsWithin } from "../page/curtain";
 import { world } from "../core/world";
 import { oldWave } from "../core/past";
-import { neonWave, streetGlow, LOW, SPAN, uNeon, uNeonBox, uStreetBox, WIDE, TEXEL } from "./shader";
+import { neonWave, streetGlow, LOW, SPAN, uNeon, uNeonBox, uStreetBox, WIDE, TEXEL } from "./values";
 import { lampsIn, type Lamplight, painted } from "./lamplight.ts";
 
 type Lit = Block & { lamps?: Lamplight[] };

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uSeason } from "../winter/season";
+import { uSeason } from "../core/values.ts";
 
 export const ROW = 8;
 export const year = uSeason;

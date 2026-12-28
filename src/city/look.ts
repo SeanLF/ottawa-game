@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core";
 import { lawn } from "../green/lawn";
-import { WETTED } from "../neon/shader";
+import { WETTED } from "../neon/values";
 import { townly } from "../old/limits";
 import type { Roads } from "../old/ground";
 import * as paved from "../stone/stone";

@@ -20,7 +20,6 @@ const privateSnow: Record<string, number> = {
   "src/events/index.ts": 1,
   "src/parts/vapour.ts": 1,
   "src/placed/fire.ts": 1,
-  "src/winter/season.ts": 3,
   "src/winter/warmth.ts": 1,
 };
 

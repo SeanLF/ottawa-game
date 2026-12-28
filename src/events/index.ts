@@ -23,7 +23,7 @@ import { day } from "../day";
 import { awaited } from "../day/wait";
 import type { Row } from "../placed/rows";
 import type { Laid } from "./laid.ts";
-import { past } from "../old/shader";
+import { past } from "../core/past.ts";
 import { tall } from "../core/solids";
 import { layers, world } from "../core/world";
 import { happen } from "../core/happens.ts";

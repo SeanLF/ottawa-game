@@ -2,7 +2,7 @@ import { chance } from "../core/chance.ts";
 import { among } from "../cities/city";
 import * as THREE from "three";
 import { me, uni } from "../core/core";
-import { past } from "../old/shader";
+import { past } from "../core/past.ts";
 import { world } from "../core/world";
 import { field } from "./field";
 import { gear } from "./apron-view.ts";

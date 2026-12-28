@@ -7,23 +7,26 @@ import {
   float,
   mix,
   normalGeometry,
+  normalWorldGeometry,
   positionGeometry,
   renderGroup,
   sin,
   smoothstep,
   step,
   texture,
+  positionWorld,
   uniform,
   varying,
   vec2,
   vec3,
+  vec4,
 } from "three/tsl";
 import { uni } from "../core/core";
 import { blend } from "../draw/wave";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import look from "./look.json";
-import { neonWaveUniforms, uNeon, uNeonFull } from "./shader";
+import { FULL, LOW, SPAN, neonWaveUniforms, streetGlow, uNeon, uNeonBox, uNeonFull, uStreetBox } from "./values";
 
 export type F = Node<"float">;
 export type V2 = Node<"vec2">;
@@ -47,6 +50,9 @@ const wave = uniform(uni.uFront.value as unknown as THREE.Vector4)
       const e = (neonWaveUniforms.uNeonEnds as { value: THREE.Vector2 }).value;
       self.value.set(e.x, e.y);
     }),
+  streetBox = uniform(uStreetBox.value as unknown as THREE.Vector4)
+    .setGroup(renderGroup)
+    .onRenderUpdate((_, self) => self.value.copy(uStreetBox.value)),
   colours = look.colours.map((c) => new THREE.Color(c));
 export const neonHere = (p: V2): V4 => {
   const share = smoothstep(0, blend, wave.z.sub(p.distance(wave.xy))) as unknown as F,
@@ -57,6 +63,40 @@ const dreamAt = (p: V2): F => {
   const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as unknown as F,
     smooth = w.mul(w).mul(w.mul(-2).add(3));
   return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as unknown as F;
+};
+const lightsAt = (map: THREE.Texture, box: V4, p: V2, blur: number | F): V4 => {
+  const q = p.sub(box.xy).mul(box.z),
+    e = q.sub(0.5).abs(),
+    g = texture(map, q).level(typeof blur === "number" ? float(blur) : blur) as unknown as V4,
+    edge = smoothstep(0.42, 0.49, e.x.max(e.y)).oneMinus(),
+    rgb = g.rgb.mul(g.rgb).mul(FULL).mul(edge);
+  return vec4(rgb, float(LOW).add(g.a.mul(SPAN))) as unknown as V4;
+};
+const neonWeight = uniform(0)
+  .setGroup(renderGroup)
+  .onRenderUpdate((_, self) => {
+    self.value = uNeonBox.value.w;
+  });
+export const streetLamp = (): V3 => {
+  const at = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+    up = normalWorldGeometry.y as unknown as F,
+    lamp = lightsAt(streetGlow, streetBox, at, 0),
+    fall = positionWorld.y.sub(lamp.a).max(0).div(3.5).negate().exp() as unknown as F;
+  return lamp.rgb
+    .mul(fall)
+    .mul(float(0.35).add(up.add(1).min(1).mul(0.5)))
+    .mul(neonWeight)
+    .mul(1.25) as unknown as V3;
+};
+export const neonPane = (room: V3, own: F, strength: F): V3 => {
+  const warm = room.mul(mix(vec3(1), vec3(1.12, 0.8, 0.52), strength)) as unknown as V3,
+    t = vec3(0.42, 0.95, 1),
+    lens = room
+      .dot(vec3(0.35, 0.45, 0.2))
+      .mul(t)
+      .mul(1.35) as unknown as V3,
+    cool = mix(room, lens, strength) as unknown as V3;
+  return strength.lessThan(0.004).select(room, own.lessThan(0.88).select(warm, cool)) as unknown as V3;
 };
 export const neonAir = (c: V3, at: V3): V3 => {
   const far = at.distance(cameraPosition) as unknown as F,

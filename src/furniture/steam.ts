@@ -1,10 +1,10 @@
-import { neonStrength, neonWave } from "../neon/shader";
+import { neonStrength, neonWave } from "../neon/values";
 import * as THREE from "three";
 import { cameraPosition, distance, smoothstep, vec3 } from "three/tsl";
 import { billboard, flock } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import { me, uni } from "../core/core";
-import { past } from "../old/shader";
+import { past } from "../core/past.ts";
 import type { Cover } from "./covers";
 
 const FEW = 7,

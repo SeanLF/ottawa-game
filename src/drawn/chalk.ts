@@ -24,7 +24,7 @@ import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { packed } from "../packed/packed";
-import { uSeason } from "../winter/season.ts";
+import { uSeason } from "../core/values.ts";
 import { banks } from "../seats/places.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";

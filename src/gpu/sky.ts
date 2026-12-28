@@ -20,7 +20,7 @@ import {
 } from "three/tsl";
 import { sunWay } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
-import { uSky } from "../winter/season.ts";
+import { uSky } from "../core/values.ts";
 import { quality } from "../detail/settings";
 import { type Light, strip } from "../sky/light";
 import { mirror } from "./light";

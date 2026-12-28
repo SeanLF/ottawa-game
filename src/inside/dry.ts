@@ -1,4 +1,4 @@
-import { uWet } from "../winter/season";
+import { uWet } from "../core/values.ts";
 
 export const dry = (what: () => void): void => {
   const wet = uWet.value;

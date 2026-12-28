@@ -3,7 +3,7 @@ import { me } from "../core/core";
 import { past } from "../core/past";
 import { kept } from "../rinks/ice";
 import { iceForms } from "../contracts/surfaces.ts";
-import { uSeason } from "../winter/season";
+import { uSeason } from "../core/values.ts";
 import { world } from "../core/world";
 import { build, type Made } from "./build";
 import type { Place } from "./marks";

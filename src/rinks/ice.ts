@@ -1,5 +1,5 @@
 import { iceForms, rinkFrost } from "../contracts/surfaces.ts";
-import { uSeason } from "../winter/season";
+import { uSeason } from "../core/values.ts";
 import rules from "./rinks.json" with { type: "json" };
 import type { Post } from "../core/room";
 import { segmentPost, type SolidSegment } from "../core/solid.ts";

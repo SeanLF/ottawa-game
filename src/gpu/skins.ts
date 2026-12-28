@@ -41,6 +41,8 @@ import { flatRoof } from "./felt.ts";
 import { type Finish, FINISHES } from "./part.ts";
 import { carved } from "./carved.ts";
 import { openings, type Wall } from "./openings.ts";
+import { flameHere } from "./years.ts";
+import { neonHere, neonPane } from "../neon/tsl.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -218,12 +220,16 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
       blendDst: THREE.OneMinusSrcAlphaFactor,
     });
     m.opacityNode = float(0.16);
-  } else
-    m.emissiveNode = mix(
-      behind().mul(room).mul(0.16),
-      vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
-      lit ? world.night : float(0),
-    ).mul(top.oneMinus());
+  } else {
+    const at = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+      strength = neonHere(at).x as unknown as F,
+      glassGlow = mix(
+        behind().mul(room).mul(0.16),
+        vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
+        lit ? world.night : float(0),
+      ).mul(top.oneMinus()) as unknown as V3;
+    m.emissiveNode = flameHere(neonPane(glassGlow, spots(world.noise, 3, across()).r as unknown as F, strength));
+  }
   return m;
 };
 const glow = (world: World): Stuff => {
@@ -288,13 +294,11 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
     pane,
   );
   part.metalnessNode = pick((m) => m.metalnessNode as unknown as F | undefined, float(0)).mul(pane.oneMinus());
-  part.emissiveNode = mix(
-    behind().mul(room).mul(0.16),
-    vec3(1, 0.62, 0.28).mul(behind().mul(1.6)).mul(lit),
-    world.night,
-  )
-    .mul(clear)
-    .mul(seen.blind.mul(0.8).oneMinus());
+  const paneGlow = mix(behind().mul(room).mul(0.16), vec3(1, 0.62, 0.28).mul(behind().mul(1.6)).mul(lit), world.night)
+      .mul(clear)
+      .mul(seen.blind.mul(0.8).oneMinus()) as unknown as V3,
+    neonAt = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2;
+  part.emissiveNode = flameHere(neonPane(paneGlow, seen.lit, neonHere(neonAt).x as unknown as F));
   return carved(flatRoof(world, part));
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {

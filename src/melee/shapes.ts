@@ -3,7 +3,7 @@ import type { Node } from "three/webgpu";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { float, mix, positionWorld, smoothstep, step, texture, uniform, uv, vec2, vec3, vertexColor } from "three/tsl";
 import { Surface } from "../draw/blocks/surface.ts";
-import { FULL, glow as neonGlow, uNeonBox } from "../neon/shader.ts";
+import { FULL, glow as neonGlow, uNeonBox } from "../neon/values.ts";
 import type { BladeId } from "./blades.ts";
 import { EDGE } from "./edge.ts";
 type F = Node<"float">;

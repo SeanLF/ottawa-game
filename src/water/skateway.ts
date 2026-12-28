@@ -5,7 +5,7 @@ import { me } from "../core/core";
 import { uSheet } from "../far/look";
 import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course";
 import { kept } from "../rinks/ice";
-import { uSeason } from "../winter/season";
+import { uSeason } from "../core/values.ts";
 import { cabins, onIce, postsAt, wallsAt } from "./ice";
 import { stand } from "./huts";
 import { keep, type Stop } from "./lane";

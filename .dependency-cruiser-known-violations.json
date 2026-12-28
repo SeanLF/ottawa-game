@@ -504,48 +504,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/neon/shader.ts",
-    "unresolvedTo": "../neon/shader",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/old/shader.ts",
-    "unresolvedTo": "../old/shader",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/winter/season.ts",
-    "unresolvedTo": "../winter/season",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/core/state.ts",
     "to": "src/fly/flyers.json",
     "unresolvedTo": "../fly/flyers.json",
@@ -1476,62 +1434,6 @@
     "from": "src/core/core.ts",
     "to": "src/draw/pixels.ts",
     "unresolvedTo": "../draw/pixels",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/draw/wave.glsl.ts",
-    "unresolvedTo": "../draw/wave.glsl.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/neon/shader.ts",
-    "unresolvedTo": "../neon/shader",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/old/shader.ts",
-    "unresolvedTo": "../old/shader",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/winter/season.ts",
-    "unresolvedTo": "../winter/season",
     "dependencyTypes": [
       "local",
       "import"
@@ -2484,87 +2386,6 @@
         "dependencyTypes": [
           "local",
           "import"
-        ]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
-    "from": "src/core/core.ts",
-    "to": "src/old/shader.ts",
-    "unresolvedTo": "../old/shader",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "no-circles"
-    },
-    "cycle": [
-      {
-        "name": "src/old/shader.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/core/past.ts",
-        "dependencyTypes": [
-          "local",
-          "export"
-        ]
-      },
-      {
-        "name": "src/core/core.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
-    "from": "src/core/past.ts",
-    "to": "src/core/world.ts",
-    "unresolvedTo": "./world",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "no-circles"
-    },
-    "cycle": [
-      {
-        "name": "src/core/world.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/core/core.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/old/shader.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/core/past.ts",
-        "dependencyTypes": [
-          "local",
-          "export"
         ]
       }
     ]

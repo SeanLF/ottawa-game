@@ -7,7 +7,7 @@ import { me, uni } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
-import { uSeason } from "../winter/season.ts";
+import { uSeason } from "../core/values.ts";
 import { covered, finer, near, pieces, type Piste, sideways, unpacked } from "./lines.ts";
 import { rolls } from "./ride.ts";
 import { rollers } from "./rollers";

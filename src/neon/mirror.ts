@@ -23,7 +23,7 @@ import {
   vec4,
 } from "three/tsl";
 import { blend } from "../draw/wave";
-import { neonWaveUniforms, pond, pondAt } from "./shader";
+import { neonWaveUniforms, pond, pondAt } from "./values";
 import type { Lamp } from "./tubes";
 
 type F = Node<"float">;

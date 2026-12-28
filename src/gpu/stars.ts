@@ -16,11 +16,11 @@ import {
 } from "three/tsl";
 import { me } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
-import { uNeon } from "../neon/shader";
-import { uOld } from "../old/shader";
+import { uNeon } from "../neon/values";
+import { uOld } from "../core/values.ts";
 import { type Light, litOf } from "../sky/light";
 import { faintest, onSphere, rowsOf } from "../sky/turn";
-import { uSky } from "../winter/season.ts";
+import { uSky } from "../core/values.ts";
 
 const DARK = 0.5,
   tint = new THREE.Color();

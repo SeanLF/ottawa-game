@@ -1,6 +1,6 @@
 import { hideSnowProp } from "../draw/blocks/weather.ts";
 import { chanceNode } from "../core/chance.ts";
-import { uSky } from "../winter/season.ts";
+import { uSky } from "../core/values.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {

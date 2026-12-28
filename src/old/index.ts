@@ -16,7 +16,7 @@ import { lit } from "./lamps";
 import { laidOut } from "./lots";
 import { lumber } from "./lumber";
 import { harbour } from "./port";
-import { past } from "./shader";
+import { past } from "../core/past.ts";
 import { gasLamp, pins, pole } from "./shapes";
 import { netOf } from "./net";
 import { keyAt, lines, paced, type Pair, pairsOf, sag, type Spot } from "./street";

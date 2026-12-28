@@ -4,7 +4,7 @@ import { spare, tablet } from "../detail/settings";
 import { begins } from "../fly/stage.ts";
 import { EVERYWHERE, uNear } from "../draw/nearby";
 import { farFrom, type Spot } from "../draw/reach";
-import { uSeason, uSky } from "../winter/season";
+import { uSeason, uSky } from "../core/values.ts";
 import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
 import type { Afar } from "../old/afar";

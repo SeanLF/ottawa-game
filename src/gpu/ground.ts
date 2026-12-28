@@ -25,6 +25,7 @@ import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan } from "./sets.ts";
 import { trodden } from "./skins.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
+import { streetLamp } from "../neon/tsl.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -154,5 +155,6 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.normalNode = rock ? top.normal.add(rock.lean.mul(rock.share)).normalize() : top.normal;
+  m.emissiveNode = streetLamp().mul(top.colour);
   return m;
 };

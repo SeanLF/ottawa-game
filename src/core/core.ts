@@ -1,20 +1,27 @@
 import { dice } from "./chance.ts";
 import { holder } from "./holder.ts";
-import { uFront } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
 import { spare, tablet } from "../detail/settings";
 import { type Pixels, pixels } from "../draw/pixels";
 import { windows } from "../crash/rule.ts";
 import { uNear } from "../draw/nearby";
-import { install, uGarden, uIce, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
-import { install as neon, neons } from "../neon/shader";
-import { install as old, uOld } from "../old/shader";
 import { uRoads, uRoadsAt } from "./swept.ts";
+import {
+  uFront,
+  uGarden,
+  uIce,
+  uLit,
+  uNight,
+  uOld,
+  uSeason,
+  uNeon,
+  uNeonEnds,
+  uNeonFull,
+  uShut,
+  uWet,
+} from "./values.ts";
 
 export const lots = dice;
-install();
-neon();
-old();
 
 export const ask = new URLSearchParams(location.search);
 export { spare as lean };
@@ -39,7 +46,9 @@ for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const)
 export const still = ask.has("still");
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
 export const uni = {
-  ...neons,
+  uNeon,
+  uNeonEnds,
+  uNeonFull,
   uOld,
   uSeason,
   uGarden,

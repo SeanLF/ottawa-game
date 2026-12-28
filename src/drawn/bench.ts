@@ -23,7 +23,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { box as shapeBox } from "../draw/shape.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
-import { uSeason } from "../winter/season.ts";
+import { uSeason } from "../core/values.ts";
 import type { Bench } from "./fixtures.ts";
 
 const MOST = 16,

@@ -14,6 +14,19 @@ test("no material uses the old shader hooks, because WebGPU ignores them", () =>
   assert.deepEqual(found, []);
 });
 
+test("no shader text remains outside tests and the WebGL bake pages", () => {
+  const bake = new Set(["src/green/bake.ts", "src/green/low-bake.ts", "src/green/shop/look.ts", "src/people/look.ts"]);
+  const found = globSync(["src/**/*.ts", "src/**/*.tsx"], {
+    exclude: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+  })
+    .filter((file) => !bake.has(file))
+    .flatMap((file) => {
+      const text = readFileSync(file, "utf8");
+      return [...text.matchAll(/ShaderChunk|ShaderLib|gl_FragColor/g)].map((m) => `${file}: ${m[0]}`);
+    });
+  assert.deepEqual(found, []);
+});
+
 type Any = ESTree.Node & Record<string, unknown>;
 const isNode = (v: unknown): v is Any => typeof v === "object" && v !== null && "type" in v;
 const under = (node: Any): Any[] => [

@@ -27,7 +27,7 @@ import {
 import { now } from "../draw/blocks/now.ts";
 import { blend } from "../draw/wave";
 import look from "./look.json";
-import { neonWaveUniforms } from "./shader";
+import { neonWaveUniforms } from "./values";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

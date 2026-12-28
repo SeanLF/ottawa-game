@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { me, uni } from "../core/core";
 import { dreamed } from "../draw/wave.ts";
 import { kept } from "../rinks/ice";
-import { uSeason } from "../winter/season";
+import { uSeason } from "../core/values.ts";
 import { build, type Made } from "./build";
 import rules from "./courts.json";
 import { gates } from "./gate";

@@ -1,5 +1,5 @@
 import { shows } from "../cities/city";
-import { neonStrength, neonWave } from "../neon/shader";
+import { neonStrength, neonWave } from "../neon/values";
 import * as THREE from "three/webgpu";
 import type { WebGLRenderer } from "three";
 import type { Node } from "three/webgpu";

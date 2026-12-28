@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { float, mix, normalWorld, positionWorld, reference, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
 import { Surface } from "../draw/blocks/surface.ts";
-import { FULL, glow as neonGlow, uNeonBox } from "../neon/shader.ts";
+import { FULL, glow as neonGlow, uNeonBox } from "../neon/values.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

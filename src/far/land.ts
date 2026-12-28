@@ -27,7 +27,7 @@ import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { Surface } from "../draw/blocks/surface.ts";
 import { evenly } from "../gpu/sets.ts";
-import { uSeason } from "../winter/season.ts";
+import { uSeason } from "../core/values.ts";
 import { LEVEL, REGION } from "./plan.ts";
 import type { Files } from "./files.ts";
 import { type Plans, tilled } from "./tilled.ts";

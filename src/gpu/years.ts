@@ -1,10 +1,12 @@
 import { Vector4 } from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { mix, positionWorld, renderGroup, smoothstep, step, uniform, vec2 } from "three/tsl";
+import { mix, positionWorld, renderGroup, smoothstep, step, uniform, vec2, vec3 } from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
 import { uni } from "../core/core";
 import { blend } from "../draw/wave";
 
 type F = Node<"float">;
+type V3 = Node<"vec3">;
 const front = uniform(new Vector4())
     .setGroup(renderGroup)
     .onRenderUpdate((_, self) => self.value.copy(uni.uFront.value)),
@@ -21,3 +23,6 @@ export const oldAt = (at: Node<"vec2">): F =>
     step(front.w.abs(), 0.5),
   ) as unknown as F;
 export const oldHere = (): F => oldAt(vec2(positionWorld.x, positionWorld.z.negate()));
+
+export const flameHere = (colour: V3): V3 =>
+  mix(colour, colour.mul(vec3(0.66, 0.44, 0.24)), ends.x.mul(now.night)) as unknown as V3;

@@ -12,7 +12,6 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import "../winter/season";
 import { drain, lifts, me, uni } from "../core/core";
 import { company } from "./bodies";
 import { folk as walkers } from "./folk";
