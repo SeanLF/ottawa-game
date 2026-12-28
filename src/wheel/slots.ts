@@ -51,7 +51,11 @@ const slot = z
 const wheel = z.strictObject({
   pages: z
     .array(
-      z.strictObject({ says: z.string().min(1), slots: z.union([z.literal("cities"), z.array(slot).min(2).max(20)]) }),
+      z.strictObject({
+        says: z.string().min(1),
+        carried: z.boolean().default(true),
+        slots: z.union([z.literal("cities"), z.array(slot).min(2).max(20)]),
+      }),
     )
     .min(1),
   quick: z.array(z.string()).length(8),
@@ -69,8 +73,9 @@ const { pages: raw, quick } = wheel.parse(table);
 const cities = LISTING.map(({ id, says, symbol, about }) =>
   slot.parse({ id, says, symbol, about, set: { style: id } }),
 );
-export const pages = raw.map(({ says, slots }) => ({
+export const pages = raw.map(({ says, carried, slots }) => ({
   says,
+  carried,
   slots: (slots === "cities" ? cities : slots).map((s): Slot => ({ ...s, says: s.says ?? names[s.id] ?? s.id })),
 }));
 export const all = new Map(pages.flatMap(({ slots }) => slots.map((s) => [s.id, s] as const)));

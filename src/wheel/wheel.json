@@ -82,19 +82,19 @@
       {"id": "tour", "about": "A covered boat for the canal.", "says": "Tour boat", "symbol": "water.waves", "where": "At the dock below the Rideau Centre, May to October.", "at": [348, 348], "found": ["tour"], "not": ["old"]},
       {"id": "police-boat", "about": "Fast, with a siren. The police want it back.", "says": "Police boat", "symbol": "water.waves", "where": "At the pier on the canal, below the Rideau Centre, May to October.", "at": [409, 322], "found": ["police-boat"], "not": ["old"]}
     ] },
-    { "says": "Games", "slots": [
+    { "says": "Games", "carried": false, "slots": [
       { "id": "none", "about": "Just the city.", "says": "No game", "symbol": "slash.circle", "set": { "game": "none" } },
       { "id": "zombies", "about": "The crowd becomes zombies. More arrive every minute.", "symbol": "figure.barre", "set": { "game": "zombies" }, "told": { "old": "The crowd turns. The newspapers blame the bicycle." } },
       { "id": "goose", "about": "Bring a goose out of the Rideau Centre.", "symbol": "bird.fill", "not": ["old", "solarpunk", "cyberpunk"], "set": { "game": "goose" } },
       { "id": "paintball", "about": "Paint instead of bullets.", "symbol": "paintbrush.pointed.fill", "set": { "game": "paintball" } }
     ] },
-    { "says": "Things", "slots": [
+    { "says": "Things", "carried": false, "slots": [
       { "id": "camera", "about": "Take photos without the interface.", "says": "Camera", "symbol": "camera.fill", "set": { "camera": "photo" }, "told": { "old": "Hold still. No, stiller than that." } },
       { "id": "map", "about": "Choose a destination on the map.", "says": "Map", "symbol": "map.fill", "run": "map" },
       { "id": "search", "about": "Streets, shops and places.", "says": "Search", "symbol": "magnifyingglass", "run": "search" },
       { "id": "note", "about": "Say what should change at this spot.", "says": "Leave a note", "symbol": "square.and.pencil", "run": "tell" }
     ] },
-    { "says": "Cities", "slots": "cities" },
+    { "says": "Cities", "carried": false, "slots": "cities" },
     { "says": "Moves", "slots": [
       { "id": "wave", "about": "Wave at people. Most wave back.", "says": "Wave", "symbol": "hand.wave.fill", "move": "wave" },
       { "id": "thumb", "about": "All good.", "says": "Thumbs up", "symbol": "hand.thumbsup.fill", "move": "thumb" },

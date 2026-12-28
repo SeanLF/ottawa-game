@@ -14,8 +14,8 @@ import {
 } from "react";
 import { cheat } from "../core/cheat.ts";
 import type { PadKey } from "../contracts/controls.ts";
-import type { Ware } from "../shops/rules.ts";
-import { Bag, Balance, Mine } from "../shops/tile";
+import { owned, type Ware } from "../shops/rules.ts";
+import { Bag, Balance, Mine, usePurse } from "../shops/tile";
 import { skills } from "../skills";
 import { given } from "../skills/rules.ts";
 import {
@@ -30,7 +30,6 @@ import {
   numberOf,
   resting,
   seenAs,
-  shows,
   slotsOf,
   unmet,
   wheel,
@@ -48,6 +47,7 @@ import type { Deeds } from "./overlay";
 import { type Inside as InsidePage, Page, Panel } from "./page";
 import { registry, sceneOf } from "./parts";
 import { rove, wayOf } from "./rove.ts";
+import { Sections } from "./sections";
 import { post } from "../core/toasts.ts";
 import { said, since } from "../core/said.ts";
 import { Palette } from "./palette";
@@ -275,59 +275,61 @@ const Detail = ({ s, take, visit }: { s: Slot; take: (s: Slot) => void; visit: D
     </Panel>
   );
 };
-const usual = pages.flatMap(({ slots }) => slots);
 const listed = (all: string[]): string =>
   all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)?.toLowerCase()}`;
+const SHOPS = "From the shops";
 const Things = ({ inside, take, visit }: { inside: InsidePage; take: (s: Slot) => void; visit: Deeds["visit"] }) => {
   const quick = useView("quick"),
     mouse = useView("device") === "mouse",
-    [at, turnTo] = useState<Slot>(() => usual.find((s) => lit(s) && s.id !== "hands") ?? usual[0]),
-    [ware, seeWare] = useState<Ware | null>(null),
-    look = (s: Slot): void => {
-      seeWare(null);
-      turnTo(s);
-    },
-    shown = pages.flatMap(({ says, slots }, n) =>
-      slots.some((s) => s.set?.style) || !(slotsOf(n).length + resting(n).length + missing(n).length)
-        ? []
-        : [{ says, slots: [...slotsOf(n), ...missing(n)], rests: resting(n) }],
-    );
-  useSyncExternalStore(cheat.heard, () => cheat.on);
-  useEffect(() => {
-    if (!shows(at) && !unmet(at)) turnTo(usual[0]);
-  });
+    mine = owned(usePurse().goods),
+    [chose, go] = useState(""),
+    [key, turnTo] = useState(""),
+    [ware, seeWare] = useState<Ware | null>(null);
   useView("hand");
+  useSyncExternalStore(cheat.heard, () => cheat.on);
   useSyncExternalStore(world.on, world.get);
+  const shown = pages.flatMap(({ says, carried }, n) => {
+      const slots = [...slotsOf(n), ...missing(n)].flatMap(eachOf);
+      return carried && slots.length ? [{ says, slots, rests: resting(n) }] : [];
+    }),
+    names = [...shown.map(({ says }) => says), ...(mine.length ? [SHOPS] : [])],
+    first = shown.find(({ slots }) => slots.some((s) => lit(s) && s.id !== "hands"))?.says ?? names[0],
+    says = names.includes(chose) ? chose : first,
+    page = shown.find((one) => one.says === says),
+    at = page && (page.slots.find((s) => keyOf(s) === key) ?? page.slots.find(lit) ?? page.slots[0]),
+    bought = page ? null : (mine.find((w) => w === ware) ?? mine[0]),
+    over = at?.id ?? null;
   useEffect(() => {
-    wheel.over(at.id);
+    wheel.over(over);
     return () => wheel.over(null);
-  }, [at]);
+  }, [over]);
   return (
-    <Page inside={inside} aside={ware ? <Mine w={ware} /> : <Detail s={at} take={take} visit={visit} />}>
-      <Bag at={ware} look={seeWare} />
-      {shown.map(({ says, slots, rests }) => (
-        <section key={says} aria-label={says} className="mb-7">
-          <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">{says}</h3>
+    <Page inside={inside} aside={bought ? <Mine w={bought} /> : at && <Detail s={at} take={take} visit={visit} />}>
+      <Sections items={names.map((value) => ({ value, label: value }))} now={says} go={go} inside={inside} />
+      {page ? (
+        <section aria-label={says} className="mb-7">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2.5">
-            {slots.flatMap(eachOf).map((s) => (
+            {page.slots.map((s) => (
               <Tile
                 key={keyOf(s)}
                 s={s}
-                at={keyOf(s) === keyOf(at) && !ware}
+                at={s === at}
                 number={mouse ? numberOf(quick, s) : 0}
-                look={look}
+                look={(one) => turnTo(keyOf(one))}
                 take={take}
               />
             ))}
           </div>
-          {rests.length > 0 && (
+          {page.rests.length > 0 && (
             <p className="mt-2.5 text-sm text-muted-foreground">
-              {listed(rests.map(nameOf))} {rests.length > 1 ? "come" : "comes"} with the{" "}
-              {barred(rests[0])?.toLowerCase()}.
+              {listed(page.rests.map(nameOf))} {page.rests.length > 1 ? "come" : "comes"} with the{" "}
+              {barred(page.rests[0])?.toLowerCase()}.
             </p>
           )}
         </section>
-      ))}
+      ) : (
+        <Bag at={bought} look={seeWare} />
+      )}
     </Page>
   );
 };

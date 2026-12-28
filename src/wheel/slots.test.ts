@@ -242,3 +242,9 @@ test("a slow tap still puts the sword away, while a long look at the wheel and a
     [true, true, false, false],
   );
 });
+test("the inventory holds what he carries, rides and does, not games, tools or cities", () => {
+  assert.deepEqual(
+    pages.filter(({ carried }) => !carried).map(({ says }) => says),
+    ["Games", "Things", "Cities"],
+  );
+});

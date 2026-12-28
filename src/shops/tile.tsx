@@ -154,7 +154,6 @@ export const Bag = ({ at, look }: { at: Ware | null; look: (w: Ware) => void }) 
   if (!mine.length) return null;
   return (
     <section aria-label="From the shops" className="mb-7">
-      <h3 className="mb-2.5 text-sm font-semibold text-muted-foreground">From the shops</h3>
       <Tiles>
         {mine.map((w) => (
           <WareTile key={w.id} w={w} at={w === at} on={kit.wears(w)} count={many(goods, w)} look={look} take={change} />
