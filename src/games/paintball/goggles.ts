@@ -1,5 +1,18 @@
-import * as THREE from "three";
-import { uni } from "../../core/core";
+import * as THREE from "three/webgpu";
+import {
+  attribute,
+  float,
+  mix,
+  positionGeometry,
+  smoothstep,
+  texture,
+  uniform,
+  uv,
+  varying,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { now } from "../../draw/blocks/now.ts";
 
 const FAR = 0.4,
   LASTS = 4,
@@ -9,20 +22,30 @@ const FAR = 0.4,
     [0.02, 0.1, 0.12, 1],
   ] as const;
 export const goggles = (scene: THREE.Scene, map: THREE.Texture) => {
-  const paint = new THREE.ShaderMaterial({
+  const age = uniform(1),
+    tint = uniform(new THREE.Vector3()),
+    at = varying(
+      uv()
+        .add(vec2(attribute<"float">("cell", "float"), 1))
+        .div(vec2(4, 2)),
+    ),
+    a = smoothstep(0.3, 0.7, texture(map, at).a).mul(smoothstep(0.55, 1.0, age).oneMinus()),
+    paint = new THREE.MeshBasicNodeMaterial(),
+    colour = new THREE.Color(),
+    place: number[] = [],
+    uvs: number[] = [],
+    cell: number[] = [],
+    index: number[] = [];
+  Object.assign(paint, {
     transparent: true,
     depthTest: false,
     depthWrite: false,
-    uniforms: { map: { value: map }, tone: { value: new THREE.Color() }, age: { value: 1 }, uNight: uni.uNight },
-    vertexShader:
-      "attribute float cell; varying vec2 vAt; uniform float age; void main() { vAt = (uv + vec2(cell, 1.0)) / vec2(4.0, 2.0); vec3 p = position; p.y -= age * age * 0.05; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }",
-    fragmentShader:
-      "uniform sampler2D map; uniform vec3 tone; uniform float age; uniform float uNight; varying vec2 vAt; void main() { float a = smoothstep(0.3, 0.7, texture2D(map, vAt).a) * (1.0 - smoothstep(0.55, 1.0, age)); if (a < 0.01) discard; gl_FragColor = vec4(tone * mix(1.0, 0.45, uNight), a * 0.94); }",
+    fog: false,
+    positionNode: positionGeometry.sub(vec3(0, age.mul(age).mul(0.05), 0)),
+    colorNode: tint.mul(mix(float(1), float(0.45), now.night)),
+    opacityNode: a.mul(0.94),
+    maskNode: a.greaterThanEqual(0.01),
   });
-  const at: number[] = [],
-    uv: number[] = [],
-    cell: number[] = [],
-    index: number[] = [];
   SPOTS.forEach(([x, y, r, k], q) => {
     for (const [a, b] of [
       [0, 0],
@@ -30,16 +53,16 @@ export const goggles = (scene: THREE.Scene, map: THREE.Texture) => {
       [1, 1],
       [0, 1],
     ]) {
-      at.push(x + (a - 0.5) * r * 2, y + (b - 0.5) * r * 2, 0);
-      uv.push(a, b);
+      place.push(x + (a - 0.5) * r * 2, y + (b - 0.5) * r * 2, 0);
+      uvs.push(a, b);
       cell.push(k);
     }
     index.push(q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3);
   });
   const g = new THREE.BufferGeometry()
       .setIndex(index)
-      .setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
-      .setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2))
+      .setAttribute("position", new THREE.Float32BufferAttribute(place, 3))
+      .setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2))
       .setAttribute("cell", new THREE.Float32BufferAttribute(cell, 1)),
     mesh = new THREE.Mesh(g, paint);
   let since = -99;
@@ -47,15 +70,16 @@ export const goggles = (scene: THREE.Scene, map: THREE.Texture) => {
   scene.add(mesh);
   return {
     all: [mesh],
-    hit: (tone: number): void => {
-      since = uni.uT.value;
-      paint.uniforms.tone.value.set(tone);
+    hit: (code: number): void => {
+      since = now.time.value;
+      colour.set(code);
+      tint.value.set(colour.r, colour.g, colour.b);
     },
     step: (camera: THREE.Camera): void => {
-      const age = (uni.uT.value - since) / LASTS;
-      mesh.visible = age < 1;
+      const gone = (now.time.value - since) / LASTS;
+      mesh.visible = gone < 1;
       if (!mesh.visible) return;
-      paint.uniforms.age.value = age;
+      age.value = gone;
       mesh.quaternion.copy(camera.quaternion);
       mesh.position.set(0, 0, -FAR).applyQuaternion(camera.quaternion).add(camera.position);
     },
