@@ -32,21 +32,17 @@ export const first = (
   return { level, slow: 0, fast: 0, drops: 0 };
 };
 
-export const least = ({ memory = Infinity, threads = Infinity, handheld }: Signals): Level =>
-  handheld || memory <= levels.automatic.midMemory || threads <= levels.automatic.midThreads ? "low" : "medium";
+export const patience = ({ memory = Infinity, threads = Infinity, handheld }: Signals): number =>
+  handheld || memory <= levels.automatic.midMemory || threads <= levels.automatic.midThreads
+    ? 1
+    : levels.automatic.patience;
 
-export const sample = (
-  state: Detail,
-  fps: number,
-  seconds: number,
-  most: Level = "high",
-  floor: Level = "low",
-): Detail => {
+export const sample = (state: Detail, fps: number, seconds: number, most: Level = "high", waits = 1): Detail => {
   const { slowFps, fastFps, slowSeconds, fastSeconds, retrySeconds } = levels.automatic;
   const slow = fps < slowFps ? state.slow + seconds : 0,
     fast = fps >= fastFps ? state.fast + seconds : 0;
   const at = LEVELS.indexOf(state.level);
-  if (at > LEVELS.indexOf(floor) && slow >= slowSeconds)
+  if (at > 0 && slow >= slowSeconds * (state.level === "medium" ? waits : 1))
     return { level: LEVELS[at - 1], slow: 0, fast: 0, drops: state.drops + 1 };
   if (at < LEVELS.indexOf(most) && fast >= fastSeconds + state.drops * retrySeconds)
     return { ...state, level: LEVELS[at + 1], slow: 0, fast: 0 };

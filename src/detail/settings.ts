@@ -1,7 +1,7 @@
 import { ease } from "../core/ease.ts";
 import levels from "./levels.json" with { type: "json" };
 import { watched } from "./fell.ts";
-import { type Choice, first, least, sample } from "./rules.ts";
+import { type Choice, first, patience, sample } from "./rules.ts";
 
 const query = new URLSearchParams(location.search);
 const device = navigator as Navigator & {
@@ -39,6 +39,6 @@ export const detailLevel = () => detail.level;
 export const quality = () => levels[fell && detail.level === "low" ? "least" : detail.level];
 export const watching = (fps: number, seconds: number): void => {
   if (choice === "automatic" && !query.has("still")) {
-    detail = sample(detail, fps, seconds, handheld ? "low" : "high", least(signals()));
+    detail = sample(detail, fps, seconds, handheld ? "low" : "high", patience(signals()));
   }
 };

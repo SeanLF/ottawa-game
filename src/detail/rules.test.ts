@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import levels from "./levels.json" with { type: "json" };
-import { first, least, needsOffer, sample } from "./rules.ts";
+import { first, needsOffer, patience, sample } from "./rules.ts";
 
 test("Automatic keeps full detail without a weak signal, and explicit choices win", () => {
   assert.equal(first("automatic", {}).level, "high");
@@ -39,14 +39,16 @@ test("a detail offer ignores one bad second and recognizes sustained, repeated, 
   assert.equal(needsOffer([...seconds(15, 60), ...seconds(30, 54), ...seconds(15, 49)]), true);
   assert.equal(needsOffer(seconds(60, 55)), false);
 });
-test("a strong computer never falls below medium, a weak one does", () => {
-  const strong = least({ memory: 8, threads: 10 }),
-    weak = least({ memory: 4, threads: 4 }),
-    fall = (floor: ReturnType<typeof least>) => {
+test("a strong computer leaves medium only after a long slow time, a weak one soon", () => {
+  const strong = patience({ memory: 8, threads: 10 }),
+    weak = patience({ memory: 4, threads: 4 }),
+    after = (seconds: number, waits: number) => {
       let now = first("automatic", { memory: 8, threads: 10 });
-      for (let k = 0; k < 60; k += 1) now = sample(now, 20, 1, "high", floor);
+      for (let k = 0; k < seconds; k += 1) now = sample(now, 20, 1, "high", waits);
       return now.level;
-    };
-  assert.deepEqual([strong, weak, least({ handheld: true, threads: 10 })], ["medium", "low", "low"]);
-  assert.deepEqual([fall(strong), fall(weak)], ["medium", "low"]);
+    },
+    { slowSeconds } = levels.automatic;
+  assert.equal(patience({ handheld: true, threads: 10 }), 1);
+  assert.deepEqual([after(slowSeconds * 2, strong), after(slowSeconds * 2, weak)], ["medium", "low"]);
+  assert.equal(after(slowSeconds * (1 + strong), strong), "low");
 });

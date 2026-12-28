@@ -2,11 +2,12 @@ import { type Document, NodeIO, type Primitive } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { compactPrimitive, dequantize, meshopt, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
+import { Triangle, Vector3 } from "three";
 import { backed, type Skin } from "./backing.ts";
 import rows from "./distances.json" with { type: "json" };
 
 const [from, to, file] = process.argv.slice(2),
-  row = (rows.models as Record<string, { to: string; front: string; behind: string }>)[file];
+  row = (rows.models as Record<string, { to: string; front: string; behind: string; loose: number[] }>)[file];
 if (!row) throw new Error(`no row for ${file}`);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO()
@@ -79,22 +80,33 @@ const faced = (doc: Document, front: Primitive, behind: Primitive, scale: number
   listed(doc, front, Uint32Array.from([...proud, ...moved.map((k) => k + count)]));
   listed(doc, behind, stays);
 };
-const spare = (doc: Document, p: Primitive, scale: number, error: number): void => {
+const areaOf = (xyz: Float32Array, list: Uint32Array): number => {
+  const at = (k: number) => new Vector3().fromArray(xyz, list[k] * 3);
+  let sum = 0;
+  for (let k = 0; k < list.length; k += 3) sum += new Triangle(at(k), at(k + 1), at(k + 2)).getArea();
+  return sum;
+};
+const spare = (doc: Document, p: Primitive, scale: number, error: number, kept: number): void => {
   const xyz = numbers(p, "POSITION", 3, scale),
+    tint = numbers(p, "COLOR_0", 4),
     whole = listOf(p),
-    fine = whole.length / 3 < rows.small ? error * rows.finer : error,
+    least = areaOf(xyz, whole) * kept;
+  let list = whole;
+  for (let most = whole.length / 3 < rows.small ? error * rows.finer : error; most > rows.finest; most /= 2) {
     [list] = MeshoptSimplifier.simplifyWithAttributes(
       whole,
       xyz,
       3,
-      numbers(p, "COLOR_0", 4),
+      tint,
       4,
       [rows.tint, rows.tint, rows.tint, 0],
       null,
       0,
-      fine,
+      most,
       ["ErrorAbsolute", "Permissive", "Prune"],
     );
+    if (areaOf(xyz, list) >= least) break;
+  }
   listed(doc, p, list.length ? list : whole.slice(0, 3));
 };
 for (const [tag, error] of Object.entries(rows.errors)) {
@@ -115,7 +127,7 @@ for (const [tag, error] of Object.entries(rows.errors)) {
   faced(doc, named(row.front), named(row.behind), scale);
   for (const p of parts) if (tag !== "far") p.setAttribute("NORMAL", null);
   await doc.transform(weld());
-  for (const p of parts) spare(doc, p, scale, error);
+  for (const [k, p] of parts.entries()) spare(doc, p, scale, error, row.loose.includes(k) ? 0 : rows.kept);
   const triangles = parts.map((p) => `${p.getMaterial()?.getName()} ${listOf(p).length / 3}`);
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
   await io.write(`${to}/${row.to}${tag === "mid" ? "-2" : ""}-${tag}.glb`, doc);
