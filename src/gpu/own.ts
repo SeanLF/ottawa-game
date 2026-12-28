@@ -1,6 +1,6 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { texture, textureLoad, uniform } from "three/tsl";
+import { texture, uniform } from "three/tsl";
 import { pairOf } from "./kinds.ts";
 
 type Told = Record<string, { value: unknown } | undefined>;
@@ -37,10 +37,7 @@ const blanks = new Map<string, THREE.DataTexture>(),
     blanks.set(name, made);
     return made;
   };
-const TABLE = dot(0, THREE.FloatType),
-  NOWHERE = new THREE.Vector2(),
-  NOTHING = new THREE.Vector3(),
-  ZERO = new THREE.Vector4();
+const NOWHERE = new THREE.Vector2();
 const toldBy = (m: THREE.Material): Told => {
   const s = { uniforms: {}, vertexShader: "", fragmentShader: "", defines: {} };
   try {
@@ -74,11 +71,10 @@ type State = { object: THREE.Object3D };
 const own = ({ object }: State): Own => object.userData.gpu as Own;
 const each = <T>(node: T, get: (o: Own) => unknown): T =>
   (node as unknown as { onObjectUpdate: (f: (s: State) => unknown) => T }).onObjectUpdate((s) => get(own(s)));
-const NAMES: Record<string, string> = { bones: "uBones", one: "uOne", two: "uTwo", mix: "uMix", tall: "uTall" };
 const value =
   <T>(name: string, or: T) =>
   (o: Own): T =>
-    (o.told[NAMES[name] ?? name]?.value as T | undefined) ?? or;
+    (o.told[name]?.value as T | undefined) ?? or;
 export const ofObject = {
   map: (at: Node<"vec2">) =>
     each(texture(WHITE, at), ({ of: { map } }) => (map && !map.isRenderTargetTexture ? map : WHITE)),
@@ -89,12 +85,8 @@ export const ofObject = {
       light.set(emissive?.r ?? 0, emissive?.g ?? 0, emissive?.b ?? 0).multiplyScalar(emissiveIntensity),
     ) as unknown as Node<"vec3">,
   picture: (name: string, at: Node<"vec2">) => each(texture(blank(name), at), value(name, DARK)),
-  table: (name: string) => (at: Node<"ivec2">) =>
-    each(textureLoad(blank(name, THREE.FloatType), at), value(name, TABLE)) as unknown as Node<"vec4">,
   color: () => each(uniform(new THREE.Color()), (o) => o.color) as unknown as Node<"vec3">,
   pair: (name: string) =>
     each(uniform(new THREE.Vector2()), (o) => o.pairs[name] ?? value(name, NOWHERE)(o)) as unknown as Node<"vec2">,
-  triple: (name: string) => each(uniform(new THREE.Vector3()), value(name, NOTHING)) as unknown as Node<"vec3">,
-  four: (name: string) => each(uniform(new THREE.Vector4()), value(name, ZERO)) as unknown as Node<"vec4">,
   number: (name: string) => each(uniform(0), value(name, 0)) as unknown as Node<"float">,
 };

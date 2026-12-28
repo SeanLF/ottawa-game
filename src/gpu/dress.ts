@@ -220,27 +220,6 @@ const makers = (world: World) => {
       m.positionNode = shapes.unsnowed();
       return m;
     },
-    folk: (key: string) => {
-      const him = key.startsWith("self"),
-        garb = attribute<"float">("garb", "float").add(0.5).floor(),
-        wear = him ? ofObject.four("wear") : four("wear"),
-        dye = (v: F) => unpacked(v.max(0), 2.2),
-        upper = dye(wear.x),
-        lower = dye(wear.y),
-        shoes = dye(wear.z),
-        coat = mix(
-          mix(mix(upper, vec3(0.42, 0.33, 0.24), is(garb, 4)), lower, step(4.5, garb)),
-          shoes,
-          step(7.5, garb),
-        ),
-        cloth = varying(step(0.5, garb)),
-        seen = ofObject.map(uv()) as unknown as V4,
-        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85 });
-      m.colorNode = mix(seen.rgb, varying(coat), cloth);
-      m.roughnessNode = mix(float(0.6), float(0.92), cloth);
-      m.positionNode = him ? shapes.himself() : shapes.walking();
-      return m;
-    },
     leaf: () => {
       const seen = ofObject.map(uv()) as unknown as V4,
         tone = varying(shapes.treeTone()),
@@ -359,8 +338,7 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   if (m.emissiveMap) next.emissiveNode = (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines());
   return next;
 };
-const SHARED = new Set<Kind>(["piece", "glass", "folk"]),
-  MOVING = new Set<Kind>(["folk"]);
+const SHARED = new Set<Kind>(["piece", "glass"]);
 export const dresser = (world: World) => {
   const make = makers(world),
     shared = new Map<string, THREE.NodeMaterial>(),
@@ -398,7 +376,6 @@ export const dresser = (world: World) => {
       kind === "plain" ? plain(m, has("color")) : kind === "leaf" && !has("color") ? make.bark() : make[kind](key);
     if (!m.colorWrite) Object.assign(fresh, { colorWrite: false, depthWrite: false });
     fresh.name ||= sort;
-    if (MOVING.has(kind)) alive.add(fresh);
     shared.set(sort, fresh);
     return fresh;
   };

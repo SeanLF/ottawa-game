@@ -1,4 +1,3 @@
-import { plagued } from "../../people/clothes";
 import { chosen } from "../../you/who";
 import { crouched } from "../../player/crouch.ts";
 import { note, see } from "../../core/view.ts";
@@ -200,7 +199,6 @@ const address = new URLSearchParams(location.search),
   quietly = address.has("still");
 const isDog = (b: Being): b is Dog => "breed" in b;
 export const start: Module["start"] = async (stage, row) => {
-  plagued();
   const rules = numbers.parse(row.numbers),
     who = kinds.parse(row.kinds),
     sorts: Record<string, Sort> = row.sorts ?? {},

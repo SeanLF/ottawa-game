@@ -14,7 +14,7 @@ import {
   vec3,
   vertexIndex,
 } from "three/tsl";
-import { EACH, MOVES, WIDE } from "./fine.glsl.ts";
+import { EACH, MOVES, WIDE } from "./fine-layout.ts";
 import type { FineUniforms } from "./fine.ts";
 
 type V3 = Node<"vec3">;

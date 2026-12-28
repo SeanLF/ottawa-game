@@ -22,7 +22,6 @@ import {
   indoors,
   olden,
   oldWear,
-  plagued,
   received,
   rimOf,
   rowOf,
@@ -601,7 +600,6 @@ const bodies = (
       ask(kind);
       return;
     }
-    if (ill && !all[kind].beast) plagued();
     const [coat, accent, leather, pieces] = swims ?? wear(kind, seed),
       on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);

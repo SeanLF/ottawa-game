@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import rules from "./fine.json" with { type: "json" };
-import { EACH, MOVES, WIDE } from "./fine.glsl.ts";
+import { EACH, MOVES, WIDE } from "./fine-layout.ts";
 import { once } from "./once.ts";
 
 export interface Fine {

@@ -1,6 +1,6 @@
-import type * as THREE from "three/webgpu";
+import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { float, varying, vec3 } from "three/tsl";
+import { diffuseColor, Discard, float, materialAlphaTest, materialOpacity, varying, vec3, vec4 } from "three/tsl";
 import { rowOf, type Surface } from "../draw/blocks/surface.ts";
 import { Glazing, Paint, Stuff } from "./light";
 import { placed } from "./shapes";
@@ -8,8 +8,16 @@ import { painted, stoneSkin, type World } from "./skins";
 
 type V3 = Node<"vec3">;
 type F = Node<"float">;
+class Unlit extends THREE.MeshBasicNodeMaterial {
+  override setupDiffuseColor(): void {
+    const alpha = (this.opacityNode as F | null) ?? materialOpacity;
+    diffuseColor.assign(vec4((this.colorNode as V3 | null) ?? vec3(1), alpha));
+    if (this.alphaTest > 0) Discard(alpha.lessThanEqual(materialAlphaTest));
+  }
+}
+
 export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMaterial; hole?: F } => {
-  const { look, tone, pixel, normal, rough, shine, glow, hole, depth, shape } = surface.parts(),
+  const { look, tone, pixel, normal, unlit, rough, shine, glow, hole, depth, shape } = surface.parts(),
     row = rowOf(look),
     base = pixel ?? (tone ? (varying(tone) as V3) : vec3(1)),
     fresh = (): THREE.MeshStandardNodeMaterial => {
@@ -22,11 +30,12 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
       m.metalnessNode = float(row.metal ?? 0);
       return m;
     },
-    made = fresh();
+    made = unlit ? new Unlit() : fresh();
+  if (unlit) made.colorNode = base;
   if (normal) made.normalNode = normal;
-  if (rough) made.roughnessNode = rough;
+  if (rough && made instanceof THREE.MeshStandardNodeMaterial) made.roughnessNode = rough;
   if (shine && "clearcoatNode" in made) made.clearcoatNode = shine;
-  if (glow) made.emissiveNode = glow;
+  if (glow && made instanceof THREE.MeshStandardNodeMaterial) made.emissiveNode = glow;
   if (hole) {
     made.opacityNode = hole;
     made.alphaTest = surface.alphaTest || 0.5;
