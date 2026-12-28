@@ -1,4 +1,5 @@
 import { SOLAR } from "../cities/city.ts";
+import { hashText } from "../core/chance.ts";
 export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];
 export interface Row {
@@ -76,14 +77,7 @@ export const postsOf = (row: Row, model: Model): Post[] => {
     return { x: row.x - Math.sin(row.turn) * u, y: row.y + Math.cos(row.turn) * u, r };
   });
 };
-const lot = (id: string): number => {
-  let h = 2166136261;
-  for (let k = 0; k < id.length; k += 1) h = Math.imul(h ^ id.charCodeAt(k), 16777619);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-};
 export const dressed = (row: Row, { cold }: Model, month: number, snow: number): string | null => {
   if (!cold || (cold.months && !cold.months.includes(month)) || snow < (cold.snow ?? 0)) return row.model;
-  return cold.as[Math.floor(lot(row.id) * cold.as.length)];
+  return cold.as[Math.floor((hashText(row.id) / 4294967296) * cold.as.length)];
 };

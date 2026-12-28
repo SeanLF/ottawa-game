@@ -1,8 +1,8 @@
-import { dice } from "../core/chance.ts";
+import { dice, hash } from "../core/chance.ts";
 import { SOLAR, TODAY as PLAIN_STREETS } from "../cities/city";
 import * as THREE from "three";
 import { HALF, uni } from "../core/core";
-import { Bed, hash, ROW, plain } from "./common";
+import { Bed, ROW, plain } from "./common";
 import { lean, seat, steep } from "./ground";
 import { KINDS } from "./kinds";
 import type { Sod } from "./low";

@@ -1,4 +1,3 @@
-import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -26,6 +25,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import { hash, hashNode, smooth } from "../core/chance.ts";
 import { CELL, HALF, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -33,7 +33,7 @@ import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
 import { sow } from "./lawn";
-import { Bed, hash, plain, ROW, smooth, year } from "./common";
+import { Bed, plain, ROW, year } from "./common";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

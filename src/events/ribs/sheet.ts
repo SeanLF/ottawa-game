@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { dice } from "../../core/chance.ts";
 import { CLOTH, cloths, cornerOf, FACE, sheetOf } from "./face.ts";
 import { mascots } from "./mascots.ts";
 
@@ -9,7 +10,6 @@ const [out] = process.argv.slice(2),
   S = FACE.dots,
   STAR = "M0 -10 L2.9 -3.6 L9.6 -3 L4.6 1.6 L6 8.2 L0 4.7 L-6 8.2 L-4.6 1.6 L-9.6 -3 L-2.9 -3.6 Z";
 const MEDAL = { 1: ["#e8b530", "#a8761a"], 2: ["#c9cdd1", "#7d858c"], 3: ["#c5824a", "#7d4a22"] },
-  dice = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647,
   sizes = new Map(),
   plain = (t) => t.replaceAll("&amp;", "&");
 const sized = async (text, font) => {
