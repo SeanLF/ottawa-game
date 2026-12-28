@@ -99,12 +99,12 @@ const weathered = (world: World, colour: V3, dirt: number, foot = true): { colou
     rise = foot ? riseOver(world) : float(9);
   const stain = big
       .sub(0.5)
-      .mul(0.95 * dirt)
-      .add(mid.sub(0.5).mul(0.45 * dirt))
-      .add(fine.sub(0.5).mul(0.35 * dirt)),
-    wash = smoothstep(0.5, 0.72, runs).mul(0.34 * dirt),
-    low = smoothstep(0.1, 0.35, max(0, float(1.05).add(mid.sub(0.5).mul(2.4)).sub(rise)).div(2)).mul(0.62 * dirt);
-  const aged = colour.mul(stain.add(1).clamp(0.5, 1.4)).mul(mix(vec3(1.05, 1, 0.92), vec3(0.95, 1, 1.05), big));
+      .mul(0.34 * dirt)
+      .add(mid.sub(0.5).mul(0.2 * dirt))
+      .add(fine.sub(0.5).mul(0.18 * dirt)),
+    wash = smoothstep(0.5, 0.72, runs).mul(0.14 * dirt),
+    low = smoothstep(0.1, 0.35, max(0, float(1.05).add(mid.sub(0.5).mul(2.4)).sub(rise)).div(2)).mul(0.28 * dirt);
+  const aged = colour.mul(stain.add(1).clamp(0.5, 1.4)).mul(mix(vec3(1.02, 1, 0.97), vec3(0.98, 1, 1.02), big));
   return {
     colour: mix(mix(aged, aged.mul(vec3(0.52, 0.5, 0.48)), wash), mix(aged.mul(0.5), SOIL.mul(0.6), 0.45), low),
     rough: wash.add(low).mul(0.12),
