@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
@@ -7,37 +6,78 @@ import { writer } from "../../tools/models/glb.ts";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { winter } from "./coats.ts";
 import { CUTS } from "./clothes.ts";
-import { cell } from "./pose.ts";
-import { phoneIn, PLACES, sitter } from "./sitting.ts";
+import { type Body, cell } from "./pose.ts";
+import { phoneIn, PLACES, type Place, sitter } from "./sitting.ts";
 import { io } from "./source.ts";
 import { PIECE } from "./tailor.ts";
 import wardrobe from "./wardrobe.json" with { type: "json" };
 
+interface Mesh {
+  at: Float32Array;
+  up: Float32Array;
+  uv: Float32Array;
+  index: Uint32Array;
+  J: Uint8Array;
+  W: Float32Array;
+  garb: Uint8Array;
+  puff: Float32Array;
+  under?: ArrayLike<number>;
+}
+interface CoatMesh extends Mesh {
+  skull: number[];
+}
+interface Vectors {
+  at: Float32Array | number[];
+  up: Float32Array | number[];
+  uv: Float32Array | number[];
+}
+interface Phone extends Vectors {
+  index: number[];
+}
+interface Table {
+  at: number[];
+  up: number[];
+  uv: number[];
+  joint: number[];
+  share: number[];
+  garb: number[];
+  puff: number[];
+  tile: number[];
+  index: number[];
+}
+const wardrobePeople: Record<string, { cut: string }> = wardrobe.people;
 const [from, to] = process.argv.slice(2),
   write = writer(io, true),
-  GOALS = { near: 620, far: 130 },
-  TILE = [288, 192],
+  GOALS: Record<string, number> = { near: 620, far: 130 },
+  TILE: [number, number] = [288, 192],
   ACROSS = 5,
   SAME = 0.004,
-  ROOMY = { near: 1.05, far: 1.08 };
+  ROOMY: Record<string, number> = { near: 1.05, far: 1.08 };
 await MeshoptSimplifier.ready;
-const people = JSON.parse(readFileSync(`${to}/folk/index.json`, "utf8")).map((p) => p.id),
-  poses = Object.entries(PLACES).flatMap(([place, many]) => Array.from({ length: many }, (_, k) => [place, k])),
-  first = {},
-  tables = [],
-  all = { at: [], up: [], uv: [], joint: [], share: [], garb: [], puff: [], tile: [], index: [] },
-  shapes = [],
-  rows = [],
-  skulls = [],
-  cuts = [];
+const index: { id: string }[] = JSON.parse(readFileSync(`${to}/folk/index.json`, "utf8")),
+  people = index.map((p) => p.id),
+  poses: [Place, number][] = Object.entries(PLACES).flatMap(([place, many]) =>
+    Array.from({ length: many }, (_, k): [Place, number] => [place as Place, k]),
+  ),
+  first: Record<string, [number, number]> = {},
+  tables: number[][] = [],
+  all: Table = { at: [], up: [], uv: [], joint: [], share: [], garb: [], puff: [], tile: [], index: [] },
+  shapes: [number, number][] = [],
+  rows: number[] = [],
+  skulls: number[][] = [],
+  cuts: number[] = [];
 poses.forEach(([place], k) => {
   first[place] ??= [k, PLACES[place]];
 });
-const raw = (id, k, T) => {
+const raw = <T extends Float32Array | Uint8Array | Uint32Array>(
+  id: string,
+  k: string,
+  Kind: { new (buffer: ArrayBufferLike): T },
+): T => {
   const b = readFileSync(`${from}/${id}.${k}`);
-  return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  return new Kind(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
 };
-const summer = (id) => {
+const summer = (id: string): Mesh => {
   const at = raw(id, "v", Float32Array),
     n = at.length / 3,
     b = raw(id, "b", Uint8Array),
@@ -60,31 +100,46 @@ const summer = (id) => {
     puff: new Float32Array(n),
   };
 };
-const coat = (id) => {
+const coat = (id: string): CoatMesh => {
   const m = winter(id),
-    of = (name) => m.extra[name][3];
+    J = m.extra.JOINTS_0[3],
+    W = m.extra.WEIGHTS_0[3],
+    puff = m.extra._PUFF[3];
+  if (
+    !(J instanceof Uint8Array) ||
+    !(W instanceof Float32Array) ||
+    !(puff instanceof Uint8Array || puff instanceof Float32Array)
+  )
+    throw new Error("a coat has its weights in another shape");
   return {
     skull: m.skull,
     at: m.at,
     up: m.up,
     uv: m.uv,
     index: m.index,
-    J: of("JOINTS_0"),
-    W: of("WEIGHTS_0"),
+    J,
+    W,
     garb: m.garb,
     under: m.under,
-    puff: Float32Array.from(of("_PUFF"), (v) => v / 255),
+    puff: Float32Array.from(puff, (v) => v / 255),
   };
 };
-const lean = ({ at, up, uv, index, J, W, garb, under }, cells, names, goal, prune, middle) => {
+const lean = (
+  { at, up, uv, index, J, W, garb, under }: Mesh,
+  cells: number[],
+  names: string[],
+  goal: number,
+  prune: boolean,
+  middle: Record<string, Vector3>,
+): Uint32Array => {
   const n = at.length / 3,
     warp = new Float32Array(n * 3),
     attr = new Float32Array(n * 6),
     lock = new Uint8Array(n),
-    spots = new Map(),
+    spots = new Map<string, Set<string>>(),
     head = names.indexOf("head"),
     centre = new Vector3(cells[head * 12 + 3], cells[head * 12 + 7], cells[head * 12 + 11]);
-  const hands = Object.fromEntries(
+  const hands: Record<string, number[]> = Object.fromEntries(
     ["hand_l", "hand_r"].map((name) => {
       const c = names.indexOf(name) * 12,
         at0 = middle[name];
@@ -122,11 +177,14 @@ const lean = ({ at, up, uv, index, J, W, garb, under }, cells, names, goal, prun
     for (let r = 0; r < 3; r += 1) warp[k * 3 + r] = o[r] + (p[r] - o[r]) * scale;
     attr.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], uv[k * 2], uv[k * 2 + 1], under?.[k] ? 1 : 0], k * 6);
   }
-  const key = (k) => [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]].map((v) => Math.round(v * 1e4)).join(),
-    ink = (k) => `${garb[k]},${Math.round(uv[k * 2] * 400)},${Math.round(uv[k * 2 + 1] * 400)}`,
+  const key = (k: number) => [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]].map((v) => Math.round(v * 1e4)).join(),
+    ink = (k: number) => `${garb[k]},${Math.round(uv[k * 2] * 400)},${Math.round(uv[k * 2 + 1] * 400)}`,
     used = new Set(index);
-  for (const k of used) spots.set(key(k), (spots.get(key(k)) ?? new Set()).add(ink(k)));
-  for (const k of used) if (spots.get(key(k)).size > 1) lock[k] = 2;
+  for (const k of used) spots.set(key(k), (spots.get(key(k)) ?? new Set<string>()).add(ink(k)));
+  for (const k of used) {
+    const spot = spots.get(key(k));
+    if (spot && spot.size > 1) lock[k] = 2;
+  }
   const [out] = MeshoptSimplifier.simplifyWithAttributes(
     index,
     warp,
@@ -141,7 +199,7 @@ const lean = ({ at, up, uv, index, J, W, garb, under }, cells, names, goal, prun
   );
   return out.length <= goal * 3.6 ? out : MeshoptSimplifier.simplifySloppy(index, warp, 3, null, goal * 3, 1)[0];
 };
-const phone = (body) => {
+const phone = (body: Body): Phone => {
   const { pose, of } = sitter(body),
     { at, turn } = pose("phone", 0),
     h = of("hand_r"),
@@ -150,22 +208,24 @@ const phone = (body) => {
     tall = hold.fingers.clone().addScaledVector(back, -hold.fingers.dot(back)).normalize(),
     wide = tall.clone().cross(back),
     centre = hold.spot.clone().addScaledVector(back, -0.012),
-    rest = (p) => p.sub(at[h]).applyQuaternion(turn[h].clone().invert()).add(body.rest[h]),
-    way = (d) => d.clone().applyQuaternion(turn[h].clone().invert()),
-    out = { at: [], up: [], uv: [], index: [] };
-  for (const [n, a, b, size] of [
+    rest = (p: Vector3) => p.sub(at[h]).applyQuaternion(turn[h].clone().invert()).add(body.rest[h]),
+    way = (d: Vector3) => d.clone().applyQuaternion(turn[h].clone().invert()),
+    out: { at: number[]; up: number[]; uv: number[]; index: number[] } = { at: [], up: [], uv: [], index: [] };
+  const faces: [Vector3, Vector3, Vector3, [number, number, number]][] = [
     [back.clone().negate(), wide, tall, [0.0045, 0.037, 0.078]],
     [back, tall, wide, [0.0045, 0.078, 0.037]],
     [wide, tall, back, [0.037, 0.078, 0.0045]],
     [wide.clone().negate(), back, tall, [0.037, 0.0045, 0.078]],
-  ]) {
+  ];
+  for (const [n, a, b, size] of faces) {
     const base = out.at.length / 3;
-    for (const [s, t] of [
+    const corners: [number, number][] = [
       [-1, -1],
       [1, -1],
       [1, 1],
       [-1, 1],
-    ]) {
+    ];
+    for (const [s, t] of corners) {
       out.at.push(
         ...rest(
           centre
@@ -191,27 +251,28 @@ for (const [who, id] of people.entries()) {
       const p = pose(place, k);
       return names.flatMap((name) => cell(body, p, body.names.indexOf(name)));
     }),
-    told = [];
+    told: string[] = [];
   let own = tables.findIndex((t) => t.every((v, k) => Math.abs(v - table[k]) < SAME));
   if (own < 0) own = tables.push(table) - 1;
   rows.push(own * poses.length);
   skulls.push(m0.skull);
-  cuts.push(CUTS.indexOf(wardrobe.people[id].cut));
+  cuts.push(CUTS.findIndex((c) => c === wardrobePeople[id].cut));
   const hand = names.indexOf("hand_r"),
     thing = phone(body);
-  for (const [dress, m] of [
+  const dresses: [string, Mesh][] = [
     ["light", summer(id)],
     ["warm", m0],
-  ]) {
+  ];
+  for (const [dress, m] of dresses) {
     let left = m.index;
     for (const [level, goal] of Object.entries(GOALS)) {
       const index = lean({ ...m, index: left }, table, names, goal, level === "near", {
           hand_l: body.rest[body.names.indexOf("hand_l")],
           hand_r: body.rest[body.names.indexOf("hand_r")],
         }),
-        known = new Map(),
+        known = new Map<string, number>(),
         start = all.index.length;
-      const add = (k, src) => {
+      const add = (k: number, src: Vectors) => {
         const hat = src === m && (m.garb[k] === PIECE.hat || m.garb[k] === PIECE.pom);
         all.at.push(
           ...[0, 1, 2].map((r) => {
@@ -236,7 +297,7 @@ for (const [who, id] of people.entries()) {
           all.garb.push(code);
           all.puff.push(Math.round(m.puff[k] * 255));
         }
-        all.index.push(known.get(tag));
+        all.index.push(known.get(tag)!);
       });
       if (level === "near") {
         const base = all.at.length / 3;
@@ -256,7 +317,10 @@ for (const [who, id] of people.entries()) {
   }
   console.log(id, told.join(", "), "tris");
 }
-const T = (kind, list) => new kind(list),
+const T = <A extends Float32Array | Uint8Array | Uint32Array>(
+    Kind: new (list: ArrayLike<number>) => A,
+    list: ArrayLike<number>,
+  ): A => new Kind(list),
   count = all.at.length / 3,
   path = `${to}/folk/seated.glb`;
 console.log(count, "points");

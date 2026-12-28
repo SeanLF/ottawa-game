@@ -1,4 +1,4 @@
-import { hash } from "../design/compose.ts";
+import { chance } from "../core/chance.ts";
 import type { Berth, Item, Kind } from "./apron.ts";
 import { KINDS } from "./hull.ts";
 import type { Stand } from "./pattern.ts";
@@ -24,7 +24,7 @@ const TAKEN: Partial<Record<Kind, Spot["model"]>> = {
 };
 export const berthsOf = (stands: readonly Stand[]): Berth[] =>
   stands.map(([x, y, turn], k) => {
-    const kind = hash(k, 32) < SMALL ? 1 : 0,
+    const kind = chance(k, 32) < SMALL ? 1 : 0,
       { long, wing } = KINDS[kind];
     return { x, y, turn, long: 2 * long, span: 2 * wing[1][1], wheels: WHEELS[kind] };
   });

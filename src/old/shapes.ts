@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox, join, rod as shapeRod } from "../draw/shape.ts";
 import look from "./look.json";
 
 type Tone = readonly [r: number, g: number, b: number];
@@ -24,14 +24,14 @@ const dyed = (g: THREE.BufferGeometry, tone: Tone, shine = 0): THREE.BufferGeome
   return g;
 };
 const rod = (low: number, high: number, from: number, to: number, sides: number, tone: Tone, shine = 0, open = true) =>
-  dyed(new THREE.CylinderGeometry(high, low, to - from, sides, 1, open).translate(0, (from + to) / 2, 0), tone, shine);
+  dyed(shapeRod(high, low, to - from, { at: [0, (from + to) / 2, 0], sides, open }), tone, shine);
 const box = (x: number, y: number, z: number, w: number, h: number, d: number, tone: Tone) =>
-  dyed(new THREE.BoxGeometry(w, h, d).translate(x, y, z), tone);
+  dyed(shapeBox([w, h, d], { at: [x, y, z] }), tone);
 export const gasLamp = (): THREE.BufferGeometry => {
   const h = look.lamps.tall,
     foot = h - 0.62,
     turned = (g: THREE.BufferGeometry) => g.rotateY(Math.PI / 4);
-  return mergeGeometries([
+  return join([
     rod(0.15, 0.12, 0, 0.32, 8, IRON),
     rod(0.115, 0.075, 0.32, 0.9, 8, IRON),
     rod(0.055, 0.04, 0.9, foot, 8, IRON),
@@ -61,7 +61,7 @@ export const pole = (arms: boolean): THREE.BufferGeometry => {
     for (const x of [-1.02, -0.52, 0.52, 1.02])
       parts.push(rod(0.035, 0.02, tall - down + 0.05, tall - down + 0.17, 5, CHINA).translate(x, 0, 0.13));
   }
-  return mergeGeometries(parts);
+  return join(parts);
 };
 export const pins = (tall: number): [out: number, up: number][] =>
   [0.55, 1.35].flatMap((down): [number, number][] => [-1.02, -0.52, 0.52, 1.02].map((x) => [x, tall - down + 0.17]));

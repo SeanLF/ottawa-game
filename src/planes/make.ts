@@ -1,30 +1,70 @@
-// @ts-nocheck
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { Document, NodeIO, VertexLayout } from "@gltf-transform/core";
+import { Document, type GLTF, NodeIO, VertexLayout } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { reorder, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
 
+interface ModelRow {
+  name: string;
+  file: string;
+  by: string;
+  called: string;
+  licence: string;
+  ahead: [number, number];
+  span: number;
+  lift: number;
+  drop: string[];
+  gear: string[];
+  blade: string[];
+  glass: string[];
+  small: string[];
+  greys?: Record<string, number>;
+}
+interface Tile {
+  image: string | Uint8Array | null;
+  w: number;
+  h: number;
+  x: number;
+  y: number;
+}
+interface Take {
+  name: string;
+  at: number[];
+  up: number[];
+  uv: number[];
+  picture: Uint8Array | null;
+  color: number[];
+  glass: boolean;
+  part: number;
+}
+interface Built {
+  at: number[];
+  up: number[];
+  uv: number[];
+  tint: number[];
+  part: number[];
+  hub: number[];
+}
 const VERSION = 1,
   WIDE = 2048,
   EDGE = 6,
   WHITE = 32,
   PART = { hull: 0, blade: 3, gear: 4 };
 const [from, to] = process.argv.slice(2),
-  rows = JSON.parse(readFileSync(new URL("models.json", import.meta.url))),
+  rows: ModelRow[] = JSON.parse(readFileSync(new URL("models.json", import.meta.url), "utf8")),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE);
 await MeshoptEncoder.ready;
-const any = (list, name) => list.some((p) => new RegExp(p).test(name));
-const sheet = async (used) => {
-  const all = [];
+const any = (list: string[], name: string): boolean => list.some((p) => new RegExp(p).test(name));
+const sheet = async (used: { image: string | Uint8Array; half: boolean }[]) => {
+  const all: Tile[] = [];
   for (const { image, half } of used) {
     const { width, height } = await sharp(image).metadata(),
       flat = (await sharp(image).stats()).channels.slice(0, 3).every((c) => c.stdev < 2),
       k = flat ? 16 / width : half ? 0.5 : 1;
-    all.push({ image, w: Math.round(width * k), h: Math.round(height * k) });
+    all.push({ image, w: Math.round(width * k), h: Math.round(height * k), x: 0, y: 0 });
   }
-  all.push({ image: null, w: WHITE, h: WHITE });
+  all.push({ image: null, w: WHITE, h: WHITE, x: 0, y: 0 });
   const order = all.map((_, k) => k).sort((a, b) => all[b].h - all[a].h),
     wide = all.length < 3 ? 1024 + EDGE * 4 + WHITE : WIDE + EDGE * 4;
   let x = 0,
@@ -44,7 +84,7 @@ const sheet = async (used) => {
     row = Math.max(row, H);
   }
   const high = y + row,
-    grow = { top: EDGE, bottom: EDGE, left: EDGE, right: EDGE, extendWith: "copy" };
+    grow = { top: EDGE, bottom: EDGE, left: EDGE, right: EDGE, extendWith: "copy" as const };
   const layers = await Promise.all(
     all.map(async (a) => ({
       input: a.image
@@ -72,7 +112,7 @@ const sheet = async (used) => {
 for (const row of rows) {
   const doc = await io.read(`${from}/${readdirSync(from).find((f) => f.startsWith(row.file))}`),
     [fx, fz] = row.ahead,
-    takes = [];
+    takes: Take[] = [];
   for (const node of doc.getRoot().listNodes()) {
     const mesh = node.getMesh(),
       name = node.getName().replace(/-FACES$/, "");
@@ -80,7 +120,7 @@ for (const row of rows) {
     const m = node.getWorldMatrix();
     for (const p of mesh.listPrimitives()) {
       const mat = p.getMaterial(),
-        pos = p.getAttribute("POSITION"),
+        pos = p.getAttribute("POSITION")!,
         nor = p.getAttribute("NORMAL"),
         tex = p.getAttribute("TEXCOORD_0"),
         idx = p.getIndices(),
@@ -122,8 +162,8 @@ for (const row of rows) {
       });
     }
   }
-  const range = (list, q) =>
-    list.reduce(
+  const range = (list: Pick<Take, "at">[], q: number): [number, number] =>
+    list.reduce<[number, number]>(
       ([a, b], t) => {
         for (let k = q; k < t.at.length; k += 3) {
           a = Math.min(a, t.at[k]);
@@ -168,13 +208,14 @@ for (const row of rows) {
       .createMaterial("skin")
       .setBaseColorTexture(out.createTexture("skin").setImage(image).setMimeType("image/webp"));
   out.createExtension(EXTTextureWebP).setRequired(true);
-  const say = [];
-  for (const [title, list] of [
+  const say: string[] = [];
+  const groups: [string, Take[]][] = [
     ["body", takes.filter((t) => !t.glass)],
     ["glass", takes.filter((t) => t.glass)],
-  ]) {
+  ];
+  for (const [title, list] of groups) {
     if (!list.length) continue;
-    const all = { at: [], up: [], uv: [], tint: [], part: [], hub: [] };
+    const all: Built = { at: [], up: [], uv: [], tint: [], part: [], hub: [] };
     for (const t of list) {
       const [px, py, pw, ph] = places[t.picture ? pictures.indexOf(t.picture) : places.length - 1],
         n = t.at.length / 3;
@@ -192,14 +233,15 @@ for (const row of rows) {
       }
     }
     const prim = out.createPrimitive().setMaterial(skin);
-    for (const [is, type, array] of [
+    const attrs: [string, GLTF.AccessorType, number[]][] = [
       ["POSITION", "VEC3", all.at],
       ["NORMAL", "VEC3", all.up],
       ["TEXCOORD_0", "VEC2", all.uv],
       ["_TINT", "VEC3", all.tint],
       ["_PART", "SCALAR", all.part],
       ["_HUB", "VEC2", all.hub],
-    ])
+    ];
+    for (const [is, type, array] of attrs)
       prim.setAttribute(is, out.createAccessor().setType(type).setArray(Float32Array.from(array)).setBuffer(buffer));
     scene.addChild(out.createNode(title).setMesh(out.createMesh(title).addPrimitive(prim)));
     say.push(

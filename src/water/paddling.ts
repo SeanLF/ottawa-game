@@ -1,24 +1,24 @@
-// @ts-nocheck
 import { Quaternion, Vector3 } from "three";
-import { rig } from "../people/pose.ts";
-import { boats, heldAt, holds } from "./stroke.ts";
+import { type Body, rig } from "../people/pose.ts";
+import { type Act, boats, heldAt, holds, type Paddled, type Side } from "./stroke.ts";
 
 const RAD = Math.PI / 180,
   SIDES = [
     ["l", 1],
     ["r", -1],
-  ],
-  v = (x, y, z) => new Vector3(x, y, z),
-  about = (axis, deg) => new Quaternion().setFromAxisAngle(axis, deg * RAD),
+  ] as const,
+  v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z),
+  about = (axis: Vector3, deg: number): Quaternion => new Quaternion().setFromAxisAngle(axis, deg * RAD),
   X = v(1, 0, 0),
   Y = v(0, 1, 0);
 const TALL = 0.533,
   SEAT = v(0, 0.098, 0);
-export const sizeOf = (body) => +Math.min(1, rig(body).gap("pelvis", "upperarm_l").y / TALL).toFixed(3);
-export const paddler = (body) => {
+export const sizeOf = (body: Body): number => +Math.min(1, rig(body).gap("pelvis", "upperarm_l").y / TALL).toFixed(3);
+type Now = ReturnType<ReturnType<typeof rig>["start"]>;
+export const paddler = (body: Body) => {
   const { start, grip, arm, of } = rig(body),
     own = sizeOf(body);
-  const legs = {
+  const legs: Record<string, (now: Now, s: string, sign: number, floor: number) => void> = {
     kneels: (now, s, sign, floor) => {
       now.step(s, v(sign * 0.15, floor + 0.07, -0.08), about(X, 165), v(sign * 0.12, -0.42, 1));
     },
@@ -29,12 +29,13 @@ export const paddler = (body) => {
       now.step(s, v(sign * 0.1, floor + 0.1, 0.77), about(X, -8), v(sign * 0.12, 1, 0.1));
     },
   };
-  return (kind, act, side, u) => {
+  return (kind: Paddled, act: Act, side: Side, u: number) => {
     const { sits, seat, floor } = boats[kind],
       { lift, lean, twist, ...one } = heldAt(kind, act, side, u, holds()),
       pair = boats[kind].tool === "oars",
       size = pair ? 1 : own,
-      other = pair ? heldAt(kind, act, -side, u, holds()) : one,
+      flipped: Side = side > 0 ? -1 : 1,
+      other = pair ? heldAt(kind, act, flipped, u, holds()) : one,
       now = start();
     now.trunk(SEAT.clone(), about(Y, twist * 0.25).multiply(about(X, lean * 0.4)), (share) =>
       about(Y, twist * (0.25 + 0.75 * share)).multiply(about(X, lean * (0.4 + 0.6 * share))),

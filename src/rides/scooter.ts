@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
-import { type Act, dark, dress, figure } from "../player/figure";
+import { type Act, dark, figure } from "../player/figure";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";
 import { bent } from "../tricks/tuck.ts";
@@ -93,19 +93,14 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
   const put = (g: THREE.BufferGeometry, into: THREE.Group) => {
       const solid = new THREE.Mesh(
           g,
-          dress(
-            new THREE.MeshStandardMaterial({
-              vertexColors: true,
-              roughness: 0.5,
-              metalness: 0.15,
-              side: THREE.DoubleSide,
-            }),
-            false,
-            { uFloor: floor },
-            false,
-          ),
+          new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            roughness: 0.5,
+            metalness: 0.15,
+            side: THREE.DoubleSide,
+          }),
         ),
-        shade = new THREE.Mesh(g, dress(dark(), true, { uFloor: floor }, false));
+        shade = new THREE.Mesh(g, dark(floor));
       solid.receiveShadow = shade.receiveShadow = true;
       into.add(solid, shade);
     },

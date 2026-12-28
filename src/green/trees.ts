@@ -1,9 +1,11 @@
+import { hash, smooth } from "../core/chance.ts";
 import * as THREE from "three";
 import { detailLevel } from "../detail/settings";
 import { CELL, HALF, uni } from "../core/core";
+import { dreamed } from "../draw/wave.ts";
 import { once } from "../people/once";
 import type { Pixels } from "../draw/pixels";
-import { hash, ROW, smooth } from "./common";
+import { ROW } from "./common";
 import { liftOf, MARK, underOf } from "./trim";
 import { KINDS, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
@@ -146,11 +148,6 @@ const close: Close[] = [],
 const view = new THREE.Frustum(),
   both = new THREE.Matrix4(),
   ball = new THREE.Sphere();
-const dreamAt = (x: number, y: number) => {
-  const w = uni.uWave.value,
-    d = w.z - Math.hypot(x - w.x, y - w.y);
-  return w.w > 0.5 ? d > 0 : d < 45;
-};
 export const forest = (
   camera: THREE.PerspectiveCamera,
   groves: Iterable<Grove>,
@@ -188,7 +185,7 @@ export const forest = (
         x = rows[s],
         y = rows[s + 1],
         high = rows[s + 3];
-      if (Math.floor(rows[s + 6]) % 2 === 1 && !dreamAt(x, y)) continue;
+      if (Math.floor(rows[s + 6]) % 2 === 1 && !dreamed(uni.uWave.value, x, y)) continue;
       const kind = type[k],
         slot = slotOf(KINDS[kind], x, y),
         away = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low),

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
-import { dark, dress, figure } from "../player/figure";
+import { dark, figure } from "../player/figure";
 import { nodded } from "./knock.ts";
 import { bent } from "../tricks/tuck.ts";
 import type { Wheels } from "../player/move.ts";
@@ -43,26 +43,22 @@ const deck = (floor: THREE.IUniform<number>): THREE.Group => {
       curveSegments: 12,
       steps: 1,
     }).rotateX(-Math.PI / 2),
-    at = plank.getAttribute("position"),
-    more = { uFloor: floor };
+    at = plank.getAttribute("position");
   for (let k = 0; k < at.count; k += 1) {
     const over = Math.max(0, Math.abs(at.getX(k)) - 0.36);
     at.setY(k, at.getY(k) + over * over * 1.5);
   }
   plank.computeVertexNormals();
-  const wood = new THREE.Mesh(
-      plank,
-      dress(new THREE.MeshStandardMaterial({ color: 0xa8733f, roughness: 0.6 }), false, more, false),
-    ),
+  const wood = new THREE.Mesh(plank, new THREE.MeshStandardMaterial({ color: 0xa8733f, roughness: 0.6 })),
     grip = new THREE.Mesh(
       new THREE.BoxGeometry(0.62, 0.006, 0.24).translate(0, THICK + 0.014, 0),
-      dress(new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: 0.95 }), false, more, false),
+      new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: 0.95 }),
     ),
     glow = new THREE.Mesh(
       new THREE.BoxGeometry(0.74, 0.012, 0.1).translate(0, -0.016, 0),
       new THREE.MeshBasicMaterial({ color: 0xffe2a8 }),
     ),
-    shade = new THREE.Mesh(plank, dress(dark(), true, more, false));
+    shade = new THREE.Mesh(plank, dark(floor));
   wood.receiveShadow = grip.receiveShadow = shade.receiveShadow = true;
   whole.add(wood, grip, glow, shade);
   return whole;

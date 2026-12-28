@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { homely, type Lot, type Room, sells, type Site, placeOf, TOWER } from "./lot.ts";
 import type { Side } from "./outline.ts";
 import type { Face, Row, Storey, Unit } from "./shape.ts";
@@ -56,10 +57,6 @@ export const elderly = ({ row, face, class: kind, storeys }: Teacher): boolean =
   kind !== "flats" &&
   storeys <= HIGHEST &&
   (face.cornice !== undefined || row.roof.form !== "flat");
-export const roll = (a: number, b = 0) => {
-  const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return s - Math.floor(s);
-};
 export const sameStreet = ([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]: readonly number[]): boolean => {
   const l = Math.hypot(bx - ax, by - ay),
     m = Math.hypot(dx - cx, dy - cy),
@@ -78,8 +75,9 @@ export const elders = (
 ): Teacher[] => {
   const x = (line[0] + line[2]) / 2,
     y = (line[1] + line[3]) / 2,
-    quarter = roll(Math.floor(x / QUARTER), Math.floor(y / QUARTER)),
-    nearness = (far: number, own: number): number => (far < KNOWN ? far : KNOWN * (1 + roll(own % 997, quarter * 97))),
+    quarter = chance(Math.floor(x / QUARTER), Math.floor(y / QUARTER)),
+    nearness = (far: number, own: number): number =>
+      far < KNOWN ? far : KNOWN * (1 + chance(own % 997, quarter * 97)),
     score = (t: Teacher) => {
       const [a, b] = placeOf(t.row);
       return (
@@ -167,7 +165,7 @@ const unitsFor = (
 ): Unit[] => {
   if (want === "shop")
     return shops.flatMap((s, k): Unit[] => {
-      const like = tones[Math.floor(roll(seed, k + 3) * tones.length)],
+      const like = tones[Math.floor(chance(seed, k + 3) * tones.length)],
         long = s.to - s.from,
         plain = !sells(lot, s.signed);
       if (plain) {
@@ -185,8 +183,8 @@ const unitsFor = (
           n: 1,
           tone: like?.tone,
           sign: like?.sign,
-          awning: s.signed && roll(seed, k + 9) < 0.4 ? like?.awning : undefined,
-          door: (["left", "middle", "right"] as const)[Math.floor(roll(seed, k + 5) * 3)],
+          awning: s.signed && chance(seed, k + 9) < 0.4 ? like?.awning : undefined,
+          door: (["left", "middle", "right"] as const)[Math.floor(chance(seed, k + 5) * 3)],
         },
       ];
     });
@@ -243,17 +241,17 @@ export const learn = (site: Site, teachers: readonly Teacher[], shops: readonly 
   const [main] = fronts,
     line = [...sides[main].a, ...sides[main].b] as [number, number, number, number],
     known = elders(teachers, want, Math.round(top / STEP[want]), line);
-  const like = known[Math.floor(roll(seed) ** 1.6 * known.length)],
-    paint = known.filter((t) => t.face.wall.made === like.face.wall.made)[Math.floor(roll(seed, 2) * 2)] ?? like,
-    face = roll(seed, 1) < 0.5 ? mirrored(like.face) : like.face;
+  const like = known[Math.floor(chance(seed) ** 1.6 * known.length)],
+    paint = known.filter((t) => t.face.wall.made === like.face.wall.made)[Math.floor(chance(seed, 2) * 2)] ?? like,
+    face = chance(seed, 1) < 0.5 ? mirrored(like.face) : like.face;
   const pitch = like.row.roof.form !== "flat" && top < 13 && sides.length < (like.row.roof.form === "mansard" ? 9 : 25),
     low = Math.min(4.6, Math.max(want === "shop" ? 4 : 3, face.ground.tall)),
     cap = Math.min(1.2, face.top);
   const free = top - low - cap,
     storeys = Math.max(0, Math.floor((free - (pitch ? Math.min(STEEP, like.row.roof.tall) : 0)) / STEP[want] + 0.3)),
     roofed = pitch ? Math.min(STEEP, Math.max(1.7, free - storeys * STEP[want])) : 0;
-  const light = 0.94 + 0.13 * roll(seed, 11),
-    warm = 0.05 * (roll(seed, 12) - 0.5),
+  const light = 0.94 + 0.13 * chance(seed, 11),
+    warm = 0.05 * (chance(seed, 12) - 0.5),
     tone = shifted(paint.face.wall.tone, light, warm),
     ground = face.ground.wall && (face.ground.wall === face.wall.tone ? tone : face.ground.wall),
     tones = known.flatMap((t) => t.face.ground.units.filter((u) => u.kind === "shop"));

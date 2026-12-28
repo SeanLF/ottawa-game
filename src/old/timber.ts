@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { box, join, rod } from "../draw/shape.ts";
 
 type Tone = readonly [number, number, number];
 type Size = readonly [x: number, y: number, z: number];
@@ -24,7 +24,7 @@ const toned = (g: THREE.BufferGeometry, tone: Tone): THREE.BufferGeometry => {
   return g;
 };
 const block = ([x, y, z]: Size, [a, b, c]: Size, tone: Tone, turn = 0): THREE.BufferGeometry =>
-  toned(new THREE.BoxGeometry(x, y, z).rotateY(turn).translate(a, b, c), tone);
+  toned(box([x, y, z], { at: [a, b, c], turn: [0, turn, 0] }), tone);
 const stick = (
   long: number,
   r: number,
@@ -32,14 +32,17 @@ const stick = (
   tone: Tone,
   way: "x" | "y" | "z" = "x",
   sides = 6,
-): THREE.BufferGeometry => {
-  const g = new THREE.CylinderGeometry(r, r, long, sides);
-  if (way === "x") g.rotateZ(Math.PI / 2);
-  if (way === "z") g.rotateX(Math.PI / 2);
-  return toned(g.translate(a, b, c), tone);
-};
+): THREE.BufferGeometry =>
+  toned(
+    rod(r, r, long, {
+      at: [a, b, c],
+      turn: way === "x" ? [0, 0, Math.PI / 2] : way === "z" ? [Math.PI / 2, 0, 0] : [0, 0, 0],
+      sides,
+    }),
+    tone,
+  );
 const whole = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => {
-  const g = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)));
+  const g = join(parts.map((p) => (p.index ? p.toNonIndexed() : p)));
   for (const p of parts) p.dispose();
   return g;
 };
@@ -71,7 +74,7 @@ export const pile = (wide: number, deep: number): THREE.BufferGeometry => {
     p = lid.attributes.position;
   for (let k = 0; k < p.count; k += 1) p.setY(k, p.getY(k) + 1.045 + p.getZ(k) * 0.018);
   lid.computeVertexNormals();
-  const g = mergeGeometries([...tiers, lid]),
+  const g = join([...tiers, lid]),
     from = tiers.reduce((s, t) => s + t.attributes.position.count, 0);
   g.setAttribute(
     "lid",
@@ -94,11 +97,8 @@ export const car = (): THREE.BufferGeometry =>
     block([4.4, 0.5, 0.95], [0, 0.95, 0], FRESH),
     block([4.7, 0.16, 0.7], [0.1, 1.28, 0.05], FRESH.map((v) => v * 0.86) as unknown as Tone),
   ]);
-export const log = (): THREE.BufferGeometry => {
-  const g = new THREE.CylinderGeometry(1, 1, 1, 6).rotateZ(Math.PI / 2);
-  g.deleteAttribute("uv");
-  return g;
-};
+export const log = (): THREE.BufferGeometry =>
+  rod(1, 1, 1, { turn: [0, 0, Math.PI / 2], sides: 6 }).deleteAttribute("uv");
 export const chain = (): THREE.BufferGeometry =>
   whole([-0.32, 0, 0.32].map((x, k) => block([0.26, k % 2 ? 0.05 : 0.12, k % 2 ? 0.12 : 0.05], [x, 0.12, 0], IRON)));
 

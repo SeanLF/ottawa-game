@@ -1,15 +1,15 @@
+import { grain } from "../core/chance.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
   attribute,
-  clamp,
   float,
   mix,
   mx_noise_float,
   normalGeometry,
   positionGeometry,
   smoothstep,
-  uniform,
   vec2,
   vec3,
 } from "three/tsl";
@@ -18,8 +18,7 @@ import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { maskOf } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, me, uni } from "../core/core";
-import { blend } from "../draw/wave.ts";
+import { CELL, me } from "../core/core";
 import { bankAt, type Near, steady } from "../road/kerb";
 import { beside, type Net, trimmed } from "../road/roads";
 import rules from "./winter.json";
@@ -36,15 +35,7 @@ const { rank, reach, step: PACE, look, open, broad } = rules.banks,
     [0.42, 0.62],
     [0.72, 0],
   ];
-type F = Node<"float">;
-type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
-const dreamAt = (p: V2): F => {
-  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
-};
 const material = new Surface("snow bank", () => {
   const heap = attribute<"vec2">("heap", "vec2"),
     p = positionGeometry,
@@ -66,22 +57,19 @@ const material = new Surface("snow bank", () => {
   return {
     look: "snow",
     pixel: mix(snowy, grime, dirt) as unknown as V3,
-    rough: float(0.92),
     shape: () => ({ at: vec3(p.x, p.y.sub(sink), p.z) as unknown as V3, up: normalGeometry }),
   };
 });
 const noise = (x: number, y: number) => {
-  const h = (a: number, b: number) => {
-      const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    },
-    i = Math.floor(x),
+  const i = Math.floor(x),
     j = Math.floor(y),
     f = x - i,
     g = y - j,
     t = f * f * (3 - 2 * f),
     u = g * g * (3 - 2 * g);
-  return (h(i, j) * (1 - t) + h(i + 1, j) * t) * (1 - u) + (h(i, j + 1) * (1 - t) + h(i + 1, j + 1) * t) * u;
+  return (
+    (grain(i, j) * (1 - t) + grain(i + 1, j) * t) * (1 - u) + (grain(i, j + 1) * (1 - t) + grain(i + 1, j + 1) * t) * u
+  );
 };
 interface Side {
   kerb: (x: number, y: number) => number;

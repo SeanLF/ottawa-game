@@ -9,7 +9,7 @@
   "grounds": [{ "why": "No house of a rule stands in the yard of the college.", "name": "College of Ottawa", "plot": [867.0, 516.0, 769.4, 459.4, 60] }],
   "stands": ["registry"],
   "lots": { "why": "Metres. Shops stand wall to wall at the walk, houses in a yard of their own; `walk` is from the kerb to the front line.", "shop": 7.8, "home": 15.5, "walk": 3.1, "yard": 25, "deep": [12.5, 10.5, 8.5, 6.5] },
-  "boards": ["#1c2620", "#4a1a17", "#1d2536", "#e2d6b8", "#c9a24b", "#2b1d14", "#6b2f1c", "#dcdccf"],
+  "boards": ["#1c2620", "#4a1a17", "#1d2536", "#e2d6b8", "#c9a24b", "#442b1b", "#6b2f1c", "#dcdccf"],
   "kinds": {
     "shop": [
       { "many": 3, "stack": 2, "floors": [1, 2], "each": 3.5, "tones": ["#8c4b38", "#7d3f31", "#9a5740", "#a5684a"], "face": { "each": 2.1, "wall": { "made": "brick", "tone": "#8c4b38" }, "trim": "#c6b79b", "frame": "#3b2f27", "ground": { "tall": 4.1, "units": [] }, "floors": [{ "shape": "low", "w": 0.46, "h": 0.66, "up": 0.13, "hood": "arch", "bars": [2, 2] }], "band": true, "top": 0.5, "cornice": { "tall": 0.95, "deep": 0.6, "tone": "#3e3833", "on": "brackets" } }, "roof": { "form": "flat", "tone": "#4a4744" } },

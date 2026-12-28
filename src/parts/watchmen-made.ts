@@ -1,17 +1,22 @@
-// @ts-nocheck
 import { MathUtils } from "three";
 import { writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
+import type { Point } from "./classic.ts";
 
+interface Statue {
+  v: number[];
+  n: number[];
+  t: (number | undefined)[];
+}
 const CELL = 0.012,
   { hypot, min, max, abs, sin, cos, PI } = Math,
   TURN = (2 * PI) / 3;
-const soft = (a, b, k) => {
+const soft = (a: number, b: number, k: number) => {
     const h = min(1, max(0, 0.5 + (0.5 * (b - a)) / k));
     return MathUtils.lerp(b, a, h) - k * h * (1 - h);
   },
-  cut = (a, b, k) => -soft(-a, b, k);
-const egg = (x, y, z, [cx, cy, cz], [rx, ry, rz]) => {
+  cut = (a: number, b: number, k: number) => -soft(-a, b, k);
+const egg = (x: number, y: number, z: number, [cx, cy, cz]: Point, [rx, ry, rz]: Point) => {
   const a = (x - cx) / rx,
     b = (y - cy) / ry,
     c = (z - cz) / rz,
@@ -19,14 +24,18 @@ const egg = (x, y, z, [cx, cy, cz], [rx, ry, rz]) => {
     k1 = hypot(a / rx, b / ry, c / rz);
   return k1 < 1e-9 ? -min(rx, ry, rz) : (k0 * (k0 - 1)) / k1;
 };
-const rod = (x, y, z, a, b, r, s = r) => {
+const rod = (x: number, y: number, z: number, a: Point, b: Point, r: number, s = r) => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
     p = [x - a[0], y - a[1], z - a[2]],
     t = min(1, max(0, (p[0] * d[0] + p[1] * d[1] + p[2] * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])));
   return hypot(p[0] - d[0] * t, p[1] - d[1] * t, p[2] - d[2] * t) - MathUtils.lerp(r, s, t);
 };
-const round = (turn, r, z) => [r * cos((turn * PI) / 180), r * sin((turn * PI) / 180), z];
-const hat = (x, y, z) => {
+const round = (turn: number, r: number, z: number): Point => [
+  r * cos((turn * PI) / 180),
+  r * sin((turn * PI) / 180),
+  z,
+];
+const hat = (x: number, y: number, z: number) => {
   const r = hypot(x - 0.32, y),
     k = min(3, max(0, Math.floor((z - 2.36) / 0.4775))),
     up = (z - 2.36) / 0.4775 - k,
@@ -36,8 +45,8 @@ const hat = (x, y, z) => {
     brim = max(r - MathUtils.lerp(0.36, 0.2, t ** 0.55), 2.035 - z, z - 2.4) * 0.8;
   return min(rings, brim);
 };
-const ridge = (d, wide) => Math.exp(-((d / wide) ** 2)),
-  along = (l, v) => {
+const ridge = (d: number, wide: number) => Math.exp(-((d / wide) ** 2)),
+  along = (l: Point[], v: number) => {
     if (v <= l[0][0]) return l[0][1];
     for (let k = 1; k < l.length; k += 1)
       if (v <= l[k][0])
@@ -46,9 +55,9 @@ const ridge = (d, wide) => Math.exp(-((d / wide) ** 2)),
           l[k][1],
           MathUtils.smoothstep((v - l[k - 1][0]) / (l[k][0] - l[k - 1][0]), 0, 1),
         );
-    return l.at(-1)[1];
+    return l[l.length - 1][1];
   };
-const FRONT = [
+const FRONT: Point[] = [
   [1.17, 0.12],
   [1.24, 0.235],
   [1.33, 0.305],
@@ -58,7 +67,7 @@ const FRONT = [
   [1.86, 0.305],
   [2.06, 0.26],
 ];
-const relief = (s, z) => {
+const relief = (s: number, z: number) => {
   const u = s - 0.275,
     eye = 1.745 - 0.05 * u,
     h = z - eye,
@@ -90,7 +99,7 @@ const relief = (s, z) => {
       0.046 * MathUtils.smoothstep((0.042 - abs(z - lips + 0.044)) / 0.026, 0, 1));
   return d;
 };
-const head = (x, y, z) => {
+const head = (x: number, y: number, z: number) => {
   const w = abs(y),
     rho = along(FRONT, z),
     cx = 0.355 - 0.04 * MathUtils.smoothstep((z - 1.8) / 0.25, 0, 1),
@@ -99,12 +108,12 @@ const head = (x, y, z) => {
     turn = Math.atan2(w, a);
   return max(r - rho - (turn < 2 ? relief(turn * 0.325, z) : 0), 1.17 - z, z - 2.06) * 0.75;
 };
-const body = (x, y, z) => {
+const body = (x: number, y: number, z: number) => {
   const w = abs(y),
     turn = (Math.atan2(w, x) * 180) / PI,
     r = hypot(x, y),
     shin = 37,
-    at = (t, e, h) => round(t, e, h);
+    at = (t: number, e: number, h: number) => round(t, e, h);
   let d = egg(x, y, z, [0.12, 0, 0.75], [0.36, 0.36, 0.72]);
   const leg = soft(
     rod(x, w, z, at(shin, 0.4, 0.12), at(shin, 0.44, 1.2), 0.115, 0.13),
@@ -132,7 +141,7 @@ const body = (x, y, z) => {
   d = min(d, max(foot, -z));
   return max(d, -z);
 };
-const one = (x, y, z) =>
+const one = (x: number, y: number, z: number) =>
   hypot(x, y) > 0.84 || z < -0.03 || z > 4.3
     ? 0.05
     : z > 2.45
@@ -144,7 +153,7 @@ const one = (x, y, z) =>
           : z > 1.15
             ? min(head(x, y, z), body(x, y, z))
             : body(x, y, z);
-const field = (x, y, z) => {
+const field = (x: number, y: number, z: number) => {
   let d = z > 1.2 && z < 2.3 ? hypot(x, y) - 0.2 : z >= 2.3 ? max(hypot(x, y) - 0.12, z - 4.0) : 1;
   for (let k = 0; k < 3; k += 1) {
     const c = cos(k * TURN),
@@ -153,13 +162,13 @@ const field = (x, y, z) => {
   }
   return d;
 };
-const nets = (cell, [x0, y0, z0], [nx, ny, nz]) => {
+const nets = (cell: number, [x0, y0, z0]: Point, [nx, ny, nz]: Point) => {
   const f = new Float32Array(nx * ny * nz),
-    id = (i, j, k) => i + nx * (j + ny * k),
+    id = (i: number, j: number, k: number) => i + nx * (j + ny * k),
     spot = new Int32Array(nx * ny * nz).fill(-1),
-    v = [],
-    n = [],
-    t = [];
+    v: number[] = [],
+    n: number[] = [],
+    t: number[] = [];
   for (let k = 0; k < nz; k += 1)
     for (let j = 0; j < ny; j += 1)
       for (let i = 0; i < nx; i += 1) f[id(i, j, k)] = field(x0 + i * cell, y0 + j * cell, z0 + k * cell);
@@ -207,8 +216,8 @@ const nets = (cell, [x0, y0, z0], [nx, ny, nz]) => {
       }
   for (let k = 1; k < nz - 1; k += 1)
     for (let j = 1; j < ny - 1; j += 1)
-      for (let i = 1; i < nx - 1; i += 1)
-        for (const [b, r] of [
+      for (let i = 1; i < nx - 1; i += 1) {
+        const faces: [number, number[][]][] = [
           [
             id(i + 1, j, k),
             [
@@ -236,7 +245,8 @@ const nets = (cell, [x0, y0, z0], [nx, ny, nz]) => {
               [0, -1, 0],
             ],
           ],
-        ]) {
+        ];
+        for (const [b, r] of faces) {
           const a = f[id(i, j, k)],
             c = f[b];
           if (a < 0 === c < 0) continue;
@@ -245,6 +255,7 @@ const nets = (cell, [x0, y0, z0], [nx, ny, nz]) => {
           const w = a < 0 ? [q[0], q[1], q[2], q[0], q[2], q[3]] : [q[0], q[2], q[1], q[0], q[3], q[2]];
           t.push(...w);
         }
+      }
   return { v: new Float32Array(v), n, t: new Uint32Array(t) };
 };
 await MeshoptSimplifier.ready;
@@ -253,11 +264,11 @@ const whole = nets(
     [-0.86, -0.86, -0.05],
     [Math.ceil(1.72 / CELL), Math.ceil(1.72 / CELL), Math.ceil(4.4 / CELL)],
   ),
-  out = {};
+  out: Record<string, Statue> = {};
 for (const [name, most, error] of [
   ["near", Number(process.argv[2] ?? 14000), 0.004],
   ["far", 500, 0.1],
-]) {
+] as [string, number, number][]) {
   const [kept, off] = MeshoptSimplifier.simplifyWithAttributes(
       whole.t,
       whole.v,

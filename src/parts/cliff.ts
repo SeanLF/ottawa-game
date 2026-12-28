@@ -1,5 +1,12 @@
-// @ts-nocheck
 import { against, body, clear, draped, facing, level, range, showcase, smooth, upright } from "./shell.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+interface PathPoint {
+  u: number;
+  turn?: number;
+}
 
 export const YARD = 46,
   PARK = 66.95;
@@ -17,30 +24,30 @@ const MESH = [0.4, 0.325, 0.24],
   RUST = [0.13, 0.07, 0.04],
   RAW = [0.42, 0.4, 0.36],
   SEAT = [0.36, 0.24, 0.14];
-const fix = (p) => p.map((v) => +v.toFixed(2));
-export const along = (u, v) => [-867 + C * u - S * v, 104.6 + S * u + C * v];
-const west = (a, o) => [-889.6 - 0.694 * a - 0.7198 * o, 98.1 - 0.7198 * a + 0.694 * o];
-const fold = (u, t) => {
+const fix = (p: Point): Point => p.map((v) => +v.toFixed(2));
+export const along = (u: number, v: number): Point => [-867 + C * u - S * v, 104.6 + S * u + C * v];
+const west = (a: number, o: number): Point => [-889.6 - 0.694 * a - 0.7198 * o, 98.1 - 0.7198 * a + 0.694 * o];
+const fold = (u: number, t: number): number => {
   const w = u + 1.5 * Math.sin(u * 0.21) + 3.4 * (1 - t) * Math.sin(u * 0.05 + 0.6);
   const deep = 3.7 + 1.3 * Math.sin(u * 0.13 + 1),
     swell = Math.abs(Math.sin((Math.PI * w) / 8.9)) ** 0.62;
   return deep * swell * (0.7 + 0.3 * t) - 2.1 + 0.4 * (1 - t) * Math.sin(w * 1.42 + 2 * t) + 0.9 * (1 - t) ** 2;
 };
-const PATH = (each) => [
+const PATH = (each: number): PathPoint[] => [
   ...range(Math.round((EDGE - DRUM[0]) / each)).map((k) => ({ u: EDGE - k * each })),
   ...range(Math.round(12 / each) + 1).map((k) => ({ u: DRUM[0], turn: (k / Math.round(12 / each)) * 1.9 })),
 ];
-const onCurtain = ({ u, turn = 0 }, t) => {
+const onCurtain = ({ u, turn = 0 }: PathPoint, t: number): Point => {
   const calm = turn ? Math.max(0.15, 1 - turn) : 1,
     v = fold(u - turn * DRUM[2], t) * calm;
   return turn ? along(DRUM[0] - Math.sin(turn) * (DRUM[2] + v), DRUM[1] + Math.cos(turn) * (DRUM[2] + v)) : along(u, v);
 };
-export const ARCHES = [
+export const ARCHES: [number, number, number][] = [
   [78, 13, 5.6],
   [47, 9, 4.2],
   [17, 13, 6.2],
 ];
-const footOf = ({ u, turn }) =>
+const footOf = ({ u, turn }: PathPoint): number =>
   turn
     ? LOW
     : ARCHES.reduce((z, [at, wide, high]) => {
@@ -48,15 +55,18 @@ const footOf = ({ u, turn }) =>
         return q > 0 ? Math.max(z, YARD - 0.1 + high * Math.sqrt(q)) : z;
       }, LOW);
 const OUT = 0.35,
-  outer = (p, by) => {
-    const [a, b] = [onCurtain(p, 1), p.turn ? [along(DRUM[0], DRUM[1]), 1] : [along(p.u, -99), 1]],
+  outer = (p: PathPoint, by: number): Point => {
+    const [a, b]: [Point, [Point, number]] = [
+        onCurtain(p, 1),
+        p.turn ? [along(DRUM[0], DRUM[1]), 1] : [along(p.u, -99), 1],
+      ],
       [x, y] = [a[0] - b[0][0], a[1] - b[0][1]],
       l = Math.hypot(x, y);
     return [a[0] + (x / l) * by, a[1] + (y / l) * by];
   },
   RIM = PATH(0.9).map((p) => outer(p, OUT));
-const SKIRT = (each, t) => {
-  const wave = (q) =>
+const SKIRT = (each: number, t: number): Point[] => {
+  const wave = (q: number): number =>
       3.8 * (1 - t) ** 1.6 + (0.5 + 1.1 * (1 - t)) * Math.abs(Math.sin(q * 0.32 + t * 0.9)) ** 0.7 - 1.9,
     R = 7;
   return [
@@ -90,7 +100,7 @@ const TOP = against(
     [-769.8, 152.2],
   ].map((p) => fix(p)),
 );
-export const CHIMNEYS = [
+export const CHIMNEYS: Point[][] = [
   [72, -28],
   [12, -31],
 ].map(([u, v]) =>
@@ -108,16 +118,16 @@ export const CHIMNEYS = [
     3,
   ).map(([p, q]) => fix(along(u + p, v + q))),
 );
-const LIFT = range(20).map((k) =>
+const LIFT: Point[] = range(20).map((k) =>
     fix(along(-9 + Math.cos((k / 10) * Math.PI) * 2.6, -4.6 + Math.sin((k / 10) * Math.PI) * 2.6)),
   ),
-  SCREEN = [
+  SCREEN: Point[] = [
     [-13.6, -9],
     [-12.4, -9],
     [-15.6, -28],
     [-16.8, -28],
   ].map(([u, v]) => fix(along(u, v)));
-const BEDS = [
+const BEDS: Point[][] = [
   [101, -10, 14, 3.2, 2],
   [84, -11.5, 12, 3, -2],
   [66, -10.5, 14, 3.4, 2.5],
@@ -138,7 +148,7 @@ const BEDS = [
     ].map(([p, q]) => fix(along(p, q))),
   ),
 );
-const ROOF_BEDS = [
+const ROOF_BEDS: Point[][] = [
   [4, -20, 5, 3],
   [13.5, -24, 7, 3.4],
   [6, -30, 6, 3],
@@ -153,7 +163,7 @@ const ROOF_BEDS = [
     ].map(([p, q]) => fix(west(p, q))),
   ),
 );
-const GREEN = against(
+const GREEN: Point[] = against(
   [
     [106, -15],
     [80, -16.5],
@@ -169,7 +179,7 @@ const GREEN = against(
     [107.4, -28],
   ].map(([u, v]) => fix(along(u, v))),
 );
-const PATHS = [
+const PATH_ROWS: [Point[], number][] = [
   [
     [
       [104, -14],
@@ -222,31 +232,32 @@ const PATHS = [
     ],
     2.2,
   ],
-].map(([line, wide]) => [
-  line
-    .slice(1)
-    .flatMap((c, k) => {
-      const b = line[k],
-        a = line[Math.max(0, k - 1)],
-        d = line[Math.min(line.length - 1, k + 2)];
-      return range(5).map((n) => {
-        const t = n / 5;
-        return along(
-          ...[0, 1].map(
-            (i) =>
-              0.5 *
-              (2 * b[i] +
-                (c[i] - a[i]) * t +
-                (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t +
-                (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3),
-          ),
-        );
-      });
-    })
-    .concat([along(...line.at(-1))]),
-  wide,
-]);
-const YARDS = [
+];
+const PATHS: [Point[], number][] = PATH_ROWS.map(([line, wide]) => {
+  const end = line[line.length - 1],
+    points = line
+      .slice(1)
+      .flatMap((c, k) => {
+        const b = line[k],
+          a = line[Math.max(0, k - 1)],
+          d = line[Math.min(line.length - 1, k + 2)];
+        return range(5).map((n) => {
+          const t = n / 5,
+            xy = [0, 1].map(
+              (i) =>
+                0.5 *
+                (2 * b[i] +
+                  (c[i] - a[i]) * t +
+                  (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t +
+                  (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3),
+            );
+          return along(xy[0], xy[1]);
+        });
+      })
+      .concat([along(end[0], end[1])]);
+  return [points, wide];
+});
+const YARDS: Point[] = [
     [-24, -6.8],
     [98, -6.8],
     [101, -2],
@@ -257,25 +268,25 @@ const YARDS = [
     [-16, 10.4],
     [-23, 8],
   ].map(([u, v]) => fix(along(u, v))),
-  HUT = [
+  HUT: Point[] = [
     [0, -47],
     [6, -45.6],
     [5, -42],
     [-1, -43.4],
   ].map(([u, v]) => fix(along(u, v)));
-const BENCH = range(13).map((k) => {
+const BENCH: Point[] = range(13).map((k) => {
   const t = -0.7 + (k / 12) * 1.4;
   return west(10 + Math.sin(t) * 13, -21 + Math.cos(t) * 13);
 });
 
-export const BED_RINGS = [...BEDS, ...ROOF_BEDS];
+export const BED_RINGS: Point[][] = [...BEDS, ...ROOF_BEDS];
 export const CLIFF_DECKS = [
   {
     rings: [TOP.map(([x, y]) => [x, y, 0, 0])],
     grid: { x: TOP[0][0], y: TOP[0][1], n: 2, z: [PARK, PARK, PARK, PARK] },
   },
 ];
-const stops = (line, tall, base, closed = false) =>
+const stops = (line: Point[], tall: number, base: number, closed = false): number[] =>
   (closed ? [...line, line[0]] : line).slice(1).flatMap((b, k) => [...fix(line[k]), ...fix(b), 0.01, tall, base, -1]);
 const FRONT = PATH(3).map((p) => (p.turn || footOf(p) < YARD + 2 ? onCurtain(p, 0) : along(p.u, -4.4)));
 const RAIL = [...RIM, along(-6.2, -7.1)],
@@ -304,7 +315,7 @@ export const CLIFF_CLEARS = [
   ].map(([u, v]) => [...along(u, v), 6]),
 ].map(fix);
 
-export const cliff = (s, _x, _y, fine) => {
+export const cliff = (s: Sheet, _x: number, _y: number, fine: boolean) => {
   const each = fine ? 0.75 : 2.2,
     tiers = fine ? 10 : 4,
     path = PATH(each),
@@ -353,8 +364,8 @@ export const cliff = (s, _x, _y, fine) => {
   level(s, YARDS, YARD + 0.07, "court", TAR);
   level(s, GREEN, PARK + 0.05, "grass", undefined);
   for (const [line, wide] of PATHS)
-    for (const [k, [a, b]] of line.slice(1).map((b, k) => [k, [line[k], b]])) {
-      const side = (i) => {
+    for (const [k, [a, b]] of line.slice(1).map((b, k): [number, [Point, Point]] => [k, [line[k], b]])) {
+      const side = (i: number): Point => {
           const [p, q] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]],
             l = Math.hypot(q[0] - p[0], q[1] - p[1]);
           return [((q[1] - p[1]) / l) * (wide / 2), ((p[0] - q[0]) / l) * (wide / 2)];
@@ -479,16 +490,18 @@ export const cliff = (s, _x, _y, fine) => {
     "mesh",
     MESH,
   );
-  for (const [a, b, z0, z1, o] of [
-    [1.5, 9.5, 57.6, 52.2, 3.4],
-    [9.5, 11.5, 52.2, 52.2, 3.4],
-    [11.5, 21, 52.2, 45.6, 3.4],
-  ])
-    for (const [e, w, h, look, tone] of [
+  const runs: [number, number, number, number, number][] = [
+      [1.5, 9.5, 57.6, 52.2, 3.4],
+      [9.5, 11.5, 52.2, 52.2, 3.4],
+      [11.5, 21, 52.2, 45.6, 3.4],
+    ],
+    bars: [number, number, number, string, number[]][] = [
       [0, 1.9, 0.3, "concrete", [0.2, 0.19, 0.18]],
       [1, 0.12, 1.2, "bronze", BRONZE],
       [-1, 0.12, 1.2, "bronze", BRONZE],
-    ])
+    ];
+  for (const [a, b, z0, z1, o] of runs)
+    for (const [e, w, h, look, tone] of bars)
       s.bar(
         [...west(a, o + e), z0 + (e ? 0.4 : 0)],
         [...west(b, o + e), z1 + (e ? 0.4 : 0)],
@@ -499,7 +512,7 @@ export const cliff = (s, _x, _y, fine) => {
         tone,
       );
   const shaft = against(LIFT),
-    half = (on) =>
+    half = (on: boolean): Point[][] =>
       shaft
         .map((p, k) => [p, shaft[(k + 1) % shaft.length]])
         .filter(
@@ -509,7 +522,7 @@ export const cliff = (s, _x, _y, fine) => {
   for (const pair of half(true)) upright(s, pair, LOW, 73.2, "curtain:7", undefined, { each: true });
   for (const pair of half(false)) upright(s, pair, LOW, 73.6, "mesh", MESH);
   level(s, shaft, 73.2, "bronze", BRONZE);
-  for (const [z, ring] of [
+  const glass: [number, Point[]][] = [
     [
       71.3,
       [
@@ -528,7 +541,8 @@ export const cliff = (s, _x, _y, fine) => {
         [-11, 3],
       ],
     ],
-  ]) {
+  ];
+  for (const [z, ring] of glass) {
     const p = ring.map(([u, v], k) => [...along(u, v), z + (k > 1 ? 0.5 : 0)]);
     facing(
       s,

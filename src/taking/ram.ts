@@ -64,3 +64,11 @@ export const leapt = (at: Spot & { face: number }, { wide }: Body, p: Spot): Spo
     by = (wide / 2 + ram.reach + ram.leap) * (l < 0 ? -1 : 1) - l;
   return { x: p.x - Math.sin(at.face) * by, y: p.y + Math.cos(at.face) * by };
 };
+export const pushed = (at: Spot & { face: number }, p: Spot, speed: number): [number, number] => {
+  const c = Math.cos(at.face),
+    s = Math.sin(at.face),
+    l = Math.sign((p.y - at.y) * c - (p.x - at.x) * s) || 1,
+    out = Math.min(speed, 9) * 0.22 * l,
+    on = speed * 0.78;
+  return [c * on - s * out, s * on + c * out];
+};

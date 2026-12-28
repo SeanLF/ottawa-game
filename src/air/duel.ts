@@ -1,3 +1,4 @@
+import { chanceAbs } from "../core/chance.ts";
 import { FREE, full, type Lock, locks, refills, type Stock, uses } from "../games/shared/lock.ts";
 import { first, type Waves, waves } from "../games/shared/waves.ts";
 import {
@@ -172,7 +173,7 @@ export const fights = (
         at !== null && typeof at === "object" && "flare" in at ? (flares.find((f) => f.id === at.flare) ?? null) : null,
       target: (Point & { vx: number; vy: number; vz: number }) | null =
         at === "him" ? { ...him, ...goes } : foe ? { ...foe, ...heads(foe) } : light;
-    if (foe && apart(m, foe) < 260 && Math.abs(Math.sin(m.id * 12.9898) * 43758.5453) % 1 < row.dodges) {
+    if (foe && apart(m, foe) < 260 && chanceAbs(m.id, 0) < row.dodges) {
       const out = thrown({ ...foe, turns: 0, yaw: 0, act: null }, next, t);
       next += out.length;
       flares = [...flares, ...out];

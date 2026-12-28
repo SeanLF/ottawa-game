@@ -1,11 +1,36 @@
-// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { onto } from "../games/zombies/onto.ts";
+import { onto, type RecordedPose } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { MINE } from "../people/mine.ts";
 import takes from "./crouch-takes.json" with { type: "json" };
+
+interface CrouchTake {
+  take: string;
+  first: number;
+  last: number;
+  rows: number;
+  round: boolean;
+  stride: number;
+  up?: number;
+  hands?: readonly number[];
+  seat?: number;
+  flat?: { props: number; looks: number };
+}
+interface Rigging {
+  turns: Quaternion[];
+  hips: Vector3;
+}
+interface Posed extends Rigging {
+  at: Vector3[];
+}
+interface Touch {
+  n: string;
+  bone: number;
+  off: Vector3;
+  thick: number;
+}
 
 const [out, from] = process.argv.slice(2),
   NAME = "me-crouch-3",
@@ -14,7 +39,7 @@ for (const file of [`${NAME}.json`, `${NAME}.bones`])
   if (existsSync(`${out}/${file}`))
     throw new Error(`${file} is there already and the page may read it: choose a new name here and in self.ts`);
 const body = bodyOf(MINE.person),
-  of = (name) => body.names.indexOf(name),
+  of = (name: string): number => body.names.indexOf(name),
   read = library(from),
   kept = keptOf(body.names).map(of),
   names = kept.map((b) => body.names[b]),
@@ -26,8 +51,8 @@ const body = bodyOf(MINE.person),
   rest = kept.map((b) => body.rest[b]),
   feet = ["foot_l", "foot_r"].map((f) => names.indexOf(f)),
   HEAD = names.indexOf("head");
-const chained = (turns, hips) => {
-  const at = [];
+const chained = (turns: Quaternion[], hips: Vector3): Posed => {
+  const at: Vector3[] = [];
   turns.forEach((_, k) =>
     at.push(
       above[k] < 0
@@ -39,16 +64,20 @@ const chained = (turns, hips) => {
 };
 const balls = ["l", "r"].map((side) => body.rest[of(`ball_${side}`)].clone().sub(body.rest[of(`foot_${side}`)])),
   sole = Math.min(...["l", "r"].map((side) => body.rest[of(`ball_${side}`)].y));
-const soles = (p) => feet.map((f, k) => balls[k].clone().applyQuaternion(p.turns[f]).add(p.at[f])),
+const soles = (p: Posed): Vector3[] => feet.map((f, k) => balls[k].clone().applyQuaternion(p.turns[f]).add(p.at[f])),
   put = onto(body),
   stood = (await read("idle-a")).at(0),
   middle = stood.foot_l.p.clone().add(stood.foot_r.p).multiplyScalar(0.5).setY(0);
-const mixed = (a, b, t) =>
+const mixed = (a: Rigging, b: Rigging, t: number): Posed =>
   chained(
     a.turns.map((q, k) => q.clone().slerp(b.turns[k], t).normalize()),
     a.hips.clone().lerp(b.hips, t),
   );
-const shaped = (p, { stride, seat = 0 }, mid) =>
+const shaped = (
+  p: RecordedPose,
+  { stride, seat = 0 }: Pick<CrouchTake, "stride" | "seat">,
+  mid: number,
+): RecordedPose =>
   Object.fromEntries(
     Object.entries(p).map(([n, o]) => [
       n,
@@ -62,10 +91,10 @@ const shaped = (p, { stride, seat = 0 }, mid) =>
   );
 const LOOKS = 0.1,
   NECK = names.flatMap((n, k) => (/^neck/.test(n) ? [k] : [])),
-  looking = (p, looks = LOOKS) => {
+  looking = (p: Posed, looks = LOOKS): Posed => {
     const ahead = new Vector3(0, 0, 1).applyQuaternion(p.turns[HEAD]),
       up = Math.atan2(ahead.y, Math.hypot(ahead.x, ahead.z)) + looks,
-      by = (much) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), up * much);
+      by = (much: number): Quaternion => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), up * much);
     return chained(
       p.turns.map((q, k) =>
         NECK.includes(k)
@@ -77,30 +106,32 @@ const LOOKS = 0.1,
       p.hips,
     );
   };
-const TOUCHES = [
-    ["ball_l", 0],
-    ["ball_r", 0],
-    ["calf_l", 0.055],
-    ["calf_r", 0.055],
-    ["lowerarm_l", 0.04],
-    ["lowerarm_r", 0.04],
-    ["hand_l", 0.025],
-    ["hand_r", 0.025],
-    ["pelvis", 0.11],
-  ].map(([n, thick]) =>
+const TOUCHES: Touch[] = (
+    [
+      ["ball_l", 0],
+      ["ball_r", 0],
+      ["calf_l", 0.055],
+      ["calf_r", 0.055],
+      ["lowerarm_l", 0.04],
+      ["lowerarm_r", 0.04],
+      ["hand_l", 0.025],
+      ["hand_r", 0.025],
+      ["pelvis", 0.11],
+    ] as const
+  ).map(([n, thick]) =>
     n.startsWith("ball")
       ? { n, bone: feet[n.endsWith("l") ? 0 : 1], off: balls[n.endsWith("l") ? 0 : 1], thick: sole }
       : { n, bone: names.indexOf(n), off: new Vector3(), thick },
   ),
-  over = (p) =>
+  over = (p: Posed): number[] =>
     TOUCHES.map(({ bone, off, thick }) => off.clone().applyQuaternion(p.turns[bone]).add(p.at[bone]).y - thick);
 const BEHIND = 0.42,
   TOES = 0.075,
   RISES = /^(low|mid|chest|neck|head|clavicle|upperarm)/,
   LEFT = new Vector3(1, 0, 0);
-const propped = (p, by) => {
+const propped = (p: RecordedPose, by: number): RecordedPose => {
   const q = new Quaternion().setFromAxisAngle(LEFT, -by),
-    out = Object.fromEntries(
+    out: RecordedPose = Object.fromEntries(
       Object.entries(p).map(([n, o]) => [
         n,
         RISES.test(n)
@@ -129,9 +160,12 @@ const propped = (p, by) => {
   return out;
 };
 const SWINGS = 0.18,
-  ready = (p, { up, hands: [side, down, ahead] }) => {
+  ready = (
+    p: RecordedPose,
+    { up, hands: [side, down, ahead] }: { up: number; hands: readonly number[] },
+  ): RecordedPose => {
     const q = new Quaternion().setFromAxisAngle(LEFT, -up),
-      out = Object.fromEntries(
+      out: RecordedPose = Object.fromEntries(
         Object.entries(p).map(([n, o]) => [
           n,
           /^(low|mid|chest|neck|head|clavicle|upperarm|lowerarm|hand)/.test(n)
@@ -142,7 +176,7 @@ const SWINGS = 0.18,
     for (const [s, sign] of [
       ["l", 1],
       ["r", -1],
-    ]) {
+    ] as const) {
       const [from, elbow, hand] = ["upperarm", "lowerarm", "hand"].map((n) => out[`${n}_${s}`].p),
         a = from.distanceTo(elbow),
         b = elbow.distanceTo(hand),
@@ -171,29 +205,34 @@ const SWINGS = 0.18,
     }
     return out;
   };
-const rows = [],
-  acts = {};
-for (const [name, take] of Object.entries(takes)) {
+const rows: Posed[] = [],
+  acts: Record<string, [number, number, number, number]> = {};
+for (const [name, take] of Object.entries(takes as Record<string, CrouchTake>)) {
   const { first, last, rows: count, round, flat } = take,
     own = await read(take.take),
     all = Array.from({ length: last - first + 1 }, (_, k) => own.at(first + k)),
     mid = all.reduce((sum, p) => sum + p.foot_l.p.z + p.foot_r.p.z, 0) / all.length / 2;
-  const goes = flat ? all.at(-1).pelvis.p.z - all[0].pelvis.p.z : 0,
+  const goes = flat ? all.at(-1)!.pelvis.p.z - all[0].pelvis.p.z : 0,
     hip = all.reduce((sum, p, k) => sum + p.pelvis.p.z - (goes * k) / (all.length - 1), 0) / all.length;
-  const posed = all.map((p, k) => {
+  const posed = all.map((p, k): Rigging => {
     const now = flat
       ? put(propped(p, flat.props), own, new Vector3(0, 0, hip + BEHIND + (goes * k) / (all.length - 1)), 0)
-      : put(take.up ? ready(shaped(p, take, mid), take) : shaped(p, take, mid), own, middle, 0);
+      : put(
+          take.up ? ready(shaped(p, take, mid), { up: take.up, hands: take.hands! }) : shaped(p, take, mid),
+          own,
+          middle,
+          0,
+        );
     return chained(
       kept.map((b) => now.turn[b].clone().normalize()),
       now.at[of("pelvis")].clone(),
     );
   });
-  const at = (x) => {
+  const at = (x: number): Posed => {
     const low = Math.min(posed.length - 1, Math.floor(x));
     return mixed(posed[low], posed[Math.min(posed.length - 1, low + 1)], x - low);
   };
-  const made = Array.from({ length: count }, (_, k) => {
+  const made = Array.from({ length: count }, (_, k): Posed => {
     const p = looking(at((k * (last - first)) / (round ? count : count - 1)), flat?.looks),
       down = flat ? 0 : Math.min(...soles(p).map((b) => b.y)) - sole;
     return chained(p.turns, p.hips.clone().setY(p.hips.y - (round ? down : 0)));
@@ -220,7 +259,8 @@ for (const [name, take] of Object.entries(takes)) {
         : 0;
   acts[name] = [rows.length, count, +(count / seconds).toFixed(3), +passes.toFixed(3)];
   rows.push(...made);
-  const ys = (k) => [Math.min, Math.max].map((f) => f(...made.map((p) => p.at[k].y)).toFixed(2)).join(" to ");
+  const ys = (k: number): string =>
+    [Math.min, Math.max].map((f) => f(...made.map((p) => p.at[k].y)).toFixed(2)).join(" to ");
   if (flat)
     console.log(
       "  over the ground",
@@ -249,7 +289,7 @@ for (const [name, take] of Object.entries(takes)) {
   );
 }
 const cells = rows.flatMap((p) => [...p.turns.flatMap((q) => q.toArray()), ...p.hips.toArray()]),
-  four = (list) => list.map((v) => +v.toFixed(4));
+  four = (list: number[]): number[] => list.map((v) => +v.toFixed(4));
 if (cells.some((v) => !Number.isFinite(v))) throw new Error("a number is missing");
 writeFileSync(`${out}/${NAME}.bones`, new Uint16Array(cells.map(half)));
 writeFileSync(

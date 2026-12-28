@@ -1,4 +1,4 @@
-import { toss } from "./clothes.ts";
+import { chance } from "../core/chance.ts";
 import rows from "./mood.json" with { type: "json" };
 
 const { phrases, speaks, letters, slips, walks } = rows.talk;
@@ -15,10 +15,10 @@ export const talking = (t: number, p: Spot, chats: boolean, line: Line | null): 
   if (line && line.own === p.own && t < line.until && Math.hypot(p.x - line.x, p.y - line.y) < walks)
     return Math.min(1, (line.until - t) / slips);
   if (!chats) return 0;
-  const at = t / phrases + toss(p.own, 40),
+  const at = t / phrases + chance(p.own, 40),
     beat = Math.floor(at),
     part = (at - beat) * phrases;
-  return toss(p.own + 11 * beat, 41) < speaks ? Math.min(1, part / slips, (phrases - part) / slips) : 0;
+  return chance(p.own + 11 * beat, 41) < speaks ? Math.min(1, part / slips, (phrases - part) / slips) : 0;
 };
 let now: Line | null = null;
 export const utters = ({ own, x, y }: Spot, line: string, t: number): void => {

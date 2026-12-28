@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me as self, uni } from "../core/core";
 import { tremble } from "../traffic/crawler.ts";
 import type { Drawer } from "../player/cycle";
-import { type Act as Clip, dark, dress, figure } from "../player/figure";
+import { type Act as Clip, dark, figure } from "../player/figure";
 import { helmet } from "../player/helmet";
 import type { Wheels } from "../player/move.ts";
 import { loop } from "./belt.ts";
@@ -172,14 +172,8 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     me = await figure(id, bones, frames, floor, poses, true, false, false, "real"),
     all = new THREE.Group(),
     body = new THREE.Group(),
-    more = { uFloor: floor },
-    lit = dress(
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }),
-      false,
-      more,
-      false,
-    ),
-    cast = dress(dark(), true, more, false);
+    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }),
+    cast = dark(floor);
   const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit, cast]);
   const pair = (g: THREE.BufferGeometry): THREE.Group => {
     const both = new THREE.Group();

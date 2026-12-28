@@ -1,9 +1,25 @@
-// @ts-nocheck
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { mason } from "./county.ts";
 import { pierced, spot } from "./walls.ts";
 import { hip } from "./wings.ts";
+import type { sheet } from "./sheet.ts";
 
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Pen = ReturnType<typeof pen>;
+type Side = ReturnType<typeof sidesOf>[number];
+interface Draw extends Pen {
+  s: Sheet;
+}
+interface Wing {
+  at: [number, number, number, number];
+  rows: number;
+  eaves: number;
+  top: number;
+  door?: number;
+  seen: number[];
+  tower?: [number, number, number, number];
+}
 const FRAME = frameOf(210.1, [821.5, 482.1]),
   FLOOR = 69.75,
   DOOR = 1.2,
@@ -17,19 +33,19 @@ const STONE = [0.43, 0.415, 0.375],
   OAK = [0.16, 0.085, 0.045],
   TIN = [0.3, 0.315, 0.32],
   BOARD = [0.36, 0.29, 0.21];
-const box = (u0, u1, v0, v1) => [
+const box = (u0: number, u1: number, v0: number, v1: number): Point[] => [
   [u0, v0],
   [u1, v0],
   [u1, v1],
   [u0, v1],
 ];
-const ROWS = [
+const ROWS: [number, number][] = [
     [1.95, 4.05],
     [5.55, 7.6],
     [9.05, 10.95],
     [12.75, 14.6],
   ],
-  WINGS = [
+  WINGS: [Wing, Wing, Wing, Wing, Wing] = [
     {
       at: [43.8, 56, 0, 45.7],
       rows: 3,
@@ -52,17 +68,19 @@ const ROWS = [
     { at: [7.6, 43.8, 2.4, 14.6], rows: 3, eaves: 11.4, top: 14.2, seen: [0, 2] },
     { at: [-43.8, -7.6, 2.4, 14.6], rows: 3, eaves: 11.4, top: 14.2, seen: [0, 2] },
   ];
-const onMap = (p) =>
+const onMap = (p: Point): Point =>
   FRAME.place(p)
     .slice(0, 2)
     .map((v) => +v.toFixed(2));
 export const COLLEGE = onMap([0, 22]),
   COLLEGE_WALLS = WINGS.map(({ at }) => box(...at).map(onMap));
 const STREET = -6.2,
-  GATES = [WINGS[0].at[0] + WINGS[0].door, WINGS[1].at[0] + WINGS[1].door, WINGS[2].at[0] + WINGS[2].door].sort(
-    (a, b) => a - b,
-  ),
-  FENCE = [
+  GATES = [
+    WINGS[0].at[0] + (WINGS[0].door ?? 0),
+    WINGS[1].at[0] + (WINGS[1].door ?? 0),
+    WINGS[2].at[0] + (WINGS[2].door ?? 0),
+  ].sort((a, b) => a - b),
+  FENCE: Point[] = [
     [-56, GATES[0] - 2],
     [GATES[0] + 2, GATES[1] - 2],
     [GATES[1] + 2, GATES[2] - 2],
@@ -77,8 +95,8 @@ export const COLLEGE_EDGES = FENCE.flatMap(([a, b]) => [
   -1,
 ]);
 
-const dormer = (d, w, u, z, detail) => {
-  const at = (p, q, e) => spot(w)(p, e, q),
+const dormer = (d: Draw, w: Side, u: number, z: number, detail: boolean) => {
+  const at = (p: number, q: number, e: number): Point => spot(w)(p, e, q),
     n = [w.way[0], w.way[1]];
   d.block(w, u - 0.72, u + 0.72, z, z + 1.95, -1.5, -0.12, "boards", WHITE);
   d.plate(w, u - 0.48, u + 0.48, z + 0.22, z + 1.72, -0.09, "pane:1", SASH, true);
@@ -99,11 +117,17 @@ const dormer = (d, w, u, z, detail) => {
   d.plate(w, u - 0.03, u + 0.03, z + 0.22, z + 1.72, -0.06, "plaster", WHITE);
   d.plate(w, u - 0.48, u + 0.48, z + 0.95, z + 1.01, -0.06, "plaster", WHITE);
 };
-export const cupola = (d, [u, v, r, sides], z, detail, [wood, cap] = [WHITE, TIN]) => {
+export const cupola = (
+  d: Draw,
+  [u, v, r, sides]: [number, number, number, number],
+  z: number,
+  detail: boolean,
+  [wood, cap]: [number[], number[]] = [WHITE, TIN],
+) => {
   const up = r * 1.9,
     round = detail ? sides : Math.min(sides, 6),
     turn = (sides === 4 ? 45 : 22.5) * (Math.PI / 180),
-    p = (k, q) =>
+    p = (k: number, q: number): Point =>
       d.place([
         u + Math.cos((k / sides) * Math.PI * 2 + turn) * r * 0.86,
         v + Math.sin((k / sides) * Math.PI * 2 + turn) * r * 0.86,
@@ -167,16 +191,16 @@ export const cupola = (d, [u, v, r, sides], z, detail, [wood, cap] = [WHITE, TIN
     wood,
   );
 };
-const porch = (d, w, mid, detail) => {
+const porch = (d: Draw, w: Side, mid: number, detail: boolean) => {
   const half = 1.5,
     deep = 2.1,
     n = 7,
     tread = 0.29,
-    at = (u, e, z) => d.place(spot(w)(u, e, z)),
+    at = (u: number, e: number, z: number): Point => d.place(spot(w)(u, e, z)),
     beam = 3.95;
   d.block(w, mid - half, mid + half, -1, DOOR, 0, deep, "masonry:0", RUBBLE, { top: true });
   for (const e of [-1, 1]) {
-    const run = (k) => mid + e * (half + k * tread);
+    const run = (k: number) => mid + e * (half + k * tread);
     for (let k = 0; k < n; k += 1) {
       const [a, b] = [run(k), run(k + 1)].sort((p, q) => p - q);
       d.block(w, a, b, -1, DOOR - (k + 1) * (DOOR / (n + 1)), 0.1, deep - 0.1, "boards", BOARD, { top: true });
@@ -194,7 +218,7 @@ const porch = (d, w, mid, detail) => {
     ])
       d.face(
         out.map(([u, z]) => p(u, q, z)),
-        w.n.map((v) => v * m),
+        w.n.map((v: number) => v * m),
         "boards",
         WHITE,
         out.map(([u, z]) => [u, z, 9, 1]),
@@ -220,7 +244,16 @@ const porch = (d, w, mid, detail) => {
       );
   }
   d.block(w, mid - half, mid + half, DOOR, DOOR + 0.9, deep - 0.12, deep - 0.03, "boards", WHITE, { top: true });
-  d.plate({ ...w, n: w.n.map((v) => -v) }, mid - half, mid + half, DOOR, DOOR + 0.9, -(deep - 0.12), "boards", WHITE);
+  d.plate(
+    { ...w, n: w.n.map((v: number) => -v) },
+    mid - half,
+    mid + half,
+    DOOR,
+    DOOR + 0.9,
+    -(deep - 0.12),
+    "boards",
+    WHITE,
+  );
   d.block(w, mid - half - 0.1, mid + half + 0.1, beam, beam + 0.35, 0, deep + 0.05, "boards", WHITE, { under: true });
   const p = spot(w),
     peak = beam + 1.3,
@@ -245,28 +278,32 @@ const porch = (d, w, mid, detail) => {
       TIN,
     );
 };
-const stack = (d, u, v, z0, z1) => {
-  const p = (z) => d.place([u, v, z]),
+const stack = (d: Draw, u: number, v: number, z0: number, z1: number) => {
+  const p = (z: number): Point => d.place([u, v, z]),
     way = [...FRAME.way([1, 0]).slice(0, 2), 0];
   d.s.bar(p(z0), p(z1), 0.9, "masonry:0", way, 1.6, STONE);
   d.s.bar(p(z1 - 0.25), p(z1 + 0.2), 1.15, "masonry:3", way, 1.85, PALE);
 };
 
-export const college = (s, x, y, detail) => {
+export const college = (s: Sheet, x: number, y: number, detail: boolean) => {
   const base = pen(s, FRAME),
-    d = pen(s, {
-      ...FRAME,
-      place: (p) => {
-        const q = FRAME.place(p);
-        return [q[0], q[1], q[2] + FLOOR];
+    d: Draw = Object.assign(
+      pen(s, {
+        ...FRAME,
+        place: (p: Point): Point => {
+          const q = FRAME.place(p);
+          return [q[0], q[1], q[2] + FLOOR];
+        },
+      }),
+      {
+        s,
+        turned: (p: Point, list: Point[], ...more: [number, string, number[]?, boolean?]) =>
+          base.turned(
+            p,
+            list.map(([r, z]) => [r, z + FLOOR]),
+            ...more,
+          ),
       },
-    });
-  d.s = s;
-  d.turned = (p, list, ...more) =>
-    base.turned(
-      p,
-      list.map(([r, z]) => [r, z + FLOOR]),
-      ...more,
     );
   const { quoin } = mason(s, detail, d);
   for (const { at, rows, eaves, top, door, seen, tower } of WINGS) {
@@ -364,7 +401,7 @@ export const college = (s, x, y, detail) => {
     const u = 0.2 + ((wall.long - 0.4) * k) / 4;
     s.bar(d.place(p(u, 8.8, -0.5)), d.place(p(u, 8.8, 3.5)), 0.22, "boards", [1, 0, 0], 0.22, BOARD);
   }
-  const line = { a: [-56, STREET], way: [1, 0], n: [0, -1], long: 112 };
+  const line: Side = { a: [-56, STREET], b: [56, STREET], way: [1, 0], n: [0, -1], long: 112 };
   for (const [a, b] of FENCE) {
     d.block(line, a + 56, b + 56, -1, 0.85, -0.22, 0.22, "masonry:0", RUBBLE);
     d.plate({ ...line, n: [0, 1] }, a + 56, b + 56, -1, 0.85, 0.22, "masonry:0", RUBBLE);

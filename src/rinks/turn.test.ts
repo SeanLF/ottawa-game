@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { kickOff, play } from "./game.ts";
@@ -25,7 +26,6 @@ const inside = (ring: Point[], x: number, y: number) => {
   });
   return on;
 };
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const rinks = places.map((p) => ({ ...p, loop: loopOf(p.ring as Point[]) }));
 
 test("the three rinks everybody knows are there", () => {
@@ -68,7 +68,7 @@ test("a fast skater does not run through a slow one in front", () => {
 });
 test("a full rink stays on the ice for ten minutes", () => {
   const { loop, ring } = rinks[places.findIndex((p) => p.name === "Marion Dewar Plaza")],
-    chance = lots(9),
+    chance = dice(9),
     all = Array.from(
       { length: 26 },
       (): Turner => ({
@@ -85,7 +85,7 @@ test("a full rink stays on the ice for ten minutes", () => {
 });
 test("in ten minutes of hockey nobody leaves the ice and the puck keeps moving", () => {
   const g = kickOff(40, 18, 8),
-    chance = lots(5);
+    chance = dice(5);
   let went = 0,
     still = 0;
   for (let k = 0; k < 60 * 600; k += 1) {

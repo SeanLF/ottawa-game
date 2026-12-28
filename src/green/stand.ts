@@ -1,4 +1,4 @@
-import { hash } from "./chance.ts";
+import { hash } from "../core/chance.ts";
 import type { Kind } from "./kinds.ts";
 import rows from "./stand.json" with { type: "json" };
 

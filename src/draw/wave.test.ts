@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { beforeFront, front, mayStart } from "./wave.ts";
+import { beforeFront, blend, dreamAt, dreamed, front, mayStart } from "./wave.ts";
 
 test("the front covers the height-adjusted reach in three seconds", () => {
   for (const [lift, reach] of [
@@ -28,6 +28,40 @@ test("a positioned reader changes sides at the front, and an unplaced reader wai
   assert.equal(beforeFront(edge, 41, 20), true);
   assert.equal(beforeFront(edge), true);
   assert.equal(beforeFront({ ...edge, w: 0 }), false);
+});
+
+test("the dream edge is the front reach, smooth over the blend, and the other way when leaving", () => {
+  const edge = { x: 10, y: 20, z: 100, w: 1 };
+  assert.equal(dreamAt(edge, 110, 20), 0);
+  assert.equal(dreamAt({ ...edge, w: 0 }, 110, 20), 1);
+  assert.equal(dreamAt(edge, 10 + 100 - blend, 20), 1);
+  assert.equal(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend, 20), 0);
+  assert.equal(dreamAt(edge, 10 + 100 + blend, 20), 0);
+  assert.equal(dreamAt({ ...edge, w: 0 }, 10 + 100 + blend, 20), 1);
+  assert.equal(dreamAt(edge, 10 + 100 - blend / 2, 20), 0.5);
+  assert.equal(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend / 2, 20), 0.5);
+  assert.ok(dreamAt(edge, 10 + 100 - blend / 2 - 0.25, 20) > 0.5);
+  assert.ok(dreamAt(edge, 10 + 100 - blend / 2 + 0.25, 20) < 0.5);
+  assert.ok(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend / 2 - 0.25, 20) < 0.5);
+  assert.ok(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend / 2 + 0.25, 20) > 0.5);
+});
+
+test("a place is dreamed on the near side of the edge when entering and far side when leaving", () => {
+  const edge = { x: 10, y: 20, z: 100, w: 1 },
+    leaving = { ...edge, w: 0 },
+    mid = 100 - blend / 2;
+  assert.equal(dreamed(edge, 10 + mid - 0.25, 20), true);
+  assert.equal(dreamed(edge, 10 + mid + 0.25, 20), false);
+  assert.equal(dreamed(leaving, 10 + mid - 0.25, 20), false);
+  assert.equal(dreamed(leaving, 10 + mid + 0.25, 20), true);
+  assert.equal(dreamed(edge, 10 + mid, 20), false);
+  assert.equal(dreamed(leaving, 10 + mid, 20), false);
+  assert.equal(dreamed(edge, 10 + 100 - blend, 20), true);
+  assert.equal(dreamed(leaving, 10 + 100 - blend, 20), false);
+  assert.equal(dreamed(edge, 110, 20), false);
+  assert.equal(dreamed(leaving, 110, 20), true);
+  assert.equal(dreamed(edge, 10 + 100 + blend, 20), false);
+  assert.equal(dreamed(leaving, 10 + 100 + blend, 20), true);
 });
 
 test("a pending front releases when its destination is ready or its deadline expires", () => {

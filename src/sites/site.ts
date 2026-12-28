@@ -1,4 +1,5 @@
 import type { Point, Rings } from "./rules.ts";
+import type { Kind } from "../design/item-kind.ts";
 
 export interface Site {
   kind: string;
@@ -8,14 +9,9 @@ export interface Site {
   buildings: Point[][];
   paved: Rings[];
 }
-export interface Stand {
+export interface Stand extends Pick<Kind, "city" | "see" | "near" | "solid" | "glow"> {
   at: Point;
   face: number;
-  city: 0 | 1 | 2;
-  see: number;
-  near: number;
-  parts: [shape: string, out?: number, side?: number, up?: number][];
-  solid: [out: number, side: number, r: number][];
+  parts: Kind["looks"][number]["parts"];
   words?: string;
-  glow?: [out: number, reach: number, power: number, colour: string];
 }

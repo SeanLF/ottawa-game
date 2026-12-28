@@ -1,6 +1,7 @@
+import { chance } from "../core/chance.ts";
 import { buildFromPolygon } from "@matthewjacobson/str8";
 import earcut from "earcut";
-import { hash, low, plots, styleAt } from "./compose.ts";
+import { low, plots, styleAt } from "./compose.ts";
 import { type Field, field, heightIn } from "./field.ts";
 import {
   snapped,
@@ -563,7 +564,7 @@ const crossOn = (
   for (let k = 0; k < n; k += 1) {
     const seed = body.seed + k * 3.7,
       um = p[0] + ((k + 0.5) * long) / n;
-    if (long / n > 19 || hash(seed, 77) > 0.7) continue;
+    if (long / n > 19 || chance(seed, 77) > 0.7) continue;
     for (let wide = Math.min((long / n) * 0.84, (2 * tallest) / 0.66, 10.5); wide > 3.6; wide *= 0.82) {
       const tall = Math.min((wide / 2) * Math.min(1, s.slope) * 0.97, tallest),
         deep = tall / s.slope,
@@ -855,7 +856,7 @@ const spanned = (d: Draft, k: Float32Array, all: Known[], styles: Ask["styles"])
     rise: 0,
     mid: [(ax + bx) / 2, (ay + by) / 2],
     seed,
-    tone: Math.floor(hash(seed, 11) * 4),
+    tone: Math.floor(chance(seed, 11) * 4),
     wood: styles[Math.floor(seed) % styles.length].timber,
     eave: 0.5,
     rows: [],
@@ -976,7 +977,7 @@ export const plan = (ask: Ask): Plan => {
   sheets.forEach((sheet, own) => {
     const levels = [...sheet.keys()].sort((a, b) => a - b),
       seed = seeds[own],
-      roll = (k: number) => hash(seed, k);
+      roll = (k: number) => chance(seed, k);
     for (let from = 0; from < levels.length; ) {
       let to = from + 1;
       while (to < levels.length && low(levels[to]) - low(levels[from]) < STEP) to += 1;

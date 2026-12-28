@@ -1,10 +1,9 @@
-// @ts-nocheck
 import { MathUtils } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { MINE } from "../people/mine.ts";
-import { cell } from "../people/pose.ts";
+import { cell, type Pose } from "../people/pose.ts";
 import { ACTS, player } from "../people/swings.ts";
 
 const [out] = process.argv.slice(2),
@@ -12,18 +11,32 @@ const [out] = process.argv.slice(2),
   body = bodyOf(MINE.person),
   kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
   hips = body.names.indexOf("pelvis"),
-  round = (list) => list.map((q) => +q.toFixed(4));
+  round = (list: number[]): number[] => list.map((q) => +q.toFixed(4));
 if (existsSync(`${out}/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in src/melee/body.ts`);
 const legs = new Set(["pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"]),
   upper = kept.flatMap((b, k) => (legs.has(body.names[b]) ? [] : [k])),
   own = player(body),
-  acts = {},
+  acts: Record<string, [number, number, number]> = {},
   rows = [],
   mounts = [];
-const matrix = (c) => new Matrix4().set(...c, 0, 0, 0, 1),
-  flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
-const rowOf = ({ pose }) => {
+const matrix = (c: number[]): Matrix4 =>
+    new Matrix4().set(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], 0, 0, 0, 1),
+  flat = ({ elements: e }: Matrix4): number[] => [
+    e[0],
+    e[4],
+    e[8],
+    e[12],
+    e[1],
+    e[5],
+    e[9],
+    e[13],
+    e[2],
+    e[6],
+    e[10],
+    e[14],
+  ];
+const rowOf = ({ pose }: { pose: Pose }): number[][] => {
   const from = pose.at[hips];
   return upper.map((k) =>
     cell(body, pose, kept[k]).map((v, q) => (q % 4 === 3 ? v - from.getComponent((q - 3) / 4) : v)),
@@ -35,7 +48,7 @@ const names = upper.map((k) => body.names[kept[k]]),
   hangs = rowOf(own.pose("raise", 0)),
   loose = matrix(hangs[spine]).invert(),
   hung = left.map((k) => loose.clone().multiply(matrix(hangs[k])));
-const freed = (row, share) => {
+const freed = (row: number[][], share: number): number[][] => {
   const chest = matrix(row[spine]);
   return row.map((c, k) => {
     const n = left.indexOf(k);
@@ -44,16 +57,18 @@ const freed = (row, share) => {
     return c.map((v, q) => v * share + down[q] * (1 - share));
   });
 };
-const SHARE = {
+const SHARE: Record<string, (f: number, n: number) => number> = {
   ready: () => 0,
-  forehand: (f, n) => Math.min(MathUtils.smoothstep((f - 3) / 7, 0, 1), MathUtils.smoothstep((n - 9 - f) / 9, 0, 1)),
-  backhand: (f, n) => Math.min(MathUtils.smoothstep((f - 1) / 6, 0, 1), MathUtils.smoothstep((n - 9 - f) / 8, 0, 1)),
+  forehand: (f: number, n: number): number =>
+    Math.min(MathUtils.smoothstep((f - 3) / 7, 0, 1), MathUtils.smoothstep((n - 9 - f) / 9, 0, 1)),
+  backhand: (f: number, n: number): number =>
+    Math.min(MathUtils.smoothstep((f - 1) / 6, 0, 1), MathUtils.smoothstep((n - 9 - f) / 8, 0, 1)),
 };
 for (const [hands, tail] of [
   ["both", ""],
   ["one", "-one"],
-])
-  for (const name of ["ready", "forehand", "backhand"]) {
+] as const)
+  for (const name of ["ready", "forehand", "backhand"] as const) {
     const { frames, fps } = ACTS[name];
     acts[`${name}${tail}`] = [mounts.length, frames, +fps.toFixed(3)];
     for (let f = 0; f < frames; f += 1) {
@@ -65,7 +80,7 @@ for (const [hands, tail] of [
       mounts.push(round([racket[0] - from.x, racket[1] - from.y, racket[2] - from.z, ...racket.slice(3)]));
     }
   }
-const rest = (name) => body.rest[body.names.indexOf(name)],
+const rest = (name: string): Vector3 => body.rest[body.names.indexOf(name)],
   eye = rest("eye_l").clone().add(rest("eye_r")).multiplyScalar(0.5);
 writeFileSync(`${out}/${NAME}.bones`, new Uint16Array(rows.map(half)));
 writeFileSync(

@@ -1,7 +1,8 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { diffuseColor, Discard, float, materialAlphaTest, materialOpacity, varying, vec3, vec4 } from "three/tsl";
-import { rowOf, type Surface } from "../draw/blocks/surface.ts";
+import { rowOf, surfaced as takesSnow } from "../contracts/surfaces.ts";
+import type { Surface } from "../draw/blocks/surface.ts";
 import { Glazing, Paint, Stuff } from "./light";
 import { place, placed } from "./shapes";
 import { metal, painted, stoneSkin, type World } from "./skins";
@@ -21,8 +22,9 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
     row = rowOf(look),
     base = pixel ?? (tone ? (varying(tone) as V3) : vec3(1)),
     fresh = (): THREE.MeshStandardNodeMaterial => {
-      if (row.scan) return stoneSkin(world, row.scan, base, row.rough, "thing") as THREE.MeshStandardNodeMaterial;
-      if (row.worn) return painted(world, base, row.rough, "thing");
+      const as = takesSnow(row) ? row.snow : "thing";
+      if (row.scan) return stoneSkin(world, row.scan, base, row.rough, as) as THREE.MeshStandardNodeMaterial;
+      if (row.worn) return painted(world, base, row.rough, as);
       if (row.metal) return metal(world, base, row.rough, row.metal);
       const Coated = look === "coachwork" ? Paint : Glazing;
       const m = row.coat ? new Coated({ clearcoat: row.coat, clearcoatRoughness: 0.06 }) : new Stuff();
@@ -46,7 +48,23 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
   }
   if (depth) made.depthNode = depth;
   if (shape) place(made, placed(shape));
-  const { name, side, transparent, opacity, depthTest, depthWrite, fog, alphaToCoverage, blending } = surface;
+  const {
+      name,
+      side,
+      transparent,
+      opacity,
+      depthTest,
+      depthWrite,
+      fog,
+      alphaToCoverage,
+      blending,
+      toneMapped,
+      stencilWrite,
+      stencilRef,
+      stencilFunc,
+      stencilZPass,
+    } = surface,
+    { polygonOffset, polygonOffsetFactor, polygonOffsetUnits } = surface;
   Object.assign(made, {
     name,
     side,
@@ -56,9 +74,14 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
     depthWrite,
     alphaToCoverage,
     blending,
-    polygonOffset: surface.polygonOffset,
-    polygonOffsetFactor: surface.polygonOffsetFactor,
-    polygonOffsetUnits: surface.polygonOffsetUnits,
+    toneMapped,
+    stencilWrite,
+    stencilRef,
+    stencilFunc,
+    stencilZPass,
+    polygonOffset,
+    polygonOffsetFactor,
+    polygonOffsetUnits,
   });
   made.fog = fog;
   return { made, hole };

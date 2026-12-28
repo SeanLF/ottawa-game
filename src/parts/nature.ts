@@ -1,7 +1,12 @@
-// @ts-nocheck
 import place from "./nature.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 import { hood, pierced, spot } from "./walls.ts";
+
+type Point = number[];
+type Draw = ReturnType<typeof pen> & { s: ReturnType<typeof sheet> };
+type Side = ReturnType<typeof sidesOf>[number];
+type Skin = [number, string, number[], number?];
 
 const FRAME = frameOf(place.turn, place.middle),
   STONE = [0.385, 0.34, 0.265],
@@ -15,28 +20,37 @@ const FRAME = frameOf(place.turn, place.middle),
   LAMP = [0.56, 0.5, 0.41],
   WALL = [0.32, 0.27, 0.2],
   FLOOR = place.floor;
-const range = (n) => Array.from({ length: n }, (_, k) => k),
-  side = (a, b) => sidesOf([a, b])[0],
-  box = ([u0, v0, u1, v1]) => [
+const range = (n: number) => Array.from({ length: n }, (_, k) => k),
+  side = (a: Point, b: Point): Side => sidesOf([a, b])[0],
+  box = ([u0, v0, u1, v1]: number[]): Point[] => [
     [u0, v0],
     [u1, v0],
     [u1, v1],
     [u0, v1],
   ],
-  ringOf = (list) =>
+  ringOf = (list: Point[]): Point[] =>
     list.reduce((n, p, k) => {
       const q = list[(k + 1) % list.length];
       return n + p[0] * q[1] - q[0] * p[1];
     }, 0) > 0
       ? list
       : [...list].reverse();
-const SKINS = [
+const SKINS: Skin[] = [
   [1.7, "masonry:0", FOOT, 0.14],
   [99, "masonry:0", STONE],
 ];
-const cut = (d, w, u0, u1, z0, z1, out, tone = TRIM, more = {}) =>
-  d.block(w, u0, u1, z0, z1, 0, out, "masonry:3", tone, { top: out > 0.12, ...more });
-const notches = (d, w, top, detail) => {
+const cut = (
+  d: Draw,
+  w: Side,
+  u0: number,
+  u1: number,
+  z0: number,
+  z1: number,
+  out: number,
+  tone: number[] = TRIM,
+  more: { top?: boolean } = {},
+) => d.block(w, u0, u1, z0, z1, 0, out, "masonry:3", tone, { top: out > 0.12, ...more });
+const notches = (d: Draw, w: Side, top: number, detail: boolean) => {
   if (!detail) {
     d.plate(w, 0, w.long, top - 0.9, top - 0.35, 0.1, "masonry:0", STONE);
     return;
@@ -50,12 +64,18 @@ const notches = (d, w, top, detail) => {
   }
 };
 const wall = (
-  d,
-  w,
-  bays,
-  top,
-  detail,
-  { end = 1.2, notch = true, half = 1.0, buttress = true, rows = place.rows } = {},
+  d: Draw,
+  w: Side,
+  bays: number,
+  top: number,
+  detail: boolean,
+  {
+    end = 1.2,
+    notch = true,
+    half = 1.0,
+    buttress = true,
+    rows = place.rows,
+  }: { end?: number; notch?: boolean; half?: number; buttress?: boolean; rows?: number[][] } = {},
 ) => {
   const each = (w.long - end * 2) / Math.max(1, bays),
     mids = range(bays).map((k) => end + each * (k + 0.5)),
@@ -120,9 +140,9 @@ const wall = (
         d.block(w, u - e, u + e, z0 - (z0 ? 0 : 3), z1, 0, out, "masonry:0", z0 ? STONE : FOOT, { top: true });
     }
 };
-const tower = (d, [u, v], inside, detail) => {
+const tower = (d: Draw, [u, v]: number[], inside: (p: Point) => boolean, detail: boolean) => {
   const { half, top } = place.tower,
-    at = (r) =>
+    at = (r: number): Point[] =>
       range(8).map((k) => {
         const t = ((22.5 + 45 * k) * Math.PI) / 180,
           q = r / Math.cos(Math.PI / 8);
@@ -149,12 +169,12 @@ const tower = (d, [u, v], inside, detail) => {
   if (detail) d.belt(high, top - 1.35, top - 1.1, 0.12, "masonry:3", TRIM);
   d.lid(high, top - 1, "flat", SLATE);
 };
-const wings = (d, detail) => {
+const wings = (d: Draw, detail: boolean) => {
   for (const { ring, top, sides } of place.wings) {
     const all = sidesOf(ringOf(ring)),
       out = Math.sign(ring[1][0]) * (Math.abs(ring[0][0]) > 50 ? 1 : 1),
       inner = out < 0 ? place.hidden.west : place.hidden.east,
-      within = ([u, v]) =>
+      within = ([u, v]: number[]) =>
         u > Math.min(...ring.map((p) => p[0])) &&
         u < Math.max(...ring.map((p) => p[0])) &&
         v > Math.min(...ring.map((p) => p[1])) &&
@@ -206,7 +226,7 @@ const wings = (d, detail) => {
       }
   }
 };
-const arms = (d, detail) => {
+const arms = (d: Draw, detail: boolean) => {
   const { top, ridge } = place.arm;
   for (const { from, to, bays } of place.arms) {
     const w = side(from, to);
@@ -275,7 +295,7 @@ const arms = (d, detail) => {
     d.lid(ring, to, "flat", SLATE);
   }
 };
-const rotunda = (d, detail) => {
+const rotunda = (d: Draw, detail: boolean) => {
   const { ring, top } = place.round,
     all = sidesOf(ring).slice(0, -1);
   for (const [k, w] of all.entries())
@@ -311,7 +331,7 @@ const rotunda = (d, detail) => {
       false,
     );
 };
-const porches = (d, detail) => {
+const porches = (d: Draw, detail: boolean) => {
   for (const { ring, top } of place.porches) {
     const all = sidesOf(ringOf(ring));
     for (const w of all) {
@@ -370,9 +390,9 @@ const porches = (d, detail) => {
     d.lid(ringOf(ring), top - 1, "flat", SLATE);
   }
 };
-const entrance = (d, detail) => {
+const entrance = (d: Draw, detail: boolean) => {
   const { ring, top, doors, corners } = place.entrance,
-    slim = (u) => ({
+    slim = (u: number) => ({
       u0: u - 0.48,
       u1: u + 0.48,
       z0: 7.3 + FLOOR,
@@ -388,7 +408,7 @@ const entrance = (d, detail) => {
   for (const w of sidesOf(ringOf(ring))) {
     const front = w.n[1] > 0.9;
     if (w.n[1] < -0.9) continue;
-    const on = (u, v) => (u - w.a[0]) * w.way[0] + (v - w.a[1]) * w.way[1];
+    const on = (u: number, v: number) => (u - w.a[0]) * w.way[0] + (v - w.a[1]) * w.way[1];
     const holes = front
       ? [
           ...doors.flatMap(([u, half, high]) => {
@@ -437,7 +457,7 @@ const entrance = (d, detail) => {
         for (const [wide, out, tone] of [
           [0.3, 0.2, TRIM],
           [0.56, 0.1, STONE],
-        ])
+        ] as [number, number, number[]][])
           hood(
             d,
             w,
@@ -475,7 +495,7 @@ const entrance = (d, detail) => {
       [1.75, -3, 6.7, FOOT],
       [1.5, 6.7, 12.6, STONE],
       [1.15, 12.6, 15.4, STONE],
-    ]) {
+    ] as [number, number, number, number[]][]) {
       const b = box([u - half, v - half, u + half, v + half]);
       for (const w of sidesOf(b)) {
         d.plate(w, 0, w.long, z0, z1, 0, "masonry:0", tone);
@@ -497,9 +517,9 @@ const entrance = (d, detail) => {
           );
     }
 };
-const within = (d, detail) => {
-  const own = (x, y) => [0.3 - x, 27 - y],
-    lay = (x0, y0, x1, y1, z0, z1, along) => {
+const within = (d: Draw, detail: boolean) => {
+  const own = (x: number, y: number): Point => [0.3 - x, 27 - y],
+    lay = (x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, along: boolean) => {
       const p = [own(x0, y0), own(x1, y0), own(x1, y1), own(x0, y1)],
         up = along ? [z0, z1, z1, z0] : [z0, z0, z1, z1];
       for (const [low, n] of [
@@ -516,6 +536,7 @@ const within = (d, detail) => {
   const back = side(own(7.3, 15.95), own(-7.3, 15.95)),
     other = { ...back, a: back.b, b: back.a, way: back.way.map((v) => -v), n: back.n.map((v) => -v) };
   const face = [back, other].find((w) => w.n[1] > 0);
+  if (!face) throw new Error("no front");
   d.plate(face, 0, face.long, 13, 27, 0.02, LIT, WALL);
   d.plate(face, face.long / 2 - 3.1, face.long / 2 + 3.1, 12.9, 21.6, 0.06, "pane:1", TRIM, true);
   for (const e of [-1, 1]) {
@@ -545,7 +566,7 @@ const within = (d, detail) => {
   lay(-7.2, 12.6, 7.2, 15.9, 11.6 + FLOOR, 11.6 + FLOOR, true);
   lay(-7.2, 12.6, 7.2, 15.9, 17.4 + FLOOR, 17.4 + FLOOR, true);
 };
-const lantern = (d, detail) => {
+const lantern = (d: Draw, detail: boolean) => {
   const { ring, from, to, roof } = place.lantern,
     own = ringOf(ring),
     high = to - from;
@@ -567,6 +588,7 @@ const lantern = (d, detail) => {
         [0, high, w.long, high],
       ],
       3,
+      undefined,
     );
     const fins = detail ? 8 : 4,
       rows = detail ? 9 : 4;
@@ -616,8 +638,9 @@ const lantern = (d, detail) => {
   );
   within(d, detail);
 };
-export const nature = (s, _x, _y, detail) => {
+export const nature = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
   const d = { ...pen(s, FRAME), s };
   for (const part of [wings, arms, rotunda, porches, entrance]) part(d, detail);
 };
-export const queens = (s, _x, _y, detail) => lantern({ ...pen(s, FRAME), s }, detail);
+export const queens = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) =>
+  lantern({ ...pen(s, FRAME), s }, detail);

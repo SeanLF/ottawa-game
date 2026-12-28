@@ -1,3 +1,4 @@
+import { chance } from "../../core/chance.ts";
 import { Mesh, KIT, inFrame } from "./mesh.ts";
 import type { Spot, Point } from "./mesh.ts";
 import type { Colour } from "./slots.ts";
@@ -16,10 +17,7 @@ const POST = { half: 0.16, out: 0.09 };
 const BEAM = 0.32;
 export const STUD = 0.08;
 const BOARD = 0.17;
-const luck = (seed: number) => {
-  const v = Math.sin(seed * 12.9898 + 4.137) * 43758.5453;
-  return v - Math.floor(v);
-};
+const luck = (seed: number) => chance(seed, 0, 0, 4.137);
 const worn = (seed: number): Colour => shaded(WHITE, 0.8 + 0.2 * luck(seed));
 function boarding(mesh: Mesh, [from, to]: Spot, [low, high]: Spot, back: number, seed: number) {
   const count = Math.max(1, Math.round((to - from) / BOARD));
@@ -44,7 +42,7 @@ function around(mesh: Mesh) {
   boarding(mesh, [-half, half], [0, sill], 0.012, 40);
   boarding(mesh, [-half, half], [head, HIGH], 0.012, 50);
 }
-function patch(at: number, low: number, high: number, count: number) {
+function mend(at: number, low: number, high: number, count: number) {
   return drawn((mesh) => {
     for (let k = 0; k < count; k++) {
       const u: Spot = [at + k * BOARD + 0.006, at + (k + 1) * BOARD - 0.006];
@@ -263,9 +261,9 @@ function tub(mesh: Mesh) {
 export const TIMBER_PIECES = {
   band: drawn(band),
   around: drawn(around),
-  patch_0: patch(-1.5, 0.35, 2.2, 3),
-  patch_1: patch(0.95, 0.9, 2.95, 4),
-  patch_2: patch(-1.55, 1.3, 2.9, 2),
+  patch_0: mend(-1.5, 0.35, 2.2, 3),
+  patch_1: mend(0.95, 0.9, 2.95, 4),
+  patch_2: mend(-1.55, 1.3, 2.9, 2),
   reveal: drawn(reveal),
   post: drawn(post),
   stud: drawn(stud),

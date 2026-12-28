@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
-import { dark, dress, figure } from "../player/figure";
+import { dark, figure } from "../player/figure";
 import { strain, type Wheels } from "../player/move.ts";
 import type { About } from "./board";
 import { nodded } from "./knock.ts";
@@ -113,18 +113,11 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
     } = await get(),
     floor = { value: 0 },
     me = await figure(id, bones, frames, floor, poses, false, true, false, "ride"),
-    more = { uFloor: floor },
     all = new THREE.Group(),
     body = new THREE.Group(),
     spun = new THREE.Group(),
     under = new THREE.Group();
-  const lit = () =>
-      dress(
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }),
-        false,
-        more,
-        false,
-      ),
+  const lit = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }),
     round = wheel(),
     base = frame();
   for (const [g, into] of [
@@ -132,7 +125,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
     [base, body],
   ] as const) {
     const solid = new THREE.Mesh(g, lit()),
-      shade = new THREE.Mesh(g, dress(dark(), true, more, false));
+      shade = new THREE.Mesh(g, dark(floor));
     solid.receiveShadow = shade.receiveShadow = true;
     into.add(solid, shade);
   }

@@ -1,6 +1,20 @@
 import * as THREE from "three";
-import { patch } from "../../core/core";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  faceDirection,
+  float,
+  mx_noise_float,
+  normalGeometry,
+  positionGeometry,
+  texture,
+  varying,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { unpack } from "../../packed/packed";
+import { now } from "../../draw/blocks/now.ts";
+import { Surface } from "../../draw/blocks/surface.ts";
 import table from "./crews.json";
 import { CLOTH, cornerOf, FACE, sheetOf } from "./face";
 
@@ -11,6 +25,9 @@ const MOST = 12,
   CELL = 0.43,
   COUNTER = { left: -5.76, right: 2.44, top: 1.06, out: 1.965 },
   HINGE = FACE.wide / 2 - FACE.wing;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 const front = (): THREE.BufferGeometry => {
   const at: number[] = [],
     up: number[] = [],
@@ -99,19 +116,55 @@ export const cloths = async (scene: THREE.Object3D) => {
     { wide, tall } = sheetOf(table.crews.length),
     corner = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2),
     shape = front().setAttribute("corner", corner);
-  const stuff = patch(
-      new THREE.MeshStandardMaterial({ map: sheet, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.82 }),
-      "rib cloths",
-      "attribute vec3 face; attribute vec2 corner; varying vec2 vFace;",
-      `vFace = face.xy; vMapUv = (corner + face.xy * ${FACE.dots.toFixed(1)}) / vec2(${wide.toFixed(1)}, ${tall.toFixed(1)});
-transformed.z += face.z * 0.022 * sin(position.x * 2.1 + uT * 1.3 + corner.x) * sin(position.y * 1.7 - uT * 0.9 + corner.y);`,
-      "varying vec2 vFace;",
-      {
-        map_fragment: `float foldR = noise2(vFace * vec2(1.1, 2.7) + 3.0) * 0.6 + noise2(vFace * vec2(3.7, 1.3)) * 0.4; diffuseColor.rgb *= 0.86 + 0.22 * foldR; if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42), 0.45) * 0.6;`,
-        emissivemap_fragment: `totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.76, 0.48) * uNight * (0.10 + 0.55 * exp(-1.1 * vFace.y) + 0.5 * exp(-1.0 * abs(${FACE.tall.toFixed(2)} - vFace.y)));`,
-      },
-    ),
-    mesh = Object.assign(new THREE.InstancedMesh(shape, stuff, MOST), {
+  const stuff = new Surface(
+    "rib cloths",
+    () => {
+      const face = attribute<"vec3">("face", "vec3"),
+        cornerAt = attribute<"vec2">("corner", "vec2"),
+        faceV = varying(face.xy) as unknown as V2,
+        uv = varying(
+          vec2(cornerAt.x.add(face.x.mul(FACE.dots)).div(wide), cornerAt.y.add(face.y.mul(FACE.dots)).div(tall)),
+        ) as unknown as V2,
+        seen = texture(sheet, uv) as unknown as V4,
+        foldR = mx_noise_float(vec2(faceV.x.mul(1.1).add(3), faceV.y.mul(2.7).add(3)))
+          .mul(0.5)
+          .add(0.5)
+          .mul(0.6)
+          .add(
+            mx_noise_float(vec2(faceV.x.mul(3.7), faceV.y.mul(1.3)))
+              .mul(0.5)
+              .add(0.5)
+              .mul(0.4),
+          ),
+        tinted = seen.rgb.mul(float(0.86).add(foldR.mul(0.22))) as unknown as V3,
+        back = faceDirection.lessThan(0),
+        base = back.select(tinted.mul(0.33).add(0.1134), tinted) as unknown as V3,
+        lamp = float(0.1)
+          .add(faceV.y.mul(-1.1).exp().mul(0.55))
+          .add(faceV.y.sub(FACE.tall).abs().mul(-1).exp().mul(0.5)),
+        x = positionGeometry.x,
+        y = positionGeometry.y,
+        sway = face.z
+          .mul(0.022)
+          .mul(x.mul(2.1).add(now.time.mul(1.3)).add(cornerAt.x).sin())
+          .mul(y.mul(1.7).sub(now.time.mul(0.9)).add(cornerAt.y).sin());
+      return {
+        look: "cloth",
+        pixel: base,
+        hole: seen.a,
+        glow: base
+          .mul(vec3(1, 0.76, 0.48))
+          .mul(now.night)
+          .mul(lamp) as unknown as V3,
+        shape: () => ({
+          at: vec3(x, y, positionGeometry.z.add(sway)) as unknown as V3,
+          up: normalGeometry as unknown as V3,
+        }),
+      };
+    },
+    THREE.DoubleSide,
+  );
+  const mesh = Object.assign(new THREE.InstancedMesh(shape, stuff, MOST), {
       name: "rib cloths",
       castShadow: true,
       receiveShadow: true,

@@ -1,24 +1,23 @@
-// @ts-nocheck
 import { inside } from "./shape.ts";
-import { frameOf, pen } from "./classic.ts";
+import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
 import { standing } from "./standing.ts";
 import { letters } from "./extras.ts";
 import { word } from "./word.ts";
-const WEST = [
+const WEST: Point[] = [
   [-335.9, 359.7, 82.1],
   [-324.1, 369.7, 84.4],
   [-316.8, 378.4, 86.4],
   [-306.8, 387, 86.5],
 ];
-const EAST = [
+const EAST: Point[] = [
   [-296.8, 393.4, 86.3],
   [-292.3, 384.3, 84.5],
   [-285.9, 373.4, 83.4],
   [-277.3, 356.5, 82.5],
 ];
-export const floor = (x, y) =>
+export const floor = (x: number, y: number) =>
   y < 364 ? 82.5 - (Math.max(0, y - 348) * 0.5) / 16 : Math.max(81.15, 82 - ((y - 364) * 0.85) / 6);
-const rect = (a, b, half) => {
+const rect = (a: Point, b: Point, half: number): Point[] => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n = [((b[1] - a[1]) / l) * half, ((a[0] - b[0]) / l) * half];
   return [
@@ -32,15 +31,19 @@ const arc = Array.from({ length: 17 }, (_, k) => {
   const t = (k / 16) * Math.PI;
   return [-305 + 2 * Math.cos(t), 389.7 + 2 * Math.sin(t), 86.5];
 });
-const JOIN = [WEST.at(-1), ...arc.slice().reverse(), EAST[0]];
-const lines = [WEST, JOIN, EAST];
+const JOIN: Point[] = [WEST[WEST.length - 1], ...arc.slice().reverse(), EAST[0]];
+const lines: Point[][] = [WEST, JOIN, EAST];
 export const WALLS = lines.flatMap((line) => line.slice(1).map((b, k) => rect(line[k], b, 0.85)));
 const A = WEST[2],
   B = WEST[3],
   L = Math.hypot(B[0] - A[0], B[1] - A[1]),
   way = [(B[0] - A[0]) / L, (B[1] - A[1]) / L],
   normal = [way[1], -way[0]];
-const at = (u, out, z) => [A[0] + way[0] * u + normal[0] * out, A[1] + way[1] * u + normal[1] * out, z];
+const at = (u: number, out: number, z: number): Point => [
+  A[0] + way[0] * u + normal[0] * out,
+  A[1] + way[1] * u + normal[1] * out,
+  z,
+];
 export const DOORS = [
   { position: at(3.2, 0.9, 81), facing: (Math.atan2(normal[1], normal[0]) * 180) / Math.PI, width: 4.4, floor: 81 },
   { position: at(9.1, 0.9, 81), facing: (Math.atan2(normal[1], normal[0]) * 180) / Math.PI, width: 3.1, floor: 81 },
@@ -70,7 +73,7 @@ export const FREE = Array.from({ length: 17 }, (_, i) =>
 )
   .flat()
   .filter(([x, y]) => inside(court, x, y));
-export const welcome = (s, x, y, fine) => {
+export const welcome = (s: Sheet, x: number, y: number, fine: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     stone = [0.46, 0.44, 0.37],
     trim = [0.59, 0.57, 0.5],
@@ -94,7 +97,7 @@ export const welcome = (s, x, y, fine) => {
         );
       s.bar([a[0], a[1], a[2]], [b[0], b[1], b[2]], 2.1, "granite", [0, 0, 1], 0.28, trim);
     });
-  const openings = [
+  const openings: [number, number][] = [
     [1, 5.4],
     [7.55, 10.65],
   ];
@@ -119,7 +122,8 @@ export const welcome = (s, x, y, fine) => {
     for (let k = 0; k < count; k++) {
       const p = u + ((v - u) * k) / count,
         q = u + ((v - u) * (k + 1)) / count,
-        head = (t) => 83.55 + 0.65 * Math.sqrt(Math.max(0, 1 - ((t - (u + v) / 2) / ((v - u) / 2)) ** 2));
+        head = (t: number): number =>
+          83.55 + 0.65 * Math.sqrt(Math.max(0, 1 - ((t - (u + v) / 2) / ((v - u) / 2)) ** 2));
       standing(
         d,
         at(p, 0, 0),
@@ -166,7 +170,7 @@ export const welcome = (s, x, y, fine) => {
     for (const [edge, sign] of [
       [u, 1],
       [v, -1],
-    ])
+    ] as [number, number][])
       d.face(
         [at(edge, 0.89, 81), at(edge, -1.8, 81), at(edge, -1.8, 84.5), at(edge, 0.89, 84.5)],
         [way[0] * sign, way[1] * sign, 0],
@@ -225,7 +229,7 @@ export const welcome = (s, x, y, fine) => {
     for (const [text, z] of [
       ["Visitor Welcome Centre", 85.6],
       ["Centre d'accueil des visiteurs", 85.22],
-    ])
+    ] as [string, number][])
       letters(
         s,
         { at: at(6.4, 1, 0).slice(0, 2), face: DOORS[0].facing, from: z, out: 0.025, look: "bronze", tone: bronze },

@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { Quaternion, Vector3 } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
@@ -52,15 +53,11 @@ export const phoneIn = (k: number): Hold => ({
   palm: v(0.08, 0.66, -0.75),
 });
 export const chosen = (place: Place, seed: number, people: number): { who: number; pose: number; phase: number } => {
-  const own = Math.abs(Math.floor(seed)),
-    toss = (k: number) => {
-      const n = Math.sin(own * 12.9898 + k * 78.233) * 43758.5453;
-      return n - Math.floor(n);
-    };
+  const own = Math.abs(Math.floor(seed));
   return {
     who: (own * 7 + 3) % people,
-    pose: Math.floor(toss(1) * PLACES[place]),
-    phase: Math.floor(toss(2) * 16) / 16,
+    pose: Math.floor(chance(own, 1) * PLACES[place]),
+    phase: Math.floor(chance(own, 2) * 16) / 16,
   };
 };
 export const sitter = (body: Body, seat = SEAT, sinks = 0) => {

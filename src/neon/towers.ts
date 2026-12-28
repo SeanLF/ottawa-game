@@ -1,31 +1,45 @@
-// @ts-nocheck
+import { chance } from "../core/chance.ts";
 import { writeFileSync } from "node:fs";
 import look from "./look.json" with { type: "json" };
 import plan from "./skyline.json" with { type: "json" };
 import looks from "../parts/looks.json" with { type: "json" };
-import { chance, mayGlow, zonesOf } from "./rules.ts";
+import { mayGlow, type Zone, zonesOf } from "./rules.ts";
 
+interface Mark extends Zone {
+  name: string;
+  mx: number;
+  my: number;
+  own?: string[];
+}
+interface Best {
+  area: number;
+  i: number;
+  j: number;
+  w: number;
+  h: number;
+}
 const [server = "http://127.0.0.1:8318", page = "http://127.0.0.1:8317"] = process.argv.slice(2),
   CELL = 128,
   GRID = 2;
-const get = async (path) => {
+const get = async <T>(path: string): Promise<T> => {
   const r = await fetch(path);
   if (!r.ok) throw new Error(`${path} ${r.status}`);
-  return r.json();
+  return (await r.json()) as T;
 };
-const floats = (s) => {
+const floats = (s: string): Float32Array => {
   const b = Buffer.from(s, "base64");
   return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
-const marks = [
-    ...(await get(`${page}/models/index.json`)),
-    ...(await get(`${page}/models/kit/parts-${looks.version}.json`)),
+const marks: Mark[] = [
+    ...(await get<Mark[]>(`${page}/models/index.json`)),
+    ...(await get<Mark[]>(`${page}/models/kit/parts-${looks.version}.json`)),
   ],
   models = new Set(marks.flatMap((m) => m.own ?? []));
 const quiet = zonesOf(marks, look.quiet.names),
   plain = zonesOf(marks, plan.low.names);
-const free = (x, y) => mayGlow(quiet, look.quiet.metres + 15, x, y) && mayGlow(plain, plan.low.metres, x, y);
-const push = (x, y) =>
+const free = (x: number, y: number): boolean =>
+  mayGlow(quiet, look.quiet.metres + 15, x, y) && mayGlow(plain, plan.low.metres, x, y);
+const push = (x: number, y: number): number =>
   Math.max(
     ...plan.districts.map(({ x: a, y: b, along = 0, long = 0, r, high }) => {
       const u = (x - a) * Math.cos(along) + (y - b) * Math.sin(along),
@@ -33,33 +47,33 @@ const push = (x, y) =>
       return high * Math.max(0, 1 - (Math.hypot(Math.max(0, Math.abs(u) - long / 2), v) / r) ** 1.6);
     }),
   );
-const wanted = [];
+const wanted: [number, number][] = [];
 for (let i = -16; i < 12; i += 1)
   for (let j = -9; j < 12; j += 1) if (push((i + 0.5) * CELL, (j + 0.5) * CELL) > 90) wanted.push([i, j]);
-const houses = new Map();
-const read = async ([i, j]) => {
-  const d = await get(`${server}/tile/${i}/${j}`),
+const houses = new Map<string, number[][]>();
+const read = async ([i, j]: [number, number]): Promise<void> => {
+  const d = await get<{ walls: string; own: string[] }>(`${server}/tile/${i}/${j}`),
     walls = floats(d.walls);
   for (let k = 0; k < walls.length; k += 8) {
     const id = d.own[walls[k + 7]];
     if (!houses.has(id)) houses.set(id, []);
-    houses.get(id).push([...walls.subarray(k, k + 7)]);
+    houses.get(id)!.push([...walls.subarray(k, k + 7)]);
   }
 };
 const queue = [...wanted];
 await Promise.all(
   [0, 1, 2].map(async () => {
     while (queue.length) {
-      const next = queue.shift();
+      const next = queue.shift()!;
       await read(next).catch((e) => {
         console.warn("no block", next, String(e));
       });
     }
   }),
 );
-const largest = (rows, wide) => {
-  let best = { area: 0 };
-  const up = new Array(wide).fill(0);
+const largest = (rows: boolean[][], wide: number): Best => {
+  let best: Best = { area: 0, i: 0, j: 0, w: 0, h: 0 };
+  const up: number[] = new Array(wide).fill(0);
   rows.forEach((row, j) => {
     row.forEach((on, i) => {
       up[i] = on ? up[i] + 1 : 0;
@@ -133,14 +147,14 @@ const candidates = [...houses]
     ];
   })
   .sort((a, b) => b.worth - a.worth);
-const chosen = [];
+const chosen: (typeof candidates)[number][] = [];
 for (const t of candidates)
   if (
     chosen.length < plan.many &&
     chosen.every((o) => Math.hypot(o.x - t.x, o.y - t.y) > plan.apart + (Math.max(t.w, t.d) + Math.max(o.w, o.d)) / 4)
   )
     chosen.push(t);
-const round = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
+const round = (v: number, n = 1): number => Math.round(v * 10 ** n) / 10 ** n;
 const rows = chosen.map((t) => {
   const slim = Math.min(t.w, t.d),
     high = Math.min(

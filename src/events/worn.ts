@@ -1,47 +1,59 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import { attribute, float, varying, vec2, vec3 } from "three/tsl";
 import type { Company } from "../people/bodies";
-import { onChip, patch } from "../core/core";
-import { LEAFED } from "../people/clothes";
+import { onChip } from "../core/core";
+import { leafAt } from "../people/cloth-stitch.ts";
 import { sendRows } from "../draw/rows";
+import { Surface } from "../draw/blocks/surface.ts";
 import { WORN } from "./mass/look.ts";
 import { BACK, cap, cape, foam, HEAD, headOf, type Shape, sizeOf } from "./mass/shapes.ts";
 
 const MOST = 110;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const RED1 = vec3(0.56, 0.008, 0.014),
+  WHITE1 = vec3(0.84, 0.83, 0.8);
+const leaf = (at: V2): Node<"bool"> => leafAt(at);
 export const worn = async (scene: THREE.Object3D, folk: Company) => {
-  const cloth = ({ at, up, rest, index }: Shape, name: string, colour: string): THREE.InstancedMesh => {
+  const cloth = (shape: Shape, name: string, colour: (rest: V2) => V3): THREE.InstancedMesh => {
     const geometry = new THREE.BufferGeometry()
-      .setAttribute("position", new THREE.Float32BufferAttribute(at.flat(), 3))
-      .setAttribute("normal", new THREE.Float32BufferAttribute(up.flat(), 3))
-      .setAttribute("rest", new THREE.Float32BufferAttribute(rest.flat(), 2))
-      .setIndex(index);
-    const paint = patch(
-        new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide }),
-        `worn ${name}`,
-        "attribute vec2 rest; varying vec2 vRest;",
-        "vRest = rest;",
-        `varying vec2 vRest; ${LEAFED}\nconst vec3 RED1 = vec3(0.56, 0.008, 0.014), WHITE1 = vec3(0.84, 0.83, 0.80);`,
-        { color_fragment: colour },
+      .setAttribute("position", new THREE.Float32BufferAttribute(shape.at.flat(), 3))
+      .setAttribute("normal", new THREE.Float32BufferAttribute(shape.up.flat(), 3))
+      .setAttribute("rest", new THREE.Float32BufferAttribute(shape.rest.flat(), 2))
+      .setIndex(shape.index);
+    const paint = new Surface(
+        name,
+        () => {
+          const rest = varying(attribute<"vec2">("rest", "vec2")) as unknown as V2;
+          return { look: "cloth", pixel: colour(rest) };
+        },
+        THREE.DoubleSide,
       ),
       mesh = new THREE.InstancedMesh(geometry, paint, MOST);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     return Object.assign(mesh, { count: 0, visible: false, frustumCulled: false, receiveShadow: true, name });
   };
-  const leaf = "leafAt(vec2(vRest.x * 330.0, 11.5 - (vRest.y - 0.052) * 330.0))",
+  const capLeaf = (rest: V2): Node<"bool"> =>
+      leaf(vec2(rest.x.mul(330), float(11.5).sub(rest.y.sub(0.052).mul(330))) as unknown as V2),
+    capeLeaf = (rest: V2): Node<"bool"> =>
+      leaf(vec2(rest.x.sub(0.5).mul(27), float(11.5).sub(rest.y.sub(0.5).mul(37))) as unknown as V2),
     caps = [
-      cloth(cap(16), "red cap", `diffuseColor.rgb = ${leaf} ? WHITE1 : vec3(0.50, 0.010, 0.016);`),
-      cloth(cap(16), "white cap", `diffuseColor.rgb = ${leaf} ? RED1 : WHITE1;`),
+      cloth(cap(16), "worn red cap", (rest) => capLeaf(rest).select(WHITE1, vec3(0.5, 0.01, 0.016)) as unknown as V3),
+      cloth(cap(16), "worn white cap", (rest) => capLeaf(rest).select(RED1, WHITE1) as unknown as V3),
     ];
   const all = {
     caps,
     foam: cloth(
       foam(14),
-      "foam hat",
-      "diffuseColor.rgb = vRest.y > 0.0 && fract(vRest.y * 2.5) > 0.5 ? WHITE1 : RED1;",
+      "worn foam hat",
+      (rest) =>
+        rest.y.greaterThan(0).and(rest.y.mul(2.5).fract().greaterThan(0.5)).select(WHITE1, RED1) as unknown as V3,
     ),
     cape: cloth(
       cape(8, 8),
-      "flag over the shoulders",
-      "diffuseColor.rgb = abs(vRest.x - 0.5) > 0.36 || leafAt(vec2((vRest.x - 0.5) * 27.0, 11.5 - (vRest.y - 0.5) * 37.0)) ? RED1 : WHITE1;",
+      "worn flag over the shoulders",
+      (rest) => rest.x.sub(0.5).abs().greaterThan(0.36).or(capeLeaf(rest)).select(RED1, WHITE1) as unknown as V3,
     ),
   };
   const list = [...caps, all.foam, all.cape],

@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import {
   attribute,
   cameraPosition,
@@ -30,7 +31,7 @@ type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const ALL: readonly Shade[] = [...brickTones, ...paleTones];
-const hash = (v: F): F => v.mul(12.9898).add(78.233).sin().mul(43758.5453).fract() as unknown as F;
+const hash = (v: F): F => sineNode(v.mul(12.9898).add(78.233));
 const is = (a: F, k: number): F => step(a.sub(k).abs(), 0.5) as unknown as F;
 const box = (v: F, lo: number, hi: number, soft: F): F =>
   smoothstep(float(lo).sub(soft), float(lo).add(soft), v).mul(
@@ -63,7 +64,7 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     win = box(u.fract(), 0.28, 0.72, su).mul(box(v.fract(), 0.37, 0.74, sv)),
     detail = smoothstep(0.12, 0.35, su.max(sv)).oneMinus(),
     cell = vec2(u.floor(), v.floor()),
-    pick = cell.dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7)).sin().mul(43758.5453).fract(),
+    pick = sineNode(cell.dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7))),
     lit = step(0.62, pick),
     high = smoothstep(22, 34, walls.y),
     wall = mix(
@@ -87,7 +88,7 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     ),
     warm = vec3(1, 0.72, 0.38),
     night = now.night.mul(0.9),
-    lamp = far.floor().dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7)).sin().mul(43758.5453).fract(),
+    lamp = sineNode(far.floor().dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7))),
     bright = mix(dot.mul(step(0.86, lamp)).mul(0.5), win.mul(lit), detail).mul(roof.oneMinus()),
     glow = warm.mul(night).mul(bright) as V3;
   return {

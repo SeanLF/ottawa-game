@@ -1,3 +1,4 @@
+import { chance, grainNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -17,11 +18,10 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox, join } from "../draw/shape.ts";
 import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { barrier } from "../furniture/fences";
-import { roll } from "../houses/learn";
 import type { Post } from "../core/room";
 import { world } from "../core/world";
 import type { Shape, Thing } from "./yards";
@@ -64,7 +64,7 @@ const made = (g: THREE.BufferGeometry, tone: Tone, how = PLAIN): THREE.BufferGeo
   return whole.setAttribute("made", new THREE.BufferAttribute(new Float32Array(n).fill(how), 1));
 };
 const box = ([w, h, d]: Tone, [x, y, z]: Tone, tone: Tone, how = PLAIN): THREE.BufferGeometry =>
-  made(new THREE.BoxGeometry(w, h, d).translate(x, y, z), tone, how);
+  made(shapeBox([w, h, d], { at: [x, y, z] }), tone, how);
 const turned = (
   line: readonly (readonly [r: number, y: number])[],
   sides: number,
@@ -108,26 +108,27 @@ const pole = (y: number, z: number, r: number, tilt: number, tone: Tone): THREE.
 const stack = (): THREE.BufferGeometry => {
   const g = new THREE.BoxGeometry(1, 1, 1, 5, 1, 1).translate(0, 0.5, 0),
     p = g.attributes.position;
-  for (let k = 0; k < p.count; k += 1) if (p.getY(k) > 0.9) p.setY(k, 0.9 + 0.12 * roll(Math.round(p.getX(k) * 5), 3));
+  for (let k = 0; k < p.count; k += 1)
+    if (p.getY(k) > 0.9) p.setY(k, 0.9 + 0.12 * chance(Math.round(p.getX(k) * 5), 3));
   g.computeVertexNormals();
   return made(g, PLAINLY, ENDS);
 };
 const shapes: Record<Shape, () => THREE.BufferGeometry> = {
   boards: () =>
-    mergeGeometries([
+    join([
       box([1, 0.98, 0.026], [0, 0.51, 0], PLAINLY, UPRIGHT),
       box([1, 0.055, 0.05], [0, 0.22, -0.04], WORN),
       box([1, 0.055, 0.05], [0, 0.8, -0.04], WORN),
       box([0.045, 0.94, 0.1], [-0.5, 0.47, -0.07], WORN),
     ]),
   pickets: () =>
-    mergeGeometries([
+    join([
       ...Array.from({ length: 13 }, (_, k) => picket((k + 0.5) / 13 - 0.5)),
       ...[0.26, 0.76].map((y) => box([1, 0.07, 0.035], [0, y, 0], WORN)),
       box([0.042, 0.98, 0.1], [-0.5, 0.49, -0.02], WORN),
     ]),
   rails: () =>
-    mergeGeometries(
+    join(
       [
         [0.1, 0.03, 0.056, 0.02],
         [0.31, -0.03, 0.05, -0.025],
@@ -138,13 +139,13 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
     ),
   wood: stack,
   bed: () =>
-    mergeGeometries([
+    join([
       box([1, 0.14, 0.6], [0, 0.04, 0], [0.115, 0.082, 0.055], HAY),
       ...Array.from({ length: 7 }, (_, k) =>
         made(
           new THREE.SphereGeometry(1, 5, 2, k, Math.PI * 2, 0, Math.PI / 2)
-            .scale(0.052, 0.2 + 0.07 * roll(k, 2), 0.2)
-            .translate((k + 0.5) / 7 - 0.5, 0.08, 0.06 * (roll(k, 5) - 0.5)),
+            .scale(0.052, 0.2 + 0.07 * chance(k, 2), 0.2)
+            .translate((k + 0.5) / 7 - 0.5, 0.08, 0.06 * (chance(k, 5) - 0.5)),
           k % 3 === 1 ? [0.14, 0.2, 0.055] : [0.085, 0.15, 0.06],
           HAY,
         ),
@@ -152,7 +153,7 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
     ]),
   path: () => box([1, 0.07, 1], [0, 0.02, 0], PLAINLY, ACROSS),
   barrel: () =>
-    mergeGeometries([
+    join([
       turned(
         [
           [0.42, 0],
@@ -188,7 +189,7 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
       HAY,
     ),
   stump: () =>
-    mergeGeometries([
+    join([
       turned(
         [
           [0.62, 0],
@@ -238,8 +239,8 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
       l = Math.hypot(ex, ey),
       at = lists.get(shape) ?? [],
       hue = hues.get(shape) ?? [],
-      [r, g, blue] = TONES[shape](roll(seed, 61)),
-      own = 0.93 + 0.14 * roll(mx, my);
+      [r, g, blue] = TONES[shape](chance(seed, 61)),
+      own = 0.93 + 0.14 * chance(mx, my);
     at.push(
       ex,
       zb - za,
@@ -286,10 +287,7 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-const hash = (p: V2): F =>
-    sin(p.x.mul(127.1).add(p.y.mul(311.7)))
-      .mul(43758.5453)
-      .fract() as unknown as F,
+const hash = (p: V2): F => grainNode(p),
   noise = (p: V2): F => (mx_noise_float(p) as unknown as F).mul(0.5).add(0.5);
 const endTone = (q: V2, ownX: F, face: V3): V3 => {
   const nearY = smoothstep(0.25, 0.8, fwidth(q.x).max(fwidth(q.y))).oneMinus(),

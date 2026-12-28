@@ -1,10 +1,22 @@
-// @ts-nocheck
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { lathe } from "./old.ts";
 import { word } from "./word.ts";
+import type { sheet } from "./sheet.ts";
 
-const west = (ring) => ring.map(([x, y]) => [x - 0.5, y]),
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Side = ReturnType<typeof sidesOf>[number];
+interface Body {
+  ring: Point[];
+  top: number;
+  look: string;
+  tone: number[];
+  rows: [number, number][];
+  crown?: number[];
+}
+
+const west = (ring: Point[]): Point[] => ring.map(([x, y]): Point => [x - 0.5, y]),
   FOOT = 44,
   FRAME = [0.05, 0.055, 0.06];
 const RED = [0.36, 0.105, 0.06],
@@ -33,7 +45,7 @@ const OLD = west([
   [-953.26, 795.64],
   [-1007, 802.45],
 ]);
-const BODIES = [
+const BODY_ROWS: Body[] = [
   {
     ring: [
       [-1083.97, 670.2],
@@ -166,7 +178,8 @@ const BODIES = [
     tone: BUFF,
     rows: [[48.2, 4.2]],
   },
-].map((b) => ({ ...b, ring: west(b.ring) }));
+];
+const BODIES = BODY_ROWS.map((b): Body => ({ ...b, ring: west(b.ring) }));
 const PLANTS = [
   [-1032, 760, 4, 8],
   [-1017, 744, 4, 6],
@@ -191,27 +204,27 @@ export const VAPOUR = [
   [-934, 772, 67.3, 0.8],
   [-908.4, 793.2, 100, 0.8],
 ];
-export const mill = (s, _x, _y, detail) => {
+export const mill = (s: Sheet, _x: number, _y: number, detail: boolean): void => {
   const d = pen(s, frameOf(0, [0, 0])),
     sides = detail ? 28 : 12;
-  const box = ([x, y, z], [a, b, high], look, tone, turn = 7.4) => {
+  const box = ([x, y, z]: Point, [a, b, high]: Point, look: string, tone: number[], turn = 7.4): void => {
     const f = frameOf(turn, [x, y]),
       ring = [
         [-a, -b],
         [a, -b],
         [a, b],
         [-a, b],
-      ].map((p) => f.place(p).slice(0, 2));
+      ].map((p): Point => f.place(p).slice(0, 2));
     sidesOf(ring).forEach((w) => d.plate(w, 0, w.long, z, z + high, 0, look, tone));
     d.lid(ring, z + high, "flat", ROOF);
   };
-  const window = (w, u, z, wide, high) =>
+  const window = (w: Side, u: number, z: number, wide: number, high: number): void =>
     d.plate(w, u - wide / 2, u + wide / 2, z, z + high, 0.03, "pane:1", FRAME, true);
-  const row = (w, z, every, wide = 1.5, high = 1.6, from = 0, to = w.long) => {
+  const row = (w: Side, z: number, every: number, wide = 1.5, high = 1.6, from = 0, to = w.long): void => {
     const n = Math.floor((to - from - 1.6) / every);
     for (let k = 0; k < n; k += 1) window(w, (from + to) / 2 + (k - (n - 1) / 2) * every, z, wide, high);
   };
-  const parapet = (w, z, tone) =>
+  const parapet = (w: Side, z: number, tone: number[]): void =>
     d.block(w, 0, w.long, z - 0.02, z + 0.4, -0.35, 0.05, "plaster", tone, { top: true, sides: false, under: true });
   for (const { ring, top, look, tone, rows, crown } of BODIES) {
     sidesOf(ring).forEach((w) => {
@@ -259,8 +272,12 @@ export const mill = (s, _x, _y, detail) => {
   }
   d.block(front, 1.2, DOCK + 0.4, 57.4, 57.8, 0, 0.35, "plaster", SAND, { top: true, under: true });
   const face = (Math.atan2(front.n[1], front.n[0]) * 180) / Math.PI,
-    at = (u) => [front.a[0] + front.way[0] * u, front.a[1] + front.way[1] * u];
-  for (const [text, high, u, z] of [["Kruger", 2.3, 9.5, 59.9], ...(detail ? [["Produits", 0.95, 7.6, 58.3]] : [])])
+    at = (u: number): Point => [front.a[0] + front.way[0] * u, front.a[1] + front.way[1] * u],
+    labels: [string, number, number, number][] = [
+      ["Kruger", 2.3, 9.5, 59.9],
+      ["Produits", 0.95, 7.6, 58.3],
+    ];
+  for (const [text, high, u, z] of detail ? labels : labels.slice(0, 1))
     letters(
       s,
       { at: at(u), face, from: z, out: 0.12, look: "plaster", tone: [0.8, 0.8, 0.78] },
@@ -365,7 +382,7 @@ const TOWER = [-887.4, 844.9],
   CREAM = [0.5, 0.435, 0.33],
   RUST = [0.2, 0.105, 0.065];
 const place = frameOf(EAST, TOWER).place,
-  spot = (u, v) =>
+  spot = (u: number, v: number): Point =>
     place([u, v])
       .slice(0, 2)
       .map((q) => +q.toFixed(2));
@@ -389,13 +406,13 @@ export const SULPHITE_WALLS = [
   ),
 ];
 export const SULPHITE_SMOKE = STACKS.map(({ at: [x, y], high }) => [x, y, GROUND + high, 0.7]);
-export const sulphite = (s, _x, _y, detail) => {
+export const sulphite = (s: Sheet, _x: number, _y: number, detail: boolean): void => {
   const d = pen(s, frameOf(0, [0, 0])),
     walls = sidesOf(HOUSE),
     top = GROUND + 7.6,
     sides = detail ? 24 : 10;
   const [south, east, north] = walls,
-    pane = (w, u, z, wide, high) => {
+    pane = (w: Side, u: number, z: number, wide: number, high: number): void => {
       d.plate(w, u - wide / 2, u + wide / 2, z, z + high, 0.03, "pane:1", [0.13, 0.09, 0.06], true);
       if (detail) {
         d.block(w, u - wide / 2 - 0.12, u + wide / 2 + 0.12, z - 0.18, z, 0, 0.1, "plaster", CREAM, { top: true });
@@ -427,22 +444,23 @@ export const sulphite = (s, _x, _y, detail) => {
   for (const u of [3, 7, 11]) pane(south, u, GROUND + 1.3, 1.3, 2.5);
   d.plate(north, 2.6, 3.9, GROUND - 0.2, GROUND + 3, 0.04, "boards", [0.1, 0.065, 0.04]);
   const face = (Math.atan2(north.n[1], north.n[0]) * 180) / Math.PI,
-    at = (u) => [north.a[0] + north.way[0] * u, north.a[1] + north.way[1] * u];
-  for (const [text, high, u, up] of [
-    ["THE", 0.42, 7.1, 6.35],
-    ["E.B.EDDY Co.", 0.92, 7.1, 5.1],
-    ["LIMITED", 0.26, 4.5, 4.66],
-    ["SULPHITE DEPT.", 0.62, 7.1, 3.8],
-    ["1909", 0.36, 7.1, 3.25],
-  ].slice(0, detail ? 5 : 2))
+    at = (u: number): Point => [north.a[0] + north.way[0] * u, north.a[1] + north.way[1] * u],
+    labels: [string, number, number, number][] = [
+      ["THE", 0.42, 7.1, 6.35],
+      ["E.B.EDDY Co.", 0.92, 7.1, 5.1],
+      ["LIMITED", 0.26, 4.5, 4.66],
+      ["SULPHITE DEPT.", 0.62, 7.1, 3.8],
+      ["1909", 0.36, 7.1, 3.25],
+    ];
+  for (const [text, high, u, up] of labels.slice(0, detail ? 5 : 2))
     letters(
       s,
       { at: at(u), face, from: GROUND + up, out: 0.02, look: "plaster", tone: [0.035, 0.03, 0.03] },
       word(text, high),
       false,
     );
-  const roof = (u, v) => spot(u, v),
-    pot = (u, v, r, high, tone = RUST) =>
+  const roof = (u: number, v: number): Point => spot(u, v),
+    pot = (u: number, v: number, r: number, high: number, tone: number[] = RUST): void =>
       lathe(
         s,
         roof(u, v),
@@ -469,7 +487,7 @@ export const sulphite = (s, _x, _y, detail) => {
   const [g0, g1] = [spot(21.4, 5), spot(27.4, 9.4)],
     dir = Math.atan2(g1[1] - g0[1], g1[0] - g0[0]),
     side = [-Math.sin(dir), Math.cos(dir)],
-    wing = (p, e, z) => [p[0] + side[0] * e, p[1] + side[1] * e, z],
+    wing = (p: Point, e: number, z: number): Point => [p[0] + side[0] * e, p[1] + side[1] * e, z],
     z0 = GROUND + 5.6,
     z1 = GROUND + 2.6;
   for (const e of [-1, 1])

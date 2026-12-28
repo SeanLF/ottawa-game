@@ -1,9 +1,28 @@
-// @ts-nocheck
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { mason } from "./county.ts";
 import { letters } from "./extras.ts";
 import { hood, pierced, spot } from "./walls.ts";
 import { word } from "./word.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Side = ReturnType<typeof sidesOf>[number];
+interface Hole {
+  u0: number;
+  u1: number;
+  z0: number;
+  z1: number;
+  rise?: number;
+  tone?: number[];
+  sash?: number[];
+  grid?: number[];
+  bar?: number;
+  look?: string | number;
+}
+interface RoundHole extends Hole {
+  rise: number;
+}
 
 const FRAME = frameOf(137.85, [84.9, 473.47]),
   FLOOR = 64.22,
@@ -47,47 +66,54 @@ const BAY = [
     [W + 2.1, 4.5],
     [W, 4.5],
   ];
-const onMap = (p) =>
+const onMap = (p: Point): Point =>
   FRAME.place(p)
     .slice(0, 2)
     .map((v) => +v.toFixed(2));
 export const LOCK_OFFICE = onMap([W / 2, V1 / 2]),
-  LOCK_OFFICE_WALLS = [PORCH.map(onMap)];
-const round = (mid, half, z0, z1, rise, more = {}) => ({
+  LOCK_OFFICE_WALLS: Point[][] = [PORCH.map(onMap)];
+const round = (
+  mid: number,
+  half: number,
+  z0: number,
+  z1: number,
+  rise: number,
+  more: Partial<RoundHole> = {},
+): RoundHole => ({
   u0: mid - half,
   u1: mid + half,
   z0,
   z1,
-  rise,
   tone: GLASS,
   sash: RED,
   grid: [2, 2],
   bar: 0.07,
   ...more,
+  rise: more.rise ?? rise,
 });
 
-export const lockoffice = (s, x, y, detail) => {
+export const lockoffice = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, {
       ...FRAME,
-      place: (p) => {
+      place: (p: Point): Point => {
         const q = FRAME.place(p);
         return [q[0], q[1], q[2] + FLOOR];
       },
     }),
     { quoin } = mason(s, detail, d),
     sides = sidesOf(BODY),
-    rim = (w, h, wide = 0.34) => {
+    rim = (w: Side, h: Hole, wide = 0.34) => {
       hood(d, w, h, { wide, out: 0.08, look: "masonry:3", tone: TRIM }, detail);
       if (detail)
         for (const [a, b] of [
           [h.u0 - wide, h.u0],
           [h.u1, h.u1 + wide],
         ])
-          d.block(w, a, b, h.z0, h.z1 - h.rise, 0, 0.05, "masonry:3", TRIM);
+          d.block(w, a, b, h.z0, h.z1 - (h.rise ?? 0), 0, 0.05, "masonry:3", TRIM);
       d.block(w, h.u0 - 0.2, h.u1 + 0.2, h.z0 - 0.18, h.z0, 0, 0.12, "masonry:3", TRIM, { top: true });
     };
   const great = round(3.375, 1.25, 1.0, 3.5, 1.25, { grid: [4, 3] }),
-    holes = [
+    holes: Hole[][] = [
       [
         { u0: 2.45, u1: 3.4, z0: 0.08, z1: 2.25, look: "arch:1", tone: RED },
         round(6.1, 1.05, 0.85, 2.45, 0.55, { grid: [3, 2] }),
@@ -290,7 +316,7 @@ export const lockoffice = (s, x, y, detail) => {
   }
   const [r0, r1, q0, q1, e] = [-0.35, W + 0.3, -0.35, V2 + 0.25, 4.4],
     up = (RIDGE - EAVES) / 4.75,
-    slope = (list, way) =>
+    slope = (list: Point[], way: Point) =>
       d.face(
         list.map(([u, v, z]) => [u, v, z]),
         way,
@@ -298,7 +324,7 @@ export const lockoffice = (s, x, y, detail) => {
         SLATE,
         list.map(([u, v, z]) => [way[0] ? v : u, (z - EAVES) * 1.7, 99, -99]),
       ),
-    front = (u, v) => [u, v, EAVES + (v - q0) * up],
+    front = (u: number, v: number): Point => [u, v, EAVES + (v - q0) * up],
     crown0 = q0 + 4.75,
     crown1 = q1 - 4.75;
   slope([front(r0, q0), front(G0, q0), front(G0, crown0), front(r0 + e, crown0)], [0, -up, 1]);
@@ -388,7 +414,7 @@ export const lockoffice = (s, x, y, detail) => {
       "slate",
       SLATE,
     );
-  const p = (z) => d.place([9.6, 5.1, z]),
+  const p = (z: number): Point => d.place([9.6, 5.1, z]),
     way = [...FRAME.way([1, 0]).slice(0, 2), 0];
   s.bar(p(5.6), p(7.5), 0.75, "masonry:0", way, 1.15, STONE);
   s.bar(p(7.42), p(7.62), 0.95, "masonry:3", way, 1.35, TRIM);
@@ -522,11 +548,12 @@ export const lockoffice = (s, x, y, detail) => {
   if (detail) {
     const b = sides[0];
     d.block(b, 3.7, 4.62, 1.5, 1.98, 0, 0.05, "boards", [0.05, 0.075, 0.055], { top: true, under: true });
-    const n = d.way(b.n);
-    for (const [text, z] of [
-      ["LOCK OFFICE", 1.8],
-      ["1884", 1.58],
-    ])
+    const n = d.way(b.n),
+      labels: [string, number][] = [
+        ["LOCK OFFICE", 1.8],
+        ["1884", 1.58],
+      ];
+    for (const [text, z] of labels)
       letters(
         s,
         {

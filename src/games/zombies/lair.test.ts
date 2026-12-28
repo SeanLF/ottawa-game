@@ -1,3 +1,4 @@
+import { dice } from "../../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { register } from "../register.ts";
@@ -6,10 +7,6 @@ import { hidden, lair, sees } from "./lair.ts";
 
 const street = (x: number, y: number): boolean => Math.abs(y) < 8 || ((x % 30) + 30) % 30 < 4,
   eye = { x: 15, y: 0, look: 0 };
-const dice = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
 test("the way to him leads round the corner of an alley, never through a house", () => {
   const map = field(street, eye.x, eye.y);
   let x = 2,
@@ -27,7 +24,7 @@ test("the way to him leads round the corner of an alley, never through a house",
 });
 test("nobody turns up before his eyes, and they come from all sides", () => {
   const map = field(street, eye.x, eye.y),
-    lot = dice(5),
+    lot = dice(5, 0),
     { near, far } = register.zombies.numbers,
     ways: number[] = [];
   for (let k = 0; k < 40; k += 1) {

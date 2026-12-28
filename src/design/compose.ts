@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import type { Pick, PartName, Row, Style } from "./catalog";
 
 export interface Wall {
@@ -29,10 +30,6 @@ export interface Placed {
 const FIRST = 4.1,
   STOREY = 3.3;
 export const low = (h: number) => (h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2);
-export const hash = (a: number, b = 0, c = 0) => {
-  const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
-  return s - Math.floor(s);
-};
 const choose = (picks: Pick[], roll: number) => {
   let left = roll * picks.reduce((n, p) => n + p.weight, 0);
   for (const p of picks) if ((left -= p.weight) <= 0) return p;
@@ -40,8 +37,8 @@ const choose = (picks: Pick[], roll: number) => {
 };
 const take = (row: Row, seed: number, bay: number, level: number, band: number) =>
   row.rhythm === "alternate"
-    ? row.picks[(bay + Math.floor(hash(seed, 5) * 9) + (row.picks.length > 2 ? level : 0)) % row.picks.length]
-    : choose(row.picks, row.rhythm === "repeat" ? hash(seed, bay, band) : hash(seed, bay, level + 20));
+    ? row.picks[(bay + Math.floor(chance(seed, 5) * 9) + (row.picks.length > 2 ? level : 0)) % row.picks.length]
+    : choose(row.picks, row.rhythm === "repeat" ? chance(seed, bay, band) : chance(seed, bay, level + 20));
 export const plots = (long: number) => (long > 17 ? Math.max(1, Math.round(long / 12.5)) : 1);
 export const styleAt = (seed: number, plot: number, n: number, styles: number) =>
   (Math.floor(seed) + (plot === n - 1 ? 0 : plot) * 5) % styles;
@@ -72,7 +69,7 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
   const dx = (bx - ax) / long,
     dy = (by - ay) / long,
     turn = Math.atan2(dy, dx),
-    aim = style.bay[0] + (style.bay[1] - style.bay[0]) * hash(seed, 1),
+    aim = style.bay[0] + (style.bay[1] - style.bay[0]) * chance(seed, 1),
     n = Math.max(1, Math.round(long / aim)),
     wide = long / n,
     low = Math.max(from, ground - base);
@@ -106,8 +103,8 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
           turn,
           wide,
           tall: z1 - z0,
-          seed: hash(seed, bay, level + 50) * 97,
-          plants: hash(seed, bay * 3 + 1, level) < pick.plants,
+          seed: chance(seed, bay, level + 50) * 97,
+          plants: chance(seed, bay * 3 + 1, level) < pick.plants,
         });
       }
     if (!wall.covered)
@@ -121,7 +118,7 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
         wide,
         tall: style.eave,
         seed: (seed * 1.37) % 97,
-        plants: hash(seed, bay, 90) < 0.45,
+        plants: chance(seed, bay, 90) < 0.45,
       });
   }
   return out;

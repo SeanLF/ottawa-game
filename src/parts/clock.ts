@@ -55,7 +55,6 @@ const glass = () =>
       return {
         look: "clock",
         pixel: mix(vec3(0.7, 0.74, 0.75), vec3(0.085, 0.08, 0.078), metal) as unknown as ReturnType<typeof vec3>,
-        rough: float(0.45),
         glow: warm
           .mul(metal.oneMinus())
           .mul(mix(float(0.62), float(0.46), far))

@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Placed } from "./compose";
 
@@ -240,8 +241,7 @@ class Shape {
     seed: number,
     climbs = y > 2.5,
   ) {
-    let s = seed * 7919 + 13;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const r = dice(seed * 7919 + 13, 0);
     for (let k = 0; k < count; k += 1) {
       const x = x0 + ((x1 - x0) * (k + r())) / count,
         q = size * (0.7 + 0.7 * r()),
@@ -292,8 +292,13 @@ class Shape {
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.at, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.up, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
-    g.setAttribute("slot", new THREE.Float32BufferAttribute(this.slot, 1));
+    g.setAttribute(
+      "mark",
+      new THREE.Float32BufferAttribute(
+        this.slot.flatMap((slot, k) => [this.uv[k * 2], this.uv[k * 2 + 1], slot]),
+        3,
+      ),
+    );
     g.setIndex([...this.plain, ...this.index]);
     g.userData.plain = this.plain.length;
     return g;

@@ -1,9 +1,8 @@
-// @ts-nocheck
 import { MathUtils } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
-import { cell, rig } from "../people/pose.ts";
+import { cell, type Pose, rig } from "../people/pose.ts";
 import { STICK } from "./stick.ts";
 
 const [folk] = process.argv.slice(2),
@@ -15,19 +14,25 @@ const [folk] = process.argv.slice(2),
   RAD = Math.PI / 180;
 if (existsSync(`${folk}/${NAME}.bones`) && !process.argv.includes("--again"))
   throw new Error(`${NAME} is there already and the page may read it: choose a new number here and in the page`);
-const v = (x, y, z) => new Vector3(x, y, z),
-  pitch = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), deg * RAD),
+const v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z),
+  pitch = (deg: number): Quaternion => new Quaternion().setFromAxisAngle(v(1, 0, 0), deg * RAD),
   SIDES = [
     ["l", 1],
     ["r", -1],
-  ];
-const reached = (now, s, sign, { hold, wrist }, pole) => {
+  ] as const;
+const reached = (
+  now: ReturnType<ReturnType<typeof rig>["start"]>,
+  s: string,
+  sign: number,
+  { hold, wrist }: ReturnType<ReturnType<typeof rig>["grip"]>,
+  pole: Vector3,
+): void => {
   const from = now.at[body.names.indexOf(`upperarm_${s}`)],
     way = wrist.clone().sub(from),
     most = (arm(s)[0] + arm(s)[1]) * 0.985;
   now.hand(s, sign, hold, way.length() > most ? from.clone().add(way.setLength(most)) : wrist, pole);
 };
-const astride = (t) => {
+const astride = (t: number): Pose => {
   const now = start(),
     lean = MathUtils.lerp(24, 52, t);
   now.trunk(v(0, STICK + 0.1, -0.05), pitch(lean * 0.6), (share) => pitch(lean * (0.6 + 0.4 * share)));
@@ -57,7 +62,7 @@ const astride = (t) => {
 };
 const acts = { broom: Array.from({ length: 5 }, (_, k) => astride(k / 4)) },
   all = Object.values(acts).flat(),
-  rows = {};
+  rows: Record<string, [number, number, number, number]> = {};
 let first = 0;
 for (const [name, list] of Object.entries(acts)) {
   rows[name] = [first, list.length, 0, 0];

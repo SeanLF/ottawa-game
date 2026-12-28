@@ -5,7 +5,7 @@
     {"kind": "handlebar", "at": [-0.29, 1.04, 2.84], "size": 0.9, "mirror": true}, 
     {"kind": "letters", "text": "CANADA", "at": [0, 0.66, 2.89], "size": 1.08, "far": true}, 
     {"kind": "block", "box": [1.04, 0.04, 0.04], "colour": "#d8dde0", "at": [0, 0.545, 2.84], "far": true}, 
-    {"kind": "block", "box": [0.52, 0.16, 0.02], "colour": "#f2f2ee", "at": [0, 0.43, 2.76], "far": true}, 
+    {"kind": "block", "box": [0.52, 0.16, 0.02], "colour": "#ededec", "at": [0, 0.43, 2.76], "far": true}, 
     {"kind": "letters", "text": "YOW 613", "at": [0, 0.43, 2.775], "size": 0.42, "colour": "#1f3c66"}, 
     {"kind": "lacrosseStick", "at": [0.8, 0.34, 2.9], "turn": [0, 0, 1.5708], "size": 1.05}, 
     {"kind": "block", "at": [0.72, 0.72, 2.66], "box": [0.09, 0.26, 0.1], "colour": "#1f4f9e", "turn": [0, 0, 0.5], "mirror": true}, 

@@ -2,7 +2,7 @@
   "why": "What a car is, by its shape and its paint: so the same one is always the same make, in the street, on the wheel and after a reload, and nothing more has to be stored. All names are invented. The rare paints are the wild ones. launch: m/s2 the tires push at most; power: watts per kilogram; top: m/s; worth: dollars. * is every other paint.",
   "sedan": {
     "#e8e9ea": { "name": "Rideau E", "runs": "electric", "launch": 10, "power": 130, "top": 50, "worth": 61900 },
-    "#17181a": { "name": "Sussex Nine", "runs": "gas", "launch": 8.5, "power": 135, "top": 58, "worth": 84000 },
+    "#303133": { "name": "Sussex Nine", "runs": "gas", "launch": 8.5, "power": 135, "top": 58, "worth": 84000 },
     "#6d7174": { "name": "Merivale 2.0", "runs": "gas", "launch": 6.5, "power": 85, "top": 46, "worth": 31500 },
     "#b4b8bb": { "name": "Merivale Hybrid", "runs": "hybrid", "launch": 8, "power": 90, "top": 46, "worth": 36900 },
     "#1f3c66": { "name": "Gatineau GT", "runs": "gas", "launch": 9.5, "power": 165, "top": 64, "worth": 72000 },
@@ -14,7 +14,7 @@
   },
   "suv": {
     "#e8e9ea": { "name": "Kanata Family", "runs": "hybrid", "launch": 7.5, "power": 85, "top": 46, "worth": 48500 },
-    "#17181a": { "name": "Motorcade", "runs": "gas", "launch": 8, "power": 130, "top": 54, "worth": 119000 },
+    "#303133": { "name": "Motorcade", "runs": "gas", "launch": 8, "power": 130, "top": 54, "worth": 119000 },
     "#6d7174": { "name": "Barrhaven 7", "runs": "gas", "launch": 6.2, "power": 78, "top": 45, "worth": 43000 },
     "#b4b8bb": { "name": "Barrhaven 7 Hybrid", "runs": "hybrid", "launch": 7.8, "power": 88, "top": 45, "worth": 49900 },
     "#1f3c66": { "name": "Long Portage", "runs": "electric", "launch": 10, "power": 125, "top": 50, "worth": 74000 },
@@ -26,7 +26,7 @@
   },
   "hatch": {
     "#e8e9ea": { "name": "Toonie", "runs": "electric", "launch": 8.5, "power": 80, "top": 42, "worth": 29900 },
-    "#17181a": { "name": "Bank Street", "runs": "gas", "launch": 7, "power": 90, "top": 47, "worth": 24500 },
+    "#303133": { "name": "Bank Street", "runs": "gas", "launch": 7, "power": 90, "top": 47, "worth": 24500 },
     "#6d7174": { "name": "Parking Ticket", "runs": "gas", "launch": 5.5, "power": 70, "top": 43, "worth": 17900 },
     "#b4b8bb": { "name": "Glebe One", "runs": "electric", "launch": 9.5, "power": 110, "top": 46, "worth": 42000 },
     "#1f3c66": { "name": "Snow Tire", "runs": "hybrid", "launch": 7.5, "power": 82, "top": 45, "worth": 28900 },
@@ -38,7 +38,7 @@
   },
   "van": {
     "#e8e9ea": { "name": "Renovation", "runs": "diesel", "launch": 5, "power": 58, "top": 40, "worth": 38000 },
-    "#17181a": { "name": "Band Van", "runs": "gas", "launch": 5.5, "power": 62, "top": 41, "worth": 9500 },
+    "#303133": { "name": "Band Van", "runs": "gas", "launch": 5.5, "power": 62, "top": 41, "worth": 9500 },
     "#6d7174": { "name": "Hockey Practice", "runs": "hybrid", "launch": 6.5, "power": 75, "top": 44, "worth": 46000 },
     "#b4b8bb": { "name": "Road Trip", "runs": "gas", "launch": 6, "power": 72, "top": 43, "worth": 39500 },
     "#1f3c66": { "name": "Cottage Run", "runs": "gas", "launch": 5.8, "power": 66, "top": 43, "worth": 27000 },

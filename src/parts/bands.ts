@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { frameOf, pen } from "./classic.ts";
 import { type sheet, unit } from "./sheet.ts";
 
@@ -12,7 +13,7 @@ interface Outcome {
   at: (u: number, v: number) => Point;
   out: (u: number, v: number) => Point;
 }
-interface SkinOptions {
+export interface SkinOptions {
   turn?: number;
   seed?: number;
   peak?: number;
@@ -111,10 +112,7 @@ export const band = (
       d.face([at(k, e0, z0), at(k, e1, z0), at(k, e1, z1), at(k, e0, z1)], m, look, tone);
     }
 };
-const noise = (seed: number) => (a: number, b: number) => {
-  const v = Math.sin(a * 12.9898 + b * 78.233 + seed * 37.719) * 43758.5453;
-  return v - Math.floor(v);
-};
+const noise = (seed: number) => (a: number, b: number) => chance(a, b, seed);
 export const skin = (
   [x, y, z]: Point,
   [long, deep, high]: Point,

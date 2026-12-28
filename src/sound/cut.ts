@@ -1,10 +1,37 @@
-// @ts-nocheck
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { bytes, floats, RATE, RAW, told } from "./ff.ts";
 import cuts from "./cuts.json" with { type: "json" };
 import events from "./events.json" with { type: "json" };
 import moments from "./moments.json" with { type: "json" };
+
+interface FsdInfo {
+  license: string;
+  uploader: string;
+  title: string;
+}
+interface Source {
+  file: string;
+  from: string;
+  licence: string;
+  author: string;
+  title: string;
+}
+interface Sounded {
+  wave: Float32Array;
+  loop: false | number[];
+  like?: number;
+}
+interface BankRow {
+  id: string;
+  file: string;
+  loudness: number;
+  loop: false | number[];
+  from: string;
+  licence: string;
+  author: string;
+  title: string;
+}
 
 const [, , raw, out] = process.argv,
   here = new URL(".", import.meta.url),
@@ -15,20 +42,22 @@ const [, , raw, out] = process.argv,
   OPENS = 0.05,
   SEEK = 0.15,
   WEB = "https://freesound.org/s/";
-const info = Object.assign(
+const info: Record<string, FsdInfo> = Object.assign(
   {},
-  ...["dev", "eval"].map((s) => JSON.parse(readFileSync(`${raw}/fsd/FSD50K.metadata/${s}_clips_info_FSD50K.json`))),
+  ...["dev", "eval"].map((s: string) =>
+    JSON.parse(readFileSync(`${raw}/fsd/FSD50K.metadata/${s}_clips_info_FSD50K.json`, "utf8")),
+  ),
 );
-const CALLED = { saeho90: "SAE HO OH" },
+const CALLED: Record<string, string> = { saeho90: "SAE HO OH" },
   HEAD = "Recorded sounds";
-const kind = (url) => {
+const kind = (url: string): string => {
   const [, by, v] = /licenses\/(by(?:-nc)?)\/([\d.]+)/.exec(url) ?? [];
   if (by) return `CC ${by.toUpperCase()} ${v}`;
   if (url.includes("publicdomain/zero")) return "CC0 1.0";
   throw new Error(`a licence nobody has looked at: ${url}`);
 };
 const FIREARM = {
-  file: (t) => `${raw}/firearm/${t}.wav`,
+  file: (t: string): string => `${raw}/firearm/${t}.wav`,
   from: "https://archive.org/details/the-free-firearm-sound-effects-library-by-still-north-media",
   licence: "CC0 1.0",
   author: "Still North Media",
@@ -40,7 +69,7 @@ const VSCO = {
   author: "Versilian Studios",
   title: "VSCO 2 Community Edition",
 };
-const source = (take) => {
+const source = (take: string): Source => {
   if (/^\d+$/.test(take)) {
     const { license, uploader, title } = info[take];
     return {
@@ -62,12 +91,12 @@ const source = (take) => {
   if (take.startsWith("nps/")) return park(take.slice(4));
   return take.includes("/") ? { ...VSCO, file: `${raw}/${take}.wav` } : { ...FIREARM, file: FIREARM.file(take) };
 };
-const PARK = {
+const PARK: Record<string, string> = {
   americanrobins: "American robins",
   redwingedblackbird: "Red-winged blackbird",
   chorusfrogs: "Boreal chorus frogs",
 };
-const park = (name) => {
+const park = (name: string): Source => {
   if (!PARK[name]) throw new Error(`${name} has no title`);
   return {
     file: `${raw}/nps/${name}.wav`,
@@ -77,7 +106,7 @@ const park = (name) => {
     title: PARK[name],
   };
 };
-const fits = (w, a, long) => {
+const fits = (w: Float32Array, a: number, long: number): { lag: number; like: number } => {
   const n = Math.round(0.08 * RATE),
     mid = Math.round(long * RATE),
     reach = Math.round(SEEK * RATE);
@@ -103,7 +132,7 @@ const fits = (w, a, long) => {
   }
   return { lag: best, like: top };
 };
-const level = (w) => {
+const level = (w: Float32Array): Float32Array => {
   const n = Math.round(RATE / 4),
     sum = new Float64Array(w.length + 1);
   for (let k = 0; k < w.length; k += 1) sum[k + 1] = sum[k] + w[k] * w[k];
@@ -114,7 +143,7 @@ const level = (w) => {
     return v * Math.min(3, all / Math.sqrt((sum[b] - sum[a]) / (b - a) || 1));
   });
 };
-const ring = (w, { at, long, loop }) => {
+const ring = (w: Float32Array, { at, long, loop }: { at: number; long: number; loop: number }): Sounded => {
   const a = Math.round(at * RATE),
     { lag, like } = fits(w, a, long),
     n = Math.min(Math.round(loop * RATE), w.length - a - lag),
@@ -131,7 +160,10 @@ const ring = (w, { at, long, loop }) => {
   all.set(one.subarray(0, pad), pad + lag);
   return { wave: all, loop: [PAD, +(PAD + lag / RATE).toFixed(5)], like };
 };
-const shot = (w, { at, long, ends, starts }) => {
+const shot = (
+  w: Float32Array,
+  { at, long, ends, starts }: { at: number; long: number; ends?: number; starts?: number },
+): Sounded => {
   const a = Math.round(at * RATE),
     piece = w.slice(a, a + Math.round((long + 0.1) * RATE)),
     top = piece.reduce((m, v) => Math.max(m, Math.abs(v)), 0),
@@ -149,9 +181,11 @@ for (const [name, { clips }] of Object.entries(events))
   for (const id of clips) if (!names.has(id)) throw new Error(`${name} asks for ${id}`);
 for (const [name, all] of Object.entries(moments.notes))
   for (const id of Object.keys(all)) if (!names.has(id)) throw new Error(`${name} asks for ${id}`);
-const waves = new Map(),
-  was = existsSync(new URL("bank.json", here)) ? JSON.parse(readFileSync(new URL("bank.json", here))) : [],
-  bank = [];
+const waves = new Map<string, Float32Array>(),
+  was: BankRow[] = existsSync(new URL("bank.json", here))
+    ? JSON.parse(readFileSync(new URL("bank.json", here), "utf8"))
+    : [],
+  bank: BankRow[] = [];
 let size = 0;
 for (const cut of cuts) {
   const { file: from, ...credit } = source(cut.take),
@@ -175,13 +209,13 @@ for (const cut of cuts) {
         ? ring(
             level(
               waves
-                .get(key)
+                .get(key)!
                 .slice(Math.round(cut.at * RATE), Math.round((cut.at + cut.long + cut.loop + SEEK + 0.2) * RATE)),
             ),
-            { ...cut, at: 0 },
+            { ...cut, at: 0, loop: cut.loop },
           )
-        : ring(waves.get(key), cut)
-      : shot(waves.get(key), cut),
+        : ring(waves.get(key)!, { ...cut, loop: cut.loop })
+      : shot(waves.get(key)!, cut),
     { loud, peak } = told(wave),
     gain = Math.min(LEVEL - loud, PEAK - peak + SQUEEZE),
     limit = 10 ** (PEAK / 20);
@@ -196,7 +230,7 @@ for (const cut of cuts) {
       "-c:a",
       "aac_at",
       "-b:a",
-      cut.loop > 0.1 ? "56k" : "72k",
+      (cut.loop ?? 0) > 0.1 ? "56k" : "72k",
       "-map_metadata",
       "-1",
       "-movflags",
@@ -224,7 +258,7 @@ for (const cut of cuts) {
     `${loud.toFixed(1)} -> ${now.loud.toFixed(1)} LUFS`,
     `peak ${now.peak.toFixed(1)}`,
     `${(statSync(path).size / 1000).toFixed(0)} kB`,
-    loop ? `loop ${loop[1] - loop[0]} like ${like.toFixed(2)}` : "",
+    loop ? `loop ${loop[1] - loop[0]} like ${(like ?? 0).toFixed(2)}` : "",
     credit.licence,
     credit.author,
   );
