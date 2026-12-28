@@ -22,6 +22,7 @@ import {
   vec3,
 } from "three/tsl";
 import { uni } from "../core/core";
+import { shown } from "../draw/blocks/shown.ts";
 import type { Placed } from "../draw/blocks/surface.ts";
 import { ofObject } from "./own";
 import { oldAt } from "./years";
@@ -213,14 +214,9 @@ export const flying = (): V3 => {
 };
 export const told = (): V3 =>
   placed(() => {
-    const when = attribute<"vec2">("tell", "vec2").y,
-      shown = step(when, 0.5)
-        .add(step(1.5, when).mul(step(when, 2.5)))
-        .add(step(6.5, when).mul(step(live.season.x, 0.3)))
-        .add(step(2.5, when).mul(step(when, 4.5)).mul(step(0.9, live.season.x)))
-        .add(step(4.5, when).mul(step(when, 5.5)).mul(step(0.6, live.season.x)));
+    const seen = shown(attribute<"vec2">("tell", "vec2").y, live.season.x);
     return {
-      at: positionGeometry.sub(vec3(0, step(shown, 0.5).mul(GONE * 2), 0)),
+      at: positionGeometry.sub(vec3(0, step(seen, 0.5).mul(GONE * 2), 0)),
       up: normalGeometry,
     };
   });

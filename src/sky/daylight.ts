@@ -53,10 +53,10 @@ const worn = (l: Light, { times }: Version): Light => (times ? tinted(l, times.d
   COAL = LOOKS.old.coal ?? 0;
 export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
   const aimed = () => {
-    const { month, hour, style } = world.get(),
+    const { month, hour, style, now } = world.get(),
       air = skies(),
       own = versionOf(style),
-      plain = light(month, hour, air.snow);
+      plain = light(month, hour, air.snow, now ? new Date() : null);
     return {
       air,
       own,

@@ -11,6 +11,8 @@ const all = () => true,
   much = { panel: 1, blade: 0, crown: 1, corner: 1 };
 const night = {
   way: [0, 1, 0],
+  disc: [0, 1, 0],
+  moon: [0, -1, 0],
   sun: [1, 1, 1],
   power: 1,
   top: [0, 0, 0],

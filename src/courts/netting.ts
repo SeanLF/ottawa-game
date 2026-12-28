@@ -1,6 +1,19 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
-import { HIDE } from "../water/stone";
+import {
+  attribute,
+  fwidth,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  step,
+  varying,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { shown } from "../draw/blocks/shown.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import type { Spot } from "../water/sweep";
 
 export interface Netting {
@@ -11,17 +24,31 @@ export interface Netting {
   index: number[];
 }
 export const netting = (): Netting => ({ at: [], on: [], knit: [], tell: [], index: [] });
-const vary = "varying vec2 vOn; varying vec4 vKnit;";
-const cloth = patch(
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9, transparent: true, depthWrite: false }),
-  "netting",
-  `attribute vec2 on1; attribute vec4 knit; attribute vec2 tell; ${vary}`,
-  `vOn = on1; vKnit = knit; ${HIDE}`,
-  vary,
-  {
-    color_fragment:
-      "vec2 g = vOn / vKnit.x, w = fwidth(g), d = abs(fract(g - 0.5) - 0.5); float t = vKnit.y / vKnit.x, blur = smoothstep(0.35, 1.0, max(w.x, w.y)), one = max(1.0 - smoothstep(t, t + w.x, d.x), 1.0 - smoothstep(t, t + w.y, d.y)); diffuseColor.rgb = mix(vec3(0.02, 0.022, 0.022), vec3(0.72), vKnit.z); diffuseColor.a = mix(one, min(0.6, 4.0 * t), blur); ploughed = 1.0;",
-  },
+const cloth = Object.assign(
+  new Surface(
+    "netting",
+    () => {
+      const knit = varying(attribute<"vec4">("knit", "vec4")),
+        at = varying(attribute<"vec2">("on1", "vec2")).div(knit.x),
+        soft = fwidth(at),
+        off = at.sub(0.5).fract().sub(0.5).abs(),
+        thread = knit.y.div(knit.x),
+        near = smoothstep(vec2(thread), soft.add(thread), off).oneMinus();
+      return {
+        look: "cloth",
+        pixel: mix(vec3(0.02, 0.022, 0.022), vec3(0.72), knit.z),
+        hole: mix(near.x.max(near.y), thread.mul(4).min(0.6), smoothstep(0.35, 1, soft.x.max(soft.y))),
+        shape: () => ({
+          at: positionGeometry.sub(
+            vec3(0, step(shown(attribute<"vec2">("tell", "vec2").y, now.snow), 0.5).mul(900), 0),
+          ),
+          up: normalGeometry,
+        }),
+      };
+    },
+    THREE.DoubleSide,
+  ),
+  { transparent: true, depthWrite: false, alphaTest: 0.01 },
 );
 export const hang = (
   n: Netting,

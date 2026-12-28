@@ -10,6 +10,7 @@ import {
   positionLocal,
   renderGroup,
   smoothstep,
+  step,
   texture,
   uniform,
   vec2,
@@ -31,6 +32,8 @@ export const air = {
   haze: colour(),
   sun: colour(),
   way: uniform(sunWay).setGroup(renderGroup),
+  disc: uniform(new THREE.Vector3(0, 1, 0)).setGroup(renderGroup),
+  moon: uniform(new THREE.Vector3(0, -1, 0.01)).setGroup(renderGroup),
   bright: uniform(1).setGroup(renderGroup),
   late: uniform(0).setGroup(renderGroup),
   day: uniform(1).setGroup(renderGroup),
@@ -45,6 +48,8 @@ const CLEAR = 0.42,
   SUN = 11,
   EXPOSED = 0.57,
   FOGGED = 0.9,
+  MOON = 0.021,
+  SUNNY = 0.011,
   ROUND = Math.PI * 2;
 export interface Mood {
   sun: number;
@@ -109,7 +114,7 @@ const bow = (d: V3): V3 => {
     .mul(smoothstep(-0.02, 0.06, d.y))
     .mul(evenly(air.haze).mul(0.5).add(0.05)) as unknown as V3;
 };
-const above = (d: Node<"vec3">): Node<"vec3"> => {
+const above = (d: V3, more: V3 = vec3(0)): V3 => {
   const glow = d.dot(air.way).max(0),
     clear = mix(air.haze, air.top, d.y.max(0).pow(0.55)).add(
       vec3(air.sun).mul(glow.pow(24).mul(0.18)).mul(air.night.oneMinus()),
@@ -124,9 +129,46 @@ const above = (d: Node<"vec3">): Node<"vec3"> => {
     stars = smoothstep(0.9985, 1, star).mul(air.night).mul(d.y.max(0)).mul(0.5),
     seen = mix(photo("noon", d), photo("evening", d), air.late).mul(air.bright),
     pale = mix(seen, vec3(evenly(seen)), 0.2).mul(1.25);
-  const open = mix(clear.add(stars), pale, air.day) as unknown as V3,
+  const open = dusk(d, mix(clear.add(stars), pale, air.day) as unknown as V3).add(more) as unknown as V3,
     murk = air.mist.mul(1.35).sub(d.y.max(0).mul(0.4)).clamp(0, 1);
   return mix(deck(d, open).add(bow(d)), air.haze.mul(FOGGED), murk) as unknown as V3;
+};
+const discs = (d: V3): V3 => {
+  const across = vec3(0, 1, 0).cross(air.moon).normalize(),
+    high = air.moon.cross(across),
+    at = vec2(d.dot(across), d.dot(high)).div(MOON),
+    far = at.length(),
+    out = far.pow(2).oneMinus().max(0).sqrt(),
+    face = across.mul(at.x).add(high.mul(at.y)).sub(air.moon.mul(out)),
+    lit = smoothstep(-0.03, 0.12, face.dot(air.disc)),
+    seas = smoothstep(-0.1, 0.35, mx_fractal_noise_float(face.mul(1.6), 3))
+      .mul(0.35)
+      .oneMinus(),
+    moon = vec3(1, 0.96, 0.87)
+      .mul(seas)
+      .mul(lit.mul(0.62).add(air.night.mul(0.008)))
+      .mul(smoothstep(0.94, 1, far).oneMinus())
+      .mul(step(0, d.dot(air.moon)))
+      .mul(air.day.mul(0.55).oneMinus()),
+    off = d.sub(air.disc).length(),
+    sun = vec3(air.sun)
+      .mul(
+        smoothstep(SUNNY * 0.85, SUNNY, off)
+          .oneMinus()
+          .mul(9)
+          .add(off.div(0.05).pow(2).negate().exp().mul(0.6)),
+      )
+      .mul(air.night.oneMinus())
+      .mul(air.day.oneMinus());
+  return moon.add(sun).mul(smoothstep(-0.004, 0.012, d.y)) as unknown as V3;
+};
+const dusk = (d: V3, open: V3): V3 => {
+  const low = smoothstep(-0.13, 0.02, air.disc.y).mul(smoothstep(0.06, 0.34, air.disc.y).oneMinus()),
+    toward = d.dot(air.disc).mul(0.5).add(0.5).clamp(0, 1),
+    flat = d.y.max(0).mul(-3.2).exp(),
+    colour = mix(vec3(0.62, 0.2, 0.27), vec3(1.25, 0.46, 0.13), toward.pow(6).mul(flat)),
+    much = low.mul(flat).mul(mix(0.3, 0.85, toward.pow(3)));
+  return mix(open, colour.mul(evenly(open).mul(0.9).add(0.12)), much) as unknown as V3;
 };
 const MOVED = 0.02,
   WAIT = 3000,
@@ -135,7 +177,9 @@ export const sky = (real: THREE.WebGPURenderer) => {
   const ready = loaded(),
     maker = new THREE.PMREMGenerator(real),
     ball = new THREE.Scene(),
-    seen = above(positionLocal.normalize());
+    way = positionLocal.normalize() as unknown as V3,
+    seen = above(way),
+    shown = above(way, discs(way));
   (ball as unknown as { backgroundNode: unknown }).backgroundNode = seen;
   const target = maker.fromScene(ball, 0, 0.3, 10, { size: 128 });
   mirror.map = target.texture;
@@ -157,7 +201,7 @@ export const sky = (real: THREE.WebGPURenderer) => {
     sun.castShadow = true;
     twoShadows(sun);
     scene.fog = fog;
-    (scene as unknown as { backgroundNode: unknown }).backgroundNode = seen;
+    (scene as unknown as { backgroundNode: unknown }).backgroundNode = shown;
     scene.add(sun, sun.target, fill);
     return {
       sun,
@@ -175,6 +219,8 @@ export const sky = (real: THREE.WebGPURenderer) => {
           [r, g, b] = l.haze,
           { x: wet, y: mist, z: cloud } = uSky.value;
         sunWay.set(...l.way);
+        air.disc.value.set(...l.disc);
+        air.moon.value.set(...l.moon);
         air.top.value.setRGB(...l.top);
         air.haze.value.setRGB(...l.haze);
         air.sun.value.setRGB(...l.sun);

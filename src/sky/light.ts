@@ -1,9 +1,11 @@
-import { getPosition } from "suncalc";
-import moods from "./light.json";
+import { getMoonPosition, getPosition } from "suncalc";
+import moods from "./light.json" with { type: "json" };
 
 export type Rgb = [number, number, number];
 export interface Light {
   way: Rgb;
+  disc: Rgb;
+  moon: Rgb;
   sun: Rgb;
   power: number;
   top: Rgb;
@@ -18,8 +20,11 @@ export interface Light {
 const DAY = 15,
   OFFSET = [5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5],
   PLACE = [45.4207, -75.6967] as const,
-  MOON: Rgb = [-0.42, 0.72, 0.55];
-const steps = moods as (Omit<Light, "way"> & { up: number })[];
+  MOON: Rgb = [-0.42, 0.72, 0.55],
+  HIGH = 0.17,
+  THIN = 0.15,
+  MOONLIT = 2027;
+const steps = moods as (Omit<Light, "way" | "disc" | "moon"> & { up: number })[];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const blend = <T extends number | Rgb>(a: T, b: T, t: number): T =>
   (Array.isArray(a) ? a.map((v, k) => mix(v, (b as Rgb)[k], t)) : mix(a as number, b as number, t)) as T;
@@ -54,10 +59,24 @@ export const strip = (l: Light): string => {
     })
     .join("")}`;
 };
-export const sunAt = (month: number, hour: number) =>
-  getPosition(new Date(Date.UTC(2026, month - 1, DAY) + (hour + OFFSET[month - 1]) * 3600e3), ...PLACE);
-export const light = (month: number, hour: number, snow: number): Light => {
+const momentOf = (month: number, hour: number, year = 2026): Date =>
+  new Date(Date.UTC(year, month - 1, DAY) + (hour + OFFSET[month - 1]) * 3600e3);
+export const sunAt = (month: number, hour: number) => getPosition(momentOf(month, hour), ...PLACE);
+const wayOf = ({ azimuth, altitude }: { azimuth: number; altitude: number }): Rgb => {
+  const turn = (azimuth * Math.PI) / 180,
+    high = (altitude * Math.PI) / 180;
+  return [Math.sin(turn) * Math.cos(high), Math.sin(high), -Math.cos(turn) * Math.cos(high)];
+};
+export const skyAt = (when: Date): { disc: Rgb; moon: Rgb } => ({
+  disc: wayOf(getPosition(when, ...PLACE)),
+  moon: wayOf(getMoonPosition(when, ...PLACE)),
+});
+export const litOf = ({ disc, moon }: { disc: Rgb; moon: Rgb }): number =>
+  (1 - disc.reduce((sum, v, k) => sum + v * moon[k], 0)) / 2;
+export const light = (month: number, hour: number, snow: number, today: Date | null = null): Light => {
   const { azimuth, altitude } = sunAt(month, hour),
+    above = skyAt(today ?? momentOf(month, hour, MOONLIT)),
+    moonlit = above.moon[1] > HIGH && litOf(above) > THIN,
     k = Math.max(
       1,
       steps.findIndex((s) => s.up >= altitude),
@@ -65,10 +84,7 @@ export const light = (month: number, hour: number, snow: number): Light => {
     b = altitude > steps[steps.length - 1].up ? steps[steps.length - 1] : steps[k],
     a = b === steps[k] ? steps[k - 1] : b,
     t = a === b ? 0 : Math.max(0, (altitude - a.up) / (b.up - a.up));
-  const high = (Math.max(altitude, 5) * Math.PI) / 180,
-    turn = (azimuth * Math.PI) / 180,
-    way: Rgb =
-      altitude < -5 ? MOON : [Math.sin(turn) * Math.cos(high), Math.sin(high), -Math.cos(turn) * Math.cos(high)],
+  const way: Rgb = altitude < -5 ? (moonlit ? above.moon : MOON) : wayOf({ azimuth, altitude: Math.max(altitude, 5) }),
     l = Math.hypot(...way),
     pale = 0.3 * snow;
   const out = Object.fromEntries(
@@ -76,13 +92,14 @@ export const light = (month: number, hour: number, snow: number): Light => {
         n,
         blend(a[n], b[n], t),
       ]),
-    ) as unknown as Omit<Light, "way">,
+    ) as unknown as Omit<Light, "way" | "disc" | "moon">,
     grey = (c: Rgb): Rgb => {
       const m = (c[0] + c[1] + c[2]) / 3;
       return blend(c, [m, m * 1.02, m * 1.06], pale);
     };
   return {
     ...out,
+    ...above,
     way: way.map((v) => v / l) as Rgb,
     top: grey(out.top),
     haze: grey(out.haze),

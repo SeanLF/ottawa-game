@@ -1,6 +1,9 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import { attribute, fwidth, mx_noise_float, positionWorld, smoothstep, varying, vec3 } from "three/tsl";
 import { along, facet, type Spot } from "../bridge/drape";
-import { patch } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { marks, type Point } from "./marks";
 import rules from "./courts.json";
 import { type Court, spot, type Yard } from "./yards";
@@ -8,47 +11,48 @@ import { type Court, spot, type Yard } from "./yards";
 type Height = (x: number, y: number) => number | null;
 export const LIFT = 0.02;
 const PAD = 0.2,
-  STEP = 2;
-const vary = "varying vec3 vTone; varying vec3 vLater; varying vec4 vOn; varying vec2 vAt; varying float vDream;";
-export const surface = patch(
-  new THREE.MeshStandardMaterial({
-    roughness: 0.86,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -8,
+  STEP = 2,
+  LAMP = vec3(1, 0.86, 0.66);
+const worn = (wide: number, much: number) => mx_noise_float(positionWorld.mul(wide)).mul(much).add(1);
+const lit = (colour: Node<"vec3">, much: number, lamp: Node<"float">): Node<"vec3"> =>
+  colour.mul(LAMP).mul(now.night).mul(much).mul(varying(lamp).min(1.2));
+export const surface = Object.assign(
+  new Surface("court", () => {
+    const row = attribute<"vec4">("on1", "vec4"),
+      own = varying(attribute<"vec3">("tone", "vec3")),
+      colour = own.mul(worn(0.35, 0.09)).mul(worn(9, 0.05)) as unknown as Node<"vec3">;
+    return { look: "court", tone: attribute<"vec3">("tone", "vec3"), pixel: colour, glow: lit(colour, 1.25, row.z) };
   }),
-  "court",
-  `attribute vec3 tone; attribute vec3 later; attribute vec4 on1; ${vary}`,
-  "vTone = tone; vLater = later; vOn = on1; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);",
-  vary,
-  {
-    color_fragment: `
-float cloud = fbm(vAt * 0.16 + 5.0), grit = noise2(vAt * 31.0), grain = 1.0 - smoothstep(0.02, 0.10, fwidth(vAt.x) + fwidth(vAt.y)); vec3 c = mix(vTone, vLater, smoothstep(0.2, 0.8, vDream));
-c *= 0.90 + 0.20 * cloud + 0.10 * (grit - 0.5) * grain;
-float end1 = abs(vOn.x), scuff = vOn.w * exp(-pow((end1 - 11.9) / 1.3, 2.0)) * exp(-pow(vOn.y / 3.2, 2.0)) * smoothstep(0.35, 0.8, noise2(vAt * 2.1) * 0.6 + noise2(vAt * vec2(9.0, 7.0)) * 0.4); c = mix(c, c * 1.35 + 0.02, 0.45 * scuff);
-diffuseColor.rgb = c;`,
-    emissivemap_fragment:
-      "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * uNight * 1.25 * min(vOn.z, 1.2);",
-  },
+  { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 },
 );
-export const paint = patch(
-  new THREE.MeshStandardMaterial({
-    roughness: 0.7,
+export const paint = Object.assign(
+  new Surface("court-line", () => {
+    const lie = attribute<"vec3">("lie", "vec3"),
+      side = varying(lie.x).abs(),
+      half = varying(lie.y),
+      soft = fwidth(varying(lie.x)).add(0.002),
+      colour = varying(attribute<"vec3">("tone", "vec3")) as unknown as Node<"vec3">;
+    return {
+      look: "court",
+      pixel: colour,
+      glow: lit(colour, 1.1, lie.z),
+      hole: half
+        .add(soft.mul(0.5))
+        .sub(side)
+        .div(soft)
+        .clamp(0, 1)
+        .mul(half.mul(2).div(soft).add(0.25).min(1))
+        .mul(worn(3, 0.12).mul(0.85))
+        .mul(smoothstep(0.08, 0.45, now.snow).oneMinus()),
+    };
+  }),
+  {
     transparent: true,
     depthWrite: false,
+    alphaTest: 0.01,
     polygonOffset: true,
     polygonOffsetFactor: -8,
     polygonOffsetUnits: -16,
-  }),
-  "court-line",
-  `attribute vec3 tone; attribute vec3 lie; varying vec3 vTone; varying vec3 vLie; varying vec2 vAt;`,
-  "vTone = tone; vLie = lie; vAt = vec2(position.x, -position.z);",
-  "varying vec3 vTone; varying vec3 vLie; varying vec2 vAt;",
-  {
-    color_fragment:
-      "float px = fwidth(vLie.x) + 0.002, on1 = clamp((vLie.y + 0.5 * px - abs(vLie.x)) / px, 0.0, 1.0) * min(1.0, 2.0 * vLie.y / px + 0.25); diffuseColor.rgb = vTone * (0.92 + 0.12 * noise2(vAt * 9.0)); diffuseColor.a = on1 * (0.80 + 0.14 * noise2(vAt * 3.0)) * (1.0 - smoothstep(0.08, 0.45, uSeason.x));",
-    emissivemap_fragment:
-      "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * uNight * 1.1 * min(vLie.z, 1.2);",
   },
 );
 const clean = ([r, g, b]: number[]): THREE.Color => {
