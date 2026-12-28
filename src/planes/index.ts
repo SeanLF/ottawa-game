@@ -410,6 +410,7 @@ export const planes = async (
         front: shapes[s.kind].long / 2,
         lamp: s.kind >= HELI ? "helicopters" : "planes",
         above: Math.max(0, high),
+        shine: s.speed > 0 || s.flies ? 1 : 0,
       };
     });
     for (const s of seen) {

@@ -96,7 +96,7 @@ export const headlights = (scene: THREE.Object3D) => {
     spots,
     step: (night: number, eye: { x: number; y: number }, his: Lamped | null, others: readonly Lamped[]): void => {
       const lit = night > 0.05,
-        mine = his && his.shine !== 0 && lowEnough(his) ? his : null,
+        mine = his && lowEnough(his) ? his : null,
         near = lit ? [...(mine ? [mine] : []), ...nearest(others, eye.x, eye.y)] : [];
       spots.forEach((spot, k) => {
         const car = near[k];
@@ -108,7 +108,7 @@ export const headlights = (scene: THREE.Object3D) => {
         spot.angle = row.angle ?? rules.angle;
         placeLamp(spot, car, row);
       });
-      own.visible = lit && mine !== null && (mine.lamp ?? "cars") === "cars";
+      own.visible = lit && mine !== null && mine.shine !== 0 && (mine.lamp ?? "cars") === "cars";
       own.count = own.visible ? 1 : 0;
       if (!own.visible || !mine) return;
       const off = mine.front + rules.long / 2 - 0.1;
