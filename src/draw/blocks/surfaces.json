@@ -12,6 +12,7 @@
   "stone": { "rough": 0.9, "scan": "stone" },
   "concrete": { "rough": 0.9, "scan": "concrete" },
   "wood": { "rough": 0.85, "scan": "wood" },
+  "gravel": { "rough": 0.95, "scan": "stone" },
   "boat": { "rough": 0.6 },
   "mark": { "rough": 0.5 },
   "step": { "rough": 0.75 },
