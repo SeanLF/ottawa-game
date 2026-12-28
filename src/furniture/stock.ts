@@ -6,6 +6,7 @@ import type { Cover } from "./covers";
 import type { Fences } from "./fences";
 import { siteShapes, withSites } from "../sites/index.ts";
 import { forms, withWorks } from "./works";
+import boxes from "../green/small.json" with { type: "json" };
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
@@ -85,6 +86,12 @@ const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeome
   g.setIndex(from.index);
   return g.applyMatrix4(at);
 };
+const LEAF = 4;
+const stripped = (g: THREE.BufferGeometry): void => {
+  const dye = g.getAttribute("dye"),
+    index = g.getIndex()!;
+  g.setIndex(Array.from(index.array).filter((v) => Math.floor((dye.getW(v) * 255) / 16 + 0.02) !== LEAF));
+};
 export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape> }> => {
   const data = await listed(),
     { scene } = await modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), HOME + data.pack),
@@ -95,7 +102,9 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
       cut = o.name.lastIndexOf("-");
     if (!m.isMesh) return;
     const name = o.name.slice(0, cut);
-    found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: plain(m.geometry, m.matrixWorld) });
+    const shape = plain(m.geometry, m.matrixWorld);
+    if (name in boxes.boxes) stripped(shape);
+    found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: shape });
   });
   return {
     data: withSites(withWorks(data)),

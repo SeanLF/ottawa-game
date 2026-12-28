@@ -267,33 +267,3 @@ export const showcase = (
     [0, h, l, h],
   ]);
 };
-export const shrub = (s: Sheet, [x, y, z]: Point, r: number, seed: number, fine: boolean) => {
-  const n = fine ? 8 : 4,
-    dice = (k: number) => {
-      const v = Math.sin(seed * 12.99 + k * 78.23) * 43758.55;
-      return v - Math.floor(v);
-    };
-  const net = (
-    fine
-      ? [
-          [0.95, 0],
-          [1.06, 0.35],
-          [0.86, 0.72],
-          [0.46, 0.96],
-          [0.02, 1.02],
-        ]
-      : [
-          [1, 0],
-          [0.8, 0.7],
-          [0.02, 1],
-        ]
-  ).map(([f, h], row) =>
-    range(n + 1).map((k) => {
-      const j = k % n,
-        t = ((j + 0.6 * dice(j)) / n) * Math.PI * 2,
-        q = r * f * (0.82 + 0.36 * dice(j));
-      return [x + Math.cos(t) * q, y + Math.sin(t) * q, z + h * r * (0.9 + 0.2 * dice(j + 30))];
-    }),
-  );
-  draped(s, net, "grass", [0.055 + 0.04 * dice(3), 0.105 + 0.05 * dice(4), 0.03]);
-};

@@ -27,6 +27,7 @@ export const SHRUBS = [
   "sapling",
   "willow",
   "planter",
+  "spruce",
 ] as const;
 const at = (name: (typeof SHRUBS)[number]) => SHRUBS.indexOf(name),
   BYTES = 9,

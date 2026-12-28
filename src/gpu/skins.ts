@@ -219,8 +219,8 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
   const top = open ? float(0) : step(0.98, normalWorldGeometry.y),
     grit = spots(world.noise, 0.7, positionWorld.xz).a;
   m.name = open ? "shop glass" : "glass";
-  m.colorNode = mix(vec3(dust.mul(0.03).add(0.006)), vec3(0.2, 0.195, 0.185).mul(grit.mul(0.4).add(0.8)), top);
-  m.roughnessNode = mix(dust.mul(0.1).add(0.03), 0.95, top);
+  m.colorNode = mix(vec3(dust.mul(0.004).add(0.008)), vec3(0.2, 0.195, 0.185).mul(grit.mul(0.4).add(0.8)), top);
+  m.roughnessNode = mix(dust.mul(0.03).add(0.03), 0.95, top);
   m.normalNode = bumpMap(fine, float(open ? 0.002 : 0.004));
   if (open) {
     m.transparent = true;

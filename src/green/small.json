@@ -1,0 +1,15 @@
+{
+  "boxes": {
+    "planter_fir": {
+      "soil": 0.52,
+      "plants": [
+        ["spruce", -0.38, 0.7, 0.36],
+        ["spruce", 0, 1.0, 0.44],
+        ["spruce", 0.4, 0.62, 0.34],
+        ["bloom", -0.19, 0.16, 0.24],
+        ["bloom", 0.21, 0.14, 0.24]
+      ]
+    }
+  },
+  "bed": { "each": 1.3, "high": 0.62, "wide": 1.05, "kinds": ["shrub", "box", "shrub", "bloom", "shrub", "mound"] }
+}

@@ -1,9 +1,11 @@
 import { groundSkin, sodOf } from "./ground.ts";
+import { grassed } from "./grassed.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraViewMatrix,
+  faceDirection,
   float,
   max,
   mix,
@@ -31,6 +33,8 @@ import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
+import { crowned } from "./crown.ts";
+import { shrubSkin, unseen } from "./shrub.ts";
 import { flatRoof, houseSkins, painted, paneSkin, wallSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
@@ -164,7 +168,10 @@ const makers = (world: World) => {
     },
     piece: (key: string) =>
       key === "housewall" || key === "partsolid"
-        ? (parts ??= wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
+        ? (parts ??= grassed(
+            world,
+            wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide),
+          ))
         : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
       const works = key === "shore" ? SHORE : WORKS,
@@ -261,17 +268,19 @@ const makers = (world: World) => {
           .mul(mix(vec3(0.72, 0.78, 0.7), vec3(1.02, 0.94, 0.78), tone.mul(0.5).add(each.mul(0.5))))
           .mul(varying(ink.r).mul(0.8).add(0.2)),
         gold = vec3(evenly(seen.rgb)).mul(mix(vec3(1.7, 0.5, 0.18), vec3(1.9, 1.35, 0.3), tone)),
-        own = mix(green, gold, fall.mul(ever.oneMinus())) as unknown as V3,
+        own = mix(green, gold, fall.mul(ever.oneMinus())).mul(crowned()) as unknown as V3,
         m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
+      m.alphaToCoverage = true;
+      m.normalNode = normalView.mul(faceDirection);
       holes.set(m, seen.a);
-      m.thicknessColorNode = own.mul(vec3(1.3, 1.35, 0.7)) as never;
+      m.thicknessColorNode = own.mul(vec3(1.15, 1.28, 0.7)) as never;
       Object.assign(m, {
         thicknessDistortionNode: float(0.25),
         thicknessAmbientNode: float(0.12),
         thicknessAttenuationNode: float(0.5),
         thicknessPowerNode: float(3),
-        thicknessScaleNode: float(0.6),
+        thicknessScaleNode: float(0.75),
       });
       shapes.place(m, shapes.tree(true));
       return m;
@@ -293,26 +302,6 @@ const makers = (world: World) => {
       holes.set(m, seen.a);
       m.normalNode = transformNormalToView(vec3(0, 1, 0));
       shapes.place(m, shapes.blade(key === "low-turf" ? 5.5 : 15));
-      return m;
-    },
-    shrub: () => {
-      const part = four("part"),
-        tone = varying(shapes.treeTone()),
-        leaf = varying(step(0.5, part.x).mul(step(part.x, 1.5).add(step(2.5, part.x)))),
-        stick = varying(step(1.5, part.x).mul(step(part.x, 2.5))),
-        open = varying(part.y),
-        p = uv().sub(0.5).mul(2),
-        round = step(p.x.mul(p.x).mul(2.2).add(p.y.mul(p.y)), 0.9),
-        m = new Leaf({ side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.4 });
-      const speck = spots(world.noise, 1.4, positionWorld.xz.add(positionWorld.y)).a,
-        green = mix(vec3(0.045, 0.085, 0.02), vec3(0.12, 0.17, 0.05), tone.mul(0.5).add(speck.mul(0.5))).mul(
-          open.mul(0.75).add(0.35),
-        );
-      const whole = mix(float(1), round, leaf) as unknown as F;
-      m.colorNode = vec4(mix(green, vec3(0.16, 0.12, 0.09), stick), whole);
-      holes.set(m, whole);
-      m.thicknessColorNode = green.mul(vec3(1.5, 1.7, 0.5)) as never;
-      shapes.place(m, shapes.shrub());
       return m;
     },
     glass: (key: string) => paneSkin(world, key === "clearpane"),
@@ -422,11 +411,24 @@ export const dresser = (world: World) => {
       had = shared.get(sort);
     if (had) return had;
     const fresh =
-      kind === "plain" ? plain(m, has("color")) : kind === "leaf" && !has("color") ? make.bark() : make[kind](key);
+      kind === "plain"
+        ? plain(m, has("color"))
+        : kind === "shrub"
+          ? shrubbed(m)
+          : kind === "leaf" && !has("color")
+            ? make.bark()
+            : make[kind](key);
     if (!m.colorWrite) Object.assign(fresh, { colorWrite: false, depthWrite: false });
     fresh.name ||= sort;
     shared.set(sort, fresh);
     return fresh;
+  };
+  const shrubbed = (m: THREE.Material): THREE.NodeMaterial => {
+    const leaves = ownOf(m).told.leaves?.value as THREE.Texture | undefined;
+    if (!leaves) return unseen();
+    const { skin, alpha } = shrubSkin(leaves);
+    holes.set(skin, alpha);
+    return skin;
   };
   const casters = new Map<string, THREE.NodeMaterial>(),
     cast = (m: THREE.NodeMaterial): THREE.NodeMaterial => {
