@@ -188,3 +188,12 @@ test("the clear ground before a door is a rectangle five metres out and the door
   assert.equal(inFront(d, ...at(d.half + 0.41, 2)), false);
   assert.equal(inFront(d, ...at(-(d.half + 0.41), 2)), false);
 });
+test("the ground beside a hall door keeps a body clear of its side wall", () => {
+  const d = door({ out: [0.2331, 0.9725] }),
+    at = (side: number, out: number): [number, number] => spotOf(d, side, out);
+  assert.equal(inFront(d, ...at(d.half + sizes.body, 0.8)), true);
+  assert.equal(inFront(d, ...at(-(d.half + sizes.body), 0.8)), true);
+  assert.equal(inFront(d, ...at(d.half + sizes.body + 0.01, 0.8)), false);
+  assert.equal(inFront(d, ...at(-(d.half + sizes.body + 0.01), 0.8)), false);
+  assert.equal(inFront(d, ...at(d.half + sizes.body, 2)), false);
+});

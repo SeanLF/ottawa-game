@@ -61,7 +61,9 @@ const GROUP = "Rideau Centre",
     source: "inside" as const,
     ...spacing(size, high),
   }),
-  fittingsOf = Object.entries(FIT).map(([kind, { size }]) => row(`inside:fitting:${kind}`, kind, size, 1.4)),
+  fittingsOf = Object.entries(FIT)
+    .filter(([kind]) => kind !== "space")
+    .map(([kind, { size }]) => row(`inside:fitting:${kind}`, kind, size, 1.4)),
   stallsOf = Object.entries(GOODS).map(([kind, { size }]) => row(`inside:stall:${kind}`, kind, size, 3)),
   kitOf = places.kit.map(({ id, size }) => row(`inside:kit:${id}`, id, size, Math.max(1, size[1]))),
   legendOf = Object.values(LEGEND).map(({ id }) => row(`inside:legend:${id}`, id, [1.2, 1.2], 1.5)),

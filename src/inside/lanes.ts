@@ -11,8 +11,11 @@ export interface Lane {
 export const outOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[0] + (y - d.at[1]) * d.out[1];
 export const sideOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[1] - (y - d.at[1]) * d.out[0];
 export const inFront = (d: Door, x: number, y: number): boolean => {
-  const out = outOf(d, x, y);
-  return out >= 0 && out <= FRONT && Math.abs(sideOf(d, x, y)) <= d.half + WIDE;
+  const out = outOf(d, x, y),
+    side = Math.abs(sideOf(d, x, y));
+  return (
+    out >= 0 && out <= FRONT && (side <= d.half + WIDE || (out <= stopOf(d) && side <= d.half + sizes.body + 1e-3))
+  );
 };
 export const spotOf = (d: Door, side: number, out: number): Point => [
   d.at[0] + d.out[1] * side + d.out[0] * out,
