@@ -18,6 +18,7 @@ import {
   smoothstep,
   texture,
   renderGroup,
+  step,
   uniform,
   uv,
   varying,
@@ -29,9 +30,11 @@ import type { Skin } from "../nordic/soup.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
+import { type Finish, finishIndices, FINISHES, STEPS } from "./part.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 type F = Node<"float">;
 export interface World {
   noise: THREE.Texture;
@@ -228,6 +231,50 @@ const glow = (world: World): Stuff => {
   return m;
 };
 
+export const partSkin = (world: World, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
+  const ink = varying(attribute<"vec4">("color", "vec4")) as unknown as V4,
+    tone = ink.rgb as unknown as V3,
+    code = ink.a.mul(STEPS).add(0.03).floor() as unknown as F,
+    exact = (finish: Finish): F =>
+      finishIndices(finish)
+        .reduce<F>(
+          (all, k) => all.add(step(code.sub(k).abs(), 0.5) as unknown as F) as unknown as F,
+          float(0) as unknown as F,
+        )
+        .clamp(0, 1) as unknown as F,
+    masks = new Map<Finish, F>(FINISHES.map((finish) => [finish, exact(finish)])),
+    others = FINISHES.filter((finish) => finish !== "paint").reduce(
+      (all, finish) => all.add(masks.get(finish) as F) as unknown as F,
+      float(0) as unknown as F,
+    ),
+    metal = painted(world, tone, 0.4),
+    sources: Record<Finish, Stuff> = {
+      paint: painted(world, tone, 0.72),
+      metal,
+      boards: coat(world, { set: "boards", wide: 1.57, from: [1.15, 1.15], bump: 0.9, gloss: 0.15 }, tone),
+      ashlar: coat(world, { set: "ashlar", wide: 2.05, from: [2.5, 2.5], bump: 1.2 }, tone),
+      brick: coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1 }, tone),
+    };
+  masks.set("paint", float(1).sub(others).clamp(0, 1) as unknown as F);
+  metal.metalnessNode = float(0.45);
+  const pick = <T extends V3 | F>(get: (m: Stuff) => T | undefined, or: T): T => {
+    let out: T | null = null;
+    for (const finish of FINISHES) {
+      const value = get(sources[finish]) ?? or,
+        mask = masks.get(finish) as F;
+      out = out === null ? value : (mix(out, value, mask) as unknown as T);
+    }
+    return out as T;
+  };
+  const part = new Stuff({ side });
+  part.name = "part";
+  part.colorNode = pick((m) => m.colorNode as unknown as V3, vec3(0));
+  part.normalNode = pick((m) => m.normalNode as unknown as V3 | undefined, normalView as unknown as V3);
+  part.roughnessNode = pick((m) => m.roughnessNode as unknown as F | undefined, float(0.8));
+  part.aoNode = pick((m) => m.aoNode as unknown as F | undefined, float(1));
+  part.metalnessNode = pick((m) => m.metalnessNode as unknown as F | undefined, float(0));
+  return part;
+};
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   const [brick, ashlar, rubble, render, boards, slate] = [
     coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1 }),
