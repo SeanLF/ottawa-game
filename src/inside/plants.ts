@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { MeshStandardNodeMaterial } from "three/webgpu";
+import { dFdx, dFdy, log2, texture, uv, vec2, vec3, vec4 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { picture } from "../green/sheets";
@@ -27,25 +29,28 @@ const CANVAS: Record<string, [number, number, number]> = {
 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   kept = new Map<string, Promise<THREE.Mesh[]>>();
-const leafy = (map: THREE.Texture, tone: number): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({
-      map,
-      color: tone,
+const leafy = (map: THREE.Texture, tone: number): MeshStandardNodeMaterial => {
+  const { width, height } = map.source.data as { width: number; height: number },
+    size = vec2(width || 1024, height || 512),
+    at = uv(),
+    seen = texture(map, at),
+    texel = at.mul(size),
+    ddx = dFdx(texel),
+    ddy = dFdy(texel),
+    boost = log2(ddx.dot(ddx).max(ddy.dot(ddy)))
+      .mul(0.5)
+      .max(0)
+      .mul(0.28)
+      .add(1),
+    tint = new THREE.Color(tone),
+    m = new MeshStandardNodeMaterial({
       side: THREE.DoubleSide,
       alphaTest: 0.42,
       alphaToCoverage: true,
       roughness: 0.8,
       envMapIntensity: 0.6,
-    }),
-    { width, height } = map.source.data as { width: number; height: number },
-    size = `vec2(${(width || 1024).toFixed(1)}, ${(height || 512).toFixed(1)})`;
-  m.customProgramCacheKey = () => `leafy ${size}`;
-  m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>\nvec2 texel = vMapUv * ${size}, ddx = dFdx(texel), ddy = dFdy(texel); diffuseColor.a *= 1.0 + 0.28 * max(0.0, 0.5 * log2(max(dot(ddx, ddx), dot(ddy, ddy))));`,
-    );
-  };
+    });
+  m.colorNode = vec4(seen.rgb.mul(vec3(tint.r, tint.g, tint.b)), seen.a.mul(boost));
   return m;
 };
 const part = (root: THREE.Group, name: string, material: THREE.Material, over = false): THREE.Mesh => {
@@ -170,7 +175,7 @@ export interface Leaf {
   size: number;
   sort: Sort;
 }
-const drawn = new Map<Sort, Promise<THREE.MeshStandardMaterial>>();
+const drawn = new Map<Sort, Promise<MeshStandardNodeMaterial>>();
 export const leaves = async (all: readonly Leaf[]): Promise<THREE.InstancedMesh[]> => {
   const m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
