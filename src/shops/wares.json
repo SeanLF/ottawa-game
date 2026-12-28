@@ -117,7 +117,7 @@
     "hot-dog": {"says": "Street hot dog", "symbol": "fork.knife", "price": 7, "gives": {"heals": 15}, "about": "Mustard, onions, no questions. You eat it at once and get 15 health."},
     "sunday-car": {"says": "Grandpa's Sunday Car", "symbol": "car.fill", "price": 1900, "gives": {"ride": {"model": "sedan", "paint": "#6a5a45"}}, "about": "One owner, forty years, never over sixty. The tissues are still on the back shelf."},
     "vanier": {"says": "Vanier 88", "symbol": "car.fill", "price": 2400, "gives": {"ride": {"model": "sedan", "paint": "#24463a"}}, "about": "A diesel that starts on the third try and then never stops. You hear it before you see it."},
-    "band-van": {"says": "Band Van", "symbol": "car.fill", "price": 9500, "gives": {"ride": {"model": "van", "paint": "#17181a"}}, "about": "Four bands have lived in it. One of them was good. The smell stays."},
+    "band-van": {"says": "Band Van", "symbol": "car.fill", "price": 9500, "gives": {"ride": {"model": "van", "paint": "#303133"}}, "about": "Four bands have lived in it. One of them was good. The smell stays."},
     "muskeg": {"says": "Muskeg", "symbol": "car.fill", "price": 12500, "gives": {"ride": {"model": "suv", "paint": "#6a5a45"}}, "about": "Climbs anything, drinks everything. There is still some bog in the doors."},
     "toonie": {"says": "Toonie", "symbol": "car.fill", "price": 29900, "gives": {"ride": {"model": "hatch", "paint": "#e8e9ea"}}, "about": "Electric, small, quiet. It costs more than two dollars, whatever the name says."},
     "moose": {"says": "Angry Moose", "symbol": "car.fill", "price": 168000, "gives": {"ride": {"model": "suv", "paint": "#c8742c"}}, "about": "Electric, enormous and in a bad mood. Everybody else gives way."},
