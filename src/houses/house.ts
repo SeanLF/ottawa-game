@@ -260,7 +260,194 @@ const lid = (s: Sink, f: Frame, spots: readonly (readonly [number, number])[], v
   }
 };
 
-const EAVE = 0.35;
+const EAVE = 0.35,
+  ROOF = 0.16,
+  BOARD = 0.12,
+  CAP = 0.06;
+type RoofPoint = readonly [number, number, number];
+const fascia = (
+  s: Sink,
+  f: Frame,
+  a: RoofPoint,
+  b: RoofPoint,
+  [du, dd]: readonly [number, number],
+  width: number,
+  tone: Tone,
+) => {
+  const at = (p: RoofPoint, w: number, down: number): RoofPoint => [p[0] + du * w, p[1] - down, p[2] + dd * w],
+    outerTop = [at(a, 0, -0.01), at(b, 0, -0.01)] as const,
+    innerTop = [at(a, width, -0.01), at(b, width, -0.01)] as const,
+    outerLow = [at(a, 0, ROOF), at(b, 0, ROOF)] as const,
+    innerLow = [at(a, width, ROOF), at(b, width, ROOF)] as const;
+  flat(s, f, [outerLow[0], outerLow[1], outerTop[1], outerTop[0]], tone, true);
+  flat(s, f, [innerLow[0], innerTop[0], innerTop[1], innerLow[1]], tone, true);
+  flat(s, f, [outerLow[0], innerLow[0], innerLow[1], outerLow[1]], dim(tone, 0.75), true);
+  flat(s, f, [outerTop[0], outerTop[1], innerTop[1], innerTop[0]], tone, true);
+  flat(s, f, [outerLow[0], outerTop[0], innerTop[0], innerLow[0]], dim(tone, 0.85), true);
+  flat(s, f, [outerTop[1], outerLow[1], innerLow[1], innerTop[1]], dim(tone, 0.85), true);
+};
+export const roofEave = (low: number, high: number, run: number): number =>
+  low - (EAVE * (high - low)) / Math.max(run, 0.01);
+const beneath = (s: Sink, f: Frame, p: readonly RoofPoint[], tone: Tone) =>
+  flat(
+    s,
+    f,
+    [...p].reverse().map(([u, v, d]): RoofPoint => [u, v - ROOF, d]),
+    dim(tone, 0.55),
+    true,
+  );
+interface RoofShape {
+  s: Sink;
+  f: Frame;
+  u0: number;
+  u1: number;
+  d0: number;
+  d1: number;
+  um: number;
+  dm: number;
+  wide: number;
+  deep: number;
+  low: number;
+  high: number;
+  a: number;
+  b: number;
+  near: number;
+  far: number;
+  v: number;
+  tone: Tone;
+  wall: Tone;
+  trim: Tone;
+  seed: number;
+  bare: boolean;
+}
+const plane = (r: RoofShape, p: readonly RoofPoint[], t = r.tone) => {
+  flat(r.s, r.f, p, t, true);
+  beneath(r.s, r.f, p, r.tone);
+};
+const hipRoof = (r: RoofShape) => {
+  const { s, f, um, dm, wide, deep, high, a, b, near, far, v, trim, bare } = r;
+  const cut = Math.min(wide, deep) / 2,
+    [p, q] =
+      wide > deep
+        ? ([
+            [um - (wide / 2 - cut), high, dm],
+            [um + (wide / 2 - cut), high, dm],
+          ] as const)
+        : ([
+            [um, high, dm + (deep / 2 - cut)],
+            [um, high, dm - (deep / 2 - cut)],
+          ] as const),
+    [l, r2] = wide > deep ? [p, q] : [p, p],
+    [l2, q2] = wide > deep ? [p, q] : [q, q],
+    sides: readonly (readonly RoofPoint[])[] = [
+      [[a, v, near], [b, v, near], r2, l],
+      [[b, v, far], [a, v, far], l2, q2],
+      wide > deep ? [[b, v, near], [b, v, far], q] : [[b, v, near], [b, v, far], q, p],
+      wide > deep ? [[a, v, far], [a, v, near], p] : [[a, v, far], [a, v, near], p, q],
+    ];
+  for (const side of sides) plane(r, side);
+  if (bare) return;
+  box(s, f, a - CAP, a + CAP, v - ROOF, v + 0.02, far, near, trim);
+  box(s, f, b - CAP, b + CAP, v - ROOF, v + 0.02, far, near, trim);
+  box(s, f, a, b, v - ROOF, v + 0.02, far - CAP, far + CAP, trim);
+  box(s, f, a, b, v - ROOF, v + 0.02, near - CAP, near + CAP, trim);
+};
+const acrossRoof = (r: RoofShape) => {
+  const { s, f, u0, u1, d0, d1, um, wide, low, high, a, b, near, far, v, tone, wall, trim, seed, bare } = r;
+  const slopes: readonly (readonly RoofPoint[])[] = [
+    [
+      [b, v, near],
+      [b, v, far],
+      [um, high, far],
+      [um, high, near],
+    ],
+    [
+      [a, v, far],
+      [a, v, near],
+      [um, high, near],
+      [um, high, far],
+    ],
+  ];
+  for (const side of slopes) plane(r, side, tone);
+  flat(
+    s,
+    f,
+    [
+      [u0, low, d1],
+      [u1, low, d1],
+      [um, high, d1],
+    ],
+    wall,
+  );
+  flat(
+    s,
+    f,
+    [
+      [u1, low, d0],
+      [u0, low, d0],
+      [um, high, d0],
+    ],
+    wall,
+  );
+  if (bare) return;
+  box(s, f, a - CAP, a + CAP, v - ROOF, v + 0.02, far, near, trim);
+  box(s, f, b - CAP, b + CAP, v - ROOF, v + 0.02, far, near, trim);
+  for (const d of [near, far]) {
+    const inward = d === near ? -1 : 1;
+    fascia(s, f, [a, v, d], [um, high, d], [0, inward], BOARD, trim);
+    fascia(s, f, [um, high, d], [b, v, d], [0, inward], BOARD, trim);
+  }
+  const w = Math.min(0.42, wide * 0.09),
+    y = low + (high - low) * 0.22,
+    hole = { u0: um - w, u1: um + w, v0: y, v1: y + Math.min(1.1, (high - low) * 0.38), shape: "low" as const };
+  window(s, f, hole, -0.03, [1, 2], trim, seed, d1);
+};
+const alongRoof = (r: RoofShape) => {
+  const { s, f, u0, u1, d0, d1, dm, low, high, a, b, near, far, v, tone, wall, trim, bare } = r;
+  const slopes: readonly (readonly RoofPoint[])[] = [
+    [
+      [a, v, near],
+      [b, v, near],
+      [b, high, dm],
+      [a, high, dm],
+    ],
+    [
+      [b, v, far],
+      [a, v, far],
+      [a, high, dm],
+      [b, high, dm],
+    ],
+  ];
+  for (const side of slopes) plane(r, side, tone);
+  flat(
+    s,
+    f,
+    [
+      [u1, low, d1],
+      [u1, low, d0],
+      [u1, high, dm],
+    ],
+    wall,
+  );
+  flat(
+    s,
+    f,
+    [
+      [u0, low, d0],
+      [u0, low, d1],
+      [u0, high, dm],
+    ],
+    wall,
+  );
+  if (bare) return;
+  box(s, f, a, b, v - ROOF, v + 0.02, near - CAP, near, trim);
+  box(s, f, a, b, v - ROOF, v + 0.02, far, far + CAP, trim);
+  for (const u of [a, b]) {
+    const inward = u === a ? 1 : -1;
+    fascia(s, f, [u, v, near], [u, high, dm], [inward, 0], BOARD, trim);
+    fascia(s, f, [u, high, dm], [u, v, far], [inward, 0], BOARD, trim);
+  }
+};
 const pitched = (
   s: Sink,
   f: Frame,
@@ -278,154 +465,35 @@ const pitched = (
     dm = (d0 + d1) / 2,
     wide = u1 - u0,
     deep = d1 - d0,
-    drop = 0.18,
-    a = u0 - EAVE,
-    b = u1 + EAVE,
-    near = d1 + EAVE,
-    far = d0 - EAVE,
-    v = low - drop,
-    thick = 0.16;
-  if (form === "hip") {
-    const cut = Math.min(wide, deep) / 2,
-      [p, q] =
-        wide > deep
-          ? ([
-              [um - (wide / 2 - cut), high, dm],
-              [um + (wide / 2 - cut), high, dm],
-            ] as const)
-          : ([
-              [um, high, dm + (deep / 2 - cut)],
-              [um, high, dm - (deep / 2 - cut)],
-            ] as const),
-      [l, r] = wide > deep ? [p, q] : [p, p],
-      [l2, r2] = wide > deep ? [p, q] : [q, q];
-    flat(s, f, [[a, v, near], [b, v, near], r, l], tone, true);
-    flat(s, f, [[b, v, far], [a, v, far], l2, r2], tone, true);
-    flat(s, f, wide > deep ? [[b, v, near], [b, v, far], q] : [[b, v, near], [b, v, far], q, p], tone, true);
-    flat(s, f, wide > deep ? [[a, v, far], [a, v, near], p] : [[a, v, far], [a, v, near], p, q], tone, true);
-  } else if (ridge === "across") {
-    flat(
+    run = form === "hip" ? Math.min(wide, deep) / 2 : ridge === "across" ? wide / 2 : deep / 2,
+    shape: RoofShape = {
       s,
       f,
-      [
-        [b, v, near],
-        [b, v, far],
-        [um, high, far],
-        [um, high, near],
-      ],
+      u0,
+      u1,
+      d0,
+      d1,
+      um,
+      dm,
+      wide,
+      deep,
+      low,
+      high,
+      a: u0 - EAVE,
+      b: u1 + EAVE,
+      near: d1 + EAVE,
+      far: d0 - EAVE,
+      v: roofEave(low, high, run),
       tone,
-      true,
-    );
-    flat(
-      s,
-      f,
-      [
-        [a, v, far],
-        [a, v, near],
-        [um, high, near],
-        [um, high, far],
-      ],
-      tone,
-      true,
-    );
-    flat(
-      s,
-      f,
-      [
-        [u0, low, d1],
-        [u1, low, d1],
-        [um, high - 0.05, d1],
-      ],
       wall,
-    );
-    flat(
-      s,
-      f,
-      [
-        [u1, low, d0],
-        [u0, low, d0],
-        [um, high - 0.05, d0],
-      ],
-      wall,
-    );
-    if (bare) return;
-    flat(
-      s,
-      f,
-      [
-        [a, v - thick, near + 0.02],
-        [um, high - thick * 1.4, near + 0.02],
-        [um, high + 0.02, near + 0.02],
-        [a, v + 0.02, near + 0.02],
-      ],
       trim,
-      true,
-    );
-    flat(
-      s,
-      f,
-      [
-        [um, high - thick * 1.4, near + 0.02],
-        [b, v - thick, near + 0.02],
-        [b, v + 0.02, near + 0.02],
-        [um, high + 0.02, near + 0.02],
-      ],
-      trim,
-      true,
-    );
-    const w = Math.min(0.42, wide * 0.09),
-      y = low + (high - low) * 0.22,
-      hole = { u0: um - w, u1: um + w, v0: y, v1: y + Math.min(1.1, (high - low) * 0.38), shape: "low" as const };
-    window(s, f, hole, -0.03, [1, 2], trim, seed, d1);
-  } else {
-    flat(
-      s,
-      f,
-      [
-        [a, v, near],
-        [b, v, near],
-        [b, high, dm],
-        [a, high, dm],
-      ],
-      tone,
-      true,
-    );
-    flat(
-      s,
-      f,
-      [
-        [b, v, far],
-        [a, v, far],
-        [a, high, dm],
-        [b, high, dm],
-      ],
-      tone,
-      true,
-    );
-    flat(
-      s,
-      f,
-      [
-        [u1, low, d1],
-        [u1, low, d0],
-        [u1, high - 0.05, dm],
-      ],
-      wall,
-    );
-    flat(
-      s,
-      f,
-      [
-        [u0, low, d0],
-        [u0, low, d1],
-        [u0, high - 0.05, dm],
-      ],
-      wall,
-    );
-    if (!bare) box(s, f, a, b, v - thick, v + 0.02, near - 0.1, near, trim);
-  }
+      seed,
+      bare,
+    };
+  if (form === "hip") hipRoof(shape);
+  else if (ridge === "across") acrossRoof(shape);
+  else alongRoof(shape);
 };
-
 const BOXED = 0.93,
   STEEP = 1.15,
   SPIRE = 4;
