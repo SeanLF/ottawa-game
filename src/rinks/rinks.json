@@ -10,6 +10,7 @@
     "puddle": { "edge": "none", "frost": "late", "lines": false, "each": 30, "most": 7, "game": 0, "lamps": 0 }
   },
   "board": 1.07,
+  "edge": { "thick": 0.12, "below": 0.25, "rail": [0.17, 0.05] },
   "seat": [0.46, 0.5],
   "gap": 2.2,
   "round": 9,

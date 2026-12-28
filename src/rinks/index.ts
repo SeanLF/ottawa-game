@@ -14,22 +14,9 @@ import { type Game, kickOff, play } from "./game";
 import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice";
 import places from "./places.json";
 import { raised } from "./pool";
-import { pools } from "./pools";
+import { pools, rimShows } from "./pools";
 import rules from "./rinks.json";
-import {
-  circle,
-  type Frame,
-  frameOf,
-  type Loop,
-  loopOf,
-  outward,
-  pointOn,
-  spotOf,
-  topOf,
-  type Turner,
-  widest,
-  world,
-} from "./turn";
+import { circle, type Frame, frameOf, type Loop, loopOf, spotOf, topOf, type Turner, widest, world } from "./turn";
 
 interface Body {
   calm: boolean;
@@ -117,8 +104,8 @@ export const rinks = async (
       built = build(rink, loop, height),
       row = rules.kinds[rink.kind];
     if (!built) return;
-    const { level, group, seats, posts, lamps } = built,
-      sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind), posts },
+    const { level, group, seats, posts, solids, lamps } = built,
+      sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind), posts, solids },
       most = widest(loop),
       game = row.game ? kickOff(frame.long, frame.wide, row.game) : null,
       placed = lampLay ? lampLay("lamp_town", lamps) : { posts: [], clear: () => {} };
@@ -193,8 +180,7 @@ export const rinks = async (
             loop,
             name,
             full,
-            rink,
-            rim: [wide, high],
+            rim: [, high],
           },
         } = b,
         far = Math.hypot(loop.mid[0] - me.x, loop.mid[1] - me.y);
@@ -214,16 +200,13 @@ export const rinks = async (
         if (high > 0.2)
           kept.set(name, {
             box: boxOf(loop.at),
-            posts: Array.from({ length: Math.ceil(loop.long / 0.5) }, (_, k) => {
-              const [x, y] = pointOn(loop, k * 0.5),
-                [nx, ny] = outward(loop, k * 0.5);
-              return { x: x + (nx * wide) / 2, y: y + (ny * wide) / 2, r: wide / 2 };
-            }),
+            solids: b.made.solids,
+            when: () => rimShows(b.pool, uSeason.value.x),
           });
       }
       if (b.made) {
         b.made.wet.visible = snow < full;
-        b.made.group.visible = !rink || snow < full;
+        b.made.group.visible = rimShows(b.pool, snow);
       }
     }
   };

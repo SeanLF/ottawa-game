@@ -5,9 +5,11 @@ import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/swe
 import { built } from "../water/stone";
 import { hash } from "../core/chance.ts";
 import type { Post } from "../core/room";
+import { segmentSolid, type SolidSegment } from "../core/solid.ts";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
 import { boardMesh, type Glow } from "./glow";
+import { boardsOf } from "./boards.ts";
 import { halo } from "./halo";
 import { sheet } from "./sheet";
 
@@ -32,6 +34,7 @@ export interface Built {
   level: number;
   seats: Seat[];
   posts: Post[];
+  solids: SolidSegment[];
   shines?: () => void;
   lamps: [number, number, number, number][];
 }
@@ -315,7 +318,6 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     seats: Seat[] = [],
     posts: Post[] = [],
     lamps: [number, number, number, number][] = [],
-    n = Math.round(loop.long),
     at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
   const gate = gateOf(
     loop,
@@ -337,38 +339,27 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
       return Math.min(d, part - d);
     },
     open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden || way(s) < rules.gap / 2 + 0.7,
-    thick = row.edge === "seat" ? rules.seat[1] : 0.12,
+    thick = row.edge === "seat" ? rules.seat[1] : rules.edge.thick,
     tall = row.edge === "seat" ? rules.seat[0] : rules.board,
-    rail = 0.05,
-    board = rink.glow
-      ? boardMesh(loop, rink.glow, { thick, tall, level, ground, skip: (v) => way(v) < rules.gap / 2 }, show)
-      : null;
-  if (row.edge !== "none")
-    for (let k = 0; k < n; k += 1) {
-      const s = (k * loop.long) / n,
-        t = ((k + 1) * loop.long) / n;
-      if (way((s + t) / 2) < rules.gap / 2) continue;
-      for (const q of [0.25, 0.75]) {
-        const [x, y] = pointOn(loop, s + (t - s) * q),
-          [nx, ny] = outward(loop, s);
-        posts.push({
-          x: x + (nx * thick) / 2,
-          y: y + (ny * thick) / 2,
-          r: Math.max(0.12, thick / 2),
-          tall: tall + (row.edge === "board" ? rail : 0),
-        });
-      }
-      const P = [s, t].map((v) => {
-          const [x, y] = pointOn(loop, v),
-            [nx, ny] = outward(loop, v);
-          return [x + (nx * thick) / 2, y + (ny * thick) / 2] as const;
-        }),
-        low = Math.min(...P.map(([x, y]) => ground(x, y)), level) - 0.25,
-        [a, b] = P.map(([x, y]): Spot => [x, y, low]);
-      if (!board) beam(h, a, b, thick, level + tall - low, BOARD, -9, show);
-      if (row.edge === "board")
-        beam(h, [a[0], a[1], level + tall], [b[0], b[1], level + tall], 0.17, rail, OAK, -9, show);
+    [railWide, rail] = rules.edge.rail,
+    panels =
+      row.edge === "none" && !rink.glow
+        ? []
+        : boardsOf(loop, { thick, tall, level, ground, skip: (v) => way(v) < rules.gap / 2 }),
+    board = rink.glow ? boardMesh(loop, rink.glow, panels, show) : null,
+    solids = panels.map(({ solid }) => solid);
+  for (const { solid } of panels) {
+    const {
+      footprint: { from, to },
+      bottom,
+      top,
+    } = solid;
+    if (!board) beam(h, [...from, bottom], [...to, bottom], thick, top - bottom, BOARD, -9, show);
+    if (row.edge === "board") {
+      beam(h, [...from, top], [...to, top], railWide, rail, OAK, -9, show);
+      solids.push(segmentSolid(from, to, railWide / 2, { bottom: top, top: top + rail }));
     }
+  }
   heaped(h, loop, ground, level, row.edge === "none" ? 0 : thick + rules.heap.from, open, show);
   if (hut)
     for (let a = -size[0] / 2; a <= size[0] / 2 + 0.01; a += size[0] / Math.ceil(size[0] / 0.8))
@@ -441,5 +432,5 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
   if (board) group.add(board);
   const round = rink.glow ? halo(loop, rink.glow, level) : null;
   if (round) group.add(round.group);
-  return { group, level, seats, posts, lamps, shines: round?.step };
+  return { group, level, seats, posts, solids, lamps, shines: round?.step };
 };

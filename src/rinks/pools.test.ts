@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { iced, taken } from "./clear.ts";
-import { inPool, mesh, pools } from "./pools.ts";
+import { inPool, mesh, pools, rimShows } from "./pools.ts";
 
 const lens = pools.find((p) => p.name === "City Hall"),
   plaza = pools.find((p) => p.name === "Marion Dewar Plaza"),
@@ -17,6 +17,12 @@ test("both pools at City Hall have an outline, and the plaza's is the rink's", (
   assert.ok(lens && plaza);
   assert.equal(plaza.rink, true);
   assert.ok(plaza.loop.at.length > 20);
+});
+test("only the plaza rim disappears when its rink replaces the pool", () => {
+  assert.ok(lens && plaza);
+  assert.equal(rimShows(plaza, plaza.full - 0.01), true);
+  assert.equal(rimShows(plaza, plaza.full), false);
+  assert.equal(rimShows(lens, lens.full), true);
 });
 test("every jet rises from the water, away from the rim", () => {
   assert.ok(lens);
