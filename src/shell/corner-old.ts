@@ -94,10 +94,11 @@ const oldHouse = (): THREE.Group => {
   const meshOf = (part: NonNullable<typeof packed.solid>, material: THREE.Material, shadow: boolean): THREE.Mesh => {
     const geometry = new THREE.BufferGeometry();
     for (const { name, list: own, width, share } of part.parts) {
-      if (name === "color") {
-        const color = new Float32Array(own.length);
-        for (let k = 0; k < own.length; k += 1) color[k] = own[k] / 65535;
-        geometry.setAttribute(name, new THREE.BufferAttribute(color, width));
+      if (name === "color" || name === "normal") {
+        const scale = name === "color" ? 65535 : 127,
+          many = new Float32Array(own.length);
+        for (let k = 0; k < own.length; k += 1) many[k] = own[k] / scale;
+        geometry.setAttribute(name, new THREE.BufferAttribute(many, width));
       } else {
         geometry.setAttribute(name, new THREE.BufferAttribute(own, width, share));
       }
