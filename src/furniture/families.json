@@ -1,0 +1,40 @@
+{
+  "hut": {
+    "shape": "hut",
+    "shared": {
+      "deep": 5,
+      "trim": "#e6dcc6",
+      "wood": ["#8a6b4a", "#6b5138"]
+    },
+    "variants": {
+      "hut_red": {
+        "wide": 5,
+        "wall": ["#7d2a24", "#6e241f", "#863129"],
+        "roof": ["#5b5148", "#534940", "#4a4139"],
+        "shade": ["#e6dcc6", "#7d2a24"],
+        "serve": "fryer"
+      },
+      "hut_blue": {
+        "wide": 4.6,
+        "wall": ["#c98f98", "#bd828c", "#d39ba3"],
+        "roof": ["#46607f", "#3e5673", "#364c66"],
+        "shade": ["#e6dcc6", "#46607f"],
+        "serve": "icecream"
+      }
+    }
+  },
+  "planter": {
+    "shape": "planter",
+    "shared": {
+      "wide": 0.62,
+      "deep": 0.3,
+      "high": 0.5
+    },
+    "variants": {
+      "planter_lime": { "kind": "lime" },
+      "planter_plum": { "kind": "plum", "wide": 0.95, "deep": 0.26 },
+      "planter_rust": { "kind": "rust", "wide": 0.42, "deep": 0.42, "high": 0.46 },
+      "planter_fir": { "kind": "fir" }
+    }
+  }
+}
