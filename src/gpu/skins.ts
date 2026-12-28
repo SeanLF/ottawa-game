@@ -350,7 +350,7 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
         flat("calcada", true),
         flat("calcada-n", false),
         flat("calcada-r", false),
-        scan("asphalt"),
+        scan("render"),
       ],
       at = uv(),
       lum = evenly(texture(c, at).rgb),
@@ -366,12 +366,12 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
     ({ stone, form } = slabbed(world));
     way = normalView as unknown as V3;
   } else if (pattern === "stone") {
-    const speck = evenly(texture(scan("asphalt").c, positionWorld.xz.div(1.6)).rgb).div(0.42);
+    const speck = evenly(texture(scan("render").c, positionWorld.xz.div(1.6)).rgb).div(0.42);
     stone = vec3(0.4, 0.39, 0.365).mul(mix(1, speck, 0.2));
     form = { r: float(1), g: float(0.75), b: float(0.5) };
     way = normalView as unknown as V3;
   } else if (pattern === "kerb") {
-    const grain = scan("asphalt"),
+    const grain = scan("render"),
       cell = uv().mul(SETTS),
       f = cell.fract().sub(0.5).abs(),
       edge = max(f.x, f.y),
