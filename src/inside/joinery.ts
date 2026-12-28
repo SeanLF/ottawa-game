@@ -1,6 +1,7 @@
 import type { Kit, Laid, Stuff } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
+import { putSeat } from "./seats.ts";
 
 export interface Tools {
   kit: Kit;
@@ -200,17 +201,14 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
     put("paint", [0.12, 0.16], [-0.24, 0.24], [0.86, 1.16], DARK);
     put("paint", [0.06, 0.2], [-0.07, 0.07], [0.77, 0.86], DARK);
   },
-  pew: ({ put, half, t }) => {
-    if (t.size[1])
-      for (const q of [-2, 0, 2])
-        put("cloth", [-0.2, 0.24], [((q - 0.97) * half) / 3, ((q + 0.97) * half) / 3], [0.46, 0.52]);
-    put("wood", [-0.22, 0.24], [-half, half], [0.41, 0.46], GREY(1.05));
-    put("wood", [-0.3, -0.24], [-half, half], [0.46, 0.92]);
-    put("wood", [-0.33, -0.21], [-half, half], [0.92, 0.97], GREY(0.8));
-    for (const q of [-half, -half / 3, half / 3, half]) {
-      put("wood", [-0.3, 0.2], [q - 0.035, q + 0.035], [0, 0.41], GREY(0.8));
-      if (Math.abs(q) === half) put("wood", [-0.3, 0.24], [q - 0.04, q + 0.04], [0.41, 0.68], GREY(0.85));
-    }
+  pew: ({ kit, t, z }) => {
+    const seed = Math.round(Math.abs(t.at[0] * 13 + t.at[1] * 7));
+    putSeat(kit.paint, "pew", seed, {
+      at: t.at,
+      turn: t.turn,
+      z,
+      wide: t.wide,
+    });
   },
   dock: stall,
   witness: (k) => {

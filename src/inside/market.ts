@@ -1,5 +1,6 @@
 import type { Stuff } from "./fittings.ts";
 import type { Tools } from "./joinery.ts";
+import { putSeat } from "./seats.ts";
 import type { Spot, Tint } from "./shell.ts";
 
 type Range = [number, number];
@@ -974,35 +975,12 @@ export const MARKET: Record<string, (k: Tools) => void> = {
     put("metal", about(OUTER + 0.14, 0.02), [-half + 0.1, half - 0.8], [0.24, 0.28], GREY(1.1));
     till(k, half - 0.3);
     for (const [i, s] of stools(k.t.wide).entries()) {
-      round(
-        k,
-        s,
-        1.95,
-        0,
-        [
-          [0.2, 0],
-          [0.2, 0.02],
-          [0.03, 0.05],
-          [0.03, 0.42],
-          [0.001, 0.42],
-        ],
-        DARK,
-        10,
-      );
-      round(
-        k,
-        s,
-        1.95,
-        0.4,
-        [
-          [0.17, 0],
-          [0.19, 0.03],
-          [0.17, 0.075],
-          [0.001, 0.08],
-        ],
-        ENAMEL,
-        12,
-      );
+      const seed = Math.round(k.t.at[0] * 13 + k.t.at[1] * 7 + i * 19);
+      putSeat(k.kit.paint, "stool", seed, {
+        at: k.spot(s, 1.95),
+        turn: k.t.turn,
+        z: k.z,
+      });
       if (i % 3 === 2) continue;
       round(
         k,
