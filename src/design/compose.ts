@@ -14,6 +14,7 @@ export interface Wall {
   at: number;
   covered?: boolean;
   plain?: boolean;
+  roomAt?: (x: number, y: number) => number;
 }
 export interface Placed {
   part: PartName | "Eave" | "Gable";
@@ -26,6 +27,7 @@ export interface Placed {
   tall: number;
   seed: number;
   plants: boolean;
+  room?: number;
 }
 const FIRST = 4.1,
   STOREY = 3.3;
@@ -87,6 +89,7 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
       x = ax + dx * u,
       y = ay + dy * u;
     if (blocked(x + dy * 1.3, y - dx * 1.3)) continue;
+    const room = wall.roomAt?.(x, y);
     if (!wall.plain)
       for (const [z0, z1, level] of floors) {
         const row = level === 0 ? style.rows.ground : level === count && count > 1 ? style.rows.top : style.rows.middle,
@@ -105,6 +108,7 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
           tall: z1 - z0,
           seed: chance(seed, bay, level + 50) * 97,
           plants: chance(seed, bay * 3 + 1, level) < pick.plants,
+          room,
         });
       }
     if (!wall.covered)
