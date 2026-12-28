@@ -6,10 +6,11 @@ import type { Start } from "./dolls.ts";
 import { struckAt } from "./dolls.ts";
 import { SIDE, tileOf } from "./floor.ts";
 import type { Engine } from "./groups.ts";
-import { type Pose, physics, type Rolling } from "./index.ts";
+import { type Pose, physics, type Rolling, type Site } from "./index.ts";
 import { corners, formOf, type Hull } from "./rides.ts";
 import { rising } from "./rising.ts";
 import { FLOATS, type Tells, type Told } from "./wire.ts";
+import { segmentPost, segmentSolid } from "../core/solid.ts";
 import { stage } from "./world.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine,
@@ -219,9 +220,9 @@ const near = () => {
     };
   return it;
 };
-const city = (rides: Rolling[] = []) => {
+const city = (rides: Rolling[] = [], posts?: Site["posts"]) => {
   const worker = near(),
-    p = physics({ height: () => 5, walls: () => [1, 2, 3, 4], rides: () => rides, worker: () => worker });
+    p = physics({ height: () => 5, walls: () => [1, 2, 3, 4], rides: () => rides, posts, worker: () => worker });
   p.warm();
   worker.onmessage?.({ data: { did: "ready" } } as MessageEvent<Tells>);
   return {
@@ -341,4 +342,30 @@ test("a car seems as fast as it is, however uneven the frames are", () => {
   ticks.slice(1).forEach((m, k) => {
     assert.ok(Math.abs((m.rides[1] - ticks[k].rides[1]) / m.dt - 12) < 0.01);
   });
+});
+test("a rink board stops every loose thing along its whole length, not only where the first one asked", () => {
+  const board = segmentSolid([0, 0], [12, 0], 0.06, { bottom: 5, top: 6.1 }),
+    { p, worker } = city([], (x, y, room) => [segmentPost(board, x, y, room)].filter((post) => post !== null)),
+    thrown = (x: number) =>
+      p.throws(
+        {
+          at: [x, 5.5, -1],
+          boxes: [[0, 0, 0, 0.3, 0.3, 0.3, 0, 0, 0, 1, 1]],
+          kilos: 5,
+          speed: [0, 0, 9],
+          hit: [0, 0, 0],
+        },
+        () => undefined,
+      );
+  thrown(5.5);
+  thrown(7.4);
+  p.step(1 / 60);
+  const tick = worker.told.find((m) => m.do === "tick");
+  assert.ok(tick?.do === "tick");
+  const stands = Array.from({ length: tick.posts.length / 4 }, (_, k) => tick.posts[k * 4]);
+  for (let x = 1; x < 11; x += 0.1)
+    assert.ok(
+      stands.some((at) => Math.abs(at - x) < 0.15),
+      `open at ${x.toFixed(1)}`,
+    );
 });
