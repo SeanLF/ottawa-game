@@ -454,8 +454,7 @@ export const stoneSkin = (world: World, key: string, base: V3, rough: number, as
   if (row?.as === "metal") return metal(world, base, row.rough, row.share);
   return painted(world, base, row?.rough ?? rough, as);
 };
-export const paneSkin = (world: World, open = false, home = false): THREE.NodeMaterial =>
-  glass(world, home ? "home" : "office", open);
+export const paneSkin = (world: World, open = false, lit: Lit = "never"): THREE.NodeMaterial => glass(world, lit, open);
 export const pieceSkin = (world: World, key: string, colour: number, rough: number): THREE.NodeMaterial => {
   const old = made.get(key);
   if (old) return old;

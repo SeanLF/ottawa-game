@@ -44,7 +44,11 @@ const schema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("piece"), side: z.enum(["front", "double"]) }),
   z.strictObject({ kind: z.literal("masonry"), shore: z.boolean() }),
   z.strictObject({ kind: z.literal("blade"), height: z.number().positive() }),
-  z.strictObject({ kind: z.literal("glass"), clear: z.boolean(), home: z.boolean().default(false) }),
+  z.strictObject({
+    kind: z.literal("glass"),
+    clear: z.boolean(),
+    lit: z.enum(["never", "office", "home"]).default("never"),
+  }),
   z.strictObject({ kind: z.literal("fountain"), part: z.enum(["stone", "water", "falls"]) }),
   z.strictObject({ kind: z.literal("line"), bridge: z.boolean() }),
 ]);

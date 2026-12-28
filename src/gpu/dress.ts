@@ -312,8 +312,8 @@ const makers = (world: World) => {
       return m;
     },
     glass: (key: string) => {
-      const { clear, home } = optionsOf(key, "glass");
-      return paneSkin(world, clear, home);
+      const { clear, lit } = optionsOf(key, "glass");
+      return paneSkin(world, clear, lit);
     },
     fountain: (key: string) => fountainSkin(world, optionsOf(key, "fountain").part),
     water: () => {

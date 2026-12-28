@@ -146,7 +146,8 @@ const livedIn = (code: F, high: F, luck: F): F => {
     flats = step(code, ROWS + 0.5).mul(glass.oneMinus());
   return step(code.sub(HOUSE).abs(), 0.5).max(flats.mul(low)) as unknown as F;
 };
-const STEPS_OPEN = 63,
+const LEFT_ON = 0.12,
+  STEPS_OPEN = 63,
   hours = ({ sort, home }: Wall): F => {
     const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F),
       share = lights.element(home.clamp(0, 1).toInt()) as unknown as F;
@@ -307,7 +308,7 @@ export const openings = (wall: Wall): Openings => {
       .mul(sells.oneMinus())
       .mul(step(mix(head, sill, drop), gy)) as unknown as F,
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: max(step(room.mul(0.75).add(luck.mul(0.25)), share), sells.mul(open)) as unknown as F,
+    lit: step(room.mul(0.75).add(luck.mul(0.25)), mix(share, mix(LEFT_ON, 1, open), sells)) as unknown as F,
     shop: sells as F,
     own: luck.mul(13.7).fract() as unknown as F,
   };
