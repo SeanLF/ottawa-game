@@ -11,8 +11,8 @@ const withoutReads = (text: string): string =>
     .replace(/uni\.uWave\.value\.set\(/g, "");
 
 test("the edge of the dreamed city has one home on the card and one rule on the processor, so nothing follows another wave", () => {
-  const own = globSync("src/**/*.ts").filter((f) => {
-    if (f.endsWith(".test.ts") || f === HOME || WIRING.has(f)) return false;
+  const own = [...globSync("src/**/*.ts"), ...globSync("src/**/*.tsx")].filter((f) => {
+    if (/\.test\.tsx?$/.test(f) || f === HOME || WIRING.has(f)) return false;
     const text = readFileSync(f, "utf8");
     return /uniform\([^;]{0,90}uni\.uWave\.value/.test(text) || /uni\.uWave\.value/.test(withoutReads(text));
   });
