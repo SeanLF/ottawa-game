@@ -1,8 +1,25 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  clamp,
+  float,
+  mix,
+  mx_noise_float,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  uniform,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { type Held, hold, release } from "../draw/batch";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { maskOf } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, me, patch } from "../core/core";
+import { CELL, me, uni } from "../core/core";
+import { blend } from "../draw/wave.ts";
 import { bankAt, type Near, steady } from "../road/kerb";
 import { beside, type Net, trimmed } from "../road/roads";
 import rules from "./winter.json";
@@ -19,19 +36,40 @@ const { rank, reach, step: PACE, look, open, broad } = rules.banks,
     [0.42, 0.62],
     [0.72, 0],
   ];
-const material = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.92 }),
-  "bank",
-  "attribute vec2 heap; varying vec2 vHeap; varying vec3 vAt3;",
-  "vHeap = heap; vAt3 = position; transformed.y -= 3.0 * dreamAt(vec2(position.x, -position.z)) + 2.0 * (1.0 - smoothstep(0.1, 0.7, uSeason.x));",
-  "varying vec2 vHeap; varying vec3 vAt3;",
-  {
-    color_fragment:
-      "float n1 = noise2(vAt3.xz * 2.3) * 0.6 + noise2(vAt3.xz * 7.0 + vAt3.y * 5.0) * 0.4, n2 = noise2(vAt3.xz * 21.0 + vAt3.y * 13.0), high = vHeap.x + (n1 - 0.5) * 0.7; vec3 grime = mix(vec3(0.16, 0.14, 0.12), vec3(0.40, 0.38, 0.35), n1), snowy = vec3(0.78, 0.83, 0.90) * (0.90 + 0.12 * n2); float dirt = (1.0 - smoothstep(0.10, 0.85, high)) * mix(0.35, 0.95, vHeap.y); dirt = max(dirt, 0.55 * smoothstep(0.62, 0.78, n1) * vHeap.y); diffuseColor.rgb = mix(snowy, grime * (0.8 + 0.4 * n2), dirt); ploughed = 1.0;",
-    normal_fragment_maps:
-      "{ vec2 b = vAt3.xz * 3.1 + vAt3.y * vec2(2.3, 1.7), c = vAt3.xz * 11.0 + vAt3.y * vec2(9.0, 7.0); float e = 0.3, o = noise2(b) + 0.35 * noise2(c); vec3 lean = vec3(noise2(b + vec2(e, 0)) + 0.35 * noise2(c + vec2(e, 0)) - o, 0.0, noise2(b + vec2(0, e)) + 0.35 * noise2(c + vec2(0, e)) - o); normal = normalize(normal - (viewMatrix * vec4(lean * 1.5, 0.0)).xyz * (1.0 - smoothstep(25.0, 70.0, length(vViewPosition)))); }",
-  },
-);
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value));
+const dreamAt = (p: V2): F => {
+  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
+    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
+  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
+};
+const material = new Surface("snow bank", () => {
+  const heap = attribute<"vec2">("heap", "vec2"),
+    p = positionGeometry,
+    n = mx_noise_float(p.xz.mul(2.3).add(p.y)).mul(0.5).add(0.5),
+    high = heap.x.add(n.sub(0.5).mul(0.7)),
+    snowy = vec3(0.78, 0.83, 0.9).mul(n.mul(0.12).add(0.9)),
+    grime = mix(vec3(0.16, 0.14, 0.12), vec3(0.4, 0.38, 0.35), n),
+    dirt = smoothstep(0.1, 0.85, high)
+      .oneMinus()
+      .mul(mix(0.35, 0.95, heap.y))
+      .max(smoothstep(0.62, 0.78, n).mul(0.55).mul(heap.y)),
+    sink = dreamAt(vec2(p.x, p.z.negate()))
+      .mul(3)
+      .add(
+        float(1)
+          .sub(smoothstep(0.1, 0.7, now.snow))
+          .mul(2),
+      );
+  return {
+    look: "snow",
+    pixel: mix(snowy, grime, dirt) as unknown as V3,
+    rough: float(0.92),
+    shape: () => ({ at: vec3(p.x, p.y.sub(sink), p.z) as unknown as V3, up: normalGeometry }),
+  };
+});
 const noise = (x: number, y: number) => {
   const h = (a: number, b: number) => {
       const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
