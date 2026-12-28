@@ -1,7 +1,14 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { attribute, float, mix, mx_noise_float, smoothstep, varying, vec3 } from "three/tsl";
 import { patch } from "../../core/core";
+import { now } from "../../draw/blocks/now.ts";
+import { Surface } from "../../draw/blocks/surface.ts";
 import { HILL, type Hill } from "./hill.ts";
+
+type F = Node<"float">;
+type V3 = Node<"vec3">;
 
 const LAMPS = [-2.7, 4, 11, 18, 25].flatMap((u): [number, number][] => [
     [u, HILL.sides[1] - 0.25],
@@ -106,21 +113,36 @@ export const snow = (hill: Hill): THREE.BufferGeometry => {
     .setIndex(index);
 };
 export const snowy = () =>
-  patch(
-    new THREE.MeshStandardMaterial({ roughness: 0.85 }),
-    "snow hill",
-    "attribute vec3 lane; attribute float lamp; varying vec3 vLaneS; varying float vLampS;",
-    "vLaneS = lane; vLampS = lamp;",
-    "varying vec3 vLaneS; varying float vLampS;",
-    {
-      color_fragment: `ploughed = 1.0; float iceS = smoothstep(0.72, 0.92, vLaneS.x), trodS = smoothstep(0.2, 0.45, vLaneS.x) * (1.0 - iceS), nearS = 1.0 - smoothstep(0.01, 0.06, fwidth(vLaneS.z));
-float lumpS1 = noise2(vLaneS.yz * 1.7) * 0.6 + noise2(vLaneS.yz * 6.3) * 0.4, runS = noise2(vec2(vLaneS.y * 0.35, vLaneS.z * 13.0)) * 0.6 + noise2(vec2(vLaneS.y * 1.1, vLaneS.z * 37.0)) * 0.4 * nearS;
-vec3 snowS = vec3(0.78, 0.83, 0.90) * (0.92 + 0.11 * lumpS1), trodC = vec3(0.70, 0.74, 0.80) * (0.86 + 0.2 * noise2(vLaneS.yz * 4.7)), iceC = mix(vec3(0.42, 0.58, 0.69), vec3(0.72, 0.81, 0.87), runS); diffuseColor.rgb = mix(mix(snowS, trodC, trodS), iceC, iceS);`,
-      roughnessmap_fragment: "roughnessFactor = mix(0.85, 0.16 + 0.22 * runS, iceS);",
-      emissivemap_fragment:
-        "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.70, 0.40) * vLampS * uNight * 0.75;",
-    },
-  );
+  new Surface("snow hill", () => {
+    const lane = varying(attribute<"vec3">("lane", "vec3")) as unknown as V3,
+      lamp = varying(attribute<"float">("lamp", "float")) as unknown as F,
+      icy = smoothstep(0.72, 0.92, lane.x) as unknown as F,
+      trod = smoothstep(0.2, 0.45, lane.x).mul(icy.oneMinus()) as unknown as F,
+      lump = mx_noise_float(vec3(lane.yz.mul(1.7), 0))
+        .mul(0.5)
+        .add(0.5) as unknown as F,
+      run = mx_noise_float(vec3(lane.y.mul(0.35), lane.z.mul(13), 2))
+        .mul(0.5)
+        .add(0.5) as unknown as F,
+      snow = vec3(0.78, 0.83, 0.9).mul(lump.mul(0.11).add(0.92)) as unknown as V3,
+      trodden = vec3(0.7, 0.74, 0.8).mul(
+        mx_noise_float(vec3(lane.yz.mul(4.7), 0))
+          .mul(0.2)
+          .add(0.86),
+      ) as unknown as V3,
+      ice = mix(vec3(0.42, 0.58, 0.69), vec3(0.72, 0.81, 0.87), run) as unknown as V3,
+      colour = mix(mix(snow, trodden, trod), ice, icy) as unknown as V3;
+    return {
+      look: "snow",
+      pixel: colour,
+      rough: mix(float(0.85), float(0.16).add(run.mul(0.22)), icy) as unknown as F,
+      glow: colour
+        .mul(vec3(1, 0.7, 0.4))
+        .mul(lamp)
+        .mul(now.night)
+        .mul(0.75) as unknown as V3,
+    };
+  });
 export const timber = (hill: Hill): THREE.BufferGeometry => {
   const parts: THREE.BufferGeometry[] = [],
     turn = -Math.atan2(hill.out(1, 0)[1] - hill.out(0, 0)[1], hill.out(1, 0)[0] - hill.out(0, 0)[0]);
