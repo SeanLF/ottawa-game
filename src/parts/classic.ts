@@ -1,27 +1,44 @@
-// @ts-nocheck
 import { ShapeUtils, Vector2 } from "three";
 import { lathe } from "./old.ts";
 import { cross, type sheet, unit } from "./sheet.ts";
 
-type Point = number[];
-interface Side {
+export type Point = number[];
+export interface Side {
   a: Point;
   b: Point;
   long: number;
   way: number[];
   n: number[];
 }
-interface Frame {
+export interface Frame {
   degrees: number;
   place: (p: Point) => Point;
   way: (p: Point) => Point;
 }
-interface BlockOptions {
+export interface BlockOptions {
   sides?: boolean;
   top?: boolean;
   under?: boolean;
 }
-type Sheet = ReturnType<typeof sheet>;
+export type Sheet = ReturnType<typeof sheet>;
+export type Pen = ReturnType<typeof pen>;
+export interface FrontOptions {
+  bays: number;
+  end?: number;
+  wide?: number;
+  skip?: (k: number, r: number) => boolean;
+}
+export interface Style {
+  plinth: number;
+  order: number;
+  attic: number;
+  top: number;
+  rows: [number, number][];
+  stone: number[];
+  base: number[];
+  sash: number[];
+}
+type CorniceStyle = Pick<Style, "plinth" | "order" | "attic" | "top" | "stone" | "base">;
 const minus = (a: Point, b: Point) => a.map((v, k) => v - b[k]),
   dot = (a: Point, b: Point) => a.reduce((s, v, k) => s + v * b[k], 0);
 export const frameOf = (degrees: number, [x0, y0]: Point): Frame => {
@@ -36,7 +53,7 @@ export const frameOf = (degrees: number, [x0, y0]: Point): Frame => {
 };
 export const grown = (ring: Point[], d: number): Point[] =>
   ring.map((p, k) => {
-    const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]],
+    const [a, b] = [ring[(k - 1 + ring.length) % ring.length], ring[(k + 1) % ring.length]],
       n = [
         [a, p],
         [p, b],
@@ -134,7 +151,7 @@ export const pen = (s: Sheet, frame: Frame) => {
     for (const [z, e, on] of [
       [z1, 1, top],
       [z0, -1, under],
-    ])
+    ] as [number, number, boolean][])
       if (on)
         face([at(u0, d0, z), at(u1, d0, z), at(u1, d1, z), at(u0, d1, z)], [0, 0, e], look, tone, [
           [u0, 0, deep, 1],
@@ -199,18 +216,18 @@ export const pen = (s: Sheet, frame: Frame) => {
   return { face, plate, block, belt, lid, turned, place: frame.place, way: frame.way };
 };
 export const front = (
-  draw,
-  w,
-  { bays, end = 1.5, wide = 1.45, skip = () => false },
-  { plinth, order, attic, top, rows, stone, base, sash },
-  detail,
+  draw: Pen,
+  w: Side,
+  { bays, end = 1.5, wide = 1.45, skip = () => false }: FrontOptions,
+  { plinth, order, attic, top, rows, stone, base, sash }: Style,
+  detail: boolean,
 ) => {
   const { plate, block, face } = draw,
     each = (w.long - 2 * end) / Math.max(bays, 1),
-    mid = (k) => end + (k + 0.5) * each,
+    mid = (k: number) => end + (k + 0.5) * each,
     half = Math.min(wide, each * 0.6) / 2,
-    out = (z) => (z < plinth ? 0.12 : 0),
-    skin = (z) => (z < plinth ? ["masonry:0", base] : ["masonry:3", stone]);
+    out = (z: number) => (z < plinth ? 0.12 : 0),
+    skin = (z: number): [string, number[]] => (z < plinth ? ["masonry:0", base] : ["masonry:3", stone]);
   if (!detail || !bays) {
     plate(w, 0, w.long, -4, plinth, 0.12, ...skin(0));
     plate(w, 0, w.long, plinth, top, 0, ...skin(top));
@@ -235,7 +252,11 @@ export const front = (
     for (let k = 0; k < bays; k += 1) {
       if (skip(k, r)) continue;
       const [u0, u1] = [mid(k) - half, mid(k) + half],
-        at = (u, e, z) => [w.a[0] + w.way[0] * u + w.n[0] * e, w.a[1] + w.way[1] * u + w.n[1] * e, z],
+        at = (u: number, e: number, z: number): Point => [
+          w.a[0] + w.way[0] * u + w.n[0] * e,
+          w.a[1] + w.way[1] * u + w.n[1] * e,
+          z,
+        ],
         b = d - 0.32;
       edges.push(u0, u1);
       plate(w, u0, u1, z0, z1, b, "pane:1", sash, true);
@@ -274,7 +295,13 @@ export const front = (
       block(w, u - strip / 2, u + strip / 2, attic + 0.1, top - 0.8, 0, 0.1, "masonry:3", stone);
     }
 };
-export const cornices = (draw, ring, { plinth, order, attic, top, stone, base }, detail, on = () => true) => {
+export const cornices = (
+  draw: Pen,
+  ring: Point[],
+  { plinth, order, attic, top, stone, base }: CorniceStyle,
+  detail: boolean,
+  on: (k: number) => boolean = () => true,
+) => {
   const { belt, block } = draw;
   if (detail) {
     belt(ring, plinth - 0.28, plinth, 0.24, "masonry:0", base, on);
@@ -294,7 +321,16 @@ export const cornices = (draw, ring, { plinth, order, attic, top, stone, base },
       }
     });
 };
-export const column = (draw, p, z0, z1, r, n, tone, detail) => {
+export const column = (
+  draw: Pen,
+  p: Point,
+  z0: number,
+  z1: number,
+  r: number,
+  n: Point,
+  tone: number[],
+  detail: boolean,
+) => {
   const { turned, block } = draw;
   turned(
     p,
@@ -315,7 +351,7 @@ export const column = (draw, p, z0, z1, r, n, tone, detail) => {
     "plaster",
     tone,
   );
-  const w = { a: p, way: [-n[1], n[0]], n, long: 1 };
+  const w: Side = { a: p, b: [p[0] - n[1], p[1] + n[0]], way: [-n[1], n[0]], n, long: 1 };
   if (!detail) return;
   for (const e of [-1, 1])
     block(w, e * r * 0.95 - 0.2, e * r * 0.95 + 0.2, z1 - 0.62, z1 - 0.2, -r * 0.85, r * 0.95, "plaster", tone, {
