@@ -62,25 +62,26 @@ const shadeIn = (scene: THREE.Scene, shapes: THREE.BufferGeometry[], map: THREE.
 export const stand = async (scene: THREE.Scene): Promise<Beds> => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     beds: Beds = { near: [], middle: [], light: [], shade: [] };
-  await Promise.all(
-    forms.map(async (form, n) => {
-      const { leaf, bark } = table.forms[form],
-        [model, sprig, bunch, skin] = await Promise.all([
-          modelOf(gltf, `/trees/stand-${form}.glb`),
-          foliage(`sprig-${leaf}`),
-          foliage(`bunch-${leaf}`),
-          packed(`trees-bark-${bark}-color`, true, AGAIN),
-        ]);
-      for (const variant of table.seeds.keys()) {
-        const slot = n + variant * forms.length;
-        for (const level of details) {
-          const shapes = ["leaf", "wood"].map((part) => shaped(model.scene, `${variant}-${level}-${part}`)),
-            map = table.levels[level].bunch ? bunch : sprig;
-          beds[level][slot] = seenIn(scene, level, shapes, [map, skin]);
-          if (level === "middle") beds.shade[slot] = shadeIn(scene, shapes, map);
-        }
-      }
+  const loaded = await Promise.all(
+    forms.map((form) => {
+      const { leaf, bark } = table.forms[form];
+      return Promise.all([
+        modelOf(gltf, `/trees/stand-${form}.glb`),
+        foliage(`sprig-${leaf}`),
+        foliage(`bunch-${leaf}`),
+        packed(`trees-bark-${bark}-color`, true, AGAIN),
+      ]);
     }),
   );
+  for (const [n, [model, sprig, bunch, skin]] of loaded.entries())
+    for (const variant of table.seeds.keys()) {
+      const slot = n + variant * forms.length;
+      for (const level of details) {
+        const shapes = ["leaf", "wood"].map((part) => shaped(model.scene, `${variant}-${level}-${part}`)),
+          map = table.levels[level].bunch ? bunch : sprig;
+        beds[level][slot] = seenIn(scene, level, shapes, [map, skin]);
+        if (level === "middle") beds.shade[slot] = shadeIn(scene, shapes, map);
+      }
+    }
   return beds;
 };

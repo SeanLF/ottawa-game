@@ -1,5 +1,6 @@
 {
   "afterPictureMs": 850,
+  "askAgainMs": 8000,
   "quietMs": 160,
   "idleBudgetMs": 4,
   "lookAheadSeconds": 3,

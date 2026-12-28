@@ -1704,7 +1704,9 @@ const survey = (): void => {
     urgent(() => {
       treesAsked = true;
       return fineTrees(scene).catch((e) => {
-        treesAsked = false;
+        setTimeout(() => {
+          treesAsked = false;
+        }, limits.askAgainMs);
         throw e;
       });
     });
