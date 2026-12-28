@@ -182,6 +182,7 @@ interface Ways {
   kinds: Record<string, number>;
   books: Buildings;
   at: (i: number, j: number) => Pick<Block, "air" | "haveAir"> | undefined;
+  turn: () => Promise<void>;
 }
 let mainWays: Lane[] | null = null;
 const mainRoads = async (): Promise<Lane[]> => {
@@ -256,7 +257,7 @@ const laps = () => {
 export const raise = async (
   i: number,
   j: number,
-  { scene, marks, kinds, books, read, at: beside }: Ways,
+  { scene, marks, kinds, books, read, at: beside, turn }: Ways,
   was?: Block,
 ): Promise<Block> => {
   const lap = laps();
@@ -265,6 +266,7 @@ export const raise = async (
       skateway.catch(() => null),
     ]),
     mine = d.own;
+  await turn();
   lap("fetch");
   const group = new THREE.Group(),
     plot = {
@@ -455,6 +457,7 @@ export const raise = async (
     photos: { value: SIDES.slice(1).map(() => blank) },
     have: { value: SIDES.slice(1).map(() => 0) },
   };
+  await turn();
   const cap = ra.length
     ? mesh(
         ra,
@@ -490,10 +493,12 @@ export const raise = async (
       paveFile && opaque(paveFile, false, { flip: false, red: true }),
     ]),
     edge = { ...maskMap.image },
-    stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb },
-    laid = pavingOf(x0, y0, n, 2),
+    stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb };
+  await turn();
+  const laid = pavingOf(x0, y0, n, 2),
     hard = sideOf(await mainRoads().catch(() => []), x0, y0, n, 2),
     curb = Array.from(hard);
+  await turn();
   lap("pictures");
   const hole = opening(i, j),
     fall = Array.from(tall),
@@ -581,6 +586,7 @@ export const raise = async (
   if (!bends({ i, j, unlaid })) oneCopy(land.geometry);
   land.geometry.setIndex(own ?? whole);
   group.add(land);
+  await turn();
   lap("ground");
   const { grove, low } = plants(
     { i, j, n, ground: G, group, shade, tall },
@@ -598,6 +604,7 @@ export const raise = async (
       .map((k) => ({ line: W.subarray(k, k + 4), top: W[k + 5], civic: kindOf(W[k + 7]) === 5 })),
     rink,
   );
+  await turn();
   lap("plants");
   const posts: Block["posts"] = [],
     pond = pool(floats(d.pond ?? ""), floats(d.pondIndex ?? ""));

@@ -21,6 +21,7 @@ import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
+import { turns } from "./city/turns";
 import { sourced } from "./city/sourced";
 import { cover } from "./cover";
 import { cellsWithin, closed, NEAR, type Part, step as unveil } from "./page/curtain";
@@ -1018,6 +1019,7 @@ const rehouse = (): void => {
     });
 };
 rehouse();
+const paces = turns(requestAnimationFrame, () => curtain.phase !== "open");
 const city = growth(blocks, {
   raise: async (i, j, was) => {
     const [marks, kinds] = await known;
@@ -1033,6 +1035,7 @@ const city = growth(blocks, {
           books: put.books,
           at: (x, y) => blocks.get(`${x},${y}`),
           read: (lot) => homes.draws(lot) && !put.books.redone(lot.own),
+          turn: paces,
         },
         was,
       ),
