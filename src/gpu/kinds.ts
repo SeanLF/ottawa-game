@@ -20,6 +20,7 @@ export type Kind =
   | "water"
   | "line"
   | "sign"
+  | "flag"
   | "cover"
   | "none"
   | "plain";
@@ -50,6 +51,7 @@ const ROWS: readonly (readonly [RegExp, Kind])[] = [
   [/^water$/, "water"],
   [/^(line|mark)$/, "line"],
   [/^sign$/, "sign"],
+  [/^country flag$/, "flag"],
   [/^covers$/, "cover"],
 ];
 const SHADER = /^(Raw)?ShaderMaterial$/,

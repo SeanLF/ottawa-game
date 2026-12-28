@@ -1,6 +1,12 @@
 {
   "width": 1024,
   "height": 480,
+  "cell": {
+    "across": 8,
+    "wide": 128,
+    "high": 96,
+    "edge": 2
+  },
   "countries": [
     "af",
     "am",

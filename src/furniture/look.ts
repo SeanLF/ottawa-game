@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
 import { attribute, cameraPosition, dot, float, mix, mod, normalize, smoothstep, step, uniform, vec3 } from "three/tsl";
 import { billboard } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
@@ -63,16 +64,22 @@ diffuseColor.rgb = own;`,
 const beat = uniform(0).onRenderUpdate(() => clocks.uBeat.value),
   turns = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.fromArray(clocks.uTurns.value)),
   hurry = uniform(0).onRenderUpdate(() => clocks.uHurry.value);
+type Whole = Node<"vec4">;
+export const LENSES = [RGB.red, RGB.amber, RGB.green] as const;
+const beatOf = (who: Whole) => {
+  const round = turns.x.add(turns.y).add(turns.z.mul(2)),
+    on = mod(beat.add(who.x).sub(who.y.mul(turns.x.add(turns.z))), round),
+    end = mix(turns.x, turns.y, step(0.5, who.y)),
+    open = step(on, end);
+  return { on, end, open, lampAt: open.mul(2).max(step(on, end.add(turns.w))) };
+};
+export const lampOf = (who: Whole) => beatOf(who).lampAt;
 const glowing = () => {
   const who = attribute<"vec4">("tone", "vec4"),
     seat = attribute<"vec3">("seat", "vec3"),
     right = attribute<"vec3">("right", "vec3"),
     ahead = attribute<"vec3">("ahead", "vec3"),
-    round = turns.x.add(turns.y).add(turns.z.mul(2)),
-    on = mod(beat.add(who.x).sub(who.y.mul(turns.x.add(turns.z))), round),
-    end = mix(turns.x, turns.y, step(0.5, who.y)),
-    open = step(on, end),
-    lampAt = open.mul(2).max(step(on, end.add(turns.w))),
+    { on, end, open, lampAt } = beatOf(who),
     signAt = open.add(step(on, end.sub(hurry))),
     walk = step(0.5, who.z),
     place = seat

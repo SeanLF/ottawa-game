@@ -12,6 +12,7 @@ import {
 } from "react";
 import { factsOf } from "../chrome/facts.ts";
 import { Keys, Sf } from "../chrome/glyphs";
+import { sceneOf } from "../chrome/parts";
 import { Badge } from "../chrome/ui/badge";
 import { Kbd } from "../chrome/ui/kbd";
 import { useView } from "../chrome/view";
@@ -35,7 +36,7 @@ const discs = (of: number): { size: number; far: number } => {
   return { size, far: RIM - size / 2 };
 };
 const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true }),
-  sceneAt = (s: Slot): string | undefined => (s.set?.style ? scenes[`./scenes/${s.id}.webp`] : undefined);
+  sceneAt = (s: Slot): string | undefined => s.set?.style && (scenes[`./scenes/${s.id}.webp`] ?? sceneOf(s.set.style));
 const RING = { inner: HUB + 8, outer: RIM, air: 8, soft: 12 },
   VIEW = `${-ACROSS / 2} ${-ACROSS / 2} ${ACROSS} ${ACROSS}`;
 const Scenes = ({ slots, at }: { slots: readonly Slot[]; at: number | null }) => {

@@ -5,6 +5,7 @@ const here = new URL("./", import.meta.url),
   root = new URL("../../public/", here);
 const { included }: { included: Embassy[] } = JSON.parse(await readFile(new URL("embassies.json", here), "utf8"));
 const countries = [...[...new Set(included.map((e) => e.country))].sort(), "ca"];
+const cell = { across: 8, wide: 128, high: 96, edge: 2 };
 const version = "7.5.0",
   source = `https://raw.githubusercontent.com/lipis/flag-icons/v${version}/`;
 await mkdir(new URL("flags/", here), { recursive: true });
@@ -27,14 +28,14 @@ for (let i = 0; i < countries.length; i++) {
       .extend({ top: 1, bottom: 2, left: 2, right: 2, extendWith: "copy" })
       .png()
       .toBuffer(),
-    left: (i % 8) * 128,
-    top: Math.floor(i / 8) * 96,
+    left: (i % cell.across) * cell.wide,
+    top: Math.floor(i / cell.across) * cell.high,
   });
 }
 await sharp({
   create: {
     width: 1024,
-    height: Math.ceil(countries.length / 8) * 96,
+    height: Math.ceil(countries.length / cell.across) * cell.high,
     channels: 4,
     background: { r: 0, g: 0, b: 0, alpha: 0 },
   },
@@ -45,7 +46,14 @@ await sharp({
 await writeFile(
   new URL("atlas.json", here),
   JSON.stringify(
-    { width: 1024, height: Math.ceil(countries.length / 8) * 96, countries, source, license: "MIT" },
+    {
+      width: 1024,
+      height: Math.ceil(countries.length / cell.across) * cell.high,
+      cell,
+      countries,
+      source,
+      license: "MIT",
+    },
     null,
     2,
   ),

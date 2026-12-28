@@ -20,7 +20,9 @@ import {
 import type { Pattern } from "../contracts/paving.ts";
 import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
+import sheet from "../embassies/atlas.json";
 import { effects } from "./effects";
+import { facade } from "./facade";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Paint, Stuff } from "./light";
@@ -30,11 +32,13 @@ import { alive } from "./rest";
 import * as shapes from "./shapes";
 import { groundSkin, houseSkins, painted, paneSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
+import { signed } from "./signs";
 import { oldHere } from "./years";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
+const UNTOUCHED = THREE.Material.prototype.onBeforeCompile;
 const absent = new Map<string, number>();
 const nameOf = (m: THREE.Material, o: THREE.Object3D): string => {
   const key = m.name || m.customProgramCacheKey();
@@ -103,36 +107,8 @@ const MASONRY = [
     [0.55, 0.48, 0.36],
     [0.1, 0.1, 0.1],
     [0.36, 0.35, 0.33],
-  ] as const,
-  BRICKS = [
-    [0.33, 0.16, 0.11],
-    [0.4, 0.24, 0.17],
-    [0.46, 0.41, 0.34],
-    [0.36, 0.34, 0.32],
-    [0.52, 0.48, 0.41],
-    [0.29, 0.19, 0.15],
   ] as const;
 
-const paneOn = (world: World, m: THREE.MeshStandardNodeMaterial, how: V4, seed: F): void => {
-  const long = how.y.max(1),
-    top = how.z,
-    at = vec2(
-      how.x.mul(long.div(2.7).round().max(1)).div(long),
-      how.w.mul(top.div(3.4).floor().max(1)).div(top.max(1)),
-    ),
-    cell = at.floor(),
-    f = at.fract(),
-    soft = at.fwidth().max(0.002),
-    edge = (v: F, a: number, b: number, w: F) => smoothstep(a, w.add(a), v).mul(smoothstep(b, w.add(b), v).oneMinus()),
-    pane = edge(f.x, 0.28, 0.72, soft.x)
-      .mul(edge(f.y, 0.26, 0.76, soft.y))
-      .mul(step(how.w, top.sub(0.6))),
-    one = shapes.chance(cell.add(seed.floor())),
-    lit = step(0.55, one).mul(world.night);
-  m.colorNode = mix(m.colorNode as V3, vec3(0.02, 0.025, 0.03).add(one.mul(0.03)), pane);
-  m.roughnessNode = mix(m.roughnessNode as F, float(0.08), pane);
-  m.emissiveNode = vec3(1, 0.62, 0.28).mul(lit).mul(pane).mul(0.9);
-};
 const holes = new WeakMap<THREE.Material, F>();
 const makers = (world: World) => {
   const coats = houseSkins(world);
@@ -192,21 +168,7 @@ const makers = (world: World) => {
       }
       return m;
     },
-    brick: () => {
-      const who = four("who"),
-        how = four("how"),
-        dyed = step(who.w, -0.5),
-        seed = who.x.abs().mul(7.31).floor().mod(BRICKS.length),
-        m = stoneSkin(
-          world,
-          "brick",
-          varying(mix(among(seed, BRICKS), unpacked(who.w.negate().sub(1).max(0), 2.2), dyed)) as unknown as V3,
-          0.85,
-        ) as THREE.MeshStandardNodeMaterial;
-      paneOn(world, m, varying(how) as unknown as V4, varying(who.x));
-      m.positionNode = shapes.lifted();
-      return m;
-    },
+    brick: () => facade(world, unpacked),
     roof: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
         seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,
@@ -214,7 +176,37 @@ const makers = (world: World) => {
       m.positionNode = shapes.lifted();
       return m;
     },
-    thing: () => thingSkin(world),
+    flag: () => {
+      const one = varying(attribute<"float">("flag", "float")).add(0.5).floor(),
+        { across, wide, high, edge } = sheet.cell,
+        at = vec2(
+          one
+            .mod(across)
+            .mul(wide)
+            .add(edge)
+            .add(uv().x.mul(wide - 2 * edge))
+            .div(sheet.width),
+          one
+            .div(across)
+            .floor()
+            .mul(high)
+            .add(edge)
+            .add(
+              uv()
+                .y.oneMinus()
+                .mul(high - 2 * edge),
+            )
+            .div(sheet.height)
+            .oneMinus(),
+        ),
+        seen = ofObject.map(at) as unknown as V4,
+        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });
+      m.colorNode = seen;
+      holes.set(m, seen.a);
+      m.positionNode = shapes.flying();
+      return m;
+    },
+    thing: () => signed(world, thingSkin(world)),
     placed: () => {
       const ink = varying(four("color")),
         code = ink.a.mul(10).add(0.5).floor(),
@@ -416,6 +408,10 @@ export const dresser = (world: World) => {
     if (kind === "none") {
       absent.set(key, (absent.get(key) ?? 0) + 1);
       return null;
+    }
+    if (kind === "plain" && m.onBeforeCompile !== UNTOUCHED) {
+      const lost = `plain now: ${key}`;
+      absent.set(lost, (absent.get(lost) ?? 0) + 1);
     }
     const states = STATES.map((name) => m[name as keyof THREE.Material]).join(),
       sort =

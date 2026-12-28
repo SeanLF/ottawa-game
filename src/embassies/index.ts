@@ -48,21 +48,7 @@ export const embassies = async (
     side: THREE.DoubleSide,
     forceSinglePass: true,
   });
-  material.onBeforeCompile = (s) => {
-    s.uniforms.time = uni.uT;
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float time; attribute float flag; varying float vFlag;")
-      .replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nvFlag = flag; float freeEnd = clamp((position.x - 0.1) / 2.4, 0.0, 1.0); transformed.z += freeEnd * (0.22 * sin(position.x * 4.5 - time * 3.0 + flag) + 0.09 * sin(position.y * 6.0 + time * 4.0)); transformed.y -= freeEnd * freeEnd * 0.12;",
-      );
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vFlag;")
-      .replace(
-        "#include <map_fragment>",
-        `vec2 flagUv = vec2((mod(vFlag, 8.0) * 128.0 + 2.0 + vMapUv.x * 124.0) / ${sheet.width}.0, 1.0 - (floor(vFlag / 8.0) * 96.0 + 1.0 + (1.0 - vMapUv.y) * 93.0) / ${sheet.height}.0); diffuseColor *= texture2D(map, flagUv);`,
-      );
-  };
+  material.name = "country flag";
   const poles = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.065, 0.09, 8, 8).translate(0, 4, 0),
       new THREE.MeshStandardMaterial({ color: "#f2f0e8", roughness: 0.8 }),

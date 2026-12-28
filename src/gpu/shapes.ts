@@ -156,6 +156,23 @@ export const lifted = (): V3 =>
       up: normalGeometry,
     };
   });
+export const flying = (): V3 => {
+  const { x, y } = positionGeometry,
+    free = x.sub(0.1).div(2.4).clamp(0, 1),
+    wave = x.mul(4.5).sub(live.time.mul(3)).add(attribute<"float">("flag", "float"));
+  return positionLocal.add(
+    vec3(
+      0,
+      free.mul(free).mul(-0.12),
+      free.mul(
+        wave
+          .sin()
+          .mul(0.22)
+          .add(y.mul(6).add(live.time.mul(4)).sin().mul(0.09)),
+      ),
+    ),
+  ) as unknown as V3;
+};
 export const told = (): V3 =>
   placed(() => {
     const when = attribute<"vec2">("tell", "vec2").y,
