@@ -18,7 +18,7 @@ test("each species row describes branches, a leaf card and a numeric crown", () 
   assert.ok(rows.length > 0);
   for (const [kind, row] of rows) {
     assert.ok((KINDS as readonly string[]).includes(kind));
-    assert.deepEqual(Object.keys(row).sort(), ["branches", "leaf", "size", "spread", "tilt", "weep"]);
+    assert.deepEqual(Object.keys(row).sort(), ["branches", "evergreen", "leaf", "size", "spread", "tilt", "weep"]);
     assert.equal(typeof row.branches, "object");
     assert.ok(row.leaf.length > 0);
     assert.equal(row.size.length, 2);
@@ -26,21 +26,16 @@ test("each species row describes branches, a leaf card and a numeric crown", () 
     assert.ok(Number.isFinite(row.spread) && row.spread > 0.4 && row.spread < 1.5);
     assert.ok(Number.isFinite(row.tilt) && row.tilt > 0 && row.tilt < 4);
     assert.ok(Number.isFinite(row.weep) && row.weep >= 0 && row.weep <= 1);
+    assert.ok(row.evergreen === 0 || row.evergreen === 1);
   }
 });
 
 test("broadleaf species differ in their branch numbers, leaf cards and crown shape", () => {
-  assert.deepEqual(Object.keys(species).sort(), [
-    "birch",
-    "bloom",
-    "elm",
-    "linden",
-    "locust",
-    "maple",
-    "oak",
-    "willow",
-  ]);
-  const rows = Object.values(species),
+  const broadleaf = Object.keys(species)
+    .filter((kind) => kind !== "spruce")
+    .sort();
+  assert.deepEqual(broadleaf, ["birch", "bloom", "elm", "linden", "locust", "maple", "oak", "willow"]);
+  const rows = broadleaf.map((kind) => species[kind as keyof typeof species]!),
     leaves = new Set(rows.map((row) => row.leaf)),
     shapes = new Set(
       rows.map((row) => JSON.stringify({ branches: row.branches, spread: row.spread, tilt: row.tilt, weep: row.weep })),
@@ -88,8 +83,34 @@ test("generated shapes carry the attributes the tree materials and placement rea
     assert.ok(wood.index && leaves.index && wood.index.count > 0 && leaves.index.count > 0);
     assert.equal(leaves.attributes.color.itemSize, 3);
     assert.ok(leaves.attributes.color.count === leaves.attributes.position.count);
-    for (const value of leaves.attributes.color.array) assert.ok(value >= 0 && value <= 1);
+    for (let i = 0; i < leaves.attributes.color.count; i += 1) {
+      assert.ok(leaves.attributes.color.getX(i) >= 0 && leaves.attributes.color.getX(i) <= 1);
+      assert.ok(leaves.attributes.color.getY(i) >= 0 && leaves.attributes.color.getY(i) <= 1);
+      assert.ok(leaves.attributes.color.getZ(i) >= 0 && leaves.attributes.color.getZ(i) <= 2.3);
+    }
     for (const value of leaves.attributes.normal.array) assert.ok(Number.isFinite(value));
     assert.ok(leaves.attributes.uv.count === leaves.attributes.position.count);
+  }
+});
+
+test("the spruce row makes a tapering conifer with needle clump cards", () => {
+  const row = species.spruce;
+  assert.ok(row);
+  assert.equal(row.leaf, "spruce-clump");
+  assert.equal(row.evergreen, 1);
+  assert.ok(grow(row, seeds[0], "near", 0.4).leaves.attributes.color.getZ(0) > 1.01);
+  for (const seed of seeds) {
+    const leaves = grow(row, seed, "near", 0.4).leaves,
+      at = leaves.attributes.position,
+      sums = [0, 0, 0, 0],
+      counts = [0, 0, 0, 0];
+    for (let i = 0; i < at.count; i += 1) {
+      const band = Math.min(3, Math.max(0, Math.floor(at.getY(i) * 4)));
+      sums[band] += Math.hypot(at.getX(i), at.getZ(i));
+      counts[band] += 1;
+    }
+    const widths = sums.map((sum, i) => sum / counts[i]);
+    assert.ok(widths.every((width) => Number.isFinite(width)));
+    assert.ok(widths[0] > widths[3] * 1.35);
   }
 });

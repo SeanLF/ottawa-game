@@ -84,7 +84,8 @@ export const tree = (leaves: boolean): V3 =>
         turn = own.b.mul(7.77).add(0.31).fract(),
         into = ofObject.pair("fadeIn"),
         out = ofObject.pair("fadeOut"),
-        bare = live.season.w.mul(1.51).sub(treeTone().mul(0.5)).clamp(0, 1);
+        ever = step(1.01, own.b),
+        bare = live.season.w.mul(1.51).sub(treeTone().mul(0.5)).clamp(0, 1).mul(ever.oneMinus());
       have = have
         .mul(step(turn, smoothstep(into.x, into.y, far)))
         .mul(step(turn, smoothstep(out.x, out.y, far).oneMinus()))

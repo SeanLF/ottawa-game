@@ -11,6 +11,7 @@ export interface Species {
   spread: number;
   tilt: number;
   weep: number;
+  evergreen: number;
 }
 interface Crown {
   tips: Vector3[];
@@ -21,6 +22,7 @@ interface Crown {
   alongCards: number;
   tilt: number;
   weep: number;
+  evergreen: number;
 }
 
 export const species: Partial<Record<Kind, Species>> = rows;
@@ -127,7 +129,7 @@ const card = [
 ];
 const faces = [0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4];
 
-const crownOf = ({ tips, last, seed, size: [small, large], cards, alongCards, tilt, weep }: Crown) => {
+const crownOf = ({ tips, last, seed, size: [small, large], cards, alongCards, tilt, weep, evergreen }: Crown) => {
   const p: number[] = [],
     uv: number[] = [],
     tones: number[] = [],
@@ -160,7 +162,7 @@ const crownOf = ({ tips, last, seed, size: [small, large], cards, alongCards, ti
             .toArray(),
         );
         uv.push(u, v);
-        tones.push(0.5 + tone * 0.5, y + 0.5, tone);
+        tones.push(0.5 + tone * 0.5, y + 0.5, tone + evergreen * 1.2);
       }
       indices.push(...faces.map((k) => first + k));
     }
@@ -205,6 +207,7 @@ export const grow = (row: Species, seed: number, level: "near" | "middle" | "lig
       alongCards: Math.max(1, Math.round(cards * 0.4)),
       tilt: row.tilt,
       weep: row.weep,
+      evergreen: row.evergreen,
     });
   barkUV(wood);
   leaves.computeBoundingBox();

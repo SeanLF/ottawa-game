@@ -24,7 +24,8 @@
     ],
     "spread": 1,
     "tilt": 2.7,
-    "weep": 0
+    "weep": 0,
+    "evergreen": 0
   },
   "oak": {
     "branches": {
@@ -53,7 +54,8 @@
     ],
     "spread": 1.16,
     "tilt": 2.9,
-    "weep": 0
+    "weep": 0,
+    "evergreen": 0
   },
   "linden": {
     "branches": {
@@ -82,7 +84,8 @@
     ],
     "spread": 0.95,
     "tilt": 1.6,
-    "weep": 0
+    "weep": 0,
+    "evergreen": 0
   },
   "locust": {
     "branches": {
@@ -111,7 +114,8 @@
     ],
     "spread": 0.98,
     "tilt": 2.1,
-    "weep": 0.05
+    "weep": 0.05,
+    "evergreen": 0
   },
   "elm": {
     "branches": {
@@ -140,7 +144,8 @@
     ],
     "spread": 0.76,
     "tilt": 1.4,
-    "weep": 0
+    "weep": 0,
+    "evergreen": 0
   },
   "birch": {
     "branches": {
@@ -169,7 +174,8 @@
     ],
     "spread": 0.8,
     "tilt": 1.8,
-    "weep": 0
+    "weep": 0,
+    "evergreen": 0
   },
   "willow": {
     "branches": {
@@ -198,7 +204,8 @@
     ],
     "spread": 1.02,
     "tilt": 1.1,
-    "weep": 0.32
+    "weep": 0.32,
+    "evergreen": 0
   },
   "bloom": {
     "branches": {
@@ -227,6 +234,38 @@
     ],
     "spread": 1,
     "tilt": 2.5,
-    "weep": 0
+    "weep": 0,
+    "evergreen": 0
+  },
+  "spruce": {
+    "branches": {
+      "children": [
+        6,
+        4
+      ],
+      "branchAngle": [
+        82,
+        60
+      ],
+      "angleVariance": 10,
+      "trunkClear": 0.07,
+      "trunkRadius": 0.18,
+      "branchLengthFalloff": 0.82,
+      "lengthRatio": 0.52,
+      "lengthVariance": 0.12,
+      "upPull": 0.05,
+      "taper": 0.9,
+      "droop": 0.08,
+      "childStart": 0.1
+    },
+    "leaf": "spruce-clump",
+    "size": [
+      0.9,
+      1.6
+    ],
+    "spread": 0.92,
+    "tilt": 1.6,
+    "weep": 0.12,
+    "evergreen": 1
   }
 }
