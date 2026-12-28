@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { z } from "zod";
 import band from "../../parade/band.json" with { type: "json" };
@@ -155,4 +156,11 @@ test("on a phone the far crowd is drawn by fewer, never by none, and does not fl
     again = stepOf(204, 80, back);
   assert.deepEqual([back, again], [at, at]);
   assert.equal(stepOf(1500, 1e9), 1);
+});
+test("every pose of the crowd that comes in millimetres is read through the one place that makes it metres", () => {
+  const text = readFileSync(new URL("crowd.ts", import.meta.url), "utf8");
+  for (const pose of ["one", "two", "claps", "both", "films"]) {
+    assert.ok(text.includes(`limbs("${pose}")`), pose);
+    assert.ok(!text.includes(`>("${pose}"`), pose);
+  }
 });

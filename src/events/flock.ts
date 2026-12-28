@@ -134,7 +134,7 @@ const smokeOf = (where: THREE.DataTexture, show: Node<"float">): NodeMaterial =>
     depthWrite: false,
     fog: false,
     vertexNode: out,
-    fragmentNode: fragment,
+    colorNode: fragment,
   });
 };
 const trails = (where: THREE.DataTexture) => {

@@ -1,4 +1,5 @@
 import { chanceNode } from "../core/chance.ts";
+import { sawn } from "./timber.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -201,6 +202,10 @@ const behind = (): V3 => {
     );
   return wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
 };
+const roomHere = (): F => {
+  const side = vec2(normalWorldGeometry.z, normalWorldGeometry.x.negate()).normalize();
+  return chanceNode(vec2(positionWorld.xz.dot(side).div(DEEP).floor(), positionWorld.y.div(STOREY).floor()));
+};
 const glass = (world: World, lit: boolean, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
     fine = spots(world.noise, 6, across()).g,
@@ -228,7 +233,7 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
         vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
         lit ? world.night : float(0),
       ).mul(top.oneMinus()) as unknown as V3;
-    m.emissiveNode = flameHere(neonPane(glassGlow, spots(world.noise, 3, across()).r as unknown as F, strength));
+    m.emissiveNode = flameHere(neonPane(glassGlow, roomHere(), strength));
   }
   return m;
 };
@@ -431,7 +436,15 @@ export const thingSkin = (world: World): Stuff => {
     plain = varying(dye.rgb.pow(2.2)),
     tint = varying(tone.rgb),
     painting = is(CODES.wood).or(is(CODES.dyed)).or(is(CODES.cloth));
-  const m = painted(world, painting.select(plain.mul(tint), plain) as unknown as V3, 0.5, "thing");
+  const wooden = is(CODES.wood),
+    timber = sawn(world.noise),
+    dressed = painting.select(plain.mul(tint), plain) as unknown as V3;
+  const m = painted(
+    world,
+    wooden.select(calm(dressed, 0.72).mul(timber.shade), dressed) as unknown as V3,
+    0.5,
+    "thing",
+  );
   m.name = "things";
   m.opacityNode = is(CODES.snow).select(float(0), float(1)) as unknown as F;
   m.alphaTest = 0.5;
@@ -439,7 +452,7 @@ export const thingSkin = (world: World): Stuff => {
     float(0.92),
     is(CODES.glass).select(
       float(0.08),
-      is(CODES.wood).select(float(0.75), spots(world.noise, 0.6, across()).a.mul(0.12).add(0.4)),
+      wooden.select(timber.rough, spots(world.noise, 0.6, across()).a.mul(0.12).add(0.4)),
     ),
   ) as unknown as F;
   m.emissiveNode = is(CODES.glow).select(

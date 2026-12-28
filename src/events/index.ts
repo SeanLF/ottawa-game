@@ -92,7 +92,7 @@ const glow = (): NodeMaterial => {
     polygonOffsetUnits: -2,
     fog: false,
     vertexNode: clip,
-    fragmentNode: fragment,
+    colorNode: fragment,
   });
 };
 const spread = (

@@ -6,7 +6,7 @@ import { MeshoptDecoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import { bodyOf, keptOf } from "../../people/body.ts";
 import heads from "../../people/heads.json" with { type: "json" };
-import { BODIES } from "./look.ts";
+import { BODIES, MILLI } from "./look.ts";
 import { BACK, cap, cape, foam, HEAD, headOf, sizeOf, tent, type Shape } from "./shapes.ts";
 
 type Row = { id: string; bones: number; acts: Record<string, number[]>; tall: number };
@@ -347,7 +347,7 @@ const cut = (id: string, place: number): Promise<void> =>
         wears(cape(level < 2 ? 4 : level < 3 ? 2 : 1, rows), 5, BACK, [0, neck, 0], sizeOf(neck), false);
         const accessor = (type: "SCALAR" | "VEC2" | "VEC3" | "VEC4", array: TypedArray) =>
             bodies.createAccessor().setType(type).setArray(array).setBuffer(buffer),
-          mm = (v: number[]): Int16Array<ArrayBuffer> => new Int16Array(v.map((q) => Math.round(q * 1000))),
+          mm = (v: number[]): Int16Array<ArrayBuffer> => new Int16Array(v.map((q) => Math.round(q / MILLI))),
           made = bodies
             .createPrimitive()
             .setIndices(accessor("SCALAR", Uint16Array.from(faces)))

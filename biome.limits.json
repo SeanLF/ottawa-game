@@ -282,7 +282,6 @@
         "src/neon/index.ts",
         "src/neon/overhead.ts",
         "src/neon/stack.ts",
-        "src/neon/street.ts",
         "src/neon/tubes.ts",
         "src/nordic/gen/arch.ts",
         "src/nordic/gen/bevel.ts",

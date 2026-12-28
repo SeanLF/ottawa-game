@@ -10,6 +10,7 @@ import type { far } from "../far";
 import type { Lent, furniture } from "../furniture";
 import { guests, plotOf, SHRUBS } from "../green/shrubs";
 import type { player } from "../player/player";
+import { catalog } from "./items-catalog";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
 import { ItemsPanel } from "./items-panel";
 import { field, label, shrubs, spacing } from "./items.json";
@@ -28,15 +29,9 @@ const wordRows = (stock: Furniture) => {
 };
 
 const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] => {
-  const names = Map.groupBy(stock.list.kinds, (kind) => kind.name),
-    used = new Map<string, number>(),
-    appearances = Map.groupBy(stock.list.kinds.entries(), ([index, kind]) =>
-      JSON.stringify([kind.name, kind.looks, kind.size, kind.tints, kind.wear, words.get(index)]),
-    );
-  return Array.from(appearances.values(), ([[index, kind]]): Exhibit => {
+  return catalog(stock.list.kinds, words).map(({ index, kind, title, group }): Exhibit => {
     const scale = Math.max(...(kind.size ?? [1])),
-      parts = kind.looks.flatMap((look) => look.parts),
-      [shape = kind.name] = parts[0] ?? [];
+      parts = kind.looks.flatMap((look) => look.parts);
     let radius = label.width / 2,
       height = 0;
     for (const [shape, out = 0, side = 0, up = 0] of parts) {
@@ -48,12 +43,10 @@ const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] 
       height = Math.max(height, scale * (up + box.max.y));
     }
     for (const [out, side, r] of kind.solid) radius = Math.max(radius, scale * (Math.hypot(out, side) + r));
-    const title = names.get(kind.name)!.length === 1 ? kind.name : words.get(index)?.[0] || shape,
-      occurrence = (used.get(title) ?? 0) + 1;
-    used.set(title, occurrence);
     return {
       id: String(index),
-      name: occurrence === 1 ? title : `${title} (${occurrence})`,
+      name: title,
+      group,
       kind: kind.name,
       source: "furniture",
       radius,

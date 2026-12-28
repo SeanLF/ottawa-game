@@ -6,6 +6,7 @@ export interface Exhibit {
   id: string;
   name: string;
   kind: string;
+  group?: string;
   source: "furniture" | "shrub";
   radius: number;
   height: number;
@@ -21,7 +22,9 @@ export interface Place extends Exhibit {
 
 export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: number }) => {
   const assigned = Map.groupBy(catalog, (item) => {
-    const row = groups.findIndex((group) => (item.source === "shrub" ? group.shrubs : group.kinds.includes(item.kind)));
+    const row = groups.findIndex((group) =>
+      item.group ? group.name === item.group : item.source === "shrub" ? group.shrubs : group.kinds.includes(item.kind),
+    );
     return row < 0 ? groups.length - 1 : row;
   });
   const distance = (item: Exhibit) => Math.max(spacing.viewGap, item.height * spacing.heightDistance);
