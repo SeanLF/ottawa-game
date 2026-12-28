@@ -2,10 +2,10 @@ import { moves } from "../draw/blocks/moves.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { sunWay, uni } from "../core/core";
 import type { blinds } from "./blinds";
 import { DOTS } from "./blinds";
-import { colour, glowing, head, paint, rough, varyings } from "./coach.glsl";
+import { dress } from "./finish.ts";
+export { leaf } from "./finish.ts";
 import { type Passengers, passengers } from "../people/passengers";
 import { POLE } from "../people/sitting";
 import rules from "./rules.json" with { type: "json" };
@@ -34,39 +34,6 @@ export interface Look {
   mine?: boolean;
 }
 type Blind = ReturnType<typeof blinds>;
-export const leaf = { value: 0 };
-const EXTRA = [
-  ["own", 4],
-  ["lamp", 4],
-  ["self", 2],
-] as const;
-const dress = <M extends THREE.Material>(material: M, uniforms: Record<string, THREE.IUniform>, flat: boolean): M => {
-  material.customProgramCacheKey = () => `coach${flat}`;
-  material.onBeforeCompile = (s) => {
-    Object.assign(
-      s.uniforms,
-      { uSeason: uni.uSeason, uNight: uni.uNight, uT: uni.uT, uSun: { value: sunWay }, uLeaf: leaf },
-      uniforms,
-    );
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\n${head}\n${varyings}\nuniform vec3 uSun;`)
-      .replace("#include <beginnormal_vertex>", "vec3 objectNormal = moved(normal, 0.0);")
-      .replace(
-        "#include <begin_vertex>",
-        `vec3 transformed = moved(position, 1.0); vAt = transformed; vEye = transpose(mat3(instanceMatrix)) * (cameraPosition - instanceMatrix[3].xyz); vSign = vec4(_part.y, _part.z, 0.0, _part.w); vLamp = lamp; vSelf = self;${flat ? "{ mat3 turn = mat3(instanceMatrix); vec3 low = transpose(turn) * uSun; float up = max(0.0, transformed.y); transformed.xz -= low.xz / max(low.y, 0.08) * up; transformed.y = 0.03; }" : ""}`,
-      );
-    if (flat) {
-      s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-      return;
-    }
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\n${varyings}\n${paint}`)
-      .replace("#include <color_fragment>", colour)
-      .replace("#include <roughnessmap_fragment>", rough)
-      .replace("#include <emissivemap_fragment>", glowing);
-  };
-  return material;
-};
 const crews = new WeakMap<THREE.Scene, Promise<Passengers>>(),
   crew = (scene: THREE.Scene): Promise<Passengers> => {
     const made = crews.get(scene) ?? passengers(scene);
@@ -116,50 +83,25 @@ export const coach = async (
     [near, far] = await Promise.all(
       ["near", "far"].map((t) => shapeOf(loader, `/models/rides/${section.id}-${t}.glb`)),
     );
-  const uniforms = {
-    uRoom: { value: new THREE.Vector2(...section.room) },
-    uDoors: { value: new THREE.Vector2(section.doors[0], section.doors[1] ?? section.doors[0]) },
-    uLong: { value: new THREE.Vector2(ahead, long) },
-    uBlind: { value: map },
-    uCells: { value: cells },
-    uDots: { value: new THREE.Vector2(...DOTS) },
-  };
-  const body = dress(new THREE.MeshStandardMaterial({ vertexColors: true }), uniforms, false),
-    dark = dress(
-      new THREE.ShadowMaterial({
-        color: 0x0b1420,
-        opacity: 0.5,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
-        polygonOffsetUnits: -8,
-        stencilWrite: true,
-        stencilRef: 1,
-        stencilFunc: THREE.NotEqualStencilFunc,
-        stencilZPass: THREE.ReplaceStencilOp,
-      }),
-      uniforms,
-      true,
-    );
-  const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
+  const body = dress({ map, cells, dots: DOTS }, [ahead, long], section.room, [
+    section.doors[0],
+    section.doors[1] ?? section.doors[0],
+  ]);
+  const many = (g: THREE.BufferGeometry) => {
       const shape = g.clone(),
-        mesh = new THREE.InstancedMesh(shape, m, most),
-        [own, lamp, self] = EXTRA.map(([name, size]) => {
-          const a = new THREE.InstancedBufferAttribute(new Float32Array(most * size), size).setUsage(
-            THREE.DynamicDrawUsage,
-          );
-          shape.setAttribute(name, a);
-          return a;
-        });
+        mesh = moves(new THREE.InstancedMesh(shape, body, most)),
+        rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 10), 10).setUsage(THREE.DynamicDrawUsage),
+        own = new THREE.InterleavedBufferAttribute(rows, 4, 0),
+        lamp = new THREE.InterleavedBufferAttribute(rows, 4, 4),
+        riders = new THREE.InterleavedBufferAttribute(rows, 2, 8);
+      shape.setAttribute("own", own).setAttribute("lamp", lamp).setAttribute("riders", riders);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { frustumCulled: false, receiveShadow: true, count: 0, visible: false });
-      if (m !== dark) moves(mesh);
       scene.add(mesh);
-      return { mesh, own, lamp, self };
+      return { mesh, rows, own, lamp, riders };
     },
-    meshes = { near: many(near, body), far: many(far, body), shade: many(far, dark) },
+    meshes = { near: many(near), far: many(far) },
     all = Object.values(meshes);
-  meshes.shade.mesh.renderOrder = 3;
   const nose = ahead < 5,
     seats = seatsOf(section, nose),
     stands = standsOf(section, [POLE.x, POLE.z]),
@@ -204,30 +146,27 @@ export const coach = async (
     },
     put: (place: THREE.Matrix4, l: Look, far2: number) => {
       const real = board(place, l, far2);
-      for (const m of [
-        far2 < rules.near ? meshes.near : meshes.far,
-        far2 < rules.shade && uni.uNight.value < 0.8 && l.seen > 0.5 ? meshes.shade : null,
-      ]) {
-        if (!m || m.mesh.count >= most) continue;
-        const { mesh, own, lamp, self } = m,
-          k = mesh.count;
-        mesh.setMatrixAt(k, place);
-        own.setXYZW(k, l.roll, l.steer, l.door, l.bend);
-        lamp.setXYZW(k, l.brake, l.sign, l.turn, l.seen);
-        self.setXY(k, l.seed, real ? -1 : l.load);
-        mesh.count += 1;
-      }
+      const { mesh, own, lamp, riders } = far2 < rules.near ? meshes.near : meshes.far,
+        k = mesh.count;
+      if (k >= most) return;
+      mesh.setMatrixAt(k, place);
+      own.setXYZW(k, l.roll, l.steer, l.door, l.bend);
+      lamp.setXYZW(k, l.brake, l.sign, l.turn, l.seen);
+      riders.setXY(k, l.seed, real ? -1 : l.load);
+      mesh.count += 1;
     },
     end: () => {
       folk?.end();
-      for (const { mesh, own, lamp, self } of all) {
+      for (const { mesh, rows } of all) {
         mesh.visible = mesh.count > 0;
-        if (mesh.count)
-          for (const a of [mesh.instanceMatrix, own, lamp, self]) {
-            a.clearUpdateRanges();
-            a.addUpdateRange(0, mesh.count * a.itemSize);
-            a.needsUpdate = true;
-          }
+        if (mesh.count) {
+          mesh.instanceMatrix.clearUpdateRanges();
+          mesh.instanceMatrix.addUpdateRange(0, mesh.count * mesh.instanceMatrix.itemSize);
+          mesh.instanceMatrix.needsUpdate = true;
+          rows.clearUpdateRanges();
+          rows.addUpdateRange(0, mesh.count * rows.stride);
+          rows.needsUpdate = true;
+        }
       }
     },
   };
