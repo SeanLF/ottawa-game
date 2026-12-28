@@ -3,7 +3,7 @@
   "wet": 0.1,
   "later": { "acts": { "jog": "walk", "phone": "hear", "rolls": "cane" }, "carries": ["phone", "cup"], "rows": ["jogger", "jogging pair", "jogger with a dog", "phone", "student with a phone"] },
   "colours": {
-    "umbrella": ["#15171b", "#15171b", "#1b2438", "#7a1f24", "#2c5a4a", "#c9a227", "#5b6b86", "#8a4f7d"],
+    "umbrella": ["#15171b", "#15171b", "#15171b", "#1b2438", "#1b2438", "#6e2228", "#2c4a3c", "#4a4f57", "#cfdde2"],
     "bag": ["#b89a6a", "#b89a6a", "#e9e4d8", "#2b2f36", "#5f7d52", "#a8433a"],
     "pack": ["#1b1d21", "#1b1d21", "#232c42", "#4a4f57", "#5b6146", "#6e2a2e", "#2f5d63", "#b08a3c", "#7d7f86"],
     "cup": ["#f2efe8", "#f2efe8", "#b98f62", "#2d4a40"],

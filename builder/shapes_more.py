@@ -359,32 +359,6 @@ def plaque():
     return m
 
 
-def swing():
-    m = Mesh()
-    T = "#c8483a"
-    for x in (-1.9, 1.9):
-        for s in (-1, 1):
-            bars(m, WOOD, [(x, 2.35, 0)], [(x + np.sign(x) * 0.12, 0, s * 1.05)], 0.1, 0.1, CEDAR, 0.012, (1, 0, 0))
-    tube(m, PAINT, [(-2.02, 2.38, 0), (2.02, 2.38, 0)], 0.045, "#3d5a52", 14)
-    for x in (-0.95, 0.95):
-        for s in (-1, 1):
-            tube(m, PAINT, [(x + s * 0.22, 2.36, 0), (x + s * 0.23, 0.5, 0.02)], 0.008, "#5b6265", 6, caps=False)
-        q = np.linspace(-1, 1, 9)
-        skin(
-            m,
-            PAINT,
-            np.stack([np.stack([q * 0.23, 0.5 - 0.03 * (1 - q**2), np.full(9, z)], 1) for z in (-0.09, 0.09)]),
-            T,
-        )
-        skin(
-            m,
-            PAINT,
-            np.stack([np.stack([q * 0.23, 0.485 - 0.03 * (1 - q**2), np.full(9, z)], 1) for z in (0.09, -0.09)]),
-            T,
-        )
-    return m
-
-
 def slide():
     m = Mesh()
     Y = "#d99a24"
@@ -793,7 +767,6 @@ def pieces():
             art_figure,
             art_bust,
             plaque,
-            swing,
             slide,
             climber,
             springer,

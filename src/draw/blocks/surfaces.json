@@ -65,6 +65,10 @@
   "prop": {
     "rough": 0.78
   },
+  "brolly": {
+    "rough": 0.82,
+    "coat": 1
+  },
   "iron": {
     "rough": 0.7
   },

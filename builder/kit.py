@@ -8,7 +8,7 @@ from land import HERE
 from made import CODE, _mesh
 from mesh import Mesh
 
-MAKERS = ("shapes_street", "shapes_today", "shapes_more", "shapes_dream", "shapes_fence")
+MAKERS = ("shapes_street", "shapes_today", "shapes_more", "shapes_swing", "shapes_dream", "shapes_fence")
 RAW = HERE / "out/raw"
 
 
