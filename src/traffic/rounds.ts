@@ -12,6 +12,7 @@ import { smokes, turns } from "./throw.ts";
 import { longest, out, room, type Round, speed, worth } from "./sweeping";
 import type { Box } from "../transit/sight";
 import { garage, packed, type Vehicle, type Yard } from "./wheels";
+import { stateOf } from "./wheel-parts";
 import rules from "../winter/winter.json";
 
 interface Way {
@@ -95,7 +96,6 @@ export const rounds = async (
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
     left = new THREE.Vector3(),
-    tone = new THREE.Vector4(),
     tilt = new THREE.Matrix4(),
     lean = new THREE.Euler();
   const ways: Way[] = raw.map(([kind, a, b, , ...at], k) => {
@@ -333,7 +333,7 @@ export const rounds = async (
     yard.cars.setVisibleAt(m.slot, true);
     yard.cars.setColorAt(
       m.slot,
-      tone.set(
+      stateOf(
         m.paint,
         belts ? gear.left : (gear.left + gear.right) / 2,
         belts ? gear.right : gear.brush,

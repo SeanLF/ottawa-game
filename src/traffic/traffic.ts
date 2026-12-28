@@ -86,6 +86,7 @@ import { jet } from "../planes/jet";
 import rules from "./traffic.json";
 import type { Box } from "../transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
+import { stateOf } from "./wheel-parts";
 import { buses as school, cabs, day, much } from "../day";
 import { dressed } from "../taking/livery.ts";
 import { admitted, slowest } from "./decorated.ts";
@@ -1758,7 +1759,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
     left = new THREE.Vector3(),
-    tone = new THREE.Vector4(),
     ray = new THREE.Matrix4(),
     lean = new THREE.Euler();
   let frame = 0,
@@ -2383,19 +2383,21 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         shape = r.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
       cars.setGeometryIdAt(slot, shapeAt[shape]).setMatrixAt(slot, place);
       cars.setVisibleAt(slot, true);
-      tone.set(
-        r.yard.harm.stain(slot, r.kind, packed(r.paint), r.harm, place),
-        r.move.roll,
-        team ? team.turn : wheelTurn(r.move, make.base ?? (r.front - r.rear) * 0.6),
-        team
-          ? team.fell
-          : bike
-            ? unlit(riders.wind(r), lampFault("bikes", r.own) > 0)
-            : r.gear
-              ? lever(pull < -0.9 || r.v < 0.2, r.gear.lift)
-              : (pull < -0.9 || r.v < 0.2 ? 1 : 0) + (r.fleet === "cars" ? lampFault("cars", r.own) * 0.1 : 0),
+      cars.setColorAt(
+        slot,
+        stateOf(
+          r.yard.harm.stain(slot, r.kind, packed(r.paint), r.harm, place),
+          r.move.roll,
+          team ? team.turn : wheelTurn(r.move, make.base ?? (r.front - r.rear) * 0.6),
+          team
+            ? team.fell
+            : bike
+              ? unlit(riders.wind(r), lampFault("bikes", r.own) > 0)
+              : r.gear
+                ? lever(pull < -0.9 || r.v < 0.2, r.gear.lift)
+                : (pull < -0.9 || r.v < 0.2 ? 1 : 0) + (r.fleet === "cars" ? lampFault("cars", r.own) * 0.1 : 0),
+        ) as unknown as THREE.Color,
       );
-      cars.setColorAt(slot, tone as unknown as THREE.Color);
       if (bike) {
         riders.show(r, place, clock - r.turned < 0.9 ? r.peek * 1.2 : 0, dt);
         continue;
@@ -2629,7 +2631,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     yard.cars.setColorAt(
       draw,
-      tone.set(
+      stateOf(
         yard.harm.stain(draw, kind, packed(new THREE.Color(one.paint)), one.harm, place),
         0,
         motor ? (one.bare ? emptied(one.model) : 0) : STEERED,
