@@ -391,6 +391,7 @@ const land = terrain(blocks, {
       ),
   }),
   props = standing(scene, land, () => world.get().month);
+if (ask.has("items")) (await import("./shell/items")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
 const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = gpu.look(day.light, heaven.sun);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {

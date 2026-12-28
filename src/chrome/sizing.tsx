@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { input } from "../core/controls";
+import { ask } from "../core/core";
 import { Act, Mark } from "./act";
 import { ease } from "../core/ease.ts";
 import { Card } from "./ui/card";
@@ -25,7 +26,7 @@ const row = "mt-2.5 flex items-center gap-2 text-sm leading-5 text-muted-foregro
 const KEY = "welcomed",
   GUARD = 700;
 export const firstCard = (still: boolean): boolean =>
-  (!still || new URLSearchParams(location.search).get("guide") === "1") && localStorage.getItem(KEY) === null;
+  !ask.has("items") && (!still || ask.get("guide") === "1") && localStorage.getItem(KEY) === null;
 const Welcome = ({ done }: { done: () => void }) => {
   const since = useRef(performance.now()),
     leave = () => {

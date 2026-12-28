@@ -9,6 +9,7 @@ import type { Lesson } from "./lesson";
 import { Sizing } from "./sizing";
 import { Card } from "./ui/card";
 import { input } from "../core/controls";
+import { ask } from "../core/core";
 import { hush } from "../core/view.ts";
 import { useView } from "./view";
 import { Button } from "./ui/button";
@@ -109,7 +110,8 @@ export const Guide = ({ lesson }: { lesson: Lesson }) => {
     sizing = useView("sizing"),
     glass = device === "touch",
     board = !!useView("game")?.hearts,
-    hint = useView("hint"),
+    offered = useView("hint"),
+    hint = ask.has("items") ? null : offered,
     told = useView("told"),
     { symbol, says, action, other, accept } = useView("notice"),
     wheel = useView("wheel") !== null,
