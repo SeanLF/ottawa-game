@@ -121,7 +121,8 @@ import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";
 import shots from "./shots.json" with { type: "json" };
-import { sinks, settling, shore } from "./shore.ts";
+import { sinks, settling } from "./shore.ts";
+import { deep, fast, mayEnter, mayLeave, patience } from "./swim.ts";
 
 type Gate = NonNullable<ReturnType<Inside["porch"]>>;
 interface Trip {
@@ -237,8 +238,6 @@ const GIVEN = 90,
   ROOM = 0.3,
   STROLL = 3.4,
   LOW = 2.5,
-  ABOVE = 1.2,
-  PATIENCE = 0.7,
   DROP = 0.35,
   EDGE = 1.2,
   SINK = 45,
@@ -269,6 +268,7 @@ const GIVEN = 90,
   LAME = 0.3,
   LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 const brow = (): number => EYES * years().size;
+const floatHigh = (): number => deep(EYES * years().size, 1.4);
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
 export const player = ({
@@ -620,7 +620,7 @@ export const player = ({
     }
     if (h.kind === "ground") {
       const spot = beside(solid, h.x, h.y);
-      go(...(barred() && drowned(...spot) ? (shore(...spot, drowned, dry) ?? spot) : spot));
+      go(...(barred() && drowned(...spot) ? (mayLeave(drowned, dry, ...spot) ?? spot) : spot));
       return;
     }
     const nx = h.normal[0],
@@ -1197,14 +1197,14 @@ export const player = ({
   const dry = (x: number, y: number): boolean =>
     (at(x, y) !== undefined || (!coming(x, y) && far(x, y) !== null)) && !solid(x, y) && roof(x, y) === 0;
   const floating = (dt: number, up: number): void => {
-    if (trip || !barred() || me.lift > ABOVE + 0.4 || up > 0.1 || !drowned(me.x, me.y)) {
+    if (trip || !barred() || me.lift > floatHigh() + 0.4 || up > 0.1 || !drowned(me.x, me.y)) {
       afloat = 0;
       return;
     }
-    afloat += dt;
-    if (afloat < PATIENCE) return;
+    afloat += dt * fast(years().size);
+    if (afloat < patience) return;
     afloat = 0;
-    const spot = shore(me.x, me.y, drowned, dry);
+    const spot = mayLeave(drowned, dry, me.x, me.y);
     if (spot) go(...spot, true, { seen: true, face: Math.atan2(spot[1] - me.y, spot[0] - me.x) });
   };
   const onIce = (x: number, y: number): boolean =>
@@ -1252,7 +1252,7 @@ export const player = ({
     if (room) return room.ground(a, b, eye ?? 0) !== null;
     if (coming(a, b)) return false;
     const ride = riding();
-    if (me.lift < (ride ? own(ride).leap : 1) && barred() && drowned(a, b) && !drowned(me.x, me.y)) return false;
+    if (barred() && !mayEnter(drowned(me.x, me.y), drowned(a, b), me.lift, ride ? own(ride).leap : 1)) return false;
     const jumps = room || ride ? 0 : hop,
       lift = me.lift + jumps,
       top = (eye ?? 0) + lift;
@@ -1358,7 +1358,7 @@ export const player = ({
   };
   const hangs = (b: Buoy, dt: number, up: number, base: number): void => {
     const over = barred() && drowned(me.x, me.y),
-      low = over ? Math.max(base, ABOVE) : base;
+      low = over ? Math.max(base, floatHigh()) : base;
     if (!aloft) {
       rises = base + HOVERS;
       heat = 0;
@@ -1441,7 +1441,7 @@ export const player = ({
       return;
     }
     if (!trip && !indoors() && barred() && me.lift < 12 && drowned(me.x, me.y)) {
-      const soft = settling(me.lift, ABOVE, Math.max(0, -up) * (10 + me.lift * 0.5), dt);
+      const soft = settling(me.lift, floatHigh(), Math.max(0, -up) * (10 + me.lift * 0.5), dt);
       me.lift = Math.min(HIGH, up > 0 ? Math.max(to, soft) : soft);
       return;
     }
@@ -1511,7 +1511,7 @@ export const player = ({
   };
   const balloon = (): boolean => tiny() && world.get().fly === "arms";
   const giggles = (dt: number, up: number, base: number): void => {
-    const low = barred() && drowned(me.x, me.y) ? Math.max(base, ABOVE) : base;
+    const low = barred() && drowned(me.x, me.y) ? Math.max(base, floatHigh()) : base;
     powers.up = floated(powers.up, me.lift - low, up > 0.1, dt);
     powers.giggles = up > 0.1 ? 1 : 0;
     me.lift = THREE.MathUtils.clamp(me.lift + powers.up * dt, Math.min(low, me.lift + 2 * dt), HIGH);
@@ -1826,7 +1826,7 @@ export const player = ({
       pond = barred() ? wet(x, y) : null,
       roof = rest(),
       overWater = pond !== null && roof === 0 && drowned(x, y);
-    if (overWater && z <= pond + ABOVE + 0.1) {
+    if (overWater && z <= pond + floatHigh() + 0.1) {
       const kind = land.waterKind(x, y);
       return kind ? { z: pond, on: kind } : null;
     }

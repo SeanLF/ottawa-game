@@ -1,5 +1,6 @@
 import type { BufferGeometry } from "three";
 import { nordics } from "./nordic.ts";
+import { street } from "./nordic-street.ts";
 import { z } from "zod";
 import { beams } from "./beams.ts";
 import { downtown } from "./downtown.ts";
@@ -144,6 +145,7 @@ const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = {
   ...people,
   ...five,
   ...nordics,
+  ...street,
 };
 export const forms = (): Map<string, Shape> =>
   new Map(Object.entries(MAKERS).map(([name, make]) => [name, { near: make(true), far: make(false) }]));

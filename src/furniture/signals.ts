@@ -114,5 +114,18 @@ const slim = ({ poles, heads, names = [] }: Signals): Part[] => {
 };
 export const FRONTS: Record<"ottawa" | "nordic", { signals: (of: Signals) => Part[]; as: Record<string, string> }> = {
   ottawa: { signals: signalParts, as: {} },
-  nordic: { signals: slim, as: { sign_post: "nordic_post", street_blade: "nordic_blade" } },
+  nordic: {
+    signals: slim,
+    as: {
+      sign_post: "nordic_post",
+      street_blade: "nordic_blade",
+      lamp_town: "nordic_lamp_market_one",
+      lamp_globes: "nordic_lamp_market",
+      bench_back: "nordic_bench_rib",
+      bench_block: "nordic_bench_plank",
+      bin_slats: "nordic_bin_slats",
+      shelter_town: "nordic_stop_shelter",
+      stop_flag: "nordic_stop_sign",
+    },
+  },
 };
