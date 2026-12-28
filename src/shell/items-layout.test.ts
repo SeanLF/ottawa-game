@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Exhibit, layout } from "./items-layout.ts";
+import { type Exhibit, layout, nearestView, type Place } from "./items-layout.ts";
 import data from "./items.json" with { type: "json" };
 
 const GROUP: Record<string, string> = {
@@ -58,4 +58,24 @@ test("every group is a compact block with a sign and short rows", () => {
   assert.ok(group.sign.name.length > 0);
   assert.ok(group.sign.x >= -1 && group.sign.x <= data.spacing.columns * 3);
   assert.ok(group.sign.y < Math.min(...group.places.map(({ labelY }) => labelY)));
+});
+
+test("the exhibit nearest to its own viewing place wins between two rows", () => {
+  const at = (id: string, y: number, viewY: number): Place => ({
+    id,
+    name: id,
+    kind: id,
+    source: "surface",
+    radius: 1,
+    height: 2,
+    x: 0,
+    y,
+    labelY: y - 1,
+    viewY,
+    viewTilt: 0,
+  });
+  const front = at("front", 10, 6),
+    back = at("back", 8, 4);
+  assert.equal(nearestView([front, back], 0, 6)?.id, "front");
+  assert.equal(nearestView([back, front], 0, 4)?.id, "back");
 });

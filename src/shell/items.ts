@@ -11,7 +11,7 @@ import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { looseGas } from "./items-buildings.ts";
-import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
+import { type Exhibit, type ItemRow, layout, nearestView, type Place } from "./items-layout";
 import { forPeople } from "./items-names";
 import { gallery } from "./items-draw";
 import { FRONT_EAST, gather } from "./items-source";
@@ -213,17 +213,12 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         setInterval(() => {
           show.eye(me.x, me.y);
           scan();
-          const near = places.reduce<Place | undefined>((best, place) => {
-            const far = Math.hypot(place.x - me.x, place.y - me.y);
-            return far <= place.radius + spacing.viewGap + 2 &&
-              (!best || far < Math.hypot(best.x - me.x, best.y - me.y))
-              ? place
-              : best;
-          }, undefined);
-          if (near && near.id !== picked) {
-            picked = near.id;
-            show.choose(near);
-            draw(near);
+          const near = nearestView(places, me.x, me.y);
+          const close = near && Math.hypot(near.x - me.x, near.viewY - me.y) <= spacing.viewGap + 2 ? near : undefined;
+          if (close && close.id !== picked) {
+            picked = close.id;
+            show.choose(close);
+            draw(close);
           }
         }, 16);
         await opened();

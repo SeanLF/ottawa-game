@@ -86,3 +86,10 @@ export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: numb
     return [row];
   });
 };
+
+export const nearestView = <T extends Place>(places: readonly T[], x: number, y: number): T | undefined =>
+  places.reduce<T | undefined>((best, place) => {
+    const far = Math.hypot(place.x - x, place.viewY - y);
+    if (best && Math.hypot(best.x - x, best.viewY - y) <= far) return best;
+    return place;
+  }, undefined);
