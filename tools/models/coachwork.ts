@@ -73,6 +73,26 @@ export const heap = () => {
   };
   return { at, up, tone, part, index, quad, add };
 };
+export type Heap = ReturnType<typeof heap>;
+export type Side = { x: number; y: number; n: number[] };
+export type Paint = { nose: string; door: string; low: string[]; high: string; roof: string; cut: number };
+export type VehicleSpec = {
+  name: string;
+  BODY: number;
+  REST: number;
+  front: number[][];
+  middle: number[][];
+  green?: boolean;
+  paint: Paint;
+};
+export type ShellSpec = { front: number; back: number; doors: number[][]; panes: number[][]; red: number };
+export type Section = {
+  front: number;
+  rear: number;
+  axles: number[];
+  room: number[];
+  build: (h: Heap, fine: boolean) => number[][];
+};
 export const put = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, size = [1, 1, 1]) =>
     new Matrix4().compose(
       new Vector3(x, y, z),
