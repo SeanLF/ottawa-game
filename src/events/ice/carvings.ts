@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { ball, both, box, cut, drum, hoop, limb, plate, set } from "./solid.ts";
+import { ball, both, box, cut, drum, hoop, limb, plate, set, type Shape } from "./solid.ts";
 
 const slab = (x, z, high = 0.22) => box([0, high / 2, 0], [x, high / 2, z], { round: 0.03, k: 0.05 });
 const fan = (n, make) => Array.from({ length: n }, (_, k) => make(k / (n - 1), k));
@@ -1308,7 +1308,9 @@ const begun = () => [
   ].map(([x, y, z], k) => cut(box([x, y, z], [0.12, 0.05, 0.035], { round: 0.02, turn: [0, 0, 25 + 40 * k] }), 0.01)),
 ];
 
-export const carvings = {
+type Carving = { parts: () => Shape[]; rods?: () => [number[], number[], number][] };
+
+export const carvings: Record<string, Carving> = {
   salmon: { parts: salmon },
   owl: { parts: owl },
   moose: { parts: moose },

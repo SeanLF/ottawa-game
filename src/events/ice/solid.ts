@@ -1,11 +1,12 @@
 type Point = number[];
-type Shape = {
-  d: (x: number, y: number, z: number) => number;
+export type Shape = {
+  d: Skin;
   mid: number[];
   reach: number;
   k: number;
   cut: boolean;
 };
+export type Skin = (x: number, y: number, z: number) => number;
 type Choice = { k?: number; cut?: boolean };
 const less = (a: Point, b: Point) => a.map((v, k) => v - b[k]),
   dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],

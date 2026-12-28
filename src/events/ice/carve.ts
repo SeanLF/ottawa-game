@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { mkdirSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -8,7 +7,7 @@ import { BufferAttribute, BufferGeometry, MeshBasicMaterial } from "three";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { carvings } from "./carvings.ts";
-import { whole } from "./solid.ts";
+import { type Shape, type Skin, whole } from "./solid.ts";
 
 const [out, ...only] = process.argv.slice(2),
   FILE = "carved-1.glb",
@@ -19,7 +18,7 @@ const [out, ...only] = process.argv.slice(2),
   GATE = 1.7;
 await Promise.all([MeshoptEncoder.ready, S.ready]);
 mkdirSync(out, { recursive: true });
-const span = (parts) => {
+const span = (parts: Shape[]): number[][] => {
   const low = [1e9, 1e9, 1e9],
     high = [-1e9, -1e9, -1e9];
   for (const { mid, reach, cut } of parts)
@@ -30,7 +29,7 @@ const span = (parts) => {
       }
   return [low, high];
 };
-const surface = (parts, step) => {
+const surface = (parts: Shape[], step: number) => {
   const skin = whole(parts),
     [low, high] = span(parts);
   low[1] = Math.max(low[1], -0.05);
@@ -38,7 +37,7 @@ const surface = (parts, step) => {
     half = n / 2,
     mid = low.map((v, k) => (v + high[k]) / 2),
     cubes = new MarchingCubes(n, new MeshBasicMaterial(), false, false, 900000),
-    at = (k, axis) => mid[axis] + (k - half) * step,
+    at = (k: number, axis: number) => mid[axis] + (k - half) * step,
     near = BLOCK * step * 0.5 * Math.sqrt(3) * 1.5;
   cubes.isolation = 0;
   for (let c = 0; c < n; c += BLOCK)
@@ -61,7 +60,7 @@ const surface = (parts, step) => {
     shape: mergeVertices(new BufferGeometry().setAttribute("position", new BufferAttribute(place, 3)), 1e-5),
   };
 };
-const slope = (skin, x, y, z, e = 0.007) => {
+const slope = (skin: Skin, x: number, y: number, z: number, e = 0.007): number[] => {
   const g = [
       skin(x + e, y, z) - skin(x - e, y, z),
       skin(x, y + e, z) - skin(x, y - e, z),
@@ -70,11 +69,11 @@ const slope = (skin, x, y, z, e = 0.007) => {
     l = Math.hypot(...g) || 1;
   return g.map((v) => v / l);
 };
-const deep = (skin, p, n) => {
+const deep = (skin: Skin, p: number[], n: number[]): number => {
   for (let s = 0.02; s < MOST; s += 0.02) if (skin(p[0] - n[0] * s, p[1] - n[1] * s, p[2] - n[2] * s) > 0) return s;
   return MOST;
 };
-const rod = ([a, b, r]) => {
+const rod = ([a, b, r]: [number[], number[], number]): { at: number[]; up: number[]; index: number[] } => {
   const at = [],
     up = [],
     index = [],
@@ -101,21 +100,23 @@ for (const [name, { parts, rods }] of Object.entries(carvings)) {
   if (only.length && !only.includes(name)) continue;
   const from = performance.now(),
     { skin, shape } = surface(parts(), name === "gate" ? STEP * GATE : STEP),
-    at = shape.attributes.position.array,
-    index = new Uint32Array(shape.index.array),
-    said = [];
+    at = new Float32Array(shape.attributes.position.array),
+    faces = shape.index;
+  if (!faces) throw new Error(`${name} has no faces`);
+  const index = new Uint32Array(faces.array),
+    said: string[] = [];
   for (const [level, want] of Object.entries(WANT)) {
     const [list] = S.simplify(index, at, 3, want * 3, level === "near" ? 0.004 : 0.03, ["Prune"]),
       [remap, count] = S.compactMesh(list),
-      place = [],
-      up = [],
-      thick = [],
-      all = [...list];
+      place: number[] = [],
+      up: number[] = [],
+      thick: number[] = [],
+      all: number[] = [...list];
     remap.forEach((to, k) => {
       if (to === 0xffffffff) return;
       let p = [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]];
-      const g = slope(skin, ...p),
-        d = skin(...p);
+      const g = slope(skin, p[0], p[1], p[2]),
+        d = skin(p[0], p[1], p[2]);
       p = p.map((v, q) => v - g[q] * Math.max(-0.01, Math.min(0.01, d)));
       place.splice(0, 0);
       for (let q = 0; q < 3; q += 1) {
@@ -138,7 +139,7 @@ for (const [name, { parts, rods }] of Object.entries(carvings)) {
       ["POSITION", place, "VEC3"],
       ["NORMAL", up, "VEC3"],
       ["_DEEP", thick, "SCALAR"],
-    ])
+    ] as [string, number[], "VEC3" | "SCALAR"][])
       mesh.setAttribute(key, doc.createAccessor().setType(type).setArray(new Float32Array(list1)).setBuffer(buffer));
     mesh.setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(all)).setBuffer(buffer));
     scene.addChild(doc.createNode(`${name}-${level}`).setMesh(doc.createMesh(`${name}-${level}`).addPrimitive(mesh)));
