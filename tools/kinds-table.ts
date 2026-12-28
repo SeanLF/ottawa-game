@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { expandKinds, itemKind } from "../src/design/item-kind.ts";
+import { expandKinds } from "../src/design/item-kind.ts";
 
 const inline = (value: unknown): string => {
   if (Array.isArray(value)) return `[${value.map(inline).join(", ")}]`;
@@ -11,5 +11,4 @@ const inline = (value: unknown): string => {
 };
 const table = JSON.parse(readFileSync(new URL("../builder/kinds-table.json", import.meta.url), "utf8")),
   rows = expandKinds(table);
-itemKind.loose().array().parse(rows);
 writeFileSync(new URL("../builder/kinds.json", import.meta.url), `[\n${rows.map(inline).join(",\n")}\n]\n`);

@@ -51,6 +51,7 @@ type KindsTable = z.infer<typeof kindsTable>;
 
 export const kindReaches = ({ near, see }: Pick<Kind, "near" | "see">): boolean => near <= see;
 export const itemKinds = z.array(itemKind.refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
+const tableKinds = z.array(itemKind.loose().refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
 
 export const expandKinds = (input: unknown): Kind[] => {
   kindsTable.parse(input);
@@ -62,11 +63,11 @@ export const expandKinds = (input: unknown): Kind[] => {
     }
   }
   const rows = order.map((entry) => {
-    if ("name" in entry) return { ...entry } as Kind;
+    if ("name" in entry) return { ...entry };
     const row = places.get(`${entry.family}\u0000${entry.variant}`);
     if (!row) throw new Error(`no place for ${entry.family} ${entry.variant}`);
-    return row as Kind;
+    return row;
   });
-  itemKind.loose().array().parse(rows);
-  return rows;
+  tableKinds.parse(rows);
+  return rows as Kind[];
 };
