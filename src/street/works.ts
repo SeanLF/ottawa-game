@@ -1,10 +1,10 @@
+import { beaconsOf } from "../contracts/vehicles.ts";
 import { z } from "zod";
 import raw from "./works.json" with { type: "json" };
 import routes from "./works-route.json" with { type: "json" };
 
 const positive = z.number().positive(),
-  share = z.number().min(0).max(1),
-  point = z.tuple([z.number(), z.number(), z.number()]);
+  share = z.number().min(0).max(1);
 const names = z.enum(["garbage-truck", "dump-truck", "timber-truck", "tow-truck", "farm-tractor"]);
 export type WorkModel = z.infer<typeof names>;
 export const works = z
@@ -21,7 +21,7 @@ export const works = z
       brake: positive,
       clearance: positive,
     }),
-    models: z.record(names, z.strictObject({ share, horn: positive, lamps: z.array(point).optional() })),
+    models: z.record(names, z.strictObject({ share, horn: positive })),
     tractor: z.strictObject({ x: z.number(), y: z.number(), face: z.number(), paint: z.string() }),
     flash: z.strictObject({ seconds: positive, on: positive, reach: positive }),
     stock: z.strictObject({ tag: z.int().min(1).max(63), snow: z.string() }),
@@ -62,7 +62,7 @@ export const workLights = (
 ): [number, number, number][] | undefined => {
   if (!workModel(model) || (model !== "tow-truck" && !collecting) || clock % works.flash.seconds >= works.flash.on)
     return undefined;
-  return works.models[model].lamps;
+  return beaconsOf(model);
 };
 
 export type Collection = { left: number; until?: never } | { left?: never; until: number };

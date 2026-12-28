@@ -1,3 +1,4 @@
+import { beaconsOf } from "../contracts/vehicles.ts";
 import { manners } from "./manners.ts";
 
 export const rescue = manners.rescue;
@@ -5,8 +6,7 @@ export type Truck = keyof typeof rescue.kinds;
 export type Sort = "hurt" | "fire";
 type Lamps = readonly [number, number, number][];
 const rows = Object.entries(rescue.kinds) as [Truck, (typeof rescue.kinds)[Truck]][];
-export const lampsOf = (model: string): Lamps =>
-  ((rescue.kinds as Partial<Record<string, { lamps: number[][] }>>)[model] ?? manners.patrol).lamps as unknown as Lamps;
+export const lampsOf = (model: string): Lamps => beaconsOf(model) ?? beaconsOf(manners.patrol.model)!;
 export const truckFor = (sort: Sort): Truck => rows.find(([, row]) => row.for === sort)![0];
 
 interface Spot {

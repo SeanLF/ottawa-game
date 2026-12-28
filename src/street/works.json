@@ -1,10 +1,10 @@
 {
   "garbage": { "hours": [7, 16], "most": 2, "retry": 0.8, "rank": 1, "laneWidth": 2.7, "pace": 4.2, "spacing": 40, "dwell": [6, 10], "brake": 1.5, "clearance": 9 },
   "models": {
-    "garbage-truck": { "share": 0, "horn": 0.72, "lamps": [[-1.01, 3.16, -2.6], [1.01, 3.16, -2.6], [-1.215, 1.95, -3.45], [1.215, 1.95, -3.45]] },
+    "garbage-truck": { "share": 0, "horn": 0.72 },
     "dump-truck": { "share": 0.12, "horn": 0.7 },
     "timber-truck": { "share": 0.6, "horn": 0.66 },
-    "tow-truck": { "share": 0.004, "horn": 0.78, "lamps": [[-0.45, 2.93, 2.95], [0.45, 2.93, 2.95]] },
+    "tow-truck": { "share": 0.004, "horn": 0.78 },
     "farm-tractor": { "share": 0, "horn": 0.8 }
   },
   "tractor": { "x": -700, "y": -2870, "face": 0.75, "paint": "#42724f" },
