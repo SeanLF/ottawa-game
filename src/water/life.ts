@@ -1,4 +1,4 @@
-import { openIce } from "../contracts/surfaces.ts";
+import { iceForms, openIce } from "../contracts/surfaces.ts";
 import * as THREE from "three";
 import { company } from "../people/bodies";
 import { lots, me, uni } from "../core/core";
@@ -607,7 +607,7 @@ export const waterside = async (
     frozen = openIce(snow);
     busy = frozen && shown;
     course(snow, month);
-    warm.tend(frozen, snow >= 0.6);
+    warm.tend(frozen, iceForms(snow));
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));
     float(dt, now, shown && navigable(month, snow));

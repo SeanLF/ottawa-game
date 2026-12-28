@@ -64,6 +64,11 @@ const snowReads = (file: string, code: string): number => {
     AssignmentExpression({ left }) {
       if (left.type === "MemberExpression" && text(left) === "now.snow.value") shared.add(span(left.object));
     },
+    BinaryExpression({ left, operator, right }) {
+      if (operator === "===" && /\.season$/.test(text(left)) && /^["']winter["']$/.test(text(right))) {
+        reads.add(span(left));
+      }
+    },
     TemplateElement(node) {
       for (const match of node.value.raw.matchAll(rawSeasonInShader)) {
         reads.add(`shader:${node.start + match.index}`);
@@ -103,4 +108,8 @@ test("the snow guard catches raw weather hidden in a binding or a material expre
   assert.equal(snowReads("sample.ts", own + 'const a = snowCover("bench", season.x);'), 0);
   assert.equal(snowReads("sample.ts", own + 'const a = snowCover("bench", season.x.mul(0.5));'), 1);
   assert.equal(snowReads("sample.ts", "const { snow: depth } = world; paint.colorNode = bare.mul(depth);"), 1);
+  assert.equal(
+    snowReads("sample.ts", 'const winter = uniform(0).onRenderUpdate(() => climate().season === "winter");'),
+    1,
+  );
 });

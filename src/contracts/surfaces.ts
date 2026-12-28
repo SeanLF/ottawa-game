@@ -22,7 +22,7 @@ const lieNames = Object.keys(rawLies) as [Lies, ...Lies[]],
     .refine(({ from, to }) => from < to),
   lie = z.strictObject({
     snow: z.number().nonnegative(),
-    source: z.enum(["none", "fresh", "season", "now", "baked"]),
+    source: z.enum(["none", "fresh", "season", "now", "baked", "calendar"]),
     wet: z.enum(["none", "rings", "pools", "submerged", "sheen"]),
     freeze: z.enum(["none", "glaze", "season", "formed"]),
     swept: z.boolean(),
@@ -41,6 +41,9 @@ const lieNames = Object.keys(rawLies) as [Lies, ...Lies[]],
     shine: unit.optional(),
     dryRough: unit.optional(),
     frozenRough: unit.optional(),
+    season: z.enum(["spring", "summer", "autumn", "winter"]).optional(),
+    grain: unit.optional(),
+    shade: unit.optional(),
   });
 const lies = z.record(weatherKind, lie).parse(rawLies);
 export const lieOf = <K extends Lies>(name: K): (typeof rawLies)[K] => lies[name] as (typeof rawLies)[K];
@@ -76,3 +79,5 @@ export const rinkFrost = (phase: unknown): number =>
   lieOf(rinkPhase.parse(phase) === "early" ? "frost" : "ice").freezeAt;
 export const iceForms = (snow: number): boolean => snow >= lieOf("frost").freezeAt;
 export const openIce = (snow: number): boolean => snow >= lieOf("ice").freezeAt;
+
+export const skiSnow = (snow: number): boolean => snow >= lieOf("piste").ramp[0];

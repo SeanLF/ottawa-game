@@ -1,3 +1,4 @@
+import type { Season } from "../../core/calendar.ts";
 import { chanceNode } from "../../core/chance.ts";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -12,6 +13,7 @@ import {
   smoothstep,
   step,
   texture,
+  uniform,
   vec2,
   vec3,
 } from "three/tsl";
@@ -232,3 +234,14 @@ export const waterFreeze = (season: F): { colour: V3; rough: F } => {
 };
 
 export const skatingFlag = (): Node<"bool"> => now.snow.greaterThan(lieOf("ice").freezeAt - 0.001);
+
+export const winterLoad = (season: () => Season): F =>
+  uniform(0).onRenderUpdate(() => Number(season() === lieOf("truck-load").season));
+
+export const loadSnow = (base: V3, tag: F, grain: F, winter: F, stock: { tag: number; tint: THREE.Color }): V3 => {
+  const { grain: scale, shade } = lieOf("truck-load"),
+    { r, g, b } = stock.tint,
+    snow = vec3(r, g, b).mul(grain.mul(scale).add(shade)),
+    cover = step(tag.sub(stock.tag / 255).abs(), 0.001).mul(winter);
+  return mix(base, snow, cover) as V3;
+};

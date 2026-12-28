@@ -337,5 +337,17 @@
     "wheels": null,
     "feet": null,
     "appearAt": 0.3
+  },
+  "truck-load": {
+    "snow": 1,
+    "source": "calendar",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "season": "winter",
+    "grain": 0.2,
+    "shade": 0.92
   }
 }

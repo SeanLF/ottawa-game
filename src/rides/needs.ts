@@ -1,14 +1,13 @@
 import { z } from "zod";
-import { iceForms } from "../contracts/surfaces.ts";
+import { iceForms, skiSnow } from "../contracts/surfaces.ts";
 
 const NEEDS = ["snow", "ice", "dry"] as const;
 export type Need = (typeof NEEDS)[number];
 export const needs = z.array(z.enum(NEEDS)).min(1);
-const LIES = 0.35,
-  DRY = 0.05,
+const DRY = 0.05,
   WORDS: Record<Need, string> = { snow: "Snow", ice: "Ice", dry: "Dry" };
 const offers = (need: Need, snow: number): boolean =>
-  ({ snow: snow >= LIES, ice: iceForms(snow), dry: snow < DRY })[need];
+  ({ snow: skiSnow(snow), ice: iceForms(snow), dry: snow < DRY })[need];
 export const waits = (all: readonly Need[] | undefined, snow: number): string | null =>
   !all || all.some((n) => offers(n, snow)) ? null : WORDS[all[0]];
 interface Row {

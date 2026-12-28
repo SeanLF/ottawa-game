@@ -18,6 +18,7 @@ import {
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
+import { loadSnow, winterLoad } from "../draw/blocks/weather.ts";
 import { aboutY, geared } from "./gear.ts";
 import { lensed } from "./lenses.ts";
 import { moves } from "../draw/blocks/moves.ts";
@@ -81,7 +82,7 @@ const working = (state: Node<"float">, kind: Node<"float">, x: Node<"float">): N
     .oneMinus();
 };
 const busInk = 160 / 255;
-const snowLoad = new THREE.Color(works.stock.snow);
+const stock = { tag: works.stock.tag, tint: new THREE.Color(works.stock.snow) };
 const scuffed = (
   colour: Node<"vec3">,
   harm: Node<"vec3">,
@@ -118,7 +119,7 @@ const scuffed = (
 };
 const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoint: boolean) => {
   const onJoint = uniform(0).onRenderUpdate(() => taken.now?.joint ?? 0),
-    winter = uniform(0).onRenderUpdate(() => Number(climate(world.get().month).season === "winter"));
+    winter = winterLoad(() => climate(world.get().month).season);
   return new Surface(
     "traffic coachwork",
     () => {
@@ -140,13 +141,8 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
         harm = varyingProperty("vec3", "trafficHarm"),
         base = bits.rgb.mul(mix(vec3(1), varying(paint), body)),
         bus = livery(rest, mix(vec2(busTake.coach.front, busTake.coach.long), vec2(bendy.front, bendy.long), state.y)),
-        snow = vec3(snowLoad.r, snowLoad.g, snowLoad.b).mul(bits.r.mul(0.2).add(0.92)),
         bare = coated(base, state.x, bodyAt, flank.normalize(), bits.r, body),
-        colour = mix(
-          mix(bare, bus, step(kind.sub(busInk).abs(), 0.001)),
-          snow,
-          step(kind.sub(works.stock.tag / 255).abs(), 0.001).mul(winter),
-        ),
+        colour = loadSnow(mix(bare, bus, step(kind.sub(busInk).abs(), 0.001)), kind, bits.r, winter, stock),
         brake = mix(
           (lit ? state.z.mod(10) : state.z.add(0.02).floor()).clamp(0, 1),
           step(15, state.z),

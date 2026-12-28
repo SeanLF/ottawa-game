@@ -1,3 +1,4 @@
+import { skiSnow } from "../contracts/surfaces.ts";
 import { snowCover } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -17,8 +18,7 @@ const REACH = 320,
   HALF = 1.9,
   LIFT = 0.055,
   STANDS = LIFT + 0.015,
-  ACROSS = 4,
-  LIES = 0.35;
+  ACROSS = 4;
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -147,7 +147,7 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   return {
     over: (px: number, py: number): number => (mesh.visible && on.has(px, py) ? STANDS : 0),
     step: (dt: number): void => {
-      const lies = uni.uSeason.value.x >= LIES,
+      const lies = skiSnow(uni.uSeason.value.x),
         { month, hour } = world.get(),
         { rain } = skies();
       onSkis(dt, lies);
