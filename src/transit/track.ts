@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { named } from "../draw/blocks/named.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me, stands, uni } from "../core/core";
+import { dreamed } from "../draw/wave.ts";
 import { holds } from "../bridge/deckfloor";
 import { lay } from "../bridge/decks";
 import { block, face, type Heap, heap, raise } from "../bridge/masonry";
@@ -704,11 +705,10 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     keep(hallway.w, hallway.h, [], [], st.at[0], st.at[1], "dream");
   }
   const step = (): void => {
-    const { x: x0, y: y0, z: wide, w: into } = uni.uWave.value;
     thread.opacity = me.dream ? 0 : 0.4 - 0.2 * uni.uNight.value;
     for (const { group, fine, when, x, y } of pieces) {
       const away = Math.hypot(x - me.x, y - me.y) - CHUNK / 2,
-        dream = Math.hypot(x - x0, y - y0) < wide - 22 === into > 0.5;
+        dream = dreamed(uni.uWave.value, x, y);
       group.visible = away < SEEN && shown(when, dream, past(x, y));
       for (const f of fine) f.visible = away < FINE;
     }

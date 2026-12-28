@@ -61,14 +61,7 @@ const target = new THREE.WebGLRenderTarget(PX, PX, {
   }),
   plain = new THREE.WebGLRenderTarget(PX, PX, { type: THREE.FloatType, depthBuffer: false });
 const copy = new FullScreenQuad(
-  new THREE.ShaderMaterial({
-    uniforms: { tDepth: { value: target.depthTexture } },
-    vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader:
-      "uniform sampler2D tDepth; varying vec2 vAt; void main() { gl_FragColor = vec4(texture2D(tDepth, vAt).r); }",
-    depthTest: false,
-    depthWrite: false,
-  }),
+  new THREE.MeshBasicMaterial({ map: target.depthTexture, depthTest: false, depthWrite: false, toneMapped: false }),
 );
 const isFar = (o: THREE.Object3D): boolean => {
   const m = (o as THREE.Mesh).material as THREE.Material | undefined;

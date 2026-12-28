@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../core/core";
+import { dreamed } from "../draw/wave.ts";
 import { kept } from "../rinks/ice";
 import { uSeason } from "../winter/season";
 import { build, type Made } from "./build";
@@ -15,10 +16,7 @@ interface Known {
   made: Made | null;
 }
 const MILD = 0.3;
-export const dreamt = (x: number, y: number): boolean => {
-  const w = uni.uWave.value;
-  return Math.hypot(x - w.x, y - w.y) < w.z - 22 === w.w > 0.5;
-};
+export const dreamt = (x: number, y: number): boolean => dreamed(uni.uWave.value, x, y);
 export const courts = (
   scene: THREE.Scene,
   height: (x: number, y: number) => number | null,
@@ -63,7 +61,7 @@ export const courts = (
     .catch((e) => {
       console.warn("no players", String(e));
     });
-  return (dt: number, now: number): void => {
+  const step = (dt: number, now: number): void => {
     if (now - asked > 0.5 || now < asked) {
       asked = now;
       for (const [k, known] of all.entries()) {
@@ -75,7 +73,7 @@ export const courts = (
         }
       }
     }
-    leaves(
+    leaves.step(
       all.flatMap(({ made }) => made?.gates ?? []),
       dt,
     );
@@ -84,4 +82,5 @@ export const courts = (
       dt,
     );
   };
+  return Object.assign(step, { posts: leaves.posts });
 };

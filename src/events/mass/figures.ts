@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { MathUtils } from "three";
 import { mkdirSync, readFileSync } from "node:fs";
 import { Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -37,19 +38,15 @@ const table = (file) => {
   return Float32Array.from(new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), full);
 };
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
-  shown = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055),
-  smooth = (a, b, v) => {
-    const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
+  shown = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 const paler = ([r, g, b]) => {
   const wide = r - b,
     hue = (g - b) / Math.max(wide, 1e-4),
     much =
       heads.paler *
-      smooth(0.02, 0.14, hue) *
-      (1 - smooth(0.45, 0.7, hue)) *
-      smooth(0.25, 0.5, wide / Math.max(r, 0.001)),
+      MathUtils.smoothstep(hue, 0.02, 0.14) *
+      (1 - MathUtils.smoothstep(hue, 0.45, 0.7)) *
+      MathUtils.smoothstep(wide / Math.max(r, 0.001), 0.25, 0.5),
     to = [r, g * 2 ** (much * 0.35), b * 2 ** much],
     light = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722,
     k = light([r, g, b]) / Math.max(light(to), 1e-4);

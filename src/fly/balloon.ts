@@ -18,7 +18,8 @@ const ONLY: Act = [0, 1, 0, 0],
   BENDS = 0.3,
   SWINGS = 0.012,
   GLOWS = 0.5,
-  DAY = 0.3;
+  DAY = 0.3,
+  LIT = 0.03;
 const lights = (): THREE.DataTexture => {
   const n = 32,
     map = new THREE.DataTexture(
@@ -81,18 +82,20 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
     if (!p) {
       full = 0;
       roars(0);
+      sky.heat = 0;
       return;
     }
     const t = uni.uT.value,
       look = body.look - p.face;
     burns += (Number(sky.burns) - burns) * eased(sky.burns ? 14 : 7, dt);
+    sky.heat = burns > LIT ? burns : 0;
     full += (1 - full) * eased(FILLS, dt);
     turned += Math.atan2(Math.sin(look - turned), Math.cos(look - turned)) * eased(5, dt);
     roars(Number(sky.burns));
     floor.value = p.under(p.x, p.y);
     aloft(all, p, Math.sin(t * 0.7) * SWINGS, p.lean + Math.sin(t * 0.53 + 1) * SWINGS, Math.sin(t * 0.8) * row.hover);
     high.scale.set(0.45 + 0.55 * full, 0.55 + 0.45 * full, 0.45 + 0.55 * full);
-    fire.visible = burns > 0.03;
+    fire.visible = burns > LIT;
     fire.scale.set(
       0.8 + 0.2 * burns,
       burns * (0.92 + 0.08 * Math.sin(t * 37) + 0.05 * Math.sin(t * 61)),

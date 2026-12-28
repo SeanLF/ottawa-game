@@ -15,11 +15,12 @@ test("the top uses the highest variant and applies the part's lift and kind's sc
   );
 });
 
-test("collision is required strictly above the limit unless the kind is low", () => {
-  const limit = rules.collisionAbove;
+test("collision is required strictly above the step even for a kind marked low", () => {
+  const limit = rules.collisionAbove,
+    low = { solid: [], low: true };
   assert.equal(missingSolid({ solid: [] }, limit, limit), false);
   assert.equal(missingSolid({ solid: [] }, limit + 0.01, limit), true);
-  assert.equal(missingSolid({ solid: [], low: true }, limit + 0.01, limit), false);
+  assert.equal(missingSolid(low, limit + 0.01, limit), true);
   assert.equal(missingSolid({ solid: [[0, 0, 0.2]] }, limit + 0.01, limit), false);
 });
 

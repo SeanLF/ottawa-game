@@ -22,7 +22,8 @@ const routeProbe = (road: Road, me: Position, trunks: Iterable<Post>, top: numbe
   return (a: number, b: number): boolean => {
     const z = road.surface(a, b, top),
       step = level === null ? 0 : Math.abs(z - level),
-      [x, y] = offBoxes(road.boxes, ...offPosts(trunks, a, b, rows.postClearance, me.lift), rows.boxClearance);
+      body = { lift: me.lift, feet: z, height: rows.samplingHeight },
+      [x, y] = offBoxes(road.boxes, ...offPosts(trunks, a, b, rows.postClearance, body), rows.boxClearance);
     level = z;
     return step < rows.maxStep && x === a && y === b && road.free(a, b);
   };

@@ -2,7 +2,6 @@
   "reach": 170,
   "stay": 90,
   "room": 24,
-  "skating": 0.9,
   "swimming": [6, 9],
   "head": 0.36,
   "skaters": { "every": 7, "most": 46, "pace": [2.2, 5.6], "size": [0.93, 1.05], "sway": 0.3, "rightmost": 0.3889, "calm": 0.35, "room": 1.3, "ahead": 7, "edge": 3.2, "dream": 6 },

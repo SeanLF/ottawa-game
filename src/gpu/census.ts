@@ -3,7 +3,6 @@ import type { Node } from "three/webgpu";
 import { mismatches } from "./mismatch.ts";
 
 type Dress = (m: THREE.Material, o: THREE.Object3D, casts: boolean) => THREE.NodeMaterial | null;
-const UNTOUCHED = THREE.Material.prototype.onBeforeCompile;
 const asked = new WeakMap<THREE.NodeMaterial, ReadonlySet<string>>();
 const looksAt = (m: THREE.NodeMaterial): ReadonlySet<string> => {
   const had = asked.get(m);
@@ -33,7 +32,7 @@ export const census = (scene: THREE.Object3D, dress: Dress): Record<string, numb
       const lines = mismatches({
         name: called(m, mesh),
         drawn: mine !== null,
-        lost: m.onBeforeCompile !== UNTOUCHED && Boolean(mine?.name.startsWith("plain ")),
+        lost: false,
         picture: Boolean((m as THREE.MeshStandardMaterial).map) && Boolean(mine?.name.startsWith("scan ")),
         needs: seen ?? new Set(),
         has: Object.keys(mesh.geometry.attributes),

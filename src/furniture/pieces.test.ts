@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { castTo, inMonth, levelAt, monthsOf, pick, standing, under } from "./pieces.ts";
 import type { Kind } from "../design/item-kind.ts";
+import { standSpans } from "./parts.ts";
 
 const chair: Kind = {
   name: "chair",
@@ -70,4 +71,18 @@ test("a thing is low only when all its shapes at their largest are", () => {
   assert.equal(under({ looks: [{ parts: [["bench"]] }] }, top), true);
   assert.equal(under({ looks: [{ parts: [["bench"]] }, { parts: [["bench"], ["shade"]] }] }, top), false);
   assert.equal(under({ looks: [{ parts: [["bench"]] }], size: [1, 1.6] }, top), false);
+});
+
+test("furniture collision matches the selected parts, scale and set height", () => {
+  const item: Kind = { ...chair, looks: [{ parts: [["seat", 1, 0, 0.125]] }] },
+    { parts, stands } = standing([item], [[0, 10, 20, 0, 5, 80, 2]]),
+    spans = standSpans(
+      parts,
+      () => 70,
+      () => ({ min: { y: -0.125 }, max: { y: 0.75 } }),
+    );
+  for (const stand of stands) {
+    assert.ok(stand.foot);
+    assert.deepEqual(spans.get(stand.foot), { bottom: 80, top: 81.75 });
+  }
 });

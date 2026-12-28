@@ -8,5 +8,5 @@ export const kindTop = ({ looks, size }: Pick<Kind, "looks" | "size">, top: (nam
   return high * (size?.[1] ?? 1);
 };
 
-export const missingSolid = ({ low, solid }: Pick<Kind, "low" | "solid">, top: number, limit: number): boolean =>
-  !low && solid.length === 0 && top > limit;
+export const missingSolid = ({ solid }: Pick<Kind, "solid">, top: number, limit: number): boolean =>
+  solid.length === 0 && top > limit;

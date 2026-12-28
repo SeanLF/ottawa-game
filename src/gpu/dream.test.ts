@@ -3,10 +3,18 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const HOME = "src/draw/blocks/dream.ts";
-test("the edge of the dreamed city has one home, so that nothing follows another wave", () => {
-  const own = globSync("src/**/*.ts").filter(
-    (f) =>
-      !f.endsWith(".test.ts") && f !== HOME && /uniform\([^;]{0,90}uni\.uWave\.value/.test(readFileSync(f, "utf8")),
-  );
+const WIRING = new Set(["src/main.ts", "src/core/core.ts"]);
+const withoutReads = (text: string): string =>
+  text
+    .replace(/\bdream(?:At|ed)\(\s*uni\.uWave\.value\s*,/g, "")
+    .replace(/uni\.uWave\.value\.z\b/g, "")
+    .replace(/uni\.uWave\.value\.set\(/g, "");
+
+test("the edge of the dreamed city has one home on the card and one rule on the processor, so nothing follows another wave", () => {
+  const own = [...globSync("src/**/*.ts"), ...globSync("src/**/*.tsx")].filter((f) => {
+    if (/\.test\.tsx?$/.test(f) || f === HOME || WIRING.has(f)) return false;
+    const text = readFileSync(f, "utf8");
+    return /uniform\([^;]{0,90}uni\.uWave\.value/.test(text) || /uni\.uWave\.value/.test(withoutReads(text));
+  });
   assert.deepEqual(own, []);
 });

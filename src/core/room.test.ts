@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { beside, clearOf, offBoxes, offPosts, overPost } from "./room.ts";
+import { beside, clearOf, offBoxes, offPosts, overPost, postStops } from "./room.ts";
 
 const wall = (ax: number, ay: number, bx: number, by: number) => [ax, ay, bx, by, 0, 12, 70, 0];
 test("nobody ends up with their eye in a wall, corner or narrow gap", () => {
@@ -70,4 +70,11 @@ test("coming down on top of a board pushes him out to one side instead of trappi
     [x, y] = offPosts(board, x, y, 0.3, lift);
     assert.ok(Math.hypot(x, y) >= 0.79, `${lift}: ${x},${y}`);
   }
+});
+
+test("the same elevated obstacle is clear below and above and blocks across its height", () => {
+  const raised = { x: 0, y: 0, r: 0.2, span: { bottom: 77, top: 79 } };
+  assert.equal(postStops(raised, 6, 75, 1.8), false);
+  assert.equal(postStops(raised, 8, 77, 1.8), true);
+  assert.equal(postStops(raised, 8, 79.1, 1.8), false);
 });

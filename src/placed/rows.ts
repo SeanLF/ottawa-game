@@ -1,5 +1,7 @@
 import { SOLAR } from "../cities/city.ts";
 import { hashText } from "../core/chance.ts";
+import type { Post } from "../core/room.ts";
+import type { Span } from "../core/solid.ts";
 import type { Kind } from "../design/item-kind.ts";
 import type { Model } from "./models.ts";
 export type { Model } from "./models.ts";
@@ -33,13 +35,12 @@ export const unfold = ({ models, roofs }: Folded): Row[] =>
     ),
   );
 export type Level = "close" | "near" | "far";
-export interface Post {
-  x: number;
-  y: number;
-  r: number;
-}
 export const LEVELS: Level[] = ["close", "near", "far"];
 export const spread = (size: Size): [number, number, number] => (typeof size === "number" ? [size, size, size] : size);
+export const modelSpan = (size: Size, base: number, bounds: { min: { y: number }; max: { y: number } }): Span => {
+  const [, tall] = spread(size);
+  return { bottom: base + bounds.min.y * tall, top: base + bounds.max.y * tall };
+};
 export const FARTHEST = 700;
 const nearOf = (radius: number): number => 30 + radius * 32;
 const seeOf = (radius: number): number => Math.min(FARTHEST, 80 + radius * 160);

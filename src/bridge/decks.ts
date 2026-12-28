@@ -5,13 +5,14 @@ import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
 import { fromEdge, type Overhead } from "../city/shelter";
 import { type Apron, ramps } from "./apron";
-import { holds, level, plates } from "./deckfloor";
+import { deckSurface, holds, level, plates } from "./deckfloor";
 import { DASH, GAP, painted } from "../road/dashes";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry";
 import { appear, type Held } from "../draw/batch";
 import bridges from "../old/bridges.json" with { type: "json" };
 import { across, type Open, parapets, within } from "./parapet";
 import { past } from "../core/past";
+import { type Solid, solidAt } from "../core/solid.ts";
 import { onBridge } from "../old/quay";
 import type { Spiral } from "../stairs/spiral";
 
@@ -55,8 +56,7 @@ const THICK = 1.15,
 const all: {
     box: [number, number, number, number];
     rings: Deck["rings"];
-    grid: Deck["grid"];
-    top?: Deck["top"];
+    surface: Solid;
     when?: () => boolean;
     later?: boolean;
   }[] = [],
@@ -88,8 +88,7 @@ export const lay = (d: Deck, gone = false) => {
   const floor: (typeof all)[number] = {
       box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
       rings: d.rings,
-      grid: d.grid,
-      top: d.top,
+      surface: deckSurface(d, d.top),
       when: d.when,
       later: gone,
     },
@@ -109,8 +108,8 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   let best: number | null = null;
   for (const d of some) {
     if ((d.when && !d.when()) || (old && d.later)) continue;
-    if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3] || !holds(d.rings, x, y)) continue;
-    const h = d.top ? d.top(x, y) : level(d.grid, x, y);
+    if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3]) continue;
+    const h = solidAt(d.surface, { x, y })?.standing ?? null;
     if (h === null) continue;
     best = best === null ? h : Math.max(best, h);
   }

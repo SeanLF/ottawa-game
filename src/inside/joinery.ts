@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Kit, Laid, Stuff } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
@@ -55,10 +56,12 @@ const gown = ({ kit, spot, t, z: foot, put }: Tools, cloth: Tint, sash: boolean,
       while (k < rings.length - 1 && rings[k][0] < up) k += 1;
       const [a, b] = [rings[k - 1], rings[k]],
         s = Math.max(0, Math.min(1, (up - a[0]) / (b[0] - a[0]))),
-        mix = (q: number): number => a[q] + (b[q] - a[q]) * s;
+        one = MathUtils.lerp(a[1], b[1], s),
+        two = MathUtils.lerp(a[2], b[2], s),
+        three = MathUtils.lerp(a[3], b[3], s);
       return (turn: number): Spot => {
         const wide = over ? 1 + over + PLEAT * deepens(up) : 1 + fold(turn, up),
-          [x, y] = spot(Math.sin(turn) * mix(1) * wide, mix(3) + Math.cos(turn) * mix(2) * wide);
+          [x, y] = spot(Math.sin(turn) * one * wide, three + Math.cos(turn) * two * wide);
         return [x, y, z + up];
       };
     };

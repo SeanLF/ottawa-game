@@ -83,6 +83,7 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
     for (const [out, side, r] of kind.solid)
       stands.push({
         ...spot(out, side),
+        foot: base.foot,
         r: r * size,
         city: kind.city,
         months,

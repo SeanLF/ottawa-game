@@ -1,4 +1,5 @@
 import type { Post } from "./room";
+import { nearestPoint } from "./solid.ts";
 
 export type Outline = [number, number][];
 interface Kept {
@@ -23,13 +24,9 @@ export const around = (x: number, y: number, room: number): Post[] => {
     stands,
   } of all) {
     if (x < ax - room || x > bx + room || y < ay - room || y > by + room || !stands()) continue;
-    ring.forEach(([px, py], k) => {
-      const [qx, qy] = ring[(k + 1) % ring.length],
-        dx = qx - px,
-        dy = qy - py,
-        t = Math.max(0, Math.min(1, ((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1))),
-        near = { x: px + dx * t, y: py + dy * t, r: THICK };
-      if (Math.hypot(near.x - x, near.y - y) < room) out.push(near);
+    ring.forEach((from, k) => {
+      const [px, py] = nearestPoint(from, ring[(k + 1) % ring.length], x, y);
+      if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THICK });
     });
   }
   return out;

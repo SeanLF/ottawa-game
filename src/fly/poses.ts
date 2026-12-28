@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
@@ -14,7 +15,6 @@ const [folk] = process.argv.slice(2),
 if (existsSync(`${folk}/${NAME}.bones`) && !process.argv.includes("--again"))
   throw new Error(`${NAME} is there already and the page may read it: choose a new number here and in the page`);
 const v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z),
-  mix = (a: number, b: number, t: number): number => a + (b - a) * t,
   pitch = (deg: number): Quaternion => new Quaternion().setFromAxisAngle(v(1, 0, 0), deg * RAD),
   SIDES = [
     ["l", 1],
@@ -34,9 +34,9 @@ const reached = (
 };
 const astride = (t: number): Pose => {
   const now = start(),
-    lean = mix(24, 52, t);
+    lean = MathUtils.lerp(24, 52, t);
   now.trunk(v(0, STICK + 0.1, -0.05), pitch(lean * 0.6), (share) => pitch(lean * (0.6 + 0.4 * share)));
-  now.head(pitch(mix(4, 8, t)));
+  now.head(pitch(MathUtils.lerp(4, 8, t)));
   for (const [s, sign] of SIDES) {
     reached(
       now,
@@ -51,7 +51,12 @@ const astride = (t: number): Pose => {
       ),
       v(sign * 0.9, -0.5, -0.3),
     );
-    now.step(s, v(sign * 0.1, mix(0.46, 0.56, t), mix(-0.36, -0.52, t)), pitch(mix(46, 70, t)), v(sign * 0.35, 0.1, 1));
+    now.step(
+      s,
+      v(sign * 0.1, MathUtils.lerp(0.46, 0.56, t), MathUtils.lerp(-0.36, -0.52, t)),
+      pitch(MathUtils.lerp(46, 70, t)),
+      v(sign * 0.35, 0.1, 1),
+    );
   }
   return now.pose;
 };

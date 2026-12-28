@@ -56,6 +56,28 @@
     "carriage": {
       "share": 0.2,
       "high": 1.6
+    },
+    "boats": {
+      "share": 0.35,
+      "high": 1.0,
+      "colour": "#ffffff"
+    },
+    "planes": {
+      "share": 1.4,
+      "high": 2.4,
+      "colour": "#f4f8ff"
+    },
+    "helicopters": {
+      "share": 1.2,
+      "high": 2.0,
+      "colour": "#f4f8ff"
+    },
+    "balloon": {
+      "share": 1.2,
+      "high": 2.32,
+      "colour": "#ff9a45",
+      "aim": "down",
+      "angle": 1.1
     }
   },
   "faults": {
@@ -70,5 +92,7 @@
     "bikes": {
       "dark": 0.25
     }
-  }
+  },
+  "height": 30,
+  "colour": "#ffe9cc"
 }

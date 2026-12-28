@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import raw from "./frame.json" with { type: "json" };
 
@@ -21,11 +22,7 @@ const LEANS = 0.46,
   STRAIGHT = 0.995,
   ROUNDS = 10,
   PIVOT = 1;
-const point = (p: readonly number[]): Vector3 => new Vector3(p[0], p[1], p[2]),
-  smooth = (a: number, b: number, v: number): number => {
-    const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
+const point = (p: readonly number[]): Vector3 => new Vector3(p[0], p[1], p[2]);
 export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => {
   const at = (n: string): number => bones.indexOf(n),
     a = his.rest.map(point),
@@ -124,7 +121,7 @@ export const fitting = ({ bones, above, turn, his, hers }: Frame, grown = 1) => 
         hip
           .copy(u)
           .normalize()
-          .multiplyScalar(share * (long(b, leg) - long(a, leg)) * smooth(0.78, 0.95, share));
+          .multiplyScalar(share * (long(b, leg) - long(a, leg)) * MathUtils.smoothstep(share, 0.78, 0.95));
       }
     }
     p[0].copy(a[0]).applyMatrix4(was[0]).add(hip);

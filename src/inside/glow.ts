@@ -1,10 +1,30 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  mix,
+  normalWorld,
+  positionWorld,
+  reference,
+  smoothstep,
+  step,
+  texture,
+  uniform,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { Surface } from "../draw/blocks/surface.ts";
 import type { Ceiling } from "./lamps.ts";
 import { on, type Plan, type Plate, type Point, type Segment } from "./plan.ts";
 import type { Work } from "./ready.ts";
 import { blocks } from "./department.ts";
 import { lookOf, type Style } from "./style.ts";
 import type { Tint } from "./shell.ts";
+
+type F = Node<"float">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 
 const SIDE = 768,
   ROWS = 96,
@@ -14,16 +34,6 @@ const SIDE = 768,
   UNDER = 0.24,
   MANY = 24;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
-const read = `
-uniform highp sampler2DArray uGlow; uniform vec4 uGlowBox; uniform vec2 uGlowRise; uniform vec3 uGlowDay; uniform float uAfterHours;
-vec3 glowAt(vec3 at, vec3 n) {
-  float layer = step(uGlowRise.x, at.y) + step(uGlowRise.y, at.y);
-  vec4 g = textureLod(uGlow, vec3((vec2(at.x, -at.z) + vec2(n.x, -n.z) * 0.35 - uGlowBox.xy) / uGlowBox.zw, layer), n.y < -0.4 ? 4.0 : 0.0);
-  vec3 light = (g.rgb + g.a * uGlowDay) * ${FULL.toFixed(1)};
-  vec3 normal = n.y < -0.4 ? mix(vec3(1.62, 1.55, 1.44), light, 0.25) : mix(vec3(1.2, 1.12, 1.0), light, 0.62 + 0.38 * smoothstep(0.3, 0.8, n.y));
-  float pool = smoothstep(0.22, 0.65, g.r);
-  return mix(normal, vec3(0.14, 0.13, 0.12) + pool * vec3(0.34, 0.24, 0.14), uAfterHours);
-}`;
 export const glow = (plan: Plan) => {
   const xs = plan.outline.flat().map((p) => p[0]),
     ys = plan.outline.flat().map((p) => p[1]),
@@ -47,8 +57,7 @@ export const glow = (plan: Plan) => {
       });
       return t;
     },
-    blank = fresh(),
-    done = new WeakSet<THREE.Material>();
+    blank = fresh();
   const uniforms = {
     uAfterHours: { value: 0 },
     uGlow: { value: blank },
@@ -219,23 +228,98 @@ export const glow = (plan: Plan) => {
     ready(map);
     yield "frame";
   };
-  const dress = (m: THREE.Material): void => {
-    if (!(m instanceof THREE.MeshStandardMaterial) || done.has(m) || done.has(Object.getPrototypeOf(m))) return;
-    done.add(m);
-    const was = m.onBeforeCompile,
-      key = `${m.customProgramCacheKey()}glow`;
-    m.customProgramCacheKey = () => key;
-    m.onBeforeCompile = (shader, renderer) => {
-      was.call(m, shader, renderer);
-      Object.assign(shader.uniforms, uniforms);
-      shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `${read}\nvoid main() {`)
-        .replace(
-          "#include <aomap_fragment>",
-          "#include <aomap_fragment>\nvec3 pool1 = glowAt(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix)); totalEmissiveRadiance *= mix(1.0, 0.13, uAfterHours); reflectedLight.directDiffuse *= pool1; reflectedLight.indirectDiffuse *= pool1; reflectedLight.directSpecular *= pool1; reflectedLight.indirectSpecular *= pool1;",
-        );
+  const box = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uniforms.uGlowBox.value)),
+    rise = uniform(new THREE.Vector2()).onRenderUpdate((_, self) => self.value.copy(uniforms.uGlowRise.value)),
+    day = uniform(new THREE.Color()).onRenderUpdate((_, self) => self.value.copy(uniforms.uGlowDay.value)),
+    after = reference("value", "float", uniforms.uAfterHours) as unknown as F,
+    made = new WeakMap<THREE.Material, Surface>();
+  const glowAt = (): V3 => {
+      const n = normalWorld as unknown as V3,
+        at = positionWorld as unknown as V3,
+        layer = step(rise.x, at.y).add(step(rise.y, at.y)).toInt(),
+        coord = vec2(at.x, at.z.negate()).add(vec2(n.x, n.z.negate()).mul(0.35)).sub(box.xy).div(box.zw),
+        lod = n.y.lessThan(-0.4).select(float(4), float(0)),
+        sampled = texture(uniforms.uGlow.value, coord).depth(layer).level(lod);
+      sampled.onRenderUpdate(() => {
+        sampled.value = uniforms.uGlow.value;
+      });
+      const seen = sampled as unknown as V4;
+      const light = seen.rgb.add(seen.a.mul(day)).mul(FULL),
+        normal = n.y
+          .lessThan(-0.4)
+          .select(
+            mix(vec3(1.62, 1.55, 1.44), light, 0.25),
+            mix(vec3(1.2, 1.12, 1), light, smoothstep(0.3, 0.8, n.y).mul(0.38).add(0.62)),
+          ),
+        pool = smoothstep(0.22, 0.65, seen.r);
+      return mix(normal, vec3(0.14, 0.13, 0.12).add(pool.mul(vec3(0.34, 0.24, 0.14))), after) as unknown as V3;
+    },
+    surfaceOf = (m: THREE.MeshStandardMaterial, o: THREE.Mesh): Surface => {
+      const surface = new Surface("glow", () => {
+        const colour = uniform(new THREE.Color()).onRenderUpdate((_, self) =>
+            self.value.copy(m.color),
+          ) as unknown as V3,
+          seen = m.map ? (texture(m.map) as unknown as V4) : null,
+          vertex =
+            m.vertexColors && o.geometry.hasAttribute("color")
+              ? (attribute<"vec3">("color", "vec3") as unknown as V3)
+              : null,
+          base = (seen ? seen.rgb : vec3(1)).mul(colour).mul(vertex ?? vec3(1)),
+          shine = uniform(new THREE.Color()).onRenderUpdate((_, self) => self.value.copy(m.emissive)) as unknown as V3,
+          lightMap = m.emissiveMap ? (texture(m.emissiveMap) as unknown as V4) : null,
+          intensity = uniform(0).onRenderUpdate((_, self) => {
+            self.value = m.emissiveIntensity;
+          }) as unknown as F,
+          kept = float(1).sub(after.mul(0.87)),
+          emissive = (lightMap ? shine.mul(lightMap.rgb) : shine).mul(intensity).mul(kept);
+        return {
+          look: "plastic",
+          pixel: base.mul(glowAt()),
+          rough: float(m.roughness),
+          metal: float(m.metalness),
+          glow: emissive as unknown as V3,
+        };
+      });
+      Object.assign(surface, {
+        name: m.name,
+        side: m.side,
+        transparent: m.transparent,
+        opacity: m.opacity,
+        depthTest: m.depthTest,
+        depthWrite: m.depthWrite,
+        blending: m.blending,
+        polygonOffset: m.polygonOffset,
+        polygonOffsetFactor: m.polygonOffsetFactor,
+        polygonOffsetUnits: m.polygonOffsetUnits,
+        toneMapped: m.toneMapped,
+      });
+      return surface;
+    },
+    rootOf = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+      let root = m;
+      for (
+        let p = Object.getPrototypeOf(root);
+        p instanceof THREE.MeshStandardMaterial;
+        p = Object.getPrototypeOf(root)
+      )
+        root = p;
+      return root;
+    },
+    dress = (m: THREE.Material, o: THREE.Mesh): THREE.Material => {
+      const had = made.get(m);
+      if (had) return had;
+      if (!(m instanceof THREE.MeshStandardMaterial)) return m;
+      const base = rootOf(m),
+        using = made.get(base);
+      if (using) {
+        made.set(m, using);
+        return using;
+      }
+      const surface = surfaceOf(base, o);
+      made.set(base, surface);
+      made.set(m, surface);
+      return surface;
     };
-  };
   return {
     night: uniforms.uAfterHours,
     paint,

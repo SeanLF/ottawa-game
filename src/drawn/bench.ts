@@ -1,3 +1,4 @@
+import { snowCover } from "../draw/blocks/weather.ts";
 import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -166,7 +167,7 @@ const benchSurface = (): Surface =>
       shape: () => {
         const own = positionGeometry as unknown as V3,
           raw = attribute<"float">("slat", "float") as unknown as F,
-          whiteNow = smoothstep(0.1, 0.7, season.x) as unknown as F,
+          whiteNow = snowCover("bench", season.x),
           underSnow = own.z.lessThan(-0.2).select(float(0.9), float(0.468)),
           lifted = underSnow.add(own.y.sub(underSnow).mul(whiteNow)),
           y = raw.lessThan(-1.5).select(lifted, own.y).sub(whiteNow.mul(0.09)),

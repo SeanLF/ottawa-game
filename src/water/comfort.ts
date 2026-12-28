@@ -1,3 +1,4 @@
+import { skatingFlag } from "../draw/blocks/weather.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -96,7 +97,7 @@ const cloth = () => {
       positionGeometry.y.sub(uv().x.pow(2).mul(0.1)),
       positionGeometry.z.add(uv().x.mul(0.13).mul(sin(turn))),
     ),
-    tone = now.snow.greaterThan(rules.skating - 0.001).select(vec3(0.05, 0.36, 0.13), vec3(0.55, 0.05, 0.04)),
+    tone = skatingFlag().select(vec3(0.05, 0.36, 0.13), vec3(0.55, 0.05, 0.04)),
     material = new THREE.MeshBasicNodeMaterial();
   Object.assign(material, {
     side: THREE.DoubleSide,

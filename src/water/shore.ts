@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import rules from "./shore.json" with { type: "json" };
 import { ASHLAR, BOARD, MOSSY, SLAB, SOIL } from "./kinds.ts";
 import { beam, BOTH, DREAM, type Edge, type Heap, type Node, type Point, sweep } from "./sweep.ts";
@@ -92,15 +93,14 @@ const along = (nodes: Node[], s: number): Node => {
     ),
     a = nodes[k - 1],
     b = nodes[k] ?? a,
-    t = b.s > a.s ? Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s))) : 0,
-    mix = (p: number, q: number) => p + (q - p) * t;
+    t = b.s > a.s ? Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s))) : 0;
   return {
-    x: mix(a.x, b.x),
-    y: mix(a.y, b.y),
-    ox: mix(a.ox, b.ox),
-    oy: mix(a.oy, b.oy),
-    top: mix(a.top, b.top),
-    level: mix(a.level, b.level),
+    x: MathUtils.lerp(a.x, b.x, t),
+    y: MathUtils.lerp(a.y, b.y, t),
+    ox: MathUtils.lerp(a.ox, b.ox, t),
+    oy: MathUtils.lerp(a.oy, b.oy, t),
+    top: MathUtils.lerp(a.top, b.top, t),
+    level: MathUtils.lerp(a.level, b.level, t),
     s,
   };
 };

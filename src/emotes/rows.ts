@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./emotes.json" with { type: "json" };
 
@@ -29,12 +30,9 @@ export interface Playing {
 export const LEAVE = 0.26,
   LEAD = 0.5;
 const JOIN = 0.2;
-const smooth = (x: number): number => {
-  const t = Math.max(0, Math.min(1, x));
-  return t * t * (3 - 2 * t);
-};
 export const begun = (id: Move, wait = 0): Playing => ({ id, t: -wait, ends: rows[id].lasts ?? Infinity });
-export const much = ({ t, ends }: Playing): number => smooth(t / JOIN) * (1 - smooth((t - ends) / LEAVE));
+export const much = ({ t, ends }: Playing): number =>
+  MathUtils.smoothstep(t / JOIN, 0, 1) * (1 - MathUtils.smoothstep((t - ends) / LEAVE, 0, 1));
 export const next = (was: Playing, dt: number, { stops, off }: { stops: boolean; off: boolean }): Playing | null => {
   const t = was.t + dt,
     over = off || (stops && rows[was.id].body === "whole");

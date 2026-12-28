@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { chance } from "../core/chance.ts";
 import rows from "./mood.json" with { type: "json" };
 
@@ -17,17 +18,13 @@ export interface Met {
 }
 const { blink, darts, meets, talk } = rows,
   between = ([a, b]: readonly number[], t: number): number => a + (b - a) * t,
-  most = (v: number, to: number): number => Math.max(-to, Math.min(to, v)),
-  ease = (t: number): number => {
-    const k = Math.min(1, Math.max(0, t));
-    return k * k * (3 - 2 * k);
-  };
+  most = (v: number, to: number): number => Math.max(-to, Math.min(to, v));
 const shut = (since: number): number =>
   since < 0
     ? 0
     : since < blink.shuts
-      ? ease(since / blink.shuts)
-      : 1 - ease((since - blink.shuts - blink.stays) / blink.opens);
+      ? MathUtils.smoothstep(since / blink.shuts, 0, 1)
+      : 1 - MathUtils.smoothstep((since - blink.shuts - blink.stays) / blink.opens, 0, 1);
 export const blinks = (t: number, seed: number): number => {
   const every = between(blink.every, chance(seed, 21)),
     at = t / every + chance(seed, 22),
@@ -41,7 +38,9 @@ const dart = (t: number, seed: number, which: number, most1: number): number => 
     beat = Math.floor(at),
     spot = (n: number): number =>
       chance(seed + n * 13, 27) < darts.rests ? 0 : (chance(seed + n * 13, which) - 0.5) * 2 * most1;
-  return spot(beat - 1) + (spot(beat) - spot(beat - 1)) * ease(((at - beat) * every) / darts.takes);
+  return (
+    spot(beat - 1) + (spot(beat) - spot(beat - 1)) * MathUtils.smoothstep(((at - beat) * every) / darts.takes, 0, 1)
+  );
 };
 export const attends = (t: number, seed: number, met: Met | null): boolean =>
   Boolean(
@@ -52,7 +51,7 @@ export const attends = (t: number, seed: number, met: Met | null): boolean =>
   );
 export const moodOf = (t: number, seed: number, met: Met | null, talks: number, into: Mood): Mood => {
   const sees = met && attends(t, seed, met) ? met : null,
-    smiles = sees && chance(seed, 32) < meets.smiles ? 0.35 * ease(1 - sees.far / meets.far) : 0;
+    smiles = sees && chance(seed, 32) < meets.smiles ? 0.35 * MathUtils.smoothstep(1 - sees.far / meets.far, 0, 1) : 0;
   into.aside = sees ? most(sees.aside, meets.most) + dart(t, seed, 28, 0.02) : dart(t, seed, 28, darts.aside);
   into.up = sees ? most(sees.up, meets.high) : dart(t, seed, 29, darts.up);
   into.lids = Math.min(1, Math.max(rows.wide, between(rows.lids, chance(seed, 33)) - 0.8 * into.up) + blinks(t, seed));

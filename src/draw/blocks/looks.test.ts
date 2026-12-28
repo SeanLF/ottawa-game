@@ -24,9 +24,9 @@ const sources = globSync("src/**/*.ts", { exclude: ["src/**/*.test.ts"] }).map((
   })),
   drawing = sources.filter(({ text }) => /from "[./]*(draw\/blocks\/|\.\/)(billboard|patch|beam)\.ts"/.test(text)),
   calls = drawing.flatMap(({ file, text }) =>
-    [...text.matchAll(/\b(billboard|patch|beam)\(\s*"([\w-]+)"/g)].map(([, block, name]) => ({
+    [...text.matchAll(/\b(billboard|patchOf|beam)\(\s*"([\w-]+)"/g)].map(([, block, name]) => ({
       file,
-      block: block as "billboard" | "patch" | "beam",
+      block: (block === "patchOf" ? "patch" : block) as "billboard" | "patch" | "beam",
       name,
     })),
   );

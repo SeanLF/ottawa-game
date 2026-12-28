@@ -22,9 +22,9 @@ import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
 import { lieOf } from "../contracts/surfaces.ts";
 import { Stuff } from "./light.ts";
-import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
+import { evenly, picture, scan, type Scan } from "./sets.ts";
 import { trodden } from "./skins.ts";
-import { lying, type World } from "./weather.ts";
+import { lying, spots, type World } from "../draw/blocks/weather.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

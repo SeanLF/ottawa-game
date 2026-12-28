@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { readFileSync } from "node:fs";
 import { ShapeUtils, Vector2 } from "three";
 import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old/quay.ts";
@@ -40,12 +41,6 @@ const IRON = [0.115, 0.125, 0.115],
   CUT = "masonry:3";
 const DECK = 8.75,
   RAIL = 8.86,
-  mix = (a: number, b: number, t: number): number => a + (b - a) * t,
-  clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v)),
-  soft = (t: number): number => {
-    const s = clamp(t, 0, 1);
-    return s * s * (3 - 2 * s);
-  },
   fix = (v: number): number => +v.toFixed(2);
 const PIERS = [23, 37.5, 52, 66.5],
   ARCH = { from: 26.8, to: 52.8, spring: 66, under: 0.85 },
@@ -55,12 +50,20 @@ const PIERS = [23, 37.5, 52, 66.5],
 const roadOn =
   (frame: Frame, slope: (s: number) => number) =>
   (s: number, left: number): number => {
-    const a = clamp(s, 0, frame.long),
-      z = today(...frame.at(a, clamp(left, -DECK, DECK)));
-    return mix(z + 0.04, Math.max(slope(a), z + 0.07), soft(Math.min(a, frame.long - a) / 5));
+    const a = MathUtils.clamp(s, 0, frame.long),
+      z = today(...frame.at(a, MathUtils.clamp(left, -DECK, DECK)));
+    return MathUtils.lerp(
+      z + 0.04,
+      Math.max(slope(a), z + 0.07),
+      MathUtils.smoothstep(Math.min(a, frame.long - a) / 5, 0, 1),
+    );
   };
 const upper = roadOn(DUFFERIN, (s: number) =>
-    s < 23 ? mix(74.85, 74.2, s / 23) : s < 68 ? mix(74.2, 72.65, (s - 23) / 45) : 72.65 - (s - 68) * 0.018,
+    s < 23
+      ? MathUtils.lerp(74.85, 74.2, s / 23)
+      : s < 68
+        ? MathUtils.lerp(74.2, 72.65, (s - 23) / 45)
+        : 72.65 - (s - 68) * 0.018,
   ),
   lower = roadOn(SAPPERS, (s: number) => 74.3 - s * 0.033);
 const steps = (from: number, to: number, each: number, ...more: number[]): number[] =>
@@ -161,7 +164,10 @@ const ENDS = [DUFFERIN.at(CORNER[0], -RAIL), SAPPERS.at(CORNER[1], RAIL)],
   BEND = Array.from({ length: 13 }, (_, k) => {
     const t = k / 12,
       out = 4 * t * (1 - t) * 2.6;
-    return [mix(ENDS[0][0], ENDS[1][0], t) + 0.59 * out, mix(ENDS[0][1], ENDS[1][1], t) + 0.81 * out];
+    return [
+      MathUtils.lerp(ENDS[0][0], ENDS[1][0], t) + 0.59 * out,
+      MathUtils.lerp(ENDS[0][1], ENDS[1][1], t) + 0.81 * out,
+    ];
   });
 const between = (...point: number[]): number => {
   const [x, y] = point;
@@ -203,18 +209,18 @@ const terrace =
   (out: number, t: number): Point => {
     const [x0, y0] = DUFFERIN.at(PIERS[0] + out / 0.9547, -HALF + over),
       [x1, y1] = SAPPERS.at(GATE + out / 0.9179, HALF - over),
-      x = mix(x0, x1, t),
-      y = mix(y0, y1, t);
+      x = MathUtils.lerp(x0, x1, t),
+      y = MathUtils.lerp(y0, y1, t);
     return [x, y, apron(x, y)];
   };
 const apron = (x: number, y: number): number => {
   const [s, out] = WALL.of(x, y),
-    t = clamp(s / WALL.long, 0, 1),
-    side = mix(upper(...DUFFERIN.of(...edgeOf(0, out))), lower(...SAPPERS.of(...edgeOf(1, out))), t);
+    t = MathUtils.clamp(s / WALL.long, 0, 1),
+    side = MathUtils.lerp(upper(...DUFFERIN.of(...edgeOf(0, out))), lower(...SAPPERS.of(...edgeOf(1, out))), t);
   return Math.max(side, today(x, y) + 0.07);
 };
 const edgeOf = (k: number, out: number): [number, number] => {
-  const o = clamp(out, BACK, 0);
+  const o = MathUtils.clamp(out, BACK, 0);
   return k ? SAPPERS.at(GATE + o / 0.9179, DECK) : DUFFERIN.at(PIERS[0] + o / 0.9547, -DECK);
 };
 export const TERRACE = (() => {
@@ -460,7 +466,10 @@ const railing = (
       d,
       frame,
       level,
-      [clamp(a + ((b - a) * k) / n - 0.04, a, b - 0.08), clamp(a + ((b - a) * k) / n + 0.04, a + 0.08, b)],
+      [
+        MathUtils.clamp(a + ((b - a) * k) / n - 0.04, a, b - 0.08),
+        MathUtils.clamp(a + ((b - a) * k) / n + 0.04, a + 0.08, b),
+      ],
       [left - 0.045, left + 0.045],
       [0, high + (detail ? 0.08 : 0)],
       "bronze",
@@ -485,7 +494,7 @@ const railing = (
         level,
         left,
         e ? [s, top] : [s, low],
-        e ? [to, mix(top, low, t)] : [to, mix(low, top, t)],
+        e ? [to, MathUtils.lerp(top, low, t)] : [to, MathUtils.lerp(low, top, t)],
         0.045,
         tone,
       );
@@ -538,7 +547,7 @@ export const sappers = (s: Sheet, _x: number, _y: number, detail: boolean) => {
       const out = R + (detail && k % 2 ? 0.62 : 0.72),
         at = [arc(R, k), arc(R, k + 1), arc(out, k + 1), arc(out, k)].map(([v, z]) => [
           w.on(v),
-          Math.min(z, lower(clamp(v, 0, L), left) + 0.02),
+          Math.min(z, lower(MathUtils.clamp(v, 0, L), left) + 0.02),
         ]),
         shade = 0.9 + (0.2 * ((k * 7) % 5)) / 5;
       d.face(
@@ -720,7 +729,7 @@ export const dufferin = (s: Sheet, _x: number, _y: number, detail: boolean) => {
         tone = outer ? PAINT : DARK;
       for (let q = 0; q < n; q += 1) {
         const [p, r, t, e] = [arc(R, q), arc(R, q + 1), arc(R + 0.42, q + 1), arc(R + 0.42, q)].map(([v, z]) => [
-          clamp(v, a, b),
+          MathUtils.clamp(v, a, b),
           z,
         ]);
         d.face(
@@ -746,7 +755,7 @@ export const dufferin = (s: Sheet, _x: number, _y: number, detail: boolean) => {
       }
       if (!outer) continue;
       const over = (v: number): number => {
-        const u = clamp(v, a, b) - mid;
+        const u = MathUtils.clamp(v, a, b) - mid;
         return low + Math.sqrt((R + 0.42) ** 2 - u * u) - upper(v, left);
       };
       slab(d, D, upper, [a, b], [left - 0.1, left + 0.1], [-1.04, -0.9], "bronze", PAINT);
@@ -893,7 +902,7 @@ export const wallOf = (s: Sheet, detail: boolean) => {
       long: L,
     },
     on = (v: number): number => L - v,
-    level = (v: number): number => mix(TOP[0], TOP[1], clamp(v, 0, L) / L),
+    level = (v: number): number => MathUtils.lerp(TOP[0], TOP[1], MathUtils.clamp(v, 0, L) / L),
     style = { look: RUBBLE, tone: ROCK, trim: DRESSED, red: DRESSED, sash: [0.08, 0.07, 0.06], deep: 0.55 },
     foot = 65.4,
     top = Math.min(...TOP) - 0.5,

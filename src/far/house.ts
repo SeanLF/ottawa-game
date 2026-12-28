@@ -1,3 +1,4 @@
+import { roofCover } from "../draw/blocks/weather.ts";
 import { sineNode } from "../core/chance.ts";
 import {
   attribute,
@@ -79,12 +80,13 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     ),
     glass = mix(vec3(0.045, 0.062, 0.085), vec3(0.11, 0.15, 0.19), pick.mul(0.6).add(0.2)),
     walled = mix(mix(wall, vec3(0.075, 0.095, 0.12), dot.mul(0.5).add(0.08)), mix(wall, glass, win.mul(0.92)), detail),
+    cover = roofCover(season.x),
     roofed = mix(
       mix(vec3(0.075, 0.075, 0.08), vec3(0.17, 0.13, 0.1), hash(mark.y.add(4))).mul(
         hash(mark.y.add(11)).mul(0.25).add(0.82),
       ),
       mix(vec3(0.72, 0.77, 0.85), vec3(0.78, 0.82, 0.9), hash(mark.y.add(5)).mul(0.5)),
-      smoothstep(0.05, 0.55, season.x).mul(0.95),
+      cover.tint,
     ),
     warm = vec3(1, 0.72, 0.38),
     night = now.night.mul(0.9),
@@ -94,7 +96,7 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
   return {
     pixel: mix(walled, roofed, roof) as V3,
     glow,
-    rough: mix(float(0.88), mix(float(0.95), float(0.82), smoothstep(0.05, 0.55, season.x)), roof) as F,
+    rough: mix(float(0.88), mix(float(0.95), float(0.82), cover.depth), roof) as F,
   };
 };
 const shapeOf = (up: (p: V2) => F, spot: V4, walls: V4, mark: V4) => (): { at: V3; up: V3 } => {

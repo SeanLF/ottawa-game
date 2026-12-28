@@ -1,10 +1,7 @@
+import { MathUtils } from "three";
 import rules from "./slope.json" with { type: "json" };
 
-const smooth = (from: number, to: number, v: number) => {
-    const t = Math.min(1, Math.max(0, (v - from) / (to - from)));
-    return t * t * (3 - 2 * t);
-  },
-  up = (degrees: number) => Math.cos((degrees * Math.PI) / 180);
+const up = (degrees: number) => Math.cos((degrees * Math.PI) / 180);
 export const lookOf = (degrees: number, drop: number): { slant: number; rock: number; snow: number } => {
   const n = up(degrees),
     {
@@ -15,9 +12,9 @@ export const lookOf = (degrees: number, drop: number): { slant: number; rock: nu
       snow: { full, none },
     } = rules;
   return {
-    slant: 1 - smooth(up(bank), up(starts), n),
-    rock: (1 - smooth(up(to), up(from), n)) * smooth(tall[0], tall[1], drop),
-    snow: smooth(up(none), up(full), n),
+    slant: 1 - MathUtils.smoothstep(n, up(bank), up(starts)),
+    rock: (1 - MathUtils.smoothstep(n, up(to), up(from))) * MathUtils.smoothstep(drop, tall[0], tall[1]),
+    snow: MathUtils.smoothstep(n, up(none), up(full)),
   };
 };
 const spread = (

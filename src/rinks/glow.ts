@@ -18,7 +18,8 @@ import {
 import { now } from "../draw/blocks/now.ts";
 import { shown } from "../draw/blocks/shown.ts";
 import { Surface } from "../draw/blocks/surface.ts";
-import { type Frame, type Loop, outward, type Point, pointOn, world } from "./turn.ts";
+import type { Board } from "./boards.ts";
+import { type Frame, type Loop, type Point, world } from "./turn.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -88,13 +89,6 @@ interface MeshData {
   tell: number[];
   index: number[];
 }
-interface BoardForm {
-  thick: number;
-  tall: number;
-  level: number;
-  ground: (x: number, y: number) => number;
-  skip: (mid: number) => boolean;
-}
 const quad = (
   out: MeshData,
   spots: [Spot, Spot, Spot, Spot],
@@ -114,8 +108,8 @@ const quad = (
 };
 const beamFaces = (
   out: MeshData,
-  a: Point,
-  b: Point,
+  a: Readonly<Point>,
+  b: Readonly<Point>,
   form: { low: number; top: number; thick: number; s: [number, number]; long: number },
   show: number,
 ) => {
@@ -127,7 +121,7 @@ const beamFaces = (
     nx = (ux * form.thick) / 2,
     ny = (uy * form.thick) / 2,
     pan = form.s.map((s): [number, number] => [s / form.long, s]) as [[number, number], [number, number]],
-    corner = (p: Point, side: number, z: number): Spot => [p[0] + nx * side, p[1] + ny * side, z];
+    corner = (p: Readonly<Point>, side: number, z: number): Spot => [p[0] + nx * side, p[1] + ny * side, z];
   for (const side of [-1, 1])
     quad(
       out,
@@ -165,20 +159,11 @@ const beamFaces = (
     show,
   );
 };
-export const boardMesh = (loop: Loop, glow: Glow, form: BoardForm, show: number): THREE.Mesh => {
-  const out: MeshData = { at: [], up: [], panel: [], tell: [], index: [] },
-    n = Math.round(loop.long);
-  for (let k = 0; k < n; k += 1) {
-    const s = (k * loop.long) / n,
-      t = ((k + 1) * loop.long) / n;
-    if (form.skip((s + t) / 2)) continue;
-    const [a, b] = [s, t].map((v): Point => {
-        const [x, y] = pointOn(loop, v),
-          [ox, oy] = outward(loop, v);
-        return [x + (ox * form.thick) / 2, y + (oy * form.thick) / 2];
-      }),
-      low = Math.min(form.ground(a[0], a[1]), form.ground(b[0], b[1]), form.level) - 0.25;
-    beamFaces(out, a, b, { low, top: form.level + form.tall, thick: form.thick, s: [s, t], long: loop.long }, show);
+export const boardMesh = (loop: Loop, glow: Glow, panels: readonly Board[], show: number): THREE.Mesh => {
+  const out: MeshData = { at: [], up: [], panel: [], tell: [], index: [] };
+  for (const { along, solid } of panels) {
+    const { from, to, radius } = solid.footprint;
+    beamFaces(out, from, to, { low: solid.bottom, top: solid.top, thick: radius * 2, s: along, long: loop.long }, show);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(out.at, 3));

@@ -1,8 +1,10 @@
+import { freshSnow } from "../draw/blocks/weather.ts";
 import { census } from "./census.ts";
 import { drawsInto } from "../draw/blocks/offscreen.ts";
 import * as THREE from "three/webgpu";
 import type { CityView, Picture, RoomView } from "../contracts/picture";
 import { uni } from "../core/core";
+import { cleared } from "../winter/cleared.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
@@ -235,11 +237,12 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     noise,
     land: null,
     night: air.night,
-    snow: live.season.x.add(now.fresh.mul(0.35)).min(1) as unknown as THREE.Node<"float">,
+    snow: freshSnow(live.season.x),
     wet: live.fallen.x,
     ice: live.fallen.y,
     rain: live.fallen.z,
     old: oldHere,
+    cleared,
   });
   behind();
   setTimeout(() => {

@@ -1,6 +1,7 @@
+import { partGrassBare } from "../draw/blocks/weather.ts";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { attribute, float, mix, positionWorld, step, vec4 } from "three/tsl";
+import { attribute, mix, positionWorld, step, vec4 } from "three/tsl";
 import { sodOf, tufted } from "./ground.ts";
 import { LOOKS, STEPS, STYLES } from "./part.ts";
 import * as shapes from "./shapes";
@@ -17,7 +18,7 @@ export const grassed = <T extends THREE.NodeMaterial>(world: World, m: T): T => 
     xz = positionWorld.xz,
     lawn = sodOf(world, xz).mul(tufted(xz)),
     was = vec4(m.colorNode as unknown as Node<"vec4">),
-    bare = float(1).sub(shapes.live.season.x.clamp(0, 1));
+    bare = partGrassBare(shapes.live.season.x);
   m.colorNode = vec4(mix(was.rgb, lawn, is.mul(bare)), was.a);
   return m;
 };

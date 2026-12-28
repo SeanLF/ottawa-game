@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { goes } from "../bridge/decks";
 import { past } from "../core/past";
+import { floorSurface, type Solid, solidAt } from "../core/solid.ts";
 import { raise } from "../bridge/raised";
 import { railings, type Spiral, stepOn, tightAt, wound } from "./spiral";
 
-const all: Spiral[] = [],
+const all: { stair: Spiral; surface: Solid }[] = [],
   steel = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.62,
@@ -13,13 +14,14 @@ const all: Spiral[] = [],
   });
 export const spiralAt = (x: number, y: number, z: number): number | null => {
   if (all.length && !past())
-    for (const s of all) {
-      const on = Math.abs(x - s.x) > s.outer + 1 || Math.abs(y - s.y) > s.outer + 1 ? null : stepOn(s, x, y, z);
+    for (const { stair: s, surface } of all) {
+      if (Math.abs(x - s.x) > s.outer + 1 || Math.abs(y - s.y) > s.outer + 1) continue;
+      const on = solidAt(surface, { x, y, feet: z })?.standing ?? null;
       if (on !== null) return on;
     }
   return null;
 };
-export const tight = (x: number, y: number): boolean => !past() && all.some((s) => tightAt(s, x, y));
+export const tight = (x: number, y: number): boolean => !past() && all.some(({ stair }) => tightAt(stair, x, y));
 export const spirals = (scene: THREE.Object3D, list: readonly Spiral[]): void => {
   for (const s of list) {
     const { at, tint } = wound(s),
@@ -34,6 +36,6 @@ export const spirals = (scene: THREE.Object3D, list: readonly Spiral[]): void =>
     scene.add(group);
     goes([], group, [s.x, s.y]);
     raise([], railings(s), { later: true, stands: () => !past(s.x, s.y) });
-    all.push(s);
+    all.push({ stair: s, surface: floorSurface((x, y, z = -Infinity) => stepOn(s, x, y, z)) });
   }
 };

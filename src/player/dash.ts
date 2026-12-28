@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { roomy } from "../bridge/landing";
 import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
 import { clock, follow, gentle, heights, ride, type Ride, seat } from "./rush.ts";
@@ -58,11 +59,7 @@ const BESIDE = 2,
   TILT = 0.02,
   FULL = 700,
   STICK = 0.3;
-const smooth = (t: number): number => {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  },
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const dash = (walks: Promise<number[][]>, land: Ground) => {
   let streets: Net | null = null;
   walks.then(
@@ -185,8 +182,8 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
       late = next > r.from ? gentle((next - r.from) / (1 - r.from || 1)) : 0,
       p = seat(r.ride, next, r.trim),
       first = next * r.ride.lasts,
-      k = smooth(first / TURN),
-      q = smooth((next - ARRIVE) / (1 - ARRIVE)),
+      k = MathUtils.smoothstep(first / TURN, 0, 1),
+      q = MathUtils.smoothstep((next - ARRIVE) / (1 - ARRIVE), 0, 1),
       x = p.x + r.dx * late,
       y = p.y + r.dy * late,
       real = floor(x, y, p.z);
@@ -201,7 +198,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
       x,
       y,
       eye: p.z + r.off,
-      lift: r.lift * (1 - smooth(first / LAND)),
+      lift: r.lift * (1 - MathUtils.smoothstep(first / LAND, 0, 1)),
       look: (r.view = follow(r.view, r.face === null ? street : street + wrap(r.face - street) * q, dt)),
       tilt: r.tilt + (TILT - r.tilt) * k + (r.rise - TILT) * q,
       t: next,

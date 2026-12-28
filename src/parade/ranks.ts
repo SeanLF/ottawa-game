@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./band.json" with { type: "json" };
 import music from "./tunes.json" with { type: "json" };
@@ -249,14 +250,11 @@ export interface Now {
   into: number;
 }
 export const now0 = (): Now => ({ along: 0, beats: 0, phase: 0, walks: 0, turned: 0, plays: false, piece: 0, into: 0 });
-const soft = (t: number): number => {
-    const s = Math.min(1, Math.max(0, t));
-    return s * s * (3 - 2 * s);
-  },
-  beat: Beat = { beats: 0, piece: 0, into: 0 },
+const beat: Beat = { beats: 0, piece: 0, into: 0 },
   BREATH = 2,
   TURNS = 2;
-const starts = (gone: number, paces: number): number => Math.min(soft(gone * 2), soft((paces - gone) * 2));
+const starts = (gone: number, paces: number): number =>
+  Math.min(MathUtils.smoothstep(gone * 2, 0, 1), MathUtils.smoothstep((paces - gone) * 2, 0, 1));
 export const nowOf = ({ legs, quiet, plan: { list, step } }: March, t: number, out: Now = now0()): Now => {
   const { beats: at, piece: which, into } = beatAt(list, Math.min(t, quiet - 1e-6), beat);
   let k = legs.length - 1;
@@ -267,7 +265,13 @@ export const nowOf = ({ legs, quiet, plan: { list, step } }: March, t: number, o
   out.beats = at;
   out.along = (first + Math.min(last - first, Math.max(0, gone))) * step;
   out.walks = starts(gone, last - first);
-  out.turned = turned && turned * Math.min(soft((stood - BREATH) / TURNS), soft((until - BREATH - at) / TURNS));
+  out.turned =
+    turned &&
+    turned *
+      Math.min(
+        MathUtils.smoothstep((stood - BREATH) / TURNS, 0, 1),
+        MathUtils.smoothstep((until - BREATH - at) / TURNS, 0, 1),
+      );
   out.plays = t >= 0 && t < quiet && list[which].clip !== REST;
   out.phase = t >= 0 && t < quiet ? ((at % 4) + 4) % 4 : 0;
   out.piece = which;
@@ -310,13 +314,13 @@ export const alone = (place: Place, goes: readonly Goes[], beats: number, step: 
       Object.assign(place, {
         x: x + (gx - x) * u,
         y: y + (gy - y) * u,
-        face: face + turnOf(face, way) * soft(gone),
+        face: face + turnOf(face, way) * MathUtils.smoothstep(gone, 0, 1),
         walks: starts(gone, paces),
         pace: far / paces / step,
       });
       return place;
     }
-    face = way + turnOf(way, end) * soft(gone - paces);
+    face = way + turnOf(way, end) * MathUtils.smoothstep(gone - paces, 0, 1);
     x = gx;
     y = gy;
     at += 1;

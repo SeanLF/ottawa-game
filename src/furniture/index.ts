@@ -4,18 +4,19 @@ import { drives } from "../road/roads";
 import type { Post } from "../core/room";
 import { world } from "../core/world";
 import { oldWave, past } from "../core/past";
+import { dreamed } from "../draw/wave.ts";
 import { keeps } from "../old/look.json";
 import { covers } from "./covers";
 import { fenced } from "../courts/yards";
 import bare from "./bare.json";
-import { barrier, type Line, panels, run, without } from "./fences";
+import { barrier, fencePosts, type Line, panelBarrier, panels, without } from "./fences";
 import { atWater, skateway } from "../water/skateway";
-import { ALWAYS, grouped, type Part, POOL, type Stand } from "./parts";
+import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./parts";
 import { inMonth, monthsOf, standing, under } from "./pieces";
 import { FRONTS, signalStands } from "./signals";
 import { cityOf } from "../cities/city";
 import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
-import { absent, bared, drawnIn, inTheWay, nearestOf, spanOf, type Taken, takenOut, type Thing, WAY } from "./down";
+import { absent, bared, drawnIn, inTheWay, nearestOf, type Taken, takenOut, type Thing, thingsOf, WAY } from "./down";
 import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { potted } from "../green/small.ts";
@@ -51,9 +52,7 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   if (!inMonth(months, world.get().month)) return false;
   if (past(x, y)) return old === true;
   if (!city) return true;
-  const w = uni.uWave.value,
-    inside = Math.hypot(x - w.x, y - w.y) < w.z - 22;
-  return (city === 2) === (w.w > 0.5 ? inside : !inside);
+  return (city === 2) === dreamed(uni.uWave.value, x, y);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
 const BITE = 8;
@@ -69,13 +68,13 @@ export const furniture = async (
       drives(),
       skateway.catch(() => null),
     ]),
-    wall = barrier(),
     drawn = fences?.names.every((n) => shapes.has(n)) ?? false,
     { kinds = [], rows = {} } = data,
     set = stage(scene, shapes),
     lids = covers(scene, data.covers ?? {}, height),
     here = new Map<string, { parts: Part[]; stands: Stand[] }>(),
-    up = new Map<Block, Group[]>();
+    up = new Map<Block, Group[]>(),
+    walls = new Map<Block, ReturnType<typeof barrier>>();
   const tops = new Map(
     [...shapes].map(([name, { near }]) => {
       near.computeBoundingBox();
@@ -108,7 +107,6 @@ export const furniture = async (
         )
       : []) {
       made.parts.push(...panels(l, i, j, fences?.names ?? []));
-      wall.add(run(l, i, j), l[1] / 100);
     }
     return made;
   };
@@ -116,10 +114,11 @@ export const furniture = async (
   let front = FRONTS[cityOf(world.get().style).street];
   const lights = () => Map.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y])));
   let signals = lights();
-  const groupedOf = (parts: readonly Part[]): Group[] =>
+  const ground = (x: number, y: number) => height(x, y) ?? 0,
+    groupedOf = (parts: readonly Part[]): Group[] =>
       grouped(
         parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
-        (x, y) => height(x, y) ?? 0,
+        ground,
       ),
     partsOf = (key: string): Part[] => [
       ...at(key).parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
@@ -137,32 +136,18 @@ export const furniture = async (
   for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<
     string,
-    { groups: Group[]; stands: Stand[]; wall: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }
+    { groups: Group[]; stands: Stand[]; wall?: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }
   >();
   const gone = absent(),
     lying = new Set<Group>(),
     down = new Map<Thing, Taken[]>(),
     bare2 = new Map<Thing, () => void>(),
     upright = new Map<string, Thing[]>();
-  const thingsOf = (cell: string, rows: readonly Row[], parts: readonly Part[]): Thing[] => [
-    ...rows.flatMap((row): Thing[] => {
-      const { stands: spots } = standing(kinds, [row]);
-      return spots.length ? [{ name: kinds[row[0]].name, x: row[1], y: row[2], cell, spots, of: spots[0] }] : [];
-    }),
-    ...parts
-      .filter((p) => p.ends)
-      .map((p): Thing => ({ name: p.shape, x: p.x, y: p.y, cell, spots: [], span: spanOf(p), of: p })),
-  ];
   const bounds = (shape: string) => shapes.get(shape)?.near.boundingBox ?? null;
-  const displayAt = (parts: Part[], stands: Stand[]): void => {
-    for (const p of [...parts, ...stands]) Object.assign(p, { city: 0, months: ALWAYS, old: true });
-    for (const model of Map.groupBy(
-      parts.filter((p) => p.shape !== POOL),
-      (p) => p.foot,
-    ).values()) {
-      const base = Math.min(...model.map((p) => p.up + (bounds(p.shape)?.min.y ?? 0) * p.size));
-      for (const p of model) p.up -= Math.max(0, base);
-    }
+  const solidOf = (parts: readonly Part[], stands: readonly Stand[]) => {
+    const spans = standSpans(parts, ground, (shape) => bounds(front.as[shape] ?? shape));
+    for (const s of stands) if (s.foot) s.span = spans.get(s.foot);
+    return panelBarrier(parts, ground, bounds, (p) => there(p, p.x, p.y));
   };
   const lend = (key: string, things: readonly Lent[], boards: readonly Board[], display = false): void => {
     const lent = things.flatMap(([called, x, y, face, seed, ...words]): Row[] => {
@@ -170,7 +155,6 @@ export const furniture = async (
         return kinds[kind] ? [[kind, x, y, face, seed, null, 1, ...words]] : [];
       }),
       { parts, stands } = standing(kinds, lent),
-      own = barrier(),
       [i, j] = key.split(",").map(Number),
       shape = drawn ? (fences?.names.indexOf("fence_board") ?? -1) : -1,
       cm = (v: number) => Math.round(v * 100);
@@ -187,15 +171,14 @@ export const furniture = async (
         cm(by - ay),
       ];
       parts.push(...panels(l, i, j, fences?.names ?? []));
-      own.add(run(l, i, j), l[1] / 100);
     }
-    if (display) displayAt(parts, stands);
+    if (display) displayAt(parts, stands, bounds);
     forgets(key);
     guests.set(key, {
       groups: groupedOf(parts),
       stands,
-      wall: own,
-      things: thingsOf(key, lent, parts),
+      wall: solidOf(parts, stands),
+      things: thingsOf(key, lent, parts, kinds),
       parts,
     });
     stale = true;
@@ -210,13 +193,12 @@ export const furniture = async (
     if (which < 0 || !places.length) return { posts: [], clear: () => {} };
     const key = `rink:${(laid += 1)}`,
       rows = places.map(([x, y, face, high = null], k): Row => [which, x, y, face, (k * 17 + 7) % 9973, high]),
-      { parts, stands } = standing(kinds, rows),
-      own = barrier();
+      { parts, stands } = standing(kinds, rows);
     forgets(key);
-    guests.set(key, { groups: groupedOf(parts), stands, wall: own, things: [], parts });
+    guests.set(key, { groups: groupedOf(parts), stands, things: [], parts, wall: solidOf(parts, stands) });
     stale = true;
     return {
-      posts: stands.map(({ x, y, r, low }) => ({ x, y, r, ...(low ? { low: true } : {}) })),
+      posts: stands,
       clear: () => back(key),
     };
   };
@@ -229,6 +211,7 @@ export const furniture = async (
     for (const b of up.keys())
       if (blocks.get(name(b.i, b.j)) !== b) {
         up.delete(b);
+        walls.delete(b);
         forgets(name(b.i, b.j));
         stale = true;
       }
@@ -236,9 +219,10 @@ export const furniture = async (
       if (up.has(b)) continue;
       const { stands } = at(key),
         parts = partsOf(key);
-      const groups = grouped(parts, (x, y) => height(x, y) ?? 0),
+      const groups = grouped(parts, ground),
         lights = groups.filter((g) => g.shape === POOL && g.city !== 2);
       up.set(b, groups);
+      walls.set(b, solidOf(parts, stands));
       b.things = Float32Array.from(
         left(key).flatMap(([kind, x, y]) => {
           const what = DUG[kinds[kind].name];
@@ -253,6 +237,9 @@ export const furniture = async (
           y: s.y,
           r: s.r,
           low: s.low,
+          get span() {
+            return s.span;
+          },
           dream: false,
           live: () => there(s, s.x, s.y) && !gone.post(s),
         });
@@ -265,8 +252,16 @@ export const furniture = async (
       front = asked;
       signals = lights();
       upright.clear();
-      for (const b of up.keys()) up.set(b, groupedOf(partsOf(name(b.i, b.j))));
-      for (const g of guests.values()) g.groups = groupedOf(g.parts);
+      for (const b of up.keys()) {
+        const key = name(b.i, b.j),
+          parts = partsOf(key);
+        up.set(b, groupedOf(parts));
+        walls.set(b, solidOf(parts, at(key).stands));
+      }
+      for (const g of guests.values()) {
+        g.groups = groupedOf(g.parts);
+        g.wall = solidOf(g.parts, g.stands);
+      }
       stale = true;
     }
     const wave = oldWave() ? -uni.uFront.value.z : Math.min(WIDEST, uni.uWave.value.z),
@@ -302,16 +297,16 @@ export const furniture = async (
     return b !== undefined && up.has(b);
   };
   const posts = (x: number, y: number, room: number): Post[] => {
-    const out: Post[] = there({ city: 1, months: ALWAYS }, x, y)
-        ? wall.posts(x, y, room).filter((p) => !gone.fence(p.x, p.y))
-        : [],
+    const near = (key: string) => {
+        const block = blocks.get(key);
+        return [block && walls.get(block), guests.get(key)?.wall];
+      },
+      out = fencePosts(near, x, y, room).filter((p) => !gone.fence(p.x, p.y)),
       lent = guests.size ? guests.get(cell(x, y)) : undefined;
     if (!lent) return out;
     for (const s of lent.stands)
       if (Math.abs(s.x - x) < room + s.r && Math.abs(s.y - y) < room + s.r && there(s, s.x, s.y) && !gone.post(s))
         out.push(s);
-    if (there({ city: 1, months: ALWAYS }, x, y))
-      out.push(...lent.wall.posts(x, y, room).filter((p) => !gone.fence(p.x, p.y)));
     return out;
   };
   benched(
@@ -355,7 +350,7 @@ export const furniture = async (
             [i, j] = key.split(",").map(Number),
             poles = data.signals.poles.filter(([px, py]) => Math.floor(px / CELL) === i && Math.floor(py / CELL) === j);
           const made = [
-            ...thingsOf(key, left(key), parts),
+            ...thingsOf(key, left(key), parts, kinds),
             ...poles.map(
               ([px, py, size]): Thing => ({
                 name: ["signal_pole", "signal_post", "signal_short"][size],

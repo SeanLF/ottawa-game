@@ -58,7 +58,7 @@ const uPacks = { value: new THREE.DataTexture(new Float32Array(16), 4, 1, THREE.
 type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const sun = uniform(new THREE.Vector3().copy(sunWay));
+const sun = uniform(sunWay);
 const hung = (part: F, own: V4, packs: THREE.Texture, p: V3, n: V3): { at: V3; up: V3 } => {
   const packAt = (k: F): F => {
     const four = textureLoad(packs, ivec2(k.div(4).floor().toInt(), own.w.add(0.5).floor().toInt())) as unknown as V4,

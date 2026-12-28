@@ -1,3 +1,4 @@
+import { chalkFade, frostCover } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -139,7 +140,7 @@ const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface =>
         pressed = ink.greaterThan(8.5).and(paint.not()),
         light = ink.greaterThan(2.5).and(ink.lessThan(8.5)),
         deep = light.select(float(1).sub(local.length()).max(0).pow(2.2), seen.a),
-        cold = smoothstep(0.15, 0.45, season.x) as unknown as F,
+        cold = frostCover("chalk", season.x),
         flick = float(0.9).add(now.time.mul(5).add(fresh.x.mul(40)).sin().mul(0.1)) as unknown as F,
         noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5) as unknown as F,
         thawed = smoothstep(
@@ -158,11 +159,7 @@ const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface =>
               smoothstep(0.03, 0.45, deep).mul(0.9).mul(cold).mul(float(1).sub(fade)),
               light.select(
                 deep.mul(0.34).mul(now.night).mul(cold).mul(flick),
-                deep
-                  .sub(fade.mul(1.02))
-                  .max(0)
-                  .mul(fresh.x)
-                  .mul(smoothstep(0, 0.12, season.x).oneMinus()),
+                deep.sub(fade.mul(1.02)).max(0).mul(fresh.x).mul(chalkFade(season.x)),
               ),
             ),
           )

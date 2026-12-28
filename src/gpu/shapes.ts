@@ -1,3 +1,4 @@
+import { hideSnowProp } from "../draw/blocks/weather.ts";
 import { chanceNode } from "../core/chance.ts";
 import { uSky } from "../winter/season.ts";
 import * as THREE from "three/webgpu";
@@ -250,6 +251,6 @@ export const told = (): V3 =>
 export const unsnowed = (): V3 =>
   placed(() => {
     const code = row("color").a.mul(10),
-      snow = step(9.12, code).mul(step(code, 9.4)).mul(step(live.season.x, 0.3));
+      snow = step(9.12, code).mul(step(code, 9.4)).mul(hideSnowProp(live.season.x));
     return { at: positionGeometry.mul(snow.oneMinus()), up: normalGeometry };
   });

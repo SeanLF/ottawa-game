@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import rules from "./rinks.json" with { type: "json" };
 
 export type Point = [x: number, y: number];
@@ -19,7 +20,6 @@ export interface Frame {
   long: number;
   wide: number;
 }
-const wrap = (v: number, n: number) => ((v % n) + n) % n;
 export const loopOf = (ring: Point[], step = 1): Loop => {
   const n = ring.length,
     at: Point[] = [];
@@ -57,7 +57,7 @@ export const loopOf = (ring: Point[], step = 1): Loop => {
   return { at, long, mid, near, area: Math.abs(area) };
 };
 export const pointOn = ({ at, long }: Loop, s: number): Point => {
-  const p = (wrap(s, long) / long) * at.length,
+  const p = (MathUtils.euclideanModulo(s, long) / long) * at.length,
     k = Math.floor(p) % at.length,
     t = p - Math.floor(p),
     a = at[k],
@@ -84,7 +84,7 @@ export const circle = (loop: Loop, all: Turner[], dt: number): void => {
     let pace = one.pace,
       aside = 0;
     for (const other of all) {
-      const ahead = wrap(other.s - one.s, loop.long) * one.out,
+      const ahead = MathUtils.euclideanModulo(other.s - one.s, loop.long) * one.out,
         beside = one.out - other.out;
       if (other === one || ahead > 4 || Math.abs(beside) * loop.near > 0.95) continue;
       const limit = Math.max(0, other.pace * 0.9 + (ahead - 1.6) * 1.5);
@@ -94,7 +94,7 @@ export const circle = (loop: Loop, all: Turner[], dt: number): void => {
       }
     }
     one.out = Math.max(rules.skate.inner, Math.min(most, one.out + ((aside * 0.7) / loop.near) * dt));
-    one.s = wrap(one.s + (pace * dt) / one.out, loop.long);
+    one.s = MathUtils.euclideanModulo(one.s + (pace * dt) / one.out, loop.long);
   }
 };
 export const frameOf = (loop: Loop): Frame => {

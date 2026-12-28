@@ -7,6 +7,7 @@ import { room } from "../draw/batch";
 import { type Circle, sight } from "../city/sight";
 import { me, uni } from "../core/core";
 import { past } from "../core/past";
+import type { Post } from "../core/room.ts";
 import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
@@ -21,7 +22,7 @@ import {
   LEVELS,
   type Level,
   levelAt,
-  type Post,
+  modelSpan,
   postsOf,
   type Row,
   spread,
@@ -89,6 +90,7 @@ const fetchShape = async (key: string) => {
   g.setAttribute("normal", new THREE.BufferAttribute(up, 3));
   g.setAttribute("color", new THREE.BufferAttribute(tone, 4, true));
   g.setIndex(from.index);
+  g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;
 };
@@ -160,10 +162,26 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(cellOf(a, b));
     return out;
   };
+  const ungrid = (s: Standing): void => {
+    for (const p of s.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
+    s.posts = [];
+  };
+  const gridPosts = (s: Standing): void => {
+    if (!s.wears) return;
+    s.posts = postsOf(s.row, KIND[s.wears]);
+    for (const p of s.posts) {
+      owners.set(p, s);
+      for (const c of cells(p)) {
+        const cell = grid.get(c) ?? new Set();
+        cell.add(p);
+        grid.set(c, cell);
+      }
+    }
+  };
   const drop = (id: string) => {
     const s = rows.get(id);
     if (!s) return;
-    for (const p of s.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
+    ungrid(s);
     if (s.instance >= 0) s.bed.mesh.deleteInstance(s.instance);
     if (s.extra) scene.remove(s.extra.all);
     s.field.rows.delete(s);
@@ -175,27 +193,19 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       return;
     }
     drop(row.id);
-    const posts = postsOf(row, KIND[row.model]),
-      one: Standing = {
-        row,
-        ...worn(row),
-        bed: bedOf(scene, row.world),
-        instance: -1,
-        z: null,
-        posts,
-        shown: "",
-        extra: null,
-        wide: Math.max(...spread(row.size)),
-        field: fieldAt(row.x, row.y),
-      };
-    for (const p of posts) {
-      owners.set(p, one);
-      for (const c of cells(p)) {
-        const cell = grid.get(c) ?? new Set();
-        cell.add(p);
-        grid.set(c, cell);
-      }
-    }
+    const one: Standing = {
+      row,
+      ...worn(row),
+      bed: bedOf(scene, row.world),
+      instance: -1,
+      z: null,
+      posts: [],
+      shown: "",
+      extra: null,
+      wide: Math.max(...spread(row.size)),
+      field: fieldAt(row.x, row.y),
+    };
+    gridPosts(one);
     rows.set(row.id, one);
   };
   const foot = ({ row }: Standing): number | null => {
@@ -221,7 +231,13 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       deep = Math.round(uni.uSeason.value.x * 20) / 20;
     if (moon !== air.month || deep !== air.deep) {
       Object.assign(air, { month: moon, deep });
-      for (const s of rows.values()) Object.assign(s, worn(s.row));
+      for (const s of rows.values()) {
+        const look = worn(s.row);
+        if (look.wears === s.wears) continue;
+        ungrid(s);
+        Object.assign(s, look);
+        gridPosts(s);
+      }
     }
     warm.length = 0;
     for (const s of rows.values()) {
@@ -314,18 +330,21 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     },
   );
   const posts = (x: number, y: number, wide: number): Post[] => {
-    const out: Post[] = [],
+    const found = new Set<Post>(),
       { thing } = live.get();
     for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1)
       for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) {
         const cell = grid.get(cellOf(a, b));
-        if (cell)
-          for (const p of cell) {
-            const s = owners.get(p);
-            if (s?.wears && here(s.row, !!me.dream, past()) && !Object.hasOwn(thing, s.row.id) && !out.includes(p))
-              out.push(p);
-          }
+        if (cell) for (const p of cell) found.add(p);
       }
+    const out: Post[] = [];
+    for (const p of found) {
+      const s = owners.get(p);
+      if (!s?.shown || s.z === null || Object.hasOwn(thing, s.row.id)) continue;
+      if (!here(s.row, !!me.dream, past(s.row.x, s.row.y))) continue;
+      const box = shapes.get(s.shown)?.boundingBox;
+      if (box) out.push({ ...p, z: s.z, span: modelSpan(s.row.size, s.z, box) });
+    }
     return out;
   };
   return {

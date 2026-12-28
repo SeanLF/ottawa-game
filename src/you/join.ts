@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Vector3 } from "three";
 import { caster, PIECE, slimmed } from "../people/tailor.ts";
 import { frame } from "./fit.ts";
@@ -43,15 +44,11 @@ const { head: HEAD, neck: NECK } = rows.cells,
   TURN = Math.PI * 2,
   MOUTH = 0.19,
   DEEP = 0.005;
-const smooth = (a: number, b: number, v: number): number => {
-  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 export const WIDE = 0.26;
 export const GAP = 0.9;
 export const OVAL = [0.5, 0.355, 0.165, 0.185] as const;
 export const faced = (u: number, v: number): number =>
-  1 - smooth(0.72, 1, Math.hypot((u - OVAL[0]) / OVAL[2], (v - OVAL[1]) / OVAL[3]));
+  1 - MathUtils.smoothstep(Math.hypot((u - OVAL[0]) / OVAL[2], (v - OVAL[1]) / OVAL[3]), 0.72, 1);
 const read = (g: Float32Array, u: number, v: number, into: number[]): number[] => {
   const x = Math.min(Math.max(u, 0) * (GRID - 1), GRID - 1.001),
     y = Math.min(Math.max(v, 0) * (GRID - 1), GRID - 1.001),
@@ -120,7 +117,7 @@ export const collared = ({ neck, map }: Person, head: Person): Shape =>
   head.map === map
     ? neck
     : moved(neck, map, head.map, (k, x, y) => [
-        1 - smooth(0, 1, neck.to?.[k * 2] ?? 1),
+        1 - MathUtils.smoothstep(neck.to?.[k * 2] ?? 1, 0, 1),
         y,
         HIGH + ((x - NECK[0]) / NECK[1]) * (LOW - HIGH),
       ]);
@@ -205,7 +202,7 @@ export const tucked = (top: Shape, own: Shape): Shape => {
     if (Math.abs(at[k * 3]) >= WIDE || y <= low - 0.06) continue;
     const z = at[k * 3 + 2] - MIDDLE,
       r = Math.hypot(at[k * 3], z),
-      much = smooth(-0.03, 0, y - edge[k]),
+      much = MathUtils.smoothstep(y - edge[k], -0.03, 0),
       free = Math.min(roomAt(y, i), roomAt(y, i + 1)) - INSIDE,
       by = r > 1e-5 ? (r * (1 - much) + Math.min(r, Math.max(0.02, free)) * much) / r : 1;
     at[k * 3] *= by;

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { hallowed } from "../planes/alone.ts";
 import { powers, rules } from "../player/powers.ts";
@@ -46,10 +47,6 @@ const USUAL: Shape = { front: 2.2, rear: -2.2, wide: 1.8 },
   HANDS = 1.68,
   UP = new Vector3(0, 1, 0),
   FORE = new Vector3(0, 0, 1);
-const eased = (t: number): number => {
-  const k = Math.min(1, Math.max(0, t));
-  return k * k * (3 - 2 * k);
-};
 export const before = (him: Spot & { face: number }, { rear }: Shape): Spot & { face: number } => {
   const far = rules.lifts.ahead - rear;
   return { x: him.x + Math.cos(him.face) * far, y: him.y + Math.sin(him.face) * far, face: him.face };
@@ -161,7 +158,7 @@ export const hoist = ({ street, yard, free, ground, people, may, stays }: Yard) 
       }
       held.t += dt / rules.lifts.takes;
       const { car, from, to, t, moves } = held,
-        k = eased(t),
+        k = MathUtils.smoothstep(t, 0, 1),
         middle = (car.front + car.rear) / 2,
         high = him.z + HANDS * tall - FLOOR + rules.lifts.over,
         own = {

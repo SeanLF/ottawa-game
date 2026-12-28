@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { mover } from "./moves.ts";
@@ -51,11 +52,7 @@ const TILT = 11,
   OUT = 12,
   LEG = 0.95,
   HEAD = 0.52;
-const smooth = (t: number) => {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  },
-  vec = (a: Three) => v(a[0], a[1], a[2]);
+const vec = (a: Three) => v(a[0], a[1], a[2]);
 const turned = (rows: Three[]) =>
   new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(vec(rows[0]), vec(rows[1]), vec(rows[2])));
 const recorded = (name: Swing, k: number): Parts => {
@@ -95,7 +92,10 @@ const waiting = (u: number, slide = 0): Parts => {
         air = 0.36,
         up = slide && own < air ? Math.sin((Math.PI * own) / air) : 0,
         along = slide
-          ? (own < air ? -0.5 + smooth(own / air) : 0.5 - (own - air) / (1 - air)) * far * (1 - air) * slide
+          ? (own < air ? -0.5 + MathUtils.smoothstep(own / air, 0, 1) : 0.5 - (own - air) / (1 - air)) *
+            far *
+            (1 - air) *
+            slide
           : 0;
       return [
         s,
@@ -194,14 +194,14 @@ const mix = (a: Parts, b: Parts, t: number): Parts => {
   };
 };
 export const parts = (act: Act, k: number): Parts => {
-  if (act === "raise") return mix(resting(), waiting(0), smooth(k / (ACTS.raise.frames - 1)));
+  if (act === "raise") return mix(resting(), waiting(0), MathUtils.smoothstep(k / (ACTS.raise.frames - 1), 0, 1));
   if (act !== "forehand" && act !== "backhand")
     return waiting(k / ACTS[act].frames, act === "step-l" ? 1 : act === "step-r" ? -1 : 0);
   const { frames } = ACTS[act],
     from = recorded(act, k),
     still = waiting(0),
-    into = smooth(k / IN),
-    out = smooth((frames - 1 - k) / OUT);
+    into = MathUtils.smoothstep(k / IN, 0, 1),
+    out = MathUtils.smoothstep((frames - 1 - k) / OUT, 0, 1);
   return mix(still, from, Math.min(into, out));
 };
 export const player = (body: Body) => {

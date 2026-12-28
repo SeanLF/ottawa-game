@@ -11,7 +11,8 @@ import { MeshBVH } from "three-mesh-bvh";
 import type { Outline } from "../core/around.ts";
 import { area, within } from "../design/polygon.ts";
 import type { Edges } from "../core/room.ts";
-import { type Box, GAP, HEAD, type Solid, WAIST } from "../core/solids.ts";
+import { type Solid, solidAt } from "../core/solid.ts";
+import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../core/solids.ts";
 
 export type Shape = Float32Array;
 interface Drawn {
@@ -100,14 +101,14 @@ function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Gr
   }
   return { min, max, step, wide, deep, top, foot, from };
 }
-export function* modelled(at: Shape, stands: Stands): Generator<void, { solid: Solid; box: Box } | null> {
+export function* modelled(at: Shape, stands: Stands): Generator<void, { solid: SolidSource; box: Box } | null> {
   const grid = yield* rays(at, stands);
   return grid && firmed(grid, stands);
 }
 const firmed = (
   { min, max, step, wide, deep, top, foot, from }: Grid,
   { rings, ground }: Stands,
-): { solid: Solid; box: Box } => {
+): { solid: SolidSource; box: Box } => {
   const cell = (x: number, y: number): number => {
     const i = Math.floor((x - min.x) / step),
       j = Math.floor((y - min.y) / step);
@@ -129,6 +130,17 @@ const firmed = (
     return Math.max(a, b, c, d) - Math.min(a, b, c, d) < EVEN * step
       ? (a * (1 - p) + b * p) * (1 - q) + (c * (1 - p) + d * p) * q
       : top[k];
+  };
+  const surface: Solid = {
+    footprint: {
+      kind: "sample",
+      at: (x, y) => {
+        const k = cell(x, y);
+        return k < 0 || top[k] === -Infinity ? null : { bottom: foot[k], top: roofAt(x, y, k) };
+      },
+    },
+    blocks: true,
+    stand: true,
   };
   const walls: number[] = [];
   for (const ring of rings) {
@@ -169,7 +181,7 @@ const firmed = (
     solid: {
       top: (x, y, z, housed) => {
         const k = cell(x, y);
-        return k >= 0 && (housed || z > from[k]) ? roofAt(x, y, k) : -Infinity;
+        return k >= 0 && (housed || z > from[k]) ? (solidAt(surface, { x, y })?.standing ?? -Infinity) : -Infinity;
       },
       under: (x, y, z) => {
         const k = cell(x, y);

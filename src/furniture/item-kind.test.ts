@@ -15,7 +15,7 @@ import { fountainShapes } from "../fountains/shape.ts";
 import { siteShapes, withSites } from "../sites/index.ts";
 import { GLOW } from "./forms.ts";
 import { codeOf, PRINT } from "./print.ts";
-import { type Shape, type Stock, stockLists } from "./stock.ts";
+import { type Row, type Shape, type Stock, stockLists } from "./stock.ts";
 import { forms, madeOf, withWorks, works } from "./works.ts";
 
 const named = (kind: Kind) => kind.looks.flatMap(({ parts }) => parts.map(([name]) => name));
@@ -92,7 +92,31 @@ const packMakers = (): Set<string> => {
     }).flat(),
   );
 };
-const looseKinds = z.array(itemKind.loose());
+const looseKinds = z.array(
+  itemKind.loose().extend({ fill: z.object({ with: z.array(z.string()).optional() }).optional() }),
+);
+const carryingKinds = new Map<string, Set<string>>();
+for (const { name, solid, fill } of looseKinds.parse(builderRaw))
+  if (solid.length)
+    for (const extra of fill?.with ?? []) {
+      const supports = carryingKinds.get(extra) ?? new Set<string>();
+      supports.add(name);
+      carryingKinds.set(extra, supports);
+    }
+
+const onCarriers = (kind: string, kinds: Kind[], rows: Record<string, Row[]>): boolean => {
+  const supports = carryingKinds.get(kind);
+  if (!supports) return false;
+  for (const block of Object.values(rows)) {
+    const at = new Set<string>();
+    for (const [which, x, y, face, seed, high, size = 1] of block)
+      if (kinds[which]?.solid.length && supports.has(kinds[which].name))
+        at.add(`${x},${y},${face},${seed},${high},${size}`);
+    for (const [which, x, y, face, seed, high, size = 1] of block)
+      if (kinds[which]?.name === kind && !at.has(`${x},${y},${face},${seed},${high},${size}`)) return false;
+  }
+  return true;
+};
 
 test("the builder's kinds use the item contract and name registered shapes", () => {
   const kinds = looseKinds.parse(builderRaw),
@@ -122,7 +146,7 @@ test("each local stock pack's actual kinds and shapes agree", {
   for (const name of stockLists) {
     const file = stockFile(name);
     if (!file) continue;
-    const raw: { pack: string; kinds: unknown } = JSON.parse(readFileSync(file, "utf8")),
+    const raw: { pack: string; kinds: unknown; rows?: Record<string, Row[]> } = JSON.parse(readFileSync(file, "utf8")),
       kinds = itemKinds.parse(raw.kinds),
       doc = await io.read(fileURLToPath(new URL(raw.pack, file))),
       tops = new Map(
@@ -136,7 +160,10 @@ test("each local stock pack's actual kinds and shapes agree", {
     for (const kind of kinds) {
       for (const shape of named(kind)) assert.ok(tops.has(shape), `${name}/${kind.name}: ${shape}`);
       if (misses(kind, (shape) => tops.get(shape) ?? -Infinity))
-        assert.ok(Object.hasOwn(rules.collision.pack, kind.name), `${name}/${kind.name}: missing collision`);
+        assert.ok(
+          Object.hasOwn(rules.collision.pack, kind.name) || (raw.rows && onCarriers(kind.name, kinds, raw.rows)),
+          `${name}/${kind.name}: missing collision`,
+        );
     }
   }
 });
