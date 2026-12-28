@@ -356,6 +356,7 @@ const ageing = (): void => {
 };
 const outskirts = far(scene, camera, renderer),
   beyond = late("beyond", outskirts);
+let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
 const land = terrain(blocks, {
     ...put,
     gone: (x, y) => put.gone(x, y) || (!past(x, y) && emptied(x, y)) || (indoor?.before(x, y) ?? false),
@@ -363,7 +364,7 @@ const land = terrain(blocks, {
     far: (x, y) => beyond.now?.height(x, y) ?? null,
     sea: (x, y) => beyond.now?.wet(x, y) ?? null,
     house: (x, y) => beyond.now?.roof(x, y) ?? 0,
-    top: (x, y) => aged.homes?.top(x, y) ?? null,
+    top: (x, y) => nordics?.top(x, y) ?? aged.homes?.top(x, y) ?? null,
     stands: (x, y) => {
       if (!aged.homes) return "house";
       const own = aged.homes.here(x, y);
@@ -386,7 +387,7 @@ const land = terrain(blocks, {
       ),
   }),
   props = standing(scene, land, () => world.get().month);
-const frost = winter(renderer, scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
+const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
 const seen = gpu.look(day.light, heaven.sun);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {
   decks.push(...l.decks);
@@ -1002,7 +1003,6 @@ const bars = drinking({
   fade: cutting,
   leaves: () => takes.law.leaves(),
 });
-let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
 const HOUSES = {
   nordic: () => import("./nordic").then((m) => (nordics = m.nordic(scene, (i, j) => blocks.get(name(i, j))))),
 };
@@ -1490,6 +1490,7 @@ if (still)
       traffic: () => wheels.now,
       people: () => crowd.now,
       takes,
+      swept: frost.swept,
       renderer,
       scene,
       mall: halls,

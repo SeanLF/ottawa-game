@@ -1,3 +1,4 @@
+import { drawsInto } from "../draw/blocks/offscreen.ts";
 import * as THREE from "three/webgpu";
 import { pass } from "three/tsl";
 import type { CityView, Picture, RoomView } from "../contracts/picture";
@@ -219,6 +220,19 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   Object.assign(real.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
   const heaven = sky(real),
     noise = blotches(real);
+  drawsInto((target, scene, camera, clear) => {
+    const was = real.getRenderTarget(),
+      auto = real.autoClear,
+      tone = real.getClearColor(new THREE.Color() as never),
+      alpha = real.getClearAlpha();
+    real.setRenderTarget(target as unknown as THREE.RenderTarget);
+    real.setClearColor(0, 0);
+    real.autoClear = clear;
+    real.render(scene, camera);
+    real.setRenderTarget(was);
+    real.setClearColor(tone, alpha);
+    real.autoClear = auto;
+  });
   real.dress = dresser({ noise, land: null, night: air.night, snow: live.season.x, old: oldHere });
   behind();
   setTimeout(() => {

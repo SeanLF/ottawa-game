@@ -25,7 +25,6 @@ const HOME = "/models/far/",
   MOST = 110,
   CARS = 160,
   CLOSE = 45,
-  SHADED = 110,
   BIG = 5,
   HEDGE = 3.6,
   LAWN = 255,
@@ -118,7 +117,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       false,
     );
     lot.cars.name = "yard cars";
-    lot.shade.name = "yard car shadows";
     parked.x = 1e9;
   };
   const raise = (i: number, j: number, s: Square, piece: Piece): Cell => {
@@ -230,7 +228,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
             .map((c) => ({ c, far: Math.hypot(c.x - me.x, c.y - me.y, me.lift) }))
             .sort((a, b) => a.far - b.far)
             .slice(0, CARS);
-    yard.cars.visible = yard.shade.visible = near1.length > 0;
+    yard.cars.visible = near1.length > 0;
     standsIn(
       "yards",
       near1.map(({ c }, draw) => {
@@ -251,7 +249,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     for (let k = 0; k < CARS; k += 1) {
       const at = near1[k];
       yard.cars.setVisibleAt(k, Boolean(at));
-      yard.shade.setVisibleAt(k, Boolean(at) && at.far < SHADED && uni.uNight.value < 0.8);
       if (!at) {
         yard.harm.clean(k);
         continue;
@@ -259,7 +256,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       const { c, far } = at;
       place.makeRotationAxis(up, c.face + Math.PI / 2).setPosition(c.x, c.z + 0.03, -c.y);
       yard.cars.setGeometryIdAt(k, yard.shapeAt[c.kind * 2 + (far < CLOSE ? 0 : 1)]).setMatrixAt(k, place);
-      yard.shade.setGeometryIdAt(k, yard.shadeAt[c.kind * 2 + 1]).setMatrixAt(k, place);
       yard.cars.setColorAt(
         k,
         tone.set(yard.harm.stain(k, c.kind, c.paint, c.harm, place), 0, 0, 0) as unknown as THREE.Color,

@@ -1,4 +1,4 @@
-import type { Post } from "../core/room.ts";
+import { overPost, type Post } from "../core/room.ts";
 
 export interface Contact {
   cause: "wall" | "post" | "tree" | "car";
@@ -53,10 +53,12 @@ export const atWall = (near: readonly number[], me: Going): Contact | null => {
   }
   return best < SEEN ? met("wall", nx, ny, me) : null;
 };
-export const atPost = (posts: Iterable<Post>, me: Going): Contact | null => {
+export const atPost = (posts: Iterable<Post>, me: Going, lift = 0): Contact | null => {
   let best: Contact | null = null;
-  for (const { x, y, r, skirt, what } of posts) {
-    const dx = me.x - x,
+  for (const p of posts) {
+    if (overPost(p, lift)) continue;
+    const { x, y, r, skirt, what } = p,
+      dx = me.x - x,
       dy = me.y - y,
       far = Math.hypot(dx, dy) || 1;
     if (far >= r + ME) continue;

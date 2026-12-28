@@ -1,8 +1,8 @@
+import { uni } from "../core/core";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { company } from "../people/bodies";
-import { uni } from "../core/core";
 import { footed, rules } from "../old/drawn.ts";
 import { type Team, teams } from "../old/teams";
 import { MINE } from "../people/mine.ts";
@@ -31,7 +31,7 @@ export const carriage = async (
     both = [id, `${id}-snow`].flatMap((name) => list.find((v) => v.id === name) ?? []),
     first = both[0]?.drawn;
   if (both.length < 2 || !first) throw new Error(`no ${id}`);
-  const [{ cars, shade, shapeAt, shadeAt }, drives, town] = await Promise.all([
+  const [{ cars, shapeAt }, drives, town] = await Promise.all([
       garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), both, 1, false),
       teams(scene),
       company(scene),
@@ -72,13 +72,12 @@ export const carriage = async (
     slope = 0,
     faced = 0,
     bends = 0;
-  cars.visible = shade.visible = false;
+  cars.visible = false;
   return (dt, p) => {
     if ((p !== null) !== shown) {
       shown = p !== null;
       cars.setVisibleAt(0, shown);
-      shade.setVisibleAt(0, shown);
-      cars.visible = shade.visible = shown;
+      cars.visible = shown;
       if (p) {
         faced = p.face;
         bends = 0;
@@ -132,8 +131,6 @@ export const carriage = async (
       dt,
     );
     cars.setGeometryIdAt(0, shapeAt[kind * 2]).setMatrixAt(0, place);
-    shade.setGeometryIdAt(0, shadeAt[kind * 2 + 1]).setMatrixAt(0, place);
-    shade.visible = uni.uNight.value < 0.8;
     cars.setColorAt(0, tone.set(packed(colour.set(p.paint ?? paint)), roll, team.turn, 0) as unknown as THREE.Color);
   };
 };

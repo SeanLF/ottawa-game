@@ -8,12 +8,7 @@ import { warmth } from "./warmth";
 import rules from "./winter.json";
 
 type Streets = Awaited<ReturnType<typeof streets>>;
-export const winter = (
-  renderer: THREE.WebGLRenderer,
-  scene: THREE.Scene,
-  land: Terrain,
-  around: Pick<Around, "deck" | "people">,
-) => {
+export const winter = (scene: THREE.Scene, land: Terrain, around: Pick<Around, "deck" | "people">) => {
   let roads: Streets | null = null,
     heaps: ReturnType<typeof banks> | null = null,
     small: Awaited<ReturnType<typeof rounds>> | null = null,
@@ -22,7 +17,7 @@ export const winter = (
     count = 0;
   const asks: [string, string, () => Visit | null][] = [];
   const start = async () => {
-    const r = (roads = await streets(renderer));
+    const r = (roads = await streets());
     heaps = banks(scene, land, r.net, r.feet);
     steam = warmth(scene);
     small = await rounds(scene, r.feet, r.net.ways, { ...around, land, sweep: r.sweep });

@@ -130,7 +130,6 @@ export const riders = async (scene: THREE.Scene) => {
     for (const w of [r.rider, r.rider?.child]) {
       if (!w || !r.yard || w.slot < 0) continue;
       r.yard.cars.setVisibleAt(w.slot, false);
-      r.yard.shade.setVisibleAt(w.slot, false);
       r.yard.slots.push(w.slot);
       w.slot = -1;
     }

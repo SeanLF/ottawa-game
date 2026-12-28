@@ -2,7 +2,6 @@ import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
   attribute,
-  batchColor,
   cameraViewMatrix,
   float,
   max,
@@ -25,7 +24,7 @@ import { effects } from "./effects";
 import { facade } from "./facade";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
-import { Leaf, Paint, Stuff } from "./light";
+import { Leaf, Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
@@ -220,30 +219,6 @@ const makers = (world: World) => {
       m.positionNode = shapes.unsnowed();
       return m;
     },
-    car: () => {
-      const ink = four("color"),
-        kind = varying(ink.a),
-        code = batchColor.x,
-        worn = step(code, -0.0001),
-        paint = varying(unpacked(mix(code, code.negate().sub(1), worn), 2)),
-        body = step(kind.sub(0.5).abs(), 0.1),
-        pane = step(kind.sub(0.25).abs(), 0.1),
-        m = new Paint({ side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.06 });
-      m.colorNode = varying(ink.rgb).mul(mix(vec3(1), paint, body));
-      m.roughnessNode = mix(mix(float(0.6), float(0.38), body), float(0.04), pane);
-      m.clearcoatNode = body;
-      m.emissiveNode = step(0.95, kind)
-        .mul(vec3(1, 0.03, 0.02))
-        .mul(world.night.mul(0.4).add(batchColor.w.clamp(0, 1).mul(1.3)))
-        .add(
-          step(0.68, kind)
-            .mul(step(kind, 0.95))
-            .mul(vec3(1, 0.92, 0.78))
-            .mul(world.night.mul(2.6).add(0.15)),
-        );
-      m.positionNode = shapes.rolling();
-      return m;
-    },
     folk: (key: string) => {
       const him = key.startsWith("self"),
         garb = attribute<"float">("garb", "float").add(0.5).floor(),
@@ -388,7 +363,7 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   return next;
 };
 const SHARED = new Set<Kind>(["piece", "glass", "folk"]),
-  MOVING = new Set<Kind>(["folk", "car"]);
+  MOVING = new Set<Kind>(["folk"]);
 export const dresser = (world: World) => {
   const make = makers(world),
     shared = new Map<string, THREE.NodeMaterial>(),

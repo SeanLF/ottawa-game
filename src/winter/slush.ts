@@ -1,3 +1,6 @@
+import { into } from "../draw/blocks/offscreen.ts";
+import { strip } from "./cleared.ts";
+import { LATE, uRoads, uRoadsAt } from "../core/swept.ts";
 import * as THREE from "three";
 import { beside, drives, longer, marked, trimmed, walks } from "../road/roads";
 import { heated } from "../traffic/sweeping";
@@ -5,12 +8,8 @@ import rules from "./winter.json";
 import { SLEIGHS } from "../old/shader";
 
 const { span, points, move, gutter, shoulder, stop, lap, wear, greys, paths, heated: shares } = rules.streets,
-  LATE = 1000,
   STRIPS = 2048,
   FADE = 1.3;
-export const uRoads = { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) as THREE.Texture },
-  uRoadsAt = { value: new THREE.Vector4(0, 0, 0, 0) };
-uRoads.value.needsUpdate = true;
 export const warm = `
 uniform sampler2D uRoads; uniform vec4 uRoadsAt;
 float warmCell(ivec2 i) { vec4 w = texelFetch(uRoads, clamp(i, ivec2(0), ivec2(${points - 1})), 0); float many = floor(w.a / 4.0), street = w.r < 0.5 ? 1.0 : 1.0 - smoothstep(0.45, 0.9, abs(w.r - 4.0 - many * 0.5)); return max(smoothstep(1.0, 2.0, w.g), step(1.5, w.a - 4.0 * many) * street); }
@@ -52,23 +51,9 @@ const EDGE = 0.4,
     g.boundingSphere = new THREE.Sphere();
     return g;
   };
-const flat = (blend: boolean) =>
-  new THREE.ShaderMaterial({
-    depthTest: false,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: blend ? THREE.CustomBlending : THREE.NoBlending,
-    blendEquation: THREE.MaxEquation,
-    blendSrc: THREE.OneFactor,
-    blendDst: THREE.OneFactor,
-    uniforms: { at: uRoadsAt },
-    vertexShader:
-      "attribute vec4 say; varying vec4 v; uniform vec4 at; void main() { v = say; gl_Position = vec4((position.xy - at.xy) * at.z * 2.0, 0.0, 1.0); }",
-    fragmentShader: "varying vec4 v; void main() { gl_FragColor = v; }",
-  });
-export const streets = async (renderer: THREE.WebGLRenderer) => {
+export const streets = async () => {
   const [net, feet] = await Promise.all([drives(), walks()]),
-    target = new THREE.WebGLRenderTarget(points, points, {
+    target = new THREE.RenderTarget(points, points, {
       type: THREE.HalfFloatType,
       format: THREE.RGBAFormat,
       depthBuffer: false,
@@ -76,7 +61,7 @@ export const streets = async (renderer: THREE.WebGLRenderer) => {
       minFilter: THREE.LinearFilter,
       generateMipmaps: false,
     }),
-    eye = new THREE.Camera(),
+    eye = new THREE.OrthographicCamera(),
     scene = new THREE.Scene();
   const boxes = (list: number[][], from: number) => {
     const out = new Float32Array(list.length * 4);
@@ -255,9 +240,9 @@ export const streets = async (renderer: THREE.WebGLRenderer) => {
     });
     return [hard.made(), soft.made()];
   };
-  const base = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), flat(false)),
-    tread = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), flat(true)),
-    trail = new THREE.Mesh(bare(), flat(true)),
+  const base = new THREE.Mesh(new THREE.BufferGeometry(), strip(false)),
+    tread = new THREE.Mesh(new THREE.BufferGeometry(), strip(true)),
+    trail = new THREE.Mesh(bare(), strip(true)),
     corner = new THREE.BufferAttribute(new Float32Array(STRIPS * 16), 2).setUsage(THREE.DynamicDrawUsage),
     stamp = new THREE.BufferAttribute(new Float32Array(STRIPS * 32), 4).setUsage(THREE.DynamicDrawUsage);
   trail.geometry
@@ -295,23 +280,9 @@ export const streets = async (renderer: THREE.WebGLRenderer) => {
     trail.visible = list.length > 0;
     corner.needsUpdate = stamp.needsUpdate = true;
   };
-  const render = (whole: boolean) => {
-    const was = renderer.getRenderTarget(),
-      auto = renderer.autoClear;
+  const render = (whole: boolean): void => {
     base.visible = tread.visible = whole;
-    renderer.autoClear = whole;
-    renderer.setRenderTarget(target);
-    if (whole) {
-      const tone = renderer.getClearColor(new THREE.Color()),
-        alpha = renderer.getClearAlpha();
-      renderer.setClearColor(0, 0);
-      renderer.clear();
-      renderer.setClearColor(tone, alpha);
-      renderer.autoClear = false;
-    }
-    renderer.render(scene, eye);
-    renderer.setRenderTarget(was);
-    renderer.autoClear = auto;
+    into(target, scene, eye, whole);
   };
   return {
     net,

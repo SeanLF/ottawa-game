@@ -1876,7 +1876,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (r.yard && r.draw >= 0) {
       r.yard.harm.clean(r.draw);
       r.yard.cars.setVisibleAt(r.draw, false);
-      r.yard.shade.setVisibleAt(r.draw, false);
       r.yard.slots.push(r.draw);
     }
     r.crew?.gang.splice(r.crew.gang.indexOf(r), 1);
@@ -1987,7 +1986,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           console.warn("no horses in the street", String(e));
         });
     }
-    if (stable) stable.yard.cars.visible = stable.yard.shade.visible = era;
+    if (stable) stable.yard.cars.visible = era;
     const { works: serves } = cityOf(settings.get().style),
       d = day(),
       shift = serves && collectionHour(d.weekday, settings.get().hour);
@@ -2033,7 +2032,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       yard.cars
         .setGeometryIdAt(draw, yard.shapeAt[kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)])
         .setVisibleAt(draw, far < 220);
-      yard.shade.setVisibleAt(draw, far < 140 && uni.uNight.value < 0.8);
     }
     if (serves && full && !tractor && !tractorTaken) {
       const { x, y, face, paint } = works.tractor,
@@ -2050,7 +2048,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       for (let k = 0; k < (eager > 0 ? 5 : 1) && have[f] + k < want[f]; k += 1) arrive(f, eager > 0);
     if (eager > 0) eager -= 1;
     if (depot) {
-      depot.cars.visible = depot.shade.visible = have.ploughs > 0 || parked.some((p) => p.yard === depot);
+      depot.cars.visible = have.ploughs > 0 || parked.some((p) => p.yard === depot);
       if (have.ploughs < want.ploughs) arrive("ploughs", fresh > 0 && !have.ploughs);
       if (fresh > 0) fresh -= 1;
     }
@@ -2456,7 +2454,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           dt,
         );
       }
-      const { cars, shade, shapeAt, shadeAt, list: kinds } = r.yard,
+      const { cars, shapeAt, list: kinds } = r.yard,
         lamps = kinds[r.kind].lamps;
       if (r.gear && far < 130) {
         const load = Math.min(1, r.v / rules.ploughs.pace);
@@ -2478,9 +2476,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const slot = r.draw,
         shape = r.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
       cars.setGeometryIdAt(slot, shapeAt[shape]).setMatrixAt(slot, place);
-      shade.setGeometryIdAt(slot, shadeAt[r.kind * 2 + 1]).setMatrixAt(slot, place);
       cars.setVisibleAt(slot, true);
-      shade.setVisibleAt(slot, far < 140 && uni.uNight.value < 0.8 && !r.sunk);
       tone.set(
         r.yard.harm.stain(slot, r.kind, packed(r.paint), r.harm, place),
         r.move.roll,
@@ -2717,16 +2713,14 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       .makeBasis(stood.set(...on.left), upright.set(...on.up), axis.set(...on.ahead))
       .setPosition(one.x, on.z + (one.lies ? 0.16 : 0.02), -one.y);
     if (one.lies || !motor) place.multiply(ray.makeRotationZ(one.lies ? LIES : LEANS));
-    for (const all of [yard.cars, yard.shade]) all.setMatrixAt(draw, place);
+    yard.cars.setMatrixAt(draw, place);
     return motor;
   };
   const sets = (one: Parked): void => {
     const { kind, draw, yard } = one,
       motor = lays(one);
-    yard.shade.setGeometryIdAt(draw, yard.shadeAt[kind * 2 + 1]);
     if (one.model === bendy.id) {
       one.joint ??= 0;
-      yard.shade.setColorAt(draw, tone.set(jointInk(one.joint, false, true), 0, 0, 1) as unknown as THREE.Color);
     }
     yard.cars.setColorAt(
       draw,
@@ -2793,7 +2787,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     parked.splice(k, 1);
     stand();
-    yard.shade.setVisibleAt(draw, false);
     yard.cars.setGeometryIdAt(draw, yard.shapeAt[kind * 2]).setVisibleAt(draw, true);
     return {
       at: (m) => {
@@ -2951,7 +2944,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         lays(p);
       },
       rests: () => {
-        p.yard.shade.setVisibleAt(p.draw, true);
         lays(p);
       },
       sinks: (at, turn) => {
@@ -2959,7 +2951,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         Object.assign(p, { x: at[0], y: -at[2], z: at[1] });
         Object.assign(car, { x: p.x, y: p.y, z: p.z });
         p.yard.cars.setMatrixAt(p.draw, place.compose(sinking.at, sinking.turn, ONE));
-        p.yard.shade.setVisibleAt(p.draw, false);
       },
       drowns: () => {
         unpark(p);
@@ -2976,7 +2967,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     parked.splice(k, 1);
     const { yard, draw } = one;
     yard.harm.clean(draw);
-    for (const all of [yard.cars, yard.shade]) all.setVisibleAt(draw, false);
+    yard.cars.setVisibleAt(draw, false);
     yard.slots.push(draw);
     stand();
   };

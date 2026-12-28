@@ -6,10 +6,10 @@ const kind = (key: string, attributes: string[] = [], type = "MeshStandardMateri
   kindOf({ key, type, has: (name) => attributes.includes(name) });
 test("game materials get a kind by their key", () => {
   assert.deepEqual(
-    ["ground", "nordic brick", "ridetruefalsefalse", "selffalsetruetruefalse2false", "paving fans", "housewall"].map(
-      (k) => kind(k, ["color"]),
+    ["ground", "nordic brick", "selffalsetruetruefalse2false", "paving fans", "housewall"].map((k) =>
+      kind(k, ["color"]),
     ),
-    ["ground", "house", "car", "folk", "paving", "piece"],
+    ["ground", "house", "folk", "paving", "piece"],
   );
 });
 test("shadow blobs, own shaders and dream roofs are left out", () => {

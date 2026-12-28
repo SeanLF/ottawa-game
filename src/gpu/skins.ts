@@ -1,3 +1,4 @@
+import { cleared } from "../winter/cleared.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -377,9 +378,16 @@ export const groundSkin = (world: World, { air, drive, pave, kerb, at = uv() }: 
     { colour, rough } = trodden(world, mix(laid, past, old), form.b);
   m.name = "ground";
   const share = mix(mix(1.15, 0.6, stone), 0.42, road.mul(old.oneMinus().mul(0.8).add(0.2))) as unknown as F,
-    top = snowy(world, share, colour.mul(mix(0.6, 1, form.r)), form.g.add(rough).clamp(0.3, 1));
-  m.colorNode = top.colour;
-  m.roughnessNode = top.rough;
+    { bare, fresh } = cleared(),
+    top = snowy(
+      world,
+      share.mul(bare.oneMinus()) as unknown as F,
+      colour.mul(mix(0.6, 1, form.r)),
+      form.g.add(rough).clamp(0.3, 1),
+    ),
+    wet = fresh.mul(world.snow ?? 0);
+  m.colorNode = top.colour.mul(mix(1, 0.55, wet));
+  m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
   m.normalNode = normalMap(texture(tar.n, xz.div(3)), vec2(1));
   return m;
 };
