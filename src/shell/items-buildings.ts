@@ -1,0 +1,106 @@
+import * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { modelOf } from "../packed/binary.ts";
+import { layout, shape } from "../sites/gas.ts";
+import kinds from "../sites/kinds.json" with { type: "json" };
+import sitesData from "../sites/sites.json" with { type: "json" };
+import type { Site } from "../sites/site.ts";
+import rows from "./buildings.json" with { type: "json" };
+import type { Exhibit } from "./items-layout.ts";
+import type { Source } from "./items-source.ts";
+
+interface BuildingRow {
+  id: string;
+  name: string;
+  kind: "glb" | "placed" | "gas";
+  file: string;
+  r: number;
+  height: number;
+}
+
+const LOOSE = new Set(["gas_deck", "gas_pumps", "gas_panels", "gas_sign", "gas_front"]),
+  ICON = new Map<string, Promise<THREE.Group>>(),
+  SHELL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide }),
+  loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+export const looseGas = (kind: { looks: readonly { parts: readonly (readonly unknown[])[] }[] }): boolean =>
+  kind.looks.some((look) => look.parts.some((part) => LOOSE.has(String(part[0]).split("@")[0])));
+
+export const dyedMesh = (geometry: THREE.BufferGeometry, material = SHELL): THREE.Mesh => {
+  const own = geometry.clone(),
+    dye = own.getAttribute("dye");
+  if (dye && !own.getAttribute("color")) {
+    const color = new Float32Array(dye.count * 3);
+    for (let k = 0; k < dye.count; k += 1) {
+      color[k * 3] = dye.getX(k);
+      color[k * 3 + 1] = dye.getY(k);
+      color[k * 3 + 2] = dye.getZ(k);
+    }
+    own.setAttribute("color", new THREE.BufferAttribute(color, 3));
+    own.deleteAttribute("dye");
+  }
+  const mesh = new THREE.Mesh(own, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+};
+
+export const load = (file: string): Promise<THREE.Group> => {
+  let found = ICON.get(file);
+  if (!found) {
+    found = Promise.resolve(modelOf(loader, `/models/${file}.glb`)).then(
+      (gltf) => (gltf as { scene: THREE.Group }).scene,
+    );
+    ICON.set(file, found);
+  }
+  return found;
+};
+
+const gasStation = async (): Promise<THREE.Group> => {
+  const site = (sitesData as unknown as Site[])[0],
+    row = kinds.gas as unknown as Parameters<typeof layout>[1],
+    stands = layout(site, row),
+    group = new THREE.Group();
+  group.name = "Gas station";
+  for (const stand of stands) {
+    const [x, y] = stand.at,
+      cos = Math.cos(stand.face),
+      sin = Math.sin(stand.face);
+    for (const [name, out = 0, side = 0, up = 0, turn = 0] of stand.parts) {
+      const mesh = dyedMesh(shape(String(name), true, row));
+      mesh.position.set(x + cos * out - sin * side, up, -(y + sin * out + cos * side));
+      mesh.rotation.y = stand.face + Math.PI / 2 + turn;
+      group.add(mesh);
+    }
+  }
+  return group;
+};
+
+const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
+  if (row.kind === "gas") return gasStation();
+  const scene = await load(row.file);
+  return row.kind === "placed" ? scene : scene.clone(true);
+};
+
+export const buildingRows = rows as BuildingRow[];
+
+export const buildingSource: Source = {
+  name: "building",
+  list: async () =>
+    buildingRows.map(
+      (row): Exhibit => ({
+        id: row.id,
+        name: row.name,
+        kind: row.kind,
+        group: "Buildings",
+        source: "building",
+        radius: row.r,
+        height: row.height,
+      }),
+    ),
+  make: async (id) => {
+    const row = buildingRows.find((one) => one.id === id);
+    if (!row) throw new Error(`no building ${id}`);
+    return makeOf(row);
+  },
+};

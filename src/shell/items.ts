@@ -10,6 +10,7 @@ import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
+import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
 import { forPeople } from "./items-names";
 import { gallery } from "./items-draw";
@@ -32,30 +33,32 @@ const wordRows = (stock: Furniture) => {
 };
 
 const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] => {
-  return catalog(stock.list.kinds, words).map(({ index, kind, title, group }): Exhibit => {
-    const scale = Math.max(...(kind.size ?? [1])),
-      parts = kind.looks.flatMap((look) => look.parts);
-    let radius = label.width / 2,
-      height = 0;
-    for (const [shape, out = 0, side = 0, up = 0] of parts) {
-      const box = stock.bounds(shape);
-      if (!box) continue;
-      const across = Math.max(Math.abs(box.min.x), Math.abs(box.max.x)),
-        along = Math.max(Math.abs(box.min.z), Math.abs(box.max.z));
-      radius = Math.max(radius, scale * (Math.hypot(out, side) + Math.hypot(across, along)));
-      height = Math.max(height, scale * (up + box.max.y));
-    }
-    for (const [out, side, r] of kind.solid) radius = Math.max(radius, scale * (Math.hypot(out, side) + r));
-    return {
-      id: String(index),
-      name: title,
-      group,
-      kind: kind.name,
-      source: "furniture",
-      radius,
-      height,
-    };
-  });
+  return catalog(stock.list.kinds, words)
+    .filter(({ kind }) => !looseGas(kind))
+    .map(({ index, kind, title, group }): Exhibit => {
+      const scale = Math.max(...(kind.size ?? [1])),
+        parts = kind.looks.flatMap((look) => look.parts);
+      let radius = label.width / 2,
+        height = 0;
+      for (const [shape, out = 0, side = 0, up = 0] of parts) {
+        const box = stock.bounds(shape);
+        if (!box) continue;
+        const across = Math.max(Math.abs(box.min.x), Math.abs(box.max.x)),
+          along = Math.max(Math.abs(box.min.z), Math.abs(box.max.z));
+        radius = Math.max(radius, scale * (Math.hypot(out, side) + Math.hypot(across, along)));
+        height = Math.max(height, scale * (up + box.max.y));
+      }
+      for (const [out, side, r] of kind.solid) radius = Math.max(radius, scale * (Math.hypot(out, side) + r));
+      return {
+        id: String(index),
+        name: title,
+        group,
+        kind: kind.name,
+        source: "furniture",
+        radius,
+        height,
+      };
+    });
 };
 
 const ground = (scene: THREE.Scene, land: Terrain) => {
