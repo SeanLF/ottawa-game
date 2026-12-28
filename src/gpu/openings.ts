@@ -146,8 +146,8 @@ const livedIn = (code: F, high: F, luck: F): F => {
     flats = step(code, ROWS + 0.5).mul(glass.oneMinus());
   return step(code.sub(HOUSE).abs(), 0.5).max(flats.mul(low)) as unknown as F;
 };
-const LEFT_ON = 0.12,
-  STEPS_OPEN = 63,
+export const LEFT_ON = 0.12;
+const STEPS_OPEN = 63,
   hours = ({ sort, home }: Wall): F => {
     const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F),
       share = lights.element(home.clamp(0, 1).toInt()) as unknown as F;

@@ -24,13 +24,15 @@ import {
   vec2,
   vec3,
   vec4,
+  varying,
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
 import { family } from "../contracts/material-looks.ts";
 import type { Lies } from "../contracts/surfaces.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { named } from "../draw/blocks/named.ts";
-import { lights } from "../draw/blocks/now.ts";
+import { lights, shut } from "../draw/blocks/now.ts";
+import { PLANS } from "../design/shops.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { slabbed } from "./slabs.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
@@ -40,7 +42,7 @@ import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
 import { type Finish, FINISHES } from "./part.ts";
 import { carved } from "./carved.ts";
-import { openings, type Wall } from "./openings.ts";
+import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
 
@@ -205,12 +207,22 @@ const roomHere = (): F => {
   const side = vec2(normalWorldGeometry.z, normalWorldGeometry.x.negate()).normalize();
   return chanceNode(vec2(positionWorld.xz.dot(side).div(DEEP).floor(), positionWorld.y.div(STOREY).floor()));
 };
-type Lit = "never" | "always" | "office" | "home";
+type Lit = "never" | "always" | "office" | "room";
+const OFFICE = -1.5;
+const SOLD = 2;
+const litRoom = (): F => {
+  const code = attribute<"vec4">("room", "vec4").z as unknown as F,
+    sort = code.add(0.5).div(PLANS).floor().clamp(0, 11).toInt(),
+    open = smoothstep(-0.04, 0.04, shut.element(sort) as unknown as F),
+    kept = lights.element(step(OFFICE, code).toInt()) as unknown as F,
+    told = varying(code.greaterThan(-0.5).select(mix(LEFT_ON, 1, open).add(SOLD), kept)) as unknown as F;
+  return told.greaterThan(SOLD - 0.5).select(told.sub(SOLD), step(roomHere(), told)) as unknown as F;
+};
 const litShare = (world: World, when: Lit): F => {
   if (when === "never") return float(0) as unknown as F;
   if (when === "always") return world.night as unknown as F;
-  const share = lights.element(when === "home" ? 1 : 0) as unknown as F;
-  return step(roomHere(), share).mul(world.night) as unknown as F;
+  const on = when === "room" ? litRoom() : step(roomHere(), lights.element(0) as unknown as F);
+  return on.mul(world.night) as unknown as F;
 };
 const glass = (world: World, lit: Lit, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
