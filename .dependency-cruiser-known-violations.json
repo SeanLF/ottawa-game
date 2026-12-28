@@ -686,37 +686,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/design/glass.ts",
-    "to": "src/buildings/facade.glsl.ts",
-    "unresolvedTo": "../buildings/facade.glsl.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/design/links.ts",
     "to": "src/buildings/buildings.ts",
     "unresolvedTo": "../buildings/buildings",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/design/rooms.glsl.ts",
-    "to": "src/old/shops.glsl.ts",
-    "unresolvedTo": "../old/shops.glsl.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2755,20 +2727,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/buildings/facade.glsl.ts",
-    "to": "src/crash/panes.glsl.ts",
-    "unresolvedTo": "../crash/panes.glsl.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/buildings/landmarks.ts",
     "to": "src/transit/halls.json",
     "unresolvedTo": "../transit/halls.json",
@@ -3041,20 +2999,6 @@
     "from": "src/green/trees.ts",
     "to": "src/people/once.ts",
     "unresolvedTo": "../people/once",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/houses/skin.ts",
-    "to": "src/crash/panes.glsl.ts",
-    "unresolvedTo": "../crash/panes.glsl",
     "dependencyTypes": [
       "local",
       "import"
