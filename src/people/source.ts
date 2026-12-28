@@ -4,8 +4,9 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import { Matrix3, Matrix4, Vector3 } from "three";
+import type { Inked } from "./hull.ts";
 
-export interface Shell {
+export interface Shell extends Inked {
   at: number[];
   up: number[];
   tone: number[];
