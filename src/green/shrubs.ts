@@ -513,12 +513,7 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
       if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
       const kind = Math.floor(r[s + 6]) % 16,
         straight = kind === CEDAR || kind === BOX || kind === PLANTER;
-      const put = (b: Bed) => {
-        if (b.count < b.data.length / ROW) {
-          b.data.set(r.subarray(s, s + ROW), b.count * ROW);
-          b.count += 1;
-        }
-      };
+      const put = (b: Bed) => b.copy(r, k);
       if (kind === PLUME || kind === REED) put(blades);
       else if (kind === CLIMBER) put(vines);
       else {
