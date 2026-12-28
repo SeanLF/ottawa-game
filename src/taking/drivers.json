@@ -44,23 +44,5 @@
     "gentry": { "takes": { "stunned": 3, "shouts": 2, "runs": 1 }, "along": 0, "lines": ["The Citizen shall hear of this!"] }
   },
   "hits": {"why": "What a driver says who gets out because he hit the vehicle, not because he took it.", "anyone": ["Look at my {ride}!", "Are you out of your mind?", "You're paying for that!", "My insurance will never believe this!"], "officer": ["That is a police vehicle. Stay where you are!"]},
-  "drives": {
-    "motorcycle": "rider", "bike-city": "rider", "bike-hybrid": "rider", "bike-road": "rider", "bike-safety": "rider", "bike-loop": "rider", "bike-carrier": "rider", "bike-electric": "rider", "bike-cargo": "rider",
-    "canoe": "anyone",
-    "kayak": "anyone",
-    "rowing": "anyone",
-    "tour": "anyone", "police-boat": "anyone",
-    "sedan": "anyone", "suv": "anyone", "hatch": "anyone", "van": "courier", "truck": "trucker", "taxi": "cabbie", "decorated": "anyone", "schoolbus": "busdriver", "citybus": "busdriver", "bendy": "busdriver",
-    "police-suv": "police", "guard-suv": "hill", "ambulance": "medic", "firetruck": "firefighter",
-    "garbage-truck": "collection",
-    "dump-truck": "tipper",
-    "timber-truck": "logger",
-    "tow-truck": "tow",
-    "farm-tractor": "grower",
-    "apron-tug": "ramp", "apron-belt": "ramp", "apron-truck": "ramp", "apron-gpu": "ramp",
-    "plough": "city", "tractor": "city", "blower": "city", "sweeper": "city",
-    "cart": "teamster", "cart-snow": "teamster", "dray": "teamster", "dray-snow": "teamster", "delivery": "teamster", "delivery-snow": "teamster",
-    "cab": "coachman", "cab-snow": "coachman", "buggy": "gentry", "buggy-snow": "gentry"
-  },
   "pull": { "reach": 1.1, "slow": 1.5, "holds": 0.8 }
 }

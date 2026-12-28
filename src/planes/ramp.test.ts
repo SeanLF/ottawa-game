@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import drivers from "../taking/drivers.json" with { type: "json" };
+import { driverNameOf } from "../contracts/vehicles.ts";
 import takes from "../taking/rides.json" with { type: "json" };
 import { TERMINAL_PLAN } from "../parts/terminal.ts";
 import { placeOf } from "../wheel/place.ts";
@@ -24,7 +24,7 @@ test("chocks and cones fit the plane that stands at the gate", () => {
 test("every apron vehicle can be taken, and taking it has an owner", () => {
   for (const model of DRIVEN) {
     assert.ok(model in takes.takes, model);
-    assert.ok(model in drivers.drives, model);
+    assert.ok(driverNameOf(model), model);
     assert.ok(
       spots.some((s) => s.model === model),
       model,

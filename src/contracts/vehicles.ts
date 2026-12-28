@@ -9,6 +9,7 @@ const mass = z.number().positive(),
   colour = z.tuple([z.number(), z.number(), z.number(), z.number()]),
   row = z.strictObject({
     mass,
+    driver: name,
     lens: name.optional(),
     beacon: z.union([z.array(point).min(1), name]).optional(),
   });
@@ -46,16 +47,18 @@ const { models, riders, fleets, holds, lenses } = z
   )
   .parse(raw);
 
-export const modelMass = (model = ""): number | undefined => {
+const rowOf = (model: string) => {
   let id = model;
   while (id) {
-    if (Object.hasOwn(models, id)) return models[id].mass;
+    if (Object.hasOwn(models, id)) return models[id];
     const suffix = id.lastIndexOf("-");
     if (suffix < 0) break;
     id = id.slice(0, suffix);
   }
   return undefined;
 };
+export const modelMass = (model = ""): number | undefined => rowOf(model)?.mass;
+export const driverNameOf = (model: string): string | undefined => rowOf(model)?.driver;
 export const riderMass = (ride: string): number => {
   const value = Object.hasOwn(riders, ride) ? riders[ride] : riders.walk;
   return typeof value === "number" ? value : models[value].mass;

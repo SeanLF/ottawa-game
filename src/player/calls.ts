@@ -43,7 +43,6 @@ const {
         painted: z.tuple([point, point]),
         halts: amount,
         still: amount,
-        lamps: z.array(point),
       }),
     ),
     sirens: z.record(z.string(), z.strictObject({ sound: event, each: amount })),
