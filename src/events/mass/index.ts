@@ -1,14 +1,31 @@
 import * as THREE from "three";
+import { NodeMaterial } from "three/webgpu";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  cameraPosition,
+  cameraProjectionMatrix,
+  cameraViewMatrix,
+  float,
+  positionGeometry,
+  smoothstep,
+  uniform,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, onChip, patch, uni } from "../../core/core";
+import { me, onChip, patch } from "../../core/core";
 import { sheet as sheetOf } from "../../people/closet";
 import { sendRows } from "../../draw/rows";
 import plan from "./areas.json";
 import { type Bar, barriers } from "./bars";
 import { spare, tablet } from "../../detail/settings";
-import { aside, BODIES, type Guest, LOW, muchAt, STEP, stepOf, unpacked } from "./look.ts";
-import { BODY, COLOUR, HEAD, PAINT, PLACE } from "./people.glsl.ts";
+import { now } from "../../draw/blocks/now.ts";
+import { aside, BODIES, type Guest, LEAST, LOW, muchAt, ROOM, STEP, stepOf, unpacked } from "./look.ts";
+import { BODY, COLOUR, HEAD, PAINT } from "./people.glsl.ts";
 
 const HOME = "/models/feasts",
   FIGURES = "figures-2",
@@ -50,6 +67,59 @@ interface Shape {
   mesh: THREE.Mesh<THREE.InstancedBufferGeometry>;
   who: THREE.InstancedBufferAttribute;
 }
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const asideAt = (p: V2, from: V2): V2 => {
+  const d = p.sub(from) as unknown as V2,
+    far = d.length() as F,
+    keep = far.greaterThanEqual(ROOM).or(far.lessThan(0.0001)),
+    moved = from.add(d.mul(float(LEAST).add(far.mul(1 - LEAST / ROOM))).div(far.max(1e-4))) as unknown as V2;
+  return keep.select(p, moved) as V2;
+};
+const shadeOf = (own: { uFrom: { value: THREE.Vector2 }; uHim: { value: THREE.Vector4 } }): NodeMaterial => {
+  const who = attribute<"vec4">("who", "vec4"),
+    from = uniform(own.uFrom.value) as unknown as V2,
+    him = uniform(own.uHim.value) as unknown as V4,
+    p0 = from.add(who.xy.mul(float(STEP))) as unknown as V2,
+    ground = float(LOW).add(who.z.mul(0.01)) as F,
+    far1 = p0.sub(him.xy).length() as F,
+    real = far1.lessThan(him.w),
+    beside = asideAt(p0, him.xy as unknown as V2),
+    cam = vec2(cameraPosition.x, cameraPosition.z.negate()) as unknown as V2,
+    low = cameraPosition.y.sub(ground).sub(1.6).abs().lessThan(1.6),
+    at = low.select(asideAt(beside, cam), beside) as V2,
+    plane = positionGeometry.xz as unknown as V2,
+    outP = plane.mul(2) as V2,
+    world = vec3(at.x, ground, at.y.negate()) as V3,
+    far2 = smoothstep(18, 70, cameraPosition.sub(world).length()) as F,
+    wide = float(1.15).add(far2.mul(0.75)) as F,
+    where = vec3(
+      at.x.add(plane.x.mul(wide)).sub(0.12),
+      ground.add(0.03),
+      at.y.negate().add(plane.y.mul(wide)).sub(0.14),
+    ) as V3,
+    clip = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(where, 1))) as V4,
+    corner = real.select(vec4(0, 0, 2, 1), clip) as V4,
+    vP = varying(outP) as V2,
+    vFar = varying(far2) as F,
+    rgb = vec3(0.045, 0.008, 0.007).mul(vFar).mul(float(1).sub(now.night)) as V3,
+    alpha = float(0.5)
+      .add(vFar.mul(0.35))
+      .mul(float(1).sub(now.night.mul(0.5)))
+      .mul(float(1).sub(smoothstep(0.25, 1, vP.length()))) as F;
+  return Object.assign(new NodeMaterial(), {
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -6,
+    fog: false,
+    vertexNode: corner,
+    fragmentNode: vec4(rgb, alpha),
+  });
+};
 const NAMES = {
   position: "position",
   _one: "one",
@@ -116,10 +186,17 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
     plain = paint(sheet),
     finest = (await Promise.all(BODIES.map((id) => sheetOf(id)))).map((own) => paint(own, "FINE", "CLOSE"));
   const group = new THREE.Group(),
-    add = (geometry: THREE.InstancedBufferGeometry, material: THREE.Material, most: number, name: string): Shape => {
-      const who = new THREE.InstancedBufferAttribute(new Uint16Array(most * STRIDE), STRIDE).setUsage(
-          THREE.DynamicDrawUsage,
-        ),
+    add = (
+      geometry: THREE.InstancedBufferGeometry,
+      material: THREE.Material,
+      most: number,
+      name: string,
+      floats = false,
+    ): Shape => {
+      const who = new THREE.InstancedBufferAttribute(
+          floats ? new Float32Array(most * STRIDE) : new Uint16Array(most * STRIDE),
+          STRIDE,
+        ).setUsage(THREE.DynamicDrawUsage),
         mesh = Object.assign(new THREE.Mesh(geometry.setAttribute("who", who), material), {
           frustumCulled: false,
           visible: false,
@@ -150,20 +227,10 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
       new THREE.InstancedBufferGeometry()
         .setAttribute("position", flat.getAttribute("position"))
         .setIndex(flat.getIndex()),
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -3,
-        polygonOffsetUnits: -6,
-        defines: { SHADE: "" },
-        uniforms: { ...own, uNight: uni.uNight },
-        vertexShader: `varying vec2 p; varying float far2; ${PLACE}\nvoid main() { float ground; bool real; vec2 at = placeOf(ground, real); p = position.xz * 2.0; far2 = smoothstep(18.0, 70.0, distance(cameraPosition, vec3(at.x, ground, -at.y))); float wide = 1.15 + 0.75 * far2; gl_Position = real ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(at.x + position.x * wide - 0.12, ground + 0.03, -at.y + position.z * wide - 0.14, 1.0); }`,
-        fragmentShader:
-          "uniform float uNight; varying vec2 p; varying float far2; void main() { gl_FragColor = vec4(vec3(0.045, 0.008, 0.007) * far2 * (1.0 - uNight), (0.5 + 0.35 * far2) * (1.0 - 0.5 * uNight) * (1.0 - smoothstep(0.25, 1.0, length(p)))); }",
-      }),
+      shadeOf(own),
       total,
       "crowd shade",
+      true,
     );
   spots.mesh.renderOrder = 3;
   group.add(barriers(bars));

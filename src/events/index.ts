@@ -1,4 +1,22 @@
 import * as THREE from "three";
+import { NodeMaterial } from "three/webgpu";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  cameraProjectionMatrix,
+  dot,
+  float,
+  Fn,
+  mix,
+  modelViewMatrix,
+  positionGeometry,
+  smoothstep,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
 import { company } from "../people/bodies";
 import { me, uni } from "../core/core";
 import { day } from "../day";
@@ -13,7 +31,7 @@ import type { mass } from "./mass";
 import { crowdDay, rim, thronged, today } from "./mass/areas";
 import { barsOf, edgeOf } from "./mass/bars";
 import type { carvings } from "./ice";
-import { LAMPS, SLOW } from "./ice/lamps";
+import { lampAt, SLOW } from "./ice/lamps";
 import { isCarved, plinthOf, SNOW } from "./ice/plinths";
 import { party, type Person, type Place } from "./party";
 import type { cloths, Hung } from "./ribs/cloths";
@@ -50,23 +68,43 @@ const REACH = 750,
   ABOVE = 0.07,
   TOWN = [-800, 0, 4000];
 const style = (): Style => (me.dream ? "solarpunk" : "today");
-const glow = () =>
-  new THREE.ShaderMaterial({
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const hash2 = (p: V2): F => {
+  const q0 = vec3(p.x, p.y, p.x).mul(0.1031).fract() as V3,
+    q = q0.add(dot(q0, q0.yzx.add(vec3(33.33))).mul(vec3(1))) as V3;
+  return q.x.add(q.y).mul(q.z).fract() as F;
+};
+const glow = (): NodeMaterial => {
+  const spot = attribute<"vec4">("spot", "vec4"),
+    hue = attribute<"vec3">("hue", "vec3"),
+    p = varying(spot) as unknown as V4,
+    seed = hash2(hue.xy.mul(3).floor() as unknown as V2),
+    lit = lampAt(now.time.mul(SLOW).add(seed.mul(6)).add(0.4)).mul(0.75) as V3,
+    warm = vec3(1.0, 0.6, 0.27) as V3,
+    tint = hue.z.greaterThan(0.5).select(lit, warm) as V3,
+    vTint = varying(tint) as V3,
+    clip = cameraProjectionMatrix.mul(modelViewMatrix.mul(vec4(positionGeometry, 1))) as V4,
+    inside = vec2(1).sub(p.xy.abs()).mul(p.zw) as V2,
+    edge = p.z.min(p.w) as F,
+    a = smoothstep(0, edge, inside.x).mul(smoothstep(0, edge, inside.y)) as F,
+    shade = a.mul(now.night).mul(mix(float(0.3), float(0.15), smoothstep(0, 0.3, now.snow))) as F,
+    color = vTint.mul(shade) as V3,
+    fragment = Fn(() => vec4(color, 1))();
+  return Object.assign(new NodeMaterial(), {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
-    uniforms: { uNight: uni.uNight, uSeason: uni.uSeason, uT: uni.uT },
-    vertexShader: `attribute vec4 spot; attribute vec3 hue; varying vec4 p; varying vec3 vHue; uniform float uT; float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-${LAMPS}
-void main() { p = spot; vHue = hue.z > 0.5 ? lampI(uT * ${SLOW} + hash2(floor(hue.xy * 3.0)) * 6.0 + 0.4) * 0.75 : vec3(1.0, 0.60, 0.27); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float uNight; uniform vec4 uSeason; varying vec4 p; varying vec3 vHue; void main() { vec2 inside = (1.0 - abs(p.xy)) * p.zw; float edge = min(p.z, p.w), a = smoothstep(0.0, edge, inside.x) * smoothstep(0.0, edge, inside.y); gl_FragColor = vec4(vHue * a * uNight * mix(0.3, 0.15, smoothstep(0.0, 0.3, uSeason.x)), 1.0);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,
+    fog: false,
+    vertexNode: clip,
+    fragmentNode: fragment,
   });
+};
 const spread = (
   lights: Laid["lights"],
   height: (x: number, y: number) => number | null,

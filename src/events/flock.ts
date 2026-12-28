@@ -1,7 +1,30 @@
 import * as THREE from "three";
+import { NodeMaterial } from "three/webgpu";
+import type { Node } from "three/webgpu";
+import {
+  cameraProjectionMatrix,
+  cameraViewMatrix,
+  Discard,
+  float,
+  Fn,
+  ivec2,
+  instanceIndex,
+  int,
+  mix,
+  positionGeometry,
+  smoothstep,
+  step,
+  texture,
+  textureLoad,
+  uniform,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
 import { onChip, uni } from "../core/core";
 import { clouds } from "../draw/blocks/masks.ts";
-import { pulled } from "../planes/look";
 import { roar } from "./roar";
 import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";
 import { livery, TAIL, tutor } from "./tutor";
@@ -30,40 +53,103 @@ const tails = async (): Promise<THREE.DataTexture> => {
     needsUpdate: true,
   });
 };
-const trails = (where: THREE.DataTexture): THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial> => {
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const pulledAt = (seen: V3): V3 => seen.mul(float(24000).div(seen.length().max(1e-6)).min(1)) as unknown as V3;
+const smokeOf = (where: THREE.DataTexture, show: Node<"float">): NodeMaterial => {
+  const id = float(instanceIndex),
+    plane = id.div(MANY).floor(),
+    k = show.div(PUFF).floor().sub(id.mod(MANY)),
+    born = k.mul(PUFF),
+    age = show.sub(born),
+    at1 = born.div(STEP),
+    nearX = at1
+      .floor()
+      .min(WIDE - 1)
+      .max(0),
+    nextX = nearX
+      .add(1)
+      .min(WIDE - 1)
+      .max(0),
+    planeI = plane.min(PLANES - 1).max(0),
+    a = textureLoad(where, ivec2(int(nearX), int(planeI))) as unknown as V4,
+    b = textureLoad(where, ivec2(int(nextX), int(planeI))) as unknown as V4,
+    left = k
+      .mod(2)
+      .greaterThan(0.5)
+      .select(float(1).sub(smoothstep(4, 7, age)), float(1))
+      .mul(
+        k
+          .mod(4)
+          .greaterThan(1.5)
+          .select(float(1).sub(smoothstep(14, 20, age)), float(1)),
+      ) as F,
+    fades = float(1).sub(age.div(FADES)).max(0).pow(1.4) as F,
+    thin = left.mul(fades).mul(smoothstep(0, 0.05, age)) as F,
+    seed = k.add(plane.mul(531)),
+    own = (n: F): F => n.mul(91.345).sin().mul(47453.5453).fract() as F,
+    r1 = own(seed),
+    r2 = own(seed.add(17)),
+    r3 = own(seed.add(41)),
+    wide = float(3.6)
+      .add(age.max(0).sqrt().mul(3))
+      .mul(float(0.8).add(r3.mul(0.5))) as F,
+    turn = r1.mul(6.283),
+    pos = positionGeometry,
+    q = pos.xy.mul(wide),
+    at = mix(a.xyz, b.xyz, at1.fract())
+      .add(vec3(r1, r2, r3).sub(0.5).mul(age.max(0).sqrt().mul(1.5)))
+      .add(vec3(1.6, 0, -0.5).mul(age)) as V3,
+    seen = cameraViewMatrix.mul(vec4(at, 1)) as unknown as V4,
+    view = pulledAt(seen.xyz.add(vec3(q.x, q.y, 0)) as V3) as V3,
+    clip = cameraProjectionMatrix.mul(vec4(view, seen.w)) as unknown as V4,
+    c = turn.cos(),
+    s = turn.sin(),
+    lies = vec2(c.mul(pos.x).sub(s.mul(pos.y)), s.mul(pos.x).add(c.mul(pos.y))) as V2,
+    atExpr = vec2(step(0.5, r2), step(0.5, r3)).add(0.5).add(lies).mul(0.5) as V2,
+    inExpr = pos.xy.mul(2) as V2,
+    valid = born
+      .greaterThanEqual(0)
+      .and(at1.lessThanEqual(WIDE - 1))
+      .and(a.w.greaterThanEqual(0.5))
+      .and(thin.greaterThanEqual(0.01)),
+    out = valid.select(clip, vec4(2, 2, 2, 1)) as V4,
+    vAt = varying(atExpr) as V2,
+    vIn = varying(inExpr) as V2,
+    vThin = varying(thin) as F,
+    cloud = texture(clouds(), vAt).r as F,
+    alpha = cloud.mul(vThin).mul(float(1).sub(smoothstep(0.72, 1, vIn.length()))) as F,
+    tint = mix(vec3(0.74, 0.77, 0.82), vec3(1), smoothstep(-0.8, 0.6, vIn.y.add(cloud.sub(0.5).mul(0.6)))).mul(
+      mix(float(1), float(0.2), now.night),
+    ) as V3,
+    fragment = Fn(() => {
+      Discard(alpha.lessThan(0.004));
+      return vec4(tint, alpha);
+    })();
+  return Object.assign(new NodeMaterial(), {
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    vertexNode: out,
+    fragmentNode: fragment,
+  });
+};
+const trails = (where: THREE.DataTexture) => {
   const sheet = new THREE.PlaneGeometry(1, 1),
-    g = new THREE.InstancedBufferGeometry();
+    g = new THREE.InstancedBufferGeometry(),
+    show = uniform(0);
   g.index = sheet.index;
   g.setAttribute("position", sheet.attributes.position);
   g.instanceCount = MANY * PLANES;
-  return Object.assign(
-    new THREE.Mesh(
-      g,
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: { uShow: { value: 0 }, uTails: { value: where }, uCloud: { value: clouds() }, uNight: uni.uNight },
-        vertexShader: `uniform float uShow; uniform highp sampler2D uTails; varying vec2 vAt; varying vec2 vIn; varying float vThin; ${pulled}
-float own(float n) { return fract(sin(n * 91.345) * 47453.5453); }
-void main() {
-  int plane = gl_InstanceID / ${MANY}; float k = floor(uShow / ${PUFF.toFixed(3)}) - float(gl_InstanceID % ${MANY}), born = k * ${PUFF.toFixed(3)}, age = uShow - born, at1 = born / ${STEP.toFixed(2)};
-  gl_Position = vec4(2.0, 2.0, 2.0, 1.0); if (born < 0.0 || at1 > ${(WIDE - 1).toFixed(1)}) return;
-  int near1 = int(at1); vec4 a = texelFetch(uTails, ivec2(near1, plane), 0), b = texelFetch(uTails, ivec2(min(near1 + 1, ${WIDE - 1}), plane), 0); if (a.w < 0.5) return;
-  float second = mod(k, 2.0), fourth = mod(k, 4.0), left = (second > 0.5 ? 1.0 - smoothstep(4.0, 7.0, age) : 1.0) * (fourth > 1.5 ? 1.0 - smoothstep(14.0, 20.0, age) : 1.0), fades = pow(max(0.0, 1.0 - age / ${FADES.toFixed(1)}), 1.4);
-  vThin = left * fades * smoothstep(0.0, 0.05, age); if (vThin < 0.01) return;
-  float seed = k + float(plane) * 531.0, r1 = own(seed), r2 = own(seed + 17.0), r3 = own(seed + 41.0), wide = (3.6 + 3.0 * sqrt(age)) * (0.8 + 0.5 * r3), turn = r1 * 6.283;
-  vec3 at = mix(a.xyz, b.xyz, fract(at1)) + (vec3(r1, r2, r3) - 0.5) * 1.5 * sqrt(age) + vec3(1.6, 0.0, -0.5) * age; vec4 seen = viewMatrix * vec4(at, 1.0); vec2 q = position.xy * wide;
-  vIn = position.xy * 2.0; seen.xyz = pulled(seen.xyz + vec3(q, 0.0)); vec2 lies = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * position.xy;
-  vAt = (vec2(step(0.5, r2), step(0.5, r3)) + 0.5 + lies) * 0.5; gl_Position = projectionMatrix * seen;
-}`,
-        fragmentShader: `uniform sampler2D uCloud; uniform float uNight; varying vec2 vAt; varying vec2 vIn; varying float vThin;
-void main() { float c = texture2D(uCloud, vAt).r, a = c * vThin * (1.0 - smoothstep(0.72, 1.0, length(vIn))); if (a < 0.004) discard; gl_FragColor = vec4(mix(vec3(0.74, 0.77, 0.82), vec3(1.0), smoothstep(-0.8, 0.6, vIn.y + (c - 0.5) * 0.6)) * mix(1.0, 0.2, uNight), a);
-#include <colorspace_fragment>
-}`,
-      }),
-    ),
-    { frustumCulled: false, renderOrder: 9.6, visible: false, name: "snowbirds smoke" },
-  );
+  const mesh = Object.assign(new THREE.Mesh(g, smokeOf(where, show)), {
+    frustumCulled: false,
+    renderOrder: 9.6,
+    visible: false,
+    name: "snowbirds smoke",
+  });
+  return { mesh, show };
 };
 export const flock = async (scene: THREE.Object3D) => {
   const planes = Object.assign(new THREE.InstancedMesh(tutor(), livery(), PLANES), {
@@ -72,7 +158,7 @@ export const flock = async (scene: THREE.Object3D) => {
       visible: false,
       name: "snowbirds",
     }),
-    smoke = trails(await tails()),
+    { mesh: smoke, show } = trails(await tails()),
     sound = roar(),
     axes = new THREE.Matrix4(),
     x = new THREE.Vector3(),
@@ -88,7 +174,7 @@ export const flock = async (scene: THREE.Object3D) => {
     smoke.visible = t !== null;
     sound(t);
     if (t === null) return null;
-    smoke.material.uniforms.uShow.value = t;
+    show.value = t;
     for (let p = 0; planes.visible && p < PLANES; p += 1) {
       const { at, ahead, up } = placeOf(p, t),
         big = Math.min(MOST, Math.max(1, at.distanceTo(eye) / NEAR) ** 0.6);
