@@ -11,7 +11,7 @@ export const KIND = {
     lamp: 191,
     brake: 255,
   },
-  BRAKE = KIND.brake / 255,
+  BRAKE = 0.95,
   AMBER = KIND.beacon / 255,
   LAMP = KIND.lamp / 255,
   AMBER_MARK = KIND.beacon,
@@ -25,7 +25,7 @@ interface Painted {
 const hasRow = (id: string): boolean => modelMass(id) !== undefined;
 const isAmber = (alpha: number): boolean => Math.abs(alpha - AMBER) < 0.03;
 export const lampRole = (id: string, alpha: number): LampRole | undefined => {
-  if (alpha >= 0.95) return brakeOf(id) || !hasRow(id) ? "brake" : undefined;
+  if (alpha >= BRAKE) return brakeOf(id) || !hasRow(id) ? "brake" : undefined;
   if (isAmber(alpha)) {
     if (!hasRow(id)) return undefined;
     return turnOf(id) ? "turn" : "beacon";
@@ -38,7 +38,7 @@ export const markLamps = <G extends Painted>(g: G, id: string, drawer: "road" | 
   for (let k = 0; k < color.count; k += 1) {
     const alpha = color.getW(k),
       role = lampRole(id, alpha);
-    if (alpha >= 0.95) {
+    if (alpha >= BRAKE) {
       if (role !== "brake") color.setW(k, 0);
     } else if (isAmber(alpha) && drawer === "transit" && role !== "turn") color.setW(k, 0);
   }
