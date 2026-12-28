@@ -62,7 +62,7 @@ const postBox = (fine: boolean): BufferGeometry =>
       round([0.3, 0.16, 0.03], [0, 0.89, 0.238], DARK_RED),
       round([0.15, 0.024, 0.036], [0, 0.89, 0.258], STEEL),
       block([0.24, 0.2, 0.02], [0, 0.56, 0.24], LABEL),
-      block([0.24, 0.018, 0.024], [0, 1.01, 0.248], PANEL),
+      block([0.24, 0.018, 0.024], [0, 1.004, 0.238], PANEL),
     ]),
   );
 const meter = (fine: boolean): BufferGeometry =>
@@ -84,7 +84,6 @@ const meter = (fine: boolean): BufferGeometry =>
       ),
       block([0.19, 0.11, 0.018], [0, 1.25, 0.122], GLASS_DARK, GLASS),
       block([0.1, 0.026, 0.018], [0, 1.15, 0.122], PANEL),
-      block([0.2, 0.02, 0.012], [0, 1.34, 0.122], LIGHT_STEEL),
     ]),
   );
 const charger = (fine: boolean): BufferGeometry =>
@@ -146,7 +145,7 @@ const tap = (fine: boolean): BufferGeometry =>
         PAINT,
         8,
       ),
-      round([0.1, 0.05, 0.04], [0, 0.86, 0.105], LIGHT_STEEL),
+      round([0.1, 0.05, 0.04], [0, 0.86, 0.094], LIGHT_STEEL),
     ]),
   );
 const phonePost = (fine: boolean): BufferGeometry =>
@@ -160,16 +159,16 @@ const phonePost = (fine: boolean): BufferGeometry =>
       round([0.78, 0.12, 0.52], [0, 2.04, 0.04], BOOTH),
       block([0.18, 0.14, 0.018], [0.08, 1.42, 0.112], LIGHT_STEEL),
       block([0.12, 0.03, 0.016], [0.08, 1.45, 0.122], PANEL),
-      round([0.075, 0.3, 0.075], [-0.16, 1.44, 0.17], CABLE),
-      round([0.095, 0.065, 0.09], [-0.16, 1.57, 0.18], CABLE),
-      round([0.095, 0.065, 0.09], [-0.16, 1.31, 0.18], CABLE),
+      round([0.075, 0.3, 0.075], [-0.16, 1.44, 0.145], CABLE),
+      round([0.095, 0.065, 0.09], [-0.16, 1.57, 0.153], CABLE),
+      round([0.095, 0.065, 0.09], [-0.16, 1.31, 0.153], CABLE),
       limb(
         [
-          [-0.16, 1.28, 0.19, 0.009],
+          [-0.16, 1.28, 0.163, 0.009],
           [-0.22, 1.15, 0.22, 0.009],
           [-0.16, 1.04, 0.2, 0.009],
           [-0.05, 1.06, 0.17, 0.009],
-          [-0.02, 1.19, 0.13, 0.009],
+          [-0.02, 1.19, 0.115, 0.009],
         ],
         CABLE,
         fine,
@@ -206,8 +205,8 @@ const pictogram = (kind: (typeof BINS)[number]["kind"], x: number): BufferGeomet
 const opening = (kind: (typeof BINS)[number]["kind"], x: number, code: string, fine: boolean): BufferGeometry[] => {
   if (kind === "round")
     return [
-      faceDisc(0.102, LIGHT_STEEL, fine).translate(x, 0.92, 0.242),
-      faceDisc(0.078, PANEL, fine).translate(x, 0.92, 0.256),
+      faceDisc(0.102, LIGHT_STEEL, fine).translate(x, 0.92, 0.238),
+      faceDisc(0.078, PANEL, fine).translate(x, 0.92, 0.252),
     ];
   if (kind === "slot")
     return [
