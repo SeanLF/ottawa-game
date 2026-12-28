@@ -95,7 +95,7 @@ const bearing = (x: number, y: number) => ({
   left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
   far: Math.hypot(x - me.x, y - me.y),
 });
-const LASTS = 20;
+const STAIN = 0.45;
 const carried = (body: Body, until: number): Mover & { gone: () => boolean } => ({
   get x() {
     return body.x;
@@ -283,7 +283,7 @@ export const shooter = async <T extends Body>(
         fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], paint ? PAINT : tone, had ? 1 : paint ? 2 : dust);
         if (!had && !paint) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
       }
-      wet?.lands(...ends, [-to[0], -to[2], to[1]], 0, SPLAT * 0.7, carried(met.body, uni.uT.value + LASTS));
+      wet?.lands(...ends, [-to[0], -to[2], to[1]], 0, SPLAT * 0.7, carried(met.body, uni.uT.value + STAIN));
       if (!had) garden?.rings(met.body, uni.uT.value);
       blows.set(met.body, {
         part: had?.part === "head" ? "head" : met.part,

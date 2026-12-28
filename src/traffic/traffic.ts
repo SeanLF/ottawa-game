@@ -4,8 +4,7 @@ import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
 import { ram } from "../taking/ram.ts";
 import * as THREE from "three";
-import { MeshBasicNodeMaterial } from "three/webgpu";
-import { positionGeometry, smoothstep, vec3 } from "three/tsl";
+import { headbeams } from "../draw/blocks/headbeam.ts";
 import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -546,25 +545,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     fresh = 160,
     stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null,
     harnessed = false;
-  const beamMaterial = new MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      polygonOffset: true,
-      polygonOffsetFactor: -6,
-      polygonOffsetUnits: -12,
-    }),
-    beamP = positionGeometry.xz,
-    beamAlong = beamP.y.add(0.5),
-    beamSide = beamP.x.abs().mul(2),
-    beamLight = smoothstep(0, 0.12, beamAlong)
-      .mul(beamAlong.oneMinus().pow(1.6))
-      .mul(smoothstep(1, 0.1, beamSide.div(beamAlong.mul(0.55).add(0.45))));
-  beamMaterial.colorNode = vec3(1, 0.88, 0.7).mul(beamLight).mul(0.42).mul(skyNow.night);
-  const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), beamMaterial, MOST);
-  beam.frustumCulled = false;
-  beam.renderOrder = 12;
-  scene.add(beam);
+  const beam = headbeams(scene, MOST);
   const rides: Ride[] = [],
     parked: Parked[] = [],
     discs = cells(CELL, (): Disc => ({ x: 0, y: 0, z: 0, r: 0, who: null, walks: null, him: false, stuck: false }));

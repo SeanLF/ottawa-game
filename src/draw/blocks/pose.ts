@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
   attribute,
@@ -19,9 +19,9 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 export type Bones = (at: Node<"ivec2">) => V4;
 export const bonesIn =
-  (poses: THREE.Texture): Bones =>
+  (poses: THREE.Texture | THREE.TextureNode): Bones =>
   (at) =>
-    textureLoad(poses, at) as unknown as V4;
+    textureLoad(poses as THREE.TextureNode, at) as unknown as V4;
 const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
   const o = ivec2(int(bone.add(0.5)).mul(3), int(line.add(0.5))),
     at = (k: number) => bones(o.add(ivec2(k, 0)) as unknown as Node<"ivec2">).dot(v);

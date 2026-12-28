@@ -75,7 +75,11 @@ const snowed = ({ noise, snow }: World, share: F | number, high: F, on: Seen, up
     drift = spots(noise, 13, at)
       .g.mul(0.6)
       .add(spots(noise, 2.6, at).a.mul(0.4)),
-    deep = snow.mul(share).sub(drift.mul(0.5).add(high.mul(0.26)).add(fine.mul(0.08)).add(0.06)),
+    deep = snow
+      .mul(1.3)
+      .min(1)
+      .mul(share)
+      .sub(drift.mul(0.5).add(high.mul(0.26)).add(fine.mul(0.08)).add(0.06)),
     holds = smoothstep(0.45, 0.8, up),
     lies = smoothstep(0, 0.09, deep).mul(holds) as unknown as F,
     dust = smoothstep(-0.22, 0.02, deep)

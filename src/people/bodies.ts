@@ -7,6 +7,7 @@ import { personSurface } from "./person-surface.ts";
 import { moves as casting } from "../draw/blocks/moves.ts";
 import { bytesOf, modelOf } from "../packed/binary";
 import * as THREE from "three";
+import type { TextureNode } from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, onChip, uni } from "../core/core";
@@ -44,6 +45,7 @@ import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import limits from "../visit/limits.json";
 
+type Motions = TextureNode & { value: THREE.DataTexture };
 export interface Seat {
   table: number;
   raise: Record<string, number>;
@@ -110,7 +112,7 @@ const ADULT = /_Adult_/,
 const dress = (
   name: string,
   map: THREE.Texture,
-  table: THREE.DataTexture,
+  table: Motions,
   skull: THREE.Vector3,
   neck: THREE.Vector3,
   cut: ReturnType<typeof uniform<"float", number>>,
@@ -267,11 +269,12 @@ const bodies = (
     still.set(sort(own(kind)), poses);
     return table;
   };
-  const motions = (kind: Kind): Promise<{ value: THREE.DataTexture }> =>
+  const motions = (kind: Kind): Promise<Motions> =>
     kind.beast
-      ? once(`motions ${kind.id}`, async () => ({
-          value: tableOf(kind, new Uint16Array(await raw(`/models/folk/${kind.id}.bones`))),
-        }))
+      ? once(
+          `motions ${kind.id}`,
+          async () => texture(tableOf(kind, new Uint16Array(await raw(`/models/folk/${kind.id}.bones`)))) as Motions,
+        )
       : once(`motions ${sort(own(kind))}`, () =>
           Promise.all([
             raw(`/models/folk/${all.find((k) => sort(k.id) === sort(own(kind)))?.id}.bones`),
@@ -285,7 +288,7 @@ const bodies = (
             parts.forEach((p, q) => {
               poses.set(new Uint16Array(p), [0, kind.frames, kind.frames + riding][q] * wide);
             });
-            return { value: tableOf(kind, poses) };
+            return texture(tableOf(kind, poses)) as Motions;
           }),
         );
   const longer = (
@@ -316,7 +319,7 @@ const bodies = (
     );
   };
   const lend = async (count: number): Promise<Loan> => {
-    const lots = new Map<string, { table: { value: THREE.DataTexture }; free: number[]; wide: number }>();
+    const lots = new Map<string, { table: Motions; free: number[]; wide: number }>();
     for (const k of all) {
       const name = sort(own(k));
       if (k.beast || !name.endsWith("_Adult") || lots.has(name)) continue;
@@ -411,7 +414,7 @@ const bodies = (
       neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])),
       cut = uniform(cutOf(k)),
       head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
-    const body = dress(kind.id, map, table.value, skull, neck, cut, kind.beast, head);
+    const body = dress(kind.id, map, table, skull, neck, cut, kind.beast, head);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g),
         mesh = new THREE.InstancedMesh(own, m, ROOM);
@@ -425,10 +428,7 @@ const bodies = (
       return mesh;
     };
     const shines = () => {
-      const glows = many(
-        away,
-        dress(kind.id + " glow", map, table.value, skull, neck, cut, kind.beast, null, false, true),
-      );
+      const glows = many(away, dress(kind.id + " glow", map, table, skull, neck, cut, kind.beast, null, false, true));
       glows.renderOrder = 8;
       glows.receiveShadow = false;
       return glows;
@@ -448,7 +448,7 @@ const bodies = (
         .then(([f, map, table]) => {
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
-            m = dress(all[k].id + " face", map, table.value, look.skull, look.neck, look.cut, false, head, true),
+            m = dress(all[k].id + " face", map, table, look.skull, look.neck, look.cut, false, head, true),
             geometry = share(new THREE.BufferGeometry(), f.geometry),
             mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
           head.fine.uBrow.value.set(

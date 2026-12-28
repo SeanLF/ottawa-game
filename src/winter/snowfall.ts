@@ -12,7 +12,7 @@ const falls = (place: V3) => {
   return step(1, max(inside.x, max(inside.y, inside.z)));
 };
 const COUNT = 42000,
-  BOX = 40;
+  BOX = 26;
 export const snowfall = (scene: THREE.Scene) => {
   const much = uniform(0),
     seat = attribute<"vec3">("seat", "vec3"),
@@ -37,11 +37,11 @@ export const snowfall = (scene: THREE.Scene) => {
     m,
     billboard("snow", {
       place,
-      size: own.mul(7).fract().mul(0.04).add(0.03),
+      size: own.mul(7).fract().pow(2).mul(0.026).add(0.014),
       shows: falls(place as unknown as V3)
         .mul(step(own, much))
-        .mul(smoothstep(0.4, 1.4, depth))
-        .mul(smoothstep(14, 20, depth).oneMinus()),
+        .mul(smoothstep(0.8, 2.6, depth))
+        .mul(smoothstep(8, 13, depth).oneMinus()),
     }),
     { visible: false, name: "snow" },
   );

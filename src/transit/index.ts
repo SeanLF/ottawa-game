@@ -3,8 +3,7 @@ import { braking } from "./evacuate.ts";
 import { balks } from "../taking/oath";
 import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
-import { MeshBasicNodeMaterial } from "three/webgpu";
-import { positionGeometry, smoothstep, vec3 } from "three/tsl";
+import { headbeams } from "../draw/blocks/headbeam.ts";
 import { alarm } from "../traffic/alarm.ts";
 import { me, still, uni } from "../core/core";
 import { apart } from "../road/junction";
@@ -170,25 +169,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const live = () => world.get().now,
     cabin = cabins(scene),
     line1 = raw.trains ? await trains(scene, raw.trains, sections, blind, cells, land, { clockIn, cabin }) : null;
-  const all = [...coaches.values(), ...(line1?.models ?? [])],
-    beamMaterial = new MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      polygonOffset: true,
-      polygonOffsetFactor: -6,
-      polygonOffsetUnits: -12,
-    }),
-    beamP = positionGeometry.xz,
-    beamAlong = beamP.y.add(0.5),
-    beamSide = beamP.x.abs().mul(2),
-    beamLight = smoothstep(0, 0.1, beamAlong)
-      .mul(beamAlong.oneMinus().pow(1.6))
-      .mul(smoothstep(1, 0.1, beamSide.div(beamAlong.mul(0.5).add(0.5))));
-  beamMaterial.colorNode = vec3(1, 0.93, 0.8).mul(beamLight).mul(0.42).mul(skyNow.night);
-  const beam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), beamMaterial, rules.most);
-  Object.assign(beam, { frustumCulled: false, renderOrder: 12, count: 0, visible: false });
-  scene.add(beam);
+  const all = [...coaches.values(), ...(line1?.models ?? [])];
+  const beam = headbeams(scene, rules.most);
 
   const taken = new Set<Trip>(),
     fleet = new Map<Trip, Bus>(),

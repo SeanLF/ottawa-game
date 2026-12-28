@@ -90,6 +90,7 @@ import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
+import { headlights } from "./traffic/headlights.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
@@ -1190,6 +1191,7 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
   },
 };
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
+const heads = headlights(scene);
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
@@ -2401,6 +2403,13 @@ beat.start((now) => {
     () => {
       layered("neon", now);
       lamps(now);
+      const { ride, x, y, z, face } = walker.pose();
+      heads.step(
+        uni.uNight.value,
+        me,
+        ride && engined(ride) ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long } : null,
+        [...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars"), ...(buses.now?.rides ?? [])],
+      );
     },
     undefined,
   );
