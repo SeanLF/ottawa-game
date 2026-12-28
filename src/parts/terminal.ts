@@ -119,6 +119,14 @@ const METAL = [0.43, 0.45, 0.46],
       over: [0.9, 1.4],
     },
   ];
+export const TERMINAL_PLAN = BODIES.map(({ u: [a, b], section }) =>
+  [
+    [a, section[0][0]],
+    [b, section[0][0]],
+    [b, section.at(-1)[0]],
+    [a, section.at(-1)[0]],
+  ].map(([u, v]) => at(u, v, 0).slice(0, 2)),
+);
 export const terminal = (s, fine) => {
   const quad = (p, up, walls, look, tone, round) => {
     const [a, b, c] = p,
