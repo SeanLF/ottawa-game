@@ -66,6 +66,7 @@ export const area = async (
         books,
         at: (x, y) => blocks.get(name(x, y)),
         read: (lot) => homes.draws(lot) && !books.redone(lot.own),
+        turn: () => Promise.resolve(),
       });
       blocks.set(name(i, j), block);
       aerial(block, AIR);

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Frame, script and GPU time at the places of tools/speed.json, and what ran in the worst frames (ONLY=Canal, SHOTS=folder, BACK)"
+#MISE depends=["deps"]
+set -euo pipefail
+port=${SPEED_PORT:-8488}
+out=$(mktemp -d)
+npx vite build --logLevel error --minify false --outDir "$out/page" --emptyOutDir
+node_modules/.bin/vite preview --logLevel error --port "$port" --strictPort --host 127.0.0.1 --outDir "$out/page" 2>/dev/null &
+server=$!
+trap 'kill "$server" 2>/dev/null || true; rm -rf "$out"' EXIT
+curl --silent --fail --retry 20 --retry-delay 1 --retry-connrefused --output /dev/null "http://127.0.0.1:$port/"
+kill -0 "$server"
+node tools/speed.ts "http://127.0.0.1:$port/"

@@ -1,0 +1,11 @@
+{
+  "settle": 3,
+  "seconds": 3,
+  "size": [1728, 1032],
+  "query": "still&style=today&hour=14&month=7&tilt=0.1",
+  "places": [
+    { "name": "Peace Tower", "x": -233, "y": 453, "look": 1.6 },
+    { "name": "Lord Elgin", "x": 284, "y": 113, "look": 2.36 },
+    { "name": "Canal", "x": 2, "y": 542, "look": 2.36 }
+  ]
+}
