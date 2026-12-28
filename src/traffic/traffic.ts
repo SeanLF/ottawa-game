@@ -20,7 +20,8 @@ import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
 import { berth, due, hold } from "./plough";
 import { spray } from "./spray.ts";
 import { now as skyNow } from "../draw/blocks/now.ts";
-import type { Model, Row } from "../placed/rows";
+import type { Model } from "../placed/models.ts";
+import type { Row } from "../placed/rows";
 import { beside, drives, trimmed } from "../road/roads";
 import {
   allowed,

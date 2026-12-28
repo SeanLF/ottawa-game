@@ -1,20 +1,21 @@
 // @ts-nocheck
-import { mkdirSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { itemKinds } from "../design/item-kind.ts";
+import { builders } from "./builders.ts";
 import { LOOKS } from "./looks.ts";
-import { shown } from "./events.ts";
-import { made as built } from "./made.ts";
-import { stands } from "./ribwall.ts";
+import raw from "./models.json" with { type: "json" };
+import { placedModels } from "./models.ts";
+import { placedKind } from "./rows.ts";
 import { DRY, goods } from "./winter.ts";
 
-const made = { ...built, ...shown, ...stands };
 const [from, out, ...only] = process.argv.slice(2),
-  models = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
+  models = placedModels.parse(raw);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
 mkdirSync(out, { recursive: true });
 const io = new NodeIO()
@@ -163,13 +164,20 @@ const formed = ({ at, up, tone, index }) => {
   g.setIndex(index);
   return mergeVertices(g, 1e-4);
 };
+const finish = (name, tag, g, list) => {
+  if (tag === "close") {
+    g.computeBoundingSphere();
+    itemKinds.parse([placedKind(name, models[name], g.boundingSphere.radius)]);
+  }
+  return write(`${out}/placed-${name}-${tag}.glb`, g, list);
+};
 for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entries(models)) {
   if (only.length && !only.includes(name)) continue;
-  if (made[name]) {
+  if (builders[name]) {
     const said = [];
     for (const tag of Object.keys(sizes)) {
-      const g = formed(made[name](tag)),
-        [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, new Uint32Array(g.index.array));
+      const g = formed(builders[name](tag)),
+        [tri, size] = await finish(name, tag, g, new Uint32Array(g.index.array));
       said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
     }
     console.log(`${name}: ${said.join(", ")}`);
@@ -180,7 +188,7 @@ for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entrie
       said = [];
     for (const [tag, want] of Object.entries(sizes)) {
       const all = laden(base, base.index.count ? reduce(base, want) : [], ware && goods[ware](tag), dry),
-        [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, all, new Uint32Array(all.index.array));
+        [tri, size] = await finish(name, tag, all, new Uint32Array(all.index.array));
       said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
     }
     console.log(`${name}: ${said.join(", ")}`);
@@ -189,7 +197,7 @@ for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entrie
   const g = await gather(parts, skip),
     said = [`${name}: ${g.index.count / 3}`];
   for (const [tag, want] of Object.entries(sizes)) {
-    const [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, reduce(g, want));
+    const [tri, size] = await finish(name, tag, g, reduce(g, want));
     said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
   }
   console.log(said.join(", "));
