@@ -10,8 +10,9 @@ import { tractor } from "./works-tractor.ts";
 
 const [from, to] = process.argv.slice(2),
   write = writer(io, true),
-  prefix = "works-3";
-const levels = { near: 14000, far: 900 };
+  prefix = "works-4";
+const levels = { near: 14000, far: 900 },
+  budget = { [tractor.row.id]: { near: 25000, far: 1500 } };
 const BEHIND_CAB = -0.17;
 const truck = JSON.parse(readFileSync(`${from}/index.json`, "utf8")).find((v) => v.id === "truck");
 const placed = (stretch) => {
@@ -28,8 +29,9 @@ const chassis = async ({ stretch, cab }) => {
   return { ...bare, at, tone };
 };
 const save = async (file, level, shell) => {
-  const count = shell.index.length / 3;
-  if (count > levels[level]) throw new Error(`${file} ${level}: ${count} > ${levels[level]}`);
+  const count = shell.index.length / 3,
+    most = (budget[file.slice(prefix.length + 1)] ?? levels)[level];
+  if (count > most) throw new Error(`${file} ${level}: ${count} > ${most}`);
   const used = [...new Set(shell.index)],
     seat = new Map(used.map((k, n) => [k, n])),
     pick = (list, size) => used.flatMap((k) => list.slice(k * size, k * size + size));
