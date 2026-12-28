@@ -574,20 +574,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/winter/slush.ts",
-    "unresolvedTo": "../winter/slush",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/core/state.ts",
     "to": "src/fly/flyers.json",
     "unresolvedTo": "../fly/flyers.json",
@@ -1655,20 +1641,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/winter/slush.ts",
-    "unresolvedTo": "../winter/slush",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/core/past.ts",
     "to": "src/cities/city.ts",
     "unresolvedTo": "../cities/city",
@@ -2628,50 +2600,6 @@
       "name": "no-circles"
     },
     "cycle": [
-      {
-        "name": "src/old/shader.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/core/past.ts",
-        "dependencyTypes": [
-          "local",
-          "export"
-        ]
-      },
-      {
-        "name": "src/core/core.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
-    "from": "src/core/core.ts",
-    "to": "src/winter/slush.ts",
-    "unresolvedTo": "../winter/slush",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "no-circles"
-    },
-    "cycle": [
-      {
-        "name": "src/winter/slush.ts",
-        "dependencyTypes": [
-          "local",
-          "import"
-        ]
-      },
       {
         "name": "src/old/shader.ts",
         "dependencyTypes": [
