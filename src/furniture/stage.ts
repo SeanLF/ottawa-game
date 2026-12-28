@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { SKINNED } from "../fountains/skins.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
-import { ink, NONE } from "./ink";
+import { ink, NONE, withSlot } from "./ink";
 import { flare, material } from "./look";
 import { flagMaterial, isFlagShape } from "./flag.ts";
 import { type Lit, lamps } from "./lamps";
@@ -152,9 +152,8 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const loose = (shape: string, tone: Float32Array, word?: string): THREE.InstancedMesh | null => {
     const light = isLight(shape),
       from = light ? flat[shape] : shape === POOL ? flat[POOL] : shapes.get(shape)?.near,
-      inkTone = tone.slice();
+      inkTone = word ? withSlot(tone, names.slot(word, true)) : tone.slice();
     if (!from) return null;
-    if (word) inkTone[3] = names.slot(word, true);
     const g = new THREE.BufferGeometry(),
       materialOf =
         shape === POOL

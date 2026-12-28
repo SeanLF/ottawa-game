@@ -114,3 +114,8 @@ export const ink = () => {
     sheet.needsUpdate = true;
   });
 };
+export const withSlot = (tone: Float32Array, slot: number): Float32Array => {
+  const out = tone.slice();
+  out[0] = slot;
+  return out;
+};
