@@ -7,7 +7,7 @@ import { counter, flagpole, house, hut, sign } from "./corner-buildings.ts";
 import { oldBuilders } from "./corner-old.ts";
 
 export type Furniture = Awaited<ReturnType<typeof furniture>>;
-export type Row = "new" | "old";
+export type Row = "new" | "before";
 
 interface SurfaceRow {
   color: string;
@@ -28,7 +28,7 @@ export interface Config {
   surfaces: Record<string, SurfaceRow>;
   shapes: Record<string, { size: [number, number, number]; surface: string }>;
   placements: Placement[];
-  old: Placement[];
+  before: Placement[];
 }
 
 export interface Catalogue {
@@ -363,7 +363,7 @@ const addPart = async (
     for (const child of generated) await applyPlace(built, tools, parent, child, row);
     return;
   }
-  if (row === "old" && oldBuilders[place.thing]) {
+  if (row === "before" && oldBuilders[place.thing]) {
     parent.add(oldBuilders[place.thing]());
     return;
   }
@@ -371,7 +371,7 @@ const addPart = async (
     parent.add(await ownBuilders[place.thing](built, tools, place));
     return;
   }
-  if (row === "old") {
+  if (row === "before") {
     parent.add(await stockFor(built, tools, place.thing));
     return;
   }

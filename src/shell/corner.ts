@@ -35,7 +35,7 @@ const makeButton = (go: (row: Row) => void, current: () => Row) => {
   button.setAttribute("aria-label", "Switch between the old and new corner");
   button.style.cssText =
     "position:fixed;right:16px;bottom:16px;z-index:50;padding:10px 18px;border:0;border-radius:10px;background:#f2f0e8;color:#202522;font:600 14px system-ui;cursor:pointer;box-shadow:0 3px 14px #0007";
-  button.onclick = () => go(current() === "new" ? "old" : "new");
+  button.onclick = () => go(current() === "new" ? "before" : "new");
   document.body.append(button);
 };
 
@@ -65,8 +65,8 @@ const animate = (built: Built) => {
 
 const fill = async (built: Built) => {
   const tools = kit(built),
-    rows: Record<Row, THREE.Group> = { new: new THREE.Group(), old: new THREE.Group() };
-  for (const row of ["new", "old"] as const) {
+    rows: Record<Row, THREE.Group> = { new: new THREE.Group(), before: new THREE.Group() };
+  for (const row of ["new", "before"] as const) {
     const [dx, dy] = cfg.rows[row],
       root = rows[row];
     root.name = `Corner ${row}`;
@@ -158,7 +158,7 @@ export const corner = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<
       makeButton(go, () => current);
       Object.assign(lab, {
         corner: {
-          stats: { new: countOf(rows.new), old: countOf(rows.old) },
+          stats: { new: countOf(rows.new), before: countOf(rows.before) },
           go,
           get row() {
             return current;
