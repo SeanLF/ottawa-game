@@ -93,11 +93,11 @@ export function addDownpipe(site: Site, roof: Roof, units: Unit[]) {
   const { b, side, kit, put, street, fittings } = site;
   const { width } = b.sides[side];
   if (side || b.style?.jut || width < 3 || !fittings.downpipe) return;
-  const [low, high] = [isFront(site, 1), isFront(site, 3)];
+  const high = isFront(site, 3);
+  if (high) return;
   const doors = units.filter((unit) => unit.side === side && unit.kind === "stairs");
-  const ends = [...(high ? [] : [width - PIPE]), ...(low ? [] : [PIPE])];
-  const u = ends.find((at) => doors.every((door) => Math.abs(at - door.u) > FRAME * door.wide + PIPE / 2));
-  if (u === undefined) return;
+  const u = width - PIPE;
+  if (!doors.every((door) => Math.abs(u - door.u) > FRAME * door.wide + PIPE / 2)) return;
   const foot = street(u, 0.1);
   const top = roof.slopes.includes(side) ? underCornice(site, roof) + 0.3 : underCornice(site, roof);
   const [h, sy] = fitted(top - foot, 1);
