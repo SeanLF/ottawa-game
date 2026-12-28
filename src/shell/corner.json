@@ -1,133 +1,870 @@
 {
-  "origin": [60000, 60000],
-  "rows": { "new": [0, 0], "old": [40, 0] },
-  "field": { "x": 60020, "y": 60000, "width": 130, "height": 80, "level": 0 },
-  "view": { "at": [0.5, -8.5], "look": 1.4, "tilt": -0.02 },
+  "origin": [
+    60000,
+    60000
+  ],
+  "rows": {
+    "new": [
+      0,
+      0
+    ],
+    "old": [
+      40,
+      0
+    ]
+  },
+  "field": {
+    "x": 60020,
+    "y": 60000,
+    "width": 130,
+    "height": 80,
+    "level": 0
+  },
+  "view": {
+    "at": [
+      -2,
+      -16
+    ],
+    "look": 1.5708,
+    "tilt": -0.02
+  },
   "surfaces": {
-    "brick-red": { "color": "#8d4337", "tile": 1.1, "roughness": 0.92 },
-    "limestone": { "color": "#c8c0ad", "tile": 1.6, "roughness": 0.86 },
-    "wood-planks": { "color": "#8b5d37", "tile": 1.2, "roughness": 0.84 },
-    "wood-painted": { "color": "#47634f", "tile": 1, "roughness": 0.68 },
-    "cobbles": { "color": "#696a67", "tile": 2.4, "roughness": 0.93 },
-    "slabs": { "color": "#a8a49b", "tile": 2, "roughness": 0.9 },
-    "asphalt": { "color": "#383a3c", "tile": 3, "roughness": 0.96 },
-    "metal-dark": { "color": "#2d3236", "tile": 1, "roughness": 0.45, "metal": 0.65 },
-    "cloth": { "color": "#99332d", "tile": 1, "roughness": 0.92 },
-    "plaster": { "color": "#dbd0b6", "tile": 1.5, "roughness": 0.9 },
-    "glass": { "color": "#bcd8e2", "tile": 1, "roughness": 0.08, "transparent": true, "opacity": 0.22 },
-    "leaf": { "color": "#4d7a3c", "tile": 0.6, "roughness": 0.86 },
-    "bread": { "color": "#c98f4d", "tile": 0.4, "roughness": 0.8 },
-    "cake": { "color": "#d8b5a0", "tile": 0.4, "roughness": 0.76 },
-    "fruit-red": { "color": "#a7352f", "tile": 0.2, "roughness": 0.55 },
-    "fruit-green": { "color": "#8fa84a", "tile": 0.2, "roughness": 0.55 },
-    "fruit-yellow": { "color": "#d7b43c", "tile": 0.2, "roughness": 0.55 },
-    "lamp": { "color": "#ffe2b0", "tile": 1, "roughness": 0.4, "emissive": "#ffb45e", "emissiveIntensity": 2 },
-    "sign-green": { "color": "#1f4d35", "tile": 1, "roughness": 0.55 },
-    "white": { "color": "#f2f0e8", "tile": 1, "roughness": 0.8 },
-    "hydrant": { "color": "#b23a2a", "tile": 1, "roughness": 0.42 }
+    "brick-red": {
+      "color": "#8d4337",
+      "tile": 1.1,
+      "roughness": 0.92
+    },
+    "limestone": {
+      "color": "#c8c0ad",
+      "tile": 1.6,
+      "roughness": 0.86
+    },
+    "wood-planks": {
+      "color": "#8b5d37",
+      "tile": 1.2,
+      "roughness": 0.84
+    },
+    "wood-painted": {
+      "color": "#47634f",
+      "tile": 1,
+      "roughness": 0.68
+    },
+    "cobbles": {
+      "color": "#696a67",
+      "tile": 2.4,
+      "roughness": 0.93
+    },
+    "slabs": {
+      "color": "#a8a49b",
+      "tile": 2,
+      "roughness": 0.9
+    },
+    "asphalt": {
+      "color": "#383a3c",
+      "tile": 3,
+      "roughness": 0.96
+    },
+    "metal-dark": {
+      "color": "#2d3236",
+      "tile": 1,
+      "roughness": 0.45,
+      "metal": 0.65
+    },
+    "cloth": {
+      "color": "#99332d",
+      "tile": 1,
+      "roughness": 0.92
+    },
+    "plaster": {
+      "color": "#dbd0b6",
+      "tile": 1.5,
+      "roughness": 0.9
+    },
+    "glass": {
+      "color": "#122530",
+      "tile": 1,
+      "roughness": 0.05,
+      "metal": 0.65,
+      "transparent": true,
+      "opacity": 0.62
+    },
+    "leaf": {
+      "color": "#4d7a3c",
+      "tile": 0.6,
+      "roughness": 0.86
+    },
+    "bread": {
+      "color": "#c98f4d",
+      "tile": 0.4,
+      "roughness": 0.8
+    },
+    "cake": {
+      "color": "#d8b5a0",
+      "tile": 0.4,
+      "roughness": 0.76
+    },
+    "fruit-red": {
+      "color": "#a7352f",
+      "tile": 0.2,
+      "roughness": 0.55
+    },
+    "fruit-green": {
+      "color": "#8fa84a",
+      "tile": 0.2,
+      "roughness": 0.55
+    },
+    "fruit-yellow": {
+      "color": "#d7b43c",
+      "tile": 0.2,
+      "roughness": 0.55
+    },
+    "lamp": {
+      "color": "#ffe2b0",
+      "tile": 1,
+      "roughness": 0.4,
+      "emissive": "#ffb45e",
+      "emissiveIntensity": 2
+    },
+    "sign-green": {
+      "color": "#1f4d35",
+      "tile": 1,
+      "roughness": 0.55
+    },
+    "white": {
+      "color": "#f2f0e8",
+      "tile": 1,
+      "roughness": 0.8
+    },
+    "hydrant": {
+      "color": "#b23a2a",
+      "tile": 1,
+      "roughness": 0.42
+    }
   },
   "shapes": {
-    "seating": { "size": [2.2, 0.85, 0.85], "surface": "wood-painted" },
-    "bench": { "size": [1.8, 0.95, 0.65], "surface": "wood-painted" },
-    "lamp": { "size": [0.4, 4.6, 0.4], "surface": "metal-dark" },
-    "hydrant": { "size": [0.35, 0.8, 0.35], "surface": "hydrant" },
-    "planter-a": { "size": [1.2, 0.8, 1.2], "surface": "wood-planks" },
-    "planter-b": { "size": [1, 0.7, 1], "surface": "wood-planks" },
-    "planter-c": { "size": [0.9, 0.9, 0.9], "surface": "wood-planks" },
-    "plant": { "size": [0.6, 1, 0.6], "surface": "leaf" },
-    "bin": { "size": [0.55, 0.95, 0.55], "surface": "metal-dark" },
-    "chalkboard": { "size": [0.85, 1.45, 0.45], "surface": "wood-painted" },
-    "till": { "size": [0.35, 0.3, 0.35], "surface": "metal-dark" },
-    "shelves": { "size": [2.2, 2, 0.45], "surface": "wood-planks" },
-    "crate-a": { "size": [0.55, 0.45, 0.55], "surface": "wood-planks" },
-    "crate-b": { "size": [0.6, 0.5, 0.45], "surface": "wood-planks" },
-    "basket": { "size": [0.5, 0.35, 0.5], "surface": "wood-planks" },
-    "croissant": { "size": [0.2, 0.12, 0.15], "surface": "bread" },
-    "carrot-cake": { "size": [0.32, 0.2, 0.32], "surface": "cake" },
-    "chocolate-cake": { "size": [0.32, 0.2, 0.32], "surface": "cake" },
-    "apple": { "size": [0.12, 0.12, 0.12], "surface": "fruit-red" },
-    "pear": { "size": [0.12, 0.16, 0.12], "surface": "fruit-green" },
-    "lemon": { "size": [0.13, 0.11, 0.11], "surface": "fruit-yellow" },
-    "bananas": { "size": [0.25, 0.1, 0.12], "surface": "fruit-yellow" },
-    "jar": { "size": [0.18, 0.25, 0.18], "surface": "glass" },
-    "kettle": { "size": [0.25, 0.3, 0.2], "surface": "metal-dark" },
-    "board": { "size": [0.45, 0.04, 0.3], "surface": "wood-planks" },
-    "bowl": { "size": [0.35, 0.15, 0.35], "surface": "wood-planks" },
-    "table": { "size": [0.9, 0.75, 0.9], "surface": "wood-planks" },
-    "stool": { "size": [0.4, 0.55, 0.4], "surface": "wood-planks" },
-    "coffee-cart": { "size": [1.2, 1.4, 0.9], "surface": "wood-painted" },
-    "lantern": { "size": [0.25, 0.4, 0.25], "surface": "metal-dark" },
-    "ceiling-lamp": { "size": [0.35, 0.5, 0.35], "surface": "metal-dark" },
-    "barrel": { "size": [0.6, 0.9, 0.6], "surface": "wood-planks" }
+    "seating": {
+      "size": [
+        2.2,
+        0.85,
+        0.85
+      ],
+      "surface": "wood-painted"
+    },
+    "bench": {
+      "size": [
+        1.8,
+        0.95,
+        0.65
+      ],
+      "surface": "wood-painted"
+    },
+    "lamp": {
+      "size": [
+        0.4,
+        4.6,
+        0.4
+      ],
+      "surface": "metal-dark"
+    },
+    "hydrant": {
+      "size": [
+        0.35,
+        0.8,
+        0.35
+      ],
+      "surface": "hydrant"
+    },
+    "planter-a": {
+      "size": [
+        1.2,
+        0.8,
+        1.2
+      ],
+      "surface": "wood-planks"
+    },
+    "planter-b": {
+      "size": [
+        1,
+        0.7,
+        1
+      ],
+      "surface": "wood-planks"
+    },
+    "planter-c": {
+      "size": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "surface": "wood-planks"
+    },
+    "plant": {
+      "size": [
+        0.6,
+        1,
+        0.6
+      ],
+      "surface": "leaf"
+    },
+    "bin": {
+      "size": [
+        0.55,
+        0.95,
+        0.55
+      ],
+      "surface": "metal-dark"
+    },
+    "chalkboard": {
+      "size": [
+        0.85,
+        1.45,
+        0.45
+      ],
+      "surface": "wood-painted"
+    },
+    "till": {
+      "size": [
+        0.35,
+        0.3,
+        0.35
+      ],
+      "surface": "metal-dark"
+    },
+    "shelves": {
+      "size": [
+        2.2,
+        2,
+        0.45
+      ],
+      "surface": "wood-planks"
+    },
+    "crate-a": {
+      "size": [
+        0.55,
+        0.45,
+        0.55
+      ],
+      "surface": "wood-planks"
+    },
+    "crate-b": {
+      "size": [
+        0.6,
+        0.5,
+        0.45
+      ],
+      "surface": "wood-planks"
+    },
+    "basket": {
+      "size": [
+        0.5,
+        0.35,
+        0.5
+      ],
+      "surface": "wood-planks"
+    },
+    "croissant": {
+      "size": [
+        0.2,
+        0.12,
+        0.15
+      ],
+      "surface": "bread"
+    },
+    "carrot-cake": {
+      "size": [
+        0.32,
+        0.2,
+        0.32
+      ],
+      "surface": "cake"
+    },
+    "chocolate-cake": {
+      "size": [
+        0.32,
+        0.2,
+        0.32
+      ],
+      "surface": "cake"
+    },
+    "apple": {
+      "size": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "surface": "fruit-red"
+    },
+    "pear": {
+      "size": [
+        0.12,
+        0.16,
+        0.12
+      ],
+      "surface": "fruit-green"
+    },
+    "lemon": {
+      "size": [
+        0.13,
+        0.11,
+        0.11
+      ],
+      "surface": "fruit-yellow"
+    },
+    "bananas": {
+      "size": [
+        0.25,
+        0.1,
+        0.12
+      ],
+      "surface": "fruit-yellow"
+    },
+    "jar": {
+      "size": [
+        0.18,
+        0.25,
+        0.18
+      ],
+      "surface": "glass"
+    },
+    "kettle": {
+      "size": [
+        0.25,
+        0.3,
+        0.2
+      ],
+      "surface": "metal-dark"
+    },
+    "board": {
+      "size": [
+        0.45,
+        0.04,
+        0.3
+      ],
+      "surface": "wood-planks"
+    },
+    "bowl": {
+      "size": [
+        0.35,
+        0.15,
+        0.35
+      ],
+      "surface": "wood-planks"
+    },
+    "table": {
+      "size": [
+        0.9,
+        0.75,
+        0.9
+      ],
+      "surface": "wood-planks"
+    },
+    "stool": {
+      "size": [
+        0.4,
+        0.55,
+        0.4
+      ],
+      "surface": "wood-planks"
+    },
+    "coffee-cart": {
+      "size": [
+        1.2,
+        1.4,
+        0.9
+      ],
+      "surface": "wood-painted"
+    },
+    "lantern": {
+      "size": [
+        0.25,
+        0.4,
+        0.25
+      ],
+      "surface": "metal-dark"
+    },
+    "ceiling-lamp": {
+      "size": [
+        0.35,
+        0.5,
+        0.35
+      ],
+      "surface": "metal-dark"
+    },
+    "barrel": {
+      "size": [
+        0.6,
+        0.9,
+        0.6
+      ],
+      "surface": "wood-planks"
+    }
   },
   "placements": [
-    { "thing": "ground", "at": [0, 0], "turn": 0 },
+    {
+      "thing": "ground",
+      "at": [
+        0,
+        0
+      ],
+      "turn": 0
+    },
     {
       "thing": "house",
-      "at": [-5.5, 6],
+      "at": [
+        -5.5,
+        6
+      ],
       "turn": 0,
       "parts": [
-        { "thing": "shelves", "at": [-3.2, 3.05], "turn": 0, "variant": 0 },
-        { "thing": "shelves", "at": [0.4, 3.05], "turn": 0, "variant": 1 },
-        { "thing": "shop", "at": [0, 0], "turn": 0, "kind": "bakery-shelves", "outline": { "x": -4.3, "y": 2.8, "w": 2.2, "d": 0.45 } },
-        { "thing": "shop", "at": [0, 0], "turn": 0, "kind": "bakery-shelves", "outline": { "x": -0.7, "y": 2.8, "w": 2.2, "d": 0.45 } },
-        { "thing": "counter", "at": [-1.8, -0.8], "turn": 0 },
-        { "thing": "till", "at": [-0.1, -0.8], "turn": 0.15, "up": 1.06 },
-        { "thing": "shop", "at": [0, 0], "turn": 0, "up": 1.06, "kind": "bakery-counter", "outline": { "x": -3.85, "y": -1.05, "w": 3.8, "d": 0.42 } },
-        { "thing": "ceiling-lamp", "at": [-4.1, 0.4], "turn": 0, "up": 2.5 },
-        { "thing": "ceiling-lamp", "at": [-1.3, 0.4], "turn": 0, "up": 2.5 },
-        { "thing": "table", "at": [3.6, 1.2], "turn": 0 },
-        { "thing": "stool", "at": [2.7, 1.2], "turn": 0 },
-        { "thing": "stool", "at": [4.5, 1.2], "turn": 0 }
+        {
+          "thing": "shelves",
+          "at": [
+            -3.2,
+            3.05
+          ],
+          "turn": 0,
+          "variant": 0
+        },
+        {
+          "thing": "shelves",
+          "at": [
+            0.4,
+            3.05
+          ],
+          "turn": 0,
+          "variant": 1
+        },
+        {
+          "thing": "shop",
+          "at": [
+            0,
+            0
+          ],
+          "turn": 0,
+          "kind": "bakery-shelves",
+          "outline": {
+            "x": -4.3,
+            "y": 2.8,
+            "w": 2.2,
+            "d": 0.45
+          }
+        },
+        {
+          "thing": "shop",
+          "at": [
+            0,
+            0
+          ],
+          "turn": 0,
+          "kind": "bakery-shelves",
+          "outline": {
+            "x": -0.7,
+            "y": 2.8,
+            "w": 2.2,
+            "d": 0.45
+          }
+        },
+        {
+          "thing": "counter",
+          "at": [
+            -1.8,
+            -0.8
+          ],
+          "turn": 0
+        },
+        {
+          "thing": "till",
+          "at": [
+            -0.1,
+            -0.8
+          ],
+          "turn": 0.15,
+          "up": 1.06
+        },
+        {
+          "thing": "shop",
+          "at": [
+            0,
+            0
+          ],
+          "turn": 0,
+          "up": 1.06,
+          "kind": "bakery-counter",
+          "outline": {
+            "x": -3.85,
+            "y": -1.05,
+            "w": 3.8,
+            "d": 0.42
+          }
+        },
+        {
+          "thing": "ceiling-lamp",
+          "at": [
+            -4.1,
+            0.4
+          ],
+          "turn": 0,
+          "up": 2.5
+        },
+        {
+          "thing": "ceiling-lamp",
+          "at": [
+            -1.3,
+            0.4
+          ],
+          "turn": 0,
+          "up": 2.5
+        },
+        {
+          "thing": "table",
+          "at": [
+            3.6,
+            1.2
+          ],
+          "turn": 0
+        },
+        {
+          "thing": "stool",
+          "at": [
+            2.7,
+            1.2
+          ],
+          "turn": 0
+        },
+        {
+          "thing": "stool",
+          "at": [
+            4.5,
+            1.2
+          ],
+          "turn": 0
+        }
       ]
     },
     {
       "thing": "hut",
-      "at": [4.3, -0.8],
+      "at": [
+        4.3,
+        -0.8
+      ],
       "turn": 0,
       "parts": [
-        { "thing": "shop", "at": [0, 0], "turn": 0, "up": 1.04, "kind": "market", "outline": { "x": -1.3, "y": -1.05, "w": 2.6, "d": 0.55 } },
-        { "thing": "lantern", "at": [1.48, -1.1], "turn": 0, "up": 2.02 }
+        {
+          "thing": "shop",
+          "at": [
+            0,
+            0
+          ],
+          "turn": 0,
+          "up": 1.09,
+          "kind": "market",
+          "outline": {
+            "x": -1.35,
+            "y": -1.05,
+            "w": 2.7,
+            "d": 0.55
+          }
+        },
+        {
+          "thing": "shop",
+          "at": [
+            0,
+            0
+          ],
+          "turn": 0,
+          "up": 1.13,
+          "kind": "market",
+          "outline": {
+            "x": -1.5,
+            "y": 0.55,
+            "w": 3.0,
+            "d": 0.55
+          }
+        },
+        {
+          "thing": "shop",
+          "at": [
+            0,
+            0
+          ],
+          "turn": 0,
+          "up": 1.65,
+          "kind": "market",
+          "outline": {
+            "x": -1.5,
+            "y": 0.55,
+            "w": 3.0,
+            "d": 0.55
+          }
+        },
+        {
+          "thing": "lantern",
+          "at": [
+            1.48,
+            -1.1
+          ],
+          "turn": 0,
+          "up": 2.02
+        }
       ]
     },
-    { "thing": "chalkboard", "at": [1.7, -2.5], "turn": 0.35 },
-    { "thing": "seating", "at": [-9.6, 0.6], "turn": 0 },
-    { "thing": "bench", "at": [-1, 0.5], "turn": 0 },
-    { "thing": "lamp", "at": [7.8, -5.8], "turn": 0 },
-    { "thing": "hydrant", "at": [8.4, -6.5], "turn": 0 },
-    { "thing": "bin", "at": [7, -6.3], "turn": 0.4 },
-    { "thing": "planter-a", "at": [-10.6, 0.9], "turn": 0 },
-    { "thing": "planter-b", "at": [-9, 0.9], "turn": 0 },
-    { "thing": "planter-c", "at": [8.2, -2.2], "turn": 0 },
-    { "thing": "plant", "at": [-2, 1], "turn": 0 },
-    { "thing": "crate-a", "at": [2.5, -2.7], "turn": 0.2 },
-    { "thing": "crate-b", "at": [6.1, -2.5], "turn": -0.2 },
-    { "thing": "barrel", "at": [6.6, 0.4], "turn": 0 },
-    { "thing": "coffee-cart", "at": [7.1, -1.8], "turn": -0.2 },
-    { "thing": "sign", "at": [8.5, -4.8], "turn": 0 },
-    { "thing": "flagpole", "at": [1, 1.2], "turn": 0 }
+    {
+      "thing": "chalkboard",
+      "at": [
+        1.7,
+        -2.5
+      ],
+      "turn": 0.35
+    },
+    {
+      "thing": "bench",
+      "at": [
+        -9.6,
+        0.6
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "bench",
+      "at": [
+        -1,
+        0.5
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "lamp",
+      "at": [
+        7.8,
+        -5.8
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "hydrant",
+      "at": [
+        8.4,
+        -6.5
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "bin",
+      "at": [
+        7,
+        -6.3
+      ],
+      "turn": 0.4
+    },
+    {
+      "thing": "planter-a",
+      "at": [
+        -10.6,
+        0.9
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "planter-b",
+      "at": [
+        -9,
+        0.9
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "planter-c",
+      "at": [
+        8.2,
+        -2.2
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "plant",
+      "at": [
+        -2,
+        1
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "crate-a",
+      "at": [
+        2.5,
+        -2.7
+      ],
+      "turn": 0.2
+    },
+    {
+      "thing": "crate-b",
+      "at": [
+        6.1,
+        -2.5
+      ],
+      "turn": -0.2
+    },
+    {
+      "thing": "barrel",
+      "at": [
+        6.6,
+        0.4
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "coffee-cart",
+      "at": [
+        7.1,
+        -1.8
+      ],
+      "turn": -0.2
+    },
+    {
+      "thing": "sign",
+      "at": [
+        8.5,
+        -4.8
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "flagpole",
+      "at": [
+        1,
+        1.2
+      ],
+      "turn": 0
+    }
   ],
   "old": [
-    { "thing": "ground", "at": [0, 0], "turn": 0 },
-    { "thing": "house", "at": [-5.5, 6], "turn": 0 },
-    { "thing": "table_shade", "at": [4.3, -0.8], "turn": 0 },
-    { "thing": "books", "at": [5.7, 0.4], "turn": -0.5 },
-    { "thing": "board", "at": [1.7, -2.5], "turn": 0.35 },
-    { "thing": "bench", "at": [-9.6, 0.6], "turn": 0 },
-    { "thing": "bench", "at": [-1, 0.5], "turn": 0 },
-    { "thing": "lamp_cobra", "at": [7.8, -5.8], "turn": 0 },
-    { "thing": "hydrant", "at": [8.4, -6.5], "turn": 0 },
-    { "thing": "bin", "at": [7, -6.3], "turn": 0.4 },
-    { "thing": "planter", "at": [-10.6, 0.9], "turn": 0 },
-    { "thing": "planter", "at": [-9, 0.9], "turn": 0 },
-    { "thing": "planter_way", "at": [8.2, -2.2], "turn": 0 },
-    { "thing": "planter", "at": [-2, 1], "turn": 0 },
-    { "thing": "patio", "at": [2.5, -2.7], "turn": 0.2 },
-    { "thing": "cups", "at": [6.1, -2.5], "turn": -0.2 },
-    { "thing": "container", "at": [6.6, 0.4], "turn": 0 },
-    { "thing": "table_long", "at": [7.1, -1.8], "turn": -0.2 },
-    { "thing": "street_post", "at": [8.5, -4.8], "turn": 0 },
-    { "thing": "blade_high", "at": [8.5, -4.8], "turn": 0 },
-    { "thing": "flag", "at": [1, 1.2], "turn": 0 }
+    {
+      "thing": "ground",
+      "at": [
+        0,
+        0
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "house",
+      "at": [
+        -5.5,
+        6
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "hut",
+      "at": [
+        4.3,
+        -0.8
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "post",
+      "at": [
+        1.7,
+        -2.5
+      ],
+      "turn": 0.35
+    },
+    {
+      "thing": "bench",
+      "at": [
+        -9.6,
+        0.6
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "bench",
+      "at": [
+        -1,
+        0.5
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "lamp_cobra",
+      "at": [
+        7.8,
+        -5.8
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "hydrant",
+      "at": [
+        8.4,
+        -6.5
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "bin",
+      "at": [
+        7,
+        -6.3
+      ],
+      "turn": 0.4
+    },
+    {
+      "thing": "planter",
+      "at": [
+        -10.6,
+        0.9
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "planter",
+      "at": [
+        -9,
+        0.9
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "planter_way",
+      "at": [
+        8.2,
+        -2.2
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "planter",
+      "at": [
+        -2,
+        1
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "street_post",
+      "at": [
+        8.5,
+        -4.8
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "blade_high",
+      "at": [
+        8.5,
+        -4.8
+      ],
+      "turn": 0
+    },
+    {
+      "thing": "flag",
+      "at": [
+        1,
+        1.2
+      ],
+      "turn": 0
+    }
   ]
 }

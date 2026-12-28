@@ -14,6 +14,7 @@ import {
   kit,
   loadCatalogue,
   type Row,
+  settle,
 } from "./corner-build.ts";
 
 type Walk = Pick<ReturnType<typeof player>, "put" | "turn">;
@@ -72,6 +73,7 @@ const fill = async (built: Built) => {
     root.position.set(cfg.origin[0] + dx, cfg.field.level, -(cfg.origin[1] + dy));
     built.scene.add(root);
     for (const place of row === "new" ? cfg.placements : cfg.old) await applyPlace(built, tools, root, place, row);
+    await settle(built, tools, root);
   }
   return rows;
 };
@@ -111,7 +113,7 @@ export const corner = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<
     game: "none",
     ride: "walk",
     ...(ask.has("hour") ? {} : { hour: 13 }),
-    ...(ask.has("month") ? {} : { month: 7 }),
+    ...(ask.has("month") ? {} : { month: 10 }),
   });
   const { x: fx, y: fy, width, height } = cfg.field,
     within = (x: number, y: number) => Math.abs(x - fx) <= width / 2 && Math.abs(y - fy) <= height / 2;
@@ -144,6 +146,7 @@ export const corner = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<
         flags: [],
         seed,
         scene,
+        pending: [],
       };
       const rows = await fill(built);
       let current: Row = "new";

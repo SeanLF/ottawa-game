@@ -4,6 +4,7 @@ import type { furniture } from "../furniture";
 import data from "./corner.json" with { type: "json" };
 import { type Placement, shop } from "./corner-shop.ts";
 import { counter, flagpole, house, hut, sign } from "./corner-buildings.ts";
+import { oldBuilders } from "./corner-old.ts";
 
 export type Furniture = Awaited<ReturnType<typeof furniture>>;
 export type Row = "new" | "old";
@@ -31,7 +32,8 @@ export interface Config {
 }
 
 export interface Catalogue {
-  rows: Map<string, { id: string; size: [number, number, number] }>;
+  rows: Map<string, { id: string; size: [number, number, number]; replaces?: string }>;
+  replacements: Map<string, string>;
   loader: {
     loadAsync: (url: string) => Promise<{ scene: THREE.Group }>;
   };
@@ -47,6 +49,7 @@ export interface Built {
   flags: Floating[];
   seed: number;
   scene: THREE.Scene;
+  pending: { id: string; group: THREE.Group }[];
 }
 
 export interface Floating {
@@ -209,13 +212,14 @@ export const loadCatalogue = async (): Promise<Catalogue | null> => {
   try {
     const response = await fetch("/models/catalogue/catalogue.json", { cache: "no-cache" });
     if (!response.ok) return null;
-    const rows = (await response.json()) as { id: string; size: [number, number, number] }[],
+    const rows = (await response.json()) as { id: string; size: [number, number, number]; replaces?: string }[],
       [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
         import("three/addons/loaders/GLTFLoader.js"),
         import("three/addons/libs/meshopt_decoder.module.js"),
       ]);
     return {
       rows: new Map(rows.map((row) => [row.id, row])),
+      replacements: new Map(rows.flatMap((row) => (row.replaces ? [[row.replaces, row.id] as const] : []))),
       loader: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     };
   } catch {
@@ -224,15 +228,23 @@ export const loadCatalogue = async (): Promise<Catalogue | null> => {
 };
 
 const models = new Map<string, Promise<THREE.Group>>();
+const modelId = (built: Built, id: string): string => built.catalogue?.replacements.get(id) ?? id;
+
+const template = (built: Built, id: string): Promise<THREE.Group> | null => {
+  const catalogue = built.catalogue,
+    real = modelId(built, id);
+  if (!catalogue?.rows.has(real)) return null;
+  let loading = models.get(real);
+  if (!loading) {
+    loading = catalogue.loader.loadAsync(`/models/catalogue/${real}.glb`).then(({ scene }) => scene);
+    models.set(real, loading);
+  }
+  return loading;
+};
 
 const model = async (built: Built, tools: ReturnType<typeof kit>, id: string): Promise<THREE.Group> => {
-  const catalogue = built.catalogue;
-  if (!catalogue?.rows.has(id)) return fallback(built, tools, id);
-  let loading = models.get(id);
-  if (!loading) {
-    loading = catalogue.loader.loadAsync(`/models/catalogue/${id}.glb`).then(({ scene }) => scene);
-    models.set(id, loading);
-  }
+  const loading = template(built, id);
+  if (!loading) return fallback(built, tools, id);
   try {
     const group = (await loading).clone(true);
     group.traverse((object) => {
@@ -245,6 +257,47 @@ const model = async (built: Built, tools: ReturnType<typeof kit>, id: string): P
     return group;
   } catch {
     return fallback(built, tools, id);
+  }
+};
+
+const settle = async (built: Built, tools: ReturnType<typeof kit>, root: THREE.Group): Promise<void> => {
+  const own = built.pending;
+  built.pending = [];
+  if (!own.length) return;
+  root.updateMatrixWorld(true);
+  const groups = Map.groupBy(own, (item) => modelId(built, item.id));
+  for (const [real, list] of groups) {
+    if (list.length === 1) {
+      list[0].group.add(await model(built, tools, list[0].id));
+      continue;
+    }
+    const loading = template(built, list[0].id);
+    if (!loading) {
+      for (const item of list) item.group.add(fallback(built, tools, item.id));
+      continue;
+    }
+    const scene = (await loading).clone(true),
+      inverse = root.matrixWorld.clone().invert(),
+      meshes: { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[]; matrix: THREE.Matrix4 }[] =
+        [];
+    scene.updateMatrixWorld(true);
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      meshes.push({ geometry: mesh.geometry, material: mesh.material, matrix: mesh.matrixWorld.clone() });
+    });
+    for (const { geometry, material, matrix } of meshes) {
+      const instanced = new THREE.InstancedMesh(geometry, material, list.length);
+      instanced.castShadow = true;
+      instanced.receiveShadow = true;
+      instanced.name = real;
+      list.forEach((item, k) => {
+        const placed = inverse.clone().multiply(item.group.matrixWorld).multiply(matrix);
+        instanced.setMatrixAt(k, placed);
+      });
+      instanced.instanceMatrix.needsUpdate = true;
+      root.add(instanced);
+    }
   }
 };
 
@@ -298,6 +351,37 @@ const stockFor = async (built: Built, tools: ReturnType<typeof kit>, id: string)
   return fallback(built, tools, id);
 };
 
+const addPart = async (
+  built: Built,
+  tools: ReturnType<typeof kit>,
+  parent: THREE.Group,
+  place: Placement,
+  row: Row,
+): Promise<void> => {
+  if (place.thing === "shop") {
+    const generated = shop(place.kind ?? "", place.outline ?? { x: 0, y: 0, w: 0, d: 0 }, built.seed);
+    for (const child of generated) await applyPlace(built, tools, parent, child, row);
+    return;
+  }
+  if (row === "old" && oldBuilders[place.thing]) {
+    parent.add(oldBuilders[place.thing]());
+    return;
+  }
+  if (place.thing in ownBuilders) {
+    parent.add(await ownBuilders[place.thing](built, tools, place));
+    return;
+  }
+  if (row === "old") {
+    parent.add(await stockFor(built, tools, place.thing));
+    return;
+  }
+  if (built.catalogue?.rows.has(modelId(built, place.thing))) {
+    built.pending.push({ id: place.thing, group: parent });
+    return;
+  }
+  parent.add(await model(built, tools, place.thing));
+};
+
 export const applyPlace = async (
   built: Built,
   tools: ReturnType<typeof kit>,
@@ -309,22 +393,14 @@ export const applyPlace = async (
   group.position.set(place.at[0], place.up ?? 0, -place.at[1]);
   group.rotation.y = place.turn ?? 0;
   parent.add(group);
-  if (place.thing === "shop") {
-    const generated = shop(place.kind ?? "", place.outline ?? { x: 0, y: 0, w: 0, d: 0 }, built.seed);
-    for (const child of generated) await applyPlace(built, tools, group, child, row);
-  } else if (place.thing in ownBuilders) {
-    const object = await ownBuilders[place.thing](built, tools, place);
-    group.add(object);
-  } else if (row === "old") {
-    group.add(await stockFor(built, tools, place.thing));
-  } else {
-    group.add(await model(built, tools, place.thing));
-  }
+  await addPart(built, tools, group, place, row);
   if (place.thing === "lamp") tools.lamp(group, 0, 3.9, 0, 0xffd39a, 22, 0);
   if (place.thing === "lantern") tools.lamp(group, 0, 0.15, 0, 0xffa94d, 14, 0);
   for (const child of place.parts ?? []) await applyPlace(built, tools, group, child, row);
   return group;
 };
+
+export { settle };
 
 export const countOf = (root: THREE.Object3D) => {
   let triangles = 0,

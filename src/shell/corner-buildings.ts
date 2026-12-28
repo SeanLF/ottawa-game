@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
-import atlas from "../embassies/atlas.json" with { type: "json" };
 import type { Built } from "./corner-build.ts";
 import type { kit } from "./corner-build.ts";
 
@@ -47,27 +46,27 @@ export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group 
     const jamb = box(0.09, x === -5.4 || x === 1 ? 1.94 : 1.84, 0.3, "wood-painted", x, 1.8, 3.92, 0.025);
     add(jamb);
   }
-  const glass = box(6.35, 1.84, 0.025, "glass", -2.2, 1.8, 3.74, 0);
+  const glass = box(6.35, 1.84, 0.025, "glass", -2.2, 1.8, 3.85, 0);
   glass.castShadow = false;
   add(glass);
   add(box(0.11, 2.5, 0.32, "wood-painted", 1.5, 1.25, 3.86, 0.025));
   add(box(0.11, 2.5, 0.32, "wood-painted", 2.9, 1.25, 3.86, 0.025));
   add(box(1.5, 0.12, 0.32, "wood-painted", 2.2, 2.47, 3.86, 0.025));
   add(box(1.28, 2.36, 0.09, "wood-painted", 2.2, 1.18, 3.76, 0.02));
-  const doorGlass = box(0.92, 1.2, 0.025, "glass", 2.2, 1.62, 3.68, 0);
+  const doorGlass = box(0.92, 1.2, 0.025, "glass", 2.2, 1.62, 3.85, 0);
   doorGlass.castShadow = false;
   add(doorGlass);
   add(box(0.05, 0.2, 0.06, "metal-dark", 2.68, 1.15, 3.68, 0.01));
   add(box(1.44, 0.09, 0.34, "limestone", 2.2, 0.045, 3.9, 0.02));
   for (const x of [-3.8, 0, 3.8]) {
-    add(box(1.82, 0.13, 0.5, "limestone", x, 3.95, 4.02, 0.035));
-    add(box(1.82, 0.15, 0.4, "limestone", x, 5.78, 4.02, 0.035));
+    add(box(1.72, 0.13, 0.48, "limestone", x, 3.95, 4.02, 0.035));
+    add(box(1.72, 0.15, 0.4, "limestone", x, 5.78, 4.02, 0.035));
     add(box(1.5, 0.08, 0.3, "wood-painted", x, 4.02, 3.9, 0.02));
     add(box(1.5, 0.08, 0.3, "wood-painted", x, 5.68, 3.9, 0.02));
     for (const side of [-0.73, 0.73]) add(box(0.08, 1.7, 0.3, "wood-painted", x + side, 4.85, 3.9, 0.02));
     add(box(0.05, 1.66, 0.2, "wood-painted", x, 4.85, 3.84, 0.015));
     add(box(1.42, 0.05, 0.2, "wood-painted", x, 4.85, 3.84, 0.015));
-    const pane = box(1.44, 1.62, 0.025, "glass", x, 4.85, 3.76, 0);
+    const pane = box(1.44, 1.62, 0.025, "glass", x, 4.85, 3.85, 0);
     pane.castShadow = false;
     add(pane);
   }
@@ -89,9 +88,65 @@ export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group 
   return group;
 };
 
+const awning = (): THREE.Mesh => {
+  const awningTexture = new THREE.CanvasTexture(
+    (() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 64;
+      const ink = canvas.getContext("2d")!;
+      for (let i = 0; i < 8; i += 1) {
+        ink.fillStyle = i % 2 === 0 ? "#99332d" : "#f2f0e8";
+        ink.fillRect(i * 64, 0, 64, 64);
+      }
+      return canvas;
+    })(),
+  );
+  awningTexture.colorSpace = THREE.SRGBColorSpace;
+  awningTexture.wrapS = THREE.RepeatWrapping;
+  awningTexture.repeat.set(2, 1);
+  const awningGeometry = new THREE.BufferGeometry();
+  const awningWidth = 3.5,
+    across = 64,
+    along = 6,
+    scallops = 12,
+    positions: number[] = [],
+    uvs: number[] = [],
+    indices: number[] = [];
+  for (let j = 0; j <= along; j += 1) {
+    const v = j / along;
+    for (let i = 0; i <= across; i += 1) {
+      const t = i / across,
+        x = -awningWidth / 2 + awningWidth * t,
+        scallop = v === 1 ? Math.abs(Math.sin(t * Math.PI * scallops)) * 0.14 : 0,
+        y = 2.62 + (2.12 - 2.62) * v - scallop * v,
+        z = -1.18 + (0.55 + 1.18) * v;
+      positions.push(x, y, z);
+      uvs.push(t, 1 - v);
+      if (i < across && j < along) {
+        const a = j * (across + 1) + i,
+          b = a + across + 1;
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    }
+  }
+  awningGeometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  awningGeometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  awningGeometry.setIndex(indices);
+  awningGeometry.computeVertexNormals();
+  const awning = new THREE.Mesh(
+    awningGeometry,
+    new THREE.MeshStandardMaterial({ map: awningTexture, roughness: 0.92, side: THREE.DoubleSide }),
+  );
+  awning.castShadow = true;
+  awning.receiveShadow = true;
+  awning.name = "awning";
+  return awning;
+};
+
 export const hut = (built: Built, tools: ReturnType<typeof kit>): THREE.Group => {
   const group = new THREE.Group(),
-    { box, flat, material, lamp } = tools,
+    { box, flat, lamp } = tools,
     add = (...meshes: THREE.Object3D[]) => {
       group.add(...meshes);
     };
@@ -108,34 +163,7 @@ export const hut = (built: Built, tools: ReturnType<typeof kit>): THREE.Group =>
   add(box(3.12, 0.82, 0.56, "wood-planks", 0, 0.5, 0.78, 0.035));
   add(box(3.28, 0.1, 0.72, "wood-planks", 0, 0.98, 0.78, 0.035));
   for (const x of [-1.5, -0.75, 0, 0.75, 1.5]) add(box(0.06, 0.78, 0.55, "wood-planks", x, 0.5, 0.78, 0.015));
-  const awningGeometry = new THREE.BufferGeometry();
-  const awningWidth = 3.5,
-    segments = 8,
-    positions: number[] = [],
-    uvs: number[] = [],
-    indices: number[] = [];
-  for (let i = 0; i <= segments; i += 1) {
-    const t = i / segments,
-      x = -awningWidth / 2 + awningWidth * t,
-      scallop = Math.sin(t * Math.PI * 4) * 0.025;
-    positions.push(x, 2.62 + scallop, -1.18, x, 2.15 - scallop * 0.5, 0.55);
-    uvs.push(t, 0, t, 1);
-    if (i < segments) {
-      const a = i * 2;
-      indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-  }
-  awningGeometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  awningGeometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  awningGeometry.setIndex(indices);
-  awningGeometry.computeVertexNormals();
-  const awning = new THREE.Mesh(awningGeometry, material("cloth"));
-  awning.castShadow = true;
-  awning.receiveShadow = true;
-  awning.name = "awning";
-  add(awning);
-  add(box(3.56, 0.16, 0.08, "cloth", 0, 2.13, 0.58, 0.03));
-  for (let i = 0; i < 3; i += 1) add(box(0.02, 0.12, 2.0, "white", -1.1 + i * 1.1, 2.42, -0.3, 0.008));
+  add(awning());
   add(box(0.28, 0.12, 0.28, "metal-dark", 1.48, 2.1, 1.02, 0.05));
   add(box(0.16, 0.22, 0.16, "lamp", 1.48, 2.02, 1.02, 0.05));
   lamp(group, 1.48, 1.95, 1.02, 0xffb45e, 18, 0);
@@ -197,19 +225,18 @@ export const sign = (tools: ReturnType<typeof kit>, text: string): THREE.Group =
   return group;
 };
 
-export const flagTexture = async (built: Built): Promise<THREE.Texture | null> => {
+export const flagTexture = async (): Promise<THREE.Texture | null> => {
   try {
-    const texture = await new THREE.TextureLoader().loadAsync("/embassy-flags.webp");
+    const image = new Image();
+    image.src = "/embassy-flags.webp";
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 512;
+    const ink = canvas.getContext("2d")!;
+    ink.drawImage(image, 256, 384, 128, 96, 0, 0, 1024, 512);
+    const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    const cell = atlas.cell,
-      index = Math.max(0, atlas.countries.indexOf("ca")),
-      left = (index % cell.across) * cell.wide,
-      top = Math.floor(index / cell.across) * cell.high;
-    texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
-    texture.repeat.set(cell.wide / atlas.width, cell.high / atlas.height);
-    texture.offset.set(left / atlas.width, 1 - (top + cell.high) / atlas.height);
-    texture.needsUpdate = true;
-    built.tiles.set("flag", 1);
     return texture;
   } catch {
     return null;
@@ -219,13 +246,13 @@ export const flagTexture = async (built: Built): Promise<THREE.Texture | null> =
 export const flagpole = async (built: Built, tools: ReturnType<typeof kit>): Promise<THREE.Group> => {
   const group = new THREE.Group(),
     { tube, material } = tools,
-    width = 1.8,
-    height = 1.35;
+    width = 1.6,
+    height = 0.8;
   group.add(tube(0.06, 7, "white", 0, 0, 0));
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), material("metal-dark"));
   cap.position.set(0, 7.05, 0);
   group.add(cap);
-  const map = await flagTexture(built),
+  const map = await flagTexture(),
     geometry = new THREE.PlaneGeometry(width, height, 18, 9).translate(width / 2, 0, 0),
     flagMaterial = new THREE.MeshStandardMaterial({
       map: map ?? undefined,
@@ -234,7 +261,7 @@ export const flagpole = async (built: Built, tools: ReturnType<typeof kit>): Pro
       roughness: 0.88,
     }),
     mesh = new THREE.Mesh(geometry, flagMaterial);
-  mesh.position.set(0.06, 6.16, 0);
+  mesh.position.set(0.06, 6.3, 0);
   mesh.castShadow = true;
   mesh.name = "canada flag";
   group.add(mesh);

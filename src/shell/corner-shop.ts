@@ -32,19 +32,16 @@ const SETS: Record<string, readonly string[]> = {
   "bakery-counter": ["board", "bowl", "croissant", "carrot-cake", "chocolate-cake", "jar", "kettle", "basket"],
   market: [
     "apple",
-    "pear",
     "lemon",
     "bananas",
+    "carrot-cake",
+    "chocolate-cake",
     "crate-a",
     "crate-b",
     "basket",
+    "pear",
     "jar",
-    "carrot-cake",
     "croissant",
-    "board",
-    "bowl",
-    "kettle",
-    "barrel",
   ],
 };
 
@@ -78,7 +75,7 @@ export const shop = (kind: string, outline: Outline, seed: number): Placement[] 
     levels = LEVELS[kind];
   if (!goods || !levels || outline.w <= 0 || outline.d <= 0) return [];
   const random = chance(seedOf(kind, seed)),
-    cols = Math.max(1, Math.floor(outline.w / 0.62)),
+    cols = Math.max(1, Math.floor(outline.w / 0.44)),
     cell = outline.w / cols,
     bag = [...goods],
     out: Placement[] = [];
