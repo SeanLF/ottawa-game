@@ -36,7 +36,7 @@ type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const FADE = 0.28,
-  sun = uniform(new THREE.Vector3().copy(sunWay));
+  sun = uniform(sunWay);
 const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
   const o = ivec2(bone.add(0.5).floor().toInt().mul(3), line.add(0.5).floor().toInt()),
     at = (k: number) => bones(o.add(ivec2(k, 0)) as unknown as Node<"ivec2">).dot(v);
