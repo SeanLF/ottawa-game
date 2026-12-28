@@ -72,7 +72,6 @@ const BODY = 1.6,
   HEARS = 1.9,
   NOWHERE: readonly Post[] = [];
 const NEAR = 60,
-  SHADE = 170,
   HALF = 1,
   DOORS = 1.3,
   AGAIN = 0.61803,
@@ -244,7 +243,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
   const gives = (slot: number): -1 => {
     if (slot >= 0) {
       yard.cars.setVisibleAt(slot, false);
-      yard.shade.setVisibleAt(slot, false);
       yard.slots.push(slot);
     }
     return -1;
@@ -464,10 +462,6 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     place.makeBasis(left, up, ahead).setPosition(b.x, b.z + 0.02, -b.y);
     t.roll += b.v * dt;
     yard.cars.setGeometryIdAt(t.slot, yard.shapeAt[shape]).setMatrixAt(t.slot, place).setVisibleAt(t.slot, true);
-    yard.shade
-      .setGeometryIdAt(t.slot, yard.shadeAt[kind * 2 + 1])
-      .setMatrixAt(t.slot, place)
-      .setVisibleAt(t.slot, far < SHADE && uni.uNight.value < 0.8);
     yard.cars.setColorAt(t.slot, tint.set(t.paint, t.roll, 0, 0) as unknown as THREE.Color);
     if (t.pair) draws(t, t.pair, far + me.lift * 0.6, dt);
     if (far + me.lift < rules.people) aboard(t, kind === first.electric);
@@ -553,7 +547,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     clock = now;
     frame += 1;
     rides.length = 0;
-    yard.cars.visible = yard.shade.visible = on;
+    yard.cars.visible = on;
     if (!on || jumped || (his && !his.t.moved)) drops();
     if (!on) {
       for (const t of all) if (t.trip || t.own) rests(t);

@@ -74,7 +74,7 @@ const crew = async (scene: THREE.Scene) => {
         if (!v?.drawn) throw new Error(`no ${id}`);
         return { ...v, drawn: v.drawn };
       });
-  const [{ cars, shade, shapeAt, shadeAt }, drives, town] = await Promise.all([
+  const [{ cars, shapeAt }, drives, town] = await Promise.all([
       garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), all, cartsAt.length, false),
       teams(scene),
       company(scene),
@@ -95,10 +95,9 @@ const crew = async (scene: THREE.Scene) => {
   return (now: number, dt: number, here: boolean): void => {
     if (here !== on) {
       on = here;
-      cars.visible = shade.visible = here;
+      cars.visible = here;
       carts.forEach((_, k) => {
         cars.setVisibleAt(k, here);
-        shade.setVisibleAt(k, here);
       });
     }
     if (!here) return;
@@ -106,12 +105,10 @@ const crew = async (scene: THREE.Scene) => {
     carts.forEach(({ x, y, z, face, kind: dry, place, team }, k) => {
       const kind = footed(dry, uni.uSeason.value.x);
       cars.setGeometryIdAt(k, shapeAt[kind * 2]).setMatrixAt(k, place);
-      shade.setGeometryIdAt(k, shadeAt[kind * 2 + 1]).setMatrixAt(k, place);
       cars.setColorAt(k, tone as unknown as THREE.Color);
       if (Math.hypot(x - me.x, y - me.y) < NEAR)
         drives.show(team, all[kind].drawn, place, 0, face, Math.cos(face), Math.sin(face), z, dt);
     });
-    shade.visible = uni.uNight.value < 0.8;
     hands.forEach(({ x, y, z, face, act, long }, k) => {
       const kind = men[(k * 5 + 2) % men.length],
         go = act === "walk" ? pacing(long, now / 1000, (k * 0.37) % 1) : null,

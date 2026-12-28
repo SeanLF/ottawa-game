@@ -37,7 +37,6 @@ export const blinds = (texts: string[]) => {
   });
   const map = new THREE.CanvasTexture(canvas);
   Object.assign(map, {
-    format: THREE.RedFormat,
     generateMipmaps: true,
     minFilter: THREE.LinearMipmapLinearFilter,
     anisotropy: 4,

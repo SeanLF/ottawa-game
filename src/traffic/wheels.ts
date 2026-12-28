@@ -1,3 +1,24 @@
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  mix,
+  mx_noise_float,
+  mx_worley_noise_vec2,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  step,
+  uniform,
+  batchColor,
+  varying,
+  varyingProperty,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { aboutY, geared } from "./gear.ts";
 import { moves } from "../draw/blocks/moves.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -5,19 +26,16 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { taken } from "../player/taken";
 import { bendy, frontShift, hinge } from "../transit/joint";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { TURN } from "../sky/beacons";
-import { sunWay, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
-import { battered, HARMED, harmUniform } from "../harm/battered";
+import { battered, dented, harmUniform } from "../harm/battered";
 import { cracks, glazed, models, nearest } from "../harm/harm.ts";
 import type { Drawn } from "../old/drawn.ts";
-import { oneCopy } from "../draw/onecopy";
 import type { Machine } from "./plough";
 import frame from "../people/bikes.json";
 import cityKinds from "../transit/kinds.json" with { type: "json" };
-import { livery } from "../transit/coach.glsl";
+import { livery } from "../transit/livery.ts";
 import { busTake } from "../transit/take";
-import { coated } from "../taking/livery.ts";
+import { coated, coatRow } from "../taking/livery.ts";
 import { climate } from "../core/calendar";
 import { world } from "../core/world";
 import { works } from "../street/works";
@@ -36,58 +54,13 @@ export interface Vehicle extends Machine {
 export interface Yard {
   list: Vehicle[];
   cars: THREE.BatchedMesh;
-  shade: THREE.BatchedMesh;
   shapeAt: number[];
-  shadeAt: number[];
   slots: number[];
   harm: ReturnType<typeof battered>;
 }
 const files = new Map<string, string>(
   Object.entries(frame.bikes).flatMap(([id, spec]) => ("file" in spec ? [[`bike-${id}`, spec.file] as const] : [])),
 );
-const axis = (frame.headAngle * Math.PI) / 180,
-  seat = (frame.seatAngle * Math.PI) / 180,
-  f = (n: number) => n.toFixed(5);
-const GEAR = `
-attribute vec4 gear;
-attribute float joint; uniform float uOnJoint;
-vec3 jointed(vec3 p, float bend) { float a = joint * bend, c = cos(a), s = sin(a), z = p.z - ${f(hinge)}; return vec3(p.x * c + z * s, p.y, z * c - p.x * s + ${f(hinge)}); }
-float hingeOf(float stamp) { return mod(stamp, 3.0) - 1.2; }
-vec3 aboutX(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
-vec3 aboutY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s); }
-vec3 aboutHead(vec3 p, float a) { vec3 d = vec3(0.0, ${f(Math.sin(axis))}, ${f(-Math.cos(axis))}); float c = cos(a); return p * c + cross(d, p) * sin(a) + d * dot(d, p) * (1.0 - c); }
-vec3 beltAt(float d, float reach, float r) {
-  float run = 2.0 * reach, arc = 3.14159265 * r; d = mod(d, 2.0 * (run + arc)); if (d < run) return vec3(0.0, d - reach, 0.0);
-  d -= run; if (d < arc) return vec3(r - cos(d / r) * r, reach + sin(d / r) * r, -d / r);
-  d -= arc; if (d < run) return vec3(2.0 * r, reach - d, 3.14159265);
-  d -= run; return vec3(r + cos(d / r) * r, -reach - sin(d / r) * r, 3.14159265 - d / r);
-}
-void snowGear(float code, inout vec3 p, inout vec3 n, vec4 own) {
-  float belt = mod(code, 2.0) > 0.5 ? own.y : own.z, lift = floor(mod(own.w, 2000.0) / 10.0) * 0.01;
-  if (code < 10.5) { vec3 was = beltAt(gear.y, gear.z, gear.w), now = beltAt(gear.y - belt, gear.z, gear.w), pin = vec3(0.0, was.x + 0.01, was.y + gear.x - code); float by = now.z - was.z; p = aboutX(p - pin, by) + vec3(0.0, now.x + 0.01, now.y + gear.x - code); n = aboutX(n, by); }
-  else if (code < 12.5) { vec3 pin = vec3(0.0, gear.yz); p = aboutX(p - pin, belt / gear.w) + pin; n = aboutX(n, belt / gear.w); }
-  else if (code < 13.5) { vec3 pin = vec3(0.0, gear.zw); p = aboutY(aboutX(aboutY(p - pin, -gear.y), own.z), gear.y) + pin; n = aboutY(aboutX(aboutY(n, -gear.y), own.z), gear.y); }
-  else if (code > 17.5) { vec3 pin = vec3(0.0, 0.0, gear.w); p = own.w > 0.02 ? vec3(0.0, 1.0, gear.y) : mix(p, aboutY(p - pin, own.z) + pin, clamp((p.z - gear.y) / (gear.z - gear.y), 0.0, 1.0)); }
-  else if (code > 16.5) { vec3 pin = vec3(0.0, gear.y, gear.w); float fall = gear.z * own.w; p = aboutY(aboutX(p - pin, fall), own.z) + pin; n = aboutY(aboutX(n, fall), own.z); }
-  else if (code > 15.5) { float churn = own.y * 2.4; vec3 pin = vec3(0.0, gear.zw); p = aboutY(aboutX(aboutY(p - pin, -gear.y), churn), gear.y) + pin; n = aboutY(aboutX(aboutY(n, -gear.y), churn), gear.y); }
-  else if (code > 14.5) { float side = floor(own.w / 2000.0) * 0.0314159265; vec3 pin = vec3(0.0, 0.0, gear.w); p = aboutY(p - pin, side) + pin; n = aboutY(n, side); }
-  else { vec3 pin = vec3(0.0, gear.zw); p = aboutX(p - pin, -gear.y * lift) + pin; n = aboutX(n, -gear.y * lift); }
-}
-void loadGear(float code, inout vec3 p, inout vec3 n, float turn) {
-  float all = floor((turn + 2.0) / 4.0), gone = floor(all / 128.0) / 127.0, open = mod(all, 128.0) / 127.0; vec3 pin = vec3(0.0, gear.yz);
-  if (code < 40.5) { if (gone > 0.99) { p = pin; return; } p = mix(p, vec3(p.x, pin.yz + (p.yz - pin.yz) * 0.3), gone); }
-  p = aboutX(p - pin, gear.w * open) + pin; n = aboutX(n, gear.w * open);
-}
-void geared(inout vec3 p, inout vec3 n, vec4 own) {
-  float code = floor(gear.x + 0.5); if (code < 0.5) return; if (code > 39.5) { loadGear(code, p, n, own.z); return; } if (code > 8.5) { snowGear(code, p, n, own); return; }
-  float crank = mod(own.w, 10.0), raise = floor(own.w / 10.0) * 0.01, roll = own.y / max(gear.z, 0.1); vec3 at = gear.yzw;
-  if (code < 2.5) { p = aboutX(p - at, roll); n = aboutX(n, roll); if (code > 1.5) { float turn = own.z - floor((own.z + 2.0) / 4.0) * 4.0; p = aboutY(p, turn); n = aboutY(n, turn); } p += at; }
-  else if (code < 3.5) { p = aboutX(p - at, crank) + at; n = aboutX(n, crank); }
-  else if (code < 5.5) { float s = code < 4.5 ? 1.0 : -1.0; vec3 arm = vec3(0.0, s * ${f(frame.crank)}, 0.0); p += aboutX(arm, crank) - arm; }
-  else if (code < 7.5) { if (code > 6.5) { p = aboutX(p - at, roll) + at; n = aboutX(n, roll); } vec3 pin = at - vec3(0.0, ${f(Math.cos(axis) * frame.rake)}, ${f(Math.sin(axis) * frame.rake)}); p = aboutHead(p - pin, own.z) + pin; n = aboutHead(n, own.z); }
-  else p += vec3(0.0, ${f(Math.sin(seat))}, ${f(-Math.cos(seat))}) * raise;
-}
-vec3 paintOf(float packed) { vec3 c = vec3(floor(packed / 65536.0), floor(mod(packed, 65536.0) / 256.0), mod(packed, 256.0)) / 255.0; return c * c; }`;
 export const packed = (c: THREE.Color): number =>
   [c.r, c.g, c.b].reduce((all, v) => all * 256 + Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255), 0);
 export const drive = (crank: number, raise: number): number =>
@@ -95,97 +68,117 @@ export const drive = (crank: number, raise: number): number =>
 export const laden = (turn: number, open: number, gone: number): number =>
   turn + 4 * (Math.round(open * 127) + 128 * Math.round(gone * 127));
 const busInk = 160 / 255;
-const coats = coated(packed),
-  winterLoad = { value: 0 },
-  snowLoad = { value: new THREE.Color(works.stock.snow) };
-const paintwork = (own: boolean, lit: boolean, table: ReturnType<typeof harmUniform>, steerJoint: boolean) => {
-  const m = own
-    ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05 })
-    : new THREE.ShadowMaterial({
-        color: 0x0b1420,
-        opacity: 0.5,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
-        polygonOffsetUnits: -8,
-        stencilWrite: true,
-        stencilRef: 1,
-        stencilFunc: THREE.NotEqualStencilFunc,
-        stencilZPass: THREE.ReplaceStencilOp,
-      });
-  const onJoint = { value: 0 };
-  m.onBeforeRender = () => {
-    if (own) winterLoad.value = Number(climate(world.get().month).season === "winter");
-    if (steerJoint) onJoint.value = taken.now?.joint ?? 0;
+const snowLoad = new THREE.Color(works.stock.snow);
+const scuffed = (
+  colour: Node<"vec3">,
+  harm: Node<"vec3">,
+  bodyAt: Node<"vec3">,
+  body: Node<"float">,
+  glass: Node<"float">,
+) => {
+  const hurt = harm.x.clamp(0, 1),
+    crack = step(harm.z, -0.5),
+    broken = step(0.5, harm.z),
+    loose = step(0.5, harm.y),
+    cells = mx_worley_noise_vec2(bodyAt.xy.mul(11)),
+    web = smoothstep(0.02, 0.11, cells.y.sub(cells.x)).oneMinus(),
+    grain = (at: Node<"vec2">) => mx_noise_float(at).mul(0.5).add(0.5),
+    shards = step(
+      harm.z.sub(1),
+      grain(vec2(bodyAt.x.add(bodyAt.z).mul(17), 3))
+        .mul(0.12)
+        .add(0.015),
+    ),
+    streak = grain(vec2(bodyAt.y.mul(44).add(grain(bodyAt.xz.mul(6)).mul(2)), bodyAt.x.add(bodyAt.z).mul(2.6))),
+    scrape = smoothstep(0, 0.09, streak.sub(1).add(hurt.mul(0.55))).mul(body),
+    dent = mix(colour.mul(hurt.mul(mix(float(0.5), float(0.25), body)).oneMinus()), vec3(0.27, 0.28, 0.29), scrape),
+    glassHurt = mix(mix(dent, vec3(0.028), loose), mix(colour, vec3(0.6, 0.64, 0.65), web.mul(0.7).add(0.14)), crack),
+    roughHurt = mix(mix(scrape.max(hurt.mul(0.4)), float(1), loose), float(0.45), crack);
+  return {
+    pixel: mix(glassHurt, mix(vec3(0.012), vec3(0.46, 0.53, 0.52), shards), broken),
+    rough: mix(
+      mix(mix(float(0.7), float(0.3), body), float(0.06), glass),
+      float(0.85),
+      mix(roughHurt, mix(float(1), float(0.2), shards), broken),
+    ),
   };
-  m.customProgramCacheKey = () => `ride${own}${lit}${steerJoint}`;
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, {
-      uSeason: uni.uSeason,
-      uNight: uni.uNight,
-      uT: uni.uT,
-      uSun: { value: sunWay },
-      uHarm: table,
-      uWinterLoad: winterLoad,
-      uSnowLoad: snowLoad,
-      uOnJoint: onJoint,
-      ...coats.uniforms,
-    });
-    if (own) {
-      s.vertexShader = s.vertexShader
-        .replace(
-          "#include <common>",
-          `#include <common>\nvarying float vBrake; varying vec3 vRideAt; varying float vBendy; ${coats.vertexHead}`,
-        )
-        .replace("void main() {", `${GEAR}${HARMED.vertex}\nvoid main() {`)
-        .replace(
-          "#include <color_vertex>",
-          `vColor = color; vRideAt = position; vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); bool worn = mine.x < 0.0; if (worn) mine.x = -1.0 - mine.x; vBendy = step(0.001, abs(joint)); if (abs(color.a - 0.5) < 0.1) vColor.rgb *= paintOf(mine.x); vBrake = ${lit ? "mod(mine.w, 10.0) > 1.5 ? -1.0 : min(mod(mine.w, 10.0), 1.0)" : "min(mine.w, 1.0)"}; vec3 placed = position, upward = normal; geared(placed, upward, mine); if (vBendy > 0.5 && joint > 0.0) { float bend = ${steerJoint ? "uOnJoint" : "hingeOf(mine.w)"}; placed = jointed(placed, bend); upward = aboutY(upward, joint * bend); } ${steerJoint ? "" : "if (vBendy > 0.5) vBrake = -1.0;"} ${coats.vertex} vHarm = vec4(0.0); vBody = vec3(0.0); if (worn) harmed(int(getIndirectIndex(gl_DrawID)), placed);`,
-        )
-        .replace("#include <beginnormal_vertex>", "vec3 objectNormal = upward;")
-        .replace("#include <begin_vertex>", "vec3 transformed = placed;");
-      s.fragmentShader = s.fragmentShader
-        .replace(
-          "#include <common>",
-          `#include <common>\nvarying float vBrake; varying vec3 vRideAt; varying float vBendy; ${livery} uniform float uWinterLoad; uniform vec3 uSnowLoad; ${coats.fragmentHead}${HARMED.fragment}`,
-        )
-        .replace(
-          "#include <color_fragment>",
-          `diffuseColor.rgb *= vColor.rgb; float kind = vColor.a, hurt = 0.0; if (abs(kind - ${f(busInk)}) < 0.001) diffuseColor.rgb = livery(vRideAt, mix(vec2(${f(busTake.coach.front)}, ${f(busTake.coach.long)}), vec2(${f(bendy.front)}, ${f(bendy.long)}), vBendy)); if (abs(kind - ${f(works.stock.tag / 255)}) < 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, uSnowLoad * (0.92 + 0.2 * vColor.r), uWinterLoad); ploughed = 0.72; ${coats.fragment} if (vHarm.w > 0.5) hurt = harmed(kind, diffuseColor.rgb);`,
-        )
-        .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${HARMED.normal}`)
-        .replace(
-          "#include <roughnessmap_fragment>",
-          "float roughnessFactor = abs(kind - 0.25) < 0.1 ? 0.06 : abs(kind - 0.5) < 0.1 ? 0.3 : 0.7; roughnessFactor = mix(roughnessFactor, 0.85, hurt);",
-        )
-        .replace(
-          "#include <emissivemap_fragment>",
-          "if (vHarm.x > 0.4 || vBrake < -0.5) {} else if (kind > 0.95) totalEmissiveRadiance += vec3(1.0, 0.03, 0.02) * (0.25 * uNight + 1.3 * vBrake); else if (kind > 0.68) totalEmissiveRadiance += vec3(1.0, 0.92, 0.78) * (0.15 + 2.6 * uNight);",
-        );
-      if (lit)
-        s.fragmentShader = s.fragmentShader
-          .replace("varying float vBrake;", `varying float vBrake; uniform float uT; ${TURN}`)
-          .replace(
-            "else if (kind > 0.95)",
-            "else if (abs(kind - 0.376) < 0.02) totalEmissiveRadiance += vec3(1.0, 0.36, 0.01) * (0.5 + 1.6 * pow(0.5 + 0.5 * sin(turnAt(1.0)), 4.0)); else if (kind > 0.95)",
-          );
-    } else {
-      s.vertexShader = s.vertexShader
-        .replace("#include <common>", `#include <common>\nuniform vec3 uSun; ${GEAR}`)
-        .replace(
-          "#include <begin_vertex>",
-          `vec3 transformed = vec3(position);
-${steerJoint ? "if (joint > 0.0) transformed = jointed(transformed, uOnJoint);" : ""}
-#ifdef USE_BATCHING_COLOR
-float stamp = getBatchingColor(getIndirectIndex(gl_DrawID)).x;
-if (joint > 0.0 && stamp >= 12.0 && stamp < 21.0) transformed = jointed(transformed, hingeOf(stamp));
-#endif
- { mat3 own = mat3(getBatchingMatrix(getIndirectIndex(gl_DrawID))); vec3 low = transpose(own) * uSun; float up = max(0.0, transformed.y); transformed.xz -= low.xz / max(low.y, 0.08) * up; transformed.y = 0.03; }`,
-        );
-      s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-    }
-  };
-  return m;
+};
+const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoint: boolean) => {
+  const onJoint = uniform(0).onRenderUpdate(() => taken.now?.joint ?? 0),
+    winter = uniform(0).onRenderUpdate(() => Number(climate(world.get().month).season === "winter"));
+  return new Surface(
+    "traffic coachwork",
+    () => {
+      const ink = attribute<"vec4">("color", "vec4"),
+        gear = attribute<"vec4">("gear", "vec4"),
+        joint = attribute<"float">("joint", "float"),
+        bend = step(0.001, joint.abs()),
+        worn = batchColor.x.lessThan(0),
+        code = worn.select(batchColor.x.negate().sub(1), batchColor.x),
+        paint = vec3(code.div(65536).floor(), code.mod(65536).div(256).floor(), code.mod(256)).div(255).pow(2),
+        bits = varying(ink),
+        kind = bits.a,
+        body = step(kind.sub(0.5).abs(), 0.1),
+        glass = step(kind.sub(0.25).abs(), 0.1),
+        state = varying(vec3(coatRow(code, packed), bend, batchColor.w)),
+        rest = varying(positionGeometry),
+        bodyAt = varyingProperty("vec3", "trafficBody"),
+        flank = varyingProperty("vec3", "trafficFlank"),
+        harm = varyingProperty("vec3", "trafficHarm"),
+        base = bits.rgb.mul(mix(vec3(1), varying(paint), body)),
+        bus = livery(rest, mix(vec2(busTake.coach.front, busTake.coach.long), vec2(bendy.front, bendy.long), state.y)),
+        snow = vec3(snowLoad.r, snowLoad.g, snowLoad.b).mul(bits.r.mul(0.2).add(0.92)),
+        bare = coated(base, state.x, bodyAt, flank.normalize(), bits.r, body),
+        colour = mix(
+          mix(bare, bus, step(kind.sub(busInk).abs(), 0.001)),
+          snow,
+          step(kind.sub(works.stock.tag / 255).abs(), 0.001).mul(winter),
+        ),
+        brake = mix((lit ? state.z.mod(10) : state.z).clamp(0, 1), step(15, state.z), state.y.mul(steerJoint ? 0 : 1)),
+        dark = state.z
+          .lessThan(-0.5)
+          .or(lit ? state.z.mod(10).greaterThan(1.5) : state.y.greaterThan(0.5).and(state.z.greaterThanEqual(18))),
+        light = dark.not().and(harm.x.lessThanEqual(0.4)).toFloat(),
+        rear = now.night.mul(0.25).add(brake.mul(1.3)),
+        front = now.night.mul(2.6).add(0.15),
+        beacon = now.time.mul(4.2).add(2.4).sin().mul(0.5).add(0.5).pow(4).mul(1).add(0.3);
+      return {
+        look: "coachwork",
+        tone: base,
+        ...scuffed(colour, harm, bodyAt, body, glass),
+        shine: body,
+        glow: vec3(1, 0.03, 0.02)
+          .mul(step(0.95, kind))
+          .mul(rear)
+          .add(
+            vec3(1, 0.92, 0.78)
+              .mul(step(0.68, kind).mul(step(kind, 0.95)))
+              .mul(front),
+          )
+          .add(
+            lit
+              ? vec3(1, 0.36, 0.01)
+                  .mul(step(kind.sub(0.376).abs(), 0.02))
+                  .mul(beacon)
+              : vec3(0),
+          )
+          .mul(light),
+        shape: () => {
+          const placed = geared({ at: positionGeometry, up: normalGeometry }, gear, batchColor),
+            turn = joint.max(0).mul(steerJoint ? onJoint : batchColor.w.mod(3).sub(1.2)),
+            pin = vec3(0, 0, hinge),
+            at = aboutY(placed.at.sub(pin), turn).add(pin).toVar(),
+            up = aboutY(placed.up, turn).toVar(),
+            damage = dented(at, gear, table, worn);
+          bodyAt.assign(at);
+          flank.assign(up);
+          harm.assign(damage.hurt);
+          return { at: damage.at, up };
+        },
+      };
+    },
+    THREE.DoubleSide,
+  );
 };
 const partsOf = (v: Vehicle): (Part | null)[] =>
   v.parts ?? (v.wheels ?? []).map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]);
@@ -254,12 +247,6 @@ const inked = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
       true,
     ),
   );
-const shadeOf = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
-  new THREE.BufferGeometry()
-    .setAttribute("position", g.getAttribute("position"))
-    .setAttribute("normal", g.getAttribute("normal"))
-    .setAttribute("joint", g.getAttribute("joint"))
-    .setIndex(g.getIndex());
 const nearOf =
   (shapeAt: readonly number[]) =>
   (kind: number): number =>
@@ -320,40 +307,27 @@ export const garage = async (
       models.set(id, { shell: { front, rear, wide, tall }, panes: panes[farOnly ? k : k * 2].panes }),
   );
   const table = harmUniform(),
-    bed = (own: boolean, shapes: THREE.BufferGeometry[]) => {
-      const total = (pick: (g: THREE.BufferGeometry) => number) => shapes.reduce((a, g) => a + pick(g), 0),
-        m = new THREE.BatchedMesh(
-          most,
-          total((g) => g.attributes.position.count),
-          total((g) => g.getIndex()?.count ?? 0),
-          paintwork(own, lit, table, all.length === 1 && all[0].id === bendy.id),
-        );
-      m.sortObjects = false;
-      m.frustumCulled = false;
-      m.receiveShadow = true;
-      if (own) moves(m);
-      scene.add(m);
-      return m;
-    };
-  const low = (farOnly ? plain : plain.filter((_, k) => k % 2)).map(shadeOf),
-    cars = bed(true, plain),
-    shade = bed(false, low),
+    total = (pick: (g: THREE.BufferGeometry) => number) => plain.reduce((a, g) => a + pick(g), 0),
+    cars = moves(
+      new THREE.BatchedMesh(
+        most,
+        total((g) => g.attributes.position.count),
+        total((g) => g.getIndex()?.count ?? 0),
+        paintwork(lit, table, all.length === 1 && all[0].id === bendy.id),
+      ),
+    ),
     ids = plain.map((g) => cars.addGeometry(g)),
     shapeAt = farOnly ? ids.flatMap((id) => [id, id]) : ids,
-    under = low.map((g) => shade.addGeometry(g)),
-    shadeAt = under.flatMap((id) => [id, id]),
-    slots: number[] = [],
-    ball = new THREE.Sphere();
-  for (const id of under) shade.getBoundingSphereAt(id, ball);
-  oneCopy(shade.geometry);
-  shade.renderOrder = 3;
+    slots: number[] = [];
+  cars.sortObjects = false;
+  cars.frustumCulled = false;
+  cars.receiveShadow = true;
+  scene.add(cars);
   for (let k = 0; k < most; k += 1) {
     cars.addInstance(shapeAt[0]);
-    shade.addInstance(shadeAt[1]);
     cars.setVisibleAt(k, false);
-    shade.setVisibleAt(k, false);
     cars.setColorAt(k, new THREE.Vector4(1, 1, 1, 0) as unknown as THREE.Color);
     slots.push(k);
   }
-  return { list: all, cars, shade, shapeAt, shadeAt, slots, harm: battered(scene, cars, table, most, nearOf(shapeAt)) };
+  return { list: all, cars, shapeAt, slots, harm: battered(scene, cars, table, most, nearOf(shapeAt)) };
 };
