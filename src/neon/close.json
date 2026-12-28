@@ -1,6 +1,4 @@
 {
-  "reach": { "least": 0, "low": 90, "medium": 260, "high": 420 },
-  "most": { "least": 0, "low": 6, "medium": 40, "high": 90 },
   "keep": 1.25,
   "tallest": 24,
   "inset": 1.6,

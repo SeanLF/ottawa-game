@@ -44,7 +44,7 @@
   "shrub-shade": { "kind": "shrub" },
   "low-turf": { "kind": "blade", "height": 5.5 },
   "low-core": { "kind": "blade", "height": 15 },
-  "houseglass": { "kind": "glass", "clear": false },
+  "houseglass": { "kind": "glass", "clear": false, "home": true },
   "partglass": { "kind": "glass", "clear": false },
   "pane": { "kind": "glass", "clear": false },
   "clearpane": { "kind": "glass", "clear": true },

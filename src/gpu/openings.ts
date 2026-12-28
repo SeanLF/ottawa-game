@@ -132,17 +132,19 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
     dwelt: step(0.1, own.sub(code)) as unknown as F,
     sort: foot.y.add(0.005).fract().mul(16).floor() as unknown as F,
-    home: livedIn(code, step(0.1, own.sub(code)) as unknown as F, how.z.abs() as unknown as F, toss(9)),
+    home: livedIn(code, how.z.abs() as unknown as F, toss(9)),
   };
 };
 const HOUSE = 1,
   GLASS = 2,
+  ROWS = 4,
   FLATS = 13,
   LIVED_TOWERS = 0.45;
-const livedIn = (code: F, dwelt: F, high: F, luck: F): F => {
+const livedIn = (code: F, high: F, luck: F): F => {
   const low = step(high, FLATS).max(step(luck, LIVED_TOWERS)),
-    glass = step(code.sub(GLASS).abs(), 0.5);
-  return step(code.sub(HOUSE).abs(), 0.5).max(dwelt.mul(low).mul(glass.oneMinus())) as unknown as F;
+    glass = step(code.sub(GLASS).abs(), 0.5),
+    flats = step(code, ROWS + 0.5).mul(glass.oneMinus());
+  return step(code.sub(HOUSE).abs(), 0.5).max(flats.mul(low)) as unknown as F;
 };
 const STEPS_OPEN = 63,
   hours = ({ sort, home }: Wall): F => {

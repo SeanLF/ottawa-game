@@ -311,7 +311,10 @@ const makers = (world: World) => {
       shapes.place(m, shapes.blade(optionsOf(key, "blade").height));
       return m;
     },
-    glass: (key: string) => paneSkin(world, optionsOf(key, "glass").clear),
+    glass: (key: string) => {
+      const { clear, home } = optionsOf(key, "glass");
+      return paneSkin(world, clear, home);
+    },
     fountain: (key: string) => fountainSkin(world, optionsOf(key, "fountain").part),
     water: () => {
       const m = new Stuff({ roughness: 0.06 }),
