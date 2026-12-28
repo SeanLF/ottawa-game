@@ -1,6 +1,6 @@
-// @ts-nocheck
 import { CylinderGeometry, IcosahedronGeometry, Vector3 } from "three";
 import { box, cast, heap, KIND, list, PART, put } from "./coachwork.ts";
+import type { Heap, Section, ShellSpec, Side, VehicleSpec } from "./coachwork.ts";
 const BLACK = "#0d0e10",
   MASK = "#101215",
   GREY = "#4a4f54",
@@ -41,7 +41,7 @@ const NOSE = [
   DEEP = 3,
   GAP = 0.2,
   TIP = 3;
-const reading = (rows, y) => {
+const reading = (rows: number[][], y: number): number => {
     const k = Math.max(
         1,
         rows.findIndex(([v]) => v >= y - 1e-9),
@@ -50,14 +50,14 @@ const reading = (rows, y) => {
       [b, q] = rows[k];
     return p + (q - p) * Math.max(0, Math.min(1, (y - a) / (b - a)));
   },
-  width = (y) =>
+  width = (y: number): number =>
     reading(
       HALF.map(([x, v]) => [v, x]),
       y,
     );
-const ring = (fine) => {
+const ring = (fine: boolean): Side[] => {
   const left = fine ? HALF : COARSE.map((k) => HALF[k]),
-    all = [
+    all: number[][] = [
       ...left,
       ...left
         .slice(0, -1)
@@ -71,7 +71,7 @@ const ring = (fine) => {
     return { x, y, n: y > 0.6 && y < 2.45 ? [Math.sign(x), 0, 0] : n.toArray() };
   });
 };
-const plate = (h, z, way) => {
+const plate = (h: Heap, z: number, way: number) => {
   const all = HALF.filter((_, k) => COARSE.includes(k));
   for (let k = 1; k < all.length; k += 1) {
     const [a, p] = all[k - 1],
@@ -85,11 +85,11 @@ const plate = (h, z, way) => {
     h.quad(way > 0 ? c : c.reverse(), [0, 0, way], FOLD, KIND.plain);
   }
 };
-const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
-  const shell = (h, { front, back, doors, panes, red }, fine) => {
+const vehicle = ({ name, paint, BODY, REST, front, middle, green }: VehicleSpec): Record<string, Section> => {
+  const shell = (h: Heap, { front, back, doors, panes, red }: ShellSpec, fine: boolean) => {
     const sides = ring(fine),
       at = [
-        ...new Set([
+        ...new Set<number>([
           front,
           back,
           ...(red < front ? [red] : []),
@@ -151,27 +151,36 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
       KIND.plain,
     );
   };
-  const turnOf = (d) => (d * Math.PI) / 180,
-    both = (l) => [...l.map((a) => -a), ...[...l].reverse()];
-  const bow = (a, y) => {
+  const turnOf = (d: number) => (d * Math.PI) / 180,
+    both = (l: number[]): number[] => [...l.map((a) => -a), ...[...l].reverse()];
+  const bow = (a: number, y: number): number[] => {
     const w = width(y),
       s = Math.sin(a),
       long = DEEP - reading(NOSE, y);
     return [-w * Math.sign(s) * Math.abs(s) ** 0.7, y, TIP - DEEP + long * Math.max(0, Math.cos(a)) ** 0.55];
   };
-  const across = (a, y) => {
+  const across = (a: number, y: number): number[] => {
     const e = 0.02,
-      p = new Vector3(...bow(a - e, y)),
-      q = new Vector3(...bow(a + e, y)),
-      u = new Vector3(...bow(a, Math.max(0.28, y - e))),
-      v = new Vector3(...bow(a, Math.min(3.315, y + e)));
+      p = new Vector3().fromArray(bow(a - e, y)),
+      q = new Vector3().fromArray(bow(a + e, y)),
+      u = new Vector3().fromArray(bow(a, Math.max(0.28, y - e))),
+      v = new Vector3().fromArray(bow(a, Math.min(3.315, y + e)));
     return v.sub(u).cross(q.sub(p)).normalize().toArray();
   };
-  const patch = (h, [a0, a1], [y0, y1], colour, kind, out, n = 1, own) => {
+  const patch = (
+    h: Heap,
+    [a0, a1]: number[],
+    [y0, y1]: number[],
+    colour: string,
+    kind: number,
+    out: number,
+    n = 1,
+    own?: (u: number, v: number) => number[][],
+  ) => {
     for (let k = 0; k < n; k += 1) {
       const a = turnOf(a0 + ((a1 - a0) * k) / n),
         b = turnOf(a0 + ((a1 - a0) * (k + 1)) / n),
-        on = (t, y) => {
+        on = (t: number, y: number): number[] => {
           const p = bow(t, y),
             m = across(t, y);
           return p.map((v, i) => v + m[i] * out);
@@ -185,7 +194,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
       );
     }
   };
-  const nose = (h, fine, lamp) => {
+  const nose = (h: Heap, fine: boolean, lamp: number) => {
     const cols = both(fine ? [90, 85, 74, 62, 44, 25, 8] : [90, 80, 62, 40, 14]),
       rows = fine
         ? [0.28, 0.36, 0.62, 0.86, 1.1, 1.25, 1.7, 2.15, 2.55, 2.84, 3.06, 3.22, 3.3, 3.32]
@@ -225,9 +234,18 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
     h.add(box(1.5, 0.12, 0.3), BLACK, KIND.plain, put(0, 0.5, TIP - 0.12));
     h.add(box(0.03, 1.0, 0.03), BLACK, KIND.plain, put(0.3, 1.75, TIP - 0.38, -0.54, 0, 0.35));
   };
-  const door = (h, z, wide, fine) => {
+  const door = (h: Heap, z: number, wide: number, fine: boolean) => {
     for (const s of [-1, 1]) {
-      const face = (z0, z1, p0, p1, colour, kind, out, own) => {
+      const face = (
+        z0: number,
+        z1: number,
+        p0: number,
+        p1: number,
+        colour: string,
+        kind: number,
+        out: number,
+        own?: number[],
+      ) => {
         const c = [
           [s * (WIDE + out), p0, z0],
           [s * (WIDE + out), p0, z1],
@@ -246,7 +264,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
       }
     }
   };
-  const hood = (h, front, back, tall = 0.3) => {
+  const hood = (h: Heap, front: number, back: number, tall = 0.3) => {
     const y = 3.16,
       top = 3.3 + tall,
       a = 1.02,
@@ -269,7 +287,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
     h.quad([f[1], r[0], r[3], f[2]], [0.9, 0.43, 0], paint.roof, KIND.plain);
     h.quad([r[1], f[0], f[3], r[2]], [-0.9, 0.43, 0], paint.roof, KIND.plain);
   };
-  const bogie = (h, z, fine) => {
+  const bogie = (h: Heap, z: number, fine: boolean) => {
     h.add(box(2.1, 0.2, 2.5), BLACK, KIND.plain, put(0, 0.2, z));
     if (!fine) return;
     for (const s of [-1, 1])
@@ -282,14 +300,14 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
           [PART.wheel, 0.31, z + d, s * 0.77],
         );
   };
-  const fold = (h, fine) => {
+  const fold = (h: Heap, fine: boolean) => {
     const all = ring(false),
       n = fine ? 5 : 1,
       from = 0.3,
       to = -0.3;
     for (let k = 0; k < n; k += 1)
       for (let i = 1; i < all.length; i += 1) {
-        const at = (j, p) => {
+        const at = (j: number, p: Side): number[] => {
             const u = j / n,
               m = fine && j % 2 ? 0.9 : 0.95;
             return [p.x * m, 0.4 + (p.y - 0.28) * 0.95 * (fine && j % 2 ? 0.985 : 1), from + (to - from) * u];
@@ -299,16 +317,17 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
         h.quad([at(k, p), at(k + 1, p), at(k + 1, q), at(k, q)], [p.n, p.n, q.n, q.n], FOLD, KIND.plain);
       }
   };
-  const pole = (h, z) => {
-    const rod = (y, d, long, tilt, wide = 0.05) => h.add(box(wide, 0.05, long), BLACK, KIND.plain, put(0, y, d, tilt));
+  const pole = (h: Heap, z: number) => {
+    const rod = (y: number, d: number, long: number, tilt: number, wide = 0.05) =>
+      h.add(box(wide, 0.05, long), BLACK, KIND.plain, put(0, y, d, tilt));
     h.add(box(0.9, 0.08, 1.2), BLACK, KIND.plain, put(0, 3.62, z));
     rod(3.95, z - 0.45, 1.25, 0.6);
     rod(4.6, z - 0.4, 1.35, -0.62);
     h.add(box(1.5, 0.04, 0.28), BLACK, KIND.plain, put(0, 4.97, z + 0.12));
   };
-  const between = (from, to, doors, aim) => {
+  const between = (from: number, to: number, doors: number[][], aim: number): number[][] => {
     const cuts = [from, ...doors.flatMap(([z, w]) => [z + w / 2, z - w / 2]), to],
-      out = [];
+      out: number[][] = [];
     for (let k = 0; k < cuts.length; k += 2) {
       const a = cuts[k] - 0.14,
         b = cuts[k + 1] + 0.14,
@@ -319,7 +338,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
     }
     return out;
   };
-  const flip = (h, by) => {
+  const flip = (h: Heap, by: number) => {
     for (let k = 0; k < h.at.length; k += 3) {
       h.at[k] *= -1;
       h.at[k + 2] = by - h.at[k + 2];
@@ -334,7 +353,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
       }
     }
   };
-  const garden = (h, front, back, fine) => {
+  const garden = (h: Heap, front: number, back: number, fine: boolean) => {
     const boxes = [front - 0.75, back + 0.75],
       long = front - back - 3.2;
     for (const z of boxes) {
@@ -365,7 +384,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
         put(0, 3.38, front - 1.6 - (long * (k + 0.5)) / n),
       );
   };
-  const cab = (h, fine, lamp) => {
+  const cab = (h: Heap, fine: boolean, lamp: number): number[][] => {
     const back = TIP - BODY + GAP;
     nose(h, fine, lamp);
     shell(h, { front: 0, back, doors: front, panes: between(0.05, back, front, fine ? 1.5 : 9), red: paint.cut }, fine);
@@ -385,14 +404,14 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
       rear: TIP - BODY + GAP,
       axles: [-4.3],
       room: [1.75, TIP - BODY + 0.3],
-      build: (h, fine) => cab(h, fine, KIND.lamp),
+      build: (h: Heap, fine: boolean): number[][] => cab(h, fine, KIND.lamp),
     },
     [`${name}-mid`]: {
       front: -GAP,
       rear: GAP - REST,
       axles: [-REST / 2],
       room: [-0.3, 0.3 - REST],
-      build: (h, fine) => {
+      build: (h: Heap, fine: boolean): number[][] => {
         const from = -GAP,
           back = GAP - REST;
         shell(
@@ -417,7 +436,7 @@ const vehicle = ({ name, paint, BODY, REST, front, middle, green }) => {
       rear: -BODY,
       axles: [-BODY + TIP + 4.3],
       room: [-0.3, -BODY + 1.25],
-      build: (h, fine) => {
+      build: (h: Heap, fine: boolean): number[][] => {
         const doors = cab(h, fine, KIND.brake);
         if (!green) pole(h, -7.4);
         flip(h, TIP - BODY);
@@ -457,15 +476,17 @@ const TRAM = {
     cut: -0.95,
   },
 };
-const rows = [];
-for (const [{ name, cars }, sections] of [
+const rows: { id: string; front: number; rear: number; axles: number[]; doors: number[]; room: number[] }[] = [];
+const fleet: [{ name: string; cars: number }, Record<string, Section>][] = [
   [{ name: "two trains", cars: 2 }, vehicle(RAIL)],
   [{ name: "a tram", cars: 1 }, vehicle(TRAM)],
-]) {
+];
+for (const [{ name, cars }, sections] of fleet) {
   const total = { near: 0, far: 0 };
+  const levels: ("near" | "far")[] = ["near", "far"];
   for (const [id, s] of Object.entries(sections)) {
-    let doors = [];
-    for (const level of ["near", "far"]) {
+    let doors: number[][] = [];
+    for (const level of levels) {
       const h = heap();
       doors = s.build(h, level === "near");
       total[level] += (await cast(id, level, h)) * (id.endsWith("mid") ? 2 : 1) * cars;

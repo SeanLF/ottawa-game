@@ -1,5 +1,4 @@
 import { chanceNode } from "../core/chance.ts";
-import { sawn } from "./timber.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -22,7 +21,6 @@ import {
   step,
   uniform,
   uv,
-  varying,
   vec2,
   vec3,
   vec4,
@@ -63,10 +61,10 @@ interface Coat {
 const CALM = 0.88,
   SOIL = vec3(0.16, 0.135, 0.105),
   room = uniform(1).setGroup(renderGroup);
-const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
+export const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
 const MORTAR = vec3(0.4, 0.36, 0.31),
   fired = (c: V3): V3 => mix(calm(c, 0.74), MORTAR, 0.16) as unknown as V3;
-const across = (): V2 => {
+export const across = (): V2 => {
   const n = normalWorldGeometry,
     flat = abs(n.y).greaterThan(0.75),
     side = vec2(n.z, n.x.negate()).normalize();
@@ -419,46 +417,6 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
   m.normalNode = top.normal;
   m.aoNode = form.r;
   Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  return m;
-};
-
-const CODES = { wood: 1, dyed: 2, cloth: 3, glass: 5, glow: 6, snow: 13 };
-export const thingSkin = (world: World): Stuff => {
-  const dye = attribute<"vec4">("dye", "vec4"),
-    tone = attribute<"vec4">("tone", "vec4"),
-    code = varying(
-      dye.a
-        .mul(255 / 16)
-        .add(0.02)
-        .floor(),
-    ),
-    is = (k: number) => abs(code.sub(k)).lessThan(0.5),
-    plain = varying(dye.rgb.pow(2.2)),
-    tint = varying(tone.rgb),
-    painting = is(CODES.wood).or(is(CODES.dyed)).or(is(CODES.cloth));
-  const wooden = is(CODES.wood),
-    timber = sawn(world.noise),
-    dressed = painting.select(plain.mul(tint), plain) as unknown as V3;
-  const m = painted(
-    world,
-    wooden.select(calm(dressed, 0.72).mul(timber.shade), dressed) as unknown as V3,
-    0.5,
-    "thing",
-  );
-  m.name = "things";
-  m.opacityNode = is(CODES.snow).select(float(0), float(1)) as unknown as F;
-  m.alphaTest = 0.5;
-  m.roughnessNode = is(CODES.cloth).select(
-    float(0.92),
-    is(CODES.glass).select(
-      float(0.08),
-      wooden.select(timber.rough, spots(world.noise, 0.6, across()).a.mul(0.12).add(0.4)),
-    ),
-  ) as unknown as F;
-  m.emissiveNode = is(CODES.glow).select(
-    plain.mul(vec3(2.6, 1.75, 0.95)).mul(world.night.mul(2.2)),
-    vec3(0),
-  ) as unknown as V3;
   return m;
 };
 

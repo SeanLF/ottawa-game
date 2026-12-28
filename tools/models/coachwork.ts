@@ -73,6 +73,26 @@ export const heap = () => {
   };
   return { at, up, tone, part, index, quad, add };
 };
+export type Heap = ReturnType<typeof heap>;
+export type Side = { x: number; y: number; n: number[] };
+export type Paint = { nose: string; door: string; low: string[]; high: string; roof: string; cut: number };
+export type VehicleSpec = {
+  name: string;
+  BODY: number;
+  REST: number;
+  front: number[][];
+  middle: number[][];
+  green?: boolean;
+  paint: Paint;
+};
+export type ShellSpec = { front: number; back: number; doors: number[][]; panes: number[][]; red: number };
+export type Section = {
+  front: number;
+  rear: number;
+  axles: number[];
+  room: number[];
+  build: (h: Heap, fine: boolean) => number[][];
+};
 export const put = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, size = [1, 1, 1]) =>
     new Matrix4().compose(
       new Vector3(x, y, z),
@@ -81,7 +101,7 @@ export const put = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, siz
     ),
   box = (x: number, y: number, z: number) => new BoxGeometry(x, y, z);
 const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 },
-  worst = (views: Record<string, number>, but: string) =>
+  worst = (views: Record<string, number>, but?: string) =>
     Math.max(
       ...Object.entries(views)
         .filter(([view]) => view !== but)
@@ -89,7 +109,7 @@ const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 },
     );
 const shells = new Map<string, Shell>();
 let sound = true;
-export const cast = async (id: string, level: string, h: Shell, joint: string) => {
+export const cast = async (id: string, level: string, h: Shell, joint?: string) => {
   const file = `${rides}/${id}-${level}.glb`,
     fine = level === "near",
     count = await write(
