@@ -1,0 +1,42 @@
+[
+ {
+  "id": "building:centre-block-near",
+  "name": "Centre Block",
+  "kind": "glb",
+  "file": "centre-block-near",
+  "r": 83.5,
+  "height": 22
+ },
+ {
+  "id": "building:chateau-laurier-near",
+  "name": "Château Laurier",
+  "kind": "glb",
+  "file": "chateau-laurier-near",
+  "r": 68.0,
+  "height": 29
+ },
+ {
+  "id": "building:east-block-coursed-1-near",
+  "name": "East Block",
+  "kind": "glb",
+  "file": "east-block-coursed-1-near",
+  "r": 58.0,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-rideau-hall-near",
+  "name": "Rideau Hall",
+  "kind": "glb",
+  "file": "kit/parts37-rideau-hall-near",
+  "r": 53.9,
+  "height": 9
+ },
+ {
+  "id": "building:gas",
+  "name": "Gas station",
+  "kind": "gas",
+  "file": "",
+  "r": 19,
+  "height": 8
+ }
+]

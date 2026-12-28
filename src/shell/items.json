@@ -138,6 +138,12 @@
       "source": "animal",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Buildings",
+      "source": "building",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
