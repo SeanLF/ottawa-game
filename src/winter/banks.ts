@@ -57,7 +57,6 @@ const material = new Surface("snow bank", () => {
   return {
     look: "snow",
     pixel: mix(snowy, grime, dirt) as unknown as V3,
-    rough: float(0.92),
     shape: () => ({ at: vec3(p.x, p.y.sub(sink), p.z) as unknown as V3, up: normalGeometry }),
   };
 });

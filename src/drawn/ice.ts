@@ -105,7 +105,6 @@ const iceSurface = (): Surface =>
       return {
         look: "ice",
         pixel,
-        rough: float(0.12),
         glow,
         hole: hidden.mul(alpha) as unknown as F,
       };

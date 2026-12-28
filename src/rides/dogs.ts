@@ -131,7 +131,6 @@ const furry = (bones: THREE.Texture, flat: boolean): Surface =>
         : {
             look: "fur",
             pixel: dressed(),
-            rough: float(0.92),
             shape: formed(bones, false),
           },
   );

@@ -29,5 +29,5 @@ test("the same car is the same row each time, so nothing is made anew in every p
   assert.equal(made(rows.truck, "truck", "#ffffff"), rows.truck);
 });
 test("a dent in a dear car costs more", () => {
-  assert.ok(dear("suv", "#17181a") > 1.5 && dear("hatch", "#6a5a45") < 0.5 && dear("truck", "") === 1);
+  assert.ok(dear("suv", "#303133") > 1.5 && dear("hatch", "#6a5a45") < 0.5 && dear("truck", "") === 1);
 });

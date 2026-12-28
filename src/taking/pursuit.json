@@ -27,7 +27,7 @@
   "trail": { "each": 2.5, "most": 120, "joins": 7 },
   "crew": 2,
   "bar": { "from": 170, "apart": 14, "lane": 3.8, "turned": 1.2, "before": 15, "in": 0.6, "long": 3.8, "lasts": 45 },
-  "tactical": { "leaves": 5, "after": 16, "model": "van", "paint": "#15181b", "crew": 5, "pace": 25, "slow": 6, "stops": 30, "least": 12, "each": 0.55, "vest": 0.45, "dress": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "tactical-1", "cut": "tactical", "cloth": "#2b3034" } },
+  "tactical": { "leaves": 5, "after": 16, "model": "van", "paint": "#2d3135", "crew": 5, "pace": 25, "slow": 6, "stops": 30, "least": 12, "each": 0.55, "vest": 0.45, "dress": { "bodies": ["Male_Adult_05", "Female_Adult_09", "Male_Adult_12"], "suit": "tactical-1", "cut": "tactical", "cloth": "#2b3034" } },
   "ram": { "within": 34, "from": 5, "again": 2.6, "lasts": 0.8, "lies": 0.5, "faster": 7, "cars": 1, "quiet": 250 },
   "box": { "slow": 4, "within": 26, "still": 1.2, "near": 2.6, "holds": 3, "alone": 5 },
   "beside": { "ahead": 7.5, "left": 3.4, "room": 3.2, "stops": 13, "walks": 50, "again": 25 },

@@ -59,7 +59,6 @@ export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean
           return {
             look: "cloth",
             pixel: pic.rgb.mul(0.62) as unknown as V3,
-            rough: float(0.85),
             glow: pic.rgb.mul(float(0.42).sub(now.night.mul(0.36))) as unknown as V3,
             hole: pic.a.mul(step(dream, 0.45)) as unknown as Node<"float">,
           };

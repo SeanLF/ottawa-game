@@ -26,7 +26,7 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
         name,
         () => {
           const rest = varying(attribute<"vec2">("rest", "vec2")) as unknown as V2;
-          return { look: "cloth", pixel: colour(rest), rough: float(0.85) };
+          return { look: "cloth", pixel: colour(rest) };
         },
         THREE.DoubleSide,
       ),

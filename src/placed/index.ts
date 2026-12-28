@@ -12,6 +12,7 @@ import { live } from "../shell/live";
 import { fire } from "./fire";
 import { type Hearth, hearths } from "./hearths";
 import models from "./models.json";
+import type { Model } from "./models.ts";
 import { LOANED, loan } from "./loan";
 import {
   dressed,
@@ -20,7 +21,6 @@ import {
   LEVELS,
   type Level,
   levelAt,
-  type Model,
   type Post,
   postsOf,
   type Row,

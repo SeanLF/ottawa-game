@@ -23,7 +23,7 @@
  "brick-classical": {"look":"rows","made":1,"round":false,"every":3.5,"wide":0.46,"high":0.6,"paint":["#8c4433","#97503c","#7d3c30","#a05a42"],"trim":"#cdbf9f","roof":"slate","tiles":["#4a4f57","#565a5e","#5a4f4d"],"pilasters":true},
  "brick-house": {"look":"rows","made":1,"round":false,"every":3.1,"wide":0.34,"high":0.6,"paint":["#8c4433","#97503c","#7d3c30","#a05a42"],"trim":"#cdbf9f","roof":"slate","tiles":["#4a4f57","#565a5e","#5a4f4d"],"dormers":6,"chimneys":3},
  "brick-works": {"look":"arches","made":1,"round":false,"every":4.2,"wide":0.6,"high":0.68,"paint":["#8a4a38","#7a4334","#96604a"],"trim":"#cdbf9f","roof":"metal","tiles":["#6f7472","#7d6f63"],"pilasters":true},
- "white-house": {"look":"rows","made":2,"round":false,"every":2.9,"wide":0.34,"high":0.54,"paint":["#e4e0d2","#dcd8cc"],"trim":"#f4f1e8","roof":"slate","tiles":["#4f5a50","#5b5550"],"dormers":7,"chimneys":2},
+ "white-house": {"look":"rows","made":2,"round":false,"every":2.9,"wide":0.34,"high":0.54,"paint":["#e4e0d2","#dcd8cc"],"trim":"#efede7","roof":"slate","tiles":["#4f5a50","#5b5550"],"dormers":7,"chimneys":2},
  "farm": {"look":"rows","made":2,"round":false,"every":4.4,"wide":0.24,"high":0.34,"paint":["#e6e1d3"],"trim":"#a33a2c","roof":"slate","tiles":["#8e3b30","#7f362d"]},
  "prairie": {"look":"ribbons","made":1,"round":false,"every":3.6,"wide":0.8,"high":0.8,"paint":["#7e4434"],"trim":"#e2d6b6","roof":"copper","tiles":["#6d7a6c"]},
  "observatory": {"look":"arches","made":0,"round":false,"every":3,"wide":0.42,"high":0.62,"paint":["#96604c"],"trim":"#cdb68e","roof":"copper","tiles":["#7a9c7f","#6d9176","#88a588"]},

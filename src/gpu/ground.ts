@@ -20,7 +20,7 @@ import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
-import lies from "./lies.json" with { type: "json" };
+import { lieOf } from "../contracts/surfaces.ts";
 import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
 import { trodden } from "./skins.ts";
@@ -139,8 +139,8 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     rough = mix(worn.rough, 0.1, grown) as unknown as F;
   named("ground", m);
   const share = mix(
-      mix(lies.lawn.snow, lies.walk.snow, stone),
-      lies.road.snow,
+      mix(lieOf("lawn").snow, lieOf("walk").snow, stone),
+      lieOf("road").snow,
       road.mul(old.oneMinus().mul(0.8).add(0.2)),
     ) as unknown as F,
     top = lying(world, {
@@ -149,7 +149,6 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       colour: colour.mul(mix(0.6, 1, form.r)),
       rough: form.g.add(rough).clamp(0.3, 1),
       high: mix(form.b, texture(tar.s, xz.div(3)).b, road) as unknown as F,
-      open: true,
       normal: normalMap(texture(tar.n, xz.div(3)), vec2(grown.oneMinus().mul(0.8).add(0.2))) as unknown as V3,
     });
   m.colorNode = top.colour;
