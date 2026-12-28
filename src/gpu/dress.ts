@@ -35,6 +35,7 @@ import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
 import { surfaced } from "./surfaces";
 import { roadLines } from "./lines";
+import { laneSkin } from "./lanes.ts";
 import { oldHere } from "./years";
 
 type F = Node<"float">;
@@ -129,6 +130,7 @@ const makers = (world: World) => {
       return m;
     },
     road: (key: string) => {
+      if (key === "lane") return laneSkin(world);
       const tar = vec3(0.15, 0.147, 0.142),
         slab = vec3(0.33, 0.315, 0.29),
         base =

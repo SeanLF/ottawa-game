@@ -94,7 +94,7 @@ const leaning = (map: THREE.Texture, wide: number, high: number, much: number): 
 const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
 
 const WHITE = vec3(0.74, 0.79, 0.86);
-const snowy = ({ noise, snow }: World, share: F | number, colour: V3, rough: F): { colour: V3; rough: F } => {
+export const snowy = ({ noise, snow }: World, share: F | number, colour: V3, rough: F): { colour: V3; rough: F } => {
   if (!snow) return { colour, rough };
   const at = positionWorld.xz,
     drift = spots(noise, 13, at)

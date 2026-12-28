@@ -9,7 +9,11 @@ const many = (word: RegExp): number =>
 
 test("materials that WebGPU ignores only get fewer: make a Surface instead, then lower the number in old.json", () => {
   assert.deepEqual(
-    { hooks: many(/onBeforeCompile\s*[=:]/g), shaders: many(/new (THREE\.)?(Raw)?ShaderMaterial/g) },
+    {
+      hooks: many(/onBeforeCompile\s*[=:]/g),
+      shaders: many(/new (THREE\.)?(Raw)?ShaderMaterial/g),
+      patches: many(/[^\w.]patch\(\s*(new|coat|paint|\w+,)/g),
+    },
     most,
   );
 });
