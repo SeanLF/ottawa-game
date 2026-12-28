@@ -80,6 +80,7 @@ test("every ride he can take has a garage that draws it when he gets off", {
         "bikes-2",
         "helmets",
         "motorcycle-1",
+        "apron-1",
       ]
         .flatMap((n) => list(n).list)
         .concat(busModels),
