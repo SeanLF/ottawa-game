@@ -4,35 +4,22 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { block, joined } from "../furniture/forms.ts";
 import { TERMINAL_PLAN } from "../parts/terminal.ts";
 import { apron, type Item, type Kind } from "./apron.ts";
+import { carts } from "./carts.ts";
 import bridges from "./bridges.json" with { type: "json" };
 import type { Airport } from "./pattern";
 import { berthsOf, vehiclesOf } from "./ramp.ts";
+import type { Pose } from "./towing.ts";
 
 const WHITE = "#d6d6d0",
   YELLOW = "#d9a514",
   GREY = "#7c8084",
   DARK = "#26282a",
-  ORANGE = "#e2631c",
-  CASES = ["#33404f", "#6b4a3a", "#8c8f92", "#2c2c2e"];
+  ORANGE = "#e2631c";
 type Three = readonly [number, number, number];
 const box = (size: Three, at: Three, code: string, lean = 0) => block(size, at, code, 0, [0, 0, lean]);
 const wheels = (long: number, wide: number, r = 0.35) =>
   [-1, 1].flatMap((a) => [-1, 1].map((s) => box([r * 2, r * 2, 0.26], [a * long, r, s * wide], DARK)));
-const cart = (x: number, curtain: boolean) => [
-  box([2.7, 0.16, 1.8], [x, 0.62, 0], GREY),
-  box([0.6, 0.08, 0.1], [x + 1.65, 0.55, 0], DARK),
-  ...[-1.3, 1.3].flatMap((dx) => [-0.85, 0.85].map((z) => box([0.08, 1.2, 0.08], [x + dx, 1.3, z], YELLOW))),
-  box([2.75, 0.08, 1.85], [x, 1.94, 0], WHITE),
-  ...wheels(0.9, 0.8, 0.28).map((w) => w.translate(x, 0, 0)),
-  ...(curtain
-    ? [box([2.55, 1.1, 1.82], [x, 1.33, 0], GREY)]
-    : [-0.8, 0, 0.8].flatMap((dx, k) => [
-        box([0.7, 0.55, 1.3], [x + dx, 0.98, 0.1 * (k - 1)], CASES[k]),
-        box([0.65, 0.4, 0.8], [x + dx, 1.46, -0.15 * (k - 1)], CASES[k + 1]),
-      ])),
-];
-const SHAPES: Record<"train" | "stairs" | "chock" | "cone", () => THREE.BufferGeometry[]> = {
-  train: () => [...cart(2.1, false), ...cart(-1.3, true), ...cart(-4.9, false)],
+const SHAPES: Record<"stairs" | "chock" | "cone", () => THREE.BufferGeometry[]> = {
   stairs: () => [
     box([3, 0.6, 2], [-1.6, 0.8, 0], WHITE),
     ...Array.from({ length: 12 }, (_, k) => box([0.42, 0.14, 1.4], [-2.6 + k * 0.42, 0.9 + k * 0.23, 0], GREY)),
@@ -72,9 +59,8 @@ export const gear = (scene: THREE.Scene, port: Airport, ground: (x: number, y: n
     up = new THREE.Vector3(0, 1, 0),
     at = new THREE.Vector3(),
     one = new THREE.Vector3(1, 1, 1);
-  const put = (kind: Kind, shape: THREE.BufferGeometry): void => {
-    const own = items.filter((i) => i.kind === kind),
-      mesh = new THREE.InstancedMesh(shape, skin, own.length);
+  const put = (kind: string, shape: THREE.BufferGeometry, own: readonly Pick<Item, "x" | "y" | "turn">[]): void => {
+    const mesh = new THREE.InstancedMesh(shape, skin, own.length);
     own.forEach(({ x, y, turn }, k) =>
       mesh.setMatrixAt(k, place.compose(at.set(x, ground(x, y) ?? 0, -y), spin.setFromAxisAngle(up, turn), one)),
     );
@@ -82,13 +68,29 @@ export const gear = (scene: THREE.Scene, port: Airport, ground: (x: number, y: n
     Object.assign(mesh, { name: `apron ${kind}`, castShadow: true, receiveShadow: true });
     group.add(mesh);
   };
-  for (const [kind, parts] of Object.entries(SHAPES)) put(kind as Kind, joined(parts()));
+  for (const [kind, parts] of Object.entries(SHAPES))
+    put(
+      kind,
+      joined(parts()),
+      items.filter((i) => i.kind === (kind as Kind)),
+    );
   scene.add(group);
+  const solid = new Map(items.filter((i) => i.kind === "train" || i.kind === "stairs").map((i) => [i, boxOf(i)])),
+    solids = [...solid.values()],
+    luggage = carts(
+      scene,
+      skin,
+      items.filter((i) => i.kind === "train"),
+      ground,
+    );
   return {
-    solids: items.filter((i) => i.kind === "train" || i.kind === "stairs").map(boxOf),
+    solids,
     spots: vehiclesOf(items),
-    show: (away: number): void => {
+    show: (away: number, tug: Pose | null = null): void => {
       group.visible = away < 2500;
+      const left = luggage.show(away < 2500, tug),
+        box = left && solid.get(left);
+      if (box && solids.includes(box)) solids.splice(solids.indexOf(box), 1);
     },
   };
 };

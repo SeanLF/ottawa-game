@@ -1,0 +1,10 @@
+export const WHITE = "#cdcabd",
+  YELLOW = "#c39a2e",
+  STEEL = "#7c8084",
+  CHASSIS = "#3b3e41",
+  BLACK = "#1c1d1f",
+  SEAT = "#2a2f36",
+  AMBER = "#e8901c",
+  LENS = "#f4efd8",
+  RED = "#8e1f18",
+  BELT = "#202224";
