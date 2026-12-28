@@ -17,15 +17,15 @@ import {
 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, onChip, patch } from "../../core/core";
+import { me, onChip } from "../../core/core";
 import { sheet as sheetOf } from "../../people/closet";
 import { sendRows } from "../../draw/rows";
 import plan from "./areas.json";
 import { type Bar, barriers } from "./bars";
 import { spare, tablet } from "../../detail/settings";
 import { now } from "../../draw/blocks/now.ts";
-import { aside, BODIES, type Guest, LEAST, LOW, muchAt, ROOM, STEP, stepOf, unpacked } from "./look.ts";
-import { BODY, COLOUR, HEAD, PAINT } from "./people.glsl.ts";
+import { aside, BODIES, type Guest, LOW, muchAt, STEP, stepOf, unpacked } from "./look.ts";
+import { asideAt, crowdOf, type CrowdOwn } from "./crowd.ts";
 
 const HOME = "/models/feasts",
   FIGURES = "figures-2",
@@ -71,14 +71,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const asideAt = (p: V2, from: V2): V2 => {
-  const d = p.sub(from) as unknown as V2,
-    far = d.length() as F,
-    keep = far.greaterThanEqual(ROOM).or(far.lessThan(0.0001)),
-    moved = from.add(d.mul(float(LEAST).add(far.mul(1 - LEAST / ROOM))).div(far.max(1e-4))) as unknown as V2;
-  return keep.select(p, moved) as V2;
-};
-const shadeOf = (own: { uFrom: { value: THREE.Vector2 }; uHim: { value: THREE.Vector4 } }): NodeMaterial => {
+const shadeOf = (own: CrowdOwn): NodeMaterial => {
   const who = attribute<"vec4">("who", "vec4"),
     from = uniform(own.uFrom.value) as unknown as V2,
     him = uniform(own.uHim.value) as unknown as V4,
@@ -120,6 +113,7 @@ const shadeOf = (own: { uFrom: { value: THREE.Vector2 }; uHim: { value: THREE.Ve
     fragmentNode: vec4(rgb, alpha),
   });
 };
+
 const NAMES = {
   position: "position",
   _one: "one",
@@ -162,26 +156,15 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
       part: 1,
     })),
     whole = BODIES.map((_, b) => squares.reduce((n, s) => n + s.many[b], 0));
-  const own = {
+  const own: CrowdOwn = {
     uFrom: { value: new THREE.Vector2(...from) },
     uHim: { value: new THREE.Vector4() },
     uShow: { value: new THREE.Vector3() },
-    uCheer: { value: 0 },
+    uCheer: uniform(0) as unknown as { value: number },
     uWhole: { value: WHOLE },
   };
-  const paint = (map: THREE.Texture, ...how: string[]): THREE.Material => {
-      const m = patch(
-        new THREE.MeshStandardMaterial({ roughness: 0.86, side: THREE.DoubleSide }),
-        `crowd ${how.join(" ")}`,
-        HEAD,
-        BODY,
-        PAINT,
-        { map_fragment: COLOUR },
-        { ...own, uSheet: { value: map } },
-      );
-      m.defines = { ...m.defines, ...Object.fromEntries(how.map((d) => [d, ""])) };
-      return m;
-    },
+  const paint = (map: THREE.Texture, ...how: string[]): THREE.Material =>
+      crowdOf(map, how.includes("FINE"), how.includes("CLOSE"), `crowd ${how.join(" ")}`, own),
     fine = paint(sheet, "FINE"),
     plain = paint(sheet),
     finest = (await Promise.all(BODIES.map((id) => sheetOf(id)))).map((own) => paint(own, "FINE", "CLOSE"));
