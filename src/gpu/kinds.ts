@@ -30,7 +30,7 @@ export interface Known {
 }
 const ROWS: readonly (readonly [RegExp, Kind])[] = [
   [/^low-(turf|core)$/, "blade"],
-  [/^(tree-flat|low-|bank|snow)/, "none"],
+  [/^(tree-flat|low-|bank)/, "none"],
   [/^ground$/, "ground"],
   [/^(deck|lane|track)$/, "road"],
   [/^paving /, "paving"],
