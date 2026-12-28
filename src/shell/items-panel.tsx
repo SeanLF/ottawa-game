@@ -42,7 +42,7 @@ export function ItemsPanel({
   const copy = async () => {
     if (!item) return;
     try {
-      await navigator.clipboard.writeText(item.name);
+      await navigator.clipboard.writeText(item.id);
       setCopied("Copied");
     } catch {
       setCopied("Copy unavailable");

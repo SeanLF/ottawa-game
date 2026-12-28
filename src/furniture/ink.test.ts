@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contrast, type Tint } from "../buildings/signboard.ts";
-import { layout, LETTERS, shelf } from "./ink.ts";
+import { layout, LETTERS, shelf, withSlot } from "./ink.ts";
 
 const grey = (v: number): Tint => [v, v, v],
   on = (plate: number) => contrast(grey(plate), [...(plate > LETTERS.from ? LETTERS.dark : LETTERS.pale)]);
@@ -53,4 +53,9 @@ test("a held word keeps its slot when other words replace each other", () => {
     ["Other", 1],
     ["Next", 1],
   ]);
+});
+
+test("a word slot goes in the first tone component, where the sign shader reads it", () => {
+  const out = withSlot(Float32Array.of(0, 1, 2, 3), 5);
+  assert.deepEqual([...out], [5, 1, 2, 3]);
 });

@@ -11,6 +11,7 @@ import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
+import { forPeople } from "./items-names";
 import { gallery } from "./items-draw";
 import { FRONT_EAST, gather } from "./items-source";
 import { sources } from "./items-sources";
@@ -182,7 +183,8 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           },
           all = [furnitureSource, ...sources],
           gathered = await gather(all),
-          rows = layout(gathered.exhibits, field),
+          exhibits = gathered.exhibits.map((exhibit) => ({ ...exhibit, name: forPeople(exhibit.name) })),
+          rows = layout(exhibits, field),
           places = rows.flatMap((row) => row.places),
           notes = gathered.failed.map((name) => `${name} could not be shown`),
           byName = new Map(all.map((source) => [source.name, source])),

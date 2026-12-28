@@ -383,6 +383,16 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
         GREY(1),
         24,
       );
+      kit.glow.turned(
+        at,
+        z,
+        [
+          [0.42, 0.02],
+          [0.42, 0.32],
+        ],
+        GREY(1),
+        24,
+      );
     },
     clock: () => {
       const r = wide / 2,
