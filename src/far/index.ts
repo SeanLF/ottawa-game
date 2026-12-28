@@ -4,15 +4,17 @@ import { spare, tablet } from "../detail/settings";
 import { begins } from "../fly/stage.ts";
 import { EVERYWHERE, uNear } from "../draw/nearby";
 import { farFrom, type Spot } from "../draw/reach";
-import { uSeason } from "../winter/season";
+import { uSeason, uSky } from "../winter/season";
 import { covering, type Node, WORLD } from "./cover";
 import { files } from "./files";
 import type { Afar } from "../old/afar";
 import { bygone } from "../old/bygone";
 import { oldWave, past } from "../core/past";
 import { homes, stayed } from "./homes";
+import { house as houseOf } from "./house";
+import { tree as treeOf } from "./tree";
 import { land as landOf } from "./land";
-import { looks, ROW, uCells, uSprout, uThin } from "./look";
+import { ROW, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan, REGION } from "./plan";
 import { surface, watered, wild } from "./wet";
@@ -22,6 +24,7 @@ interface Drawn {
   j: number;
 }
 type Ready = (i: number, j: number) => boolean | number;
+const MURK = 95;
 const GRID = 8,
   CELLS = 128,
   MOST = 6000,
@@ -181,14 +184,15 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       });
     }
   });
-  const [got, { rows }] = await Promise.all([files(), index]),
+  const [got] = await Promise.all([files(), index]),
     drawn = plan(renderer, got.heights[0]),
-    town = homes(renderer, rows, homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)),
+    town = homes(homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)),
     group = new THREE.Group(),
-    { tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }),
     cover = covering(FORGET),
     state = new Uint8Array(CELLS * CELLS * 4),
-    cells = new THREE.DataTexture(state, CELLS, CELLS);
+    cells = new THREE.DataTexture(state, CELLS, CELLS),
+    house = houseOf(got, drawn.uniforms.high.value, cells),
+    tree = treeOf(got, drawn.uniforms.high.value, cells, drawn.uniforms);
   let then: Afar | null = null,
     survey: Afar | null = null;
   const aged = new Map<Piece, Float32Array>(),
@@ -221,7 +225,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   take = (p) => {
     drawn.add(p, soilOf(p));
-    town.take(p);
     thinned = false;
   };
   leave = (p) => {
@@ -232,7 +235,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
-  uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage),
     sheet = patchOf(),
     land = new THREE.Mesh(sheet, landOf(got, drawn.uniforms.high.value, cells)),
@@ -353,8 +355,9 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       camera.updateProjectionMatrix();
     }
     if (scene.fog instanceof THREE.Fog) {
-      scene.fog.near = (260 - 120 * snow) * (1 - open);
-      scene.fog.far = (1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open;
+      const mist = Math.min(1, uSky.value.y);
+      scene.fog.near = (260 - 120 * snow) * (1 - open) * (1 - mist) ** 3;
+      scene.fog.far = ((1050 - 264 * snow) ** (1 - open) * (CLEAR - SNOWY * snow) ** open) ** (1 - mist) * MURK ** mist;
     }
     show();
   };

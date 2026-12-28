@@ -115,12 +115,13 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
       }
     for (const { shape, level, list } of picks.values()) {
       const near = level === "near",
+        solid = level !== "speck" && !isLight(shape),
         b = bed(shape, level, list.length);
       if (!b) continue;
       const at = b.mesh.instanceMatrix.array,
         tone = b.tone.array,
         to = castTo(b.high),
-        casts = near && !isLight(shape) ? list.filter(([, , far]) => far < to) : [],
+        casts = solid ? list.filter(([, , far]) => far < to) : [],
         rest = casts.length ? list.filter(([, , far]) => far >= to) : list;
       b.cast = casts.length;
       b.mesh.castShadow = casts.length > 0;

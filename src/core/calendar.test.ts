@@ -24,3 +24,9 @@ test("bare trees never stand over July gardens: lawn, beds, boxes and vines turn
   const { lawn, beds, boxes, vines } = climate(7);
   assert.deepEqual([lawn, beds, boxes, vines], [0, 0, 0, 0]);
 });
+test("rain at or below freezing covers the city with ice, warmer rain only wets it", () => {
+  const live = { snowing: 0, rain: 0.4, cloud: 1, mist: 0, depth: 3, says: null };
+  assert.equal(climate(1, { ...live, degrees: -1 }).ice, 1);
+  assert.equal(climate(1, { ...live, degrees: 4 }).ice, 0);
+  assert.equal(climate(1, { ...live, rain: 0, degrees: -10 }).ice, 0);
+});

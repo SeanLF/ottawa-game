@@ -5,7 +5,7 @@ import { type Pixels, pixels } from "../draw/pixels";
 import { windows } from "../crash/rule.ts";
 import { era, shared } from "../buildings/facade.glsl.ts";
 import { nearby, uNear } from "../draw/nearby";
-import { install, uGarden, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
+import { install, uGarden, uIce, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
 import { install as neon, neons } from "../neon/shader";
 import { install as old, uOld } from "../old/shader";
 import { install as colours } from "../look/colours";
@@ -45,6 +45,7 @@ export const uni = {
   uGarden,
   uNight,
   uWet,
+  uIce,
   uShut,
   uLit,
   uRoads,

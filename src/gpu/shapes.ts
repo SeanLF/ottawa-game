@@ -1,3 +1,4 @@
+import { uSky } from "../winter/season.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -36,6 +37,13 @@ export const live = {
   season: uniform(new THREE.Vector4())
     .setGroup(renderGroup)
     .onRenderUpdate(({ scene }) => (scene && rooms.has(scene) ? drySeason : citySeason.copy(uni.uSeason.value))),
+  fallen: uniform(new THREE.Vector3())
+    .setGroup(renderGroup)
+    .onRenderUpdate(({ scene }, self) =>
+      scene && rooms.has(scene)
+        ? self.value.set(0, 0, 0)
+        : self.value.set(uni.uWet.value, uni.uIce.value, uSky.value.x),
+    ),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
 export const placed = (shape: () => Placed): V3 =>
@@ -84,7 +92,8 @@ export const tree = (leaves: boolean): V3 =>
         turn = own.b.mul(7.77).add(0.31).fract(),
         into = ofObject.pair("fadeIn"),
         out = ofObject.pair("fadeOut"),
-        bare = live.season.w.mul(1.51).sub(treeTone().mul(0.5)).clamp(0, 1);
+        ever = step(1.01, own.b),
+        bare = live.season.w.mul(1.51).sub(treeTone().mul(0.5)).clamp(0, 1).mul(ever.oneMinus());
       have = have
         .mul(step(turn, smoothstep(into.x, into.y, far)))
         .mul(step(turn, smoothstep(out.x, out.y, far).oneMinus()))
@@ -92,6 +101,31 @@ export const tree = (leaves: boolean): V3 =>
       return { at: bent.add(foot).sub(vec3(0, have.oneMinus().mul(GONE), 0)), up };
     }
     return { at: bent.mul(have).add(foot), up };
+  });
+export const blade = (reach: number): V3 =>
+  placed(() => {
+    const spot = row("tree"),
+      kind = row("kind"),
+      cs = kind.y.cos(),
+      sn = kind.y.sin(),
+      far = vec3(spot.x, spot.y, spot.z.add(0.3)).distance(live.me),
+      have = smoothstep(reach * 0.55, reach, far).oneMinus(),
+      own = turned(positionGeometry.mul(vec3(kind.x, spot.w, kind.x)), cs, sn),
+      gust = live.time
+        .mul(1.5)
+        .add(spot.x.mul(0.5))
+        .add(spot.y.mul(0.3))
+        .sin()
+        .mul(0.05)
+        .mul(attribute<"vec3">("color", "vec3").g)
+        .mul(spot.w);
+    return {
+      at: own
+        .add(vec3(gust.mul(0.8), 0, gust.mul(0.5)))
+        .mul(have)
+        .add(vec3(spot.x, spot.z.sub(0.03), spot.y.negate())),
+      up: vec3(0, 1, 0),
+    };
   });
 export const shrub = (): V3 =>
   placed(() => {

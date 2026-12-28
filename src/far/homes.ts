@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { bygone } from "../old/bygone";
 import { farStands } from "../old/country";
-import { CELL, larger, type Piece, sizeOf, TABLE, UNIT, WORDS } from "./pieces";
+import { CELL, larger, type Piece, sizeOf, UNIT, WORDS } from "./pieces";
 
 const MOST = 60000,
   EDGE = CELL * 0.71 + 40,
@@ -38,31 +38,37 @@ const fewer = (p: Piece): Fewer => {
   early.set(p, made);
   return made;
 };
-export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.BufferGeometry) => {
-  const table = new THREE.DataTexture(null, TABLE * 3, rows, THREE.RGBAIntegerFormat, THREE.UnsignedShortType),
-    ids = new THREE.InstancedBufferAttribute(new Uint32Array(MOST), 1).setUsage(THREE.DynamicDrawUsage),
+export const homes = (home: THREE.BufferGeometry) => {
+  const rows = new Float32Array(MOST * 12),
+    buffer = new THREE.InstancedInterleavedBuffer(rows, 12).setUsage(THREE.DynamicDrawUsage),
     shape = new THREE.InstancedBufferGeometry(),
     ball = new THREE.Sphere(),
     frustum = new THREE.Frustum(),
-    matrix = new THREE.Matrix4();
-  table.source.dataReady = false;
-  table.needsUpdate = true;
-  renderer.initTexture(table);
+    matrix = new THREE.Matrix4(),
+    one = new Float32Array(1),
+    bits = new Uint32Array(one.buffer);
   for (const name of ["position", "normal"]) shape.setAttribute(name, home.attributes[name]);
   shape.setIndex(home.index);
-  shape.setAttribute("id", ids);
+  shape.setAttribute("spot", new THREE.InterleavedBufferAttribute(buffer, 4, 0));
+  shape.setAttribute("walls", new THREE.InterleavedBufferAttribute(buffer, 4, 4));
+  shape.setAttribute("mark", new THREE.InterleavedBufferAttribute(buffer, 4, 8));
   shape.instanceCount = 0;
-  const take = (p: Piece): void => {
-    if (!p.houses) return;
-    const part = new THREE.DataTexture(
-      p.table,
-      TABLE * 3,
-      p.table.length / (TABLE * 12),
-      THREE.RGBAIntegerFormat,
-      THREE.UnsignedShortType,
-    );
-    renderer.copyTextureToTexture(part, table, null, new THREE.Vector2(0, p.start));
-    part.dispose();
+  const put = (at: number, p: Piece, k: number): void => {
+    const t = p.table,
+      o = k * WORDS;
+    rows[at] = p.x + t[o] / UNIT;
+    rows[at + 1] = p.y + t[o + 1] / UNIT;
+    rows[at + 2] = t[o + 2] * 0.01;
+    rows[at + 3] = t[o + 3] * 0.01;
+    rows[at + 4] = t[o + 4] * 0.02;
+    rows[at + 5] = t[o + 5] * 0.02;
+    rows[at + 6] = t[o + 6] * 0.02;
+    rows[at + 7] = (t[o + 7] & 32767) * 0.02;
+    rows[at + 8] = ((t[o + 8] & 255) * Math.PI) / 256;
+    bits[0] = (t[o + 10] | (t[o + 11] << 16)) >>> 0;
+    rows[at + 9] = one[0];
+    rows[at + 10] = (t[o + 8] >> 8) & 15;
+    rows[at + 11] = t[o + 7] >= 32768 ? 1 : 0;
   };
   const list = (
     all: Iterable<Piece>,
@@ -72,7 +78,6 @@ export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.B
     camera: THREE.Camera,
     old: (x: number, y: number) => boolean,
   ): void => {
-    const out = ids.array as Uint32Array;
     let n = 0;
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const p of all) {
@@ -93,19 +98,18 @@ export const homes = (renderer: THREE.WebGLRenderer, rows: number, home: THREE.B
             k < few.from[c + 1] && n < MOST && sizeOf(p.table, few.ids[k]) > near * thin * 0.5;
             k += 1
           )
-            out[n++] = p.start * TABLE + few.ids[k];
+            put(n++ * 12, p, few.ids[k]);
           continue;
         }
-        const much = Math.min(larger(p.table, from, count, near * thin), MOST - n),
-          first = p.start * TABLE + from;
-        for (let k = 0; k < much; k += 1) out[n + k] = first + k;
+        const much = Math.min(larger(p.table, from, count, near * thin), MOST - n);
+        for (let k = 0; k < much; k += 1) put((n + k) * 12, p, from + k);
         n += much;
       }
     }
     shape.instanceCount = n;
-    ids.clearUpdateRanges();
-    ids.addUpdateRange(0, n);
-    ids.needsUpdate = true;
+    buffer.clearUpdateRanges();
+    buffer.addUpdateRange(0, n * 12);
+    buffer.needsUpdate = true;
   };
-  return { table, shape, take, list };
+  return { shape, list };
 };

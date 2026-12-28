@@ -15,7 +15,6 @@ import {
   sample,
   screenUV,
   unpackRGBToNormal,
-  vec3,
   vec4,
   velocity,
 } from "three/tsl";
@@ -28,14 +27,7 @@ import type { CityView, RoomView } from "../contracts/picture";
 import { owned } from "./scene-pipes";
 import { rooms } from "./shapes";
 
-const CONTRAST = 0.4,
-  COLOUR = 1.12;
-const shown = (picture: THREE.Node<"vec4">, tone: THREE.ToneMapping): THREE.Node<"vec4"> => {
-  const seen = renderOutput(picture, tone, THREE.SRGBColorSpace) as unknown as THREE.Node<"vec4">,
-    c = seen.rgb.clamp(0, 1),
-    firm = mix(c, c.mul(c).mul(c.mul(-2).add(3)), CONTRAST);
-  return vec4(mix(vec3(firm.dot(vec3(0.2126, 0.7152, 0.0722))), firm, COLOUR), 1);
-};
+export const TONE = THREE.NeutralToneMapping;
 const SHADE = 0.75;
 export const once = (
   renderer: THREE.WebGPURenderer,
@@ -60,7 +52,7 @@ export const once = (
     glow = bloom(steady, 0.06, 0.5, 1.6),
     picture = steady.add(glow) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
-  line.outputNode = shown(picture, tone);
+  line.outputNode = renderOutput(picture, tone, THREE.SRGBColorSpace);
   return {
     line,
     eye,
@@ -113,7 +105,7 @@ export const pipe = (
     picture = traa(picture, depth, first.getTextureNode("velocity"), camera) as unknown as THREE.Node<"vec4">;
   if (on.has("bloom")) picture = picture.add(bloom(picture, 0.06, 0.5, 1.6)) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
-  line.outputNode = shown(picture, tone);
+  line.outputNode = renderOutput(picture, tone, THREE.SRGBColorSpace);
   return line;
 };
 
@@ -154,7 +146,7 @@ export const compose = (renderer: THREE.WebGPURenderer, roomPass: RoomPass, city
       alpha = raw.a,
       room = layer === roomPass,
       colour = room ? vec4(raw.rgb.div(alpha.max(0.0001)), alpha) : raw;
-    return { alpha, rgb: toneMapping(THREE.AgXToneMapping, room ? 1 : exposure, colour).rgb };
+    return { alpha, rgb: toneMapping(TONE, room ? 1 : exposure, colour).rgb };
   });
   const rgb = top ? bottom.rgb.mul(top.alpha.oneMinus()).add(top.rgb.mul(top.alpha)) : bottom.rgb.mul(bottom.alpha);
   line.outputColorTransform = false;

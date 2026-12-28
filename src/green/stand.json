@@ -1,0 +1,25 @@
+{
+  "forms": {
+    "broad": { "preset": "Oak Medium", "leaf": "oak", "bark": "oak", "evergreen": 0, "size": 1.15 },
+    "tall": { "preset": "Ash Medium", "leaf": "ash", "bark": "oak", "evergreen": 0, "size": 1.2 },
+    "cone": { "preset": "Pine Medium", "leaf": "pine", "bark": "pine", "evergreen": 1, "size": 1.25 },
+    "small": { "preset": "Ash Small", "leaf": "ash", "bark": "willow", "evergreen": 0, "size": 1.2 }
+  },
+  "kinds": {
+    "maple": "broad",
+    "oak": "broad",
+    "linden": "broad",
+    "willow": "broad",
+    "elm": "tall",
+    "locust": "tall",
+    "birch": "small",
+    "bloom": "small",
+    "spruce": "cone"
+  },
+  "seeds": [7, 41],
+  "levels": {
+    "near": { "leaves": 0.6, "wood": 2600, "bunch": false },
+    "middle": { "leaves": 0.13, "wood": 420, "bunch": true },
+    "light": { "leaves": 0.045, "wood": 90, "bunch": true }
+  }
+}

@@ -37,7 +37,6 @@
     "src/games/zombies/bare.ts",
     "src/games/zombies/moves.ts",
     "src/green/pack.ts",
-    "src/green/shapes.ts",
     "src/green/shop/make.ts",
     "src/neon/busy.ts",
     "src/neon/towers.ts",

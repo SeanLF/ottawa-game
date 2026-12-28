@@ -24,3 +24,5 @@ test("a car needs more road to stop in the wet, more in snow and the most on ice
   assert.ok(snow > dry * 1.7 && ice < dry * 6, `${dry} ${snow} ${ice}`);
 });
 test("on a dry road the engine stays as it is", () => assert.equal(onto(engine, gripOn(DRY)), engine));
+test("freezing rain makes every road as slippery as ice", () =>
+  assert.equal(gripOn({ ...DRY, wet: 1, glaze: 1 }), gripOn({ ...DRY, ice: true })));

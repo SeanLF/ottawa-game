@@ -17,7 +17,7 @@ import type { Node } from "three/webgpu";
 import { cleared } from "../winter/cleared.ts";
 import { Stuff } from "./light.ts";
 import { scan } from "./sets.ts";
-import { snowy, type World } from "./skins.ts";
+import { lying, type World } from "./weather.ts";
 import { oldHere } from "./years.ts";
 
 type F = Node<"float">;
@@ -61,21 +61,23 @@ export const laneSkin = (world: World): Stuff => {
     tar = scan("asphalt"),
     at = positionWorld.xz.div(3),
     grain = texture(tar.c, at).rgb.div(vec3(...(tar.mean as [number, number, number]))),
-    ground = mix(vec3(0.115, 0.113, 0.11), vec3(0.06, 0.2, 0.09), cross).mul(grain),
+    ground = mix(vec3(0.078, 0.077, 0.076), vec3(0.06, 0.2, 0.09), cross).mul(grain),
     ruled = mix(mix(ground, vec3(0.62, 0.4, 0.06), dash), vec3(0.66), max(sign, blocks, edge)),
     laid = mix(ruled, vec3(0.42, 0.41, 0.385), kerb),
     earth = mix(laid, vec3(0.215, 0.176, 0.13), oldHere()),
     { bare, fresh } = cleared(),
-    top = snowy(
-      world,
-      float(0.42).mul(bare.oneMinus()) as unknown as F,
-      earth as unknown as V3,
-      float(0.85) as unknown as F,
-    ),
+    top = lying(world, {
+      share: float(0.42).mul(bare.oneMinus()) as unknown as F,
+      colour: earth as unknown as V3,
+      rough: float(0.85) as unknown as F,
+      high: texture(tar.s, at).b as unknown as F,
+      open: true,
+      normal: normalMap(texture(tar.n, at), vec2(1)) as unknown as V3,
+    }),
     m = new Stuff();
   m.name = "lane";
   m.colorNode = top.colour.mul(mix(1, 0.55, fresh.mul(world.snow ?? 0)));
   m.roughnessNode = top.rough;
-  m.normalNode = normalMap(texture(tar.n, at), vec2(1));
+  m.normalNode = top.normal;
   return m;
 };

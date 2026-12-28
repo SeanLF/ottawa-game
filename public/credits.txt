@@ -13,7 +13,7 @@ Flags of the embassies: flag-icons by Panayiotis Lipiridis (MIT), https://github
 
 Trees
 Shapes: made with ez-tree by Daniel Greenheck (MIT), https://github.com/dgreenheck/ez-tree
-Oak, ash and pine leaves: from the ez-tree package (MIT)
+Trees, with their oak, ash and pine leaves: EZ-Tree by Daniel Greenheck, https://github.com/dgreenheck/ez-tree (MIT). Changed: fewer leaves and simpler wood further away
 Birch bark: Poly Haven sakura_bark, made paler; pine bark: Poly Haven pine_bark, https://polyhaven.com (CC0)
 Oak bark: Poly Haven, https://polyhaven.com/a/bark_brown_02 (CC0)
 Willow bark: Poly Haven, https://polyhaven.com/a/bark_willow_02 (CC0)

@@ -22,6 +22,8 @@ export interface Put {
   size?: number;
   month?: number;
   hangs?: boolean;
+  goods?: boolean;
+  tint?: [number, number, number];
 }
 
 const lots = (seed: number) => () => {

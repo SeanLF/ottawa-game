@@ -1,4 +1,3 @@
-import { cleared } from "../winter/cleared.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -29,20 +28,15 @@ import {
 import type { Skin } from "../nordic/soup.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
+import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { type Finish, finishIndices, FINISHES, STEPS } from "./part.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
+export type { World };
 type F = Node<"float">;
-export interface World {
-  noise: THREE.Texture;
-  land: { map: THREE.Texture; x: number; z: number; wide: number } | null;
-  night: F;
-  snow?: F;
-  old?: () => F;
-}
 interface Coat {
   set: Name;
   wide: number;
@@ -54,7 +48,7 @@ interface Coat {
   gloss?: number;
 }
 
-const CALM = 0.72,
+const CALM = 0.88,
   SOIL = vec3(0.16, 0.135, 0.105),
   room = uniform(1).setGroup(renderGroup);
 const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
@@ -96,38 +90,14 @@ const leaning = (map: THREE.Texture, wide: number, high: number, much: number): 
 };
 const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
 
-const WHITE = vec3(0.74, 0.79, 0.86);
-export const snowy = ({ noise, snow }: World, share: F | number, colour: V3, rough: F): { colour: V3; rough: F } => {
-  if (!snow) return { colour, rough };
-  const at = positionWorld.xz,
-    drift = spots(noise, 13, at)
-      .g.mul(0.6)
-      .add(spots(noise, 2.6, at).a.mul(0.4)),
-    lies = smoothstep(0, 0.16, snow.mul(share).sub(drift.mul(0.75).add(0.1))).mul(
-      smoothstep(0.45, 0.8, normalWorldGeometry.y),
-    ),
-    soft = WHITE.mul(spots(noise, 5, at).r.mul(0.22).add(0.86));
-  return { colour: mix(colour, soft, lies), rough: mix(rough, float(0.85), lies) };
-};
 const weathered = (world: World, colour: V3, dirt: number, foot = true): { colour: V3; rough: F } => {
-  const { noise } = world,
-    big = around(noise, 31).r,
-    mid = around(noise, 9).g,
-    runs = around(noise, 7).b,
-    fine = around(noise, 2.2).a,
-    rise = foot ? riseOver(world) : float(9);
-  const stain = big
+  const age = around(world.noise, 14),
+    low = foot ? smoothstep(0.05, 0.6, age.g.mul(1.6).add(0.2).sub(riseOver(world))).mul(0.3 * dirt) : float(0),
+    stain = age.r
       .sub(0.5)
-      .mul(0.95 * dirt)
-      .add(mid.sub(0.5).mul(0.45 * dirt))
-      .add(fine.sub(0.5).mul(0.35 * dirt)),
-    wash = smoothstep(0.5, 0.72, runs).mul(0.34 * dirt),
-    low = smoothstep(0.1, 0.35, max(0, float(1.05).add(mid.sub(0.5).mul(2.4)).sub(rise)).div(2)).mul(0.62 * dirt);
-  const aged = colour.mul(stain.add(1).clamp(0.5, 1.4)).mul(mix(vec3(1.05, 1, 0.92), vec3(0.95, 1, 1.05), big));
-  return {
-    colour: mix(mix(aged, aged.mul(vec3(0.52, 0.5, 0.48)), wash), mix(aged.mul(0.5), SOIL.mul(0.6), 0.45), low),
-    rough: wash.add(low).mul(0.12),
-  };
+      .mul(0.3 * dirt)
+      .add(1);
+  return { colour: mix(colour.mul(stain), SOIL.mul(0.7), low) as unknown as V3, rough: low.mul(0.12) };
 };
 
 export const scans = { on: true };
@@ -149,11 +119,17 @@ const coat = (
     form = seen(s.s),
     { colour, rough } = weathered(world, calm(base).mul(calm(cloth, hue)), dirt);
   m.name = `scan ${set}`;
-  const top = snowy(world, 1.05, colour.mul(mix(0.55, 1, form.r)), form.g.add(rough).sub(gloss).clamp(0.2, 1));
+  const top = lying(world, {
+    share: 1.05,
+    colour: colour.mul(mix(0.55, 1, form.r)),
+    rough: form.g.add(rough).sub(gloss).clamp(0.2, 1),
+    high: form.b,
+    normal: (at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8)) as unknown as V3,
+  });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.metalnessNode = float(0);
-  m.normalNode = at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8);
+  m.normalNode = top.normal;
   m.aoNode = form.r;
   return m;
 };
@@ -164,15 +140,15 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => 
     chips = smoothstep(0.72, 0.76, around(world.noise, 0.24).g),
     { colour, rough: more } = weathered(world, calm(base), 0.55);
   m.name = "paint";
-  const top = snowy(
-    world,
-    1.05,
-    mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
-    float(rough).add(fine.sub(0.5).mul(0.5)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
-  );
+  const top = lying(world, {
+    share: 1.05,
+    colour: mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
+    rough: float(rough).add(fine.sub(0.5).mul(0.5)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
+    normal: bumpMap(fine, float(0.12)) as unknown as V3,
+  });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
-  m.normalNode = bumpMap(fine, float(0.12));
+  m.normalNode = top.normal;
   return m;
 };
 
@@ -302,23 +278,10 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
     glow: glow(world),
   };
 };
-const trodden = ({ noise }: World, colour: V3, high: F): { colour: V3; rough: F } => {
-  const at = positionWorld.xz,
-    big = spots(noise, 37, at).r,
-    mid = spots(noise, 11, at.yx).g,
-    fine = spots(noise, 1.7, at).a,
-    dust = smoothstep(0.4, 0.68, mid.mul(0.6).add(big.mul(0.4))).mul(0.3),
-    damp = smoothstep(
-      0.57,
-      0.66,
-      big
-        .mul(0.55)
-        .add(spots(noise, 5, at).g.mul(0.45))
-        .add(float(0.5).sub(high).mul(0.09)),
-    ),
-    gum = smoothstep(0.79, 0.81, spots(noise, 0.75, at).a).mul(0.4);
-  const worn = mix(colour, vec3(0.27, 0.245, 0.205), dust).mul(big.mul(0.5).add(fine.mul(0.4)).add(0.55));
-  return { colour: mix(mix(worn, worn.mul(vec3(0.58, 0.58, 0.6)), damp), vec3(0.07), gum), rough: damp.mul(-0.36) };
+export const trodden = ({ noise }: World, colour: V3, high: F): { colour: V3; rough: F } => {
+  const worn = spots(noise, 17),
+    damp = smoothstep(0.6, 0.72, worn.r.add(float(0.5).sub(high).mul(0.09)));
+  return { colour: colour.mul(worn.g.mul(0.3).add(0.85)).mul(mix(1, 0.72, damp)), rough: damp.mul(-0.25) };
 };
 const PALE = vec3(0.47, 0.425, 0.35),
   BASALT = vec3(0.085, 0.084, 0.086);
@@ -378,64 +341,19 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
     way = normalMap(texture(s.n, at), vec2(1.2));
   }
   const { colour, rough } = trodden(world, stone, form.b);
-  const top = snowy(world, 0.6, colour.mul(mix(0.5, 1, form.r)), form.g.add(rough).clamp(0.28, 1));
+  const top = lying(world, {
+    share: 0.68,
+    colour: colour.mul(mix(0.5, 1, form.r)),
+    rough: form.g.add(rough).clamp(0.28, 1),
+    high: form.b,
+    open: true,
+    normal: way as unknown as V3,
+  });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
-  m.normalNode = way as never;
+  m.normalNode = top.normal;
   m.aoNode = form.r;
   Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  return m;
-};
-
-type Picture = THREE.TextureNode<"vec4">;
-type Seen = THREE.Texture | ((at: V2) => Picture);
-const look = (seen: Seen, at: V2): Picture => (typeof seen === "function" ? seen(at) : texture(seen, at)) as Picture;
-export interface Plot {
-  air: Seen;
-  drive: Seen;
-  pave: Seen | null;
-  kerb: number | F;
-  at?: V2;
-}
-export const groundSkin = (world: World, { air, drive, pave, kerb, at = uv() }: Plot): Stuff => {
-  const [tar, slab] = [scan("asphalt"), scan("flags")],
-    m = new Stuff(),
-    xz = positionWorld.xz,
-    seen = look(air, at).rgb,
-    soft = look(air, at).level(float(4)).rgb,
-    green = smoothstep(0.004, 0.03, seen.g.sub(max(seen.r, seen.b).mul(0.99)));
-  const road = smoothstep(-0.05, 0.05, look(drive, at).r.sub(0.50196).mul(kerb)),
-    walk = pave ? smoothstep(-0.05, 0.05, look(pave, at).r.sub(0.50196).mul(3.984)) : float(0),
-    light = evenly(soft).clamp(0.08, 0.4),
-    stone = max(walk, green.oneMinus().mul(road.oneMinus()).mul(0.7));
-  const mean = (s: Scan) => vec3(...(s.mean as [number, number, number])),
-    black = texture(tar.c, xz.div(3))
-      .rgb.div(mean(tar))
-      .mul(vec3(0.115, 0.113, 0.11))
-      .mul(light.mul(1.6).add(0.75)),
-    slabs = texture(slab.c, xz.div(2.4))
-      .rgb.div(mean(slab))
-      .mul(vec3(0.3, 0.285, 0.26)),
-    sod = mix(vec3(0.05, 0.085, 0.022), vec3(0.12, 0.15, 0.05), spots(world.noise, 3, xz).a);
-  const form = mix(vec3(0.95, 0.85, 0.5), vec3(0.95, 0.88, 0.5), road),
-    old = world.old?.() ?? float(0),
-    earth = mix(vec3(0.15, 0.118, 0.085), vec3(0.285, 0.236, 0.176), spots(world.noise, 6, xz).g),
-    laid = mix(mix(mix(seen.mul(0.6), sod, green), slabs, stone), black, road),
-    past = mix(mix(sod, earth, smoothstep(0.35, 0.6, spots(world.noise, 19, xz).r)), earth, road),
-    { colour, rough } = trodden(world, mix(laid, past, old), form.b);
-  m.name = "ground";
-  const share = mix(mix(1.15, 0.6, stone), 0.42, road.mul(old.oneMinus().mul(0.8).add(0.2))) as unknown as F,
-    { bare, fresh } = cleared(),
-    top = snowy(
-      world,
-      share.mul(bare.oneMinus()) as unknown as F,
-      colour.mul(mix(0.6, 1, form.r)),
-      form.g.add(rough).clamp(0.3, 1),
-    ),
-    wet = fresh.mul(world.snow ?? 0);
-  m.colorNode = top.colour.mul(mix(1, 0.55, wet));
-  m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
-  m.normalNode = normalMap(texture(tar.n, xz.div(3)), vec2(1));
   return m;
 };
 

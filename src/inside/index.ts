@@ -125,11 +125,12 @@ export const inside = async (
     for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";
   };
   const list: () => Promise<Piece[]> = () =>
-    Promise.all(
-      ["index", "winter", "court"].map((f) =>
+    Promise.all([
+      ...["index", "winter", "court"].map((f) =>
         fetch(`/models/shop/${f}.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>),
       ),
-    ).then((all) => {
+      fetch("/models/goods/goods.json", { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>),
+    ]).then((all) => {
       const shop = all.flat(),
         tree = shop.find((p) => p.id === "tree");
       return [

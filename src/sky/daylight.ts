@@ -1,5 +1,5 @@
 import { type Light, light, veil } from "./light";
-import { uGarden, uNight, uSeason, uWet } from "../winter/season";
+import { uGarden, uIce, uNight, uSeason, uSky, uWet } from "../winter/season";
 import { dressed, tinted } from "../neon/rules";
 import { uNeon, uNeonFull } from "../neon/shader";
 import { uOld } from "../old/shader";
@@ -25,6 +25,8 @@ export interface Weather {
   rain: number;
   cloud: number;
   mist: number;
+  ice: number;
+  storm: number;
 }
 const NAMES = [
   "snow",
@@ -39,6 +41,8 @@ const NAMES = [
   "rain",
   "cloud",
   "mist",
+  "ice",
+  "storm",
 ] as const;
 interface Sky {
   apply: (l: Light, milky: number, cloud: number) => void;
@@ -100,6 +104,13 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       Object.assign(uSeason.value, { x: air.snow, y: air.autumn, z: air.spring, w: air.bare });
       Object.assign(uGarden.value, { x: air.lawn, y: air.beds, z: air.boxes, w: air.vines });
       uWet.value = Math.min(1, air.rain * 2 + air.snow * (1 - air.snow) * THIN);
+      uIce.value = air.ice;
+      Object.assign(uSky.value, {
+        x: air.rain,
+        y: Math.max(air.mist, air.rain * 0.35, air.snowing * 0.2),
+        z: air.cloud,
+        w: air.storm,
+      });
       uNight.value = glow.night;
       const full = cyber.day + (1 - cyber.day) * glow.night;
       uNeonFull.value.set(full, full * (cyber.wet ?? 0), full * (cyber.haze ?? 0), 1);
