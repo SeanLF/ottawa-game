@@ -248,5 +248,17 @@
     "credit": {"at": [2.7, -3.6], "lines": ["Women Are Persons!", "Barbara Paterson", "2000"]},
     "from": "Irene Parlby, Louise McKinney, Nellie McClung, Emily Murphy and Henrietta Muir Edwards, 2000, now beside the Senate: https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/women-are-persons.html; artist: https://sencanada.ca/en/sencaplus/how-why/exclusive-meet-the-sculptor-who-immortalized-canadas-famous-five. Place: OpenStreetMap way 309495040. Form and the way they stand after photos of 3, 17 and 29 September 2016 on Parliament Hill (CC BY-SA 4.0 and 2.0) on Wikimedia Commons that were only looked at; how they stand at the new place is not known to us. Size and direction are estimates; the faces are left plain on purpose.",
     "apart": true
+  },
+  {
+    "name": "National Aboriginal Veterans Monument",
+    "at": [292.8, 110.26],
+    "face": -2.588,
+    "see": 260,
+    "near": 60,
+    "parts": [],
+    "solid": [[0, 0, 1.25]],
+    "instead": [[292.8, 110.26, 4]],
+    "credit": {"at": [0, 1.7], "lines": ["National Aboriginal Veterans Monument", "Confederation Park", "Bronze"]},
+    "from": "Place and name: OpenStreetMap node 1449007333, Confederation Park. Its own small composition, not a copy of the real sculpture: four standing men and women facing the four directions back to back on one plinth, and a bird with spread wings above, in ordinary coats. Size and faces are estimates."
   }
 ]

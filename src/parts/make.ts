@@ -77,6 +77,7 @@ import { stewart } from "./stewart.ts";
 import { tabaret } from "./tabaret.ts";
 import { thunderhead } from "./thunderhead.ts";
 import { watchmen } from "./watchmen.ts";
+import { veterans } from "./veterans.ts";
 import { covers, edges, wallsOf } from "./shape.ts";
 import { sheet, unit } from "./sheet.ts";
 
@@ -911,6 +912,17 @@ const THINGS = [
     clear: 1.2,
     walls: [round(-36.9, 911.3, 0.85)],
     draw: watchmen,
+  },
+  {
+    name: "National Aboriginal Veterans Monument",
+    file: "veterans",
+    x: 292.8,
+    y: 110.26,
+    z: 68.0,
+    r: 1.7,
+    clear: 2.2,
+    walls: [round(292.8, 110.26, 1.7)],
+    draw: veterans,
   },
   {
     name: "Reconciliation, the Peacekeeping Monument",

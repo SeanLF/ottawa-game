@@ -130,6 +130,47 @@ const baked = (root: Object3D): Whole => {
   const low = Math.min(...v.filter((_, k) => k % 3 === 1));
   return { v: new Float32Array(v.map((c, k) => (k % 3 === 1 ? c - low : c))), n, index: new Uint32Array(index) };
 };
+const clipped = ({ v, n, index }: Whole, cut: number): Whole => {
+  const V: number[] = [],
+    N: number[] = [],
+    I: number[] = [],
+    spots = new Map<string, number>();
+  const at = (k: number) => ({ p: [v[k * 3], v[k * 3 + 1], v[k * 3 + 2]], q: [n[k * 3], n[k * 3 + 1], n[k * 3 + 2]] });
+  const mid = (a: ReturnType<typeof at>, b: ReturnType<typeof at>) => {
+    const t = (cut - a.p[1]) / (b.p[1] - a.p[1]);
+    return { p: a.p.map((x, i) => x + (b.p[i] - x) * t), q: a.q.map((x, i) => x + (b.q[i] - x) * t) };
+  };
+  const push = (a: ReturnType<typeof at>) => {
+    const key = a.p.map((c) => Math.round(c * 1000)).join();
+    const had = spots.get(key);
+    if (had !== undefined) return had;
+    spots.set(key, V.length / 3);
+    V.push(...a.p);
+    N.push(...a.q);
+    return V.length / 3 - 1;
+  };
+  for (let k = 0; k < index.length; k += 3) {
+    const tri = [at(index[k]), at(index[k + 1]), at(index[k + 2])],
+      above = tri.map((a) => a.p[1] >= cut);
+    if (above.every(Boolean)) {
+      I.push(push(tri[0]), push(tri[1]), push(tri[2]));
+      continue;
+    }
+    if (!above.some(Boolean)) continue;
+    const out = [];
+    for (let j = 0; j < 3; j += 1) {
+      const a = tri[j],
+        b = tri[(j + 1) % 3],
+        u = above[j],
+        w = above[(j + 1) % 3];
+      if (u) out.push(a);
+      if (u !== w) out.push(mid(a, b));
+    }
+    for (let j = 1; j + 1 < out.length; j += 1) I.push(push(out[0]), push(out[j]), push(out[j + 1]));
+  }
+  const low = Math.min(...V.filter((_, k) => k % 3 === 1));
+  return { v: new Float32Array(V.map((c, k) => (k % 3 === 1 ? c - low : c))), n: N, index: new Uint32Array(I) };
+};
 const thinned = ({ v, n, index }: Whole, most: number, error: number): Thin => {
   const [kept] = MeshoptSimplifier.simplify(index, v, 3, most * 3, error, ["Prune"]),
     ids = [...new Set(kept)],
@@ -156,7 +197,7 @@ for (const [name, pose] of Object.entries(POSES)) {
   const root = new FBXLoader().parse(bytes, "");
   root.updateMatrixWorld(true);
   posed(root, pose);
-  const whole = baked(root);
+  const whole = pose.cut === undefined ? baked(root) : clipped(baked(root), pose.cut);
   out[name] = { near: thinned(whole, pose.most ?? 4500, 0.01), far: thinned(whole, 300, 0.2) };
   console.log(name, whole.index.length / 3, out[name].near.t.length / 3, out[name].far.t.length / 3);
 }
