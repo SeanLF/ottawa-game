@@ -1,4 +1,4 @@
-import type { GableSpec } from "./gable.ts";
+import type { Coat, GableSpec } from "./gable.ts";
 import { ends, gable } from "./gable.ts";
 import type { Wall } from "./shape.ts";
 import type { sheet } from "./sheet.ts";
@@ -788,20 +788,7 @@ const GREEN = linear("#6f9c86"),
   TIN = linear("#c3c6c8");
 const GLASS: Record<string, string> = { curtain: "curtain:0", silver: "silver" };
 const STYLES: Record<string, Style> = styles;
-interface Dress {
-  paint?: string[];
-  made?: number;
-  round?: boolean;
-  look?: string;
-  trim?: string;
-  roof?: string;
-  tiles?: string[];
-  buttress?: boolean;
-  dormers?: number;
-  chimneys?: number;
-  pilasters?: boolean;
-  crenel?: boolean;
-}
+type Dress = Partial<Style>;
 interface OldPart {
   ring: Point[];
   holes: Point[][];
@@ -847,7 +834,7 @@ export const dressed = (r: OldBuilding, photo?: string) => {
     trim = linear(st.trim),
     over = linear(pick(st.tiles, 1)),
     church = /church/.test(r.style);
-  const kit = {
+  const kit: Kit = {
     look: church ? `hall:${made + (st.round ? 4 : 0)}` : look,
     plain,
     belfry: `${church ? "belfry" : st.look === "curtain" ? "curtain" : "arches"}:${made + (st.round && church ? 4 : 0)}`,
@@ -926,11 +913,11 @@ export const finish = (s: Sheet, { old, kit, parts, stacks }: Made, detail: bool
       detail,
     );
   for (const p of old.porticos) portico(s, p, kit, detail);
-  const coat = {
+  const coat: Coat = {
     plain: kit.plain,
     trim: kit.trim,
     tone: kit.tone,
-    roof: [roofLook(kit.roof), roofTone(kit.roof)] as [Look, number[]],
+    roof: [roofLook(kit.roof), roofTone(kit.roof)],
   };
   for (const p of old.gables === true ? ends(parts[0]) : (old.gables ?? [])) gable(s, p, coat, detail);
   for (const p of parts) {
