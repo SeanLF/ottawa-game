@@ -28,7 +28,7 @@ export interface Known {
   has: (attribute: string) => boolean;
 }
 const ROWS: readonly (readonly [RegExp, Kind])[] = [
-  [/^(pitched|placed solarpunk|farTree|tree-flat|low-|bank|snow)/, "none"],
+  [/^(pitched|placed solarpunk|tree-flat|low-|bank|snow)/, "none"],
   [/^ground$/, "ground"],
   [/^(deck|lane|track)$/, "road"],
   [/^paving /, "paving"],
