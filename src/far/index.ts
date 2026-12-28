@@ -11,6 +11,7 @@ import type { Afar } from "../old/afar";
 import { bygone } from "../old/bygone";
 import { oldWave, past } from "../core/past";
 import { homes, stayed } from "./homes";
+import { house as houseOf } from "./house";
 import { land as landOf } from "./land";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
@@ -181,14 +182,15 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       });
     }
   });
-  const [got, { rows }] = await Promise.all([files(), index]),
+  const [got] = await Promise.all([files(), index]),
     drawn = plan(renderer, got.heights[0]),
-    town = homes(renderer, rows, homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)),
+    town = homes(homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)),
     group = new THREE.Group(),
-    { tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }),
+    { tree } = looks(got, drawn.uniforms),
     cover = covering(FORGET),
     state = new Uint8Array(CELLS * CELLS * 4),
-    cells = new THREE.DataTexture(state, CELLS, CELLS);
+    cells = new THREE.DataTexture(state, CELLS, CELLS),
+    house = houseOf(got, drawn.uniforms.high.value, cells);
   let then: Afar | null = null,
     survey: Afar | null = null;
   const aged = new Map<Piece, Float32Array>(),
@@ -221,7 +223,6 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   take = (p) => {
     drawn.add(p, soilOf(p));
-    town.take(p);
     thinned = false;
   };
   leave = (p) => {
