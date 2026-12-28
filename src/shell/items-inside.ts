@@ -4,7 +4,7 @@ import fittings from "../inside/fittings.json" with { type: "json" };
 import type { Kit, Stuff } from "../inside/fittings.ts";
 import places from "../inside/places.json" with { type: "json" };
 import stalls from "../inside/stalls.json" with { type: "json" };
-import type { Source } from "./items-source.ts";
+import { FRONT_EAST, type Source } from "./items-source.ts";
 
 type Size = readonly number[];
 interface Piece {
@@ -210,6 +210,7 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
 
 export const insideSource: Source = {
   name: "inside",
+  front: FRONT_EAST,
   list: async () => unique,
   make: makeOf,
 };

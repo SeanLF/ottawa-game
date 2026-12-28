@@ -12,7 +12,7 @@ import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
 import { gallery } from "./items-draw";
-import { gather } from "./items-source";
+import { FRONT_EAST, gather } from "./items-source";
 import { sources } from "./items-sources";
 import { ItemsPanel } from "./items-panel";
 import { field, label, sign, spacing } from "./items.json";
@@ -170,6 +170,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         const words = wordRows(stock),
           furnitureSource = {
             name: "furniture",
+            front: FRONT_EAST,
             list: async () => furnitureOf(stock, words),
             make: async (id: string) => stock.make(Number(id), words.get(Number(id))),
           },
