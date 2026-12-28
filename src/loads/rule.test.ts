@@ -10,7 +10,7 @@ import { boxOf, comes, forgotten, isLow, loads, looks, numbers, piecesOf, spares
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine;
 await E.init();
 const logs = loads["timber-truck"],
-  TRUCK = { front: 4.36, rear: -5.48, wide: 2.48 };
+  TRUCK = { front: 4.33, rear: -4.33, wide: 2.48 };
 const drops = (speed: number, slope = 0, trucks = 1) => {
   const s = stage(E),
     ground = (_: number, z: number): number => z * slope,
