@@ -1,4 +1,4 @@
-import { dreamAt } from "../neon/tsl";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -131,9 +131,10 @@ interface Spot {
   door: F;
 }
 const spotOf = (): Spot => {
-  const slot = attribute<"float">("slot", "float") as F,
+  const mark = attribute<"vec3">("mark", "vec3") as V3,
+    slot = mark.z as F,
     kind = attribute<"vec4">("kind", "vec4") as V4,
-    uvB = attribute<"vec2">("uv", "vec2") as V2,
+    uvB = mark.xy as V2,
     im = referenceAttribute("instanceMatrix", "mat4") as unknown as Spot["im"],
     trans = im.mul(vec4(0, 0, 0, 1)).xyz as V3,
     place = vec2(trans.x, trans.z.negate()) as V2,

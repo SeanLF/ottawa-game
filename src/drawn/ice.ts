@@ -19,7 +19,7 @@ import {
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
-import { dreamAt } from "../neon/tsl";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import type { Lantern } from "./lanterns.ts";
 
 type F = Node<"float">;

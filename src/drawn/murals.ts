@@ -20,7 +20,7 @@ import {
 import type { Block } from "../city/block";
 import { me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
-import { dreamAt } from "../neon/tsl";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import { packed } from "../packed/packed";
 import { low, styleAt } from "../design/compose";
 import { styles } from "../design/styles";

@@ -19,7 +19,7 @@ import {
 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Surface } from "../draw/blocks/surface.ts";
-import { dreamAt } from "../neon/tsl";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import { uSeason } from "../winter/season.ts";
 import type { Bench } from "./fixtures.ts";
 

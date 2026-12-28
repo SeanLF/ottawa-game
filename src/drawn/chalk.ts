@@ -21,7 +21,7 @@ import { type Block, maskOf } from "../city/block";
 import { CELL, me, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
-import { dreamAt } from "../neon/tsl";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import { packed } from "../packed/packed";
 import { uSeason } from "../winter/season.ts";
 import { banks } from "../seats/places.ts";

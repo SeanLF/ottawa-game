@@ -48,26 +48,3 @@ export const townly = (i: number, j: number): number => {
         n += 1;
   return n === SEEN * SEEN ? 1 : n ? 0.5 : 0;
 };
-const metres = (v: number): string => v.toFixed(1),
-  sides = rings.flatMap(({ line }) =>
-    line.map((b, k) => {
-      const a = line[(k + line.length - 1) % line.length];
-      return `vec4(${[...a, ...b].map(metres).join()})`;
-    }),
-  );
-const box = rings.reduce(
-  (b, { low, high }) => [
-    Math.min(b[0], low[0]),
-    Math.min(b[1], low[1]),
-    Math.max(b[2], high[0]),
-    Math.max(b[3], high[1]),
-  ],
-  [Infinity, Infinity, -Infinity, -Infinity],
-);
-export const TOWN = `
-const vec4 sidesO[${sides.length}] = vec4[${sides.length}](${sides.join()});
-float townO(vec2 p) {
-  p += (vec2(noise2(p * 0.031), noise2(p * 0.031 + 17.0)) - 0.5) * 34.0; if (p.x < ${metres(box[0])} || p.y < ${metres(box[1])} || p.x > ${metres(box[2])} || p.y > ${metres(box[3])}) return 0.0;
-  bool inside = false; for (int k = 0; k < ${sides.length}; k++) { vec4 s = sidesO[k]; if ((s.y > p.y) != (s.w > p.y) && p.x < s.x + (p.y - s.y) / (s.w - s.y) * (s.z - s.x)) inside = !inside; }
-  return inside ? 1.0 : 0.0;
-}`;

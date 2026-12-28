@@ -5,8 +5,7 @@ export interface Lane {
   half: number;
   box: [number, number, number, number];
 }
-const [NEAR, GONE] = rules.near,
-  f = (v: number) => v.toFixed(3);
+const [NEAR, GONE] = rules.near;
 export const mains = (ways: number[][]): Lane[] =>
   ways
     .filter((w) => w[6] >= rules.rank)
@@ -49,4 +48,3 @@ export const sideOf = (lanes: Lane[], x0: number, y0: number, n: number, step: n
 };
 export const shoulderHead = "attribute float beside; varying float vBeside;",
   shoulderBody = "vBeside = beside;";
-export const shoulder = `float hard = vBeside * smoothstep(-${f(rules.wide[1])}, -${f(rules.wide[0])}, lane1 + wob * 0.6) * (1.0 - road) * (1.0 - green) * (1.0 - smoothstep(-${f(rules.walk[1])}, -${f(rules.walk[0])}, side1)) * (1.0 - smoothstep(-0.05, 0.05, (m.g - 0.502) * 15.94));`;

@@ -292,8 +292,13 @@ class Shape {
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.at, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.up, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
-    g.setAttribute("slot", new THREE.Float32BufferAttribute(this.slot, 1));
+    g.setAttribute(
+      "mark",
+      new THREE.Float32BufferAttribute(
+        this.slot.flatMap((slot, k) => [this.uv[k * 2], this.uv[k * 2 + 1], slot]),
+        3,
+      ),
+    );
     g.setIndex([...this.plain, ...this.index]);
     g.userData.plain = this.plain.length;
     return g;
