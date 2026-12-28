@@ -1,5 +1,5 @@
 {
-  "collisionAbove": 1.1,
+  "collisionAbove": 0.9,
   "collision": {
     "made": {
       "Tin House": "A facade mounted above the walkway on an existing wall.",
