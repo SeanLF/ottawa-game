@@ -1,8 +1,24 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  float,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  referenceAttribute,
+  sin,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { keepOut, type Outline } from "../core/around";
 import { me, patch, uni } from "../core/core";
 import { vapour } from "../parts/vapour";
 import { oldWave, past } from "../core/past";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { openIce } from "../water/life";
 import drift from "./drift.json";
 import { boards as wharves } from "./harbour";
@@ -56,14 +72,24 @@ const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughnes
     "",
     {},
   );
-const afloat = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.6 }),
-  "old-afloat",
-  "varying float vHigh;",
-  "vHigh = position.y; transformed.y += (uSeason.x > 0.9 ? 5.0 : 1.0) * 0.035 * mix(sin(uT * 0.9 + instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.09), 1.0, step(0.9, uSeason.x)) / max(length(instanceMatrix[1].xyz), 0.01);",
-  "varying float vHigh;",
-  { color_fragment: "diffuseColor.rgb *= mix(0.35, 1.0, smoothstep(-0.1, 0.45, vHigh));" },
-);
+const afloat = new Surface("floating logs", () => {
+  const high = varying(positionGeometry.y) as unknown as ReturnType<typeof float>,
+    shade = mix(float(0.35), float(1), smoothstep(-0.1, 0.45, high)),
+    im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+      mul: (v: Node<"vec4">) => Node<"vec4">;
+    },
+    here = im.mul(vec4(0, 0, 0, 1)),
+    scaleY = im.mul(vec4(0, 1, 0, 0)).xyz.length(),
+    winter = step(0.9, now.snow),
+    bob = mix(sin(now.time.mul(0.9).add(here.x.mul(0.13)).add(here.z.mul(0.09))), float(1), winter)
+      .mul(winter.select(float(0.175), float(0.035)))
+      .div(scaleY.max(0.01));
+  return {
+    look: "wood",
+    pixel: vec3(shade, shade, shade) as unknown as ReturnType<typeof vec3>,
+    shape: () => ({ at: positionGeometry.add(vec3(0, bob, 0)), up: normalGeometry }),
+  };
+});
 const turned = (degrees: number): THREE.Quaternion =>
   new THREE.Quaternion().setFromAxisAngle(UP, (degrees * Math.PI) / 180);
 const many = (
