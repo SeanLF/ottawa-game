@@ -6,7 +6,9 @@ import * as THREE from "three";
 import { HALF, uni } from "../core/core";
 import { Bed, ROW, plain } from "./common";
 import { lean, seat, steep } from "./ground";
-import { KINDS } from "./kinds";
+import { KINDS, SHRUBS, type Shrub } from "./kinds";
+import { BLADE, CARD, CORE, Shape, SPRAY, STEM } from "./shape.ts";
+import { hedge, hedges } from "./hedge.ts";
 import type { Sod } from "./low";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -16,27 +18,8 @@ import { tiles } from "./tiles";
 
 type V3 = THREE.Vector3;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-type P4 = [kind: number, open: number, sway: number, phase: number];
-type Open = (p: V3) => number;
-export const SHRUBS = [
-  "shrub",
-  "lilac",
-  "dogwood",
-  "column",
-  "mound",
-  "cedar",
-  "box",
-  "plume",
-  "reed",
-  "bloom",
-  "cover",
-  "climber",
-  "sapling",
-  "willow",
-  "planter",
-  "spruce",
-] as const;
-type Shrub = (typeof SHRUBS)[number];
+export { SHRUBS };
+
 const at = (name: Shrub) => SHRUBS.indexOf(name),
   BYTES = 9,
   DREAM = 1,
@@ -119,51 +102,6 @@ export const parse = (
   }
   return { plot: { rows: rows.slice(0, used * ROW), count: used, x: x0 + HALF, y: y0 + HALF }, trees, sort };
 };
-const CORE = 0,
-  CARD = 1,
-  SPRAY = 1.25,
-  STEM = 2,
-  BLADE = 3;
-class Shape {
-  spot: number[] = [];
-  normal: number[] = [];
-  uv: number[] = [];
-  part: number[] = [];
-  index: number[] = [];
-  corner(p: V3, n: V3, u: number, v: number, part: P4) {
-    this.spot.push(...p.toArray());
-    this.normal.push(...n.toArray());
-    this.uv.push(u, v);
-    this.part.push(...part);
-    return this.spot.length / 3 - 1;
-  }
-  card(mid: V3, side: V3, up: V3, out: V3, open: Open, sway: number, phase: number) {
-    const at = [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ].map(([x, y]) => {
-      const p = mid.clone().addScaledVector(side, x).addScaledVector(up, y);
-      const n = p
-        .clone()
-        .sub(V(0, 0.3, 0))
-        .normalize()
-        .lerp(out, 0.5)
-        .normalize();
-      return this.corner(p, n, (x + 1) / 2, (y + 1) / 2, [CARD, open(p), sway, phase]);
-    });
-    this.index.push(at[0], at[1], at[2], at[0], at[2], at[3]);
-  }
-  done() {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(this.spot, 3));
-    g.setAttribute("normal", new THREE.Float32BufferAttribute(this.normal, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
-    g.setAttribute("part", new THREE.Float32BufferAttribute(this.part, 4));
-    return g.setIndex(this.index);
-  }
-}
 const LOBES = [
   [0.02, 0.0, 0.31, 1],
   [0.21, 0.09, 0.26, 0.76],
@@ -221,7 +159,7 @@ const bush = (set: number[][], cards: number, size: number, around: number, up: 
       if (shoot > 1) mid.addScaledVector(out, size * 0.45);
       const sd = side.multiplyScalar(big),
         lt = lift.multiplyScalar(big * shoot);
-      s.card(mid, sd, lt, out, (p) => dim(p, own), 0.4 + 0.6 * t, r());
+      s.card(mid, sd, lt, out, [(p) => dim(p, own), 0.4 + 0.6 * t, r()]);
     }
   });
   for (let k = 0; k < stems; k += 1) {
@@ -283,46 +221,6 @@ const grown = async () => {
     middle: mergeGeometries([bush(ROUND, 0, 0.1, 6, 3, 4), piece("middle", CARD)]),
   };
 };
-const hedge = (cards: number, size: number, cuts: number) => {
-  const s = new Shape(),
-    r = dice(cards + 3);
-  const face = (o: V3, u: V3, w: V3, n: V3, nu: number, nw: number) => {
-    const from = s.spot.length / 3;
-    for (let j = 0; j <= nw; j += 1)
-      for (let i = 0; i <= nu; i += 1) {
-        const p = o
-          .clone()
-          .addScaledVector(u, i / nu)
-          .addScaledVector(w, j / nw);
-        const dir = n
-          .clone()
-          .add(V(p.x * 0.3 * Math.abs(n.y), (p.y - 0.5) * 0.5, p.z * 0.6))
-          .normalize();
-        s.corner(p, dir, 0, 0, [CORE, 0.3 + 0.7 * p.y, 0, Math.abs(n.y) > 0.5 ? 3 : Math.abs(n.x) > 0.5 ? 2 : 1]);
-      }
-    for (let j = 0; j < nw; j += 1)
-      for (let i = 0; i < nu; i += 1) {
-        const a = from + j * (nu + 1) + i;
-        s.index.push(a, a + 1, a + nu + 2, a, a + nu + 2, a + nu + 1);
-      }
-  };
-  face(V(-0.5, 0, 0.5), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), cuts, 2);
-  face(V(0.5, 0, -0.5), V(-1, 0, 0), V(0, 1, 0), V(0, 0, -1), cuts, 2);
-  face(V(0.5, 0, 0.5), V(0, 0, -1), V(0, 1, 0), V(1, 0, 0), 1, 2);
-  face(V(-0.5, 0, -0.5), V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0), 1, 2);
-  face(V(-0.5, 1, 0.5), V(1, 0, 0), V(0, 0, -1), V(0, 1, 0), cuts, 1);
-  for (let k = 0; k < cards; k += 1) {
-    const x = (k + 0.5 * r()) / cards - 0.48,
-      which = k % 4,
-      a = r() * 6.283;
-    const mid = which < 2 ? V(x, 0.96, (r() - 0.5) * 0.9) : V(x, 0.2 + 0.7 * r(), which === 2 ? 0.5 : -0.5);
-    const out = which < 2 ? V(0, 1, 0) : V(0, 0.2, which === 2 ? 1 : -1);
-    const sd = V(Math.cos(a), 0, Math.sin(a)).multiplyScalar(size),
-      lt = V(0, 1, 0).multiplyScalar(size);
-    s.card(mid, sd, lt, out, () => 0.9, 0.3, r());
-  }
-  return s.done();
-};
 const tuft = () => {
   const s = new Shape();
   for (let k = 0; k < 5; k += 1) {
@@ -379,7 +277,7 @@ const panel = () => {
       up = V(-Math.sin(a), Math.cos(a) * 0.55, 0.12);
     const sd = side.multiplyScalar(leaf),
       lt = up.multiplyScalar(leaf);
-    s.card(V(x, h, 0.15 + 0.7 * r()), sd, lt, out, () => 0.62 + 0.4 * r(), 0.2, r());
+    s.card(V(x, h, 0.15 + 0.7 * r()), sd, lt, out, [() => 0.62 + 0.4 * r(), 0.2, r()]);
   }
   return s.done();
 };
@@ -398,8 +296,9 @@ const material = (leaves: THREE.Texture, variant: Variant<"shrub">, from: number
   m.userData.told = { leaves: { value: leaves } };
   return m;
 };
-const BED = ["near", "far", "wall", "wallFar", "speck", "blades", "vines", "shade", "wallShade"] as const;
-type Beds = Record<(typeof BED)[number], Bed>;
+const BED = ["near", "far", "speck", "blades", "vines", "shade"] as const;
+type HedgeBeds = { near: Bed; far: Bed; shade: Bed };
+type Beds = Record<(typeof BED)[number], Bed> & { walls: Record<string, HedgeBeds> };
 const build = async (scene: THREE.Scene): Promise<Beds> => {
   const leaves = (await tiles()) as THREE.Texture;
   const near = material(leaves, "near", null, SWAP),
@@ -408,8 +307,7 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
     speck = material(leaves, "speck", AFAR, null);
   const all = material(leaves, "all", null, null),
     simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5);
-  const { near: twigs, middle: clumps } = await grown(),
-    block = hedge(9, 0.17, 1);
+  const { near: twigs, middle: clumps } = await grown();
   const told = { told: { leaves: { value: leaves } } };
   const depth = new THREE.MeshDepthMaterial({
     depthPacking: THREE.RGBADepthPacking,
@@ -425,16 +323,21 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
   const seen = (room: number, g: THREE.BufferGeometry, m: THREE.Material) =>
     new Bed(scene, room, [[g, m, null]], "seen", true);
   const cast = (room: number, g: THREE.BufferGeometry) => new Bed(scene, room, [[g, hidden, dark]], "shadow", false);
+  const walls = Object.fromEntries(
+    hedges.map((row) => {
+      const low = hedge(row),
+        high = hedge(row, true);
+      return [row.kind, { near: seen(500, low, near), far: seen(900, high, far), shade: cast(250, high) }];
+    }),
+  );
   return {
     near: seen(900, twigs, near),
     far: seen(4000, clumps, middle),
     speck: seen(9000, bush(ROUND, 10, 0.27, 5, 2, 2), speck),
-    wall: seen(400, hedge(64, 0.11, 5), near),
-    wallFar: seen(2500, block, far),
     blades: seen(6000, tuft(), all),
     vines: seen(900, panel(), all),
     shade: cast(2600, simple),
-    wallShade: cast(700, block),
+    walls,
   };
 };
 let beds: Beds | null = null,
@@ -446,7 +349,8 @@ export const bushes = (scene: THREE.Scene) =>
   );
 export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
   if (!beds) return;
-  const eye = uni.uMe.value,
+  const store = beds,
+    eye = uni.uMe.value,
     close = last.plots;
   let n = 0,
     same = true;
@@ -471,8 +375,11 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
   )
     return;
   last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
-  const all = Object.values(beds) as Bed[],
-    { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds;
+  const all = [
+      ...BED.map((name) => store[name]),
+      ...Object.values(store.walls).flatMap((w) => [w.near, w.far, w.shade]),
+    ],
+    { near, far, speck, blades, vines, shade } = store;
   const CEDAR = at("cedar"),
     BOX = at("box"),
     PLUME = at("plume"),
@@ -488,7 +395,8 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
       const d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
       if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
       const kind = Math.floor(r[s + 6]) % 16,
-        straight = kind === CEDAR || kind === BOX || kind === PLANTER;
+        straight = kind === CEDAR || kind === BOX || kind === PLANTER,
+        wall = kind === CEDAR ? store.walls.cedar : kind === BOX ? store.walls.box : store.walls.planter;
       const put = (b: Bed) => {
         if (b.count < b.data.length / ROW) {
           b.data.set(r.subarray(s, s + ROW), b.count * ROW);
@@ -498,8 +406,8 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
       if (kind === PLUME || kind === REED) put(blades);
       else if (kind === CLIMBER) put(vines);
       else {
-        if (d < SWAP[2] + STEP) put(straight ? wall : near);
-        if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wallFar : far);
+        if (d < SWAP[2] + STEP) put(straight ? wall.near : near);
+        if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wall.far : far);
         if (!straight && d > AFAR[0] - STEP) put(speck);
       }
       if (
@@ -509,7 +417,7 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
         kind !== REED &&
         Math.hypot(r[s] - shadow.x, r[s + 1] - shadow.y) < shadow.r + 6
       )
-        put(straight ? wallShade : shade);
+        put(straight ? wall.shade : shade);
     }
   for (const b of all) b.close();
 };
