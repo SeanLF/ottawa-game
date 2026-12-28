@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { carried } from "./carried.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
 import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
+import { letDown } from "./putdown.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -970,21 +971,10 @@ export const folk = async (
   const putDown = (): void => {
     for (const p of people) {
       const part = parts.get(p),
-        act =
-          part?.does.act === "shoulders"
-            ? "lead"
-            : part?.does.act === "high"
-              ? "led"
-              : part
-                ? upright(part.does.act)
-                : null;
-      if (part && act) {
-        part.does = {
-          ...part.does,
-          act,
-          side: act === "led" ? -0.52 : part.does.side && Math.max(0.6, part.does.side),
-        };
-        part.shown = act;
+        down = part ? letDown(part.does) : null;
+      if (part && down) {
+        part.does = down;
+        part.shown = down.act;
         part.plays = "";
       }
     }
