@@ -26,6 +26,11 @@ export const twoShadows = (sun: THREE.DirectionalLight): void => {
   near.camera.layers.set(MOVING);
   near.mapSize.set(FINE, FINE);
   Object.assign(near, { autoUpdate: true, bias: -0.0004, normalBias: 0.02 });
+  const twin = Object.assign(new THREE.DirectionalLight(), {
+    shadow: near,
+    target: sun.target,
+    matrixWorld: sun.matrixWorld,
+  });
   const still = standing(sun) as unknown as Node<"float">;
-  Object.assign(sun.shadow, { shadowNode: still.mul(shadow(sun, near) as unknown as Node<"float">) });
+  Object.assign(sun.shadow, { shadowNode: still.mul(shadow(twin, near) as unknown as Node<"float">) });
 };

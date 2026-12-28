@@ -236,14 +236,68 @@ function tube(mesh: Mesh, slot: Slot, [u, out]: Spot, [r0, r1]: Spot, [y0, y1]: 
   for (let k = 0; k < sides; k++)
     mesh.quad(slot, WHITE, KIT, at(k, r0, y0), at(k + 1, r0, y0), at(k + 1, r1, y1), at(k, r1, y1));
 }
+const PIPE_RADIUS = 0.05;
+const PIPE_SIDES = 10;
+const PIPE_OUT = 0.085;
+const COLLAR_EVERY = 1.8;
+export const DOWNPIPE_LIMIT = 500;
 export function downpipe(h: number) {
   const mesh = new Mesh();
   const metal = "painted_metal";
-  tube(mesh, metal, [0, 0.08], [0.045, 0.045], [0.1, h - 0.2], 6);
-  mesh.box(metal, WHITE, KIT, [-0.1, 0.1], [h - 0.22, h], [0, 0.18]);
-  mesh.box(metal, WHITE, KIT, [-0.055, 0.055], [0.02, 0.14], [0, 0.2]);
-  for (let y = 1.4; y < h - 0.6; y += 2.2) mesh.box(metal, WHITE, KIT, [-0.085, 0.085], [y, y + 0.05], [0, 0.13]);
-  return mesh;
+  const head = Math.min(0.36, h * 0.3);
+  const shoe = Math.min(0.3, h * 0.2);
+  const top = h - head;
+  mesh.tube(
+    metal,
+    WHITE,
+    KIT,
+    [
+      [0, shoe, PIPE_OUT],
+      [0, top + 0.04, PIPE_OUT],
+    ],
+    PIPE_RADIUS,
+    PIPE_SIDES,
+    true,
+  );
+  for (let y = COLLAR_EVERY; y < top - 0.2; y += COLLAR_EVERY)
+    mesh.lathe(
+      metal,
+      WHITE,
+      KIT,
+      [0, y, PIPE_OUT],
+      [
+        [PIPE_RADIUS, -0.025],
+        [0.064, 0],
+        [PIPE_RADIUS, 0.025],
+      ],
+      PIPE_SIDES,
+    );
+  mesh.lathe(
+    metal,
+    WHITE,
+    KIT,
+    [0, top, PIPE_OUT],
+    [
+      [PIPE_RADIUS, 0],
+      [0.085, head * 0.55],
+      [0.095, head * 0.78],
+      [0.1, head],
+    ],
+    PIPE_SIDES,
+  );
+  mesh.tube(
+    metal,
+    WHITE,
+    KIT,
+    [
+      [0, shoe, PIPE_OUT],
+      [0, shoe * 0.58, PIPE_OUT + 0.055],
+      [0, shoe * 0.14, PIPE_OUT + 0.17],
+    ],
+    PIPE_RADIUS,
+    PIPE_SIDES,
+  );
+  return mesh.smoothed(50);
 }
 export function chimneyHead(w: number, d: number) {
   const mesh = new Mesh();
