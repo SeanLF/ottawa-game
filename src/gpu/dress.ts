@@ -52,7 +52,6 @@ import { oldHere } from "./years";
 type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const UNTOUCHED = THREE.Material.prototype.onBeforeCompile;
 const absent = new Map<string, number>();
 const nameOf = (m: THREE.Material, o: THREE.Object3D): string => {
   const key = m.name || m.customProgramCacheKey();
@@ -404,10 +403,6 @@ export const dresser = (world: World) => {
     if (kind === "none") {
       absent.set(key, (absent.get(key) ?? 0) + 1);
       return null;
-    }
-    if (kind === "plain" && m.onBeforeCompile !== UNTOUCHED) {
-      const lost = `plain now: ${key}`;
-      absent.set(lost, (absent.get(lost) ?? 0) + 1);
     }
     const states = STATES.map((name) => m[name as keyof THREE.Material]).join(),
       sort =

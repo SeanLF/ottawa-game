@@ -966,5 +966,3 @@ export const made: Partial<Record<GunId, () => THREE.BufferGeometry>> = {
   marker,
   fingergun,
 };
-export const metal = (): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });

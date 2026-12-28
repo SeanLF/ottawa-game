@@ -1,5 +1,19 @@
 import type { Node } from "three/webgpu";
-import { texture, uniform, uniformArray } from "three/tsl";
+import {
+  float,
+  max,
+  modelWorldMatrix,
+  modelWorldMatrixInverse,
+  normalGeometry,
+  positionGeometry,
+  reference,
+  texture,
+  uniform,
+  uniformArray,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { Surface } from "../draw/blocks/surface.ts";
 import { bonesIn } from "../draw/blocks/pose.ts";
 import { features } from "../people/expression.ts";
 import { personSurface } from "../people/person-surface.ts";
@@ -29,41 +43,39 @@ import type { Jumped } from "./jumper.ts";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 export { MINE };
-export const dark = () =>
-  new THREE.ShadowMaterial({
-    color: 0x0b1420,
-    opacity: 0.42,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -8,
-    stencilWrite: true,
-    stencilRef: 1,
-    stencilFunc: THREE.NotEqualStencilFunc,
-    stencilZPass: THREE.ReplaceStencilOp,
-  });
-const clean = "#include <color_fragment>\nploughed = 1.0;";
-const laid =
-  "vec4 there = modelMatrix * vec4(transformed, 1.0); float up = max(0.0, there.y - uFloor); there.xz -= uSun.xz / uSun.y * up; there.y = uFloor + 0.035; transformed = (inverse(modelMatrix) * there).xyz;";
-export const dress = <M extends THREE.Material>(
-  material: M,
-  flat: boolean,
-  more: Record<string, THREE.IUniform>,
-  _posed: boolean,
-): M => {
-  material.customProgramCacheKey = () => `self${flat}falsefalsefalse`;
-  material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSeason: uni.uSeason, uNight: uni.uNight, uSun: { value: sunWay } }, more);
-    s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", clean);
-    if (flat) {
-      s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform vec3 uSun; uniform float uFloor;")
-        .replace("#include <begin_vertex>", `vec3 transformed = position;${laid}`);
-      s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-    }
-  };
-  return material;
-};
+const sun = uniform(new THREE.Vector3().copy(sunWay));
+export const dark = (floor: { value: number } = { value: 0 }): Surface =>
+  Object.assign(
+    new Surface("ground shadow", () => {
+      const at = positionGeometry,
+        world = modelWorldMatrix.mul(vec4(at, 1)),
+        base = reference("value", "float", floor) as unknown as Node<"float">,
+        lift = max(float(0), world.y.sub(base)),
+        ground = vec4(
+          world.x.sub(sun.x.div(sun.y).mul(lift)),
+          base.add(0.035),
+          world.z.sub(sun.z.div(sun.y).mul(lift)),
+          1,
+        );
+      return {
+        look: "prop",
+        unlit: true,
+        pixel: vec3(0.004, 0.009, 0.016),
+        shape: () => ({
+          at: modelWorldMatrixInverse.mul(ground).xyz as unknown as Node<"vec3">,
+          up: normalGeometry as unknown as Node<"vec3">,
+        }),
+      };
+    }),
+    {
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -8,
+    },
+  );
 export const HEAD = 8;
 const posed = (
   table: Uint16Array,

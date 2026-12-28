@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { twin } from "../draw/twin.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { glow } from "./glow.ts";
 
 const plan = {
@@ -14,25 +15,19 @@ const plan = {
   ],
   stories: [{ level: 0, floor: 0 }],
 } as unknown as Parameters<typeof glow>[0];
-const written = (m: THREE.Material): number => {
-  const shader = { uniforms: {}, vertexShader: "", fragmentShader: "void main() {\n#include <aomap_fragment>\n}" };
-  m.onBeforeCompile(
-    shader as unknown as THREE.WebGLProgramParametersWithUniforms,
-    null as unknown as THREE.WebGLRenderer,
-  );
-  return shader.fragmentShader.split("sampler2DArray uGlow;").length - 1;
-};
 
-test("a door and its crowd of copies share the light of the halls, and the shader still compiles", () => {
+test("a door and its crowd of copies share the glow of the halls on the shared surface", () => {
   for (const order of [
     ["first", "second"],
     ["second", "first"],
   ]) {
     const { dress } = glow(plan),
       first = new THREE.MeshStandardMaterial(),
-      both: Record<string, THREE.Material> = { first, second: twin(first) };
-    for (const which of order) dress(both[which]);
-    assert.equal(written(both.first), 1);
-    assert.equal(written(both.second), 1);
+      both: Record<string, THREE.Material> = { first, second: twin(first) },
+      mesh = new THREE.Mesh(new THREE.BufferGeometry());
+    for (const which of order) both[which] = dress(both[which], mesh);
+    assert.ok(both.first instanceof Surface);
+    assert.ok(both.second instanceof Surface);
+    assert.equal(dress(both.first, mesh), both.first);
   }
 });

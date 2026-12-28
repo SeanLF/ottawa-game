@@ -7,7 +7,7 @@ import type { Block } from "../city/block";
 import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { unbuilt } from "../bridge/decks";
-import { patch as onGround } from "../draw/blocks/patch.ts";
+import { patchOf as onGround } from "../draw/blocks/patch.ts";
 import { beside } from "../road/roads";
 import bridges from "./bridges.json";
 import look from "./look.json";

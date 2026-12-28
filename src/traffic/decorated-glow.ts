@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "../draw/blocks/patch.ts";
+import { patchOf } from "../draw/blocks/patch.ts";
 import { now } from "../draw/blocks/now.ts";
 import car from "../people/decorated-car.json" with { type: "json" };
 import { mirrored, type Row } from "../people/decorated-rows.ts";
@@ -32,7 +32,7 @@ const lines = (): THREE.BufferGeometry => {
 };
 export const decoratedGlow = (scene: THREE.Scene) => {
   const lit = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
-    pool = patch("car-glow", {}),
+    pool = patchOf("car-glow", {}),
     bars = new THREE.Mesh(lines(), lit),
     under = new THREE.Mesh(new THREE.PlaneGeometry(...POOL).rotateX(-Math.PI / 2), pool.material);
   under.renderOrder = pool.renderOrder;

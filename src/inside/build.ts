@@ -1,5 +1,8 @@
 import { dice } from "../core/chance.ts";
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import { attribute, texture, uv } from "three/tsl";
+import { Surface } from "../draw/blocks/surface.ts";
 import { oneDrawing } from "../draw/onecopy";
 import { draw, type Sign as Drawn, styleOf } from "../buildings/signs";
 import { greens, stall } from "./court";
@@ -322,19 +325,19 @@ export const letters = (signs: Sign[]) => {
       bright as Tint,
     );
   });
-  const ink = new THREE.MeshBasicMaterial({
-    vertexColors: true,
-    transparent: true,
-    depthWrite: false,
-    toneMapped: false,
-  });
-  ink.onBeforeCompile = (shader) => {
-    shader.uniforms.names = { value: t };
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <map_fragment>", "diffuseColor.a *= texture2D(names, vUv).r;")
-      .replace("void main() {", "uniform sampler2D names; varying vec2 vUv;\nvoid main() {");
-    shader.vertexShader = shader.vertexShader.replace("void main() {", "varying vec2 vUv;\nvoid main() { vUv = uv;");
-  };
+  const ink = Object.assign(
+    new Surface("sign letters", () => ({
+      look: "neon",
+      unlit: true,
+      pixel: attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">,
+      hole: texture(t, uv()).r as unknown as Node<"float">,
+    })),
+    {
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    },
+  );
   return shell.mesh(ink, 4);
 };
 
