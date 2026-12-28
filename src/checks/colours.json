@@ -184,6 +184,21 @@
       "table": "src/people/decorated-car.json",
       "colour": "#20ff60",
       "reason": "light on the decorated car"
+    },
+    {
+      "table": "src/nordic/gen/data/slots.json",
+      "colour": "#ffffff",
+      "reason": "white here means no tint: the shader multiplies the picture by it"
+    },
+    {
+      "table": "src/nordic/gen/data/slots.json",
+      "colour": "#fff5ea",
+      "reason": "a tint that multiplies a picture, never the seen colour"
+    },
+    {
+      "table": "src/nordic/gen/data/slots.json",
+      "colour": "#eef1f5",
+      "reason": "a tint that multiplies a picture, never the seen colour"
     }
   ],
   "known": [
