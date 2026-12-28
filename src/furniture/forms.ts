@@ -1,15 +1,6 @@
-import {
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
-  ExtrudeGeometry,
-  Path,
-  PlaneGeometry,
-  Shape as Outline,
-} from "three";
-import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Path, PlaneGeometry, Shape as Outline } from "three";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox, rod } from "../draw/shape.ts";
 import { curve, tube } from "../parts/maman.ts";
 
 export type Spot = readonly [x: number, y: number];
@@ -71,10 +62,9 @@ export const block = (
   code: string,
   look = PAINT,
   [tip, turn, lean]: readonly [number, number, number] = [0, 0, 0],
-): BufferGeometry =>
-  painted(new BoxGeometry(wide, high, deep).rotateZ(lean).rotateX(tip).rotateY(turn).translate(x, y, z), code, look);
+): BufferGeometry => painted(shapeBox([wide, high, deep], { at: [x, y, z], turn: [tip, turn, lean] }), code, look);
 export const disc = (r: number, high: number, code: string, fine: boolean): BufferGeometry =>
-  painted(new CylinderGeometry(r, r, high, fine ? 32 : 10).translate(0, high / 2, 0), code);
+  painted(rod(r, r, high, { at: [0, high / 2, 0], sides: fine ? 32 : 10 }), code);
 export const sheet = (
   rim: readonly Spot[],
   deep: number,
@@ -114,7 +104,6 @@ export const limb = (beads: readonly Bead[], code: string, fine: boolean, look =
   g.setAttribute("normal", new BufferAttribute(new Float32Array((up as number[][]).flat()), 3));
   return painted(g.setIndex(index as number[]), code, look);
 };
-export const joined = (list: BufferGeometry[]): BufferGeometry => mergeGeometries(list);
 export const cut = (
   letter: Outline,
   deep: number,

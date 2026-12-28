@@ -1,0 +1,13 @@
+{
+  "bikeBerth": 0.5,
+  "truckHalfWidth": 1.35,
+  "minimumStep": 0.05,
+  "joinGap": 0.6,
+  "bendCross": 0.2,
+  "bendReach": 1.6,
+  "bendStep": 1.6,
+  "bendAngle": 0.35,
+  "shortenTolerance": 0.1,
+  "onwardReach": 6,
+  "onwardDot": 0.985
+}

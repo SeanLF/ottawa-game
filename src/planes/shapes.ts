@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox, join, rod } from "../draw/shape.ts";
 import { helis } from "./hull.ts";
 
 type Spot = readonly [x: number, y: number, z: number];
@@ -101,16 +102,15 @@ export const wing = (
 };
 export const both = (make: (side: 1 | -1) => THREE.BufferGeometry): THREE.BufferGeometry[] => [make(1), make(-1)];
 const box = (x: number, y: number, z: number, [a, b, c]: Spot, part: number): THREE.BufferGeometry =>
-  parted(new THREE.BoxGeometry(a, b, c).translate(x, y, z), part);
+  parted(shapeBox([a, b, c], { at: [x, y, z] }), part);
 const wheel = (x: number, z: number, r: number, wide: number, high: number): THREE.BufferGeometry[] => [
-  parted(new THREE.CylinderGeometry(r, r, wide, 10).rotateX(Math.PI / 2).translate(x, r, z), PART.gear),
+  parted(rod(r, r, wide, { at: [x, r, z], turn: [Math.PI / 2, 0, 0], sides: 10 }), PART.gear),
   box(x, (r + high) / 2, z, [0.18, high - r, 0.18], PART.gear),
 ];
 const airscrew = (x: number, y: number, z: number, r: number, blades: number): THREE.BufferGeometry[] =>
   Array.from({ length: blades }, (_, k) =>
     parted(
-      new THREE.BoxGeometry(0.06, r, r * 0.16)
-        .translate(0, r / 2, 0)
+      shapeBox([0.06, r, r * 0.16], { at: [0, r / 2, 0] })
         .rotateX((k / blades) * Math.PI * 2)
         .translate(x, y, z),
       PART.blade,
@@ -118,7 +118,7 @@ const airscrew = (x: number, y: number, z: number, r: number, blades: number): T
     ),
   );
 export const joined = (all: THREE.BufferGeometry[]): THREE.BufferGeometry => {
-  const g = mergeGeometries(all);
+  const g = join(all);
   for (const one of all) one.dispose();
   g.computeBoundingSphere();
   return g;

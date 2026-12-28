@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
+import type { MaterialLook } from "../../contracts/material-looks.ts";
+import { named } from "./named.ts";
 import looks from "./surfaces.json" with { type: "json" };
 
 export type Look = keyof typeof looks;
@@ -32,9 +34,10 @@ export interface Parts {
 export class Surface extends THREE.Material {
   fog = true;
   readonly parts: () => Parts;
-  constructor(name: string, parts: () => Parts, sides: THREE.Side = THREE.FrontSide) {
+  constructor(name: string | MaterialLook, parts: () => Parts, sides: THREE.Side = THREE.FrontSide) {
     super();
-    this.name = name;
+    if (typeof name === "string") this.name = name;
+    else named(name.materialLook, this);
     this.parts = parts;
     this.side = sides;
   }

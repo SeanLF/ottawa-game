@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { family, type Variant } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 import { cityOf } from "../cities/city";
 import type { Block } from "../city/block";
 import { CELL, me } from "../core/core";
@@ -43,15 +45,17 @@ const tracksOf = (near: Block[]): Float32Array => {
   return new Float32Array(out);
 };
 
-const concrete = (name: string, color: number): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({
-    name,
-    color,
-    roughness: 1,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -2,
-  });
+const concrete = (pattern: Variant<"paving">, color: number): THREE.MeshStandardMaterial =>
+  named(
+    family("paving", pattern),
+    new THREE.MeshStandardMaterial({
+      color,
+      roughness: 1,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -2,
+    }),
+  );
 
 const buildMesh = (shape: Shape, material: THREE.Material): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
@@ -108,8 +112,8 @@ const nearest = (blocks: Map<string, Block>, held: Map<string, Held>): [string, 
 
 const keeping = (group: THREE.Group) => {
   const held = new Map<string, Held>(),
-    slab = concrete("paving slab", 0x8a8782),
-    stone = concrete("paving stone", 0xb0ada5);
+    slab = concrete("slab", 0x8a8782),
+    stone = concrete("stone", 0xb0ada5);
   const drop = (key: string, s: Held): void => {
     for (const m of s.meshes) {
       group.remove(m);
