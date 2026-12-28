@@ -1,3 +1,4 @@
+import { MathUtils } from "three/src/math/MathUtils.js";
 import type { Light, Rgb } from "../sky/light.ts";
 
 export interface Zone {
@@ -11,13 +12,14 @@ interface Named {
   my: number;
   r: number;
 }
-const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const dressed = (l: Light, worn: Partial<Omit<Light, "way">>, least: number): Light => {
-  const t = mix(least, 1, l.night),
+  const t = MathUtils.lerp(least, 1, l.night),
     out = { ...l } as unknown as Record<string, number | number[]>;
   for (const [n, v] of Object.entries(worn)) {
     const was = out[n];
-    out[n] = Array.isArray(v) ? (v as Rgb).map((q, k) => mix((was as number[])[k], q, t)) : mix(was as number, v, t);
+    out[n] = Array.isArray(v)
+      ? (v as Rgb).map((q, k) => MathUtils.lerp((was as number[])[k], q, t))
+      : MathUtils.lerp(was as number, v, t);
   }
   return { ...(out as unknown as Light), night: l.night };
 };
@@ -30,7 +32,7 @@ export const tinted = (l: Light, day: Factors, night: Factors): Light => {
     };
   for (const n of new Set([...Object.keys(day), ...Object.keys(night)])) {
     const was = out[n],
-      f = (k: number): number => mix(by(day, n, k), by(night, n, k), l.night);
+      f = (k: number): number => MathUtils.lerp(by(day, n, k), by(night, n, k), l.night);
     out[n] = Array.isArray(was) ? was.map((v, k) => v * f(k)) : was * f(0);
   }
   return out as unknown as Light;

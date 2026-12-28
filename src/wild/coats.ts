@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import list from "./coats.json" with { type: "json" };
 import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 
@@ -13,8 +14,8 @@ interface Spot {
 export const hex = (v: string): Rgb =>
   [0, 2, 4].map((k) => Number.parseInt(v.slice(k, k + 2), 16) / 255) as unknown as Rgb;
 export const mix = (a: Rgb, b: Rgb, t: number): Rgb => {
-  const k = Math.max(0, Math.min(1, t));
-  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const k = MathUtils.clamp(t, 0, 1);
+  return [MathUtils.lerp(a[0], b[0], k), MathUtils.lerp(a[1], b[1], k), MathUtils.lerp(a[2], b[2], k)];
 };
 export const soft = (a: number, b: number, v: number): number => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));

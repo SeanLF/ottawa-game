@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { MathUtils } from "three";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { bake } from "../../people/bakes.ts";
@@ -11,8 +12,8 @@ import { TUG } from "./match.ts";
 
 const [folk, out] = process.argv.slice(2),
   v = (x, y, z) => new Vector3(x, y, z),
-  tip = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180),
-  mix = (a, b, t) => a + (b - a) * t;
+  tip = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180);
+
 const puller = (body) => {
   const { of, arm, leg, start, grip } = rig(body),
     reach = arm("l")[0] + arm("l")[1],
@@ -25,15 +26,19 @@ const puller = (body) => {
       at = act.endsWith("l") ? 1 : -1,
       hard = act.includes("pull"),
       heave = hard ? 0.5 - 0.5 * Math.cos(a) : 0,
-      lean = hard ? mix(-24, -38, heave) : -5 + Math.sin(a),
+      lean = hard ? MathUtils.lerp(-24, -38, heave) : -5 + Math.sin(a),
       low = facing([0, lean * 0.7, 0]),
       top = facing([at * 6, lean, 0]);
     now.trunk(
-      v(0, long * (hard ? mix(0.93, 0.84, heave) : 1.02) + 0.02, hard ? mix(-0.2, -0.36, heave) * size : -0.03),
+      v(
+        0,
+        long * (hard ? MathUtils.lerp(0.93, 0.84, heave) : 1.02) + 0.02,
+        hard ? MathUtils.lerp(-0.2, -0.36, heave) * size : -0.03,
+      ),
       low,
       (share) => low.clone().slerp(top, share),
     );
-    now.head(facing([0, hard ? mix(-14, -24, heave) : 2, 0]));
+    now.head(facing([0, hard ? MathUtils.lerp(-14, -24, heave) : 2, 0]));
     for (const [s, sign] of [
       ["l", 1],
       ["r", -1],
@@ -43,7 +48,15 @@ const puller = (body) => {
         spot = v(
           at * TUG.aside,
           TUG.high,
-          shoulder.z + size * (hard ? (near ? mix(0.26, 0.16, heave) : mix(0.46, 0.38, heave)) : near ? 0.12 : 0.34),
+          shoulder.z +
+            size *
+              (hard
+                ? near
+                  ? MathUtils.lerp(0.26, 0.16, heave)
+                  : MathUtils.lerp(0.46, 0.38, heave)
+                : near
+                  ? 0.12
+                  : 0.34),
         ),
         f = v(near ? -sign * 0.55 : -sign * 0.2, -0.8, 0.1).normalize(),
         { hold, wrist } = grip(s, sign, spot, f, v(0, 0.1, 1));

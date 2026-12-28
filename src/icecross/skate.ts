@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Course } from "./course.ts";
 import rules from "./skate.json" with { type: "json" };
 
@@ -32,7 +33,6 @@ export const racer = (s: number, d: number, v = 0): Racer => ({
   beat: 0,
   low: 0,
 });
-const clamp = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
 export const skates = (c: Course, r: Racer, asks: Asks, dt: number): { now: Racer; felt: Felt; hard: number } => {
   const here = c.at(r.s),
     { along, aside } = c.slopes(r.s, r.d),
@@ -56,7 +56,7 @@ export const skates = (c: Course, r: Racer, asks: Asks, dt: number): { now: Race
     out -= (G * aside) / Math.hypot(1, aside);
   }
   const most = air ? rules.crosses[0] : down ? 0 : rules.stands + (rules.holds - rules.stands) * low;
-  w += (out + clamp((crosses - w) * rules.bites - out, most)) * dt;
+  w += (out + MathUtils.clamp((crosses - w) * rules.bites - out, -most, most)) * dt;
   v = Math.max(0, v + a * dt);
   if (v < 0.02 && asks.go <= 0 && a <= 0) v = 0;
   const s = Math.min(c.long - 1, r.s + (v / (r.high > 0 ? 1 : tilt) / Math.max(0.4, 1 - here.bend * r.d)) * dt),
@@ -64,7 +64,7 @@ export const skates = (c: Course, r: Racer, asks: Asks, dt: number): { now: Race
   let d = r.d + w * dt;
   if (Math.abs(d) > edge) {
     hard = Math.abs(w);
-    d = clamp(d, edge);
+    d = MathUtils.clamp(d, -edge, edge);
     v = Math.max(0, v - v * Math.min(0.5, rules.scrapes * hard));
     w *= Math.sign(w) === Math.sign(d) ? -rules.bounce : 1;
     felt = hard > 1 ? "board" : null;

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 export type Edge = readonly [x: number, y: number, z: number, ground: number];
 export type Open = readonly (readonly [from: number, to: number])[];
 const TALL_ENOUGH = 1.6;
@@ -13,9 +14,13 @@ export const parapets = (ring: readonly Edge[], open: Open = []): [Edge, Edge][]
     far += long;
     if (Math.max(a[2] - a[3], b[2] - b[3]) <= TALL_ENOUGH || long <= SHORT) continue;
     const at = (s: number): Edge => {
-      const t = (s - from) / long,
-        mix = (c: 0 | 1 | 2 | 3) => a[c] + (b[c] - a[c]) * t;
-      return [mix(0), mix(1), mix(2), mix(3)];
+      const t = (s - from) / long;
+      return [
+        MathUtils.lerp(a[0], b[0], t),
+        MathUtils.lerp(a[1], b[1], t),
+        MathUtils.lerp(a[2], b[2], t),
+        MathUtils.lerp(a[3], b[3], t),
+      ];
     };
     let s = from;
     for (const [lo, hi] of open.filter(([lo, hi]) => hi > from && lo < far).sort((p, q) => p[0] - q[0])) {

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { MathUtils } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
@@ -20,11 +21,7 @@ const legs = new Set(["pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_
   acts = {},
   rows = [],
   mounts = [];
-const smooth = (t) => {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  },
-  matrix = (c) => new Matrix4().set(...c, 0, 0, 0, 1),
+const matrix = (c) => new Matrix4().set(...c, 0, 0, 0, 1),
   flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
 const rowOf = ({ pose }) => {
   const from = pose.at[hips];
@@ -49,8 +46,8 @@ const freed = (row, share) => {
 };
 const SHARE = {
   ready: () => 0,
-  forehand: (f, n) => Math.min(smooth((f - 3) / 7), smooth((n - 9 - f) / 9)),
-  backhand: (f, n) => Math.min(smooth((f - 1) / 6), smooth((n - 9 - f) / 8)),
+  forehand: (f, n) => Math.min(MathUtils.smoothstep((f - 3) / 7, 0, 1), MathUtils.smoothstep((n - 9 - f) / 9, 0, 1)),
+  backhand: (f, n) => Math.min(MathUtils.smoothstep((f - 1) / 6, 0, 1), MathUtils.smoothstep((n - 9 - f) / 8, 0, 1)),
 };
 for (const [hands, tail] of [
   ["both", ""],

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import rules from "./stairs.json" with { type: "json" };
 
 export interface Stair {
@@ -27,7 +28,6 @@ export interface Flight {
   long: number;
   box: [x0: number, y0: number, x1: number, y1: number];
 }
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 type Spot = [s: number, z: number];
 const pieceAt = (far: readonly number[], s: number): number => {
   const k = far.findIndex((d) => d >= s - 1e-6);
@@ -39,7 +39,7 @@ const heightAt = (line: Spot[], s: number) => {
       s,
     ),
     [a, b] = [line[k - 1], line[k]];
-  return b[0] > a[0] ? mix(a[1], b[1], Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0])))) : b[1];
+  return b[0] > a[0] ? MathUtils.lerp(a[1], b[1], Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0])))) : b[1];
 };
 const landings = (line: Spot[], bends: [s: number, reach: number][], steepest = 0.9): Spot[] => {
   let out = line;
@@ -152,7 +152,11 @@ export const flight = (stair: Stair): Flight => {
         1,
         line.findIndex((n) => n[1] > z),
       );
-    return mix(line[k - 1][0], line[k][0], (z - line[k - 1][1]) / Math.max(1e-6, line[k][1] - line[k - 1][1]));
+    return MathUtils.lerp(
+      line[k - 1][0],
+      line[k][0],
+      (z - line[k - 1][1]) / Math.max(1e-6, line[k][1] - line[k - 1][1]),
+    );
   });
   const cut = (s: number): Cut => {
     const k = pieceAt(far, s),
@@ -162,13 +166,13 @@ export const flight = (stair: Stair): Flight => {
       [nx, ny] = t > 0.999 ? normal(k) : t < 0.001 ? normal(k - 1) : [-way[k - 1][1], way[k - 1][0]];
     return {
       s,
-      x: mix(a[0], b[0], t),
-      y: mix(a[1], b[1], t),
+      x: MathUtils.lerp(a[0], b[0], t),
+      y: MathUtils.lerp(a[1], b[1], t),
       nx,
       ny,
       line: heightAt(line, s),
       low: Math.min(a[3], b[3]),
-      bank: [mix(banks[k - 1][0], banks[k][0], t), mix(banks[k - 1][1], banks[k][1], t)],
+      bank: [MathUtils.lerp(banks[k - 1][0], banks[k][0], t), MathUtils.lerp(banks[k - 1][1], banks[k][1], t)],
     };
   };
   const cuts = [...new Set([...risers, ...far, ...line.map((p) => p[0])].map((s) => Math.round(s * 1000) / 1000))]
@@ -216,7 +220,7 @@ export const standing = (f: Flight, x: number, y: number): number | null => {
       off = Math.hypot(x - a.x - dx * t, y - a.y - dy * t);
     if (off < best) {
       best = off;
-      at = mix(a.s, b.s, t);
+      at = MathUtils.lerp(a.s, b.s, t);
     }
   }
   return best > f.stair.wide / 2 || (at <= first.s && before < 0) || (at >= last.s && behind > 0)

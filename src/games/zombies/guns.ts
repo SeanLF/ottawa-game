@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { GUN_IDS } from "../../contracts/hand.ts";
 import { z } from "zod";
 import raw from "./guns.json" with { type: "json" };
@@ -52,18 +53,17 @@ export const slid = (slides: { from: number; to: number; far: number } | null | 
   if (!slides || since <= slides.from || since >= slides.to) return 0;
   return slides.far * Math.sin((Math.PI * (since - slides.from)) / (slides.to - slides.from));
 };
-const soft = (u: number): number => {
-  const k = Math.max(0, Math.min(1, u));
-  return k * k * (3 - 2 * k);
-};
 export const sprung = (
   { far, snap, takes, until }: NonNullable<Piece["draws"]>,
   since: number,
 ): { pouch: number; hand: number } => {
   if (since < 0 || since >= until) return { pouch: 0, hand: 0 };
-  const back = far * (1 - soft((since - takes) / (until - takes)));
+  const back = far * (1 - MathUtils.smoothstep((since - takes) / (until - takes), 0, 1));
   return since < takes
-    ? { pouch: far * Math.min(1, since / snap), hand: far * soft((since - snap) / (takes - snap)) }
+    ? {
+        pouch: far * Math.min(1, since / snap),
+        hand: far * MathUtils.smoothstep((since - snap) / (takes - snap), 0, 1),
+      }
     : { pouch: back, hand: back };
 };
 export const rolled = ({ turns, drum }: Piece, since: number): number => {

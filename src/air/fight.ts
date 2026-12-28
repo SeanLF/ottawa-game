@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import type { Aero } from "../planes/stunts.ts";
 import { escort, mayFire } from "./escort.ts";
@@ -90,7 +91,6 @@ export interface Point extends Spot {
 const G = 9.81,
   PASSED = 180,
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   toward = (v: number, to: number, step: number): number => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
 export const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 export const open = (at: Spot): boolean =>
@@ -103,7 +103,9 @@ export const nose = (face: number, pitch: number): Point => ({
 });
 export const beside = (from: Point, way: Point, to: Point): number => {
   const far = apart(from, to) || 1;
-  return Math.acos(clamp(((to.x - from.x) * way.x + (to.y - from.y) * way.y + (to.z - from.z) * way.z) / far, -1, 1));
+  return Math.acos(
+    MathUtils.clamp(((to.x - from.x) * way.x + (to.y - from.y) * way.y + (to.z - from.z) * way.z) / far, -1, 1),
+  );
 };
 
 export interface Him extends Point {
@@ -167,19 +169,23 @@ export const comes = (him: Him, k: number, many: number, id: number, t: number, 
 const steers = (f: Foe, to: Point, v: number, hard: number, floor: number, dt: number): Foe => {
   const { foe } = fight,
     off = wrap(Math.atan2(to.y - f.y, to.x - f.x) - f.face),
-    turn = clamp(off * 1.6, -hard, hard),
+    turn = MathUtils.clamp(off * 1.6, -hard, hard),
     up = Math.max(to.z, floor) - f.z,
-    want = clamp(Math.atan2(up, Math.max(200, Math.hypot(to.x - f.x, to.y - f.y) * 0.7)), -foe.climbs, foe.climbs),
+    want = MathUtils.clamp(
+      Math.atan2(up, Math.max(200, Math.hypot(to.x - f.x, to.y - f.y) * 0.7)),
+      -foe.climbs,
+      foe.climbs,
+    ),
     soft = 1 - Math.exp(-foe.eases * dt);
   const pitch = f.pitch + (want - f.pitch) * soft,
-    fast = toward(f.v, clamp(v, foe.least, foe.most), foe.gains * dt),
+    fast = toward(f.v, MathUtils.clamp(v, foe.least, foe.most), foe.gains * dt),
     flat = fast * Math.cos(pitch) * dt;
   return {
     ...f,
     v: fast,
     pitch,
     face: wrap(f.face + turn * dt),
-    bank: f.bank + (clamp(Math.atan((-turn * fast) / G), -1.35, 1.35) - f.bank) * soft,
+    bank: f.bank + (MathUtils.clamp(Math.atan((-turn * fast) / G), -1.35, 1.35) - f.bank) * soft,
     x: f.x + Math.cos(f.face) * flat,
     y: f.y + Math.sin(f.face) * flat,
     z: Math.max(floor - 60, f.z + Math.sin(pitch) * fast * dt),
@@ -230,7 +236,7 @@ export const flies = (
     v = him.v - 100;
   } else if (f.role === "hunts") {
     to = { x: him.x - way.x * 40, y: him.y - way.y * 40, z: him.z + 6 };
-    v = him.v + clamp((far - foe.behind) * 0.35, -90, 130);
+    v = him.v + MathUtils.clamp((far - foe.behind) * 0.35, -90, 130);
   } else if (f.role === "brakes") {
     to = { x: f.x + Math.cos(f.face) * 800, y: f.y + Math.sin(f.face) * 800, z: f.z + 200 };
     v = him.v * foe.slows;
@@ -253,9 +259,9 @@ export const flies = (
     to = {
       x: at.x - Math.sin(at.face) * wide,
       y: at.y + Math.cos(at.face) * wide,
-      z: at.z + clamp((foe.level - at.z) * 0.2, -90, 90) + high,
+      z: at.z + MathUtils.clamp((foe.level - at.z) * 0.2, -90, 90) + high,
     };
-    v = him.v + clamp((before - ahead) * 0.5, -110, 270);
+    v = him.v + MathUtils.clamp((before - ahead) * 0.5, -110, 270);
     hard = beside(him, way, f) > foe.sees ? foe.cuts : Math.max(foe.turns, Math.abs(him.yaw) * 1.4);
   }
   to.z = Math.min(to.z, foe.high);
@@ -379,7 +385,7 @@ export const homes = (
       dy = target.y + target.vy * soon - m.y,
       dz = target.z + target.vz * soon - m.z,
       l = Math.hypot(dx, dy, dz) || 1,
-      off = Math.acos(clamp((x * dx + y * dy + z * dz) / l, -1, 1)),
+      off = Math.acos(MathUtils.clamp((x * dx + y * dy + z * dz) / l, -1, 1)),
       k = off < 1e-4 ? 1 : Math.min(1, (turns * dt) / off);
     x += (dx / l - x) * k;
     y += (dy / l - y) * k;
@@ -395,7 +401,7 @@ export const homes = (
       wy = y * v - target.vy,
       wz = z * v - target.vz,
       w2 = wx * wx + wy * wy + wz * wz || 1,
-      at = clamp(-(rx * wx + ry * wy + rz * wz) / w2, 0, dt);
+      at = MathUtils.clamp(-(rx * wx + ry * wy + rz * wz) / w2, 0, dt);
     hit = Math.hypot(rx + wx * at, ry + wy * at, rz + wz * at) < hits;
     past = !hit && rx * wx + ry * wy + rz * wz > 0 && far < PASSED;
   }

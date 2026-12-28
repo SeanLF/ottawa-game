@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./powers.json" with { type: "json" };
 
@@ -71,17 +72,15 @@ export const blown = <T extends Spot>(
     .sort((a, b) => a.far - b.far)
     .map((o) => ({ ...o, speed: speed * (1 - (0.6 * o.far) / reach) }));
 };
-const eased = (t: number): number => {
-  const k = Math.min(1, Math.max(0, t));
-  return k * k * (3 - 2 * k);
-};
 export const sneezing = (t: number | null): { ah: number; choo: number } => {
   const { builds, bent } = rules.sneezes;
   return t === null
     ? { ah: 0, choo: 0 }
     : {
-        ah: eased(t / (builds * 0.7)) * (1 - eased((t - builds - bent) / 0.4)),
-        choo: eased((t - builds) / 0.09) * (1 - eased((t - builds - bent) / 0.4)),
+        ah:
+          MathUtils.smoothstep(t / (builds * 0.7), 0, 1) * (1 - MathUtils.smoothstep((t - builds - bent) / 0.4, 0, 1)),
+        choo:
+          MathUtils.smoothstep((t - builds) / 0.09, 0, 1) * (1 - MathUtils.smoothstep((t - builds - bent) / 0.4, 0, 1)),
       };
 };
 export const sneezes = (): void => {

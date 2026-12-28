@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./patrol.json" with { type: "json" };
 import { fits, type Helm, paddle, type Water } from "../water/helm.ts";
@@ -90,7 +91,6 @@ export interface Out {
 }
 const SIZE: Size = { front: patrol.boat.long / 2, rear: -patrol.boat.long / 2, wide: patrol.boat.wide },
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   off = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
 export const allowed =
   (water: Water): Water =>
@@ -150,7 +150,7 @@ const steers = (
 ): Launch => {
   const { at } = l,
     boat = { ...patrol.boat, pace: pace1 };
-  if (!to) return { ...l, at: paddle(at, boat, -clamp(at.v, -1, 1), 0, dt, water) };
+  if (!to) return { ...l, at: paddle(at, boat, -MathUtils.clamp(at.v, -1, 1), 0, dt, water) };
   const turn = wrap(Math.atan2(to.y - at.y, to.x - at.x) - at.face),
     pace = Math.abs(turn) > 0.7 ? Math.min(want, patrol.corners) : want,
     way = Math.sign(turn) || 1;
@@ -158,7 +158,14 @@ const steers = (
     const moved = freed(at, l.how, l.way, dt, water);
     return moved ? { ...l, at: moved } : { ...l, at: { ...at, v: 0 }, backs: t };
   }
-  const next = paddle(at, boat, clamp((pace - at.v) * 1.2, -1, 1), clamp(-turn * 2.4, -1, 1), dt, water),
+  const next = paddle(
+      at,
+      boat,
+      MathUtils.clamp((pace - at.v) * 1.2, -1, 1),
+      MathUtils.clamp(-turn * 2.4, -1, 1),
+      dt,
+      water,
+    ),
     still = pace > 1 && off(next, at) < 0.2 * dt ? l.stuck + dt : 0;
   if (still <= patrol.stuck) return { ...l, at: next, stuck: still };
   const how = FREES.findIndex((_, k) => k > l.how && freed(at, k, way, TRY, water));
@@ -269,7 +276,7 @@ export const patrols = (was: Patrol, him: Him, river: River, t: number, dt: numb
       push = {
         x: -met.x * by * share,
         y: -met.y * by * share,
-        spin: clamp(met.at * (c * -met.y - s * -met.x) * by * share * 0.12, -0.08, 0.08),
+        spin: MathUtils.clamp(met.at * (c * -met.y - s * -met.x) * by * share * 0.12, -0.08, 0.08),
       };
       const at = {
         ...next.at,

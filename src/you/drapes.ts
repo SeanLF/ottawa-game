@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { MathUtils } from "three";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { Vector2, Vector3 } from "three";
 import { gown } from "../people/period.ts";
@@ -9,7 +10,6 @@ import { bone, clipped, joined, onArm, shirt, weigher } from "./sewn.ts";
 const TURN = Math.PI * 2,
   HALF = Math.PI / 2,
   v3 = (x, y, z) => new Vector3(x, y, z),
-  lerp = (a, b, t) => a + (b - a) * t,
   held = (v, a, b) => Math.min(b, Math.max(a, v)),
   smooth = (a, b, v) => {
     const t = held((v - a) / (b - a), 0, 1);
@@ -128,17 +128,20 @@ const printed = (at1, high, low, long) => (part, p, s) => {
     const { x, y, lies } = at1.sleeve,
       round = held(Math.abs(s.a) / Math.PI, 0, 1),
       down = held(s.d / long, 0, 1),
-      u = lerp(...x, lies ? down : round);
-    return [part === "left" ? u : 1 - u, lerp(...y, lies ? round : down)];
+      u = MathUtils.lerp(...x, lies ? down : round);
+    return [part === "left" ? u : 1 - u, MathUtils.lerp(...y, lies ? round : down)];
   }
   const a = part === "front" ? Math.atan2(p.x, p.z + 1) : wrap(Math.atan2(p.x, p.z + 1) - Math.PI);
-  return [0.5 + held(a / HALF, -1.1, 1.1) * WIDE, lerp(...at1[part], held((high - p.y) / (high - low), 0, 1))];
+  return [
+    0.5 + held(a / HALF, -1.1, 1.1) * WIDE,
+    MathUtils.lerp(...at1[part], held((high - p.y) / (high - low), 0, 1)),
+  ];
 };
 const unprinted = (at1, high, low, long) => (u, v) => {
   if (Math.abs(u - 0.5) < (v > 0.84 ? 0.158 : 0.172)) {
     const part = v > at1.front[0] - 0.01 ? "front" : "back",
       t = (v - at1[part][0]) / (at1[part][1] - at1[part][0]);
-    return t < -0.02 || t > 1.01 ? null : { part, a: ((u - 0.5) / WIDE) * HALF, y: lerp(high, low, t) };
+    return t < -0.02 || t > 1.01 ? null : { part, a: ((u - 0.5) / WIDE) * HALF, y: MathUtils.lerp(high, low, t) };
   }
   const {
       x: [x0, x1],
@@ -154,7 +157,7 @@ const stands = (cut, { tall, gap, off }, weigh) => {
   const N = 40,
     row = (up, more) =>
       Array.from({ length: N + 1 }, (_, k) => {
-        const a = lerp(gap, TURN - gap, k / N),
+        const a = MathUtils.lerp(gap, TURN - gap, k / N),
           y = cut.edge(a) + up,
           r = cut.radius(cut.edge(a), a) + more;
         return {
@@ -276,7 +279,7 @@ export const kurta = (body, robe) => {
       neck: [149.2, 154, 154.8, 1.4],
       collar: { tall: 2.8, gap: 0.14, off: 0.7 },
       sleeve: end + 3,
-      ease: (y) => lerp(1.8, 1.3, smooth(100, 140, y)) - 0.7 * smooth(148, 152, y),
+      ease: (y) => MathUtils.lerp(1.8, 1.3, smooth(100, 140, y)) - 0.7 * smooth(148, 152, y),
       cuff: 1.5,
       swing: 3.4,
       placket: { low: 122, half: 1.5, buttons: [144, 138.5, 133, 127.5] },
@@ -319,8 +322,8 @@ const loose = (m, hers, by) => {
       const [a, b, c] = legs[x < 0 ? 1 : 0],
         [p, q] = y > b.y ? [a, b] : [b, c],
         t = held((p.y - y) / (p.y - q.y), 0, 1),
-        mx = lerp(p.x, q.x, t),
-        mz = lerp(p.z, q.z, t),
+        mx = MathUtils.lerp(p.x, q.x, t),
+        mz = MathUtils.lerp(p.z, q.z, t),
         r = Math.hypot(x - mx, z - mz) || 1,
         out = x + ((x - mx) / r) * by(y);
       return [x > 0 ? Math.max(0.3, out) : Math.min(-0.3, out), y, z + ((z - mz) / r) * by(y)];
@@ -339,7 +342,7 @@ export const kameez = (body, robe) => {
       slits: 82,
       neck: [139, 146, 146.6, 1.5],
       sleeve: wrist(true, robe.arms) + 3,
-      ease: (y) => lerp(1.5, 0.9, smooth(96, 122, y)),
+      ease: (y) => MathUtils.lerp(1.5, 0.9, smooth(96, 122, y)),
       cuff: 0.9,
       swing: 4,
     });
@@ -481,7 +484,7 @@ export const sari = (body, other) => {
     low: hem,
     falls: hip + 3,
     arm: 9,
-    ease: (y) => lerp(1.5, 1.05, smooth(100, 118, y)),
+    ease: (y) => MathUtils.lerp(1.5, 1.05, smooth(100, 118, y)),
     cuff: 1.1,
     flare: skirtOf,
     neck: [150, 152, 152, 1.3],
@@ -489,7 +492,7 @@ export const sari = (body, other) => {
     weigh: hangs,
     print: (part, p) => {
       const a = part === "back" ? wrap(Math.atan2(p.x, p.z + 1) - Math.PI) : Math.atan2(p.x, p.z + 1),
-        v = lerp(0.575, 0.985, held((waist + 2 - p.y) / (waist + 2 - hem), 0, 1)),
+        v = MathUtils.lerp(0.575, 0.985, held((waist + 2 - p.y) / (waist + 2 - hem), 0, 1)),
         u = 0.165 + held(a / HALF, -1.1, 1.1) * 0.135;
       return [part === "back" ? u + 0.67 : u, v];
     },
@@ -499,8 +502,8 @@ export const sari = (body, other) => {
     long = Math.hypot(1, slope),
     low = waist - 1.5;
   const below = (x, y) => (113 + (x + 16) * slope - y) / long,
-    middle = (y) => lerp(8.5, 10, smooth(110, 146, y)),
-    wide = (y) => lerp(9.5, 5.4, smooth(84, 143, y)),
+    middle = (y) => MathUtils.lerp(8.5, 10, smooth(110, 146, y)),
+    wide = (y) => MathUtils.lerp(9.5, 5.4, smooth(84, 143, y)),
     beside = (x, y) => wide(y) - Math.abs(x - middle(y));
   const over = (v) => {
     const [x, y] = v;
@@ -510,14 +513,14 @@ export const sari = (body, other) => {
       ? Math.min(below(x, y), side, y - low)
       : Math.max(
           Math.min(x < middle(y) || y < 96 ? beside(x, y) : side, y - end),
-          Math.min(lerp(low, 115.3, held(-x / 14.5, 0, 1)) - y, 6 - x, y - low),
+          Math.min(MathUtils.lerp(low, 115.3, held(-x / 14.5, 0, 1)) - y, 6 - x, y - low),
         );
   };
   const lies = (ahead) => (v) => {
     const [x, y] = v;
     return ahead
-      ? [0.5 + held(x / 18, -1, 1) * 0.15, lerp(0.3, 0.02, held((y - 100) / 50, 0, 1))]
-      : [0.5 + held(x / 20, -1, 1) * 0.15, lerp(0.32, 0.72, held((150 - y) / (150 - end), 0, 1))];
+      ? [0.5 + held(x / 18, -1, 1) * 0.15, MathUtils.lerp(0.3, 0.02, held((y - 100) / 50, 0, 1))]
+      : [0.5 + held(x / 20, -1, 1) * 0.15, MathUtils.lerp(0.32, 0.72, held((150 - y) / (150 - end), 0, 1))];
   };
   const skirt1 = thinned(
       clipped(cloth.shape, (v) => waist - v[1]),
@@ -551,7 +554,7 @@ export const sari = (body, other) => {
       if (v > 0.565 && (u < 0.332 || u > 0.668)) {
         const back = u > 0.5,
           a = ((back ? u - 0.835 : u - 0.165) / 0.135) * HALF,
-          y = lerp(waist + 2, hem, (v - 0.575) / 0.41),
+          y = MathUtils.lerp(waist + 2, hem, (v - 0.575) / 0.41),
           down = smooth(waist, waist - 25, y),
           pleats = back ? 0 : bump(a, 0.12, 0.24) ** 0.5 * smooth(0.55, 0.4, Math.abs(a - 0.12));
         const tone =
@@ -576,7 +579,7 @@ export const sari = (body, other) => {
         };
       if (v < 0.31) {
         const x = ((u - 0.5) / 0.15) * 18,
-          y = lerp(150, 100, (v - 0.02) / 0.28),
+          y = MathUtils.lerp(150, 100, (v - 0.02) / 0.28),
           far = below(x, y),
           turn = Math.atan2(152 - y, 11 - x),
           folds = Math.max(0, Math.sin(turn * 26 + 0.6)) ** 2,
@@ -584,14 +587,14 @@ export const sari = (body, other) => {
         return far < border ? { ink: 1, tone: tone * (1 - 0.2 * bump(far, border - 0.2, 0.25)) } : { tone };
       }
       const x = ((u - 0.5) / 0.15) * 20,
-        y = lerp(150, end, (v - 0.32) / 0.4),
+        y = MathUtils.lerp(150, end, (v - 0.32) / 0.4),
         far = beside(x, y),
         across = (x - middle(y)) / wide(y),
         tone = 1.03 - 0.17 * Math.max(0, Math.sin(across * 9 + 0.5 + y * 0.01)) ** 2 - 0.05 * Math.sin(across * 17),
         edge = x < middle(y) ? far : 9;
       return (x > -2.2 && edge < border * 0.85) ||
         y < end + 7 ||
-        (x < -2.2 && y > low && lerp(low, 115.3, held(-x / 14.5, 0, 1)) - y < border)
+        (x < -2.2 && y > low && MathUtils.lerp(low, 115.3, held(-x / 14.5, 0, 1)) - y < border)
         ? { ink: 1, tone }
         : { tone };
     },
@@ -621,26 +624,26 @@ export const turban = (body) => {
     const row = table.get(key),
       s = ((((a / TURN) % 1) + 1) % 1) * N,
       k = Math.floor(s);
-    return lerp(row[k % N], row[(k + 1) % N], s - k);
+    return MathUtils.lerp(row[k % N], row[(k + 1) % N], s - k);
   };
   const { turns, top, wide } = WOUND,
     rim = (a) => {
       const t = Math.abs(a);
       return t < 1.75
-        ? lerp(175.4, 165.8, smooth(0, 1.75, t) * 0.55 + (t / 1.75) * 0.45)
-        : lerp(165.8, 162.2, smooth(1.75, 3.0, t));
+        ? MathUtils.lerp(175.4, 165.8, smooth(0, 1.75, t) * 0.55 + (t / 1.75) * 0.45)
+        : MathUtils.lerp(165.8, 162.2, smooth(1.75, 3.0, t));
     };
-  const seam = (t) => lerp(-0.1, 0.36, t / 0.74),
+  const seam = (t) => MathUtils.lerp(-0.1, 0.36, t / 0.74),
     layer = (a, t) => {
       const b = a - seam(t),
         far = Math.abs(b),
         left = b > 0;
-      return (turns * t) / lerp(0.74, 0.3, Math.min(1, far / 2.3)) + (left ? 0.5 : 0) * smooth(2.6, 2.1, far);
+      return (turns * t) / MathUtils.lerp(0.74, 0.3, Math.min(1, far / 2.3)) + (left ? 0.5 : 0) * smooth(2.6, 2.1, far);
     };
   const most = (a) => {
     let m = 0;
     for (let y = Math.max(165, rim(a)); y < 180; y += 1) m = Math.max(m, head(y, a));
-    return m + lerp(1.3, 2, smooth(0.6, 1.8, Math.abs(a))) - 0.3 * smooth(2.2, 3.1, Math.abs(a));
+    return m + MathUtils.lerp(1.3, 2, smooth(0.6, 1.8, Math.abs(a))) - 0.3 * smooth(2.2, 3.1, Math.abs(a));
   };
   const lift = (a, t) => {
     const q = layer(a, t);
@@ -649,11 +652,11 @@ export const turban = (body) => {
   const spot = (a, t) => {
     const low = rim(a),
       from = Math.max(wide, low + 4.5),
-      y = t < 0.34 ? lerp(low, from, t / 0.34) : null,
+      y = t < 0.34 ? MathUtils.lerp(low, from, t / 0.34) : null,
       big = most(a);
     if (y !== null) {
       const s = t / 0.34,
-        r = lerp(head(low, a) + 0.7, big, Math.sin(s * HALF) ** 0.8) + lift(a, t);
+        r = MathUtils.lerp(head(low, a) + 0.7, big, Math.sin(s * HALF) ** 0.8) + lift(a, t);
       return [r, y];
     }
     const s = ((t - 0.34) / 0.66) * HALF;

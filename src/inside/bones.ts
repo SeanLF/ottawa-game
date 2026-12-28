@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import * as THREE from "three";
 import type { Tools } from "./joinery.ts";
 import type { Mason } from "./mason.ts";
@@ -61,8 +62,7 @@ export interface Animal {
 }
 export const ANIMALS = table.animals as unknown as Record<string, Animal>;
 
-const mix = (a: number, b: number, u: number): number => a + (b - a) * u,
-  of = (pair: Joint, u: number): number => mix(pair[0], pair[1] ?? pair[0], u),
+const of = (pair: Joint, u: number): number => MathUtils.lerp(pair[0], pair[1] ?? pair[0], u),
   v3 = (j: Joint): V3 => [j[0], j[1], j[2] ?? 0],
   minus = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   plus = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
@@ -200,8 +200,8 @@ const pen = (m: Mason, put: (p: V3) => Spot) => {
         const q = ring[(k + 1) % ring.length],
           n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / fine));
         for (let j = 0; j < n; j += 1) {
-          const a: Point = [mix(p[0], q[0], j / n), mix(p[1], q[1], j / n)],
-            b: Point = [mix(p[0], q[0], (j + 1) / n), mix(p[1], q[1], (j + 1) / n)];
+          const a: Point = [MathUtils.lerp(p[0], q[0], j / n), MathUtils.lerp(p[1], q[1], j / n)],
+            b: Point = [MathUtils.lerp(p[0], q[0], (j + 1) / n), MathUtils.lerp(p[1], q[1], (j + 1) / n)];
           leaf(at(a, 0), at(b, 0), at(b, 1), at(a, 1), shade(ink(a), 0.72));
         }
       });
@@ -275,7 +275,7 @@ const level = (pairs: readonly Joint[], x: number): number => {
   let k = 1;
   while (k < pairs.length - 1 && pairs[k][0] < x) k += 1;
   const [a, b] = [pairs[k - 1], pairs[k]];
-  return mix(a[1], b[1], Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))));
+  return MathUtils.lerp(a[1], b[1], Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))));
 };
 
 const skullUp = ({ tube, plate, leaf }: Pen, s: Skull, at: V3, way: V3, tint: Tint): void => {
@@ -351,7 +351,7 @@ const skullUp = ({ tube, plate, leaf }: Pen, s: Skull, at: V3, way: V3, tint: Ti
   for (const [from, to, n, tall, up, low] of s.teeth)
     for (let k = 0; k < n; k += 1)
       for (const e of [-1, 1]) {
-        const x = mix(from, to, (k + 0.5) / n),
+        const x = MathUtils.lerp(from, to, (k + 0.5) / n),
           size = tall * (0.7 + 0.5 * spin(k + n * 3)),
           w = (Math.abs(to - from) / n) * 0.34,
           z =
@@ -608,7 +608,7 @@ const shellUp = ({ tube, plate }: Pen, { shell, spine }: Animal, tint: Tint): vo
       const w = (e * (32 + (116 * k) / (ribs - 1)) * Math.PI) / 180,
         x = Math.cos(w) * far,
         line = [0, 0.25, 0.5, 0.75, 1].map(
-          (u): V3 => [mid + x * mix(0.72, 1, u), up - 0.42 * u * u + 0.05, Math.sin(w) * wide * u],
+          (u): V3 => [mid + x * MathUtils.lerp(0.72, 1, u), up - 0.42 * u * u + 0.05, Math.sin(w) * wide * u],
         );
       tube(line, [0.05, 0.13, 0.11, 0.06, 0.05], shade(tint, 0.9 + 0.2 * spin(k)), 5, 0.3);
     }

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { ShapeUtils, Vector2 } from "three";
 import type { Side } from "../houses/outline.ts";
 import { inside } from "./interior.ts";
@@ -42,10 +43,6 @@ const CLOTHS = ["#d8cfbd", "#c9c2b4", "#8d4f43", "#5f7268", "#b89a6a"].map(colou
 const chance = (a: number, b: number): number => {
   const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return v - Math.floor(v);
-};
-const ramp = (from: number, to: number, v: number): number => {
-  const t = Math.min(1, Math.max(0, (v - from) / (to - from)));
-  return t * t * (3 - 2 * t);
 };
 
 interface Corner {
@@ -179,14 +176,14 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
     (wall: boolean) =>
     ([, y, z]: Three): number => {
       const deep = front - z,
-        reveal = deep > 0.03 && deep < 0.6 ? 1 - 0.42 * ramp(0.03, 0.3, deep) : 1;
+        reveal = deep > 0.03 && deep < 0.6 ? 1 - 0.42 * MathUtils.smoothstep(deep, 0.03, 0.3) : 1;
       return (
         reveal *
         (wall
-          ? (0.62 + 0.38 * ramp(-0.1, FOOT, y)) *
-            (0.82 + 0.18 * ramp(0, SPLASH, y)) *
-            (y < b.eaves + 0.05 ? 1 - 0.3 * ramp(b.eaves - EAVES, b.eaves, y) : 1)
-          : 0.8 + 0.2 * ramp(0, 0.5, y))
+          ? (0.62 + 0.38 * MathUtils.smoothstep(y, -0.1, FOOT)) *
+            (0.82 + 0.18 * MathUtils.smoothstep(y, 0, SPLASH)) *
+            (y < b.eaves + 0.05 ? 1 - 0.3 * MathUtils.smoothstep(y, b.eaves - EAVES, b.eaves) : 1)
+          : 0.8 + 0.2 * MathUtils.smoothstep(y, 0, 0.5))
       );
     };
   const put = (
@@ -345,7 +342,7 @@ export const pour = (soup: Soup, house: Dressed, near: boolean, origin: readonly
                     [q[0], q[2], q[3]],
                   ],
                   place,
-                  ([, y]) => dim * (0.6 + 0.4 * ramp(0, o.y + o.height, y)),
+                  ([, y]) => dim * (0.6 + 0.4 * MathUtils.smoothstep(y, 0, o.y + o.height)),
                 );
               if (card.y1 > card.y0)
                 quad(
@@ -496,7 +493,7 @@ export const core = (
       uz = (b[1] - a[1]) / l,
       at = (u: number, out: number) => [a[0] + ux * u - uz * out, a[1] + uz * u + ux * out],
       taken = covered.filter((c) => c.side === k),
-      foot = ([, y]: Three) => 0.62 + 0.38 * ramp(-0.1, FOOT, y);
+      foot = ([, y]: Three) => 0.62 + 0.38 * MathUtils.smoothstep(y, -0.1, FOOT);
     const like = (u: number) => near(s.a[0] + ((s.b[0] - s.a[0]) * u) / l, s.a[1] + ((s.b[1] - s.a[1]) * u) / l);
     for (const { from, to, row } of taken) {
       const h = like((from + to) / 2);
@@ -513,7 +510,7 @@ export const core = (
     for (const [from, to] of bare(l, taken)) {
       const h = like((from + to) / 2),
         rise = h.rise - base,
-        shade = (p: Three) => foot(p) * (1 - 0.3 * ramp(top - EAVES, top, p[1]));
+        shade = (p: Three) => foot(p) * (1 - 0.3 * MathUtils.smoothstep(p[1], top - EAVES, top));
       rect(h.slot, at(from, SKIN), at(to, SKIN), -1, top, h.tint, shade);
       const n = shut[k] ? 0 : Math.floor((to - from) / BAY),
         wide = h.width / 2;
@@ -539,7 +536,7 @@ export const core = (
             y - 0.55,
             y - 0.14,
             h.tint,
-            ([, v]) => foot([0, v, 0]) * (1 - 0.3 * ramp(y - 0.55, y - 0.14, v)),
+            ([, v]) => foot([0, v, 0]) * (1 - 0.3 * MathUtils.smoothstep(v, y - 0.55, y - 0.14)),
           );
         }
     }
