@@ -1,3 +1,4 @@
+import { groundSkin } from "./ground.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -29,7 +30,7 @@ import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
-import { groundSkin, houseSkins, painted, paneSkin, partSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
+import { houseSkins, painted, paneSkin, partSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -124,6 +125,7 @@ const makers = (world: World) => {
           air: (p) => ofObject.picture("air", p) as never,
           drive: (p) => ofObject.picture("drive", p) as never,
           pave: (p) => ofObject.picture("pave", p) as never,
+          mask: (p) => ofObject.picture("mask", p) as never,
           kerb: ofObject.number("kerb"),
         });
       m.colorNode = vec4(m.colorNode as V3, step(ofObject.picture("mask", at).b, 0.512));
