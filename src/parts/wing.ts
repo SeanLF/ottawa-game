@@ -1,5 +1,4 @@
-import { frameOf, pen, sidesOf, type Point, type Side } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
+import { frameOf, pen, sidesOf, type Point, type Sheet, type Side } from "./classic.ts";
 
 const BASE = 61.4,
   TOP = 77.4,
@@ -53,7 +52,7 @@ const TRIM = [0.4, 0.345, 0.305],
   FRAME = [0.07, 0.075, 0.08],
   WHITE = [0.62, 0.61, 0.58],
   ROOF = [0.42, 0.41, 0.39];
-export const wing = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+export const wing = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     house = sidesOf(HOUSE),
     docks = sidesOf(DOCKS);

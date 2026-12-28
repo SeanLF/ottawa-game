@@ -1,6 +1,5 @@
-import { frameOf, pen, sidesOf } from "./classic.ts";
+import { frameOf, pen, sidesOf, type Sheet } from "./classic.ts";
 import { arch, hood, pierced, spot, type Skin } from "./walls.ts";
-import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
 
 export const FRAME = frameOf(30.9, [581.7, 492.2]),
@@ -35,7 +34,7 @@ const opening = (mid: number, wide: number, z0: number, z1: number) => ({
 });
 const DOOR = opening(H, 1.06, FLOOR, 4.25),
   FRONT = [DOOR, opening(H - 2.72, 1.12, 1.58, 4.3), opening(H + 2.72, 1.12, 1.58, 4.3)];
-export const registry = (s: ReturnType<typeof sheet>, x: number, y: number, detail: boolean) => {
+export const registry = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, FRAME),
     sides = sidesOf(RING),
     [w] = sides,

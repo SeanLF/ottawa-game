@@ -1,8 +1,8 @@
 import place from "./airport.json" with { type: "json" };
-import type { Point } from "./classic.ts";
+import type { Point, Sheet } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { jetbridge } from "./jetbridge.ts";
-import { type sheet, unit } from "./sheet.ts";
+import { unit } from "./sheet.ts";
 import { word } from "./word.ts";
 
 const [ax, ay] = place.axis,
@@ -135,7 +135,7 @@ export const TERMINAL_PLAN = BODIES.map(({ u: [a, b], section }) =>
     [a, section[section.length - 1][0]],
   ].map(([u, v]) => at(u, v, 0).slice(0, 2)),
 );
-export const terminal = (s: ReturnType<typeof sheet>, fine: boolean) => {
+export const terminal = (s: Sheet, fine: boolean) => {
   const quad = (p: Point[], up: Point, walls: Point[], look: string | number, tone?: Point, round?: Point[]) => {
     const [a, b, c] = p,
       u = b.map((v, k) => v - a[k]),

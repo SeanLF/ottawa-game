@@ -1,6 +1,5 @@
-import { frameOf, pen, type Point } from "./classic.ts";
+import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
 import { standing } from "./standing.ts";
-import type { sheet } from "./sheet.ts";
 interface Shape {
   a: Point;
   b: Point;
@@ -70,7 +69,7 @@ WALLS.push(
   ),
   footprint({ a: [-3, -2.7], b: [-1.3, -2.7] }, 0.4),
 );
-export const folly = (s: ReturnType<typeof sheet>, x: number, y: number, detail: boolean) => {
+export const folly = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, FRAME),
     pale = [0.58, 0.58, 0.53],
     mortar = [0.32, 0.33, 0.29];

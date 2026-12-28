@@ -1,5 +1,4 @@
-import { grown, type Point } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
+import { grown, type Point, type Sheet } from "./classic.ts";
 import { against, draped, facing, level, pieces, range, rounded, upright } from "./shell.ts";
 
 interface Run {
@@ -119,7 +118,7 @@ export const ADISOKE_CLEARS = [8, 28, 48, 68, 88, 108].flatMap((s) =>
   [-10, -28, -46].map((w) => [...fix(along(s, w)), 15]),
 );
 
-export const adisoke = (s: ReturnType<typeof sheet>, _x: number, _y: number, fine: boolean) => {
+export const adisoke = (s: Sheet, _x: number, _y: number, fine: boolean) => {
   const n = fine ? 5 : 2,
     thin = (ring: Point[]): Point[] => (fine ? ring : ring.filter((_, k) => k % 3 !== 1)),
     whole = thin(rounded(WHOLE, [3, 3, 6, 9, 9, 9, 6, 3.5, 3.5, 8, 6, 6], n)),

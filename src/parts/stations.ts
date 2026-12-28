@@ -1,7 +1,6 @@
 import { penOf } from "./bands.ts";
-import type { Point } from "./classic.ts";
+import type { Point, Sheet } from "./classic.ts";
 import { letters } from "./extras.ts";
-import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
 
 const BOARD = [0.022, 0.028, 0.042],
@@ -167,7 +166,7 @@ const frame = ({ a, b, along, z }: { a: Point; b: Point; along: number; z: numbe
   };
 };
 const ring = (
-  s: ReturnType<typeof sheet>,
+  s: Sheet,
   mid: Point,
   across: Point,
   out: Point,
@@ -217,7 +216,7 @@ const ring = (
     }
   }
 };
-const station = (row: StationRow) => (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+const station = (row: StationRow) => (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const { w, n, p, face } = frame(row),
     d = penOf(s),
     H = row.wide / 2,

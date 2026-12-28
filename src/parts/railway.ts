@@ -1,7 +1,6 @@
 import { penOf } from "./bands.ts";
-import type { Pen, Point } from "./classic.ts";
+import type { Pen, Point, Sheet } from "./classic.ts";
 import { letters } from "./extras.ts";
-import type { sheet } from "./sheet.ts";
 import place from "./railway.json" with { type: "json" };
 import { word } from "./word.ts";
 
@@ -68,7 +67,7 @@ const block = (
   d.face([p(e0, n0, z1), p(e1, n0, z1), p(e1, n1, z1), p(e0, n1, z1)], UP, ...top, flat);
   if (under && h) d.face([p(e0, n1, z0), p(e1, n1, z0), p(e1, n0, z0), p(e0, n0, z0)], [0, 0, -1], ...under, flat);
 };
-const truss = (s: ReturnType<typeof sheet>, [e0, n0]: Point, [e1, n1]: Point, many: number, thick: number) => {
+const truss = (s: Sheet, [e0, n0]: Point, [e1, n1]: Point, many: number, thick: number) => {
   const at = (k: number, z: number): Point => p(e0 + ((e1 - e0) * k) / many, n0 + ((n1 - n0) * k) / many, z),
     top = roof.deck - 0.15,
     low = roof.low + thick / 2,
@@ -79,7 +78,7 @@ const truss = (s: ReturnType<typeof sheet>, [e0, n0]: Point, [e1, n1]: Point, ma
   for (const k of range(many)) bar(at(k, k % 2 ? top : low), at(k + 1, k % 2 ? low : top), thick * 0.55);
 };
 const canopy = (
-  s: ReturnType<typeof sheet>,
+  s: Sheet,
   d: Pen,
   { from, to, at, wide, high }: { from: number; to: number; at: number; wide: number; high: number },
   fine: boolean,
@@ -114,7 +113,7 @@ const canopy = (
     }
   }
 };
-const cars = (s: ReturnType<typeof sheet>, d: Pen, fine: boolean) => {
+const cars = (s: Sheet, d: Pen, fine: boolean) => {
   const { at, from, cars: many, long, gap } = train,
     half = 1.52;
   for (const k of range(many + 1)) {
@@ -213,7 +212,7 @@ const cars = (s: ReturnType<typeof sheet>, d: Pen, fine: boolean) => {
       );
   }
 };
-export const railway = (s: ReturnType<typeof sheet>, _x: number, _y: number, fine: boolean) => {
+export const railway = (s: Sheet, _x: number, _y: number, fine: boolean) => {
   const d = penOf(s),
     { half, north, south, deck, top } = roof;
   block(d, [-half, half], [south, north], [deck, top], "plaster", BLACK, ["flat", ROOF], ["plaster", PANEL]);

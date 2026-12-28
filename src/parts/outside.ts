@@ -1,6 +1,5 @@
 import { band, boulder, groove, skin, type SkinOptions } from "./bands.ts";
-import type { Point } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
+import type { Point, Sheet } from "./classic.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";
 import { lathe } from "./old.ts";
@@ -9,7 +8,7 @@ const SHINE = [0.5, 0.52, 0.54],
   DIM = [0.036, 0.04, 0.038],
   GLOBE = [0.72, 0.7, 0.62],
   CUT = [0.13, 0.115, 0.105];
-const pipe = (s: ReturnType<typeof sheet>, points: Point[], sides: number, tone: number[], look = "bronze") =>
+const pipe = (s: Sheet, points: Point[], sides: number, tone: number[], look = "bronze") =>
   s.mesh({ ...tube(points, sides), look, tone }, 0, 0);
 const TRUNK: Point[] = [
   [-0.6, 0, 0, 0.5],
@@ -31,7 +30,7 @@ const TRUNK: Point[] = [
   [29.2, -0.12, 0.3, 0.028],
   [30.5, -0.2, 0.24, 0.008],
 ];
-export const line = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+export const line = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const [x, y, z]: Point = PLACES.line,
     path = TRUNK.map(([h, a, b, r]) => [x + a, y + b, z + h, r]);
   pipe(
@@ -71,7 +70,7 @@ export const line = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail
     }
 };
 const carved = (
-  s: ReturnType<typeof sheet>,
+  s: Sheet,
   place: Point,
   size: Point,
   how: SkinOptions,
@@ -122,7 +121,7 @@ const carved = (
     ),
   );
 };
-const river = (s: ReturnType<typeof sheet>, [x, y, z]: Point, r: Point, many: number) => {
+const river = (s: Sheet, [x, y, z]: Point, r: Point, many: number) => {
   for (let k = 0; k < many; k += 1) {
     const t = (k / many) * Math.PI * 2,
       w = 0.3 + 0.12 * Math.sin(k * 5.3),
@@ -137,7 +136,7 @@ const river = (s: ReturnType<typeof sheet>, [x, y, z]: Point, r: Point, many: nu
     );
   }
 };
-export const nest = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+export const nest = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const p: Point = PLACES.nest;
   carved(
     s,
@@ -160,7 +159,7 @@ export const nest = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail
   );
   if (detail) river(s, p, [1.5, 1.15], 20);
 };
-export const planet = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+export const planet = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const p: Point = PLACES.planet;
   carved(
     s,
@@ -181,7 +180,7 @@ export const planet = (s: ReturnType<typeof sheet>, _x: number, _y: number, deta
   );
   if (detail) river(s, p, [1.85, 1.1], 20);
 };
-export const reclaim = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+export const reclaim = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const [x, y, z]: Point = PLACES.reclaim;
   for (const [a, b, l, w, h, k] of [
     [0, 0, 5.2, 3.5, 0.3, 6],
@@ -210,7 +209,7 @@ const HUB = 3.4,
     [-0.4, 1.8, -3.42, "foot"],
     [2.15, -1.5, -3.42, "foot"],
   ];
-export const majestic = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+export const majestic = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const [x, y, z]: Point = PLACES.majestic,
     mid: Point = [x, y, z + HUB],
     n = detail ? 9 : 4;

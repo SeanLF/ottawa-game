@@ -1,10 +1,8 @@
-import type { sheet } from "./sheet.ts";
 import { inside } from "./shape.ts";
-import { frameOf, pen } from "./classic.ts";
+import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
 import { standing } from "./standing.ts";
 import { letters } from "./extras.ts";
 import { word } from "./word.ts";
-type Point = number[];
 const WEST: Point[] = [
   [-335.9, 359.7, 82.1],
   [-324.1, 369.7, 84.4],
@@ -75,7 +73,7 @@ export const FREE = Array.from({ length: 17 }, (_, i) =>
 )
   .flat()
   .filter(([x, y]) => inside(court, x, y));
-export const welcome = (s: ReturnType<typeof sheet>, x: number, y: number, fine: boolean) => {
+export const welcome = (s: Sheet, x: number, y: number, fine: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     stone = [0.46, 0.44, 0.37],
     trim = [0.59, 0.57, 0.5],
@@ -190,7 +188,6 @@ export const welcome = (s: ReturnType<typeof sheet>, x: number, y: number, fine:
         [0, 3, 4, 3],
       ],
       3,
-      undefined,
     );
 
     for (let p = u; p <= v + 0.01; p += (v - u) / 4)
