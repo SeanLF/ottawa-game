@@ -17,7 +17,7 @@ import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } fro
 import { saves } from "../saves";
 import { grouped, NAME, type Save } from "../saves/rules.ts";
 import { Faces } from "../you/faces";
-import { Maker, roll } from "../you/maker";
+import { Maker, roll } from "./maker";
 import names from "../you/names.json";
 import type { Inside } from "./page";
 import { Sf } from "./glyphs";

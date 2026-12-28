@@ -1,25 +1,25 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Sf } from "../chrome/glyphs";
-import type { Inside } from "../chrome/page";
-import { Sections } from "../chrome/sections";
-import { useView } from "../chrome/view";
-import { Button } from "../chrome/ui/button";
+import { Sf } from "./glyphs";
+import type { Inside } from "./page";
+import { Sections } from "./sections";
+import { useView } from "./view";
+import { Button } from "./ui/button";
 import { chillOf, coated, rowOf } from "../people/clothes";
 import { past } from "../core/past";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
-import { AGES, ages, type Age, facesAt } from "./ages.ts";
-import { isYoung } from "./young.ts";
+import { AGES, ages, type Age, facesAt } from "../you/ages.ts";
+import { isYoung } from "../you/young.ts";
 import { honours } from "../feats";
-import { PARTS, partOf } from "./sections.ts";
-import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "./costumes.ts";
-import { beardOf, type Table } from "./inks.ts";
-import { measured } from "./look.ts";
-import names from "./names.json";
-import rows from "./parts.json";
-import { Portrait } from "./himself.tsx";
-import type { Sight } from "./portrait.ts";
+import { PARTS, partOf } from "../you/sections.ts";
+import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "../you/costumes.ts";
+import { beardOf, type Table } from "../you/inks.ts";
+import { measured } from "../you/look.ts";
+import names from "../you/names.json";
+import rows from "../you/parts.json";
+import { Portrait } from "../you/himself.tsx";
+import type { Sight } from "../you/portrait.ts";
 import {
   type Body,
   bodied,
@@ -33,10 +33,10 @@ import {
   settled,
   surprise,
   tailor,
-} from "./recipe.ts";
+} from "../you/recipe.ts";
 
 const { says } = names,
-  files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
+  files = import.meta.glob<string>("../you/pictures/*.webp", { query: "?url", import: "default", eager: true });
 const SIGHTS: Record<(typeof PARTS)[number], Sight> = {
   body: "all",
   face: "head",
