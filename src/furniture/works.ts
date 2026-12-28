@@ -9,6 +9,7 @@ import { huts } from "./huts.ts";
 import { people } from "./people.ts";
 import { letters } from "./letters.ts";
 import { lineAt, sculptures } from "./sculptures.ts";
+import { statues } from "./statues.ts";
 import type { Kind, Row, Shape, Stock } from "./stock.ts";
 import raw from "./works.json" with { type: "json" };
 
@@ -146,6 +147,7 @@ const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = {
   ...five,
   ...nordics,
   ...street,
+  ...statues,
 };
 export const forms = (): Map<string, Shape> =>
   new Map(Object.entries(MAKERS).map(([name, make]) => [name, { near: make(true), far: make(false) }]));

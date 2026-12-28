@@ -10,6 +10,7 @@ export interface Pose {
   head?: number[];
   grip?: Record<string, number>;
   most?: number;
+  cut?: number;
 }
 interface MeshData {
   v: number[];
@@ -108,6 +109,91 @@ export const POSES: Record<string, Pose> = {
     },
     head: [-24, 6],
     grip: { R: 34, L: 44 },
+  },
+  standing_man: {
+    body: "Business_Male_04",
+    ways: {
+      R_UpperArm: [-0.16, -0.98, 0.02],
+      R_Forearm: [-0.06, -0.99, 0.08],
+      R_Hand: [-0.04, -0.99, 0.06],
+      L_UpperArm: [0.16, -0.98, 0.02],
+      L_Forearm: [0.06, -0.99, 0.08],
+      L_Hand: [0.04, -0.99, 0.06],
+      R_Thigh: [-0.07, -1, 0.02],
+      L_Thigh: [0.07, -1, 0.02],
+      R_Calf: [-0.02, -1, -0.02],
+      L_Calf: [0.02, -1, -0.02],
+    },
+    head: [0, 0],
+    grip: { R: 20, L: 20 },
+    most: 1500,
+  },
+  standing_woman: {
+    body: "Business_Female_03",
+    ways: {
+      R_UpperArm: [-0.14, -0.99, 0.02],
+      R_Forearm: [-0.05, -0.99, 0.07],
+      R_Hand: [-0.03, -0.99, 0.05],
+      L_UpperArm: [0.14, -0.99, 0.02],
+      L_Forearm: [0.05, -0.99, 0.07],
+      L_Hand: [0.03, -0.99, 0.05],
+      R_Thigh: [-0.06, -1, 0.02],
+      L_Thigh: [0.06, -1, 0.02],
+      R_Calf: [-0.02, -1, -0.02],
+      L_Calf: [0.02, -1, -0.02],
+    },
+    head: [4, 0],
+    grip: { R: 18, L: 18 },
+    most: 1500,
+  },
+  lapel: {
+    body: "Business_Male_05",
+    ways: {
+      R_UpperArm: [-0.34, -0.78, 0.52],
+      R_Forearm: [0.62, 0.68, 0.38],
+      R_Hand: [0.52, 0.72, 0.45],
+      L_UpperArm: [0.16, -0.98, 0.02],
+      L_Forearm: [0.06, -0.99, 0.08],
+      L_Hand: [0.04, -0.99, 0.06],
+      R_Thigh: [-0.07, -1, 0.02],
+      L_Thigh: [0.07, -1, 0.02],
+      R_Calf: [-0.02, -1, -0.02],
+      L_Calf: [0.02, -1, -0.02],
+    },
+    head: [6, -2],
+    grip: { R: 44, L: 18 },
+    most: 1500,
+  },
+  book: {
+    body: "Business_Female_02",
+    ways: {
+      R_UpperArm: [-0.2, -0.9, 0.38],
+      R_Forearm: [0.38, 0.35, 0.86],
+      R_Hand: [0.28, 0.4, 0.87],
+      L_UpperArm: [0.2, -0.9, 0.38],
+      L_Forearm: [-0.38, 0.35, 0.86],
+      L_Hand: [-0.28, 0.4, 0.87],
+      R_Thigh: [-0.06, -1, 0.02],
+      L_Thigh: [0.06, -1, 0.02],
+      R_Calf: [-0.02, -1, -0.02],
+      L_Calf: [0.02, -1, -0.02],
+    },
+    head: [0, 8],
+    grip: { R: 40, L: 40 },
+    most: 1500,
+  },
+  bust: {
+    body: "Business_Male_06",
+    ways: {
+      R_UpperArm: [-0.16, -0.98, 0.02],
+      R_Forearm: [-0.06, -0.99, 0.08],
+      L_UpperArm: [0.16, -0.98, 0.02],
+      L_Forearm: [0.06, -0.99, 0.08],
+    },
+    head: [0, 0],
+    grip: { R: 20, L: 20 },
+    most: 1500,
+    cut: 1.1,
   },
 };
 const file = new URL("./statues.json", import.meta.url),

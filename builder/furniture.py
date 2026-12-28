@@ -15,8 +15,8 @@ from land import CELL, HERE
 
 import drawn
 
-NAME = "furniture-5.json"
-WAS = "furniture-4.json"
+NAME = "furniture-8.json"
+WAS = "furniture-7.json"
 LINES = "fences-1.json"
 KIT = HERE / "out/models/kit"
 SEEN = ("name", "city", "see", "near", "looks", "tints", "wear", "size", "solid", "months", "rest", "glow")

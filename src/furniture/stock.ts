@@ -59,8 +59,8 @@ export interface Stock {
   covers?: Record<string, Cover[]>;
 }
 const HOME = "/models/kit/",
-  NOW = "furniture-7.json",
-  BEFORE = "furniture-5.json";
+  NOW = "furniture-8.json",
+  BEFORE = "furniture-7.json";
 const listed = async (): Promise<Stock> => {
   for (const name of [NOW, BEFORE]) {
     const r = await fetch(HOME + name);
