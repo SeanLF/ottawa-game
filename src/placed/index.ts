@@ -22,8 +22,9 @@ import {
   LEVELS,
   type Level,
   levelAt,
-  modelSpan,
-  postsOf,
+  type PostCache,
+  postKey,
+  postsFor,
   type Row,
   spread,
   unfold,
@@ -41,8 +42,9 @@ interface Standing {
   bed: Bed;
   instance: number;
   z: number | null;
-  posts: Post[];
+  cache: PostCache | null;
   shown: string;
+  level: Level | null;
   extra: ReturnType<typeof fire> | null;
   keys: Record<Level, string>;
   wide: number;
@@ -58,7 +60,8 @@ interface Bed {
   ids: Map<string, number>;
   free: number[];
 }
-const KIND = models as unknown as Record<string, Model>,
+const SEEN = Symbol(),
+  KIND = models as unknown as Record<string, Model>,
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   shapes = new Map<string, THREE.BufferGeometry | null>(),
   sizes = new Map<string, number>(),
@@ -108,7 +111,7 @@ const want = (key: string) => {
   );
 };
 const beds = new Map<World, Bed>(),
-  grid = new Map<number, Set<Post>>(),
+  grid = new Map<number, Set<Post & { [SEEN]?: number }>>(),
   owners = new WeakMap<Post, Standing>(),
   CELLS = 4,
   cellOf = (a: number, b: number) => (a + 32768) * 65536 + b + 32768;
@@ -163,13 +166,23 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     return out;
   };
   const ungrid = (s: Standing): void => {
-    for (const p of s.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
-    s.posts = [];
+    if (!s.cache) return;
+    for (const p of s.cache.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
+    s.cache = null;
   };
-  const gridPosts = (s: Standing): void => {
-    if (!s.wears) return;
-    s.posts = postsOf(s.row, KIND[s.wears]);
-    for (const p of s.posts) {
+  const syncPosts = (s: Standing): void => {
+    const bounds = s.shown ? (shapes.get(s.shown)?.boundingBox ?? null) : null,
+      key = postKey(s.row, s.wears, s.level, bounds, s.z),
+      next = postsFor(s.cache, key, {
+        row: s.row,
+        model: s.wears ? KIND[s.wears] : null,
+        base: s.z,
+        bounds,
+      });
+    if (next === s.cache) return;
+    ungrid(s);
+    s.cache = next;
+    for (const p of next.posts) {
       owners.set(p, s);
       for (const c of cells(p)) {
         const cell = grid.get(c) ?? new Set();
@@ -177,6 +190,11 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
         grid.set(c, cell);
       }
     }
+  };
+  const foot = ({ row }: Standing): number | null => {
+    const ground = land.height(row.x, row.y);
+    if (ground === null || !land.solid(row.x, row.y)) return ground;
+    return roofHeight(row.x, row.y, row.world === SOLAR);
   };
   const drop = (id: string) => {
     const s = rows.get(id);
@@ -199,19 +217,16 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       bed: bedOf(scene, row.world),
       instance: -1,
       z: null,
-      posts: [],
+      cache: null,
       shown: "",
+      level: null,
       extra: null,
       wide: Math.max(...spread(row.size)),
       field: fieldAt(row.x, row.y),
     };
-    gridPosts(one);
+    one.z = foot(one);
+    syncPosts(one);
     rows.set(row.id, one);
-  };
-  const foot = ({ row }: Standing): number | null => {
-    const ground = land.height(row.x, row.y);
-    if (ground === null || !land.solid(row.x, row.y)) return ground;
-    return roofHeight(row.x, row.y, row.world === SOLAR);
   };
   const at = new THREE.Object3D();
   let stood = 0;
@@ -234,31 +249,41 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       for (const s of rows.values()) {
         const look = worn(s.row);
         if (look.wears === s.wears) continue;
-        ungrid(s);
         Object.assign(s, look);
-        gridPosts(s);
+        syncPosts(s);
       }
     }
     warm.length = 0;
     for (const s of rows.values()) {
       const { row, bed, wears, keys } = s,
         away = Math.hypot(row.x - x, row.y - y, lift);
+      if (s.z === null && away < FARTHEST) {
+        const ground = foot(s);
+        if (ground !== null) {
+          s.z = ground;
+          syncPosts(s);
+        }
+      }
       if (away >= FARTHEST && !s.shown && !s.extra) continue;
       const radius = (sizes.get(wears ?? row.model) ?? 2) * s.wide,
         level =
           wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream, past(row.x, row.y)))
             ? levelAt(away, radius)
             : null;
-      if (level && s.z === null) s.z = foot(s);
       let now: Level | null = null;
       if (level && s.z !== null) {
         want(keys[level]);
         now = shapes.get(keys[level]) ? level : loaded(keys);
       }
-      const mark = now ? keys[now] : "";
-      if (mark !== s.shown) {
-        changed += 1;
+      const mark = now ? keys[now] : "",
+        replaced = mark !== s.shown;
+      if (s.level !== level || replaced) {
+        s.level = level;
         s.shown = mark;
+        syncPosts(s);
+      }
+      if (replaced) {
+        changed += 1;
         const id = mark ? shapeIn(bed, mark) : null;
         if (id === null) {
           if (s.instance >= 0) bed.mesh.setVisibleAt(s.instance, false);
@@ -329,22 +354,24 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       console.warn("no placed things", String(e));
     },
   );
+  let sweep = 0;
   const posts = (x: number, y: number, wide: number): Post[] => {
-    const found = new Set<Post>(),
+    const out: Post[] = [],
       { thing } = live.get();
+    sweep += 1;
     for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1)
       for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) {
         const cell = grid.get(cellOf(a, b));
-        if (cell) for (const p of cell) found.add(p);
+        if (!cell) continue;
+        for (const p of cell) {
+          if (p[SEEN] === sweep) continue;
+          p[SEEN] = sweep;
+          const s = owners.get(p);
+          if (!s || !s.wears || Object.hasOwn(thing, s.row.id)) continue;
+          if (!here(s.row, !!me.dream, past(s.row.x, s.row.y))) continue;
+          out.push(p);
+        }
       }
-    const out: Post[] = [];
-    for (const p of found) {
-      const s = owners.get(p);
-      if (!s?.shown || s.z === null || Object.hasOwn(thing, s.row.id)) continue;
-      if (!here(s.row, !!me.dream, past(s.row.x, s.row.y))) continue;
-      const box = shapes.get(s.shown)?.boundingBox;
-      if (box) out.push({ ...p, z: s.z, span: modelSpan(s.row.size, s.z, box) });
-    }
     return out;
   };
   return {
