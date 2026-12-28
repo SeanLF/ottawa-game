@@ -16,41 +16,11 @@
   {
     "type": "dependency",
     "from": "src/cities/city.ts",
-    "to": "src/neon/rules.ts",
-    "unresolvedTo": "../neon/rules",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/cities/city.ts",
     "to": "src/old/look.json",
     "unresolvedTo": "../old/look.json",
     "dependencyTypes": [
       "local",
       "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/cities/city.ts",
-    "to": "src/sky/light.ts",
-    "unresolvedTo": "../sky/light",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
     ],
     "rule": {
       "severity": "error",
@@ -1403,76 +1373,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/detail/settings.ts",
-    "unresolvedTo": "../detail/settings",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/draw/nearby.ts",
-    "unresolvedTo": "../draw/nearby",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/draw/pixels.ts",
-    "unresolvedTo": "../draw/pixels",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/past.ts",
-    "to": "src/cities/city.ts",
-    "unresolvedTo": "../cities/city",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/past.ts",
-    "to": "src/draw/wave.ts",
-    "unresolvedTo": "../draw/wave",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/core/state.ts",
     "to": "src/fly/flyers.json",
     "unresolvedTo": "../fly/flyers.json",
@@ -1518,20 +1418,6 @@
     "from": "src/core/state.ts",
     "to": "src/you/recipe.ts",
     "unresolvedTo": "../you/recipe.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/world.ts",
-    "to": "src/cities/city.ts",
-    "unresolvedTo": "../cities/city",
     "dependencyTypes": [
       "local",
       "import"
