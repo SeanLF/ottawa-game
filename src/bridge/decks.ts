@@ -1,20 +1,21 @@
 import { named } from "../draw/blocks/named.ts";
-import { measured, sides } from "./measure";
+import { joined } from "../draw/joined.ts";
+import { measured, sides } from "./measure.ts";
 import * as THREE from "three";
-import { abutments, hidden } from "./abutment";
-import ends from "./abutment.json";
-import { fromEdge, type Overhead } from "../city/shelter";
-import { type Apron, ramps } from "./apron";
-import { deckSurface, holds, level, plates } from "./deckfloor";
-import { DASH, GAP, painted } from "../road/dashes";
-import { BELLY, block, face, heap, raise, sheet } from "./masonry";
-import { appear, type Held } from "../draw/batch";
+import { abutments, hidden } from "./abutment.ts";
+import ends from "./abutment.json" with { type: "json" };
+import { fromEdge, type Overhead } from "../city/shelter.ts";
+import { type Apron, ramps } from "./apron.ts";
+import { deckSurface, holds, level, plates } from "./deckfloor.ts";
+import { DASH, GAP, painted } from "../road/dashes.ts";
+import { BELLY, block, face, heap, raise, sheet } from "./masonry.ts";
+import { appear, type Held } from "../draw/batch.ts";
 import bridges from "../old/bridges.json" with { type: "json" };
-import { across, type Open, parapets, within } from "./parapet";
-import { past } from "../core/past";
+import { across, type Open, parapets, within } from "./parapet.ts";
+import { past } from "../core/past.ts";
 import { type Solid, solidAt } from "../core/solid.ts";
-import { onBridge } from "../old/quay";
-import type { Spiral } from "../stairs/spiral";
+import { onBridge } from "../old/quay.ts";
+import type { Spiral } from "../stairs/spiral.ts";
 
 interface Road {
   line: [number, number, number][];
@@ -469,5 +470,5 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     group.add(m);
   }
   if (d.truss.length) group.add(steel(d.truss));
-  scene.add(group);
+  scene.add(joined(group));
 };
