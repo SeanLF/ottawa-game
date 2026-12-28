@@ -46,5 +46,3 @@ export const sideOf = (lanes: Lane[], x0: number, y0: number, n: number, step: n
   }
   return out;
 };
-export const shoulderHead = "attribute float beside; varying float vBeside;",
-  shoulderBody = "vBeside = beside;";
