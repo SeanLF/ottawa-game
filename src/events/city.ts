@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import type { Tile } from "../contracts/answers.ts";
+import type { Fences } from "../furniture/fences.ts";
 import { withWorks } from "../furniture/works.ts";
 import models from "../placed/models.json" with { type: "json" };
 import placed from "../placed/rows.json" with { type: "json" };
@@ -22,15 +24,6 @@ const picture = async (text: string): Promise<(x: number, y: number) => Buffer> 
     return data.subarray(o, o + 3);
   };
 };
-interface Tile {
-  solid: string;
-  ground: string;
-  trees: string;
-  walls: string;
-  mask: string;
-  drive: string;
-  n: number;
-}
 export interface Cell {
   walls: number[][];
   posts: number[][];
@@ -42,7 +35,7 @@ export interface Cell {
 export const cityAt = (kit: string, address: string) => {
   const read = (file: string) => JSON.parse(readFileSync(`${kit}/${file}`, "utf8")),
     stock = withWorks(read("furniture-7.json")),
-    fences: Record<string, number[][]> = read("fences-3.json").rows,
+    fences: Fences = read("fences-3.json"),
     known = new Map<string, Promise<Cell>>();
   const load = async (i: number, j: number): Promise<Cell> => {
     const cell = `${i},${j}`,
@@ -51,7 +44,7 @@ export const cityAt = (kit: string, address: string) => {
       solid = Buffer.from(d.solid, "base64"),
       ground = floats(d.ground)(1).flat(),
       n = d.n;
-    for (const [, , , ...cm] of fences[cell] ?? []) {
+    for (const [, , , ...cm] of fences.rows[cell] ?? []) {
       let [x, y] = [i * CELL, j * CELL];
       const line: number[][] = [];
       for (let k = 0; k < cm.length; k += 2) {
