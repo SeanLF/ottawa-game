@@ -117,7 +117,7 @@ const weathered = (world: World, colour: V3, dirt: number, foot = true): { colou
 };
 
 export const scans = { on: true };
-const coat = (
+export const coat = (
   world: World,
   { set, wide, high = wide, from, bump = 1, hue = 0.55, dirt = 1, gloss = 0 }: Coat,
   base: V3,

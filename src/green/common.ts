@@ -31,11 +31,12 @@ export const plain = (o: THREE.Mesh) => {
 };
 
 export class Bed {
-  data: Float32Array;
+  private data: Float32Array;
   count = 0;
   buffer: THREE.InstancedInterleavedBuffer;
   geometries: THREE.InstancedBufferGeometry[] = [];
   private room: number;
+  private dirty = 0;
   constructor(
     scene: THREE.Scene,
     room: number,
@@ -46,7 +47,6 @@ export class Bed {
     this.room = room;
     this.data = new Float32Array(room * ROW);
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, ROW, 1);
-    this.buffer.setUsage(THREE.DynamicDrawUsage);
     for (const [shape, material, depth] of parts) {
       const g = new THREE.InstancedBufferGeometry(),
         m = new THREE.Mesh(g, material);
@@ -74,25 +74,45 @@ export class Bed {
     }
   }
   add(rows: Float32Array, k: number, wide: number, lift = 0) {
+    this.put(rows, k * ROW, Math.fround(wide), Math.fround(Math.floor(rows[k * ROW + 6]) + lift / 4));
+  }
+  copy(rows: Float32Array, k: number) {
+    const s = k * ROW;
+    this.put(rows, s, rows[s + 4], rows[s + 6]);
+  }
+  private put(rows: Float32Array, s: number, wide: number, trim: number) {
     if (this.count >= this.room) return;
     const o = this.count * ROW,
-      s = k * ROW,
       d = this.data;
+    this.count += 1;
+    if (
+      Object.is(d[o], rows[s]) &&
+      Object.is(d[o + 1], rows[s + 1]) &&
+      Object.is(d[o + 2], rows[s + 2]) &&
+      Object.is(d[o + 3], rows[s + 3]) &&
+      Object.is(d[o + 4], wide) &&
+      Object.is(d[o + 5], rows[s + 5]) &&
+      Object.is(d[o + 6], trim) &&
+      Object.is(d[o + 7], rows[s + 7])
+    )
+      return;
     d[o] = rows[s];
     d[o + 1] = rows[s + 1];
     d[o + 2] = rows[s + 2];
     d[o + 3] = rows[s + 3];
     d[o + 4] = wide;
     d[o + 5] = rows[s + 5];
-    d[o + 6] = Math.floor(rows[s + 6]) + lift / 4;
+    d[o + 6] = trim;
     d[o + 7] = rows[s + 7];
-    this.count += 1;
+    this.dirty = o + ROW;
   }
   close() {
     for (const g of this.geometries) g.instanceCount = this.count;
-    if (!this.count) return;
+    if (!this.dirty) return;
+    const pending = this.buffer.updateRanges[0]?.count ?? 0;
     this.buffer.clearUpdateRanges();
-    this.buffer.addUpdateRange(0, this.count * ROW);
+    this.buffer.addUpdateRange(0, Math.max(this.dirty, pending));
     this.buffer.needsUpdate = true;
+    this.dirty = 0;
   }
 }

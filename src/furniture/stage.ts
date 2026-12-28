@@ -35,7 +35,10 @@ const START = 32,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const beds = new Map<string, Bed>(),
-    flat = { [FLARE]: new THREE.PlaneGeometry(1, 1) },
+    flat: Record<string, THREE.BufferGeometry> = {
+      [FLARE]: new THREE.PlaneGeometry(1, 1),
+      [POOL]: new THREE.CircleGeometry(0.5, 24).rotateX(-Math.PI / 2),
+    },
     names = ink(),
     burning = lamps(scene);
   const bed = (shape: string, level: Level, need: number): Bed | null => {
@@ -143,15 +146,32 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     }
     return shown;
   };
-  const loose = (shape: string, tone: Float32Array): THREE.InstancedMesh | null => {
-    const from = isLight(shape) ? undefined : shapes.get(shape)?.near;
+  const loose = (shape: string, tone: Float32Array, word?: string): THREE.InstancedMesh | null => {
+    const light = isLight(shape),
+      from = light ? flat[shape] : shape === POOL ? flat[POOL] : shapes.get(shape)?.near,
+      inkTone = tone.slice();
     if (!from) return null;
+    if (word) {
+      names.next();
+      inkTone[3] = names.slot(word);
+    }
     const g = new THREE.BufferGeometry(),
-      mesh = new THREE.InstancedMesh(g, material, 1);
-    for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
+      materialOf =
+        shape === POOL
+          ? new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })
+          : light
+            ? (LIGHT[shape] as unknown as THREE.Material)
+            : (SKINNED[shape] ?? material),
+      mesh = new THREE.InstancedMesh(g, materialOf, 1);
+    if (shape === POOL) {
+      (mesh.material as THREE.MeshBasicMaterial).color.setRGB(inkTone[0], inkTone[1], inkTone[2]);
+      (mesh.material as THREE.MeshBasicMaterial).opacity = Math.min(0.35, inkTone[3]);
+    }
+    for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a as THREE.BufferAttribute);
     g.setIndex(from.index);
-    g.setAttribute("tone", new THREE.InstancedBufferAttribute(tone.slice(), 4));
-    Object.assign(mesh, { frustumCulled: false, receiveShadow: true, castShadow: true, name: `${shape}-loose` });
+    g.groups = from.groups;
+    g.setAttribute("tone", new THREE.InstancedBufferAttribute(inkTone, 4));
+    Object.assign(mesh, { frustumCulled: false, receiveShadow: !light, castShadow: !light, name: `${shape}-loose` });
     scene.add(mesh);
     return mesh;
   };

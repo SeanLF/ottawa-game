@@ -61,7 +61,9 @@ const GROUP = "Rideau Centre",
     source: "inside" as const,
     ...spacing(size, high),
   }),
-  fittingsOf = Object.entries(FIT).map(([kind, { size }]) => row(`inside:fitting:${kind}`, kind, size, 1.4)),
+  fittingsOf = Object.entries(FIT)
+    .filter(([kind]) => kind !== "space")
+    .map(([kind, { size }]) => row(`inside:fitting:${kind}`, kind, size, 1.4)),
   stallsOf = Object.entries(GOODS).map(([kind, { size }]) => row(`inside:stall:${kind}`, kind, size, 3)),
   kitOf = places.kit.map(({ id, size }) => row(`inside:kit:${id}`, id, size, Math.max(1, size[1]))),
   legendOf = Object.values(LEGEND).map(({ id }) => row(`inside:legend:${id}`, id, [1.2, 1.2], 1.5)),
@@ -122,16 +124,16 @@ export const insidePlan = (id: string): InsidePlan | null => {
 };
 
 const makeFitting = async (kind: string): Promise<THREE.Object3D> => {
-  const [{ fit }, { Mason }, { paints }] = await Promise.all([
+  const [{ fit }, { Mason }, { dressed }] = await Promise.all([
       import("../inside/fittings.ts"),
       import("../inside/mason.ts"),
-      import("../inside/hall.ts"),
+      import("../inside/surfaces.ts"),
     ]),
     size = FIT[kind]?.size ?? [1, 1],
     kit = Object.fromEntries(STUFFS.map((stuff) => [stuff, new Mason()])) as Kit;
   fit(kit, { kind, level: 1, at: [0, 0], turn: 0, wide: size[0], deep: size[1], up: 0, size: [] }, 0);
   const group = new THREE.Group(),
-    materials = paints();
+    materials = dressed();
   for (const stuff of STUFFS) if (!kit[stuff].empty) group.add(kit[stuff].mesh(materials[stuff]));
   if (!group.children.length) throw new Error(`no inside fitting ${kind}`);
   return group;

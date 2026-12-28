@@ -15,7 +15,7 @@ import { gallery } from "./items-draw";
 import { gather } from "./items-source";
 import { sources } from "./items-sources";
 import { ItemsPanel } from "./items-panel";
-import { field, label, spacing } from "./items.json";
+import { field, label, sign, spacing } from "./items.json";
 
 type Furniture = Awaited<ReturnType<typeof furniture>>;
 type Walk = Pick<ReturnType<typeof player>, "put" | "turn">;
@@ -85,30 +85,47 @@ const ground = (scene: THREE.Scene, land: Terrain) => {
   };
 };
 
-const markers = (scene: THREE.Scene, places: readonly Place[]) => {
+const drawingOf = (
+  text: string,
+  skin: typeof label,
+  shape: THREE.PlaneGeometry,
+  [x, , z]: [number, number, number],
+) => {
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = skin.pixels;
+  const ink = canvas.getContext("2d")!;
+  ink.fillStyle = skin.paper;
+  ink.fillRect(0, 0, canvas.width, canvas.height);
+  ink.fillStyle = skin.ink;
+  ink.font = skin.font;
+  ink.textAlign = "center";
+  ink.textBaseline = "middle";
+  ink.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - skin.padding);
+  const map = oneDrawing(new THREE.CanvasTexture(canvas));
+  map.colorSpace = THREE.SRGBColorSpace;
+  const plaque = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ map }));
+  plaque.name = text;
+  plaque.rotation.x = -skin.lean;
+  plaque.position.set(x, field.height + (skin.height * Math.cos(skin.lean)) / 2, z);
+  plaque.visible = false;
+  return plaque;
+};
+
+const markers = (scene: THREE.Scene, rows: readonly ItemRow[]) => {
   const group = new THREE.Group(),
     shape = new THREE.PlaneGeometry(label.width, label.height),
+    big = new THREE.PlaneGeometry(sign.width, sign.height),
     plaques = new Map<string, THREE.Mesh>();
   group.name = "Item gallery labels";
-  for (const place of places) {
-    const canvas = document.createElement("canvas");
-    [canvas.width, canvas.height] = label.pixels;
-    const ink = canvas.getContext("2d")!;
-    ink.fillStyle = label.paper;
-    ink.fillRect(0, 0, canvas.width, canvas.height);
-    ink.fillStyle = label.ink;
-    ink.font = label.font;
-    ink.textAlign = "center";
-    ink.textBaseline = "middle";
-    ink.fillText(place.name, canvas.width / 2, canvas.height / 2, canvas.width - label.padding);
-    const map = oneDrawing(new THREE.CanvasTexture(canvas));
-    map.colorSpace = THREE.SRGBColorSpace;
-    const plaque = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ map }));
-    plaque.name = place.name;
-    plaque.rotation.x = -label.lean;
-    plaque.position.set(place.x, field.height + (label.height * Math.cos(label.lean)) / 2, -place.labelY);
-    group.add(plaque);
-    plaques.set(place.id, plaque);
+  for (const row of rows) {
+    const signMesh = drawingOf(row.name, sign, big, [row.sign.x, 0, -row.sign.y]);
+    group.add(signMesh);
+    plaques.set(`sign:${row.name}`, signMesh);
+    for (const place of row.places) {
+      const plaque = drawingOf(place.name, label, shape, [place.x, 0, -place.labelY]);
+      group.add(plaque);
+      plaques.set(place.id, plaque);
+    }
   }
   scene.add(group);
   return plaques;
@@ -154,7 +171,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           furnitureSource = {
             name: "furniture",
             list: async () => furnitureOf(stock, words),
-            make: async (id: string) => stock.make(Number(id)),
+            make: async (id: string) => stock.make(Number(id), words.get(Number(id))),
           },
           all = [furnitureSource, ...sources],
           gathered = await gather(all),
@@ -163,7 +180,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           notes = gathered.failed.map((name) => `${name} could not be shown`),
           byName = new Map(all.map((source) => [source.name, source]));
         plot.extend(places);
-        const plaques = markers(scene, places);
+        const plaques = markers(scene, rows);
         let draw = () => {},
           scan = () => {};
         const show = gallery({ scene, rows, byName, notes, plaques, update: () => draw() });
@@ -175,13 +192,13 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           walker.turn(north);
           scan();
         };
-        Object.assign(lab, { items: places, stuff: stock });
+        Object.assign(lab, { items: places, stuff: stock, loaded: () => show.loaded() });
         draw = panel(rows, visit, notes);
         if (places[0]) visit(places[0]);
         setInterval(() => {
           show.eye(me.x, me.y);
           scan();
-        }, 250);
+        }, 16);
         await opened();
       })
       .catch((error: unknown) => console.error("Item gallery failed", error));

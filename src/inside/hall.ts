@@ -6,7 +6,7 @@ import { type Folk, folk } from "../people/folk";
 import { happen } from "../core/happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../core/world";
-import { heightOf, type Look, partsOf, placed, planOf, type Stage } from "./blueprint";
+import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
 import { comes, gait, share } from "./coming";
 import { countersOf, servedAt } from "./counters";
@@ -31,8 +31,8 @@ import { type Public, visitors } from "./public";
 import { raise, seams } from "./raise";
 import { ready, type Work } from "./ready";
 import { revolving } from "./revolving";
-import { type Drawn, drawing } from "./relief";
 import { signs } from "./signs";
+import { dressed } from "./surfaces.ts";
 import { MODELS } from "./stalls";
 import { surroundings } from "./surroundings";
 import { swings } from "./swing";
@@ -74,53 +74,6 @@ interface Crowd {
   folk: Folk;
   people: Folk["people"];
 }
-const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = {
-  stone: "stone",
-  vault: "vault",
-  trim: "trim",
-  marble: "floor",
-  wood: "wood",
-  metal: "metal",
-  cloth: "cloth",
-  moss: "moss",
-  ruby: "ruby",
-  glow: "lamp",
-};
-export const paints = (clad?: Stage["clad"]) => {
-  const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial =>
-    new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
-  return {
-    stone: plain({}),
-    vault: plain({ roughness: 1 }),
-    trim: plain({}),
-    marble: plain({ roughness: 0.32 }),
-    carpet: plain({ roughness: clad?.carpet ? 0.4 : 1 }),
-    wood: plain({ roughness: 0.42 }),
-    metal: plain({ metalness: 0.4, roughness: 0.38 }),
-    cloth: plain({ roughness: 0.55 }),
-    moss: plain({ roughness: 0.9 }),
-    ruby: plain({ roughness: 0.9 }),
-    paint: plain({ roughness: 0.6 }),
-    glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-    glass: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-    frost: plain({ transparent: true, opacity: 0.5, roughness: 0.2 }),
-  } satisfies Record<Stuff, THREE.MeshStandardMaterial | THREE.MeshBasicMaterial>;
-};
-const surfaced = function* (m: ReturnType<typeof paints>, clad: Stage["clad"]): Work {
-  const all: [THREE.MeshStandardMaterial, Drawn][] = [
-    [m.stone, clad?.stone ?? "stone"],
-    [m.marble, clad?.marble ?? "marble"],
-    [m.carpet, clad?.carpet ?? "pile"],
-    [m.wood, "wood"],
-    [m.moss, "pile"],
-    [m.ruby, "pile"],
-  ];
-  if (clad?.vault !== "plaster") all.push([m.vault, clad?.vault ?? "vault"]);
-  for (const [one, kind] of all) {
-    one.map = yield* drawing(kind);
-    yield "more";
-  }
-};
 export const hall = (
   h: Stage,
   {
@@ -154,7 +107,7 @@ export const hall = (
     all = new THREE.Group(),
     high = new THREE.Group(),
     green = new THREE.Group(),
-    m = paints(h.clad),
+    m = dressed(h.clad, h.look, h.leaves),
     prep = ready(renderer, scene, camera, () => {});
   const plan = {
     ...bare,
@@ -405,7 +358,6 @@ export const hall = (
     yield* surroundings(renderer, scene);
     prep.light(sky);
     prep.light(sun);
-    yield* surfaced(m, h.clad);
     const loads: Promise<unknown>[] = [
       visitors(scene).then(
         (v) => {
@@ -449,7 +401,7 @@ export const hall = (
     yield "frame";
     for (const part of partsOf(h)) yield* built(part);
     for (const one of [lift, turns]) if (one) yield* prep.into(scene)(one.group);
-    yield* dye();
+    dye();
     yield* wait(loads);
     crowds.push(...came);
     if (stands)
@@ -468,15 +420,8 @@ export const hall = (
     document.body.dataset[`hall_${h.id}`] = `${Math.round(performance.now())}`;
     yield* plants();
   };
-  const dye = function* (): Work {
+  const dye = (): void => {
     const { look } = h;
-    for (const k of ORDER) {
-      const tone = TONE[k];
-      if (tone) m[k].color.set(look[tone]);
-    }
-    m.carpet.map = h.clad?.carpet
-      ? yield* drawing(h.clad.carpet)
-      : yield* drawing(h.leaves ? "carpet" : "pile", look.carpet ?? look.cloth);
     sky.color.set(0xfffaf0).lerp(new THREE.Color(0xffdfae), look.warm);
     sun.color.set(0xfff1dc).lerp(new THREE.Color(0xffc985), look.warm);
   };
@@ -573,11 +518,11 @@ export const hall = (
       const night = uni.uNight.value,
         { look } = h;
       if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(BRIGHT * (1 - NIGHT * night));
-      m.glass.color.copy(day);
+      (m.glass as THREE.MeshBasicMaterial).color.copy(day);
       const dim = base.aloft() ? DIM : 0.4;
       sky.intensity = SKY * (1 - dim * night);
       sun.intensity = SUN * (1 - 0.8 * night);
-      m.glow.color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
+      (m.glow as THREE.MeshBasicMaterial).color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
       if (shown) {
         lift?.step(dt, z, inn);
         next?.step(world.get().hour);
