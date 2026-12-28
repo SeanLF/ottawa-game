@@ -20,7 +20,7 @@ const privateSnow: Record<string, number> = {
   "src/events/index.ts": 1,
   "src/parts/vapour.ts": 1,
   "src/placed/fire.ts": 1,
-  "src/winter/season.ts": 4,
+  "src/winter/season.ts": 3,
   "src/winter/warmth.ts": 1,
 };
 
@@ -84,7 +84,9 @@ test("new shaders get their snow from the shared blocks", () => {
   for (const file of globSync("src/**/*.{ts,tsx}", { exclude: ["src/draw/blocks/**", "src/**/*.test.ts"] })) {
     const code = readFileSync(file, "utf8");
     if (
-      !/three\/tsl|[Vv]ertexShader|[Ff]ragmentShader|onBeforeRender|(?:color|roughness|normal|opacity)Node/.test(code)
+      !/three\/tsl|[Vv]ertexShader|[Ff]ragmentShader|ShaderChunk|ShaderMaterial|ShaderLib|onBeforeRender|(?:color|roughness|normal|opacity)Node/.test(
+        code,
+      )
     )
       continue;
     if (!/\bsnow\b|\bseason\b|\buSeason\b/.test(code)) continue;
