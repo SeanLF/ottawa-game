@@ -51,7 +51,8 @@ const CLEAR = 0.42,
   EXPOSED = 0.57,
   FOGGED = 0.9,
   GLOW = 0.85,
-  SOFT = 0.9,
+  SOFT = 0.4,
+  SHADE = 0.6,
   MOON = 0.021,
   SUNNY = 0.011,
   ROUND = Math.PI * 2;
@@ -242,10 +243,10 @@ export const sky = (real: THREE.WebGPURenderer, noise: THREE.Texture) => {
         fill.color.setRGB(
           (1.25 + 0.25 * cloud) * l.sky[0],
           (1.45 + 0.05 * cloud) * l.sky[1],
-          (2 - 0.42 * cloud) * l.sky[2],
+          (1.72 - 0.14 * cloud) * l.sky[2],
         );
         fill.groundColor.setRGB(5 * l.ground[0], 5 * l.ground[1], 5 * l.ground[2]);
-        glow = Math.max(mood.bright, 0.1) * (1 + SOFT * cloud * (1 - l.night));
+        glow = Math.max(mood.bright, 0.1) * (1 + (SHADE + SOFT * cloud) * (1 - l.night));
         fill.intensity = glow;
         asked = [...l.way, mood.bright, mood.day, milky, wet, mist, cloud].map((v) => Math.round(v / MOVED)).join();
         document.documentElement.style.setProperty("--strip", strip(l));
