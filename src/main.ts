@@ -1200,8 +1200,7 @@ const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const heads = headlights(scene);
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
 const flightLamp = (p: ReturnType<typeof walker.pose>): Lamped | null => {
-  if (p.fly === "balloon" || p.power.floats) {
-    if (sky.heat <= 0.03) return null;
+  if (p.fly === "balloon") {
     return {
       x: p.x,
       y: p.y,
@@ -1222,7 +1221,7 @@ const flightLamp = (p: ReturnType<typeof walker.pose>): Lamped | null => {
     z: p.z,
     dx: Math.cos(p.face),
     dy: Math.sin(p.face),
-    front: kind.long / 2,
+    front: kind.long,
     lamp: kind.craft === "rotor" ? "helicopters" : "planes",
     above: Math.max(0, p.z - p.under(p.x, p.y)),
   };

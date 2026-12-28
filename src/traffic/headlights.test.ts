@@ -50,16 +50,18 @@ test("about a quarter of cyclists ride dark, few cars have a dead lamp, and buse
   assert.ok(lamps.spots.every((s) => !s.visible));
 });
 test("boats are weak white ahead, planes and helicopters land with a bright light ahead", () => {
-  assert.equal(lampOf("boat", false), "boat");
-  assert.equal(lampOf("plane", false), "plane");
-  assert.equal(lampOf("helicopter", false), "helicopter");
+  for (const alias of ["boat", "plane", "helicopter"]) assert.equal(alias in rules.lamps, false, alias);
   const base = car(0),
-    boat = { ...base, lamp: "boat" },
-    plane = { ...base, lamp: "plane" };
+    boat = { ...base, lamp: "boats" },
+    plane = { ...base, lamp: "planes" },
+    heli = { ...base, lamp: "helicopters" };
   assert.ok(lampPower(boat, 1) < lampPower(base, 1));
   assert.equal(lampColour(boat), "#ffffff");
   assert.equal(lampDown(boat), false);
   assert.equal(lampDown(plane), false);
+  assert.equal(lampDown(heli), false);
+  assert.ok(lampPower(plane, 1) > lampPower(base, 1));
+  assert.ok(lampPower(heli, 1) > lampPower(base, 1));
   assert.ok(lampPower(plane, 1) > lampPower(boat, 1));
 });
 test("the balloon shines straight down as a round patch, stronger while its burner roars", () => {
@@ -70,6 +72,7 @@ test("the balloon shines straight down as a round patch, stronger while its burn
   const spot = lamps.spots[0],
     dim = spot.intensity;
   assert.ok(spot.visible);
+  assert.equal(spot.angle, rules.lamps.balloon.angle);
   assert.equal(spot.target.position.x, spot.position.x);
   assert.equal(spot.target.position.z, spot.position.z);
   assert.ok(spot.target.position.y < spot.position.y);
