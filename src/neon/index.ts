@@ -16,6 +16,7 @@ import { bannersOf, type Tower } from "./stack";
 import symbols from "./symbols.json";
 import rows from "./towers.json";
 import { facing } from "./rules";
+import { facadeOf } from "./facade.ts";
 import { lampsUnder, type Span, spansOf, strung } from "./overhead";
 import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./values";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
@@ -25,6 +26,8 @@ const ACROSS = 4,
   LONG = 512,
   HIGH = 64,
   REACH = 620,
+  DRESS = 260,
+  GONE = 320,
   STEP = 24,
   PAUSE = 250,
   GROWN = 0.9,
@@ -360,7 +363,37 @@ export const neon = (
     built.delete(key);
     changed = true;
   };
-  group.add(towers);
+  const facades = new Map<number, THREE.Mesh | null>(),
+    detail = new THREE.Group();
+  const undress = (k: number): void => {
+    const m = facades.get(k);
+    if (m) {
+      detail.remove(m);
+      m.geometry.dispose();
+    }
+    facades.delete(k);
+  };
+  const dress = (): void => {
+    for (const [k, m] of facades) {
+      const t = (rows as Tower[])[k];
+      if (t && Math.hypot(t[0] - me.x, t[1] - me.y) > GONE && m) undress(k);
+    }
+    let pick = -1,
+      best = DRESS;
+    (rows as Tower[]).forEach((t, k) => {
+      if (facades.has(k)) return;
+      const far = Math.hypot(t[0] - me.x, t[1] - me.y);
+      if (far < best) {
+        best = far;
+        pick = k;
+      }
+    });
+    if (pick < 0) return;
+    const m = facadeOf((rows as Tower[])[pick]);
+    if (m) detail.add(m);
+    facades.set(pick, m);
+  };
+  group.add(towers, detail);
   under.all.add(sunk);
   const high = meshOf(
     bannersOf(
@@ -413,8 +446,10 @@ export const neon = (
       solid.refresh(neonWave());
       if (!on) {
         if (built.size) for (const key of [...built.keys()]) drop(key);
+        for (const k of [...facades.keys()]) undress(k);
         return;
       }
+      dress();
       for (const [key, had] of built) if (blocks.get(key) !== had.block) drop(key);
       let near: { key: string; block: Lit; far: number } | null = null;
       for (const [key, block] of blocks) {
