@@ -6,6 +6,7 @@ import { past } from "../old/shader";
 import { world } from "../core/world";
 import { field } from "./field";
 import { gear } from "./apron-view.ts";
+import type { Pose } from "./towing.ts";
 import { colourOf } from "./coats";
 import { cockpit } from "./cockpit";
 import { hear, lost, type Report, report, type Row, type Track, where } from "./flight";
@@ -84,6 +85,7 @@ export const planes = async (
   camera: THREE.PerspectiveCamera,
   ground: (x: number, y: number) => number | null,
   ready: (x: number, y: number) => boolean,
+  tug: () => Pose | null = () => null,
 ) => {
   const port = await fetch("/models/far/airport-2.json").then((r) => {
       if (!r.ok) throw new Error(`the airport ${r.status}`);
@@ -458,7 +460,7 @@ export const planes = async (
     if (!marks && near < 1600 && port.runways.every(([x, y]) => ready(x, y))) marks = field(scene, port, ground);
     marks?.show(near);
     if (marks) ramp ??= gear(scene, port, ground);
-    ramp?.show(near);
+    ramp?.show(near, tug());
     jet.ramp = ramp?.solids ?? [];
     jet.spots = ramp?.spots ?? [];
     sound(nearest, dream);
