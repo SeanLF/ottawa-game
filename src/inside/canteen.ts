@@ -1,4 +1,5 @@
 import type { Tools } from "./made.ts";
+import { putSeat } from "./seats.ts";
 import type { Tint } from "./shell.ts";
 
 interface Wear {
@@ -37,19 +38,16 @@ const SEAT = 0.45,
   HIGH = 0.75,
   EARTH: Tint = [0.62, 0.55, 0.46],
   dim = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
-const chair = ({ box }: Tools, ahead: number, left: number, w: Wear): void => {
-  const e = Math.sign(ahead);
-  box([ahead - 0.2, ahead + 0.2], [left - 0.2, left + 0.2], [SEAT - 0.035, SEAT], w.top);
-  for (const p of [-0.17, 0.17]) {
-    box(
-      [ahead - e * 0.17 - 0.016, ahead - e * 0.17 + 0.016],
-      [left + p - 0.016, left + p + 0.016],
-      [0, SEAT - 0.03],
-      w.leg,
-    );
-    box([ahead + e * 0.19 - 0.016, ahead + e * 0.19 + 0.016], [left + p - 0.016, left + p + 0.016], [0, 0.82], w.leg);
-  }
-  box([ahead + e * 0.19 - 0.014, ahead + e * 0.19 + 0.014], [left - 0.2, left + 0.2], [0.62, 0.83], w.top);
+const chair = ({ s, at }: Tools, ahead: number, left: number, w: Wear): void => {
+  const seed = Math.round(Math.abs(ahead * 100 + left * 70 + w.top[0] * 300 + w.cloth[0] * 500));
+  putSeat(s, "chair", seed, {
+    at: at(ahead, left),
+    turn: -Math.PI / 2 + (ahead > 0 ? Math.PI : 0),
+    z: 0,
+    wide: 0.4,
+    deep: 0.4,
+    backScale: 0.63,
+  });
 };
 const lunch = ({ box, round }: Tools, ahead: number, left: number, w: Wear): void => {
   box([ahead - 0.13, ahead + 0.13], [left - 0.18, left + 0.18], [HIGH, HIGH + 0.018], w.tray);
