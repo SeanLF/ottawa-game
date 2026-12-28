@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Matrix4, Shape, Vector2 } from "three";
 import { DARK, KIND, p3 } from "./shapes.ts";
-import type { Builder } from "./works-tractor.ts";
+import type { Builder } from "./works-tractor-block.ts";
 import { GREEN } from "./works-tractor-paint.ts";
 
 const arc = (r: number, from: number, to: number, steps: number) =>

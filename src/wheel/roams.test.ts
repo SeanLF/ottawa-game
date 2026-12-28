@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestTo, type Now, roamsNow, versionOf } from "./roams.ts";
+import { nearestTo } from "../taking/nearest.ts";
+import { type Now, roamsNow, versionOf } from "./roams.ts";
 import { all } from "./slots.ts";
 
 const july: Now = { snow: 0, school: 0, collecting: false, works: true },

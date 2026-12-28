@@ -92,7 +92,7 @@ import { busTake, type BusOffer, helmed } from "../transit/take";
 import { runaway } from "../street/runaway";
 import { shelf } from "./shelf.ts";
 import { firstOf } from "./garage.ts";
-import { nearestTo } from "../wheel/roams.ts";
+import { nearestTo } from "./nearest.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { lineOf, whoOf } from "./drivers.ts";
 import { damage } from "./damage.ts";

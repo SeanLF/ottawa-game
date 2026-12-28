@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Shape, TorusGeometry, Vector2, type Vector3 } from "three";
 import { DARK, KIND, p3 } from "./shapes.ts";
-import { rounded, type Builder } from "./works-tractor.ts";
+import { rounded, type Builder } from "./works-tractor-block.ts";
 import { guards } from "./works-tractor-guards.ts";
 import { AMBER, GREEN, GREEN_DEEP, STEEL_GREY } from "./works-tractor-paint.ts";
 

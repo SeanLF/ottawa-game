@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Shape, Vector2 } from "three";
 import { DARK, KIND, p3, shell } from "./shapes.ts";
-import type { Builder } from "./works-tractor.ts";
+import type { Builder } from "./works-tractor-block.ts";
 import { GREEN, GREEN_DEEP, STEEL_GREY } from "./works-tractor-paint.ts";
 
 type Station = [z: number, half: number, low: number, top: number, round: number];

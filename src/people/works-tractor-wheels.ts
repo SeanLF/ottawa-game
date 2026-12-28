@@ -1,6 +1,6 @@
 import { CylinderGeometry, LatheGeometry, Matrix4, Vector2 } from "three";
 import { DARK, p3 } from "./shapes.ts";
-import type { Builder } from "./works-tractor.ts";
+import type { Builder } from "./works-tractor-block.ts";
 import { LUG, STEEL_GREY, TYRE, YELLOW } from "./works-tractor-paint.ts";
 
 type Wheel = [x: number, y: number, z: number, width: number];

@@ -1,22 +1,10 @@
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { builder, DARK, p3 } from "./shapes.ts";
+import { DARK, p3 } from "./shapes.ts";
 import { bonnet } from "./works-tractor-bonnet.ts";
 import { cab } from "./works-tractor-cab.ts";
+import { type Builder, rounded } from "./works-tractor-block.ts";
 import { STEEL_GREY } from "./works-tractor-paint.ts";
 import { wheels, wheelsOf } from "./works-tractor-wheels.ts";
 
-export type Builder = ReturnType<typeof builder>;
-type Three = [number, number, number];
-interface Rounded {
-  size: Three;
-  at: Three;
-  radius: number;
-  part?: number;
-}
-export const rounded = (b: Builder, color: string, { size, at, radius, ...o }: Rounded) => {
-  if (b.fine) b.add(new RoundedBoxGeometry(...size, 2, radius), color, { ...o, m: b.at(...at) });
-  else b.box(...size, color, ...at, o);
-};
 const chassis = (b: Builder) => {
   rounded(b, DARK, { size: [0.5, 0.36, 3.1], at: [0, 0.74, 0.3], radius: 0.08 });
   rounded(b, DARK, { size: [0.72, 0.56, 0.9], at: [0, 0.82, -1.0], radius: 0.14 });
