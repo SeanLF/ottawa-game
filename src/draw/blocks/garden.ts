@@ -2,7 +2,7 @@ import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { mix, smoothstep, step, uniform, vec2, vec3 } from "three/tsl";
 import { uni } from "../../core/core.ts";
-import { chanceNode, glintNode } from "../../core/chance.ts";
+import { hashNode, glintNode } from "../../core/chance.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -16,10 +16,10 @@ export const noise2 = (p: V2): F => {
   const i = p.floor(),
     f = p.fract(),
     u = f.mul(f).mul(f.mul(-2).add(3)),
-    a = chanceNode(i),
-    b = chanceNode(i.add(vec2(1, 0))),
-    c = chanceNode(i.add(vec2(0, 1))),
-    d = chanceNode(i.add(vec2(1, 1)));
+    a = hashNode(i),
+    b = hashNode(i.add(vec2(1, 0))),
+    c = hashNode(i.add(vec2(0, 1))),
+    d = hashNode(i.add(vec2(1, 1)));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) as unknown as F;
 };
 const wintered = (share: F, seed: F): F => step(hash1(seed.add(23)).mul(0.98).add(0.01), share) as F;

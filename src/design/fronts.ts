@@ -1,6 +1,6 @@
 import { box1, mural } from "./mural.ts";
 import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
-import { chanceNode } from "../core/chance.ts";
+import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -165,18 +165,18 @@ const room1 = (p: V3, ray: V3, seed: F, shop: F): { c: V3; lit: F } => {
     g = w.mul(vec2(2.2, 2.4)),
     id = g.floor(),
     f = g.fract(),
-    shelf = step(0.5, step(0.66, chanceNode(vec2(seed.mul(3).floor(), isX.select(1, 2))).add(shop.mul(0.35))))
+    shelf = step(0.5, step(0.66, hashNode(vec2(seed.mul(3).floor(), isX.select(1, 2))).add(shop.mul(0.35))))
       .mul(step(0.25, w.y))
       .mul(step(w.y, 2.2)) as F,
-    tall = chanceNode(id.add(vec2(seed, seed)))
+    tall = hashNode(id.add(vec2(seed, seed)))
       .mul(0.5)
       .add(0.35) as F,
     thing = mix(
-      mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.3), chanceNode(id.mul(1.7).add(vec2(seed, seed)))),
+      mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.3), hashNode(id.mul(1.7).add(vec2(seed, seed)))),
       hash1(seed.add(5))
         .lessThan(0.5)
         .select(vec3(0.2, 0.3, 0.22), vec3(0.46, 0.17, 0.1)),
-      step(0.78, chanceNode(id.add(9))),
+      step(0.78, hashNode(id.add(9))),
     ) as V3,
     shelfC = mix(
       vec3(0.22, 0.13, 0.07),
@@ -187,14 +187,14 @@ const room1 = (p: V3, ray: V3, seed: F, shop: F): { c: V3; lit: F } => {
       ),
       step(0.09, f.y),
     ) as V3,
-    panel = step(0.86, chanceNode(id.add(vec2(seed.mul(2), seed.mul(2)))))
+    panel = step(0.86, hashNode(id.add(vec2(seed.mul(2), seed.mul(2)))))
       .mul(step(0.15, f.x))
       .mul(step(f.x, 0.85))
       .mul(step(0.2, f.y))
       .mul(step(f.y, 0.8)) as F,
     wall = mix(
       warm.mul(w.y.div(3).mul(0.25).add(0.6)),
-      mix(mix(vec3(0.2, 0.32, 0.36), vec3(0.7, 0.42, 0.2), chanceNode(id.mul(3))), shelfC, shelf),
+      mix(mix(vec3(0.2, 0.32, 0.36), vec3(0.7, 0.42, 0.2), hashNode(id.mul(3))), shelfC, shelf),
       max(shelf, panel.mul(shelf.oneMinus())),
     ) as V3;
   return { c: mix(wall, yC, isY) as V3, lit: dim.mul(q.z.mul(0.22).exp().mul(0.65).add(0.35)) as F };
@@ -279,7 +279,7 @@ const partsOf = (spot: Spot) => {
     lampC = vec3(0.9, 0.7, 0.4) as V3,
     lampGlow = vec3(1.2, 0.75, 0.32) as V3,
     g2 = vec2(vIn.x, vIn.z).mul(9) as V2,
-    id2 = chanceNode(g2.floor().add(vec2(seedF.floor(), seedF.floor()))) as F,
+    id2 = hashNode(g2.floor().add(vec2(seedF.floor(), seedF.floor()))) as F,
     round1 = smoothstep(0.32, 0.5, g2.fract().sub(0.5).length()).oneMinus() as F,
     goodsPick = hash1(vIn.x.mul(2.56).add(9).floor().add(seedF)) as F,
     goodsColour = goodsPick
@@ -302,7 +302,7 @@ const partsOf = (spot: Spot) => {
       .mul(box1(0.05, 0.95, stoneSf.y, float(0.03)))
       .oneMinus() as F,
     stoneC = vec3(0.44, 0.38, 0.28)
-      .mul(chanceNode(vec2(stoneX, stoneSt.y).floor().add(seedF.floor())).mul(0.35).add(0.8))
+      .mul(hashNode(vec2(stoneX, stoneSt.y).floor().add(seedF.floor())).mul(0.35).add(0.8))
       .mul(seam2.mul(0.5).oneMinus()) as V3,
     zero = vec3(0) as V3,
     glassC = room.c.mul(0.12) as V3,
