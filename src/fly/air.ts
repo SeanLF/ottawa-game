@@ -1,5 +1,25 @@
-import * as THREE from "three";
-import { uni } from "../core/core";
+import * as THREE from "three/webgpu";
+import {
+  attribute,
+  atan,
+  cameraPosition,
+  cameraProjectionMatrix,
+  cameraViewMatrix,
+  float,
+  length,
+  min,
+  mix,
+  normalize,
+  positionGeometry,
+  sin,
+  smoothstep,
+  uniform,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
 import { purr, rumble } from "../player/feel";
 import type { Riding } from "../player/cycle";
 import { dust } from "../rides/dust";
@@ -13,51 +33,83 @@ const MOTES = 260,
   PURRS = 0.22,
   SLOW = 14,
   TOP = 105;
-const threads = (): THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial> => {
-  const g = new THREE.InstancedBufferGeometry(),
+const threads = () => {
+  const way = uniform(new THREE.Vector3()),
+    much = uniform(0),
+    g = new THREE.InstancedBufferGeometry(),
     seeds = new Float32Array(MOTES * 4).map(() => Math.random());
   g.setAttribute("position", new THREE.Float32BufferAttribute([0, -1, 0, 0, 1, 0, 1, -1, 0, 1, 1, 0], 3))
     .setIndex([0, 1, 2, 2, 1, 3])
     .setAttribute("seed", new THREE.InstancedBufferAttribute(seeds, 4));
   g.instanceCount = MOTES;
-  return new THREE.Mesh(
-    g,
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      uniforms: { way: { value: new THREE.Vector3() }, much: { value: 0 }, uNight: uni.uNight },
-      vertexShader: `attribute vec4 seed; uniform vec3 way; uniform float much; varying float vMuch; varying float vSide;
-void main() {
-  vec3 at = cameraPosition + (fract(seed.xyz - cameraPosition / ${ROOM}.0) - 0.5) * ${ROOM}.0; vec4 a = projectionMatrix * viewMatrix * vec4(at, 1.0), b = projectionMatrix * viewMatrix * vec4(at - way * (0.5 + seed.w), 1.0);
-  vMuch = 0.0; vSide = position.y; gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
-  if (a.w < 0.8 || b.w < 0.8) return;
-  vec2 p = a.xy / a.w, q = b.xy / b.w, along = q - p; float wide = projectionMatrix[1][1] / projectionMatrix[0][0], far = length(p * vec2(1.0, 0.8));
-  vec2 across = normalize(vec2(-along.y, along.x * wide) + 1e-5) * vec2(1.0 / wide, 1.0) * mix(0.0014, 0.003, seed.w) * min(2.0, 9.0 / a.w);
-  vMuch = much * smoothstep(0.38, 0.85, far) * (0.35 + 0.65 * seed.w) * (1.0 - 0.75 * position.x) * smoothstep(0.8, 3.0, a.w);
-  vec4 c = position.x < 0.5 ? a : b; gl_Position = vec4(c.xy + across * position.y * c.w, c.zw);
-}`,
-      fragmentShader:
-        "uniform float uNight; varying float vMuch; varying float vSide; void main() { gl_FragColor = vec4(vec3(1.0) * mix(1.0, 0.55, uNight), vMuch * (1.0 - vSide * vSide) * mix(0.8, 0.36, uNight)); }",
-    }),
-  );
+  const seed = attribute<"vec4">("seed", "vec4"),
+    pos = positionGeometry,
+    at = cameraPosition.add(seed.xyz.sub(cameraPosition.div(ROOM)).fract().sub(0.5).mul(ROOM)),
+    a = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(at, 1))),
+    b = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(at.sub(way.mul(float(0.5).add(seed.w))), 1))),
+    p = a.xy.div(a.w),
+    q = b.xy.div(b.w),
+    along = q.sub(p),
+    wide = cameraProjectionMatrix.mul(vec4(0, 1, 0, 0)).y.div(cameraProjectionMatrix.mul(vec4(1, 0, 0, 0)).x),
+    far = length(p.mul(vec2(1, 0.8))),
+    across = normalize(vec2(along.y.negate(), along.x.mul(wide)).add(1e-5))
+      .mul(vec2(float(1).div(wide), 1))
+      .mul(mix(0.0014, 0.003, seed.w))
+      .mul(min(2, float(9).div(a.w))),
+    valid = a.w.greaterThanEqual(0.8).and(b.w.greaterThanEqual(0.8)),
+    shown = much
+      .mul(smoothstep(0.38, 0.85, far))
+      .mul(seed.w.mul(0.65).add(0.35))
+      .mul(float(1).sub(pos.x.mul(0.75)))
+      .mul(smoothstep(0.8, 3.0, a.w)),
+    side = varying(pos.y),
+    lit = varying(valid.select(shown, float(0))),
+    c = pos.x.lessThan(0.5).select(a, b),
+    clip = valid.select(vec4(c.xy.add(across.mul(pos.y).mul(c.w)), c.zw), vec4(0, 0, 2, 1)),
+    material = new THREE.NodeMaterial();
+  Object.assign(material, {
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+    vertexNode: clip,
+    fragmentNode: vec4(
+      vec3(1).mul(mix(float(1), float(0.55), now.night)),
+      lit.mul(float(1).sub(side.mul(side))).mul(mix(float(0.8), float(0.36), now.night)),
+    ),
+  });
+  const mesh = new THREE.Mesh(g, material);
+  return { mesh, way, much };
 };
-const mist = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
-  new THREE.Mesh(
-    new THREE.PlaneGeometry(2, 2),
-    new THREE.ShaderMaterial({
-      name: "burst",
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      uniforms: { age: { value: 1 }, uNight: uni.uNight },
-      vertexShader:
-        "varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform float age, uNight; varying vec2 p;
-float lump(float a) { return 0.5 + 0.22 * sin(a * 5.0 + 1.3) + 0.16 * sin(a * 11.0 + 4.0) + 0.12 * sin(a * 23.0); }
-void main() { float r = length(p), a = atan(p.y, p.x), band = mix(0.34, 0.16, age), edge = 0.82 + 0.05 * sin(a * 9.0 + age * 3.0); float k = smoothstep(edge - band, edge, r) * (1.0 - smoothstep(edge, edge + 0.13, r)); gl_FragColor = vec4(vec3(0.97, 0.985, 1.0) * mix(1.0, 0.4, uNight), k * lump(a) * smoothstep(0.0, 0.08, age) * pow(1.0 - age, 1.3) * 0.95); }`,
-    }),
-  );
+const mist = () => {
+  const age = uniform(1),
+    p = varying(positionGeometry.xy),
+    r = length(p),
+    a = atan(p.y, p.x),
+    band = mix(0.34, 0.16, age),
+    edge = float(0.82).add(sin(a.mul(9).add(age.mul(3))).mul(0.05)),
+    k = smoothstep(edge.sub(band), edge, r).mul(smoothstep(edge, edge.add(0.13), r).oneMinus()),
+    lump = float(0.5)
+      .add(sin(a.mul(5).add(1.3)).mul(0.22))
+      .add(sin(a.mul(11).add(4)).mul(0.16))
+      .add(sin(a.mul(23)).mul(0.12)),
+    material = new THREE.MeshBasicNodeMaterial();
+  Object.assign(material, {
+    name: "burst",
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+    colorNode: vec3(0.97, 0.985, 1).mul(mix(float(1), float(0.4), now.night)),
+    opacityNode: k
+      .mul(lump)
+      .mul(smoothstep(0, 0.08, age))
+      .mul(age.oneMinus().pow(1.3))
+      .mul(0.95),
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  return { mesh, age };
+};
 export const air = (scene: THREE.Scene) => {
   const lines = threads(),
     ring = mist(),
@@ -65,9 +117,9 @@ export const air = (scene: THREE.Scene) => {
     sound = wind(),
     way = new THREE.Vector3(),
     ahead = new THREE.Vector3(0, 0, 1);
-  lines.name = "threads of air";
-  ring.name = "mist";
-  for (const one of [lines, ring]) {
+  lines.mesh.name = "threads of air";
+  ring.mesh.name = "mist";
+  for (const one of [lines.mesh, ring.mesh]) {
     one.frustumCulled = false;
     one.visible = false;
     one.renderOrder = 20;
@@ -121,9 +173,9 @@ export const air = (scene: THREE.Scene) => {
     sound.step(much, clock);
     way.set(Math.cos(p.face) * p.ahead, rise, -Math.sin(p.face) * p.ahead);
     if (!way.lengthSq()) way.set(1, 0, 0);
-    lines.visible = much > 0.04;
-    lines.material.uniforms.much.value = Math.min(1, much * 1.5);
-    lines.material.uniforms.way.value.copy(way).multiplyScalar(0.034);
+    lines.mesh.visible = much > 0.04;
+    lines.much.value = Math.min(1, much * 1.5);
+    lines.way.value.copy(way).multiplyScalar(0.034);
     if (speed < AGAIN) ready = true;
     if (ready && speed > FULL) {
       ready = false;
@@ -132,14 +184,14 @@ export const air = (scene: THREE.Scene) => {
       rumble("wind", 1, 0.8, 340);
     }
     const age = (clock - born) / RINGS;
-    ring.visible = age < 1;
-    if (ring.visible) {
+    ring.mesh.visible = age < 1;
+    if (ring.mesh.visible) {
       way.normalize();
       const wide = 0.9 + 6.2 * (1 - (1 - age) ** 2.2);
-      ring.material.uniforms.age.value = age;
-      ring.quaternion.setFromUnitVectors(ahead, way);
-      ring.scale.setScalar(wide);
-      ring.position.set(p.x, p.z + 1, -p.y).addScaledVector(way, 1.2 - 5.5 * age * age);
+      ring.age.value = age;
+      ring.mesh.quaternion.setFromUnitVectors(ahead, way);
+      ring.mesh.scale.setScalar(wide);
+      ring.mesh.position.set(p.x, p.z + 1, -p.y).addScaledVector(way, 1.2 - 5.5 * age * age);
     }
     next -= dt;
     if (much > 0.12 && next <= 0) {
