@@ -1,7 +1,6 @@
 import { ShapeUtils, Vector2 } from "three";
 import { penOf } from "./bands.ts";
-import type { Point } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
+import type { Point, Sheet } from "./classic.ts";
 import list from "./shelters.json" with { type: "json" };
 interface Own {
   dome?: number;
@@ -14,18 +13,7 @@ interface Own {
   eave?: number;
   name?: string;
 }
-interface Row {
-  own: number;
-  kind: string;
-  name: string | null;
-  at: Point;
-  z: number;
-  turn: number;
-  long: number;
-  wide: number;
-  ring: Point[];
-}
-
+type Row = (typeof list)[number];
 type Foot = [number, number, ...(number | number[])[]];
 const DARK = [0.035, 0.038, 0.042],
   WOOD = [0.34, 0.205, 0.11],
@@ -57,7 +45,7 @@ const frame = ({ at: [x, y], z, turn }: { at: Point; z: number; turn: number }) 
     n: [-k, c, 0],
   };
 };
-const pane = (s: ReturnType<typeof sheet>, a: Point, b: Point, c: Point, d: Point, n: Point) => {
+const pane = (s: Sheet, a: Point, b: Point, c: Point, d: Point, n: Point) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
   s.put(
     "glass",
@@ -73,7 +61,7 @@ const pane = (s: ReturnType<typeof sheet>, a: Point, b: Point, c: Point, d: Poin
   );
 };
 const bench = (
-  s: ReturnType<typeof sheet>,
+  s: Sheet,
   { p, n }: { p: (u: number, e: number, h: number) => Point; n: Point },
   [u0, u1]: number[],
   e: number,
@@ -85,7 +73,7 @@ const bench = (
     s.bar(p(u0, e + k, 0.46), p(u1, e + k, 0.46), 0.13, "plaster", [0, 0, 1], 0.045, tone);
   for (const u of [u0 + 0.2, u1 - 0.2]) s.bar(p(u, e, -0.15), p(u, e, 0.44), 0.34, "plaster", n, 0.06, DARK);
 };
-const glass = (s: ReturnType<typeof sheet>, row: Row, detail: boolean) => {
+const glass = (s: Sheet, row: Row, detail: boolean) => {
   const f = frame(row),
     { p, u, n } = f,
     L = row.long / 2 - 0.08,
@@ -207,7 +195,7 @@ const feet = (row: Row): Foot[] => {
   });
   return out;
 };
-const roofed = (s: ReturnType<typeof sheet>, row: Row, detail: boolean) => {
+const roofed = (s: Sheet, row: Row, detail: boolean) => {
   const own = OWN[row.own] ?? {},
     d = penOf(s),
     z = row.z,
@@ -400,6 +388,5 @@ export const SHELTERS = list.map((row) => ({
   free: spots(row),
   ...(row.kind === "glass" && { instead: ["shelter", 8] }),
   walls: walls(row),
-  draw: (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) =>
-    (row.kind === "glass" ? glass : roofed)(s, row, detail),
+  draw: (s: Sheet, _x: number, _y: number, detail: boolean) => (row.kind === "glass" ? glass : roofed)(s, row, detail),
 }));
