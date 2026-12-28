@@ -1,7 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import type { Quaternion, Vector3 } from "three";
-import { onto } from "../games/zombies/onto.ts";
-import { facing, library, yaw } from "../games/zombies/recorded.ts";
+import { onto, type RecordedPose } from "../games/zombies/onto.ts";
+import { facing, library, type Take, yaw } from "../games/zombies/recorded.ts";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { MINE } from "../people/mine.ts";
 import takes from "./jumps.json" with { type: "json" };
@@ -23,8 +23,6 @@ interface Posed {
   hips: Vector3;
   at: Vector3[];
 }
-type Take = Awaited<ReturnType<ReturnType<typeof library>>>;
-type Recorded = Parameters<ReturnType<typeof onto>>[0];
 const body = bodyOf(MINE.person),
   of = (name: string): number => body.names.indexOf(name),
   read = library(from),
@@ -37,7 +35,7 @@ const body = bodyOf(MINE.person),
   });
 const round = (list: number[]): number[] => list.map((q) => +q.toFixed(4));
 const put = onto(body);
-const posed = (p: Recorded, own: Take, middle: Vector3, lift: number): Posed => {
+const posed = (p: RecordedPose, own: Take, middle: Vector3, lift: number): Posed => {
   const now = put(p, own, middle, lift);
   return {
     turns: kept.map((b) => now.turn[b].clone().normalize()),
@@ -45,7 +43,7 @@ const posed = (p: Recorded, own: Take, middle: Vector3, lift: number): Posed => 
     at: kept.map((b) => now.at[b].clone()),
   };
 };
-const turnedBy = (p: Recorded, q: Quaternion): Recorded =>
+const turnedBy = (p: RecordedPose, q: Quaternion): RecordedPose =>
   Object.fromEntries(
     Object.entries(p).map(([n, o]) => [n, { p: o.p.clone().applyQuaternion(q), q: q.clone().multiply(o.q) }]),
   );

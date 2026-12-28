@@ -1,12 +1,10 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { bake } from "../../people/bakes.ts";
 import type { Body } from "../../people/pose.ts";
-import { onto } from "./onto.ts";
-import { library } from "./recorded.ts";
+import { onto, type RecordedPose } from "./onto.ts";
+import { library, type Take } from "./recorded.ts";
 import { RECORDED, type Recorded as RecordedName, TAKES } from "./undead.ts";
 
-type Recorded = Parameters<ReturnType<typeof onto>>[0];
-type Take = Awaited<ReturnType<ReturnType<typeof library>>>;
 const [folk, from, out = folk] = process.argv.slice(2),
   read = library(from),
   own: Record<string, Take> = Object.fromEntries(
@@ -25,7 +23,7 @@ const palm = (sign: number, fingers: Vector3, thumb: Vector3): Quaternion => {
 };
 const jerks =
   (yaw: number, down: number, roll: number, sinks = 0) =>
-  (p: Recorded, u: number): Recorded => {
+  (p: RecordedPose, u: number): RecordedPose => {
     const much = Math.sin(Math.PI * Math.min(1, Math.max(0, u)) ** 0.45),
       whole = new Quaternion().setFromEuler(new Euler(down * much, yaw * much, roll * much)),
       half = new Quaternion().slerp(whole, 0.5),
@@ -39,12 +37,12 @@ const jerks =
     for (const [n, o] of Object.entries(p)) if (!/^(calf|foot|ball)/.test(n)) o.p.y -= sinks * much;
     return p;
   };
-const edits: Record<string, (p: Recorded, u: number, first: Recorded) => Recorded> = {
+const edits: Record<string, (p: RecordedPose, u: number, first: RecordedPose) => RecordedPose> = {
   left: jerks(0.75, -0.18, 0.16),
   right: jerks(-0.75, -0.18, -0.16),
   back: jerks(0.1, -0.62, 0),
   trips: jerks(0.25, 0.5, 0.12, 0.17),
-  trails: (p: Recorded, u: number): Recorded => {
+  trails: (p: RecordedPose, u: number): RecordedPose => {
     for (const [s, sign] of SIDES) {
       const sway = Math.sin(TURN * u + (sign > 0 ? 0 : 2.4)),
         up = new Vector3(sign * 0.34, -0.42 + 0.1 * sway, -0.84),
@@ -55,7 +53,7 @@ const edits: Record<string, (p: Recorded, u: number, first: Recorded) => Recorde
     }
     return p;
   },
-  drags: (p: Recorded, u: number, first: Recorded): Recorded => {
+  drags: (p: RecordedPose, u: number, first: RecordedPose): RecordedPose => {
     for (const [s, sign] of SIDES) {
       const sway = nod(0.05 * Math.sin(TURN * u + sign));
       for (const n of ["calf", "foot", "ball"]) {
