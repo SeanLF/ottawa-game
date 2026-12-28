@@ -105,9 +105,12 @@ export interface Post {
   skirt?: number;
   fence?: boolean;
   what?: string;
+  tall?: number;
 }
-export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32): [number, number] => {
+export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
+export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32, lift = 0): [number, number] => {
   for (const p of posts) {
+    if (overPost(p, lift)) continue;
     const dx = x - p.x,
       dy = y - p.y,
       far = Math.hypot(dx, dy),

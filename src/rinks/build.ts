@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { bench, type Place } from "../water/ice";
+import { BENCH, bench, type Place } from "../water/ice";
 import { BOARD, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
 import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/sweep";
 import { built } from "../water/stone";
@@ -332,7 +332,8 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     },
     open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden || way(s) < rules.gap / 2 + 0.7,
     thick = row.edge === "seat" ? rules.seat[1] : 0.12,
-    tall = row.edge === "seat" ? rules.seat[0] : rules.board;
+    tall = row.edge === "seat" ? rules.seat[0] : rules.board,
+    rail = 0.05;
   if (row.edge !== "none")
     for (let k = 0; k < n; k += 1) {
       const s = (k * loop.long) / n,
@@ -341,7 +342,12 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
       for (const q of [0.25, 0.75]) {
         const [x, y] = pointOn(loop, s + (t - s) * q),
           [nx, ny] = outward(loop, s);
-        posts.push({ x: x + (nx * thick) / 2, y: y + (ny * thick) / 2, r: Math.max(0.12, thick / 2) });
+        posts.push({
+          x: x + (nx * thick) / 2,
+          y: y + (ny * thick) / 2,
+          r: Math.max(0.12, thick / 2),
+          tall: tall + (row.edge === "board" ? rail : 0),
+        });
       }
       const P = [s, t].map((v) => {
           const [x, y] = pointOn(loop, v),
@@ -352,7 +358,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
         [a, b] = P.map(([x, y]): Spot => [x, y, low]);
       beam(h, a, b, thick, level + tall - low, BOARD, -9, show);
       if (row.edge === "board")
-        beam(h, [a[0], a[1], level + tall], [b[0], b[1], level + tall], 0.17, 0.05, OAK, -9, show);
+        beam(h, [a[0], a[1], level + tall], [b[0], b[1], level + tall], 0.17, rail, OAK, -9, show);
     }
   heaped(h, loop, ground, level, row.edge === "none" ? 0 : thick + rules.heap.from, open, show);
   if (hut)
@@ -384,7 +390,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     bench(h, seated, show);
     for (const a of [-0.9, 0, 0.9]) {
       const [bx, by] = seated(a, 0, 0);
-      posts.push({ x: bx, y: by, r: 0.3, low: true });
+      posts.push({ x: bx, y: by, r: 0.3, low: true, tall: BENCH });
     }
     for (const a of [-0.6, 0.55]) {
       const p = seated(a, 0, 0);
@@ -410,7 +416,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
       net(h, at, end * (frame.long / 2 - rules.game.behind), end, show);
       for (const v of [-0.8, 0, 0.8]) {
         const [x, y] = at(end * (frame.long / 2 - rules.game.behind + 0.6), v, 0);
-        posts.push({ x, y, r: 0.35 });
+        posts.push({ x, y, r: 0.35, tall: rules.game.goal[1] });
       }
     }
   if (rink.light && row.lamps)
