@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { rehearse } from "../draw/rehearse.ts";
 import { dry } from "./dry.ts";
 
 export type Work = Generator<"more" | "frame" | "wait", void>;
@@ -6,7 +7,6 @@ export type Put = (o: THREE.Object3D) => Work;
 const LONGEST = 900,
   LAYER = 9,
   AT_ONCE = 6;
-type Compiler = Pick<THREE.WebGLRenderer, "compile" | "compileAsync" | "initTexture">;
 const only = (meshes: readonly THREE.Mesh[], what: () => void): void => {
   const kept = meshes.map((m) => ({
       mask: m.layers.mask,
@@ -36,10 +36,11 @@ const only = (meshes: readonly THREE.Mesh[], what: () => void): void => {
   }
 };
 export const ready = (
-  renderer: Compiler,
+  renderer: Pick<THREE.WebGLRenderer, "initTexture">,
   scene: THREE.Scene,
   camera: THREE.Camera,
   dress: (m: THREE.Material, o: THREE.Mesh) => THREE.Material | undefined,
+  draw = rehearse,
 ) => {
   const jobs: Work[] = [],
     known = new WeakSet<THREE.Object3D>();
@@ -80,15 +81,17 @@ export const ready = (
     scene.traverse((o) => {
       if (o instanceof THREE.Light) o.layers.enable(LAYER);
     });
+    let waiting = 0;
     for (let k = 0; k < list.length; k += AT_ONCE) {
-      only(list.slice(k, k + AT_ONCE), () => renderer.compile(scene, lens));
+      waiting += 1;
+      only(list.slice(k, k + AT_ONCE), () => {
+        void draw(scene, lens).finally(() => {
+          waiting -= 1;
+        });
+      });
       yield "more";
     }
-    let done = false;
-    void renderer.compileAsync(scene, camera).finally(() => {
-      done = true;
-    });
-    for (let k = 0; k < LONGEST && !done; k += 1) yield "wait";
+    for (let k = 0; k < LONGEST && waiting; k += 1) yield "wait";
   };
   let left = 0,
     spent = 0;

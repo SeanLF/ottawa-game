@@ -22,6 +22,7 @@ import { shownAt } from "./shown.ts";
 import { standIn } from "./standin";
 import { whole } from "./whole";
 import { casts } from "./casts";
+import { rehearsesWith } from "../draw/rehearse.ts";
 import { counted } from "./copies.ts";
 import { oldHere } from "./years";
 
@@ -91,12 +92,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     atOnce = false,
     late = false;
   const coming = new Set<Promise<unknown>>();
-  renderer.compile = (scene, camera) => {
-    const room = scene as THREE.Scene;
-    roomPass({ kind: "room", scene: room, camera: camera as THREE.PerspectiveCamera }).prepare(real, camera);
-    return new Set();
-  };
-  renderer.compileAsync = (scene) => Promise.allSettled(coming).then(() => scene);
+  rehearsesWith((scene, camera) => {
+    roomPass({ kind: "room", scene, camera: camera as THREE.PerspectiveCamera }).prepare(real, camera);
+    return Promise.allSettled(coming);
+  });
   const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
         forget = lists.delete.bind(lists),

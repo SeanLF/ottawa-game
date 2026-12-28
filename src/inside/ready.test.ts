@@ -7,28 +7,24 @@ const hall = () => {
   const scene = new THREE.Scene(),
     home = new THREE.Group(),
     drawn = new Set<THREE.Object3D>();
-  let done = (): void => {};
+  const waits: (() => void)[] = [];
   home.visible = false;
   scene.add(home, new THREE.DirectionalLight());
   const prep = ready(
-    {
-      initTexture: () => {},
-      compile: (_, lens) => {
-        scene.traverseVisible((o) => {
-          if (o instanceof THREE.Mesh && o.layers.test(lens.layers)) drawn.add(o);
-        });
-        return new Set();
-      },
-      compileAsync: (s) =>
-        new Promise((yes) => {
-          done = () => yes(s);
-        }),
-    },
+    { initTexture: () => {} },
     scene,
     new THREE.PerspectiveCamera(),
     () => undefined,
+    (_, lens) => {
+      scene.traverseVisible((o) => {
+        if (o instanceof THREE.Mesh && o.layers.test(lens.layers)) drawn.add(o);
+      });
+      return new Promise<void>((yes) => {
+        waits.push(yes);
+      });
+    },
   );
-  return { prep, home, drawn, done: () => done() };
+  return { prep, home, drawn, done: () => waits.forEach((one) => one()) };
 };
 const mesh = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
 

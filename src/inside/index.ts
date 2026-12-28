@@ -36,6 +36,7 @@ const BITE = 3,
   SOON = 4,
   WORK = 1500,
   PATIENCE = 600,
+  ASKED = 1,
   DENSE = 9;
 const STIR = 45;
 interface Crowd {
@@ -80,7 +81,7 @@ export const inside = async (
     crowds: Crowd[] = [];
   const begun = new Set<City>(),
     coming = gait();
-  let called = false;
+  let called = -Infinity;
   let afterHours = false,
     stirred = false,
     clock = 0,
@@ -245,7 +246,7 @@ export const inside = async (
           own.standers = p;
         });
       mark("people");
-      if (first) yield* prep.warm();
+      yield* prep.warm();
       own.shown = true;
       if (first) document.body.dataset.hall = `${Math.round(performance.now())}`;
       mark("open");
@@ -288,7 +289,7 @@ export const inside = async (
     ...base,
     hall: "mall",
     wants: (): boolean => {
-      called = true;
+      called = clock;
       return sets[city()].shown;
     },
     souls: (z: number): Souls => ({
@@ -345,12 +346,12 @@ export const inside = async (
         near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
       const g = coming(dt, me.x, me.y, me.lift, near),
         next = city();
-      if (!begun.has(next) && (inn || called || comes(g))) begin(next);
+      if (!begun.has(next) && (inn || clock - called < ASKED || comes(g))) begin(next);
       else if (inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
         if (!prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
         const own = sets[next].shown,
-          hold = called && !own,
+          hold = clock - called < ASKED && !own,
           { ms, hurry } = hold
             ? { ms: FIRST, hurry: true }
             : !inn
