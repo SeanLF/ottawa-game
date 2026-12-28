@@ -1,14 +1,27 @@
-// @ts-nocheck
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { Document, Logger, NodeIO } from "@gltf-transform/core";
+import { Document, type GLTF, Logger, NodeIO, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 
+interface Entry {
+  points: number;
+  triangles: number;
+}
+interface Opened {
+  at: Float32Array<ArrayBuffer>;
+  up: Float32Array<ArrayBuffer>;
+  uv: Float32Array<ArrayBuffer>;
+  dye: Uint8Array<ArrayBuffer>;
+  tri: Uint32Array<ArrayBuffer>;
+  look: Float32Array<ArrayBuffer>;
+  high: number;
+  triangles: number;
+}
 const [src, out] = process.argv.slice(2),
-  index = JSON.parse(readFileSync(`${src}/index.json`)),
-  LEVELS = [
+  index: Record<string, Entry> = JSON.parse(readFileSync(`${src}/index.json`, "utf8")),
+  LEVELS: [string, number, number][] = [
     ["near", 1700, 0.003],
     ["far", 170, 0.04],
     ["speck", 44, 0.1],
@@ -22,8 +35,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
   doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)),
   buffer = doc.createBuffer(),
   scene = doc.createScene(),
-  say = [];
-const slim = (tri, at, look, goal, error) => {
+  say: string[] = [];
+const slim = (tri: Uint32Array, at: Float32Array, look: Float32Array, goal: number, error: number): Uint32Array => {
   let [list] = S.simplifyWithAttributes(
     tri,
     at,
@@ -43,8 +56,8 @@ const slim = (tri, at, look, goal, error) => {
     }
   return list.length ? list : tri;
 };
-const real = (all, at) => {
-  const kept = [];
+const real = (all: Uint32Array, at: Float32Array): Uint32Array<ArrayBuffer> => {
+  const kept: number[] = [];
   for (let k = 0; k < all.length; k += 3) {
     const [a, b, c] = [all[k] * 3, all[k + 1] * 3, all[k + 2] * 3],
       u = [0, 1, 2].map((q) => at[b + q] - at[a + q]),
@@ -54,10 +67,10 @@ const real = (all, at) => {
   }
   return Uint32Array.from(kept);
 };
-const open = (name) => {
+const open = (name: string): Opened => {
   const { points: n, triangles } = index[name],
     raw = readFileSync(`${src}/${name}.bin`),
-    bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length),
+    bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer,
     at = new Float32Array(bytes, 0, n * 3),
     up = new Float32Array(bytes, n * 12, n * 3),
     uv = new Float32Array(bytes, n * 24, n * 2),
@@ -92,14 +105,14 @@ for (const name of Object.keys(index)) {
     const made = index[name + HAND + tag] ? open(name + HAND + tag) : null,
       { at, up, uv, dye, tri, look } = made ?? whole;
     if (!made && tag === "speck" && high < TALL && !name.startsWith("signal_")) continue;
-    const snow = (v) => dye[v * 4 + 3] >> 4 === SNOW,
-      bare = [],
-      capped = [];
+    const snow = (v: number): boolean => dye[v * 4 + 3] >> 4 === SNOW,
+      bare: number[] = [],
+      capped: number[] = [];
     for (let k = 0; k < tri.length; k += 3) (snow(tri[k]) ? capped : bare).push(tri[k], tri[k + 1], tri[k + 2]);
     const cap = tag === "near" && capped.length ? slim(Uint32Array.from(capped), at, look, 260, 0.008) : [],
       list = Uint32Array.from([...(made ? bare : slim(Uint32Array.from(bare), at, look, goal, error)), ...cap]),
-      used = new Map(),
-      keep = [],
+      used = new Map<number, number>(),
+      keep: number[] = [],
       own = Uint32Array.from(list, (v) => {
         let to = used.get(v);
         if (to === undefined) {
@@ -109,16 +122,20 @@ for (const name of Object.keys(index)) {
         }
         return to;
       });
-    const pick = (from, size, T) => {
-        const to = new T(keep.length * size);
+    const pick = <A extends Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>>(
+        from: A,
+        size: number,
+        Kind: new (length: number) => A,
+      ): A => {
+        const to = new Kind(keep.length * size);
         keep.forEach((v, k) => {
           for (let q = 0; q < size; q += 1) to[k * size + q] = from[v * size + q];
         });
         return to;
       },
-      put = (type, array, norm = false) =>
+      put = (type: GLTF.AccessorType, array: TypedArray, norm = false) =>
         doc.createAccessor().setType(type).setArray(array).setNormalized(norm).setBuffer(buffer);
-    const laid = (to) => {
+    const laid = (to: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> => {
       keep.forEach((v, k) => {
         if (snow(v)) to[k * 3 + 1] -= uv[v * 2 + 1];
       });
