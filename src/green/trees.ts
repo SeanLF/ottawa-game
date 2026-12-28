@@ -25,15 +25,15 @@ import { liftOf, MARK, underOf } from "./trim";
 import { BARK, FORM, FRAMES, KINDS, SHAPES, type Kind, type Shape } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
 import { lightOf, trunkOf } from "./light.ts";
+import { species, variantOf } from "./grown";
+import { grownIn, NEAR, FAR, type Beds } from "./grove";
 import { bushes, tend, type Plot } from "./shrubs";
 
 const HANDY = 0.8,
   uClose = { value: 1 };
 const range = (from: number[] | null, to: number[] | null) =>
   Object.fromEntries(Object.entries(ranges(from, to)).map(([name, way]) => [name, `(${way} * uClose)`]));
-const NEAR = [30, 32, 34],
-  FAR = [96, 100, 104],
-  CAST = 60,
+const CAST = 60,
   SPRUCE = KINDS.indexOf("spruce");
 const shapes = new Map<Kind, Shape>();
 export interface Grove {
@@ -228,12 +228,6 @@ const fade = "diffuseColor.a *= kept(); if (diffuseColor.a <= 0.0) discard;",
 const stack = (tail: string, colour: boolean) =>
     packed<THREE.CompressedArrayTexture>(`trees-${tail}`, colour, { anisotropy: 4 }),
   picture = (name: string, colour: boolean) => packed(`trees-${name}`, colour, AGAIN);
-interface Beds {
-  near: Bed[];
-  middle: Bed[];
-  light: Bed[];
-  shade: Bed[];
-}
 let beds: Beds | null = null,
   flat: { plain: Bed; shade: Bed } | null = null;
 const sizesOf = () =>
@@ -263,13 +257,15 @@ const build = async (scene: THREE.Scene): Promise<void> => {
   const pictures = Promise.all([
     picture("twigs", false),
     ...KINDS.map((kind) =>
-      Promise.all([
-        model(kind),
-        picture(`${kind}-leaf`, true),
-        picture(`${kind}-clump`, true),
-        bark(`${BARK[kind]}-color`, true),
-        bark(`${BARK[kind]}-normal`, false),
-      ]),
+      species[kind]
+        ? null
+        : Promise.all([
+            model(kind),
+            picture(`${kind}-leaf`, true),
+            picture(`${kind}-clump`, true),
+            bark(`${BARK[kind]}-color`, true),
+            bark(`${BARK[kind]}-normal`, false),
+          ]),
     ),
   ]);
   const [twigs, ...models] = await pictures;
@@ -285,7 +281,14 @@ const build = async (scene: THREE.Scene): Promise<void> => {
     await new Promise((ok) => {
       setTimeout(ok);
     });
-    const [thing, leaf, clump, skin, rough] = models[n],
+    const row = species[kind],
+      model = models[n];
+    if (row) {
+      await grownIn(scene, { near, middle, light, shade }, { row, n, size: sizes[kind] }, picture);
+      continue;
+    }
+    if (!model) continue;
+    const [thing, leaf, clump, skin, rough] = model,
       form = FORM[kind],
       across = (form.wide * sizes[kind].wide) / sizes[SHAPES[form.shape]].wide,
       fit = new THREE.Matrix4().makeScale(across, form.high, across);
@@ -493,7 +496,7 @@ export const forest = (
   const detailed = beds !== null,
     nigh = (uClose.value = detailLevel() === "low" ? HANDY : 1),
     { near, middle, light, shade } = beds ?? empty,
-    every = [...near, ...middle, ...light, ...shade, flat.plain, flat.shade],
+    every = [...near, ...middle, ...light, ...shade, flat.plain, flat.shade].filter(Boolean),
     eye = uni.uMe.value,
     sizes = KINDS.map((k) => shapes.get(k)!),
     low = eye.z;
@@ -513,6 +516,8 @@ export const forest = (
         high = rows[s + 3];
       if (Math.floor(rows[s + 6]) % 2 === 1 && !dreamAt(x, y)) continue;
       const kind = type[k],
+        grown = species[KINDS[kind]],
+        slot = grown ? kind + variantOf(x, y) * KINDS.length : kind,
         away = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low),
         wide = Math.min(high * 1.3, Math.max(high / 1.3, rows[s + 4] / sizes[kind].wide)),
         base = sizes[kind].low,
@@ -525,19 +530,19 @@ export const forest = (
           if (detailed && away < NEAR[2] * nigh) {
             const c = (spare[close.length] ??= { d: 0, kind, rows, k, wide, lift });
             c.d = away;
-            c.kind = kind;
+            c.kind = slot;
             c.rows = rows;
             c.k = k;
             c.wide = wide;
             c.lift = lift;
             close.push(c);
           }
-          if (detailed && away > NEAR[0] * nigh && away < FAR[2] * nigh) middle[kind].add(rows, k, wide, lift);
-          if (detailed && away > FAR[0] * nigh) light[kind].add(rows, k, wide, lift);
+          if (detailed && away > NEAR[0] * nigh && away < FAR[2] * nigh) middle[slot].add(rows, k, wide, lift);
+          if (detailed && away > FAR[0] * nigh) light[slot].add(rows, k, wide, lift);
         }
       }
       if (dark && Math.hypot(x - shadow.x, y - shadow.y) < shadow.r + 14) {
-        if (detailed && away < CAST * nigh) shade[kind].add(rows, k, wide, lift);
+        if (detailed && away < CAST * nigh) shade[slot].add(rows, k, wide, lift);
         else flat.shade.add(rows, k, wide);
       }
     }
