@@ -1,15 +1,32 @@
-// @ts-nocheck
-const less = (a, b) => a.map((v, k) => v - b[k]),
-  dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
-  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  unit = (a) => {
+type Point = number[];
+type Shape = {
+  d: (x: number, y: number, z: number) => number;
+  mid: number[];
+  reach: number;
+  k: number;
+  cut: boolean;
+};
+type Choice = { k?: number; cut?: boolean };
+const less = (a: Point, b: Point) => a.map((v, k) => v - b[k]),
+  dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross = (a: Point, b: Point) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  unit = (a: Point) => {
     const l = Math.hypot(...a) || 1;
     return a.map((v) => v / l);
   };
-const part = (d, mid, reach, { k = 0.03, cut = false } = {}) => ({ d, mid, reach, k, cut });
-export const limb = (points, { steps = 6, flat = 1, ...more } = {}) => {
-  const line = [],
-    at = (k) => points[Math.max(0, Math.min(points.length - 1, k))];
+const part = (d: Shape["d"], mid: number[], reach: number, { k = 0.03, cut = false }: Choice = {}): Shape => ({
+  d,
+  mid,
+  reach,
+  k,
+  cut,
+});
+export const limb = (
+  points: Point[],
+  { steps = 6, flat = 1, ...more }: Choice & { steps?: number; flat?: number } = {},
+): Shape => {
+  const line: Point[] = [],
+    at = (k: number): Point => points[Math.max(0, Math.min(points.length - 1, k))];
   for (let k = 0; k < points.length - 1; k += 1)
     for (let s = 0; s < steps; s += 1) {
       const t = s / steps,
@@ -25,7 +42,7 @@ export const limb = (points, { steps = 6, flat = 1, ...more } = {}) => {
         ),
       );
     }
-  line.push(points.at(-1));
+  line.push(points[points.length - 1]);
   const mid = [0, 1, 2].map((i) => (Math.min(...line.map((p) => p[i])) + Math.max(...line.map((p) => p[i]))) / 2),
     reach = Math.max(...line.map((p) => Math.hypot(...less(p.slice(0, 3), mid)) + p[3]));
   return part(
@@ -51,7 +68,7 @@ export const limb = (points, { steps = 6, flat = 1, ...more } = {}) => {
     more,
   );
 };
-const turned = ([a = 0, b = 0, c = 0]) => {
+const turned = ([a = 0, b = 0, c = 0]: number[] = []): number[][] => {
   const [x, y, z] = [a, b, c].map((v) => (v * Math.PI) / 180),
     [cx, sx, cy, sy, cz, sz] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
   return [
@@ -60,17 +77,23 @@ const turned = ([a = 0, b = 0, c = 0]) => {
     [-sy, cy * sx, cx * cy],
   ];
 };
-const into = (m, mid) => (x, y, z) => {
-  const a = x - mid[0],
-    b = y - mid[1],
-    c = z - mid[2];
-  return [
-    m[0][0] * a + m[1][0] * b + m[2][0] * c,
-    m[0][1] * a + m[1][1] * b + m[2][1] * c,
-    m[0][2] * a + m[1][2] * b + m[2][2] * c,
-  ];
-};
-export const ball = (mid, size, { turn = [], ...more } = {}) => {
+const into =
+  (m: number[][], mid: number[]) =>
+  (x: number, y: number, z: number): number[] => {
+    const a = x - mid[0],
+      b = y - mid[1],
+      c = z - mid[2];
+    return [
+      m[0][0] * a + m[1][0] * b + m[2][0] * c,
+      m[0][1] * a + m[1][1] * b + m[2][1] * c,
+      m[0][2] * a + m[1][2] * b + m[2][2] * c,
+    ];
+  };
+export const ball = (
+  mid: number[],
+  size: number | number[],
+  { turn = [], ...more }: Choice & { turn?: number[] } = {},
+): Shape => {
   const [rx, ry, rz] = Array.isArray(size) ? size : [size, size, size],
     to = into(turned(turn), mid);
   return part(
@@ -85,7 +108,11 @@ export const ball = (mid, size, { turn = [], ...more } = {}) => {
     more,
   );
 };
-export const box = (mid, half, { round = 0.02, turn = [], ...more } = {}) => {
+export const box = (
+  mid: number[],
+  half: number[],
+  { round = 0.02, turn = [], ...more }: Choice & { round?: number; turn?: number[] } = {},
+): Shape => {
   const to = into(turned(turn), mid);
   return part(
     (x, y, z) => {
@@ -97,7 +124,13 @@ export const box = (mid, half, { round = 0.02, turn = [], ...more } = {}) => {
     more,
   );
 };
-export const drum = (foot, high, low, top, { round = 0.01, ...more } = {}) => {
+export const drum = (
+  foot: number[],
+  high: number,
+  low: number,
+  top: number,
+  { round = 0.01, ...more }: Choice & { round?: number } = {},
+): Shape => {
   const mid = [foot[0], foot[1] + high / 2, foot[2]];
   return part(
     (x, y, z) => {
@@ -115,9 +148,26 @@ export const drum = (foot, high, low, top, { round = 0.01, ...more } = {}) => {
   );
 };
 export const plate = (
-  outline,
-  { at = [0, 0, 0], u = [1, 0, 0], v = [0, 1, 0], thick = 0.05, round = 0.02, bend = 0, slim = 0, ...more } = {},
-) => {
+  outline: number[][],
+  {
+    at = [0, 0, 0],
+    u = [1, 0, 0],
+    v = [0, 1, 0],
+    thick = 0.05,
+    round = 0.02,
+    bend = 0,
+    slim = 0,
+    ...more
+  }: Choice & {
+    at?: number[];
+    u?: number[];
+    v?: number[];
+    thick?: number;
+    round?: number;
+    bend?: number;
+    slim?: number;
+  } = {},
+): Shape => {
   const a = unit(u),
     w = unit(cross(a, v)),
     b = cross(w, a),
@@ -158,7 +208,12 @@ export const plate = (
     more,
   );
 };
-export const hoop = (mid, wide, thick, { turn = [], ...more } = {}) => {
+export const hoop = (
+  mid: number[],
+  wide: number,
+  thick: number,
+  { turn = [], ...more }: Choice & { turn?: number[] } = {},
+): Shape => {
   const to = into(turned(turn), mid);
   return part(
     (x, y, z) => {
@@ -170,9 +225,9 @@ export const hoop = (mid, wide, thick, { turn = [], ...more } = {}) => {
     more,
   );
 };
-export const both = (...parts) =>
+export const both = (...parts: Shape[]): Shape[] =>
   parts.flatMap((p) => [p, { ...p, d: (x, y, z) => p.d(-x, y, z), mid: [-p.mid[0], p.mid[1], p.mid[2]] }]);
-export const set = (parts, [x0, y0, z0], face = 0, size = 1) => {
+export const set = (parts: Shape[], [x0, y0, z0]: number[], face = 0, size = 1): Shape[] => {
   const c = Math.cos((face * Math.PI) / 180),
     s = Math.sin((face * Math.PI) / 180);
   return parts.map((p) => ({
@@ -188,22 +243,24 @@ export const set = (parts, [x0, y0, z0], face = 0, size = 1) => {
     },
   }));
 };
-export const cut = (p, k = 0.01) => ({ ...p, cut: true, k });
-export const whole = (parts) => (x, y, z) => {
-  let d = 1e9;
-  for (const p of parts) {
-    const far = Math.hypot(x - p.mid[0], y - p.mid[1], z - p.mid[2]) - p.reach;
-    if (p.cut) {
-      if (-far < d - p.k) continue;
-      const e = -p.d(x, y, z),
-        h = Math.max(0, p.k - Math.abs(d - e)) / (p.k || 1);
-      d = Math.max(d, e) + h * h * p.k * 0.25;
-    } else {
-      if (far > d + p.k) continue;
-      const e = p.d(x, y, z),
-        h = Math.max(0, p.k - Math.abs(d - e)) / (p.k || 1);
-      d = Math.min(d, e) - h * h * p.k * 0.25;
+export const cut = (p: Shape, k = 0.01): Shape => ({ ...p, cut: true, k });
+export const whole =
+  (parts: Shape[]) =>
+  (x: number, y: number, z: number): number => {
+    let d = 1e9;
+    for (const p of parts) {
+      const far = Math.hypot(x - p.mid[0], y - p.mid[1], z - p.mid[2]) - p.reach;
+      if (p.cut) {
+        if (-far < d - p.k) continue;
+        const e = -p.d(x, y, z),
+          h = Math.max(0, p.k - Math.abs(d - e)) / (p.k || 1);
+        d = Math.max(d, e) + h * h * p.k * 0.25;
+      } else {
+        if (far > d + p.k) continue;
+        const e = p.d(x, y, z),
+          h = Math.max(0, p.k - Math.abs(d - e)) / (p.k || 1);
+        d = Math.min(d, e) - h * h * p.k * 0.25;
+      }
     }
-  }
-  return d;
-};
+    return d;
+  };
