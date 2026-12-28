@@ -3,7 +3,7 @@ import { inFront, outOf, sideOf, spotOf } from "../inside/lanes.ts";
 import type { Door } from "../inside/plan.ts";
 import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
-import type { Kind } from "../design/item-kind.ts";
+import { type Kind, kindLight } from "../design/item-kind.ts";
 import { kindTop } from "../design/item-rules.ts";
 import type { Level, Row } from "./stock.ts";
 
@@ -90,19 +90,21 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         near: kind.near,
         ...(words.length && { words }),
       });
-    if (kind.glow) {
-      const [out, reach, power, colour] = kind.glow;
+    const lit = kindLight(kind);
+    if (lit) {
+      const [out, side, up] = lit.at;
       parts.push({
         ...base,
         shape: POOL,
-        ...spot(out, 0),
+        ...spot(out, side),
         up: 0.09,
         turn: 0,
         long: 1,
-        size: size * reach * 2,
-        tone: [...linear(colour), power],
+        size: size * lit.reach * 2,
+        tone: [...linear(lit.colour), lit.strength],
         reach: 420,
         near: 0,
+        ...(up > 0 && { lightHigh: up * size }),
       });
     }
     for (const [out, side, r] of kind.solid)

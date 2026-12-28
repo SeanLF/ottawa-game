@@ -1,3 +1,4 @@
+import type { Light } from "../design/item-kind.ts";
 import data from "./items.json" with { type: "json" };
 
 const { groups, spacing } = data as unknown as {
@@ -13,6 +14,7 @@ export interface Exhibit {
   source: "furniture" | "shrub" | "inside" | "tree" | "vehicle" | "person" | "animal" | "surface" | "building" | "art";
   radius: number;
   height: number;
+  light?: Light;
 }
 
 export interface Place extends Exhibit {

@@ -1446,7 +1446,12 @@
       "looks": [
         {
           "parts": [
-            ["flagpole"], ["flag_cloth_canada"]
+            [
+              "flagpole"
+            ],
+            [
+              "flag_cloth_canada"
+            ]
           ]
         }
       ],
@@ -2371,13 +2376,17 @@
           ]
         }
       ],
-      "glow": [
-        0,
-        8,
-        0.9,
-        "#ffd9a3"
-      ],
-      "sort": "Lighting"
+      "sort": "Lighting",
+      "light": {
+        "colour": "#ffd9a3",
+        "strength": 0.9,
+        "reach": 8,
+        "at": [
+          0,
+          0,
+          5
+        ]
+      }
     },
     {
       "name": "lamp_wood",
@@ -2434,19 +2443,23 @@
           ]
         }
       ],
-      "glow": [
-        1.9,
-        10,
-        0.85,
-        "#ffd6a0"
-      ],
       "fit": {
         "by": "height",
         "of": 8.6,
         "least": 0.7,
         "most": 1.2
       },
-      "sort": "Lighting"
+      "sort": "Lighting",
+      "light": {
+        "colour": "#ffd6a0",
+        "strength": 0.85,
+        "reach": 10,
+        "at": [
+          1.9,
+          0,
+          7.85
+        ]
+      }
     },
     {
       "name": "lamp_cobra",
@@ -2505,19 +2518,23 @@
           ]
         }
       ],
-      "glow": [
-        2.2,
-        11,
-        1,
-        "#ffe1b8"
-      ],
       "fit": {
         "by": "height",
         "of": 8.6,
         "least": 0.65,
         "most": 1.25
       },
-      "sort": "Lighting"
+      "sort": "Lighting",
+      "light": {
+        "colour": "#ffe1b8",
+        "strength": 1,
+        "reach": 11,
+        "at": [
+          2.2,
+          0,
+          8.55
+        ]
+      }
     },
     {
       "name": "lamp_town",
@@ -2568,19 +2585,23 @@
           ]
         }
       ],
-      "glow": [
-        0,
-        8,
-        0.85,
-        "#ffd59c"
-      ],
       "fit": {
         "by": "height",
         "of": 4.1,
         "least": 0.9,
         "most": 1.5
       },
-      "sort": "Lighting"
+      "sort": "Lighting",
+      "light": {
+        "colour": "#ffd59c",
+        "strength": 0.85,
+        "reach": 8,
+        "at": [
+          0,
+          0,
+          3.7
+        ]
+      }
     },
     {
       "family": "planter",
@@ -2934,13 +2955,17 @@
           ]
         }
       ],
-      "glow": [
-        0.7,
-        6.5,
-        0.62,
-        "#ffb866"
-      ],
-      "sort": "Lighting"
+      "sort": "Lighting",
+      "light": {
+        "colour": "#ffb866",
+        "strength": 0.62,
+        "reach": 6.5,
+        "at": [
+          0.7,
+          0,
+          2.9
+        ]
+      }
     },
     {
       "name": "seat_back",
@@ -3942,7 +3967,17 @@
           "tower:type": "lighting"
         }
       ],
-      "sort": "Lighting"
+      "sort": "Lighting",
+      "light": {
+        "colour": "#f4f7ff",
+        "strength": 1.2,
+        "reach": 16,
+        "at": [
+          0,
+          0,
+          14.3
+        ]
+      }
     },
     {
       "name": "ad_column",

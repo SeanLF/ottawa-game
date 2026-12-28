@@ -8,12 +8,12 @@ import { MeshoptDecoder } from "meshoptimizer";
 import type { BufferGeometry } from "three";
 import { z } from "zod";
 import builderRaw from "../../builder/kinds.json" with { type: "json" };
-import { itemKind, itemKinds, type Kind, kindReaches } from "../design/item-kind.ts";
+import { itemKind, itemKinds, type Kind, kindLight, kindReaches } from "../design/item-kind.ts";
 import rules from "../design/item-rules.json" with { type: "json" };
 import { kindTop, missingSolid } from "../design/item-rules.ts";
 import { fountainShapes } from "../fountains/shape.ts";
 import { siteShapes, withSites } from "../sites/index.ts";
-import { GLOW } from "./forms.ts";
+import { FLOOD, GLOW } from "./forms.ts";
 import { codeOf, PRINT } from "./print.ts";
 import { type Row, type Shape, type Stock, stockLists } from "./stock.ts";
 import { forms, madeOf, withWorks, works } from "./works.ts";
@@ -43,10 +43,10 @@ const assertLooks = (kind: Kind, shapes: Map<string, Shape>, label: string, word
         own.some((shape) => material(shape, PRINT)),
         `${label}: words without a plate`,
       );
-    if (kind.glow)
+    if (kindLight(kind))
       assert.ok(
-        own.some((shape) => material(shape, GLOW)),
-        `${label}: glow without a lamp`,
+        own.some((shape) => material(shape, GLOW) || material(shape, FLOOD)),
+        `${label}: light without a lamp`,
       );
   }
 };
@@ -168,6 +168,10 @@ test("each local stock pack's actual kinds and shapes agree", {
   }
 });
 
+test("every kind in Lighting gives light", () => {
+  const kinds = itemKind.loose().array().parse(builderRaw) as Kind[];
+  for (const kind of kinds) if (kind.sort === "Lighting") assert.ok(kindLight(kind), kind.name);
+});
 test("invalid kind values fail validation", () => {
   const kind = { name: "item", city: 0, looks: [{ parts: [["shape"]] }], solid: [], see: 40, near: 20 };
   assert.ok(itemKinds.safeParse([kind]).success);
@@ -177,6 +181,7 @@ test("invalid kind values fail validation", () => {
     { months: [1, 13] },
     { tints: ["#abcdeg"] },
     { glow: [0, 6, 1, "grey"] },
+    { light: { colour: "grey", strength: 1, reach: 6, at: [0, 0, 2] } },
     { looks: [{ parts: [["shape", 0, 0, 0, 0, 0, 1]] }] },
     { solid: [[0, 0, 0]] },
   ])

@@ -6,6 +6,7 @@ export interface Lit {
   tones: Float32Array;
   k: number;
   far: number;
+  high?: number;
 }
 export interface Lamp {
   at: [number, number, number];
@@ -18,12 +19,12 @@ export const nearest = (all: readonly Lit[], most = rules.most, far = rules.far)
     .filter((l) => l.far < far && l.tones[l.k * 4 + 3] > 0)
     .sort((a, b) => a.far - b.far)
     .slice(0, most);
-export const lampOf = ({ places, tones, k }: Lit): Lamp => {
+export const lampOf = ({ places, tones, k, high: up }: Lit): Lamp => {
   const [a, b, c] = places.subarray(k * 16, k * 16 + 3),
     [x, y, z] = places.subarray(k * 16 + 12, k * 16 + 15),
     [red, green, blue, power] = tones.subarray(k * 4, k * 4 + 4),
     wide = Math.hypot(a, b, c) / 2,
-    high = Math.max(rules.lowest, wide * rules.high);
+    high = up ?? Math.max(rules.lowest, wide * rules.high);
   return {
     at: [x, y + high, z],
     colour: [red, green, blue],

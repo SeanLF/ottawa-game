@@ -21,6 +21,7 @@ export interface Part {
   foot?: [number, number];
   high?: number;
   tall?: number;
+  lightHigh?: number;
   ends?: [ax: number, ay: number, bx: number, by: number];
   words?: string[];
 }
@@ -103,6 +104,7 @@ export const grouped = (parts: Part[], ground: (x: number, y: number) => number)
           months,
           old,
           ...(list.some((p) => p.words?.length) && { words: list.map((p) => p.words?.join(SEAM) ?? "") }),
+          ...(list[0].lightHigh !== undefined && { lightHigh: list[0].lightHigh }),
         },
       ];
     },

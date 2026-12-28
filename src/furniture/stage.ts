@@ -20,6 +20,7 @@ export interface Group {
   months: number;
   old?: boolean;
   words?: string[];
+  lightHigh?: number;
 }
 interface Bed {
   mesh: THREE.InstancedMesh;
@@ -104,7 +105,13 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
           far = Math.hypot(px - x, py - y, lift);
         if (far > g.reach || !stands(g, px, py)) continue;
         if (g.shape === POOL) {
-          lit.push({ places: g.places, tones: g.tones, k, far });
+          lit.push({
+            places: g.places,
+            tones: g.tones,
+            k,
+            far,
+            ...(g.lightHigh !== undefined && { high: g.lightHigh }),
+          });
           continue;
         }
         const level = levelAt(far, g.near, shapes.get(g.shape)?.speck !== undefined),
