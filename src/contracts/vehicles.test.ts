@@ -3,6 +3,7 @@ import { test } from "node:test";
 import raw from "./vehicles.json" with { type: "json" };
 import {
   beaconsOf,
+  brakeOf,
   driverNameOf,
   fleetMass,
   lensOf,
@@ -10,10 +11,13 @@ import {
   modelMass,
   pushShare,
   riderMass,
+  turnOf,
 } from "./vehicles.ts";
 
-type Row = { mass: number; driver: string; lens?: string; beacon?: number[][] | string };
-const rows = raw.models as Record<string, Row>,
+type Placed = [number, number, number];
+type LampRow = Placed[] | { why: string };
+type Row = { mass: number; driver: string; lens?: string; beacon?: number[][] | string; brake: LampRow; turn: LampRow };
+const rows = raw.models as unknown as Record<string, Row>,
   presets = raw.lenses.presets as Record<string, { head: number[]; tail: number[]; reach?: number }>;
 
 test("every model, rider and fleet has its mass, and a model keeps it through a suffix", () => {
@@ -48,6 +52,24 @@ test("every lens and beacon reference resolves to the rows that name them", () =
   assert.equal(lensSettings.near, raw.lenses.near);
   assert.deepEqual(lensSettings.head, raw.lenses.head);
   assert.deepEqual(lensSettings.tail, raw.lenses.tail);
+});
+
+test("every vehicle kind says where its brake and turn lights are, or why it has none", () => {
+  for (const [model, row] of Object.entries(rows)) {
+    for (const [name, value] of [
+      ["brake", row.brake],
+      ["turn", row.turn],
+    ] as const) {
+      assert.ok(value, `${model} ${name}`);
+      if (Array.isArray(value)) {
+        assert.ok(value.length > 0, `${model} ${name}`);
+        assert.deepEqual(name === "brake" ? brakeOf(model) : turnOf(model), value, model);
+      } else {
+        assert.ok(typeof value.why === "string" && value.why.length > 0, `${model} ${name}`);
+        assert.equal(name === "brake" ? brakeOf(model) : turnOf(model), undefined, model);
+      }
+    }
+  }
 });
 
 test("the heavier vehicle always pushes the lighter one out of its way", () => {

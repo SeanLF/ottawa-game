@@ -7,11 +7,15 @@ const mass = z.number().positive(),
   lens = z.tuple([z.number().nonnegative(), mass, mass, mass]),
   lensPair = z.strictObject({ head: lens, tail: lens, reach: mass.optional() }),
   colour = z.tuple([z.number(), z.number(), z.number(), z.number()]),
+  lack = z.strictObject({ why: name }),
+  lamp = z.union([z.array(point).min(1), lack]),
   row = z.strictObject({
     mass,
     driver: name,
     lens: name.optional(),
     beacon: z.union([z.array(point).min(1), name]).optional(),
+    brake: lamp,
+    turn: lamp,
   });
 
 const wheel = z.strictObject({
@@ -78,3 +82,9 @@ export const beaconsOf = (id: string): [number, number, number][] | undefined =>
   const positions = typeof beacon === "string" ? models[beacon].beacon : beacon;
   return Array.isArray(positions) ? positions : undefined;
 };
+const lampsOf = (id: string, which: "brake" | "turn"): [number, number, number][] | undefined => {
+  const lamp = rowOf(id)?.[which];
+  return Array.isArray(lamp) ? lamp : undefined;
+};
+export const brakeOf = (id: string): [number, number, number][] | undefined => lampsOf(id, "brake");
+export const turnOf = (id: string): [number, number, number][] | undefined => lampsOf(id, "turn");
