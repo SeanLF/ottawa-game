@@ -1,5 +1,5 @@
-// @ts-nocheck
-import { frameOf, pen, sidesOf } from "./classic.ts";
+import { frameOf, pen, sidesOf, type Point, type Side } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 
 const BASE = 61.4,
   TOP = 77.4,
@@ -53,16 +53,16 @@ const TRIM = [0.4, 0.345, 0.305],
   FRAME = [0.07, 0.075, 0.08],
   WHITE = [0.62, 0.61, 0.58],
   ROOF = [0.42, 0.41, 0.39];
-export const wing = (s, _x, _y, detail) => {
+export const wing = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     house = sidesOf(HOUSE),
     docks = sidesOf(DOCKS);
-  const window = (w, u, z, wide, high, look = "pane:1") => {
+  const window = (w: Side, u: number, z: number, wide: number, high: number, look: string | number = "pane:1") => {
     d.plate(w, u - wide / 2, u + wide / 2, z, z + high, 0.03, look, FRAME, true);
     if (detail)
       d.block(w, u - wide / 2 - 0.06, u + wide / 2 + 0.06, z - 0.1, z, 0, 0.09, "plaster", TRIM, { top: true });
   };
-  const slits = (w, mid, z, many, high) => {
+  const slits = (w: Side, mid: number, z: number, many: number, high: number) => {
     for (let k = 0; k < many; k += 1)
       d.plate(
         w,
@@ -76,11 +76,11 @@ export const wing = (s, _x, _y, detail) => {
         true,
       );
   };
-  const row = (w, z, size, every) => {
+  const row = (w: Side, z: number, size: number, every: number) => {
     const n = Math.floor((w.long - 2) / every);
     for (let k = 0; k < n; k += 1) window(w, w.long / 2 + (k - (n - 1) / 2) * every, z, size, size);
   };
-  const band = (w, z, high) => {
+  const band = (w: Side, z: number, high: number) => {
     const from = 1.4,
       to = w.long - 1.4,
       n = Math.max(1, Math.round((to - from) / (detail ? 1.9 : 5.7))),
@@ -136,9 +136,9 @@ export const wing = (s, _x, _y, detail) => {
       }
     }
   });
-  const mid = LANTERN.reduce((m, p) => [m[0] + p[0] / 8, m[1] + p[1] / 8], [0, 0]),
+  const mid = LANTERN.reduce<Point>((m, p) => [m[0] + p[0] / 8, m[1] + p[1] / 8], [0, 0]),
     small = LANTERN.map(([x, y]) => [mid[0] + (x - mid[0]) * 0.45, mid[1] + (y - mid[1]) * 0.45]),
-    side = (ring, k) => [ring[k], ring[(k + 1) % 8]];
+    side = (ring: Point[], k: number): [Point, Point] => [ring[k], ring[(k + 1) % 8]];
   LANTERN.forEach((_, k) => {
     const [a, b] = side(LANTERN, k),
       [p, q] = side(small, k),
@@ -175,7 +175,7 @@ export const wing = (s, _x, _y, detail) => {
     high = TOP - 0.4;
   for (const [k, w] of over.entries()) {
     if (k % 2) continue;
-    const p = (u, z) => [w.a[0] + w.way[0] * u, w.a[1] + w.way[1] * u, z];
+    const p = (u: number, z: number): Point => [w.a[0] + w.way[0] * u, w.a[1] + w.way[1] * u, z];
     s.put(
       "glass",
       [p(0, UNDER + 0.5), p(w.long, UNDER + 0.5), p(w.long, high), p(0, high)],
@@ -203,10 +203,11 @@ export const wing = (s, _x, _y, detail) => {
   for (const z of [UNDER + 0.42, 68.7, 72.0, 75.3]) d.lid(BRIDGE, z, "floor", [0.44, 0.4, 0.35]);
   const m0 = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2, TOP + 1.5],
     m1 = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2, TOP + 1.5];
-  for (const [q, r, w] of [
+  const glazed: [Point, Point, Side][] = [
     [a, b, over[0]],
     [c, e, over[2]],
-  ]) {
+  ];
+  for (const [q, r, w] of glazed) {
     const g = [w.n[0] * 0.7, w.n[1] * 0.7, 0.71],
       [t, v] = q === a ? [m1, m0] : [m0, m1];
     s.put(
@@ -230,13 +231,14 @@ export const wing = (s, _x, _y, detail) => {
     [0.2, 0.19, 0.185],
   );
 };
-const flat = (p) => p.flat().map((v) => +v.toFixed(2)),
+const flat = (p: Point[]): number[] => p.flat().map((v) => +v.toFixed(2)),
   [A, B, C, D] = BRIDGE,
   long = Math.hypot(C[0] - B[0], C[1] - B[1]),
   E = [(C[0] - B[0]) / long, (C[1] - B[1]) / long],
   F = [-E[1], E[0]];
-const beside = ([x, y], e, f) => [x + E[0] * e + F[0] * f, y + E[1] * e + F[1] * f];
-const run = (p, q, n) => [...p, ...n, BASE - 0.4, UNDER, ...q, ...n, BASE - 0.4, UNDER].map((v) => +v.toFixed(3));
+const beside = ([x, y]: Point, e: number, f: number): Point => [x + E[0] * e + F[0] * f, y + E[1] * e + F[1] * f];
+const run = (p: Point, q: Point, n: Point): number[] =>
+  [...p, ...n, BASE - 0.4, UNDER, ...q, ...n, BASE - 0.4, UNDER].map((v) => +v.toFixed(3));
 export const THROUGH = [
   {
     ways: [1272556114],
