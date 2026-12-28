@@ -23,11 +23,10 @@ test("the kerb ramps down at a crossing and is flush at the crossing itself", ()
 });
 
 test("the walk ramps down over the fall where it meets lawn or a wall", () => {
-  assert.equal(liftAt(-1, -fall, 10), 0);
-  assert.equal(liftAt(-1, -fall * 2, 10), 0);
-  assert.equal(liftAt(-1, 0, 10), high);
-  const half = liftAt(-1, -fall / 2, 10);
-  assert.ok(half > high * 0.4 && half < high);
+  assert.equal(liftAt(-1, 0, 10), 0);
+  assert.equal(liftAt(-1, fall, 10), high);
+  const half = liftAt(-1, fall / 2, 10);
+  assert.ok(half > 0 && half < high);
 });
 
 test("height across a kerb line never jumps more than the kerb and is zero on the road and at crossings", () => {

@@ -360,7 +360,7 @@ const LAID: Record<
   flags: ["flags", 2.4, [0.36, 0.335, 0.29]],
   cobbles: ["cobbles", 2, [0.29, 0.265, 0.23]],
 };
-export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
+export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => {
   const m = new Stuff();
   m.name = `paving ${pattern}`;
   let stone: V3, form: { r: F; g: F; b: F }, way: Node;
@@ -382,7 +382,7 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
     form = { r: smoothstep(0.35, 0.85, tone), g: texture(r, at).g, b: tone.mul(0.6) };
     way = normalMap(texture(n, at), vec2(1.3));
   } else if (pattern === "slab") {
-    ({ stone, form } = slabbed(world));
+    ({ stone, form } = slabbed(world, from));
     way = normalView as unknown as V3;
   } else if (pattern === "stone") {
     const speck = evenly(texture(scan("render").c, positionWorld.xz.div(1.6)).rgb).div(0.42);

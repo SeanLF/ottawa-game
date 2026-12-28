@@ -9,7 +9,7 @@ const smooth = (t: number): number => {
 
 export const liftAt = (road: number, walk: number, crossing: number): number => {
   if (!(road <= 0)) return 0;
-  const edge = smooth((walk + kerb.fall) / kerb.fall),
+  const edge = smooth(walk / kerb.fall),
     meet = smooth(crossing / kerb.ramp);
   return kerb.high * Math.min(edge, meet);
 };
@@ -31,7 +31,7 @@ export const plateOf = (
   span: number,
   { road, walk, crossing }: { road: Field; walk: Field; crossing: Field },
 ): Plate => {
-  const { step, fall, margin } = kerb,
+  const { step, margin } = kerb,
     n = Math.round(span / step) + 1,
     lift = new Float32Array(n * n),
     roads = new Float32Array(n * n);
@@ -43,7 +43,7 @@ export const plateOf = (
         r = road(x, y),
         w = walk(x, y);
       roads[o] = r;
-      if (r <= margin && w > -fall) lift[o] = liftAt(Math.min(r, 0), w, crossing(x, y));
+      if (r <= margin && w > 0) lift[o] = liftAt(Math.min(r, 0), w, crossing(x, y));
     }
   return { x0, y0, step, n, lift, road: roads };
 };

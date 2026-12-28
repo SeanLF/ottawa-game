@@ -1,124 +1,147 @@
 export type Edge = [ax: number, ay: number, bx: number, by: number];
 
-export interface Run {
-  ax: number;
-  ay: number;
-  tx: number;
-  ty: number;
-  long: number;
-  from: number;
-  narrow: boolean;
+export interface Flat {
+  x: readonly number[];
+  y: readonly number[];
+  index: readonly number[];
 }
 
-export const NARROW = 100;
-const ONE = 2.2,
-  MOST = 4,
-  PROBE = 0.25,
-  OPEN = 3.4,
-  EASE = 4,
-  ALIKE = 0.9;
+interface Area {
+  size: number;
+  long: number;
+  kerbs: Edge[];
+}
 
-const key = (x: number, y: number): string => `${Math.round(x * 100)},${Math.round(y * 100)}`;
+const NARROW = 2.4,
+  CITY = -0.532,
+  NEAR = 0.11,
+  STEP = Math.PI / 36,
+  POSITIVE = 10000;
 
-const ordered = (edges: Edge[]): Edge[][] => {
-  const starts = new Map(edges.map((e) => [key(e[0], e[1]), e])),
-    ended = new Set(edges.map((e) => key(e[2], e[3]))),
-    used = new Set<Edge>(),
-    chains: Edge[][] = [];
-  const heads = [...edges.filter((e) => !ended.has(key(e[0], e[1]))), ...edges];
-  for (const head of heads) {
-    const chain: Edge[] = [];
-    for (let e: Edge | undefined = head; e && !used.has(e); e = starts.get(key(e[2], e[3]))) {
-      used.add(e);
-      chain.push(e);
-    }
-    if (chain.length) chains.push(chain);
+const key = (x: number, y: number): string => `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+
+const joined = ({ x, index }: Flat): ((v: number) => number) => {
+  const up = x.map((_, k) => k),
+    root = (v: number): number => {
+      let at = v;
+      while (up[at] !== at) {
+        up[at] = up[up[at]];
+        at = up[at];
+      }
+      return at;
+    };
+  for (let k = 0; k < index.length; k += 3) {
+    up[root(index[k + 1])] = root(index[k]);
+    up[root(index[k + 2])] = root(index[k]);
   }
-  return chains;
+  return root;
 };
 
-const narrowAt = ([ax, ay, bx, by]: Edge, long: number, walk: (x: number, y: number) => number): boolean => {
-  const x = (ax + bx) / 2,
-    y = (ay + by) / 2,
-    ix = -(by - ay) / long,
-    iy = (bx - ax) / long;
-  for (let d = PROBE; d <= MOST; d += PROBE) if (walk(x + ix * d, y + iy * d) < 0) return d <= ONE;
-  return false;
+const surveyed = (mesh: Flat, kerbs: readonly Edge[], root: (v: number) => number): Map<number, Area> => {
+  const { x, y, index } = mesh,
+    areas = new Map<number, Area>(),
+    of = (v: number): Area => {
+      const r = root(v),
+        area = areas.get(r) ?? { size: 0, long: 0, kerbs: [] };
+      areas.set(r, area);
+      return area;
+    },
+    named = new Map(x.map((px, k) => [key(px, y[k]), k]));
+  for (let k = 0; k < index.length; k += 3) {
+    const [a, b, c] = [index[k], index[k + 1], index[k + 2]];
+    of(a).size += Math.abs((x[b] - x[a]) * (y[c] - y[a]) - (x[c] - x[a]) * (y[b] - y[a])) / 2;
+  }
+  for (const edge of kerbs) {
+    const v = named.get(key(edge[0], edge[1]));
+    if (v === undefined) continue;
+    const area = of(v);
+    area.kerbs.push(edge);
+    area.long += Math.hypot(edge[2] - edge[0], edge[3] - edge[1]);
+  }
+  return areas;
 };
 
-const eased = (chain: Edge[], k: number): [number, number] => {
-  const [ax, ay, bx, by] = chain[k],
-    long = Math.hypot(bx - ax, by - ay);
-  let tx = 0,
-    ty = 0;
-  for (const [x, y, u, v] of chain.slice(Math.max(0, k - EASE), k + EASE + 1))
-    if ((u - x) * (bx - ax) + (v - y) * (by - ay) > ALIKE * long * Math.hypot(u - x, v - y)) {
-      tx += u - x;
-      ty += v - y;
-    }
-  const size = Math.hypot(tx, ty);
-  return [tx / size, ty / size];
-};
-
-export const bearing = (list: Run[]): number => {
+export const heading = (edges: readonly Edge[], folds: number): number | null => {
   let x = 0,
     y = 0;
-  for (const { tx, ty, long } of list) {
-    const turned = Math.atan2(ty, tx) * 4;
+  for (const [ax, ay, bx, by] of edges) {
+    const long = Math.hypot(bx - ax, by - ay),
+      turned = Math.atan2(by - ay, bx - ax) * folds;
     x += Math.cos(turned) * long;
     y += Math.sin(turned) * long;
   }
-  return Math.atan2(y, x) / 4;
+  return x || y ? Math.atan2(y, x) / folds : null;
 };
 
-export const runs = (edges: Edge[], walk: (x: number, y: number) => number): Run[] =>
-  ordered(edges.filter(([ax, ay, bx, by]) => Math.hypot(bx - ax, by - ay) > 0.02)).flatMap((chain) => {
-    const [x, y, u, v] = chain[0],
-      lead = Math.hypot(u - x, v - y);
-    let from = (x * (u - x) + y * (v - y)) / lead;
-    return chain.map((edge, k) => {
-      const [ax, ay, bx, by] = edge,
-        long = Math.hypot(bx - ax, by - ay),
-        [tx, ty] = eased(chain, k),
-        run = { ax, ay, tx, ty, long, from, narrow: narrowAt(edge, long, walk) };
-      from += long;
-      return run;
-    });
-  });
+export const squared = (turn: number | null): number => {
+  if (turn === null) return CITY;
+  const off = turn - CITY,
+    quarter = Math.PI / 2,
+    rest = off - Math.round(off / quarter) * quarter;
+  return Math.abs(rest) < NEAR ? CITY : Math.round(turn / STEP) * STEP;
+};
 
-const nearest = (list: Run[], x: number, y: number): Run | null => {
-  let best: Run | null = null,
-    least = Infinity;
-  for (const run of list) {
-    const px = x - run.ax,
-      py = y - run.ay,
-      t = Math.max(0, Math.min(run.long, px * run.tx + py * run.ty)),
-      dx = px - run.tx * t,
-      dy = py - run.ty * t,
-      far = dx * dx + dy * dy;
-    if (far < least) {
-      least = far;
-      best = run;
+type Measured = [edge: Edge, from: number];
+
+export const measured = (edges: readonly Edge[]): Measured[] => {
+  const starts = new Map(edges.map((e) => [key(e[0], e[1]), e])),
+    ends = new Set(edges.map((e) => key(e[2], e[3]))),
+    used = new Set<Edge>(),
+    out: Measured[] = [];
+  for (const head of [...edges.filter((e) => !ends.has(key(e[0], e[1]))), ...edges]) {
+    const [ax, ay, bx, by] = head;
+    let from = (ax * (bx - ax) + ay * (by - ay)) / (Math.hypot(bx - ax, by - ay) || 1);
+    for (let e: Edge | undefined = head; e && !used.has(e); e = starts.get(key(e[2], e[3]))) {
+      used.add(e);
+      out.push([e, from]);
+      from += Math.hypot(e[2] - e[0], e[3] - e[1]);
     }
   }
-  return best;
+  return out;
 };
 
-export const coordinates = (list: Run[], turn: number, corners: readonly number[]): number[] => {
-  const [ax, ay, bx, by, cx, cy] = corners,
-    mx = (ax + bx + cx) / 3,
-    my = (ay + by + cy) / 3,
-    run = nearest(list, mx, my),
-    open = !run || (!run.narrow && Math.hypot(mx - run.ax, my - run.ay) > OPEN),
+export const travelled = (line: readonly Measured[], x: number, y: number): number => {
+  let least = Infinity,
+    found = 0;
+  for (const [[ax, ay, bx, by], from] of line) {
+    const long = Math.hypot(bx - ax, by - ay) || 1,
+      t = Math.max(0, Math.min(long, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long)),
+      far = Math.hypot(x - ax - ((bx - ax) * t) / long, y - ay - ((by - ay) * t) / long);
+    if (far < least) {
+      least = far;
+      found = from + t;
+    }
+  }
+  return found;
+};
+
+type Lay = (x: number, y: number) => [number, number];
+
+const laying = (area: Area, all: readonly Edge[], road: (x: number, y: number) => number): Lay => {
+  const narrow = area.long > 0 && area.size / area.long <= NARROW,
+    line = narrow ? measured(area.kerbs) : null,
+    turn = squared(heading(area.kerbs.length ? area.kerbs : all, 4)),
     cos = Math.cos(turn),
     sin = Math.sin(turn);
-  return [0, 2, 4].flatMap((k) => {
-    const x = corners[k],
-      y = corners[k + 1];
-    if (open) return [x * cos + y * sin, Math.abs(y * cos - x * sin)];
-    const px = x - run.ax,
-      py = y - run.ay,
-      across = Math.abs(run.tx * py - run.ty * px);
-    return [run.from + px * run.tx + py * run.ty, across + (run.narrow ? NARROW : 0)];
+  return (x, y) => [
+    line ? travelled(line, x, y) : x * cos + y * sin,
+    narrow ? -1 - Math.max(0, -road(x, y)) : y * cos - x * sin + POSITIVE,
+  ];
+};
+
+export const coordinates = (
+  mesh: Flat,
+  kerbs: readonly Edge[],
+  road: (x: number, y: number) => number,
+): Float32Array => {
+  const root = joined(mesh),
+    lays = new Map([...surveyed(mesh, kerbs, root)].map(([r, area]) => [r, laying(area, kerbs, road)])),
+    known = new Map<number, [number, number]>(),
+    out = new Float32Array(mesh.index.length * 2);
+  mesh.index.forEach((v, k) => {
+    const uv = known.get(v) ?? lays.get(root(v))?.(mesh.x[v], mesh.y[v]) ?? [0, 0];
+    known.set(v, uv);
+    out.set(uv, k * 2);
   });
+  return out;
 };
