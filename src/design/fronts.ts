@@ -1,9 +1,9 @@
+import { dreamAt } from "../neon/tsl";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
   abs,
   attribute,
-  clamp,
   float,
   fwidth,
   max,
@@ -12,6 +12,7 @@ import {
   positionGeometry,
   normalGeometry,
   reference,
+  uniform,
   referenceAttribute,
   sin,
   smoothstep,
@@ -30,7 +31,6 @@ import type { Roof } from "./roofplan";
 import { sills } from "./sills.ts";
 import { styles } from "./styles";
 import { Surface } from "../draw/blocks/surface.ts";
-import { blend } from "../draw/wave";
 
 uni.uStyles.value = styles.length;
 styles.forEach((s, k) => {
@@ -110,16 +110,10 @@ const ofSlot = <T extends F | V3>(slot: F, values: readonly T[]): T => {
   for (let k = values.length - 2; k >= 0; k -= 1) out = step(slot.sub(k).abs(), 0.5).select(values[k], out) as T;
   return out;
 };
-const dreamAt = (p: V2): F => {
-  const wave = reference("value", "vec4", uni.uWave) as unknown as V4,
-    w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
-    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
-  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
-};
 const doorway = (p: V3, place: V2): F => {
   let hit = float(0) as F;
   for (const door of uni.uDoors.value) {
-    const row = reference("value", "vec4", door) as unknown as V4,
+    const row = uniform(door) as unknown as V4,
       near = place.sub(vec2(row.x, row.y)).length(),
       close = step(near, row.w.add(2)).mul(step(p.z, row.z.add(2.4))) as F;
     hit = max(hit, close) as F;
