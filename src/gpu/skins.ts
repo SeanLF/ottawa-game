@@ -28,11 +28,12 @@ import {
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
 import { family } from "../contracts/material-looks.ts";
+import type { Lies } from "../contracts/surfaces.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { named } from "../draw/blocks/named.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { slabbed } from "./slabs.ts";
-import { type Lies, lying, type World } from "./weather.ts";
+import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { pitched } from "./pitch.ts";
 import { knownOf } from "./known.ts";
@@ -401,7 +402,6 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       colour: colour.mul(mix(0.5, 1, form.r)),
       rough: form.g.add(rough).clamp(0.28, 1),
       high: form.b,
-      open: true,
       normal: way as unknown as V3,
     });
   m.colorNode = top.colour;

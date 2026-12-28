@@ -70,7 +70,6 @@ export const laneSkin = (world: World): Stuff => {
       colour: earth as unknown as V3,
       rough: float(0.85) as unknown as F,
       high: texture(tar.s, at).b as unknown as F,
-      open: true,
       normal: normalMap(texture(tar.n, at), vec2(1)) as unknown as V3,
     }),
     m = new Stuff();

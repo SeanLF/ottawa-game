@@ -51,7 +51,7 @@ export const sheet = (ox: number, oy: number) => {
     n: Point,
     walls: Point[],
     look: Look,
-    tone: number[] | undefined,
+    tone?: number[],
     round: Point[] | undefined = undefined,
   ) => {
     const h = heap[kind],

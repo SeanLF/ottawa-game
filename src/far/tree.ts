@@ -228,7 +228,6 @@ const treeParts =
     return {
       look: "cloth",
       pixel: paint.pixel,
-      rough: float(0.9),
       hole: paint.mask.mul(holeOf(gone)) as F,
       shape: () => ({
         at: hidden.select(vec3(0, -900, 0), local) as V3,

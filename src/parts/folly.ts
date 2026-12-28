@@ -1,22 +1,27 @@
-// @ts-nocheck
 import { diceWide } from "../core/chance.ts";
-import { frameOf, pen } from "./classic.ts";
+import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
 import { standing } from "./standing.ts";
-export const PLACE = [1844.35, 773.63] as const;
+interface Shape {
+  a: Point;
+  b: Point;
+  tops: Point[];
+  holes?: [number, number][];
+}
+export const PLACE: [number, number] = [1844.35, 773.63];
 const FRAME = frameOf(0, PLACE),
-  rect = (a, b, c, d) => [
+  rect = (a: number, b: number, c: number, d: number): Point[] => [
     [a, b],
     [c, b],
     [c, d],
     [a, d],
   ];
-const curve = (length, height, steps = 32) =>
+const curve = (length: number, height: (t: number) => number, steps = 32): Point[] =>
   Array.from({ length: steps + 1 }, (_, k) => [(length * k) / steps, height(k / steps)]);
-const FRONT = [
+const FRONT: Shape[] = [
   { a: [-6, -5], b: [2, -5], tops: curve(8, (t) => 1.1 + 1.5 * (1 - t) ** 5 + 1.7 * t ** 6), holes: [[6.55, 7.25]] },
   { a: [3.5, -5], b: [7, -5], tops: curve(3.5, (t) => 0.55 + 2.45 * (1 - t) ** 2.4), holes: [[0.65, 1.35]] },
 ];
-const SIDES = [
+const SIDES: Shape[] = [
   { a: [-6, -5], b: [-6, 3.5], tops: curve(8.5, (t) => 0.55 + 0.25 * (1 - t) ** 2) },
   {
     a: [-6, 3.5],
@@ -27,12 +32,12 @@ const SIDES = [
     ],
   },
 ];
-const SLABS = [
+const SLABS: Shape[] = [
   { a: [-4, 0], b: [-1, 0], tops: curve(3, (t) => 2.65 - 1.9 * t ** 0.65) },
   { a: [-4, 0], b: [-4, 2.5], tops: curve(2.5, (t) => 2.65 - 0.55 * Math.sin(t * Math.PI)) },
   { a: [-0.5, 1], b: [1, 1], tops: curve(1.5, (t) => 0.5 + 1.2 * t * t) },
 ];
-const POSTS = [
+const POSTS: number[][] = [
   [-0.2, -1, 3.45, 0.29],
   [2, -1, 3.45, 0.29],
   [-3, 3, 2.25, 0.23],
@@ -44,7 +49,7 @@ const POSTS = [
   [3, 2, 1.6, 0.26],
   [4.5, 3, 2.3, 0.23],
 ];
-const footprint = ({ a, b }, half = 0.31) => {
+const footprint = ({ a, b }: { a: Point; b: Point }, half = 0.31): Point[] => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n = [((b[1] - a[1]) / l) * half, ((a[0] - b[0]) / l) * half];
   return [
@@ -65,11 +70,11 @@ WALLS.push(
   ),
   footprint({ a: [-3, -2.7], b: [-1.3, -2.7] }, 0.4),
 );
-export const folly = (s, x, y, detail) => {
+export const folly = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, FRAME),
     pale = [0.58, 0.58, 0.53],
     mortar = [0.32, 0.33, 0.29];
-  const bar = (a, b, w, h = w, tone = pale, look = "concrete") =>
+  const bar = (a: Point, b: Point, w: number, h = w, tone = pale, look = "concrete") =>
     s.bar(FRAME.place(a), FRAME.place(b), w, look, [0, 0, 1], h, tone);
   const sand = Array.from({ length: 40 }, (_, k) => {
     const t = (k * Math.PI) / 20;
@@ -81,10 +86,10 @@ export const folly = (s, x, y, detail) => {
   d.lid(sand, 0.025, "floor", [0.59, 0.53, 0.41]);
   sand.forEach((p, k) => {
     const q = sand[(k + 1) % sand.length],
-      out = (v) => [0.5 + (v[0] - 0.5) * 1.035, -0.4 + (v[1] + 0.4) * 1.035, 0];
+      out = (v: Point): Point => [0.5 + (v[0] - 0.5) * 1.035, -0.4 + (v[1] + 0.4) * 1.035, 0];
     d.face([[...p, 0.025], [...q, 0.025], out(q), out(p)], [0, 0, 1], "floor", [0.49, 0.48, 0.35]);
   });
-  const high = (tops, u) => {
+  const high = (tops: Point[], u: number): number => {
     const k = Math.max(
       1,
       tops.findIndex((p) => p[0] >= u),
@@ -98,7 +103,7 @@ export const folly = (s, x, y, detail) => {
       l = Math.hypot(b[0] - a[0], b[1] - a[1]),
       way = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
       n = [way[1], -way[0]],
-      at = (u, z) => [a[0] + way[0] * u, a[1] + way[1] * u, z];
+      at = (u: number, z: number): Point => [a[0] + way[0] * u, a[1] + way[1] * u, z];
     const cuts = [0, ...holes.flat(), l];
     for (let k = 1; k < cuts.length; k++) {
       const u = cuts[k - 1],
@@ -143,7 +148,7 @@ export const folly = (s, x, y, detail) => {
                 [u + 0.008, head - chip],
                 [u + 0.008, low + chip],
               ];
-              const point = ([v, h], depth) => [
+              const point = ([v, h]: Point, depth: number): Point => [
                 a[0] + way[0] * v + n[0] * side * depth,
                 a[1] + way[1] * v + n[1] * side * depth,
                 h,

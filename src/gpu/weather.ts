@@ -4,7 +4,7 @@ import type { Node } from "three/webgpu";
 import { bumpMap, float, mix, normalWorldGeometry, positionWorld, sin, smoothstep, step, vec2, vec3 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { cleared } from "../winter/cleared.ts";
-import lies from "./lies.json" with { type: "json" };
+import { lieOf, type Lies } from "../contracts/surfaces.ts";
 import { spots } from "./sets.ts";
 
 type F = Node<"float">;
@@ -28,9 +28,7 @@ interface Under extends Seen {
   as: Lies;
   share?: F;
   high?: F;
-  open?: boolean;
 }
-export type Lies = keyof typeof lies;
 const WHITE = vec3(0.8, 0.835, 0.88),
   NONE = float(0) as unknown as F,
   RING = 0.42;
@@ -46,7 +44,7 @@ const ringsOn = (wide: number, late: number): F => {
     .mul(smoothstep(0, 0.09, off.abs()).oneMinus())
     .mul(age.oneMinus()) as unknown as F;
 };
-const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F): Seen => {
+const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F, open: boolean): Seen => {
   const { colour, rough, normal } = on;
   if (!wet) return on;
   const at = positionWorld.xz,
@@ -66,7 +64,7 @@ const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F): Seen =>
     much = wet.mul(snow.oneMinus()),
     flat = smoothstep(0.55, 0.95, up),
     still = pool.mul(much) as unknown as F,
-    waves = on.open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(level) as unknown as F) : NONE;
+    waves = open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(level) as unknown as F) : NONE;
   return {
     colour: colour.mul(much.mul(flat.mul(0.3).add(pool.mul(0.25)).add(0.18)).oneMinus()),
     rough: mix(rough, mix(rough.mul(0.5), float(0.12), pool), much.mul(flat.mul(0.75).add(0.25))) as unknown as F,
@@ -113,16 +111,16 @@ const frozen = ({ noise, ice, snow }: World, on: Seen, up: F): Seen => {
     normal: mix(on.normal, glass, lies.mul(flat).mul(0.8)).normalize() as unknown as V3,
   };
 };
-const covered = (world: World, on: Under, share: F): Seen => {
+const covered = (world: World, on: Under, share: F, open: boolean): Seen => {
   const up = normalWorldGeometry.y as unknown as F,
-    wet = rained(world, on, world.snow ?? NONE, up);
+    wet = rained(world, on, world.snow ?? NONE, up, open);
   return frozen(world, snowed(world, share, on.high ?? (float(0.5) as unknown as F), wet, up), up);
 };
 export const lying = (world: World, on: Under): Seen => {
-  const { snow, swept } = lies[on.as],
+  const { snow, swept, rain: open } = lieOf(on.as),
     { bare, fresh } = swept ? cleared() : { bare: NONE, fresh: NONE },
     share = (on.share ?? float(snow)).mul(bare.oneMinus()) as unknown as F,
-    top = covered(world, on, share);
+    top = covered(world, on, share, open);
   if (!swept) return top;
   const slush = fresh.mul(world.snow ?? 0);
   return {

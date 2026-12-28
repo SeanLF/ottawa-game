@@ -341,7 +341,6 @@ export const crowdOf = (map: THREE.Texture, fine: boolean, close: boolean, name:
       return {
         look: "cloth",
         pixel: paintOf(map, fine, close, seen),
-        rough: float(0.86),
         shape: () => poseOf(seat, fine, wave),
       };
     },
