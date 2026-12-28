@@ -2,6 +2,7 @@ import { waiters } from "./waiters.ts";
 import * as THREE from "three";
 import { carried } from "./carried.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
+import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -79,16 +80,6 @@ import { crew, throng, tick } from "../day";
 import { thronged } from "../events/mass/areas";
 import { flow, layers, world as town } from "../core/world";
 
-interface Way {
-  kind: number;
-  ends: [number, number];
-  at: Float32Array;
-  far: Float32Array;
-  long: number;
-  crowd: number;
-  now?: number;
-  open?: boolean;
-}
 export interface Person {
   drawn?: string;
   kind: number;
@@ -207,7 +198,6 @@ interface World extends Shore {
 const LEAN = new THREE.Euler(-0.16, 0, 0.06),
   LONG = 0.65,
   REACH = 150,
-  GRID = 64,
   KERB = 2.2,
   BOLT = 5,
   EACH = 4,
@@ -276,25 +266,6 @@ export const folk = async (
       crowd: Math.min(7, 0.25 + busy * 0.16) * dense,
     });
   }
-  const spot = (
-    w: Way,
-    s: number,
-    to: [x: number, y: number, dx: number, dy: number] = [0, 0, 0, 0],
-  ): [x: number, y: number, dx: number, dy: number] => {
-    let k = 1;
-    while (k < w.far.length - 1 && w.far[k] < s) k += 1;
-    const ax = w.at[k * 2 - 2],
-      ay = w.at[k * 2 - 1],
-      l = w.far[k] - w.far[k - 1] || 1,
-      dx = (w.at[k * 2] - ax) / l,
-      dy = (w.at[k * 2 + 1] - ay) / l,
-      t = Math.max(0, Math.min(l, s - w.far[k - 1]));
-    to[0] = ax + dx * t;
-    to[1] = ay + dy * t;
-    to[2] = dx;
-    to[3] = dy;
-    return to;
-  };
   const high = grades(world, ways, meets, (k, s) => spot(ways[k], s));
   const clear = (w: Way) => {
     if (w.kind === 3 && !me.dream) return false;
@@ -481,10 +452,6 @@ export const folk = async (
   let most = 1,
     total = 0,
     looked = [1e9, 1e9];
-  const middle = (w: Way): [x: number, y: number] => {
-    const k = Math.floor(w.at.length / 4) * 2;
-    return [w.at[k], w.at[k + 1]];
-  };
   const busy = (w: Way): number => {
     if (roofed) return flow("people");
     const [x, y] = middle(w);
@@ -672,28 +639,6 @@ export const folk = async (
       if (door) guests.add(one);
     }
   };
-  const wayBy = (x: number, y: number): [way: number, s: number] | null => {
-    let best: [number, number] | null = null,
-      most = 12;
-    for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) {
-      const w = ways[k];
-      if (w.kind === 2) continue;
-      for (let n = 1; n < w.far.length; n += 1) {
-        const ax = w.at[n * 2 - 2],
-          ay = w.at[n * 2 - 1],
-          l = w.far[n] - w.far[n - 1] || 1,
-          ux = (w.at[n * 2] - ax) / l,
-          uy = (w.at[n * 2 + 1] - ay) / l,
-          t = Math.max(0, Math.min(l, (x - ax) * ux + (y - ay) * uy)),
-          d = Math.hypot(ax + ux * t - x, ay + uy * t - y);
-        if (d < most) {
-          most = d;
-          best = [k, w.far[n - 1] + t];
-        }
-      }
-    }
-    return best;
-  };
   const guests = new WeakSet<Person>();
   const standing = (far: number): number =>
     people.reduce((n, p) => n + (guests.has(p) && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) /
@@ -726,7 +671,7 @@ export const folk = async (
           return far > (close ? 5 : dx * Math.cos(me.look) + dy * Math.sin(me.look) < 0 ? 25 : 60);
         });
     if (door) {
-      const by = wayBy(door.x, door.y),
+      const by = wayBy(ways, near, door.x, door.y),
         z = world.height(door.x, door.y);
       if (
         by &&
