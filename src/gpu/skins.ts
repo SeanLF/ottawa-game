@@ -251,9 +251,9 @@ export const partSkin = (world: World, side: THREE.Side = THREE.DoubleSide): THR
     sources: Record<Finish, Stuff> = {
       paint: painted(world, tone, 0.72),
       metal,
-      boards: coat(world, { set: "boards", wide: 1.57, from: [1.15, 1.15], bump: 0.9, gloss: 0.15 }, tone),
-      ashlar: coat(world, { set: "ashlar", wide: 2.05, from: [2.5, 2.5], bump: 1.2 }, tone),
-      brick: coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1 }, tone),
+      boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone),
+      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone),
+      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1 }, tone),
     };
   masks.set("paint", float(1).sub(others).clamp(0, 1) as unknown as F);
   metal.metalnessNode = float(0.45);
