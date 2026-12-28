@@ -1,12 +1,13 @@
-// @ts-nocheck
 import { existsSync, writeFileSync } from "node:fs";
+import type { Quaternion, Vector3 } from "three";
 import { onto } from "../games/zombies/onto.ts";
 import { library } from "../games/zombies/recorded.ts";
 import { bodyOf, half, keptOf } from "../people/body.ts";
+import type { Pose } from "../people/pose.ts";
 import { bake } from "../people/bakes.ts";
 import { MINE } from "../people/mine.ts";
-import { MADE, poser, REPLIES } from "./poses.ts";
-import { rows as table } from "./rows.ts";
+import { MADE, type Made, poser, REPLIES } from "./poses.ts";
+import { type Move, type Row, rows as table } from "./rows.ts";
 
 const [folk, from, out] = process.argv.slice(2),
   NAME = "me-emotes-1",
@@ -16,8 +17,8 @@ for (const file of [`${NAME}.json`, `${NAME}.bones`])
   if (existsSync(`${out}/${file}`))
     throw new Error(`${file} is there already and the page may read it: choose a new name here and in index.ts`);
 const body = bodyOf(MINE.person),
-  of = (name) => body.names.indexOf(name),
-  rest = (name) => body.rest[of(name)],
+  of = (name: string): number => body.names.indexOf(name),
+  rest = (name: string): Vector3 => body.rest[of(name)],
   kept = keptOf(body.names).map((n) => of(n)),
   names = kept.map((b) => body.names[b]),
   above = kept.map((b) => {
@@ -28,10 +29,10 @@ const body = bodyOf(MINE.person),
 const read = library(from),
   put = onto(body),
   { pose, way } = poser(body),
-  rows = [],
-  acts = {},
-  round = (list) => list.map((q) => +q.toFixed(4));
-const add = (name, list) => {
+  rows: { turns: Quaternion[]; hips: Vector3 }[] = [],
+  acts: Record<string, [number, number]> = {},
+  round = (list: number[]): number[] => list.map((q) => +q.toFixed(4));
+const add = (name: string, list: Pick<Pose, "at" | "turn">[]): void => {
   acts[name] = [rows.length, list.length];
   rows.push(
     ...list.map(({ at, turn }) => ({
@@ -40,12 +41,13 @@ const add = (name, list) => {
     })),
   );
 };
-for (const [id, { take }] of Object.entries(table)) {
+for (const [id, { take }] of Object.entries(table) as [Move, Row][]) {
   if (!take) {
+    const made = id as Made;
     for (const own of OWN.includes(id) ? [false, true] : [false])
       add(
         own ? `${id}-own` : id,
-        Array.from({ length: MADE[id] }, (_, k) => pose(id, k, own)),
+        Array.from({ length: MADE[made] }, (_, k) => pose(made, k, own)),
       );
     continue;
   }
@@ -99,5 +101,5 @@ writeFileSync(
     thumbs: thumbs.map((p) => round(p.toArray())),
   }),
 );
-console.log(rows.length, "rows,", cells.length * 2, "bytes, the cartwheel goes", way.at(-1).toFixed(2), "m");
+console.log(rows.length, "rows,", cells.length * 2, "bytes, the cartwheel goes", (way.at(-1) ?? 0).toFixed(2), "m");
 bake("manners-1", REPLIES, (one) => ({ pose: poser(one).reply }), folk, out);
