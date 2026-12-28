@@ -8,8 +8,8 @@ const lie = z.strictObject({
   rain: z.boolean(),
 });
 export type Lie = z.infer<typeof lie>;
-const lies = z.record(z.string(), lie).parse(rawLies);
-export type Lies = keyof typeof lies;
+const lies: Record<keyof typeof rawLies, Lie> = z.record(z.string(), lie).parse(rawLies);
+export type Lies = keyof typeof rawLies;
 export const lieOf = (name: Lies): Lie => lies[name];
 
 const lieNames = Object.keys(lies) as [Lies, ...Lies[]],
@@ -30,7 +30,7 @@ export const surface = z
       ctx.addIssue({ code: "custom", path: ["metal"], message: "metal is 0 or 1 unless why says why" });
   });
 export type Row = z.infer<typeof surface>;
-const surfaces = z.record(z.string(), surface).parse(rawSurfaces);
-export type Look = keyof typeof surfaces;
+const surfaces: Record<keyof typeof rawSurfaces, Row> = z.record(z.string(), surface).parse(rawSurfaces);
+export type Look = keyof typeof rawSurfaces;
 export const rowOf = (look: Look): Row => surfaces[look];
 export const surfaced = (row: Row): row is Row & { snow: Lies } => row.snow !== "none";

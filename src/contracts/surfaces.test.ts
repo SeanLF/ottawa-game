@@ -41,14 +41,14 @@ test("every surface row is used and every look exists", () => {
 });
 test("every lie row is used, and a plough takes the snow off what people drive and walk on", () => {
   const files = globSync("src/**/*.{ts,tsx}", { exclude: ["src/**/*.test.ts"] }),
-    used = files
-      .map((file) => readFileSync(file, "utf8"))
-      .filter((text) => /weather\.ts|contracts\/surfaces\.ts/.test(text)),
-    named = new Set([
-      ...used.flatMap((text) => [...text.matchAll(/\blieOf\(["']([\w-]+)["']\)/g)].map(([, name]) => name)),
-      ...Object.values(table).flatMap((row) => (row.snow === "none" ? [] : [row.snow])),
-      ...Object.keys(lies).filter((name) => used.some((text) => text.includes(`"${name}"`))),
-    ]);
+    named = new Set(Object.values(table).flatMap((row) => (row.snow === "none" ? [] : [row.snow])));
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    for (const [, name] of text.matchAll(/\blieOf\(\s*["']([\w-]+)["']\s*\)/g)) named.add(name);
+    if (!/weather\.ts|contracts\/surfaces\.ts/.test(text)) continue;
+    for (const [, expr] of text.matchAll(/\bas:\s*([^,\n}]+)/g))
+      for (const [, name] of expr.matchAll(/["']([\w-]+)["']/g)) named.add(name);
+  }
   assert.deepEqual(
     Object.keys(lies).filter((name) => !named.has(name)),
     [],

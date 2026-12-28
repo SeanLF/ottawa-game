@@ -29,7 +29,6 @@ interface Under extends Seen {
   share?: F;
   high?: F;
 }
-export type { Lies };
 const WHITE = vec3(0.8, 0.835, 0.88),
   NONE = float(0) as unknown as F,
   RING = 0.42;
