@@ -1,5 +1,6 @@
 import { waiters } from "./waiters.ts";
 import * as THREE from "three";
+import { carried } from "./carried.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -34,7 +35,7 @@ import { thinks } from "./thinks.ts";
 import { edgeOf, type Nook, type Sort } from "./nooks.ts";
 import { attired, passes, table as attire } from "./attire.ts";
 import { suits } from "./suits.ts";
-import { HELD_AT, heeds, isBedded, isHeld, isLow, upright } from "./unhoused.ts";
+import { HELD_AT, heeds, isHeld, isLow, upright } from "./unhoused.ts";
 import { bumps, canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, walks as paces } from "./gait.ts";
 import { type Gait as Hooves, gait as treads } from "../rides/gaits.ts";
 import { orca } from "./orca.ts";
@@ -49,7 +50,6 @@ import {
   dated,
   doing,
   freeOf,
-  HELD,
   kindFor,
   DOORED,
   LEARNT,
@@ -951,28 +951,7 @@ export const folk = async (
       );
   };
   const carry = (p: Person, { shown, rolled, does, told }: Part) => {
-    const thing =
-      told?.act === "films" || (!told && shown === "films")
-        ? "phone"
-        : shown.startsWith("asks")
-          ? "mic"
-          : shown.startsWith("umbrella")
-            ? HELD.includes(does.carry)
-              ? does.carry
-              : "umbrella"
-            : shown === "bag" || shown === "pram"
-              ? shown
-              : isBedded(shown)
-                ? "bedroll"
-                : shown === "smokes"
-                  ? "cigarette"
-                  : shown.startsWith("carts")
-                    ? "cart"
-                    : shown.startsWith("rolls")
-                      ? "walker"
-                      : shown.startsWith("cane")
-                        ? "cane"
-                        : "";
+    const thing = carried({ shown, carry: does.carry, told });
     if (!goods || !thing || Math.hypot(p.x - me.x, p.y - me.y) > 90) return;
     if (thing === "bedroll") {
       beds(p, shown);
