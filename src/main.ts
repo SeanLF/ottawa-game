@@ -90,6 +90,7 @@ import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
+import { flightLamp } from "./traffic/flight-lamp.ts";
 import { headlights, lampFault, lampOf, shineOf, type Lamped } from "./traffic/headlights.ts";
 import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
@@ -143,6 +144,7 @@ import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
+import { nextHour } from "./sky/hours.ts";
 import { clockwork } from "./sky/skies";
 import { rainfall, snowfall } from "./winter/snowfall";
 import { storm } from "./sky/storm.ts";
@@ -187,6 +189,7 @@ import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
 import { marks as onWater } from "./water/marks.ts";
 import { driverOf } from "./taking/drivers.ts";
+import { openWater as openWaterAt } from "./water/open.ts";
 import { pondAt } from "./water/skateway";
 import { events } from "./events";
 import { parade } from "./parade";
@@ -610,11 +613,8 @@ const painted = late(
     .then(() => murals(scene, blocks, land.height)),
 );
 const ripples = onWater(scene);
-const openWater = (x: number, y: number): number | null => {
-  if (uni.uSeason.value.x >= 0.5) return null;
-  const at = land.wet(x, y);
-  return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null;
-};
+const openWater = (x: number, y: number): number | null =>
+  openWaterAt(uni.uSeason.value.x, land.wet(x, y), levelAt(floor, x, y));
 const canal = late(
   "canal",
   started().then(() =>
@@ -1200,33 +1200,6 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const heads = headlights(scene);
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
-const flightLamp = (p: ReturnType<typeof walker.pose>): Lamped | null => {
-  if (p.fly === "balloon") {
-    return {
-      x: p.x,
-      y: p.y,
-      z: p.z,
-      dx: Math.cos(p.face),
-      dy: Math.sin(p.face),
-      front: 0,
-      lamp: "balloon",
-      shine: sky.heat,
-      above: Math.max(0, p.z - p.under(p.x, p.y)),
-    };
-  }
-  const kind = jet.now ? AIRCRAFT[jet.now.kind] : p.fly === "plane" ? AIRCRAFT[2] : null;
-  if (!kind) return null;
-  return {
-    x: p.x,
-    y: p.y,
-    z: p.z,
-    dx: Math.cos(p.face),
-    dy: Math.sin(p.face),
-    front: kind.long,
-    lamp: kind.craft === "rotor" ? "helicopters" : "planes",
-    above: Math.max(0, p.z - p.under(p.x, p.y)),
-  };
-};
 const boatLamps = (): Lamped[] => (canal.now?.lamps() ?? []).map((b) => ({ ...b, lamp: "boats", above: 0 }));
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
@@ -1270,11 +1243,9 @@ const wave = (dt: number, clock: number, now: number): void => {
   if (!me.dream && w.w === 1) w.z = 0;
 };
 
-const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
 const later = (by: 1 | -1) => {
-  const { hour } = world.get(),
-    at = by > 0 ? HOURS.findIndex((h) => h > hour + 0.01) : HOURS.findLastIndex((h) => h < hour - 0.01);
-  world.set({ hour: HOURS[at < 0 ? (by > 0 ? 0 : HOURS.length - 1) : at] });
+  const { hour } = world.get();
+  world.set({ hour: nextHour(hour, by) });
 };
 input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
@@ -2446,7 +2417,7 @@ beat.start((now) => {
       screened(!ride && within(beds(x, y), x, y));
       const lamp = ride && lampOf(ride, engined(ride)),
         his =
-          flightLamp(pose) ??
+          flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
           (lamp && ride
             ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp, above: 0 }
             : null);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BOARD, MOSSY, OAK, SOIL } from "./kinds.ts";
+import { openWater } from "./open.ts";
 import { raise } from "./shore.ts";
 import { DREAM, heap, type Heap, type Node } from "./sweep.ts";
 
@@ -38,4 +39,12 @@ test("nothing fences the water: above knee height the edge stays open for nine t
       }
       assert.ok(shut.size / (LONG * 10) < 0.1, `${kind} at ${drop}: ${shut.size / (LONG * 10)}`);
     }
+});
+
+test("water is open to the boat only in the cold half of the year and when it is not burrowed under", () => {
+  assert.equal(openWater(0, 12, 11.5), 12);
+  assert.equal(openWater(0, 12, null), 12);
+  assert.equal(openWater(0, 12, 13), null);
+  assert.equal(openWater(0, null, 11), null);
+  assert.equal(openWater(0.5, 12, 11.5), null);
 });
