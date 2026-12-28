@@ -1,5 +1,6 @@
 import { backed } from "./print.ts";
 import { modelOf } from "../packed/binary.ts";
+import { finished } from "./finish.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -66,7 +67,10 @@ const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeome
     const a = from.getAttribute(name),
       own = new Float32Array(a.count * size);
     for (let k = 0; k < a.count; k += 1) for (let q = 0; q < size; q += 1) own[k * size + q] = a.getComponent(k, q);
-    g.setAttribute(name === "color" ? "dye" : name, new THREE.BufferAttribute(own, size));
+    g.setAttribute(
+      name === "color" ? "dye" : name,
+      new THREE.BufferAttribute(name === "color" ? finished(own) : own, size),
+    );
   }
   g.setIndex(from.index);
   return g.applyMatrix4(at);

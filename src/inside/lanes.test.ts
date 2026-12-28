@@ -168,3 +168,9 @@ test("the fixed panes beside a sliding door slope towards the opening, so somebo
     assert.ok(rise / along > 0.4 && rise / along < 1, `${rise} over ${along}`);
   }
 });
+test("a door without fixed panes gets no stops further out than its front", () => {
+  const d = door({ half: 0.9, open: 0.9 }),
+    { outer } = lanes(plan([d], [story(0, 64)]));
+  for (let k = 0; k < outer.length; k += 8)
+    for (const at of [k, k + 2]) assert.ok(outOf(d, outer[at], outer[at + 1]) < sizes.front + 0.01);
+});
