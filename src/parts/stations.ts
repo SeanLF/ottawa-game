@@ -1,6 +1,7 @@
-// @ts-nocheck
 import { penOf } from "./bands.ts";
+import type { Point } from "./classic.ts";
 import { letters } from "./extras.ts";
+import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
 
 const BOARD = [0.022, 0.028, 0.042],
@@ -8,7 +9,22 @@ const BOARD = [0.022, 0.028, 0.042],
   RED = [0.6, 0.012, 0.022],
   WHITE = [0.8, 0.8, 0.78],
   STEEL = [0.3, 0.31, 0.32];
-const DOORS = [
+interface StationRow {
+  node: number;
+  name: string;
+  file: string;
+  a: Point;
+  b: Point;
+  along: number;
+  wide: number;
+  leaves: number;
+  z: number;
+  high: number;
+  own?: number;
+  ring?: Point[];
+  low?: boolean;
+}
+const DOORS: StationRow[] = [
   {
     node: 6761628251,
     name: "Rideau",
@@ -138,7 +154,7 @@ const DOORS = [
     high: 16.3,
   },
 ];
-const frame = ({ a, b, along, z }) => {
+const frame = ({ a, b, along, z }: { a: Point; b: Point; along: number; z: number }) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     w = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
     n = [w[1], -w[0]],
@@ -146,14 +162,24 @@ const frame = ({ a, b, along, z }) => {
   return {
     w: [...w, 0],
     n: [...n, 0],
-    p: (u, e, h) => [m[0] + w[0] * u + n[0] * e, m[1] + w[1] * u + n[1] * e, z + h],
+    p: (u: number, e: number, h: number): Point => [m[0] + w[0] * u + n[0] * e, m[1] + w[1] * u + n[1] * e, z + h],
     face: (Math.atan2(n[1], n[0]) * 180) / Math.PI,
   };
 };
-const ring = (s, mid, across, out, [r0, r1], thick, tone, detail, both) => {
+const ring = (
+  s: ReturnType<typeof sheet>,
+  mid: Point,
+  across: Point,
+  out: Point,
+  [r0, r1]: number[],
+  thick: number,
+  tone: number[] | undefined,
+  detail: boolean,
+  both: boolean,
+) => {
   const d = penOf(s),
     n = detail ? 28 : 10,
-    at = (t, r, e) =>
+    at = (t: number, r: number, e: number): Point =>
       [0, 1, 2].map((k) => mid[k] + across[k] * Math.cos(t) * r + (k === 2 ? Math.sin(t) * r : 0) + out[k] * e),
     none = Array.from({ length: 4 }, () => [0, 0, 1e6, 0]);
   for (let k = 0; k < n; k += 1) {
@@ -191,13 +217,22 @@ const ring = (s, mid, across, out, [r0, r1], thick, tone, detail, both) => {
     }
   }
 };
-const station = (row) => (s, _x, _y, detail) => {
+const station = (row: StationRow) => (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
   const { w, n, p, face } = frame(row),
     d = penOf(s),
     H = row.wide / 2,
     OUT = 0.42,
     TOP = 2.62,
-    box = (u0, u1, e0, e1, z0, z1, look, tone) =>
+    box = (
+      u0: number,
+      u1: number,
+      e0: number,
+      e1: number,
+      z0: number,
+      z1: number,
+      look: string | number,
+      tone: number[] | undefined,
+    ) =>
       s.bar(
         p((u0 + u1) / 2, e0, (z0 + z1) / 2),
         p((u0 + u1) / 2, e1, (z0 + z1) / 2),
@@ -207,7 +242,7 @@ const station = (row) => (s, _x, _y, detail) => {
         z1 - z0,
         tone,
       );
-  const sheet = (u0, u1, e, z0, z1, look, tone) => {
+  const sheet = (u0: number, u1: number, e: number, z0: number, z1: number, look: string | number, tone?: number[]) => {
     const l = u1 - u0,
       h = z1 - z0;
     d.face([p(u0, e, z0), p(u1, e, z0), p(u1, e, z1), p(u0, e, z1)], n, look, tone, [
@@ -219,12 +254,13 @@ const station = (row) => (s, _x, _y, detail) => {
   };
   if (row.ring) {
     const high = row.high,
-      low = row.z;
-    row.ring.forEach((a, k) => {
-      const b = row.ring[(k + 1) % 4],
+      low = row.z,
+      rim = row.ring;
+    rim.forEach((a, k) => {
+      const b = rim[(k + 1) % 4],
         l = Math.hypot(b[0] - a[0], b[1] - a[1]),
         m = [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0],
-        part = (z0, z1, look, tone, off = 0) =>
+        part = (z0: number, z1: number, look: string | number, tone?: number[], off = 0) =>
           d.face(
             [
               [a[0] + m[0] * off, a[1] + m[1] * off, low + z0],
@@ -256,7 +292,7 @@ const station = (row) => (s, _x, _y, detail) => {
       }
     });
     d.face(
-      row.ring.map((q) => [...q, low + high]),
+      rim.map((q) => [...q, low + high]),
       [0, 0, 1],
       "flat",
       [0.32, 0.32, 0.31],
@@ -346,7 +382,7 @@ export const STATIONS = DOORS.map((row) => {
   const { p } = frame(row),
     [x, y] = p(0, 0.6, 0),
     H = row.wide / 2,
-    flat = (q) => q.slice(0, 2).map((v) => +v.toFixed(2)),
+    flat = (q: Point) => q.slice(0, 2).map((v) => +v.toFixed(2)),
     front = [-1, 0, 1].map((k) => [...flat(p(k * H * 0.7, 1.6, 0)), 2]);
   return {
     name: `${row.name} station`,
