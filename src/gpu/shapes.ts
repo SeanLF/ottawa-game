@@ -169,10 +169,16 @@ export const shrub = (): V3 =>
       )
       .add(step(0.5, when).mul(step(when, 1.5)))
       .add(step(spot.w.mul(9).add(70), far));
-    const cs = kind.y.cos(),
-      sn = kind.y.sin(),
+    const way = kind.y.mod(256).mul(Math.PI / 128),
+      cs = way.cos(),
+      sn = way.sin(),
       deep = kind.z.sub(code).mul(8),
-      p = positionGeometry
+      { x, y, z } = positionGeometry,
+      whorl = mix(float(1.3), float(0.72), y.mul(4.6).fract()),
+      taper = mix(float(1), mix(float(1.25), float(0.3), y), is(3)).mul(
+        mix(float(1), mix(float(1.25), float(0.08), y).mul(whorl), is(15)),
+      ),
+      p = vec3(x.mul(taper), y, z.mul(taper))
         .mul(vec3(kind.x, spot.w, deep))
         .mul(mix(float(1), float(0.62), core.mul(is(5).add(is(6)).oneMinus())));
     return {

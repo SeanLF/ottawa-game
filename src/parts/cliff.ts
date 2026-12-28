@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { against, body, clear, draped, facing, level, range, showcase, shrub, smooth, upright } from "./shell.ts";
+import { against, body, clear, draped, facing, level, range, showcase, smooth, upright } from "./shell.ts";
 
 export const YARD = 46,
   PARK = 66.95;
@@ -268,6 +268,7 @@ const BENCH = range(13).map((k) => {
   return west(10 + Math.sin(t) * 13, -21 + Math.cos(t) * 13);
 });
 
+export const BED_RINGS = [...BEDS, ...ROOF_BEDS];
 export const CLIFF_DECKS = [
   {
     rings: [TOP.map(([x, y]) => [x, y, 0, 0])],
@@ -401,23 +402,8 @@ export const cliff = (s, _x, _y, fine) => {
     "ashlar",
     RAW,
   );
-  for (const [n, ring] of [...BEDS, ...ROOF_BEDS].entries()) {
+  for (const [n, ring] of BED_RINGS.entries())
     body(s, ring, PARK, PARK + 0.5, n % 3 ? "boards" : "court", n % 3 ? RUST : PAVE, { top: ["grass", undefined] });
-    const [a, b, c, d] = ring,
-      many = fine ? 13 : 5;
-    for (const k of range(many)) {
-      const t = (k + 0.5) / many,
-        q = 0.5 + 0.26 * Math.sin(k * 2.4 + n),
-        mix = (p, o, f) => p.map((v, i) => v + (o[i] - v) * f);
-      shrub(
-        s,
-        [...mix(mix(a, b, t), mix(d, c, t), q), PARK + 0.45],
-        0.34 + 0.24 * Math.abs(Math.sin(k * 5 + n)),
-        n * 9 + k,
-        fine,
-      );
-    }
-  }
   for (const k of range(BENCH.length - 1))
     s.bar([...BENCH[k], PARK + 0.24], [...BENCH[k + 1], PARK + 0.24], 0.7, "boards", [0, 0, 1], 0.46, SEAT);
   for (const [k, ring] of CHIMNEYS.entries()) {

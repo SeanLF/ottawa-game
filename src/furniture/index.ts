@@ -18,6 +18,7 @@ import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
 import { absent, bared, drawnIn, inTheWay, nearestOf, spanOf, type Taken, takenOut, type Thing, WAY } from "./down";
 import { benched } from "./seats";
 import { type Group, stage } from "./stage";
+import { potted } from "../green/small.ts";
 import { lines, type Row, stock } from "./stock";
 
 interface Block {
@@ -269,13 +270,9 @@ export const furniture = async (
       return;
     last = { x: me.x, y: me.y, lift: me.lift, wave, month, old };
     stale = false;
-    shown = set.show(
-      [...up.values(), ...Array.from(guests.values(), (g) => g.groups), [...lying]].flat(),
-      me.x,
-      me.y,
-      me.lift,
-      there,
-    );
+    const all = [...up.values(), ...Array.from(guests.values(), (g) => g.groups), [...lying]].flat();
+    shown = set.show(all, me.x, me.y, me.lift, there);
+    potted(all, there);
   };
   const glowing = new Map<string, Group[]>();
   const glows = (i: number, j: number, ground: (x: number, y: number) => number | null): Group[] => {
