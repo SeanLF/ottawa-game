@@ -1,9 +1,9 @@
-// @ts-nocheck
 import {
   BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
   Color,
+  type ColorRepresentation,
   CylinderGeometry,
   Euler,
   ExtrudeGeometry,
@@ -17,6 +17,18 @@ import {
 } from "three";
 import { heap } from "./source.ts";
 
+export interface AddOptions {
+  kind?: number;
+  part?: number;
+  m?: Matrix4;
+}
+export interface TubeOptions extends AddOptions {
+  thin?: number;
+  sides?: number;
+}
+export interface BoxOptions extends AddOptions {
+  rx?: number;
+}
 export const PART = { roll: 1, carFront: 2, crank: 3, pedalLeft: 4, pedalRight: 5, bars: 6, front: 7, seat: 8 };
 export const KIND = { plain: 0, glass: 64, paint: 128, lamp: 191, brake: 255 };
 export const RUBBER = "#16171a",
@@ -26,13 +38,17 @@ export const RUBBER = "#16171a",
   WOOD = "#8a6239",
   WICKER = "#a27b4c",
   IRON = "#2b2c2e";
-export const p3 = (x, y, z) => new Vector3(x, y, z);
-export const builder = (fine) => {
+export const p3 = (x: number, y: number, z: number) => new Vector3(x, y, z);
+export const builder = (fine: boolean) => {
   const h = heap(),
     rgb = new Color(),
     n = new Vector3(),
     v = new Vector3();
-  const add = (g, colour, { kind = KIND.plain, part = 0, m = new Matrix4() } = {}) => {
+  const add = (
+    g: BufferGeometry,
+    colour: ColorRepresentation,
+    { kind = KIND.plain, part = 0, m = new Matrix4() }: AddOptions = {},
+  ) => {
     const own = g.clone().applyMatrix4(m),
       P = own.attributes.position,
       N = own.attributes.normal,
@@ -40,7 +56,7 @@ export const builder = (fine) => {
       flip = m.determinant() < 0;
     rgb.set(colour);
     const tone = [rgb.r, rgb.g, rgb.b].map((c) => Math.round(c * 255)),
-      corner = (k) => {
+      corner = (k: number) => {
         const q = own.index ? own.index.getX(k) : k;
         return h.point(
           v.fromBufferAttribute(P, q).toArray(),
@@ -56,7 +72,7 @@ export const builder = (fine) => {
       else h.face(a, b, c);
     }
   };
-  const tube = (points, r, colour, o = {}) => {
+  const tube = (points: Vector3[], r: number, colour: ColorRepresentation, o: TubeOptions = {}) => {
     if (points.length === 2) {
       const [a, b] = points,
         way = b.clone().sub(a),
@@ -82,27 +98,49 @@ export const builder = (fine) => {
       o,
     );
   };
-  const at = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) =>
+  const at = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s: number | readonly number[] = 1) =>
     new Matrix4().compose(
       p3(x, y, z),
       new Quaternion().setFromEuler(new Euler(rx, ry, rz)),
-      typeof s === "number" ? p3(s, s, s) : p3(...s),
+      typeof s === "number" ? p3(s, s, s) : p3(s[0], s[1], s[2]),
     );
-  const box = (w, t, l, colour, x, y, z, o = {}) =>
-    add(new BoxGeometry(w, t, l), colour, { ...o, m: at(x, y, z, o.rx ?? 0) });
+  const box = (
+    w: number,
+    t: number,
+    l: number,
+    colour: ColorRepresentation,
+    x: number,
+    y: number,
+    z: number,
+    o: BoxOptions = {},
+  ) => add(new BoxGeometry(w, t, l), colour, { ...o, m: at(x, y, z, o.rx ?? 0) });
   return { h, add, tube, at, box, fine };
 };
-export const prism = (b, line, x0, x1, colour, o = {}) =>
+export type Builder = ReturnType<typeof builder>;
+export const prism = (
+  b: Builder,
+  line: number[][],
+  x0: number,
+  x1: number,
+  colour: ColorRepresentation,
+  o: AddOptions = {},
+) =>
   b.add(
     new ExtrudeGeometry(new Shape(line.map(([z, y]) => new Vector2(z, y))), { depth: x1 - x0, bevelEnabled: false }),
     colour,
     { ...o, m: new Matrix4().makeBasis(p3(0, 0, 1), p3(0, 1, 0), p3(1, 0, 0)).setPosition(x0, 0, 0) },
   );
-export const shell = (b, rows, colour, o = {}, thick = 0.014) => {
+export const shell = (
+  b: Builder,
+  rows: Vector3[][],
+  colour: ColorRepresentation,
+  o: AddOptions = {},
+  thick = 0.014,
+) => {
   const wide = rows[0].length,
-    make = (flip) => {
+    make = (flip: boolean) => {
       const g = new BufferGeometry(),
-        index = [];
+        index: number[] = [];
       g.setAttribute(
         "position",
         new Float32BufferAttribute(
@@ -130,7 +168,16 @@ export const shell = (b, rows, colour, o = {}, thick = 0.014) => {
     };
   for (const flip of [true, false]) b.add(make(flip), colour, o);
 };
-export const runners = (b, x, z0, z1, top, part, colour, curl = 0.42) => {
+export const runners = (
+  b: Builder,
+  x: number,
+  z0: number,
+  z1: number,
+  top: number,
+  part: number,
+  colour: ColorRepresentation,
+  curl = 0.42,
+) => {
   for (const s of [1, -1]) {
     b.tube(
       [
