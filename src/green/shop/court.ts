@@ -1,4 +1,3 @@
-// @ts-nocheck
 import * as THREE from "three";
 import { loft, lots, pick, Piece, rod, slab, soft } from "./kit.ts";
 import { chair, jar, screen } from "./pieces.ts";
@@ -17,7 +16,16 @@ const DISHES = [
   ["#8a4a2c", "#a9683c"],
   ["#e0b040", "#efcf6a"],
 ];
-const heap = (p, x, y, z, w, d, colours, dice) => {
+const heap = (
+  p: Piece,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  colours: string[],
+  dice: () => number,
+): void => {
   for (let k = 0; k < 9; k++)
     p.add(
       "paint",
@@ -27,7 +35,7 @@ const heap = (p, x, y, z, w, d, colours, dice) => {
       [dice() * 3, dice() * 3, 0],
     );
 };
-const bowl = (p, x, y, z, r, colour, food) => {
+const bowl = (p: Piece, x: number, y: number, z: number, r: number, colour: string, food: string): void => {
   p.add(
     "paint",
     loft(
@@ -54,7 +62,7 @@ const bowl = (p, x, y, z, r, colour, food) => {
     [x, y, z],
   );
 };
-const cup = (p, x, y, z, colour) =>
+const cup = (p: Piece, x: number, y: number, z: number, colour: string) =>
   p.add(
     "paint",
     loft(
@@ -68,7 +76,7 @@ const cup = (p, x, y, z, colour) =>
     colour,
     [x, y, z],
   );
-const tray = (p, x, y, z, turn, dice) => {
+const tray = (p: Piece, x: number, y: number, z: number, turn: number, dice: () => number): void => {
   const t = new Piece();
   t.add("paint", soft(0.4, 0.016, 0.29, 0.007), pick(dice, [TRAY, "#4c6f69", "#c08a3e"]));
   if (dice() < 0.5) bowl(t, -0.07, 0.01, 0, 0.085, "#efe4cd", pick(dice, DISHES)[0]);
@@ -97,7 +105,7 @@ const tray = (p, x, y, z, turn, dice) => {
   t.add("paint", slab(0.07, 0.006, 0.12), "#f7f3ea", [0.13, 0.011, 0.07]);
   p.join(t, [x, y, z], [0, turn, 0]);
 };
-const front = (p, w, d) => {
+const front = (p: Piece, w: number, d: number): void => {
   p.add("paint", slab(w, 0.84, d - 0.08, "Yy"), "#3f5a50", [0, 0.5, -0.02])
     .add("paint", slab(w - 0.06, 0.08, d - 0.14, "yY"), DARK, [0, 0.04, 0])
     .add("wood", soft(w, 0.045, d, 0.012), OAK, [0, 0.94, 0]);
@@ -391,11 +399,13 @@ export const pieces = {
     },
   },
   ...Object.fromEntries(
-    [
-      ["dine", 406, 4],
-      ["dine_two", 407, 2],
-      ["dine_free", 408, 0],
-    ].map(([id, seed, full]) => [
+    (
+      [
+        ["dine", 406, 4],
+        ["dine_two", 407, 2],
+        ["dine_free", 408, 0],
+      ] as [string, number, number][]
+    ).map(([id, seed, full]) => [
       id,
       {
         against: "middle",

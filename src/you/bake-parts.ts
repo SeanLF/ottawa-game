@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { bodyOf, skullOf } from "../people/body.ts";
 import rules from "./parts.json" with { type: "json" };
 import { packs, type RawBody, type RawShape } from "./packed.ts";
-import { closes } from "./sewn.ts";
+import { closes } from "./closed.ts";
 
 type Parts = Record<string, RawShape>;
 const SEWN: Record<string, [string, (shapes: Parts, body: Parts) => Parts]> = {

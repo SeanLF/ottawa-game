@@ -2,7 +2,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { AnimationMixer, Matrix4, MeshStandardMaterial, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { writer } from "../../tools/models/glb.ts";
+import { type Extra, writer } from "../../tools/models/glb.ts";
 import { half } from "./body.ts";
 import { io } from "./source.ts";
 
@@ -171,7 +171,7 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
     rows.length,
   );
   const P = new Float32Array(at),
-    extra = () => ({
+    extra = (): Extra => ({
       COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(tone), true],
       JOINTS_0: ["VEC4", 4, Uint8Array, new Uint8Array(joint), false],
       WEIGHTS_0: ["VEC4", 4, Float32Array, new Float32Array(share), false],

@@ -1,9 +1,9 @@
-// @ts-nocheck
-import { ball, both, box, cut, drum, hoop, limb, plate, set } from "./solid.ts";
+import { ball, both, box, cut, drum, hoop, limb, plate, set, type Shape } from "./solid.ts";
 
-const slab = (x, z, high = 0.22) => box([0, high / 2, 0], [x, high / 2, z], { round: 0.03, k: 0.05 });
-const fan = (n, make) => Array.from({ length: n }, (_, k) => make(k / (n - 1), k));
-const blade = (long, wide, tip = 0.35) => [
+const slab = (x: number, z: number, high = 0.22) => box([0, high / 2, 0], [x, high / 2, z], { round: 0.03, k: 0.05 });
+const fan = <T>(n: number, make: (u: number, k: number) => T): T[] =>
+  Array.from({ length: n }, (_, k) => make(k / (n - 1), k));
+const blade = (long: number, wide: number, tip = 0.35) => [
   [0, -wide * 0.35],
   [long * 0.35, -wide * 0.5],
   [long * 0.8, -wide * tip],
@@ -12,11 +12,11 @@ const blade = (long, wide, tip = 0.35) => [
   [long * 0.35, wide * 0.5],
   [0, wide * 0.35],
 ];
-const way = (deg) => {
+const way = (deg: number) => {
   const a = (deg * Math.PI) / 180;
   return [Math.cos(a), Math.sin(a), 0];
 };
-const curl = (x, z, high, s = 1, r = 0.09) =>
+const curl = (x: number, z: number, high: number, s = 1, r = 0.09) =>
   limb(
     [
       [x, 0.1, z, r * 1.5],
@@ -29,8 +29,8 @@ const curl = (x, z, high, s = 1, r = 0.09) =>
     ],
     { k: 0.06 },
   );
-const waves = (wide, deep) =>
-  fan(9, (u, k) =>
+const waves = (wide: number, deep: number) =>
+  fan(9, (u: number, k: number) =>
     limb(
       [
         [-wide + 2 * wide * u, 0.16, -deep, 0.06],
@@ -179,7 +179,7 @@ const salmon = () => {
 };
 const owl = () => {
   const feathers = both(
-    ...fan(9, (u, k) =>
+    ...fan(9, (u: number, k: number) =>
       plate(blade(1.18 - 0.42 * u, 0.235, 0.4), {
         at: [0.22, 1.72 - 0.22 * u, -0.1 - 0.02 * k],
         u: [Math.cos(((62 - 100 * u) * Math.PI) / 180), Math.sin(((62 - 100 * u) * Math.PI) / 180), -0.12],
@@ -189,7 +189,7 @@ const owl = () => {
         k: 0.012,
       }),
     ),
-    ...fan(6, (u, k) =>
+    ...fan(6, (u: number, k: number) =>
       plate(blade(0.62 - 0.2 * u, 0.2, 0.4), {
         at: [0.2, 1.72 - 0.2 * u, -0.03],
         u: [Math.cos(((58 - 92 * u) * Math.PI) / 180), Math.sin(((58 - 92 * u) * Math.PI) / 180), -0.05],
@@ -207,8 +207,8 @@ const owl = () => {
       { k: 0.05 },
     ),
   );
-  const breast = fan(4, (v) => v).flatMap((v, r) =>
-    fan(4 - (r % 2), (u) =>
+  const breast = fan(4, (v: number) => v).flatMap((v, r) =>
+    fan(4 - (r % 2), (u: number) =>
       ball(
         [(u - 0.5) * 0.4 * (1 - 0.35 * v), 1.56 - v * 0.42, 0.245 - 0.04 * v - 0.3 * ((u - 0.5) * 0.7) ** 2],
         [0.065, 0.085, 0.035],
@@ -429,7 +429,7 @@ const moose = () => [
     0.008,
   ),
 ];
-const paddler = (x, s) => [
+const paddler = (x: number, s: number) => [
   limb(
     [
       [x, 0.72, 0, 0.17],
@@ -487,7 +487,7 @@ const paddler = (x, s) => [
   ),
 ];
 const canoe = () => {
-  const hull = (x, y, z) => {
+  const hull = (x: number, y: number, z: number) => {
     const u = x / 1.72,
       lift = 0.62 + 0.2 * u ** 6 + 0.16 * Math.abs(u) ** 3,
       keel = 0.27 + 0.22 * Math.abs(u) ** 5,
@@ -534,7 +534,7 @@ const dragon = () => {
     [0.1, 2.32, 0.07, 0.12],
     [0.3, 2.4, 0.08, 0.12],
   ];
-  const ridge = fan(15, (u, k) => {
+  const ridge = fan(15, (u: number, k: number) => {
     const at = u * (spine.length - 2.3) + 0.8,
       i = Math.floor(at),
       t = at - i,
@@ -562,7 +562,7 @@ const dragon = () => {
       },
     );
   });
-  const wing = (s) => {
+  const wing = (s: number) => {
     const root = [-0.06, 1.36, s * 0.16],
       u = [-0.62, 0.5, s * 0.5],
       v = [0.4, 0.86, 0];
@@ -597,7 +597,7 @@ const dragon = () => {
           V = v.map((c, i) => c - U[i] * d),
           m = Math.hypot(...V),
           W = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]].map((c) => c / m),
-          at = (t, r) => [
+          at = (t: number, r: number) => [
             ...root.map((c, i) => c + U[i] * p * t + (V[i] / m) * q * t + W[i] * 0.16 * s * (p * t) ** 2),
             r,
           ];
@@ -660,7 +660,7 @@ const dragon = () => {
       { k: 0.01 },
     ),
   ];
-  const leg = (x, z) => [
+  const leg = (x: number, z: number) => [
     limb(
       [
         [x - 0.02, 0.98, z * 0.5, 0.17],
@@ -809,7 +809,7 @@ const skater = () => [
     { k: 0.03 },
   ),
   ball([-0.13, 1.47, 0], [0.4, 0.05, 0.37], { turn: [0, 0, 32], k: 0.05 }),
-  ...fan(9, (u) => {
+  ...fan(9, (u: number) => {
     const a = u * 5.6;
     return ball([-0.13 + Math.cos(a) * 0.32, 1.44 + Math.cos(a) * 0.2, Math.sin(a) * 0.35], [0.09, 0.045, 0.09], {
       turn: [0, 0, 32],
@@ -873,7 +873,7 @@ const loon = () => [
       ],
       { at: [0, 0.62, s * 0.3], u: [1, 0.02, 0], v: [0, 0.9, -s * 0.5], thick: 0.1, round: 0.04, k: 0.03 },
     ),
-    ...fan(5, (u) =>
+    ...fan(5, (u: number) =>
       cut(
         limb([
           [0.52 + 0.025 * u, 0.98 + 0.05 * u, s * (0.05 + 0.1 * u), 0.009],
@@ -882,8 +882,8 @@ const loon = () => [
         0.006,
       ),
     ),
-    ...fan(4, (v) => v).flatMap((v, r) =>
-      fan(5, (u) =>
+    ...fan(4, (v: number) => v).flatMap((v, r) =>
+      fan(5, (u: number) =>
         cut(ball([0.22 - u * 0.62, 0.8 - v * 0.2 - 0.07 * u, s * (0.2 + 0.16 * v)], [0.034, 0.028, 0.034]), 0.01),
       ),
     ),
@@ -985,11 +985,11 @@ const harp = () => [
     ],
     { k: 0.03 },
   ),
-  ...fan(3, (u) =>
+  ...fan(3, (u: number) =>
     hoop([-0.7 - 0.05 * Math.sin(u * 3), 0.75 + u * 1.2, 0], 0.085, 0.02, { turn: [90, 0, 0], k: 0.015 }),
   ),
-  ...fan(5, (u) => ball([-0.52 + u * 1.04, 0.3, 0.24], [0.06, 0.06, 0.03], { k: 0.02 })),
-  ...fan(6, (u) => ball([-0.33 + 0.6 * u, 0.62 + 1.32 * u, 0.17 - 0.07 * u], [0.03, 0.03, 0.02], { k: 0.01 })),
+  ...fan(5, (u: number) => ball([-0.52 + u * 1.04, 0.3, 0.24], [0.06, 0.06, 0.03], { k: 0.02 })),
+  ...fan(6, (u: number) => ball([-0.33 + 0.6 * u, 0.62 + 1.32 * u, 0.17 - 0.07 * u], [0.03, 0.03, 0.02], { k: 0.01 })),
   ...[1, -1].map((s) =>
     limb(
       [
@@ -1003,19 +1003,19 @@ const harp = () => [
     ),
   ),
 ];
-const strings = () =>
-  fan(13, (u) => {
+const strings = (): [number[], number[], number][] =>
+  fan(13, (u: number): [number[], number[], number] => {
     const x = -0.6 + 0.78 * u,
       low = 0.4 + (x + 0.42) * 2.32 + 0.1,
       high = 2.12 + 0.24 * Math.max(0, -(x + 0.2)) * 2 - 0.05 * Math.sin(u * 3);
     return [[x, Math.max(0.42, low), 0], [x, high, 0], 0.0075];
   });
-const tower = (x, z, y, high, r, roof, n = 8) => [
+const tower = (x: number, z: number, y: number, high: number, r: number, roof: number, n = 8) => [
   drum([x, y, z], high, r * 1.06, r, { k: 0.02 }),
   drum([x, y + high - 0.04, z], 0.1, r * 1.05, r * 1.22, { k: 0.02 }),
   drum([x, y + high + 0.05, z], roof, r * 1.26, 0.012, { k: 0.01 }),
   ball([x, y + high + roof + 0.06, z], 0.03, { k: 0.02 }),
-  ...fan(n + 1, (u, k) =>
+  ...fan(n + 1, (u: number, k: number) =>
     k === n
       ? null
       : ball(
@@ -1023,20 +1023,22 @@ const tower = (x, z, y, high, r, roof, n = 8) => [
           [0.03, 0.03, 0.03],
           { k: 0.01 },
         ),
-  ).filter(Boolean),
+  ).filter((s): s is Shape => s !== null),
   ...[0.35, 0.68].map((u, k) =>
     cut(box([x + (k ? 0.06 : -0.03) * (r / 0.2), y + high * u, z + r], [0.026, 0.075, 0.08], { round: 0.02 }), 0.008),
   ),
 ];
 const castle = () => {
-  const crown = (x0, x1, y, z, deep) =>
-    fan(Math.round((x1 - x0) / 0.13) + 1, (u) =>
+  const crown = (x0: number, x1: number, y: number, z: number, deep: number) =>
+    fan(Math.round((x1 - x0) / 0.13) + 1, (u: number) =>
       box([x0 + (x1 - x0) * u, y + 0.045, z], [0.035, 0.05, deep], { round: 0.006, k: 0.004 }),
     );
   return [
     slab(1.0, 0.62),
     drum([0, 0.2, 0], 0.22, 0.98, 0.84, { k: 0.06 }),
-    ...fan(9, (u) => ball([-0.85 + 1.7 * u, 0.3, 0.42 - 0.35 * (2 * u - 1) ** 2], [0.16, 0.13, 0.14], { k: 0.05 })),
+    ...fan(9, (u: number) =>
+      ball([-0.85 + 1.7 * u, 0.3, 0.42 - 0.35 * (2 * u - 1) ** 2], [0.16, 0.13, 0.14], { k: 0.05 }),
+    ),
     box([0, 0.75, 0.05], [0.62, 0.38, 0.34], { round: 0.015, k: 0.02 }),
     ...crown(-0.56, 0.56, 1.13, 0.37, 0.022),
     box([0, 1.2, -0.12], [0.34, 0.5, 0.22], { round: 0.015, k: 0.02 }),
@@ -1081,13 +1083,13 @@ const castle = () => {
     ),
     ...[-0.38, 0.38].map((x) => cut(box([x, 0.78, 0.4], [0.035, 0.1, 0.06], { round: 0.03 }), 0.008)),
     ...[-0.16, 0.16].map((x) => cut(box([x, 1.36, 0.1], [0.035, 0.1, 0.06], { round: 0.03 }), 0.008)),
-    ...fan(5, (u, k) =>
+    ...fan(5, (u: number, k: number) =>
       box([0, 0.225 + 0.035 * (4 - k), 0.44 + 0.05 * k], [0.2 + 0.018 * k, 0.018, 0.05], { round: 0.006, k: 0.006 }),
     ),
   ];
 };
 const bear = () => {
-  const one = (cub) => [
+  const one = (cub: boolean) => [
     ball([-0.3, 0.98, 0], [0.52, 0.42, 0.36], { turn: [0, 0, 5], k: 0.12 }),
     ball([0.22, 1.0, 0], [0.42, 0.38, 0.32], { k: 0.12 }),
     limb(
@@ -1163,12 +1165,12 @@ const bear = () => {
   ];
 };
 const gate = () => {
-  const flake = (y, r) =>
-    fan(7, (u, k) => k)
+  const flake = (y: number, r: number) =>
+    fan(7, (u: number, k: number) => k)
       .slice(0, 6)
       .flatMap((k) => {
         const a = (k * Math.PI) / 3 + Math.PI / 6,
-          at = (d, b = 0) => [Math.cos(a) * d - Math.sin(a) * b, y + Math.sin(a) * d + Math.cos(a) * b, 0];
+          at = (d: number, b = 0) => [Math.cos(a) * d - Math.sin(a) * b, y + Math.sin(a) * d + Math.cos(a) * b, 0];
         return [
           limb(
             [
@@ -1201,9 +1203,9 @@ const gate = () => {
         ],
         { k: 0.05 },
       ),
-      ...fan(4, (u, k) => k).map((k) =>
+      ...fan(4, (u: number, k: number) => k).map((k) =>
         limb(
-          fan(10, (t) => {
+          fan(10, (t: number) => {
             const a = t * 5.5 + (k * Math.PI) / 2;
             return [2.15 + Math.cos(a) * 0.24, 0.4 + 1.6 * t, Math.sin(a) * 0.24, 0.05];
           }),
@@ -1214,14 +1216,14 @@ const gate = () => {
       ball([2.15, 2.42, 0], 0.02, { k: 0.02 }),
     ),
     limb(
-      fan(13, (u) => [-Math.cos(u * Math.PI) * 2.12, 2.2 + Math.sin(u * Math.PI) * 1.5, 0, 0.17]),
+      fan(13, (u: number) => [-Math.cos(u * Math.PI) * 2.12, 2.2 + Math.sin(u * Math.PI) * 1.5, 0, 0.17]),
       { steps: 3, flat: 1.4, k: 0.05 },
     ),
     limb(
-      fan(13, (u) => [-Math.cos(u * Math.PI) * 2.4, 2.24 + Math.sin(u * Math.PI) * 1.72, 0, 0.07]),
+      fan(13, (u: number) => [-Math.cos(u * Math.PI) * 2.4, 2.24 + Math.sin(u * Math.PI) * 1.72, 0, 0.07]),
       { steps: 3, k: 0.03 },
     ),
-    ...fan(11, (u) => {
+    ...fan(11, (u: number) => {
       const a = (0.1 + 0.8 * u) * Math.PI;
       return limb(
         [
@@ -1239,7 +1241,7 @@ const gate = () => {
       ],
       { k: 0.05 },
     ),
-    ...fan(17, (u, k) => {
+    ...fan(17, (u: number, k: number) => {
       const a = (0.09 + 0.82 * u) * Math.PI,
         l = 0.16 + 0.2 * ((k * 0.618) % 1),
         x = -Math.cos(a) * 1.98,
@@ -1289,7 +1291,7 @@ const begun = () => [
     cut(ball([0.47, 2.0, s * 0.098], 0.024), 0.012),
     cut(ball([0.79, 1.66, s * 0.05], 0.02), 0.01),
   ]),
-  ...fan(7, (u, k) =>
+  ...fan(7, (u: number, k: number) =>
     plate(blade(0.3, 0.12), {
       at: [0.2 - 0.26 * u, 2.18 - 0.62 * u, 0],
       u: way(170 + 22 * u),
@@ -1308,7 +1310,9 @@ const begun = () => [
   ].map(([x, y, z], k) => cut(box([x, y, z], [0.12, 0.05, 0.035], { round: 0.02, turn: [0, 0, 25 + 40 * k] }), 0.01)),
 ];
 
-export const carvings = {
+type Carving = { parts: () => Shape[]; rods?: () => [number[], number[], number][] };
+
+export const carvings: Record<string, Carving> = {
   salmon: { parts: salmon },
   owl: { parts: owl },
   moose: { parts: moose },

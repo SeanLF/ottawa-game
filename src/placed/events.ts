@@ -1,6 +1,7 @@
-// @ts-nocheck
 import { grain } from "../core/chance.ts";
 import { Form, GLOW, LARCH, LEAF, MATTE, METAL, pick, tint, WOOD } from "./made.ts";
+import type { Level } from "./rows.ts";
+type Shop = { w: number; d: number; paint: number[] };
 
 const DARK = [0.24, 0.14, 0.08],
   CORD = [0.05, 0.045, 0.04],
@@ -11,9 +12,10 @@ const DARK = [0.24, 0.14, 0.08],
     [0.05, 0.13, 0.05],
     [0.03, 0.085, 0.05],
   ];
-const ring = (n, f) => Array.from({ length: n }, (_, k) => f((k / n) * Math.PI * 2, k)),
-  plus = (a, b) => a.map((v, k) => v + b[k]);
-export const bulb = (f, [x, y, z], r, colour = WARM, look = GLOW) => {
+const ring = <T>(n: number, f: (a: number, k: number) => T): T[] =>
+    Array.from({ length: n }, (_, k) => f((k / n) * Math.PI * 2, k)),
+  plus = (a: number[], b: number[]): number[] => a.map((v, k) => v + b[k]);
+export const bulb = (f: Form, [x, y, z]: number[], r: number, colour = WARM, look = GLOW): void => {
   const p = [
     [r, 0, 0],
     [0, 0, r],
@@ -27,8 +29,8 @@ export const bulb = (f, [x, y, z], r, colour = WARM, look = GLOW) => {
     f.face([a, b, [x, y - r, z]], colour, look);
   }
 };
-const globe = (f, mid, r, n) => {
-  const at = (a, b) =>
+const globe = (f: Form, mid: number[], r: number, n: number): void => {
+  const at = (a: number, b: number): number[] =>
       [Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)].map((v, k) => mid[k] + v * r),
     rows = Math.ceil(n / 2);
   for (let j = 0; j < rows; j += 1)
@@ -38,32 +40,34 @@ const globe = (f, mid, r, n) => {
       f.face([at(a, c), at(b, c), at(b, d), at(a, d)], [0.9, 0.6, 0.3], GLOW);
     }
 };
-const path = (f, points, wide, tall, colour, look = WOOD) => {
+const path = (f: Form, points: number[][], wide: number, tall: number, colour: number[], look = WOOD): void => {
   for (let k = 1; k < points.length; k += 1) f.beam(points[k - 1], points[k], wide, tall, colour, look);
 };
 
 const HANG = 5.9,
   SAG = 0.95;
-const string = (wide) => (level) => {
-  const f = new Form(),
-    at = (u) => [(u - 0.5) * wide, HANG - SAG * 4 * u * (1 - u), 0],
-    parts = pick(level, 18, 8, 4),
-    many = pick(level, Math.round(wide / 0.42), Math.round(wide / 0.62), Math.round(wide / 1.25)),
-    r = pick(level, 0.05, 0.062, 0.1);
-  path(
-    f,
-    Array.from({ length: parts + 1 }, (_, k) => at(k / parts)),
-    0.016,
-    0.016,
-    CORD,
-    0,
-  );
-  for (let k = 0; k < many; k += 1) {
-    const [x, y, z] = at((k + 0.5) / many);
-    bulb(f, [x, y - 0.09, z], r);
-  }
-  return f;
-};
+const string =
+  (wide: number) =>
+  (level: Level): Form => {
+    const f = new Form(),
+      at = (u: number): number[] => [(u - 0.5) * wide, HANG - SAG * 4 * u * (1 - u), 0],
+      parts = pick(level, 18, 8, 4),
+      many = pick(level, Math.round(wide / 0.42), Math.round(wide / 0.62), Math.round(wide / 1.25)),
+      r = pick(level, 0.05, 0.062, 0.1);
+    path(
+      f,
+      Array.from({ length: parts + 1 }, (_, k) => at(k / parts)),
+      0.016,
+      0.016,
+      CORD,
+      0,
+    );
+    for (let k = 0; k < many; k += 1) {
+      const [x, y, z] = at((k + 0.5) / many);
+      bulb(f, [x, y - 0.09, z], r);
+    }
+    return f;
+  };
 
 const CLOTH = 4,
   CREAM = [0.74, 0.66, 0.5],
@@ -74,10 +78,10 @@ const CLOTH = 4,
   IRON = [0.028, 0.028, 0.03],
   MEAT = [0.2, 0.055, 0.02];
 const bunting =
-  (wide, tones = [RED, CREAM, BLUE, GOLD, GREEN]) =>
-  (level) => {
+  (wide: number, tones = [RED, CREAM, BLUE, GOLD, GREEN]) =>
+  (level: Level): Form => {
     const f = new Form(),
-      at = (u) => [(u - 0.5) * wide, HANG - SAG * 4 * u * (1 - u), 0],
+      at = (u: number): number[] => [(u - 0.5) * wide, HANG - SAG * 4 * u * (1 - u), 0],
       parts = pick(level, 18, 8, 4),
       many = pick(level, Math.round(wide / 0.42), Math.round(wide / 0.42), Math.round(wide / 0.9)),
       w = pick(level, 0.14, 0.15, 0.3);
@@ -221,12 +225,13 @@ const STROKES = {
     [0.5, 0, 0, 0.5],
   ],
 };
-const written = (f, word, y, z, high, colour) => {
+type Letter = keyof typeof STROKES;
+const written = (f: Form, word: string, y: number, z: number, high: number, colour: number[]): void => {
   const k = high / 4,
     step = 3.1 * k,
     from = -(word.length * step - 1.1 * k) / 2;
   [...word].forEach((c, n) => {
-    for (const [a, b, p, q] of STROKES[c])
+    for (const [a, b, p, q] of STROKES[c as Letter])
       f.beam(
         [from + n * step + a * k, y + b * k, z],
         [from + n * step + p * k, y + q * k, z],
@@ -237,89 +242,109 @@ const written = (f, word, y, z, high, colour) => {
       );
   });
 };
-export const drum = (f, [x, y, z], r, long, n, colour, look) => {
-  const at = (a, s) => [x + (s * long) / 2, y + Math.cos(a) * r, z + Math.sin(a) * r];
+export const drum = (
+  f: Form,
+  [x, y, z]: number[],
+  r: number,
+  long: number,
+  n: number,
+  colour: number[],
+  look: number,
+): void => {
+  const at = (a: number, s: number): number[] => [x + (s * long) / 2, y + Math.cos(a) * r, z + Math.sin(a) * r];
   for (let k = 0; k < n; k += 1) {
     const a = (k / n) * Math.PI * 2,
       b = ((k + 1) / n) * Math.PI * 2,
-      up = (v) => [0, Math.cos(v), Math.sin(v)];
+      up = (v: number): number[] => [0, Math.cos(v), Math.sin(v)];
     f.face([at(a, -1), at(b, -1), at(b, 1), at(a, 1)], colour, look, [up(a), up(b), up(b), up(a)]);
     f.face([at(a, 1), at(b, 1), [x + long / 2 + 0.05, y, z]], colour, look, [1, 0, 0]);
     f.face([at(b, -1), at(a, -1), [x - long / 2 - 0.05, y, z]], colour, look, [-1, 0, 0]);
   }
 };
-const stand = (paint, word, sells) => (level) => {
-  const f = new Form(),
-    w = 4.8,
-    d = 3.4,
-    wall = 2.45,
-    ridge = 3.35,
-    stripes = pick(level, 12, 8, 4);
-  for (const x of [-w / 2, w / 2])
-    for (const z of [-d / 2, d / 2]) f.box([x - 0.05, 0, z - 0.05], [x + 0.05, wall, z + 0.05], LARCH, WOOD, "bt");
-  for (const z of [-d / 2, d / 2]) f.beam([-w / 2, wall, z], [w / 2, wall, z], 0.08, 0.1, LARCH);
-  for (let k = 0; k < stripes; k += 1) {
-    const x0 = -w / 2 - 0.2 + ((w + 0.4) * k) / stripes,
-      x1 = x0 + (w + 0.4) / stripes,
-      c = k % 2 ? CREAM : paint;
-    for (const s of [-1, 1]) {
-      const z = s * (d / 2 + 0.25),
-        eave = wall - 0.02,
-        p = [
-          [x0, ridge, 0],
-          [x1, ridge, 0],
-          [x1, eave, z],
+const stand =
+  (paint: number[], word: string, sells: (f: Form, level: Level, shop: Shop) => void) =>
+  (level: Level): Form => {
+    const f = new Form(),
+      w = 4.8,
+      d = 3.4,
+      wall = 2.45,
+      ridge = 3.35,
+      stripes = pick(level, 12, 8, 4);
+    for (const x of [-w / 2, w / 2])
+      for (const z of [-d / 2, d / 2]) f.box([x - 0.05, 0, z - 0.05], [x + 0.05, wall, z + 0.05], LARCH, WOOD, "bt");
+    for (const z of [-d / 2, d / 2]) f.beam([-w / 2, wall, z], [w / 2, wall, z], 0.08, 0.1, LARCH);
+    for (let k = 0; k < stripes; k += 1) {
+      const x0 = -w / 2 - 0.2 + ((w + 0.4) * k) / stripes,
+        x1 = x0 + (w + 0.4) / stripes,
+        c = k % 2 ? CREAM : paint;
+      for (const s of [-1, 1]) {
+        const z = s * (d / 2 + 0.25),
+          eave = wall - 0.02,
+          p = [
+            [x0, ridge, 0],
+            [x1, ridge, 0],
+            [x1, eave, z],
+            [x0, eave, z],
+          ];
+        f.face(s > 0 ? [p[3], p[2], p[1], p[0]] : p, c, CLOTH);
+        const q = [
           [x0, eave, z],
+          [x1, eave, z],
+          [(x0 + x1) / 2, eave - 0.32, z],
         ];
-      f.face(s > 0 ? [p[3], p[2], p[1], p[0]] : p, c, CLOTH);
-      const q = [
-        [x0, eave, z],
-        [x1, eave, z],
-        [(x0 + x1) / 2, eave - 0.32, z],
-      ];
-      f.face(s > 0 ? [q[2], q[1], q[0]] : q, c, CLOTH);
-      f.face(
-        [
-          [x0, eave, z],
-          [x1, eave, z],
-          [x1, eave - 0.16, z],
-          [x0, eave - 0.16, z],
-        ],
-        c,
-        CLOTH,
-      );
+        f.face(s > 0 ? [q[2], q[1], q[0]] : q, c, CLOTH);
+        f.face(
+          [
+            [x0, eave, z],
+            [x1, eave, z],
+            [x1, eave - 0.16, z],
+            [x0, eave - 0.16, z],
+          ],
+          c,
+          CLOTH,
+        );
+      }
     }
-  }
-  f.box([-w / 2 + 0.15, 0, d / 2 - 0.55], [w / 2 - 0.15, 0.98, d / 2 - 0.05], tint(paint, 0.85), WOOD, "bt");
-  f.box([-w / 2 + 0.05, 0.98, d / 2 - 0.65], [w / 2 - 0.05, 1.04, d / 2 + 0.05], LARCH, WOOD);
-  if (level !== "far")
-    for (let k = 1; k < 8; k += 1) {
-      const x = -w / 2 + 0.15 + ((w - 0.3) * k) / 8;
-      f.box([x - 0.012, 0.03, d / 2 - 0.05], [x + 0.012, 0.95, d / 2 - 0.04], tint(paint, 0.55), WOOD, "bn");
-    }
-  f.box([-2.0, ridge - 0.42, d / 2 + 0.22], [2.0, ridge + 0.52, d / 2 + 0.28], paint, WOOD);
-  if (level !== "far") written(f, word, ridge - 0.25, d / 2 + 0.31, word.length > 4 ? 0.52 : 0.6, CREAM);
-  else f.box([-0.95, ridge - 0.2, d / 2 + 0.28], [0.95, ridge + 0.3, d / 2 + 0.3], tint(CREAM, 0.6), MATTE, "bnewt");
-  for (const x of [-1.8, 1.8]) f.beam([x, wall - 0.05, d / 2 + 0.2], [x, ridge - 0.4, d / 2 + 0.25], 0.05, 0.05, DARK);
-  sells(f, level, { w, d, paint });
-  if (level !== "far")
-    for (const x of [-1.2, 0, 1.2]) {
-      f.beam([x, ridge - 0.05, 0], [x, ridge - 0.5, 0], 0.012, 0.012, CORD, 0);
-      bulb(f, [x, ridge - 0.56, 0], 0.075);
-    }
-  return f;
-};
-export const can = (f, [x, y, z], r, high, n, side, top, look = MATTE) => {
-  const at = (a, h) => [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
+    f.box([-w / 2 + 0.15, 0, d / 2 - 0.55], [w / 2 - 0.15, 0.98, d / 2 - 0.05], tint(paint, 0.85), WOOD, "bt");
+    f.box([-w / 2 + 0.05, 0.98, d / 2 - 0.65], [w / 2 - 0.05, 1.04, d / 2 + 0.05], LARCH, WOOD);
+    if (level !== "far")
+      for (let k = 1; k < 8; k += 1) {
+        const x = -w / 2 + 0.15 + ((w - 0.3) * k) / 8;
+        f.box([x - 0.012, 0.03, d / 2 - 0.05], [x + 0.012, 0.95, d / 2 - 0.04], tint(paint, 0.55), WOOD, "bn");
+      }
+    f.box([-2.0, ridge - 0.42, d / 2 + 0.22], [2.0, ridge + 0.52, d / 2 + 0.28], paint, WOOD);
+    if (level !== "far") written(f, word, ridge - 0.25, d / 2 + 0.31, word.length > 4 ? 0.52 : 0.6, CREAM);
+    else f.box([-0.95, ridge - 0.2, d / 2 + 0.28], [0.95, ridge + 0.3, d / 2 + 0.3], tint(CREAM, 0.6), MATTE, "bnewt");
+    for (const x of [-1.8, 1.8])
+      f.beam([x, wall - 0.05, d / 2 + 0.2], [x, ridge - 0.4, d / 2 + 0.25], 0.05, 0.05, DARK);
+    sells(f, level, { w, d, paint });
+    if (level !== "far")
+      for (const x of [-1.2, 0, 1.2]) {
+        f.beam([x, ridge - 0.05, 0], [x, ridge - 0.5, 0], 0.012, 0.012, CORD, 0);
+        bulb(f, [x, ridge - 0.56, 0], 0.075);
+      }
+    return f;
+  };
+export const can = (
+  f: Form,
+  [x, y, z]: number[],
+  r: number,
+  high: number,
+  n: number,
+  side: number[],
+  top: number[],
+  look = MATTE,
+): void => {
+  const at = (a: number, h: number): number[] => [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
   for (let k = 0; k < n; k += 1) {
     const a = (k / n) * Math.PI * 2,
       b = ((k + 1) / n) * Math.PI * 2,
-      out = (v) => [Math.cos(v), 0, Math.sin(v)];
+      out = (v: number): number[] => [Math.cos(v), 0, Math.sin(v)];
     f.face([at(b, 0), at(a, 0), at(a, high), at(b, high)], side, look, [out(b), out(a), out(a), out(b)]);
     f.face([at(b, high), at(a, high), [x, y + high, z]], top, look, [0, 1, 0]);
   }
 };
-const grill = (f, level, { d }) => {
+const grill = (f: Form, level: Level, { d }: Shop): void => {
   const close = level === "close";
   f.box([-0.4, 0.72, -0.62], [2.0, 0.94, 0.12], IRON, METAL, "t");
   f.face(
@@ -357,13 +382,13 @@ const grill = (f, level, { d }) => {
       else f.box([x, 1.04, z], [x + 0.07, 1.25, z + 0.07], k % 2 ? RED : GOLD, MATTE, "b");
     }
 };
-const ribs = (paint) => stand(paint, "RIBS", grill);
+const ribs = (paint: number[]) => stand(paint, "RIBS", grill);
 const DOUGH = [0.52, 0.27, 0.085],
   SUGAR = [0.7, 0.52, 0.3],
   GLASS = [0.62, 0.66, 0.6],
   LEMON = [0.82, 0.62, 0.05],
   PEEL = [0.86, 0.7, 0.1];
-const pastry = (f, level, { w, d }) => {
+const pastry = (f: Form, level: Level, { w, d }: Shop): void => {
   const z = d / 2 - 0.35,
     many = pick(level, 14, 8, 3),
     n = pick(level, 10, 6, 4);
@@ -371,7 +396,7 @@ const pastry = (f, level, { w, d }) => {
   for (const x of [-1.0, 0.3]) can(f, [x, 0.86, -0.35], 0.3, 0.2, pick(level, 16, 9, 5), IRON, DOUGH, METAL);
   for (let k = 0; k < many; k += 1) {
     const x = -w / 2 + 0.5 + ((w - 1) * k) / (many - 1),
-      at = (a, h) => [x + Math.cos(a) * 0.085, h, z + Math.sin(a) * 0.17];
+      at = (a: number, h: number): number[] => [x + Math.cos(a) * 0.085, h, z + Math.sin(a) * 0.17];
     for (let q = 0; q < n; q += 1) {
       const a = (q / n) * Math.PI * 2,
         b = ((q + 1) / n) * Math.PI * 2;
@@ -384,7 +409,7 @@ const pastry = (f, level, { w, d }) => {
     }
   }
 };
-const lemonade = (f, level, { w, d }) => {
+const lemonade = (f: Form, level: Level, { w, d }: Shop): void => {
   const z = d / 2 - 0.34,
     n = pick(level, 16, 9, 5);
   for (const x of [-1.6, -0.9, 0.9, 1.6]) {
@@ -412,7 +437,7 @@ const SHIRTS = [
   [0.62, 0.05, 0.19],
   [0.43, 0.023, 0.03],
 ];
-const shirts = (f, level, { w, d }) => {
+const shirts = (f: Form, level: Level, { w, d }: Shop): void => {
   const z = d / 2 - 0.32,
     many = pick(level, 5, 3, 1),
     high = 0.34;
@@ -441,275 +466,279 @@ const shirts = (f, level, { w, d }) => {
   }
 };
 const FLOOR = 0.9;
-const stage = (paint) => (level) => {
-  const f = new Form(),
-    wide = 5.6,
-    back = -3.6,
-    front = 3.6,
-    top = 5.5,
-    n = pick(level, 18, 11, 7),
-    hoops = pick(level, 5, 5, 2),
-    arc = (a, z) => [-Math.cos(a) * wide, 1.7 + Math.sin(a) * (top - 1.7), z],
-    legs = level !== "far";
-  f.box([-wide - 0.3, FLOOR - 0.12, back - 0.2], [wide + 0.3, FLOOR, front + 0.4], LARCH, WOOD);
-  f.box([-wide - 0.2, 0, back], [wide + 0.2, FLOOR - 0.12, front + 0.3], DARK, WOOD, "bt");
-  if (legs)
-    for (let k = 0; k < 24; k += 1) {
-      const x = -wide - 0.2 + ((2 * wide + 0.4) * (k + 0.5)) / 24;
-      f.box(
-        [x - 0.2, 0.04, front + 0.3],
-        [x + 0.2, FLOOR - 0.14, front + 0.33],
-        tint(LARCH, 0.75 + 0.2 * (k % 2)),
-        WOOD,
-        "bn",
-      );
-    }
-  for (let h = 0; h < hoops; h += 1) {
-    const z = back + ((front - back) * h) / (hoops - 1);
-    path(
-      f,
-      [[-wide, FLOOR, z], ...Array.from({ length: n + 1 }, (_, k) => arc((k / n) * Math.PI, z)), [wide, FLOOR, z]],
-      0.12,
-      0.16,
-      LARCH,
-    );
-  }
-  for (let k = 0; k < n; k += 1) {
-    const a = (k / n) * Math.PI,
-      b = ((k + 1) / n) * Math.PI,
-      c = k % 2 ? CREAM : paint,
-      p = (v, z) => {
-        const [x, y] = arc(v, z);
-        return [x * 1.02, y + 0.1, z];
-      };
-    f.face([p(a, front + 0.5), p(b, front + 0.5), p(b, back), p(a, back)], c, CLOTH);
-    f.face([p(a, back), p(b, back), [0, FLOOR, back]], tint(CREAM, 0.8), CLOTH, [0, 0, 1]);
-  }
-  for (const s of [-1, 1])
-    f.face(
-      [
-        [s * wide * 1.02, 1.8, back],
-        [s * wide * 1.02, FLOOR, back],
-        [0, FLOOR, back],
-      ],
-      tint(CREAM, 0.8),
-      CLOTH,
-      [0, 0, 1],
-    );
-  const lamps = pick(level, 22, 14, 7);
-  for (let k = 0; k < lamps; k += 1) {
-    const [x, y] = arc(((k + 0.5) / lamps) * Math.PI, 0);
-    bulb(f, [x * 0.97, y - 0.16, front + 0.1], pick(level, 0.07, 0.085, 0.14));
-  }
-  for (const s of [-1, 1]) {
-    f.box([s * 5.05 - 0.38, FLOOR, front - 0.75], [s * 5.05 + 0.38, FLOOR + 1.5, front - 0.1], IRON, MATTE, "b");
+const stage =
+  (paint: number[]) =>
+  (level: Level): Form => {
+    const f = new Form(),
+      wide = 5.6,
+      back = -3.6,
+      front = 3.6,
+      top = 5.5,
+      n = pick(level, 18, 11, 7),
+      hoops = pick(level, 5, 5, 2),
+      arc = (a: number, z: number): number[] => [-Math.cos(a) * wide, 1.7 + Math.sin(a) * (top - 1.7), z],
+      legs = level !== "far";
+    f.box([-wide - 0.3, FLOOR - 0.12, back - 0.2], [wide + 0.3, FLOOR, front + 0.4], LARCH, WOOD);
+    f.box([-wide - 0.2, 0, back], [wide + 0.2, FLOOR - 0.12, front + 0.3], DARK, WOOD, "bt");
     if (legs)
-      for (const [y, r] of [
-        [0.45, 0.27],
-        [1.08, 0.2],
-      ]) {
-        const z = front - 0.09;
-        for (let k = 0; k < 10; k += 1) {
-          const a = (k / 10) * Math.PI * 2,
-            b = ((k + 1) / 10) * Math.PI * 2;
-          f.face(
-            [
-              [s * 5.05, FLOOR + y, z],
-              [s * 5.05 + Math.cos(a) * r, FLOOR + y + Math.sin(a) * r, z],
-              [s * 5.05 + Math.cos(b) * r, FLOOR + y + Math.sin(b) * r, z],
-            ],
-            [0.11, 0.1, 0.09],
-            MATTE,
-            [0, 0, 1],
-          );
-        }
-      }
-  }
-  if (!legs) return f;
-  const round = pick(level, 18, 10, 6),
-    brass = [0.62, 0.4, 0.1],
-    gloss = [0.3, 0.03, 0.025],
-    skin = [0.72, 0.68, 0.6];
-  {
-    const at = (a) => [0.2 + Math.cos(a) * 0.3, FLOOR + 0.32 + Math.sin(a) * 0.3],
-      z0 = -1.45,
-      z1 = -1.05;
-    for (let k = 0; k < round; k += 1) {
-      const a = (k / round) * Math.PI * 2,
-        b = ((k + 1) / round) * Math.PI * 2;
-      f.face(
-        [
-          [...at(a), z1],
-          [...at(b), z1],
-          [...at(b), z0],
-          [...at(a), z0],
-        ],
-        gloss,
-        MATTE,
-        [Math.cos(a), Math.sin(a), 0],
-      );
-      f.face(
-        [
-          [0.2, FLOOR + 0.32, z1],
-          [...at(a), z1],
-          [...at(b), z1],
-        ],
-        skin,
-        MATTE,
-        [0, 0, 1],
-      );
-    }
-  }
-  for (const [x, z, y, r, high] of [
-    [-0.18, -1.35, 0.62, 0.17, 0.2],
-    [0.55, -1.35, 0.62, 0.18, 0.22],
-    [0.98, -1.75, 0.3, 0.24, 0.36],
-    [-0.5, -1.75, 0.5, 0.19, 0.14],
-  ])
-    can(f, [x, FLOOR + y, z], r, high, round, gloss, skin);
-  for (const [x, z, y, r] of [
-    [-0.85, -1.4, 1.05, 0.24],
-    [1.15, -1.25, 1.2, 0.28],
-    [-0.75, -2.0, 0.85, 0.19],
-  ]) {
-    can(f, [x, FLOOR + y, z], r, 0.015, round, brass, brass, METAL);
-    f.beam([x, FLOOR, z], [x, FLOOR + y, z], 0.025, 0.025, IRON, METAL);
-  }
-  {
-    const [x, z] = [-2.6, -0.6],
-      tone = [0.36, 0.14, 0.04];
-    for (const [y, r] of [
-      [0.34, 0.34],
-      [0.86, 0.26],
-    ])
-      for (let k = 0; k < round; k += 1) {
-        const a = (k / round) * Math.PI * 2,
-          b = ((k + 1) / round) * Math.PI * 2,
-          p = (v, q) => [x + Math.cos(v) * r, FLOOR + y + Math.sin(v) * r * 1.05, z + q];
-        f.face([[x, FLOOR + y, z + 0.13], p(a, 0.1), p(b, 0.1)], tone, WOOD, [0, 0, 1]);
-        f.face([[x, FLOOR + y, z - 0.13], p(b, -0.1), p(a, -0.1)], tone, WOOD, [0, 0, -1]);
-        f.face([p(a, 0.1), p(a, -0.1), p(b, -0.1), p(b, 0.1)], tint(tone, 0.7), WOOD, [Math.cos(a), Math.sin(a), 0]);
-      }
-    f.beam([x, FLOOR + 1.05, z + 0.12], [x, FLOOR + 1.85, z + 0.06], 0.06, 0.05, DARK);
-    f.box([x - 0.07, FLOOR + 1.8, z - 0.02], [x + 0.07, FLOOR + 1.98, z + 0.1], DARK, WOOD);
-  }
-  {
-    const x = 2.9,
-      z = -0.9;
-    f.box([x - 0.35, FLOOR, z - 0.75], [x + 0.05, FLOOR + 1.22, z + 0.75], [0.05, 0.03, 0.025], WOOD, "b");
-    f.box([x - 0.62, FLOOR + 0.62, z - 0.72], [x - 0.35, FLOOR + 0.72, z + 0.72], [0.05, 0.03, 0.025], WOOD);
-    f.box([x - 0.6, FLOOR + 0.72, z - 0.68], [x - 0.42, FLOOR + 0.735, z + 0.68], [0.75, 0.72, 0.64], MATTE, "b");
-    f.box([x - 1.2, FLOOR + 0.42, z - 0.35], [x - 0.85, FLOOR + 0.5, z + 0.35], gloss, MATTE);
-    for (const s of [-1, 1])
-      f.box([x - 1.12, FLOOR, z + s * 0.28 - 0.03], [x - 0.93, FLOOR + 0.42, z + s * 0.28 + 0.03], DARK, WOOD, "bt");
-  }
-  can(f, [0.2, FLOOR, -2.05], 0.19, 0.46, round, IRON, gloss);
-  for (const [x, z] of [
-    [0, 1.75],
-    [-1.4, 1.35],
-    [1.5, 1.35],
-  ]) {
-    f.beam([x, FLOOR, z], [x, FLOOR + 1.45, z], 0.025, 0.025, IRON, METAL);
-    f.beam([x, FLOOR + 1.45, z], [x, FLOOR + 1.56, z - 0.16], 0.055, 0.055, IRON, METAL);
-    can(f, [x, FLOOR, z], 0.15, 0.02, 8, IRON, IRON, METAL);
-  }
-  for (let k = 0; k < 4; k += 1)
-    f.box(
-      [-wide - 1.3, (k * FLOOR) / 4, 1.2 - k * 0.32],
-      [-wide - 0.3, ((k + 1) * FLOOR) / 4, 2.6 - k * 0.32],
-      LARCH,
-      WOOD,
-      "b",
-    );
-  return f;
-};
-const tulips = (one, two) => (level) => {
-  const f = new Form(),
-    long = 6,
-    deep = 2.2,
-    soil = [0.045, 0.032, 0.022],
-    green = [0.06, 0.17, 0.045],
-    cols = pick(level, 30, 20, 0),
-    rows = pick(level, 11, 7, 0),
-    roll = (k) => grain(k, 0, 11.7);
-  f.box([-long / 2, 0, -deep / 2], [long / 2, 0.07, deep / 2], soil, MATTE, "b");
-  if (level === "far") {
-    for (let k = 0; k < 12; k += 1)
-      for (let q = 0; q < 3; q += 1) {
-        const x = -long / 2 + (long * k) / 12,
-          z = -deep / 2 + (deep * q) / 3;
+      for (let k = 0; k < 24; k += 1) {
+        const x = -wide - 0.2 + ((2 * wide + 0.4) * (k + 0.5)) / 24;
         f.box(
-          [x, 0.1, z],
-          [x + long / 12, 0.4 + 0.08 * roll(k * 3 + q), z + deep / 3],
-          tint(roll(k * 7 + q) < k / 12 ? two : one, 0.75 + 0.3 * roll(k + q * 5)),
-          MATTE,
-          "b",
+          [x - 0.2, 0.04, front + 0.3],
+          [x + 0.2, FLOOR - 0.14, front + 0.33],
+          tint(LARCH, 0.75 + 0.2 * (k % 2)),
+          WOOD,
+          "bn",
         );
       }
-    return f;
-  }
-  if (level === "near")
-    f.box(
-      [-long / 2 + 0.05, 0.07, -deep / 2 + 0.05],
-      [long / 2 - 0.05, 0.27, deep / 2 - 0.05],
-      tint(green, 0.75),
-      MATTE,
-      "b",
-    );
-  for (let k = 0; k < cols; k += 1)
-    for (let q = 0; q < rows; q += 1) {
-      const n = k * rows + q,
-        x = -long / 2 + (long * (k + 0.2 + 0.6 * roll(n))) / cols,
-        z = -deep / 2 + (deep * (q + 0.2 + 0.6 * roll(n + 0.4))) / rows,
-        tall = 0.34 + 0.12 * roll(n + 0.7),
-        a = roll(n + 0.2) * 3,
-        c = Math.cos(a),
-        s = Math.sin(a),
-        tone = tint(roll(n + 0.9) < (k + 0.5) / cols ? two : one, 0.8 + 0.35 * roll(n + 0.1)),
-        wide = pick(level, 0.045, 0.062, 0),
-        top = tall + pick(level, 0.105, 0.115, 0),
-        up = [0, 1, 0];
-      const ring4 = (r, y, turn = 0) =>
-          [0, 1, 2, 3].map((v) => [
-            x + Math.cos(a + turn + (v * Math.PI) / 2) * r,
-            y,
-            z + Math.sin(a + turn + (v * Math.PI) / 2) * r,
-          ]),
-        low = ring4(wide * 0.45, tall),
-        mid = ring4(wide, tall + 0.045),
-        high = ring4(wide * 0.62, top);
-      for (let v = 0; v < 4; v += 1) {
-        const w = (v + 1) % 4,
-          out = [Math.cos(a + ((v + 0.5) * Math.PI) / 2), 0.35, Math.sin(a + ((v + 0.5) * Math.PI) / 2)];
-        if (level === "close") f.face([low[w], low[v], mid[v], mid[w]], tint(tone, 0.8), MATTE, out);
-        f.face([mid[w], mid[v], high[v], high[w]], tone, MATTE, out);
-      }
+    for (let h = 0; h < hoops; h += 1) {
+      const z = back + ((front - back) * h) / (hoops - 1);
+      path(
+        f,
+        [[-wide, FLOOR, z], ...Array.from({ length: n + 1 }, (_, k) => arc((k / n) * Math.PI, z)), [wide, FLOOR, z]],
+        0.12,
+        0.16,
+        LARCH,
+      );
+    }
+    for (let k = 0; k < n; k += 1) {
+      const a = (k / n) * Math.PI,
+        b = ((k + 1) / n) * Math.PI,
+        c = k % 2 ? CREAM : paint,
+        p = (v: number, z: number): number[] => {
+          const [x, y] = arc(v, z);
+          return [x * 1.02, y + 0.1, z];
+        };
+      f.face([p(a, front + 0.5), p(b, front + 0.5), p(b, back), p(a, back)], c, CLOTH);
+      f.face([p(a, back), p(b, back), [0, FLOOR, back]], tint(CREAM, 0.8), CLOTH, [0, 0, 1]);
+    }
+    for (const s of [-1, 1])
       f.face(
         [
-          [x - c * 0.012, 0.05, z - s * 0.012],
-          [x + c * 0.012, 0.05, z + s * 0.012],
-          [x, tall + 0.01, z],
+          [s * wide * 1.02, 1.8, back],
+          [s * wide * 1.02, FLOOR, back],
+          [0, FLOOR, back],
         ],
-        green,
-        LEAF,
-        up,
+        tint(CREAM, 0.8),
+        CLOTH,
+        [0, 0, 1],
       );
-      for (const g of pick(level, [-1, 1], [1], []))
+    const lamps = pick(level, 22, 14, 7);
+    for (let k = 0; k < lamps; k += 1) {
+      const [x, y] = arc(((k + 0.5) / lamps) * Math.PI, 0);
+      bulb(f, [x * 0.97, y - 0.16, front + 0.1], pick(level, 0.07, 0.085, 0.14));
+    }
+    for (const s of [-1, 1]) {
+      f.box([s * 5.05 - 0.38, FLOOR, front - 0.75], [s * 5.05 + 0.38, FLOOR + 1.5, front - 0.1], IRON, MATTE, "b");
+      if (legs)
+        for (const [y, r] of [
+          [0.45, 0.27],
+          [1.08, 0.2],
+        ]) {
+          const z = front - 0.09;
+          for (let k = 0; k < 10; k += 1) {
+            const a = (k / 10) * Math.PI * 2,
+              b = ((k + 1) / 10) * Math.PI * 2;
+            f.face(
+              [
+                [s * 5.05, FLOOR + y, z],
+                [s * 5.05 + Math.cos(a) * r, FLOOR + y + Math.sin(a) * r, z],
+                [s * 5.05 + Math.cos(b) * r, FLOOR + y + Math.sin(b) * r, z],
+              ],
+              [0.11, 0.1, 0.09],
+              MATTE,
+              [0, 0, 1],
+            );
+          }
+        }
+    }
+    if (!legs) return f;
+    const round = pick(level, 18, 10, 6),
+      brass = [0.62, 0.4, 0.1],
+      gloss = [0.3, 0.03, 0.025],
+      skin = [0.72, 0.68, 0.6];
+    {
+      const at = (a: number): number[] => [0.2 + Math.cos(a) * 0.3, FLOOR + 0.32 + Math.sin(a) * 0.3],
+        z0 = -1.45,
+        z1 = -1.05;
+      for (let k = 0; k < round; k += 1) {
+        const a = (k / round) * Math.PI * 2,
+          b = ((k + 1) / round) * Math.PI * 2;
         f.face(
           [
-            [x - s * 0.03, 0.05, z + c * 0.03],
-            [x + s * 0.03, 0.05, z - c * 0.03],
-            [x + g * c * 0.1, 0.24 + 0.08 * roll(n + g), z + g * s * 0.1],
+            [...at(a), z1],
+            [...at(b), z1],
+            [...at(b), z0],
+            [...at(a), z0],
           ],
-          tint(green, 0.8 + 0.4 * roll(n + g * 0.3)),
+          gloss,
+          MATTE,
+          [Math.cos(a), Math.sin(a), 0],
+        );
+        f.face(
+          [
+            [0.2, FLOOR + 0.32, z1],
+            [...at(a), z1],
+            [...at(b), z1],
+          ],
+          skin,
+          MATTE,
+          [0, 0, 1],
+        );
+      }
+    }
+    for (const [x, z, y, r, high] of [
+      [-0.18, -1.35, 0.62, 0.17, 0.2],
+      [0.55, -1.35, 0.62, 0.18, 0.22],
+      [0.98, -1.75, 0.3, 0.24, 0.36],
+      [-0.5, -1.75, 0.5, 0.19, 0.14],
+    ])
+      can(f, [x, FLOOR + y, z], r, high, round, gloss, skin);
+    for (const [x, z, y, r] of [
+      [-0.85, -1.4, 1.05, 0.24],
+      [1.15, -1.25, 1.2, 0.28],
+      [-0.75, -2.0, 0.85, 0.19],
+    ]) {
+      can(f, [x, FLOOR + y, z], r, 0.015, round, brass, brass, METAL);
+      f.beam([x, FLOOR, z], [x, FLOOR + y, z], 0.025, 0.025, IRON, METAL);
+    }
+    {
+      const [x, z] = [-2.6, -0.6],
+        tone = [0.36, 0.14, 0.04];
+      for (const [y, r] of [
+        [0.34, 0.34],
+        [0.86, 0.26],
+      ])
+        for (let k = 0; k < round; k += 1) {
+          const a = (k / round) * Math.PI * 2,
+            b = ((k + 1) / round) * Math.PI * 2,
+            p = (v: number, q: number): number[] => [x + Math.cos(v) * r, FLOOR + y + Math.sin(v) * r * 1.05, z + q];
+          f.face([[x, FLOOR + y, z + 0.13], p(a, 0.1), p(b, 0.1)], tone, WOOD, [0, 0, 1]);
+          f.face([[x, FLOOR + y, z - 0.13], p(b, -0.1), p(a, -0.1)], tone, WOOD, [0, 0, -1]);
+          f.face([p(a, 0.1), p(a, -0.1), p(b, -0.1), p(b, 0.1)], tint(tone, 0.7), WOOD, [Math.cos(a), Math.sin(a), 0]);
+        }
+      f.beam([x, FLOOR + 1.05, z + 0.12], [x, FLOOR + 1.85, z + 0.06], 0.06, 0.05, DARK);
+      f.box([x - 0.07, FLOOR + 1.8, z - 0.02], [x + 0.07, FLOOR + 1.98, z + 0.1], DARK, WOOD);
+    }
+    {
+      const x = 2.9,
+        z = -0.9;
+      f.box([x - 0.35, FLOOR, z - 0.75], [x + 0.05, FLOOR + 1.22, z + 0.75], [0.05, 0.03, 0.025], WOOD, "b");
+      f.box([x - 0.62, FLOOR + 0.62, z - 0.72], [x - 0.35, FLOOR + 0.72, z + 0.72], [0.05, 0.03, 0.025], WOOD);
+      f.box([x - 0.6, FLOOR + 0.72, z - 0.68], [x - 0.42, FLOOR + 0.735, z + 0.68], [0.75, 0.72, 0.64], MATTE, "b");
+      f.box([x - 1.2, FLOOR + 0.42, z - 0.35], [x - 0.85, FLOOR + 0.5, z + 0.35], gloss, MATTE);
+      for (const s of [-1, 1])
+        f.box([x - 1.12, FLOOR, z + s * 0.28 - 0.03], [x - 0.93, FLOOR + 0.42, z + s * 0.28 + 0.03], DARK, WOOD, "bt");
+    }
+    can(f, [0.2, FLOOR, -2.05], 0.19, 0.46, round, IRON, gloss);
+    for (const [x, z] of [
+      [0, 1.75],
+      [-1.4, 1.35],
+      [1.5, 1.35],
+    ]) {
+      f.beam([x, FLOOR, z], [x, FLOOR + 1.45, z], 0.025, 0.025, IRON, METAL);
+      f.beam([x, FLOOR + 1.45, z], [x, FLOOR + 1.56, z - 0.16], 0.055, 0.055, IRON, METAL);
+      can(f, [x, FLOOR, z], 0.15, 0.02, 8, IRON, IRON, METAL);
+    }
+    for (let k = 0; k < 4; k += 1)
+      f.box(
+        [-wide - 1.3, (k * FLOOR) / 4, 1.2 - k * 0.32],
+        [-wide - 0.3, ((k + 1) * FLOOR) / 4, 2.6 - k * 0.32],
+        LARCH,
+        WOOD,
+        "b",
+      );
+    return f;
+  };
+const tulips =
+  (one: number[], two: number[]) =>
+  (level: Level): Form => {
+    const f = new Form(),
+      long = 6,
+      deep = 2.2,
+      soil = [0.045, 0.032, 0.022],
+      green = [0.06, 0.17, 0.045],
+      cols = pick(level, 30, 20, 0),
+      rows = pick(level, 11, 7, 0),
+      roll = (k: number): number => grain(k, 0, 11.7);
+    f.box([-long / 2, 0, -deep / 2], [long / 2, 0.07, deep / 2], soil, MATTE, "b");
+    if (level === "far") {
+      for (let k = 0; k < 12; k += 1)
+        for (let q = 0; q < 3; q += 1) {
+          const x = -long / 2 + (long * k) / 12,
+            z = -deep / 2 + (deep * q) / 3;
+          f.box(
+            [x, 0.1, z],
+            [x + long / 12, 0.4 + 0.08 * roll(k * 3 + q), z + deep / 3],
+            tint(roll(k * 7 + q) < k / 12 ? two : one, 0.75 + 0.3 * roll(k + q * 5)),
+            MATTE,
+            "b",
+          );
+        }
+      return f;
+    }
+    if (level === "near")
+      f.box(
+        [-long / 2 + 0.05, 0.07, -deep / 2 + 0.05],
+        [long / 2 - 0.05, 0.27, deep / 2 - 0.05],
+        tint(green, 0.75),
+        MATTE,
+        "b",
+      );
+    for (let k = 0; k < cols; k += 1)
+      for (let q = 0; q < rows; q += 1) {
+        const n = k * rows + q,
+          x = -long / 2 + (long * (k + 0.2 + 0.6 * roll(n))) / cols,
+          z = -deep / 2 + (deep * (q + 0.2 + 0.6 * roll(n + 0.4))) / rows,
+          tall = 0.34 + 0.12 * roll(n + 0.7),
+          a = roll(n + 0.2) * 3,
+          c = Math.cos(a),
+          s = Math.sin(a),
+          tone = tint(roll(n + 0.9) < (k + 0.5) / cols ? two : one, 0.8 + 0.35 * roll(n + 0.1)),
+          wide = pick(level, 0.045, 0.062, 0),
+          top = tall + pick(level, 0.105, 0.115, 0),
+          up = [0, 1, 0];
+        const ring4 = (r: number, y: number, turn = 0): number[][] =>
+            [0, 1, 2, 3].map((v) => [
+              x + Math.cos(a + turn + (v * Math.PI) / 2) * r,
+              y,
+              z + Math.sin(a + turn + (v * Math.PI) / 2) * r,
+            ]),
+          low = ring4(wide * 0.45, tall),
+          mid = ring4(wide, tall + 0.045),
+          high = ring4(wide * 0.62, top);
+        for (let v = 0; v < 4; v += 1) {
+          const w = (v + 1) % 4,
+            out = [Math.cos(a + ((v + 0.5) * Math.PI) / 2), 0.35, Math.sin(a + ((v + 0.5) * Math.PI) / 2)];
+          if (level === "close") f.face([low[w], low[v], mid[v], mid[w]], tint(tone, 0.8), MATTE, out);
+          f.face([mid[w], mid[v], high[v], high[w]], tone, MATTE, out);
+        }
+        f.face(
+          [
+            [x - c * 0.012, 0.05, z - s * 0.012],
+            [x + c * 0.012, 0.05, z + s * 0.012],
+            [x, tall + 0.01, z],
+          ],
+          green,
           LEAF,
           up,
         );
-    }
-  return f;
-};
+        for (const g of pick(level, [-1, 1], [1], []))
+          f.face(
+            [
+              [x - s * 0.03, 0.05, z + c * 0.03],
+              [x + s * 0.03, 0.05, z - c * 0.03],
+              [x + g * c * 0.1, 0.24 + 0.08 * roll(n + g), z + g * s * 0.1],
+            ],
+            tint(green, 0.8 + 0.4 * roll(n + g * 0.3)),
+            LEAF,
+            up,
+          );
+      }
+    return f;
+  };
 const SNOW = [0.8, 0.86, 0.92];
-const snowBlock = (level) => {
+const snowBlock = (level: Level): Form => {
   const f = new Form(),
     n = pick(level, 40, 40, 12),
     fine = [
@@ -727,7 +756,7 @@ const snowBlock = (level) => {
       [0.97, 0.45],
       [0, 0.46],
     ]);
-  const at = ([r, h], k) => {
+  const at = ([r, h]: number[], k: number): number[] => {
     const a = (k / n) * Math.PI * 2,
       c = Math.cos(a),
       s = Math.sin(a),
@@ -774,7 +803,7 @@ export const shown = {
   lights_18: string(18),
   lights_19: string(19),
   lights_20: string(20),
-  lit_gate: (level) => {
+  lit_gate: (level: Level): Form => {
     const f = new Form(),
       n = pick(level, 14, 9, 6),
       wide = 2,
@@ -803,11 +832,11 @@ export const shown = {
     }
     return f;
   },
-  lit_star: (level) => {
+  lit_star: (level: Level): Form => {
     const f = new Form(),
       mid = [0, 2.1, 0],
       base = 0.5,
-      ways = [];
+      ways: number[][] = [];
     for (const x of [-1, 0, 1])
       for (const y of [-1, 0, 1])
         for (const z of [-1, 0, 1])
@@ -837,7 +866,7 @@ export const shown = {
       f.beam([x, 0, z], [x * 0.12, 1.3, z * 0.12], 0.07, 0.07, DARK);
     return f;
   },
-  lit_balls: (level) => {
+  lit_balls: (level: Level): Form => {
     const f = new Form();
     for (const [x, z, r] of [
       [-0.75, 0, 1.15],
@@ -850,7 +879,7 @@ export const shown = {
       for (let h = 0; h < hoops; h += 1) {
         const tilt = (h / hoops) * Math.PI,
           lean = 0.5 + 0.9 * ((h * 0.618) % 1),
-          at = (a) => {
+          at = (a: number): number[] => {
             const u = Math.cos(a) * r,
               v = Math.sin(a) * r,
               y = v * Math.sin(lean),
@@ -874,7 +903,7 @@ export const shown = {
     }
     return f;
   },
-  lit_tree: (level) => {
+  lit_tree: (level: Level): Form => {
     const f = new Form(),
       high = 8.6,
       wide = 2.3,
@@ -894,7 +923,7 @@ export const shown = {
           out = r * (0.84 + 0.26 * luck),
           half = (Math.PI / round) * 1.35,
           c = FIR[(t + k) % 3].map((v) => v * (0.8 + 0.5 * luck)),
-          p = (b, q, h) => [Math.cos(b) * q, h, Math.sin(b) * q];
+          p = (b: number, q: number, h: number): number[] => [Math.cos(b) * q, h, Math.sin(b) * q];
         f.face(
           [
             p(a, 0.1, y + rise),
