@@ -15,6 +15,7 @@ import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
+import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
 import { note, see, show } from "./core/view.ts";
 import { ease } from "./core/ease.ts";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
@@ -257,45 +258,11 @@ const heaven = gpu.sky(scene),
   day = daylight(heaven, still),
   shadows = shade(renderer, heaven.sun);
 
-const lab: Record<string, unknown> = {},
+const AGAIN = 4000,
+  lab: Record<string, unknown> = {},
   systems = new Map<string, boolean>(),
-  late = <T>(name: string, making: Promise<T>): { now: T | null } => {
-    const it: { now: T | null } = { now: null };
-    systems.set(name, false);
-    making
-      .then((made) => {
-        it.now = made;
-        lab[name] = made;
-      })
-      .catch((e) => {
-        console.warn("no", name, String(e));
-      })
-      .finally(() => systems.set(name, true));
-    return it;
-  };
-const demand = <T>(name: string, make: () => Promise<T>) => {
-  const it = {
-    now: null as T | null,
-    asked: false,
-    ask: (): Promise<void> => {
-      if (it.asked) return Promise.resolve();
-      it.asked = true;
-      return make().then(
-        (made) => {
-          it.now = made;
-          lab[name] = made;
-        },
-        (e: unknown) => {
-          console.warn("no", name, String(e));
-          setTimeout(() => {
-            it.asked = false;
-          }, AGAIN);
-        },
-      );
-    },
-  };
-  return it;
-};
+  late = <T>(name: string, making: Promise<T>): { now: T | null } => lateOf(name, making, lab, systems),
+  demand = <T>(name: string, make: () => Promise<T>) => demandOf(name, make, lab, AGAIN);
 const wait = (ms: number) =>
     new Promise((done) => {
       setTimeout(done, ms);
@@ -308,19 +275,8 @@ const HALLS = { x: 410, y: 505, near: 430 },
   comes = async ({ x, y, near }: typeof HALLS) => {
     while (!gameOf(world.get().game).needs.includes("halls") && Math.hypot(me.x - x, me.y - y) > near) await wait(500);
   };
-const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } => {
-  const it: { now: T | null } = { now: null };
-  opened()
-    .then(make)
-    .then((made) => {
-      it.now = made;
-      lab[name] = made;
-    })
-    .catch((e) => {
-      console.warn("no", name, String(e));
-    });
-  return it;
-};
+const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } =>
+  afterwardsAt(name, make, opened, lab);
 
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
@@ -1184,7 +1140,6 @@ world.on((now, old) => {
   uni.uFront.value.set(me.x, me.y, -1, -1);
   if (curtain.phase !== "open") begin();
 });
-const AGAIN = 4000;
 type Extras = { neon: Neon; old: Old };
 const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
   neon: () => import("./neon").then((m) => m.neon(scene, blocks, land.height)),
