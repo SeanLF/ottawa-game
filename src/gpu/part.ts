@@ -12,6 +12,12 @@ export interface Opening {
   top?: "round" | "pointed";
   trim?: number;
   glass?: number;
+  finish?: string;
+  first?: number;
+  shop?: number;
+  fin?: number;
+  spandrel?: number;
+  band?: number;
 }
 
 export const FINISHES = ["paint", "metal", "boards", "ashlar", "brick"] as const;
@@ -34,8 +40,8 @@ const RULES: Readonly<Record<string, Finish>> = {
 };
 export const STEPS = (looks as { steps: number }).steps;
 export const LOOKS: readonly string[] = looks.looks;
-const STYLES = 8,
-  ROWS = table.looks as Readonly<Record<string, Opening>>,
+export const STYLES = 8;
+const ROWS = table.looks as Readonly<Record<string, Opening>>,
   MADE: readonly Finish[] = ["ashlar", "brick", "boards", "ashlar"],
   BY_MADE = ["hall", "belfry", "rows", "arches", "slits", "ribbons", "masonry"],
   STONY = ["windowed", "storeys", "strip", "lancet", "arch", "court", "terrace"];
@@ -43,12 +49,20 @@ const splitOf = (id: number): { name: string; style: number } => ({
   name: LOOKS[Math.floor(id / STYLES)] ?? "",
   style: id % STYLES,
 });
+export const CITY = LOOKS.length * STYLES;
+export const CHOICE = 4;
+const CITY_ROWS: readonly Opening[] = table.city.flatMap((kind) => kind.rows as Opening[]);
+export const ROWS_IN_ALL = CITY + CITY_ROWS.length;
+export const single = ({ every, glass }: Opening): boolean => every >= 999 || glass === 1;
+export const TONES: readonly (readonly number[])[] = FINISHES.flatMap((f) => table.tones[f]);
 export const rowOf = (id: number): Opening | undefined => {
+  if (id >= CITY) return CITY_ROWS[id - CITY];
   const { name, style } = splitOf(id),
     base = BY_MADE.includes(name) ? style - (style % 4) : style;
   return ROWS[`${name}:${base}`] ?? ROWS[name];
 };
 export const finishOf = (id: number): Finish => {
+  if (id >= CITY) return FINISHES.find((f) => f === CITY_ROWS[id - CITY]?.finish) ?? "paint";
   const { name, style } = splitOf(id);
   if (BY_MADE.includes(name)) return MADE[style % 4];
   return STONY.includes(name) ? "ashlar" : (RULES[name] ?? "paint");

@@ -23,7 +23,7 @@ import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
 import sheet from "../embassies/atlas.json";
 import { effects } from "./effects";
-import { facade } from "./facade";
+import { cityWall, partWall } from "./openings.ts";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Stuff } from "./light";
@@ -31,7 +31,7 @@ import { ofObject, ownOf } from "./own";
 import { evenly, spots } from "./sets";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
-import { houseSkins, painted, paneSkin, partSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
+import { houseSkins, painted, paneSkin, wallSkin, pavingSkin, sortOf, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -163,7 +163,7 @@ const makers = (world: World) => {
     },
     piece: (key: string) =>
       key === "housewall" || key === "partsolid"
-        ? (parts ??= partSkin(world, key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
+        ? (parts ??= wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
         : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
       const works = key === "shore" ? SHORE : WORKS,
@@ -192,7 +192,11 @@ const makers = (world: World) => {
       }
       return m;
     },
-    brick: () => facade(world, unpacked),
+    brick: () => {
+      const m = wallSkin(world, cityWall(unpacked));
+      m.positionNode = shapes.lifted();
+      return m;
+    },
     roof: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
         seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,

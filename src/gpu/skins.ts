@@ -31,7 +31,7 @@ import { Glazing, Stuff } from "./light.ts";
 import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { type Finish, FINISHES } from "./part.ts";
-import { openings } from "./openings.ts";
+import { openings, type Wall } from "./openings.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -207,9 +207,12 @@ const glow = (world: World): Stuff => {
   return m;
 };
 
-export const partSkin = (world: World, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
-  const seen = openings(),
-    tone = mix(seen.tone, calm(seen.tone).mul(1.2).add(0.02), seen.trim) as unknown as V3,
+const DRESSED = vec3(0.5, 0.47, 0.41),
+  PANEL = vec3(0.09, 0.1, 0.105);
+export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
+  const seen = openings(from),
+    dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
+    tone = mix(mix(seen.tone, dressed, seen.trim), PANEL, seen.panel) as unknown as V3,
     masks = new Map<Finish, F>(
       FINISHES.map((finish, k) => [finish, step(seen.finish.sub(k).abs(), 0.5) as unknown as F]),
     ),
@@ -235,9 +238,11 @@ export const partSkin = (world: World, side: THREE.Side = THREE.DoubleSide): THR
     { hole, pane, bar, frame, lit } = seen,
     flat = max(pane, hole.mul(0.6)),
     clear = pane.mul(bar.oneMinus()),
-    wall = pick((m) => m.colorNode as unknown as V3, vec3(0)).mul(hole.sub(pane).clamp(0, 1).mul(0.6).oneMinus());
+    wall = pick((m) => m.colorNode as unknown as V3, vec3(0))
+      .mul(hole.sub(pane).clamp(0, 1).mul(0.6).oneMinus())
+      .mul(seen.shade);
   part.name = "part";
-  part.colorNode = mix(mix(wall, vec3(0.012), pane), frame, bar);
+  part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.3, 0.285, 0.25), seen.blind), pane), frame, bar);
   part.normalNode = mix(
     pick((m) => m.normalNode as unknown as V3 | undefined, normalView as unknown as V3),
     normalView,
@@ -258,7 +263,9 @@ export const partSkin = (world: World, side: THREE.Side = THREE.DoubleSide): THR
     behind().mul(room).mul(0.16),
     vec3(1, 0.62, 0.28).mul(behind().mul(1.6)).mul(lit),
     world.night,
-  ).mul(clear);
+  )
+    .mul(clear)
+    .mul(seen.blind.mul(0.8).oneMinus());
   return part;
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
