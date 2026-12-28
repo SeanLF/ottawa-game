@@ -1,8 +1,10 @@
+import type * as THREE from "three";
 import type { Exhibit } from "./items-layout.ts";
 
 export interface Source {
   name: string;
   list(): Promise<Exhibit[]>;
+  make(id: string): Promise<THREE.Object3D>;
 }
 
 export interface Gathered {

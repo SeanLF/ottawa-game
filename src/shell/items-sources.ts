@@ -19,6 +19,13 @@ const shrubSource: Source = {
         radius: Math.max(data.label.width / 2, wide),
       }),
     ),
+  make: async (id) => {
+    const kind = id.slice("shrub:".length),
+      size = (data.shrubs as unknown as Record<string, [number, number]>)[kind];
+    if (!size) throw new Error(`no shrub ${id}`);
+    const { shrubObject } = await import("../green/shrubs.ts");
+    return shrubObject(kind, size[0], size[1]);
+  },
 };
 
 export const sources: readonly Source[] = [shrubSource, insideSource, treeSource, vehicleSource];

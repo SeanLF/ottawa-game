@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../packed/binary";
 import { AGAIN, packed } from "../packed/packed";
 import { Bed, plain, range } from "./common";
+import { KINDS, type Kind } from "./kinds";
 import { type Detail, details, forms, table } from "./stand";
 
 export const NEAR = [30, 32, 34],
@@ -69,7 +70,7 @@ export const stand = async (scene: THREE.Scene): Promise<Beds> => {
     beds: Beds = { near: [], middle: [], light: [], shade: [] };
   const loaded = await Promise.all(
     forms.map((form) => {
-      const { leaf, bark } = table.forms[form];
+      const { leaf, bark } = table.forms[form as keyof typeof table.forms];
       return Promise.all([
         modelOf(gltf, `/trees/stand-${form}.glb`),
         foliage(`sprig-${leaf}`),
@@ -89,4 +90,42 @@ export const stand = async (scene: THREE.Scene): Promise<Beds> => {
       }
     }
   return beds;
+};
+
+const withRow = (g: THREE.BufferGeometry, high: number, wide: number, slot: number): THREE.BufferGeometry => {
+  const n = g.getAttribute("position").count,
+    tree = new Float32Array(n * 4),
+    kind = new Float32Array(n * 4),
+    t = [0, 0, 0, high],
+    k = [wide, 0, slot * 2, 0];
+  for (let i = 0; i < n; i += 1) {
+    tree.set(t, i * 4);
+    kind.set(k, i * 4);
+  }
+  g.setAttribute("tree", new THREE.BufferAttribute(tree, 4));
+  g.setAttribute("kind", new THREE.BufferAttribute(kind, 4));
+  return g;
+};
+export const treeOf = async (kind: Kind, high: number, wide: number): Promise<THREE.Group> => {
+  const form = (table.kinds as Record<Kind, string>)[kind],
+    { leaf, bark } = table.forms[form as keyof typeof table.forms];
+  const [model, leafMap, woodMap] = await Promise.all([
+    modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), `/trees/stand-${form}.glb`),
+    foliage(`sprig-${leaf}`),
+    packed(`trees-bark-${bark}-color`, true, AGAIN),
+  ]);
+  const [leaves, wood] = ["leaf", "wood"].map((part) => shaped(model.scene, `0-near-${part}`)),
+    leafMaterial = named(
+      family("leaf", "grown"),
+      new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: 0.42 }),
+    ),
+    woodMaterial = named(family("wood", "grown"), new THREE.MeshLambertMaterial({ map: woodMap }));
+  leafMaterial.defines = woodMaterial.defines = range(null, null);
+  const slot = KINDS.indexOf(kind),
+    group = new THREE.Group();
+  group.add(
+    new THREE.Mesh(withRow(leaves, high, wide, slot), leafMaterial),
+    new THREE.Mesh(withRow(wood, high, wide, slot), woodMaterial),
+  );
+  return group;
 };
