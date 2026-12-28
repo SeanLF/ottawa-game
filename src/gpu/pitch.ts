@@ -16,7 +16,7 @@ const line = (at: F, half: number): F => {
 const shadeOf = (cell: F): F => cell.floor().mul(12.9898).sin().mul(43758.5453).fract() as unknown as F;
 export const pitched = (tone: V3): { colour: V3; roof: F; copper: F } => {
   const n = normalWorldGeometry,
-    roof = smoothstep(0.2, 0.3, n.y).mul(smoothstep(0.93, 0.98, n.y).oneMinus()) as unknown as F,
+    roof = smoothstep(0.07, 0.13, n.y).mul(smoothstep(0.93, 0.98, n.y).oneMinus()) as unknown as F,
     side = vec2(n.z, n.x.negate()).div(max(n.xz.length(), 0.05)),
     along = positionWorld.xz.dot(side) as unknown as F,
     down = positionWorld.y.div(max(n.xz.length(), 0.25)) as unknown as F,

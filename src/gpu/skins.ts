@@ -149,8 +149,8 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => 
   const top = lying(world, {
     share: 1.05,
     colour: mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
-    rough: float(rough).add(fine.sub(0.5).mul(0.5)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
-    normal: bumpMap(fine, float(0.12)) as unknown as V3,
+    rough: float(rough).add(fine.sub(0.5).mul(0.16)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
+    normal: bumpMap(fine, float(0.003)) as unknown as V3,
   });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
@@ -197,10 +197,12 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
     fine = spots(world.noise, 6, across()).g,
     dust = smoothstep(0.45, 1, spots(world.noise, 12, across()).a);
+  const top = open ? float(0) : step(0.98, normalWorldGeometry.y),
+    grit = spots(world.noise, 0.7, positionWorld.xz).a;
   m.name = open ? "shop glass" : "glass";
-  m.colorNode = vec3(dust.mul(0.03).add(0.006));
-  m.roughnessNode = dust.mul(0.1).add(0.03);
-  m.normalNode = bumpMap(fine, float(open ? 0.12 : 0.35));
+  m.colorNode = mix(vec3(dust.mul(0.03).add(0.006)), vec3(0.2, 0.195, 0.185).mul(grit.mul(0.4).add(0.8)), top);
+  m.roughnessNode = mix(dust.mul(0.1).add(0.03), 0.95, top);
+  m.normalNode = bumpMap(fine, float(open ? 0.002 : 0.004));
   if (open) {
     m.transparent = true;
     m.depthWrite = false;
@@ -215,7 +217,7 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
       behind().mul(room).mul(0.16),
       vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
       lit ? world.night : float(0),
-    );
+    ).mul(top.oneMinus());
   return m;
 };
 const glow = (world: World): Stuff => {
@@ -431,7 +433,7 @@ export const thingSkin = (world: World): Stuff => {
     float(0.92),
     is(CODES.glass).select(
       float(0.08),
-      is(CODES.wood).select(float(0.75), spots(world.noise, 0.6, across()).a.mul(0.35).add(0.28)),
+      is(CODES.wood).select(float(0.75), spots(world.noise, 0.6, across()).a.mul(0.12).add(0.4)),
     ),
   ) as unknown as F;
   m.emissiveNode = is(CODES.glow).select(
