@@ -32,3 +32,11 @@ test("lamps that exist are not doubled, and a model without a row is left alone"
   assert.equal(lensed(once, "sedan"), once);
   assert.equal(lensed(plain, "horse"), plain);
 });
+
+test("a bright plate or pipe behind does not shine like a headlamp", () => {
+  const g = body(),
+    at = g.getAttribute("position"),
+    color = g.getAttribute("color");
+  for (let k = 0; k < at.count; k += 1) if (at.getZ(k) < 0) color.setW(k, 0.75);
+  assert.ok(lamps(lensed(g, "sedan"), true).every((z) => z > 0));
+});

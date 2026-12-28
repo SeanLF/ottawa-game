@@ -140,7 +140,7 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
           .lessThan(-0.5)
           .or(lit ? state.z.mod(10).greaterThan(1.5) : state.y.greaterThan(0.5).and(state.z.greaterThanEqual(18))),
         light = dark.not().and(harm.x.lessThanEqual(0.4)).toFloat(),
-        rear = now.night.mul(0.25).add(brake.mul(1.3)),
+        rear = now.night.mul(0.7).add(brake.mul(0.9)),
         front = now.night.mul(2.6).add(0.15),
         beacon = now.time.mul(4.2).add(2.4).sin().mul(0.5).add(0.5).pow(4).mul(1).add(0.3);
       return {
@@ -148,7 +148,7 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
         tone: base,
         ...scuffed(colour, harm, bodyAt, body, glass),
         shine: body,
-        glow: vec3(1, 0.03, 0.02)
+        glow: vec3(1, 0.012, 0.008)
           .mul(step(0.95, kind))
           .mul(rear)
           .add(

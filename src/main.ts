@@ -90,7 +90,7 @@ import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
-import { headlights } from "./traffic/headlights.ts";
+import { headlights, lampOf } from "./traffic/headlights.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
@@ -2409,11 +2409,15 @@ beat.start((now) => {
       lamps(now);
       const { ride, x, y, z, face } = walker.pose();
       screened(!ride && within(beds(x, y), x, y));
+      const lamp = ride && lampOf(ride, engined(ride));
       heads.step(
         uni.uNight.value,
         me,
-        ride && engined(ride) ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long } : null,
-        [...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars"), ...(buses.now?.rides ?? [])],
+        lamp && ride ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp } : null,
+        [
+          ...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "carts").map((r) => ({ ...r, lamp: r.fleet })),
+          ...(buses.now?.rides ?? []),
+        ],
       );
     },
     undefined,

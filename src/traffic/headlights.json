@@ -1,1 +1,8 @@
-{ "most": 14, "far": 110, "reach": 42, "angle": 0.46, "soft": 0.85, "power": 85, "high": 0.75, "falls": 0.045, "wide": 5.5, "long": 17 }
+{ "most": 14, "far": 110, "reach": 42, "angle": 0.46, "soft": 0.85, "power": 85, "falls": 0.045, "wide": 5.5, "long": 17,
+  "lamps": {
+    "cars": { "share": 1, "high": 0.75 }, "ploughs": { "share": 1.2, "high": 1.5 }, "bikes": { "share": 0.3, "high": 0.9 },
+    "bike": { "share": 0.3, "high": 0.9 }, "ebike": { "share": 0.4, "high": 0.9 }, "cargo": { "share": 0.35, "high": 0.8 },
+    "scooter": { "share": 0.25, "high": 0.9 }, "monowheel": { "share": 0.25, "high": 0.5 },
+    "motorcycle": { "share": 0.8, "high": 0.85 }, "snowmobile": { "share": 0.9, "high": 0.8 },
+    "dogsled": { "share": 0.3, "high": 1.5 }, "carriage": { "share": 0.2, "high": 1.6 }
+  } }

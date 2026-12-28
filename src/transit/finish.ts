@@ -106,8 +106,8 @@ const shell = (part: V4, own: V4, at: V3, up: V3) => {
 };
 
 const headlights = (kind: F, lamp: V4, x: F): V3 => {
-  const rear = vec3(1, 0.03, 0.02)
-      .mul(now.night.mul(0.3).add(lamp.x.mul(1.5)))
+  const rear = vec3(1, 0.012, 0.008)
+      .mul(now.night.mul(0.7).add(lamp.x.mul(0.9)))
       .mul(step(0.95, kind)),
     front = vec3(1, 0.95, 0.86).mul(now.night.mul(2.6).add(0.35)).mul(tagged(kind, 191)),
     signal = vec3(1, 0.36, 0.02)

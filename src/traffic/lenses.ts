@@ -55,9 +55,17 @@ const fitted = (body: THREE.Mesh, row: Row, end: "head" | "tail", from: number):
   });
 };
 
+const dimmed = (g: THREE.BufferGeometry): void => {
+  const at = g.getAttribute("position"),
+    color = g.getAttribute("color");
+  for (let k = 0; k < at.count; k += 1)
+    if (at.getZ(k) < 0 && color.getW(k) >= 0.68 && color.getW(k) < 0.95) color.setW(k, 0);
+};
+
 export const lensed = (g: THREE.BufferGeometry, id: string): THREE.BufferGeometry => {
   const row = rows[id];
   if (!row) return g;
+  dimmed(g);
   g.computeBoundingBox();
   const { min, max } = g.boundingBox!,
     body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),

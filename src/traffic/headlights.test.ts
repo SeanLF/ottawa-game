@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Scene } from "three";
-import { headlights, type Lamped, nearest } from "./headlights.ts";
+import { headlights, lampOf, type Lamped, nearest } from "./headlights.ts";
 import rules from "./headlights.json" with { type: "json" };
 
 const car = (x: number): Lamped => ({ x, y: 0, z: 1, dx: 1, dy: 0, front: 2 });
@@ -19,4 +19,12 @@ test("the car he drives always has light at night, and nobody by day", () => {
   assert.equal(lamps.spots.filter((s) => s.visible).length, rules.most);
   lamps.step(0, { x: 0, y: 0 }, car(90), crowd);
   assert.ok(lamps.spots.every((s) => !s.visible));
+});
+test("every ride with a lamp has a row, engines without one shine like a car, and skis stay dark", () => {
+  assert.equal(lampOf("bike", false), "bike");
+  assert.equal(lampOf("dump-truck", true), "cars");
+  assert.equal(lampOf("skis", false), null);
+  const lamps = headlights(new Scene());
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), lamp: "bike" }, [car(5)]);
+  assert.ok(lamps.spots[0].intensity > 0 && lamps.spots[0].intensity < lamps.spots[1].intensity);
 });
