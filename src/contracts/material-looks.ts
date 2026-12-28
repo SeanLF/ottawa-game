@@ -40,7 +40,7 @@ const schema = z.discriminatedUnion("kind", [
   basic,
   z.strictObject({ kind: z.literal("road"), road: z.enum(["deck", "lane", "track"]) }),
   z.strictObject({ kind: z.literal("paving"), pattern: z.enum(Object.keys(patterns) as [Pattern, ...Pattern[]]) }),
-  z.strictObject({ kind: z.literal("house"), coat }),
+  z.strictObject({ kind: z.literal("house"), coat, wide: z.number().positive().optional() }),
   z.strictObject({ kind: z.literal("piece"), side: z.enum(["front", "double"]) }),
   z.strictObject({ kind: z.literal("masonry"), shore: z.boolean() }),
   z.strictObject({ kind: z.literal("blade"), height: z.number().positive() }),
