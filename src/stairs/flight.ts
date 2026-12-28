@@ -86,25 +86,38 @@ export const footed = (stair: Stair, floor: (x: number, y: number) => number | n
       nx = (-(b[1] - a[1]) / l) * wide,
       ny = ((b[0] - a[0]) / l) * wide;
     for (let q = k === 1 ? 0 : 1; q <= n; q += 1) {
-      const mix = (from: number, to: number) => from + ((to - from) * q) / n,
-        x = mix(a[0], b[0]),
-        y = mix(a[1], b[1]),
-        z = mix(a[2], b[2]),
+      const t = q / n,
+        x = MathUtils.lerp(a[0], b[0], t),
+        y = MathUtils.lerp(a[1], b[1], t),
+        z = MathUtils.lerp(a[2], b[2], t),
         side = (c: number) => {
           const had = stair.bank;
-          return had ? mix(had[k * 2 - 2 + c], had[k * 2 + c]) : z;
+          return had ? MathUtils.lerp(had[k * 2 - 2 + c], had[k * 2 + c], t) : z;
         };
       at.push(
         x,
         y,
-        now[0] + rise * (keeps ? (z - was[0]) / old : mix(far[k - 1], far[k]) / far[points - 1]),
-        mix(a[3], b[3]),
+        now[0] + rise * (keeps ? (z - was[0]) / old : MathUtils.lerp(far[k - 1], far[k], t) / far[points - 1]),
+        MathUtils.lerp(a[3], b[3], t),
       );
       bank.push(floor(x + nx, y + ny) ?? side(0), floor(x - nx, y - ny) ?? side(1));
     }
   }
   return { ...stair, at, bank: stair.bank && bank, n: Math.max(1, Math.round(Math.abs(rise) / rules.step)) };
 };
+const risersOf = (line: Spot[], foot: number, rise: number, n: number): number[] =>
+  Array.from({ length: n }, (_, i) => {
+    const z = foot + i * rise + (i ? 1e-4 : Math.min(rules.start, rise / 3)),
+      k = Math.max(
+        1,
+        line.findIndex((p) => p[1] > z),
+      );
+    return MathUtils.lerp(
+      line[k - 1][0],
+      line[k][0],
+      (z - line[k - 1][1]) / Math.max(1e-6, line[k][1] - line[k - 1][1]),
+    );
+  });
 export const flight = (stair: Stair): Flight => {
   let nodes = Array.from({ length: stair.at.length / 4 }, (_, k) => stair.at.slice(k * 4, k * 4 + 4));
   const turned = nodes[nodes.length - 1][2] < nodes[0][2],
@@ -146,18 +159,7 @@ export const flight = (stair: Stair): Flight => {
       nodes.map((n, k): Spot => [far[k], n[2]]),
       bends,
     );
-  const risers = Array.from({ length: stair.n }, (_, i) => {
-    const z = foot + i * rise + (i ? 1e-4 : Math.min(rules.start, rise / 3)),
-      k = Math.max(
-        1,
-        line.findIndex((n) => n[1] > z),
-      );
-    return MathUtils.lerp(
-      line[k - 1][0],
-      line[k][0],
-      (z - line[k - 1][1]) / Math.max(1e-6, line[k][1] - line[k - 1][1]),
-    );
-  });
+  const risers = risersOf(line, foot, rise, stair.n);
   const cut = (s: number): Cut => {
     const k = pieceAt(far, s),
       a = nodes[k - 1],
