@@ -6,8 +6,9 @@ import type { Terrain } from "../city/terrain";
 import { lots, me, uni } from "../core/core";
 import { type Gear, geared, type Landing, lever, still, throwTo, tremble } from "./crawler.ts";
 import { past } from "../core/past";
-import { plume } from "./plume";
+import { spray } from "./spray.ts";
 import { along, roadway } from "../road/roads";
+import { smokes, turns } from "./throw.ts";
 import { longest, out, room, type Round, speed, worth } from "./sweeping";
 import type { Box } from "../transit/sight";
 import { garage, packed, type Vehicle, type Yard } from "./wheels";
@@ -85,7 +86,7 @@ export const rounds = async (
     most = rows.reduce((a, r) => a + r.most, 0) + VISITORS,
     yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true),
     flashes = beacons(scene, 8),
-    throws = plume(scene, 24);
+    throws = spray(scene, 24);
   const chance = lots(Math.floor(Math.random() * 1e9) + 5),
     meets = new Map<number, number[]>(),
     near = new Map<string, Set<number>>(),
@@ -280,7 +281,7 @@ export const rounds = async (
     const gauge = yard.list[m.kind].belts ?? 0,
       by = Math.max(-TURN * dt, Math.min(TURN * dt, turn)),
       works = m.v > 0.2 && Math.abs(turn) < 0.5;
-    if (yard.list[m.kind].jets?.some((j) => j.chute !== undefined) && uni.uT.value - m.looked > 0.4) {
+    if (turns(yard.list[m.kind].id) && uni.uT.value - m.looked > 0.4) {
       Object.assign(m, throwTo([landing(m, 0), landing(m, 1)], m.aim), { looked: uni.uT.value });
     }
     m.gear = geared(m.gear, { ahead: m.v * dt, turn: by, gauge, works, dt, aim: m.aim, clear: m.clear });
@@ -295,7 +296,7 @@ export const rounds = async (
   const driven = (m: Small, now: Visit, dt: number): void => {
     const turn = Math.atan2(Math.sin(now.face - m.face), Math.cos(now.face - m.face)),
       works = now.v > 0.2;
-    if (yard.list[m.kind].jets?.some((j) => j.chute !== undefined) && uni.uT.value - m.looked > 0.4)
+    if (turns(yard.list[m.kind].id) && uni.uT.value - m.looked > 0.4)
       Object.assign(m, throwTo([landing(m, 0), landing(m, 1)], m.aim), { looked: uni.uT.value });
     m.gear = geared(m.gear, {
       ahead: now.v * dt,
@@ -319,13 +320,12 @@ export const rounds = async (
     place.makeBasis(left, up, ahead).setPosition(m.x, m.z + 0.02, -m.y);
     const { gear } = m,
       his = (m as Partial<Small>).his === "stands",
-      { belts, jets = [], lamps } = yard.list[m.kind],
+      { id, belts, lamps } = yard.list[m.kind],
       load = Math.min(1, m.v / pace);
-    if (!his && far < NEAR && jets.some((j) => j.fume))
+    if (!his && far < NEAR && smokes(id))
       place.multiply(tilt.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + m.slot, load))));
     if (!his && far < 70 && me.lift < 40)
-      for (const jet of jets)
-        throws.put(place, jet, jet.fume ? 0.55 + 0.45 * load : gear.flow, m.z, m.dx * m.v, m.dy * m.v, gear.chute);
+      throws.put(place, id, { flow: gear.flow, load, floor: m.z, vx: m.dx * m.v, vy: m.dy * m.v, chute: gear.chute });
     if (!his && lamps?.length && far < 200) flashes.put(place, lamps);
     yard.cars
       .setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)])
