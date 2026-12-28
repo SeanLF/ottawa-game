@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { ShapeUtils, Vector2 } from "three";
 import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old/quay.ts";
 import { penOf } from "./bands.ts";
-import { frameOf, pen } from "./classic.ts";
+import { frameOf, pen, type sidesOf } from "./classic.ts";
 import type { sheet } from "./sheet.ts";
 import { spot, storey } from "./gothic.ts";
 
@@ -11,13 +11,7 @@ type Sheet = ReturnType<typeof sheet>;
 type Draw = ReturnType<typeof penOf> & { s: Sheet };
 type Frame = typeof DUFFERIN;
 type Level = (s: number, left: number) => number;
-interface Side {
-  a: Point;
-  b: Point;
-  long: number;
-  way: Point;
-  n: Point;
-}
+type Side = ReturnType<typeof sidesOf>[number];
 const gorge: { x: number; y: number; n: number; z: number[] } = JSON.parse(
   readFileSync(new URL("./gorge.json", import.meta.url), "utf8"),
 );
