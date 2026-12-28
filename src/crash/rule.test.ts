@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import weights from "../traffic/weights.json" with { type: "json" };
+import { riderMass } from "../contracts/vehicles.ts";
+import vehicles from "../contracts/vehicles.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { lying, placed, rests } from "./fall.ts";
 import { again, hard, meets, mended, never, ruleOf, sacred, things } from "./rule.ts";
 
-const his: Record<string, number> = weights.his,
-  drives = (ride: string, kmh: number, thing: string) =>
-    meets(his[ride], kmh / 3.6, hard[ride], ruleOf(thing, 900, 900)?.holds ?? null);
+const drives = (ride: string, kmh: number, thing: string) =>
+  meets(riderMass(ride), kmh / 3.6, hard[ride], ruleOf(thing, 900, 900)?.holds ?? null);
 test("a lamp post stops a car at 30 km/h and falls to one at 80", () => {
   for (const lamp of ["lamp_cobra", "lamp_town", "lamp_wood", "lamp_five"]) {
     assert.equal(drives("car", 30, lamp).falls, false, lamp);
@@ -55,7 +55,8 @@ test("it never makes him faster, and more mass always keeps more speed", () => {
     }
 });
 test("every ride has a mass and a hardness", () => {
-  for (const ride of Object.keys(rides)) assert.ok(his[ride] > 0 && hard[ride] > 0, ride);
+  for (const ride of Object.keys(rides))
+    assert.ok(Object.hasOwn(vehicles.riders, ride) && riderMass(ride) > 0 && hard[ride] > 0, ride);
 });
 test("it stands again when he has been away, never before his eyes", () => {
   assert.equal(mended(again.after + 1, 100, 0, 0), false);
