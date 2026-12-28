@@ -13,7 +13,7 @@ test("game materials get a kind by their key", () => {
 test("shadow blobs, own shaders and dream roofs are left out", () => {
   assert.equal(kind("selffalsefalsefalsefalse", [], "ShadowMaterial"), "none");
   assert.equal(kind("mist", [], "ShaderMaterial"), "none");
-  assert.equal(kind("pitched"), "none");
+  assert.equal(kind("placed solarpunk"), "none");
 });
 test("an unknown material is plain, and a stone name without colours too", () => {
   assert.equal(kind("MeshStandardMaterial Mesh"), "plain");

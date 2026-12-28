@@ -18,5 +18,6 @@
   "clock": { "rough": 0.45 },
   "prop": { "rough": 0.78 },
   "piece": { "rough": 0.6 },
-  "brokenfront": { "rough": 0.15 }
+  "brokenfront": { "rough": 0.15 },
+  "pitched": { "rough": 0.9, "worn": true }
 }
