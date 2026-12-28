@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../core/core";
+import { dreamed } from "../draw/wave.ts";
 import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded.ts";
 import { twin } from "../draw/twin";
@@ -33,11 +34,6 @@ const BOARD = 0.44,
   SKIN = 0.05,
   LIP = 1.2,
   HEARD = 20;
-const dreamt = (x: number, y: number): boolean => {
-  const w = uni.uWave.value,
-    near = w.z - Math.hypot(x - w.x, y - w.y) > 22;
-  return w.w > 0.5 ? near : !near;
-};
 const leaf = (style: Style): Shell => {
   const s = new Shell(),
     side: Segment = [0, 0, open, 0],
@@ -201,7 +197,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
             0,
             Math.min(1, wide[k] + Math.sign(goal - wide[k]) * Math.min(Math.abs(goal - wide[k]), dt / sizes.slide)),
           ),
-          dream = dreamt(door.at[0], door.at[1]) ? 1 : 0;
+          dream = dreamed(uni.uWave.value, door.at[0], door.at[1]) ? 1 : 0;
         if (next === wide[k] && dream === worn[k]) return;
         if (!wide[k] && next && goal) {
           const dx = door.at[0] - x,
