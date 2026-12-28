@@ -17,11 +17,12 @@ import { bangs, burst } from "./burst";
 import fighters from "./fighters.json" with { type: "json" };
 import { toLocal } from "../core/frame";
 import { FIGHTER, HELI, helis, NAMES } from "./hull.ts";
-import { clear, LAMPS, lamps, paint, trail, under } from "./look";
+import { clear, LAMPS, lamps, paint, trail } from "./look";
 import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./pattern";
 import { engined } from "../drink/state.ts";
 import { hold } from "../player/hold.ts";
 import { plume } from "../traffic/plume";
+import { moves } from "../draw/blocks/moves.ts";
 import { kinds, shared } from "./shapes";
 
 export interface Heard {
@@ -92,11 +93,17 @@ export const planes = async (
     beats = chop(),
     tracks = new Map<number, Track>(),
     turned = new Map<number, { way: number; bank: number }>();
-  const many = (g: THREE.BufferGeometry, m: THREE.Material, order: number, name: string): THREE.InstancedMesh => {
+  const many = (
+    g: THREE.BufferGeometry,
+    m: THREE.Material,
+    order: number,
+    name: string,
+    casts = false,
+  ): THREE.InstancedMesh => {
     const mesh = new THREE.InstancedMesh(g, m, MOST);
     Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name });
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    scene.add(mesh);
+    scene.add(casts ? moves(mesh) : mesh);
     return mesh;
   };
   const extra = (g: THREE.BufferGeometry, name: string, size: number): THREE.InstancedBufferAttribute => {
@@ -104,7 +111,7 @@ export const planes = async (
     g.setAttribute(name, a);
     return a;
   };
-  const bodies = shapes.map((k, n) => many(shared(k.body), paint(k, NAMES[n]), 6.5, `planes ${n}`)),
+  const bodies = shapes.map((k, n) => many(shared(k.body), paint(k, NAMES[n]), 6.5, `planes ${n}`, true)),
     coats = bodies.map((b) => extra(b.geometry, "coat", 4));
   const canopies = many(shapes[FIGHTER].glass!, clear(), 9, "canopies");
   const flat = new THREE.PlaneGeometry(1, 1),
@@ -131,9 +138,8 @@ export const planes = async (
     ribbon = new THREE.PlaneGeometry(1, 1, 24, 1).translate(0.5, 0, 0),
     lines = many(ribbon, trail(), 9.5, "contrails"),
     tips = extra(ribbon, "tip", 4),
-    backs = extra(ribbon, "back", 3),
-    dark = many(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), under(), 7.6, "plane shadows");
-  const all = [...bodies, canopies, lights, lines, dark],
+    backs = extra(ribbon, "back", 3);
+  const all = [...bodies, canopies, lights, lines],
     place = new THREE.Matrix4(),
     spin = new THREE.Quaternion(),
     lean = new THREE.Euler(0, 0, 0, "YZX"),
@@ -411,17 +417,6 @@ export const planes = async (
         lights.setMatrixAt(lights.count, place);
         who.setXYZW(lights.count, s.kind, s.flies ? soft(3200, 2400, s.z) : s.speed > 20 ? 1 : 0.35, 1, s.coat);
         lights.count += 1;
-      }
-      if (!s.flies && far < NEAR) {
-        dark.setMatrixAt(
-          dark.count,
-          place.compose(
-            at.set(s.x, s.z + 0.06, -s.y),
-            spin.setFromEuler(lean.set(0, s.way, 0)),
-            size.set(shapes[s.kind].long, 1, shapes[s.kind].span),
-          ),
-        );
-        dark.count += 1;
       }
       if (s.z > cold && !dream) {
         const c = Math.cos(s.pitch);
