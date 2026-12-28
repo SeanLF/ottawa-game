@@ -828,7 +828,7 @@ export const player = ({
       me.x,
       me.y,
       tall,
-      room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) ? 0.42 : 0.7,
+      room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) || inn?.mouth(me.x, me.y) ? 0.42 : 0.7,
     );
     if (ride) {
       const nose = Math.max(0, own(ride).long - NOSE),

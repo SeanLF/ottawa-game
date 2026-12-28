@@ -4,7 +4,7 @@ import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture"
 import { me } from "../core/core";
 import { cursor, type Hit } from "../page/cursor";
 import sizes from "./doors.json";
-import { type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
+import { inFront, type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import { beyond, type Opening, type Portal } from "./portal";
 import { pictureOf } from "./picture";
@@ -145,6 +145,7 @@ export const house = ({
     },
     ready: shown,
     close: (x: number, y: number): boolean => plan.doors.some((d) => Math.hypot(d.at[0] - x, d.at[1] - y) < sizes.eyes),
+    mouth: (x: number, y: number): boolean => plan.doors.some((d) => inFront(d, x, y)),
     inner: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 2.4)],
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],
     outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, sizes.front + (l.door.porch?.deep ?? 0) + far)],
