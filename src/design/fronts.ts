@@ -394,7 +394,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     Object.assign(own.attributes, g.attributes);
     const kind = new Float32Array(list.length * 4),
       stand = new Float32Array(list.length * 4),
-      size = new Float32Array(list.length * 3),
+      size = new Float32Array(list.length * 4),
       m = new THREE.InstancedMesh(own, front, list.length);
     list.forEach((p, k) => {
       const style = styles[p.style];
