@@ -1,33 +1,28 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
-  abs,
   attribute,
   clamp,
   float,
-  max,
   mix,
   mx_noise_float,
   normalGeometry,
   positionGeometry,
-  renderGroup,
   smoothstep,
-  step,
   uniform,
-  varying,
-  vec2,
   vec3,
 } from "three/tsl";
 import { type Held, hold } from "../draw/batch";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { CELL, me, name, uni } from "../core/core";
-import { blend } from "../draw/wave";
+import { blend } from "../draw/wave.ts";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";
 import { links } from "./links";
 import type { Ask, Broken, Plan, Roof } from "./roofplan";
 import { styles } from "./styles";
-import { Surface } from "../draw/blocks/surface.ts";
 
 interface Roofed {
   i: number;
@@ -40,88 +35,94 @@ interface Roofed {
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
-const wave = uniform(uni.uWave.value as unknown as THREE.Vector4).setGroup(renderGroup),
-  near = uniform(new THREE.Vector4())
-    .setGroup(renderGroup)
-    .onRenderUpdate((_, self) => {
-      const n = uni.uNear.value;
-      self.value.set(n.x, n.y, n.z, n.w);
-    }),
-  clock = uniform(0)
-    .setGroup(renderGroup)
-    .onRenderUpdate((_, self) => {
-      self.value = uni.uT.value;
-    }),
-  here = uniform(uni.uMe.value as unknown as THREE.Vector3).setGroup(renderGroup),
-  shape = () => {
-    const face = attribute<"vec4">("face", "vec4") as unknown as V4,
-      kind = attribute<"vec4">("kind", "vec4") as unknown as V4,
-      mid = attribute<"vec2">("mid", "vec2") as unknown as V2,
-      h = face.z,
-      low = h.sub(max(h.sub(13.2), 0).mul(0.8)),
-      raw = clamp(wave.z.sub(mid.distance(wave.xy)).div(blend), 0, 1) as unknown as F,
-      smooth = raw.mul(raw).mul(raw.mul(-2).add(3)),
-      dream = wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as unknown as F,
-      nw = clamp(near.z.sub(mid.distance(near.xy)).div(near.w), 0, 1) as unknown as F,
-      nb = nw.mul(nw).mul(nw.mul(-2).add(3)),
-      t = clamp(clock.sub(kind.w).sub(mid.distance(here.xy).mul(0.0025)).div(1.1), 0, 1) as unknown as F,
-      grown = t.oneMinus().pow(3).oneMinus(),
-      up = near.z.lessThan(100000).select(nb, grown),
-      at = positionGeometry.add(vec3(0, mix(h, low, dream).mul(up).add(face.w.mul(dream).mul(grown)), 0)),
-      hidden = max(step(dream, 0.02), step(up, 0));
-    return { at: mix(at, vec3(0, -900, 0), hidden) as unknown as V3, up: normalGeometry };
-  },
-  shakeTone = (tone: F): V3 =>
-    mix(
-      mix(vec3(0.35, 0.215, 0.125), vec3(0.4, 0.33, 0.25), step(0.5, tone)),
-      mix(vec3(0.2, 0.155, 0.125), vec3(0.41, 0.275, 0.155), step(2.5, tone)),
-      step(1.5, tone),
-    ) as unknown as V3,
-  woodTone = (tone: F): V3 =>
-    mix(
-      mix(
-        mix(vec3(0.52, 0.3, 0.13), vec3(0.4, 0.2, 0.1), step(0.5, tone)),
-        mix(vec3(0.58, 0.44, 0.27), vec3(0.36, 0.33, 0.29), step(2.5, tone)),
-        step(1.5, tone),
-      ),
-      mix(vec3(0.115, 0.092, 0.075), vec3(0.33, 0.085, 0.05), step(4.5, tone)),
-      step(3.5, tone),
-    ) as unknown as V3,
-  roofSkin = new Surface(
-    "pitched",
-    () => {
-      const face = varying(attribute<"vec4">("face", "vec4")) as unknown as V4,
-        kind = varying(attribute<"vec4">("kind", "vec4")) as unknown as V4,
-        q = face.xy,
-        slot = kind.y,
-        tone = kind.z,
-        row = q.y.div(0.24).floor(),
-        up = q.y.div(0.24).fract(),
-        wobble = mx_noise_float(q.mul(1.7)).mul(0.22).add(0.9) as unknown as F,
-        shake = shakeTone(tone)
-          .mul(mix(0.78, 1.16, mx_noise_float(vec2(row, 3)).mul(0.5).add(0.5)))
-          .mul(mix(0.9, 1.08, up))
-          .mul(wobble),
-        green = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), mx_noise_float(q.mul(0.7)).mul(0.5).add(0.5)).mul(
-          wobble,
+const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value)),
+  near = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+    const { x, y, z, w } = uni.uNear.value;
+    self.value.set(x, y, z, w);
+  });
+const dreamAt = (p: V2): F => {
+  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
+    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
+  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
+};
+const nearBy = (p: V2): F => {
+  const w = clamp(near.z.sub(p.distance(near.xy)).div(near.w), 0, 1) as F;
+  return w.mul(w).mul(w.mul(-2).add(3)) as F;
+};
+const low = (h: F): F => h.lessThan(13.2).select(h, h.sub(13.2).mul(0.2).add(13.2)) as F;
+const roofSkin = new Surface(
+  "pitched roof",
+  () => {
+    const face = attribute<"vec4">("face", "vec4"),
+      kind = attribute<"vec4">("kind", "vec4"),
+      mid = attribute<"vec2">("mid", "vec2"),
+      p = positionGeometry,
+      dream = dreamAt(mid),
+      up = nearBy(mid),
+      rose = smoothstep(0, 1.1, now.time.sub(kind.w)),
+      hidden = dream.lessThan(0.02).or(up.lessThanEqual(0)).select(float(1), float(0)),
+      height = p.y.add(mix(face.z, low(face.z), dream).mul(up)).add(face.w.mul(dream).mul(rose)),
+      tone = kind.z,
+      shingle = tone
+        .lessThan(0.5)
+        .select(
+          vec3(0.35, 0.215, 0.125),
+          tone
+            .lessThan(1.5)
+            .select(
+              vec3(0.4, 0.33, 0.25),
+              tone.lessThan(2.5).select(vec3(0.2, 0.155, 0.125), vec3(0.41, 0.275, 0.155)),
+            ),
         ),
-        grain = mx_noise_float(vec2(q.x.mul(14), q.y.mul(1.3)).add(kind.x))
-          .mul(0.4)
-          .add(0.8),
-        board = mix(woodTone(tone), vec3(0.1, 0.1, 0.11), step(8.5, tone)).mul(grain),
-        cell = q.fract(),
-        edge = max(abs(cell.x.sub(0.5)), abs(cell.y.sub(0.5))),
-        rim = smoothstep(0.45, 0.49, edge),
-        panel = mix(vec3(0.016, 0.026, 0.055), vec3(0.2, 0.2, 0.205), rim),
-        colour = slot
-          .lessThan(0.5)
-          .select(shake, slot.lessThan(1.5).select(green, slot.lessThan(3.5).select(board, panel))),
-        rough = slot.lessThan(0.5).select(float(0.92), slot.lessThan(3.5).select(float(0.85), float(0.28)));
-      return { look: "pitched" as const, pixel: colour, rough, shape };
-    },
-    THREE.DoubleSide,
-  );
+      woods = tone
+        .greaterThan(8.5)
+        .select(
+          vec3(0.1, 0.1, 0.11),
+          tone
+            .lessThan(0.5)
+            .select(
+              vec3(0.52, 0.3, 0.13),
+              tone
+                .lessThan(1.5)
+                .select(
+                  vec3(0.4, 0.2, 0.1),
+                  tone
+                    .lessThan(2.5)
+                    .select(
+                      vec3(0.58, 0.44, 0.27),
+                      tone
+                        .lessThan(3.5)
+                        .select(
+                          vec3(0.36, 0.33, 0.29),
+                          tone.lessThan(4.5).select(vec3(0.115, 0.092, 0.075), vec3(0.33, 0.085, 0.05)),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+      n = mx_noise_float(p.mul(2.1)).mul(0.5).add(0.5),
+      grass = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), n),
+      boards = woods.mul(n.mul(0.4).add(0.72)),
+      solar = mix(vec3(0.016, 0.026, 0.055), vec3(0.06, 0.08, 0.12), n.mul(0.6).add(0.2)),
+      slot = kind.y,
+      pixel = slot
+        .lessThan(0.5)
+        .select(
+          shingle.mul(n.mul(0.4).add(0.8)),
+          slot.lessThan(1.5).select(grass, slot.lessThan(3.5).select(boards, solar)),
+        );
+    return {
+      look: "roof",
+      pixel: pixel as unknown as V3,
+      rough: slot.lessThan(3.5).select(float(0.9), float(0.3)) as unknown as F,
+      shape: () => ({
+        at: vec3(p.x.mul(hidden.oneMinus()), height.sub(hidden.mul(900)), p.z.mul(hidden.oneMinus())) as unknown as V3,
+        up: normalGeometry,
+      }),
+    };
+  },
+  THREE.DoubleSide,
+);
 
 const plans = new Map<string, Roof>();
 let count = 0;
