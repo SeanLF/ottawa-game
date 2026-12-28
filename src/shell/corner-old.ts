@@ -93,8 +93,8 @@ const oldHouse = (): THREE.Group => {
   group.name = "old house";
   const meshOf = (part: NonNullable<typeof packed.solid>, material: THREE.Material, shadow: boolean): THREE.Mesh => {
     const geometry = new THREE.BufferGeometry();
-    for (const { name, list: own, width } of part.parts)
-      geometry.setAttribute(name, new THREE.BufferAttribute(own, width));
+    for (const { name, list: own, width, share } of part.parts)
+      geometry.setAttribute(name, new THREE.BufferAttribute(own, width, share));
     geometry.setIndex(new THREE.BufferAttribute(part.index, 1));
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, material);
