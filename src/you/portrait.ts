@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { onChip, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
+import { mirror } from "../gpu/light.ts";
 import { nodesOf } from "../gpu/standin.ts";
 import { caped } from "../fly/caped.ts";
 import { wrap } from "../people/gaze.ts";
@@ -42,20 +42,16 @@ const spot = (): THREE.Mesh => {
   m.position.y = 0.002;
   return m;
 };
-const build = async (chip: THREE.WebGPURenderer) => {
+const build = async () => {
   const { bones, frames, acts } = await fetch(`/models/folk/${MOVES}.json`).then((r) => {
     if (!r.ok) throw new Error(`${MOVES}.json ${r.status}`);
     return r.json() as Promise<{ bones: number; frames: number; acts: { stand: Act } }>;
   });
   const him = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true, true),
-    room = new THREE.PMREMGenerator(chip),
     scene = new THREE.Scene(),
-    lamp = new THREE.DirectionalLight(0xfff0dc, 1.9);
-  scene.environment = room.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.9;
-  room.dispose();
+    lamp = new THREE.DirectionalLight(0xfff0dc, 3.4);
   lamp.position.set(3, 8, 6);
-  scene.add(him.whole, lamp, spot());
+  scene.add(him.whole, lamp, new THREE.HemisphereLight(0xf4f6ff, 0x8f857c, 3.2), spot());
   return { scene, him, stand: acts.stand, cloak: caped(scene, him) };
 };
 let made: ReturnType<typeof build> | null = null;
@@ -84,9 +80,10 @@ const drawPortrait = ({ chip, scene, eye, to, was, stood, picture, shown, setBus
   chip.getClearColor(was);
   stood.copy(uni.uMe.value);
   uni.uMe.value.copy(eye.position);
-  const stamp = now.night.value;
+  const stamp = now.night.value,
+    seen = mirror.much.value;
   try {
-    uni.uNight.value = now.night.value = 0;
+    uni.uNight.value = now.night.value = mirror.much.value = 0;
     chip.setClearColor(NONE, 0);
     chip.autoClear = true;
     chip.toneMappingExposure = 1;
@@ -102,6 +99,7 @@ const drawPortrait = ({ chip, scene, eye, to, was, stood, picture, shown, setBus
     uni.uMe.value.copy(stood);
     uni.uNight.value = night;
     now.night.value = stamp;
+    mirror.much.value = seen;
   }
   setBusy(true);
   chip
@@ -126,7 +124,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
     chip = view && nodesOf(view),
     paper = canvas.getContext("2d");
   if (!chip || !paper) throw new Error("nothing to draw him with");
-  made ??= build(chip);
+  made ??= build();
   made.catch(() => {
     made = null;
   });

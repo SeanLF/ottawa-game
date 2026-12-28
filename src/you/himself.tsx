@@ -52,7 +52,7 @@ export const Portrait = ({ sight, className }: { sight: Sight; className?: strin
       <canvas
         ref={box}
         aria-hidden
-        className="absolute inset-0 size-full cursor-grab touch-none -scale-y-100 active:cursor-grabbing"
+        className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing"
         onPointerDown={(e) => {
           held.current = e.clientX;
           e.currentTarget.setPointerCapture(e.pointerId);

@@ -87,6 +87,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     settled = false,
     from = 0,
     made = 0,
+    atOnce = false,
     late = false;
   const coming = new Set<Promise<unknown>>(),
     behind = (): void => {
@@ -104,6 +105,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
           const kept = had.get(object);
           if (kept) return kept;
         }
+        if (atOnce) return make(object, null);
         const list: Making = promises ?? [],
           got = make(object, list);
         if (!promises)
@@ -229,7 +231,12 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     real.setRenderTarget(target as unknown as THREE.RenderTarget);
     real.setClearColor(0, 0);
     real.autoClear = clear;
-    real.render(scene, camera);
+    atOnce = true;
+    try {
+      real.render(scene, camera);
+    } finally {
+      atOnce = false;
+    }
     real.setRenderTarget(was);
     real.setClearColor(tone, alpha);
     real.autoClear = auto;

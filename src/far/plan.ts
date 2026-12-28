@@ -144,17 +144,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners)),
     onto = paster();
   const paste = (from: THREE.Texture, [x, y, w, h]: readonly number[], part = [0, 0, 1, 1]): void =>
-    onto(
-      high,
-      from,
-      [
-        (2 * (x - REGION.x)) / REGION.w - 1,
-        (2 * (y - REGION.y)) / REGION.h - 1,
-        (2 * w) / REGION.w,
-        (2 * h) / REGION.h,
-      ],
-      part,
-    );
+    onto(high, from, [(x - REGION.x) / REGION.w, (y - REGION.y) / REGION.h, w / REGION.w, h / REGION.h], part);
   const whole = 2 * wide.half;
   paste(
     wide.map,

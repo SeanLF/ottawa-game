@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { plain } from "../people/bodies";
-import { image, onChip } from "../core/core";
+import { image } from "../core/core";
 import { sheet } from "../people/closet";
 import { type Row, rowOf, WORN } from "../people/clothes";
 import { blended, type Fine, fineOf } from "../people/fine.ts";
@@ -180,11 +180,6 @@ const picture = (file: string): Promise<THREE.Texture> => {
   });
   return one;
 };
-const brush = (): ReturnType<typeof painter> => {
-  const chip = onChip();
-  if (!chip) throw new Error("he is painted before there is a renderer");
-  return painter(chip);
-};
 let hand: ReturnType<typeof painter> | null = null,
   painted = "";
 const RIMS: Record<string, Coat["rim"]> = {
@@ -195,7 +190,7 @@ const RIMS: Record<string, Coat["rim"]> = {
 };
 const THICK = new Set(["hockey", "turnout"]);
 const mixed = async (r: Recipe): Promise<Look> => {
-  hand ??= brush();
+  hand ??= painter();
   const beard = beardOf(r),
     files: Record<(typeof FILES)[number], string> = {
       face: `${r.face}-face`,
@@ -223,7 +218,6 @@ const mixed = async (r: Recipe): Promise<Look> => {
       Promise<Person>,
     ]),
     ...FILES.map((k) => picture(files[k])),
-    hand.ready,
   ]);
   const started = performance.now(),
     key = keyOf(r),

@@ -49,7 +49,7 @@ export const heightOf =
       q = p.sub(vec2(REGION.x, REGION.y)).div(size),
       rim = q.min(q.oneMinus()).mul(size),
       inner = smoothstep(200, 1200, rim.x.min(rim.y)),
-      fine = (texture(high, vec2(q.x, q.y.oneMinus())).level(float(0)) as unknown as V4).r.add(LEVEL),
+      fine = (texture(high, vec2(q)).level(float(0)) as unknown as V4).r.add(LEVEL),
       coarse = (texture(wide, square(p, WIDE)).level(float(0)) as unknown as V4).r;
     return mix(coarse, fine, inner) as unknown as F;
   };
