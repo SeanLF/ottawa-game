@@ -148,7 +148,9 @@ export const shrub = (): V3 =>
       part = row("part"),
       code = kind.z.add(0.001).floor(),
       when = code.div(16).floor(),
-      which = code.sub(when.mul(16)),
+      raw = code.sub(when.mul(16)),
+      pot = step(raw.sub(14).abs(), 0.5),
+      which = mix(raw, float(6), pot) as unknown as F,
       is = (k: number) => step(which.sub(k).abs(), 0.5),
       ever = step(2.5, which).mul(step(which, 6.5)),
       grass = is(7).add(is(8)),
@@ -169,7 +171,8 @@ export const shrub = (): V3 =>
           .mul(step(smoothstep(into.x, into.y, far), turn).add(step(smoothstep(out.x, out.y, far).oneMinus(), turn))),
       )
       .add(step(0.5, when).mul(step(when, 1.5)))
-      .add(step(spot.w.mul(9).add(70), far));
+      .add(step(spot.w.mul(9).add(70), far))
+      .add(pot.mul(core.oneMinus()).mul(step(positionGeometry.y, 0.56)));
     const way = kind.y.mod(256).mul(Math.PI / 128),
       cs = way.cos(),
       sn = way.sin(),
