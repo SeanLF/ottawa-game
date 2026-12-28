@@ -73,6 +73,7 @@ export const postsOf = (row: Row, model: Pick<Model, "wide" | "long" | "solid">)
 export interface PostBounds {
   min: { y: number };
   max: { y: number };
+  shape?: string;
 }
 export interface PostState {
   row: Row;
@@ -89,13 +90,28 @@ export const blockPosts = ({ row, model, base, bounds }: PostState): Post[] => {
   const span = modelSpan(row.size, base, bounds ?? { min: { y: 0 }, max: { y: 1 } });
   return postsOf(row, model).map((post) => ({ ...post, z: base, span }));
 };
+const boundsKey = (bounds: PostBounds | null): string =>
+  bounds ? `${bounds.shape ?? ""}:${bounds.min.y}:${bounds.max.y}` : "data";
 export const postKey = (
   row: Row,
   wears: string | null,
   level: Level | null,
   bounds: PostBounds | null,
   base: number | null,
-): string => `${row.id}|${wears ?? ""}|${level ?? ""}|${bounds ? "shape" : "data"}|${base ?? ""}`;
+): string =>
+  [
+    row.id,
+    row.model,
+    row.x,
+    row.y,
+    row.turn,
+    ...spread(row.size),
+    row.world,
+    wears ?? "",
+    level ?? "",
+    boundsKey(bounds),
+    base ?? "",
+  ].join("|");
 export const postsFor = (had: PostCache | null, key: string, state: PostState): PostCache =>
   had?.key === key ? had : { key, posts: blockPosts(state) };
 export const placedKind = (name: string, model: Model, radius: number): Kind => ({

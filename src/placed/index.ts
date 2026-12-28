@@ -60,8 +60,7 @@ interface Bed {
   ids: Map<string, number>;
   free: number[];
 }
-const SEEN = Symbol(),
-  KIND = models as unknown as Record<string, Model>,
+const KIND = models as unknown as Record<string, Model>,
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   shapes = new Map<string, THREE.BufferGeometry | null>(),
   sizes = new Map<string, number>(),
@@ -111,8 +110,9 @@ const want = (key: string) => {
   );
 };
 const beds = new Map<World, Bed>(),
-  grid = new Map<number, Set<Post & { [SEEN]?: number }>>(),
+  grid = new Map<number, Set<Post>>(),
   owners = new WeakMap<Post, Standing>(),
+  marked = new WeakMap<Post, number>(),
   CELLS = 4,
   cellOf = (a: number, b: number) => (a + 32768) * 65536 + b + 32768;
 const bedOf = (scene: THREE.Scene, world: World): Bed => {
@@ -171,7 +171,8 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     s.cache = null;
   };
   const syncPosts = (s: Standing): void => {
-    const bounds = s.shown ? (shapes.get(s.shown)?.boundingBox ?? null) : null,
+    const box = s.shown ? (shapes.get(s.shown)?.boundingBox ?? null) : null,
+      bounds = box ? { min: box.min, max: box.max, shape: s.shown } : null,
       key = postKey(s.row, s.wears, s.level, bounds, s.z),
       next = postsFor(s.cache, key, {
         row: s.row,
@@ -257,7 +258,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     for (const s of rows.values()) {
       const { row, bed, wears, keys } = s,
         away = Math.hypot(row.x - x, row.y - y, lift);
-      if (s.z === null && away < FARTHEST) {
+      if (s.z === null && s.wears) {
         const ground = foot(s);
         if (ground !== null) {
           s.z = ground;
@@ -364,8 +365,8 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
         const cell = grid.get(cellOf(a, b));
         if (!cell) continue;
         for (const p of cell) {
-          if (p[SEEN] === sweep) continue;
-          p[SEEN] = sweep;
+          if (marked.get(p) === sweep) continue;
+          marked.set(p, sweep);
           const s = owners.get(p);
           if (!s || !s.wears || Object.hasOwn(thing, s.row.id)) continue;
           if (!here(s.row, !!me.dream, past(s.row.x, s.row.y))) continue;

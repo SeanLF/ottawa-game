@@ -128,7 +128,16 @@ test("posts stay the same objects until shape, level or season changes", () => {
   assert.equal(second.posts[0], first.posts[0]);
   assert.notEqual(postKey(gate, "lit_gate", "near", null, 40), key);
   assert.notEqual(postKey(gate, "table_shade", "close", null, 40), key);
-  assert.notEqual(postKey(gate, "lit_gate", "close", { min: { y: 0 }, max: { y: 1 } }, 40), key);
+  const close = { min: { y: 0 }, max: { y: 1 }, shape: "lit_gate-close" },
+    near = { min: { y: 0 }, max: { y: 1 }, shape: "lit_gate-near" },
+    nearKey = postKey(gate, "lit_gate", "near", near, 40),
+    nearState = { ...state, bounds: near };
+  assert.notEqual(nearKey, postKey(gate, "lit_gate", "near", close, 40));
+  assert.notEqual(nearKey, postKey(gate, "lit_gate", "near", { min: { y: 0 }, max: { y: 2 } }, 40));
+  const changed = postsFor(first, nearKey, nearState);
+  assert.notEqual(changed, first);
+  assert.notEqual(changed.posts[0], first.posts[0]);
+  assert.deepEqual(changed.posts[0].span, { bottom: 40, top: 41.5 });
 });
 
 test("a placed model's solid uses its drawn base and vertical scale", () => {
