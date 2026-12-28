@@ -28,3 +28,8 @@ test("a pair is read from a define", () => {
   assert.deepEqual(pairOf("vec2(70.0, 90.5)", [0, 1]), [70, 90.5]);
   assert.deepEqual(pairOf(undefined, [-2, -1]), [-2, -1]);
 });
+test("furniture that brings its own picture keeps it, whatever its name", () => {
+  const wood = { key: "wood", type: "MeshStandardMaterial", has: (name: string) => name === "color" };
+  assert.equal(kindOf({ ...wood, picture: true }), "plain");
+  assert.equal(kindOf(wood), "piece");
+});

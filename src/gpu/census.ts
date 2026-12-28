@@ -4,23 +4,20 @@ import { mismatches } from "./mismatch.ts";
 
 type Dress = (m: THREE.Material, o: THREE.Object3D, casts: boolean) => THREE.NodeMaterial | null;
 const UNTOUCHED = THREE.Material.prototype.onBeforeCompile;
-const asked = new WeakMap<THREE.NodeMaterial, { needs: ReadonlySet<string>; pictures: boolean }>();
-const looksAt = (m: THREE.NodeMaterial): { needs: ReadonlySet<string>; pictures: boolean } => {
+const asked = new WeakMap<THREE.NodeMaterial, ReadonlySet<string>>();
+const looksAt = (m: THREE.NodeMaterial): ReadonlySet<string> => {
   const had = asked.get(m);
   if (had) return had;
   const needs = new Set<string>();
-  let pictures = false;
   for (const [slot, node] of Object.entries(m) as [string, Node | null][]) {
     if (!slot.endsWith("Node") || !node?.isNode) continue;
     node.traverse((n: Node) => {
-      const one = n as Node & { isTextureNode?: boolean; getAttributeName?: (b: null) => string };
-      if (one.isTextureNode) pictures = true;
+      const one = n as Node & { getAttributeName?: (b: null) => string };
       if (one.type === "AttributeNode" && one.getAttributeName) needs.add(one.getAttributeName(null));
     });
   }
-  const found = { needs, pictures };
-  asked.set(m, found);
-  return found;
+  asked.set(m, needs);
+  return needs;
 };
 const called = (m: THREE.Material, o: THREE.Object3D): string =>
   m.name || o.name || m.customProgramCacheKey().slice(0, 40) || m.type;
@@ -37,8 +34,8 @@ export const census = (scene: THREE.Object3D, dress: Dress): Record<string, numb
         name: called(m, mesh),
         drawn: mine !== null,
         lost: m.onBeforeCompile !== UNTOUCHED && Boolean(mine?.name.startsWith("plain ")),
-        picture: Boolean((m as THREE.MeshStandardMaterial).map) && seen !== null && !seen.pictures,
-        needs: seen?.needs ?? new Set(),
+        picture: Boolean((m as THREE.MeshStandardMaterial).map) && !mine?.name.startsWith("plain "),
+        needs: seen ?? new Set(),
         has: Object.keys(mesh.geometry.attributes),
       });
       for (const line of lines) found.set(line, (found.get(line) ?? 0) + 1);

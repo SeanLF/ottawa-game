@@ -354,7 +354,7 @@ export const dresser = (world: World) => {
     if (effect && "uniforms" in m) return effect((m as unknown as { uniforms: Told }).uniforms);
     const key = nameOf(m, o),
       has = (name: string) => o.geometry.hasAttribute(name),
-      kind = kindOf({ key, type: m.type, has });
+      kind = kindOf({ key, type: m.type, picture: Boolean(m.map), has });
     if (kind === "none") {
       absent.set(key, (absent.get(key) ?? 0) + 1);
       return null;

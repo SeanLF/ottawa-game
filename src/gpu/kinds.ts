@@ -24,6 +24,7 @@ export type Kind =
 export interface Known {
   key: string;
   type: string;
+  picture?: boolean;
   has: (attribute: string) => boolean;
 }
 const ROWS: readonly (readonly [RegExp, Kind])[] = [
@@ -51,12 +52,12 @@ const ROWS: readonly (readonly [RegExp, Kind])[] = [
 const SHADER = /^(Raw)?ShaderMaterial$/,
   STONY =
     /brick|stone|rock|granite|concrete|stucco|render|plaster|gravel|slate|shingle|wood|timber|plank|housewall|partsolid/;
-export const kindOf = ({ key, type, has }: Known): Kind => {
+export const kindOf = ({ key, type, picture, has }: Known): Kind => {
   if (type === "ShadowMaterial" || SHADER.test(type)) return "none";
   const row = ROWS.find(([word]) => word.test(key));
   if (row) return row[1];
   if (has("tree") && has("kind")) return has("part") ? "shrub" : "leaf";
-  return has("color") && STONY.test(key) ? "piece" : "plain";
+  return !picture && has("color") && STONY.test(key) ? "piece" : "plain";
 };
 const PAIR = /vec2\((-?[\d.e]+), (-?[\d.e]+)\)/;
 export const pairOf = (text: unknown, or: readonly [number, number]): readonly [number, number] => {
