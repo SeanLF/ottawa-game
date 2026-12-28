@@ -30,94 +30,56 @@ const rgbOfHsv = ([h, s, v]: Rgb): Rgb => {
     f = (n: number) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
   return [f(5), f(3), f(1)];
 };
-const hexOf = ([r, g, b]: Rgb): string =>
-  `#${[r, g, b]
-    .map((c) =>
-      Math.round(Math.max(0, Math.min(1, c)) * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+const bytesOf = (rgb: Rgb): Rgb => rgb.map((c) => Math.round(Math.max(0, Math.min(1, c)) * 255)) as Rgb;
+const hexOf = ([r, g, b]: Rgb): string => `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 const violates = (rgb: Rgb): boolean => {
   const luma = lumaOf(rgb),
     [, s, v] = hsvOf(rgb);
   return luma < limits.min || luma > limits.max || (s > limits.saturation && v > limits.high);
 };
 export const real = (colour: string): boolean => !violates(parse(colour));
-const valueIn = (h: number, s: number, target: number): number => {
-  let lo = 0,
-    hi = 1;
-  for (let n = 0; n < 40; n += 1) {
-    const mid = (lo + hi) / 2;
-    if (lumaOf(rgbOfHsv([h, s, mid])) < target) lo = mid;
-    else hi = mid;
-  }
-  return (lo + hi) / 2;
-};
-const valueRange = (h: number, s: number): [number, number] => {
-  const low = lumaOf(rgbOfHsv([h, s, 0])),
-    high = lumaOf(rgbOfHsv([h, s, 1]));
-  return [low < limits.min ? valueIn(h, s, limits.min) : 0, high > limits.max ? valueIn(h, s, limits.max) : 1];
-};
-const clampV = (h: number, s: number, v: number, cap: boolean): number | null => {
-  const [lo, hi] = valueRange(h, s),
-    top = cap ? Math.min(hi, limits.high) : hi;
-  if (lo > top) return null;
-  return Math.max(lo, Math.min(top, v));
-};
-const settle = (h: number, s: number, v: number): string => {
-  for (let step = 0; step < 600; step += 1) {
-    const colour = hexOf(rgbOfHsv([h, s, v]));
-    if (real(colour)) return colour;
-    const rgb = parse(colour),
-      luma = lumaOf(rgb),
-      [, liveS, liveV] = hsvOf(rgb);
-    if (luma < limits.min) v = Math.min(1, v + 1 / 255);
-    else if (luma > limits.max) v = Math.max(0, v - 1 / 255);
-    else if (liveS > limits.saturation && liveV > limits.high) s = Math.max(0, s - 1 / 255);
-    else v = liveV > limits.high ? Math.max(0, v - 1 / 255) : Math.min(1, v + 1 / 255);
-  }
-  return hexOf(rgbOfHsv([h, s, v]));
-};
 const distance = (a: Rgb, b: Rgb): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const hueGap = (a: number, b: number): number => Math.min(Math.abs(a - b), 1 - Math.abs(a - b));
-const offsets: Rgb[] = [];
-for (let dr = -3; dr <= 3; dr += 1)
-  for (let dg = -3; dg <= 3; dg += 1) for (let db = -3; db <= 3; db += 1) offsets.push([dr, dg, db]);
 interface Fit {
   colour: string;
   hue: number;
   distance: number;
 }
-const rate = (offset: Rgb, rgb: Rgb, target: number, original: Rgb, grey: boolean): Fit | null => {
-  const [r, g, b] = rgb,
-    next: Rgb = [(r + offset[0]) / 255, (g + offset[1]) / 255, (b + offset[2]) / 255],
-    colour = hexOf(next);
-  if ((grey && (next[0] !== next[1] || next[0] !== next[2])) || !real(colour)) return null;
-  return { colour, hue: grey ? 0 : hueGap(target, hsvOf(next)[0]), distance: distance(next, original) };
-};
 const closer = (a: Fit, b: Fit): boolean =>
-  a.hue < b.hue - 1e-12 || (Math.abs(a.hue - b.hue) <= 1e-12 && a.distance < b.distance);
-const refine = (colour: string, target: number, original: Rgb, grey: boolean): string => {
-  const rgb: Rgb = parse(colour).map((c) => Math.round(c * 255)) as Rgb,
-    fits = offsets
-      .map((offset) => rate(offset, rgb, target, original, grey))
-      .filter((fit): fit is Fit => fit !== null)
-      .sort((a, b) => (closer(a, b) ? -1 : closer(b, a) ? 1 : 0));
-  return fits[0]?.colour ?? colour;
+  a.distance < b.distance - 1e-12 || (Math.abs(a.distance - b.distance) <= 1e-12 && a.hue < b.hue - 1e-12);
+const repairGrey = (rgb: Rgb): Fit => {
+  const original = bytesOf(rgb);
+  let best: Fit | null = null;
+  for (let v = 0; v <= 255; v += 1) {
+    const next: Rgb = [v, v, v],
+      unit = next.map((c) => c / 255) as Rgb;
+    if (violates(unit)) continue;
+    const fit: Fit = { colour: hexOf(next), hue: 0, distance: distance(next, original) };
+    if (!best || closer(fit, best)) best = fit;
+  }
+  return best ?? { colour: hexOf(original), hue: 0, distance: 0 };
+};
+const repairColour = (rgb: Rgb): Fit | null => {
+  const [h] = hsvOf(rgb),
+    original = bytesOf(rgb);
+  let best: Fit | null = null;
+  for (let si = 0; si <= 255; si += 1) {
+    for (let vi = 0; vi <= 255; vi += 1) {
+      const next = bytesOf(rgbOfHsv([h, si / 255, vi / 255])),
+        unit = next.map((c) => c / 255) as Rgb;
+      if (violates(unit)) continue;
+      const hue = hueGap(h, hsvOf(unit)[0]);
+      if (hue >= limits.hue) continue;
+      const fit: Fit = { colour: hexOf(next), hue, distance: distance(next, original) };
+      if (!best || closer(fit, best)) best = fit;
+    }
+  }
+  return best;
 };
 export const repaired = (colour: string): string => {
   const rgb = parse(colour);
-  if (!violates(rgb)) return hexOf(rgb);
-  const [h, s, v] = hsvOf(rgb),
-    choices: [number, number, number][] = [];
-  if (s > limits.saturation) {
-    const keep = clampV(h, s, v, true);
-    if (keep !== null) choices.push([h, s, keep]);
-    choices.push([h, limits.saturation, clampV(h, limits.saturation, v, false) ?? v]);
-  } else choices.push([h, s, clampV(h, s, v, false) ?? v]);
-  const best = choices
-    .map(([hh, ss, vv]) => ({ hh, ss, vv, rgb: rgbOfHsv([hh, ss, vv]) }))
-    .sort((a, b) => distance(a.rgb, rgb) - distance(b.rgb, rgb))[0];
-  return refine(settle(best.hh, best.ss, best.vv), h, rgb, s === 0);
+  if (!violates(rgb)) return hexOf(bytesOf(rgb));
+  const [, s] = hsvOf(rgb);
+  const best = s === 0 ? repairGrey(rgb) : repairColour(rgb);
+  return (best ?? repairGrey(rgb)).colour;
 };
