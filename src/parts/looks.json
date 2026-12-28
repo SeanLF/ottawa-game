@@ -1,5 +1,5 @@
 {
-  "version": 36,
+  "version": 37,
   "steps": 64,
   "looks": ["granite", "windowed", "post", "steel", "flat", "copper", "slate", "brick", "metal", "concrete", "cloth", "floor", "bronze", "eggs", "ribbed", "court", "terrace", "grass", "storeys", "strip", "lancet", "arch", "pane", "boards", "plaster", "ashlar", "curtain", "hall", "belfry", "rows", "arches", "slits", "ribbons", "masonry", "mosaic", "frit", "silver", "slats", "welcome-light", "mirror", "mesh"],
   "walls": {"stone": "granite", "concrete": "concrete", "metal": "metal", "brick": "brick"},
