@@ -45,7 +45,7 @@ export const dyedMesh = (geometry: THREE.BufferGeometry, material = SHELL): THRE
   return mesh;
 };
 
-const load = (file: string): Promise<THREE.Group> => {
+export const load = (file: string): Promise<THREE.Group> => {
   let found = ICON.get(file);
   if (!found) {
     found = Promise.resolve(modelOf(loader, `/models/${file}.glb`)).then(

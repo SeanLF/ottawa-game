@@ -144,6 +144,12 @@
       "source": "building",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Monuments and art",
+      "source": "art",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
