@@ -34,11 +34,6 @@ export interface Look {
   mine?: boolean;
 }
 type Blind = ReturnType<typeof blinds>;
-const EXTRA = [
-  ["own", 4],
-  ["lamp", 4],
-  ["self", 2],
-] as const;
 const crews = new WeakMap<THREE.Scene, Promise<Passengers>>(),
   crew = (scene: THREE.Scene): Promise<Passengers> => {
     const made = crews.get(scene) ?? passengers(scene);
@@ -95,17 +90,15 @@ export const coach = async (
   const many = (g: THREE.BufferGeometry) => {
       const shape = g.clone(),
         mesh = moves(new THREE.InstancedMesh(shape, body, most)),
-        [own, lamp, self] = EXTRA.map(([name, size]) => {
-          const a = new THREE.InstancedBufferAttribute(new Float32Array(most * size), size).setUsage(
-            THREE.DynamicDrawUsage,
-          );
-          shape.setAttribute(name, a);
-          return a;
-        });
+        rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 10), 10).setUsage(THREE.DynamicDrawUsage),
+        own = new THREE.InterleavedBufferAttribute(rows, 4, 0),
+        lamp = new THREE.InterleavedBufferAttribute(rows, 4, 4),
+        riders = new THREE.InterleavedBufferAttribute(rows, 2, 8);
+      shape.setAttribute("own", own).setAttribute("lamp", lamp).setAttribute("riders", riders);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { frustumCulled: false, receiveShadow: true, count: 0, visible: false });
       scene.add(mesh);
-      return { mesh, own, lamp, self };
+      return { mesh, rows, own, lamp, riders };
     },
     meshes = { near: many(near), far: many(far) },
     all = Object.values(meshes);
@@ -153,25 +146,27 @@ export const coach = async (
     },
     put: (place: THREE.Matrix4, l: Look, far2: number) => {
       const real = board(place, l, far2);
-      const { mesh, own, lamp, self } = far2 < rules.near ? meshes.near : meshes.far,
+      const { mesh, own, lamp, riders } = far2 < rules.near ? meshes.near : meshes.far,
         k = mesh.count;
       if (k >= most) return;
       mesh.setMatrixAt(k, place);
       own.setXYZW(k, l.roll, l.steer, l.door, l.bend);
       lamp.setXYZW(k, l.brake, l.sign, l.turn, l.seen);
-      self.setXY(k, l.seed, real ? -1 : l.load);
+      riders.setXY(k, l.seed, real ? -1 : l.load);
       mesh.count += 1;
     },
     end: () => {
       folk?.end();
-      for (const { mesh, own, lamp, self } of all) {
+      for (const { mesh, rows } of all) {
         mesh.visible = mesh.count > 0;
-        if (mesh.count)
-          for (const a of [mesh.instanceMatrix, own, lamp, self]) {
-            a.clearUpdateRanges();
-            a.addUpdateRange(0, mesh.count * a.itemSize);
-            a.needsUpdate = true;
-          }
+        if (mesh.count) {
+          mesh.instanceMatrix.clearUpdateRanges();
+          mesh.instanceMatrix.addUpdateRange(0, mesh.count * mesh.instanceMatrix.itemSize);
+          mesh.instanceMatrix.needsUpdate = true;
+          rows.clearUpdateRanges();
+          rows.addUpdateRange(0, mesh.count * rows.stride);
+          rows.needsUpdate = true;
+        }
       }
     },
   };

@@ -148,13 +148,21 @@ export const dress = (
       const part = attribute<"vec4">("_part", "vec4"),
         own = attribute<"vec4">("own", "vec4"),
         lamp = varying(attribute<"vec4">("lamp", "vec4")),
-        self = attribute<"vec2">("self", "vec2"),
+        riders = attribute<"vec2">("riders", "vec2"),
         ink = varying(attribute<"vec4">("color", "vec4")),
         kind = ink.a,
         at = varyingProperty("vec3", "coachAt"),
-        eye = varyingProperty("vec3", "coachEye"),
-        sign = varying(vec4(part.yzw, self.y)),
-        seed = varying(self.x),
+        matrix = referenceAttribute("instanceMatrix", "mat4") as unknown as Node<"mat4">,
+        viewer = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz,
+        eye = varying(
+          vec4(
+            mat3(matrix)
+              .transpose()
+              .mul(viewer.sub(matrix.mul(vec4(0, 0, 0, 1)).xyz)),
+            riders.x,
+          ),
+        ),
+        sign = varying(vec4(part.yzw, riders.y)),
         glass = tagged(kind, 64),
         inner = tagged(kind, 80),
         board = tagged(kind, 32),
@@ -179,7 +187,7 @@ export const dress = (
         ),
         letters = blind(map, cells, dots, sign.xyz, lamp.y).mul(board),
         lamps = headlights(kind, lamp, at.x),
-        interior = seenThrough(room, at, eye, vec2(seed, sign.w), vec2(window, inner)).toVar(),
+        interior = seenThrough(room, at, eye.xyz, vec2(eye.w, sign.w), vec2(window, inner)).toVar(),
         clip = cameraProjectionMatrix.mul(vec4(0, 0, positionView.z.mul(interior.w.add(1)), 1));
       return {
         look: "coachwork",
@@ -191,15 +199,8 @@ export const dress = (
         depth: clip.z.div(clip.w).clamp(0, 1),
         hole: step(toss(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
         shape: () => {
-          const posed = shell(part, own, positionGeometry, normalGeometry),
-            matrix = referenceAttribute("instanceMatrix", "mat4") as unknown as Node<"mat4">,
-            viewer = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz;
+          const posed = shell(part, own, positionGeometry, normalGeometry);
           at.assign(posed.at);
-          eye.assign(
-            mat3(matrix)
-              .transpose()
-              .mul(viewer.sub(matrix.mul(vec4(0, 0, 0, 1)).xyz)),
-          );
           return posed;
         },
       };
