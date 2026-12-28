@@ -11,10 +11,22 @@ const TABLE = looks as Record<string, { kind: string; coat?: string; picture?: s
   PAVING = patterns as Record<string, { picture?: string }>,
   INSIDE = surfaces as Record<string, { picture?: string }>;
 
-test("every material family and indoor row has a Shaders exhibit", async () => {
-  const shown = await ids();
-  for (const key of Object.keys(TABLE)) assert.ok(shown.has(`surface:shader:${key}`), `shader ${key}`);
-  for (const role of Object.keys(INSIDE)) assert.ok(shown.has(`surface:shader:inside:${role}`), `inside ${role}`);
+test("every material family and indoor row stands once, in Surfaces or Special shaders", async () => {
+  const items = await surfaceSource.list(),
+    shown = items.filter(({ group }) => group !== "Textures"),
+    names = shown.map(({ name }) => name);
+  assert.equal(new Set(names).size, names.length);
+  for (const key of Object.keys(TABLE)) {
+    const hits = shown.filter(({ name }) => name === key || name.startsWith(`${key} (`));
+    assert.equal(hits.length, 1, `one exhibit for ${key}`);
+  }
+  for (const role of Object.keys(INSIDE))
+    assert.equal(names.filter((name) => name === `inside ${role}`).length, 1, `inside ${role}`);
+  for (const item of items) {
+    assert.ok(["Surfaces", "Special shaders", "Textures"].includes(item.group ?? ""), item.id);
+    if (item.id.startsWith("surface:inside:")) assert.equal(item.group, "Surfaces", item.id);
+  }
+  assert.ok(!names.includes("Shaders"));
 });
 
 test("every texture row has a board", async () => {

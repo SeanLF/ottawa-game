@@ -19,7 +19,7 @@ export const SEE: Record<string, string> = {
 export const shrubPiece = async (key: string): Promise<THREE.Object3D> => {
   const { shrubObject } = await import("../green/shrubs.ts"),
     kind = SHRUB_KIND[key] ?? "shrub",
-    size = (itemsData.shrubs as Record<string, [number, number]>)[kind] ?? [1.2, 1.4],
+    size = (itemsData.shrubs as unknown as Record<string, [number, number]>)[kind] ?? [1.2, 1.4],
     mesh = await shrubObject(kind, size[0], size[1]);
   const group = new THREE.Group();
   group.name = key;

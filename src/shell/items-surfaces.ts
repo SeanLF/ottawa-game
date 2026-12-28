@@ -62,7 +62,6 @@ const tintGeometry = (geometry: THREE.BufferGeometry, hex: string, kind: string)
   }
   return geometry;
 };
-const FLOOR_ONLY = new Set(["ground", "road", "water", "paving"]);
 const projected = (geometry: THREE.BufferGeometry, size: number) => {
   const at = geometry.getAttribute("position"),
     normal = geometry.getAttribute("normal"),
@@ -80,34 +79,33 @@ const projected = (geometry: THREE.BufferGeometry, size: number) => {
   uv.needsUpdate = true;
   return geometry;
 };
-const pairWith = (key: string, material: THREE.Material, size = 3, uvSize?: number) => {
+type ExhibitShape = "floor" | "wall" | "ball";
+const ballGeometry = () => new THREE.SphereGeometry(0.42, 24, 16);
+const pieceWith = (key: string, material: THREE.Material, shape: ExhibitShape, uvSize?: number) => {
   const kind = TABLE[key]?.kind ?? "plain",
     colour = colourOf(key);
-  const shape = (geo: THREE.BufferGeometry) => {
-    const out = size === 3 ? coloured(geo) : walled(coloured(geo));
+  const dress = (geo: THREE.BufferGeometry) => {
+    const out = kind === "brick" || kind === "roof" ? walled(coloured(geo)) : coloured(geo, 4);
     dressedGeometry(out, kind);
     if (colour.missing === false && ["house", "piece", "masonry", "thing", "placed", "glow"].includes(kind))
       tintGeometry(out, colour.colour, kind);
     if (uvSize) projected(out, uvSize);
     return out;
   };
+  const mesh = new THREE.Mesh(
+    dress(shape === "floor" ? FLOOR.clone() : shape === "wall" ? WALL.clone() : ballGeometry()),
+    material,
+  );
+  if (shape === "floor") {
+    mesh.rotation.x = -Math.PI / 3;
+    mesh.position.set(0, 0.9, 0.1);
+  } else if (shape === "wall") mesh.position.set(0, 1, -0.7);
+  else mesh.position.set(0, 0.45, 0);
   const group = new THREE.Group();
   group.name = key;
-  if (FLOOR_ONLY.has(kind)) {
-    const plate = new THREE.Mesh(shape(FLOOR.clone()), material);
-    plate.rotation.x = -Math.PI / 3;
-    plate.position.set(0, 0.9, 0.1);
-    group.add(plate);
-    return group;
-  }
-  const floor = new THREE.Mesh(shape(FLOOR.clone()), material),
-    wall = new THREE.Mesh(shape(WALL.clone()), material);
-  floor.position.set(0, 0.04, 0.8);
-  wall.position.set(0, 1, -0.7);
-  group.add(floor, wall);
+  group.add(mesh);
   return group;
 };
-
 const toldTexture = (rgba: [number, number, number, number]) => {
   const texture = holder(...rgba);
   Object.assign(texture, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, needsUpdate: true });
@@ -224,8 +222,8 @@ const SHAPES_FOR: Partial<Record<string, readonly Shape[]>> = {
 
 const plainSnow = () => new Surface("snow", () => ({ look: "snow" }), THREE.DoubleSide);
 const nonePiece = async (key: string) => {
-  if (key === "rink") return pairWith(key, iceMaterial());
-  if (key === "bank") return pairWith(key, plainSnow());
+  if (key === "rink") return pieceWith(key, iceMaterial(), "floor");
+  if (key === "bank") return pieceWith(key, plainSnow(), "floor");
   if (key === "tree-flat") return treePiece(key, "spruce");
   return shaderPiece(key, "plain", grassMaterial(), ["ball"]);
 };
@@ -344,97 +342,144 @@ const insideBoard = async (role: Role) => {
 };
 
 const INSIDE = Object.keys(surfaces) as Role[];
+const SPECIAL = new Set([
+  "leaf",
+  "bark",
+  "shrub",
+  "blade",
+  "glass",
+  "glow",
+  "sign",
+  "flag",
+  "cover",
+  "line",
+  "fountain",
+  "none",
+]);
+const ROLE_SHAPE: Partial<Record<Role, ExhibitShape>> = {
+  stone: "floor",
+  marble: "floor",
+  carpet: "floor",
+  wood: "floor",
+  moss: "floor",
+  ruby: "floor",
+  vault: "wall",
+  trim: "wall",
+  paint: "wall",
+  cloth: "wall",
+  metal: "ball",
+  glass: "ball",
+  frost: "ball",
+  glow: "ball",
+};
+const surfaceShape = (kind: string): ExhibitShape => {
+  if (["paving", "road", "water", "ground"].includes(kind)) return "floor";
+  if (["house", "brick", "roof", "piece", "masonry"].includes(kind)) return "wall";
+  return "ball";
+};
 const entries = (): {
   id: string;
   name: string;
   kind: string;
+  group?: string;
   make: () => THREE.Object3D | Promise<THREE.Object3D>;
-}[] => [
-  ...Object.keys(patterns).map((pattern) => {
-    const key = `paving ${pattern}`;
-    return { id: `surface:paving:${pattern}`, name: key, kind: key, make: () => pairWith(key, materialFor(key)) };
-  }),
-  ...[...keysOf("road"), ...keysOf("water")].map((key) => ({
-    id: `surface:look:${key}`,
-    name: key,
-    kind: key,
-    make: () => pairWith(key, materialFor(key)),
-  })),
-  ...keysOf("house").map((key) => ({
-    id: `surface:house:${key}`,
-    name: key,
-    kind: key,
-    make: () => pairWith(key, materialFor(key)),
-  })),
-  ...[...keysOf("brick"), ...keysOf("roof")].map((key) => ({
-    id: `surface:shell:${key}`,
-    name: key,
-    kind: key,
-    make: () => pairWith(key, materialFor(key), 4),
-  })),
-  { id: "surface:grass", name: "grass", kind: "grass", make: () => pairWith("surface:grass", grassMaterial()) },
-  {
-    id: "surface:snow",
-    name: "snow",
-    kind: "snow",
-    make: () => pairWith("surface:snow", plainSnow()),
-  },
-  { id: "surface:ice", name: "ice", kind: "ice", make: () => pairWith("surface:ice", iceMaterial()) },
-  ...INSIDE.map((role) => ({
-    id: `surface:inside:${role}`,
-    name: `inside ${role}`,
-    kind: role,
-    make: async () => {
-      const { dressed } = await import("../inside/surfaces.ts"),
-        made = pairWith(`inside ${role}`, dressed(undefined, insideLook())[role], 3, surfaces[role].size);
-      const colour = colourOf("", role);
-      if (colour.missing)
-        made.children.forEach((child) => {
-          const mesh = child as THREE.Mesh;
-          if (mesh.geometry) tintGeometry(mesh.geometry, colour.colour, "plain");
-        });
-      return made;
-    },
-  })),
-  ...Object.keys(TABLE).map((key) => ({
+}[] => {
+  const used = new Set<string>();
+  const fromKey = (key: string) => ({
     id: `surface:shader:${key}`,
     name: SEE[key] ? `${key} (see ${SEE[key]})` : key,
     kind: TABLE[key].kind,
-    group: "Shaders",
+    group: SPECIAL.has(TABLE[key].kind) ? "Special shaders" : "Surfaces",
     make: () => shaderOf(key),
-  })),
-  ...INSIDE.map((role) => ({
-    id: `surface:shader:inside:${role}`,
-    name: `inside ${role}`,
-    kind: role,
-    group: "Shaders",
-    make: async () => {
-      const { dressed } = await import("../inside/surfaces.ts");
-      return shaderPiece(`inside ${role}`, "plain", dressed(undefined, insideLook())[role], ["ball", "cube", "wall"]);
-    },
-  })),
-  ...[...new Set(Object.keys(PAVING).map((name) => PAVING[name].picture ?? name))].map((file) => ({
-    id: `surface:texture:paving:${file}`,
-    name: `paving ${file}`,
-    kind: file,
-    group: "Textures",
-    make: async () => pavingBoard(file),
-  })),
-  ...HOUSE_TEXTURES.map((key) => ({
-    id: `surface:texture:nordic:${String(TABLE[key].coat)}`,
-    name: `nordic ${String(TABLE[key].coat)}`,
-    kind: key,
-    group: "Textures",
-    make: async () => nordicBoard(key),
-  })),
-  ...INSIDE.filter((role) => "picture" in (surfaces[role] as Record<string, unknown>)).map((role) => ({
-    id: `surface:texture:inside:${role}`,
-    name: `inside ${role}`,
-    kind: role,
-    group: "Textures",
-    make: async () => insideBoard(role),
-  })),
-];
+  });
+  for (const key of [...keysOf("road"), ...keysOf("water"), ...keysOf("house"), ...keysOf("brick"), ...keysOf("roof")])
+    used.add(key);
+  for (const pattern of Object.keys(patterns)) used.add(`paving ${pattern}`);
+  const rest = Object.keys(TABLE).filter((key) => !used.has(key));
+  const pavingRows = Object.keys(patterns).map((pattern) => {
+      const key = `paving ${pattern}`;
+      return {
+        id: `surface:paving:${pattern}`,
+        name: key,
+        kind: key,
+        make: () => pieceWith(key, materialFor(key), "floor"),
+      };
+    }),
+    lookRows = [...keysOf("road"), ...keysOf("water")].map((key) => ({
+      id: `surface:look:${key}`,
+      name: key,
+      kind: key,
+      make: () => pieceWith(key, materialFor(key), surfaceShape(TABLE[key].kind)),
+    })),
+    houseRows = keysOf("house").map((key) => ({
+      id: `surface:house:${key}`,
+      name: key,
+      kind: key,
+      make: () => pieceWith(key, materialFor(key), "wall"),
+    })),
+    shellRows = [...keysOf("brick"), ...keysOf("roof")].map((key) => ({
+      id: `surface:shell:${key}`,
+      name: key,
+      kind: key,
+      make: () => pieceWith(key, materialFor(key), "wall"),
+    })),
+    plainRows = [
+      { id: "surface:grass", name: "grass", kind: "grass", make: () => pieceWith("grass", grassMaterial(), "floor") },
+      { id: "surface:snow", name: "snow", kind: "snow", make: () => pieceWith("snow", plainSnow(), "floor") },
+      { id: "surface:ice", name: "ice", kind: "ice", make: () => pieceWith("ice", iceMaterial(), "floor") },
+    ],
+    insideRows = INSIDE.map((role) => ({
+      id: `surface:inside:${role}`,
+      name: `inside ${role}`,
+      kind: role,
+      make: async () => {
+        const { dressed } = await import("../inside/surfaces.ts"),
+          made = pieceWith(
+            `inside ${role}`,
+            dressed(undefined, insideLook())[role],
+            ROLE_SHAPE[role] ?? "floor",
+            surfaces[role].size,
+          );
+        const colour = colourOf("", role);
+        if (colour.missing)
+          made.children.forEach((child) => {
+            const mesh = child as THREE.Mesh;
+            if (mesh.geometry) tintGeometry(mesh.geometry, colour.colour, "plain");
+          });
+        return made;
+      },
+    }));
+  return [
+    ...pavingRows,
+    ...lookRows,
+    ...houseRows,
+    ...shellRows,
+    ...plainRows,
+    ...insideRows,
+    ...rest.map(fromKey),
+    ...[...new Set(Object.keys(PAVING).map((name) => PAVING[name].picture ?? name))].map((file) => ({
+      id: `surface:texture:paving:${file}`,
+      name: `paving ${file}`,
+      kind: file,
+      group: "Textures",
+      make: async () => pavingBoard(file),
+    })),
+    ...HOUSE_TEXTURES.map((key) => ({
+      id: `surface:texture:nordic:${String(TABLE[key].coat)}`,
+      name: `nordic ${String(TABLE[key].coat)}`,
+      kind: key,
+      group: "Textures",
+      make: async () => nordicBoard(key),
+    })),
+    ...INSIDE.filter((role) => "picture" in (surfaces[role] as Record<string, unknown>)).map((role) => ({
+      id: `surface:texture:inside:${role}`,
+      name: `inside ${role}`,
+      kind: role,
+      group: "Textures",
+      make: async () => insideBoard(role),
+    })),
+  ];
+};
 
 const built = entries();
 const makers = new Map(built.map(({ id, make }) => [id, make]));
