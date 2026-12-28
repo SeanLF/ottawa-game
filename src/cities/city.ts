@@ -1,12 +1,12 @@
 import { type CityId, STYLES } from "../contracts/city.ts";
 import { z } from "zod";
-import type { Climate } from "../core/calendar.ts";
-import type { Light } from "../sky/light.ts";
+import type { Climate } from "../core/calendar";
+import type { Light } from "../sky/light";
 import { plan } from "../contracts/paving.ts";
-import type { Factors } from "../neon/rules.ts";
+import type { Factors } from "../neon/rules";
 import neon from "../neon/look.json" with { type: "json" };
 import bygone from "../old/look.json" with { type: "json" };
-import type { State } from "../core/state.ts";
+import type { State } from "../core/state";
 import nordic from "./nordic.json" with { type: "json" };
 import cyberpunk from "./cyberpunk.json" with { type: "json" };
 import old from "./old.json" with { type: "json" };

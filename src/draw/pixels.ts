@@ -1,6 +1,6 @@
 import { WorkerPool } from "three/addons/utils/WorkerPool.js";
-import { spare, tablet } from "../detail/settings.ts";
-import type { Level } from "../packed/astc.ts";
+import { spare, tablet } from "../detail/settings";
+import type { Level } from "../packed/astc";
 
 export interface Pixels {
   data: Uint8Array<ArrayBuffer>;

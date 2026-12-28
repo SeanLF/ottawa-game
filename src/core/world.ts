@@ -1,9 +1,9 @@
-import { me } from "./core.ts";
-import flows from "../traffic/flow.json" with { type: "json" };
+import { me } from "./core";
+import flows from "../traffic/flow.json";
 import { allowed } from "../you/young.ts";
-import { gameOf, restored, shape, type State } from "./state.ts";
-import { cityOf, versionOf } from "../cities/city.ts";
-import { climate, monthOf, type Season } from "./calendar.ts";
+import { gameOf, restored, shape, type State } from "./state";
+import { cityOf, versionOf } from "../cities/city";
+import { climate, monthOf, type Season } from "./calendar";
 
 export { shape, type State };
 const KEY = "world",
