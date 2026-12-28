@@ -1,6 +1,6 @@
 import { oldWave } from "../core/past";
 import * as THREE from "three";
-import { attribute, cameraPosition, float, min, positionWorld, smoothstep, vec3 } from "three/tsl";
+import { attribute, cameraPosition, float, min, positionWorld, sin, smoothstep, varying, vec3 } from "three/tsl";
 import { billboard, pinned } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Block } from "../city/block";
@@ -50,17 +50,20 @@ const REACH = 360,
   ONE = new THREE.Vector3(1, 1, 1);
 const placed = (x: number, y: number, z: number, turn: number) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, z, -y), new THREE.Quaternion().setFromAxisAngle(UP, turn), ONE);
-const iron = patch(
-  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
-  "old-iron",
-  "attribute float shine; varying float vShine; varying vec2 vOwn;",
-  "vShine = shine; vOwn = vec2(instanceMatrix[3].x, instanceMatrix[3].z);",
-  "varying float vShine; varying vec2 vOwn;",
-  {
-    emissivemap_fragment:
-      "totalEmissiveRadiance += vColor.rgb * vShine * uNight * (vShine > 0.9 ? 3.2 : 1.1) * vec3(1.0, 0.74, 0.42) * (0.88 + 0.12 * noise2(vec2(uT * 7.0, vOwn.x * 3.7 + vOwn.y)));",
-  },
-);
+const iron = new Surface("old iron", () => {
+  const ink = varying(attribute<"vec3">("color", "vec3")) as unknown as ReturnType<typeof vec3>,
+    shine = varying(attribute<"float">("shine", "float")) as unknown as ReturnType<typeof float>,
+    flicker = sin(now.time.mul(7).add(positionWorld.x.mul(3.7)).add(positionWorld.z))
+      .mul(0.12)
+      .add(0.88),
+    glow = ink
+      .mul(shine)
+      .mul(now.night)
+      .mul(shine.greaterThan(0.9).select(float(3.2), float(1.1)))
+      .mul(vec3(1, 0.74, 0.42))
+      .mul(flicker) as unknown as ReturnType<typeof vec3>;
+  return { look: "iron", tone: ink, glow };
+});
 const rail = patch(
   new THREE.MeshStandardMaterial({
     color: 0x6d655c,
