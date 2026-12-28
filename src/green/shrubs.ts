@@ -437,6 +437,30 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
     wallShade: cast(700, block),
   };
 };
+export const shrubObject = async (kind: string, high: number, wide: number): Promise<THREE.Mesh> => {
+  const index = at(kind as Shrub);
+  if (index < 0) throw new Error(`no shrub ${kind}`);
+  const leaves = await tiles();
+  let g: THREE.BufferGeometry;
+  if (kind === "plume" || kind === "reed") g = tuft();
+  else if (kind === "climber") g = panel();
+  else if (kind === "cedar" || kind === "box" || kind === "planter") g = hedge(14, 0.13, 4);
+  else g = (await grown()).near;
+  const n = g.getAttribute("position").count,
+    tree = new Float32Array(n * 4),
+    mark = new Float32Array(n * 4),
+    row = [0, 0, 0, high],
+    code = [wide, 0, index, 0];
+  for (let k = 0; k < n; k += 1) {
+    tree.set(row, k * 4);
+    mark.set(code, k * 4);
+  }
+  g.setAttribute("tree", new THREE.BufferAttribute(tree, 4));
+  g.setAttribute("kind", new THREE.BufferAttribute(mark, 4));
+  const mesh = new THREE.Mesh(g, material(leaves, "all", null, null));
+  mesh.receiveShadow = true;
+  return mesh;
+};
 let beds: Beds | null = null,
   last = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] as Plot[] };
 export const bushes = (scene: THREE.Scene) =>

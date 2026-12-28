@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import { CELL, me, name, uni } from "../core/core";
 import { drives } from "../road/roads";
 import type { Post } from "../core/room";
@@ -22,6 +22,7 @@ import { benched } from "./seats";
 import { type Group, stage } from "./stage";
 import { potted } from "../green/small.ts";
 import { lines, type Row, stock } from "./stock";
+import { single } from "./single.ts";
 
 interface Block {
   i: number;
@@ -487,6 +488,7 @@ export const furniture = async (
     isDown: (t: Thing) => down.has(t),
     loose: set.loose,
     lend,
+    make: async (index: number): Promise<THREE.Object3D> => single(kinds, index, set.loose),
     lay,
     back,
     patios,

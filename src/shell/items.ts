@@ -3,24 +3,25 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import type { Terrain } from "../city/terrain";
-import { CELL, me, name, uni } from "../core/core";
+import { me, uni } from "../core/core";
 import { world } from "../core/world";
 import { oneDrawing } from "../draw/onecopy";
 import type { far } from "../far";
-import type { Lent, furniture } from "../furniture";
-import { guests, plotOf, SHRUBS } from "../green/shrubs";
+import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
+import { gallery } from "./items-draw";
+import { gather } from "./items-source";
+import { sources } from "./items-sources";
 import { ItemsPanel } from "./items-panel";
-import { field, label, shrubs, spacing } from "./items.json";
+import { field, label, spacing } from "./items.json";
 
 type Furniture = Awaited<ReturnType<typeof furniture>>;
 type Walk = Pick<ReturnType<typeof player>, "put" | "turn">;
 type Game = [walker: Walk, furnishing: Promise<Furniture>, opened: () => Promise<void>];
 
-const south = -Math.PI / 2,
-  north = Math.PI / 2;
+const north = Math.PI / 2;
 const wordRows = (stock: Furniture) => {
   const words = new Map<number, string[]>();
   for (const rows of Object.values(stock.list.rows))
@@ -55,16 +56,6 @@ const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] 
   });
 };
 
-const shrubsOf = (): Exhibit[] =>
-  SHRUBS.map((kind) => ({
-    id: `shrub:${kind}`,
-    name: kind === "planter" || kind === "climber" ? `${kind} (shrub)` : kind,
-    kind,
-    source: "shrub",
-    height: shrubs[kind][0],
-    radius: Math.max(label.width / 2, shrubs[kind][1]),
-  }));
-
 const ground = (scene: THREE.Scene, land: Terrain) => {
   const { height, wet, solid } = land;
   let half = field.side / 2;
@@ -96,7 +87,8 @@ const ground = (scene: THREE.Scene, land: Terrain) => {
 
 const markers = (scene: THREE.Scene, places: readonly Place[]) => {
   const group = new THREE.Group(),
-    shape = new THREE.PlaneGeometry(label.width, label.height);
+    shape = new THREE.PlaneGeometry(label.width, label.height),
+    plaques = new Map<string, THREE.Mesh>();
   group.name = "Item gallery labels";
   for (const place of places) {
     const canvas = document.createElement("canvas");
@@ -116,29 +108,19 @@ const markers = (scene: THREE.Scene, places: readonly Place[]) => {
     plaque.rotation.x = -label.lean;
     plaque.position.set(place.x, field.height + (label.height * Math.cos(label.lean)) / 2, -place.labelY);
     group.add(plaque);
+    plaques.set(place.id, plaque);
   }
   scene.add(group);
+  return plaques;
 };
 
-const exhibit = (stock: Furniture, words: Map<number, string[]>, places: readonly Place[]) => {
-  const loans: Lent[] = [];
-  for (const { id, x, y, source, height, kind } of places) {
-    if (source === "shrub") {
-      const shrub = kind as (typeof SHRUBS)[number];
-      guests.add(plotOf(x, y, [{ kind: shrub, x, y, z: field.height, high: height, wide: shrubs[shrub][1] }]));
-    } else {
-      const index = Number(id);
-      loans.push([index, x, y, south, 0, ...(words.get(index) ?? [])]);
-    }
-  }
-  for (const [cell, things] of Map.groupBy(loans, ([, x, y]) => name(Math.floor(x / CELL), Math.floor(y / CELL))))
-    stock.lend(cell, things, [], true);
-};
-
-const panel = (rows: ItemRow[], visit: (place: Place) => void) => {
+const panel = (rows: ItemRow[], visit: (place: Place) => void, notes: readonly string[]) => {
   const node = document.createElement("div");
   document.body.append(node);
-  createRoot(node).render(createElement(ItemsPanel, { rows, visit }));
+  const root = createRoot(node),
+    draw = () => root.render(createElement(ItemsPanel, { rows, visit, notes }));
+  draw();
+  return draw;
 };
 
 export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<typeof far>, game: () => Game) => {
@@ -169,19 +151,38 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
     void furnishing
       .then(async (stock) => {
         const words = wordRows(stock),
-          rows = layout([...furnitureOf(stock, words), ...shrubsOf()], field),
-          places = rows.flatMap((row) => row.places);
+          furnitureSource = {
+            name: "furniture",
+            list: async () => furnitureOf(stock, words),
+            make: async (id: string) => stock.make(Number(id)),
+          },
+          all = [furnitureSource, ...sources],
+          gathered = await gather(all),
+          rows = layout(gathered.exhibits, field),
+          places = rows.flatMap((row) => row.places),
+          notes = gathered.failed.map((name) => `${name} could not be shown`),
+          byName = new Map(all.map((source) => [source.name, source]));
         plot.extend(places);
-        exhibit(stock, words, places);
-        markers(scene, places);
-        Object.assign(lab, { items: places, stuff: stock });
-        const visit = ({ x, viewY, viewTilt }: Place) => {
+        const plaques = markers(scene, places);
+        let draw = () => {},
+          scan = () => {};
+        const show = gallery({ scene, rows, byName, notes, plaques, update: () => draw() });
+        scan = show.scan;
+        const visit = (place: Place) => {
+          const { x, viewY, viewTilt } = place;
+          show.choose(place);
           walker.put(x, viewY, { lift: 0, tilt: viewTilt });
           walker.turn(north);
+          scan();
         };
-        visit(places[0]);
+        Object.assign(lab, { items: places, stuff: stock });
+        draw = panel(rows, visit, notes);
+        if (places[0]) visit(places[0]);
+        setInterval(() => {
+          show.eye(me.x, me.y);
+          scan();
+        }, 250);
         await opened();
-        panel(rows, visit);
       })
       .catch((error: unknown) => console.error("Item gallery failed", error));
   });
