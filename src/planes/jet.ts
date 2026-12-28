@@ -78,6 +78,7 @@ export const jet: {
   flames: Flames[];
   guests: Guest[];
   works: number;
+  ramp: readonly Box[];
 } = {
   now: null,
   run: parked(0),
@@ -92,6 +93,7 @@ export const jet: {
   flames: [],
   guests: [],
   works: 0,
+  ramp: [],
 };
 let had: Fly = "arms",
   last = -1,
@@ -153,7 +155,8 @@ export const jets = {
           rear: -half,
           wide,
         }));
-      }),
+      })
+      .concat(jet.ramp.filter((b) => Math.abs(b.x - me.x) < NEAR && Math.abs(b.y - me.y) < NEAR)),
   blocks: (walls: Solid): Solid => {
     const own = jet.now,
       others = [...jet.near, ...jet.left]

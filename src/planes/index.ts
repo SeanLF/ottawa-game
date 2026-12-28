@@ -5,6 +5,7 @@ import { hash } from "../design/compose";
 import { past } from "../old/shader";
 import { world } from "../core/world";
 import { field } from "./field";
+import { gear } from "./apron-view.ts";
 import { colourOf } from "./coats";
 import { cockpit } from "./cockpit";
 import { hear, lost, type Report, report, type Row, type Track, where } from "./flight";
@@ -151,7 +152,8 @@ export const planes = async (
     busy = false,
     live = false,
     shift = 0,
-    marks: ReturnType<typeof field> | null = null;
+    marks: ReturnType<typeof field> | null = null,
+    ramp: ReturnType<typeof gear> | null = null;
   let smoke: ReturnType<typeof plume> | null = null;
   const blows = burst(scene, ground),
     { bang, wants } = bangs(),
@@ -290,7 +292,9 @@ export const planes = async (
       smoke?.begin();
       smoke?.end();
       for (const mesh of all) mesh.visible = false;
-      marks?.show(Infinity, 0);
+      marks?.show(Infinity);
+      ramp?.show(Infinity);
+      jet.ramp = [];
       sound(Infinity, false);
       beats(Infinity);
       return;
@@ -451,7 +455,10 @@ export const planes = async (
     }
     for (const a of [...coats, who, tips, backs]) a.needsUpdate = true;
     if (!marks && near < 1600 && port.runways.every(([x, y]) => ready(x, y))) marks = field(scene, port, ground);
-    marks?.show(near, innerHeight * devicePixelRatio);
+    marks?.show(near);
+    if (marks) ramp ??= gear(scene, port, ground);
+    ramp?.show(near);
+    jet.ramp = ramp?.solids ?? [];
     sound(nearest, dream);
     beats(rotors);
   };
