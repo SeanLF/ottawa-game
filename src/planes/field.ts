@@ -1,20 +1,6 @@
 import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
-import {
-  attribute,
-  cameraPosition,
-  cameraProjectionMatrix,
-  cameraViewMatrix,
-  float,
-  Fn,
-  positionGeometry,
-  screenSize,
-  smoothstep,
-  varying,
-  vec4,
-} from "three/tsl";
 import { uni } from "../core/core";
-import { now } from "../draw/blocks/now.ts";
+import { lamplight } from "./lamps.ts";
 import type { Airport } from "./pattern";
 
 type Ground = (x: number, y: number) => number | null;
@@ -23,43 +9,6 @@ const WHITE = [0.78, 0.79, 0.78],
   STEP = 12,
   HALF = 27.5;
 const LIT = { edge: [1, 0.93, 0.78], start: [0.1, 1, 0.35], end: [1, 0.12, 0.06], taxi: [0.12, 0.3, 1] };
-const lamplight = (spots: number[], glow: number[], aims: number[]): THREE.Mesh => {
-  const shape = new THREE.InstancedBufferGeometry(),
-    sheet = new THREE.PlaneGeometry(2, 2),
-    spot = attribute<"vec3">("spot", "vec3"),
-    aim = attribute<"vec2">("aim", "vec2"),
-    seen = cameraViewMatrix.mul(vec4(spot, 1)),
-    far = seen.xyz.length(),
-    faces = aim
-      .dot(aim)
-      .lessThan(0.5)
-      .select(float(1), smoothstep(0, 0.15, aim.dot(cameraPosition.xz.sub(spot.xz).normalize()))),
-    tint = varying(attribute<"vec3">("glow", "vec3").mul(now.night).mul(1.6).mul(far.div(-9000).exp()).mul(faces)),
-    core = varying(positionGeometry.xy).length().oneMinus().max(0),
-    made = new THREE.MeshBasicNodeMaterial({
-      name: "runway lamps",
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      fog: false,
-    });
-  made.vertexNode = Fn(() => {
-    const view = seen.toVar();
-    view.y.addAssign(far.mul(0.0006));
-    const at = cameraProjectionMatrix.mul(view).toVar(),
-      wide = screenSize.y.mul(1.5).div(far).clamp(screenSize.y.mul(0.0052), screenSize.y.mul(0.05));
-    at.xy.addAssign(positionGeometry.xy.mul(wide).div(screenSize).mul(at.w));
-    return at;
-  })() as unknown as Node<"vec4">;
-  made.colorNode = tint.mul(core.mul(0.45).add(core.pow(4).mul(2)));
-  shape.index = sheet.index;
-  shape.setAttribute("position", sheet.attributes.position);
-  shape.setAttribute("spot", new THREE.InstancedBufferAttribute(new Float32Array(spots), 3));
-  shape.setAttribute("glow", new THREE.InstancedBufferAttribute(new Float32Array(glow), 3));
-  shape.setAttribute("aim", new THREE.InstancedBufferAttribute(new Float32Array(aims), 2));
-  shape.instanceCount = spots.length / 3;
-  return Object.assign(new THREE.Mesh(shape, made), { frustumCulled: false });
-};
 export const field = (scene: THREE.Scene, port: Airport, ground: Ground) => {
   const at: number[] = [],
     tone: number[] = [],
@@ -87,7 +36,7 @@ export const field = (scene: THREE.Scene, port: Airport, ground: Ground) => {
     }
   };
   const lamp = (x: number, y: number, colour: number[], aim = [0, 0]): void => {
-    spots.push(x, high(x, y) + 0.5, -y);
+    spots.push(x, high(x, y), -y);
     glow.push(...colour);
     aims.push(aim[0], -aim[1]);
   };
@@ -153,17 +102,15 @@ export const field = (scene: THREE.Scene, port: Airport, ground: Ground) => {
       depthWrite: false,
     }),
   );
-  const lights = lamplight(spots, glow, aims);
+  const lights = lamplight(scene, { spots, glow, aims });
   marks.name = "runway marks";
-  lights.name = "runway lamps";
   marks.receiveShadow = true;
   marks.renderOrder = 7.5;
-  lights.renderOrder = 13;
-  scene.add(marks, lights);
+  scene.add(marks);
   return {
     show: (away: number): void => {
       marks.visible = away < 5000;
-      lights.visible = uni.uNight.value > 0.03 && away < 20000;
+      lights.show(away, uni.uNight.value);
     },
   };
 };

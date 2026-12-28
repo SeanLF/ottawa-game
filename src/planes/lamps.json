@@ -1,0 +1,4 @@
+{
+  "stake": { "tall": 0.26, "radius": 0.022, "dome": 0.07, "stretch": 1.5, "within": 900 },
+  "light": { "centre": 0.31, "core": 0.06, "halo": 0.44, "least": 1.6, "quad": 4, "most": 0.06, "faint": 0.14, "gain": 2.2, "nearer": 0.22, "lift": 0.0012 }
+}
