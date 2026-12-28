@@ -79,6 +79,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     roomPass = (room: RoomView<THREE.Scene, THREE.PerspectiveCamera>): RoomPass =>
       roomPasses.get(room.scene, () => new RoomPass(room)),
     portals = doorways(roomPass);
+  renderer.compileAsync = (scene, camera) =>
+    roomPass({ kind: "room", scene: scene as THREE.Scene, camera: camera as THREE.PerspectiveCamera })
+      .prepare(real)
+      .then(() => scene);
   const drop = (scene: THREE.Scene): void => {
     portals.drop(scene);
     roomPasses.drop(scene);

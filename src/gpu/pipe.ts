@@ -142,6 +142,7 @@ export class RoomPass extends THREE.PassNode {
     super(THREE.PassNode.COLOR, view.scene, eye, { samples: 0 });
     this.eye = eye;
     this.setMRT(mrt({ output, velocity }));
+    this.getTexture("velocity");
     rooms.add(view.scene);
   }
 
@@ -149,6 +150,21 @@ export class RoomPass extends THREE.PassNode {
     this.eye.copy(view.camera, false);
     this.city = city;
     this.setResolutionScale(share);
+  }
+
+  prepare(renderer: THREE.WebGPURenderer): Promise<void> {
+    const target = renderer.getRenderTarget(),
+      layers = renderer.getMRT();
+    this.renderTarget.samples = 0;
+    this.renderTarget.texture.type = renderer.getOutputBufferType();
+    renderer.setRenderTarget(this.renderTarget);
+    renderer.setMRT(this.getMRT());
+    try {
+      return renderer.compileAsync(this.scene, this.camera);
+    } finally {
+      renderer.setRenderTarget(target);
+      renderer.setMRT(layers);
+    }
   }
 
   override updateBefore(frame: THREE.NodeFrame): boolean | undefined {

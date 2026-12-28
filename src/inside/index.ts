@@ -64,7 +64,7 @@ export const inside = async (
     scene = new THREE.Scene(),
     view = portal(renderer),
     shine = glow(plan),
-    prep = ready(renderer, scene, shine.dress);
+    prep = ready(renderer, scene, camera, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => ({
       plan: own,

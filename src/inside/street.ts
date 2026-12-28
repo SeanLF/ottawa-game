@@ -86,7 +86,7 @@ const opensAt = ({ kind }: Pick<Premise, "kind">): Opens | null => {
 };
 export const street = ({ outdoors, renderer, camera, view, blocks, height, taken, frees, now }: City) => {
   const scene = new THREE.Scene(),
-    prep = ready(renderer, scene, () => {}),
+    prep = ready(renderer, scene, camera, () => {}),
     found = new WeakMap<Block, Premise[]>(),
     known = new WeakMap<Block, { houses: House[]; on: ReturnType<typeof standing> }>(),
     live: Shop[] = [],

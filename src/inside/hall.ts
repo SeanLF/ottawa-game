@@ -155,7 +155,7 @@ export const hall = (
     high = new THREE.Group(),
     green = new THREE.Group(),
     m = paints(h.clad),
-    prep = ready(renderer, scene, () => {});
+    prep = ready(renderer, scene, camera, () => {});
   const plan = {
     ...bare,
     stories: bare.stories.map((s) => ({

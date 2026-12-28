@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Work } from "./stage";
+import type { Work } from "./ready";
 
 let made: THREE.Texture | null = null;
 export const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THREE.Scene): Work {
@@ -11,9 +11,8 @@ export const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THR
   const room = new THREE.Scene(),
     ball = new THREE.SphereGeometry(5, 24, 16),
     ink: number[] = [],
-    { position } = ball.attributes,
-    lens = new THREE.PerspectiveCamera(),
-    target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+    { position } = ball.attributes;
+
   for (let k = 0; k < position.count; k += 1) {
     const y = position.getY(k) / 5,
       l =
@@ -25,12 +24,7 @@ export const surroundings = function* (renderer: THREE.WebGLRenderer, scene: THR
   ball.setAttribute("color", new THREE.Float32BufferAttribute(ink, 3));
   const m = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }));
   room.add(m);
-  renderer.setRenderTarget(target);
-  renderer.compile(room, lens);
-  renderer.setRenderTarget(null);
-  for (let k = 0; k < 20; k += 1) yield "wait";
   const soft = new THREE.PMREMGenerator(renderer);
   scene.environment = made = soft.fromScene(room, 0.04).texture;
-  target.dispose();
   yield "frame";
 };
