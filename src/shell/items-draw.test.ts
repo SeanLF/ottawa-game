@@ -29,3 +29,10 @@ test("a maker that looks east is turned to the visitor by the source field", () 
   facing(still);
   assert.equal(still.rotation.y, 0);
 });
+
+test("a flat exhibit lies clear of the grass, because two surfaces at one height flash", () => {
+  const rug = new THREE.Group();
+  rug.add(new THREE.Mesh(new THREE.BoxGeometry(5, 0.02, 5)));
+  grounded(rug, 0, 0, 90);
+  assert.ok(new THREE.Box3().setFromObject(rug).min.y > 90.05);
+});

@@ -1,3 +1,4 @@
+import { colourOf } from "./items-surfaces-colours.ts";
 import * as THREE from "three";
 import looks from "../contracts/material-looks.json" with { type: "json" };
 import patterns from "../contracts/paving-patterns.json" with { type: "json" };
@@ -103,23 +104,18 @@ export const nordicBoard = (key: string) => {
 export const insideBoard = async (role: Role) => {
   const { drawn } = await import("../inside/relief.ts"),
     row = surfaces[role] as { picture: string; size: number },
-    texture = drawn(row.picture as Parameters<typeof drawn>[0]).clone(),
-    group = new THREE.Group();
-  Object.assign(texture, {
-    repeat: new THREE.Vector2(1, 1),
-    wrapS: THREE.ClampToEdgeWrapping,
-    wrapT: THREE.ClampToEdgeWrapping,
-  });
-  texture.needsUpdate = true;
+    texture = drawn(row.picture as Parameters<typeof drawn>[0]),
+    group = new THREE.Group(),
+    plane = new THREE.PlaneGeometry(1.8, 1.8),
+    uv = plane.getAttribute("uv") as THREE.BufferAttribute;
+  for (let k = 0; k < uv.count; k += 1) uv.setXY(k, uv.getX(k) / texture.repeat.x, uv.getY(k) / texture.repeat.y);
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 1.8),
-    new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),
+    plane,
+    new THREE.MeshBasicMaterial({ color: colourOf("", role).colour, map: texture, side: THREE.DoubleSide }),
   );
   mesh.position.set(0, 1, 0);
   group.name = `texture inside ${row.picture}`;
-  const image = texture.image as { width?: number } | undefined,
-    px = image?.width ?? 0,
-    caption = captionOf(`${row.picture} ${row.size} m ${px} px`);
+  const caption = captionOf(`${row.picture} ${row.size} m, coloured for ${role}`);
   group.add(mesh, caption.mesh);
   return group;
 };
