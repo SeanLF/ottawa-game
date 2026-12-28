@@ -19,6 +19,15 @@ import {
   WARM,
 } from "./huts-parts.ts";
 import { join as joined } from "../draw/shape.ts";
+import {
+  type BackPart,
+  boardedDoor,
+  bottleCage,
+  electricBox,
+  roundVent,
+  type ServiceTone,
+  stackedCrates,
+} from "./service-parts.ts";
 
 const NAME = 5.12,
   STONE = "#a7a294",
@@ -188,30 +197,60 @@ const inside = (h: Hut): BufferGeometry[] => [
   ...(h.coat.serve === "fryer" ? fryer(h) : iceCase(h)),
 ];
 
-const hut = (wide: number, deep: number, coat: Coat): BufferGeometry => {
+const BACKS: Record<BackPart, (tone: ServiceTone) => BufferGeometry[]> = {
+  door: boardedDoor,
+  vent: roundVent,
+  electric: electricBox,
+  gas: bottleCage,
+  crates: stackedCrates,
+};
+const backWall = (h: Hut, parts: readonly BackPart[]): BufferGeometry[] => {
+  const { half, deep, coat } = h,
+    tone: ServiceTone = { wood: coat.wood[0], dark: coat.wood[1], metal: METAL, iron: IRON },
+    mount = (kind: BackPart, x: number, y: number): BufferGeometry[] =>
+      BACKS[kind](tone).map((g) => g.rotateY(Math.PI).translate(x, y, -deep));
+  return parts.flatMap((kind) => {
+    if (kind === "door") return mount(kind, -half + 1.05, 0);
+    if (kind === "vent") return mount(kind, half - 0.8, 2.35);
+    if (kind === "electric") return mount(kind, half - 1.4, 1.35);
+    return mount(kind, half - 0.55, 0);
+  });
+};
+
+const hut = (wide: number, deep: number, coat: Coat, back: readonly BackPart[]): BufferGeometry => {
   const h = hutOf(wide, deep, coat);
-  return joined([...shell(h), ...roof(h), ...hatch(h), ...inside(h)]);
+  return joined([...shell(h), ...roof(h), ...hatch(h), ...inside(h), ...backWall(h, back)]);
 };
 
 export const huts = {
-  hut_red: () =>
-    hut(5, 5, {
-      wall: ["#7d2a24", "#6e241f", "#863129"],
-      trim: "#e6dcc6",
-      roof: ["#5b5148", "#534940", "#4a4139"],
-      shade: ["#e6dcc6", "#7d2a24"],
-      wood: ["#8a6b4a", "#6b5138"],
-      serve: "fryer",
-    }),
-  hut_blue: () =>
-    hut(4.6, 5, {
-      wall: ["#c98f98", "#bd828c", "#d39ba3"],
-      trim: "#e6dcc6",
-      roof: ["#46607f", "#3e5673", "#364c66"],
-      shade: ["#e6dcc6", "#46607f"],
-      wood: ["#8a6b4a", "#6b5138"],
-      serve: "icecream",
-    }),
+  hut_red: (back: readonly BackPart[] = []) =>
+    hut(
+      5,
+      5,
+      {
+        wall: ["#7d2a24", "#6e241f", "#863129"],
+        trim: "#e6dcc6",
+        roof: ["#5b5148", "#534940", "#4a4139"],
+        shade: ["#e6dcc6", "#7d2a24"],
+        wood: ["#8a6b4a", "#6b5138"],
+        serve: "fryer",
+      },
+      back,
+    ),
+  hut_blue: (back: readonly BackPart[] = []) =>
+    hut(
+      4.6,
+      5,
+      {
+        wall: ["#c98f98", "#bd828c", "#d39ba3"],
+        trim: "#e6dcc6",
+        roof: ["#46607f", "#3e5673", "#364c66"],
+        shade: ["#e6dcc6", "#46607f"],
+        wood: ["#8a6b4a", "#6b5138"],
+        serve: "icecream",
+      },
+      back,
+    ),
   hut_name: () => plate(2.6, 2.6 / NAME, "#f6eeda"),
   stone_front,
 };
