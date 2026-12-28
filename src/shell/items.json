@@ -138,6 +138,22 @@
       "source": "animal",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Surfaces",
+      "source": "surface",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Shaders",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Textures",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {

@@ -1,0 +1,107 @@
+{
+  "surface:texture:paving:calcada": {
+    "kb": 130.1,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:paving:cobbles": {
+    "kb": 39.8,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:paving:fans": {
+    "kb": 64.0,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:paving:flags": {
+    "kb": 52.7,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:paving:herringbone": {
+    "kb": 24.3,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:paving:slab": {
+    "kb": 0,
+    "source": "made in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:paving:stone": {
+    "kb": 0,
+    "source": "made in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:nordic:ashlar": {
+    "kb": 103.7,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:nordic:boards": {
+    "kb": 44.4,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:nordic:brick": {
+    "kb": 70.3,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:nordic:render": {
+    "kb": 36.0,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:nordic:rubble": {
+    "kb": 57.6,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:nordic:seam": {
+    "kb": 2.8,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:nordic:slate": {
+    "kb": 13.3,
+    "source": "Poly Haven",
+    "licence": "CC0"
+  },
+  "surface:texture:inside:stone": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:inside:vault": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:inside:marble": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:inside:carpet": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:inside:wood": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:inside:moss": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "surface:texture:inside:ruby": {
+    "kb": 0,
+    "source": "drawn in code",
+    "licence": "AGPL-3.0-or-later"
+  }
+}

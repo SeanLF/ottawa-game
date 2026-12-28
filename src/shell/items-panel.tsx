@@ -4,6 +4,8 @@ import { Button } from "../chrome/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../chrome/ui/select";
 import type { ItemRow, Place } from "./items-layout";
 import { allPlaces, type PlaceUse, usedText } from "./items-used";
+import { surfaceInfo } from "./items-surfaces-info";
+import { world } from "../core/world";
 
 export function ItemsPanel({
   rows,
@@ -19,8 +21,11 @@ export function ItemsPanel({
   const [at, setAt] = useState(0),
     [copied, setCopied] = useState(""),
     [where, setWhere] = useState("all"),
+    [unused, setUnused] = useState(false),
     places = allPlaces(used),
-    matches = (place: Place) => where === "all" || used.get(place.kind)?.some((one) => one.place === where),
+    matches = (place: Place) =>
+      (where === "all" || used.get(place.kind)?.some((one) => one.place === where)) &&
+      (!unused || (surfaceInfo(place) ? surfaceInfo(place)?.used === 0 : !used.get(place.kind)?.length)),
     all = rows.flatMap((row) => row.places).filter(matches),
     item = all[at],
     row = rows.find((group) => group.places.includes(item));
@@ -97,6 +102,36 @@ export function ItemsPanel({
         </SelectContent>
       </Select>
       {item && <p className="text-xs text-muted-foreground">{usedText(used.get(item.kind))}</p>}
+      {item && surfaceInfo(item) && (
+        <p className="text-xs text-muted-foreground">
+          {`Used by ${surfaceInfo(item)?.used} ${surfaceInfo(item)?.what}`}
+          {surfaceInfo(item)?.kb !== undefined ? ` · ${surfaceInfo(item)?.kb} kB` : ""}
+          {surfaceInfo(item)?.source ? ` · ${surfaceInfo(item)?.source}` : ""}
+          {surfaceInfo(item)?.licence ? ` · ${surfaceInfo(item)?.licence}` : ""}
+        </p>
+      )}
+      <label className="flex items-center gap-2 text-xs">
+        <input type="checkbox" checked={unused} onChange={(e) => setUnused(e.target.checked)} />
+        Used by nobody
+      </label>
+      <div className="flex flex-wrap gap-1">
+        <Button variant="outline" size="sm" onClick={() => world.set({ month: 7, hour: 13, weather: "clear" })}>
+          Dry
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => world.set({ month: 10, hour: 13, weather: "rain" })}>
+          Wet
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => world.set({ month: 1, hour: 13, weather: "snow" })}>
+          Snow
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => world.set({ hour: world.get().hour > 18 || world.get().hour < 6 ? 13 : 23 })}
+        >
+          Night
+        </Button>
+      </div>
       <div className="flex items-center gap-1">
         <Button
           variant="outline"
