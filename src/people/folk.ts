@@ -7,6 +7,7 @@ import { letDown } from "./putdown.ts";
 import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt } from "./space.ts";
 import { standingShare, unseen } from "./notice.ts";
 import { crowdUsual } from "./crowd-size.ts";
+import { timeJump } from "./jump.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -1283,11 +1284,10 @@ export const folk = async (
   };
   const jumped = (): boolean => {
     const { hour, month } = town.get(),
-      far = Math.hypot(me.x - was.x, me.y - was.y) > 40,
-      late = Math.abs(hour - was.hour);
-    turned = (late > 0.5 && late < 23.5) || month !== was.month;
-    was = { x: me.x, y: me.y, hour, month };
-    return far || (late > 0.1 && late < 23.9) || month !== was.month;
+      change = timeJump(was, { x: me.x, y: me.y, hour, month });
+    turned = change.turned;
+    was = change.now;
+    return change.jumped;
   };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
   const push = (a: number, b: number, room: number, force: number): void => {
