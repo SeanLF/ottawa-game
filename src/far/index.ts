@@ -11,6 +11,7 @@ import type { Afar } from "../old/afar";
 import { bygone } from "../old/bygone";
 import { oldWave, past } from "../core/past";
 import { homes, stayed } from "./homes";
+import { land as landOf } from "./land";
 import { looks, ROW, uCells, uSprout, uThin } from "./look";
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan, REGION } from "./plan";
@@ -184,7 +185,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     drawn = plan(renderer, got.heights[0]),
     town = homes(renderer, rows, homeOf(renderer.getContext().getExtension("WEBGL_provoking_vertex") !== null)),
     group = new THREE.Group(),
-    { ground, tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }),
+    { tree, house } = looks(got, { ...drawn.uniforms, homes: { value: town.table } }),
     cover = covering(FORGET),
     state = new Uint8Array(CELLS * CELLS * 4),
     cells = new THREE.DataTexture(state, CELLS, CELLS);
@@ -234,7 +235,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   uCells.value = cells;
   const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage),
     sheet = patchOf(),
-    land = new THREE.Mesh(sheet, ground),
+    land = new THREE.Mesh(sheet, landOf(got, drawn.uniforms.high.value, cells)),
     crowns = clumpsOf(),
     woods = new THREE.Mesh(crowns, tree),
     houses = new THREE.Mesh(town.shape, house);

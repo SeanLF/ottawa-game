@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { spare, tablet } from "../detail/settings";
 import type { Afar } from "../old/afar";
+import { paster } from "./heights.ts";
 import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
 
 export const HALVES = [1024, 4096, 16384];
@@ -61,16 +62,6 @@ const dot = plain(
   "flat in float high; void main() { paint = vec4(high, 0.0, 0.0, 0.0); }",
   true,
 );
-const ground = plain(
-  "in vec2 position; out vec2 at; uniform vec4 place; void main() { at = position * 0.5 + 0.5; gl_Position = vec4(place.xy + place.zw * at, 0.0, 1.0); }",
-  "precision highp sampler2D; in vec2 at; uniform sampler2D from; uniform vec4 part; void main() { paint = vec4(texture(from, part.xy + part.zw * at).r - 80.0, 0.0, 0.0, 1.0); }",
-  false,
-);
-Object.assign(ground.uniforms, {
-  from: { value: null },
-  place: { value: new THREE.Vector4() },
-  part: { value: new THREE.Vector4(0, 0, 1, 1) },
-});
 const wood = (crowns: Uint8Array, side: number): THREE.RawShaderMaterial => {
   const n = Math.sqrt(crowns.length),
     map = new THREE.DataTexture(crowns, n, n, THREE.RedFormat),
@@ -143,41 +134,33 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     softly = new THREE.Scene(),
     drawn = new Map<Piece, Drawn>(),
     clear = new THREE.Color();
-  const high = new THREE.WebGLRenderTarget(REGION.w / STEP, REGION.h / STEP, {
+  const high = new THREE.RenderTarget(REGION.w / STEP, REGION.h / STEP, {
       type: THREE.HalfFloatType,
       format: THREE.RedFormat,
       depthBuffer: false,
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
     }),
-    sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners), ground),
-    flat = new THREE.Scene().add(sheet);
-  sheet.frustumCulled = false;
-  sheet.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-  const paste = (from: THREE.Texture, x: number, y: number, w: number, h: number): void => {
-    const was = renderer.getRenderTarget(),
-      auto = renderer.autoClear;
-    ground.uniforms.from.value = from;
-    ground.uniforms.place.value.set(
-      (2 * (x - REGION.x)) / REGION.w - 1,
-      (2 * (y - REGION.y)) / REGION.h - 1,
-      (2 * w) / REGION.w,
-      (2 * h) / REGION.h,
+    sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners)),
+    onto = paster();
+  const paste = (from: THREE.Texture, [x, y, w, h]: readonly number[], part = [0, 0, 1, 1]): void =>
+    onto(
+      high,
+      from,
+      [
+        (2 * (x - REGION.x)) / REGION.w - 1,
+        (2 * (y - REGION.y)) / REGION.h - 1,
+        (2 * w) / REGION.w,
+        (2 * h) / REGION.h,
+      ],
+      part,
     );
-    renderer.autoClear = false;
-    renderer.setRenderTarget(high);
-    renderer.render(flat, eye);
-    renderer.setRenderTarget(was);
-    renderer.autoClear = auto;
-  };
-  ground.uniforms.part.value.set(
-    REGION.x / (2 * wide.half) + 0.5,
-    REGION.y / (2 * wide.half) + 0.5,
-    REGION.w / (2 * wide.half),
-    REGION.h / (2 * wide.half),
+  const whole = 2 * wide.half;
+  paste(
+    wide.map,
+    [REGION.x, REGION.y, REGION.w, REGION.h],
+    [REGION.x / whole + 0.5, REGION.y / whole + 0.5, REGION.w / whole, REGION.h / whole],
   );
-  paste(wide.map, REGION.x, REGION.y, REGION.w, REGION.h);
-  ground.uniforms.part.value.set(0, 0, 1, 1);
   const middles = HALVES.map(() => new THREE.Vector2(1e9, 1e9)),
     stale = HALVES.map(() => true),
     uniforms = {
@@ -208,7 +191,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
   const lay = (p: Piece, heights: Float32Array): void => {
     const tile = new THREE.DataTexture(heights, GROUND, GROUND, THREE.RedFormat, THREE.FloatType);
     tile.needsUpdate = true;
-    paste(tile, p.a * p.side, p.b * p.side, p.side, p.side);
+    paste(tile, [p.a * p.side, p.b * p.side, p.side, p.side]);
     tile.dispose();
   };
   let older: THREE.Mesh[] | null = null;

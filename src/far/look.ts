@@ -1,10 +1,9 @@
 import * as THREE from "three";
 import { patch } from "../core/core";
 import { facade } from "../buildings/facade.glsl.ts";
-import { FIELDS, PLOTS } from "../old/fields";
+import { PLOTS } from "../old/fields";
 import { TOWN } from "../old/limits";
-import { EARTH, FARLAND, FARWALL } from "../old/shader";
-import { TINT } from "../water/tint";
+import { FARWALL } from "../old/shader";
 import type { Files } from "./files";
 import { MARGIN, TABLE } from "./pieces";
 import { HALVES, LEVEL, type plan, REGION } from "./plan";
@@ -94,15 +93,6 @@ export const uBeach = { value: new THREE.Vector4(0, 0, 512, 0) },
   uEdges = { value: new THREE.DataTexture(new Uint8Array(8), 2, 2, THREE.RGFormat) };
 uEdges.value.needsUpdate = true;
 export const uSheet = { value: new THREE.Vector4(1, 1, 0, 0) };
-const strand = `
-uniform vec4 uBeach; uniform vec4 uSheet; uniform sampler2D uEdges;
-vec4 strand(vec2 p, float pix) {
-  vec2 at = (p - uBeach.xy) / uBeach.z; if (uBeach.w < 0.5 || at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec4(0.0);
-  vec2 e = (texture(uEdges, at).rg - 0.5) * 32.0; float ice = smoothstep(0.35, 0.75, uSeason.x), here = smoothstep(-14.0, -5.0, e.y) * (1.0 - smoothstep(13.0, 15.0, abs(e.x)));
-  float sea = e.x + (noise2(p * 0.23) - 0.5) * 1.5 + (0.40 * sin(uT * 0.8 + noise2(p * 0.06) * 11.0) + 0.16 * sin(uT * 1.7 + noise2(p * 0.17 + 5.0) * 9.0)) * (1.0 - ice);
-  float sand = max(smoothstep(-0.9, 0.9, e.y + (noise2(p * 0.4) - 0.5) * 3.4), smoothstep(-6.5, -4.5, e.x) * smoothstep(-9.0, -6.0, e.y));
-  return vec4(sea, here, sand, max(here, step(-1.0, e.y)));
-}`;
 const WALKUP = 14,
   LOW = 4,
   HALL = 10,
@@ -125,59 +115,6 @@ export const looks = (
     wide: { value: heights[0].map },
     ...Object.fromEntries(photos.map((c, k) => [`photo${k}`, { value: c.map }])),
   };
-  const ground = finish(
-    patch(
-      new THREE.MeshStandardMaterial({ roughness: 0.95 }),
-      "farGround",
-      `${maps}${owned}
-attribute vec3 node; flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float vHold;`,
-      `
-${here} vec2 rel1 = node.xy + position.xy * node.z, at1 = home1 + rel1; vec4 owner = node.z < 129.0 ? ownerAt(home1 + node.xy + 64.0) : vec4(0.0);
-vShare = owner.r; vHold = owner.g; vAt = at1; vNear = rel1 + mod(home1, 2048.0); transformed = vec3(rel1.x, highAt(at1) - position.z * (node.z * 0.05 + 3.0), -rel1.y);`,
-      `${maps}${photo}${planned}${strand}${EARTH}${TOWN}${FIELDS}${TINT}
-flat varying float vShare; varying vec2 vAt; varying vec2 vNear; float wet1 = 0.0;
-vec4 edges1(int k, float s) { s = min(s, uWin[k].z / 260.0); return smoothstep(vec4(-s), vec4(s), (texture(plans, onWin(vAt, k)) - 0.5) * uWin[k].z / 128.0); }`,
-      {
-        color_fragment: `${yields("vShare * nearBy(vAt)")}
-float dr = dreamAt(vAt), off1 = distance(vAt, uMe.xy), fine1 = 1.0 - smoothstep(18.0, 70.0, off1), pix1 = max(length(dFdx(vNear)), length(dFdy(vNear))), s1 = 0.06 + pix1 * 0.6, grit = 0.5, tuft = 0.5; vec2 near2 = mod(vNear, 2048.0);
-if (fine1 > 0.0) { grit = mix(0.5, noise2(near2 * 34.0) * 0.5 + noise2(near2 * 90.0) * 0.5, fine1); tuft = mix(0.5, noise2(near2 * 9.0) * 0.5 + noise2(near2 * 28.0) * 0.5, fine1); }
-float sway = fbm(near2 * 0.12), slow1 = fbm(vAt * 0.011), m0 = inWin(vAt, 0), m1 = inWin(vAt, 1), m2 = inWin(vAt, 2);
-vec4 e2 = edges1(2, s1), e1b = edges1(1, s1), e0 = edges1(0, s1), hard1 = mix(mix(e2, e1b, m1), e0, m0); vec2 bent = vAt + (vec2(noise2(near2 * 0.21), noise2(near2.yx * 0.21 + 9.0)) - 0.5) * 7.0;
-vec4 soil1 = mix(mix(texture(lands, onWin(bent, 2)), texture(lands, onWin(bent, 1)), m1), texture(lands, onWin(bent, 0)), m0); float lane = (mix(mix(texture(plans, onWin(vAt, 2)).r - 0.5, (texture(plans, onWin(vAt, 1)).r - 0.5) * 0.25, m1), (texture(plans, onWin(vAt, 0)).r - 0.5) * 0.0625, m0)) * uWin[2].z / 128.0;
-float road = hard1.r, walk = hard1.g * (1.0 - road), loose = hard1.b * (1.0 - road) * (1.0 - walk), wood = smoothstep(0.80, 0.97, soil1.r), shade1 = smoothstep(0.30, 0.50, soil1.r) * (1.0 - wood), mown = smoothstep(0.06, 0.15, soil1.r) * (1.0 - wood), open1 = 1.0 - wood;
-wet1 = hard1.a * (1.0 - road) * (1.0 - walk) * (1.0 - loose);
-float yard1 = noise2(vAt * 0.045), patch1 = fbm(vAt * 0.0045); vec3 lawn = mix(mix(vec3(0.118, 0.122, 0.052), vec3(0.232, 0.202, 0.104), patch1 * 0.55 + sway * 0.45), mix(vec3(0.088, 0.124, 0.042), vec3(0.150, 0.172, 0.068), sway * 0.5 + yard1 * 0.5), mown) * (0.74 + 0.52 * tuft) * (1.0 - 0.35 * shade1);
-vec2 far2 = mat2(0.84, 0.54, -0.54, 0.84) * vAt, cut2 = far2 / vec2(330.0, 210.0); cut2.x += 0.61 * hash1(floor(cut2.y)) + 0.05 * sin(far2.y * 0.006); vec2 plot1 = floor(cut2), rim1 = min(fract(cut2), 1.0 - fract(cut2)) * vec2(330.0, 210.0); float crop1 = hash2(plot1), rows1 = 0.5 + 0.5 * sin(far2.y * 4.2), seen1 = 1.0 - smoothstep(0.15, 0.6, pix1);
-vec3 field = crop1 < 0.34 ? vec3(0.082, 0.128, 0.040) : crop1 < 0.60 ? vec3(0.172, 0.192, 0.074) : crop1 < 0.82 ? vec3(0.315, 0.252, 0.118) : vec3(0.188, 0.143, 0.098); field = mix(field, vec3(0.074, 0.092, 0.038), (1.0 - smoothstep(1.0, 2.5 + pix1 * 0.7, min(rim1.x, rim1.y))) * 0.75 / (1.0 + pix1 * 0.5)); field *= (0.86 + 0.28 * slow1) * mix(1.0, 0.72 + 0.5 * rows1, seen1) * (0.8 + 0.4 * tuft); field = mix(field, mix(vec3(0.098, 0.158, 0.045), vec3(0.168, 0.205, 0.068), smoothstep(0.42, 0.58, abs(fract(far2.y / 24.0) - 0.5) * 2.0)) * (0.8 + 0.4 * tuft), dr);
-vec3 rough1 = mix(vec3(0.115, 0.140, 0.048), vec3(0.235, 0.205, 0.092), fbm(near2 * 0.05) * 0.7 + sway * 0.3) * (0.7 + 0.6 * tuft), bare = mix(vec3(0.255, 0.235, 0.200), vec3(0.345, 0.310, 0.250), sway) * (0.86 + 0.28 * grit), floor1 = mix(vec3(0.026, 0.042, 0.014), vec3(0.052, 0.068, 0.024), sway) * (0.7 + 0.6 * tuft);
-bare = mix(bare, lawn, dr * 0.85); vec3 others = soil1.g * field + soil1.b * rough1 + soil1.a * bare; float much1 = clamp(soil1.g + soil1.b + soil1.a, 0.0, 1.0); vec3 real = mix(lawn * (1.0 - much1) + others * (much1 / max(soil1.g + soil1.b + soil1.a, 0.001)), floor1, wood); float green = 1.0 - soil1.a * (1.0 - wood) * (1.0 - dr);
-real = mix(real, mix(vec3(0.078, 0.135, 0.030), vec3(0.235, 0.300, 0.082), sway * 0.5 + tuft * 0.5) * (0.8 + 0.4 * slow1), dr * open1 * (1.0 - soil1.g) * 0.85);
-float known = m2 * (1.0 - smoothstep(24300.0, 25300.0, abs(vAt.x + 650.0))) * (1.0 - smoothstep(19300.0, 20000.0, abs(vAt.y + 2450.0)));
-if (known < 1.0) { vec4 shot = photoAt(vAt); vec3 far3 = shot.rgb; float leaf3 = smoothstep(0.10, 0.40, (far3.g - max(far3.r, far3.b)) / (far3.g + 0.004)), wood3 = leaf3 * (1.0 - smoothstep(0.10, 0.19, dot(far3, vec3(0.3, 0.6, 0.1)))); real = mix(mix(pow(far3, vec3(0.86)) * 0.84 * vec3(1.07, 1.0, 0.87), far3, leaf3), real, known); green = mix(leaf3, green, known); wood = mix(wood3, wood, known); wet1 = mix(smoothstep(0.35, 0.65, 1.0 - shot.a), wet1, known); road *= known; walk *= known; loose *= known; }
-${FARLAND}
-float grey = dot(real, vec3(0.3, 0.6, 0.1)); real = mix(real, vec3(grey) * vec3(0.98, 1.0, 1.02), 0.34 * smoothstep(400.0, 6000.0, off1)); vec3 land = mix(real, grey * mix(vec3(2.2, 1.15, 0.32), vec3(1.7, 0.75, 0.28), noise2(vAt * 0.013)), wood * uSeason.y * 0.8); land = mix(land, grey * vec3(1.35, 1.65, 0.5), green * uSeason.z * 0.5); land = mix(land, vec3(0.105, 0.086, 0.072) * (0.6 + 5.0 * grey), wood * uSeason.w * 0.85); land = mix(land, grey * vec3(1.15, 1.0, 0.62), green * (1.0 - wood) * max(uSeason.w, uSeason.y * 0.5) * 0.55);
-vec2 pav = fract(near2 / 1.5); float ps = pix1 / 1.5 + 0.006, joint = (1.0 - box1(0.012, 0.988, pav.x, ps) * box1(0.012, 0.988, pav.y, ps)) * fine1; vec3 tarmac = mix(vec3(0.118, 0.117, 0.116), vec3(0.178, 0.174, 0.168), slow1 * 0.6 + sway * 0.4) * (0.80 + 0.40 * grit), slab1 = vec3(0.36, 0.345, 0.32) * (0.86 + 0.2 * sway) * (0.9 + 0.2 * grit) * (1.0 - 0.45 * joint), dust = vec3(0.30, 0.262, 0.205) * (0.82 + 0.36 * grit) * (0.9 + 0.2 * sway), clay = vec3(0.43, 0.355, 0.285) * (0.80 + 0.25 * sway + 0.2 * (grit - 0.5)); tarmac = mix(tarmac, dust * 0.86, oldAt(vAt)); slab1 = mix(slab1, vec3(0.128, 0.112, 0.094) * (0.76 + 0.5 * grit), oldAt(vAt));
-float path1 = smoothstep(-s1, s1, lane - 2.0); land = mix(land, dust, loose); land = mix(land, mix(slab1, clay, dr), walk); land = mix(land, mix(tarmac, mix(land, clay, path1), smoothstep(0.1, 0.8, dr)), road);
-float ice = smoothstep(0.35, 0.75, uSeason.x), broad1 = 1.0 - smoothstep(3.0, 10.0, pix1); vec3 deep = mix(murky(dr) * ruffled(vAt, broad1), iced(vAt, 1.0 - smoothstep(1.0, 3.5, pix1)), ice);
-float damp1 = 0.0; vec4 sea1 = strand(vAt, pix1);
-if (sea1.w > 0.0) {
-  float s2 = 0.10 + pix1 * 0.5, in1 = smoothstep(-s2, s2, sea1.x), out1 = max(sea1.x, 0.0), print1 = mix(0.5, noise2(near2 * 2.3) * 0.6 + noise2(near2 * 5.1) * 0.4, 1.0 - smoothstep(0.05, 0.4, pix1)); damp1 = smoothstep(-3.4, -0.5, sea1.x) * sea1.y * (1.0 - ice);
-  vec3 sand1 = mix(vec3(0.43, 0.372, 0.278), vec3(0.52, 0.455, 0.345), fbm(vAt * 0.09)) * (0.84 + 0.18 * grit + 0.16 * print1); sand1 = mix(sand1, sand1 * vec3(0.52, 0.50, 0.50), damp1);
-  land = mix(land, sand1, sea1.z * (1.0 - road) * (1.0 - walk) * mix(1.0, 1.0 - in1, step(0.5, sea1.y))); wet1 = mix(wet1, in1, sea1.y);
-  float web1 = abs(noise2(vAt * 1.9 + uT * 0.21) - noise2(vAt * 2.1 - uT * 0.17 + 7.0)), light1 = (1.0 - smoothstep(0.0, 0.22, web1)) * (1.0 - smoothstep(0.1, 0.6, pix1)) * (1.0 - uNight); vec3 floor2 = vec3(0.36, 0.33, 0.225) * (0.80 + 0.32 * fbm(vAt * vec2(0.5, 0.9)) + 0.22 * light1);
-  deep = mix(deep, floor2 * mix(vec3(1.0), vec3(0.55, 0.92, 0.85), min(out1 * 0.12, 1.0)), exp(-out1 * 0.15) * sea1.y * (1.0 - ice));
-  float foam1 = (1.0 - smoothstep(0.0, 0.16 + pix1, abs(sea1.x - 0.10))) * smoothstep(0.35, 0.65, noise2(vAt * 1.3 + uT * 0.3)) * sea1.y * (1.0 - ice); deep = mix(deep, vec3(0.62, 0.66, 0.64), foam1 * 0.55);
-}
-float laid1 = step(uSheet.x, vAt.x) * step(uSheet.y, vAt.y) * step(vAt.x, uSheet.z) * step(vAt.y, uSheet.w); ploughed = wet1 * (1.0 - ice * max(laid1, snowed(drifted(vAt, broad1)))); ploughed = max(ploughed, max(wood * 0.62, max(road * 0.85, walk * 0.5) * (1.0 - dr)) * (1.0 - wet1)); diffuseColor.rgb = mix(land, deep, wet1);`,
-        emissivemap_fragment: "totalEmissiveRadiance += frontLight(vAt) * (1.0 - wet1);",
-        roughnessmap_fragment: "roughnessFactor = mix(mix(0.95, 0.42, damp1), mix(0.12, 0.30, ice), wet1);",
-        lights_fragment_end:
-          "if (uSeason.x >= 0.75) reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, min(reflectedLight.indirectSpecular, hemisphereLights[0].skyColor * 0.3), wet1);",
-        normal_fragment_begin: `float e1 = clamp(off1 * 0.02, 16.0, 128.0); vec3 slope = vec3(highAt(vAt - vec2(e1, 0.0)) - highAt(vAt + vec2(e1, 0.0)), 2.0 * e1, highAt(vAt + vec2(0.0, e1)) - highAt(vAt - vec2(0.0, e1))); normal = normalize((viewMatrix * vec4(normalize(mix(slope, vec3(0.0, 1.0, 0.0), wet1)), 0.0)).xyz);`,
-      },
-      uniforms,
-    ) as THREE.MeshStandardMaterial,
-  );
   const house = finish(
     patch(
       new THREE.MeshStandardMaterial({ roughness: 0.9 }),
@@ -261,5 +198,5 @@ diffuseColor.rgb = mix(leaf, vec3(0.60, 0.65, 0.72), uSeason.x * smoothstep(0.35
       uniforms,
     ) as unknown as THREE.MeshStandardMaterial,
   );
-  return { ground, house, tree };
+  return { house, tree };
 };

@@ -1488,6 +1488,7 @@ if (still)
       traffic: () => wheels.now,
       people: () => crowd.now,
       takes,
+      census: () => gpu.census(scene),
       swept: frost.swept,
       renderer,
       scene,

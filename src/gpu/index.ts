@@ -1,3 +1,4 @@
+import { census } from "./census.ts";
 import { drawsInto } from "../draw/blocks/offscreen.ts";
 import * as THREE from "three/webgpu";
 import { pass } from "three/tsl";
@@ -244,6 +245,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     renderer,
     drop,
     sky: heaven,
+    census: (scene: THREE.Scene) => census(scene, real.dress as never),
     warm,
     shaders: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
       if (!busy && !settled && performance.now() - from > AGAIN) ready(scene, camera);
