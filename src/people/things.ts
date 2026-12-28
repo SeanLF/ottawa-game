@@ -4,6 +4,8 @@ import { BufferAttribute, BufferGeometry, CylinderGeometry, SphereGeometry, Toru
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { writer } from "../../tools/models/glb.ts";
+import { umbrella } from "./brolly-shape.ts";
+import FILES from "./prop-files.json" with { type: "json" };
 import { TILT } from "./press.ts";
 import { builder, DARK, KIND, p3, RUBBER, STEEL } from "./shapes.ts";
 import { io } from "./source.ts";
@@ -32,38 +34,6 @@ const slab = (b, bottom, top, colour, o) => {
   g.computeVertexNormals();
   b.add(g, colour, o);
 };
-const RIBS = 8,
-  canopy = (b, r, edge, top, grow, colour, o) => {
-    const at = [],
-      rings = b.fine ? 5 : 2,
-      across = b.fine ? 4 : 1,
-      spot = (ring, turn) => {
-        const t = ring / rings,
-          rib = Math.abs(((turn * RIBS) % 1) - 0.5) * 2,
-          sag = (1 - rib) * t * t,
-          a = turn * Math.PI * 2,
-          reach = ((r * Math.sin(t * 1.25)) / Math.sin(1.25)) * (1 - 0.09 * sag);
-        return [
-          Math.cos(a) * reach * grow,
-          edge +
-            ((top - edge) * (Math.cos(t * 1.25) - Math.cos(1.25))) / (1 - Math.cos(1.25)) +
-            0.035 * sag -
-            (1 - grow) * 0.2,
-          Math.sin(a) * reach * grow,
-        ];
-      };
-    for (let k = 0; k < RIBS * across; k += 1)
-      for (let ring = 0; ring < rings; ring += 1) {
-        const [q, n] = [k / RIBS / across, (k + 1) / RIBS / across],
-          [a, c, d, e] = [spot(ring, q), spot(ring + 1, q), spot(ring + 1, n), spot(ring, n)];
-        const faces = ring ? [a, e, d, a, d, c] : [a, d, c];
-        at.push(...(grow < 1 ? faces.reverse() : faces).flat());
-      }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(new Float32Array(at), 3));
-    g.computeVertexNormals();
-    b.add(g, colour, o);
-  };
 const pramWheel = (b, x, r, z, part) => {
   const o = { part },
     side = b.at(x, r, z, 0, Math.PI / 2);
@@ -160,23 +130,7 @@ const BUILD = {
     });
     b.box(0.066, 0.14, 0.001, "#9fb4c9", 0, 0.0477, 0.0159, { rx: 0.6 });
   },
-  umbrella: (b) => {
-    b.tube([p3(0, -0.02, 0), p3(0, 0.96, 0)], 0.006, STEEL, { sides: 6 });
-    b.tube(
-      [p3(0, 0.05, 0), p3(0, -0.05, 0), p3(0, -0.12, 0), p3(0, -0.155, 0.028), p3(0, -0.12, 0.056)],
-      0.0125,
-      DARK,
-      {},
-    );
-    b.tube([p3(0, 0.94, 0), p3(0, 0.995, 0)], 0.008, STEEL, { thin: 0.003, sides: 5 });
-    canopy(b, 0.58, 0.68, 0.94, 1, "#ffffff", PAINT);
-    canopy(b, 0.58, 0.68, 0.94, 0.985, "#8a8a8a", PAINT);
-    if (b.fine)
-      for (let k = 0; k < RIBS; k += 1) {
-        const a = (k / RIBS) * Math.PI * 2;
-        b.tube([p3(0, 0.64, 0), p3(Math.cos(a) * 0.28, 0.855, Math.sin(a) * 0.28)], 0.0025, STEEL, { sides: 3 });
-      }
-  },
+  umbrella,
   bag: (b) => {
     for (const s of [1, -1])
       b.tube(
@@ -485,7 +439,7 @@ for (const [id, make] of Object.entries(BUILD))
   for (const level of ["near", "far"]) {
     const b = builder(level === "near"),
       { h } = b,
-      path = `${to}/folk/prop-${id}-${level}.glb`;
+      path = `${to}/folk/prop-${FILES[id] ?? id}-${level}.glb`;
     if (existsSync(path)) {
       console.log(path, "is there already and the page may read it");
       continue;

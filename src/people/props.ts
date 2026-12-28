@@ -27,6 +27,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, sunWay, uni } from "../core/core";
 import { sendRows } from "../draw/rows";
 import { Surface } from "../draw/blocks/surface.ts";
+import FILES from "./prop-files.json" with { type: "json" };
+import { brolly } from "./brolly-skin.ts";
 
 const PROPS = [
   "umbrella",
@@ -145,7 +147,9 @@ const propShape = (flat: boolean, packs: THREE.Texture) => (): { at: V3; up: V3 
 const made = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const load = async (id: Prop, level: string) => {
-    const { scene: root } = await loader.loadAsync(`/models/folk/prop-${id}-${level}.glb`),
+    const { scene: root } = await loader.loadAsync(
+        `/models/folk/prop-${(FILES as Partial<Record<Prop, string>>)[id] ?? id}-${level}.glb`,
+      ),
       out = new THREE.BufferGeometry();
     root.updateMatrixWorld(true);
     root.traverse((o) => {
@@ -172,6 +176,7 @@ const made = async (scene: THREE.Scene) => {
       () => ({ look: "prop", tone: propTone(), shape: propShape(false, uPacks.value) }),
       THREE.DoubleSide,
     ),
+    wetted = brolly(propTone, propShape(false, uPacks.value)),
     dark = Object.assign(
       new Surface("props shadow", () => ({
         look: "prop",
@@ -204,7 +209,8 @@ const made = async (scene: THREE.Scene) => {
       PROPS.map(async (id) => {
         const [near, far] = await Promise.all([load(id, "near"), load(id, "far")]);
         const room = id === "pack" ? PACKED : ROOM;
-        return [id, { near: many(near, cloth, ROOM), far: many(far, cloth, room), shade: many(far, dark, room) }];
+        const skin = id === "umbrella" ? wetted : cloth;
+        return [id, { near: many(near, skin, ROOM), far: many(far, skin, room), shade: many(far, dark, room) }];
       }),
     ),
   ) as Record<Prop, Record<"near" | "far" | "shade", THREE.InstancedMesh>>;
