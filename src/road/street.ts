@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { attribute, min, step, vec3 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { patch } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
+import { now } from "../draw/blocks/now.ts";
 import { along, facet, ribbons, type Spot } from "../bridge/drape";
 import { laidAs, LATER } from "./lane";
 import { EARTH } from "../old/shader";
@@ -54,16 +57,21 @@ export const fuse = (scene: THREE.Object3D) => {
   });
   return mergeGeometries(parts);
 };
-export const paint = patch(
-  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }),
+export const paint = new Surface(
   "piece",
-  "",
-  "",
-  "",
-  {
-    emissivemap_fragment:
-      "totalEmissiveRadiance += vColor.rgb * step(0.55, min(vColor.r, min(vColor.g, vColor.b))) * vec3(2.6, 1.7, 0.85) * uNight;",
+  () => {
+    const ink = attribute<"vec3">("color", "vec3") as unknown as ReturnType<typeof vec3>,
+      bright = step(0.55, min(ink.r, min(ink.g, ink.b)));
+    return {
+      look: "piece",
+      tone: ink,
+      glow: ink
+        .mul(vec3(2.6, 1.7, 0.85))
+        .mul(bright)
+        .mul(now.night) as unknown as ReturnType<typeof vec3>,
+    };
   },
+  THREE.DoubleSide,
 );
 const laneMaterial = patch(
   new THREE.MeshStandardMaterial({

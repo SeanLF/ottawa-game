@@ -61,6 +61,12 @@
   "prop": {
     "rough": 0.78
   },
+  "piece": {
+    "rough": 0.6
+  },
+  "brokenfront": {
+    "rough": 0.15
+  },
   "snow": {
     "rough": 0.92
   },
