@@ -1,4 +1,4 @@
-import { hash } from "../core/chance.ts";
+import { hash2 } from "../core/chance.ts";
 import type { Section } from "./coach";
 
 export const FLOOR = 0.4,
@@ -52,9 +52,9 @@ export const standsOf = (section: Pick<Section, "doors">, [hx, hz]: [number, num
       key: [90 + k, q] as [number, number],
     })),
   );
-export const taken = ({ key: [a, b] }: Spot, seed: number): number => hash(a + 31 + seed * 13, b + 7 + seed * 13);
+export const taken = ({ key: [a, b] }: Spot, seed: number): number => hash2(a + 31 + seed * 13, b + 7 + seed * 13);
 export const poseOf = ({ x, key: [a, b] }: Spot, seed: number): Pose => {
-  const what = hash(a + 57 + seed * 29, b + 3 + seed * 17);
+  const what = hash2(a + 57 + seed * 29, b + 3 + seed * 17);
   return a >= 90
     ? "stand"
     : what < 0.27

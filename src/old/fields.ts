@@ -1,4 +1,4 @@
-import { smooth } from "../core/chance.ts";
+import { smooth2 } from "../core/chance.ts";
 import type { Spot } from "../houses/outline.ts";
 import fields from "./fields.json" with { type: "json" };
 
@@ -42,8 +42,8 @@ const grown = (i: number, j: number): { crop: Crop; mown: boolean } => {
     x = (i + 0.5) * long - shift,
     y = from + deep / 2,
     thick =
-      smooth(x * SLOW[0] + 11, y * SLOW[0]) * 0.65 +
-      smooth(x * SLOW[1], y * SLOW[1] + 3) * 0.35 +
+      smooth2(x * SLOW[0] + 11, y * SLOW[0]) * 0.65 +
+      smooth2(x * SLOW[1], y * SLOW[1] + 3) * 0.35 +
       (dice - 0.5) * bush.loose -
       bush.cleared.much * Math.max(0, 1 - Math.hypot(x - AXES[0], y - AXES[1]) / bush.cleared.reach),
     kind = part(dice * 7.3);

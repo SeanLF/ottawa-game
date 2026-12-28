@@ -26,6 +26,13 @@ export const hash = (x: number, y: number): number => {
   return v < 0 ? v + 1 : v;
 };
 
+export const hash2 = (x: number, y: number): number => {
+  const a = part(x * 0.1031),
+    b = part(y * 0.1031),
+    d = a * (b + 33.33) + b * (a + 33.33) + a * (a + 33.33);
+  return part((a + b + 2 * d) * (a + d));
+};
+
 export const hash32 = (x: number, y: number): number => {
   const p = [x, y, x].map((v) => part(Math.fround(v * 0.1031))),
     d = p[0] * (p[1] + 33.33) + p[1] * (p[2] + 33.33) + p[2] * (p[0] + 33.33),
@@ -33,17 +40,19 @@ export const hash32 = (x: number, y: number): number => {
   return part((a + b) * c);
 };
 
-export const smooth = (x: number, y: number): number => {
+const smoothOf = (h: (x: number, y: number) => number, x: number, y: number): number => {
   const i = Math.floor(x),
     j = Math.floor(y),
     f = x - i,
     g = y - j,
     u = f * f * (3 - 2 * f),
     v = g * g * (3 - 2 * g);
-  return (
-    (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
-  );
+  return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
 };
+
+export const smooth = (x: number, y: number): number => smoothOf(hash, x, y);
+
+export const smooth2 = (x: number, y: number): number => smoothOf(hash2, x, y);
 
 export const chance = (x: number, y = 0, salt = 0, more = 0): number => {
   const v =

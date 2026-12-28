@@ -3,15 +3,19 @@ import { test } from "node:test";
 import {
   chance,
   chanceAbs,
+  chanceMod,
   dice,
   diceOpen,
   diceWide,
   fraction,
   grain,
+  grainMod,
   hash,
+  hash2,
   hash32,
   hashText,
   smooth,
+  smooth2,
   speck,
   stipple,
   toss,
@@ -23,12 +27,20 @@ test("the shared chance formulas keep the numbers the city was laid out with", (
     [0.07055380781548592, 0.07086357962907641, 0, 0.4027594983567724],
   );
   assert.deepEqual(
+    [hash2(2.3, -4.7), hash2(-1.2, 0.4), hash2(0, 0), hash2(120.5, -37.25)],
+    [0.07055380781548592, 0.07086357962907641, 0, 0.40275949835631764],
+  );
+  assert.deepEqual(
     [hash32(2.3, -4.7), hash32(-1.2, 0.4), hash32(5.5, 9.5)],
     [0.07058038251352627, 0.07089592896954855, 0.14496688278813963],
   );
   assert.deepEqual(
     [smooth(1.3, 2.7), smooth(-0.4, 5.2), smooth(0, 0), smooth(37.2, -19.8)],
     [0.39897012629897033, 0.3666897526857672, 0, 0.23423305976557643],
+  );
+  assert.deepEqual(
+    [smooth2(1.3, 2.7), smooth2(-0.4, 5.2), smooth2(0, 0), smooth2(37.2, -19.8)],
+    [0.39897012629897033, 0.3666897526846858, 0, 0.23423305976557643],
   );
   assert.deepEqual(
     [
@@ -56,9 +68,20 @@ test("the shared chance formulas keep the numbers the city was laid out with", (
     [chanceAbs(2.3, -4.7), chanceAbs(-1, -2), chanceAbs(0, 0), chanceAbs(5.5, 9.5)],
     [0.3597540874980041, 0.9260958963823214, 0, 0.42090448181988904],
   );
+  assert.deepEqual(
+    [chanceMod(2.3, -4.7), chanceMod(-1.2, 0.4), chanceMod(1.1, 2.2, 3.2), chanceMod(7, 3, 2, 1.5)],
+    [0.3597540874980041, 0.41441768274663104, -0.15245630913341301, 0.3642701977150864],
+  );
+  assert.deepEqual(
+    [grainMod(2.3, -4.7), grainMod(-1.2, 0.4), grainMod(7.1)],
+    [0.4207334593957057, -0.8682915379395126, -0.10361917444970459],
+  );
   assert.deepEqual([toss(1, 2, 3), toss(-4.5, 7.25, 1)], [0.5767206135205925, 0.0021626686211675406]);
   assert.deepEqual([hashText("front door"), hashText(""), hashText("café")], [1529148746, 760700053, 15833895]);
-  assert.equal(fraction(0.37, 0.8660254038), (0.37 * 0.8660254038) % 1);
+  assert.deepEqual(
+    [fraction(0.37, 0.8660254038), fraction(3, 0.3819660113), fraction(11, 0.6180339887)],
+    [0.320429399406, 0.1458980339, 0.7983738757000003],
+  );
   assert.deepEqual([stipple(1, 2, 3), stipple(-4, 5.5, 1)], [0.7533067502081394, 0.8097084274049848]);
 });
 
