@@ -3,7 +3,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut } from "../core/around";
 import { company } from "../people/bodies";
-import { me, patch, uni } from "../core/core";
+import type { Node } from "three/webgpu";
+import { attribute, float } from "three/tsl";
+import { me, uni } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
 import { vapour } from "../parts/vapour";
 import { past } from "../core/past";
 import { raise } from "../bridge/raised";
@@ -35,13 +38,14 @@ const SEEN = 1500,
   REST = 3,
   UP = new THREE.Vector3(0, 1, 0),
   MIDDLE = [cranesAt[0].x, cranesAt[0].y];
-const wood = patch(
-  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-  "old-harbour",
-  "",
-  "",
-  "",
-  {},
+const wood = new Surface(
+  "harbour",
+  () => ({
+    look: "piece",
+    pixel: attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">,
+    rough: float(0.88) as unknown as Node<"float">,
+  }),
+  THREE.DoubleSide,
 );
 const placed = ({ x, y, z, face }: Stands, [long, wide, high]: readonly number[] = [1, 1, 1]): THREE.Matrix4 =>
   new THREE.Matrix4().compose(
