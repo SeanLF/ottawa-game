@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { meetsPart } from "./aimed.ts";
 import { huts } from "./huts.ts";
-import { works } from "./works.ts";
+import { forms, works } from "./works.ts";
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
   SIZES = {
@@ -10,14 +10,11 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
     hut_blue: [4.6, 5],
   } as const,
   NAMES = Object.keys(SIZES) as (keyof typeof SIZES)[];
-const backs = (name: keyof typeof SIZES) => {
-  const work = works.find((w) => w.parts.some(([part]) => part === name));
-  assert.ok(work, name);
-  return work.back;
-};
+const SHAPES = forms();
 const inspect = (name: keyof typeof SIZES) => {
-  const g = huts[name](backs(name)),
-    dye = g.getAttribute("dye"),
+  const g = SHAPES.get(name)?.near;
+  assert.ok(g, name);
+  const dye = g.getAttribute("dye"),
     looks = new Set<number>(),
     colors = new Set<string>(),
     bright: string[] = [];
@@ -106,7 +103,7 @@ test("each hut has a boarded door at its back, inside its outline", () => {
       from = -deep - 1.5,
       hits: { x: number; y: number; far: number }[] = [];
     for (const y of [0.4, 1, 1.8])
-      for (let x = -half + 0.08; x <= half - 0.08; x += 0.08) {
+      for (let x = -half - 0.4; x <= half + 0.4; x += 0.08) {
         const hit = meetsPart(g, IDENTITY, [x, y, from], [0, 0, 1], 4);
         if (hit && hit.look === 1 && hit.far < 1.47) hits.push({ x, y, far: hit.far });
       }
