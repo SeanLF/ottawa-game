@@ -40,6 +40,7 @@ import { shrubSkin, unseen } from "./shrub.ts";
 import { flatRoof } from "./felt.ts";
 import { houseSkins, painted, paneSkin, wallSkin, pavingSkin, stoneSkin, thingSkin } from "./skins";
 import type { World } from "./skins";
+import { walked } from "./deck";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
 import { surfaced } from "./surfaces";
@@ -155,14 +156,9 @@ const makers = (world: World) => {
     road: (key: string) => {
       if (key === "lane") return laneSkin(world);
       const tar = vec3(0.15, 0.147, 0.142),
-        slab = vec3(0.33, 0.315, 0.29),
-        base =
-          key === "deck"
-            ? mix(slab, tar, step(2.5, attribute<"float">("rim", "float")))
-            : key === "track"
-              ? among(three("way").z, TRACK)
-              : tar;
-      return stoneSkin(world, "asphalt", mix(base, vec3(0.215, 0.176, 0.13), oldHere()) as unknown as V3, 0.9);
+        base = key === "track" ? among(three("way").z, TRACK) : tar,
+        skin = stoneSkin(world, "asphalt", mix(base, vec3(0.215, 0.176, 0.13), oldHere()) as unknown as V3, 0.9);
+      return key === "deck" ? walked(world, skin, oldHere()) : skin;
     },
     paving: (key: string) => pavingSkin(world, key.slice("paving ".length) as Pattern),
     house: (key: string) => {

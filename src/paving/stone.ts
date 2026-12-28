@@ -15,7 +15,6 @@ const TURN = 0.5236,
 
 interface Fields {
   road: Height;
-  walk: Height;
 }
 
 const facing = (mesh: Mesh, a: number, b: number, other: number) => {
@@ -29,7 +28,7 @@ const facing = (mesh: Mesh, a: number, b: number, other: number) => {
   return { from, to, long, inward };
 };
 
-export const stoneShape = (mesh: Mesh, { road, walk }: Fields, { base, top }: Heights) => {
+export const stoneShape = (mesh: Mesh, { road }: Fields, { base, top }: Heights) => {
   const at: number[] = [],
     kerbs: Edge[] = [],
     uv: number[] = [],
@@ -54,9 +53,6 @@ export const stoneShape = (mesh: Mesh, { road, walk }: Fields, { base, top }: He
       kerbs.push([...from, ...to]);
       quad(up(from), up(to), up(moved(to, liftRule.wide)), up(moved(from, liftRule.wide)));
       quad(down(from), down(to), up(to), up(from));
-    } else if (walk(...beyond) < 0) {
-      const low = (p: Spot): [Spot, number] => [moved(p, -liftRule.fall), base(...moved(p, -liftRule.fall)) + RAISED];
-      quad(low(from), low(to), [to, top(...to)], [from, top(...from)]);
     }
   }
   const shape: Shape | null = at.length ? { positions: new Float32Array(at), uvs: new Float32Array(uv) } : null;

@@ -1,3 +1,4 @@
+import { measured, sides } from "./measure";
 import * as THREE from "three";
 import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
@@ -141,15 +142,28 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
 };
 export const deckAt = (x: number, y: number): number | null =>
   highest(near.get(squareOf(x, y)) ?? none, x, y, past(x, y));
-const paved = (v: number[], t: number[], edge?: number[]): THREE.Mesh => {
+const laid = (mesh: THREE.Mesh, rings: Deck["rings"] | []): THREE.Mesh => {
+  const g = mesh.geometry.toNonIndexed(),
+    at = g.getAttribute("position"),
+    rim = g.getAttribute("rim"),
+    along = new Float32Array(at.count),
+    list = sides(rings),
+    corner = (q: number) => [at.getX(q), -at.getZ(q), rim.getX(q)];
+  for (let k = 0; k + 2 < at.count; k += 3) along.set(measured(list, [corner(k), corner(k + 1), corner(k + 2)]), k);
+  g.setAttribute("along", new THREE.BufferAttribute(along, 1));
+  mesh.geometry.dispose();
+  mesh.geometry = g;
+  return mesh;
+};
+const paved = (v: number[], t: number[], rings: Deck["rings"] | [], edge?: number[]): THREE.Mesh => {
   const m = sheet(v, t, 4, "rim", top);
   m.geometry.setAttribute(
     "edge",
     edge ? new THREE.Float32BufferAttribute(edge, 1) : m.geometry.getAttribute("rim").clone(),
   );
-  return m;
+  return laid(m, rings);
 };
-export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t);
+export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t, []);
 export const unbuilt = (x: number, y: number): boolean =>
   !onBridge(x, y) &&
   all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
@@ -297,10 +311,10 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     order: number[] = [],
     kind = d.dry ? 1 : 0,
     road = d.roads.some((r) => r.lanes > 0);
-  group.add(paved(d.v, d.t, d.edge));
+  group.add(paved(d.v, d.t, d.rings, d.edge));
   if (d.aprons?.length) {
     const ramp = ramps(d.aprons);
-    group.add(paved(ramp.at, ramp.index));
+    group.add(paved(ramp.at, ramp.index, d.rings));
   }
   for (const {
     rings: [[a, b, c, e]],
@@ -309,11 +323,12 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
       paved(
         [a, b, c, e].flatMap(([x, y, z]) => [x, y, z, LANES]),
         (b[0] - a[0]) * (c[1] - b[1]) > (b[1] - a[1]) * (c[0] - b[0]) ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2],
+        d.rings,
       ),
     );
   const under = [...d.v];
   for (let k = 2; k < under.length; k += 4) under[k] -= THICK;
-  const belly = sheet(under, [...d.t].reverse(), 4, "rim", top),
+  const belly = laid(sheet(under, [...d.t].reverse(), 4, "rim", top), []),
     dark = heap();
   for (let k = 0; k < d.t.length; k += 3) {
     const p = [2, 1, 0].map((q) => {

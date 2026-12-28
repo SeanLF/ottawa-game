@@ -1,11 +1,11 @@
 import type { Node } from "three/webgpu";
 import { float, max, min, mix, positionWorld, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
-import { NARROW } from "../paving/along.ts";
 import { evenly, scan, spots } from "./sets.ts";
 import * as shapes from "./shapes";
 import type { World } from "./weather.ts";
 
 type F = Node<"float">;
+type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 
 const LONG = 1.5,
@@ -14,10 +14,10 @@ const LONG = 1.5,
   BEHIND = 0.165,
   CONCRETE = vec3(0.305, 0.29, 0.262);
 
-export const slabbed = ({ noise }: World): { stone: V3; form: { r: F; g: F; b: F } } => {
-  const along = uv().x,
-    narrow = step(NARROW / 2, uv().y),
-    across = uv().y.sub(narrow.mul(NARROW)),
+export const slabbed = ({ noise }: World, from: V2 = uv()): { stone: V3; form: { r: F; g: F; b: F } } => {
+  const along = from.x,
+    narrow = step(from.y, 0),
+    across = mix(from.y, from.y.negate().sub(1), narrow),
     at = vec2(along.div(LONG), across.div(ROW)),
     cell = at.floor().mul(vec2(1, narrow.oneMinus())),
     soft = along.fwidth().add(across.fwidth()).add(0.002),
@@ -35,13 +35,6 @@ export const slabbed = ({ noise }: World): { stone: V3; form: { r: F; g: F; b: F
     pebbles = evenly(texture(grain.c, xz.div(0.7)).rgb).div(mean),
     stain = spots(noise, 5, xz).r.sub(0.5).mul(0.3).add(1),
     wander = spots(noise, 0.7, xz).g.sub(0.5),
-    slant = at.x
-      .fract()
-      .sub(0.5)
-      .mul(LONG)
-      .add(across.sub(cell.y.add(0.5).mul(ROW)).mul(two.sub(0.5)))
-      .add(wander.mul(0.35)),
-    crack = smoothstep(0.004, soft.add(0.004), slant.abs()).oneMinus().mul(step(0.93, one)).mul(far),
     weed = joint.mul(step(0.93, two)).mul(smoothstep(0.42, 0.62, spots(noise, 0.9, xz).a)),
     patch = step(0.985, shapes.chance(cell.add(vec2(5, 71)))).mul(
       smoothstep(
@@ -54,7 +47,6 @@ export const slabbed = ({ noise }: World): { stone: V3; form: { r: F; g: F; b: F
       .mul(one.mul(0.16).add(0.92))
       .mul(stain)
       .mul(joint.mul(0.42).oneMinus())
-      .mul(crack.mul(0.45).oneMinus())
       .mul(behind.mul(0.5).oneMinus()),
     patched = mix(poured, vec3(0.07, 0.068, 0.064).mul(pebbles), patch),
     stone = mix(patched, vec3(0.085, 0.11, 0.035), weed) as unknown as V3;

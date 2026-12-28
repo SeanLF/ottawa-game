@@ -3,7 +3,7 @@ import type { Plan } from "../contracts/paving.ts";
 import { type Plate, plateAt, plateOf } from "./lift.ts";
 import { facet } from "../bridge/drape.ts";
 import { stoneShape } from "./stone.ts";
-import { bearing, coordinates, type Run, runs } from "./along.ts";
+import { coordinates } from "./along.ts";
 
 interface Lens {
   data: Uint8Array;
@@ -195,21 +195,12 @@ const walkMesh = (ask: Asked, height: (x: number, y: number) => number): Mesh =>
   return mesh;
 };
 
-const walkShape = (mesh: Mesh, list: Run[], height: (x: number, y: number) => number): Shape | null => {
-  const count = mesh.index.length,
-    positions = new Float32Array(count * 3),
-    uvs = new Float32Array(count * 2);
-  const turn = bearing(list);
-  for (let k = 0; k < count; k += 3) {
-    const corners = [0, 1, 2].flatMap((n) => [mesh.x[mesh.index[k + n]], mesh.y[mesh.index[k + n]]]);
-    uvs.set(coordinates(list, turn, corners), k * 2);
-    for (let n = 0; n < 3; n += 1) {
-      const x = corners[n * 2],
-        y = corners[n * 2 + 1];
-      positions.set([x, height(x, y), -y], (k + n) * 3);
-    }
-  }
-  return count ? { positions, uvs } : null;
+const walkShape = (mesh: Mesh, uvs: Float32Array, height: (x: number, y: number) => number): Shape | null => {
+  const positions = new Float32Array(mesh.index.length * 3);
+  mesh.index.forEach((v, k) => {
+    positions.set([mesh.x[v], height(mesh.x[v], mesh.y[v]), -mesh.y[v]], k * 3);
+  });
+  return mesh.index.length ? { positions, uvs } : null;
 };
 
 const made = (ask: Asked): Made => {
@@ -220,7 +211,7 @@ const made = (ask: Asked): Made => {
     top = (x: number, y: number) => base(x, y) + plateAt(plate, plate.lift, x, y) + OVER,
     mesh = walkMesh(ask, top),
     { shape: stone, kerbs } = stoneShape(mesh, fields(ask), { base, top }),
-    walk = walkShape(mesh, runs(kerbs, fields(ask).walk), top);
+    walk = walkShape(mesh, coordinates(mesh, kerbs, fields(ask).road), top);
   return {
     key: ask.key,
     turn: ask.turn,
