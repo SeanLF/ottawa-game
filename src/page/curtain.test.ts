@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellsWithin, closed, LAST, LATEST, REHEARSAL, step, STEADY, withNeighbours } from "./curtain.ts";
+import { cellsWithin, closed, LAST, LATEST, readyAt, REHEARSAL, step, STEADY, withNeighbours } from "./curtain.ts";
 
 const parts = (done: number) => [
   { name: "streets", done, all: 4 },
@@ -79,4 +79,32 @@ test("a reader cannot leave the cover while the street they will enter is missin
   const rehearsing = { ...covered, phase: "rehearse" as const };
   assert.equal(step(rehearsing, LAST + REHEARSAL, 17, waiting).phase, "rehearse");
   assert.equal(step(rehearsing, LAST + REHEARSAL, 17, [{ ...waiting[0], done: 1 }]).phase, "open");
+});
+
+test("a trip is ready when every sourced cell around it is built or has failed", () => {
+  const cells: [number, number][] = [
+      [0, 0],
+      [1, 0],
+    ],
+    sourced = (i: number, j: number) => i === 0 || j === 0,
+    failed = (i: number, j: number) => i === 1,
+    ready = (i: number, j: number) => (i === 0 ? 1 : 0);
+  assert.equal(readyAt(cells, sourced, failed, ready), true);
+  assert.equal(
+    readyAt(cells, sourced, () => false, ready),
+    false,
+  );
+  assert.equal(
+    readyAt(
+      cells,
+      () => false,
+      () => false,
+      () => 0,
+    ),
+    true,
+  );
+  assert.equal(
+    readyAt(cells, sourced, failed, () => 0),
+    false,
+  );
 });

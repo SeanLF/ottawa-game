@@ -25,7 +25,7 @@ import { growth } from "./city/growth";
 import { turns } from "./city/turns";
 import { sourced } from "./city/sourced";
 import { cover } from "./cover";
-import { cellsWithin, closed, NEAR, type Part, step as unveil } from "./page/curtain";
+import { cellsWithin, closed, NEAR, type Part, readyAt, step as unveil } from "./page/curtain";
 import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
@@ -183,6 +183,7 @@ import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
 import { spiralAt, spirals } from "./stairs/spirals";
 import { overAt, pierce, rooming } from "./through";
+import { below } from "./through/open";
 import { coaches } from "./transit/sight";
 import type { Through } from "./through/open";
 import { dig, part, passages, roofAt } from "./under";
@@ -939,7 +940,7 @@ const site: Stage = {
       covered: () => {
         const { z } = walker.pose(),
           over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)];
-        return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2);
+        return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => below(lid, z, 2));
       },
       buses: () => coaches(buses.now?.rides ?? []),
     },
@@ -1364,8 +1365,8 @@ let rest = true,
   clock = 0,
   count = 0,
   slow = 0;
-const townAt = (x: number, y: number) =>
-  cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
+const townAt = (x: number, y: number): boolean =>
+  readyAt(cellsWithin(x, y, NEAR, CELL), sourced, (i, j) => city.failed(i, j), doors.ready);
 const LONG = 500,
   STRAYS = 20;
 const hide = (to: { x: number; y: number }): void => {
