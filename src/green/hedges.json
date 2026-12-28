@@ -1,0 +1,7 @@
+{
+  "kinds": [
+    { "kind": "cedar", "leaf": 0.19, "density": 160, "tilt": 0.35, "colour": [0.76, 1.04, 0.58] },
+    { "kind": "box", "leaf": 0.085, "density": 320, "tilt": 0.2, "colour": [0.68, 1.02, 0.52] },
+    { "kind": "planter", "leaf": 0.16, "density": 200, "tilt": 1, "colour": [0.82, 1.12, 0.62] }
+  ]
+}
