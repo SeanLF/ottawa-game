@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { surface } from "./surfaces.ts";
-import { leaf, packRows, resolve, row, rows, thing, type Row } from "./things.ts";
+import { leaf, leaves, packRows, resolve, row, rows, thing, things, type Row } from "./things.ts";
+import { forms } from "../furniture/works.ts";
 
 const leafRow = (id: string, shape = id.split(":")[1] ?? id, extra: Record<string, unknown> = {}): Row =>
   leaf.parse({ id, shape, surface: "paint", ...extra });
@@ -318,4 +319,30 @@ test("every flag of the table is the same pole with its own cloth", () => {
       ["flag:pole", `flag:${variant}`],
     );
   }
+});
+
+const MULTI = [
+  "nordic_lamp_market_one",
+  "nordic_lamp_market",
+  "nordic_stop_sign",
+  "nordic_stop_shelter",
+  "five_reads",
+  "five_points",
+  "five_chair",
+  "five_tea",
+  "secret_bench",
+  "post_box",
+  "meter",
+  "charger",
+  "phone_post",
+  "hut_red",
+  "hut_blue",
+  "stone_front",
+];
+test("MAKERS shapes that build more than one kind and are not yet things may only fall", () => {
+  const shapes = forms(),
+    taken = new Set([...things.map((one) => one.id), ...leaves.map((one) => one.shape)]),
+    pending = MULTI.filter((name) => shapes.has(name) && !taken.has(name));
+  assert.ok(pending.every((name) => shapes.has(name)));
+  assert.ok(pending.length <= 16, `still ${pending.length}: ${pending.join(", ")}`);
 });
