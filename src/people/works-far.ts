@@ -1,6 +1,5 @@
 import { CircleGeometry, CylinderGeometry } from "three";
-import { DARK, KIND, prism, RUBBER } from "./shapes.ts";
-import type { Builder } from "./works-tractor-block.ts";
+import { type Builder, DARK, KIND, prism, RUBBER } from "./shapes.ts";
 
 const glass = "#0a0f14",
   steel = "#b9bec2",

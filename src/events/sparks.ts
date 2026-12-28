@@ -1,3 +1,4 @@
+import { glintNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -61,7 +62,7 @@ interface Spark {
   alive: B;
 }
 const kinds = Object.values(table.kinds),
-  chance = (n: F): F => n.mul(91.345).add(3.1).sin().mul(47453.5453).fract(),
+  chance = (n: F): F => glintNode(n.mul(91.345).add(3.1)),
   flown = (way: V3, how: V4, age: F): V3 => {
     const a = age.max(0),
       slow = how.x.mul(a).negate().exp().oneMinus();

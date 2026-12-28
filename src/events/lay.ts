@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { dice } from "../core/chance.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import models from "../placed/models.json" with { type: "json" };
 import { CELL, cityAt } from "./city.ts";
@@ -53,7 +54,6 @@ const LENGTHS = Object.fromEntries(
 const round = (v, n = 2) => Number(v.toFixed(n)),
   span = (from, to, by) =>
     Array.from({ length: Math.max(0, Math.ceil((to - from) / by - 1e-9)) }, (_, k) => from + k * by);
-const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const crowd = (model, own) => {
   const from = (a, b) => a + (b - a) * own(),
     pick = (list) => list[Math.floor(own() * list.length)],
@@ -166,7 +166,7 @@ const laid = async (event) => {
     ux = (bx - ax) / long,
     uy = (by - ay) / long,
     way = Math.atan2(uy, ux),
-    own = lots(162 + event.id.length),
+    own = dice(162 + event.id.length),
     from = (a, b) => a + (b - a) * own();
   const out = (s, t) => [ax + ux * s - uy * t, ay + uy * s + ux * t],
     back = (x, y) => [(x - ax) * ux + (y - ay) * uy, (y - ay) * ux - (x - ax) * uy],

@@ -1,4 +1,6 @@
+import { chance } from "../core/chance.ts";
 import { ShapeUtils, Vector2 } from "three";
+import type { NordicCoat } from "../contracts/material-looks.ts";
 import type { Side } from "../houses/outline.ts";
 import { inside } from "./interior.ts";
 import { bare, type Stretch } from "./plots.ts";
@@ -10,8 +12,7 @@ import { colour, type Slot, tintOf, wallSlot } from "./gen/slots.ts";
 import table from "./gen/data/slots.json" with { type: "json" };
 import { type Dressed, pieces } from "./street.ts";
 
-export type Skin =
-  "brick" | "ashlar" | "rubble" | "render" | "boards" | "slate" | "seam" | "paint" | "glass" | "lit" | "shop" | "glow";
+export type Skin = NordicCoat;
 export type Soup = Partial<Record<Skin, { at: number[]; tint: number[]; uv: number[]; normal: number[] }>>;
 type Three = readonly [number, number, number];
 const LAID: Partial<Record<string, readonly [skin: Skin, across: number, up: number]>> = {
@@ -39,10 +40,6 @@ const WALLS = new Set(["brick", "ashlar", "rubble", "render", "boards"]),
 const CLOTHS = ["#d8cfbd", "#c9c2b4", "#8d4f43", "#5f7268", "#b89a6a"].map(colour),
   PANE = colour("#7d8286"),
   LAMP = colour("#a39a88");
-const chance = (a: number, b: number): number => {
-  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 const ramp = (from: number, to: number, v: number): number => {
   const t = Math.min(1, Math.max(0, (v - from) / (to - from)));
   return t * t * (3 - 2 * t);

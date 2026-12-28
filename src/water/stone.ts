@@ -1,8 +1,9 @@
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { oneCopy } from "../draw/onecopy";
 import type { Heap } from "./sweep";
 
-const material = new THREE.MeshStandardMaterial({ name: "shore", side: THREE.DoubleSide, roughness: 0.9 });
+const material = named("shore", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));
 
 export const built = (h: Heap) => {
   const g = new THREE.BufferGeometry();

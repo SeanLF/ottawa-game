@@ -1,6 +1,6 @@
 import type { BufferGeometry } from "three";
 import { GLASS } from "./aimed.ts";
-import { block, disc, GLOW, joined, plate, sheet, WOOD } from "./forms.ts";
+import { block, disc, GLOW, plate, sheet, WOOD } from "./forms.ts";
 import {
   BOXES,
   CHALK,
@@ -18,6 +18,7 @@ import {
   shell,
   WARM,
 } from "./huts-parts.ts";
+import { join as joined } from "../draw/shape.ts";
 
 const NAME = 5.12,
   STONE = "#a7a294",

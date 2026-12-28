@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { attribute } from "three/tsl";
 import { cellOf } from "../core/cells";
 import { Surface } from "../draw/blocks/surface.ts";
-import { hash } from "../green/common";
+import { hash } from "../core/chance.ts";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
 import { built } from "../water/stone";

@@ -1,3 +1,4 @@
+import { grain } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clumps } from "./clumps.ts";
@@ -20,13 +21,9 @@ test("every plant row stands on the bank, flowers above the water", () => {
       if (kind === "shrub" || kind === "mound") assert.ok(deep < -0.1, `${kind} under water`);
     }
 });
-const dice = (x: number, y: number) => {
-  const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
 test("reeds stand in the water in loose clumps with open water between, never in a row", () => {
   const nodes: Node[] = Array.from({ length: 25 }, (_, k) => ({ ...node, x: k * 2.5, s: k * 2.5 })),
-    all = clumps(nodes, () => 1, dice),
+    all = clumps(nodes, () => 1, grain),
     reeds = all.filter((p) => p.kind === "reed");
   assert.ok(reeds.length > 60 && reeds.length > all.length * 0.7);
   for (const p of reeds) {

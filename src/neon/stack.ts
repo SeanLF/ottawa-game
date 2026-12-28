@@ -1,5 +1,4 @@
-import { chance } from "./rules.ts";
-
+import { chance } from "../core/chance.ts";
 export type Tower = number[];
 export interface Piece {
   anchors: [number, number, number, number];

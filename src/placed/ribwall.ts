@@ -1,11 +1,13 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { FACE } from "../events/ribs/face.ts";
 import { bulb, can, drum } from "./events.ts";
 import { cross, Form, GLOW, LARCH, less, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
+import type { Level } from "./rows.ts";
 
-const { crews } = JSON.parse(readFileSync(new URL("../events/ribs/crews.json", import.meta.url), "utf8"));
-const linear = (hex) =>
+const { crews }: { crews: { id: string; main: string; more: string; pale: string }[] } = JSON.parse(
+  readFileSync(new URL("../events/ribs/crews.json", import.meta.url), "utf8"),
+);
+const linear = (hex: string): number[] =>
   [1, 3, 5].map((k) => {
     const v = Number.parseInt(hex.slice(k, k + 2), 16) / 255;
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -28,7 +30,7 @@ const FRONT = 1.89,
   HINGE = HALF - FACE.wing,
   END = [HINGE + Math.cos(BEND) * FACE.wing, FRONT + Math.sin(BEND) * FACE.wing],
   INNER = 2.415;
-const tube = (f, a, b, level, r = 0.027, colour = STEEL) => {
+const tube = (f: Form, a: number[], b: number[], level: Level, r = 0.027, colour = STEEL) => {
   if (level === "far") {
     f.beam(a, b, r * 3, r * 3, colour, METAL);
     return;
@@ -37,20 +39,20 @@ const tube = (f, a, b, level, r = 0.027, colour = STEEL) => {
     d = unit(less(b, a)),
     side = unit(cross(Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], d)),
     up = cross(d, side),
-    out = (k) => {
+    out = (k: number): number[] => {
       const t = (k / n) * Math.PI * 2;
       return side.map((v, q) => v * Math.cos(t) + up[q] * Math.sin(t));
     };
   for (let k = 0; k < n; k += 1) {
     const [p, q] = [out(k), out(k + 1)],
-      at = (o, v) => o.map((c, i) => c + v[i] * r);
+      at = (o: number[], v: number[]): number[] => o.map((c, i) => c + v[i] * r);
     f.face([at(a, p), at(b, p), at(b, q), at(a, q)], colour, METAL, [p, p, q, q]);
   }
 };
-const scaffold = (f, level) => {
+const scaffold = (f: Form, level: Level) => {
   const xs = [-HINGE, -INNER, INNER, HINGE],
     levels = level === "far" ? [FACE.foot - 0.05, TOP] : [FACE.foot - 0.05, 4.4, 6.1, TOP],
-    pole = (x, z, from, to) => {
+    pole = (x: number, z: number, from: number, to: number) => {
       tube(f, [x, from, z], [x, to, z], level);
       if (from === 0 && level !== "far") f.box([x - 0.08, 0, z - 0.08], [x + 0.08, 0.012, z + 0.08], STEEL, METAL, "b");
     };
@@ -90,7 +92,7 @@ const scaffold = (f, level) => {
         0.019,
       );
 };
-const grill = (f, level, x0, x1, z0, z1) => {
+const grill = (f: Form, level: Level, x0: number, x1: number, z0: number, z1: number) => {
   const close = level === "close",
     y = 0.98,
     n = pick(level, 6, 4, 2),
@@ -122,7 +124,7 @@ const grill = (f, level, x0, x1, z0, z1) => {
       }
   }
 };
-const trophy = (f, [x, y, z], high, n) => {
+const trophy = (f: Form, [x, y, z]: number[], high: number, n: number) => {
   f.box([x - 0.07, y, z - 0.07], [x + 0.07, y + 0.07, z + 0.07], IRON, MATTE, "b");
   can(f, [x, y + 0.07, z], 0.018, high * 0.35, n, GOLD, GOLD, METAL);
   can(f, [x, y + 0.07 + high * 0.35, z], high * 0.2, high * 0.45, n, GOLD, tint(GOLD, 0.4), METAL);
@@ -136,7 +138,7 @@ const trophy = (f, [x, y, z], high, n) => {
       METAL,
     );
 };
-const bucket = (f, [x, y, z], n, more) => {
+const bucket = (f: Form, [x, y, z]: number[], n: number, more: number[]) => {
   can(f, [x, y, z], 0.155, 0.35, n, WHITE, WHITE);
   can(f, [x, y + 0.35, z], 0.165, 0.035, n, tint(WHITE, 0.9), WHITE);
   f.face(
@@ -150,7 +152,7 @@ const bucket = (f, [x, y, z], n, more) => {
     MATTE,
   );
 };
-const carton = (f, [x, y, z], more, k) => {
+const carton = (f: Form, [x, y, z]: number[], more: number[], k: number) => {
   const w = 0.21,
     d = 0.15,
     h = 0.3;
@@ -166,13 +168,13 @@ const carton = (f, [x, y, z], more, k) => {
     MATTE,
   );
 };
-const jug = (f, [x, y, z], n) => {
+const jug = (f: Form, [x, y, z]: number[], n: number) => {
   can(f, [x, y, z], 0.055, 0.17, n, SAUCE, SAUCE);
   can(f, [x, y + 0.17, z], 0.02, 0.05, n, WHITE, WHITE);
 };
 const stand =
-  ({ main, more, pale }) =>
-  (level) => {
+  ({ main, more, pale }: { main: string; more: string; pale: string }) =>
+  (level: Level) => {
     const f = new Form(),
       [one, two, three] = [main, more, pale].map(linear),
       close = level === "close",
@@ -185,7 +187,7 @@ const stand =
     for (const s of [-1, 1])
       f.box([s * (HINGE - 0.1) - 0.03, deck, -2.1], [s * (HINGE - 0.1) + 0.03, 2.45, -0.5], tint(one, 0.7), CLOTH, "b");
     {
-      const p = (x, z) => [x, z < 0 ? 2.52 : 2.68, z],
+      const p = (x: number, z: number): number[] => [x, z < 0 ? 2.52 : 2.68, z],
         a = HINGE - 0.05,
         many = pick(level, 10, 10, 1);
       for (let k = 0; k < many; k += 1) {
@@ -287,9 +289,9 @@ const stand =
         [0, INNER],
         [INNER, HINGE],
       ],
-      hang = (y, z, sag, many, r) => {
+      hang = (y: number, z: number, sag: number, many: number, r: number) => {
         for (const [a, b] of spans) {
-          const at = (u) => [a + (b - a) * u, y - sag * 4 * u * (1 - u), z];
+          const at = (u: number): number[] => [a + (b - a) * u, y - sag * 4 * u * (1 - u), z];
           if (!far) for (let k = 0; k < 6; k += 1) f.beam(at(k / 6), at((k + 1) / 6), 0.012, 0.012, CORD, 0);
           for (let k = 0; k < many; k += 1) {
             const [x, h] = at((k + 0.5) / many);

@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { NodeMaterial } from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -39,7 +40,7 @@ const { uFront, uNeon, uNeonEnds, uNeonFull } = neonWaveUniforms,
   }) as unknown as V4,
   ends = uniform(uNeonEnds.value) as unknown as V2,
   full = uniform(uNeonFull.value) as unknown as V4,
-  snowH = (p: V2): F => dot(p, vec2(12.9898, 78.233)).sin().mul(43758.5453).fract() as F,
+  snowH = chanceNode,
   snowN = (p: V2): F => {
     const i = p.floor() as V2,
       f = p.fract() as V2,

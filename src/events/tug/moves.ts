@@ -1,24 +1,23 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Quaternion, Vector3 } from "three";
 import { bake } from "../../people/bakes.ts";
 import { bodyOf, half, keptOf } from "../../people/body.ts";
-import { cell, rig } from "../../people/pose.ts";
+import { type Body, cell, rig } from "../../people/pose.ts";
 import { facing } from "../../people/stance.ts";
 import { HIS } from "./hauls.ts";
 import { PULLS } from "./lesson.ts";
 import { TUG } from "./match.ts";
 
 const [folk, out] = process.argv.slice(2),
-  v = (x, y, z) => new Vector3(x, y, z),
-  tip = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180),
-  mix = (a, b, t) => a + (b - a) * t;
-const puller = (body) => {
+  v = (x: number, y: number, z: number) => new Vector3(x, y, z),
+  tip = (deg: number) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180),
+  mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const puller = (body: Body) => {
   const { of, arm, leg, start, grip } = rig(body),
     reach = arm("l")[0] + arm("l")[1],
     size = reach / 0.56,
     long = leg("l")[0] + leg("l")[1];
-  return (act, k) => {
+  return (act: keyof typeof PULLS.acts, k: number) => {
     const now = start(),
       { frames } = PULLS.acts[act],
       a = (k / frames) * Math.PI * 2,
@@ -37,7 +36,7 @@ const puller = (body) => {
     for (const [s, sign] of [
       ["l", 1],
       ["r", -1],
-    ]) {
+    ] as const) {
       const near = sign === at,
         shoulder = now.at[of(`upperarm_${s}`)],
         spot = v(
@@ -63,13 +62,13 @@ const puller = (body) => {
   };
 };
 if (!existsSync(`${out}/${HIS}.json`)) {
-  const body = bodyOf("Male_Adult_08"),
-    names = keptOf(body.names),
-    kept = names.map((n) => body.names.indexOf(n)),
+  const body: Body = bodyOf("Male_Adult_08"),
+    names: string[] = keptOf(body.names),
+    kept: number[] = names.map((n) => body.names.indexOf(n)),
     pose = puller(body),
-    acts = {},
-    rows = [];
-  for (const act of ["hold", "pull"]) {
+    acts: Record<string, number[]> = {},
+    rows: number[][] = [];
+  for (const act of ["hold", "pull"] as const) {
     const { frames, fps } = PULLS.acts[`tug-${act}-l`];
     acts[act] = [rows.length, frames, fps, 0];
     for (let k = 0; k < frames; k += 1) {
@@ -92,7 +91,10 @@ if (!existsSync(`${out}/${HIS}.json`)) {
 if (!existsSync(`${out}/${PULLS.lesson}.json`))
   bake(
     PULLS.lesson,
-    Object.fromEntries(Object.entries(PULLS.acts).map(([act, one]) => [act, { ...one, speed: 0 }])),
+    Object.fromEntries(Object.entries(PULLS.acts).map(([act, one]) => [act, { ...one, speed: 0 }])) as Record<
+      keyof typeof PULLS.acts,
+      (typeof PULLS.acts)[keyof typeof PULLS.acts] & { speed: number }
+    >,
     (body) => ({ pose: puller(body) }),
     folk,
     out,

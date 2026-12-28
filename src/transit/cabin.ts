@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
+import { box, join, rod } from "../draw/shape.ts";
 import { offered } from "../seats/places.ts";
 import { dry } from "../winter/snowfall";
 import type { Section } from "./coach";
@@ -22,13 +22,11 @@ const dyed = (g: THREE.BufferGeometry, paint: Paint): THREE.BufferGeometry => {
   return g;
 };
 const built = (blocks: Block[], more: THREE.BufferGeometry[] = []): THREE.BufferGeometry =>
-  mergeGeometries([
+  join([
     ...blocks.map(({ from, to, paint, leans }) => {
-      const g = new THREE.BoxGeometry(to[0] - from[0], to[1] - from[1], to[2] - from[2]).translate(
-        (from[0] + to[0]) / 2,
-        (from[1] + to[1]) / 2,
-        (from[2] + to[2]) / 2,
-      );
+      const g = box([to[0] - from[0], to[1] - from[1], to[2] - from[2]], {
+        at: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2],
+      });
       if (leans) g.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, 0, 0, 0, -leans, 1, leans * TOP, 0, 0, 0, 1));
       return dyed(g, paint);
     }),
@@ -47,10 +45,7 @@ export const cabins = (scene: THREE.Scene) => {
     const { room, ...leaves } = lining(section, ends),
       [ahead, behind] = section.room,
       bars = polesOf(section).map(([x, z]) =>
-        dyed(
-          new THREE.CylinderGeometry(0.0176, 0.0176, LID - FLOOR, 8).translate(x, (LID + FLOOR) / 2, z),
-          [0.62, 0.42, 0.04],
-        ),
+        dyed(rod(0.0176, 0.0176, LID - FLOOR, { at: [x, (LID + FLOOR) / 2, z], sides: 8 }), [0.62, 0.42, 0.04]),
       );
     if (ends.nose)
       bars.push(

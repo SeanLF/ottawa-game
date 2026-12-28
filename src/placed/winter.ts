@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { cross, dice, Form, GLOW, LARCH, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
+import { dice } from "../core/chance.ts";
+import { cross, Form, GLOW, LARCH, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
 
 export const DRY = 0.25;
 const FIR = [

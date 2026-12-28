@@ -1,9 +1,10 @@
+import { chance } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { init } from "@matthewjacobson/str8";
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
-import { hash, low } from "./compose.ts";
+import { low } from "./compose.ts";
 import { field, heightIn } from "./field.ts";
 import { lid, PLANNER } from "./lid.ts";
 import { area, gap, outlines, type Point, tidy, within } from "./polygon.ts";
@@ -62,8 +63,8 @@ const spots = (a: Ask, count: number): { x: number; y: number; flat: number }[] 
       w = Math.max(...xs) - x0,
       d = Math.max(...ys) - y0;
     return Array.from({ length: count }, (_, k) => ({
-      x: x0 + w * hash(b, k, 1),
-      y: y0 + d * hash(b, k, 2),
+      x: x0 + w * chance(b, k, 1),
+      y: y0 + d * chance(b, k, 2),
       flat: base + low(top),
     })).filter((p) => within(ring, p.x, p.y) && gap(ring, p.x, p.y) > 0.02);
   });

@@ -20,7 +20,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import type { Pattern } from "../contracts/paving.ts";
+import { materialLook, optionsOf } from "../contracts/material-looks.ts";
 import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
 import sheet from "../embassies/atlas.json";
@@ -43,6 +43,7 @@ import type { World } from "./skins";
 import { walked } from "./deck";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
+import { declaredLook } from "../draw/blocks/named.ts";
 import { surfaced } from "./surfaces";
 import { roadLines } from "./lines";
 import { laneSkin } from "./lanes.ts";
@@ -154,9 +155,10 @@ const makers = (world: World) => {
       return m;
     },
     road: (key: string) => {
-      if (key === "lane") return laneSkin(world);
+      const { road } = optionsOf(key, "road");
+      if (road === "lane") return laneSkin(world);
       const tar = vec3(0.15, 0.147, 0.142),
-        base = key === "track" ? among(three("way").z, TRACK) : tar,
+        base = road === "track" ? among(three("way").z, TRACK) : tar,
         skin = stoneSkin(
           world,
           "asphalt",
@@ -164,22 +166,22 @@ const makers = (world: World) => {
           0.9,
           "road",
         );
-      return key === "deck" ? walked(world, skin, oldHere()) : skin;
+      return road === "deck" ? walked(world, skin, oldHere()) : skin;
     },
-    paving: (key: string) => pavingSkin(world, key.slice("paving ".length) as Pattern),
-    house: (key: string) => {
-      const name = key.slice("nordic ".length);
-      return coats[(name === "shop glass" ? "shop" : name) as keyof typeof coats] ?? coats.paint;
-    },
-    piece: (key: string) =>
-      key === "housewall" || key === "partsolid"
+    paving: (key: string) => pavingSkin(world, optionsOf(key, "paving").pattern),
+    house: (key: string) => coats[optionsOf(key, "house").coat],
+    piece: (key: string) => {
+      const look = materialLook(key);
+      return look?.kind === "piece"
         ? (parts ??= grassed(
             world,
-            wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide),
+            wallSkin(world, partWall(), look.side === "front" ? THREE.FrontSide : THREE.DoubleSide),
           ))
-        : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7, "thing"),
+        : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7, "thing");
+    },
     masonry: (key: string) => {
-      const works = key === "shore" ? SHORE : WORKS,
+      const { shore } = optionsOf(key, "masonry"),
+        works = shore ? SHORE : WORKS,
         sort = four("look").z,
         base = varying(among(sort.floor(), works.tones)) as unknown as V3,
         skin = (name: string, tone: V3) => stoneSkin(world, name, tone, 0.9, "thing") as THREE.MeshStandardNodeMaterial,
@@ -198,7 +200,7 @@ const makers = (world: World) => {
       m.normalNode = either<V3>(m.normalNode, wood.normalNode, normalView).normalize();
       m.roughnessNode = either<F>(m.roughnessNode, wood.roughnessNode, even.roughnessNode);
       m.aoNode = either<F>(m.aoNode, wood.aoNode, float(1));
-      if (key === "shore") {
+      if (shore) {
         const kind = varying(sort);
         shapes.place(m, shapes.told());
         m.emissiveNode = vec3(1, 0.56, 0.22).mul(step(11.5, kind)).mul(step(kind, 12.5)).mul(world.night.mul(2.6));
@@ -306,11 +308,11 @@ const makers = (world: World) => {
       );
       holes.set(m, seen.a);
       m.normalNode = transformNormalToView(vec3(0, 1, 0));
-      shapes.place(m, shapes.blade(key === "low-turf" ? 5.5 : 15));
+      shapes.place(m, shapes.blade(optionsOf(key, "blade").height));
       return m;
     },
-    glass: (key: string) => paneSkin(world, key === "clearpane"),
-    fountain: (key: string) => fountainSkin(world, key),
+    glass: (key: string) => paneSkin(world, optionsOf(key, "glass").clear),
+    fountain: (key: string) => fountainSkin(world, optionsOf(key, "fountain").part),
     water: () => {
       const m = new Stuff({ roughness: 0.06 }),
         t = shapes.live.time,
@@ -325,7 +327,7 @@ const makers = (world: World) => {
     line: (key: string) => {
       const m = painted(world, vec3(0.62, 0.61, 0.58), 0.75, "thing");
       Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
-      if (key === "line") {
+      if (optionsOf(key, "line").bridge) {
         m.colorNode = vec4(m.colorNode as V3, step(oldHere(), 0.5));
         m.alphaTest = 0.5;
         return m;
@@ -396,7 +398,7 @@ export const dresser = (world: World) => {
     }
     const effect = effects[m.name];
     if (effect && "uniforms" in m) return effect((m as unknown as { uniforms: Told }).uniforms);
-    const key = nameOf(m, o),
+    const key = declaredLook(m) ?? nameOf(m, o),
       has = (name: string) => o.geometry.hasAttribute(name),
       kind = kindOf({ key, type: m.type, picture: Boolean(m.map), has });
     if (kind === "none") {

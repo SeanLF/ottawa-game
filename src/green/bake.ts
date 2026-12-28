@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { Tree } from "@dgreenheck/ez-tree";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
@@ -295,7 +296,6 @@ const recipes: Record<Baked, Recipe> = {
   },
 };
 
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const sheet = (size: number) => {
   const c = document.createElement("canvas");
   c.width = c.height = size;
@@ -312,7 +312,7 @@ const drawTwig = async (twig: Twig, size: number) => {
   const picture = await load(twig.file),
     [bare, b] = sheet(size);
   if (twig.leaves) {
-    const r = lots(41),
+    const r = dice(41),
       w = picture.width / 600,
       h = picture.height / 600,
       pairs = twig.pairs!,
@@ -402,7 +402,7 @@ const drawTwig = async (twig: Twig, size: number) => {
 const bunch = (one: HTMLCanvasElement, hang: boolean, many = hang ? 30 : 24) => {
   const size = one.width,
     [page, g] = sheet(size),
-    r = lots(77);
+    r = dice(77);
   for (let k = 0; k < many; k += 1) {
     const deep = k / (many - 1),
       a = r() * 6.283,
@@ -445,7 +445,7 @@ const part = (bare: HTMLCanvasElement) => {
 const winter = () => {
   const size = 512,
     [one, g] = sheet(size),
-    r = lots(19),
+    r = dice(19),
     page = document.createElement("canvas"),
     c = page.getContext("2d")!;
   g.strokeStyle = "#fff";
@@ -567,7 +567,7 @@ const dress = (leaves: THREE.BufferGeometry, bark: THREE.BufferGeometry, cards: 
       colour: number[] = [],
       index: number[] = [],
       way = new THREE.Vector3(),
-      r = lots(9);
+      r = dice(9);
     for (const { corners, flat, bend } of cards) {
       const o = pos.length / 3,
         phase = r();
@@ -624,7 +624,7 @@ const dress = (leaves: THREE.BufferGeometry, bark: THREE.BufferGeometry, cards: 
     if (clusters(mid).length > cards) lo = mid;
     else hi = mid;
   }
-  const r = lots(31),
+  const r = dice(31),
     full = all.length / clusters(hi).length,
     light = clusters(hi).map((list) => {
       const mid = list.reduce((sum, c) => sum.add(c.mid), new THREE.Vector3()).divideScalar(list.length),

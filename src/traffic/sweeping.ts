@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 export interface Round {
   id: string;
   dream: boolean;
@@ -31,8 +32,7 @@ export const longest = (on: boolean[]): number => {
   return most;
 };
 export const heated = (share: number, way: number): boolean => {
-  const s = Math.sin(way * 78.233 + 3.1) * 43758.5453;
-  return s - Math.floor(s) < share;
+  return chance(0, way, 0, 3.1) < share;
 };
 export const room = ({
   rear,

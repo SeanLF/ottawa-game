@@ -1,4 +1,4 @@
-import { chance } from "./rules.ts";
+import { chance } from "../core/chance.ts";
 import type { Spot, Tube } from "./tubes.ts";
 
 export interface Shop {

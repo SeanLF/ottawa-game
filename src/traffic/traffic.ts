@@ -17,12 +17,13 @@ import { lots, me, uni } from "../core/core";
 import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "../people/motion";
 import { beat, lamp, side } from "../furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
+import { blank, join, lane, long, onward, type Path, shorten, spot, track } from "./path.ts";
 import { berth, due, hold } from "./plough";
 import { spray } from "./spray.ts";
 import { now as skyNow } from "../draw/blocks/now.ts";
 import type { Model } from "../placed/models.ts";
 import type { Row } from "../placed/rows";
-import { beside, drives, trimmed } from "../road/roads";
+import { drives, trimmed } from "../road/roads";
 import {
   allowed,
   apart,
@@ -136,12 +137,6 @@ interface Rule {
 interface Crew {
   route: [way: number, forth: boolean][];
   gang: Ride[];
-}
-interface Path {
-  at: number[];
-  up: number[];
-  far: number[];
-  pace: number[];
 }
 interface Sunk {
   at: THREE.Vector3;
@@ -362,12 +357,10 @@ const STAYS = 90,
   FULL = 3,
   THICK = 0.3,
   WEARY = 60,
-  BERTH = 0.5,
   ROOM = 0.15,
   LEANS = 0.1,
   STEERED = 0.35,
   TIGHT = 6,
-  TRUCK = 1.35,
   LANES = 8,
   LIES = 1.36,
   PASS = 3.1,
@@ -389,15 +382,6 @@ const STAYS = 90,
   JAM = 5,
   SLOWS = 48,
   TRIED = 8;
-interface Spot {
-  k: number;
-  x: number;
-  y: number;
-  dx: number;
-  dy: number;
-  up: boolean;
-  pace: number;
-}
 const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty,
   onDuty = () => Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
 const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"),
@@ -414,19 +398,6 @@ const rowOf = (x: number, y: number, face: number, v: { front: number; rear: num
   )
     out.push({ x: x + Math.cos(face) * d, y: y + Math.sin(face) * d, r });
   return out;
-};
-const blank = (): Spot => ({ k: 1, x: 0, y: 0, dx: 0, dy: 0, up: false, pace: 0 });
-const lane = (w: Way, forth: boolean, n: number, bike: boolean) => {
-  const [f, b] = w.lanes,
-    total = (f + b) * w.wide,
-    [mine, other] = forth ? [f, b] : [b, f];
-  return bike
-    ? w.bike === 2
-      ? w.wide / 2
-      : total / 2 - BERTH
-    : (Math.min(n, mine - 1) + 0.5 + other) * w.wide -
-        total / 2 -
-        (w.bike === 1 && n >= mine - 1 ? Math.max(0, Math.min(BERTH, w.wide / 2 - TRUCK)) : 0);
 };
 const ONE = new THREE.Vector3(1, 1, 1),
   ALONG = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
@@ -572,72 +543,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     d.him = him;
     d.stuck = stuck;
   };
-  const push = (p: Path, x: number, y: number, up: number, pace: number) => {
-    const n = p.far.length;
-    if (n) {
-      const d = Math.hypot(x - p.at[n * 2 - 2], y - p.at[n * 2 - 1]);
-      if (d < 0.05) return;
-      p.far.push(p.far[n - 1] + d);
-    } else p.far.push(0);
-    p.at.push(x, y);
-    p.up.push(up);
-    p.pace.push(pace);
-  };
-  const track = (w: Way, forth: boolean, n: number, bike: boolean) => {
-    const line: number[] = [];
-    if (forth) line.push(...w.at);
-    else for (let k = w.at.length - 2; k >= 0; k -= 2) line.push(w.at[k], w.at[k + 1]);
-    const ends = forth ? w.ends : [w.ends[1], w.ends[0]];
-    return trimmed(beside(line, lane(w, forth, n, bike)), net.trim[ends[0]], net.trim[ends[1]]);
-  };
-  const join = (p: Path, line: number[], w: Way, { pace: top = Infinity, turn: bendy = top }: Rule) => {
-    const n = p.far.length,
-      pace = Math.min(w.pace, top),
-      up = w.up ? 1 : 0;
-    let first = 0;
-    if (n > 1) {
-      const ax = p.at[n * 2 - 2],
-        ay = p.at[n * 2 - 1],
-        bx = line[0],
-        by = line[1],
-        ux = ax - p.at[n * 2 - 4],
-        uy = ay - p.at[n * 2 - 3],
-        vx = line[2] - bx,
-        vy = line[3] - by,
-        lu = Math.hypot(ux, uy) || 1,
-        lv = Math.hypot(vx, vy) || 1,
-        bend = (ux * vy - uy * vx) / lu / lv,
-        gap = Math.hypot(bx - ax, by - ay);
-      if (gap <= 0.6) first = 2;
-      else {
-        const t = Math.abs(bend) > 0.2 ? ((bx - ax) * vy - (by - ay) * vx) / (ux * vy - uy * vx) : -1,
-          cx = t > 0 && t * lu < gap * 1.6 ? ax + ux * t : (ax + bx) / 2,
-          cy = t > 0 && t * lu < gap * 1.6 ? ay + uy * t : (ay + by) / 2,
-          steps = Math.max(2, Math.ceil(gap / 1.6)),
-          turn = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / lu / lv))),
-          slow = turn > 0.35 ? bendy : pace;
-        for (let k = 1; k < steps; k += 1) {
-          const f = k / steps,
-            g = 1 - f;
-          push(p, g * g * ax + 2 * g * f * cx + f * f * bx, g * g * ay + 2 * g * f * cy + f * f * by, up, slow);
-        }
-      }
-    }
-    for (let k = first; k < line.length; k += 2) push(p, line[k], line[k + 1], up, pace);
-  };
-  const long = (line: number[]) => {
-    let l = 0;
-    for (let k = 2; k < line.length; k += 2) l += Math.hypot(line[k] - line[k - 2], line[k + 1] - line[k - 1]);
-    return l;
-  };
-  const shorten = (p: Path, least: number) => {
-    const goal = Math.max(least, p.far[p.far.length - 1] - TAPER);
-    if (goal >= p.far[p.far.length - 1] - 0.1) return;
-    const at = spot(p, goal);
-    p.at.length = at.k * 2;
-    p.up.length = p.pace.length = p.far.length = at.k;
-    push(p, at.x, at.y, at.up ? 1 : 0, at.pace);
-  };
   const stops = (who: Ride): boolean => {
     const g = nextGate(who);
     return g !== undefined && g.a - who.s - who.front < 5;
@@ -782,7 +687,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           );
     if (tracks) r.lane = tracks.lane;
     if (r.call && r.leg === r.call.route.length - 1) r.lane = Math.max(1, ways[to].lanes[forth ? 0 : 1]) - 1;
-    let line = track(ways[to], forth, r.lane, bike);
+    let line = track(ways[to], forth, r.lane, bike, net.trim);
     if (!net.trim[node] && Math.hypot(line[0] - r.path.at[n * 2 - 2], line[1] - r.path.at[n * 2 - 1]) > 0.6) {
       shorten(r.path, r.s + r.front + 2);
       line = trimmed(line, TAPER, 0);
@@ -821,20 +726,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       last = gates.at(-1);
     return end - s < AHEAD + 20 || (last !== undefined && end - last.b < 2 && end - s < WHOLE);
   };
-  const spot = (p: Path, s: number, from = 1, at = blank()): Spot => {
-    let k = from;
-    while (k < p.far.length - 1 && p.far[k] < s) k += 1;
-    const l = p.far[k] - p.far[k - 1] || 1,
-      t = (s - p.far[k - 1]) / l;
-    at.k = k;
-    at.dx = (p.at[k * 2] - p.at[k * 2 - 2]) / l;
-    at.dy = (p.at[k * 2 + 1] - p.at[k * 2 - 1]) / l;
-    at.x = p.at[k * 2 - 2] + at.dx * l * t;
-    at.y = p.at[k * 2 - 1] + at.dy * l * t;
-    at.up = p.up[k] === 1;
-    at.pace = p.pace[k];
-    return at;
-  };
   const nose = blank(),
     at = blank(),
     mid = blank(),
@@ -865,7 +756,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       s = one.s - manners.patrol.behind,
       path: Path = { at: [], up: [], far: [], pace: [] };
     if (kind < 0 || !paint || s < 1 || street.slots.length < 3 + HELD) return;
-    join(path, track(w, forth, one.lane, false), w, rule);
+    join(path, track(w, forth, one.lane, false, net.trim), w, rule);
     const p = spot(path, s),
       z = height(p.x, p.y, p.up);
     if (z === null || !free(p.x, p.y, 4)) return;
@@ -989,7 +880,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const begins = ([way, forth]: Leg): number => Math.max(1, ways[way].lanes[forth ? 0 : 1]) - 1,
       laid = ([way, forth]: Leg): Path => {
         const line: Path = { at: [], up: [], far: [], pace: [] };
-        join(line, track(ways[way], forth, begins([way, forth]), false), ways[way], rules.cars);
+        join(line, track(ways[way], forth, begins([way, forth]), false, net.trim), ways[way], rules.cars);
         return line;
       };
     const starts =
@@ -1258,7 +1149,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
               ? count - 1
               : Math.floor(chance() * count),
           path: Path = { at: [], up: [], far: [], pace: [] };
-        join(path, track(w, forth, n, bike), w, rule);
+        join(path, track(w, forth, n, bike, net.trim), w, rule);
         const s = path.far.length < 2 ? -1 : along * path.far[path.far.length - 1] - q * (crews?.stagger ?? 0);
         if (s < 0) break;
         const p = spot(path, s),
@@ -1654,7 +1545,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       leg.end - r.s < 12
     )
       return null;
-    const line = track(w, !forth, 0, bike),
+    const line = track(w, !forth, 0, bike, net.trim),
       back = r.rear * 0.62,
       x = r.x + r.dx * back,
       y = r.y + r.dy * back;
@@ -1766,11 +1657,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       by: null,
       legs: [{ key: to * 2 + Number(forth), lane: 0, end: path.far[path.far.length - 1] }],
     });
-  };
-  const onward = (p: Path, from: number, to: number): boolean => {
-    const a = spot(p, from),
-      b = spot(p, to + 6);
-    return a.dx * b.dx + a.dy * b.dy > 0.985;
   };
   const passes = (r: Ride): void => {
     const p = r.path,

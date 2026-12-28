@@ -1,3 +1,4 @@
+import { diceOpen } from "../core/chance.ts";
 import { atOnce } from "./bites.ts";
 import { away, counters, serves, stall } from "./court.ts";
 import { blocks, nearest, stock } from "./department.ts";
@@ -26,10 +27,7 @@ export interface Put {
   tint?: [number, number, number];
 }
 
-const lots = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
+const lots = diceOpen;
 const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
   const dx = bx - ax,
     dy = by - ay,

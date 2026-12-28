@@ -1,5 +1,27 @@
+import { chanceNode, glintNode } from "../core/chance.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
-import { CELL, HALF, lots, me, patch, uni } from "../core/core";
+import type { Node } from "three/webgpu";
+import {
+  abs,
+  attribute,
+  float,
+  fwidth,
+  max,
+  min,
+  mix,
+  positionGeometry,
+  normalGeometry,
+  reference,
+  uniform,
+  sin,
+  smoothstep,
+  step,
+  texture,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { CELL, HALF, lots, me, uni } from "../core/core";
 import { paintingOn } from "../drawn/gables";
 import { banks, type Seat } from "../seats/places.ts";
 import { low, type Placed, street, type Wall } from "./compose";
@@ -7,7 +29,7 @@ import { H, shape, W } from "./parts";
 import type { Roof } from "./roofplan";
 import { sills } from "./sills.ts";
 import { styles } from "./styles";
-import { WOOD } from "./wood.glsl";
+import { Surface } from "../draw/blocks/surface.ts";
 
 uni.uStyles.value = styles.length;
 styles.forEach((s, k) => {
@@ -39,63 +61,308 @@ const leaf = (() => {
   t.anisotropy = 4;
   return t;
 })();
-const leafy =
-  "uniform sampler2D leafs; vec4 leafF(vec2 at, float seed) { bool vine = at.x > 1.5; vec2 q = vec2(vine ? at.x - 2.0 : at.x, at.y); vec4 c = texture2D(leafs, q); if (vine) c.a = mix(c.a, stems(q * 0.45 + floor(seed), seed, 0.45 * fwidth(q.x)) * step(q.y * 0.9, 0.95), wintered(uGarden.w, seed)); return c; }";
-const head =
-  "attribute float slot; attribute vec4 kind; varying float vSlot; varying vec4 vKind; varying vec2 vUvB; varying vec3 vIn; varying vec3 vRay;";
-const body = `
-vSlot = slot; vKind = kind; vUvB = uv; vec2 place = vec2(instanceMatrix[3].x, -instanceMatrix[3].z); float come = smoothstep(0.35, 0.95, dreamAt(place)); transformed.z *= come; if (come < 0.01 || doorway(vec3(place, instanceMatrix[3].y), 2.0)) transformed *= 0.0;
-if (slot > 2.5 && slot < 3.5) transformed.x += 0.03 * sin(uT * 1.6 + position.x * 4.0 + place.x);
-vIn = transformed; vec3 wide1 = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), 1.0); vec3 out1 = (instanceMatrix * vec4(transformed, 1.0)).xyz - uMe.xzy * vec3(1.0, 1.0, -1.0); vRay = vec3(dot(normalize(instanceMatrix[0].xyz), out1), dot(vec3(0.0, 1.0, 0.0), out1), dot(normalize(instanceMatrix[2].xyz), out1)) / wide1;`;
-const tones = `
-varying float vSlot; varying vec4 vKind; varying vec2 vUvB; varying vec3 vIn; varying vec3 vRay; ${leafy}
-${WOOD}
-vec3 cloth1(float k) { return k < 0.5 ? vec3(0.62, 0.36, 0.07) : k < 1.5 ? vec3(0.50, 0.15, 0.08) : k < 2.5 ? vec3(0.07, 0.20, 0.13) : k < 3.5 ? vec3(0.70, 0.62, 0.46) : k < 4.5 ? vec3(0.06, 0.24, 0.25) : vec3(0.26, 0.10, 0.18); }
-vec3 room1(vec3 p, vec3 ray, float seed, float shop, out float lit) {
-  vec3 d = normalize(ray); d += vec3(equal(d, vec3(0.0))) * 1e-4; float deep = shop > 0.5 ? 6.0 : 4.2; vec3 lo = vec3(-1.8, 0.0, -deep), hi = vec3(1.8, 3.05, 0.9), t = (mix(lo, hi, step(0.0, d)) - p) / d; float s = min(t.x, min(t.y, t.z)); vec3 q = p + d * s; float dim = 0.55 + 0.45 * hash1(seed);
-  vec3 warm = mix(vec3(0.62, 0.45, 0.28), vec3(0.72, 0.62, 0.48), hash1(seed + 3.0)), c;
-  if (s == t.y) c = d.y < 0.0 ? vec3(0.33, 0.20, 0.10) * (0.8 + 0.3 * step(0.5, fract(q.x * 3.0))) : warm * 1.15 + vec3(1.2, 0.85, 0.45) * exp(-4.0 * length(q.xz - vec2(0.4, -1.6)));
-  else {
-    vec2 w = s == t.x ? q.zy : q.xy; c = warm * (0.6 + 0.25 * w.y / 3.0);
-    vec2 g = vec2(w.x * 2.2, w.y * 2.4), id = floor(g), f = fract(g); float shelf = step(0.66, hash2(vec2(floor(seed * 3.0), s == t.x ? 1.0 : 2.0)) + shop * 0.35);
-    if (shelf > 0.5 && w.y > 0.25 && w.y < 2.2) { float tall = 0.35 + 0.5 * hash2(id + seed); vec3 thing = mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.30), hash2(id * 1.7 + seed)); thing = mix(thing, hash1(seed + 5.0) < 0.5 ? vec3(0.20, 0.30, 0.22) : vec3(0.46, 0.17, 0.10), step(0.78, hash2(id + 9.0))); c = f.y < 0.09 ? vec3(0.22, 0.13, 0.07) : f.y < 0.09 + tall && f.x > 0.12 && f.x < 0.9 ? thing : c * 0.55; }
-    else if (hash2(id + seed * 2.0) > 0.86 && f.x > 0.15 && f.x < 0.85 && f.y > 0.2 && f.y < 0.8) c = mix(vec3(0.20, 0.32, 0.36), vec3(0.70, 0.42, 0.20), hash2(id * 3.0));
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const hash1 = (n: F): F => glintNode(n.mul(91.3458));
+const noise2 = (p: V2): F => {
+  const i = p.floor(),
+    f = p.fract(),
+    u = f.mul(f).mul(f.mul(-2).add(3)),
+    a = chanceNode(i),
+    b = chanceNode(i.add(vec2(1, 0))),
+    c = chanceNode(i.add(vec2(0, 1))),
+    d = chanceNode(i.add(vec2(1, 1)));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) as unknown as F;
+};
+const box1 = (lo: number, hi: number, x: F, soft: F): F =>
+  smoothstep(float(lo).sub(soft), float(lo).add(soft), x).mul(
+    smoothstep(float(hi).sub(soft), float(hi).add(soft), x).oneMinus(),
+  ) as unknown as F;
+const palette = (rows: readonly (readonly [number, number, number])[], k: F): V3 => {
+  let out = vec3(...rows[0]) as V3;
+  for (let q = 1; q < rows.length; q += 1) out = mix(out, vec3(...rows[q]), step(q - 0.5, k)) as V3;
+  return out;
+};
+const WOODS = [
+  [0.52, 0.3, 0.13],
+  [0.4, 0.2, 0.1],
+  [0.58, 0.44, 0.27],
+  [0.36, 0.33, 0.29],
+  [0.115, 0.092, 0.075],
+  [0.33, 0.085, 0.05],
+] as const;
+const CLOTHS = [
+  [0.62, 0.36, 0.07],
+  [0.5, 0.15, 0.08],
+  [0.07, 0.2, 0.13],
+  [0.7, 0.62, 0.46],
+  [0.06, 0.24, 0.25],
+  [0.26, 0.1, 0.18],
+] as const;
+const wood1 = (k: F): V3 => palette(WOODS, k);
+const cloth1 = (k: F): V3 => palette(CLOTHS, k);
+const ofSlot = <T extends F | V3>(slot: F, values: readonly T[]): T => {
+  let out = values[values.length - 1];
+  for (let k = values.length - 2; k >= 0; k -= 1) out = step(slot.sub(k).abs(), 0.5).select(values[k], out) as T;
+  return out;
+};
+const doorway = (p: V3, place: V2): F => {
+  let hit = float(0) as F;
+  for (const door of uni.uDoors.value) {
+    const row = uniform(door) as unknown as V4,
+      near = place.sub(vec2(row.x, row.y)).length(),
+      close = step(near, row.w.add(2)).mul(step(p.z, row.z.add(2.4))) as F;
+    hit = max(hit, close) as F;
   }
-  lit = dim * (0.35 + 0.65 * exp(0.22 * q.z)); return c;
-}`;
-const front = patch(
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }),
+  return hit;
+};
+interface Spot {
+  slot: F;
+  kind: V4;
+  uvB: V2;
+  size: V3;
+  across: V3;
+  out: V3;
+  trans: V3;
+  place: V2;
+  come: F;
+  door: F;
+}
+const spotOf = (): Spot => {
+  const mark = attribute<"vec3">("mark", "vec3") as V3,
+    slot = mark.z as F,
+    kind = attribute<"vec4">("kind", "vec4") as V4,
+    uvB = mark.xy as V2,
+    stand = attribute<"vec4">("stand", "vec4") as V4,
+    size = attribute<"vec3">("size", "vec3") as V3,
+    trans = stand.xyz as V3,
+    across = vec3(stand.w.cos(), 0, stand.w.sin().negate()) as V3,
+    out = vec3(stand.w.sin(), 0, stand.w.cos()) as V3,
+    place = vec2(trans.x, trans.z.negate()) as V2,
+    come = smoothstep(0.35, 0.95, dreamAt(place)) as F,
+    door = doorway(vec3(place.x, place.y, trans.y), place);
+  return { slot, kind, uvB, size, trans, across, out, place, come, door };
+};
+const movedOf = (p: V3, spot: Spot): V3 => {
+  const time = reference("value", "float", uni.uT) as unknown as F,
+    sway = step(2.5, spot.slot)
+      .mul(step(spot.slot, 3.5))
+      .mul(sin(time.mul(1.6).add(p.x.mul(4)).add(spot.place.x)))
+      .mul(0.03),
+    hide = max(step(spot.come, 0.01), spot.door) as F;
+  return vec3(p.x.add(sway), p.y, p.z.mul(spot.come)).mul(hide.oneMinus()) as V3;
+};
+const room1 = (p: V3, ray: V3, seed: F, shop: F): { c: V3; lit: F } => {
+  const d = ray.normalize().add(vec3(1e-4)) as V3,
+    deep = mix(4.2, 6, step(0.5, shop)) as F,
+    lo = vec3(-1.8, 0, deep.negate()),
+    hi = vec3(1.8, 3.05, 0.9),
+    t = lo
+      .add(hi.sub(lo).mul(vec3(step(0, d.x), step(0, d.y), step(0, d.z))))
+      .sub(p)
+      .div(d),
+    s = min(min(t.x, t.y), t.z) as F,
+    q = p.add(d.mul(s)) as V3,
+    isY = step(abs(t.y.sub(s)), 1e-4) as F,
+    isX = step(abs(t.x.sub(s)), 1e-4) as F,
+    dim = hash1(seed).mul(0.45).add(0.55) as F,
+    warm = mix(vec3(0.62, 0.45, 0.28), vec3(0.72, 0.62, 0.48), hash1(seed.add(3))) as V3,
+    yC = mix(
+      warm.mul(1.15).add(vec3(1.2, 0.85, 0.45).mul(vec2(q.x, q.z).sub(vec2(0.4, -1.6)).length().mul(-4).exp())),
+      vec3(0.33, 0.2, 0.1).mul(step(0.5, q.x.mul(3).fract()).mul(0.3).add(0.8)),
+      step(d.y, 0),
+    ) as V3,
+    w = mix(vec2(q.x, q.y), vec2(q.z, q.y), isX) as V2,
+    g = w.mul(vec2(2.2, 2.4)),
+    id = g.floor(),
+    f = g.fract(),
+    shelf = step(0.5, step(0.66, chanceNode(vec2(seed.mul(3).floor(), isX.select(1, 2))).add(shop.mul(0.35))))
+      .mul(step(0.25, w.y))
+      .mul(step(w.y, 2.2)) as F,
+    tall = chanceNode(id.add(vec2(seed, seed)))
+      .mul(0.5)
+      .add(0.35) as F,
+    thing = mix(
+      mix(vec3(0.42, 0.24, 0.13), vec3(0.58, 0.46, 0.3), chanceNode(id.mul(1.7).add(vec2(seed, seed)))),
+      hash1(seed.add(5))
+        .lessThan(0.5)
+        .select(vec3(0.2, 0.3, 0.22), vec3(0.46, 0.17, 0.1)),
+      step(0.78, chanceNode(id.add(9))),
+    ) as V3,
+    shelfC = mix(
+      mix(vec3(0.22, 0.13, 0.07), thing, step(f.y, tall.add(0.09)).mul(step(0.12, f.x)).mul(step(f.x, 0.9))),
+      warm.mul(w.y.div(3).mul(0.25).add(0.6)).mul(0.55),
+      step(0.09, f.y),
+    ) as V3,
+    panel = step(0.86, chanceNode(id.add(vec2(seed.mul(2), seed.mul(2)))))
+      .mul(step(0.15, f.x))
+      .mul(step(f.x, 0.85))
+      .mul(step(0.2, f.y))
+      .mul(step(f.y, 0.8)) as F,
+    wall = mix(
+      warm.mul(w.y.div(3).mul(0.25).add(0.6)),
+      mix(mix(vec3(0.2, 0.32, 0.36), vec3(0.7, 0.42, 0.2), chanceNode(id.mul(3))), shelfC, shelf),
+      max(shelf, panel.mul(shelf.oneMinus())),
+    ) as V3;
+  return { c: mix(wall, yC, isY) as V3, lit: dim.mul(q.z.mul(0.22).exp().mul(0.65).add(0.35)) as F };
+};
+const leafOf = (uvB: V2, seedF: F, vIn: V3): { c: V3; alpha: F } => {
+  const q = uvB.x.greaterThan(1.5).select(uvB.sub(vec2(2, 0)), uvB) as V2,
+    seen = texture(leaf, q) as unknown as V4,
+    n1 = noise2(vec2(vIn.x, vIn.y).mul(2.3).add(vec2(seedF, seedF))),
+    green = mix(vec3(0.075, 0.15, 0.04), vec3(0.26, 0.36, 0.1), n1).mul(seen.g.mul(0.01).add(0.5)) as V3,
+    bloom = step(
+      0.8,
+      noise2(
+        vec2(vIn.x, vIn.y)
+          .mul(7)
+          .add(vec2(seedF.mul(3), seedF.mul(3))),
+      ),
+    )
+      .mul(step(0.55, hash1(seedF.floor())))
+      .mul(0.8) as F,
+    pick = hash1(seedF.add(2)),
+    petal = pick
+      .lessThan(0.4)
+      .select(vec3(0.72, 0.6, 0.5), pick.lessThan(0.7).select(vec3(0.6, 0.17, 0.12), vec3(0.66, 0.42, 0.08))) as V3;
+  return { c: mix(green, petal, bloom) as V3, alpha: step(0.45, seen.a) as F };
+};
+const mural = (uvB: V2, seedF: F): V3 => {
+  const a3 = hash1(seedF.add(1)),
+    b3 = hash1(seedF.add(2)),
+    sky3 = a3
+      .lessThan(0.35)
+      .select(vec3(0.66, 0.5, 0.3), a3.lessThan(0.7).select(vec3(0.3, 0.46, 0.5), vec3(0.66, 0.36, 0.24))) as V3,
+    far3 = b3.lessThan(0.5).select(vec3(0.16, 0.3, 0.27), vec3(0.44, 0.24, 0.3)) as V3,
+    near3 = b3.lessThan(0.5).select(vec3(0.55, 0.3, 0.1), vec3(0.12, 0.24, 0.16)) as V3,
+    q3 = uvB.div(vec2(3.6, 3.3)) as V2,
+    dist = uvB.sub(vec2(a3.mul(1.5).add(0.9), 2.35)).length(),
+    hill = sin(q3.x.mul(5).add(seedF)).mul(0.13).add(0.46) as F,
+    hill2 = sin(q3.x.mul(7).sub(seedF.mul(2)))
+      .mul(0.1)
+      .add(0.28) as F,
+    wave = sin(q3.x.mul(22).add(seedF)).mul(0.03).add(0.12) as F,
+    soft = float(0.004),
+    base = mix(sky3, sky3.mul(1.35), q3.y) as V3,
+    sun = mix(base, vec3(0.8, 0.58, 0.2), smoothstep(0.42, 0.435, dist).oneMinus()) as V3,
+    hills = mix(
+      mix(sun, far3, smoothstep(hill.sub(soft), hill.add(soft), q3.y).oneMinus()),
+      near3,
+      smoothstep(hill2.sub(soft), hill2.add(soft), q3.y).oneMinus(),
+    ) as V3,
+    sea = mix(hills, vec3(0.13, 0.32, 0.38), smoothstep(wave.sub(soft), wave.add(soft), q3.y).oneMinus()) as V3;
+  return sea.mul(noise2(uvB.mul(6)).mul(0.22).add(0.82)).mul(noise2(uvB.mul(40)).mul(0.08).add(1)) as V3;
+};
+const rayOf = (spot: Spot, vIn: V3): V3 => {
+  const { size, trans, across, out } = spot,
+    inside = vIn.mul(size) as V3,
+    world = trans
+      .add(across.mul(inside.x))
+      .add(vec3(0, inside.y, 0))
+      .add(out.mul(inside.z)) as V3,
+    eye = reference("value", "vec3", uni.uMe) as unknown as V3,
+    out1 = world.sub(vec3(eye.x, eye.z, eye.y.negate())) as V3,
+    wide = vec3(size.x, size.y, 1) as V3;
+  return vec3(across.dot(out1), out1.y, out.dot(out1)).div(wide) as V3;
+};
+const woodOf = (spot: Spot, seedF: F, slot: F, kind: V4): V3 => {
+  const wood = wood1(kind.x).mul(hash1(seedF).mul(0.28).add(0.86)) as V3,
+    fine = smoothstep(0.01, 0.05, fwidth(spot.uvB.y)).oneMinus() as F,
+    grain = noise2(spot.uvB.mul(vec2(1.6, 22)).add(vec2(seedF, seedF)))
+      .mul(0.6)
+      .add(
+        noise2(spot.uvB.mul(vec2(5, 90)).add(vec2(seedF, seedF)))
+          .mul(0.4)
+          .mul(fine),
+      ) as F,
+    deckOr = slot.greaterThan(7.5).select(mix(wood, vec3(0.42, 0.3, 0.18), 0.55), wood) as V3,
+    baseWood = slot.greaterThan(0.5).select(deckOr.mul(1.12), wood.mul(0.92)) as V3,
+    boardVar = mix(
+      1,
+      hash1(spot.uvB.y.div(0.15).floor().add(seedF)).mul(0.24).add(0.88),
+      step(0.5, slot).mul(step(slot, 1.5)),
+    ) as F;
+  return baseWood.mul(boardVar).mul(grain.mul(0.5).add(0.66)) as V3;
+};
+const partsOf = (spot: Spot) => {
+  const vIn = movedOf(positionGeometry as V3, spot),
+    vRay = rayOf(spot, vIn),
+    slot = spot.slot,
+    kind = spot.kind,
+    seedF = kind.z,
+    shopF = step(0.5, kind.w) as F,
+    woodC = woodOf(spot, seedF, slot, kind),
+    room = room1(vIn, vRay, seedF, shopF),
+    leaves = leafOf(spot.uvB, seedF, vIn),
+    clothTone = cloth1(kind.y),
+    stripe = step(0.5, spot.uvB.x.div(0.6).fract()),
+    clothAlt = hash1(seedF.add(7))
+      .lessThan(0.5)
+      .select(vec3(0.68, 0.61, 0.48), clothTone.mul(0.86)),
+    clothC = mix(clothTone, clothAlt, stripe).mul(noise2(spot.uvB.mul(40)).mul(0.12).add(0.9)) as V3,
+    plasterC = mural(spot.uvB, seedF),
+    lampC = vec3(0.9, 0.7, 0.4) as V3,
+    lampGlow = vec3(1.2, 0.75, 0.32) as V3,
+    g2 = vec2(vIn.x, vIn.z).mul(9) as V2,
+    id2 = chanceNode(g2.floor().add(vec2(seedF.floor(), seedF.floor()))) as F,
+    round1 = smoothstep(0.32, 0.5, g2.fract().sub(0.5).length()).oneMinus() as F,
+    goodsPick = hash1(vIn.x.mul(2.56).add(9).floor().add(seedF)) as F,
+    goodsColour = goodsPick
+      .lessThan(0.35)
+      .select(
+        vec3(0.55, 0.13, 0.05),
+        goodsPick.lessThan(0.65).select(vec3(0.62, 0.4, 0.07), vec3(0.2, 0.32, 0.08)),
+      ) as V3,
+    topC = mix(vec3(0.05), goodsColour.mul(id2.mul(0.5).add(0.75)), round1) as V3,
+    sideC = wood1(float(2)).mul(
+      noise2(spot.uvB.mul(vec2(2, 30)))
+        .mul(0.4)
+        .add(0.7),
+    ) as V3,
+    goodsC = vIn.y.greaterThan(0.64).select(topC, sideC) as V3,
+    stoneSt = spot.uvB.div(vec2(0.42, 0.24)) as V2,
+    stoneX = stoneSt.x.add(stoneSt.y.floor().mod(2).mul(0.5)) as F,
+    stoneSf = vec2(stoneX, stoneSt.y).fract() as V2,
+    seam2 = box1(0.03, 0.97, stoneSf.x, float(0.02))
+      .mul(box1(0.05, 0.95, stoneSf.y, float(0.03)))
+      .oneMinus() as F,
+    stoneC = vec3(0.44, 0.38, 0.28)
+      .mul(
+        chanceNode(vec2(stoneX, stoneSt.y).floor().add(vec2(seedF, seedF)))
+          .mul(0.35)
+          .add(0.8),
+      )
+      .mul(seam2.mul(0.5).oneMinus()) as V3,
+    zero = vec3(0) as V3,
+    glassC = room.c.mul(0.12) as V3,
+    glassGlow = room.c.mul(room.lit).mul(shopF.mul(0.35).add(0.55)) as V3,
+    leafGlow = leaves.c.mul(0.12) as V3,
+    clothGlow = clothC.mul(0.1) as V3,
+    pixel = ofSlot(slot, [woodC, woodC, glassC, leaves.c, clothC, plasterC, lampC, goodsC, woodC, stoneC] as V3[]),
+    glow = ofSlot(slot, [zero, zero, glassGlow, leafGlow, clothGlow, zero, lampGlow, zero, zero, zero] as V3[]),
+    rough = ofSlot(slot, [0.8, 0.8, 0.04, 0.9, 0.95, 0.95, 0.8, 0.8, 0.8, 0.95].map((v) => float(v)) as F[]) as F,
+    hole = slot.lessThan(3.5).and(slot.greaterThan(2.5)).select(leaves.alpha, float(1)) as F;
+  return { pixel, glow, rough, hole };
+};
+const front = new Surface(
   "front",
-  head,
-  body,
-  tones,
-  {
-    color_fragment: `float seedF = vKind.z; vec3 wood = wood1(vKind.x) * (0.86 + 0.28 * hash1(seedF)), glowF = vec3(0.0); float roughF = 0.8;
-if (vSlot < 1.5 || vSlot > 7.5 && vSlot < 8.5) { float fine = 1.0 - smoothstep(0.01, 0.05, fwidth(vUvB.y)), grain = noise2(vUvB * vec2(1.6, 22.0) + seedF) * 0.6 + noise2(vUvB * vec2(5.0, 90.0) + seedF) * 0.4 * fine; vec3 c = vSlot > 7.5 ? mix(wood, vec3(0.42, 0.30, 0.18), 0.55) : vSlot > 0.5 ? wood * 1.12 : wood * 0.92; if (vSlot > 0.5 && vSlot < 1.5) c *= 0.88 + 0.24 * hash1(floor(vUvB.y / 0.15) + seedF); diffuseColor.rgb = c * (0.66 + 0.5 * grain); }
-else if (vSlot < 2.5) { float litF, shopF = step(0.5, vKind.w); vec3 inF = room1(vIn, vRay, seedF, shopF, litF); diffuseColor.rgb = inF * 0.12; glowF = inF * litF * (0.55 + 0.35 * shopF); roughF = 0.04; }
-else if (vSlot < 3.5) { bool vine = vUvB.x > 1.5; vec4 lf = leafF(vUvB, seedF); if (lf.a < 0.45) discard; float n1 = noise2(vIn.xy * 2.3 + seedF); vec3 g1 = mix(vec3(0.075, 0.15, 0.04), vec3(0.26, 0.36, 0.10), n1) * (0.5 + 1.0 * lf.g); float fl = 0.85 * step(0.80, noise2(vIn.xy * 7.0 + seedF * 3.0)) * step(0.55, hash1(floor(seedF))); vec3 petal = hash1(seedF + 2.0) < 0.4 ? vec3(0.72, 0.60, 0.50) : hash1(seedF + 2.0) < 0.7 ? vec3(0.60, 0.17, 0.12) : vec3(0.66, 0.42, 0.08); diffuseColor.rgb = vine ? vined(g1, petal, fl, vIn.xy, seedF) : boxed(g1, petal, fl, vIn.xy, seedF); glowF = diffuseColor.rgb * 0.12; roughF = 0.9; }
-else if (vSlot < 4.5) { float band = step(0.5, fract(vUvB.x / 0.6)); vec3 c = cloth1(vKind.y); diffuseColor.rgb = mix(c, hash1(seedF + 7.0) < 0.5 ? vec3(0.68, 0.61, 0.48) : c * 0.86, band) * (0.9 + 0.12 * noise2(vUvB * 40.0)); glowF = diffuseColor.rgb * 0.10; roughF = 0.95; }
-else if (vSlot < 5.5) { vec2 q3 = vUvB / vec2(3.6, 3.3); float a3 = hash1(seedF + 1.0), b3 = hash1(seedF + 2.0); vec3 sky3 = a3 < 0.35 ? vec3(0.66, 0.50, 0.30) : a3 < 0.7 ? vec3(0.30, 0.46, 0.50) : vec3(0.66, 0.36, 0.24), far3 = b3 < 0.5 ? vec3(0.16, 0.30, 0.27) : vec3(0.44, 0.24, 0.30), near3 = b3 < 0.5 ? vec3(0.55, 0.30, 0.10) : vec3(0.12, 0.24, 0.16);
-  vec3 c = mix(sky3, sky3 * 1.35, q3.y); c = mix(c, vec3(0.80, 0.58, 0.20), 1.0 - smoothstep(0.42, 0.435, distance(vUvB, vec2(0.9 + 1.5 * a3, 2.35)))); c = mix(c, vec3(0.80, 0.70, 0.52), box1(0.47, 0.50, distance(vUvB, vec2(0.9 + 1.5 * a3, 2.35)), 0.006));
-  float hill = 0.46 + 0.13 * sin(q3.x * 5.0 + seedF), hill2 = 0.28 + 0.10 * sin(q3.x * 7.0 - seedF * 2.0), wave = 0.12 + 0.03 * sin(q3.x * 22.0 + seedF); c = mix(c, far3, 1.0 - smoothstep(hill - 0.004, hill + 0.004, q3.y)); c = mix(c, near3, 1.0 - smoothstep(hill2 - 0.004, hill2 + 0.004, q3.y)); c = mix(c, vec3(0.13, 0.32, 0.38), 1.0 - smoothstep(wave - 0.004, wave + 0.004, q3.y));
-  diffuseColor.rgb = c * (0.82 + 0.22 * noise2(vUvB * 6.0) + 0.08 * noise2(vUvB * 40.0)); roughF = 0.95; }
-else if (vSlot < 6.5) { diffuseColor.rgb = vec3(0.9, 0.7, 0.4); glowF = vec3(1.2, 0.75, 0.32); }
-else if (vSlot > 8.5) { vec2 st = vUvB / vec2(0.42, 0.24); st.x += 0.5 * mod(floor(st.y), 2.0); vec2 sf2 = fract(st); float seam2 = 1.0 - box1(0.03, 0.97, sf2.x, 0.02) * box1(0.05, 0.95, sf2.y, 0.03); diffuseColor.rgb = vec3(0.44, 0.38, 0.28) * (0.8 + 0.35 * hash2(floor(st) + floor(seedF))) * (1.0 - 0.5 * seam2); roughF = 0.95; }
-else { vec2 g2 = vIn.xz * 9.0; float id2 = hash2(floor(g2) + floor(seedF)); vec3 a2 = hash1(floor(vIn.x * 2.56 + 9.0) + seedF) < 0.35 ? vec3(0.55, 0.13, 0.05) : hash1(floor(vIn.x * 2.56 + 9.0) + seedF) < 0.65 ? vec3(0.62, 0.40, 0.07) : vec3(0.20, 0.32, 0.08); vec2 f2 = fract(g2) - 0.5; float round1 = 1.0 - smoothstep(0.32, 0.5, length(f2)); diffuseColor.rgb = vIn.y > 0.64 ? mix(vec3(0.05), a2 * (0.75 + 0.5 * id2), round1) : wood1(2.0) * (0.7 + 0.4 * noise2(vUvB * vec2(2.0, 30.0))); }`,
-    roughnessmap_fragment: "roughnessFactor = roughF;",
-    emissivemap_fragment: "totalEmissiveRadiance = glowF;",
+  () => {
+    const spot = spotOf();
+    return {
+      look: "cloth",
+      ...partsOf(spot),
+      shape: () => {
+        const shapeSpot = spotOf();
+        return { at: movedOf(positionGeometry as V3, shapeSpot), up: normalGeometry as V3 };
+      },
+    };
   },
-  { leafs: { value: leaf } },
+  THREE.DoubleSide,
 );
-const shade = patch(
-  new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }),
-  "frontDepth",
-  head,
-  body,
-  `varying float vSlot; varying vec4 vKind; varying vec2 vUvB; ${leafy}`,
-  { map_fragment: "if (vSlot > 2.5 && vSlot < 3.5 && leafF(vUvB, vKind.z).a < 0.45) discard;" },
-  { leafs: { value: leaf } },
-);
+const shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+shade.name = "frontDepth";
 
 export interface Fronted {
   i: number;
@@ -144,6 +411,8 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     own.userData.plain = g.userData.plain;
     Object.assign(own.attributes, g.attributes);
     const kind = new Float32Array(list.length * 4),
+      stand = new Float32Array(list.length * 4),
+      size = new Float32Array(list.length * 3),
       m = new THREE.InstancedMesh(own, front, list.length);
     list.forEach((p, k) => {
       const style = styles[p.style];
@@ -152,12 +421,16 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
       at.scale.set(p.wide / W, part === "Eave" ? 1 : p.tall / H, part === "Eave" ? p.tall : 1);
       at.updateMatrix();
       m.setMatrixAt(k, at.matrix);
+      stand.set([p.x, p.z, -p.y, p.turn], k * 4);
+      size.set(at.scale.toArray(), k * 3);
       kind.set(
         [style.timber, style.cloth, p.seed, part === "Shopfront" || part === "Arcade" || part === "Arch" ? 1 : 0],
         k * 4,
       );
     });
     own.setAttribute("kind", new THREE.InstancedBufferAttribute(kind, 4));
+    own.setAttribute("stand", new THREE.InstancedBufferAttribute(stand, 4));
+    own.setAttribute("size", new THREE.InstancedBufferAttribute(size, 3));
     m.customDepthMaterial = shade;
     m.castShadow = m.receiveShadow = true;
     let seen = own.drawRange;
@@ -176,11 +449,12 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
   tile.group.add(group);
   return group;
 };
+const OWN: ReadonlySet<string> = new Set(["kind", "stand", "size"]);
 export const dropFronts = (tile: Pick<Fronted, "fronts" | "group">): void => {
   const group = tile.fronts?.group;
   if (!tile.fronts || !group) return;
   for (const m of group.children as THREE.InstancedMesh[]) {
-    for (const name of Object.keys(m.geometry.attributes)) if (name !== "kind") m.geometry.deleteAttribute(name);
+    for (const name of Object.keys(m.geometry.attributes)) if (!OWN.has(name)) m.geometry.deleteAttribute(name);
     m.geometry.setIndex(null).dispose();
     m.dispose();
   }

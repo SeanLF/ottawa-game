@@ -1,11 +1,120 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  exp,
+  float,
+  mix,
+  mx_noise_float,
+  normalView,
+  positionGeometry,
+  positionViewDirection,
+  referenceAttribute,
+  smoothstep,
+  step,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import type { Lantern } from "./lanterns.ts";
 
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
 const MOST = 128,
   SIDES = 22;
-export const DYE =
-  "vec3 dye(float k) { return k < 0.5 ? vec3(0.92, 0.42, 0.44) : k < 1.5 ? vec3(0.96, 0.62, 0.24) : k < 2.5 ? vec3(0.48, 0.76, 0.52) : k < 3.5 ? vec3(0.36, 0.60, 0.92) : vec3(0.74, 0.84, 0.92); }";
+const dyeOf = (k: F): V3 =>
+  k
+    .lessThan(0.5)
+    .select(
+      vec3(0.92, 0.42, 0.44),
+      k
+        .lessThan(1.5)
+        .select(
+          vec3(0.96, 0.62, 0.24),
+          k
+            .lessThan(2.5)
+            .select(vec3(0.48, 0.76, 0.52), k.lessThan(3.5).select(vec3(0.36, 0.6, 0.92), vec3(0.74, 0.84, 0.92))),
+        ),
+    ) as unknown as V3;
+const iceSurface = (): Surface =>
+  Object.assign(
+    new Surface("icelantern", () => {
+      const kind = varying(attribute<"vec2">("kind", "vec2")) as unknown as V2,
+        pos = positionGeometry as unknown as V3,
+        im = referenceAttribute("instanceMatrix", "mat4") as unknown as { mul: (v: V4) => V4 },
+        here = im.mul(vec4(0, 0, 0, 1)) as unknown as V4,
+        spot = vec2(here.x, here.z.negate()) as unknown as V2,
+        hue = kind.x,
+        luck = kind.y,
+        noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5) as unknown as F,
+        r1 = pos.xz.length() as unknown as F,
+        candle = step(r1, float(0.0208)).mul(step(0.056, pos.y)) as unknown as F,
+        flame = candle.mul(step(0.0915, pos.y)) as unknown as F,
+        rim = smoothstep(0.178, 0.198, pos.y) as unknown as F,
+        cloud = noise(vec2(pos.x, pos.z).mul(21).add(vec2(9, 6).mul(pos.y)).add(luck.mul(31))) as unknown as F,
+        veil = smoothstep(0.35, 0.95, cloud)
+          .mul(0.6)
+          .add(
+            smoothstep(0.8, 0.92, noise(vec2(pos.x, pos.z).mul(130).add(vec2(90, 150).mul(pos.y)))).mul(0.4),
+          ) as unknown as F,
+        tint = dyeOf(hue),
+        base = mix(
+          tint.mul(tint).mul(0.62),
+          vec3(0.8, 0.87, 0.93),
+          float(0.06).add(veil.mul(0.3)).add(rim.mul(0.45)),
+        ) as unknown as V3,
+        pixel = candle.greaterThan(0.5).select(vec3(0.86, 0.8, 0.68), base) as unknown as V3,
+        facing = normalView.dot(positionViewDirection).clamp(0, 1) as unknown as F,
+        inside = step(r1, float(0.0785)).mul(step(0.05, pos.y)) as unknown as F,
+        low = exp(pos.y.sub(0.085).div(0.062).pow(2).negate()) as unknown as F,
+        glass = mix(
+          float(0.9),
+          float(0.44),
+          facing.mul(float(1).sub(veil.mul(0.5))).mul(float(1).sub(rim)),
+        ) as unknown as F,
+        alpha = candle.greaterThan(0.5).select(float(1), glass) as unknown as F,
+        flick = float(0.92).add(
+          now.time
+            .mul(7)
+            .add(luck.mul(40))
+            .sin()
+            .mul(now.time.mul(3.1).add(luck.mul(17)).sin().mul(0.08)),
+        ) as unknown as F,
+        warm = vec3(1, 0.56, 0.2) as unknown as V3,
+        candleGlow = warm
+          .mul(mix(vec3(1), tint, 0.65))
+          .mul(
+            float(0.04)
+              .add(low.mul(mix(float(0.16), float(0.62), facing.mul(facing))).mul(float(1).sub(veil.mul(0.35))))
+              .add(inside.mul(0.22).mul(exp(pos.y.sub(0.05).mul(-9)))),
+          )
+          .mul(float(1).sub(rim.mul(0.75))) as unknown as V3,
+        glow = flame
+          .greaterThan(0.5)
+          .select(
+            mix(vec3(0.25, 0.16, 0.07), vec3(2.2, 1.35, 0.55), now.night),
+            now.night.mul(flick).mul(candle.greaterThan(0.5).select(warm.mul(0.7), candleGlow)),
+          ) as unknown as V3,
+        hidden = step(0.6, dreamAt(spot)) as unknown as F;
+      return {
+        look: "ice",
+        pixel,
+        rough: float(0.12),
+        glow,
+        hole: hidden.mul(alpha) as unknown as F,
+      };
+    }),
+    {
+      transparent: true,
+      alphaTest: 0.01,
+    },
+  );
 export const ice = (scene: THREE.Scene) => {
   const cup = new THREE.LatheGeometry(
       [
@@ -36,21 +145,7 @@ export const ice = (scene: THREE.Scene) => {
       (_, k) => ((k % SIDES) * bands + bands - 1 - Math.floor(k / SIDES)) * 6,
     ).flatMap((o) => old.slice(o, o + 6)),
   );
-  const stuff = patch(
-      new THREE.MeshStandardMaterial({ roughness: 0.12, transparent: true }),
-      "icelantern",
-      "attribute vec2 kind; varying vec2 vKind; varying vec3 vCup; varying vec2 vSpot;",
-      "vKind = kind; vCup = position; vSpot = vec2(instanceMatrix[3].x, -instanceMatrix[3].z);",
-      `varying vec2 vKind; varying vec3 vCup; varying vec2 vSpot; ${DYE}`,
-      {
-        color_fragment: `if (dreamAt(vSpot) < 0.6) discard; ploughed = 0.85; vec3 tint = dye(vKind.x); float r1 = length(vCup.xz), candle = step(r1, 0.0208) * step(0.056, vCup.y), flame = candle * step(0.0915, vCup.y), rim = smoothstep(0.178, 0.198, vCup.y), cloud = noise2(vCup.xz * 21.0 + vCup.y * vec2(9.0, 6.0) + vKind.y * 31.0), veil = 0.6 * smoothstep(0.35, 0.95, cloud) + 0.4 * smoothstep(0.80, 0.92, noise2(vCup.xz * 130.0 + vCup.y * vec2(90.0, 150.0)));
-diffuseColor.rgb = mix(tint * tint * 0.62, vec3(0.80, 0.87, 0.93), 0.06 + 0.30 * veil + 0.45 * rim); if (candle > 0.5) diffuseColor.rgb = vec3(0.86, 0.80, 0.68);`,
-        emissivemap_fragment: `float facing = saturate(dot(normal, normalize(vViewPosition))), flick = 0.92 + 0.08 * sin(uT * 7.0 + vKind.y * 40.0) * sin(uT * 3.1 + vKind.y * 17.0), inside = step(r1, 0.0785) * step(0.05, vCup.y), low1 = exp(-pow((vCup.y - 0.085) / 0.062, 2.0));
-diffuseColor.a = candle > 0.5 ? 1.0 : mix(0.90, 0.44, facing * (1.0 - 0.5 * veil) * (1.0 - rim)); vec3 warm = vec3(1.0, 0.56, 0.20);
-totalEmissiveRadiance = flame > 0.5 ? mix(vec3(0.25, 0.16, 0.07), vec3(2.2, 1.35, 0.55), uNight) : uNight * flick * (candle > 0.5 ? warm * 0.7 : warm * mix(vec3(1.0), tint, 0.65) * (0.04 + low1 * mix(0.16, 0.62, facing * facing) * (1.0 - 0.35 * veil) + inside * 0.22 * exp(-9.0 * (vCup.y - 0.05))) * (1.0 - 0.75 * rim));`,
-      },
-    ),
-    all = new THREE.InstancedMesh(cup, stuff, MOST),
+  const all = new THREE.InstancedMesh(cup, iceSurface(), MOST),
     place = new THREE.Matrix4();
   Object.assign(all, {
     name: "ice lanterns",

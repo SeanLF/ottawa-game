@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { bumpMap, float, mix, normalWorldGeometry, positionWorld, sin, smoothstep, step, vec2, vec3 } from "three/tsl";
@@ -37,7 +38,7 @@ const bumped = (height: F, much: number): V3 => bumpMap(height, float(much)) as 
 const ringsOn = (wide: number, late: number): F => {
   const at = positionWorld.xz.div(wide).add(late * 7.3),
     cell = at.floor(),
-    chance = cell.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract(),
+    chance = chanceNode(cell),
     age = now.time.mul(1.3).add(chance.mul(9)).fract(),
     spot = vec2(chance, chance.mul(17.3).fract()).mul(0.4).add(0.3),
     off = at.fract().sub(spot).length().sub(age.mul(RING));

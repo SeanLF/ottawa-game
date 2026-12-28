@@ -1,10 +1,11 @@
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import type { Run } from "./shore";
 import { shallows, STRIDE } from "./shallows";
 
 export const RIVER = 0,
   CANAL = 1;
-const material = new THREE.MeshStandardMaterial({ name: "water", roughness: 0.06, color: 0xffffff });
+const material = named("water", new THREE.MeshStandardMaterial({ roughness: 0.06, color: 0xffffff }));
 
 export const surface = (pond: Float32Array, faces: Float32Array, runs: Run[]): THREE.Mesh => {
   const [rows, index] = shallows(pond, faces, runs);
