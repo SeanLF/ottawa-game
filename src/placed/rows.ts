@@ -70,6 +70,50 @@ export const postsOf = (row: Row, model: Pick<Model, "wide" | "long" | "solid">)
     return { x: row.x - Math.sin(row.turn) * u, y: row.y + Math.cos(row.turn) * u, r };
   });
 };
+export interface PostBounds {
+  min: { y: number };
+  max: { y: number };
+  shape?: string;
+}
+export interface PostState {
+  row: Row;
+  model: Pick<Model, "wide" | "long" | "solid"> | null;
+  base: number | null;
+  bounds: PostBounds | null;
+}
+export interface PostCache {
+  key: string;
+  posts: Post[];
+}
+export const blockPosts = ({ row, model, base, bounds }: PostState): Post[] => {
+  if (!model || base === null) return [];
+  const span = modelSpan(row.size, base, bounds ?? { min: { y: 0 }, max: { y: 1 } });
+  return postsOf(row, model).map((post) => ({ ...post, z: base, span }));
+};
+const boundsKey = (bounds: PostBounds | null): string =>
+  bounds ? `${bounds.shape ?? ""}:${bounds.min.y}:${bounds.max.y}` : "data";
+export const postKey = (
+  row: Row,
+  wears: string | null,
+  level: Level | null,
+  bounds: PostBounds | null,
+  base: number | null,
+): string =>
+  [
+    row.id,
+    row.model,
+    row.x,
+    row.y,
+    row.turn,
+    ...spread(row.size),
+    row.world,
+    wears ?? "",
+    level ?? "",
+    boundsKey(bounds),
+    base ?? "",
+  ].join("|");
+export const postsFor = (had: PostCache | null, key: string, state: PostState): PostCache =>
+  had?.key === key ? had : { key, posts: blockPosts(state) };
 export const placedKind = (name: string, model: Model, radius: number): Kind => ({
   name,
   city: 0,
