@@ -1,6 +1,5 @@
-// @ts-nocheck
 import { readdirSync, readFileSync } from "node:fs";
-import { NodeIO } from "@gltf-transform/core";
+import { type Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import rules from "./rules.json" with { type: "json" };
@@ -22,21 +21,45 @@ const {
   LEVEL = 0.25,
   LEVELS = 64,
   FEET = [-1, 0, 1].flatMap((j) => [-1, 0, 1].map((i) => [i, j]));
+interface Block {
+  n: number;
+  own: string[];
+  walls: Float32Array;
+  ground: Float32Array;
+}
+interface Mark {
+  name: string;
+  file: string;
+  x: number;
+  y: number;
+  mx: number;
+  my: number;
+  r: number;
+  z: number;
+  turn: number;
+  own: string[];
+  walls?: number[][];
+}
+interface StepCell {
+  group: Set<number>;
+  near: Set<number>;
+  top: number;
+}
 const [grow, only] = process.argv.slice(2),
-  read = (p) => JSON.parse(readFileSync(p, "utf8")),
-  floats = (c) => new Float32Array(Uint8Array.from(Buffer.from(c, "base64")).buffer),
-  blocks = new Map(),
+  read = <T>(p: string | URL): T => JSON.parse(readFileSync(p, "utf8")),
+  floats = (c: string): Float32Array => new Float32Array(Uint8Array.from(Buffer.from(c, "base64")).buffer),
+  blocks = new Map<string, Block | null>(),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
 await MeshoptDecoder.ready;
 const prefix = Math.max(
   ...readdirSync(`${grow}/cache`).map((f) => Number(/^t(\d+)_-?\d+_-?\d+\.json$/.exec(f)?.[1] ?? 0)),
 );
-const block = (i, j) => {
+const block = (i: number, j: number): Block | null | undefined => {
   const k = `${i}_${j}`;
   if (!blocks.has(k)) {
     let t = null;
     try {
-      const d = read(`${grow}/cache/t${prefix}_${k}.json`);
+      const d = read<{ n: number; own: string[]; walls: string; ground: string }>(`${grow}/cache/t${prefix}_${k}.json`);
       t = { n: d.n, own: d.own, walls: floats(d.walls), ground: floats(d.ground) };
     } catch {
       t = null;
@@ -45,7 +68,7 @@ const block = (i, j) => {
   }
   return blocks.get(k);
 };
-const ground = (x, y) => {
+const ground = (x: number, y: number): number => {
   const i = Math.floor(x / BLOCK),
     j = Math.floor(y / BLOCK),
     t = block(i, j);
@@ -60,24 +83,27 @@ const ground = (x, y) => {
     z = t.ground;
   return (z[o] * (1 - p) + z[o + 1] * p) * (1 - q) + (z[o + t.n] * (1 - p) + z[o + t.n + 1] * p) * q;
 };
-const version = read(new URL("../parts/looks.json", import.meta.url)).version,
-  marks = [...read(`${grow}/page/models/index.json`), ...read(`${grow}/page/models/kit/parts-${version}.json`)].filter(
+const version = read<{ version: number }>(new URL("../parts/looks.json", import.meta.url)).version,
+  marks: Mark[] = [
+    ...read<Mark[]>(`${grow}/page/models/index.json`),
+    ...read<Mark[]>(`${grow}/page/models/kit/parts-${version}.json`),
+  ].filter(
     (m) =>
       (m.own.length || m.walls?.length) &&
       m.r > 8 &&
       !/shelter-|station-/.test(m.file) &&
       (!only || m.file.includes(only)),
   );
-const put = (map, k, z) => {
+const put = <K, T>(map: Map<K, T[]>, k: K, z: T): void => {
     const had = map.get(k);
     if (had) had.push(z);
     else map.set(k, [z]);
   },
-  short = (v) => +v.toFixed(2);
+  short = (v: number): number => +v.toFixed(2);
 
-const file = (m) => m.file.replace(/^kit\/parts\d+-/, "");
-const walk = async (m) => {
-  let doc = null;
+const file = (m: Mark): string => m.file.replace(/^kit\/parts\d+-/, "");
+const walk = async (m: Mark) => {
+  let doc: Document | null = null;
   for (const tag of ["near", "close"])
     if (!doc)
       try {
@@ -86,7 +112,7 @@ const walk = async (m) => {
         doc = null;
       }
   if (!doc) return [];
-  const segs = [];
+  const segs: Float32Array[] = [];
   for (let i = Math.floor((m.mx - m.r) / BLOCK); i <= Math.floor((m.mx + m.r) / BLOCK); i += 1)
     for (let j = Math.floor((m.my - m.r) / BLOCK); j <= Math.floor((m.my + m.r) / BLOCK); j += 1) {
       const t = block(i, j);
@@ -94,12 +120,12 @@ const walk = async (m) => {
         for (let k = 0; k < t.walls.length; k += 8)
           if (!t.walls[k + 4] && m.own.includes(t.own[t.walls[k + 7]])) segs.push(t.walls.subarray(k, k + 4));
     }
-  const inside = (x, y) =>
+  const inside = (x: number, y: number): boolean =>
       segs.reduce(
         (odd, [ax, ay, bx, by]) => (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !odd : odd),
         false,
       ),
-    long = new Map();
+    long = new Map<number, number>();
   for (const [ax, ay, bx, by] of segs) {
     const t = Math.round((((Math.atan2(by - ay, bx - ax) * 180) / Math.PI + 360) % 90) * 2) / 2;
     long.set(t, (long.get(t) ?? 0) + Math.hypot(bx - ax, by - ay));
@@ -107,17 +133,17 @@ const walk = async (m) => {
   const turn = [...long].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 30,
     c = Math.cos((turn * Math.PI) / 180),
     s = Math.sin((turn * Math.PI) / 180),
-    uv = (x, y) => [(x - m.mx) * c + (y - m.my) * s, (y - m.my) * c - (x - m.mx) * s],
-    xy = (u, v) => [m.mx + u * c - v * s, m.my + u * s + v * c];
+    uv = (x: number, y: number): [number, number] => [(x - m.mx) * c + (y - m.my) * s, (y - m.my) * c - (x - m.mx) * s],
+    xy = (u: number, v: number): [number, number] => [m.mx + u * c - v * s, m.my + u * s + v * c];
   const R = Math.ceil(m.r + 14),
     N = Math.round((2 * R) / C),
-    at = (u) => Math.floor((u + R) / C),
-    mid = (k) => [((k % N) + 0.5) * C - R, (Math.floor(k / N) + 0.5) * C - R],
+    at = (u: number): number => Math.floor((u + R) / C),
+    mid = (k: number): [number, number] => [((k % N) + 0.5) * C - R, (Math.floor(k / N) + 0.5) * C - R],
     foot = (ground(m.mx, m.my) || m.z) - 6,
-    ups = new Map(),
-    any = new Map(),
-    cross = new Map();
-  const slab = (a, b, d, flat) => {
+    ups = new Map<number, number[]>(),
+    any = new Map<number, number[]>(),
+    cross = new Map<number, number[]>();
+  const slab = (a: number[], b: number[], d: number[], flat: boolean): void => {
     const e = b.map((v, k) => v - a[k]),
       f = d.map((v, k) => v - a[k]),
       nz = e[0] * f[1] - e[1] * f[0],
@@ -138,7 +164,7 @@ const walk = async (m) => {
         if (flat) put(ups, j * N + i, z);
       }
   };
-  const stand = (a, b, d) => {
+  const stand = (a: number[], b: number[], d: number[]): void => {
     const lo = Math.min(a[2], b[2], d[2]),
       hi = Math.max(a[2], b[2], d[2]);
     for (
@@ -159,7 +185,7 @@ const walk = async (m) => {
           });
       if (cut.length < 2) continue;
       const [[x0, y0], [x1, y1]] = cut,
-        mark = (key) => {
+        mark = (key: number): void => {
           const h = cross.get(key) ?? [0, 0];
           h[l >> 5] |= 1 << (l & 31);
           cross.set(key, h);
@@ -175,10 +201,10 @@ const walk = async (m) => {
   for (const node of doc.getRoot().listNodes())
     for (const p of node.getMesh()?.listPrimitives() ?? []) {
       const M = node.getWorldMatrix(),
-        pos = p.getAttribute("POSITION"),
+        pos = p.getAttribute("POSITION")!,
         order = p.getIndices(),
         q = [0, 0, 0],
-        corner = (k) => {
+        corner = (k: number): number[] => {
           pos.getElement(order ? order.getScalar(k) : k, q);
           const [X, Y, Z] = [0, 1, 2].map((r) => M[r] * q[0] + M[4 + r] * q[1] + M[8 + r] * q[2] + M[12 + r]);
           return [...uv(m.x + X * ct + Z * st, m.y + X * st - Z * ct), m.z + Y];
@@ -198,7 +224,7 @@ const walk = async (m) => {
         if (up < 0.75) stand(a, b, d);
       }
     }
-  const walled = (edge, z) => {
+  const walled = (edge: number, z: number): boolean => {
     const h = cross.get(edge);
     if (h)
       for (let l = Math.ceil((z + 0.45 - foot) / LEVEL); l <= Math.floor((z + 1.7 - foot) / LEVEL); l += 1)
@@ -206,13 +232,13 @@ const walk = async (m) => {
     return false;
   };
   const earth = Float32Array.from({ length: N * N }, (_, k) => ground(...xy(...mid(k)))),
-    within = new Map(),
-    home = (k) => {
+    within = new Map<number, boolean>(),
+    home = (k: number): boolean => {
       if (!within.has(k)) within.set(k, inside(...xy(...mid(k))));
-      return within.get(k);
+      return within.get(k)!;
     },
-    floors = new Map();
-  const floorsAt = (k) => {
+    floors = new Map<number, number[]>();
+  const floorsAt = (k: number): number[] => {
     if (!floors.has(k))
       floors.set(k, [
         ...new Set(
@@ -221,26 +247,25 @@ const walk = async (m) => {
             .map((z) => Math.round(z * 50) / 50),
         ),
       ]);
-    return floors.get(k);
+    return floors.get(k)!;
   };
-  const sides = (k) => {
+  const sides = (k: number): [number, number, number, number][] => {
     const i = k % N,
-      j = (k - i) / N;
-    return [
-      [i + 1 < N, k + 1, k * 2, 1, 0],
-      [i > 0, k - 1, (k - 1) * 2, -1, 0],
-      [j + 1 < N, k + N, k * 2 + 1, 0, 1],
-      [j > 0, k - N, (k - N) * 2 + 1, 0, -1],
-    ]
-      .filter((r) => r[0])
-      .map(([, ...r]) => r);
+      j = (k - i) / N,
+      rows: [boolean, number, number, number, number][] = [
+        [i + 1 < N, k + 1, k * 2, 1, 0],
+        [i > 0, k - 1, (k - 1) * 2, -1, 0],
+        [j + 1 < N, k + N, k * 2 + 1, 0, 1],
+        [j > 0, k - N, (k - N) * 2 + 1, 0, -1],
+      ];
+    return rows.filter((r) => r[0]).map(([, q, edge, di, dj]) => [q, edge, di, dj]);
   };
-  const next = (z, q, edge) =>
+  const next = (z: number, q: number, edge: number): number | null =>
     floorsAt(q).find((w) => Math.abs(w - z) <= STEP && !walled(edge, Math.max(z, w))) ?? null;
-  const seen = new Map(),
-    stack = [],
-    meets = (k, q, edge) =>
-      Math.abs(high.get(q) - high.get(k)) <= STEP && !walled(edge, Math.max(high.get(k), high.get(q)));
+  const seen = new Map<number, number[]>(),
+    stack: [number, number][] = [],
+    meets = (k: number, q: number, edge: number): boolean =>
+      Math.abs(high.get(q)! - high.get(k)!) <= STEP && !walled(edge, Math.max(high.get(k)!, high.get(q)!));
   for (let k = 0; k < N * N; k += 1)
     if ((k < N || k >= N * (N - 1) || k % N === 0 || k % N === N - 1) && !home(k)) {
       const z = floorsAt(k)[0];
@@ -250,7 +275,7 @@ const walk = async (m) => {
       }
     }
   while (stack.length) {
-    const [k, z] = stack.pop();
+    const [k, z] = stack.pop()!;
     for (const [q, edge] of sides(k))
       for (const w of floorsAt(q))
         if (Math.abs(w - z) <= STEP && !seen.get(q)?.includes(w) && !walled(edge, Math.max(z, w))) {
@@ -258,15 +283,17 @@ const walk = async (m) => {
           stack.push([q, w]);
         }
   }
-  const high = new Map([...seen].map(([k, zs]) => [k, Math.max(...zs)]).filter(([k, z]) => z > earth[k] + 0.1)),
-    done = new Set(),
-    out = [];
+  const high: Map<number, number> = new Map(
+      [...seen].map(([k, zs]): [number, number] => [k, Math.max(...zs)]).filter(([k, z]) => z > earth[k] + 0.1),
+    ),
+    done = new Set<number>(),
+    out: StepCell[] = [];
   for (const from of high.keys()) {
     if (done.has(from)) continue;
     const grown = new Set([from]),
       todo = [from];
     while (todo.length) {
-      const k = todo.pop();
+      const k = todo.pop()!;
       for (const [q, edge] of sides(k))
         if (high.has(q) && !grown.has(q) && meets(k, q, edge)) {
           grown.add(q);
@@ -274,24 +301,24 @@ const walk = async (m) => {
         }
     }
     for (const k of grown) done.add(k);
-    const body = (k) => FEET.map(([i, j]) => k + j * N + i),
+    const body = (k: number): number[] => FEET.map(([i, j]) => k + j * N + i),
       group = new Set([...grown].filter((k) => body(k).every((q) => grown.has(q))).flatMap(body));
     if (!group.size) continue;
-    const top = Math.max(...[...group].map((k) => high.get(k) - earth[k]));
+    const top = Math.max(...[...group].map((k) => high.get(k)! - earth[k]));
     if (group.size * C * C < least.area || top < least.up || new Set([...group].map((k) => high.get(k))).size < 3)
       continue;
-    let near = new Set(group);
+    let near = new Set<number>(group);
     for (let n = 0; n < Math.round(round / C); n += 1)
       near = new Set([...near, ...[...near].flatMap((k) => sides(k).map(([q]) => q)).filter((q) => seen.has(q))]);
     out.push({ group, near, top });
   }
-  const boxes = (cells, zOf) => {
+  const boxes = (cells: Iterable<number>, zOf: (k: number) => number | undefined): number[][] => {
     const left = new Set(cells),
-      list = [];
+      list: number[][] = [];
     for (const k of [...left].sort((a, b) => a - b)) {
       if (!left.has(k)) continue;
       const z = zOf(k),
-        fits = (q) => left.has(q) && zOf(q) === z;
+        fits = (q: number): boolean => left.has(q) && zOf(q) === z;
       let w = 1,
         h = 1;
       while ((k + w) % N && fits(k + w)) w += 1;
@@ -302,9 +329,9 @@ const walk = async (m) => {
     return list;
   };
   return out.map(({ group, near, top }) => {
-    const lines = new Map();
+    const lines = new Map<string, [number, number, boolean][]>();
     for (const k of near)
-      for (const z of group.has(k) ? [high.get(k)] : seen.get(k))
+      for (const z of group.has(k) ? [high.get(k)!] : seen.get(k)!)
         for (const [q, edge, di, dj] of sides(k)) {
           if (next(z, q, edge) !== null) continue;
           const lower = Math.max(-Infinity, ...(seen.get(q) ?? []).filter((w) => w < z)),
@@ -319,7 +346,7 @@ const walk = async (m) => {
         }
     const walls = [...lines].flatMap(([key, list]) => {
         const n = Number(key.slice(1)),
-          runs = [];
+          runs: { from: number; to: number; z: number; top: number; low: boolean }[] = [];
         for (const [a, z, low] of list.sort((p, q) => p[0] - q[0] || p[1] - q[1])) {
           const r = runs.find(
             (q) => q.to === a && q.low === low && Math.max(q.top, z) - Math.min(q.z, z) < (low ? 0.2 : 0.6),
@@ -337,7 +364,7 @@ const walk = async (m) => {
         ]);
       }),
       own = [...near].filter(home),
-      wider = (cells, by) => {
+      wider = (cells: Iterable<number>, by: number): number[][] => {
         let all = new Set(cells);
         for (let n = 0; n < by; n += 1) all = new Set([...all].flatMap((k) => FEET.map(([i, j]) => k + j * N + i)));
         return boxes(all, () => undefined);
@@ -356,7 +383,8 @@ const walk = async (m) => {
     };
   });
 };
-const rows = [];
+type FoundRow = Awaited<ReturnType<typeof walk>>[number];
+const rows: FoundRow[] = [];
 for (const m of marks)
   if (!Object.keys(skip).some((s) => file(m) === s || (s === "sawmill" && file(m).startsWith(s)))) {
     const all = await walk(m),

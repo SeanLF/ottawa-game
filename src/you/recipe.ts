@@ -10,7 +10,7 @@ import { FIRST, ids } from "./people.ts";
 export type { Body };
 const picked = <T extends string>(of: Record<T, unknown>) =>
   z.enum(["own", ...(Object.keys(of) as T[])]).catch("own" as never);
-const asked = z.object({
+export const asked = z.object({
   body: z.enum(["woman", "man"]),
   face: z.string(),
   skin: picked(rows.skins),

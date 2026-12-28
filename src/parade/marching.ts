@@ -1,31 +1,74 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { cell, rig } from "../people/pose.ts";
 import { handAt } from "./hold.ts";
-import { DOES } from "./ranks.ts";
+import { DOES, type Does } from "./ranks.ts";
+
+interface IndexRow {
+  id: string;
+  acts: Record<string, [number, number, number, number]>;
+  bones: number;
+}
+interface Fit {
+  chest: number;
+  at: number[];
+  size: number;
+  stride: number;
+}
 
 const [folk, out, name, ...who] = process.argv.slice(2),
   ROUND = 24,
   SORTS = { Male_Adult: "Male_Adult_08", Female_Adult: "Female_Adult_09" },
   LIFTS = 0.17,
   UPPER = 0.56;
-const v = ([x, y, z]) => new Vector3(x, y, z),
-  flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]],
-  at = (row, k) => new Matrix4().set(...row.slice(k * 12, k * 12 + 12), 0, 0, 0, 1);
+const v = ([x, y, z]: readonly number[]): Vector3 => new Vector3(x, y, z),
+  flat = ({ elements: e }: Matrix4): number[] => [
+    e[0],
+    e[4],
+    e[8],
+    e[12],
+    e[1],
+    e[5],
+    e[9],
+    e[13],
+    e[2],
+    e[6],
+    e[10],
+    e[14],
+  ],
+  set = (c: readonly number[], from = 0): Matrix4 =>
+    new Matrix4().set(
+      c[from],
+      c[from + 1],
+      c[from + 2],
+      c[from + 3],
+      c[from + 4],
+      c[from + 5],
+      c[from + 6],
+      c[from + 7],
+      c[from + 8],
+      c[from + 9],
+      c[from + 10],
+      c[from + 11],
+      0,
+      0,
+      0,
+      1,
+    ),
+  at = (row: readonly number[], k: number): Matrix4 => set(row, k * 12);
 if (existsSync(`${out}/${name}.json`))
   throw new Error(`${name} is there already and the page may read it: choose a new name here and in band.json`);
-const index = JSON.parse(readFileSync(`${folk}/index.json`, "utf8")),
-  acts = {},
-  fits = {};
+const index: IndexRow[] = JSON.parse(readFileSync(`${folk}/index.json`, "utf8")),
+  acts: Record<string, Record<string, [number, number, number, number]>> = {},
+  fits: Record<string, Fit> = {};
 for (const [sort, id] of Object.entries(SORTS)) {
   const {
       acts: {
         walk: [first, count, fps, speed],
       },
       bones: wide,
-    } = index.find((k) => k.id === id),
+    } = index.find((k) => k.id === id)!,
     body = bodyOf(id),
     kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
     names = kept.map((k) => body.names[k]),
@@ -35,12 +78,12 @@ for (const [sort, id] of Object.entries(SORTS)) {
     size = (arm("l")[0] + arm("l")[1]) / UPPER;
   const raw = readFileSync(`${folk}/${id}.bones`),
     clips = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)),
-    frame = (k) =>
+    frame = (k: number): number[] =>
       Array.from(
         clips.slice((first + (k % count)) * wide * 12, (first + (k % count) + 1) * wide * 12),
         DataUtils.fromHalfFloat,
       );
-  const ankle = (row, s) =>
+  const ankle = (row: number[], s: string): Vector3 =>
       rest(`foot_${s}`)
         .clone()
         .applyMatrix4(at(row, names.indexOf(`foot_${s}`))),
@@ -55,7 +98,7 @@ for (const [sort, id] of Object.entries(SORTS)) {
       t = u % 1;
     return a.map((q, j) => q * (1 - t) + b[j] * t);
   });
-  const still = (marks) =>
+  const still = (marks: boolean): number[][] =>
     Array.from({ length: ROUND }, (_, k) => {
       const now = start(),
         u = k / ROUND,
@@ -71,7 +114,7 @@ for (const [sort, id] of Object.entries(SORTS)) {
       for (const [s, sign, from] of [
         ["l", 1, 0.5],
         ["r", -1, 0],
-      ]) {
+      ] as const) {
         const t = (u - from) * 2,
           up = marks && t > 0 && t < 1 ? Math.sin(t * Math.PI) ** 1.5 : 0,
           spot = rest(`foot_${s}`).clone(),
@@ -86,14 +129,14 @@ for (const [sort, id] of Object.entries(SORTS)) {
       }
       return kept.flatMap((q) => cell(body, now.pose, q));
     });
-  const worst = {};
-  const armed = (row, does, beat) => {
+  const worst: Record<string, number> = {};
+  const armed = (row: number[], does: Does, beat: number): number[] => {
     const chest = at(row, spine),
       done = [...row];
     for (const [s, sign] of [
       ["l", 1],
       ["r", -1],
-    ]) {
+    ] as const) {
       const hand = handAt(does, sign, beat);
       if (!hand) continue;
       const now = start(),
@@ -123,23 +166,20 @@ for (const [sort, id] of Object.entries(SORTS)) {
       );
       names.forEach((bone, k) => {
         if (new RegExp(`^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_.*${s}$`).test(bone))
-          done.splice(
-            k * 12,
-            12,
-            ...flat(chest.clone().multiply(new Matrix4().set(...cell(body, now.pose, kept[k]), 0, 0, 0, 1))),
-          );
+          done.splice(k * 12, 12, ...flat(chest.clone().multiply(set(cell(body, now.pose, kept[k])))));
       });
     }
     return done;
   };
-  const own = {},
-    rows = [];
+  const own: Record<string, [number, number, number, number]> = {},
+    rows: number[][] = [];
+  const kinds: [string, number[][]][] = [
+    ["stands", still(false)],
+    ["marks", still(true)],
+    ["walks", walk],
+  ];
   for (const does of DOES.filter((d) => who.includes(d)))
-    for (const [how, base] of [
-      ["stands", still(false)],
-      ["marks", still(true)],
-      ["walks", walk],
-    ]) {
+    for (const [how, base] of kinds) {
       own[`${does}-${how}`] = [rows.length, ROUND * 2, 0, 0];
       for (let k = 0; k < ROUND * 2; k += 1) rows.push(armed(base[k % ROUND], does, (k / ROUND) * 2));
     }

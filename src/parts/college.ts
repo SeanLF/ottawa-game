@@ -297,7 +297,7 @@ export const college = (s: Sheet, x: number, y: number, detail: boolean) => {
       }),
       {
         s,
-        turned: (p: Point, list: Point[], ...more: [number, string | number, number[]?, boolean?]) =>
+        turned: (p: Point, list: Point[], ...more: [number, string, number[]?, boolean?]) =>
           base.turned(
             p,
             list.map(([r, z]) => [r, z + FLOOR]),

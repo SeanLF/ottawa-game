@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {
   AnimationClip,
   AnimationMixer,
@@ -8,7 +7,9 @@ import {
   Vector3,
   VectorKeyframeTrack,
 } from "three";
+import type { Node as GltfNode } from "@gltf-transform/core";
 import { io } from "../../people/source.ts";
+import type { RecordedPose } from "./onto.ts";
 
 const FPS = 30,
   SIDES = [
@@ -32,10 +33,10 @@ const MESH = {
     ),
   ),
 };
-const reader = (root, clip, names, scale) => {
+const reader = (root: Object3D, clip: AnimationClip, names: Record<string, string>, scale: number) => {
   const mixer = new AnimationMixer(root),
     action = mixer.clipAction(clip),
-    found = {};
+    found: Record<string, Object3D> = {};
   action.play();
   for (const [ours, theirs] of Object.entries(names)) {
     root.traverse((o) => {
@@ -45,7 +46,7 @@ const reader = (root, clip, names, scale) => {
   }
   return {
     frames: Math.round(clip.duration * FPS) + 1,
-    at: (k) => {
+    at: (k: number): RecordedPose => {
       mixer.setTime(Math.min(clip.duration - 1e-5, Math.max(0, k / FPS)));
       root.updateMatrixWorld(true);
       return Object.fromEntries(
@@ -57,9 +58,9 @@ const reader = (root, clip, names, scale) => {
     },
   };
 };
-const mesh = async (file) => {
+const mesh = async (file: string) => {
   const doc = (await io.read(file)).getRoot(),
-    made = new Map(),
+    made = new Map<GltfNode, Object3D>(),
     root = new Object3D(),
     clip = doc.listAnimations()[0];
   for (const n of doc.listNodes()) {
@@ -70,14 +71,14 @@ const mesh = async (file) => {
     o.scale.fromArray(n.getScale());
     made.set(n, o);
   }
-  for (const [n, o] of made) (made.get(n.getParentNode()) ?? root).add(o);
+  for (const [n, o] of made) (made.get(n.getParentNode()!) ?? root).add(o);
   const tracks = clip.listChannels().flatMap((c) => {
     const path = c.getTargetPath(),
-      s = c.getSampler(),
-      out = s.getOutput(),
+      s = c.getSampler()!,
+      out = s.getOutput()!,
       values = Array.from({ length: out.getCount() }, (_, k) => out.getElement(k, [])).flat(),
-      name = made.get(c.getTargetNode()).uuid,
-      times = Array.from(s.getInput().getArray());
+      name = made.get(c.getTargetNode()!)!.uuid,
+      times = Array.from(s.getInput()!.getArray()!);
     return path === "rotation"
       ? [new QuaternionKeyframeTrack(`${name}.quaternion`, times, values)]
       : path === "translation"
@@ -86,32 +87,43 @@ const mesh = async (file) => {
   });
   return reader(root, new AnimationClip("take", -1, tracks), MESH, 1);
 };
-export const facing = (p) => {
+export const facing = (p: RecordedPose): number => {
   const side = p.thigh_l.p.clone().sub(p.thigh_r.p).setY(0).normalize(),
     ahead = side.clone().cross(UP);
   return Math.atan2(ahead.x, ahead.z);
 };
-export const yaw = (a) => new Quaternion().setFromAxisAngle(UP, a);
-export const library = (folder) => {
-  const open = new Map(),
-    get = (take) => {
-      if (!open.has(take)) open.set(take, mesh(`${folder}/m2m/${take}.glb`));
-      return open.get(take);
+export const yaw = (a: number): Quaternion => new Quaternion().setFromAxisAngle(UP, a);
+export interface Take {
+  frames: number;
+  at: (k: number) => RecordedPose;
+  hangs: RecordedPose;
+  tall: number;
+  sole: number;
+}
+export const library = (folder: string) => {
+  const open = new Map<string, ReturnType<typeof mesh>>(),
+    get = (take: string): ReturnType<typeof mesh> => {
+      let made = open.get(take);
+      if (!made) {
+        made = mesh(`${folder}/m2m/${take}.glb`);
+        open.set(take, made);
+      }
+      return made;
     };
-  return async (take) => {
+  return async (take: string): Promise<Take> => {
     const t = (await get("rest-pose")).at(0),
       hangs = (await get("idle-a")).at(0),
       own = await get(take),
       base = Object.fromEntries(
         Object.entries(t).map(([n, { q }]) => [n, yaw(facing(t)).invert().multiply(q).invert()]),
       );
-    const turned = (p) =>
+    const turned = (p: RecordedPose): RecordedPose =>
       Object.fromEntries(
         Object.entries(p).map(([n, { p: at, q }]) => [n, { p: at.clone(), q: q.clone().multiply(base[n]) }]),
       );
     return {
       frames: own.frames,
-      at: (k) => turned(own.at(k)),
+      at: (k: number) => turned(own.at(k)),
       hangs: turned(hangs),
       tall: t.pelvis.p.y,
       sole: (t.foot_l.p.y + t.foot_r.p.y) / 2,

@@ -1,11 +1,10 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { AnimationMixer, Quaternion, Vector3 } from "three";
 import { BVHLoader } from "three/examples/jsm/loaders/BVHLoader.js";
 import { facing, library, yaw } from "../games/zombies/recorded.ts";
-import { onto } from "../games/zombies/onto.ts";
+import { onto, type RecordedPose } from "../games/zombies/onto.ts";
 import { bodyOf, half, keptOf } from "../people/body.ts";
-import { cell, rig } from "../people/pose.ts";
+import { type Body, cell, type Pose, rig } from "../people/pose.ts";
 import { ease, STILL, stances } from "../people/stance.ts";
 import { lowest } from "./ground.ts";
 import table from "./recorded.json" with { type: "json" };
@@ -18,8 +17,8 @@ const NAMES = { takes: "getup-1", quick: "me-getup-1" },
   SIDES = [
     ["l", "Left"],
     ["r", "Right"],
-  ];
-const BONES = {
+  ] as const;
+const BONES: Record<string, string> = {
   pelvis: "Hips",
   low: "LowerBack",
   mid: "Spine",
@@ -41,15 +40,15 @@ const BONES = {
     ),
   ),
 };
-const recording = (file) => {
+const recording = (file: string) => {
   const { skeleton, clip } = new BVHLoader().parse(readFileSync(file, "utf8")),
     [root] = skeleton.bones,
     mixer = new AnimationMixer(root),
     by = Object.fromEntries(
-      Object.entries(BONES).map(([ours, theirs]) => [ours, skeleton.bones.find((b) => b.name === theirs)]),
+      Object.entries(BONES).map(([ours, theirs]) => [ours, skeleton.bones.find((b) => b.name === theirs)!]),
     );
   mixer.clipAction(clip).play();
-  const at = (t) => {
+  const at = (t: number): RecordedPose => {
     mixer.setTime(t);
     root.updateMatrixWorld(true);
     return Object.fromEntries(
@@ -61,19 +60,21 @@ const recording = (file) => {
   };
   const stands = at(0),
     way = yaw(facing(stands)).invert(),
-    base = Object.fromEntries(Object.entries(stands).map(([n, { q }]) => [n, way.clone().multiply(q).invert()])),
-    turned = (p) =>
+    base: Record<string, Quaternion> = Object.fromEntries(
+      Object.entries(stands).map(([n, { q }]) => [n, way.clone().multiply(q).invert()]),
+    ),
+    turned = (p: RecordedPose): RecordedPose =>
       Object.fromEntries(Object.entries(p).map(([n, { p: v, q }]) => [n, { p: v, q: q.multiply(base[n]) }]));
-  const heel = (p) => (p.foot_l.p.y + p.foot_r.p.y) / 2;
+  const heel = (p: RecordedPose): number => (p.foot_l.p.y + p.foot_r.p.y) / 2;
   return {
-    at: (t) => turned(at(t)),
-    like: (last) => {
+    at: (t: number): RecordedPose => turned(at(t)),
+    like: (last: RecordedPose) => {
       const sole = heel(last);
       return { hangs: turned(at(0)), tall: stands.pelvis.p.y - heel(stands) + sole, sole };
     },
   };
 };
-const seen = (p, middle, turn) =>
+const seen = (p: RecordedPose, middle: Vector3, turn: Quaternion): RecordedPose =>
   Object.fromEntries(
     Object.entries(p).map(([n, { p: at, q }]) => {
       const to = at.clone().sub(middle).applyQuaternion(turn);
@@ -81,16 +82,16 @@ const seen = (p, middle, turn) =>
       return [n, { p: to, q: turn.clone().multiply(q) }];
     }),
   );
-const settles = (body) => {
+const settles = (body: Body) => {
   const { of, start } = rig(body),
     { solve, show } = stances(body),
     still = show(solve(STILL));
-  return (from, u) => {
+  return (from: Pose, u: number): Pose => {
     const now = start(),
-      a = (n) => from.at[of(n)],
-      q = (n) => from.turn[of(n)],
-      b = (n) => still.at[of(n)],
-      r = (n) => still.turn[of(n)],
+      a = (n: string) => from.at[of(n)],
+      q = (n: string) => from.turn[of(n)],
+      b = (n: string) => still.at[of(n)],
+      r = (n: string) => still.turn[of(n)],
       k = ease(0, 1, u),
       hips = a("pelvis").clone().lerp(b("pelvis"), k);
     now.trunk(hips, q("pelvis").clone().slerp(r("pelvis"), k), (share) => {
@@ -101,7 +102,7 @@ const settles = (body) => {
     SIDES.forEach(([s], i) => {
       const sign = i ? -1 : 1,
         step = ease(i * 0.45, 0.55 + i * 0.45, u),
-        out = (at) => (up, mid, end) =>
+        out = (at: (n: string) => Vector3) => (up: string, mid: string, end: string) =>
           at(`${mid}_${s}`)
             .clone()
             .sub(
@@ -149,9 +150,12 @@ const settles = (body) => {
     return now.pose;
   };
 };
-const raised = (pose, by) => ({ ...pose, at: pose.at.map((p) => p.clone().addScaledVector(UP, by)) });
-const evened = (list, wide) => {
-  const near = (k) => list.slice(Math.max(0, k - wide), k + wide + 1),
+const raised = (pose: Pose, by: number): Pose => ({
+  ...pose,
+  at: pose.at.map((p) => p.clone().addScaledVector(UP, by)),
+});
+const evened = (list: number[], wide: number): number[] => {
+  const near = (k: number) => list.slice(Math.max(0, k - wide), k + wide + 1),
     most = list.map((_, k) => Math.max(...near(k)));
   return most.map((_, k) => {
     const n = most.slice(Math.max(0, k - wide), k + wide + 1);
@@ -160,19 +164,26 @@ const evened = (list, wide) => {
 };
 const [, , raw, folk, out] = process.argv,
   m2m = library(raw);
-const drawn = async (take) => {
+const drawn = async (take: string) => {
   const { at, hangs, tall, sole } = await m2m(take);
-  return { at: (t) => at(t * 30), like: () => ({ hangs, tall, sole }) };
+  return { at: (t: number): RecordedPose => at(t * 30), like: () => ({ hangs, tall, sole }) };
 };
-const bake = async (rows, name, only) => {
+interface TakeRow {
+  take: string;
+  from: number;
+  lies: number;
+  to: number;
+  old?: boolean;
+}
+const bake = async (rows: Record<string, TakeRow>, name: string, only: string[]): Promise<void> => {
   if (existsSync(`${out}/${name}.json`)) {
     console.log(
       `${name} is there already and the page may read it: a changed one needs a new name here and in takes.ts`,
     );
     return;
   }
-  const sorts = {},
-    acts = {},
+  const sorts: Record<string, number> = {},
+    acts: Record<string, { first: number; count: number; lies: number; old?: boolean; quick?: boolean }> = {},
     takes = await Promise.all(
       Object.entries(rows).map(async ([take, row]) => {
         const file = `${raw}/cmu/${row.take}.bvh`,
@@ -196,8 +207,8 @@ const bake = async (rows, name, only) => {
       kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
       put = onto(body),
       eases = settles(body),
-      all = [],
-      cells = (pose) => kept.flatMap((q) => cell(body, pose, q));
+      all: number[][] = [],
+      cells = (pose: Pick<Pose, "at" | "turn">): number[] => kept.flatMap((q) => cell(body, pose, q));
     for (const { take, row, like, pictures } of takes) {
       const poses = pictures.map((p) => put(p, like).pose),
         sunk = poses.map((p) => -lowest(sort, cells(p))),
