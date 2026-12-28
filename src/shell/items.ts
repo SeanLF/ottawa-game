@@ -171,7 +171,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           furnitureSource = {
             name: "furniture",
             list: async () => furnitureOf(stock, words),
-            make: async (id: string) => stock.make(Number(id)),
+            make: async (id: string) => stock.make(Number(id), words.get(Number(id))),
           },
           all = [furnitureSource, ...sources],
           gathered = await gather(all),

@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
-import { field, spacing } from "./items.json";
+import data from "./items.json" with { type: "json" };
+
+const { field, spacing } = data;
 
 interface Drawn {
   object: THREE.Object3D;
@@ -21,6 +23,14 @@ interface Setup {
 const HIDE = spacing.hide,
   MOST_DOWNLOADS = 4,
   BUDGET = 4;
+
+export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: number, floor = field.height): T => {
+  object.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(object),
+    lift = Number.isFinite(box.min.y) ? floor - box.min.y : floor;
+  object.position.set(x, lift, z);
+  return object;
+};
 
 export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) => {
   const nodes = new Map<string, Drawn>(),
@@ -50,13 +60,14 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       .then(
         (object) => {
           loading.delete(place.id);
-          object.position.set(place.x, field.height, -place.y);
+          grounded(object, place.x, -place.y);
           scene.add(object);
           const plaque = plaques.get(place.id);
           if (plaque) plaque.visible = true;
           const sign = plaques.get(`sign:${row.name}`);
           if (sign) sign.visible = true;
           nodes.set(place.id, { object, place, row });
+          object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
         },
         (error: unknown) => {
           loading.delete(place.id);

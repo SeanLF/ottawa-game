@@ -23,7 +23,6 @@ import { type Group, stage } from "./stage";
 import { potted } from "../green/small.ts";
 import { lines, type Row, stock } from "./stock";
 import { single } from "./single.ts";
-
 interface Block {
   i: number;
   j: number;
@@ -488,7 +487,7 @@ export const furniture = async (
     isDown: (t: Thing) => down.has(t),
     loose: set.loose,
     lend,
-    make: async (index: number): Promise<THREE.Object3D> => single(kinds, index, set.loose),
+    make: (i: number, w?: readonly string[]) => Promise.resolve(single(kinds, i, set.loose, w)),
     lay,
     back,
     patios,

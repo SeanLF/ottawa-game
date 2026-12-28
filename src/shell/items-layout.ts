@@ -33,12 +33,20 @@ export interface ItemRow {
 }
 
 export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: number }): ItemRow[] => {
-  const assigned = Map.groupBy(catalog, (item) => {
-    const row = groups.findIndex((group) =>
-      item.group ? group.name === item.group : item.source === "shrub" ? group.shrubs : group.kinds.includes(item.kind),
-    );
-    return row < 0 ? groups.length - 1 : row;
-  });
+  const fallback = Math.max(
+      0,
+      groups.findIndex((group) => group.name === "Sites and other furniture"),
+    ),
+    assigned = Map.groupBy(catalog, (item) => {
+      const row = groups.findIndex((group) =>
+        item.group
+          ? group.name === item.group
+          : item.source === "shrub"
+            ? group.shrubs
+            : group.kinds.includes(item.kind),
+      );
+      return row < 0 ? fallback : row;
+    });
   const distance = (item: Exhibit) => Math.max(spacing.viewGap, item.height * spacing.heightDistance);
   let north = origin.y - spacing.aisle;
   return groups.flatMap(({ name }, k) => {
