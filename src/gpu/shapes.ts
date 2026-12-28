@@ -97,7 +97,8 @@ export const tree = (leaves: boolean): V3 =>
         spun.y.add(rise.mul(smoothstep(0, 0.1, own.y))),
         spun.z.add(lean.mul(0.5).mul(own.y).mul(own.y)),
       ),
-      up = turned(normalGeometry, cs, sn);
+      round = positionGeometry.sub(vec3(0, 0.62, 0)).normalize(),
+      up = turned(leaves ? mix(normalGeometry, round, 0.65).normalize() : normalGeometry, cs, sn);
     let have: F = dreamt.oneMinus();
     if (leaves) {
       const own = attribute<"vec3">("color", "vec3"),
