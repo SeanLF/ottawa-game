@@ -63,7 +63,7 @@ test("a blow at its tail turns it by a good part of a circle, and its tires end 
 });
 test("a wall and a tree hold it", () => {
   const [wall] = runs([car({ speed: [16, 0] })], { walls: [6, -8, 6, 8] }),
-    [tree] = runs([car({ speed: [16, 0] })], { standing: [6, 0, 0, 0.3] });
+    [tree] = runs([car({ speed: [16, 0] })], { standing: [6, 0, 0, 0.3, 0, 0] });
   assert.ok(wall.x < 3.9 && wall.x > 1, `${wall.x}`);
   assert.ok(tree.x < 3.6 && tree.x > 1, `${tree.x}`);
 });

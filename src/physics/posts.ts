@@ -1,8 +1,8 @@
 import type * as Rapier from "@dimforge/rapier3d-compat";
 import { type Engine, POST } from "./groups.ts";
+import { POST_ROW } from "./wire.ts";
 import numbers from "./numbers.json" with { type: "json" };
 
-const POST_ROW = 4;
 const { high, grip } = numbers.posts;
 export const posts = (R: Engine, world: Rapier.World) => {
   const all = new Map<string, { body: Rapier.RigidBody; seen: number }>();
@@ -12,16 +12,20 @@ export const posts = (R: Engine, world: Rapier.World) => {
     stand: (list: ArrayLike<number>): void => {
       round += 1;
       for (let k = 0; k < list.length; k += POST_ROW) {
-        const [x, y, z, r] = [list[k], list[k + 1], list[k + 2], list[k + 3]],
-          key = `${x.toFixed(2)},${z.toFixed(2)}`,
+        const [x, y, z, r, half, turn] = Array.from({ length: POST_ROW }, (_, n) => list[k + n]),
+          key = `${x.toFixed(2)},${z.toFixed(2)},${turn.toFixed(2)}`,
           had = all.get(key);
         if (had) {
           had.seen = round;
           continue;
         }
-        const body = world.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(x, y + high / 2, z));
+        const body = world.createRigidBody(
+          R.RigidBodyDesc.fixed()
+            .setTranslation(x, y + high / 2, z)
+            .setRotation({ x: 0, y: Math.sin(turn / 2), z: 0, w: Math.cos(turn / 2) }),
+        );
         world.createCollider(
-          R.ColliderDesc.cylinder(high / 2, r)
+          (half > 0 ? R.ColliderDesc.cuboid(half + r, high / 2, r) : R.ColliderDesc.cylinder(high / 2, r))
             .setFriction(grip)
             .setCollisionGroups(POST),
           body,

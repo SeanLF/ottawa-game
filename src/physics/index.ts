@@ -1,4 +1,4 @@
-import { alongLine, type Line } from "../core/solid.ts";
+import { linePieces, type Line } from "../core/solid.ts";
 import type { Start } from "./dolls.ts";
 import { STATES } from "./dolls.ts";
 import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
@@ -165,15 +165,15 @@ export const physics = (site: Site) => {
         asked.push(one)
       )
         for (const post of site.posts?.(one.x, one.y, REACH) ?? [])
-          for (const [x, y] of post.line
-            ? alongLine(post.line, one.x, one.y, REACH, numbers.posts.gap)
-            : [[post.x, post.y]]) {
+          for (const { x, y, half, turn } of post.line
+            ? linePieces(post.line, one.x, one.y, REACH, numbers.posts.long)
+            : [{ x: post.x, y: post.y, half: 0, turn: 0 }]) {
             const key = `${x},${y}`;
             if (had.has(key)) continue;
             had.add(key);
             let z = levels.get(key);
             if (z === undefined) levels.set(key, (z = site.height(x, y)));
-            list.push(x, z, -y, post.r);
+            list.push(x, z, -y, post.r, half, turn);
           }
     stood = { at: steps, list: Float32Array.from(list) };
     return stood.list.slice();

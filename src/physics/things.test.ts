@@ -111,7 +111,7 @@ test("what stands and holds stops a flying thing, and lets it by once it has giv
     for (let n = 0; n < 300; n += 1) s.step(1 / 60, [], standing);
     return s.stuff.all.get(0)!.body.translation().x;
   };
-  assert.ok(far([3, 0, 0, 0.5]) < 2.6 && far([]) > 5);
+  assert.ok(far([3, 0, 0, 0.5, 0, 0]) < 2.6 && far([]) > 5);
 });
 test("posts of every height that are hit at their foot fall over and lie flat, with no end in the ground", () => {
   for (const [tall, kilos] of [

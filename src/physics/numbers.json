@@ -5,7 +5,7 @@
   "clash": { "bounces": 0.12, "rubs": 0.35 },
   "wheels": { "side": 0.75, "brakes": 0.45, "calm": 0.25, "spins": 0.12, "rests": 0.35 },
   "water": { "deep": 3, "holds": 0.9, "fast": 0.55, "lightest": 0.25, "drifts": [0.16, -0.09], "most": 30, "comes": 3.4, "people": 0.97, "breath": 0.6, "things": 0.7, "car": { "dense": 0.5, "fills": 14, "nose": 0.62 } },
-  "posts": { "high": 3, "grip": 0.6, "near": 5, "gap": 0.25 },
+  "posts": { "high": 3, "grip": 0.6, "near": 5, "long": 1 },
   "floor": { "side": 8, "cells": 20, "grip": 1.2, "wall": 0.16, "high": 6, "near": 2, "keeps": 24 },
   "rides": {
     "grip": 0.35, "gives": 0, "light": 500, "gap": 0.2, "deep": 1.6,

@@ -6,7 +6,7 @@ import type { Start } from "./dolls.ts";
 import { struckAt } from "./dolls.ts";
 import { SIDE, tileOf } from "./floor.ts";
 import type { Engine } from "./groups.ts";
-import { type Pose, physics, type Rolling, type Site } from "./index.ts";
+import { type Lands, type Pose, physics, type Rolling, type Site } from "./index.ts";
 import { corners, formOf, type Hull } from "./rides.ts";
 import { rising } from "./rising.ts";
 import { FLOATS, type Tells, type Told } from "./wire.ts";
@@ -207,8 +207,9 @@ const near = () => {
         if (m.do === "hull") s.hull(m.hull);
         if (m.do === "begin") s.begin(m.slot, m.start);
         if (m.do === "drop") s.drop(m.slot);
+        if (m.do === "throw") s.throw(m.slot, m.thing);
         if (m.do === "tick") {
-          s.step(m.dt, m.rides);
+          s.step(m.dt, m.rides, m.posts);
           s.write(m.out);
           it.late = () => {
             it.onmessage?.({
@@ -343,29 +344,36 @@ test("a car seems as fast as it is, however uneven the frames are", () => {
     assert.ok(Math.abs((m.rides[1] - ticks[k].rides[1]) / m.dt - 12) < 0.01);
   });
 });
-test("a rink board stops every loose thing along its whole length, not only where the first one asked", () => {
-  const board = segmentSolid([0, 0], [12, 0], 0.06, { bottom: 5, top: 6.1 }),
-    { p, worker } = city([], (x, y, room) => [segmentPost(board, x, y, room)].filter((post) => post !== null)),
-    thrown = (x: number) =>
-      p.throws(
-        {
-          at: [x, 5.5, -1],
-          boxes: [[0, 0, 0, 0.3, 0.3, 0.3, 0, 0, 0, 1, 1]],
-          kilos: 5,
-          speed: [0, 0, 9],
-          hit: [0, 0, 0],
-        },
-        () => undefined,
-      );
-  thrown(5.5);
-  thrown(7.4);
-  p.step(1 / 60);
-  const tick = worker.told.find((m) => m.do === "tick");
-  assert.ok(tick?.do === "tick");
-  const stands = Array.from({ length: tick.posts.length / 4 }, (_, k) => tick.posts[k * 4]);
-  for (let x = 1; x < 11; x += 0.1)
-    assert.ok(
-      stands.some((at) => Math.abs(at - x) < 0.15),
-      `open at ${x.toFixed(1)}`,
-    );
+test("a rink board stops small things wherever they meet it, also when another thing asked first", () => {
+  for (const turn of [0, 0.6, Math.PI / 2])
+    for (const x of [1.1, 3.37, 5.5, 5.62, 7.9]) {
+      const along = [Math.cos(turn), Math.sin(turn)],
+        over = [-along[1], along[0]],
+        at = (far: number, off: number): [number, number, number] => [
+          along[0] * far + over[0] * off,
+          5.5,
+          -(along[1] * far + over[1] * off),
+        ],
+        board = segmentSolid([0, 0], [12 * along[0], 12 * along[1]], 0.06, { bottom: 5, top: 6.1 }),
+        { p, frame } = city([], (a, b, room) => [segmentPost(board, a, b, room)].filter((post) => post !== null)),
+        off = { least: Infinity },
+        thing = (far: number, speed: number, then: Lands) =>
+          p.throws(
+            {
+              at: at(far, 1),
+              boxes: [[0, 0, 0, 0.04, 0.04, 0.04, 0, 0, 0, 1, 1]],
+              kilos: 1,
+              speed: [-over[0] * speed, 0, over[1] * speed],
+              hit: at(far, 1),
+            },
+            then,
+          );
+      thing(6.4, 0, () => undefined);
+      thing(x, 6, (_lies, out, o) => {
+        off.least = Math.min(off.least, over[0] * out[o] - over[1] * out[o + 2]);
+      });
+      for (let n = 0; n < 60; n += 1) frame();
+      assert.ok(off.least < 0.6, `it flew to the board: ${off.least}`);
+      assert.ok(off.least > 0, `through the board at ${x}, turned ${turn}: ${off.least}`);
+    }
 });

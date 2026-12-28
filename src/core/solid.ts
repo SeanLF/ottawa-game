@@ -56,12 +56,23 @@ export interface Line {
   from: Point;
   to: Point;
 }
-export const alongLine = ({ from, to }: Line, x: number, y: number, reach: number, gap: number): Point[] => {
-  const pieces = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / gap));
-  return Array.from({ length: pieces + 1 }, (_, k): Point => {
-    const t = k / pieces;
-    return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
-  }).filter(([px, py]) => Math.abs(px - x) < reach && Math.abs(py - y) < reach);
+export interface Piece {
+  x: number;
+  y: number;
+  half: number;
+  turn: number;
+}
+export const linePieces = ({ from, to }: Line, x: number, y: number, reach: number, most: number): Piece[] => {
+  const dx = to[0] - from[0],
+    dy = to[1] - from[1],
+    long = Math.hypot(dx, dy),
+    pieces = Math.max(1, Math.ceil(long / most)),
+    half = long / pieces / 2,
+    turn = Math.atan2(dy, dx);
+  return Array.from({ length: pieces }, (_, k): Piece => {
+    const t = (k + 0.5) / pieces;
+    return { x: from[0] + dx * t, y: from[1] + dy * t, half, turn };
+  }).filter((p) => Math.abs(p.x - x) < reach + half && Math.abs(p.y - y) < reach + half);
 };
 
 interface Probe {
