@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { AGAIN, company } from "../people/bodies";
-import { uni } from "../core/core";
 import { past } from "../core/past";
 import { actOf, start, steer, travel } from "../people/motion";
 import { type Figure, figure, MINE } from "./figure";
@@ -74,7 +73,7 @@ export const cycle = async (
       1,
       false,
     ),
-    { cars, shade, shapeAt, shadeAt } = yard,
+    { cars, shapeAt } = yard,
     baseOf = (v: Vehicle): number => v.base ?? (v.front - v.rear) * 0.6;
   const me: Cyclist = {
     x: 0,
@@ -128,16 +127,14 @@ export const cycle = async (
     base = baseOf(v);
     bends = bendsOf(v);
     cars.setGeometryIdAt(0, shapeAt[kind * 2]);
-    shade.setGeometryIdAt(0, shadeAt[kind * 2 + 1]);
   };
   mounts(0);
-  cars.visible = shade.visible = false;
+  cars.visible = false;
   return (dt: number, p: Riding | null): void => {
     if ((p !== null) !== shown) {
       shown = p !== null;
       cars.setVisibleAt(0, shown);
-      shade.setVisibleAt(0, shown);
-      cars.visible = shade.visible = shown;
+      cars.visible = shown;
       if (p) {
         me.move = start(p.face, 0);
         me.move.down = 1;
@@ -172,8 +169,6 @@ export const cycle = async (
       .multiply(dive.makeRotationX(tip - rears - (p.trick?.rocks ?? 0)))
       .multiply(tilt.makeRotationZ(roll));
     cars.setMatrixAt(0, place);
-    shade.setMatrixAt(0, place);
-    shade.visible = uni.uNight.value < 0.8;
     cars.setColorAt(
       0,
       tone.set(packed(me.paint), me.move.roll, steer(me.move, base), crew.wind(me)) as unknown as THREE.Color,

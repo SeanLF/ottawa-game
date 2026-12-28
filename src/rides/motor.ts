@@ -1,8 +1,8 @@
+import { uni } from "../core/core";
 import { tucked } from "./stopsign";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { uni } from "../core/core";
 import { busModels } from "../transit/take";
 import { beacons } from "../sky/beacons";
 import { workLights, WORKS_LIST } from "../street/works";
@@ -38,7 +38,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   if (!make) throw new Error(`no ${model}`);
   dressed(paint);
   const plough = make.lamps !== undefined && make.lamps.length > 0,
-    { cars, shade, shapeAt, shadeAt, harm } = await garage(
+    { cars, shapeAt, harm } = await garage(
       scene,
       new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
       [make],
@@ -71,14 +71,12 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     roll = 0,
     move = start(0, 0);
   cars.setGeometryIdAt(0, shapeAt[0]);
-  shade.setGeometryIdAt(0, shadeAt[1]);
-  cars.visible = shade.visible = false;
+  cars.visible = false;
   return (dt, p) => {
     if ((p !== null) !== shown) {
       shown = p !== null;
       cars.setVisibleAt(0, shown);
-      shade.setVisibleAt(0, shown);
-      cars.visible = shade.visible = shown;
+      cars.visible = shown;
       if (p) {
         move = start(p.face, 0);
         v = pull = 0;
@@ -131,8 +129,6 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     lamps?.end();
     cars.setMatrixAt(0, place);
     bed.place.copy(place);
-    shade.setMatrixAt(0, place);
-    shade.visible = uni.uNight.value < 0.8;
     cars.setColorAt(
       0,
       tone.set(

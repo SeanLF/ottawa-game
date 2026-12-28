@@ -4,7 +4,6 @@ import {
   Fn,
   attribute,
   batch,
-  batchColor,
   float,
   instancedMesh,
   mix,
@@ -198,30 +197,6 @@ export const himself = (): V3 =>
     return { at: mix(a.at, b.at, much).mul(tall) as unknown as V3, up: mix(a.up, b.up, much) as unknown as V3 };
   });
 
-const aboutX = (p: V3, a: F): V3 => {
-  const c = a.cos(),
-    s = a.sin();
-  return vec3(p.x, p.y.mul(c).sub(p.z.mul(s)), p.y.mul(s).add(p.z.mul(c)));
-};
-const aboutY = (p: V3, a: F): V3 => {
-  const c = a.cos(),
-    s = a.sin();
-  return vec3(p.x.mul(c).add(p.z.mul(s)), p.y, p.z.mul(c).sub(p.x.mul(s)));
-};
-export const rolling = (): V3 =>
-  placed(() => {
-    const gear = row("gear"),
-      code = gear.x.add(0.5).floor(),
-      wheel = step(0.5, code).mul(step(code, 2.5)),
-      steers = step(1.5, code).mul(wheel),
-      roll = batchColor.y.div(gear.z.max(0.1)).mul(wheel),
-      turn = batchColor.z.sub(batchColor.z.add(2).div(4).floor().mul(4)).mul(steers),
-      pin = gear.yzw.mul(wheel);
-    return {
-      at: aboutY(aboutX(positionGeometry.sub(pin), roll), turn).add(pin),
-      up: aboutY(aboutX(normalGeometry, roll), turn),
-    };
-  });
 export const unsnowed = (): V3 =>
   placed(() => {
     const code = row("color").a.mul(10),

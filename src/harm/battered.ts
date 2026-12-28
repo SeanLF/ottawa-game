@@ -1,3 +1,5 @@
+import { batchIndirectIndex, float, If, int, ivec2, Loop, textureLoad, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import * as THREE from "three";
 import { uni } from "../core/core";
 import { type Harm, rows } from "./harm.ts";
@@ -9,47 +11,59 @@ const HEAD = 2,
   NONE = 99,
   OUT = 0.12,
   SHAKES = 0.035;
-export const HARMED = {
-  vertex: `
-uniform highp sampler2D uHarm;
-varying vec4 vHarm;
-varying vec3 vBody;
-void harmed(int row, inout vec3 p) {
-  vHarm.w = 1.0; vBody = p;
-  if (gear.x > 0.5) return;
-  vec4 all = texelFetch(uHarm, ivec2(0, row), 0), loose = texelFetch(uHarm, ivec2(1, row), 0); vec3 push = vec3(0.0);
-  for (int k = 0; k < int(all.w); k += 1) {
-    vec4 at = texelFetch(uHarm, ivec2(${HEAD} + k * 2, row), 0), by = texelFetch(uHarm, ivec2(${HEAD + 1} + k * 2, row), 0);
-    vec3 d = p - at.xyz; float near = exp(-dot(d, d) / (at.w * at.w));
-    push += by.xyz * near * (0.78 + 0.5 * sin(p.x * 23.0 + p.y * 31.0 + float(k)) * sin(p.z * 27.0 - p.y * 19.0));
-    vHarm.x += near * by.w;
-  }
-  if ((p.z > loose.x && p.y < loose.y) || (p.z < loose.z && p.y < loose.w)) { vHarm.y = 1.0; push.z -= sign(p.z) * 0.06; }
-  if (gear.y > 0.5 && mod(floor(all.x / exp2(gear.y - 1.0)), 2.0) > 0.5) vHarm.z = gear.z > 0.5 ? -1.0 : 1.0 + max(0.0, p.y - gear.w);
-  if (gear.y > 0.5 && mod(floor(all.y / exp2(gear.y - 1.0)), 2.0) > 0.5) vHarm.z = 9.0;
-  p += push;
-}`,
-  fragment: `
-varying vec4 vHarm;
-varying vec3 vBody;
-float grit(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-float grain(vec2 p) { vec2 c = floor(p), f = p - c; f *= f * (3.0 - 2.0 * f); return mix(mix(grit(c), grit(c + vec2(1.0, 0.0)), f.x), mix(grit(c + vec2(0.0, 1.0)), grit(c + 1.0), f.x), f.y); }
-float web(vec2 p) { vec2 c = floor(p), f = p - c; float a = 8.0, b = 8.0; for (int y = -1; y < 2; y += 1) for (int x = -1; x < 2; x += 1) { vec2 o = vec2(float(x), float(y)); float d = length(o + vec2(grit(c + o), grit(c + o + 37.0)) - f); if (d < a) { b = a; a = d; } else b = min(b, d); } return 1.0 - smoothstep(0.02, 0.11, b - a); }
-float harmed(float kind, inout vec3 tone) {
-  if (vHarm.z < -0.5) { tone = mix(tone, vec3(0.6, 0.64, 0.65), 0.14 + 0.7 * web(vBody.xy * 11.0)); return 0.45; }
-  if (vHarm.z > 0.5) { bool left = vHarm.z - 1.0 < 0.015 + 0.12 * grain(vec2((vBody.x + vBody.z) * 17.0, 3.0)); tone = left ? vec3(0.46, 0.53, 0.52) : vec3(0.012); return left ? 0.2 : 1.0; }
-  if (vHarm.y > 0.5) { tone = vec3(0.028); return 1.0; }
-  float hurt = min(1.0, vHarm.x);
-  if (abs(kind - 0.5) > 0.1) { tone *= 1.0 - 0.5 * hurt; return hurt * 0.5; }
-  float streak = grain(vec2(vBody.y * 44.0 + 2.0 * grain(vBody.xz * 6.0), (vBody.x + vBody.z) * 2.6)), bare = smoothstep(0.0, 0.09, streak - 1.0 + 0.55 * hurt);
-  tone = mix(tone * (1.0 - 0.25 * hurt), vec3(0.27, 0.28, 0.29), bare);
-  return max(bare, 0.4 * hurt);
-}`,
-  normal:
-    "if (vHarm.w > 0.5 && vHarm.x > 0.02 && vHarm.z == 0.0) normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), min(0.85, vHarm.x * 1.4)));",
+export const dented = (
+  p: Node<"vec3">,
+  gear: Node<"vec4">,
+  table: ReturnType<typeof harmUniform>,
+  worn: Node<"bool">,
+) => {
+  const at = p.toVar(),
+    hurt = vec3(0).toVar();
+  const row = (column: Node<"int">) =>
+    textureLoad(table.value, ivec2(column, int(batchIndirectIndex))).onRenderUpdate(() => table.value);
+  If(worn.and(gear.x.lessThanEqual(0.5)), () => {
+    const all = row(int(0)).toVar(),
+      loose = row(int(1)).toVar(),
+      push = vec3(0).toVar();
+    Loop({ start: int(0), end: int(all.w), type: "int" }, ({ i }) => {
+      const hit = row(i.mul(2).add(HEAD)).toVar(),
+        by = row(i.mul(2).add(HEAD + 1)).toVar(),
+        d = p.sub(hit.xyz),
+        near = d.dot(d).negate().div(hit.w.mul(hit.w)).exp(),
+        ripple = p.x
+          .mul(23)
+          .add(p.y.mul(31))
+          .add(float(i))
+          .sin()
+          .mul(p.z.mul(27).sub(p.y.mul(19)).sin());
+      push.addAssign(by.xyz.mul(near).mul(ripple.mul(0.5).add(0.78)));
+      hurt.x.addAssign(near.mul(by.w));
+    });
+    If(
+      p.z
+        .greaterThan(loose.x)
+        .and(p.y.lessThan(loose.y))
+        .or(p.z.lessThan(loose.z).and(p.y.lessThan(loose.w))),
+      () => {
+        hurt.y.assign(1);
+        push.z.subAssign(p.z.sign().mul(0.06));
+      },
+    );
+    If(gear.y.greaterThan(0.5), () => {
+      const bit = gear.y.sub(1).exp2();
+      If(all.x.div(bit).floor().mod(2).greaterThan(0.5), () => {
+        hurt.z.assign(gear.z.greaterThan(0.5).select(float(-1), p.y.sub(gear.w).max(0).add(1)));
+      });
+      If(all.y.div(bit).floor().mod(2).greaterThan(0.5), () => hurt.z.assign(9));
+    });
+    at.addAssign(push);
+  });
+  return { at, hurt };
 };
 export const harmUniform = (): { value: THREE.DataTexture } => ({
-  value: new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType),
+  value: Object.assign(new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType), {
+    needsUpdate: true,
+  }),
 });
 interface Zone {
   limit: number;

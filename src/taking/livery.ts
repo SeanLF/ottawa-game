@@ -1,3 +1,5 @@
+import { mix, step, texture, vec2 } from "three/tsl";
+import type { Node } from "three/webgpu";
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
 import raw from "./guards.json" with { type: "json" };
@@ -300,20 +302,50 @@ export const dressed = (coat: string): void => {
   Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   uCoats.value = map;
 };
-export const coated = (packed: (c: THREE.Color) => number) => ({
-  uniforms: { uCoats },
-  vertexHead: "flat varying float vCoat; varying vec3 vSpot; varying vec3 vFlank; varying float vTone;",
-  vertex: `vCoat = ${LIVERIES.map(({ paint }, k) => `mine.x == ${packed(new THREE.Color(paint))}.0 ? ${k + 1}.0 : `).join("")}0.0; vSpot = placed; vFlank = upward; vTone = color.r;`,
-  fragmentHead: `uniform sampler2D uCoats; flat varying float vCoat; varying vec3 vSpot; varying vec3 vFlank; varying float vTone;
-vec3 coatOf(vec3 plain, vec3 gx, vec3 gy) {
-  vec3 n = normalize(vFlank); float row = vCoat - 1.0; vec2 at, ax, ay; const vec2 SHEET = vec2(${WIDE}.0, ${HIGH}.0);
-  if (abs(vSpot.x) > 1.04) return plain;
-  if (abs(n.z) > 0.75) { float ahead = step(0.0, n.z), way = ahead * 2.0 - 1.0; at = vec2((row * 2.0 + ahead + 0.5) * ${ACROSS}.0 + way * vSpot.x * ${END}.0, ${ENDS}.0 + (${TOP} - vSpot.y) * ${END}.0); ax = vec2(way * gx.x, -gx.y) * ${END}.0; ay = vec2(way * gy.x, -gy.y) * ${END}.0; }
-  else if (abs(n.x) > 0.3) { float left = step(0.0, vSpot.x), way = 1.0 - left * 2.0; at = vec2((1.0 - left) * ${HALF}.0 + (${AHEAD} + way * vSpot.z) * ${SIDE}.0, row * ${ROW}.0 + (${TOP} - vSpot.y) * ${SIDE}.0); ax = vec2(way * gx.z, -gx.y) * ${SIDE}.0; ay = vec2(way * gy.z, -gy.y) * ${SIDE}.0; }
-  else return plain;
-  vec2 turn = vec2(1.0, -1.0) / SHEET;
-  return textureGrad(uCoats, vec2(0.0, 1.0) + at * turn, ax * turn, ay * turn).rgb * vTone;
-}`,
-  fragment:
-    "vec3 alongX = dFdx(vSpot), alongY = dFdy(vSpot); if (vCoat > 0.5 && abs(kind - 0.5) < 0.1) diffuseColor.rgb = coatOf(diffuseColor.rgb, alongX, alongY);",
-});
+
+type V3 = Node<"vec3">;
+type F = Node<"float">;
+export const coatRow = (code: F, packed: (c: THREE.Color) => number): F =>
+  LIVERIES.reduce<F>(
+    (row, { paint }, k) =>
+      row.add(
+        code
+          .equal(packed(new THREE.Color(paint)))
+          .toFloat()
+          .mul(k + 1),
+      ),
+    code.mul(0),
+  );
+export const coated = (plain: V3, row: F, p: V3, n: V3, tone: F, body: F): V3 => {
+  const ahead = step(0, n.z),
+    left = step(0, p.x),
+    end = step(0.75, n.z.abs()),
+    line = row.sub(1),
+    at = mix(
+      vec2(
+        left
+          .oneMinus()
+          .mul(HALF)
+          .add(p.z.mul(left.mul(-2).add(1)).add(AHEAD).mul(SIDE)),
+        line.mul(ROW).add(p.y.negate().add(TOP).mul(SIDE)),
+      ),
+      vec2(
+        line
+          .mul(2)
+          .add(ahead)
+          .add(0.5)
+          .mul(ACROSS)
+          .add(p.x.mul(ahead.mul(2).sub(1)).mul(END)),
+        p.y.negate().add(TOP).mul(END).add(ENDS),
+      ),
+      end,
+    ).div(vec2(WIDE, HIGH));
+  const art = texture(blank, at)
+      .onRenderUpdate(() => uCoats.value)
+      .rgb.mul(tone),
+    visible = step(0.5, row)
+      .mul(step(p.x.abs(), 1.04))
+      .mul(end.max(step(0.3, n.x.abs())))
+      .mul(body);
+  return mix(plain, art, visible);
+};

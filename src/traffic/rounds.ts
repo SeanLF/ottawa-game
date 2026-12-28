@@ -131,7 +131,6 @@ export const rounds = async (
   const gone = (k: number) => {
     const m = out2[k];
     yard.cars.setVisibleAt(m.slot, false);
-    yard.shade.setVisibleAt(m.slot, false);
     yard.slots.push(m.slot);
     out2.splice(k, 1);
   };
@@ -331,9 +330,7 @@ export const rounds = async (
     yard.cars
       .setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)])
       .setMatrixAt(m.slot, place);
-    yard.shade.setGeometryIdAt(m.slot, yard.shadeAt[m.kind * 2 + 1]).setMatrixAt(m.slot, place);
     yard.cars.setVisibleAt(m.slot, true);
-    yard.shade.setVisibleAt(m.slot, far < 90 && uni.uNight.value < 0.8);
     yard.cars.setColorAt(
       m.slot,
       tone.set(
@@ -351,7 +348,6 @@ export const rounds = async (
     if (!now || far > reach) {
       if (m.here) {
         yard.cars.setVisibleAt(m.slot, false);
-        yard.shade.setVisibleAt(m.slot, false);
         m.here = false;
       }
       return;
@@ -476,7 +472,6 @@ export const rounds = async (
           zb = height(m.x - m.dx, m.y - m.dy);
         if (m.his === "stands" && (far > reach || za === null || zb === null)) {
           yard.cars.setVisibleAt(m.slot, false);
-          yard.shade.setVisibleAt(m.slot, false);
           continue;
         }
         if (far > reach * 1.15 || za === null || zb === null) {
@@ -489,7 +484,7 @@ export const rounds = async (
       for (const m of callers) visit(m, dt);
       flashes.end();
       throws.end();
-      yard.cars.visible = yard.shade.visible = out2.length > 0 || callers.some((m) => m.here);
+      yard.cars.visible = out2.length > 0 || callers.some((m) => m.here);
     },
   };
 };
