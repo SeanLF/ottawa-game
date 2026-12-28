@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from "three";
 import { type Body, rig } from "../../people/pose.ts";
 
-export interface Joint {
+interface Joint {
   p: Vector3;
   q: Quaternion;
 }
