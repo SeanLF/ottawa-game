@@ -58,6 +58,7 @@ interface Person {
   skull: V3;
   cut: F;
   pose: Pose;
+  adjust?: (p: V3, n: V3) => { p: V3; n: V3 };
   head?: Head | null;
   detail?: Features;
   beast?: boolean;
@@ -203,6 +204,7 @@ const personParts = ({
   skull,
   cut,
   pose,
+  adjust,
   head,
   detail,
   beast = false,
@@ -211,7 +213,8 @@ const personParts = ({
 }: Person): Parts => {
   const fit = fitted(wear, skull, cut, Boolean(detail)),
     shape = () => {
-      const { p, n } = detail?.shape() ?? { p: positionGeometry, n: normalGeometry },
+      const start = detail?.shape() ?? { p: positionGeometry, n: normalGeometry },
+        { p, n } = adjust?.(start.p, start.n) ?? start,
         rest = detail ? fit.hat.and(detail.kind.x.greaterThan(0.5)).select(detail.press(p, skull), p) : fit.fit(p);
       return pose(rest, fit.comb(n), fit.garb, fit.puff, fit.hair);
     },

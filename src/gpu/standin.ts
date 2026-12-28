@@ -22,6 +22,9 @@ export const frameOf = ({ render }: Pick<WebGPURenderer["info"], "render">) => (
     return render.triangles;
   },
 });
+const views = new WeakMap<THREE.WebGLRenderer, WebGPURenderer>();
+export const nodesOf = (renderer: THREE.WebGLRenderer) => views.get(renderer);
+
 export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
   const warned = new Set<PropertyKey>(),
     warn = (name: PropertyKey): void => {
@@ -66,7 +69,7 @@ export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
       compileAsync: skipped("compileAsync"),
       readRenderTargetPixelsAsync: skipped("readRenderTargetPixelsAsync"),
     };
-  return new Proxy(renderer, {
+  const view = new Proxy(renderer, {
     get: (real, name) => {
       if (name in held) return held[name];
       if (!OWN.has(name)) return name === "then" ? undefined : () => warn(name);
@@ -78,4 +81,6 @@ export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
       return true;
     },
   }) as unknown as THREE.WebGLRenderer;
+  views.set(view, renderer);
+  return view;
 };

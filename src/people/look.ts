@@ -165,8 +165,9 @@ const riding = async (
   lift = 0,
   month = 7,
 ) => {
+  await lightNodes();
   world.set({ month, now: false });
-  const scene = stage(),
+  const scene = stage(true),
     crowd = await riders(scene),
     list = (
       await Promise.all(
@@ -541,6 +542,7 @@ const mine = async (
   turns: [turn: number, high: number, far: number][],
   across: number,
 ) => {
+  await lightNodes();
   const { id, bones, frames, acts, board } = await fetch("/models/folk/me.json").then(
       (r) =>
         r.json() as Promise<{
@@ -555,8 +557,8 @@ const mine = async (
     shots = cast.flatMap((c) => turns.map((t) => [...c, ...t] as const)),
     w = innerWidth / across,
     h = innerHeight / Math.ceil(shots.length / across),
-    body = await figure(id, bones, frames, { value: 0 }),
-    scene = stage();
+    scene = stage(true),
+    body = await figure(id, bones, frames, { value: 0 });
   scene.add(body.whole);
   renderer.setScissorTest(true);
   for (const [k, [month, act, at, turn, high, far]] of shots.entries()) {
@@ -712,7 +714,8 @@ const held = async (
   shots: [aim: number, kick: number, load: number, view: "eyes" | "beside" | "back" | "hands", row?: number][],
   across: number,
 ) => {
-  const scene = stage(),
+  await lightNodes();
+  const scene = stage(true),
     { weapon } = await import("../games/zombies/weapon"),
     own = await weapon(scene, id),
     floor = new THREE.Mesh(

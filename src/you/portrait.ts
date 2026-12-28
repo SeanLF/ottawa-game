@@ -1,6 +1,8 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { onChip, uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
+import { nodesOf } from "../gpu/standin.ts";
 import { caped } from "../fly/caped.ts";
 import { wrap } from "../people/gaze.ts";
 import { MINE } from "../people/mine.ts";
@@ -40,7 +42,7 @@ const spot = (): THREE.Mesh => {
   m.position.y = 0.002;
   return m;
 };
-const build = async (chip: THREE.WebGLRenderer) => {
+const build = async (chip: THREE.WebGPURenderer) => {
   const { bones, frames, acts } = await fetch(`/models/folk/${MOVES}.json`).then((r) => {
     if (!r.ok) throw new Error(`${MOVES}.json ${r.status}`);
     return r.json() as Promise<{ bones: number; frames: number; acts: { stand: Act } }>;
@@ -53,13 +55,75 @@ const build = async (chip: THREE.WebGLRenderer) => {
   scene.environmentIntensity = 0.9;
   room.dispose();
   lamp.position.set(3, 8, 6);
-  him.whole.children[1].visible = false;
   scene.add(him.whole, lamp, spot());
   return { scene, him, stand: acts.stand, cloak: caped(scene, him) };
 };
 let made: ReturnType<typeof build> | null = null;
+interface PortraitFrame {
+  chip: THREE.WebGPURenderer;
+  scene: THREE.Scene;
+  eye: THREE.PerspectiveCamera;
+  to: THREE.RenderTarget;
+  was: THREE.Color;
+  stood: THREE.Vector3;
+  picture: ImageData;
+  shown: () => void;
+  setBusy: (next: boolean) => void;
+  isGone: () => boolean;
+}
+const drawPortrait = ({ chip, scene, eye, to, was, stood, picture, shown, setBusy, isGone }: PortraitFrame): void => {
+  const { width: w, height: h } = picture;
+  const before = chip.getRenderTarget(),
+    clear = chip.getClearAlpha(),
+    face = chip.getActiveCubeFace(),
+    mip = chip.getActiveMipmapLevel(),
+    mrt = chip.getMRT(),
+    exposure = chip.toneMappingExposure,
+    auto = chip.autoClear,
+    night = uni.uNight.value;
+  chip.getClearColor(was);
+  stood.copy(uni.uMe.value);
+  uni.uMe.value.copy(eye.position);
+  const stamp = now.night.value;
+  try {
+    uni.uNight.value = now.night.value = 0;
+    chip.setClearColor(NONE, 0);
+    chip.autoClear = true;
+    chip.toneMappingExposure = 1;
+    chip.setMRT(null);
+    chip.setRenderTarget(to);
+    chip.render(scene, eye);
+  } finally {
+    chip.setRenderTarget(before, face, mip);
+    chip.setMRT(mrt);
+    chip.setClearColor(was, clear);
+    chip.toneMappingExposure = exposure;
+    chip.autoClear = auto;
+    uni.uMe.value.copy(stood);
+    uni.uNight.value = night;
+    now.night.value = stamp;
+  }
+  setBusy(true);
+  chip
+    .readRenderTargetPixelsAsync(to, 0, 0, w, h)
+    .then(
+      (pixels) => {
+        if (isGone()) return;
+        picture.data.set(pixels);
+        shown();
+      },
+      (e: unknown) => {
+        console.warn("no picture of him", String(e));
+      },
+    )
+    .finally(() => {
+      setBusy(false);
+      if (isGone()) to.dispose();
+    });
+};
 export const portrait = async (canvas: HTMLCanvasElement) => {
-  const chip = onChip(),
+  const view = onChip(),
+    chip = view && nodesOf(view),
     paper = canvas.getContext("2d");
   if (!chip || !paper) throw new Error("nothing to draw him with");
   made ??= build(chip);
@@ -68,7 +132,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
   });
   const { scene, him, stand, cloak } = await made,
     eye = new THREE.PerspectiveCamera(LENS, 1, 0.1, 30),
-    to = new THREE.WebGLRenderTarget(1, 1, { samples: 4, colorSpace: THREE.SRGBColorSpace }),
+    to = new THREE.RenderTarget(1, 1, { samples: 4, colorSpace: THREE.SRGBColorSpace }),
     was = new THREE.Color(),
     stood = new THREE.Vector3(),
     head = new THREE.Vector3(),
@@ -81,6 +145,10 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
     high = 0,
     busy = false,
     gone = false;
+  const setBusy = (next: boolean) => {
+    busy = next;
+  };
+  const isGone = () => gone;
   const shown = (): void => {
     const all = picture.data,
       dots = new Uint32Array(all.buffer);
@@ -123,38 +191,7 @@ export const portrait = async (canvas: HTMLCanvasElement) => {
       eye.position.set(0, high + 0.12, tall / 2 / Math.tan((LENS * Math.PI) / 360));
       eye.lookAt(0, high, 0);
       eye.updateProjectionMatrix();
-      const before = chip.getRenderTarget(),
-        clear = chip.getClearAlpha(),
-        auto = chip.autoClear,
-        night = uni.uNight.value;
-      chip.getClearColor(was);
-      stood.copy(uni.uMe.value);
-      uni.uMe.value.copy(eye.position);
-      uni.uNight.value = 0;
-      chip.setClearColor(NONE, 0);
-      chip.autoClear = true;
-      chip.setRenderTarget(to);
-      chip.render(scene, eye);
-      chip.setRenderTarget(before);
-      chip.setClearColor(was, clear);
-      chip.autoClear = auto;
-      uni.uMe.value.copy(stood);
-      uni.uNight.value = night;
-      busy = true;
-      chip
-        .readRenderTargetPixelsAsync(to, 0, 0, w, h, picture.data)
-        .then(
-          () => {
-            if (!gone) shown();
-          },
-          (e: unknown) => {
-            console.warn("no picture of him", String(e));
-          },
-        )
-        .finally(() => {
-          busy = false;
-          if (gone) to.dispose();
-        });
+      drawPortrait({ chip, scene, eye, to, was, stood, picture, shown, setBusy, isGone });
     },
     drop: (): void => {
       gone = true;
