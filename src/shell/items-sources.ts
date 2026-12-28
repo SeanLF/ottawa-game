@@ -1,5 +1,6 @@
 import type { Exhibit } from "./items-layout.ts";
 import { insideSource } from "./items-inside.ts";
+import { treeSource } from "./items-trees.ts";
 import type { Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
 
@@ -19,5 +20,5 @@ export const shrubSource: Source = {
     ),
 };
 
-export const sources: readonly Source[] = [shrubSource, insideSource];
+export const sources: readonly Source[] = [shrubSource, insideSource, treeSource];
 export const sourceNames: readonly string[] = ["furniture", ...sources.map(({ name }) => name)];

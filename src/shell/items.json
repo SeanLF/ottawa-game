@@ -37,6 +37,7 @@
     { "name": "Stalls and patios", "source": "furniture", "shapes": ["hut_red", "hut_blue"], "kinds": ["books", "stand", "patio_shade", "patio", "table_shade", "cups", "books_way", "container"] },
     { "name": "Playground and games", "source": "furniture", "kinds": ["hoop", "swing", "slide", "climber", "springer", "sandbox", "pingpong", "chess", "chess_way", "play_way", "climb_way"] },
     { "name": "Rideau Centre", "source": "inside", "kinds": [] },
+    { "name": "Trees", "source": "tree", "kinds": [] },
     { "name": "Sites and other furniture", "source": "furniture", "shapes": ["stone_front", "gas_deck", "gas_pumps", "gas_panels", "gas_sign", "gas_front"], "kinds": [] }
   ],
   "shrubs": {
