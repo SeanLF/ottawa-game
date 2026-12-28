@@ -92,6 +92,7 @@ import { busTake, type BusOffer, helmed } from "../transit/take";
 import { runaway } from "../street/runaway";
 import { shelf } from "./shelf.ts";
 import { firstOf } from "./garage.ts";
+import { nearestTo } from "../wheel/roams.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./stands.ts";
 import { lineOf, whoOf } from "./drivers.ts";
 import { damage } from "./damage.ts";
@@ -131,6 +132,9 @@ export type Site = Pick<
   | "house"
 >;
 type Loose = Folk["herd"][number];
+const ASIDE = [3, -3, 5, -5];
+const alongside = ({ x, y, look }: Spot & { look: number }): (Spot & { face: number })[] =>
+  ASIDE.map((k) => ({ x: x - Math.sin(look) * k, y: y + Math.cos(look) * k, face: look }));
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
 interface Left extends Stay {
   says: string;
@@ -858,6 +862,14 @@ export const taking = (
     return true;
   };
   input.on("take", take);
+  shelf.sees = (models) => {
+    const street = site.street();
+    return nearestTo(models, me, [
+      ...(street?.rides ?? []),
+      ...(street?.parked ?? []),
+      ...site.machines().map(({ fleet, x, y }) => ({ model: fleet, x, y })),
+    ]);
+  };
   const parkedOwn = (w: { model: string; paint: string }): Left | undefined =>
     left.find(({ sort: as, thing: one }) => {
       const p = site.street()?.parked.find((q) => q === one),
@@ -865,14 +877,15 @@ export const taking = (
       return as !== "lies" && (p ? p.model === w.model && p.paint === w.paint : m?.fleet === w.model);
     });
   const brings = (out: boolean): void => {
-    const asks = shelf.asks,
-      own = asks === null ? null : (shelf.of(asks) ?? firstOf(asks)),
+    const { asks, lends } = shelf,
+      own = lends ?? (asks === null ? null : (shelf.of(asks) ?? firstOf(asks))),
       street = site.street(),
       pose = site.pose(),
       says = (line: string): void => {
         note({ symbol: "", says: line }, SHOW * 2);
       };
     shelf.asks = null;
+    shelf.lends = null;
     if (!own || !street || law.held() || (workModel(own.model) && !cityOf(world.get().style).works)) return;
     if (!out) {
       says("Go outside first");
@@ -918,10 +931,11 @@ export const taking = (
       kind = ride as Vehicle,
       { long, wide: half } = rows[kind],
       body = motorOf(own.model) ?? { front: long, rear: -long, wide: half * 2 },
-      was = parkedOwn(own),
+      was = lends ? undefined : parkedOwn(own),
+      as: Sort = lends ? "took" : "own",
       small = rows[kind].draw === "none";
     if (!small && !street.ready(own.model)) {
-      shelf.asks = asks;
+      Object.assign(shelf, { asks, lends });
       return;
     }
     const room = ({ x, y, face }: Spot & { face: number }): boolean => {
@@ -937,10 +951,12 @@ export const taking = (
         )
       );
     };
-    const { on, spots } = past() ? { on: true, spots: [] } : street.kerb(me.x, me.y, KERB, body.wide),
+    const { on, spots } = past()
+        ? { on: true, spots: lends ? alongside(me) : [] }
+        : street.kerb(me.x, me.y, KERB, body.wide),
       mount: Mount = { ride: kind, model: own.model, paint: own.paint };
     const here =
-        me.lift < 1 && !pose.ride && (on || !spots.length)
+        !lends && me.lift < 1 && !pose.ride && (on || !spots.length)
           ? [...(spots[0] ? [spots[0].face] : []), ...[0, 0.5, 1, 1.5].map((k) => me.look + k * Math.PI)]
               .map((face) => ({ x: me.x, y: me.y, face }))
               .find(room)
@@ -971,14 +987,14 @@ export const taking = (
         () => {
           lent.his = "goes";
         },
-        "own",
+        as,
       );
-    else if (!parks({ model: own.model, paint: own.paint, x: spot.x, y: spot.y, z, face: spot.face }, "own")) {
+    else if (!parks({ model: own.model, paint: own.paint, x: spot.x, y: spot.y, z, face: spot.face }, as)) {
       says("No room for it here");
       return;
     }
     says(
-      `Your ${name} is at the roadside, ${Math.max(1, Math.round(Math.hypot(spot.x - me.x, spot.y - me.y)))} m away`,
+      `${lends ? "One" : "Your"} ${name} is at the roadside, ${Math.max(1, Math.round(Math.hypot(spot.x - me.x, spot.y - me.y)))} m away`,
     );
   };
   const spotted = (): void => {
@@ -1735,7 +1751,7 @@ export const taking = (
       if (own && workModel(own.model) && !cityOf(world.get().style).works) world.set({ ride: "walk" });
       if (own && world.get().ride !== own.ride) leave();
       last = pose;
-      if (shelf.asks !== null) brings(out);
+      if (shelf.asks !== null || shelf.lends) brings(out);
       if (offered.carried) site.street()?.ready(busTake.coach.id);
       if (helmed.asks && !pose.sits && site.street()?.ready(busTake.coach.id)) {
         const bus = helmed.asks;
