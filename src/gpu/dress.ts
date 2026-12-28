@@ -368,10 +368,11 @@ const makers = (world: World) => {
     },
     sign: () => {
       const cell = varying(three("cell")),
-        ink = (ofObject.picture("names", cell.xy) as unknown as V4).r.mul(step(0.5, cell.z)),
+        face = step(0.5, cell.z),
+        ink = (ofObject.picture("names", cell.xy) as unknown as V4).r.mul(face),
         shown = mix(varying(three("board")), varying(three("ink")), ink),
-        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55 });
-      m.colorNode = shown;
+        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.25 });
+      m.colorNode = vec4(shown, mix(float(1), ink, face));
       m.emissiveNode = shown.mul(ink).mul(world.night);
       return m;
     },
