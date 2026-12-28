@@ -37,7 +37,7 @@ type Blind = ReturnType<typeof blinds>;
 const EXTRA = [
   ["own", 4],
   ["lamp", 4],
-  ["self", 2],
+  ["coachSeed", 2],
 ] as const;
 const crews = new WeakMap<THREE.Scene, Promise<Passengers>>(),
   crew = (scene: THREE.Scene): Promise<Passengers> => {

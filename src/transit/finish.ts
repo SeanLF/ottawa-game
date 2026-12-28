@@ -148,11 +148,19 @@ export const dress = (
       const part = attribute<"vec4">("_part", "vec4"),
         own = attribute<"vec4">("own", "vec4"),
         lamp = varying(attribute<"vec4">("lamp", "vec4")),
-        self = attribute<"vec2">("self", "vec2"),
+        self = attribute<"vec2">("coachSeed", "vec2"),
         ink = varying(attribute<"vec4">("color", "vec4")),
         kind = ink.a,
         at = varyingProperty("vec3", "coachAt"),
-        eye = varyingProperty("vec3", "coachEye"),
+        eye = varying(
+          Fn(() => {
+            const matrix = referenceAttribute("instanceMatrix", "mat4") as unknown as Node<"mat4">,
+              viewer = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz;
+            return mat3(matrix)
+              .transpose()
+              .mul(viewer.sub(matrix.mul(vec4(0, 0, 0, 1)).xyz));
+          })(),
+        ),
         sign = varying(vec4(part.yzw, self.y)),
         seed = varying(self.x),
         glass = tagged(kind, 64),
@@ -191,15 +199,8 @@ export const dress = (
         depth: clip.z.div(clip.w).clamp(0, 1),
         hole: step(toss(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
         shape: () => {
-          const posed = shell(part, own, positionGeometry, normalGeometry),
-            matrix = referenceAttribute("instanceMatrix", "mat4") as unknown as Node<"mat4">,
-            viewer = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz;
+          const posed = shell(part, own, positionGeometry, normalGeometry);
           at.assign(posed.at);
-          eye.assign(
-            mat3(matrix)
-              .transpose()
-              .mul(viewer.sub(matrix.mul(vec4(0, 0, 0, 1)).xyz)),
-          );
           return posed;
         },
       };

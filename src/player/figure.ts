@@ -200,7 +200,7 @@ export const figure = async (
     whole = new THREE.Group();
   skinned.receiveShadow = true;
   skinned.frustumCulled = false;
-  whole.add(skinned);
+  whole.add(skinned, new THREE.Object3D());
   const mien = { mood: uniform(new THREE.Vector4()), mien: uniform(new THREE.Vector4()) },
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
     detail = features(head.fine, mien.mood, mien.mien),

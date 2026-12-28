@@ -411,7 +411,11 @@ export const dresser = (world: World) => {
         key = [m.side, m.shadowSide, m.positionNode?.id ?? 0, seen?.id ?? 0].join(),
         had = casters.get(key);
       if (had) return had;
-      const fresh = new THREE.MeshBasicNodeMaterial({ side: m.side, shadowSide: m.shadowSide });
+      const fresh = new THREE.MeshBasicNodeMaterial({
+        name: `shadow of ${m.name}`,
+        side: m.side,
+        shadowSide: m.shadowSide,
+      });
       fresh.positionNode = m.positionNode;
       if (seen) {
         fresh.colorNode = vec4(0, 0, 0, seen);

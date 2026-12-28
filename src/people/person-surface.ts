@@ -15,7 +15,6 @@ import {
   texture,
   uniformArray,
   uv,
-  varying,
   vec2,
   vec3,
   vec4,
@@ -23,14 +22,12 @@ import {
 import { now } from "../draw/blocks/now.ts";
 import { type Parts, type Placed, Surface } from "../draw/blocks/surface.ts";
 import { lamps } from "../placed/lamps.ts";
-import { ABOARD } from "./clothes.ts";
 import { fitted, flat } from "./cloth.ts";
 import { clothAt, paler } from "./cloth-pattern.ts";
 import { hideOf, quiltAt } from "./cloth-stitch.ts";
 import { agedAt, athleticAt, deadAt, mottle } from "./cloth-effects.ts";
 import type { Features } from "./expression.ts";
 import { face } from "./face.ts";
-import { wears } from "./garments.ts";
 import type { Head } from "./heads.ts";
 
 type V3 = Node<"vec3">;
@@ -84,7 +81,7 @@ const clothPaint = ({
   const at = uv(),
     sample = map.sample(at),
     [garb, ill, swim] = [fit.bits.x, fit.bits.y, fit.bits.z],
-    rest = varying(positionGeometry),
+    rest = fit.position,
     spot = rest.mul(float(1.7).div(skull.y)),
     fate = flat(
       vec3(
@@ -221,12 +218,15 @@ const personParts = ({
     features = head ? face(map, fit.bits, head, detail) : null,
     { sample, printed, torn, wearCloth } = clothPaint({ map, fit, skull, wear, features, beast }),
     faced = surfaceNormal(fit, features, wearCloth),
-    aboard = cabin ? varying(wears(wear.w, ABOARD).select(float(1), float(0))) : float(0),
+    aboard = cabin ? fit.bits.w.div(4).floor() : float(0),
     lit = lighting(printed, faced, aboard, glow),
     alpha = features ? features.alpha(sample.a) : sample.a,
-    keep = flat(fit.hidden.select(float(0), float(1))).mul(
-      features ? features.keep.select(float(1), float(0)) : float(1),
-    );
+    keep = fit.bits.w
+      .div(2)
+      .floor()
+      .mod(2)
+      .oneMinus()
+      .mul(features ? features.keep.select(float(1), float(0)) : float(1));
   return {
     look: "cloth",
     pixel: printed.rgb.mul(aboard.oneMinus()),

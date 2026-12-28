@@ -182,10 +182,40 @@ export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeom
   return out;
 };
 const still = new Map<string, Uint16Array>();
+const shared = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 const share = (to: THREE.BufferGeometry, from: THREE.BufferGeometry): THREE.BufferGeometry => {
-  for (const [name, a] of Object.entries(from.attributes)) to.setAttribute(name, a);
-  return to.setIndex(from.getIndex());
+  let packed = shared.get(from);
+  if (!packed) {
+    packed = new THREE.BufferGeometry().setIndex(from.getIndex());
+    for (const [name, field] of Object.entries(from.attributes)) packed.setAttribute(name, field);
+    const names = ["joints", "shares", "garb", "puff", "kind"].filter((name) => from.hasAttribute(name));
+    const inputs = names.map((name) => from.getAttribute(name));
+    const stride = inputs.reduce((sum, a) => sum + a.itemSize, 0);
+    const count = from.getAttribute("position").count;
+    const data = new THREE.InterleavedBuffer(new Float32Array(count * stride), stride);
+    let offset = 0;
+    for (const [i, source] of inputs.entries()) {
+      const field = new THREE.InterleavedBufferAttribute(data, source.itemSize, offset);
+      for (let j = 0; j < count; j += 1)
+        for (let k = 0; k < source.itemSize; k += 1) field.setComponent(j, k, source.getComponent(j, k));
+      packed.setAttribute(names[i], field);
+      offset += source.itemSize;
+    }
+    shared.set(from, packed);
+  }
+  for (const [name, a] of Object.entries(packed.attributes)) to.setAttribute(name, a);
+  return to.setIndex(packed.getIndex());
 };
+
+const instanceRows = (mesh: THREE.InstancedMesh, names: string[]) => {
+  const stride = 4 * names.length;
+  const rows = new THREE.InstancedInterleavedBuffer(
+    new Float32Array(mesh.instanceMatrix.count * stride),
+    stride,
+  ).setUsage(THREE.DynamicDrawUsage);
+  names.forEach((name, i) => mesh.geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(rows, 4, i * 4)));
+};
+
 const bodies = (
   scene: THREE.Scene,
   grown: Kind[],
@@ -386,11 +416,7 @@ const bodies = (
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g),
         mesh = new THREE.InstancedMesh(own, m, ROOM);
-      for (const name of ["act", "wear", "prior"])
-        own.setAttribute(
-          name,
-          new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage),
-        );
+      instanceRows(mesh, ["act", "wear", "prior"]);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
@@ -432,11 +458,7 @@ const bodies = (
             round1[2],
             rimOf(own(all[k]), all[k].suit ?? look.worn ?? ""),
           );
-          for (const name of ["act", "wear", "prior", "mood", "mien"])
-            geometry.setAttribute(
-              name,
-              new THREE.InstancedBufferAttribute(new Float32Array(rows1.most * 4), 4).setUsage(THREE.DynamicDrawUsage),
-            );
+          instanceRows(mesh, ["act", "wear", "prior", "mood", "mien"]);
           mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           mesh.frustumCulled = false;
           mesh.receiveShadow = true;
@@ -542,9 +564,9 @@ const bodies = (
     extra: number,
   ): void => {
     if (m.count >= m.instanceMatrix.count) return;
-    const now = m.geometry.attributes.act as THREE.BufferAttribute,
-      own = m.geometry.attributes.wear as THREE.BufferAttribute,
-      prior = m.geometry.attributes.prior as THREE.BufferAttribute;
+    const now = m.geometry.attributes.act as THREE.InterleavedBufferAttribute,
+      own = m.geometry.attributes.wear as THREE.InterleavedBufferAttribute,
+      prior = m.geometry.attributes.prior as THREE.InterleavedBufferAttribute;
     m.setMatrixAt(m.count, at4);
     now.setXYZW(m.count, act[0], act[1], act[2], act[3]);
     own.setXYZW(m.count, coat, accent, leather, extra);
@@ -552,9 +574,7 @@ const bodies = (
     m.count += 1;
     m.visible = true;
     sendRows(m.instanceMatrix, m.count);
-    sendRows(now, m.count);
-    sendRows(own, m.count);
-    sendRows(prior, m.count);
+    sendRows(now.data, m.count);
   };
   const set = (
     kind: number,
@@ -613,12 +633,10 @@ const bodies = (
         talking(uni.uT.value, { own: seed, x, y }, act[0] === all[kind].acts.talk?.[0], uttered()),
         mood,
       );
-      const { mood: a, mien: b } = fine.geometry.attributes as Record<string, THREE.BufferAttribute>;
+      const { mood: a, mien: b } = fine.geometry.attributes as Record<string, THREE.InterleavedBufferAttribute>;
       a.setXYZW(fine.count, mood.lids, mood.mouth, mood.jaw, mood.round);
       b.setXYZW(fine.count, mood.brow, mood.aside, mood.up, 0);
       add(fine, at4, act, coat, accent, leather, extra);
-      sendRows(a, fine.count);
-      sendRows(b, fine.count);
     }
     return mesh.count > before && (all[kind].suit || look.worn) ? CUTS[look.cut.value] : undefined;
   };

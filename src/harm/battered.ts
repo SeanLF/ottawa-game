@@ -54,7 +54,9 @@ export const dented = (
       If(all.x.div(bit).floor().mod(2).greaterThan(0.5), () => {
         hurt.z.assign(gear.z.greaterThan(0.5).select(float(-1), p.y.sub(gear.w).max(0).add(1)));
       });
-      If(all.y.div(bit).floor().mod(2).greaterThan(0.5), () => hurt.z.assign(9));
+      If(all.y.div(bit).floor().mod(2).greaterThan(0.5), () => {
+        hurt.z.assign(9);
+      });
     });
     at.addAssign(push);
   });

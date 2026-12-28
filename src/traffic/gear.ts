@@ -55,8 +55,12 @@ export const geared = (rest: Placed, gear: V4, own: V4): Placed => {
       gone = all.div(128).floor().div(127),
       open = all.mod(128).div(127),
       pin = vec3(0, gear.yz);
-    If(code.lessThan(40.5).and(gone.greaterThan(0.99)), () => at.assign(pin)).Else(() => {
-      If(code.lessThan(40.5), () => at.assign(mix(at, vec3(at.x, mix(pin.yz, at.yz, 0.3)), gone)));
+    If(code.lessThan(40.5).and(gone.greaterThan(0.99)), () => {
+      at.assign(pin);
+    }).Else(() => {
+      If(code.lessThan(40.5), () => {
+        at.assign(mix(at, vec3(at.x, mix(pin.yz, at.yz, 0.3)), gone));
+      });
       pose((p) => aboutX(p, gear.w.mul(open)), pin);
     });
   })
@@ -120,7 +124,9 @@ export const geared = (rest: Placed, gear: V4, own: V4): Placed => {
           If(code.greaterThan(6.5), () => pose((p) => aboutX(p, roll), pin));
           pose((p) => aboutHead(p, own.z), pin.sub(vec3(0, Math.cos(axis) * frame.rake, Math.sin(axis) * frame.rake)));
         })
-        .Else(() => at.addAssign(vec3(0, Math.sin(seat), -Math.cos(seat)).mul(raise)));
+        .Else(() => {
+          at.addAssign(vec3(0, Math.sin(seat), -Math.cos(seat)).mul(raise));
+        });
     });
   return { at, up };
 };

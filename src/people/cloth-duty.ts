@@ -39,39 +39,39 @@ const strokeAt = Fn(
   { p: "vec2", a: "vec2", b: "vec2", return: "float" },
 );
 export const letterAt = Fn(
-  ([p, of]: [Node<"vec2">, Node<"int">]) => {
+  ([p, strokes]: [Node<"vec2">, Node<"int">]) => {
     const L = float(0.09),
       R = float(0.55),
       M = float(0.5),
       T = float(0.91);
     const d = float(9.0).toVar();
-    If(of.bitAnd(1).notEqual(0), () => {
+    If(strokes.bitAnd(1).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(L, T), vec2(R, T))));
     });
-    If(of.bitAnd(2).notEqual(0), () => {
+    If(strokes.bitAnd(2).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(L, M), vec2(L, T))));
     });
-    If(of.bitAnd(4).notEqual(0), () => {
+    If(strokes.bitAnd(4).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(R, M), vec2(R, T))));
     });
-    If(of.bitAnd(8).notEqual(0), () => {
+    If(strokes.bitAnd(8).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(L, M), vec2(R, M))));
     });
-    If(of.bitAnd(16).notEqual(0), () => {
+    If(strokes.bitAnd(16).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(L), vec2(L, M))));
     });
-    If(of.bitAnd(32).notEqual(0), () => {
+    If(strokes.bitAnd(32).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(R, L), vec2(R, M))));
     });
-    If(of.bitAnd(64).notEqual(0), () => {
+    If(strokes.bitAnd(64).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(L), vec2(R, L))));
     });
-    If(of.bitAnd(128).notEqual(0), () => {
+    If(strokes.bitAnd(128).notEqual(0), () => {
       d.assign(min(d, strokeAt(p, vec2(0.32, L), vec2(0.32, T))));
     });
     return d;
   },
-  { p: "vec2", of: "int", return: "float" },
+  { p: "vec2", strokes: "int", return: "float" },
 );
 export const wordAt = Fn(
   ([p_immutable, tall, hill, soft_immutable]: [Node<"vec2">, Node<"float">, Node<"bool">, Node<"float">]) => {

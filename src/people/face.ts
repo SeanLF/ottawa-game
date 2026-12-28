@@ -219,7 +219,7 @@ export const face = (map: TextureNode, bits: V4, head: Head, detail?: Features) 
             .exp2(),
         ),
       ),
-    keep: bits.w.greaterThan(0.5).and(clear).and(kind.x.lessThan(0.5)).and(missing).not(),
+    keep: bits.w.mod(2).greaterThan(0.5).and(clear).and(kind.x.lessThan(0.5)).and(missing).not(),
     alpha: (alpha: Node<"float">) => lock.select(smoothstep(rows.hair.soft[0], rows.hair.soft[1], alpha), alpha),
     normal,
     rough,
