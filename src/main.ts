@@ -15,6 +15,7 @@ import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
+import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
 import { note, see, show } from "./core/view.ts";
 import { ease } from "./core/ease.ts";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
@@ -24,7 +25,7 @@ import { growth } from "./city/growth";
 import { turns } from "./city/turns";
 import { sourced } from "./city/sourced";
 import { cover } from "./cover";
-import { cellsWithin, closed, NEAR, type Part, step as unveil } from "./page/curtain";
+import { cellsWithin, closed, NEAR, type Part, readyAt, step as unveil } from "./page/curtain";
 import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
@@ -90,6 +91,7 @@ import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
+import { flightLamp } from "./traffic/flight-lamp.ts";
 import { headlights, lampFault, lampOf, shineOf, type Lamped } from "./traffic/headlights.ts";
 import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
@@ -139,10 +141,12 @@ import {
   watching,
 } from "./detail/settings";
 import { awake as staysOn } from "./detail/awake.ts";
+import { heldSystems } from "./detail/hold.ts";
 import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
+import { nextHour } from "./sky/hours.ts";
 import { clockwork } from "./sky/skies";
 import { rainfall, snowfall } from "./winter/snowfall";
 import { storm } from "./sky/storm.ts";
@@ -180,6 +184,7 @@ import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
 import { spiralAt, spirals } from "./stairs/spirals";
 import { overAt, pierce, rooming } from "./through";
+import { below } from "./through/open";
 import { coaches } from "./transit/sight";
 import type { Through } from "./through/open";
 import { dig, part, passages, roofAt } from "./under";
@@ -187,6 +192,7 @@ import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
 import { marks as onWater } from "./water/marks.ts";
 import { driverOf } from "./taking/drivers.ts";
+import { openWater as openWaterAt } from "./water/open.ts";
 import { pondAt } from "./water/skateway";
 import { events } from "./events";
 import { parade } from "./parade";
@@ -254,45 +260,11 @@ const heaven = gpu.sky(scene),
   day = daylight(heaven, still),
   shadows = shade(renderer, heaven.sun);
 
-const lab: Record<string, unknown> = {},
+const AGAIN = 4000,
+  lab: Record<string, unknown> = {},
   systems = new Map<string, boolean>(),
-  late = <T>(name: string, making: Promise<T>): { now: T | null } => {
-    const it: { now: T | null } = { now: null };
-    systems.set(name, false);
-    making
-      .then((made) => {
-        it.now = made;
-        lab[name] = made;
-      })
-      .catch((e) => {
-        console.warn("no", name, String(e));
-      })
-      .finally(() => systems.set(name, true));
-    return it;
-  };
-const demand = <T>(name: string, make: () => Promise<T>) => {
-  const it = {
-    now: null as T | null,
-    asked: false,
-    ask: (): Promise<void> => {
-      if (it.asked) return Promise.resolve();
-      it.asked = true;
-      return make().then(
-        (made) => {
-          it.now = made;
-          lab[name] = made;
-        },
-        (e: unknown) => {
-          console.warn("no", name, String(e));
-          setTimeout(() => {
-            it.asked = false;
-          }, AGAIN);
-        },
-      );
-    },
-  };
-  return it;
-};
+  late = <T>(name: string, making: Promise<T>): { now: T | null } => lateOf(name, making, lab, systems),
+  demand = <T>(name: string, make: () => Promise<T>) => demandOf(name, make, lab, AGAIN);
 const wait = (ms: number) =>
     new Promise((done) => {
       setTimeout(done, ms);
@@ -305,19 +277,8 @@ const HALLS = { x: 410, y: 505, near: 430 },
   comes = async ({ x, y, near }: typeof HALLS) => {
     while (!gameOf(world.get().game).needs.includes("halls") && Math.hypot(me.x - x, me.y - y) > near) await wait(500);
   };
-const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } => {
-  const it: { now: T | null } = { now: null };
-  opened()
-    .then(make)
-    .then((made) => {
-      it.now = made;
-      lab[name] = made;
-    })
-    .catch((e) => {
-      console.warn("no", name, String(e));
-    });
-  return it;
-};
+const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } =>
+  afterwardsAt(name, make, opened, lab);
 
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
@@ -610,11 +571,12 @@ const painted = late(
     .then(() => murals(scene, blocks, land.height)),
 );
 const ripples = onWater(scene);
-const openWater = (x: number, y: number): number | null => {
-  if (uni.uSeason.value.x >= 0.5) return null;
-  const at = land.wet(x, y);
-  return at !== null && (levelAt(floor, x, y) ?? at) < at + 1 ? at : null;
-};
+const openWater = (x: number, y: number): number | null =>
+  openWaterAt(
+    uni.uSeason.value.x,
+    () => land.wet(x, y),
+    () => levelAt(floor, x, y),
+  );
 const canal = late(
   "canal",
   started().then(() =>
@@ -983,7 +945,7 @@ const site: Stage = {
       covered: () => {
         const { z } = walker.pose(),
           over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)];
-        return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => lid !== null && lid > z + 2);
+        return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => below(lid, z, 2));
       },
       buses: () => coaches(buses.now?.rides ?? []),
     },
@@ -1184,7 +1146,6 @@ world.on((now, old) => {
   uni.uFront.value.set(me.x, me.y, -1, -1);
   if (curtain.phase !== "open") begin();
 });
-const AGAIN = 4000;
 type Extras = { neon: Neon; old: Old };
 const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
   neon: () => import("./neon").then((m) => m.neon(scene, blocks, land.height)),
@@ -1200,33 +1161,6 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const heads = headlights(scene);
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
-const flightLamp = (p: ReturnType<typeof walker.pose>): Lamped | null => {
-  if (p.fly === "balloon") {
-    return {
-      x: p.x,
-      y: p.y,
-      z: p.z,
-      dx: Math.cos(p.face),
-      dy: Math.sin(p.face),
-      front: 0,
-      lamp: "balloon",
-      shine: sky.heat,
-      above: Math.max(0, p.z - p.under(p.x, p.y)),
-    };
-  }
-  const kind = jet.now ? AIRCRAFT[jet.now.kind] : p.fly === "plane" ? AIRCRAFT[2] : null;
-  if (!kind) return null;
-  return {
-    x: p.x,
-    y: p.y,
-    z: p.z,
-    dx: Math.cos(p.face),
-    dy: Math.sin(p.face),
-    front: kind.long,
-    lamp: kind.craft === "rotor" ? "helicopters" : "planes",
-    above: Math.max(0, p.z - p.under(p.x, p.y)),
-  };
-};
 const boatLamps = (): Lamped[] => (canal.now?.lamps() ?? []).map((b) => ({ ...b, lamp: "boats", above: 0 }));
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
@@ -1270,11 +1204,9 @@ const wave = (dt: number, clock: number, now: number): void => {
   if (!me.dream && w.w === 1) w.z = 0;
 };
 
-const HOURS = [0, 3, 5, 6.5, 8, 9.6, 12, 15, 18, 20, 21, 22.5];
 const later = (by: 1 | -1) => {
-  const { hour } = world.get(),
-    at = by > 0 ? HOURS.findIndex((h) => h > hour + 0.01) : HOURS.findLastIndex((h) => h < hour - 0.01);
-  world.set({ hour: HOURS[at < 0 ? (by > 0 ? 0 : HOURS.length - 1) : at] });
+  const { hour } = world.get();
+  world.set({ hour: nextHour(hour, by) });
 };
 input.on("later", () => later(1));
 input.on("earlier", () => later(-1));
@@ -1438,8 +1370,8 @@ let rest = true,
   clock = 0,
   count = 0,
   slow = 0;
-const townAt = (x: number, y: number) =>
-  cellsWithin(x, y, NEAR, CELL).every(([i, j]) => !sourced(i, j) || city.failed(i, j) || doors.ready(i, j) > 0);
+const townAt = (x: number, y: number): boolean =>
+  readyAt(cellsWithin(x, y, NEAR, CELL), sourced, (i, j) => city.failed(i, j), doors.ready);
 const LONG = 500,
   STRAYS = 20;
 const hide = (to: { x: number; y: number }): void => {
@@ -1564,11 +1496,7 @@ if (still)
     }),
   });
 
-const HOLD: ReadonlySet<string> = new Set(
-  lean && !me.dream
-    ? ["beyond", "sights", "stuff", "canal", "rinks", "crowd", "wheels"]
-    : ["beyond", "sights", "stuff", "drawn", "canal", "rinks", "crowd", "wheels"],
-);
+const HOLD: ReadonlySet<string> = new Set(heldSystems(lean, me.dream));
 const needed = (): Part[] => {
   const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j),
     near = cellsWithin(me.x, me.y, NEAR, CELL),
@@ -2446,7 +2374,7 @@ beat.start((now) => {
       screened(!ride && within(beds(x, y), x, y));
       const lamp = ride && lampOf(ride, engined(ride)),
         his =
-          flightLamp(pose) ??
+          flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
           (lamp && ride
             ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp, above: 0 }
             : null);

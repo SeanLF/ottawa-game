@@ -79,3 +79,10 @@ export const cellsWithin = (x: number, y: number, far: number, size: number): [i
     }
   return out.sort((a, b) => a[2] - b[2]).map(([i, j]) => [i, j]);
 };
+
+export const readyAt = (
+  cells: readonly [number, number][],
+  sourced: (i: number, j: number) => boolean,
+  failed: (i: number, j: number) => boolean,
+  ready: (i: number, j: number) => number,
+): boolean => cells.every(([i, j]) => !sourced(i, j) || failed(i, j) || ready(i, j) > 0);

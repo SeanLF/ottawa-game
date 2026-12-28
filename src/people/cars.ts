@@ -2,7 +2,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import type { Root } from "@gltf-transform/core";
 import { Vector3 } from "three";
-import { writer } from "../../tools/models/glb.ts";
+import { type Extra, writer } from "../../tools/models/glb.ts";
 import { holes, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
 import { looksOf, plainer } from "./plainer.ts";
@@ -205,7 +205,7 @@ for (const [id, [file, paints]] of Object.entries(CARS)) {
     up = new Float32Array(shell.up),
     index = new Uint32Array(shell.index),
     attr = looksOf(shell.up, shell.tone),
-    extra = {
+    extra: Extra = {
       COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(shell.tone), true],
       _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(shell.part), false],
     };

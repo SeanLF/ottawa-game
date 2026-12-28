@@ -6,6 +6,7 @@ import {
   type RoundFootprint,
   roundClearance,
   type Span,
+  type Line,
 } from "./solid.ts";
 
 export interface Edges {
@@ -110,6 +111,7 @@ export interface Post extends RoundFootprint {
   what?: string;
   tall?: number;
   span?: Span;
+  line?: Line;
 }
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
 export const postStops = (post: Post, lift: number, feet: number | null, height: number): boolean =>

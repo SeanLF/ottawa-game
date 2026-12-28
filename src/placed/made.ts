@@ -182,7 +182,7 @@ const gable = (
       f.face([q[a], q[b], p[b], p[a]], LARCH, WOOD);
   }
 };
-export const pick = (level: Level, close: number, near: number, far?: number): number =>
+export const pick = <T>(level: Level, close: T, near: T, far?: T): T =>
   level === "close" ? close : level === "near" ? near : far!;
 
 export const made = {

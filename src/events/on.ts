@@ -16,6 +16,31 @@ export interface Event {
   at?: number;
   red?: true;
 }
+type Spot = [number, number];
+type Hangs = { model: string; from: number; to: number; every: number; tilt: number };
+type AtPiece = { model: string; at: Spot; face: number };
+type RowPiece = { model: string; rows: number[]; seats: number; every: number; face: number };
+type CrowdPiece = {
+  crowd: number;
+  between: Spot;
+  half: number;
+  mingles?: boolean;
+  leaves?: number;
+  paved?: boolean;
+  aside?: number;
+  lively?: boolean;
+};
+type BandPiece = { band: Spot };
+type GroupPiece = { group: number; at: Spot; team: number };
+type FlagPiece = { flags: [Spot, Spot]; every: number };
+type Piece = Hangs | AtPiece | RowPiece | CrowdPiece | BandPiece | GroupPiece | FlagPiece;
+export interface EventRow extends Event {
+  grass?: boolean;
+  shirts?: number;
+  free: [number, number, number][];
+  carpets: [number, number, number][];
+  pieces: Piece[];
+}
 export interface Found {
   id: string;
   name: string;

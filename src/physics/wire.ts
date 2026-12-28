@@ -21,4 +21,5 @@ export const HEAD = 8,
   ROW = HEAD + BONES * 12,
   THINGS_AT = PEOPLE * ROW,
   THING_ROW = 10,
+  POST_ROW = 6,
   FLOATS = THINGS_AT + THINGS * THING_ROW;

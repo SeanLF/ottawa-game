@@ -1,15 +1,14 @@
-// @ts-nocheck
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { NodeIO } from "@gltf-transform/core";
+import { NodeIO, type Node as GltfNode, type Root } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { slim, writer } from "./glb.ts";
+import { type Extra, slim, writer } from "./glb.ts";
 const [from, to] = process.argv.slice(2),
   here = createRequire(import.meta.url),
   lib = new URL("../../node_modules/three/examples/jsm/libs/draco/gltf/", import.meta.url).pathname,
-  box = { exports: {} };
+  box: { exports: (() => unknown) | Record<string, unknown> } = { exports: {} };
 new Function("module", "exports", "require", "__dirname", "__filename", readFileSync(`${lib}draco_decoder.js`, "utf8"))(
   box,
   box.exports,
@@ -17,20 +16,22 @@ new Function("module", "exports", "require", "__dirname", "__filename", readFile
   lib,
   "",
 );
+const decoder = box.exports;
+if (typeof decoder !== "function") throw new TypeError("the draco decoder did not load");
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
-  .registerDependencies({ "draco3d.decoder": await box.exports(), "meshopt.encoder": MeshoptEncoder });
+  .registerDependencies({ "draco3d.decoder": await decoder(), "meshopt.encoder": MeshoptEncoder });
 mkdirSync(`${to}/rides`, { recursive: true });
 const write = writer(io);
-const gather = (root) => {
-  const at = [],
-    up = [],
-    uv = [],
-    sort = [],
-    bone = [],
-    share = [],
-    index = [],
-    spots = [],
+const gather = (root: Root) => {
+  const at: number[] = [],
+    up: number[] = [],
+    uv: number[] = [],
+    sort: number[] = [],
+    bone: number[] = [],
+    share: number[] = [],
+    index: number[] = [],
+    spots: [GltfNode, Matrix4][] = [],
     v = new Vector3(),
     m3 = new Matrix4();
   for (const node of root.listNodes()) {
@@ -41,7 +42,9 @@ const gather = (root) => {
       world = new Matrix4().fromArray(node.getWorldMatrix());
     if (skin)
       skin.listJoints().forEach((j, k) => {
-        spots.push([j, new Matrix4().fromArray(skin.getInverseBindMatrices().getElement(k, []))]);
+        const inverse = skin.getInverseBindMatrices();
+        if (!inverse) throw new Error("a skin has no inverse bind matrices");
+        spots.push([j, new Matrix4().fromArray(inverse.getElement(k, []))]);
       });
     else spots.push([node, new Matrix4()]);
     for (const p of mesh.listPrimitives()) {
@@ -53,6 +56,7 @@ const gather = (root) => {
         W = p.getAttribute("WEIGHTS_0"),
         mat = p.getMaterial(),
         I = p.getIndices();
+      if (!P || !mat) throw new Error("a primitive has no positions or material");
       for (let k = 0; k < P.getCount(); k += 1) {
         at.push(...P.getElement(k, []));
         up.push(...(N ? N.getElement(k, []) : [0, 1, 0]));
@@ -89,7 +93,7 @@ const gather = (root) => {
     spots,
   };
 };
-const half = (v) => {
+const half = (v: number): number => {
   const f = new Float32Array([v]),
     x = new Uint32Array(f.buffer)[0],
     s = (x >>> 16) & 0x8000,
@@ -97,7 +101,15 @@ const half = (v) => {
     m = x & 0x7fffff;
   return e <= 0 ? (e < -10 ? s : s | ((m | 0x800000) >> (14 - e))) : e >= 31 ? s | 0x7c00 : s | (e << 10) | (m >> 13);
 };
-const riders = [],
+type Rider = {
+  id: string;
+  bones: number;
+  frames: number;
+  acts: { ride: [number, number, number, number] };
+  tall: number;
+  adult: boolean;
+};
+const riders: Rider[] = [],
   RATE = 24;
 for (const [id, file, adult] of [
   ["ride1", "cyc1", 1],
@@ -108,25 +120,27 @@ for (const [id, file, adult] of [
   ["ride6", "cyc6", 1],
   ["ride7", "cyc8", 1],
   ["ride8", "cyc7", 0],
-]) {
+] as [string, string, number][]) {
   const root = (await io.read(`${from}/${file}.glb`)).getRoot(),
     g = gather(root),
     clip = root.listAnimations()[0],
-    parent = new Map();
+    parent = new Map<GltfNode, GltfNode>();
   for (const n of root.listNodes()) for (const c of n.listChildren()) parent.set(c, n);
-  const tracks = clip.listChannels().map((c) => ({
-      node: c.getTargetNode(),
-      path: c.getTargetPath(),
-      t: c.getSampler().getInput().getArray(),
-      v: c.getSampler().getOutput(),
-    })),
+  const tracks = clip.listChannels().flatMap((c) => {
+      const sampler = c.getSampler(),
+        input = sampler?.getInput(),
+        node = c.getTargetNode(),
+        t = input?.getArray(),
+        v = sampler?.getOutput();
+      return t && v && node ? [{ node, path: c.getTargetPath(), t, v }] : [];
+    }),
     long = Math.max(...tracks.map((t) => t.t[t.t.length - 1])),
     frames = Math.max(2, Math.round(long * RATE)),
     table = new Uint16Array(g.spots.length * 3 * frames * 4),
     low = new Vector3(),
     high = new Vector3(0, 0, 0);
-  const sample = (time) => {
-    const own = new Map(
+  const sample = (time: number): Matrix4[] => {
+    const own = new Map<GltfNode, { t: Vector3; r: Quaternion; s: Vector3 }>(
       root.listNodes().map((n) => [
         n,
         {
@@ -143,14 +157,18 @@ for (const [id, file, adult] of [
         b = v.getElement(Math.min(k + 1, t.length - 1), []),
         f = Math.max(0, Math.min(1, (time - t[k]) / (t[Math.min(k + 1, t.length - 1)] - t[k] || 1))),
         o = own.get(node);
+      if (!o) throw new Error("a track names an unknown node");
       if (path === "rotation") o.r.fromArray(a).slerp(new Quaternion(...b), f);
       else if (path === "translation") o.t.fromArray(a).lerp(new Vector3(...b), f);
       else if (path === "scale") o.s.fromArray(a).lerp(new Vector3(...b), f);
     }
-    const done = new Map(),
-      world = (n) => {
-        if (done.has(n)) return done.get(n);
-        const { t, r, s } = own.get(n),
+    const done = new Map<GltfNode, Matrix4>(),
+      world = (n: GltfNode): Matrix4 => {
+        const known = done.get(n);
+        if (known) return known;
+        const spot = own.get(n);
+        if (!spot) throw new Error("a joint names an unknown node");
+        const { t, r, s } = spot,
           m = new Matrix4().compose(t, r, s),
           up = parent.get(n);
         if (up) m.premultiply(world(up));
@@ -188,7 +206,7 @@ for (const [id, file, adult] of [
     }
     attr.set([g.up[k * 3], g.up[k * 3 + 1], g.up[k * 3 + 2], uv[k * 2] * 8, uv[k * 2 + 1] * 8], k * 5);
   }
-  const extra = {
+  const extra: Extra = {
       TEXCOORD_0: ["VEC2", 2, Float32Array, uv, false],
       JOINTS_0: ["VEC4", 4, Uint8Array, four, false],
       WEIGHTS_0: ["VEC4", 4, Float32Array, w4, false],

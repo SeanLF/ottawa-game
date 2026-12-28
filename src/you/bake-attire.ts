@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
 import type { Primitive } from "@gltf-transform/core";
-import { writer } from "../../tools/models/glb.ts";
+import { type Extra, writer } from "../../tools/models/glb.ts";
 import { bleed } from "../green/pixels.ts";
 import attire from "../people/attire.json" with { type: "json" };
 import { lighter } from "../people/coats.ts";
@@ -81,7 +81,7 @@ const coat = async (id: string) => {
 };
 const saved = async (name: string, m: Joined): Promise<void> => {
   const garb = Int8Array.from(m.garb),
-    extra = {
+    extra: Extra = {
       TEXCOORD_0: ["VEC2", 2, Float32Array, m.uv, false],
       JOINTS_0: ["VEC4", 4, Uint8Array, m.joints, false],
       WEIGHTS_0: ["VEC4", 4, Float32Array, m.shares, false],
