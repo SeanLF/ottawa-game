@@ -1,7 +1,7 @@
 {
   "eyes": 1.02, "behind": 0.5, "head": 1.25, "stands": 1.85, "pace": 1.6, "down": 0.2, "up": 0.26,
   "slide": { "from": 6.5, "most": 9.5, "lasts": 0.7, "ends": 2, "sinks": 0.28, "stops": 0.4 },
-  "seen": 0.5, "hand": 0.5, "body": 0.58, "hit": 0.8,
+  "leaves": 0.2, "seen": 0.5, "hand": 0.5, "body": 0.58, "hit": 0.8,
   "loud": { "fast": 8, "down": 0.25, "slides": 0.7, "steps": 0.35 },
   "flat": { "after": 0.35, "eyes": 0.35, "pace": 0.8, "down": 0.45, "up": 0.4, "steepest": 0.6, "seen": 0.3, "hand": 0.3, "body": 0.2, "hit": 0.5, "loud": 0.1 }
 }

@@ -596,6 +596,7 @@ export const wanted = (
                 hint({
                   leaves: law.leaves,
                   inside: circled,
+                  leafy: crouched().leafy,
                   changed: changed(search, looks) > 0,
                   hidden: hidden && t - law.since > rules.tells,
                   fresh: t - rose < FRESH,

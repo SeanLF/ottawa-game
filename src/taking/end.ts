@@ -143,12 +143,14 @@ export const hint = ({
   hidden,
   fresh,
   inside = false,
+  leafy = false,
   changed = false,
 }: {
   leaves: number;
   hidden: boolean;
   fresh: boolean;
   inside?: boolean;
+  leafy?: boolean;
   changed?: boolean;
 }): string =>
   !leaves
@@ -156,9 +158,11 @@ export const hint = ({
     : hidden
       ? changed
         ? "They look for somebody else"
-        : inside
-          ? "Hide, or leave the red circle"
-          : "Stay hidden"
+        : leafy
+          ? "Hidden in the bushes. Stay down"
+          : inside
+            ? "Hide, or leave the red circle"
+            : "Stay hidden"
       : fresh
         ? "Get out of their sight"
         : "";

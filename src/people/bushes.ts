@@ -20,6 +20,9 @@ export const sorted = (all: Iterable<Bulk>): Map<string, Bulk[]> => {
   }
   return cells;
 };
+const COVER = 0.45;
+export const within = (all: readonly Bulk[], x: number, y: number): boolean =>
+  all.some((b) => Math.hypot(b.x - x, b.y - y) < b.r + COVER);
 export const bushes = (bedAt: (x: number, y: number) => Bed | null | undefined, dream: () => boolean) => {
   const known = new WeakMap<object, { dream: boolean; cells: Map<string, Bulk[]> }>();
   return (x: number, y: number): readonly Bulk[] => {

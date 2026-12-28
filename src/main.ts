@@ -47,7 +47,7 @@ import { wheel } from "./wheel";
 import { dry } from "./people/afoot";
 import { stands as levelAt } from "./people/level";
 import { during, shutAt } from "./road/shut";
-import { bushes } from "./people/bushes";
+import { bushes, within } from "./people/bushes";
 import { furniture } from "./furniture";
 import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
@@ -64,7 +64,7 @@ import { placed as standing } from "./placed";
 import { fineTrees, forest, sprout } from "./green/plants";
 import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
-import { crouched } from "./player/crouch.ts";
+import { crouched, screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { smear } from "./player/smear";
@@ -2404,6 +2404,7 @@ beat.start((now) => {
       layered("neon", now);
       lamps(now);
       const { ride, x, y, z, face } = walker.pose();
+      screened(!ride && within(beds(x, y), x, y));
       heads.step(
         uni.uNight.value,
         me,

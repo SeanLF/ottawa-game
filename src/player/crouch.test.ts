@@ -10,6 +10,7 @@ import {
   lying,
   next,
   rises,
+  screened,
   settles,
   slid,
   slopes,
@@ -160,4 +161,16 @@ test("his eyes never jump on the way down or up", () => {
   }
   assert.ok(most < 0.1, most.toFixed(3));
   assert.equal(was, 0);
+});
+test("a bush hides him only while he is down in it", () => {
+  settles(down, 0, 1);
+  const open = crouched().seen;
+  screened(true);
+  settles(UPRIGHT, 0, 1);
+  assert.equal(crouched().seen, 1);
+  settles(down, 0, 1);
+  assert.ok(crouched().seen < open * 0.25 && crouched().leafy);
+  screened(false);
+  settles(down, 0, 1);
+  assert.equal(crouched().seen, open);
 });

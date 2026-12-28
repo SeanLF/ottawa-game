@@ -12,6 +12,7 @@ export const crouch = z
     pace: size,
     down: size,
     up: size,
+    leaves: part,
     slide: z.strictObject({ from: size, most: size, lasts: size, ends: size, sinks: size, stops: part }),
     seen: part,
     hand: part,
@@ -140,6 +141,7 @@ export interface Hidden {
   hand: number;
   high: number;
   hit: number;
+  leafy: boolean;
 }
 const now: Hidden = {
   down: false,
@@ -152,6 +154,11 @@ const now: Hidden = {
   hand: 1,
   high: 1,
   hit: 1,
+  leafy: false,
+};
+let leaves = false;
+export const screened = (within: boolean): void => {
+  leaves = within;
 };
 export const settles = (c: Crouch, speed: number, dt: number): void => {
   const much = eased(c.much),
@@ -165,7 +172,8 @@ export const settles = (c: Crouch, speed: number, dt: number): void => {
     lies,
     slides: now.slides + ((c.slide ? 1 : 0) - now.slides) * (1 - Math.exp(-(c.slide ? 16 : 7) * dt)),
     loud: loudness(c, speed),
-    seen: less(crouch.seen, flat.seen),
+    seen: less(crouch.seen, flat.seen) * (leaves ? 1 - (1 - crouch.leaves) * Math.max(much, lies) : 1),
+    leafy: leaves && Math.max(much, lies) > 0.5,
     hand: less(crouch.hand, flat.hand),
     high: less(crouch.body, flat.body),
     hit: less(crouch.hit, flat.hit),
