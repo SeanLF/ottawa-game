@@ -1,7 +1,18 @@
 import * as THREE from "three";
+import { type Node, MeshBasicNodeMaterial } from "three/webgpu";
+import {
+  float,
+  normalViewGeometry,
+  positionGeometry,
+  positionViewDirection,
+  smoothstep,
+  varying,
+  vec3,
+} from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { aside } from "./chase.ts";
 import { me, uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
 import { solid } from "../fly/parts";
 import type { View } from "../games";
 import type { Body, Part } from "../games/zombies/gun.ts";
@@ -98,8 +109,88 @@ const blades = (): THREE.BufferGeometry =>
       ),
     ),
   );
-export const glow = (fragment: string): THREE.ShaderMaterial =>
-  new THREE.ShaderMaterial({
+type Val = Node<"float"> | Node<"vec2"> | Node<"vec3">;
+const callOn = (a: Val, name: string, ...args: Val[]): Val => {
+  const fn = (a as unknown as Record<string, (...xs: Val[]) => Val>)[name];
+  if (!fn) throw new Error(`no ${name} in glow`);
+  return fn.apply(a, args);
+};
+const applyFn = (name: string, args: Val[]): Val => {
+  const [a, b, c] = args;
+  if (name === "smoothstep") return smoothstep(a as Node<"float">, b as Node<"float">, c as Node<"float">) as Val;
+  if (name === "pow" || name === "max" || name === "min" || name === "clamp")
+    return callOn(a, name, b, ...(c ? [c] : []));
+  if (["length", "abs", "sqrt", "sin", "cos", "exp", "floor", "fract"].includes(name)) return callOn(a, name);
+  throw new Error(`no ${name} in glow`);
+};
+const parseGlow = (src: string, p: Val, faces: Val): Val => {
+  const tokens = src.match(/[a-zA-Z_][a-zA-Z_0-9]*|\d+\.\d+|\d+|\.\d+|[-+*/(),.]/g) ?? [];
+  let i = 0;
+  const peek = (): string => tokens[i] ?? "",
+    take = (): string => tokens[i++],
+    opts: Record<string, Val> = { p, faces };
+  const primary = (): Val => {
+    const t = take();
+    if (t === "(") {
+      const v = sum();
+      if (take() !== ")") throw new Error("open glow bracket");
+      return v;
+    }
+    if (/^[\d.]/.test(t)) return float(Number(t)) as Val;
+    if (opts[t]) return opts[t];
+    if (/^[a-zA-Z_]/.test(t)) {
+      if (take() !== "(") throw new Error(`glow wants ${t}()`);
+      const args: Val[] = [];
+      if (peek() !== ")") {
+        args.push(sum());
+        while (peek() === ",") {
+          take();
+          args.push(sum());
+        }
+      }
+      if (take() !== ")") throw new Error("close glow call");
+      return applyFn(t, args);
+    }
+    throw new Error(`glow token ${t}`);
+  };
+  const item = (): Val => {
+    let v = primary();
+    while (peek() === ".") {
+      take();
+      const prop = take();
+      v = (v as unknown as Record<string, Val>)[prop];
+    }
+    return v;
+  };
+  const unary = (): Val => {
+    if (peek() === "-") {
+      take();
+      return callOn(float(0), "sub", unary());
+    }
+    return item();
+  };
+  const product = (): Val => {
+    let v = unary();
+    while (peek() === "*" || peek() === "/") {
+      const op = take();
+      v = callOn(v, op === "*" ? "mul" : "div", unary());
+    }
+    return v;
+  };
+  const sum = (): Val => {
+    let v = product();
+    while (peek() === "+" || peek() === "-") {
+      const op = take();
+      v = callOn(v, op === "+" ? "add" : "sub", product());
+    }
+    return v;
+  };
+  const out = sum();
+  if (i < tokens.length) throw new Error(`glow left over ${tokens[i]}`);
+  return out;
+};
+export const glow = (fragment: string): MeshBasicNodeMaterial => {
+  const material = new MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -107,11 +198,14 @@ export const glow = (fragment: string): THREE.ShaderMaterial =>
     polygonOffset: true,
     polygonOffsetFactor: -6,
     polygonOffsetUnits: -12,
-    uniforms: { uNight: uni.uNight },
-    vertexShader:
-      "varying vec3 p; varying float faces; void main() { p = position; vec4 v = modelViewMatrix * vec4(position, 1.0); faces = abs(dot(normalize(normalMatrix * normal), normalize(v.xyz))); gl_Position = projectionMatrix * v; }",
-    fragmentShader: `uniform float uNight; varying vec3 p; varying float faces; void main() { float a = ${fragment}; gl_FragColor = vec4(vec3(0.86, 0.93, 1.0) * a * uNight, 1.0); }`,
   });
+  material.fog = false;
+  const p = varying(positionGeometry) as unknown as Val,
+    faces = normalViewGeometry.normalize().dot(positionViewDirection).abs() as unknown as Node<"float">,
+    a = parseGlow(fragment, p, faces) as unknown as Node<"float">;
+  material.colorNode = vec3(0.86, 0.93, 1).mul(a).mul(now.night) as unknown as Node<"vec3">;
+  return material;
+};
 interface Unit {
   whole: THREE.Group;
   body: THREE.Group;
