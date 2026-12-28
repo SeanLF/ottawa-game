@@ -11,6 +11,7 @@ export interface Engine {
   lock: number;
   quick: number;
   loose: number;
+  slick?: number;
 }
 const G = 9.81,
   ROLLS = 1.1,
@@ -25,6 +26,7 @@ const G = 9.81,
   CRAWL = 0.4,
   STUNNED = 0.55;
 const SLIDE = { from: 0.16, gas: 0.4, speed: 6, side: 0.12, hold: 2.7, turns: 2.3 },
+  SLICK = { from: 0.35, speed: 9, side: 0.6 },
   ANGLE = 0.85;
 const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt),
   within = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
@@ -50,8 +52,10 @@ export const drive = (e: Engine, m: Motion, w: Wish, { slope }: Lie, dt: number)
   else if (gas > 0) v = Math.min(0, v + e.brake * gas * dt);
   if (stop > 0 && v > 0.1) v = Math.max(0, v - stop * e.brake * dt);
   else if (backs) v = Math.max(-e.back * stop, v - stop * Math.min(e.launch, e.power / Math.max(fast, 1)) * dt);
-  const slides =
+  const skids = (e.slick ?? 0) > SLICK.from && fast > SLICK.speed && Math.abs(w.side) > SLICK.side,
+    slides =
       (hand && fast > 3) ||
+      skids ||
       (m.drift > SLIDE.from && gas > SLIDE.gas && fast > SLIDE.speed && Math.abs(w.side) > SLIDE.side),
     held0 = hand ? e.loose : slides ? e.loose * SLIDE.hold : 1;
   if (hand) v -= Math.sign(v) * Math.min(Math.abs(v), e.grip * (gas > SLIDE.gas ? 0.22 : 0.45) * dt);

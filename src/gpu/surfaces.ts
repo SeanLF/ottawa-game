@@ -21,8 +21,8 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
     row = rowOf(look),
     base = pixel ?? (tone ? (varying(tone) as V3) : vec3(1)),
     fresh = (): THREE.MeshStandardNodeMaterial => {
-      if (row.scan) return stoneSkin(world, row.scan, base, row.rough) as THREE.MeshStandardNodeMaterial;
-      if (row.worn) return painted(world, base, row.rough);
+      if (row.scan) return stoneSkin(world, row.scan, base, row.rough, "thing") as THREE.MeshStandardNodeMaterial;
+      if (row.worn) return painted(world, base, row.rough, "thing");
       if (row.metal) return metal(world, base, row.rough, row.metal);
       const Coated = look === "coachwork" ? Paint : Glazing;
       const m = row.coat ? new Coated({ clearcoat: row.coat, clearcoatRoughness: 0.06 }) : new Stuff();

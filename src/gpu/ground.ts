@@ -18,7 +18,7 @@ import {
 import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
-import { cleared } from "../winter/cleared.ts";
+import lies from "./lies.json" with { type: "json" };
 import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
 import * as shapes from "./shapes";
@@ -137,19 +137,22 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     colour = mix(worn.colour, whole, grown) as unknown as V3,
     rough = mix(worn.rough, 0.1, grown) as unknown as F;
   m.name = "ground";
-  const share = mix(mix(1.15, 0.6, stone), 0.42, road.mul(old.oneMinus().mul(0.8).add(0.2))) as unknown as F,
-    { bare, fresh } = cleared(),
+  const share = mix(
+      mix(lies.lawn.snow, lies.walk.snow, stone),
+      lies.road.snow,
+      road.mul(old.oneMinus().mul(0.8).add(0.2)),
+    ) as unknown as F,
     top = lying(world, {
-      share: share.mul(bare.oneMinus()) as unknown as F,
+      as: "road",
+      share,
       colour: colour.mul(mix(0.6, 1, form.r)),
       rough: form.g.add(rough).clamp(0.3, 1),
       high: mix(form.b, texture(tar.s, xz.div(3)).b, road) as unknown as F,
       open: true,
       normal: normalMap(texture(tar.n, xz.div(3)), vec2(grown.oneMinus().mul(0.8).add(0.2))) as unknown as V3,
-    }),
-    wet = fresh.mul(world.snow ?? 0);
-  m.colorNode = top.colour.mul(mix(1, 0.55, wet));
-  m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
+    });
+  m.colorNode = top.colour;
+  m.roughnessNode = top.rough;
   m.normalNode = rock ? top.normal.add(rock.lean.mul(rock.share)).normalize() : top.normal;
   return m;
 };

@@ -29,8 +29,7 @@ import type { Skin } from "../nordic/soup.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { slabbed } from "./slabs.ts";
-import { cleared } from "../winter/cleared.ts";
-import { lying, type World } from "./weather.ts";
+import { type Lies, lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { pitched } from "./pitch.ts";
 import { knownOf } from "./known.ts";
@@ -112,7 +111,8 @@ export const scans = { on: true };
 const coat = (
   world: World,
   { set, wide, high = wide, from, bump = 1, hue = 0.55, dirt = 1, gloss = 0 }: Coat,
-  base: V3 = own(),
+  base: V3,
+  as: Lies,
 ): Stuff => {
   if (!scans.on) {
     const bare = new Stuff({ side: THREE.DoubleSide, roughness: 0.85 });
@@ -128,7 +128,7 @@ const coat = (
     { colour, rough } = weathered(world, calm(base).mul(calm(cloth, hue)), dirt);
   m.name = `scan ${set}`;
   const top = lying(world, {
-    share: 1.05,
+    as,
     colour: colour.mul(mix(0.55, 1, form.r)),
     rough: form.g.add(rough).sub(gloss).clamp(0.2, 1),
     high: form.b,
@@ -142,14 +142,14 @@ const coat = (
   return m;
 };
 
-export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => {
+export const painted = (world: World, base: V3 = own(), rough = 0.42, as: Lies): Stuff => {
   const m = new Stuff({ side: THREE.DoubleSide }),
     fine = around(world.noise, 1.1).a,
     chips = smoothstep(0.72, 0.76, around(world.noise, 0.24).g),
     { colour, rough: more } = weathered(world, calm(base), 0.55);
   m.name = "paint";
   const top = lying(world, {
-    share: 1.05,
+    as,
     colour: mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
     rough: float(rough).add(fine.sub(0.5).mul(0.16)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
     normal: bumpMap(fine, float(0.003)) as unknown as V3,
@@ -223,7 +223,7 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
   return m;
 };
 const glow = (world: World): Stuff => {
-  const m = painted(world),
+  const m = painted(world, own(), 0.42, "thing"),
     warm = vec3(1, 0.72, 0.42);
   m.emissiveNode = calm(own()).mul(warm).mul(world.night.mul(1.2).add(0.12));
   return m;
@@ -244,11 +244,11 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       FINISHES.map((finish, k) => [finish, step(seen.finish.sub(k).abs(), 0.5) as unknown as F]),
     ),
     sources: Record<Finish, Stuff> = {
-      paint: painted(world, tone, 0.72),
+      paint: painted(world, tone, 0.72, "thing"),
       metal: metal(world, tone),
-      boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone),
-      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone),
-      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone)),
+      boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone, "thing"),
+      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone, "thing"),
+      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone), "thing"),
     };
   const pick = <T extends V3 | F>(get: (m: Stuff) => T | undefined, or: T): T => {
     let out: T | null = null;
@@ -295,14 +295,14 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   const [brick, ashlar, rubble, render, boards, slate] = [
-    coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1, hue: 0.3 }, fired(own())),
-    coat(world, { set: "ashlar", wide: 2.05, from: [2.5, 2.5], bump: 1.2 }),
-    coat(world, { set: "rubble", wide: 2.5, from: [1.9, 1.9], bump: 1.2 }),
-    coat(world, { set: "render", wide: 2, bump: 0.8, dirt: 1.15 }),
-    coat(world, { set: "boards", wide: 1.57, from: [1.15, 1.15], bump: 0.9, gloss: 0.15 }),
-    coat(world, { set: "slate", wide: 3, from: [1.5, 1.6], bump: 1, dirt: 0.8, gloss: 0.12 }),
+    coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1, hue: 0.3 }, fired(own()), "thing"),
+    coat(world, { set: "ashlar", wide: 2.05, from: [2.5, 2.5], bump: 1.2 }, own(), "thing"),
+    coat(world, { set: "rubble", wide: 2.5, from: [1.9, 1.9], bump: 1.2 }, own(), "thing"),
+    coat(world, { set: "render", wide: 2, bump: 0.8, dirt: 1.15 }, own(), "thing"),
+    coat(world, { set: "boards", wide: 1.57, from: [1.15, 1.15], bump: 0.9, gloss: 0.15 }, own(), "thing"),
+    coat(world, { set: "slate", wide: 3, from: [1.5, 1.6], bump: 1, dirt: 0.8, gloss: 0.12 }, own(), "thing"),
   ];
-  const seam = painted(world, own(), 0.5);
+  const seam = painted(world, own(), 0.5, "thing");
   seam.normalNode = normalMap(texture(fetched("/nordic/seam-n.webp", {}), uv()), vec2(0.9));
   seam.metalnessNode = float(0.25);
   return {
@@ -313,7 +313,7 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
     boards,
     slate,
     seam,
-    paint: painted(world),
+    paint: painted(world, own(), 0.42, "thing"),
     glass: glass(world, false, false),
     lit: glass(world, true, false),
     shop: glass(world, false, true),
@@ -394,18 +394,16 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
   }
   const { colour, rough } = trodden(world, stone, form.b);
   const walk = pattern === "slab" || pattern === "stone",
-    { bare, fresh } = walk ? cleared() : { bare: float(0), fresh: float(0) },
     top = lying(world, {
-      share: float(walk ? 0.6 : 0.68).mul(bare.oneMinus()) as unknown as F,
+      as: walk ? "walk" : "square",
       colour: colour.mul(mix(0.5, 1, form.r)),
       rough: form.g.add(rough).clamp(0.28, 1),
       high: form.b,
       open: true,
       normal: way as unknown as V3,
-    }),
-    wet = fresh.mul(world.snow ?? 0);
-  m.colorNode = top.colour.mul(mix(1, 0.55, wet));
-  m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
+    });
+  m.colorNode = top.colour;
+  m.roughnessNode = top.rough;
   m.normalNode = top.normal;
   m.aoNode = form.r;
   Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -426,7 +424,7 @@ export const thingSkin = (world: World): Stuff => {
     plain = varying(dye.rgb.pow(2.2)),
     tint = varying(tone.rgb),
     painting = is(CODES.wood).or(is(CODES.dyed)).or(is(CODES.cloth));
-  const m = painted(world, painting.select(plain.mul(tint), plain) as unknown as V3, 0.5);
+  const m = painted(world, painting.select(plain.mul(tint), plain) as unknown as V3, 0.5, "thing");
   m.name = "things";
   m.opacityNode = is(CODES.snow).select(float(0), float(1)) as unknown as F;
   m.alphaTest = 0.5;
@@ -445,7 +443,7 @@ export const thingSkin = (world: World): Stuff => {
 };
 
 export const stallSkin = (world: World): Stuff => {
-  const m = painted(world, attribute<"vec4">("color", "vec4").rgb, 0.7);
+  const m = painted(world, attribute<"vec4">("color", "vec4").rgb, 0.7, "thing");
   m.name = "stalls";
   return m;
 };
@@ -456,26 +454,26 @@ const quarried = (c: V3): V3 => {
   return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum)) as unknown as V3;
 };
 const sheeted = (world: World, key: string, base: V3): Stuff => {
-  const m = painted(world, base, 0.62),
+  const m = painted(world, base, 0.62, "thing"),
     { colour, roof } = pitched(m.colorNode as unknown as V3, /copper|tin|seam|corrugated/.test(key));
   m.name = "sheet metal";
   m.colorNode = mix((m.colorNode as unknown as V3).mul(0.8), colour, roof);
   return m;
 };
 const made = new Map<string, THREE.NodeMaterial>();
-export const stoneSkin = (world: World, key: string, base: V3, rough: number): THREE.NodeMaterial => {
+export const stoneSkin = (world: World, key: string, base: V3, rough: number, as: Lies): THREE.NodeMaterial => {
   const row = knownOf(key);
-  if (row?.as === "coat") return coat(world, row, row.quarried ? quarried(base) : base);
+  if (row?.as === "coat") return coat(world, row, row.quarried ? quarried(base) : base, as);
   if (row?.as === "sheet") return sheeted(world, key, base);
   if (row?.as === "metal") return metal(world, base, row.rough, row.share);
-  return painted(world, base, row?.rough ?? rough);
+  return painted(world, base, row?.rough ?? rough, as);
 };
 export const paneSkin = (world: World, open = false): THREE.NodeMaterial => glass(world, false, open);
 export const pieceSkin = (world: World, key: string, colour: number, rough: number): THREE.NodeMaterial => {
   const old = made.get(key);
   if (old) return old;
   const { r, g, b } = new THREE.Color(colour),
-    fresh = /glass|pane/i.test(key) ? paneSkin(world) : stoneSkin(world, key, own().mul(vec3(r, g, b)), rough);
+    fresh = /glass|pane/i.test(key) ? paneSkin(world) : stoneSkin(world, key, own().mul(vec3(r, g, b)), rough, "thing");
   made.set(key, fresh);
   return fresh;
 };

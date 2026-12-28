@@ -14,7 +14,6 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { cleared } from "../winter/cleared.ts";
 import { Stuff } from "./light.ts";
 import { scan } from "./sets.ts";
 import { lying, type World } from "./weather.ts";
@@ -65,9 +64,8 @@ export const laneSkin = (world: World): Stuff => {
     ruled = mix(mix(ground, vec3(0.62, 0.4, 0.06), dash), vec3(0.66), max(sign, blocks, edge)),
     laid = mix(ruled, vec3(0.42, 0.41, 0.385), kerb),
     earth = mix(laid, vec3(0.215, 0.176, 0.13), oldHere()),
-    { bare, fresh } = cleared(),
     top = lying(world, {
-      share: float(0.42).mul(bare.oneMinus()) as unknown as F,
+      as: "lane",
       colour: earth as unknown as V3,
       rough: float(0.85) as unknown as F,
       high: texture(tar.s, at).b as unknown as F,
@@ -76,7 +74,7 @@ export const laneSkin = (world: World): Stuff => {
     }),
     m = new Stuff();
   m.name = "lane";
-  m.colorNode = top.colour.mul(mix(1, 0.55, fresh.mul(world.snow ?? 0)));
+  m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.normalNode = top.normal;
   return m;

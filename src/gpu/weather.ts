@@ -2,6 +2,8 @@ import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { bumpMap, float, mix, normalWorldGeometry, positionWorld, sin, smoothstep, step, vec2, vec3 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
+import { cleared } from "../winter/cleared.ts";
+import lies from "./lies.json" with { type: "json" };
 import { spots } from "./sets.ts";
 
 type F = Node<"float">;
@@ -22,10 +24,12 @@ interface Seen {
   normal: V3;
 }
 interface Under extends Seen {
-  share?: F | number;
+  as: Lies;
+  share?: F;
   high?: F;
   open?: boolean;
 }
+export type Lies = keyof typeof lies;
 const WHITE = vec3(0.8, 0.835, 0.88),
   NONE = float(0) as unknown as F,
   RING = 0.42;
@@ -108,8 +112,21 @@ const frozen = ({ noise, ice, snow }: World, on: Seen, up: F): Seen => {
     normal: mix(on.normal, glass, lies.mul(flat).mul(0.8)).normalize() as unknown as V3,
   };
 };
-export const lying = (world: World, on: Under): Seen => {
+const covered = (world: World, on: Under, share: F): Seen => {
   const up = normalWorldGeometry.y as unknown as F,
     wet = rained(world, on, world.snow ?? NONE, up);
-  return frozen(world, snowed(world, on.share ?? 1, on.high ?? (float(0.5) as unknown as F), wet, up), up);
+  return frozen(world, snowed(world, share, on.high ?? (float(0.5) as unknown as F), wet, up), up);
+};
+export const lying = (world: World, on: Under): Seen => {
+  const { snow, swept } = lies[on.as],
+    { bare, fresh } = swept ? cleared() : { bare: NONE, fresh: NONE },
+    share = (on.share ?? float(snow)).mul(bare.oneMinus()) as unknown as F,
+    top = covered(world, on, share);
+  if (!swept) return top;
+  const slush = fresh.mul(world.snow ?? 0);
+  return {
+    colour: top.colour.mul(mix(1, 0.55, slush)),
+    rough: mix(top.rough, 0.3, slush.mul(0.7)) as unknown as F,
+    normal: top.normal,
+  };
 };

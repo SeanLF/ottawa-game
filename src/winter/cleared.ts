@@ -50,7 +50,7 @@ export const cleared = (): { bare: F; fresh: F } => {
       .oneMinus()
       .mul(step(3.6, said.r))
       .mul(worn)
-      .mul(0.85);
+      .mul(0.6);
   return {
     bare: heated.max(wheels).mul(within).max(fresh) as unknown as F,
     fresh: float(fresh) as unknown as F,

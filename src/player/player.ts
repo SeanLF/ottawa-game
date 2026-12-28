@@ -1380,6 +1380,7 @@ export const player = ({
       wet: uni.uWet.value,
       ice: onIce(me.x, me.y),
       glaze: uni.uIce.value,
+      speed: Math.hypot(m.vx, m.vy),
     });
     roll(row.engine ? { ...row, engine: onto(row.engine, hold) } : row, m, wish, { slope, most }, dt);
     spun(m, twist, dt);

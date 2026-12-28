@@ -3,5 +3,6 @@
   "wet": 0.75,
   "snow": 0.42,
   "ice": 0.18,
-  "steers": 0.7
+  "steers": 0.7,
+  "floats": { "from": 21, "full": 33, "hold": 0.2 }
 }

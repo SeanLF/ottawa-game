@@ -26,3 +26,23 @@ test("a car needs more road to stop in the wet, more in snow and the most on ice
 test("on a dry road the engine stays as it is", () => assert.equal(onto(engine, gripOn(DRY)), engine));
 test("freezing rain makes every road as slippery as ice", () =>
   assert.equal(gripOn({ ...DRY, wet: 1, glaze: 1 }), gripOn({ ...DRY, ice: true })));
+const swings = (on: Surface, speed: number): number => {
+  const m = { ...parked(), vx: speed },
+    e = onto(engine, gripOn({ ...on, speed })),
+    turns = { ahead: 0, side: 1, hurry: false, look: 0, go: 0.3, brake: 0 };
+  let most = 0;
+  for (let k = 0; k < 90; k += 1) {
+    drive(e, m, turns, { slope: 0, most: 0 }, 1 / 60);
+    most = Math.max(most, m.drift);
+  }
+  return most;
+};
+test("a sudden turn at speed swings the tail out on snow, not on a dry road and not at walking pace", () => {
+  const [dry, slow, snow] = [swings(DRY, 16), swings({ ...DRY, snow: 1 }, 5), swings({ ...DRY, snow: 1 }, 16)];
+  assert.ok(snow > 0.16 && snow > dry * 1.5 && snow > slow * 1.5, `${dry} ${slow} ${snow}`);
+});
+test("on a wet road the tyres float only when he drives fast", () => {
+  const wet = { ...DRY, wet: 1 };
+  assert.equal(gripOn({ ...wet, speed: 14 }), gripOn(wet));
+  assert.ok(gripOn({ ...wet, speed: 33 }) < gripOn({ ...DRY, snow: 1 }));
+});

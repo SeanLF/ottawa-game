@@ -157,7 +157,13 @@ const makers = (world: World) => {
       if (key === "lane") return laneSkin(world);
       const tar = vec3(0.15, 0.147, 0.142),
         base = key === "track" ? among(three("way").z, TRACK) : tar,
-        skin = stoneSkin(world, "asphalt", mix(base, vec3(0.215, 0.176, 0.13), oldHere()) as unknown as V3, 0.9);
+        skin = stoneSkin(
+          world,
+          "asphalt",
+          mix(base, vec3(0.215, 0.176, 0.13), oldHere()) as unknown as V3,
+          0.9,
+          "road",
+        );
       return key === "deck" ? walked(world, skin, oldHere()) : skin;
     },
     paving: (key: string) => pavingSkin(world, key.slice("paving ".length) as Pattern),
@@ -171,19 +177,19 @@ const makers = (world: World) => {
             world,
             wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide),
           ))
-        : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
+        : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7, "thing"),
     masonry: (key: string) => {
       const works = key === "shore" ? SHORE : WORKS,
         sort = four("look").z,
         base = varying(among(sort.floor(), works.tones)) as unknown as V3,
-        skin = (name: string, tone: V3) => stoneSkin(world, name, tone, 0.9) as THREE.MeshStandardNodeMaterial,
+        skin = (name: string, tone: V3) => stoneSkin(world, name, tone, 0.9, "thing") as THREE.MeshStandardNodeMaterial,
         m = skin("masonry", base),
         made = (kinds: readonly number[]) =>
           varying(kinds.reduce<F>((sum, k) => sum.add(is(sort.floor(), k)) as unknown as F, float(0))),
         dye = varying(among(sort.fract().mul(10).round(), PAINTS)) as unknown as V3,
         tone = mix(base, dye, made(works.dyed)) as unknown as V3,
         wood = skin("wood", tone),
-        even = painted(world, tone, 0.85),
+        even = painted(world, tone, 0.85, "thing"),
         plain = made(works.plain),
         wooden = made(works.wooden),
         either = <T extends V3 | F>(stone: unknown, board: unknown, flat: unknown): T =>
@@ -209,7 +215,7 @@ const makers = (world: World) => {
         seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,
         m = flatRoof(
           world,
-          painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.45) as unknown as V3, 0.9),
+          painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.45) as unknown as V3, 0.9, "thing"),
         );
       shapes.place(m, shapes.lifted());
       return m;
@@ -248,7 +254,7 @@ const makers = (world: World) => {
     placed: () => {
       const ink = varying(four("color")),
         code = ink.a.mul(10).add(0.5).floor(),
-        m = painted(world, ink.rgb as unknown as V3, 0.75);
+        m = painted(world, ink.rgb as unknown as V3, 0.75, "thing");
       m.emissiveNode = ink.rgb
         .mul(is(code, 5))
         .mul(vec3(1, 0.78, 0.48))
@@ -317,7 +323,7 @@ const makers = (world: World) => {
       return m;
     },
     line: (key: string) => {
-      const m = painted(world, vec3(0.62, 0.61, 0.58), 0.75);
+      const m = painted(world, vec3(0.62, 0.61, 0.58), 0.75, "thing");
       Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
       if (key === "line") {
         m.colorNode = vec4(m.colorNode as V3, step(oldHere(), 0.5));

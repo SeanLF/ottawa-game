@@ -163,6 +163,10 @@ const paved = (v: number[], t: number[], rings: Deck["rings"] | [], edge?: numbe
   );
   return laid(m, rings);
 };
+const DRIVEN = /^(motorway|trunk)/,
+  WALK = 2.5;
+export const walkless = ({ roads, v }: Pick<Deck, "roads" | "v">): number[] =>
+  roads.length && roads.every(({ way }) => DRIVEN.test(way)) ? v.map((n, k) => (k % 4 === 3 ? n + WALK : n)) : v;
 export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t, []);
 export const unbuilt = (x: number, y: number): boolean =>
   !onBridge(x, y) &&
@@ -311,7 +315,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     order: number[] = [],
     kind = d.dry ? 1 : 0,
     road = d.roads.some((r) => r.lanes > 0);
-  group.add(paved(d.v, d.t, d.rings, d.edge));
+  group.add(paved(walkless(d), d.t, d.rings, d.edge));
   if (d.aprons?.length) {
     const ramp = ramps(d.aprons);
     group.add(paved(ramp.at, ramp.index, d.rings));

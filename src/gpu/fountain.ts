@@ -40,7 +40,13 @@ const stone = (world: World): THREE.NodeMaterial => {
     dish = step(r, told.high.wide).mul(step(1.1, p.y)).mul(step(p.y, told.high.water)),
     floor = max(inside.mul(step(p.y, told.floor + 0.005)), dish),
     base = mix(GRANITE.mul(speck.sub(0.5).mul(0.7).add(1)), FLOOR.mul(speck.add(0.5)), floor),
-    m = stoneSkin(world, "concrete", base.mul(joint.mul(0.55).oneMinus()), 0.7) as THREE.MeshStandardNodeMaterial,
+    m = stoneSkin(
+      world,
+      "concrete",
+      base.mul(joint.mul(0.55).oneMinus()),
+      0.7,
+      "thing",
+    ) as THREE.MeshStandardNodeMaterial,
     wet = mix(float(1), float(0.55), under) as unknown as F;
   m.colorNode = (m.colorNode as V3).mul(wet);
   m.roughnessNode = mix(m.roughnessNode as F, float(0.2), under);
