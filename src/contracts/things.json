@@ -24,16 +24,17 @@
   },
   {
     "id": "street:flagpole",
+    "far": "none",
     "tags": ["flag", "pole"],
     "solid": [[0, 0, 0.18]],
-    "parts": [
-      { "use": "flag:pole", "at": [0, 0, 0] },
-      { "use": "flag:canada", "at": [0, 6.9, 0] }
-    ],
+    "parts": {
+      "pole": { "use": "flag:pole", "at": [0, 0, 0] },
+      "cloth": { "use": "flag:canada", "at": [0, 6.9, 0] }
+    },
     "variants": {
-      "canada": { "1": { "use": "flag:canada" } },
-      "ontario": { "1": { "use": "flag:ontario" } },
-      "ottawa": { "1": { "use": "flag:ottawa" } }
+      "canada": { "cloth": { "use": "flag:canada" } },
+      "ontario": { "cloth": { "use": "flag:ontario" } },
+      "ottawa": { "cloth": { "use": "flag:ottawa" } }
     }
   }
 ]
