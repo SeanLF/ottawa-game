@@ -9,23 +9,16 @@ import type { Form } from "./made.ts";
 import { LOOKS } from "./looks.ts";
 import { shown } from "./events.ts";
 import { made as built } from "./made.ts";
-import type { Level } from "./rows.ts";
+import type { Level, Model } from "./rows.ts";
 import { stands } from "./ribwall.ts";
 import { DRY, goods } from "./winter.ts";
 
-interface PlacedModel {
-  parts?: [string, number?, number?, number?, number?, number?][];
-  sizes: Record<Level, number>;
-  skip?: string[];
-  goods?: string;
-  dry?: number;
-}
 type Maker = (level: Level) => Form;
 const made: Record<string, Maker> = { ...built, ...shown, ...stands };
 const looks: Record<string, number | undefined> = LOOKS;
-const wares = new Map<string, (level: Level) => Pick<Form, "at" | "up" | "tone" | "index">>(Object.entries(goods));
+const wares: Record<string, (level: Level) => Pick<Form, "at" | "up" | "tone" | "index">> = goods;
 const [from, out, ...only] = process.argv.slice(2),
-  models: Record<string, PlacedModel> = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
+  models: Record<string, Model> = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
 mkdirSync(out, { recursive: true });
 const io = new NodeIO()
@@ -198,12 +191,7 @@ for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entrie
     const base = await gather(parts ?? [], skip),
       said: string[] = [];
     for (const [tag, want] of Object.entries(sizes) as [Level, number][]) {
-      const all = laden(
-          base,
-          base.index?.count ? reduce(base, want) : [],
-          ware ? wares.get(ware)?.(tag) : undefined,
-          dry,
-        ),
+      const all = laden(base, base.index?.count ? reduce(base, want) : [], ware ? wares[ware](tag) : undefined, dry),
         [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, all, new Uint32Array(all.index?.array ?? []));
       said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
     }

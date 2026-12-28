@@ -11,7 +11,7 @@ export interface Row {
   world: World;
 }
 export interface Model {
-  parts?: unknown[][];
+  parts?: [string, number?, number?, number?, number?, number?][];
   made?: boolean;
   sizes: Record<Level, number>;
   wide?: number;
@@ -19,6 +19,9 @@ export interface Model {
   wet?: boolean;
   cold?: Cold;
   hearth?: [Heat, x: number, up: number, z: number, size: number][];
+  skip?: string[];
+  goods?: string;
+  dry?: number;
 }
 export type Heat = "fire" | "steam" | "smoke" | "lamp";
 export interface Cold {
