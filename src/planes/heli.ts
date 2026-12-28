@@ -1,6 +1,5 @@
-// @ts-nocheck
 import { writeFileSync } from "node:fs";
-import { Document, NodeIO, VertexLayout } from "@gltf-transform/core";
+import { Document, type GLTF, NodeIO, VertexLayout } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { reorder, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
@@ -15,8 +14,16 @@ const [from, to] = process.argv.slice(2),
   BIN = 0.3;
 const PART = { coat: 1, hull: 5, rotor: 7, tail: 8 },
   SIGN = { wide: 1024, high: 128, white: 32 };
-const STRIPES = { DarkBlue: 0, SteelBlue: 0.35, SkyBlue: 0.65 },
-  GREYS = {
+interface RawTri {
+  name: string;
+  at: number[][];
+  up: number[][];
+}
+interface Tri extends RawTri {
+  part: number | "skid";
+}
+const STRIPES: Record<string, number> = { DarkBlue: 0, SteelBlue: 0.35, SkyBlue: 0.65 },
+  GREYS: Record<string, number> = {
     "CD-METRF_LTGRAY1": 0.42,
     "CD-METAL_BLACK1": 0.05,
     "CD-MATTE_BLACK1": 0.04,
@@ -27,20 +34,21 @@ const STRIPES = { DarkBlue: 0, SteelBlue: 0.35, SkyBlue: 0.65 },
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE),
   doc = await io.read(from),
-  all = [];
+  all: Tri[] = [];
 for (const node of doc.getRoot().listNodes()) {
   const mesh = node.getMesh(),
     m = node.getWorldMatrix();
   for (const p of mesh?.listPrimitives() ?? []) {
     if (p.getMode() !== 4) continue;
-    const pos = p.getAttribute("POSITION"),
-      nor = p.getAttribute("NORMAL"),
+    const pos = p.getAttribute("POSITION")!,
+      nor = p.getAttribute("NORMAL")!,
       idx = p.getIndices(),
       n = idx?.getCount() ?? pos.getCount(),
-      name = p.getMaterial().getName(),
-      tris = [];
-    const put = (v, w) => [0, 1, 2].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r] * w),
-      ours = ([x, y, z]) => [z, y, -x];
+      name = p.getMaterial()!.getName(),
+      tris: RawTri[] = [];
+    const put = (v: number[], w: number): number[] =>
+        [0, 1, 2].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r] * w),
+      ours = ([x, y, z]: number[]): number[] => [z, y, -x];
     for (let k = 0; k < n; k += 3)
       tris.push({
         name,
@@ -69,8 +77,8 @@ for (const node of doc.getRoot().listNodes()) {
     for (const t of tris) all.push({ ...t, part: top ? PART.rotor : tail ? PART.tail : skid ? "skid" : 0 });
   }
 }
-const middle = (t, q) => (t.at[0][q] + t.at[1][q] + t.at[2][q]) / 3,
-  bins = new Map();
+const middle = (t: Tri, q: number): number => (t.at[0][q] + t.at[1][q] + t.at[2][q]) / 3,
+  bins = new Map<number, [number, number]>();
 for (const t of all)
   if (t.part === 0) {
     const k = Math.round(middle(t, 0) / BIN),
@@ -81,7 +89,7 @@ for (const t of all)
     }
     bins.set(k, b);
   }
-const outward = (t) => {
+const outward = (t: Tri): number => {
   const [a, b, c] = t.at,
     u = b.map((v, q) => v - a[q]),
     w = c.map((v, q) => v - a[q]),
@@ -91,8 +99,8 @@ const outward = (t) => {
     n[1] * (middle(t, 1) - (lo + hi) / 2) + n[2] * middle(t, 2) + n[0] * (middle(t, 0) > -1.6 ? middle(t, 0) + 1.6 : 0)
   );
 };
-const pairs = new Map(),
-  key = (t) =>
+const pairs = new Map<string, Tri[]>(),
+  key = (t: Tri): string =>
     t.at
       .map((v) => v.map((c) => Math.round(c * 2000)).join())
       .sort()
@@ -109,7 +117,7 @@ const kept = [...pairs.values()].map((l) =>
       : l.reduce((a, b) => (outward(b) > outward(a) ? b : a)),
 );
 const low = Math.min(...kept.flatMap((t) => t.at.map((v) => v[1])));
-const words = (y, says) =>
+const words = (y: number, says: string): string =>
   `<text x="${SIGN.wide / 2}" y="${y}" text-anchor="middle" font-family="Helvetica" font-weight="700" font-size="112" textLength="${SIGN.wide - 60}" lengthAdjust="spacingAndGlyphs" fill="#101418">${says}</text>`;
 const high = SIGN.high * 2 + SIGN.white,
   picture = await sharp(
@@ -119,21 +127,28 @@ const high = SIGN.high * 2 + SIGN.white,
   )
     .webp({ lossless: true })
     .toBuffer();
-const out = { at: [], up: [], uv: [], tint: [], part: [], hub: [] };
+const out = {
+  at: [] as number[],
+  up: [] as number[],
+  uv: [] as number[],
+  tint: [] as number[],
+  part: [] as number[],
+  hub: [] as number[],
+};
 for (const t of kept) {
   const stripe = STRIPES[t.name],
-    spins = t.part === PART.rotor || t.part === PART.tail,
-    part = spins
-      ? t.part
-      : t.part === "skid"
-        ? 0
-        : stripe !== undefined
-          ? PART.coat
-          : t.name === "CD-METAL_OWHITE1"
-            ? PART.hull
-            : 0,
+    part =
+      t.part === PART.rotor || t.part === PART.tail
+        ? t.part
+        : t.part === "skid"
+          ? 0
+          : stripe !== undefined
+            ? PART.coat
+            : t.name === "CD-METAL_OWHITE1"
+              ? PART.hull
+              : 0,
     grey = t.part === "skid" ? 0.09 : part === PART.rotor ? 0.1 : (GREYS[t.name] ?? 0.1);
-  t.at.forEach(([x, y, z], q) => {
+  t.at.forEach(([x, y, z], q: number) => {
     const level = part === PART.rotor ? y - (x - HUB) * TIPS : y;
     out.at.push(x - MIDDLE, level - low, z);
     out.up.push(...t.up[q]);
@@ -152,14 +167,15 @@ const made = new Document(),
     .setBaseColorTexture(made.createTexture("skin").setImage(picture).setMimeType("image/webp")),
   prim = made.createPrimitive().setMaterial(skin);
 made.createExtension(EXTTextureWebP).setRequired(true);
-for (const [is, type, array] of [
+const attrs: [string, GLTF.AccessorType, number[]][] = [
   ["POSITION", "VEC3", out.at],
   ["NORMAL", "VEC3", out.up],
   ["TEXCOORD_0", "VEC2", out.uv],
   ["_TINT", "VEC3", out.tint],
   ["_PART", "SCALAR", out.part],
   ["_HUB", "VEC2", out.hub],
-])
+];
+for (const [is, type, array] of attrs)
   prim.setAttribute(is, made.createAccessor().setType(type).setArray(Float32Array.from(array)).setBuffer(buffer));
 made.createScene().addChild(made.createNode("body").setMesh(made.createMesh("body").addPrimitive(prim)));
 await made.transform(weld(), reorder({ encoder: MeshoptEncoder }));
@@ -168,7 +184,7 @@ const box = [0, 1, 2].map((q) => {
     const l = out.at.filter((_, k) => k % 3 === q);
     return [Math.min(...l), Math.max(...l)].map((v) => +v.toFixed(2));
   }),
-  count = (p) => out.part.filter((v) => v === p).length / 3;
+  count = (p: number): number => out.part.filter((v) => v === p).length / 3;
 console.log(
   `${kept.length} of ${all.length} triangles`,
   JSON.stringify(box),
