@@ -43,7 +43,7 @@ import type { Jumped } from "./jumper.ts";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 export { MINE };
-const sun = uniform(new THREE.Vector3().copy(sunWay));
+const sun = uniform(sunWay);
 export const dark = (floor: { value: number } = { value: 0 }): Surface =>
   Object.assign(
     new Surface("ground shadow", () => {
@@ -74,6 +74,10 @@ export const dark = (floor: { value: number } = { value: 0 }): Surface =>
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -8,
+      stencilWrite: true,
+      stencilRef: 1,
+      stencilFunc: THREE.NotEqualStencilFunc,
+      stencilZPass: THREE.ReplaceStencilOp,
     },
   );
 export const HEAD = 8;

@@ -336,6 +336,7 @@ export const letters = (signs: Sign[]) => {
       transparent: true,
       depthWrite: false,
       toneMapped: false,
+      alphaTest: 0.002,
     },
   );
   return shell.mesh(ink, 4);
