@@ -718,7 +718,7 @@ const pages = (
     material.alphaTest = 0.5;
   }
   if (normals) {
-    const normal = attribute<"vec3">("normal", "vec3") as unknown as Node<"vec3">,
+    const normal = (attribute<"vec3">("normal", "vec3") as unknown as Node<"vec3">).normalize(),
       feed = uniform(right) as unknown as Node<"vec3">,
       rise = uniform(up) as unknown as Node<"vec3">;
     material.colorNode = vec4(
@@ -730,7 +730,12 @@ const pages = (
   } else {
     const seen = sampleTexture(map as THREE.Texture, uv()) as unknown as Node<"vec4">,
       open = bare ? (attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">).r : float(0.35);
-    material.colorNode = vec4(mix(float(0.25), float(1), open).mul(seen.rgb), float(1)) as unknown as Node<"vec4">;
+    material.colorNode = vec4(
+      mix(float(0.25), float(1), open)
+        .mul(seen.rgb)
+        .pow(float(1 / 2.2)),
+      float(1),
+    ) as unknown as Node<"vec4">;
   }
   return material;
 };
@@ -777,7 +782,7 @@ const flatten = async (
     heart = new THREE.Vector3(0, 0.5, 0),
     way = new THREE.Vector3();
   const wasSpace = renderer.outputColorSpace;
-  renderer.outputColorSpace = normals ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   for (let j = 0; j < FRAMES; j += 1)
     for (let i = 0; i < FRAMES; i += 1) {
       unfold((i / (FRAMES - 1)) * 2 - 1, (j / (FRAMES - 1)) * 2 - 1, way);
