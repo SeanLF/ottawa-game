@@ -255,7 +255,7 @@ const build = async (scene: THREE.Scene): Promise<void> => {
     return loads.get(url) ?? loads.set(url, modelOf(gltf, url)).get(url)!;
   };
   const pictures = Promise.all([
-    picture("twigs", false),
+    KINDS.some((kind) => !species[kind]) ? picture("twigs", false) : null,
     ...KINDS.map((kind) =>
       species[kind]
         ? null

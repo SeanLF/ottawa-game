@@ -227,12 +227,14 @@ const makers = (world: World) => {
       return m;
     },
     leaf: () => {
-      const seen = ofObject.map(uv()) as unknown as V4,
+      const ink = attribute<"vec3">("color", "vec3"),
+        ever = step(1.01, ink.b),
+        seen = ofObject.map(uv()) as unknown as V4,
         tone = varying(shapes.treeTone()),
         fall = shapes.live.season.y.mul(1.6).sub(tone.mul(0.5)).clamp(0, 1),
         green = mix(vec3(evenly(seen.rgb)), seen.rgb, 0.8).mul(mix(vec3(0.62, 0.7, 0.5), vec3(0.82, 0.78, 0.52), tone)),
         gold = vec3(evenly(seen.rgb)).mul(mix(vec3(1.7, 0.5, 0.18), vec3(1.9, 1.35, 0.3), tone)),
-        own = mix(green, gold, fall) as unknown as V3,
+        own = mix(green, gold, fall.mul(ever.oneMinus())) as unknown as V3,
         m = new Leaf({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
       holes.set(m, seen.a);
