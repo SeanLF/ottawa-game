@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { meetsPart } from "./aimed.ts";
 import { huts } from "./huts.ts";
+import { forms, works } from "./works.ts";
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
   SIZES = {
@@ -9,9 +10,11 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
     hut_blue: [4.6, 5],
   } as const,
   NAMES = Object.keys(SIZES) as (keyof typeof SIZES)[];
+const SHAPES = forms();
 const inspect = (name: keyof typeof SIZES) => {
-  const g = huts[name](),
-    dye = g.getAttribute("dye"),
+  const g = SHAPES.get(name)?.near;
+  assert.ok(g, name);
+  const dye = g.getAttribute("dye"),
     looks = new Set<number>(),
     colors = new Set<string>(),
     bright: string[] = [];
@@ -89,5 +92,36 @@ test("the huts use muted paint, wood and fabric, with lit insides and only the i
     for (const color of required) assert.ok(colors.has(color), `${name} missing ${color}`);
     assert.ok(looks.has(0) && looks.has(1) && looks.has(3) && looks.has(6), `${name} ${[...looks].sort()}`);
     assert.equal(looks.has(5), name === "hut_blue", `${name} glass`);
+  }
+});
+
+test("each hut has a boarded door at its back, inside its outline", () => {
+  for (const name of NAMES) {
+    const { g } = inspect(name),
+      [wide, deep] = SIZES[name],
+      half = wide / 2,
+      from = -deep - 1.5,
+      hits: { x: number; y: number; far: number }[] = [];
+    for (const y of [0.4, 1, 1.8])
+      for (let x = -half - 0.4; x <= half + 0.4; x += 0.08) {
+        const hit = meetsPart(g, IDENTITY, [x, y, from], [0, 0, 1], 4);
+        if (hit && hit.look === 1 && hit.far < 1.47) hits.push({ x, y, far: hit.far });
+      }
+    const xs = hits.map((h) => h.x),
+      ys = new Set(hits.map((h) => h.y));
+    assert.ok(xs.length > 0, `${name}: no door`);
+    assert.ok(Math.max(...xs) - Math.min(...xs) > 0.6, `${name}: door narrow`);
+    assert.ok(ys.size === 3, `${name}: door heights ${[...ys]}`);
+    assert.ok(
+      xs.every((x) => x > -half && x < half),
+      `${name}: door outside`,
+    );
+  }
+});
+test("each hut names its back parts beside it in works.json", () => {
+  for (const name of NAMES) {
+    const back = works.find((w) => w.parts.some(([part]) => part === name))?.back ?? [];
+    assert.ok(back.includes("door") && back.includes("vent") && back.includes("electric"), `${name}: ${back}`);
+    assert.equal(back.filter((p) => p === "gas" || p === "crates").length, 1, `${name}: ${back}`);
   }
 });
