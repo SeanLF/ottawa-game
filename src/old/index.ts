@@ -1,10 +1,11 @@
 import { oldWave } from "../core/past";
 import * as THREE from "three";
-import { attribute, cameraPosition, smoothstep, vec3 } from "three/tsl";
+import { attribute, cameraPosition, float, min, positionWorld, smoothstep, vec3 } from "three/tsl";
 import { billboard, pinned } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Block } from "../city/block";
 import { CELL, HALF, me, patch } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
 import { unbuilt } from "../bridge/decks";
 import { patch as onGround } from "../draw/blocks/patch.ts";
 import { beside } from "../road/roads";
@@ -75,13 +76,18 @@ const rail = patch(
   "",
   {},
 );
-const wire = patch(
-  new THREE.LineBasicMaterial({ color: 0x100e0c, transparent: true, depthWrite: false }),
-  "old-wire",
-  "varying float vFar;",
-  "vFar = distance(cameraPosition, position);",
-  "varying float vFar;",
-  { color_fragment: "diffuseColor.a = min(1.0, 13.0 / vFar);" },
+const wire = Object.assign(
+  new Surface("wires", () => {
+    const far = cameraPosition.sub(positionWorld).length(),
+      fade = min(float(1), float(13).div(far.max(0.001))) as unknown as ReturnType<typeof float>;
+    return {
+      look: "mark",
+      unlit: true,
+      pixel: vec3(0.004, 0.0035, 0.003) as unknown as ReturnType<typeof vec3>,
+      hole: fade,
+    };
+  }),
+  { transparent: true, depthWrite: false, alphaTest: 0.002 },
 );
 
 const halo = () => {
