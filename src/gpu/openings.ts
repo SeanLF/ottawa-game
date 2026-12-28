@@ -78,6 +78,8 @@ export interface Openings {
   blind: F;
   frame: V3;
   lit: F;
+  shop: F;
+  own: F;
 }
 export const partWall = (): Wall => {
   const ink = attribute<"vec4">("color", "vec4"),
@@ -279,5 +281,7 @@ export const openings = (wall: Wall): Openings => {
       .mul(step(mix(head, sill, drop), gy)) as unknown as F,
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
     lit: max(step(room.mul(0.75).add(luck.mul(0.25)), busy.mul(0.3).add(0.08)), sells) as unknown as F,
+    shop: sells as F,
+    own: luck.mul(13.7).fract() as unknown as F,
   };
 };

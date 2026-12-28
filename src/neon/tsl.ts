@@ -27,6 +27,7 @@ import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import look from "./look.json";
 import { FULL, LOW, SPAN, neonWaveUniforms, streetGlow, uNeon, uNeonBox, uNeonFull, uStreetBox } from "./values";
+import { oldAt } from "../gpu/years.ts";
 
 export type F = Node<"float">;
 export type V2 = Node<"vec2">;
@@ -79,14 +80,18 @@ const neonWeight = uniform(0)
   });
 export const streetLamp = (): V3 => {
   const at = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+    toward = vec2(normalWorldGeometry.x, normalWorldGeometry.z.negate()).mul(2) as unknown as V2,
     up = normalWorldGeometry.y as unknown as F,
-    lamp = lightsAt(streetGlow, streetBox, at, 0),
-    fall = positionWorld.y.sub(lamp.a).max(0).div(3.5).negate().exp() as unknown as F;
-  return lamp.rgb
-    .mul(fall)
-    .mul(float(0.35).add(up.add(1).min(1).mul(0.5)))
-    .mul(neonWeight)
-    .mul(1.25) as unknown as V3;
+    lamp = lightsAt(streetGlow, streetBox, at.add(toward) as unknown as V2, 0),
+    fall = positionWorld.y.sub(lamp.a).max(0).div(3.5).negate().exp() as unknown as F,
+    ordinary = wave.w.equal(0).select(float(1), clamp(oldAt(at).add(neonHere(at).w), 0, 1).oneMinus()) as unknown as F,
+    lit = lamp.rgb
+      .mul(fall)
+      .mul(float(0.35).add(up.add(1).min(1).mul(0.5)))
+      .mul(ordinary)
+      .mul(1.25)
+      .mul(neonWeight) as unknown as V3;
+  return neonWeight.greaterThan(0.004).select(lit, vec3(0)) as unknown as V3;
 };
 export const neonPane = (room: V3, own: F, strength: F): V3 => {
   const warm = room.mul(mix(vec3(1), vec3(1.12, 0.8, 0.52), strength)) as unknown as V3,

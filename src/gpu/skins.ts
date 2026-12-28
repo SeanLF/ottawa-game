@@ -298,7 +298,8 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       .mul(clear)
       .mul(seen.blind.mul(0.8).oneMinus()) as unknown as V3,
     neonAt = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2;
-  part.emissiveNode = flameHere(neonPane(paneGlow, seen.lit, neonHere(neonAt).x as unknown as F));
+  const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x as unknown as F));
+  part.emissiveNode = seen.shop.greaterThan(0.5).select(paneGlow, paneTint);
   return carved(flatRoof(world, part));
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
