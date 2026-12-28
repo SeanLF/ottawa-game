@@ -1,3 +1,4 @@
+import { backed } from "./print";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -103,7 +104,7 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
       cut = o.name.lastIndexOf("-");
     if (!m.isMesh) return;
     const name = o.name.slice(0, cut);
-    const shape = plain(m.geometry, m.matrixWorld);
+    const shape = backed(plain(m.geometry, m.matrixWorld));
     if (name in boxes.boxes) stripped(shape);
     found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: shape });
   });
