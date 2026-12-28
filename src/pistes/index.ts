@@ -1,3 +1,4 @@
+import { snowCover } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, float, fwidth, mix, mx_noise_float, smoothstep, uniform, varying, vec2, vec3 } from "three/tsl";
@@ -47,7 +48,7 @@ const pisteSkin = (): Surface =>
         colour = mix(vec3(0.7, 0.75, 0.82), vec3(0.8, 0.84, 0.89), grain)
           .mul(mix(float(1), float(0.9).add(ridge.mul(0.13)), fine.mul(kind.y).mul(float(1).sub(bed)) as unknown as F))
           .mul(float(1).sub(groove.mul(0.34))) as unknown as V3,
-        alpha = edge.mul(0.86).mul(smoothstep(0.35, 0.6, season.x)) as unknown as F;
+        alpha = edge.mul(0.86).mul(snowCover("piste", season.x)) as unknown as F;
       return { look: "snow", pixel: colour, rough: float(0.75), hole: alpha };
     }),
     {

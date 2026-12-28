@@ -1,5 +1,7 @@
 import type { Engine } from "./drive.ts";
-import table from "./grip.json" with { type: "json" };
+import { lieOf, type Lies, wheelGripOf } from "../contracts/surfaces.ts";
+
+const table = lieOf("road").wheels;
 
 export interface Surface {
   snow: number;
@@ -9,18 +11,24 @@ export interface Surface {
   speed?: number;
 }
 const mix = (a: number, b: number, much: number): number => a + (b - a) * Math.min(1, Math.max(0, much));
-export const gripOn = ({ snow, wet, ice, glaze = 0, speed = 0 }: Surface): number =>
-  ice
-    ? table.ice
+export const gripOn = (
+  { snow, wet, ice, glaze = 0, speed = 0 }: Surface,
+  kind: Lies = ice ? "ice" : "road",
+): number => {
+  const grip = wheelGripOf(kind);
+  if (!grip) return table.dry;
+  return ice
+    ? grip.ice
     : Math.min(
         mix(
-          mix(table.dry, table.wet, wet),
-          table.floats.hold,
-          wet * Math.min(1, Math.max(0, (speed - table.floats.from) / (table.floats.full - table.floats.from))),
+          mix(grip.dry, grip.wet, wet),
+          grip.floats.hold,
+          wet * Math.min(1, Math.max(0, (speed - grip.floats.from) / (grip.floats.full - grip.floats.from))),
         ),
-        mix(table.dry, table.snow, snow),
-        glaze >= 1 ? table.ice : mix(table.dry, table.ice, glaze),
+        mix(grip.dry, grip.snow, snow),
+        glaze >= 1 ? grip.ice : mix(grip.dry, grip.ice, glaze),
       );
+};
 export const onto = (e: Engine, hold: number): Engine =>
   hold >= 1
     ? e

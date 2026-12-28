@@ -1,3 +1,4 @@
+import { logFrozen } from "../draw/blocks/weather.ts";
 import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -11,7 +12,6 @@ import {
   referenceAttribute,
   sin,
   smoothstep,
-  step,
   varying,
   vec3,
   vec4,
@@ -73,8 +73,7 @@ const boards = new Surface("lumber piles", () => {
     ),
     side = base.mul(gap.mul(-0.86).add(1)).mul(joint.mul(-0.7).add(1)).mul(foot),
     top = base.mul(lidGap.mul(-0.5).add(1)),
-    snow = smoothstep(0.12, 0.45, now.snow).mul(grain.mul(0.18).add(0.82)),
-    pixel = mix(side, mix(top, vec3(0.76, 0.8, 0.86), snow), lid) as unknown as ReturnType<typeof vec3>;
+    pixel = mix(side, top, lid) as unknown as ReturnType<typeof vec3>;
   return { look: "wood", pixel };
 });
 const wood = new THREE.MeshStandardMaterial({ name: "old-wood", vertexColors: true, roughness: 0.9 }),
@@ -94,7 +93,7 @@ const afloat = new Surface("floating logs", () => {
     },
     here = im.mul(vec4(0, 0, 0, 1)),
     scaleY = im.mul(vec4(0, 1, 0, 0)).xyz.length(),
-    winter = step(0.9, now.snow),
+    winter = logFrozen(),
     bob = mix(sin(now.time.mul(0.9).add(here.x.mul(0.13)).add(here.z.mul(0.09))), float(1), winter)
       .mul(winter.select(float(0.175), float(0.035)))
       .div(scaleY.max(0.01));

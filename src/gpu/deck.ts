@@ -2,7 +2,7 @@ import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { attribute, float, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
 import { pavingSkin } from "./skins.ts";
-import type { World } from "./weather.ts";
+import type { World } from "../draw/blocks/weather.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

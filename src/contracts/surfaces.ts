@@ -2,35 +2,71 @@ import { z } from "zod";
 import rawLies from "./lies.json" with { type: "json" };
 import rawSurfaces from "./surfaces.json" with { type: "json" };
 
-const lie = z.strictObject({
-  snow: z.number().min(0),
-  swept: z.boolean(),
-  rain: z.boolean(),
-});
-export type Lie = z.infer<typeof lie>;
-const lies: Record<keyof typeof rawLies, Lie> = z.record(z.string(), lie).parse(rawLies);
 export type Lies = keyof typeof rawLies;
-export const lieOf = (name: Lies): Lie => lies[name];
+const lieNames = Object.keys(rawLies) as [Lies, ...Lies[]],
+  weatherKind = z.enum(lieNames),
+  unit = z.number().min(0).max(1),
+  range = z.tuple([unit, unit]).refine(([a, b]) => a < b),
+  wheels = z.strictObject({
+    dry: unit,
+    wet: unit,
+    snow: unit,
+    ice: unit,
+    steers: z.number().positive(),
+    floats: z
+      .strictObject({ from: z.number().nonnegative(), full: z.number().positive(), hold: unit })
+      .refine(({ from, full }) => from < full),
+  }),
+  feet = z
+    .strictObject({ low: unit, high: unit, from: z.number(), to: z.number() })
+    .refine(({ from, to }) => from < to),
+  lie = z.strictObject({
+    snow: z.number().nonnegative(),
+    source: z.enum(["none", "fresh", "season", "now", "baked"]),
+    wet: z.enum(["none", "rings", "pools", "submerged", "sheen"]),
+    freeze: z.enum(["none", "glaze", "season", "formed"]),
+    swept: z.boolean(),
+    wheels: z.union([wheels, z.literal("road"), z.null()]),
+    feet: feet.nullable(),
+    ramp: range.optional(),
+    frost: range.optional(),
+    freezeAt: unit.optional(),
+    appearAt: unit.optional(),
+    fade: range.optional(),
+    evergreen: unit.optional(),
+    hard: unit.optional(),
+    wood: unit.optional(),
+    dark: unit.optional(),
+    rough: unit.optional(),
+    shine: unit.optional(),
+    dryRough: unit.optional(),
+    frozenRough: unit.optional(),
+  });
+const lies = z.record(weatherKind, lie).parse(rawLies);
+export const lieOf = <K extends Lies>(name: K): (typeof rawLies)[K] => lies[name] as (typeof rawLies)[K];
 
-const lieNames = Object.keys(lies) as [Lies, ...Lies[]],
-  snowKind = z.enum(["none", ...lieNames]);
 export const surface = z
   .strictObject({
-    rough: z.number().min(0).max(1),
-    metal: z.number().min(0).max(1).optional(),
-    coat: z.number().min(0).max(1).optional(),
+    rough: unit,
+    metal: unit.optional(),
+    coat: unit.optional(),
     worn: z.boolean().optional(),
     scan: z.enum(["brick", "stone", "concrete", "wood"]).optional(),
-    snow: snowKind,
-    rain: z.boolean(),
+    weather: weatherKind,
     why: z.string().min(1).optional(),
   })
   .superRefine((row, ctx) => {
     if (row.metal !== undefined && row.metal !== 0 && row.metal !== 1 && !row.why)
       ctx.addIssue({ code: "custom", path: ["metal"], message: "metal is 0 or 1 unless why says why" });
   });
-export type Row = z.infer<typeof surface>;
+type Row = z.infer<typeof surface>;
 const surfaces: Record<keyof typeof rawSurfaces, Row> = z.record(z.string(), surface).parse(rawSurfaces);
 export type Look = keyof typeof rawSurfaces;
 export const rowOf = (look: Look): Row => surfaces[look];
-export const surfaced = (row: Row): row is Row & { snow: Lies } => row.snow !== "none";
+
+export const wheelGripOf = (kind: Lies): z.infer<typeof wheels> | null => {
+  const grip = lies[kind].wheels;
+  return grip === "road" ? lieOf("road").wheels : grip;
+};
+
+export const grassFieldCover = (season: number): number => season * lieOf("grass-field").snow;

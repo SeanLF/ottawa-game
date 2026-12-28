@@ -1,3 +1,4 @@
+import { plantCover, plantSnow, plantVisible } from "../draw/blocks/weather.ts";
 import { family, identified, optionsOf, type MaterialLook } from "../contracts/material-looks.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { named } from "../draw/blocks/named.ts";
@@ -170,8 +171,8 @@ const dusted = (c: V3, open: F, at: V2): V3 => {
     grain = noiseAt(at)
       .mul(0.6)
       .add(noiseAt(at.mul(2.7)).mul(0.4)),
-    snow = season.x.mul(0.9).mul(smoothstep(0.42, 0.78, open.mul(0.62).add(up.mul(0.22)).add(grain.sub(0.5).mul(0.9))));
-  return mix(c, vec3(0.6, 0.65, 0.72), snow) as V3;
+    snow = plantCover("low-plant", season.x, open.mul(0.62).add(up.mul(0.22)).add(grain.sub(0.5).mul(0.9)));
+  return plantSnow(c, snow);
 };
 const paintLow = (c: V3, k: F, tone: F, hue: F, open: F): { colour: V3; cut: F } => {
   const p5 = smoothstep(0.1, 0.28, c.r.sub(c.g)),
@@ -290,7 +291,7 @@ const lowSurface = (name: MaterialLook, source: THREE.Texture, card: boolean): S
         have = dreamAt(tree.xy)
           .mul(risen(tree.xy, kind.w))
           .mul(smoothstep(88, 118, far).oneMinus())
-          .mul(smoothstep(0.25, 0.6, season.x).oneMinus()) as F,
+          .mul(plantVisible(season.x)) as F,
         open = (card ? uvAt.y.mul(0.65).add(0.52) : ink!.r) as F,
         bend = (card ? uvAt.y.mul(uvAt.y).mul(tree.w) : ink!.g.mul(tree.w)) as F,
         v: LowVars = { tree, kind, pos, norm, uvAt, ink, cs, sn, k, tone, hue, far, have, open, bend };

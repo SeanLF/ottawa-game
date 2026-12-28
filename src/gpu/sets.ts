@@ -1,6 +1,6 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { Fn, mx_fractal_noise_float, positionWorld, texture, uv, vec2, vec3, vec4 } from "three/tsl";
+import { Fn, mx_fractal_noise_float, uv, vec2, vec3, vec4 } from "three/tsl";
 import told from "./scans/told.json";
 
 export type Name = keyof typeof told.skins;
@@ -69,6 +69,4 @@ export const blotches = (renderer: THREE.WebGPURenderer): THREE.Texture => {
   target.texture.anisotropy = FINE;
   return target.texture;
 };
-export const spots = (noise: THREE.Texture, metres: number, at: Node<"vec2"> = positionWorld.xz) =>
-  texture(noise, at.div(metres));
 export const evenly = Fn(([rgb]: [Node<"vec3">]) => rgb.dot(vec3(0.2126, 0.7152, 0.0722)));

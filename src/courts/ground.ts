@@ -1,6 +1,7 @@
+import { snowCover } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
-import { attribute, fwidth, mx_noise_float, positionWorld, smoothstep, varying, vec3 } from "three/tsl";
+import { attribute, fwidth, mx_noise_float, positionWorld, varying, vec3 } from "three/tsl";
 import { along, facet, type Spot } from "../bridge/drape";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -43,7 +44,7 @@ export const paint = Object.assign(
         .clamp(0, 1)
         .mul(half.mul(2).div(soft).add(0.25).min(1))
         .mul(worn(3, 0.12).mul(0.85))
-        .mul(smoothstep(0.08, 0.45, now.snow).oneMinus()),
+        .mul(snowCover("court-line", now.snow).oneMinus()),
     };
   }),
   {

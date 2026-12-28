@@ -1,3 +1,4 @@
+import { spots, waterFreeze } from "../draw/blocks/weather.ts";
 import { groundSkin, sodOf } from "./ground.ts";
 import { grassed } from "./grassed.ts";
 import * as THREE from "three/webgpu";
@@ -11,7 +12,6 @@ import {
   mix,
   normalView,
   positionWorld,
-  smoothstep,
   step,
   transformNormalToView,
   uv,
@@ -31,7 +31,7 @@ import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
 import { Leaf, Stuff } from "./light";
 import { ofObject, ownOf } from "./own";
-import { evenly, spots } from "./sets";
+import { evenly } from "./sets.ts";
 import { alive } from "./rest";
 import * as shapes from "./shapes";
 import { sortOf } from "./known.ts";
@@ -318,9 +318,10 @@ const makers = (world: World) => {
         t = shapes.live.time,
         a = spots(world.noise, 7, positionWorld.xz.add(vec2(t.mul(0.35), t.mul(0.2)))).ra,
         b = spots(world.noise, 2.3, positionWorld.xz.sub(vec2(t.mul(0.2), t.mul(0.31)))).ga,
-        lean = a.sub(0.5).mul(0.1).add(b.sub(0.5).mul(0.07));
-      m.colorNode = mix(vec3(0.018, 0.03, 0.026), vec3(0.6, 0.66, 0.7), smoothstep(0.5, 0.8, shapes.live.season.x));
-      m.roughnessNode = mix(float(0.07), float(0.4), shapes.live.season.x);
+        lean = a.sub(0.5).mul(0.1).add(b.sub(0.5).mul(0.07)),
+        frozen = waterFreeze(shapes.live.season.x);
+      m.colorNode = frozen.colour;
+      m.roughnessNode = frozen.rough;
       m.normalNode = vec3(lean.x, 1, lean.y).normalize().transformDirection(cameraViewMatrix) as never;
       return m;
     },

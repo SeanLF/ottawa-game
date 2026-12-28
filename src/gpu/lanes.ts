@@ -17,7 +17,7 @@ import type { Node } from "three/webgpu";
 import { named } from "../draw/blocks/named.ts";
 import { Stuff } from "./light.ts";
 import { scan } from "./sets.ts";
-import { lying, type World } from "./weather.ts";
+import { lying, type World } from "../draw/blocks/weather.ts";
 import { oldHere } from "./years.ts";
 
 type F = Node<"float">;

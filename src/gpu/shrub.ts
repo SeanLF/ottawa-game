@@ -1,3 +1,4 @@
+import { plantCover, plantSnow } from "../draw/blocks/weather.ts";
 import { chanceNode } from "../core/chance.ts";
 import * as shapes from "./shapes";
 import * as THREE from "three/webgpu";
@@ -122,7 +123,7 @@ const dyed = (v: ReturnType<typeof vertex>, c: Node<"vec4">): V3 => {
     ),
     brown = mix(vec3(0.12, 0.09, 0.07), vec3(0.2, 0.14, 0.1), warm),
     wood = mix(brown, vec3(0.3, 0.08, 0.04), is(k, 2)).mul(open.mul(0.6).add(0.4)),
-    snow = season.x.mul(smoothstep(0.42, 0.78, open.mul(0.62).add(0.2))).mul(0.9);
+    snow = plantCover("shrub", season.x, open.mul(0.62).add(0.2));
   const A = varying(vec4(mix(leaf, straw, grass), grass)),
     B = varying(vec4(mix(petal, vec3(0.62, 0.45, 0.3), max(late, season.w)), is(which, 9))),
     C = varying(vec4(wood, max(bare, stick))),
@@ -137,7 +138,7 @@ const dyed = (v: ReturnType<typeof vertex>, c: Node<"vec4">): V3 => {
     body = mix(mix(green, flower, B.w).mul(D.x), C.rgb, C.w),
     timber = vec3(0.4, 0.25, 0.13).mul(smoothstep(0, 0.1, D.w.fract()).mul(0.6).add(0.4)),
     boxed = mix(body, timber, D.z);
-  return mix(boxed, vec3(0.6, 0.65, 0.72), D.y) as unknown as V3;
+  return plantSnow(boxed, D.y);
 };
 
 export const shrubSkin = (leaves: THREE.Texture): { skin: THREE.NodeMaterial; alpha: F } => {

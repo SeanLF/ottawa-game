@@ -1,11 +1,22 @@
-import { chanceNode } from "../core/chance.ts";
+import { chanceNode } from "../../core/chance.ts";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { bumpMap, float, mix, normalWorldGeometry, positionWorld, sin, smoothstep, step, vec2, vec3 } from "three/tsl";
-import { now } from "../draw/blocks/now.ts";
-import { cleared } from "../winter/cleared.ts";
-import { lieOf, type Lies } from "../contracts/surfaces.ts";
-import { spots } from "./sets.ts";
+import {
+  bumpMap,
+  float,
+  mix,
+  normalWorldGeometry,
+  positionWorld,
+  reference,
+  sin,
+  smoothstep,
+  step,
+  texture,
+  vec2,
+  vec3,
+} from "three/tsl";
+import { now } from "./now.ts";
+import { lieOf, type Lies } from "../../contracts/surfaces.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -18,6 +29,7 @@ export interface World {
   ice?: F;
   rain?: F;
   old?: () => F;
+  cleared?: () => { bare: F; fresh: F };
 }
 interface Seen {
   colour: V3;
@@ -29,6 +41,9 @@ interface Under extends Seen {
   share?: F;
   high?: F;
 }
+export const spots = (noise: THREE.Texture, metres: number, at: Node<"vec2"> = positionWorld.xz) =>
+  texture(noise, at.div(metres));
+
 const WHITE = vec3(0.8, 0.835, 0.88),
   NONE = float(0) as unknown as F,
   RING = 0.42;
@@ -117,15 +132,101 @@ const covered = (world: World, on: Under, share: F, open: boolean): Seen => {
   return frozen(world, snowed(world, share, on.high ?? (float(0.5) as unknown as F), wet, up), up);
 };
 export const lying = (world: World, on: Under): Seen => {
-  const { snow, swept, rain: open } = lieOf(on.as),
-    { bare, fresh } = swept ? cleared() : { bare: NONE, fresh: NONE },
+  const { snow, source, swept, wet, freeze } = lieOf(on.as),
+    climate = {
+      ...world,
+      snow: source === "fresh" ? world.snow : undefined,
+      wet: wet === "rings" || wet === "pools" || wet === "submerged" ? world.wet : undefined,
+      ice: freeze === "glaze" ? world.ice : undefined,
+    },
+    { bare, fresh } = (swept ? world.cleared?.() : null) ?? { bare: NONE, fresh: NONE },
     share = (on.share ?? float(snow)).mul(bare.oneMinus()) as unknown as F,
-    top = covered(world, on, share, open);
+    top = covered(climate, on, share, wet === "rings");
   if (!swept) return top;
   const slush = fresh.mul(world.snow ?? 0);
   return {
     colour: top.colour.mul(mix(1, 0.55, slush)),
     rough: mix(top.rough, 0.3, slush.mul(0.7)) as unknown as F,
     normal: top.normal,
+  };
+};
+
+type Ramped = { [K in Lies]: ReturnType<typeof lieOf<K>> extends { ramp: number[] } ? K : never }[Lies];
+export const snowCover = (kind: Ramped, amount: F): F => {
+  const [from, to] = lieOf(kind).ramp;
+  return smoothstep(from, to, amount) as F;
+};
+
+type Frosted = "chalk" | "far-land" | "water";
+export const frostCover = (kind: Frosted, season: F): F => {
+  const [from, to] = lieOf(kind).frost;
+  return smoothstep(from, to, season) as F;
+};
+
+export const freshSnow = (season: F): F => season.add(now.fresh.mul(0.35)).min(1) as F;
+
+export const roofCover = (season: F): { tint: F; depth: F } => ({
+  tint: snowCover("far-roof", season).mul(lieOf("far-roof").snow),
+  depth: snowCover("far-roof", season),
+});
+
+export const plantCover = (kind: "shrub" | "low-plant", season: F, exposed: F): F => {
+  const mask = snowCover(kind, exposed),
+    amount = lieOf(kind).snow;
+  return (kind === "shrub" ? season.mul(mask).mul(amount) : season.mul(amount).mul(mask)) as F;
+};
+
+export const treeCover = (season: F, crown: F, evergreen: Node<"bool">): F => {
+  const tree = lieOf("far-tree");
+  return season.mul(snowCover("far-tree", crown)).mul(evergreen.select(float(tree.evergreen), float(tree.snow))) as F;
+};
+
+export const plantSnow = (colour: V3, amount: F): V3 => mix(colour, vec3(0.6, 0.65, 0.72), amount) as V3;
+
+export const farLandCover = (season: F, wood: F, hard: F): F => {
+  const land = lieOf("far-land");
+  return snowCover("far-land", season).mul(mix(mix(land.snow, land.wood, wood), land.hard, hard)) as F;
+};
+
+export const chalkFade = (season: F): F => {
+  const [from, to] = lieOf("chalk").fade;
+  return smoothstep(from, to, season).oneMinus() as F;
+};
+
+export const markingBare = (snow = NONE): F => snowCover("marking", snow).mul(lieOf("marking").snow).oneMinus() as F;
+
+export const partGrassBare = (season: F): F => float(lieOf("part-grass").snow).sub(season.clamp(0, 1)) as F;
+
+export const fountainWet = (
+  on: Pick<Seen, "colour" | "rough">,
+  basin: F,
+  season: F,
+): Pick<Seen, "colour" | "rough"> => {
+  const { dark, rough } = lieOf("fountain"),
+    under = basin.mul(season.oneMinus());
+  return {
+    colour: on.colour.mul(mix(float(1), float(dark), under)),
+    rough: mix(on.rough, float(rough), under) as F,
+  };
+};
+
+export const brollySheen = (cloth: F, wet: { value: number }): F =>
+  cloth.mul(reference("value", "float", wet)).mul(lieOf("brolly").shine) as F;
+
+export const plantVisible = (season: F): F => {
+  const [from, to] = lieOf("low-plant").fade;
+  return smoothstep(from, to, season).oneMinus() as F;
+};
+
+export const logFrozen = (): F => step(lieOf("floating-log").freezeAt, now.snow) as F;
+
+export const bankSnow = (): F => snowCover("snow-bank", now.snow);
+export const hideSnowProp = (season: F): F => step(season, lieOf("snow-prop").appearAt) as F;
+
+export const waterFreeze = (season: F): { colour: V3; rough: F } => {
+  const { dryRough, frozenRough } = lieOf("water");
+  return {
+    colour: mix(vec3(0.018, 0.03, 0.026), vec3(0.6, 0.66, 0.7), frostCover("water", season)) as V3,
+    rough: mix(float(dryRough), float(frozenRough), season) as F,
   };
 };
