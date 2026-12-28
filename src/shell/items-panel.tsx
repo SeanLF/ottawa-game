@@ -39,7 +39,7 @@ export function ItemsPanel({
       onKeyDown={(e) => {
         if (e.key.startsWith("Arrow") || e.key === " " || e.key === "Enter") e.stopPropagation();
       }}
-      className="fixed top-18 left-4 z-30 grid w-64 max-w-[calc(100vw-2rem)] gap-2 rounded-xl bg-card p-3 text-sm text-card-foreground shadow-sheet"
+      className="fixed top-18 right-4 z-30 grid w-64 max-w-[calc(100vw-2rem)] gap-2 rounded-xl bg-card p-3 text-sm text-card-foreground shadow-sheet"
     >
       <Select
         value={row?.name ?? ""}

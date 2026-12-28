@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
 import { field, spacing } from "./items.json";
@@ -6,24 +6,29 @@ import { field, spacing } from "./items.json";
 interface Drawn {
   object: THREE.Object3D;
   place: Place;
+  row: ItemRow;
 }
-
-const NEAR = spacing.aisle * 5;
 
 interface Setup {
   scene: THREE.Scene;
   rows: ItemRow[];
   byName: ReadonlyMap<string, Source>;
   notes: string[];
-  plaques: ReadonlyMap<string, THREE.Mesh>;
+  plaques: ReadonlyMap<string, THREE.Object3D>;
   update: () => void;
 }
+
+const HIDE = spacing.hide,
+  MOST_DOWNLOADS = 4,
+  BUDGET = 4;
 
 export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) => {
   const nodes = new Map<string, Drawn>(),
     loading = new Set<string>(),
     broken = new Set<string>();
-  let chosen = rows[0]?.name ?? "";
+  let chosen = rows[0]?.places[0]?.id ?? "",
+    eyeX = 0,
+    eyeY = 0;
   const note = (place: Place, why?: unknown) => {
     const text = `${place.source}: ${place.name} could not be drawn${why === undefined ? "" : `: ${reasonOf(why)}`}`;
     if (!notes.includes(text)) {
@@ -31,16 +36,14 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       update();
     }
   };
-  const fail = (row: ItemRow | undefined, place: Place, why?: unknown) => {
+  const fail = (row: ItemRow, place: Place, why?: unknown) => {
     broken.add(place.id);
-    if (row) {
-      const at = row.places.indexOf(place);
-      if (at >= 0) row.places.splice(at, 1);
-    }
+    const at = row.places.indexOf(place);
+    if (at >= 0) row.places.splice(at, 1);
     plaques.get(place.id)?.removeFromParent();
     note(place, why);
   };
-  const request = (row: ItemRow, place: Place, source: Source) => {
+  const placeOf = (row: ItemRow, place: Place, source: Source) => {
     loading.add(place.id);
     void Promise.resolve()
       .then(() => source.make(place.id))
@@ -49,7 +52,11 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           loading.delete(place.id);
           object.position.set(place.x, field.height, -place.y);
           scene.add(object);
-          nodes.set(place.id, { object, place });
+          const plaque = plaques.get(place.id);
+          if (plaque) plaque.visible = true;
+          const sign = plaques.get(`sign:${row.name}`);
+          if (sign) sign.visible = true;
+          nodes.set(place.id, { object, place, row });
         },
         (error: unknown) => {
           loading.delete(place.id);
@@ -57,32 +64,46 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
         },
       );
   };
-  const keep = ({ object }: Drawn, show: boolean) => {
-    object.visible = show;
-    if (show && !object.parent) scene.add(object);
-    if (!show && object.parent) object.removeFromParent();
+  const queue = (): { row: ItemRow; place: Place }[] => {
+    const out: { row: ItemRow; place: Place }[] = [];
+    for (const row of rows)
+      for (const place of row.places)
+        if (!nodes.has(place.id) && !loading.has(place.id) && !broken.has(place.id)) out.push({ row, place });
+    out.sort((a, b) => {
+      const ac = a.place.id === chosen ? -1 : 0,
+        bc = b.place.id === chosen ? -1 : 0;
+      if (ac !== bc) return ac - bc;
+      return Math.hypot(a.place.x - eyeX, a.place.y - eyeY) - Math.hypot(b.place.x - eyeX, b.place.y - eyeY);
+    });
+    return out;
   };
-  const visit = (row: ItemRow, place: Place, eyeX: number, eyeY: number) => {
-    const source = byName.get(place.source);
-    if (!source) return fail(row, place, new Error("no source"));
-    const loaded = nodes.get(place.id),
-      show = row.name === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) < NEAR;
-    if (!loaded && show && !loading.has(place.id) && !broken.has(place.id)) request(row, place, source);
-    else if (loaded) keep(loaded, show);
+  const budget = () => {
+    const began = performance.now();
+    for (const { row, place } of queue()) {
+      if (loading.size >= MOST_DOWNLOADS || performance.now() - began >= BUDGET) break;
+      const source = byName.get(place.source);
+      if (!source) fail(row, place, new Error("no source"));
+      else placeOf(row, place, source);
+    }
+  };
+  const show = () => {
+    for (const { object, place } of nodes.values())
+      object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
   };
   const scan = () => {
-    for (const row of rows)
-      for (const place of [...row.places])
-        visit(row, place, scene.userData.eye?.[0] ?? 0, scene.userData.eye?.[1] ?? 0);
+    show();
+    budget();
   };
   return {
     scan,
     choose: (place: Place) => {
-      const row = rows.find((one) => one.places.includes(place));
-      if (row) chosen = row.name;
+      chosen = place.id;
+      budget();
     },
     eye: (x: number, y: number) => {
-      scene.userData.eye = [x, y];
+      eyeX = x;
+      eyeY = y;
     },
+    loaded: () => nodes.size,
   };
 };
