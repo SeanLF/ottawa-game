@@ -11,7 +11,7 @@ test("everything in the inventory leads to a place, roams the streets with none,
   for (const { slots, carried } of pages)
     for (const s of carried ? slots : []) {
       const at = placeOf(s, HOME, "today");
-      if (s.found) assert.equal(at === null, s.roams === true, s.id);
+      if (s.found) assert.equal(at === null, s.roams !== undefined, s.id);
       else assert.deepEqual([at, s.roams], [null, undefined], s.id);
     }
 });

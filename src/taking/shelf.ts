@@ -13,6 +13,8 @@ const keeps = (next: Shelf): void => {
 };
 export const shelf: {
   asks: string | null;
+  lends: Own | null;
+  sees: (models: readonly string[]) => readonly [number, number] | null;
   has: (id: string) => boolean;
   of: (id: string) => Own | null;
   all: (id: string) => readonly Own[];
@@ -21,6 +23,8 @@ export const shelf: {
   kept: (house: string) => Own | null;
 } = {
   asks: null,
+  lends: null,
+  sees: () => null,
   has: (id) => id in has,
   of: (id) => has[id]?.at(-1) ?? null,
   all: (id) => has[id] ?? [],
