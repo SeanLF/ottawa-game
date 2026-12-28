@@ -63,7 +63,7 @@ export const laneSkin = (world: World): Stuff => {
     at = positionWorld.xz.div(3),
     grain = texture(tar.c, at).rgb.div(vec3(...(tar.mean as [number, number, number]))),
     base = mix(vec3(0.078, 0.077, 0.076), vec3(0.06, 0.2, 0.09), cross).mul(grain),
-    cracks = smoothstep(0.022, 0.0, spots(world.noise, 4.2, positionWorld.xz).r.sub(0.5).abs()),
+    cracks = smoothstep(0.0, 0.022, spots(world.noise, 4.2, positionWorld.xz).r.sub(0.5).abs()).oneMinus(),
     cell = positionWorld.xz.div(3.1).floor(),
     patch = step(0.84, chanceNode(cell)).mul(
       step(0.08, spots(world.noise, 1.7, positionWorld.xz).a)
