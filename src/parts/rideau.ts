@@ -1,8 +1,13 @@
-// @ts-nocheck
 import { pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { FRAME } from "./registry.ts";
+import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Look = string | number;
+type Side = ReturnType<typeof sidesOf>[number];
 
 const WHITE = [0.72, 0.72, 0.7],
   BLACK = [0.028, 0.03, 0.033],
@@ -59,10 +64,14 @@ export const RINGS = [
     [-28.6, -11.3],
   ],
 ];
-export const rideau = (s, x, y, detail) => {
+export const rideau = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, FRAME);
-  const glass = (w, u0, u1, z0, z1, look, seed = 0, out = 0) => {
-    const at = (u, z) => [w.a[0] + w.way[0] * u + w.n[0] * out, w.a[1] + w.way[1] * u + w.n[1] * out, z],
+  const glass = (w: Side, u0: number, u1: number, z0: number, z1: number, look: Look, seed = 0, out = 0) => {
+    const at = (u: number, z: number) => [
+        w.a[0] + w.way[0] * u + w.n[0] * out,
+        w.a[1] + w.way[1] * u + w.n[1] * out,
+        z,
+      ],
       wide = u1 - u0 + seed * 0.001,
       tall = z1 - z0;
     d.face([at(u0, z0), at(u1, z0), at(u1, z1), at(u0, z1)], w.n, look, undefined, [
@@ -72,7 +81,7 @@ export const rideau = (s, x, y, detail) => {
       [0, tall, wide, tall],
     ]);
   };
-  const balcony = (w, u0, u1, z, out) => {
+  const balcony = (w: Side, u0: number, u1: number, z: number, out: number) => {
     if (!detail) {
       d.plate(w, u0, u1, z - 0.2, z + 0.95, out, "plaster", RAIL);
       return;
@@ -83,7 +92,7 @@ export const rideau = (s, x, y, detail) => {
       [u0 + 0.05, -1],
       [u1 - 0.05, 1],
     ]) {
-      const p = (o, h) => [w.a[0] + w.way[0] * u + w.n[0] * o, w.a[1] + w.way[1] * u + w.n[1] * o, h];
+      const p = (o: number, h: number) => [w.a[0] + w.way[0] * u + w.n[0] * o, w.a[1] + w.way[1] * u + w.n[1] * o, h];
       d.face(
         [p(0, z + 0.05), p(out - 0.06, z + 0.05), p(out - 0.06, z + 1.08), p(0, z + 1.08)],
         [w.way[0] * e, w.way[1] * e],
@@ -99,10 +108,11 @@ export const rideau = (s, x, y, detail) => {
     }
   };
   const [north, south] = [NORTH, SOUTH].map(sidesOf);
-  [
+  const wings: [Point[], Side[], number][] = [
     [NORTH, north, STOREYS[0]],
     [SOUTH, south, STOREYS[1]],
-  ].forEach(([ring, sides, floors], wing) => {
+  ];
+  wings.forEach(([ring, sides, floors], wing) => {
     const top = LOW + floors * EACH;
     sides.forEach((w, q) => {
       if (!detail) {
@@ -188,7 +198,7 @@ export const rideau = (s, x, y, detail) => {
   );
   const [street, , , end] = south,
     back = [south[1], south[2]],
-    frame = (u0, u1, z1, look, tone) => {
+    frame = (u0: number, u1: number, z1: number, look: Look, tone: number[]) => {
       d.plate(street, u0, u1, -2, z1, 0.05, look, tone);
       if (detail)
         for (const [a, b, z0, z2] of [
@@ -209,14 +219,15 @@ export const rideau = (s, x, y, detail) => {
     glass(w, 0, w.long, 8.2, LOW, "curtain:1", 7);
   }
   if (!detail) return;
-  for (const [w, from, to, each] of [
+  const runs: [Side, number, number, number][] = [
     [sidesOf(HALL)[0], 5, 20, 3.4],
     [sidesOf(GATE)[0], 0, 15.6, 2.6],
     [street, 24.2, street.long, 2.7],
-  ])
+  ];
+  for (const [w, from, to, each] of runs)
     for (let u = from; u <= to + 0.01; u += each)
       d.block(w, u - 0.05, u + 0.05, -1, w === sidesOf(HALL)[0] ? LOW - 0.8 : 7, 0, 0.14, "metal", BLACK);
-  const say = (w, u, text, z, high, out) => {
+  const say = (w: Side, u: number, text: string, z: number, high: number, out: number) => {
     const p = d.place([w.a[0] + w.way[0] * u + w.n[0] * out, w.a[1] + w.way[1] * u + w.n[1] * out]),
       n = d.way([...w.n]);
     letters(

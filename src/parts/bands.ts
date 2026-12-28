@@ -1,8 +1,17 @@
-// @ts-nocheck
 import { frameOf, pen } from "./classic.ts";
 import { type sheet, unit } from "./sheet.ts";
 
 type Point = number[];
+type Look = string | number;
+interface BandOptions {
+  cap?: [Look, number[] | undefined];
+  closed?: boolean;
+  under?: boolean;
+}
+interface Outcome {
+  at: (u: number, v: number) => Point;
+  out: (u: number, v: number) => Point;
+}
 interface SkinOptions {
   turn?: number;
   seed?: number;
@@ -15,39 +24,50 @@ type Sheet = ReturnType<typeof sheet>;
 
 const FLAT = frameOf(0, [0, 0]);
 export const penOf = (s: Sheet) => pen(s, FLAT);
-export const sideways = (line) =>
+export const sideways = (line: Point[]): Point[] =>
   line.map((p, k) => {
     const [a, b] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]],
       n = [
         [a, p],
         [p, b],
-      ].map(([q, r]) => {
+      ].map(([q, r]): Point | null => {
         const l = Math.hypot(r[0] - q[0], r[1] - q[1]);
         return l < 1e-6 ? null : [(r[1] - q[1]) / l, (q[0] - r[0]) / l];
       }),
-      [u, v] = [n[0] ?? n[1], n[1] ?? n[0]],
-      f = 1 / Math.max(0.4, 1 + u[0] * v[0] + u[1] * v[1]);
+      [u, v] = [n[0] ?? n[1], n[1] ?? n[0]];
+    if (!u || !v) throw new Error("no side");
+    const f = 1 / Math.max(0.4, 1 + u[0] * v[0] + u[1] * v[1]);
     return [(u[0] + v[0]) * f, (u[1] + v[1]) * f];
   });
-export const lengths = (line) =>
-  line.reduce((out, p, k) => {
+export const lengths = (line: Point[]): number[] =>
+  line.reduce<number[]>((out, p, k) => {
     out.push(k ? out[k - 1] + Math.hypot(p[0] - line[k - 1][0], p[1] - line[k - 1][1]) : 0);
     return out;
   }, []);
+const closedRing = (line: Point[]): Point[] => {
+  const pre = line.at(-2);
+  if (!pre) throw new Error("no point");
+  return [pre, ...line, line[1]];
+};
+const lengthOf = (far: number[]): number => {
+  const last = far.at(-1);
+  if (!last) throw new Error("no length");
+  return last;
+};
 export const band = (
-  s,
-  line,
-  [e0, e1],
-  [z0, z1],
-  look,
-  tone,
-  { cap = [look, tone], closed = false, under = false } = {},
+  s: Sheet,
+  line: Point[],
+  [e0, e1]: number[],
+  [z0, z1]: number[],
+  look: Look,
+  tone: number[] | undefined,
+  { cap = [look, tone], closed = false, under = false }: BandOptions = {},
 ) => {
   const d = penOf(s),
-    n = sideways(closed ? [line.at(-2), ...line, line[1]] : line).slice(...(closed ? [1, -1] : [0])),
+    n = sideways(closed ? closedRing(line) : line).slice(...(closed ? [1, -1] : [0])),
     far = lengths(line),
-    at = (k, e, z) => [line[k][0] + n[k][0] * e, line[k][1] + n[k][1] * e, line[k][2] + z],
-    long = far.at(-1);
+    at = (k: number, e: number, z: number) => [line[k][0] + n[k][0] * e, line[k][1] + n[k][1] * e, line[k][2] + z],
+    long = lengthOf(far);
   for (let k = 1; k < line.length; k += 1) {
     const [a, b] = [k - 1, k],
       [u, v] = [far[a], far[b]],
@@ -91,7 +111,7 @@ export const band = (
       d.face([at(k, e0, z0), at(k, e1, z0), at(k, e1, z1), at(k, e0, z1)], m, look, tone);
     }
 };
-const noise = (seed) => (a, b) => {
+const noise = (seed: number) => (a: number, b: number) => {
   const v = Math.sin(a * 12.9898 + b * 78.233 + seed * 37.719) * 43758.5453;
   return v - Math.floor(v);
 };
@@ -151,9 +171,9 @@ export const boulder = (
   for (let k = 0; k < n; k += 1)
     for (let q = 0; q < m; q += 1) {
       const p = [at(k / n, q / m), at((k + 1) / n, q / m), at((k + 1) / n, (q + 1) / m), at(k / n, (q + 1) / m)],
-        c = p.reduce((sum, v) => sum.map((e, i) => e + v[i] / 4), [0, 0, 0]),
+        c = p.reduce<number[]>((sum, v) => sum.map((e, i) => e + v[i] / 4), [0, 0, 0]),
         f = 0.86 + 0.28 * shade(k, q);
-      const tri = (list) => {
+      const tri = (list: Point[]) => {
         const [a, b, e] = list,
           u = b.map((v, i) => v - a[i]),
           w = e.map((v, i) => v - a[i]),
@@ -173,9 +193,17 @@ export const boulder = (
       tri([p[0], p[2], p[3]]);
     }
 };
-export const groove = (s, { at, out }, path, wide, look, tone, lift = 0.006) => {
+export const groove = (
+  s: Sheet,
+  { at, out }: Outcome,
+  path: Point[],
+  wide: number,
+  look: Look,
+  tone: number[] | undefined,
+  lift = 0.006,
+) => {
   const d = penOf(s),
-    p = path.map(([u, v]) => {
+    p = path.map(([u, v]: Point) => {
       const n = out(u, v);
       return { p: at(u, v).map((c, k) => c + n[k] * lift), n };
     }),
@@ -185,7 +213,7 @@ export const groove = (s, { at, out }, path, wide, look, tone, lift = 0.006) => 
       return unit([w[1] * n[2] - w[2] * n[1], w[2] * n[0] - w[0] * n[2], w[0] * n[1] - w[1] * n[0]]);
     });
   for (let k = 1; k < p.length; k += 1) {
-    const e = (q, w) => p[q].p.map((c, i) => c + side[q][i] * w * wide * 0.5);
+    const e = (q: number, w: number) => p[q].p.map((c, i) => c + side[q][i] * w * wide * 0.5);
     d.face([e(k - 1, -1), e(k, -1), e(k, 1)], p[k].n, look, tone);
     d.face([e(k - 1, -1), e(k, 1), e(k - 1, 1)], p[k].n, look, tone);
   }

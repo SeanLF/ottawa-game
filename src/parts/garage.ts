@@ -1,7 +1,10 @@
-// @ts-nocheck
 import { letters } from "./extras.ts";
-import { unit } from "./sheet.ts";
+import { type sheet, unit } from "./sheet.ts";
 import { word } from "./word.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Look = string | number;
 
 export const BASE = 64;
 const OPEN = [
@@ -22,17 +25,17 @@ const PALE = [0.4, 0.39, 0.36],
   RED = [0.5, 0.03, 0.025],
   BLUE = [0.012, 0.07, 0.3],
   none = [0, 0, 1e6, 0];
-export const garage = (s, fine) => {
+export const garage = (s: Sheet, fine: boolean) => {
   const way = [...OPEN, ...DEEP],
     left = way.map((p, k) => {
       const [a, b] = [way[Math.max(0, k - 1)], way[Math.min(way.length - 1, k + 1)]],
         d = unit([b[0] - a[0], b[1] - a[1], 0]);
       return [-d[1], d[0]];
     }),
-    at = (k, off, z) => [way[k][0] + left[k][0] * off, way[k][1] + left[k][1] * off, z - BASE],
+    at = (k: number, off: number, z: number) => [way[k][0] + left[k][0] * off, way[k][1] + left[k][1] * off, z - BASE],
     first = OPEN.length,
     last = way.length - 1;
-  const face = (p, look, tone, up) => {
+  const face = (p: Point[], look: Look, tone: number[] | undefined, up: Point) => {
     const [a, b, , d] = p,
       u = b.map((v, k) => v - a[k]),
       w = d.map((v, k) => v - a[k]),
@@ -66,7 +69,7 @@ export const garage = (s, fine) => {
       [1, 6, 7, 8],
     ]) {
       const [a, b] = [way[k], way[k + 1]],
-        top = (p) => p[ground] + 0.35,
+        top = (p: Point) => p[ground] + 0.35,
         inward = [-left[k][0] * e, -left[k][1] * e, 0];
       face(
         [
@@ -115,7 +118,7 @@ export const garage = (s, fine) => {
     n = left[last],
     out = [-n[1], n[0], 0],
     ahead = [n[1], -n[0]],
-    q = (u, d, z) => [p[0] + n[0] * u + ahead[0] * d, p[1] + n[1] * u + ahead[1] * d, z - BASE],
+    q = (u: number, d: number, z: number) => [p[0] + n[0] * u + ahead[0] * d, p[1] + n[1] * u + ahead[1] * d, z - BASE],
     [r, l, floor, high] = [-p[3], p[6], p[2], 2.55],
     roof = 69.35,
     clear = floor + high;
@@ -143,7 +146,7 @@ export const garage = (s, fine) => {
     [0, 0, 1],
   );
   const turn = (Math.atan2(out[1], out[0]) * 180) / Math.PI,
-    sign = (text, high1, u, z, tone, d = -0.22) =>
+    sign = (text: string, high1: number, u: number, z: number, tone: number[], d = -0.22) =>
       letters(
         s,
         { at: q(u, d, 0).slice(0, 2), face: turn, from: z - BASE, tone, out: 0.02, look: "steel" },
@@ -175,7 +178,7 @@ export const garage = (s, fine) => {
       u = mid + e * 0.25,
       tip = e < 0 ? Math.abs(r - mid) - 0.6 : Math.abs(l - mid) - 0.6;
     s.bar(q(u, -4.4, z - 0.4), q(u, -4.4, z + 0.95), 0.36, "steel", [...ahead, 0], 0.4, [0.62, 0.43, 0.02]);
-    const on = (t) => q(u + e * t * Math.cos(lift), -4.4, z + 0.8 + t * Math.sin(lift));
+    const on = (t: number) => q(u + e * t * Math.cos(lift), -4.4, z + 0.8 + t * Math.sin(lift));
     for (let k = 0; k < 6; k += 1)
       s.bar(on((k / 6) * tip), on(((k + 1) / 6) * tip), 0.09, "steel", [0, 0, 1], 0.11, k % 2 ? RED : WHITE);
     s.bar(

@@ -1,12 +1,23 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
-import { cross, unit } from "./sheet.ts";
+import { cross, type sheet, unit } from "./sheet.ts";
 import { standing } from "./standing.ts";
 import { word } from "./word.ts";
 
-const { bank, floor } = JSON.parse(readFileSync(new URL("./holocaust.json", import.meta.url))),
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Look = string | number;
+interface MeshData {
+  v: number[];
+  t: number[];
+}
+interface HolocaustData {
+  bank: MeshData;
+  floor: MeshData;
+}
+type Line = [Point, Point, number, number];
+const { bank, floor }: HolocaustData = JSON.parse(readFileSync(new URL("./holocaust.json", import.meta.url), "utf8")),
   CONCRETE = [0.52, 0.51, 0.49],
   FLOOR = [0.43, 0.42, 0.395],
   GRAVEL = [0.25, 0.23, 0.2],
@@ -22,7 +33,7 @@ const VOID = [
     [-1376.4, -391.5, 5.9],
   ],
   PILLAR = [-1364.3, -382.3, 3.0, 1.6];
-const LINES = [
+const LINES: Line[] = [
   [[-1424.6, -396.3], [-1404.5, -399.9], -4.6, -3.7],
   [[-1404.5, -399.9], [-1413.6, -404.2], -3.6, -3.4],
   [[-1413.6, -404.2], [-1396.4, -409.6], -3.5, -2.5],
@@ -37,7 +48,7 @@ const LINES = [
   [[-1381.2, -387.5], [-1349.3, -372.0], -2.5, -1.3],
   [[-1349.3, -372.0], [-1347.3, -368.3], -1.3, -1.3],
 ];
-const strip = ([a, b], [c, d], half) => {
+const strip = ([a, b]: Point, [c, d]: Point, half: number): Point[] => {
   const l = Math.hypot(c - a, d - b),
     n = [((d - b) / l) * half, ((a - c) / l) * half];
   return [
@@ -63,9 +74,9 @@ export const WALLS = [
     [-1365.8, -380.8],
   ],
 ];
-export const holocaust = (s, x, y, detail) => {
+export const holocaust = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
-    mesh = ({ v, t }, look, tone) => {
+    mesh = ({ v, t }: MeshData, look: Look, tone: number[]) => {
       for (let k = 0; k < t.length; k += 3) {
         const p = [0, 1, 2].map((q) => [0, 1, 2].map((e) => v[t[k + q] * 3 + e])),
           n = unit(
@@ -86,7 +97,7 @@ export const holocaust = (s, x, y, detail) => {
     };
   mesh(floor, "terrace", FLOOR);
   mesh(bank, "flat", GRAVEL);
-  const wall = (a, b, half, z0, z1) =>
+  const wall = (a: Point, b: Point, half: number, z0: number, z1: number) =>
     standing(
       d,
       a,
@@ -107,9 +118,9 @@ export const holocaust = (s, x, y, detail) => {
   const apex = [-1365.3, -397.6, 6.0],
     end = [-1352.6, -377.9, 2.9],
     west = [-5.5, 3.5],
-    foot = (p) => [p[0] + (west[0] * (p[2] + 7)) / 13, p[1] + (west[1] * (p[2] + 7)) / 13, -7.6],
+    foot = (p: Point) => [p[0] + (west[0] * (p[2] + 7)) / 13, p[1] + (west[1] * (p[2] + 7)) / 13, -7.6],
     thick = [0.42, -0.27, 0.28],
-    back = (p) => p.map((v, k) => v + thick[k]),
+    back = (p: Point) => p.map((v, k) => v + thick[k]),
     F = [foot(apex), foot(end), end, apex],
     B = F.map(back),
     n = unit(
@@ -191,10 +202,11 @@ export const holocaust = (s, x, y, detail) => {
     face = (Math.atan2(-sign.n[1], -sign.n[0]) * 180) / Math.PI,
     flip = Math.cos((face * Math.PI) / 180) > 0 ? -1 : 1,
     look = flip > 0 ? face : face + 180;
-  for (const [text, z] of [
+  const lines: [string, number][] = [
     ["NATIONAL HOLOCAUST MONUMENT", -2.45],
     ["MONUMENT NATIONAL DE L'HOLOCAUSTE", -2.85],
-  ])
+  ];
+  for (const [text, z] of lines)
     letters(
       s,
       {

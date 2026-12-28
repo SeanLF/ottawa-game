@@ -1,34 +1,72 @@
-// @ts-nocheck
 import { ShapeUtils, Vector2 } from "three";
-import { cross, dot, unit } from "./sheet.ts";
+import { cross, dot, type sheet, unit } from "./sheet.ts";
 
-const minus = (a, b) => a.map((v, k) => v - b[k]),
-  size = (ring) =>
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Look = string | number;
+type Kind = "solid" | "glass";
+interface LevelOptions {
+  under?: boolean;
+  holes?: Point[][];
+}
+interface UprightOptions {
+  closed?: boolean;
+  each?: boolean;
+  sheet?: number;
+  kind?: Kind;
+  back?: boolean;
+}
+interface BodyOptions {
+  top?: [Look, number[] | undefined] | null;
+  under?: [Look, number[] | undefined] | null;
+  holes?: Point[][];
+}
+interface ShowcaseOptions {
+  rim?: number;
+  deep?: number;
+  look?: Look;
+  tone?: number[];
+  pane?: Look;
+  top?: [Look, number[] | undefined];
+}
+
+const minus = (a: Point, b: Point) => a.map((v, k) => v - b[k]),
+  size = (ring: Point[]) =>
     ring.reduce((n, [x, y], k) => {
       const [u, v] = ring[(k + 1) % ring.length];
       return n + x * v - u * y;
     }, 0) / 2;
-export const range = (n) => Array.from({ length: n }, (_, k) => k);
-export const against = (ring) => (size(ring) < 0 ? [...ring].reverse() : ring);
-export const facing = (s, points, n, look, tone, wall = points.map(([x, y]) => [x, y, 9, 1]), kind = "solid") => {
+export const range = (n: number) => Array.from({ length: n }, (_, k) => k);
+export const against = (ring: Point[]) => (size(ring) < 0 ? [...ring].reverse() : ring);
+export const facing = (
+  s: Sheet,
+  points: Point[],
+  n: Point,
+  look: Look,
+  tone: number[] | undefined,
+  wall: number[][] = points.map(([x, y]) => [x, y, 9, 1]),
+  kind: Kind = "solid",
+) => {
   const back = dot(cross(minus(points[1], points[0]), minus(points[2], points[0])), n) < 0,
-    turn = (l) => (back ? [...l].reverse() : l);
+    turn = (l: Point[]) => (back ? [...l].reverse() : l);
   s.put(kind, turn(points), unit(n), turn(wall), look, tone);
 };
-export const draped = (s, net, look, tone) => {
+export const draped = (s: Sheet, net: Point[][], look: Look, tone: number[] | undefined) => {
   const rows = net.length,
     wide = net[0].length,
-    far = net[0].reduce((out, p, k) => {
+    far = net[0].reduce<number[]>((out, p, k) => {
       out.push(k ? out[k - 1] + Math.hypot(p[0] - net[0][k - 1][0], p[1] - net[0][k - 1][1]) : 0);
       return out;
     }, []),
-    way = (r, k) =>
+    farEnd = far.at(-1),
+    way = (r: number, k: number) =>
       unit(
         cross(
           minus(net[r][Math.min(wide - 1, k + 1)], net[r][Math.max(0, k - 1)]),
           minus(net[Math.min(rows - 1, r + 1)][k], net[Math.max(0, r - 1)][k]),
         ),
       );
+  if (!farEnd) throw new Error("no length");
   const ups = net.map((row, r) => row.map((_, k) => way(r, k)));
   for (const r of range(rows - 1))
     for (const k of range(wide - 1)) {
@@ -43,36 +81,43 @@ export const draped = (s, net, look, tone) => {
         "solid",
         p,
         unit(cross(minus(p[1], p[0]), minus(p[3], p[0]))),
-        at.map(([a, b]) => [far[b], net[a][b][2], far.at(-1), 1]),
+        at.map(([a, b]) => [far[b], net[a][b][2], farEnd, 1]),
         look,
         tone,
         at.map(([a, b]) => ups[a][b]),
       );
     }
 };
-export const level = (s, ring, z, look, tone, { under = false, holes = [] } = {}) => {
+export const level = (
+  s: Sheet,
+  ring: Point[],
+  z: number | ((x: number, y: number) => number),
+  look: Look,
+  tone: number[] | undefined,
+  { under = false, holes = [] }: LevelOptions = {},
+) => {
   const all = [ring, ...holes].flat(),
-    v = (l) => l.map(([x, y]) => new Vector2(x, y));
+    v = (l: Point[]) => l.map(([x, y]) => new Vector2(x, y));
   for (const t of ShapeUtils.triangulateShape(v(ring), holes.map(v)))
     facing(
       s,
-      t.map((k) => [all[k][0], all[k][1], typeof z === "function" ? z(...all[k]) : z]),
+      t.map((k) => [all[k][0], all[k][1], typeof z === "function" ? z(all[k][0], all[k][1]) : z]),
       [0, 0, under ? -1 : 1],
       look,
       tone,
     );
 };
 export const upright = (
-  s,
-  line,
-  z0,
-  z1,
-  look,
-  tone,
-  { closed = false, each = false, sheet = 0, kind = "solid", back = false } = {},
+  s: Sheet,
+  line: Point[],
+  z0: number | ((x: number, y: number) => number),
+  z1: number | ((x: number, y: number) => number),
+  look: Look,
+  tone: number[] | undefined,
+  { closed = false, each = false, sheet = 0, kind = "solid", back = false }: UprightOptions = {},
 ) => {
   const all = closed ? [...line, line[0]] : line,
-    h = (z, p) => (typeof z === "function" ? z(p[0], p[1]) : z);
+    h = (z: number | ((x: number, y: number) => number), p: Point) => (typeof z === "function" ? z(p[0], p[1]) : z);
   let u = 0;
   const long = all.slice(1).reduce((n, b, k) => n + Math.hypot(b[0] - all[k][0], b[1] - all[k][1]), 0);
   for (const k of range(all.length - 1)) {
@@ -81,8 +126,8 @@ export const upright = (
     if (l < 0.02) continue;
     const [p, q, r, t] = [h(z0, a), h(z0, b), h(z1, b), h(z1, a)],
       n = [((b[1] - a[1]) / l) * (back ? -1 : 1), ((a[0] - b[0]) / l) * (back ? -1 : 1), 0],
-      [u0, u1, w, foot, high] = sheet
-        ? [u, u + l, long, z0, sheet]
+      [u0, u1, w, foot, high]: number[] = sheet
+        ? [u, u + l, long, p, sheet]
         : each || kind === "glass"
           ? [0, l, l, Math.min(p, q), kind === "glass" ? 3 : Math.max(r, t) - Math.min(p, q)]
           : [u, u + l, long, 0, 1];
@@ -108,12 +153,27 @@ export const upright = (
     u += l;
   }
 };
-export const body = (s, ring, z0, z1, look, tone, { top = [look, tone], under = null, holes = [] } = {}) => {
+export const body = (
+  s: Sheet,
+  ring: Point[],
+  z0: number,
+  z1: number,
+  look: Look,
+  tone: number[] | undefined,
+  { top = [look, tone], under = null, holes = [] }: BodyOptions = {},
+) => {
   upright(s, against(ring), z0, z1, look, tone, { closed: true });
-  if (top) level(s, ring, z1, ...top, { holes });
-  if (under) level(s, ring, z0, ...under, { under: true });
+  if (top) level(s, ring, z1, top[0], top[1], { holes });
+  if (under) level(s, ring, z0, under[0], under[1], { under: true });
 };
-export const clear = (s, line, z, high, fine, cap = [0.2, 0.21, 0.21]) => {
+export const clear = (
+  s: Sheet,
+  line: Point[],
+  z: number,
+  high: number,
+  fine: boolean,
+  cap: number[] = [0.2, 0.21, 0.21],
+) => {
   upright(s, line, z, z + high, 3, undefined, { kind: "glass" });
   if (fine)
     for (const k of range(line.length - 1)) {
@@ -122,10 +182,11 @@ export const clear = (s, line, z, high, fine, cap = [0.2, 0.21, 0.21]) => {
         s.bar([a[0], a[1], z + high], [b[0], b[1], z + high], 0.05, "steel", [0, 0, 1], 0.04, cap);
     }
 };
-export const rounded = (ring, cuts, n = 5) =>
+export const rounded = (ring: Point[], cuts: number | number[], n = 5): Point[] =>
   ring.flatMap((p, k) => {
-    const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]],
-      reach = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]),
+    const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]];
+    if (!a || !b) throw new Error("no point");
+    const reach = (q: Point) => Math.hypot(q[0] - p[0], q[1] - p[1]),
       d = Math.min(Array.isArray(cuts) ? cuts[k] : cuts, 0.46 * reach(a), 0.46 * reach(b)),
       [e, f] = [a, b].map((q) => [0, 1].map((i) => p[i] + ((q[i] - p[i]) * d) / reach(q)));
     return range(n + 1).map((m) => {
@@ -133,16 +194,18 @@ export const rounded = (ring, cuts, n = 5) =>
       return [0, 1].map((i) => e[i] * (1 - t) ** 2 + 2 * p[i] * t * (1 - t) + f[i] * t * t);
     });
   });
-export const pieces = (line, step) =>
+export const pieces = (line: Point[], step: number): Point[] =>
   line.flatMap((a, k) => {
     const b = line[k + 1];
     if (!b) return [a];
     const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
     return range(n).map((m) => [0, 1].map((i) => a[i] + ((b[i] - a[i]) * m) / n));
   });
-export const smooth = (ring, each = 4) =>
+export const smooth = (ring: Point[], each = 4): Point[] =>
   ring.flatMap((b, k) => {
-    const [a, c, d] = [ring.at(k - 1), ring[(k + 1) % ring.length], ring[(k + 2) % ring.length]];
+    const a = ring.at(k - 1);
+    if (!a) throw new Error("no point");
+    const [c, d] = [ring[(k + 1) % ring.length], ring[(k + 2) % ring.length]];
     return range(each).map((n) => {
       const t = n / each;
       return [0, 1].map(
@@ -156,38 +219,40 @@ export const smooth = (ring, each = 4) =>
     });
   });
 export const showcase = (
-  s,
-  frame,
-  [u0, u1],
-  [v0, v1],
-  [z0, z1],
-  { rim = 0.8, deep = 0.7, look = "bronze", tone, pane = "curtain:7", top = [look, tone] },
+  s: Sheet,
+  frame: (u: number, v: number) => Point,
+  [u0, u1]: number[],
+  [v0, v1]: number[],
+  [z0, z1]: number[],
+  { rim = 0.8, deep = 0.7, look = "bronze", tone, pane = "curtain:7", top = [look, tone] }: ShowcaseOptions,
 ) => {
-  const at = (u, v, z) => [...frame(u, v), z],
+  const at = (u: number, v: number, z: number) => [...frame(u, v), z],
     out = minus(at(0, 1, 0), at(0, 0, 0)),
     side = minus(at(1, 0, 0), at(0, 0, 0)),
-    minusOf = (n) => n.map((v) => -v),
+    minusOf = (n: Point) => n.map((v) => -v),
     [a, b, c, d] = [u0 + rim, u1 - rim, z0 + rim, z1 - rim],
     w = v1 - deep;
   facing(s, [at(u0, v0, z1), at(u1, v0, z1), at(u1, v1, z1), at(u0, v1, z1)], [0, 0, 1], ...top);
   facing(s, [at(u0, v0, z0), at(u1, v0, z0), at(u1, v1, z0), at(u0, v1, z0)], [0, 0, -1], look, tone);
-  for (const [u, n] of [
-    [u0, minusOf(side)],
-    [u1, side],
-  ])
+  const sideFaces: [number, Point][] = [
+      [u0, minusOf(side)],
+      [u1, side],
+    ],
+    frames: [number, number, number, number][] = [
+      [u0, u1, z0, c],
+      [u0, u1, d, z1],
+      [u0, a, c, d],
+      [b, u1, c, d],
+    ],
+    innerFaces: [number, Point][] = [
+      [a, side],
+      [b, minusOf(side)],
+    ];
+  for (const [u, n] of sideFaces)
     facing(s, [at(u, v0, z0), at(u, v1, z0), at(u, v1, z1), at(u, v0, z1)], n, look, tone);
-  for (const [p, q, r, t] of [
-    [u0, u1, z0, c],
-    [u0, u1, d, z1],
-    [u0, a, c, d],
-    [b, u1, c, d],
-  ])
+  for (const [p, q, r, t] of frames)
     facing(s, [at(p, v1, r), at(q, v1, r), at(q, v1, t), at(p, v1, t)], out, look, tone);
-  for (const [u, n] of [
-    [a, side],
-    [b, minusOf(side)],
-  ])
-    facing(s, [at(u, w, c), at(u, v1, c), at(u, v1, d), at(u, w, d)], n, look, tone);
+  for (const [u, n] of innerFaces) facing(s, [at(u, w, c), at(u, v1, c), at(u, v1, d), at(u, w, d)], n, look, tone);
   for (const [z, n] of [
     [c, 1],
     [d, -1],
@@ -202,9 +267,9 @@ export const showcase = (
     [0, h, l, h],
   ]);
 };
-export const shrub = (s, [x, y, z], r, seed, fine) => {
+export const shrub = (s: Sheet, [x, y, z]: Point, r: number, seed: number, fine: boolean) => {
   const n = fine ? 8 : 4,
-    dice = (k) => {
+    dice = (k: number) => {
       const v = Math.sin(seed * 12.99 + k * 78.23) * 43758.55;
       return v - Math.floor(v);
     };

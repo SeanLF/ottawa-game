@@ -1,22 +1,36 @@
-// @ts-nocheck
 import { boulder } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";
-import { statue } from "./statues.ts";
+import { type sheet } from "./sheet.ts";
+import { type StatueParts, statue } from "./statues.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Row = [number, number, number, number?, number?];
+interface CoatOptions {
+  from?: number;
+  turn?: number;
+  folds?: number;
+  deep?: number;
+}
+interface Kit {
+  rope: (points: Point[], sides?: number) => void;
+  coat: (rings: Row[], options?: CoatOptions) => void;
+}
 
 const BRONZE = [0.055, 0.045, 0.036],
   GRANITE = [0.37, 0.35, 0.32],
   LIMESTONE = [0.47, 0.455, 0.42];
-const kit = (s, { to, way }, detail) => {
-  const put = ({ at, up, index }) =>
+const kit = (s: Sheet, { to, way }: StatueParts, detail: boolean): Kit => {
+  const put = ({ at, up, index }: { at: Point[]; up: Point[]; index: number[] }) =>
     s.mesh({ at: at.map(to), up: up.map(way), index, look: "bronze", tone: BRONZE }, 0, 0);
   return {
     rope: (points, sides = 6) => put(tube(detail ? curve(points, 4) : points, detail ? sides : 4)),
-    coat: (rings, { from = 0, turn = Math.PI * 2, folds = 0, deep = 0 } = {}) => {
+    coat: (rings: Row[], { from = 0, turn = Math.PI * 2, folds = 0, deep = 0 }: CoatOptions = {}) => {
       const n = detail ? 24 : 10,
-        at = [],
-        up = [],
-        index = [];
+        at: Point[] = [],
+        up: Point[] = [],
+        index: number[] = [];
       rings.forEach(([y, a, b, x = 0, z = 0], r) => {
         for (let k = 0; k <= n; k += 1) {
           const t = from + (turn * k) / n,
@@ -35,7 +49,7 @@ const kit = (s, { to, way }, detail) => {
     },
   };
 };
-const wheel = ({ rope }, [x, y, z], r, thick) => {
+const wheel = ({ rope }: Kit, [x, y, z]: Point, r: number, thick: number) => {
   rope(
     Array.from({ length: 13 }, (_, k) => {
       const t = (k / 12) * Math.PI * 2;
@@ -44,7 +58,7 @@ const wheel = ({ rope }, [x, y, z], r, thick) => {
     5,
   );
 };
-export const champlain = (s, _x, _y, detail) => {
+export const champlain = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const [x, y, z] = PLACES.champlain,
     face = 262,
     up = 0.62;
@@ -130,7 +144,7 @@ export const champlain = (s, _x, _y, detail) => {
     ]);
   });
 };
-export const innini = (s, _x, _y, detail) => {
+export const innini = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const [x, y, z] = PLACES.innini,
     face = 82,
     up = 0.62;

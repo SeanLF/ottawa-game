@@ -17,8 +17,8 @@ interface MeshData {
   t: number[];
 }
 export interface StatueParts {
-  to: (p: Triple) => Point;
-  way: (p: Triple) => Point;
+  to: (p: Point) => Point;
+  way: (p: Point) => Point;
   rod: (p: Triple, q: Triple, wide: number, up?: Triple, high?: number) => void;
 }
 
@@ -157,8 +157,8 @@ export const statue = (
 ) => {
   const a = (face * Math.PI) / 180,
     [c, k] = [Math.cos(a), Math.sin(a)],
-    way = ([x, y, z]: Triple) => [z * c - x * k, z * k + x * c, y],
-    to = (p: Triple) => way(p).map((q, i) => q * scale + place[i]);
+    way = ([x, y, z]: Point) => [z * c - x * k, z * k + x * c, y],
+    to = (p: Point) => way(p).map((q, i) => q * scale + place[i]);
   cast(s, shapes[name][detail ? "near" : "far"], way, to, look, tone);
   held({
     to,
