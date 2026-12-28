@@ -23,6 +23,7 @@ const first = () =>
     ...(url.has("season") && { month: monthOf[url.get("season") as Season] }),
     ...(url.has("month") && { month: Number(url.get("month")) }),
     ...((url.has("hour") || url.has("month")) && { now: false }),
+    ...(url.has("weather") && { weather: url.get("weather") }),
     ...(url.has("now") && { now: true }),
     ...(url.has("dream") && { style: url.get("dream") === "1" ? "solarpunk" : "today" }),
     ...(url.get("nordic") === "1" && { style: "nordic" }),

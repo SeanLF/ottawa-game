@@ -1,4 +1,5 @@
 import rows from "./months.json" with { type: "json" };
+import weathers from "./weathers.json" with { type: "json" };
 
 const seasons = ["spring", "summer", "autumn", "winter"] as const;
 export type Season = (typeof seasons)[number];
@@ -7,8 +8,10 @@ interface Air {
   rain: number;
   cloud: number;
   mist: number;
+  ice?: number;
 }
 export interface Climate extends Air {
+  ice: number;
   name: string;
   season: Season;
   snow: number;
@@ -25,8 +28,15 @@ export interface Live extends Air {
   says: string | null;
   degrees: number | null;
 }
-const DEEP = 12;
-export const months = rows as Climate[];
+const DEEP = 12,
+  FREEZES = 0.5,
+  GLAZES = 2.5;
+export const months = (rows as Omit<Climate, "ice">[]).map((m): Climate => ({ ...m, ice: 0 }));
+export const skiesOn: Readonly<Record<string, Partial<Climate>>> = Object.fromEntries(
+  weathers.map(({ id, air }) => [id, air]),
+);
+const glazed = ({ rain, degrees }: Live): number =>
+  degrees !== null && degrees <= FREEZES ? Math.min(1, rain * GLAZES) : 0;
 export const monthOf: Record<Season, number> = { spring: 5, summer: 7, autumn: 10, winter: 1 };
 export const climate = (month: number, live: Live | null = null): Climate => {
   const usual = months[Math.max(0, Math.min(11, Math.round(month) - 1))];
@@ -38,6 +48,7 @@ export const climate = (month: number, live: Live | null = null): Climate => {
     rain: live.rain,
     cloud: live.cloud,
     mist: live.mist,
+    ice: glazed(live),
   };
 };
 const parts = new Intl.DateTimeFormat("en-CA", {

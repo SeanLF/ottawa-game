@@ -241,7 +241,15 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     real.setClearColor(tone, alpha);
     real.autoClear = auto;
   });
-  real.dress = dresser({ noise, land: null, night: air.night, snow: live.season.x, old: oldHere });
+  real.dress = dresser({
+    noise,
+    land: null,
+    night: air.night,
+    snow: live.season.x,
+    wet: live.fallen.x,
+    ice: live.fallen.y,
+    old: oldHere,
+  });
   behind();
   setTimeout(() => {
     console.info("not drawn on WebGPU:", JSON.stringify(missing()));

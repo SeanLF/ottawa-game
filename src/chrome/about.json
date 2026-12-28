@@ -1,6 +1,7 @@
 {
   "/now": "Use the current time and weather.",
   "/month": "The month sets the foliage, snow, clothing and canal ice.",
+  "/weather": "Rain wets the streets, and freezing rain puts ice on everything. Usual follows the month.",
   "/hour": "The hour sets shop hours, traffic and street lighting.",
   "/transit": "Buses and the O-Train.",
   "/cars": "Show moving and parked motor vehicles. Keep your own vehicle.",

@@ -1,0 +1,7 @@
+[
+  { "id": "clear", "name": "Clear", "air": { "snowing": 0, "rain": 0, "cloud": 0, "mist": 0, "ice": 0 } },
+  { "id": "rain", "name": "Rain", "air": { "snowing": 0, "rain": 0.5, "cloud": 0.9, "mist": 0.1, "ice": 0 } },
+  { "id": "snow", "name": "Snow", "air": { "snowing": 0.9, "rain": 0, "cloud": 0.6, "mist": 0.05, "ice": 0 } },
+  { "id": "freezing", "name": "Freezing rain", "air": { "snowing": 0, "rain": 0.4, "cloud": 0.95, "mist": 0.2, "ice": 1 } },
+  { "id": "fog", "name": "Fog", "air": { "snowing": 0, "rain": 0, "cloud": 0.8, "mist": 0.9, "ice": 0 } }
+]

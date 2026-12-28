@@ -36,6 +36,11 @@ export const live = {
   season: uniform(new THREE.Vector4())
     .setGroup(renderGroup)
     .onRenderUpdate(({ scene }) => (scene && rooms.has(scene) ? drySeason : citySeason.copy(uni.uSeason.value))),
+  fallen: uniform(new THREE.Vector2())
+    .setGroup(renderGroup)
+    .onRenderUpdate(({ scene }, self) =>
+      scene && rooms.has(scene) ? self.value.set(0, 0) : self.value.set(uni.uWet.value, uni.uIce.value),
+    ),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
 export const placed = (shape: () => Placed): V3 =>

@@ -17,7 +17,7 @@ import type { Node } from "three/webgpu";
 import { cleared } from "../winter/cleared.ts";
 import { Stuff } from "./light.ts";
 import { scan } from "./sets.ts";
-import { snowy, type World } from "./skins.ts";
+import { lying, type World } from "./weather.ts";
 import { oldHere } from "./years.ts";
 
 type F = Node<"float">;
@@ -66,7 +66,7 @@ export const laneSkin = (world: World): Stuff => {
     laid = mix(ruled, vec3(0.42, 0.41, 0.385), kerb),
     earth = mix(laid, vec3(0.215, 0.176, 0.13), oldHere()),
     { bare, fresh } = cleared(),
-    top = snowy(
+    top = lying(
       world,
       float(0.42).mul(bare.oneMinus()) as unknown as F,
       earth as unknown as V3,

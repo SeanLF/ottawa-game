@@ -21,7 +21,7 @@ const left = {
 
 test("a reload brings back month, hour, view, vehicle and the switches", () => {
   const { layers: _, game: __, fly: ___, ...now } = restored(left, {});
-  assert.deepEqual(now, { ...left, who: ready(left.who) });
+  assert.deepEqual(now, { weather: "usual", ...left, who: ready(left.who) });
 });
 test("every setting has a control but who he is, which has a page of its own", () => {
   const all = fieldsOf(z.toJSONSchema(shape, { io: "input" }), {}, ["/who"]).map((f) => f.path);

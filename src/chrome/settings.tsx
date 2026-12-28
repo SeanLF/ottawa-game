@@ -19,6 +19,7 @@ import { register } from "../games/register";
 import lines from "./about.json";
 import { LISTING } from "../cities/city";
 import { catalog } from "./catalog";
+import weathers from "../core/weathers.json" with { type: "json" };
 import { aim, apart, change, type Field, fieldsOf, groupsOf, rowsOf, type Waits } from "./fields.ts";
 import type { Entry } from "./entries.ts";
 import { registry } from "./parts";
@@ -37,6 +38,8 @@ const words = {
     "/style": "Ottawa",
     ...Object.fromEntries(LISTING.map(({ id, says }) => [`/style/${id}`, says])),
     "/hour": "Time",
+    "/weather/usual": "Usual",
+    ...Object.fromEntries(weathers.map(({ id, name }) => [`/weather/${id}`, name])),
     "/camera": "View",
     "/ride": "Travel",
     "/mounties": "Mounties",
