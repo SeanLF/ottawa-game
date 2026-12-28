@@ -25,9 +25,11 @@ import type { Texture } from "three";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { Surface } from "../draw/blocks/surface.ts";
+import { evenly } from "../gpu/sets.ts";
 import { uSeason } from "../winter/season.ts";
 import { LEVEL, REGION } from "./plan.ts";
 import type { Files } from "./files.ts";
+import { type Plans, tilled } from "./tilled.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -58,13 +60,17 @@ export const heightOf =
       coarse = (texture(wide, square(p, WIDE)).level(float(0)) as unknown as V4).r;
     return mix(coarse, fine, inner) as unknown as F;
   };
-export const land = ({ photos, heights }: Files, high: Texture, cells: Texture): Surface =>
+export const land = (
+  { photos, heights }: Files,
+  drawn: Plans & { high: { value: Texture } },
+  cells: Texture,
+): Surface =>
   new Surface("far land", () => {
     const origin = modelWorldMatrix.mul(vec4(0, 0, 0, 1)) as unknown as V4,
       node = attribute<"vec3">("node", "vec3"),
       home = origin.xz.mul(vec2(1, -1)),
       rel = node.xy.add(positionGeometry.xy.mul(node.z)),
-      up = heightOf(high, heights[0].map),
+      up = heightOf(drawn.high.value, heights[0].map),
       middle = home.add(node.xy).add(CELL / 2),
       owner = ownerAt(cells, middle),
       eye = vec2(cameraPosition.x, cameraPosition.z.negate()),
@@ -81,20 +87,24 @@ export const land = ({ photos, heights }: Files, high: Texture, cells: Texture):
       ) as unknown as V4,
       seen = shot.rgb,
       grey = seen.dot(vec3(0.3, 0.6, 0.1)),
-      leaf = smoothstep(
+      plan = tilled(drawn, p),
+      { known } = plan,
+      hard = plan.road.max(plan.walk).mul(known),
+      shotLeaf = smoothstep(
         0.02,
         0.14,
         seen.g.mul(2).sub(seen.r).sub(seen.b).div(seen.r.add(seen.g).add(seen.b).add(0.004)),
       ),
-      wood = leaf.mul(smoothstep(0.1, 0.19, grey).oneMinus()),
-      water = smoothstep(0.35, 0.65, shot.a.oneMinus()),
+      wood = mix(shotLeaf.mul(smoothstep(0.1, 0.19, grey).oneMinus()), plan.wood, known),
+      water = mix(smoothstep(0.35, 0.65, shot.a.oneMinus()), plan.water, known),
       ice = smoothstep(0.35, 0.75, season.x),
       built = mix(vec3(grey), seen, 0.35).mul(0.5),
       grown = mix(vec3(0.62, 1, 0.3).mul(grey), seen, 0.35).mul(0.52),
-      summer = mix(built, grown, leaf),
-      autumn = mix(summer, vec3(1.95, 0.95, 0.3).mul(grey), wood.mul(season.y).mul(0.8)),
-      bare = mix(autumn, vec3(0.105, 0.086, 0.072).mul(grey.mul(5).add(0.6)), wood.mul(season.w).mul(0.85)),
-      white = smoothstep(0.05, 0.6, season.x).mul(mix(0.92, 0.5, wood)),
+      summer = mix(mix(built, grown, shotLeaf), plan.colour, known),
+      light = evenly(summer).mul(2),
+      autumn = mix(summer, vec3(1.95, 0.95, 0.3).mul(light), wood.mul(season.y).mul(0.8)),
+      bare = mix(autumn, vec3(0.105, 0.086, 0.072).mul(light.mul(5).add(0.6)), wood.mul(season.w).mul(0.85)),
+      white = smoothstep(0.05, 0.6, season.x).mul(mix(mix(0.92, 0.5, wood), 0.25, hard)),
       ground = mix(bare, vec3(0.7, 0.75, 0.83), white),
       deep = mix(vec3(0.022, 0.034, 0.036), vec3(0.62, 0.67, 0.74), ice),
       step1 = off.mul(0.02).clamp(16, 128),

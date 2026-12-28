@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { spare, tablet } from "../detail/settings";
 import type { Afar } from "../old/afar";
+import { into } from "../draw/blocks/offscreen.ts";
 import { paster } from "./heights.ts";
-import { GROUND, MARGIN, type Piece, UNIT } from "./pieces";
+import { GROUND, type Piece, UNIT } from "./pieces";
+import { cover, dot, frame, full, OLDER, range, stroke, then as thenShare, wipe, wood } from "./strokes.ts";
 
 export const HALVES = [1024, 4096, 16384];
 const SIZE = spare ? tablet.farPlanSize : 2048,
@@ -11,76 +13,15 @@ const SIZE = spare ? tablet.farPlanSize : 2048,
   STRIDES = [128, 512, 2048],
   RESTS = [0.1, 0.6, 2.5],
   WORDS = 2;
-const uThen = { value: 0 },
-  plain = (vertexShader: string, fragmentShader: string, most: boolean): THREE.RawShaderMaterial =>
-    new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: `precision highp float; uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix; uniform float range;\n${vertexShader}`,
-      fragmentShader: `precision highp float; uniform float range; uniform float then; out vec4 paint;\n${fragmentShader}`,
-      uniforms: { range: { value: 1 }, then: uThen },
-      depthTest: false,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      ...(most
-        ? {
-            transparent: true,
-            blending: THREE.CustomBlending,
-            blendEquation: THREE.MaxEquation,
-            blendSrc: THREE.OneFactor,
-            blendDst: THREE.OneFactor,
-          }
-        : { blending: THREE.NoBlending }),
-    });
 export const REGION = { x: -26624, y: -24576, w: 53248, h: 45056 },
   LEVEL = 80;
-const OLDER = 4,
-  channel = `vec4 on(float k0) { float older = step(3.5, k0), k = k0 - ${OLDER.toFixed(1)} * older; return vec4(k < 0.5, k > 0.5 && k < 1.5, k > 1.5 && k < 2.5, k > 2.5) * mix(k > 2.5 ? 1.0 : 1.0 - then, then, older); }`;
-const stroke = plain(
-  `
-in vec2 position; in vec4 line; in vec2 kind; out vec2 at; flat out vec4 ends; flat out vec2 what;
-void main() {
-  vec2 a = (modelMatrix * vec4(line.xy, 0.0, 1.0)).xy, b = (modelMatrix * vec4(line.zw, 0.0, 1.0)).xy, v = b - a; float l = length(v), r = kind.x / 40.0 + range; v = l > 0.001 ? v / l : vec2(1.0, 0.0);
-  at = mix(a, b, step(0.0, position.x)) + v * position.x * r + vec2(-v.y, v.x) * position.y * r; ends = vec4(a, b); what = vec2(kind.x / 40.0, kind.y); gl_Position = projectionMatrix * viewMatrix * vec4(at, 0.0, 1.0);
-}`,
-  `
-in vec2 at; flat in vec4 ends; flat in vec2 what; ${channel}
-void main() { vec2 v = ends.zw - ends.xy, p = at - ends.xy; float t = clamp(dot(p, v) / max(dot(v, v), 0.0001), 0.0, 1.0); paint = on(what.y) * clamp(0.5 + (what.x - length(p - v * t)) / (2.0 * range), 0.0, 1.0); }`,
-  true,
-);
-const full = plain(
-  "in vec4 spot; flat out float what; void main() { what = spot.z; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(spot.xy, 0.0, 1.0); }",
-  `flat in float what; ${channel} void main() { paint = on(what); }`,
-  true,
-);
-const cover = plain(
-  "in vec2 spot; in vec4 tone; flat out vec4 what; void main() { what = tone; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(spot, 0.0, 1.0); }",
-  "flat in vec4 what; void main() { paint = what; }",
-  false,
-);
-const dot = plain(
-  "in vec2 position; in vec4 tree; flat out float high; void main() { high = 0.50 + tree.z * 0.0012; vec2 at = (modelMatrix * vec4(tree.xy, 0.0, 1.0)).xy + position * max(3.0, range * 0.26); gl_Position = projectionMatrix * viewMatrix * vec4(at, 0.0, 1.0); }",
-  "flat in float high; void main() { paint = vec4(high, 0.0, 0.0, 0.0); }",
-  true,
-);
-const wood = (crowns: Uint8Array, side: number): THREE.RawShaderMaterial => {
-  const n = Math.sqrt(crowns.length),
-    map = new THREE.DataTexture(crowns, n, n, THREE.RedFormat),
-    m = plain(
-      `in vec2 position; out vec2 at; void main() { at = position * 0.5 + 0.5; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4((at * ${side.toFixed(1)} + ${MARGIN.toFixed(1)}) * ${UNIT.toFixed(1)}, 0.0, 1.0); }`,
-      "precision highp sampler2D; in vec2 at; uniform sampler2D from; void main() { float h = texture(from, at).r * 25.5; paint = vec4(h > 1.2 ? 0.5 + h * 0.012 : 0.0, 0.0, 0.0, 0.0); }",
-      true,
-    );
-  Object.assign(map, {
-    minFilter: THREE.LinearMipmapLinearFilter,
-    magFilter: THREE.LinearFilter,
-    generateMipmaps: true,
-    needsUpdate: true,
-  });
-  m.uniforms.from = { value: map };
-  return m;
-};
+
 const quad = new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], WORDS),
   corners = [0, 1, 2, 0, 2, 3];
+const SPOT: [string, number, number][] = [
+  ["position", 2, 0],
+  ["kind", 2, 2],
+];
 const shape = (
   parts: [
     name: string,
@@ -101,15 +42,13 @@ const shape = (
     for (const [name, size, at] of views)
       g.setAttribute(name, new THREE.InterleavedBufferAttribute(all, size, at, unit));
   }
-  if (!many) g.setDrawRange(0, parts[0][1].length / parts[0][2]);
+  const count = parts[0][1].length / parts[0][2];
+  if (g instanceof THREE.InstancedBufferGeometry) g.instanceCount = count;
+  else g.setDrawRange(0, count);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   return g;
 };
-const wipe = plain(
-  `in vec2 position; void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4((position * 1024.0 + ${(MARGIN + 1024).toFixed(1)}) * ${UNIT.toFixed(1)}, 0.0, 1.0); }`,
-  "void main() { paint = vec4(0.0); }",
-  false,
-);
+const inks = { stroke: stroke(), full: full(), cover: cover(), dot: dot(), wipe: wipe() };
 interface Drawn {
   piece: Piece;
   middle: THREE.Vector2;
@@ -132,8 +71,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     eye = new THREE.OrthographicCamera(),
     hardly = new THREE.Scene(),
     softly = new THREE.Scene(),
-    drawn = new Map<Piece, Drawn>(),
-    clear = new THREE.Color();
+    drawn = new Map<Piece, Drawn>();
   const high = new THREE.RenderTarget(REGION.w / STEP, REGION.h / STEP, {
       type: THREE.HalfFloatType,
       format: THREE.RedFormat,
@@ -143,6 +81,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     }),
     sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", quad).setIndex(corners)),
     onto = paster();
+  sheet.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   const paste = (from: THREE.Texture, [x, y, w, h]: readonly number[], part = [0, 0, 1, 1]): void =>
     onto(high, from, [(x - REGION.x) / REGION.w, (y - REGION.y) / REGION.h, w / REGION.w, h / REGION.h], part);
   const whole = 2 * wide.half;
@@ -208,11 +147,11 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
             ],
             true,
           ),
-          stroke,
+          stroke(),
           whole,
           8,
         ),
-        put(hardly, shape([["spot", kinds(then.hard, 4, 2), 4, [["spot", 4, 0]], false]], false), full, whole, 9),
+        put(hardly, shape([["spot", kinds(then.hard, 4, 2), 4, SPOT, false]], false), full(), whole, 9),
       ];
       for (const m of older) {
         m.scale.setScalar(1);
@@ -220,7 +159,7 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
       }
     }
     for (const m of older ?? []) m.visible = then !== null;
-    uThen.value = Number(then !== null);
+    thenShare.value = Number(then !== null);
     stale.fill(true);
   };
   const add = (p: Piece, high1 = p.high): void => {
@@ -230,8 +169,8 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
       middle = new THREE.Vector2(p.a * p.side + half, p.b * p.side + half),
       meshes: Drawn["meshes"] = {};
     if (near) {
-      meshes.clean = put(hardly, sheet.geometry, wipe, p, 3);
-      meshes.blank = put(softly, sheet.geometry, wipe, p, 3);
+      meshes.clean = put(hardly, sheet.geometry, inks.wipe, p, 3);
+      meshes.blank = put(softly, sheet.geometry, inks.wipe, p, 3);
     }
     if (p.lines.length)
       meshes.marks = put(
@@ -251,29 +190,33 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
           ],
           true,
         ),
-        stroke,
+        inks.stroke,
         p,
         first + 1,
       );
     if (p.hard.length)
-      meshes.hard = put(hardly, shape([["spot", p.hard, 4, [["spot", 4, 0]], false]], false), full, p, first + 2);
+      meshes.hard = put(hardly, shape([["spot", p.hard, 4, SPOT, false]], false), inks.full, p, first + 2);
     if (p.land.length)
       meshes.land = put(
         softly,
         shape(
           [
-            ["spot", p.land, 2, [["spot", 2, 0]], false],
+            ["spot", p.land, 2, [["position", 2, 0]], false],
             ["tone", p.tones, 4, [["tone", 4, 0]], true],
           ],
           false,
         ),
-        cover,
+        inks.cover,
         p,
         first + 1,
       );
     if (p.trees.length)
-      meshes.trees = put(softly, shape([["tree", p.trees, 4, [["tree", 4, 0]], false]], true), dot, p, first + 2);
-    if (p.crowns.length) meshes.wood = put(softly, sheet.geometry, wood(p.crowns, p.side), p, first + 3);
+      meshes.trees = put(softly, shape([["tree", p.trees, 4, [["tree", 4, 0]], false]], true), inks.dot, p, first + 2);
+    if (p.crowns.length) {
+      const { made, map } = wood(p.crowns, p.side);
+      meshes.wood = put(softly, sheet.geometry, made, p, first + 3);
+      made.addEventListener("dispose", () => map.dispose());
+    }
     const one = { piece: p, middle, meshes };
     drawn.set(p, one);
     if (near) lay(p, high1);
@@ -288,23 +231,14 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
       m?.geometry.dispose();
     }
     for (const m of [clean, blank, crowns]) m?.removeFromParent();
-    if (crowns) {
-      const m = crowns.material as THREE.RawShaderMaterial;
-      m.uniforms.from.value.dispose();
-      m.dispose();
-    }
+    if (crowns) (crowns.material as THREE.Material).dispose();
     drawn.delete(p);
   };
   const draw = (k: number): void => {
     const { x, y } = middles[k],
-      h = HALVES[k],
-      was = renderer.getRenderTarget(),
-      auto = renderer.autoClear,
-      alpha = renderer.getClearAlpha(),
-      range = (4 * 2 * h) / SIZE;
-    renderer.getClearColor(clear);
-    Object.assign(eye, { left: x - h, right: x + h, bottom: y - h, top: y + h, near: -1, far: 1 });
-    eye.updateProjectionMatrix();
+      h = HALVES[k];
+    frame.value.set(x, y, h);
+    range.value = (4 * 2 * h) / SIZE;
     for (const one of drawn.values()) {
       const { marks } = one.meshes,
         on = (k < 2 || one.piece.kind === "wide") && inside(one, x, y, h);
@@ -314,16 +248,8 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
           ? one.piece.streets
           : one.piece.lines.length / 6;
     }
-    for (const m of [stroke, full, cover, dot]) m.uniforms.range.value = range;
-    renderer.autoClear = true;
-    renderer.setClearColor(0, 0);
-    renderer.setRenderTarget(edges, k);
-    renderer.render(hardly, eye);
-    renderer.setRenderTarget(land, k);
-    renderer.render(softly, eye);
-    renderer.setRenderTarget(was);
-    renderer.setClearColor(clear, alpha);
-    renderer.autoClear = auto;
+    into(edges, hardly, eye, true, k);
+    into(land, softly, eye, true, k);
     uniforms.uWin.value[k].set(x, y, h);
   };
   const last = HALVES.map(() => -1e9);
