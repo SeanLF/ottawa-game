@@ -1,8 +1,7 @@
-import { covers, edges, topAt } from "./shape.ts";
+import { covers, edges, type Part, topAt, type Wall } from "./shape.ts";
 import type { sheet } from "./sheet.ts";
 
 type Point = number[];
-type WallFace = { a: Point; b: Point; down: Point; n: Point };
 type PutFn = (
   kind: "solid" | "glass",
   points: Point[],
@@ -12,7 +11,7 @@ type PutFn = (
   tone: number[] | undefined,
 ) => void;
 type BarFn = (a: Point, b: Point, w: number, look: string, up: Point, tall: number, tone: number[] | undefined) => void;
-type WallFn = (kind: "solid" | "glass", wall: WallFace, look: string | number, tone: number[] | undefined) => void;
+type WallFn = (kind: "solid" | "glass", wall: Wall, look: string | number, tone: number[] | undefined) => void;
 interface PutDraw {
   put: PutFn;
 }
@@ -26,11 +25,7 @@ interface LookDraw {
     tone: number[] | undefined,
   ) => void;
 }
-interface PartLike {
-  ring: Point[];
-  holes: Point[][];
-  roof: Point[][];
-}
+type PartLike = Pick<Part, "ring" | "holes" | "roof">;
 interface BarDraw {
   bar: BarFn;
 }
@@ -408,7 +403,7 @@ interface RecessOptions {
 }
 export const recess = (
   s: WallDraw,
-  w: WallFace,
+  w: Wall,
   bands: number[][],
   { wall, tone, detail, deep = 2.6, every = 3.1 }: RecessOptions,
 ) => {
@@ -469,10 +464,8 @@ export const recess = (
   }
   piece(from, [w.a[2], w.b[2]], 0, long);
 };
-interface BayRow {
+interface BayRowBase {
   first: number;
-  last?: number;
-  every?: number;
   wide: number;
   from: number;
   to: number;
@@ -482,6 +475,7 @@ interface BayRow {
   bow?: number;
   edge?: number[];
 }
+type BayRow = (BayRowBase & { every: number; last: number }) | (BayRowBase & { every?: undefined; last?: undefined });
 interface BaysOptions {
   look: string;
   tone?: number[];
@@ -491,7 +485,7 @@ interface BaysOptions {
 }
 export const bays = (
   s: PutDraw,
-  w: WallFace,
+  w: Wall,
   rows: BayRow[],
   { look, tone, frame = 0, detail, mid = false }: BaysOptions,
 ) => {
@@ -509,7 +503,7 @@ export const bays = (
     high = Math.max(w.a[2], w.b[2]);
   const holes = rows
     .flatMap((r) =>
-      Array.from({ length: r.every ? Math.floor(((r.last ?? r.first) - r.first) / r.every + 1.01) : 1 }, (_, k) => {
+      Array.from({ length: r.every ? Math.floor((r.last - r.first) / r.every + 1.01) : 1 }, (_, k) => {
         const u = (r.first + k * (r.every ?? 0) - start) * turn;
         return { r, u0: u - r.wide / 2, u1: u + r.wide / 2, z0: r.from, z1: r.to };
       }),
