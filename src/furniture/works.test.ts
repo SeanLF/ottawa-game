@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { hatches } from "../city/shops.ts";
 import { standing } from "./pieces.ts";
-import type { Kind, Row } from "./stock.ts";
+import type { Kind } from "../design/item-kind.ts";
+import type { Row } from "./stock.ts";
 import { forms, onWork, withWorks, works } from "./works.ts";
 
 const generic: Kind = {

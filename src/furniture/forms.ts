@@ -11,6 +11,7 @@ import {
 } from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { curve, tube } from "../parts/maman.ts";
+import { PRINT } from "./print.ts";
 
 export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];
@@ -18,8 +19,7 @@ export const PAINT = 0,
   WOOD = 1,
   CLOTH = 3,
   GLOW = 6;
-const PRINT = 11,
-  LIT = 14,
+const LIT = 14,
   CREASE = 0.6;
 const hue = new Color(),
   THIN = 0.012;
