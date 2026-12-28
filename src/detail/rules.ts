@@ -37,12 +37,32 @@ export const patience = ({ memory = Infinity, threads = Infinity, handheld }: Si
     ? 1
     : levels.automatic.patience;
 
-export const sample = (state: Detail, fps: number, seconds: number, most: Level = "high", waits = 1): Detail => {
+export interface Bounds {
+  least: Level;
+  most: Level;
+  waits: number;
+}
+export const bounds = (signals: Signals): Bounds => {
+  const waits = patience(signals);
+  return { least: waits > 1 ? "medium" : "low", most: signals.handheld ? "low" : "high", waits };
+};
+
+export const typical = (frames: readonly number[]): number => {
+  const sorted = [...frames].sort((a, b) => a - b);
+  return 1000 / sorted[Math.floor(sorted.length / 2)];
+};
+
+export const sample = (
+  state: Detail,
+  fps: number,
+  seconds: number,
+  { least, most, waits }: Bounds = { least: "low", most: "high", waits: 1 },
+): Detail => {
   const { slowFps, fastFps, slowSeconds, fastSeconds, retrySeconds } = levels.automatic;
   const slow = fps < slowFps ? state.slow + seconds : 0,
     fast = fps >= fastFps ? state.fast + seconds : 0;
   const at = LEVELS.indexOf(state.level);
-  if (at > 0 && slow >= slowSeconds * (state.level === "medium" ? waits : 1))
+  if (at > LEVELS.indexOf(least) && slow >= slowSeconds * (state.level === "medium" ? waits : 1))
     return { level: LEVELS[at - 1], slow: 0, fast: 0, drops: state.drops + 1 };
   if (at < LEVELS.indexOf(most) && fast >= fastSeconds + state.drops * retrySeconds)
     return { ...state, level: LEVELS[at + 1], slow: 0, fast: 0 };

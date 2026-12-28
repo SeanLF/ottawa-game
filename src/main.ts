@@ -143,7 +143,7 @@ import {
 import { awake as staysOn } from "./detail/awake.ts";
 import { heldSystems } from "./detail/hold.ts";
 import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
-import { type Frames, history as frameHistory, needsOffer, spikeAt } from "./detail/rules";
+import { type Frames, history as frameHistory, needsOffer, spikeAt, typical } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
@@ -1697,6 +1697,7 @@ const find = (now: number): void => {
     street = (past() ? formerlyAt : streetAt)(ways(), me.x, me.y);
   }
 };
+const lately: number[] = [];
 let recent: Frames[] = [],
   offered = false,
   spikes = 0,
@@ -1704,6 +1705,7 @@ let recent: Frames[] = [],
 const resetFrames = (): void => {
   recent = [];
   count = slow = spikes = 0;
+  lately.length = 0;
 };
 document.addEventListener("visibilitychange", resetFrames);
 const measure = (raw: number): void => {
@@ -1716,13 +1718,15 @@ const measure = (raw: number): void => {
   if (running) {
     count += 1;
     slow += raw;
+    lately.push(raw);
     if (raw > spikeAt(beat.rate())) spikes += 1;
     if (count === 45) {
       const fps = 45000 / slow,
         rate = fair(fps, beat.rate(), beat.held());
       if (!still && choice === "automatic") {
-        watching(rate, slow / 1000);
-        eyes = judge(eyes, rate, slow / 1000, most, least);
+        const usual = fair(typical(lately), beat.rate(), beat.held());
+        watching(usual, slow / 1000);
+        eyes = judge(eyes, usual, slow / 1000, most, least);
       } else if (!still && !offered && (choice === "medium" || choice === "high")) {
         recent = frameHistory(recent, { fps: rate, seconds: slow / 1000, spikes });
         if (needsOffer(recent)) {
@@ -1739,6 +1743,7 @@ const measure = (raw: number): void => {
       }
       document.body.dataset.fps = fps.toFixed(0);
       count = slow = spikes = 0;
+      lately.length = 0;
     }
   }
   const next = pixels();
