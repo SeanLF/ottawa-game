@@ -3,6 +3,7 @@ import { SKINNED } from "../fountains/skins.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
 import { flare, material } from "./look";
+import { flagMaterial, isFlagShape } from "./flag.ts";
 import { type Lit, lamps } from "./lamps";
 import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";
@@ -52,7 +53,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     const room = Math.max(START, Math.ceil(need * 1.5)),
       g = new THREE.BufferGeometry(),
       tone = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4),
-      mesh = new THREE.InstancedMesh(g, SKINNED[shape] ?? material, room);
+      mesh = new THREE.InstancedMesh(g, isFlagShape(shape) ? flagMaterial() : (SKINNED[shape] ?? material), room);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.groups = from.groups;
@@ -147,7 +148,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     const from = isLight(shape) ? undefined : shapes.get(shape)?.near;
     if (!from) return null;
     const g = new THREE.BufferGeometry(),
-      mesh = new THREE.InstancedMesh(g, material, 1);
+      mesh = new THREE.InstancedMesh(g, isFlagShape(shape) ? flagMaterial() : material, 1);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.setAttribute("tone", new THREE.InstancedBufferAttribute(tone.slice(), 4));

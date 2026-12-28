@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-ot" viewBox="0 0 640 480">
+  <rect y="80" width="640" height="320" fill="#005a9c"/>
+  <g transform="translate(320 240)">
+    <path d="M-110 0a110 110 0 1 1 220 0a110 110 0 1 1-220 0" fill="none" stroke="#3aa76d" stroke-width="42"/>
+    <path d="M0-72l18 38 42-12-24 36 30 24-42 6-4 42-20-30-32 26 10-42-38-14 38-14-10-42 32 26 20-30 4 42 42 6-30 24 24 36-42-12z" fill="#ffffff"/>
+  </g>
+</svg>

@@ -13,6 +13,7 @@ import { letters } from "./letters.ts";
 import { lineAt, sculptures } from "./sculptures.ts";
 import { statues } from "./statues.ts";
 import { streetMetal } from "./street-metal.ts";
+import { flagMakers } from "./flag.ts";
 import type { Row, Shape, Stock } from "./stock.ts";
 import raw from "./works.json" with { type: "json" };
 
@@ -154,6 +155,7 @@ const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = {
   ...street,
   ...statues,
   ...streetMetal,
+  ...flagMakers,
   hut_red: () => huts.hut_red(backs.get("hut_red")),
   hut_blue: () => huts.hut_blue(backs.get("hut_blue")),
   hut_name: huts.hut_name,

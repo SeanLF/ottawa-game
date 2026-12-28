@@ -1,9 +1,9 @@
 import numpy as np
 import shapely
-from made import CLOTH, GLASS, GLOW, PAINT, PRINT, TINT, WOOD, _mesh
+from made import GLASS, GLOW, PAINT, PRINT, TINT, WOOD, _mesh
 from mesh import Mesh
 from shapes_today import ASH, CEDAR, DARKWOOD, FLAT, IRON
-from solids import about, bars, bent, blocks, lathe, paint, sawn, skin, slab, tube, unit, varied
+from solids import about, bars, bent, blocks, lathe, sawn, skin, slab, tube, unit, varied
 
 GALV = "#8d9496"
 
@@ -121,71 +121,6 @@ def flagpole():
         18,
     )
     lathe(m, PAINT, [(0.012, 9.0), (0.055, 9.03), (0.07, 9.09), (0.055, 9.15), (0.0005, 9.17)], "#b8923a", 14)
-    return m
-
-
-def flag():
-    m = Mesh()
-    L, H = 1.8, 0.9
-    u = np.r_[np.linspace(0, 0.25, 8), np.linspace(0.25, 0.75, 15)[1:], np.linspace(0.75, 1, 8)[1:]]
-    v = np.linspace(0, 1, 11)
-    U, V = np.meshgrid(u, v, indexing="ij")
-    wave = 0.12 * np.sin(U * 9 + V * 1.2) * U + 0.05 * np.sin(U * 17 - V * 2) * U
-    X = 0.045 + U * L * 0.965
-    Y = 8.85 - (1 - V) * H - 0.10 * U**1.6 - 0.02 * np.sin(U * 8) * U
-    P = np.stack([X, Y, wave], -1)
-    leaf = shapely.Polygon(
-        [
-            (0, 0.42),
-            (-0.06, 0.31),
-            (-0.13, 0.35),
-            (-0.10, 0.14),
-            (-0.2, 0.25),
-            (-0.22, 0.19),
-            (-0.34, 0.21),
-            (-0.29, 0.09),
-            (-0.34, 0.05),
-            (-0.15, -0.1),
-            (-0.17, -0.17),
-            (-0.015, -0.15),
-            (-0.015, -0.34),
-            (0.015, -0.34),
-            (0.015, -0.15),
-            (0.17, -0.17),
-            (0.15, -0.1),
-            (0.34, 0.05),
-            (0.29, 0.09),
-            (0.34, 0.21),
-            (0.22, 0.19),
-            (0.2, 0.25),
-            (0.1, 0.14),
-            (0.13, 0.35),
-            (0.06, 0.31),
-        ]
-    )
-    for lo, hi, c in ((0, 8, "#c8161d"), (7, 22, "#f2f0ea"), (21, 29, "#c8161d")):
-        skin(m, CLOTH, P[lo:hi], c)
-    c = []
-    for s in (1, -1):
-        pts = np.array(shapely.segmentize(leaf, 0.05).exterior.coords) * 0.95
-        tri = shapely.constrained_delaunay_triangles(shapely.Polygon(pts)).geoms
-        for t in tri:
-            q = np.array(t.exterior.coords)[:3]
-            uu = 0.5 + q[:, 0] * H / L
-            vv = 0.5 + q[:, 1] * 0.98
-            w = 0.12 * np.sin(uu * 9 + vv * 1.2) * uu + 0.05 * np.sin(uu * 17 - vv * 2) * uu + s * 0.004
-            R = np.stack(
-                [0.045 + uu * L * 0.965, 8.85 - (1 - vv) * H - 0.10 * uu**1.6 - 0.02 * np.sin(uu * 8) * uu, w], 1
-            )
-            c.append(R if s > 0 else R[::-1])
-    c = np.array(c)
-    n = unit(np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]))
-    r = np.zeros((len(c) * 3, 14))
-    r[:, :3] = c.reshape(-1, 3)
-    r[:, 3:6] = np.repeat(n, 3, 0)
-    r[:, 6] = 1
-    r[:, 11:] = paint(CLOTH, "#c8161d")
-    m.put(CLOTH, r, np.arange(len(r)).reshape(-1, 3))
     return m
 
 
@@ -759,7 +694,6 @@ def pieces():
             sign_post,
             street_blade,
             flagpole,
-            flag,
             drinking,
             art_loop,
             art_stones,
