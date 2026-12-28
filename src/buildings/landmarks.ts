@@ -248,7 +248,7 @@ export const landmarks = async (scene: THREE.Scene) => {
   };
   const shape = async (mark: Placed): Promise<Shape | null> => {
     if (mark.flock) return herd?.shape(mark.flock) ?? null;
-    const { scene: whole } = await modelOf(loader, `/models/${mark.file}-far.glb`),
+    const { scene: whole } = await modelOf(loader, `/models/${fileOf(mark.file, "far")}.glb`),
       parts: Part[] = [];
     whole.position.set(mark.x, mark.z, -mark.y);
     whole.rotation.y = mark.turn;
