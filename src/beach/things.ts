@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { MeshStandardNodeMaterial } from "three/webgpu";
+import { fwidth, fract, mix, positionGeometry, smoothstep, vec2, varying } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const WHITE = "#f0ebe0",
@@ -155,25 +157,19 @@ export const shapes = () => ({
 export type Shape = keyof ReturnType<typeof shapes>;
 export const canvas = (): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
-export const mesh = (): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({
-    color: "#e9e4d6",
-    transparent: true,
-    side: THREE.DoubleSide,
-    roughness: 1,
-    depthWrite: false,
-  });
-  m.customProgramCacheKey = () => "beach net";
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vNet;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvNet = position.xy;");
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vNet;")
-      .replace(
-        "#include <color_fragment>",
-        "#include <color_fragment>\nvec2 knot = vNet / 0.1, wide = fwidth(knot), cord = smoothstep(vec2(0.09) + wide, vec2(0.0), abs(fract(knot) - 0.5)); float fine = 1.0 - smoothstep(0.25, 0.8, max(wide.x, wide.y)); diffuseColor.a = mix(0.2, max(cord.x, cord.y) * 0.85, fine);",
-      );
-  };
+export const mesh = (): MeshStandardNodeMaterial => {
+  const m = new MeshStandardNodeMaterial({
+      color: "#e9e4d6",
+      transparent: true,
+      side: THREE.DoubleSide,
+      roughness: 1,
+      depthWrite: false,
+    }),
+    at = varying(positionGeometry.xy),
+    knot = at.div(0.1),
+    wide = fwidth(knot),
+    cord = smoothstep(vec2(0.09, 0.09).add(wide), vec2(0, 0), fract(knot).sub(0.5).abs()),
+    fine = smoothstep(0.25, 0.8, wide.x.max(wide.y)).oneMinus();
+  m.opacityNode = mix(0.2, cord.x.max(cord.y).mul(0.85), fine);
   return m;
 };

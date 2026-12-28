@@ -1,13 +1,15 @@
 import * as THREE from "three";
-import { sunWay, uni } from "../core/core";
+import { MeshStandardNodeMaterial, type Node } from "three/webgpu";
+import { int, texture, vec4 } from "three/tsl";
+import { moves } from "../draw/blocks/moves.ts";
 import { spare, tablet } from "../detail/settings";
 import { free } from "../draw/onecopy";
 import list from "./coats.json" with { type: "json" };
 import table from "./found.json" with { type: "json" };
-import { shadow } from "../people/shadow";
 import { pixels } from "../draw/pixels";
-import { LAMPS, lamps, LIT } from "../placed/lamps";
 import { sendRows } from "../draw/rows";
+import { placed } from "../gpu/shapes.ts";
+import { lit, moved } from "./draw-tsl.ts";
 import { bodies, FOUND, PELTS, peltOf } from "./found.ts";
 import { FAR, type Grain, type Kind, LOFTED, loft, type Lofted, NEAR, OWN, ownOf, ROWS, shapes } from "./loft.ts";
 import { type Held, poseOf } from "./pose.ts";
@@ -20,10 +22,9 @@ const STILL = [0, 0, 0] as const,
   ) as Record<Kind, number>;
 const PICTURE = "/wild/coats-5.webp",
   SIZE = 512,
-  ROOM = { near: 60, far: 300, shade: 120 },
-  HERD = { near: 12, far: 60, shade: 24 },
+  ROOM = { near: 60, far: 300 },
+  HERD = { near: 12, far: 60 },
   CLOSE = 20,
-  SHADES = 70,
   BEHIND = 25,
   NAMES = ["at", "neck", "gait", "wing", "who"] as const;
 export interface Shown extends Omit<Held, "tail"> {
@@ -45,38 +46,6 @@ export interface Shown extends Omit<Held, "tail"> {
   aloft: boolean;
 }
 
-const MOVES = `
-attribute vec4 at; attribute vec4 neck; attribute vec4 gait; attribute vec4 wing; attribute vec4 who; uniform highp sampler2D uShapes; uniform float uCells; varying vec3 vCoat; varying float vTint; vec3 beastN;
-vec4 cellAt(float k, float row) { return texelFetch(uShapes, ivec2(int(k + 0.5), int(who.x * ${ROWS}.0 + row + 0.5)), 0); }
-void turnBy(inout vec2 p, float a) { float c = cos(a), s = sin(a); p = vec2(p.x * c - p.y * s, p.x * s + p.y * c); }
-vec3 curled(vec2 from, float way, vec3 longs, vec3 turns, float s) { vec3 p = vec3(from, way); float left = s; for (int k = 0; k < 3; k++) { float l = min(left, longs[k]), t = turns[k] * l / longs[k]; p.xy += abs(t) < 0.0001 ? l * vec2(cos(p.z), sin(p.z)) : l / t * vec2(sin(p.z + t) - sin(p.z), cos(p.z) - cos(p.z + t)); p.z += t; left -= l; } return p; }
-vec3 moved() {
-  float id = position.x;
-  vec4 a = cellAt(id, 0.0), b = cellAt(id, 1.0), c = cellAt(id, 2.0), o = cellAt(uCells, 0.0), longs = cellAt(uCells, 1.0), hip = cellAt(uCells, 2.0), joint = cellAt(uCells, 3.0);
-  bool beast = hip.z > 0.5; vec3 p = a.xyz, n = b.xyz; float open = beast ? 0.0 : wing.x, sit = gait.z, tips = gait.w;
-  if (b.w > 3.5) {
-    vec4 from = cellAt(uCells, 4.0), far = cellAt(uCells + 1.0, 0.0); vec3 m = curled(from.xy, from.z, far.xyz, wing.xyz, a.w); turnBy(p.xy, m.z); p.xy += m.xy; turnBy(n.xy, m.z);
-  } else if (b.w > 2.5) {
-    vec4 d = cellAt(id, 3.0), e = cellAt(id, 4.0); p = mix(p, d.xyz, open); n = mix(n, e.xyz, open);
-    float swing = c.z * open * (0.1 + wing.z * sin(wing.y - c.w * 0.9) * (0.4 + 0.6 * c.w)); vec2 q = vec2(p.z - c.z * joint.z, p.y - joint.y), m = n.zy; turnBy(q, swing); turnBy(m, swing); p.z = q.x + c.z * joint.z; p.y = q.y + joint.y; n.zy = m;
-  } else if (b.w > 1.5) {
-    vec4 d = cellAt(id, 3.0), e = cellAt(id, 4.0); float beat = gait.x + d.w, step = gait.y * 0.3 * max(0.0, cos(beat)), g = gait.y * 0.5 * sin(beat) - open * open * 1.45, lift = e.w > 0.5 ? sin(tips) * (e.x - hip.x) * (1.0 - sit) : 0.0, tucked = beast ? (e.w > 0.5 ? step - lift / e.y : max(sit * o.w / hip.y, step)) : max(sit, step);
-    if (beast && e.w > 0.5) g += sit * 0.9;
-    vec2 q = (d.xy - e.xy) * vec2(1.0, 1.0 - tucked), f = a.xy - d.xy; turnBy(q, g); turnBy(f, g * max(open, beast ? 0.4 : 0.0)); p.xy = e.xy + q + f; if (!beast) p.x = e.x + (p.x - e.x) * (1.0 - sit); turnBy(n.xy, g); p.y += lift;
-    p.xy = mix(p.xy, a.xy, a.w); tips *= mix(e.w * sit, 1.0, a.w);
-  } else if (b.w > 0.5) {
-    vec3 m = curled(o.xy, o.z, longs.xyz, neck.xyz, a.w); turnBy(p.xy, m.z); p.xy += m.xy; turnBy(n.xy, m.z);
-    float g = neck.w * min(1.0, a.w / (longs.x + longs.y)); vec2 q = vec2(p.x - o.x, p.z), k = n.xz; turnBy(q, g); turnBy(k, g); p.xz = vec2(q.x + o.x, q.y); n.xz = k;
-  }
-  { vec2 q = p.xy - hip.xy; turnBy(q, tips); p.xy = q + hip.xy; turnBy(n.xy, tips); }
-  if (!beast && (b.w < 1.5 || b.w > 2.5)) { float g = wing.w + gait.y * sin(gait.x) * 0.07; vec2 q = vec2(p.z, p.y - hip.y); turnBy(q, g); p.zy = q + vec2(0.0, hip.y); turnBy(n.zy, g); }
-  p.y -= sit * o.w; p *= who.z; if (beast && wing.w != 0.0) { turnBy(p.xy, wing.w); turnBy(n.xy, wing.w); }
-  vec2 f = vec2(cos(at.w), sin(at.w)); vCoat = vec3(c.xy, who.y); vTint = who.w;
-  beastN = vec3(n.x * f.x + n.z * f.y, n.y, n.z * f.x - n.x * f.y);
-  return at.xyz + vec3(p.x * f.x + p.z * f.y, p.y, p.z * f.x - p.x * f.y);
-}`;
-const FLAT =
-  "{ float up = max(0.0, transformed.y - at.y); transformed.xz -= uSun.xz / uSun.y * up; transformed.y = at.y + 0.03; }";
 type Net = THREE.InstancedBufferGeometry;
 
 export const fauna = async (scene: THREE.Scene | THREE.Group) => {
@@ -127,7 +96,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     coatOf: (o: Shown) => number,
     room: number,
     name: string,
-    flat: boolean,
   ): THREE.Mesh<Net> & { shapes: THREE.Texture; put: (one: Shown) => void; done: () => void } => {
     const cells = lofts[0].count,
       wide = cells + OWN,
@@ -158,46 +126,18 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     );
     net.setIndex(lofts[0].index);
     net.instanceCount = 0;
-    const material = flat ? shadow() : new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0 });
-    material.customProgramCacheKey = () => `wild${flat}`;
-    material.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, uni, {
-        uShapes: { value: forms },
-        uCells: { value: cells },
-        uCoats: { value: coats },
-        uSun: { value: sunWay },
-        uLamps: lamps,
-      });
-      s.vertexShader = s.vertexShader
-        .replace("#include <common>", `#include <common>\n${MOVES}\nuniform vec3 uSun;`)
-        .replace("#include <beginnormal_vertex>", "vec3 placed = moved(); vec3 objectNormal = beastN;")
-        .replace(
-          "#include <begin_vertex>",
-          `${flat ? "vec3 placed1 = moved(); vec3 transformed = placed1;" : "vec3 transformed = placed;"}${flat ? FLAT : ""}`,
-        );
-      if (flat) {
-        s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-        s.vertexShader = s.vertexShader.replace("vec3 placed = moved(); ", "");
-        return;
-      }
-      s.fragmentShader = s.fragmentShader
-        .replace(
-          "#include <common>",
-          `#include <common>\n${LAMPS}\nuniform highp sampler2DArray uCoats; varying vec3 vCoat; varying float vTint;`,
-        )
-        .replace(
-          "#include <color_fragment>",
-          "#include <color_fragment>\nploughed = 1.0; diffuseColor.rgb = texture(uCoats, vCoat).rgb * vTint;",
-        )
-        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
-    };
+    const { coat, tint, shape } = moved(forms, cells),
+      material = new MeshStandardNodeMaterial({ roughness: 0.82, metalness: 0 }),
+      ink = texture(coats, coat.xy).depth(int(coat.z)).rgb.mul(tint) as unknown as Node<"vec3">;
+    material.positionNode = placed(shape);
+    material.colorNode = vec4(ink, 1);
+    material.emissiveNode = lit(ink);
     const mesh = new THREE.Mesh(net, material);
     mesh.name = `wild ${name}`;
     mesh.frustumCulled = false;
     mesh.raycast = () => {};
     mesh.receiveShadow = true;
-    if (flat) mesh.renderOrder = 1;
-    scene.add(mesh);
+    scene.add(moves(mesh));
     const [at, neck, gait, wing, who] = rows;
     let n = 0;
     return Object.assign(mesh, {
@@ -230,15 +170,14 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
         return loft(kind, g, turns, tail);
       }),
     small = nets(FAR);
-  type Set3 = Record<"near" | "far" | "shade", ReturnType<typeof make>>;
+  type Set3 = Record<"near" | "far", ReturnType<typeof make>>;
   const lofted: Set3 = {
-    near: make(LOFTED, nets(NEAR), coats, own, ROOM.near, "near", false),
-    far: make(LOFTED, small, coats, own, ROOM.far, "far", false),
-    shade: make(LOFTED, small, coats, own, ROOM.shade, "shade", true),
+    near: make(LOFTED, nets(NEAR), coats, own, ROOM.near, "near"),
+    far: make(LOFTED, small, coats, own, ROOM.far, "far"),
   };
   const herds = new Map<Kind, Set3>(),
     sets = (): Set3[] => [lofted, ...herds.values()],
-    meshes = () => sets().flatMap(({ near, far, shade }) => [near, far, shade]),
+    meshes = () => sets().flatMap(({ near, far }) => [near, far]),
     setOf = (kind: Kind): Set3 | undefined => (FOUND.includes(kind) ? herds.get(kind) : lofted);
   let pelts: THREE.Texture | null = null,
     over = false;
@@ -253,9 +192,8 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
         const [close, away] = all[k],
           pelt = (): number => peltOf(kind);
         herds.set(kind, {
-          near: make([kind], [close], skins, pelt, HERD.near, `near ${kind}`, false),
-          far: make([kind], [away], skins, pelt, HERD.far, `far ${kind}`, false),
-          shade: make([kind], [away], skins, pelt, HERD.shade, `shade ${kind}`, true),
+          near: make([kind], [close], skins, pelt, HERD.near, `near ${kind}`),
+          far: make([kind], [away], skins, pelt, HERD.far, `far ${kind}`),
         });
       });
     })
@@ -279,15 +217,12 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
       if (!set) return;
       if (off < CLOSE) set.near.put(o);
       else set.far.put(o);
-      if (!o.aloft && off < SHADES) set.shade.put(o);
     },
     one: (o: Shown): void => {
       const set = setOf(o.kind);
       if (!set) return;
       set.near.put(o);
-      if (!o.aloft) set.shade.put(o);
       set.near.done();
-      set.shade.done();
     },
     end: (): void => {
       over = true;

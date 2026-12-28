@@ -34,7 +34,7 @@ export const census = (scene: THREE.Object3D, dress: Dress): Record<string, numb
         name: called(m, mesh),
         drawn: mine !== null,
         lost: m.onBeforeCompile !== UNTOUCHED && Boolean(mine?.name.startsWith("plain ")),
-        picture: Boolean((m as THREE.MeshStandardMaterial).map) && !mine?.name.startsWith("plain "),
+        picture: Boolean((m as THREE.MeshStandardMaterial).map) && Boolean(mine?.name.startsWith("scan ")),
         needs: seen ?? new Set(),
         has: Object.keys(mesh.geometry.attributes),
       });

@@ -1,6 +1,19 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
-import { aloft, pulled } from "../planes/look";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  frontFacing,
+  fwidth,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+} from "three/tsl";
+import { Aloft } from "../planes/look-tsl.ts";
 import { both, joined, leaf, PART, tube, wing } from "../planes/shapes";
 
 export const TAIL = 4.85;
@@ -70,19 +83,47 @@ export const tutor = (): THREE.BufferGeometry =>
     ),
     ...both((s) => leaf(-4.02, 1.2, s * 0.09, 0.62, false)),
   ]);
-export const livery = (): THREE.MeshStandardMaterial =>
-  aloft(
-    patch(
-      new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide }),
-      "snowbird",
-      `attribute float part; varying vec3 vIn; varying float vPart; varying float vOver; ${pulled}`,
-      "vIn = position; vPart = part; vOver = normal.y;",
-      "varying vec3 vIn; varying float vPart; varying float vOver;",
-      {
-        color_fragment: `vec3 white = vec3(0.88), red = vec3(0.62, 0.022, 0.03), blue = vec3(0.02, 0.05, 0.19); float w = max(fwidth(vIn.y), 0.001), line = 0.16 - 0.03 * vIn.x, over = smoothstep(-0.05, 0.05, gl_FrontFacing ? vOver : -vOver);
-vec3 hull = mix(mix(red, blue, smoothstep(line - 0.2 - w, line - 0.2 + w, vIn.y)), white, smoothstep(line - w, line + w, vIn.y));
-float side1 = abs(vIn.z), edge = 0.8 - 0.14 * side1; vec3 below = mix(red, white, smoothstep(1.2, 1.3, side1) * smoothstep(edge - 0.52, edge - 0.44, vIn.x) + smoothstep(5.0, 5.1, side1));
-diffuseColor.rgb = vPart < 0.5 ? hull : vPart < 1.5 ? white : vPart < 2.5 ? vec3(0.02, 0.028, 0.035) : vPart > 4.5 && vPart < 5.5 ? mix(min(below, vec3(0.88)), white, over) : vPart > 7.5 ? mix(white, red, step(0.75, abs(vIn.x - 0.05))) : red;`,
-      },
+export const livery = (): Aloft => {
+  const part = attribute<"float">("part", "float"),
+    vIn = varying(positionGeometry) as unknown as Node<"vec3">,
+    vPart = varying(part) as unknown as Node<"float">,
+    vOver = varying(normalGeometry.y) as unknown as Node<"float">,
+    white = vec3(0.88),
+    red = vec3(0.62, 0.022, 0.03),
+    blue = vec3(0.02, 0.05, 0.19),
+    w = fwidth(vIn.y).max(0.001),
+    line = float(0.16).sub(vIn.x.mul(0.03)),
+    over = smoothstep(-0.05, 0.05, frontFacing.select(vOver, vOver.negate())),
+    hull = mix(
+      mix(red, blue, smoothstep(line.sub(0.2).sub(w), line.sub(0.2).add(w), vIn.y)),
+      white,
+      smoothstep(line.sub(w), line.add(w), vIn.y),
+    ),
+    side = vIn.z.abs(),
+    edge = float(0.8).sub(side.mul(0.14)),
+    below = mix(
+      red,
+      white,
+      smoothstep(1.2, 1.3, side)
+        .mul(smoothstep(edge.sub(0.52), edge.sub(0.44), vIn.x))
+        .add(smoothstep(5, 5.1, side)),
+    ),
+    material = new Aloft({ roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide });
+  material.colorNode = vPart.lessThan(0.5).select(
+    hull,
+    vPart.lessThan(1.5).select(
+      white,
+      vPart.lessThan(2.5).select(
+        vec3(0.02, 0.028, 0.035),
+        vPart
+          .greaterThan(4.5)
+          .and(vPart.lessThan(5.5))
+          .select(
+            mix(below.min(vec3(0.88, 0.88, 0.88)), white, over),
+            vPart.greaterThan(7.5).select(mix(white, red, step(0.75, vIn.x.sub(0.05).abs())), red),
+          ),
+      ),
     ),
   );
+  return material;
+};
