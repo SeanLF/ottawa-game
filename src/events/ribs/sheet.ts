@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { CLOTH, type Cloth, cloths, cornerOf, FACE, sheetOf } from "./face.ts";
+import { CLOTH, type Cloth, cloths, cornerOf, FACE, type Plan, sheetOf } from "./face.ts";
 import { type Mascot, mascots } from "./mascots.ts";
 
 interface Crew extends Mascot {
   id: keyof typeof mascots;
   big: string[];
   side: string;
-  plan: "beside" | "over" | "tall";
-  behind: "main" | "more" | "ink" | "pale";
+  plan: Plan;
+  behind: keyof Mascot;
   font: string;
   says: string[][];
 }
