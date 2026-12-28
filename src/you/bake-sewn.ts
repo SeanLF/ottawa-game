@@ -2,22 +2,13 @@ import { stipple } from "../core/chance.ts";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { kameez, kurta, sari, turban } from "./drapes.ts";
+import type { Table } from "./inks.ts";
 import { packs, type RawBody, type RawShape } from "./packed.ts";
 import rules from "./parts.json" with { type: "json" };
 import { fileOf } from "./recipe.ts";
 
 import rows from "./sewn.json" with { type: "json" };
 
-interface Measured {
-  hair: string;
-  hand: string;
-  top?: string;
-  low?: string;
-  strands?: number;
-  cloth?: string;
-  refs?: (number | null)[];
-  [key: string]: unknown;
-}
 interface ClothRow {
   on: string;
   hands?: string;
@@ -37,7 +28,7 @@ interface CutResult {
   shapes: Record<string, { t: number[][] }>;
   paints: Paints;
 }
-type CutFn = (shapes: Record<string, RawShape>, robe: Record<string, RawShape>, table: Measured) => CutResult;
+type CutFn = (shapes: Record<string, RawShape>, robe: Record<string, RawShape>, table: Table[string]) => CutResult;
 interface PictureImage {
   data: Buffer;
   wide: number;
@@ -46,7 +37,7 @@ interface PictureImage {
 const [raw, folk, to, ...only] = process.argv.slice(2),
   FINE = 1024,
   LIGHT = [0.3, 0.59, 0.11];
-const table: Record<string, Measured> = JSON.parse(readFileSync(`${folk}/${rows.from}.json`, "utf8")),
+const table: Table = JSON.parse(readFileSync(`${folk}/${rows.from}.json`, "utf8")),
   bodies = new Map<string, RawBody>(),
   body = (id: string): RawBody => {
     let made = bodies.get(id);
@@ -104,7 +95,7 @@ const painted = (
     }
   return sum.map((v) => v / Math.max(1, count));
 };
-const out: Record<string, Measured> = { ...table };
+const out: Table = { ...table };
 const clothes: Record<string, ClothRow> = rows.clothes;
 for (const [id, row] of Object.entries(clothes)) {
   if (only.length && !only.includes(id)) continue;
