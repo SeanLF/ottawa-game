@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SKINNED } from "../fountains/skins.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE } from "./ink";
 import { flare, material } from "./look";
@@ -51,9 +52,10 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     const room = Math.max(START, Math.ceil(need * 1.5)),
       g = new THREE.BufferGeometry(),
       tone = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4),
-      mesh = new THREE.InstancedMesh(g, material, room);
+      mesh = new THREE.InstancedMesh(g, SKINNED[shape] ?? material, room);
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
+    g.groups = from.groups;
     g.setAttribute("tone", tone);
     Object.assign(mesh, {
       matrixAutoUpdate: false,
@@ -115,7 +117,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
       }
     for (const { shape, level, list } of picks.values()) {
       const near = level === "near",
-        solid = level !== "speck" && !isLight(shape),
+        solid = level !== "speck" && !isLight(shape) && !Array.isArray(SKINNED[shape]),
         b = bed(shape, level, list.length);
       if (!b) continue;
       const at = b.mesh.instanceMatrix.array,

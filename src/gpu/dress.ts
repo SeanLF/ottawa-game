@@ -23,6 +23,7 @@ import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
 import sheet from "../embassies/atlas.json";
 import { effects } from "./effects";
+import { fountainSkin } from "./fountain.ts";
 import { cityWall, partWall } from "./openings.ts";
 import type { Told } from "./effects/told";
 import { kindOf, type Kind } from "./kinds";
@@ -316,6 +317,7 @@ const makers = (world: World) => {
       return m;
     },
     glass: (key: string) => paneSkin(world, key === "clearpane"),
+    fountain: (key: string) => fountainSkin(world, key),
     water: () => {
       const m = new Stuff({ roughness: 0.06 }),
         t = shapes.live.time,

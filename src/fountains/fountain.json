@@ -1,0 +1,9 @@
+{
+  "lobe": { "deep": 0.16, "round": 0.6, "upTo": 1.0 },
+  "stones": 16,
+  "floor": 0.1,
+  "low": { "water": 0.42, "wide": 1.71 },
+  "high": { "water": 1.235, "wide": 0.68 },
+  "jets": { "count": 18, "from": [0.74, 1.25], "to": 1.18, "wide": [0.03, 0.11], "mist": 0.13 },
+  "rise": { "from": 1.22, "to": 1.9, "wide": 0.09 }
+}
