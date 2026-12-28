@@ -1,5 +1,22 @@
 import * as THREE from "three";
+import {
+  abs,
+  attribute,
+  clamp,
+  exp,
+  float,
+  mix,
+  positionGeometry,
+  pow,
+  sin,
+  smoothstep,
+  step,
+  vec2,
+  vec3,
+} from "three/tsl";
 import { uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { type Jet, plume } from "../traffic/plume";
 import raw from "./marks.json" with { type: "json" };
 import { type Ring, ringAt, ringsOf, riseOf, type Splash, wakeOf } from "./splash.ts";
@@ -13,6 +30,64 @@ const { most, spray } = raw,
     [-0.5, 0.87],
     [-0.5, -0.87],
   ] as const;
+const surface = Object.assign(
+  new Surface("marks on the water", () => {
+    const spot = attribute<"vec4">("at", "vec4"),
+      how = attribute<"vec4">("how", "vec4"),
+      size = abs(how.xy) as unknown as ReturnType<typeof vec2>,
+      c = spot.w.cos(),
+      s = spot.w.sin(),
+      q = positionGeometry.xz.mul(size).sub(vec2(size.x.mul(0.5).mul(step(how.y, 0)), float(0))),
+      on = positionGeometry.xz.mul(2),
+      bigX = step(how.y, 0),
+      back = on.x.oneMinus().mul(0.5),
+      side = on.y.abs(),
+      arm = back.mul(0.92).add(0.03),
+      thin = back.mul(0.05).add(0.025),
+      crest = exp(pow(side.sub(arm).div(thin), 2).negate()).mul(
+        sin(back.mul(how.y.abs().mul(7).add(2.6)).add(side.mul(6)).sub(now.time.mul(0.7)))
+          .mul(0.35)
+          .add(0.65),
+      ),
+      churn = exp(pow(side.div(back.mul(0.1).add(0.1)), 2).negate())
+        .mul(
+          sin(back.mul(how.y.abs().mul(2.6).add(1.6)).add(now.time.mul(0.8)))
+            .mul(0.25)
+            .add(0.75),
+        )
+        .mul(back.oneMinus()),
+      wake = crest
+        .mul(0.6)
+        .add(churn.mul(0.35))
+        .mul(smoothstep(0, 0.05, back))
+        .mul(pow(back.oneMinus(), 1.3)),
+      far = on.length(),
+      width = clamp(float(0.32).div(how.y.abs()), 0.05, 0.34),
+      ring = exp(pow(far.sub(0.8).div(width), 2).negate())
+        .add(exp(pow(far.sub(0.8).add(width.mul(2.6)).div(width), 2).negate()).mul(0.45))
+        .mul(float(0.55).mul(step(far, 1))),
+      alpha = mix(ring, wake, bigX).mul(how.z).clamp(0, 1),
+      colour = mix(vec3(0.86, 0.92, 0.94), vec3(0.2, 0.24, 0.31), now.night);
+    return {
+      look: "mark",
+      unlit: true,
+      pixel: colour as unknown as ReturnType<typeof vec3>,
+      hole: alpha,
+      shape: () => ({
+        at: vec3(spot.x.add(c.mul(q.x)).add(s.mul(q.y)), spot.y, spot.z.sub(s.mul(q.x)).add(c.mul(q.y))),
+        up: vec3(0, 1, 0),
+      }),
+    };
+  }),
+  {
+    transparent: true,
+    depthWrite: false,
+    alphaTest: 0.004,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  },
+);
 export const marks = (scene: THREE.Scene) => {
   const flat = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -22,40 +97,7 @@ export const marks = (scene: THREE.Scene) => {
     how = make();
   flat.index = sheet.index;
   flat.setAttribute("position", sheet.attributes.position).setAttribute("at", at).setAttribute("how", how);
-  const mesh = new THREE.Mesh(
-      flat,
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
-        uniforms: { uT: uni.uT, uNight: uni.uNight },
-        vertexShader: `attribute vec4 at; attribute vec4 how; varying vec2 on; varying vec2 big; varying float seen;
-void main() {
-  vec2 size = abs(how.xy); float c = cos(at.w), s = sin(at.w); vec2 q = position.xz * size; big = vec2(how.y < 0.0 ? 1.0 : 0.0, size.x); seen = how.z;
-  if (how.y < 0.0) q.x -= size.x * 0.5;
-  on = position.xz * 2.0; vec3 p = vec3(at.x + c * q.x + s * q.y, at.y, at.z - s * q.x + c * q.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-}`,
-        fragmentShader: `uniform float uT; uniform float uNight; varying vec2 on; varying vec2 big; varying float seen;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
-void main() {
-  float a;
-  if (big.x > 0.5) {
-    float back = (1.0 - on.x) * 0.5, side = abs(on.y), arm = back * 0.92 + 0.03, thin = 0.025 + 0.05 * back, ripples = 0.25 + 1.1 * noise(vec2(back * big.y * 2.6 + side * 6.0, side * big.y * 1.4 - uT * 0.7));
-    float crest = exp(-pow((side - arm) / thin, 2.0)) * ripples, churn = exp(-pow(side / (0.10 + 0.10 * back), 2.0)) * noise(vec2(back * big.y * 1.6 + uT * 0.8, on.y * 7.0)) * (1.0 - back);
-    a = (crest * 0.6 + churn * 0.35) * smoothstep(0.0, 0.05, back) * pow(1.0 - back, 1.3);
-  } else {
-    float far = length(on), width = clamp(0.32 / big.y, 0.05, 0.34), crest = exp(-pow((far - 0.8) / width, 2.0)), inner = 0.45 * exp(-pow((far - 0.8 + width * 2.6) / width, 2.0));
-    a = (crest + inner) * (0.75 + 0.25 * noise(on * big.y * 1.4)) * step(far, 1.0) * 0.55;
-  }
-  a *= seen; if (a < 0.004) discard;
-  gl_FragColor = vec4(mix(vec3(0.86, 0.92, 0.94), vec3(0.20, 0.24, 0.31), uNight), a);
-#include <colorspace_fragment>
-}`,
-      }),
-    ),
+  const mesh = new THREE.Mesh(flat, surface),
     jets = plume(scene, SPRAYS * WAYS.length),
     place = new THREE.Matrix4(),
     rings: Ring[] = [],
