@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { begin, held, judge } from "./sharp.ts";
+import { begin, desk, held, judge } from "./sharp.ts";
 
 test("a phone draws finely and never blurs, and a tablet saves memory", () => {
   assert.deepEqual(held(393, 852, 3), { most: 2, low: 1.25 });
@@ -15,4 +15,10 @@ test("a smooth phone gets sharper and a slow one stops at its floor", () => {
   assert.equal(s.now, 2);
   for (let k = 0; k < 40; k += 1) s = judge(s, 25, 1, most, low);
   assert.equal(s.now, low);
+});
+test("a fine computer screen never falls to half its pixels, and a huge window still may", () => {
+  assert.deepEqual(desk(1296, 774, 2), { most: 2, low: 1.5 });
+  assert.deepEqual(desk(1728, 1032, 2), { most: 2, low: 1.5 });
+  assert.deepEqual(desk(1296, 774, 1), { most: 1, low: 1 });
+  assert.equal(desk(2560, 1440, 2).low, 1);
 });

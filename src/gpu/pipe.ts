@@ -23,6 +23,7 @@ import { overlay } from "./overlay.ts";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { ssgi } from "three/addons/tsl/display/SSGINode.js";
+import { sharpen } from "three/addons/tsl/display/SharpenNode.js";
 import { taau } from "three/addons/tsl/display/TAAUNode.js";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
 import type { CityView, RoomView } from "../contracts/picture";
@@ -30,7 +31,9 @@ import { owned } from "./scene-pipes";
 import { rooms } from "./shapes";
 
 export const TONE = THREE.NeutralToneMapping;
-const SHADE = 0.75;
+const SHADE = 0.75,
+  CRISP = 0.15,
+  FRESH = 0.1;
 const clearOf = (scene: THREE.Scene, main: THREE.PassNode): THREE.Node<"float"> => {
   const reach = uniform(new THREE.Vector2(1e6, 2e6)).onRenderUpdate((_, self) => {
     if (scene.fog instanceof THREE.Fog) self.value.set(scene.fog.near, scene.fog.far * (scene.fog.near < 40 ? 0.4 : 1));
@@ -59,7 +62,9 @@ export const once = (
     ),
     steady = taau(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),
-    picture = steady.add(glow) as THREE.Node<"vec4">;
+    crisp = sharpen(steady, CRISP),
+    picture = crisp.add(glow) as THREE.Node<"vec4">;
+  steady.currentFrameWeight = FRESH;
   line.outputColorTransform = false;
   line.outputNode = renderOutput(picture, tone, THREE.SRGBColorSpace);
   return {
@@ -74,6 +79,7 @@ export const once = (
     dispose: () => {
       line.dispose();
       glow.dispose();
+      crisp.dispose();
       steady.dispose();
       shaded.dispose();
       dark.dispose();

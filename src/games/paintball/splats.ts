@@ -1,5 +1,9 @@
 import * as THREE from "three";
-import { lots, patch, uni } from "../../core/core";
+import { attribute, float, normalGeometry, positionGeometry, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { lots, uni } from "../../core/core";
+import { now } from "../../draw/blocks/now.ts";
+import { Surface } from "../../draw/blocks/surface.ts";
 
 const ROOM = 400,
   ACROSS = 4,
@@ -101,38 +105,46 @@ const X = new THREE.Vector3(),
   tint = new THREE.Color();
 const seated = ({ x, y, z, dx, dy }: Mover, to: THREE.Matrix4): THREE.Matrix4 =>
   to.makeBasis(X.set(dx, 0, -dy), Y.set(0, 1, 0), Z.set(dy, 0, dx)).setPosition(x, z, -y);
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const wet = (map: THREE.Texture, name: string): Surface => {
+  const surface = new Surface(
+    name,
+    () => {
+      const splat = attribute<"vec2">("splat", "vec2") as unknown as V2,
+        cell = vec2(splat.x.mod(ACROSS), float(DOWN - 1).sub(splat.x.div(ACROSS).floor())),
+        spot = varying(uv().add(cell).div(vec2(ACROSS, DOWN))) as unknown as V2,
+        dye = varying(attribute<"vec3">("dye", "vec3")) as unknown as V3,
+        grown = smoothstep(0, 0.1, now.time.sub(splat.y)).mul(0.6).add(0.4);
+      return {
+        look: "plastic",
+        pixel: dye,
+        rough: float(0.3) as F,
+        hole: texture(map, spot).a as unknown as F,
+        shape: () => ({
+          at: positionGeometry.mul(grown) as unknown as V3,
+          up: normalGeometry as unknown as V3,
+        }),
+      };
+    },
+    THREE.DoubleSide,
+  );
+  return Object.assign(surface, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+};
 export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
   const map = drawn(),
     roll = lots(5),
     rides = new Map<number, { ride: Mover; local: THREE.Matrix4 }>();
-  const paint = (key: string) =>
-    patch(
-      new THREE.MeshStandardMaterial({
-        roughness: 0.32,
-        side: THREE.DoubleSide,
-        polygonOffset: true,
-        polygonOffsetFactor: -3,
-        polygonOffsetUnits: -6,
-      }),
-      key,
-      "attribute vec2 splat; varying vec2 vSplat;",
-      `vSplat = (vec2(uv.x, uv.y) + vec2(mod(splat.x, ${ACROSS}.0), ${DOWN - 1}.0 - floor(splat.x / ${ACROSS}.0))) / vec2(${ACROSS}.0, ${DOWN}.0); transformed *= 0.4 + 0.6 * smoothstep(0.0, 0.1, uT - splat.y);`,
-      "uniform sampler2D uSplat; varying vec2 vSplat;",
-      {
-        color_fragment: "if (texture2D(uSplat, vSplat).a < 0.5) discard; ploughed = 1.0;",
-        emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * 0.05;",
-      },
-      { uSplat: { value: map } },
-    );
   const many = (g: THREE.BufferGeometry, room: number, name: string) => {
-    const mesh = new THREE.InstancedMesh(g, paint(name), room),
-      own = new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2).setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute("splat", own);
+    const mesh = new THREE.InstancedMesh(g, wet(map, name), room),
+      own = new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2).setUsage(THREE.DynamicDrawUsage),
+      dye = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("splat", own).setAttribute("dye", dye);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.setColorAt(0, tint.set(0xffffff));
     Object.assign(mesh, { name, frustumCulled: false, count: 0, visible: false, receiveShadow: true });
     scene.add(mesh);
-    return { mesh, own };
+    return { mesh, own, dye };
   };
   const flat = many(new THREE.PlaneGeometry(1, 1), ROOM, "paint-splats"),
     worn = many(new THREE.CylinderGeometry(0.19, 0.2, 0.36, 10, 3, true, -0.85, 1.7), 24, "paint-coats");
@@ -140,10 +152,9 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
     all = 0;
   const put = (one: typeof flat, k: number, place: THREE.Matrix4, tone: number, cell: number, born: number): void => {
     one.mesh.setMatrixAt(k, place);
-    one.mesh.setColorAt(k, tint.set(tone));
+    tint.set(tone).toArray(one.dye.array, k * 3);
     one.own.setXY(k, cell, born);
-    one.mesh.instanceMatrix.needsUpdate = one.own.needsUpdate = true;
-    if (one.mesh.instanceColor) one.mesh.instanceColor.needsUpdate = true;
+    one.mesh.instanceMatrix.needsUpdate = one.own.needsUpdate = one.dye.needsUpdate = true;
   };
   return {
     all: [flat.mesh, worn.mesh],

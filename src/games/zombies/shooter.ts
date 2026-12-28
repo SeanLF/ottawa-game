@@ -1,3 +1,4 @@
+import { type Mover, splats } from "../paintball/splats.ts";
 import { breaks, type Harm, wronged } from "../../harm/harm.ts";
 import { jolted, type Standing, standing, stands } from "../../harm/standing";
 import * as THREE from "three";
@@ -87,10 +88,31 @@ const EASE = 20,
   WHITE = 0.35,
   SEEDS: Triple = [0.36, 0.24, 0.13],
   STONE: Triple = [0.5, 0.51, 0.5],
-  PAINT: Triple = [0.1, 0.45, 0.78];
+  PAINT: Triple = [0.1, 0.45, 0.78],
+  PAINTED = 0x1677d2,
+  SPLAT = 0.6;
 const bearing = (x: number, y: number) => ({
   left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
   far: Math.hypot(x - me.x, y - me.y),
+});
+const LASTS = 20;
+const carried = (body: Body, until: number): Mover & { gone: () => boolean } => ({
+  get x() {
+    return body.x;
+  },
+  get y() {
+    return body.y;
+  },
+  get z() {
+    return body.z;
+  },
+  get dx() {
+    return Math.cos(body.face);
+  },
+  get dy() {
+    return Math.sin(body.face);
+  },
+  gone: () => uni.uT.value > until,
 });
 export const shooter = async <T extends Body>(
   view: View,
@@ -107,6 +129,7 @@ export const shooter = async <T extends Body>(
     fly = sparks(view.scene, town.ground),
     light = glare(view.scene),
     scars = marks(view.scene),
+    wet = make.soft === "paint" ? splats(view.scene, [PAINTED]) : null,
     garden = make.soft === "seeds" ? blooms(view.scene) : null,
     way = new THREE.Vector3(),
     spot = new THREE.Vector3(),
@@ -116,7 +139,7 @@ export const shooter = async <T extends Body>(
     { camera } = view;
   ray.layers.enableAll();
   sounds.fetch(make.sound);
-  await view.warm([...own.all, fly.all, light.all, scars.all, ...(garden?.all ?? [])]);
+  await view.warm([...own.all, fly.all, light.all, scars.all, ...(garden?.all ?? []), ...(wet?.all ?? [])]);
   let gun = loaded(make, spare === undefined || make.endless ? undefined : spare * make.rounds),
     eyes = false,
     down = false,
@@ -216,7 +239,8 @@ export const shooter = async <T extends Body>(
       garden.lands(at, normal, uni.uT.value);
       return;
     }
-    if (make.soft === "paint") {
+    if (wet) {
+      wet.lands(at[0], at[1], at[2], [normal[0], normal[2], -normal[1]], 0, SPLAT, on ?? undefined);
       fly.dust(at, normal, PAINT, first ? 2 : 1, 0.5);
       if (first) sounds.lands(stuff, bearing(at[0], at[1]));
       return;
@@ -259,6 +283,7 @@ export const shooter = async <T extends Body>(
         fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], paint ? PAINT : tone, had ? 1 : paint ? 2 : dust);
         if (!had && !paint) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
       }
+      wet?.lands(...ends, [-to[0], -to[2], to[1]], 0, SPLAT * 0.7, carried(met.body, uni.uT.value + LASTS));
       if (!had) garden?.rings(met.body, uni.uT.value);
       blows.set(met.body, {
         part: had?.part === "head" ? "head" : met.part,
@@ -499,11 +524,12 @@ export const shooter = async <T extends Body>(
       }
       light.step(dt, uni.uNight.value);
       fly.step(dt);
-      scars.step((car) =>
+      const left = (car: Mover & { gone?: () => boolean }): boolean =>
         car.gone
           ? car.gone()
-          : !town.street()?.rides.includes(car as Ride) && !stands(car) && !town.buses?.().includes(car as Coach),
-      );
+          : !town.street()?.rides.includes(car as Ride) && !stands(car) && !town.buses?.().includes(car as Coach);
+      scars.step(left);
+      wet?.drive((car) => !left(car));
       garden?.step(t);
       return { bang: went && !make.soft };
     },
@@ -516,6 +542,7 @@ export const shooter = async <T extends Body>(
       fly.stow();
       light.stow();
       scars.stow();
+      wet?.stow();
       garden?.stow();
     },
   };

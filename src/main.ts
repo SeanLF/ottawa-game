@@ -123,7 +123,7 @@ import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./sky/shade";
-import { begin, held, judge } from "./draw/sharp";
+import { begin, desk, held, judge } from "./draw/sharp";
 import {
   constrained,
   detailChoice,
@@ -224,7 +224,7 @@ const beat = pace(
   ),
   { renderer } = gpu,
   { most, low: least } = !phone
-    ? { most: Math.min(devicePixelRatio, 2), low: 1 }
+    ? desk(innerWidth, innerHeight, devicePixelRatio)
     : fell
       ? { most: 1, low: 1 }
       : held(innerWidth, innerHeight, devicePixelRatio);

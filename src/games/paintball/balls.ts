@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { patch } from "../../core/core";
 import { flies, type Shot, type Team, thrown } from "./flight.ts";
 import type { Triple } from "../zombies/gun.ts";
 import { pellet } from "./kit";
@@ -7,14 +6,7 @@ import { pellet } from "./kit";
 const ROOM = 64,
   LASTS = 3;
 export const balls = (scene: THREE.Scene, tones: readonly number[], speed: number) => {
-  const mesh = new THREE.InstancedMesh(
-      pellet(),
-      patch(new THREE.MeshStandardMaterial({ roughness: 0.3 }), "paint-ball", "", "", "", {
-        color_fragment: "ploughed = 1.0;",
-        emissivemap_fragment: "totalEmissiveRadiance += diffuseColor.rgb * 0.35;",
-      }),
-      ROOM,
-    ),
+  const mesh = new THREE.InstancedMesh(pellet(), new THREE.MeshStandardMaterial({ roughness: 0.3 }), ROOM),
     at = new THREE.Vector3(),
     way = new THREE.Vector3(),
     ahead = new THREE.Vector3(0, 0, 1),
