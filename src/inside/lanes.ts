@@ -28,6 +28,7 @@ const LEVEL = 0.2,
   SHOULDER = 0.2,
   STEPPED = 1.5,
   FUNNEL = 1.5,
+  GUIDES = 0.8,
   KEEP = 0.34;
 const apart = (walls: readonly Segment[], x: number, y: number): Point => {
   for (const [ax, ay, bx, by] of walls) {
@@ -145,8 +146,8 @@ export const lanes = (plan: Plan) => {
       .flatMap(({ door, high }) =>
         [-1, 1].flatMap((s) =>
           [
-            [...spotOf(door, s * openOf(door), sizes.front), ...spotOf(door, s * door.half, sizes.front)],
-            [...spotOf(door, s * door.half, sizes.front), ...spotOf(door, s * door.half, 0)],
+            [...spotOf(door, s * openOf(door), sizes.front), ...spotOf(door, s * door.half, sizes.front + GUIDES)],
+            [...spotOf(door, s * door.half, sizes.front + GUIDES), ...spotOf(door, s * door.half, 0)],
           ].flatMap((seg) => [...seg, 0.3, high, door.street, 0]),
         ),
       ),

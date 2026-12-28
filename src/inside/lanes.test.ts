@@ -156,3 +156,15 @@ test("a wall of the floor below never sticks up through the stairs to the street
   );
   assert.equal(beneath([1, -20, 1, 9], 68, [d]).find((p) => p.top < 66)?.seg[1], -4);
 });
+test("the fixed panes beside a sliding door slope towards the opening, so somebody who walks into them slides in", () => {
+  const d = door({}),
+    { outer } = lanes(plan([d], [story(0, 64)])),
+    pieces = Array.from({ length: outer.length / 8 }, (_, k) => outer.slice(k * 8, k * 8 + 4)),
+    panes = pieces.filter(([ax, ay]) => Math.abs(Math.abs(sideOf(d, ax, ay)) - sizes.open) < 0.01);
+  assert.equal(panes.length, 2);
+  for (const [ax, ay, bx, by] of panes) {
+    const rise = outOf(d, bx, by) - outOf(d, ax, ay),
+      along = Math.abs(sideOf(d, bx, by)) - Math.abs(sideOf(d, ax, ay));
+    assert.ok(rise / along > 0.4 && rise / along < 1, `${rise} over ${along}`);
+  }
+});
