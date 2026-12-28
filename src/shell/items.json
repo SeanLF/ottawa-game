@@ -1,0 +1,58 @@
+{
+  "field": {
+    "x": 40000,
+    "y": 40000,
+    "height": 90,
+    "side": 720,
+    "grass": "#657755",
+    "snow": "#dbe1e2"
+  },
+  "spacing": {
+    "gap": 2.2,
+    "aisle": 8,
+    "labelGap": 0.35,
+    "viewGap": 3.4,
+    "heightDistance": 0.85,
+    "eyeHeight": 1.7,
+    "startBack": 4,
+    "tilt": -0.12
+  },
+  "label": {
+    "width": 1.8,
+    "height": 0.36,
+    "lean": 0.42,
+    "pixels": [512, 104],
+    "padding": 24,
+    "font": "600 42px system-ui",
+    "ink": "#f7f4e9",
+    "paper": "#262d27"
+  },
+  "groups": [
+    { "name": "Street furniture", "kinds": ["hydrant", "post", "news", "meter", "bench", "bench_low", "picnic", "bin", "ring", "comb", "bollard", "water", "charger", "repair", "sorting", "seat_back", "muskoka", "table_long", "picnic_way", "hammock", "tap", "rack_way", "grit_box", "phone", "wood_pole", "block", "boulder_way", "posts_way"] },
+    { "name": "Shrubs and planters", "kinds": ["planter", "planter_way", "planter_fir"], "shrubs": true },
+    { "name": "Art", "kinds": ["art", "statue", "bust", "plaque", "fountain", "fountain_dry"] },
+    { "name": "Signs and stops", "kinds": ["shelter", "stop", "board", "flag", "pole", "street_post", "blade_high", "blade_low", "pointer", "stop_sign", "yield_sign", "lift_gate", "speed_board", "ad_column", "street_clock", "call_post"] },
+    { "name": "Lamps", "kinds": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town", "lamp_low", "light_mast"] },
+    { "name": "Stalls and patios", "kinds": ["books", "stand", "patio_shade", "patio", "table_shade", "cups", "books_way", "container"] },
+    { "name": "Playground and games", "kinds": ["hoop", "swing", "slide", "climber", "springer", "sandbox", "pingpong", "chess", "chess_way", "play_way", "climb_way"] },
+    { "name": "Sites and other furniture", "kinds": [] }
+  ],
+  "shrubs": {
+    "shrub": [1.2, 1.4],
+    "lilac": [1.8, 1.5],
+    "dogwood": [1.2, 1.5],
+    "column": [1.8, 0.7],
+    "mound": [0.7, 1.4],
+    "cedar": [1.6, 1.1],
+    "box": [0.8, 1.2],
+    "plume": [0.9, 0.8],
+    "reed": [1.3, 0.8],
+    "bloom": [0.8, 1.1],
+    "cover": [0.25, 1.4],
+    "climber": [2.1, 1.5],
+    "sapling": [2.3, 1.4],
+    "willow": [1.7, 1.5],
+    "planter": [0.8, 1.2],
+    "spruce": [1.8, 1.2]
+  }
+}

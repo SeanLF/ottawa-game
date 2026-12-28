@@ -29,7 +29,7 @@ interface Block {
   lamps?: Pick<Group, "city" | "places" | "tones">[];
   things?: Float32Array;
 }
-export type Lent = [name: string, x: number, y: number, face: number, seed: number];
+export type Lent = [kind: string | number, x: number, y: number, face: number, seed: number, ...words: string[]];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
 export type LayPlace = readonly [x: number, y: number, face: number, high?: number];
 export interface Laid {
@@ -153,10 +153,21 @@ export const furniture = async (
       .filter((p) => p.ends)
       .map((p): Thing => ({ name: p.shape, x: p.x, y: p.y, cell, spots: [], span: spanOf(p), of: p })),
   ];
-  const lend = (key: string, things: readonly Lent[], boards: readonly Board[]): void => {
-    const lent = things.flatMap(([called, ...at]): Row[] => {
-        const kind = kinds.findIndex((k) => k.name === called);
-        return kind < 0 ? [] : [[kind, ...at]];
+  const bounds = (shape: string) => shapes.get(shape)?.near.boundingBox ?? null;
+  const displayAt = (parts: Part[], stands: Stand[]): void => {
+    for (const p of [...parts, ...stands]) Object.assign(p, { city: 0, months: ALWAYS, old: true });
+    for (const model of Map.groupBy(
+      parts.filter((p) => p.shape !== POOL),
+      (p) => p.foot,
+    ).values()) {
+      const base = Math.min(...model.map((p) => p.up + (bounds(p.shape)?.min.y ?? 0) * p.size));
+      for (const p of model) p.up -= Math.max(0, base);
+    }
+  };
+  const lend = (key: string, things: readonly Lent[], boards: readonly Board[], display = false): void => {
+    const lent = things.flatMap(([called, x, y, face, seed, ...words]): Row[] => {
+        const kind = typeof called === "number" ? called : kinds.findIndex((k) => k.name === called);
+        return kinds[kind] ? [[kind, x, y, face, seed, null, 1, ...words]] : [];
       }),
       { parts, stands } = standing(kinds, lent),
       own = barrier(),
@@ -178,6 +189,7 @@ export const furniture = async (
       parts.push(...panels(l, i, j, fences?.names ?? []));
       own.add(run(l, i, j), l[1] / 100);
     }
+    if (display) displayAt(parts, stands);
     forgets(key);
     guests.set(key, {
       groups: groupedOf(parts),
@@ -478,6 +490,7 @@ export const furniture = async (
     back,
     patios,
     list: { kinds, rows },
+    bounds,
     shown: () => shown,
     beds: set.beds,
     lids: lids.mesh,

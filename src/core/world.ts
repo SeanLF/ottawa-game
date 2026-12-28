@@ -48,7 +48,7 @@ export const world = {
     if (!next.success) return;
     state = allowed(next.data);
     if (gameOf(state.game).clock === "own" && !cityClock) cityClock = { hour: old.hour, now: old.now };
-    if (!url.has("still")) {
+    if (!url.has("still") && !url.has("items")) {
       localStorage.setItem(KEY, JSON.stringify({ ...state, ...cityClock, game: undefined }));
       sessionStorage.setItem("game", gameOf(state.game).resumes ? state.game : "none");
     }
