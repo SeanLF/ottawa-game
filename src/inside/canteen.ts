@@ -34,8 +34,7 @@ const GARDEN: Wear = {
     [0.36, 0.2, 0.12],
   ],
 };
-const SEAT = 0.45,
-  HIGH = 0.75,
+const HIGH = 0.75,
   EARTH: Tint = [0.62, 0.55, 0.46],
   dim = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k];
 const chair = ({ s, at }: Tools, ahead: number, left: number, w: Wear): void => {
@@ -149,21 +148,14 @@ const quad =
 const booth =
   (w: Wear) =>
   (t: Tools): void => {
-    const { box } = t;
-    for (const e of [-1, 1]) {
-      const between = (a: number, b: number): [number, number] => [Math.min(e * a, e * b), Math.max(e * a, e * b)];
-      box(between(0.46, 0.95), [-0.66, 0.66], [0, 0.36], w.leg);
-      box(between(0.44, 0.92), [-0.65, 0.65], [0.36, SEAT + 0.01], w.cloth);
-      box(between(0.95, 1.03), [-0.7, 0.7], [0, 1.24], w.leg);
-      for (let k = 0; k < 4; k += 1)
-        box(
-          between(0.87, 0.96),
-          [-0.64 + k * 0.322, -0.64 + k * 0.322 + 0.312],
-          [SEAT + 0.03, 1.16],
-          dim(w.cloth, k % 2 ? 1.12 : 1),
-        );
-      box(between(0.92, 1.03), [-0.7, 0.7], [1.22, 1.27], w.top);
-    }
+    const { box, s, at } = t,
+      seed = Math.round(Math.abs(w.top[0] * 300 + w.cloth[0] * 500));
+    for (const e of [-1, 1])
+      putSeat(s, "booth", seed, {
+        at: at(e * 0.745, 0),
+        turn: -Math.PI / 2 + (e > 0 ? Math.PI : 0),
+        z: 0,
+      });
     box([-0.36, 0.36], [-0.64, 0.64], [HIGH - 0.045, HIGH], w.top);
     box([-0.05, 0.05], [-0.3, 0.3], [0.04, HIGH - 0.04], w.leg);
     box([-0.26, 0.26], [-0.34, 0.34], [0, 0.04], w.leg);
