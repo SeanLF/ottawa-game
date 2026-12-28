@@ -13,7 +13,7 @@ interface Range<T> {
   sounds: ReturnType<typeof noise>;
   hit: (body: T, part: Part, blow: Blow) => void;
   others?: () => readonly T[];
-  past?: (from: Triple, way: Triple, reach: number) => void;
+  past?: (from: Triple, way: Triple, reach: number, soft: boolean) => void;
   town?: Town;
   bleeds?: (body: T) => boolean;
   spare?: number;

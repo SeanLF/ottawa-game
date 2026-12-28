@@ -47,7 +47,7 @@ export const indoors = (
   sounds: ReturnType<typeof noise>,
   height: () => number,
   guard: Guard,
-  did: (what: "bang" | "shot" | "blow" | "mountie" | "indoors" | "child") => void,
+  did: (what: "bang" | "shot" | "splat" | "blow" | "mountie" | "indoors" | "child") => void,
 ) => {
   const rings = bell(),
     wounds: { at: { x: number; y: number; z: number; face: number }; t: number }[] = [];
@@ -113,7 +113,7 @@ export const indoors = (
   const strike = ({ p, who, x, y, z, face, own, walks, high }: Target, part: Part, { by, soft, push }: Blow): void => {
     if (soft) {
       panic.ducks(who);
-      if (soft !== "air") did("blow");
+      if (soft !== "air") did(soft === "paint" ? "splat" : "blow");
       return;
     }
     if (house) panic.bangs(house, height());

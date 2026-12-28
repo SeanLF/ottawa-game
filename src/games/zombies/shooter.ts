@@ -120,7 +120,7 @@ export const shooter = async <T extends Body>(
   sounds: ReturnType<typeof noise>,
   hit: (body: T, part: Part, blow: Blow) => void,
   others: () => readonly T[] = () => [],
-  past: (from: Triple, way: Triple, reach: number) => void = () => {},
+  past: (from: Triple, way: Triple, reach: number, soft: boolean) => void = () => {},
   town: Town = { ground: () => 0, street: () => null },
   bleeds: (body: T) => boolean = () => false,
   spare?: number,
@@ -271,7 +271,7 @@ export const shooter = async <T extends Body>(
       reach = thing?.far ?? clear,
       met = struck(from, to, been.length ? foes.filter((b) => !been.includes(b)) : bodies, reach),
       at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
-    if (!make.soft || make.soft === "paint") past(from, to, met?.far ?? reach);
+    if (!make.soft || make.soft === "paint") past(from, to, met?.far ?? reach, make.soft !== undefined);
     if (met) {
       const paint = make.soft === "paint",
         { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth,

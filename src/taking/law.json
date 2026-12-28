@@ -48,6 +48,7 @@
     "indoors": { "leaves": 1, "says": "Fired a gun in a building", "fine": 1500, "charge": "Fired a gun in a building", "accuse": "Coup de feu dans un immeuble" },
     "shot": { "leaves": 2, "says": "Shot somebody", "fine": 12000, "charge": "Shot somebody", "accuse": "Coup de feu sur quelqu'un" },
     "child": { "leaves": 2, "says": "Shot at a child", "fine": 75000, "charge": "Shooting at a child", "accuse": "Tir sur un enfant" },
+    "splat": { "leaves": 1, "says": "Splattered somebody with paint", "fine": 150, "charge": "Paint on a stranger", "accuse": "Peinture sur un passant" },
     "blow": { "leaves": 2, "says": "Hit somebody", "fine": 2500, "charge": "Hit somebody", "accuse": "Coup porté à quelqu'un" },
     "memorial": { "leaves": 5, "says": "Fired at the War Memorial", "fine": 0, "charge": "The War Memorial", "accuse": "Le Monument commémoratif" },
     "drone": { "leaves": 1, "says": "Brought down a police drone", "fine": 6500, "charge": "Police drone", "accuse": "Drone de police" },

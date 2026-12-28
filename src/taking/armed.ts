@@ -84,7 +84,7 @@ export const armed = (
     cyclists: () => Ride[];
     unseats: (ride: Ride, way: { x: number; y: number }) => Person | null;
   },
-  did: (what: "bang" | "shot" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void,
+  did: (what: "bang" | "shot" | "splat" | "blow" | "mountie" | "memorial" | "child" | "indoors") => void,
   free: Site["free"],
   town: Town,
 ) => {
@@ -290,7 +290,7 @@ export const armed = (
     }
     if (soft && !horse) {
       wet.set(p, again(wet.get(p), p.own, uni.uT.value));
-      did("blow");
+      did(soft === "paint" ? "splat" : "blow");
       return;
     }
     if (horse) {
@@ -299,7 +299,7 @@ export const armed = (
       if (loose) loose.bolts = { since: uni.uT.value, way: away };
       else if (!law.frees(horse, away) && law.riders().includes(p)) {
         law.bolts(p, away);
-        did("mountie");
+        did(soft === "paint" ? "splat" : "mountie");
       }
       if (!grave()) happen(by ? "swung" : "hit", "horse");
       return;
@@ -340,8 +340,9 @@ export const armed = (
         others,
         town,
         bleeds: ({ p, horse, ride, flyer }) => !horse && flyer === undefined && (ride !== undefined || !crowd.child(p)),
-        past: (from, way, reach) => {
+        past: (from, way, reach, soft) => {
           if (
+            !soft &&
             !grave() &&
             crowd.people.some((p) => crowd.child(p) && through(from, way, p, CHILD, reach + 2)) &&
             scold(crowd, uni.uT.value)

@@ -109,6 +109,7 @@ export const {
       bang: deed,
       indoors: deed,
       shot: deed,
+      splat: deed,
       blow: deed,
       child: deed,
       drone: deed,
