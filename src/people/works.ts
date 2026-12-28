@@ -4,15 +4,9 @@ import { writer } from "../../tools/models/glb.ts";
 import { type Builder, builder, KIND } from "./shapes.ts";
 import { bareTruck, io, type Shell, shellOf } from "./source.ts";
 import { farTruck } from "./works-far.ts";
-import { hauls } from "./works-loads.ts";
+import { hauls, type Place } from "./works-loads.ts";
 import { tractor } from "./works-tractor.ts";
 
-interface Place {
-  front: number;
-  rear: number;
-  axles: number[];
-  cab: number;
-}
 interface Haul {
   id: string;
   stretch: number;
