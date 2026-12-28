@@ -459,6 +459,11 @@ export const shrubObject = async (kind: string, high: number, wide: number): Pro
   g.setAttribute("kind", new THREE.BufferAttribute(mark, 4));
   const mesh = new THREE.Mesh(g, material(leaves, "all", null, null));
   mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.userData.stand = (x: number, y: number, z: number): void => {
+    for (let k = 0; k < n; k += 1) tree.set([x, y, z], k * 4);
+    g.getAttribute("tree").needsUpdate = true;
+  };
   return mesh;
 };
 let beds: Beds | null = null,

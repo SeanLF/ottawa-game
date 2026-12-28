@@ -61,7 +61,8 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
         (object) => {
           loading.delete(place.id);
           if (place.source === "furniture") object.rotation.y -= Math.PI / 2;
-          grounded(object, place.x, -place.y);
+          if (object.userData.stand) object.userData.stand(place.x, place.y, field.height);
+          else grounded(object, place.x, -place.y);
           scene.add(object);
           const plaque = plaques.get(place.id);
           if (plaque) plaque.visible = true;
