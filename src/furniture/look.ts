@@ -8,14 +8,6 @@ import { GRID, LETTERS, page } from "./ink";
 import { clocks, PHASES } from "./phases";
 
 const glsl = (c: readonly number[]) => `vec3(${c.map((v) => v.toFixed(3)).join(", ")})`;
-const GLYPHS = `
-float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)) - r; }
-float handAt(vec2 p) { float d = rod(p, vec2(-0.004, -0.045), vec2(0.004, -0.02), 0.042); d = min(d, rod(p, vec2(-0.030, 0.0), vec2(-0.036, 0.075), 0.0095)); d = min(d, rod(p, vec2(-0.010, 0.0), vec2(-0.011, 0.095), 0.0095)); d = min(d, rod(p, vec2(0.011, 0.0), vec2(0.014, 0.090), 0.0095)); d = min(d, rod(p, vec2(0.031, -0.01), vec2(0.037, 0.065), 0.0095)); return min(d, rod(p, vec2(-0.03, -0.05), vec2(-0.066, -0.005), 0.0105)); }
-float manAt(vec2 p) { float d = length(p - vec2(0.004, 0.092)) - 0.0165; d = min(d, rod(p, vec2(0.0, 0.055), vec2(-0.002, 0.0), 0.0165)); d = min(d, rod(p, vec2(0.0, 0.0), vec2(0.022, -0.045), 0.010)); d = min(d, rod(p, vec2(0.022, -0.045), vec2(0.030, -0.100), 0.0095)); d = min(d, rod(p, vec2(-0.004, 0.0), vec2(-0.016, -0.05), 0.010)); d = min(d, rod(p, vec2(-0.016, -0.05), vec2(-0.044, -0.092), 0.0095)); d = min(d, rod(p, vec2(0.006, 0.058), vec2(0.040, 0.018), 0.008)); return min(d, rod(p, vec2(-0.008, 0.055), vec2(-0.040, 0.012), 0.008)); }
-float standAt(vec2 p) { float d = length(p - vec2(0.0, 0.092)) - 0.0165; d = min(d, rod(p, vec2(0.0, 0.052), vec2(0.0, 0.002), 0.022)); d = min(d, rod(p, vec2(-0.011, -0.01), vec2(-0.012, -0.098), 0.0095)); d = min(d, rod(p, vec2(0.011, -0.01), vec2(0.012, -0.098), 0.0095)); d = min(d, rod(p, vec2(-0.033, 0.05), vec2(-0.036, -0.012), 0.0075)); return min(d, rod(p, vec2(0.033, 0.05), vec2(0.036, -0.012), 0.0075)); }
-float digitAt(vec2 p, float n) { int k = int(n + 0.5), bits = k == 0 ? 119 : k == 1 ? 36 : k == 2 ? 93 : k == 3 ? 109 : k == 4 ? 46 : k == 5 ? 107 : k == 6 ? 123 : k == 7 ? 37 : k == 8 ? 127 : 111; float d = 1.0, w = 0.022, h = 0.036, r = 0.0062;
-  if ((bits & 1) > 0) d = min(d, rod(p, vec2(-w, 2.0 * h), vec2(w, 2.0 * h), r)); if ((bits & 2) > 0) d = min(d, rod(p, vec2(-w, h * 0.2), vec2(-w, 1.8 * h), r)); if ((bits & 4) > 0) d = min(d, rod(p, vec2(w, h * 0.2), vec2(w, 1.8 * h), r)); if ((bits & 8) > 0) d = min(d, rod(p, vec2(-w, 0.0), vec2(w, 0.0), r));
-  if ((bits & 16) > 0) d = min(d, rod(p, vec2(-w, -1.8 * h), vec2(-w, -h * 0.2), r)); if ((bits & 32) > 0) d = min(d, rod(p, vec2(w, -1.8 * h), vec2(w, -h * 0.2), r)); if ((bits & 64) > 0) d = min(d, rod(p, vec2(-w, -2.0 * h), vec2(w, -2.0 * h), r)); return d; }`;
 const RGB = {
   red: [1, 0.012, 0.01],
   amber: [1, 0.42, 0.015],
@@ -25,9 +17,7 @@ const RGB = {
 } as const;
 export const RED = glsl(RGB.red),
   AMBER = glsl(RGB.amber),
-  GREEN = glsl(RGB.green),
-  HAND = glsl(RGB.hand),
-  MAN = glsl(RGB.man);
+  GREEN = glsl(RGB.green);
 const SNOW = `vDye = dye; vTone = tone; vWeave = uv;
 if (dye.a * 15.9375 > 12.99 && dye.a * 15.9375 < 13.99) { vec2 on = vec2(instanceMatrix[3].x, -instanceMatrix[3].z); float mine = snowH(floor(on * 7.0) + 0.5), lies = smoothstep(0.1, 0.7, uSeason.x) * (mine < 0.18 ? 0.25 : 0.55 + 0.45 * mine) * (1.0 - 0.35 * dreamAt(on)); if (lies < 0.01) transformed = vec3(0.0, -900.0, 0.0); else transformed.y += uv.y * lies; }`;
 export const material = patch(
@@ -38,7 +28,7 @@ export const material = patch(
     "",
   ),
   SNOW,
-  `varying vec4 vDye; varying vec4 vTone; varying vec2 vWeave; uniform float uBeat; uniform sampler2D uInk; vec3 shine = vec3(0.0); float glossy = 0.6; ${PHASES}${GLYPHS}`,
+  `varying vec4 vDye; varying vec4 vTone; varying vec2 vWeave; uniform float uBeat; uniform sampler2D uInk; vec3 shine = vec3(0.0); float glossy = 0.6; ${PHASES}`,
   {
     color_fragment: `
 float code = floor(vDye.a * 255.0 / 16.0 + 0.02); vec3 own = pow(vDye.rgb, vec3(2.2)); bool bare1 = vTone.a < -0.5; if (bare1 && code == 5.0) discard;
@@ -51,8 +41,6 @@ else if (code == 5.0) glossy = 0.08;
 else if (code == 6.0) { if (bare1) { own *= 0.07; glossy = 0.9; } else shine = own * vec3(2.6, 1.75, 0.95) * uNight; }
 else if (code == 0.0 && bare1 && dot(own, vec3(0.333)) > 0.55) { own = vec3(0.035); glossy = 0.9; }
 else if (code > 6.5 && code < 9.5) { float lit = abs(lampAt(vTone.xy) - (code - 7.0)) < 0.5 ? 1.0 : 0.0; vec3 hue = code < 7.5 ? ${RED} : code < 8.5 ? ${AMBER} : ${GREEN}; own = hue * mix(0.05, 0.3, lit); shine = hue * lit * (0.62 + 1.2 * uNight); glossy = 0.25; }
-else if (code == 10.0) { float now = signAt(vTone.xy), left = leftAt(vTone.xy), soft = fwidth(vWeave.x) + 0.0015; vec2 at = vec2(vWeave.x, -vWeave.y); float man = now > 1.5 ? 1.0 - smoothstep(0.0, soft, manAt((at - vec2(-0.088, 0.0)) * 0.80)) : 0.0, hand = now < 1.5 ? (1.0 - smoothstep(0.0, soft, handAt((at - vec2(-0.088, -0.012)) * 0.80))) * (now > 0.5 ? step(fract(uBeat), 0.5) : 1.0) : 0.0, count = now > 0.5 && now < 1.5 ? 1.0 - smoothstep(0.0, soft, digitAt(at - vec2(0.098, 0.0), mod(left, 10.0))) : 0.0; own = vec3(0.012); shine = (${MAN} * man + ${HAND} * max(hand, count)) * (1.15 + 0.7 * uNight); glossy = 0.3; }
-else if (code == 15.0) { float now = signAt(vTone.xy), soft = fwidth(vWeave.x) * 1.4 + 0.0015; vec2 at = vec2(vWeave.x, -vWeave.y); float stand = now < 0.5 ? 1.0 - smoothstep(0.0, soft, standAt((at - vec2(0.0, 0.15)) * 1.35) / 1.35) : 0.0, man = now > 0.5 ? (1.0 - smoothstep(0.0, soft, manAt((at - vec2(0.0, 0.0)) * 1.35) / 1.35)) * (now < 1.5 ? step(fract(uBeat), 0.5) : 1.0) : 0.0, count = now > 0.5 && now < 1.5 ? 1.0 - smoothstep(0.0, soft, digitAt((at - vec2(0.0, -0.16)) * 1.15, mod(leftAt(vTone.xy), 10.0)) / 1.15) : 0.0; own = vec3(0.012); shine = (${RED} * stand + ${GREEN} * man + ${HAND} * count) * (1.15 + 0.7 * uNight); glossy = 0.3; }
 else if (code == 11.0) { float slot = floor(vTone.x + 0.5), across = ${GRID.x.toFixed(1)}; vec2 at = vec2((mod(slot, across) + clamp(vWeave.x, 0.004, 0.996)) / across, (floor(slot / across) + clamp(1.0 - vWeave.y, 0.02, 0.98)) * ${GRID.y.toFixed(8)}), dx = dFdx(vWeave) * vec2(1.0 / across, -${GRID.y.toFixed(8)}), dy = dFdy(vWeave) * vec2(1.0 / across, -${GRID.y.toFixed(8)}); if (slot > -0.5) own = mix(own, dot(own, vec3(0.2126, 0.7152, 0.0722)) > ${LETTERS.from} ? ${glsl(LETTERS.dark)} : ${glsl(LETTERS.pale)}, textureGrad(uInk, at, dx, dy).r); shine = own * vec3(0.42, 0.38, 0.30) * uNight; glossy = 0.45; }
 diffuseColor.rgb = own;`,
     roughnessmap_fragment: "roughnessFactor = glossy;",
@@ -73,7 +61,13 @@ const beatOf = (who: Whole) => {
     open = step(on, end);
   return { on, end, open, lampAt: open.mul(2).max(step(on, end.add(turns.w))) };
 };
+export const HAND = RGB.hand,
+  WALK = RGB.man;
 export const lampOf = (who: Whole) => beatOf(who).lampAt;
+export const phaseOf = (who: Whole) => {
+  const { on, end, open } = beatOf(who);
+  return { signAt: open.add(step(on, end.sub(hurry))), left: end.sub(on).ceil(), blink: step(beat.fract(), 0.5) };
+};
 const glowing = () => {
   const who = attribute<"vec4">("tone", "vec4"),
     seat = attribute<"vec3">("seat", "vec3"),
