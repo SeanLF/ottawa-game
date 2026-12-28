@@ -90,3 +90,13 @@ test("flying things high above the ground do not take one of the shared lights",
     [10],
   );
 });
+test("his burner going out dims his light but keeps its place, because a changed count rebuilds materials", () => {
+  const lamps = headlights(new Scene()),
+    balloon = { ...car(5), lamp: "balloon" },
+    count = (): number => lamps.spots.filter((s) => s.visible).length;
+  lamps.step(1, { x: 0, y: 0 }, { ...balloon, shine: 1 }, [car(10)]);
+  const lit = count();
+  lamps.step(1, { x: 0, y: 0 }, { ...balloon, shine: 0 }, [car(10)]);
+  assert.equal(count(), lit);
+  assert.equal(lamps.spots[0].intensity, 0);
+});
