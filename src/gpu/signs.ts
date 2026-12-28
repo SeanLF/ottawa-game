@@ -49,12 +49,6 @@ export const signed = (world: World, m: THREE.MeshStandardNodeMaterial): THREE.M
     screen,
   );
   m.emissiveNode = (m.emissiveNode as V3)
-    .add(
-      face
-        .mul(vec3(0.42, 0.38, 0.3))
-        .mul(world.night)
-        .mul(plate),
-    )
     .add(hue.mul(lit).mul(world.night.mul(1.2).add(0.62)))
     .add(walkSign(tone, uv() as unknown as Node<"vec2">, walks[0], walks[1]).mul(world.night.mul(0.7).add(1.15)));
   return m;
