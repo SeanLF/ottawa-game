@@ -4,6 +4,9 @@ import { type Look, surfaceNames } from "./surfaces.ts";
 import raw from "./things.json" with { type: "json" };
 
 const text = z.string().min(1),
+  id = text.regex(/^[a-z0-9][a-z0-9_-]*:[a-z0-9][a-z0-9_-]*$/),
+  tag = text.regex(/^#[a-z0-9][a-z0-9_-]*$/),
+  ref = z.union([id, tag]),
   number = z.number(),
   positive = number.positive(),
   point = z.tuple([number, number, number]),
@@ -12,14 +15,14 @@ const text = z.string().min(1),
   turn = z.union([number, point]);
 
 export const leaf = z.strictObject({
-  id: text,
+  id,
   shape: text,
   surface: surfaceName,
   size: size.optional(),
   text: text.optional(),
 });
 export const part = z.strictObject({
-  use: text,
+  use: ref,
   at: point,
   turn: turn.optional(),
   scale: size.optional(),
@@ -33,14 +36,20 @@ const socket = z.strictObject({
   turn: turn.optional(),
   takes: z.array(text).min(1),
 });
-export const thing = z.strictObject({
-  id: text,
-  parts: z.array(part).min(1),
-  sockets: z.record(text, socket).optional(),
-  variants: z.record(text, z.record(text, change)).optional(),
-  tags: z.array(text).default([]),
-  solid: z.array(z.tuple([number, number, positive])).optional(),
-});
+export const thing = z
+  .strictObject({
+    id,
+    extends: id.optional(),
+    parts: z.array(part).min(1).optional(),
+    sockets: z.record(text, socket).optional(),
+    variants: z.record(text, z.record(text, change)).optional(),
+    tags: z.array(text).optional(),
+    solid: z.array(z.tuple([number, number, positive])).optional(),
+  })
+  .refine((item) => item.parts !== undefined || item.extends !== undefined, {
+    path: ["parts"],
+    message: "a thing needs parts or extends",
+  });
 export const row = z.union([leaf, thing]);
 export type Leaf = z.infer<typeof leaf>;
 export type Part = z.infer<typeof part>;
@@ -57,6 +66,11 @@ const index = (list: readonly Row[]): Map<string, Row> => {
   return found;
 };
 export const table = index(rows);
+export const packRows = (...packs: readonly (readonly Row[])[]): Row[] => {
+  const merged = new Map<string, Row>();
+  for (const pack of packs) for (const item of pack) merged.set(item.id, item);
+  return [...merged.values()];
+};
 
 export interface ResolveOptions {
   variant?: string;
@@ -93,17 +107,44 @@ const pick = (candidates: Thing[], seed: number, path: string, name: string): Th
   const sorted = [...candidates].sort((a, b) => a.id.localeCompare(b.id));
   return sorted[hash(`${seed}|${path}|${name}`) % sorted.length];
 };
-const changedParts = (item: Thing, variant: string | undefined): Part[] => {
-  if (variant === undefined) return item.parts;
+const changedParts = (item: Thing, variant: string | undefined, parts: Part[]): Part[] => {
+  if (variant === undefined) return parts;
   const changes = item.variants?.[variant];
   if (!changes) throw new Error(`unknown variant ${variant} of ${item.id}`);
-  const out = [...item.parts];
+  const out = [...parts];
   for (const [key, change] of Object.entries(changes)) {
     const at = Number(key);
     if (!Number.isInteger(at) || at < 0 || at >= out.length) throw new Error(`no part ${key} in ${item.id}`);
     out[at] = { ...out[at], ...change };
   }
   return out;
+};
+interface Effective {
+  item: Thing;
+  parts: Part[];
+  tags: string[];
+}
+const mergeMaps = <T>(base: Record<string, T> | undefined, own: Record<string, T> | undefined): Record<string, T> => ({
+  ...(base ?? {}),
+  ...(own ?? {}),
+});
+const extendThing = (walk: Walk, item: Thing, seen: string[]): Effective => {
+  if (!item.extends) return { item, parts: item.parts ?? [], tags: item.tags ?? [] };
+  if (seen.includes(item.id)) throw new Error(`cycle at ${item.id}`);
+  const parent = walk.found.get(item.extends);
+  if (!parent || !isThing(parent)) throw new Error(`unknown id ${item.extends}`);
+  const base = extendThing(walk, parent, [...seen, item.id]);
+  const variants = mergeMaps(base.item.variants, item.variants);
+  return {
+    item: {
+      ...base.item,
+      ...item,
+      variants: Object.keys(variants).length ? variants : undefined,
+      sockets: mergeMaps(base.item.sockets, item.sockets),
+    },
+    parts: item.parts ?? base.parts,
+    tags: item.tags ?? base.tags,
+  };
 };
 const leafScale = (partScale: Part["scale"], leafSize: Leaf["size"]): THREE.Vector3 => {
   const base = partScale === undefined ? new THREE.Vector3(1, 1, 1) : vector(partScale);
@@ -129,9 +170,19 @@ const socketBase = (walk: Walk, item: Thing, own: Part, where: Where): THREE.Mat
   if (!spot) throw new Error(`unknown socket ${own.socket} on ${item.id}`);
   return placedAt(where.parent, spot.at, spot.turn);
 };
+const childFor = (walk: Walk, own: Part, key: string, path: string): Row => {
+  if (!own.use.startsWith("#")) {
+    const child = walk.found.get(own.use);
+    if (!child) throw new Error(`unknown id ${own.use}`);
+    return child;
+  }
+  const tag = own.use.slice(1);
+  const candidates = walk.list.filter(isThing).filter((one) => (one.tags ?? []).includes(tag));
+  if (!candidates.length) throw new Error(`no thing with tag ${own.use}`);
+  return pick(candidates, walk.options.seed ?? 0, path, key);
+};
 const placePart = (walk: Walk, item: Thing, own: Part, where: Where, key: string): void => {
-  const child = walk.found.get(own.use);
-  if (!child) throw new Error(`unknown id ${own.use}`);
+  const child = childFor(walk, own, key, where.path);
   const base = socketBase(walk, item, own, where).multiply(matrixOf(own.at, own.turn, new THREE.Vector3(1, 1, 1)));
   if (isThing(child)) {
     atThing(walk, child, own.variant, { parent: base, depth: where.depth + 1, path: `${where.path}/${key}` });
@@ -148,10 +199,10 @@ const placePart = (walk: Walk, item: Thing, own: Part, where: Where, key: string
   });
 };
 const candidateThings = (walk: Walk, takes: string[]): Thing[] =>
-  walk.list.filter(isThing).filter((candidate) => candidate.tags.some((tag) => takes.includes(tag)));
+  walk.list.filter(isThing).filter((candidate) => (candidate.tags ?? []).some((tag) => takes.includes(tag)));
 const chosenByRow = (walk: Walk, name: string, chosen: string, takes: string[]): Thing => {
   const exact = walk.found.get(chosen);
-  if (!exact || !isThing(exact) || !exact.tags.some((tag) => takes.includes(tag)))
+  if (!exact || !isThing(exact) || !(exact.tags ?? []).some((tag) => takes.includes(tag)))
     throw new Error(`socket ${name} refuses ${chosen}`);
   return exact;
 };
@@ -164,13 +215,15 @@ const fillSocket = (walk: Walk, item: Thing, name: string, spot: Socket, where: 
   const base = placedAt(where.parent, spot.at, spot.turn);
   atThing(walk, target, undefined, { parent: base, depth: where.depth + 1, path: `${where.path}:${name}` });
 };
-const atThing = (walk: Walk, item: Thing, variant: string | undefined, where: Where): void => {
-  if (where.depth > MAX_DEPTH) throw new Error(`too deep at ${item.id}`);
-  if (walk.stack.includes(item.id)) throw new Error(`cycle at ${item.id}`);
-  walk.stack.push(item.id);
-  const parts = changedParts(item, variant);
-  for (const [key, own] of parts.entries()) placePart(walk, item, own, where, String(key));
-  for (const [name, spot] of Object.entries(item.sockets ?? {})) fillSocket(walk, item, name, spot, where);
+const atThing = (walk: Walk, original: Thing, variant: string | undefined, where: Where): void => {
+  if (where.depth > MAX_DEPTH) throw new Error(`too deep at ${original.id}`);
+  if (walk.stack.includes(original.id)) throw new Error(`cycle at ${original.id}`);
+  walk.stack.push(original.id);
+  const effective = extendThing(walk, original, []);
+  const parts = changedParts(effective.item, variant, effective.parts);
+  for (const [key, own] of parts.entries()) placePart(walk, effective.item, own, where, String(key));
+  for (const [name, spot] of Object.entries(effective.item.sockets ?? {}))
+    fillSocket(walk, effective.item, name, spot, where);
   walk.stack.pop();
 };
 export const resolve = (id: string, options: ResolveOptions = {}, list: readonly Row[] = rows): Flat[] => {
