@@ -1,10 +1,11 @@
 import type { Exhibit } from "./items-layout.ts";
 import { insideSource } from "./items-inside.ts";
 import { treeSource } from "./items-trees.ts";
+import { vehicleSource } from "./items-vehicles.ts";
 import type { Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
 
-export const shrubSource: Source = {
+const shrubSource: Source = {
   name: "shrub",
   list: async () =>
     Object.entries(data.shrubs).map(
@@ -20,5 +21,5 @@ export const shrubSource: Source = {
     ),
 };
 
-export const sources: readonly Source[] = [shrubSource, insideSource, treeSource];
+export const sources: readonly Source[] = [shrubSource, insideSource, treeSource, vehicleSource];
 export const sourceNames: readonly string[] = ["furniture", ...sources.map(({ name }) => name)];
