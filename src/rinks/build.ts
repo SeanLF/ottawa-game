@@ -7,6 +7,7 @@ import { hash } from "../green/chance";
 import type { Post } from "../core/room";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
+import { boardMesh, type Glow } from "./glow";
 import { sheet } from "./sheet";
 
 export interface Rink {
@@ -16,6 +17,7 @@ export interface Rink {
   light: boolean;
   world: string;
   spread: number;
+  glow?: Glow;
   ring: [number, number][];
 }
 interface Seat {
@@ -335,7 +337,10 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     open = (s: number) => apart(s) < (hut ? size[0] : rules.gap) / 2 + rules.trodden || way(s) < rules.gap / 2 + 0.7,
     thick = row.edge === "seat" ? rules.seat[1] : 0.12,
     tall = row.edge === "seat" ? rules.seat[0] : rules.board,
-    rail = 0.05;
+    rail = 0.05,
+    board = rink.glow
+      ? boardMesh(loop, rink.glow, { thick, tall, level, ground, skip: (v) => way(v) < rules.gap / 2 }, show)
+      : null;
   if (row.edge !== "none")
     for (let k = 0; k < n; k += 1) {
       const s = (k * loop.long) / n,
@@ -358,7 +363,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
         }),
         low = Math.min(...P.map(([x, y]) => ground(x, y)), level) - 0.25,
         [a, b] = P.map(([x, y]): Spot => [x, y, low]);
-      beam(h, a, b, thick, level + tall - low, BOARD, -9, show);
+      if (!board) beam(h, a, b, thick, level + tall - low, BOARD, -9, show);
       if (row.edge === "board")
         beam(h, [a[0], a[1], level + tall], [b[0], b[1], level + tall], 0.17, rail, OAK, -9, show);
     }
@@ -430,6 +435,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
         [nx, ny] = outward(loop, s);
       lamps.push([x, y, Math.atan2(-ny, -nx), ground(x, y)]);
     }
-  group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show));
+  group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show, rink.glow));
+  if (board) group.add(board);
   return { group, level, seats, posts, lamps };
 };

@@ -19,11 +19,14 @@ import {
 import { iceLook } from "../draw/blocks/ice.ts";
 import { now } from "../draw/blocks/now.ts";
 import { shown } from "../draw/blocks/shown.ts";
-import { Surface } from "../draw/blocks/surface.ts";
+import { type Parts, Surface } from "../draw/blocks/surface.ts";
+import { edgeColour, edgeField, type Glow, spillAt } from "./glow.ts";
 import type { Frame, Loop } from "./turn";
 
 type F = Node<"float">;
-const material = new Surface("rink", () => {
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const iceParts = (spill?: { map: THREE.Texture; glow: Glow }): Parts => {
   const p = varying(attribute<"vec2">("on1", "vec2")),
     info = varying(attribute<"vec4">("rink", "vec4")),
     half = info.xy,
@@ -59,21 +62,35 @@ const material = new Surface("rink", () => {
       .add(lamp(ax.sub(c), dy2))
       .add(lamp(ax.add(c), dy1))
       .add(lamp(ax.add(c), dy2))
-      .mul(step(0.5, info.w)) as unknown as F;
-  return {
-    look: "ice",
-    shape: () => ({
-      at: positionGeometry.sub(vec3(0, step(shown(attribute<"float">("tell", "float"), now.snow), 0.5).mul(900), 0)),
-      up: normalGeometry,
-    }),
-    pixel: colour,
-    rough: ice.rough,
-    glow: colour
+      .mul(step(0.5, info.w)) as unknown as F,
+    lampGlow = colour
       .mul(vec3(1, 0.66, 0.36))
       .mul(now.night)
-      .mul(lit.min(1.3).mul(1.15).add(0.1)),
-  };
-});
+      .mul(lit.min(1.3).mul(1.15).add(0.1)) as unknown as V3,
+    base = {
+      look: "ice" as const,
+      shape: () => ({
+        at: positionGeometry.sub(vec3(0, step(shown(attribute<"float">("tell", "float"), now.snow), 0.5).mul(900), 0)),
+        up: normalGeometry,
+      }),
+      pixel: colour,
+      rough: ice.rough,
+    };
+  if (!spill) return { ...base, glow: lampGlow };
+  const { far, where } = spillAt(spill.map, p.div(half.mul(2)).add(0.5) as V2),
+    amount = float(1).sub(far).clamp(0, 1) as F;
+  return { ...base, glow: lampGlow.add(edgeColour(spill.glow, where).mul(amount).mul(now.night)) as V3 };
+};
+const plain = new Surface("rink", () => iceParts());
+const glowing = new WeakMap<Loop, { glow: Glow; surface: Surface }>();
+const surfaceFor = (loop: Loop, frame: Frame, glow?: Glow): Surface => {
+  if (!glow) return plain;
+  const had = glowing.get(loop);
+  if (had?.glow === glow) return had.surface;
+  const surface = new Surface("rink", () => iceParts({ map: edgeField(loop, frame, glow), glow }));
+  glowing.set(loop, { glow, surface });
+  return surface;
+};
 export const sheet = (
   loop: Loop,
   frame: Frame,
@@ -81,6 +98,7 @@ export const sheet = (
   lines: boolean,
   light: boolean,
   show: number,
+  glow?: Glow,
 ): THREE.Mesh => {
   const g = new THREE.BufferGeometry(),
     c = Math.cos(frame.turn),
@@ -104,7 +122,7 @@ export const sheet = (
   put("rink", 4, () => [frame.long / 2, frame.wide / 2, lines ? 1 : 0, light ? 1 : 0]);
   put("tell", 1, () => [show]);
   g.setIndex(order);
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(g, surfaceFor(loop, frame, glow));
   m.receiveShadow = true;
   return m;
 };

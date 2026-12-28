@@ -96,5 +96,8 @@
   "ice": {
     "rough": 0.2,
     "coat": 0.6
+  },
+  "frost": {
+    "rough": 0.62
   }
 }
