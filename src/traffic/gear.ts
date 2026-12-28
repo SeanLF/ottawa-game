@@ -8,6 +8,7 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const axis = (frame.headAngle * Math.PI) / 180,
   seat = (frame.seatAngle * Math.PI) / 180;
+export const unlit = (state: number, dark: boolean): number => (dark ? -1 - state : state);
 export const aboutX = (p: V3, angle: F): V3 => vec3(p.x, rotate(p.yz, angle));
 export const aboutY = (p: V3, angle: F): V3 => {
   const turn = rotate(p.zx, angle);
@@ -107,8 +108,9 @@ export const geared = (rest: Placed, gear: V4, own: V4): Placed => {
         });
     })
     .ElseIf(code.greaterThan(0.5), () => {
-      const crank = own.w.mod(10),
-        raise = own.w.div(10).floor().mul(0.01),
+      const wound = own.w.lessThan(-0.5).select(own.w.negate().sub(1), own.w),
+        crank = wound.mod(10),
+        raise = wound.div(10).floor().mul(0.01),
         roll = own.y.div(gear.z.max(0.1)),
         pin = gear.yzw;
       If(code.lessThan(2.5), () => {

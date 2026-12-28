@@ -90,7 +90,7 @@ import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
-import { headlights, lampOf } from "./traffic/headlights.ts";
+import { headlights, lampFault, lampOf, shineOf } from "./traffic/headlights.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
@@ -2415,7 +2415,9 @@ beat.start((now) => {
         me,
         lamp && ride ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp } : null,
         [
-          ...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "carts").map((r) => ({ ...r, lamp: r.fleet })),
+          ...(wheels.now?.rides ?? [])
+            .filter((r) => r.fleet !== "carts")
+            .map((r) => ({ ...r, lamp: r.fleet, shine: shineOf(lampFault(r.fleet, r.own)) })),
           ...(buses.now?.rides ?? []),
         ],
       );

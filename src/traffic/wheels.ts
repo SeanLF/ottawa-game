@@ -68,6 +68,18 @@ export const drive = (crank: number, raise: number): number =>
   (((crank % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) + Math.max(0, Math.round(raise * 100)) * 10;
 export const laden = (turn: number, open: number, gone: number): number =>
   turn + 4 * (Math.round(open * 127) + 128 * Math.round(gone * 127));
+const is = (a: Node<"float">, b: Node<"float">): Node<"float"> => step(a.sub(b).abs(), 0.1);
+const working = (state: Node<"float">, kind: Node<"float">, x: Node<"float">): Node<"float"> => {
+  const fault = state.lessThan(2).toFloat().mul(state.max(0).fract().mul(10).round()),
+    behind = step(0.95, kind),
+    side = step(0, x);
+  return is(fault, side.add(1))
+    .mul(behind.oneMinus())
+    .add(is(fault, side.add(3)).mul(behind))
+    .add(is(fault, behind.add(5)))
+    .clamp(0, 1)
+    .oneMinus();
+};
 const busInk = 160 / 255;
 const snowLoad = new THREE.Color(works.stock.snow);
 const scuffed = (
@@ -135,11 +147,19 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
           snow,
           step(kind.sub(works.stock.tag / 255).abs(), 0.001).mul(winter),
         ),
-        brake = mix((lit ? state.z.mod(10) : state.z).clamp(0, 1), step(15, state.z), state.y.mul(steerJoint ? 0 : 1)),
+        brake = mix(
+          (lit ? state.z.mod(10) : state.z.add(0.02).floor()).clamp(0, 1),
+          step(15, state.z),
+          state.y.mul(steerJoint ? 0 : 1),
+        ),
         dark = state.z
           .lessThan(-0.5)
           .or(lit ? state.z.mod(10).greaterThan(1.5) : state.y.greaterThan(0.5).and(state.z.greaterThanEqual(18))),
-        light = dark.not().and(harm.x.lessThanEqual(0.4)).toFloat(),
+        light = dark
+          .not()
+          .and(harm.x.lessThanEqual(0.4))
+          .toFloat()
+          .mul(lit ? 1 : working(state.z, kind, bodyAt.x)),
         rear = now.night.mul(0.7).add(brake.mul(0.9)),
         front = now.night.mul(2.6).add(0.15),
         beacon = now.time.mul(4.2).add(2.4).sin().mul(0.5).add(0.5).pow(4).mul(1).add(0.3);

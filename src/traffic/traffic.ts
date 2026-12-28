@@ -4,6 +4,8 @@ import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
 import { ram } from "../taking/ram.ts";
 import * as THREE from "three";
+import { lampFault } from "./headlights.ts";
+import { unlit } from "./gear.ts";
 import { headbeams } from "../draw/blocks/headbeam.ts";
 import { quality } from "../detail/settings";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -2501,12 +2503,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         team
           ? team.fell
           : bike
-            ? riders.wind(r)
+            ? unlit(riders.wind(r), lampFault("bikes", r.own) > 0)
             : r.gear
               ? lever(pull < -0.9 || r.v < 0.2, r.gear.lift)
-              : pull < -0.9 || r.v < 0.2
-                ? 1
-                : 0,
+              : (pull < -0.9 || r.v < 0.2 ? 1 : 0) + (r.fleet === "cars" ? lampFault("cars", r.own) * 0.1 : 0),
       );
       cars.setColorAt(slot, tone as unknown as THREE.Color);
       if (bike) {

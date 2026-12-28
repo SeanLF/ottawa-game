@@ -958,7 +958,7 @@ const THINGS = [
     file: "veterans",
     x: 292.8,
     y: 110.26,
-    z: 68.0,
+    z: 0,
     r: 1.7,
     clear: 2.2,
     walls: [round(292.8, 110.26, 1.7)],
@@ -1194,6 +1194,9 @@ for (const { draw, many, ...thing } of THINGS) {
   for (const tag of ["near", "far"]) {
     const s = sheet(x, y);
     draw(s, x, y, tag === "near");
+    const lowest = s.heap.solid.at.reduce((low, v, k) => (k % 3 === 1 ? Math.min(low, v) : low), Infinity);
+    if (thing.z > 20 && lowest > 20 && lowest < Infinity)
+      throw new Error(`${name ?? file} counts its height twice: drawn from ${lowest} m and lifted by ${thing.z} m`);
     if (many && tag === "far") {
       flock.push([file, { solid: s.heap.solid }, [x, thing.z, -y]]);
       continue;

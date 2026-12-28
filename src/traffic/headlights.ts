@@ -10,12 +10,22 @@ export interface Lamped {
   dy: number;
   front: number;
   lamp?: string;
+  shine?: number;
 }
 interface Lamp {
   share: number;
   high: number;
 }
 const table: Record<string, Lamp | undefined> = rules.lamps;
+const FAULTS = ["", "left head", "right head", "left tail", "right tail", "heads", "tails", "dark"];
+export const lampFault = (fleet: string, own: number): number => {
+  const odds = Object.entries((rules.faults as Record<string, Record<string, number> | undefined>)[fleet] ?? {}),
+    luck = (own * 0.6180339887) % 1;
+  let sum = 0;
+  return FAULTS.indexOf(odds.find(([, share]) => luck < (sum += share))?.[0] ?? "");
+};
+const LEFT: Record<number, number> = { 1: 0.5, 2: 0.5, 5: 0, 7: 0 };
+export const shineOf = (fault: number): number => LEFT[fault] ?? 1;
 export const lampOf = (ride: string, engine: boolean): string | null => (table[ride] ? ride : engine ? "cars" : null);
 export const nearest = <T extends Lamped>(
   all: readonly T[],
@@ -26,7 +36,7 @@ export const nearest = <T extends Lamped>(
 ): T[] =>
   all
     .map((car) => ({ car, away: Math.hypot(car.x - x, car.y - y) }))
-    .filter(({ away }) => away < far)
+    .filter(({ car, away }) => away < far && car.shine !== 0)
     .sort((a, b) => a.away - b.away)
     .slice(0, most)
     .map(({ car }) => car);
@@ -52,7 +62,7 @@ export const headlights = (scene: THREE.Object3D) => {
         spot.visible = car !== undefined;
         if (!car) return;
         const { share, high } = table[car.lamp ?? "cars"] ?? rules.lamps.cars;
-        spot.intensity = rules.power * share * night;
+        spot.intensity = rules.power * share * (car.shine ?? 1) * night;
         spot.position.set(car.x + car.dx * (car.front + 0.1), car.z + high, -(car.y + car.dy * (car.front + 0.1)));
         spot.target.position.set(spot.position.x + car.dx, spot.position.y - rules.falls, spot.position.z - car.dy);
       });
