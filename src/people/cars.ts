@@ -7,6 +7,7 @@ import { holes, seen, smears, worst } from "./hull.ts";
 import { islands, wheelAt, wheelsOf } from "./islands.ts";
 import { looksOf, plainer } from "./plainer.ts";
 import { heap, io, linear, shellOf, type Shell } from "./source.ts";
+import { KIND } from "../traffic/lamps.ts";
 
 interface Loaded {
   at: number[];
@@ -19,7 +20,6 @@ const [from, to] = process.argv.slice(2),
   write = writer(io, true),
   LIMIT: Record<string, [number, number]> = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
 const GOAL: Record<string, number> = { van: 3600, suv: 3000, truck: 3400 };
-const KIND = { plain: 0, glass: 64, paint: 128, lamp: 191, brake: 255 };
 const CARS: Record<string, [string, boolean]> = {
   sedan: ["sedan", true],
   suv: ["suv", true],

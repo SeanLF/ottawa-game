@@ -20,6 +20,7 @@ import { type Extra, writer } from "./glb.ts";
 import { holes, smears, worst } from "../../src/people/hull.ts";
 import { looksOf, plainer } from "../../src/people/plainer.ts";
 import { io, shellOf } from "../../src/people/source.ts";
+import { KIND } from "../../src/traffic/lamps.ts";
 const [rides, set = "machines"] = process.argv.slice(2);
 const VERSION = 4;
 const GEAR = {
@@ -35,8 +36,7 @@ const GEAR = {
 };
 const write = writer(io, true),
   LIMIT: Record<string, [number, number]> = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
-const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 255 },
-  STEEL = "#8d959a",
+const STEEL = "#8d959a",
   BLACK = "#17191b",
   BLADE = "#e2a21c",
   SAFETY = "#ff5a12",

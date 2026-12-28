@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { blinds } from "./blinds";
 import { DOTS } from "./blinds";
 import { dress } from "./finish.ts";
+import { markLamps } from "../traffic/lamps.ts";
 export { leaf } from "./finish.ts";
 import { type Passengers, passengers } from "../people/passengers";
 import { POLE } from "../people/sitting";
@@ -81,7 +82,11 @@ export const coach = async (
 ) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     [near, far] = await Promise.all(
-      ["near", "far"].map((t) => shapeOf(loader, `/models/rides/${section.id}-${t}.glb`)),
+      ["near", "far"].map(async (t) => {
+        const g = await shapeOf(loader, `/models/rides/${section.id}-${t}.glb`);
+        markLamps(g, section.id, "transit");
+        return g;
+      }),
     );
   const body = dress({ map, cells, dots: DOTS }, [ahead, long]);
   const many = (g: THREE.BufferGeometry) => {

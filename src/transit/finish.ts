@@ -23,6 +23,7 @@ import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { aboutX, aboutY } from "../traffic/gear.ts";
 import { livery } from "./livery.ts";
+import { AMBER_MARK, BRAKE, LAMP_MARK } from "../traffic/lamps.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
@@ -103,13 +104,13 @@ const shell = (part: V4, own: V4, at: V3, up: V3) => {
 const headlights = (kind: F, lamp: V4, x: F): V3 => {
   const rear = vec3(1, 0.012, 0.008)
       .mul(now.night.mul(0.7).add(lamp.x.mul(0.9)))
-      .mul(step(0.95, kind)),
-    front = vec3(1, 0.95, 0.86).mul(now.night.mul(2.6).add(0.35)).mul(tagged(kind, 191)),
+      .mul(step(BRAKE, kind)),
+    front = vec3(1, 0.95, 0.86).mul(now.night.mul(2.6).add(0.35)).mul(tagged(kind, LAMP_MARK)),
     signal = vec3(1, 0.36, 0.02)
       .mul(2.2)
       .mul(step(0.5, now.time.mul(1.35).fract()))
       .mul(step(0.5, lamp.z.mul(x.greaterThan(0).select(float(1), float(-1)))))
-      .mul(tagged(kind, 96));
+      .mul(tagged(kind, AMBER_MARK));
   return rear.add(front).add(signal);
 };
 

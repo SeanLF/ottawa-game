@@ -16,6 +16,7 @@ import {
   Vector3,
 } from "three";
 import { heap } from "./source.ts";
+import { KIND } from "../traffic/lamps.ts";
 
 export interface AddOptions {
   kind?: number;
@@ -30,7 +31,7 @@ export interface BoxOptions extends AddOptions {
   rx?: number;
 }
 export const PART = { roll: 1, carFront: 2, crank: 3, pedalLeft: 4, pedalRight: 5, bars: 6, front: 7, seat: 8 };
-export const KIND = { plain: 0, glass: 64, paint: 128, lamp: 191, brake: 255 };
+export { KIND };
 export const RUBBER = "#16171a",
   STEEL = "#9aa0a5",
   DARK = "#24272b",

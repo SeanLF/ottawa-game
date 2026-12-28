@@ -42,6 +42,7 @@ import { climate } from "../core/calendar";
 import { world } from "../core/world";
 import { works } from "../street/works";
 import { type Part, partsOf, wheelParts } from "./wheel-parts.ts";
+import { AMBER, BRAKE, LAMP, markLamps } from "./lamps.ts";
 import type { Wheel } from "../contracts/vehicles.ts";
 
 export interface Vehicle extends Machine {
@@ -73,7 +74,7 @@ export const laden = (turn: number, open: number, gone: number): number =>
 const is = (a: Node<"float">, b: Node<"float">): Node<"float"> => step(a.sub(b).abs(), 0.1);
 const working = (state: Node<"float">, kind: Node<"float">, x: Node<"float">): Node<"float"> => {
   const fault = state.lessThan(2).toFloat().mul(state.max(0).fract().mul(10).round()),
-    behind = step(0.95, kind),
+    behind = step(BRAKE, kind),
     side = step(0, x);
   return is(fault, side.add(1))
     .mul(behind.oneMinus())
@@ -166,17 +167,17 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
         ...scuffed(colour, harm, bodyAt, body, glass),
         shine: body,
         glow: vec3(1, 0.012, 0.008)
-          .mul(step(0.95, kind))
+          .mul(step(BRAKE, kind))
           .mul(rear)
           .add(
             vec3(1, 0.92, 0.78)
-              .mul(step(0.68, kind).mul(step(kind, 0.95)))
+              .mul(step(kind.sub(LAMP).abs(), 0.02))
               .mul(front),
           )
           .add(
             lit
               ? vec3(1, 0.36, 0.01)
-                  .mul(step(kind.sub(0.376).abs(), 0.02))
+                  .mul(step(kind.sub(AMBER).abs(), 0.02))
                   .mul(beacon)
               : vec3(0),
           )
@@ -295,8 +296,14 @@ export const garage = async (
     all.flatMap((c) =>
       levels.map(async (level) => {
         if (c.id === bendy.id) {
-          const [front, rear] = await Promise.all(cityKinds.bendy.sections.map((id) => load(id, level)));
-          return inked(mergeGeometries([flat(front, [], frontShift, "front"), flat(rear, [], hinge, "rear")]));
+          const ids = cityKinds.bendy.sections,
+            [front, rear] = await Promise.all(ids.map((id) => load(id, level)));
+          return inked(
+            mergeGeometries([
+              markLamps(flat(front, [], frontShift, "front"), ids[0], "road"),
+              markLamps(flat(rear, [], hinge, "rear"), ids[1], "road"),
+            ]),
+          );
         }
         const shift = c.id === busTake.coach.id ? busTake.coach.front - cityKinds.bus.front : undefined;
         const parts = (level === "far" && c.farParts) || partsOf(c);
@@ -307,6 +314,7 @@ export const garage = async (
           undefined,
           wheelParts({ parts, wheels: c.wheels }),
         );
+        markLamps(body, c.id, "road");
         return inked(lensed(body, c.id));
       }),
     ),

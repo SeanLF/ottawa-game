@@ -18,18 +18,8 @@ import { shellOf, type Shell } from "../../src/people/source.ts";
 const [rides] = process.argv.slice(2),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }),
   write = writer(io, true);
-export const KIND = {
-    plain: 0,
-    sign: 32,
-    glass: 64,
-    inside: 80,
-    turn: 96,
-    paint: 128,
-    chrome: 150,
-    lamp: 191,
-    brake: 255,
-  },
-  PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
+export { KIND } from "../../src/traffic/lamps.ts";
+export const PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
 export const heap = () => {
   const at: number[] = [],
     up: number[] = [],
