@@ -64,7 +64,7 @@ export const levelAt = (away: number, radius: number): Level | null =>
 const AGED = "hill_";
 export const here = (row: Row, dream: boolean, old = false): boolean =>
   (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));
-export const postsOf = (row: Row, model: Model): Post[] => {
+export const postsOf = (row: Row, model: Pick<Model, "wide" | "long">): Post[] => {
   const [wide, , deep] = spread(row.size);
   if (model.wide) return [{ x: row.x, y: row.y, r: model.wide * Math.max(wide, deep) }];
   if (!model.long) return [];
