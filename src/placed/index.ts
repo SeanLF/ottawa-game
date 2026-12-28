@@ -3,7 +3,6 @@ import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { room } from "../draw/batch";
 import { type Circle, sight } from "../city/sight";
 import { me, uni } from "../core/core";
 import { past } from "../core/past";
@@ -14,6 +13,7 @@ import { fire } from "./fire";
 import { type Hearth, hearths } from "./hearths";
 import models from "./models.json";
 import type { Model } from "./models.ts";
+import { type Bed, addSlot, bedOf, setSlot, shapeIn } from "./batches.ts";
 import { LOANED, loan } from "./loan";
 import {
   dressed,
@@ -55,18 +55,11 @@ interface Field {
   rows: Set<Standing>;
   ball: THREE.Sphere | null;
 }
-interface Bed {
-  world: World;
-  mesh: THREE.BatchedMesh;
-  ids: Map<string, number>;
-  free: number[];
-}
 const KIND = models as unknown as Record<string, Model>,
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   shapes = new Map<string, THREE.BufferGeometry | null>(),
   sizes = new Map<string, number>(),
-  rows = new Map<string, Standing>(),
-  START = { pieces: 512, vertices: 30000, indices: 65000 };
+  rows = new Map<string, Standing>();
 const fetchShape = async (key: string) => {
   const { scene } = await modelOf(loader, `/models/kit/placed-${key}.glb`),
     mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh,
@@ -117,31 +110,12 @@ const beds = new Map<World, Bed>(),
   CELLS = 4,
   TURNS = 31,
   cellOf = (a: number, b: number) => (a + 32768) * 65536 + b + 32768;
-const bedOf = (scene: THREE.Scene, world: World): Bed => {
+const bedAt = (scene: THREE.Scene, world: World): Bed => {
   const had = beds.get(world);
   if (had) return had;
-  const mesh = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, skin(world)),
-    bed = { world, mesh, ids: new Map(), free: [] };
-  Object.assign(mesh, {
-    castShadow: true,
-    receiveShadow: true,
-    frustumCulled: false,
-    perObjectFrustumCulled: false,
-    sortObjects: false,
-  });
-  scene.add(mesh);
+  const bed = bedOf(scene, world, skin(world));
   beds.set(world, bed);
   return bed;
-};
-const shapeIn = (bed: Bed, key: string): number | null => {
-  const had = bed.ids.get(key),
-    g = shapes.get(key);
-  if (had !== undefined) return had;
-  if (!g?.index) return null;
-  room(bed.mesh, g.attributes.position.count, g.index.count);
-  const id = bed.mesh.addGeometry(g);
-  bed.ids.set(key, id);
-  return id;
 };
 const FIELD = 64,
   fields = new Map<number, Field>(),
@@ -218,7 +192,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     const one: Standing = {
       row,
       ...worn(row),
-      bed: bedOf(scene, row.world),
+      bed: bedAt(scene, row.world),
       instance: -1,
       z: null,
       cache: null,
@@ -292,26 +266,22 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       }
       if (replaced) {
         changed += 1;
-        const id = mark ? shapeIn(bed, mark) : null;
+        const id = mark ? shapeIn(bed, mark, shapes) : null;
         if (id === null) {
           if (s.instance >= 0) bed.mesh.setVisibleAt(s.instance, false);
         } else {
           if (s.instance < 0) {
-            if (bed.mesh.instanceCount >= bed.mesh.maxInstanceCount)
-              bed.mesh.setInstanceCount(bed.mesh.maxInstanceCount * 2);
-            s.instance = bed.mesh.addInstance(id);
             at.position.set(row.x, s.z ?? 0, -row.y);
             at.rotation.y = row.turn + Math.PI / 2;
             at.scale.set(...spread(row.size));
             at.updateMatrix();
-            bed.mesh.setMatrixAt(s.instance, at.matrix);
+            s.instance = addSlot(bed, id, at.matrix);
             stood += 1;
             s.field.rows.add(s);
             (s.field.ball ??= new THREE.Sphere(at.position.clone(), radius)).union(
               new THREE.Sphere(at.position.clone(), radius),
             );
-          }
-          bed.mesh.setGeometryIdAt(s.instance, id);
+          } else setSlot(bed, s.instance, id);
           bed.mesh.setVisibleAt(s.instance, !seen.hidden(s.field));
         }
       }
