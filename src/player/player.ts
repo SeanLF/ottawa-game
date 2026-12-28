@@ -39,6 +39,7 @@ import {
   tapped,
   UPRIGHT,
 } from "./crouch.ts";
+import { gripOn, onto } from "./grip.ts";
 import { eyes, knees } from "./eyes.ts";
 import { fell as fallFrom, type Footing as FallFooting } from "./fell.ts";
 import { rumble } from "./feel";
@@ -1362,7 +1363,8 @@ export const player = ({
               0.25,
             );
     const upright = !m.down;
-    roll(row, m, wish, { slope, most }, dt);
+    const hold = gripOn({ snow: uni.uSeason.value.x, wet: uni.uWet.value, ice: onIce(me.x, me.y) });
+    roll(row.engine ? { ...row, engine: onto(row.engine, hold) } : row, m, wish, { slope, most }, dt);
     spun(m, twist, dt);
     if (upright && m.down) rumble("tip", 1, 1, 320);
     const turned = wrap(m.face - face),

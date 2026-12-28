@@ -14,7 +14,7 @@ const flares = () =>
       face = dot(normalize(vec2(eye.x, eye.z)), vec2(angle.cos(), angle.sin())).max(0);
     return billboard("beacon", {
       place: spot.xyz.add(eye.div(far).mul(0.25)),
-      size: far.mul(0.012).add(now.night.mul(1.5)).add(0.7),
+      size: far.mul(0.012).add(now.night.mul(0.35)).add(0.45),
       shows: face.pow(5).mul(1.5).add(0.12).min(1),
     });
   });

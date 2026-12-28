@@ -58,7 +58,7 @@ export const signals = (scene: THREE.Scene) => {
         far = eye.length();
       return billboard(name, {
         place: spot.xyz.add(eye.div(far).mul(0.12)),
-        size: far.mul(0.006).add(now.night.mul(0.5)).add(0.42).mul(wide),
+        size: far.mul(0.006).add(now.night.mul(0.2)).add(0.36).mul(wide),
       });
     });
     scene.add(lamps.mesh);
@@ -71,9 +71,9 @@ export const signals = (scene: THREE.Scene) => {
       new THREE.MeshBasicMaterial({ color: 0x0b0c0e }),
       MOST,
     ),
-    beams = glow("headlight", 1.7, MOST * 2),
-    reds = glow("siren-red", 1.8, MOST),
-    blues = glow("siren-blue", 1.8, MOST),
+    beams = glow("headlight", 1, MOST * 2),
+    reds = glow("siren-red", 1, MOST),
+    blues = glow("siren-blue", 1, MOST),
     glows = [lamps, beams, reds, blues],
     all = [doors, holes];
   doors.setColorAt(0, new THREE.Color(1, 1, 1));

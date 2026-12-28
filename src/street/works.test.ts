@@ -68,13 +68,13 @@ test("the tow bar flashes, and the garbage beacons flash during collection", () 
   assert.equal(workLights("dump-truck", 0.1, false), undefined);
 });
 
-test("each work vehicle is heavy, has a deep horn, and has a Today-only Garage slot", () => {
+test("each work vehicle is heavy, has a deep horn, and has a Garage slot only in the cities with today's streets", () => {
   for (const [model, spec] of Object.entries(works.models)) {
     const slot = all.get(slotOf(model)!);
     assert.ok(slot, model);
     assert.deepEqual(
       LISTED.filter((style) => known(slot, style)),
-      ["today"],
+      ["today", "nordic"],
     );
     assert.ok(weightOf(model) > weightOf("car"), model);
     assert.equal(heft({ fleet: "cars", model }), weightOf(model));
