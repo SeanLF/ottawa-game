@@ -14,6 +14,7 @@ import { MUSEUM } from "./museum.ts";
 import type { Mason, Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
+import { putSeat } from "./seats.ts";
 
 export type Stuff =
   | "stone"
@@ -188,18 +189,13 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
     line = (ahead: number, half: number): Segment => [...from(t, -half, ahead), ...from(t, half, ahead)],
     half = wide / 2;
   const chair = (ahead: number, scale = 1, left = 0): void => {
-    const put = (stuff: Stuff, a: Point, b: Point, up: Point, tint: Tint = GREY(1)): void => {
-      kit[stuff].block(at, turn, a, [b[0] + left, b[1] + left], [z + up[0], z + up[1]], tint);
-    };
-    put("wood", [ahead - 0.26, ahead + 0.26], [-0.3, 0.3], [0.3, 0.4], GREY(0.8));
-    put("cloth", [ahead - 0.24, ahead + 0.27], [-0.27, 0.27], [0.4, 0.5]);
-    put("cloth", [ahead - 0.31, ahead - 0.22], [-0.26, 0.26], [0.5, 1.12 * scale]);
-    put("wood", [ahead - 0.34, ahead - 0.2], [-0.31, 0.31], [1.12 * scale, 1.2 * scale], GREY(0.8));
-    for (const s of [-1, 1]) {
-      put("wood", [ahead - 0.26, ahead + 0.2], [s * 0.3 - 0.035, s * 0.3 + 0.035], [0.62, 0.68], GREY(0.8));
-      for (const q of [-0.22, 0.2])
-        put("wood", [ahead + q - 0.03, ahead + q + 0.03], [s * 0.27 - 0.03, s * 0.27 + 0.03], [0, 0.62], GREY(0.7));
-    }
+    const seed = Math.round(t.at[0] * 97 + t.at[1] * 89 + ahead * 31 + left * 53 + scale * 7);
+    putSeat(kit.paint, "chair", seed, {
+      at: from(t, left, ahead),
+      turn: t.turn,
+      z,
+      backScale: scale,
+    });
   };
   const draw: Record<string, () => void> = {
     bench: () => {
