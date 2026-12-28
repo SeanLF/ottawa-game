@@ -1,6 +1,25 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  fwidth,
+  mix,
+  mx_noise_float,
+  normalGeometry,
+  positionGeometry,
+  referenceAttribute,
+  sin,
+  smoothstep,
+  step,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { CELL, HALF, me, patch } from "../core/core";
+import { CELL, HALF, me } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
 import { barrier } from "../furniture/fences";
 import { roll } from "../houses/learn";
 import type { Post } from "../core/room";
@@ -264,37 +283,115 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
     fenced: wall.posts,
   };
 };
-const material = (): THREE.MeshStandardMaterial =>
-  patch(
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.93, side: THREE.DoubleSide }),
-    "old-yard",
-    "attribute float made; varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;",
-    "vMade = made; vSpan = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vFace = normal; vOwn = vec2(fract(instanceMatrix[3].x * 0.731 + instanceMatrix[3].z * 0.317), length(instanceMatrix[1].xyz));",
-    "varying float vMade; varying vec3 vSpan; varying vec3 vFace; varying vec2 vOwn;",
-    { color_fragment: LOOK },
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const hash = (p: V2): F =>
+    sin(p.x.mul(127.1).add(p.y.mul(311.7)))
+      .mul(43758.5453)
+      .fract() as unknown as F,
+  noise = (p: V2): F => (mx_noise_float(p) as unknown as F).mul(0.5).add(0.5);
+const endTone = (q: V2, ownX: F, face: V3): V3 => {
+  const nearY = smoothstep(0.25, 0.8, fwidth(q.x).max(fwidth(q.y))).oneMinus(),
+    qx = q.x.add(q.y.floor().mod(2).mul(0.5)).add(ownX.mul(31)),
+    id = vec2(qx.floor(), q.y.floor()),
+    oneEnd = hash(id),
+    twoEnd = hash(id.add(5)),
+    cEnd = vec2(qx.fract(), q.y.fract()).sub(0.5),
+    farEnd = cEnd.add(vec2(oneEnd, twoEnd).sub(0.5).mul(0.14)).length().div(twoEnd.mul(0.12).add(0.4)),
+    dotEnd = cEnd.dot(vec2(twoEnd.mul(6.28).cos(), twoEnd.mul(6.28).sin())).abs(),
+    split = step(0.45, oneEnd).mul(smoothstep(0.02, 0.05, dotEnd).oneMinus()),
+    cutBase = mix(vec3(0.4, 0.29, 0.165), vec3(0.26, 0.215, 0.16), oneEnd)
+      .mul(sin(farEnd.mul(24)).mul(0.14).add(0.86))
+      .mul(split.mul(0.5).oneMinus()),
+    cutCol = mix(
+      mix(cutBase, vec3(0.1, 0.075, 0.055), smoothstep(0.84, 0.94, farEnd)),
+      vec3(0.018, 0.015, 0.012),
+      smoothstep(1.0, 1.12, farEnd),
+    ),
+    barkX = q.x.add(ownX.mul(31)),
+    barkY = barkX.fract().sub(0.5).abs(),
+    barkCol = mix(
+      vec3(0.155, 0.125, 0.095),
+      vec3(0.19, 0.15, 0.11)
+        .mul(
+          hash(vec2(barkX.floor(), float(3)))
+            .mul(0.6)
+            .add(0.7),
+        )
+        .mul(smoothstep(0.32, 0.5, barkY).mul(0.8).oneMinus()),
+      nearY,
+    );
+  return mix(mix(vec3(0.225, 0.17, 0.11), cutCol, nearY), barkCol, step(0.5, face.z.abs())) as unknown as V3;
+};
+const material = () =>
+  new Surface(
+    "old yard",
+    () => {
+      const made = varying(attribute<"float">("made", "float")) as unknown as F,
+        ink = varying(attribute<"vec3">("color", "vec3").mul(attribute<"vec3">("tone", "vec3"))) as unknown as V3,
+        im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+          mul: (v: Node<"vec4">) => Node<"vec4">;
+        },
+        here = im.mul(vec4(0, 0, 0, 1)),
+        scale = vec3(
+          im.mul(vec4(1, 0, 0, 0)).xyz.length(),
+          im.mul(vec4(0, 1, 0, 0)).xyz.length(),
+          im.mul(vec4(0, 0, 1, 0)).xyz.length(),
+        ) as unknown as V3,
+        ownX = here.x.mul(0.731).add(here.z.mul(0.317)).fract(),
+        scaleY = scale.y,
+        span = varying(positionGeometry.mul(scale)) as unknown as V3,
+        face = varying(normalGeometry) as unknown as V3,
+        grainY = noise(vec2(span.x.mul(17).add(ownX.mul(90)), span.y.mul(1.7))),
+        rowY = span.x.div(made.greaterThan(3.5).select(float(0.21), float(0.18))).add(ownX.mul(61)),
+        softY = fwidth(rowY),
+        closeY = smoothstep(0.25, 0.8, softY).oneMinus(),
+        oneY = hash(vec2(rowY.floor(), float(7))),
+        fY = rowY.fract().sub(0.5).abs(),
+        plank = mix(float(1), oneY.mul(0.5).add(0.74).mul(grainY.mul(0.32).add(0.84)), closeY).mul(
+          closeY
+            .mul(smoothstep(0.455, 0.485, fY))
+            .mul(0.72)
+            .oneMinus(),
+        ),
+        foot = mix(float(0.66), float(1), smoothstep(0.02, 0.4, span.y.add(grainY.mul(0.12)))),
+        plain = grainY.mul(0.28).add(0.86),
+        discard = made
+          .lessThan(1.5)
+          .and(closeY.greaterThan(0.5))
+          .and(span.y.greaterThan(scaleY.mul(oneY.mul(oneY).mul(0.055).oneMinus()))),
+        q = span.xy.div(0.145),
+        mixedEnd = endTone(q, ownX, face),
+        hay = noise(vec2(span.x.add(span.z).mul(9).add(ownX.mul(40)), span.y.mul(4).add(span.x.mul(3))))
+          .mul(0.34)
+          .add(0.7)
+          .add(noise(span.xz.mul(23).add(span.y.mul(17))).mul(0.3)),
+        planked = made.lessThan(1.5).select(foot, float(1)).mul(plank),
+        colour = made.lessThan(0.5).select(
+          ink.mul(plain),
+          made
+            .lessThan(1.5)
+            .or(made.greaterThan(3.5))
+            .select(ink.mul(planked), made.lessThan(2.5).select(ink.mul(mixedEnd), ink.mul(hay))),
+        ) as unknown as V3;
+      return {
+        look: "piece",
+        pixel: colour,
+        rough: float(0.93),
+        hole: discard.select(float(0), float(1)),
+      };
+    },
+    THREE.DoubleSide,
   );
-const LOOK = `
-float grainY = noise2(vec2(vSpan.x * 17.0 + vOwn.x * 90.0, vSpan.y * 1.7)), rowY = vSpan.x / (vMade > 3.5 ? 0.21 : 0.18) + vOwn.x * 61.0, softY = fwidth(rowY), closeY = 1.0 - smoothstep(0.25, 0.8, softY);
-if (vMade < 0.5) diffuseColor.rgb *= 0.86 + 0.28 * grainY;
-else if (vMade < 1.5 || vMade > 3.5) {
-  float oneY = hash2(vec2(floor(rowY), 7.0)), fY = abs(fract(rowY) - 0.5);
-  if (vMade < 1.5 && closeY > 0.5 && vSpan.y > vOwn.y * (1.0 - 0.055 * oneY * oneY)) discard;
-  diffuseColor.rgb *= mix(1.0, (0.74 + 0.5 * oneY) * (0.84 + 0.32 * grainY), closeY) * (1.0 - 0.72 * closeY * smoothstep(0.455 - softY, 0.485, fY));
-  if (vMade < 1.5) diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.02, 0.4, vSpan.y + 0.12 * grainY));
-} else if (vMade < 2.5) {
-  vec2 qY = vSpan.xy / 0.145; float nearY = 1.0 - smoothstep(0.25, 0.8, max(fwidth(qY.x), fwidth(qY.y)));
-  if (abs(vFace.z) > 0.5) { qY.x += 0.5 * mod(floor(qY.y), 2.0) + vOwn.x * 31.0; vec2 idY = floor(qY), cY = fract(qY) - 0.5; float oneY = hash2(idY), twoY = hash2(idY + 5.0), farY = length(cY + 0.14 * (vec2(oneY, twoY) - 0.5)) / (0.40 + 0.12 * twoY), split = step(0.45, oneY) * (1.0 - smoothstep(0.02, 0.05, abs(dot(cY, vec2(cos(twoY * 6.28), sin(twoY * 6.28))))));
-    vec3 cutY = mix(vec3(0.40, 0.29, 0.165), vec3(0.26, 0.215, 0.16), oneY) * (0.86 + 0.14 * sin(farY * 24.0)) * (1.0 - 0.5 * split); cutY = mix(cutY, vec3(0.10, 0.075, 0.055), smoothstep(0.84, 0.94, farY)); cutY = mix(cutY, vec3(0.018, 0.015, 0.012), smoothstep(1.0, 1.12, farY));
-    diffuseColor.rgb *= mix(vec3(0.225, 0.17, 0.11), cutY, nearY); }
-  else { float barkY = abs(fract(qY.x + vOwn.x * 31.0) - 0.5); diffuseColor.rgb *= mix(vec3(0.155, 0.125, 0.095), vec3(0.19, 0.15, 0.11) * (0.7 + 0.6 * hash2(vec2(floor(qY.x + vOwn.x * 31.0), 3.0))) * (1.0 - 0.8 * smoothstep(0.32, 0.5, barkY)), nearY); }
-} else diffuseColor.rgb *= 0.70 + 0.34 * noise2(vec2((vSpan.x + vSpan.z) * 9.0 + vOwn.x * 40.0, vSpan.y * 4.0 + vSpan.x * 3.0)) + 0.30 * noise2(vSpan.xz * 23.0 + vSpan.y * 17.0);`;
 
 export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: number; j: number; yard: Yard | null }>) => {
   const group = new THREE.Group(),
     skin = material();
   const meshes = SHAPES.map((shape) => {
-    const m = new THREE.InstancedMesh(shapes[shape](), skin, set.most[shape]);
-    m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(set.most[shape] * 3), 3);
+    const g = shapes[shape](),
+      tint = new THREE.InstancedBufferAttribute(new Float32Array(set.most[shape] * 3), 3),
+      m = new THREE.InstancedMesh(g.setAttribute("tone", tint), skin, set.most[shape]);
     Object.assign(m, {
       name: `old ${shape}`,
       count: 0,
@@ -304,7 +401,7 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
       castShadow: shape !== "path" && shape !== "bed",
     });
     group.add(m);
-    return { shape, m };
+    return { shape, m, tint };
   });
   group.name = "old yards";
   scene.add(group);
@@ -327,20 +424,20 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
       if (name === seen) return;
       seen = name;
       near.sort((a, b) => a.far - b.far);
-      for (const { shape, m } of meshes) {
+      for (const { shape, m, tint } of meshes) {
         let n = 0;
         for (const { yard } of near) {
           const row = yard.rows.get(shape);
           if (!row) continue;
           const some = Math.min(row.at.length / 16, set.most[shape] - n);
           (m.instanceMatrix.array as Float32Array).set(row.at.subarray(0, some * 16), n * 16);
-          (m.instanceColor!.array as Float32Array).set(row.tone.subarray(0, some * 3), n * 3);
+          (tint.array as Float32Array).set(row.tone.subarray(0, some * 3), n * 3);
           n += some;
         }
         m.count = n;
         m.visible = n > 0 && inSeason(shape);
         m.instanceMatrix.needsUpdate = true;
-        m.instanceColor!.needsUpdate = true;
+        tint.needsUpdate = true;
       }
     },
     clear: (): void => {

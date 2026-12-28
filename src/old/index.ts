@@ -4,7 +4,7 @@ import { attribute, cameraPosition, float, min, positionWorld, sin, smoothstep, 
 import { billboard, pinned } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, patch } from "../core/core";
+import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { unbuilt } from "../bridge/decks";
 import { patch as onGround } from "../draw/blocks/patch.ts";
@@ -64,21 +64,16 @@ const iron = new Surface("old iron", () => {
       .mul(flicker) as unknown as ReturnType<typeof vec3>;
   return { look: "iron", tone: ink, glow };
 });
-const rail = patch(
-  new THREE.MeshStandardMaterial({
-    color: 0x6d655c,
-    roughness: 0.35,
-    metalness: 0.75,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -8,
-  }),
-  "old-rail",
-  "",
-  "",
-  "",
-  {},
-);
+const railInk = new THREE.Color(0x6d655c),
+  rail = Object.assign(
+    new Surface("old rails", () => ({
+      look: "metal",
+      tone: vec3(railInk.r, railInk.g, railInk.b) as unknown as ReturnType<typeof vec3>,
+      rough: float(0.35),
+      metal: float(0.75),
+    })),
+    { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 },
+  );
 const wire = Object.assign(
   new Surface("wires", () => {
     const far = cameraPosition.sub(positionWorld).length(),

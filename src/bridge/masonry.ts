@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
 
 type Spot = [x: number, y: number, z: number];
 export const BELLY = 1.25;
@@ -66,26 +65,7 @@ export const block = (h: Heap, from: Spot, to: Spot, thick: number, tall: number
       wet,
     );
 };
-const material = patch(
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }),
-  "masonry",
-  "attribute vec4 look; varying vec4 vLook; varying float vDream; varying vec2 vAt;",
-  "vLook = look; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);",
-  "varying vec4 vLook; varying float vDream; varying vec2 vAt;",
-  {
-    color_fragment: `
-float kind = vLook.z; vec2 s = vLook.xy / vec2(1.15, 0.46); s.x += 0.5 * mod(floor(s.y), 2.0) + 0.2 * hash2(vec2(floor(s.y), 3.0)); vec2 f = fract(s); float w = fwidth(s.x) + 0.02, w2 = fwidth(s.y) + 0.02, one = hash2(floor(s)), joint = (1.0 - box1(0.02, 0.98, f.x, w) * box1(0.05, 0.95, f.y, w2)) * (1.0 - smoothstep(0.25, 0.8, w2));
-vec3 ashlar = mix(vec3(0.33, 0.31, 0.27), vec3(0.50, 0.47, 0.40), one) * (0.82 + 0.3 * fbm(vLook.xy * 1.6)); ashlar = mix(ashlar, vec3(0.15, 0.14, 0.12), joint * 0.7);
-vec3 poured = vec3(0.47, 0.46, 0.43) * (0.80 + 0.28 * fbm(vLook.xy * vec2(0.5, 1.3))) * (1.0 - 0.18 * smoothstep(0.55, 0.8, noise2(vec2(vLook.x * 2.4, vLook.y * 0.25))));
-float grain = noise2(vLook.xy * vec2(1.1, 13.0)) * 0.6 + noise2(vLook.xy * vec2(4.0, 40.0)) * 0.4, gap = 1.0 - box1(0.03, 0.97, fract(vLook.y / 0.24), fwidth(vLook.y / 0.24) + 0.02); vec3 oak = mix(vec3(0.13, 0.085, 0.05), vec3(0.27, 0.18, 0.105), grain); oak = mix(oak, vec3(0.03), gap * 0.6);
-vec3 wallc = kind < 0.5 ? ashlar : kind < 1.5 ? mix(poured, ashlar * vec3(1.05, 0.98, 0.88), smoothstep(0.2, 0.8, vDream)) : kind < 2.5 ? oak : kind < 3.5 ? vec3(0.72, 0.71, 0.68) : mix(vec3(0.16, 0.12, 0.075), vec3(0.13, 0.17, 0.05), smoothstep(0.3, 0.6, fbm(vLook.xy * 1.3))) * (0.75 + 0.5 * noise2(vLook.xy * 11.0));
-if (kind < 1.5) { float moss = smoothstep(0.45, 0.75, fbm(vLook.xy * vec2(0.7, 0.35) + 7.0) + vDream * 0.22 - 0.1); wallc = mix(wallc, vec3(0.10, 0.16, 0.05) * (0.7 + 0.7 * noise2(vLook.xy * 9.0)), moss * (0.25 + 0.6 * vDream)); }
-if (vLook.w > -50.0) { float high = vLook.y - vLook.w; wallc *= mix(0.42, 1.0, smoothstep(0.05, 0.55, high + 0.15 * noise2(vec2(vLook.x * 1.5, 1.0)))); wallc = mix(wallc, vec3(0.06, 0.09, 0.05), 0.5 * (1.0 - smoothstep(0.0, 0.3, high))); }
-diffuseColor.rgb = wallc;`,
-    emissivemap_fragment: `float shineB = neonHere(vAt).x; if (shineB > 0.004 && abs(vLook.z - ${BELLY}) < 0.1) { vec2 atB = mat2(0.858, -0.514, 0.514, 0.858) * vAt; float barB = atB.x / 4.0, pxB = max(fwidth(barB), 1e-4), lineB = mix(clamp((0.035 - abs(fract(barB) - 0.5)) / pxB + 0.5, 0.0, 1.0), 0.07, smoothstep(0.3, 0.9, pxB));
-  totalEmissiveRadiance += mix(vec3(1.0, 0.50, 0.16), vec3(0.14, 0.72, 0.68), step(0.75, hash2(vec2(floor(barB / 3.0), 5.0)))) * (0.03 + 1.5 * lineB * (0.45 + 0.55 * fract(barB / 12.0 - uT * 0.15))) * shineB; }`,
-  },
-);
+const material = new THREE.MeshStandardMaterial({ name: "masonry", side: THREE.DoubleSide, roughness: 0.9 });
 export const raise = (h: Heap) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(h.at, 3));
