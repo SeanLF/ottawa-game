@@ -6,7 +6,11 @@ import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
 
 type Models = Record<string, { mass: number }>;
-const LISTS = [
+type BoatKind = "canoe" | "kayak" | "rowing" | "tour" | "police-boat";
+type VehiclePlan =
+  { kind: "boat"; name: BoatKind } | { kind: "transit"; id: "bendy" | "citybus" } | { kind: "manifest"; id: string };
+const BOATS: readonly BoatKind[] = ["canoe", "kayak", "rowing", "tour", "police-boat"],
+  LISTS = [
     "index",
     "school-1",
     "police-1",
@@ -17,6 +21,8 @@ const LISTS = [
     "machines-4",
     "small-4",
     "drawn-1",
+    "bikes-2",
+    "motorcycle-1",
   ],
   models = vehicles.models as Models,
   massOf = (kind: string): number => {
@@ -51,6 +57,15 @@ const LISTS = [
   kinds = Object.keys(models).sort(),
   makes = new Map<string, Promise<Vehicle>>();
 
+export const vehiclePlan = (id: string): VehiclePlan | null => {
+  if (!id.startsWith("vehicle:")) return null;
+  const kind = id.slice("vehicle:".length);
+  if ((BOATS as readonly string[]).includes(kind)) return { kind: "boat", name: kind as BoatKind };
+  if (kind === "bendy") return { kind: "transit", id: "bendy" };
+  if (kind === "bus" || kind === "citybus") return { kind: "transit", id: "citybus" };
+  return kind in models ? { kind: "manifest", id: kind } : null;
+};
+
 const listed = (): Promise<Vehicle[]> =>
   ((globalThis as { __itemVehicles?: Promise<Vehicle[]> }).__itemVehicles ??= Promise.all(
     LISTS.map(async (name) => {
@@ -63,19 +78,39 @@ const listed = (): Promise<Vehicle[]> =>
 const rowOf = async (kind: string): Promise<Vehicle> => {
   let had = makes.get(kind);
   if (!had) {
-    had = listed().then((rows) => {
-      const found = rows.find((row) => row.id === kind);
+    had = (async () => {
+      if (kind === "bendy") {
+        const { bendy } = await import("../transit/joint.ts");
+        return bendy as unknown as Vehicle;
+      }
+      if (kind === "bus" || kind === "citybus") {
+        const { busTake } = await import("../transit/take.ts");
+        return busTake.coach as unknown as Vehicle;
+      }
+      const found = (await listed()).find((row) => row.id === kind);
       if (!found) throw new Error(`no vehicle model ${kind}`);
       return found;
-    });
+    })();
     makes.set(kind, had);
   }
   return had;
 };
 
+const makeBoat = async (kind: BoatKind): Promise<THREE.Object3D> => {
+  const { boat } = await import("../water/boats.ts"),
+    mesh = boat(kind, 1);
+  mesh.setMatrixAt(0, new THREE.Matrix4());
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.count = 1;
+  mesh.visible = true;
+  return mesh;
+};
+
 const makeOf = async (id: string): Promise<THREE.Object3D> => {
-  const kind = id.slice("vehicle:".length),
-    row = await rowOf(kind),
+  const plan = vehiclePlan(id);
+  if (!plan) throw new Error(`no vehicle maker ${id}`);
+  if (plan.kind === "boat") return makeBoat(plan.name);
+  const row = await rowOf(plan.id),
     scene = new THREE.Scene(),
     [{ MeshoptDecoder }, { GLTFLoader }, { garage }] = await Promise.all([
       import("three/addons/libs/meshopt_decoder.module.js"),

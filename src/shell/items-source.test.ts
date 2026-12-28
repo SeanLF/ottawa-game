@@ -5,6 +5,7 @@ import data from "./items.json" with { type: "json" };
 import { type Exhibit } from "./items-layout.ts";
 import { gather } from "./items-source.ts";
 import { insidePlan, insideSource, type InsidePlan } from "./items-inside.ts";
+import { vehiclePlan } from "./items-vehicles.ts";
 import { sources, sourceNames } from "./items-sources.ts";
 import fittings from "../inside/fittings.json" with { type: "json" };
 
@@ -87,5 +88,13 @@ test("every Rideau Centre exhibit resolves to a maker or a known model file", as
     const plan = insidePlan(item.id);
     assert.ok(plan, item.id);
     check(plan);
+  }
+});
+
+test("every vehicle exhibit resolves to a maker or known model file", async () => {
+  for (const item of await (await import("./items-vehicles.ts")).vehicleSource.list()) {
+    const plan = vehiclePlan(item.id);
+    assert.ok(plan, item.id);
+    assert.ok(plan.kind === "boat" || plan.kind === "transit" || plan.kind === "manifest", item.id);
   }
 });
