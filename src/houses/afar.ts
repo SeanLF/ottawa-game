@@ -2,6 +2,7 @@ import { along, holes, type Stand, storeys } from "./front.ts";
 import type { Face } from "./shape.ts";
 import { dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
 
+const HOME = -1;
 const SHOP = 3.05,
   PROUD = 0.06;
 const roof = (s: Sink, f: Frame, u0: number, u1: number, high: number, low: number, out: number, tone: Tone) =>
@@ -68,7 +69,7 @@ export const afar = (s: Sink, f: Frame, face: Face, at: Stand) => {
       if (unit.kind === "wall") continue;
       const w = shop ? wide * 0.88 : wide * 0.6,
         m = (a + b) / 2,
-        room = at.rooms.find((r) => m >= r.from && m <= r.to)?.code ?? at.room,
+        room = unit.kind === "window" ? HOME : (at.rooms.find((r) => m >= r.from && m <= r.to)?.code ?? at.room),
         low = shop ? g + (face.aged ? 0.67 : 0.48) : unit.kind === "window" ? g + tall * 0.24 : g + 0.05;
       if (unit.kind === "gate")
         rect(

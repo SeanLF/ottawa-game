@@ -33,6 +33,7 @@ import type { Pattern } from "../contracts/paving.ts";
 import { named } from "../draw/blocks/named.ts";
 import { lights, shut } from "../draw/blocks/now.ts";
 import { PLANS } from "../design/shops.ts";
+import { THEN } from "../old/trades.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { slabbed } from "./slabs.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
@@ -209,10 +210,14 @@ const roomHere = (): F => {
 };
 type Lit = "never" | "always" | "office" | "room";
 const OFFICE = -1.5;
-const SOLD = 2;
+const SOLD = 2,
+  STORE = 10;
 const litRoom = (): F => {
   const code = attribute<"vec4">("room", "vec4").z as unknown as F,
-    sort = code.add(0.5).div(PLANS).floor().clamp(0, 11).toInt(),
+    sort = code
+      .greaterThan(THEN - 0.5)
+      .select(STORE, code.add(0.5).div(PLANS).floor().clamp(0, 11))
+      .toInt(),
     open = smoothstep(-0.04, 0.04, shut.element(sort) as unknown as F),
     kept = lights.element(step(OFFICE, code).toInt()) as unknown as F,
     told = varying(code.greaterThan(-0.5).select(mix(LEFT_ON, 1, open).add(SOLD), kept)) as unknown as F;
