@@ -13,7 +13,7 @@ const mass = z.number().positive(),
     beacon: z.union([z.array(point).min(1), name]).optional(),
   });
 
-export const wheel = z.strictObject({
+const wheel = z.strictObject({
   at: point,
   radius: z.number().positive(),
   steer: z.boolean(),
