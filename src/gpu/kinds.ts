@@ -17,6 +17,7 @@ export type Kind =
   | "glass"
   | "glow"
   | "water"
+  | "fountain"
   | "line"
   | "sign"
   | "flag"
@@ -47,6 +48,7 @@ const ROWS: readonly (readonly [RegExp, Kind])[] = [
   [/^(houseglass|partglass|pane|clearpane)$/, "glass"],
   [/^lampglass$/, "glow"],
   [/^water$/, "water"],
+  [/^fountain (stone|water|falls)$/, "fountain"],
   [/^(line|mark)$/, "line"],
   [/^sign$/, "sign"],
   [/^country flag$/, "flag"],

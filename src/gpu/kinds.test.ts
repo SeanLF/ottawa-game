@@ -33,3 +33,7 @@ test("furniture that brings its own picture keeps it, whatever its name", () => 
   assert.equal(kindOf({ ...wood, picture: true }), "plain");
   assert.equal(kindOf(wood), "piece");
 });
+
+test("each part of a fountain takes the fountain skin", () => {
+  for (const part of ["stone", "water", "falls"]) assert.equal(kind(`fountain ${part}`), "fountain");
+});

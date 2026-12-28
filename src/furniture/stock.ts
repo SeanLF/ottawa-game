@@ -7,6 +7,7 @@ import type { Fences } from "./fences";
 import { siteShapes, withSites } from "../sites/index.ts";
 import { forms, withWorks } from "./works";
 import boxes from "../green/small.json" with { type: "json" };
+import { fountainShapes } from "../fountains/shape.ts";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
@@ -108,6 +109,6 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
   });
   return {
     data: withSites(withWorks(data)),
-    shapes: new Map([...(found as Map<string, Shape>), ...forms(), ...siteShapes()]),
+    shapes: new Map([...(found as Map<string, Shape>), ...forms(), ...siteShapes(), ...fountainShapes()]),
   };
 };
