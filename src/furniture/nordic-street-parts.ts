@@ -1,5 +1,6 @@
 import { BufferGeometry, LatheGeometry, Vector2 } from "three";
-import { block, GLOW, joined, limb, painted, PAINT } from "./forms.ts";
+import { block, GLOW, limb, painted, PAINT } from "./forms.ts";
+import { join as joined } from "../draw/shape.ts";
 
 export type Point = readonly [number, number];
 export type Bead = readonly [number, number, number, number];

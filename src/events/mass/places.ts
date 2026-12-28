@@ -1,15 +1,15 @@
-// @ts-nocheck
-import { grain, dice } from "../../core/chance.ts";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { dice, grain } from "../../core/chance.ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { floorsOf } from "../../bridge/deckfloor.ts";
-import { within } from "../../design/polygon.ts";
+import type { Deck } from "../../bridge/decks.ts";
+import { type Point, within } from "../../design/polygon.ts";
 import band from "../../parade/band.json" with { type: "json" };
 import { GRAVE } from "../../taking/grave.ts";
-import { CELL, cityAt } from "../city.ts";
+import { CELL, cityAt, type Cell } from "../city.ts";
 import events from "../events.json" with { type: "json" };
-import laid from "../laid.json" with { type: "json" };
+import type { Laid } from "../laid.ts";
 import plan from "./areas.json" with { type: "json" };
-import { offCrowd, rim } from "./areas.ts";
+import { areas, offCrowd, rim } from "./areas.ts";
 import { LOW, packed, STEP, wornBy } from "./look.ts";
 
 const [kit, address, out] = process.argv.slice(2),
@@ -18,12 +18,14 @@ const [kit, address, out] = process.argv.slice(2),
   NEAR = 0.8,
   TRIES = 9,
   BODIES = [0.14, 0.14, 0.14, 0.15, 0.15, 0.15, 0.065, 0.065],
-  ROOM = { stage: 7.4, stand: 3.1, stall: 2.5, table: 1.6 },
+  ROOM: Record<string, number> = { stage: 7.4, stand: 3.1, stall: 2.5, table: 1.6 },
   STEEP = 0.45;
-const chance = dice(701),
+const laid: Record<string, Laid> = JSON.parse(readFileSync(new URL("../laid.json", import.meta.url), "utf8")),
+  chance = dice(701),
   city = cityAt(kit, address),
-  decks = floorsOf((await (await fetch(`${address}/bridges`)).json()).decks.filter((d) => d.dry !== 1));
-const beside = (line, x, y) =>
+  bridges: { decks: Deck[] } = await (await fetch(`${address}/bridges`)).json(),
+  decks = floorsOf(bridges.decks.filter((d) => d.dry !== 1));
+const beside = (line: number[][], x: number, y: number): number =>
   Math.min(
     ...line.slice(1).map(([bx, by], k) => {
       const [ax, ay] = line[k],
@@ -33,21 +35,21 @@ const beside = (line, x, y) =>
       return Math.hypot(x - ax - dx * u, y - ay - dy * u);
     }),
   );
-const around = (size) => {
-  const all = new Map(),
-    key = (x, y) => `${Math.floor(x / size)},${Math.floor(y / size)}`;
+const around = <T>(size: number) => {
+  const all = new Map<string, T[]>(),
+    key = (x: number, y: number): string => `${Math.floor(x / size)},${Math.floor(y / size)}`;
   return {
-    add: (x, y, own) => {
+    add: (x: number, y: number, own: T) => {
       const k = key(x, y),
         had = all.get(k);
       if (had) had.push(own);
       else all.set(k, [own]);
     },
-    near: (x, y) =>
+    near: (x: number, y: number): T[] =>
       [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => all.get(key(x + a * size, y + b * size)) ?? [])),
   };
 };
-const soft = (x, y) => {
+const soft = (x: number, y: number): number => {
   const a = Math.floor(x),
     b = Math.floor(y),
     s = x - a,
@@ -58,11 +60,18 @@ const soft = (x, y) => {
     (grain(a, b) * (1 - u) + grain(a + 1, b) * u) * (1 - w) + (grain(a, b + 1) * (1 - u) + grain(a + 1, b + 1) * u) * w
   );
 };
-const stand = around(9),
-  cells = new Map(),
-  people = [],
-  taken = around(2);
-const own = async (x, y) => {
+const stand = around<number[]>(9),
+  cells = new Map<string, Cell>(),
+  people: {
+    x: number;
+    y: number;
+    z: number;
+    body: number;
+    which: number;
+    bits: number;
+  }[] = [],
+  taken = around<number[]>(2);
+const own = async (x: number, y: number) => {
   const key = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
   if (!cells.has(key)) {
     const cell = await city.cell(Math.floor(x / CELL), Math.floor(y / CELL));
@@ -80,7 +89,7 @@ const own = async (x, y) => {
         ]);
     }
   }
-  return cells.get(key);
+  return cells.get(key)!;
 };
 city.placed.forEach((p) => {
   stand.add(p[0], p[1], p);
@@ -93,10 +102,10 @@ for (const e of events)
     }
     for (const [x, y] of laid[e.id].flags ?? []) stand.add(x, y, [x, y, 0.3]);
   }
-const lane = band.ways[plan.lane.way];
-for (const [which, area] of plan.areas.entries()) {
-  const line = area.outline ?? area.line,
-    grow = area.outline ? 0 : area.half,
+const lane = (band.ways as Record<string, number[][]>)[plan.lane.way];
+for (const [which, area] of areas.entries()) {
+  const line = area.outline ?? area.line ?? [],
+    grow = area.outline ? 0 : (area.half ?? 0),
     x0 = Math.min(...line.map((p) => p[0])) - grow,
     x1 = Math.max(...line.map((p) => p[0])) + grow,
     y0 = Math.min(...line.map((p) => p[1])) - grow,
@@ -106,7 +115,8 @@ for (const [which, area] of plan.areas.entries()) {
   for (let k = 0; k < tries; k += 1) {
     const x = x0 + chance() * (x1 - x0),
       y = y0 + chance() * (y1 - y0);
-    if (area.outline ? !within([area.outline], x, y) : beside(area.line, x, y) > area.half) continue;
+    if (area.outline ? !within([area.outline as Point[]], x, y) : beside(area.line ?? [], x, y) > (area.half ?? 0))
+      continue;
     if (beside(lane, x, y) < plan.lane.half || Math.hypot(x - GRAVE.x, y - GRAVE.y) < plan.memorial) continue;
     const far = (NEAR / Math.sqrt(area.many)) * (0.82 + 0.5 * soft(x / 7, y / 7));
     if (taken.near(x, y).some((p) => Math.hypot(p[0] - x, p[1] - y) < far)) continue;
@@ -151,13 +161,13 @@ for (const [which, area] of plan.areas.entries()) {
   }
   console.log(area.id, people.length - before);
 }
-const least = (q) => Math.floor(people.reduce((a, p) => Math.min(a, p[q]), Infinity) / SIDE) * SIDE,
+const least = (q: "x" | "y") => Math.floor(people.reduce((a, p) => Math.min(a, p[q]), Infinity) / SIDE) * SIDE,
   from = [least("x"), least("y")],
-  squares = new Map();
+  squares = new Map<string, typeof people>();
 for (const p of people) {
   const key = `${p.which},${Math.floor(p.x / SIDE)},${Math.floor(p.y / SIDE)}`;
   if (!squares.has(key)) squares.set(key, []);
-  squares.get(key).push(p);
+  squares.get(key)!.push(p);
 }
 const rows = new Uint16Array(people.length * 4),
   list = [];
@@ -180,11 +190,11 @@ for (const all of squares.values()) {
       return mine.length;
     }),
     total = many.reduce((a, b) => a + b, 0),
-    mean = (q) => Number((all.reduce((a, p) => a + p[q], 0) / total).toFixed(1));
+    mean = (q: "x" | "y" | "z") => Number((all.reduce((a, p) => a + p[q], 0) / total).toFixed(1));
   list.push([mean("x"), mean("y"), mean("z"), all[0].which, at - total, ...many]);
 }
 const EVERY = 4.4,
-  bars = [];
+  bars: number[][] = [];
 for (const [ax, ay, bx, by] of rim()) {
   const x = (ax + bx) / 2,
     y = (ay + by) / 2,
@@ -201,7 +211,7 @@ for (const [ax, ay, bx, by] of rim()) {
   if (
     !road ||
     beside(lane, x, y) < plan.lane.half + 1.5 ||
-    !plan.areas.some((a) => a.shut && offCrowd(a, x, y) < 1) ||
+    !areas.some((a) => a.shut && offCrowd(a, x, y) < 1) ||
     ground.house(x, y) ||
     bars.some(([a, b]) => Math.hypot(a - x, b - y) < EVERY) ||
     stand.near(x, y).some(([a, b, r]) => Math.hypot(a - x, b - y) < r + 0.5)

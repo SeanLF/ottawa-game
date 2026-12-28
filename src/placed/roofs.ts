@@ -1,30 +1,38 @@
-// @ts-nocheck
 import { dice } from "../core/chance.ts";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { init } from "@matthewjacobson/str8";
+import type { Tile } from "../contracts/answers.ts";
 import { heightIn } from "../design/field.ts";
-import { plan } from "../design/roofplan.ts";
+import { type Plan, plan } from "../design/roofplan.ts";
 
 const [cache, out] = process.argv.slice(2),
   SPAN = { west: -900, east: 1000, south: -700, north: 1150 },
   LEAST = 1000,
   CELL = 128;
-const read = (url) => JSON.parse(readFileSync(url, "utf8")),
-  floats = (t) => new Float32Array(new Uint8Array(Buffer.from(t, "base64")).buffer);
-const styles = read(new URL("../design/styles.json", import.meta.url)).map((s, k) => ({
+const read = (url: URL | string): unknown => JSON.parse(readFileSync(url, "utf8")),
+  floats = (t: string): Float32Array => new Float32Array(new Uint8Array(Buffer.from(t, "base64")).buffer);
+interface StyleRow {
+  root: number;
+  elements: { props: { eave: number } }[];
+}
+interface PageModel {
+  own: number[];
+}
+const styles = (read(new URL("../design/styles.json", import.meta.url)) as StyleRow[]).map((s, k) => ({
     timber: k % 6,
     eave: s.elements[s.root].props.eave,
   })),
-  marks = new Set(read(`${cache}/../page/models/index.json`).flatMap((m) => m.own));
+  marks = new Set((read(`${cache}/../page/models/index.json`) as PageModel[]).flatMap((m) => m.own));
 await init();
-const newest = new Map();
+const newest = new Map<string, number>();
 for (const f of readdirSync(cache)) {
-  const m = /^t(\d+)_(-?\d+)_(-?\d+)\.json$/.exec(f),
-    key = m && `${m[2]}_${m[3]}`;
-  if (m && +m[1] > (newest.get(key) ?? 0)) newest.set(key, +m[1]);
+  const m = /^t(\d+)_(-?\d+)_(-?\d+)\.json$/.exec(f);
+  if (!m) continue;
+  const key = `${m[2]}_${m[3]}`;
+  if (+m[1] > (newest.get(key) ?? 0)) newest.set(key, +m[1]);
 }
-const round = (v, n = 100) => Math.round(v * n) / n;
-const inside = (t, x, y) => {
+const round = (v: number, n = 100): number => Math.round(v * n) / n;
+const inside = (t: number[], x: number, y: number): boolean => {
   let neg = false,
     pos = false;
   for (let k = 0; k < 3; k += 1) {
@@ -35,6 +43,7 @@ const inside = (t, x, y) => {
   }
   return !(neg && pos);
 };
+type RoofRow = number[];
 const MODELS = [
     "roof_path",
     "stair_house",
@@ -46,13 +55,13 @@ const MODELS = [
     "roof_shrub",
     "asters",
   ],
-  roofsOf = {},
-  told = {},
-  seen = new Set(),
-  used = new Set(),
-  square = ([x, y]) => `${Math.floor(x)},${Math.floor(y)}`;
+  roofsOf: Record<string, RoofRow[]> = {},
+  told: Record<string, number> = {},
+  seen = new Set<string>(),
+  used = new Set<string>(),
+  square = ([x, y]: number[]): string => `${Math.floor(x)},${Math.floor(y)}`;
 
-const garden = (own, triangles, walls, field) => {
+const garden = (own: number, triangles: Float32Array[], walls: number[][], field: Plan["dream"]): boolean => {
   const roll = dice((Math.abs(own) % 2147483646) + 1),
     longest = walls.reduce((a, b) =>
       Math.hypot(b[2] - b[0], b[3] - b[1]) > Math.hypot(a[2] - a[0], a[3] - a[1]) ? b : a,
@@ -60,9 +69,9 @@ const garden = (own, triangles, walls, field) => {
     turn = Math.atan2(longest[3] - longest[1], longest[2] - longest[0]),
     c = Math.cos(turn),
     s = Math.sin(turn);
-  const uv = (x, y) => [x * c + y * s, y * c - x * s],
-    xy = (u, v) => [u * c - v * s, u * s + v * c],
-    flat = triangles.map((t) => [...uv(t[0], t[1]), ...uv(t[2], t[3]), ...uv(t[4], t[5])]),
+  const uv = (x: number, y: number): [number, number] => [x * c + y * s, y * c - x * s],
+    xy = (u: number, v: number): [number, number] => [u * c - v * s, u * s + v * c],
+    flat: number[][] = triangles.map((t) => [...uv(t[0], t[1]), ...uv(t[2], t[3]), ...uv(t[4], t[5])]),
     us = flat.flatMap((t) => [t[0], t[2], t[4]]),
     vs = flat.flatMap((t) => [t[1], t[3], t[5]]);
   const u0 = Math.min(...us),
@@ -71,8 +80,8 @@ const garden = (own, triangles, walls, field) => {
     D = Math.ceil(Math.max(...vs) - v0),
     room = new Float32Array(W * D),
     high = new Float32Array(W * D).fill(NaN),
-    tally = new Map(),
-    at = (u, v) => (u >= 0 && v >= 0 && u < W && v < D ? room[v * W + u] : 0);
+    tally = new Map<number, number>(),
+    at = (u: number, v: number): number => (u >= 0 && v >= 0 && u < W && v < D ? room[v * W + u] : 0);
   for (const t of flat)
     for (
       let v = Math.max(0, Math.floor(Math.min(t[1], t[3], t[5]) - v0));
@@ -91,7 +100,7 @@ const garden = (own, triangles, walls, field) => {
           const step = Math.round(z * 20);
           tally.set(step, (tally.get(step) ?? 0) + 1);
         }
-  const foot = [...tally].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0])[0] / 20;
+  const foot: number = [...tally].reduce<[number, number]>((a, b) => (b[1] > a[1] ? b : a), [0, 0])[0] / 20;
   high.forEach((z, k) => {
     if (Math.abs(z - foot) < 0.08 && !used.has(square(xy(u0 + (k % W) + 0.5, v0 + Math.floor(k / W) + 0.5))))
       room[k] = 99;
@@ -107,17 +116,17 @@ const garden = (own, triangles, walls, field) => {
   const open = room.reduce((n, d) => n + (d > 0 ? 1 : 0), 0);
   if (open < LEAST * 0.6) return false;
   const busy = new Uint8Array(W * D),
-    fits = (u, v, a, b, edge = 1.6) => {
+    fits = (u: number, v: number, a: number, b: number, edge = 1.6): boolean => {
       for (let y = Math.floor(v - b); y <= v + b; y += 1)
         for (let x = Math.floor(u - a); x <= u + a; x += 1) if (at(x, y) < edge || busy[y * W + x]) return false;
       return true;
     },
-    take = (u, v, a, b) => {
+    take = (u: number, v: number, a: number, b: number) => {
       for (let y = Math.max(0, Math.floor(v - b)); y <= Math.min(D - 1, v + b); y += 1)
         for (let x = Math.max(0, Math.floor(u - a)); x <= Math.min(W - 1, u + a); x += 1) busy[y * W + x] = 1;
     };
   const mine = (roofsOf[`${own}-${Math.round(foot)}`] ??= []);
-  const put = (model, u, v, face, size = 1) => {
+  const put = (model: string, u: number, v: number, face: number, size = 1) => {
       const [x, y] = xy(u0 + u + 0.5, v0 + v + 0.5);
       mine.push([
         MODELS.indexOf(model),
@@ -129,7 +138,7 @@ const garden = (own, triangles, walls, field) => {
       told[model] = (told[model] ?? 0) + 1;
     },
     UP = Math.PI / 2;
-  const line = (v) => {
+  const line = (v: number): number[] => {
     let best = [0, 0],
       from = -1;
     for (let u = 0; u <= W; u += 1) {
@@ -142,7 +151,7 @@ const garden = (own, triangles, walls, field) => {
     }
     return best;
   };
-  const lines = [],
+  const lines: { v: number; a: number; b: number; worth: number }[] = [],
     score = Array.from({ length: D }, (_, v) => line(v)).map(([a, b], v) => ({
       v,
       a,
@@ -169,9 +178,17 @@ const garden = (own, triangles, walls, field) => {
       take(u, l.v, 4, 1);
     }
   const main = lines[0],
-    span = (l) => l.b - l.a,
-    face = (side) => (side > 0 ? -UP : UP);
-  const beside = (l, u, off, a, b, model, edge) => {
+    span = (l: { a: number; b: number }): number => l.b - l.a,
+    face = (side: number): number => (side > 0 ? -UP : UP);
+  const beside = (
+    l: { v: number; a: number; b: number },
+    u: number,
+    off: number,
+    a: number,
+    b: number,
+    model: string,
+    edge?: number,
+  ): boolean => {
     for (const side of roll() < 0.5 ? [1, -1] : [-1, 1]) {
       const v = l.v + side * off;
       if (fits(u, v, a, b, edge)) {
@@ -182,7 +199,7 @@ const garden = (own, triangles, walls, field) => {
     }
     return false;
   };
-  const somewhere = (l, off, a, b, model) => {
+  const somewhere = (l: { v: number; a: number; b: number }, off: number, a: number, b: number, model: string) => {
     for (let t = 0; t < 14; t += 1)
       if (beside(l, Math.round(l.a + span(l) * (0.15 + 0.7 * roll())), off, a, b, model)) return true;
     return false;
@@ -229,11 +246,11 @@ for (const [name, version] of newest) {
   const [i, j] = name.split("_").map(Number);
   if ((i + 1) * CELL < SPAN.west || i * CELL > SPAN.east || (j + 1) * CELL < SPAN.south || j * CELL > SPAN.north)
     continue;
-  const d = read(`${cache}/t${version}_${name}.json`),
+  const d = read(`${cache}/t${version}_${name}.json`) as Tile,
     W = floats(d.walls),
     R = floats(d.roofs);
   if (!W.length) continue;
-  const lists = new Map();
+  const lists = new Map<string, Float32Array[]>();
   for (let k = 0; k < R.length; k += 9) {
     const key = `${R[k + 8]} ${R[k + 6]}`,
       l = lists.get(key) ?? [];
@@ -259,7 +276,7 @@ for (const [name, version] of newest) {
   for (const [key, l] of big) {
     const b = Number(key.split(" ")[0]),
       own = d.own[b],
-      walls = [],
+      walls: number[][] = [],
       tag = `${own} ${key.split(" ")[1]}`;
     if (seen.has(tag)) continue;
     seen.add(tag);

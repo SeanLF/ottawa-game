@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { dice } from "../core/chance.ts";
+import type { Level } from "./rows.ts";
 export const MATTE = 0,
   METAL = 2,
   WOOD = 3,
@@ -24,45 +24,56 @@ const GREENS = [
     [0.36, 0.12, 0.34],
     [0.7, 0.24, 0.12],
   ];
-export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  less = (a, b) => a.map((v, k) => v - b[k]),
-  unit = (a) => {
+export const cross = (a: number[], b: number[]): number[] => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ],
+  less = (a: number[], b: number[]): number[] => a.map((v, k) => v - b[k]),
+  unit = (a: number[]): number[] => {
     const l = Math.hypot(...a) || 1;
     return a.map((v) => v / l);
   },
-  tint = (c, k) => c.map((v) => v * k);
+  tint = (c: number[], k: number): number[] => c.map((v) => v * k);
 
 export class Form {
-  at = [];
-  up = [];
-  tone = [];
-  index = [];
-  face(points, colour, look, normal = unit(cross(less(points[1], points[0]), less(points.at(-1), points[0])))) {
+  at: number[] = [];
+  up: number[] = [];
+  tone: number[] = [];
+  index: number[] = [];
+  face(
+    points: number[][],
+    colour: number[],
+    look: number,
+    normal: number[] | number[][] = unit(cross(less(points[1], points[0]), less(points.at(-1)!, points[0]))),
+  ) {
     const o = this.at.length / 3;
     points.forEach((p, k) => {
       this.at.push(...p);
-      this.up.push(...(Array.isArray(normal[0]) ? normal[k] : normal));
+      const dir: number[] = typeof normal[0] === "number" ? (normal as number[]) : (normal as number[][])[k];
+      this.up.push(...dir);
       this.tone.push(...colour, look / 10);
     });
     for (let k = 2; k < points.length; k += 1) this.index.push(o, o + k - 1, o + k);
   }
-  box([x0, y0, z0], [x1, y1, z1], colour, look, skip = "") {
-    const c = (x, y, z) => [x ? x1 : x0, y ? y1 : y0, z ? z1 : z0];
-    for (const [name, q] of [
+  box([x0, y0, z0]: number[], [x1, y1, z1]: number[], colour: number[], look: number, skip = "") {
+    const c = (x: number, y: number, z: number): number[] => [x ? x1 : x0, y ? y1 : y0, z ? z1 : z0];
+    const faces: [string, number[][]][] = [
       ["e", [c(1, 0, 1), c(1, 0, 0), c(1, 1, 0), c(1, 1, 1)]],
       ["w", [c(0, 0, 0), c(0, 0, 1), c(0, 1, 1), c(0, 1, 0)]],
       ["t", [c(0, 1, 1), c(1, 1, 1), c(1, 1, 0), c(0, 1, 0)]],
       ["b", [c(0, 0, 0), c(1, 0, 0), c(1, 0, 1), c(0, 0, 1)]],
       ["s", [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)]],
       ["n", [c(1, 0, 0), c(0, 0, 0), c(0, 1, 0), c(1, 1, 0)]],
-    ])
-      if (!skip.includes(name)) this.face(q, colour, look);
+    ];
+    for (const [name, q] of faces) if (!skip.includes(name)) this.face(q, colour, look);
   }
-  beam(a, b, wide, tall, colour, look = WOOD) {
+  beam(a: number[], b: number[], wide: number, tall: number, colour: number[], look = WOOD) {
     const d = unit(less(b, a)),
       side = unit(cross(Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], d)),
       top = cross(d, side),
-      p = (o, s, u) => o.map((v, k) => v + (side[k] * s * wide) / 2 + (top[k] * u * tall) / 2);
+      p = (o: number[], s: number, u: number): number[] =>
+        o.map((v, k) => v + (side[k] * s * wide) / 2 + (top[k] * u * tall) / 2);
     for (const [s0, u0, s1, u1] of [
       [-1, 1, 1, 1],
       [1, 1, 1, -1],
@@ -73,15 +84,23 @@ export class Form {
     this.face([p(a, -1, -1), p(a, -1, 1), p(a, 1, 1), p(a, 1, -1)], colour, look);
     this.face([p(b, 1, -1), p(b, 1, 1), p(b, -1, 1), p(b, -1, -1)], colour, look);
   }
-  leaf(roll, spot, out, size, colour, look = LEAF) {
+  leaf(roll: () => number, spot: number[], out: number[], size: number, colour: number[], look = LEAF) {
     const way = unit(out.map((v) => v + (roll() - 0.5) * 1.5)),
       side = unit(cross(way, [roll() - 0.5, roll() - 0.5, roll() - 0.5])),
       tip = spot.map((v, k) => v + way[k] * size),
-      half = (s) => spot.map((v, k) => v + way[k] * size * 0.45 + side[k] * size * 0.34 * s),
+      half = (s: number): number[] => spot.map((v, k) => v + way[k] * size * 0.45 + side[k] * size * 0.34 * s),
       n = unit(out.map((v, k) => v + (k === 1 ? 0.7 : 0)));
     this.face([spot, half(1), tip, half(-1)], tint(colour, 0.75 + roll() * 0.5), look, n);
   }
-  crown(roll, [x, y, z], [rx, ry, rz], many, size, colours, look = FALLING) {
+  crown(
+    roll: () => number,
+    [x, y, z]: number[],
+    [rx, ry, rz]: number[],
+    many: number,
+    size: number,
+    colours: number[][],
+    look = FALLING,
+  ) {
     for (let k = 0; k < many; k += 1) {
       const a = roll() * Math.PI * 2,
         h = roll() * 2 - 1,
@@ -99,7 +118,7 @@ export class Form {
     }
   }
 }
-const crate = (f, w, d, h, boards, colour = LARCH) => {
+const crate = (f: Form, w: number, d: number, h: number, boards: number, colour = LARCH) => {
   for (const s of [-1, 1])
     for (let k = 0; k < boards; k += 1) {
       const y0 = (h * k) / boards + 0.005,
@@ -130,11 +149,21 @@ const crate = (f, w, d, h, boards, colour = LARCH) => {
     MATTE,
   );
 };
-const gable = (f, w, d, wall, ridge, over, colour, look, thick = 0.09) => {
+const gable = (
+  f: Form,
+  w: number,
+  d: number,
+  wall: number,
+  ridge: number,
+  over: number,
+  colour: number[],
+  look: number,
+  thick = 0.09,
+) => {
   for (const s of [-1, 1]) {
     const run = d / 2,
       out = over * s,
-      y = (z) => ridge - ((ridge - wall) * Math.abs(z)) / run,
+      y = (z: number): number => ridge - ((ridge - wall) * Math.abs(z)) / run,
       z1 = run * s + out,
       p = [
         [-w / 2 - over, ridge, 0],
@@ -153,10 +182,11 @@ const gable = (f, w, d, wall, ridge, over, colour, look, thick = 0.09) => {
       f.face([q[a], q[b], p[b], p[a]], LARCH, WOOD);
   }
 };
-export const pick = (level, close, near, far) => ({ close, near, far })[level];
+export const pick = (level: Level, close: number, near: number, far?: number): number =>
+  level === "close" ? close : level === "near" ? near : far!;
 
 export const made = {
-  roof_border: (level) => {
+  roof_border: (level: Level) => {
     const f = new Form(),
       roll = dice(71),
       many = pick(level, 420, 120, 26),
@@ -194,7 +224,7 @@ export const made = {
     }
     return f;
   },
-  roof_shrub: (level) => {
+  roof_shrub: (level: Level) => {
     const f = new Form(),
       roll = dice(29),
       stem = [0.3, 0.25, 0.2];
@@ -225,7 +255,7 @@ export const made = {
         f.leaf(roll, [(roll() - 0.5) * 1.3, 0.48, (roll() - 0.5) * 1.3], [0, 1, 0], 0.26, GREENS[2]);
     return f;
   },
-  roof_path: (level) => {
+  roof_path: (level: Level) => {
     const f = new Form(),
       n = pick(level, 54, 16, 1),
       roll = dice(5);
@@ -239,7 +269,7 @@ export const made = {
       );
     return f;
   },
-  stair_house: (level) => {
+  stair_house: (level: Level) => {
     const f = new Form(),
       n = pick(level, 16, 8, 1),
       roll = dice(13),
@@ -257,8 +287,8 @@ export const made = {
     for (const s of [-1, 1])
       for (let k = 0; k < Math.ceil(n * 0.7); k += 1) {
         const m = Math.ceil(n * 0.7),
-          at = (q) => -d / 2 + (d * q) / m,
-          top = (z) => h + 1.05 * (1 - Math.abs(z) / (d / 2));
+          at = (q: number): number => -d / 2 + (d * q) / m,
+          top = (z: number): number => h + 1.05 * (1 - Math.abs(z) / (d / 2));
         f.face(
           [
             [(s * w) / 2, 0, at(k)],
@@ -292,7 +322,7 @@ export const made = {
     }
     return f;
   },
-  glasshouse: (level) => {
+  glasshouse: (level: Level) => {
     const f = new Form(),
       w = 8,
       d = 4.2,
@@ -305,7 +335,7 @@ export const made = {
     f.box([-w / 2, 0, -d / 2], [w / 2, low1, d / 2], LARCH, WOOD, "bt");
     for (const s of [-1, 1]) {
       const z = (s * d) / 2,
-        side = (q) => (s > 0 ? q : [...q].reverse());
+        side = (q: number[][]): number[][] => (s > 0 ? q : [...q].reverse());
       f.face(
         side([
           [-w / 2, low1, z],
@@ -372,7 +402,7 @@ export const made = {
     }
     return f;
   },
-  roof_pergola: (level) => {
+  roof_pergola: (level: Level) => {
     const f = new Form(),
       roll = dice(91),
       w = 5.2,
@@ -408,7 +438,7 @@ export const made = {
     if (level !== "far") for (const x of [-1, 1]) f.box([x - 0.05, 0, -0.3], [x + 0.05, 0.7, 0.3], DARK, WOOD, "bt");
     return f;
   },
-  sentry_hut: (level) => {
+  sentry_hut: (level: Level) => {
     const f = new Form(),
       W = 0.58,
       D = 0.52,
@@ -422,9 +452,10 @@ export const made = {
       LIGHT = [0.5, 0.415, 0.36],
       SHINGLE = [0.13, 0.118, 0.108],
       n = pick(level, 14, 6, 2);
-    const gableAt = (x) => RIDGE - ((RIDGE - H) * Math.abs(x)) / W,
-      archAt = (x) => SPRING + (TOP - SPRING) * Math.sin(Math.acos(Math.min(1, Math.abs(x) / OPEN))) ** 1.15,
-      wall = (points, normal, tone = GREY) => f.face(points, tone, WOOD, normal);
+    const gableAt = (x: number): number => RIDGE - ((RIDGE - H) * Math.abs(x)) / W,
+      archAt = (x: number): number =>
+        SPRING + (TOP - SPRING) * Math.sin(Math.acos(Math.min(1, Math.abs(x) / OPEN))) ** 1.15,
+      wall = (points: number[][], normal: number[], tone = GREY) => f.face(points, tone, WOOD, normal);
     for (const s of [-1, 1]) {
       const [a, b] = s < 0 ? [-W, -OPEN] : [OPEN, W];
       wall(
@@ -569,7 +600,10 @@ export const made = {
       z1 = D + 0.09;
     for (const s of [-1, 1]) {
       const up = unit([s * slope, 1, 0]),
-        at = (t, lift) => [s * long * t + up[0] * lift, RIDGE - slope * long * t + up[1] * lift + 0.01];
+        at = (t: number, lift: number): number[] => [
+          s * long * t + up[0] * lift,
+          RIDGE - slope * long * t + up[1] * lift + 0.01,
+        ];
       for (let k = 0; k < rows; k += 1) {
         const [xa, ya] = at(k / rows, 0.03),
           [xb, yb] = at((k + 1) / rows, 0.052),

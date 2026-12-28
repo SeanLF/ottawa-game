@@ -1,5 +1,7 @@
 import { dice, hash } from "../core/chance.ts";
 import { SOLAR, TODAY as PLAIN_STREETS } from "../cities/city";
+import { family, type Variant } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { HALF, uni } from "../core/core";
 import { Bed, ROW, plain } from "./common";
@@ -387,21 +389,24 @@ const fades = (from: number[] | null, to: number[] | null) => ({
   FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)",
   FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)",
 });
-const material = (leaves: THREE.Texture, key: string, from: number[] | null, to: number[] | null) =>
-  Object.assign(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }), {
-    name: key,
-    defines: fades(from, to),
-    userData: { told: { leaves: { value: leaves } } },
-  });
+const material = (leaves: THREE.Texture, variant: Variant<"shrub">, from: number[] | null, to: number[] | null) => {
+  const m = named(
+    family("shrub", variant),
+    new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),
+  );
+  m.defines = fades(from, to);
+  m.userData.told = { leaves: { value: leaves } };
+  return m;
+};
 const BED = ["near", "far", "wall", "wallFar", "speck", "blades", "vines", "shade", "wallShade"] as const;
 type Beds = Record<(typeof BED)[number], Bed>;
 const build = async (scene: THREE.Scene): Promise<Beds> => {
   const leaves = (await tiles()) as THREE.Texture;
-  const near = material(leaves, "shrub near", null, SWAP),
-    far = material(leaves, "shrub far", SWAP, null);
-  const middle = material(leaves, "shrub middle", SWAP, AFAR),
-    speck = material(leaves, "shrub speck", AFAR, null);
-  const all = material(leaves, "shrub", null, null),
+  const near = material(leaves, "near", null, SWAP),
+    far = material(leaves, "far", SWAP, null);
+  const middle = material(leaves, "middle", SWAP, AFAR),
+    speck = material(leaves, "speck", AFAR, null);
+  const all = material(leaves, "all", null, null),
     simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5);
   const { near: twigs, middle: clumps } = await grown(),
     block = hedge(9, 0.17, 1);
@@ -411,7 +416,9 @@ const build = async (scene: THREE.Scene): Promise<Beds> => {
     alphaTest: 0.4,
     side: THREE.DoubleSide,
   });
-  const dark = Object.assign(depth, { name: "shrub-shade", defines: fades(null, null), userData: told });
+  const dark = named(family("shrub", "shade"), depth);
+  dark.defines = fades(null, null);
+  dark.userData.told = told.told;
   const hidden = Object.assign(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), {
     userData: told,
   });

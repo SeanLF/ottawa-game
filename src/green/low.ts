@@ -1,4 +1,6 @@
+import { family, identified, optionsOf, type MaterialLook } from "../contracts/material-looks.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
+import { named } from "../draw/blocks/named.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { quality } from "../detail/settings";
@@ -42,8 +44,8 @@ type V4 = Node<"vec4">;
 
 const CLOSE = [12, 13.5, 15],
   HALF_CARD = 0.74,
-  SOD = 15,
-  FINE = 5.5,
+  SOD = optionsOf(family("low", "core"), "blade").height,
+  FINE = optionsOf(family("low", "turf"), "blade").height,
   CLEAR = 0.85,
   ALONE = 60,
   STEP = 0.42,
@@ -269,7 +271,7 @@ const lowPaintOf = (v: LowVars, source: THREE.Texture, card: boolean) => {
     pixel = (card ? paint.colour.mul(v.open.min(1)) : paint.colour.mul(v.open)) as V3;
   return { pixel, hole };
 };
-const lowSurface = (name: string, source: THREE.Texture, card: boolean): Surface => {
+const lowSurface = (name: MaterialLook, source: THREE.Texture, card: boolean): Surface => {
   const made = new Surface(
     name,
     (): ReturnType<Surface["parts"]> => {
@@ -365,7 +367,7 @@ const build = async (scene: THREE.Scene) => {
     sheet,
   ]);
   Object.assign(all, { isArrayTexture: true });
-  cardLook = lowSurface("low-card", all, true);
+  cardLook = lowSurface(identified(family("low", "card")), all, true);
   for (const m of waiting) m.material = cardLook;
   waiting.length = 0;
   return kinds.map((kind, k) => {
@@ -378,8 +380,8 @@ const build = async (scene: THREE.Scene) => {
             alphaTest: 0.4,
             alphaToCoverage: true,
           })
-        : lowSurface("low-near", pages[k], false);
-    if (turf) m.name = `low-${kind}`;
+        : lowSurface(identified(family("low", "near")), pages[k], false);
+    if (turf) named(family("low", kind === "turf" ? "turf" : "core"), m);
     return new Bed(
       scene,
       turf ? 2600 : 700,

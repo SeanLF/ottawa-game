@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core";
 import { lawn } from "../green/lawn";
 import { WETTED } from "../neon/shader";
@@ -29,7 +30,7 @@ const material = (
       grain: { value: new THREE.Vector2(Math.cos(tile.grain), Math.sin(tile.grain)) },
       corner: { value: new THREE.Vector2(tile.i * CELL, tile.j * CELL) },
     },
-    m = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { name: "ground" });
+    m = named("ground", new THREE.MeshStandardMaterial({ roughness: 0.95 }));
   m.userData.told = told;
   return m;
 };

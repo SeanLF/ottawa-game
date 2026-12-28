@@ -12,7 +12,7 @@ export interface Row {
   world: World;
 }
 export interface Model {
-  parts?: unknown[][];
+  parts?: [string, number?, number?, number?, number?, number?][];
   made?: boolean;
   sizes: Record<Level, number>;
   wide?: number;
@@ -20,6 +20,9 @@ export interface Model {
   wet?: boolean;
   cold?: Cold;
   hearth?: [Heat, x: number, up: number, z: number, size: number][];
+  skip?: string[];
+  goods?: string;
+  dry?: number;
 }
 export type Heat = "fire" | "steam" | "smoke" | "lamp";
 export interface Cold {
@@ -65,7 +68,7 @@ export const levelAt = (away: number, radius: number): Level | null =>
 const AGED = "hill_";
 export const here = (row: Row, dream: boolean, old = false): boolean =>
   (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));
-export const postsOf = (row: Row, model: Model): Post[] => {
+export const postsOf = (row: Row, model: Pick<Model, "wide" | "long">): Post[] => {
   const [wide, , deep] = spread(row.size);
   if (model.wide) return [{ x: row.x, y: row.y, r: model.wide * Math.max(wide, deep) }];
   if (!model.long) return [];

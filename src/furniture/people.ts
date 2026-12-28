@@ -1,5 +1,6 @@
 import type { BufferGeometry } from "three";
-import { type Bead, block, joined, limb } from "./forms.ts";
+import { type Bead, block, limb } from "./forms.ts";
+import { join as joined } from "../draw/shape.ts";
 
 const BRONZE = "#4a453e",
   SKIN = "#564c42",

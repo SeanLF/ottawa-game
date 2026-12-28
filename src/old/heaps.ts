@@ -18,7 +18,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { box as shapeBox, join } from "../draw/shape.ts";
 import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { barrier } from "../furniture/fences";
@@ -64,7 +64,7 @@ const made = (g: THREE.BufferGeometry, tone: Tone, how = PLAIN): THREE.BufferGeo
   return whole.setAttribute("made", new THREE.BufferAttribute(new Float32Array(n).fill(how), 1));
 };
 const box = ([w, h, d]: Tone, [x, y, z]: Tone, tone: Tone, how = PLAIN): THREE.BufferGeometry =>
-  made(new THREE.BoxGeometry(w, h, d).translate(x, y, z), tone, how);
+  made(shapeBox([w, h, d], { at: [x, y, z] }), tone, how);
 const turned = (
   line: readonly (readonly [r: number, y: number])[],
   sides: number,
@@ -115,20 +115,20 @@ const stack = (): THREE.BufferGeometry => {
 };
 const shapes: Record<Shape, () => THREE.BufferGeometry> = {
   boards: () =>
-    mergeGeometries([
+    join([
       box([1, 0.98, 0.026], [0, 0.51, 0], PLAINLY, UPRIGHT),
       box([1, 0.055, 0.05], [0, 0.22, -0.04], WORN),
       box([1, 0.055, 0.05], [0, 0.8, -0.04], WORN),
       box([0.045, 0.94, 0.1], [-0.5, 0.47, -0.07], WORN),
     ]),
   pickets: () =>
-    mergeGeometries([
+    join([
       ...Array.from({ length: 13 }, (_, k) => picket((k + 0.5) / 13 - 0.5)),
       ...[0.26, 0.76].map((y) => box([1, 0.07, 0.035], [0, y, 0], WORN)),
       box([0.042, 0.98, 0.1], [-0.5, 0.49, -0.02], WORN),
     ]),
   rails: () =>
-    mergeGeometries(
+    join(
       [
         [0.1, 0.03, 0.056, 0.02],
         [0.31, -0.03, 0.05, -0.025],
@@ -139,7 +139,7 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
     ),
   wood: stack,
   bed: () =>
-    mergeGeometries([
+    join([
       box([1, 0.14, 0.6], [0, 0.04, 0], [0.115, 0.082, 0.055], HAY),
       ...Array.from({ length: 7 }, (_, k) =>
         made(
@@ -153,7 +153,7 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
     ]),
   path: () => box([1, 0.07, 1], [0, 0.02, 0], PLAINLY, ACROSS),
   barrel: () =>
-    mergeGeometries([
+    join([
       turned(
         [
           [0.42, 0],
@@ -189,7 +189,7 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
       HAY,
     ),
   stump: () =>
-    mergeGeometries([
+    join([
       turned(
         [
           [0.62, 0],

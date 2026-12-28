@@ -1,18 +1,47 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { dice } from "../../core/chance.ts";
-import { CLOTH, cloths, cornerOf, FACE, sheetOf } from "./face.ts";
-import { mascots } from "./mascots.ts";
+import { CLOTH, type Cloth, cloths, cornerOf, FACE, type Plan, sheetOf } from "./face.ts";
+import { type Mascot, mascots } from "./mascots.ts";
 
+interface Crew extends Mascot {
+  id: keyof typeof mascots;
+  big: string[];
+  side: string;
+  plan: Plan;
+  behind: keyof Mascot;
+  font: string;
+  says: string[][];
+}
+interface Menu {
+  says: string;
+  line: string[];
+  price: number;
+}
 const [out] = process.argv.slice(2),
-  { crews, prices, prizes, towns, years } = JSON.parse(readFileSync(new URL("./crews.json", import.meta.url), "utf8")),
+  {
+    crews,
+    prices,
+    prizes,
+    towns,
+    years,
+  }: {
+    crews: Crew[];
+    prices: Menu[];
+    prizes: string[];
+    towns: string[];
+    years: [number, number];
+  } = JSON.parse(readFileSync(new URL("./crews.json", import.meta.url), "utf8")),
   S = FACE.dots,
   STAR = "M0 -10 L2.9 -3.6 L9.6 -3 L4.6 1.6 L6 8.2 L0 4.7 L-6 8.2 L-4.6 1.6 L-9.6 -3 L-2.9 -3.6 Z";
-const MEDAL = { 1: ["#e8b530", "#a8761a"], 2: ["#c9cdd1", "#7d858c"], 3: ["#c5824a", "#7d4a22"] },
-  sizes = new Map(),
-  plain = (t) => t.replaceAll("&amp;", "&");
-const sized = async (text, font) => {
+const MEDAL: Record<number, [string, string]> = {
+    1: ["#e8b530", "#a8761a"],
+    2: ["#c9cdd1", "#7d858c"],
+    3: ["#c5824a", "#7d4a22"],
+  },
+  sizes = new Map<string, number>(),
+  plain = (t: string): string => t.replaceAll("&amp;", "&");
+const sized = async (text: string, font: string): Promise<number> => {
   const key = `${font} ${text}`,
     had = sizes.get(key);
   if (had) return had;
@@ -22,8 +51,14 @@ const sized = async (text, font) => {
   sizes.set(key, info.width);
   return info.width;
 };
-const CAPITAL = { Anton: 0.86, "Alfa Slab One": 0.7, "Lilita One": 0.69 };
-const fitted = async (lines, [x, y, w, h], font, colour, { full = false, ink = "", gap = 0.22 } = {}) => {
+const CAPITAL: Record<string, number> = { Anton: 0.86, "Alfa Slab One": 0.7, "Lilita One": 0.69 };
+const fitted = async (
+  lines: string[],
+  [x, y, w, h]: number[],
+  font: string,
+  colour: string,
+  { full = false, ink = "", gap = 0.22 }: { full?: boolean; ink?: string; gap?: number } = {},
+): Promise<string> => {
   const wide = await Promise.all(lines.map((t) => sized(t, font))),
     cap = CAPITAL[font],
     own = wide.map((n) => (full ? (w / n) * 100 : (w / Math.max(...wide)) * 100)),
@@ -43,7 +78,7 @@ const fitted = async (lines, [x, y, w, h], font, colour, { full = false, ink = "
     })
     .join("");
 };
-const medal = async (place, x, y, r, font) => {
+const medal = async (place: number, x: number, y: number, r: number, font: string): Promise<string> => {
   const [face, edge] = MEDAL[place],
     teeth = Array.from({ length: 36 }, (_, k) => {
       const a = (k / 36) * Math.PI * 2,
@@ -53,16 +88,16 @@ const medal = async (place, x, y, r, font) => {
     tail = place === 1 ? "#a8242c" : place === 2 ? "#1f5f94" : "#2d6b45";
   return `<path d="M${x - r * 0.55} ${y + r * 0.6} L${x - r * 0.75} ${y + r * 1.95} L${x - r * 0.32} ${y + r * 1.62} L${x} ${y + r * 1.9} L${x} ${y + r * 0.6} Z M${x + r * 0.55} ${y + r * 0.6} L${x + r * 0.75} ${y + r * 1.95} L${x + r * 0.32} ${y + r * 1.62} L${x} ${y + r * 1.9} L${x} ${y + r * 0.6} Z" fill="${tail}"/><path d="M${teeth} Z" fill="${face}" stroke="${edge}" stroke-width="${r * 0.07}"/><circle cx="${x}" cy="${y}" r="${r * 0.68}" fill="none" stroke="${edge}" stroke-width="${r * 0.07}"/>${await fitted([String(place)], [x - r * 0.3, y - r * 0.42, r * 0.6, r * 0.84], font, edge)}`;
 };
-const star = (x, y, r, colour) =>
+const star = (x: number, y: number, r: number, colour: string): string =>
   `<path d="${STAR}" transform="translate(${x} ${y}) scale(${r / 10})" fill="${colour}"/>`;
-const front = async (crew, k) => {
+const front = async (crew: Crew, k: number): Promise<string> => {
   const { ink, main, more, pale, font, plan } = crew,
     [ox, oy] = cornerOf(k),
     roll = dice(97 + k * 7919),
     beast = mascots[crew.id](crew),
-    parts = [],
+    parts: string[] = [],
     from = Math.floor(roll() * towns.length),
-    won = [];
+    won: [string, string, number, number][] = [];
   for (let n = 0; n < 40; n += 1)
     won.push([
       towns[(from + n * 5) % towns.length],
@@ -71,7 +106,7 @@ const front = async (crew, k) => {
       years[0] + Math.floor(roll() * (years[1] - years[0] + 1)),
     ]);
   let medals = 0;
-  const put = async ({ sort, at, nth }) => {
+  const put = async ({ sort, at, nth }: Cloth) => {
     const [x, y, w, h] = at.map((v, n) => v * S + (n === 0 ? ox : n === 1 ? oy : 0)),
       tones = [
         [main, pale],
@@ -81,7 +116,7 @@ const front = async (crew, k) => {
         [ink, pale],
         [more, pale],
       ],
-      inside = (a, b = a) => [x + a * S, y + b * S, w - 2 * a * S, h - 2 * b * S];
+      inside = (a: number, b = a): number[] => [x + a * S, y + b * S, w - 2 * a * S, h - 2 * b * S];
     let [ground, tone] = tones[(nth * 2 + (sort === "tall" ? 1 : 0) + k) % tones.length],
       body = "";
     if (sort === "side") {
@@ -123,7 +158,7 @@ const front = async (crew, k) => {
         const r = Math.min(w * 0.26, h * 0.145);
         body = `${await fitted(
           [
-            ...prize.split(" ").reduce((all, q) => {
+            ...prize.split(" ").reduce<string[]>((all, q) => {
               if (all.length && (all.at(-1) + q).length < 8) all[all.length - 1] = `${all.at(-1)} ${q}`;
               else all.push(q);
               return all;

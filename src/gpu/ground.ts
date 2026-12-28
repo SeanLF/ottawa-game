@@ -16,6 +16,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
@@ -136,7 +137,7 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     grown = green.mul(road.oneMinus()),
     colour = mix(worn.colour, whole, grown) as unknown as V3,
     rough = mix(worn.rough, 0.1, grown) as unknown as F;
-  m.name = "ground";
+  named("ground", m);
   const share = mix(
       mix(lies.lawn.snow, lies.walk.snow, stone),
       lies.road.snow,
