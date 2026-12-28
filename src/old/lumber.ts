@@ -1,8 +1,26 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  fwidth,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  referenceAttribute,
+  sin,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { keepOut, type Outline } from "../core/around";
 import { me, patch, uni } from "../core/core";
 import { vapour } from "../parts/vapour";
 import { oldWave, past } from "../core/past";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { openIce } from "../water/life";
 import drift from "./drift.json";
 import { boards as wharves } from "./harbour";
@@ -25,22 +43,43 @@ const WIDE = 3.7,
   PLANK = 0.4,
   WAY = 1.15,
   UP = new THREE.Vector3(0, 1, 0);
-const boards = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.92 }),
-  "old-boards",
-  "attribute vec2 own; attribute float lid; varying vec4 vPile; varying vec2 vOwn;",
-  "vPile = vec4(abs(normal.x) > 0.5 ? position.z : position.x, position.y * length(instanceMatrix[1].xyz), abs(normal.z) > 0.5 ? 1.0 : 0.0, lid); vOwn = own;",
-  `varying vec4 vPile; varying vec2 vOwn;
-float gapB(float x, float each, float half1) { float f = abs(fract(x / each + 0.5) - 0.5) * each, s = fwidth(x) + 1e-5, sharp = clamp((half1 + s * 0.5 - f) / s, 0.0, 1.0); return mix(sharp, 2.0 * half1 / each, smoothstep(0.25, 0.7, s / each)); }`,
-  {
-    color_fragment: `float rowB = floor(vPile.y / 0.056), closeB = 1.0 - smoothstep(0.01, 0.04, fwidth(vPile.y)), wideB = floor(vPile.x / 0.25 + 0.5 * mod(rowB, 2.0));
-vec3 boardB = mix(vec3(0.47, 0.345, 0.195), vec3(0.205, 0.182, 0.155), vOwn.x) * (0.90 + 0.22 * hash2(vec2(floor(vPile.y / 0.7), vOwn.y * 91.0)));
-if (vPile.w > 0.5) boardB *= (1.12 + 0.2 * hash2(vec2(floor(vPile.x / 0.28), vOwn.y * 17.0))) * (1.0 - 0.5 * gapB(vPile.x, 0.28, 0.012));
-else { boardB *= mix(1.0, 0.78 + 0.44 * hash2(vec2(rowB, vPile.z * wideB + vOwn.y * 37.0)), closeB); boardB *= 1.0 - 0.86 * gapB(vPile.y, 0.056, 0.011); boardB *= 1.0 - 0.7 * vPile.z * gapB(vPile.x + 0.125 * mod(rowB, 2.0) * closeB, 0.25, 0.012); boardB *= mix(0.22, 1.0, smoothstep(0.16, 0.30, vPile.y)); }
-if (vPile.w > 0.5) boardB = mix(boardB, vec3(0.76, 0.80, 0.86), smoothstep(0.12, 0.45, uSeason.x) * (0.82 + 0.18 * hash2(vec2(vOwn.y * 53.0, 2.0))));
-diffuseColor.rgb = boardB;`,
-  },
-);
+const boards = new Surface("lumber piles", () => {
+  const own = varying(attribute<"vec2">("own", "vec2")) as unknown as Node<"vec2">,
+    lid = varying(attribute<"float">("lid", "float")) as unknown as Node<"float">,
+    im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+      mul: (v: Node<"vec4">) => Node<"vec4">;
+    },
+    scaleY = im.mul(vec4(0, 1, 0, 0)).xyz.length(),
+    p = positionGeometry,
+    n = normalGeometry,
+    across = varying(n.x.abs().greaterThan(0.5).select(p.z, p.x)) as unknown as Node<"float">,
+    high = varying(p.y.mul(scaleY)) as unknown as Node<"float">,
+    face = varying(n.z.abs().greaterThan(0.5).select(float(1), float(0))) as unknown as Node<"float">,
+    close = smoothstep(0.01, 0.04, fwidth(high)).oneMinus(),
+    grain = sin(high.mul(91).add(across.mul(37)).add(own.y.mul(741)))
+      .mul(43758.5453)
+      .fract(),
+    row = high.div(0.056).floor(),
+    rowSeed = sin(row.mul(127.1).add(own.y.mul(917)))
+      .mul(43758.5453)
+      .fract(),
+    base = mix(vec3(0.47, 0.345, 0.195), vec3(0.205, 0.182, 0.155), own.x)
+      .mul(grain.mul(0.22).add(0.9))
+      .mul(rowSeed.mul(0.22).add(0.9)),
+    gap = smoothstep(0.44, 0.49, high.div(0.056).fract().sub(0.5).abs()).mul(close),
+    joint = smoothstep(0.44, 0.49, across.add(row.mod(2).mul(0.125)).div(0.25).fract().sub(0.5).abs())
+      .mul(close)
+      .mul(face),
+    lidGap = smoothstep(0.44, 0.49, across.div(0.28).fract().sub(0.5).abs()).mul(close),
+    foot = mix(float(0.22), float(1), smoothstep(0.16, 0.3, high)).mul(
+      mix(float(0.66), float(1), smoothstep(0.02, 0.4, high.add(grain.mul(0.12)))),
+    ),
+    side = base.mul(gap.mul(-0.86).add(1)).mul(joint.mul(-0.7).add(1)).mul(foot),
+    top = base.mul(lidGap.mul(-0.5).add(1)),
+    snow = smoothstep(0.12, 0.45, now.snow).mul(grain.mul(0.18).add(0.82)),
+    pixel = mix(side, mix(top, vec3(0.76, 0.8, 0.86), snow), lid) as unknown as ReturnType<typeof vec3>;
+  return { look: "wood", pixel };
+});
 const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), "old-wood", "", "", "", {}),
   track = patch(
     new THREE.MeshStandardMaterial({
@@ -56,14 +95,24 @@ const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughnes
     "",
     {},
   );
-const afloat = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.6 }),
-  "old-afloat",
-  "varying float vHigh;",
-  "vHigh = position.y; transformed.y += (uSeason.x > 0.9 ? 5.0 : 1.0) * 0.035 * mix(sin(uT * 0.9 + instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.09), 1.0, step(0.9, uSeason.x)) / max(length(instanceMatrix[1].xyz), 0.01);",
-  "varying float vHigh;",
-  { color_fragment: "diffuseColor.rgb *= mix(0.35, 1.0, smoothstep(-0.1, 0.45, vHigh));" },
-);
+const afloat = new Surface("floating logs", () => {
+  const high = varying(positionGeometry.y) as unknown as ReturnType<typeof float>,
+    shade = mix(float(0.35), float(1), smoothstep(-0.1, 0.45, high)),
+    im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+      mul: (v: Node<"vec4">) => Node<"vec4">;
+    },
+    here = im.mul(vec4(0, 0, 0, 1)),
+    scaleY = im.mul(vec4(0, 1, 0, 0)).xyz.length(),
+    winter = step(0.9, now.snow),
+    bob = mix(sin(now.time.mul(0.9).add(here.x.mul(0.13)).add(here.z.mul(0.09))), float(1), winter)
+      .mul(winter.select(float(0.175), float(0.035)))
+      .div(scaleY.max(0.01));
+  return {
+    look: "wood",
+    pixel: vec3(shade, shade, shade) as unknown as ReturnType<typeof vec3>,
+    shape: () => ({ at: positionGeometry.add(vec3(0, bob, 0)), up: normalGeometry }),
+  };
+});
 const turned = (degrees: number): THREE.Quaternion =>
   new THREE.Quaternion().setFromAxisAngle(UP, (degrees * Math.PI) / 180);
 const many = (

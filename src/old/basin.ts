@@ -1,8 +1,21 @@
 import * as THREE from "three";
+import {
+  attribute,
+  float,
+  mix,
+  mx_fractal_noise_float,
+  mx_noise_float,
+  positionWorld,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { type Held, rowsOf } from "../draw/batch";
 import type { Block } from "../city/block";
-import { patch } from "../core/core";
 import { past } from "../core/past";
+import { Surface } from "../draw/blocks/surface.ts";
 import { raise } from "../bridge/raised";
 import { byBlock, sheet } from "../water/sheet.ts";
 import { built } from "../water/stone.ts";
@@ -10,31 +23,46 @@ import { surface } from "../water/surface.ts";
 import { heap } from "../water/sweep.ts";
 import { basined, holds, LEVEL, QUAY, ring } from "./dock.ts";
 import { rigging } from "./harbour";
-import { EARTH } from "./shader";
 import { unwalled } from "./unwalled.ts";
 import { edges, floors, type Run, timber, yard } from "./wharf.ts";
 
 const CELL = 128,
   BARE = 2000,
   HOME = [Math.floor(430 / CELL), Math.floor(330 / CELL)] as const;
-const trodden = patch(
-  new THREE.MeshStandardMaterial({
-    roughness: 0.97,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -2,
+const trodden = Object.assign(
+  new Surface("old quay ground", () => {
+    const p = positionWorld.xz,
+      how = varying(attribute<"vec4">("how", "vec4")) as unknown as ReturnType<typeof vec4>,
+      slow = mx_fractal_noise_float(vec3(p.mul(0.31), 4), 3, 2, 0.5, 0.5).add(0.5),
+      mid = mx_noise_float(p.mul(1.9)).mul(0.5).add(0.5),
+      fine = mx_noise_float(p.mul(27)).mul(0.5).add(0.5),
+      rim = how.x.add(slow.sub(0.5).mul(3.4)).add(mid.sub(0.5).mul(0.9)),
+      earth = mix(vec3(0.15, 0.118, 0.085), vec3(0.285, 0.236, 0.176), slow.mul(0.55).add(mid.mul(0.45))).mul(
+        fine.mul(0.44).add(0.78),
+      ),
+      cinder = mix(vec3(0.03, 0.028, 0.027), vec3(0.12, 0.108, 0.096), mid.mul(0.4).add(fine.mul(0.6))),
+      dust = mix(vec3(0.3, 0.225, 0.13), vec3(0.44, 0.34, 0.205), mid.mul(0.5).add(fine.mul(0.5))),
+      grass = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), mid).mul(fine.mul(0.56).add(0.72)),
+      patch = slow.add(mid.mul(0.12)),
+      mixed = mix(
+        mix(earth, cinder, how.z.mul(smoothstep(0.36, 0.6, patch))),
+        dust,
+        how.w.mul(0.75).mul(smoothstep(0.42, 0.66, patch)),
+      ),
+      wild = mx_noise_float(p.mul(0.23).add(21)).mul(0.5).add(0.5),
+      green = float(1)
+        .sub(smoothstep(0.2, 1.4, rim))
+        .mul(0.8)
+        .max(
+          smoothstep(0.6, 0.72, wild)
+            .mul(0.7)
+            .mul(smoothstep(3, 7, how.y)),
+        ),
+      pixel = mix(mixed, grass, green) as unknown as ReturnType<typeof vec3>,
+      hole = step(0, rim).mul(step(0.05, how.y));
+    return { look: "gravel", pixel, hole };
   }),
-  "old-quay",
-  "attribute vec4 how; varying vec4 vHow2; varying vec2 vAtQ;",
-  "vHow2 = how; vAtQ = vec2(position.x, -position.z);",
-  `varying vec4 vHow2; varying vec2 vAtQ;${EARTH}`,
-  {
-    color_fragment: `float pxQ = length(fwidth(vAtQ)) + 1e-4, slowQ = fbm(vAtQ * 0.31 + 4.0), midQ = noise2(vAtQ * 1.9), fineQ = mix(0.5, noise2(vAtQ * 27.0), 1.0 - smoothstep(0.02, 0.12, pxQ)), rimQ = vHow2.x + 3.4 * (slowQ - 0.62) + 0.9 * (midQ - 0.5);
-if (rimQ < 0.0 || vHow2.y < 0.05) discard;
-vec3 earthQ = oldEarth(vAtQ, pxQ), cinderQ = mix(vec3(0.030, 0.028, 0.027), vec3(0.120, 0.108, 0.096), 0.4 * midQ + 0.6 * fineQ), dustQ = mix(vec3(0.300, 0.225, 0.130), vec3(0.440, 0.340, 0.205), 0.5 * midQ + 0.5 * fineQ), grassQ = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), midQ) * (0.72 + 0.56 * fineQ);
-earthQ = mix(earthQ, cinderQ, vHow2.z * smoothstep(0.36, 0.60, slowQ + 0.12 * midQ)); earthQ = mix(earthQ, dustQ, vHow2.w * 0.75 * smoothstep(0.42, 0.66, slowQ + 0.12 * midQ));
-diffuseColor.rgb = mix(earthQ, grassQ, max(0.8 * (1.0 - smoothstep(0.2, 1.4, rimQ)), 0.7 * smoothstep(0.60, 0.72, fbm(vAtQ * 0.23 + 21.0)) * smoothstep(3.0, 7.0, vHow2.y)));`,
-  },
+  { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 },
 );
 const laid = new Set<string>();
 let drawn = "";
