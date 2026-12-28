@@ -144,6 +144,11 @@
       "source": "surface",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Shaders",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
