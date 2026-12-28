@@ -14,5 +14,6 @@
   "wood": { "rough": 0.85, "scan": "wood" },
   "boat": { "rough": 0.6 },
   "mark": { "rough": 0.5 },
-  "step": { "rough": 0.75 }
+  "step": { "rough": 0.75 },
+  "clock": { "rough": 0.45 }
 }
