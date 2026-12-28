@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -376,7 +377,7 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       cell = uv().mul(SETTS),
       f = cell.fract().sub(0.5).abs(),
       edge = max(f.x, f.y),
-      one = cell.floor().dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract(),
+      one = chanceNode(cell.floor()),
       worn = around(world.noise, 0.4).a.mul(0.05),
       block = smoothstep(0.43, 0.475, edge.add(worn)).oneMinus(),
       speck = evenly(texture(grain.c, positionWorld.xz.div(0.8)).rgb).div(0.42);

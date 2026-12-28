@@ -1,10 +1,10 @@
+import { dice } from "../../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { begins, type Match, next, pulls, TUG } from "./match.ts";
 
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const round = (seed: number, side: 1 | -1 | 0, taps: number): { m: Match; t: number } => {
-  const chance = lots(seed * 7919 + 3),
+  const chance = dice(seed * 7919 + 3),
     m = begins(chance);
   let t = 0,
     due = 0;
@@ -36,7 +36,7 @@ test("without him both sides win about as often, and a round never lasts long", 
   );
 });
 test("after a round they rest and begin again in the middle", () => {
-  const chance = lots(5),
+  const chance = dice(5),
     m = begins(chance);
   let rounds = 0,
     was: Match["phase"] = m.phase;

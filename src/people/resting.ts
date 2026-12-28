@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { z } from "zod";
 import raw from "./resting.json" with { type: "json" };
 
@@ -23,10 +24,7 @@ export interface Rester extends Place {
 }
 const NEXT = 1.1,
   SAME = 0.2,
-  toss = (x: number, y: number, k: number): number => {
-    const v = Math.sin(Math.round(x * 4) * 12.9898 + Math.round(y * 4) * 78.233 + k * 37.719) * 43758.5453;
-    return v - Math.floor(v);
-  };
+  toss = (x: number, y: number, k: number): number => chance(Math.round(x * 4), Math.round(y * 4), k);
 export const benchesOf = (seats: readonly Place[]): Place[][] => {
   const out: Place[][] = [];
   for (const s of seats) {

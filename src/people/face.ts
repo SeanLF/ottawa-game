@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import type { Node, TextureNode } from "three/webgpu";
 import {
   float,
@@ -29,7 +30,7 @@ const thread = (turn: Node<"float">, many: number, radius: Node<"float">) => {
     seed = radius.floor().mul(57),
     a = i.mod(many),
     b = i.add(1).mod(many),
-    q = vec4(a, b, a.add(seed), b.add(seed)).mul(12.9898).sin().mul(43758.5453).fract(),
+    q = sineNode(vec4(a, b, a.add(seed), b.add(seed)).mul(12.9898)),
     with1 = smoothstep(0, 1, t.fract());
   return mix(mix(q.x, q.y, with1), mix(q.z, q.w, with1), 0.35);
 };

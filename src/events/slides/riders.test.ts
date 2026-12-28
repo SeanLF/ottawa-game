@@ -1,3 +1,4 @@
+import { dice } from "../../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HILL, hillAt } from "./hill.ts";
@@ -5,9 +6,8 @@ import { goes, laneAt, riders } from "./riders.ts";
 
 const hill = hillAt({ x: 100, y: -40, turn: 0.7 }, () => 44);
 assert.ok(hill);
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 test("in ten minutes everybody comes down many times, never two in one lane, and all stay on the hill", () => {
-  const chance = lots(7),
+  const chance = dice(7),
     all = riders(12, chance),
     runs = all.map(() => 0);
   for (let t = 0; t < 600; t += 1 / 30) {
@@ -26,7 +26,7 @@ test("in ten minutes everybody comes down many times, never two in one lane, and
   assert.ok(Math.min(...runs) >= 4, runs.join());
 });
 test("nobody starts in the lane in which he is", () => {
-  const chance = lots(3),
+  const chance = dice(3),
     all = riders(4, chance);
   for (let t = 0; t < 20; t += 1 / 30) {
     goes(all, hill, 2, 1 / 30, chance);

@@ -1,4 +1,4 @@
-import { hash } from "../green/chance.ts";
+import { hash } from "../core/chance.ts";
 import rules from "./beach.json" with { type: "json" };
 import { type Beach, inside, type Point, toWater } from "./shore.ts";
 

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { diceWide } from "../core/chance.ts";
 import { frameOf, pen } from "./classic.ts";
 import { standing } from "./standing.ts";
 export const PLACE = [1844.35, 773.63] as const;
@@ -91,11 +92,7 @@ export const folly = (s, x, y, detail) => {
     const [a, b] = [tops[k - 1], tops[k]];
     return a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]);
   };
-  let seed = 92;
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const random = diceWide(92);
   for (const w of [...FRONT, ...SIDES, ...SLABS]) {
     const { a, b, tops, holes = [] } = w,
       l = Math.hypot(b[0] - a[0], b[1] - a[1]),

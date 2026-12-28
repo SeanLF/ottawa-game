@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { grain } from "../core/chance.ts";
 import { Form, GLOW, LARCH, LEAF, MATTE, METAL, pick, tint, WOOD } from "./made.ts";
 
 const DARK = [0.24, 0.14, 0.08],
@@ -630,10 +631,7 @@ const tulips = (one, two) => (level) => {
     green = [0.06, 0.17, 0.045],
     cols = pick(level, 30, 20, 0),
     rows = pick(level, 11, 7, 0),
-    roll = (k) => {
-      const v = Math.sin(k * 127.1 + 11.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
+    roll = (k) => grain(k, 0, 11.7);
   f.box([-long / 2, 0, -deep / 2], [long / 2, 0.07, deep / 2], soil, MATTE, "b");
   if (level === "far") {
     for (let k = 0; k < 12; k += 1)

@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { ShapeUtils, Vector2 } from "three";
 import type { Side } from "../houses/outline.ts";
 import { inside } from "./interior.ts";
@@ -39,10 +40,6 @@ const WALLS = new Set(["brick", "ashlar", "rubble", "render", "boards"]),
 const CLOTHS = ["#d8cfbd", "#c9c2b4", "#8d4f43", "#5f7268", "#b89a6a"].map(colour),
   PANE = colour("#7d8286"),
   LAMP = colour("#a39a88");
-const chance = (a: number, b: number): number => {
-  const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 const ramp = (from: number, to: number, v: number): number => {
   const t = Math.min(1, Math.max(0, (v - from) / (to - from)));
   return t * t * (3 - 2 * t);

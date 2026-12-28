@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { dice } from "../core/chance.ts";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { init } from "@matthewjacobson/str8";
 import { heightIn } from "../design/field.ts";
@@ -22,11 +23,7 @@ for (const f of readdirSync(cache)) {
     key = m && `${m[2]}_${m[3]}`;
   if (m && +m[1] > (newest.get(key) ?? 0)) newest.set(key, +m[1]);
 }
-const dice = (seed) => {
-    let s = (Math.abs(seed) % 2147483646) + 1;
-    return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-  },
-  round = (v, n = 100) => Math.round(v * n) / n;
+const round = (v, n = 100) => Math.round(v * n) / n;
 const inside = (t, x, y) => {
   let neg = false,
     pos = false;
@@ -56,7 +53,7 @@ const MODELS = [
   square = ([x, y]) => `${Math.floor(x)},${Math.floor(y)}`;
 
 const garden = (own, triangles, walls, field) => {
-  const roll = dice(own),
+  const roll = dice((Math.abs(own) % 2147483646) + 1),
     longest = walls.reduce((a, b) =>
       Math.hypot(b[2] - b[0], b[3] - b[1]) > Math.hypot(a[2] - a[0], a[3] - a[1]) ? b : a,
     ),

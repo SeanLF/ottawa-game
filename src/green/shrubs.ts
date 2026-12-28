@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import { SOLAR, TODAY as PLAIN_STREETS } from "../cities/city";
 import * as THREE from "three";
 import { HALF, uni } from "../core/core";
@@ -116,7 +117,6 @@ export const parse = (
   }
   return { plot: { rows: rows.slice(0, used * ROW), count: used, x: x0 + HALF, y: y0 + HALF }, trees, sort };
 };
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const CORE = 0,
   CARD = 1,
   SPRAY = 1.25,
@@ -174,7 +174,7 @@ const within = ([x, z, r, h]: number[], p: V3) =>
 const ROUND = [[0.0, 0.0, 0.42, 0.96]];
 const bush = (set: number[][], cards: number, size: number, around: number, up: number, stems: number) => {
   const s = new Shape(),
-    r = lots(around * 7 + cards),
+    r = dice(around * 7 + cards),
     total = set.reduce((n, l) => n + l[2] * l[3], 0);
   const skin = ([x, z, wide, h]: number[], a: number, t: number, k: number) => {
     const lump = 1 + 0.1 * Math.sin(a * 3 + t * 5 + x * 40) + 0.07 * Math.sin(a * 5 - t * 9);
@@ -283,7 +283,7 @@ const grown = async () => {
 };
 const hedge = (cards: number, size: number, cuts: number) => {
   const s = new Shape(),
-    r = lots(cards + 3);
+    r = dice(cards + 3);
   const face = (o: V3, u: V3, w: V3, n: V3, nu: number, nw: number) => {
     const from = s.spot.length / 3;
     for (let j = 0; j <= nw; j += 1)
@@ -349,7 +349,7 @@ const tuft = () => {
 };
 const panel = () => {
   const s = new Shape(),
-    r = lots(91),
+    r = dice(91),
     out = V(0, 0.25, 1).normalize();
   const tops = Array.from({ length: 9 }, (_, k) => (k % 2 ? 0.42 : 0.76) + 0.24 * r() - 0.03 * Math.abs(k - 4));
   const along = (k: number, h: number) =>

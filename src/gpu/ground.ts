@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -21,7 +22,6 @@ import { cliff } from "./cliff.ts";
 import lies from "./lies.json" with { type: "json" };
 import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
-import * as shapes from "./shapes";
 import { trodden } from "./skins.ts";
 import { lying, type World } from "./weather.ts";
 
@@ -81,7 +81,7 @@ const poured = (grain: Scan, { noise }: World, xz: V2): V3 => {
       .oneMinus()
       .mul(smoothstep(0.4, 0.08, soft)),
     speck = evenly(texture(grain.c, xz.div(1.1)).rgb).div(evenly(vec3(...(grain.mean as [number, number, number])))),
-    each = shapes.chance(at.floor()).mul(0.14).add(0.93),
+    each = chanceNode(at.floor()).mul(0.14).add(0.93),
     stain = spots(noise, 5, xz).r.sub(0.5).mul(0.35).add(1);
   return CONCRETE.mul(mix(1, speck, 0.3))
     .mul(each)

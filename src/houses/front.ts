@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { bare } from "./bare.ts";
 import { bay } from "./bay.ts";
 import { escape, HANG } from "./escape.ts";
@@ -26,10 +27,6 @@ const DEEP = 0.22,
   SIGN = 0.6,
   LEAST_CORNICE = 0.22,
   DARK = 0.7;
-const roll = (a: number, b = 0) => {
-  const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return s - Math.floor(s);
-};
 export const storeys = (face: Face, from: number, to: number): { rule: Storey; v0: number; v1: number }[] => {
   const all = face.floors.flatMap((rule) => Array.from({ length: rule.n }, () => rule)),
     sum = all.reduce((n, r) => n + r.tall, 0),
@@ -120,7 +117,7 @@ const storeyOf = (
     if (!at.fine || v0 > HIGH) {
       rect(s, f, c0, c1, v0, v1, 0, tone);
       for (const h of open) {
-        pane(s, f, outline(h), 0.03, -1, roll(at.seed + k * 7.1, level + h.u0), h.v0);
+        pane(s, f, outline(h), 0.03, -1, chance(at.seed + k * 7.1, level + h.u0), h.v0);
         if (rule.sill) rect(s, f, h.u0 - 0.1, h.u1 + 0.1, h.v0 - 0.14, h.v0, 0.05, edge);
       }
       continue;
@@ -159,7 +156,7 @@ const storeyOf = (
       rect(s, f, open[0].u0, open[open.length - 1].u1, v0, open[0].v0 - 0.1, d + 0.02, dyed(rule.panel, "plaster"));
     open.forEach((h, m) => {
       reveal(s, f, h, DEEP, d ? edge : tone, d);
-      window(s, f, h, DEEP, rule.bars, frame, roll(at.seed + k * 7.1 + m * 3.3, level), d);
+      window(s, f, h, DEEP, rule.bars, frame, chance(at.seed + k * 7.1 + m * 3.3, level), d);
     });
     if (!open.length) continue;
     const u0 = open[0].u0,
@@ -451,7 +448,7 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
         h: Hole = { u0: (a + b - w) / 2, u1: (a + b + w) / 2, v0: g + tall * 0.24, v1: g + tall * 0.78, shape: "flat" };
       pierced(s, f, [a, b, g, g + tall], [h], wall);
       reveal(s, f, h, DEEP, wall);
-      window(s, f, h, DEEP, [1, 2], own, roll(stand.seed));
+      window(s, f, h, DEEP, [1, 2], own, chance(stand.seed));
       box(s, f, h.u0 - 0.1, h.u1 + 0.1, h.v0 - 0.13, h.v0, 0, 0.1, trim);
       if (unit.awning) slope(s, f, h.u0 - 0.15, h.u1 + 0.15, h.v1 + 0.2, h.v1 - 0.5, 0.8, dyed(unit.awning, "cloth"));
       return;

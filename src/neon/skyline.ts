@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { sunWay } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
@@ -78,7 +79,6 @@ const block = () => {
 };
 
 const sun = uniform(sunWay);
-const rnd = (a: V2): F => a.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract() as unknown as F;
 const towerNodes = () => {
   const spot = attribute<"vec4">("spot", "vec4") as unknown as V4,
     anchors = attribute<"vec4">("anchors", "vec4") as unknown as V4,
@@ -159,11 +159,13 @@ const towerColour = ({ kind, wall, out, air, high }: ReturnType<typeof towerNode
     cover = step(abs(mid.x), gap.x).mul(step(abs(mid.y), gap.y)),
     id = cell.floor(),
     big = cell.div(vec2(5, 4)).floor(),
-    zone = rnd(big.add(vec2(seed.mul(91), seed.mul(91)))),
+    zone = chanceNode(big.add(vec2(seed.mul(91), seed.mul(91)))),
     share = lit.mul(mix(0.35, 1.9, zone.mul(zone))),
-    on = step(rnd(id.add(vec2(seed.mul(173), seed.mul(173)))), share).mul(mix(0.45, 1.35, rnd(id.yx.add(7.7)))),
-    cold = step(0.9, rnd(id.mul(1.7).add(vec2(seed.mul(31), seed.mul(31))))).mul(step(0.6, zone)),
-    warm = mix(vec3(1, 0.42, 0.1), vec3(1, 0.66, 0.32), rnd(id.add(3.1))),
+    on = step(chanceNode(id.add(vec2(seed.mul(173), seed.mul(173)))), share).mul(
+      mix(0.45, 1.35, chanceNode(id.yx.add(7.7))),
+    ),
+    cold = step(0.9, chanceNode(id.mul(1.7).add(vec2(seed.mul(31), seed.mul(31))))).mul(step(0.6, zone)),
+    warm = mix(vec3(1, 0.42, 0.1), vec3(1, 0.66, 0.32), chanceNode(id.add(3.1))),
     pane = mix(warm, vec3(0.42, 0.92, 0.95), cold)
       .mul(on)
       .mul(cover)

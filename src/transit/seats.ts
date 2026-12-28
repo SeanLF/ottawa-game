@@ -1,3 +1,4 @@
+import { hash } from "../core/chance.ts";
 import type { Section } from "./coach";
 
 export const FLOOR = 0.4,
@@ -17,12 +18,6 @@ export interface Spot {
   yaw: number;
   key: [number, number];
 }
-const fract = (v: number): number => v - Math.floor(v);
-export const toss = (x: number, y: number): number => {
-  const q = [fract(x * 0.1031), fract(y * 0.1031), fract(x * 0.1031)],
-    more = q[0] * (q[1] + 33.33) + q[1] * (q[2] + 33.33) + q[2] * (q[0] + 33.33);
-  return fract((q[0] + q[1] + 2 * more) * (q[2] + more));
-};
 export const seatsOf = ({ room, doors }: Pick<Section, "room" | "doors">, nose: boolean): Spot[] => {
   const out: Spot[] = [],
     [ahead, behind] = room;
@@ -57,9 +52,9 @@ export const standsOf = (section: Pick<Section, "doors">, [hx, hz]: [number, num
       key: [90 + k, q] as [number, number],
     })),
   );
-export const taken = ({ key: [a, b] }: Spot, seed: number): number => toss(a + 31 + seed * 13, b + 7 + seed * 13);
+export const taken = ({ key: [a, b] }: Spot, seed: number): number => hash(a + 31 + seed * 13, b + 7 + seed * 13);
 export const poseOf = ({ x, key: [a, b] }: Spot, seed: number): Pose => {
-  const what = toss(a + 57 + seed * 29, b + 3 + seed * 17);
+  const what = hash(a + 57 + seed * 29, b + 3 + seed * 17);
   return a >= 90
     ? "stand"
     : what < 0.27

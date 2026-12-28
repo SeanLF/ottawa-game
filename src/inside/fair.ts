@@ -1,3 +1,4 @@
+import { grain } from "../core/chance.ts";
 import type { Stuff } from "./fittings.ts";
 import type { Tools } from "./joinery.ts";
 import type { Side } from "./mason.ts";
@@ -8,11 +9,8 @@ type Range = [number, number];
 const GREY = (v: number): Tint => [v, v, v],
   about = (mid: number, half: number): Range => [mid - half, mid + half],
   tone = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k],
-  of = <T>(all: readonly T[], k: number): T => all[((k % all.length) + all.length) % all.length],
-  spin = (k: number): number => {
-    const s = Math.sin(k * 127.1) * 43758.5453;
-    return s - Math.floor(s);
-  };
+  of = <T>(all: readonly T[], k: number): T => all[((k % all.length) + all.length) % all.length];
+
 const FLAT: [number, number][] = [
     [0, 0],
     [1, 0],
@@ -240,7 +238,7 @@ export const FAIR: Record<string, (k: Tools) => void> = {
           k,
           0.27 + j * 0.032,
           about(left - 0.14, 0.12),
-          [TOP + 0.05, TOP + 0.13 + spin(n + b * 9 + j) * 0.012],
+          [TOP + 0.05, TOP + 0.13 + grain(n + b * 9 + j) * 0.012],
           tone(of(TEAMS, n + b + j)[j % 2], 1.1),
         );
       for (let j = 0; j < 9; j += 1)
@@ -248,7 +246,7 @@ export const FAIR: Record<string, (k: Tools) => void> = {
           k,
           0.27 + j * 0.032,
           about(left + 0.14, 0.12),
-          [TOP + 0.05, TOP + 0.13 + spin(n + b * 5 + j) * 0.012],
+          [TOP + 0.05, TOP + 0.13 + grain(n + b * 5 + j) * 0.012],
           j % 4 ? WHITE : tone(of(TEAMS, n + j)[0], 1.3),
         );
       flat(k, about(left, 0.27), [0.61, 0.91], TOP + 0.012, DARK);
@@ -363,8 +361,8 @@ export const FAIR: Record<string, (k: Tools) => void> = {
           e * (end - 0.36) + Math.cos(i) * 0.09,
           0.62 + Math.sin(i * 1.7) * 0.08,
           TOP + 0.1,
-          (spin(i + e) - 0.5) * 0.3,
-          (spin(i * 3) - 0.6) * 0.2,
+          (grain(i + e) - 0.5) * 0.3,
+          (grain(i * 3) - 0.6) * 0.2,
           i % 3 ? [0.62, 0.44, 0.24] : [0.3, 0.05, 0.05],
         );
     }
@@ -522,8 +520,8 @@ export const FAIR: Record<string, (k: Tools) => void> = {
         -end + 0.16 + (i % 10) * 0.2,
         i < 10 ? 0.4 : 0.74,
         TOP,
-        0.03 + spin(i) * 0.02,
-        i < 10 ? 0.18 + spin(i + 9) * 0.16 : 0.07 + spin(i + 5) * 0.08,
+        0.03 + grain(i) * 0.02,
+        i < 10 ? 0.18 + grain(i + 9) * 0.16 : 0.07 + grain(i + 5) * 0.08,
         i,
       );
     shelf(k, end, 1.04);
@@ -738,12 +736,12 @@ export const FAIR: Record<string, (k: Tools) => void> = {
           Array.from({ length: points * 2 }, (_, q) =>
             on(
               (Math.PI * q) / points + j * 1.7,
-              r * (q % 2 ? 0.66 : 0.92 + spin(j * 50 + q) * 0.12),
+              r * (q % 2 ? 0.66 : 0.92 + grain(j * 50 + q) * 0.12),
               up - (q % 2 ? -0.14 : 0.2),
             ),
           ),
         ],
-        (row, q) => tone(FIR, row ? (q % 2 ? 0.45 : 1.7 + spin(q + j) * 0.6) : 0.7),
+        (row, q) => tone(FIR, row ? (q % 2 ? 0.45 : 1.7 + grain(q + j) * 0.6) : 0.7),
         undefined,
         true,
       );
@@ -787,8 +785,8 @@ export const FAIR: Record<string, (k: Tools) => void> = {
     }
     for (let n = 0; n < 11; n += 1) {
       const a = n * 0.571,
-        r = 1.3 + spin(n) * 0.25,
-        s = 0.14 + spin(n + 4) * 0.1,
+        r = 1.3 + grain(n) * 0.25,
+        s = 0.14 + grain(n + 4) * 0.1,
         ink = of([RED, FIR, GOLD, [0.08, 0.16, 0.34] as Tint, WHITE], n),
         l = Math.cos(a) * r,
         f = Math.sin(a) * r;

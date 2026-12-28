@@ -1,3 +1,4 @@
+import { grain } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -61,17 +62,15 @@ const material = new Surface("snow bank", () => {
   };
 });
 const noise = (x: number, y: number) => {
-  const h = (a: number, b: number) => {
-      const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    },
-    i = Math.floor(x),
+  const i = Math.floor(x),
     j = Math.floor(y),
     f = x - i,
     g = y - j,
     t = f * f * (3 - 2 * f),
     u = g * g * (3 - 2 * g);
-  return (h(i, j) * (1 - t) + h(i + 1, j) * t) * (1 - u) + (h(i, j + 1) * (1 - t) + h(i + 1, j + 1) * t) * u;
+  return (
+    (grain(i, j) * (1 - t) + grain(i + 1, j) * t) * (1 - u) + (grain(i, j + 1) * (1 - t) + grain(i + 1, j + 1) * t) * u
+  );
 };
 interface Side {
   kerb: (x: number, y: number) => number;

@@ -1,3 +1,5 @@
+import { chanceNode } from "../core/chance.ts";
+import * as shapes from "./shapes";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -19,7 +21,6 @@ import {
   vec4,
 } from "three/tsl";
 import { Leaf } from "./light";
-import * as shapes from "./shapes";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -64,7 +65,7 @@ const vertex = () => {
     ever = max(step(2.5, k).mul(step(k, 6.5)), is(k, 15)),
     grass = max(is(k, 7), is(k, 8)),
     tone = shapes.treeTone(),
-    warm = shapes.chance(tree.yx.add(17)),
+    warm = chanceNode(tree.yx.add(17)),
     { season } = shapes.live,
     core = step(part.x, 0.5),
     stick = step(1.5, part.x).mul(step(part.x, 2.5)),

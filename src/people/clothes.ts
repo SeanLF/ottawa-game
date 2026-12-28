@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 export interface Row {
@@ -42,10 +43,6 @@ export const CUTS = [
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table,
   people: Record<string, Row> = table.people;
-export const toss = (seed: number, k: number): number => {
-  const v = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 const one = (of: Record<string, number>, at: number): number => {
   const all = Object.entries(of);
   let left = at * all.reduce((a, [, n]) => a + n, 0);
@@ -61,15 +58,15 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
     const [from, to] = pieces[piece];
     return coated(row, cold) &&
       (row as unknown as Record<string, boolean | undefined>)[piece] !== false &&
-      ((piece === "boots" && row.bare) || toss(seed, k) < (cold - from) / (to - from))
+      ((piece === "boots" && row.bare) || chance(seed, k) < (cold - from) / (to - from))
       ? WORN[piece]
       : 0;
   };
   return [
-    one(coats, toss(seed, 1)),
-    one(accents, toss(seed, 2)),
-    one(leather, toss(seed, 3)),
-    on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(toss(seed, 8) * legs.length),
+    one(coats, chance(seed, 1)),
+    one(accents, chance(seed, 2)),
+    one(leather, chance(seed, 3)),
+    on("hat", 4) + on("scarf", 5) + on("gloves", 6) + on("boots", 7) + 16 * Math.floor(chance(seed, 8) * legs.length),
   ];
 };
 const older = table.olden,
@@ -84,18 +81,18 @@ export const oldWear = (id: string, row: Row, cold: number, seed: number): Wear 
     hers = !own?.cut,
     winter = coated(row, cold),
     [from, to] = hers ? older.shawl : older.muffler,
-    lower = one(hers ? older.gowns : older.lowers, toss(seed, 2)),
-    matched = hers && toss(seed, 6) < older.matched,
+    lower = one(hers ? older.gowns : older.lowers, chance(seed, 2)),
+    matched = hers && chance(seed, 6) < older.matched,
     wraps = hers && !own?.shawled ? 0 : (cold - from) / (to - from);
   return [
-    matched ? lower : one(hers && !winter ? older.blouses : older.coats, toss(seed, 1)),
-    one(older.wraps, toss(seed, 3)),
+    matched ? lower : one(hers && !winter ? older.blouses : older.coats, chance(seed, 1)),
+    one(older.wraps, chance(seed, 3)),
     lower,
     (own?.hat === false ? 0 : WORN.hat) +
-      (toss(seed, 5) < wraps ? WORN.scarf : 0) +
-      (winter && toss(seed, 7) < older.gloves + cold * 0.4 ? WORN.gloves : 0) +
+      (chance(seed, 5) < wraps ? WORN.scarf : 0) +
+      (winter && chance(seed, 7) < older.gloves + cold * 0.4 ? WORN.gloves : 0) +
       WORN.boots +
-      16 * Math.floor(toss(seed, 8) * older.hats.length),
+      16 * Math.floor(chance(seed, 8) * older.hats.length),
   ];
 };
 export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [
@@ -108,7 +105,7 @@ export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear 
   coat,
   accent,
   trousers,
-  on & ~(WORN.gloves | (toss(seed, 9) < 0.55 ? WORN.hat : 0) | (toss(seed, 10) < 0.5 ? WORN.scarf : 0)),
+  on & ~(WORN.gloves | (chance(seed, 9) < 0.55 ? WORN.hat : 0) | (chance(seed, 10) < 0.5 ? WORN.scarf : 0)),
 ];
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [

@@ -1,3 +1,4 @@
+import { chanceAbs } from "../core/chance.ts";
 import type * as THREE from "three";
 import { box, floor, type Hull, hull, quad, type Shape, solid, type Tone } from "../water/boats";
 
@@ -16,8 +17,7 @@ const TAR: Tone = [0.055, 0.045, 0.038],
   CUT: Tone = [0.46, 0.34, 0.2],
   ROPE: Tone = [0.36, 0.29, 0.18];
 type Point = [x: number, y: number, z: number];
-const dice = (a: number, b: number): number => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1,
-  tint = ([r, g, b]: Tone, by: number): Tone => [r * by, g * by, b * by];
+const tint = ([r, g, b]: Tone, by: number): Tone => [r * by, g * by, b * by];
 const tube = (h: Shape, a: Point, b: Point, r: number, side: Tone, end: Tone = side, sides = 8): void => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
     l = Math.hypot(...d) || 1,
@@ -151,15 +151,15 @@ const cordwood = (h: Shape): void => {
   for (let up = 0; up < 6; up += 1)
     for (let k = 0; k < 18 - (up % 2); k += 1) {
       const x = -1.9 + (k + 0.5 * (up % 2)) * 0.222,
-        r = 0.1 + 0.018 * dice(k, up),
-        off = 0.07 * (dice(up, k) - 0.5);
+        r = 0.1 + 0.018 * chanceAbs(k, up),
+        off = 0.07 * (chanceAbs(up, k) - 0.5);
       tube(
         h,
         [x, -0.6 + off, 0.1 + up * 0.19],
         [x, 0.6 + off, 0.1 + up * 0.19],
         r,
-        tint(BARK, 0.8 + 0.5 * dice(k, up + 7)),
-        tint(CUT, 0.75 + 0.4 * dice(k + 3, up)),
+        tint(BARK, 0.8 + 0.5 * chanceAbs(k, up + 7)),
+        tint(CUT, 0.75 + 0.4 * chanceAbs(k + 3, up)),
         6,
       );
     }
@@ -171,7 +171,7 @@ const barrels = (h: Shape): void => {
     [-0.45, 0.3, 0],
     [-0.42, -0.1, 0.84],
   ]) {
-    tube(h, [x, y, z], [x, y, z + 0.82], 0.29, tint(HEWN, 0.8 + 0.4 * dice(x, y)), tint(HEWN, 1.1), 10);
+    tube(h, [x, y, z], [x, y, z + 0.82], 0.29, tint(HEWN, 0.8 + 0.4 * chanceAbs(x, y)), tint(HEWN, 1.1), 10);
     for (const up of [0.2, 0.6]) tube(h, [x, y, z + up], [x, y, z + up + 0.05], 0.302, SOOT, SOOT, 10);
   }
   box(h, [0.3, -0.5, 0], [1, 0.4, 0.62], CUT);
@@ -183,17 +183,17 @@ const coal = (h: Shape): void => {
       const u = i / n - 0.5,
         v = j / n - 0.5,
         r = Math.min(1, Math.hypot(u, v) * 2),
-        rim = 1 - 0.12 * dice(Math.round(Math.atan2(v, u) * 3), 4);
+        rim = 1 - 0.12 * chanceAbs(Math.round(Math.atan2(v, u) * 3), 4);
       return [
         u,
         v,
-        Math.max(-0.06, (1 - r / rim) * (0.96 + 0.05 * (dice(i, j) - 0.5)) + 0.035 * (dice(i + 5, j) - 0.5)),
+        Math.max(-0.06, (1 - r / rim) * (0.96 + 0.05 * (chanceAbs(i, j) - 0.5)) + 0.035 * (chanceAbs(i + 5, j) - 0.5)),
       ];
     };
   for (let i = 0; i < n; i += 1)
     for (let j = 0; j < n; j += 1) {
       const face = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-      if (face.some(([, , z]) => z > 0)) quad(h, face, tint([0.036, 0.035, 0.037], 0.6 + 1.1 * dice(i, j + 11)));
+      if (face.some(([, , z]) => z > 0)) quad(h, face, tint([0.036, 0.035, 0.037], 0.6 + 1.1 * chanceAbs(i, j + 11)));
     }
 };
 const barge = (h: Shape): void => {

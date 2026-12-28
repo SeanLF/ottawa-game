@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node, NodeBuilder } from "three/webgpu";
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
@@ -371,7 +372,7 @@ export const lamps = (all: readonly Kind[]): MeshBasicNodeMaterial => {
   })();
   return material;
 };
-const hashed = (n: F): F => n.mul(12.9898).sin().mul(43758.5453).fract();
+const hashed = (n: F): F => sineNode(n.mul(12.9898));
 const smoothNoise = (x: F): F => {
   const i = x.floor(),
     f = x.sub(i),

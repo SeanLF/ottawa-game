@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CLEAR, polesOf, seatsOf, standsOf, taken, toss } from "./seats.ts";
+import { CLEAR, polesOf, seatsOf, standsOf, taken } from "./seats.ts";
+import { hash } from "../core/chance.ts";
 
 const bus = { room: [2.1, -9.2] as [number, number], doors: [1.42, -4.2] };
 test("a bus has a full cabin of seats, none in a doorway or in the cab", () => {
@@ -27,7 +28,7 @@ test("a fuller bus keeps the people it had", () => {
   for (const s of on(0.3)) assert.ok(on(0.7).some((q) => q.key.join() === s.key.join()));
 });
 test("chance is even", () => {
-  const all = Array.from({ length: 4000 }, (_, k) => toss((k % 63) + 0.37, Math.floor(k / 63)));
+  const all = Array.from({ length: 4000 }, (_, k) => hash((k % 63) + 0.37, Math.floor(k / 63)));
   assert.ok(Math.abs(all.reduce((a, v) => a + v, 0) / all.length - 0.5) < 0.03);
   assert.ok(all.every((v) => v >= 0 && v < 1));
 });

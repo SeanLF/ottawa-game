@@ -1,3 +1,4 @@
+import { chance } from "../../core/chance.ts";
 import type { Slot, Colour } from "./slots.ts";
 import { PLANKS, GRAINED } from "./slots.ts";
 import { Vector2, ShapeUtils } from "three";
@@ -57,16 +58,12 @@ function axesOf(normal: Point): [across: Point, up: Point] {
 }
 const [WORN, SOUND] = [0.004, 0.04];
 const SPLIT = 0.002;
-const chance = ([x, y, z]: Point, turn: number) => {
-  const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + turn) * 43758.5453;
-  return v - Math.floor(v);
-};
 function grained(corners: Point[], flat: Point, wish: Point = longest(corners)): { along: Point; uv: Spot[] } {
   const middle = times(corners.reduce(plus), 1 / corners.length);
   const long = Math.abs(dot(unit(wish), flat)) > 0.8 ? longest(corners) : wish;
   const along = unit(sub(long, times(flat, dot(flat, long))));
   const over = cross(flat, along);
-  const [shift, lift] = [chance(middle, 2), chance(middle, 4)];
+  const [shift, lift] = [chance(middle[0], middle[1], middle[2], 2), chance(middle[0], middle[1], middle[2], 4)];
   return { along, uv: corners.map((at): Spot => [dot(at, along) + shift, lift - dot(at, over)]) };
 }
 function longest(corners: Point[]): Point {
@@ -81,15 +78,18 @@ function boarded(
 ): { along: Point; uv: Spot[] } {
   const middle = times(corners.reduce(plus), 1 / corners.length);
   const long = Math.abs(dot(unit(wish), flat)) > 0.8 ? longest(corners) : wish;
-  const along = times(unit(sub(long, times(flat, dot(flat, long)))), chance(middle, 3) < 0.5 ? 1 : -1);
+  const along = times(
+    unit(sub(long, times(flat, dot(flat, long)))),
+    chance(middle[0], middle[1], middle[2], 3) < 0.5 ? 1 : -1,
+  );
   const over = cross(flat, along);
   const down = corners.map((at) => -dot(at, over));
   const low = Math.min(...down);
-  const pick = Math.floor(chance(middle, 0) * seams.length);
+  const pick = Math.floor(chance(middle[0], middle[1], middle[2], 0) * seams.length);
   const spare = (seams[pick + 1] ?? seams[0] + tile) - seams[pick] - (Math.max(...down) - low);
   const rim = Math.min(WORN, spare / 2);
-  const beside = chance(middle, 1) < 0.4 ? rim : Math.max(rim, Math.min(SOUND, spare - WORN));
-  const shift = chance(middle, 2) * tile;
+  const beside = chance(middle[0], middle[1], middle[2], 1) < 0.4 ? rim : Math.max(rim, Math.min(SOUND, spare - WORN));
+  const shift = chance(middle[0], middle[1], middle[2], 2) * tile;
   return { along, uv: corners.map((at, k): Spot => [dot(at, along) + shift, seams[pick] + beside + down[k] - low]) };
 }
 export type Paint = Colour | readonly Colour[];

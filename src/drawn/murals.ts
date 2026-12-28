@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -48,8 +49,7 @@ const woodOf = (k: Node<"float">): Node<"vec3"> =>
             ),
         ),
     ) as unknown as Node<"vec3">;
-const hash1 = (v: Node<"float">): Node<"float"> =>
-  v.mul(127.1).add(311.7).sin().mul(43758.5453).fract() as unknown as Node<"float">;
+const hash1 = (v: Node<"float">): Node<"float"> => sineNode(v.mul(127.1).add(311.7));
 const muralSurface = (sheet: THREE.Texture): Surface =>
   new Surface("mural", () => {
     const cell = attribute<"vec4">("cell", "vec4") as Node<"vec4">,

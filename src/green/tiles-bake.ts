@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { bleed } from "./pixels";
 import { SIZE, TILES, type Tile } from "./tiles";
@@ -11,7 +12,6 @@ const FROM: Partial<Record<Tile, string>> = {
   feather: "locust-clump",
 };
 type Pen = OffscreenCanvasRenderingContext2D;
-const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const sheet = (): Pen => {
   const c = new OffscreenCanvas(SIZE, SIZE).getContext("2d", { willReadFrequently: true })!;
   c.lineCap = "round";
@@ -35,7 +35,7 @@ const green = (r: () => number, l = 1) =>
   `rgb(${(70 + 50 * r()) * l}, ${(104 + 46 * r()) * l}, ${(44 + 26 * r()) * l})`;
 const draw: Partial<Record<Tile, (c: Pen, sheets: Map<Tile, OffscreenCanvas>) => void>> = {
   cedar: (c) => {
-    const r = lots(5),
+    const r = dice(5),
       spray = new OffscreenCanvas(190, 240),
       g = spray.getContext("2d")!;
     g.lineCap = "round";
@@ -71,7 +71,7 @@ const draw: Partial<Record<Tile, (c: Pen, sheets: Map<Tile, OffscreenCanvas>) =>
     }
   },
   plume: (c) => {
-    const r = lots(23);
+    const r = dice(23);
     for (let k = 0; k < 150; k += 1) {
       const u = r() * 2 - 1,
         tall = SIZE * (0.42 + 0.3 * r()) * (1 - 0.35 * Math.abs(u));
@@ -113,7 +113,7 @@ const draw: Partial<Record<Tile, (c: Pen, sheets: Map<Tile, OffscreenCanvas>) =>
     }
   },
   reed: (c) => {
-    const r = lots(31);
+    const r = dice(31);
     for (let k = 0; k < 64; k += 1) {
       const u = r() * 2 - 1,
         x = 256 + u * 165;
@@ -147,10 +147,10 @@ const draw: Partial<Record<Tile, (c: Pen, sheets: Map<Tile, OffscreenCanvas>) =>
   },
   heads: (c, sheets) => {
     c.drawImage(sheets.get("broad")!, 0, 0);
-    puffs(c, lots(47), 17, 40, 1);
+    puffs(c, dice(47), 17, 40, 1);
   },
   dry: (c) => {
-    const r = lots(53);
+    const r = dice(53);
     for (let k = 0; k < 12; k += 1) {
       const x = 256 + (r() - 0.5) * 330,
         y = 70 + r() * 250,
@@ -187,7 +187,7 @@ const puffs = (c: Pen, r: () => number, many: number, size: number, light: numbe
   }
 };
 const wall = (c: Pen, from: OffscreenCanvas, scale: number, many: number, seed: number, upright: boolean) => {
-  const r = lots(seed),
+  const r = dice(seed),
     s = SIZE * scale;
   c.fillStyle = "rgb(28, 40, 18)";
   c.fillRect(0, 0, SIZE, SIZE);

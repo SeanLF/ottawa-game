@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { grain, dice } from "../../core/chance.ts";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { floorsOf } from "../../bridge/deckfloor.ts";
 import { within } from "../../design/polygon.ts";
@@ -19,8 +20,7 @@ const [kit, address, out] = process.argv.slice(2),
   BODIES = [0.14, 0.14, 0.14, 0.15, 0.15, 0.15, 0.065, 0.065],
   ROOM = { stage: 7.4, stand: 3.1, stall: 2.5, table: 1.6 },
   STEEP = 0.45;
-const lots = (s) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647,
-  chance = lots(701),
+const chance = dice(701),
   city = cityAt(kit, address),
   decks = floorsOf((await (await fetch(`${address}/bridges`)).json()).decks.filter((d) => d.dry !== 1));
 const beside = (line, x, y) =>
@@ -48,17 +48,15 @@ const around = (size) => {
   };
 };
 const soft = (x, y) => {
-  const v = (a, b) => {
-      const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-      return q - Math.floor(q);
-    },
-    a = Math.floor(x),
+  const a = Math.floor(x),
     b = Math.floor(y),
     s = x - a,
     t = y - b,
     u = s * s * (3 - 2 * s),
     w = t * t * (3 - 2 * t);
-  return (v(a, b) * (1 - u) + v(a + 1, b) * u) * (1 - w) + (v(a, b + 1) * (1 - u) + v(a + 1, b + 1) * u) * w;
+  return (
+    (grain(a, b) * (1 - u) + grain(a + 1, b) * u) * (1 - w) + (grain(a, b + 1) * (1 - u) + grain(a + 1, b + 1) * u) * w
+  );
 };
 const stand = around(9),
   cells = new Map(),

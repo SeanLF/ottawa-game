@@ -1,3 +1,4 @@
+import { smooth } from "../core/chance.ts";
 import type { Spot } from "../houses/outline.ts";
 import fields from "./fields.json" with { type: "json" };
 
@@ -24,23 +25,6 @@ const { along, pair: PAIR, split, wide, every, half, bush, kinds } = fields,
   AXES = [C * X0 + S * Y0, C * Y0 - S * X0];
 const part = (v: number): number => v - Math.floor(v),
   crops = (["pasture", "hay", "oats", "earth"] as const).map((name): [Crop, number] => [name, kinds[name]]);
-const hash2 = (x: number, y: number): number => {
-  const a = part(x * 0.1031),
-    b = part(y * 0.1031),
-    d = a * (b + 33.33) + b * (a + 33.33) + a * (a + 33.33);
-  return part((a + b + 2 * d) * (a + d));
-};
-const noise2 = (x: number, y: number): number => {
-  const i = Math.floor(x),
-    j = Math.floor(y),
-    u = x - i,
-    v = y - j,
-    s = u * u * (3 - 2 * u),
-    t = v * v * (3 - 2 * v);
-  return (
-    (hash2(i, j) * (1 - s) + hash2(i + 1, j) * s) * (1 - t) + (hash2(i, j + 1) * (1 - s) + hash2(i + 1, j + 1) * s) * t
-  );
-};
 const rowOf = (j: number) => {
   const k = Math.floor(j / 2),
     low = PAIR * (split[0] + split[1] * part(k * SPREAD[1])),
@@ -58,8 +42,8 @@ const grown = (i: number, j: number): { crop: Crop; mown: boolean } => {
     x = (i + 0.5) * long - shift,
     y = from + deep / 2,
     thick =
-      noise2(x * SLOW[0] + 11, y * SLOW[0]) * 0.65 +
-      noise2(x * SLOW[1], y * SLOW[1] + 3) * 0.35 +
+      smooth(x * SLOW[0] + 11, y * SLOW[0]) * 0.65 +
+      smooth(x * SLOW[1], y * SLOW[1] + 3) * 0.35 +
       (dice - 0.5) * bush.loose -
       bush.cleared.much * Math.max(0, 1 - Math.hypot(x - AXES[0], y - AXES[1]) / bush.cleared.reach),
     kind = part(dice * 7.3);

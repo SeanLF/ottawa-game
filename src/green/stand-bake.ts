@@ -3,7 +3,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import type { BufferGeometry, Vector3 } from "three";
-import { hash } from "./chance.ts";
+import { hash } from "../core/chance.ts";
 import stand from "./stand.json" with { type: "json" };
 
 const still = { addEventListener: () => undefined, removeEventListener: () => undefined, style: {} };

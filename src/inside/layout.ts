@@ -1,3 +1,4 @@
+import { diceOpen } from "../core/chance.ts";
 import type { Piece, Put } from "./furnish.ts";
 import type { Plan, Point, Segment } from "./plan.ts";
 import { boxOf, paged, type Premise } from "./premises.ts";
@@ -26,10 +27,7 @@ type Way = "door" | "in" | "left" | "right";
 const TURN: Record<Way, number> = { in: 0, right: -Math.PI / 2, door: Math.PI, left: Math.PI / 2 };
 export const LEVEL = 70;
 export const sillAt = sizes.front - OUT;
-const lots = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
+const lots = diceOpen;
 const pick = <T>(all: readonly T[], k: number): T => all[((k % all.length) + all.length) % all.length];
 export const coloursOf = ({
   kind,

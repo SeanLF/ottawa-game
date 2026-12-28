@@ -1,3 +1,4 @@
+import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -157,12 +158,6 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
     self.value.set(s.x, s.y, s.z, s.w);
   }),
   eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value));
-const hashAt = (p: V2): F => {
-  const q = vec3(p.x, p.y, p.x).mul(0.1031).fract(),
-    d = q.dot(vec3(q.y, q.z, q.x).add(33.33)),
-    a = q.add(d);
-  return a.x.add(a.y).mul(a.z).fract() as unknown as F;
-};
 const noiseAt = (p: V2): F => mx_noise_float(p) as unknown as F;
 const risen = (p: V2, born: F): F => {
   const t = clamp(now.time.sub(born).sub(p.distance(eye.xy).mul(0.0025)).sub(0.6).div(1.2), 0, 1) as F;
@@ -287,7 +282,7 @@ const lowSurface = (name: string, source: THREE.Texture, card: boolean): Surface
         cs = kind.y.cos() as F,
         sn = kind.y.sin() as F,
         k = kind.z.sub(DAISY).abs().lessThan(0.5).and(season.z.greaterThan(MAY)).select(float(TULIP), kind.z) as F,
-        tone = hashAt(tree.xy),
+        tone = hashNode(tree.xy),
         hue = noiseAt(tree.xy.mul(0.13).add(5)),
         far = vec3(tree.x, tree.y, tree.z.add(0.3)).distance(eye) as F,
         have = dreamAt(tree.xy)

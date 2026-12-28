@@ -1,4 +1,4 @@
-import { toss } from "./clothes.ts";
+import { chance } from "../core/chance.ts";
 export interface Sight {
   far: number;
   turn: number;
@@ -20,9 +20,9 @@ export const gaze = (
   called: Sight | null = null,
 ): number => {
   if (called) return within(called.turn);
-  if (you && you.far < NOTICE && Math.abs(you.turn) < 1.5 && toss(seed, 1) < 0.4) return within(you.turn);
-  const beat = seed + 31 * Math.floor(t / BEAT + toss(seed, 5));
-  if (mate && toss(beat, 2) < 0.45) return within(mate.turn, 0.95);
-  return toss(beat, 3) < 0.2 ? (toss(beat, 4) - 0.5) * 1.6 : 0;
+  if (you && you.far < NOTICE && Math.abs(you.turn) < 1.5 && chance(seed, 1) < 0.4) return within(you.turn);
+  const beat = seed + 31 * Math.floor(t / BEAT + chance(seed, 5));
+  if (mate && chance(beat, 2) < 0.45) return within(mate.turn, 0.95);
+  return chance(beat, 3) < 0.2 ? (chance(beat, 4) - 0.5) * 1.6 : 0;
 };
 export const packedLook = (pieces: number, look: number): number => pieces + 0.5 + (0.45 * within(look)) / MOST;
