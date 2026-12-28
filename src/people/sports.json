@@ -1,0 +1,21 @@
+{
+  "hockeyStick": { "long": 1.5, "blade": 0.34, "colours": ["#c8975a", "#1b1d22"] },
+  "lacrosseStick": { "long": 1.55, "head": 0.34, "wide": 0.2, "colours": ["#c8a233", "#b3161d", "#e9e6dc"] },
+  "curlingStone": { "r": 0.145, "high": 0.12, "colours": ["#6f7276", "#c4161c"] },
+  "basketball": { "r": 0.12, "colours": ["#d2661f", "#24160e"] },
+  "football": { "r": 0.085, "long": 0.29, "colours": ["#7a3a1c", "#f2efe6"] },
+  "soccerBall": { "r": 0.11, "colours": ["#eeeeea", "#17181a"] },
+  "baseball": { "r": 0.055, "colours": ["#f1ede2", "#b3161d"] },
+  "trumpet": { "long": 0.55, "bell": 0.09, "colours": ["#d9dde0"] },
+  "trophy": { "high": 0.16, "r": 0.045, "colours": ["#d6dade"] },
+  "handlebar": { "wide": 0.5, "r": 0.018, "colours": ["#c9a23c", "#17181a"] },
+  "lamp": { "r": 0.13, "deep": 0.09, "colours": ["#d8dde0", "#f2c81e", "#1f62c9"] },
+  "canoePaddle": { "long": 1.4, "colours": ["#f4c21a", "#1b1d22"] },
+  "horse": { "high": 0.3, "colours": ["#f2f0ea"] },
+  "maple": { "high": 0.36, "thick": 0.03, "colours": ["#c4161c"] },
+  "letters": { "high": 0.18, "wide": 0.14, "stroke": 0.036, "gap": 0.03, "thick": 0.035, "colours": ["#c4161c"] },
+  "rod": { "r": 0.02, "colours": ["#c9a23c"] },
+  "studs": { "r": 0.022, "apart": 0.12, "colours": ["#dfe3e6"] },
+  "tape": { "wide": 0.1, "apart": 0.13, "colours": ["#c4161c", "#f2f0ea"] },
+  "block": { "colours": ["#2a2d31"] }
+}

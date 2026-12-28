@@ -47,6 +47,7 @@ const RIDES: Record<string, [says: string, tall: number]> = {
     truck: "Truck",
     van: "Van",
     taxi: "Taxi",
+    decorated: "Decorated car",
     schoolbus: "School bus",
     cart: "Cart",
     "cart-snow": "Sleigh",

@@ -4,6 +4,7 @@ import { see } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me, uni } from "../core/core";
 import { answers } from "../emotes/answers";
+import { admired } from "./admired.ts";
 import { watching } from "../parade/watching.ts";
 import { watchers } from "../tricks/watchers.ts";
 import { remarks } from "../you/notices.ts";
@@ -77,6 +78,7 @@ export const witness = {
   step: (): void => {
     const t = uni.uT.value,
       crowd = site?.crowd();
+    admired.ready(crowd ?? null);
     held =
       input.layers.includes("armed") &&
       world.get().game === "none" &&
@@ -112,7 +114,7 @@ export const witness = {
       const officer = site?.serves(p) ?? false;
       return (
         answers.of(p, { child, spared, officer }) ??
-        (officer ? null : (watchers.of(p) ?? watching.of(p))) ??
+        (officer ? null : (watchers.of(p) ?? watching.of(p) ?? admired.of(p))) ??
         remarks.of(p, { child, spared, officer })
       );
     }

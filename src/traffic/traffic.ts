@@ -81,6 +81,9 @@ import type { Box } from "../transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { buses as school, cabs, day, much } from "../day";
 import { dressed } from "../taking/livery.ts";
+import { admitted, slowest } from "./decorated.ts";
+import { decoratedGlow } from "./decorated-glow.ts";
+import { admired } from "../street/admired.ts";
 import { bendy, jointInk, rearOf } from "../transit/joint";
 import { busModels } from "../transit/take";
 import { type Leg, lampsOf, leads, nearest, rescue } from "../street/rescue.ts";
@@ -472,9 +475,17 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const [net, riders, ...lists] = await Promise.all([
       drives(),
       crowd(scene),
-      ...["index", "school-1", "police-1", "rescue-1", WORKS_LIST, "bikes-2", "helmets", "motorcycle-1"].map((name) =>
-        json<Vehicle[]>(`/models/rides/${name}.json?3`),
-      ),
+      ...[
+        "index",
+        "school-1",
+        "police-1",
+        "rescue-1",
+        "decorated-1",
+        WORKS_LIST,
+        "bikes-2",
+        "helmets",
+        "motorcycle-1",
+      ].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`)),
     ]),
     list = [...lists.flat(), ...busModels];
   const chance = lots(Math.floor(Math.random() * 1e9) + 3),
@@ -518,6 +529,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     warns = signals(scene),
     noise = horns(),
     flashes = beacons(scene),
+    glows = decoratedGlow(scene),
     throws = plume(scene, 24);
   let feast = false,
     bumped = -99,
@@ -1220,7 +1232,19 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           requested ??
           chosen(
             (fleet === "cars"
-              ? { ...rule.kinds, ...onDuty(), ...service, schoolbus: school(), taxi: rules.cars.kinds.taxi * cabs() }
+              ? {
+                  ...rule.kinds,
+                  ...onDuty(),
+                  ...service,
+                  schoolbus: school(),
+                  taxi: rules.cars.kinds.taxi * cabs(),
+                  decorated: admitted(rules.cars.duty.decorated.share, {
+                    x: me.x,
+                    y: me.y,
+                    style: settings.get().style,
+                    out: rides.filter((r) => r.model === "decorated").length,
+                  }),
+                }
               : bike && old
                 ? rules.bikes.old.kinds
                 : rule.kinds) as Record<string, number>,
@@ -2074,6 +2098,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       }
     }
     flashes.begin();
+    glows.begin();
     throws.begin();
     riders.begin();
     let beams = 0;
@@ -2281,6 +2306,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
               (wild ? (mid.pace > (rule.turn ?? 0) + 0.5 ? wild.pace : 1.2) : 1),
             bike ? r.calm : workPace,
             wild?.top ?? Infinity,
+            slowest(r.model),
             r.over ? (!r.halt && Math.abs(r.off - r.over) > EDGES ? NOSES : 6) : Infinity,
           ),
         ),
@@ -2463,6 +2489,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           throws.put(place, jet, jet.fume ? 0.5 + 0.5 * load : r.gear.flow, r.z, r.dx * r.v, r.dy * r.v);
       }
       if (lamps && far < 260 && !r.sunk) flashes.put(place, lamps);
+      if (r.model === "decorated" && far < 260 && !r.sunk) {
+        glows.put(place);
+        admired.seen(r.x, r.y);
+      }
       const workLamps =
         !r.left && far < works.flash.reach ? workLights(r.model, clock, r.collection?.until !== undefined) : undefined;
       if (workLamps) flashes.put(place, workLamps, false);

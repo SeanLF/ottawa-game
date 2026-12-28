@@ -68,6 +68,7 @@
     "src/people/packs.ts",
     "src/people/patrol.ts",
     "src/people/rescue.ts",
+    "src/people/decorated.ts",
     "src/people/seated.ts",
     "src/people/seats.ts",
     "src/people/sits.ts",

@@ -3,6 +3,7 @@ import type { Node } from "three/webgpu";
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
 import raw from "./guards.json" with { type: "json" };
+import leaf from "../draw/leaf.json" with { type: "json" };
 
 type Id = keyof typeof raw.cars;
 type Point = readonly [z: number, h: number];
@@ -22,22 +23,7 @@ const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1),
   uCoats: { value: THREE.Texture } = { value: blank };
 blank.needsUpdate = true;
 let drawn = false;
-export const LEAF: readonly Point[] = [
-  [0, 2],
-  [2, 5],
-  [4, 5],
-  [2.37, 9.9],
-  [5.79, 6],
-  [6.79, 7.73],
-  [10.39, 7.96],
-  [8.79, 11.19],
-  [9.79, 13],
-  [4, 16],
-  [5, 18],
-  [1, 17.25],
-  [1, 21],
-  [0, 21],
-];
+export const LEAF = leaf as unknown as readonly Point[];
 const pen = (c: CanvasRenderingContext2D, x: (z: number) => number, y: (h: number) => number, dots: number) => {
   const shape = (colour: string, points: readonly Point[]): void => {
     c.fillStyle = colour;
