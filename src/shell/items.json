@@ -149,6 +149,11 @@
       "name": "Shaders",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Textures",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
