@@ -31,7 +31,7 @@ export const againstBoxes = (me: Point, m: Pick<Motion, "face">, { boxes, hull, 
       met = box;
       if (deep > (touch?.deep ?? 0)) touch = { at: { x: nx - n.x * wide, y: ny - n.y * wide }, n, deep };
       me.x += (cx - nx) * mine;
-      me.y += cy - ny;
+      me.y += (cy - ny) * mine;
     }
   return { met, touch };
 };
