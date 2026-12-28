@@ -60,6 +60,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       .then(
         (object) => {
           loading.delete(place.id);
+          if (place.source === "furniture") object.rotation.y -= Math.PI / 2;
           grounded(object, place.x, -place.y);
           scene.add(object);
           const plaque = plaques.get(place.id);
