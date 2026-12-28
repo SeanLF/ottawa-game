@@ -572,7 +572,11 @@ const painted = late(
 );
 const ripples = onWater(scene);
 const openWater = (x: number, y: number): number | null =>
-  openWaterAt(uni.uSeason.value.x, land.wet(x, y), levelAt(floor, x, y));
+  openWaterAt(
+    uni.uSeason.value.x,
+    () => land.wet(x, y),
+    () => levelAt(floor, x, y),
+  );
 const canal = late(
   "canal",
   started().then(() =>

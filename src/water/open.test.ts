@@ -41,10 +41,30 @@ test("nothing fences the water: above knee height the edge stays open for nine t
     }
 });
 
+const spot = (value: number | null) => () => value;
 test("water is open to the boat only in the cold half of the year and when it is not burrowed under", () => {
-  assert.equal(openWater(0, 12, 11.5), 12);
-  assert.equal(openWater(0, 12, null), 12);
-  assert.equal(openWater(0, 12, 13), null);
-  assert.equal(openWater(0, null, 11), null);
-  assert.equal(openWater(0.5, 12, 11.5), null);
+  assert.equal(openWater(0, spot(12), spot(11.5)), 12);
+  assert.equal(openWater(0, spot(12), spot(null)), 12);
+  assert.equal(openWater(0, spot(12), spot(13)), null);
+  assert.equal(openWater(0, spot(12), spot(Number.NaN)), null);
+  assert.equal(openWater(0, spot(null), spot(11)), null);
+  assert.equal(openWater(0.5, spot(12), spot(11.5)), null);
+});
+test("a warm season or a dry spot never looks at the water or the floor", () => {
+  let wet = 0,
+    floor = 0;
+  const at = (value: number | null) => () => {
+      wet += 1;
+      return value;
+    },
+    level = (value: number) => () => {
+      floor += 1;
+      return value;
+    };
+  assert.equal(openWater(0.5, at(12), level(11.5)), null);
+  assert.deepEqual([wet, floor], [0, 0]);
+  assert.equal(openWater(0, at(null), level(11)), null);
+  assert.deepEqual([wet, floor], [1, 0]);
+  assert.equal(openWater(0, at(12), level(13)), null);
+  assert.deepEqual([wet, floor], [2, 1]);
 });
