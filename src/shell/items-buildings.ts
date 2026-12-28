@@ -83,11 +83,22 @@ const gasStation = async (): Promise<THREE.Group> => {
 
 export const levelOf = (row: Pick<BuildingRow, "levels">): Level => (row.levels.includes("close") ? "close" : "near");
 
+export const standsOn = (lowest: number): number => (lowest > 1 ? lowest : 0);
+export const sizeOf = ({
+  r,
+  height,
+  box,
+}: Pick<BuildingRow, "r" | "height" | "box">): { radius: number; height: number } =>
+  box
+    ? { radius: Math.max(box[0], box[1]) / 2, height: Math.max(1, box[2] + box[5] - standsOn(box[5])) }
+    : { radius: r, height };
+
 const centered = (object: THREE.Object3D, box?: BuildingRow["box"]): THREE.Group => {
   const group = new THREE.Group();
   if (box) {
     object.position.x -= box[3];
     object.position.z -= box[4];
+    group.userData.foot = standsOn(box[5]);
   }
   group.add(object);
   return group;
@@ -112,9 +123,7 @@ export const buildingSource: Source = {
         kind: row.kind,
         group: "Buildings",
         source: "building",
-        radius: row.r,
-        height: row.height,
-        ...(row.box && { box: [row.box[0], row.box[1]] as [number, number] }),
+        ...sizeOf(row),
       }),
     ),
   make: async (id) => {

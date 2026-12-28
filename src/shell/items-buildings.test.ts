@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDressed, dress } from "../buildings/landmark-model.ts";
-import { buildingRows, buildingSource, levelOf, looseGas } from "./items-buildings.ts";
+import { buildingRows, buildingSource, levelOf, looseGas, sizeOf, standsOn } from "./items-buildings.ts";
 
 test("every building has one id, a real width and one of the five starting exhibits", async () => {
   const rows = buildingRows,
@@ -36,4 +36,11 @@ test("every building asks for close when the mark has it, and every part is dres
     buildingRows.some((row) => row.levels.includes("close")),
     "no building asks for close",
   );
+});
+
+test("a building stands on its street level, with the foundation under the ground", () => {
+  assert.equal(standsOn(-4), 0);
+  assert.equal(standsOn(67), 67);
+  assert.deepEqual(sizeOf({ r: 24, height: 12, box: [42, 40, 18.5, 0, 0, -4] }), { radius: 21, height: 14.5 });
+  for (const row of buildingRows) assert.ok(sizeOf(row).height > 0.3, row.name);
 });

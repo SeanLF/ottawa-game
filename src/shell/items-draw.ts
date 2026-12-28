@@ -31,8 +31,9 @@ export const facing = <T extends THREE.Object3D>(object: T, front?: number): T =
 
 export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: number, floor = field.height): T => {
   object.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(object),
-    lift = Number.isFinite(box.min.y) ? floor - box.min.y : floor;
+  const own = object.userData.foot as number | undefined,
+    low = own ?? new THREE.Box3().setFromObject(object).min.y,
+    lift = Number.isFinite(low) ? floor - low : floor;
   object.position.set(x, lift, z);
   return object;
 };
