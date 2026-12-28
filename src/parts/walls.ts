@@ -1,4 +1,35 @@
 // @ts-nocheck
+import type { pen } from "./classic.ts";
+
+type Point = number[];
+type Skin = [number, string, number[], number?];
+interface Hole {
+  u0: number;
+  u1: number;
+  z0: number;
+  z1: number;
+  rise?: number;
+  look?: string | number;
+  tone?: number[];
+  grid?: number[];
+  bar?: number;
+  deep?: number;
+  sash?: number[];
+}
+interface Wall {
+  a: Point;
+  b: Point;
+  long: number;
+  way: Point;
+  n: Point;
+}
+interface Opening {
+  from?: number;
+  to: number;
+  skins: Skin[];
+  holes?: Hole[];
+  deep?: number;
+}
 const place = (w) => (u, e, z) => [w.a[0] + w.way[0] * u + w.n[0] * e, w.a[1] + w.way[1] * u + w.n[1] * e, z];
 export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {
   const mid = (u0 + u1) / 2,
@@ -8,7 +39,12 @@ export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {
     return [mid + Math.cos(t) * half, z1 - rise + Math.sin(t) * (rise + (rise ? grow : 0))];
   });
 };
-export const pierced = (d, w, { from = -4, to, skins, holes = [], deep = 0.28 }, detail) => {
+export const pierced = (
+  d: ReturnType<typeof pen>,
+  w: Wall,
+  { from = -4, to, skins, holes = [], deep = 0.28 }: Opening,
+  detail: boolean,
+) => {
   const at = place(w),
     skin = (z) => skins.find(([top]) => z < top) ?? skins[skins.length - 1],
     cut = detail ? holes : [];

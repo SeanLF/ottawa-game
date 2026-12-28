@@ -1,6 +1,10 @@
-// @ts-nocheck
 import { frameOf, pen, sidesOf } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 import { pierced } from "./walls.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Skin = [number, string, number[], number?];
+type Side = ReturnType<typeof sidesOf>[number];
 
 const OCHRE = [0.47, 0.315, 0.16],
   PLUM = [0.125, 0.047, 0.042],
@@ -22,23 +26,30 @@ const RING = [
   [-29.5, 2],
   [-6, -1.5],
 ];
-const MAIN = [
+const MAIN: Skin[] = [
     [0.95, "masonry:3", BASE],
     [4.35, "plaster", PLUM],
     [4.95, "plaster", FRIEZE, 0.08],
     [TOP, "plaster", OCHRE],
   ],
-  CORNER = [
+  CORNER: Skin[] = [
     [0.95, "masonry:3", BASE],
     [TOP, "plaster", OCHRE],
   ];
-const pane = (mid, wide, z0, z1, grid) => ({ u0: mid - wide / 2, u1: mid + wide / 2, z0, z1, grid, tone: SASH });
-const above = (mid) =>
+const pane = (mid: number, wide: number, z0: number, z1: number, grid: number[]) => ({
+  u0: mid - wide / 2,
+  u1: mid + wide / 2,
+  z0,
+  z1,
+  grid,
+  tone: SASH,
+});
+const above = (mid: number) =>
   [
     [5.75, 7.4],
     [8.35, 9.9],
   ].map(([z0, z1]) => pane(mid, 2.1, z0, z1, [2, 1]));
-const front = (long, back) =>
+const front = (long: number, back: boolean) =>
   Array.from({ length: 3 }, (_, k) => {
     const each = long / 3,
       mid = (k + 0.5) * each,
@@ -50,12 +61,14 @@ const front = (long, back) =>
       ...[-2.2, 2.2].flatMap((e) => above(mid + e)),
     ];
   }).flat();
-const rows = (long, bays) => Array.from({ length: bays }, (_, k) => above(((k + 0.5) * long) / bays)).flat();
-export const stewart = (s, x, y, detail) => {
+const rows = (long: number, bays: number) =>
+  Array.from({ length: bays }, (_, k) => above(((k + 0.5) * long) / bays)).flat();
+export const stewart = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, frameOf(-59.5, [725.5, 542.4])),
     sides = sidesOf(RING),
-    wall = (k, skins, holes) => pierced(d, sides[k], { to: TOP, skins, holes, deep: 0.2 }, detail),
-    box = (u0, u1, v0, v1, z0, z1, tone) => {
+    wall = (k: number, skins: Skin[], holes: ReturnType<typeof pane>[] = []) =>
+      pierced(d, sides[k], { to: TOP, skins, holes, deep: 0.2 }, detail),
+    box = (u0: number, u1: number, v0: number, v1: number, z0: number, z1: number, tone: number[]) => {
       const r = [
         [u1, v0],
         [u1, v1],
@@ -76,11 +89,12 @@ export const stewart = (s, x, y, detail) => {
   wall(8, CORNER, rows(sides[8].long, 2));
   wall(9, MAIN, front(sides[9].long, true));
   wall(10, CORNER, [pane(3.2, 3.4, 1.3, 4.1, [2, 1]), ...above(3.2)]);
+  const fronts: [Side, boolean][] = [
+    [sides[2], false],
+    [sides[9], true],
+  ];
   if (detail)
-    for (const [w, back] of [
-      [sides[2], false],
-      [sides[9], true],
-    ])
+    for (const [w, back] of fronts)
       for (const { u0, u1, z0, z1, grid } of front(w.long, back))
         if (grid[1] === 4) {
           d.block(w, u0 - 0.18, u0, z0, z1 + 0.18, 0, 0.07, "plaster", OCHRE);

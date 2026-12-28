@@ -1,9 +1,20 @@
 // @ts-nocheck
 import { frameOf, pen } from "./classic.ts";
-import { unit } from "./sheet.ts";
+import { type sheet, unit } from "./sheet.ts";
+
+type Point = number[];
+interface SkinOptions {
+  turn?: number;
+  seed?: number;
+  peak?: number;
+  rough?: number;
+  sunk?: number;
+  lean?: number[];
+}
+type Sheet = ReturnType<typeof sheet>;
 
 const FLAT = frameOf(0, [0, 0]);
-export const penOf = (s) => pen(s, FLAT);
+export const penOf = (s: Sheet) => pen(s, FLAT);
 export const sideways = (line) =>
   line.map((p, k) => {
     const [a, b] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]],
@@ -85,9 +96,9 @@ const noise = (seed) => (a, b) => {
   return v - Math.floor(v);
 };
 export const skin = (
-  [x, y, z],
-  [long, deep, high],
-  { turn = 0, seed = 1, peak = 1, rough = 0.16, sunk = 0.12, lean = [0, 0] } = {},
+  [x, y, z]: Point,
+  [long, deep, high]: Point,
+  { turn = 0, seed = 1, peak = 1, rough = 0.16, sunk = 0.12, lean = [0, 0] }: SkinOptions = {},
 ) => {
   const r = noise(seed),
     t0 = (turn * Math.PI) / 180,
@@ -97,7 +108,7 @@ export const skin = (
       ((r(k, 3) - 0.5) * 2) / (1 + k * 0.5),
       1 + r(k, 4) * 5,
     ]);
-  const at = (u, v) => {
+  const at = (u: number, v: number) => {
     const a = u * Math.PI * 2,
       low = Math.min(1, Math.max(0, v)),
       w = Math.sin(Math.acos(Math.min(1, Math.max(-0.35, low ** peak * 1.35 - 0.35)))),
@@ -114,7 +125,7 @@ export const skin = (
       z - sunk + (high + sunk) * low * (1 + rough * 0.5 * Math.cos(a * 2 + waves[0][1]) * low * (1 - low) * 2),
     ];
   };
-  const out = (u, v) => {
+  const out = (u: number, v: number) => {
     const p = at(u, v),
       b = at(u + 0.01, v),
       c = at(u, Math.min(1, v + 0.01)),
@@ -124,7 +135,14 @@ export const skin = (
   };
   return { at, out };
 };
-export const boulder = (s, place, size, tone, detail, { look = "plaster", ...how } = {}) => {
+export const boulder = (
+  s: Sheet,
+  place: Point,
+  size: Point,
+  tone: number[],
+  detail: boolean,
+  { look = "plaster", ...how }: SkinOptions & { look?: string } = {},
+) => {
   const { at } = skin(place, size, how),
     d = penOf(s),
     [n, m] = detail ? [18, 9] : [7, 3],

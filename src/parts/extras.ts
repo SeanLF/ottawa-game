@@ -1,5 +1,22 @@
 // @ts-nocheck
 import { covers, edges, topAt } from "./shape.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+interface LetterOptions {
+  at: Point;
+  face: number;
+  from: number;
+  tone?: number[];
+  out?: number;
+  look?: string;
+  upright?: boolean;
+}
+interface Lettering {
+  points: Point[];
+  faces: number[][];
+  sides: number[][];
+}
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   minus = (a, b) => a.map((v, k) => v - b[k]),
@@ -583,10 +600,10 @@ export const slope = (s, points, { look, tone }) => {
   );
 };
 export const letters = (
-  s,
-  { at: [x, y], face: way, from, tone, out = 0.12, look = "steel", upright = false },
-  { points: flat, faces, sides },
-  detail,
+  s: ReturnType<typeof sheet>,
+  { at: [x, y], face: way, from, tone, out = 0.12, look = "steel", upright = false }: LetterOptions,
+  { points: flat, faces, sides }: Lettering,
+  detail: boolean,
 ) => {
   const t = (way * Math.PI) / 180,
     points = upright ? flat.map(([u, v]) => [-v, u]) : flat,

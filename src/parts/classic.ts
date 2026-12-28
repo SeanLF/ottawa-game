@@ -1,21 +1,40 @@
 // @ts-nocheck
 import { ShapeUtils, Vector2 } from "three";
 import { lathe } from "./old.ts";
-import { cross, unit } from "./sheet.ts";
+import { cross, type sheet, unit } from "./sheet.ts";
 
-const minus = (a, b) => a.map((v, k) => v - b[k]),
-  dot = (a, b) => a.reduce((s, v, k) => s + v * b[k], 0);
-export const frameOf = (degrees, [x0, y0]) => {
+type Point = number[];
+interface Side {
+  a: Point;
+  b: Point;
+  long: number;
+  way: number[];
+  n: number[];
+}
+interface Frame {
+  degrees: number;
+  place: (p: Point) => Point;
+  way: (p: Point) => Point;
+}
+interface BlockOptions {
+  sides?: boolean;
+  top?: boolean;
+  under?: boolean;
+}
+type Sheet = ReturnType<typeof sheet>;
+const minus = (a: Point, b: Point) => a.map((v, k) => v - b[k]),
+  dot = (a: Point, b: Point) => a.reduce((s, v, k) => s + v * b[k], 0);
+export const frameOf = (degrees: number, [x0, y0]: Point): Frame => {
   const t = (degrees * Math.PI) / 180,
     c = Math.cos(t),
     k = Math.sin(t);
   return {
     degrees,
-    place: ([u, v, z = 0]) => [x0 + u * c - v * k, y0 + u * k + v * c, z],
-    way: ([u, v, z = 0]) => [u * c - v * k, u * k + v * c, z],
+    place: ([u, v, z = 0]: Point) => [x0 + u * c - v * k, y0 + u * k + v * c, z],
+    way: ([u, v, z = 0]: Point) => [u * c - v * k, u * k + v * c, z],
   };
 };
-export const grown = (ring, d) =>
+export const grown = (ring: Point[], d: number): Point[] =>
   ring.map((p, k) => {
     const [a, b] = [ring.at(k - 1), ring[(k + 1) % ring.length]],
       n = [
@@ -28,7 +47,7 @@ export const grown = (ring, d) =>
       f = d / Math.max(0.3, 1 + n[0][0] * n[1][0] + n[0][1] * n[1][1]);
     return [p[0] + (n[0][0] + n[1][0]) * f, p[1] + (n[0][1] + n[1][1]) * f];
   });
-export const sidesOf = (ring) =>
+export const sidesOf = (ring: Point[]): Side[] =>
   ring.map((a, k) => {
     const b = ring[(k + 1) % ring.length],
       long = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -40,16 +59,26 @@ export const sidesOf = (ring) =>
       n: [(b[1] - a[1]) / long, (a[0] - b[0]) / long],
     };
   });
-export const pen = (s, frame) => {
-  const face = (points, n, look, tone, flat = undefined) => {
+export const pen = (s: Sheet, frame: Frame) => {
+  const face = (points: Point[], n: Point, look: string | number, tone?: number[], flat?: Point[]) => {
     const p = points.map(frame.place),
       up = frame.way(n),
       turned = dot(cross(minus(p[1], p[0]), minus(p[2], p[0])), up) < 0,
       wall = flat ?? points.map(() => [0, 0, 1e6, 0]);
     s.put("solid", turned ? p.reverse() : p, unit(up), turned ? [...wall].reverse() : wall, look, tone);
   };
-  const plate = ({ a, way, n, long }, u0, u1, z0, z1, d, look, tone, pane = false) => {
-    const at = (u, z) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z],
+  const plate = (
+    { a, way, n, long }: Side,
+    u0: number,
+    u1: number,
+    z0: number,
+    z1: number,
+    d: number,
+    look: string | number,
+    tone?: number[],
+    pane = false,
+  ) => {
+    const at = (u: number, z: number) => [a[0] + way[0] * u + n[0] * d, a[1] + way[1] * u + n[1] * d, z],
       w = u1 - u0,
       h = z1 - z0;
     face(
@@ -72,8 +101,23 @@ export const pen = (s, frame) => {
           ],
     );
   };
-  const block = (w, u0, u1, z0, z1, d0, d1, look, tone, { sides = true, top = false, under = false } = {}) => {
-    const at = (u, d, z) => [w.a[0] + w.way[0] * u + w.n[0] * d, w.a[1] + w.way[1] * u + w.n[1] * d, z],
+  const block = (
+    w: Side,
+    u0: number,
+    u1: number,
+    z0: number,
+    z1: number,
+    d0: number,
+    d1: number,
+    look: string | number,
+    tone?: number[],
+    { sides = true, top = false, under = false }: BlockOptions = {},
+  ) => {
+    const at = (u: number, d: number, z: number) => [
+        w.a[0] + w.way[0] * u + w.n[0] * d,
+        w.a[1] + w.way[1] * u + w.n[1] * d,
+        z,
+      ],
       deep = d1 - d0;
     plate(w, u0, u1, z0, z1, d1, look, tone);
     if (sides)
@@ -99,7 +143,15 @@ export const pen = (s, frame) => {
           [u0, deep, deep, 1],
         ]);
   };
-  const belt = (ring, z0, z1, out, look, tone, on = () => true) => {
+  const belt = (
+    ring: Point[],
+    z0: number,
+    z1: number,
+    out: number,
+    look: string | number,
+    tone: number[] | undefined,
+    on: (k: number) => boolean = () => true,
+  ) => {
     const rim = grown(ring, out);
     sidesOf(rim).forEach((w, k) => {
       if (!on(k)) return;
@@ -129,7 +181,7 @@ export const pen = (s, frame) => {
           );
     });
   };
-  const lid = (ring, z, look, tone) => {
+  const lid = (ring: Point[], z: number, look: string | number, tone?: number[]) => {
     for (const t of ShapeUtils.triangulateShape(
       ring.map((p) => new Vector2(...p)),
       [],
@@ -142,7 +194,7 @@ export const pen = (s, frame) => {
         t.map((k) => [ring[k][0], ring[k][1], 0, 0]),
       );
   };
-  const turned = (p, steps, sides, look, tone, smooth = true) =>
+  const turned = (p: Point, steps: number, sides: number, look: string | number, tone?: number[], smooth = true) =>
     lathe(s, frame.place(p).slice(0, 2), steps, sides, frame.degrees, look, tone, smooth);
   return { face, plate, block, belt, lid, turned, place: frame.place, way: frame.way };
 };

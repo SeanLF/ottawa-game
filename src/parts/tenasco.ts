@@ -1,28 +1,50 @@
-// @ts-nocheck
 import { ShapeUtils, Vector2 } from "three";
 import { band, boulder, penOf } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
+import type { sheet } from "./sheet.ts";
 import shapes from "./tenasco.json" with { type: "json" };
 
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+interface Shape {
+  scale: number;
+  left?: boolean;
+  face: number;
+  foot: number[];
+  gap?: number;
+  thick?: number;
+  rock?: { size: number[]; up: number; seed: number; turn?: number };
+  plates: [number, number[][], number?, number?][];
+  pairs?: [number, number, number?, number?][];
+}
+const table = shapes as unknown as Record<string, Shape>;
 const RUST = [0.165, 0.068, 0.036],
   ROCK = [0.43, 0.42, 0.395],
   PALE = [0.5, 0.51, 0.52];
-const softer = (ring) =>
+const softer = (ring: Point[]): Point[] =>
   ring.flatMap((p, k) => {
     const q = ring[(k + 1) % ring.length];
     return [p.map((v, i) => v * 0.78 + q[i] * 0.22), p.map((v, i) => v * 0.22 + q[i] * 0.78)];
   });
-const plate = (s, to, ring, aside, thick, tone, turned = 0) => {
+const plate = (
+  s: Sheet,
+  to: (p: Point) => Point,
+  ring: Point[],
+  aside: number,
+  thick: number,
+  tone: number[],
+  turned = 0,
+) => {
   const d = penOf(s),
     c = Math.cos(turned),
     k = Math.sin(turned),
-    at = ([u, v], e) => to([u * c, aside + e + u * k, v]),
+    at = ([u, v]: Point, e: number) => to([u * c, aside + e + u * k, v]),
     tris = ShapeUtils.triangulateShape(
       ring.map(([u, v]) => new Vector2(u, v)),
       [],
     ),
     origin = to([0, 0, 0]),
-    way = (v) => to(v).map((q, i) => q - origin[i]),
+    way = (v: Point) => to(v).map((q, i) => q - origin[i]),
     n = way([-k, c, 0]);
   for (const e of [-1, 1])
     for (const t of tris)
@@ -45,8 +67,9 @@ const plate = (s, to, ring, aside, thick, tone, turned = 0) => {
     );
   });
 };
-export const beast = (name) => (s, _x, _y, detail) => {
-  const { scale, foot, face, rock, plates, gap = 0.075, pairs = [[0, 0]], thick = 0.014 } = shapes[name],
+export const beast = (name: string) => (s: Sheet, _x: number, _y: number, detail: boolean) => {
+  const shape = table[name],
+    { scale, foot, face, rock, plates, gap = 0.075, pairs = [[0, 0]], thick = 0.014 } = shape,
     [px, py, pz, wx, wy] = PLACES[name],
     a = (face * Math.PI) / 180,
     high = rock ? rock.up : 0;
@@ -63,14 +86,11 @@ export const beast = (name) => (s, _x, _y, detail) => {
       const z0 = (foot[1] - Math.max(...ring.map((p) => p[1]))) * scale,
         t = a + (more * Math.PI) / 180,
         [e, q] = [Math.cos(t), Math.sin(t)],
-        to = ([u, v, z]) => {
+        to = ([u, v, z]: Point) => {
           const w = v + (z - z0) * tilt;
           return [px + (u + ahead) * e - (w + aside) * q, py + (u + ahead) * q + (w + aside) * e, pz + high + lift + z];
         };
-      const metres = ring.map(([x, y]) => [
-        (x - foot[0]) * scale * (shapes[name].left ? -1 : 1),
-        (foot[1] - y) * scale,
-      ]);
+      const metres = ring.map(([x, y]) => [(x - foot[0]) * scale * (shape.left ? -1 : 1), (foot[1] - y) * scale]);
       plate(
         s,
         to,
@@ -87,7 +107,7 @@ export const beast = (name) => (s, _x, _y, detail) => {
     shift = rock ? rock.size[0] / 2 + 0.5 : 2.1,
     m = [wx + o[0] * 2.25 + t[0] * shift, wy + o[1] * 2.25 + t[1] * shift],
     g = pz + 0.02,
-    board = (u, e, z) => [m[0] + t[0] * u + o[0] * e, m[1] + t[1] * u + o[1] * e, g + z],
+    board = (u: number, e: number, z: number) => [m[0] + t[0] * u + o[0] * e, m[1] + t[1] * u + o[1] * e, g + z],
     d = penOf(s);
   d.face(
     [board(-0.62, -0.12, 0.72), board(0.62, -0.12, 0.72), board(0.62, 0.16, 0.95), board(-0.62, 0.16, 0.95)],
