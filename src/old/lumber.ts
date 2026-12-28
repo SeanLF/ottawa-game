@@ -22,7 +22,7 @@ import { vapour } from "../parts/vapour";
 import { oldWave, past } from "../core/past";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
-import { openIce } from "../water/life";
+import { openIce } from "../contracts/surfaces.ts";
 import drift from "./drift.json";
 import { boards as wharves } from "./harbour";
 import falls from "./lumber.json";

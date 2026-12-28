@@ -5,7 +5,7 @@ import { type Motion, wrap } from "../player/move.ts";
 import { input } from "../core/controls";
 import { past } from "../core/past";
 import { boxOf, kept } from "../rinks/ice";
-import { openIce } from "../water/life";
+import { openIce } from "../contracts/surfaces.ts";
 import { world } from "../core/world";
 import { chute, type Lane } from "./chute.ts";
 import { track } from "./course.ts";

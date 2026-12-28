@@ -218,7 +218,7 @@ export const plantVisible = (season: F): F => {
   return smoothstep(from, to, season).oneMinus() as F;
 };
 
-export const logFrozen = (): F => step(lieOf("floating-log").freezeAt, now.snow) as F;
+export const logFrozen = (): F => step(lieOf("ice").freezeAt, now.snow) as F;
 
 export const bankSnow = (): F => snowCover("snow-bank", now.snow);
 export const hideSnowProp = (season: F): F => step(season, lieOf("snow-prop").appearAt) as F;
@@ -230,3 +230,5 @@ export const waterFreeze = (season: F): { colour: V3; rough: F } => {
     rough: mix(float(dryRough), float(frozenRough), season) as F,
   };
 };
+
+export const skatingFlag = (): Node<"bool"> => now.snow.greaterThan(lieOf("ice").freezeAt - 0.001);

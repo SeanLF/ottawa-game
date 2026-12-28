@@ -244,7 +244,8 @@
     "freeze": "formed",
     "swept": false,
     "wheels": "road",
-    "feet": null
+    "feet": null,
+    "freezeAt": 0.9
   },
   "frost": {
     "snow": 0,
@@ -253,7 +254,8 @@
     "freeze": "season",
     "swept": false,
     "wheels": null,
-    "feet": null
+    "feet": null,
+    "freezeAt": 0.6
   },
   "sled-hill": {
     "snow": 1,
@@ -294,16 +296,6 @@
       0.08,
       0.45
     ]
-  },
-  "floating-log": {
-    "snow": 0,
-    "source": "none",
-    "wet": "none",
-    "freeze": "season",
-    "swept": false,
-    "wheels": null,
-    "feet": null,
-    "freezeAt": 0.9
   },
   "grass-field": {
     "snow": 1,

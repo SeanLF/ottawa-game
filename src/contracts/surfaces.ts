@@ -70,3 +70,9 @@ export const wheelGripOf = (kind: Lies): z.infer<typeof wheels> | null => {
 };
 
 export const grassFieldCover = (season: number): number => season * lieOf("grass-field").snow;
+
+const rinkPhase = z.enum(["early", "late"]);
+export const rinkFrost = (phase: unknown): number =>
+  lieOf(rinkPhase.parse(phase) === "early" ? "frost" : "ice").freezeAt;
+export const iceForms = (snow: number): boolean => snow >= lieOf("frost").freezeAt;
+export const openIce = (snow: number): boolean => snow >= lieOf("ice").freezeAt;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import rinks from "../rinks/rinks.json" with { type: "json" };
+import { iceForms } from "../contracts/surfaces.ts";
 
 const NEEDS = ["snow", "ice", "dry"] as const;
 export type Need = (typeof NEEDS)[number];
@@ -8,7 +8,7 @@ const LIES = 0.35,
   DRY = 0.05,
   WORDS: Record<Need, string> = { snow: "Snow", ice: "Ice", dry: "Dry" };
 const offers = (need: Need, snow: number): boolean =>
-  ({ snow: snow >= LIES, ice: snow >= rinks.frost.early, dry: snow < DRY })[need];
+  ({ snow: snow >= LIES, ice: iceForms(snow), dry: snow < DRY })[need];
 export const waits = (all: readonly Need[] | undefined, snow: number): string | null =>
   !all || all.some((n) => offers(n, snow)) ? null : WORDS[all[0]];
 interface Row {

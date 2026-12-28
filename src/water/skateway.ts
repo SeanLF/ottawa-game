@@ -1,3 +1,4 @@
+import { openIce } from "../contracts/surfaces.ts";
 import type { Post } from "../core/room";
 import type * as THREE from "three";
 import { me } from "../core/core";
@@ -20,7 +21,6 @@ const BESIDE = 8,
   PART = 24,
   COLD = 0.35,
   OVER = 0.015,
-  STAND = 0.9,
   FLUSH = 0.05;
 let level = 0,
   on: ((x: number, y: number) => boolean) | null = null,
@@ -94,7 +94,7 @@ export const laid = async (scene: THREE.Scene) => {
         make: () => {
           const h = heap();
           onIce(h, some);
-          if (posts.length) kept.set(name, { box: boxOf(posts), posts, when: () => uSeason.value.x >= STAND });
+          if (posts.length) kept.set(name, { box: boxOf(posts), posts, when: () => openIce(uSeason.value.x) });
           return h.index.length ? built(h) : null;
         },
       });
@@ -130,7 +130,7 @@ export const laid = async (scene: THREE.Scene) => {
   return (snow: number, month: number): void => {
     const cold = snow > COLD - FLUSH,
       up1 = stand(month),
-      open1 = up1 && snow >= STAND;
+      open1 = up1 && openIce(snow);
     if (up1 !== stood || open1 !== open) {
       stood = up1;
       open = open1;

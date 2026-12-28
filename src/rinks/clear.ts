@@ -1,3 +1,4 @@
+import { rinkFrost } from "../contracts/surfaces.ts";
 import climate from "../core/months.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
 import rules from "./rinks.json" with { type: "json" };
@@ -33,7 +34,7 @@ const rings = [
   ...pitched,
   ...places.map(({ ring, kind }) => {
     const at = ring as Point[],
-      frost = rules.frost[rules.kinds[kind as keyof typeof rules.kinds].frost as keyof typeof rules.frost];
+      frost = rinkFrost(rules.kinds[kind as keyof typeof rules.kinds].frost);
     return {
       at,
       months: climate.reduce((mask, { snow }, k) => mask | (snow >= frost ? 1 << k : 0), 0),

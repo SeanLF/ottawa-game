@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { me } from "../core/core";
 import { past } from "../core/past";
 import { kept } from "../rinks/ice";
-import rinks from "../rinks/rinks.json";
+import { iceForms } from "../contracts/surfaces.ts";
 import { uSeason } from "../winter/season";
 import { world } from "../core/world";
 import { build, type Made } from "./build";
@@ -23,7 +23,7 @@ export const pitches = (scene: THREE.Scene, height: (x: number, y: number) => nu
         at: [x, y],
       },
     }: Known) => Math.hypot(x - me.x, y - me.y);
-  const shown = ({ rink }: Place) => !past() && !(rink && uSeason.value.x >= rinks.frost.early);
+  const shown = ({ rink }: Place) => !past() && !(rink && iceForms(uSeason.value.x));
   const summer = () => {
     const { month } = world.get();
     return month >= 5 && month <= 10;
