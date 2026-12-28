@@ -769,7 +769,11 @@ const walker = player({
   yields: (box, dx, dy) => {
     const street = wheels.now,
       one = street?.rides.find((r) => r === box);
-    if (!street || !one) return crashed.fresh(box) ? 0 : 1;
+    if (!street || !one) {
+      if (crashed.fresh(box)) return 0;
+      const small = frost.small().find((r) => r === box);
+      return small ? share(weightOf(walker.pose().ride), heft({ fleet: small.fleet, model: small.row.id })) : 1;
+    }
     if (crashed.fresh(one)) return 0;
     const mine = share(weightOf(walker.pose().ride), heft(one));
     if (mine < 1) street.nudge(one, dx * (1 - mine), dy * (1 - mine));

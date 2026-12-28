@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { cameraPosition } from "three/tsl";
-import { uni } from "../core/core";
+import { me, uni } from "../core/core";
 import { billboard, flock } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
+import { bursting, type Lit } from "../sky/sweeps.ts";
 
 const MOST = 48,
   LONG = 1.08,
@@ -63,7 +64,9 @@ export const signals = (scene: THREE.Scene) => {
     reds = glow("siren-red", 1, MOST),
     blues = glow("siren-blue", 1, MOST),
     glows = [lamps, beams, reds, blues],
-    all = [doors, holes];
+    all = [doors, holes],
+    burst = bursting(scene, 3),
+    lit: (Lit & { blue: boolean })[] = [];
   doors.setColorAt(0, new THREE.Color(1, 1, 1));
   const at = new THREE.Vector3(),
     own = new THREE.Matrix4(),
@@ -80,6 +83,7 @@ export const signals = (scene: THREE.Scene) => {
     begin: (): void => {
       for (const m of all) m.count = 0;
       for (const g of glows) g.begin();
+      lit.length = 0;
     },
     hazard: (
       place: THREE.Matrix4,
@@ -105,8 +109,10 @@ export const signals = (scene: THREE.Scene) => {
     siren: (place: THREE.Matrix4, at2: readonly [number, number, number][]): void => {
       at2.forEach((l, k) => {
         const t = (uni.uT.value * 1.5 + k * 0.5) % 1,
-          lamp = k % 2 ? blues : reds;
-        if (t < 0.16 || (t > 0.24 && t < 0.4)) light(lamp, at.set(...l).applyMatrix4(place));
+          blue = k % 2 === 1;
+        if (t >= 0.16 && (t <= 0.24 || t >= 0.4)) return;
+        light(blue ? blues : reds, at.set(...l).applyMatrix4(place));
+        if (k < 2) lit.push({ x: at.x, y: at.y, z: at.z, phase: 0, blue });
       });
     },
     warns: (place: THREE.Matrix4, at2: readonly (readonly [number, number, number])[]): void => {
@@ -132,6 +138,7 @@ export const signals = (scene: THREE.Scene) => {
     },
     end: (): void => {
       for (const g of glows) g.end();
+      burst(lit, me.x, -me.y);
       for (const m of all) {
         m.visible = m.count > 0;
         if (m.count) {

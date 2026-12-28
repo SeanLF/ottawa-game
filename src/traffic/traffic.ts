@@ -2482,7 +2482,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       }
       const workLamps =
         !r.left && far < works.flash.reach ? workLights(r.model, clock, r.collection?.until !== undefined) : undefined;
-      if (workLamps) flashes.put(place, workLamps, false);
+      if (workLamps) flashes.put(place, workLamps);
       if (!bike && !team && !r.sunk && far < 160) {
         if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol" && r.halt.as !== "called"))
           warns.hazard(place, r, (r.own * 0.6180339887) % 1);

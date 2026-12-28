@@ -20,3 +20,11 @@ test("two of about the same weight each give way a little, and together all of i
 test("every ride he can have has a weight of its own, so a new one is not as light as a walker", () => {
   for (const ride of Object.keys(rides)) if (ride !== "walk") assert.ok(weightOf(ride) > weightOf("walk"), ride);
 });
+
+test("a loaded plough is not pushed by a sidewalk tractor, whatever seat he took it from", () => {
+  const plough = weightOf("truck", "plough"),
+    small = heft({ fleet: "small", model: "tractor" });
+  assert.equal(share(plough, small), 0);
+  assert.equal(share(small, plough), 1);
+  assert.ok(weightOf("truck", "pickup-red") < plough / 4);
+});

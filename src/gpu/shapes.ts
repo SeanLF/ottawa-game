@@ -5,8 +5,13 @@ import {
   Fn,
   attribute,
   batch,
+  batchColor,
+  drawIndex,
   float,
+  instanceIndex,
   instancedMesh,
+  int,
+  ivec2,
   mix,
   normalLocal,
   positionGeometry,
@@ -17,6 +22,7 @@ import {
   smoothstep,
   step,
   subBuild,
+  textureLoad,
   uniform,
   vec2,
   vec3,
@@ -48,10 +54,22 @@ export const live = {
     ),
 };
 export const chance = (at: V2): F => at.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
+interface Rows {
+  _indirectTexture: THREE.DataTexture;
+  _colorsTexture: THREE.DataTexture | null;
+}
+const cellOf = (map: THREE.DataTexture, k: Node<"int">) =>
+  textureLoad(map, ivec2(k.mod(map.image.width), k.div(map.image.width)));
+const rowFirst = (mesh: THREE.BatchedMesh, builder: THREE.NodeBuilder): void => {
+  const { _indirectTexture: order, _colorsTexture: rows } = mesh as unknown as Rows,
+    one = (builder as unknown as { getDrawIndex: () => string | null }).getDrawIndex() === null;
+  if (rows) batchColor.assign(cellOf(rows, int(cellOf(order, int(one ? instanceIndex : drawIndex)).x)));
+};
 export const placed = (shape: () => Placed): V3 =>
   Fn((_: unknown, builder: THREE.NodeBuilder) => {
+    const { object } = builder as unknown as { object: THREE.Object3D };
+    if (object instanceof THREE.BatchedMesh) rowFirst(object, builder);
     const { at, up } = shape(),
-      { object } = builder as unknown as { object: THREE.Object3D },
       kept = at.toVar(),
       lean = up.toVar();
     positionLocal.assign(kept);

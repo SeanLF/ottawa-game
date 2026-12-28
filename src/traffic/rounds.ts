@@ -85,7 +85,7 @@ export const rounds = async (
     rows: Round[] = rules.rounds,
     most = rows.reduce((a, r) => a + r.most, 0) + VISITORS,
     yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true),
-    flashes = beacons(scene, 8),
+    flashes = beacons(scene, 4),
     throws = spray(scene, 24);
   const chance = lots(Math.floor(Math.random() * 1e9) + 5),
     meets = new Map<number, number[]>(),

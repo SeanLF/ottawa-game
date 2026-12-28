@@ -1,0 +1,1 @@
+{ "beam": { "reach": 30, "angle": 0.62, "soft": 1, "power": 40, "falls": 0.22, "pace": 4.2 }, "burst": { "reach": 26, "power": 55, "red": "#ff1a10", "blue": "#1a45ff" }, "amber": "#ff8a1a" }

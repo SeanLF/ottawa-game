@@ -63,7 +63,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   const panes = models.get(make.id)?.panes ?? [],
     glass = beside(panes),
     down = lowered();
-  const lamps = model === "tow-truck" ? beacons(scene) : null,
+  const lamps = model === "tow-truck" ? beacons(scene, 1) : null,
     glows = model === "decorated" ? decoratedGlow(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null,
     asked = false;
@@ -129,7 +129,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     }
     his?.(dt, armed ? place : null, armed ? panes[glass] : null, p.face);
     const flash = lamps && model && workLights(model, uni.uT.value, false);
-    if (flash) lamps.put(place, flash, false);
+    if (flash) lamps.put(place, flash);
     lamps?.end();
     if (glows) {
       glows.put(place);
