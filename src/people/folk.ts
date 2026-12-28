@@ -1,6 +1,7 @@
 import { waiters } from "./waiters.ts";
 import * as THREE from "three";
 import { carried } from "./carried.ts";
+import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -229,19 +230,6 @@ const LEAN = new THREE.Euler(-0.16, 0, 0.06),
   APART = 1.6,
   CATCHES = 1.15,
   HEEDS = 1.7,
-  STILL: Record<string, string> = {
-    walk: "stand",
-    umbrella: "umbrella-stand",
-    leash: "leash-stand",
-    cane: "cane-stand",
-    rolls: "rolls-stand",
-    shoulders: "shoulders-stand",
-    asks: "asks-stand",
-    carts: "carts-stand",
-    helps: "helps-stand",
-    leans: "leans-stand",
-    sways: "sways-stand",
-  },
   NONE: readonly Near[] = [],
   SHARED = [1, 2, 3, 5, 6, 7] as const,
   CADENCE = 2.7;
@@ -384,17 +372,9 @@ export const folk = async (
     });
     return one;
   };
-  const beat = (a: readonly number[]): number => {
-    const f = uni.uT.value * a[2] + a[3];
-    return ((f % a[1]) + a[1]) % a[1];
-  };
-  const shift = (p: Person, [first, count, fps, phase]: readonly number[]): void => {
-    const had = p.act,
-      kept = had[7] === 1;
-    p.act =
-      had[0] === first
-        ? [first, count, fps, phase, had[4] ?? 0, had[5] ?? 1, had[6] ?? 0, had[7] ?? 0]
-        : [first, count, fps, phase, kept ? had[4] : had[0], kept ? had[5] : had[1], kept ? had[6] : beat(had), 1];
+  const beat = (a: readonly number[]): number => beatAt(a, uni.uT.value);
+  const shift = (p: Person, next: readonly number[]): void => {
+    p.act = shifted(p.act, next, uni.uT.value);
   };
   const rides = (p: Person, part: Part, v: number): void => {
     const h = (part.hoofs ??= { now: "stand", was: "stand", turns: 0 }),
@@ -430,7 +410,7 @@ export const folk = async (
       row = acts[name];
     if (!row?.[3]) return;
     if (v < (p.act[0] === row[0] && p.act[2] ? ENDS : STARTS)) {
-      const rest = name === "pram" ? null : acts[STILL[name] ?? "stand"];
+      const rest = name === "pram" ? null : acts[stillOf(name)];
       if (!rest) {
         if (p.act[2]) {
           p.act[3] = beat(p.act);
@@ -454,7 +434,7 @@ export const folk = async (
     if (part) {
       part.does = {
         ...part.does,
-        act: Object.keys(STILL).find((k) => STILL[k] === part.does.act && !backwards(k)) ?? "walk",
+        act: movingOf(part.does.act),
       };
       part.shown = part.plays = doing(part.does, part.does.carry, rain).act;
     }
