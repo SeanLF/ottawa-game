@@ -135,7 +135,14 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     home: step(code.sub(1).abs(), 0.5) as unknown as F,
   };
 };
-const plan = ({ id, at, long, tone, dwelt }: Wall) => {
+const STEPS_OPEN = 63,
+  hours = ({ sort, home }: Wall): F => {
+    const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F),
+      share = lights.element(home.clamp(0, 1).toInt()) as unknown as F;
+    return open.mul(STEPS_OPEN).round().add(share.clamp(0.01, 0.99)) as unknown as F;
+  };
+const plan = (wall: Wall) => {
+  const { id, at, long, tone, dwelt } = wall;
   const row = (from: Table): V4 => from.element(id) as unknown as V4,
     [span, hole, extra, relief] = [spans, holes, extras, reliefs].map(row) as [V4, V4, V4, V4],
     high = at.w.abs(),
@@ -159,7 +166,7 @@ const plan = ({ id, at, long, tone, dwelt }: Wall) => {
     more = varying(vec4(extra.x, extra.y, glass, open)),
     raised = varying(vec4(relief.xyz, crown)),
     low = varying(vec4(first, split(SHOP.every), shop, top));
-  return { at: varying(at), size, gap, more, raised, low, tone: varying(tone) as unknown as V3 };
+  return { at: varying(at), size, gap, more, raised, low, tone: varying(vec4(tone, hours(wall))) };
 };
 const shapeOf = (x: F, y: F, half: F, head: F, top: F): F => {
   const steep = step(1.5, top).mul(0.72),
@@ -271,11 +278,11 @@ export const openings = (wall: Wall): Openings => {
     luck = chanceNode(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
     drop = luck.mul(7).fract().pow(2).mul(0.6).add(0.08),
     room = chanceNode(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
-    share = lights.element(wall.home.clamp(0, 1).toInt()) as unknown as F,
-    open = smoothstep(-0.04, 0.04, shut.element(wall.sort.clamp(0, 11).toInt()) as unknown as F) as unknown as F;
+    share = tone.w.fract(),
+    open = tone.w.floor().div(STEPS_OPEN);
   return {
     finish: more.x as unknown as F,
-    tone,
+    tone: tone.xyz as unknown as V3,
     hole,
     pane,
     bar: pane.mul(clear.oneMinus()).mul(thin) as unknown as F,
