@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contrast, type Tint } from "../buildings/signboard.ts";
-import { layout, LETTERS } from "./ink.ts";
+import { layout, LETTERS, shelf } from "./ink.ts";
 
 const grey = (v: number): Tint => [v, v, v],
   on = (plate: number) => contrast(grey(plate), [...(plate > LETTERS.from ? LETTERS.dark : LETTERS.pale)]);
@@ -37,4 +37,20 @@ test("a plate with one word is drawn as before", () => {
     layout("Elgin Street")[0].runs.map((r) => r.text),
     ["Elgin Street"],
   );
+});
+
+test("a held word keeps its slot when other words replace each other", () => {
+  const drawn: [string, number][] = [],
+    slots = shelf(2, (word, slot) => drawn.push([word, slot])),
+    stop = slots.slot("STOP", true),
+    other = slots.slot("Other");
+  slots.next();
+  const next = slots.slot("Next");
+  assert.equal(next, other);
+  assert.equal(slots.slot("STOP", true), stop);
+  assert.deepEqual(drawn, [
+    ["STOP", 0],
+    ["Other", 1],
+    ["Next", 1],
+  ]);
 });
