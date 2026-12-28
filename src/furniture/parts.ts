@@ -35,6 +35,13 @@ export const PANEL = 2.4,
   ALWAYS = 0xfff,
   FLARE = "flare",
   POOL = "pool";
+export const foundation = (p: Part, ground: (x: number, y: number) => number) => {
+  if (!p.ends) return { base: p.high ?? ground(...(p.foot ?? [p.x, p.y])), rise: 0 };
+  const [ax, ay, bx, by] = p.ends,
+    low = ground(ax, ay),
+    high = ground(bx, by);
+  return { base: (low + high) / 2, rise: high - low };
+};
 const own = new THREE.Matrix4(),
   spin = new THREE.Quaternion(),
   UP = new THREE.Vector3(0, 1, 0),
@@ -48,16 +55,15 @@ export const grouped = (parts: Part[], ground: (x: number, y: number) => number)
         tones = new Float32Array(list.length * 4),
         [{ shape, reach, near, city, months, old }] = list;
       list.forEach((p, k) => {
-        const [low, high] = p.ends ? [ground(p.ends[0], p.ends[1]), ground(p.ends[2], p.ends[3])] : [0, 0],
-          foot = p.ends ? (low + high) / 2 : (p.high ?? ground(...(p.foot ?? [p.x, p.y])));
+        const { base, rise } = foundation(p, ground);
         own
           .compose(
-            spot.set(p.x, foot + p.up, -p.y),
+            spot.set(p.x, base + p.up, -p.y),
             spin.setFromAxisAngle(UP, p.turn),
             size.set(p.long * p.size, (p.tall ?? 1) * p.size, p.size),
           )
           .toArray(places, k * 16);
-        if (p.ends) places[k * 16 + 1] = (high - low) / PANEL;
+        if (p.ends) places[k * 16 + 1] = rise / PANEL;
         tones.set(p.tone, k * 4);
       });
       return [

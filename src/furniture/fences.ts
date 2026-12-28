@@ -1,4 +1,6 @@
-import { ALWAYS, PANEL, type Part } from "./parts.ts";
+import type { Post } from "../core/room.ts";
+import { segmentPost, segmentSolid, type SolidSegment } from "../core/solid.ts";
+import { ALWAYS, foundation, PANEL, type Part } from "./parts.ts";
 
 export type Line = [shape: number, tall: number, seed: number, ...cm: number[]];
 export interface Fences {
@@ -107,18 +109,7 @@ export const panels = (line: Line, i: number, j: number, names: readonly string[
     });
   });
 };
-interface Rail {
-  a: Point;
-  b: Point;
-  tall: number;
-}
-export interface Solid {
-  x: number;
-  y: number;
-  r: number;
-  fence: true;
-  tall: number;
-}
+type Rail = { solid: SolidSegment; grade?: number; live?: () => boolean };
 export const barrier = () => {
   const cells = new Map<number, Rail[]>(),
     slot = (v: number) => Math.floor(v / GRID),
@@ -128,32 +119,89 @@ export const barrier = () => {
     for (let i = slot(x0); i <= slot(x1); i += 1) for (let j = slot(y0); j <= slot(y1); j += 1) out.push(key(i, j));
     return out;
   };
+  const keep = (rail: Rail): void => {
+    const {
+      from: [ax, ay],
+      to: [bx, by],
+    } = rail.solid.footprint;
+    for (const c of over(Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by))) {
+      const had = cells.get(c);
+      if (had) had.push(rail);
+      else cells.set(c, [rail]);
+    }
+  };
   return {
     add: (at: readonly Point[], tall: number): void => {
-      for (let k = 1; k < at.length; k += 1) {
-        const a = at[k - 1],
-          b = at[k],
-          rail = { a, b, tall };
-        for (const c of over(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]))) {
-          const had = cells.get(c);
-          if (had) had.push(rail);
-          else cells.set(c, [rail]);
-        }
-      }
+      for (let k = 1; k < at.length; k += 1)
+        keep({ solid: segmentSolid(at[k - 1], at[k], THIN, { bottom: -Infinity, top: tall }) });
     },
-    posts: (x: number, y: number, room: number): Solid[] => {
-      const out: Solid[] = [];
-      for (const { a, b, tall } of new Set(
+    addPanel: (
+      part: Part,
+      ground: (x: number, y: number) => number,
+      bounds: { lowest: number; highest: number },
+      live: () => boolean,
+    ): void => {
+      const { base, rise } = foundation(part, ground),
+        long = part.long * part.size * (part.ends ? PANEL : GATE),
+        dx = (Math.cos(part.turn) * long) / 2,
+        dy = (Math.sin(part.turn) * long) / 2,
+        size = (part.tall ?? 1) * part.size,
+        foot = base + part.up - rise / 2;
+      keep({
+        solid: segmentSolid([part.x - dx, part.y - dy], [part.x + dx, part.y + dy], THIN, {
+          bottom: foot + bounds.lowest * size,
+          top: foot + bounds.highest * size,
+        }),
+        grade: rise / (long || 1),
+        live,
+      });
+    },
+    posts: (x: number, y: number, room: number): Post[] => {
+      const out: Post[] = [];
+      for (const { solid, grade, live } of new Set(
         over(x - room, y - room, x + room, y + room).flatMap((c) => cells.get(c) ?? []),
       )) {
-        const ux = b[0] - a[0],
-          uy = b[1] - a[1],
-          t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1))),
-          px = a[0] + ux * t,
-          py = a[1] + uy * t;
-        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN, fence: true, tall });
+        if (live && !live()) continue;
+        const p = segmentPost(solid, x, y, room);
+        if (!p) continue;
+        const { x: px, y: py, r } = p;
+        if (grade === undefined) out.push({ x: px, y: py, r, fence: true, tall: solid.top });
+        else {
+          const [ax, ay] = solid.footprint.from,
+            rise = Math.hypot(px - ax, py - ay) * grade;
+          out.push({ x: px, y: py, r, fence: true, span: { bottom: solid.bottom + rise, top: solid.top + rise } });
+        }
       }
       return out;
     },
   };
+};
+
+type Barrier = ReturnType<typeof barrier>;
+export const panelBarrier = (
+  parts: readonly Part[],
+  ground: (x: number, y: number) => number,
+  bounds: (shape: string) => { min: { y: number }; max: { y: number } } | null,
+  visible: (p: Part) => boolean,
+): Barrier => {
+  const wall = barrier();
+  for (const p of parts) {
+    if (!p.ends && !p.shape.startsWith("gate")) continue;
+    const box = bounds(p.shape);
+    if (box) wall.addPanel(p, ground, { lowest: box.min.y, highest: box.max.y }, () => visible(p));
+  }
+  return wall;
+};
+
+export const fencePosts = (
+  near: (key: string) => readonly (Barrier | undefined)[],
+  x: number,
+  y: number,
+  room: number,
+): Post[] => {
+  const out: Post[] = [];
+  for (let i = Math.floor((x - room) / CELL); i <= Math.floor((x + room) / CELL); i += 1)
+    for (let j = Math.floor((y - room) / CELL); j <= Math.floor((y + room) / CELL); j += 1)
+      for (const wall of near(`${i},${j}`)) if (wall) out.push(...wall.posts(x, y, room));
+  return out;
 };

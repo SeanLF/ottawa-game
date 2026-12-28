@@ -112,3 +112,22 @@ test("a fence is as high as it is drawn, so feet above it pass", () => {
   assert.equal(p.tall, 1);
   assert.deepEqual([overPost(p, 0), overPost(p, 0.5), overPost(p, 1.05)], [false, false, true]);
 });
+
+test("a loaded fence panel blocks to its drawn height along the slope", () => {
+  const walls = barrier(),
+    part = panels([0, 180, 7, 0, 0, 240, 0], 0, 0, ["fence_board"])[0];
+  let visible = true;
+  walls.addPanel(
+    part,
+    (x) => 70 + x,
+    { lowest: -0.35, highest: 1.8 },
+    () => visible,
+  );
+  const near = () => walls.posts(1.2, 0, 0.2);
+  const [hit] = near();
+  assert.ok(hit.span);
+  assert.ok(Math.abs(hit.span.top - (71.2 + 1.8 * 1.8)) < 1e-8);
+  assert.ok(Math.abs(hit.span.bottom - (71.2 - 0.35 * 1.8)) < 1e-8);
+  visible = false;
+  assert.deepEqual(near(), []);
+});
