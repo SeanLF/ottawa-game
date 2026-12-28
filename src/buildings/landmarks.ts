@@ -98,6 +98,8 @@ const special: Record<string, () => THREE.MeshStandardMaterial> = {
   glow,
   parts_solid: solid,
   parts_glass: glassy,
+  parts_clear: clear,
+  parts_lamp: glow,
   sandstone_coursed: coursed,
 };
 const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (() => THREE.Mesh)[] =>

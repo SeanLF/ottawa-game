@@ -48,6 +48,7 @@ import { CLOCK, office, PLACE, POST_WALLS } from "./postoffice.ts";
 import { COLLEGE, COLLEGE_EDGES, COLLEGE_WALLS, college } from "./college.ts";
 import { LOCK_OFFICE, LOCK_OFFICE_WALLS, lockoffice } from "./lockoffice.ts";
 import { SAWMILLS } from "./sawmill.ts";
+import { arts } from "./arts.ts";
 import { adisoke, ADISOKE_CLEARS, ADISOKE_EDGES, ADISOKE_WALLS } from "./adisoke.ts";
 import { cauldron } from "./cauldron.ts";
 import { CHIMNEYS, cliff, CLIFF_CLEARS, CLIFF_DECKS, CLIFF_EDGES } from "./cliff.ts";
@@ -88,7 +89,7 @@ if (existsSync(live) && JSON.parse(readFileSync(live)).version === table.version
   throw new Error(`version ${table.version} is on the live page; raise it in looks.json first`);
 const [grow, pattern] = process.argv.slice(2),
   only = pattern && new RegExp(pattern),
-  SKIP = new Set([68588664, 68665449, 68588388, 46016942, 1271833261, 68586146, 222839600]),
+  SKIP = new Set([68588621, 68588664, 68665449, 68588388, 46016942, 1271833261, 68586146, 222839600]),
   DORMER = { every: 4.4, wide: 1.5, high: 1.7, above: 8 },
   CROWN = { every: 1.9, wide: 1.0, high: 0.75 };
 await MeshoptEncoder.ready;
@@ -825,6 +826,16 @@ const THINGS = [
     r: 18,
     own: [953823790],
     draw: forecourt,
+  },
+  {
+    name: "National Arts Centre",
+    file: "national-arts-centre",
+    x: 265,
+    y: 279,
+    z: 76.47,
+    r: 100,
+    own: [68588621],
+    draw: arts,
   },
   {
     name: "Tabaret Hall",
