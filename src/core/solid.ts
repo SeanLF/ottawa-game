@@ -49,7 +49,30 @@ export const segmentPost = (solid: SolidSegment, x: number, y: number, reach: nu
   )
     return null;
   const [px, py] = nearestPoint(from, to, x, y);
-  return Math.hypot(x - px, y - py) < reach ? { x: px, y: py, r: radius, span: solid } : null;
+  return Math.hypot(x - px, y - py) < reach ? { x: px, y: py, r: radius, span: solid, line: { from, to } } : null;
+};
+
+export interface Line {
+  from: Point;
+  to: Point;
+}
+export interface Piece {
+  x: number;
+  y: number;
+  half: number;
+  turn: number;
+}
+export const linePieces = ({ from, to }: Line, x: number, y: number, reach: number, most: number): Piece[] => {
+  const dx = to[0] - from[0],
+    dy = to[1] - from[1],
+    long = Math.hypot(dx, dy),
+    pieces = Math.max(1, Math.ceil(long / most)),
+    half = long / pieces / 2,
+    turn = Math.atan2(dy, dx);
+  return Array.from({ length: pieces }, (_, k): Piece => {
+    const t = (k + 0.5) / pieces;
+    return { x: from[0] + dx * t, y: from[1] + dy * t, half, turn };
+  }).filter((p) => Math.abs(p.x - x) < reach + half && Math.abs(p.y - y) < reach + half);
 };
 
 interface Probe {

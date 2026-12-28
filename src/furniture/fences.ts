@@ -164,12 +164,19 @@ export const barrier = () => {
         if (live && !live()) continue;
         const p = segmentPost(solid, x, y, room);
         if (!p) continue;
-        const { x: px, y: py, r } = p;
-        if (grade === undefined) out.push({ x: px, y: py, r, fence: true, tall: solid.top });
+        const { x: px, y: py, r, line } = p;
+        if (grade === undefined) out.push({ x: px, y: py, r, line, fence: true, tall: solid.top });
         else {
           const [ax, ay] = solid.footprint.from,
             rise = Math.hypot(px - ax, py - ay) * grade;
-          out.push({ x: px, y: py, r, fence: true, span: { bottom: solid.bottom + rise, top: solid.top + rise } });
+          out.push({
+            x: px,
+            y: py,
+            r,
+            line,
+            fence: true,
+            span: { bottom: solid.bottom + rise, top: solid.top + rise },
+          });
         }
       }
       return out;
