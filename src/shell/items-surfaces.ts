@@ -11,6 +11,7 @@ import surfaces from "../inside/surfaces.json" with { type: "json" };
 import type { Role } from "../inside/surface-rows.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
+import { colourOf, insideLook } from "./items-surfaces-colours.ts";
 
 type LookRow = { kind: string; [key: string]: unknown };
 const TABLE = looks as Record<string, LookRow>,
@@ -42,9 +43,36 @@ const walled = (geometry: THREE.BufferGeometry) => {
     fill(geometry, name, size, 0);
   return geometry;
 };
+const rgbOf = (hex: string): [number, number, number] => {
+  const r = Number.parseInt(hex.slice(1, 3), 16) / 255,
+    g = Number.parseInt(hex.slice(3, 5), 16) / 255,
+    b = Number.parseInt(hex.slice(5, 7), 16) / 255;
+  return [r, g, b];
+};
+const tintGeometry = (geometry: THREE.BufferGeometry, hex: string, kind: string) => {
+  const [r, g, b] = rgbOf(hex),
+    size = kind === "piece" || kind === "masonry" || kind === "thing" || kind === "placed" ? 4 : 3;
+  if (!geometry.getAttribute("color")) coloured(geometry, size);
+  const attr = geometry.getAttribute("color") as THREE.BufferAttribute;
+  for (let k = 0; k < attr.count; k += 1) attr.setXYZW(k, r, g, b, kind === "thing" ? 0 : 1);
+  attr.needsUpdate = true;
+  if (kind === "thing" || kind === "placed") {
+    if (geometry.getAttribute("dye")) filled(geometry, "dye", 4, [r, g, b, 0]);
+  }
+  return geometry;
+};
 const pairWith = (key: string, material: THREE.Material, size = 3) => {
-  const floor = new THREE.Mesh(size === 3 ? coloured(FLOOR) : walled(coloured(FLOOR)), material),
-    wall = new THREE.Mesh(size === 3 ? coloured(WALL) : walled(coloured(WALL)), material);
+  const kind = TABLE[key]?.kind ?? "plain",
+    colour = colourOf(key);
+  const shape = (geo: THREE.BufferGeometry) => {
+    const out = size === 3 ? coloured(geo) : walled(coloured(geo));
+    dressedGeometry(out, kind);
+    if (colour.missing === false && ["house", "piece", "masonry", "thing", "placed", "glow"].includes(kind))
+      tintGeometry(out, colour.colour, kind);
+    return out;
+  };
+  const floor = new THREE.Mesh(shape(FLOOR.clone()), material),
+    wall = new THREE.Mesh(shape(WALL.clone()), material);
   floor.position.set(0, 0.04, 0.8);
   wall.position.set(0, 1, -0.7);
   const group = new THREE.Group();
@@ -83,7 +111,12 @@ const iceMaterial = () =>
   );
 
 const materialFor = (key: string): THREE.Material => {
-  const kind = TABLE[key]?.kind;
+  const kind = TABLE[key]?.kind,
+    tinted = (material: THREE.Material) => {
+      const { colour } = colourOf(key);
+      if (material instanceof THREE.MeshStandardMaterial) material.color.set(colour);
+      return material;
+    };
   if (kind === "ground") return grassMaterial();
   if (kind === "water") return named(key as MaterialName, new THREE.MeshStandardMaterial({ roughness: 0.06 }));
   if (kind === "house" || kind === "piece" || kind === "masonry" || kind === "thing" || kind === "placed")
@@ -94,8 +127,9 @@ const materialFor = (key: string): THREE.Material => {
         side: THREE.DoubleSide,
       }),
     );
-  if (kind === "glow") return named(key as MaterialName, new THREE.MeshStandardMaterial({ vertexColors: true }));
-  return named(key as MaterialName, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }));
+  if (kind === "glow")
+    return tinted(named(key as MaterialName, new THREE.MeshStandardMaterial({ vertexColors: true })));
+  return tinted(named(key as MaterialName, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide })));
 };
 
 const dressedGeometry = (geometry: THREE.BufferGeometry, kind: string) => {
@@ -320,8 +354,15 @@ const entries = (): {
     name: `inside ${role}`,
     kind: role,
     make: async () => {
-      const { dressed } = await import("../inside/surfaces.ts");
-      return pairWith(`inside ${role}`, dressed()[role]);
+      const { dressed } = await import("../inside/surfaces.ts"),
+        made = pairWith(`inside ${role}`, dressed(undefined, insideLook())[role]);
+      const colour = colourOf("", role);
+      if (colour.missing)
+        made.children.forEach((child) => {
+          const mesh = child as THREE.Mesh;
+          if (mesh.geometry) tintGeometry(mesh.geometry, colour.colour, "plain");
+        });
+      return made;
     },
   })),
   ...Object.keys(TABLE).map((key) => ({
@@ -338,7 +379,7 @@ const entries = (): {
     group: "Shaders",
     make: async () => {
       const { dressed } = await import("../inside/surfaces.ts");
-      return shaderPiece(`inside ${role}`, "plain", dressed()[role], ["ball", "cube", "wall"]);
+      return shaderPiece(`inside ${role}`, "plain", dressed(undefined, insideLook())[role], ["ball", "cube", "wall"]);
     },
   })),
   ...[...new Set(Object.keys(PAVING).map((name) => PAVING[name].picture ?? name))].map((file) => ({

@@ -108,6 +108,7 @@ export function ItemsPanel({
           {surfaceInfo(item)?.kb !== undefined ? ` · ${surfaceInfo(item)?.kb} kB` : ""}
           {surfaceInfo(item)?.source ? ` · ${surfaceInfo(item)?.source}` : ""}
           {surfaceInfo(item)?.licence ? ` · ${surfaceInfo(item)?.licence}` : ""}
+          {surfaceInfo(item)?.note ? ` · ${surfaceInfo(item)?.note}` : ""}
         </p>
       )}
       <label className="flex items-center gap-2 text-xs">
