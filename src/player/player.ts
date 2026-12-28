@@ -108,7 +108,7 @@ import { scene } from "../physics/fallen.ts";
 import { deeds as stunts } from "../tricks/deeds.ts";
 import { tricks } from "../tricks/index.ts";
 import { type Far, zooms } from "./far.ts";
-import { flightSeat, flightView } from "./flight-view.ts";
+import { flightRow, flightSeat, flightView } from "./flight-view.ts";
 import { type Lost, lost as loses, slides } from "../tricks/lost.ts";
 import { type Now, stops, thrownBy, type Trick } from "../tricks/rules.ts";
 import { flat, gets as upAgain, rises as stands, since as rising, thrown, type Tumble, tumbles } from "./tumble.ts";
@@ -130,6 +130,7 @@ import { rig, type Shot } from "./rig";
 import shots from "./shots.json" with { type: "json" };
 import { sinks, settling, shore } from "./shore.ts";
 import { pilot, wished } from "./pilot.ts";
+import { overrideShot, seatedShot, travelShot } from "./shot.ts";
 import { arrivals, type Placement } from "./arrival.ts";
 import { airTrip, ambleTrip, roomTrip, type Trip, tripBase, tripFrame } from "./trip.ts";
 import { depthOf, mayEnter, mayLeave, sinkRate, swimPace } from "./swim.ts";
@@ -2033,27 +2034,17 @@ export const player = ({
       wide = rush ? run.full(rush) : 0,
       wreckage = dwells(),
       fallen = fling?.lies === Infinity && !wreckage,
-      shot: Shot = photo.left
-        ? "photo"
-        : blown !== null
-          ? "fly"
-          : wreckage
-            ? wreckage.shot
-            : fallen
-              ? "down"
-              : rush || hold.down || (sitting.now?.seat.on && sitting.now.way.foot === 1)
-                ? chosen === "shoulder"
-                  ? (sitting.now?.seat.on?.camera ?? "eyes")
-                  : "eyes"
-                : chosen !== "shoulder" || room || mall()?.close(me.x, me.y)
-                  ? "eyes"
-                  : flying || up3
-                    ? "fly"
-                    : ride
-                      ? shotOf(ride)
-                      : fling?.thrown
-                        ? "thrown"
-                        : "walk",
+      shot: Shot =
+        overrideShot(Boolean(photo.left), blown !== null, wreckage?.shot ?? null, fallen) ??
+        (rush || hold.down || Boolean(sitting.now?.seat.on && sitting.now.way.foot === 1)
+          ? seatedShot(chosen === "shoulder", (sitting.now?.seat.on?.camera ?? null) as Shot | null)
+          : travelShot(
+              chosen === "shoulder",
+              Boolean(room || mall()?.close(me.x, me.y)),
+              flying || up3,
+              ride ? shotOf(ride) : null,
+              Boolean(fling?.thrown),
+            )),
       body = fling?.thrown ? tumbling.his.now() : null,
       inside = body && shot === "eyes" && !fallen ? body.eyes : null,
       home = upAgain(fling),
@@ -2068,16 +2059,7 @@ export const player = ({
       heads.nods += ((inside?.nod ?? 0) * HEADS.nods * much - heads.nods) * k;
       heads.leans += ((inside?.leans ?? 0) * HEADS.leans * much - heads.leans) * k;
     }
-    const inAir =
-        blown !== null
-          ? { ...flyers.jet, ...shots.flight.blast }
-          : drop
-            ? drop.act === "falls"
-              ? shots.flight.freefall
-              : shots.flight.parachute
-            : jet.now
-              ? { ...flyers.jet, back: JETS[jet.now.kind].view[0], up: JETS[jet.now.kind].view[1] }
-              : flyers[world.get().fly],
+    const inAir = flightRow(world.get().fly, blown !== null, drop, jet.now?.kind ?? null),
       quick = jet.now && jet.run.craft === "fighter" ? Math.abs(jet.run.v) : Math.hypot(m.vx, m.vy);
     flightCamera = flightSeat(flightCamera, inAir, quick, rise, dt);
     sky.other = drop !== null || jet.now !== null || blown !== null;

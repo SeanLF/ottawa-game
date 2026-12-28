@@ -1,4 +1,7 @@
 import { MathUtils } from "three";
+import type { Drop } from "../fly/chute.ts";
+import { type Fly, flyers } from "../fly/flight.ts";
+import { KINDS as JETS } from "../planes/hull.ts";
 import shots from "./shots.json" with { type: "json" };
 
 interface Seat {
@@ -17,6 +20,23 @@ export const flightView = (): FlightView => {
   const { back, up, wide } = shots.fly;
   return { seat: { back, up, wide }, surge: 0, paced: 0 };
 };
+
+interface Air {
+  back: number;
+  up: number;
+  feels: number;
+}
+
+export const flightRow = (fly: Fly, blown: boolean, drop: Pick<Drop, "act"> | null, jetKind: number | null): Air =>
+  blown
+    ? { ...flyers.jet, ...shots.flight.blast }
+    : drop
+      ? drop.act === "falls"
+        ? shots.flight.freefall
+        : shots.flight.parachute
+      : jetKind !== null
+        ? { ...flyers.jet, back: JETS[jetKind].view[0], up: JETS[jetKind].view[1] }
+        : flyers[fly];
 
 export const flightSeat = (
   was: FlightView,
