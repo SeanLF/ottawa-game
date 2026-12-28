@@ -11,6 +11,7 @@ import surfaces from "../inside/surfaces.json" with { type: "json" };
 import type { Role } from "../inside/surface-rows.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
+import { coverPiece, flagPiece, SEE, shrubPiece, SHRUBS, treePiece } from "./items-surfaces-specials.ts";
 import { colourOf, insideLook } from "./items-surfaces-colours.ts";
 
 type LookRow = { kind: string; [key: string]: unknown };
@@ -181,6 +182,8 @@ const dressedGeometry = (geometry: THREE.BufferGeometry, kind: string) => {
     coloured(geometry, 3);
   } else if (kind === "sign") {
     fill(geometry, "cell", 3, 0);
+    fill(geometry, "board", 3, 0.55);
+    fill(geometry, "ink", 3, 0.9);
   } else if (kind === "flag") {
     fill(geometry, "flag", 1, 0);
   } else if (kind === "cover") {
@@ -223,14 +226,16 @@ const plainSnow = () => new Surface("snow", () => ({ look: "snow" }), THREE.Doub
 const nonePiece = async (key: string) => {
   if (key === "rink") return pairWith(key, iceMaterial());
   if (key === "bank") return pairWith(key, plainSnow());
-  if (key === "tree-flat") {
-    const { treeOf } = await import("../green/grove.ts");
-    return treeOf("spruce", 5, 2);
-  }
+  if (key === "tree-flat") return treePiece(key, "spruce");
   return shaderPiece(key, "plain", grassMaterial(), ["ball"]);
 };
 const shaderOf = async (key: string) => {
   const kind = TABLE[key].kind;
+  if (kind === "shrub" || SHRUBS.has(key)) return shrubPiece(key);
+  if (kind === "leaf") return treePiece(key, "maple");
+  if (kind === "bark") return treePiece(key, "spruce");
+  if (kind === "flag") return flagPiece(key);
+  if (kind === "cover") return coverPiece(key);
   if (kind === "none") return nonePiece(key);
   const shapes = SHAPES_FOR[kind] ?? (["ball", "cube", "wall"] as const);
   return shaderPiece(key, kind === "ground" ? "plain" : kind, materialFor(key), shapes);
@@ -393,7 +398,7 @@ const entries = (): {
   })),
   ...Object.keys(TABLE).map((key) => ({
     id: `surface:shader:${key}`,
-    name: key,
+    name: SEE[key] ? `${key} (see ${SEE[key]})` : key,
     kind: TABLE[key].kind,
     group: "Shaders",
     make: () => shaderOf(key),
