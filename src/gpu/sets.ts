@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { Fn, mx_fractal_noise_float, uv, vec2, vec3, vec4 } from "three/tsl";
-import told from "./scans/told.json";
+import told from "./scans/told.json" with { type: "json" };
 
 export type Name = keyof typeof told.skins;
 const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "?url", import: "default" }),
