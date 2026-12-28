@@ -90,7 +90,11 @@ const invalidLooks = (file: string, code: string): string[] => {
       }
       const raw = rawNameOf(n),
         name = isNode(raw) && raw.type !== "CallExpression" ? nameOf(raw) : "";
-      if (materialLook(name) || Object.values(familyPrefixes).some((prefix) => name.startsWith(prefix)))
+      if (
+        materialLook(name) ||
+        Object.values(familyPrefixes).some((prefix) => name.startsWith(prefix)) ||
+        name.startsWith("shrub")
+      )
         return [`undeclared material look: ${name}`];
       return [];
     });
@@ -106,10 +110,12 @@ test("shared material names in src use the material look contract", () => {
 test("the material look scan catches an unknown declaration and a raw shared name", () => {
   const code = `import { named } from "../draw/blocks/named.ts";
     named("shwa", new THREE.MeshStandardMaterial({ name: "shore" }));
-    new THREE.MeshStandardMaterial({ name: "paving unknown" });`;
+    new THREE.MeshStandardMaterial({ name: "paving unknown" });
+    new THREE.MeshStandardMaterial({ name: "shrub-foo" });`;
   assert.deepEqual(invalidLooks("a.ts", code), [
     "unknown material look: shwa",
     "undeclared material look: shore",
     "undeclared material look: paving unknown",
+    "undeclared material look: shrub-foo",
   ]);
 });
