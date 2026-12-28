@@ -196,7 +196,7 @@ const projectOf = (says: THREE.Texture, vCell: V4, vCut: V4, vAir: V3): NodeMate
     side: THREE.DoubleSide,
     fog: false,
     vertexNode: clip,
-    fragmentNode: vec4(color, 1),
+    colorNode: vec4(color, 1),
   });
 };
 const material = (says: THREE.Texture) => {
