@@ -1,13 +1,98 @@
-// @ts-nocheck
+import type { GableSpec } from "./gable.ts";
 import { ends, gable } from "./gable.ts";
+import type { Wall } from "./shape.ts";
+import type { sheet } from "./sheet.ts";
 import styles from "./styles.json" with { type: "json" };
 
-const unit = (v) => {
+type Point = number[];
+type Look = string | number;
+type Roof = readonly (string | number[])[];
+type Sheet = ReturnType<typeof sheet>;
+type LatheDraw = {
+  put: (
+    kind: "solid",
+    points: Point[],
+    n: Point,
+    walls: Point[],
+    look: string,
+    tone: number[],
+    round?: Point[],
+  ) => void;
+};
+type Pair = [Point, Point];
+interface Style {
+  look: string;
+  made: number;
+  round: boolean;
+  every: number;
+  wide: number;
+  high: number;
+  paint: string[];
+  trim: string;
+  roof: string;
+  tiles: string[];
+  buttress?: boolean;
+  dormers?: number;
+  chimneys?: number;
+  pilasters?: boolean;
+  crenel?: boolean;
+}
+interface Kit {
+  look: string;
+  plain: string;
+  belfry: string;
+  trim: number[];
+  tone?: number[];
+  roof: Roof;
+  dome: number[];
+  church: boolean;
+  round?: boolean;
+}
+interface TopSpec {
+  s: Sheet;
+  at: Point;
+  h: number;
+  z: number;
+  rise: number;
+  sides: number;
+  turn: number;
+  roof: Roof;
+  trim: number[];
+  plain: string;
+  detail: boolean;
+  belfry: string;
+  dome: number[];
+  tone?: number[];
+  mast: number;
+}
+interface TowerSpec {
+  at: Point;
+  size: number;
+  turn: number;
+  sides: number;
+  eaves: number;
+  rise: number;
+  top: string;
+  roof?: string;
+  mast?: number;
+  floors?: number;
+}
+interface PorticoSpec {
+  at: Point;
+  face: number;
+  wide: number;
+  columns: number;
+  high: number;
+  pediment: boolean;
+  square: boolean;
+  ground: number;
+}
+const unit = (v: Point): Point => {
   const l = Math.hypot(...v) || 1;
   return v.map((q) => q / l);
 };
 const none = [0, 0, 1e6, 0];
-const ringOf = ([x, y], half, sides, turn) => {
+const ringOf = ([x, y]: number[], half: number, sides: number, turn: number): Point[] => {
   const r = half / Math.cos(Math.PI / sides),
     t = (turn * Math.PI) / 180;
   return Array.from({ length: sides }, (_, k) => {
@@ -15,14 +100,23 @@ const ringOf = ([x, y], half, sides, turn) => {
     return [x + Math.cos(a) * r, y + Math.sin(a) * r];
   });
 };
-const pairs = (ring) => ring.map((a, k) => [a, ring[(k + 1) % ring.length]]);
-export const lathe = (s, at, steps, sides, turn, look, tone, smooth = sides > 8) => {
+const pairs = (ring: Point[]): Pair[] => ring.map((a, k) => [a, ring[(k + 1) % ring.length]]);
+export const lathe = (
+  s: LatheDraw,
+  at: number[],
+  steps: number[][],
+  sides: number,
+  turn: number,
+  look: string,
+  tone: number[] | undefined,
+  smooth = sides > 8,
+) => {
   for (let k = 1; k < steps.length; k += 1) {
     const [[r0, z0], [r1, z1]] = [steps[k - 1], steps[k]],
       low = ringOf(at, Math.max(r0, 1e-3), sides, turn),
       top = ringOf(at, Math.max(r1, 1e-3), sides, turn),
       lean = unit([z1 - z0, r0 - r1]),
-      n = ([x, y]) => {
+      n = ([x, y]: number[]): Point => {
         const o = unit([x - at[0], y - at[1]]);
         return [o[0] * lean[0], o[1] * lean[0], lean[1]];
       };
@@ -53,12 +147,12 @@ export const lathe = (s, at, steps, sides, turn, look, tone, smooth = sides > 8)
         ];
       if (smooth) {
         const [a, b] = [n(low[q]), n(low[e])];
-        s.put("solid", points, mid, flat, look, tone, points.length > 3 ? [a, b, b, a] : [a, b, mid]);
-      } else s.put("solid", points, mid, flat, look, tone);
+        s.put("solid", points, mid, flat, look, tone as number[], points.length > 3 ? [a, b, b, a] : [a, b, mid]);
+      } else s.put("solid", points, mid, flat, look, tone as number[]);
     }
   }
 };
-const lid = (s, ring, z, look, tone) =>
+const lid = (s: Sheet, ring: Point[], z: number, look: Look, tone?: number[]) =>
   s.put(
     "solid",
     ring.map(([x, y]) => [x, y, z]),
@@ -67,7 +161,16 @@ const lid = (s, ring, z, look, tone) =>
     look,
     tone,
   );
-const stage = (s, ring, z0, z1, look, tone, foot = z0, floors = 0) => {
+const stage = (
+  s: Sheet,
+  ring: Point[],
+  z0: number,
+  z1: number,
+  look: Look,
+  tone: number[] | undefined,
+  foot = z0,
+  floors = 0,
+) => {
   for (const [a, b] of pairs(ring)) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
       n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0],
@@ -92,7 +195,18 @@ const stage = (s, ring, z0, z1, look, tone, foot = z0, floors = 0) => {
     );
   }
 };
-const band = (s, at, half, sides, turn, z0, z1, out, look, tone) => {
+const band = (
+  s: Sheet,
+  at: Point,
+  half: number,
+  sides: number,
+  turn: number,
+  z0: number,
+  z1: number,
+  out: number,
+  look: Look,
+  tone: number[] | undefined,
+) => {
   const inner = ringOf(at, half, sides, turn),
     outer = ringOf(at, half + out, sides, turn);
   stage(s, outer, z0, z1, look, tone);
@@ -112,7 +226,7 @@ const band = (s, at, half, sides, turn, z0, z1, out, look, tone) => {
     }
   });
 };
-const cross = (s, [x, y], z, size, turn) => {
+const cross = (s: Sheet, [x, y]: number[], z: number, size: number, turn: number) => {
   const t = (turn * Math.PI) / 180,
     d = [-Math.sin(t) * size * 0.28, Math.cos(t) * size * 0.28];
   s.bar([x, y, z], [x, y, z + size], 0.16, "bronze", [1, 0, 0], 0.16, [0.24, 0.18, 0.07]);
@@ -126,7 +240,9 @@ const cross = (s, [x, y], z, size, turn) => {
     [0.24, 0.18, 0.07],
   );
 };
-const TOPS = {
+const roofLook = (roof: Roof): string => roof[0] as string;
+const roofTone = (roof: Roof): number[] => roof[1] as number[];
+const TOPS: Record<string, (spec: TopSpec) => void> = {
   pyramid: ({ s, at, h, z, rise, sides, turn, roof, detail }) => {
     lathe(
       s,
@@ -138,7 +254,8 @@ const TOPS = {
       ],
       sides,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
     );
     if (detail) s.bar([...at, z + rise - 0.4], [...at, z + rise + 1.8], 0.12, "bronze");
   },
@@ -152,7 +269,8 @@ const TOPS = {
       ],
       sides,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
     ),
   cone: ({ s, at, h, z, rise, turn, roof, detail }) => {
     lathe(
@@ -165,7 +283,8 @@ const TOPS = {
       ],
       detail ? 16 : 8,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
       true,
     );
     if (detail) s.bar([...at, z + rise - 0.4], [...at, z + rise + 2], 0.12, "bronze");
@@ -181,9 +300,10 @@ const TOPS = {
       ],
       sides,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
     );
-    lid(s, ringOf(at, h * 0.32, sides, turn), z + rise, ...roof);
+    lid(s, ringOf(at, h * 0.32, sides, turn), z + rise, roofLook(roof), roofTone(roof));
   },
   mansard: ({ s, at, h, z, rise, sides, turn, roof, mast }) => {
     lathe(
@@ -197,9 +317,10 @@ const TOPS = {
       ],
       sides,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
     );
-    lid(s, ringOf(at, h * 0.7, sides, turn), z + rise, ...roof);
+    lid(s, ringOf(at, h * 0.7, sides, turn), z + rise, roofLook(roof), roofTone(roof));
     if (mast)
       s.bar([...at, z + rise - 0.2], [...at, z + rise + mast], 0.16, "plaster", [1, 0, 0], 0.16, [0.6, 0.6, 0.58]);
   },
@@ -229,7 +350,8 @@ const TOPS = {
       ],
       8,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
       false,
     );
     cross(s, at, z + rise - 0.5, 2.6, turn);
@@ -244,15 +366,16 @@ const TOPS = {
       ],
       8,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
       false,
     );
     for (const [from, to, wide] of [
       [1.4, 7, h * 0.7],
       [7, 11, h * 0.52],
     ]) {
-      stage(s, ringOf(at, wide, 8, turn), z + from, z + to, belfry, roof[1]);
-      if (detail) band(s, at, wide, 8, turn, z + to - 0.4, z + to, 0.4, ...roof);
+      stage(s, ringOf(at, wide, 8, turn), z + from, z + to, belfry, roofTone(roof));
+      if (detail) band(s, at, wide, 8, turn, z + to - 0.4, z + to, 0.4, roofLook(roof), roofTone(roof));
     }
     lathe(
       s,
@@ -264,7 +387,8 @@ const TOPS = {
       ],
       8,
       turn,
-      ...roof,
+      roofLook(roof),
+      roofTone(roof),
       false,
     );
     cross(s, at, z + rise - 0.4, 2.8, turn);
@@ -316,16 +440,17 @@ const TOPS = {
         ],
         4,
         turn,
-        ...roof,
+        roofLook(roof),
+        roofTone(roof),
       );
     }
     for (const [a, b] of pairs(rim)) {
-      s.bar([...a, z + 0.25], [...b, z + 0.25], 0.3, ...roof.slice(0, 1), [0, 0, 1], 0.4, roof[1]);
-      s.bar([...a, z + 1.5], [...b, z + 1.5], 0.3, ...roof.slice(0, 1), [0, 0, 1], 0.25, roof[1]);
+      s.bar([...a, z + 0.25], [...b, z + 0.25], 0.3, roofLook(roof), [0, 0, 1], 0.4, roofTone(roof));
+      s.bar([...a, z + 1.5], [...b, z + 1.5], 0.3, roofLook(roof), [0, 0, 1], 0.25, roofTone(roof));
       if (detail)
         for (let k = 1; k < 9; k += 1) {
           const p = a.map((v, q) => v + ((b[q] - v) * k) / 9);
-          s.bar([...p, z + 0.3], [...p, z + 1.5], 0.24, roof[0], [1, 0, 0], 0.24, roof[1]);
+          s.bar([...p, z + 0.3], [...p, z + 1.5], 0.24, roofLook(roof), [1, 0, 0], 0.24, roofTone(roof));
         }
     }
   },
@@ -356,6 +481,7 @@ const TOPS = {
       8,
       turn,
       "bronze",
+      undefined,
     );
   },
   onion: ({ s, at, h, z, rise, sides, turn, trim, plain, detail, dome }) => {
@@ -381,10 +507,10 @@ const TOPS = {
   },
 };
 export const tower = (
-  s,
-  { at, size, turn, sides, eaves: z, rise, top, mast = 0, floors = 0 },
-  { look, plain, belfry, trim, tone, roof, dome, church },
-  detail,
+  s: Sheet,
+  { at, size, turn, sides, eaves: z, rise, top, mast = 0, floors = 0 }: TowerSpec,
+  { look, plain, belfry, trim, tone, roof, dome, church }: Kit,
+  detail: boolean,
 ) => {
   const h = size / 2,
     ring = ringOf(at, h, sides, turn),
@@ -404,15 +530,15 @@ export const tower = (
   TOPS[top]({ s, at, h, z, rise, sides, turn, roof, trim, plain, detail, belfry, dome, tone, mast });
 };
 export const portico = (
-  s,
-  { at: [x, y], face, wide, columns, high, pediment, square, ground },
-  { plain, trim, roof },
-  detail,
+  s: Sheet,
+  { at: [x, y], face, wide, columns, high, pediment, square, ground }: PorticoSpec,
+  { plain, trim, roof }: Kit,
+  detail: boolean,
 ) => {
   const t = (face * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t), 0],
     deep = 2.6,
-    at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
+    at = (u: number, d: number, z: number): Point => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
     out = wide / 2 + 0.9,
     foot = Math.max(ground, 0) + 0.75,
     beam = high - 1.6,
@@ -491,12 +617,25 @@ export const portico = (
         [out, 6, 9, -9],
         [0, 6, 9, -9],
       ];
-    s.put("solid", e < 0 ? p : p.reverse(), up, e < 0 ? q : q.reverse(), roof[0], roof[1]);
+    s.put("solid", e < 0 ? p : p.reverse(), up, e < 0 ? q : q.reverse(), roofLook(roof), roofTone(roof));
     if (detail)
       s.bar(at(e * (out + 0.3), deep + 0.7, top + 0.05), at(0, deep + 0.7, peak + 0.3), 0.3, "plaster", n, 0.35, trim);
   }
 };
-export const greatWindow = (s, { at: [x, y], n, half, high, peak, low }, { trim, round }, detail) => {
+interface GreatWindowSpec {
+  at: Point;
+  n: Point;
+  half: number;
+  high: number;
+  peak: number;
+  low: number;
+}
+export const greatWindow = (
+  s: Sheet,
+  { at: [x, y], n, half, high, peak, low }: GreatWindowSpec,
+  { trim, round }: { trim: number[]; round: boolean },
+  detail: boolean,
+) => {
   const slope = (peak - high) / half,
     h = Math.min(3.2, half * 0.42),
     rise = (round ? 1 : 1.562) * h,
@@ -504,14 +643,14 @@ export const greatWindow = (s, { at: [x, y], n, half, high, peak, low }, { trim,
     sill = Math.max(low, high * 0.4),
     spring = top - rise;
   if (h < 0.9 || spring - sill < 0.4) return false;
-  const p = (u, z, d) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
+  const p = (u: number, z: number, d: number): Point => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
     arc = Array.from({ length: detail ? 9 : 5 }, (_, k, m = detail ? 8 : 4) => {
       const e = k / m;
       if (round) return [Math.cos((e * Math.PI) / 2) * h, Math.sin((e * Math.PI) / 2) * h];
       const t = e * Math.acos(0.72 / 1.72);
       return [(Math.cos(t) * 1.72 - 0.72) * h, Math.sin(t) * 1.72 * h];
     }),
-    outline = (g) => {
+    outline = (g: number): Point[] => {
       const f = (h + g) / h,
         side = arc.map(([u, v]) => [u * f, spring + v * f]);
       return [
@@ -538,6 +677,7 @@ export const greatWindow = (s, { at: [x, y], n, half, high, peak, low }, { trim,
     [...n, 0],
     outline(0).map(([u, z]) => [u + h, z - sill, h * 2, top - sill]),
     "curtain:5",
+    undefined,
   );
   if (!detail) return true;
   const bars = Math.max(1, Math.round(h * 1.6) - 1);
@@ -562,7 +702,14 @@ export const greatWindow = (s, { at: [x, y], n, half, high, peak, low }, { trim,
   }
   return true;
 };
-export const buttresses = (s, w, { every, plain, tone, trim, flat = false }) => {
+interface ButtressOptions {
+  every: number;
+  plain: string;
+  tone?: number[];
+  trim: number[];
+  flat?: boolean;
+}
+export const buttresses = (s: Sheet, w: Wall, { every, plain, tone, trim, flat = false }: ButtressOptions) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     n = Math.max(1, Math.floor(long / every + 0.4)),
     high = Math.min(w.a[2], w.b[2]),
@@ -570,7 +717,10 @@ export const buttresses = (s, w, { every, plain, tone, trim, flat = false }) => 
   if (n < 2 || high - low < 4 || Math.abs(w.a[2] - w.b[2]) > 0.05) return;
   for (let k = 0; k <= n; k += 1) {
     const t = k / n,
-      p = (d) => [w.a[0] + (w.b[0] - w.a[0]) * t + w.n[0] * d, w.a[1] + (w.b[1] - w.a[1]) * t + w.n[1] * d],
+      p = (d: number): Point => [
+        w.a[0] + (w.b[0] - w.a[0]) * t + w.n[0] * d,
+        w.a[1] + (w.b[1] - w.a[1]) * t + w.n[1] * d,
+      ],
       q = [...w.n, 0];
     if (flat) {
       s.bar([...p(0.1), low], [...p(0.1), high - 0.6], 0.6, plain, q, 0.28, tone);
@@ -590,17 +740,29 @@ export const buttresses = (s, w, { every, plain, tone, trim, flat = false }) => 
     );
   }
 };
-export const coping = (s, w, { out, tall, look, trim }) => {
+interface CopingOptions {
+  out: number;
+  tall: number;
+  look: Look;
+  trim: number[];
+}
+export const coping = (s: Sheet, w: Wall, { out, tall, look, trim }: CopingOptions) => {
   if (Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.8) return;
   const level = Math.abs(w.a[2] - w.b[2]) < 0.05,
-    at = ([x, y, z]) => [
+    at = ([x, y, z]: number[]): Point => [
       x + w.n[0] * (level ? out / 2 : 0),
       y + w.n[1] * (level ? out / 2 : 0),
       z - (level ? tall / 2 - 0.02 : -0.12),
     ];
   s.bar(at(w.a), at(w.b), level ? out : 0.6, look, [0, 0, 1], level ? tall : 0.3, trim);
 };
-const chimneys = (s, { ring, high, peak }, count, turn, { tone, trim, plain }) => {
+const chimneys = (
+  s: Sheet,
+  { ring, high, peak }: { ring: Point[]; high: number; peak: number },
+  count: number,
+  turn: number,
+  { tone, trim, plain }: { tone?: number[]; trim: number[]; plain: string },
+) => {
   const edges = pairs(ring).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 6);
   for (let k = 0; k < Math.min(count, edges.length); k += 1) {
     const [a, b] = edges[Math.floor(((k + 0.5) / count) * edges.length)],
@@ -613,21 +775,64 @@ const chimneys = (s, { ring, high, peak }, count, turn, { tone, trim, plain }) =
     s.bar([...p, z], [...p, z + 0.25], 1.8, plain, n, 1.15, trim);
   }
 };
-const calm = (c) => {
+const calm = (c: number[]): number[] => {
   const grey = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   return c.map((v) => +(v + (grey - v) * 0.35).toFixed(4));
 };
-const linear = (hex) =>
+const linear = (hex: string): number[] =>
   [1, 3, 5].map((k) => {
     const v = Number.parseInt(hex.slice(k, k + 2), 16) / 255;
     return +(v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).toFixed(4);
   });
 const GREEN = linear("#6f9c86"),
   TIN = linear("#c3c6c8");
-const GLASS = { curtain: "curtain:0", silver: "silver" };
-export const dressed = (r, photo) => {
-  const st = { ...styles[r.style], ...(photo && { paint: [photo] }), ...r.dress },
-    pick = (l, k) => l[Math.floor(((r.own * 0.61803 + k * 0.37) % 1) * l.length)],
+const GLASS: Record<string, string> = { curtain: "curtain:0", silver: "silver" };
+const STYLES: Record<string, Style> = styles;
+interface Dress {
+  paint?: string[];
+  made?: number;
+  round?: boolean;
+  look?: string;
+  trim?: string;
+  roof?: string;
+  tiles?: string[];
+  buttress?: boolean;
+  dormers?: number;
+  chimneys?: number;
+  pilasters?: boolean;
+  crenel?: boolean;
+}
+interface OldPart {
+  ring: Point[];
+  holes: Point[][];
+  eaves: number;
+  top: number;
+  min: number;
+  tris: Point[][];
+  deck: Point[][];
+  glass: Point[][];
+  panes: Point[][];
+  lip: Point[][];
+  kind: string;
+  part: string;
+}
+interface OldBuilding {
+  own: number;
+  name: string;
+  file: string;
+  base: number;
+  style: string;
+  floors: number;
+  turn: number;
+  dress?: Dress;
+  parts: OldPart[];
+  towers: TowerSpec[];
+  porticos: PorticoSpec[];
+  gables?: GableSpec[] | true;
+}
+export const dressed = (r: OldBuilding, photo?: string) => {
+  const st: Style = { ...STYLES[r.style], ...(photo && { paint: [photo] }), ...r.dress },
+    pick = (l: string[], k: number): string => l[Math.floor(((r.own * 0.61803 + k * 0.37) % 1) * l.length)],
     made = st.made,
     plain = `masonry:${made}`,
     look =
@@ -693,18 +898,41 @@ export const dressed = (r, photo) => {
     parts,
   };
 };
-const capped = (roof, kit) =>
+const capped = (roof: string, kit: Kit): Roof =>
   roof === "tin" ? ["metal", TIN] : ["copper", kit.roof[0] === "copper" ? kit.roof[1] : GREEN];
-export const finish = (s, { old, kit, parts, stacks }, detail) => {
+interface Made {
+  old: OldBuilding;
+  kit: Kit;
+  parts: (OldPart & {
+    measured: number[];
+    height: number;
+    min: number | undefined;
+    ready: Point[][];
+    glassTop: Point[][];
+    body: string;
+    peak: number;
+    look: string;
+    tone: number[] | undefined;
+    dormers: { every: number; wide: number; high: number; above: number } | undefined;
+  })[];
+  stacks: number;
+}
+export const finish = (s: Sheet, { old, kit, parts, stacks }: Made, detail: boolean) => {
   for (const t of old.towers)
     tower(
       s,
       { ...t, turn: old.turn, floors: !kit.church && Math.abs(t.eaves - parts[0].eaves) < 3 ? old.floors : 0 },
-      t.roof ? { ...kit, roof: capped(t.roof, kit), dome: capped(t.roof, kit)[1] } : kit,
+      t.roof ? { ...kit, roof: capped(t.roof, kit), dome: roofTone(capped(t.roof, kit)) } : kit,
       detail,
     );
   for (const p of old.porticos) portico(s, p, kit, detail);
-  for (const p of old.gables === true ? ends(parts[0]) : (old.gables ?? [])) gable(s, p, kit, detail);
+  const coat = {
+    plain: kit.plain,
+    trim: kit.trim,
+    tone: kit.tone,
+    roof: [roofLook(kit.roof), roofTone(kit.roof)] as [Look, number[]],
+  };
+  for (const p of old.gables === true ? ends(parts[0]) : (old.gables ?? [])) gable(s, p, coat, detail);
   for (const p of parts) {
     for (const t of p.lip)
       s.put(
@@ -722,6 +950,7 @@ export const finish = (s, { old, kit, parts, stacks }, detail) => {
         normalOf(t),
         t.map(([x, y, z]) => [Math.hypot(x, y) % 97, z, 97, 97]),
         "curtain:3",
+        undefined,
       );
   }
   if (detail && stacks)
@@ -733,19 +962,26 @@ export const finish = (s, { old, kit, parts, stacks }, detail) => {
       kit,
     );
 };
-const normalOf = ([a, b, c]) => {
+const normalOf = ([a, b, c]: Point[]): Point => {
   const u = b.map((v, k) => v - a[k]),
     w = c.map((v, k) => v - a[k]);
   return unit([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
 };
-export const stands = ({ old, parts }, { at }, [ox, oy]) => {
-  const high = ([x, y], r) => {
+export const stands = (
+  {
+    old,
+    parts,
+  }: { old: { towers: TowerSpec[]; porticos: PorticoSpec[] }; parts: { ready: Point[][]; peak: number }[] },
+  { at }: { at: number[] },
+  [ox, oy]: number[],
+) => {
+  const high = ([x, y]: number[], r: number): number => {
     let z = -Infinity;
     for (let k = 0; k < at.length; k += 3)
       if (Math.hypot(at[k] + ox - x, oy - at[k + 2] - y) < r) z = Math.max(z, at[k + 1]);
     return z;
   };
-  const found = (list, test) => [list.filter(test).length, list.length];
+  const found = <T>(list: T[], test: (item: T) => boolean): [number, number] => [list.filter(test).length, list.length];
   return {
     towers: found(
       old.towers,
