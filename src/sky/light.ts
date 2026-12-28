@@ -1,4 +1,5 @@
 import { getMoonPosition, getPosition } from "suncalc";
+import { starTurn } from "./turn.ts";
 import moods from "./light.json" with { type: "json" };
 
 export type Rgb = [number, number, number];
@@ -6,6 +7,7 @@ export interface Light {
   way: Rgb;
   disc: Rgb;
   moon: Rgb;
+  stars: Rgb;
   sun: Rgb;
   power: number;
   top: Rgb;
@@ -17,6 +19,7 @@ export interface Light {
   night: number;
   exposure: number;
 }
+type Placed = "way" | "disc" | "moon" | "stars";
 const DAY = 15,
   OFFSET = [5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5],
   PLACE = [45.4207, -75.6967] as const,
@@ -24,7 +27,7 @@ const DAY = 15,
   HIGH = 0.17,
   THIN = 0.15,
   MOONLIT = 2027;
-const steps = moods as (Omit<Light, "way" | "disc" | "moon"> & { up: number })[];
+const steps = moods as (Omit<Light, Placed> & { up: number })[];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const blend = <T extends number | Rgb>(a: T, b: T, t: number): T =>
   (Array.isArray(a) ? a.map((v, k) => mix(v, (b as Rgb)[k], t)) : mix(a as number, b as number, t)) as T;
@@ -75,7 +78,8 @@ export const litOf = ({ disc, moon }: { disc: Rgb; moon: Rgb }): number =>
   (1 - disc.reduce((sum, v, k) => sum + v * moon[k], 0)) / 2;
 export const light = (month: number, hour: number, snow: number, today: Date | null = null): Light => {
   const { azimuth, altitude } = sunAt(month, hour),
-    above = skyAt(today ?? momentOf(month, hour, MOONLIT)),
+    when = today ?? momentOf(month, hour, MOONLIT),
+    above = skyAt(when),
     moonlit = above.moon[1] > HIGH && litOf(above) > THIN,
     k = Math.max(
       1,
@@ -92,7 +96,7 @@ export const light = (month: number, hour: number, snow: number, today: Date | n
         n,
         blend(a[n], b[n], t),
       ]),
-    ) as unknown as Omit<Light, "way" | "disc" | "moon">,
+    ) as unknown as Omit<Light, Placed>,
     grey = (c: Rgb): Rgb => {
       const m = (c[0] + c[1] + c[2]) / 3;
       return blend(c, [m, m * 1.02, m * 1.06], pale);
@@ -100,6 +104,7 @@ export const light = (month: number, hour: number, snow: number, today: Date | n
   return {
     ...out,
     ...above,
+    stars: starTurn(when),
     way: way.map((v) => v / l) as Rgb,
     top: grey(out.top),
     haze: grey(out.haze),

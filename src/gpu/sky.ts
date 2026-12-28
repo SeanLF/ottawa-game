@@ -1,3 +1,4 @@
+import { stars } from "./stars";
 import { twoShadows } from "./shadows";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -119,17 +120,9 @@ const above = (d: V3, more: V3 = vec3(0)): V3 => {
     clear = mix(air.haze, air.top, d.y.max(0).pow(0.55)).add(
       vec3(air.sun).mul(glow.pow(24).mul(0.18)).mul(air.night.oneMinus()),
     ),
-    star = d
-      .mul(190)
-      .floor()
-      .dot(vec3(12.99, 78.23, 37.72))
-      .sin()
-      .mul(43758.55)
-      .fract(),
-    stars = smoothstep(0.9985, 1, star).mul(air.night).mul(d.y.max(0)).mul(0.5),
     seen = mix(photo("noon", d), photo("evening", d), air.late).mul(air.bright),
     pale = mix(seen, vec3(evenly(seen)), 0.2).mul(1.25);
-  const open = dusk(d, mix(clear.add(stars), pale, air.day) as unknown as V3).add(more) as unknown as V3,
+  const open = dusk(d, mix(clear, pale, air.day) as unknown as V3).add(more) as unknown as V3,
     murk = air.mist.mul(1.35).sub(d.y.max(0).mul(0.4)).clamp(0, 1);
   return mix(deck(d, open).add(bow(d)), air.haze.mul(FOGGED), murk) as unknown as V3;
 };
@@ -203,12 +196,15 @@ export const sky = (real: THREE.WebGPURenderer) => {
     scene.fog = fog;
     (scene as unknown as { backgroundNode: unknown }).backgroundNode = shown;
     scene.add(sun, sun.target, fill);
+    const shine = stars(scene);
+    let lit: Light | null = null;
     return {
       sun,
       exposure: 1,
       reflect: (): void => {},
       tick: (): void => {
         fill.intensity = glow + now.flash.value * FLASH;
+        if (lit) shine(lit);
         if (asked === was || performance.now() - last < WAIT) return;
         last = performance.now();
         was = asked;
@@ -221,6 +217,7 @@ export const sky = (real: THREE.WebGPURenderer) => {
         sunWay.set(...l.way);
         air.disc.value.set(...l.disc);
         air.moon.value.set(...l.moon);
+        lit = l;
         air.top.value.setRGB(...l.top);
         air.haze.value.setRGB(...l.haze);
         air.sun.value.setRGB(...l.sun);
