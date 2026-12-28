@@ -9,7 +9,7 @@ import { painted, stoneSkin, type World } from "./skins";
 type V3 = Node<"vec3">;
 type F = Node<"float">;
 export const surfaced = (world: World, { parts, name, side }: Surface): { made: THREE.NodeMaterial; hole?: F } => {
-  const { look, tone, pixel, rough, shine, glow, hole, shape } = parts(),
+  const { look, tone, pixel, rough, shine, glow, hole, depth, shape } = parts(),
     row = rowOf(look),
     base = pixel ?? (varying(tone) as unknown as V3),
     fresh = (): THREE.MeshStandardNodeMaterial => {
@@ -30,6 +30,7 @@ export const surfaced = (world: World, { parts, name, side }: Surface): { made: 
     made.opacityNode = hole;
     made.alphaTest = 0.5;
   }
+  if (depth) made.depthNode = depth;
   if (shape) made.positionNode = placed(shape);
   made.name = name;
   made.side = side;

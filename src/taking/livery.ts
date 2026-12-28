@@ -340,7 +340,7 @@ export const coated = (plain: V3, row: F, p: V3, n: V3, tone: F, body: F): V3 =>
       ),
       end,
     ).div(vec2(WIDE, HIGH));
-  const art = texture(blank, at)
+  const art = texture(blank, vec2(at.x, at.y.oneMinus()))
       .onRenderUpdate(() => uCoats.value)
       .rgb.mul(tone),
     visible = step(0.5, row)

@@ -23,6 +23,7 @@ export interface Parts {
   shine?: Node<"float">;
   glow?: Node<"vec3">;
   hole?: Node<"float">;
+  depth?: Node<"float">;
   shape?: () => Placed;
 }
 export class Surface extends THREE.Material {
