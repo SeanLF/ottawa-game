@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Path, PlaneGeo
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { box as shapeBox, rod } from "../draw/shape.ts";
 import { curve, tube } from "../parts/maman.ts";
+import { PRINT } from "./print.ts";
 
 export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];
@@ -9,8 +10,7 @@ export const PAINT = 0,
   WOOD = 1,
   CLOTH = 3,
   GLOW = 6;
-const PRINT = 11,
-  LIT = 14,
+const LIT = 14,
   CREASE = 0.6;
 const hue = new Color(),
   THIN = 0.012;

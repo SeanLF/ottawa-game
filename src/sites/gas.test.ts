@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { layout, type Row } from "./gas.ts";
+import { gasKind, layout } from "./gas.ts";
 import kinds from "./kinds.json" with { type: "json" };
 import { clear, placed, taken } from "./rules.ts";
 import sample from "./sample.json" with { type: "json" };
 import type { Site } from "./site.ts";
 
-const row = kinds.gas as unknown as Row,
+const row = gasKind.parse(kinds.gas),
   sites = sample as unknown as Site[];
 
 test("three real stations each get a canopy, pumps, columns and a priced sign", () => {

@@ -1,8 +1,6 @@
 import { BufferAttribute, BufferGeometry, ConeGeometry } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { type builder, DARK, KIND, p3, STEEL } from "./shapes.ts";
-
-type Builder = ReturnType<typeof builder>;
+import { type Builder, DARK, KIND, p3, STEEL } from "./shapes.ts";
 
 const RIBS = 8,
   R = 0.58,

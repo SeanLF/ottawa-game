@@ -72,7 +72,7 @@
   "lights_18": { "made": true, "sizes": { "close": 488, "near": 296, "far": 144 } },
   "lights_19": { "made": true, "sizes": { "close": 504, "near": 312, "far": 152 } },
   "lights_20": { "made": true, "sizes": { "close": 528, "near": 320, "far": 160 } },
-  "lit_gate": { "made": true, "sizes": { "close": 2500, "near": 1500, "far": 800 }, "hearth": [["lamp", 0, 2.2, 0, 0.8]] },
+  "lit_gate": { "made": true, "sizes": { "close": 2500, "near": 1500, "far": 800 }, "solid": [[-3, -2, 0.3], [-3, 2, 0.3], [-1.5, -2, 0.3], [-1.5, 2, 0.3], [0, -2, 0.3], [0, 2, 0.3], [1.5, -2, 0.3], [1.5, 2, 0.3], [3, -2, 0.3], [3, 2, 0.3]], "hearth": [["lamp", 0, 2.2, 0, 0.8]] },
   "lit_star": { "made": true, "sizes": { "close": 134, "near": 134, "far": 134 }, "wide": 0.8, "hearth": [["lamp", 0, 1.7, 0, 0.9]] },
   "lit_balls": { "made": true, "sizes": { "close": 8000, "near": 2500, "far": 420 }, "wide": 1.7, "hearth": [["lamp", 0, 1.2, 0, 0.9]] },
   "lit_tree": { "made": true, "sizes": { "close": 3400, "near": 1500, "far": 470 }, "wide": 1.1, "hearth": [["lamp", 0, 1.6, 1.8, 0.8]] },

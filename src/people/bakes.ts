@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "./body.ts";
 import { type Body, cell, type Pose } from "./pose.ts";
 
-interface Act {
+export interface Act {
   frames: number;
   fps: number;
   speed: number;

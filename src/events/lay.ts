@@ -361,12 +361,7 @@ const laid = async (event) => {
         room = ROOM[kind],
         ribs = kind === "ribs" || kind in LINES,
         gate = model === "lit_gate",
-        feet =
-          kind in LINES
-            ? LINES[kind][0]
-            : ribs
-              ? RIBS
-              : [-3, -1.5, 0, 1.5, 3].flatMap((a) => [-2, 2].map((b) => [a, b])),
+        feet = kind in LINES ? LINES[kind][0] : ribs ? RIBS : models.lit_gate.solid,
         moves = span(-12, 12.1, 0.5)
           .flatMap((a) => span(-3, 3.1, 0.5).map((b) => [a, b]))
           .sort((a, b) => Math.hypot(a[0], 2 * a[1]) - Math.hypot(b[0], 2 * b[1]));
@@ -398,7 +393,7 @@ const laid = async (event) => {
         ...(ribs
           ? feet.map(([a, b]) => [s + a, t + b, LINES[kind]?.[1] ?? 0.9])
           : gate
-            ? feet.map(([a, b]) => [s + a, t + b, 0.3])
+            ? feet.map(([a, b, r]) => [s + a, t + b, r])
             : [[s, t, room]]),
       );
       pieces.push([model, round(x), round(y), round(face, 4), 1]);

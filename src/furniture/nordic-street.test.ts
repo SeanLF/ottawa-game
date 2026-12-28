@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import raw from "../../builder/kinds.json" with { type: "json" };
+import { itemKind } from "../design/item-kind.ts";
 import { FRONTS } from "./signals.ts";
 import { street } from "./nordic-street.ts";
 
-const kinds = JSON.parse(readFileSync(new URL("../../builder/kinds.json", import.meta.url), "utf8")) as {
-  name: string;
-  looks: { parts: [string][] }[];
-}[];
+const kinds = itemKind.loose().array().parse(raw);
 const named = new Set(kinds.flatMap((kind) => kind.looks.flatMap((look) => look.parts.map(([shape]) => shape))));
 const replaced = ["lamp_town", "lamp_globes", "bench_back", "bench_block", "bin_slats", "shelter_town", "stop_flag"];
 test("every replaced shape is one kind of the city, and each new shape has a maker", () => {

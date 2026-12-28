@@ -1,24 +1,23 @@
-import { mkdirSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
 import { Document, Logger, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import type { Form } from "./made.ts";
+import { itemKinds } from "../design/item-kind.ts";
+import { builders } from "./builders.ts";
 import { LOOKS } from "./looks.ts";
-import { shown } from "./events.ts";
-import { made as built } from "./made.ts";
-import type { Level, Model } from "./rows.ts";
-import { stands } from "./ribwall.ts";
+import type { Form } from "./made.ts";
+import raw from "./models.json" with { type: "json" };
+import { type Model, placedModels } from "./models.ts";
+import { type Level, placedKind } from "./rows.ts";
 import { DRY, goods } from "./winter.ts";
 
-type Maker = (level: Level) => Form;
-const made: Record<string, Maker> = { ...built, ...shown, ...stands };
 const looks: Record<string, number | undefined> = LOOKS;
 const wares: Record<string, (level: Level) => Pick<Form, "at" | "up" | "tone" | "index">> = goods;
 const [from, out, ...only] = process.argv.slice(2),
-  models: Record<string, Model> = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
+  models: Record<string, Model> = placedModels.parse(raw);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, S.ready]);
 mkdirSync(out, { recursive: true });
 const io = new NodeIO()
@@ -175,13 +174,20 @@ const formed = ({ at, up, tone, index }: Pick<Form, "at" | "up" | "tone" | "inde
   g.setIndex(index);
   return mergeVertices(g, 1e-4);
 };
+const finish = async (name: string, tag: Level, g: BufferGeometry, list: Uint32Array) => {
+  if (tag === "close") {
+    g.computeBoundingSphere();
+    itemKinds.parse([placedKind(name, models[name], g.boundingSphere?.radius ?? 0)]);
+  }
+  return write(`${out}/placed-${name}-${tag}.glb`, g, list);
+};
 for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entries(models)) {
   if (only.length && !only.includes(name)) continue;
-  if (made[name]) {
+  if (builders[name]) {
     const said: string[] = [];
     for (const tag of Object.keys(sizes) as Level[]) {
-      const g = formed(made[name](tag)),
-        [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, new Uint32Array(g.index?.array ?? []));
+      const g = formed(builders[name](tag)),
+        [tri, size] = await finish(name, tag, g, new Uint32Array(g.index?.array ?? []));
       said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
     }
     console.log(`${name}: ${said.join(", ")}`);
@@ -192,7 +198,7 @@ for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entrie
       said: string[] = [];
     for (const [tag, want] of Object.entries(sizes) as [Level, number][]) {
       const all = laden(base, base.index?.count ? reduce(base, want) : [], ware ? wares[ware](tag) : undefined, dry),
-        [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, all, new Uint32Array(all.index?.array ?? []));
+        [tri, size] = await finish(name, tag, all, new Uint32Array(all.index?.array ?? []));
       said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
     }
     console.log(`${name}: ${said.join(", ")}`);
@@ -201,7 +207,7 @@ for (const [name, { parts, sizes, skip, goods: ware, dry = 0 }] of Object.entrie
   const g = await gather(parts, skip),
     said: string[] = [`${name}: ${(g.index?.count ?? 0) / 3}`];
   for (const [tag, want] of Object.entries(sizes) as [Level, number][]) {
-    const [tri, size] = await write(`${out}/placed-${name}-${tag}.glb`, g, reduce(g, want));
+    const [tri, size] = await finish(name, tag, g, reduce(g, want));
     said.push(`${tag} ${tri} (${(size / 1000).toFixed(0)} kB)`);
   }
   console.log(said.join(", "));

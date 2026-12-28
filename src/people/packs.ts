@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { Vector3 } from "three";
 import { bodyOf, keptOf } from "./body.ts";
@@ -11,23 +10,26 @@ const [to] = process.argv.slice(2),
   FROM = -30,
   TO = 170,
   RAD = Math.PI / 180,
-  read = (name) => JSON.parse(readFileSync(`${to}/folk/${name}.json`, "utf8")),
-  LOOSE = [PIECE.hood, PIECE.fur, PIECE.scarf, PIECE.pom];
+  read = (name: string): { id: string }[] => JSON.parse(readFileSync(`${to}/folk/${name}.json`, "utf8")),
+  LOOSE: number[] = [PIECE.hood, PIECE.fur, PIECE.scarf, PIECE.pom];
 if (existsSync(`${to}/folk/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in props.ts`);
-const trunkOf = async (file, neck, wide) => {
-  const at = [],
-    loose = [],
-    index = [];
+const trunkOf = async (file: string, neck: Vector3, wide: number) => {
+  const at: number[] = [],
+    loose: boolean[] = [],
+    index: number[] = [],
+    point: number[] = [],
+    uv: number[] = [];
   for (const node of (await io.read(file)).getRoot().listNodes())
     for (const p of node.getMesh()?.listPrimitives() ?? []) {
       const m = node.getWorldMatrix(),
         base = at.length / 3,
         [P, U, G] = ["POSITION", "TEXCOORD_0", "_GARB"].map((n) => p.getAttribute(n)),
         I = p.getIndices();
+      if (!P || !U || !I) continue;
       for (let k = 0; k < P.getCount(); k += 1) {
-        const [x, y, z] = P.getElement(k, []),
-          [u, v] = U.getElement(k, []),
+        const [x, y, z] = P.getElement(k, point),
+          [u, v] = U.getElement(k, uv),
           g = G ? G.getScalar(k) : 0,
           now = [0, 1, 2].map((q) => m[q] * x + m[4 + q] * y + m[8 + q] * z + m[12 + q]);
         at.push(...now);
@@ -42,11 +44,11 @@ const trunkOf = async (file, neck, wide) => {
     }
   return caster(new Float32Array(at), index);
 };
-const people = {};
+const people: Record<string, (number | null)[][]> = {};
 let bone = -1;
 for (const { id } of [...read("index"), ...read("young")]) {
   const body = bodyOf(id),
-    rest = (n) => body.rest[body.names.indexOf(n)],
+    rest = (n: string) => body.rest[body.names.indexOf(n)],
     neck = rest("neck_01"),
     mid = rest("spine_04"),
     wide = rest("upperarm_l").x,
@@ -56,16 +58,16 @@ for (const { id } of [...read("index"), ...read("young")]) {
   people[id] = [];
   for (const coat of ["", "-coat-3"]) {
     const cast = await trunkOf(`${to}/folk/${id}${coat}-near.glb`, neck, wide),
-      way = (a) => new Vector3(0, Math.sin(a * RAD), Math.cos(a * RAD)),
+      way = (a: number) => new Vector3(0, Math.sin(a * RAD), Math.cos(a * RAD)),
       from = new Vector3(beside, mid.y, mid.z),
-      reach = (a) => cast(from, way(a), 0.33);
+      reach = (a: number) => cast(from, way(a), 0.33);
     const raw = Array.from({ length: STEPS }, (_, k) => reach(FROM + ((TO - FROM) * k) / (STEPS - 1))),
-      found = (k, d) => {
+      found = (k: number, d: number): number | null => {
         let q = k;
         while (q >= 0 && q < STEPS && raw[q] === null) q += d;
         return raw[q] ?? null;
       };
-    const round = raw.map((r, k) => {
+    const round: (number | null)[] = raw.map((r, k) => {
       if (r !== null) return r;
       const [a, b] = [found(k, -1), found(k, 1)];
       return a === null ? b : b === null ? a : (a + b) / 2;
@@ -73,14 +75,16 @@ for (const { id } of [...read("index"), ...read("young")]) {
     const back = Math.max(...[150, 160, 170, 180, 190, 200].map((a) => (reach(a) ?? 0) * -Math.cos(a * RAD))),
       side = cast(new Vector3(0, mid.y - 0.06, mid.z), new Vector3(1, 0, 0), wide, true) ?? wide * 0.8;
     people[id].push(
-      [mid.y, mid.z, beside, size, back, Math.max(side, beside * 1.25), ...round].map((v) => +v.toFixed(4)),
+      [mid.y, mid.z, beside, size, back, Math.max(side, beside * 1.25), ...round].map((v) =>
+        v === null ? null : +v.toFixed(4),
+      ),
     );
   }
 }
 if (
   Object.values(people)
     .flat(2)
-    .some((v) => !Number.isFinite(v))
+    .some((v) => v === null || !Number.isFinite(v))
 )
   throw new Error("a strap has no place to lie");
 writeFileSync(`${to}/folk/${NAME}.json`, JSON.stringify({ bone, people }));
