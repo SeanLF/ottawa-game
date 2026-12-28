@@ -4,8 +4,7 @@ import * as THREE from "three";
 import { spare, tablet } from "../detail/settings";
 import { type Pixels, pixels } from "../draw/pixels";
 import { windows } from "../crash/rule.ts";
-import { era, shared } from "../buildings/facade.glsl.ts";
-import { nearby, uNear } from "../draw/nearby";
+import { uNear } from "../draw/nearby";
 import { install, uGarden, uIce, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
 import { install as neon, neons } from "../neon/shader";
 import { install as old, uOld } from "../old/shader";
@@ -63,30 +62,6 @@ export const uni = {
   uDoors: { value: Array.from({ length: 8 }, () => new THREE.Vector4(1e6, 1e6, 0, 0)) },
   uBroken: { value: 0 },
   uHoles: { value: Array.from({ length: windows.most * 3 }, () => new THREE.Vector4()) },
-};
-export const patch = <M extends THREE.Material>(
-  material: M,
-  key: string,
-  vertexHead: string,
-  vertexBody: string,
-  fragmentHead: string,
-  edits: Record<string, string>,
-  more: Record<string, THREE.IUniform> = {},
-): M => {
-  material.customProgramCacheKey = () => key;
-  material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uni, more);
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\n${shared}\n${era}\n${nearby}\n${vertexHead}`)
-      .replace("#include <begin_vertex>", `vec3 transformed = position;\n${vertexBody}`);
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <common>",
-      `#include <common>\n${shared}\n${era}\n${nearby}\n${fragmentHead}`,
-    );
-    for (const [a, b] of Object.entries(edits))
-      s.fragmentShader = s.fragmentShader.replace(`#include <${a}>`, `#include <${a}>\n${b}`);
-  };
-  return material;
 };
 export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const names = new Map<number, string>();

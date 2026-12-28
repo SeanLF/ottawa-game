@@ -71,8 +71,11 @@ const vertex = () => {
     late = season.y.mul(1.5).sub(tone.mul(0.4)).clamp(0, 1),
     bare = step(part.w.mul(0.98).add(0.01), season.w.mul(1.51).sub(tone.mul(0.5)).clamp(0, 1))
       .mul(ever.add(grass).clamp(0, 1).oneMinus())
-      .mul(core.oneMinus());
-  return { part, kind, tree, which, k, ever, grass, tone, warm, season, core, stick, late, bare };
+      .mul(core.oneMinus()),
+    timber = is(which, 14)
+      .mul(core)
+      .mul(step(positionGeometry.y.mul(7), 3.2)) as unknown as F;
+  return { part, kind, tree, which, k, ever, grass, tone, warm, season, core, stick, late, bare, timber };
 };
 
 const picture = (leaves: THREE.Texture, v: ReturnType<typeof vertex>) => {
@@ -89,7 +92,7 @@ const picture = (leaves: THREE.Texture, v: ReturnType<typeof vertex>) => {
     c = texture(leaves, at).depth(told.z.add(0.5).floor()),
     far = at.mul(512),
     mip = max(far.dFdx().dot(far.dFdx()), far.dFdy().dot(far.dFdy())).log2().mul(0.5).max(0),
-    alpha = mix(c.a.mul(mip.mul(0.26).add(1)), float(1), told.w);
+    alpha = mix(c.a.mul(mip.mul(0.26).add(1)), float(1), max(told.w, v.timber));
   return { c, alpha };
 };
 
@@ -122,7 +125,7 @@ const dyed = (v: ReturnType<typeof vertex>, c: Node<"vec4">): V3 => {
   const A = varying(vec4(mix(leaf, straw, grass), grass)),
     B = varying(vec4(mix(petal, vec3(0.62, 0.45, 0.3), max(late, season.w)), is(which, 9))),
     C = varying(vec4(wood, max(bare, stick))),
-    D = varying(vec4(dim, snow, is(which, 14), positionGeometry.y.mul(7))),
+    D = varying(vec4(dim, snow, v.timber, positionGeometry.y.mul(7))),
     l = c.rgb.dot(vec3(0.3, 0.6, 0.1)),
     green = mix(l.mul(A.rgb), mix(vec3(l), c.rgb, 0.62), smoothstep(-0.01, 0.05, c.r.sub(c.g)).mul(A.w)),
     flower = mix(
@@ -132,7 +135,7 @@ const dyed = (v: ReturnType<typeof vertex>, c: Node<"vec4">): V3 => {
     ),
     body = mix(mix(green, flower, B.w).mul(D.x), C.rgb, C.w),
     timber = vec3(0.4, 0.25, 0.13).mul(smoothstep(0, 0.1, D.w.fract()).mul(0.6).add(0.4)),
-    boxed = mix(body, timber, D.z.mul(step(D.w, 3.2)));
+    boxed = mix(body, timber, D.z);
   return mix(boxed, vec3(0.6, 0.65, 0.72), D.y) as unknown as V3;
 };
 

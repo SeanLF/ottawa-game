@@ -19,6 +19,3 @@ vec3 frontLight(vec2 p) {
 float low(float h) { return h < 13.2 ? h : 13.2 + (h - 13.2) * 0.2; }
 float box1(float a, float b, float x, float s) { return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x)); }
 bool doorway(vec3 p, float more) { for (int k = 0; k < 8; k++) if (distance(p.xy, uDoors[k].xy) < uDoors[k].w + more && p.z < uDoors[k].z + 2.4) return true; return false; }${garden}`;
-
-export const era = `float oldAt(vec2 p) { return cityMix(p, uOld.xyz); }
-vec3 flameLit(vec3 c, float old) { return mix(c, c * vec3(0.66, 0.44, 0.24), old * uNight); }`;
