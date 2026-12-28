@@ -1,4 +1,3 @@
-// @ts-nocheck
 import place from "./aberdeen.json" with { type: "json" };
 import { frameOf, pen, sidesOf } from "./classic.ts";
 import { cupola } from "./college.ts";
@@ -6,6 +5,19 @@ import { letters } from "./extras.ts";
 import { pane, panel, pointed, reveal } from "./gothic.ts";
 import { hood, pierced, spot } from "./walls.ts";
 import { word } from "./word.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Pen = ReturnType<typeof pen>;
+type Side = ReturnType<typeof sidesOf>[number];
+type Spot = Parameters<typeof panel>[2][number];
+type Opening = Parameters<typeof pierced>[2];
+type Skin = Opening["skins"][number];
+type Hole = NonNullable<Opening["holes"]>[number];
+interface Draw extends Pen {
+  s: Sheet;
+}
 
 const FRAME = frameOf(place.turn, place.middle),
   [L, H] = place.half,
@@ -19,20 +31,20 @@ const CREAM = [0.6, 0.5, 0.3],
   FOOT = [0.3, 0.29, 0.27],
   METAL = "plaster",
   INK = [0.09, 0.1, 0.085];
-const range = (n) => Array.from({ length: n }, (_, k) => k),
-  side = (a, b) => sidesOf([a, b])[0],
-  box = (u0, u1, v0, v1) => [
+const range = (n: number): number[] => Array.from({ length: n }, (_, k) => k),
+  side = (a: Point, b: Point): Side => sidesOf([a, b])[0],
+  box = (u0: number, u1: number, v0: number, v1: number): Point[] => [
     [u0, v0],
     [u1, v0],
     [u1, v1],
     [u0, v1],
   ];
-const SKINS = (to) => [
+const SKINS = (to: number): Skin[] => [
   [0.5, "concrete", FOOT, 0.08],
   [to, METAL, CREAM],
 ];
 const FRONTS = place.porches.map((p) => {
-  const ends = {
+  const corners: Record<string, [Point, Point]> = {
       south: [
         [-p.wide, -p.out],
         [p.wide, -p.out],
@@ -49,20 +61,30 @@ const FRONTS = place.porches.map((p) => {
         [-p.out, p.wide],
         [-p.out, -p.wide],
       ],
-    }[p.side],
+    },
+    ends = corners[p.side],
     long = p.side === "south" || p.side === "north";
+  if (!ends) throw new Error("no porch side");
   return { ...p, long, w: side(...ends), deep: p.out - (long ? H : L), door: place.door[long ? "long" : "end"] };
 });
 
-const moulding = (d, w, u0, u1, z0, z1, out, tone = TRIM) =>
-  d.block(w, u0, u1, z0, z1, 0, out, "plaster", tone, { top: out > 0.12, under: out > 0.12 });
-const pilaster = (d, w, u, z1, detail, wide = 0.55) => {
+const moulding = (
+  d: Draw,
+  w: Side,
+  u0: number,
+  u1: number,
+  z0: number,
+  z1: number,
+  out: number,
+  tone: number[] = TRIM,
+): void => d.block(w, u0, u1, z0, z1, 0, out, "plaster", tone, { top: out > 0.12, under: out > 0.12 });
+const pilaster = (d: Draw, w: Side, u: number, z1: number, detail: boolean, wide = 0.55): void => {
   moulding(d, w, u - wide / 2, u + wide / 2, 0, z1, 0.16);
   if (!detail) return;
   moulding(d, w, u - wide / 2 - 0.08, u + wide / 2 + 0.08, 0, 0.9, 0.24);
   moulding(d, w, u - wide / 2 - 0.1, u + wide / 2 + 0.1, z1 - 0.42, z1, 0.27);
 };
-const hole = (mid, half, z0, z1, rise, more = {}) => ({
+const hole = (mid: number, half: number, z0: number, z1: number, rise: number, more: Partial<Hole> = {}): Hole => ({
   u0: mid - half,
   u1: mid + half,
   z0,
@@ -75,7 +97,15 @@ const hole = (mid, half, z0, z1, rise, more = {}) => ({
   deep: 0.24,
   ...more,
 });
-const shingles = (d, a, b, u0, u1, look = "metal", tone = SILVER) => {
+const shingles = (
+  d: Draw,
+  a: Point,
+  b: Point,
+  u0: number,
+  u1: number,
+  look = "metal",
+  tone: number[] = SILVER,
+): void => {
   const run = Math.hypot(b[0] - a[0], b[1] - a[1]),
     long = Math.abs(u1 - u0),
     n = [0, b[1] - a[1], Math.abs(a[0] - b[0])],
@@ -99,12 +129,14 @@ const shingles = (d, a, b, u0, u1, look = "metal", tone = SILVER) => {
   );
 };
 
-const hall = (d, detail) => {
+const hall = (d: Draw, detail: boolean): void => {
   const { from, to, half, every } = place.band,
     up = place.roof,
     top = place.crest;
   for (const e of [-1, 1]) {
-    const wide = FRONTS.find((f) => f.side === (e < 0 ? "south" : "north")).wide;
+    const front = FRONTS.find((f) => f.side === (e < 0 ? "south" : "north"));
+    if (!front) throw new Error("no porch");
+    const wide = front.wide;
     for (const [u0, u1] of [
       [-L, -wide],
       [wide, L],
@@ -142,13 +174,13 @@ const hall = (d, detail) => {
           ),
         );
     }
-    const line = [[H + 0.55, EAVES - 0.45], ...up.slice(1)].map(([v, z]) => [v * e, z]);
+    const line: Point[] = [[H + 0.55, EAVES - 0.45], ...up.slice(1)].map(([v, z]): Point => [v * e, z]);
     for (let k = 1; k < line.length; k += 1)
       if (detail || k % 2 || k === line.length - 1) {
         const a = line[detail || k === 1 ? k - 1 : Math.max(0, k - 2)];
         shingles(d, a, line[k], -L - 0.35, L + 0.35);
       }
-    const [v, z0] = up.at(-1),
+    const [v, z0] = up[up.length - 1],
       z1 = top[0][1],
       w = e < 0 ? side([-L, -v], [L, -v]) : side([L, v], [-L, v]),
       n = Math.floor(w.long / every),
@@ -169,19 +201,19 @@ const hall = (d, detail) => {
       detail,
     );
     moulding(d, w, 0, w.long, z1 - 0.2, z1, 0.3);
-    const cap = [[v + 0.55, z1 - 0.12], ...top.slice(1)].map(([q, z]) => [q * e, z]);
+    const cap: Point[] = [[v + 0.55, z1 - 0.12], ...top.slice(1)].map(([q, z]): Point => [q * e, z]);
     for (let k = 1; k < cap.length; k += 1) shingles(d, cap[k - 1], cap[k], -L - 0.35, L + 0.35);
   }
   const { arch: big, flank, high } = place.ends,
     half2 = [...up, ...top],
-    ring = [
+    ring: Spot[] = [
       [0, -1],
       [2 * H, -1],
-      ...half2.map(([v, z]) => [H + v, z]),
+      ...half2.map(([v, z]): Spot => [H + v, z]),
       ...half2
         .slice(0, -1)
         .reverse()
-        .map(([v, z]) => [H - v, z]),
+        .map(([v, z]): Spot => [H - v, z]),
     ];
   for (const e of [-1, 1]) {
     const w = e < 0 ? side([-L, H], [-L, -H]) : side([L, -H], [L, H]);
@@ -191,7 +223,7 @@ const hall = (d, detail) => {
         ),
       ),
       flat = [-1, 1].flatMap((q) =>
-        [-1, 1].map((o) => {
+        [-1, 1].map((o): Spot[] => {
           const m = H + q * big.at + o * flank.off;
           return [
             [m - flank.half, big.from],
@@ -214,7 +246,7 @@ const hall = (d, detail) => {
         z0 = Math.min(...zs),
         z1 = Math.max(...zs),
         n = Math.round((u1 - u0) / 0.85),
-        head = (u) =>
+        head = (u: number): number =>
           o.length > 4
             ? z1 - (u1 - u0) / 2 + Math.sqrt(Math.max(0, ((u1 - u0) / 2) ** 2 - (u - (u0 + u1) / 2) ** 2))
             : z1;
@@ -245,12 +277,12 @@ const hall = (d, detail) => {
             true,
           );
     d.plate(w, 0, 2 * H, -1, 0.5, 0.08, "concrete", FOOT);
-    const edge = [
-      ...half2.map(([v, z]) => [v, z]),
+    const edge: Point[] = [
+      ...half2.map(([v, z]): Point => [v, z]),
       ...half2
         .slice(0, -1)
         .reverse()
-        .map(([v, z]) => [-v, z]),
+        .map(([v, z]): Point => [-v, z]),
     ];
     for (let k = 1; k < edge.length; k += 1)
       if (detail || k % 2) {
@@ -267,7 +299,7 @@ const hall = (d, detail) => {
       }
   }
 };
-const dome = (d, detail) => {
+const dome = (d: Draw, detail: boolean): void => {
   const profile = [
       [7.7, 19.6],
       [7.7, 22.9],
@@ -299,7 +331,7 @@ const dome = (d, detail) => {
     );
     for (const k of range(8)) {
       const t = (k * Math.PI) / 4,
-        at = ([r, z]) => d.place([Math.cos(t) * (r + 0.02), Math.sin(t) * (r + 0.02), z + 0.03]),
+        at = ([r, z]: Point): Point => d.place([Math.cos(t) * (r + 0.02), Math.sin(t) * (r + 0.02), z + 0.03]),
         rib = profile.slice(4);
       for (let q = 1; q < rib.length; q += 1)
         d.s.bar(at(rib[q - 1]), at(rib[q]), 0.2, "plaster", [0, 0, 1], 0.12, TRIM);
@@ -307,7 +339,7 @@ const dome = (d, detail) => {
   }
   cupola(d, [0, 0, 1.55, 8], 31.3, detail, [TRIM, SILVER]);
 };
-const tower = (d, [u, v], half, top, detail) => {
+const tower = (d: Draw, [u, v]: [number, number], half: number, top: number, detail: boolean): void => {
   const ring = box(u - half, u + half, v - half, v + half),
     sides = sidesOf(ring);
   for (const w of sides) {
@@ -341,7 +373,8 @@ const tower = (d, [u, v], half, top, detail) => {
   d.lid(ring, top, "metal", SILVER);
   cupola(d, [u, v, half * 0.92, 4], top - 0.2, detail, [TRIM, SILVER]);
 };
-const porch = (d, { w, deep, wide, door, side: name }, detail) => {
+type Front = (typeof FRONTS)[number];
+const porch = (d: Draw, { w, deep, wide, door, side: name }: Front, detail: boolean): void => {
   const m = w.long / 2,
     top = 8.6,
     attic = 11.3,
@@ -391,7 +424,7 @@ const porch = (d, { w, deep, wide, door, side: name }, detail) => {
   moulding(d, w, 0, w.long, top - 0.15, top + 0.15, 0.45);
   for (const u of [-3.05, 3.05]) moulding(d, w, m + u - 0.25, m + u + 0.25, top + 0.15, attic, 0.12);
   moulding(d, w, 0, w.long, attic - 0.3, attic, 0.32);
-  const head = [
+  const head: Spot[] = [
     [m - slope, attic],
     [m + slope, attic],
     [m, peak],
@@ -451,11 +484,12 @@ const porch = (d, { w, deep, wide, door, side: name }, detail) => {
     );
     tower(d, [e * (wide - 1.2), v0 - s * 1.2], 1.32, 11.9, detail);
   }
-  if (detail)
-    for (const [text, up] of [
+  if (detail) {
+    const labels: [string, number][] = [
       ["ABERDEEN PAVILION", 10.1],
       ["PAVILLON ABERDEEN", 9.4],
-    ])
+    ];
+    for (const [text, up] of labels)
       letters(
         d.s,
         {
@@ -469,8 +503,9 @@ const porch = (d, { w, deep, wide, door, side: name }, detail) => {
         word(text, 0.36),
         false,
       );
+  }
 };
-const portal = (d, { w, deep, door }, detail) => {
+const portal = (d: Draw, { w, deep, door }: Front, detail: boolean): void => {
   const m = w.long / 2,
     top = 8.2,
     high = 13.2,
@@ -554,8 +589,8 @@ const portal = (d, { w, deep, door }, detail) => {
     SILVER,
   );
 };
-export const aberdeen = (s, _x, _y, detail) => {
-  const d = { ...pen(s, FRAME), s };
+export const aberdeen = (s: Sheet, _x: number, _y: number, detail: boolean): void => {
+  const d: Draw = { ...pen(s, FRAME), s };
   hall(d, detail);
   dome(d, detail);
   for (const f of FRONTS) (f.long ? porch : portal)(d, f, detail);
