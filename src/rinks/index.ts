@@ -8,6 +8,7 @@ import { type Act, strideOf } from "../water/stride";
 import { shod } from "../pistes/shod";
 import { banks, SITS } from "../seats/places.ts";
 import { layers, world as settings } from "../core/world";
+import type { Laid, LayPlace } from "../furniture";
 import { build, type Built, type Rink } from "./build";
 import { type Game, kickOff, play } from "./game";
 import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice";
@@ -44,6 +45,7 @@ interface Open {
   game: Game | null;
   team: Body[];
   sitting: (Body | null)[];
+  clear: () => void;
 }
 interface Known {
   rink: Rink;
@@ -63,7 +65,11 @@ const box = (from: THREE.Vector3, to: THREE.Vector3, wide: number, tall: number)
     .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), way.normalize()))
     .translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
 };
-export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) => number | null) => {
+export const rinks = async (
+  scene: THREE.Scene,
+  height: (x: number, y: number) => number | null,
+  lampLay?: (kind: string, places: readonly LayPlace[]) => Laid,
+) => {
   const folk = await company(scene),
     boots = await shod(scene, folk, false, rules.boots),
     all: Known[] = (places as Rink[]).map((rink) => {
@@ -111,10 +117,12 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
       built = build(rink, loop, height),
       row = rules.kinds[rink.kind];
     if (!built) return;
-    const { level, group, seats, posts } = built,
+    const { level, group, seats, posts, lamps } = built,
       sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind), posts },
       most = widest(loop),
-      game = row.game ? kickOff(frame.long, frame.wide, row.game) : null;
+      game = row.game ? kickOff(frame.long, frame.wide, row.game) : null,
+      placed = lampLay ? lampLay("lamp_town", lamps) : { posts: [], clear: () => {} };
+    posts.push(...placed.posts);
     group.name = named;
     scene.add(group);
     sheets.add(sheet);
@@ -141,6 +149,7 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
       game,
       team: game ? game.players.map(() => pick(rules.game.young, 4, "skate")) : [],
       sitting: seats.map(() => (chance() < 0.55 ? pick(rules.skate.young, 0, "sit") : null)),
+      clear: placed.clear,
       turners: game
         ? []
         : Array.from({ length: Math.min(row.most, Math.round(loop.area / row.each)) }, () => {
@@ -156,7 +165,8 @@ export const rinks = async (scene: THREE.Scene, height: (x: number, y: number) =
   };
   const stop = (known: Known) => {
     if (!known.open) return;
-    const { built, sheet } = known.open;
+    const { built, sheet, clear } = known.open;
+    clear();
     scene.remove(built.group);
     built.group.traverse((o) => {
       if (o instanceof THREE.Mesh) o.geometry.dispose();
