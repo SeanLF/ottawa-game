@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import type { ItemRow, Place } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { reasonOf, type Source } from "./items-source.ts";
 import { field, spacing } from "./items.json";
 
 interface Drawn {
@@ -24,21 +24,21 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
     loading = new Set<string>(),
     broken = new Set<string>();
   let chosen = rows[0]?.name ?? "";
-  const note = (place: Place) => {
-    const text = `${place.source}: ${place.name} could not be drawn`;
+  const note = (place: Place, why?: unknown) => {
+    const text = `${place.source}: ${place.name} could not be drawn${why === undefined ? "" : `: ${reasonOf(why)}`}`;
     if (!notes.includes(text)) {
       notes.push(text);
       update();
     }
   };
-  const fail = (row: ItemRow | undefined, place: Place) => {
+  const fail = (row: ItemRow | undefined, place: Place, why?: unknown) => {
     broken.add(place.id);
     if (row) {
       const at = row.places.indexOf(place);
       if (at >= 0) row.places.splice(at, 1);
     }
     plaques.get(place.id)?.removeFromParent();
-    note(place);
+    note(place, why);
   };
   const request = (row: ItemRow, place: Place, source: Source) => {
     loading.add(place.id);
@@ -51,9 +51,9 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           scene.add(object);
           nodes.set(place.id, { object, place });
         },
-        () => {
+        (error: unknown) => {
           loading.delete(place.id);
-          fail(row, place);
+          fail(row, place, error);
         },
       );
   };
@@ -64,7 +64,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
   };
   const visit = (row: ItemRow, place: Place, eyeX: number, eyeY: number) => {
     const source = byName.get(place.source);
-    if (!source) return fail(row, place);
+    if (!source) return fail(row, place, new Error("no source"));
     const loaded = nodes.get(place.id),
       show = row.name === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) < NEAR;
     if (!loaded && show && !loading.has(place.id) && !broken.has(place.id)) request(row, place, source);

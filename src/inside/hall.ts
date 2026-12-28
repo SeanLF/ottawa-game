@@ -86,7 +86,7 @@ const TONE: Partial<Record<Stuff, keyof Omit<Look, "warm" | "carpet">>> = {
   ruby: "ruby",
   glow: "lamp",
 };
-const paints = (clad: Stage["clad"]) => {
+export const paints = (clad?: Stage["clad"]) => {
   const plain = (more: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial =>
     new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85, ...more });
   return {
