@@ -72,6 +72,12 @@
       { "id": "bendy", "about": "An 18-metre bus with a joint.", "says": "Articulated bus", "symbol": "car.fill", "where": "On its route, or at a stop.", "found": ["bendy"], "roams": true, "not": ["old", "solarpunk"] },
       { "id": "schoolbus", "about": "Slow to start, slow to turn, hard to miss.", "says": "School bus", "symbol": "car.fill", "where": "On school days, in the morning and the afternoon.", "found": ["schoolbus"], "roams": "school", "not": ["old", "solarpunk"] }
     ] },
+    { "says": "Airport", "slots": [
+      { "id": "garage-apron-tug", "about": "Small, slow and made to pull bags.", "says": "Luggage tractor", "symbol": "car.fill", "where": "At an airport gate.", "found": ["apron-tug"], "not": ["old", "solarpunk", "cyberpunk"] },
+      { "id": "garage-apron-belt", "about": "A conveyor on wheels. Slower still.", "says": "Belt loader", "symbol": "car.fill", "where": "At an airport gate.", "found": ["apron-belt"], "not": ["old", "solarpunk", "cyberpunk"] },
+      { "id": "garage-apron-truck", "about": "White box, meals in the back.", "says": "Catering truck", "symbol": "car.fill", "where": "At an airport gate.", "found": ["apron-truck"], "not": ["old", "solarpunk", "cyberpunk"] },
+      { "id": "garage-apron-gpu", "about": "Feeds a parked plane. Barely moves.", "says": "Power unit", "symbol": "car.fill", "where": "At an airport gate.", "found": ["apron-gpu"], "not": ["old", "solarpunk", "cyberpunk"] }
+    ] },
     { "says": "Carriages", "slots": [
       { "id": "cart", "about": "One horse and two wheels. Hold on.", "says": "Cart", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["cart", "cart-snow"], "roams": true, "not": ["today", "solarpunk", "cyberpunk"] },
       { "id": "dray", "about": "Made for white pine. Slow with a load.", "says": "Lumber wagon", "symbol": "figure.equestrian.sports", "where": "On the streets by day.", "found": ["dray", "dray-snow"], "roams": true, "not": ["today", "solarpunk", "cyberpunk"] },

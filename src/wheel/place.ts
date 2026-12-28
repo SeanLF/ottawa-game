@@ -1,4 +1,5 @@
 import type { State } from "../core/state.ts";
+import gates from "../planes/gates.json" with { type: "json" };
 import { BERTHS } from "../stations/stations.ts";
 import { POSTS, table } from "../taking/posts.ts";
 import decorated from "../traffic/decorated.json" with { type: "json" };
@@ -10,6 +11,7 @@ const AREAS = [
   { model: decorated.id, styles: decorated.styles, at: [(west + east) / 2, (south + north) / 2] as const },
 ];
 const PARKED = [
+  ...gates.map(({ model, x, y }) => ({ model, at: [x, y] as const })),
   ...BERTHS.map(({ car, x, y }) => ({ model: car.model, at: [x, y] as const })),
   ...POSTS.filter((p) => p.kind === "car" && !p.dream).map(({ dress, x, y }) => ({
     model: table.cars[dress].model,

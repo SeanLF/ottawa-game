@@ -76,6 +76,7 @@ import { footing } from "../people/footing";
 import { crowdDay, shutToday } from "../events/mass/areas";
 import { bygone } from "../old/bygone";
 import { past } from "../core/past";
+import { jet } from "../planes/jet";
 import rules from "./traffic.json";
 import type { Box } from "../transit/sight";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
@@ -342,6 +343,7 @@ interface Ground {
   ) => void;
   swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void;
 }
+const RAMP_PAINT = "#e8e9e4";
 const STAYS = 90,
   TOUCHES = 0.85,
   REACH = 300,
@@ -482,6 +484,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         "rescue-1",
         "decorated-1",
         WORKS_LIST,
+        "apron-1",
         "bikes-2",
         "helmets",
         "motorcycle-1",
@@ -1893,6 +1896,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     clock = 0,
     tractor: Parked | null = null,
     tractorTaken = false,
+    ramped = new Map<string, Parked>(),
     worksAgain = 0;
   const gone = (k: number) => {
     const r = rides[k];
@@ -2063,6 +2067,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (z !== null && Math.hypot(x - me.x, y - me.y) < REACH && !world.solid(x, y) && free(x, y, 3))
         tractor = park({ model: "farm-tractor", x, y, z, paint, face, driver: 0 });
     }
+    apronParks();
     if (shift && want.cars && clock >= worksAgain) {
       worksAgain = clock + works.garbage.retry;
       if (arrive("cars", true, "garbage-truck")) have.cars += 1;
@@ -2801,6 +2806,21 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     const one: Parked = { ...at, kind: home.kind, draw, yard: home.yard };
     sets(one);
     return one;
+  };
+  const apronParks = (): void => {
+    if (past()) {
+      for (const p of ramped.values()) unpark(p);
+      ramped.clear();
+      return;
+    }
+    for (const { model, x, y, face } of jet.spots) {
+      const key = `${x},${y}`;
+      if (ramped.has(key) || Math.hypot(x - me.x, y - me.y) > REACH) continue;
+      const z = world.height(x, y);
+      if (z === null) continue;
+      const one = park({ model, x, y, z, paint: RAMP_PAINT, face, driver: 0 });
+      if (one) ramped.set(key, one);
+    }
   };
   const lifts = (
     one: Parked,

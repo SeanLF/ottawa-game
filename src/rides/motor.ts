@@ -22,7 +22,7 @@ import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
 import { beside, lowered } from "./window.ts";
 
-const LISTS = ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "machines-4"],
+const LISTS = ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "apron-1", "machines-4"],
   SMOOTH = 8,
   SLOW = 0.2,
   BRAKES = -0.9;

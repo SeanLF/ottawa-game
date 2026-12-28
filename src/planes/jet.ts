@@ -9,6 +9,7 @@ import { type Alone, alone } from "./alone.ts";
 import { type Blast, type Flames, type Into, sizeOf, type Soot } from "./blast.ts";
 import { FIGHTER, HELI, KINDS, offPlane, REACH } from "./hull.ts";
 import { aloft, parked, type Run, stands } from "./run.ts";
+import type { Spot } from "./ramp.ts";
 import { atBridge, atPlane, dented, exits, PARTS, type Part, type Solid } from "./taxi.ts";
 import { sounds } from "../sound/sounds.ts";
 
@@ -79,6 +80,7 @@ export const jet: {
   guests: Guest[];
   works: number;
   ramp: readonly Box[];
+  spots: readonly Spot[];
 } = {
   now: null,
   run: parked(0),
@@ -94,6 +96,7 @@ export const jet: {
   guests: [],
   works: 0,
   ramp: [],
+  spots: [],
 };
 let had: Fly = "arms",
   last = -1,
