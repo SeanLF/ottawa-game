@@ -25,6 +25,7 @@ import {
   traced,
   vault,
 } from "./extras.ts";
+import { archway, front, merged } from "./stonefront.ts";
 import { buttresses, coping, dressed, finish, greatWindow, stands } from "./old.ts";
 import { terminal, TERMINAL_WALLS } from "./terminal.ts";
 import { mill, sulphite, SULPHITE_SMOKE, SULPHITE_WALLS, VAPOUR } from "./mill.ts";
@@ -67,6 +68,7 @@ import { aberdeen } from "./aberdeen.ts";
 import { nature, queens } from "./nature.ts";
 import { refuge, WALLS as REFUGE } from "./refuge.ts";
 import { BASE, garage } from "./garage.ts";
+import { forecourt } from "./forecourt.ts";
 import { folly, PLACE as FOLLY_PLACE, WALLS as FOLLY_WALLS } from "./folly.ts";
 import { welcome, WALLS as WELCOME_WALLS, DECKS as WELCOME_DECKS } from "./welcome.ts";
 import { maman } from "./maman.ts";
@@ -213,6 +215,12 @@ const colonnade = (s, part, row, DEEP, detail) => {
   );
 };
 
+const crest = (s, roof, { above, look, tone }) => {
+  const { rim, creases } = edges(roof);
+  for (const { a, b } of [...rim, ...creases])
+    if (a[2] > above && Math.abs(a[2] - b[2]) < 0.05)
+      s.bar([a[0], a[1], a[2] + 0.2], [b[0], b[1], b[2] + 0.2], 0.12, look, [0, 0, 1], 0.45, tone);
+};
 const build = async (row, detail) => {
   const from = row.old
       ? row
@@ -274,6 +282,8 @@ const build = async (row, detail) => {
         return !parts.some((o) => o !== p && o.glass && covers(o, ex, ey));
       });
   const bodies = parts.filter((p) => !p.outer);
+  const faced = [],
+    facade = detail ? row.front : undefined;
   const near = (q, w, r = 6) => Math.hypot(q.m[0] - w.x, q.m[1] - w.y) < r,
     inHall = (p) => row.hall && p.glass && near(p, row.hall, row.hall.reach) && p.size < 40,
     steel = (a, b) => {
@@ -323,6 +333,10 @@ const build = async (row, detail) => {
       }
       if (p.band && !p.glass) {
         recess(s, w, p.band, { wall: stone, tone: tone(stone), detail });
+        continue;
+      }
+      if (!p.glass && facade) {
+        faced.push(w);
         continue;
       }
       if (!p.glass) {
@@ -376,10 +390,11 @@ const build = async (row, detail) => {
             s,
             e,
             { ...DORMER, ...row.dormers },
-            { wall: stone, roof: over },
-            { wall: tone(stone), roof: tone(over) },
+            { wall: row.dormers?.clad ? over : (facade?.look ?? stone), roof: over },
+            { wall: row.dormers?.clad ? tone(over) : (facade?.trim ?? tone(stone)), roof: tone(over) },
           );
     }
+    if (facade?.crest) crest(s, p.roof, facade.crest);
     for (const z of p.decks ?? [])
       s.roof(
         "solid",
@@ -433,6 +448,10 @@ const build = async (row, detail) => {
       }
       left -= long;
     });
+  }
+  if (facade) {
+    for (const w of merged(faced)) front(s, w, facade, row.doors ?? [], detail);
+    if (facade.arch) archway(s, facade.arch, facade);
   }
   if (row.old) {
     finish(s, row, detail);
@@ -796,6 +815,16 @@ const THINGS = [
     decks: CLIFF_DECKS,
     edges: CLIFF_EDGES,
     draw: cliff,
+  },
+  {
+    name: "Steps of the Supreme Court",
+    file: "supreme-court-steps",
+    x: -673.06,
+    y: 115,
+    z: 70.12,
+    r: 18,
+    own: [953823790],
+    draw: forecourt,
   },
   {
     name: "Tabaret Hall",

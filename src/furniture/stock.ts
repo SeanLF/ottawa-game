@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cover } from "./covers";
 import type { Fences } from "./fences";
-import { siteShapes, withSites } from "../sites";
+import { siteShapes, withSites } from "../sites/index.ts";
 import { forms, withWorks } from "./works";
 
 export type Level = "near" | "far" | "speck";

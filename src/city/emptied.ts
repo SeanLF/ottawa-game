@@ -1,7 +1,7 @@
 import steps from "../inside/steps.json" with { type: "json" };
 import stands from "./stands.json" with { type: "json" };
 import halls from "../transit/halls.json" with { type: "json" };
-import { roofsTaken } from "../sites";
+import { roofsTaken } from "../sites/index.ts";
 import { footprint, inside, offWall, type Row } from "../shell/owner.ts";
 
 interface Site {
