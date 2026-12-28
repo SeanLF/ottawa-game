@@ -48,7 +48,7 @@ interface Coat {
   gloss?: number;
 }
 
-const CALM = 0.72,
+const CALM = 0.88,
   SOIL = vec3(0.16, 0.135, 0.105),
   room = uniform(1).setGroup(renderGroup);
 const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
@@ -91,24 +91,13 @@ const leaning = (map: THREE.Texture, wide: number, high: number, much: number): 
 const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
 
 const weathered = (world: World, colour: V3, dirt: number, foot = true): { colour: V3; rough: F } => {
-  const { noise } = world,
-    big = around(noise, 31).r,
-    mid = around(noise, 9).g,
-    runs = around(noise, 7).b,
-    fine = around(noise, 2.2).a,
-    rise = foot ? riseOver(world) : float(9);
-  const stain = big
+  const age = around(world.noise, 14),
+    low = foot ? smoothstep(0.05, 0.6, age.g.mul(1.6).add(0.2).sub(riseOver(world))).mul(0.3 * dirt) : float(0),
+    stain = age.r
       .sub(0.5)
-      .mul(0.34 * dirt)
-      .add(mid.sub(0.5).mul(0.2 * dirt))
-      .add(fine.sub(0.5).mul(0.18 * dirt)),
-    wash = smoothstep(0.5, 0.72, runs).mul(0.14 * dirt),
-    low = smoothstep(0.1, 0.35, max(0, float(1.05).add(mid.sub(0.5).mul(2.4)).sub(rise)).div(2)).mul(0.28 * dirt);
-  const aged = colour.mul(stain.add(1).clamp(0.5, 1.4)).mul(mix(vec3(1.02, 1, 0.97), vec3(0.98, 1, 1.02), big));
-  return {
-    colour: mix(mix(aged, aged.mul(vec3(0.52, 0.5, 0.48)), wash), mix(aged.mul(0.5), SOIL.mul(0.6), 0.45), low),
-    rough: wash.add(low).mul(0.12),
-  };
+      .mul(0.3 * dirt)
+      .add(1);
+  return { colour: mix(colour.mul(stain), SOIL.mul(0.7), low) as unknown as V3, rough: low.mul(0.12) };
 };
 
 export const scans = { on: true };
@@ -290,22 +279,9 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   };
 };
 export const trodden = ({ noise }: World, colour: V3, high: F): { colour: V3; rough: F } => {
-  const at = positionWorld.xz,
-    big = spots(noise, 37, at).r,
-    mid = spots(noise, 11, at.yx).g,
-    fine = spots(noise, 1.7, at).a,
-    dust = smoothstep(0.4, 0.68, mid.mul(0.6).add(big.mul(0.4))).mul(0.3),
-    damp = smoothstep(
-      0.57,
-      0.66,
-      big
-        .mul(0.55)
-        .add(spots(noise, 5, at).g.mul(0.45))
-        .add(float(0.5).sub(high).mul(0.09)),
-    ),
-    gum = smoothstep(0.79, 0.81, spots(noise, 0.75, at).a).mul(0.4);
-  const worn = mix(colour, vec3(0.27, 0.245, 0.205), dust).mul(big.mul(0.5).add(fine.mul(0.4)).add(0.55));
-  return { colour: mix(mix(worn, worn.mul(vec3(0.58, 0.58, 0.6)), damp), vec3(0.07), gum), rough: damp.mul(-0.36) };
+  const worn = spots(noise, 17),
+    damp = smoothstep(0.6, 0.72, worn.r.add(float(0.5).sub(high).mul(0.09)));
+  return { colour: colour.mul(worn.g.mul(0.3).add(0.85)).mul(mix(1, 0.72, damp)), rough: damp.mul(-0.25) };
 };
 const PALE = vec3(0.47, 0.425, 0.35),
   BASALT = vec3(0.085, 0.084, 0.086);

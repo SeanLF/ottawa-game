@@ -31,9 +31,9 @@ type Seen = THREE.Texture | ((at: V2) => Picture);
 const look = (seen: Seen, at: V2): Picture => (typeof seen === "function" ? seen(at) : texture(seen, at)) as Picture;
 export const sodOf = ({ noise }: World, xz: V2): V3 =>
   mix(
-    mix(vec3(0.062, 0.1, 0.026), vec3(0.105, 0.135, 0.042), spots(noise, 3, xz).a),
-    vec3(0.15, 0.145, 0.06),
-    smoothstep(0.52, 0.72, spots(noise, 23, xz).r).mul(0.45),
+    mix(vec3(0.07, 0.1, 0.028), vec3(0.092, 0.122, 0.038), spots(noise, 3, xz).a),
+    vec3(0.13, 0.125, 0.06),
+    smoothstep(0.52, 0.72, spots(noise, 23, xz).r).mul(0.35),
   ) as unknown as V3;
 const LAWN = 0.62,
   AROUND = [
@@ -74,7 +74,7 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
   const mean = (s: Scan) => vec3(...(s.mean as [number, number, number])),
     black = texture(tar.c, xz.div(3))
       .rgb.div(mean(tar))
-      .mul(vec3(0.078, 0.077, 0.076))
+      .mul(vec3(0.088, 0.086, 0.08))
       .mul(light.mul(1.6).add(0.75)),
     slabs = texture(slab.c, xz.div(2.4))
       .rgb.div(mean(slab))

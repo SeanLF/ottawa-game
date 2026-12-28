@@ -248,13 +248,15 @@ const makers = (world: World) => {
         seen = ofObject.map(uv()) as unknown as V4,
         tone = varying(shapes.treeTone()),
         fall = shapes.live.season.y.mul(1.6).sub(tone.mul(0.5)).clamp(0, 1),
-        green = mix(vec3(evenly(seen.rgb)), seen.rgb, 0.8).mul(mix(vec3(0.62, 0.7, 0.5), vec3(0.82, 0.78, 0.52), tone)),
+        green = mix(vec3(evenly(seen.rgb)), seen.rgb, 0.62).mul(
+          mix(vec3(0.5, 0.56, 0.42), vec3(0.64, 0.64, 0.46), tone),
+        ),
         gold = vec3(evenly(seen.rgb)).mul(mix(vec3(1.7, 0.5, 0.18), vec3(1.9, 1.35, 0.3), tone)),
         own = mix(green, gold, fall.mul(ever.oneMinus())) as unknown as V3,
         m = new Leaf({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
       holes.set(m, seen.a);
-      m.thicknessColorNode = own.mul(vec3(1.5, 1.7, 0.5)) as never;
+      m.thicknessColorNode = own.mul(vec3(1.1, 1.2, 0.6)) as never;
       Object.assign(m, {
         thicknessDistortionNode: float(0.25),
         thicknessAmbientNode: float(0.12),

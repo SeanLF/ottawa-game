@@ -59,7 +59,7 @@ export const moodOf = ({ power, mirror: seen, night, exposure }: Light): Mood =>
   bright: (seen / CLEAR) ** 1.5,
   day: between(0.1, 0.3, seen),
   late: 1 - between(0.33, 0.42, seen),
-  exposure: EXPOSED * exposure * (1 + 1.4 * night),
+  exposure: EXPOSED * exposure * (1 + 2.2 * night),
 });
 const photo = (name: keyof typeof told.skies, d: Node<"vec3">) => {
   const row = told.skies[name],
