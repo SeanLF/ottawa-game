@@ -29,6 +29,8 @@ const blanks = new Map<string, THREE.DataTexture>(),
   };
 const NOWHERE = new THREE.Vector2();
 const toldBy = (m: THREE.Material): Told => {
+  const given = m.userData.told as Told | undefined;
+  if (given) return given;
   const s = { uniforms: {}, vertexShader: "", fragmentShader: "", defines: {} };
   try {
     m.onBeforeCompile(s as never, null as never);
