@@ -37,8 +37,8 @@ export const fittings = ({ u0, u1, low, high, made, seed, aged }: Bare): Fitting
     out: Fitting[] = [];
   if (long < LEAST || tall < 2.4) return out;
   const free = (f: Fitting): boolean =>
-    f.u - f.wide / 2 > u0 + 0.1 &&
-    f.u + f.wide / 2 < u1 - 0.1 &&
+    f.u - f.wide / 2 > u0 + 0.15 &&
+    f.u + f.wide / 2 < u1 - 0.15 &&
     f.v + f.tall < high - 0.1 &&
     out.every(
       (o) =>

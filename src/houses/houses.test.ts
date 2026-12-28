@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flights, HANG } from "./escape.ts";
-import { along, holes, storeys } from "./front.ts";
+import { along, front, holes, storeys } from "./front.ts";
 import { init } from "@matthewjacobson/str8";
 import { house, roles, roofEave, shutBy, signed } from "./house.ts";
 import { crown, outline } from "./opening.ts";
@@ -11,7 +11,7 @@ import { told } from "./known.ts";
 import { offices } from "./lot.ts";
 import { glazing, SIZE } from "./pack.ts";
 import { face, type Row, rows } from "./shape.ts";
-import { worked } from "./sink.ts";
+import { sink, worked } from "./sink.ts";
 
 await init();
 const list = rows.parse(told);
@@ -447,4 +447,30 @@ test("from far away every house keeps its size and its roof for less than a thir
     assert.ok(b.solid.at.every(Number.isFinite) && b.glass.at.every(Number.isFinite));
   }
   assert.ok(bare * 3 < plain, `${bare} of ${plain}`);
+});
+
+test("two cornices meet at a convex corner without a notch", () => {
+  const s = sink(),
+    face = row().faces[0],
+    c = face.cornice,
+    f = { ax: 0, ay: 0, dx: 1, dy: 0, base: 0, long: 10, top: 20 };
+  assert.ok(c);
+  front(s, f, face, {
+    u0: 0,
+    u1: 10,
+    ground: 0,
+    top: 20,
+    seed: 1,
+    room: 0,
+    corners: [true, true],
+    fine: false,
+    rooms: [],
+  });
+  const low = 20 - c.rise - c.tall,
+    high = 20 - c.rise,
+    xs = Array.from({ length: s.solid.at.length / 3 }, (_, k) => k * 3)
+      .filter((k) => s.solid.at[k + 1] >= low - 1e-6 && s.solid.at[k + 1] <= high + 1e-6)
+      .map((k) => s.solid.at[k]);
+  assert.ok(Math.min(...xs) <= -c.deep + 1e-6, "left corner is filled");
+  assert.ok(Math.max(...xs) >= 10 + c.deep - 1e-6, "right corner is filled");
 });

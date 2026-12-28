@@ -6,6 +6,7 @@ import type { Room } from "./lot.ts";
 import type { Face, Storey, Unit } from "./shape.ts";
 import { pillar, shopfront } from "../old/shopfront.ts";
 import { box, dim, dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
+import { MARGIN } from "../core/openings.ts";
 
 export interface Stand {
   u0: number;
@@ -257,6 +258,8 @@ const shop = (
   wall: Tone,
   own: Tone,
   across: Tone | null,
+  lo: number,
+  hi: number,
 ) => {
   const g = at.ground,
     high = g + Math.min(SHOP, tall - 0.6),
@@ -304,12 +307,14 @@ const shop = (
   }
   rect(s, f, u0, u1, high, g + tall, 0, wall);
   const sign = unit.sign ? dyed(unit.sign, "boards") : null,
-    over = Math.min(tall - 0.05, SHOP + 0.86);
+    over = Math.min(tall - 0.05, SHOP + 0.86),
+    s0 = Math.max(lo, u0 - 0.1),
+    s1 = Math.min(hi, u1 + 0.16);
   if (sign) {
-    box(s, f, u0 - 0.1, u1 + 0.1, high + 0.02, g + over, 0, 0.08, sign);
-    box(s, f, u0 - 0.16, u1 + 0.16, g + over - 0.1, g + over, 0, 0.2, sign);
+    box(s, f, s0, s1, high + 0.02, g + over, 0, 0.08, sign);
+    box(s, f, Math.max(lo, s0 - 0.06), Math.min(hi, s1 + 0.06), g + over - 0.1, g + over, 0, 0.2, sign);
   }
-  named(s, f, u0, u1, high + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
+  named(s, f, Math.max(lo, u0), Math.min(hi, u1), high + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
   if (unit.awning) {
     const n = Math.max(1, Math.round(wide / 5));
     for (let k = 0; k < n; k += 1)
@@ -389,11 +394,13 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
     empty(at.u0, at.u1, at.seed);
     return;
   }
+  const lo = at.u0 + (at.corners[0] ? MARGIN : 0),
+    hi = at.u1 - (at.corners[1] ? MARGIN : 0);
   if (face.ground.sign) {
     const board = dyed(face.ground.sign, "boards"),
       top = g + Math.min(tall - 0.05, SHOP + 0.86);
-    box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board);
-    box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board);
+    box(s, f, lo, hi, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board);
+    box(s, f, lo, hi, top - 0.1, top, 0, 0.24, board);
   }
   let u = at.u0;
   all.forEach(({ unit, wide: room }, k) => {
@@ -432,6 +439,8 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
         wall,
         own,
         face.ground.sign ? dyed(face.ground.sign, "boards") : null,
+        lo,
+        hi,
       );
       return;
     }

@@ -2,6 +2,7 @@ import { among } from "../cities/city.ts";
 import { atOnce } from "./bites.ts";
 import table from "./premises.json" with { type: "json" };
 import type { Point, Segment } from "./plan.ts";
+import { usual } from "../buildings/signboard.ts";
 
 export type Front = readonly [
   ax: number,
@@ -71,7 +72,6 @@ const {
     step: STEP,
     side: SIDE,
     back: BACK,
-    head: HEAD,
     before: BEFORE,
   } = table,
   ON = 0.75,
@@ -241,6 +241,7 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
   const roomOf = (a: Asked, k: number): Premise[] => {
     const {
         id,
+        front,
         front: [, , , , base, top, name, sort],
         kind,
         frame: { at },
@@ -248,6 +249,7 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
         own,
         half,
       } = a,
+      board = usual(front, base, top),
       spot = (x: number, y: number): Point => paged({ at, facing }, x, y),
       street = ground(...spot(0, -OUT));
     let deep = a.most;
@@ -273,7 +275,7 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
         half,
         deep,
         high: Math.min(HIGH, top - BACK),
-        head: Math.min(HEAD, Math.min(4.2, Math.max(2.5, top - 0.5)) - 1.1),
+        head: Math.max(0, board.low - street),
         seed: hash(id),
       },
     ];
