@@ -1,0 +1,105 @@
+[
+  {
+    "podium": 5,
+    "shutters": 2,
+    "awning": true,
+    "ribs": 3,
+    "pipes": 1,
+    "units": 1,
+    "balconies": 2,
+    "roof": [
+      "tank",
+      "mast"
+    ]
+  },
+  {
+    "podium": 4,
+    "shutters": 1,
+    "awning": false,
+    "ribs": 3,
+    "pipes": 2,
+    "units": 2,
+    "balconies": 0,
+    "roof": [
+      "tank",
+      "dish"
+    ]
+  },
+  {
+    "podium": 6,
+    "shutters": 2,
+    "awning": true,
+    "ribs": 2,
+    "pipes": 0,
+    "units": 1,
+    "balconies": 3,
+    "roof": [
+      "tank",
+      "dish",
+      "mast"
+    ]
+  },
+  {
+    "podium": 3,
+    "shutters": 0,
+    "awning": true,
+    "ribs": 3,
+    "pipes": 2,
+    "units": 1,
+    "balconies": 1,
+    "roof": [
+      "dish",
+      "mast"
+    ]
+  },
+  {
+    "podium": 5,
+    "shutters": 2,
+    "awning": true,
+    "ribs": 2,
+    "pipes": 1,
+    "units": 2,
+    "balconies": 2,
+    "roof": [
+      "tank"
+    ]
+  },
+  {
+    "podium": 4,
+    "shutters": 1,
+    "awning": false,
+    "ribs": 3,
+    "pipes": 1,
+    "units": 0,
+    "balconies": 0,
+    "roof": [
+      "mast"
+    ]
+  },
+  {
+    "podium": 7,
+    "shutters": 2,
+    "awning": true,
+    "ribs": 3,
+    "pipes": 2,
+    "units": 2,
+    "balconies": 1,
+    "roof": [
+      "tank",
+      "dish"
+    ]
+  },
+  {
+    "podium": 3,
+    "shutters": 1,
+    "awning": false,
+    "ribs": 2,
+    "pipes": 0,
+    "units": 1,
+    "balconies": 3,
+    "roof": [
+      "tank",
+      "mast"
+    ]
+  }
+]

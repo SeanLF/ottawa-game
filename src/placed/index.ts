@@ -35,6 +35,7 @@ import { skin } from "./skin";
 interface Land {
   height: (x: number, y: number) => number | null;
   solid: (x: number, y: number) => boolean;
+  settled: (x: number, y: number) => boolean;
 }
 interface Standing {
   row: Row;
@@ -114,6 +115,7 @@ const beds = new Map<World, Bed>(),
   owners = new WeakMap<Post, Standing>(),
   marked = new WeakMap<Post, number>(),
   CELLS = 4,
+  TURNS = 31,
   cellOf = (a: number, b: number) => (a + 32768) * 65536 + b + 32768;
 const bedOf = (scene: THREE.Scene, world: World): Bed => {
   const had = beds.get(world);
@@ -193,6 +195,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     }
   };
   const foot = ({ row }: Standing): number | null => {
+    if (!land.settled(row.x, row.y)) return null;
     const ground = land.height(row.x, row.y);
     if (ground === null || !land.solid(row.x, row.y)) return ground;
     return roofHeight(row.x, row.y, row.world === SOLAR);
@@ -230,7 +233,8 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     rows.set(row.id, one);
   };
   const at = new THREE.Object3D();
-  let stood = 0;
+  let stood = 0,
+    turn = 0;
   const seen = sight<Field>(
     (f) => f.ball,
     (f, on) => {
@@ -255,10 +259,13 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       }
     }
     warm.length = 0;
+    turn = (turn + 1) % TURNS;
+    let k = 0;
     for (const s of rows.values()) {
       const { row, bed, wears, keys } = s,
         away = Math.hypot(row.x - x, row.y - y, lift);
-      if (s.z === null && s.wears) {
+      k += 1;
+      if (s.z === null && s.wears && (away < FARTHEST || k % TURNS === turn)) {
         const ground = foot(s);
         if (ground !== null) {
           s.z = ground;

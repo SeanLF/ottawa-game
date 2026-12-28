@@ -3,6 +3,7 @@ import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { box as shapeBox, rod } from "../draw/shape.ts";
 import { curve, tube } from "../parts/maman.ts";
 import { PRINT } from "./print.ts";
+import { alphaOf, finishOf } from "./finish.ts";
 
 export type Spot = readonly [x: number, y: number];
 export type Bead = readonly [x: number, y: number, z: number, r: number];
@@ -16,7 +17,7 @@ const hue = new Color(),
   THIN = 0.012;
 const inked = (code: string, look: number): number[] => {
   const { r, g, b } = hue.set(code).convertLinearToSRGB();
-  return [r, g, b, (look * 16 + 8) / 255];
+  return [r, g, b, alphaOf(look, look === PAINT ? finishOf(r, g, b) : "paint")];
 };
 export const outline = (rim: readonly Spot[], ...holes: (readonly Spot[])[]): Outline => {
   const own = new Outline(),

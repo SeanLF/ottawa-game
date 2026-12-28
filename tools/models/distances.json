@@ -1,0 +1,11 @@
+{
+  "errors": { "near": 0.03, "mid": 0.12, "far": 0.5 },
+  "small": 20000,
+  "finer": 0.25,
+  "finest": 0.005,
+  "kept": 0.6,
+  "tint": 0.03,
+  "models": {
+    "byward-market-building": { "to": "byward-market-building-faced-2", "front": "brick_red", "behind": "cut_stone", "loose": [8, 12] }
+  }
+}

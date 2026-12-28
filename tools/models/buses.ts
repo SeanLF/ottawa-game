@@ -1,6 +1,30 @@
-// @ts-nocheck
-import { CircleGeometry, CylinderGeometry, Vector3 } from "three";
+import { type BufferGeometry, CircleGeometry, CylinderGeometry, Matrix4, Vector3 } from "three";
 import { box, cast, heap, KIND, list, PART, put } from "./coachwork.ts";
+type Heap = ReturnType<typeof heap>;
+interface Side {
+  x: number;
+  y: number;
+  n: number[];
+}
+interface ShellSpec {
+  front: number;
+  back: number;
+  nose: string;
+  tail: string;
+  wheels: number[][];
+  doors: number[][];
+  panes: number[][];
+}
+interface Section {
+  front: number;
+  back: number;
+  axles: number[];
+  doors: number[][];
+  room: number[];
+  joint?: string;
+  open?: boolean;
+  build: (h: Heap, s: Section, fine: boolean) => void;
+}
 const BLACK = "#0d0e10",
   RUBBER = "#131416",
   MASK = "#101215",
@@ -26,33 +50,33 @@ const HALF = [
   TALL = 3.09,
   WIDE = 1.275,
   WHEEL = 0.485;
-const upTo = (x) => {
+const upTo = (x: number): number => {
   const a = Math.abs(x);
   for (let k = HALF.length - 1; k > 0; k -= 1)
     if (a <= HALF[k - 1][0] + 1e-9 && HALF[k - 1][1] > 2.4)
       return HALF[k][1] + ((HALF[k - 1][1] - HALF[k][1]) * (a - HALF[k][0])) / (HALF[k - 1][0] - HALF[k][0] || 1);
   return 2.36;
 };
-const lean = {
-  nose: (x, y) =>
+const lean: Record<string, (x: number, y: number) => number> = {
+  nose: (x: number, y: number) =>
     -0.34 * Math.abs(x / WIDE) ** 3.4 -
     0.1 * Math.max(0, y - 1.1) -
     0.34 * Math.max(0, (y - 2.55) / 0.54) ** 2.4 +
     0.05 * Math.min(0, y - 0.7),
-  tail: (x, y) => 0.13 * Math.abs(x / WIDE) ** 5 + 0.12 * Math.max(0, (y - 2.6) / 0.49) ** 2,
+  tail: (x: number, y: number) => 0.13 * Math.abs(x / WIDE) ** 5 + 0.12 * Math.max(0, (y - 2.6) / 0.49) ** 2,
   flat: () => 0,
 };
-const slope = (f, x, y, s) => {
+const slope = (f: (x: number, y: number) => number, x: number, y: number, s: number): number[] => {
   const h = 1e-3,
     dx = (f(x + h, y) - f(x - h, y)) / (2 * h),
     dy = (f(x, y + h) - f(x, y - h)) / (2 * h),
     v = new Vector3(-dx * s, -dy * s, 1).multiplyScalar(s).normalize();
   return v.toArray();
 };
-const ring = (fine) => {
+const ring = (fine: boolean): Side[] => {
   const keep = fine ? HALF : HALF.filter((_, k) => ![1, 3, 6, 9].includes(k)),
-    left = keep.map(([x, y]) => [x, y]),
-    all = [
+    left: number[][] = keep.map(([x, y]) => [x, y]),
+    all: number[][] = [
       ...left,
       ...left
         .slice(0, -1)
@@ -66,14 +90,17 @@ const ring = (fine) => {
     return { x, y, n: y > 0.45 && y < 2.4 ? [Math.sign(x), 0, 0] : n.toArray() };
   });
 };
-const shell = (h, { front, back, nose, tail, wheels, doors, panes }, fine) => {
+const shell = (h: Heap, { front, back, nose, tail, wheels, doors, panes }: ShellSpec, fine: boolean) => {
   const sides = ring(fine),
     f = lean[nose],
     b = lean[tail],
     R = 0.6,
-    gap = [...wheels.map(([z]) => [z - R, z + R, "arch"]), ...doors.map(([z, w]) => [z - w / 2, z + w / 2, "door"])],
+    gap: [number, number, string][] = [
+      ...wheels.map(([z]): [number, number, string] => [z - R, z + R, "arch"]),
+      ...doors.map(([z, w]): [number, number, string] => [z - w / 2, z + w / 2, "door"]),
+    ],
     lines = [
-      ...new Set([
+      ...new Set<number>([
         front - 0.45,
         back + 0.2,
         ...gap.flatMap(([a, c]) => [a, c]),
@@ -84,7 +111,7 @@ const shell = (h, { front, back, nose, tail, wheels, doors, panes }, fine) => {
       .filter((z) => z <= front - 0.4 && z >= back + 0.15)
       .sort((p, q) => q - p);
   const zs = [Infinity, ...lines, -Infinity],
-    z = (v, s) => (v === Infinity ? front + f(s.x, s.y) : v === -Infinity ? back + b(s.x, s.y) : v);
+    z = (v: number, s: Side) => (v === Infinity ? front + f(s.x, s.y) : v === -Infinity ? back + b(s.x, s.y) : v);
   for (let i = 1; i < zs.length; i += 1)
     for (let k = 1; k < sides.length; k += 1) {
       const p = sides[k - 1],
@@ -100,7 +127,7 @@ const shell = (h, { front, back, nose, tail, wheels, doors, panes }, fine) => {
       if (hole) continue;
       const band = foot >= (fine ? 1.09 : 0.97) && low <= 2.37,
         pane = band && panes.some(([a, c]) => mid < a && mid > c),
-        dark = band && mid < panes[0][0] + 0.08 && mid > panes.at(-1)[1] - 0.08;
+        dark = band && mid < panes[0][0] + 0.08 && mid > panes[panes.length - 1][1] - 0.08;
       h.quad(
         [
           [p.x, p.y, z(hi, p)],
@@ -120,7 +147,7 @@ const shell = (h, { front, back, nose, tail, wheels, doors, panes }, fine) => {
         foot = 0.34,
         r = 0.575,
         y = WHEEL,
-        arc = (k) => {
+        arc = (k: number): number[] => {
           const a = Math.PI * (k / n);
           return [c + Math.cos(a) * r, Math.max(foot, y + Math.sin(a) * r)];
         };
@@ -179,12 +206,20 @@ const shell = (h, { front, back, nose, tail, wheels, doors, panes }, fine) => {
     KIND.plain,
   );
 };
-const cap = (h, z0, f, s, xs, ys, look) => {
-  const at = (x, y) => {
+const cap = (
+  h: Heap,
+  z0: number,
+  f: (x: number, y: number) => number,
+  s: number,
+  xs: number[],
+  ys: number[],
+  look: (x: number, y: number) => [string, number],
+) => {
+  const at = (x: number, y: number): number[] => {
       const t = Math.min(y, upTo(x));
       return [x, t, z0 + f(x, t)];
     },
-    foot = (x) => (Math.abs(x) > 1.27 ? 0.5 : Math.abs(x) > 1.23 ? 0.34 : 0.34);
+    foot = (x: number) => (Math.abs(x) > 1.27 ? 0.5 : Math.abs(x) > 1.23 ? 0.34 : 0.34);
   for (let i = 1; i < xs.length; i += 1)
     for (let k = 1; k < ys.length; k += 1) {
       const a = xs[i - 1],
@@ -203,8 +238,8 @@ const cap = (h, z0, f, s, xs, ys, look) => {
       h.quad(s > 0 ? c : [...c].reverse(), s > 0 ? n : [...n].reverse(), colour, kind);
     }
 };
-const both = (list) => [...list.map((x) => -x), ...[...list].reverse().filter((x) => x > 0)];
-const letters = (h, corners, n, right = 1, kind = 0) => {
+const both = (list: number[]): number[] => [...list.map((x) => -x), ...[...list].reverse().filter((x) => x > 0)];
+const letters = (h: Heap, corners: number[][], n: number[], right = 1, kind = 0) => {
   const [a, b, c, d] = corners;
   h.quad([a, b, c, d], n, BLACK, KIND.sign, [
     [PART.sign, 0, 0, kind],
@@ -213,7 +248,7 @@ const letters = (h, corners, n, right = 1, kind = 0) => {
     [PART.sign, 0, 1, kind],
   ]);
 };
-const nose = (h, front, fine) => {
+const nose = (h: Heap, front: number, fine: boolean) => {
   const f = lean.nose,
     xs = both(fine ? [WIDE, 1.255, 1.2, 1.06, 0.82, 0.45, 0.02] : [WIDE, 1.2, 0.8, 0.02]),
     ys = fine
@@ -228,8 +263,8 @@ const nose = (h, front, fine) => {
           ? [BLACK, KIND.plain]
           : [WHITE, KIND.paint],
   );
-  const on = (x, y, out = 0.014) => [x, y, front + f(x, y) + out],
-    patch = (x0, x1, y0, y1, colour, kind, out, n = 3) => {
+  const on = (x: number, y: number, out = 0.014): number[] => [x, y, front + f(x, y) + out],
+    patch = (x0: number, x1: number, y0: number, y1: number, colour: string, kind: number, out: number, n = 3) => {
       for (let k = 0; k < n; k += 1) {
         const a = x0 + ((x1 - x0) * k) / n,
           b = x0 + ((x1 - x0) * (k + 1)) / n;
@@ -270,7 +305,7 @@ const nose = (h, front, fine) => {
     );
   }
 };
-const tail = (h, back, fine) => {
+const tail = (h: Heap, back: number, fine: boolean) => {
   const f = lean.tail,
     xs = both(fine ? [WIDE, 1.24, 1.0, 0.5, 0.02] : [WIDE, 1.0, 0.02]),
     ys = fine
@@ -283,7 +318,7 @@ const tail = (h, back, fine) => {
         ? [MASK, KIND.glass]
         : [WHITE, KIND.paint],
   );
-  const on = (x0, x1, y0, y1, colour, kind, out = 0.014) =>
+  const on = (x0: number, x1: number, y0: number, y1: number, colour: string, kind: number, out = 0.014) =>
     h.quad(
       [
         [x1, y0, back + f(x1, y0) - out],
@@ -299,12 +334,13 @@ const tail = (h, back, fine) => {
   if (fine)
     for (let k = 0; k < 7; k += 1)
       h.add(box(1.36, 0.022, 0.02), GREY, KIND.plain, put(0, 0.81 + k * 0.088, back - 0.02));
+  const lamps: [number, number, string, number][] = [
+    [0.72, 0.96, RED, KIND.brake],
+    [0.99, 1.15, AMBER, KIND.turn],
+    [1.18, 1.42, RED, KIND.brake],
+  ];
   for (const s of [-1, 1])
-    for (const [y0, y1, colour, kind] of [
-      [0.72, 0.96, RED, KIND.brake],
-      [0.99, 1.15, AMBER, KIND.turn],
-      [1.18, 1.42, RED, KIND.brake],
-    ]) {
+    for (const [y0, y1, colour, kind] of lamps) {
       const [a, b] = s > 0 ? [0.98, 1.18] : [-1.18, -0.98];
       on(a, b, y0, y1, colour, kind);
     }
@@ -322,14 +358,14 @@ const tail = (h, back, fine) => {
     1,
   );
 };
-const wheel = (h, z, steer, fine, dual) => {
+const wheel = (h: Heap, z: number, steer: boolean, fine: boolean, dual: boolean) => {
   for (const s of [-1, 1]) {
     const own = [steer ? PART.steer : PART.wheel, WHEEL, z, s * 1.06],
       n = fine ? 22 : 10,
-      turn = (g) => g.rotateZ((-s * Math.PI) / 2),
+      turn = (g: BufferGeometry) => g.rotateZ((-s * Math.PI) / 2),
       wide = dual ? 0.56 : 0.29,
       face = 1.255,
-      at = (x) => put(s * x, WHEEL, z);
+      at = (x: number): Matrix4 => put(s * x, WHEEL, z);
     h.add(turn(new CylinderGeometry(WHEEL - 0.03, WHEEL, 0.05, n, 1, true)), RUBBER, KIND.plain, at(face - 0.025), own);
     h.add(
       turn(new CylinderGeometry(WHEEL, WHEEL, wide - 0.05, n, 1, true)),
@@ -372,7 +408,7 @@ const wheel = (h, z, steer, fine, dual) => {
     }
   }
 };
-const door = (h, z, wide, fine) => {
+const door = (h: Heap, z: number, wide: number, fine: boolean) => {
   const y0 = 0.36,
     y1 = 2.36,
     x = -WIDE;
@@ -392,7 +428,7 @@ const door = (h, z, wide, fine) => {
       a = z + (s > 0 ? 0.005 : -wide / 2 + 0.02),
       b = z + (s > 0 ? wide / 2 - 0.02 : -0.005),
       t = 0.055,
-      q = (z0, z1, p0, p1, colour, kind, out) =>
+      q = (z0: number, z1: number, p0: number, p1: number, colour: string, kind: number, out: number) =>
         h.quad(
           [
             [x - out, p0, z0],
@@ -411,10 +447,10 @@ const door = (h, z, wide, fine) => {
       h.add(box(0.02, 0.7, 0.025), "#d8b21a", KIND.plain, put(x - 0.025, 1.25, s > 0 ? a + 0.09 : b - 0.09), own);
   }
 };
-const side = (h, z, long) => {
+const side = (h: Heap, z: number, long: number) => {
   const y0 = 2.4,
     y1 = 2.64,
-    line = (x, n, l) =>
+    line = (x: number, n: number[], l: number[][]) =>
       letters(
         h,
         l.map(([p, y]) => [x + (y - y0) * Math.sign(-x) * 0.12, y, p]),
@@ -431,14 +467,14 @@ const side = (h, z, long) => {
     ],
   );
 };
-const roof = (h, z, long, wide = 1.7, tall = 0.24) => {
+const roof = (h: Heap, z: number, long: number, wide = 1.7, tall = 0.24) => {
   h.add(box(wide, tall, long), "#e4e6e7", KIND.plain, put(0, TALL + tall / 2 - 0.05, z));
   h.add(box(wide - 0.3, 0.03, long - 0.4), "#c3c7ca", KIND.plain, put(0, TALL + tall - 0.04, z));
 };
-const fold = (h, from, to, fine) => {
+const fold = (h: Heap, from: number, to: number, fine: boolean) => {
   const n = fine ? 13 : 3,
     sides = ring(fine).map((p) => ({ ...p, x: p.x * 0.97, y: 0.42 + (p.y - 0.34) * 0.955 })),
-    at = (k, p) => {
+    at = (k: number, p: Side) => {
       const u = k / n,
         shrink = fine && k % 2 ? 0.94 : 1;
       return {
@@ -453,7 +489,7 @@ const fold = (h, from, to, fine) => {
         c = at(k + 1, sides[i]),
         d = at(k, sides[i]),
         tip = fine ? (k % 2 ? 0.5 : -0.5) : 0,
-        n2 = (p) => new Vector3(p.n[0], p.n[1], tip).normalize().toArray();
+        n2 = (p: Side) => new Vector3(p.n[0], p.n[1], tip).normalize().toArray();
       h.quad([a.p, b.p, c.p, d.p], [n2(sides[i - 1]), n2(sides[i - 1]), n2(sides[i]), n2(sides[i])], FOLD, KIND.plain, [
         a.own,
         b.own,
@@ -462,9 +498,9 @@ const fold = (h, from, to, fine) => {
       ]);
     }
 };
-const spread = (from, to, aim, skip = []) => {
+const spread = (from: number, to: number, aim: number, skip: number[][] = []): number[][] => {
   const n = Math.max(1, Math.round((from - to) / aim)),
-    out = [];
+    out: number[][] = [];
   for (let k = 0; k < n; k += 1) {
     const a = from - ((from - to) * k) / n - 0.04,
       b = from - ((from - to) * (k + 1)) / n + 0.04;
@@ -472,7 +508,7 @@ const spread = (from, to, aim, skip = []) => {
   }
   return out;
 };
-const SECTIONS = {
+const SECTIONS: Record<string, Section> = {
   citybus: {
     front: 2.6,
     back: -9.65,
@@ -482,7 +518,7 @@ const SECTIONS = {
       [-4.2, 1.34],
     ],
     room: [2.1, -9.2],
-    build: (h, s, fine) => {
+    build: (h: Heap, s: Section, fine: boolean) => {
       nose(h, s.front, fine);
       tail(h, s.back, fine);
       wheel(h, 0, true, fine, false);
@@ -502,7 +538,7 @@ const SECTIONS = {
     ],
     room: [2.1, -7.05],
     joint: "tail",
-    build: (h, s, fine) => {
+    build: (h: Heap, s: Section, fine: boolean) => {
       nose(h, s.front, fine);
       wheel(h, 0, true, fine, false);
       wheel(h, -5.75, false, fine, true);
@@ -518,7 +554,7 @@ const SECTIONS = {
     room: [0.2, -8.1],
     joint: "nose",
     open: true,
-    build: (h, s, fine) => {
+    build: (h: Heap, s: Section, fine: boolean) => {
       tail(h, s.back, fine);
       wheel(h, -5.6, false, fine, true);
       fold(h, 0.35, -0.38, fine);
@@ -528,11 +564,12 @@ const SECTIONS = {
 };
 const rows = [];
 for (const [id, s] of Object.entries(SECTIONS)) {
-  const made = {};
-  for (const [level, fine] of [
+  const made: Record<string, number> = {};
+  const levels: [string, boolean][] = [
     ["near", true],
     ["far", false],
-  ]) {
+  ];
+  for (const [level, fine] of levels) {
     const h = heap(),
       first = s.open ? s.front - 0.15 : 0.7,
       panes = [

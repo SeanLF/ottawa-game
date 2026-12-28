@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { chance } from "../core/chance.ts";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
@@ -7,26 +6,78 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { type Extra, writer } from "../../tools/models/glb.ts";
 import { bodyOf, keptOf, skullOf } from "./body.ts";
 import { io } from "./source.ts";
-import { band, caster, closest, cloth, evened, mixed, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
+import {
+  band,
+  caster,
+  closest,
+  cloth,
+  evened,
+  mixed,
+  outline,
+  patches,
+  PIECE,
+  type Shares,
+  skirt,
+  slimmed,
+  type Spot,
+} from "./tailor.ts";
 import { gearOf } from "./gear.ts";
 import { hose, kilt, kiltRadius, sash, sporran } from "./highland.ts";
 import { bonnetRim, cloak, figured, gown, headwear, helmetRim, puffs } from "./period.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
-const [from, to, ...only] = process.argv.slice(2),
+interface Cut {
+  hem: number;
+  thick: number;
+  old?: boolean;
+  flare?: number;
+}
+interface CoatRow {
+  cut: string;
+  light?: boolean;
+  pom?: boolean;
+  fur?: boolean;
+  bare?: boolean;
+  spared?: boolean;
+  cold?: string;
+  hat?: string | boolean;
+  scarf?: boolean;
+  shawl?: boolean;
+  shawled?: boolean;
+  gown?: number;
+  trousers?: boolean;
+  boots?: boolean;
+  tights?: number[];
+  shaft?: boolean | number;
+  sash?: boolean;
+  kilt?: number;
+  belt?: boolean;
+  mitts?: number;
+  pads?: number[];
+  puffed?: number;
+  knee?: number;
+}
+type Raw = Float32Array | Uint32Array | Uint8Array;
+const CUTS: Record<string, Cut> = table.cuts,
+  PEOPLE_ROWS: Record<string, CoatRow> = table.people,
+  [from, to, ...only] = process.argv.slice(2),
   write = writer(io, true),
   CUT = "coat-3",
   AROUND = 40,
   TURN = Math.PI * 2,
-  UP = new Vector3(0, 1, 0);
+  UP = new Vector3(0, 1, 0),
+  SIDES: [string, number][] = [
+    ["l", 1],
+    ["r", -1],
+  ];
 await MeshoptSimplifier.ready;
-const v3 = (x, y, z) => new Vector3(x, y, z),
-  round = (n) => Array.from({ length: n + 1 }, (_, k) => k),
-  steps = (a, b, d) => {
+const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z),
+  round = (n: number) => Array.from({ length: n + 1 }, (_, k) => k),
+  steps = (a: number, b: number, d: number): number[] => {
     const n = Math.max(2, Math.ceil(Math.abs(b - a) / d));
     return Array.from({ length: n + 1 }, (_, k) => a + ((b - a) * k) / n);
   };
-const smoothed = (at, index) => {
+const smoothed = (at: ArrayLike<number>, index: number[]): Float32Array => {
   const g = new BufferGeometry()
       .setAttribute("position", new BufferAttribute(new Float32Array(at), 3))
       .setIndex([...index]),
@@ -34,8 +85,8 @@ const smoothed = (at, index) => {
   one.computeVertexNormals();
   const N = one.attributes.normal,
     P = one.attributes.position,
-    key = (x, y, z) => [x, y, z].map((q) => Math.round(q * 1e4)).join(),
-    known = new Map();
+    key = (x: number, y: number, z: number) => [x, y, z].map((q) => Math.round(q * 1e4)).join(),
+    known = new Map<string, number>();
   for (let k = 0; k < P.count; k += 1) known.set(key(P.getX(k), P.getY(k), P.getZ(k)), k);
   const up = new Float32Array(at.length);
   for (let k = 0; k < at.length / 3; k += 1) {
@@ -44,8 +95,8 @@ const smoothed = (at, index) => {
   }
   return up;
 };
-export const winter = (id, row = table.people[id]) => {
-  const raw = (k, T) => {
+export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
+  const raw = <T extends Raw>(k: string, T: { new (buffer: ArrayBufferLike): T }): T => {
     const b = readFileSync(`${from}/${id}.${k}`);
     return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
   };
@@ -56,15 +107,15 @@ export const winter = (id, row = table.people[id]) => {
     joint = raw("b", Uint8Array),
     share = raw("w", Float32Array),
     n = at.length / 3,
-    cut = table.cuts[row.cut],
+    cut = CUTS[row.cut],
     serge = row.cut === "serge",
     duty = row.cut === "duty" || row.cut === "hill",
     old = cut.old === true,
     tailored = old || serge || duty || ["guard", "dress", "band"].includes(row.cut);
   const body = bodyOf(id),
     names = keptOf(body.names),
-    of = (name) => names.indexOf(name),
-    rest = (name) => body.rest[body.names.indexOf(name)].clone(),
+    of = (name: string) => names.indexOf(name),
+    rest = (name: string) => body.rest[body.names.indexOf(name)].clone(),
     tall = rest("head").y / 1.57,
     hem = cut.hem * tall,
     lowest = row.kilt ? row.kilt * tall : hem,
@@ -76,14 +127,15 @@ export const winter = (id, row = table.people[id]) => {
     part = Array.from({ length: n }, (_, k) =>
       uv[k * 2] < 2 / 3 - 1e-4 ? "body" : uv[k * 2 + 1] < 0.5 ? "head" : "hair",
     ),
-    spot = (k) => v3(at[k * 3], at[k * 3 + 1], at[k * 3 + 2]);
-  const some = (want) => {
-      const out = [];
+    spot = (k: number) => v3(at[k * 3], at[k * 3 + 1], at[k * 3 + 2]);
+  const some = (want: (k: number) => boolean): number[] => {
+      const out: number[] = [];
       for (let k = 0; k < tri.length; k += 3)
         if (want(tri[k]) && want(tri[k + 1]) && want(tri[k + 2])) out.push(tri[k], tri[k + 1], tri[k + 2]);
       return out;
     },
-    sharesOf = (k) => [0, 1, 2].map((q) => [joint[k * 3 + q], share[k * 3 + q]]).filter(([, s]) => s > 0.01),
+    sharesOf = (k: number): Shares =>
+      [0, 1, 2].map((q): [number, number] => [joint[k * 3 + q], share[k * 3 + q]]).filter(([, s]) => s > 0.01),
     all = Array.from({ length: n }, (_, k) => k);
   const trunk = /^(pelvis|spine|clavicle|neck|thigh)/,
     shoulder = rest("upperarm_l"),
@@ -95,9 +147,9 @@ export const winter = (id, row = table.people[id]) => {
       sharesOf,
     ),
     hip = rest("thigh_l").y,
-    thighs = [of("pelvis"), of("thigh_l"), of("thigh_r")];
+    thighs: [number, number, number] = [of("pelvis"), of("thigh_l"), of("thigh_r")];
   const spine = ["pelvis", "spine_02", "spine_04", "neck_01", "head"].map(rest),
-    middle = (y) => {
+    middle = (y: number): number => {
       let k = 0;
       while (k < spine.length - 2 && spine[k + 1].y < y) k += 1;
       const a = spine[k],
@@ -116,7 +168,7 @@ export const winter = (id, row = table.people[id]) => {
     ),
     top = neck.y + 0.055 * tall;
   const waist = rest("spine_02").y - (duty ? 0.035 * tall : 0),
-    tagOf = (y) =>
+    tagOf = (y: number): number =>
       !tailored
         ? y
         : !duty
@@ -127,8 +179,8 @@ export const winter = (id, row = table.people[id]) => {
   const build = { hip, waist, neck: neck.y, shoulder: shoulder.x, floor: 0 },
     sized = old ? figured({ gown: row.gown && row.gown * tall }, build) : null;
   const heights = [...steps(hem, shoulder.y - 0.06, 0.03), ...steps(shoulder.y - 0.06, top, 0.014).slice(1)],
-    way = (a) => v3(Math.sin(a), 0, Math.cos(a));
-  let last = Array(AROUND).fill(0.15);
+    way = (a: number) => v3(Math.sin(a), 0, Math.cos(a));
+  let last: number[] = Array(AROUND).fill(0.15);
   const rows = evened(
     heights.map((y) => {
       const from3 = v3(0, y, middle(y)),
@@ -146,21 +198,21 @@ export const winter = (id, row = table.people[id]) => {
     }),
     3,
   );
-  const radius = (y, a) => {
+  const radius = (y: number, a: number): number => {
     const past = heights.findIndex((h) => h >= y),
       k = past < 0 ? heights.length - 2 : Math.max(0, past - 1),
       t = Math.min(1, Math.max(0, (y - heights[k]) / (heights[k + 1] - heights[k]))),
       s = ((((a / TURN) % 1) + 1) % 1) * AROUND,
       i = Math.floor(s),
       f = s - i,
-      on = (r) => rows[r][i % AROUND] * (1 - f) + rows[r][(i + 1) % AROUND] * f;
+      on = (r: number) => rows[r][i % AROUND] * (1 - f) + rows[r][(i + 1) % AROUND] * f;
     return on(k) * (1 - t) + on(k + 1) * t;
   };
-  const face = (y, a, more = 0) =>
+  const face = (y: number, a: number, more = 0): Vector3 =>
       way(a)
         .multiplyScalar(radius(y, a) + more)
         .add(v3(0, y, middle(y))),
-    ring = (y, more, tag = tagOf(y)) =>
+    ring = (y: number, more: number, tag: number = tagOf(y)): Spot[] =>
       round(AROUND).map((k) => {
         const a = (k / AROUND) * TURN - Math.PI;
         return { p: face(y, a, more), u: k / AROUND, v: tag / 2 };
@@ -179,25 +231,22 @@ export const winter = (id, row = table.people[id]) => {
   if (row.kilt) {
     const own = kiltRadius(radius, { edge: hem, hem: lowest }),
       cut2 = { edge: hem, hem: lowest, middle, tall },
-      hangs = (p) => skirt(p, hip, lowest, weighTorso(p), thighs);
+      hangs = (p: Vector3): Shares => skirt(p, hip, lowest, weighTorso(p), thighs);
     c.sheet(kilt(own, cut2), PIECE.fur, hangs);
     c.sheet(sporran(own, cut2), PIECE.fur, hangs);
   }
   if (row.sash)
     for (const side of sash(radius, { waist, shoulder: shoulder.y, tall, middle }))
       c.sheet(side, PIECE.scarf, weighTorso);
-  for (const [s, sign] of [
-    ["l", 1],
-    ["r", -1],
-  ]) {
+  for (const [s, sign] of SIDES) {
     const joints = [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`].map(rest),
       long = [joints[0].distanceTo(joints[1]), joints[1].distanceTo(joints[2])],
       all2 = long[0] + long[1],
-      line = (d) =>
+      line = (d: number) =>
         d < long[0]
           ? joints[0].clone().lerp(joints[1], d / long[0])
           : joints[1].clone().lerp(joints[2], (d - long[0]) / long[1]),
-      heading = (d) =>
+      heading = (d: number) =>
         line(d + 0.05)
           .sub(line(Math.max(0, d - 0.05)))
           .normalize();
@@ -219,8 +268,8 @@ export const winter = (id, row = table.people[id]) => {
       along = steps(0.0, end, 0.03),
       M = 18;
     let old = Array(M).fill(0.05);
-    const slim2 = (t) => (sized ? ((0.074 - 0.034 * t) * shoulder.x) / (row.gown ? 0.17 : 0.21) : 1);
-    const sides = (d) => {
+    const slim2 = (t: number) => (sized ? ((0.074 - 0.034 * t) * shoulder.x) / (row.gown ? 0.17 : 0.21) : 1);
+    const sides = (d: number) => {
       const z = heading(d),
         x = v3(0, 0, 1).addScaledVector(z, -z.z).normalize();
       return [x, z.clone().cross(x), z];
@@ -251,7 +300,7 @@ export const winter = (id, row = table.people[id]) => {
       }),
       2,
     );
-    const hoop = (d, scale, q) => {
+    const hoop = (d: number, scale: number, q: number) => {
       const [x, y] = sides(Math.max(0, d)),
         o = d < 0 ? line(0).addScaledVector(heading(0), d) : line(d);
       return round(M).map((k) => ({
@@ -285,7 +334,7 @@ export const winter = (id, row = table.people[id]) => {
   }
   if (tailored && (!old || row.belt)) {
     const high = duty ? 0.029 : 0.027,
-      strap = (back) =>
+      strap = (back: boolean) =>
         [-0.014, 0, 0.014].map((off) =>
           steps(0, 1, 0.05).map((t) => {
             const y = shoulder.y + 0.035 + (waist - shoulder.y - 0.035) * t,
@@ -315,7 +364,13 @@ export const winter = (id, row = table.people[id]) => {
         );
     if (duty) gearOf({ c, face, radius, waist, shoulder, tall, weigh: weighTorso, rich: row.cut === "duty" });
   }
-  const loop = (points, thick, code, weigh, tags) => {
+  const loop = (
+    points: [Vector3, number, number][],
+    thick: number,
+    code: number,
+    weigh: (p: Vector3) => Shares,
+    tags: (t: number) => number,
+  ) => {
     const M = 10,
       P = points.map(([p]) => p),
       rings = P.map((p, k) => {
@@ -337,14 +392,14 @@ export const winter = (id, row = table.people[id]) => {
       });
     c.sheet(rings, code, weigh, true);
   };
-  const collar = (p) => [
+  const collar = (_p: Vector3): Shares => [
     [of("spine_05"), 0.6],
     [of("neck_01"), 0.4],
   ];
   if (row.cut === "parka") {
     const y = neck.y + 0.012,
-      arc = (more, high, from2, to2) =>
-        round(18).map((k) => {
+      arc = (more: number, high: number, from2: number, to2: number): [Vector3, number, number][] =>
+        round(18).map((k): [Vector3, number, number] => {
           const a = from2 + ((to2 - from2) * k) / 18,
             back = Math.max(0, -Math.cos(a)) ** 0.7;
           return [face(y - back * 0.045 + high, a, more + back * 0.028), 0.55 + back * 1.35, 0.5 + back * 0.75];
@@ -362,7 +417,6 @@ export const winter = (id, row = table.people[id]) => {
           some((k) => part[k] === "body" && /^(pelvis|spine|clavicle|neck|upperarm)/.test(main[k])),
         ),
         middle,
-        face,
       }),
       PIECE.scarf,
       closest(
@@ -374,7 +428,7 @@ export const winter = (id, row = table.people[id]) => {
   else if (row.scarf !== false) {
     const y = neck.y + 0.045 * tall;
     loop(
-      round(28).map((k) => {
+      round(28).map((k): [Vector3, number, number] => {
         const a = (k / 28) * TURN + 0.4;
         return [
           face(y - Math.max(0, Math.cos(a)) * 0.022 + Math.sin(a * 2) * 0.004, a, 0.012),
@@ -388,16 +442,17 @@ export const winter = (id, row = table.people[id]) => {
       (t) => t,
     );
     const drop = steps(0, 0.24 * tall, 0.03),
-      lie = (t, x, more) => {
+      lie = (t: number, x: number, more: number): Vector3 => {
         const yy = y - 0.03 - t,
           r = radius(yy, 0.2) + 0.1,
           a = Math.atan2(x + 0.05 + t * 0.12, r);
         return face(yy, a, more);
       };
-    for (const [more, flip] of [
+    const strips: [number, boolean][] = [
       [0.02, false],
       [0.006, true],
-    ]) {
+    ];
+    for (const [more, flip] of strips) {
       const strip = drop.map((t) =>
         [0.0, 0.05, 0.1, 0.15, 0.195].map((x, q) => ({
           p: lie(t, x, more + (q === 0 || q === 4 ? -0.006 : 0)),
@@ -408,9 +463,9 @@ export const winter = (id, row = table.people[id]) => {
       c.sheet(flip ? strip.map((s) => s.reverse()) : strip, PIECE.scarf, weighTorso);
     }
   }
-  const crown = rest("head").add(v3(...skull.at)),
+  const crown = rest("head").add(v3(skull.at[0], skull.at[1], skull.at[2])),
     [wide, high, deep] = skull.size,
-    rim = (z) =>
+    rim = (z: number): number =>
       row.hat === "bonnet"
         ? bonnetRim(z)
         : row.hat === "helmet"
@@ -418,15 +473,15 @@ export const winter = (id, row = table.people[id]) => {
           : typeof row.hat === "string"
             ? 0.06
             : 0.02 - 0.92 * (0.5 - z / 2),
-    head = () => [[of("head"), 1]],
-    held = (p) => v3((p.x - crown.x) / wide, (p.y - crown.y) / high, (p.z - crown.z) / deep);
+    head = (): Shares => [[of("head"), 1]],
+    held = (p: Vector3) => v3((p.x - crown.x) / wide, (p.y - crown.y) / high, (p.z - crown.z) / deep);
   const made = headwear(row.hat, { crown, wide, high, deep });
   if (made) for (const { rings, trim } of made) c.sheet(rings, trim ? PIECE.pom : PIECE.hat, head);
   else if (row.hat === "felt") {
     const N = 40,
       low = 0.04 * high,
       tip = Math.max(high * 1.16, low + 0.118),
-      oval = (x, z, y, v) =>
+      oval = (x: number, z: number, y: number, v: number) =>
         round(N).map((k) => {
           const a = (k / N) * TURN - Math.PI,
             s = Math.sin(a),
@@ -439,7 +494,7 @@ export const winter = (id, row = table.people[id]) => {
             v,
           };
         });
-    const wall = (t) =>
+    const wall = (t: number) =>
       round(N).map((k) => {
         const a = (k / N) * TURN - Math.PI,
           dent = 0.4 * t ** 1.5 * Math.max(0, -Math.cos(4 * a)),
@@ -468,7 +523,7 @@ export const winter = (id, row = table.people[id]) => {
     const N = 36,
       low = 0.03 * high,
       band = low + 0.042,
-      ring = (y, out, v, tip = 0) =>
+      ring = (y: number, out: number, v: number, tip = 0) =>
         round(N).map((k) => {
           const a = (k / N) * TURN - Math.PI,
             z = Math.cos(a);
@@ -496,7 +551,7 @@ export const winter = (id, row = table.people[id]) => {
       PIECE.hat,
       head,
     );
-    const peak = (out, drop) =>
+    const peak = (out: number, drop: number) =>
       round(16).map((k) => {
         const a = (k / 16 - 0.5) * 2.1,
           push = out * Math.cos(a * 0.74) ** 0.7;
@@ -523,7 +578,7 @@ export const winter = (id, row = table.people[id]) => {
   } else if (row.hat === "cap") {
     const N = 28,
       low = 0.02 * high,
-      ring = (y, out) =>
+      ring = (y: number, out: number) =>
         round(N).map((k) => {
           const a = (k / N) * TURN - Math.PI;
           return { p: crown.clone().add(v3(Math.sin(a) * wide * out, y, Math.cos(a) * deep * out)), u: k / N, v: 0.5 };
@@ -544,7 +599,7 @@ export const winter = (id, row = table.people[id]) => {
       PIECE.hat,
       head,
     );
-    const peak = (out, drop) =>
+    const peak = (out: number, drop: number) =>
       round(14).map((k) => {
         const a = (k / 14 - 0.5) * 2.3,
           push = out * Math.cos(a * 0.68) ** 0.8;
@@ -570,8 +625,8 @@ export const winter = (id, row = table.people[id]) => {
     );
   } else if (row.hat === "bearskin") {
     const N = 40,
-      tuft = (k, q) => (chance(k % N, q) - 0.5) * 0.011;
-    const ring = (t, q, scale = 1) =>
+      tuft = (k: number, q: number) => (chance(k % N, q) - 0.5) * 0.011;
+    const ring = (t: number, q: number, scale = 1) =>
       round(N).map((k) => {
         const a = (k / N) * TURN - Math.PI,
           swell = Math.sin((Math.min(1, t / 0.6) * Math.PI) / 2),
@@ -614,7 +669,7 @@ export const winter = (id, row = table.people[id]) => {
             .map((k) => at[k * 3 + 1]),
         ) + 0.02,
       LINKS = 36;
-    const link = (k) => {
+    const link = (k: number) => {
         const s = (k / LINKS) * 2 - 1,
           a = s * 1.42,
           y = chin + (brow - chin) * Math.abs(s) ** 1.35,
@@ -649,7 +704,7 @@ export const winter = (id, row = table.people[id]) => {
       low = 0.16 * high,
       band = low + 0.024,
       tip = high * 1.27,
-      ring = (y, out, lean = 0) =>
+      ring = (y: number, out: number, lean = 0) =>
         round(N).map((k) => {
           const a = (k / N) * TURN - Math.PI,
             x = Math.sin(a) * wide * out;
@@ -677,7 +732,7 @@ export const winter = (id, row = table.people[id]) => {
     );
   } else if (row.hat !== false) {
     const N = 28,
-      cap = (low, grow) =>
+      cap = (low: number, grow: number) =>
         round(N).map((k) => {
           const a = (k / N) * TURN - Math.PI,
             x = Math.sin(a),
@@ -731,7 +786,7 @@ export const winter = (id, row = table.people[id]) => {
     c.sheet(gown.rings({ ...build, tall, hem: row.gown * tall, middle: middle(hip) }), PIECE.fur, (p) =>
       gown.shares(p, build, weighTorso(p), thighs),
     );
-  const limbs = [],
+  const limbs: ((y: number, k: number) => Vector3)[] = [],
     bodyOnly = caster(
       at,
       some((k) => part[k] === "body" && /^(pelvis|thigh)/.test(main[k])),
@@ -742,16 +797,13 @@ export const winter = (id, row = table.people[id]) => {
     fork = forks.length ? hip + 0.02 - Math.max(...forks) : hip - 0.09 * tall,
     bridged = !row.gown,
     suited = serge || row.trousers,
-    easing = (a, b, y) => {
+    easing = (a: number, b: number, y: number): number => {
       const t = Math.min(1, Math.max(0, (y - a) / (b - a)));
       return t * t * (3 - 2 * t);
     };
-  const hung = (p) => skirt(p, hip, lowest, weighTorso(p), thighs);
+  const hung = (p: Vector3): Shares => skirt(p, hip, lowest, weighTorso(p), thighs);
   const shaft = serge ? 0.44 * tall : row.shaft ? (row.shaft === true ? 0.3 : row.shaft) * tall : 0;
-  for (const [s, sign] of [
-    ["l", 1],
-    ["r", -1],
-  ]) {
+  for (const [s, sign] of SIDES) {
     const foot = [...new Set(some((k) => part[k] === "body" && main[k] === `foot_${s}`))],
       own = some((k) => part[k] === "body" && main[k] === `foot_${s}`);
     if (row.boots !== false) {
@@ -765,10 +817,14 @@ export const winter = (id, row = table.people[id]) => {
         c.piece.push(PIECE.boot);
         c.shares.push(sharesOf(k));
       }
-      for (const k of own) c.index.push(spots.get(k));
+      for (const k of own) {
+        const spot = spots.get(k);
+        if (spot === undefined) throw new Error("no spot");
+        c.index.push(spot);
+      }
     }
     const joints = [`thigh_${s}`, `calf_${s}`, `foot_${s}`].map(rest),
-      line = (y) => {
+      line = (y: number) => {
         const [a, b, d] = joints;
         return y > b.y
           ? b.clone().lerp(a, (y - b.y) / (a.y - b.y))
@@ -783,10 +839,16 @@ export const winter = (id, row = table.people[id]) => {
         all.filter((k) => part[k] === "body" && new RegExp(`^(thigh|calf|foot|pelvis)(_${s})?$`).test(main[k])),
         sharesOf,
       );
-    const inside = (p) => mixed(weigh(p), hung(p), easing(hem - 0.04, hem + 0.03, p.y)),
+    const inside = (p: Vector3): Shares => mixed(weigh(p), hung(p), easing(hem - 0.04, hem + 0.03, p.y)),
       reach = suited ? Math.max(Math.min(hip, hem) + 0.05, fork + 0.05) : fork + 0.05;
-    const tube = (levels, more, code, near, held2 = weigh) => {
-      let old = Array(18).fill(0.06);
+    const tube = (
+      levels: number[],
+      more: number | ((y: number, a: number) => number),
+      code: number,
+      near: boolean,
+      held2: (p: Vector3) => Shares = weigh,
+    ) => {
+      let old: number[] = Array(18).fill(0.06);
       const wide2 = evened(
         levels.map((y) => {
           const o = line(y).setY(y),
@@ -825,7 +887,7 @@ export const winter = (id, row = table.people[id]) => {
         code,
         held2,
       );
-      return (y, k) => {
+      return (y: number, k: number) => {
         const q = Math.min(levels.length - 1, Math.max(0, Math.round((y - levels[0]) / (levels[1] - levels[0]))));
         return line(y)
           .setY(y)
@@ -845,14 +907,14 @@ export const winter = (id, row = table.people[id]) => {
           inside,
         ),
       );
-    else if (row.trousers)
+    else if (row.trousers) {
+      const pads = row.pads;
       limbs.push(
         tube(
-          steps(row.knee ? row.knee * tall : 0.05, reach, row.pads ? 0.024 : 0.035),
-          row.pads
-            ? (y) =>
-                row.pads[1] +
-                (row.pads[2] - row.pads[1]) * (1 - easing(row.pads[0] * tall - 0.012, row.pads[0] * tall + 0.012, y))
+          steps(row.knee ? row.knee * tall : 0.05, reach, pads ? 0.024 : 0.035),
+          pads
+            ? (y: number) =>
+                pads[1] + (pads[2] - pads[1]) * (1 - easing(pads[0] * tall - 0.012, pads[0] * tall + 0.012, y))
             : row.knee
               ? 0.022
               : 0.013,
@@ -861,11 +923,11 @@ export const winter = (id, row = table.people[id]) => {
           inside,
         ),
       );
-    else if (bridged) limbs.push(tube(steps(Math.min(hem, fork) + 0.03, reach, 0.035), 0, PIECE.leg, false, inside));
+    } else if (bridged) limbs.push(tube(steps(Math.min(hem, fork) + 0.03, reach, 0.035), 0, PIECE.leg, false, inside));
     if (row.boots !== false && shaft)
       tube(
         steps(row.kilt ? 0.062 : 0.045, shaft, 0.025),
-        old ? 0.007 : serge ? (y) => 0.011 + 0.014 * Math.max(0, 1 - y / 0.18) : 0.014,
+        old ? 0.007 : serge ? (y: number) => 0.011 + 0.014 * Math.max(0, 1 - y / 0.18) : 0.014,
         PIECE.boot,
         true,
       );
@@ -879,14 +941,14 @@ export const winter = (id, row = table.people[id]) => {
         all.filter((k) => part[k] === "body" && /^(pelvis|thigh)/.test(main[k])),
         sharesOf,
       );
-    const hoop2 = (y, scale) => {
+    const hoop2 = (y: number, scale: number): Spot[] => {
       const z = middle(y),
         all3 = round(AROUND - 1).flatMap((k) => {
           const w = way((k / AROUND) * TURN),
             d = y > fork + 0.02 ? bodyOnly(v3(0, y, z), w, 0.3) : null;
           return d === null ? [] : [new Vector2(w.z * d, w.x * d)];
         }),
-        r = band(
+        made = band(
           [
             ...all3,
             ...limbs.flatMap((limb) =>
@@ -898,6 +960,8 @@ export const winter = (id, row = table.people[id]) => {
           ],
           AROUND,
         );
+      if (!made) throw new Error("no band");
+      const r = made;
       return round(AROUND).map((k) => {
         const a = (k / AROUND) * TURN - Math.PI,
           wide3 = Math.min(
@@ -921,7 +985,7 @@ export const winter = (id, row = table.people[id]) => {
       (p) => mixed(natural(p), hung(p), easing(hem, hem + 0.05, p.y)),
     );
   }
-  const cover = (k) => {
+  const cover = (k: number): boolean => {
     const y = at[k * 3 + 1],
       m = main[k];
     if (row.gown && /^(pelvis|thigh|calf)/.test(m) && (y > 0.12 || part[k] !== "body")) return true;
@@ -933,13 +997,13 @@ export const winter = (id, row = table.people[id]) => {
         Math.hypot(at[k * 3], z) < radius(y, Math.atan2(at[k * 3], z)) + (row.cut === "parka" ? 0.06 : 0.03)
       );
     }
-    if (part[k] === "hair") return row.shawl && /^(spine|clavicle|upperarm)/.test(m);
+    if (part[k] === "hair") return Boolean(row.shawl && /^(spine|clavicle|upperarm)/.test(m));
     if (part[k] === "head") return /^(spine|clavicle|neck|upperarm)/.test(m) && y < neck.y + (row.shawl ? 0.02 : -0.03);
     if (row.shawl && /^upperarm/.test(m)) return true;
     if (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(m)) return true;
     if (/^pelvis/.test(m)) return row.trousers || y > hem + 0.05;
     if (row.kilt && (/^(thigh|calf)/.test(m) || (/^foot/.test(m) && y > 0.07))) return true;
-    if (/^(thigh|calf)/.test(m)) return y > hem + 0.05 || (row.trousers && y > 0.09);
+    if (/^(thigh|calf)/.test(m)) return y > hem + 0.05 || Boolean(row.trousers && y > 0.09);
     return false;
   };
   const shoes = new Set(
@@ -947,34 +1011,37 @@ export const winter = (id, row = table.people[id]) => {
       .filter((ks) => ks.every((k) => part[k] === "body" && /^foot/.test(main[k])))
       .flat(),
   );
-  const legs = new Set(
-    row.tights
-      ? patches(tri, n)
-          .filter((ks) =>
-            ks.every(
-              (k) =>
-                part[k] === "body" &&
-                at[k * 3 + 1] >= row.tights[0] &&
-                at[k * 3 + 1] <= row.tights[1] &&
-                Math.abs(at[k * 3]) > 0.02,
-            ),
-          )
-          .flat()
-      : [],
-  );
-  const wrist = (k) =>
+  const tights = row.tights,
+    legs = new Set(
+      tights
+        ? patches(tri, n)
+            .filter((ks) =>
+              ks.every(
+                (k) =>
+                  part[k] === "body" &&
+                  at[k * 3 + 1] >= tights[0] &&
+                  at[k * 3 + 1] <= tights[1] &&
+                  Math.abs(at[k * 3]) > 0.02,
+              ),
+            )
+            .flat()
+        : [],
+    );
+  const wrist = (k: number) =>
       /^lowerarm/.test(main[k]) && ["l", "r"].some((s) => spot(k).distanceTo(rest(`hand_${s}`)) < 0.03),
     skirts = new Set(
-      legs.size
+      legs.size && tights
         ? patches(tri, n)
-            .filter((ks) => ks.some((k) => at[k * 3 + 1] > hem) || ks.every((k) => at[k * 3 + 1] > row.tights[0]))
+            .filter((ks) => ks.some((k) => at[k * 3 + 1] > hem) || ks.every((k) => at[k * 3 + 1] > tights[0]))
             .flat()
         : [],
     ),
-    socks = (k) => serge && part[k] === "body" && /^foot/.test(main[k]) && !shoes.has(k) && at[k * 3 + 1] > 0.05,
-    skirted = (k) => skirts.has(k) && part[k] === "body" && !legs.has(k) && /^(pelvis|thigh|calf)/.test(main[k]),
-    gone = (k) => (cover(k) || skirted(k) || socks(k)) && !wrist(k),
-    kept = [];
+    socks = (k: number) =>
+      serge && part[k] === "body" && /^foot/.test(main[k]) && !shoes.has(k) && at[k * 3 + 1] > 0.05,
+    skirted = (k: number) =>
+      skirts.has(k) && part[k] === "body" && !legs.has(k) && /^(pelvis|thigh|calf)/.test(main[k]),
+    gone = (k: number) => (cover(k) || skirted(k) || socks(k)) && !wrist(k),
+    kept: number[] = [];
   for (let k = 0; k < tri.length; k += 3)
     if (!(gone(tri[k]) && gone(tri[k + 1]) && gone(tri[k + 2]))) kept.push(tri[k], tri[k + 1], tri[k + 2]);
   const own = Float32Array.from(at),
@@ -1079,7 +1146,7 @@ export const lighter = (
   }: {
     at: Float32Array;
     up: Float32Array;
-    index: ArrayLike<number>;
+    index: Uint32Array;
     total: number;
     garb: ArrayLike<number>;
     uv: Float32Array;
@@ -1091,15 +1158,18 @@ export const lighter = (
 ) => {
   const attr = new Float32Array(total * 5),
     lock = new Uint8Array(total),
-    spots = new Map();
+    spots = new Map<string, Set<string>>();
   for (let k = 0; k < total; k += 1)
     attr.set([up[k * 3], up[k * 3 + 1], up[k * 3 + 2], uv[k * 2], uv[k * 2 + 1]], k * 5);
   if (fine !== null && !loose) for (let k = 0; k < total; k += 1) if (garb[k] === fine) lock[k] = 1;
   if (loose) {
-    const key = (k) => [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]].map((v) => Math.round(v * 1e4)).join(),
-      ink = (k) => `${garb[k]},${Math.round(uv[k * 2] * 400)},${Math.round(uv[k * 2 + 1] * 400)}`;
+    const key = (k: number) => [at[k * 3], at[k * 3 + 1], at[k * 3 + 2]].map((v) => Math.round(v * 1e4)).join(),
+      ink = (k: number) => `${garb[k]},${Math.round(uv[k * 2] * 400)},${Math.round(uv[k * 2 + 1] * 400)}`;
     for (const k of new Set(index)) spots.set(key(k), (spots.get(key(k)) ?? new Set()).add(ink(k)));
-    for (const k of new Set(index)) if (spots.get(key(k)).size > 1) lock[k] = 2;
+    for (const k of new Set(index)) {
+      const spot = spots.get(key(k));
+      if (spot && spot.size > 1) lock[k] = 2;
+    }
   }
   return new Uint32Array(
     MeshoptSimplifier.simplifyWithAttributes(
@@ -1120,15 +1190,16 @@ if (import.meta.main) {
   if (existsSync(`${to}/${CUT}.json`))
     throw new Error(`${CUT} is there already and the page may read it: choose a new name here and in bodies.ts`);
   let bytes = 0;
-  const skulls = {};
-  for (const id of only.length ? only : Object.keys(table.people)) {
+  const skulls: Record<string, { skull: number[] }> = {};
+  for (const id of only.length ? only : Object.keys(PEOPLE_ROWS)) {
     const m = winter(id),
-      told = [];
+      told: string[] = [];
     skulls[id] = { skull: m.skull };
-    for (const [level, goal, error, loose] of [
+    const levels: [string, number, number, boolean][] = [
       ["near", 6400, 0.012, false],
       ["far", 1500, 0.2, true],
-    ]) {
+    ];
+    for (const [level, goal, error, loose] of levels) {
       const path = `${to}/${id}-${CUT}-${level}.glb`,
         count = await write(path, m.at, m.up, m.extra, lighter(m, goal, error, loose)),
         size = statSync(path).size;
@@ -1137,7 +1208,7 @@ if (import.meta.main) {
     }
     console.log(
       id,
-      table.people[id].cut,
+      PEOPLE_ROWS[id].cut,
       `body ${m.kept} + clothes ${m.made}`,
       told.join("; "),
       "skull",

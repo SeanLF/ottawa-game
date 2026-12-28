@@ -5,8 +5,8 @@
   "shown": {
     "says": "European",
     "symbol": "building.2.fill",
-    "about": "Brick gables, bay windows and corner turrets around the market.",
-    "line": "Ottawa with brick gables, bay windows and corner turrets. Around the ByWard Market so far."
+    "about": "Brick gables, bay windows and corner turrets.",
+    "line": "Ottawa with brick gables, bay windows and corner turrets on every street."
   },
   "scene": null,
   "year": null,
@@ -56,6 +56,12 @@
         [640, 640],
         [640, 896],
         [256, 896]
+      ],
+      "city": [
+        [-16000, -16000],
+        [16000, -16000],
+        [16000, 16000],
+        [-16000, 16000]
       ]
     },
     "edge": { "pattern": "kerb", "wide": 0.45 },
@@ -67,7 +73,10 @@
       { "district": "front", "surface": "square", "pattern": "calcada" },
       { "district": "front", "surface": "verge", "pattern": "calcada" },
       { "district": "quarter", "surface": "walk", "pattern": "flags" },
-      { "district": "quarter", "surface": "square", "pattern": "flags" }
+      { "district": "quarter", "surface": "square", "pattern": "flags" },
+      { "district": "city", "surface": "gutter", "pattern": "kerb" },
+      { "district": "city", "surface": "walk", "pattern": "flags" },
+      { "district": "city", "surface": "square", "pattern": "flags" }
     ]
   }
 }

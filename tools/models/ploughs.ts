@@ -1,8 +1,9 @@
-// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import {
+  type BufferGeometry,
   BoxGeometry,
   Color,
+  type ColorRepresentation,
   CylinderGeometry,
   Euler,
   ExtrudeGeometry,
@@ -10,11 +11,12 @@ import {
   Matrix4,
   Quaternion,
   Shape,
+  Vector2,
   Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { writer } from "./glb.ts";
+import { type Extra, writer } from "./glb.ts";
 import { holes, smears, worst } from "../../src/people/hull.ts";
 import { looksOf, plainer } from "../../src/people/plainer.ts";
 import { io, shellOf } from "../../src/people/source.ts";
@@ -32,7 +34,7 @@ const GEAR = {
   churn: 16,
 };
 const write = writer(io, true),
-  LIMIT = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
+  LIMIT: Record<string, [number, number]> = { near: [0.04, 0.001], far: [0.12, 0.005], ink: [0.35, 0.01] };
 const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 255 },
   STEEL = "#8d959a",
   BLACK = "#17191b",
@@ -40,16 +42,26 @@ const KIND = { plain: 0, glass: 64, beacon: 96, paint: 128, lamp: 191, brake: 25
   SAFETY = "#ff5a12",
   SNOW = "#eef3f8",
   SALT = "#9a8d78";
-const heap = () => {
-  const at = [],
-    up = [],
-    tone = [],
-    part = [],
-    index = [],
+interface Heap {
+  at: number[];
+  up: number[];
+  tone: number[];
+  part: number[];
+  index: number[];
+  parts: number[][];
+  add: (g: BufferGeometry, colour: ColorRepresentation, kind: number, m?: Matrix4) => void;
+  moving: (gear: number[], build: () => void) => void;
+}
+const heap = (): Heap => {
+  const at: number[] = [],
+    up: number[] = [],
+    tone: number[] = [],
+    part: number[] = [],
+    index: number[] = [],
     rgb = new Color(),
-    parts = [];
+    parts: number[][] = [];
   let now = 0;
-  const add = (g, colour, kind, m = new Matrix4()) => {
+  const add = (g: BufferGeometry, colour: ColorRepresentation, kind: number, m = new Matrix4()) => {
     const own = g.clone().applyMatrix4(m),
       P = own.attributes.position,
       N = own.attributes.normal,
@@ -64,7 +76,7 @@ const heap = () => {
     }
     for (let k = 0; k < (own.index?.count ?? n); k += 1) index.push(base + (own.index ? own.index.getX(k) : k));
   };
-  const moving = (gear, build) => {
+  const moving = (gear: number[], build: () => void) => {
     const was = now;
     parts.push(gear);
     now = parts.length;
@@ -73,20 +85,21 @@ const heap = () => {
   };
   return { at, up, tone, part, index, add, parts, moving };
 };
-const put = (x, y, z, rx = 0, ry = 0, rz = 0, size = 1) =>
+const put = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, size: number | number[] = 1): Matrix4 =>
   new Matrix4().compose(
     new Vector3(x, y, z),
     new Quaternion().setFromEuler(new Euler(rx, ry, rz)),
-    typeof size === "number" ? new Vector3(size, size, size) : new Vector3(...size),
+    typeof size === "number" ? new Vector3(size, size, size) : new Vector3(size[0], size[1], size[2]),
   );
 let coarse = false;
-const box = (x, y, z) => new BoxGeometry(x, y, z),
-  soft = (x, y, z, r = 0.08, n = 3) =>
+const box = (x: number, y: number, z: number) => new BoxGeometry(x, y, z),
+  soft = (x: number, y: number, z: number, r = 0.08, n = 3) =>
     coarse && r < 0.2 ? box(x, y, z) : new RoundedBoxGeometry(x, y, z, coarse ? 1 : n, r),
-  rod = (r, long, sides = 8) => new CylinderGeometry(r, r, long, coarse ? Math.min(sides, r > 0.15 ? 10 : 4) : sides);
-const between = (a, b) => {
-  const p = new Vector3(...a),
-    q = new Vector3(...b),
+  rod = (r: number, long: number, sides = 8) =>
+    new CylinderGeometry(r, r, long, coarse ? Math.min(sides, r > 0.15 ? 10 : 4) : sides);
+const between = (a: number[], b: number[]) => {
+  const p = new Vector3(a[0], a[1], a[2]),
+    q = new Vector3(b[0], b[1], b[2]),
     way = q.clone().sub(p);
   return {
     long: way.length(),
@@ -97,11 +110,11 @@ const between = (a, b) => {
     ),
   };
 };
-const bar = (h, a, b, r, colour, kind = KIND.plain) => {
+const bar = (h: Heap, a: number[], b: number[], r: number, colour: ColorRepresentation, kind = KIND.plain) => {
   const { long, m } = between(a, b);
   h.add(rod(r, long), colour, kind, m);
 };
-const across = (points, wide) => {
+const across = (points: number[][], wide: number): BufferGeometry => {
   const s = new Shape();
   points.forEach(([z, y], k) => {
     if (k) s.lineTo(-z, y);
@@ -111,7 +124,7 @@ const across = (points, wide) => {
     .translate(0, 0, -wide / 2)
     .rotateY(Math.PI / 2);
 };
-const lump = (seed, detail = 1) => {
+const lump = (seed: number, detail = 1) => {
   const round = new IcosahedronGeometry(1, coarse ? 0 : detail);
   round.deleteAttribute("uv");
   round.deleteAttribute("normal");
@@ -125,7 +138,7 @@ const lump = (seed, detail = 1) => {
   g.computeVertexNormals();
   return g;
 };
-const wave = (wide, r0, r1, seed) => {
+const wave = (wide: number, r0: number, r1: number, seed: number) => {
   const g = new CylinderGeometry(1, 1, 1, coarse ? 7 : 18, coarse ? 5 : 20).rotateZ(Math.PI / 2);
   g.deleteAttribute("uv");
   g.deleteAttribute("normal");
@@ -150,31 +163,34 @@ const wave = (wide, r0, r1, seed) => {
   m.computeVertexNormals();
   return m;
 };
-const load = async (file) => {
+const load = async (file: string) => {
   const { at, up, tone, part, index } = await shellOf(`${rides}/${file}.glb`),
-    by = (list, size) => Array.from({ length: list.length / size }, (_, k) => list.slice(k * size, k * size + size));
+    by = (list: ArrayLike<number>, size: number): number[][] =>
+      Array.from({ length: list.length / size }, (_, k) => Array.from({ length: size }, (_, q) => list[k * size + q]));
   return { at: by(at, 3), up: by(up, 3), tone: by(tone, 4), part, index };
 };
-const islands = (at, index) => {
-  const key = (p) => p.map((v) => Math.round(v * 500)).join(),
-    weld = new Map(),
+const islands = (at: number[][], index: number[]): number[] => {
+  const key = (p: number[]) => p.map((v) => Math.round(v * 500)).join(),
+    weld = new Map<string, number>(),
     of = at.map((p, k) => {
-      const t = key(p);
-      if (!weld.has(t)) weld.set(t, k);
-      return weld.get(t);
+      const t = key(p),
+        found = weld.get(t);
+      if (found !== undefined) return found;
+      weld.set(t, k);
+      return k;
     }),
     up = at.map((_, k) => k),
-    root = (k) => {
+    root = (k: number): number => {
       while (up[k] !== k) k = up[k] = up[up[k]];
       return k;
     };
   for (let k = 0; k < index.length; k += 3) for (const q of [1, 2]) up[root(of[index[k]])] = root(of[index[k + q]]);
   return of.map((k) => root(k));
 };
-const cab = async (h) => {
+const cab = async (h: Heap) => {
   const t = await load("truck-near"),
     own = islands(t.at, t.index),
-    size = new Map();
+    size = new Map<number, { low: number[]; high: number[] }>();
   own.forEach((o, k) => {
     const s = size.get(o) ?? { low: [9, 9, 9], high: [-9, -9, -9] };
     for (let q = 0; q < 3; q += 1) {
@@ -183,8 +199,9 @@ const cab = async (h) => {
     }
     size.set(o, s);
   });
-  const cargo = (k) => {
+  const cargo = (k: number) => {
       const s = size.get(own[k]);
+      if (!s) throw new Error("no island");
       return s.high[2] < 2.02 && s.high[1] > 1.3;
     },
     base = h.at.length / 3;
@@ -197,9 +214,19 @@ const cab = async (h) => {
   for (let k = 0; k < t.index.length; k += 3)
     if (!cargo(t.index[k])) h.index.push(...[0, 1, 2].map((q) => base + t.index[k + q]));
 };
-const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
-  const outer = [],
-    inner = [],
+const blade = (
+  h: Heap,
+  {
+    wide,
+    tall,
+    turn,
+    z,
+    y = 0.08,
+    flags = true,
+  }: { wide: number; tall: number; turn: number; z: number; y?: number; flags?: boolean },
+) => {
+  const outer: number[][] = [],
+    inner: number[][] = [],
     own = put(0, y, z, 0, turn, 0),
     r = tall * 0.72;
   for (let k = 0; k <= 7; k += 1) {
@@ -208,7 +235,8 @@ const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
     inner.push([Math.cos(a) * (r + 0.06) + r * 0.62, Math.sin(a) * (r + 0.06) + r * 0.86]);
   }
   const face = across([...outer, ...inner.reverse()], wide),
-    add = (g, c, m = new Matrix4(), kind = KIND.plain) => h.add(g, c, kind, own.clone().multiply(m));
+    add = (g: BufferGeometry, c: ColorRepresentation, m = new Matrix4(), kind = KIND.plain) =>
+      h.add(g, c, kind, own.clone().multiply(m));
   add(face, BLADE);
   add(box(wide, 0.16, 0.05), BLACK, put(0, 0.05, 0.03, 0.35));
   for (let k = 0; k < 6; k += 1)
@@ -255,12 +283,12 @@ const blade = (h, { wide, tall, turn, z, y = 0.08, flags = true }) => {
     put(end.x - 0.02, deep * 0.34, end.z - deep * 2.7, 0, -Math.PI / 2, 0),
   );
 };
-const beacon = (h, lamps, x, y, z, r = 0.09) => {
+const beacon = (h: Heap, lamps: number[][], x: number, y: number, z: number, r = 0.09) => {
   h.add(rod(r * 1.15, 0.05, 10), BLACK, KIND.plain, put(x, y, z));
   h.add(rod(r, 0.17, 10), "#ff8a00", KIND.beacon, put(x, y + 0.1, z));
   lamps.push([x, +(y + 0.1).toFixed(2), z]);
 };
-const chevrons = (h, x, y, z, wide, tall) => {
+const chevrons = (h: Heap, x: number, y: number, z: number, wide: number, tall: number) => {
   h.add(box(wide, tall, 0.04), "#f2d21b", KIND.plain, put(x, y, z));
   const n = Math.max(2, Math.round(wide / 0.32));
   for (let k = 0; k < n; k += 1) {
@@ -274,7 +302,7 @@ const chevrons = (h, x, y, z, wide, tall) => {
           [u + w / 2 - slant, -tall / 2],
           [u + w / 2 + slant, tall / 2],
           [u - w / 2 + slant, tall / 2],
-        ].map(([a, b]) => ({ x: Math.max(-wide / 2, Math.min(wide / 2, a)), y: b })),
+        ].map(([a, b]) => new Vector2(Math.max(-wide / 2, Math.min(wide / 2, a)), b)),
       );
     h.add(
       new ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: false }).rotateY(Math.PI),
@@ -284,11 +312,14 @@ const chevrons = (h, x, y, z, wide, tall) => {
     );
   }
 };
-const tracks = (h, { gauge, wide, long, tall, z }) => {
+const tracks = (
+  h: Heap,
+  { gauge, wide, long, tall, z }: { gauge: number; wide: number; long: number; tall: number; z: number },
+) => {
   const r = tall / 2,
     half = long / 2 - r,
     n = 22,
-    loop = [];
+    loop: number[][] = [];
   for (let k = 0; k < n; k += 1) {
     const a = (k / (n - 1)) * Math.PI - Math.PI / 2,
       up = k < n / 2;
@@ -364,8 +395,8 @@ const tracks = (h, { gauge, wide, long, tall, z }) => {
     }
   }
 };
-const pane = (h, a, b, c, d) => {
-  const s = [a, b, c, d].map((p) => new Vector3(...p)),
+const pane = (h: Heap, a: number[], b: number[], c: number[], d: number[]) => {
+  const s = [a, b, c, d].map((p) => new Vector3(p[0], p[1], p[2])),
     mid = s.reduce((v, p) => v.add(p), new Vector3()).multiplyScalar(0.25),
     out = s[1].clone().sub(s[0]).cross(s[3].clone().sub(s[0])).normalize(),
     g = new BoxGeometry(1, 1, 0.02),
@@ -381,9 +412,9 @@ const pane = (h, a, b, c, d) => {
   h.add(g, "#1c2a33", KIND.glass);
   return mid;
 };
-const blower = (h) => {
+const blower = (h: Heap) => {
   const red = "#ffffff",
-    shut = (u) =>
+    shut = (u: number): number[][] =>
       [
         [1.4, 0.04],
         [1.98, 0.05],
@@ -433,77 +464,80 @@ const blower = (h) => {
   });
   h.moving([GEAR.churn, 0, 0.1, 2.05], () => h.add(wave(1.42, 0.15, 0.15, 2.2), SNOW, KIND.plain, put(0, 0.1, 2.05)));
 };
-const pusher = (h) =>
+const pusher = (h: Heap) =>
   h.moving([GEAR.blade, 0.24, 0.46, 1.0], () => {
     for (const s of [-1, 1]) bar(h, [s * 0.3, 0.46, 1.0], [s * 0.26, 0.4, 1.56], 0.045, BLADE);
     blade(h, { wide: 1.52, tall: 0.66, turn: -0.4, z: 1.78, y: 0.04, flags: false });
   });
-const crawler = (front) => async (h, lamps) => {
-  const Y = "#ffffff";
-  tracks(h, { gauge: 0.92, wide: 0.3, long: 2.25, tall: 0.62, z: -0.1 });
-  h.add(soft(0.72, 0.36, 2.3, 0.06), BLACK, KIND.plain, put(0, 0.5, -0.1));
-  h.add(soft(1.16, 0.5, 1.0, 0.09), Y, KIND.paint, put(0, 0.92, -0.62));
-  h.add(soft(1.16, 0.34, 1.02, 0.08), Y, KIND.paint, put(0, 0.82, 0.42));
-  h.add(soft(0.98, 0.5, 0.42, 0.07), Y, KIND.paint, put(0, 0.88, 1.02));
-  for (let k = 0; k < 5; k += 1)
-    for (const s of [-1, 1]) h.add(box(0.02, 0.03, 0.62), BLACK, KIND.plain, put(s * 0.585, 0.8 + k * 0.06, -0.62));
-  const f = 0.9,
-    b = -0.12,
-    w = 0.55,
-    top = 2.02,
-    low = 0.98,
-    tf = 0.72,
-    tw = 0.5;
-  pane(h, [-w, low, f], [w, low, f], [tw, top, tf], [-tw, top, tf]);
-  pane(h, [w, low, b], [-w, low, b], [-tw, top, b], [tw, top, b]);
-  pane(h, [w, low, f], [w, low, b], [tw, top, b], [tw, top, tf]);
-  pane(h, [-w, low, b], [-w, low, f], [-tw, top, tf], [-tw, top, b]);
-  for (const s of [-1, 1]) {
-    bar(h, [s * w, low - 0.05, f], [s * tw, top, tf], 0.035, BLACK);
-    bar(h, [s * w, low - 0.05, b], [s * tw, top, b], 0.035, BLACK);
-    bar(h, [s * w * 1.0, low + 0.42, (f + b) / 2 + 0.1], [s * tw * 1.02, top, (tf + b) / 2 + 0.1], 0.022, BLACK);
-    bar(h, [s * w, low, f], [s * w, low, b], 0.03, BLACK);
-  }
-  h.add(soft(1.14, 0.1, 1.02, 0.045), Y, KIND.paint, put(0, top + 0.05, 0.3));
-  h.add(soft(0.34, 0.5, 0.24, 0.09), "#ff7a1a", KIND.plain, put(0, 1.24, 0.22));
-  h.add(new IcosahedronGeometry(0.12, 2), "#c89a7c", KIND.plain, put(0, 1.62, 0.25));
-  h.add(new IcosahedronGeometry(0.135, 2), "#20344f", KIND.plain, put(0, 1.67, 0.23, 0, 0, 0, [1, 0.8, 1]));
-  for (const s of [-1, 1]) {
-    bar(h, [s * 0.14, 1.34, 0.3], [s * 0.16, 1.18, 0.56], 0.045, "#ff7a1a");
-    h.add(rod(0.06, 0.05, 12), "#fff3d8", KIND.lamp, put(s * 0.4, top - 0.02, tf + 0.1, Math.PI / 2));
-    h.add(rod(0.065, 0.05, 12), "#fff3d8", KIND.lamp, put(s * 0.36, 1.0, 1.24, Math.PI / 2));
-    h.add(box(0.12, 0.08, 0.03), "#c00b06", KIND.brake, put(s * 0.45, 1.02, -1.13));
-    bar(h, [s * 0.56, 1.5, 0.82], [s * 0.76, 1.52, 0.9], 0.012, BLACK);
-    h.add(box(0.03, 0.22, 0.13), BLACK, KIND.plain, put(s * 0.78, 1.5, 0.9));
-  }
-  h.add(
-    new ExtrudeGeometry(
-      new Shape(
-        [
-          [-0.22, 0],
-          [0.22, 0],
-          [0.5, 0.52],
-          [-0.5, 0.52],
-        ].map(([x, y]) => ({ x, y })),
-      ),
-      { depth: 0.55, bevelEnabled: false },
-    ).translate(0, 0, -0.275),
-    "#d8dcdc",
-    KIND.plain,
-    put(0, 0.86, -1.42),
-  );
-  h.add(lump(3, 2), "#8a7a62", KIND.plain, put(0, 1.36, -1.42, 0, 0, 0, [0.42, 0.13, 0.24]));
-  h.add(rod(0.2, 0.03, 12), STEEL, KIND.plain, put(0, 0.36, -1.5));
-  h.add(rod(0.025, 0.5), BLACK, KIND.plain, put(0, 0.6, -1.5));
-  chevrons(h, 0, 0.72, -1.72, 0.7, 0.2);
-  h.add(rod(0.03, 0.62), BLACK, KIND.plain, put(0.42, 1.3, -0.95));
-  beacon(h, lamps, 0, top + 0.13, 0.05, 0.075);
-  front(h);
-};
-const SMALL = {
+const crawler =
+  (front: (h: Heap) => void) =>
+  async (h: Heap, lamps: number[][]): Promise<void> => {
+    const Y = "#ffffff";
+    tracks(h, { gauge: 0.92, wide: 0.3, long: 2.25, tall: 0.62, z: -0.1 });
+    h.add(soft(0.72, 0.36, 2.3, 0.06), BLACK, KIND.plain, put(0, 0.5, -0.1));
+    h.add(soft(1.16, 0.5, 1.0, 0.09), Y, KIND.paint, put(0, 0.92, -0.62));
+    h.add(soft(1.16, 0.34, 1.02, 0.08), Y, KIND.paint, put(0, 0.82, 0.42));
+    h.add(soft(0.98, 0.5, 0.42, 0.07), Y, KIND.paint, put(0, 0.88, 1.02));
+    for (let k = 0; k < 5; k += 1)
+      for (const s of [-1, 1]) h.add(box(0.02, 0.03, 0.62), BLACK, KIND.plain, put(s * 0.585, 0.8 + k * 0.06, -0.62));
+    const f = 0.9,
+      b = -0.12,
+      w = 0.55,
+      top = 2.02,
+      low = 0.98,
+      tf = 0.72,
+      tw = 0.5;
+    pane(h, [-w, low, f], [w, low, f], [tw, top, tf], [-tw, top, tf]);
+    pane(h, [w, low, b], [-w, low, b], [-tw, top, b], [tw, top, b]);
+    pane(h, [w, low, f], [w, low, b], [tw, top, b], [tw, top, tf]);
+    pane(h, [-w, low, b], [-w, low, f], [-tw, top, tf], [-tw, top, b]);
+    for (const s of [-1, 1]) {
+      bar(h, [s * w, low - 0.05, f], [s * tw, top, tf], 0.035, BLACK);
+      bar(h, [s * w, low - 0.05, b], [s * tw, top, b], 0.035, BLACK);
+      bar(h, [s * w * 1.0, low + 0.42, (f + b) / 2 + 0.1], [s * tw * 1.02, top, (tf + b) / 2 + 0.1], 0.022, BLACK);
+      bar(h, [s * w, low, f], [s * w, low, b], 0.03, BLACK);
+    }
+    h.add(soft(1.14, 0.1, 1.02, 0.045), Y, KIND.paint, put(0, top + 0.05, 0.3));
+    h.add(soft(0.34, 0.5, 0.24, 0.09), "#ff7a1a", KIND.plain, put(0, 1.24, 0.22));
+    h.add(new IcosahedronGeometry(0.12, 2), "#c89a7c", KIND.plain, put(0, 1.62, 0.25));
+    h.add(new IcosahedronGeometry(0.135, 2), "#20344f", KIND.plain, put(0, 1.67, 0.23, 0, 0, 0, [1, 0.8, 1]));
+    for (const s of [-1, 1]) {
+      bar(h, [s * 0.14, 1.34, 0.3], [s * 0.16, 1.18, 0.56], 0.045, "#ff7a1a");
+      h.add(rod(0.06, 0.05, 12), "#fff3d8", KIND.lamp, put(s * 0.4, top - 0.02, tf + 0.1, Math.PI / 2));
+      h.add(rod(0.065, 0.05, 12), "#fff3d8", KIND.lamp, put(s * 0.36, 1.0, 1.24, Math.PI / 2));
+      h.add(box(0.12, 0.08, 0.03), "#c00b06", KIND.brake, put(s * 0.45, 1.02, -1.13));
+      bar(h, [s * 0.56, 1.5, 0.82], [s * 0.76, 1.52, 0.9], 0.012, BLACK);
+      h.add(box(0.03, 0.22, 0.13), BLACK, KIND.plain, put(s * 0.78, 1.5, 0.9));
+    }
+    h.add(
+      new ExtrudeGeometry(
+        new Shape(
+          [
+            [-0.22, 0],
+            [0.22, 0],
+            [0.5, 0.52],
+            [-0.5, 0.52],
+          ].map(([x, y]) => new Vector2(x, y)),
+        ),
+        { depth: 0.55, bevelEnabled: false },
+      ).translate(0, 0, -0.275),
+      "#d8dcdc",
+      KIND.plain,
+      put(0, 0.86, -1.42),
+    );
+    h.add(lump(3, 2), "#8a7a62", KIND.plain, put(0, 1.36, -1.42, 0, 0, 0, [0.42, 0.13, 0.24]));
+    h.add(rod(0.2, 0.03, 12), STEEL, KIND.plain, put(0, 0.36, -1.5));
+    h.add(rod(0.025, 0.5), BLACK, KIND.plain, put(0, 0.6, -1.5));
+    chevrons(h, 0, 0.72, -1.72, 0.7, 0.2);
+    h.add(rod(0.03, 0.62), BLACK, KIND.plain, put(0.42, 1.3, -0.95));
+    beacon(h, lamps, 0, top + 0.13, 0.05, 0.075);
+    front(h);
+  };
+type Build = (h: Heap, lamps: number[][]) => Promise<void>;
+const SMALL: Record<string, Build> = {
   tractor: crawler(pusher),
   blower: crawler(blower),
-  sweeper: async (h) => {
+  sweeper: async (h: Heap) => {
     const WOOD = ["#a8743f", "#b98549", "#96652f"],
       CREAM = "#f3ead6";
     h.add(soft(1.02, 0.24, 1.86, 0.1), "#4a4f45", KIND.plain, put(0, 0.3, -0.1));
@@ -544,7 +578,7 @@ const SMALL = {
         [0, 0],
         [0.34, -0.1],
         [0, -0.22],
-      ].map(([x, y]) => ({ x, y })),
+      ].map(([x, y]) => new Vector2(x, y)),
     );
     h.add(
       new ExtrudeGeometry(flag, { depth: 0.012, bevelEnabled: false }).rotateY(Math.PI / 2),
@@ -554,7 +588,7 @@ const SMALL = {
     );
     const own = put(0, 0.27, 1.12, 0, -0.22, 0),
       sides = coarse ? 8 : 44,
-      core = (r0, r1, w) => {
+      core = (r0: number, r1: number, w: number) => {
         const s = new Shape();
         for (let k = 0; k < sides; k += 1) {
           const a = (k / sides) * Math.PI * 2,
@@ -585,7 +619,7 @@ const SMALL = {
       }
     });
     h.add(rod(0.05, 1.36, 8), "#4a4f45", KIND.plain, own.clone().multiply(put(0, 0, 0, 0, 0, Math.PI / 2)));
-    const hood = [];
+    const hood: number[][] = [];
     for (let k = 0; k <= 6; k += 1) {
       const a = 0.5 + (k / 6) * 1.9;
       hood.push([Math.cos(a) * 0.33, Math.sin(a) * 0.33]);
@@ -610,14 +644,14 @@ const SMALL = {
       );
   },
 };
-const MACHINES = {
-  plough: async (h, lamps) => {
+const MACHINES: Record<string, Build> = {
+  plough: async (h: Heap, lamps: number[][]) => {
     await cab(h);
     const from = -2.95,
       to = 1.55,
       long = to - from,
       mid = (from + to) / 2,
-      hopper = (low, high, y0, y1, l) =>
+      hopper = (low: number, high: number, y0: number, y1: number, l: number) =>
         new ExtrudeGeometry(
           new Shape(
             [
@@ -625,7 +659,7 @@ const MACHINES = {
               [low, y0],
               [high, y1],
               [-high, y1],
-            ].map(([x, y]) => ({ x, y })),
+            ].map(([x, y]) => new Vector2(x, y)),
           ),
           { depth: l, bevelEnabled: false },
         ).translate(0, 0, -l / 2);
@@ -661,7 +695,7 @@ const MACHINES = {
     });
   },
 };
-const FONT = {
+const FONT: Record<string, string> = {
   S: "111100111001111",
   C: "111100100100111",
   H: "101101111101101",
@@ -672,7 +706,7 @@ const FONT = {
   T: "111010010010010",
   P: "111101111100100",
 };
-const words = (h, text, colour, unit, m) => {
+const words = (h: Heap, text: string, colour: ColorRepresentation, unit: number, m: Matrix4) => {
   const wide = text.length * 4 - 1;
   [...text].forEach((c, k) => {
     for (let r = 0; r < 5; r += 1) {
@@ -687,8 +721,8 @@ const words = (h, text, colour, unit, m) => {
     }
   });
 };
-const SCHOOL = {
-  schoolbus: async (h) => {
+const SCHOOL: Record<string, Build> = {
+  schoolbus: async (h: Heap) => {
     const Y = "#f2a100",
       DARK = "#1c1f21",
       GLASS = "#1c2a33",
@@ -706,10 +740,10 @@ const SCHOOL = {
       KIND.plain,
       put(0, (floor + eave) / 2 + 0.04, (dash + back) / 2),
     );
-    const roof = [];
+    const roof: Vector2[] = [];
     for (let k = 0; k <= 10; k += 1) {
       const a = (k / 10) * Math.PI;
-      roof.push({ x: Math.cos(a) * (w - 0.02), y: eave + Math.sin(a) * 0.36 });
+      roof.push(new Vector2(Math.cos(a) * (w - 0.02), eave + Math.sin(a) * 0.36));
     }
     h.add(
       new ExtrudeGeometry(new Shape(roof), {
@@ -825,19 +859,36 @@ const SCHOOL = {
     }
   },
 };
-const LIVES = {
-  tractor: { belts: 0.92 },
-  blower: { belts: 0.92 },
-};
-const rows = [],
-  { wheels } = JSON.parse(readFileSync(`${rides}/index.json`, "utf8")).find((v) => v.id === "truck");
+const LIVES: Record<string, { belts: number }> = {
+    tractor: { belts: 0.92 },
+    blower: { belts: 0.92 },
+  },
+  VERSIONS: Record<string, number> = { small: VERSION, machines: VERSION, school: 1 },
+  index: { id: string; wheels: number[][] }[] = JSON.parse(readFileSync(`${rides}/index.json`, "utf8")),
+  truck = index.find((v) => v.id === "truck");
+if (!truck) throw new Error("no truck in the index");
+const { wheels } = truck,
+  rows: {
+    id: string;
+    file: string;
+    paints: boolean;
+    long: number;
+    wide: number;
+    tall: number;
+    front: number;
+    rear: number;
+    lamps: number[][];
+    belts?: number;
+    parts: number[][];
+    farParts?: number[][];
+  }[] = [];
 let sound = true;
 const small = set !== "machines",
-  sets = { small: SMALL, machines: MACHINES, school: SCHOOL },
-  version = { small: VERSION, machines: VERSION, school: 1 }[set];
-const cast = async (build) => {
+  sets: Record<string, Record<string, Build>> = { small: SMALL, machines: MACHINES, school: SCHOOL },
+  version = VERSIONS[set];
+const cast = async (build: Build) => {
   const h = heap(),
-    lamps = [];
+    lamps: number[][] = [];
   if (!small) h.parts.push(...wheels.map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]));
   await build(h, lamps);
   const at = new Float32Array(h.at),
@@ -846,7 +897,7 @@ const cast = async (build) => {
     low = [1e9, 1e9, 1e9],
     high = [-1e9, -1e9, -1e9],
     attr = looksOf(up, h.tone),
-    extra = {
+    extra: Extra = {
       COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(h.tone), true],
       _PART: ["SCALAR", 1, Uint8Array, new Uint8Array(h.part), false],
     },
@@ -856,7 +907,7 @@ const cast = async (build) => {
       low[q] = Math.min(low[q], at[k * 3 + q]);
       high[q] = Math.max(high[q], at[k * 3 + q]);
     }
-  const save = async (path, level, goal, error) => {
+  const save = async (path: string, level: string, goal: number, error: number): Promise<string> => {
     const count = await write(path, at, up, extra, plainer(index, at, h.tone, attr, goal, error)),
       [slack, most] = LIMIT[level],
       made = await shellOf(path),
@@ -870,11 +921,11 @@ const cast = async (build) => {
 for (const [id, build] of Object.entries(sets[set])) {
   const fine = await cast(build),
     { low, high, lamps, parts } = fine,
-    told = [];
+    told: string[] = [];
   coarse = small;
   const rough = small ? await cast(build) : fine;
   coarse = false;
-  for (const [level, goal, error] of small
+  const grades: [string, number, number][] = small
     ? [
         ["near", 12000, 0.004],
         ["far", 2600, 0.05],
@@ -882,7 +933,8 @@ for (const [id, build] of Object.entries(sets[set])) {
     : [
         ["near", 12000, 0.004],
         ["far", 4200, 0.12],
-      ])
+      ];
+  for (const [level, goal, error] of grades)
     told.push(
       await (level === "near" ? fine : rough).save(`${rides}/${id}-${version}-${level}.glb`, level, goal, error),
     );

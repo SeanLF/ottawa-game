@@ -1,1 +1,1 @@
-{"wide": 9.6, "bright": 0.5, "models": {"east-block": "east-block-coursed-1"}, "redrawn": {"west-block": "west-block-walled-1", "peace-tower": "peace-tower-latticed-1"}}
+{"wide": 9.6, "bright": 0.5, "models": {"east-block": "east-block-coursed-1"}, "distant": {"byward-market-building": "byward-market-building-faced-2"}, "redrawn": {"west-block": "west-block-walled-1", "peace-tower": "peace-tower-latticed-1"}}

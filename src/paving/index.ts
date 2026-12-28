@@ -16,7 +16,8 @@ const OVER = 0.03,
   SNOW = 0.3,
   FINE = 8,
   TURN = 0.5236,
-  KERB = 3.984375;
+  KERB = 3.984375,
+  SEEN = 700;
 type Made = Map<Pattern, { at: Float32Array; uv: Float32Array }>;
 const loader = new THREE.TextureLoader();
 const picture = (name: string, colour: boolean): THREE.Texture => {
@@ -94,53 +95,42 @@ const lay = async (plan: Plan, block: Block): Promise<Made> => {
     }),
   );
 };
-const joined = (lists: Float32Array[]): Float32Array => {
-  const all = new Float32Array(lists.reduce((sum, a) => sum + a.length, 0));
-  let at = 0;
-  for (const a of lists) {
-    all.set(a, at);
-    at += a.length;
-  }
-  return all;
-};
-
 export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
-  const made = new Map<Block, Made | null>(),
-    meshes = new Map<Pattern, THREE.Mesh>(),
+  const made = new Map<Block, THREE.Group | null>(),
+    materials = new Map<Pattern, THREE.Material>(),
     group = new THREE.Group();
   let plan: Plan | null = null,
-    busy = false,
-    stale = false;
+    busy = false;
   group.name = "paving";
   scene.add(group);
   const kerb = kerbing(scene, blocks);
-  const build = (): void => {
-    stale = false;
-    for (const pattern of Object.keys(patterns) as Pattern[]) {
-      const parts = [...made.values()].flatMap((m) => m?.get(pattern) ?? []);
-      let mesh = meshes.get(pattern);
-      if (!parts.length) {
-        if (mesh) mesh.visible = false;
-        continue;
-      }
-      if (!mesh) {
-        mesh = new THREE.Mesh(new THREE.BufferGeometry(), material(pattern));
-        mesh.receiveShadow = true;
-        mesh.renderOrder = 3;
-        mesh.name = `paving ${pattern}`;
-        meshes.set(pattern, mesh);
-        group.add(mesh);
-      }
-      mesh.geometry.dispose();
+  const materialOf = (pattern: Pattern): THREE.Material => {
+    const own = materials.get(pattern) ?? material(pattern);
+    materials.set(pattern, own);
+    return own;
+  };
+  const build = (parts: Made): THREE.Group => {
+    const own = new THREE.Group();
+    for (const [pattern, { at, uv }] of parts) {
       const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.BufferAttribute(joined(parts.map((p) => p.at)), 3));
-      g.setAttribute("uv", new THREE.BufferAttribute(joined(parts.map((p) => p.uv)), 2));
+      g.setAttribute("position", new THREE.BufferAttribute(at, 3));
+      g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
       g.computeVertexNormals();
       g.computeBoundingSphere();
-      mesh.geometry = g;
-      mesh.visible = true;
+      const mesh = new THREE.Mesh(g, materialOf(pattern));
+      Object.assign(mesh, { receiveShadow: true, renderOrder: 3, name: `paving ${pattern}` });
+      own.add(mesh);
     }
+    group.add(own);
+    return own;
   };
+  const drop = (block: Block): void => {
+    const own = made.get(block);
+    made.delete(block);
+    own?.removeFromParent();
+    for (const mesh of own?.children ?? []) (mesh as THREE.Mesh).geometry.dispose();
+  };
+  const away = (b: Block): number => Math.hypot((b.i + 0.5) * CELL - me.x, (b.j + 0.5) * CELL - me.y);
   const show = (): void => {
     kerb.show();
     const { style } = world.get(),
@@ -148,29 +138,22 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
     group.visible = own !== null && uni.uSeason.value.x <= SNOW;
     if (own && own !== plan) {
       plan = own;
-      made.clear();
-      stale = true;
+      for (const block of [...made.keys()]) drop(block);
     }
     if (!own) return;
-    for (const block of made.keys())
-      if (block.gone || blocks.get(`${block.i},${block.j}`) !== block) {
-        made.delete(block);
-        stale = true;
-      }
-    const away = (b: Block) => Math.hypot((b.i + 0.5) * CELL - me.x, (b.j + 0.5) * CELL - me.y),
-      next = busy
-        ? undefined
-        : [...blocks.values()]
-            .filter((b) => !b.gone && !made.has(b) && reaches(own, b.i * CELL, b.j * CELL))
-            .sort((a, b) => away(a) - away(b))[0];
+    for (const block of [...made.keys()]) if (block.gone || blocks.get(`${block.i},${block.j}`) !== block) drop(block);
+    const next = busy
+      ? undefined
+      : [...blocks.values()]
+          .filter((b) => !b.gone && !made.has(b) && away(b) < SEEN && reaches(own, b.i * CELL, b.j * CELL))
+          .sort((a, b) => away(a) - away(b))[0];
     if (next) {
       busy = true;
       lay(own, next)
         .then(
           (m) => {
             if (plan === own) {
-              made.set(next, m);
-              stale = true;
+              made.set(next, build(m));
             }
           },
           (e) => {
@@ -181,14 +164,14 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
         .finally(() => {
           busy = false;
         });
-    } else if (stale && !busy) build();
+    }
   };
   const ready = (i: number, j: number): boolean => {
     const { style } = world.get(),
       own = shows(style, "old") ? null : cityOf(style).paving,
       block = blocks.get(`${i},${j}`);
-    if (!own || !block || !reaches(own, i * CELL, j * CELL)) return true;
-    return own === plan && made.has(block) && !stale;
+    if (!own || !block || away(block) >= SEEN || !reaches(own, i * CELL, j * CELL)) return true;
+    return own === plan && made.has(block);
   };
   return { show, ready };
 };

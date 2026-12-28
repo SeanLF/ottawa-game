@@ -1,15 +1,46 @@
-// @ts-nocheck
 import { statSync, writeFileSync } from "node:fs";
-import { BoxGeometry, ExtrudeGeometry, Matrix4, Shape, TorusGeometry } from "three";
+import { BoxGeometry, ExtrudeGeometry, Matrix4, Shape, TorusGeometry, type Vector3 } from "three";
+import type { ColorRepresentation } from "three";
 import { writer } from "../../tools/models/glb.ts";
 import frame from "./bikes.json" with { type: "json" };
-import { builder, DARK, KIND, LEATHER, p3, PART, RUBBER, STEEL, WICKER, WOOD } from "./shapes.ts";
+import { builder, type Builder, DARK, KIND, LEATHER, p3, PART, RUBBER, STEEL, WICKER, WOOD } from "./shapes.ts";
 import { io } from "./source.ts";
 
+interface Fit {
+  bottom: number[];
+  grip: number[];
+  fingers: number[];
+  across: number[];
+  lean: number[];
+  arm: number;
+  stand: number;
+  gaze: number;
+}
+interface BikeSpec {
+  fit: string;
+  wheels: number[][];
+  gear: number;
+  file?: string;
+}
+const FITS: Record<string, Fit> = frame.fits,
+  BIKES: Record<string, BikeSpec> = frame.bikes;
 const [to] = process.argv.slice(2),
   write = writer(io, true),
   RAD = Math.PI / 180;
-const wheel = (b, r, z, part, { spokes = 24, tyre = 0.019, rim = STEEL, hub = 0.022, tread = RUBBER } = {}) => {
+interface WheelOptions {
+  spokes?: number;
+  tyre?: number;
+  rim?: ColorRepresentation;
+  hub?: number;
+  tread?: ColorRepresentation;
+}
+const wheel = (
+  b: Builder,
+  r: number,
+  z: number,
+  part: number,
+  { spokes = 24, tyre = 0.019, rim = STEEL, hub = 0.022, tread = RUBBER }: WheelOptions = {},
+) => {
   const o = { part },
     side = b.at(0, r, z, 0, Math.PI / 2);
   b.add(new TorusGeometry(r - tyre, tyre, b.fine ? 8 : 4, b.fine ? 40 : 16), tread, { ...o, m: side });
@@ -30,7 +61,17 @@ const wheel = (b, r, z, part, { spokes = 24, tyre = 0.019, rim = STEEL, hub = 0.
     );
   }
 };
-const drive = (b, [y, z], rear, r, { motor = false, guard = null } = {}) => {
+interface DriveOptions {
+  motor?: boolean;
+  guard?: ColorRepresentation | null;
+}
+const drive = (
+  b: Builder,
+  [y, z]: number[],
+  rear: number,
+  r: number,
+  { motor = false, guard = null }: DriveOptions = {},
+) => {
   const { crank, pedal } = frame,
     o = { part: PART.crank };
   b.tube([p3(-0.05, y, z), p3(0.05, y, z)], 0.026, DARK, {});
@@ -60,11 +101,15 @@ const drive = (b, [y, z], rear, r, { motor = false, guard = null } = {}) => {
   if (guard)
     b.box(0.012, 0.1, z - rear, guard, -0.064, (y + r) / 2, (z + rear) / 2, { rx: Math.atan2(r - y, z - rear) });
 };
-const saddle = (b, fit, { leather = DARK, wide = 1 } = {}) => {
+interface SaddleOptions {
+  leather?: ColorRepresentation;
+  wide?: number;
+}
+const saddle = (b: Builder, fit: Fit, { leather = DARK, wide = 1 }: SaddleOptions = {}) => {
   const [y, z] = fit.bottom,
     a = frame.seatAngle * RAD,
     base = 0.6,
-    up = (d) => p3(0, y + Math.sin(a) * d, z - Math.cos(a) * d),
+    up = (d: number) => p3(0, y + Math.sin(a) * d, z - Math.cos(a) * d),
     top = up(base),
     o = { part: PART.seat };
   const shape = new Shape();
@@ -90,15 +135,15 @@ const saddle = (b, fit, { leather = DARK, wide = 1 } = {}) => {
   b.tube([up(0.18), top.clone().add(p3(0, -0.03, 0))], 0.0135, STEEL, { ...o, sides: 8 });
   return up;
 };
-const steering = (at, dist) => {
+const steering = (at: Vector3, dist: number) => {
   const a = frame.headAngle * RAD;
   return at.clone().add(p3(0, Math.sin(a) * dist, -Math.cos(a) * dist));
 };
-const headOf = (r, z) => {
+const headOf = (r: number, z: number) => {
   const a = frame.headAngle * RAD;
   return p3(0, r - Math.cos(a) * frame.rake, z - Math.sin(a) * frame.rake);
 };
-const fork = (b, r, z, part, colour, kind) => {
+const fork = (b: Builder, r: number, z: number, part: number, colour: ColorRepresentation, kind: number) => {
   const head = headOf(r, z),
     crown = steering(head, r + 0.05);
   for (const s of [1, -1])
@@ -113,7 +158,16 @@ const fork = (b, r, z, part, colour, kind) => {
   });
   return { head, crown };
 };
-const fender = (b, r, z, part, from, end, colour, kind = KIND.paint) => {
+const fender = (
+  b: Builder,
+  r: number,
+  z: number,
+  part: number,
+  from: number,
+  end: number,
+  colour: ColorRepresentation,
+  kind = KIND.paint,
+) => {
   const R = r + 0.022,
     g = new TorusGeometry(R, 0.026, b.fine ? 6 : 3, b.fine ? 22 : 8, (end - from) * RAD);
   b.add(g, colour, {
@@ -126,7 +180,7 @@ const fender = (b, r, z, part, from, end, colour, kind = KIND.paint) => {
       .multiply(new Matrix4().makeScale(1, 1, 1.15)),
   });
 };
-const lights = (b, front, rear, part = PART.bars) => {
+const lights = (b: Builder, front: Vector3, rear: Vector3, part = PART.bars) => {
   b.tube([front, front.clone().add(p3(0, 0, 0.05))], 0.03, DARK, { part, sides: 10 });
   b.tube([front.clone().add(p3(0, 0, 0.05)), front.clone().add(p3(0, 0, 0.055))], 0.027, "#fff6dd", {
     part,
@@ -135,7 +189,7 @@ const lights = (b, front, rear, part = PART.bars) => {
   });
   b.box(0.05, 0.03, 0.02, "#b30d12", rear.x, rear.y, rear.z, { kind: KIND.brake });
 };
-const uprightBars = (b, top) => {
+const uprightBars = (b: Builder, top: Vector3) => {
   const [gx, gy, gz] = frame.fits.upright.grip,
     o = { part: PART.bars };
   for (const s of [1, -1]) {
@@ -165,13 +219,22 @@ const uprightBars = (b, top) => {
   }
   b.tube([p3(0.13, gy - 0.02, gz + 0.13), p3(0.13, gy + 0.012, gz + 0.13)], 0.022, STEEL, { ...o, sides: 10 });
 };
-const stays = (b, up, r, rear, y, z, join, kind = KIND.paint) => {
+const stays = (
+  b: Builder,
+  up: (d: number) => Vector3,
+  r: number,
+  rear: number,
+  y: number,
+  z: number,
+  join: number,
+  kind = KIND.paint,
+) => {
   for (const s of [1, -1]) {
     b.tube([p3(s * 0.035, y, z), p3(s * 0.062, r, rear)], 0.0095, "#ffffff", { kind });
     b.tube([up(join).add(p3(s * 0.02, 0, 0)), p3(s * 0.062, r, rear)], 0.0085, "#ffffff", { kind });
   }
 };
-const rack = (b, r, rear, y) => {
+const rack = (b: Builder, r: number, rear: number, y: number) => {
   for (const s of [1, -1]) {
     b.tube([p3(s * 0.055, y, rear + 0.22), p3(s * 0.055, y, rear - 0.2)], 0.006, DARK, { sides: 5 });
     b.tube([p3(s * 0.066, r, rear), p3(s * 0.055, y, rear - 0.05)], 0.005, DARK, { sides: 5 });
@@ -179,7 +242,16 @@ const rack = (b, r, rear, y) => {
   for (let k = 0; k < 4; k += 1)
     b.tube([p3(-0.055, y, rear + 0.2 - k * 0.12), p3(0.055, y, rear + 0.2 - k * 0.12)], 0.005, DARK, { sides: 5 });
 };
-const lowFrame = (b, spec, { thick = 0.019, battery = false, colour = "#ffffff" } = {}) => {
+interface LowFrameOptions {
+  thick?: number;
+  battery?: boolean;
+  colour?: ColorRepresentation;
+}
+const lowFrame = (
+  b: Builder,
+  spec: BikeSpec,
+  { thick = 0.019, battery = false, colour = "#ffffff" }: LowFrameOptions = {},
+) => {
   const [[fr, fz], [rr, rz]] = spec.wheels,
     fit = frame.fits.upright,
     [y, z] = fit.bottom,
@@ -213,7 +285,7 @@ const lowFrame = (b, spec, { thick = 0.019, battery = false, colour = "#ffffff" 
   }
   return { up, rr, rz, fr, fz, top, high };
 };
-const early = (b, spec) => {
+const early = (b: Builder, spec: BikeSpec) => {
   const [[fr, fz], [rr, rz]] = spec.wheels,
     fit = frame.fits.upright,
     kind = KIND.paint,
@@ -233,7 +305,7 @@ const early = (b, spec) => {
   b.tube([low, high], 0.02, W, { kind });
   b.tube([crown, top], 0.012, STEEL, { ...o, sides: 8 });
   uprightBars(b, top);
-  stays(b, up, rr, rz, ...fit.bottom, 0.46);
+  stays(b, up, rr, rz, fit.bottom[0], fit.bottom[1], 0.46);
   for (const s of [1, -1])
     b.tube([up(0.6).add(p3(s * 0.055, -0.075, -0.05)), up(0.6).add(p3(s * 0.055, -0.03, -0.06))], 0.017, STEEL, {
       ...seat,
@@ -255,15 +327,15 @@ const early = (b, spec) => {
   b.tube([lamp, high], 0.008, STEEL, { ...o, sides: 5 });
   return { up, low, high, fr, fz, rr, rz, y: fit.bottom[0], z: fit.bottom[1], kind, W };
 };
-const BUILD = {
-  safety: (b, spec) => {
+const BUILD: Record<string, (b: Builder, spec: BikeSpec) => void> = {
+  safety: (b: Builder, spec: BikeSpec) => {
     const { up, low, high, rr, rz, y, z, kind, W } = early(b, spec);
     b.tube([p3(0, y, z), up(0.5)], 0.015, W, { kind });
     b.tube([high.clone().add(p3(0, -0.02, 0)), up(0.47)], 0.015, W, { kind });
     b.tube([low.clone().add(p3(0, 0.02, 0)), p3(0, y, z)], 0.016, W, { kind });
     drive(b, [y, z], rz, rr);
   },
-  loop: (b, spec) => {
+  loop: (b: Builder, spec: BikeSpec) => {
     const { up, low, high, fr, fz, rr, rz, y, z, kind, W } = early(b, spec);
     b.tube([p3(0, y, z), up(0.48)], 0.016, W, { kind });
     b.tube([low.clone().add(p3(0, 0.02, 0)), p3(0, y + 0.13, z + 0.21), p3(0, y + 0.01, z + 0.04)], 0.016, W, { kind });
@@ -284,13 +356,13 @@ const BUILD = {
           );
       }
   },
-  city: (b, spec) => {
+  city: (b: Builder, spec: BikeSpec) => {
     const { high } = lowFrame(b, spec),
       y = high.y + 0.02,
       z = high.z + 0.21,
       o = { part: PART.bars },
       bars = b.fine ? 9 : 0;
-    const wall = (w, l, m) => {
+    const wall = (w: number, l: number, m: Matrix4) => {
       const g = new BoxGeometry(w, 0.22, 0.012),
         P = g.attributes.position;
       for (let k = 0; k < P.count; k += 1) if (P.getY(k) < 0) P.setX(k, P.getX(k) * 0.84);
@@ -315,7 +387,7 @@ const BUILD = {
       for (const s of [1, -1])
         b.box(0.006, 0.2, 0.004, "#85602f", (k - 4) * 0.036, y + 0.11, z + s * 0.128, { ...o, rx: s * 0.11 });
   },
-  carrier: (b, spec) => {
+  carrier: (b: Builder, spec: BikeSpec) => {
     const { rr, rz } = lowFrame(b, spec),
       y = rr * 2 + 0.1,
       s = rz - 0.03,
@@ -329,10 +401,10 @@ const BUILD = {
       b.box(0.09, 0.02, 0.13, shell, q * 0.14, y - 0.27, s + 0.17);
     }
   },
-  electric: (b, spec) => {
+  electric: (b: Builder, spec: BikeSpec) => {
     lowFrame(b, spec, { thick: 0.027, battery: true });
   },
-  cargo: (b, spec) => {
+  cargo: (b: Builder, spec: BikeSpec) => {
     const [[fr, fz], [rr, rz]] = spec.wheels,
       fit = frame.fits.upright,
       [y, z] = fit.bottom,
@@ -372,7 +444,7 @@ const BUILD = {
     drive(b, fit.bottom, rz, rr, { guard: DARK });
     fender(b, rr, rz, 0, 8, 190, W);
     fender(b, fr, fz, PART.bars, 20, 160, W);
-    const side = (x0, x1, y0, y1, z0, z1, l0, l1) => {
+    const side = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, l0: number, l1: number) => {
       for (const s of [1, -1]) {
         const g = new BoxGeometry(0.016, y1 - y0, 1),
           P = g.attributes.position;
@@ -391,15 +463,15 @@ const BUILD = {
     b.box(0.55, 0.4, 0.016, WOOD, 0, 0.44, 0.435, { rx: -0.05 });
     b.box(0.55, 0.41, 0.016, WOOD, 0, 0.44, 1.14, { rx: 0.2 });
     for (const s of [1, -1]) b.box(0.03, 0.03, 0.78, DARK, s * 0.31, 0.645, 0.8);
-    for (const [x, yy, zz, w, t, l, c] of [
+    const loads: [number, number, number, number, number, number, ColorRepresentation][] = [
       [-0.1, 0.42, 0.62, 0.26, 0.34, 0.24, "#b08d5e"],
       [0.13, 0.39, 0.72, 0.18, 0.28, 0.3, "#5d7a4c"],
       [-0.05, 0.38, 0.97, 0.34, 0.26, 0.2, "#c7b089"],
-    ])
-      b.box(w, t, l, c, x, yy, zz);
+    ];
+    for (const [x, yy, zz, w, t, l, c] of loads) b.box(w, t, l, c, x, yy, zz);
     lights(b, tip.clone().add(p3(0, -0.02, 0.015)), p3(0, rr + 0.12, rz - rr - 0.035));
   },
-  hybrid: (b, spec) => {
+  hybrid: (b: Builder, spec: BikeSpec) => {
     const [[fr, fz], [rr, rz]] = spec.wheels,
       fit = frame.fits.flat,
       [y, z] = fit.bottom,
@@ -450,7 +522,7 @@ const BUILD = {
     lights(b, p3(0, gy - 0.05, gz + 0.06), p3(0, y + 0.52, z - 0.21));
     b.tube([p3(0, y + 0.12, z + 0.12), p3(0, y + 0.29, z + 0.24)], 0.033, "#2f6f8f", { sides: 10 });
   },
-  road: (b, spec) => {
+  road: (b: Builder, spec: BikeSpec) => {
     const [[fr, fz], [rr, rz]] = spec.wheels,
       fit = frame.fits.drop,
       [y, z] = fit.bottom,
@@ -505,10 +577,23 @@ const BUILD = {
     lights(b, p3(0, gy - 0.07, gz - 0.03), p3(0, y + 0.55, z - 0.21));
   },
 };
-const list = [];
-for (const [id, spec] of Object.entries(frame.bikes)) {
+interface BikeRow {
+  id: string;
+  paints: boolean;
+  long: number;
+  wide: number;
+  tall: number;
+  front: number;
+  rear: number;
+  fit: string;
+  gear: number;
+  base: number;
+  parts: (number[] | null)[];
+}
+const list: BikeRow[] = [];
+for (const [id, spec] of Object.entries(BIKES)) {
   const [[fr, fz], [rr, rz]] = spec.wheels,
-    [y, z] = frame.fits[spec.fit].bottom,
+    [y, z] = FITS[spec.fit].bottom,
     told = [],
     stem = id === "cargo" ? [0.34, 0.6] : [fr, fz];
   for (const level of ["near", "far"]) {
