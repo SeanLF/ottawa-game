@@ -1,4 +1,4 @@
-import { roll } from "../houses/learn.ts";
+import { chance } from "../core/chance.ts";
 import type { Spot } from "../houses/outline.ts";
 import { onYard } from "./dock.ts";
 import { sheds } from "./harbour.ts";
@@ -84,8 +84,8 @@ const cut = (name: string, a: Spot, b: Spot, near: Kerbs): Lot[] => {
             deep,
             use,
             seed,
-            like: roll(seed, 5),
-            rank: (shop ? 2 : 0) + roll(seed, 6),
+            like: chance(seed, 5),
+            rank: (shop ? 2 : 0) + chance(seed, 6),
             walk: set,
           });
         }
@@ -161,7 +161,7 @@ const beside = (p: Plot): Plot => {
 const known = lasting.gone
   .flatMap(({ use, plot: [ax, ay, bx, by, deep] }): Plot[] => {
     const seed = Math.abs(ax * 0.7311 + ay * 1.3173) % 97,
-      whole: Plot = { a: [ax, ay], b: [bx, by], deep, use: use as Use, seed, like: roll(seed, 5) };
+      whole: Plot = { a: [ax, ay], b: [bx, by], deep, use: use as Use, seed, like: chance(seed, 5) };
     if (use !== "church") return [whole];
     const l = Math.hypot(bx - ax, by - ay),
       ux = (bx - ax) / l,
@@ -190,7 +190,7 @@ export const taken = (p: Plot): boolean =>
   [...known, ...grounds].some(
     (q) => corners(p).some(([x, y]) => on(q, x, y, ROOM)) || corners(q).some(([x, y]) => on(p, x, y, ROOM)),
   );
-export const housed = ({ a, seed, use }: Lot): boolean => use === "shop" || roll(seed, 9) <= builtAt(...a);
+export const housed = ({ a, seed, use }: Lot): boolean => use === "shop" || chance(seed, 9) <= builtAt(...a);
 export const settled = (lot: Lot, ground: Ground): Plot[] => {
   const { a, b, seed, use, like } = lot,
     l = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -202,17 +202,17 @@ export const settled = (lot: Lot, ground: Ground): Plot[] => {
     return deep ? [{ a, b, deep, use, seed, like }] : [];
   }
   if (!housed(lot)) return [];
-  const wide = Math.min(l - 3, 6 + 2.6 * roll(seed, 10)),
-    deep = 6.6 + 3 * roll(seed, 11),
-    set = 1.8 + 3.6 * roll(seed, 12),
-    mid = (l - wide) / 2 + (roll(seed, 13) - 0.5) * (l - wide - 2.4);
+  const wide = Math.min(l - 3, 6 + 2.6 * chance(seed, 10)),
+    deep = 6.6 + 3 * chance(seed, 11),
+    set = 1.8 + 3.6 * chance(seed, 12),
+    mid = (l - wide) / 2 + (chance(seed, 13) - 0.5) * (l - wide - 2.4);
   const house = SLIDES.map((s) => Math.max(0.8, Math.min(l - wide - 0.8, mid + s)))
     .map((u): Plot => ({ a: at(u, set), b: at(u + wide, set), deep, use, seed, like }))
     .find((p) => clear(p, ground));
   if (!house) return [];
-  const side = 3.4 + 2.2 * roll(seed, 14),
-    far = 2.8 + 1.4 * roll(seed, 15),
-    from = roll(seed, 16) < 0.5 ? 0.6 : l - side - 0.6,
+  const side = 3.4 + 2.2 * chance(seed, 14),
+    far = 2.8 + 1.4 * chance(seed, 15),
+    from = chance(seed, 16) < 0.5 ? 0.6 : l - side - 0.6,
     back = lot.deep - far - 0.6,
     shed: Plot = {
       a: at(from, back),
@@ -220,7 +220,7 @@ export const settled = (lot: Lot, ground: Ground): Plot[] => {
       deep: far,
       use: "back",
       seed: seed + 31,
-      like: roll(seed, 17),
+      like: chance(seed, 17),
     };
-  return roll(seed, 18) < 0.68 && back > set + deep + 1.5 && clear(shed, ground) ? [house, shed] : [house];
+  return chance(seed, 18) < 0.68 && back > set + deep + 1.5 && clear(shed, ground) ? [house, shed] : [house];
 };

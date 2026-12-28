@@ -1,18 +1,8 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import type { MaterialLook } from "../../contracts/material-looks.ts";
+import type { Look } from "../../contracts/surfaces.ts";
 import { named } from "./named.ts";
-import looks from "./surfaces.json" with { type: "json" };
-
-export type Look = keyof typeof looks;
-export interface Row {
-  rough: number;
-  metal?: number;
-  coat?: number;
-  worn?: boolean;
-  scan?: string;
-}
-export const rowOf = (look: Look): Row => looks[look];
 export interface Placed {
   at: Node<"vec3">;
   up: Node<"vec3">;

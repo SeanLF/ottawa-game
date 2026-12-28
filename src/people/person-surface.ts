@@ -232,7 +232,7 @@ const personParts = ({
     pixel: printed.rgb.mul(aboard.oneMinus()),
     glow: lit,
     normal: faced,
-    rough: features?.rough ?? float(0.86),
+    rough: features?.rough,
     hole: wearCloth.select(float(1), alpha).mul(keep, beast ? float(1) : torn.select(float(0), float(1))),
     shape,
   };

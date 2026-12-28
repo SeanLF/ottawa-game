@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import look from "./look.json" with { type: "json" };
 import tram from "./tram.json" with { type: "json" };
 
@@ -66,16 +67,12 @@ export const pairsOf = (line: readonly Spot[], near: Kerbs): (Pair | null)[] =>
       left = besides(x, y, -dy, dx, near);
     return right === null || left === null ? null : { x, y, dx, dy, left, right };
   });
-const share = (x: number, y: number): number => {
-  const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 export const lampsAmong = (posts: readonly Spot[], apart: number): Spot[] => {
   const best = new Map<string, Spot>();
   for (const p of posts) {
     const k = `${Math.floor(p[0] / apart)},${Math.floor(p[1] / apart)}`,
       had = best.get(k);
-    if (!had || share(...p) < share(...had)) best.set(k, p);
+    if (!had || chance(...p) < chance(...had)) best.set(k, p);
   }
   return [...best.values()].filter((p, k, all) =>
     all.every((q, n) => n >= k || Math.hypot(p[0] - q[0], p[1] - q[1]) > apart * 0.55),

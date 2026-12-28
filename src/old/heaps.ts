@@ -1,3 +1,4 @@
+import { chance, grainNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -21,7 +22,6 @@ import { box as shapeBox, join } from "../draw/shape.ts";
 import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { barrier } from "../furniture/fences";
-import { roll } from "../houses/learn";
 import type { Post } from "../core/room";
 import { world } from "../core/world";
 import type { Shape, Thing } from "./yards";
@@ -108,7 +108,8 @@ const pole = (y: number, z: number, r: number, tilt: number, tone: Tone): THREE.
 const stack = (): THREE.BufferGeometry => {
   const g = new THREE.BoxGeometry(1, 1, 1, 5, 1, 1).translate(0, 0.5, 0),
     p = g.attributes.position;
-  for (let k = 0; k < p.count; k += 1) if (p.getY(k) > 0.9) p.setY(k, 0.9 + 0.12 * roll(Math.round(p.getX(k) * 5), 3));
+  for (let k = 0; k < p.count; k += 1)
+    if (p.getY(k) > 0.9) p.setY(k, 0.9 + 0.12 * chance(Math.round(p.getX(k) * 5), 3));
   g.computeVertexNormals();
   return made(g, PLAINLY, ENDS);
 };
@@ -143,8 +144,8 @@ const shapes: Record<Shape, () => THREE.BufferGeometry> = {
       ...Array.from({ length: 7 }, (_, k) =>
         made(
           new THREE.SphereGeometry(1, 5, 2, k, Math.PI * 2, 0, Math.PI / 2)
-            .scale(0.052, 0.2 + 0.07 * roll(k, 2), 0.2)
-            .translate((k + 0.5) / 7 - 0.5, 0.08, 0.06 * (roll(k, 5) - 0.5)),
+            .scale(0.052, 0.2 + 0.07 * chance(k, 2), 0.2)
+            .translate((k + 0.5) / 7 - 0.5, 0.08, 0.06 * (chance(k, 5) - 0.5)),
           k % 3 === 1 ? [0.14, 0.2, 0.055] : [0.085, 0.15, 0.06],
           HAY,
         ),
@@ -238,8 +239,8 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
       l = Math.hypot(ex, ey),
       at = lists.get(shape) ?? [],
       hue = hues.get(shape) ?? [],
-      [r, g, blue] = TONES[shape](roll(seed, 61)),
-      own = 0.93 + 0.14 * roll(mx, my);
+      [r, g, blue] = TONES[shape](chance(seed, 61)),
+      own = 0.93 + 0.14 * chance(mx, my);
     at.push(
       ex,
       zb - za,
@@ -286,10 +287,7 @@ export const raised = (things: readonly Thing[], height: Height): Yard => {
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-const hash = (p: V2): F =>
-    sin(p.x.mul(127.1).add(p.y.mul(311.7)))
-      .mul(43758.5453)
-      .fract() as unknown as F,
+const hash = (p: V2): F => grainNode(p),
   noise = (p: V2): F => (mx_noise_float(p) as unknown as F).mul(0.5).add(0.5);
 const endTone = (q: V2, ownX: F, face: V3): V3 => {
   const nearY = smoothstep(0.25, 0.8, fwidth(q.x).max(fwidth(q.y))).oneMinus(),

@@ -2,6 +2,7 @@ import collections
 import json
 import math
 import os
+import subprocess
 import sys
 
 import bridges
@@ -184,6 +185,9 @@ def write():
         {"covers": covers.blocks(kept("covers", covers.rows))}
         if "covers" in sys.argv or (HERE / "cache/covers.json").exists()
         else {}
+    )
+    subprocess.run(
+        ["node", str(HERE.parent / "tools/item-kinds.ts")], input=json.dumps(out["kinds"]), text=True, check=True
     )
     out = beyond(out, rows, kinds)
     k = KIT / f"tmp_{os.getpid()}"

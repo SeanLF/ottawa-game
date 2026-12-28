@@ -321,7 +321,7 @@ export const taking = (
       ride: rides.takes[model].ride as Vehicle,
       model,
       joint: p.stands?.joint,
-      paint: p.ride ? `#${p.ride.paint.getHexString()}` : (p.stands?.paint ?? (p.bus ? "#f2f2ee" : "")),
+      paint: p.ride ? `#${p.ride.paint.getHexString()}` : (p.stands?.paint ?? (p.bus ? "#ededec" : "")),
       harm: p.ride?.harm ?? p.stands?.car?.harm,
       team: p.ride?.team,
       bare: p.stands?.bare,

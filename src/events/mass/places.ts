@@ -1,3 +1,4 @@
+import { dice, grain } from "../../core/chance.ts";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { floorsOf } from "../../bridge/deckfloor.ts";
 import type { Deck } from "../../bridge/decks.ts";
@@ -20,8 +21,7 @@ const [kit, address, out] = process.argv.slice(2),
   ROOM: Record<string, number> = { stage: 7.4, stand: 3.1, stall: 2.5, table: 1.6 },
   STEEP = 0.45;
 const laid: Record<string, Laid> = JSON.parse(readFileSync(new URL("../laid.json", import.meta.url), "utf8")),
-  lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647,
-  chance = lots(701),
+  chance = dice(701),
   city = cityAt(kit, address),
   bridges: { decks: Deck[] } = await (await fetch(`${address}/bridges`)).json(),
   decks = floorsOf(bridges.decks.filter((d) => d.dry !== 1));
@@ -50,17 +50,15 @@ const around = <T>(size: number) => {
   };
 };
 const soft = (x: number, y: number): number => {
-  const v = (a: number, b: number): number => {
-      const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-      return q - Math.floor(q);
-    },
-    a = Math.floor(x),
+  const a = Math.floor(x),
     b = Math.floor(y),
     s = x - a,
     t = y - b,
     u = s * s * (3 - 2 * s),
     w = t * t * (3 - 2 * t);
-  return (v(a, b) * (1 - u) + v(a + 1, b) * u) * (1 - w) + (v(a, b + 1) * (1 - u) + v(a + 1, b + 1) * u) * w;
+  return (
+    (grain(a, b) * (1 - u) + grain(a + 1, b) * u) * (1 - w) + (grain(a, b + 1) * (1 - u) + grain(a + 1, b + 1) * u) * w
+  );
 };
 const stand = around<number[]>(9),
   cells = new Map<string, Cell>(),

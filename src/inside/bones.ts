@@ -1,3 +1,4 @@
+import { grain } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Tools } from "./joinery.ts";
 import type { Mason } from "./mason.ts";
@@ -73,10 +74,7 @@ const mix = (a: number, b: number, u: number): number => a + (b - a) * u,
     return [a[0] / l, a[1] / l, a[2] / l];
   };
 const shade = (t: Tint, k: number): Tint => [t[0] * k, t[1] * k, t[2] * k],
-  spin = (k: number): number => {
-    const s = Math.sin(k * 127.1 + 3.7) * 43758.5453;
-    return s - Math.floor(s);
-  };
+  spin = (k: number): number => grain(k, 0, 3.7);
 export const curve = (points: readonly Joint[], each = 12): V3[] => {
   const p = points.map(v3),
     out: V3[] = [];

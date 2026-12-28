@@ -1,5 +1,5 @@
+import { dice } from "../core/chance.ts";
 import type { Level } from "./rows.ts";
-
 export const MATTE = 0,
   METAL = 2,
   WOOD = 3,
@@ -24,10 +24,6 @@ const GREENS = [
     [0.36, 0.12, 0.34],
     [0.7, 0.24, 0.12],
   ];
-export const dice = (seed: number): (() => number) => {
-  let s = seed;
-  return () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
-};
 export const cross = (a: number[], b: number[]): number[] => [
     a[1] * b[2] - a[2] * b[1],
     a[2] * b[0] - a[0] * b[2],

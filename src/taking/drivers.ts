@@ -1,5 +1,6 @@
+import { chance } from "../core/chance.ts";
 import { z } from "zod";
-import { CUTS, rowOf, toss } from "../people/clothes.ts";
+import { CUTS, rowOf } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import raw from "./drivers.json" with { type: "json" };
 
@@ -47,7 +48,7 @@ export const table = z
 export type Who = (typeof table.who)[string];
 export const people = Object.keys(wardrobe.people).filter((id) => id.includes("Adult") && !rowOf(id).spared);
 export const whoOf = (model: string): Who => table.who[table.drives[model] ?? "anyone"];
-const pick = (own: number, k: number, all: readonly string[]): string => all[Math.floor(toss(own, k) * all.length)];
+const pick = (own: number, k: number, all: readonly string[]): string => all[Math.floor(chance(own, k) * all.length)];
 export const driverOf = (model: string, own: number, cold: boolean): { body: string; clothes: string | null } => {
   const { clothes } = whoOf(model);
   if (!clothes) return { body: pick(own, 31, people), clothes: null };
@@ -56,7 +57,7 @@ export const driverOf = (model: string, own: number, cold: boolean): { body: str
 };
 export const alongOf = (model: string, own: number): string | null => {
   const { body } = driverOf(model, own, false);
-  return !whoOf(model).clothes && toss(own, 32) < whoOf(model).along
+  return !whoOf(model).clothes && chance(own, 32) < whoOf(model).along
     ? pick(
         own,
         33,
@@ -67,11 +68,11 @@ export const alongOf = (model: string, own: number): string | null => {
 export const mateOf = (model: string, own: number, cold: boolean): { body: string; clothes: string } | null => {
   const { body, clothes } = driverOf(model, own, cold),
     others = clothes ? table.clothes[clothes].bodies.filter((id) => id !== body) : [];
-  return clothes && toss(own, 32) < whoOf(model).along ? { body: pick(own, 33, others), clothes } : null;
+  return clothes && chance(own, 32) < whoOf(model).along ? { body: pick(own, 33, others), clothes } : null;
 };
 export const temperOf = (who: Who, own: number): string => {
   const all = Object.entries(who.takes);
-  let left = toss(own, 34) * all.reduce((sum, [, weight]) => sum + weight, 0);
+  let left = chance(own, 34) * all.reduce((sum, [, weight]) => sum + weight, 0);
   return (all.find(([, weight]) => (left -= weight) < 0) ?? all[all.length - 1])[0];
 };
 export const moans = (who: Who, own: number, ride: string): string =>

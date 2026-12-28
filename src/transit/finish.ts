@@ -1,3 +1,4 @@
+import { hashNode } from "../core/chance.ts";
 import {
   attribute,
   float,
@@ -28,12 +29,6 @@ type V4 = Node<"vec4">;
 type F = Node<"float">;
 export const leaf = { value: 0 };
 const lowerRoof = uniform(0).onRenderUpdate(() => leaf.value);
-const toss = (p: Node<"vec2">): F => {
-  const q = p.xyx.mul(0.1031).fract();
-  const extra = q.dot(q.yzx.add(33.33)),
-    v = q.add(extra);
-  return v.x.add(v.y).mul(v.z).fract();
-};
 const tagged = (kind: F, mark: number) => step(kind.sub(mark / 255).abs(), 0.03);
 const oldPaint = (c: V3, p: V3) => {
   const trim = c.r.greaterThan(0.3).and(c.g.lessThan(0.1)),
@@ -42,7 +37,7 @@ const oldPaint = (c: V3, p: V3) => {
     cell = p.xz.mul(vec2(1.6, 1)).fract(),
     wood = mix(vec3(0.26, 0.105, 0.032), vec3(0.37, 0.165, 0.058), slat.floor().mul(0.37).fract())
       .mul(
-        toss(p.zy.mul(vec2(6, 60)).floor())
+        hashNode(p.zy.mul(vec2(6, 60)).floor())
           .mul(0.3)
           .add(0.82),
       )
@@ -145,7 +140,7 @@ export const dress = (
         dirt = smoothstep(0.35, 1.1, at.y)
           .oneMinus()
           .mul(
-            toss(at.zy.mul(vec2(3, 9)).floor())
+            hashNode(at.zy.mul(vec2(3, 9)).floor())
               .mul(0.5)
               .add(0.5),
           ),
@@ -164,7 +159,7 @@ export const dress = (
         rough: mix(mix(mix(float(0.62), float(0.32), body), float(0.35), board), float(0.05), glass),
         shine: body.max(glass),
         glow: letters.add(lamps),
-        hole: step(toss(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
+        hole: step(hashNode(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
         shape: () => {
           const posed = shell(part, own, positionGeometry, normalGeometry);
           at.assign(posed.at);

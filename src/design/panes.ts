@@ -1,12 +1,9 @@
+import { speck } from "../core/chance.ts";
 const GAP = 0.45,
   WIDE = 2 ** 17,
   BESIDE = [-1, 0, 1]
     .flatMap((a) => [-1, 0, 1].flatMap((b) => [-1, 0, 1].map((c) => (a * WIDE + b) * WIDE + c)))
     .filter((step) => step > 0);
-const hash = (n: number): number => {
-  const s = Math.sin(n * 91.3458) * 47453.5453;
-  return s - Math.floor(s);
-};
 
 export const grouped = (spots: Float32Array, index: ArrayLike<number>): Float32Array => {
   const n = spots.length / 3,
@@ -47,7 +44,7 @@ export const grouped = (spots: Float32Array, index: ArrayLike<number>): Float32A
       y = spots[k * 3 + 1];
     low[r] = Math.min(low[r], y);
     high[r] = Math.max(high[r], y);
-    if (first[r] < 0) first[r] = hash(spots[k * 3] * 0.37 + y * 1.9 + spots[k * 3 + 2] * 0.73);
+    if (first[r] < 0) first[r] = speck(spots[k * 3] * 0.37 + y * 1.9 + spots[k * 3 + 2] * 0.73, 0, 0, 91.3458);
   }
   for (let k = 0; k < n; k += 1) {
     const r = root(cell[k]);

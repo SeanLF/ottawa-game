@@ -1,10 +1,10 @@
+import { hashNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { NodeMaterial } from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
   attribute,
   cameraProjectionMatrix,
-  dot,
   float,
   Fn,
   mix,
@@ -67,16 +67,11 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const hash2 = (p: V2): F => {
-  const q0 = vec3(p.x, p.y, p.x).mul(0.1031).fract() as V3,
-    q = q0.add(dot(q0, q0.yzx.add(vec3(33.33))).mul(vec3(1))) as V3;
-  return q.x.add(q.y).mul(q.z).fract() as F;
-};
 const glow = (): NodeMaterial => {
   const spot = attribute<"vec4">("spot", "vec4"),
     hue = attribute<"vec3">("hue", "vec3"),
     p = varying(spot) as unknown as V4,
-    seed = hash2(hue.xy.mul(3).floor() as unknown as V2),
+    seed = hashNode(hue.xy.mul(3).floor() as unknown as V2),
     lit = lampAt(now.time.mul(SLOW).add(seed.mul(6)).add(0.4)).mul(0.75) as V3,
     warm = vec3(1.0, 0.6, 0.27) as V3,
     tint = hue.z.greaterThan(0.5).select(lit, warm) as V3,

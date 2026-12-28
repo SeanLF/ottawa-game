@@ -1,12 +1,9 @@
+import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import rules from "./courts.json" with { type: "json" };
 import { advance, ballAt, type Contact, joins, match, placeOf, share, stanceOf, type Swing, swings } from "./rally.ts";
 
-const lots = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
 const swing = (frame: number, frames: number, at: Contact["at"], from: number[], to: number[]): Contact => ({
   frame,
   frames,
@@ -39,7 +36,7 @@ const watch = (
   long = 90,
 ) => {
   for (const { sport, many, seed } of games) {
-    const chance = lots(seed * 7919),
+    const chance = dice(seed * 7919, 0),
       own = sport === "tennis" ? tennis : near(tennis),
       m = match(
         courts[sport],
@@ -131,7 +128,7 @@ test("the ball moves without a gap from the toss to the end of the point and sta
   });
 });
 test("a point has several strokes, and then somebody misses", () => {
-  const chance = lots(77),
+  const chance = dice(77, 0),
     m = match(courts.tennis, rules.play.tennis, rules.play, [tennis, tennis], chance);
   let most = 0,
     points = 0,
@@ -163,7 +160,7 @@ const against = (
   each: (t: number, m: ReturnType<typeof match>, hit: boolean) => void,
   long = 300,
 ) => {
-  const chance = lots(seed * 104729),
+  const chance = dice(seed * 104729, 0),
     own = sport === "tennis" ? tennis : near(tennis),
     m = match(
       courts[sport],

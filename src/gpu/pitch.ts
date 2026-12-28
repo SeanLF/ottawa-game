@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import type { Node } from "three/webgpu";
 import { abs, float, fwidth, max, mix, normalWorldGeometry, positionWorld, smoothstep, vec2, vec3 } from "three/tsl";
 
@@ -13,7 +14,7 @@ const line = (at: F, half: number): F => {
     seen = smoothstep(0.7, 0.25, soft);
   return smoothstep(soft.add(half), float(half * 0.4), off).mul(seen) as unknown as F;
 };
-const shadeOf = (cell: F): F => cell.floor().mul(12.9898).sin().mul(43758.5453).fract() as unknown as F;
+const shadeOf = (cell: F): F => sineNode(cell.floor().mul(12.9898));
 export const pitched = (tone: V3, forced = false): { colour: V3; roof: F; copper: F } => {
   const n = normalWorldGeometry,
     roof = smoothstep(0.07, 0.13, n.y).mul(smoothstep(0.93, 0.98, n.y).oneMinus()) as unknown as F,

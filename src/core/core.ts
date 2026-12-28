@@ -1,3 +1,4 @@
+import { dice } from "./chance.ts";
 import { holder } from "./holder.ts";
 import { uFront } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
@@ -11,6 +12,7 @@ import { install as old, uOld } from "../old/shader";
 import { install as colours } from "../look/colours";
 import { uRoads, uRoadsAt } from "./swept.ts";
 
+export const lots = dice;
 install();
 colours();
 neon();
@@ -63,7 +65,6 @@ export const uni = {
   uBroken: { value: 0 },
   uHoles: { value: Array.from({ length: windows.most * 3 }, () => new THREE.Vector4()) },
 };
-export const lots = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const names = new Map<number, string>();
 export const name = (i: number, j: number): string => {
   const k = (i + 32768) * 65536 + j + 32768,

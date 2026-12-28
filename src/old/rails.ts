@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import {
   attribute,
@@ -8,7 +9,6 @@ import {
   mix,
   mx_noise_float,
   positionWorld,
-  sin,
   smoothstep,
   varying,
   vec3,
@@ -47,7 +47,7 @@ const look = new Surface("old railway", () => {
     tie = s.div(0.64),
     tieId = tie.floor(),
     tieF = tie.fract(),
-    tieSeed = sin(tieId.mul(127.1).add(3).mul(311.7)).mul(43758.5453).fract(),
+    tieSeed = sineNode(tieId.mul(127.1).add(3).mul(311.7)),
     tieBand = smoothstep(0.29, 0.33, tieF).mul(smoothstep(0.71, 0.67, tieF)),
     woodR = tieBand.mul(smoothstep(1.34, 1.2, off)),
     sleep = mix(vec3(0.115, 0.088, 0.064), vec3(0.235, 0.2, 0.16), tieSeed.mul(0.55).add(nFine.mul(0.45))),
@@ -64,7 +64,7 @@ const look = new Surface("old railway", () => {
     plankF = plankX.fract(),
     edge = min(plankF, float(1).sub(plankF)),
     seam = smoothstep(0.07, 0.02, edge),
-    plankSeed = sin(plankId.mul(127.1).add(5).mul(311.7)).mul(43758.5453).fract(),
+    plankSeed = sineNode(plankId.mul(127.1).add(5).mul(311.7)),
     plank = mix(vec3(0.2, 0.168, 0.13), vec3(0.33, 0.285, 0.222), plankSeed.mul(0.5).add(nFine.mul(0.5))).mul(
       seam.mul(-0.7).add(1),
     ),

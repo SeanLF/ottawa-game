@@ -1,7 +1,6 @@
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import type { builder } from "./shapes.ts";
+import type { Builder } from "./shapes.ts";
 
-export type Builder = ReturnType<typeof builder>;
 type Three = [number, number, number];
 interface Rounded {
   size: Three;

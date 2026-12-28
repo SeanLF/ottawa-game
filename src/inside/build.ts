@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
 import { draw, type Sign as Drawn, styleOf } from "../buildings/signs";
@@ -41,10 +42,7 @@ const fill = (g: CanvasRenderingContext2D, c: string, x = 0, y = 0, w = 9999, h 
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 };
-const lots = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
+const lots = (seed: number) => dice(seed, 0);
 
 const materials = function* (plan: Plan, style: Style) {
   const chance = lots(77),

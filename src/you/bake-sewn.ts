@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { stipple } from "../core/chance.ts";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { kameez, kurta, sari, turban } from "./drapes.ts";
@@ -21,12 +22,8 @@ const cuts = { kameez, kurta, sari, turban };
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
   bytes = (hex) => [1, 3, 5].map((k) => Number.parseInt(hex.slice(k, k + 2), 16)),
   hexed = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
-const chance = (x, y, k) => {
-  let h = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(k + 1, 1274126177);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
-const weave = (x, y) => 1 + 0.045 * (chance(x, y >> 4, 1) + chance(x >> 4, y, 2) - 1) + 0.03 * (chance(x, y, 3) - 0.5);
+const weave = (x, y) =>
+  1 + 0.045 * (stipple(x, y >> 4, 1) + stipple(x >> 4, y, 2) - 1) + 0.03 * (stipple(x, y, 3) - 0.5);
 const picture = async (id, kind) => {
   const { data, info } = await sharp(`${folk}/${rules.files}-${id}-${kind}.webp`)
     .removeAlpha()

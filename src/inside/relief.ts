@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
 import { atOnce } from "./bites.ts";
@@ -20,10 +21,7 @@ export type Drawn =
   | "parquet"
   | "stripes"
   | "bricks";
-const lots = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
+const lots = (seed: number) => dice(seed, 0);
 const smooth = (a: number, b: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);

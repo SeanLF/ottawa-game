@@ -1,10 +1,9 @@
-// @ts-nocheck
 import { existsSync, statSync, writeFileSync } from "node:fs";
-import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape, Vector2 } from "three";
+import { type ColorRepresentation, CylinderGeometry, ExtrudeGeometry, Matrix4, Shape, Vector2 } from "three";
 import { writer } from "../../tools/models/glb.ts";
 import rules from "../old/trams.json" with { type: "json" };
 import wires from "../old/tram.json" with { type: "json" };
-import { builder, KIND, LEATHER, p3 } from "./shapes.ts";
+import { type AddOptions, type Builder, builder, KIND, LEATHER, p3 } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 
@@ -27,7 +26,17 @@ const IRON = "#26272a",
   EAVE = 2.98;
 if (existsSync(`${to}/rides/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in trams.ts`);
-const rounded = (b, half, y0, y1, r, z, thick, colour, o = {}) => {
+const rounded = (
+  b: Builder,
+  half: number,
+  y0: number,
+  y1: number,
+  r: number,
+  z: number,
+  thick: number,
+  colour: ColorRepresentation,
+  o: AddOptions = {},
+) => {
   const s = new Shape([
     new Vector2(-half, y0),
     new Vector2(half, y0),
@@ -43,7 +52,7 @@ const rounded = (b, half, y0, y1, r, z, thick, colour, o = {}) => {
     m: new Matrix4().makeTranslation(0, 0, z - thick / 2),
   });
 };
-const under = (b) => {
+const under = (b: Builder) => {
   for (const [z, part] of [
     [BASE, 1],
     [-BASE, 2],
@@ -70,7 +79,7 @@ const under = (b) => {
   }
   b.box(1.0, 0.3, 1.0, "#1d1d1f", 0, 0.52, 0);
 };
-const ends = (b) => {
+const ends = (b: Builder) => {
   for (const s of [1, -1]) {
     rounded(b, 0.98, FLOOR - 0.24, FLOOR + 0.98, 0.1, s * (HALF - 0.03), 0.05, "#ffffff", PAINT);
     b.box(2.0, 0.045, 0.09, OAK, 0, FLOOR + 1.0, s * (HALF - 0.03));
@@ -104,8 +113,16 @@ const ends = (b) => {
     }
   }
 };
-const above = (b, lights) => {
-  const deck = (half, y, rise, z0, z1, colour, thick) => {
+const above = (b: Builder, lights: boolean) => {
+  const deck = (
+    half: number,
+    y: number,
+    rise: number,
+    z0: number,
+    z1: number,
+    colour: ColorRepresentation,
+    thick: number,
+  ) => {
     const n = b.fine ? 8 : 4,
       top = Array.from({ length: n + 1 }, (_, k) => {
         const t = (k / n) * 2 - 1;
@@ -141,7 +158,7 @@ const above = (b, lights) => {
   if (b.fine)
     b.tube([tip.clone().add(p3(0, -0.05, 0.02)), p3(0, 3.7, -4.3), p3(0, FLOOR + 1.0, -HALF - 0.06)], 0.006, "#6b5a3a");
 };
-const open = (b) => {
+const open = (b: Builder) => {
   b.box(2.04, 0.11, HALF * 2, OAK, 0, FLOOR - 0.055, 0);
   for (const s of [1, -1]) {
     b.box(0.05, 0.22, 6.0, "#ffffff", s * 1.03, FLOOR - 0.1, 0, PAINT);
@@ -185,7 +202,7 @@ const open = (b) => {
       m: b.at(0, EAVE - 0.02, k * 1.45),
     });
 };
-const closed = (b) => {
+const closed = (b: Builder) => {
   const LONG = 2.95,
     SILL = FLOOR + 0.74,
     HEAD = EAVE - 0.3,
@@ -213,15 +230,16 @@ const closed = (b) => {
   }
   b.box(0.1, 0.75, 0.1, LEATHER, 0.62, EAVE + 0.62, 1.6);
 };
-const list = [],
+const list: Record<string, unknown>[] = [],
   parts = [
     [1, 0, WHEEL, BASE],
     [1, 0, WHEEL, -BASE],
   ];
-for (const [id, body] of [
+const bodies: [string, (b: Builder) => void][] = [
   ["tram", open],
   ["tram-snow", closed],
-]) {
+];
+for (const [id, body] of bodies) {
   const told = [];
   for (const level of ["near", "far"]) {
     const b = builder(level === "near"),

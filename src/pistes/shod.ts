@@ -1,7 +1,8 @@
+import { chance } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Company } from "../people/bodies";
 import { uni } from "../core/core";
-import { toss } from "../people/clothes";
+
 import table from "../people/riders.json";
 import { shellOf, skulls } from "../player/helmet";
 import { chosen } from "../traffic/riders";
@@ -69,7 +70,7 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
         a = own[low % own.length],
         b = own[(low + 1) % own.length],
         skull = people?.[id]?.skull,
-        capped = Boolean(caps && skull) && !table.covered.includes(id) && toss(seed, 30) < CAPPED;
+        capped = Boolean(caps && skull) && !table.covered.includes(id) && chance(seed, 30) < CAPPED;
       root.compose(at.set(x, z + HIGH, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall));
       folk.set(kind, x, y, root, act, seed, capped);
       if (boots.count + 2 > most * 2) return;
@@ -86,7 +87,7 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
             .compose(middle.fromArray(skull.at).applyQuaternion(turn).add(at), turn, size.fromArray(skull.size))
             .premultiply(root),
         );
-        caps.setColorAt(caps.count, tone.set(chosen(table.shells, toss(seed, 31))));
+        caps.setColorAt(caps.count, tone.set(chosen(table.shells, chance(seed, 31))));
         caps.count += 1;
         if (caps.instanceColor) caps.instanceColor.needsUpdate = true;
       }

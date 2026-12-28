@@ -1,3 +1,4 @@
+import { dice } from "../core/chance.ts";
 import { letters } from "./extras.ts";
 import { frameOf, pen, type Point, type Sheet } from "./classic.ts";
 import { cross, unit } from "./sheet.ts";
@@ -59,11 +60,7 @@ export const plaza = (s: Sheet, x: number, y: number, detail: boolean) => {
     );
   };
   const plant = (p: Point[], seed: number, most: number) => {
-    let q = seed;
-    const r = () => {
-        q = (q * 16807) % 2147483647;
-        return q / 2147483647;
-      },
+    const r = dice(seed, 0),
       box = [0, 1].map((k) => [Math.min(...p.map((c) => c[k])), Math.max(...p.map((c) => c[k]))]),
       n = unit(cross(minus(p[1], p[0]), minus(p[2], p[0]))),
       z = (u: number, v: number): number => p[0][2] - ((u - p[0][0]) * n[0] + (v - p[0][1]) * n[1]) / n[2];

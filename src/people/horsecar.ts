@@ -1,9 +1,8 @@
-// @ts-nocheck
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape } from "three";
 import { writer } from "../../tools/models/glb.ts";
 import rules from "../old/trams.json" with { type: "json" };
-import { builder, IRON, KIND, LEATHER, p3, runners, shell } from "./shapes.ts";
+import { type Builder, builder, IRON, KIND, LEATHER, p3, runners, shell } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";
 
@@ -33,10 +32,10 @@ const WHEEL = 0.38,
 if (existsSync(`${to}/rides/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in trams.ts`);
 
-const sides = (b, make) => {
+const sides = (b: Builder, make: (s: number) => void) => {
   for (const s of [1, -1]) make(s);
 };
-const gear = (b) => {
+const gear = (b: Builder) => {
   for (const [z, part] of [
     [BASE, 1],
     [-BASE, 2],
@@ -60,11 +59,11 @@ const gear = (b) => {
     b.box(1.5, 0.08, 0.08, OAK, 0, 0.26, s * 1.42);
   });
 };
-const sled = (b) => {
+const sled = (b: Builder) => {
   runners(b, 0.62, -2.15, -0.35, FLOOR - 0.12, 0, OAK, 0.4);
   runners(b, 0.62, 0.35, 2.15, FLOOR - 0.12, 0, OAK, 0.4);
 };
-const wall = (b) =>
+const wall = (b: Builder) =>
   sides(b, (s) => {
     const line = [
         [0.86, FLOOR - 0.1],
@@ -113,7 +112,7 @@ const wall = (b) =>
     b.box(0.03, SEAT - 0.04, BODY * 2 - 0.1, OAK, s * (SIDE - 0.12), FLOOR + SEAT / 2 - 0.02, 0);
     b.box(0.03, 0.28, BODY * 2 - 0.1, OAK, s * (WIDE - 0.08), FLOOR + SEAT + 0.17, 0);
   });
-const ends = (b) =>
+const ends = (b: Builder) =>
   sides(b, (s) => {
     sides(b, (x) => {
       b.box(0.6, SILL - FLOOR, 0.05, "#ffffff", x * 0.66, (SILL + FLOOR) / 2, s * BODY, PAINT);
@@ -139,7 +138,7 @@ const ends = (b) =>
     b.box(1.94, EAVE - HEAD + 0.1, 0.05, "#ffffff", 0, (EAVE + HEAD) / 2 - 0.03, s * BODY, PAINT);
     b.box(1.72, 0.07, HALF - BODY - 0.14, OAK, 0, FLOOR - 0.035, (s * (BODY + HALF - 0.14)) / 2);
     const turn = b.fine ? 12 : 6,
-      front = (y) =>
+      front = (y: number) =>
         Array.from({ length: turn + 1 }, (_, k) => {
           const a = ((k / turn) * 2 - 1) * 1.25;
           return p3(Math.sin(a) * 0.88, y, s * (HALF - 0.62 + Math.cos(a) * 0.62));
@@ -152,9 +151,9 @@ const ends = (b) =>
     b.box(0.14, 0.18, 0.12, BRASS, 0, EAVE - 0.16, s * (BODY + 0.1));
     b.box(0.1, 0.12, 0.13, BULB, 0, EAVE - 0.16, s * (BODY + 0.102), { kind: KIND.lamp });
   });
-const above = (b) => {
+const above = (b: Builder) => {
   const n = b.fine ? 11 : 5,
-    across = (half, y, rise, z) =>
+    across = (half: number, y: number, rise: number, z: number) =>
       Array.from({ length: n }, (_, k) => {
         const t = (k / (n - 1)) * 2 - 1;
         return p3(t * half, y + rise * (1 - t * t), z);
@@ -194,14 +193,14 @@ const above = (b) => {
   b.box(0.1, 0.14, 0.1, BRASS, 0, EAVE + 0.02, 0);
   b.box(0.12, 0.08, 0.12, BULB, 0, EAVE - 0.06, 0, { kind: KIND.lamp });
 };
-const car = (under) => (b) => {
+const car = (under: (b: Builder) => void) => (b: Builder) => {
   b.box(1.7, 0.07, BODY * 2, OAK, 0, FLOOR - 0.035, 0);
   under(b);
   wall(b);
   ends(b);
   above(b);
 };
-const yoke = (hand) => (b) => {
+const yoke = (hand: [number, number]) => (b: Builder) => {
   const back = -1.66;
   b.tube([p3(0, 0.62, HALF - TEAM - 0.02), p3(0, 0.8, -0.6), p3(0, 1.02, 0.98)], 0.036, ASH);
   b.box(1.16, 0.07, 0.06, ASH, 0, 0.66, back - 0.16);
@@ -235,8 +234,8 @@ const yoke = (hand) => (b) => {
     });
   });
 };
-const list = [],
-  shapes = {
+const list: Record<string, unknown>[] = [],
+  shapes: Record<string, (b: Builder) => void> = {
     horsecar: car(gear),
     "horsecar-snow": car(sled),
     yoke: yoke([FLOOR + 1.12, DRIVER + 0.36 - TEAM]),

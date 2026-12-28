@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { dice } from "../../core/chance.ts";
 import { CLOTH, type Cloth, cloths, cornerOf, FACE, type Plan, sheetOf } from "./face.ts";
 import { type Mascot, mascots } from "./mascots.ts";
 
@@ -38,7 +39,6 @@ const MEDAL: Record<number, [string, string]> = {
     2: ["#c9cdd1", "#7d858c"],
     3: ["#c5824a", "#7d4a22"],
   },
-  dice = (s: number) => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647,
   sizes = new Map<string, number>(),
   plain = (t: string): string => t.replaceAll("&amp;", "&");
 const sized = async (text: string, font: string): Promise<number> => {

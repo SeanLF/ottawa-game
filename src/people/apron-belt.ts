@@ -1,8 +1,7 @@
 import { CylinderGeometry } from "three";
 import { BELT, BLACK, CHASSIS, SEAT, STEEL, WHITE, YELLOW } from "./apron-paint.ts";
 import { beacon, guard, helm, lamps, roll, seat, slab, soft, type Make, type Wheel } from "./apron-parts.ts";
-import { p3 } from "./shapes.ts";
-import type { Builder } from "./works-tractor-block.ts";
+import { type Builder, p3 } from "./shapes.ts";
 
 const WHEELS = [1.1, -2.9].flatMap((z) => [-0.9, 0.9].map((x): Wheel => [x, 0.4, z, 0.4])),
   LEAN = 0.2;

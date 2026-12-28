@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { diceWide } from "../core/chance.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { RAFT } from "./timber.ts";
 import { within } from "../design/polygon.ts";
@@ -11,11 +12,7 @@ const pieces = JSON.parse(readFileSync(`${process.argv[2]}/cache/water7.json`, "
 }));
 const river = pieces.filter(({ z }) => z && Math.abs(z - 41.55) < 0.02),
   level = (x, y) => river.find(({ areas }) => within(areas, x, y))?.z;
-let seed = 1893;
-const roll = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-  },
+const roll = diceWide(1893),
   tidy = (n) => Math.round(n * 10) / 10;
 const LINES = JSON.parse(readFileSync(new URL("./drift-lines.json", import.meta.url), "utf8"));
 const flowAt = (x, y) => {

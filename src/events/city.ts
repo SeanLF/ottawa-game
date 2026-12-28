@@ -96,11 +96,9 @@ export const cityAt = (kit: string, address: string) => {
       return had;
     },
     placed: (placed as Row[]).flatMap((row) =>
-      postsOf(row, (models as Record<string, Pick<Model, "wide" | "long">>)[row.model]).map(({ x, y, r }) => [
-        x,
-        y,
-        r + 0.1,
-      ]),
+      postsOf(row, (models as unknown as Record<string, Pick<Model, "wide" | "long" | "solid">>)[row.model]).map(
+        ({ x, y, r }) => [x, y, r + 0.1],
+      ),
     ),
   };
 };

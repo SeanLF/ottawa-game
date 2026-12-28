@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -69,7 +70,7 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
 });
-const hash1 = (v: F): F => v.mul(127.1).add(311.7).sin().mul(43758.5453).fract() as unknown as F;
+const hash1 = (v: F): F => sineNode(v.mul(127.1).add(311.7));
 const pot = (k: F): V3 =>
   k
     .mod(7)

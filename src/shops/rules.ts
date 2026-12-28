@@ -1,3 +1,4 @@
+import { hashText } from "../core/chance.ts";
 import { keptFrom } from "../you/young.ts";
 import { z } from "zod";
 import { CUTS, type Wear, WORN } from "../people/clothes.ts";
@@ -146,16 +147,13 @@ export const sold = (t: Trade): Ware[] => wares.filter((w) => t.wares.includes(w
 export const bought = (t: Trade): Ware[] =>
   wares.filter((w) => !atOnce(w) && !w.gives.inks && (t.takes ? !w.gives.saves : t.wares.includes(w.id)));
 const SWING = 0.12,
-  STEP = 5,
-  toss = (s: string): number => {
-    let h = 2166136261;
-    for (const c of s) h = Math.imul(h ^ (c.codePointAt(0) ?? 0), 16777619);
-    h = Math.imul(h ^ (h >>> 15), 2246822519);
-    return ((h ^ (h >>> 13)) >>> 0) / 2 ** 32;
-  };
+  STEP = 5;
 export const tagged = (w: Ware, t: Trade, shop: string): Ware => {
   const price = w.gives.worth
-    ? Math.max(STEP, Math.round((w.price * (1 + SWING * (2 * toss(`${shop} ${w.id}`) - 1))) / STEP) * STEP)
+    ? Math.max(
+        STEP,
+        Math.round((w.price * (1 + SWING * (2 * (hashText(`${shop} ${w.id}`) / 2 ** 32) - 1))) / STEP) * STEP,
+      )
     : w.price;
   return { ...w, price, back: Math.floor(price * (w.gives.saves ? 1 : (t.rate ?? table.back))) };
 };
