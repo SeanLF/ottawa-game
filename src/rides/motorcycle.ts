@@ -1,6 +1,8 @@
 import * as THREE from "three";
+import { MeshBasicNodeMaterial } from "three/webgpu";
+import { smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
 import type { Drawer } from "../player/cycle";
 import { type Act, dark, dress, figure } from "../player/figure";
 import { helmet } from "../player/helmet";
@@ -39,20 +41,23 @@ const GREEN = "#1f4a3b",
   BLEND = 0.12,
   REBOUND = 5,
   REAR_UP = 0.24;
-const BEAM = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  side: THREE.DoubleSide,
-  polygonOffset: true,
-  polygonOffsetFactor: -6,
-  polygonOffsetUnits: -12,
-  uniforms: { uNight: uni.uNight },
-  vertexShader:
-    "varying vec2 p; void main() { p = vec2(uv.y, uv.x - 0.5); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader:
-    "uniform float uNight; varying vec2 p; void main() { float side = abs(p.y) * 2.0, a = smoothstep(0.0, 0.3, p.x) * pow(1.0 - p.x, 1.2) * smoothstep(1.0, 0.05, side / (0.35 + 0.65 * p.x)); gl_FragColor = vec4(vec3(1.0, 0.9, 0.74) * a * 0.75 * uNight, 1.0); }",
-});
+const beamAt = () =>
+  new MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -6,
+    polygonOffsetUnits: -12,
+  });
+const BEAM = beamAt(),
+  p = vec2(uv().y, uv().x.sub(0.5)),
+  side = p.y.abs().mul(2),
+  a = smoothstep(0, 0.3, p.x)
+    .mul(p.x.oneMinus().pow(1.2))
+    .mul(smoothstep(1, 0.05, side.div(p.x.mul(0.65).add(0.35))));
+BEAM.colorNode = vec3(1, 0.9, 0.74).mul(now.night).mul(a).mul(0.75);
 export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);
@@ -210,7 +215,7 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     wheels[0].rotation.z -= ((p.ahead * dt) / R) * (rears > 0.06 ? 0.9 : 1);
     wheels[1].rotation.z -= (p.ahead * dt) / R;
     glows.color.setHex(rush < -2 || speed < 0.3 ? 0xff3a24 : 0x7a1510);
-    beam.visible = uni.uNight.value > 0.05 && !own;
+    beam.visible = now.night.value > 0.05 && !own;
     if (own) {
       const mix = Math.min(1, since / BLEND, p.down / BLEND);
       me.play(acts.rides, 0, acts.falls, Math.min(acts.falls[1] - 1.001, since * acts.falls[2]), mix);
