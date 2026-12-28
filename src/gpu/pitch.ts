@@ -14,7 +14,7 @@ const line = (at: F, half: number): F => {
   return smoothstep(soft.add(half), float(half * 0.4), off).mul(seen) as unknown as F;
 };
 const shadeOf = (cell: F): F => cell.floor().mul(12.9898).sin().mul(43758.5453).fract() as unknown as F;
-export const pitched = (tone: V3): { colour: V3; roof: F; copper: F } => {
+export const pitched = (tone: V3, forced = false): { colour: V3; roof: F; copper: F } => {
   const n = normalWorldGeometry,
     roof = smoothstep(0.07, 0.13, n.y).mul(smoothstep(0.93, 0.98, n.y).oneMinus()) as unknown as F,
     side = vec2(n.z, n.x.negate()).div(max(n.xz.length(), 0.05)),
@@ -22,8 +22,9 @@ export const pitched = (tone: V3): { colour: V3; roof: F; copper: F } => {
     down = positionWorld.y.div(max(n.xz.length(), 0.25)) as unknown as F,
     pan = along.div(PAN) as unknown as F,
     sheet = down.div(SHEET).add(shadeOf(pan)) as unknown as F,
-    copper = smoothstep(1.06, 1.16, tone.g.div(max(tone.r, 0.001))) as unknown as F,
-    dulled = mix(tone.mul(0.72), PATINA, 0.45),
+    green = smoothstep(1.06, 1.16, tone.g.div(max(tone.r, 0.001))) as unknown as F,
+    copper = (forced ? float(1) : green) as unknown as F,
+    dulled = mix(tone.mul(0.85), mix(tone.mul(0.72), PATINA, 0.5), green),
     metal = dulled
       .mul(shadeOf(pan).sub(0.5).mul(0.16).add(1))
       .mul(

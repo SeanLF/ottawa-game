@@ -1,3 +1,4 @@
+import { sortOf } from "./known.ts";
 export type Kind =
   | "ground"
   | "road"
@@ -51,15 +52,13 @@ const ROWS: readonly (readonly [RegExp, Kind])[] = [
   [/^country flag$/, "flag"],
   [/^covers$/, "cover"],
 ];
-const SHADER = /^(Raw)?ShaderMaterial$/,
-  STONY =
-    /brick|stone|rock|granite|concrete|stucco|render|plaster|gravel|slate|shingle|wood|timber|plank|housewall|partsolid/;
+const SHADER = /^(Raw)?ShaderMaterial$/;
 export const kindOf = ({ key, type, picture, has }: Known): Kind => {
   if (type === "ShadowMaterial" || SHADER.test(type)) return "none";
   const row = ROWS.find(([word]) => word.test(key));
   if (row) return row[1];
   if (has("tree") && has("kind")) return has("part") ? "shrub" : "leaf";
-  return !picture && has("color") && STONY.test(key) ? "piece" : "plain";
+  return !picture && has("color") && (sortOf(key) >= 0 || key === "partsolid") ? "piece" : "plain";
 };
 const PAIR = /vec2\((-?[\d.e]+), (-?[\d.e]+)\)/;
 export const pairOf = (text: unknown, or: readonly [number, number]): readonly [number, number] => {

@@ -33,6 +33,8 @@ import { cleared } from "../winter/cleared.ts";
 import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { pitched } from "./pitch.ts";
+import { knownOf } from "./known.ts";
+import { flatRoof } from "./felt.ts";
 import { type Finish, FINISHES } from "./part.ts";
 import { carved } from "./carved.ts";
 import { openings, type Wall } from "./openings.ts";
@@ -155,25 +157,6 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42): Stuff => 
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.normalNode = top.normal;
-  return m;
-};
-
-const SHEET = 1.9;
-export const flatRoof = (world: World, m: Stuff): Stuff => {
-  const at = positionWorld.xz,
-    grit = evenly(texture(scan("render").c, at.div(1.3)).rgb).div(0.42),
-    line = at.x.div(SHEET).fract().sub(0.5).abs().oneMinus().sub(0.5).mul(SHEET),
-    seam = smoothstep(0.02, at.x.fwidth().add(0.035), line)
-      .oneMinus()
-      .mul(smoothstep(0.5, 0.1, at.x.fwidth())),
-    damp = smoothstep(0.5, 0.72, spots(world.noise, 11, at).r.add(spots(world.noise, 2.2, at).a.mul(0.2))),
-    up = step(0.98, normalWorldGeometry.y),
-    felt = calm(m.colorNode as unknown as V3, 0.5)
-      .mul(mix(1, grit, 0.5))
-      .mul(seam.mul(0.3).oneMinus())
-      .mul(damp.mul(0.28).oneMinus());
-  m.colorNode = mix(m.colorNode as unknown as V3, felt, up);
-  m.roughnessNode = mix(m.roughnessNode as unknown as F, 0.94, up);
   return m;
 };
 
@@ -468,21 +451,25 @@ export const stallSkin = (world: World): Stuff => {
   return m;
 };
 
-const STONES: readonly [RegExp, Coat][] = [
-  [/asphalt/, { set: "asphalt", wide: 3 }],
-  [/brick/, { set: "brick", wide: 2.5 }],
-  [/slate|shingle|roof/i, { set: "slate", wide: 3 }],
-  [/ashlar|smooth|limestone/, { set: "ashlar", wide: 2.05 }],
-  [/sandstone|stone|masonry|shore/, { set: "rubble", wide: 2.5 }],
-  [/wood|timber|plank/, { set: "boards", wide: 1.57 }],
-  [/^wall|housewall/, { set: "brick", wide: 2.5 }],
-  [/concrete|stucco|render|plaster/, { set: "render", wide: 2 }],
-];
+const DEEPEST = 0.4;
+const quarried = (c: V3): V3 => {
+  const lum = evenly(c).max(0.004);
+  return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum)) as unknown as V3;
+};
+const sheeted = (world: World, key: string, base: V3): Stuff => {
+  const m = painted(world, base, 0.62),
+    { colour, roof } = pitched(m.colorNode as unknown as V3, /copper|tin|seam|corrugated/.test(key));
+  m.name = "sheet metal";
+  m.colorNode = mix((m.colorNode as unknown as V3).mul(0.8), colour, roof);
+  return m;
+};
 const made = new Map<string, THREE.NodeMaterial>();
-export const sortOf = (key: string): number => STONES.findIndex(([word]) => word.test(key));
 export const stoneSkin = (world: World, key: string, base: V3, rough: number): THREE.NodeMaterial => {
-  const row = STONES.find(([word]) => word.test(key));
-  return row ? coat(world, row[1], base) : painted(world, base, rough);
+  const row = knownOf(key);
+  if (row?.as === "coat") return coat(world, row, row.quarried ? quarried(base) : base);
+  if (row?.as === "sheet") return sheeted(world, key, base);
+  if (row?.as === "metal") return metal(world, base, row.rough, row.share);
+  return painted(world, base, row?.rough ?? rough);
 };
 export const paneSkin = (world: World, open = false): THREE.NodeMaterial => glass(world, false, open);
 export const pieceSkin = (world: World, key: string, colour: number, rough: number): THREE.NodeMaterial => {

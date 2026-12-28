@@ -1,0 +1,18 @@
+[
+  { "names": "asphalt", "as": "coat", "set": "asphalt", "wide": 3 },
+  { "names": "brick", "as": "coat", "set": "brick", "wide": 2.5, "hue": 0.3 },
+  { "names": "slate|shingle|roof", "as": "coat", "set": "slate", "wide": 3 },
+  { "names": "granite|marble", "as": "coat", "set": "asphalt", "wide": 1.1, "bump": 0.25, "hue": 0.3, "gloss": 0.15, "quarried": true },
+  { "names": "ashlar|smooth|limestone|cut_stone|flagstone|kerb", "as": "coat", "set": "ashlar", "wide": 2.05, "quarried": true },
+  { "names": "sandstone|stone|rock|masonry|shore", "as": "coat", "set": "rubble", "wide": 2.5, "quarried": true },
+  { "names": "wood|timber|plank", "as": "coat", "set": "boards", "wide": 1.57 },
+  { "names": "^wall$|housewall", "as": "coat", "set": "brick", "wide": 2.5 },
+  { "names": "concrete|stucco|render|plaster|wall_tile", "as": "coat", "set": "render", "wide": 2 },
+  { "names": "copper", "as": "sheet" },
+  { "names": "metal_seam|metal_corrugated|^tin$", "as": "sheet" },
+  { "names": "gold", "as": "metal", "rough": 0.3, "share": 0.9 },
+  { "names": "bronze", "as": "metal", "rough": 0.5, "share": 0.35 },
+  { "names": "^iron|^steel", "as": "metal", "rough": 0.6, "share": 0.25 },
+  { "names": "painted_metal", "as": "paint", "rough": 0.5 },
+  { "names": "canvas|curtain", "as": "paint", "rough": 0.92 }
+]
