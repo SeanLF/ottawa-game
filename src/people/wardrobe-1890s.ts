@@ -31,7 +31,7 @@ export const outfit = (id: string, cold: boolean) => {
         ...own,
         cut: cold ? "mantle" : "bodice",
       }
-    : { trousers: true, ...own, ...(own.knee && { shaft: own.knee + 0.02 }), cut: cold ? own.cold : own.cut };
+    : { trousers: true, ...own, ...(own.knee && { shaft: own.knee + 0.02 }), cut: (cold ? own.cold : own.cut) ?? "" };
 };
 if (import.meta.main)
   for (const [name, cold] of [
