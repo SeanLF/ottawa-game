@@ -47,14 +47,15 @@
     { "name": "Street furniture", "source": "furniture", "kinds": ["hydrant", "post", "news", "meter", "bench", "bench_low", "picnic", "bin", "ring", "comb", "bollard", "water", "charger", "repair", "sorting", "seat_back", "muskoka", "table_long", "picnic_way", "hammock", "tap", "rack_way", "grit_box", "phone", "wood_pole", "block", "boulder_way", "posts_way"] },
     { "name": "Shrubs and planters", "source": "shrub", "kinds": ["planter", "planter_way", "planter_fir"], "shrubs": true },
     { "name": "Art", "source": "furniture", "kinds": ["art", "statue", "bust", "plaque", "fountain", "fountain_dry"] },
-    { "name": "Signs and stops", "source": "furniture", "kinds": ["shelter", "stop", "board", "flag", "pole", "street_post", "blade_high", "blade_low", "pointer", "stop_sign", "yield_sign", "lift_gate", "speed_board", "ad_column", "street_clock", "call_post"] },
+    { "name": "Signs and stops", "source": "furniture", "kinds": ["shelter", "stop", "board", "flag", "pole", "blade_high", "blade_low", "pointer", "stop_sign", "yield_sign", "lift_gate", "speed_board", "ad_column", "street_clock", "call_post"] },
     { "name": "Lamps", "source": "furniture", "kinds": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town", "lamp_low", "light_mast"] },
     { "name": "Stalls and patios", "source": "furniture", "shapes": ["hut_red", "hut_blue"], "kinds": ["books", "stand", "patio_shade", "patio", "table_shade", "cups", "books_way", "container"] },
     { "name": "Playground and games", "source": "furniture", "kinds": ["hoop", "swing", "slide", "climber", "springer", "sandbox", "pingpong", "chess", "chess_way", "play_way", "climb_way"] },
     { "name": "Rideau Centre", "source": "inside", "kinds": [] },
     { "name": "Trees", "source": "tree", "kinds": [] },
     { "name": "Vehicles", "source": "vehicle", "kinds": [] },
-    { "name": "Sites and other furniture", "source": "furniture", "shapes": ["stone_front", "gas_deck", "gas_pumps", "gas_panels", "gas_sign", "gas_front"], "kinds": [] }
+    { "name": "Sites and other furniture", "source": "furniture", "shapes": ["stone_front", "gas_deck", "gas_pumps", "gas_panels", "gas_sign", "gas_front"], "kinds": [] },
+    { "name": "Parts", "source": "furniture", "kinds": ["street_post"] }
   ],
   "shrubs": {
     "shrub": [1.2, 1.4],

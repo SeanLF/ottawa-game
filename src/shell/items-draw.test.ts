@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as THREE from "three";
+import { grounded } from "./items-draw.ts";
+
+test("every exhibit is put down by its own bounding box", () => {
+  for (const [offset, size] of [
+    [-3, 2],
+    [0, 4],
+    [5, 1],
+  ] as const) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(size, size, size).translate(0, offset + size / 2, 0)),
+      sunk = new THREE.Group();
+    sunk.add(mesh);
+    grounded(sunk, 40, -60, 90);
+    const box = new THREE.Box3().setFromObject(sunk);
+    assert.ok(Math.abs(box.min.y - 90) < 1e-6, `${offset} ${box.min.y}`);
+    assert.equal(sunk.position.x, 40);
+    assert.equal(sunk.position.z, -60);
+  }
+});
