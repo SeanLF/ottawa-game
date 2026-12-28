@@ -8,6 +8,9 @@ export interface Species {
   branches: Partial<TreeGeneratorParameters>;
   leaf: string;
   size: number[];
+  spread: number;
+  tilt: number;
+  weep: number;
 }
 interface Crown {
   tips: Vector3[];
@@ -16,6 +19,8 @@ interface Crown {
   size: number[];
   cards: number;
   alongCards: number;
+  tilt: number;
+  weep: number;
 }
 
 export const species: Partial<Record<Kind, Species>> = rows;
@@ -122,7 +127,7 @@ const card = [
 ];
 const faces = [0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4];
 
-const crownOf = ({ tips, last, seed, size: [small, large], cards, alongCards }: Crown) => {
+const crownOf = ({ tips, last, seed, size: [small, large], cards, alongCards, tilt, weep }: Crown) => {
   const p: number[] = [],
     uv: number[] = [],
     tones: number[] = [],
@@ -133,16 +138,17 @@ const crownOf = ({ tips, last, seed, size: [small, large], cards, alongCards }: 
     for (let j = 0; j < point.cards; j += 1) {
       const tone = hash(i * 93 + seed, (j + 1) * 31),
         turn = (i * 0.7 + j) * GOLDEN + tone,
-        tilt = (hash(i + 1, j + seed) - 0.5) * 2.7,
+        lean = (hash(i + 1, j + seed) - 0.5) * tilt,
         size = small + (large - small) * tone,
         side = new Vector3(Math.cos(turn), 0, Math.sin(turn)),
         face = new Vector3().crossVectors(side, up),
-        vertical = up.clone().applyAxisAngle(side, tilt),
-        normal = face.applyAxisAngle(side, tilt),
+        vertical = up.clone().applyAxisAngle(side, lean),
+        normal = face.applyAxisAngle(side, lean),
         center = point.at
           .clone()
           .addScaledVector(side, size * 0.25)
-          .addScaledVector(vertical, size * (tone - 0.5) * 0.7),
+          .addScaledVector(vertical, size * (tone - 0.5) * 0.7)
+          .addScaledVector(up, -weep * size),
         first = p.length / 3;
       for (const [x, y, bend, u, v] of card) {
         p.push(
@@ -197,13 +203,20 @@ export const grow = (row: Species, seed: number, level: "near" | "middle" | "lig
       size: row.size.map((s) => s * (close ? 1 : light ? 2.1 : 1.65)),
       cards,
       alongCards: Math.max(1, Math.round(cards * 0.4)),
+      tilt: row.tilt,
+      weep: row.weep,
     });
   barkUV(wood);
   leaves.computeBoundingBox();
   wood.computeBoundingBox();
+  const low = Math.min(0, leaves.boundingBox!.min.y);
+  if (low < 0) {
+    leaves.translate(0, -low, 0);
+    leaves.computeBoundingBox();
+  }
   const box = leaves.boundingBox!.clone().union(wood.boundingBox!),
     xz = Math.max(-box.min.x, -box.min.z, box.max.x, box.max.z),
     height = box.max.y;
-  for (const shape of [wood, leaves]) shape.scale(wide / xz, 1 / height, wide / xz);
+  for (const shape of [wood, leaves]) shape.scale((wide * row.spread) / xz, 1 / height, (wide * row.spread) / xz);
   return { wood, leaves };
 };
