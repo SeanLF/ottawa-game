@@ -599,9 +599,10 @@ export const waterside = async (
   });
   const lamps = () => {
     const lit = afloat.flatMap((b) => {
-      const at = b.at;
-      if (!at) return [];
-      const { long } = boatRow[rules.kinds[b.what].name];
+      const at = b.at,
+        name = rules.kinds[b.what].name;
+      if (!at || !isBoatKind(name)) return [];
+      const { long } = boatRow[name];
       return [{ x: at.x, y: at.y, z: at.z, dx: Math.cos(at.face), dy: Math.sin(at.face), front: long / 2 }];
     });
     if (active && his) {

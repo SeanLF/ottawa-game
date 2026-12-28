@@ -407,7 +407,7 @@ export const planes = async (
         z: s.z,
         dx: Math.cos(s.way),
         dy: Math.sin(s.way),
-        front: KINDS[s.kind].long / 2,
+        front: shapes[s.kind].long / 2,
         lamp: s.kind >= HELI ? "helicopters" : "planes",
         above: Math.max(0, high),
       };
