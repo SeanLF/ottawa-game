@@ -295,16 +295,28 @@ export const glow = (plan: Plan) => {
       });
       return surface;
     },
+    rootOf = (m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+      let root = m;
+      for (
+        let p = Object.getPrototypeOf(root);
+        p instanceof THREE.MeshStandardMaterial;
+        p = Object.getPrototypeOf(root)
+      )
+        root = p;
+      return root;
+    },
     dress = (m: THREE.Material, o: THREE.Mesh): THREE.Material => {
       const had = made.get(m);
       if (had) return had;
-      const parent = made.get(Object.getPrototypeOf(m) as THREE.Material);
-      if (parent) {
-        made.set(m, parent);
-        return parent;
-      }
       if (!(m instanceof THREE.MeshStandardMaterial)) return m;
-      const surface = surfaceOf(m, o);
+      const base = rootOf(m),
+        using = made.get(base);
+      if (using) {
+        made.set(m, using);
+        return using;
+      }
+      const surface = surfaceOf(base, o);
+      made.set(base, surface);
       made.set(m, surface);
       return surface;
     };

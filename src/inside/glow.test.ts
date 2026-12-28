@@ -28,6 +28,7 @@ test("a door and its crowd of copies share the glow of the halls on the shared s
     for (const which of order) both[which] = dress(both[which], mesh);
     assert.ok(both.first instanceof Surface);
     assert.ok(both.second instanceof Surface);
+    assert.equal(both.second, both.first);
     assert.equal(dress(both.first, mesh), both.first);
   }
 });
