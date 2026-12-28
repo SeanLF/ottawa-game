@@ -1,3 +1,4 @@
+import { holder } from "../core/holder.ts";
 import { mix, step, texture, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three";
@@ -19,7 +20,7 @@ const WIDE = 2048,
   AHEAD = 2.66,
   TOP = 1.95,
   FACE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
-const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1),
+const blank = holder(255, 255, 255, 255),
   uCoats: { value: THREE.Texture } = { value: blank };
 blank.needsUpdate = true;
 let drawn = false;

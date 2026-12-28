@@ -1,3 +1,4 @@
+import { mist } from "./mist.ts";
 import { stars } from "./stars";
 import { twoShadows } from "./shadows";
 import * as THREE from "three/webgpu";
@@ -49,6 +50,8 @@ const CLEAR = 0.42,
   SUN = 11,
   EXPOSED = 0.57,
   FOGGED = 0.9,
+  GLOW = 0.85,
+  SOFT = 0.9,
   MOON = 0.021,
   SUNNY = 0.011,
   ROUND = Math.PI * 2;
@@ -91,7 +94,7 @@ const deck = (d: V3, under: V3): V3 => {
     thick = big.add(0.5).clamp(0, 1),
     base = mix(air.haze, air.top, 0.3),
     grey = mix(vec3(evenly(base)), base, 0.35)
-      .mul(mix(1.15, 0.5, thick))
+      .mul(mix(1.6, 0.95, thick))
       .add(now.flash.mul(thick).mul(vec3(0.5, 0.6, 0.85))),
     cover = smoothstep(0, 0.3, thick.sub(1).add(air.cloud.mul(1.3)));
   return mix(under, grey, cover) as unknown as V3;
@@ -166,7 +169,7 @@ const dusk = (d: V3, open: V3): V3 => {
 const MOVED = 0.02,
   WAIT = 3000,
   FLASH = 5;
-export const sky = (real: THREE.WebGPURenderer) => {
+export const sky = (real: THREE.WebGPURenderer, noise: THREE.Texture) => {
   const ready = loaded(),
     maker = new THREE.PMREMGenerator(real),
     ball = new THREE.Scene(),
@@ -194,6 +197,7 @@ export const sky = (real: THREE.WebGPURenderer) => {
     sun.castShadow = true;
     twoShadows(sun);
     scene.fog = fog;
+    mist(scene, fog, noise, air.mist as unknown as Node<"float">);
     (scene as unknown as { backgroundNode: unknown }).backgroundNode = shown;
     scene.add(sun, sun.target, fill);
     const shine = stars(scene);
@@ -213,13 +217,14 @@ export const sky = (real: THREE.WebGPURenderer) => {
       apply(l: Light, milky: number): void {
         const mood = moodOf(l),
           [r, g, b] = l.haze,
-          { x: wet, y: mist, z: cloud } = uSky.value;
+          { x: wet, y: mist, z: cloud } = uSky.value,
+          lift = 1 + GLOW * mist * (1 - l.night);
         sunWay.set(...l.way);
         air.disc.value.set(...l.disc);
         air.moon.value.set(...l.moon);
         lit = l;
         air.top.value.setRGB(...l.top);
-        air.haze.value.setRGB(...l.haze);
+        air.haze.value.setRGB(r * lift, g * lift, b * lift);
         air.sun.value.setRGB(...l.sun);
         air.night.value = l.night;
         air.bright.value = mood.bright;
@@ -229,14 +234,18 @@ export const sky = (real: THREE.WebGPURenderer) => {
         air.mist.value = mist;
         air.bow.value = Math.min(1, wet * 5) * Math.max(0, 1 - cloud * 1.3) * (1 - l.night);
         air.turn.value = Math.atan2(l.way[2], l.way[0]) / ROUND;
-        fog.color.setRGB(r * FOGGED, g * FOGGED, b * FOGGED);
+        fog.color.setRGB(r * lift * FOGGED, g * lift * FOGGED, b * lift * FOGGED);
         fog.near = 260 - 150 * milky;
         fog.far = 1050 - 330 * milky;
         sun.color.setRGB(...l.sun);
         sun.intensity = mood.sun * (1 - 0.8 * milky);
-        fill.color.setRGB(1.25 * l.sky[0], 1.45 * l.sky[1], 2 * l.sky[2]);
+        fill.color.setRGB(
+          (1.25 + 0.25 * cloud) * l.sky[0],
+          (1.45 + 0.05 * cloud) * l.sky[1],
+          (2 - 0.42 * cloud) * l.sky[2],
+        );
         fill.groundColor.setRGB(5 * l.ground[0], 5 * l.ground[1], 5 * l.ground[2]);
-        glow = Math.max(mood.bright, 0.1);
+        glow = Math.max(mood.bright, 0.1) * (1 + SOFT * cloud * (1 - l.night));
         fill.intensity = glow;
         asked = [...l.way, mood.bright, mood.day, milky, wet, mist, cloud].map((v) => Math.round(v / MOVED)).join();
         document.documentElement.style.setProperty("--strip", strip(l));

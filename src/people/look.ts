@@ -1,3 +1,4 @@
+import { holder } from "../core/holder.ts";
 import type { GunId } from "../games/zombies/guns.ts";
 import { PMREMGenerator, WebGLRenderer } from "three";
 import * as THREE from "three/webgpu";
@@ -318,7 +319,7 @@ const bus = async (
     kind = kinds[name],
     sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
     place = new THREE.Matrix4(),
-    dots = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    dots = holder(0, 0, 0, 255);
   dots.needsUpdate = true;
   const parts = await Promise.all(
     kind.sections.map((id, k) =>
@@ -372,7 +373,7 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
     kind = kinds.bus,
     sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
     place = new THREE.Matrix4(),
-    dots = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1),
+    dots = holder(0, 0, 0, 255),
     own = await coach(
       scene,
       sections[0],

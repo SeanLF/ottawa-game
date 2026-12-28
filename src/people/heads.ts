@@ -1,3 +1,4 @@
+import { holder } from "../core/holder.ts";
 import * as THREE from "three";
 import { unpack } from "../packed/packed";
 import { type FineUniforms, fineUniforms } from "./fine";
@@ -11,7 +12,7 @@ export interface Head {
   kept: boolean;
 }
 export const REACH = rows.reach;
-const blank = new THREE.DataTexture(new Uint8Array([128, 128, 0, 128]), 1, 1);
+const blank = holder(128, 128, 0, 128);
 blank.needsUpdate = true;
 export const headOf = (kept = false): Head => ({
   uHead: { value: blank },

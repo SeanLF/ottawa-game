@@ -12,6 +12,7 @@ import {
   renderOutput,
   sample,
   screenUV,
+  smoothstep,
   unpackRGBToNormal,
   vec4,
   velocity,
@@ -28,6 +29,12 @@ import { rooms } from "./shapes";
 
 export const TONE = THREE.NeutralToneMapping;
 const SHADE = 0.75;
+const clearOf = (scene: THREE.Scene, main: THREE.PassNode): THREE.Node<"float"> => {
+  const reach = uniform(new THREE.Vector2(1e6, 2e6)).onRenderUpdate((_, self) => {
+    if (scene.fog instanceof THREE.Fog) self.value.set(scene.fog.near, scene.fog.far * (scene.fog.near < 40 ? 0.4 : 1));
+  });
+  return smoothstep(reach.x, reach.y, main.getViewZNode().negate()).oneMinus() as unknown as THREE.Node<"float">;
+};
 export const once = (
   renderer: THREE.WebGPURenderer,
   scene: THREE.Scene,
@@ -46,7 +53,7 @@ export const once = (
   dark.scale.value = 1.25;
   dark.useTemporalFiltering = true;
   const raw = main.getTextureNode() as unknown as THREE.Node<"vec4">,
-    shaded = vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, SHADE)), 1),
+    shaded = vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))), 1),
     steady = traa(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),
     picture = steady.add(glow) as THREE.Node<"vec4">;

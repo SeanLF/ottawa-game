@@ -1,3 +1,4 @@
+import { holder } from "./holder.ts";
 import { uFront } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
 import { spare, tablet } from "../detail/settings";
@@ -105,7 +106,7 @@ export const name = (i: number, j: number): string => {
   names.set(k, made);
   return made;
 };
-export const blank = new THREE.DataTexture(new Uint8Array([60, 60, 60, 255]), 1, 1);
+export const blank = holder(60, 60, 60, 255);
 blank.needsUpdate = true;
 const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
 let chip: THREE.WebGLRenderer | null = null,

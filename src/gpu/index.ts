@@ -196,8 +196,8 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       });
   };
   Object.assign(real.shadowMap, { enabled: true, type: THREE.PCFShadowMap });
-  const heaven = sky(real),
-    noise = blotches(real);
+  const noise = blotches(real),
+    heaven = sky(real, noise);
   drawsInto((target, scene, camera, clear, layer) => {
     const was = real.getRenderTarget(),
       auto = real.autoClear,
@@ -220,7 +220,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     noise,
     land: null,
     night: air.night,
-    snow: live.season.x,
+    snow: live.season.x.add(now.fresh.mul(0.35)).min(1) as unknown as THREE.Node<"float">,
     wet: live.fallen.x,
     ice: live.fallen.y,
     rain: live.fallen.z,
