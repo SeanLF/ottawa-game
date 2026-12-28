@@ -6,6 +6,7 @@ import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
 import { letDown } from "./putdown.ts";
 import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt } from "./space.ts";
 import { standingShare, unseen } from "./notice.ts";
+import { crowdUsual } from "./crowd-size.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -1493,9 +1494,7 @@ export const folk = async (
     }
     turned = false;
     if (jumped()) afresh();
-    const usual = Math.round(
-        Math.min((me.dream ? 210 : 130) * Math.min(1, share), total * (me.dream ? 1.8 : 1) * share) * quality().people,
-      ),
+    const usual = crowdUsual(me.dream, share, total, quality().people),
       want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     const { rain, chill } = air();
     if (dressing && wardrobe.of(chill)) dressing = false;
