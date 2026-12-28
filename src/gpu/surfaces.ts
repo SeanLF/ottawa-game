@@ -43,7 +43,18 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
   if (depth) made.depthNode = depth;
   if (shape) made.positionNode = placed(shape);
   const { name, side, transparent, opacity, depthTest, depthWrite, fog, alphaToCoverage } = surface;
-  Object.assign(made, { name, side, transparent, opacity, depthTest, depthWrite, alphaToCoverage });
+  Object.assign(made, {
+    name,
+    side,
+    transparent,
+    opacity,
+    depthTest,
+    depthWrite,
+    alphaToCoverage,
+    polygonOffset: surface.polygonOffset,
+    polygonOffsetFactor: surface.polygonOffsetFactor,
+    polygonOffsetUnits: surface.polygonOffsetUnits,
+  });
   made.fog = fog;
   return { made, hole };
 };

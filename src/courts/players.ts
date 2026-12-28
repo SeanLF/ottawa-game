@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { company } from "../people/bodies";
 import { offer, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
-import { lots, me, patch, uni } from "../core/core";
+import { lots, me, uni } from "../core/core";
 import { hash } from "../green/chance";
 import { happen } from "../core/happens.ts";
 import type { Grab } from "../player/hands";
@@ -85,9 +85,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     all = new Map<Yard, Open>(),
     sporty = play.who.map((id) => folk.list.findIndex((k) => k.id === id)).filter((k) => k >= 0),
     deck: number[] = [];
-  const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), "racket", "", "", "", {
-      color_fragment: "ploughed = 1.0;",
-    }),
+  const wood = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }),
     many = (name: string, g: THREE.BufferGeometry, m: THREE.Material, room: number) => {
       const mesh = new THREE.InstancedMesh(g, m, room);
       Object.assign(mesh, { name, frustumCulled: false, count: 0, visible: false });
@@ -98,14 +96,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
   const gear = { tennis: many("rackets", racket(), wood, HEADS), pickleball: many("paddles", paddle(), wood, HEADS) },
     felt = (tone: number[]) => {
       const color = new THREE.Color().setRGB(tone[0] / 255, tone[1] / 255, tone[2] / 255, THREE.SRGBColorSpace);
-      return patch(
-        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.12, roughness: 0.9 }),
-        "court-ball",
-        "",
-        "",
-        "",
-        { color_fragment: "ploughed = 1.0;" },
-      );
+      return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.12, roughness: 0.9 });
     };
   const balls = {
       tennis: many("tennis balls", new THREE.SphereGeometry(play.tennis.ball, 12, 8), felt(play.tennis.tone), 48),

@@ -1,13 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch } from "../core/core";
+import { me } from "../core/core";
 import type { Gate } from "./build";
 import rules from "./courts.json";
 import { swing } from "./yards";
 
-const look = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), "court-gate", "", "", "", {
-    color_fragment: "ploughed = 1.0;",
-  }),
+const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
   ROOM = 24;
 const bar = (
   x: number,

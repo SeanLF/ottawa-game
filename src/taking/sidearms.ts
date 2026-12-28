@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { patch, uni } from "../core/core";
+import { uni } from "../core/core";
 import type { Folk, Person } from "../people/folk";
 
 type Row = [x: number, y: number, z: number, a: number, b: number, c: number, d: number];
@@ -39,14 +39,7 @@ export const sidearms = async (scene: THREE.Scene, crowd: Folk) => {
   };
   const guns = many(
       shape,
-      patch(
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35 }),
-        "sidearm",
-        "",
-        "",
-        "",
-        { color_fragment: "ploughed = 1.0;" },
-      ),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35 }),
       "sidearms",
     ),
     sparks = many(

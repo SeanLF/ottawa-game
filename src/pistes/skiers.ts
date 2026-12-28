@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { company } from "../people/bodies";
-import { patch, uni } from "../core/core";
+import { uni } from "../core/core";
 import { DECK, pole, ski } from "../rides/planks";
 import { goers, type Habit } from "./goers";
 import type { Piste } from "./lines.ts";
@@ -23,9 +23,7 @@ export const skiers = async (
     }),
   ]);
   await folk.learn(LESSON);
-  const look = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), "skiing", "", "", "", {
-      color_fragment: "ploughed = 1.0;",
-    }),
+  const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     many = (g: THREE.BufferGeometry, name: string) => {
       const m = new THREE.InstancedMesh(g, look, HABIT.most * 2);
       Object.assign(m, { name, frustumCulled: false, count: 0, visible: false, receiveShadow: true });

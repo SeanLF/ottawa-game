@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Company } from "../people/bodies";
-import { patch, uni } from "../core/core";
+import { uni } from "../core/core";
 import { toss } from "../people/clothes";
 import table from "../people/riders.json";
 import { shellOf, skulls } from "../player/helmet";
@@ -20,9 +20,7 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
     paved ? shellOf("bowl") : null,
     paved ? skulls() : null,
   ]);
-  const look = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), "shod", "", "", "", {
-    color_fragment: "ploughed = 1.0;",
-  });
+  const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
   const many = (g: THREE.BufferGeometry, name: string, room: number): THREE.InstancedMesh => {
     const m = new THREE.InstancedMesh(g, look, room);
     Object.assign(m, { name, frustumCulled: false, count: 0, visible: false, receiveShadow: true });

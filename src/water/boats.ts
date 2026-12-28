@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
+import { attribute } from "three/tsl";
+import { Surface } from "../draw/blocks/surface.ts";
 import { type Hull, hulls, ribs } from "./hulls.ts";
 import { cutter } from "./police.ts";
 import { boats as strokes } from "./stroke.ts";
@@ -193,13 +194,10 @@ const shapes: Record<string, (h: Shape) => void> = {
       }
   },
 };
-export const coat = patch(
-  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }),
+export const coat = new Surface(
   "boat",
-  "",
-  "",
-  "",
-  { color_fragment: "ploughed = 1.0;" },
+  () => ({ look: "boat", tone: attribute<"vec3">("color", "vec3") }),
+  THREE.DoubleSide,
 );
 export const solid = (draw: (h: Shape) => void): THREE.BufferGeometry => {
   const h: Shape = { at: [], tone: [], index: [] };

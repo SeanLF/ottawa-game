@@ -1,7 +1,7 @@
 import { crouched } from "../../player/crouch.ts";
 import * as THREE from "three";
 import type { Module } from "..";
-import { me, patch, uni } from "../../core/core";
+import { me, uni } from "../../core/core";
 import type { Order, Person } from "../../people/folk";
 import { headingTo } from "../../people/steer";
 import type { Post } from "../../core/room";
@@ -85,14 +85,7 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
   const on = new Map<Person, Player>(),
     most = rules.each * 2,
     plain = (key: string, rough: number) =>
-      patch(
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide }),
-        key,
-        "",
-        "",
-        "",
-        { color_fragment: "ploughed = 1.0;" },
-      );
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide });
   const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
     const mesh = new THREE.InstancedMesh(g, m, most);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

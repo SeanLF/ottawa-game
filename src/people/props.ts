@@ -1,10 +1,32 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  asin,
+  attribute,
+  clamp,
+  cos,
+  float,
+  ivec2,
+  max,
+  min,
+  mix,
+  normalize,
+  positionGeometry,
+  normalGeometry,
+  referenceAttribute,
+  sin,
+  step,
+  textureLoad,
+  uniform,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, sunWay, uni } from "../core/core";
 import { sendRows } from "../draw/rows";
-import { LAID } from "./bones.glsl";
-import { shadow } from "./shadow";
+import { Surface } from "../draw/blocks/surface.ts";
 
 const PROPS = [
   "umbrella",
@@ -29,54 +51,96 @@ interface Packs {
 }
 const NEAR = 20,
   ROOM = 40,
-  PACKED = 130,
-  AXLES = ["vec2(0.15, 0.3)", "vec2(0.11, 0.98)"];
+  PACKED = 130;
 const uPacks = { value: new THREE.DataTexture(new Float32Array(16), 4, 1, THREE.RGBAFormat, THREE.FloatType) };
-const HUNG = `uniform sampler2D uPacks;
-float packAt(int k) { vec4 four = texelFetch(uPacks, ivec2(k / 4, int(own.w + 0.5)), 0); return four[k % 4]; }
-void hung(inout vec3 p, inout vec3 n) {
-  float high = packAt(0), deep = packAt(1), size = packAt(3), back = packAt(4);
-  if (_part < 3.5) { p = vec3(0.0, high + 0.17 * size, deep - back + 0.004) + p * size; return; }
-  float side = _part < 4.5 ? 1.0 : -1.0, t = p.y; vec3 up, across;
-  if (t < 1.0) {
-    float a = radians(mix(170.0, -30.0, t)), f = clamp(1.0 - t, 0.0, 1.0) * 9.0; int k = min(int(f), 8);
-    up = vec3(0.0, sin(a), cos(a)); across = vec3(1.0, 0.0, 0.0); p = vec3(packAt(2), high, deep) + up * (mix(packAt(6 + k), packAt(7 + k), f - float(k)) + p.z) + across * p.x;
-  } else {
-    float wide = packAt(5), front = packAt(6) * 0.866, from = asin(min(0.95, packAt(2) / wide)), a = mix(from, 3.1416 - from, t - 1.0), reach = cos(a) > 0.0 ? front / cos(from) : back / cos(from);
-    up = normalize(vec3(sin(a) / wide, 0.0, cos(a) / reach)); across = vec3(0.0, 1.0, 0.0); p = vec3(wide * sin(a), mix(high - packAt(6) * 0.5, high - 0.2 * size, t - 1.0) + p.x, deep + reach * cos(a)) + up * p.z;
-  }
-  n = across * n.x + up * n.z; p.x *= side; n.x *= side;
-}`;
-const paint = <M extends THREE.Material>(material: M, flat: boolean): M => {
-  material.customProgramCacheKey = () => `prop${flat}`;
-  material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSun: { value: sunWay }, uPacks });
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>\nattribute float _part; attribute vec4 own; uniform vec3 uSun; varying vec3 vPaint;\n${HUNG}`,
-      )
-      .replace(
-        "void main() {",
-        "void main() {\nvec3 lies = position, faces = normal; if (_part > 2.5) hung(lies, faces);",
-      )
-      .replace("#include <beginnormal_vertex>", "vec3 objectNormal = faces;")
-      .replace(
-        "#include <begin_vertex>",
-        `vec3 transformed = lies; vPaint = own.rgb; if (_part > 0.5 && _part < 2.5) { vec2 axle = _part < 1.5 ? ${AXLES[0]} : ${AXLES[1]}; float grip = own.w / (_part < 1.5 ? 0.15 : 0.11), c = cos(grip), s = sin(grip); vec2 v = position.yz - axle; transformed.yz = axle + vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
-${flat ? `float floorAt = own.x; ${LAID}` : ""}`,
-      );
-    s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vPaint;")
-      .replace(
-        "#include <color_fragment>",
-        flat
-          ? "ploughed = 1.0;"
-          : "diffuseColor = vec4(vColor.rgb * (abs(vColor.a - 0.502) < 0.03 ? vPaint : vec3(1.0)), 1.0);\nploughed = 1.0;",
-      );
-    if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
+type F = Node<"float">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const sun = uniform(new THREE.Vector3().copy(sunWay));
+const hung = (part: F, own: V4, packs: THREE.Texture, p: V3, n: V3): { at: V3; up: V3 } => {
+  const packAt = (k: F): F => {
+    const four = textureLoad(packs, ivec2(k.div(4).floor().toInt(), own.w.add(0.5).floor().toInt())) as unknown as V4,
+      idx = k.mod(4),
+      lo = mix(four.x, four.y, step(1, idx)),
+      hi = mix(four.z, four.w, step(3, idx));
+    return mix(lo, hi, step(2, idx)) as unknown as F;
   };
-  return material;
+  const high = packAt(float(0)),
+    deep = packAt(float(1)),
+    size = packAt(float(3)),
+    back = packAt(float(4)),
+    body = vec3(packAt(float(2)), high.add(size.mul(0.17)), deep.sub(back).add(0.004)).add(p.mul(size)),
+    side = part.lessThan(4.5).select(float(1), float(-1)),
+    t = p.y,
+    aLow = mix(float(170), float(-30), t).mul(Math.PI / 180),
+    f = clamp(float(1).sub(t), 0, 1).mul(9),
+    k = f.floor().min(8),
+    frac = f.sub(k),
+    upLow = vec3(0, sin(aLow), cos(aLow)),
+    acrossLow = vec3(1, 0, 0),
+    pLow = vec3(packAt(float(2)), high, deep)
+      .add(upLow.mul(mix(packAt(float(6).add(k)), packAt(float(7).add(k)), frac).add(p.z)))
+      .add(acrossLow.mul(p.x)),
+    wide = packAt(float(5)),
+    front = packAt(float(6)).mul(0.866),
+    from = asin(min(float(0.95), packAt(float(2)).div(wide))),
+    aHigh = mix(from, float(3.1416).sub(from), t.sub(1)),
+    cosA = cos(aHigh),
+    cosFrom = cos(from),
+    reach = cosA.greaterThan(0).select(front.div(cosFrom), back.div(cosFrom)),
+    upHigh = normalize(vec3(sin(aHigh).div(wide), 0, cosA.div(reach))),
+    acrossHigh = vec3(0, 1, 0),
+    pHigh = vec3(
+      wide.mul(sin(aHigh)),
+      mix(high.sub(packAt(float(6)).mul(0.5)), high.sub(size.mul(0.2)), t.sub(1)).add(p.x),
+      deep.add(reach.mul(cosA)),
+    ).add(upHigh.mul(p.z)),
+    maskLow = step(t, 1),
+    at = part.lessThan(3.5).select(body, mix(pHigh, pLow, maskLow)),
+    up = part.lessThan(3.5).select(
+      n,
+      mix(upHigh, upLow, maskLow)
+        .mul(n.z)
+        .add(mix(acrossHigh, acrossLow, maskLow).mul(n.x)),
+    );
+  return { at: vec3(at.x.mul(side), at.y, at.z), up: vec3(up.x.mul(side), up.y, up.z) };
+};
+const propTone = (): V3 => {
+  const ink = attribute<"vec4">("color", "vec4"),
+    own = attribute<"vec4">("own", "vec4"),
+    dyed = step(ink.a.sub(0.502).abs(), 0.03);
+  return ink.rgb.mul(mix(vec3(1, 1, 1), own.rgb, dyed)) as unknown as V3;
+};
+const propShape = (flat: boolean, packs: THREE.Texture) => (): { at: V3; up: V3 } => {
+  const part = attribute<"float">("_part", "float"),
+    own = attribute<"vec4">("own", "vec4"),
+    base = positionGeometry,
+    normal = normalGeometry,
+    bent = hung(part, own, packs, base, normal),
+    q = part.greaterThan(2.5).select(bent.at, base),
+    axle = mix(vec2(0.15, 0.3), vec2(0.11, 0.98), step(1.5, part)),
+    grip = own.w.div(mix(float(0.15), float(0.11), step(1.5, part))),
+    c = cos(grip),
+    s = sin(grip),
+    v = vec2(q.y, q.z).sub(axle),
+    turned = vec2(axle.x.add(c.mul(v.x)).sub(s.mul(v.y)), axle.y.add(s.mul(v.x)).add(c.mul(v.y))),
+    wheel = step(0.5, part).mul(step(part, 2.5)),
+    pos = vec3(q.x, mix(q.y, turned.x, wheel), mix(q.z, turned.y, wheel)),
+    up = part.greaterThan(2.5).select(bent.up, normal);
+  if (!flat) return { at: pos, up };
+  const im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
+      mul: (v: V4) => V4;
+      inverse: () => { mul: (v: V4) => V4 };
+    },
+    there = im.mul(vec4(pos, 1)),
+    lift = max(float(0), there.y.sub(own.x)),
+    ground = vec4(
+      there.x.sub(sun.x.div(sun.y).mul(lift)),
+      own.x.add(0.035),
+      there.z.sub(sun.z.div(sun.y).mul(lift)),
+      1,
+    );
+  return { at: im.inverse().mul(ground).xyz as unknown as V3, up };
 };
 const made = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -103,11 +167,27 @@ const made = async (scene: THREE.Scene) => {
     });
     return out;
   };
-  const cloth = paint(
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide }),
-      false,
+  const cloth = new Surface(
+      "props",
+      () => ({ look: "prop", tone: propTone(), shape: propShape(false, uPacks.value) }),
+      THREE.DoubleSide,
     ),
-    dark = paint(shadow(), true);
+    dark = Object.assign(
+      new Surface("props shadow", () => ({
+        look: "prop",
+        unlit: true,
+        pixel: vec3(0.004, 0.009, 0.016) as unknown as V3,
+        shape: propShape(true, uPacks.value),
+      })),
+      {
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -8,
+      },
+    );
   const many = (g: THREE.BufferGeometry, m: THREE.Material, room: number) => {
     const mesh = new THREE.InstancedMesh(g.clone(), m, room);
     mesh.geometry.setAttribute(

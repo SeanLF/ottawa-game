@@ -1,6 +1,7 @@
 import * as THREE from "three";
+import { attribute } from "three/tsl";
 import { cellOf } from "../core/cells";
-import { patch } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
 import { hash } from "../green/common";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
@@ -160,19 +161,9 @@ const build = (h: Heap, f: Flight) => {
       );
   }
 };
-const paint = patch(
-  new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.75,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -4,
-  }),
-  "painted steps",
-  "",
-  "",
-  "",
-  {},
+const paint = Object.assign(
+  new Surface("painted steps", () => ({ look: "step", tone: attribute<"vec3">("color", "vec3") })),
+  { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 },
 );
 const colours = (flights: Flight[]): THREE.Mesh => {
   const bands = bandsOf(flights),

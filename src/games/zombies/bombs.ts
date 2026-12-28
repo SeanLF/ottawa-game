@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, patch, uni } from "../../core/core";
+import { me, uni } from "../../core/core";
 import { toned } from "../../melee/shapes.ts";
 import type { View } from "..";
 import { glare } from "./glare.ts";
@@ -23,9 +23,7 @@ export const bombs = (
   sounds: Pick<ReturnType<typeof noise>, "blast" | "lands">,
   bursts: (at: Flight) => void,
 ) => {
-  const paint = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), "grenade", "", "", "", {
-      color_fragment: "ploughed = 1.0;",
-    }),
+  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     mesh = new THREE.InstancedMesh(shape(), paint, MOST),
     fly = sparks(view.scene, ground, true),
     light = glare(view.scene),

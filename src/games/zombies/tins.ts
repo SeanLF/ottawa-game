@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "../../core/core";
 import { toned } from "../../melee/shapes.ts";
 import { soft } from "../../rides/parts.ts";
 import { type Gift, sizeAt } from "./drops.ts";
@@ -60,14 +59,7 @@ const crate = (): THREE.BufferGeometry =>
     box(0.048, 0.013, 0.16, [0, 0.316, 0], WHITE),
   ]);
 export const tins = (scene: THREE.Scene, stays: number) => {
-  const paint = patch(
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }),
-      "zombie-tin",
-      "",
-      "",
-      "",
-      { color_fragment: "ploughed = 1.0;" },
-    ),
+  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }),
     light = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,

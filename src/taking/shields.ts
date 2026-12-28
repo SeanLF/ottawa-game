@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { patch } from "../core/core";
 import type { Person } from "../people/folk";
 import { rod, soft, tinted } from "../rides/parts";
 
@@ -43,13 +42,7 @@ export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) 
       return mesh;
     };
   const both = [
-    many(
-      rim,
-      patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), "sidearm", "", "", "", {
-        color_fragment: "ploughed = 1.0;",
-      }),
-      "shield rims",
-    ),
+    many(rim, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), "shield rims"),
     many(
       pane,
       new THREE.MeshStandardMaterial({

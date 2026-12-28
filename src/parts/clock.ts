@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
+import { float, mix, texture, uv, vec3 } from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { bars, hands, RINGS } from "./dial";
 
 export interface Dial {
@@ -45,24 +47,22 @@ const drawnFace = () => {
   return t;
 };
 const glass = () =>
-  patch(
-    new THREE.MeshStandardMaterial({
-      roughness: 0.45,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -8,
+  Object.assign(
+    new Surface("tower clock", () => {
+      const metal = texture(drawnFace(), uv()).r,
+        far = uv().sub(0.5).length().mul(2),
+        warm = vec3(1, 0.74, 0.46);
+      return {
+        look: "clock",
+        pixel: mix(vec3(0.7, 0.74, 0.75), vec3(0.085, 0.08, 0.078), metal) as unknown as ReturnType<typeof vec3>,
+        rough: float(0.45),
+        glow: warm
+          .mul(metal.oneMinus())
+          .mul(mix(float(0.62), float(0.46), far))
+          .mul(now.night) as unknown as ReturnType<typeof vec3>,
+      };
     }),
-    "towerclock",
-    "varying vec2 vFace;",
-    "vFace = uv;",
-    "varying vec2 vFace; uniform sampler2D uFace;",
-    {
-      color_fragment:
-        "float metalP = texture2D(uFace, vFace).r, farP = length(vFace - 0.5) * 2.0; diffuseColor.rgb = mix(vec3(0.70, 0.74, 0.75), vec3(0.085, 0.080, 0.078), metalP);",
-      emissivemap_fragment:
-        "totalEmissiveRadiance += (1.0 - metalP) * vec3(1.0, 0.74, 0.46) * mix(0.62, 0.46, farP) * uNight;",
-    },
-    { uFace: { value: drawnFace() } },
+    { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 },
   );
 const outline = (points: readonly (readonly [number, number])[]) =>
   new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
