@@ -3,7 +3,6 @@ import { house } from "./house";
 import { elderly, learn, teachersOf } from "./learn";
 import { offices, roomsOf, type Shop, type Site } from "./lot";
 import type { Board } from "../buildings/signboard";
-import type { WallOpening } from "../core/openings.ts";
 import { stacks } from "../old/stack";
 import { stood } from "../old/stock";
 import { codeOf } from "../old/trades";
@@ -16,7 +15,7 @@ import { topsOf } from "./tops.ts";
 import { type Sink, worked } from "./sink";
 
 export type Told = { key: string; turn: number } & (
-  | { sites: Site[]; shops: Shop[]; openings: WallOpening[]; aged: boolean }
+  | { sites: Site[]; shops: Shop[]; aged: boolean }
   | { form: Form }
   | { gone: true }
 );
@@ -31,7 +30,6 @@ export interface Made {
 interface Known {
   turn: number;
   aged: boolean;
-  openings: WallOpening[];
   list: { site: Site; row: Row; rooms: ReturnType<typeof roomsOf>[number] }[];
 }
 const list = rows.parse(told).filter((r) => r.sure >= SURE),
@@ -59,7 +57,6 @@ const build = (
   { site, site: { rings, shut, seed, at, kind, top }, row, rooms }: Known["list"][number],
   form: Form,
   aged: boolean,
-  openings: WallOpening[],
 ): Built[] =>
   rings.map((ring, k) => ({
     sink: (offices({ kind, top }) ? worked : (h: Sink) => h)(
@@ -74,7 +71,6 @@ const build = (
           rooms: k ? [] : rooms,
           fine: form === "deep",
           far: form === "bare",
-          openings,
         }),
         site,
         form,
@@ -111,7 +107,6 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
     blocks.set(key, {
       turn,
       aged: told.aged,
-      openings: told.openings,
       list: kept(
         told.sites,
         (site) => site.own,
@@ -132,7 +127,7 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
       ? kept(
           known.list,
           (h) => h.site.own,
-          (h) => build(h, told.form, known.aged, known.openings),
+          (h) => build(h, told.form, known.aged),
         )
       : [],
     made: Made = {

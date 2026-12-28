@@ -19,13 +19,10 @@ import { skirtOf } from "../green/kinds";
 import { plants, showPlants } from "../green/plants";
 import type { Post } from "../core/room";
 import { fitted, packed } from "../design/shops";
-import { premisesOf } from "../inside/premises";
 import { type Fronts, type Sign, signs } from "../buildings/signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
 import type { Roof } from "../design/roofplan";
-import { outlines } from "../houses/outline";
-import { type Lot, lotsOf, standing, wallKind } from "../houses/lot";
-import { openingOf, openingsOn, type WallOpening } from "../core/openings.ts";
+import { type Lot, lotsOf, wallKind } from "../houses/lot";
 import { shopAt, used } from "../houses/uses";
 import { bends } from "../old/relief";
 import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
@@ -93,7 +90,6 @@ export interface Block {
   look: string;
   roof?: Roof | null;
   fronts: NonNullable<Fronted["fronts"]>;
-  openings: WallOpening[];
   lots: Lot[];
   modern: readonly boolean[];
   signs: Sign[];
@@ -226,26 +222,15 @@ const wallsIn =
     W: Float32Array,
     F: Float32Array,
     mine: readonly number[],
-    { seed, skip, openings }: { seed: (b: number) => number; skip: Whose; openings: readonly WallOpening[] },
+    seed: (b: number) => number,
+    skip: Whose,
   ): Block["fronts"]["walls"] =>
   () => {
     const list: ReturnType<Block["fronts"]["walls"]> = [];
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
       if (skip(mine[b])) continue;
-      list.push({
-        at: k / 8,
-        ax,
-        ay,
-        bx,
-        by,
-        from,
-        to,
-        base,
-        ground: from ? base : base + F[k / 4],
-        seed: seed(b),
-        openings: openingsOn([ax, ay, bx, by], openings),
-      });
+      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: from ? base : base + F[k / 4], seed: seed(b) });
     }
     return list;
   };
@@ -354,28 +339,7 @@ export const raise = async (
         k = station ? W.findIndex((v, q) => q % 8 === 7 && v === b) : -1;
       return station && k >= 0 ? [titleOf(station, W[k - 1])] : [];
     });
-  const openings: WallOpening[] = (() => {
-      const houses = mine
-          .map((own, k) => ({
-            own,
-            sides: outlines(W, F, k)
-              .filter((r) => r.from === 0)
-              .flatMap((r) => r.sides),
-          }))
-          .filter((h) => h.sides.length),
-        on = standing(W),
-        index = new Map(mine.map((own, k) => [own, k])),
-        it = premisesOf({
-          fronts: signed,
-          houses,
-          ground: (x, y) => facet(G, n, x - x0, y - y0),
-          shut: (x, y, but) => on(x, y, index.get(but) ?? -1),
-        });
-      let r = it.next();
-      while (!r.done) r = it.next();
-      return r.value.map((p) => ({ line: p.line, ...openingOf(p) }));
-    })(),
-    drawn = (b: number) => books.style(mine[b]) ?? airy(mine[b]),
+  const drawn = (b: number) => books.style(mine[b]) ?? airy(mine[b]),
     kindOf = (b: number) => {
       const set = drawn(b);
       if (set !== null) return set;
@@ -429,40 +393,25 @@ export const raise = async (
       long = Math.hypot(bx - ax, by - ay),
       mm = mids[b],
       deep = Math.min(-3, F[k / 4] - 2, (least?.[k / 8] ?? 0) - 0.5);
-    const ops = z0 ? [] : openingsOn([ax, ay, bx, by], openings);
     for (const [n, { from, to, room, plan }] of (
       fronts.get(k) ?? [{ from: 0, to: long, room: 0, plan: 0 }]
     ).entries()) {
-      const face = faceOf(b, sold.get(k)?.[n] ?? false),
-        near = ops.filter((o) => o.to > from && o.from < to),
-        cuts = [...new Set([from, to, ...near.flatMap((o) => [Math.max(from, o.from), Math.min(to, o.to)])])].sort(
-          (p, q) => p - q,
-        );
-      for (let j = 0; j < cuts.length - 1; j += 1) {
-        const s0 = cuts[j],
-          s1 = cuts[j + 1];
-        if (s1 - s0 < 1e-4) continue;
-        const middle = (s0 + s1) / 2,
-          op = near.find((o) => o.from < middle && o.to > middle),
-          bottom = z0 || deep,
-          low = op ? Math.max(bottom, op.top - base) : bottom;
-        if (z1 - low < 1e-4) continue;
-        const o = at.length / 3;
-        for (const [s, z] of [
-          [s0, low],
-          [s1, low],
-          [s1, z1],
-          [s0, z1],
-        ]) {
-          at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
-          how.push(s, long, z1, z);
-          who.push(seed(b), face / 10 + (late[b] ? DREAMT : 0) + (modern[b] ? LATER : 0), born, books.paint(mine[b]));
-          mid.push(mm[0] / mm[2], mm[1] / mm[2]);
-          foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
-          normal.push((by - ay) / long, 0, (bx - ax) / long);
-        }
-        index.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      const o = at.length / 3,
+        face = faceOf(b, sold.get(k)?.[n] ?? false);
+      for (const [s, z] of [
+        [from, z0 || deep],
+        [to, z0 || deep],
+        [to, z1],
+        [from, z1],
+      ]) {
+        at.push(ax + ((bx - ax) * s) / long, base, -(ay + ((by - ay) * s) / long));
+        how.push(s, long, z1, z);
+        who.push(seed(b), face / 10 + (late[b] ? DREAMT : 0) + (modern[b] ? LATER : 0), born, books.paint(mine[b]));
+        mid.push(mm[0] / mm[2], mm[1] / mm[2]);
+        foot.push(z0 ? -99 : F[k / 4], packed(F[k / 4 + 1], room, plan));
+        normal.push((by - ay) / long, 0, (bx - ax) / long);
       }
+      index.push(o, o + 1, o + 2, o, o + 2, o + 3);
     }
   }
   if (index.length)
@@ -697,8 +646,7 @@ export const raise = async (
     fine: 0,
     whole: W,
     look,
-    fronts: { group: null, walls: wallsIn(W, F, mine, { seed, skip, openings }) },
-    openings,
+    fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });

@@ -1,5 +1,4 @@
 import type { Pick, PartName, Row, Style } from "./catalog";
-import type { Opening } from "../core/openings.ts";
 
 export interface Wall {
   ax: number;
@@ -14,7 +13,6 @@ export interface Wall {
   at: number;
   covered?: boolean;
   plain?: boolean;
-  openings?: readonly Opening[];
 }
 export interface Placed {
   part: PartName | "Eave" | "Gable";
@@ -89,14 +87,11 @@ const compose = (style: Style, wall: Wall, blocked: (x: number, y: number) => bo
   if (floors.length && floors[0][1] > to) floors[0][1] = to;
   for (let bay = 0; bay < n; bay += 1) {
     const u = (bay + 0.5) * wide,
-      u0 = bay * wide,
-      u1 = u0 + wide,
       x = ax + dx * u,
       y = ay + dy * u;
     if (blocked(x + dy * 1.3, y - dx * 1.3)) continue;
     if (!wall.plain)
       for (const [z0, z1, level] of floors) {
-        if (level === 0 && wall.openings?.some((o) => o.from < u1 && o.to > u0)) continue;
         const row = level === 0 ? style.rows.ground : level === count && count > 1 ? style.rows.top : style.rows.middle,
           narrow = wide < 2.2,
           pick = narrow
