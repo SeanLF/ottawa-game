@@ -1,0 +1,12 @@
+{
+  "least": 4,
+  "post": 0.18,
+  "every": 3,
+  "beam": 0.28,
+  "slab": 0.22,
+  "bar": 0.05,
+  "glass": 0.02,
+  "light": 0.34,
+  "lightDrop": 0.08,
+  "lightTall": 0.06
+}
