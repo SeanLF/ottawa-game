@@ -1,21 +1,22 @@
+import { attribute, texture, uniform } from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { bonesIn } from "../draw/blocks/pose.ts";
+import { features } from "./expression.ts";
+import { crowdPose } from "./person-pose.ts";
+import { personSurface } from "./person-surface.ts";
 import { moves as casting } from "../draw/blocks/moves.ts";
 import { bytesOf, modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, onChip, sunWay, uni } from "../core/core";
+import { me, onChip, uni } from "../core/core";
 import { sheet } from "./closet";
 import { once } from "./once";
-import { BONE, LAID } from "./bones.glsl";
-import { DULL } from "./cabin.glsl";
 import {
-  ABOARD,
   BARE,
   chillOf,
-  clad,
   coated,
   CUTS,
-  FITTED,
   GREY,
   ILL,
   indoors,
@@ -26,24 +27,19 @@ import {
   rimOf,
   rowOf,
   SERGE,
-  sewn,
   swimsuit,
-  tailored,
   type Wear,
   wearOf,
   WORN,
 } from "./clothes";
-import { MOST, packedLook, wrap } from "./gaze";
+import { packedLook, wrap } from "./gaze";
 import { talking, uttered } from "./tongue.ts";
 import type { Rows } from "./motion";
-import { shadow } from "./shadow";
-import { LAMPS, lamps, LIT } from "../placed/lamps";
 import { past } from "../core/past";
 import { sendRows } from "../draw/rows";
 import { fineOf, puts } from "./fine";
-import { moved } from "./fine.glsl";
 import heads from "./heads.json";
-import { faced, type Head, headOf, lends, REACH } from "./heads";
+import { type Head, headOf, lends, REACH } from "./heads";
 import { type Met, type Mood, moodOf } from "./mood";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
@@ -79,9 +75,8 @@ interface Look {
   near: THREE.InstancedMesh;
   fine: THREE.InstancedMesh | null;
   far: THREE.InstancedMesh;
-  shade: THREE.InstancedMesh;
   worn: string | null;
-  cut: { value: number };
+  cut: ReturnType<typeof uniform<"float", number>>;
   head: Head | null;
   skull: THREE.Vector3;
   neck: THREE.Vector3;
@@ -113,86 +108,52 @@ const ADULT = /_Adult_/,
   NEAR = 26,
   ROOM = 40,
   MOVES = "strides-4";
-const skin = `
-attribute vec4 act; attribute vec4 joints; attribute vec4 shares; uniform sampler2D uBones; uniform float uT; uniform vec3 uNeck; uniform float uCut; attribute vec4 wear; float look;
-${BONE}
-float twist(float b) { return b < 5.5 ? 0.0 : b < 6.5 ? 0.3 : b < 7.5 ? 0.6 : b < 8.5 || b > 22.5 ? 1.0 : 0.0; }
-mat4 turned(float b, float row, vec3 at) { mat4 m = boneAt(b, row); float a = look * twist(b); if (a == 0.0) return m; float c = cos(a), s = sin(a); return mat4(c, 0.0, -s, 0.0, 0.0, 1.0, 0.0, 0.0, s, 0.0, c, 0.0, at.x - c * at.x - s * at.z, 0.0, at.z + s * at.x - c * at.z, 1.0) * m; }
-mat4 poseAt(float row) { vec3 at = look == 0.0 ? vec3(0.0) : (boneAt(8.0, row) * vec4(uNeck, 1.0)).xyz; return turned(joints.x, row, at) * shares.x + turned(joints.y, row, at) * shares.y + turned(joints.z, row, at) * shares.z; }
-mat4 posed() { look = (fract(wear.w) - 0.5) * ${(MOST / 0.45).toFixed(4)}; if (abs(look) < 0.01) look = 0.0; float f = uT * act.z + act.w, i = floor(f); return poseAt(act.x + mod(i, act.y)) * (1.0 - f + i) + poseAt(act.x + mod(i + 1.0, act.y)) * (f - i); }`;
-const GAITED = `attribute vec4 prior;
-mat4 gaited(mat4 now) { if (prior.w < 0.004) return now; float i = floor(prior.z), t = prior.z - i; return now * (1.0 - prior.w) + (poseAt(prior.x + mod(i, prior.y)) * (1.0 - t) + poseAt(prior.x + mod(i + 1.0, prior.y)) * t) * prior.w; }`;
-const SKIRT = `float laps = 0.0;
-mat4 limb(float b, float a, float c, float t) { mat4 now = boneAt(b, a) * (1.0 - t) + boneAt(b, c) * t; return prior.w < 0.004 ? now : now * (1.0 - prior.w) + boneAt(b, prior.x + mod(floor(prior.z), prior.y)) * prior.w; }
-mat4 draped(mat4 had) {
-  if (puff < 0.004 || garb < 3.5 || garb > 4.5) return had;
-  float f = uT * act.z + act.w, i = floor(f), a = act.x + mod(i, act.y), c = act.x + mod(i + 1.0, act.y), t = f - i, side = smoothstep(-0.1, 0.1, position.x);
-  mat4 left = limb(20.0, a, c, t), right = limb(17.0, a, c, t), low = limb(21.0, a, c, t) * side + limb(18.0, a, c, t) * (1.0 - side);
-  laps = smoothstep(0.3, 0.7, min(1.0 - left[1].y, 1.0 - right[1].y)) * min(1.0, puff * 2.2);
-  float back = 0.6 * smoothstep(0.2, 0.75, puff) * smoothstep(-0.02, 0.2, -position.z) * (1.0 - laps);
-  return had * (1.0 - laps - back) + (puff > 0.5 ? low : left * side + right * (1.0 - side)) * laps + low * back;
-}`;
-const ROOFED = `if (dot(vAboard, vAboard) > 0.5) {
-  vec3 out1 = inverseTransformDirection(normal, viewMatrix), side1 = cross(vec3(0.0, 1.0, 0.0), vAboard); float open1 = 1.0, glint1 = 0.0;
-  #ifdef FINE
-    open1 = vKind > 1.5 ? mix(0.7, 1.0, smoothstep(0.15, 0.85, vShade)) : mix(1.0, vShade, ${heads.hollows.toFixed(2)});
-    if (vKind > 1.5) { vec3 sky1 = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix); glint1 = 0.25 * smoothstep(0.25, 0.62, sky1.y); }
-  #endif
-  outgoingLight = (diffuseColor.rgb + glint1) * dullAt(vec3(dot(out1, side1), out1.y, dot(out1, vAboard))) * open1;
-}`;
-const dress = <M extends THREE.Material>(
-  material: M,
-  bones: { value: THREE.DataTexture },
-  flat: boolean,
+const dress = (
+  name: string,
+  map: THREE.Texture,
+  table: THREE.DataTexture,
   skull: THREE.Vector3,
   neck: THREE.Vector3,
-  cut: { value: number },
+  cut: ReturnType<typeof uniform<"float", number>>,
   beast = false,
   head: Head | null = null,
   fine = false,
-): M => {
-  if (fine) material.defines = { ...material.defines, FINE: "" };
-  material.customProgramCacheKey = () => `folk${flat}${beast}${head !== null}${fine}${flat ? "" : sewn(cut.value)}`;
-  material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <color_fragment>",
-      "#include <color_fragment>\nploughed = 1.0;",
-    );
-    Object.assign(s.uniforms, {
-      uSeason: uni.uSeason,
-      uNight: uni.uNight,
-      uT: uni.uT,
-      uBones: bones,
-      uSun: { value: sunWay },
-      uSkull: { value: skull },
-      uNeck: { value: neck },
-      uCut: cut,
-      uLamps: lamps,
-    });
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>\n${skin}\n${GAITED}\n${moved("attribute")}\n${FITTED.replace("attribute vec4 wear; ", "")}\n${SKIRT}\nuniform vec3 uSun; flat varying vec3 vAboard;`,
-      )
-      .replace(
-        "#include <beginnormal_vertex>",
-        `mat4 pose = ${beast ? "gaited(posed())" : "draped(gaited(posed()))"}; vec3 atRest = position, lies = normal; goes(atRest, lies); vec3 objectNormal = mat3(pose) * lies;`,
-      )
-      .replace(
-        "#include <begin_vertex>",
-        `vec3 transformed = (pose * vec4(fitted(atRest) * vec3(1.0, 1.0, 1.0 - 0.5 * laps), 1.0)).xyz; if (uCut > 7.5 && uCut < 8.5) vRest = vec2(position.x, puff); vAboard = wears(${ABOARD}.0) ? normalize(instanceMatrix[2].xyz) : vec3(0.0);${flat ? `float floorAt = instanceMatrix[3].y; ${LAID}` : ""}`,
-      );
-    clad(s, flat);
-    if (head) faced(s, head);
-    if (!flat)
-      s.fragmentShader = s.fragmentShader
-        .replace("#include <common>", `#include <common>\n${LAMPS}\n${DULL}\nflat varying vec3 vAboard;`)
-        .replace("#include <opaque_fragment>", `${ROOFED}\n#include <opaque_fragment>`)
-        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${LIT}`);
-    if (flat) s.fragmentShader = s.fragmentShader.replace("1.0 - getShadowMask()", "getShadowMask()");
-    else tailored(s, cut.value, material);
-  };
-  return material;
+  glow = false,
+) => {
+  const act = attribute<"vec4">("act", "vec4"),
+    prior = attribute<"vec4">("prior", "vec4"),
+    wear = attribute<"vec4">("wear", "vec4"),
+    bones = bonesIn(table),
+    neckAt = uniform(neck),
+    detail =
+      fine && head
+        ? features(head.fine, attribute<"vec4">("mood", "vec4"), attribute<"vec4">("mien", "vec4"))
+        : undefined;
+  return personSurface(name, {
+    map: texture(map),
+    wear,
+    skull: uniform(skull),
+    cut,
+    beast,
+    head,
+    detail,
+    glow,
+    cabin: !beast,
+    pose: (p, n, garb, puff) =>
+      crowdPose({
+        bones,
+        beat: act,
+        prior,
+        frame: now.time.mul(act.z).add(act.w),
+        neck: neckAt,
+        wear,
+        p,
+        n,
+        garb,
+        puff,
+        beast,
+      }),
+  });
 };
 export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const out = new THREE.BufferGeometry();
@@ -383,14 +344,11 @@ const bodies = (
     const [close, away] = await Promise.all(["near", "far"].map((level) => shape(all[k], worn, level)));
     if (worn !== clothes(k)) return;
     look.worn = worn;
-    if (look.cut.value !== cutOf(k))
-      for (const m of [look.near, look.glow, look.fine]) if (m) (m.material as THREE.Material).needsUpdate = true;
     look.cut.value = cutOf(k);
     look.head?.fine.uBrow.value.setW(rimOf(own(all[k]), all[k].suit ?? worn));
     for (const [m, g] of [
       [look.near, close],
       [look.far, away],
-      [look.shade, away],
     ] as const)
       share(m.geometry, g);
   };
@@ -422,25 +380,9 @@ const bodies = (
       ]);
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])),
       neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])),
-      cut = { value: cutOf(k) },
+      cut = uniform(cutOf(k)),
       head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
-    const body = dress(
-        new THREE.MeshStandardMaterial({
-          map,
-          alphaTest: 0.45,
-          alphaToCoverage: head !== null,
-          roughness: 0.86,
-          side: THREE.DoubleSide,
-        }),
-        table,
-        false,
-        skull,
-        neck,
-        cut,
-        kind.beast,
-        head,
-      ),
-      dark = dress(shadow(), table, true, skull, neck, cut, kind.beast);
+    const body = dress(kind.id, map, table.value, skull, neck, cut, kind.beast, head);
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g),
         mesh = new THREE.InstancedMesh(own, m, ROOM);
@@ -452,7 +394,7 @@ const bodies = (
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
-      if (m !== dark) casting(mesh);
+      if (!m.transparent) casting(mesh);
       mesh.count = 0;
       scene.add(mesh);
       return mesh;
@@ -460,26 +402,7 @@ const bodies = (
     const shines = () => {
       const glows = many(
         away,
-        dress(
-          new THREE.MeshStandardMaterial({
-            map,
-            alphaTest: 0.45,
-            side: THREE.DoubleSide,
-            emissive: 0xff7a1a,
-            emissiveIntensity: 1.1,
-            transparent: true,
-            opacity: 0.8,
-            depthTest: false,
-            depthWrite: false,
-            fog: false,
-          }),
-          table,
-          false,
-          skull,
-          neck,
-          cut,
-          kind.beast,
-        ),
+        dress(kind.id + " glow", map, table.value, skull, neck, cut, kind.beast, null, false, true),
       );
       glows.renderOrder = 8;
       glows.receiveShadow = false;
@@ -487,10 +410,9 @@ const bodies = (
     };
     const near = many(close, body),
       far = many(away, body),
-      shade = many(away, dark),
       all = whole(scene);
     if (all) await onChip()?.compileAsync(near, ahead, all);
-    looks[k] = { fine: null, near, far, shade, shines, glow: null, worn, cut, head, skull, neck };
+    looks[k] = { fine: null, near, far, shines, glow: null, worn, cut, head, skull, neck };
     await change(k);
   };
   const faces = new Set<number>(),
@@ -501,17 +423,7 @@ const bodies = (
         .then(([f, map, table]) => {
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
-            m = dress(
-              new THREE.MeshStandardMaterial({ map, roughness: 0.86, side: THREE.DoubleSide }),
-              table,
-              false,
-              look.skull,
-              look.neck,
-              look.cut,
-              false,
-              head,
-              true,
-            ),
+            m = dress(all[k].id + " face", map, table.value, look.skull, look.neck, look.cut, false, head, true),
             geometry = share(new THREE.BufferGeometry(), f.geometry),
             mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
           head.fine.uBrow.value.set(
@@ -597,7 +509,7 @@ const bodies = (
     close.length = 0;
     for (const l of looks)
       if (l)
-        for (const m of [l.near, l.far, l.shade, l.glow, l.fine])
+        for (const m of [l.near, l.far, l.glow, l.fine])
           if (m) {
             m.count = 0;
             m.visible = false;
@@ -655,7 +567,7 @@ const bodies = (
     gazing = 0,
     ill = 0,
     swims: Wear | null = null,
-    shaded = true,
+    _shaded = true,
     grey = false,
     turned = 0,
     plain = false,
@@ -708,7 +620,6 @@ const bodies = (
       sendRows(a, fine.count);
       sendRows(b, fine.count);
     }
-    if (shaded && far < 70) add(look.shade, at4, act, coat, accent, leather, extra);
     return mesh.count > before && (all[kind].suit || look.worn) ? CUTS[look.cut.value] : undefined;
   };
   const shine = (
