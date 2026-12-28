@@ -30,6 +30,7 @@ import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
+import { pitched } from "./pitch.ts";
 import { type Finish, FINISHES } from "./part.ts";
 import { carved } from "./carved.ts";
 import { openings, type Wall } from "./openings.ts";
@@ -53,6 +54,8 @@ const CALM = 0.88,
   SOIL = vec3(0.16, 0.135, 0.105),
   room = uniform(1).setGroup(renderGroup);
 const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
+const MORTAR = vec3(0.4, 0.36, 0.31),
+  fired = (c: V3): V3 => mix(calm(c, 0.74), MORTAR, 0.16) as unknown as V3;
 const across = (): V2 => {
   const n = normalWorldGeometry,
     flat = abs(n.y).greaterThan(0.75),
@@ -225,7 +228,12 @@ const DRESSED = vec3(0.5, 0.47, 0.41),
 export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
   const seen = openings(from),
     dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
-    tone = mix(mix(seen.tone, dressed, seen.trim), PANEL, seen.panel) as unknown as V3,
+    slope = pitched(seen.tone as unknown as V3),
+    tone = mix(
+      mix(mix(seen.tone, dressed, seen.trim), PANEL, seen.panel),
+      slope.colour,
+      slope.roof.mul(seen.hole.oneMinus()),
+    ) as unknown as V3,
     masks = new Map<Finish, F>(
       FINISHES.map((finish, k) => [finish, step(seen.finish.sub(k).abs(), 0.5) as unknown as F]),
     ),
@@ -234,7 +242,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       metal: metal(world, tone),
       boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone),
       ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone),
-      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1 }, tone),
+      brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone)),
     };
   const pick = <T extends V3 | F>(get: (m: Stuff) => T | undefined, or: T): T => {
     let out: T | null = null;
@@ -281,7 +289,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   const [brick, ashlar, rubble, render, boards, slate] = [
-    coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1 }),
+    coat(world, { set: "brick", wide: 2.5, from: [0.92, 0.9], bump: 1.1, hue: 0.3 }, fired(own())),
     coat(world, { set: "ashlar", wide: 2.05, from: [2.5, 2.5], bump: 1.2 }),
     coat(world, { set: "rubble", wide: 2.5, from: [1.9, 1.9], bump: 1.2 }),
     coat(world, { set: "render", wide: 2, bump: 0.8, dirt: 1.15 }),
