@@ -1,5 +1,27 @@
-// @ts-nocheck
 import { column, cornices, front, frameOf, pen, sidesOf } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
+
+type Point = number[];
+type Sheet = ReturnType<typeof sheet>;
+type Pen = ReturnType<typeof pen>;
+type Side = ReturnType<typeof sidesOf>[number];
+interface Draw extends Pen {
+  s: Sheet;
+}
+interface FrontPlan {
+  bays: number;
+  end?: number;
+  wide?: number;
+  skip?: (k?: number, r?: number) => boolean;
+}
+interface PorticoSpec {
+  mid: Point;
+  n: Point;
+  wide: number;
+  deep: number;
+  columns: number;
+  gable?: number;
+}
 
 const STONE = [0.47, 0.425, 0.35],
   BASE = [0.4, 0.395, 0.38],
@@ -21,8 +43,8 @@ const STONE = [0.47, 0.425, 0.35],
 const IRON = [0.05, 0.045, 0.04],
   COPPER = [0.2, 0.34, 0.27],
   DARK = [0.075, 0.062, 0.052],
-  ORDER = [STYLE.plinth, STYLE.order];
-const PLAN = [
+  ORDER: [number, number] = [STYLE.plinth, STYLE.order];
+const PLAN: [Point, FrontPlan][] = [
   [[4, -47.5], { bays: 5 }],
   [[4, -29.9], { bays: 3, end: 1.2 }],
   [[-6.7, -29.9], { bays: 5, end: 0.4 }],
@@ -33,14 +55,14 @@ const PLAN = [
       bays: 7,
       end: 0.5,
       wide: 1.5,
-      skip: (k, r) => (r === 0 && k > 0 && k < 6) || (r === 3 && k > 0 && k < 6) || (r === 1 && k === 3),
+      skip: (k = 0, r = 0) => (r === 0 && k > 0 && k < 6) || (r === 3 && k > 0 && k < 6) || (r === 1 && k === 3),
     },
   ],
   [[-3.15, 10.8], { bays: 1, end: 0.6 }],
   [[-6.7, 10.8], { bays: 5, end: 0.4 }],
   [[-6.7, 26.6], { bays: 3, end: 1.2 }],
   [[4.2, 26.6], { bays: 5 }],
-  [[4.2, 45.65], { bays: 13, skip: (k, r) => (r === 0 && k > 4 && k < 8) || (r === 1 && k === 6) }],
+  [[4.2, 45.65], { bays: 13, skip: (k = 0, r = 0) => (r === 0 && k > 4 && k < 8) || (r === 1 && k === 6) }],
   [[-35.7, 45.65], { bays: 5 }],
   [[-35.7, 28.5], { bays: 4 }],
   [[-19.5, 28.5], { bays: 5 }],
@@ -48,7 +70,7 @@ const PLAN = [
   [[-19.5, -9.5], { bays: 5 }],
   [[-19.5, -29.9], { bays: 4 }],
   [[-35.9, -29.9], { bays: 5 }],
-  [[-35.9, -47.5], { bays: 13, skip: (k, r) => (r === 0 && k > 4 && k < 8) || (r === 1 && k === 6) }],
+  [[-35.9, -47.5], { bays: 13, skip: (k = 0, r = 0) => (r === 0 && k > 4 && k < 8) || (r === 1 && k === 6) }],
 ];
 const BEHIND = [
   [-57, -19.5, -9.5, 8.5, 21.4, 5],
@@ -57,19 +79,23 @@ const BEHIND = [
   [-58.3, -19.5, -29.9, -9.5, 4.4, 1],
   [-46.9, -35.9, -46.3, -29.9, 5, 1],
 ];
-const box = (u0, u1, v0, v1) => [
+const box = (u0: number, u1: number, v0: number, v1: number): Point[] => [
   [u0, v0],
   [u1, v0],
   [u1, v1],
   [u0, v1],
 ];
-const portico = (d, { mid, n, wide, deep, columns, gable }, detail) => {
+const portico = (d: Draw, { mid, n, wide, deep, columns, gable }: PorticoSpec, detail: boolean) => {
   const way = [-n[1], n[0]],
-    at = (u, e, z) => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, ...(z === undefined ? [] : [z])],
+    at = (u: number, e: number, z?: number): Point => [
+      mid[0] + way[0] * u + n[0] * e,
+      mid[1] + way[1] * u + n[1] * e,
+      ...(z === undefined ? [] : [z]),
+    ],
     h = wide / 2,
     r = 0.5,
     ring = [at(-h, -0.2), at(-h, deep), at(h, deep), at(h, -0.2)],
-    seen = (k) => sidesOf(ring)[k].n[0] * n[0] + sidesOf(ring)[k].n[1] * n[1] > -0.5;
+    seen = (k = 0): boolean => sidesOf(ring)[k].n[0] * n[0] + sidesOf(ring)[k].n[1] * n[1] > -0.5;
   sidesOf(ring).forEach((w, k) => {
     if (!seen(k)) return;
     d.plate(w, 0, w.long, -4, STYLE.plinth, 0, "masonry:0", BASE);
@@ -86,14 +112,21 @@ const portico = (d, { mid, n, wide, deep, columns, gable }, detail) => {
   cornices(d, ring, { ...STYLE, plinth: STYLE.plinth, top: -50 }, detail, seen);
   for (let k = 0; k < columns; k += 1)
     column(d, at(-h + 0.75 + (k * (wide - 1.5)) / (columns - 1), deep - 0.75), ...ORDER, r, n, STONE, detail);
-  const front1 = { a: at(-h, deep), way, n, long: wide },
+  const front1: Side = { a: at(-h, deep), b: at(h, deep), way, n, long: wide },
     z = STYLE.attic;
   if (!gable) {
-    const rails = [
-      [at(-h, deep - 0.25), way, n, wide],
-      [at(-h, 0), n, [-way[0], -way[1]], deep - 0.25],
-      [at(h, 0), n, way, deep - 0.25],
-    ].map(([a, along, face, long]) => ({ a, way: along, n: face, long }));
+    const railRows: [Point, Point, Point, number][] = [
+        [at(-h, deep - 0.25), way, n, wide],
+        [at(-h, 0), n, [-way[0], -way[1]], deep - 0.25],
+        [at(h, 0), n, way, deep - 0.25],
+      ],
+      rails: Side[] = railRows.map(([a, along, face, long]) => ({
+        a,
+        b: [a[0] + along[0] * long, a[1] + along[1] * long],
+        way: along,
+        n: face,
+        long,
+      }));
     for (const w of rails) {
       d.block(w, 0, w.long, z + 0.88, z + 1.12, -0.2, 0.2, "masonry:3", STONE, { top: true, under: true });
       d.block(w, 0, w.long, z, z + 0.18, -0.2, 0.2, "masonry:3", STONE, { top: true });
@@ -177,7 +210,11 @@ const portico = (d, { mid, n, wide, deep, columns, gable }, detail) => {
     d.face(p, n, "bronze", [0.22, 0.13, 0.065]);
   }
 };
-const stair = (d, { from, to, half, high }, detail) => {
+const stair = (
+  d: Draw,
+  { from, to, half, high }: { from: number; to: number; half: number; high: number },
+  detail: boolean,
+) => {
   const steps = 18,
     deep = (to - from) / steps,
     mid = -1.55;
@@ -222,14 +259,14 @@ const stair = (d, { from, to, half, high }, detail) => {
     );
   for (const e of [-1, 1]) {
     const v = mid + e * (half + 0.8),
-      w = { a: [to + 0.6, v - 0.8], way: [0, 1], n: [1, 0], long: 1.6 };
+      w: Side = { a: [to + 0.6, v - 0.8], b: [to + 0.6, v + 0.8], way: [0, 1], n: [1, 0], long: 1.6 };
     d.block(w, 0, 1.6, -1, 2.35, from - to - 0.6, 0, "masonry:0", BASE, { top: true });
     d.block(w, -0.1, 1.7, 2.35, 2.6, from - to - 0.6, 0.1, "masonry:0", BASE, { top: true });
   }
   if (detail)
     for (const e of [-1, 1]) {
       const v = mid + e * 1.1,
-        p = (u, z) => d.place([u, v, z]);
+        p = (u: number, z: number): Point => d.place([u, v, z]);
       d.s.bar(p(from, high + 0.95), p(to, 0.95), 0.07, "bronze", [0, 0, 1], 0.07, IRON);
       for (let k = 0; k <= 4; k += 1) {
         const t = k / 4,
@@ -239,15 +276,20 @@ const stair = (d, { from, to, half, high }, detail) => {
       }
     }
 };
-const flights = (d, { mid, n, from, to }, detail) => {
+const flights = (
+  d: Draw,
+  { mid, n, from, to }: { mid: Point; n: Point; from: number; to: number },
+  detail: boolean,
+) => {
   const way = [-n[1], n[0]],
-    at = (u, e, z) => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, z],
+    at = (u: number, e: number, z = 0): Point => [mid[0] + way[0] * u + n[0] * e, mid[1] + way[1] * u + n[1] * e, z],
     high = STYLE.plinth,
     land = 1.9,
     foot = 6.5,
     steps = 18,
     deep = (foot - land) / steps,
-    w = { a: at(0, 0).slice(0, 2), way, n, long: 1 },
+    origin = at(0, 0).slice(0, 2),
+    w: Side = { a: origin, b: [origin[0] + way[0], origin[1] + way[1]], way, n, long: 1 },
     wall = to - 0.5;
   d.face(
     [at(-land, from, high), at(land, from, high), at(land, wall, high), at(-land, wall, high)],
@@ -357,11 +399,11 @@ const flights = (d, { mid, n, from, to }, detail) => {
     d.face(arc, n, "flat", IRON);
   }
 };
-export const tabaret = (s, x, y, detail) => {
-  const d = { ...pen(s, frameOf(30, [828.64, 432.86])), s },
+export const tabaret = (s: Sheet, x: number, y: number, detail: boolean) => {
+  const d: Draw = { ...pen(s, frameOf(30, [828.64, 432.86])), s },
     ring = PLAN.map(([p]) => p),
     sides = sidesOf(ring),
-    street = (k) => k < 11 || k > 15;
+    street = (k = 0): boolean => k < 11 || k > 15;
   PLAN.forEach(([, how], k) => front(d, sides[k], how, STYLE, detail));
   cornices(d, ring, STYLE, detail, street);
   d.lid(ring, STYLE.top - 0.35, "flat");
@@ -370,7 +412,7 @@ export const tabaret = (s, x, y, detail) => {
     ridge = -11.4,
     up = 2.2,
     tin = [0.16, 0.16, 0.155];
-  for (const [p, n] of [
+  const roofs: [Point[], Point][] = [
     [
       [
         [u1, v0, over],
@@ -405,7 +447,8 @@ export const tabaret = (s, x, y, detail) => {
       ],
       [0, up, 7],
     ],
-  ])
+  ];
+  for (const [p, n] of roofs)
     d.face(
       p,
       n,
@@ -443,7 +486,7 @@ export const tabaret = (s, x, y, detail) => {
   if (detail)
     for (let k = 0; k < 16; k += 1) {
       const t = (k / 16) * Math.PI * 2,
-        p = (a) =>
+        p = (a: number): Point =>
           d.place([
             dome[0] + Math.cos(t) * 5.26 * Math.cos(a),
             dome[1] + Math.sin(t) * 5.26 * Math.cos(a),
@@ -498,7 +541,7 @@ export const tabaret = (s, x, y, detail) => {
     { a: south.mid, n: south.n, z: STYLE.plinth },
     { a: north.mid, n: north.n, z: STYLE.plinth },
   ]) {
-    const side = { a, n, way: [-n[1], n[0]], long: 1 };
+    const side: Side = { a, b: [a[0] - n[1], a[1] + n[0]], n, way: [-n[1], n[0]], long: 1 };
     d.plate(side, -w / 2 - 0.3, w / 2 + 0.3, z, z + h + 0.95, 0.05, "masonry:3", STONE);
     d.plate(side, -w / 2, w / 2, z, z + h * 0.72, 0.1, "bronze", [0.1, 0.05, 0.03]);
     d.plate(side, -w / 2, w / 2, z + h * 0.75, z + h + 0.55, 0.1, "pane:1", STYLE.sash, true);
