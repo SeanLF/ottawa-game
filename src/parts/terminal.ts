@@ -1,19 +1,26 @@
-// @ts-nocheck
 import place from "./airport.json" with { type: "json" };
+import type { Point } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { jetbridge } from "./jetbridge.ts";
-import { unit } from "./sheet.ts";
+import { type sheet, unit } from "./sheet.ts";
 import { word } from "./word.ts";
 
 const [ax, ay] = place.axis,
   [mx, my] = place.middle,
   none = [0, 0, 1e6, 0],
-  at = (u, v, z) => [mx + ax * u - ay * v, my + ay * u + ax * v, z];
+  at = (u: number, v: number, z: number): Point => [mx + ax * u - ay * v, my + ay * u + ax * v, z];
+interface Body {
+  u: number[];
+  section: Point[];
+  base: number[];
+  over: number[];
+  open?: number[];
+}
 const METAL = [0.43, 0.45, 0.46],
   PALE = [0.47, 0.44, 0.385],
   EDGE = [0.6, 0.61, 0.6],
   INK = [0.03, 0.035, 0.04],
-  BODIES = [
+  BODIES: Body[] = [
     {
       u: [-118, 57.7],
       section: [
@@ -124,12 +131,12 @@ export const TERMINAL_PLAN = BODIES.map(({ u: [a, b], section }) =>
   [
     [a, section[0][0]],
     [b, section[0][0]],
-    [b, section.at(-1)[0]],
-    [a, section.at(-1)[0]],
+    [b, section[section.length - 1][0]],
+    [a, section[section.length - 1][0]],
   ].map(([u, v]) => at(u, v, 0).slice(0, 2)),
 );
-export const terminal = (s, fine) => {
-  const quad = (p, up, walls, look, tone, round) => {
+export const terminal = (s: ReturnType<typeof sheet>, fine: boolean) => {
+  const quad = (p: Point[], up: Point, walls: Point[], look: string | number, tone?: Point, round?: Point[]) => {
     const [a, b, c] = p,
       u = b.map((v, k) => v - a[k]),
       w = c.map((v, k) => v - a[k]),
@@ -145,7 +152,7 @@ export const terminal = (s, fine) => {
       fits ? round : round && [...round].reverse(),
     );
   };
-  const side = (u0, u1, v, low, high, base, out) => {
+  const side = (u0: number, u1: number, v: number, low: number, high: number, base: number, out: number) => {
     const long = u1 - u0,
       up = at(0, out, 0).map((q, k) => q - at(0, 0, 0)[k]),
       foot = Math.max(low, base);
@@ -164,7 +171,7 @@ export const terminal = (s, fine) => {
       );
     const open = place.doors.filter((d) => d.side === v && d.at > u0 && d.at < u1).sort((a, b) => a.at - b.at),
       walls = [u0, ...open.flatMap((d) => [d.at - d.half, d.at + d.half]), u1],
-      pane = (a, b, z0, z1) =>
+      pane = (a: number, b: number, z0: number, z1: number) =>
         quad(
           [at(a, v, z0), at(b, v, z0), at(b, v, z1), at(a, v, z1)],
           up,
@@ -241,15 +248,15 @@ export const terminal = (s, fine) => {
           n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l];
         return n[1] < 0 ? n.map((v) => -v) : n;
       }),
-      up3 = ([v, z]) => [-ay * v, ax * v, z],
-      roof = section.map(([v, z]) => [v, z]);
-    const [f, l] = [section[0], section.at(-1)];
+      up3 = ([v, z]: Point): Point => [-ay * v, ax * v, z],
+      roof: Point[] = section.map(([v, z]) => [v, z]);
+    const [f, l] = [section[0], section[section.length - 1]];
     if (over[0]) roof.unshift([f[0] + over[0], f[1] + (over[0] * (f[1] - section[1][1])) / (f[0] - section[1][0])]);
     if (over[1]) {
-      const q = section.at(-2);
+      const q = section[section.length - 2];
       roof.push([l[0] - over[1], l[1] - (over[1] * (q[1] - l[1])) / (q[0] - l[0])]);
     }
-    const steep = (v) => {
+    const steep = (v: number): Point => {
       const k = section.findIndex((p) => p[0] <= v);
       return norm[k < 0 ? norm.length - 1 : k];
     };
@@ -276,7 +283,7 @@ export const terminal = (s, fine) => {
         n,
       );
     }
-    for (const [v, z] of [roof[0], roof.at(-1)])
+    for (const [v, z] of [roof[0], roof[roof.length - 1]])
       s.bar(at(u0 - 0.5, v, z + 0.08), at(u1 + 0.5, v, z + 0.08), 0.22, "steel", [0, 0, 1], 0.5, EDGE);
     if (over[1] && fine)
       quad(
@@ -365,7 +372,7 @@ export const TERMINAL_WALLS = (() => {
     [u0, u1] = [-66, 34],
     back = place.doors.filter((d) => d.side === v).sort((a, b) => a.at - b.at),
     ends = [u0, ...back.flatMap((d) => [d.at - d.half, d.at + d.half]), u1],
-    strips = [];
+    strips: Point[][] = [];
   for (let k = 0; k < ends.length; k += 2)
     strips.push(
       [
