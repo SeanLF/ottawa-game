@@ -1,7 +1,11 @@
-// @ts-nocheck
-import { grown } from "./classic.ts";
+import { grown, type Point } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 import { against, draped, facing, level, pieces, range, rounded, upright } from "./shell.ts";
 
+interface Run {
+  what: string;
+  line: Point[];
+}
 export const FLOOR = 63,
   SOFFIT = 6.2,
   TOP = 20.2;
@@ -16,17 +20,23 @@ const STONE = [0.5, 0.46, 0.385],
   EDGE = [0.56, 0.36, 0.2],
   PILLAR = [0.6, 0.58, 0.53],
   CELL = [0.014, 0.022, 0.045];
-const fix = (p) => p.map((v) => +v.toFixed(2));
-export const along = (s, w) => [O[0] + D[0] * (s - AT) + N[0] * w, O[1] + D[1] * (s - AT) + N[1] * w];
-const back = ([x, y]) => [(x - O[0]) * D[0] + (y - O[1]) * D[1] + AT, (x - O[0]) * N[0] + (y - O[1]) * N[1]];
-const SOUTH = [
+const fix = (p: Point): Point => p.map((v) => +v.toFixed(2));
+export const along = (s: number, w: number): Point => [
+  O[0] + D[0] * (s - AT) + N[0] * w,
+  O[1] + D[1] * (s - AT) + N[1] * w,
+];
+const back = ([x, y]: Point): Point => [
+  (x - O[0]) * D[0] + (y - O[1]) * D[1] + AT,
+  (x - O[0]) * N[0] + (y - O[1]) * N[1],
+];
+const SOUTH: Point[] = [
     [-1080.3, -596.9],
     [-1044.3, -616.1],
     [-1028.2, -598.9],
     [-1026, -593.5],
     [-1068.2, -568.9],
   ],
-  NORTH = [
+  NORTH: Point[] = [
     [-1022, -586.5],
     [-1008.2, -566.5],
     [-1002.8, -549.5],
@@ -41,7 +51,7 @@ const SOUTH = [
 const WHOLE = [...SOUTH.slice(0, 3), ...NORTH.slice(0, 9)],
   HALVES = [rounded(SOUTH, [3, 3, 9, 7, 4]), rounded(NORTH, [7, 9, 9, 6, 3.5, 3.5, 8, 6, 6, 4])],
   GROUND = rounded(grown(WHOLE, -3.4), 4);
-const RIDGES = [
+const RIDGES: [number, number][] = [
   [-4, 28.6],
   [6, 28.2],
   [38, 24.4],
@@ -50,26 +60,32 @@ const RIDGES = [
   [98, 26.2],
   [118, 24.2],
 ];
-export const roofAt = (s, w) => {
+export const roofAt = (s: number, w: number): number => {
   const t = s + 0.16 * (w + 24),
     k = Math.max(
       1,
-      Math.min(RIDGES.length - 1, RIDGES.findIndex(([at]) => at >= t) + (t > RIDGES.at(-1)[0] ? RIDGES.length : 0)),
+      Math.min(
+        RIDGES.length - 1,
+        RIDGES.findIndex(([at]) => at >= t) + (t > RIDGES[RIDGES.length - 1][0] ? RIDGES.length : 0),
+      ),
     ),
     [a, b] = [RIDGES[k - 1], RIDGES[k]],
     q = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
   return a[1] + (b[1] - a[1]) * (0.6 * q + 0.4 * (0.5 - 0.5 * Math.cos(Math.PI * q)));
 };
-const roof = (x, y) => FLOOR + roofAt(...back([x, y]));
+const roof = (x: number, y: number): number => {
+  const [s, w] = back([x, y]);
+  return FLOOR + roofAt(s, w);
+};
 const EAVES = rounded(grown(WHOLE, 2.6), 4).map(back);
-const span = (s) => {
+const span = (s: number): [number, number] => {
   const w = EAVES.flatMap((a, k) => {
     const b = EAVES[(k + 1) % EAVES.length];
     return (a[0] - s) * (b[0] - s) <= 0 && a[0] !== b[0] ? [a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0])] : [];
   });
   return [Math.min(...w), Math.max(...w)];
 };
-const made = (x, y) => {
+const made = (x: number, y: number): "glass" | "stone" | "wood" => {
   const [s, w] = back([x, y]),
     t = w > -24 ? s : s + 7;
   return t < 14 || (t > 27 && t < 47) || (t > 66 && t < 77) || t > 103
@@ -103,12 +119,20 @@ export const ADISOKE_CLEARS = [8, 28, 48, 68, 88, 108].flatMap((s) =>
   [-10, -28, -46].map((w) => [...fix(along(s, w)), 15]),
 );
 
-export const adisoke = (s, _x, _y, fine) => {
+export const adisoke = (s: ReturnType<typeof sheet>, _x: number, _y: number, fine: boolean) => {
   const n = fine ? 5 : 2,
-    thin = (ring) => (fine ? ring : ring.filter((_, k) => k % 3 !== 1)),
+    thin = (ring: Point[]): Point[] => (fine ? ring : ring.filter((_, k) => k % 3 !== 1)),
     whole = thin(rounded(WHOLE, [3, 3, 6, 9, 9, 9, 6, 3.5, 3.5, 8, 6, 6], n)),
-    z = (h) => FLOOR + h;
-  const shelf = (ring, a, b, h, look, tone, under) => {
+    z = (h: number): number => FLOOR + h;
+  const shelf = (
+    ring: Point[],
+    a: number,
+    b: number,
+    h: number,
+    look: string | number,
+    tone: number[] | undefined,
+    under: boolean,
+  ) => {
     const [p, q] = [grown(ring, a), grown(ring, b)];
     for (const k of range(ring.length)) {
       const j = (k + 1) % ring.length;
@@ -123,7 +147,7 @@ export const adisoke = (s, _x, _y, fine) => {
   };
   const low = against(GROUND),
     line = pieces([...low, low[0]], fine ? 1.5 : 5),
-    runs = line.slice(1).reduce((out, b, k) => {
+    runs = line.slice(1).reduce<Run[]>((out, b, k) => {
       const a = line[k],
         what = made((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
         last = out.at(-1);
@@ -142,10 +166,11 @@ export const adisoke = (s, _x, _y, fine) => {
   level(s, lip, z(SOFFIT), "boards", WOOD, { under: true });
   for (const k of range(whole.length)) {
     const j = (k + 1) % whole.length;
-    for (const [p, a, q, b] of [
+    const skirts: [Point[], number, Point[], number][] = [
       [lip, SOFFIT, eave, SOFFIT + 0.35],
       [eave, SOFFIT + 0.35, eave, SOFFIT + 0.75],
-    ]) {
+    ];
+    for (const [p, a, q, b] of skirts) {
       const m = [eave[j][1] - eave[k][1], eave[k][0] - eave[j][0], a === SOFFIT ? -4 : 0];
       facing(
         s,
@@ -195,11 +220,12 @@ export const adisoke = (s, _x, _y, fine) => {
     }
     level(s, half, z(TOP), "terrace", undefined);
   }
-  const cut = (w) => [along(33.5, w), along(45.5, w)];
-  for (const [l, toward] of [
+  const cut = (w: number): Point[] => [along(33.5, w), along(45.5, w)];
+  const openings: [Point[], boolean][] = [
     [cut(-5.6), false],
     [cut(-43.5), true],
-  ]) {
+  ];
+  for (const [l, toward] of openings) {
     upright(s, l, z(SOFFIT + 0.7), z(TOP), "curtain:7", undefined, { sheet: TOP - SOFFIT, back: toward });
     for (const h of [10.4, 14.8]) s.bar([...l[0], z(h)], [...l[1], z(h)], 1.6, "boards", [0, 0, 1], 0.7, WOOD);
   }
@@ -216,21 +242,21 @@ export const adisoke = (s, _x, _y, fine) => {
           [b, a],
         ]) {
           const m = [0, 1].map((i) => p[i] + (q[i] - p[i]) * 0.5);
-          s.bar([...m, z(TOP + 0.4)], [...p, roof(...p) - 0.8], 0.2, "boards", [0, 0, 1], 0.2, EDGE);
+          s.bar([...m, z(TOP + 0.4)], [...p, roof(p[0], p[1]) - 0.8], 0.2, "boards", [0, 0, 1], 0.2, EDGE);
         }
     }
   }
   const [from, to] = [Math.min(...EAVES.map((p) => p[0])) + 0.02, Math.max(...EAVES.map((p) => p[0])) - 0.02],
     many = fine ? 52 : 18,
-    net = (h, cols) =>
+    net = (h: number, cols: (a: number, b: number) => number[]): Point[][] =>
       range(many + 1).map((r) => {
         const at = from + ((to - from) * r) / many,
           [a, b] = span(at);
         return cols(a, b).map((w) => [...along(at, w), z(roofAt(at, w)) + h]);
       });
-  const rim = (a, b) => Math.min(1.7, (b - a) / 3),
-    sides = [(a, b) => [a, a + rim(a, b)], (a, b) => [b - rim(a, b), b]],
-    mid = (a, b) => range(6).map((k) => a + rim(a, b) + ((b - a - 2 * rim(a, b)) * k) / 5);
+  const rim = (a: number, b: number) => Math.min(1.7, (b - a) / 3),
+    sides = [(a: number, b: number) => [a, a + rim(a, b)], (a: number, b: number) => [b - rim(a, b), b]],
+    mid = (a: number, b: number) => range(6).map((k) => a + rim(a, b) + ((b - a - 2 * rim(a, b)) * k) / 5);
   for (const side of sides) draped(s, net(0, side), "boards", EDGE);
   draped(s, net(0, mid), "grass", undefined);
   draped(
@@ -240,7 +266,7 @@ export const adisoke = (s, _x, _y, fine) => {
     WOOD,
   );
   const [over, below] = [net(0, (a, b) => [a, b]), net(-0.95, (a, b) => [a, b])],
-    fascia = (p, q, m) =>
+    fascia = (p: [number, number], q: [number, number], m: Point) =>
       facing(s, [below[p[0]][p[1]], below[q[0]][q[1]], over[q[0]][q[1]], over[p[0]][p[1]]], m, "boards", EDGE);
   for (const r of range(many)) {
     fascia([r, 1], [r + 1, 1], [...N, 0]);
