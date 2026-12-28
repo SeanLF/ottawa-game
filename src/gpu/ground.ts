@@ -3,6 +3,7 @@ import type { Node } from "three/webgpu";
 import {
   float,
   max,
+  min,
   mix,
   normalMap,
   normalWorldGeometry,
@@ -19,6 +20,7 @@ import { ROUNDED } from "../paving/lay.ts";
 import { cleared } from "../winter/cleared.ts";
 import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
+import * as shapes from "./shapes";
 import { trodden } from "./skins.ts";
 import { lying, type World } from "./weather.ts";
 
@@ -44,6 +46,26 @@ const LAWN = 0.62,
   ].map(([x, y]) => vec2(x, y).mul(ROUNDED / CELL));
 const rounded = (seen: Seen, at: V2): V4 =>
   AROUND.reduce<V4>((sum, step) => sum.add(look(seen, at.add(step)).mul(0.25)) as unknown as V4, vec4(0));
+const SLAB = 1.5,
+  JOINT = 0.006,
+  TURN = -0.532,
+  CONCRETE = vec3(0.29, 0.283, 0.268);
+const poured = (grain: Scan, { noise }: World, xz: V2): V3 => {
+  const [c, s] = [Math.cos(TURN), Math.sin(TURN)],
+    at = vec2(xz.x.mul(c).sub(xz.y.mul(s)), xz.x.mul(s).add(xz.y.mul(c))).div(SLAB),
+    cell = at.fract().sub(0.5).abs().oneMinus().sub(0.5),
+    soft = at.fwidth().length().add(0.002),
+    line = smoothstep(JOINT, soft.add(JOINT), min(cell.x, cell.y))
+      .oneMinus()
+      .mul(smoothstep(0.4, 0.08, soft)),
+    speck = evenly(texture(grain.c, xz.div(1.1)).rgb).div(evenly(vec3(...(grain.mean as [number, number, number])))),
+    each = shapes.chance(at.floor()).mul(0.14).add(0.93),
+    stain = spots(noise, 5, xz).r.sub(0.5).mul(0.35).add(1);
+  return CONCRETE.mul(mix(1, speck, 0.3))
+    .mul(each)
+    .mul(stain)
+    .mul(line.mul(0.5).oneMinus()) as unknown as V3;
+};
 export interface Plot {
   air: Seen;
   drive: Seen;
@@ -53,7 +75,7 @@ export interface Plot {
   at?: V2;
 }
 export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv() }: Plot): Stuff => {
-  const [tar, slab] = [scan("asphalt"), scan("flags")],
+  const tar = scan("asphalt"),
     m = new Stuff(),
     xz = positionWorld.xz,
     seen = look(air, at).rgb,
@@ -76,9 +98,7 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       .rgb.div(mean(tar))
       .mul(vec3(0.088, 0.086, 0.08))
       .mul(light.mul(1.6).add(0.75)),
-    slabs = texture(slab.c, xz.div(2.4))
-      .rgb.div(mean(slab))
-      .mul(vec3(0.3, 0.285, 0.26)),
+    slabs = poured(tar, world, xz),
     lawnSeen = picture("lawn-c", true),
     blades = evenly(texture(lawnSeen, xz.div(1.7)).rgb).div(LAWN),
     tufts = evenly(texture(lawnSeen, vec2(xz.y, xz.x.negate()).div(7.3)).rgb).div(LAWN),

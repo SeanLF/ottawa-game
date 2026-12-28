@@ -1352,7 +1352,6 @@ const paint = (now: number, longer = 1): void => {
   if (!me.indoors && spring?.at !== null) extras.neon?.now?.reflect(camera);
   const town = {
     city: { kind: "city" as const, scene, camera },
-    warm: gpu.warm,
     draw: (views: Parameters<typeof seen.draw>[0]) => seen.draw(views, longer),
   };
   if (indoor) indoor.draw(town);

@@ -31,6 +31,7 @@ import { Glazing, Stuff } from "./light.ts";
 import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { type Finish, FINISHES } from "./part.ts";
+import { carved } from "./carved.ts";
 import { openings, type Wall } from "./openings.ts";
 
 type V2 = Node<"vec2">;
@@ -266,7 +267,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
   )
     .mul(clear)
     .mul(seen.blind.mul(0.8).oneMinus());
-  return part;
+  return carved(part);
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   const [brick, ashlar, rubble, render, boards, slate] = [

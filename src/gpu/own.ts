@@ -1,6 +1,7 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { texture, uniform } from "three/tsl";
+import { stand } from "./blank.ts";
 import { pairOf } from "./kinds.ts";
 
 type Told = Record<string, { value: unknown } | undefined>;
@@ -18,22 +19,11 @@ export interface Own {
   color: THREE.Color;
   light: THREE.Vector3;
 }
-const dot = (value: number, type: THREE.TextureDataType = THREE.UnsignedByteType): THREE.DataTexture =>
-  Object.assign(
-    new THREE.DataTexture(
-      type === THREE.FloatType ? new Float32Array(4).fill(value) : new Uint8Array(4).fill(value),
-      1,
-      1,
-      THREE.RGBAFormat,
-      type,
-    ),
-    { needsUpdate: true },
-  );
-const DARK = dot(0),
-  WHITE = dot(255);
+const DARK = stand(0),
+  WHITE = stand(255);
 const blanks = new Map<string, THREE.DataTexture>(),
-  blank = (name: string, type?: THREE.TextureDataType): THREE.DataTexture => {
-    const made = blanks.get(name) ?? dot(0, type);
+  blank = (name: string): THREE.DataTexture => {
+    const made = blanks.get(name) ?? stand(0);
     blanks.set(name, made);
     return made;
   };
