@@ -88,6 +88,7 @@ const spread = ({ parts }: Pick<Work, "parts">) =>
 export const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: string[] }[] => {
   const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({
       name: MADE_UP,
+      sort: parts.some(([name]) => name in huts) ? "Shop stalls" : "Museum and memorial",
       city: w.city,
       see,
       near,

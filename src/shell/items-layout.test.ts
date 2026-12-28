@@ -3,10 +3,17 @@ import { test } from "node:test";
 import { type Exhibit, layout } from "./items-layout.ts";
 import data from "./items.json" with { type: "json" };
 
+const GROUP: Record<string, string> = {
+  art: "Museum and memorial",
+  planter: "Plants and pots",
+  bench: "Seating",
+  "future-kind": "Seating",
+};
 const item = (kind: string, radius: number, source: Exhibit["source"] = "furniture", id = kind): Exhibit => ({
   id,
   name: kind,
   kind,
+  group: GROUP[kind],
   source,
   radius,
   height: radius * 2,
@@ -26,7 +33,7 @@ test("each catalog entry gets one place, including duplicate kind names and new 
     places = rows.flatMap((row) => row.places);
   assert.deepEqual(
     rows.map((row) => row.name),
-    ["Street furniture", "Shrubs and planters", "Art", "Sites and other furniture"],
+    ["Seating", "Plants and pots", "Museum and memorial"],
   );
   assert.deepEqual(places.map(({ id }) => id).sort(), items.map(({ id }) => id).sort());
   assert.deepEqual(layout(items, origin), rows);

@@ -154,10 +154,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
       from = light ? flat[shape] : shape === POOL ? flat[POOL] : shapes.get(shape)?.near,
       inkTone = tone.slice();
     if (!from) return null;
-    if (word) {
-      names.next();
-      inkTone[3] = names.slot(word);
-    }
+    if (word) inkTone[3] = names.slot(word, true);
     const g = new THREE.BufferGeometry(),
       materialOf =
         shape === POOL

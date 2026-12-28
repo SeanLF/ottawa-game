@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { sortName } from "../design/item-kind.ts";
 import type { Blueprint } from "./blueprint.ts";
 import { CHAPTER } from "./chapter.ts";
 import kinds from "./fittings.json" with { type: "json" };
@@ -33,14 +35,16 @@ export type Stuff =
   | "frost";
 export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
-interface Kind {
-  size: number[];
-  keeps: string;
-  seats: number[][];
-  every?: number;
-  deep?: boolean;
-}
-const KINDS: Record<string, Kind> = kinds;
+const kind = z.strictObject({
+  size: z.array(z.number()),
+  keeps: z.string(),
+  seats: z.array(z.array(z.number())),
+  every: z.number().optional(),
+  deep: z.boolean().optional(),
+  sort: sortName,
+});
+type Kind = z.infer<typeof kind>;
+const KINDS: Record<string, Kind> = z.record(z.string(), kind).parse(kinds);
 export interface Laid {
   kind: string;
   level: number;

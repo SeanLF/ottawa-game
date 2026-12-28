@@ -24,6 +24,11 @@ const HIDE = spacing.hide,
   MOST_DOWNLOADS = 4,
   BUDGET = 4;
 
+export const facing = <T extends THREE.Object3D>(object: T, front?: number): T => {
+  object.rotation.y += front ?? 0;
+  return object;
+};
+
 export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: number, floor = field.height): T => {
   object.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(object),
@@ -60,7 +65,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       .then(
         (object) => {
           loading.delete(place.id);
-          if (place.source === "furniture") object.rotation.y -= Math.PI / 2;
+          facing(object, source.front);
           if (object.userData.stand) object.userData.stand(place.x, place.y, field.height);
           else grounded(object, place.x, -place.y);
           scene.add(object);

@@ -3,9 +3,12 @@ import type { Exhibit } from "./items-layout.ts";
 
 export interface Source {
   name: string;
+  front?: number;
   list(): Promise<Exhibit[]>;
   make(id: string): Promise<THREE.Object3D>;
 }
+
+export const FRONT_EAST = -Math.PI / 2;
 
 export interface Gathered {
   exhibits: Exhibit[];
