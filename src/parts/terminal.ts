@@ -1,6 +1,7 @@
 // @ts-nocheck
 import place from "./airport.json" with { type: "json" };
 import { letters } from "./extras.ts";
+import { jetbridge } from "./jetbridge.ts";
 import { unit } from "./sheet.ts";
 import { word } from "./word.ts";
 
@@ -357,37 +358,7 @@ export const terminal = (s, fine) => {
     [40, 21.6],
   ])
     if (fine) s.bar(at(x - 7, 18, y), at(x + 7, 18, y), 5, "plaster", [0, 0, 1], 1.6, METAL);
-  for (const [x0, y0, x1, y1, top] of place.bridges) {
-    const d = unit([x1 - x0, y1 - y0, 0]),
-      a = [x0, y0, top - 1.4],
-      long = Math.hypot(x1 - x0, y1 - y0),
-      b = [x1, y1, top - 2.3],
-      p = (t, z) => [x0 + d[0] * t, y0 + d[1] * t, z];
-    s.bar(a, b, 3.1, "plaster", [0, 0, 1], 2.8, PALE);
-    if (!fine) continue;
-    for (const e of [-1.56, 1.56])
-      s.bar(
-        [a[0] - d[1] * e, a[1] + d[0] * e, a[2] + 0.35],
-        [b[0] - d[1] * e, b[1] + d[0] * e, b[2] + 0.35],
-        0.05,
-        "curtain:7",
-        [0, 0, 1],
-        0.9,
-      );
-    s.bar(p(long - 0.2, top - 3.9), p(long + 2.8, top - 3.9), 4.2, "plaster", [0, 0, 1], 3.6, EDGE);
-    for (const t of [long * 0.12, long * 0.72]) {
-      s.bar(p(t, -0.5), p(t, top - 2.8 - (0.9 * t) / long), 0.5, "steel", d, 0.5, METAL);
-      s.bar(
-        p(t, top - 3.1 - (0.9 * t) / long).map((v, k) => v - (k < 2 ? [-d[1], d[0]][k] * 1.9 : 0)),
-        p(t, top - 3.1 - (0.9 * t) / long).map((v, k) => v + (k < 2 ? [-d[1], d[0]][k] * 1.9 : 0)),
-        0.4,
-        "steel",
-        [0, 0, 1],
-        0.5,
-        METAL,
-      );
-    }
-  }
+  place.bridges.forEach((row, k) => jetbridge(s, row, k + 1, fine));
 };
 export const TERMINAL_WALLS = (() => {
   const v = -34.4,
