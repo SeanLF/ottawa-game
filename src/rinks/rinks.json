@@ -19,7 +19,6 @@
   "gates": { "Marion Dewar Plaza": [518, 75.5] },
   "heap": { "from": 0.25, "wide": 1.7, "high": [0.28, 0.75] },
   "hut": { "court": [11, 3.8, 2.7], "other": [5.4, 2.8, 2.3], "back": 3.4 },
-  "lamp": 4.6,
   "skate": { "pace": [1.6, 4.2], "size": [0.94, 1.05], "inner": 0.34, "room": 1.5, "young": 0.35, "calm": 0.45 },
   "game": { "speed": 5.2, "push": 5, "apart": 1.5, "shot": [6, 10], "slow": 0.45, "young": 0.6, "goal": [1.83, 1.22, 0.9], "behind": 3.2 },
   "hours": [7, 22.5]

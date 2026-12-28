@@ -480,12 +480,10 @@ const floor = {
   shut: shutAt,
   height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)),
 };
-const stuff = late(
-  "stuff",
-  Promise.all([marked, laid.catch(() => null)]).then(([marks]) =>
+const furnishing = Promise.all([marked, laid.catch(() => null)]).then(([marks]) =>
     furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds),
   ),
-);
+  stuff = late("stuff", furnishing);
 late("day", days());
 const animals = demand("wild", () =>
   import("./wild").then(({ wild }) =>
@@ -640,7 +638,7 @@ const feasts = late(
 frozen.canal = land.wet;
 const rink = late(
   "rinks",
-  started().then(() => rinks(life, land.height)),
+  started().then(async () => rinks(life, land.height, (await furnishing.catch(() => null))?.lay)),
 );
 const sport = late(
   "courts",

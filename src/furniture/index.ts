@@ -30,6 +30,11 @@ interface Block {
 }
 export type Lent = [name: string, x: number, y: number, face: number, seed: number];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
+export type LayPlace = readonly [x: number, y: number, face: number, high?: number];
+export interface Laid {
+  posts: Post[];
+  clear: () => void;
+}
 const BARE: readonly {
   x: number;
   y: number;
@@ -110,10 +115,15 @@ export const furniture = async (
   let front = FRONTS[cityOf(world.get().style).street];
   const lights = () => Map.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y])));
   let signals = lights();
-  const partsOf = (key: string): Part[] => [
-    ...at(key).parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
-    ...(signals.get(key) ?? []),
-  ];
+  const groupedOf = (parts: readonly Part[]): Group[] =>
+      grouped(
+        parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
+        (x, y) => height(x, y) ?? 0,
+      ),
+    partsOf = (key: string): Part[] => [
+      ...at(key).parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
+      ...(signals.get(key) ?? []),
+    ];
   for (const key of signals.keys()) {
     at(key);
     if (performance.now() - since > BITE) {
@@ -169,7 +179,7 @@ export const furniture = async (
     }
     forgets(key);
     guests.set(key, {
-      groups: grouped(parts, (x, y) => height(x, y) ?? 0),
+      groups: groupedOf(parts),
       stands,
       wall: own,
       things: thingsOf(key, lent, parts),
@@ -180,6 +190,22 @@ export const furniture = async (
   const back = (key: string): void => {
     forgets(key);
     stale = guests.delete(key) || stale;
+  };
+  let laid = 0;
+  const lay = (kindName: string, places: readonly LayPlace[]): Laid => {
+    const which = kinds.findIndex((k) => k.name === kindName);
+    if (which < 0 || !places.length) return { posts: [], clear: () => {} };
+    const key = `rink:${(laid += 1)}`,
+      rows = places.map(([x, y, face, high = null], k): Row => [which, x, y, face, (k * 17 + 7) % 9973, high]),
+      { parts, stands } = standing(kinds, rows),
+      own = barrier();
+    forgets(key);
+    guests.set(key, { groups: groupedOf(parts), stands, wall: own, things: [], parts });
+    stale = true;
+    return {
+      posts: stands.map(({ x, y, r, low }) => ({ x, y, r, ...(low ? { low: true } : {}) })),
+      clear: () => back(key),
+    };
   };
   let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, old: false },
     stale = true,
@@ -226,11 +252,8 @@ export const furniture = async (
       front = asked;
       signals = lights();
       upright.clear();
-      for (const b of up.keys())
-        up.set(
-          b,
-          grouped(partsOf(name(b.i, b.j)), (x, y) => height(x, y) ?? 0),
-        );
+      for (const b of up.keys()) up.set(b, groupedOf(partsOf(name(b.i, b.j))));
+      for (const g of guests.values()) g.groups = groupedOf(g.parts);
       stale = true;
     }
     const wave = oldWave() ? -uni.uFront.value.z : Math.min(WIDEST, uni.uWave.value.z),
@@ -454,6 +477,7 @@ export const furniture = async (
     isDown: (t: Thing) => down.has(t),
     loose: set.loose,
     lend,
+    lay,
     back,
     patios,
     list: { kinds, rows },

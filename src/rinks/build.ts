@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { BENCH, bench, type Place } from "../water/ice";
-import { BOARD, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
+import { BOARD, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
 import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/sweep";
 import { built } from "../water/stone";
 import { hash } from "../green/chance";
@@ -29,6 +29,7 @@ export interface Built {
   level: number;
   seats: Seat[];
   posts: Post[];
+  lamps: [number, number, number, number][];
 }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => {
@@ -309,6 +310,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     group = new THREE.Group(),
     seats: Seat[] = [],
     posts: Post[] = [],
+    lamps: [number, number, number, number][] = [],
     n = Math.round(loop.long),
     at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
   const gate = gateOf(
@@ -425,15 +427,9 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
       if (open(s)) continue;
       const put = facing(loop, s, 0),
         [x, y] = put(0, thick + 0.45, 0),
-        z = ground(x, y) - 0.3,
-        top = rules.lamp;
-      post(h, [x, y, z], 0.16, top + 0.3, OAK, show);
-      posts.push({ x, y, r: 0.12 });
-      const a = put(0, thick + 0.45, 0),
-        b = put(0, thick - 0.75, 0);
-      beam(h, [a[0], a[1], z + top + 0.2], [b[0], b[1], z + top + 0.2], 0.1, 0.1, OAK, -9, show);
-      post(h, [b[0], b[1], z + top - 0.02], 0.34, 0.2, LAMP, show);
+        [nx, ny] = outward(loop, s);
+      lamps.push([x, y, Math.atan2(-ny, -nx), ground(x, y)]);
     }
   group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show));
-  return { group, level, seats, posts };
+  return { group, level, seats, posts, lamps };
 };
