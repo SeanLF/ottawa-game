@@ -43,5 +43,3 @@ export const pavingOf = (x0: number, y0: number, n: number, step: number) => {
   };
 };
 export const uniforms = { uStone, uStoneForm, uStoneParts, uStoneHere };
-export const vertexHead = "attribute vec4 side; varying vec4 vSide;",
-  vertexBody = "vSide = side;";
