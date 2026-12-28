@@ -103,6 +103,7 @@ import { spare } from "../detail/settings";
 import { bursts, type Into, quakes, row as blast, sizeOf, sooted } from "../planes/blast.ts";
 import { hallowed } from "../planes/alone.ts";
 import { back as home, open as airy, turned as kept } from "../planes/closed.ts";
+import { backing, heading, looksBack } from "./backing.ts";
 import { aerobatic, over as follows, stunts as aerial } from "../planes/stunts.ts";
 import { aces, NONE as RESTS, type Hands } from "./aces";
 import { gaze } from "./gaze.ts";
@@ -326,6 +327,7 @@ export const player = ({
     fall = 0,
     wrote = me.look,
     quiet = 0,
+    since = 0,
     counted = 0,
     low = 0,
     zoom = 50,
@@ -1386,9 +1388,13 @@ export const player = ({
       speed = Math.hypot(m.vx, m.vy);
     const swung = ride && own(ride).engine && speed > 3 ? m.drift * SWUNG : 0;
     me.look += turned * (1 - swung);
-    if (speed > 1.2 && (quiet > 0.9 || swung))
+    since =
+      row.engine && world.get().camera !== "eyes"
+        ? backing(since, m.vx * Math.cos(m.face) + m.vy * Math.sin(m.face), dt)
+        : 0;
+    if ((speed > 1.2 || since) && (quiet > 0.9 || swung))
       me.look +=
-        wrap(m.face + wrap(Math.atan2(m.vy, m.vx) - m.face) * swung - me.look) *
+        wrap(m.face + looksBack(since) + wrap(heading(m.vx, m.vy, m.face) - m.face) * swung - me.look) *
         (1 - Math.exp(-(quiet > 0.9 ? 2.4 : 1.2) * dt));
   };
   const hangs = (b: Buoy, dt: number, up: number, base: number): void => {

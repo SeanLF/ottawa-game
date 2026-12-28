@@ -266,7 +266,7 @@ export const roll = (row: Wheels, m: Motion, w: Wish, lie: Lie, dt: number): voi
       Math.min(fast / row.tight, (G * row.carve * Math.tan(m.lean)) / Math.max(fast, 0.8)),
     ),
     spin =
-      w.side * row.pivot * Math.max(0, 1 - fast / 1.5) +
+      w.side * row.pivot * Math.max(0, 1 - fast / 1.5) * (w.brake > 0 && w.go <= 0 && v <= 0 ? -1 : 1) +
       bend * Math.sign(v || 1) +
       (stroke && w.go <= 0 ? Math.sin(m.sway * 5.3) * 0.5 * shaky(stroke, fast) : 0) +
       (row.drift ? w.side * row.drift.spin * m.drift : 0);

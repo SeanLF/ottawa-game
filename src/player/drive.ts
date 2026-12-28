@@ -44,17 +44,18 @@ export const drive = (e: Engine, m: Motion, w: Wish, { slope }: Lie, dt: number)
     stop = w.brake,
     air = e.power / e.top ** 3;
   const bend = m.drift > SLIDE.from ? 0 : Math.min(1, Math.abs(m.sway * was) / e.grip);
+  const backs = stop > 0 && gas <= 0 && was <= 0.1;
   let v = was;
   if (gas > 0 && v > -0.2) v += gas * (1 - BENT * bend) * Math.min(e.launch, e.power / Math.max(fast, 1)) * dt;
   else if (gas > 0) v = Math.min(0, v + e.brake * gas * dt);
   if (stop > 0 && v > 0.1) v = Math.max(0, v - stop * e.brake * dt);
-  else if (stop > 0 && gas <= 0) v = Math.max(-e.back * stop, v - stop * e.launch * 0.6 * dt);
+  else if (backs) v = Math.max(-e.back * stop, v - stop * Math.min(e.launch, e.power / Math.max(fast, 1)) * dt);
   const slides =
       (hand && fast > 3) ||
       (m.drift > SLIDE.from && gas > SLIDE.gas && fast > SLIDE.speed && Math.abs(w.side) > SLIDE.side),
     held0 = hand ? e.loose : slides ? e.loose * SLIDE.hold : 1;
   if (hand) v -= Math.sign(v) * Math.min(Math.abs(v), e.grip * (gas > SLIDE.gas ? 0.22 : 0.45) * dt);
-  const drag = (air * v * v + (gas > 0 ? 0.05 : ROLLS + fast * COASTS) + bend * e.grip * WASH) * dt;
+  const drag = (air * v * v + (gas > 0 || backs ? 0.05 : ROLLS + fast * COASTS) + bend * e.grip * WASH) * dt;
   v = Math.abs(v) <= drag && gas <= 0 ? 0 : v - Math.sign(v) * drag;
   if (v !== 0 || Math.abs(slope) > 0.08) v -= slope * G * dt;
   m.wheel += (w.side * locked(e, was) - m.wheel) * share(e.quick, dt);
