@@ -128,7 +128,7 @@ import { follows as jointFollows, rearOf as jointRear } from "../transit/joint";
 import { hullOf, ON_FOOT } from "./hull";
 import { eased, limps } from "./flat.ts";
 import { glide as slipped, heads as veers, icy, SEATED as SAT_BY, slips } from "./glide.ts";
-import { lost, weightOf } from "../traffic/weight.ts";
+import { lost, seat, weightOf } from "../traffic/weight.ts";
 import { made } from "../taking/makes";
 import { health } from "../taking/health.ts";
 import { lens, rig, type Shot } from "./rig";
@@ -284,6 +284,7 @@ const GIVEN = 90,
 const brow = (): number => EYES * years().size;
 const SMALL = { kind: 2, coat: RED };
 export type Player = ReturnType<typeof player>;
+seat.of = () => taken.now;
 export const player = ({
   blocks,
   land,
