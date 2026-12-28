@@ -2,6 +2,7 @@ import looks from "../contracts/material-looks.json" with { type: "json" };
 import patterns from "../contracts/paving-patterns.json" with { type: "json" };
 import surfaces from "../inside/surfaces.json" with { type: "json" };
 import assets from "./items-surfaces-assets.json" with { type: "json" };
+import { colourOf } from "./items-surfaces-colours.ts";
 
 interface Asset {
   kb: number;
@@ -14,6 +15,7 @@ export interface SurfaceInfo {
   kb?: number;
   source?: string;
   licence?: string;
+  note?: string;
 }
 const PAVING = patterns as Record<string, { picture?: string }>,
   INSIDE = surfaces as Record<string, { picture?: string }>,
@@ -64,6 +66,8 @@ export const surfaceInfo = (item: { id: string; group?: string }): SurfaceInfo |
       asset = ASSETS[item.id];
     return { used, what, ...(asset ?? {}) };
   }
-  return { used: materialUse(item.id), what: "materials" };
+  const role = item.id.match(/^surface:(?:shader:)?inside:(.+)$/)?.[1] as Parameters<typeof colourOf>[1];
+  const missing = role ? colourOf("", role).missing : colourOf(title(item.id)).missing;
+  return { used: materialUse(item.id), what: "materials", ...(missing ? { note: "No use found" } : {}) };
 };
 export const unusedByNobody = (item: { id: string; group?: string }): boolean => surfaceInfo(item)?.used === 0;
