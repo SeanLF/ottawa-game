@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { z } from "zod";
-import { type Look, surfaceNames } from "./surfaces.ts";
-import raw from "./things.json" with { type: "json" };
+import { type Look, surfaceNames } from "../contracts/surfaces.ts";
+import raw from "../contracts/things.json" with { type: "json" };
 
 const text = z.string().min(1),
   id = text.regex(/^[a-z0-9][a-z0-9_-]*:[a-z0-9][a-z0-9_-]*$/),

@@ -11,7 +11,7 @@ import { forms, withWorks } from "./works.ts";
 import boxes from "../green/small.json" with { type: "json" };
 import { fountainShapes } from "../fountains/shape.ts";
 import type { Kind } from "../design/item-kind.ts";
-import { leaves, resolve } from "../contracts/things.ts";
+import { leaves, resolve } from "../design/things.ts";
 
 export type Level = "near" | "far" | "speck";
 export type Shape = Record<"near" | "far", THREE.BufferGeometry> & { speck?: THREE.BufferGeometry };
