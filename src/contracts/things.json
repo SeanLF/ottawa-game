@@ -1,0 +1,39 @@
+[
+  {
+    "id": "flagpole_pole",
+    "shape": "flagpole",
+    "surface": "paint"
+  },
+  {
+    "id": "flag_canada",
+    "shape": "flag_cloth",
+    "surface": "cloth",
+    "size": [1, 0.5, 1]
+  },
+  {
+    "id": "flag_ontario",
+    "shape": "flag_cloth",
+    "surface": "cloth",
+    "size": [1, 0.5, 1]
+  },
+  {
+    "id": "flag_ottawa",
+    "shape": "flag_cloth",
+    "surface": "cloth",
+    "size": [1, 0.5, 1]
+  },
+  {
+    "id": "flagpole",
+    "tags": ["flag", "pole"],
+    "solid": [[0, 0, 0.18]],
+    "parts": [
+      { "use": "flagpole_pole", "at": [0, 0, 0] },
+      { "use": "flag_canada", "at": [0, 6.9, 0] }
+    ],
+    "variants": {
+      "canada": { "1": { "use": "flag_canada" } },
+      "ontario": { "1": { "use": "flag_ontario" } },
+      "ottawa": { "1": { "use": "flag_ottawa" } }
+    }
+  }
+]

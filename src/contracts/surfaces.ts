@@ -57,6 +57,10 @@ export const surface = z
     scan: z.enum(["brick", "stone", "concrete", "wood"]).optional(),
     weather: weatherKind,
     why: z.string().min(1).optional(),
+    glow: z
+      .string()
+      .regex(/^#[\da-f]{6}$/i)
+      .optional(),
   })
   .superRefine((row, ctx) => {
     if (row.metal !== undefined && row.metal !== 0 && row.metal !== 1 && !row.why)
@@ -65,6 +69,7 @@ export const surface = z
 type Row = z.infer<typeof surface>;
 const surfaces: Record<keyof typeof rawSurfaces, Row> = z.record(z.string(), surface).parse(rawSurfaces);
 export type Look = keyof typeof rawSurfaces;
+export const surfaceNames = Object.keys(rawSurfaces) as [Look, ...Look[]];
 export const rowOf = (look: Look): Row => surfaces[look];
 
 export const wheelGripOf = (kind: Lies): z.infer<typeof wheels> | null => {
