@@ -618,6 +618,7 @@ export const raise = async (
       skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]),
     });
   posts.push(...columns(x0, y0, CELL));
+  const painted = unpack(d.marks ?? "");
   const tile: Block = {
     ...plot,
     n,
@@ -650,6 +651,7 @@ export const raise = async (
     sign: null,
     maps: paveMap ? [maskMap, driveMap, paveMap] : [maskMap, driveMap],
     pictures,
+    marks: painted,
     fine: 0,
     whole: W,
     look,
@@ -657,7 +659,7 @@ export const raise = async (
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
-  const lines = paint(unpack(d.marks ?? ""), x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
+  const lines = paint(painted, x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
   if (lines) group.add(lines);
   water(group, d);
   lap("streets");

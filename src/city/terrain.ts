@@ -11,6 +11,7 @@ import { lowAt, rampAt } from "../under";
 import type { Block } from "./block";
 import { sourced } from "./sourced";
 import { flight } from "../draw/reach";
+import { liftOf } from "../paving/height";
 
 export type Terrain = ReturnType<typeof terrain>;
 export interface Put {
@@ -50,8 +51,10 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   };
   const height = (x: number, y: number): number | null => {
     const z = ground(x, y),
-      pond = z === null ? null : put.pond(x, y);
-    return pond === null ? z : Math.max(z ?? pond, pond);
+      block = at(x, y),
+      lifted = z === null ? null : z + (block ? liftOf(block, x, y) : 0),
+      pond = lifted === null ? null : put.pond(x, y);
+    return pond === null ? lifted : Math.max(lifted ?? pond, pond);
   };
   const wet = (x: number, y: number): number | null => {
     const t = at(x, y);
