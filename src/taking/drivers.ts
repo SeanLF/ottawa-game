@@ -1,3 +1,4 @@
+import { driverNameOf } from "../contracts/vehicles.ts";
 import { chance } from "../core/chance.ts";
 import { z } from "zod";
 import { CUTS, rowOf } from "../people/clothes.ts";
@@ -41,13 +42,12 @@ export const table = z
       }),
     ),
     hits: z.strictObject({ why: z.string(), anyone: z.array(z.string()).min(1), officer: z.array(z.string()).min(1) }),
-    drives: z.record(z.string(), z.string()),
     pull: z.strictObject({ reach: share, slow: share, holds: share }),
   })
   .parse(raw);
 export type Who = (typeof table.who)[string];
 export const people = Object.keys(wardrobe.people).filter((id) => id.includes("Adult") && !rowOf(id).spared);
-export const whoOf = (model: string): Who => table.who[table.drives[model] ?? "anyone"];
+export const whoOf = (model: string): Who => table.who[driverNameOf(model) ?? "anyone"];
 const pick = (own: number, k: number, all: readonly string[]): string => all[Math.floor(chance(own, k) * all.length)];
 export const driverOf = (model: string, own: number, cold: boolean): { body: string; clothes: string | null } => {
   const { clothes } = whoOf(model);

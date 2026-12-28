@@ -1,25 +1,40 @@
-// @ts-nocheck
-import { Document, Logger } from "@gltf-transform/core";
+import {
+  Document,
+  Logger,
+  type GLTF,
+  type NodeIO,
+  type TypedArray,
+  type TypedArrayConstructor,
+} from "@gltf-transform/core";
 import { meshopt } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier as S } from "meshoptimizer";
 
+type ExtraField = [GLTF.AccessorType, number, TypedArrayConstructor, TypedArray | ArrayLike<number>, boolean?];
+export type Extra = Record<string, ExtraField>;
+
 await Promise.all([MeshoptEncoder.ready, S.ready]);
 export const writer =
-  (io, pack = false) =>
-  async (path, at, up, extra, index) => {
+  (io: NodeIO, pack = false) =>
+  async (
+    path: string,
+    at: ArrayLike<number>,
+    up: ArrayLike<number>,
+    extra: Extra,
+    index: ArrayLike<number>,
+  ): Promise<number> => {
     const n = at.length / 3,
       [remap, count] = MeshoptEncoder.reorderMesh(new Uint32Array(index), true, true),
-      pick = (src, size, T) => {
+      pick = (src: ArrayLike<number> | TypedArray, size: number, T: TypedArrayConstructor): TypedArray => {
         const out = new T(count * size);
         for (let k = 0; k < n; k += 1)
           if (remap[k] !== 0xffffffff) for (let q = 0; q < size; q += 1) out[remap[k] * size + q] = src[k * size + q];
         return out;
       },
-      tri = index.map((k) => k);
+      tri = Array.from(index);
     for (let k = 0; k < tri.length; k += 1) tri[k] = remap[tri[k]];
     const doc = new Document().setLogger(new Logger(Logger.Verbosity.WARN)),
       buffer = doc.createBuffer(),
-      acc = (type, array, norm = false) =>
+      acc = (type: GLTF.AccessorType, array: TypedArray, norm = false) =>
         doc.createAccessor().setType(type).setArray(array).setNormalized(norm).setBuffer(buffer),
       p = doc
         .createPrimitive()
@@ -34,7 +49,15 @@ export const writer =
     await io.write(path, doc);
     return tri.length / 3;
   };
-export const slim = (index, at, attr, size, weights, goal, error) => {
+export const slim = (
+  index: Uint32Array,
+  at: Float32Array,
+  attr: Float32Array,
+  size: number,
+  weights: number[],
+  goal: number,
+  error: number,
+): Uint32Array => {
   let [out] = S.simplifyWithAttributes(
     index,
     at,

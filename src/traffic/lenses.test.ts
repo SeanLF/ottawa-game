@@ -40,3 +40,9 @@ test("a bright plate or pipe behind does not shine like a headlamp", () => {
   for (let k = 0; k < at.count; k += 1) if (at.getZ(k) < 0) color.setW(k, 0.75);
   assert.ok(lamps(lensed(g, "sedan"), true).every((z) => z > 0));
 });
+
+test("a hatchback without baked light tags gets the same working lenses as other cars", () => {
+  const g = lensed(body(), "hatch");
+  assert.ok(lamps(g, true).length > 0);
+  assert.ok(lamps(g, false).length > 0);
+});

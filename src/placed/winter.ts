@@ -1,6 +1,6 @@
-// @ts-nocheck
 import { dice } from "../core/chance.ts";
 import { cross, Form, GLOW, LARCH, MATTE, METAL, pick, tint, unit, WOOD } from "./made.ts";
+import type { Level } from "./rows.ts";
 
 export const DRY = 0.25;
 const FIR = [
@@ -39,18 +39,26 @@ const WOOL = [
     [0.66, 0.33, 0.2],
   ];
 const TAU = Math.PI * 2,
-  add = (a, b, k = 1) => a.map((v, n) => v + b[n] * k);
+  add = (a: number[], b: number[], k = 1): number[] => a.map((v, n) => v + b[n] * k);
 
 class Craft extends Form {
-  constructor(level) {
+  level: Level;
+  constructor(level: Level) {
     super();
     this.level = level;
   }
-  lathe(at, rings, sides, tone, look, { flat = 1, dir = [0, 1, 0] } = {}) {
+  lathe(
+    at: number[],
+    rings: number[][],
+    sides: number,
+    tone: number[] | ((n: number, k: number) => number[]),
+    look: number,
+    { flat = 1, dir = [0, 1, 0] }: { flat?: number; dir?: number[] } = {},
+  ): void {
     const up = unit(dir),
       side = unit(cross(Math.abs(up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], up)),
       deep = cross(up, side),
-      spot = ([r, h], k) => {
+      spot = ([r, h]: number[], k: number): number[] => {
         const a = (k / sides) * TAU;
         return add(add(add(at, side, Math.cos(a) * r), deep, Math.sin(a) * r * flat), up, h);
       };
@@ -58,7 +66,7 @@ class Craft extends Form {
       for (let k = 0; k < sides; k += 1) {
         const [a, b] = [rings[n], rings[n + 1]],
           rise = [b[1] - a[1], a[0] - b[0]],
-          out = (q) => {
+          out = (q: number): number[] => {
             const w = (q / sides) * TAU;
             return unit(
               add(add(add([0, 0, 0], side, Math.cos(w) * rise[0]), deep, Math.sin(w) * rise[0]), up, rise[1]),
@@ -75,7 +83,13 @@ class Craft extends Form {
         );
       }
   }
-  ball(at, r, tone, look = MATTE + DRY, sides = pick(this.level, 7, 5, 4)) {
+  ball(
+    at: number[],
+    r: number,
+    tone: number[] | ((n: number, k: number) => number[]),
+    look = MATTE + DRY,
+    sides = pick(this.level, 7, 5, 4),
+  ): void {
     const n = pick(this.level, 4, 3, 2);
     this.lathe(
       at,
@@ -85,7 +99,7 @@ class Craft extends Form {
       look,
     );
   }
-  sprig(roll, at, dir, long, wide, colour) {
+  sprig(roll: () => number, at: number[], dir: number[], long: number, wide: number, colour: number[]): void {
     const way = unit(dir),
       side = unit(cross(way, [roll() - 0.5, roll() + 0.2, roll() - 0.5])),
       n = unit(cross(side, way)),
@@ -117,7 +131,7 @@ class Craft extends Form {
       up,
     );
   }
-  bucket([x, y, z], r, h, colour = TIN) {
+  bucket([x, y, z]: number[], r: number, h: number, colour = TIN): void {
     this.lathe(
       [x, y, z],
       [
@@ -134,7 +148,14 @@ class Craft extends Form {
       METAL + DRY,
     );
   }
-  sheaf(roll, at, many, tall, spread, make) {
+  sheaf(
+    roll: () => number,
+    at: number[],
+    many: number,
+    tall: number,
+    spread: number,
+    make: (o: number[], d: number[], l: number, k: number) => void,
+  ): void {
     for (let k = 0; k < many; k += 1) {
       const a = (k + roll()) * 2.4,
         r = Math.sqrt((k + 0.5) / many),
@@ -142,11 +163,11 @@ class Craft extends Form {
       make(add(at, [Math.cos(a) * r * 0.07, 0, Math.sin(a) * r * 0.07]), lean, tall * (0.75 + 0.35 * roll()), k);
     }
   }
-  wreath(roll, at, r, tilt, greens, bow = RED) {
+  wreath(roll: () => number, at: number[], r: number, tilt: number, greens: number[][], bow = RED): void {
     const c = Math.cos(tilt),
       s = Math.sin(tilt),
-      turn = (p) => add(at, [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]),
-      way = (p) => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c],
+      turn = (p: number[]): number[] => add(at, [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]),
+      way = (p: number[]): number[] => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c],
       many = pick(this.level, 64, 40, 18),
       leaf = pick(this.level, 0.036, 0.062, 0.09);
     for (let k = 0; k < many; k += 1) {
@@ -163,7 +184,7 @@ class Craft extends Form {
     }
     if (this.level === "far") return;
     const knot = [0, -r, -0.085],
-      flap = (x, y, w) =>
+      flap = (x: number, y: number, w: number): void =>
         this.face(
           [turn(knot), turn([knot[0] + x - w, knot[1] + y, -0.1]), turn([knot[0] + x + w, knot[1] + y - w, -0.075])],
           bow,
@@ -185,7 +206,7 @@ class Craft extends Form {
       flap(m * 0.045, -0.13, 0.018);
     }
   }
-  lantern([x, y, z], k = 1) {
+  lantern([x, y, z]: number[], k = 1): void {
     const w = 0.055 * k,
       h = 0.15 * k;
     this.box([x - w * 1.15, y, z - w * 1.15], [x + w * 1.15, y + 0.012 * k, z + w * 1.15], IRON, METAL + DRY);
@@ -219,10 +240,16 @@ class Craft extends Form {
       METAL + DRY,
     );
   }
-  drape(points, wide, colour, band, [x0, z0, turn] = [0, 0, 0]) {
+  drape(
+    points: number[][],
+    wide: number,
+    colour: number[],
+    band: number[],
+    [x0, z0, turn]: number[] = [0, 0, 0],
+  ): void {
     const c = Math.cos(turn),
       s = Math.sin(turn),
-      spot = ([z, y], m) => [x0 + m * wide * c + z * s, y, z0 - m * wide * s + z * c],
+      spot = ([z, y]: number[], m: number): number[] => [x0 + m * wide * c + z * s, y, z0 - m * wide * s + z * c],
       n = points.length - 1;
     for (let k = 0; k < n; k += 1) {
       const tone = k === 1 || k === n - 2 ? band : k === 0 || k === n - 1 ? tint(colour, 0.9) : colour,
@@ -233,10 +260,10 @@ class Craft extends Form {
   }
 }
 
-const greens = (level) => {
+const greens = (level: Level): Form => {
   const f = new Craft(level),
     roll = dice(811),
-    n = (a, b, c) => pick(level, a, b, c);
+    n = (a: number, b: number, c: number): number => pick(level, a, b, c);
   [-1.32, -0.68, -0.02, 0.64, 1.3].forEach((x, k) => {
     const at = [x, 0.2, -0.62],
       kind = k % 3 === 1 ? CEDAR : FIR;
@@ -356,10 +383,10 @@ const greens = (level) => {
   );
   return f;
 };
-const hot = (level) => {
+const hot = (level: Level): Form => {
   const f = new Craft(level),
     roll = dice(377),
-    n = (a, b, c) => pick(level, a, b, c),
+    n = (a: number, b: number, c: number): number => pick(level, a, b, c),
     top = 0.94,
     nut = [0.2, 0.075, 0.03];
   const pan = [-1.08, top, -0.36];
@@ -443,10 +470,12 @@ const hot = (level) => {
         MATTE + DRY,
       );
   }
-  [
-    [0.42, [0.44, 0.05, 0.04], [0.34, 0.14, 0.03]],
-    [0.98, [0.05, 0.15, 0.22], [0.11, 0.045, 0.02]],
-  ].forEach(([x, enamel, drink]) => {
+  (
+    [
+      [0.42, [0.44, 0.05, 0.04], [0.34, 0.14, 0.03]],
+      [0.98, [0.05, 0.15, 0.22], [0.11, 0.045, 0.02]],
+    ] as [number, number[], number[]][]
+  ).forEach(([x, enamel, drink]) => {
     const at = [x, top, -0.42];
     f.lathe(
       at,
@@ -507,10 +536,10 @@ const hot = (level) => {
   ].forEach(([x, k]) => f.lantern([x, 1.22, 0.13], k));
   return f;
 };
-const wool = (level) => {
+const wool = (level: Level): Form => {
   const f = new Craft(level),
     roll = dice(523),
-    n = (a, b, c) => pick(level, a, b, c),
+    n = (a: number, b: number, c: number): number => pick(level, a, b, c),
     hue = () => WOOL[Math.floor(roll() * WOOL.length)];
   for (let k = 0; k < n(22, 22, 9); k += 1) {
     const x = -1.5 + (3 * k) / (n(22, 22, 9) - 1),
@@ -668,11 +697,18 @@ const wool = (level) => {
   }
   return f;
 };
-const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
+const cushion = (
+  f: Craft,
+  [x0, x1]: [number, number],
+  [z0, z1]: [number, number],
+  y: number,
+  thick: number,
+  level: Level,
+): void => {
   const nx = pick(level, 18, 8, 3),
     nz = pick(level, 6, 4, 3),
-    round = (t) => Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 5)),
-    at = (i, k) => {
+    round = (t: number): number => Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 5)),
+    at = (i: number, k: number): number[] => {
       const a = i / nx,
         b = k / nz,
         x = x0 + (x1 - x0) * a,
@@ -687,7 +723,7 @@ const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
       ];
     },
     white = [0.8, 0.85, 0.92],
-    up = (i, k) => {
+    up = (i: number, k: number): number[] => {
       const p = at(Math.max(0, i - 1), k),
         q = at(Math.min(nx, i + 1), k),
         r = at(i, Math.max(0, k - 1)),
@@ -733,12 +769,18 @@ const cushion = (f, [x0, x1], [z0, z1], y, thick, level) => {
     );
   }
 };
-const SEATS = [
+const SEATS: [number, number, number][] = [
   [0, 1.2, 0],
   [1.12, -0.6, 120],
   [-1.12, -0.6, -120],
 ];
-const blanket = (f, [x, z, turn], colour, band, over = 0.4) =>
+const blanket = (
+  f: Craft,
+  [x, z, turn]: [number, number, number],
+  colour: number[],
+  band: number[],
+  over = 0.4,
+): void =>
   f.drape(
     [
       [0.165, 1.02 - over],
@@ -754,7 +796,7 @@ const blanket = (f, [x, z, turn], colour, band, over = 0.4) =>
     band,
     [x, z, (turn * Math.PI) / 180],
   );
-const fire = (level) => {
+const fire = (level: Level): Form => {
   const f = new Craft(level),
     roll = dice(97),
     sides = pick(level, 20, 12, 7),
@@ -814,7 +856,7 @@ const fire = (level) => {
   blanket(f, SEATS[2], WOOL[4], WOOL[3], 0.44);
   return f;
 };
-const rest = (level) => {
+const rest = (level: Level): Form => {
   const f = new Craft(level),
     n = pick(level, 10, 7, 4);
   blanket(f, SEATS[0], WOOL[1], WOOL[5]);
@@ -842,12 +884,12 @@ const rest = (level) => {
   });
   return f;
 };
-const seatSnow = (level) => {
+const seatSnow = (level: Level): Form => {
   const f = new Craft(level);
   cushion(f, [-0.88, 0.84], [-0.27, 0.27], 0.445, 0.1, level);
   return f;
 };
-const potFir = (level) => {
+const potFir = (level: Level): Form => {
   const f = new Craft(level),
     roll = dice(41),
     many = pick(level, 210, 60, 16),

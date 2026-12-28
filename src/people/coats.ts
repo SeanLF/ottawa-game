@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector2, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { writer } from "../../tools/models/glb.ts";
+import { type Extra, writer } from "../../tools/models/glb.ts";
 import { bodyOf, keptOf, skullOf } from "./body.ts";
 import { io } from "./source.ts";
 import { band, caster, closest, cloth, evened, mixed, outline, patches, PIECE, skirt, slimmed } from "./tailor.ts";
@@ -1045,19 +1045,20 @@ export const winter = (id, row = table.people[id]) => {
       W[k * 4 + q] = w / sum;
     });
   }
+  const extra: Extra = {
+    TEXCOORD_0: ["VEC2", 2, Float32Array, UVS, false],
+    JOINTS_0: ["VEC4", 4, Uint8Array, J, false],
+    WEIGHTS_0: ["VEC4", 4, Float32Array, W, false],
+    _GARB: ["SCALAR", 1, Uint8Array, GARB, false],
+    _PUFF: ["SCALAR", 1, Uint8Array, PUFF, true],
+  };
   return {
     at: AT,
     up: UPS,
     index,
     total,
     skull: crown.toArray().map((q) => +q.toFixed(4)),
-    extra: {
-      TEXCOORD_0: ["VEC2", 2, Float32Array, UVS, false],
-      JOINTS_0: ["VEC4", 4, Uint8Array, J, false],
-      WEIGHTS_0: ["VEC4", 4, Float32Array, W, false],
-      _GARB: ["SCALAR", 1, Uint8Array, GARB, false],
-      _PUFF: ["SCALAR", 1, Uint8Array, PUFF, true],
-    },
+    extra,
     garb: GARB,
     fine: row.hat === "bearskin" ? PIECE.pom : null,
     uv: UVS,

@@ -8,6 +8,7 @@ import { happen } from "../core/happens";
 import { ahead, boards, calls, complains, guided, numbers, type Press, pressed, signed, sirens } from "../player/calls";
 import { taken } from "../player/taken";
 import { recorded } from "../sound/recorded";
+import { beaconsOf } from "../contracts/vehicles.ts";
 import { lampsOf } from "../street/rescue";
 import { type Signals, signals } from "../street/signals";
 import type { Traffic } from "../traffic/traffic";
@@ -127,7 +128,8 @@ export const calling = (site: Site) => {
     if (!board) return;
     lights ??= signals(site.scene);
     lights.begin();
-    if (out2) lights.warns(place, board.lamps);
+    const lamps = beaconsOf(model() ?? "");
+    if (out2 && lamps) lights.warns(place, lamps);
     lights.end();
   };
   return {

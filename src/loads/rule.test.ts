@@ -4,7 +4,7 @@ import * as R from "@dimforge/rapier3d-compat";
 import { tileOf } from "../physics/floor.ts";
 import type { Engine } from "../physics/groups.ts";
 import { stage } from "../physics/world.ts";
-import weights from "../traffic/weights.json" with { type: "json" };
+import { riderMass } from "../contracts/vehicles.ts";
 import { boxOf, comes, forgotten, isLow, loads, looks, numbers, piecesOf, spares, touches, weighs } from "./rule.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine;
@@ -126,7 +126,7 @@ test("an open truck is low until it is loaded again, or it would throw up the lo
   );
 });
 test("an empty truck is lighter, by no more than half", () => {
-  assert.ok(weighs(logs) > 4000 && weighs(logs) < weights.his["timber-truck"] / 2, `${weighs(logs)}`);
+  assert.ok(weighs(logs) > 4000 && weighs(logs) < riderMass("timber-truck") / 2, `${weighs(logs)}`);
 });
 test("no more than so many lie about, and the oldest that he cannot see goes first", () => {
   const all = Array.from({ length: numbers.most }, (_, k) => ({ x: k, y: 0, since: 100 - k })),

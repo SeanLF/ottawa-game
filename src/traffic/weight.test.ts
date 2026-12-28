@@ -28,3 +28,15 @@ test("a loaded plough is not pushed by a sidewalk tractor, whatever seat he took
   assert.equal(share(small, plough), 1);
   assert.ok(weightOf("truck", "pickup-red") < plough / 4);
 });
+
+test("a known model keeps its mass when it moves between fleets", () => {
+  for (const [model, fleet] of [
+    ["sedan", "cars"],
+    ["bike-city", "bikes"],
+    ["cart-snow", "carts"],
+  ]) {
+    const mass = heft({ fleet, model });
+    assert.equal(heft({ fleet: "unassigned", model }), mass, model);
+    assert.equal(share(weightOf("car"), mass) + share(mass, weightOf("car")), 1, model);
+  }
+});

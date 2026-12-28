@@ -118,12 +118,13 @@ module.exports = {
     },
     {
       name: "rules-are-pure",
-      comment: "a rules.ts works from what it is given: zod and other rules, no page, picture, sound or state",
+      comment:
+        "a rules.ts works from what it is given: zod, three's plain number helpers and other rules, no page, picture, sound or state",
       severity: "error",
       from: { path: "^src/.*/rules[.]ts$" },
       to: {
         path: "^node_modules/|^src/(core/(core|world|controls|past)|chrome|shell|page|draw|sound|gpu)",
-        pathNot: "/zod",
+        pathNot: "/zod|/three/src/math/MathUtils[.]js$",
       },
     },
     {

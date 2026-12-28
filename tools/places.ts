@@ -1,5 +1,4 @@
-// @ts-nocheck
-import { NodeIO } from "@gltf-transform/core";
+import { NodeIO, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { prune } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
@@ -12,23 +11,24 @@ const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 const doc = await io.read(from),
-  one = [];
-const spread = (v) => {
+  one: number[] = [];
+const spread = (v: number): number => {
   let n = v & 1023;
   n = (n | (n << 8)) & 0x00ff00ff;
   n = (n | (n << 4)) & 0x0f0f0f0f;
   n = (n | (n << 2)) & 0x33333333;
   return (n | (n << 1)) & 0x55555555;
 };
-for (const node of doc
-  .getRoot()
-  .listNodes()
-  .filter((n) => n.getMesh()))
-  for (const p of node.getMesh().listPrimitives()) {
+for (const node of doc.getRoot().listNodes()) {
+  const mesh = node.getMesh();
+  if (!mesh) continue;
+  for (const p of mesh.listPrimitives()) {
     const at = p.getAttribute("POSITION"),
-      scale = node.getWorldScale(),
-      low = at.getMinNormalized([]),
-      index = p.getIndices().getArray(),
+      rawIndex = p.getIndices()?.getArray(),
+      scale = node.getWorldScale();
+    if (!at || !rawIndex) throw new Error("a piece has no positions or faces");
+    const low = at.getMinNormalized([]),
+      index = rawIndex,
       n = index.length / 3,
       key = new Uint32Array(n),
       xyz = new Float32Array(at.getCount() * 2);
@@ -51,8 +51,8 @@ for (const node of doc
     order.forEach((t, k) => {
       next.set([index[t * 3], index[t * 3 + 1], index[t * 3 + 2]], k * 3);
     });
-    const kept = [];
-    let place = new Map();
+    const kept: number[] = [];
+    let place = new Map<number, number>();
     for (let k = 0; k < next.length; k += 1) {
       if (k % (PIECE * 3) === 0) place = new Map();
       let v = place.get(next[k]);
@@ -65,9 +65,10 @@ for (const node of doc
     }
     for (const name of p.listSemantics()) {
       const was = p.getAttribute(name),
-        list = was.getArray(),
-        size = was.getElementSize(),
-        moved = new list.constructor(kept.length * size);
+        list = was?.getArray(),
+        size = was?.getElementSize();
+      if (!was || !list || !size) continue;
+      const moved = new (list.constructor as new (length: number) => TypedArray)(kept.length * size);
       kept.forEach((v, k) => {
         moved.set(list.subarray(v * size, v * size + size), k * size);
       });
@@ -75,5 +76,6 @@ for (const node of doc
     }
     p.setIndices(doc.createAccessor().setType("SCALAR").setArray(next).setBuffer(at.getBuffer()));
   }
+}
 await doc.transform(prune());
 await io.write(to, doc);

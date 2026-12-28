@@ -93,9 +93,9 @@ const skinAt = ({
     edge = patch.min(patch.oneMinus()),
     close = reference("value", "float", head.uClose),
     oval = reference("value", "float", head.uOval),
-    pores = texture(head.uHead.value ?? map.value).onRenderUpdate(() => head.uHead.value ?? map.value),
+    pores = texture(head.uHead.value ?? map.value).onObjectUpdate(() => head.uHead.value ?? map.value),
     skinned = pores.sample(patch),
-    span = texture(head.fine.uSpan.value).onRenderUpdate(() => head.fine.uSpan.value),
+    span = texture(head.fine.uSpan.value).onObjectUpdate(() => head.fine.uSpan.value),
     horizontal = span.sample(vec2(0.5, place.y)).rg,
     vertical = span.sample(vec2(0.5, place.x)).ba,
     missing = place.x

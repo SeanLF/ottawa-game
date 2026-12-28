@@ -1,10 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import table from "./lenses.json" with { type: "json" };
+import { lensOf, lensSettings as table } from "../contracts/vehicles.ts";
 
 type Lamp = [x: number, y: number, wide: number, tall: number];
-type Row = { head: Lamp; tail: Lamp; reach?: number };
-const rows = table.models as unknown as Record<string, Row | undefined>;
+type Row = NonNullable<ReturnType<typeof lensOf>>;
 const OUT = new THREE.Vector3(0, 0, 1);
 
 const lens = (hit: THREE.Vector3, normal: THREE.Vector3, [, , wide, tall]: Lamp, tone: number[]) => {
@@ -51,7 +50,10 @@ const fitted = (body: THREE.Mesh, row: Row, end: "head" | "tail", from: number):
     const [met] = ray.intersectObject(body);
     if (!met?.face || lampNear(body.geometry, met.point, way > 0)) return [];
     const normal = met.face.normal.clone();
-    return [lens(met.point, normal.z * way < 0 ? normal.negate() : normal, lamp, table[end])];
+    const g = lens(met.point, normal.z * way < 0 ? normal.negate() : normal, lamp, table[end]);
+    if (body.geometry.hasAttribute("wheelRadius"))
+      g.setAttribute("wheelRadius", new THREE.BufferAttribute(new Float32Array(g.getAttribute("position").count), 1));
+    return [g];
   });
 };
 
@@ -63,7 +65,7 @@ const dimmed = (g: THREE.BufferGeometry): void => {
 };
 
 export const lensed = (g: THREE.BufferGeometry, id: string): THREE.BufferGeometry => {
-  const row = rows[id];
+  const row = lensOf(id);
   if (!row) return g;
   dimmed(g);
   g.computeBoundingBox();

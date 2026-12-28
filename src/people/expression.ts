@@ -21,7 +21,7 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 
 export const features = ({ uGoes, uFrom, uBalls, uBrow }: FineUniforms, mood: V4, mien: V4) => {
-  const moves = texture(uGoes.value).onRenderUpdate(() => uGoes.value),
+  const moves = texture(uGoes.value).onObjectUpdate(() => uGoes.value),
     from = reference("value", "int", uFrom),
     balls = uniformArray(uBalls.value, "vec4"),
     brow = reference("value", "vec4", uBrow),

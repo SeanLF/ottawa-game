@@ -1,14 +1,24 @@
-// @ts-nocheck
 import { MathUtils } from "three";
 import { mkdirSync, readFileSync } from "node:fs";
-import { Document, NodeIO } from "@gltf-transform/core";
+import { Document, NodeIO, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import { bodyOf, keptOf } from "../../people/body.ts";
 import heads from "../../people/heads.json" with { type: "json" };
 import { BODIES } from "./look.ts";
-import { BACK, cap, cape, foam, HEAD, headOf, sizeOf, tent } from "./shapes.ts";
+import { BACK, cap, cape, foam, HEAD, headOf, sizeOf, tent, type Shape } from "./shapes.ts";
+
+type Row = { id: string; bones: number; acts: Record<string, number[]>; tall: number };
+interface Strides {
+  palms: Record<string, number[][]>;
+  necks: Record<string, number[]>;
+}
+type Coat = { skull: [number, number, number] };
+const needed = <T>(value: T | null | undefined, what: string): T => {
+  if (value === null || value === undefined) throw new Error(what);
+  return value;
+};
 
 const [folk, lessons, out] = process.argv.slice(2),
   NAME = "figures-2",
@@ -19,27 +29,27 @@ const [folk, lessons, out] = process.argv.slice(2),
   FINE = 3,
   STAND = 40,
   CLEAR = 200;
-const json = (file) => JSON.parse(readFileSync(file, "utf8")),
+const json = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
 await MeshoptDecoder.ready;
 await MeshoptSimplifier.ready;
-const list = [...json(`${folk}/index.json`), ...json(`${folk}/young.json`)],
-  strides = json(`${folk}/strides-4.json`),
-  coats = json(`${folk}/coat-3.json`),
-  sortOf = (id) => id.replace(/_\d+$/, "");
-const full = (h) => {
+const list = [...json<Row[]>(`${folk}/index.json`), ...json<Row[]>(`${folk}/young.json`)],
+  strides = json<Strides>(`${folk}/strides-4.json`),
+  coats = json<Record<string, Coat>>(`${folk}/coat-3.json`),
+  sortOf = (id: string): string => id.replace(/_\d+$/, "");
+const full = (h: number): number => {
   const s = h & 0x8000 ? -1 : 1,
     e = (h >> 10) & 31,
     m = h & 1023;
   return e ? s * 2 ** (e - 15) * (1 + m / 1024) : s * 2 ** -14 * (m / 1024);
 };
-const table = (file) => {
+const table = (file: string): Float32Array => {
   const b = readFileSync(file);
   return Float32Array.from(new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), full);
 };
-const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
-  shown = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-const paler = ([r, g, b]) => {
+const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
+  shown = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+const paler = ([r, g, b]: number[]): number[] => {
   const wide = r - b,
     hue = (g - b) / Math.max(wide, 1e-4),
     much =
@@ -48,11 +58,11 @@ const paler = ([r, g, b]) => {
       (1 - MathUtils.smoothstep(hue, 0.45, 0.7)) *
       MathUtils.smoothstep(wide / Math.max(r, 0.001), 0.25, 0.5),
     to = [r, g * 2 ** (much * 0.35), b * 2 ** much],
-    light = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722,
+    light = (c: number[]): number => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722,
     k = light([r, g, b]) / Math.max(light(to), 1e-4);
   return to.map((v) => v * k);
 };
-const sheetOf = async (id) => {
+const sheetOf = async (id: string): Promise<Buffer> => {
   const { data } = await sharp(`${folk}/${id}.webp`)
     .ensureAlpha()
     .resize(WIDE, TALL)
@@ -62,7 +72,7 @@ const sheetOf = async (id) => {
     const c = paler([0, 1, 2].map((q) => linear(data[o + q] / 255)));
     for (let q = 0; q < 3; q += 1) data[o + q] = Math.round(shown(Math.min(1, c[q])) * 255);
   }
-  const queue = [];
+  const queue: number[] = [];
   for (let k = 0; k < data.length / 4; k += 1) if (data[k * 4 + 3] >= CLEAR) queue.push(k);
   for (let q = 0; q < queue.length; q += 1) {
     const k = queue[q],
@@ -87,12 +97,18 @@ const sheetOf = async (id) => {
 const bodies = new Document(),
   scene = bodies.createScene(),
   buffer = bodies.createBuffer(),
-  sheets = [];
-const cut = (id, place) =>
-  (async () => {
-    const kind = list.find((k) => k.id === id),
+  sheets: Buffer[] = [];
+const cut = (id: string, place: number): Promise<void> =>
+  (async (): Promise<void> => {
+    const kind = needed(
+        list.find((k) => k.id === id),
+        `${id} is not in the list`,
+      ),
       sort = sortOf(id),
-      first = list.find((k) => sortOf(k.id) === sort).id,
+      first = needed(
+        list.find((k) => sortOf(k.id) === sort),
+        `${sort} is not in the list`,
+      ).id,
       body = bodyOf(id),
       names = keptOf(body.names),
       bones = kind.bones;
@@ -101,14 +117,15 @@ const cut = (id, place) =>
     const base = table(`${folk}/${first}.bones`),
       feast = table(`${lessons}/feasts-1-${sort}.pose`),
       cheers = table(`${folk}/cheers-1-${sort}.pose`),
-      waves = json(`${lessons}/feasts-1.json`)[sort].waves[0],
-      row = (t, k) => t.subarray(k * bones * 12, (k + 1) * bones * 12);
-    const at = (pose, bone, [x, y, z]) => {
+      waves = json<Record<string, { waves: number[] }>>(`${lessons}/feasts-1.json`)[sort].waves[0],
+      row = (t: Float32Array, k: number): Float32Array => t.subarray(k * bones * 12, (k + 1) * bones * 12);
+    const at = (pose: Float32Array, bone: number, point: ArrayLike<number>): number[] => {
+      const [x, y, z] = [point[0], point[1], point[2]];
       const m = pose.subarray(bone * 12, bone * 12 + 12);
       return [0, 1, 2].map((r) => m[r * 4] * x + m[r * 4 + 1] * y + m[r * 4 + 2] * z + m[r * 4 + 3]);
     };
-    const palms = strides.palms[id],
-      gap = (k) =>
+    const palms: number[][] = strides.palms[id],
+      gap = (k: number): number =>
         Math.hypot(
           ...[0, 1, 2].map(
             (q) =>
@@ -119,7 +136,7 @@ const cut = (id, place) =>
       meets = Array.from({ length: 20 }, (_, k) => k).sort((a, b) => gap(a) - gap(b))[0];
     const one = row(feast, waves + 3),
       both = Float32Array.from(one),
-      pair = (n) => names.indexOf(n.replace(/_l$/, "_r"));
+      pair = (n: string): number => names.indexOf(n.replace(/_l$/, "_r"));
     names.forEach((n, k) => {
       if (!/^(clavicle|upperarm|lowerarm|hand).*_l$/.test(n)) return;
       const from = one.subarray(pair(n) * 12, pair(n) * 12 + 12);
@@ -133,29 +150,35 @@ const cut = (id, place) =>
       both,
       row(base, kind.acts.phone[0] + STAND),
     ];
-    for (const [model, levels] of [
+    const models: [string, number[]][] = [
       ["near", [0]],
       ["far", [1, 2, 3, 4]],
-    ]) {
+    ];
+    for (const [model, levels] of models) {
       const doc = await io.read(`${folk}/${id}-${model}.glb`),
-        node = doc
-          .getRoot()
-          .listNodes()
-          .find((n) => n.getMesh()),
-        prim = node.getMesh().listPrimitives()[0],
-        count = prim.getAttribute("POSITION").getCount(),
+        node = needed(
+          doc
+            .getRoot()
+            .listNodes()
+            .find((n) => n.getMesh()),
+          `${id}-${model} has no mesh`,
+        ),
+        mesh = needed(node.getMesh(), `${id}-${model} has no mesh`),
+        prim = needed(mesh.listPrimitives()[0], `${id}-${model} has no primitive`),
+        position = needed(prim.getAttribute("POSITION"), `${id}-${model} has no positions`),
+        count = position.getCount(),
         world = node.getWorldMatrix();
-      const read = (name, size) => {
-        const a = prim.getAttribute(name),
+      const read = (name: string, size: number): Float32Array => {
+        const a = needed(prim.getAttribute(name), `${id}-${model} has no ${name}`),
           v = new Float32Array(count * size),
-          e = [];
+          e: number[] = [];
         for (let k = 0; k < count; k += 1) {
           a.getElement(k, e);
           for (let q = 0; q < size; q += 1) v[k * size + q] = e[q];
         }
         return v;
       };
-      const moved = (v, w) => {
+      const moved = (v: Float32Array, w: number): Float32Array => {
         for (let k = 0; k < count; k += 1) {
           const [x, y, z] = v.subarray(k * 3, k * 3 + 3);
           for (let r = 0; r < 3; r += 1)
@@ -168,7 +191,12 @@ const cut = (id, place) =>
         uv = read("TEXCOORD_0", 2),
         joints = read("JOINTS_0", 4),
         shares = read("WEIGHTS_0", 4),
-        index = Uint32Array.from(prim.getIndices().getArray()),
+        index = Uint32Array.from(
+          needed(
+            needed(prim.getIndices(), `${id}-${model} has no indices`).getArray(),
+            `${id}-${model} has no indices`,
+          ),
+        ),
         sheet = sheets[place];
       const posed = poses.map((pose) => {
         const to = new Float32Array(count * 3);
@@ -219,7 +247,7 @@ const cut = (id, place) =>
           const o = k - (k % 3);
           return all[o] !== all[o + 1] && all[o + 1] !== all[o + 2] && all[o] !== all[o + 2];
         });
-      const shapes = levels.map((level) => {
+      const shapes = levels.map((level): Uint32Array => {
         const many = LEVELS[level],
           fine = level < FINE,
           from = fine ? index : flat;
@@ -233,16 +261,22 @@ const cut = (id, place) =>
           null,
           many * 3,
           1e3,
-          ["Permissive", "ErrorAbsolute", ...(fine ? [] : ["Prune"])],
+          fine ? ["Permissive", "ErrorAbsolute"] : ["Permissive", "ErrorAbsolute", "Prune"],
         )[0];
       });
       shapes.forEach((shape, nth) => {
         const level = levels[nth],
           packs = level > 0;
         const used = [...new Set(shape)],
-          to = new Map(used.map((k, i) => [k, i])),
-          faces = Array.from(shape, (k) => to.get(k)),
-          all = { at: poses.map(() => []), normal: [], uv: [], rest: [], dye: [] };
+          to = new Map<number, number>(used.map((k, i) => [k, i])),
+          faces: number[] = Array.from(shape, (k) => needed(to.get(k), `unknown corner ${k}`)),
+          all: { at: number[][]; normal: number[]; uv: number[]; rest: number[]; dye: number[] } = {
+            at: poses.map(() => []),
+            normal: [],
+            uv: [],
+            rest: [],
+            dye: [],
+          };
         for (const k of used) {
           posed.forEach((v, i) => all.at[i].push(...v.subarray(k * 3, k * 3 + 3)));
           all.normal.push(n[k * 3], n[k * 3 + 1], n[k * 3 + 2], 0);
@@ -253,7 +287,7 @@ const cut = (id, place) =>
         const [LONG, HIGH, STICK] = level < FINE ? [0.3, 0.15, 0.42] : [0.36, 0.2, 0.4],
           cloth = level === 0 ? 5 : level === 1 ? 3 : 1,
           hung = [],
-          push = (dx, dy, part, u, v) => {
+          push = (dx: number, dy: number, part: number, u: number, v: number): number => {
             poses.forEach((pose, i) => {
               const [x, y, z] = at(pose, palms[1][0], palms[1].slice(1));
               all.at[i].push(x - dx, y + dy, z + 0.03);
@@ -279,7 +313,14 @@ const cut = (id, place) =>
             c = push(0, STICK + 0.02, 1, 0, 0);
           faces.push(a, b, c);
         }
-        const wears = ({ at: spots, up, rest, index: own }, part, bone, from, size, high) => {
+        const wears = (
+          { at: spots, up, rest, index: own }: Shape,
+          part: number,
+          bone: number,
+          from: number[],
+          size: number,
+          high: boolean,
+        ): void => {
           const first = all.dye.length / 4;
           spots.forEach((s, k) => {
             const spot = s.map((v, q) => from[q] + v * size);
@@ -293,18 +334,20 @@ const cut = (id, place) =>
           });
           faces.push(...own.map((k) => first + k));
         };
-        const [round, rows] = [
-          [12, 5],
-          [7, 3],
-          [5, 2],
-          [4, 1],
-          [3, 1],
-        ][level];
+        const sizes: [number, number][] = [
+            [12, 5],
+            [7, 3],
+            [5, 2],
+            [4, 1],
+            [3, 1],
+          ],
+          [round, rows] = sizes[level];
         wears(level < FINE ? cap(round) : tent(round), 3, HEAD, skull, headOf(skull[1]), true);
         if (level < FINE) wears(foam(Math.max(5, round - 2)), 4, HEAD, skull, headOf(skull[1]), true);
         wears(cape(level < 2 ? 4 : level < 3 ? 2 : 1, rows), 5, BACK, [0, neck, 0], sizeOf(neck), false);
-        const accessor = (type, array) => bodies.createAccessor().setType(type).setArray(array).setBuffer(buffer),
-          mm = (v) => Int16Array.from(v, (q) => Math.round(q * 1000)),
+        const accessor = (type: "SCALAR" | "VEC2" | "VEC3" | "VEC4", array: TypedArray) =>
+            bodies.createAccessor().setType(type).setArray(array).setBuffer(buffer),
+          mm = (v: number[]): Int16Array<ArrayBuffer> => new Int16Array(v.map((q) => Math.round(q * 1000))),
           made = bodies
             .createPrimitive()
             .setIndices(accessor("SCALAR", Uint16Array.from(faces)))

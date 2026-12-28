@@ -1,12 +1,20 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptEncoder } from "meshoptimizer";
-import { BoxGeometry, Color, Euler, Matrix4, Quaternion, Vector3 } from "three";
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  Color,
+  type ColorRepresentation,
+  Euler,
+  Matrix4,
+  Quaternion,
+  Vector3,
+} from "three";
 import { writer } from "./glb.ts";
 import { holes, smears } from "../../src/people/hull.ts";
-import { shellOf } from "../../src/people/source.ts";
+import { shellOf, type Shell } from "../../src/people/source.ts";
 const [rides] = process.argv.slice(2),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }),
   write = writer(io, true);
@@ -23,13 +31,13 @@ export const KIND = {
   },
   PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
 export const heap = () => {
-  const at = [],
-    up = [],
-    tone = [],
-    part = [],
-    index = [],
+  const at: number[] = [],
+    up: number[] = [],
+    tone: number[] = [],
+    part: number[] = [],
+    index: number[] = [],
     rgb = new Color();
-  const point = (p, n, colour, kind, own = [0, 0, 0, 0]) => {
+  const point = (p: number[], n: number[], colour: ColorRepresentation, kind: number, own = [0, 0, 0, 0]) => {
     rgb.set(colour);
     at.push(...p);
     up.push(...n);
@@ -37,13 +45,24 @@ export const heap = () => {
     part.push(...own);
     return at.length / 3 - 1;
   };
-  const quad = (p, n, colour, kind, own) => {
+  const ownAt = (own: number[] | number[][] | undefined, k: number): number[] | undefined => {
+    if (!own) return undefined;
+    if (typeof own[0] === "number") return own as number[];
+    return (own as number[][])[k];
+  };
+  const quad = (
+    p: number[][],
+    n: number[] | number[][],
+    colour: ColorRepresentation,
+    kind: number,
+    own?: number[] | number[][],
+  ) => {
     const o = p.map((q, k) =>
-      point(q, Array.isArray(n[0]) ? n[k] : n, colour, kind, own?.[k] && Array.isArray(own[0]) ? own[k] : own),
+      point(q, Array.isArray(n[0]) ? (n as number[][])[k] : (n as number[]), colour, kind, ownAt(own, k)),
     );
     index.push(o[0], o[1], o[2], o[0], o[2], o[3]);
   };
-  const add = (g, colour, kind, m = new Matrix4(), own) => {
+  const add = (g: BufferGeometry, colour: ColorRepresentation, kind: number, m = new Matrix4(), own?: number[]) => {
     const c = g.clone().applyMatrix4(m),
       P = c.attributes.position,
       N = c.attributes.normal,
@@ -54,23 +73,23 @@ export const heap = () => {
   };
   return { at, up, tone, part, index, quad, add };
 };
-export const put = (x, y, z, rx = 0, ry = 0, rz = 0, size = [1, 1, 1]) =>
+export const put = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, size = [1, 1, 1]) =>
     new Matrix4().compose(
       new Vector3(x, y, z),
       new Quaternion().setFromEuler(new Euler(rx, ry, rz)),
-      new Vector3(...size),
+      new Vector3(size[0], size[1], size[2]),
     ),
-  box = (x, y, z) => new BoxGeometry(x, y, z);
+  box = (x: number, y: number, z: number) => new BoxGeometry(x, y, z);
 const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 },
-  worst = (views, but) =>
+  worst = (views: Record<string, number>, but: string) =>
     Math.max(
       ...Object.entries(views)
         .filter(([view]) => view !== but)
         .map(([, v]) => v),
     );
-const shells = new Map();
+const shells = new Map<string, Shell>();
 let sound = true;
-export const cast = async (id, level, h, joint) => {
+export const cast = async (id: string, level: string, h: Shell, joint: string) => {
   const file = `${rides}/${id}-${level}.glb`,
     fine = level === "near",
     count = await write(
@@ -85,8 +104,9 @@ export const cast = async (id, level, h, joint) => {
     ),
     own = await shellOf(file);
   if (fine) shells.set(id, own);
-  const near = shells.get(id),
-    see = holes(own, own, 0.04),
+  const near = shells.get(id);
+  if (!near) throw new Error(`${id} has no near shell`);
+  const see = holes(own, own, 0.04),
     bad = worst(see, joint),
     shape = fine ? 0 : worst(holes(near, own, 0.12), joint),
     ink = fine ? 0 : worst(smears(near, own, 0.35), joint);
@@ -102,10 +122,12 @@ export const cast = async (id, level, h, joint) => {
   );
   return count;
 };
-export const list = (rows) => {
+export const list = (rows: { id: string }[]) => {
   if (!sound) process.exit(1);
   const file = `${rides}/transit.json`,
     mine = new Set(rows.map((r) => r.id)),
-    had = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).filter((r) => !mine.has(r.id)) : [];
+    had: { id: string }[] = existsSync(file)
+      ? (JSON.parse(readFileSync(file, "utf8")) as { id: string }[]).filter((r) => !mine.has(r.id))
+      : [];
   writeFileSync(file, JSON.stringify([...had, ...rows]));
 };

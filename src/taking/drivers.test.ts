@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { rowOf } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
+import vehicles from "../contracts/vehicles.json" with { type: "json" };
+import { driverNameOf } from "../contracts/vehicles.ts";
 import { alongOf, driverOf, lineOf, people, table, temperOf, whoOf } from "./drivers.ts";
 import { rides } from "./taking.ts";
 
@@ -11,13 +13,19 @@ const all = Array.from({ length: 4096 }, (_, own) => own),
   FOLK = new URL("../../builder/page/models/folk/", import.meta.url);
 test("every ride he can take has somebody who drives it, and every name in the table is known", () => {
   assert.deepEqual(
-    Object.keys(rides.takes).filter((m) => m !== "horse" && !(table.drives[m] in table.who)),
+    Object.keys(rides.takes).filter((m) => {
+      if (m === "horse") return false;
+      const driver = driverNameOf(m);
+      return !driver || !(driver in table.who);
+    }),
     [],
   );
   assert.deepEqual(
-    Object.keys(table.drives).filter((m) => !(m in rides.takes)),
+    Object.keys(vehicles.models).filter((m) => m !== "bus" && !(m in rides.takes)),
     [],
   );
+  for (const [model, row] of Object.entries(vehicles.models))
+    assert.ok(row.driver in table.who, `${model}: ${row.driver}`);
   for (const [name, w] of Object.entries(table.who)) {
     assert.ok(!w.clothes || w.clothes in table.clothes, name);
     for (const t of Object.keys(w.takes)) assert.ok(t in table.tempers, `${name} ${t}`);

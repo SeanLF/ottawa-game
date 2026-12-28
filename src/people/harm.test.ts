@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { hard } from "../crash/rule.ts";
 import { deeds, energyOf, type Harm, harmOf, mild, rises, suffers, times } from "./harm.ts";
 import law from "../taking/law.json" with { type: "json" };
-import weights from "../traffic/weights.json" with { type: "json" };
+import vehicles from "../contracts/vehicles.json" with { type: "json" };
 
 const ORDER: readonly Harm[] = ["stumbles", "falls", "hurt", "dead"],
   KMH = 1 / 3.6,
@@ -27,7 +27,7 @@ test("a car kills hardly anybody at 30 km/h, some at 60 and nearly everybody at 
   assert.equal(died(90), 1);
 });
 test("faster is never milder, and an old person never gets off more lightly", () => {
-  for (const ride of Object.keys(weights.his))
+  for (const ride of Object.keys(vehicles.riders))
     for (const toss of [0, 0.5, 1])
       for (let v = 0; v < 30; v += 0.5) {
         assert.ok(level(harmOf(ride, v + 0.5, false, toss)) >= level(harmOf(ride, v, false, toss)));
