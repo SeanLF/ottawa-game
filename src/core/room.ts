@@ -1,3 +1,5 @@
+import { boxClearances, nearestPoint, overlapsHeight } from "./solid.ts";
+
 export interface Edges {
   edges?: Float32Array;
 }
@@ -25,7 +27,7 @@ const gridOf = (e: Float32Array): Map<number, number[]> => {
 export const beside = (e: Float32Array, k: number, z: number): boolean => {
   const from = e[k + 4],
     base = e[k + 6];
-  return z >= base + from - (from ? 0.3 : 9) && z <= base + e[k + 5] + 0.4;
+  return overlapsHeight({ bottom: base + from - (from ? 0.3 : 9), top: base + e[k + 5] + 0.4 }, z);
 };
 export const wallsNear = (
   list: Iterable<Edges | undefined>,
@@ -46,12 +48,8 @@ export const wallsNear = (
 export const farFromWalls = (near: readonly number[], x: number, y: number): number => {
   let best = Infinity;
   for (let k = 0; k < near.length; k += 4) {
-    const ax = near[k],
-      ay = near[k + 1],
-      dx = near[k + 2] - ax,
-      dy = near[k + 3] - ay,
-      u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    best = Math.min(best, Math.hypot(x - ax - dx * u, y - ay - dy * u));
+    const [a, b] = nearestPoint([near[k], near[k + 1]], [near[k + 2], near[k + 3]], x, y);
+    best = Math.min(best, Math.hypot(x - a, y - b));
   }
   return best;
 };
@@ -135,16 +133,11 @@ export interface Box {
 }
 export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
   for (const b of boxes) {
-    const ox = x - b.x,
-      oy = y - b.y;
-    if (Math.abs(ox) > 14 || Math.abs(oy) > 14) continue;
-    const along = ox * b.dx + oy * b.dy,
-      side = oy * b.dx - ox * b.dy,
-      half = b.wide / 2 + me,
-      to = b.front + me,
-      from = b.rear - me;
-    if (along >= to || along <= from || Math.abs(side) >= half) continue;
-    const out = [half - side, half + side, to - along, along - from],
+    if (Math.abs(x - b.x) > 14 || Math.abs(y - b.y) > 14) continue;
+    const inBox = boxClearances(b, x, y, me);
+    if (!inBox) continue;
+    const { along, side, half, to, from } = inBox,
+      out = [half - side, half + side, to - along, along - from],
       k = out.indexOf(Math.min(...out)),
       a = k === 2 ? to : k === 3 ? from : along,
       s = k === 0 ? half : k === 1 ? -half : side;

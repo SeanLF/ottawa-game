@@ -3,6 +3,7 @@ import { attribute } from "three/tsl";
 import { cellOf } from "../core/cells";
 import { Surface } from "../draw/blocks/surface.ts";
 import { hash } from "../core/chance.ts";
+import { floorSurface, type Solid, solidAt } from "../core/solid.ts";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
 import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../water/kinds";
 import { built } from "../water/stone";
@@ -13,22 +14,23 @@ import { type Cut, type Flight, flight, footed, type Stair, flatAt, standing } f
 import { bandsOf } from "./painted";
 import rules from "./stairs.json";
 
-const all = new Map<number, Flight[]>(),
+const all = new Map<number, Solid[]>(),
   CELL = 64,
   PLOT = 128;
 export const settle = (stairs: Stair[]): Flight[] =>
   stairs.map((stair) => {
-    const f = flight(footed(stair, rampAt));
+    const f = flight(footed(stair, rampAt)),
+      surface = floorSurface((x, y) => standing(f, x, y));
     for (let a = Math.floor(f.box[0] / CELL); a <= Math.floor(f.box[2] / CELL); a += 1)
       for (let b = Math.floor(f.box[1] / CELL); b <= Math.floor(f.box[3] / CELL); b += 1)
-        all.set(cellOf(a, b), [...(all.get(cellOf(a, b)) ?? []), f]);
+        all.set(cellOf(a, b), [...(all.get(cellOf(a, b)) ?? []), surface]);
     return f;
   });
 export const stairAt = (x: number, y: number): number | null => {
   const near = all.get(cellOf(Math.floor(x / CELL), Math.floor(y / CELL)));
   if (near)
-    for (const f of near) {
-      const z = standing(f, x, y);
+    for (const surface of near) {
+      const z = solidAt(surface, { x, y })?.standing ?? null;
       if (z !== null) return z;
     }
   return null;
