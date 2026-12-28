@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Exhibit } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { FRONT_EAST, type Source } from "./items-source.ts";
 
 const NAMES = [
   ["ordinary", "Ordinary person"],
@@ -36,6 +36,7 @@ const makePerson = async (what: string): Promise<THREE.Object3D> => {
 
 export const personSource: Source = {
   name: "person",
+  front: FRONT_EAST,
   list: async () =>
     NAMES.map(
       ([kind, name]): Exhibit => ({
