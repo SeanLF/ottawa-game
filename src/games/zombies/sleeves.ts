@@ -1,4 +1,7 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
+import { attribute, fwidth, mix, positionGeometry, smoothstep, step, texture, uniform, varying, vec3 } from "three/tsl";
+import { Surface } from "../../draw/blocks/surface.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chillOf, coated, oldWear, rowOf, wearOf, WORN } from "../../people/clothes";
 import { MINE } from "../../people/mine";
@@ -19,10 +22,61 @@ const SHOULDER = [0.215, 1.378, 0.012] as const,
   SIDE = 4,
   ROUND = 20,
   ROWS = 34;
-const SHIRT = new THREE.Color("#e9e4d8"),
-  white = new THREE.Color(1, 1, 1);
-const handy =
-  "float handed = 0.0; for (int q = 0; q < 4; q += 1) handed += skinWeight[q] * step(2.5, mod(skinIndex[q], 4.0));";
+const SHIRT = new THREE.Color("#e9e4d8");
+const NIGHT = vec3(0.34, 0.5, 0.78);
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type F = Node<"float">;
+const paints = () => ({
+  coat: uniform(new THREE.Color()),
+  glove: uniform(new THREE.Color()),
+  dim: uniform(1),
+  dark: uniform(0),
+  covered: uniform(0),
+  gloved: uniform(0),
+});
+type Paints = ReturnType<typeof paints>;
+const threads = (): F => {
+  const weave = positionGeometry.mul(900),
+    thread = weave.x.add(weave.y).sin().mul(weave.y.sub(weave.z).sin()),
+    close = smoothstep(0.2, 1.4, fwidth(weave).length()).oneMinus();
+  return thread.mul(close).mul(0.09).add(0.98) as unknown as F;
+};
+const cloth = ({ coat, dim }: Paints): Surface =>
+  new Surface(
+    "own sleeve",
+    () => {
+      const tint = varying(attribute<"vec2">("tint", "vec2")) as unknown as V2,
+        shirt = vec3(SHIRT.r, SHIRT.g, SHIRT.b);
+      return {
+        look: "cloth",
+        pixel: mix(vec3(coat.r, coat.g, coat.b), shirt, tint.y)
+          .mul(tint.x)
+          .mul(threads())
+          .mul(dim) as unknown as V3,
+      };
+    },
+    THREE.DoubleSide,
+  );
+const palm = ({ glove, covered, gloved, dark }: Paints, bare: THREE.TextureNode): Surface =>
+  new Surface("own hand", () => {
+    const joints = attribute<"vec4">("skinIndex", "vec4"),
+      shares = attribute<"vec4">("skinWeight", "vec4"),
+      hand = varying(shares.dot(step(2.5, joints.mod(4)))) as unknown as F,
+      on = gloved.mul(step(0.3, hand)),
+      seam = smoothstep(0.86, 0.9, positionGeometry.x.mul(420).add(positionGeometry.z.mul(260)).sin())
+        .mul(step(hand, 0.8))
+        .mul(0.35)
+        .oneMinus();
+    return {
+      look: "skin",
+      pixel: mix(bare.rgb, vec3(glove.r, glove.g, glove.b).mul(seam), on).mul(
+        mix(vec3(1), NIGHT, dark),
+      ) as unknown as V3,
+      rough: mix(0.8, 0.62, on) as unknown as F,
+      hole: covered.mul(step(hand, 0.12)).oneMinus() as unknown as F,
+    };
+  });
 const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry => {
   const flip = side ? -1 : 1,
     at = (p: readonly number[], bone: string): THREE.Vector3 => {
@@ -82,55 +136,14 @@ const arm = (side: 0 | 1, shirt: boolean, hers: boolean): THREE.BufferGeometry =
   return g;
 };
 export const sleeves = (
-  arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>,
-): { mesh: THREE.SkinnedMesh; step: (night: number) => void; stow: () => void } => {
-  const tone = { value: new THREE.Color() },
-    glove = { value: new THREE.Color() },
-    wears = { value: new THREE.Vector2() },
-    look = new THREE.MeshStandardMaterial({ roughness: 0.93, side: THREE.DoubleSide }),
+  arms: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material>,
+  skin: THREE.Texture,
+): { bare: (map: THREE.Texture) => void; step: (night: number) => void; stow: () => void } => {
+  const paint = paints(),
+    print = texture(skin),
+    look = cloth(paint),
     mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), look);
-  look.customProgramCacheKey = () => "sleeve";
-  look.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTone: tone, uShirt: { value: SHIRT } });
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec2 tint; varying vec2 vTint; varying vec3 vCloth;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTint = tint; vCloth = position;");
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        "#include <common>",
-        "#include <common>\nuniform vec3 uTone; uniform vec3 uShirt; varying vec2 vTint; varying vec3 vCloth;",
-      )
-      .replace(
-        "#include <color_fragment>",
-        "ploughed = 1.0; vec3 weaveS = vCloth * 900.0; float threadS = sin(weaveS.x + weaveS.y) * sin(weaveS.y - weaveS.z), nearS = 1.0 - smoothstep(0.2, 1.4, length(fwidth(weaveS))); diffuseColor.rgb *= mix(uTone, uShirt, vTint.y) * vTint.x * (0.94 + 0.10 * snowN(vCloth.xy * 60.0) + 0.09 * threadS * nearS);",
-      );
-  };
-  arms.material.customProgramCacheKey = () => "gloved";
-  arms.material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uGlove: glove, uWears: wears });
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        "#include <common>\nuniform vec2 uWears; varying float vHanded; varying vec3 vCloth;",
-      )
-      .replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>\n${handy}\nvHanded = handed; vCloth = position; transformed += normal * mix(-0.006 * uWears.x, 0.0026 * uWears.y, smoothstep(0.35, 0.7, handed));`,
-      );
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        "#include <common>",
-        "#include <common>\nuniform vec3 uGlove; uniform vec2 uWears; varying float vHanded; varying vec3 vCloth;",
-      )
-      .replace(
-        "#include <color_fragment>",
-        "#include <color_fragment>\nif (uWears.x > 0.5 && vHanded < 0.12) discard; ploughed = 1.0; float gloved = uWears.y * step(0.3, vHanded); diffuseColor.rgb = mix(diffuseColor.rgb, uGlove * (0.86 + 0.22 * snowN(vCloth.xy * 240.0)) * (1.0 - 0.35 * smoothstep(0.86, 0.9, sin(vCloth.x * 420.0 + vCloth.z * 260.0)) * step(vHanded, 0.8)), gloved);",
-      )
-      .replace(
-        "#include <roughnessmap_fragment>",
-        "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, gloved);",
-      );
-  };
+  arms.material = palm(paint, print);
   mesh.bindMode = THREE.DetachedBindMode;
   mesh.matrixAutoUpdate = mesh.frustumCulled = false;
   mesh.bind(arms.skeleton, arms.bindMatrix);
@@ -139,7 +152,9 @@ export const sleeves = (
     shirts = "",
     on = false;
   return {
-    mesh,
+    bare: (map) => {
+      print.value = map;
+    },
     step: (night) => {
       const { month } = world.get(),
         cold = chillOf(month, skies().snow),
@@ -153,9 +168,10 @@ export const sleeves = (
         on = era || costume !== null || coated(row, cold);
         const [coat, , leather, pieces] =
           costume?.wear ?? (era ? oldWear(person, row, cold, MINE.own) : wearOf(row, cold, MINE.own));
-        tone.value.set(coat);
-        glove.value.set(era ? 0x2e2721 : leather);
-        wears.value.set(on ? 1 : 0, on && (pieces & WORN.gloves || (!costume && coated(row, cold))) ? 1 : 0);
+        paint.coat.value.set(coat);
+        paint.glove.value.set(era ? 0x2e2721 : leather);
+        paint.covered.value = Number(on);
+        paint.gloved.value = Number(on && Boolean(pieces & WORN.gloves || (!costume && coated(row, cold))));
         const hers = isHers(person),
           cut = `${era} ${hers}`;
         if (shirts !== cut) {
@@ -164,13 +180,15 @@ export const sleeves = (
           mesh.geometry = mergeGeometries([arm(0, era, hers), arm(1, era, hers)]);
         }
       }
-      look.color.copy(white).multiplyScalar(1 - 0.35 * night);
+      paint.dark.value = night;
+      paint.dim.value = 1 - 0.35 * night;
       mesh.visible = on;
     },
     stow: () => {
       arms.remove(mesh);
       mesh.geometry.dispose();
       look.dispose();
+      arms.material.dispose();
     },
   };
 };

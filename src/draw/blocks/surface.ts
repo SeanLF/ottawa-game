@@ -22,6 +22,7 @@ export interface Parts {
   normal?: Node<"vec3">;
   unlit?: boolean;
   rough?: Node<"float">;
+  metal?: Node<"float">;
   shine?: Node<"float">;
   glow?: Node<"vec3">;
   hole?: Node<"float">;

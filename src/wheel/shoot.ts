@@ -30,7 +30,6 @@ import { skulls } from "../player/helmet";
 import type { BladeId } from "../melee/blades.ts";
 import { type GunId, isGun } from "../games/zombies/guns.ts";
 import { made as guns, metal as steel } from "../games/zombies/made.ts";
-import { moving } from "../games/zombies/weapon";
 import { shapes, stuff } from "../melee/shapes";
 import { jet } from "../planes/jet";
 import { firstOf, type Own } from "../taking/garage.ts";
@@ -316,10 +315,7 @@ const made = async (id: GunId | BladeId, face = Math.PI / 2) => {
   const shape = isGun(id) ? guns[id] : shapes[id];
   if (!shape) throw new Error(`${id} comes from a file`);
   const scene = stage(),
-    mesh = new THREE.Mesh(
-      shape(),
-      isGun(id) ? moving(steel(), { value: 0 }, { value: new THREE.Vector4() }, true) : stuff(),
-    ),
+    mesh = new THREE.Mesh(shape(), isGun(id) ? steel() : stuff()),
     box = new THREE.Box3(),
     mid = new THREE.Vector3(),
     size = new THREE.Vector3();

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { uni } from "../../core/core";
 import type { Hold } from "../../player/hold";
 import { type GunId, guns, rolled, slid, sprung } from "./guns.ts";
-import { EDGED, endsOf, gleams, SHINES } from "../../melee/edge.ts";
-import { made, metal as steel } from "./made.ts";
+import { endsOf, gleams } from "../../melee/edge.ts";
+import { made } from "./made.ts";
+import { steelwork } from "./steelwork.ts";
 import { recorded } from "./bearer";
 
 export interface Look {
@@ -24,52 +24,7 @@ const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(),
   SHOULDERS = new THREE.Vector3(0, -0.2, 0.06),
   ACROSS = new THREE.Vector3(1, 0, 0),
   SLACK = 0.45,
-  PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]),
-  DAY = new THREE.Color(1, 1, 1),
-  NIGHT = new THREE.Color(0.34, 0.5, 0.78);
-export const moving = (
-  m: THREE.MeshStandardMaterial,
-  back: THREE.IUniform<number>,
-  swing: THREE.IUniform<THREE.Vector4>,
-  own: boolean,
-): THREE.MeshStandardMaterial =>
-  Object.assign(m, {
-    customProgramCacheKey: () => (own ? "slides made" : "slides"),
-    onBeforeCompile: (s: THREE.WebGLProgramParametersWithUniforms) => {
-      Object.assign(s.uniforms, { uBack: back, uSwing: swing });
-      s.vertexShader = s.vertexShader
-        .replace(
-          "#include <common>",
-          `#include <common>
-uniform float uBack; uniform vec4 uSwing; varying float vSteel;
-vec3 swung(vec3 p, float turn, float roll) { float c = cos(turn), s = sin(turn), d = cos(roll), e = sin(roll); p = vec3(p.x, p.y * c + p.z * s, p.z * c - p.y * s); return vec3(p.x * d - p.y * e, p.x * e + p.y * d, p.z); }`,
-        )
-        .replace(
-          "#include <beginnormal_vertex>",
-          "float pins = step(1.5, uv.y) * step(uv.y, 2.5), rolls = step(2.5, uv.y); vec3 objectNormal = swung(normal, uSwing.x * pins, uSwing.y * rolls);",
-        )
-        .replace(
-          "#include <begin_vertex>",
-          "vec3 hub = vec3(0.0, uSwing.w * pins, uSwing.z * pins) + vec3(0.0, uSwing.w * rolls, 0.0), transformed = swung(position - hub, uSwing.x * pins, uSwing.y * rolls) + hub; transformed.z -= step(0.5, uv.y) * step(uv.y, 1.5) * uBack; vSteel = uv.x;",
-        );
-      s.fragmentShader = s.fragmentShader.replace(
-        "#include <common>",
-        `#include <common>\nvarying float vSteel;${own ? EDGED : ""}`,
-      );
-      s.fragmentShader = s.fragmentShader.replace(
-        "#include <color_fragment>",
-        "#include <color_fragment>\nploughed = 1.0;",
-      );
-      if (own)
-        s.fragmentShader = s.fragmentShader
-          .replace(
-            "#include <roughnessmap_fragment>",
-            "float roughnessFactor = mix(roughness, 0.34, min(vSteel, 1.0));",
-          )
-          .replace("#include <metalnessmap_fragment>", "float metalnessFactor = 0.7 * min(vSteel, 1.0);")
-          .replace("#include <emissivemap_fragment>", SHINES);
-    },
-  });
+  PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]);
 export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const row = guns[id],
     HIP = new THREE.Vector3(...row.hip),
@@ -96,14 +51,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
       recorded(scene, row.holds, load, row.soft === "air"),
       shape?.() ?? load(`gun-1-${id}`),
     ]),
-    metal = moving(
-      shape
-        ? steel()
-        : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, color: 0xffffff }),
-      back,
-      swing,
-      !!shape,
-    ),
+    metal = steelwork(back, swing, Boolean(shape)),
     gun = new THREE.Mesh(pistol, metal),
     far = new THREE.Mesh(pistol, metal),
     skin = who.arms.material as THREE.MeshStandardMaterial,
@@ -154,7 +102,6 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
       who.pumps(far - ahead(gone.hand), high);
     } else who.pumps(PUMPED.has(id) ? back.value : 0);
     if (!on) return;
-    skin.color.copy(DAY).lerp(NIGHT, uni.uNight.value);
     const shows = who.loading(),
       sway = go * (1 - aim * 0.85),
       jolt = kick * 0.7;

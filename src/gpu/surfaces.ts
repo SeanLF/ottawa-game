@@ -17,7 +17,7 @@ class Unlit extends THREE.MeshBasicNodeMaterial {
 }
 
 export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMaterial; hole?: F } => {
-  const { look, tone, pixel, normal, unlit, rough, shine, glow, hole, depth, shape } = surface.parts(),
+  const { look, tone, pixel, normal, unlit, rough, metal: steel, shine, glow, hole, depth, shape } = surface.parts(),
     row = rowOf(look),
     base = pixel ?? (tone ? (varying(tone) as V3) : vec3(1)),
     fresh = (): THREE.MeshStandardNodeMaterial => {
@@ -34,9 +34,12 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
     made = unlit ? new Unlit() : fresh();
   if (unlit) made.colorNode = base;
   if (normal) made.normalNode = normal;
-  if (rough && made instanceof THREE.MeshStandardNodeMaterial) made.roughnessNode = rough;
+  if (made instanceof THREE.MeshStandardNodeMaterial) {
+    made.roughnessNode = rough ?? made.roughnessNode;
+    made.metalnessNode = steel ?? made.metalnessNode;
+    made.emissiveNode = glow ?? made.emissiveNode;
+  }
   if (shine && "clearcoatNode" in made) made.clearcoatNode = shine;
-  if (glow && made instanceof THREE.MeshStandardNodeMaterial) made.emissiveNode = glow;
   if (hole) {
     made.opacityNode = hole;
     made.alphaTest = surface.alphaTest || 0.5;

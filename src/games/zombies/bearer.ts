@@ -73,8 +73,7 @@ export const recorded = async (
       half(`${MOVES}.bones`),
       limb(first),
       about(),
-    ]),
-    skin = new THREE.MeshStandardMaterial({ map: first.map, roughness: 0.8 });
+    ]);
   const cells = new Uint16Array(BONES * 12),
     floor = { value: 0 },
     body = await figure(MINE.body, BONES, 1, floor, cells),
@@ -84,7 +83,7 @@ export const recorded = async (
     bones = limbs.map(() => new THREE.Bone());
   body.whole.visible = false;
   scene.add(body.whole);
-  const arms = new THREE.SkinnedMesh(shape, skin),
+  const arms = new THREE.SkinnedMesh<THREE.BufferGeometry, THREE.Material>(shape),
     idle: Walk = { a: stood, x: 0, b: stood, y: 0, k: 0 },
     back = new THREE.Matrix4(),
     gun = new THREE.Matrix4(),
@@ -112,7 +111,7 @@ export const recorded = async (
         hers = look.hers;
         arms.geometry.dispose();
         arms.geometry = shape;
-        skin.map = look.skin;
+        cloth.bare(look.skin);
       })
       .catch((e: unknown) => {
         console.warn("no arms for him", String(e));
@@ -162,7 +161,7 @@ export const recorded = async (
     new THREE.Matrix4(),
   );
   arms.matrixAutoUpdate = false;
-  const cloth = sleeves(arms);
+  const cloth = sleeves(arms, first.skin);
   cloth.step(uni.uNight.value);
   body.feel.uHands.value = palms;
   if (points) {
@@ -295,7 +294,6 @@ export const recorded = async (
       cloth.stow();
       arms.skeleton.dispose();
       arms.geometry.dispose();
-      skin.dispose();
     },
   };
 };
