@@ -24,12 +24,16 @@ import {
   vec2,
   vec3,
   vec4,
+  varying,
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
 import { family } from "../contracts/material-looks.ts";
 import type { Lies } from "../contracts/surfaces.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { named } from "../draw/blocks/named.ts";
+import { lights, shut } from "../draw/blocks/now.ts";
+import { PLANS } from "../design/shops.ts";
+import { THEN } from "../old/trades.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { slabbed } from "./slabs.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
@@ -39,7 +43,7 @@ import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
 import { type Finish, FINISHES } from "./part.ts";
 import { carved } from "./carved.ts";
-import { openings, type Wall } from "./openings.ts";
+import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
 
@@ -204,7 +208,28 @@ const roomHere = (): F => {
   const side = vec2(normalWorldGeometry.z, normalWorldGeometry.x.negate()).normalize();
   return chanceNode(vec2(positionWorld.xz.dot(side).div(DEEP).floor(), positionWorld.y.div(STOREY).floor()));
 };
-const glass = (world: World, lit: boolean, open: boolean): Glazing => {
+type Lit = "never" | "always" | "office" | "room";
+const OFFICE = -1.5;
+const SOLD = 2,
+  STORE = 10;
+const litRoom = (): F => {
+  const code = attribute<"vec4">("room", "vec4").z as unknown as F,
+    sort = code
+      .greaterThan(THEN - 0.5)
+      .select(STORE, code.add(0.5).div(PLANS).floor().clamp(0, 11))
+      .toInt(),
+    open = smoothstep(-0.04, 0.04, shut.element(sort) as unknown as F),
+    kept = lights.element(step(OFFICE, code).toInt()) as unknown as F,
+    told = varying(code.greaterThan(-0.5).select(mix(LEFT_ON, 1, open).add(SOLD), kept)) as unknown as F;
+  return told.greaterThan(SOLD - 0.5).select(told.sub(SOLD), step(roomHere(), told)) as unknown as F;
+};
+const litShare = (world: World, when: Lit): F => {
+  if (when === "never") return float(0) as unknown as F;
+  if (when === "always") return world.night as unknown as F;
+  const on = when === "room" ? litRoom() : step(roomHere(), lights.element(0) as unknown as F);
+  return on.mul(world.night) as unknown as F;
+};
+const glass = (world: World, lit: Lit, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
     fine = spots(world.noise, 6, across()).g,
     dust = smoothstep(0.45, 1, spots(world.noise, 12, across()).a);
@@ -229,7 +254,7 @@ const glass = (world: World, lit: boolean, open: boolean): Glazing => {
       glassGlow = mix(
         behind().mul(room).mul(0.16),
         vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
-        lit ? world.night : float(0),
+        litShare(world, lit),
       ).mul(top.oneMinus()) as unknown as V3;
     m.emissiveNode = flameHere(neonPane(glassGlow, roomHere(), strength));
   }
@@ -326,9 +351,9 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
     slate,
     seam,
     paint: painted(world, own(), 0.42, "thing"),
-    glass: glass(world, false, false),
-    lit: glass(world, true, false),
-    shop: glass(world, false, true),
+    glass: glass(world, "never", false),
+    lit: glass(world, "always", false),
+    shop: glass(world, "never", true),
     glow: glow(world),
   };
 };
@@ -446,7 +471,7 @@ export const stoneSkin = (world: World, key: string, base: V3, rough: number, as
   if (row?.as === "metal") return metal(world, base, row.rough, row.share);
   return painted(world, base, row?.rough ?? rough, as);
 };
-export const paneSkin = (world: World, open = false): THREE.NodeMaterial => glass(world, false, open);
+export const paneSkin = (world: World, open = false, lit: Lit = "never"): THREE.NodeMaterial => glass(world, lit, open);
 export const pieceSkin = (world: World, key: string, colour: number, rough: number): THREE.NodeMaterial => {
   const old = made.get(key);
   if (old) return old;

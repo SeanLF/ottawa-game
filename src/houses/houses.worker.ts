@@ -59,7 +59,7 @@ const build = (
   aged: boolean,
 ): Built[] =>
   rings.map((ring, k) => ({
-    sink: (offices({ kind, top }) ? worked : (h: Sink) => h)(
+    sink: (offices({ kind, top, seed }) ? worked : (h: Sink) => h)(
       smoking(
         house({
           row,

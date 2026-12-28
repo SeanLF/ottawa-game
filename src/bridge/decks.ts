@@ -1,4 +1,5 @@
 import { named } from "../draw/blocks/named.ts";
+import { joined } from "../draw/joined.ts";
 import { measured, sides } from "./measure";
 import * as THREE from "three";
 import { abutments, hidden } from "./abutment";
@@ -469,5 +470,5 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     group.add(m);
   }
   if (d.truss.length) group.add(steel(d.truss));
-  scene.add(group);
+  scene.add(joined(group));
 };

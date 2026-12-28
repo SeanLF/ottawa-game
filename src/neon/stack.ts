@@ -30,8 +30,6 @@ export const stackOf = (t: Tower): Piece[] => {
     tiers = 3 + Math.floor(luck(1) * 3),
     shifts = luck(2) < 0.45,
     front = Math.floor(luck(3) * 3),
-    slimmest = Math.min(w, d),
-    cut = luck(4) < 0.4 ? slimmest * (0.1 + 0.16 * luck(5)) : 0,
     tone = luck(6);
   const add = (
     u: number,
@@ -53,7 +51,7 @@ export const stackOf = (t: Tower): Piece[] => {
       w: a,
       d: b,
       h,
-      cut: Math.min(cut, Math.min(a, b) * 0.3),
+      cut: 0,
       seed: luck(out.length + 20),
       front: kind,
       lit: 0.3 + 0.4 * luck(out.length + 40),
@@ -73,8 +71,7 @@ export const stackOf = (t: Tower): Piece[] => {
     const h = (room * part) / sum - JOINT;
     add(u, v, z, a, b, h, k === tiers - 1 && luck(9) < 0.3 ? FRONT.blind : (front + (luck(k + 60) < 0.25 ? 1 : 0)) % 3);
     if (a > 30 && luck(k + 70) < 0.6)
-      for (const side of [-1, 1])
-        add(u + side * (a / 2 + 0.4), v, z, 2.2, b * 0.34, h + JOINT * 0.7, FRONT.blind, { cut: 0 });
+      for (const side of [-1, 1]) add(u + side * (a / 2 + 0.4), v, z, 2.2, b * 0.34, h + JOINT * 0.7, FRONT.blind);
     z += h;
     if (k < tiers - 1) {
       add(u, v, z, a * 0.88, b * 0.88, JOINT, luck(k + 80) < 0.4 ? FRONT.light : FRONT.blind);
@@ -93,9 +90,9 @@ export const stackOf = (t: Tower): Piece[] => {
   add(u, v, z, a * 0.62, b * 0.62, 6 + 9 * luck(12), FRONT.blind);
   const mast = high > 180 || luck(13) < 0.35 ? 18 + 0.16 * high * luck(14) : 0;
   if (mast) {
-    add(u + a * 0.12, v, z, 1.5, 1.5, mast + 8, FRONT.blind, { cut: 0 });
-    add(u + a * 0.12, v, z + mast + 8, 2.2, 2.2, 2.2, FRONT.beacon, { cut: 0 });
-  } else add(u + a * 0.4, v + b * 0.4, z, 1.8, 1.8, 1.8, FRONT.beacon, { cut: 0 });
+    add(u + a * 0.12, v, z, 1.5, 1.5, mast + 8, FRONT.blind);
+    add(u + a * 0.12, v, z + mast + 8, 2.2, 2.2, 2.2, FRONT.beacon);
+  } else add(u + a * 0.4, v + b * 0.4, z, 1.8, 1.8, 1.8, FRONT.beacon);
   return out;
 };
 export const bridgesOf = (towers: readonly Tower[], most = 95): Piece[] => {

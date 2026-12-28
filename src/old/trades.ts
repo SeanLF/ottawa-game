@@ -1,7 +1,7 @@
 import { PLANS } from "../design/shops.ts";
 import told from "./shops.json" with { type: "json" };
 
-const THEN = 64;
+export const THEN = 64;
 const SORT = "1890/1890 ";
 const { trades } = told,
   called = new Map(trades.map(({ name }, k) => [name, k])),

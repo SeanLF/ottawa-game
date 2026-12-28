@@ -4,21 +4,22 @@ import { attribute, color, float, select } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { createSkyscraperMaterial, SkyscraperGenerator } from "three/addons/generators/city/SkyscraperGenerator.js";
 import { me } from "../core/core";
-import { detailLevel } from "../detail/settings.ts";
+import { quality } from "../detail/settings.ts";
 import { closest, type Range } from "./close.ts";
 import rules from "./close.json" with { type: "json" };
 import type { Piece } from "./stack.ts";
 import { neonStrength } from "./values";
 
 const GROWN = 0.99,
-  MOVED = 6;
+  MOVED = 6,
+  BY_DAY = 0.25;
 const LEDGE = 3;
 const skins = (): Material[] =>
   rules.skins.map(({ wall, strip, glow }) => {
     const skin = createSkyscraperMaterial(color(wall), { weathering: false, relief: false }),
       ledge = attribute<"float">("partId", "float").sub(LEDGE).abs().lessThan(0.5),
       own = skin.emissiveNode as unknown as ReturnType<typeof color>;
-    skin.emissiveNode = own.add(
+    skin.emissiveNode = own.mul(now.night.mul(1 - BY_DAY).add(BY_DAY)).add(
       color(strip)
         .mul(select(ledge, float(glow), float(0)))
         .mul(now.night.mul(0.9).add(0.1)),
@@ -31,7 +32,7 @@ const meshOf = (p: Piece, skin: Material): THREE.Mesh => {
       seed: 1 + Math.floor(p.seed * 9999),
       footprint: { width: p.w, depth: p.d },
       totalHeight: p.h,
-      chamferWidth: p.cut,
+      chamferWidth: 0,
       setbackDepth: 0,
       acChance: 0.04,
     },
@@ -49,6 +50,7 @@ export const towersNear = (pieces: readonly Piece[], size: THREE.InstancedBuffer
     made = new Map<number, THREE.Mesh>();
   let looks: Material[] | null = null,
     at = { x: Infinity, y: Infinity },
+    level: ReturnType<typeof quality> | null = null,
     wanted: number[] = [];
   const box = (k: number, inset: number): void => {
     const { w, d, h, cut } = pieces[k];
@@ -66,8 +68,14 @@ export const towersNear = (pieces: readonly Piece[], size: THREE.InstancedBuffer
   const stands = ({ anchors: [ax, ay, bx, by] }: Piece): boolean =>
     Math.min(neonStrength(ax, ay, "w"), neonStrength(bx, by, "w")) > GROWN;
   const rangeOf = (): Range => {
-    const level = detailLevel();
-    return { reach: rules.reach[level], most: rules.most[level], keep: rules.keep, tallest: rules.tallest };
+    const { towerReach, towers } = quality();
+    return { reach: towerReach, most: towers, keep: rules.keep, tallest: rules.tallest };
+  };
+  const choose = (): void => {
+    if (level === quality() && Math.hypot(at.x - me.x, at.y - me.y) <= MOVED) return;
+    level = quality();
+    at = { x: me.x, y: me.y };
+    wanted = closest(pieces, at, rangeOf(), new Set(made.keys()));
   };
   return {
     group,
@@ -77,10 +85,7 @@ export const towersNear = (pieces: readonly Piece[], size: THREE.InstancedBuffer
         at = { x: Infinity, y: Infinity };
         return;
       }
-      if (Math.hypot(at.x - me.x, at.y - me.y) > MOVED) {
-        at = { x: me.x, y: me.y };
-        wanted = closest(pieces, at, rangeOf(), new Set(made.keys()));
-      }
+      choose();
       for (const k of [...made.keys()]) if (!wanted.includes(k) || !stands(pieces[k])) drop(k);
       const next = wanted.find((k) => !made.has(k) && stands(pieces[k]));
       if (next === undefined) return;
