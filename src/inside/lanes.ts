@@ -15,6 +15,8 @@ export const spotOf = (d: Door, side: number, out: number): Point => [
   d.at[1] - d.out[0] * side + d.out[1] * out,
 ];
 export const openOf = (d: Door): number => d.open ?? sizes.open;
+const stopOf = (d: Door): number =>
+  sizes.front + (d.open === undefined ? GUIDES * Math.max(0, d.half - sizes.open) : 0);
 const under = (bends: readonly (readonly [number, number])[], far: number): number => {
   let [x, z] = [0, 0];
   for (const [a, b] of bends) {
@@ -146,14 +148,8 @@ export const lanes = (plan: Plan) => {
       .flatMap(({ door, high }) =>
         [-1, 1].flatMap((s) =>
           [
-            [
-              ...spotOf(door, s * openOf(door), sizes.front),
-              ...spotOf(door, s * door.half, sizes.front + GUIDES * Math.max(0, door.half - openOf(door))),
-            ],
-            [
-              ...spotOf(door, s * door.half, sizes.front + GUIDES * Math.max(0, door.half - openOf(door))),
-              ...spotOf(door, s * door.half, 0),
-            ],
+            [...spotOf(door, s * openOf(door), sizes.front), ...spotOf(door, s * door.half, stopOf(door))],
+            [...spotOf(door, s * door.half, stopOf(door)), ...spotOf(door, s * door.half, 0)],
           ].flatMap((seg) => [...seg, 0.3, high, door.street, 0]),
         ),
       ),
