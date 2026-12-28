@@ -4,7 +4,7 @@ import { MeshoptEncoder } from "meshoptimizer";
 import { io } from "../people/source.ts";
 import rules from "./parts.json" with { type: "json" };
 
-interface RawShape {
+export interface RawShape {
   v: number[][];
   n: number[][];
   uv: number[][];
@@ -13,7 +13,7 @@ interface RawShape {
   t: number[][];
   to?: number[][];
 }
-interface RawBody {
+export interface RawBody {
   shapes: Record<string, RawShape>;
   off: number[][][];
   way: number[][][];
