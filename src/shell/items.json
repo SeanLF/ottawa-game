@@ -126,6 +126,18 @@
       "name": "Museum and memorial",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "People",
+      "source": "person",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Animals",
+      "source": "animal",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
