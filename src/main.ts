@@ -1578,13 +1578,11 @@ let pictureAt = Infinity,
   pavedAsked = false,
   treesAsked = false,
   physicsAsked = false;
-const quiet = (): boolean =>
-  curtain.phase === "open" &&
-  performance.now() - pictureAt > limits.afterPictureMs &&
-  rest &&
-  !document.hidden &&
-  !constrained();
-const background = quietWork(quiet);
+const settled = (): boolean =>
+  curtain.phase === "open" && performance.now() - pictureAt > limits.afterPictureMs && !document.hidden;
+const quiet = (): boolean => settled() && rest && !constrained();
+const background = quietWork(quiet),
+  urgent = quietWork(settled);
 const helipads = helis.flatMap(({ places, cities }) => places.map(([lng, lat]) => ({ at: toLocal(lng, lat), cities })));
 const aircraft = new Set(AIRCRAFT.map((row) => row.says));
 const trails = demand("trail cells", () =>
@@ -1703,9 +1701,12 @@ const survey = (): void => {
   }
   if (past()) aged.now?.up.forEach(hang);
   if (!treesAsked && standingTrees()) {
-    background(() => {
+    urgent(() => {
       treesAsked = true;
-      return fineTrees(scene);
+      return fineTrees(scene).catch((e) => {
+        treesAsked = false;
+        throw e;
+      });
     });
   } else if (!pavedAsked) {
     background(() => {
