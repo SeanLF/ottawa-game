@@ -4,7 +4,7 @@ import names from "../design/parts.json" with { type: "json" };
 import { kindOf } from "./kinds.ts";
 import { knownOf } from "./known.ts";
 
-const APART = new Set(["glass_window", "glass_clear", "glow", "room", "sign", "paper", "goods", "leaf", "soil"]);
+const APART = new Set(["glass_window", "glass_clear", "glow", "room", "paper", "goods", "leaf", "soil"]);
 test("every material a landmark uses has a look, so none is drawn as flat colour", () => {
   const all = new Set((Object.values(names) as string[][]).flat().filter((name) => !APART.has(name)));
   assert.deepEqual(

@@ -58,7 +58,7 @@ const SHADER = /^(Raw)?ShaderMaterial$/;
 export const kindOf = ({ key, type, picture, has }: Known): Kind => {
   if (type === "ShadowMaterial" || SHADER.test(type)) return "none";
   const row = ROWS.find(([word]) => word.test(key));
-  if (row) return row[1];
+  if (row && (row[1] !== "sign" || has("cell"))) return row[1];
   if (has("tree") && has("kind")) return has("part") ? "shrub" : "leaf";
   return !picture && has("color") && (sortOf(key) >= 0 || key === "partsolid") ? "piece" : "plain";
 };

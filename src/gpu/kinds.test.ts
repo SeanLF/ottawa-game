@@ -37,3 +37,7 @@ test("furniture that brings its own picture keeps it, whatever its name", () => 
 test("each part of a fountain takes the fountain skin", () => {
   for (const part of ["stone", "water", "falls"]) assert.equal(kind(`fountain ${part}`), "fountain");
 });
+test("only a sign with lettering gets the street sign look, so flags and boards of landmarks keep their colours", () => {
+  assert.equal(kind("sign", ["cell", "board", "ink"]), "sign");
+  assert.equal(kind("sign", ["color"]), "piece");
+});

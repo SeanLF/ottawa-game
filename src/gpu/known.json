@@ -14,5 +14,5 @@
   { "names": "bronze", "as": "metal", "rough": 0.5, "share": 0.35 },
   { "names": "^iron|^steel", "as": "metal", "rough": 0.6, "share": 0.25 },
   { "names": "painted_metal", "as": "paint", "rough": 0.5 },
-  { "names": "canvas|curtain", "as": "paint", "rough": 0.92 }
+  { "names": "canvas|curtain|^sign$", "as": "paint", "rough": 0.92 }
 ]
