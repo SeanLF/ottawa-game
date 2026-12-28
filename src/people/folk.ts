@@ -4,6 +4,7 @@ import { carried } from "./carried.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
 import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
 import { letDown } from "./putdown.ts";
+import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt } from "./space.ts";
 import { standingShare, unseen } from "./notice.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
@@ -520,18 +521,12 @@ export const folk = async (
     }
     return 0;
   };
-  const planted = (x: number, y: number): boolean => {
-    for (const q of world.posts?.(x, y) ?? NONE) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.35) return true;
-    return false;
-  };
+  const planted = (x: number, y: number): boolean => plantedAt(world.posts?.(x, y) ?? NONE, x, y);
   const about = (p: Person): Iterable<Near> => {
     if (!p.about || (frame + p.own) % EACH === 0) p.about = world.posts?.(p.x, p.y) ?? NONE;
     return p.about;
   };
-  const pushed = (p: Person): boolean => {
-    for (const q of about(p)) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) return true;
-    return false;
-  };
+  const pushed = (p: Person): boolean => pushedAt(p, about(p));
   const open = (x: number, y: number): boolean =>
     !world.solid(x, y) && (self ? may(world, x, y, self.z, self) : dry(world, x, y));
   const lessons = new Map<string, boolean>(),
@@ -1295,11 +1290,10 @@ export const folk = async (
   };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
   const push = (a: number, b: number, room: number, force: number): void => {
-    const d = Math.hypot(a, b);
-    if (d > 0.01 && d < room) {
-      const f = ((room - d) / room) * force;
-      gx += (a / d) * f - (b / d) * f * 0.5;
-      gy += (b / d) * f + (a / d) * f * 0.5;
+    const [dx, dy] = apart(a, b, room, force);
+    if (dx || dy) {
+      gx += dx;
+      gy += dy;
     }
   };
   const avoid = orca(),
@@ -1385,13 +1379,7 @@ export const folk = async (
     }
     return avoid.solve(Math.cos(way) * pace, Math.sin(way) * pace, pace * 1.15);
   };
-  const enters = (p: Person, x: number, y: number): boolean => {
-    for (const q of about(p)) {
-      const far = Math.hypot(q.x - x, q.y - y);
-      if (far < q.r + 0.12 && far < Math.hypot(q.x - p.x, q.y - p.y)) return true;
-    }
-    return false;
-  };
+  const enters = (p: Person, x: number, y: number): boolean => entersAt(p, x, y, about(p));
   const follows = (p: Person, part: Part, lead: Person, dt: number): void => {
     const first = parts.get(lead);
     if (first)
