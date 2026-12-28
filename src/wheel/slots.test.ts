@@ -7,6 +7,8 @@ import flyers from "../fly/flyers.json" with { type: "json" };
 import games from "../games/games.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
 import { STYLES } from "../contracts/city.ts";
+import { gameOf } from "../core/state.ts";
+import { mayUse, roundHand } from "../games/register.ts";
 import { LISTED } from "../cities/city.ts";
 import {
   aimed,
@@ -215,7 +217,7 @@ test("what stands in for another is known where that one is not, and takes the p
 });
 test("Solarpunk has no guns, except while the zombies are loose, and then no axe or revolver of another time comes with them", () => {
   const guns = (game: "none" | "zombies") => pages[0].slots.filter((s) => known(s, "solarpunk", game)).map((s) => s.id);
-  assert.deepEqual(guns("none"), ["hands", "sling", "seeder", "spade", "sword", "lance", "fingergun"]);
+  assert.deepEqual(guns("none"), ["hands", "sling", "seeder", "spade", "sword", "lance", "marker", "fingergun"]);
   assert.deepEqual(guns("zombies"), [
     "hands",
     "pistol",
@@ -228,6 +230,7 @@ test("Solarpunk has no guns, except while the zombies are loose, and then no axe
     "spade",
     "sword",
     "lance",
+    "marker",
     "fingergun",
   ]);
 });
@@ -235,6 +238,40 @@ test("finger guns are the last thing on the first page in every city and every g
   for (const style of STYLES)
     for (const game of ["none", "zombies", "paintball"] as const)
       assert.equal(pages[0].slots.filter((s) => known(s, style, game)).at(-1)?.id, "fingergun", `${style} ${game}`);
+});
+test("a game offers no hands, all hands, or the hands it lists", () => {
+  assert.deepEqual(
+    [
+      mayUse("none", "empty"),
+      mayUse("none", "pistol"),
+      mayUse("all", "pistol"),
+      mayUse(gameOf("paintball").hands, "marker"),
+      mayUse(gameOf("paintball").hands, "pistol"),
+    ],
+    [true, false, true, true, false],
+  );
+});
+test("paintball offers empty hands, the marker and finger guns, and nothing else", () => {
+  const offered = pages[0].slots.filter((s) => s.hand && mayUse(gameOf("paintball").hands, s.hand)).map((s) => s.id);
+  assert.deepEqual(offered, ["hands", "marker", "fingergun"]);
+});
+test("the marker is on the wheel in the free game today and not in the old city", () => {
+  const marker = all.get("marker");
+  assert.ok(marker);
+  assert.ok(known(marker, "today", "none"));
+  assert.ok(known(marker, "today", "paintball"));
+  assert.ok(!known(marker, "old", "none"));
+  assert.equal(mayUse(gameOf("none").hands, marker.hand ?? "empty"), true);
+});
+test("a round swaps a hand the game does not offer once and gives it back at the end", () => {
+  const hands = gameOf("paintball").hands,
+    start = roundHand(hands, "pistol");
+  assert.deepEqual(start, { hand: "marker", kept: "pistol" });
+  assert.deepEqual(roundHand(hands, "empty", start.kept), { hand: "empty", kept: "pistol" });
+  assert.deepEqual(roundHand(null, "empty", start.kept), { hand: "pistol", kept: null });
+  assert.deepEqual(roundHand(hands, "fingergun"), { hand: "fingergun", kept: "fingergun" });
+  assert.deepEqual(roundHand("none", "marker"), { hand: "empty", kept: "marker" });
+  assert.deepEqual(roundHand("all", "marker"), { hand: "marker", kept: "marker" });
 });
 test("a slow tap still puts the sword away, while a long look at the wheel and a choice do not", () => {
   assert.deepEqual(

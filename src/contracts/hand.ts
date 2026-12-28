@@ -10,6 +10,7 @@ export const GUN_IDS = [
   "seeder",
   "edge",
   "pulse",
+  "marker",
   "fingergun",
 ] as const;
 export const BLADE_IDS = ["bat", "sword", "axe", "pike", "spade", "glow", "lance"] as const;

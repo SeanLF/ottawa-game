@@ -86,7 +86,8 @@ const EASE = 20,
   WISP = 0.07,
   WHITE = 0.35,
   SEEDS: Triple = [0.36, 0.24, 0.13],
-  STONE: Triple = [0.5, 0.51, 0.5];
+  STONE: Triple = [0.5, 0.51, 0.5],
+  PAINT: Triple = [0.1, 0.45, 0.78];
 const bearing = (x: number, y: number) => ({
   left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
   far: Math.hypot(x - me.x, y - me.y),
@@ -215,6 +216,11 @@ export const shooter = async <T extends Body>(
       garden.lands(at, normal, uni.uT.value);
       return;
     }
+    if (make.soft === "paint") {
+      fly.dust(at, normal, PAINT, first ? 2 : 1, 0.5);
+      if (first) sounds.lands(stuff, bearing(at[0], at[1]));
+      return;
+    }
     const less = (first ? 1 : 0.3) * (make.soft ? 0.4 : 1);
     fly.chips(from, off, tone, Math.round(chips * less));
     fly.dust(from, normal, tone, Math.round(dust * less));
@@ -241,16 +247,17 @@ export const shooter = async <T extends Body>(
       reach = thing?.far ?? clear,
       met = struck(from, to, been.length ? foes.filter((b) => !been.includes(b)) : bodies, reach),
       at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
-    if (!make.soft) past(from, to, met?.far ?? reach);
+    if (!make.soft || make.soft === "paint") past(from, to, met?.far ?? reach);
     if (met) {
-      const { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth,
+      const paint = make.soft === "paint",
+        { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth,
         ends = at(met.far),
         had = blows.get(met.body),
         push = (had?.blow.push ?? 0) + make.blow * 0.5 ** been.length;
       if (make.soft !== "air") {
         fly.over(ends[0], ends[1]);
-        fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], tone, had ? 1 : dust);
-        if (!had) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
+        fly.dust(ends, [-to[0], -to[1], 0.25 - to[2]], paint ? PAINT : tone, had ? 1 : paint ? 2 : dust);
+        if (!had && !paint) fly.chips(ends, [-to[0], -to[1], 0.4 - to[2]], tone, chips);
       }
       if (!had) garden?.rings(met.body, uni.uT.value);
       blows.set(met.body, {
@@ -351,7 +358,8 @@ export const shooter = async <T extends Body>(
       if (garden) {
         fly.throws(tip, line, SEEDS, 26, 15);
         fly.throws(tip, line, PETALS.tone, 10, 12);
-      } else fly.throws(tip, line, STONE, 1, 34);
+      } else if (make.soft === "paint") fly.dust(tip, line, PAINT, 1, 0.4);
+      else fly.throws(tip, line, STONE, 1, 34);
       return;
     }
     if (far > NEAR) fly.trace(tip, line, far);

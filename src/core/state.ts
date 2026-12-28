@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { STYLES } from "../contracts/city.ts";
+import { BLADE_IDS, GUN_IDS } from "../contracts/hand.ts";
 import table from "../games/games.json" with { type: "json" };
 import flyers from "../fly/flyers.json" with { type: "json" };
 import rides from "../player/rides.json" with { type: "json" };
@@ -35,11 +36,14 @@ export const shape = z.object({
 });
 export type State = z.infer<typeof shape>;
 export const moodName = z.enum(Object.keys(moods) as (keyof typeof moods)[]);
+const HAND_IDS = ["empty", ...GUN_IDS, ...BLADE_IDS] as const;
+export const handsSchema = z.union([z.enum(["none", "all"]), z.array(z.enum(HAND_IDS))]);
+export type Hands = z.infer<typeof handsSchema>;
 const change = z.object({
   mood: moodName,
   clock: z.enum(["own", "city"]),
   resumes: z.boolean(),
-  hands: z.enum(["none", "all"]),
+  hands: handsSchema,
   findsGuns: z.boolean(),
   needs: z.array(z.enum(["halls", "animals"])),
 });

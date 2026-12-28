@@ -51,7 +51,7 @@ const slot = z
 const wheel = z.strictObject({
   pages: z
     .array(
-      z.strictObject({ says: z.string().min(1), slots: z.union([z.literal("cities"), z.array(slot).min(2).max(20)]) }),
+      z.strictObject({ says: z.string().min(1), slots: z.union([z.literal("cities"), z.array(slot).min(2).max(21)]) }),
     )
     .min(1),
   quick: z.array(z.string()).length(8),

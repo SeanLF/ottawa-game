@@ -214,15 +214,7 @@ export const start: Module["start"] = async (stage, row) => {
   const mine = (): boolean => out !== -99;
   const gun = await shooter<Mark>(
     view,
-    {
-      ...guns.pistol,
-      id: "pistol",
-      rounds: n.rounds,
-      every: n.every,
-      reloads: n.reloads,
-      helps: n.helps,
-      reaches: n.reaches,
-    },
+    { ...guns.marker, id: "marker" },
     { ...gunNoise(), shot: () => sounds.pop(), empty: sounds.empty, load: sounds.load },
     () => {},
     () => [],
@@ -409,11 +401,15 @@ export const start: Module["start"] = async (stage, row) => {
         safeUntil = t + n.safe;
       }
       const may = !!point && ready && !over && !!you && !solemn(you) && !you.rides && !mine(),
-        points = see("hand") === "fingergun";
-      if (points) gun.step(dt, false, all.marks(1));
-      else finger.step(dt, false, []);
-      if (points) finger.step(dt, may && gun.own.out() === 0, []);
-      else gun.step(dt, may && finger.own.out() === 0, all.marks(1));
+        hand = see("hand"),
+        points = hand === "fingergun";
+      if (points) {
+        gun.step(dt, false, all.marks(1));
+        finger.step(dt, may && gun.own.out() === 0, []);
+      } else {
+        finger.step(dt, false, []);
+        gun.step(dt, hand === "marker" && may && finger.own.out() === 0, all.marks(1));
+      }
       air.step(dt, (from, way, far, shot) => !!over || meets(from, way, far, shot));
       if (point && ready && !over && t - begun >= n.waits) {
         const people = all.list().map(({ p, team, mind }) => ({ x: p.x, y: p.y, team, alive: mind.does !== "out" }));

@@ -20,9 +20,11 @@ import type { Grab } from "../player/hands";
 import type { Post } from "../core/room";
 import type { Coach } from "./zombies/shooter";
 import { world } from "../core/world";
+import { gameOf } from "../core/state";
 import { tempo } from "./tempo";
 import type { Front } from "./shelter";
-import { type Game, register, type Row } from "./register";
+import { roundHand, type Game, register, type Row } from "./register";
+import type { Hand } from "../contracts/hand.ts";
 
 export interface Spot {
   x: number;
@@ -120,7 +122,7 @@ export const games = (stage: Stage) => {
     round: Round | null = null,
     waits: (() => Promise<Module>) | null = null;
   let loading: AbortController | null = null,
-    hand: ReturnType<typeof see<"hand">> = "empty",
+    kept: Hand | null = null,
     offerAt = -Infinity,
     near = false;
   const poster = "Help a goose out of the mall";
@@ -149,6 +151,18 @@ export const games = (stage: Stage) => {
     show("game", now);
     input.layer("over", now?.again ?? false);
   };
+  const handOver = (was: Game | "none", to: Game | "none"): void => {
+    if (was !== "none") {
+      const back = roundHand(null, see("hand"), kept);
+      kept = back.kept;
+      show("hand", mayHold(chosen().age, back.hand) ? back.hand : "empty");
+    }
+    if (to !== "none") {
+      const now = roundHand(gameOf(to).hands, see("hand"), null);
+      kept = now.kept;
+      show("hand", mayHold(chosen().age, now.hand) ? now.hand : "empty");
+    }
+  };
   const begins = (to: Game | "none"): void => {
     if (asked !== "none") input.layer(asked, false);
     const was = asked;
@@ -157,12 +171,8 @@ export const games = (stage: Stage) => {
     loading = null;
     round?.stop();
     round = null;
-    if (was === "goose") show("hand", mayHold(chosen().age, hand) ? hand : "empty");
-    if (to === "goose") {
-      hand = see("hand");
-      show("hand", "empty");
-      input.layer("goose", true);
-    }
+    handOver(was, to);
+    if (to === "goose") input.layer("goose", true);
     tempo.even();
     board(null);
     waits = to === "none" ? null : modules[`./${to}/index.ts`];
