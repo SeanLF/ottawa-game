@@ -844,12 +844,8 @@ export const player = ({
     const was = { vx: m.vx, vy: m.vy };
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25, me.lift);
     if (!room) {
-      const impact =
-        me.lift < nearbyRows.boxLift
-          ? againstBoxes(me, m, { boxes: nearby.boxes, hull: () => (ride ? hullOf(own(ride)) : ON_FOOT), yields })
-          : null;
-      const met = impact?.met,
-        touch = impact?.touch;
+      const boxes = me.lift < nearbyRows.boxLift ? nearby.boxes : nearby.boxes.filter((box) => box.span),
+        { met, touch } = againstBoxes(me, m, { boxes, hull: () => (ride ? hullOf(own(ride)) : ON_FOOT), yields });
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
       meets((at) => atPost(nearby.posts, at, me.lift + hop));
       yielding(x, y);

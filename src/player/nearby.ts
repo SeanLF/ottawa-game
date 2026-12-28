@@ -1,4 +1,5 @@
 import { type Box, type Edges, type Post, postStops } from "../core/room.ts";
+import { overlapsHeight } from "../core/solid.ts";
 import type { Motion } from "./move.ts";
 import rows from "./nearby.json" with { type: "json" };
 import { met } from "./storey.ts";
@@ -78,7 +79,12 @@ export const nearbyScene = (walls: Walls, bodies: Bodies) => {
             (at.lift <= rows.postLift && met(his, p.z ?? bodies.foots(p.x, p.y)));
           return sameLevel && postStops(p, at.lift + hop, his === null ? null : his + hop, level.bodyHeight ?? 0);
         });
-    current.boxes = room || at.lift > rows.boxLift ? [] : bodies.rides().filter(here);
+    current.boxes = room
+      ? []
+      : bodies.rides().filter((box) => {
+          if (box.span && his !== null) return overlapsHeight(box.span, his + hop, his + hop + (level.bodyHeight ?? 0));
+          return at.lift <= rows.boxLift && here(box);
+        });
     current.people = bodies.mounted() ? [...bodies.people()].filter(here) : [];
     return current;
   };

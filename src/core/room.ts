@@ -136,6 +136,7 @@ export const offPosts = (
 };
 export interface Box extends BoxFootprint {
   z?: number;
+  span?: Span;
 }
 export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
   for (const b of boxes) {
