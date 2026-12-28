@@ -22,7 +22,7 @@ import { now } from "../../draw/blocks/now.ts";
 import { Surface } from "../../draw/blocks/surface.ts";
 import { leafAt } from "../../people/cloth-stitch.ts";
 import { paler } from "../../people/cloth-pattern.ts";
-import { DYES, LEAST, LOW, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
+import { DYES, LEAST, LOW, MILLI, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -107,11 +107,7 @@ const stanceOf = (close: boolean, own: CrowdOwn) => {
     cheer: own.uCheer as unknown as F,
   };
 };
-const one = () => attribute<"vec3">("one", "vec3");
-const two = () => attribute<"vec3">("two", "vec3");
-const claps = () => attribute<"vec3">("claps", "vec3");
-const both = () => attribute<"vec3">("both", "vec3");
-const films = () => attribute<"vec3">("films", "vec3");
+const limbs = (name: string): V3 => attribute<"vec3">(name, "vec3").mul(MILLI) as unknown as V3;
 type Seat = ReturnType<typeof stanceOf>;
 const waveOf = (seat: Seat) => {
   const { who, rest, show, stands, time, cheer, part, flagged } = seat,
@@ -135,20 +131,20 @@ const waveOf = (seat: Seat) => {
     hop = branchBoth.select(over.mul(0.09).mul(beat.mul(0.9).sin().abs()).mul(cheer), float(0)) as unknown as F,
     flagMix = mix(
       base,
-      mix(one(), two(), float(0.5).add(float(0.5).mul(beat.sin())) as unknown as F).mul(0.001),
+      mix(limbs("one"), limbs("two"), float(0.5).add(float(0.5).mul(beat.sin())) as unknown as F),
       over,
     ) as unknown as V3,
     clapMix = mix(
       base,
-      mix(base, claps(), float(0.86).add(float(0.14).mul(beat.mul(2.6).sin())) as unknown as F),
+      mix(base, limbs("claps"), float(0.86).add(float(0.14).mul(beat.mul(2.6).sin())) as unknown as F),
       over,
     ) as unknown as V3,
-    bothMix = mix(base, both(), over) as unknown as V3,
+    bothMix = mix(base, limbs("both"), over) as unknown as V3,
     moved0 = branchFlag.select(
       flagMix,
       branchClap.select(
         clapMix,
-        branchFilm.select(mix(base, films(), over) as unknown as V3, branchBoth.select(bothMix, base)),
+        branchFilm.select(mix(base, limbs("films"), over) as unknown as V3, branchBoth.select(bothMix, base)),
       ),
     ) as unknown as V3,
     capeWave = float(0.06)

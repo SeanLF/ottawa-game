@@ -17,7 +17,8 @@ import type { Area, More } from "../area.ts";
 import type { Piece } from "../plain.ts";
 import { fieldOf } from "./field.ts";
 import { groundSkin } from "../../src/gpu/ground.ts";
-import { houseSkins, pavingSkin, pieceSkin, stallSkin, thingSkin, type World } from "../../src/gpu/skins.ts";
+import { houseSkins, pavingSkin, pieceSkin, stallSkin, type World } from "../../src/gpu/skins.ts";
+import { thingSkin } from "../../src/gpu/thing.ts";
 
 export interface Town extends More {
   houses: ReturnType<typeof nordic>;

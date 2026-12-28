@@ -110,7 +110,7 @@ const shadeOf = (own: CrowdOwn): NodeMaterial => {
     polygonOffsetUnits: -6,
     fog: false,
     vertexNode: corner,
-    fragmentNode: vec4(rgb, alpha),
+    colorNode: vec4(rgb, alpha),
   });
 };
 

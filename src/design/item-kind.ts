@@ -34,9 +34,40 @@ export const itemKind = z.strictObject({
     .min(1)
     .optional(),
   wear: z.tuple([fraction, fraction]).optional(),
+  family: text.optional(),
+  variant: text.optional(),
 });
 
 export type Kind = z.infer<typeof itemKind>;
+const kindPart = itemKind.loose().partial();
+const kindPlace = kindPart.extend({ name: text, variant: text, city: itemKind.shape.city }),
+  kindFamily = kindPart.extend({ rows: z.array(kindPlace).min(1) }),
+  kindRef = z.strictObject({ family: text, variant: text });
+export const kindsTable = z.strictObject({
+  families: z.record(text, kindFamily),
+  order: z.array(z.union([kindPart.extend({ name: text }), kindRef])),
+});
+type KindsTable = z.infer<typeof kindsTable>;
 
 export const kindReaches = ({ near, see }: Pick<Kind, "near" | "see">): boolean => near <= see;
 export const itemKinds = z.array(itemKind.refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
+const tableKinds = z.array(itemKind.loose().refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
+
+export const expandKinds = (input: unknown): Kind[] => {
+  kindsTable.parse(input);
+  const { families, order } = input as KindsTable,
+    places = new Map<string, Record<string, unknown>>();
+  for (const [family, { rows, ...shared }] of Object.entries(families)) {
+    for (const { variant, ...place } of rows) {
+      places.set(`${family}\u0000${variant}`, { ...shared, ...place });
+    }
+  }
+  const rows = order.map((entry) => {
+    if ("name" in entry) return { ...entry };
+    const row = places.get(`${entry.family}\u0000${entry.variant}`);
+    if (!row) throw new Error(`no place for ${entry.family} ${entry.variant}`);
+    return row;
+  });
+  tableKinds.parse(rows);
+  return rows as Kind[];
+};

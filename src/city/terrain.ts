@@ -150,6 +150,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
   };
   return {
     at,
+    settled: (x: number, y: number) => Boolean(at(x, y)) || !sourced(Math.floor(x / CELL), Math.floor(y / CELL)),
     coming: (x: number, y: number) => !at(x, y) && waits(x, y),
     height,
     wet,

@@ -229,7 +229,6 @@ export const furniture = async (
           return what ? [x, y, 0, what, 0, 0, 0] : [];
         }),
       );
-      b.lamps = groups.filter((g) => g.shape === POOL);
       b.pools = Float32Array.from(lights.flatMap((g) => [...g.places]));
       for (const s of stands)
         b.posts.push({

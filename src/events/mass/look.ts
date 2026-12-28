@@ -14,6 +14,7 @@ export const DYES = [
 ] as const;
 export const STEP = 0.04,
   LOW = 40,
+  MILLI = 0.001,
   WAYS = 64;
 export interface Guest {
   face: number;

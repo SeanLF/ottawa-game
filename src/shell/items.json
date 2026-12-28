@@ -27,15 +27,16 @@
     "ink": "#f7f4e9",
     "paper": "#262d27"
   },
+  "printed": ["art", "site"],
   "groups": [
     { "name": "Street furniture", "kinds": ["hydrant", "post", "news", "meter", "bench", "bench_low", "picnic", "bin", "ring", "comb", "bollard", "water", "charger", "repair", "sorting", "seat_back", "muskoka", "table_long", "picnic_way", "hammock", "tap", "rack_way", "grit_box", "phone", "wood_pole", "block", "boulder_way", "posts_way"] },
     { "name": "Shrubs and planters", "kinds": ["planter", "planter_way", "planter_fir"], "shrubs": true },
     { "name": "Art", "kinds": ["art", "statue", "bust", "plaque", "fountain", "fountain_dry"] },
     { "name": "Signs and stops", "kinds": ["shelter", "stop", "board", "flag", "pole", "street_post", "blade_high", "blade_low", "pointer", "stop_sign", "yield_sign", "lift_gate", "speed_board", "ad_column", "street_clock", "call_post"] },
     { "name": "Lamps", "kinds": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town", "lamp_low", "light_mast"] },
-    { "name": "Stalls and patios", "kinds": ["books", "stand", "patio_shade", "patio", "table_shade", "cups", "books_way", "container"] },
+    { "name": "Stalls and patios", "shapes": ["hut_red", "hut_blue"], "kinds": ["books", "stand", "patio_shade", "patio", "table_shade", "cups", "books_way", "container"] },
     { "name": "Playground and games", "kinds": ["hoop", "swing", "slide", "climber", "springer", "sandbox", "pingpong", "chess", "chess_way", "play_way", "climb_way"] },
-    { "name": "Sites and other furniture", "kinds": [] }
+    { "name": "Sites and other furniture", "shapes": ["stone_front", "gas_deck", "gas_pumps", "gas_panels", "gas_sign", "gas_front"], "kinds": [] }
   ],
   "shrubs": {
     "shrub": [1.2, 1.4],

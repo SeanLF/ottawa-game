@@ -73,7 +73,7 @@ const threads = () => {
     side: THREE.DoubleSide,
     fog: false,
     vertexNode: clip,
-    fragmentNode: vec4(
+    colorNode: vec4(
       vec3(1).mul(mix(float(1), float(0.55), now.night)),
       lit.mul(float(1).sub(side.mul(side))).mul(mix(float(0.8), float(0.36), now.night)),
     ),

@@ -94,6 +94,7 @@
     "see": 320,
     "near": 60,
     "parts": [["hut_red"]],
+    "back": ["door", "vent", "electric", "gas"],
     "walls": [5, 5],
     "names": [{"part": ["hut_name", 0.03, 0, 2.86], "says": "BeaverTails"}],
     "from": "Its own small hut, not a storefront: his note w-my3vxfpk, 25 Dec 2026. Place: the two sheds before the brick house 275798923 of OpenStreetMap, in the 2020 laser scan. Red after photos on Wikimedia Commons that were only looked at; its size is an estimate. No logo."
@@ -105,6 +106,7 @@
     "see": 320,
     "near": 60,
     "parts": [["hut_blue"]],
+    "back": ["door", "vent", "electric", "crates"],
     "walls": [4.6, 5],
     "names": [{"part": ["hut_name", 0.03, 0, 2.86], "says": "Lois 'N' Frima's"}],
     "from": "The hut beside BeaverTails. Place: OpenStreetMap and the 2020 laser scan. Pink and blue after photos on Wikimedia Commons that were only looked at; its size is an estimate."

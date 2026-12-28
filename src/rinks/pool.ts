@@ -59,7 +59,7 @@ const spray = (jets: Point[], level: number) => {
     depthWrite: false,
     fog: false,
     vertexNode: clip,
-    fragmentNode: vec4(mix(vec3(0.84, 0.9, 0.94), vec3(0.3, 0.33, 0.4), now.night), r.mul(thin)),
+    colorNode: vec4(mix(vec3(0.84, 0.9, 0.94), vec3(0.3, 0.33, 0.4), now.night), r.mul(thin)),
   });
   const m = new THREE.Mesh(drop, material);
   m.frustumCulled = false;

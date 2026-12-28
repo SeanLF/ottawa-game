@@ -25,4 +25,4 @@ export const oldAt = (at: Node<"vec2">): F =>
 export const oldHere = (): F => oldAt(vec2(positionWorld.x, positionWorld.z.negate()));
 
 export const flameHere = (colour: V3): V3 =>
-  mix(colour, colour.mul(vec3(0.66, 0.44, 0.24)), ends.x.mul(now.night)) as unknown as V3;
+  mix(colour, colour.mul(vec3(0.66, 0.44, 0.24)), oldHere().mul(now.night)) as unknown as V3;
