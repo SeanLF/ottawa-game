@@ -1,13 +1,28 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  clamp,
+  float,
+  mix,
+  mx_noise_float,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  uniform,
+  vec3,
+} from "three/tsl";
 import { type Held, hold } from "../draw/batch";
-import { CELL, me, name, patch, uni } from "../core/core";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { CELL, me, name, uni } from "../core/core";
+import { blend } from "../draw/wave.ts";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "./field";
 import { inLine } from "./line";
 import { links } from "./links";
 import type { Ask, Broken, Plan, Roof } from "./roofplan";
 import { styles } from "./styles";
-import { WOOD } from "./wood.glsl";
 
 interface Roofed {
   i: number;
@@ -17,43 +32,96 @@ interface Roofed {
   gone?: boolean;
   roof?: Roof | null;
 }
-const head =
-    "attribute vec4 face; attribute vec4 kind; attribute vec2 mid; varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream;",
-  body = `
-vDream = dreamAt(mid); vFace = face; vKind = kind; vAt = vec2(position.x, -position.z); float rose = risen(mid, kind.w, 0.0, 1.1), up = nearBy(mid);
-transformed.y = position.y + mix(face.z, low(face.z), vDream) * up + face.w * vDream * rose; if (vDream < 0.02 || up <= 0.0) transformed = vec3(0.0, -900.0, 0.0);`;
-const roofSkin = patch(
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }),
-  "pitched",
-  head,
-  body,
-  `varying vec4 vFace; varying vec4 vKind; varying vec2 vAt; varying float vDream; ${WOOD}
-vec3 shakes(float k) { return k < 0.5 ? vec3(0.35, 0.215, 0.125) : k < 1.5 ? vec3(0.40, 0.33, 0.25) : k < 2.5 ? vec3(0.20, 0.155, 0.125) : vec3(0.41, 0.275, 0.155); }`,
-  {
-    color_fragment: `float slotR = vKind.y, seedR = vKind.x, roughR = 0.9; vec2 qR = vFace.xy; float pxR = max(fwidth(qR.x), fwidth(qR.y)), fineR = 1.0 - smoothstep(0.03, 0.12, pxR), midR = 1.0 - smoothstep(0.12, 0.5, pxR); vec3 c;
-if (slotR < 0.5) {
-  float row = floor(qR.y / 0.24), upR = fract(qR.y / 0.24), alongR = qR.x / (0.13 + 0.07 * hash1(row * 1.7 + 3.0)) + hash1(row + floor(seedR)) * 7.0, one = hash2(vec2(floor(alongR), row) + floor(seedR)), edgeR = 1.0 - box1(0.05, 0.95, fract(alongR), pxR / 0.21);
-  c = shakes(vKind.z) * (0.80 + 0.40 * mix(0.5, one, midR)) * (0.90 + 0.2 * fbm(vAt * 0.35)); c *= 1.0 - 0.26 * fineR * edgeR - 0.40 * midR * (1.0 - smoothstep(0.0, 0.10 + 0.16 * hash2(vec2(floor(alongR), row + 5.0)), upR)); c *= 0.94 + 0.12 * upR; c *= 0.92 + 0.16 * noise2(vec2(qR.x * 26.0, qR.y * 2.0)) * fineR;
-  float mossR = smoothstep(0.60, 0.80, fbm(vAt * 0.55 + seedR)) * smoothstep(0.2, -0.5, dot(normalize(vNormal), normalize((viewMatrix * vec4(0.0, 0.3, 1.0, 0.0)).xyz)) - 0.4); c = mix(c, vec3(0.13, 0.17, 0.05), 0.55 * mossR);
-} else if (slotR < 1.5) {
-  float g1 = fbm(vAt * 0.7 + seedR), g2 = noise2(vAt * 6.0); c = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), g1 * 0.7 + g2 * 0.4); c = mix(c, vec3(0.55, 0.36, 0.42), step(0.86, g2) * step(0.5, g1));
-} else if (slotR < 3.5) {
-  float grainR = noise2(vec2(qR.x * 14.0, qR.y * 1.3) + seedR); if (slotR > 2.5) grainR = noise2(vec2(qR.x * 1.3, qR.y * 14.0) + seedR); c = (vKind.z > 8.5 ? vec3(0.10, 0.10, 0.11) : wood1(vKind.z)) * (0.72 + 0.4 * grainR);
-  if (slotR < 2.5) c *= 1.0 - 0.45 * fineR * (1.0 - box1(0.06, 0.94, fract(qR.x / 0.18), pxR / 0.18)); else c *= 1.12;
-} else {
-  vec2 cellR = fract(qR), smallR = fract(qR * vec2(6.0, 10.0)); float pR = max(fwidth(qR.x), fwidth(qR.y)), rimR = 1.0 - box1(0.025, 0.975, cellR.x, pR) * box1(0.018, 0.982, cellR.y, pR), wireR = (1.0 - box1(0.04, 0.96, smallR.x, pR * 6.0) * box1(0.04, 0.96, smallR.y, pR * 10.0)) * (1.0 - smoothstep(0.01, 0.05, pR)); c = mix(vec3(0.016, 0.026, 0.055), vec3(0.06, 0.08, 0.12), wireR * 0.6); c = mix(c, vec3(0.20, 0.20, 0.205), rimR); roughR = mix(0.16, 0.5, rimR);
-}
-diffuseColor.rgb = c;`,
-    roughnessmap_fragment: "roughnessFactor = roughR;",
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const wave = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.copy(uni.uWave.value)),
+  near = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+    const { x, y, z, w } = uni.uNear.value;
+    self.value.set(x, y, z, w);
+  });
+const dreamAt = (p: V2): F => {
+  const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as F,
+    smooth = w.mul(w).mul(w.mul(-2).add(3)) as F;
+  return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
+};
+const nearBy = (p: V2): F => {
+  const w = clamp(near.z.sub(p.distance(near.xy)).div(near.w), 0, 1) as F;
+  return w.mul(w).mul(w.mul(-2).add(3)) as F;
+};
+const low = (h: F): F => h.lessThan(13.2).select(h, h.sub(13.2).mul(0.2).add(13.2)) as F;
+const roofSkin = new Surface(
+  "pitched roof",
+  () => {
+    const face = attribute<"vec4">("face", "vec4"),
+      kind = attribute<"vec4">("kind", "vec4"),
+      mid = attribute<"vec2">("mid", "vec2"),
+      p = positionGeometry,
+      dream = dreamAt(mid),
+      up = nearBy(mid),
+      rose = smoothstep(0, 1.1, now.time.sub(kind.w)),
+      hidden = dream.lessThan(0.02).or(up.lessThanEqual(0)).select(float(1), float(0)),
+      height = p.y.add(mix(face.z, low(face.z), dream).mul(up)).add(face.w.mul(dream).mul(rose)),
+      tone = kind.z,
+      shingle = tone
+        .lessThan(0.5)
+        .select(
+          vec3(0.35, 0.215, 0.125),
+          tone
+            .lessThan(1.5)
+            .select(
+              vec3(0.4, 0.33, 0.25),
+              tone.lessThan(2.5).select(vec3(0.2, 0.155, 0.125), vec3(0.41, 0.275, 0.155)),
+            ),
+        ),
+      woods = tone
+        .greaterThan(8.5)
+        .select(
+          vec3(0.1, 0.1, 0.11),
+          tone
+            .lessThan(0.5)
+            .select(
+              vec3(0.52, 0.3, 0.13),
+              tone
+                .lessThan(1.5)
+                .select(
+                  vec3(0.4, 0.2, 0.1),
+                  tone
+                    .lessThan(2.5)
+                    .select(
+                      vec3(0.58, 0.44, 0.27),
+                      tone
+                        .lessThan(3.5)
+                        .select(
+                          vec3(0.36, 0.33, 0.29),
+                          tone.lessThan(4.5).select(vec3(0.115, 0.092, 0.075), vec3(0.33, 0.085, 0.05)),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+      n = mx_noise_float(p.mul(2.1)).mul(0.5).add(0.5),
+      grass = mix(vec3(0.07, 0.14, 0.03), vec3(0.25, 0.33, 0.09), n),
+      boards = woods.mul(n.mul(0.4).add(0.72)),
+      solar = mix(vec3(0.016, 0.026, 0.055), vec3(0.06, 0.08, 0.12), n.mul(0.6).add(0.2)),
+      slot = kind.y,
+      pixel = slot
+        .lessThan(0.5)
+        .select(
+          shingle.mul(n.mul(0.4).add(0.8)),
+          slot.lessThan(1.5).select(grass, slot.lessThan(3.5).select(boards, solar)),
+        );
+    return {
+      look: "roof",
+      pixel: pixel as unknown as V3,
+      rough: slot.lessThan(3.5).select(float(0.9), float(0.3)) as unknown as F,
+      shape: () => ({
+        at: vec3(p.x.mul(hidden.oneMinus()), height.sub(hidden.mul(900)), p.z.mul(hidden.oneMinus())) as unknown as V3,
+        up: normalGeometry,
+      }),
+    };
   },
-);
-const cast = patch(
-  new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }),
-  "pitchedDepth",
-  head,
-  body,
-  "",
-  {},
+  THREE.DoubleSide,
 );
 
 const plans = new Map<string, Roof>();
@@ -123,7 +191,6 @@ export const roofs = async (
   g.computeBoundingSphere();
   if (g.boundingSphere) g.boundingSphere.radius += 40;
   const m = new THREE.Mesh(g, roofSkin);
-  m.customDepthMaterial = cast;
   m.castShadow = m.receiveShadow = true;
   tile.held?.push(hold(scene, m));
 };
