@@ -1,3 +1,5 @@
+import { family, identified, type Variant } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 import { SOLAR, TODAY as PLAIN_STREETS } from "../cities/city";
 import * as THREE from "three";
 import { HALF, patch, uni } from "../core/core";
@@ -539,10 +541,15 @@ const paint = `vec4 leaf4 = leafAt(); if ((vKind > 6.5 && vKind < 7.5 && uSeason
 if (vPart > 1.5 && vPart < 2.5) { diffuseColor = vec4(stick() * (0.4 + 0.6 * vOpen), 1.0); }
 else if (vPot < 0.46) { float board = vPot * 7.0, seam = smoothstep(0.0, 0.10, fract(board)) * smoothstep(1.0, 0.94, fract(board)); diffuseColor = vec4(mix(vec3(0.36, 0.21, 0.105), vec3(0.45, 0.29, 0.16), hash2(vec2(floor(board), vTone * 40.0))) * (0.84 + 0.3 * noise2(vec2(vAt.x * 5.0, vPot * 90.0))) * mix(0.38, 1.0, seam), 1.0); }
 else { diffuseColor.a = leaf4.a; diffuseColor.rgb = (vBare > 0.5 && vPart > 0.5 && vTile == ${tile("twig")} ? stick() * 1.1 : dye(leaf4.rgb) * (vPart < 0.5 ? vec3(0.95) : vPart > 1.1 && vKind > 1.5 && vKind < 2.5 ? vec3(0.72, 0.80, 0.60) : vec3(1.0))) * (vPart > 1.1 ? mix(0.12, 1.04, smoothstep(0.08, 0.80, vOpen)) : 0.22 + 0.78 * vOpen); }`;
-const material = (leaves: { value: THREE.Texture }, key: string, from: number[] | null, to: number[] | null) => {
+const material = (
+  leaves: { value: THREE.Texture },
+  variant: Variant<"shrub">,
+  from: number[] | null,
+  to: number[] | null,
+) => {
   const m = patch(
     new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),
-    "shrub",
+    identified(family("shrub", "all")),
     head,
     body,
     `${tail}\n${parted}`,
@@ -554,7 +561,7 @@ const material = (leaves: { value: THREE.Texture }, key: string, from: number[] 
     },
     { ...world, leaves },
   );
-  m.name = key;
+  named(family("shrub", variant), m);
   m.defines = {
     ...m.defines,
     NEARBY: from ? "0.0" : "1.0",
@@ -577,17 +584,17 @@ interface Beds {
 }
 const build = async (scene: THREE.Scene): Promise<Beds> => {
   const leaves = { value: (await tiles()) as THREE.Texture },
-    near = material(leaves, "shrub near", null, SWAP),
-    far = material(leaves, "shrub far", SWAP, null),
-    middle = material(leaves, "shrub middle", SWAP, AFAR),
-    speck = material(leaves, "shrub speck", AFAR, null),
-    all = material(leaves, "shrub", null, null),
+    near = material(leaves, "near", null, SWAP),
+    far = material(leaves, "far", SWAP, null),
+    middle = material(leaves, "middle", SWAP, AFAR),
+    speck = material(leaves, "speck", AFAR, null),
+    all = material(leaves, "all", null, null),
     simple = bush(LOBES.slice(0, 3), 24, 0.17, 5, 2, 5),
     { near: twigs, middle: clumps } = await grown(),
     block = hedge(9, 0.17, 1);
   const dark = patch(
     new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.4, side: THREE.DoubleSide }),
-    "shrub-shade",
+    identified(family("shrub", "shade")),
     head,
     body.replace(
       "vNormal = normalize(normalMatrix * vec3(normal.x * cs - normal.z * sn, normal.y, normal.x * sn + normal.z * cs));",

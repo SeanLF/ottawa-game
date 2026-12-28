@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { patch } from "../core/core";
 import { sky } from "../buildings/facade.glsl.ts";
@@ -7,7 +8,7 @@ const head = `attribute vec2 pane; varying vec2 vPane;`;
 export const glass = (): THREE.MeshStandardMaterial =>
   patch(
     new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.12, metalness: 0 }),
-    "pane",
+    identified("pane"),
     head,
     "vPane = pane;",
     `varying vec2 vPane; ${sky}`,
@@ -30,7 +31,7 @@ export const clear = (): THREE.MeshStandardMaterial =>
       transparent: true,
       depthWrite: false,
     }),
-    "clearpane",
+    identified("clearpane"),
     head,
     "vPane = pane;",
     `varying vec2 vPane; ${sky}`,
@@ -44,7 +45,7 @@ export const clear = (): THREE.MeshStandardMaterial =>
 export const glow = (): THREE.MeshStandardMaterial =>
   patch(
     new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5, vertexColors: true }),
-    "lampglass",
+    identified("lampglass"),
     "",
     "",
     "",

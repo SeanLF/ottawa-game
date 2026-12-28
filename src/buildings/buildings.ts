@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { facade } from "./facade.glsl.ts";
 import type { Block } from "../city/block";
@@ -5,7 +6,7 @@ import { CELL, lift, mesh, patch, rise } from "../core/core";
 
 export const wallMaterial = patch(
   new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }),
-  "wall",
+  identified("wall"),
   `${rise} varying vec4 vPaint;`,
   `${lift} float dye = max(-who.w - 1.0, 0.0); vPaint = vec4(pow(vec3(floor(dye / 65536.0), floor(mod(dye, 65536.0) / 256.0), mod(dye, 256.0)) / 255.0, vec3(2.2)), step(who.w, -0.5));`,
   `varying vec4 vHow; varying vec4 vWho; varying float vDream; varying vec2 vFoot; varying vec4 vPaint; ${facade}`,
@@ -32,7 +33,7 @@ export interface Beside {
 export const roofOf = ({ i, j, air, haveAir }: Pick<Block, "i" | "j" | "air" | "haveAir">, { photos, have }: Beside) =>
   patch(
     new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 }),
-    "roofAir2",
+    identified("roofAir2"),
     `${rise} varying vec2 vAt; varying vec2 vMid;`,
     `${lift} vAt = vec2(position.x, -position.z); vMid = mid;`,
     "varying vec4 vHow; varying vec4 vWho; varying float vDream; varying vec2 vAt; varying vec2 vMid; uniform sampler2D air; uniform float haveAir; uniform vec2 corner; uniform sampler2D beside[4]; uniform float haveBeside[4];",
@@ -47,7 +48,7 @@ diffuseColor.rgb = mix(tar, meadow, smoothstep(0.2, 0.7, vDream));`,
 
 export const beam = patch(
   new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.75 }),
-  "beam",
+  identified("beam"),
   rise + "varying vec3 vP;",
   lift + "vP = position;",
   "varying vec4 vHow; varying vec4 vWho; varying float vDream; varying vec3 vP;",

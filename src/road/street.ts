@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { attribute, min, step, vec3 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -80,7 +81,7 @@ const laneMaterial = patch(
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -8,
   }),
-  "lane",
+  identified("lane"),
   "attribute vec4 way; varying vec4 vWay; varying vec2 vAt; varying float vDream;",
   "vWay = way; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);",
   `varying vec4 vWay; varying vec2 vAt; varying float vDream; float glaze = 0.9;${EARTH}${slush}`,

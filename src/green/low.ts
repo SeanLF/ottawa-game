@@ -1,3 +1,4 @@
+import { family, identified } from "../contracts/material-looks.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { quality } from "../detail/settings";
@@ -186,7 +187,7 @@ const cardShape = (() => {
 const cards = { ...world, cards: { value: null as THREE.Texture | null } };
 const cardMaterial = patch(
   new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),
-  "low-card",
+  identified(family("low", "card")),
   `${head} varying vec2 vAt;`,
   `${stand} vAt = uv; vOpen = 0.52 + 0.65 * uv.y; ${wind("uv.y * uv.y * tree.w")} ${settle}`,
   `${tail} varying vec2 vAt; uniform highp sampler2DArray cards;`,
@@ -241,7 +242,7 @@ const build = async (scene: THREE.Scene) => {
           alphaTest: 0.4,
           alphaToCoverage: true,
         }),
-        turf ? `low-${kind}` : "low-near",
+        identified(family("low", turf ? kind : "near")),
         `${head} attribute vec3 color;`,
         `${stand} vOpen = color.r; ${turf ? short(kind === "turf" ? FINE : SOD) : ""} ${wind("color.g * tree.w")} ${settle}`,
         tail,

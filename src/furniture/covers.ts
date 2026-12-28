@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { CELL, me, name, patch, uni } from "../core/core";
 import { oneDrawing } from "../draw/onecopy";
@@ -27,7 +28,7 @@ const material = () => {
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -8,
     }),
-    "covers",
+    identified("covers"),
     "attribute vec4 mark; varying vec4 vMark; varying vec2 vOn; varying vec2 vAt;",
     "vMark = mark; vOn = position.xz * 2.0; vAt = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz * vec2(1.0, -1.0);",
     `varying vec4 vMark; varying vec2 vOn; varying vec2 vAt; uniform sampler2D uCovers; float worn = 0.9, iron = 0.0;

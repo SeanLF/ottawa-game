@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me, patch, stands, uni } from "../core/core";
@@ -41,7 +42,7 @@ const STEP = 6,
 const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
 const paint = patch(
     new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }),
-    "track",
+    identified("track"),
     "attribute vec3 way; varying vec3 vWay; varying float vDream;",
     "vWay = way; vDream = dreamAt(vec2(position.x, -position.z));",
     "varying vec3 vWay; varying float vDream;",

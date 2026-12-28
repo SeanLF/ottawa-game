@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { CELL, patch } from "../core/core";
 import { fallen, lawn, mown } from "../green/lawn";
@@ -25,7 +26,7 @@ const material = (
 ) =>
   patch(
     Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), { defines: { ...WET } }),
-    "ground",
+    identified("ground"),
     `attribute float drop, shade; ${paved.vertexHead} ${shoulderHead} varying vec2 vAt; varying vec2 vUv1; varying vec3 vRise; uniform vec2 corner;`,
     `${paved.vertexBody} ${shoulderBody} vRise = vec3(position.y, drop, shade); vAt = vec2(position.x, -position.z); vUv1 = (vAt - corner) / 128.0;`,
     "varying float vBeside; varying vec2 vAt; varying vec2 vUv1; varying vec3 vRise; uniform sampler2D air; uniform sampler2D mask; uniform sampler2D drive; uniform sampler2D pave; uniform float kerb; uniform float haveAir; uniform vec2 grain; uniform float townly;" +

@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, cameraPosition, dot, float, mix, mod, normalize, smoothstep, step, uniform, vec3 } from "three/tsl";
@@ -22,7 +23,7 @@ const SNOW = `vDye = dye; vTone = tone; vWeave = uv;
 if (dye.a * 15.9375 > 12.99 && dye.a * 15.9375 < 13.99) { vec2 on = vec2(instanceMatrix[3].x, -instanceMatrix[3].z); float mine = snowH(floor(on * 7.0) + 0.5), lies = smoothstep(0.1, 0.7, uSeason.x) * (mine < 0.18 ? 0.25 : 0.55 + 0.45 * mine) * (1.0 - 0.35 * dreamAt(on)); if (lies < 0.01) transformed = vec3(0.0, -900.0, 0.0); else transformed.y += uv.y * lies; }`;
 export const material = patch(
   new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }),
-  "furniture",
+  identified("furniture"),
   "attribute vec4 dye; attribute vec4 tone; attribute vec2 uv; varying vec4 vDye; varying vec4 vTone; varying vec2 vWeave;".replace(
     "attribute vec2 uv; ",
     "",

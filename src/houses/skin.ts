@@ -1,9 +1,11 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { patch } from "../core/core";
 import { shatters } from "../crash/panes.glsl";
 import { rooms } from "../design/rooms.glsl.ts";
 import { sky } from "../buildings/facade.glsl.ts";
 import { solid } from "../parts/skin";
+import { keyed } from "../draw/blocks/named.ts";
 
 const HEAD = "attribute vec3 home;",
   GO =
@@ -17,14 +19,13 @@ const walls = () => {
       .replace("#include <common>", `#include <common>\n${HEAD}`)
       .replace("vec3 transformed = position;", `vec3 transformed = position;\n${GO}`);
   };
-  m.customProgramCacheKey = () => "housewall";
   m.side = THREE.FrontSide;
-  return m;
+  return keyed("housewall", m);
 };
 const glass = () =>
   patch(
     new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0 }),
-    "houseglass",
+    identified("houseglass"),
     `${HEAD} attribute vec4 room; varying vec4 vRoom;`,
     `vRoom = room; ${GO}`,
     `varying vec4 vRoom; ${shatters} ${rooms} ${sky}`,

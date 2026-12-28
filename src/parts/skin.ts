@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { patch } from "../core/core";
 import looks from "./looks.json" with { type: "json" };
@@ -47,7 +48,7 @@ vec3 behindP(vec2 g, vec2 id, float lit) {
 export const solid = (): THREE.MeshStandardMaterial =>
   patch(
     new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }),
-    "partsolid",
+    identified("partsolid"),
     head,
     body,
     `${told} ${line} ${mirror} ${pane}`,
@@ -174,7 +175,7 @@ export const glassy = (): THREE.MeshStandardMaterial =>
       depthWrite: false,
       vertexColors: true,
     }),
-    "partglass",
+    identified("partglass"),
     head,
     body,
     `${told} ${line} ${mirror}`,

@@ -1,6 +1,7 @@
 import { holder } from "./holder.ts";
 import { uFront } from "../draw/wave.glsl.ts";
 import * as THREE from "three";
+import type { MaterialLook } from "../contracts/material-looks.ts";
 import { spare, tablet } from "../detail/settings";
 import { type Pixels, pixels } from "../draw/pixels";
 import { windows } from "../crash/rule.ts";
@@ -66,14 +67,16 @@ export const uni = {
 };
 export const patch = <M extends THREE.Material>(
   material: M,
-  key: string,
+  key: string | MaterialLook,
   vertexHead: string,
   vertexBody: string,
   fragmentHead: string,
   edits: Record<string, string>,
   more: Record<string, THREE.IUniform> = {},
 ): M => {
-  material.customProgramCacheKey = () => key;
+  const name = typeof key === "string" ? key : key.materialLook;
+  if (typeof key !== "string") Object.assign(material.userData, key);
+  material.customProgramCacheKey = () => name;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uni, more);
     s.vertexShader = s.vertexShader

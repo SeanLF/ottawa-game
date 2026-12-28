@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { patch } from "../core/core";
 import type { Mark } from "../road/marks";
@@ -13,7 +14,7 @@ const material = patch(
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -8,
   }),
-  "mark",
+  identified("mark"),
   "attribute vec4 mark; varying vec4 vMark; varying vec2 vAt; varying float vDream;",
   "vMark = mark; vAt = vec2(position.x, -position.z); vDream = dreamAt(vAt);",
   "varying vec4 vMark; varying vec2 vAt; varying float vDream;",

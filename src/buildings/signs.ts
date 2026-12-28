@@ -1,3 +1,4 @@
+import { identified } from "../contracts/material-looks.ts";
 import * as THREE from "three";
 import { CELL, patch } from "../core/core";
 import { oneDrawing } from "../draw/onecopy";
@@ -48,7 +49,7 @@ export const styleOf = (sort: string, name: string) => {
 };
 const material = patch(
   new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }),
-  "sign",
+  identified("sign"),
   "attribute vec3 board; attribute vec3 ink; attribute vec3 cell; attribute float tube; varying float vTube; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream;",
   "vBoard = board; vInk = ink; vCell = cell; vTube = tube; vDream = dreamAt(vec2(position.x, -position.z));",
   "varying float vTube; varying vec3 vBoard; varying vec3 vInk; varying vec3 vCell; varying float vDream; uniform sampler2D names;",
