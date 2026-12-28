@@ -35,9 +35,10 @@ import { lights, shut } from "../draw/blocks/now.ts";
 import { PLANS } from "../design/shops.ts";
 import { THEN } from "../old/trades.ts";
 import { Glazing, Stuff } from "./light.ts";
-import { slabbed } from "./slabs.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
+import { pictureWide } from "../contracts/textures.ts";
+import { setted, slabbed } from "./slabs.ts";
 import { pitched } from "./pitch.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
@@ -399,14 +400,23 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       .mul(mix(1, speck, 0.45));
     form = { r: smoothstep(0.35, 0.85, tone), g: texture(r, at).g, b: tone.mul(0.6) };
     way = normalMap(texture(n, at), vec2(1.3));
-  } else if (pattern === "slab") {
-    ({ stone, form } = slabbed(world, from));
-    way = normalView as unknown as V3;
-  } else if (pattern === "stone") {
-    const speck = evenly(texture(scan("render").c, positionWorld.xz.div(1.6)).rgb).div(0.42);
-    stone = vec3(0.4, 0.39, 0.365).mul(mix(1, speck, 0.2));
-    form = { r: float(1), g: float(0.75), b: float(0.5) };
-    way = normalView as unknown as V3;
+  } else if (pattern === "slab" || pattern === "stone") {
+    const name = pattern,
+      wide = pictureWide(name),
+      c = flat(name, true),
+      r = flat(`${name}-r`, false),
+      n = flat(`${name}-n`, false),
+      at = positionWorld.xz.div(wide),
+      pic = texture(c, at).rgb.mul(2),
+      built = pattern === "slab" ? slabbed(world, pic, positionWorld.xz) : setted(world, pic, positionWorld.xz),
+      rough = texture(r, at).g.mul(0.5).add(0.75);
+    stone = built.stone;
+    form = {
+      r: built.form.r,
+      g: built.form.g.mul(rough).clamp(0.25, 1),
+      b: built.form.b,
+    };
+    way = normalMap(texture(n, at), vec2(0.85));
   } else if (pattern === "kerb") {
     const grain = scan("render"),
       cell = uv().mul(SETTS),

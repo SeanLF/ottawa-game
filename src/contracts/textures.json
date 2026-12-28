@@ -1,0 +1,67 @@
+{
+  "slab": {
+    "wide": 2.5,
+    "source": "Poly Haven concrete_floor_worn_001",
+    "licence": "CC0"
+  },
+  "stone": {
+    "wide": 2.4,
+    "source": "Poly Haven tiger_rock",
+    "licence": "CC0"
+  },
+  "concrete": {
+    "wide": 2.5,
+    "source": "Poly Haven concrete_wall_004",
+    "licence": "CC0"
+  },
+  "wood": {
+    "wide": 1.5,
+    "source": "Poly Haven brown_planks_05",
+    "licence": "CC0"
+  },
+  "weathered": {
+    "wide": 1.5,
+    "source": "Poly Haven weathered_planks",
+    "licence": "CC0"
+  },
+  "metal": {
+    "wide": 1.2,
+    "source": "Poly Haven metal_plate",
+    "licence": "CC0"
+  },
+  "paintedmetal": {
+    "wide": 1.2,
+    "source": "Poly Haven painted_metal_shutter",
+    "licence": "CC0"
+  },
+  "galvanised": {
+    "wide": 1.2,
+    "source": "Poly Haven corrugated_iron_02",
+    "licence": "CC0"
+  },
+  "cotton": {
+    "wide": 0.5,
+    "source": "Poly Haven cotton_jersey",
+    "licence": "CC0"
+  },
+  "knit": {
+    "wide": 0.5,
+    "source": "Poly Haven knitted_fleece",
+    "licence": "CC0"
+  },
+  "denim": {
+    "wide": 0.5,
+    "source": "Poly Haven denim_fabric_03",
+    "licence": "CC0"
+  },
+  "leather": {
+    "wide": 0.5,
+    "source": "Poly Haven brown_leather",
+    "licence": "CC0"
+  },
+  "corduroy": {
+    "wide": 0.5,
+    "source": "Poly Haven ribbed_corduroy",
+    "licence": "CC0"
+  }
+}

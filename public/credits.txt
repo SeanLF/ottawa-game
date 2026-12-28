@@ -25,6 +25,8 @@ Tulips: made for this map with three.js
 Lawn and clover grain: ambientCG, Grass005 and Grass006, https://ambientcg.com (CC0)
 
 Paving
+Sidewalk slabs, paving stone, concrete wall, planed and weathered wood, brushed, painted and galvanised metal: Poly Haven materials concrete_floor_worn_001, tiger_rock, concrete_wall_004, brown_planks_05, weathered_planks, metal_plate, painted_metal_shutter, corrugated_iron_02, https://polyhaven.com (CC0). Changed: colour neutral grey and divided by their mean, normal maps as delivered, 1024 px
+Cloth, denim, wool knit, leather and corduroy: Poly Haven materials cotton_jersey, knitted_fleece, denim_fabric_03, brown_leather, ribbed_corduroy, https://polyhaven.com (CC0). Changed: colour neutral grey and divided by their mean, normal maps as delivered, 512 px
 Setts, cobbles, fans, herringbone, basket weave, flagstones and planks: Poly Haven materials cobblestone_color, cobblestone_floor_08, floor_pattern_02, herringbone_brick_03, double_brick_floor, rock_tile_floor, brown_planks_09, https://polyhaven.com (CC0). Changed: colours evened out, tops rounded
 Walls, roofs and asphalt of the market page: Poly Haven materials red_bricks_04, stone_wall_05, stone_brick_wall_001, painted_plaster_wall, weathered_plank_siding, roof_slates_03, clean_asphalt, https://polyhaven.com (CC0). Changed: colours evened out
 Skies of the market page: Poly Haven kloofendal_48d_partly_cloudy_puresky, qwantani_late_afternoon_puresky, https://polyhaven.com (CC0). Changed: upper half only, sun held back

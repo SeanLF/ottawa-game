@@ -1,10 +1,35 @@
 {
-  "fans": { "wide": 2.4, "tint": "#cfc8bd" },
-  "herringbone": { "wide": 1.98, "tint": "#e0c8bc" },
-  "flags": { "wide": 2.5, "tint": "#d6d2ca" },
-  "cobbles": { "wide": 1.6, "tint": "#a8a39b" },
-  "calcada": { "wide": 2.4, "tint": "#d8d4cc" },
-  "kerb": { "wide": 1.5, "tint": "#5d5e63", "picture": "cobbles" },
-  "slab": { "wide": 1.5, "tint": "#8a8782" },
-  "stone": { "wide": 1.5, "tint": "#b0ada5" }
+  "fans": {
+    "wide": 2.4,
+    "tint": "#cfc8bd"
+  },
+  "herringbone": {
+    "wide": 1.98,
+    "tint": "#e0c8bc"
+  },
+  "flags": {
+    "wide": 2.5,
+    "tint": "#d6d2ca"
+  },
+  "cobbles": {
+    "wide": 1.6,
+    "tint": "#a8a39b"
+  },
+  "calcada": {
+    "wide": 2.4,
+    "tint": "#d8d4cc"
+  },
+  "kerb": {
+    "wide": 1.5,
+    "tint": "#5d5e63",
+    "picture": "cobbles"
+  },
+  "slab": {
+    "wide": 1.5,
+    "tint": "#8a8782"
+  },
+  "stone": {
+    "wide": 1.8,
+    "tint": "#b0ada5"
+  }
 }
