@@ -14,7 +14,7 @@ import { sceneOf } from "./parts";
 import { cityOf, NAMES } from "./radio";
 import { Button } from "./ui/button";
 import { Slider } from "./ui/slider";
-import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
+import { Segments } from "./ui/segments";
 import { useView } from "./view";
 
 const SHELF = ["fits", "today", "solarpunk", "cyberpunk", "old", "favourites"] as const;
@@ -100,20 +100,15 @@ export const Dial = ({ mode }: { mode: Mode }) => {
       aria-label="Music"
       className="absolute bottom-0 left-0 z-20 flex max-h-[60dvh] w-88 max-w-(--across) flex-col rounded-2xl bg-popover p-2 text-popover-foreground shadow-sheet"
     >
-      <ToggleGroup
-        value={[mode]}
-        onValueChange={(v) => {
-          if (v[0]) radio.dial(v[0] as Mode);
-        }}
-        className="w-full"
-      >
-        {MODES.map((m) => (
-          <ToggleGroupItem key={m} value={m} className="h-11 flex-1">
-            {LABELS[m]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-      <div ref={list} className="scrolls mt-1 min-h-0 overflow-y-auto">
+      <Segments
+        says="What plays"
+        items={MODES.map((value) => ({ value, label: LABELS[value] }))}
+        value={mode}
+        set={radio.dial}
+        className="shrink-0 rounded-xl"
+        each="h-10 flex-1 rounded-[10px]! text-sm"
+      />
+      <div ref={list} className="scrolls mt-2 min-h-0 overflow-y-auto">
         {mode === "radio" &&
           onAir.map(({ id, name, says }) => (
             <Row
@@ -190,22 +185,19 @@ export const Music = ({ inside, className }: { inside: Inside; className?: strin
               run={radio.next}
             />
           </div>
-          <ToggleGroup
-            value={[view]}
-            onValueChange={(v) => {
-              if (!v[0]) return;
-              turn(v[0] as typeof view);
+          <Segments
+            items={[
+              { value: "songs", label: "Songs" },
+              { value: "stations", label: "Stations" },
+            ]}
+            value={view}
+            set={(next) => {
+              turn(next);
               inside.current?.scrollTo(0, 0);
             }}
-            className="-ml-2 w-fit @min-[34rem]:hidden"
-          >
-            <ToggleGroupItem value="songs" className="h-8 px-3 touch:h-11">
-              Songs
-            </ToggleGroupItem>
-            <ToggleGroupItem value="stations" className="h-8 px-3 touch:h-11">
-              Stations
-            </ToggleGroupItem>
-          </ToggleGroup>
+            className="w-44 @min-[34rem]:hidden"
+            each="flex-1"
+          />
           <div className="flex w-33 items-center gap-2 pr-3">
             <Round
               says={mute ? "Sound on" : "Mute all sound"}

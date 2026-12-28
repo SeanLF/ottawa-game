@@ -39,6 +39,7 @@ import { Switch } from "./ui/switch";
 import { Glide } from "./ui/glide";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Toggle } from "./ui/toggle";
+import { Segments } from "./ui/segments";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { bind, useView } from "./view";
 import { note, show } from "../core/view.ts";
@@ -472,6 +473,7 @@ const useHere = (path: string) => ({
   "data-row": true,
   "data-here": useView("row") === path || undefined,
   onFocus: () => show("row", path),
+  onClick: () => show("row", path),
 });
 const Field = ({ says, path, bare, children }: { says: string; path: string; bare: boolean; children: ReactNode }) => (
   <div
@@ -539,25 +541,11 @@ const Pill = ({
 );
 const scenes = import.meta.glob<string>("./scenes/*.webp", { query: "?url", import: "default", eager: true });
 export const sceneOf = (name: string): string | undefined => scenes[`./scenes/${name}.webp`];
-const Scene = ({
-  says,
-  path,
-  picture,
-  on,
-  set,
-}: {
-  says: string;
-  path: string;
-  picture: string;
-  on: boolean;
-  set: () => void;
-}) => (
+const Scene = ({ says, path, picture, is }: { says: string; path: string; picture: string; is: string }) => (
   <div {...useHere(path)} className="group/field aim flex min-w-0 flex-1 rounded-lg">
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={set}
-      className="group/scene relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-muted text-left outline-none transition-[scale] duration-120 ease-sheet active:scale-98 motion-reduce:transition-none"
+    <ToggleGroupItem
+      value={is}
+      className="group/scene relative flex h-auto min-w-0 flex-1 shrink flex-col items-stretch justify-start gap-0 overflow-hidden rounded-lg bg-muted! p-0! text-left whitespace-normal outline-none transition-[scale] duration-120 ease-sheet active:scale-98 motion-reduce:transition-none"
     >
       <img
         src={sceneOf(picture)}
@@ -569,9 +557,9 @@ const Scene = ({
       />
       <span className="flex h-10 items-center justify-between px-3 text-[.9375rem] slim:px-2 slim:text-xs font-semibold text-muted-foreground group-aria-pressed/scene:text-foreground">
         {says}
-        {on && <Sf name="checkmark" className="size-4 text-tint" />}
+        <Sf name="checkmark" className="size-4 text-tint not-group-aria-pressed/scene:hidden" />
       </span>
-    </button>
+    </ToggleGroupItem>
   </div>
 );
 const percent = new Intl.NumberFormat("en", { style: "percent" });
@@ -777,24 +765,23 @@ export const { registry } = defineRegistry(catalog, {
           <div className="divide-y divide-border rounded-xl bg-muted">{children}</div>
         </section>
       ),
-    Scenes: ({ props, children }) => (
-      <div role="group" aria-label={props.says} className="chooses flex gap-3 group-data-wide/rows:gap-5 slim:gap-2!">
-        <Glide on="[aria-pressed=true]" className="frame" />
-        {children}
-      </div>
-    ),
-    Scene: ({ props, bindings }) => {
+    Scenes: ({ props, bindings, children }) => {
       const [value, set] = useBoundProp<string>(props.of ?? undefined, bindings?.of);
       return (
-        <Scene
-          says={props.says}
-          path={props.path}
-          picture={props.picture}
-          on={value === props.is}
-          set={() => set(props.is)}
-        />
+        <ToggleGroup
+          aria-label={props.says}
+          value={value ? [value] : []}
+          onValueChange={([next]) => {
+            if (next) set(next);
+          }}
+          className="chooses w-full items-stretch gap-3 group-data-wide/rows:gap-5 slim:gap-2!"
+        >
+          <Glide on="[aria-pressed=true]" className="frame" />
+          {children}
+        </ToggleGroup>
       );
     },
+    Scene: ({ props }) => <Scene {...props} />,
     Pills: ({ props, children }) => (
       <div
         role="group"
@@ -824,27 +811,7 @@ export const { registry } = defineRegistry(catalog, {
     Field: ({ props, children }) => <Field {...props}>{children}</Field>,
     ToggleGroup: ({ props, bindings }) => {
       const [value, set] = useBoundProp<string>(props.value ?? undefined, bindings?.value);
-      return (
-        <ToggleGroup
-          spacing={0}
-          value={value ? [value] : []}
-          onValueChange={([v]) => {
-            if (v) set(v);
-          }}
-          className="chooses flex w-full rounded-lg bg-muted p-0.5 group-data-wide/rows:w-84"
-        >
-          <Glide on="[aria-pressed=true]" className="thumb" />
-          {props.items.map((o) => (
-            <ToggleGroupItem
-              key={o.value}
-              value={o.value}
-              className="h-7 min-w-0 flex-auto rounded-[7px]! bg-transparent! px-1.5! text-xs font-semibold text-muted-foreground relative z-1 hover:text-foreground active:scale-96 aria-pressed:text-foreground touch:h-9"
-            >
-              {o.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      );
+      return <Segments items={props.items} value={value ?? null} set={set} className="group-data-wide/rows:w-84" />;
     },
     Slider: ({ props, bindings }) =>
       props.percent ? (

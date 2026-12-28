@@ -41,13 +41,18 @@ export const catalog = defineCatalog(schema, {
       props: z.object({ says: z.string().nullable() }),
       description: "rows that belong together, with their name or a line above",
     },
-    Scenes: { props: z.object({ says: z.string() }), description: "a choice whose answers stand there as pictures" },
+    Scenes: {
+      props: z.object({
+        says: z.string(),
+        of: z.string().nullable().describe("the value that is chosen now"),
+      }),
+      description: "a choice whose answers stand there as pictures",
+    },
     Scene: {
       props: z.object({
         says: z.string(),
         path: z.string(),
         picture: z.string(),
-        of: z.string().nullable().describe("the value that is chosen now"),
         is: z.string().describe("the value this picture stands for"),
       }),
       description: "one picture to choose",

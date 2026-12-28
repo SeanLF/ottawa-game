@@ -166,7 +166,7 @@ const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> 
     f.kind === "one"
       ? {
           type: "Scene",
-          props: { says: f.says, path: f.path, picture: f.value, of: { $bindState: f.of }, is: f.value },
+          props: { says: f.says, path: f.path, picture: f.value, is: f.value },
           children: [],
         }
       : {
@@ -199,7 +199,9 @@ const pageOf = (fields: Field[], wide = false, pictures: Record<string, string> 
             name(row),
             {
               type: pills(row) ? "Pills" : "Scenes",
-              props: { says: pills(row) ? "Show" : "Ottawa" },
+              props: pills(row)
+                ? { says: "Show" }
+                : { says: "Ottawa", of: row[0].kind === "one" ? { $bindState: row[0].of } : null },
               children: row.map((f) => f.path),
             },
           ],
