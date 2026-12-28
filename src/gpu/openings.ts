@@ -1,3 +1,4 @@
+import { FLATS, LIVED_TOWERS, LUCK } from "../houses/lot.ts";
 import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -132,14 +133,12 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
     dwelt: step(0.1, own.sub(code)) as unknown as F,
     sort: foot.y.add(0.005).fract().mul(16).floor() as unknown as F,
-    home: livedIn(code, how.z.abs() as unknown as F, toss(9)),
+    home: livedIn(code, how.z.abs() as unknown as F, who.x.mul(LUCK).fract() as unknown as F),
   };
 };
 const HOUSE = 1,
   GLASS = 2,
-  ROWS = 4,
-  FLATS = 13,
-  LIVED_TOWERS = 0.45;
+  ROWS = 4;
 const livedIn = (code: F, high: F, luck: F): F => {
   const low = step(high, FLATS).max(step(luck, LIVED_TOWERS)),
     glass = step(code.sub(GLASS).abs(), 0.5),

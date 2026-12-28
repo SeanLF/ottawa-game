@@ -117,13 +117,16 @@ export const standing = (walls: Float32Array): ((x: number, y: number, but: numb
 };
 
 const DWELT = new Set([1, 6]),
-  FLATS = 13;
+  GLASS = 2;
+export const FLATS = 13,
+  LIVED_TOWERS = 0.45,
+  LUCK = 7.31;
 export const sells = ({ kind, used }: Pick<Lot, "kind" | "used">, here: boolean): boolean =>
   here || (!DWELT.has(kind) && (kind !== 0 || used === true));
 export const TOWER = 18;
 export const homely = ({ top, area }: Pick<Lot, "top" | "area">): boolean => top < 12.5 && area < 420;
-export const offices = ({ kind, top }: Pick<Lot, "kind" | "top">): boolean =>
-  !DWELT.has(kind) && (kind === 5 || top > FLATS);
+export const offices = ({ kind, top, seed }: Pick<Site, "kind" | "top" | "seed">): boolean =>
+  !DWELT.has(kind) && (kind === 5 || kind === GLASS || (top > FLATS && (seed * LUCK) % 1 > LIVED_TOWERS));
 
 export const wallKind = (kind: number, lot: Lot, here: boolean, some: boolean): number => {
   const known = { ...lot, used: lot.used || some };

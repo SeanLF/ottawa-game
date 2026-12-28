@@ -8,7 +8,7 @@ import { crown, outline } from "./opening.ts";
 import { away, covered, filled, inset, outlines, type Ring, sideOf } from "./outline.ts";
 import { bonesOf } from "./ridge.ts";
 import { told } from "./known.ts";
-import { offices } from "./lot.ts";
+import { LUCK, offices } from "./lot.ts";
 import { glazing, SIZE } from "./pack.ts";
 import { face, type Row, rows } from "./shape.ts";
 import { sink, worked } from "./sink.ts";
@@ -409,9 +409,11 @@ test("offices upstairs are told from homes, and shop windows keep their room", (
       { kind: 0, top: 9 },
       { kind: 0, top: 22 },
       { kind: 5, top: 8 },
-    ].map(offices),
-    [false, false, false, true, true],
+      { kind: 2, top: 8 },
+    ].map((lot) => offices({ ...lot, seed: 0.9 / LUCK })),
+    [false, false, false, true, true, true],
   );
+  assert.equal(offices({ kind: 0, top: 22, seed: 0.2 / LUCK }), false);
   const codes = (s: ReturnType<typeof ask>) => s.glass.room.filter((_, k) => k % 4 === 2),
     before = codes(ask(row())),
     after = codes(worked(ask(row())));
