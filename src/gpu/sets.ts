@@ -19,12 +19,6 @@ export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Textur
   return Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, ...more });
 };
 export const loaded = (): Promise<unknown> => Promise.all(coming);
-export const afresh = <M extends THREE.Material>(material: M): M => {
-  void loaded().then(() => {
-    material.needsUpdate = true;
-  });
-  return material;
-};
 export const picture = (name: string, colour: boolean): THREE.Texture => {
   const was =
     had.get(name) ??
