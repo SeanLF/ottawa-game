@@ -16,7 +16,7 @@ const turned = (b: Builder, line: number[][], colour: string, at: Matrix4, part:
     colour,
     { part, m: at },
   );
-const tyre = (b: Builder, [x, y, z, width]: Wheel, part: number) => {
+export const tyre = (b: Builder, [x, y, z, width]: Wheel, part: number) => {
   const r = y - (b.fine ? 0.05 : 0),
     half = width / 2,
     line = [
@@ -46,7 +46,7 @@ const lugs = (b: Builder, [x, y, z, width]: Wheel, part: number) => {
       });
     }
 };
-const rim = (b: Builder, [x, y, z, width]: Wheel, part: number) => {
+export const rim = (b: Builder, [x, y, z, width]: Wheel, part: number, colour = YELLOW) => {
   const s = Math.sign(x),
     face = x + s * width * 0.4,
     r = y * 0.6,
@@ -60,7 +60,7 @@ const rim = (b: Builder, [x, y, z, width]: Wheel, part: number) => {
       [r * 0.3, 0.02],
       [0.001, 0.03],
     ];
-  turned(b, b.fine ? line : [line[0], line[1], line[6]], YELLOW, at, part);
+  turned(b, b.fine ? line : [line[0], line[1], line[6]], colour, at, part);
   if (!b.fine) return;
   b.tube([p3(face, y, z), p3(face + s * 0.1, y, z)], r * 0.23, DARK, { part, sides: 14 });
   b.tube([p3(face + s * 0.1, y, z), p3(face + s * 0.13, y, z)], r * 0.11, STEEL_GREY, { part, sides: 10 });

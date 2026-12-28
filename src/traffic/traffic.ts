@@ -484,7 +484,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         "rescue-1",
         "decorated-1",
         WORKS_LIST,
-        "apron-1",
+        "apron-2",
         "bikes-2",
         "helmets",
         "motorcycle-1",

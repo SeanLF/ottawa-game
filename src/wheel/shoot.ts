@@ -199,7 +199,7 @@ const own = async (
     return;
   }
   const lists = await Promise.all(
-      ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "apron-1", "machines-4", "small-4"].map(
+      ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "apron-2", "machines-4", "small-4"].map(
         async (name) => (await (await fetch(`/models/rides/${name}.json`)).json()) as Make[],
       ),
     ),
