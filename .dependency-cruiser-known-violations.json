@@ -2263,7 +2263,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/works.ts",
+    "from": "src/people/works-loads.ts",
     "to": "src/loads/loads.json",
     "unresolvedTo": "../loads/loads.json",
     "dependencyTypes": [
