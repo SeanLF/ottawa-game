@@ -37,7 +37,7 @@ const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).jo
 const LEAST = 0.002;
 export const pictureOf = (first: THREE.Texture, now: () => THREE.Texture | null): V4 => {
   const seen = texture(first);
-  seen.onRenderUpdate(() => {
+  seen.onObjectUpdate(() => {
     seen.value = now() ?? first;
   });
   return seen as unknown as V4;
@@ -248,7 +248,7 @@ export const glow = (plan: Plan) => {
         coord = vec2(at.x, at.z.negate()).add(vec2(n.x, n.z.negate()).mul(0.35)).sub(box.xy).div(box.zw),
         lod = n.y.lessThan(-0.4).select(float(4), float(0)),
         sampled = texture(uniforms.uGlow.value, coord).depth(layer).level(lod);
-      sampled.onRenderUpdate(() => {
+      sampled.onObjectUpdate(() => {
         sampled.value = uniforms.uGlow.value;
       });
       const seen = sampled as unknown as V4;
