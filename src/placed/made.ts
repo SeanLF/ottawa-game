@@ -186,7 +186,8 @@ const gable = (
       f.face([q[a], q[b], p[b], p[a]], LARCH, WOOD);
   }
 };
-export const pick = (level: Level, close: number, near: number, far = near): number => ({ close, near, far })[level];
+export const pick = (level: Level, close: number, near: number, far?: number): number =>
+  level === "close" ? close : level === "near" ? near : far!;
 
 export const made = {
   roof_border: (level: Level) => {
