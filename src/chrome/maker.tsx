@@ -34,9 +34,9 @@ import {
   surprise,
   tailor,
 } from "../you/recipe.ts";
+import { pictureOf } from "../you/pictures.ts";
 
-const { says } = names,
-  files = import.meta.glob<string>("../you/pictures/*.webp", { query: "?url", import: "default", eager: true });
+const { says } = names;
 const SIGHTS: Record<(typeof PARTS)[number], Sight> = {
   body: "all",
   face: "head",
@@ -87,7 +87,7 @@ const Tiles = ({
 }) => {
   const small = only !== undefined && !choices[kind][body].includes(only[0]),
     all = small ? only : choices[kind][body],
-    strip = files[`./pictures/${kind}-${small ? SMALL[body] : body}.webp`];
+    strip = pictureOf(`${kind}-${small ? SMALL[body] : body}`);
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2.5">
       {all.map(
@@ -206,7 +206,7 @@ const patch = (kind: "tops" | "trousers", body: Body, id: string): CSSProperties
   const all = choices[kind][body],
     tall = (WIDE * 223) / 192;
   return {
-    background: `url(${files[`./pictures/${kind}-${body}.webp`]}) -${all.indexOf(id) * WIDE + WIDE * PATCH[kind][0] - 1.25}rem -${tall * PATCH[kind][1] - 1.25}rem / ${all.length * WIDE}rem ${tall}rem`,
+    background: `url(${pictureOf(`${kind}-${body}`)}) -${all.indexOf(id) * WIDE + WIDE * PATCH[kind][0] - 1.25}rem -${tall * PATCH[kind][1] - 1.25}rem / ${all.length * WIDE}rem ${tall}rem`,
   };
 };
 const Pills = <T extends string>({
@@ -252,7 +252,7 @@ const Bodies = ({ now, age, pick }: { now: Body; age: Age; pick: (body: Body) =>
           )}
         >
           <img
-            src={files[`./pictures/${isYoung(age) ? facesAt(age, body)[0] : choices.faces[body][0]}.webp`]}
+            src={pictureOf(isYoung(age) ? facesAt(age, body)[0] : choices.faces[body][0])}
             alt=""
             width={320}
             height={400}
@@ -324,7 +324,7 @@ const Costumes = ({ r }: { r: Recipe }) => {
           name={id === "none" ? says.page.own : nameOf(id, r.body)}
           on={id === r.costume && !outfit}
           where={shut(id)}
-          picture={`url(${files[`./pictures/costumes-${small ? SMALL[r.body] : r.body}.webp`]}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`}
+          picture={`url(${pictureOf(`costumes-${small ? SMALL[r.body] : r.body}`)}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`}
           pick={() => change({ costume: id })}
         />
       ))}
@@ -335,7 +335,7 @@ const Costumes = ({ r }: { r: Recipe }) => {
             name={outfits[id].says}
             on={id === outfit}
             where={shut(id)}
-            picture={`url(${files[`./pictures/outfits-${r.body}.webp`]}) ${OUTFITS.length > 1 ? (k / (OUTFITS.length - 1)) * 100 : 0}% 0 / ${OUTFITS.length * 100}% 100%`}
+            picture={`url(${pictureOf(`outfits-${r.body}`)}) ${OUTFITS.length > 1 ? (k / (OUTFITS.length - 1)) * 100 : 0}% 0 / ${OUTFITS.length * 100}% 100%`}
             pick={() => {
               world.set({ who: outfitted(r, id) });
             }}

@@ -1,3 +1,4 @@
+import { pictureOf } from "./pictures.ts";
 import { cn } from "cn";
 import { useSyncExternalStore } from "react";
 import { Sf } from "../chrome/glyphs";
@@ -5,7 +6,6 @@ import { world } from "../core/world";
 import { ones } from "./people.ts";
 import { pure, ready } from "./recipe.ts";
 
-const files = import.meta.glob<string>("./pictures/*.webp", { query: "?url", import: "default", eager: true });
 export const Faces = ({ className, chosen }: { className?: string; chosen?: () => void }) => {
   const now = useSyncExternalStore(world.on, () => pure(world.get().who));
   return (
@@ -26,7 +26,7 @@ export const Faces = ({ className, chosen }: { className?: string; chosen?: () =
             )}
           >
             <img
-              src={files[`./pictures/${id}.webp`]}
+              src={pictureOf(id)}
               alt=""
               width={320}
               height={400}
