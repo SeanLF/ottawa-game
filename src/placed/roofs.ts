@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { init } from "@matthewjacobson/str8";
+import type { Tile } from "../contracts/answers.ts";
 import { heightIn } from "../design/field.ts";
 import { type Plan, plan } from "../design/roofplan.ts";
 
@@ -248,12 +249,7 @@ for (const [name, version] of newest) {
   const [i, j] = name.split("_").map(Number);
   if ((i + 1) * CELL < SPAN.west || i * CELL > SPAN.east || (j + 1) * CELL < SPAN.south || j * CELL > SPAN.north)
     continue;
-  const d = read(`${cache}/t${version}_${name}.json`) as {
-      walls: string;
-      roofs: string;
-      own: number[];
-      links?: string;
-    },
+  const d = read(`${cache}/t${version}_${name}.json`) as Tile,
     W = floats(d.walls),
     R = floats(d.roofs);
   if (!W.length) continue;
