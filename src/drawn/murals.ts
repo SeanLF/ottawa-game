@@ -1,11 +1,103 @@
 import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  fract,
+  fwidth,
+  min,
+  mix,
+  mx_noise_float,
+  referenceAttribute,
+  smoothstep,
+  step,
+  texture,
+  uv,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
 import type { Block } from "../city/block";
-import { me, patch } from "../core/core";
+import { me } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
+import { dreamAt } from "../neon/tsl";
 import { packed } from "../packed/packed";
 import { low, styleAt } from "../design/compose";
 import { styles } from "../design/styles";
-import { WOOD } from "../design/wood.glsl";
 import { type Mural, muralOn, paintingOn, type Picture } from "./gables.ts";
+
+const woodOf = (k: Node<"float">): Node<"vec3"> =>
+  k
+    .lessThan(0.5)
+    .select(
+      vec3(0.52, 0.3, 0.13),
+      k
+        .lessThan(1.5)
+        .select(
+          vec3(0.4, 0.2, 0.1),
+          k
+            .lessThan(2.5)
+            .select(
+              vec3(0.58, 0.44, 0.27),
+              k
+                .lessThan(3.5)
+                .select(
+                  vec3(0.36, 0.33, 0.29),
+                  k.lessThan(4.5).select(vec3(0.115, 0.092, 0.075), vec3(0.33, 0.085, 0.05)),
+                ),
+            ),
+        ),
+    ) as unknown as Node<"vec3">;
+const hash1 = (v: Node<"float">): Node<"float"> =>
+  v.mul(127.1).add(311.7).sin().mul(43758.5453).fract() as unknown as Node<"float">;
+const muralSurface = (sheet: THREE.Texture): Surface =>
+  new Surface("mural", () => {
+    const cell = attribute<"vec4">("cell", "vec4") as Node<"vec4">,
+      metres = attribute<"vec3">("metres", "vec3") as Node<"vec3">,
+      rect = attribute<"vec4">("rect", "vec4") as Node<"vec4">,
+      at = uv() as Node<"vec2">,
+      wall = at.mul(metres.xy) as unknown as Node<"vec2">,
+      im = referenceAttribute("instanceMatrix", "mat4") as unknown as { mul: (v: Node<"vec4">) => Node<"vec4"> },
+      here = im.mul(vec4(0, 0, 0, 1)) as unknown as Node<"vec4">,
+      spot = vec2(here.x, here.z.negate()) as unknown as Node<"vec2">,
+      seed = spot.dot(vec2(0.37, 0.71)) as unknown as Node<"float">,
+      noise = (p: Node<"vec2">): Node<"float"> => mx_noise_float(p).mul(0.5).add(0.5) as unknown as Node<"float">,
+      mapUv = cell.xy.add(wall.sub(rect.xy).div(rect.zw).mul(cell.zw)) as unknown as Node<"vec2">,
+      inn = wall.sub(rect.xy) as unknown as Node<"vec2">,
+      rim = min(min(inn.x, rect.z.sub(inn.x)), min(inn.y, rect.w.sub(inn.y)))
+        .sub(0.02)
+        .sub(noise(wall.mul(5).add(seed)).mul(0.1))
+        .sub(noise(wall.mul(23)).mul(0.05)) as unknown as Node<"float">,
+      paint = smoothstep(-0.006, 0.006, rim) as unknown as Node<"float">,
+      wood = woodOf(metres.z).mul(0.92) as unknown as Node<"vec3">,
+      peel = smoothstep(0.72, 0.9, noise(wall.mul(vec2(1.3, 17)).add(seed)) as unknown as Node<"float">).mul(
+        smoothstep(0.3, 2, inn.y).oneMinus() as unknown as Node<"float">,
+      ) as unknown as Node<"float">,
+      board = wall.y.div(0.17) as unknown as Node<"float">,
+      fine = smoothstep(0.04, 0.3, fwidth(board) as unknown as Node<"float">).oneMinus() as unknown as Node<"float">,
+      seam = smoothstep(
+        0.02,
+        0.09,
+        min(fract(board), float(1).sub(fract(board))) as unknown as Node<"float">,
+      ).oneMinus() as unknown as Node<"float">,
+      base = mix(
+        wood,
+        texture(sheet, mapUv).rgb as unknown as Node<"vec3">,
+        paint.mul(float(1).sub(peel.mul(0.5))),
+      ) as unknown as Node<"vec3">,
+      grain = hash1(board.floor().add(seed.floor())),
+      pixel = base
+        .mul(float(0.92).add(grain.mul(0.12)))
+        .mul(float(1).sub(seam.mul(fine).mul(0.42)))
+        .mul(
+          float(0.94).add(
+            noise(wall.mul(vec2(2.2, 46)))
+              .mul(0.12)
+              .mul(fine),
+          ),
+        ) as unknown as Node<"vec3">;
+    return { look: "piece", pixel, rough: float(0.88), hole: step(0.6, dreamAt(spot)) };
+  });
 
 interface Panel extends Mural {
   wood: number;
@@ -31,18 +123,7 @@ export const murals = async (
     sizes = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3),
     rects = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4);
   quad.setAttribute("cell", cells).setAttribute("metres", sizes).setAttribute("rect", rects);
-  const stuff = patch(
-    new THREE.MeshStandardMaterial({ map: sheet, roughness: 0.88 }),
-    "mural",
-    "attribute vec4 cell; attribute vec3 metres; attribute vec4 rect; varying vec2 vWall; varying vec4 vRect; varying vec3 vSpot;",
-    "vRect = rect; vWall = uv * metres.xy; vMapUv = cell.xy + (vWall - rect.xy) / rect.zw * cell.zw; vSpot = vec3(instanceMatrix[3].x, -instanceMatrix[3].z, metres.z);",
-    `varying vec2 vWall; varying vec4 vRect; varying vec3 vSpot; ${WOOD}`,
-    {
-      map_fragment: `if (dreamAt(vSpot.xy) < 0.6) discard; vec2 inn = vWall - vRect.xy; float seed = dot(vSpot.xy, vec2(0.37, 0.71)), rim = min(min(inn.x, vRect.z - inn.x), min(inn.y, vRect.w - inn.y)) - 0.02 - 0.10 * noise2(vWall * 5.0 + seed) - 0.05 * noise2(vWall * 23.0), paint = smoothstep(-0.006, 0.006, rim); vec3 wood = wood1(vSpot.z) * 0.92;
-diffuseColor.rgb = mix(wood, diffuseColor.rgb, paint * (1.0 - 0.5 * smoothstep(0.72, 0.9, noise2(vWall * vec2(1.3, 17.0) + seed)) * smoothstep(2.0, 0.3, inn.y)));
-float board = vWall.y / 0.17, fine = 1.0 - smoothstep(0.04, 0.3, fwidth(board)), seam = 1.0 - smoothstep(0.02, 0.09, min(fract(board), 1.0 - fract(board))); diffuseColor.rgb *= (0.92 + 0.12 * hash1(floor(board) + floor(seed))) * (1.0 - 0.42 * seam * fine) * (0.94 + 0.12 * noise2(vWall * vec2(2.2, 46.0)) * fine);`,
-    },
-  );
+  const stuff = muralSurface(sheet);
   const all = new THREE.InstancedMesh(quad, stuff, MOST),
     known = new Map<string, { fronts: THREE.Group; list: Panel[] }>(),
     place = new THREE.Matrix4(),
