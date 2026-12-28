@@ -61,7 +61,25 @@ const tintGeometry = (geometry: THREE.BufferGeometry, hex: string, kind: string)
   }
   return geometry;
 };
-const pairWith = (key: string, material: THREE.Material, size = 3) => {
+const FLOOR_ONLY = new Set(["ground", "road", "water", "paving"]);
+const projected = (geometry: THREE.BufferGeometry, size: number) => {
+  const at = geometry.getAttribute("position"),
+    normal = geometry.getAttribute("normal"),
+    uv = geometry.getAttribute("uv") as THREE.BufferAttribute;
+  for (let k = 0; k < at.count; k += 1) {
+    const nx = Math.abs(normal.getX(k)),
+      ny = Math.abs(normal.getY(k)),
+      x = at.getX(k),
+      y = at.getY(k),
+      z = at.getZ(k);
+    if (ny > 0.5) uv.setXY(k, (x + 1.5) / size, (z + 1.5) / size);
+    else if (nx > 0.5) uv.setXY(k, (z + 1.5) / size, (y + 1) / size);
+    else uv.setXY(k, (x + 1.5) / size, (y + 1) / size);
+  }
+  uv.needsUpdate = true;
+  return geometry;
+};
+const pairWith = (key: string, material: THREE.Material, size = 3, uvSize?: number) => {
   const kind = TABLE[key]?.kind ?? "plain",
     colour = colourOf(key);
   const shape = (geo: THREE.BufferGeometry) => {
@@ -69,14 +87,22 @@ const pairWith = (key: string, material: THREE.Material, size = 3) => {
     dressedGeometry(out, kind);
     if (colour.missing === false && ["house", "piece", "masonry", "thing", "placed", "glow"].includes(kind))
       tintGeometry(out, colour.colour, kind);
+    if (uvSize) projected(out, uvSize);
     return out;
   };
+  const group = new THREE.Group();
+  group.name = key;
+  if (FLOOR_ONLY.has(kind)) {
+    const plate = new THREE.Mesh(shape(FLOOR.clone()), material);
+    plate.rotation.x = -Math.PI / 3;
+    plate.position.set(0, 0.9, 0.1);
+    group.add(plate);
+    return group;
+  }
   const floor = new THREE.Mesh(shape(FLOOR.clone()), material),
     wall = new THREE.Mesh(shape(WALL.clone()), material);
   floor.position.set(0, 0.04, 0.8);
   wall.position.set(0, 1, -0.7);
-  const group = new THREE.Group();
-  group.name = key;
   group.add(floor, wall);
   return group;
 };
@@ -355,7 +381,7 @@ const entries = (): {
     kind: role,
     make: async () => {
       const { dressed } = await import("../inside/surfaces.ts"),
-        made = pairWith(`inside ${role}`, dressed(undefined, insideLook())[role]);
+        made = pairWith(`inside ${role}`, dressed(undefined, insideLook())[role], 3, surfaces[role].size);
       const colour = colourOf("", role);
       if (colour.missing)
         made.children.forEach((child) => {
