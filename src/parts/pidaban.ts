@@ -1,10 +1,18 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import { band, lengths, penOf, sideways } from "./bands.ts";
+import type { sheet } from "./sheet.ts";
 
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+interface BridgeData {
+  bridge: {
+    line: Point[];
+    foot: number[];
+  };
+}
 const {
   bridge: { line: flat, foot },
-} = JSON.parse(readFileSync(new URL("./kiweki.json", import.meta.url)));
+}: BridgeData = JSON.parse(readFileSync(new URL("./kiweki.json", import.meta.url), "utf8"));
 const DECK = [0.33, 0.325, 0.31],
   KERB = [0.6, 0.59, 0.55],
   STEEL = [0.47, 0.48, 0.47],
@@ -15,24 +23,30 @@ const DECK = [0.33, 0.325, 0.31],
     [-208.6, 858.9],
   ];
 const far = lengths(flat),
-  long = far.at(-1),
-  rise = (t) => foot[0] + 0.05 + (foot.at(-1) + 0.06 - foot[0] - 0.05) * t + 2.2 * t * (1 - t);
+  lastAbove = far.at(-1),
+  lastFoot = foot.at(-1);
+if (lastAbove === undefined || lastFoot === undefined) throw new Error("no line");
+const long = lastAbove,
+  rise = (t: number) => foot[0] + 0.05 + (lastFoot + 0.06 - foot[0] - 0.05) * t + 2.2 * t * (1 - t);
 const line = flat.map(([x, y], k) => [x, y, rise(far[k] / long)]),
   n = sideways(line),
-  edge = (k, e) => [line[k][0] + n[k][0] * e, line[k][1] + n[k][1] * e, line[k][2]];
-const fix = (p) => p.map((v) => +v.toFixed(2)),
-  side = (e) => line.map((_, k) => fix([...edge(k, e), Math.min(foot[k], line[k][2] - 1.8)])),
-  shut = (p) => [p[0], p[1], p[2], p[2]];
+  edge = (k: number, e: number) => [line[k][0] + n[k][0] * e, line[k][1] + n[k][1] * e, line[k][2]];
+const fix = (p: Point) => p.map((v) => +v.toFixed(2)),
+  side = (e: number) => line.map((_, k) => fix([...edge(k, e), Math.min(foot[k], line[k][2] - 1.8)])),
+  shut = (p: Point) => [p[0], p[1], p[2], p[2]];
 const one = side(HALF),
   two = side(-HALF).reverse(),
-  ring = [shut(one[0]), ...one, shut(one.at(-1)), shut(two[0]), ...two, shut(two.at(-1)), shut(one[0])];
+  endOne = one.at(-1),
+  endTwo = two.at(-1);
+if (!endOne || !endTwo) throw new Error("no end");
+const ring = [shut(one[0]), ...one, shut(endOne), shut(two[0]), ...two, shut(endTwo), shut(one[0])];
 const xs = ring.map((p) => p[0]),
   ys = ring.map((p) => p[1]),
   X = Math.floor(Math.min(...xs)) - 2,
   Y = Math.floor(Math.min(...ys)) - 2,
   N = Math.ceil((Math.max(...xs) - X) / 2) + 2,
   M = Math.ceil((Math.max(...ys) - Y) / 2) + 2;
-const level = (x, y) => {
+const level = (x: number, y: number) => {
   let best = Infinity,
     z = 0;
   for (let k = 1; k < line.length; k += 1) {
@@ -59,7 +73,7 @@ export const DECKS = [
   },
 ];
 export const CLEARS = line.filter((_, k) => k % 2 === 0).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1), 4.2]);
-const under = ([x, y]) => {
+const under = ([x, y]: Point) => {
   const k = line.reduce(
     (b, p, q) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(line[b][0] - x, line[b][1] - y) ? q : b),
     0,
@@ -73,14 +87,14 @@ export const WALLS = LEGS.map(([x, y]) => [
   [x - 1.5, y + 1.5],
 ]);
 
-export const pidaban = (s, x, y, detail) => {
+export const pidaban = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = penOf(s),
     last = line.length - 1,
-    at = (k, e, z) => {
+    at = (k: number, e: number, z: number) => {
       const [a, b, c] = edge(k, e);
       return [a, b, c + z];
     };
-  const strip = (e0, z0, e1, z1, way, look, tone) => {
+  const strip = (e0: number, z0: number, e1: number, z1: number, way: number[], look: string, tone: number[]) => {
     for (let k = 1; k <= last; k += 1) {
       const m = [n[k][0] * way[0], n[k][1] * way[0], way[1]];
       d.face([at(k - 1, e0, z0), at(k, e0, z0), at(k, e1, z1), at(k - 1, e1, z1)], m, look, tone, [
@@ -97,8 +111,8 @@ export const pidaban = (s, x, y, detail) => {
     strip(e * (HALF - 0.02), 0, e * (HALF - 0.02), 0.14, [-e, 0], "plaster", KERB);
     strip(e * (HALF + 0.24), -0.34, e * (HALF + 0.24), 0.14, [e, 0], "plaster", KERB);
     strip(e * (HALF + 0.24), -0.34, e * 1.25, -1.25, [e, -2], "plaster", STEEL);
-    const lean = (u) => e * (0.12 + 0.3 * Math.sin((u / long) * Math.PI * (e > 0 ? 1 : 1.6)) ** 2),
-      rail = (u, z) => {
+    const lean = (u: number) => e * (0.12 + 0.3 * Math.sin((u / long) * Math.PI * (e > 0 ? 1 : 1.6)) ** 2),
+      rail = (u: number, z: number) => {
         const k = Math.min(last - 1, Math.max(0, far.findIndex((v) => v > u) - 1)),
           t = (u - far[k]) / (far[k + 1] - far[k]),
           a = at(k, e * (HALF + 0.1) + lean(u) * (z / 1.4), z),

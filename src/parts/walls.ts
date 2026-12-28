@@ -1,6 +1,53 @@
-// @ts-nocheck
-const place = (w) => (u, e, z) => [w.a[0] + w.way[0] * u + w.n[0] * e, w.a[1] + w.way[1] * u + w.n[1] * e, z];
-export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {
+import type { pen } from "./classic.ts";
+
+type Point = number[];
+type Skin = [number, string, number[], number?];
+interface Hole {
+  u0: number;
+  u1: number;
+  z0: number;
+  z1: number;
+  rise?: number;
+  look?: string | number;
+  tone?: number[];
+  grid?: number[];
+  bar?: number;
+  deep?: number;
+  sash?: number[];
+}
+interface Wall {
+  a: Point;
+  b: Point;
+  long: number;
+  way: Point;
+  n: Point;
+}
+interface Opening {
+  from?: number;
+  to: number;
+  skins: Skin[];
+  holes?: Hole[];
+  deep?: number;
+}
+interface ArchSpec {
+  u0: number;
+  u1: number;
+  z1: number;
+  rise?: number;
+}
+interface HoodOptions {
+  wide: number;
+  out: number;
+  look: string | number;
+  tone?: number[];
+  base?: number;
+}
+const place = (w: Wall) => (u: number, e: number, z: number) => [
+  w.a[0] + w.way[0] * u + w.n[0] * e,
+  w.a[1] + w.way[1] * u + w.n[1] * e,
+  z,
+];
+export const arch = ({ u0, u1, z1, rise = 0 }: ArchSpec, grow = 0, steps = 10): Point[] => {
   const mid = (u0 + u1) / 2,
     half = (u1 - u0) / 2 + grow;
   return Array.from({ length: steps + 1 }, (_, k) => {
@@ -8,9 +55,14 @@ export const arch = ({ u0, u1, z1, rise = 0 }, grow = 0, steps = 10) => {
     return [mid + Math.cos(t) * half, z1 - rise + Math.sin(t) * (rise + (rise ? grow : 0))];
   });
 };
-export const pierced = (d, w, { from = -4, to, skins, holes = [], deep = 0.28 }, detail) => {
+export const pierced = (
+  d: ReturnType<typeof pen>,
+  w: Wall,
+  { from = -4, to, skins, holes = [], deep = 0.28 }: Opening,
+  detail: boolean,
+) => {
   const at = place(w),
-    skin = (z) => skins.find(([top]) => z < top) ?? skins[skins.length - 1],
+    skin = (z: number) => skins.find(([top]) => z < top) ?? skins[skins.length - 1],
     cut = detail ? holes : [];
   const levels = [...new Set([from, to, ...skins.map(([z]) => z), ...cut.flatMap((h) => [h.z0, h.z1])])]
     .filter((z) => z >= from && z <= to)
@@ -48,12 +100,13 @@ export const pierced = (d, w, { from = -4, to, skins, holes = [], deep = 0.28 },
       line.map(([u, z]) => [u - u0, z - z0, wide, tall]),
     );
     if (!detail) continue;
-    const coat = (list) => list.map(([u, z]) => [u, z, w.long, 1]);
+    const coat = (list: Point[]) => list.map(([u, z]) => [u, z, w.long, 1]);
+    const corners: [Point, Point[]][] = [
+      [[u0, z1], head.slice(0, 6)],
+      [[u1, z1], head.slice(5)],
+    ];
     if (rise)
-      for (const [corner, part] of [
-        [[u0, z1], head.slice(0, 6)],
-        [[u1, z1], head.slice(5)],
-      ]) {
+      for (const [corner, part] of corners) {
         const p = [corner, ...part];
         d.face(
           p.map(([u, z]) => at(u, out, z)),
@@ -103,7 +156,13 @@ export const pierced = (d, w, { from = -4, to, skins, holes = [], deep = 0.28 },
       d.plate(w, u0, u1, foot - bar / 2, foot + bar / 2, back + 0.035, "plaster", h.sash ?? tone);
   }
 };
-export const hood = (d, w, hole, { wide, out, look, tone, base = 0 }, detail) => {
+export const hood = (
+  d: ReturnType<typeof pen>,
+  w: Wall,
+  hole: ArchSpec,
+  { wide, out, look, tone, base = 0 }: HoodOptions,
+  detail: boolean,
+) => {
   const at = place(w),
     inner = arch(hole, 0.02, detail ? 10 : 6),
     outer = arch(hole, wide, detail ? 10 : 6);

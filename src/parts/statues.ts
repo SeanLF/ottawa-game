@@ -1,8 +1,28 @@
-// @ts-nocheck
 import { existsSync, readFileSync } from "node:fs";
-import { cross, unit } from "./sheet.ts";
+import { cross, type sheet, unit } from "./sheet.ts";
 
-export const POSES = {
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Triple = [number, number, number];
+export interface Pose {
+  body: string;
+  ways: Record<string, Triple>;
+  head?: number[];
+  grip?: Record<string, number>;
+  most?: number;
+}
+interface MeshData {
+  v: number[];
+  n: number[];
+  t: number[];
+}
+export interface StatueParts {
+  to: (p: Point) => Point;
+  way: (p: Point) => Point;
+  rod: (p: Triple, q: Triple, wide: number, up?: Triple, high?: number) => void;
+}
+
+export const POSES: Record<string, Pose> = {
   sentry: {
     body: "Military_Male_01",
     ways: {
@@ -91,9 +111,16 @@ export const POSES = {
   },
 };
 const file = new URL("./statues.json", import.meta.url),
-  shapes = existsSync(file) ? JSON.parse(readFileSync(file)) : {};
-export const cast = (s, { v, n, t }, way, to, look, tone) => {
-  const of = (l, i) => [l[i * 3], l[i * 3 + 1], l[i * 3 + 2]];
+  shapes = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+export const cast = (
+  s: Sheet,
+  { v, n, t }: MeshData,
+  way: (p: Triple) => Point,
+  to: (p: Triple) => Point,
+  look: string,
+  tone: number[],
+) => {
+  const of = (l: number[], i: number): Triple => [l[i * 3], l[i * 3 + 1], l[i * 3 + 2]];
   for (let i = 0; i < t.length; i += 3) {
     const ids = [t[i], t[i + 1], t[i + 2]],
       p = ids.map((q) => to(of(v, q))),
@@ -117,16 +144,26 @@ export const cast = (s, { v, n, t }, way, to, look, tone) => {
     );
   }
 };
-export const statue = (s, name, place, face, scale, look, tone, detail, held = () => {}) => {
+export const statue = (
+  s: Sheet,
+  name: string,
+  place: Point,
+  face: number,
+  scale: number,
+  look: string,
+  tone: number[],
+  detail: boolean,
+  held: (parts: StatueParts) => void = () => {},
+) => {
   const a = (face * Math.PI) / 180,
     [c, k] = [Math.cos(a), Math.sin(a)],
-    way = ([x, y, z]) => [z * c - x * k, z * k + x * c, y],
-    to = (p) => way(p).map((q, i) => q * scale + place[i]);
+    way = ([x, y, z]: Point) => [z * c - x * k, z * k + x * c, y],
+    to = (p: Point) => way(p).map((q, i) => q * scale + place[i]);
   cast(s, shapes[name][detail ? "near" : "far"], way, to, look, tone);
   held({
     to,
     way,
-    rod: (p, q, wide, up = [0, 1, 0], high = wide) =>
+    rod: (p: Triple, q: Triple, wide: number, up: Triple = [0, 1, 0], high: number = wide) =>
       s.bar(to(p), to(q), wide * scale, look, way(up), high * scale, tone),
   });
 };

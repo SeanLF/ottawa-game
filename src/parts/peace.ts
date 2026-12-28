@@ -1,9 +1,13 @@
-// @ts-nocheck
 import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 import { standing } from "./standing.ts";
-import { statue } from "./statues.ts";
+import { type StatueParts, statue } from "./statues.ts";
 import { word } from "./word.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Wall = ReturnType<typeof standing>;
 
 const STONE = [0.5, 0.475, 0.43],
   DARK = [0.27, 0.25, 0.22],
@@ -13,7 +17,7 @@ const STONE = [0.5, 0.475, 0.43],
 const APEX = [-7.6, 901.6],
   EAST = [1.75, 901.25],
   SOUTH = [8.4, 896.1];
-const along = ([a, b], [c, d], half) => {
+const along = ([a, b]: Point, [c, d]: Point, half: number): Point[] => {
   const l = Math.hypot(c - a, d - b),
     n = [((d - b) / l) * half, ((a - c) / l) * half];
   return [
@@ -30,9 +34,9 @@ export const WALLS = {
   stairs: along([15.1, 899.5], [32.7, 899.5], 0.45),
   low: along([10.5, 894.1], [34.9, 886.6], 0.45),
 };
-export const peace = (s, x, y, detail) => {
+export const peace = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0]));
-  const wall = (from, to, half, tops, open = undefined) => {
+  const wall = (from: Point, to: Point, half: number, tops: Point[], open: Point | undefined = undefined) => {
     const w = standing(d, from, to, half, tops, { open, tone: STONE });
     if (detail)
       for (const e of [-1, 1])
@@ -81,8 +85,8 @@ export const peace = (s, x, y, detail) => {
     [0, 2.35],
     [25.5, 2.2],
   ]);
-  const feet = (wallOf, u, z) => wallOf.at(u, 0, z),
-    soldier = (name, place, face, held) =>
+  const feet = (wallOf: Wall, u: number, z: number) => wallOf.at(u, 0, z),
+    soldier = (name: string, place: Point, face: number, held: (parts: StatueParts) => void) =>
       statue(s, name, place, face, TALL, "bronze", BRONZE, detail, detail ? held : undefined);
   soldier("sentry", feet(north, 8.35, 2.5), 72, ({ rod }) => {
     rod([-0.27, 1.25, 0.02], [-0.33, 0.62, 0.1], 0.045, [0, 0, 1], 0.1);
@@ -99,7 +103,7 @@ export const peace = (s, x, y, detail) => {
     rod([-0.12, 1.1, -0.3], [-0.12, 2.25, -0.72], 0.018);
   });
   if (!detail) return;
-  const say = (wallOf, side, lines) => {
+  const say = (wallOf: Wall, side: number, lines: [string, number, number, number][]) => {
     const face = (Math.atan2(wallOf.n[1] * side, wallOf.n[0] * side) * 180) / Math.PI;
     for (const [text, u, z, high] of lines)
       letters(
@@ -113,7 +117,7 @@ export const peace = (s, x, y, detail) => {
     ["RECONCILIATION", 7.6, 2.62, 0.24],
     ["RECONCILIATION", 9.4, 2.2, 0.24],
   ]);
-  const half = (text, high) => {
+  const half = (text: string, high: number) => {
       const u = word(text, high).points.map((p) => p[0]);
       return (Math.max(...u) - Math.min(...u)) / 2;
     },

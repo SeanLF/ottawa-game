@@ -1,5 +1,7 @@
-// @ts-nocheck
 import { frameOf, pen } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
+
+type Sheet = ReturnType<typeof sheet>;
 
 const BRONZE = [0.082, 0.068, 0.057],
   FRAME = [0.05, 0.043, 0.037],
@@ -14,7 +16,7 @@ const ARCS = [
       [-979.3, -253.65],
     ],
     z: 2.2,
-    high: (t) => 2.45 + 1.55 * t ** 1.7,
+    high: (t: number) => 2.45 + 1.55 * t ** 1.7,
     wave: 0,
   },
   {
@@ -26,7 +28,7 @@ const ARCS = [
       [-958.35, -250.5],
     ],
     z: 2.6,
-    high: (t) => 2.45 + 0.2 * t,
+    high: (t: number) => 2.45 + 0.2 * t,
     wave: 1.7,
   },
 ];
@@ -42,14 +44,16 @@ export const WALLS = [
     [-963.6, -240.4],
   ],
 ];
-export const refuge = (s, x, y, detail) => {
+export const refuge = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     parts = detail ? 26 : 5;
   for (const { line, z, high, wave } of ARCS) {
     const run = [0];
     line.slice(1).forEach((p, k) => run.push(run[k] + Math.hypot(p[0] - line[k][0], p[1] - line[k][1])));
-    const long = run.at(-1),
-      spot = (u) => {
+    const last = run.at(-1);
+    if (!last) throw new Error("no length");
+    const long = last,
+      spot = (u: number) => {
         const k = Math.min(
             line.length - 1,
             Math.max(
@@ -61,18 +65,18 @@ export const refuge = (s, x, y, detail) => {
           [a, b] = [line[k - 1], line[k]];
         return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       };
-    const front = (u) => {
+    const front = (u: number) => {
       const [a, b] = [spot(Math.max(0, u - 0.6)), spot(Math.min(long, u + 0.6))],
         l = Math.hypot(b[0] - a[0], b[1] - a[1]),
         n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l];
       return n[1] > 0 ? n : [-n[0], -n[1]];
     };
-    const at = (u, out, h) => {
+    const at = (u: number, out: number, h: number) => {
         const p = spot(u),
           n = front(u);
         return [p[0] + n[0] * out, p[1] + n[1] * out, z + h];
       },
-      level = (u) => Math.round(high(u / long) / STEP) * STEP,
+      level = (u: number) => Math.round(high(u / long) / STEP) * STEP,
       us = [...Array(parts + 1).keys()].map((k) => (k / parts) * long);
     for (let k = 0; k < parts; k += 1) {
       const [a, b] = [us[k], us[k + 1]],
@@ -93,12 +97,13 @@ export const refuge = (s, x, y, detail) => {
       d.face([at(a, -0.08, top), at(b, -0.08, top), at(b, 0.08, top), at(a, 0.08, top)], [0, 0, 1], "bronze", FRAME);
       for (let r = 1; r < ROWS; r += detail ? 1 : 3) {
         if (r * STEP > top - 0.05) continue;
-        const lean = (u) => {
+        const lean = (u: number) => {
             const t = u / long;
             return (0.12 + 0.88 * t) * (-0.55 + (1.35 * r) / ROWS) + 0.16 * Math.sin(t * 5.2 + r * 0.75 + wave);
           },
-          reach = (u) => 0.55 + 0.45 * Math.min(1, 0.35 + Math.abs(lean(u)) * 1.2),
-          tip = (u, e) => at(u, e * reach(u) * Math.cos(lean(u)), r * STEP - e * reach(u) * Math.sin(lean(u)));
+          reach = (u: number) => 0.55 + 0.45 * Math.min(1, 0.35 + Math.abs(lean(u)) * 1.2),
+          tip = (u: number, e: number) =>
+            at(u, e * reach(u) * Math.cos(lean(u)), r * STEP - e * reach(u) * Math.sin(lean(u)));
         for (const e of [-1, 1])
           d.face(
             [at(a, 0.08 * e, r * STEP), at(b, 0.08 * e, r * STEP), tip(b, e), tip(a, e)],

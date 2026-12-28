@@ -1,25 +1,62 @@
-// @ts-nocheck
 import table from "./looks.json" with { type: "json" };
 import { normal } from "./shape.ts";
 
-export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  unit = (v) => {
+type Point = number[];
+type Kind = "solid" | "glass";
+type Look = string | number;
+interface Heap {
+  at: number[];
+  up: number[];
+  wall: number[];
+  tone: number[];
+  index: number[];
+}
+interface SheetWall {
+  a: Point;
+  b: Point;
+  down: Point;
+  n: Point;
+}
+interface Mesh {
+  at: Point[];
+  up: Point[];
+  index: number[];
+  look: string;
+  tone?: number[];
+}
+const tones: Record<string, number[]> = table.tones,
+  looks: string[] = table.looks;
+
+export const cross = (a: Point, b: Point) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ],
+  unit = (v: Point) => {
     const l = Math.hypot(...v) || 1;
     return v.map((q) => q / l);
   },
-  dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-export const sheet = (ox, oy) => {
-  const heap = {
+export const sheet = (ox: number, oy: number) => {
+  const heap: { solid: Heap; glass: Heap } = {
     solid: { at: [], up: [], wall: [], tone: [], index: [] },
     glass: { at: [], up: [], wall: [], tone: [], index: [] },
   };
-  const put = (kind, points, n, walls, look, tone, round = undefined) => {
+  const put = (
+    kind: Kind,
+    points: Point[],
+    n: Point,
+    walls: Point[],
+    look: Look,
+    tone: number[] | undefined,
+    round: Point[] | undefined = undefined,
+  ) => {
     const h = heap[kind],
       o = h.at.length / 3,
       [plain, sort = "0"] = String(look).split(":"),
-      c = tone ?? table.tones[plain] ?? [1, 1, 1],
-      id = kind === "glass" ? look : table.looks.indexOf(plain) + sort / 8;
+      c = tone ?? tones[plain] ?? [1, 1, 1],
+      id = kind === "glass" ? Number(look) : looks.indexOf(plain) + Number(sort) / 8;
     if (id < 0) throw new Error(`no look ${look}`);
     points.forEach(([x, y, z], k) => {
       h.at.push(x - ox, z, oy - y);
@@ -30,7 +67,7 @@ export const sheet = (ox, oy) => {
     });
     for (let k = 2; k < points.length; k += 1) h.index.push(o, o + k - 1, o + k);
   };
-  const wall = (kind, { a, b, down, n }, look, tone) => {
+  const wall = (kind: Kind, { a, b, down, n }: SheetWall, look: Look, tone: number[] | undefined) => {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
       top = Math.max(a[2], b[2]);
     put(
@@ -47,8 +84,8 @@ export const sheet = (ox, oy) => {
       tone,
     );
   };
-  const roof = (kind, list, look, tone) => {
-    const planes = new Map();
+  const roof = (kind: Kind, list: Point[][], look: Look, tone: number[] | undefined) => {
+    const planes = new Map<string, { q: Point[]; n: Point }[]>();
     for (const t of list) {
       let n = normal(t),
         q = t;
@@ -80,7 +117,15 @@ export const sheet = (ox, oy) => {
         );
     }
   };
-  const bar = (a, b, w, look, up = [0, 0, 1], tall = w, tone = undefined) => {
+  const bar = (
+    a: Point,
+    b: Point,
+    w: number,
+    look: Look,
+    up: Point = [0, 0, 1],
+    tall: number = w,
+    tone: number[] | undefined = undefined,
+  ) => {
     const way = unit(b.map((v, k) => v - a[k])),
       side = unit(Math.abs(dot(way, up)) > 0.98 ? cross(way, [1, 0, 0]) : cross(way, up)),
       over = cross(side, way),
@@ -94,7 +139,7 @@ export const sheet = (ox, oy) => {
     ring.forEach((r, k) => {
       const s = ring[(k + 1) % 4],
         n = unit(r.map((v, q) => v + s[q])),
-        at = (p, q) => p.map((v, e) => v + q[e]),
+        at = (p: Point, q: Point) => p.map((v, e) => v + q[e]),
         points = [at(a, r), at(b, r), at(b, s), at(a, s)],
         [p, q, e] = points;
       const fine =
@@ -113,10 +158,11 @@ export const sheet = (ox, oy) => {
       ];
       put("solid", fine ? points : points.reverse(), n, fine ? flat : flat.reverse(), look, tone);
     });
-    for (const [p, s] of [
+    const ends: [Point, number][] = [
       [a, -1],
       [b, 1],
-    ]) {
+    ];
+    for (const [p, s] of ends) {
       const q = ring.map((r) => p.map((v, k) => v + r[k])),
         n = way.map((v) => v * s);
       put(
@@ -142,15 +188,15 @@ export const sheet = (ox, oy) => {
       );
     }
   };
-  const mesh = ({ at, up, index, look, tone }, x, y) => {
+  const mesh = ({ at, up, index, look, tone }: Mesh, x: number, y: number) => {
     const h = heap.solid,
       o = h.at.length / 3,
-      id = table.looks.indexOf(look);
+      id = looks.indexOf(look);
     at.forEach((p, k) => {
       h.at.push(p[0] + x - ox, p[2], oy - p[1] - y);
       h.up.push(up[k][0], up[k][2], -up[k][1]);
       h.wall.push(0, 0, 0, 0);
-      h.tone.push(...(tone ?? table.tones[look]), id / table.steps);
+      h.tone.push(...(tone ?? tones[look]), id / table.steps);
     });
     for (const k of index) h.index.push(o + k);
   };

@@ -1,17 +1,38 @@
-// @ts-nocheck
+import type { sheet } from "./sheet.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
+type Look = string | number;
+export interface GableSpec {
+  at: Point;
+  face: number;
+  wide: number;
+  from: number;
+  eaves: number;
+  rise: number;
+  back?: number;
+  shape?: string;
+}
+export interface Coat {
+  plain: string;
+  trim: number[];
+  tone: number[];
+  roof: [Look, number[]];
+}
 export const gable = (
-  s,
-  { at: [x, y], face, wide, from, eaves, rise, back = 4, shape = "point" },
-  { plain, trim, tone, roof },
-  detail,
+  s: Sheet,
+  { at: [x, y], face, wide, from, eaves, rise, back = 4, shape = "point" }: GableSpec,
+  { plain, trim, tone, roof }: Coat,
+  detail: boolean,
 ) => {
   const t = (face * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t)],
     h = wide / 2,
-    at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
-    flat = (d, l) => l.map(([u, z]) => at(u, d, z)),
-    coat = (l) => l.map(([u, z]) => [u + h, z - from, wide, 1e3]);
-  const wall = (l, d, look = plain, c = tone) => s.put("solid", flat(d, l), [...n, 0], coat(l), look, c);
+    at = (u: number, d: number, z: number) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
+    flat = (d: number, l: Point[]) => l.map(([u, z]) => at(u, d, z)),
+    coat = (l: Point[]) => l.map(([u, z]) => [u + h, z - from, wide, 1e3]);
+  const wall = (l: Point[], d: number, look: Look = plain, c: number[] | undefined = tone) =>
+    s.put("solid", flat(d, l), [...n, 0], coat(l), look, c);
   if (shape === "round") {
     const r = h * 0.74,
       steps = detail ? 10 : 4,
@@ -124,10 +145,10 @@ export const gable = (
       trim,
     );
 };
-export const ends = ({ ring, eaves, peak }) => {
+export const ends = ({ ring, eaves, peak }: { ring: Point[]; eaves: number; peak: number }) => {
   const count = ring.length,
-    at = (k) => ring[(k + count) % count],
-    turn = (k) => {
+    at = (k: number) => ring[(k + count) % count],
+    turn = (k: number) => {
       const [a, b, c] = [at(k - 1), at(k), at(k + 1)];
       return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
     },

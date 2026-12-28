@@ -1,18 +1,25 @@
-// @ts-nocheck
 import { letters } from "./extras.ts";
+import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Point = number[];
 
 const GOLD = [0.62, 0.36, 0.03],
   NAVY = [0.012, 0.02, 0.09],
   RED = [0.36, 0.02, 0.025],
   INK = [0.02, 0.02, 0.022],
   CREAM = [0.62, 0.52, 0.36];
-export const marquee = (s, { at: [x, y], face, name, high, wide }, detail) => {
+export const marquee = (
+  s: Sheet,
+  { at: [x, y], face, name, high, wide }: { at: Point; face: number; name: string; high: number; wide: number },
+  detail: boolean,
+) => {
   const t = (face * Math.PI) / 180,
     n = [Math.cos(t), Math.sin(t)],
-    at = (u, d, z) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
+    at = (u: number, d: number, z: number) => [x + n[0] * d - n[1] * u, y + n[1] * d + n[0] * u, z],
     none = [0, 0, 1e6, 0];
-  const plate = ([u0, d0], [u1, d1], z0, z1, look, tone) => {
+  const plate = ([u0, d0]: Point, [u1, d1]: Point, z0: number, z1: number, look: string, tone?: number[]) => {
     const p = [at(u0, d0, z0), at(u1, d1, z0), at(u1, d1, z1), at(u0, d0, z1)],
       ax = p[1][0] - p[0][0],
       ay = p[1][1] - p[0][1],
@@ -33,7 +40,7 @@ export const marquee = (s, { at: [x, y], face, name, high, wide }, detail) => {
       tone,
     );
   };
-  const lid = (ring, z, up, tone) =>
+  const lid = (ring: Point[], z: number, up: number, tone?: number[]) =>
     s.put(
       "solid",
       (up > 0 ? ring : [...ring].reverse()).map(([u, d]) => at(u, d, z)),
@@ -42,7 +49,7 @@ export const marquee = (s, { at: [x, y], face, name, high, wide }, detail) => {
       "steel",
       tone,
     );
-  const box = (ring, z0, z1, look, tone, rim) => {
+  const box = (ring: Point[], z0: number, z1: number, look: string, tone: number[] | undefined, rim: number[]) => {
     ring.slice(1).forEach((b, k) => {
       const a = ring[k];
       plate(a, b, z0, z0 + 0.16, "steel", rim);
@@ -82,9 +89,10 @@ export const marquee = (s, { at: [x, y], face, name, high, wide }, detail) => {
     ])
       letters(s, { at: at(u, 0.9, 0).slice(0, 2), face: face + way, from, tone: GOLD, out: 0.05 }, sign, false);
   });
-  for (const [text, z] of [
+  const lines: [string, number][] = [
     ["TONIGHT", 4.2],
     ["CE SOIR", 3.62],
-  ])
+  ];
+  for (const [text, z] of lines)
     letters(s, { at: at(0, 1.9, 0).slice(0, 2), face, from: z, tone: INK, out: 0.04 }, word(text, 0.36), false);
 };

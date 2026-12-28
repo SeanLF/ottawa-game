@@ -4,7 +4,7 @@ import place from "./airport.json" with { type: "json" };
 import { cauldron } from "./cauldron.ts";
 import { porch } from "./extras.ts";
 import { court, gaol } from "./county.ts";
-import { gable } from "./gable.ts";
+import { type Coat, gable } from "./gable.ts";
 import { kiweki, PLACES } from "./kiweki.ts";
 import { champlain, innini } from "./maccarthy.ts";
 import { line, majestic, nest, planet, reclaim } from "./outside.ts";
@@ -46,7 +46,7 @@ const PORCH = {
   ],
 };
 const GABLE = { at: [0, 5] as [number, number], face: 90, wide: 6, from: 6, eaves: 8, rise: 3, back: 4 },
-  COAT = { plain: "masonry:1", trim: [0.6, 0.6, 0.6], tone: [0.3, 0.1, 0.1], roof: ["slate", [0.1, 0.1, 0.1]] };
+  COAT: Coat = { plain: "masonry:1", trim: [0.6, 0.6, 0.6], tone: [0.3, 0.1, 0.1], roof: ["slate", [0.1, 0.1, 0.1]] };
 const THINGS = {
   court: (f: boolean) => drawn(628, 522, (s, fine) => court(s, 628, 522, fine), f),
   gaol: (f: boolean) => drawn(653, 478, (s, fine) => gaol(s, 653, 478, fine), f),

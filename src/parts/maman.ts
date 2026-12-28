@@ -1,13 +1,13 @@
-// @ts-nocheck
-const add = (a, b, k = 1) => a.map((v, q) => v + b[q] * k),
-  cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  unit = (v) => {
+type Point = readonly number[];
+const add = (a: Point, b: Point, k = 1) => a.map((v, q) => v + b[q] * k),
+  cross = (a: Point, b: Point) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  unit = (v: Point) => {
     const l = Math.hypot(...v) || 1;
     return v.map((q) => q / l);
   };
-export const curve = (p, n) => {
-  const at = (k) => p[Math.min(p.length - 1, Math.max(0, k))],
-    out = [];
+export const curve = (p: readonly Point[], n: number): number[][] => {
+  const at = (k: number) => p[Math.min(p.length - 1, Math.max(0, k))],
+    out: number[][] = [];
   for (let k = 0; k < p.length - 1; k += 1)
     for (let q = 0; q < n; q += 1) {
       const t = q / n,
@@ -23,12 +23,14 @@ export const curve = (p, n) => {
         ),
       );
     }
-  return [...out, p.at(-1)];
+  const last = p.at(-1);
+  if (!last) throw new Error("no point");
+  return [...out, [...last]];
 };
-export const tube = (path, sides) => {
-  const at = [],
-    up = [],
-    index = [];
+export const tube = (path: readonly Point[], sides: number) => {
+  const at: number[][] = [],
+    up: number[][] = [],
+    index: number[] = [];
   path.forEach((p, k) => {
     const way = unit(add(path[Math.min(path.length - 1, k + 1)].slice(0, 3), path[Math.max(0, k - 1)], -1)),
       side = unit(cross(way, Math.abs(way[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1])),
@@ -49,16 +51,21 @@ export const tube = (path, sides) => {
     }
   return { at, up, index };
 };
-export const maman = (fine) => {
+export const maman = (fine: boolean) => {
   const steps = fine ? 5 : 2,
     round = fine ? 7 : 4,
-    out = [],
+    out: { at: number[][]; up: number[][]; index: number[]; look: string }[] = [],
     legs = [18, 52, 118, 158, 202, 238, 312, 346];
   legs.forEach((d, k) => {
     const t = (d / 180) * Math.PI,
       far = k % 3 === 1 ? 4.7 : 4.35,
       knee = 8.55 + (0.72 * ((k * 5) % 8)) / 7,
-      go = (r, z, w, turn = 0) => [Math.cos(t + turn) * r * 1.08, Math.sin(t + turn) * r * 0.96, z, w];
+      go = (r: number, z: number, w: number, turn = 0) => [
+        Math.cos(t + turn) * r * 1.08,
+        Math.sin(t + turn) * r * 0.96,
+        z,
+        w,
+      ];
     const p = curve(
       [
         go(0.35, 6.25, 0.2),
@@ -77,7 +84,7 @@ export const maman = (fine) => {
     ).map((v, q) => [v[0], v[1], v[2], v[3] * (fine ? 1 + 0.16 * Math.sin(q * 2.4 + k) : 1)]);
     out.push({ ...tube(p, round), look: "bronze" });
   });
-  const ribs = (from, to, wide, n) =>
+  const ribs = (from: Point, to: Point, wide: number, n: number): number[][] =>
     Array.from({ length: n + 1 }, (_, k) => {
       const t = k / n;
       return [
