@@ -1,26 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Matrix4, Quaternion, type Vector3 } from "three";
+import { type Act } from "./bakes.ts";
 import { bodyOf, half, keptOf } from "./body.ts";
+import type { Kind } from "./bodies.ts";
 import { holder, type Hold } from "./holds.ts";
 import { type Body, cell, type Pose } from "./pose.ts";
 import { facing } from "./stance.ts";
+import type { Bow } from "./unhoused.ts";
 
-interface Bow {
-  nod: number;
-  roll: number;
-  sways: number;
-  head: number;
-}
-interface Act {
-  frames: number;
-  fps: number;
-  speed: number;
-}
-interface FolkRow {
-  id: string;
-  acts: Record<string, [number, number, number, number]>;
-  bones: number;
-}
+type FolkRow = Pick<Kind, "id" | "acts" | "bones">;
 type LessonHold = Hold & { turned?: boolean; bow?: Bow };
 const flat = ({ elements: e }: Matrix4) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
 const UPPER: [RegExp, number][] = [
