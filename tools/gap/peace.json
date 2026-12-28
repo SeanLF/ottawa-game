@@ -1,0 +1,41 @@
+{
+  "from": "peace-tower",
+  "to": "peace-tower-latticed-1",
+  "turn": 329,
+  "slots": [
+    -1.72,
+    1.72
+  ],
+  "face": 5.15,
+  "foot": 24.3,
+  "cut": [
+    {
+      "half": 1.0,
+      "y": [
+        24.33,
+        43.4
+      ],
+      "z": [
+        3.72,
+        5.65
+      ]
+    },
+    {
+      "half": 1.3,
+      "y": [
+        24.33,
+        43.4
+      ],
+      "z": [
+        3.8,
+        5.3
+      ]
+    }
+  ],
+  "levels": {
+    "close": "holes",
+    "near": "holes",
+    "2-mid": "flat",
+    "far": "flat"
+  }
+}

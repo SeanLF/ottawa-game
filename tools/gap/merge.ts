@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { type Accessor, NodeIO, type Primitive } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { meshopt } from "@gltf-transform/functions";
+import { compactPrimitive, meshopt } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import { named } from "../../src/design/panes.ts";
 import parts from "../../src/design/parts.json" with { type: "json" };
-import told from "./gap.json" with { type: "json" };
+import { inSlot, type Slots } from "./cut.ts";
 import { placed, type Triple } from "./placed.ts";
 
 interface Piece {
@@ -20,8 +20,17 @@ const LEVELS = [
   { level: "2-mid", error: 0.12, dropped: "" },
   { level: "far", error: 0.3, dropped: "iron" },
 ];
-const [drawn, folder] = process.argv.slice(2),
-  piece: Record<string, Piece> = JSON.parse(readFileSync(drawn, "utf8"));
+type Drawing = Record<string, Piece>;
+interface Told extends Partial<Slots> {
+  from: string;
+  to: string;
+  turn: number;
+  levels?: Record<string, string>;
+}
+const [rule, drawn, folder] = process.argv.slice(2),
+  told: Told = JSON.parse(readFileSync(rule, "utf8")),
+  drawing = JSON.parse(readFileSync(drawn, "utf8")),
+  pieceOf = (level: string): Drawing => (told.levels ? drawing[told.levels[level]] : drawing);
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
@@ -77,6 +86,25 @@ const append = (into: Primitive, more: Piece, index: Uint32Array, move: number[]
   into.setIndices(indices.clone().setArray(all));
 };
 
+const without = (p: Primitive, move: number[], scale: number[], slots: Slots): number => {
+  const position = p.getAttribute("POSITION"),
+    indices = p.getIndices(),
+    list = indices?.getArray();
+  if (!position || !indices || !list) throw new Error("bare primitive");
+  const kept: number[] = [],
+    one: number[] = [];
+  for (let k = 0; k < list.length; k += 3) {
+    const middle: Triple = [0, 0, 0];
+    for (let c = 0; c < 3; c += 1) {
+      position.getElement(list[k + c], one);
+      for (let q = 0; q < 3; q += 1) middle[q] += (one[q] * scale[q] + move[q]) / 3;
+    }
+    if (!inSlot(middle, slots)) kept.push(list[k], list[k + 1], list[k + 2]);
+  }
+  if (kept.length < list.length) p.setIndices(indices.clone().setArray(Uint32Array.from(kept)));
+  return (list.length - kept.length) / 3;
+};
+
 for (const { level, error, dropped } of LEVELS) {
   const doc = await io.read(`${folder}/${told.from}-${level}.glb`),
     node = doc
@@ -92,17 +120,24 @@ for (const { level, error, dropped } of LEVELS) {
     })),
     (parts as Record<string, string[]>)[told.from],
   );
-  let added = 0;
-  for (const [slot, more] of Object.entries(piece)) {
+  let added = 0,
+    gone = 0;
+  const { turn, slots, cut } = told;
+  if (slots && cut)
+    for (const p of list) {
+      gone += without(p, node.getWorldTranslation(), node.getWorldScale(), { turn, slots, cut });
+      if (p.getIndices()?.getCount()) compactPrimitive(p);
+    }
+  for (const [slot, more] of Object.entries(pieceOf(level))) {
     if (slot === dropped) continue;
     const into = list[names.indexOf(slot)];
     if (!into) throw new Error(`no primitive for ${slot}`);
-    const index = fewer(more, error);
+    const index = fewer(more, told.levels ? 0 : error);
     added += index.length / 3;
     append(into, more, index, node.getWorldTranslation(), node.getWorldScale());
   }
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
   const to = `${folder}/${told.to}-${level}.glb`;
   await io.write(to, doc);
-  console.log(level, "added", added, "->", to);
+  console.log(level, "cut", gone, "added", added, "->", to);
 }
