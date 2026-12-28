@@ -2,6 +2,9 @@ import { named } from "../draw/blocks/named.ts";
 import { joined } from "../draw/joined.ts";
 import { measured, sides } from "./measure";
 import * as THREE from "three";
+import { clear, glow, panes } from "../design/glass";
+import { covered } from "./covered.ts";
+import covering from "./covered.json" with { type: "json" };
 import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
 import { fromEdge, type Overhead } from "../city/shelter";
@@ -220,55 +223,31 @@ const steel = (panels: Deck["truss"]) => {
   m.computeBoundingSphere();
   return m;
 };
-const pane = new THREE.MeshStandardMaterial({
-    color: 0x7f97a3,
-    roughness: 0.12,
-    metalness: 0.35,
-    side: THREE.DoubleSide,
-  }),
-  lid = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.85, side: THREE.DoubleSide }),
-  HALL = 3.7;
+const PANE = clear(),
+  LIGHT = glow(),
+  FRAME = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.45, metalness: 0.5, side: THREE.DoubleSide });
 const hall = (scene: THREE.Object3D, d: Deck) => {
   const group = new THREE.Group(),
-    glass: number[] = [],
-    solid: number[] = [],
-    strip = (to: number[], a: number[], b: number[], from: number, up: number) =>
-      to.push(
-        a[0],
-        a[2] + from,
-        -a[1],
-        b[0],
-        b[2] + from,
-        -b[1],
-        b[0],
-        b[2] + up,
-        -b[1],
-        a[0],
-        a[2] + from,
-        -a[1],
-        b[0],
-        b[2] + up,
-        -b[1],
-        a[0],
-        a[2] + up,
-        -a[1],
-      );
-  for (const r of d.rings)
-    for (let k = 1; k < r.length; k += 1) {
-      strip(solid, r[k - 1], r[k], -HALL, -HALL + 0.7);
-      strip(glass, r[k - 1], r[k], -HALL + 0.7, -0.6);
-      strip(solid, r[k - 1], r[k], -0.6, 0.1);
-    }
-  for (const down of [0, HALL]) for (const o of d.t) solid.push(d.v[o * 4], d.v[o * 4 + 2] - down, -d.v[o * 4 + 1]);
+    made = covered(d.rings, d);
   for (const [list, material] of [
-    [glass, pane],
-    [solid, lid],
+    [made.glass, PANE],
+    [made.frame, FRAME],
+    [made.light, LIGHT],
   ] as const) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(list, 3));
+    if (material === LIGHT)
+      g.setAttribute(
+        "color",
+        new THREE.Float32BufferAttribute(
+          list.map((_, k) => covering.glow[k % 3]),
+          3,
+        ),
+      );
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, material);
-    m.castShadow = m.receiveShadow = true;
+    if (material === PANE) panes(m);
+    m.castShadow = m.receiveShadow = material === FRAME;
     group.add(m);
   }
   let asked = false;

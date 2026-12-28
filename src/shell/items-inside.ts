@@ -138,7 +138,7 @@ const makeLegend = async (id: string): Promise<THREE.Object3D> => {
 };
 
 const makeOf = async (id: string): Promise<THREE.Object3D> => {
-  const cut = id.lastIndexOf(":"),
+  const cut = id.indexOf(":", "inside:".length),
     kind = id.slice(0, cut),
     value = id.slice(cut + 1);
   if (kind === "inside:fitting") return makeFitting(value);

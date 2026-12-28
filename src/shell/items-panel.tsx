@@ -41,11 +41,6 @@ export function ItemsPanel({
       }}
       className="fixed top-18 left-4 z-30 grid w-64 max-w-[calc(100vw-2rem)] gap-2 rounded-xl bg-card p-3 text-sm text-card-foreground shadow-sheet"
     >
-      {notes.map((note) => (
-        <p key={note} role="alert" className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-          {note}
-        </p>
-      ))}
       <Select
         value={row?.name ?? ""}
         onValueChange={(name) => choose(rows.find((group) => group.name === name)?.places[0])}
@@ -99,6 +94,16 @@ export function ItemsPanel({
           {copied}
         </span>
       </div>
+      {notes.length > 0 && (
+        <details className="text-xs text-muted-foreground">
+          <summary>{`${notes.length} not drawn`}</summary>
+          <ul className="max-h-40 overflow-y-auto">
+            {notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </aside>
   );
 }
