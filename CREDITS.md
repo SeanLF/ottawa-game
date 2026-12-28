@@ -36,7 +36,7 @@ The other tables hold our own numbers and texts and are under the licence of thi
 
 ## Textures
 
-`public/paving` holds Poly Haven textures under CC0, https://polyhaven.com: concrete_pavement, granite_tile_02, concrete_wall_004, brown_planks_05, weathered_planks, metal_plate, painted_metal_shutter, corrugated_iron_02, cotton_jersey, knitted_fleece, denim_fabric_03, brown_leather and ribbed_corduroy. Changed: neutral grey, size 512 or 1024 px, webp.
+`public/paving` holds Poly Haven textures under CC0, https://polyhaven.com: concrete_tiles, granite_tile_02, concrete_wall_004, brown_planks_05, weathered_planks, metal_plate, painted_metal_shutter, corrugated_iron_02, cotton_jersey, knitted_fleece, denim_fabric_03, brown_leather and ribbed_corduroy. Changed: neutral grey, size 512 or 1024 px, webp.
 
 ## Symbols of Apple
 

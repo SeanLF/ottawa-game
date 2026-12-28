@@ -1,5 +1,5 @@
 {
-  "slab": { "wide": 1.5, "source": "Poly Haven concrete_pavement", "licence": "CC0" },
+  "slab": { "wide": 1.5, "source": "Poly Haven concrete_tiles", "licence": "CC0" },
   "stone": { "wide": 1.5, "source": "Poly Haven granite_tile_02", "licence": "CC0" },
   "concrete": { "wide": 2.5, "source": "Poly Haven concrete_wall_004", "licence": "CC0" },
   "wood": { "wide": 1.5, "source": "Poly Haven brown_planks_05", "licence": "CC0" },
