@@ -9,4 +9,4 @@ export const coursed = (): THREE.MeshStandardMaterial =>
     vertexColors: true,
   });
 export const fileOf = (file: string, level: string): string =>
-  `${level === "far" ? file : ((told.models as Record<string, string>)[file] ?? file)}-${level}`;
+  `${level === "far" ? file : ((told.models as Record<string, string>)[file] ?? file)}${level === "mid" ? "-2" : ""}-${level}`;

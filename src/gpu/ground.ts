@@ -17,6 +17,7 @@ import {
 } from "three/tsl";
 import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
+import { cliff } from "./cliff.ts";
 import { cleared } from "../winter/cleared.ts";
 import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
@@ -73,8 +74,9 @@ export interface Plot {
   mask?: Seen;
   kerb: number | F;
   at?: V2;
+  drop?: F;
 }
-export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv() }: Plot): Stuff => {
+export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv(), drop }: Plot): Stuff => {
   const tar = scan("asphalt"),
     m = new Stuff(),
     xz = positionWorld.xz,
@@ -107,8 +109,10 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     old = world.old?.() ?? float(0),
     earth = mix(vec3(0.15, 0.118, 0.085), vec3(0.285, 0.236, 0.176), spots(world.noise, 6, xz).g),
     laid = mix(mix(mix(seen.mul(0.6), sod, green), slabs, stone), black, road),
+    rock = drop ? cliff(world, drop) : null,
     past = mix(mix(sod, earth, smoothstep(0.35, 0.6, spots(world.noise, 19, xz).r)), earth, road),
-    whole = mix(laid, past, old) as unknown as V3,
+    turned = mix(laid, past, old) as unknown as V3,
+    whole = (rock ? mix(turned, rock.colour, rock.share) : turned) as unknown as V3,
     worn = trodden(world, whole, form.b),
     grown = green.mul(road.oneMinus()),
     colour = mix(worn.colour, whole, grown) as unknown as V3,
@@ -127,6 +131,6 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     wet = fresh.mul(world.snow ?? 0);
   m.colorNode = top.colour.mul(mix(1, 0.55, wet));
   m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
-  m.normalNode = top.normal;
+  m.normalNode = rock ? top.normal.add(rock.lean.mul(rock.share)).normalize() : top.normal;
   return m;
 };

@@ -139,6 +139,7 @@ const makers = (world: World) => {
           pave: (p) => ofObject.picture("pave", p) as never,
           mask: (p) => ofObject.picture("mask", p) as never,
           kerb: ofObject.number("kerb"),
+          drop: varying(attribute<"float">("drop", "float")),
         });
       m.colorNode = vec4(m.colorNode as V3, step(ofObject.picture("mask", at).b, 0.512));
       m.alphaTest = 0.5;

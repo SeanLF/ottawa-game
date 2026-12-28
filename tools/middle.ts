@@ -4,9 +4,40 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { compactPrimitive, meshopt } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
-const [from, to, error = "0.25"] = process.argv.slice(2),
+const [from, to, error = "0.15"] = process.argv.slice(2),
   HEAVY = 90_000,
-  TINT = 0.02;
+  TINT = 0.02,
+  KEPT = 0.6,
+  WALL = /stone|brick|stucco|concrete/,
+  LOOSE = /^(iron|room|gold|bronze|painted_metal|curtain)$/;
+const areaOf = (xyz: Float32Array, list: ArrayLike<number>): number => {
+  let sum = 0;
+  for (let k = 0; k < list.length; k += 3) {
+    const [a, b, c] = [list[k] * 3, list[k + 1] * 3, list[k + 2] * 3],
+      u = [0, 1, 2].map((q) => xyz[b + q] - xyz[a + q]),
+      w = [0, 1, 2].map((q) => xyz[c + q] - xyz[a + q]);
+    sum += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+  }
+  return sum;
+};
+const simpler = (name: string, whole: Uint32Array, xyz: Float32Array, rgb: Float32Array): Uint32Array => {
+  for (let most = Number(error); most > 0.01; most /= 2) {
+    const [list] = MeshoptSimplifier.simplifyWithAttributes(
+      whole,
+      xyz,
+      3,
+      rgb,
+      3,
+      [TINT, TINT, TINT],
+      null,
+      0,
+      most,
+      LOOSE.test(name) ? ["ErrorAbsolute", "Permissive", "Prune"] : ["ErrorAbsolute", "Permissive"],
+    );
+    if (!WALL.test(name) || areaOf(xyz, list) > KEPT * areaOf(xyz, whole)) return list;
+  }
+  return whole;
+};
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 (MeshoptSimplifier as typeof MeshoptSimplifier & { useExperimentalFeatures: boolean }).useExperimentalFeatures = true;
 const io = new NodeIO()
@@ -53,18 +84,7 @@ for (const { file } of JSON.parse(readFileSync(`${from}/index.json`, "utf8"))) {
     if (!indices) throw new Error("no indices");
     const indexArray = indices.getArray();
     if (!indexArray) throw new Error("no indices array");
-    const [list] = MeshoptSimplifier.simplifyWithAttributes(
-      new Uint32Array(indexArray),
-      xyz,
-      3,
-      rgb,
-      3,
-      [TINT, TINT, TINT],
-      null,
-      0,
-      Number(error),
-      ["ErrorAbsolute", "Permissive", "Prune"],
-    );
+    const list = simpler(p.getMaterial()?.getName() ?? "", new Uint32Array(indexArray), xyz, rgb);
     if (!list.length) continue;
     p.setIndices(
       doc
@@ -76,6 +96,6 @@ for (const { file } of JSON.parse(readFileSync(`${from}/index.json`, "utf8"))) {
     compactPrimitive(p);
   }
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
-  await io.write(`${to}/${file}-mid.glb`, doc);
+  await io.write(`${to}/${file}-2-mid.glb`, doc);
   console.log(file, before, "->", count());
 }
