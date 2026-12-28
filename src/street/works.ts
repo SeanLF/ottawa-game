@@ -27,7 +27,7 @@ export const works = z
     stock: z.strictObject({ tag: z.int().min(1).max(63), snow: z.string() }),
   })
   .parse(raw);
-export const WORKS_LIST = "works-2";
+export const WORKS_LIST = "works-3";
 export const workModel = (model: string): model is WorkModel => Object.hasOwn(works.models, model);
 const route = z.record(z.string(), z.array(z.tuple([z.number(), z.number(), z.number(), z.number()]))).parse(routes);
 const routeKeys = new Set(

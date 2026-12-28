@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../tools/models/glb.ts";
 import { builder, KIND, p3 } from "./shapes.ts";
-import { io, shellOf } from "./source.ts";
+import { bareTruck, io, shellOf, without } from "./source.ts";
 
 const [to] = process.argv.slice(2),
   write = writer(io, true),
@@ -67,10 +67,7 @@ const engine = (b) => {
   bar(b, 2.82, 2.9, 1.7);
 };
 const list = [],
-  away = {
-    van: (tone, p) => p.every(([x, y, z]) => (y > 2.02 || z < -2.38) && y > 1.03) && tone.every((v) => v === 2),
-    truck: (_, p) => p.every(([, y, z]) => y > 1.24 && z < 2),
-  };
+  vanRoof = (tone, p) => p.every(([x, y, z]) => (y > 2.02 || z < -2.38) && y > 1.03) && tone.every((v) => v === 2);
 for (const [id, from, gear, tall] of [
   ["ambulance", "van", ambulance, 2.46],
   ["firetruck", "truck", engine, 3.05],
@@ -80,18 +77,7 @@ for (const [id, from, gear, tall] of [
     const base = await shellOf(`${to}/rides/${from}-${level}.glb`),
       b = builder(level === "near"),
       n = base.at.length / 3,
-      kept = [];
-    for (let k = 0; k < base.index.length; k += 3) {
-      const c = base.index.slice(k, k + 3),
-        tone = base.tone.slice(c[0] * 4, c[0] * 4 + 3).map((v) => Math.round(v * 255));
-      if (
-        !away[from](
-          tone,
-          c.map((q) => base.at.slice(q * 3, q * 3 + 3)),
-        )
-      )
-        kept.push(...c);
-    }
+      kept = from === "truck" ? bareTruck(base).index : without(base, vanRoof);
     gear(b);
     const { h } = b,
       at = [...base.at, ...h.at],

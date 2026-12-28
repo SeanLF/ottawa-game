@@ -54,6 +54,23 @@ export const shellOf = async (file) => {
   }
   return { at, up, tone, part, index };
 };
+export const without = ({ at, tone, index }, gone) => {
+  const kept = [];
+  for (let k = 0; k < index.length; k += 3) {
+    const c = index.slice(k, k + 3),
+      colour = tone.slice(c[0] * 4, c[0] * 4 + 3).map((v) => Math.round(v * 255));
+    if (
+      !gone(
+        colour,
+        c.map((q) => at.slice(q * 3, q * 3 + 3)),
+      )
+    )
+      kept.push(...c);
+  }
+  return kept;
+};
+export const truckBox = (_, corners) => corners.every(([, y, z]) => y > 1.24 && z < 2);
+export const bareTruck = (shell) => ({ ...shell, index: without(shell, truckBox) });
 export const heap = () => {
   const at = [],
     up = [],
