@@ -16,7 +16,7 @@ import {
   vec4,
 } from "three/tsl";
 import { keepOut, type Outline } from "../core/around";
-import { me, patch, uni } from "../core/core";
+import { me, uni } from "../core/core";
 import { vapour } from "../parts/vapour";
 import { oldWave, past } from "../core/past";
 import { now } from "../draw/blocks/now.ts";
@@ -80,20 +80,14 @@ const boards = new Surface("lumber piles", () => {
     pixel = mix(side, mix(top, vec3(0.76, 0.8, 0.86), snow), lid) as unknown as ReturnType<typeof vec3>;
   return { look: "wood", pixel };
 });
-const wood = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), "old-wood", "", "", "", {}),
-  track = patch(
-    new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.75,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -6,
-    }),
-    "old-track",
-    "",
-    "",
-    "",
-    {},
+const wood = new THREE.MeshStandardMaterial({ name: "old-wood", vertexColors: true, roughness: 0.9 }),
+  track = Object.assign(
+    new Surface("old track", () => ({
+      look: "piece",
+      pixel: attribute<"vec3">("color", "vec3") as unknown as ReturnType<typeof vec3>,
+      rough: float(0.75) as unknown as ReturnType<typeof float>,
+    })),
+    { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
   );
 const afloat = new Surface("floating logs", () => {
   const high = varying(positionGeometry.y) as unknown as ReturnType<typeof float>,
