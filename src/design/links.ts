@@ -3,7 +3,7 @@ import { gather, type Held } from "../draw/batch";
 import { bar, beam, finish, house, quad, shell, wallDepth, wallMaterial } from "../buildings/buildings";
 import { clear, glow } from "./glass";
 import type { Link } from "./roofplan";
-import { skywalk } from "../bridge/skywalk.ts";
+import { skywalk } from "./skywalk.ts";
 
 const KEYS: ReadonlySet<string> = new Set(["wall", "beam", "clearpane", "lampglass"]),
   CLEAR = clear(),
