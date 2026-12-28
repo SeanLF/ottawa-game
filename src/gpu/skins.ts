@@ -28,6 +28,8 @@ import {
 import type { Skin } from "../nordic/soup.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
+import { poured } from "./poured.ts";
+import { cleared } from "../winter/cleared.ts";
 import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { type Finish, FINISHES } from "./part.ts";
@@ -320,7 +322,10 @@ const flat = (name: string, colour: boolean): THREE.Texture =>
     colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
   });
 const SETTS = 10;
-const LAID: Record<Exclude<Pattern, "calcada" | "kerb">, readonly [Name, number, readonly [number, number, number]]> = {
+const LAID: Record<
+  Exclude<Pattern, "calcada" | "kerb" | "slab" | "stone">,
+  readonly [Name, number, readonly [number, number, number]]
+> = {
   fans: ["fans", 2.4, [0.3, 0.275, 0.24]],
   herringbone: ["herringbone", 1.98, [0.29, 0.19, 0.145]],
   flags: ["flags", 2.4, [0.36, 0.335, 0.29]],
@@ -347,6 +352,16 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
       .mul(mix(1, speck, 0.45));
     form = { r: smoothstep(0.35, 0.85, tone), g: texture(r, at).g, b: tone.mul(0.6) };
     way = normalMap(texture(n, at), vec2(1.3));
+  } else if (pattern === "slab") {
+    const grain = scan("asphalt");
+    stone = poured(grain, world, positionWorld.xz);
+    form = { r: float(0.95), g: float(0.85), b: float(0.5) };
+    way = normalView as unknown as V3;
+  } else if (pattern === "stone") {
+    const speck = evenly(texture(scan("asphalt").c, positionWorld.xz.div(1.6)).rgb).div(0.42);
+    stone = vec3(0.4, 0.39, 0.365).mul(mix(1, speck, 0.2));
+    form = { r: float(1), g: float(0.75), b: float(0.5) };
+    way = normalView as unknown as V3;
   } else if (pattern === "kerb") {
     const grain = scan("asphalt"),
       cell = uv().mul(SETTS),
@@ -369,16 +384,19 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
     way = normalMap(texture(s.n, at), vec2(1.2));
   }
   const { colour, rough } = trodden(world, stone, form.b);
-  const top = lying(world, {
-    share: 0.68,
-    colour: colour.mul(mix(0.5, 1, form.r)),
-    rough: form.g.add(rough).clamp(0.28, 1),
-    high: form.b,
-    open: true,
-    normal: way as unknown as V3,
-  });
-  m.colorNode = top.colour;
-  m.roughnessNode = top.rough;
+  const walk = pattern === "slab" || pattern === "stone",
+    { bare, fresh } = walk ? cleared() : { bare: float(0), fresh: float(0) },
+    top = lying(world, {
+      share: float(walk ? 0.6 : 0.68).mul(bare.oneMinus()) as unknown as F,
+      colour: colour.mul(mix(0.5, 1, form.r)),
+      rough: form.g.add(rough).clamp(0.28, 1),
+      high: form.b,
+      open: true,
+      normal: way as unknown as V3,
+    }),
+    wet = fresh.mul(world.snow ?? 0);
+  m.colorNode = top.colour.mul(mix(1, 0.55, wet));
+  m.roughnessNode = mix(top.rough, 0.3, wet.mul(0.7));
   m.normalNode = top.normal;
   m.aoNode = form.r;
   Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });

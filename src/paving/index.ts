@@ -6,6 +6,7 @@ import { facet } from "../bridge/drape";
 import { within } from "../stone/zones";
 import { world } from "../core/world";
 import { laid, rounded } from "./lay";
+import { kerbing } from "./kerbs";
 import patterns from "../contracts/paving-patterns.json";
 import type { Pattern, Plan } from "../contracts/paving";
 
@@ -108,6 +109,7 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
     stale = false;
   group.name = "paving";
   scene.add(group);
+  const kerb = kerbing(scene, blocks);
   const build = (): void => {
     stale = false;
     for (const pattern of Object.keys(patterns) as Pattern[]) {
@@ -136,6 +138,7 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
     }
   };
   const show = (): void => {
+    kerb.show();
     const { style } = world.get(),
       own = shows(style, "old") ? null : cityOf(style).paving;
     group.visible = own !== null && uni.uSeason.value.x <= SNOW;

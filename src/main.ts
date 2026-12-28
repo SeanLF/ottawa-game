@@ -1013,7 +1013,7 @@ let paved: ReturnType<typeof import("./paving").paving> | null = null,
 const rehouse = (): void => {
   const { houses, paving } = cityOf(world.get().style);
   if (houses) market ??= HOUSES[houses]();
-  if (paving && !paver)
+  if ((paving || cityOf(world.get().style).kerbs) && !paver)
     paver = import("./paving").then((m) => {
       paved = m.paving(scene, blocks);
     });

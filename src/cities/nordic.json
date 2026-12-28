@@ -31,6 +31,7 @@
   "chase": "chase",
   "paper": "till",
   "versus": "The King v. You",
+  "kerbs": false,
   "street": "nordic",
   "paving": {
     "districts": {
