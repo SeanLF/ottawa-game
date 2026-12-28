@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { savedPaint } from "./paint.ts";
 import type { Mount } from "../player/taken.ts";
 import type { Vehicle } from "../player/move.ts";
 
@@ -6,7 +7,7 @@ const KEY = "under him",
   row = z.strictObject({
     ride: z.string(),
     model: z.string(),
-    paint: z.string(),
+    paint: savedPaint,
     own: z.boolean(),
     bare: z.boolean().optional(),
   });
