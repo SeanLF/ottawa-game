@@ -1,34 +1,211 @@
 import * as THREE from "three";
-import { uni } from "../core/core";
+import { NodeMaterial } from "three/webgpu";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  cameraPosition,
+  cameraProjectionMatrix,
+  dot,
+  float,
+  frontFacing,
+  fwidth,
+  mix,
+  modelViewMatrix,
+  normalize,
+  positionGeometry,
+  smoothstep,
+  step,
+  texture,
+  textureLevel,
+  uniform,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { blend } from "../draw/wave";
 import look from "./look.json";
-import { AIR, neonField, neonWaveUniforms } from "./shader";
+import { neonWaveUniforms } from "./shader";
 
-const noise =
-  "float snowH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float snowN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snowH(i), snowH(i + vec2(1, 0)), f.x), mix(snowH(i + vec2(0, 1)), snowH(i + vec2(1, 1)), f.x), f.y); }";
-const material = (says: THREE.Texture) =>
-  new THREE.ShaderMaterial({
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const { uFront, uNeon, uNeonEnds, uNeonFull } = neonWaveUniforms,
+  frontEdge = uniform(uFront.value) as unknown as V4,
+  flat = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+    self.value.set(uNeon.value.x, uNeon.value.y, uNeon.value.z, uNeon.value.w);
+  }) as unknown as V4,
+  ends = uniform(uNeonEnds.value) as unknown as V2,
+  full = uniform(uNeonFull.value) as unknown as V4,
+  snowH = (p: V2): F => dot(p, vec2(12.9898, 78.233)).sin().mul(43758.5453).fract() as F,
+  snowN = (p: V2): F => {
+    const i = p.floor() as V2,
+      f = p.fract() as V2,
+      u = f.mul(f).mul(vec2(3, 3).sub(f.mul(2))) as V2;
+    return mix(
+      mix(snowH(i), snowH(i.add(vec2(1, 0))), u.x),
+      mix(snowH(i.add(vec2(0, 1))), snowH(i.add(vec2(1, 1))), u.x),
+      u.y,
+    ) as F;
+  },
+  cityMix = (p: V2, strengths: V3): F => {
+    const near = smoothstep(0, blend, frontEdge.z.sub(p.sub(frontEdge.xy as V2).length())) as F,
+      changed = mix(strengths.y, strengths.z, near) as F,
+      same = strengths.y.equal(strengths.z).select(strengths.y, changed) as F;
+    return frontEdge.w.equal(0).select(strengths.x, same) as F;
+  },
+  neonHere = (p: V2): V4 => {
+    const wave = full.mul(cityMix(p, vec3(0, ends.x, ends.y))) as V4;
+    return frontEdge.w.equal(0).select(flat, wave) as V4;
+  },
+  neonAir = (c: V3, at: V3): V3 => {
+    const away = at.sub(cameraPosition) as V3,
+      far = away.length() as F,
+      low = float(0.5).mul(at.y.add(cameraPosition.y)).sub(70).max(0).negate().div(85).exp() as F,
+      high = at.y.sub(70).max(0) as F,
+      base = at.xz.mul(0.006) as V2,
+      shift = now.time.mul(0.01).add(at.y.mul(0.004)) as F,
+      drift = snowN(vec2(base.x.add(shift), base.y.add(shift))) as F,
+      veil = float(1).sub(
+        far
+          .mul(float(0.0005).add(low.mul(0.0015)))
+          .negate()
+          .exp(),
+      ) as F,
+      cloud = smoothstep(210, 400, high.add(drift.mul(110)).sub(40)).mul(0.82) as F,
+      glow = mix(vec3(0.01, 0.032, 0.04), vec3(0.085, 0.052, 0.026), high.negate().div(60).exp().mul(0.8)) as V3;
+    return mix(mix(c, glow, veil), vec3(0.016, 0.034, 0.04), cloud.mul(smoothstep(60, 500, far))) as V3;
+  },
+  down = (lo: number | F, hi: number | F, x: F): F => smoothstep(lo, hi, x).oneMinus() as F,
+  ball = (p: V2, r: number, sun: V2, e: F): F => {
+    const rn = float(r),
+      d = p.length() as F,
+      z = rn.mul(rn).sub(d.mul(d)).max(0).sqrt() as F,
+      n = vec3(p.x, p.y, z).div(rn) as V3,
+      l = dot(n, normalize(vec3(sun.x, sun.y, 0.35))).max(0) as F,
+      base = n.xy.mul(5).div(float(0.6).add(n.z)) as V2,
+      shift = rn.mul(40).add(now.time.mul(0.02)) as F,
+      marks = float(0.55).add(float(0.45).mul(snowN(vec2(base.x.add(shift), base.y.add(shift))))) as F;
+    return l
+      .mul(marks)
+      .add(0.1)
+      .add(smoothstep(rn.mul(0.86), rn, d).mul(0.5))
+      .mul(down(rn.sub(e), rn.add(e), d)) as F;
+  },
+  mark0 = (p: V2, t: F, e: F): V3 => {
+    const a = vec3(1, 0.56, 0.2) as V3,
+      b = vec3(0.2, 0.88, 0.86) as V3,
+      s = t.mul(0.16) as F,
+      side = s.cos() as F,
+      o = vec2(side.mul(0.52), s.sin().mul(0.1)) as V2,
+      show = s.sin().greaterThan(0).or(side.abs().greaterThan(0.62)).select(float(1), float(0)) as F,
+      c = a
+        .mul(ball(p.add(o.mul(0.35)) as V2, 0.42, vec2(0.8, 0.5) as V2, e))
+        .add(b.mul(ball(p.sub(o.mul(1.25)) as V2, 0.17, vec2(-0.7, 0.4) as V2, e)).mul(show)) as V3,
+      ring = p.mul(vec2(1, 4.2)).length().sub(0.72).abs() as F;
+    return c.add(b.mul(0.35).mul(down(0, float(0.03).add(e.mul(2)), ring))) as V3;
+  },
+  mark1 = (p: V2, t: F, e: F): V3 => {
+    const a = vec3(1, 0.56, 0.2) as V3,
+      b = vec3(0.2, 0.88, 0.86) as V3,
+      px = p.x.add(t.mul(0.5).sin().mul(0.06)) as F,
+      bend = float(0.1)
+        .mul(px.mul(4).sub(t.mul(1.6)).sin())
+        .mul(down(-0.8, 0.5, p.x)) as F,
+      at = vec2(px, p.y.sub(bend)) as V2,
+      body = at.mul(vec2(1, 2.9)).length().sub(0.56) as F,
+      tail = at.y
+        .abs()
+        .sub(float(0.42).mul(at.x.negate().sub(0.42)))
+        .max(at.x.add(0.42).max(at.x.negate().sub(0.86))) as F,
+      d = body.min(tail) as F,
+      cell = vec2(at.x.mul(9).add(float(0.5).mul(at.y.mul(14).floor().mod(2))), at.y.mul(14)) as V2,
+      scale = float(0.55).add(float(0.45).mul(smoothstep(0.35, 0.5, cell.fract().sub(vec2(0.5, 0.5)).length()))) as F,
+      tone = mix(a, b, smoothstep(-0.5, 0.6, at.x.add(t.mul(0.3).sin().mul(0.3)))) as V3,
+      c = tone.mul(
+        down(e.negate(), e, d)
+          .mul(scale)
+          .mul(0.55)
+          .add(down(0, 0.035, d).mul(0.9)),
+      ) as V3;
+    return c.mul(down(0.03, 0.05, at.sub(vec2(0.36, 0.045)).length())) as V3;
+  },
+  mark2 = (p: V2, t: F, e: F): V3 => {
+    const a = vec3(1, 0.56, 0.2) as V3,
+      b = vec3(0.2, 0.88, 0.86) as V3;
+    let c: V3 = vec3(0) as V3;
+    for (let k = 0; k < 4; k += 1) {
+      const w = t
+          .mul(0.11)
+          .add(k * 0.25)
+          .fract() as F,
+        m = vec2(Math.sin(k * 2.4) * 0.35, Math.cos(k * 1.7) * 0.1) as V2,
+        curve = p.sub(m).mul(vec2(1, 2.6)).length().sub(w.mul(0.85)).abs() as F,
+        tone = k < 3 ? b : a;
+      c = c.add(
+        tone
+          .mul(down(0, float(0.03).add(e), curve))
+          .mul(w.oneMinus())
+          .mul(1.2),
+      ) as V3;
+    }
+    return c;
+  };
+const projectOf = (says: THREE.Texture, vCell: V4, vCut: V4, vAir: V3): NodeMaterial => {
+  const t = now.time as F,
+    q = vec2(frontFacing.select(vCell.x, vCell.x.negate()), vCell.y) as V2,
+    e = fwidth(q.y).mul(1.2).add(0.002) as F,
+    kind = vCell.z as F,
+    p = q.sub(vec2(0, 0.22)) as V2,
+    a = vec3(1, 0.56, 0.2) as V3,
+    marks = kind.lessThan(0.5).select(mark0(p, t, e), kind.lessThan(1.5).select(mark1(p, t, e), mark2(p, t, e))) as V3,
+    u = vec2(q.x.add(0.86).div(1.72), q.y.add(0.86).div(vCell.w)) as V2,
+    inside = u.x.greaterThan(0).and(u.x.lessThan(1)).and(u.y.greaterThan(0)).and(u.y.lessThan(1)),
+    s = vCut.xy.add(vec2(u.x, float(1).sub(u.y)).mul(vCut.zw)) as V2,
+    decal = a.mul(
+      texture(says, s)
+        .r.mul(1.5)
+        .add(textureLevel(says, s, float(3)).r.mul(0.4)),
+    ) as V3,
+    line = float(0.72).add(
+      float(0.28)
+        .mul(vAir.y.mul(9).sub(t.mul(5)).sin())
+        .mul(float(1).sub(smoothstep(0.25, 0.7, fwidth(vAir.y).mul(1.5)))),
+    ) as F,
+    slip = step(0.985, snowH(vec2(t.mul(7).floor(), kind))).mul(0.5) as F,
+    rim = down(0.86, 1.0, q.x.abs().max(q.y.abs())) as F,
+    lit = marks
+      .add(inside.select(decal, vec3(0)))
+      .mul(line)
+      .mul(float(1).sub(slip))
+      .mul(rim)
+      .mul(float(0.85).add(float(0.15).mul(t.mul(1.3).add(kind.mul(2)).sin()))) as V3,
+    aired = neonAir(lit, vAir)
+      .sub(neonAir(vec3(0), vAir))
+      .max(0) as V3,
+    shine = neonHere(vec2(vAir.x, vAir.z.negate())) as V4,
+    color = aired.mul(1.05).mul(shine.x) as V3,
+    clip = cameraProjectionMatrix.mul(modelViewMatrix.mul(vec4(positionGeometry, 1))) as unknown as V4;
+  return Object.assign(new NodeMaterial(), {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    uniforms: { uT: uni.uT, ...neonWaveUniforms, says: { value: says } },
-    vertexShader:
-      "attribute vec4 cell; attribute vec4 cut; varying vec4 vCell; varying vec4 vCut; varying vec3 vAir; void main() { vCell = cell; vCut = cut; vAir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform float uT; ${neonField} uniform sampler2D says; varying vec4 vCell; varying vec4 vCut; varying vec3 vAir; ${noise} ${AIR}
-float ball(vec2 p, float r, vec2 sun, float e) { float d = length(p); if (d > r + e) return 0.0; float z = sqrt(max(r * r - d * d, 0.0)); vec3 n = vec3(p, z) / r; float l = max(dot(n, normalize(vec3(sun, 0.35))), 0.0), marks = 0.55 + 0.45 * snowN(n.xy * 5.0 / (0.6 + n.z) + r * 40.0 + uT * 0.02); return (l * marks + 0.10 + 0.5 * smoothstep(r * 0.86, r, d)) * smoothstep(r + e, r - e, d); }
-void main() {
-  vec2 q = vCell.xy; if (!gl_FrontFacing) q.x = -q.x; float t = uT, e = fwidth(q.y) * 1.2 + 0.002, kind = vCell.z; vec3 a = vec3(1.0, 0.56, 0.20), b = vec3(0.20, 0.88, 0.86), c = vec3(0.0); vec2 p = q - vec2(0.0, 0.22);
-  if (kind < 0.5) { float s = t * 0.16, side = cos(s); vec2 o = vec2(side * 0.52, sin(s * 1.0) * 0.10); c = a * ball(p + o * 0.35, 0.42, vec2(0.8, 0.5), e) + b * ball(p - o * 1.25, 0.17, vec2(-0.7, 0.4), e) * (sin(s) > 0.0 || abs(side) > 0.62 ? 1.0 : 0.0); float ring = abs(length(p * vec2(1.0, 4.2)) - 0.72); c += b * 0.35 * smoothstep(0.03 + e * 2.0, 0.0, ring); }
-  else if (kind < 1.5) { p.x += 0.06 * sin(t * 0.5); float bend = 0.10 * sin(p.x * 4.0 - t * 1.6) * smoothstep(0.5, -0.8, p.x); p.y -= bend; float body = length(p * vec2(1.0, 2.9)) - 0.56, tail = max(abs(p.y) - 0.42 * (-p.x - 0.42), max(p.x + 0.42, -p.x - 0.86)), d = min(body, tail); float scale = 0.55 + 0.45 * smoothstep(0.35, 0.5, length(fract(vec2(p.x * 9.0 + 0.5 * mod(floor(p.y * 14.0), 2.0), p.y * 14.0)) - 0.5)); c = mix(a, b, smoothstep(-0.5, 0.6, p.x + 0.3 * sin(t * 0.3))) * (smoothstep(e, -e, d) * scale * 0.55 + smoothstep(0.035, 0.0, abs(d)) * 0.9); c *= 1.0 - smoothstep(0.05, 0.03, length(p - vec2(0.36, 0.045))); }
-  else { for (int k = 0; k < 4; k++) { float w = fract(t * 0.11 + float(k) * 0.25); vec2 m = vec2(sin(float(k) * 2.4) * 0.35, cos(float(k) * 1.7) * 0.10); c += mix(b, a, step(2.5, float(k))) * smoothstep(0.03 + e, 0.0, abs(length((p - m) * vec2(1.0, 2.6)) - w * 0.85)) * (1.0 - w) * 1.2; } }
-  vec2 u = vec2((q.x + 0.86) / 1.72, (q.y + 0.86) / vCell.w); if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) { vec2 s = vCut.xy + vec2(u.x, 1.0 - u.y) * vCut.zw; c += a * (texture2D(says, s).r * 1.5 + textureLod(says, s, 3.0).r * 0.4); }
-  float line = 0.72 + 0.28 * sin(vAir.y * 9.0 - t * 5.0) * (1.0 - smoothstep(0.25, 0.7, fwidth(vAir.y) * 1.5)), slip = step(0.985, snowH(vec2(floor(t * 7.0), kind))) * 0.5, edge = smoothstep(1.0, 0.86, max(abs(q.x), abs(q.y)));
-  c *= line * (1.0 - slip) * edge * (0.85 + 0.15 * sin(t * 1.3 + kind * 2.0)); c = max(neonAir(c, vAir) - neonAir(vec3(0.0), vAir), 0.0);
-  gl_FragColor = vec4(c * 1.05 * neonHere(vec2(vAir.x, -vAir.z)).x, 1.0);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`,
+    fog: false,
+    vertexNode: clip,
+    fragmentNode: vec4(color, 1),
   });
+};
+const material = (says: THREE.Texture) => {
+  const cell = attribute<"vec4">("cell", "vec4"),
+    cut = attribute<"vec4">("cut", "vec4"),
+    vCell = varying(cell) as unknown as V4,
+    vCut = varying(cut) as unknown as V4,
+    vAir = varying(positionGeometry) as unknown as V3;
+  return projectOf(says, vCell, vCut, vAir);
+};
 export const projections = (
   says: THREE.Texture,
   cuts: readonly number[][],
