@@ -1,9 +1,21 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { attribute, float, mix, smoothstep, vec3 } from "three/tsl";
-import { patch } from "../../core/core";
+import {
+  attribute,
+  exp,
+  float,
+  hash,
+  instanceIndex,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  varying,
+  vec3,
+} from "three/tsl";
 import { now } from "../../draw/blocks/now.ts";
-import { LAMPS, lampAt, SLOW } from "./lamps.ts";
+import { Surface } from "../../draw/blocks/surface.ts";
+import { lampAt, SLOW } from "./lamps.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -46,20 +58,29 @@ export const front = () =>
     { name: "front of the ice" },
   );
 export const shine = () =>
-  patch(
-    new THREE.MeshBasicMaterial({
+  Object.assign(
+    new Surface("ice on snow", () => {
+      const up = varying(positionGeometry.y) as unknown as F,
+        seed = varying(hash(instanceIndex).mul(6)) as unknown as F,
+        glow = lampAt(now.time.mul(SLOW).add(seed))
+          .mul(now.night)
+          .mul(float(0.07).add(exp(float(-7).mul(float(0.46).sub(up))).mul(0.38)));
+      return {
+        look: "mark",
+        unlit: true,
+        pixel: glow as unknown as V3,
+        shape: () => ({
+          at: vec3(positionGeometry.x.mul(1.02), positionGeometry.y.mul(1.01), positionGeometry.z.mul(1.02)),
+          up: normalGeometry,
+        }),
+      };
+    }),
+    {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -8,
-    }),
-    "ice on snow",
-    "varying float vUpS; varying float vSideS; varying float vFromS;",
-    "transformed.xz *= 1.02; transformed.y *= 1.01; vUpS = position.y; vSideS = position.x; vFromS = hash2(floor(instanceMatrix[3].xz * 3.0));",
-    `varying float vUpS; varying float vSideS; varying float vFromS;\n${LAMPS}`,
-    {
-      color_fragment: `diffuseColor.rgb = mix(lampI(uT * ${SLOW} + vFromS * 6.0), lampI(uT * ${SLOW} + vFromS * 6.0 + 1.0), smoothstep(-0.6, 0.6, vSideS) * 0.75) * uNight * (0.07 + 0.38 * exp(-7.0 * (0.46 - vUpS)));`,
     },
   );
