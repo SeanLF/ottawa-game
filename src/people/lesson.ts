@@ -1,27 +1,34 @@
-// @ts-nocheck
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { DataUtils, Matrix4, Quaternion } from "three";
+import { DataUtils, Matrix4, Quaternion, type Vector3 } from "three";
+import { type Act } from "./bakes.ts";
 import { bodyOf, half, keptOf } from "./body.ts";
-import { holder } from "./holds.ts";
+import type { Kind } from "./bodies.ts";
+import { holder, type Hold } from "./holds.ts";
 import { type Body, cell, type Pose } from "./pose.ts";
 import { facing } from "./stance.ts";
+import type { Bow } from "./unhoused.ts";
 
-const flat = ({ elements: e }) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
-const UPPER = [
+type FolkRow = Pick<Kind, "id" | "acts" | "bones">;
+type LessonHold = Hold & { turned?: boolean; bow?: Bow };
+const flat = ({ elements: e }: Matrix4) => [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]];
+const UPPER: [RegExp, number][] = [
   [/^spine_01/, 0.3],
   [/^spine_02/, 0.5],
   [/^spine_03/, 0.75],
   [/^(spine|clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky|neck|head|eye|jaw|lid)/, 1],
 ];
-const at = (row, k) => new Matrix4().set(...row.slice(k * 12, k * 12 + 12), 0, 0, 0, 1),
-  about = (spot, turn) =>
+const at = (row: number[], k: number) => {
+    const m = row.slice(k * 12, k * 12 + 12);
+    return new Matrix4().set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], 0, 0, 0, 1);
+  },
+  about = (spot: Vector3, turn: Quaternion) =>
     new Matrix4()
       .makeTranslation(spot)
       .multiply(new Matrix4().makeRotationFromQuaternion(turn))
       .multiply(new Matrix4().makeTranslation(spot.clone().negate()));
-const bowed = (row, body, kept, { nod, roll, sways, head }, u) => {
+const bowed = (row: number[], body: Body, kept: number[], { nod, roll, sways, head }: Bow, u: number) => {
   const names = kept.map((k) => body.names[k]),
-    joint = (name) => body.rest[body.names.indexOf(name)].clone().applyMatrix4(at(row, names.indexOf(name))),
+    joint = (name: string) => body.rest[body.names.indexOf(name)].clone().applyMatrix4(at(row, names.indexOf(name))),
     hips = joint("pelvis"),
     whole = facing([0, nod, -(roll + sways * Math.sin(u * Math.PI * 2))]),
     out = [...row];
@@ -43,26 +50,26 @@ const bowed = (row, body, kept, { nod, roll, sways, head }, u) => {
   return out;
 };
 export const lesson = (
-  name,
-  folk,
-  out,
-  holds,
-  made = {},
+  name: string,
+  folk: string,
+  out: string,
+  holds: Record<string, LessonHold>,
+  made: Record<string, Act> = {},
   drawn: ((body: Body) => { pose(name: string, k: number): Pose }) | null = null,
-  who = "children",
+  who: "children" | "grown" = "children",
 ) => {
-  const read = (file) => JSON.parse(readFileSync(`${folk}/${file}.json`, "utf8")),
-    sorts = {},
-    tables = {};
+  const read = (file: string): FolkRow[] => JSON.parse(readFileSync(`${folk}/${file}.json`, "utf8")),
+    sorts: Record<string, Record<string, number[]>> = {},
+    tables: Record<string, number[]> = {};
   if (existsSync(`${out}/${name}.json`))
     throw new Error(`${name} is there already and the page may read it: choose a new name here and in habits.json`);
   for (const { id, acts, bones: wide } of [...read("index"), ...(drawn && who === "children" ? read("young") : [])]) {
     const body = bodyOf(id),
       kept = keptOf(body.names).map((n) => body.names.indexOf(n)),
       sort = id.replace(/_\d+$/, ""),
-      own = {},
-      rows = [],
-      add = (act, list, fps, speed) => {
+      own: Record<string, number[]> = {},
+      rows: number[][] = [],
+      add = (act: string, list: number[][], fps: number, speed: number) => {
         own[act] = [rows.length, list.length, fps, speed];
         rows.push(...list);
       },

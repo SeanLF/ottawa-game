@@ -1,3 +1,4 @@
+import { chance } from "../../core/chance.ts";
 import { Mesh, KIT, inFrame } from "./mesh.ts";
 import type { Spot, Point } from "./mesh.ts";
 import type { Colour } from "./slots.ts";
@@ -16,10 +17,7 @@ const POST = { half: 0.16, out: 0.09 };
 const BEAM = 0.32;
 export const STUD = 0.08;
 const BOARD = 0.17;
-const luck = (seed: number) => {
-  const v = Math.sin(seed * 12.9898 + 4.137) * 43758.5453;
-  return v - Math.floor(v);
-};
+const luck = (seed: number) => chance(seed, 0, 0, 4.137);
 const worn = (seed: number): Colour => shaded(WHITE, 0.8 + 0.2 * luck(seed));
 function boarding(mesh: Mesh, [from, to]: Spot, [low, high]: Spot, back: number, seed: number) {
   const count = Math.max(1, Math.round((to - from) / BOARD));

@@ -3,7 +3,7 @@ import { BENCH, bench, type Place } from "../water/ice";
 import { BOARD, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
 import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/sweep";
 import { built } from "../water/stone";
-import { hash } from "../green/chance";
+import { hash } from "../core/chance.ts";
 import type { Post } from "../core/room";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";

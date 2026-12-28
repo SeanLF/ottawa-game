@@ -64,7 +64,6 @@ export const trail = (
         return {
           look: "mark",
           tone: vec3(colour.r, colour.g, colour.b),
-          rough: float(0.6),
           hole: alpha,
         };
       }),

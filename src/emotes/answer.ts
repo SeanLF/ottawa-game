@@ -1,3 +1,4 @@
+import { fraction } from "../core/chance.ts";
 import { pick } from "../cities/city.ts";
 import rules from "./answers.json" with { type: "json" };
 
@@ -15,7 +16,6 @@ export interface Other extends Spot {
   spared: boolean;
   officer: boolean;
 }
-const luck = (own: number, salt: number): number => (own * salt) % 1;
 const seen = (from: Spot, look: number, to: Spot): { far: number; ahead: number } => {
   const dx = to.x - from.x,
     dy = to.y - from.y,
@@ -30,8 +30,8 @@ export const answer = (
   const row = rules[says],
     { far, ahead } = seen(him, him.look, p),
     sees = seen(p, p.face, him).ahead,
-    after = rules.soon[0] + (rules.soon[1] - rules.soon[0]) * luck(p.own, 0.6180339887),
-    toss = luck(p.own, 0.7548776662);
+    after = rules.soon[0] + (rules.soon[1] - rules.soon[0]) * fraction(p.own, 0.6180339887),
+    toss = fraction(p.own, 0.7548776662);
   if (far > row.far || ahead < row.ahead || p.child) return null;
   if (says === "wave")
     return sees > rules.wave.sees && !p.officer && toss < rules.wave.back ? { does: "greets", after } : null;
@@ -54,5 +54,5 @@ export const honker = <T extends Spot>(him: Spot & { look: number }, rides: read
     .sort((a, b) => a.far - b.far)[0]?.r ?? null;
 export const word = (style: string, own: number, turn: number): string | null => {
   const all = pick(rules.words, style)!;
-  return luck(own, 0.5698402909) < rules.wave.word ? all[turn % all.length] : null;
+  return fraction(own, 0.5698402909) < rules.wave.word ? all[turn % all.length] : null;
 };

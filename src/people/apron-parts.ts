@@ -1,8 +1,7 @@
 import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape, TorusGeometry, Vector2 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { AMBER, BLACK, LENS, RED, STEEL } from "./apron-paint.ts";
-import { KIND, p3 } from "./shapes.ts";
-import type { Builder } from "./works-tractor-block.ts";
+import { type Builder, KIND, p3 } from "./shapes.ts";
 import { rim, tyre } from "./works-tractor-wheels.ts";
 
 export type Three = [number, number, number];

@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -18,7 +19,6 @@ import {
   vec4,
 } from "three/tsl";
 import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
-import * as shapes from "./shapes";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -98,7 +98,7 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     how = attribute<"vec4">("how", "vec4"),
     own = who.y.add(0.001).fract().mul(10),
     code = own.add(0.5).floor(),
-    toss = (k: number): F => shapes.chance(vec2(who.x.mul(0.137), k)),
+    toss = (k: number): F => chanceNode(vec2(who.x.mul(0.137), k)),
     id = float(CITY)
       .add(code.mul(CHOICE))
       .add(
@@ -258,10 +258,10 @@ export const openings = (wall: Wall): Openings => {
       .mul(inside(gx, gy, -BAR))
       .mul(cross.oneMinus()),
     thin = smoothstep(cell.mul(0.5), cell.mul(0.12), wider),
-    luck = shapes.chance(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
+    luck = chanceNode(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
     drop = luck.mul(7).fract().pow(2).mul(0.6).add(0.08),
-    room = shapes.chance(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
-    busy = shapes.chance(vec2(level.mul(3.1), wide.mul(23).add(half)));
+    room = chanceNode(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
+    busy = chanceNode(vec2(level.mul(3.1), wide.mul(23).add(half)));
   return {
     finish: more.x as unknown as F,
     tone,

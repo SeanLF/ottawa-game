@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -26,10 +27,13 @@ import {
   vec4,
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
+import { family } from "../contracts/material-looks.ts";
+import type { Lies } from "../contracts/surfaces.ts";
 import type { Pattern } from "../contracts/paving.ts";
+import { named } from "../draw/blocks/named.ts";
 import { Glazing, Stuff } from "./light.ts";
 import { slabbed } from "./slabs.ts";
-import { type Lies, lying, type World } from "./weather.ts";
+import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
 import { pitched } from "./pitch.ts";
 import { knownOf } from "./known.ts";
@@ -343,8 +347,7 @@ const LAID: Record<
   cobbles: ["cobbles", 2, [0.29, 0.265, 0.23]],
 };
 export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => {
-  const m = new Stuff();
-  m.name = `paving ${pattern}`;
+  const m = named(family("paving", pattern), new Stuff());
   let stone: V3, form: { r: F; g: F; b: F }, way: Node;
   if (pattern === "calcada") {
     const [c, n, r, grain] = [
@@ -376,7 +379,7 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       cell = uv().mul(SETTS),
       f = cell.fract().sub(0.5).abs(),
       edge = max(f.x, f.y),
-      one = cell.floor().dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract(),
+      one = chanceNode(cell.floor()),
       worn = around(world.noise, 0.4).a.mul(0.05),
       block = smoothstep(0.43, 0.475, edge.add(worn)).oneMinus(),
       speck = evenly(texture(grain.c, positionWorld.xz.div(0.8)).rgb).div(0.42);
@@ -399,7 +402,6 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       colour: colour.mul(mix(0.5, 1, form.r)),
       rough: form.g.add(rough).clamp(0.28, 1),
       high: form.b,
-      open: true,
       normal: way as unknown as V3,
     });
   m.colorNode = top.colour;

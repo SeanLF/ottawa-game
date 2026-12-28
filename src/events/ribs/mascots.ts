@@ -1,15 +1,20 @@
-// @ts-nocheck
-const both = (s) => `${s}<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
-const line = (d, colour, wide = 6, more = "") =>
+const both = (s: string): string => `${s}<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+const line = (d: string, colour: string, wide = 6, more = ""): string =>
   `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-const shape = (d, fill, ink, wide = 5) =>
+const shape = (d: string, fill: string, ink: string, wide = 5): string =>
   `<path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" stroke-linejoin="round"/>`;
-const oval = (x, y, rx, ry, fill, ink = "none", wide = 0, more = "") =>
+const oval = (x: number, y: number, rx: number, ry: number, fill: string, ink = "none", wide = 0, more = ""): string =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ink}" stroke-width="${wide}" ${more}/>`;
-const rib = (x, y, turn, size, ink) =>
+const rib = (x: number, y: number, turn: number, size: number, ink: string): string =>
   `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${shape("M-34 -5 C-42 -14 -50 -4 -44 1 C-50 8 -40 14 -34 6 L34 6 C40 14 50 8 44 1 C50 -4 42 -14 34 -5 Z", "#f7ecd4", ink, 4)}${shape("M-22 -11 C-8 -17 12 -16 24 -10 C28 -2 27 8 21 13 C6 18 -10 17 -23 12 C-28 4 -27 -5 -22 -11 Z", "#8a3216", ink, 4)}${line("M-12 -7 L-6 9 M2 -9 L8 9", "#c8622c", 4)}</g>`;
+export interface Mascot {
+  ink: string;
+  main: string;
+  more: string;
+  pale: string;
+}
 export const mascots = {
-  moose: ({ ink, main, more, pale }) => `
+  moose: ({ ink, main, more, pale }: Mascot) => `
     ${both(shape("M84 62 C70 66 56 62 48 52 C36 58 18 54 8 40 C14 42 20 41 23 38 C12 34 6 22 8 8 C13 17 20 22 27 22 C24 14 26 6 32 1 C33 11 38 18 45 21 C45 13 49 7 55 4 C55 16 59 26 66 32 C72 38 80 44 88 46 Z", "#d9a552", ink))}
     ${both(shape("M72 66 C58 56 42 60 36 70 C46 82 62 84 74 78 Z", "#6b4023", ink))}
     ${shape("M66 74 C66 48 134 48 134 74 C134 96 128 108 130 126 C146 136 148 170 130 180 C114 190 86 190 70 180 C52 170 54 136 70 126 C72 108 66 96 66 74 Z", "#7b4a29", ink, 6)}
@@ -17,7 +22,7 @@ export const mascots = {
     ${both(oval(80, 142, 7, 10, ink, "none", 0, 'transform="rotate(20 80 142)"'))}${line("M72 164 C88 174 112 174 128 164", ink, 6)}
     ${both(oval(83, 88, 11, 13, "#fff", ink, 5) + oval(86, 91, 5, 6, ink))}${both(line("M70 74 L92 70", ink, 6))}
     ${rib(124, 168, -24, 0.72, ink)}`,
-  loon: ({ ink, main, pale }) => `
+  loon: ({ ink, main, pale }: Mascot) => `
     ${line("M60 40 C50 30 66 22 58 10 M84 34 C76 26 90 18 82 6", pale, 6, 'opacity="0.75"')}
     ${shape("M22 138 C26 108 64 96 104 102 C122 104 130 96 128 78 C126 52 146 38 164 46 C176 50 180 60 178 70 L176 74 C172 84 164 88 160 96 C156 112 170 124 168 142 C164 162 60 168 34 156 C24 150 20 146 22 138 Z", ink, pale, 4)}
     ${shape("M160 98 C156 114 170 124 168 142 C166 154 140 160 118 160 C132 146 126 120 138 104 C146 104 154 102 160 98 Z", "#ffffff", ink, 3)}
@@ -39,7 +44,7 @@ export const mascots = {
       .join("")}
     ${shape("M176 58 L199 66 L176 74 Z", "#5b6a70", pale, 3)}${oval(160, 61, 7, 7, "#d3302a", pale, 3)}${oval(160, 61, 2.6, 2.6, "#000")}
     ${line("M8 160 C22 150 34 170 50 160 C66 150 78 170 94 160 C110 150 122 170 138 160 C154 150 166 170 182 160 L194 158", pale, 7)}${line("M26 180 C40 170 52 190 68 180 C84 170 96 190 112 180 C128 170 140 190 156 180 L172 178", pale, 6, 'opacity="0.6"')}`,
-  goose: ({ ink, main, pale }) => `
+  goose: ({ ink, main, pale }: Mascot) => `
     ${shape("M10 118 C30 92 76 84 104 98 C112 78 118 54 134 38 C146 26 166 28 174 42 C178 52 174 62 164 66 C152 70 148 82 146 98 C146 128 134 158 96 162 C54 166 22 148 10 118 Z", "#8a6a48", ink, 6)}
     ${shape("M104 98 C112 78 118 54 134 38 C146 26 166 28 174 42 C178 52 174 62 164 66 C152 70 148 82 146 98 C136 108 116 108 104 98 Z", "#1c1a1a", ink, 5)}
     ${shape("M140 58 C140 44 154 42 158 52 C160 60 152 68 144 70 Z", "#ffffff", ink, 2)}${shape("M100 118 C116 126 134 122 144 112 C142 138 126 156 98 160 C110 146 108 130 100 118 Z", "#e9dcc2", ink, 4)}
@@ -48,7 +53,7 @@ export const mascots = {
     ${line("M30 116 C50 104 78 106 92 120 M38 130 C56 120 76 122 88 134 M52 144 C64 138 76 138 84 146", ink, 5)}
     ${line("M74 164 L70 188 L54 192 M70 188 L82 193 M104 162 L106 186 L92 192 M106 186 L120 190", ink, 7)}
     ${line("M186 14 L192 4 M196 22 L199 12 M176 16 L176 4", ink, 5)}`,
-  beaver: ({ ink, more, pale }) => `
+  beaver: ({ ink, more, pale }: Mascot) => `
     ${shape("M150 84 C176 60 196 74 192 98 C188 118 168 128 148 122 Z", "#5a3a22", ink, 5)}${line("M158 88 L182 108 M172 78 L190 96 M154 104 L170 120 M184 80 L160 118", "#8a6238", 3)}
     ${shape("M54 136 C48 92 70 72 100 72 C130 72 152 92 146 136 Z", "#8a5a30", ink, 6)}${shape("M76 138 C74 116 84 106 100 106 C116 106 126 116 124 138 Z", "#c79a62", ink, 3)}
     ${both(oval(66, 26, 11, 11, "#8a5a30", ink, 5))}${shape("M54 48 C54 22 76 12 100 12 C124 12 146 22 146 48 C148 76 128 90 100 90 C72 90 52 76 54 48 Z", "#9b673a", ink, 6)}
@@ -56,7 +61,7 @@ export const mascots = {
     ${shape("M89 70 L111 70 L110 90 L100 88 L90 90 Z", "#fffbe8", ink, 4)}${line("M100 71 L100 88", ink, 3)}
     ${line("M22 60 L46 176", "#d9a552", 9)}${line("M22 60 L46 176", ink, 2)}${rib(17, 44, 76, 0.85, ink)}${shape("M42 108 C50 98 66 104 66 116 C64 128 46 128 42 120 Z", "#9b673a", ink, 5)}
     ${shape("M4 128 C20 140 60 144 100 144 C140 144 180 140 196 128 C194 166 160 180 100 180 C40 180 6 166 4 128 Z", "#b3321f", ink, 6)}${line("M14 146 C50 158 150 158 186 146", pale, 5)}`,
-  raccoon: ({ ink, more, pale }) => `
+  raccoon: ({ ink, more, pale }: Mascot) => `
     ${shape("M40 106 L160 106 L150 194 L50 194 Z", "#2f7a46", ink, 6)}${line("M66 118 L72 184 M100 118 L100 184 M134 118 L128 184", "#1d5430", 6)}
     ${both(shape("M56 58 C44 40 46 24 58 20 C72 22 82 34 84 46 Z", "#8b8a92", ink, 5) + shape("M62 48 C56 40 56 32 61 30 C68 32 74 40 75 46 Z", "#3a3742", ink, 2))}
     ${shape("M46 74 C46 46 72 34 100 34 C128 34 154 46 154 74 C154 98 126 116 100 116 C74 116 46 98 46 74 Z", "#a5a4ad", ink, 6)}
@@ -64,7 +69,7 @@ export const mascots = {
     ${both(line("M56 58 C66 50 80 50 88 58", "#efeae0", 6))}${both(oval(75, 75, 8, 9, "#ffe9a8", ink, 2) + oval(77, 76, 3.6, 5, "#000"))}${oval(100, 90, 9, 6, "#111")}${line("M90 101 C96 106 104 106 110 101", "#111", 4)}
     ${shape("M40 26 C70 12 130 2 158 6 L162 18 C130 16 74 26 44 38 Z", "#3a9556", ink, 5)}${line("M92 9 C96 0 108 -2 112 6", ink, 5)}
     ${shape("M30 104 L170 104 L170 116 L30 116 Z", "#3a9556", ink, 5)}${both(shape("M52 100 C52 92 74 92 76 100 L76 116 C72 122 56 122 52 116 Z", "#3a3742", ink, 4))}${rib(140, 100, -28, 0.95, ink)}`,
-  goalie: ({ ink, main, more, pale }) => `
+  goalie: ({ ink, main, more, pale }: Mascot) => `
     ${both(shape("M52 118 C40 128 36 150 40 172 L88 172 L92 122 Z", main, ink, 6))}${shape("M58 116 L142 116 L138 176 L62 176 Z", main, ink, 5)}${line("M60 146 L140 146", pale, 12)}
     ${both(shape("M46 170 L92 170 L90 198 L44 198 Z", "#fbfaf4", ink, 5) + line("M52 180 L84 180 M52 189 L84 189", more, 4))}
     ${both(shape("M58 44 C40 30 38 16 44 10 C58 8 74 18 80 30 Z", "#e79a96", ink, 5))}

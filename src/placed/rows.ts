@@ -1,4 +1,8 @@
 import { SOLAR } from "../cities/city.ts";
+import { hashText } from "../core/chance.ts";
+import type { Kind } from "../design/item-kind.ts";
+import type { Model } from "./models.ts";
+export type { Model } from "./models.ts";
 export type World = "today" | "solarpunk" | "both";
 export type Size = number | [number, number, number];
 export interface Row {
@@ -9,22 +13,6 @@ export interface Row {
   turn: number;
   size: Size;
   world: World;
-}
-export interface Model {
-  parts?: unknown[][];
-  made?: boolean;
-  sizes: Record<Level, number>;
-  wide?: number;
-  long?: number[];
-  wet?: boolean;
-  cold?: Cold;
-  hearth?: [Heat, x: number, up: number, z: number, size: number][];
-}
-export type Heat = "fire" | "steam" | "smoke" | "lamp";
-export interface Cold {
-  months?: number[];
-  snow?: number;
-  as: (string | null)[];
 }
 export interface Folded {
   models: string[];
@@ -53,19 +41,24 @@ export interface Post {
 export const LEVELS: Level[] = ["close", "near", "far"];
 export const spread = (size: Size): [number, number, number] => (typeof size === "number" ? [size, size, size] : size);
 export const FARTHEST = 700;
+const nearOf = (radius: number): number => 30 + radius * 32;
+const seeOf = (radius: number): number => Math.min(FARTHEST, 80 + radius * 160);
 export const levelAt = (away: number, radius: number): Level | null =>
-  away < 10 + radius * 8
-    ? "close"
-    : away < 30 + radius * 32
-      ? "near"
-      : away < Math.min(FARTHEST, 80 + radius * 160)
-        ? "far"
-        : null;
+  away < 10 + radius * 8 ? "close" : away < nearOf(radius) ? "near" : away < seeOf(radius) ? "far" : null;
 const AGED = "hill_";
 export const here = (row: Row, dream: boolean, old = false): boolean =>
   (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));
-export const postsOf = (row: Row, model: Model): Post[] => {
+export const postsOf = (row: Row, model: Pick<Model, "wide" | "long" | "solid">): Post[] => {
   const [wide, , deep] = spread(row.size);
+  if (model.solid) {
+    const c = Math.cos(row.turn),
+      s = Math.sin(row.turn);
+    return model.solid.map(([out, side, r]) => ({
+      x: row.x + c * out * deep - s * side * wide,
+      y: row.y + s * out * deep + c * side * wide,
+      r: r * Math.max(wide, deep),
+    }));
+  }
   if (model.wide) return [{ x: row.x, y: row.y, r: model.wide * Math.max(wide, deep) }];
   if (!model.long) return [];
   const long = model.long[0] * wide,
@@ -76,14 +69,19 @@ export const postsOf = (row: Row, model: Model): Post[] => {
     return { x: row.x - Math.sin(row.turn) * u, y: row.y + Math.cos(row.turn) * u, r };
   });
 };
-const lot = (id: string): number => {
-  let h = 2166136261;
-  for (let k = 0; k < id.length; k += 1) h = Math.imul(h ^ id.charCodeAt(k), 16777619);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-};
+export const placedKind = (name: string, model: Model, radius: number): Kind => ({
+  name,
+  city: 0,
+  looks: [{ parts: [[name]] }],
+  near: Math.min(nearOf(radius), FARTHEST),
+  see: seeOf(radius),
+  solid: postsOf({ id: name, model: name, x: 0, y: 0, turn: 0, size: 1, world: "both" }, model).map(({ x, y, r }) => [
+    x,
+    y,
+    r,
+  ]),
+});
 export const dressed = (row: Row, { cold }: Model, month: number, snow: number): string | null => {
   if (!cold || (cold.months && !cold.months.includes(month)) || snow < (cold.snow ?? 0)) return row.model;
-  return cold.as[Math.floor(lot(row.id) * cold.as.length)];
+  return cold.as[Math.floor((hashText(row.id) / 4294967296) * cold.as.length)];
 };

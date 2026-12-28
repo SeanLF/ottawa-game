@@ -1,3 +1,4 @@
+import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -15,13 +16,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
-import lies from "./lies.json" with { type: "json" };
+import { lieOf } from "../contracts/surfaces.ts";
 import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan, spots } from "./sets.ts";
-import * as shapes from "./shapes";
 import { trodden } from "./skins.ts";
 import { lying, type World } from "./weather.ts";
 
@@ -81,7 +82,7 @@ const poured = (grain: Scan, { noise }: World, xz: V2): V3 => {
       .oneMinus()
       .mul(smoothstep(0.4, 0.08, soft)),
     speck = evenly(texture(grain.c, xz.div(1.1)).rgb).div(evenly(vec3(...(grain.mean as [number, number, number])))),
-    each = shapes.chance(at.floor()).mul(0.14).add(0.93),
+    each = chanceNode(at.floor()).mul(0.14).add(0.93),
     stain = spots(noise, 5, xz).r.sub(0.5).mul(0.35).add(1);
   return CONCRETE.mul(mix(1, speck, 0.3))
     .mul(each)
@@ -136,10 +137,10 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     grown = green.mul(road.oneMinus()),
     colour = mix(worn.colour, whole, grown) as unknown as V3,
     rough = mix(worn.rough, 0.1, grown) as unknown as F;
-  m.name = "ground";
+  named("ground", m);
   const share = mix(
-      mix(lies.lawn.snow, lies.walk.snow, stone),
-      lies.road.snow,
+      mix(lieOf("lawn").snow, lieOf("walk").snow, stone),
+      lieOf("road").snow,
       road.mul(old.oneMinus().mul(0.8).add(0.2)),
     ) as unknown as F,
     top = lying(world, {
@@ -148,7 +149,6 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       colour: colour.mul(mix(0.6, 1, form.r)),
       rough: form.g.add(rough).clamp(0.3, 1),
       high: mix(form.b, texture(tar.s, xz.div(3)).b, road) as unknown as F,
-      open: true,
       normal: normalMap(texture(tar.n, xz.div(3)), vec2(grown.oneMinus().mul(0.8).add(0.2))) as unknown as V3,
     });
   m.colorNode = top.colour;

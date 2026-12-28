@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { z } from "zod";
 import { CUTS, captain, tee, type Wear, WORN } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
@@ -131,10 +132,6 @@ interface Seer {
   mountie: boolean;
   officer: boolean;
 }
-const lot = (own: number, salt: number): number => {
-  const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 export const notice = (
   id: Costumed | Outfit,
   old: boolean,
@@ -150,11 +147,12 @@ export const notice = (
   if (p.child || p.spared) return null;
   if (p.mountie)
     return id === "mountie" && far < notices.salutes.far && sees > notices.salutes.sees ? { does: "salutes" } : null;
-  if (p.officer || !all.length || far > notices.far || sees < notices.sees || lot(p.own, 3) > notices.some) return null;
+  if (p.officer || !all.length || far > notices.far || sees < notices.sees || chance(p.own, 3) > notices.some)
+    return null;
   return { does: "asks", says: all[turn % all.length] };
 };
 export const rests = (turn: number): number =>
-  notices.rests[0] + (notices.rests[1] - notices.rests[0]) * lot(turn + 1, 7);
+  notices.rests[0] + (notices.rests[1] - notices.rests[0]) * chance(turn + 1, 7);
 export const meetings = COSTUMES.flatMap((id) => {
   const by = earns(id);
   return by && "meet" in by ? [{ id, ...by }] : [];

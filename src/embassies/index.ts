@@ -1,3 +1,4 @@
+import { named } from "../draw/blocks/named.ts";
 import { modern } from "../cities/city";
 import * as THREE from "three";
 import { z } from "zod";
@@ -48,7 +49,7 @@ export const embassies = async (
     side: THREE.DoubleSide,
     forceSinglePass: true,
   });
-  material.name = "country flag";
+  named("country flag", material);
   const poles = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.065, 0.09, 8, 8).translate(0, 4, 0),
       new THREE.MeshStandardMaterial({ color: "#f2f0e8", roughness: 0.8 }),

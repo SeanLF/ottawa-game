@@ -1,27 +1,22 @@
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { grouped } from "./panes";
 
-export const glass = (): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.12, metalness: 0 });
-  m.name = "pane";
-  return m;
-};
-export const clear = (): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({
-    side: THREE.DoubleSide,
-    roughness: 0.08,
-    metalness: 0,
-    transparent: true,
-    depthWrite: false,
-  });
-  m.name = "clearpane";
-  return m;
-};
-export const glow = (): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5, vertexColors: true });
-  m.name = "lampglass";
-  return m;
-};
+export const glass = (): THREE.MeshStandardMaterial =>
+  named("pane", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.12, metalness: 0 }));
+export const clear = (): THREE.MeshStandardMaterial =>
+  named(
+    "clearpane",
+    new THREE.MeshStandardMaterial({
+      side: THREE.DoubleSide,
+      roughness: 0.08,
+      metalness: 0,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+export const glow = (): THREE.MeshStandardMaterial =>
+  named("lampglass", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5, vertexColors: true }));
 export const panes = (mesh: THREE.Mesh): void => {
   const at = mesh.geometry.attributes.position,
     index = mesh.geometry.index?.array ?? Uint32Array.from({ length: at.count }, (_, k) => k),

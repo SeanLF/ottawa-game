@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { z } from "zod";
 import raw from "./bystanders.json" with { type: "json" };
 
@@ -48,21 +49,17 @@ export const table = z
     says: z.strictObject({ bicycle: lines, car: lines, attack: lines }),
   })
   .parse(raw);
-const toss = (own: number, salt: number): number => {
-  const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 const pick = <T extends string>(all: Partial<Record<T, number>>, luck: number): T | null => {
   const list = Object.entries(all) as [T, number][];
   let left = luck * list.reduce((n, [, w]) => n + w, 0);
   for (const [what, w] of list) if ((left -= w) < 0) return what;
   return list.at(-1)?.[0] ?? null;
 };
-export const temperOf = (own: number): Temper => pick(table.tempers, toss(own, 3)) ?? "careful";
+export const temperOf = (own: number): Temper => pick(table.tempers, chance(own, 3)) ?? "careful";
 export const dangerOf = (ride: string): Danger => table.rides[ride] ?? "bicycle";
 export const wants = (temper: Temper, deed: Deed, danger: Danger, own: number, salt: number): Does => {
   const { sure: _, ...of } = (deed === "accident" ? table.accident[danger] : undefined) ?? table.attack[danger];
-  return pick(of[temper], toss(own, salt)) ?? "walks";
+  return pick(of[temper], chance(own, salt)) ?? "walks";
 };
 const INSTEAD: Partial<Record<Does, Does>> = {
   films: "looks",
@@ -111,6 +108,6 @@ export const cast = (
 };
 export const lastOf = (d: Does, own: number): number => {
   const [a, b] = table.lasts[d];
-  return a + (b - a) * toss(own, 9);
+  return a + (b - a) * chance(own, 9);
 };
 export const bygone = (d: Does): Does => (d === "films" || d === "calls" ? "looks" : d);

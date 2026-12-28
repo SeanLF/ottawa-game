@@ -1,37 +1,41 @@
-// @ts-nocheck
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
-import { AnimationMixer, Matrix4, Vector3 } from "three";
+import { AnimationMixer, Matrix4, MeshStandardMaterial, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { writer } from "../../tools/models/glb.ts";
 import { half } from "./body.ts";
 import { io } from "./source.ts";
 
-globalThis.self ??= globalThis;
-globalThis.ProgressEvent ??= class extends Event {};
+if (!globalThis.self) Object.assign(globalThis, { self: globalThis });
+if (!globalThis.ProgressEvent) Object.assign(globalThis, { ProgressEvent: class extends Event {} });
 const [from, to] = process.argv.slice(2),
   write = writer(io, true),
-  DOGS = {
+  DOGS: Record<string, [string, number, string[]]> = {
     husky: ["husky/Husky.gltf", 0.86, ["Material", "Material.006"]],
     shiba: ["shibainu/ShibaInu.gltf", 0.62, ["Main"]],
   },
-  CLIPS = { walk: ["Walk", 15], trot: ["Gallop", 15], stand: ["Idle", 7], sniff: ["Idle_2_HeadLow", 7] },
+  CLIPS: Record<string, [string, number]> = {
+    walk: ["Walk", 15],
+    trot: ["Gallop", 15],
+    stand: ["Idle", 7],
+    sniff: ["Idle_2_HeadLow", 7],
+  },
   FAR = 420,
-  list = [];
+  list: Record<string, unknown>[] = [];
 await MeshoptSimplifier.ready;
 for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
   const { scene, animations } = await new GLTFLoader().parseAsync(readFileSync(`${from}/${file}`, "utf8"), ""),
-    meshes = [],
-    at = [],
-    up = [],
-    tone = [],
-    joint = [],
-    share = [],
-    index = [],
+    meshes: SkinnedMesh[] = [],
+    at: number[] = [],
+    up: number[] = [],
+    tone: number[] = [],
+    joint: number[] = [],
+    share: number[] = [],
+    index: number[] = [],
     p = new Vector3();
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
-    if (o.isSkinnedMesh) meshes.push(o);
+    if (o instanceof SkinnedMesh) meshes.push(o);
   });
   const { skeleton } = meshes[0],
     used = [
@@ -39,7 +43,7 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
         meshes.flatMap((m) => {
           const J = m.geometry.attributes.skinIndex,
             W = m.geometry.attributes.skinWeight,
-            out = [];
+            out: number[] = [];
           for (let k = 0; k < J.count; k += 1)
             for (let q = 0; q < 4; q += 1) if (W.getComponent(k, q) > 0.01) out.push(J.getComponent(k, q));
           return out;
@@ -57,12 +61,15 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
       }),
     ),
     size = tall / high,
-    rows = [],
-    acts = {};
+    rows: number[][] = [],
+    acts: Record<string, [number, number, number, number]> = {};
   for (const m of meshes) {
     const { position: P, normal: N, skinIndex: J, skinWeight: W } = m.geometry.attributes,
       base = at.length / 3,
-      { name, color } = m.material,
+      material = m.material,
+      indexes = m.geometry.index;
+    if (!P || !N || !J || !W || !indexes || !(material instanceof MeshStandardMaterial)) continue;
+    const { name, color } = material,
       own = painted.includes(name);
     for (let k = 0; k < P.count; k += 1) {
       const best = [0, 1, 2, 3]
@@ -78,12 +85,12 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
         share.push(q < 3 ? best[q][1] / all : 0);
       }
     }
-    for (let k = 0; k < m.geometry.index.count; k += 1) index.push(base + m.geometry.index.getX(k));
+    for (let k = 0; k < indexes.count; k += 1) index.push(base + indexes.getX(k));
   }
   const bone = new Matrix4(),
     scale = new Matrix4().makeScale(size, size, size);
   for (const [act, [clip, fps]] of Object.entries(CLIPS)) {
-    const own = animations.find((a) => a.name === clip),
+    const own = animations.find((a) => a.name === clip)!,
       many = Math.max(2, Math.round(own.duration * fps)),
       action = mixer.clipAction(own);
     action.reset().play();
@@ -109,12 +116,12 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
   const neck = skeleton.bones.findIndex((b) => /^Neck2/.test(b.name)),
     inverse = new Matrix4().copy(skeleton.boneInverses[neck]).invert(),
     rest = new Vector3().setFromMatrixPosition(inverse),
-    row = (r, b, v) => {
+    row = (r: number[], b: number, v: Vector3): number[] => {
       const c = r.slice(used.indexOf(b) * 12, used.indexOf(b) * 12 + 12);
       return [0, 1, 2].map((q) => c[q * 4] * v.x + c[q * 4 + 1] * v.y + c[q * 4 + 2] * v.z + c[q * 4 + 3]);
     };
-  const posed = (r, k) =>
-    [0, 1, 2].reduce(
+  const posed = (r: number[], k: number): number[] =>
+    [0, 1, 2].reduce<number[]>(
       (sum, q) => {
         const w = share[k * 4 + q],
           c = joint[k * 4 + q] * 12;
@@ -131,7 +138,7 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
       [0, 0, 0],
     );
   const paw = Array.from({ length: at.length / 3 }, (_, k) => k)
-    .map((k) => [k, posed(rows[acts.stand[0]], k)])
+    .map((k): [number, number[]] => [k, posed(rows[acts.stand[0]], k)])
     .filter(([, q]) => q[0] > 0.02 && q[2] > 0.05)
     .sort((x, y) => x[1][1] - y[1][1])[0][0];
   for (const act of ["walk", "trot"]) {
@@ -164,7 +171,7 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
     rows.length,
   );
   const P = new Float32Array(at),
-    extra = (keep) => ({
+    extra = () => ({
       COLOR_0: ["VEC4", 4, Uint8Array, new Uint8Array(tone), true],
       JOINTS_0: ["VEC4", 4, Uint8Array, new Uint8Array(joint), false],
       WEIGHTS_0: ["VEC4", 4, Float32Array, new Float32Array(share), false],
@@ -181,10 +188,11 @@ for (const [id, [file, tall, painted]] of Object.entries(DOGS)) {
       1,
       ["Permissive"],
     )[0];
-  for (const [level, faces] of [
+  const levels: [string, Uint32Array][] = [
     ["near", new Uint32Array(index)],
     ["far", less],
-  ]) {
+  ];
+  for (const [level, faces] of levels) {
     const path = `${to}/folk/dog-${id}-${level}.glb`,
       tris = await write(path, P, new Float32Array(up), extra(), faces);
     console.log(id, level, tris, "tris", (statSync(path).size / 1e3).toFixed(0), "KB");

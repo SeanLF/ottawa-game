@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { dressed, here, levelAt, type Model, postsOf, type Row, spread, unfold } from "./rows.ts";
+import modelsRaw from "./models.json" with { type: "json" };
+import { placedModels } from "./models.ts";
+import { dressed, here, levelAt, postsOf, type Row, spread, unfold } from "./rows.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")),
   roofs = unfold(read("./roofs.json")),
   rows: Row[] = [...read("./rows.json"), ...roofs],
-  models: Record<string, Model> = read("./models.json");
+  models = placedModels.parse(modelsRaw);
 
 test("every row has its own id, a known model and a sound place", () => {
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
@@ -68,6 +70,18 @@ test("a thing is finest near you and gone far away", () => {
   assert.equal(levelAt(60, 1), "near");
   assert.equal(levelAt(200, 1), "far");
   assert.equal(levelAt(2000, 9), null);
+});
+test("the lighted gate stops walkers at its feet and leaves the passage open", () => {
+  const row: Row = { id: "gate", model: "lit_gate", x: 10, y: 20, turn: Math.PI / 2, size: [2, 1, 0.5], world: "both" },
+    posts = postsOf(row, models[row.model]);
+  assert.equal(posts.length, 10);
+  assert.deepEqual(
+    posts.map(({ x, y, r }) => [x, y, r].map((v) => Number(v.toFixed(2)))),
+    [18.5, 19.25, 20, 20.75, 21.5].flatMap((y) => [
+      [14, y, 0.6],
+      [6, y, 0.6],
+    ]),
+  );
 });
 const wears = (month: number, snow: number) =>
   rows.map((r) => ({ row: r, as: dressed(r, models[r.model], month, snow) }));

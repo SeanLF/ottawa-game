@@ -1,3 +1,4 @@
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 
 type Spot = [x: number, y: number, z: number];
@@ -65,7 +66,7 @@ export const block = (h: Heap, from: Spot, to: Spot, thick: number, tall: number
       wet,
     );
 };
-const material = new THREE.MeshStandardMaterial({ name: "masonry", side: THREE.DoubleSide, roughness: 0.9 });
+const material = named("masonry", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));
 export const raise = (h: Heap) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(h.at, 3));

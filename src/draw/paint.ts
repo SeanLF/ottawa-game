@@ -1,9 +1,11 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import type { Mark } from "../road/marks";
 
 const SOFT = 0.08,
   KINDS = 16;
-const material = Object.assign(
+const material = named(
+  "mark",
   new THREE.MeshStandardMaterial({
     roughness: 0.75,
     transparent: true,
@@ -12,7 +14,6 @@ const material = Object.assign(
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -8,
   }),
-  { name: "mark" },
 );
 export const paint = (
   list: Mark[],

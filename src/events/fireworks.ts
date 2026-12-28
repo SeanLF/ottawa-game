@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import table from "./fireworks.json" with { type: "json" };
 
 export type Kind = keyof typeof table.kinds;
@@ -17,10 +18,7 @@ export interface Shell {
 export const LASTS = table.lasts,
   WATER = table.water,
   KINDS = Object.keys(table.kinds) as Kind[];
-const own = (n: number): number => {
-  const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
+const own = (n: number): number => chance(n, 0, 0, 78.233);
 const among = ([a, b]: number[], share: number): number => a + (b - a) * share;
 const climbs = (up: number): number => 0.9 + up / 170;
 const SITES = Object.values(table.sites);

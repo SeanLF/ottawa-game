@@ -1,8 +1,7 @@
 import { CylinderGeometry, TorusGeometry } from "three";
 import { BLACK, CHASSIS, LENS, RED, STEEL, WHITE, YELLOW } from "./apron-paint.ts";
 import { beacon, guard, roll, slab, soft, type Make, type Wheel } from "./apron-parts.ts";
-import { KIND, p3 } from "./shapes.ts";
-import type { Builder } from "./works-tractor-block.ts";
+import { type Builder, KIND, p3 } from "./shapes.ts";
 
 const WHEELS = [0.72, -0.72].flatMap((z) => [-0.72, 0.72].map((x): Wheel => [x, 0.3, z, 0.3]));
 const body = (b: Builder) => {

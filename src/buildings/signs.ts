@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core";
 import { oneDrawing } from "../draw/onecopy";
 import { type Board, hung, inkOn, lettered, type Tint, usual } from "./signboard";
@@ -46,8 +47,7 @@ export const styleOf = (sort: string, name: string) => {
     fits = told.filter((s) => (kind.startsWith(OLD) ? s.for.includes(OLD) : s.for.some((w) => w && kind.includes(w))));
   return fits[count(name) % (fits.length || 1)] ?? told[told.length - 1];
 };
-const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 });
-material.name = "sign";
+const material = named("sign", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }));
 export const draw = (list: Sign[]) => {
   const canvas = document.createElement("canvas"),
     tall = Math.ceil(list.length / ACROSS) * HIGH,

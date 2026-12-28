@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { facing } from "./ice.ts";
 import { placed, type Stop, wide } from "./lane.ts";
 import rules from "./life.json" with { type: "json" };
@@ -9,12 +10,8 @@ export interface Guest {
   face: number;
   does: "stand" | "talk" | "hear" | "sit";
 }
-const lot = (k: number, n: number): number => {
-  const v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-};
 export const seatsAt = (stop: Stop): Guest[] => guestsOf(stop, () => 0).filter((g) => g.does === "sit");
-export const guestsAt = (stop: Stop): Guest[] => guestsOf(stop, lot);
+export const guestsAt = (stop: Stop): Guest[] => guestsOf(stop, chance);
 const guestsOf = (stop: Stop, lot: (k: number, n: number) => number): Guest[] => {
   if (!wide(stop)) return [];
   const p = placed(stop),

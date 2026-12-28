@@ -3,7 +3,7 @@ import { company } from "../people/bodies";
 import { offer, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { lots, me, uni } from "../core/core";
-import { hash } from "../green/chance";
+import { hash } from "../core/chance.ts";
 import { happen } from "../core/happens.ts";
 import type { Grab } from "../player/hands";
 import { banks, offered } from "../seats/places.ts";

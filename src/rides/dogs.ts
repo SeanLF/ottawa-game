@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -49,7 +50,7 @@ const posedBy = (bones: Bones, line: F, v: V4): V3 => {
     .add(boned(bones, joints.y, line, v).mul(shares.y))
     .add(boned(bones, joints.z, line, v).mul(shares.z)) as unknown as V3;
 };
-const hash = (s: F, offset: number): F => s.add(offset).sin().mul(43758.5453).fract() as F;
+const hash = (s: F, offset: number): F => sineNode(s.add(offset));
 const grain = (p: V3): F => {
   const i = p.floor() as unknown as V3,
     f0 = p.fract() as unknown as V3,
@@ -130,7 +131,6 @@ const furry = (bones: THREE.Texture, flat: boolean): Surface =>
         : {
             look: "fur",
             pixel: dressed(),
-            rough: float(0.92),
             shape: formed(bones, false),
           },
   );
