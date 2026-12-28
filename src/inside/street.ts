@@ -122,11 +122,12 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     prep.light(sun);
     yield* wait(
       Promise.all([
-        Promise.all(
-          ["index", "winter", "court"].map((f) =>
+        Promise.all([
+          ...["index", "winter", "court"].map((f) =>
             fetch(`/models/shop/${f}.json`).then((r) => r.json() as Promise<Piece[]>),
           ),
-        ).then((l) => {
+          fetch("/models/goods/goods.json").then((r) => r.json() as Promise<Piece[]>),
+        ]).then((l) => {
           pieces.push(...l.flat(), ...(places.kit as unknown as Piece[]));
         }),
         visitors(scene).then((v) => {
