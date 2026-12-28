@@ -37,7 +37,7 @@ const oldGround = (): THREE.Group => {
       rough.repeat.copy(map.repeat);
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2),
-        new THREE.MeshStandardMaterial({ map, normalMap: normal, roughnessMap: rough, roughness: 1 }),
+        new THREE.MeshStandardMaterial({ color: row.tint, map, normalMap: normal, roughnessMap: rough, roughness: 1 }),
       );
       mesh.position.set(x, y, z);
       mesh.receiveShadow = true;
@@ -93,8 +93,15 @@ const oldHouse = (): THREE.Group => {
   group.name = "old house";
   const meshOf = (part: NonNullable<typeof packed.solid>, material: THREE.Material, shadow: boolean): THREE.Mesh => {
     const geometry = new THREE.BufferGeometry();
-    for (const { name, list: own, width, share } of part.parts)
-      geometry.setAttribute(name, new THREE.BufferAttribute(own, width, share));
+    for (const { name, list: own, width, share } of part.parts) {
+      if (name === "color") {
+        const color = new Float32Array(own.length);
+        for (let k = 0; k < own.length; k += 1) color[k] = own[k] / 65535;
+        geometry.setAttribute(name, new THREE.BufferAttribute(color, width));
+      } else {
+        geometry.setAttribute(name, new THREE.BufferAttribute(own, width, share));
+      }
+    }
     geometry.setIndex(new THREE.BufferAttribute(part.index, 1));
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, material);
