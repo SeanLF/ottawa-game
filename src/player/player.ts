@@ -994,7 +994,8 @@ export const player = ({
       lift = me.lift + jumps,
       top = (eye ?? 0) + lift;
     return passes(
-      (x, y) => roof(x, y) > over(height(x, y), deckAt(x, y), top, lift) + climb && !down(x, y, top),
+      (x, y) =>
+        roof(x, y) > over(height(x, y), deckAt(x, y), top, lift) + climb && !down(x, y, top) && !mall()?.mouth(x, y),
       me.x,
       me.y,
       a,
