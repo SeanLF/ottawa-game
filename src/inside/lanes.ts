@@ -10,6 +10,10 @@ export interface Lane {
 }
 export const outOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[0] + (y - d.at[1]) * d.out[1];
 export const sideOf = (d: Door, x: number, y: number): number => (x - d.at[0]) * d.out[1] - (y - d.at[1]) * d.out[0];
+export const inFront = (d: Door, x: number, y: number): boolean => {
+  const out = outOf(d, x, y);
+  return out >= 0 && out <= FRONT && Math.abs(sideOf(d, x, y)) <= d.half + WIDE;
+};
 export const spotOf = (d: Door, side: number, out: number): Point => [
   d.at[0] + d.out[1] * side + d.out[0] * out,
   d.at[1] - d.out[0] * side + d.out[1] * out,
@@ -25,7 +29,9 @@ const under = (bends: readonly (readonly [number, number])[], far: number): numb
   }
   return z;
 };
-const LEVEL = 0.2,
+const FRONT = 5,
+  WIDE = 0.4,
+  LEVEL = 0.2,
   STAIRS = 1,
   SHOULDER = 0.2,
   STEPPED = 1.5,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sizes from "./doors.json" with { type: "json" };
-import { beneath, lanes, outOf, sideOf, sights, spotOf } from "./lanes.ts";
+import { beneath, inFront, lanes, outOf, sideOf, sights, spotOf } from "./lanes.ts";
 import type { Door, Plan, Room, Story } from "./plan.ts";
 
 const door = (more: Partial<Door>): Door => ({
@@ -175,4 +175,16 @@ test("the door of a hall or a shop gets no stops further out than its front", ()
     for (let k = 0; k < outer.length; k += 8)
       for (const at of [k, k + 2]) assert.ok(outOf(d, outer[at], outer[at + 1]) < sizes.front + 0.01);
   }
+});
+test("the clear ground before a door is a rectangle five metres out and the door half width plus forty centimetres to each side", () => {
+  const d = door({}),
+    at = (side: number, out: number): [number, number] => spotOf(d, side, out);
+  assert.equal(inFront(d, ...at(0, 0)), true);
+  assert.equal(inFront(d, ...at(0, 5)), true);
+  assert.equal(inFront(d, ...at(d.half + 0.4, 4)), true);
+  assert.equal(inFront(d, ...at(-(d.half + 0.4), 1)), true);
+  assert.equal(inFront(d, ...at(0, -0.01)), false);
+  assert.equal(inFront(d, ...at(0, 5.01)), false);
+  assert.equal(inFront(d, ...at(d.half + 0.41, 2)), false);
+  assert.equal(inFront(d, ...at(-(d.half + 0.41), 2)), false);
 });

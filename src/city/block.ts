@@ -60,6 +60,8 @@ import { pavingOf } from "../stone/stone";
 import { drives } from "../road/roads";
 import { type Lane, mains, sideOf } from "./shoulder";
 import { way } from "../core/ways.ts";
+import { hallDoors } from "../inside/halls.ts";
+import { inFront } from "../inside/lanes.ts";
 import limits from "../visit/limits.json";
 
 export interface Block {
@@ -292,9 +294,10 @@ export const raise = async (
   was?: Block,
 ): Promise<Block> => {
   const lap = laps();
-  const [d] = await Promise.all([
+  const [d, , hall] = await Promise.all([
       fetch(way(`/tile/${i}/${j}`)).then((r): Promise<Tile> => r.json()),
       skateway.catch(() => null),
+      hallDoors(),
     ]),
     mine = d.own;
   await turn();
@@ -321,7 +324,10 @@ export const raise = async (
       low: least,
     } = hollow({ walls: floats(d.walls), feet: floats(d.feet), low: d.low ? floats(d.low) : null }, mine),
     R = floats(d.roofs),
-    [T0, S0] = marks.thin(floats(d.trees), floats(d.sort ?? "")),
+    [rawT, rawS] = marks.thin(floats(d.trees), floats(d.sort ?? "")),
+    clear = (x: number, y: number) => hall.some((door) => inFront(door, x, y)),
+    T0 = without(rawT, 6, clear, rawT, 6),
+    S0 = without(rawS, 1, clear, rawT, 6),
     n = d.n,
     x0 = i * CELL,
     y0 = j * CELL,

@@ -1,4 +1,6 @@
-import { type Blueprint, blueprint } from "./blueprint.ts";
+import { way } from "../core/ways.ts";
+import { type Blueprint, blueprint, planOf } from "./blueprint.ts";
+import type { Door, Plan } from "./plan.ts";
 import byward from "./halls/byward.json" with { type: "json" };
 import chateau from "./halls/chateau.json" with { type: "json" };
 import centre from "./halls/centre.json" with { type: "json" };
@@ -30,3 +32,9 @@ export const HALLS: readonly Blueprint[] = [
   aberdeen,
   nature,
 ].map((h) => blueprint.parse(h));
+let doors: Promise<Door[]> | null = null;
+export const hallDoors = (): Promise<Door[]> =>
+  (doors ??= fetch(way("/indoor"), { cache: "no-cache" })
+    .then((r) => (r.ok ? (r.json() as Promise<Plan>) : null))
+    .catch(() => null)
+    .then((plan) => [...(plan?.doors ?? []), ...HALLS.flatMap((h) => planOf(h).doors)]));
