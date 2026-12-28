@@ -3,10 +3,17 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseSync, type ESTree } from "vite";
 import { family, familyPrefixes, materialLook } from "../contracts/material-looks.ts";
-import { kindOf } from "./kinds.ts";
-import known from "./lost.json" with { type: "json" };
 
-const INK = /^(color|emissivemap)_fragment$/;
+test("no material uses the old shader hooks, because WebGPU ignores them", () => {
+  const found = globSync(["src/**/*.ts", "src/**/*.tsx"], {
+    exclude: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+  }).flatMap((file) => {
+    const text = readFileSync(file, "utf8");
+    return [...text.matchAll(/onBeforeCompile|ShaderMaterial|\bpatch\(/g)].map((m) => `${file}: ${m[0]}`);
+  });
+  assert.deepEqual(found, []);
+});
+
 type Any = ESTree.Node & Record<string, unknown>;
 const isNode = (v: unknown): v is Any => typeof v === "object" && v !== null && "type" in v;
 const under = (node: Any): Any[] => [
@@ -35,32 +42,6 @@ const nameOf = (node: unknown): string => {
   }
   return "";
 };
-const isInk = (n: Any): boolean =>
-  n.type === "Property" && isNode(n.key) && INK.test(String(n.key.name ?? n.key.value));
-export const lostIn = (file: string, code: string): string[] =>
-  nodesIn(file, code)
-    .filter((n) => n.type === "CallExpression" && isNode(n.callee) && n.callee.name === "patch")
-    .flatMap((call) => {
-      const [, name, ...rest] = call.arguments as unknown[],
-        key = nameOf(name),
-        inked = rest.filter(isNode).some((n) => under(n).some(isInk)),
-        kind = kindOf({ key, type: "MeshStandardMaterial", has: (a) => a === "color" });
-      return inked && (kind === "plain" || kind === "none") ? [key] : [];
-    });
-
-test("a colour in a private shader that WebGPU leaves out is found", () => {
-  const code = 'patch(new M(), "coursed", "", "", "", { color_fragment: "diffuseColor.rgb *= wall;" });';
-  assert.deepEqual(lostIn("a.ts", code), ["coursed"]);
-  assert.deepEqual(lostIn("a.ts", code.replace("coursed", "coursed stone")), []);
-  assert.deepEqual(lostIn("a.ts", code.replace('"coursed"', 'identified("ground")')), []);
-});
-test("no new thing loses its look on WebGPU: give it a Surface, or take its name off lost.json once it has one", () => {
-  const lost = globSync("src/**/*.ts", { exclude: ["src/gpu/**", "src/**/*.test.ts"] }).flatMap((f) =>
-    lostIn(f, readFileSync(f, "utf8")),
-  );
-  assert.deepEqual([...new Set(lost)].toSorted(), known);
-});
-
 const HELPERS = ["named", "keyed", "identified", "family"];
 const lookImports = (nodes: Any[]): Map<string, string> =>
   new Map(

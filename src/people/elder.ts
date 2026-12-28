@@ -1,7 +1,7 @@
-import { Vector3 } from "three";
+import { MathUtils, Vector3 } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
-import { ease, facing, mix, wrap } from "./stance.ts";
+import { ease, facing, wrap } from "./stance.ts";
 
 export const ACTS = {
   cane: { frames: 24, fps: 20, speed: 0.62 },
@@ -32,7 +32,11 @@ export const STRIDE = reachOf("canes");
 export const treads = (u: number, reach = REACH): { z: number; y: number; tip: number } => {
   if (u < STANDS) return { z: reach - 2 * reach * (u / STANDS), y: 0, tip: 14 * ease(0.52, STANDS, u) };
   const w = (u - STANDS) / (1 - STANDS);
-  return { z: mix(-reach, reach, ease(0, 1, w)), y: 0.045 * Math.sin(Math.PI * w), tip: 14 * (1 - ease(0, 0.6, w)) };
+  return {
+    z: MathUtils.lerp(-reach, reach, ease(0, 1, w)),
+    y: 0.045 * Math.sin(Math.PI * w),
+    tip: 14 * (1 - ease(0, 0.6, w)),
+  };
 };
 export const tipAt = (u: number, reach = REACH): [x: number, y: number, z: number] => {
   if (u < 0) return [CANE.side, 0, 0.2];

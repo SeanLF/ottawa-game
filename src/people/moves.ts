@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Quaternion, Vector3 } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
@@ -18,12 +19,7 @@ const RAD = Math.PI / 180,
   Z = new Vector3(0, 0, 1),
   v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const about = (axis: Vector3, degrees: number) => new Quaternion().setFromAxisAngle(axis, degrees * RAD),
-  wrap = (u: number) => u - Math.floor(u),
-  ease = (a: number, b: number, u: number) => {
-    const t = Math.max(0, Math.min(1, (u - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  },
-  mix = (a: number, b: number, t: number) => a + (b - a) * t;
+  wrap = (u: number) => u - Math.floor(u);
 export const STANCE = 0.32;
 const OFF = 0.25;
 interface Step {
@@ -32,17 +28,17 @@ interface Step {
   tip: number;
 }
 const skating = (u: number, sign: number): Step => {
-  if (u >= 0.5) return { at: v(sign * 0.075, 0, mix(0.05, 0.0, (u - 0.5) * 2)), out: 4, tip: 0 };
-  const push = ease(0, OFF, u),
-    back = ease(OFF, 0.5, u),
+  if (u >= 0.5) return { at: v(sign * 0.075, 0, MathUtils.lerp(0.05, 0.0, (u - 0.5) * 2)), out: 4, tip: 0 };
+  const push = MathUtils.smoothstep(u, 0, OFF),
+    back = MathUtils.smoothstep(u, OFF, 0.5),
     lift = Math.sin(Math.PI * Math.max(0, (u - OFF * 0.85) / (0.5 - OFF * 0.85)));
   return {
     at: v(
-      sign * mix(mix(0.075, 0.37, push), 0.075, back),
+      sign * MathUtils.lerp(MathUtils.lerp(0.075, 0.37, push), 0.075, back),
       Math.max(0, lift) * 0.085,
-      mix(mix(0, -0.3, push), 0.05, back),
+      MathUtils.lerp(MathUtils.lerp(0, -0.3, push), 0.05, back),
     ),
-    out: mix(mix(4, 34, ease(0, 0.12, u)), 4, back),
+    out: MathUtils.lerp(MathUtils.lerp(4, 34, MathUtils.smoothstep(u, 0, 0.12)), 4, back),
     tip: 24 * Math.max(0, lift),
   };
 };
@@ -57,10 +53,11 @@ const jogging = (u: number, sign: number): Step => {
     at: v(
       sign * 0.055,
       0.3 * Math.sin(Math.PI * w ** 0.8) * (1 - 0.35 * w),
-      mix(behind, from, ease(0.06, 0.94, w)) - 0.1 * Math.sin(Math.PI * Math.min(1, w * 1.9)) * (w < 0.53 ? 1 : 0),
+      MathUtils.lerp(behind, from, MathUtils.smoothstep(w, 0.06, 0.94)) -
+        0.1 * Math.sin(Math.PI * Math.min(1, w * 1.9)) * (w < 0.53 ? 1 : 0),
     ),
     out: 4,
-    tip: 62 * Math.sin(Math.PI * Math.min(1, w * 1.35)) - 12 * ease(0.72, 1, w),
+    tip: 62 * Math.sin(Math.PI * Math.min(1, w * 1.35)) - 12 * MathUtils.smoothstep(w, 0.72, 1),
   };
 };
 export const mover = (body: Body) => {
@@ -85,7 +82,7 @@ export const mover = (body: Body) => {
         .multiply(about(X, lean * 0.6))
         .multiply(about(Z, -side * 3)),
       (share) =>
-        about(Y, mix(-twist * 0.5, twist, share))
+        about(Y, MathUtils.lerp(-twist * 0.5, twist, share))
           .multiply(about(X, lean * (0.6 + 0.55 * share)))
           .multiply(about(Z, -side * 5 * share)),
     );
@@ -124,15 +121,22 @@ export const mover = (body: Body) => {
         continue;
       }
       const way = jog
-          ? v(sign * mix(0.2, -0.22, ahead), mix(-0.5, -0.28, ahead), mix(-0.42, 0.62, ahead)).setLength(span * 0.66)
-          : v(sign * mix(0.34, -0.06, ahead), -0.72, mix(-0.55, 0.62, ahead)).setLength(span * mix(0.97, 0.86, ahead)),
+          ? v(
+              sign * MathUtils.lerp(0.2, -0.22, ahead),
+              MathUtils.lerp(-0.5, -0.28, ahead),
+              MathUtils.lerp(-0.42, 0.62, ahead),
+            ).setLength(span * 0.66)
+          : v(sign * MathUtils.lerp(0.34, -0.06, ahead), -0.72, MathUtils.lerp(-0.55, 0.62, ahead)).setLength(
+              span * MathUtils.lerp(0.97, 0.86, ahead),
+            ),
         wrist = shoulder.clone().add(way),
         elbowOut = v(sign * 0.5, -0.5, -0.7),
-        fore = jog ? v(-sign * 0.25, mix(-0.35, 0.45, ahead), 0.8) : way.clone().normalize();
+        fore = jog ? v(-sign * 0.25, MathUtils.lerp(-0.35, 0.45, ahead), 0.8) : way.clone().normalize();
       now.hand(
         s,
         sign,
-        grip(s, sign, wrist, fore.normalize(), jog ? v(0, 0.85, -0.4) : v(0, mix(0.7, 0.5, ahead), 0.8)).hold,
+        grip(s, sign, wrist, fore.normalize(), jog ? v(0, 0.85, -0.4) : v(0, MathUtils.lerp(0.7, 0.5, ahead), 0.8))
+          .hold,
         wrist,
         elbowOut,
       );

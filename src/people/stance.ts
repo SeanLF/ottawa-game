@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from "three";
+import { MathUtils, Quaternion, Vector3 } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
 
@@ -47,12 +47,8 @@ export const facing = ([yaw, nod, roll]: Triple): Quaternion =>
     .setFromAxisAngle(Y, yaw * RAD)
     .multiply(new Quaternion().setFromAxisAngle(X, nod * RAD))
     .multiply(new Quaternion().setFromAxisAngle(Z, roll * RAD));
-export const ease = (a: number, b: number, u: number): number => {
-    const t = Math.max(0, Math.min(1, (u - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  },
-  mix = (a: number, b: number, t: number): number => a + (b - a) * t,
-  wrap = (u: number): number => u - Math.floor(u);
+export const wrap = (u: number): number => u - Math.floor(u);
+export const ease = (a: number, b: number, u: number): number => MathUtils.smoothstep(u, a, b);
 export const flat = (x: number, z: number, tip = 0, out = 0): Foot => ({
   at: [x, 0, z],
   tip,

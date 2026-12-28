@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { Engine } from "./drive.ts";
 import { lieOf, type Lies, wheelGripOf } from "../contracts/surfaces.ts";
 
@@ -10,7 +11,6 @@ export interface Surface {
   glaze?: number;
   speed?: number;
 }
-const mix = (a: number, b: number, much: number): number => a + (b - a) * Math.min(1, Math.max(0, much));
 export const gripOn = (
   { snow, wet, ice, glaze = 0, speed = 0 }: Surface,
   kind: Lies = ice ? "ice" : "road",
@@ -20,13 +20,17 @@ export const gripOn = (
   return ice
     ? grip.ice
     : Math.min(
-        mix(
-          mix(grip.dry, grip.wet, wet),
+        MathUtils.lerp(
+          MathUtils.lerp(grip.dry, grip.wet, MathUtils.clamp(wet, 0, 1)),
           grip.floats.hold,
-          wet * Math.min(1, Math.max(0, (speed - grip.floats.from) / (grip.floats.full - grip.floats.from))),
+          MathUtils.clamp(
+            wet * Math.min(1, Math.max(0, (speed - grip.floats.from) / (grip.floats.full - grip.floats.from))),
+            0,
+            1,
+          ),
         ),
-        mix(grip.dry, grip.snow, snow),
-        glaze >= 1 ? grip.ice : mix(grip.dry, grip.ice, glaze),
+        MathUtils.lerp(grip.dry, grip.snow, MathUtils.clamp(snow, 0, 1)),
+        glaze >= 1 ? grip.ice : MathUtils.lerp(grip.dry, grip.ice, MathUtils.clamp(glaze, 0, 1)),
       );
 };
 export const onto = (e: Engine, hold: number): Engine =>
@@ -35,7 +39,7 @@ export const onto = (e: Engine, hold: number): Engine =>
     : {
         ...e,
         brake: e.brake * hold,
-        launch: e.launch * mix(hold, 1, 0.25),
+        launch: e.launch * MathUtils.lerp(hold, 1, MathUtils.clamp(0.25, 0, 1)),
         grip: e.grip * hold ** table.steers,
         slick: 1 - hold,
       };

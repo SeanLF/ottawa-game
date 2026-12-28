@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import type { End } from "../../contracts/board.ts";
 
@@ -7,10 +8,6 @@ const KNEES = 0.5,
   LIES = 0.15,
   ROLL = 1.15,
   CARD = 1.7;
-const smooth = (t: number): number => {
-  const k = Math.max(0, Math.min(1, t));
-  return k * k * (3 - 2 * k);
-};
 export interface Fall {
   high: number;
   roll: number;
@@ -21,9 +18,11 @@ export const falls = (age: number): Fall => {
   const over = Math.max(0, Math.min(1, (age - KNEES) / (GROUND - KNEES))),
     bounce = age > GROUND ? 0.035 * Math.abs(Math.sin((age - GROUND) * 11)) * Math.exp(-(age - GROUND) * 7) : 0;
   return {
-    high: 1 - (1 - KNEELS) * smooth(age / KNEES) - (KNEELS - LIES) * over * over + bounce,
+    high: 1 - (1 - KNEELS) * MathUtils.smoothstep(age / KNEES, 0, 1) - (KNEELS - LIES) * over * over + bounce,
     roll: ROLL * over * over,
-    tilt: 0.3 * smooth(age / KNEES) * (1 - smooth(over)) + 0.12 * smooth(over),
+    tilt:
+      0.3 * MathUtils.smoothstep(age / KNEES, 0, 1) * (1 - MathUtils.smoothstep(over, 0, 1)) +
+      0.12 * MathUtils.smoothstep(over, 0, 1),
     card: age > CARD,
   };
 };

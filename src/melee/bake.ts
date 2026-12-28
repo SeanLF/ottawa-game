@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { existsSync, writeFileSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../people/body.ts";
@@ -19,11 +20,7 @@ const legs = new Set(["pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_
   acts: Record<string, [number, number, number]> = {},
   rows = [],
   mounts = [];
-const smooth = (t: number): number => {
-    const u = Math.max(0, Math.min(1, t));
-    return u * u * (3 - 2 * u);
-  },
-  matrix = (c: number[]): Matrix4 =>
+const matrix = (c: number[]): Matrix4 =>
     new Matrix4().set(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], 0, 0, 0, 1),
   flat = ({ elements: e }: Matrix4): number[] => [
     e[0],
@@ -62,8 +59,10 @@ const freed = (row: number[][], share: number): number[][] => {
 };
 const SHARE: Record<string, (f: number, n: number) => number> = {
   ready: () => 0,
-  forehand: (f: number, n: number): number => Math.min(smooth((f - 3) / 7), smooth((n - 9 - f) / 9)),
-  backhand: (f: number, n: number): number => Math.min(smooth((f - 1) / 6), smooth((n - 9 - f) / 8)),
+  forehand: (f: number, n: number): number =>
+    Math.min(MathUtils.smoothstep((f - 3) / 7, 0, 1), MathUtils.smoothstep((n - 9 - f) / 9, 0, 1)),
+  backhand: (f: number, n: number): number =>
+    Math.min(MathUtils.smoothstep((f - 1) / 6, 0, 1), MathUtils.smoothstep((n - 9 - f) / 8, 0, 1)),
 };
 for (const [hands, tail] of [
   ["both", ""],

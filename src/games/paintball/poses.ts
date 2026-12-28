@@ -1,7 +1,7 @@
-import { Matrix4, Quaternion, Vector3 } from "three";
+import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import frame from "../../people/bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "../../people/pose.ts";
-import { ease, facing, mix, wrap } from "../../people/stance.ts";
+import { ease, facing, wrap } from "../../people/stance.ts";
 
 export const ACTS = {
   "paint-stand": { frames: 24, fps: 10, speed: 0 },
@@ -55,7 +55,7 @@ const paces = (
   if (own < stance) return { at: [x, 0, from - (reach * own) / stance], tip: 0 };
   const w = (own - stance) / (1 - stance);
   return {
-    at: [x, lift * Math.sin(Math.PI * w ** 0.8), mix(from - reach, from, ease(0.04, 0.96, w))],
+    at: [x, lift * Math.sin(Math.PI * w ** 0.8), MathUtils.lerp(from - reach, from, ease(0.04, 0.96, w))],
     tip: 46 * Math.sin(Math.PI * Math.min(1, w * 1.35)) * Math.min(1, lift / 0.16) - 10 * ease(0.72, 1, w),
   };
 };

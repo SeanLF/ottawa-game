@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { dark, dress } from "../player/figure";
+import { dark } from "../player/figure";
 import type { Drawer } from "../player/cycle";
 import { paint } from "../planes/look";
 import { kinds, shared } from "../planes/shapes";
@@ -14,7 +14,7 @@ export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> =>
     shape = shared(kind.body),
     all = new THREE.Group(),
     body = new THREE.InstancedMesh(shape, paint(kind, "small"), 1),
-    shade = new THREE.Mesh(shape, dress(dark(), true, { uFloor: floor }, false));
+    shade = new THREE.Mesh(shape, dark(floor));
   shape.setAttribute("coat", new THREE.InstancedBufferAttribute(new Float32Array([RED.r, RED.g, RED.b, STATE]), 4));
   body.setMatrixAt(0, new THREE.Matrix4());
   body.frustumCulled = shade.frustumCulled = false;

@@ -1,16 +1,12 @@
+import { MathUtils } from "three";
 import kerb from "./kerb.json" with { type: "json" };
 
 export const liftRule = kerb;
 
-const smooth = (t: number): number => {
-  const c = Math.max(0, Math.min(1, t));
-  return c * c * (3 - 2 * c);
-};
-
 export const liftAt = (road: number, walk: number, crossing: number): number => {
   if (!(road <= 0)) return 0;
-  const edge = smooth(walk / kerb.fall),
-    meet = smooth(crossing / kerb.ramp);
+  const edge = MathUtils.smoothstep(walk / kerb.fall, 0, 1),
+    meet = MathUtils.smoothstep(crossing / kerb.ramp, 0, 1);
   return kerb.high * Math.min(edge, meet);
 };
 

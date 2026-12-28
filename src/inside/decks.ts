@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { blockIn, type Blueprint, type Box, edgesIn, edgesOf, gaps, heightOf, sidesOf } from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
 import type { Mason } from "./mason.ts";
@@ -17,8 +18,11 @@ const GREY = (v: number): Tint => [v, v, v],
   BLACK: Tint = [0.03, 0.03, 0.032],
   HAND = 1.04,
   UNDER = 0.12;
-const mix = (a: number, b: number, u: number): number => a + (b - a) * u,
-  along = (a: Spot, b: Spot, u: number): Spot => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
+const along = (a: Spot, b: Spot, u: number): Spot => [
+  MathUtils.lerp(a[0], b[0], u),
+  MathUtils.lerp(a[1], b[1], u),
+  MathUtils.lerp(a[2], b[2], u),
+];
 const stick = (m: Mason, [x, y, z]: Spot, high: number, thick: number, tint: Tint): void => {
   for (const [u, v] of [
     [thick, 0],
@@ -131,7 +135,7 @@ const vaultsUnder = (
   const line = (from: Point, to: Point): Point[] =>
     Array.from(
       { length: STEPS + 1 },
-      (_, k): Point => [mix(from[0], to[0], k / STEPS), mix(from[1], to[1], k / STEPS)],
+      (_, k): Point => [MathUtils.lerp(from[0], to[0], k / STEPS), MathUtils.lerp(from[1], to[1], k / STEPS)],
     );
   const strip = (
     at: (u: number, v: number) => Point,
@@ -162,10 +166,14 @@ const vaultsUnder = (
         );
       }
   };
-  if (front && !back) strip((u, v) => [mix(x0, x1, u), mix(y0, y1, v)], x1 - x0, y1 - y0, [left, right]);
-  else if (back && !front) strip((u, v) => [mix(x0, x1, u), mix(y1, y0, v)], x1 - x0, y1 - y0, [left, right]);
-  else if (left && !right) strip((u, v) => [mix(x0, x1, v), mix(y0, y1, u)], y1 - y0, x1 - x0, [false, false]);
-  else if (right && !left) strip((u, v) => [mix(x1, x0, v), mix(y0, y1, u)], y1 - y0, x1 - x0, [false, false]);
+  if (front && !back)
+    strip((u, v) => [MathUtils.lerp(x0, x1, u), MathUtils.lerp(y0, y1, v)], x1 - x0, y1 - y0, [left, right]);
+  else if (back && !front)
+    strip((u, v) => [MathUtils.lerp(x0, x1, u), MathUtils.lerp(y1, y0, v)], x1 - x0, y1 - y0, [left, right]);
+  else if (left && !right)
+    strip((u, v) => [MathUtils.lerp(x0, x1, v), MathUtils.lerp(y0, y1, u)], y1 - y0, x1 - x0, [false, false]);
+  else if (right && !left)
+    strip((u, v) => [MathUtils.lerp(x1, x0, v), MathUtils.lerp(y0, y1, u)], y1 - y0, x1 - x0, [false, false]);
 };
 const touches = (e: Segment, wall: Segment): boolean => {
   const long = Math.hypot(e[2] - e[0], e[3] - e[1]);
@@ -393,7 +401,7 @@ export const lightsUp = (kit: Kit, h: Shape): void => {
     const each = (half * 2) / panes,
       foot = spring - each * 0.35;
     for (let k = 1; k < panes; k += 1) bar([each * k, from], [each * k, Math.min(over(each * k), foot + each)], 0.17);
-    bar([0, mix(from, spring, 0.36)], [half * 2, mix(from, spring, 0.36)], 0.17);
+    bar([0, MathUtils.lerp(from, spring, 0.36)], [half * 2, MathUtils.lerp(from, spring, 0.36)], 0.17);
     for (let k = 0; k <= panes; k += 1)
       for (const e of [-1, 1]) {
         const r = each * 2,
@@ -408,7 +416,7 @@ export const lightsUp = (kit: Kit, h: Shape): void => {
         }
       }
     for (let k = 0; k < panes; k += 1)
-      for (const q of [mix(from, spring, 0.36), foot])
+      for (const q of [MathUtils.lerp(from, spring, 0.36), foot])
         for (const e of [-1, 1]) {
           const m = each * (k + 0.5);
           let last: Point = [m + (e * each) / 2, q - each * 0.42];

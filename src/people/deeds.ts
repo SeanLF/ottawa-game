@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Quaternion, Vector3 } from "three";
 import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
@@ -21,11 +22,7 @@ const RAD = Math.PI / 180,
   v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const facing = (yaw: number, nod: number): Quaternion =>
   new Quaternion().setFromAxisAngle(UP, yaw * RAD).multiply(new Quaternion().setFromAxisAngle(LEFT, nod * RAD));
-const ease = (a: number, b: number, u: number): number => {
-    const t = Math.max(0, Math.min(1, (u - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  },
-  mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+
 interface Hand {
   wrist: Vector3;
   hold: Quaternion;
@@ -107,11 +104,11 @@ export const doer = (body: Body) => {
       u = k / DEEDS[name].frames,
       e =
         name === "startle"
-          ? ease(0, 0.2, u) - ease(0.6, 1, u)
+          ? MathUtils.smoothstep(u, 0, 0.2) - MathUtils.smoothstep(u, 0.6, 1)
           : name === "fist"
-            ? ease(0, 0.13, u) - ease(0.85, 1, u)
-            : ease(0, 0.18, u) - ease(0.82, 1, u),
-      shake = Math.sin(ease(0.08, 0.92, u) * Math.PI * 2 * 5) * e;
+            ? MathUtils.smoothstep(u, 0, 0.13) - MathUtils.smoothstep(u, 0.85, 1)
+            : MathUtils.smoothstep(u, 0, 0.18) - MathUtils.smoothstep(u, 0.82, 1),
+      shake = Math.sin(MathUtils.smoothstep(u, 0.08, 0.92) * Math.PI * 2 * 5) * e;
     const [drop, shift, yaw, bend, nod] = {
       startle: [0.07, -0.07, 0, -13, -6],
       fist: [0.015, 0.03, -6, 9, 2],
@@ -120,9 +117,9 @@ export const doer = (body: Body) => {
     now.trunk(
       v(name === "shield" ? 0.05 * e : 0, tall - 0.012 - drop * size * e, shift * e),
       facing(yaw * 0.35 * e, 0),
-      (share) => facing(yaw * mix(0.35, 1, share) * e, (2 + (bend - 2) * e) * share),
+      (share) => facing(yaw * MathUtils.lerp(0.35, 1, share) * e, (2 + (bend - 2) * e) * share),
     );
-    now.head(facing(0, mix(4, nod, e) + (name === "fist" ? 2.5 * shake : 0)));
+    now.head(facing(0, MathUtils.lerp(4, nod, e) + (name === "fist" ? 2.5 * shake : 0)));
     for (const [s, sign] of SIDES) {
       const shoulder = now.at[of(`upperarm_${s}`)],
         low = held(s, sign, v(0, 0, 0), v(0, -1, 0.12), v(-sign, 0, 0)).hold,

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { lieOf } from "../../contracts/surfaces.ts";
 import type { Icy } from "../../player/glide.ts";
 
@@ -24,11 +25,6 @@ const STEEP = 0.36,
   ROUND = 2,
   JOINS = [11, 20],
   feet = lieOf("sled-hill").feet;
-const soft = (a: number, b: number, x: number): number => {
-    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  },
-  mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const near = (v: number): number =>
   HILL.lanes.reduce((best, m) => (Math.abs(v - m) < Math.abs(v - best) ? m : best), HILL.lanes[0] as number);
 const falls = (u: number): number => (u <= 0 ? 0 : u < ROUND ? (STEEP * u * u) / (2 * ROUND) : STEEP * (u - ROUND / 2));
@@ -51,17 +47,23 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
       steps,
     } = HILL,
     rimmed = edge + 1e-4;
-  const lane = (u: number, g: number): number => mix(peak - falls(u), g + 0.12, soft(JOINS[0], JOINS[1], u));
+  const lane = (u: number, g: number): number =>
+    MathUtils.lerp(peak - falls(u), g + 0.12, MathUtils.smoothstep(u, JOINS[0], JOINS[1]));
   const snow = (u: number, v: number, g: number): number => {
     const d = Math.abs(v - near(v)),
-      berm = wall * soft(half - 0.42, half - 0.06, d) * soft(0, 1.5, u) * (1 - soft(27, 30, u)),
+      berm =
+        wall *
+        MathUtils.smoothstep(d, half - 0.42, half - 0.06) *
+        MathUtils.smoothstep(u, 0, 1.5) *
+        (1 - MathUtils.smoothstep(u, 27, 30)),
       slope = lane(u, g) + berm,
       stair = peak - steps.steep * Math.max(0, u);
     const rail = Math.max(u < back + 0.7 ? rim : 0, u < 0.4 && v > left - 0.6 ? rim : 0, v < right + 0.35 ? rim : 0);
     if (u < 0) return peak + rail;
     if (v >= steps.out + 0.6) return slope;
     const way =
-      Math.max(g, stair) + (stair > g ? 0.38 * soft(steps.half - 0.08, steps.half + 0.1, Math.abs(v - steps.mid)) : 0);
+      Math.max(g, stair) +
+      (stair > g ? 0.38 * MathUtils.smoothstep(Math.abs(v - steps.mid), steps.half - 0.08, steps.half + 0.1) : 0);
     return Math.max(way, v > steps.out ? slope - (steps.out + 0.6 - v) * 3 : g);
   };
   const top = (x: number, y: number): number | null => {
@@ -73,7 +75,7 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
       b = Math.max(right, Math.min(left, v)),
       off = Math.min(1, Math.max(Math.abs(u - a), Math.abs(v - b)) / edge),
       h = Math.max(g + 0.02, snow(a, b, g));
-    return mix(h, g - 0.05, off);
+    return MathUtils.lerp(h, g - 0.05, off);
   };
   const ice = (x: number, y: number): Icy | null => {
     const [u, v] = into(x, y),
@@ -88,7 +90,7 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
       : {
           way: turn,
           steep: (lane(u, a) - lane(u + 0.5, b)) / 0.5,
-          rough: mix(feet.low, feet.high, soft(feet.from, feet.to, u)),
+          rough: MathUtils.lerp(feet.low, feet.high, MathUtils.smoothstep(u, feet.from, feet.to)),
           mid: v - mid,
         };
   };

@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { Vector3 } from "three";
 import type { Spot } from "./tailor.ts";
 
@@ -16,11 +17,7 @@ const TURN = Math.PI * 2,
   FOLD = 0.006,
   TUCKED = 0.014,
   FLAT = 1.1,
-  way = (a: number): Vector3 => new Vector3(Math.sin(a), 0, Math.cos(a)),
-  soft = (t: number): number => {
-    const s = Math.min(1, Math.max(0, t));
-    return s * s * (3 - 2 * s);
-  };
+  way = (a: number): Vector3 => new Vector3(Math.sin(a), 0, Math.cos(a));
 const around = <T>(n: number, at: (a: number, k: number) => T): T[] =>
     Array.from({ length: n + 1 }, (_, k) => at((k / n) * TURN - Math.PI, k)),
   steps = (n: number): number[] => Array.from({ length: n + 1 }, (_, k) => k / n);
@@ -30,7 +27,7 @@ export const kiltRadius =
     if (y >= edge) return radius(y, a) - TUCKED;
     const t = (edge - y) / (edge - hem),
       turned = Math.atan2(Math.sin(a), Math.cos(a)),
-      back = soft((Math.abs(turned) - FLAT) / 0.3);
+      back = MathUtils.smoothstep((Math.abs(turned) - FLAT) / 0.3, 0, 1);
     return (
       radius(edge, a) -
       TUCKED +

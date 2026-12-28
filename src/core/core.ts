@@ -9,12 +9,10 @@ import { uNear } from "../draw/nearby";
 import { install, uGarden, uIce, uLit, uNight, uSeason, uShut, uWet } from "../winter/season";
 import { install as neon, neons } from "../neon/shader";
 import { install as old, uOld } from "../old/shader";
-import { install as colours } from "../look/colours";
 import { uRoads, uRoadsAt } from "./swept.ts";
 
 export const lots = dice;
 install();
-colours();
 neon();
 old();
 

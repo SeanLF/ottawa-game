@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { dark, dress, type figure } from "../player/figure";
+import { dark, type figure } from "../player/figure";
 import { past } from "../core/past";
 import { boot, HIGH } from "./boot";
 
@@ -14,9 +14,8 @@ export const shoes = (
 ) => {
   let old = past(),
     shape = boot(paved, old ? "old" : "own", guards);
-  const more = { uFloor: floor },
-    lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), false, more, false),
-    cast = dress(dark(), true, more, false);
+  const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }),
+    cast = dark(floor);
   const pair = (["l", "r"] as const).map((side) => {
     const { bone, at } = feet[side],
       stand = new THREE.Matrix4().makeRotationY(side === "l" ? SPLAY : -SPLAY).setPosition(at[0], 0, at[2]),

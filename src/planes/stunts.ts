@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { z } from "zod";
 import { type Helm, next, paced, type Run } from "./run.ts";
 import raw from "./stunts.json" with { type: "json" };
@@ -81,20 +82,15 @@ const G = 9.81,
   PULLS = 0.3,
   ROUND = Math.PI * 2,
   TOP = Math.PI,
-  clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)),
   wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (v: number, to: number, step: number): number =>
-    v < to ? Math.min(to, v + step) : Math.max(to, v - step),
-  smooth = (k: number): number => {
-    const c = clamp(k, 0, 1);
-    return c * c * (3 - 2 * c);
-  };
+  v < to ? Math.min(to, v + step) : Math.max(to, v - step);
 const looped = (r: Run, h: Helm, pull: number, dt: number): Run => {
   const { loop: l } = stunts,
     a = r.aero ?? LEVEL,
     fast = r.v > l.keeps ? toward(r.v, l.keeps, l.bleeds * dt) : Math.min(l.keeps, paced(r, h, dt)),
     v = Math.max(Math.min(r.v, l.slowest), fast - l.weighs * G * Math.sin(r.pitch) * dt);
-  const goal = clamp(v / l.wide, l.turns, l.most) * Math.max(0.6, pull),
+  const goal = MathUtils.clamp(v / l.wide, l.turns, l.most) * Math.max(0.6, pull),
     rate = a.rate + (goal - a.rate) * (1 - Math.exp(-l.takes * dt)),
     pitch = r.pitch + rate * dt,
     up = v * Math.sin(pitch);
@@ -181,9 +177,9 @@ export const aerobatic = (
   const t = a.t + dt,
     on =
       a.act === "rights"
-        ? { ...h, side: h.side * 0.3, look: was.face, tilt: clamp(was.pitch, 0, 0.3), up: 0 }
+        ? { ...h, side: h.side * 0.3, look: was.face, tilt: MathUtils.clamp(was.pitch, 0, 0.3), up: 0 }
         : a.act === "brake"
-          ? { ...h, tilt: clamp(h.tilt, -0.2, 0.3), up: 0 }
+          ? { ...h, tilt: MathUtils.clamp(h.tilt, -0.2, 0.3), up: 0 }
           : pulls && may
             ? { ...h, tilt: Math.max(h.tilt, 0.9) }
             : h;
@@ -201,18 +197,20 @@ export const aerobatic = (
   if (a.act === "rights")
     return t >= rights.lasts
       ? lies({ act: null, roll: 0, since: 0 })
-      : lies({ roll: a.side * Math.PI * (1 - smooth(t / rights.lasts)) });
+      : lies({ roll: a.side * Math.PI * (1 - MathUtils.smoothstep(t / rights.lasts, 0, 1)) });
   if (a.act === "roll")
     return t >= roll.lasts
       ? lies({ act: null, roll: 0, since: 0 })
       : lies(
-          { roll: a.side * ROUND * smooth(t / roll.lasts) },
+          { roll: a.side * ROUND * MathUtils.smoothstep(t / roll.lasts, 0, 1) },
           { slip: -a.side * roll.aside * Math.sin((Math.PI * t) / roll.lasts) },
         );
   if (a.act === "brake") {
     const stands = b.in + b.holds,
       from = a.wants ?? b.from,
-      nose = b.nose * (t < stands ? smooth(t / b.up) : 1 - smooth((t - stands) / b.drops)),
+      nose =
+        b.nose *
+        (t < stands ? MathUtils.smoothstep(t / b.up, 0, 1) : 1 - MathUtils.smoothstep((t - stands) / b.drops, 0, 1)),
       slows = t < stands;
     if (t >= stands + b.drops) return lies({ act: null, nose: 0, since: 0 });
     return lies(
@@ -221,7 +219,7 @@ export const aerobatic = (
         ? {
             burns: false,
             v: Math.max(b.to, was.v - ((from - b.to) / b.in) * dt),
-            lift: Math.max(0, base.run.lift - b.sinks * smooth(t / b.up) * dt),
+            lift: Math.max(0, base.run.lift - b.sinks * MathUtils.smoothstep(t / b.up, 0, 1) * dt),
           }
         : {},
     );

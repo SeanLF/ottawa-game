@@ -1,16 +1,6 @@
+import { MathUtils } from "three";
 import type { Body, Pose } from "../../people/pose.ts";
-import {
-  type Arm,
-  ease,
-  facing,
-  flat,
-  type Foot,
-  mix,
-  type Stance,
-  stances,
-  STILL,
-  wrap,
-} from "../../people/stance.ts";
+import { type Arm, ease, facing, flat, type Foot, type Stance, stances, STILL, wrap } from "../../people/stance.ts";
 
 export const ACTS = {
   lurch: { frames: 28, fps: 20, speed: 0.9, once: false },
@@ -110,7 +100,7 @@ export const undead = (body: Body) => {
         at: [
           x * (1 + (drags ? 0.35 : 0.1) * up),
           (drags ? 0.02 : 0.075) * up,
-          mix(from - along, from, ease(0, 0.95, w)),
+          MathUtils.lerp(from - along, from, ease(0, 0.95, w)),
         ],
         tip: (drags ? 14 : 30) * Math.sin(Math.PI * Math.min(1, w * 1.25)),
         out,

@@ -202,7 +202,7 @@ const Own = ({
     />
   </li>
 );
-const patch = (kind: "tops" | "trousers", body: Body, id: string): CSSProperties => {
+const swatch = (kind: "tops" | "trousers", body: Body, id: string): CSSProperties => {
   const all = choices[kind][body],
     tall = (WIDE * 223) / 192;
   return {
@@ -379,7 +379,7 @@ const Clothes = ({ r }: { r: Recipe }) => {
                 <Own
                   says={says.colours.own}
                   on={r.topColour === "own"}
-                  look={patch("tops", r.body, r.top)}
+                  look={swatch("tops", r.body, r.top)}
                   pick={() => change({ topColour: "own" })}
                 />
               }
@@ -406,7 +406,7 @@ const Clothes = ({ r }: { r: Recipe }) => {
                     <Own
                       says={says.colours.own}
                       on={r.trousersColour === "own"}
-                      look={patch("trousers", r.body, low)}
+                      look={swatch("trousers", r.body, low)}
                       pick={() => change({ trousersColour: "own" })}
                     />
                   }

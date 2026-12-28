@@ -505,20 +505,6 @@
   {
     "type": "dependency",
     "from": "src/core/core.ts",
-    "to": "src/look/colours.ts",
-    "unresolvedTo": "../look/colours",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
     "to": "src/neon/shader.ts",
     "unresolvedTo": "../neon/shader",
     "dependencyTypes": [
@@ -1504,20 +1490,6 @@
     "from": "src/core/core.ts",
     "to": "src/draw/wave.glsl.ts",
     "unresolvedTo": "../draw/wave.glsl.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "core-is-innermost"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/look/colours.ts",
-    "unresolvedTo": "../look/colours",
     "dependencyTypes": [
       "local",
       "import"

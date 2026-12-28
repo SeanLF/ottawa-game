@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
-import { type Act as Clip, dark, dress, figure } from "../player/figure";
+import { type Act as Clip, dark, figure } from "../player/figure";
 import type { Wheels } from "../player/move.ts";
 import { sledDogs } from "./dogs";
 import { dust } from "./dust";
@@ -198,9 +198,8 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     ]),
     all = new THREE.Group(),
     body = new THREE.Group(),
-    more = { uFloor: floor },
-    lit = dress(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), false, more, false),
-    cast = dress(dark(), true, more, false);
+    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
+    cast = dark(floor);
   const pair = (g: THREE.BufferGeometry): THREE.Group => {
     const both = new THREE.Group();
     for (const m of [lit, cast]) {

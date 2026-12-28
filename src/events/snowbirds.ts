@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import { CubicInterpolant, Vector3 } from "three";
 import show from "./snowbirds.json" with { type: "json" };
 
@@ -20,10 +21,6 @@ const G = 9.81,
   rolls = show.rolls as [number, number, number, number][];
 const cosine = Math.cos((WEST * Math.PI) / 180),
   sine = Math.sin((WEST * Math.PI) / 180);
-const soft = (k: number): number => {
-  const s = Math.min(1, Math.max(0, k));
-  return s * s * (3 - 2 * s);
-};
 const way = (points: number[][]): ((t: number, into: Vector3) => Vector3) => {
   const line = new CubicInterpolant(
     Float64Array.from(points, ([t]) => t),
@@ -63,7 +60,7 @@ const slot = (plane: number, t: number): number[] => {
     now = slots[forms[k][0]][plane],
     before = slots[forms[Math.max(0, k - 1)][0]][plane],
     u = Math.min(1, Math.max(0, (t - forms[k][1]) / show.swaps)),
-    s = soft(u);
+    s = MathUtils.smoothstep(u, 0, 1);
   return now.map(
     (v, n) => before[n] + (v - before[n]) * s + (n === 2 && k ? Math.sin(Math.PI * u) * show.apart[plane] : 0),
   );
@@ -88,7 +85,7 @@ const formed = (plane: number, t: number): { at: Vector3; up: Vector3 } => {
   return {
     at,
     up: up.applyAxisAngle(
-      ahead.applyAxisAngle(last.up, -turn * soft(u)),
+      ahead.applyAxisAngle(last.up, -turn * MathUtils.smoothstep(u, 0, 1)),
       Math.sin(Math.PI * u) * Math.sign(turn) * show.burst.leans,
     ),
   };
@@ -98,7 +95,10 @@ const smoking = (plane: number, t: number): boolean =>
 const spot = (plane: number, t: number): { at: Vector3; up: Vector3 } => {
   const { at, up } = formed(plane, t),
     solo = solos.get(plane),
-    own = solo ? soft((t - solo.own[0]) / show.leaves) * soft((solo.own[1] - t) / show.joins) : 0;
+    own = solo
+      ? MathUtils.smoothstep((t - solo.own[0]) / show.leaves, 0, 1) *
+        MathUtils.smoothstep((solo.own[1] - t) / show.joins, 0, 1)
+      : 0;
   return solo && own
     ? { at: at.lerp(solo.path(t, new Vector3()), own), up: up.lerp(frame(solo.path, t).up, own) }
     : { at, up };
@@ -111,7 +111,7 @@ export const placeOf = (plane: number, t: number): Placed => {
   up.addScaledVector(ahead, -up.dot(ahead)).normalize();
   for (const [who, from, lasts, turns] of rolls)
     if (who === plane && t > from && t < from + lasts)
-      up.applyAxisAngle(ahead, soft((t - from) / lasts) * turns * Math.PI * 2);
+      up.applyAxisAngle(ahead, MathUtils.smoothstep((t - from) / lasts, 0, 1) * turns * Math.PI * 2);
   return { at, ahead, up, smoke: smoking(plane, t) };
 };
 export const whereIs = (plane: number, t: number): Vector3 => spot(plane, t).at;

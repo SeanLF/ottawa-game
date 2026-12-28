@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { MathUtils } from "three";
 import { Vector2, Vector3 } from "three";
 import { band, caster, closest, evened } from "../people/tailor.ts";
 import frame from "./frame.json" with { type: "json" };
@@ -7,7 +8,6 @@ const TURN = Math.PI * 2,
   AROUND = 56,
   ROUND = 20,
   v3 = (x, y, z) => new Vector3(x, y, z),
-  lerp = (a, b, t) => a + (b - a) * t,
   held = (v, a, b) => Math.min(b, Math.max(a, v)),
   smooth = (a, b, v) => {
     const t = held((v - a) / (b - a), 0, 1);
@@ -38,7 +38,9 @@ export const clipped = (m, field) => {
       k = out.v.length;
       for (const q of KEYS)
         out[q].push(
-          q === "j" || q === "w" ? out[q][s < 0.5 ? a : b] : out[q][a].map((x, d) => lerp(x, out[q][b][d], s)),
+          q === "j" || q === "w"
+            ? out[q][s < 0.5 ? a : b]
+            : out[q][a].map((x, d) => MathUtils.lerp(x, out[q][b][d], s)),
         );
       f.push(0);
       made.set(key, k);
@@ -75,7 +77,7 @@ const axis = (hers) => {
     while (k < spine.length - 2 && spine[k + 1].y < y) k += 1;
     const a = spine[k],
       b = spine[k + 1];
-    return lerp(a.z, b.z, held((y - a.y) / (b.y - a.y), 0, 1));
+    return MathUtils.lerp(a.z, b.z, held((y - a.y) / (b.y - a.y), 0, 1));
   };
 };
 const fitted = (rows, uv) => {
@@ -115,7 +117,7 @@ const skinned = (field, [low, high], cell) => {
           if (c[p] > 0 !== c[q] > 0) {
             const s = c[p] / (c[p] - c[q]);
             [0, 1, 2].forEach((d) => {
-              sum[d] += lerp((p >> d) & 1, (q >> d) & 1, s);
+              sum[d] += MathUtils.lerp((p >> d) & 1, (q >> d) & 1, s);
             });
             count += 1;
           }
@@ -216,7 +218,7 @@ const table = (rows, from, step) => (y, a) => {
     k = Math.floor(s),
     f = s - k,
     on = (r) => rows[r][k % n] * (1 - f) + rows[r][(k + 1) % n] * f;
-  return lerp(on(i), on(i + 1), t - i);
+  return MathUtils.lerp(on(i), on(i + 1), t - i);
 };
 export const shirt = ({
   hers,
@@ -250,7 +252,7 @@ export const shirt = ({
           const a = (k / AROUND) * TURN,
             own = trunk(from, way(a), 40),
             theirs = near > 0 ? meets(from, way(a), 40) : null,
-            r = own === null ? theirs : lerp(own + ease(y), theirs ?? own + ease(y), near);
+            r = own === null ? theirs : MathUtils.lerp(own + ease(y), theirs ?? own + ease(y), near);
           return r === null ? null : new Vector2(Math.cos(a) * r, Math.sin(a) * r);
         }).filter(Boolean),
         AROUND,
@@ -279,7 +281,7 @@ export const shirt = ({
             w = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(y, Math.sin(a)),
             s = skin(o, w, 11),
             theirs = near > 0 ? cloth(o, w, 12) : null,
-            r = s === null ? theirs : lerp(s + cuff, theirs ?? s + cuff, near);
+            r = s === null ? theirs : MathUtils.lerp(s + cuff, theirs ?? s + cuff, near);
           return r === null ? null : new Vector2(Math.cos(a) * r, Math.sin(a) * r);
         }).filter(Boolean),
         ROUND,
@@ -302,7 +304,7 @@ export const shirt = ({
     },
     blend = (a, b, k) => {
       const h = held(0.5 + (0.5 * (a - b)) / k, 0, 1);
-      return lerp(b, a, h) + k * h * (1 - h);
+      return MathUtils.lerp(b, a, h) + k * h * (1 - h);
     };
   const field = (x, y, z) => {
     const p = v3(x, y, z),
@@ -320,7 +322,7 @@ export const shirt = ({
     );
   const edge = (a) => {
     const c = Math.cos(a);
-    return c > 0 ? lerp(neck[1], neck[0], c ** neck[3]) : lerp(neck[1], neck[2], (-c) ** 1.5);
+    return c > 0 ? MathUtils.lerp(neck[1], neck[0], c ** neck[3]) : MathUtils.lerp(neck[1], neck[2], (-c) ** 1.5);
   };
   const partOf = (p) => {
       if (Math.abs(p.x) > shoulder.x * 0.9 && limb(p) > body(p)) return p.x < 0 ? "right" : "left";
