@@ -26,7 +26,10 @@
     "width": 6.4,
     "height": 1.3,
     "lean": 0.28,
-    "pixels": [1024, 208],
+    "pixels": [
+      1024,
+      208
+    ],
     "padding": 40,
     "font": "700 112px system-ui",
     "ink": "#f7f4e9",
@@ -36,43 +39,159 @@
     "width": 1.8,
     "height": 0.36,
     "lean": 0.42,
-    "pixels": [512, 104],
+    "pixels": [
+      512,
+      104
+    ],
     "padding": 24,
     "font": "600 42px system-ui",
     "ink": "#f7f4e9",
     "paper": "#262d27"
   },
-  "printed": ["art", "site"],
+  "printed": [
+    "art",
+    "site"
+  ],
   "groups": [
-    { "name": "Street furniture", "source": "furniture", "kinds": ["hydrant", "post", "news", "meter", "bench", "bench_low", "picnic", "bin", "ring", "comb", "bollard", "water", "charger", "repair", "sorting", "seat_back", "muskoka", "table_long", "picnic_way", "hammock", "tap", "rack_way", "grit_box", "phone", "wood_pole", "block", "boulder_way", "posts_way"] },
-    { "name": "Shrubs and planters", "source": "shrub", "kinds": ["planter", "planter_way", "planter_fir"], "shrubs": true },
-    { "name": "Art", "source": "furniture", "kinds": ["art", "statue", "bust", "plaque", "fountain", "fountain_dry"] },
-    { "name": "Signs and stops", "source": "furniture", "kinds": ["shelter", "stop", "board", "flag", "pole", "blade_high", "blade_low", "pointer", "stop_sign", "yield_sign", "lift_gate", "speed_board", "ad_column", "street_clock", "call_post"] },
-    { "name": "Lamps", "source": "furniture", "kinds": ["lamp_five", "lamp_wood", "lamp_cobra", "lamp_town", "lamp_low", "light_mast"] },
-    { "name": "Stalls and patios", "source": "furniture", "shapes": ["hut_red", "hut_blue"], "kinds": ["books", "stand", "patio_shade", "patio", "table_shade", "cups", "books_way", "container"] },
-    { "name": "Playground and games", "source": "furniture", "kinds": ["hoop", "swing", "slide", "climber", "springer", "sandbox", "pingpong", "chess", "chess_way", "play_way", "climb_way"] },
-    { "name": "Rideau Centre", "source": "inside", "kinds": [] },
-    { "name": "Trees", "source": "tree", "kinds": [] },
-    { "name": "Vehicles", "source": "vehicle", "kinds": [] },
-    { "name": "Sites and other furniture", "source": "furniture", "shapes": ["stone_front", "gas_deck", "gas_pumps", "gas_panels", "gas_sign", "gas_front"], "kinds": [] },
-    { "name": "Parts", "source": "furniture", "kinds": ["street_post"] }
+    {
+      "name": "Seating",
+      "source": "furniture",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Tables and counters",
+      "source": "inside",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Shelves and display",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Lighting",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Signs and boards",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Plants and pots",
+      "source": "shrub",
+      "kinds": [],
+      "shrubs": true,
+      "shapes": []
+    },
+    {
+      "name": "Doors and screens",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Columns and stonework",
+      "source": "tree",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Clothing",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Kitchen and food",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Machines and screens",
+      "source": "vehicle",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Shop stalls",
+      "kinds": [],
+      "shapes": [
+        "hut_red",
+        "hut_blue"
+      ]
+    },
+    {
+      "name": "Museum and memorial",
+      "kinds": [],
+      "shapes": []
+    }
   ],
   "shrubs": {
-    "shrub": [1.2, 1.4],
-    "lilac": [1.8, 1.5],
-    "dogwood": [1.2, 1.5],
-    "column": [1.8, 0.7],
-    "mound": [0.7, 1.4],
-    "cedar": [1.6, 1.1],
-    "box": [0.8, 1.2],
-    "plume": [0.9, 0.8],
-    "reed": [1.3, 0.8],
-    "bloom": [0.8, 1.1],
-    "cover": [0.25, 1.4],
-    "climber": [2.1, 1.5],
-    "sapling": [2.3, 1.4],
-    "willow": [1.7, 1.5],
-    "planter": [0.8, 1.2],
-    "spruce": [1.8, 1.2]
+    "shrub": [
+      1.2,
+      1.4
+    ],
+    "lilac": [
+      1.8,
+      1.5
+    ],
+    "dogwood": [
+      1.2,
+      1.5
+    ],
+    "column": [
+      1.8,
+      0.7
+    ],
+    "mound": [
+      0.7,
+      1.4
+    ],
+    "cedar": [
+      1.6,
+      1.1
+    ],
+    "box": [
+      0.8,
+      1.2
+    ],
+    "plume": [
+      0.9,
+      0.8
+    ],
+    "reed": [
+      1.3,
+      0.8
+    ],
+    "bloom": [
+      0.8,
+      1.1
+    ],
+    "cover": [
+      0.25,
+      1.4
+    ],
+    "climber": [
+      2.1,
+      1.5
+    ],
+    "sapling": [
+      2.3,
+      1.4
+    ],
+    "willow": [
+      1.7,
+      1.5
+    ],
+    "planter": [
+      0.8,
+      1.2
+    ],
+    "spruce": [
+      1.8,
+      1.2
+    ]
   }
 }

@@ -13,6 +13,7 @@ interface Piece {
 }
 interface LegendRow {
   id: string;
+  sort: string;
   with?: [id: string, left: number, ahead: number, turn: number][];
   up?: number;
 }
@@ -26,8 +27,7 @@ export type InsidePlan =
       base: Exclude<InsidePlan, { kind: "set" }>;
       parts: { plan: Exclude<InsidePlan, { kind: "set" }>; left: number; ahead: number; turn: number; up: number }[];
     };
-const GROUP = "Rideau Centre",
-  STUFFS: readonly Stuff[] = [
+const STUFFS: readonly Stuff[] = [
     "stone",
     "vault",
     "trim",
@@ -43,8 +43,8 @@ const GROUP = "Rideau Centre",
     "glass",
     "frost",
   ],
-  FIT = fittings as Record<string, { size: number[] }>,
-  GOODS = stalls.goods as Record<string, { thing?: string; piece?: string; size: number[] }>,
+  FIT = fittings as Record<string, { size: number[]; sort: string }>,
+  GOODS = stalls.goods as Record<string, { thing?: string; piece?: string; size: number[]; sort: string }>,
   LEGEND = departments.legend as unknown as Record<string, LegendRow>,
   MADE = "made:",
   KIT = new Map(places.kit.map((entry) => [entry.id, entry as Piece])),
@@ -53,20 +53,20 @@ const GROUP = "Rideau Centre",
     radius: Math.max(0.25, Math.max(...size.slice(0, 2)) / 2),
     height: high,
   }),
-  row = (id: string, name: string, size: Size, high: number) => ({
+  row = (id: string, name: string, size: Size, high: number, group: string) => ({
     id,
     name: name.replaceAll("_", " "),
     kind: name,
-    group: GROUP,
+    group,
     source: "inside" as const,
     ...spacing(size, high),
   }),
   fittingsOf = Object.entries(FIT)
     .filter(([kind]) => kind !== "space")
-    .map(([kind, { size }]) => row(`inside:fitting:${kind}`, kind, size, 1.4)),
-  stallsOf = Object.entries(GOODS).map(([kind, { size }]) => row(`inside:stall:${kind}`, kind, size, 3)),
-  kitOf = places.kit.map(({ id, size }) => row(`inside:kit:${id}`, id, size, Math.max(1, size[1]))),
-  legendOf = Object.values(LEGEND).map(({ id }) => row(`inside:legend:${id}`, id, [1.2, 1.2], 1.5)),
+    .map(([kind, { size, sort }]) => row(`inside:fitting:${kind}`, kind, size, 1.4, sort)),
+  stallsOf = Object.entries(GOODS).map(([kind, { size, sort }]) => row(`inside:stall:${kind}`, kind, size, 3, sort)),
+  kitOf = places.kit.map(({ id, size, sort }) => row(`inside:kit:${id}`, id, size, Math.max(1, size[1]), sort)),
+  legendOf = Object.values(LEGEND).map(({ id, sort }) => row(`inside:legend:${id}`, id, [1.2, 1.2], 1.5, sort)),
   seen = new Set<string>(),
   unique = [...fittingsOf, ...stallsOf, ...kitOf, ...legendOf].filter((item) => {
     if (seen.has(item.id)) return false;

@@ -1,4 +1,7 @@
 import { z } from "zod";
+import sorts from "../contracts/sorts.json" with { type: "json" };
+
+export const sortName = z.enum(sorts as [string, ...string[]]);
 
 const number = z.number(),
   positive = number.positive(),
@@ -17,6 +20,7 @@ export const piece = z.tuple([
 ]);
 export const itemKind = z.strictObject({
   name: text,
+  sort: sortName.optional(),
   city: z.literal([0, 1, 2]),
   looks: z.array(z.strictObject({ share: positive.optional(), parts: z.array(piece) })).min(1),
   size: z.tuple([positive, positive]).optional(),

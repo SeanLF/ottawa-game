@@ -1,6 +1,9 @@
 import data from "./items.json" with { type: "json" };
 
-const { groups, spacing } = data;
+const { groups, spacing } = data as unknown as {
+  groups: { name: string; kinds: string[]; shrubs?: boolean }[];
+  spacing: typeof data.spacing;
+};
 
 export interface Exhibit {
   id: string;
