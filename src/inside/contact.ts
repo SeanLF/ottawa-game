@@ -1,4 +1,5 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import { attribute, float, length, positionGeometry, smoothstep, varying, vec2, vec3 } from "three/tsl";
 import type { Put } from "./furnish";
 
 const MORE = 0.32;
@@ -9,16 +10,22 @@ export const contact = (puts: readonly Put[]) => {
     turn = new THREE.Quaternion(),
     up = new THREE.Vector3(0, 1, 0),
     spot = new THREE.Vector3(),
-    wide = new THREE.Vector3();
-  const m = new THREE.ShaderMaterial({
+    wide = new THREE.Vector3(),
+    sizes = attribute<"vec2">("size", "vec2"),
+    across = varying(positionGeometry.xz.mul(sizes)),
+    extent = varying(sizes),
+    d = across.abs().sub(extent.mul(0.5)).add(0.51),
+    far = length(d.max(vec2(0))).add(d.x.max(d.y).min(0)),
+    m = new THREE.MeshBasicNodeMaterial();
+  Object.assign(m, {
     transparent: true,
     depthWrite: false,
+    fog: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
-    vertexShader:
-      "attribute vec2 size; varying vec2 vAt; varying vec2 vSize; void main() { vSize = size; vAt = position.xz * size; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec2 vAt; varying vec2 vSize; void main() { vec2 d = abs(vAt) - vSize * 0.5 + ${(MORE * 1.6).toFixed(2)}; float far = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); gl_FragColor = vec4(0.05, 0.035, 0.025, 0.5 * (1.0 - smoothstep(-0.12, ${(MORE * 1.6).toFixed(2)}, far))); }`,
+    colorNode: vec3(0.05, 0.035, 0.025),
+    opacityNode: float(0.5).mul(smoothstep(-0.12, 0.51, far).oneMinus()),
   });
   const mesh = new THREE.InstancedMesh(plane, m, puts.length);
   puts.forEach((p, k) => {
