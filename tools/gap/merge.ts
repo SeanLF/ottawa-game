@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import { type Accessor, NodeIO, type Primitive } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { meshopt } from "@gltf-transform/functions";
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
+import { named } from "../../src/design/panes.ts";
+import parts from "../../src/design/parts.json" with { type: "json" };
+import told from "./gap.json" with { type: "json" };
+import { placed, type Triple } from "./placed.ts";
+
+interface Piece {
+  position: number[];
+  normal: number[];
+  color: number[];
+  index: number[];
+}
+const LEVELS = [
+  { level: "close", error: 0, dropped: "" },
+  { level: "near", error: 0.02, dropped: "" },
+  { level: "2-mid", error: 0.12, dropped: "" },
+  { level: "far", error: 0.3, dropped: "iron" },
+];
+const [drawn, folder] = process.argv.slice(2),
+  piece: Record<string, Piece> = JSON.parse(readFileSync(drawn, "utf8"));
+await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
+
+const fewer = ({ position, index }: Piece, error: number): Uint32Array => {
+  const whole = Uint32Array.from(index);
+  if (!error) return whole;
+  return MeshoptSimplifier.simplify(whole, Float32Array.from(position), 3, 0, error, [
+    "ErrorAbsolute",
+    "Permissive",
+    "Prune",
+  ])[0];
+};
+
+const longer = (old: Accessor, values: number[][]): Accessor => {
+  const array = old.getArray();
+  if (!array) throw new Error("empty accessor");
+  const size = old.getElementSize(),
+    both = new (array.constructor as Float32ArrayConstructor)(array.length + values.length * size);
+  both.set(array);
+  const made = old.clone().setArray(both) as Accessor;
+  values.forEach((value, k) => {
+    made.setElement(array.length / size + k, value);
+  });
+  return made;
+};
+
+const append = (into: Primitive, more: Piece, index: Uint32Array, move: number[], scale: number[]) => {
+  const kept = [...new Set(index)],
+    fresh = new Map(kept.map((v, k) => [v, k])),
+    at = (list: number[], v: number): Triple => [list[v * 3], list[v * 3 + 1], list[v * 3 + 2]],
+    position = into.getAttribute("POSITION"),
+    indices = into.getIndices();
+  if (!position || !indices) throw new Error("bare primitive");
+  const first = position.getCount();
+  for (const semantic of into.listSemantics()) {
+    const old = into.getAttribute(semantic) as Accessor,
+      values = kept.map((v) => {
+        if (semantic === "POSITION")
+          return placed(at(more.position, v), told.turn).map((x, c) => (x - move[c]) / scale[c]);
+        if (semantic === "NORMAL") return placed(at(more.normal, v), told.turn);
+        if (semantic === "COLOR_0") return [...at(more.color, v), 1].slice(0, old.getElementSize());
+        throw new Error(`unknown attribute ${semantic}`);
+      });
+    into.setAttribute(semantic, longer(old, values));
+  }
+  const all = new Uint32Array(indices.getCount() + index.length);
+  all.set(indices.getArray() as Uint16Array);
+  index.forEach((v, k) => {
+    all[indices.getCount() + k] = first + (fresh.get(v) as number);
+  });
+  into.setIndices(indices.clone().setArray(all));
+};
+
+for (const { level, error, dropped } of LEVELS) {
+  const doc = await io.read(`${folder}/${told.from}-${level}.glb`),
+    node = doc
+      .getRoot()
+      .listNodes()
+      .find((n) => n.getMesh()),
+    list = node?.getMesh()?.listPrimitives();
+  if (!node || !list) throw new Error("no mesh");
+  const names = named(
+    list.map((p) => ({
+      name: p.getMaterial()?.getName() ?? "",
+      white: p.getMaterial()?.getBaseColorFactor().slice(0, 3).join() === "1,1,1",
+    })),
+    (parts as Record<string, string[]>)[told.from],
+  );
+  let added = 0;
+  for (const [slot, more] of Object.entries(piece)) {
+    if (slot === dropped) continue;
+    const into = list[names.indexOf(slot)];
+    if (!into) throw new Error(`no primitive for ${slot}`);
+    const index = fewer(more, error);
+    added += index.length / 3;
+    append(into, more, index, node.getWorldTranslation(), node.getWorldScale());
+  }
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+  const to = `${folder}/${told.to}-${level}.glb`;
+  await io.write(to, doc);
+  console.log(level, "added", added, "->", to);
+}

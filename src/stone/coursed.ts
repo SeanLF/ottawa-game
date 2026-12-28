@@ -8,5 +8,9 @@ export const coursed = (): THREE.MeshStandardMaterial =>
     roughness: 0.85,
     vertexColors: true,
   });
-export const fileOf = (file: string, level: string): string =>
-  `${level === "far" ? file : ((told.models as Record<string, string>)[file] ?? file)}${level === "mid" ? "-2" : ""}-${level}`;
+export const fileOf = (file: string, level: string): string => {
+  const whole =
+    (told.redrawn as Record<string, string>)[file] ??
+    (level === "far" ? file : ((told.models as Record<string, string>)[file] ?? file));
+  return `${whole}${level === "mid" ? "-2" : ""}-${level}`;
+};
