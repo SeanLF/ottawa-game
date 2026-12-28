@@ -15,7 +15,7 @@ const SPREAD = 2.6,
   MOVED = 4,
   MOST = 600,
   STEP = 0.8;
-const material = () => {
+export const coverMaterial = () => {
   const board = art(document.createElement("canvas")),
     page = oneDrawing(new THREE.CanvasTexture(board));
   page.colorSpace = THREE.SRGBColorSpace;
@@ -40,7 +40,7 @@ export const covers = (
 ) => {
   const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     marks = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage),
-    mesh = new THREE.InstancedMesh(flat.setAttribute("mark", marks), material(), MOST);
+    mesh = new THREE.InstancedMesh(flat.setAttribute("mark", marks), coverMaterial(), MOST);
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;

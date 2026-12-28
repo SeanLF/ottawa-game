@@ -10,6 +10,7 @@ import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
+import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
 import { forPeople } from "./items-names";
 import { gallery } from "./items-draw";
@@ -32,30 +33,32 @@ const wordRows = (stock: Furniture) => {
 };
 
 const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] => {
-  return catalog(stock.list.kinds, words).map(({ index, kind, title, group }): Exhibit => {
-    const scale = Math.max(...(kind.size ?? [1])),
-      parts = kind.looks.flatMap((look) => look.parts);
-    let radius = label.width / 2,
-      height = 0;
-    for (const [shape, out = 0, side = 0, up = 0] of parts) {
-      const box = stock.bounds(shape);
-      if (!box) continue;
-      const across = Math.max(Math.abs(box.min.x), Math.abs(box.max.x)),
-        along = Math.max(Math.abs(box.min.z), Math.abs(box.max.z));
-      radius = Math.max(radius, scale * (Math.hypot(out, side) + Math.hypot(across, along)));
-      height = Math.max(height, scale * (up + box.max.y));
-    }
-    for (const [out, side, r] of kind.solid) radius = Math.max(radius, scale * (Math.hypot(out, side) + r));
-    return {
-      id: String(index),
-      name: title,
-      group,
-      kind: kind.name,
-      source: "furniture",
-      radius,
-      height,
-    };
-  });
+  return catalog(stock.list.kinds, words)
+    .filter(({ kind }) => !looseGas(kind))
+    .map(({ index, kind, title, group }): Exhibit => {
+      const scale = Math.max(...(kind.size ?? [1])),
+        parts = kind.looks.flatMap((look) => look.parts);
+      let radius = label.width / 2,
+        height = 0;
+      for (const [shape, out = 0, side = 0, up = 0] of parts) {
+        const box = stock.bounds(shape);
+        if (!box) continue;
+        const across = Math.max(Math.abs(box.min.x), Math.abs(box.max.x)),
+          along = Math.max(Math.abs(box.min.z), Math.abs(box.max.z));
+        radius = Math.max(radius, scale * (Math.hypot(out, side) + Math.hypot(across, along)));
+        height = Math.max(height, scale * (up + box.max.y));
+      }
+      for (const [out, side, r] of kind.solid) radius = Math.max(radius, scale * (Math.hypot(out, side) + r));
+      return {
+        id: String(index),
+        name: title,
+        group,
+        kind: kind.name,
+        source: "furniture",
+        radius,
+        height,
+      };
+    });
 };
 
 const ground = (scene: THREE.Scene, land: Terrain) => {
@@ -142,7 +145,8 @@ const panel = (
   const node = document.createElement("div");
   document.body.append(node);
   const root = createRoot(node),
-    draw = () => root.render(createElement(ItemsPanel, { rows, visit, notes, used }));
+    draw = (selected?: Place) =>
+      root.render(createElement(ItemsPanel, { rows, visit, notes, used, selectedId: selected?.id }));
   draw();
   return draw;
 };
@@ -191,8 +195,9 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           used = usedIn(stock.list.kinds, stock.list.rows);
         plot.extend(places);
         const plaques = markers(scene, rows);
-        let draw = () => {},
-          scan = () => {};
+        let draw = (_selected?: Place) => {},
+          scan = () => {},
+          picked = "";
         const show = gallery({ scene, rows, byName, notes, plaques, update: () => draw() });
         scan = show.scan;
         const visit = (place: Place) => {
@@ -208,6 +213,18 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         setInterval(() => {
           show.eye(me.x, me.y);
           scan();
+          const near = places.reduce<Place | undefined>((best, place) => {
+            const far = Math.hypot(place.x - me.x, place.y - me.y);
+            return far <= place.radius + spacing.viewGap + 2 &&
+              (!best || far < Math.hypot(best.x - me.x, best.y - me.y))
+              ? place
+              : best;
+          }, undefined);
+          if (near && near.id !== picked) {
+            picked = near.id;
+            show.choose(near);
+            draw(near);
+          }
         }, 16);
         await opened();
       })

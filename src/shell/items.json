@@ -146,12 +146,24 @@
       "shapes": []
     },
     {
-      "name": "Shaders",
+      "name": "Special shaders",
       "kinds": [],
       "shapes": []
     },
     {
       "name": "Textures",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Buildings",
+      "source": "building",
+      "kinds": [],
+      "shapes": []
+    },
+    {
+      "name": "Monuments and art",
+      "source": "art",
       "kinds": [],
       "shapes": []
     }

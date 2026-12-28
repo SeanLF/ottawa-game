@@ -1,0 +1,1698 @@
+[
+ {
+  "id": "building:byward-market-building-faced-2-near",
+  "name": "ByWard Market Building",
+  "kind": "glb",
+  "file": "byward-market-building-faced-2-near",
+  "r": 51.0,
+  "height": 8
+ },
+ {
+  "id": "building:centre-block-near",
+  "name": "Centre Block",
+  "kind": "glb",
+  "file": "centre-block-near",
+  "r": 83.5,
+  "height": 22
+ },
+ {
+  "id": "building:chateau-laurier-near",
+  "name": "Château Laurier",
+  "kind": "glb",
+  "file": "chateau-laurier-near",
+  "r": 68.0,
+  "height": 29
+ },
+ {
+  "id": "building:commissariat-bytown-museum-near",
+  "name": "Commissariat, Bytown Museum",
+  "kind": "glb",
+  "file": "commissariat-bytown-museum-near",
+  "r": 15.5,
+  "height": 9
+ },
+ {
+  "id": "building:connaught-building-near",
+  "name": "Connaught Building",
+  "kind": "glb",
+  "file": "connaught-building-near",
+  "r": 53.5,
+  "height": 28
+ },
+ {
+  "id": "building:east-block-coursed-1-near",
+  "name": "East Block",
+  "kind": "glb",
+  "file": "east-block-coursed-1-near",
+  "r": 58.0,
+  "height": 13
+ },
+ {
+  "id": "building:library-of-parliament-near",
+  "name": "Library of Parliament",
+  "kind": "glb",
+  "file": "library-of-parliament-near",
+  "r": 25.5,
+  "height": 58
+ },
+ {
+  "id": "building:national-war-memorial-near",
+  "name": "National War Memorial",
+  "kind": "glb",
+  "file": "national-war-memorial-near",
+  "r": 8.5,
+  "height": 21.3
+ },
+ {
+  "id": "building:notre-dame-cathedral-basilica-near",
+  "name": "Notre-Dame Cathedral Basilica",
+  "kind": "glb",
+  "file": "notre-dame-cathedral-basilica-near",
+  "r": 31.5,
+  "height": 17
+ },
+ {
+  "id": "building:peace-tower-latticed-1-near",
+  "name": "Peace Tower",
+  "kind": "glb",
+  "file": "peace-tower-latticed-1-near",
+  "r": 14.0,
+  "height": 92.2
+ },
+ {
+  "id": "building:peace-tower_terrace-near",
+  "name": "Peace Tower",
+  "kind": "glb",
+  "file": "peace-tower_terrace-near",
+  "r": 4.0,
+  "height": 92.2
+ },
+ {
+  "id": "building:union-station-near",
+  "name": "Union Station",
+  "kind": "glb",
+  "file": "union-station-near",
+  "r": 52.0,
+  "height": 19
+ },
+ {
+  "id": "building:west-block-walled-1-near",
+  "name": "West Block",
+  "kind": "glb",
+  "file": "west-block-walled-1-near",
+  "r": 67.0,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-welcome-near",
+  "name": "Visitor Welcome Centre, 2019",
+  "kind": "glb",
+  "file": "kit/parts37-welcome-near",
+  "r": 39,
+  "height": 19.5
+ },
+ {
+  "id": "building:kit/parts37-folly-near",
+  "name": "Strathcona's Folly",
+  "kind": "glb",
+  "file": "kit/parts37-folly-near",
+  "r": 10,
+  "height": 5.0
+ },
+ {
+  "id": "building:kit/parts37-maman-near",
+  "name": "Maman",
+  "kind": "glb",
+  "file": "kit/parts37-maman-near",
+  "r": 5,
+  "height": 9.3
+ },
+ {
+  "id": "building:kit/parts37-cauldron-near",
+  "name": "Maple leaf cauldron",
+  "kind": "glb",
+  "file": "kit/parts37-cauldron-near",
+  "r": 2.5,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-garage-near",
+  "name": "City Hall car park",
+  "kind": "glb",
+  "file": "kit/parts37-garage-near",
+  "r": 16,
+  "height": 8.0
+ },
+ {
+  "id": "building:kit/parts37-airport-near",
+  "name": "Ottawa airport terminal",
+  "kind": "glb",
+  "file": "kit/parts37-airport-near",
+  "r": 270,
+  "height": 135.0
+ },
+ {
+  "id": "building:kit/parts37-aberdeen-near",
+  "name": "Aberdeen Pavilion",
+  "kind": "glb",
+  "file": "kit/parts37-aberdeen-near",
+  "r": 52,
+  "height": 30
+ },
+ {
+  "id": "building:kit/parts37-nature-near",
+  "name": "Canadian Museum of Nature",
+  "kind": "glb",
+  "file": "kit/parts37-nature-near",
+  "r": 68,
+  "height": 34.0
+ },
+ {
+  "id": "building:kit/parts37-nature-lantern-near",
+  "name": "Nature Lantern",
+  "kind": "glb",
+  "file": "kit/parts37-nature-lantern-near",
+  "r": 12,
+  "height": 6.0
+ },
+ {
+  "id": "building:kit/parts37-railway-near",
+  "name": "Ottawa station",
+  "kind": "glb",
+  "file": "kit/parts37-railway-near",
+  "r": 80,
+  "height": 40.0
+ },
+ {
+  "id": "building:kit/parts37-adisoke-near",
+  "name": "Ādisōke",
+  "kind": "glb",
+  "file": "kit/parts37-adisoke-near",
+  "r": 64,
+  "height": 24
+ },
+ {
+  "id": "building:kit/parts37-cliff-near",
+  "name": "Cliff Energy Centre",
+  "kind": "glb",
+  "file": "kit/parts37-cliff-near",
+  "r": 78,
+  "height": 39.0
+ },
+ {
+  "id": "building:kit/parts37-supreme-court-steps-near",
+  "name": "Steps of the Supreme Court",
+  "kind": "glb",
+  "file": "kit/parts37-supreme-court-steps-near",
+  "r": 18,
+  "height": 9.0
+ },
+ {
+  "id": "building:kit/parts37-national-arts-centre-near",
+  "name": "National Arts Centre",
+  "kind": "glb",
+  "file": "kit/parts37-national-arts-centre-near",
+  "r": 100,
+  "height": 12
+ },
+ {
+  "id": "building:kit/parts37-tabaret-near",
+  "name": "Tabaret Hall",
+  "kind": "glb",
+  "file": "kit/parts37-tabaret-near",
+  "r": 58,
+  "height": 17
+ },
+ {
+  "id": "building:kit/parts37-stewart-near",
+  "name": "1 Stewart Street, University of Ottawa",
+  "kind": "glb",
+  "file": "kit/parts37-stewart-near",
+  "r": 24,
+  "height": 12.0
+ },
+ {
+  "id": "building:kit/parts37-registry-near",
+  "name": "City Registry Office",
+  "kind": "glb",
+  "file": "kit/parts37-registry-near",
+  "r": 10,
+  "height": 5.0
+ },
+ {
+  "id": "building:kit/parts37-rideau-near",
+  "name": "Rideau Registry",
+  "kind": "glb",
+  "file": "kit/parts37-rideau-near",
+  "r": 46,
+  "height": 23.0
+ },
+ {
+  "id": "building:kit/parts37-court-near",
+  "name": "Arts Court",
+  "kind": "glb",
+  "file": "kit/parts37-court-near",
+  "r": 44,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-gaol-near",
+  "name": "Carleton County Gaol",
+  "kind": "glb",
+  "file": "kit/parts37-gaol-near",
+  "r": 42,
+  "height": 16
+ },
+ {
+  "id": "building:kit/parts37-thunderhead-near",
+  "name": "Thunderhead",
+  "kind": "glb",
+  "file": "kit/parts37-thunderhead-near",
+  "r": 7.4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-museum-near",
+  "name": "Bank of Canada Museum",
+  "kind": "glb",
+  "file": "kit/parts37-museum-near",
+  "r": 34,
+  "height": 17.0
+ },
+ {
+  "id": "building:kit/parts37-watchmen-near",
+  "name": "The Three Watchmen",
+  "kind": "glb",
+  "file": "kit/parts37-watchmen-near",
+  "r": 1.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-veterans-near",
+  "name": "National Aboriginal Veterans Monument",
+  "kind": "glb",
+  "file": "kit/parts37-veterans-near",
+  "r": 1.7,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-peacekeeping-near",
+  "name": "Reconciliation, the Peacekeeping Monument",
+  "kind": "glb",
+  "file": "kit/parts37-peacekeeping-near",
+  "r": 26,
+  "height": 13.0
+ },
+ {
+  "id": "building:kit/parts37-refuge-near",
+  "name": "Memorial to the Victims of Communism",
+  "kind": "glb",
+  "file": "kit/parts37-refuge-near",
+  "r": 14,
+  "height": 7.0
+ },
+ {
+  "id": "building:kit/parts37-navy-near",
+  "name": "Royal Canadian Navy Monument",
+  "kind": "glb",
+  "file": "kit/parts37-navy-near",
+  "r": 8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-holocaust-near",
+  "name": "National Holocaust Monument",
+  "kind": "glb",
+  "file": "kit/parts37-holocaust-near",
+  "r": 48,
+  "height": 24.0
+ },
+ {
+  "id": "building:kit/parts37-kiweki-near",
+  "name": "Kìwekì Point",
+  "kind": "glb",
+  "file": "kit/parts37-kiweki-near",
+  "r": 18,
+  "height": 9.0
+ },
+ {
+  "id": "building:kit/parts37-pidaban-near",
+  "name": "Pìdàban Footbridge",
+  "kind": "glb",
+  "file": "kit/parts37-pidaban-near",
+  "r": 25,
+  "height": 12.5
+ },
+ {
+  "id": "building:kit/parts37-moose-near",
+  "name": "Moose",
+  "kind": "glb",
+  "file": "kit/parts37-moose-near",
+  "r": 0.9,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-bear-near",
+  "name": "Bear",
+  "kind": "glb",
+  "file": "kit/parts37-bear-near",
+  "r": 0.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-thunderbird-near",
+  "name": "Thunder Bird",
+  "kind": "glb",
+  "file": "kit/parts37-thunderbird-near",
+  "r": 1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-jay-near",
+  "name": "Grey Jay, Wisakedjak",
+  "kind": "glb",
+  "file": "kit/parts37-jay-near",
+  "r": 1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-otter-near",
+  "name": "Otter",
+  "kind": "glb",
+  "file": "kit/parts37-otter-near",
+  "r": 1.1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-walleye-near",
+  "name": "Walleye",
+  "kind": "glb",
+  "file": "kit/parts37-walleye-near",
+  "r": 1.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-beaver-near",
+  "name": "Beaver",
+  "kind": "glb",
+  "file": "kit/parts37-beaver-near",
+  "r": 1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-champlain-near",
+  "name": "Samuel de Champlain",
+  "kind": "glb",
+  "file": "kit/parts37-champlain-near",
+  "r": 0.95,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-innini-near",
+  "name": "Kichi Zìbì Innini",
+  "kind": "glb",
+  "file": "kit/parts37-innini-near",
+  "r": 1.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-line-near",
+  "name": "One Hundred Foot Line",
+  "kind": "glb",
+  "file": "kit/parts37-line-near",
+  "r": 0.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-nest-near",
+  "name": "Black Nest",
+  "kind": "glb",
+  "file": "kit/parts37-nest-near",
+  "r": 1.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-planet-near",
+  "name": "Water Planet",
+  "kind": "glb",
+  "file": "kit/parts37-planet-near",
+  "r": 1.4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-reclaim-near",
+  "name": "Nature Will Reclaim You",
+  "kind": "glb",
+  "file": "kit/parts37-reclaim-near",
+  "r": 2.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-majestic-near",
+  "name": "Majestic",
+  "kind": "glb",
+  "file": "kit/parts37-majestic-near",
+  "r": 4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-gallery-wing-near",
+  "name": "National Gallery of Canada, curatorial wing",
+  "kind": "glb",
+  "file": "kit/parts37-gallery-wing-near",
+  "r": 50,
+  "height": 25.0
+ },
+ {
+  "id": "building:kit/parts37-hull-mill-near",
+  "name": "Kruger Products, once the paper mill of E. B. Eddy",
+  "kind": "glb",
+  "file": "kit/parts37-hull-mill-near",
+  "r": 100,
+  "height": 50.0
+ },
+ {
+  "id": "building:kit/parts37-hull-sulphite-near",
+  "name": "E. B. Eddy works, sulphite department",
+  "kind": "glb",
+  "file": "kit/parts37-hull-sulphite-near",
+  "r": 26,
+  "height": 13.0
+ },
+ {
+  "id": "building:kit/parts37-victoria-tower-near",
+  "name": "Victoria Tower",
+  "kind": "glb",
+  "file": "kit/parts37-victoria-tower-near",
+  "r": 8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-centre-1866-near",
+  "name": "Centre Block of 1866",
+  "kind": "glb",
+  "file": "kit/parts37-centre-1866-near",
+  "r": 76,
+  "height": 38.0
+ },
+ {
+  "id": "building:kit/parts37-sappers-bridge-near",
+  "name": "Sappers' Bridge",
+  "kind": "glb",
+  "file": "kit/parts37-sappers-bridge-near",
+  "r": 32,
+  "height": 16.0
+ },
+ {
+  "id": "building:kit/parts37-dufferin-bridge-near",
+  "name": "Dufferin Bridge",
+  "kind": "glb",
+  "file": "kit/parts37-dufferin-bridge-near",
+  "r": 38,
+  "height": 19.0
+ },
+ {
+  "id": "building:kit/parts37-post-office-near",
+  "name": "Post Office of 1876",
+  "kind": "glb",
+  "file": "kit/parts37-post-office-near",
+  "r": 24,
+  "height": 12.0
+ },
+ {
+  "id": "building:kit/parts37-college-near",
+  "name": "College of Ottawa",
+  "kind": "glb",
+  "file": "kit/parts37-college-near",
+  "r": 62,
+  "height": 31.0
+ },
+ {
+  "id": "building:kit/parts37-lock-office-near",
+  "name": "Lock Office",
+  "kind": "glb",
+  "file": "kit/parts37-lock-office-near",
+  "r": 9,
+  "height": 4.5
+ },
+ {
+  "id": "building:kit/parts37-sawmill-channel-near",
+  "name": "Sawmill of the 1890s",
+  "kind": "glb",
+  "file": "kit/parts37-sawmill-channel-near",
+  "r": 20,
+  "height": 10.0
+ },
+ {
+  "id": "building:kit/parts37-sawmill-cove-near",
+  "name": "Sawmill of the 1890s",
+  "kind": "glb",
+  "file": "kit/parts37-sawmill-cove-near",
+  "r": 20,
+  "height": 10.0
+ },
+ {
+  "id": "building:kit/parts37-sawmill-bridge-near",
+  "name": "Sawmill of the 1890s",
+  "kind": "glb",
+  "file": "kit/parts37-sawmill-bridge-near",
+  "r": 20,
+  "height": 10.0
+ },
+ {
+  "id": "building:kit/parts37-sawmill-bay-near",
+  "name": "Sawmill of the 1890s",
+  "kind": "glb",
+  "file": "kit/parts37-sawmill-bay-near",
+  "r": 20,
+  "height": 10.0
+ },
+ {
+  "id": "building:kit/parts37-sawmill-race-near",
+  "name": "Sawmill of the 1890s",
+  "kind": "glb",
+  "file": "kit/parts37-sawmill-race-near",
+  "r": 31,
+  "height": 15.5
+ },
+ {
+  "id": "building:kit/parts37-sawmill-flats-near",
+  "name": "Sawmill of the 1890s",
+  "kind": "glb",
+  "file": "kit/parts37-sawmill-flats-near",
+  "r": 31,
+  "height": 15.5
+ },
+ {
+  "id": "building:kit/parts37-shelter-198326714-near",
+  "name": "Summer Pavilion",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-198326714-near",
+  "r": 5.5,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1526650136-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1526650136-near",
+  "r": 5.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1526650135-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1526650135-near",
+  "r": 6.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-733656054-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-733656054-near",
+  "r": 3.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-690740060-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-690740060-near",
+  "r": 2.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-482251194-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-482251194-near",
+  "r": 6.1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-780983010-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-780983010-near",
+  "r": 8.1,
+  "height": 4.05
+ },
+ {
+  "id": "building:kit/parts37-shelter-307342684-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-307342684-near",
+  "r": 3.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-705888005-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-705888005-near",
+  "r": 1.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-705888006-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-705888006-near",
+  "r": 1.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-802242597-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-802242597-near",
+  "r": 3.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-548490302-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-548490302-near",
+  "r": 3.4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-753359009-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-753359009-near",
+  "r": 4.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-706460445-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-706460445-near",
+  "r": 2.9,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-362811339-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-362811339-near",
+  "r": 2.4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1308852424-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1308852424-near",
+  "r": 3.7,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1308852425-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1308852425-near",
+  "r": 3.7,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-775320713-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-775320713-near",
+  "r": 3.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-292444896-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-292444896-near",
+  "r": 6.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1270365185-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1270365185-near",
+  "r": 11.2,
+  "height": 5.6
+ },
+ {
+  "id": "building:kit/parts37-shelter-290412235-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-290412235-near",
+  "r": 3.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694305-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694305-near",
+  "r": 4.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694306-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694306-near",
+  "r": 4.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694307-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694307-near",
+  "r": 4.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694308-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694308-near",
+  "r": 4.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694309-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694309-near",
+  "r": 4.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694310-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694310-near",
+  "r": 3.4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1585661144-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1585661144-near",
+  "r": 2.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1339694304-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1339694304-near",
+  "r": 7.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1510423848-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1510423848-near",
+  "r": 4.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-308154688-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-308154688-near",
+  "r": 4.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1443997817-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1443997817-near",
+  "r": 9.7,
+  "height": 4.85
+ },
+ {
+  "id": "building:kit/parts37-shelter-1308884332-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1308884332-near",
+  "r": 3.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1513892186-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1513892186-near",
+  "r": 3.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1513892185-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1513892185-near",
+  "r": 3.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1308884331-near",
+  "name": "Bus shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1308884331-near",
+  "r": 3.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-550537004-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-550537004-near",
+  "r": 2.9,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-699422846-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-699422846-near",
+  "r": 3.9,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-758578920-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-758578920-near",
+  "r": 3.7,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-168371607-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-168371607-near",
+  "r": 4,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-767716377-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-767716377-near",
+  "r": 2.7,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-1324959936-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-1324959936-near",
+  "r": 3.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-767716372-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-767716372-near",
+  "r": 3.1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-548211929-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-548211929-near",
+  "r": 3.1,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-shelter-474372373-near",
+  "name": "Shelter",
+  "kind": "glb",
+  "file": "kit/parts37-shelter-474372373-near",
+  "r": 6.5,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-william-near",
+  "name": "Rideau station",
+  "kind": "glb",
+  "file": "kit/parts37-station-william-near",
+  "r": 4.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-rideau-near",
+  "name": "Rideau station",
+  "kind": "glb",
+  "file": "kit/parts37-station-rideau-near",
+  "r": 2.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-sussex-near",
+  "name": "Rideau station",
+  "kind": "glb",
+  "file": "kit/parts37-station-sussex-near",
+  "r": 2.2,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-parliament-near",
+  "name": "Parliament station",
+  "kind": "glb",
+  "file": "kit/parts37-station-parliament-near",
+  "r": 3.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-heritage-near",
+  "name": "Parliament station",
+  "kind": "glb",
+  "file": "kit/parts37-station-heritage-near",
+  "r": 1.6,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-queen-near",
+  "name": "Parliament station",
+  "kind": "glb",
+  "file": "kit/parts37-station-queen-near",
+  "r": 2.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-moon-near",
+  "name": "Lyon station",
+  "kind": "glb",
+  "file": "kit/parts37-station-moon-near",
+  "r": 3.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-lyon-near",
+  "name": "Lyon station",
+  "kind": "glb",
+  "file": "kit/parts37-station-lyon-near",
+  "r": 2.3,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-ville-near",
+  "name": "Lyon station",
+  "kind": "glb",
+  "file": "kit/parts37-station-ville-near",
+  "r": 2.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-station-podium-near",
+  "name": "Lyon station",
+  "kind": "glb",
+  "file": "kit/parts37-station-podium-near",
+  "r": 2.8,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-national-gallery-near",
+  "name": "National Gallery of Canada",
+  "kind": "glb",
+  "file": "kit/parts37-national-gallery-near",
+  "r": 95.8,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-museum-of-history-near",
+  "name": "Canadian Museum of History",
+  "kind": "glb",
+  "file": "kit/parts37-museum-of-history-near",
+  "r": 84.8,
+  "height": 17
+ },
+ {
+  "id": "building:kit/parts37-war-museum-near",
+  "name": "Canadian War Museum",
+  "kind": "glb",
+  "file": "kit/parts37-war-museum-near",
+  "r": 146,
+  "height": 6
+ },
+ {
+  "id": "building:kit/parts37-supreme-court-near",
+  "name": "Supreme Court of Canada",
+  "kind": "glb",
+  "file": "kit/parts37-supreme-court-near",
+  "r": 46.4,
+  "height": 19
+ },
+ {
+  "id": "building:kit/parts37-museum-of-history-west-near",
+  "name": "Canadian Museum of History, curatorial wing",
+  "kind": "glb",
+  "file": "kit/parts37-museum-of-history-west-near",
+  "r": 88.9,
+  "height": 44.45
+ },
+ {
+  "id": "building:kit/parts37-confederation-building-near",
+  "name": "Confederation Building",
+  "kind": "glb",
+  "file": "kit/parts37-confederation-building-near",
+  "r": 46,
+  "height": 31
+ },
+ {
+  "id": "building:kit/parts37-justice-building-near",
+  "name": "Justice Building",
+  "kind": "glb",
+  "file": "kit/parts37-justice-building-near",
+  "r": 34.2,
+  "height": 26
+ },
+ {
+  "id": "building:kit/parts37-rideau-hall-near",
+  "name": "Rideau Hall",
+  "kind": "glb",
+  "file": "kit/parts37-rideau-hall-near",
+  "r": 53.9,
+  "height": 9
+ },
+ {
+  "id": "building:kit/parts37-lord-elgin-near",
+  "name": "Lord Elgin Hotel",
+  "kind": "glb",
+  "file": "kit/parts37-lord-elgin-near",
+  "r": 44.6,
+  "height": 34
+ },
+ {
+  "id": "building:kit/parts37-city-hall-near",
+  "name": "Ottawa City Hall",
+  "kind": "glb",
+  "file": "kit/parts37-city-hall-near",
+  "r": 73.1,
+  "height": 17
+ },
+ {
+  "id": "building:kit/parts37-royal-mint-near",
+  "name": "Royal Canadian Mint",
+  "kind": "glb",
+  "file": "kit/parts37-royal-mint-near",
+  "r": 64.4,
+  "height": 12
+ },
+ {
+  "id": "building:kit/parts37-art-gallery-near",
+  "name": "Ottawa Art Gallery",
+  "kind": "glb",
+  "file": "kit/parts37-art-gallery-near",
+  "r": 43.1,
+  "height": 21.55
+ },
+ {
+  "id": "building:kit/parts37-court-house-near",
+  "name": "Ottawa Court House",
+  "kind": "glb",
+  "file": "kit/parts37-court-house-near",
+  "r": 66.3,
+  "height": 33.15
+ },
+ {
+  "id": "building:kit/parts37-old-office-of-the-prime-minister-near",
+  "name": "Office of the Prime Minister",
+  "kind": "glb",
+  "file": "kit/parts37-old-office-of-the-prime-minister-near",
+  "r": 51.5,
+  "height": 18
+ },
+ {
+  "id": "building:kit/parts37-old-st-patricks-basilica-near",
+  "name": "St Patrick’s Basilica",
+  "kind": "glb",
+  "file": "kit/parts37-old-st-patricks-basilica-near",
+  "r": 28.7,
+  "height": 15
+ },
+ {
+  "id": "building:kit/parts37-old-thompson-perkins-mill-near",
+  "name": "Thompson-Perkins Mill",
+  "kind": "glb",
+  "file": "kit/parts37-old-thompson-perkins-mill-near",
+  "r": 19.2,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-willson-carbide-mill-near",
+  "name": "Willson Carbide Mill",
+  "kind": "glb",
+  "file": "kit/parts37-old-willson-carbide-mill-near",
+  "r": 43,
+  "height": 17
+ },
+ {
+  "id": "building:kit/parts37-old-e-b-eddy-digester-tower-near",
+  "name": "E.B. Eddy Digester Tower",
+  "kind": "glb",
+  "file": "kit/parts37-old-e-b-eddy-digester-tower-near",
+  "r": 8.1,
+  "height": 18
+ },
+ {
+  "id": "building:kit/parts37-old-fleet-street-pumping-station-near",
+  "name": "Fleet Street Pumping Station",
+  "kind": "glb",
+  "file": "kit/parts37-old-fleet-street-pumping-station-near",
+  "r": 31.8,
+  "height": 9
+ },
+ {
+  "id": "building:kit/parts37-old-ottawa-normal-school-near",
+  "name": "Ottawa Normal School",
+  "kind": "glb",
+  "file": "kit/parts37-old-ottawa-normal-school-near",
+  "r": 47,
+  "height": 12
+ },
+ {
+  "id": "building:kit/parts37-old-laurier-house-near",
+  "name": "Laurier House",
+  "kind": "glb",
+  "file": "kit/parts37-old-laurier-house-near",
+  "r": 15.5,
+  "height": 9
+ },
+ {
+  "id": "building:kit/parts37-old-earnscliffe-near",
+  "name": "Earnscliffe",
+  "kind": "glb",
+  "file": "kit/parts37-old-earnscliffe-near",
+  "r": 19.3,
+  "height": 7
+ },
+ {
+  "id": "building:kit/parts37-old-national-library-near",
+  "name": "National Library",
+  "kind": "glb",
+  "file": "kit/parts37-old-national-library-near",
+  "r": 62.2,
+  "height": 33
+ },
+ {
+  "id": "building:kit/parts37-old-dominion-observatory-near",
+  "name": "Dominion Observatory",
+  "kind": "glb",
+  "file": "kit/parts37-old-dominion-observatory-near",
+  "r": 24.4,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-cartier-square-drill-hall-near",
+  "name": "Cartier Square Drill Hall",
+  "kind": "glb",
+  "file": "kit/parts37-old-cartier-square-drill-hall-near",
+  "r": 37.4,
+  "height": 9
+ },
+ {
+  "id": "building:kit/parts37-old-central-chambers-near",
+  "name": "Central Chambers",
+  "kind": "glb",
+  "file": "kit/parts37-old-central-chambers-near",
+  "r": 18.4,
+  "height": 23
+ },
+ {
+  "id": "building:kit/parts37-old-scottish-ontario-chambers-near",
+  "name": "Scottish Ontario Chambers",
+  "kind": "glb",
+  "file": "kit/parts37-old-scottish-ontario-chambers-near",
+  "r": 17.1,
+  "height": 17
+ },
+ {
+  "id": "building:kit/parts37-old-central-post-office-near",
+  "name": "Central Post Office",
+  "kind": "glb",
+  "file": "kit/parts37-old-central-post-office-near",
+  "r": 21.9,
+  "height": 22
+ },
+ {
+  "id": "building:kit/parts37-old-wellington-building-near",
+  "name": "Wellington Building",
+  "kind": "glb",
+  "file": "kit/parts37-old-wellington-building-near",
+  "r": 51.2,
+  "height": 28
+ },
+ {
+  "id": "building:kit/parts37-old-bank-of-canada-near",
+  "name": "Bank of Canada",
+  "kind": "glb",
+  "file": "kit/parts37-old-bank-of-canada-near",
+  "r": 18.6,
+  "height": 22
+ },
+ {
+  "id": "building:kit/parts37-old-bank-of-canada-glass-towers-near",
+  "name": "Bank of Canada, glass towers",
+  "kind": "glb",
+  "file": "kit/parts37-old-bank-of-canada-glass-towers-near",
+  "r": 65.8,
+  "height": 46
+ },
+ {
+  "id": "building:kit/parts37-old-sir-john-a-macdonald-building-near",
+  "name": "Sir John A. Macdonald Building",
+  "kind": "glb",
+  "file": "kit/parts37-old-sir-john-a-macdonald-building-near",
+  "r": 30.2,
+  "height": 18
+ },
+ {
+  "id": "building:kit/parts37-old-west-memorial-building-near",
+  "name": "West Memorial Building",
+  "kind": "glb",
+  "file": "kit/parts37-old-west-memorial-building-near",
+  "r": 57.4,
+  "height": 25
+ },
+ {
+  "id": "building:kit/parts37-old-east-memorial-building-near",
+  "name": "East Memorial Building",
+  "kind": "glb",
+  "file": "kit/parts37-old-east-memorial-building-near",
+  "r": 50,
+  "height": 25
+ },
+ {
+  "id": "building:kit/parts37-old-christ-church-cathedral-near",
+  "name": "Christ Church Cathedral",
+  "kind": "glb",
+  "file": "kit/parts37-old-christ-church-cathedral-near",
+  "r": 32.1,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-old-st-andrews-church-near",
+  "name": "St Andrew’s Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-st-andrews-church-near",
+  "r": 20.8,
+  "height": 12
+ },
+ {
+  "id": "building:kit/parts37-old-st-albans-church-near",
+  "name": "St Alban’s Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-st-albans-church-near",
+  "r": 19.7,
+  "height": 8
+ },
+ {
+  "id": "building:kit/parts37-old-sacre-cur-church-near",
+  "name": "Sacré-Cœur Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-sacre-cur-church-near",
+  "r": 32.1,
+  "height": 12
+ },
+ {
+  "id": "building:kit/parts37-old-st-josephs-church-near",
+  "name": "St Joseph’s Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-st-josephs-church-near",
+  "r": 42.7,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-saint-francois-dassise-church-near",
+  "name": "Saint-François-d’Assise Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-saint-francois-dassise-church-near",
+  "r": 39.8,
+  "height": 16
+ },
+ {
+  "id": "building:kit/parts37-old-knox-church-near",
+  "name": "Knox Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-knox-church-near",
+  "r": 29,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-old-first-baptist-church-near",
+  "name": "First Baptist Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-first-baptist-church-near",
+  "r": 17.2,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-dominion-chalmers-near",
+  "name": "Dominion-Chalmers",
+  "kind": "glb",
+  "file": "kit/parts37-old-dominion-chalmers-near",
+  "r": 32.7,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-saint-brigids-near",
+  "name": "Saint Brigid’s",
+  "kind": "glb",
+  "file": "kit/parts37-old-saint-brigids-near",
+  "r": 24.4,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-mackay-church-near",
+  "name": "MacKay Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-mackay-church-near",
+  "r": 25.8,
+  "height": 11
+ },
+ {
+  "id": "building:kit/parts37-old-st-bartholomews-church-near",
+  "name": "St Bartholomew’s Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-st-bartholomews-church-near",
+  "r": 32.5,
+  "height": 7
+ },
+ {
+  "id": "building:kit/parts37-old-st-theresas-church-near",
+  "name": "St Theresa’s Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-st-theresas-church-near",
+  "r": 20.3,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-old-blessed-sacrament-church-near",
+  "name": "Blessed Sacrament Church",
+  "kind": "glb",
+  "file": "kit/parts37-old-blessed-sacrament-church-near",
+  "r": 33.7,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-all-saints-near",
+  "name": "All Saints",
+  "kind": "glb",
+  "file": "kit/parts37-old-all-saints-near",
+  "r": 19.5,
+  "height": 11
+ },
+ {
+  "id": "building:kit/parts37-old-lisgar-collegiate-near",
+  "name": "Lisgar Collegiate",
+  "kind": "glb",
+  "file": "kit/parts37-old-lisgar-collegiate-near",
+  "r": 39.7,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-glebe-collegiate-near",
+  "name": "Glebe Collegiate",
+  "kind": "glb",
+  "file": "kit/parts37-old-glebe-collegiate-near",
+  "r": 59.9,
+  "height": 15
+ },
+ {
+  "id": "building:kit/parts37-old-24-sussex-drive-near",
+  "name": "24 Sussex Drive",
+  "kind": "glb",
+  "file": "kit/parts37-old-24-sussex-drive-near",
+  "r": 17.7,
+  "height": 8
+ },
+ {
+  "id": "building:kit/parts37-old-former-geological-survey-near",
+  "name": "Former Geological Survey",
+  "kind": "glb",
+  "file": "kit/parts37-old-former-geological-survey-near",
+  "r": 31.8,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-global-centre-for-pluralism-near",
+  "name": "Global Centre for Pluralism",
+  "kind": "glb",
+  "file": "kit/parts37-old-global-centre-for-pluralism-near",
+  "r": 32.5,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-old-booth-house-near",
+  "name": "Booth House",
+  "kind": "glb",
+  "file": "kit/parts37-old-booth-house-near",
+  "r": 15,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-theatre-de-lile-near",
+  "name": "Théâtre de l’Île",
+  "kind": "glb",
+  "file": "kit/parts37-old-theatre-de-lile-near",
+  "r": 20.3,
+  "height": 8
+ },
+ {
+  "id": "building:kit/parts37-old-charron-house-near",
+  "name": "Charron House",
+  "kind": "glb",
+  "file": "kit/parts37-old-charron-house-near",
+  "r": 10.9,
+  "height": 4
+ },
+ {
+  "id": "building:kit/parts37-old-john-g-diefenbaker-building-near",
+  "name": "John G. Diefenbaker Building",
+  "kind": "glb",
+  "file": "kit/parts37-old-john-g-diefenbaker-building-near",
+  "r": 104.5,
+  "height": 15
+ },
+ {
+  "id": "building:kit/parts37-old-champagne-car-barn-near",
+  "name": "Champagne car barn",
+  "kind": "glb",
+  "file": "kit/parts37-old-champagne-car-barn-near",
+  "r": 66,
+  "height": 8
+ },
+ {
+  "id": "building:kit/parts37-old-bytowne-cinema-near",
+  "name": "ByTowne Cinema",
+  "kind": "glb",
+  "file": "kit/parts37-old-bytowne-cinema-near",
+  "r": 26.3,
+  "height": 11
+ },
+ {
+  "id": "building:kit/parts37-old-embassy-of-france-near",
+  "name": "Embassy of France",
+  "kind": "glb",
+  "file": "kit/parts37-old-embassy-of-france-near",
+  "r": 42.3,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-fleck-house-near",
+  "name": "Fleck House",
+  "kind": "glb",
+  "file": "kit/parts37-old-fleck-house-near",
+  "r": 18.1,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-embassy-of-the-united-states-near",
+  "name": "Embassy of the United States",
+  "kind": "glb",
+  "file": "kit/parts37-old-embassy-of-the-united-states-near",
+  "r": 55.2,
+  "height": 18
+ },
+ {
+  "id": "building:kit/parts37-old-horticulture-building-near",
+  "name": "Horticulture Building",
+  "kind": "glb",
+  "file": "kit/parts37-old-horticulture-building-near",
+  "r": 35.1,
+  "height": 9
+ },
+ {
+  "id": "building:kit/parts37-old-champagne-bath-near",
+  "name": "Champagne Bath",
+  "kind": "glb",
+  "file": "kit/parts37-old-champagne-bath-near",
+  "r": 22.7,
+  "height": 8
+ },
+ {
+  "id": "building:kit/parts37-old-plant-bath-near",
+  "name": "Plant Bath",
+  "kind": "glb",
+  "file": "kit/parts37-old-plant-bath-near",
+  "r": 37.3,
+  "height": 8
+ },
+ {
+  "id": "building:kit/parts37-old-glebe-community-centre-near",
+  "name": "Glebe Community Centre",
+  "kind": "glb",
+  "file": "kit/parts37-old-glebe-community-centre-near",
+  "r": 32.1,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-ecole-guigues-near",
+  "name": "École Guigues",
+  "kind": "glb",
+  "file": "kit/parts37-old-ecole-guigues-near",
+  "r": 23,
+  "height": 13
+ },
+ {
+  "id": "building:kit/parts37-old-wallis-house-near",
+  "name": "Wallis House",
+  "kind": "glb",
+  "file": "kit/parts37-old-wallis-house-near",
+  "r": 31.3,
+  "height": 14
+ },
+ {
+  "id": "building:kit/parts37-old-protestant-childrens-hospital-near",
+  "name": "Protestant Children’s Hospital",
+  "kind": "glb",
+  "file": "kit/parts37-old-protestant-childrens-hospital-near",
+  "r": 17,
+  "height": 10
+ },
+ {
+  "id": "building:kit/parts37-old-academic-hall-near",
+  "name": "Academic Hall",
+  "kind": "glb",
+  "file": "kit/parts37-old-academic-hall-near",
+  "r": 20,
+  "height": 12
+ },
+ {
+  "id": "building:kit/parts37-old-dominican-university-college-near",
+  "name": "Dominican University College",
+  "kind": "glb",
+  "file": "kit/parts37-old-dominican-university-college-near",
+  "r": 46.4,
+  "height": 15
+ },
+ {
+  "id": "building:kit/parts37-old-saint-paul-university-guigues-hall-near",
+  "name": "Saint Paul University, Guigues Hall",
+  "kind": "glb",
+  "file": "kit/parts37-old-saint-paul-university-guigues-hall-near",
+  "r": 58.8,
+  "height": 15
+ },
+ {
+  "id": "building:placed:roof_path",
+  "name": "Roof path",
+  "kind": "placed",
+  "file": "kit/placed-roof_path-close",
+  "r": 1.0,
+  "height": 2.0
+ },
+ {
+  "id": "building:placed:stair_house",
+  "name": "Stair house",
+  "kind": "placed",
+  "file": "kit/placed-stair_house-close",
+  "r": 2.2,
+  "height": 2.64
+ },
+ {
+  "id": "building:placed:glasshouse",
+  "name": "Glasshouse",
+  "kind": "placed",
+  "file": "kit/placed-glasshouse-close",
+  "r": 4.0,
+  "height": 4.8
+ },
+ {
+  "id": "building:placed:roof_pergola",
+  "name": "Roof pergola",
+  "kind": "placed",
+  "file": "kit/placed-roof_pergola-close",
+  "r": 1.3,
+  "height": 2.0
+ },
+ {
+  "id": "building:placed:table_shade",
+  "name": "Table shade",
+  "kind": "placed",
+  "file": "kit/placed-table_shade-close",
+  "r": 2.2,
+  "height": 2.64
+ },
+ {
+  "id": "building:placed:bench_rib",
+  "name": "Bench rib",
+  "kind": "placed",
+  "file": "kit/placed-bench_rib-close",
+  "r": 1.0,
+  "height": 2.0
+ },
+ {
+  "id": "building:placed:roof_border",
+  "name": "Roof border",
+  "kind": "placed",
+  "file": "kit/placed-roof_border-close",
+  "r": 2.0,
+  "height": 2.4
+ },
+ {
+  "id": "building:placed:roof_shrub",
+  "name": "Roof shrub",
+  "kind": "placed",
+  "file": "kit/placed-roof_shrub-close",
+  "r": 1.0,
+  "height": 2.0
+ },
+ {
+  "id": "building:placed:asters",
+  "name": "Asters",
+  "kind": "placed",
+  "file": "kit/placed-asters-close",
+  "r": 1.0,
+  "height": 2.0
+ },
+ {
+  "id": "building:placed:sentry_hut",
+  "name": "Sentry hut",
+  "kind": "placed",
+  "file": "kit/placed-sentry_hut-close",
+  "r": 1.0,
+  "height": 2.0
+ },
+ {
+  "id": "building:gas",
+  "name": "Gas station",
+  "kind": "gas",
+  "file": "",
+  "r": 19,
+  "height": 8
+ }
+]

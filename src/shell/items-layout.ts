@@ -10,7 +10,7 @@ export interface Exhibit {
   name: string;
   kind: string;
   group?: string;
-  source: "furniture" | "shrub" | "inside" | "tree" | "vehicle" | "person" | "animal" | "surface";
+  source: "furniture" | "shrub" | "inside" | "tree" | "vehicle" | "person" | "animal" | "surface" | "building" | "art";
   radius: number;
   height: number;
 }
