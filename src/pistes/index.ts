@@ -1,7 +1,11 @@
 import * as THREE from "three";
-import { me, patch, uni } from "../core/core";
+import type { Node } from "three/webgpu";
+import { attribute, float, fwidth, mix, mx_noise_float, smoothstep, uniform, varying, vec2, vec3 } from "three/tsl";
+import { me, uni } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
+import { uSeason } from "../winter/season.ts";
 import { covered, finer, near, pieces, type Piste, sideways, unpacked } from "./lines.ts";
 import { rolls } from "./ride.ts";
 import { rollers } from "./rollers";
@@ -14,12 +18,47 @@ const REACH = 320,
   STANDS = LIFT + 0.015,
   ACROSS = 4,
   LIES = 0.35;
-const GROOMED = `
-float wide = abs(vLane.x), edge = 1.0 - smoothstep(1.62, 1.86, wide + (noise2(vLane * 1.7) - 0.5) * 0.18), fine = 1.0 - smoothstep(0.02, 0.09, fwidth(vLane.x));
-float ridge = 0.5 + 0.5 * sin(vLane.x * 168.0), side = min(abs(vLane.x + 1.08 - 0.115), abs(vLane.x + 1.08 + 0.115)), soft1 = fwidth(vLane.x) + 0.006, groove = vKind.x * (1.0 - smoothstep(0.032 - soft1, 0.032 + soft1, side)), bed = vKind.x * (1.0 - smoothstep(0.26, 0.3, abs(vLane.x + 1.08)));
-diffuseColor.rgb = mix(vec3(0.70, 0.75, 0.82), vec3(0.80, 0.84, 0.89), noise2(vLane * vec2(2.0, 0.35)));
-diffuseColor.rgb *= mix(1.0, 0.90 + 0.13 * ridge, fine * vKind.y * (1.0 - bed)); diffuseColor.rgb *= 1.0 - 0.34 * groove;
-diffuseColor.a = edge * 0.86 * smoothstep(0.35, 0.6, uSeason.x); ploughed = 1.0;`;
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
+  const { x, y, z, w } = uSeason.value;
+  self.value.set(x, y, z, w);
+});
+const pisteSkin = (): Surface =>
+  Object.assign(
+    new Surface("piste", () => {
+      const lane = varying(attribute<"vec2">("lane", "vec2")) as unknown as V2,
+        kind = varying(attribute<"vec2">("kind", "vec2")) as unknown as V2,
+        x = lane.x,
+        noise = mx_noise_float(lane.mul(1.7)).mul(0.5).add(0.5) as unknown as F,
+        edge = float(1).sub(smoothstep(1.62, 1.86, x.abs().add(noise.sub(0.5).mul(0.18)))) as unknown as F,
+        fine = float(1).sub(smoothstep(0.02, 0.09, fwidth(x))) as unknown as F,
+        ridge = float(0.5).add(float(0.5).mul(x.mul(168).sin())) as unknown as F,
+        side = x.add(1.08).sub(0.115).abs().min(x.add(1.08).add(0.115).abs()) as unknown as F,
+        soft1 = fwidth(x).add(0.006) as unknown as F,
+        groove = kind.x.mul(
+          float(1).sub(smoothstep(float(0.032).sub(soft1), float(0.032).add(soft1), side)),
+        ) as unknown as F,
+        bed = kind.x.mul(float(1).sub(smoothstep(0.26, 0.3, x.add(1.08).abs()))) as unknown as F,
+        grain = mx_noise_float(lane.mul(vec2(2, 0.35)))
+          .mul(0.5)
+          .add(0.5) as unknown as F,
+        colour = mix(vec3(0.7, 0.75, 0.82), vec3(0.8, 0.84, 0.89), grain)
+          .mul(mix(float(1), float(0.9).add(ridge.mul(0.13)), fine.mul(kind.y).mul(float(1).sub(bed)) as unknown as F))
+          .mul(float(1).sub(groove.mul(0.34))) as unknown as V3,
+        alpha = edge.mul(0.86).mul(smoothstep(0.35, 0.6, season.x)) as unknown as F;
+      return { look: "snow", pixel: colour, rough: float(0.75), hole: alpha };
+    }),
+    {
+      transparent: true,
+      depthWrite: false,
+      alphaTest: 0.0001,
+      polygonOffset: true,
+      polygonOffsetFactor: -1.5,
+      polygonOffsetUnits: -4,
+    },
+  );
 const lines = (name: string): Promise<Piste[]> =>
   fetch(`/models/${name}.json`)
     .then((r) => {
@@ -48,22 +87,7 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   const [all, paved] = await Promise.all([lines("pistes"), lines("rolls")]),
     onSkis = awaited(all, () => skiers(scene, all, height, STANDS)),
     onWheels = awaited(paved, () => rollers(scene, paved, height));
-  const look = patch(
-      new THREE.MeshStandardMaterial({
-        roughness: 0.75,
-        transparent: true,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -1.5,
-        polygonOffsetUnits: -4,
-      }),
-      "piste",
-      "attribute vec2 lane; attribute vec2 kind; varying vec2 vLane; varying vec2 vKind;",
-      "vLane = lane; vKind = kind;",
-      "varying vec2 vLane; varying vec2 vKind;",
-      { color_fragment: GROOMED },
-    ),
-    mesh = new THREE.Mesh(new THREE.BufferGeometry(), look);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), pisteSkin());
   const on = covered(HALF);
   let x = Infinity,
     y = Infinity,
