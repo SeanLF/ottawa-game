@@ -83,6 +83,7 @@ const eased = {
   ),
 };
 const menus = ["/ride", "/game"],
+  long = ["/weather"],
   shares = ["/size", "/loud", "/music", "/voices"],
   starts = ["/now", "/layers", "/camera", "/vibration"],
   bare = ["/style"],
@@ -101,7 +102,7 @@ const waits = (): Waits => ({
   waiting = (f: Field): Waits => (f.path === "/ride" ? waits() : {});
 const control = (f: Field, wide: boolean) => {
   const bound = { $bindState: f.path };
-  if (!wide && menus.includes(f.path) && f.kind === "choice")
+  if (f.kind === "choice" && (long.includes(f.path) || (!wide && menus.includes(f.path))))
     return {
       type: "Menu",
       props: {
