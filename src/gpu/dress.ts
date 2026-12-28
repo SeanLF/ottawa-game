@@ -35,6 +35,7 @@ import type { World } from "./skins";
 import { signed } from "./signs";
 import { Surface } from "../draw/blocks/surface.ts";
 import { surfaced } from "./surfaces";
+import { roadLines } from "./lines";
 import { oldHere } from "./years";
 
 type F = Node<"float">;
@@ -332,13 +333,9 @@ const makers = (world: World) => {
         m.alphaTest = 0.5;
         return m;
       }
-      const v = varying(four("mark")),
-        kind = v.w.add(0.5).floor().mod(8),
-        long = is(kind, 2).mul(step(0.333, v.z.div(9).fract())),
-        short = is(kind, 5).mul(step(0.5, v.z.div(1.2).fract())),
-        ink = step(v.x.abs(), v.y).mul(long.add(short).oneMinus()).mul(step(kind, 6.5));
-      m.colorNode = vec4(m.colorNode as V3, ink.mul(step(oldHere(), 0.5)));
-      m.alphaTest = 0.5;
+      m.colorNode = roadLines(world, m.colorNode as V3);
+      m.transparent = true;
+      m.depthWrite = false;
       return m;
     },
     cover: () => {
