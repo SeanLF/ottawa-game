@@ -17,7 +17,7 @@ import type { Inside } from "../inside";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { againstBoxes } from "./box-contact.ts";
-import { around, type Box, clearOf, offPosts, overPost, wallsNear } from "../core/room";
+import { around, type Box, clearOf, offPosts, type Post, postStops, wallsNear } from "../core/room";
 import { cheat } from "../core/cheat";
 import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
@@ -525,8 +525,11 @@ export const player = ({
   };
   const standable = (x: number, y: number): boolean => {
     const room = indoors(),
-      clear = (all: readonly { x: number; y: number; r: number; tall?: number }[]): boolean =>
-        all.every((p) => overPost(p, me.lift) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM);
+      feet = eye === null ? null : eye + me.lift,
+      clear = (all: readonly Post[]): boolean =>
+        all.every(
+          (p) => !postStops(p, me.lift, feet, brow() - photo.low - bows()) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM,
+        );
     if (room) return room.ground(x, y, eye ?? 0) !== null && clear(room.posts(x, y, eye ?? 0));
     return (
       !solid(x, y) &&

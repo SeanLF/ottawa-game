@@ -112,9 +112,19 @@ export interface Post extends RoundFootprint {
   span?: Span;
 }
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
-export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32, lift = 0): [number, number] => {
+export const postStops = (post: Post, lift: number, feet: number | null, height: number): boolean =>
+  post.span && feet !== null ? overlapsHeight(post.span, feet, feet + height) : !overPost(post, lift);
+type PostLevel = { lift: number; feet: number; height: number };
+export const offPosts = (
+  posts: Iterable<Post>,
+  x: number,
+  y: number,
+  me = 0.32,
+  level: number | PostLevel = 0,
+): [number, number] => {
+  const body = typeof level === "number" ? { lift: level, feet: null, height: 0 } : level;
   for (const p of posts) {
-    if (overPost(p, lift)) continue;
+    if (!postStops(p, body.lift, body.feet, body.height)) continue;
     const { dx, dy, far, reach, inside } = roundClearance(p, x, y, me);
     if (!inside) continue;
     const nx = far > 0.01 ? dx / far : 1,
