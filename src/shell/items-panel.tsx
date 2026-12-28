@@ -4,12 +4,20 @@ import { Button } from "../chrome/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../chrome/ui/select";
 import type { ItemRow, Place } from "./items-layout";
 
-export function ItemsPanel({ rows, visit }: { rows: ItemRow[]; visit: (place: Place) => void }) {
+export function ItemsPanel({
+  rows,
+  visit,
+  notes = [],
+}: {
+  rows: ItemRow[];
+  visit: (place: Place) => void;
+  notes?: readonly string[];
+}) {
   const [at, setAt] = useState(0),
     [copied, setCopied] = useState(""),
     all = rows.flatMap((row) => row.places),
     item = all[at],
-    row = rows.find((group) => group.places.includes(item))!;
+    row = rows.find((group) => group.places.includes(item));
   const choose = (place: Place | undefined) => {
     if (!place) return;
     setAt(all.indexOf(place));
@@ -17,6 +25,7 @@ export function ItemsPanel({ rows, visit }: { rows: ItemRow[]; visit: (place: Pl
     visit(place);
   };
   const copy = async () => {
+    if (!item) return;
     try {
       await navigator.clipboard.writeText(item.name);
       setCopied("Copied");
@@ -32,7 +41,15 @@ export function ItemsPanel({ rows, visit }: { rows: ItemRow[]; visit: (place: Pl
       }}
       className="fixed top-18 left-4 z-30 grid w-64 max-w-[calc(100vw-2rem)] gap-2 rounded-xl bg-card p-3 text-sm text-card-foreground shadow-sheet"
     >
-      <Select value={row.name} onValueChange={(name) => choose(rows.find((group) => group.name === name)?.places[0])}>
+      {notes.map((note) => (
+        <p key={note} role="alert" className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+          {note}
+        </p>
+      ))}
+      <Select
+        value={row?.name ?? ""}
+        onValueChange={(name) => choose(rows.find((group) => group.name === name)?.places[0])}
+      >
         <SelectTrigger aria-label="Group">
           <SelectValue />
         </SelectTrigger>
@@ -44,12 +61,12 @@ export function ItemsPanel({ rows, visit }: { rows: ItemRow[]; visit: (place: Pl
           ))}
         </SelectContent>
       </Select>
-      <Select value={item.id} onValueChange={(id) => choose(all.find((place) => place.id === id))}>
+      <Select value={item?.id ?? ""} onValueChange={(id) => choose(all.find((place) => place.id === id))}>
         <SelectTrigger aria-label="Item">
-          <SelectValue>{item.name}</SelectValue>
+          <SelectValue>{item?.name}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {row.places.map(({ id, name }) => (
+          {row?.places.map(({ id, name }) => (
             <SelectItem key={id} value={id}>
               {name}
             </SelectItem>
