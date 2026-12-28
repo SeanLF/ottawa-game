@@ -152,7 +152,7 @@ export class RoomPass extends THREE.PassNode {
     this.setResolutionScale(share);
   }
 
-  prepare(renderer: THREE.WebGPURenderer): Promise<void> {
+  prepare(renderer: THREE.WebGPURenderer, camera: THREE.Camera): void {
     const target = renderer.getRenderTarget(),
       layers = renderer.getMRT();
     this.renderTarget.samples = 0;
@@ -160,7 +160,7 @@ export class RoomPass extends THREE.PassNode {
     renderer.setRenderTarget(this.renderTarget);
     renderer.setMRT(this.getMRT());
     try {
-      return renderer.compileAsync(this.scene, this.camera);
+      renderer.render(this.scene, camera);
     } finally {
       renderer.setRenderTarget(target);
       renderer.setMRT(layers);

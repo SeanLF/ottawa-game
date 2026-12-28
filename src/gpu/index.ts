@@ -79,10 +79,6 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     roomPass = (room: RoomView<THREE.Scene, THREE.PerspectiveCamera>): RoomPass =>
       roomPasses.get(room.scene, () => new RoomPass(room)),
     portals = doorways(roomPass);
-  renderer.compileAsync = (scene, camera) =>
-    roomPass({ kind: "room", scene: scene as THREE.Scene, camera: camera as THREE.PerspectiveCamera })
-      .prepare(real)
-      .then(() => scene);
   const drop = (scene: THREE.Scene): void => {
     portals.drop(scene);
     roomPasses.drop(scene);
@@ -94,8 +90,14 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     made = 0,
     atOnce = false,
     late = false;
-  const coming = new Set<Promise<unknown>>(),
-    behind = (): void => {
+  const coming = new Set<Promise<unknown>>();
+  renderer.compile = (scene, camera) => {
+    const room = scene as THREE.Scene;
+    roomPass({ kind: "room", scene: room, camera: camera as THREE.PerspectiveCamera }).prepare(real, camera);
+    return new Set();
+  };
+  renderer.compileAsync = (scene) => Promise.allSettled(coming).then(() => scene);
+  const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
         forget = lists.delete.bind(lists),
         make = line.getForRender.bind(line),

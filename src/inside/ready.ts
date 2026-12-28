@@ -1,22 +1,38 @@
 import * as THREE from "three";
-import { dry } from "./dry";
+import { dry } from "./dry.ts";
 
 export type Work = Generator<"more" | "frame" | "wait", void>;
 export type Put = (o: THREE.Object3D) => Work;
-const LONGEST = 900;
-type Compiler = Pick<THREE.WebGLRenderer, "compileAsync" | "initTexture">;
-const whole = <T>(scene: THREE.Scene, what: () => T): T => {
-  const kept: [THREE.Object3D, boolean, boolean][] = [];
-  scene.traverse((o) => {
-    if (o.visible && !o.frustumCulled) return;
-    kept.push([o, o.visible, o.frustumCulled]);
-    o.visible = true;
-    o.frustumCulled = false;
-  });
+const LONGEST = 900,
+  LAYER = 9,
+  AT_ONCE = 6;
+type Compiler = Pick<THREE.WebGLRenderer, "compile" | "compileAsync" | "initTexture">;
+const only = (meshes: readonly THREE.Mesh[], what: () => void): void => {
+  const kept = meshes.map((m) => ({
+      mask: m.layers.mask,
+      culled: m.frustumCulled,
+      count: m instanceof THREE.InstancedMesh ? m.count : null,
+    })),
+    hidden = new Set<THREE.Object3D>();
+  for (const m of meshes) {
+    m.layers.set(LAYER);
+    m.frustumCulled = false;
+    if (m instanceof THREE.InstancedMesh && !m.count) m.count = 1;
+    m.traverseAncestors((o) => {
+      if (!o.visible) hidden.add(o);
+    });
+    if (!m.visible) hidden.add(m);
+  }
+  for (const o of hidden) o.visible = true;
   try {
-    return what();
+    what();
   } finally {
-    for (const [o, visible, culled] of kept) Object.assign(o, { visible, frustumCulled: culled });
+    for (const o of hidden) o.visible = false;
+    for (const [k, m] of meshes.entries()) {
+      m.layers.mask = kept[k].mask;
+      m.frustumCulled = kept[k].culled;
+      if (m instanceof THREE.InstancedMesh) m.count = kept[k].count ?? 0;
+    }
   }
 };
 export const ready = (
@@ -27,7 +43,7 @@ export const ready = (
 ) => {
   const jobs: Work[] = [],
     known = new WeakSet<THREE.Object3D>();
-  let fresh = false;
+  let fresh: THREE.Mesh[] = [];
   const pictures = function* (materials: ReadonlySet<THREE.Material>): Work {
     for (const m of materials)
       for (const t of Object.values(m))
@@ -41,7 +57,7 @@ export const ready = (
     o.traverse((m) => {
       if (!(m instanceof THREE.Mesh) || known.has(m)) return;
       known.add(m);
-      fresh = true;
+      fresh.push(m);
       const next = [m.material].flat().map((one: THREE.Material) => dress(one, m) ?? one);
       m.material = Array.isArray(m.material) ? next : next[0];
       for (const one of next) materials.add(one);
@@ -56,16 +72,22 @@ export const ready = (
     };
   const warm = function* (): Work {
     yield* pictures(meshes(scene));
-    if (!fresh) return;
-    fresh = false;
+    if (!fresh.length) return;
+    const list = fresh,
+      lens = camera.clone();
+    fresh = [];
+    lens.layers.set(LAYER);
+    scene.traverse((o) => {
+      if (o instanceof THREE.Light) o.layers.enable(LAYER);
+    });
+    for (let k = 0; k < list.length; k += AT_ONCE) {
+      only(list.slice(k, k + AT_ONCE), () => renderer.compile(scene, lens));
+      yield "more";
+    }
     let done = false;
-    void whole(scene, () => renderer.compileAsync(scene, camera))
-      .catch((e: unknown) => {
-        console.warn("a hall opens before its shaders", String(e));
-      })
-      .finally(() => {
-        done = true;
-      });
+    void renderer.compileAsync(scene, camera).finally(() => {
+      done = true;
+    });
     for (let k = 0; k < LONGEST && !done; k += 1) yield "wait";
   };
   let left = 0,
