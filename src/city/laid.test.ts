@@ -5,6 +5,7 @@ test("the visitor stands at door level inside the forecourt while other ground s
   const source = new Float32Array(65 * 65).fill(86),
     g = layGrid(source, 65, -384, 256, "today");
   assert.equal(g[64 * 65 + 37], 81);
+  assert.equal(g[64 * 65 + 34], 86, "the lawn outside the walls keeps its height");
   const north = layGrid(source, 65, -384, 384, "today");
   for (let x = 0; x < 65; x++)
     assert.equal(g[64 * 65 + x], north[x], "neighbouring blocks share their boundary heights");
