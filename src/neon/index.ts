@@ -376,7 +376,7 @@ export const neon = (
   const dress = (): void => {
     for (const [k, m] of facades) {
       const t = (rows as Tower[])[k];
-      if (t && Math.hypot(t[0] - me.x, t[1] - me.y) > GONE && m) undress(k);
+      if (!t || !m || Math.hypot(t[0] - me.x, t[1] - me.y) > GONE) undress(k);
     }
     let pick = -1,
       best = DRESS;

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import towers from "./towers.json" with { type: "json" };
-import { type Form, rowOf, structureOf, type Tier } from "./generic.ts";
-import { stackOf, type Tower } from "./stack.ts";
+import { facadeOf } from "./facade.ts";
+import { type Form, formOf, rowOf, type Structure, structureOf, type Tier, tiersOf } from "./generic.ts";
+import type { Tower } from "./stack.ts";
 
 const form = (height = 180, width = 40, seed = 7): Form => ({
   x: 12,
@@ -14,7 +15,7 @@ const form = (height = 180, width = 40, seed = 7): Form => ({
   height,
   seed,
 });
-const tiersOf = (f: Form): Tier[] => [
+const sampleTiers = (f: Form): Tier[] => [
   { x: f.x, y: f.y, z: f.base, turn: f.turn, w: f.w, d: f.d, h: f.height * 0.55, seed: f.seed },
   {
     x: f.x,
@@ -27,14 +28,25 @@ const tiersOf = (f: Form): Tier[] => [
     seed: f.seed + 1,
   },
 ];
-const inside = (f: Form, at: readonly number[]): boolean => {
-  const dx = at[0] - f.x,
-    dy = -at[2] - f.y,
-    c = Math.cos(f.turn),
-    s = Math.sin(f.turn),
+const inTier = (q: Tier, at: readonly number[]): boolean => {
+  const c = Math.cos(q.turn),
+    s = Math.sin(q.turn),
+    dx = at[0] - q.x,
+    dy = -at[2] - q.y,
     u = dx * c + dy * s,
     v = dy * c - dx * s;
-  return Math.abs(u) <= f.w / 2 + 1.0001 && Math.abs(v) <= f.d / 2 + 1.0001;
+  return Math.abs(u) <= q.w / 2 + 1.0001 && Math.abs(v) <= q.d / 2 + 1.0001;
+};
+const inOutline = (tiers: readonly Tier[], at: readonly number[]): boolean => tiers.some((q) => inTier(q, at));
+const check = (f: Form, tiers: readonly Tier[], row: Structure, name: string): void => {
+  const built = structureOf(f, tiers, row),
+    tris = built.solid.index.length / 3 + built.glass.index.length / 3;
+  assert.ok(tris > 0 && tris <= 1500, `${name}: ${tris}`);
+  for (const heap of [built.solid, built.glass])
+    for (let n = 0; n < heap.at.length; n += 3) {
+      const at = heap.at.slice(n, n + 3);
+      assert.ok(inOutline(tiers, at), `${name}: ${at}`);
+    }
 };
 test("the rule gives the same row for the same height, width and seed", () => {
   for (let k = 0; k < 50; k += 1) assert.deepEqual(rowOf(180 + k, 30 + k, k * 13.7), rowOf(180 + k, 30 + k, k * 13.7));
@@ -54,39 +66,31 @@ test("all structure pieces stay inside the building outline plus one metre and u
     for (const width of [14, 32, 68])
       for (let k = 0; k < 8; k += 1) {
         const f = form(height, width, 500 + k * 3.1),
-          row = rowOf(f.height, Math.min(f.w, f.d), f.seed),
-          built = structureOf(f, tiersOf(f), row),
-          tris = built.solid.index.length / 3 + built.glass.index.length / 3;
-        assert.ok(tris > 0 && tris <= 1500, `${height} ${width} ${k}: ${tris}`);
-        for (let n = 0; n < built.solid.at.length; n += 3) {
-          const at = built.solid.at.slice(n, n + 3);
-          assert.ok(inside(f, at), `${height} ${width} ${k}: ${at}`);
-        }
+          tiers = sampleTiers(f),
+          row = rowOf(f.height, Math.min(f.w, f.d), f.seed);
+        check(f, tiers, row, `${height} ${width} ${k}`);
       }
 });
 test("every tower carries its structure within its own outline plus one metre and under 1500 triangles", () => {
-  for (const t of (towers as Tower[]).slice(0, 60)) {
-    const [x, y, turn, w, d, foot, street, high] = t,
-      f: Form = { x, y, turn, w, d, base: foot, height: street + high - foot, seed: t[0] + t[1] },
-      tiers = stackOf(t)
-        .filter((p) => p.w >= 8 && p.d >= 8 && p.h >= 6)
-        .map((p): Tier => ({ x: p.x, y: p.y, z: p.z, turn: p.turn, w: p.w, d: p.d, h: p.h, seed: p.seed })),
-      row = rowOf(f.height, Math.min(w, d), f.seed),
-      built = structureOf(f, tiers.length ? tiers : [{ ...f, z: f.base, h: f.height, seed: f.seed }], row),
-      tris = built.solid.index.length / 3 + built.glass.index.length / 3;
-    assert.ok(tris > 0 && tris <= 1500, `${t}: ${tris}`);
-    const c = Math.cos(turn),
-      s = Math.sin(turn),
-      used = tiers.length ? tiers : [{ ...f, z: f.base, h: f.height, seed: f.seed }],
-      u1 = Math.max(...used.map((q) => Math.abs((q.x - x) * c + (q.y - y) * s) + q.w / 2)),
-      v1 = Math.max(...used.map((q) => Math.abs((q.y - y) * c - (q.x - x) * s) + q.d / 2));
-    for (let n = 0; n < built.solid.at.length; n += 3) {
-      const at = built.solid.at.slice(n, n + 3),
-        dx = at[0] - x,
-        dy = -at[2] - y,
-        u = dx * c + dy * s,
-        v = dy * c - dx * s;
-      assert.ok(Math.abs(u) <= u1 + 1.0001 && Math.abs(v) <= v1 + 1.0001, `${t}: ${at}`);
-    }
+  for (const t of towers as Tower[]) {
+    const f = formOf(t),
+      tiers = tiersOf(t, f),
+      row = rowOf(f.height, Math.min(f.w, f.d), f.seed);
+    check(f, tiers, row, `${t}`);
   }
+});
+test("a row with an awning and no shutters still draws an awning", () => {
+  const f = form(120, 30, 5),
+    tiers = sampleTiers(f),
+    plain: Structure = { podium: 4, shutters: 0, awning: false, ribs: 0, pipes: 0, units: 0, balconies: 0, roof: [] };
+  assert.ok(
+    structureOf(f, tiers, { ...plain, awning: true }).solid.index.length >
+      structureOf(f, tiers, plain).solid.index.length,
+  );
+});
+test("a near facade casts and receives shadow", () => {
+  const mesh = facadeOf((towers as Tower[])[0]);
+  assert.ok(mesh);
+  assert.equal(mesh.castShadow, true);
+  assert.equal(mesh.receiveShadow, true);
 });
