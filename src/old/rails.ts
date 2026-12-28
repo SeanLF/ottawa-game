@@ -1,6 +1,21 @@
 import * as THREE from "three";
+import {
+  attribute,
+  float,
+  fwidth,
+  max,
+  min,
+  mix,
+  mx_noise_float,
+  positionWorld,
+  sin,
+  smoothstep,
+  varying,
+  vec3,
+} from "three/tsl";
 import type { Block } from "../city/block";
-import { CELL, patch } from "../core/core";
+import { CELL } from "../core/core";
+import { Surface } from "../draw/blocks/surface.ts";
 import { BOARD, IRON, OAK } from "../water/kinds.ts";
 import { built } from "../water/stone.ts";
 import { beam, heap, type Heap, type Spot } from "../water/sweep.ts";
@@ -20,26 +35,61 @@ const GAUGE = 0.7175,
   POSTS = 5,
   CANAL = 60,
   SPLIT = 2.6;
-const look = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.95 }),
-  "old-railway",
-  "attribute vec3 way; varying vec3 vWay; varying vec2 vAtR;",
-  "vWay = way; vAtR = vec2(position.x, -position.z);",
-  "varying vec3 vWay; varying vec2 vAtR;",
-  {
-    color_fragment: `float pxR = length(fwidth(vAtR)) + 1e-4, offR = abs(vWay.y), tieR = vWay.x / 0.64, idR = floor(tieR), fR = fract(tieR), kindR = floor(vWay.z + 0.5), oneR = hash2(vec2(idR, 3.0)), endR = 1.24 + 0.10 * (oneR - 0.5);
-float woodR = box1(0.31, 0.69, fR, pxR / 0.64 + 0.02) * (1.0 - smoothstep(endR, endR + 0.03 + pxR, offR)), thinR = 1.0 - smoothstep(0.12, 0.45, pxR);
-vec3 sleeperR = mix(vec3(0.115, 0.088, 0.064), vec3(0.235, 0.200, 0.160), 0.55 * oneR + 0.45 * noise2(vec2(idR * 3.7 + vWay.y * 1.5, fR * 14.0)));
-if (kindR < 0.5) { float mid = noise2(vAtR * 0.7), fine = mix(0.5, noise2(vAtR * 29.0) * 0.6 + noise2(vAtR * 67.0) * 0.4, 1.0 - smoothstep(0.02, 0.10, pxR)), weed = smoothstep(0.50, 0.68, fbm(vAtR * 0.32 + 9.0) + 0.16 * smoothstep(1.2, 2.4, offR)) * (0.35 + 0.65 * smoothstep(0.2, 1.5, abs(offR - 0.7)));
-  vec3 c = mix(vec3(0.066, 0.059, 0.052), vec3(0.178, 0.158, 0.135), 0.45 * mid + 0.55 * fine); c = mix(c, mix(vec3(0.088, 0.120, 0.036), vec3(0.225, 0.215, 0.090), noise2(vAtR * 6.0)), weed * 0.8); diffuseColor.rgb = mix(c, sleeperR, woodR * mix(0.42, 0.86 - 0.45 * weed, thinR)); }
-else if (kindR < 1.5) { if (woodR < 0.5 && pxR < 0.22) discard; diffuseColor.rgb = sleeperR * mix(0.55, 1.0, thinR); }
-else if (kindR < 2.5) diffuseColor.rgb = vec3(0.30, 0.285, 0.27);
-else if (kindR > 3.5) diffuseColor.rgb = vec3(0.115, 0.075, 0.052);
-else { float bR = vWay.y / 0.23, seamR = 1.0 - box1(0.05, 0.95, fract(bR), pxR / 0.23 + 0.02); diffuseColor.rgb = mix(vec3(0.200, 0.168, 0.130), vec3(0.330, 0.285, 0.222), 0.5 * hash2(vec2(floor(bR), 5.0)) + 0.5 * noise2(vec2(vWay.x * 1.7, bR * 9.0))) * (1.0 - 0.7 * seamR); }
-ploughed = kindR > 1.5 && kindR < 2.5 ? 1.0 : 0.25;`,
-    roughnessmap_fragment: "if (kindR > 1.5 && kindR < 2.5) roughnessFactor = 0.42;",
-  },
-);
+const look = new Surface("old railway", () => {
+  const way = varying(attribute<"vec3">("way", "vec3")) as unknown as ReturnType<typeof vec3>,
+    kind = way.z.add(0.5).floor(),
+    s = way.x,
+    off = way.y.abs(),
+    px = max(fwidth(way.x), fwidth(way.y)).add(0.0001),
+    world = positionWorld.xz,
+    nSlow = mx_noise_float(world.mul(0.7)).mul(0.5).add(0.5),
+    nFine = mx_noise_float(world.mul(29)).mul(0.5).add(0.5),
+    tie = s.div(0.64),
+    tieId = tie.floor(),
+    tieF = tie.fract(),
+    tieSeed = sin(tieId.mul(127.1).add(3).mul(311.7)).mul(43758.5453).fract(),
+    tieBand = smoothstep(0.29, 0.33, tieF).mul(smoothstep(0.71, 0.67, tieF)),
+    woodR = tieBand.mul(smoothstep(1.34, 1.2, off)),
+    sleep = mix(vec3(0.115, 0.088, 0.064), vec3(0.235, 0.2, 0.16), tieSeed.mul(0.55).add(nFine.mul(0.45))),
+    thin = smoothstep(0.45, 0.12, px),
+    weed = smoothstep(0.5, 0.68, nSlow.add(smoothstep(1.2, 2.4, off).mul(0.16))).mul(
+      smoothstep(0.2, 1.5, off.sub(0.7).abs()).mul(0.65).add(0.35),
+    ),
+    ballast = mix(vec3(0.066, 0.059, 0.052), vec3(0.178, 0.158, 0.135), nSlow.mul(0.45).add(nFine.mul(0.55))),
+    green = mix(vec3(0.088, 0.12, 0.036), vec3(0.225, 0.215, 0.09), nSlow),
+    bed = mix(mix(ballast, green, weed.mul(0.8)), sleep, woodR.mul(0.8)),
+    deck = sleep.mul(mix(float(0.55), float(1), thin)),
+    plankX = off.div(0.23),
+    plankId = plankX.floor(),
+    plankF = plankX.fract(),
+    edge = min(plankF, float(1).sub(plankF)),
+    seam = smoothstep(0.07, 0.02, edge),
+    plankSeed = sin(plankId.mul(127.1).add(5).mul(311.7)).mul(43758.5453).fract(),
+    plank = mix(vec3(0.2, 0.168, 0.13), vec3(0.33, 0.285, 0.222), plankSeed.mul(0.5).add(nFine.mul(0.5))).mul(
+      seam.mul(-0.7).add(1),
+    ),
+    steel = kind.sub(2).abs().lessThan(0.5),
+    base = kind
+      .lessThan(0.5)
+      .select(
+        bed,
+        kind
+          .lessThan(1.5)
+          .select(
+            deck,
+            kind
+              .lessThan(2.5)
+              .select(vec3(0.3, 0.285, 0.27), kind.lessThan(3.5).select(plank, vec3(0.115, 0.075, 0.052))),
+          ),
+      ),
+    hole = kind.sub(1).abs().lessThan(0.5).and(woodR.lessThan(0.5)).and(px.lessThan(0.22)).select(float(0), float(1));
+  return {
+    look: "gravel",
+    pixel: base as unknown as ReturnType<typeof vec3>,
+    rough: steel.select(float(0.42), float(0.95)) as unknown as ReturnType<typeof float>,
+    hole,
+  };
+});
 const between = (a: Tie, b: Tie, t: number): Tie => {
   const m = (p: number, q: number): number => p + (q - p) * t;
   return { x: m(a.x, b.x), y: m(a.y, b.y), z: m(a.z, b.z), nx: m(a.nx, b.nx), ny: m(a.ny, b.ny), s: m(a.s, b.s) };

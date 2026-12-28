@@ -2,7 +2,7 @@ import { CircleGeometry } from "three";
 import hauled from "../loads/loads.json" with { type: "json" };
 import spec from "../street/works.json" with { type: "json" };
 import { DARK, KIND, p3, prism } from "./shapes.ts";
-import { type Builder, rounded } from "./works-tractor.ts";
+import { type Builder, rounded } from "./works-tractor-block.ts";
 
 const steel = "#898e8b",
   amber = "#ffac27",
