@@ -19,6 +19,7 @@ import {
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { aboutY, geared } from "./gear.ts";
+import { lensed } from "./lenses.ts";
 import { moves } from "../draw/blocks/moves.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -270,13 +271,12 @@ export const garage = async (
           return inked(mergeGeometries([flat(front, [], frontShift, "front"), flat(rear, [], hinge, "rear")]));
         }
         const shift = c.id === busTake.coach.id ? busTake.coach.front - cityKinds.bus.front : undefined;
-        return inked(
-          flat(
-            await load(c.file ?? files.get(c.id) ?? c.id, level),
-            (level === "far" && c.farParts) || partsOf(c),
-            shift,
-          ),
+        const body = flat(
+          await load(c.file ?? files.get(c.id) ?? c.id, level),
+          (level === "far" && c.farParts) || partsOf(c),
+          shift,
         );
+        return inked(lensed(body, c.id));
       }),
     ),
   );
