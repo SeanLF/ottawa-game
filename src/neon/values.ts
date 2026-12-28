@@ -18,12 +18,10 @@ const lightMap = (): THREE.DataTexture => {
     clone: () => map,
   });
 };
-export const glow = lightMap(),
-  streetGlow = lightMap();
+export const glow = lightMap();
 export const uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
 export const WETTED = { uPond: pond, uPondAt: pondAt };
 export const neonWaveUniforms = { uFront, uNeon, uNeonEnds, uNeonFull };
-export const uStreetBox = { value: new THREE.Vector4(0, 0, 1 / (WIDE * TEXEL), 0) };
 export const neonWave = (): boolean => uFront.value.w !== 0 && uNeonEnds.value.x !== uNeonEnds.value.y;
 export const neonStrength = (x: number, y: number, channel: "x" | "w"): number => {
   if (!uFront.value.w) return uNeon.value[channel];

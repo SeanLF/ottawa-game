@@ -209,7 +209,6 @@ import { signs } from "./buildings/signs";
 import type { Town } from "./old/town";
 import { oldWave, past } from "./core/past";
 import { next } from "./neon/rules";
-import { lamplight } from "./neon/street";
 import { wallsNear } from "./core/room";
 import { heft, share, weightOf } from "./traffic/weight";
 import { flow, world } from "./core/world";
@@ -1160,7 +1159,6 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
 };
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const heads = headlights(scene);
-const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
 const boatLamps = (): Lamped[] => (canal.now?.lamps() ?? []).map((b) => ({ ...b, lamp: "boats", above: 0 }));
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
@@ -2368,7 +2366,6 @@ beat.start((now) => {
     "neon",
     () => {
       layered("neon", now);
-      lamps(now);
       const pose = walker.pose(),
         { ride, x, y, z, face } = pose;
       screened(!ride && within(beds(x, y), x, y));
