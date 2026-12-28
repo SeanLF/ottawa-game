@@ -7,7 +7,7 @@ export interface Gait {
   lift: number;
 }
 export const { calm: CALM, haste: HASTE } = sizes;
-const { wake: WAKE, around: AROUND, ahead: AHEAD, fast: FAST, low: LOW, first: FIRST } = sizes,
+const { wake: WAKE, around: AROUND, close: CLOSE, ahead: AHEAD, fast: FAST, low: LOW, first: FIRST } = sizes,
   EASE = 0.3,
   TOP = 60,
   FRAMES = 60,
@@ -35,5 +35,7 @@ export const share = (g: Gait, left: number): { ms: number; hurry: boolean } => 
   const time = secs(g);
   return time < AHEAD && slow(g) && down(g)
     ? { ms: Math.max(CALM, Math.min(HASTE, left / (((g.far - WAKE) / g.nears) * FRAMES))), hurry: true }
-    : { ms: CALM, hurry: false };
+    : g.far < CLOSE && slow(g) && down(g)
+      ? { ms: HASTE, hurry: true }
+      : { ms: CALM, hurry: false };
 };

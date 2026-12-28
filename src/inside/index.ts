@@ -80,6 +80,7 @@ export const inside = async (
     crowds: Crowd[] = [];
   const begun = new Set<City>(),
     coming = gait();
+  let called = false;
   let afterHours = false,
     stirred = false,
     clock = 0,
@@ -286,6 +287,10 @@ export const inside = async (
   return {
     ...base,
     hall: "mall",
+    wants: (): boolean => {
+      called = true;
+      return sets[city()].shown;
+    },
     souls: (z: number): Souls => ({
       folk: afterHours ? null : (crowds.find((c) => c.level === walk.near(z).level)?.folk ?? null),
       standers: now().standers,
@@ -340,16 +345,19 @@ export const inside = async (
         near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
       const g = coming(dt, me.x, me.y, me.lift, near),
         next = city();
-      if (!begun.has(next) && (inn || comes(g))) begin(next);
+      if (!begun.has(next) && (inn || called || comes(g))) begin(next);
       else if (inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
         if (!prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
         const own = sets[next].shown,
-          { ms, hurry } = !inn
-            ? share(g, own ? 0 : WORK + paid - prep.spent())
-            : own
-              ? { ms: document.body.dataset.hallFull ? BITE : SOON, hurry: false }
-              : { ms: now().shown ? SOON : FIRST, hurry: true };
+          hold = called && !own,
+          { ms, hurry } = hold
+            ? { ms: FIRST, hurry: true }
+            : !inn
+              ? share(g, own ? 0 : WORK + paid - prep.spent())
+              : own
+                ? { ms: document.body.dataset.hallFull ? BITE : SOON, hurry: false }
+                : { ms: now().shown ? SOON : FIRST, hurry: true };
         prep.run(ms, hurry);
       }
       doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens());

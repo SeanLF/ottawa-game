@@ -18,9 +18,11 @@ import { sounds } from "../../sound/sounds.ts";
 import { birdModel, dispose, tray } from "./props";
 import { type Bird, finished, nextBird, objective, type Step, trial } from "./rules";
 
-const KEY = "goose best";
+const KEY = "goose best",
+  PATIENCE = 40_000;
 const TITLE = "Goose on the Loose",
   CLOSED = "Hey! We're closed!",
+  OPENING = "Opening the mall",
   LINE = "The goose declined to comment.";
 const INTRO = [
   "Get fries, feed the goose, lead it out to Rideau Street. The sign shows the way.",
@@ -30,9 +32,20 @@ const INTRO = [
 const far = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y);
 const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
+const opened = async (hall: { wants: () => boolean }, signal?: AbortSignal): Promise<void> => {
+  const last = performance.now() + PATIENCE;
+  while (!hall.wants() && !signal?.aborted) {
+    if (performance.now() > last) throw new Error("Rideau Centre did not open");
+    await new Promise((done) => setTimeout(done, 100));
+  }
+};
+
 export const start: Module["start"] = async (site, _row, signal) => {
   const hall = site.mall?.();
   if (!hall || !site.view) throw new Error("Rideau Centre is unavailable");
+  const empty: Board = { sight: "off", counts: [], hits: 0, hurts: 0, line: "", again: false };
+  site.board({ ...empty, line: OPENING });
+  await opened(hall, signal);
   const { scene, walk, plan } = hall,
     outdoor = site.view.scene;
   const doors = plan.doors.filter((d) => d.to === "Rideau Street");
@@ -52,7 +65,6 @@ export const start: Module["start"] = async (site, _row, signal) => {
     const [x, y] = spotOf(door, 0, out);
     return out > doorSize.front ? { x, y, z: door.street, level: null } : at(x, y, door.level);
   };
-  const empty: Board = { sight: "off", counts: [], hits: 0, hurts: 0, line: "", again: false };
   const [bird, guards] = await Promise.all([birdModel(scene), watch(scene, walk, trial.loops)]);
   if (signal?.aborted) {
     bird.end();
