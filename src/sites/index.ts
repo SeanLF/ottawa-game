@@ -1,4 +1,5 @@
 import type { BufferGeometry } from "three";
+import type { Kind } from "../design/item-kind.ts";
 import type { Row, Shape, Stock } from "../furniture/stock.ts";
 import * as gas from "./gas.ts";
 import kinds from "./kinds.json" with { type: "json" };
@@ -20,7 +21,7 @@ export const withSites = <T extends Pick<Stock, "kinds" | "rows">>(data: T): T =
     rows: Record<string, Row[]> = Object.fromEntries(
       Object.entries(data.rows ?? {}).map(([k, list]) => [k, [...list]]),
     );
-  const more = stands().map((s, k) => {
+  const more = stands().map((s, k): Kind => {
     const [x, y] = s.at;
     (rows[`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`] ??= []).push([
       had.length + k,

@@ -14,6 +14,7 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import { named } from "../draw/blocks/named.ts";
 import { Stuff } from "./light.ts";
 import { scan } from "./sets.ts";
 import { lying, type World } from "./weather.ts";
@@ -73,7 +74,7 @@ export const laneSkin = (world: World): Stuff => {
       normal: normalMap(texture(tar.n, at), vec2(1)) as unknown as V3,
     }),
     m = new Stuff();
-  m.name = "lane";
+  named("lane", m);
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.normalNode = top.normal;

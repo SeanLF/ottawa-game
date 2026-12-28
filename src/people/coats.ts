@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { chance } from "../core/chance.ts";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector2, Vector3 } from "three";
@@ -569,10 +570,7 @@ export const winter = (id, row = table.people[id]) => {
     );
   } else if (row.hat === "bearskin") {
     const N = 40,
-      tuft = (k, q) => {
-        const s = Math.sin((k % N) * 12.9898 + q * 78.233) * 43758.5453;
-        return (s - Math.floor(s) - 0.5) * 0.011;
-      };
+      tuft = (k, q) => (chance(k % N, q) - 0.5) * 0.011;
     const ring = (t, q, scale = 1) =>
       round(N).map((k) => {
         const a = (k / N) * TURN - Math.PI,

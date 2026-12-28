@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import table from "./tricks.json" with { type: "json" };
 
 export interface Trick {
@@ -183,22 +184,18 @@ export interface Watches {
   after: number;
   lasts: number;
 }
-const { far: SEES, looks, claps, crowd: MOST } = table.watchers,
-  luck = (own: number, salt: number): number => {
-    const v = Math.sin(own * 12.9898 + salt * 78.233) * 43758.5453;
-    return v - Math.floor(v);
-  };
+const { far: SEES, looks, claps, crowd: MOST } = table.watchers;
 export const watches = (
   own: number,
   salt: number,
   far: number,
   { good, many, claps: had }: { good: boolean; many: number; claps: number },
 ): Watches | null => {
-  if (far > SEES || luck(own, salt) > looks) return null;
-  const hands = good && had < Math.min(MOST, 1 + many) && luck(own, salt + 0.5) < claps;
+  if (far > SEES || chance(own, salt) > looks) return null;
+  const hands = good && had < Math.min(MOST, 1 + many) && chance(own, salt + 0.5) < claps;
   return {
     claps: hands,
-    after: 0.25 + 0.6 * luck(own, salt + 0.25),
-    lasts: hands ? 2 + 1.6 * luck(own, 7) : 1.6 + 1.6 * luck(own, 5),
+    after: 0.25 + 0.6 * chance(own, salt + 0.25),
+    lasts: hands ? 2 + 1.6 * chance(own, 7) : 1.6 + 1.6 * chance(own, 5),
   };
 };

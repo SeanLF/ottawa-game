@@ -1,42 +1,52 @@
-// @ts-nocheck
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import type { Tile } from "../contracts/answers.ts";
+import type { Fences } from "../furniture/fences.ts";
 import { withWorks } from "../furniture/works.ts";
 import models from "../placed/models.json" with { type: "json" };
 import placed from "../placed/rows.json" with { type: "json" };
-import { postsOf } from "../placed/rows.ts";
+import { type Model, postsOf, type Row } from "../placed/rows.ts";
 
 export const CELL = 128;
-const floats = (text) => {
+const floats = (text: string) => {
   const b = Buffer.from(text, "base64"),
     a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
-  return (size) => Array.from({ length: a.length / size }, (_, k) => Array.from(a.subarray(k * size, (k + 1) * size)));
+  return (size: number): number[][] =>
+    Array.from({ length: a.length / size }, (_, k) => Array.from(a.subarray(k * size, (k + 1) * size)));
 };
-const picture = async (text) => {
+const picture = async (text: string): Promise<(x: number, y: number) => Buffer> => {
   const { data, info } = await sharp(Buffer.from(text.split(",")[1], "base64"))
     .raw()
     .toBuffer({ resolveWithObject: true });
-  return (x, y) => {
-    const at = (v, n) => Math.min(n - 1, Math.floor((v / CELL - Math.floor(v / CELL)) * n)),
+  return (x: number, y: number) => {
+    const at = (v: number, n: number) => Math.min(n - 1, Math.floor((v / CELL - Math.floor(v / CELL)) * n)),
       o = (at(y, info.height) * info.width + at(x, info.width)) * info.channels;
     return data.subarray(o, o + 3);
   };
 };
-export const cityAt = (kit, address) => {
-  const read = (file) => JSON.parse(readFileSync(`${kit}/${file}`, "utf8")),
+export interface Cell {
+  walls: number[][];
+  posts: number[][];
+  paved: (x: number, y: number) => Buffer;
+  drive: (x: number, y: number) => Buffer;
+  house: (x: number, y: number) => boolean;
+  height: (x: number, y: number) => number;
+}
+export const cityAt = (kit: string, address: string) => {
+  const read = (file: string) => JSON.parse(readFileSync(`${kit}/${file}`, "utf8")),
     stock = withWorks(read("furniture-7.json")),
-    fences = read("fences-3.json").rows,
-    known = new Map();
-  const load = async (i, j) => {
+    fences: Fences = read("fences-3.json"),
+    known = new Map<string, Promise<Cell>>();
+  const load = async (i: number, j: number): Promise<Cell> => {
     const cell = `${i},${j}`,
-      d = await (await fetch(`${address}/tile/${i}/${j}`)).json(),
-      posts = [],
+      d: Tile = await (await fetch(`${address}/tile/${i}/${j}`)).json(),
+      posts: number[][] = [],
       solid = Buffer.from(d.solid, "base64"),
       ground = floats(d.ground)(1).flat(),
       n = d.n;
-    for (const [, , , ...cm] of fences[cell] ?? []) {
+    for (const [, , , ...cm] of fences.rows[cell] ?? []) {
       let [x, y] = [i * CELL, j * CELL];
-      const line = [];
+      const line: number[][] = [];
       for (let k = 0; k < cm.length; k += 2) {
         x += cm[k] / 100;
         y += cm[k + 1] / 100;
@@ -60,11 +70,11 @@ export const cityAt = (kit, address) => {
       posts,
       paved: await picture(d.mask),
       drive: await picture(d.drive),
-      house: (x, y) => {
+      house: (x: number, y: number) => {
         const k = Math.floor(y - j * CELL) * CELL + Math.floor(x - i * CELL);
         return ((solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
       },
-      height: (x, y) => {
+      height: (x: number, y: number) => {
         const u = (x - i * CELL) / 2,
           v = (y - j * CELL) / 2,
           a = Math.min(n - 2, Math.floor(u)),
@@ -79,12 +89,16 @@ export const cityAt = (kit, address) => {
     };
   };
   return {
-    cell: (i, j) => {
+    cell: (i: number, j: number) => {
       const key = `${i},${j}`,
         had = known.get(key) ?? load(i, j);
       known.set(key, had);
       return had;
     },
-    placed: placed.flatMap((row) => postsOf(row, models[row.model]).map(({ x, y, r }) => [x, y, r + 0.1])),
+    placed: (placed as Row[]).flatMap((row) =>
+      postsOf(row, (models as unknown as Record<string, Pick<Model, "wide" | "long" | "solid">>)[row.model]).map(
+        ({ x, y, r }) => [x, y, r + 0.1],
+      ),
+    ),
   };
 };

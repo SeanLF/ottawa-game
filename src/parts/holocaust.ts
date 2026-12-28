@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { dice } from "../core/chance.ts";
 import { letters } from "./extras.ts";
 import { frameOf, pen } from "./classic.ts";
 import { cross, type sheet, unit } from "./sheet.ts";
@@ -165,11 +166,7 @@ export const holocaust = (s: Sheet, x: number, y: number, detail: boolean) => {
     d.face(p, away, LOOK, CONCRETE);
   }
   if (!detail) return;
-  let q = 71;
-  const r = () => {
-    q = (q * 16807) % 2147483647;
-    return q / 2147483647;
-  };
+  const r = dice(71, 0);
   for (let k = 0; k < bank.t.length && k < 1e5; k += 3) {
     if (r() > 0.42) continue;
     const p = [0, 1, 2].map((e) => [0, 1, 2].map((c) => bank.v[bank.t[k + e] * 3 + c])),

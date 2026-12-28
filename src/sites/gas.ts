@@ -1,7 +1,10 @@
 import { type BufferGeometry, CylinderGeometry, TorusGeometry } from "three";
+import { z } from "zod";
+import { colour } from "../design/item-kind.ts";
 import { block, GLOW, painted, PAINT, plate } from "../furniture/forms.ts";
 import { within } from "../design/polygon.ts";
-import { hash } from "../green/chance.ts";
+import { hash } from "../core/chance.ts";
+import { join as joined } from "../draw/shape.ts";
 import {
   canopyOf,
   clear,
@@ -16,14 +19,24 @@ import {
   toward,
 } from "./rules.ts";
 import type { Site, Stand } from "./site.ts";
-import { join as joined } from "../draw/shape.ts";
 
-export interface Row {
-  sizes: [wide: number, deep: number][];
-  reach: number;
-  liveries: { name: string; band: string; trim: string }[];
-  prices: { low: number; spread: number; diesel: number };
-}
+const positive = z.number().positive();
+export const gasKind = z.strictObject({
+  match: z.strictObject({
+    osm: z.tuple([z.string(), z.string()]),
+    overture: z.array(z.string()).min(1),
+    sure: z.number().min(0).max(1),
+    merge: positive,
+    roof: positive,
+    shop: positive,
+    ground: positive,
+  }),
+  sizes: z.array(z.tuple([positive, positive])).min(1),
+  reach: positive,
+  liveries: z.array(z.strictObject({ name: z.string().min(1), band: colour, trim: colour })).min(1),
+  prices: z.strictObject({ low: positive, spread: positive, diesel: positive }),
+});
+export type Row = z.infer<typeof gasKind>;
 const BAY = 4.5,
   MOST = 4,
   PUMP = 1.15,

@@ -1,3 +1,4 @@
+import { chance } from "../core/chance.ts";
 import { KINDS } from "../green/kinds.ts";
 import type { Spot } from "../houses/outline.ts";
 import { bygone } from "./bygone.ts";
@@ -23,10 +24,6 @@ const kinds = (trees.kinds as [(typeof KINDS)[number], number][]).map(([name, sh
   share,
 }));
 const onRailway = (x: number, y: number, room = 0): boolean => bygone.track?.(x, y, room) ?? false;
-const dice = (x: number, y: number, n: number): number => {
-  const s = Math.sin(x * 12.9898 + y * 78.233 + n * 37.719) * 43758.5453;
-  return s - Math.floor(s);
-};
 const inside = (x: number, y: number, i: number, j: number): boolean =>
   Math.floor(x / CELL) === i && Math.floor(y / CELL) === j;
 const rim = ({ u, v, long, deep }: Field): number => Math.min(u, v, long - u, deep - v);
@@ -34,17 +31,17 @@ const rim = ({ u, v, long, deep }: Field): number => Math.min(u, v, long - u, de
 const farmOf = (i: number, j: number, { long, deep }: Field): Plot[] => {
   const high = !beside(j, false),
     seed = Math.abs(i * 7.31 + j * 13.17) % 97,
-    left = long * yard.at + long * 0.3 * dice(i, j, 1);
+    left = long * yard.at + long * 0.3 * chance(i, j, 1);
   const plot = (use: Plot["use"], from: number, back: number, [wide, far]: readonly number[], n: number): Plot => {
     const v = half + yard.set + back,
       spot = (u: number): Spot => placeIn(i, j, u, high ? deep - v : v),
       [p, q] = [spot(from), spot(from + wide)];
-    return { a: high ? q : p, b: high ? p : q, deep: far, use, seed: seed + n, like: dice(i, j, n + 2) };
+    return { a: high ? q : p, b: high ? p : q, deep: far, use, seed: seed + n, like: chance(i, j, n + 2) };
   };
   const behind = yard.house[1] + yard.gap;
   return [
     plot("home", left, 0, yard.house, 0),
-    plot("barn", left + 9 + 8 * dice(i, j, 5), behind, yard.barn, 31),
+    plot("barn", left + 9 + 8 * chance(i, j, 5), behind, yard.barn, 31),
     plot("back", left - 9, behind - 6, yard.shed, 62),
   ];
 };
@@ -77,7 +74,7 @@ export const farStands = (x: number, y: number, area: number, top: number, half:
   area < SMALL.area &&
   top < SMALL.top &&
   !onRailway(x, y, half) &&
-  (inTown(x, y) ? !isOpen(x, y) && dice(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
+  (inTown(x, y) ? !isOpen(x, y) && chance(x, y, 0) < builtAt(x, y) * 0.8 : atFarm(x, y));
 
 export const treeOf = (name: string, x: number, y: number, high: number): Tree => ({
   x,
@@ -97,8 +94,8 @@ export const keeps = (x: number, y: number): boolean => {
     roadAt(x, y) < -1 &&
     (f.crop === "wood" ||
       (rim(f) < trees.rim
-        ? dice(x, y, 3) < 0.7
-        : (f.crop === "pasture" || f.crop === "stumps") && dice(x, y, 3) < trees.lone))
+        ? chance(x, y, 3) < 0.7
+        : (f.crop === "pasture" || f.crop === "stumps") && chance(x, y, 3) < trees.lone))
   );
 };
 export const wild = (i: number, j: number): Tree[] => {
@@ -106,21 +103,21 @@ export const wild = (i: number, j: number): Tree[] => {
     step = trees.apart;
   for (let b = Math.floor((j * CELL) / step); b * step < (j + 1) * CELL; b += 1)
     for (let a = Math.floor((i * CELL) / step); a * step < (i + 1) * CELL; a += 1) {
-      const x = (a + 0.12 + 0.76 * dice(a, b, 1)) * step,
-        y = (b + 0.12 + 0.76 * dice(a, b, 2)) * step;
+      const x = (a + 0.12 + 0.76 * chance(a, b, 1)) * step,
+        y = (b + 0.12 + 0.76 * chance(a, b, 2)) * step;
       if (!inside(x, y, i, j) || inTown(x, y)) continue;
       const f = fieldAt(x, y),
         edge = rim(f),
         deep = f.crop === "wood";
       if (
         deep
-          ? edge < 2 || dice(a, b, 3) > trees.share
-          : edge > 1.6 || edge < 0.5 || f.crop === "oats" || dice(a, b, 3) > trees.row
+          ? edge < 2 || chance(a, b, 3) > trees.share
+          : edge > 1.6 || edge < 0.5 || f.crop === "oats" || chance(a, b, 3) > trees.row
       )
         continue;
       if (roadAt(x, y) > -2.6 || onRailway(x, y)) continue;
-      let left = dice(a, b, 4);
-      const high = (trees.high[0] + (trees.high[1] - trees.high[0]) * dice(a, b, 5)) * (deep ? 1 : 0.75);
+      let left = chance(a, b, 4);
+      const high = (trees.high[0] + (trees.high[1] - trees.high[0]) * chance(a, b, 5)) * (deep ? 1 : 0.75);
       out.push({
         x,
         y,
@@ -140,12 +137,12 @@ const strewn = (i: number, j: number, apart: number, share: number, fits: (f: Fi
           const [x, y] = placeIn(
             f.i,
             f.j,
-            u + (dice(u, v, f.i) - 0.5) * apart * 0.5,
-            v + (dice(v, u, f.j) - 0.5) * apart * 0.3,
+            u + (chance(u, v, f.i) - 0.5) * apart * 0.5,
+            v + (chance(v, u, f.j) - 0.5) * apart * 0.3,
           );
           if (
             inside(x, y, i, j) &&
-            dice(x, y, 6) < share &&
+            chance(x, y, 6) < share &&
             !inTown(x, y) &&
             roadAt(x, y) < -3 &&
             !onRailway(x, y) &&
@@ -191,11 +188,11 @@ export const fencesIn = (i: number, j: number): Panel[] => {
       v0 = low ? half + road : 0,
       v1 = f.deep - (high ? half + road : 0),
       farm = isFarm(f.i, f.j)
-        ? f.long * yard.at + f.long * 0.3 * dice(f.i, f.j, 1) + yard.house[0] + 3
-        : f.long * (0.3 + 0.4 * dice(f.i, f.j, 8));
+        ? f.long * yard.at + f.long * 0.3 * chance(f.i, f.j, 1) + yard.house[0] + 3
+        : f.long * (0.3 + 0.4 * chance(f.i, f.j, 8));
     run(f, (u, off) => placeIn(f.i, f.j, u, v0 + off), 0, f.long, farm);
     if (high) run(f, (u, off) => placeIn(f.i, f.j, u, v1 + off), 0, f.long, farm);
-    run(f, (v, off) => placeIn(f.i, f.j, off, v), v0, v1, v0 + (v1 - v0) * (0.25 + 0.5 * dice(f.j, f.i, 9)));
+    run(f, (v, off) => placeIn(f.i, f.j, off, v), v0, v1, v0 + (v1 - v0) * (0.25 + 0.5 * chance(f.j, f.i, 9)));
   }
   return out;
 };

@@ -3680,20 +3680,6 @@
   {
     "type": "dependency",
     "from": "src/pistes/shod.ts",
-    "to": "src/people/clothes.ts",
-    "unresolvedTo": "../people/clothes",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/shod.ts",
     "to": "src/people/riders.json",
     "unresolvedTo": "../people/riders.json",
     "dependencyTypes": [

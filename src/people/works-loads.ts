@@ -1,8 +1,8 @@
 import { CircleGeometry } from "three";
 import hauled from "../loads/loads.json" with { type: "json" };
 import spec from "../street/works.json" with { type: "json" };
-import { DARK, KIND, p3, prism } from "./shapes.ts";
-import { type Builder, rounded } from "./works-tractor-block.ts";
+import { type Builder, DARK, KIND, p3, prism } from "./shapes.ts";
+import { rounded } from "./works-tractor-block.ts";
 
 const steel = "#898e8b",
   amber = "#ffac27",
@@ -14,10 +14,11 @@ const LOAD = 21,
 const STAKES = [-3.7, -1.6, 0.6];
 const { logs: PILE, tones: BARK } = hauled.loads["timber-truck"];
 const SIDES = [-1, 1];
-interface Place {
+export interface Place {
+  front: number;
   rear: number;
-  cab: number;
   axles: number[];
+  cab: number;
 }
 type Log = [x: number, y: number, r: number, back: number, front: number];
 const tail = (b: Builder, rear: number) => {

@@ -1,7 +1,7 @@
+import { chance } from "../core/chance.ts";
 import { among } from "../cities/city";
 import * as THREE from "three";
 import { me, uni } from "../core/core";
-import { hash } from "../design/compose";
 import { past } from "../old/shader";
 import { world } from "../core/world";
 import { field } from "./field";
@@ -192,12 +192,12 @@ export const planes = async (
   const standing = (dream: boolean): Seen[] =>
     (dream ? port.parked : [...port.parked, ...(live && world.get().now ? port.seats : [])]).flatMap(
       ([x, y, turn]: Stand, k) =>
-        hash(k, 31) < (dream ? 0.55 : 0.8) && !jet.gone.has(1e10 + k)
+        chance(k, 31) < (dream ? 0.55 : 0.8) && !jet.gone.has(1e10 + k)
           ? [
               {
                 id: 1e10 + k,
-                kind: dream || hash(k, 32) < 0.35 ? 1 : 0,
-                coat: hash(k, 33),
+                kind: dream || chance(k, 32) < 0.35 ? 1 : 0,
+                coat: chance(k, 33),
                 x,
                 y,
                 z: ground(x, y) ?? home,
@@ -246,7 +246,7 @@ export const planes = async (
         q = where(t, now + 0.5),
         speed = Math.hypot(p.vx, p.vy),
         flies = p.z !== null,
-        had = turned.get(id) ?? { way: speed > 1 ? Math.atan2(p.vy, p.vx) : hash(id % 1e5, 3) * 6.28, bank: 0 },
+        had = turned.get(id) ?? { way: speed > 1 ? Math.atan2(p.vy, p.vx) : chance(id % 1e5, 3) * 6.28, bank: 0 },
         turning = flies && now - t.last.at < 20 ? t.last.turn : 0;
       had.way = between(
         had.way,
@@ -263,7 +263,7 @@ export const planes = async (
         {
           id,
           kind: t.last.kind,
-          coat: hash(id % 1e5, 8),
+          coat: chance(id % 1e5, 8),
           x: p.x,
           y: p.y,
           z: flies ? Math.max(z, p.z ?? z) : z,

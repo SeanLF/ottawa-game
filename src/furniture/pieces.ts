@@ -1,7 +1,9 @@
 import { Color } from "three";
 import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
-import type { Kind, Level, Row } from "./stock.ts";
+import type { Kind } from "../design/item-kind.ts";
+import { kindTop } from "../design/item-rules.ts";
+import type { Level, Row } from "./stock.ts";
 
 const LOTS = 9973,
   HALF = Math.PI / 2;
@@ -26,7 +28,7 @@ const linear = (code: string): [number, number, number] => {
   return [hue.r, hue.g, hue.b];
 };
 export const under = ({ looks, size }: Pick<Kind, "looks" | "size">, top: (shape: string) => number): boolean =>
-  looks.every((l) => l.parts.every(([shape, , , up = 0]) => (up + top(shape)) * (size?.[1] ?? 1) < SITS_UNDER));
+  kindTop({ looks, size }, top) < SITS_UNDER;
 export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts: Part[]; stands: Stand[] } => {
   const parts: Part[] = [],
     stands: Stand[] = [];

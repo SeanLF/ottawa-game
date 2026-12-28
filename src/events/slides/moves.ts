@@ -1,19 +1,18 @@
-// @ts-nocheck
 import { Quaternion, Vector3 } from "three";
 import { bake } from "../../people/bakes.ts";
-import { rig } from "../../people/pose.ts";
+import { type Body, rig } from "../../people/pose.ts";
 import { facing } from "../../people/stance.ts";
 import { SLEDGE } from "./sledge.ts";
 
 const [folk, out] = process.argv.slice(2),
-  v = (x, y, z) => new Vector3(x, y, z),
-  tip = (deg) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180);
-const sitter = (body) => {
+  v = (x: number, y: number, z: number) => new Vector3(x, y, z),
+  tip = (deg: number) => new Quaternion().setFromAxisAngle(v(1, 0, 0), (deg * Math.PI) / 180);
+const sitter = (body: Body) => {
   const { of, arm, leg, start, grip } = rig(body),
     reach = arm("l")[0] + arm("l")[1],
     size = reach / 0.56,
     long = leg("l")[0] + leg("l")[1];
-  return (act, k) => {
+  return (act: keyof typeof SLEDGE.acts, k: number) => {
     const now = start(),
       a = (k / SLEDGE.acts[act].frames) * Math.PI * 2,
       shake = 0.012 * Math.sin(a * 3),
@@ -25,7 +24,7 @@ const sitter = (body) => {
     for (const [s, sign] of [
       ["l", 1],
       ["r", -1],
-    ]) {
+    ] as const) {
       const f = (up ? v(sign * 0.25, 1, 0.1) : v(sign * -0.1, -0.7, 0.75)).normalize(),
         palm = up ? v(-sign * 0.3, 0, 1) : v(-sign, 0, 0),
         flat = palm.addScaledVector(f, -palm.dot(f)).normalize(),
@@ -48,7 +47,10 @@ const sitter = (body) => {
 };
 bake(
   SLEDGE.lesson,
-  Object.fromEntries(Object.entries(SLEDGE.acts).map(([act, one]) => [act, { ...one, speed: 0 }])),
+  Object.fromEntries(Object.entries(SLEDGE.acts).map(([act, one]) => [act, { ...one, speed: 0 }])) as Record<
+    keyof typeof SLEDGE.acts,
+    (typeof SLEDGE.acts)[keyof typeof SLEDGE.acts] & { speed: number }
+  >,
   (body) => ({ pose: sitter(body) }),
   folk,
   out,

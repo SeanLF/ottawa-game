@@ -1,3 +1,4 @@
+import { speck } from "../core/chance.ts";
 import { z } from "zod";
 import raw from "./blast.json" with { type: "json" };
 
@@ -50,10 +51,6 @@ export const sizeOf = (long: number): number => 0.5 + long / 17;
 const G = 9.81,
   BOUNCE = 0.28,
   TAU = Math.PI * 2;
-const dice = (k: number, n: number): number => {
-  const s = Math.sin(k * 91.345 + n * 47.853) * 47453.5453;
-  return s - Math.floor(s);
-};
 export interface Piece {
   x: number;
   y: number;
@@ -64,12 +61,12 @@ export interface Piece {
 export const leaves = (k: number, { face, v, into, size }: Blast): [vx: number, vy: number, up: number] => {
   const on = { wall: -0.12, ground: 0.3, water: 0.12 }[into] * Math.min(v, 160),
     wide = (into === "wall" ? 0.42 : 1) * Math.PI,
-    way = face + (into === "wall" ? Math.PI : 0) + (dice(k, 1) - 0.5) * wide * 2 * (into === "wall" ? 1 : 0.9),
-    out = (5 + 17 * dice(k, 2)) * (0.7 + 0.3 * size);
+    way = face + (into === "wall" ? Math.PI : 0) + (speck(k, 1) - 0.5) * wide * 2 * (into === "wall" ? 1 : 0.9),
+    out = (5 + 17 * speck(k, 2)) * (0.7 + 0.3 * size);
   return [
-    Math.cos(face) * on * dice(k, 3) + Math.cos(way) * out,
-    Math.sin(face) * on * dice(k, 3) + Math.sin(way) * out,
-    (into === "wall" ? 3 : 8) + 15 * dice(k, 4),
+    Math.cos(face) * on * speck(k, 3) + Math.cos(way) * out,
+    Math.sin(face) * on * speck(k, 3) + Math.sin(way) * out,
+    (into === "wall" ? 3 : 8) + 15 * speck(k, 4),
   ];
 };
 export const piece = (k: number, b: Blast, since: number, floor = b.floor): Piece => {
@@ -81,12 +78,12 @@ export const piece = (k: number, b: Blast, since: number, floor = b.floor): Piec
     t = Math.min(since, first),
     u = Math.min(Math.max(0, since - first), again),
     gone = t + u * 0.4,
-    spins = (3 + 9 * dice(k, 5)) * (dice(k, 6) < 0.5 ? -1 : 1);
+    spins = (3 + 9 * speck(k, 5)) * (speck(k, 6) < 0.5 ? -1 : 1);
   return {
     x: b.x + vx * gone,
     y: b.y + vy * gone,
     z: since < first ? b.z + up * t - (G * t * t) / 2 : floor + hits * BOUNCE * u - (G * u * u) / 2,
-    turn: dice(k, 7) * TAU + spins * gone,
+    turn: speck(k, 7) * TAU + spins * gone,
     lies: since >= first + again,
   };
 };

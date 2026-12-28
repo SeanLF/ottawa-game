@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
+import { identified } from "../contracts/material-looks.ts";
 import {
   attribute,
   exp,
@@ -84,13 +85,13 @@ const iceParts = (spill?: { map: THREE.Texture; glow: Glow }): Parts => {
     glow: lampGlow.mul(0.45).add(edgeColour(spill.glow, where).mul(amount.mul(amount)).mul(now.night).mul(0.28)) as V3,
   };
 };
-const plain = new Surface("rink", () => iceParts());
+const plain = new Surface(identified("rink"), () => iceParts());
 const glowing = new WeakMap<Loop, { glow: Glow; surface: Surface }>();
 const surfaceFor = (loop: Loop, frame: Frame, glow?: Glow): Surface => {
   if (!glow) return plain;
   const had = glowing.get(loop);
   if (had?.glow === glow) return had.surface;
-  const surface = new Surface("rink", () => iceParts({ map: edgeField(loop, frame, glow), glow }));
+  const surface = new Surface(identified("rink"), () => iceParts({ map: edgeField(loop, frame, glow), glow }));
   glowing.set(loop, { glow, surface });
   return surface;
 };

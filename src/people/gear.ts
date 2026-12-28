@@ -1,20 +1,29 @@
-// @ts-nocheck
 import { Vector3 } from "three";
-import { PIECE } from "./tailor.ts";
+import { cloth, PIECE, type Shares } from "./tailor.ts";
 
 const UP = new Vector3(0, 1, 0),
   TURN = Math.PI * 2,
   PROUD = 0.015,
   COLUMNS = 16,
   AROUND = 14;
-const line = (n) => Array.from({ length: n + 1 }, (_, k) => k / n);
-export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) => {
+const line = (n: number) => Array.from({ length: n + 1 }, (_, k) => k / n);
+interface Gear {
+  c: ReturnType<typeof cloth>;
+  face: (y: number, a: number, more?: number) => Vector3;
+  radius: (y: number, a: number) => number;
+  waist: number;
+  shoulder: Vector3;
+  tall: number;
+  weigh: (p: Vector3) => Shares;
+  rich: boolean;
+}
+export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }: Gear) => {
   const low = waist + 0.058 * tall,
     arm = shoulder.y - 0.13 * tall,
     narrow = shoulder.y - 0.045 * tall,
     top = shoulder.y + 0.022 * tall,
     half = shoulder.x * 0.67;
-  const aimed = (y, x) => {
+  const aimed = (y: number, x: number) => {
     let a = 0,
       b = Math.PI / 2;
     if (radius(y, b) < x) return b;
@@ -53,7 +62,7 @@ export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) 
       weigh,
     );
   }
-  const crest = (a, x) => {
+  const crest = (a: number, x: number) => {
     let y = shoulder.y + 0.1 * tall;
     while (y > narrow && radius(y, a) * Math.sin(a) < x) y -= 0.002;
     return y;
@@ -73,12 +82,12 @@ export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) 
       weigh,
     );
   }
-  const box = (a, y, wide, high, deep, from, hold) => {
+  const box = (a: number, y: number, wide: number, high: number, deep: number, from: number, hold?: Vector3) => {
     const n = new Vector3(Math.sin(a), 0, Math.cos(a)),
       r = new Vector3(Math.cos(a), 0, -Math.sin(a)),
       o = face(y, a, from),
       own = weigh(hold ?? o),
-      soft = (v) => Math.sign(v) * Math.abs(v) ** 0.35;
+      soft = (v: number) => Math.sign(v) * Math.abs(v) ** 0.35;
     c.sheet(
       [
         [0, 1],
@@ -101,7 +110,7 @@ export const gearOf = ({ c, face, radius, waist, shoulder, tall, weigh, rich }) 
     );
   };
   const side = Math.PI / 2,
-    belt = (a) => face(waist, a, 0.01);
+    belt = (a: number) => face(waist, a, 0.01);
   for (const a of rich ? [0.62, 0.98, side + 0.15, 2.5, -2.5, -0.7] : [0.8, side + 0.1, 2.5, -0.75])
     box(a, waist - 0.006, 0.052, 0.078, 0.028, 0.008, belt(a));
   box(0.5, top - 0.085, 0.036, 0.06, 0.022, PROUD);

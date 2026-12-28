@@ -1,4 +1,6 @@
+import { family, identified, optionsOf, type MaterialLook } from "../contracts/material-looks.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
+import { named } from "../draw/blocks/named.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { quality } from "../detail/settings";
@@ -25,6 +27,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import { hash, hashNode, smooth } from "../core/chance.ts";
 import { CELL, HALF, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -32,7 +35,7 @@ import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
 import { sow } from "./lawn";
-import { Bed, hash, plain, ROW, smooth, year } from "./common";
+import { Bed, plain, ROW, year } from "./common";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -41,8 +44,8 @@ type V4 = Node<"vec4">;
 
 const CLOSE = [12, 13.5, 15],
   HALF_CARD = 0.74,
-  SOD = 15,
-  FINE = 5.5,
+  SOD = optionsOf(family("low", "core"), "blade").height,
+  FINE = optionsOf(family("low", "turf"), "blade").height,
   CLEAR = 0.85,
   ALONE = 60,
   STEP = 0.42,
@@ -157,12 +160,6 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
     self.value.set(s.x, s.y, s.z, s.w);
   }),
   eye = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value));
-const hashAt = (p: V2): F => {
-  const q = vec3(p.x, p.y, p.x).mul(0.1031).fract(),
-    d = q.dot(vec3(q.y, q.z, q.x).add(33.33)),
-    a = q.add(d);
-  return a.x.add(a.y).mul(a.z).fract() as unknown as F;
-};
 const noiseAt = (p: V2): F => mx_noise_float(p) as unknown as F;
 const risen = (p: V2, born: F): F => {
   const t = clamp(now.time.sub(born).sub(p.distance(eye.xy).mul(0.0025)).sub(0.6).div(1.2), 0, 1) as F;
@@ -274,7 +271,7 @@ const lowPaintOf = (v: LowVars, source: THREE.Texture, card: boolean) => {
     pixel = (card ? paint.colour.mul(v.open.min(1)) : paint.colour.mul(v.open)) as V3;
   return { pixel, hole };
 };
-const lowSurface = (name: string, source: THREE.Texture, card: boolean): Surface => {
+const lowSurface = (name: MaterialLook, source: THREE.Texture, card: boolean): Surface => {
   const made = new Surface(
     name,
     (): ReturnType<Surface["parts"]> => {
@@ -287,7 +284,7 @@ const lowSurface = (name: string, source: THREE.Texture, card: boolean): Surface
         cs = kind.y.cos() as F,
         sn = kind.y.sin() as F,
         k = kind.z.sub(DAISY).abs().lessThan(0.5).and(season.z.greaterThan(MAY)).select(float(TULIP), kind.z) as F,
-        tone = hashAt(tree.xy),
+        tone = hashNode(tree.xy),
         hue = noiseAt(tree.xy.mul(0.13).add(5)),
         far = vec3(tree.x, tree.y, tree.z.add(0.3)).distance(eye) as F,
         have = dreamAt(tree.xy)
@@ -370,7 +367,7 @@ const build = async (scene: THREE.Scene) => {
     sheet,
   ]);
   Object.assign(all, { isArrayTexture: true });
-  cardLook = lowSurface("low-card", all, true);
+  cardLook = lowSurface(identified(family("low", "card")), all, true);
   for (const m of waiting) m.material = cardLook;
   waiting.length = 0;
   return kinds.map((kind, k) => {
@@ -383,8 +380,8 @@ const build = async (scene: THREE.Scene) => {
             alphaTest: 0.4,
             alphaToCoverage: true,
           })
-        : lowSurface("low-near", pages[k], false);
-    if (turf) m.name = `low-${kind}`;
+        : lowSurface(identified(family("low", "near")), pages[k], false);
+    if (turf) named(family("low", kind === "turf" ? "turf" : "core"), m);
     return new Bed(
       scene,
       turf ? 2600 : 700,

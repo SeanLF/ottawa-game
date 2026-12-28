@@ -1,3 +1,5 @@
+import { family } from "../contracts/material-looks.ts";
+import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -33,8 +35,11 @@ const shaped = (scene: THREE.Object3D, name: string): THREE.BufferGeometry => {
 const seenIn = (scene: THREE.Scene, level: Detail, shapes: THREE.BufferGeometry[], maps: THREE.Texture[]): Bed => {
   const { room, into, out, receive } = reach[level],
     [leaf, wood] = [
-      new THREE.MeshLambertMaterial({ name: "leaf-grown", map: maps[0], side: THREE.DoubleSide, alphaTest: 0.42 }),
-      new THREE.MeshLambertMaterial({ name: "wood-grown", map: maps[1] }),
+      named(
+        family("leaf", "grown"),
+        new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: 0.42 }),
+      ),
+      named(family("wood", "grown"), new THREE.MeshLambertMaterial({ map: maps[1] })),
     ];
   leaf.defines = wood.defines = range(into, out);
   return new Bed(

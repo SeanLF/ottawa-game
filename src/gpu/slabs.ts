@@ -1,7 +1,7 @@
+import { chanceNode } from "../core/chance.ts";
 import type { Node } from "three/webgpu";
 import { float, max, min, mix, positionWorld, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
 import { evenly, scan, spots } from "./sets.ts";
-import * as shapes from "./shapes";
 import type { World } from "./weather.ts";
 
 type F = Node<"float">;
@@ -27,8 +27,8 @@ export const slabbed = ({ noise }: World, from: V2 = uv()): { stone: V3; form: {
     near = min(toAcross, toAlong),
     joint = smoothstep(JOINT, soft.add(JOINT), near).oneMinus().mul(far),
     behind = smoothstep(0.012, soft.add(0.012), across.sub(BEHIND).abs()).oneMinus().mul(far),
-    one = shapes.chance(cell),
-    two = shapes.chance(cell.add(vec2(37, 11))),
+    one = chanceNode(cell),
+    two = chanceNode(cell.add(vec2(37, 11))),
     xz = positionWorld.xz,
     grain = scan("render"),
     mean = evenly(vec3(...(grain.mean as [number, number, number]))),
@@ -36,7 +36,7 @@ export const slabbed = ({ noise }: World, from: V2 = uv()): { stone: V3; form: {
     stain = spots(noise, 5, xz).r.sub(0.5).mul(0.3).add(1),
     wander = spots(noise, 0.7, xz).g.sub(0.5),
     weed = joint.mul(step(0.93, two)).mul(smoothstep(0.42, 0.62, spots(noise, 0.9, xz).a)),
-    patch = step(0.985, shapes.chance(cell.add(vec2(5, 71)))).mul(
+    patch = step(0.985, chanceNode(cell.add(vec2(5, 71)))).mul(
       smoothstep(
         0.22,
         0.28,

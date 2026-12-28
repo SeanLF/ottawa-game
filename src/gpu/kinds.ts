@@ -1,66 +1,18 @@
+import { type MaterialKind, materialLook } from "../contracts/material-looks.ts";
 import { sortOf } from "./known.ts";
-export type Kind =
-  | "ground"
-  | "road"
-  | "paving"
-  | "house"
-  | "piece"
-  | "masonry"
-  | "brick"
-  | "roof"
-  | "thing"
-  | "placed"
-  | "leaf"
-  | "bark"
-  | "shrub"
-  | "blade"
-  | "glass"
-  | "glow"
-  | "water"
-  | "fountain"
-  | "line"
-  | "sign"
-  | "flag"
-  | "cover"
-  | "none"
-  | "plain";
+export type Kind = MaterialKind | "plain";
 export interface Known {
   key: string;
   type: string;
   picture?: boolean;
   has: (attribute: string) => boolean;
 }
-const ROWS: readonly (readonly [RegExp, Kind])[] = [
-  [/^low-(turf|core)$/, "blade"],
-  [/^(tree-flat|low-|bank|rink$)/, "none"],
-  [/^ground$/, "ground"],
-  [/^(deck|lane|track)$/, "road"],
-  [/^paving /, "paving"],
-  [/^nordic /, "house"],
-  [/^(masonry|shore)$/, "masonry"],
-  [/^(wall|beam)$/, "brick"],
-  [/^roofAir2$/, "roof"],
-  [/^furniture$/, "thing"],
-  [/^placed /, "placed"],
-  [/^leaf-/, "leaf"],
-  [/^wood-/, "bark"],
-  [/^shrub/, "shrub"],
-  [/^(houseglass|partglass|pane|clearpane)$/, "glass"],
-  [/^lampglass$/, "glow"],
-  [/^water$/, "water"],
-  [/^fountain (stone|water|falls)$/, "fountain"],
-  [/^(line|mark)$/, "line"],
-  [/^sign$/, "sign"],
-  [/^country flag$/, "flag"],
-  [/^covers$/, "cover"],
-];
-const SHADER = /^(Raw)?ShaderMaterial$/;
 export const kindOf = ({ key, type, picture, has }: Known): Kind => {
-  if (type === "ShadowMaterial" || SHADER.test(type)) return "none";
-  const row = ROWS.find(([word]) => word.test(key));
-  if (row && (row[1] !== "sign" || has("cell"))) return row[1];
+  if (type === "ShadowMaterial" || type === "ShaderMaterial" || type === "RawShaderMaterial") return "none";
+  const kind = materialLook(key)?.kind;
+  if (kind && kind !== "piece" && (kind !== "sign" || has("cell"))) return kind;
   if (has("tree") && has("kind")) return has("part") ? "shrub" : "leaf";
-  return !picture && has("color") && (sortOf(key) >= 0 || key === "partsolid") ? "piece" : "plain";
+  return !picture && has("color") && (kind === "piece" || sortOf(key) >= 0) ? "piece" : "plain";
 };
 const PAIR = /vec2\((-?[\d.e]+), (-?[\d.e]+)\)/;
 export const pairOf = (text: unknown, or: readonly [number, number]): readonly [number, number] => {

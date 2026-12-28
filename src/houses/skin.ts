@@ -1,15 +1,9 @@
 import * as THREE from "three";
+import { named } from "../draw/blocks/named.ts";
 
-const walls = () => {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.FrontSide, roughness: 0.85 });
-  m.name = "housewall";
-  return m;
-};
-const glass = () => {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0 });
-  m.name = "houseglass";
-  return m;
-};
+const walls = () =>
+  named("housewall", new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.FrontSide, roughness: 0.85 }));
+const glass = () => named("houseglass", new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0 }));
 const cast = () => {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.name = "housedepth";

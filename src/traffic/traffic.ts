@@ -21,7 +21,8 @@ import { blank, join, lane, long, onward, type Path, shorten, spot, track } from
 import { berth, due, hold } from "./plough";
 import { spray } from "./spray.ts";
 import { now as skyNow } from "../draw/blocks/now.ts";
-import type { Model, Row } from "../placed/rows";
+import type { Model } from "../placed/models.ts";
+import type { Row } from "../placed/rows";
 import { drives, trimmed } from "../road/roads";
 import {
   allowed,

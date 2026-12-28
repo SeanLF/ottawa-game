@@ -1,14 +1,11 @@
+import { dice } from "../../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CALM, type Happens, long, next, pallor, petted, posed, type Soul, type State } from "./soul.ts";
 
 const quiet: Happens = { t: 0, fear: false, bite: false, shot: false, cures: false, spared: false, calms: 6, turns: 4 };
-const dice = (seed: number) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
 const live = (spared: boolean, seed: number, cures = false): State[] => {
-  const roll = dice(seed),
+  const roll = dice(seed, 0),
     seen: State[] = [];
   let soul: Soul = CALM;
   for (let t = 0; t < 120; t += 0.1) {
@@ -81,7 +78,7 @@ test("a new zombie gets up before it walks, and a shot one falls before it lies"
 });
 test("a child turns only from a bite and recovers upright on the first hit", () => {
   for (let seed = 1; seed <= 300; seed += 1) {
-    const t = dice(seed)() * 100,
+    const t = dice(seed, 0)() * 100,
       child = { ...quiet, t, gentle: true, cures: true };
     assert.equal(next(CALM, { ...child, shot: true }).state, "calm");
     const bitten = next(CALM, { ...child, bite: true }),

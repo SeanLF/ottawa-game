@@ -1,10 +1,19 @@
-// @ts-nocheck
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { Vector3 } from "three";
 import { slim, writer } from "../../tools/models/glb.ts";
 import { io } from "./source.ts";
-import { caster, patches } from "./tailor.ts";
+import { caster, patches, type Shares } from "./tailor.ts";
 
+interface Mesh {
+  at: number[];
+  up: number[];
+  uv: number[];
+  joints: number[];
+  shares: number[];
+  garb: number[];
+  puff: number[];
+  index: number[];
+}
 const [from, folk] = process.argv.slice(2),
   NAME = "cart-horse",
   SHEET = [1536, 1024],
@@ -16,9 +25,12 @@ const [from, folk] = process.argv.slice(2),
   TURN = Math.PI * 2;
 if (existsSync(`${folk}/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name`);
-const raw = (k, T) => {
+const raw = <T extends Float32Array | Uint8Array | Uint32Array>(
+  k: string,
+  Kind: { new (buffer: ArrayBufferLike): T },
+): T => {
   const b = readFileSync(`${from}/horse.${k}`);
-  return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  return new Kind(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
 };
 const old = {
     at: raw("v", Float32Array),
@@ -46,8 +58,8 @@ const SPINE = 0,
     [21, 1],
     [22, 1],
   ]);
-const skin = (k) => old.uv[k * 2] < SKIN,
-  hair = (k) => !skin(k) && old.uv[k * 2 + 1] > 0.484;
+const skin = (k: number) => old.uv[k * 2] < SKIN,
+  hair = (k: number) => !skin(k) && old.uv[k * 2 + 1] > 0.484;
 const keeps = new Uint8Array(count);
 for (const piece of patches(old.tri, count)) {
   const tack = !skin(piece[0]) && !hair(piece[0]),
@@ -56,18 +68,18 @@ for (const piece of patches(old.tri, count)) {
 }
 const body = old.tri.filter((_, q) => skin(old.tri[q - (q % 3)])),
   cast = caster(old.at, Array.from(body)),
-  out = (o, d, most = 0.7) => cast(o, d.normalize(), most);
-const mesh = () => ({ at: [], up: [], uv: [], joints: [], shares: [], garb: [], puff: [], index: [] });
-const smooth = (a, b, x) => {
+  out = (o: Vector3, d: Vector3, most = 0.7) => cast(o, d.normalize(), most);
+const mesh = (): Mesh => ({ at: [], up: [], uv: [], joints: [], shares: [], garb: [], puff: [], index: [] });
+const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-const sheet = (m, rows, box, weigh, closed = false) => {
+const sheet = (m: Mesh, rows: Vector3[][], box: keyof typeof BOX, weigh: (p: Vector3) => Shares, closed = false) => {
   const base = m.at.length / 3,
     wide = rows[0].length,
     [x, y, w, h] = BOX[box],
     n = rows.map((r) => r.map(() => new Vector3())),
-    at = (r, k) => rows[r][closed ? (k + wide) % wide : Math.min(wide - 1, Math.max(0, k))];
+    at = (r: number, k: number) => rows[r][closed ? (k + wide) % wide : Math.min(wide - 1, Math.max(0, k))];
   for (let r = 0; r < rows.length; r += 1)
     for (let k = 0; k < wide; k += 1)
       n[r][k] = at(r, k + 1)
@@ -105,8 +117,8 @@ const sheet = (m, rows, box, weigh, closed = false) => {
       m.index.push(...(out2 > 0 ? [a, b, d, a, d, c] : [a, d, b, a, c, d]));
     }
 };
-const v = (x, y, z) => new Vector3(x, y, z),
-  trunk = (p) => {
+const v = (x: number, y: number, z: number) => new Vector3(x, y, z),
+  trunk = (p: Vector3): Shares => {
     const back = smooth(-0.05, -0.45, p.x);
     return back <= 0
       ? [[SPINE, 1]]
@@ -117,8 +129,18 @@ const v = (x, y, z) => new Vector3(x, y, z),
             [PELVIS, back],
           ];
   },
-  evened = (r) => r.map((d, k) => (r[(k + r.length - 1) % r.length] + 2 * d + r[(k + 1) % r.length]) / 4);
-const band = (m, x, wide, a0, a1, off, n, box = "strap", lean = 0) => {
+  evened = (r: number[]) => r.map((d, k) => (r[(k + r.length - 1) % r.length] + 2 * d + r[(k + 1) % r.length]) / 4);
+const band = (
+  m: Mesh,
+  x: number,
+  wide: number,
+  a0: number,
+  a1: number,
+  off: number,
+  n: number,
+  box: keyof typeof BOX = "strap",
+  lean = 0,
+) => {
   const rows = [-0.5, 0.5].map((s) => {
     const far = Array.from({ length: n }, (_, k) => {
         const a = ((a0 + ((a1 - a0) * k) / (n - 1)) * Math.PI) / 180,
@@ -134,14 +156,21 @@ const band = (m, x, wide, a0, a1, off, n, box = "strap", lean = 0) => {
   sheet(m, rows, box, trunk);
   return rows;
 };
-const strap = (m, line, wide, weigh, box = "strap", across = v(0, 1, 0)) =>
+const strap = (
+  m: Mesh,
+  line: Vector3[],
+  wide: number,
+  weigh: (p: Vector3) => Shares,
+  box: keyof typeof BOX = "strap",
+  across = v(0, 1, 0),
+) =>
   sheet(
     m,
     [-0.5, 0.5].map((s) => line.map((p) => p.clone().addScaledVector(across, s * wide))),
     box,
     weigh,
   );
-const tack = (m, fine) => {
+const tack = (m: Mesh, fine: boolean) => {
   const n = fine ? 28 : 12,
     top = v(0.5, 1.76, 0),
     low = v(0.96, 1.02, 0),
@@ -277,16 +306,16 @@ const tack = (m, fine) => {
         );
   }
 };
-const drawn = [...old.tri].reduce((list, _, q) => {
+const drawn = [...old.tri].reduce((list: number[], _: number, q: number) => {
   if (!(q % 3 || !keeps[old.tri[q]])) list.push(q);
   return list;
 }, []);
-const level = async (name, fine, goal) => {
+const level = async (name: string, fine: boolean, goal: number) => {
   const m = mesh(),
     place = new Int32Array(count).fill(-1),
     locks = patches(old.tri, count).filter((p) => hair(p[0])),
-    thin = new Set(fine ? [] : locks.flatMap((p, k) => (k % 3 ? p : [])));
-  const put = (k) => {
+    thin: Set<number> = new Set(fine ? [] : locks.flatMap((p, k) => (k % 3 ? p : [])));
+  const put = (k: number): number => {
     if (place[k] < 0) {
       place[k] = m.at.length / 3;
       m.at.push(...old.at.subarray(k * 3, k * 3 + 3));
@@ -318,7 +347,7 @@ const level = async (name, fine, goal) => {
       ],
       k * 8,
     );
-  const coat = slim(
+  const coat: Uint32Array = slim(
     new Uint32Array(body),
     old.at,
     soft,

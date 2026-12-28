@@ -1,3 +1,4 @@
+import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -56,13 +57,9 @@ const boards = new Surface("lumber piles", () => {
     high = varying(p.y.mul(scaleY)) as unknown as Node<"float">,
     face = varying(n.z.abs().greaterThan(0.5).select(float(1), float(0))) as unknown as Node<"float">,
     close = smoothstep(0.01, 0.04, fwidth(high)).oneMinus(),
-    grain = sin(high.mul(91).add(across.mul(37)).add(own.y.mul(741)))
-      .mul(43758.5453)
-      .fract(),
+    grain = sineNode(high.mul(91).add(across.mul(37)).add(own.y.mul(741))),
     row = high.div(0.056).floor(),
-    rowSeed = sin(row.mul(127.1).add(own.y.mul(917)))
-      .mul(43758.5453)
-      .fract(),
+    rowSeed = sineNode(row.mul(127.1).add(own.y.mul(917))),
     base = mix(vec3(0.47, 0.345, 0.195), vec3(0.205, 0.182, 0.155), own.x)
       .mul(grain.mul(0.22).add(0.9))
       .mul(rowSeed.mul(0.22).add(0.9)),
