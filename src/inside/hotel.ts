@@ -1,6 +1,7 @@
 import type { Tools } from "./joinery.ts";
 import type { Point } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
+import { putSeat } from "./seats.ts";
 
 const GREY = (v: number): Tint => [v, v, v],
   SCREEN: Tint = [0.02, 0.02, 0.025],
@@ -88,23 +89,14 @@ const bag = (
   for (const e of [-1, 1])
     put("metal", about(ahead, 0.012), about(left + e * 0.085, 0.01), [up + high, up + high + 0.045], GREY(0.8));
 };
-const padded = ({ put, half }: Tools, stuff: "cloth" | "ruby"): void => {
-  const seats = Math.max(1, Math.round((half * 2 - 0.44) / 0.6)),
-    each = (half * 2 - 0.44) / seats,
-    leg = half - 0.14;
-  put(stuff, [-0.4, 0.38], [-half + 0.1, half - 0.1], [0.12, 0.3], GREY(0.72));
-  put(stuff, [-0.46, -0.24], [-half + 0.08, half - 0.08], [0.12, 0.84], GREY(0.86));
-  put(stuff, [-0.48, -0.2], [-half + 0.05, half - 0.05], [0.8, 0.88], GREY(0.95));
-  for (let j = 0; j < seats; j += 1) {
-    const mid = (j - (seats - 1) / 2) * each;
-    put(stuff, [-0.24, 0.42], about(mid, each / 2 - 0.012), [0.3, 0.46], GREY(1.02));
-    put(stuff, [-0.26, -0.14], about(mid, each / 2 - 0.03), [0.46, 0.78], GREY(1.06));
-  }
-  for (const e of [-1, 1]) {
-    put(stuff, [-0.44, 0.38], about(e * (half - 0.12), 0.1), [0.12, 0.56], GREY(0.84));
-    put(stuff, [-0.45, 0.42], about(e * (half - 0.11), 0.13), [0.56, 0.66], GREY(0.98));
-    for (const q of [-0.36, 0.32]) put("wood", about(q, 0.035), about(e * leg, 0.035), [0, 0.12], GREY(0.4));
-  }
+const padded = ({ kit, t, z }: Tools, stuff: "cloth" | "ruby"): void => {
+  const seed = stuff === "ruby" ? 0 : Math.round(Math.abs(t.at[0] * 13 + t.at[1] * 7)) + 1;
+  putSeat(kit.paint, "sofa", seed, {
+    at: t.at,
+    turn: t.turn,
+    z,
+    wide: t.wide,
+  });
 };
 export const HOTEL: Record<string, (k: Tools) => void> = {
   reception: (k) => {
