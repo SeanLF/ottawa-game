@@ -23,6 +23,10 @@ test("a black car that was saved before the paints changed stays the same make a
     assert.equal(gained(has, { model, paint: "#303133" }).first, false, model);
   }
 });
+test("the decorated car that he kept before is the one on the street now", () => {
+  const { paint } = traffic.cars.duty.decorated;
+  assert.equal(gained(shelf("decorated", "#17191f"), { model: "decorated", paint }).first, false);
+});
 test("a saved patrol car keeps the paint that its lettering is chosen by", () => {
   assert.equal(Object.values(shelf("guard-suv", "#12172f")).flat()[0].paint, guards.cars.pps.paint);
 });
