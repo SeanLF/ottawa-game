@@ -81,7 +81,7 @@ export const put = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, siz
     ),
   box = (x: number, y: number, z: number) => new BoxGeometry(x, y, z);
 const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 },
-  worst = (views: Record<string, number>, but: string) =>
+  worst = (views: Record<string, number>, but?: string) =>
     Math.max(
       ...Object.entries(views)
         .filter(([view]) => view !== but)
@@ -89,7 +89,7 @@ const LIMIT = { holes: 0.001, shape: 0.025, ink: 0.025 },
     );
 const shells = new Map<string, Shell>();
 let sound = true;
-export const cast = async (id: string, level: string, h: Shell, joint: string) => {
+export const cast = async (id: string, level: string, h: Shell, joint?: string) => {
   const file = `${rides}/${id}-${level}.glb`,
     fine = level === "near",
     count = await write(
