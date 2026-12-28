@@ -72,7 +72,7 @@ const fill = async (built: Built) => {
     root.name = `Corner ${row}`;
     root.position.set(cfg.origin[0] + dx, cfg.field.level, -(cfg.origin[1] + dy));
     built.scene.add(root);
-    for (const place of row === "new" ? cfg.placements : cfg.old) await applyPlace(built, tools, root, place, row);
+    for (const place of row === "new" ? cfg.placements : cfg.before) await applyPlace(built, tools, root, place, row);
     await settle(built, tools, root);
   }
   return rows;
