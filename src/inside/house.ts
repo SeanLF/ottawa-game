@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { carve, fill } from "../contracts/cuts.ts";
 import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture";
 import { me } from "../core/core";
 import { cursor, type Hit } from "../page/cursor";
@@ -7,12 +8,12 @@ import { type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import { beyond, type Opening, type Portal } from "./portal";
 import { pictureOf } from "./picture";
+import { type Eye, eyeOutside, past, THROUGH } from "./side.ts";
 
 type CityPicture = CityView<THREE.Scene, THREE.PerspectiveCamera>;
 export type Look = Doorway<THREE.Scene, THREE.PerspectiveCamera>;
 export interface World {
   city: CityPicture;
-  warm: (city: CityPicture, eye: () => THREE.PerspectiveCamera) => void;
   draw: (views: Picture<THREE.Scene, THREE.PerspectiveCamera>) => void;
 }
 export interface Leaves {
@@ -58,6 +59,7 @@ const inLine = (a: Opening, b: Opening): boolean =>
   Math.abs((a.at[0] - b.at[0]) * b.out[0] + (a.at[1] - b.at[1]) * b.out[1]) < 0.1 &&
   a.out[0] * b.out[0] + a.out[1] * b.out[1] > 0.99;
 
+const CARVED = 14;
 export const house = ({
   outdoors,
   scene,
@@ -97,16 +99,10 @@ export const house = ({
     gates.all.reduce((a, b) =>
       Math.hypot(b.door.at[0] - x, b.door.at[1] - y) < Math.hypot(a.door.at[0] - x, a.door.at[1] - y) ? b : a,
     );
+  const eye = (): Eye => [camera.position.x, -camera.position.z],
+    inside = (): boolean => within() && !eyeOutside(nearest(me.x, me.y), eye());
   const room: RoomView<THREE.Scene, THREE.PerspectiveCamera> = { kind: "room", scene, camera };
   const above = new THREE.PerspectiveCamera();
-  const towardOutside = (): THREE.PerspectiveCamera => {
-    const opening =
-      views.find((v) => v.sees(me.x, me.y, camera.position.y))?.o ?? openings.get(nearest(me.x, me.y))?.from;
-    if (!opening) return camera;
-    const eye = camera.clone();
-    eye.lookAt(opening.at[0], camera.position.y, -opening.at[1]);
-    return eye;
-  };
   const cityThrough = (city: CityPicture): CityPicture => {
     if (high === null && (joined || !seen.length)) return city;
     above.copy(camera, false);
@@ -195,7 +191,7 @@ export const house = ({
     },
     aloft: (): boolean => high !== null,
     look: (z: number): boolean => {
-      const inn = within();
+      const inn = inside();
       seen = [];
       joined = false;
       let beside: Opening | null = null;
@@ -205,10 +201,14 @@ export const house = ({
       for (const [l, { from, into }] of openings) {
         const far = Math.hypot(me.x - l.door.at[0], me.y - l.door.at[1]),
           out = outOf(l.door, me.x, me.y) - sizes.front;
+        if (far < CARVED && (inn || shown())) carve(l, from);
+        else fill(l);
         if (
           far > (inn ? sizes.seen : sizes.live) ||
           doors.closed?.(l) ||
-          (inn ? out >= 0 || Math.abs(z - l.door.street) > HOLD || !sight(l, me.x, me.y) : out < 0 || !shown())
+          (inn
+            ? out >= 0 || Math.abs(z - l.door.street) > HOLD || !sight(l, me.x, me.y)
+            : past(l, eye()) < -THROUGH || !shown())
         )
           continue;
         const o = inn ? from : into,
@@ -242,12 +242,13 @@ export const house = ({
       return !inn || seen.length > 0 || settling > 0;
     },
     rest: (): void => {
+      for (const l of openings.keys()) fill(l);
       seen = [];
       high = null;
       doors.sees?.(NONE);
     },
-    draw: ({ city, draw, warm }: World, more: readonly Look[] = []): void => {
-      if (!within()) {
+    draw: ({ city, draw }: World, more: readonly Look[] = []): void => {
+      if (!inside()) {
         doors.street.visible = false;
         const doorways = seen.length ? [{ openings: seen.map(({ o }) => o), room }, ...more] : more;
         draw([{ ...city, doorways }]);
@@ -257,7 +258,6 @@ export const house = ({
       const outsideVisible = high !== null || seen.length > 0;
       doors.street.visible = !outsideVisible;
       draw(pictureOf(cityThrough(city), room, outsideVisible));
-      if (!outsideVisible) warm(city, towardOutside);
     },
   };
   return {

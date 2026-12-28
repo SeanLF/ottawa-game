@@ -1,9 +1,7 @@
 import * as THREE from "three/webgpu";
 import {
   builtinAOContext,
-  toneMapping,
   uniform,
-  workingToColorSpace,
   diffuseColor,
   mix,
   mrt,
@@ -19,6 +17,7 @@ import {
   velocity,
 } from "three/tsl";
 import { guest } from "./guest";
+import { overlay } from "./overlay.ts";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { ssgi } from "three/addons/tsl/display/SSGINode.js";
@@ -110,7 +109,6 @@ export const pipe = (
 };
 
 type Room = RoomView<THREE.Scene, THREE.PerspectiveCamera>;
-type RoomPicture = readonly [Room] | readonly [CityView<THREE.Scene, THREE.PerspectiveCamera>, Room];
 export class RoomPass extends THREE.PassNode {
   private clearColor = new THREE.Color();
 
@@ -137,39 +135,17 @@ export class RoomPass extends THREE.PassNode {
   }
 }
 
-export const compose = (renderer: THREE.WebGPURenderer, roomPass: RoomPass, cityPass?: THREE.PassNode) => {
-  const exposure = uniform(1),
-    passes = cityPass ? [cityPass, roomPass] : [roomPass],
-    line = new THREE.RenderPipeline(renderer);
-  const [bottom, top] = passes.map((layer) => {
-    const raw = layer.getTextureNode() as unknown as THREE.Node<"vec4">,
-      alpha = raw.a,
-      room = layer === roomPass,
-      colour = room ? vec4(raw.rgb.div(alpha.max(0.0001)), alpha) : raw;
-    return { alpha, rgb: toneMapping(TONE, room ? 1 : exposure, colour).rgb };
-  });
-  const rgb = top ? bottom.rgb.mul(top.alpha.oneMinus()).add(top.rgb.mul(top.alpha)) : bottom.rgb.mul(bottom.alpha);
-  line.outputColorTransform = false;
-  line.outputNode = workingToColorSpace(vec4(rgb, 1), THREE.SRGBColorSpace);
-  const draw = (next: RoomPicture, cityExposure: number): void => {
-    exposure.value = cityExposure;
-    roomPass.use(next.length === 2 ? next[1] : next[0]);
-    if (cityPass && next.length === 2) cityPass.camera = next[0].camera;
-    line.render();
-  };
-  return {
-    draw,
-    dispose: () => line.dispose(),
-  };
-};
-
+const NEAR = 1,
+  DEEP = 2,
+  FLAT = 0.01;
 export const doorways = (roomPass: (room: Room) => RoomPass) => {
   const group = new THREE.Group(),
     exposure = uniform(1),
     make = (room: Room) => {
       const layer = roomPass(room),
-        geometry = new THREE.PlaneGeometry(),
+        geometry = new THREE.BoxGeometry().translate(0, 0, -0.5),
         material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }),
+        over = overlay(layer, exposure),
         texture = layer.getTextureNode() as unknown as THREE.Node<"vec4">;
       material.colorNode = texture.context({ getUV: () => screenUV }).rgb.div(exposure.max(0.0001));
       return {
@@ -177,7 +153,9 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
         geometry,
         material,
         meshes: [] as THREE.Mesh[],
+        over,
         dispose: () => {
+          over.dispose();
           material.dispose();
           geometry.dispose();
         },
@@ -189,17 +167,28 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
     for (const { room, openings } of view.doorways ?? []) {
       const kept = scenes.get(room.scene, () => make(room));
       kept.layer.use(room);
+      kept.over.forget();
       for (const [i, opening] of openings.entries()) {
         const { at, out, low, high, half } = opening;
         const mesh = kept.meshes[i] ?? new THREE.Mesh(kept.geometry, kept.material);
         kept.meshes[i] = mesh;
         mesh.position.set(at[0], (low + high) / 2, -at[1]);
         mesh.rotation.y = Math.atan2(out[0], -out[1]);
-        mesh.scale.set(2 * half, high - low, 1);
+        const { x, z } = view.camera.position,
+          before = (x - at[0]) * out[0] - (z + at[1]) * out[1];
+        mesh.scale.set(2 * half, high - low, before < NEAR ? DEEP : FLAT);
         group.add(mesh);
       }
     }
     guest(view.scene, group, show);
   };
-  return { draw, drop: scenes.drop };
+  const cover = (scene: THREE.Scene, room: Room, cityExposure: number, show: () => void): void => {
+    exposure.value = cityExposure;
+    const { layer, over } = scenes.get(room.scene, () => make(room));
+    layer.use(room);
+    over.follow(room.camera);
+    group.add(over.mesh);
+    guest(scene, group, show);
+  };
+  return { draw, cover, drop: scenes.drop };
 };
