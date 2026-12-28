@@ -5,25 +5,6 @@ export const skirtOf = (type: number, high: number, wide: number) => {
   const s = SKIRT[KINDS[type]];
   return s ? Math.min(high * 1.3 * s, Math.max((high / 1.3) * s, wide)) : 0;
 };
-export const SHRUBS = [
-  "shrub",
-  "lilac",
-  "dogwood",
-  "column",
-  "mound",
-  "cedar",
-  "box",
-  "plume",
-  "reed",
-  "bloom",
-  "cover",
-  "climber",
-  "sapling",
-  "willow",
-  "planter",
-  "spruce",
-] as const;
-export type Shrub = (typeof SHRUBS)[number];
 export const FRAMES = 8;
 export interface Shape {
   high: number;

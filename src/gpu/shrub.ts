@@ -22,7 +22,6 @@ import {
   vec4,
 } from "three/tsl";
 import { Leaf } from "./light";
-import { hedgeTints } from "../green/hedge.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -32,7 +31,7 @@ const LEAF = [0, 2, 1, 4, 3, 4, 0, 6, 7, 8, 13, 5, 0, 0, 0, 3],
   BARE = [10, 10, 10, 4, 3, 10, 0, 6, 7, 9, 10, 10, 10, 10, 10, 3],
   BULK = [11, 11, 11, 12, 12, 12, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12],
   SPRIG = [14, 16, 15],
-  TINTS: Rgb[] = [
+  TINTS: readonly Rgb[] = [
     [0.88, 1.3, 0.56],
     [0.8, 1.2, 0.6],
     [0.82, 1.24, 0.66],
@@ -50,7 +49,6 @@ const LEAF = [0, 2, 1, 4, 3, 4, 0, 6, 7, 8, 13, 5, 0, 0, 0, 3],
     [0.8, 1.22, 0.58],
     [0.5, 0.84, 0.6],
   ];
-for (const [index, colour] of hedgeTints) TINTS[index] = colour;
 
 const is = (code: F, k: number): F => step(code.sub(k).abs(), 0.5) as unknown as F;
 const from = (code: F, list: readonly number[]): F =>
@@ -96,11 +94,8 @@ const picture = (leaves: THREE.Texture, v: ReturnType<typeof vertex>) => {
     c = texture(leaves, at).depth(told.z.add(0.5).floor()),
     far = at.mul(512),
     mip = max(far.dFdx().dot(far.dFdx()), far.dFdy().dot(far.dFdy())).log2().mul(0.5).max(0),
-    block = core.mul(step(4.5, k)).mul(step(k, 6.5)),
-    flat = vec4(vec3(0.08, 0.12, 0.06), 1),
-    ink = mix(c, flat, block) as unknown as Node<"vec4">,
-    alpha = mix(mix(c.a.mul(mip.mul(0.26).add(1)), float(1), max(told.w, v.timber)), float(1), block);
-  return { c: ink, alpha };
+    alpha = mix(c.a.mul(mip.mul(0.26).add(1)), float(1), max(told.w, v.timber));
+  return { c, alpha };
 };
 
 const dyed = (v: ReturnType<typeof vertex>, c: Node<"vec4">): V3 => {
