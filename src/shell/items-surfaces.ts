@@ -10,7 +10,6 @@ import surfaces from "../inside/surfaces.json" with { type: "json" };
 import type { Role } from "../inside/surface-rows.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
-import { drawn } from "../inside/relief.ts";
 
 type LookRow = { kind: string; [key: string]: unknown };
 const TABLE = looks as Record<string, LookRow>,
@@ -257,8 +256,9 @@ const nordicBoard = (key: string) => {
   );
   return group;
 };
-const insideBoard = (role: Role) => {
-  const row = surfaces[role] as { picture: string; size: number },
+const insideBoard = async (role: Role) => {
+  const { drawn } = await import("../inside/relief.ts"),
+    row = surfaces[role] as { picture: string; size: number },
     texture = drawn(row.picture as Parameters<typeof drawn>[0]).clone(),
     group = new THREE.Group();
   Object.assign(texture, {
