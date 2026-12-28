@@ -15,7 +15,22 @@
     "heightDistance": 0.85,
     "eyeHeight": 1.7,
     "startBack": 4,
-    "tilt": -0.12
+    "tilt": -0.12,
+    "columns": 12,
+    "rowGap": 3.2,
+    "blockGap": 8,
+    "signGap": 2.4,
+    "hide": 150
+  },
+  "sign": {
+    "width": 6.4,
+    "height": 1.3,
+    "lean": 0.28,
+    "pixels": [1024, 208],
+    "padding": 40,
+    "font": "700 112px system-ui",
+    "ink": "#f7f4e9",
+    "paper": "#262d27"
   },
   "label": {
     "width": 1.8,
