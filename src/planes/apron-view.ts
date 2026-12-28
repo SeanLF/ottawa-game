@@ -4,11 +4,11 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { block, joined } from "../furniture/forms.ts";
 import { TERMINAL_PLAN } from "../parts/terminal.ts";
 import { apron, type Item, type Kind } from "./apron.ts";
-import { cart, type Load } from "./cart.ts";
-import train from "./cart.json" with { type: "json" };
+import { carts } from "./carts.ts";
 import bridges from "./bridges.json" with { type: "json" };
 import type { Airport } from "./pattern";
 import { berthsOf, vehiclesOf } from "./ramp.ts";
+import type { Pose } from "./towing.ts";
 
 const WHITE = "#d6d6d0",
   YELLOW = "#d9a514",
@@ -37,10 +37,6 @@ const SHAPES: Record<"stairs" | "chock" | "cone", () => THREE.BufferGeometry[]> 
     ...[0.3, 0.22, 0.14, 0.07].map((w, k) => box([w, 0.19, w], [0, 0.14 + k * 0.19, 0], k === 1 ? WHITE : ORANGE)),
   ],
 };
-const carted = ({ x, y, turn }: Item, load: Load) =>
-  (train.places as [number, Load][])
-    .filter(([, own]) => own === load)
-    .map(([ahead]) => ({ x: x + Math.cos(turn) * ahead, y: y + Math.sin(turn) * ahead, turn }));
 const boxOf = ({ x, y, turn, long, wide }: Item) => ({
   x,
   y,
@@ -78,18 +74,23 @@ export const gear = (scene: THREE.Scene, port: Airport, ground: (x: number, y: n
       joined(parts()),
       items.filter((i) => i.kind === (kind as Kind)),
     );
-  for (const load of ["open", "curtain"] as const)
-    put(
-      `${load} cart`,
-      cart(load),
-      items.filter((i) => i.kind === "train").flatMap((i) => carted(i, load)),
-    );
   scene.add(group);
+  const solid = new Map(items.filter((i) => i.kind === "train" || i.kind === "stairs").map((i) => [i, boxOf(i)])),
+    solids = [...solid.values()],
+    luggage = carts(
+      scene,
+      skin,
+      items.filter((i) => i.kind === "train"),
+      ground,
+    );
   return {
-    solids: items.filter((i) => i.kind === "train" || i.kind === "stairs").map(boxOf),
+    solids,
     spots: vehiclesOf(items),
-    show: (away: number): void => {
+    show: (away: number, tug: Pose | null = null): void => {
       group.visible = away < 2500;
+      const left = luggage.show(away < 2500, tug),
+        box = left && solid.get(left);
+      if (box && solids.includes(box)) solids.splice(solids.indexOf(box), 1);
     },
   };
 };

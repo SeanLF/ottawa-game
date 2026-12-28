@@ -722,7 +722,13 @@ const crossed = late(
 const groomed = demand("pistes", () => import("./pistes").then(({ pistes }) => pistes(scene, land.height)));
 const flights = demand("planes", () =>
   import("./planes").then(({ planes }) =>
-    planes(scene, camera, land.height, (x, y) => beyond.now?.there(x, y) ?? false),
+    planes(
+      scene,
+      camera,
+      land.height,
+      (x, y) => beyond.now?.there(x, y) ?? false,
+      () => (walker.pose().ride && taken.now?.model === "apron-tug" ? { ...me, face: walker.pose().face } : null),
+    ),
   ),
 );
 const sands = demand("beaches", () => outskirts.then((out) => beaches(life, out.height, coast.now!)));
