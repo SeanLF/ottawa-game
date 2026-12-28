@@ -11,6 +11,7 @@ const LAYERS = {
     "bridge",
     "seats",
     "furniture",
+    "fountains",
     "placed",
     "beach",
     "water",
