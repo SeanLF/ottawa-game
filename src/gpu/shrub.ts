@@ -127,7 +127,7 @@ const dyed = (v: ReturnType<typeof vertex>, c: Node<"vec4">): V3 => {
     green = mix(l.mul(A.rgb), mix(vec3(l), c.rgb, 0.62), smoothstep(-0.01, 0.05, c.r.sub(c.g)).mul(A.w)),
     flower = mix(
       min(l, 0.16).mul(vec3(0.74, 1.24, 0.5)),
-      min(l, 0.62).mul(B.rgb),
+      min(l, 0.5).mul(B.rgb).mul(0.82),
       smoothstep(0.34, 0.82, c.b.div(max(c.g, 0.01))),
     ),
     body = mix(mix(green, flower, B.w).mul(D.x), C.rgb, C.w),

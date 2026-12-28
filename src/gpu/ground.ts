@@ -31,12 +31,33 @@ type V4 = Node<"vec4">;
 type Picture = THREE.TextureNode<"vec4">;
 type Seen = THREE.Texture | ((at: V2) => Picture);
 const look = (seen: Seen, at: V2): Picture => (typeof seen === "function" ? seen(at) : texture(seen, at)) as Picture;
-export const sodOf = ({ noise }: World, xz: V2): V3 =>
-  mix(
-    mix(vec3(0.07, 0.1, 0.028), vec3(0.092, 0.122, 0.038), spots(noise, 3, xz).a),
-    vec3(0.13, 0.125, 0.06),
-    smoothstep(0.52, 0.72, spots(noise, 23, xz).r).mul(0.35),
-  ) as unknown as V3;
+const MOWN = 4.6;
+export const sodOf = ({ noise }: World, xz: V2): V3 => {
+  const near = spots(noise, 3, xz),
+    wide = spots(noise, 23, xz),
+    green = mix(vec3(0.062, 0.095, 0.026), vec3(0.098, 0.126, 0.038), near.a),
+    dry = smoothstep(0.5, 0.7, wide.r)
+      .mul(0.5)
+      .add(smoothstep(0.62, 0.8, near.b).mul(0.3))
+      .min(0.6),
+    across = xz.x.mul(0.83).add(xz.y.mul(0.56)).div(MOWN),
+    mown = across
+      .mul(Math.PI * 2)
+      .sin()
+      .mul(3)
+      .clamp(-1, 1)
+      .mul(smoothstep(0.08, 0.35, across.fwidth()).oneMinus())
+      .mul(0.07);
+  return mix(green, vec3(0.142, 0.128, 0.056), dry)
+    .mul(smoothstep(0.3, 0.7, wide.g).mul(0.34).add(0.83))
+    .mul(mown.add(1)) as unknown as V3;
+};
+export const tufted = (xz: V2): F => {
+  const lawnSeen = picture("lawn-c", true),
+    blades = evenly(texture(lawnSeen, xz.div(1.7)).rgb).div(LAWN),
+    tufts = evenly(texture(lawnSeen, vec2(xz.y, xz.x.negate()).div(7.3)).rgb).div(LAWN);
+  return blades.mul(tufts).pow(1.25) as unknown as F;
+};
 const LAWN = 0.62,
   AROUND = [
     [-1, -1],
@@ -99,10 +120,8 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       .mul(vec3(0.088, 0.086, 0.08))
       .mul(light.mul(1.6).add(0.75)),
     slabs = poured(tar, world, xz),
-    lawnSeen = picture("lawn-c", true),
-    blades = evenly(texture(lawnSeen, xz.div(1.7)).rgb).div(LAWN),
-    tufts = evenly(texture(lawnSeen, vec2(xz.y, xz.x.negate()).div(7.3)).rgb).div(LAWN),
-    sod = sodOf(world, xz).mul(blades.mul(tufts).pow(1.25)).mul(light.mul(1.8).add(0.62));
+    shaded = smoothstep(0.02, 0.11, evenly(seen)).mul(0.3).add(0.7),
+    sod = sodOf(world, xz).mul(tufted(xz)).mul(light.mul(1.8).add(0.62)).mul(shaded);
   const form = mix(vec3(0.95, 0.85, 0.5), vec3(0.95, 0.88, 0.5), road),
     old = world.old?.() ?? float(0),
     earth = mix(vec3(0.15, 0.118, 0.085), vec3(0.285, 0.236, 0.176), spots(world.noise, 6, xz).g),

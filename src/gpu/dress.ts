@@ -1,4 +1,5 @@
 import { groundSkin, sodOf } from "./ground.ts";
+import { grassed } from "./grassed.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -164,7 +165,10 @@ const makers = (world: World) => {
     },
     piece: (key: string) =>
       key === "housewall" || key === "partsolid"
-        ? (parts ??= wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide))
+        ? (parts ??= grassed(
+            world,
+            wallSkin(world, partWall(), key === "housewall" ? THREE.FrontSide : THREE.DoubleSide),
+          ))
         : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7),
     masonry: (key: string) => {
       const works = key === "shore" ? SHORE : WORKS,
