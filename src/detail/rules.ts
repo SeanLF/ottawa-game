@@ -47,9 +47,10 @@ export const bounds = (signals: Signals): Bounds => {
   return { least: waits > 1 ? "medium" : "low", most: signals.handheld ? "low" : "high", waits };
 };
 
+const STALLS = 0.12;
 export const typical = (frames: readonly number[]): number => {
-  const sorted = [...frames].sort((a, b) => a - b);
-  return 1000 / sorted[Math.floor(sorted.length / 2)];
+  const kept = [...frames].sort((a, b) => a - b).slice(0, Math.ceil(frames.length * (1 - STALLS)));
+  return (1000 * kept.length) / kept.reduce((sum, ms) => sum + ms, 0);
 };
 
 export const sample = (

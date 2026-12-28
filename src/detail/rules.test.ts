@@ -51,4 +51,5 @@ test("a strong computer never drops below medium, a weak one soon does", () => {
 test("a few long stalls do not make a fast computer look slow, steady slowness does", () => {
   assert.ok(typical([...Array.from({ length: 41 }, () => 16.7), 500, 300, 200, 200]) > 59);
   assert.ok(typical(Array.from({ length: 45 }, () => 30)) < 34);
+  assert.ok(typical(Array.from({ length: 45 }, (_, k) => (k < 20 ? 33.3 : 16.7))) < levels.automatic.slowFps);
 });
