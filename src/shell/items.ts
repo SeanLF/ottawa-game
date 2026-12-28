@@ -1,3 +1,4 @@
+import { grassFieldCover } from "../contracts/surfaces.ts";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
@@ -88,7 +89,7 @@ const ground = (scene: THREE.Scene, land: Terrain) => {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(field.x, field.height, -field.y);
   floor.receiveShadow = true;
-  floor.onBeforeRender = () => floor.material.color.copy(grass).lerp(snow, uni.uSeason.value.x);
+  floor.onBeforeRender = () => floor.material.color.copy(grass).lerp(snow, grassFieldCover(uni.uSeason.value.x));
   scene.add(floor);
   return {
     within,

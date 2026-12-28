@@ -1,3 +1,4 @@
+import { iceForms, rinkFrost } from "../contracts/surfaces.ts";
 import { uSeason } from "../winter/season";
 import rules from "./rinks.json" with { type: "json" };
 import type { Post } from "../core/room";
@@ -27,8 +28,7 @@ export const boxOf = (ring: Point[]): Sheet["box"] => {
     ys = ring.map((p) => p[1]);
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 };
-export const frostOf = (kind: keyof typeof rules.kinds): number =>
-  rules.frost[rules.kinds[kind].frost as keyof typeof rules.frost];
+export const frostOf = (kind: keyof typeof rules.kinds): number => rinkFrost(rules.kinds[kind].frost);
 export const iceAt = (x: number, y: number): number | null => {
   const snow = uSeason.value.x;
   for (const {
@@ -38,7 +38,7 @@ export const iceAt = (x: number, y: number): number | null => {
     frost,
   } of sheets)
     if (snow >= frost && x > ax && x < bx && y > ay && y < by && holds(ring, x, y)) return level;
-  return snow >= rules.frost.early ? frozen.canal(x, y) : null;
+  return iceForms(snow) ? frozen.canal(x, y) : null;
 };
 export const barred = (x: number, y: number, room: number): Post[] => {
   const snow = uSeason.value.x,

@@ -1,3 +1,4 @@
+import { iceForms, openIce } from "../contracts/surfaces.ts";
 import * as THREE from "three";
 import { company } from "../people/bodies";
 import { lots, me, uni } from "../core/core";
@@ -97,7 +98,6 @@ const SHIPPED = [0.27, -0.27].map((x) => ({
   at: [x, paddled.rowing.seat[1] + 0.02, -1.25] as [number, number, number],
   way: [0, 0, 1] as [number, number, number],
 }));
-export const openIce = (snow: number) => snow >= rules.skating;
 const wanted = (metres: number, every: number, most: number) => Math.min(most, Math.round(metres / every));
 export const waterside = async (
   scene: THREE.Scene,
@@ -622,7 +622,7 @@ export const waterside = async (
     frozen = openIce(snow);
     busy = frozen && shown;
     course(snow, month);
-    warm.tend(frozen, snow >= 0.6);
+    warm.tend(frozen, iceForms(snow));
     skate(dt, now, shown && openIce(snow));
     rest(shown && openIce(snow));
     float(dt, now, shown && navigable(month, snow));

@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import { lieOf } from "../../contracts/surfaces.ts";
 import type { Icy } from "../../player/glide.ts";
 
 export const isHill = (model: string): boolean => model === "snow_slides";
@@ -23,7 +24,7 @@ export const HILL = {
 const STEEP = 0.36,
   ROUND = 2,
   JOINS = [11, 20],
-  STOPS = [21, 27];
+  feet = lieOf("sled-hill").feet;
 export const near = (v: number): number =>
   HILL.lanes.reduce((best, m) => (Math.abs(v - m) < Math.abs(v - best) ? m : best), HILL.lanes[0] as number);
 const falls = (u: number): number => (u <= 0 ? 0 : u < ROUND ? (STEEP * u * u) / (2 * ROUND) : STEEP * (u - ROUND / 2));
@@ -89,7 +90,7 @@ export const hillAt = ({ x: x0, y: y0, turn }: Site, ground: Ground) => {
       : {
           way: turn,
           steep: (lane(u, a) - lane(u + 0.5, b)) / 0.5,
-          rough: MathUtils.lerp(0.05, 0.55, MathUtils.smoothstep(u, STOPS[0], STOPS[1])),
+          rough: MathUtils.lerp(feet.low, feet.high, MathUtils.smoothstep(u, feet.from, feet.to)),
           mid: v - mid,
         };
   };

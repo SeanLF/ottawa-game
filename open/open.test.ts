@@ -110,6 +110,8 @@ test("the public code follows every way in which a file names another, and holds
   for (const f of [
     "src/main.ts",
     "src/draw/blocks/garden.ts",
+    "src/old/shopfront.ts",
+    "src/old/trades.ts",
     "src/old/shops.json",
     "src/games/paintball/index.ts",
     "src/chrome/finder.worker.ts",

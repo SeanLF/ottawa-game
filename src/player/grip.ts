@@ -1,6 +1,8 @@
 import { MathUtils } from "three";
 import type { Engine } from "./drive.ts";
-import table from "./grip.json" with { type: "json" };
+import { lieOf, type Lies, wheelGripOf } from "../contracts/surfaces.ts";
+
+const table = lieOf("road").wheels;
 
 export interface Surface {
   snow: number;
@@ -9,22 +11,28 @@ export interface Surface {
   glaze?: number;
   speed?: number;
 }
-export const gripOn = ({ snow, wet, ice, glaze = 0, speed = 0 }: Surface): number =>
-  ice
-    ? table.ice
+export const gripOn = (
+  { snow, wet, ice, glaze = 0, speed = 0 }: Surface,
+  kind: Lies = ice ? "ice" : "road",
+): number => {
+  const grip = wheelGripOf(kind);
+  if (!grip) return table.dry;
+  return ice
+    ? grip.ice
     : Math.min(
         MathUtils.lerp(
-          MathUtils.lerp(table.dry, table.wet, MathUtils.clamp(wet, 0, 1)),
-          table.floats.hold,
+          MathUtils.lerp(grip.dry, grip.wet, MathUtils.clamp(wet, 0, 1)),
+          grip.floats.hold,
           MathUtils.clamp(
-            wet * Math.min(1, Math.max(0, (speed - table.floats.from) / (table.floats.full - table.floats.from))),
+            wet * Math.min(1, Math.max(0, (speed - grip.floats.from) / (grip.floats.full - grip.floats.from))),
             0,
             1,
           ),
         ),
-        MathUtils.lerp(table.dry, table.snow, MathUtils.clamp(snow, 0, 1)),
-        glaze >= 1 ? table.ice : MathUtils.lerp(table.dry, table.ice, MathUtils.clamp(glaze, 0, 1)),
+        MathUtils.lerp(grip.dry, grip.snow, MathUtils.clamp(snow, 0, 1)),
+        glaze >= 1 ? grip.ice : MathUtils.lerp(grip.dry, grip.ice, MathUtils.clamp(glaze, 0, 1)),
       );
+};
 export const onto = (e: Engine, hold: number): Engine =>
   hold >= 1
     ? e

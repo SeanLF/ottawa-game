@@ -1,8 +1,8 @@
 import type { Node } from "three/webgpu";
 import { float, mix, normalWorldGeometry, positionWorld, smoothstep, step, vec3 } from "three/tsl";
 import type { Stuff } from "./light.ts";
-import { evenly, spots } from "./sets.ts";
-import type { World } from "./weather.ts";
+import { evenly } from "./sets.ts";
+import { spots, type World } from "../draw/blocks/weather.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

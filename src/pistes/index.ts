@@ -1,3 +1,5 @@
+import { skiSnow } from "../contracts/surfaces.ts";
+import { snowCover } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, float, fwidth, mix, mx_noise_float, smoothstep, uniform, varying, vec2, vec3 } from "three/tsl";
@@ -16,8 +18,7 @@ const REACH = 320,
   HALF = 1.9,
   LIFT = 0.055,
   STANDS = LIFT + 0.015,
-  ACROSS = 4,
-  LIES = 0.35;
+  ACROSS = 4;
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -47,7 +48,7 @@ const pisteSkin = (): Surface =>
         colour = mix(vec3(0.7, 0.75, 0.82), vec3(0.8, 0.84, 0.89), grain)
           .mul(mix(float(1), float(0.9).add(ridge.mul(0.13)), fine.mul(kind.y).mul(float(1).sub(bed)) as unknown as F))
           .mul(float(1).sub(groove.mul(0.34))) as unknown as V3,
-        alpha = edge.mul(0.86).mul(smoothstep(0.35, 0.6, season.x)) as unknown as F;
+        alpha = edge.mul(0.86).mul(snowCover("piste", season.x)) as unknown as F;
       return { look: "snow", pixel: colour, rough: float(0.75), hole: alpha };
     }),
     {
@@ -146,7 +147,7 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   return {
     over: (px: number, py: number): number => (mesh.visible && on.has(px, py) ? STANDS : 0),
     step: (dt: number): void => {
-      const lies = uni.uSeason.value.x >= LIES,
+      const lies = skiSnow(uni.uSeason.value.x),
         { month, hour } = world.get(),
         { rain } = skies();
       onSkis(dt, lies);

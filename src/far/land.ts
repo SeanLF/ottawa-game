@@ -1,3 +1,4 @@
+import { farLandCover, frostCover } from "../draw/blocks/weather.ts";
 import {
   attribute,
   cameraPosition,
@@ -97,14 +98,14 @@ export const land = (
       ),
       wood = mix(shotLeaf.mul(smoothstep(0.1, 0.19, grey).oneMinus()), plan.wood, known),
       water = mix(smoothstep(0.35, 0.65, shot.a.oneMinus()), plan.water, known),
-      ice = smoothstep(0.35, 0.75, season.x),
+      ice = frostCover("far-land", season.x),
       built = mix(vec3(grey), seen, 0.35).mul(0.5),
       grown = mix(vec3(0.66, 0.92, 0.42).mul(grey), seen, 0.35).mul(0.4),
       summer = mix(mix(built, grown, shotLeaf), plan.colour, known),
       light = evenly(summer).mul(2),
       autumn = mix(summer, vec3(1.95, 0.95, 0.3).mul(light), wood.mul(season.y).mul(0.8)),
       bare = mix(autumn, vec3(0.105, 0.086, 0.072).mul(light.mul(5).add(0.6)), wood.mul(season.w).mul(0.85)),
-      white = smoothstep(0.05, 0.6, season.x).mul(mix(mix(0.92, 0.5, wood), 0.25, hard)),
+      white = farLandCover(season.x, wood, hard),
       ground = mix(bare, vec3(0.7, 0.75, 0.83), white),
       deep = mix(vec3(0.022, 0.034, 0.036), vec3(0.62, 0.67, 0.74), ice),
       step1 = off.mul(0.02).clamp(16, 128),

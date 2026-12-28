@@ -1,8 +1,8 @@
 import { chanceNode } from "../core/chance.ts";
 import type { Node } from "three/webgpu";
 import { float, max, min, mix, positionWorld, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
-import { evenly, scan, spots } from "./sets.ts";
-import type { World } from "./weather.ts";
+import { evenly, scan } from "./sets.ts";
+import { spots, type World } from "../draw/blocks/weather.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

@@ -1,32 +1,353 @@
 {
   "road": {
     "snow": 0.42,
+    "source": "fresh",
+    "wet": "rings",
+    "freeze": "glaze",
     "swept": true,
-    "rain": true
+    "wheels": {
+      "dry": 1,
+      "wet": 0.75,
+      "snow": 0.42,
+      "ice": 0.18,
+      "steers": 0.7,
+      "floats": {
+        "from": 21,
+        "full": 33,
+        "hold": 0.2
+      }
+    },
+    "feet": null
   },
   "lane": {
     "snow": 0.42,
+    "source": "fresh",
+    "wet": "rings",
+    "freeze": "glaze",
     "swept": true,
-    "rain": true
+    "wheels": "road",
+    "feet": null
   },
   "walk": {
     "snow": 0.6,
+    "source": "fresh",
+    "wet": "rings",
+    "freeze": "glaze",
     "swept": true,
-    "rain": true
+    "wheels": "road",
+    "feet": null
   },
   "square": {
     "snow": 0.68,
+    "source": "fresh",
+    "wet": "rings",
+    "freeze": "glaze",
     "swept": false,
-    "rain": true
+    "wheels": "road",
+    "feet": null
   },
   "lawn": {
     "snow": 1.15,
+    "source": "fresh",
+    "wet": "rings",
+    "freeze": "glaze",
     "swept": false,
-    "rain": true
+    "wheels": "road",
+    "feet": null
   },
   "thing": {
     "snow": 1.05,
+    "source": "fresh",
+    "wet": "pools",
+    "freeze": "glaze",
     "swept": false,
-    "rain": false
+    "wheels": null,
+    "feet": null
+  },
+  "none": {
+    "snow": 0,
+    "source": "none",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null
+  },
+  "far-roof": {
+    "snow": 0.95,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.05,
+      0.55
+    ]
+  },
+  "low-plant": {
+    "snow": 0.9,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.42,
+      0.78
+    ],
+    "fade": [
+      0.25,
+      0.6
+    ]
+  },
+  "shrub": {
+    "snow": 0.9,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.42,
+      0.78
+    ]
+  },
+  "far-tree": {
+    "snow": 0.28,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.35,
+      0.9
+    ],
+    "evergreen": 0.55
+  },
+  "far-land": {
+    "snow": 0.92,
+    "source": "season",
+    "wet": "none",
+    "freeze": "season",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.05,
+      0.6
+    ],
+    "frost": [
+      0.35,
+      0.75
+    ],
+    "hard": 0.25,
+    "wood": 0.5
+  },
+  "bench": {
+    "snow": 1,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.1,
+      0.7
+    ]
+  },
+  "chalk": {
+    "snow": 0,
+    "source": "none",
+    "wet": "none",
+    "freeze": "season",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "frost": [
+      0.15,
+      0.45
+    ],
+    "fade": [
+      0,
+      0.12
+    ]
+  },
+  "part-grass": {
+    "snow": 1,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null
+  },
+  "marking": {
+    "snow": 0.85,
+    "source": "fresh",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.1,
+      0.7
+    ]
+  },
+  "fountain": {
+    "snow": 1.05,
+    "source": "fresh",
+    "wet": "submerged",
+    "freeze": "glaze",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "dark": 0.55,
+    "rough": 0.2
+  },
+  "water": {
+    "snow": 0,
+    "source": "none",
+    "wet": "none",
+    "freeze": "season",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "frost": [
+      0.5,
+      0.8
+    ],
+    "dryRough": 0.07,
+    "frozenRough": 0.4
+  },
+  "brolly": {
+    "snow": 0,
+    "source": "none",
+    "wet": "sheen",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "shine": 0.55
+  },
+  "ice": {
+    "snow": 0,
+    "source": "none",
+    "wet": "none",
+    "freeze": "formed",
+    "swept": false,
+    "wheels": "road",
+    "feet": null,
+    "freezeAt": 0.9
+  },
+  "frost": {
+    "snow": 0,
+    "source": "none",
+    "wet": "none",
+    "freeze": "season",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "freezeAt": 0.6
+  },
+  "sled-hill": {
+    "snow": 1,
+    "source": "baked",
+    "wet": "none",
+    "freeze": "formed",
+    "swept": false,
+    "wheels": null,
+    "feet": {
+      "low": 0.05,
+      "high": 0.55,
+      "from": 21,
+      "to": 27
+    }
+  },
+  "piste": {
+    "snow": 1,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.35,
+      0.6
+    ]
+  },
+  "court-line": {
+    "snow": 1,
+    "source": "now",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.08,
+      0.45
+    ]
+  },
+  "grass-field": {
+    "snow": 1,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null
+  },
+  "packed-snow": {
+    "snow": 1,
+    "source": "baked",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null
+  },
+  "snow-bank": {
+    "snow": 1,
+    "source": "now",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "ramp": [
+      0.1,
+      0.7
+    ]
+  },
+  "snow-prop": {
+    "snow": 1,
+    "source": "season",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "appearAt": 0.3
+  },
+  "truck-load": {
+    "snow": 1,
+    "source": "calendar",
+    "wet": "none",
+    "freeze": "none",
+    "swept": false,
+    "wheels": null,
+    "feet": null,
+    "season": "winter",
+    "grain": 0.2,
+    "shade": 0.92
   }
 }

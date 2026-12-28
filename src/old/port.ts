@@ -10,7 +10,7 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { vapour } from "../parts/vapour";
 import { past } from "../core/past";
 import { raise } from "../bridge/raised";
-import { openIce } from "../water/life";
+import { openIce } from "../contracts/surfaces.ts";
 import { garage, packed, type Vehicle } from "../traffic/wheels";
 import { world } from "../core/world";
 import { footed } from "./drawn.ts";

@@ -1,135 +1,114 @@
 {
   "cloth": {
     "rough": 0.92,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "fur": {
     "rough": 0.95,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "skin": {
     "rough": 0.6,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "plastic": {
     "rough": 0.45,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "metal": {
     "rough": 0.38,
     "metal": 0.85,
-    "snow": "none",
-    "rain": false,
-    "why": "weathered sheet metal reads at 0.85, not a mirror"
+    "why": "weathered sheet metal reads at 0.85, not a mirror",
+    "weather": "none"
   },
   "paint": {
     "rough": 0.42,
     "worn": true,
-    "snow": "thing",
-    "rain": false
+    "weather": "thing"
   },
   "coachwork": {
     "rough": 0.38,
     "coat": 1,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "wood": {
     "rough": 0.85,
     "scan": "wood",
-    "snow": "thing",
-    "rain": false
+    "weather": "thing"
   },
   "gravel": {
     "rough": 0.95,
     "scan": "stone",
-    "snow": "thing",
-    "rain": false
+    "weather": "thing"
   },
   "boat": {
     "rough": 0.6,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "mark": {
     "rough": 0.5,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "step": {
     "rough": 0.75,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "clock": {
     "rough": 0.45,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "prop": {
     "rough": 0.78,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "iron": {
     "rough": 0.7,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "snow": {
     "rough": 0.92,
-    "snow": "none",
-    "rain": false
+    "weather": "packed-snow"
   },
   "piece": {
     "rough": 0.6,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "brokenfront": {
     "rough": 0.15,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "roof": {
     "rough": 0.9,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "placed": {
     "rough": 0.85,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "court": {
     "rough": 0.86,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "neon": {
     "rough": 0.4,
-    "snow": "none",
-    "rain": false
+    "weather": "none"
   },
   "brolly": {
     "rough": 0.82,
     "coat": 1,
-    "snow": "none",
-    "rain": false
+    "weather": "brolly"
   },
   "ice": {
     "rough": 0.2,
     "coat": 0.6,
-    "snow": "none",
-    "rain": false
+    "weather": "ice"
   },
   "frost": {
     "rough": 0.62,
-    "snow": "none",
-    "rain": false
+    "weather": "frost"
+  },
+  "sled-hill": {
+    "rough": 0.92,
+    "weather": "sled-hill"
   }
 }

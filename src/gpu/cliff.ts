@@ -12,9 +12,8 @@ import {
   vec4,
 } from "three/tsl";
 import rules from "../city/slope.json" with { type: "json" };
-import { spots } from "./sets.ts";
 import { chanceNode } from "../core/chance.ts";
-import type { World } from "./weather.ts";
+import { spots, type World } from "../draw/blocks/weather.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
