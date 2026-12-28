@@ -7,6 +7,7 @@ import { beams } from "./beams.ts";
 import { downtown } from "./downtown.ts";
 import { five } from "./five.ts";
 import { huts } from "./huts.ts";
+import { BACK_PARTS } from "./service-parts.ts";
 import { people } from "./people.ts";
 import { letters } from "./letters.ts";
 import { lineAt, sculptures } from "./sculptures.ts";
@@ -30,6 +31,7 @@ const work = itemKind
     walls: z.tuple([away, away]).optional(),
     credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(),
     names: z.array(z.strictObject({ part: piece, says })).default([]),
+    back: z.array(z.enum(BACK_PARTS)).default([]),
     instead: itemKind.shape.solid.default([]),
     from: z.string().min(1),
   })
@@ -137,10 +139,12 @@ export const withWorks = <T extends Pick<Stock, "kinds" | "rows">>(data: T): T =
   });
   return { ...data, rows, kinds: [...had, ...more.map(({ kind }) => kind)] };
 };
+const backs = new Map(
+  works.flatMap((w) => w.parts.flatMap(([shape]) => (shape in huts ? [[shape, w.back] as const] : []))),
+);
 const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = {
   ...letters,
   ...sculptures,
-  ...huts,
   ...beams,
   ...downtown,
   ...people,
@@ -148,6 +152,10 @@ const MAKERS: Record<string, (fine: boolean) => BufferGeometry> = {
   ...nordics,
   ...street,
   ...statues,
+  hut_red: () => huts.hut_red(backs.get("hut_red")),
+  hut_blue: () => huts.hut_blue(backs.get("hut_blue")),
+  hut_name: huts.hut_name,
+  stone_front: huts.stone_front,
 };
 export const forms = (): Map<string, Shape> =>
   new Map(Object.entries(MAKERS).map(([name, make]) => [name, { near: make(true), far: make(false) }]));
