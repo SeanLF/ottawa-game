@@ -1,7 +1,7 @@
 {
-  "stone": { "shared": "stone", "size": 2.5, "rough": 0.85, "metal": 0, "strength": 1 },
+  "stone": { "picture": "stone", "size": 2.5, "rough": 0.85, "metal": 0, "strength": 1 },
   "vault": { "picture": "vault", "size": 1, "rough": 1, "metal": 0, "strength": 0.4 },
-  "trim": { "shared": "wood", "size": 1.2, "rough": 0.42, "metal": 0, "strength": 0.9 },
+  "trim": { "shared": "painted", "size": 1.2, "rough": 0.6, "metal": 0, "strength": 0.4 },
   "marble": { "picture": "marble", "size": 4.2, "rough": 0.32, "metal": 0, "strength": 0.25 },
   "carpet": { "picture": "pile", "size": 5, "rough": 0.4, "metal": 0, "strength": 0.3 },
   "wood": { "shared": "wood", "size": 1.57, "rough": 0.42, "metal": 0, "strength": 0.9 },
