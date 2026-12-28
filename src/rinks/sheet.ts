@@ -1,31 +1,72 @@
 import * as THREE from "three";
-import { patch } from "../core/core";
-import { HIDE } from "../water/stone";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  exp,
+  float,
+  fwidth,
+  max,
+  min,
+  mix,
+  positionWorld,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+} from "three/tsl";
+import { iceLook } from "../draw/blocks/ice.ts";
+import { now } from "../draw/blocks/now.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import type { Frame, Loop } from "./turn";
 
-const vary = "varying vec2 vOn; varying vec2 vAt; varying vec4 vRink;";
-const material = patch(
-  new THREE.MeshStandardMaterial({ roughness: 0.2 }),
-  "rink",
-  `attribute vec2 tell; attribute vec2 on1; attribute vec4 rink; ${vary}`,
-  `vOn = on1; vRink = rink; vAt = vec2(position.x, -position.z); ${HIDE}`,
-  vary,
-  {
-    color_fragment: `
-vec2 p = vOn, half1 = vRink.xy; float px = max(fwidth(p.x), fwidth(p.y)) + 0.004, near = 1.0 - smoothstep(0.02, 0.09, px), cloud = fbm(vAt * 0.35), scratch = 0.0;
-for (int k = 0; k < 3; k++) { float a = 0.5 + float(k) * 1.13 + 0.8 * noise2(vAt * 0.11 + float(k) * 7.0); vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * vAt; scratch = max(scratch, smoothstep(0.80, 0.93, noise2(vec2(q.x * 0.55, q.y * 24.0) + float(k) * 19.0)) * smoothstep(0.35, 0.65, noise2(vAt * 0.6 + float(k) * 5.0))); }
-vec3 c = mix(vec3(0.50, 0.62, 0.70), vec3(0.70, 0.79, 0.84), cloud); c = mix(c, vec3(0.86, 0.90, 0.94), 0.55 * scratch * near); float rim = max(abs(p.x) - half1.x, abs(p.y) - half1.y);
-float dust = smoothstep(0.52, 0.74, fbm(vAt * 0.8 + 13.0) + 0.22 * smoothstep(-2.4, -0.3, rim)); c = mix(c, vec3(0.80, 0.85, 0.92), dust * 0.75);
-if (vRink.z > 0.5) {
-  float u = abs(p.x), blue = half1.x / 3.0, goal = half1.x - 3.2, r = min(3.0, half1.y * 0.36), mid = 1.0 - smoothstep(0.13, 0.13 + px, u), blues = 1.0 - smoothstep(0.13, 0.13 + px, abs(u - blue)), goals = 1.0 - smoothstep(0.03, 0.03 + px, abs(u - goal)), ring1 = 1.0 - smoothstep(0.03, 0.03 + px, abs(length(p) - r)), worn = 0.62 * (1.0 - 0.6 * dust) * (0.75 + 0.25 * cloud);
-  c = mix(c, vec3(0.50, 0.07, 0.06), max(mid, goals) * worn); c = mix(c, vec3(0.06, 0.14, 0.42), max(blues, ring1 * 0.8) * worn);
-}
-diffuseColor.rgb = c; ploughed = 1.0; float lit = 0.0; if (vRink.w > 0.5) { for (int k = 0; k < 6; k++) { vec2 lamp = vec2((float(k - 3 * (k / 3)) - 1.0) * half1.x * 0.66, k < 3 ? half1.y : -half1.y); vec2 d = p - lamp; lit += exp(-dot(d, d) / 42.0); } }`,
-    emissivemap_fragment:
-      "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.66, 0.36) * uNight * (0.10 + 1.15 * min(lit, 1.3));",
-    roughnessmap_fragment: "roughnessFactor = mix(0.16, 0.75, max(dust * 0.9, scratch * 0.5 * near));",
-  },
-);
+type F = Node<"float">;
+const material = new Surface("rink", () => {
+  const p = varying(attribute<"vec2">("on1", "vec2")),
+    info = varying(attribute<"vec4">("rink", "vec4")),
+    half = info.xy,
+    at = positionWorld.xz,
+    edge = max(p.x.abs().sub(half.x), p.y.abs().sub(half.y)) as unknown as F,
+    ice = iceLook(at, edge),
+    px = max(fwidth(p.x), fwidth(p.y)).add(0.004) as unknown as F,
+    u = p.x.abs(),
+    blue = half.x.div(3),
+    goal = half.x.sub(3.2),
+    r = min(3, half.y.mul(0.36)) as unknown as F,
+    mark = (x: F, wide: number): F => smoothstep(wide, float(wide).add(px), x).oneMinus() as unknown as F,
+    lines = step(0.5, info.z),
+    worn = float(0.62)
+      .mul(float(1).sub(ice.dust.mul(0.6)))
+      .mul(ice.cloud.mul(0.25).add(0.75)) as unknown as F,
+    red = max(mark(u, 0.13), mark(u.sub(goal), 0.03))
+      .mul(lines)
+      .mul(worn),
+    blueLine = max(mark(u.sub(blue), 0.13), mark(p.length().sub(r), 0.03).mul(0.8))
+      .mul(lines)
+      .mul(worn),
+    colour = mix(mix(ice.colour, vec3(0.5, 0.07, 0.06), red), vec3(0.06, 0.14, 0.42), blueLine),
+    ax = u,
+    ay = p.y.abs(),
+    c = half.x.mul(0.66),
+    dy1 = ay.sub(half.y),
+    dy2 = ay.add(half.y),
+    lamp = (dx: F, dy: F): F => exp(dx.mul(dx).add(dy.mul(dy)).div(42).negate()) as unknown as F,
+    lit = lamp(ax, dy1)
+      .add(lamp(ax, dy2))
+      .add(lamp(ax.sub(c), dy1))
+      .add(lamp(ax.sub(c), dy2))
+      .add(lamp(ax.add(c), dy1))
+      .add(lamp(ax.add(c), dy2))
+      .mul(step(0.5, info.w)) as unknown as F;
+  return {
+    look: "ice",
+    pixel: colour,
+    rough: ice.rough,
+    glow: colour
+      .mul(vec3(1, 0.66, 0.36))
+      .mul(now.night)
+      .mul(lit.min(1.3).mul(1.15).add(0.1)),
+  };
+});
 export const sheet = (
   loop: Loop,
   frame: Frame,
@@ -54,7 +95,6 @@ export const sheet = (
   put("normal", 3, () => [0, 1, 0]);
   put("on1", 2, ([x, y]) => [(x - mid[0]) * c + (y - mid[1]) * s, (y - mid[1]) * c - (x - mid[0]) * s]);
   put("rink", 4, () => [frame.long / 2, frame.wide / 2, lines ? 1 : 0, light ? 1 : 0]);
-  put("tell", 2, () => [-9, show]);
   g.setIndex(order);
   const m = new THREE.Mesh(g, material);
   m.receiveShadow = true;

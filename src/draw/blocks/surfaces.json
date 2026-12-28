@@ -14,6 +14,12 @@
   "wood": { "rough": 0.85, "scan": "wood" },
   "boat": { "rough": 0.6 },
   "mark": { "rough": 0.5 },
+  "ice": { "rough": 0.2, "coat": 0.6 },
+  "piste": { "rough": 0.75 },
+  "court": { "rough": 0.86 },
+  "court-line": { "rough": 0.7 },
+  "netting": { "rough": 0.9 },
+  "trail": { "rough": 0.6 },
   "step": { "rough": 0.75 },
   "clock": { "rough": 0.45 },
   "prop": { "rough": 0.78 }
