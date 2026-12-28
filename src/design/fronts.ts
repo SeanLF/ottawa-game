@@ -2,6 +2,7 @@ import { box1, mural } from "./mural.ts";
 import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
 import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
+import { lights, now, shut } from "../draw/blocks/now.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -306,7 +307,14 @@ const partsOf = (spot: Spot) => {
       .mul(seam2.mul(0.5).oneMinus()) as V3,
     zero = vec3(0) as V3,
     glassC = room.c.mul(0.12) as V3,
-    glassGlow = room.c.mul(room.lit).mul(shopF.mul(0.35).add(0.55)) as V3,
+    open = smoothstep(-0.04, 0.04, shut.element(1) as unknown as F) as F,
+    share = lights.element(1) as unknown as F,
+    shopGlow = mix(float(1), float(0.1), now.night.mul(open.oneMinus())) as F,
+    homeGlow = mix(float(1), share, now.night) as F,
+    glassGlow = room.c
+      .mul(room.lit)
+      .mul(shopF.mul(0.35).add(0.55))
+      .mul(mix(homeGlow, shopGlow, shopF)) as V3,
     leafGlow = leaves.c.mul(0.12) as V3,
     clothGlow = clothC.mul(0.1) as V3,
     pixel = ofSlot(slot, [woodC, woodC, glassC, leaves.c, clothC, plasterC, lampC, goodsC, woodC, stoneC] as V3[]),
