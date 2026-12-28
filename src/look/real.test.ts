@@ -26,12 +26,17 @@ test("a repair keeps the hue and lands inside the rule with the smallest shift",
     const after = repaired(colour);
     assert.equal(real(after), true, `${colour} -> ${after}`);
     const before = hue(colour);
-    if (before >= 0) assert.ok(Math.abs(hue(after) - before) < 0.01, `${colour} -> ${after}`);
+    if (before >= 0) {
+      const gap = Math.abs(hue(after) - before);
+      assert.ok(Math.min(gap, 1 - gap) < 0.01, `${colour} -> ${after}`);
+    }
   }
   assert.equal(repaired("#8d695b"), "#8d695b");
   assert.equal(repaired("#000000"), "#313131");
   assert.equal(repaired("#ffffff"), "#ededed");
   assert.equal(repaired("#ff0000"), "#cc0000");
+  assert.equal(repaired("#12172f"), "#2e303a");
+  assert.equal(repaired("#e79a12"), "#e1a02d");
   assert.equal(real("#eeeeee"), false);
   assert.equal(real("#cd0000"), false);
 });
