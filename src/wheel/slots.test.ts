@@ -248,3 +248,12 @@ test("the inventory holds what he carries, rides and does, not games, tools or c
     ["Games", "Things", "Cities"],
   );
 });
+test("vehicles are grouped by what they are, and each stands in one group", () => {
+  const groups = pages.filter(({ slots }) => slots.some((s) => s.found && !s.set)),
+    ids = groups.flatMap(({ slots }) => slots.map(({ id }) => id));
+  assert.deepEqual(
+    groups.map(({ says }) => says),
+    ["Cars", "Trucks and buses", "Carriages", "Boats"],
+  );
+  assert.equal(new Set(ids).size, ids.length);
+});
