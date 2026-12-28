@@ -16,6 +16,7 @@ import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
+import { shownAt } from "./shown.ts";
 import { standIn } from "./standin";
 import { whole } from "./whole";
 import { casts } from "./casts";
@@ -119,14 +120,25 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     shade = (scene: THREE.Scene): void => {
       for (const o of scene.children) if (o instanceof THREE.DirectionalLight) o.shadow.needsUpdate = true;
     };
+  let share = 1;
   const drawing = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
     const kept = streets.get(scene, () => once(real, scene, camera, TONE));
     kept.eye.copy(camera, false);
+    kept.drawAt(share);
     return kept.line;
   };
   const next: { size: readonly [number, number] | null; ratio: number | null } = { size: null, ratio: null },
     fit = (): void => {
-      if (next.ratio !== null) real.setPixelRatio(next.ratio);
+      if (next.ratio !== null) {
+        const shown = shownAt(
+          next.ratio,
+          innerWidth * innerHeight,
+          devicePixelRatio,
+          matchMedia("(pointer: fine)").matches,
+        );
+        share = next.ratio / shown;
+        real.setPixelRatio(shown);
+      }
       if (next.size) real.setSize(...next.size);
       next.size = next.ratio = null;
     };

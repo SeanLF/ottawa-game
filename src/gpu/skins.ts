@@ -321,9 +321,8 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   };
 };
 export const trodden = ({ noise }: World, colour: V3, high: F): { colour: V3; rough: F } => {
-  const worn = spots(noise, 17),
-    damp = smoothstep(0.6, 0.72, worn.r.add(float(0.5).sub(high).mul(0.09)));
-  return { colour: colour.mul(worn.g.mul(0.3).add(0.85)).mul(mix(1, 0.72, damp)), rough: damp.mul(-0.25) };
+  const worn = spots(noise, 41);
+  return { colour: colour.mul(worn.g.mul(0.16).add(0.92)), rough: high.sub(0.5).mul(0.08) };
 };
 const PALE = vec3(0.47, 0.425, 0.35),
   BASALT = vec3(0.085, 0.084, 0.086);

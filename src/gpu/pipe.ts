@@ -10,6 +10,7 @@ import {
   packNormalToRGB,
   pass,
   renderOutput,
+  rtt,
   sample,
   screenUV,
   smoothstep,
@@ -22,6 +23,7 @@ import { overlay } from "./overlay.ts";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { ssgi } from "three/addons/tsl/display/SSGINode.js";
+import { taau } from "three/addons/tsl/display/TAAUNode.js";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
 import type { CityView, RoomView } from "../contracts/picture";
 import { owned } from "./scene-pipes";
@@ -47,14 +49,15 @@ export const once = (
     depth = main.getTextureNode("depth"),
     dark = ao(depth, null as never, eye);
   main.setMRT(mrt({ output, velocity }));
-  dark.resolutionScale = 0.5;
   dark.radius.value = 1.6;
   dark.thickness.value = 1.2;
   dark.scale.value = 1.25;
   dark.useTemporalFiltering = true;
   const raw = main.getTextureNode() as unknown as THREE.Node<"vec4">,
-    shaded = vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))), 1),
-    steady = traa(shaded, depth, main.getTextureNode("velocity"), eye),
+    shaded = rtt(
+      vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))), 1),
+    ),
+    steady = taau(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),
     picture = steady.add(glow) as THREE.Node<"vec4">;
   line.outputColorTransform = false;
@@ -62,10 +65,17 @@ export const once = (
   return {
     line,
     eye,
+    drawAt: (share: number) => {
+      main.setResolutionScale(share);
+      shaded.setResolutionScale(share);
+      glow.setResolutionScale(share / 2);
+      dark.resolutionScale = share / 2;
+    },
     dispose: () => {
       line.dispose();
       glow.dispose();
       steady.dispose();
+      shaded.dispose();
       dark.dispose();
       main.dispose();
     },
