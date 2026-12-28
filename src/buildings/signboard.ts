@@ -15,7 +15,12 @@ export const MARGIN = 0.15;
 const TALLEST = 0.44,
   SIDE = 0.94,
   LEAST = 1.2,
-  REACH = 3;
+  REACH = 3,
+  BOARD = 0.62,
+  CORNICE = 0.9,
+  FLAT = 0.09,
+  BEFORE_CORNICE = 0.5;
+const OVER_DOOR = 2.36;
 export const lettered = (
   long: number,
   tall: number,
@@ -28,8 +33,9 @@ export const usual = ([ax, ay, bx, by]: Line, base: number, top: number): Board 
   const l = Math.hypot(bx - ax, by - ay) || 1,
     ux = ((bx - ax) / l) * 0.2,
     uy = ((by - ay) / l) * 0.2,
-    low = base + Math.min(Math.min(4.2, Math.max(2.5, top - 0.5)) - 1.05, 3) + 0.13;
-  return { ax: ax + ux, ay: ay + uy, bx: bx - ux, by: by - uy, low, high: low + 0.62, out: 0.09, tint: null };
+    low = base + Math.max(OVER_DOOR, Math.min(Math.min(4.2, top - 0.5) - 1.05, 3) + 0.13),
+    out = low + BOARD > base + top - CORNICE ? BEFORE_CORNICE : FLAT;
+  return { ax: ax + ux, ay: ay + uy, bx: bx - ux, by: by - uy, low, high: low + BOARD, out, tint: null };
 };
 export const hung = (names: readonly Line[], boards: readonly Board[]): (Board | null)[] => {
   const out: (Board | null)[] = names.map(() => null),

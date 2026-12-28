@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { face, rows } from "../houses/shape.ts";
 import { told } from "../houses/known.ts";
-import { front } from "../houses/front.ts";
+import { crowned, front } from "../houses/front.ts";
 import { sink } from "../houses/sink.ts";
 import { type Board, contrast, hung, inkOn, lettered, MARGIN, type Tint, usual } from "./signboard.ts";
+import premises from "../inside/premises.json" with { type: "json" };
 import styles from "./signs.json" with { type: "json" };
 
 const board = (more: Partial<Board> = {}): Board => ({
@@ -94,4 +95,30 @@ test("letters can be read on any board", () => {
   const green: Tint = [0.01, 0.2, 0.01],
     ink = inkOn(green, [0.1, 0.06, 0.035]);
   assert.ok(ink[1] > 0.9, "white on a green board");
+});
+
+test("a board hangs above the door and is never hidden by the cornice, however low the building", () => {
+  for (const top of [2.6, 3, 3.3, 3.8, 4.5, 9]) {
+    const { low, high, out } = usual([0, 0, 6, 0], 70, top);
+    assert.ok(low - 70 >= premises.door.high + 0.07, `the door is higher than the board at ${top}`);
+    assert.ok(high <= 70 + top - 0.9 || out >= 0.5, `the cornice hides the board at ${top}`);
+  }
+});
+
+test("on a low shop the cornice makes room, so that the name has a board above the door", () => {
+  for (const row of rows.parse(told))
+    for (const f of row.faces) {
+      const whole = face.parse(f);
+      if (!whole.cornice || !whole.ground.units.some((u) => u.kind === "shop") || whole.porch) continue;
+      for (const height of [3.7, 4.2, 5]) {
+        const { cornice, ground } = crowned(whole, height);
+        if (!cornice) continue;
+        const under = height - cornice.rise - cornice.tall;
+        if (cornice.rise > 0.4) continue;
+        assert.ok(
+          under >= Math.min(ground.tall, premises.door.high + 0.6),
+          `${under} m under the cornice of ${height} m`,
+        );
+      }
+    }
 });

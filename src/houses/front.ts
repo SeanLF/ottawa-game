@@ -23,6 +23,8 @@ export interface Stand {
 const HIGH = 32;
 const DEEP = 0.22,
   SHOP = 3.05,
+  SIGN = 0.6,
+  LEAST_CORNICE = 0.22,
   DARK = 0.7;
 const roll = (a: number, b = 0) => {
   const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
@@ -668,12 +670,20 @@ const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, firs
   );
 };
 
-export const front = (s: Sink, f: Frame, face: Face, at: Stand) => {
+const trades = ({ ground: g }: Face): boolean => g.sign !== undefined || g.units.some((u) => u.kind === "shop");
+export const crowned = (face: Face, height: number): Face => {
+  const c = face.cornice;
+  if (!c || !trades(face)) return face;
+  const free = height - c.rise - Math.min(face.ground.tall, SHOP + SIGN);
+  return free >= c.tall ? face : { ...face, cornice: { ...c, tall: Math.max(LEAST_CORNICE, free) } };
+};
+export const front = (s: Sink, f: Frame, whole: Face, at: Stand) => {
+  const face = crowned(whole, at.top - at.ground);
   const wall = dyed(face.wall.tone, face.wall.made),
     trim = dyed(face.trim, "plaster"),
     frame = dyed(face.frame, "boards"),
     under = at.top - (face.cornice ? face.cornice.rise : 0),
-    tall = Math.min(face.ground.tall, under - at.ground),
+    tall = Math.min(face.ground.tall, under - (trades(face) ? (face.cornice?.tall ?? 0) : 0) - at.ground),
     first = at.ground + tall,
     high = Math.max(first, under - (face.cornice?.tall ?? 0) - face.top),
     plan = storeys(face, first, high);
