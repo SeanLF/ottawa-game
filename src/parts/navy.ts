@@ -1,6 +1,14 @@
-// @ts-nocheck
 import { lathe } from "./old.ts";
 import { frameOf, pen } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
+
+type Sheet = ReturnType<typeof sheet>;
+type Ring = [number, number][];
+interface Terrace {
+  ring: Ring;
+  h: number;
+  look: string;
+}
 
 const MARBLE = [0.72, 0.72, 0.71],
   TERRACE = [0.56, 0.56, 0.55],
@@ -8,7 +16,7 @@ const MARBLE = [0.72, 0.72, 0.71],
 const N = [-1066.5, 41.5],
   S = [-1063.1, 31.0],
   LONG = Math.hypot(S[0] - N[0], S[1] - N[1]);
-const at = (u, v, z) => {
+const at = (u: number, v: number, z: number) => {
   const c = (S[0] - N[0]) / LONG,
     k = (S[1] - N[1]) / LONG;
   return [N[0] + c * u + k * v, N[1] + k * u - c * v, z];
@@ -21,13 +29,13 @@ export const WALLS = [
     [-0.2, 0.6],
   ].map(([u, v]) => at(u, v, 0).slice(0, 2)),
 ];
-export const navy = (s, x, y, detail) => {
+export const navy = (s: Sheet, x: number, y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     low = 4.05,
     high = 6.45,
     foot = [0, LONG],
     top = [0.5, LONG - 2.0],
-    n = (v) => {
+    n = (v: number) => {
       const a = at(0, 0, 0),
         b = at(0, v, 0);
       return [b[0] - a[0], b[1] - a[1], 0.05];
@@ -79,19 +87,19 @@ export const navy = (s, x, y, detail) => {
     GOLD,
     detail,
   );
-  for (const [ring, h, look] of [
-    [
-      [
+  const terraces: Terrace[] = [
+    {
+      ring: [
         [-1.5, 0.3],
         [-0.6, 3.6],
         [4.6, 2.1],
         [4.6, 0.3],
       ],
-      0.34,
-      "terrace",
-    ],
-    [
-      [
+      h: 0.34,
+      look: "terrace",
+    },
+    {
+      ring: [
         [2.6, 0.3],
         [2.6, 2.7],
         [LONG + 1.2, 2.3],
@@ -99,10 +107,11 @@ export const navy = (s, x, y, detail) => {
         [LONG + 2.4, -1.4],
         [LONG, -1.4],
       ],
-      0.16,
-      "terrace",
-    ],
-  ]) {
+      h: 0.16,
+      look: "terrace",
+    },
+  ];
+  for (const { ring, h, look } of terraces) {
     d.lid(
       ring.map(([a, b]) => at(a, b, 0).slice(0, 2)),
       h,

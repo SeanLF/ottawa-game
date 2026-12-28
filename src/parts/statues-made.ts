@@ -1,13 +1,26 @@
-// @ts-nocheck
 import { readFileSync, writeFileSync } from "node:fs";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";
+import type { Object3D, SkinnedMesh } from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import { POSES } from "./statues.ts";
+import { type Pose, POSES } from "./statues.ts";
 
-globalThis.document = { createElementNS: () => ({ addEventListener() {}, removeEventListener() {}, style: {} }) };
-const at = (b) => b.getWorldPosition(new Vector3()),
-  next = {
+interface Whole {
+  v: Float32Array;
+  n: number[];
+  index: Uint32Array;
+}
+interface Thin {
+  v: number[];
+  n: number[];
+  t: number[];
+}
+const isMesh = (o: Object3D): o is SkinnedMesh => "isMesh" in o && Boolean(o.isMesh);
+globalThis.document = {
+  createElementNS: () => ({ addEventListener() {}, removeEventListener() {}, style: {} }),
+} as unknown as Document;
+const at = (b: Object3D) => b.getWorldPosition(new Vector3()),
+  next: Record<string, string> = {
     Spine: "Spine1",
     Spine1: "Spine2",
     Spine2: "Neck",
@@ -20,13 +33,19 @@ const at = (b) => b.getWorldPosition(new Vector3()),
     Calf: "Foot",
     Foot: "Toe0",
   };
-const turned = (bone, q) => {
-  const up = bone.parent.getWorldQuaternion(new Quaternion());
+const turned = (bone: Object3D, q: Quaternion) => {
+  const parent = bone.parent;
+  if (!parent) throw new Error("no parent");
+  const up = parent.getWorldQuaternion(new Quaternion());
   bone.quaternion.premultiply(up.clone().invert().multiply(q).multiply(up));
   bone.updateWorldMatrix(false, true);
 };
-const posed = (root, { ways, head = [0, 0], grip = {} }) => {
-  const bone = (n) => root.getObjectByName(`Bip01_${n}`);
+const posed = (root: Object3D, { ways, head = [0, 0], grip = {} }: Pose) => {
+  const bone = (n: string): Object3D => {
+    const found = root.getObjectByName(`Bip01_${n}`);
+    if (!found) throw new Error("no bone");
+    return found;
+  };
   for (const [n, way] of Object.entries(ways)) {
     const side = /^[LR]_/.test(n) ? n.slice(0, 2) : "",
       b = bone(n),
@@ -50,15 +69,19 @@ const posed = (root, { ways, head = [0, 0], grip = {} }) => {
         turned(bone(`${side}_Finger${f}${j}`), new Quaternion().setFromAxisAngle(axis, (far * Math.PI) / 180));
   }
 };
-const baked = (root) => {
-  const spots = new Map(),
-    v = [],
-    n = [],
-    index = [];
+const baked = (root: Object3D): Whole => {
+  const spots = new Map<string, number>(),
+    v: number[] = [],
+    n: number[] = [],
+    index: number[] = [];
   root.updateMatrixWorld(true);
   root.traverse((m) => {
-    if (!m.isMesh) return;
-    m.skeleton?.update();
+    if (!isMesh(m)) return;
+    const skeleton = m.skeleton;
+    if (!skeleton) throw new Error("no skeleton");
+    skeleton.update();
+    const boneMatrices = skeleton.boneMatrices;
+    if (!boneMatrices) throw new Error("no bone matrices");
     const g = m.geometry,
       p = new Vector3(),
       q = new Vector3(),
@@ -66,12 +89,12 @@ const baked = (root) => {
       weight = g.attributes.skinWeight,
       one = new Matrix4(),
       sum = new Matrix4();
-    const corner = (k) => {
+    const corner = (k: number) => {
       sum.elements.fill(0);
       for (let j = 0; j < 4; j += 1) {
         const w = weight.getComponent(k, j);
         if (w) {
-          one.fromArray(m.skeleton.boneMatrices, bones.getComponent(k, j) * 16);
+          one.fromArray(boneMatrices, bones.getComponent(k, j) * 16);
           one.elements.forEach((e, i) => {
             sum.elements[i] += e * w;
           });
@@ -93,6 +116,7 @@ const baked = (root) => {
         n.push(0, 0, 0);
       }
       const at = spots.get(key);
+      if (at === undefined) throw new Error("no vertex");
       n[at * 3] += q.x;
       n[at * 3 + 1] += q.y;
       n[at * 3 + 2] += q.z;
@@ -106,24 +130,30 @@ const baked = (root) => {
   const low = Math.min(...v.filter((_, k) => k % 3 === 1));
   return { v: new Float32Array(v.map((c, k) => (k % 3 === 1 ? c - low : c))), n, index: new Uint32Array(index) };
 };
-const thinned = ({ v, n, index }, most, error) => {
+const thinned = ({ v, n, index }: Whole, most: number, error: number): Thin => {
   const [kept] = MeshoptSimplifier.simplify(index, v, 3, most * 3, error, ["Prune"]),
     ids = [...new Set(kept)],
-    to = new Map(ids.map((k, i) => [k, i]));
+    to = new Map<number, number>(ids.map((k, i): [number, number] => [k, i]));
   return {
     v: ids.flatMap((k) => [0, 1, 2].map((c) => Math.round(v[k * 3 + c] * 1000) / 1000)),
     n: ids.flatMap((k) => {
       const l = Math.hypot(n[k * 3], n[k * 3 + 1], n[k * 3 + 2]) || 1;
       return [0, 1, 2].map((c) => Math.round((n[k * 3 + c] / l) * 100) / 100);
     }),
-    t: [...kept].map((k) => to.get(k)),
+    t: [...kept].map((k) => {
+      const at = to.get(k);
+      if (at === undefined) throw new Error("no index");
+      return at;
+    }),
   };
 };
 await MeshoptSimplifier.ready;
-const out = {};
+const out: Record<string, { near: Thin; far: Thin }> = {};
 for (const [name, pose] of Object.entries(POSES)) {
   const file = readFileSync(`${process.argv[2]}/${pose.body}.fbx`),
-    root = new FBXLoader().parse(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength), "");
+    bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+  if (!(bytes instanceof ArrayBuffer)) throw new Error("no buffer");
+  const root = new FBXLoader().parse(bytes, "");
   root.updateMatrixWorld(true);
   posed(root, pose);
   const whole = baked(root);

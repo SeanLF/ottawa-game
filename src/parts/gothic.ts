@@ -1,27 +1,71 @@
-// @ts-nocheck
 import { ShapeUtils, Vector2 } from "three";
+import type { pen } from "./classic.ts";
 
-const flat = (p) => new Vector2(...p);
-export const spot = (w, u, z, d) => [w.a[0] + w.way[0] * u + w.n[0] * d, w.a[1] + w.way[1] * u + w.n[1] * d, z];
-export const pointed = ({ mid, half, from, spring, rise }, steps = 4) => {
+type Draw = ReturnType<typeof pen>;
+type Point = number[];
+type Spot = [number, number];
+interface Side {
+  a: Point;
+  b: Point;
+  long: number;
+  way: Point;
+  n: Point;
+}
+interface Arch {
+  mid: number;
+  half: number;
+  from: number;
+  spring: number;
+  rise: number;
+}
+interface Opening extends Arch {
+  look?: string | number;
+  tone?: number[];
+  rim?: number;
+}
+interface StoreyOptions {
+  look: string | number;
+  tone?: number[];
+  trim: number[];
+  red: number[];
+  sash: number[];
+  deep?: number;
+}
+
+const flat = (p: Spot) => new Vector2(...p);
+export const spot = (w: Side, u: number, z: number, d: number) => [
+  w.a[0] + w.way[0] * u + w.n[0] * d,
+  w.a[1] + w.way[1] * u + w.n[1] * d,
+  z,
+];
+export const pointed = ({ mid, half, from, spring, rise }: Arch, steps = 4): Spot[] => {
   const c = (rise * rise - half * half) / (2 * half),
     r = half + c,
     top = Math.atan2(rise, c),
-    arc = Array.from({ length: steps + 1 }, (_, k) => {
+    arc = Array.from({ length: steps + 1 }, (_, k): Spot => {
       const t = (top * k) / steps;
       return [r * Math.cos(t) - c, spring + r * Math.sin(t)];
     });
   return [
     [mid - half, from],
     [mid + half, from],
-    ...arc.map(([u, z]) => [mid + u, z]),
+    ...arc.map(([u, z]): Spot => [mid + u, z]),
     ...arc
       .slice(0, -1)
       .reverse()
-      .map(([u, z]) => [mid - u, z]),
+      .map(([u, z]): Spot => [mid - u, z]),
   ];
 };
-export const panel = (draw, w, ring, holes, d, look, tone, told = ([u, z]) => [u, z, w.long, 1]) => {
+export const panel = (
+  draw: Draw,
+  w: Side,
+  ring: Spot[],
+  holes: Spot[][],
+  d: number,
+  look: string | number,
+  tone?: number[],
+  told: (p: Spot) => Point = ([u, z]) => [u, z, w.long, 1],
+) => {
   const all = [ring, ...holes].flat();
   for (const t of ShapeUtils.triangulateShape(
     ring.map(flat),
@@ -35,7 +79,16 @@ export const panel = (draw, w, ring, holes, d, look, tone, told = ([u, z]) => [u
       t.map((k) => told(all[k])),
     );
 };
-export const reveal = (draw, w, hole, d, deep, look, tone, on = () => true) =>
+export const reveal = (
+  draw: Draw,
+  w: Side,
+  hole: Spot[],
+  d: number,
+  deep: number,
+  look: string | number,
+  tone?: number[],
+  on: (k: number) => boolean = () => true,
+) =>
   hole.forEach(([u, z], k) => {
     const [p, q] = hole[(k + 1) % hole.length],
       l = Math.hypot(p - u, q - z);
@@ -53,7 +106,17 @@ export const reveal = (draw, w, hole, d, deep, look, tone, on = () => true) =>
       ],
     );
   });
-export const hood = (draw, w, o, thick, d, look, tone, steps, drop = 0.3) => {
+export const hood = (
+  draw: Draw,
+  w: Side,
+  o: Arch,
+  thick: number,
+  d: number,
+  look: string | number,
+  tone: number[] | undefined,
+  steps: number,
+  drop = 0.3,
+) => {
   const from = o.spring - drop,
     [a, b] = [o, { ...o, half: o.half + thick, rise: o.rise + thick * 1.3 }].map((q) =>
       pointed({ ...q, from }, steps).slice(1),
@@ -91,14 +154,21 @@ export const hood = (draw, w, o, thick, d, look, tone, steps, drop = 0.3) => {
       );
   }
 };
-export const pane = (draw, w, ring, d, look, tone) => {
+export const pane = (draw: Draw, w: Side, ring: Spot[], d: number, look: string | number, tone?: number[]) => {
   const u0 = Math.min(...ring.map((p) => p[0])),
     z0 = Math.min(...ring.map((p) => p[1])),
     wide = Math.max(...ring.map((p) => p[0])) - u0,
     high = Math.max(...ring.map((p) => p[1])) - z0;
   panel(draw, w, ring, [], d, look, tone, ([u, z]) => [u - u0, z - z0, wide, high]);
 };
-export const storey = (draw, w, [u0, u1, z0, z1], openings, { look, tone, trim, red, sash, deep = 0.38 }, detail) => {
+export const storey = (
+  draw: Draw,
+  w: Side,
+  [u0, u1, z0, z1]: number[],
+  openings: Opening[],
+  { look, tone, trim, red, sash, deep = 0.38 }: StoreyOptions,
+  detail: boolean,
+) => {
   if (!detail) {
     draw.plate(w, u0, u1, z0, z1, 0, look, tone);
     for (const o of openings) {
@@ -107,7 +177,7 @@ export const storey = (draw, w, [u0, u1, z0, z1], openings, { look, tone, trim, 
     }
     return;
   }
-  const fine = ({ half }) => (half > 1 ? 6 : half > 0.6 ? 3 : 2),
+  const fine = ({ half }: Arch) => (half > 1 ? 6 : half > 0.6 ? 3 : 2),
     holes = openings.map((o) => pointed(o, fine(o)));
   panel(
     draw,
