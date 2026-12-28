@@ -21,6 +21,7 @@ const LAYERS = {
     "through",
     "steps",
     "stations",
+    "sites",
     "buildings",
     "houses",
     "city",

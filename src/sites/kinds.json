@@ -1,0 +1,28 @@
+{
+  "gas": {
+    "match": {
+      "osm": ["amenity", "fuel"],
+      "overture": ["gas_station"],
+      "sure": 0.85,
+      "merge": 80,
+      "roof": 25,
+      "shop": 30,
+      "ground": 45
+    },
+    "sizes": [
+      [16, 9],
+      [13, 8],
+      [10, 7],
+      [8, 6],
+      [6, 4.5]
+    ],
+    "reach": 30,
+    "liveries": [
+      { "name": "heron", "band": "#1f5f8b", "trim": "#f2b134" },
+      { "name": "maple", "band": "#a8322d", "trim": "#efe6d2" },
+      { "name": "cedar", "band": "#2f6b4f", "trim": "#e9d35b" },
+      { "name": "dusk", "band": "#4a3b78", "trim": "#f0803c" }
+    ],
+    "prices": { "low": 138.9, "spread": 14, "diesel": 16 }
+  }
+}
