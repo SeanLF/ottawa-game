@@ -1,6 +1,6 @@
 import { into } from "../draw/blocks/offscreen.ts";
 import { strip } from "./cleared.ts";
-import { LATE, uRoads, uRoadsAt } from "./swept.ts";
+import { LATE, uRoads, uRoadsAt } from "../core/swept.ts";
 import * as THREE from "three";
 import { beside, drives, longer, marked, trimmed, walks } from "../road/roads";
 import { heated } from "../traffic/sweeping";

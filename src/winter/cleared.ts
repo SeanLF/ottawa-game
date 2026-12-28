@@ -14,7 +14,7 @@ import {
   vec4,
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
-import { LATE, uRoads, uRoadsAt } from "./swept.ts";
+import { LATE, uRoads, uRoadsAt } from "../core/swept.ts";
 import rules from "./winter.json" with { type: "json" };
 
 type F = Node<"float">;

@@ -9,7 +9,7 @@ import { install, uGarden, uLit, uNight, uSeason, uShut, uWet } from "../winter/
 import { install as neon, neons } from "../neon/shader";
 import { install as old, uOld } from "../old/shader";
 import { install as colours } from "../look/colours";
-import { uRoads, uRoadsAt } from "../winter/swept.ts";
+import { uRoads, uRoadsAt } from "./swept.ts";
 
 install();
 colours();
