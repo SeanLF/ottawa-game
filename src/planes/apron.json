@@ -6,9 +6,9 @@
     { "kind": "truck", "long": 7, "wide": 2.8, "spots": [[0.27, 0, 0, -7.2, 90], [0.33, 0, 0, -8, 90], [0.27, 0, 0, 10, -90]] },
     { "kind": "power", "long": 2.8, "wide": 1.7, "spots": [[0.47, 0, 0, -4.6, 0], [0.47, 0, 0, 4.6, 0]] },
     { "kind": "train", "long": 13.4, "wide": 2, "spots": [[-0.34, 0, 0, -9.5, 0], [-0.34, 0, 0, -12.5, 0], [0.3, 0, 0, -13, 0], [-0.34, 0, 0, 9.5, 0], [-0.34, 0, 0, 12.5, 0], [0.3, 0, 0, 13, 180]] },
-    { "kind": "chock", "long": 0.4, "wide": 1.1, "under": true, "spots": [[0.36, 0.7, 0, 0, 0]] },
-    { "kind": "chock", "long": 0.4, "wide": 1.1, "under": true, "spots": [[-0.05, 0.8, 0, 3.6, 0]] },
-    { "kind": "chock", "long": 0.4, "wide": 1.1, "under": true, "spots": [[-0.05, 0.8, 0, -3.6, 0]] },
+    { "kind": "chock", "long": 0.4, "wide": 1.1, "under": true, "wheel": "nose", "spots": [[0.36, 0.7, 0, 0, 0]] },
+    { "kind": "chock", "long": 0.4, "wide": 1.1, "under": true, "wheel": "left", "spots": [[-0.05, 0.8, 0, 3.6, 0]] },
+    { "kind": "chock", "long": 0.4, "wide": 1.1, "under": true, "wheel": "right", "spots": [[-0.05, 0.8, 0, -3.6, 0]] },
     { "kind": "cone", "long": 0.5, "wide": 0.5, "spots": [[0.5, 3, 0, 0, 0]] },
     { "kind": "cone", "long": 0.5, "wide": 0.5, "spots": [[-0.18, 0, 0.5, 1.6, 0]] },
     { "kind": "cone", "long": 0.5, "wide": 0.5, "spots": [[-0.18, 0, -0.5, -1.6, 0]] }

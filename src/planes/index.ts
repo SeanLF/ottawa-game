@@ -295,6 +295,7 @@ export const planes = async (
       marks?.show(Infinity);
       ramp?.show(Infinity);
       jet.ramp = [];
+      jet.spots = [];
       sound(Infinity, false);
       beats(Infinity);
       return;
@@ -459,6 +460,7 @@ export const planes = async (
     if (marks) ramp ??= gear(scene, port, ground);
     ramp?.show(near);
     jet.ramp = ramp?.solids ?? [];
+    jet.spots = ramp?.spots ?? [];
     sound(nearest, dream);
     beats(rotors);
   };

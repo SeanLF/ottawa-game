@@ -15,7 +15,11 @@ test("every make with an engine or a horse before it and every plane has one slo
   for (const [model, { ride }] of Object.entries(rides.takes))
     assert.equal(
       slotOf(model) !== null,
-      workModel(model) || isBoat(model) || ["car", "truck", "bus", "articulated", "tractor", "carriage"].includes(ride),
+      workModel(model) ||
+        isBoat(model) ||
+        ["car", "truck", "bus", "articulated", "tractor", "carriage", "apron-tug", "apron-belt", "apron-gpu"].includes(
+          ride,
+        ),
       model,
     );
   for (const { says } of KINDS) assert.ok(slotOf(says), says);

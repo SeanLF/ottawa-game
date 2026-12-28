@@ -290,7 +290,7 @@ test("vehicles are grouped by what they are, and each stands in one group", () =
     ids = groups.flatMap(({ slots }) => slots.map(({ id }) => id));
   assert.deepEqual(
     groups.map(({ says }) => says),
-    ["Cars", "Trucks and buses", "Carriages", "Boats"],
+    ["Cars", "Trucks and buses", "Airport", "Carriages", "Boats"],
   );
   assert.equal(new Set(ids).size, ids.length);
 });

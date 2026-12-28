@@ -30,6 +30,7 @@
     "tipper": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Leave me a bit of gravel, would you?"]},
     "logger": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Easy around the corners. The logs are tied down."]},
     "tow": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Usually I collect the vehicles."]},
+    "ramp": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["Those bags will not load themselves."]},
     "grower": {"clothes": "works", "takes": {"stunned": 1}, "along": 0, "lines": ["I was nearly done for the day."]},
     "city": { "clothes": "city", "takes": { "waits": 1 }, "along": 0, "lines": ["That belongs to the city!", "I had six more streets to do!"] },
     "courier": { "clothes": "works", "takes": { "shouts": 2, "chases": 3, "pulls": 1, "waits": 2 }, "along": 0, "lines": ["There are forty parcels in there!", "I'm on the clock!"] },
@@ -56,6 +57,7 @@
     "timber-truck": "logger",
     "tow-truck": "tow",
     "farm-tractor": "grower",
+    "apron-tug": "ramp", "apron-belt": "ramp", "apron-truck": "ramp", "apron-gpu": "ramp",
     "plough": "city", "tractor": "city", "blower": "city", "sweeper": "city",
     "cart": "teamster", "cart-snow": "teamster", "dray": "teamster", "dray-snow": "teamster", "delivery": "teamster", "delivery-snow": "teamster",
     "cab": "coachman", "cab-snow": "coachman", "buggy": "gentry", "buggy-snow": "gentry"

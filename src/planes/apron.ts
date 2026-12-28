@@ -7,6 +7,7 @@ export interface Berth {
   turn: number;
   long: number;
   span: number;
+  wheels?: { nose: number; main: readonly number[] };
 }
 export interface Item {
   kind: Kind;
@@ -27,6 +28,7 @@ interface Row {
   wide: number;
   open?: boolean;
   under?: boolean;
+  wheel?: "nose" | "left" | "right";
   spots: number[][];
 }
 const BODY = 2.2,
@@ -91,11 +93,13 @@ const blocked = (item: Item, under: boolean, berths: readonly Berth[], around: S
       around.walls.some((w) => inside(x, y, w)) ||
       (!under && around.lines.some((l) => offLine(x, y, l) < LINE)),
   );
+const beside = ({ nose, main: [ahead, aside] }: NonNullable<Berth["wheels"]>, wheel: string): number[] =>
+  wheel === "nose" ? [nose, 0] : [ahead, wheel === "left" ? aside : -aside];
 const placed = (b: Berth, row: Row, [share, metres, across, off, turn]: number[]): Item => {
   const c = Math.cos(b.turn),
     s = Math.sin(b.turn),
-    ahead = share * b.long + metres,
-    aside = across * b.span + off;
+    [ahead, aside] =
+      row.wheel && b.wheels ? beside(b.wheels, row.wheel) : [share * b.long + metres, across * b.span + off];
   return {
     kind: row.kind,
     x: b.x + c * ahead - s * aside,

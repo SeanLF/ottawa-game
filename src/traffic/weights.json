@@ -1,6 +1,6 @@
 {
   "holds": 2.5,
-  "his": { "garbage-truck": 25500, "dump-truck": 27000, "timber-truck": 32000, "tow-truck": 7400, "farm-tractor": 4800, "walk": 80, "skates": 82, "inline": 82, "skis": 88, "board": 90, "bike": 95, "monowheel": 100, "scooter": 100, "ebike": 105, "cargo": 140, "dogsled": 280, "motorcycle": 280, "snowmobile": 340, "horse": 600, "carriage": 1100, "car": 1600, "tractor": 1900, "truck": 4200, "bus": 12000, "articulated": 18000 },
+  "his": { "garbage-truck": 25500, "dump-truck": 27000, "timber-truck": 32000, "tow-truck": 7400, "farm-tractor": 4800, "apron-tug": 3500, "apron-belt": 4000, "apron-gpu": 2500, "walk": 80, "skates": 82, "inline": 82, "skis": 88, "board": 90, "bike": 95, "monowheel": 100, "scooter": 100, "ebike": 105, "cargo": 140, "dogsled": 280, "motorcycle": 280, "snowmobile": 340, "horse": 600, "carriage": 1100, "car": 1600, "tractor": 1900, "truck": 4200, "bus": 12000, "articulated": 18000 },
   "fleets": { "bikes": 95, "cars": 1600, "carts": 1100, "ploughs": 9000, "buses": 12000 },
-  "models": { "canoe": 120, "kayak": 110, "rowing": 190, "tour": 4100, "police-boat": 900, "garbage-truck": 25500, "dump-truck": 27000, "timber-truck": 32000, "tow-truck": 7400, "farm-tractor": 4800, "bike-cargo": 140, "motorcycle": 280, "truck": 4200, "bus": 12000, "schoolbus": 12000, "citybus": 12000, "bendy": 18000, "van": 2600 }
+  "models": { "canoe": 120, "kayak": 110, "rowing": 190, "tour": 4100, "police-boat": 900, "garbage-truck": 25500, "dump-truck": 27000, "timber-truck": 32000, "tow-truck": 7400, "farm-tractor": 4800, "apron-tug": 3500, "apron-belt": 4000, "apron-truck": 9000, "apron-gpu": 2500, "bike-cargo": 140, "motorcycle": 280, "truck": 4200, "bus": 12000, "schoolbus": 12000, "citybus": 12000, "bendy": 18000, "van": 2600 }
 }
