@@ -38,7 +38,15 @@ const PLAIN_STANDS = new Set([
   ARTS = ["art_loop", "art_stones", "art_sail"],
   STATUES = ["statue_man", "statue_woman", "statue_lapel", "statue_book"],
   ART_ROWS = artData as ArtJsonRow[],
+  NORM = (name: string): string =>
+    name
+      .normalize("NFD")
+      .replaceAll(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, " ")
+      .trim(),
   BUILDINGS = new Map(buildingRows.map((row) => [row.name, row])),
+  BUILDINGS_NORM = new Map(buildingRows.map((row) => [NORM(row.name), row])),
   WORKS = works.filter((work) => work.parts.length > 0),
   WORK_NAMES = new Set(WORKS.map((work) => work.name)),
   WORK_SHAPES = new Set(WORKS.flatMap((work) => work.parts.map(([name]) => String(name)))),
@@ -81,7 +89,7 @@ const shapePlans = (): ArtPlan[] => {
 const rowPlan = (row: ArtJsonRow): ArtPlan | null => {
   if (!row.name || WORK_NAMES.has(row.name)) return null;
   const stand = row.stands,
-    building = stand ? BUILDINGS.get(stand) : undefined;
+    building = (stand ? BUILDINGS.get(stand) : undefined) ?? BUILDINGS_NORM.get(NORM(row.name));
   if (building)
     return {
       id: `art:row:${row.id}`,
@@ -113,7 +121,11 @@ const rowPlan = (row: ArtJsonRow): ArtPlan | null => {
   };
 };
 
-const named = (): Set<string> => new Set([...WORK_NAMES, ...ART_ROWS.flatMap((row) => (row.name ? [row.name] : []))]);
+const named = (): Set<string> => {
+  const names = new Set<string>([...WORK_NAMES, ...buildingRows.map((row) => NORM(row.name))]);
+  for (const row of ART_ROWS) if (row.name) names.add(NORM(row.name));
+  return names;
+};
 
 const buildingPlans = (): ArtPlan[] => {
   const used = new Set(ART_ROWS.flatMap((row) => (row.name && !WORK_NAMES.has(row.name) ? [row.name] : []))),
