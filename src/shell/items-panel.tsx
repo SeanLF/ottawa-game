@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sf } from "../chrome/glyphs";
 import { Button } from "../chrome/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../chrome/ui/select";
@@ -12,11 +12,13 @@ export function ItemsPanel({
   visit,
   notes = [],
   used = new Map(),
+  selectedId,
 }: {
   rows: ItemRow[];
   visit: (place: Place) => void;
   notes?: readonly string[];
   used?: ReadonlyMap<string, readonly PlaceUse[]>;
+  selectedId?: string;
 }) {
   const [at, setAt] = useState(0),
     [copied, setCopied] = useState(""),
@@ -29,6 +31,11 @@ export function ItemsPanel({
     all = rows.flatMap((row) => row.places).filter(matches),
     item = all[at],
     row = rows.find((group) => group.places.includes(item));
+  useEffect(() => {
+    if (!selectedId) return;
+    const k = all.findIndex((place) => place.id === selectedId);
+    if (k >= 0) setAt(k);
+  }, [selectedId]);
   const choose = (place: Place | undefined) => {
     if (!place) return;
     setAt(all.indexOf(place));
@@ -101,6 +108,7 @@ export function ItemsPanel({
           ))}
         </SelectContent>
       </Select>
+      {item && <p className="text-xs font-medium">{`${row?.name ?? ""} · ${item.name}`}</p>}
       {item && <p className="text-xs text-muted-foreground">{usedText(used.get(item.kind))}</p>}
       {item && surfaceInfo(item) && (
         <p className="text-xs text-muted-foreground">

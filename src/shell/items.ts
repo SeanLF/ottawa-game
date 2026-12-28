@@ -142,7 +142,8 @@ const panel = (
   const node = document.createElement("div");
   document.body.append(node);
   const root = createRoot(node),
-    draw = () => root.render(createElement(ItemsPanel, { rows, visit, notes, used }));
+    draw = (selected?: Place) =>
+      root.render(createElement(ItemsPanel, { rows, visit, notes, used, selectedId: selected?.id }));
   draw();
   return draw;
 };
@@ -191,8 +192,9 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           used = usedIn(stock.list.kinds, stock.list.rows);
         plot.extend(places);
         const plaques = markers(scene, rows);
-        let draw = () => {},
-          scan = () => {};
+        let draw = (_selected?: Place) => {},
+          scan = () => {},
+          picked = "";
         const show = gallery({ scene, rows, byName, notes, plaques, update: () => draw() });
         scan = show.scan;
         const visit = (place: Place) => {
@@ -208,6 +210,18 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         setInterval(() => {
           show.eye(me.x, me.y);
           scan();
+          const near = places.reduce<Place | undefined>((best, place) => {
+            const far = Math.hypot(place.x - me.x, place.y - me.y);
+            return far <= place.radius + spacing.viewGap + 2 &&
+              (!best || far < Math.hypot(best.x - me.x, best.y - me.y))
+              ? place
+              : best;
+          }, undefined);
+          if (near && near.id !== picked) {
+            picked = near.id;
+            show.choose(near);
+            draw(near);
+          }
         }, 16);
         await opened();
       })
