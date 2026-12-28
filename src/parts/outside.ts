@@ -1,5 +1,6 @@
-// @ts-nocheck
-import { band, boulder, groove, skin } from "./bands.ts";
+import { band, boulder, groove, skin, type SkinOptions } from "./bands.ts";
+import type { Point } from "./classic.ts";
+import type { sheet } from "./sheet.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";
 import { lathe } from "./old.ts";
@@ -8,8 +9,9 @@ const SHINE = [0.5, 0.52, 0.54],
   DIM = [0.036, 0.04, 0.038],
   GLOBE = [0.72, 0.7, 0.62],
   CUT = [0.13, 0.115, 0.105];
-const pipe = (s, points, sides, tone, look = "bronze") => s.mesh({ ...tube(points, sides), look, tone }, 0, 0);
-const TRUNK = [
+const pipe = (s: ReturnType<typeof sheet>, points: Point[], sides: number, tone: number[], look = "bronze") =>
+  s.mesh({ ...tube(points, sides), look, tone }, 0, 0);
+const TRUNK: Point[] = [
   [-0.6, 0, 0, 0.5],
   [0, 0, 0, 0.46],
   [2.6, -0.05, 0.05, 0.4],
@@ -29,8 +31,8 @@ const TRUNK = [
   [29.2, -0.12, 0.3, 0.028],
   [30.5, -0.2, 0.24, 0.008],
 ];
-export const line = (s, _x, _y, detail) => {
-  const [x, y, z] = PLACES.line,
+export const line = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+  const [x, y, z]: Point = PLACES.line,
     path = TRUNK.map(([h, a, b, r]) => [x + a, y + b, z + h, r]);
   pipe(
     s,
@@ -68,7 +70,15 @@ export const line = (s, _x, _y, detail) => {
       );
     }
 };
-const carved = (s, place, size, how, tone, detail, { bands, rounds }) => {
+const carved = (
+  s: ReturnType<typeof sheet>,
+  place: Point,
+  size: Point,
+  how: SkinOptions,
+  tone: number[],
+  detail: boolean,
+  { bands, rounds }: { bands: number; rounds: [number, number, number][] },
+) => {
   boulder(s, place, size, tone, detail, { look: "plaster", ...how });
   if (!detail) return;
   const on = skin(place, size, how);
@@ -112,7 +122,7 @@ const carved = (s, place, size, how, tone, detail, { bands, rounds }) => {
     ),
   );
 };
-const river = (s, [x, y, z], r, many) => {
+const river = (s: ReturnType<typeof sheet>, [x, y, z]: Point, r: Point, many: number) => {
   for (let k = 0; k < many; k += 1) {
     const t = (k / many) * Math.PI * 2,
       w = 0.3 + 0.12 * Math.sin(k * 5.3),
@@ -127,8 +137,8 @@ const river = (s, [x, y, z], r, many) => {
     );
   }
 };
-export const nest = (s, _x, _y, detail) => {
-  const p = PLACES.nest;
+export const nest = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+  const p: Point = PLACES.nest;
   carved(
     s,
     p,
@@ -150,8 +160,8 @@ export const nest = (s, _x, _y, detail) => {
   );
   if (detail) river(s, p, [1.5, 1.15], 20);
 };
-export const planet = (s, _x, _y, detail) => {
-  const p = PLACES.planet;
+export const planet = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+  const p: Point = PLACES.planet;
   carved(
     s,
     p,
@@ -171,8 +181,8 @@ export const planet = (s, _x, _y, detail) => {
   );
   if (detail) river(s, p, [1.85, 1.1], 20);
 };
-export const reclaim = (s, _x, _y, detail) => {
-  const [x, y, z] = PLACES.reclaim;
+export const reclaim = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+  const [x, y, z]: Point = PLACES.reclaim;
   for (const [a, b, l, w, h, k] of [
     [0, 0, 5.2, 3.5, 0.3, 6],
     [1.9, -0.9, 2.2, 1.5, 0.46, 12],
@@ -188,7 +198,7 @@ export const reclaim = (s, _x, _y, detail) => {
     });
 };
 const HUB = 3.4,
-  RAYS = [
+  RAYS: [number, number, number, string][] = [
     [-0.4, 0.6, 4.5, "globe"],
     [1.0, -0.4, 4.5, "arms"],
     [-3.75, -1.2, 1.9, "lantern"],
@@ -200,13 +210,13 @@ const HUB = 3.4,
     [-0.4, 1.8, -3.42, "foot"],
     [2.15, -1.5, -3.42, "foot"],
   ];
-export const majestic = (s, _x, _y, detail) => {
-  const [x, y, z] = PLACES.majestic,
-    mid = [x, y, z + HUB],
+export const majestic = (s: ReturnType<typeof sheet>, _x: number, _y: number, detail: boolean) => {
+  const [x, y, z]: Point = PLACES.majestic,
+    mid: Point = [x, y, z + HUB],
     n = detail ? 9 : 4;
   for (const [a, b, c, end] of RAYS) {
     const l = Math.hypot(a, b, c),
-      at = (t, r) => [mid[0] + a * t, mid[1] + b * t, mid[2] + c * t, r],
+      at = (t: number, r: number): Point => [mid[0] + a * t, mid[1] + b * t, mid[2] + c * t, r],
       tip = at(1, 0);
     pipe(
       s,
@@ -260,7 +270,7 @@ export const majestic = (s, _x, _y, detail) => {
         DIM,
       );
     if (end === "lantern") {
-      const f = (t, r) => at(1 + t / l, r);
+      const f = (t: number, r: number) => at(1 + t / l, r);
       pipe(s, [f(-0.05, 0.07), f(0.08, 0.13)], 4, DIM);
       pipe(s, [f(0.08, 0.12), f(0.4, 0.17)], 4, GLOBE, "plaster");
       pipe(s, [f(0.4, 0.21), f(0.56, 0.03)], 4, DIM);
@@ -268,7 +278,7 @@ export const majestic = (s, _x, _y, detail) => {
     if (end === "arms")
       for (const e of [-1, 1]) {
         const q = at(0.72, 0.035),
-          p = [
+          p: Point[] = [
             [...q],
             [q[0] + e * 0.35, q[1], q[2] + 0.75, 0.032],
             [q[0] + e * 0.8, q[1], q[2] + 1.0, 0.03],

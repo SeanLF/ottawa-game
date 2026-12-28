@@ -12,7 +12,7 @@ interface Outcome {
   at: (u: number, v: number) => Point;
   out: (u: number, v: number) => Point;
 }
-interface SkinOptions {
+export interface SkinOptions {
   turn?: number;
   seed?: number;
   peak?: number;
