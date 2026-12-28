@@ -55,6 +55,7 @@ const CLEAR = 0.42,
   SHADE = 1.5,
   MOON = 0.021,
   SUNNY = 0.011,
+  NOON = vec3(1.5, 1.95, 1.6),
   ROUND = Math.PI * 2;
 export interface Mood {
   sun: number;
@@ -125,7 +126,10 @@ const above = (d: V3, more: V3 = vec3(0)): V3 => {
       vec3(air.sun).mul(glow.pow(24).mul(0.18)).mul(air.night.oneMinus()),
     ),
     seen = mix(photo("noon", d), photo("evening", d), air.late).mul(air.bright),
-    pale = mix(seen, vec3(evenly(seen)), 0.26).mul(d.y.max(0).mul(0.75).add(1.25));
+    blue = seen.b.sub(seen.r).div(seen.b.max(0.001)).clamp(0, 1).mul(air.late.oneMinus()),
+    pale = mix(seen, vec3(evenly(seen)), 0.26)
+      .mul(d.y.max(0).mul(0.75).add(1.25))
+      .mul(mix(vec3(1), NOON, blue));
   const open = dusk(d, mix(clear, pale, air.day) as unknown as V3).add(more) as unknown as V3,
     murk = air.mist.mul(1.35).sub(d.y.max(0).mul(0.4)).clamp(0, 1);
   return mix(deck(d, open).add(bow(d)), air.haze.mul(FOGGED), murk) as unknown as V3;

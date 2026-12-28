@@ -12,7 +12,7 @@ const LONG = 1.5,
   ROW = 1.6,
   JOINT = 0.005,
   BEHIND = 0.165,
-  CONCRETE = vec3(0.305, 0.29, 0.262);
+  CONCRETE = vec3(0.205, 0.2, 0.19);
 
 export const slabbed = ({ noise }: World, from: V2 = uv()): { stone: V3; form: { r: F; g: F; b: F } } => {
   const along = from.x,

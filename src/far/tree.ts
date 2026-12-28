@@ -169,7 +169,7 @@ const leafColourOf = (leaf: V2, tone: V3): { mask: F; pixel: V3 } => {
       .select(float(1), float(0)) as F,
     crumb = hash2(leaf.mul(vec2(5, 3)).add(tone.xy.mul(50))),
     l = mix(0.055, 0.135, crumb).mul(tone.y.mul(0.5).add(0.8)) as F,
-    green = l.mul(mix(vec3(0.78, 1.1, 0.33), vec3(0.98, 1.16, 0.37), tone.y)) as V3,
+    green = l.mul(mix(vec3(0.52, 0.78, 0.27), vec3(0.68, 0.86, 0.32), tone.y)) as V3,
     fresh = mix(green, l.mul(vec3(1.5, 1.9, 0.5)), season.z.mul(0.7)) as V3,
     turned = clamp(season.y.mul(1.62).sub(tone.x.mul(0.5)), 0, 1).mul(notEver) as F,
     fall = tone.y

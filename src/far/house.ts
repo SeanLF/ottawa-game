@@ -22,6 +22,7 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Files } from "./files.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
+import { evenly } from "../gpu/sets.ts";
 import { brickTones, paleTones, type Shade } from "./tones.ts";
 
 type F = Node<"float">;
@@ -45,7 +46,9 @@ const shadeAt = (seed: F): V3 => {
   for (let k = 1; k < ALL.length; k += 1) out = mix(out, vec3(...ALL[k]), is(idx, k)) as V3;
   const warm = hash(seed.add(12)).sub(0.5).mul(0.16),
     light = hash(seed.add(11)).mul(0.18).add(0.88);
-  return out.mul(light).mul(vec3(warm.add(1), float(1), float(1).sub(warm))) as V3;
+  return mix(vec3(evenly(out)), out, 0.6)
+    .mul(light.mul(0.72))
+    .mul(vec3(warm.add(1), float(1), float(1).sub(warm))) as V3;
 };
 const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3; glow: V3; rough: F } => {
   const roof = step(1.5, rest.y),
@@ -62,9 +65,19 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     cell = vec2(u.floor(), v.floor()),
     pick = cell.dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7)).sin().mul(43758.5453).fract(),
     lit = step(0.62, pick),
-    wall = shadeAt(mark.y),
+    high = smoothstep(22, 34, walls.y),
+    wall = mix(
+      shadeAt(mark.y),
+      mix(vec3(0.07, 0.095, 0.105), vec3(0.23, 0.22, 0.205), hash(mark.y.add(41))),
+      high.mul(step(0.3, hash(mark.y.add(37)))),
+    ),
+    group = su.max(sv).mul(2.5).max(1).log2().ceil().exp2(),
+    far = vec2(u, v).div(group),
+    dot = box(far.x.fract(), 0.28, 0.72, float(0.12) as unknown as F).mul(
+      box(far.y.fract(), 0.3, 0.74, float(0.12) as unknown as F),
+    ),
     glass = mix(vec3(0.045, 0.062, 0.085), vec3(0.11, 0.15, 0.19), pick.mul(0.6).add(0.2)),
-    walled = mix(mix(wall, vec3(0.075, 0.095, 0.12), 0.14), mix(wall, glass, win.mul(0.92)), detail),
+    walled = mix(mix(wall, vec3(0.075, 0.095, 0.12), dot.mul(0.5).add(0.08)), mix(wall, glass, win.mul(0.92)), detail),
     roofed = mix(
       mix(vec3(0.075, 0.075, 0.08), vec3(0.17, 0.13, 0.1), hash(mark.y.add(4))).mul(
         hash(mark.y.add(11)).mul(0.25).add(0.82),
@@ -74,12 +87,7 @@ const paintOf = (spot: V4, walls: V4, mark: V4, rest: V3, nrm: V3): { pixel: V3;
     ),
     warm = vec3(1, 0.72, 0.38),
     night = now.night.mul(0.9),
-    group = su.max(sv).mul(2.5).max(1).log2().ceil().exp2(),
-    far = vec2(u, v).div(group),
     lamp = far.floor().dot(vec2(12.9898, 78.233)).add(mark.y.mul(31.7)).sin().mul(43758.5453).fract(),
-    dot = box(far.x.fract(), 0.28, 0.72, float(0.12) as unknown as F).mul(
-      box(far.y.fract(), 0.3, 0.74, float(0.12) as unknown as F),
-    ),
     bright = mix(dot.mul(step(0.86, lamp)).mul(0.5), win.mul(lit), detail).mul(roof.oneMinus()),
     glow = warm.mul(night).mul(bright) as V3;
   return {

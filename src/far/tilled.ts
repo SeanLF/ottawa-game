@@ -88,7 +88,7 @@ export const tilled = (from: Plans, p: V2): Tilled => {
     soft = mix(open, vec3(0.036, 0.052, 0.018), wood),
     grain = texture(tar.c, p.div(3)).rgb.div(mean(tar.mean)),
     dusty = mix(soft, vec3(0.27, 0.236, 0.185).mul(grain), loose),
-    paved = mix(dusty, vec3(0.29, 0.283, 0.268).mul(mix(vec3(1), grain, 0.3)), walk);
+    paved = mix(dusty, vec3(0.2, 0.196, 0.187).mul(mix(vec3(1), grain, 0.3)), walk);
   return {
     colour: mix(paved, vec3(0.115, 0.113, 0.108).mul(grain), road) as unknown as V3,
     road: road as unknown as F,

@@ -71,7 +71,7 @@ const rounded = (seen: Seen, at: V2): V4 =>
 const SLAB = 1.5,
   JOINT = 0.006,
   TURN = -0.532,
-  CONCRETE = vec3(0.29, 0.283, 0.268);
+  CONCRETE = vec3(0.2, 0.196, 0.187);
 const poured = (grain: Scan, { noise }: World, xz: V2): V3 => {
   const [c, s] = [Math.cos(TURN), Math.sin(TURN)],
     at = vec2(xz.x.mul(c).sub(xz.y.mul(s)), xz.x.mul(s).add(xz.y.mul(c))).div(SLAB),

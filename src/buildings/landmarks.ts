@@ -81,7 +81,7 @@ const SHAPED = /^(art|statue|bust|fountain)/;
 const LEVELS: [Level, number][] = [
     ["close", 45],
     ["near", 130],
-    ["mid", 260],
+    ["mid", 700],
     ["far", 12000],
   ],
   WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];
