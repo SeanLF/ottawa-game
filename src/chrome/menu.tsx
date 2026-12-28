@@ -37,6 +37,8 @@ import {
 import { reads, up } from "./credits.ts";
 import { pages, type Slot } from "../wheel/slots.ts";
 import { world } from "../core/world";
+import { me } from "../core/core";
+import { placeOf } from "../wheel/place.ts";
 import { factsOf } from "./facts.ts";
 import { Sf } from "./glyphs";
 import { Game, You } from "./game";
@@ -112,6 +114,7 @@ const verb = (s: Slot): string =>
                   ? "Stop the game"
                   : "Play"
                 : "Open";
+const placed = (s: Slot) => placeOf(s, me, world.get().style);
 const Tile = ({
   s,
   number,
@@ -128,20 +131,22 @@ const Tile = ({
   const wants = barred(s),
     on = lit(s),
     picture = seenAs(s),
-    lacks = unmet(s);
+    lacks = unmet(s),
+    dead = lacks && !placed(s),
+    As = dead ? "div" : "button";
   return (
-    <button
-      type="button"
+    <As
+      {...(dead ? { "data-stop": true, tabIndex: -1 } : { type: "button", onClick: () => take(s) })}
       data-tile
       aria-current={on || undefined}
-      aria-disabled={wants !== null || lacks || undefined}
+      aria-disabled={(!dead && (wants !== null || lacks)) || undefined}
       aria-label={`${nameOf(s)}${lacks ? ", not found yet" : wants ? `, needs ${wants.toLowerCase()}` : on ? ", in use" : ""}`}
-      onClick={() => take(s)}
       onPointerEnter={() => look(s)}
       onFocus={() => look(s)}
       className={cn(
-        "group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none",
-        at && "bg-pressed",
+        "group/tile relative flex flex-col items-center rounded-2xl bg-muted px-2 pt-3 pb-2.5 text-center text-foreground outline-none",
+        !dead && "transition-[scale] duration-120 ease-sheet active:scale-97 motion-reduce:transition-none",
+        at && !dead && "bg-pressed",
         (wants || lacks) && "bg-transparent ring-1 ring-border ring-inset",
         "in-data-[by=keys]:focus:z-1 in-data-[by=keys]:focus:bg-pressed in-data-[by=keys]:focus:ringing",
       )}
@@ -180,7 +185,7 @@ const Tile = ({
           {number}
         </Kbd>
       )}
-    </button>
+    </As>
   );
 };
 const LEAD =
@@ -191,7 +196,8 @@ const Detail = ({ s, take, visit }: { s: Slot; take: (s: Slot) => void; visit: D
     facts = factsOf(s),
     still = lit(s) && !isAway(s),
     mouse = useView("device") === "mouse",
-    key = numberOf(useView("quick"), s);
+    key = numberOf(useView("quick"), s),
+    to = unmet(s) ? placed(s) : null;
   if (unmet(s))
     return (
       <Panel
@@ -210,8 +216,8 @@ const Detail = ({ s, take, visit }: { s: Slot; take: (s: Slot) => void; visit: D
           </div>
         }
       >
-        {s.at ? (
-          <Button size="lg" onClick={() => s.at && visit(...s.at)} className={LEAD}>
+        {to ? (
+          <Button size="lg" onClick={() => visit(...to)} className={LEAD}>
             Take me there
             <Cap keys={["Enter"]} buttons={["Gamepad_FaceButton_Bottom"]} />
           </Button>
@@ -573,7 +579,8 @@ const Inside = ({ tab, inside, deeds }: { tab: Tab; inside: InsidePage; deeds: D
   useThumbs({ page: `${tab} ${page}`, inside, leads: leadsOf(tab, page), turn: go, felt: coded });
   const take = (s: Slot): void => {
     if (unmet(s)) {
-      if (s.at) deeds.visit(...s.at);
+      const to = placed(s);
+      if (to) deeds.visit(...to);
       return;
     }
     if (barred(s)) return;

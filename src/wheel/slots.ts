@@ -29,6 +29,7 @@ const slot = z
     run: z.string().optional(),
     found: z.array(z.string().min(1)).min(1).optional(),
     where: z.string().min(1).max(90).optional(),
+    roams: z.literal(true).optional(),
     at: z.tuple([z.number(), z.number()]).optional(),
     set: z
       .strictObject({
