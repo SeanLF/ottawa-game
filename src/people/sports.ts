@@ -39,7 +39,7 @@ export interface Placed {
   apart?: number;
   faces?: number;
 }
-export interface Builder {
+interface Builder {
   fine: boolean;
   add: (g: BufferGeometry, colour: Colour, o?: { m?: Matrix4; kind?: number }) => void;
 }

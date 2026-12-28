@@ -165,7 +165,7 @@ const paved = (v: number[], t: number[], rings: Deck["rings"] | [], edge?: numbe
 };
 const DRIVEN = /^(motorway|trunk)/,
   WALK = 2.5;
-export const walkless = ({ roads, v }: Pick<Deck, "roads" | "v">): number[] =>
+const walkless = ({ roads, v }: Pick<Deck, "roads" | "v">): number[] =>
   roads.length && roads.every(({ way }) => DRIVEN.test(way)) ? v.map((n, k) => (k % 4 === 3 ? n + WALK : n)) : v;
 export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t, []);
 export const unbuilt = (x: number, y: number): boolean =>

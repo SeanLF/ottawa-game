@@ -92,7 +92,7 @@ const here = (s: Slot): boolean =>
 const make = (): string | null => (jet.now ? KINDS[jet.now.kind].says : (taken.now?.model ?? null));
 const wheeled = (s: Slot): boolean =>
   (s.set?.ride !== undefined && s.set.ride !== "walk") || (s.found !== undefined && !s.set);
-export const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === null);
+const shows = (s: Slot): boolean => lit(s) || (here(s) && season(s) === null);
 export const slotsOf = (page: number): Slot[] => pages[page].slots.filter(shows);
 export const resting = (page: number): Slot[] => pages[page].slots.filter((s) => here(s) && !shows(s));
 export const unmet = (s: Slot): boolean => s.found !== undefined && !shows(s);

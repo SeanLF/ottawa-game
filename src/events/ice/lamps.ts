@@ -11,11 +11,6 @@ const LIGHTS = [
   ] as const,
   TONES = LIGHTS.map((c) => vec3(...c));
 export const SLOW = 0.045;
-export const LAMPS = `vec3 lampI(float t) { ${LIGHTS.map((c, k) => `vec3 l${k} = vec3(${c.map((v) => v.toFixed(2)).join(", ")});`).join(" ")} float k = mod(t, 6.0), f = smoothstep(0.55, 1.0, fract(k)); k = floor(k); return ${LIGHTS.slice(
-  1,
-)
-  .map((_, k) => `k < ${k + 1}.0 ? mix(l${k}, l${k + 1}, f) : `)
-  .join("")}mix(l5, l0, f); }`;
 const tone = (k: number) => TONES[k] as Node<"vec3">;
 export const lampAt = (t: Node<"float">): Node<"vec3"> => {
   const k = t.mod(6),

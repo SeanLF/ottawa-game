@@ -2,16 +2,13 @@ import type { Section } from "./coach";
 
 export const FLOOR = 0.4,
   TOP = 0.85,
-  PITCH = 0.82,
   DEEP = 0.42,
   BACK = 1.42,
-  SEATS = [0.47, 0.93],
-  WIDE = 0.44,
-  AISLE = 0.25,
-  WALL = 1.15,
   CLEAR = 0.7,
-  POLES = 0.3,
   CAB = { x: 0.65, y: 1, z: 1.72, wall: 1.28, wheel: [0.65, 1.24, 2.17], back: 1.55 };
+const PITCH = 0.82,
+  SEATS = [0.47, 0.93],
+  POLES = 0.3;
 export type Pose = "sit" | "phone" | "left" | "right" | "stand" | "drive";
 export interface Spot {
   x: number;

@@ -8,10 +8,10 @@ const steel = "#898e8b",
   amber = "#ffac27",
   red = "#b92a22",
   hole = "#0c0d0f";
-export const LOAD = 21,
+const LOAD = 21,
   MOVES = 22,
   GATE = 23;
-export const STAKES = [-3.7, -1.6, 0.6];
+const STAKES = [-3.7, -1.6, 0.6];
 const { logs: PILE, tones: BARK } = hauled.loads["timber-truck"];
 const SIDES = [-1, 1];
 interface Place {

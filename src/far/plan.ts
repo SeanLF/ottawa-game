@@ -6,7 +6,7 @@ import { paster } from "./heights.ts";
 import { GROUND, type Piece, UNIT } from "./pieces";
 import { cover, dot, frame, full, OLDER, range, stroke, then as thenShare, wipe, wood } from "./strokes.ts";
 
-export const HALVES = [1024, 4096, 16384];
+const HALVES = [1024, 4096, 16384];
 const SIZE = spare ? tablet.farPlanSize : 2048,
   COARSE = spare ? tablet.farPlanCoarse : 1024,
   STEP = spare ? tablet.farHighStep : 16,

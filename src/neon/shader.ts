@@ -40,7 +40,7 @@ export const neonStrength = (x: number, y: number, channel: "x" | "w"): number =
     share = THREE.MathUtils.smoothstep(edge.z - Math.hypot(x - edge.x, y - edge.y), 0, blend);
   return uNeonFull.value[channel] * THREE.MathUtils.lerp(from, to, share);
 };
-export const neonField = `${waveField}
+const neonField = `${waveField}
 uniform vec4 uNeon; uniform vec2 uNeonEnds; uniform vec4 uNeonFull;
 vec4 neonHere(vec2 p) {
   if (uFront.w == 0.0) return uNeon;
@@ -51,13 +51,6 @@ const vec = (c: string) => {
   return `vec3(${[r, g, b].map((v) => v.toFixed(4)).join(", ")})`;
 };
 const hues = `vec3 hueOf(float k) { int n = int(mod(k, ${look.colours.length}.0) + 0.01); ${look.colours.map((c, k) => `if (n == ${k}) return ${vec(c)};`).join(" ")} return vec3(1.0); }`;
-export const AIR = `vec3 neonAir(vec3 c, vec3 at) {
-  vec3 to = at - cameraPosition; float far = length(to), low = exp(-max(0.5 * (at.y + cameraPosition.y) - 70.0, 0.0) / 85.0), high = max(at.y - 70.0, 0.0);
-  float drift = snowN(at.xz * 0.006 + uT * 0.01 + at.y * 0.004), veil = 1.0 - exp(-far * (0.00050 + 0.00150 * low)), cloud = smoothstep(210.0, 400.0, high + 110.0 * drift - 40.0) * 0.82;
-  vec3 glow = mix(vec3(0.010, 0.032, 0.040), vec3(0.085, 0.052, 0.026), exp(-high / 60.0) * 0.8);
-  return mix(mix(c, glow, veil), vec3(0.016, 0.034, 0.040), cloud * smoothstep(60.0, 500.0, far));
-}
-`;
 export const install = (): void => {
   for (const s of [THREE.ShaderLib.standard, THREE.ShaderLib.physical, THREE.ShaderLib.lambert])
     Object.assign(s.uniforms, neons);

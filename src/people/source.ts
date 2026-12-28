@@ -69,7 +69,7 @@ export const without = ({ at, tone, index }, gone) => {
   }
   return kept;
 };
-export const truckBox = (_, corners) => corners.every(([, y, z]) => y > 1.24 && z < 2);
+const truckBox = (_, corners) => corners.every(([, y, z]) => y > 1.24 && z < 2);
 export const bareTruck = (shell) => ({ ...shell, index: without(shell, truckBox) });
 export const heap = () => {
   const at = [],

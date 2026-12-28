@@ -81,4 +81,3 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
     rest: hide.select(vec2(rest.x, rest.w), vec2(rest.x.abs(), rest.y.div(skull.y))),
   };
 };
-export type Fitted = ReturnType<typeof fitted>;

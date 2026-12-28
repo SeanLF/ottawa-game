@@ -37,22 +37,6 @@ vec3 oldPlanks(vec2 p, float lane, vec2 out1, vec2 grain, float px) {
   wood = mix(wood, vec3(0.055, 0.045, 0.035), max(max(seam, joint) * 0.85, nail * 0.7)); wood = mix(wood, vec3(0.255, 0.215, 0.165) * (0.62 + 0.7 * noise2(vec2(dot(p, along) * 0.7, v * 24.0))), beam);
   oldRise = (0.012 * (one - 0.5) - 0.014 * max(seam, joint)) * (1.0 - beam) * fine; return wood;
 }`;
-export const FARLAND = `
-if (oldAt(vAt) > 0.004 && known > 0.0) {
-  if (townO(vAt) < 0.5) { float laneF, woodedF; vec3 landO = fieldsO(vAt, pix1, laneF, woodedF); real = mix(real, mix(landO, floor1, wood * step(laneF, -0.5)), oldAt(vAt)); green = mix(green, 1.0 - smoothstep(-0.2, 0.3, laneF), oldAt(vAt)); road *= 1.0 - oldAt(vAt); }
-  else { vec3 grassO = mix(vec3(0.088, 0.128, 0.036), vec3(0.215, 0.222, 0.082), 0.55 * fbm(vAt * 0.21 + 3.0) + 0.45 * noise2(vAt * 1.7)); real = mix(real, mix(mix(oldEarth(vAt, pix1), grassO, 0.35 + 0.6 * smoothstep(0.40, 0.58, fbm(vAt * 0.17 + 13.0))), floor1, wood), oldAt(vAt)); }
-  loose *= 1.0 - oldAt(vAt);
-}`;
-export const FARWALL = `
-Skin farOld(vec2 q, float len, float top, float seed, bool roof) {
-  float one = hash1(seed + 21.0), two = hash1(seed + 33.0), px = fwidth(q.x) + 0.004, py = fwidth(q.y) + 0.004;
-  if (roof) { float row = q.y / 0.16, thin = 1.0 - smoothstep(0.25, 0.9, fwidth(row)); return Skin(mix(vec3(0.115, 0.098, 0.080), vec3(0.190, 0.168, 0.138), one) * (0.86 + 0.28 * noise2(q * 1.3 + seed)) * (1.0 - 0.3 * thin * (1.0 - smoothstep(0.0, 0.3, fract(row)))), 0.95, vec3(0.0)); }
-  vec3 wall = one < 0.52 ? mix(vec3(0.205, 0.178, 0.142), vec3(0.315, 0.278, 0.222), two) : one < 0.86 ? mix(vec3(0.60, 0.57, 0.49), vec3(0.72, 0.69, 0.61), two) : one < 0.94 ? vec3(0.34, 0.27, 0.15) : vec3(0.27, 0.105, 0.068);
-  float board = q.y / 0.17, fine = 1.0 - smoothstep(0.25, 0.9, fwidth(board)); wall *= (0.88 + 0.22 * noise2(vec2(q.x * 0.7, q.y * 2.0) + seed)) * (1.0 - 0.26 * fine * (1.0 - smoothstep(0.0, 0.25, fract(board))));
-  float bay = len / max(1.0, floor(len / 2.9 + 0.3)), a = fract(q.x / bay) * bay - bay * 0.5, level = floor(q.y / 2.7), b = q.y - level * 2.7, cell = floor(q.x / bay) + level * 7.0, there = step(1.7, bay) * step(b + 2.7 * level + 0.3, top) * step(0.22, hash1(seed + cell * 3.1));
-  float pane = there * box1(-0.42, 0.42, a, px) * box1(0.95, 2.1, b, py), bars = pane * (1.0 - box1(-0.38, -0.03, a, px) - box1(0.03, 0.38, a, px)), rim = there * box1(-0.54, 0.54, a, px) * box1(0.83, 2.22, b, py) - pane;
-  float lit = pane * uNight * step(0.62, hash1(seed + cell * 5.7)); return Skin(mix(mix(wall, wall * 0.62 + 0.05, max(rim, 0.0)), vec3(0.035, 0.038, 0.040), pane * (1.0 - 0.6 * max(bars, 0.0))), mix(0.92, 0.25, pane), lit * vec3(1.0, 0.62, 0.28) * 0.55);
-}`;
 export const RELIEF =
   "if (oldAt(vAt) > 0.004) { vec3 axO = -dFdx(vViewPosition), ayO = -dFdy(vViewPosition), r1O = cross(ayO, normal), r2O = cross(normal, axO); float dtO = dot(axO, r1O); vec3 bentO = abs(dtO) * normal - sign(dtO) * (dFdx(oldRise) * r1O + dFdy(oldRise) * r2O); if (dot(bentO, bentO) > 0.0) normal = normalize(mix(normal, normalize(bentO), oldAt(vAt))); }";
 export const SLEIGHS = `

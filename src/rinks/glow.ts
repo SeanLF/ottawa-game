@@ -51,7 +51,7 @@ export const edgeColour = (glow: Glow, place: F): V3 => {
   return mix(vec3(a[0], a[1], a[2]), vec3(b[0], b[1], b[2]), wave) as V3;
 };
 const boardSkins = new WeakMap<Glow, Surface>();
-export const boardSkin = (glow: Glow): Surface => {
+const boardSkin = (glow: Glow): Surface => {
   const had = boardSkins.get(glow);
   if (had) return had;
   const made = new Surface(

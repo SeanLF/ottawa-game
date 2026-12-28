@@ -77,15 +77,6 @@ const block = () => {
   return g;
 };
 
-export const PANES = `
-vec3 neonPanes(vec2 wall, float own, float kind, float lit) {
-  vec2 cell = wall / (kind < 0.5 ? vec2(2.3, 3.2) : kind < 1.5 ? vec2(7.0, 3.2) : vec2(1.9, 6.4)), px = max(fwidth(cell), vec2(1e-4)), mid = fract(cell) - 0.5, gap = kind < 0.5 ? vec2(0.31, 0.27) : kind < 1.5 ? vec2(0.47, 0.20) : vec2(0.27, 0.44);
-  vec2 cover = clamp((gap - abs(mid)) / px + 0.5, 0.0, 1.0), id = floor(cell), big = floor(cell / vec2(5.0, 4.0)); float far = smoothstep(0.35, 0.95, max(px.x, px.y)), mean = 4.0 * gap.x * gap.y;
-  float zone = snowH(big + own * 91.0), share = lit * mix(0.35, 1.9, zone * zone) + 0.9 * step(0.965, snowH(vec2(id.y, own * 57.0)));
-  float on = step(snowH(id + own * 173.0), share) * (0.45 + 0.9 * snowH(id.yx + 7.7)), dim = clamp(share, 0.0, 1.0) * 0.8 * (0.6 + 0.8 * snowH(big.yx + own)), cold = step(0.90, snowH(id * 1.7 + own * 31.0)) * step(0.6, zone);
-  vec3 warm = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.66, 0.32), snowH(id + 3.1));
-  return mix(mix(warm, vec3(0.42, 0.92, 0.95), cold) * on * cover.x * cover.y, vec3(1.0, 0.52, 0.19) * dim * mean, far) * 1.15;
-}`;
 const sun = uniform(sunWay);
 const rnd = (a: V2): F => a.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract() as unknown as F;
 const towerNodes = () => {

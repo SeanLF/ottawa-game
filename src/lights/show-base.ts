@@ -43,7 +43,7 @@ export const stars = (p: V2, t: F): V3 => {
     )
     .mul(smoothstep(0.16, 0.02, q.length()));
 };
-export const LEAF = [
+const LEAF = [
   [0, -0.5],
   [0.015, -0.21],
   [0.29, -0.25],
@@ -83,7 +83,7 @@ export const leaf = (p: V2): F => {
   const val = inside.greaterThan(0.5).select(d.sqrt().negate(), d.sqrt());
   return min(q.x, q.y.abs()).greaterThan(0.7).select(float(0.3), val);
 };
-export const gothic = (q: V2, w: F, h: F): F => {
+const gothic = (q: V2, w: F, h: F): F => {
   const r = vec2(q.x.abs(), q.y),
     lower = vec2(r.x.sub(w), r.y.min(0)).length(),
     upper = r.sub(vec2(w.negate(), h)).length().sub(w.mul(2)).abs();

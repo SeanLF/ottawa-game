@@ -1,7 +1,7 @@
 import { atan, float, min, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
 import { type F, fbm, h1, h2, n2, spin, tower, type V2, type V3 } from "./show-base.ts";
 
-export const crystal = (q: V2, own: F): F => {
+const crystal = (q: V2, own: F): F => {
   const a0 = atan(q.y, q.x),
     r = q.length(),
     a = a0.mod(1.0472).sub(0.5236).abs(),
@@ -88,7 +88,7 @@ export const snow = (p: V2, t: F): V3 => {
       .mul(0.8);
   return c.add(vec3(0.9, 0.97, 1).mul(speck)).mul(smoothstep(0, 2, t));
 };
-export const dyeOf = (n: F): V3 => {
+const dyeOf = (n: F): V3 => {
   const k = h1(n).mul(5).floor();
   return k
     .lessThan(1)
@@ -102,7 +102,7 @@ export const dyeOf = (n: F): V3 => {
         ),
     );
 };
-export const line = (p: V2, foot: number, t: F, n: number, wide: number): V3 => {
+const line = (p: V2, foot: number, t: F, n: number, wide: number): V3 => {
   const u = p.x.div(wide).fract(),
     y = float(foot).sub(u.mul(u.oneMinus()).mul(7));
   let c: V3 = vec3(0);
@@ -175,7 +175,7 @@ export const bulbs = (p: V2, t: F): V3 => {
     .mul(p.x.abs().lessThan(drawn).select(float(1), float(0)));
   return tower(p).greaterThan(0.5).select(capped, base.add(lightsLine));
 };
-export const art = (c: V2): F => {
+const art = (c: V2): F => {
   const y = c.y.mod(48);
   let out: F = float(0);
   const band = y

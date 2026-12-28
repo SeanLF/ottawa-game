@@ -7,7 +7,7 @@ type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 
-export const bone = (bones: Bones, joint: F, row: F) => {
+const bone = (bones: Bones, joint: F, row: F) => {
   const at = ivec2(int(joint.add(0.5)).mul(3), int(row.add(0.5)));
   return [bones(ivec2(at)), bones(ivec2(at.add(ivec2(1, 0)))), bones(ivec2(at.add(ivec2(2, 0))))] as const;
 };
@@ -51,7 +51,7 @@ const posed = (bones: Bones, row: F, neck?: V3, glance: F = float(0)) => {
   return (p: V4): V3 => a(p).mul(shares.x).add(b(p).mul(shares.y), c(p).mul(shares.z));
 };
 
-export const rowsAt = (first: F, count: F, frame: F) => {
+const rowsAt = (first: F, count: F, frame: F) => {
   const low = frame.floor();
   return { a: first.add(low.mod(count)), b: first.add(low.add(1).mod(count)), t: frame.sub(low) };
 };

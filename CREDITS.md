@@ -29,7 +29,7 @@ Heights in these tables come from the High Resolution Digital Elevation Model, N
 | `src/old/ohm.json`, `src/old/lasting.json`    | OpenHistoricalMap contributors, Wikidata                                                                                                          | CC0                 |
 | `src/buildings/years.json`                    | Wikidata                                                                                                                                          | CC0                 |
 | `src/sound/music.json`, `src/sound/bank.json` | names of works by others, see `public/credits.txt`                                                                                                | each its own        |
-| `src/sky/stars.json` | Hipparcos stars through [d3-celestial](https://github.com/ofrohn/d3-celestial), Copyright (c) 2015, Olaf Frohn, see `LICENSES/d3-celestial.txt` | BSD-3-Clause |
+| `src/sky/stars.json`                          | Hipparcos stars through [d3-celestial](https://github.com/ofrohn/d3-celestial), Copyright (c) 2015, Olaf Frohn, see `LICENSES/d3-celestial.txt`   | BSD-3-Clause        |
 | `src/chrome/words.txt`                        | SUBTLEXus word counts, Brysbaert and New, Ghent University, through [subtlex-word-frequencies](https://github.com/words/subtlex-word-frequencies) | ISC for the package |
 
 The other tables hold our own numbers and texts and are under the licence of this repository.

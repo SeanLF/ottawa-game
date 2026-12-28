@@ -53,7 +53,7 @@ export const neonHere = (p: V2): V4 => {
     moved = full.mul(mix(ends.x, ends.y, share)) as unknown as V4;
   return wave.w.abs().lessThan(0.5).select(neonU, moved) as unknown as V4;
 };
-export const dreamAt = (p: V2): F => {
+const dreamAt = (p: V2): F => {
   const w = clamp(wave.z.sub(p.distance(wave.xy)).div(blend), 0, 1) as unknown as F,
     smooth = w.mul(w).mul(w.mul(-2).add(3));
   return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as unknown as F;
@@ -63,7 +63,7 @@ export const neonAir = (c: V3, at: V3): V3 => {
     veil = smoothstep(90, 520, far);
   return mix(c, vec3(0.02, 0.04, 0.045), veil.mul(0.6)) as unknown as V3;
 };
-export const hueOf = (k: F): V3 => {
+const hueOf = (k: F): V3 => {
   const idx = k.add(0.01).floor().mod(colours.length) as unknown as F;
   let out: V3 = vec3(colours[0].r, colours[0].g, colours[0].b);
   for (let n = 1; n < colours.length; n += 1) {

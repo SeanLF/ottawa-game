@@ -6,7 +6,7 @@ import type { Site, Stand } from "./site.ts";
 import raw from "./sites.json" with { type: "json" };
 
 const CELL = 128,
-  MADE = { gas: { ...gas, row: kinds.gas as unknown as gas.Row } };
+  MADE = { gas: { layout: gas.layout, shape: gas.shape, row: kinds.gas as unknown as gas.Row } };
 const sites = raw as unknown as Site[];
 let laid: (Stand & { kind: keyof typeof MADE })[] | null = null;
 const stands = () =>

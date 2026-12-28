@@ -55,6 +55,7 @@
     "src/people/bake-parents.ts",
     "src/people/bake-press.ts",
     "src/people/bake-unhoused.ts",
+    "src/people/apron-*.ts",
     "src/people/bikes.ts",
     "src/people/carriages.ts",
     "src/people/cars.ts",

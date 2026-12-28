@@ -1,7 +1,7 @@
 import { flight } from "./crawler.ts";
 import raw from "./spray.json" with { type: "json" };
 
-export type Kind = keyof typeof raw.kinds;
+type Kind = keyof typeof raw.kinds;
 export interface Throw {
   kind: Kind;
   at: number[];

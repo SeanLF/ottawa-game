@@ -61,7 +61,7 @@ const surveyed = (mesh: Flat, kerbs: readonly Edge[], root: (v: number) => numbe
   return areas;
 };
 
-export const heading = (edges: readonly Edge[], folds: number): number | null => {
+const heading = (edges: readonly Edge[], folds: number): number | null => {
   let x = 0,
     y = 0;
   for (const [ax, ay, bx, by] of edges) {
@@ -73,7 +73,7 @@ export const heading = (edges: readonly Edge[], folds: number): number | null =>
   return x || y ? Math.atan2(y, x) / folds : null;
 };
 
-export const squared = (turn: number | null): number => {
+const squared = (turn: number | null): number => {
   if (turn === null) return CITY;
   const off = turn - CITY,
     quarter = Math.PI / 2,
@@ -83,7 +83,7 @@ export const squared = (turn: number | null): number => {
 
 type Measured = [edge: Edge, from: number];
 
-export const measured = (edges: readonly Edge[]): Measured[] => {
+const measured = (edges: readonly Edge[]): Measured[] => {
   const starts = new Map(edges.map((e) => [key(e[0], e[1]), e])),
     ends = new Set(edges.map((e) => key(e[2], e[3]))),
     used = new Set<Edge>(),
@@ -100,7 +100,7 @@ export const measured = (edges: readonly Edge[]): Measured[] => {
   return out;
 };
 
-export const travelled = (line: readonly Measured[], x: number, y: number): number => {
+const travelled = (line: readonly Measured[], x: number, y: number): number => {
   let least = Infinity,
     found = 0;
   for (const [[ax, ay, bx, by], from] of line) {

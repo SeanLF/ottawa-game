@@ -112,7 +112,7 @@ const n = (v: number): string => {
     return /[.e]/.test(t) ? t : `${t}.0`;
   },
   pieces = roads.flatMap((line) => line.slice(1).map((b, k) => `vec4(${[...line[k], ...b].map(n).join()})`));
-export const PLOTS = `
+const PLOTS = `
 struct PlotF { vec2 at; vec2 size; float dice; float bush; float side; };
 PlotF plotF(vec2 p) {
   vec2 q = vec2(${n(C)} * p.x + ${n(S)} * p.y, ${n(C)} * p.y - ${n(S)} * p.x); float k = floor(q.y / ${n(PAIR)}), low = ${n(PAIR)} * (${n(split[0])} + ${n(split[1])} * fract(k * ${SPREAD[1]})), v = q.y - k * ${n(PAIR)}, odd = step(low, v), j = k * 2.0 + odd;

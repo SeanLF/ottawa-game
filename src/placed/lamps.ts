@@ -3,9 +3,6 @@ import type { Hearth } from "./hearths";
 
 const MOST = 4;
 export const lamps = { value: Array.from({ length: MOST }, () => new THREE.Vector4()) };
-export const LAMPS = `uniform vec4 uLamps[${MOST}];
-vec3 lampsOn(vec3 n, vec3 v) { vec3 sum = vec3(0.0); for (int k = 0; k < ${MOST}; k++) { if (uLamps[k].w <= 0.0) break; vec3 d = (viewMatrix * vec4(uLamps[k].xyz, 1.0)).xyz + v; float q = dot(d, d); sum += uLamps[k].w * (0.35 + 0.65 * max(0.0, dot(n, d) / sqrt(q + 0.0001))) / (1.0 + 0.4 * q) * (1.0 - smoothstep(16.0, 64.0, q)); } return sum * vec3(1.0, 0.66, 0.36); }`;
-export const LIT = "totalEmissiveRadiance += diffuseColor.rgb * lampsOn(normal, vViewPosition);";
 export const kindle = (all: Hearth[], night: number, now: number): void => {
   let k = 0;
   if (night > 0.03)

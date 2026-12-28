@@ -3,7 +3,7 @@ import { DYES, LEAST, LOW, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
 
 const f = (v: number): string => v.toFixed(4),
   rgb = (hex: number): string => `vec3(${[16, 8, 0].map((s) => f((((hex >> s) & 255) / 255) ** 2.2)).join(", ")})`;
-export const PLACE = `attribute vec4 who; uniform vec2 uFrom; uniform vec4 uHim;
+const PLACE = `attribute vec4 who; uniform vec2 uFrom; uniform vec4 uHim;
 vec2 asideOf(vec2 p, vec2 from) { vec2 d = p - from; float far = length(d); return far >= ${f(ROOM)} || far < 0.0001 ? p : from + d * (${f(LEAST)} + far * ${f(1 - LEAST / ROOM)}) / far; }
 vec2 placeOf(out float ground, out bool real) {
   vec2 p = uFrom + who.xy * ${f(STEP)}; ground = ${f(LOW)} + who.z * 0.01; float far1 = distance(p, uHim.xy);

@@ -1,4 +1,4 @@
-export const CELL = 0.5;
+const CELL = 0.5;
 export interface Box {
   x0: number;
   y0: number;
