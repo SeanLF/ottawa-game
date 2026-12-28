@@ -11,5 +11,6 @@
   "brick": { "rough": 0.9, "scan": "brick" },
   "stone": { "rough": 0.9, "scan": "stone" },
   "concrete": { "rough": 0.9, "scan": "concrete" },
-  "wood": { "rough": 0.85, "scan": "wood" }
+  "wood": { "rough": 0.85, "scan": "wood" },
+  "boat": { "rough": 0.6 }
 }
