@@ -7,6 +7,7 @@ import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
 import { pierced, window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
 import { box, dim, dyed, flat, type Frame, pane, rect, type Sink, sink, type Tone } from "./sink.ts";
+import { openingsOn, type WallOpening } from "../core/openings.ts";
 
 export interface Ask {
   row: Row;
@@ -18,6 +19,7 @@ export interface Ask {
   fine: boolean;
   far?: boolean;
   crown?: boolean;
+  openings?: readonly WallOpening[];
 }
 const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => {
@@ -544,6 +546,7 @@ export const house = (ask: Ask): Sink => {
     wall = dyed(first.wall.tone, first.wall.made);
   sides.forEach((side, k) => {
     const f = frameOf(side, base, eave),
+      sideOpenings = openingsOn([side.a[0], side.a[1], side.b[0], side.b[1]], ask.openings ?? []),
       own = faces[k],
       next = (d: number) => {
         const j = (k + d + sides.length) % sides.length,
@@ -567,6 +570,7 @@ export const house = (ask: Ask): Sink => {
         corners: [a === 0 && next(-1), b === 1 && next(1)],
         fine,
         rooms: ask.rooms[k] ?? [],
+        openings: sideOpenings,
       });
     }
     if (fine)

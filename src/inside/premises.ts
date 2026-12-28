@@ -2,6 +2,9 @@ import { among } from "../cities/city.ts";
 import { atOnce } from "./bites.ts";
 import table from "./premises.json" with { type: "json" };
 import type { Point, Segment } from "./plan.ts";
+import { usual } from "../buildings/signboard.ts";
+import { MARGIN } from "../core/openings.ts";
+export { openingOf, openingsOn, type Opening, type WallOpening } from "../core/openings.ts";
 
 export type Front = readonly [
   ax: number,
@@ -54,6 +57,7 @@ export interface Premise {
   high: number;
   head: number;
   seed: number;
+  line: Segment;
 }
 export interface City {
   fronts: readonly Front[];
@@ -71,8 +75,8 @@ const {
     step: STEP,
     side: SIDE,
     back: BACK,
-    head: HEAD,
     before: BEFORE,
+    join: JOIN,
   } = table,
   ON = 0.75,
   EVEN = 0.98,
@@ -188,6 +192,7 @@ interface Asked {
   own: number;
   half: number;
   most: number;
+  line: Segment;
 }
 export const premises = (city: City): Premise[] => atOnce(premisesOf(city));
 export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Generator<"more", Premise[]> {
@@ -195,10 +200,8 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
       const kind = kindOf(front[6], front[7]),
         wall = kind && wallOf(front, houses);
       if (!kind || !wall) return [];
-      const {
-          house,
-          line: [ax, ay, bx, by],
-        } = wall,
+      const { house, line } = wall,
+        [ax, ay, bx, by] = line,
         m = Math.hypot(bx - ax, by - ay),
         ux = (bx - ax) / m,
         uy = (by - ay) / m,
@@ -221,13 +224,26 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
         if (u > mid) to = Math.min(to, (u + mid) / 2);
         else from = Math.max(from, (u + mid) / 2);
       }
+      for (const f of fronts) {
+        const [fx0, fy0, fx1, fy1] = f,
+          x0 = (fx0 + fx1) / 2,
+          y0 = (fy0 + fy1) / 2;
+        if (f === front || Math.abs((x0 - ax) * uy - (y0 - ay) * ux) > ON || (fx1 - fx0) * ux + (fy1 - fy0) * uy < 0)
+          continue;
+        const f0 = Math.min(along(fx0, fy0), along(fx1, fy1)),
+          f1 = Math.max(along(fx0, fy0), along(fx1, fy1));
+        if (f0 >= to && f0 - to < JOIN) to = (to + f0) / 2;
+        if (f1 <= from && from - f1 < JOIN) from = (from + f1) / 2;
+      }
+      from = Math.max(MARGIN, from);
+      to = Math.min(m - MARGIN, to);
       const half = (to - from) / 2 - SIDE,
         c = (from + to) / 2,
         frame: Frame = { at: [ax + ux * c, ay + uy * c], ux, uy },
         most = Math.min(DEEP, Math.max(LEAST, half * 2 * SLIM), depth(frame, half + SIDE / 2, house));
       return half * 2 < NARROW || most < SHALLOW
         ? []
-        : [{ id: idOf(front), front, kind, frame, facing: Math.atan2(ux, -uy), own: house.own, half, most }];
+        : [{ id: idOf(front), front, kind, frame, facing: Math.atan2(ux, -uy), own: house.own, half, most, line }];
     },
     asked: Asked[] = [],
     out: Premise[] = [];
@@ -241,13 +257,16 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
   const roomOf = (a: Asked, k: number): Premise[] => {
     const {
         id,
+        front,
         front: [, , , , base, top, name, sort],
         kind,
         frame: { at },
         facing,
         own,
         half,
+        line,
       } = a,
+      board = usual(front, base, top),
       spot = (x: number, y: number): Point => paged({ at, facing }, x, y),
       street = ground(...spot(0, -OUT));
     let deep = a.most;
@@ -273,8 +292,9 @@ export const premisesOf = function* ({ fronts, houses, ground, shut }: City): Ge
         half,
         deep,
         high: Math.min(HIGH, top - BACK),
-        head: Math.min(HEAD, Math.min(4.2, Math.max(2.5, top - 0.5)) - 1.1),
+        head: Math.max(0, board.low - street),
         seed: hash(id),
+        line,
       },
     ];
   };

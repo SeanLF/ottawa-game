@@ -6,6 +6,8 @@ import type { Room } from "./lot.ts";
 import type { Face, Storey, Unit } from "./shape.ts";
 import { pillar, shopfront } from "../old/shopfront.ts";
 import { box, dim, dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
+import { doorOf, MARGIN, type Opening } from "../core/openings.ts";
+import premises from "../inside/premises.json" with { type: "json" };
 
 export interface Stand {
   u0: number;
@@ -18,6 +20,7 @@ export interface Stand {
   fine: boolean;
   rooms: readonly Room[];
   aged?: boolean;
+  openings?: readonly Opening[];
 }
 const HIGH = 32;
 const DEEP = 0.22,
@@ -246,6 +249,23 @@ const leaf = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number
   shopGlass(s, f, u0, u1, top + 0.07, high, at);
 };
 const LOW = 13;
+const opened = (s: Sink, f: Frame, u0: number, u1: number, g: number, high: number, at: Stand, own: Tone) => {
+  const { at: mid, half } = doorOf({ from: u0, to: u1, top: 0 }),
+    z = -DEEP + 0.05,
+    top = Math.max(g + 0.5, Math.min(high, g + premises.door.high));
+  for (const [a, b] of [
+    [u0, mid - half],
+    [mid + half, u1],
+  ]) {
+    if (b - a < 0.05) continue;
+    rect(s, f, a, b, g, g + 0.45, z, own);
+    shopGlass(s, f, a, b, g + 0.45, high, at);
+    rect(s, f, a, a + 0.05, g + 0.45, high, z, own);
+    rect(s, f, b - 0.05, b, g + 0.45, high, z, own);
+  }
+  door(s, f, mid - half, mid + half, g, top, at, own);
+  rect(s, f, u0, u1, high - 0.06, high, z, own);
+};
 const shop = (
   s: Sink,
   f: Frame,
@@ -257,6 +277,8 @@ const shop = (
   wall: Tone,
   own: Tone,
   across: Tone | null,
+  lo: number,
+  hi: number,
 ) => {
   const g = at.ground,
     high = g + Math.min(SHOP, tall - 0.6),
@@ -304,12 +326,14 @@ const shop = (
   }
   rect(s, f, u0, u1, high, g + tall, 0, wall);
   const sign = unit.sign ? dyed(unit.sign, "boards") : null,
-    over = Math.min(tall - 0.05, SHOP + 0.86);
+    over = Math.min(tall - 0.05, SHOP + 0.86),
+    s0 = Math.max(lo, u0 - 0.1),
+    s1 = Math.min(hi, u1 + 0.16);
   if (sign) {
-    box(s, f, u0 - 0.1, u1 + 0.1, high + 0.02, g + over, 0, 0.08, sign);
-    box(s, f, u0 - 0.16, u1 + 0.16, g + over - 0.1, g + over, 0, 0.2, sign);
+    box(s, f, s0, s1, high + 0.02, g + over, 0, 0.08, sign);
+    box(s, f, Math.max(lo, s0 - 0.06), Math.min(hi, s1 + 0.06), g + over - 0.1, g + over, 0, 0.2, sign);
   }
-  named(s, f, u0, u1, high + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
+  named(s, f, Math.max(lo, u0), Math.min(hi, u1), high + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
   if (unit.awning) {
     const n = Math.max(1, Math.round(wide / 5));
     for (let k = 0; k < n; k += 1)
@@ -361,6 +385,32 @@ export const along = (units: readonly Unit[], long: number, each: number): { uni
     return Array.from({ length: unit.n * n }, () => ({ unit, wide: wide / n }));
   });
 };
+const wallAround = (
+  s: Sink,
+  f: Frame,
+  a: number,
+  b: number,
+  g: number,
+  high: number,
+  ops: readonly Opening[],
+  wall: Tone,
+) => {
+  const cuts = [a, b];
+  for (const o of ops) {
+    const from = Math.max(a, o.from),
+      to = Math.min(b, o.to);
+    if (to > from) cuts.push(from, to);
+  }
+  const xs = [...new Set(cuts)].sort((p, q) => p - q);
+  for (let k = 0; k < xs.length - 1; k += 1) {
+    const x0 = xs[k],
+      x1 = xs[k + 1],
+      mid = (x0 + x1) / 2,
+      op = ops.find((o) => o.from < mid && o.to > mid),
+      low = op ? Math.max(g, op.top - f.base) : g;
+    if (high - low > 1e-3) rect(s, f, x0, x1, low, high, 0, wall);
+  }
+};
 const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone, frame: Tone) => {
   const { tall, units } = face.ground,
     g = at.ground,
@@ -389,11 +439,13 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
     empty(at.u0, at.u1, at.seed);
     return;
   }
+  const lo = at.u0 + (at.corners[0] ? MARGIN : 0),
+    hi = at.u1 - (at.corners[1] ? MARGIN : 0);
   if (face.ground.sign) {
     const board = dyed(face.ground.sign, "boards"),
       top = g + Math.min(tall - 0.05, SHOP + 0.86);
-    box(s, f, at.u0, at.u1, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board);
-    box(s, f, at.u0, at.u1, top - 0.1, top, 0, 0.24, board);
+    box(s, f, lo, hi, g + Math.min(SHOP, tall - 0.6) + 0.02, top, 0, 0.1, board);
+    box(s, f, lo, hi, top - 0.1, top, 0, 0.24, board);
   }
   let u = at.u0;
   all.forEach(({ unit, wide: room }, k) => {
@@ -407,6 +459,31 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
         seed: at.seed + k * 3.7,
         aged: face.aged,
       };
+    const ops = at.openings?.filter((o) => o.from < b && o.to > a) ?? [];
+    if (ops.length) {
+      wallAround(s, f, a, b, g, g + tall, ops, wall);
+      const mine = ops.filter((o) => (o.from + o.to) / 2 >= a && (o.from + o.to) / 2 <= b);
+      for (const op of mine) {
+        const high = Math.max(g + 0.6, op.top - f.base);
+        opened(s, f, op.from, op.to, g, high, stand, own);
+        if (unit.awning)
+          slope(s, f, op.from + 0.05, op.to - 0.05, high + 0.05, high - 0.72, 1.1, dyed(unit.awning, "cloth"));
+      }
+      if (unit.kind === "shop") {
+        const sign = unit.sign ? dyed(unit.sign, "boards") : null,
+          over = Math.min(tall - 0.05, SHOP + 0.86),
+          low = Math.max(g + Math.min(SHOP, tall - 0.6), ...ops.map((o) => o.top - f.base)),
+          across = face.ground.sign ? dyed(face.ground.sign, "boards") : null,
+          s0 = Math.max(lo, a - 0.1),
+          s1 = Math.min(hi, b + 0.16);
+        if (sign) {
+          box(s, f, s0, s1, low + 0.02, g + over, 0, 0.08, sign);
+          box(s, f, Math.max(lo, s0 - 0.06), Math.min(hi, s1 + 0.06), g + over - 0.1, g + over, 0, 0.2, sign);
+        }
+        named(s, f, Math.max(lo, a), Math.min(hi, b), low + 0.04, g + over - 0.12, across ? 0.1 : 0.08, across ?? sign);
+      }
+      return;
+    }
     if (unit.kind === "wall") {
       rect(s, f, a, b, g, g + tall, 0, wall);
       empty(a, b, stand.seed);
@@ -432,6 +509,8 @@ const ground = (s: Sink, f: Frame, face: Face, at: Stand, wall: Tone, trim: Tone
         wall,
         own,
         face.ground.sign ? dyed(face.ground.sign, "boards") : null,
+        lo,
+        hi,
       );
       return;
     }
@@ -542,8 +621,8 @@ const cornice = (s: Sink, f: Frame, face: Face, at: Stand, trim: Tone) => {
   const tone = c.tone ? dyed(c.tone, "plaster") : trim,
     top = at.top - c.rise,
     low = top - c.tall,
-    u0 = (d: number) => at.u0 - (at.corners[0] ? d : 0),
-    u1 = (d: number) => at.u1 + (at.corners[1] ? d : 0),
+    u0 = (d: number) => at.u0 - (at.corners[0] ? 0 : d),
+    u1 = (d: number) => at.u1 + (at.corners[1] ? 0 : d),
     step = (a: number, b: number, d: number) => box(s, f, u0(d), u1(d), low + c.tall * a, low + c.tall * b, 0, d, tone);
   step(0, 0.14, c.deep * 0.2);
   step(0.14, 0.62, c.deep * 0.12);

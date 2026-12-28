@@ -48,7 +48,8 @@ export const glassOf = (p: Premise): Front => {
   };
 };
 export const storefront = (p: Premise, material: THREE.Material = paint): THREE.Mesh => {
-  const { half: H, street, head } = p,
+  const H = p.half + table.side / 2,
+    { street, head } = p,
     s = new Shell(),
     tone = timberOf(p),
     bay = H - PIER,

@@ -8,6 +8,7 @@ import { oneCopy } from "../draw/onecopy";
 import { drives, type Kerb, kerbs } from "../road/roads";
 import { stationOf } from "../stations/stations.ts";
 import type { Board } from "../buildings/signboard";
+import type { WallOpening } from "../core/openings.ts";
 import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, placeOf, type Site, whose } from "./lot";
@@ -25,6 +26,7 @@ interface Stood {
   block: Block;
   turn: number;
   sites: Site[];
+  openings: WallOpening[];
   form: Form | null;
   asked: boolean;
   boards: Board[] | null;
@@ -168,6 +170,7 @@ export const houses = (
       block,
       turn: (turn += 1),
       sites,
+      openings: block.openings ?? [],
       over: covered(sites.flatMap((q) => q.rings)),
       form: null,
       asked: false,
@@ -179,7 +182,7 @@ export const houses = (
     };
     drop(was?.next ?? null);
     up.set(key, s);
-    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, aged: "homes" in block });
+    tell({ key, turn: s.turn, sites: s.sites, shops: block.signs, openings: s.openings, aged: "homes" in block });
   };
   const late = ({ lacks }: Stood): boolean => {
     for (const [i, j] of lacks.values()) if (blockAt(i, j)) return true;
