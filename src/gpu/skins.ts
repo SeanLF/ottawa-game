@@ -28,7 +28,7 @@ import {
 import type { Skin } from "../nordic/soup.ts";
 import type { Pattern } from "../contracts/paving.ts";
 import { Glazing, Stuff } from "./light.ts";
-import { poured } from "./poured.ts";
+import { slabbed } from "./slabs.ts";
 import { cleared } from "../winter/cleared.ts";
 import { lying, type World } from "./weather.ts";
 import { evenly, fetched, scan, type Scan, spots, type Name } from "./sets.ts";
@@ -353,9 +353,7 @@ export const pavingSkin = (world: World, pattern: Pattern): Stuff => {
     form = { r: smoothstep(0.35, 0.85, tone), g: texture(r, at).g, b: tone.mul(0.6) };
     way = normalMap(texture(n, at), vec2(1.3));
   } else if (pattern === "slab") {
-    const grain = scan("asphalt");
-    stone = poured(grain, world, positionWorld.xz);
-    form = { r: float(0.95), g: float(0.85), b: float(0.5) };
+    ({ stone, form } = slabbed(world));
     way = normalView as unknown as V3;
   } else if (pattern === "stone") {
     const speck = evenly(texture(scan("asphalt").c, positionWorld.xz.div(1.6)).rgb).div(0.42);

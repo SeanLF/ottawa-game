@@ -1,4 +1,5 @@
 import { liftRule } from "./lift.ts";
+import type { Edge } from "./along.ts";
 import type { Mesh, Shape } from "./kerbs.worker.ts";
 
 type Height = (x: number, y: number) => number;
@@ -30,6 +31,7 @@ const facing = (mesh: Mesh, a: number, b: number, other: number) => {
 
 export const stoneShape = (mesh: Mesh, { road, walk }: Fields, { base, top }: Heights) => {
   const at: number[] = [],
+    kerbs: Edge[] = [],
     uv: number[] = [],
     cos = Math.cos(TURN),
     sin = Math.sin(TURN),
@@ -49,6 +51,7 @@ export const stoneShape = (mesh: Mesh, { road, walk }: Fields, { base, top }: He
       down = (p: Spot): [Spot, number] => [p, base(...p) - liftRule.under];
     const beyond: Spot = [(from[0] + to[0]) / 2 - inward[0] * OUT, (from[1] + to[1]) / 2 - inward[1] * OUT];
     if (road(...beyond) > 0) {
+      kerbs.push([...from, ...to]);
       quad(up(from), up(to), up(moved(to, liftRule.wide)), up(moved(from, liftRule.wide)));
       quad(down(from), down(to), up(to), up(from));
     } else if (walk(...beyond) < 0) {
@@ -56,5 +59,6 @@ export const stoneShape = (mesh: Mesh, { road, walk }: Fields, { base, top }: He
       quad(low(from), low(to), [to, top(...to)], [from, top(...from)]);
     }
   }
-  return at.length ? ({ positions: new Float32Array(at), uvs: new Float32Array(uv) } satisfies Shape) : null;
+  const shape: Shape | null = at.length ? { positions: new Float32Array(at), uvs: new Float32Array(uv) } : null;
+  return { shape, kerbs };
 };

@@ -3,6 +3,7 @@ import type { Plan } from "../contracts/paving.ts";
 import { type Plate, plateAt, plateOf } from "./lift.ts";
 import { facet } from "../bridge/drape.ts";
 import { stoneShape } from "./stone.ts";
+import { bearing, coordinates, type Run, runs } from "./along.ts";
 
 interface Lens {
   data: Uint8Array;
@@ -28,7 +29,6 @@ export interface Asked {
 export interface Shape {
   positions: Float32Array;
   uvs: Float32Array;
-  index?: Uint32Array;
 }
 
 export interface Made {
@@ -43,7 +43,6 @@ export interface Made {
 }
 
 const SLAB = 3.984375,
-  TURN = 0.5236,
   OVER = 0.004,
   SPLIT = 0.006,
   MEET = 0.8;
@@ -186,26 +185,31 @@ const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] =
   return laid(plan, x0, y0, span, at).get("slab") ?? [];
 };
 
-const walkShape = (ask: Asked, height: (x: number, y: number) => number) => {
+const walkMesh = (ask: Asked, height: (x: number, y: number) => number): Mesh => {
   const corners = cornerGrids(ask),
     flat = pieces(ask, corners),
     mesh: Mesh = { x: [], y: [], key: new Map(), tris: new Set(), index: [], edges: new Map() };
   for (let k = 0; k + 5 < flat.length; k += 6)
     for (const tri of refine(flat.slice(k, k + 6), height))
       addTri(mesh, vertex(mesh, tri[0], tri[1]), vertex(mesh, tri[2], tri[3]), vertex(mesh, tri[4], tri[5]));
-  const cos = Math.cos(TURN),
-    sin = Math.sin(TURN),
-    count = mesh.x.length,
+  return mesh;
+};
+
+const walkShape = (mesh: Mesh, list: Run[], height: (x: number, y: number) => number): Shape | null => {
+  const count = mesh.index.length,
     positions = new Float32Array(count * 3),
     uvs = new Float32Array(count * 2);
-  for (let k = 0; k < count; k += 1) {
-    const x = mesh.x[k],
-      y = mesh.y[k];
-    positions.set([x, height(x, y), -y], k * 3);
-    uvs.set([(x * cos + y * sin) / 1.5, (y * cos - x * sin) / 1.5], k * 2);
+  const turn = bearing(list);
+  for (let k = 0; k < count; k += 3) {
+    const corners = [0, 1, 2].flatMap((n) => [mesh.x[mesh.index[k + n]], mesh.y[mesh.index[k + n]]]);
+    uvs.set(coordinates(list, turn, corners), k * 2);
+    for (let n = 0; n < 3; n += 1) {
+      const x = corners[n * 2],
+        y = corners[n * 2 + 1];
+      positions.set([x, height(x, y), -y], (k + n) * 3);
+    }
   }
-  const index = new Uint32Array(mesh.index);
-  return { mesh, shape: index.length ? { positions, uvs, index } : null };
+  return count ? { positions, uvs } : null;
 };
 
 const made = (ask: Asked): Made => {
@@ -214,15 +218,16 @@ const made = (ask: Asked): Made => {
     plate = plateOf(x0, y0, span, { ...fields(ask), crossing: (x, y) => distanceTo(crossings, x, y) }),
     base = (x: number, y: number) => facet(ask.ground, ask.n, x - x0, y - y0),
     top = (x: number, y: number) => base(x, y) + plateAt(plate, plate.lift, x, y) + OVER,
-    walk = walkShape(ask, top),
-    stone = stoneShape(walk.mesh, fields(ask), { base, top });
+    mesh = walkMesh(ask, top),
+    { shape: stone, kerbs } = stoneShape(mesh, fields(ask), { base, top }),
+    walk = walkShape(mesh, runs(kerbs, fields(ask).walk), top);
   return {
     key: ask.key,
     turn: ask.turn,
     plate,
-    walk: walk.shape,
+    walk,
     stone,
-    walkTris: (walk.shape?.index?.length ?? 0) / 3,
+    walkTris: mesh.index.length / 3,
     stoneTris: (stone?.positions.length ?? 0) / 9,
     ms: performance.now() - t0,
   };
@@ -232,7 +237,7 @@ self.addEventListener("message", ({ data: ask }: MessageEvent<Asked>) => {
   const out = made(ask),
     { walk, stone } = out;
   const transfer: Transferable[] = [out.plate.lift.buffer, out.plate.road.buffer];
-  if (walk?.index) transfer.push(walk.positions.buffer, walk.uvs.buffer, walk.index.buffer);
+  if (walk) transfer.push(walk.positions.buffer, walk.uvs.buffer);
   if (stone) transfer.push(stone.positions.buffer, stone.uvs.buffer);
   postMessage(out, { transfer });
 });
