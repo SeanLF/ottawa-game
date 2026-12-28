@@ -16,5 +16,6 @@
   "mark": { "rough": 0.5 },
   "step": { "rough": 0.75 },
   "clock": { "rough": 0.45 },
-  "prop": { "rough": 0.78 }
+  "prop": { "rough": 0.78 },
+  "piece": { "rough": 0.6 }
 }
