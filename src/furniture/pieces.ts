@@ -1,4 +1,6 @@
 import { Color } from "three";
+import { inFront, outOf, sideOf, spotOf } from "../inside/lanes.ts";
+import type { Door } from "../inside/plan.ts";
 import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
 import type { Kind } from "../design/item-kind.ts";
@@ -20,7 +22,9 @@ export const pick = <T extends { share?: number }>(list: readonly T[], at: numbe
   let left = at * list.reduce((a, q) => a + (q.share ?? 1), 0);
   return list.find((q) => (left -= q.share ?? 1) < 0) ?? list[list.length - 1];
 };
-const SITS_UNDER = 1.2;
+const WIDE = 0.4,
+  NUDGE = 0.01,
+  SITS_UNDER = 1.2;
 const between = ([low, high]: [number, number], at: number) => low + (high - low) * at,
   hue = new Color();
 const linear = (code: string): [number, number, number] => {
@@ -29,6 +33,27 @@ const linear = (code: string): [number, number, number] => {
 };
 export const under = ({ looks, size }: Pick<Kind, "looks" | "size">, top: (shape: string) => number): boolean =>
   kindTop({ looks, size }, top) < SITS_UNDER;
+const isLamp = ({ family, name }: Pick<Kind, "family" | "name">): boolean => family === "lamp" || name.includes("lamp");
+const clearRow = (kinds: readonly Kind[], row: Row, doors: readonly Door[]): Row | null => {
+  const [which, x, y] = row;
+  if (!doors.some((d) => inFront(d, x, y))) return row;
+  if (!isLamp(kinds[which])) return null;
+  let [px, py] = [x, y],
+    moved = false;
+  for (let tries = 0; tries < doors.length; tries += 1) {
+    const door = doors.find((d) => inFront(d, px, py));
+    if (!door) break;
+    const sign = sideOf(door, px, py) < 0 ? -1 : 1;
+    [px, py] = spotOf(door, sign * (door.half + WIDE + NUDGE), outOf(door, px, py));
+    moved = true;
+  }
+  return moved ? ([which, px, py, ...row.slice(3)] as Row) : row;
+};
+export const clearOf = (kinds: readonly Kind[], rows: readonly Row[], doors: readonly Door[]): Row[] =>
+  rows.flatMap((row) => {
+    const kept = clearRow(kinds, row, doors);
+    return kept ? [kept] : [];
+  });
 export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts: Part[]; stands: Stand[] } => {
   const parts: Part[] = [],
     stands: Stand[] = [];

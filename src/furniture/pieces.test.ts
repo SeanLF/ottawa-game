@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { castTo, inMonth, levelAt, monthsOf, pick, standing, under } from "./pieces.ts";
+import { inFront } from "../inside/lanes.ts";
+import { castTo, clearOf, inMonth, levelAt, monthsOf, pick, standing, under } from "./pieces.ts";
 import type { Kind } from "../design/item-kind.ts";
 import { standSpans } from "./parts.ts";
 
@@ -85,4 +86,30 @@ test("furniture collision matches the selected parts, scale and set height", () 
     assert.ok(stand.foot);
     assert.deepEqual(spans.get(stand.foot), { bottom: 80, top: 81.75 });
   }
+});
+
+const lamp: Kind = { ...chair, name: "lamp_town", solid: [[0, 0, 0.2]] };
+test("the clear ground before a door keeps things out, and a lamp moves sideways with its body", () => {
+  const door = { at: [0, 0] as [number, number], out: [0, 1] as [number, number], half: 2, run: 1 },
+    full = { ...door, level: 0, street: 0, to: "" },
+    rows: Parameters<typeof clearOf>[1] = [
+      [0, 1, 3, 0, 1],
+      [1, 0, 2, 0, 2],
+      [0, 6, 2, 0, 3],
+    ],
+    kept = clearOf([chair, lamp], rows, [full]),
+    round = (v: number): number => Math.round(v * 100) / 100;
+  assert.deepEqual(
+    kept.map(([kind, x, y]) => [kind, round(x), y]),
+    [
+      [1, 2.41, 2],
+      [0, 6, 2],
+    ],
+  );
+  const { parts, stands } = standing([chair, lamp], kept),
+    moved = [2.41, 2] as const;
+  assert.ok(parts.every((p) => p.foot && !inFront(full, ...p.foot)));
+  assert.ok(stands.every((s) => s.foot && !inFront(full, ...s.foot)));
+  assert.ok(parts.some((p) => p.foot && round(p.foot[0]) === moved[0] && p.foot[1] === moved[1]));
+  assert.ok(stands.some((s) => s.foot && round(s.foot[0]) === moved[0] && s.foot[1] === moved[1]));
 });

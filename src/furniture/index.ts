@@ -12,9 +12,10 @@ import bare from "./bare.json";
 import { barrier, fencePosts, type Line, panelBarrier, panels, without } from "./fences";
 import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./parts";
-import { inMonth, monthsOf, standing, under } from "./pieces";
+import { clearOf, inMonth, monthsOf, standing, under } from "./pieces";
 import { FRONTS, signalStands } from "./signals";
 import { cityOf } from "../cities/city";
+import { hallDoors } from "../inside/halls.ts";
 import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
 import { absent, bared, drawnIn, inTheWay, nearestOf, type Taken, takenOut, type Thing, thingsOf, WAY } from "./down";
 import { benched } from "./seats";
@@ -62,9 +63,10 @@ export const furniture = async (
   height: (x: number, y: number) => number | null,
   holds: (x: number, y: number, what: string) => boolean = () => false,
 ) => {
-  const [{ data, shapes }, fences] = await Promise.all([
+  const [{ data, shapes }, fences, doors] = await Promise.all([
       stock(),
       lines().catch(() => null),
+      hallDoors(),
       drives(),
       skateway.catch(() => null),
     ]),
@@ -85,7 +87,12 @@ export const furniture = async (
     kind.low = under(kind, (shape) => tops.get(shape) ?? Infinity);
     kind.old = keeps.includes(kind.name);
   }
-  const left = (key: string): Row[] => (rows[key] ?? []).filter(([kind, x, y]) => !holds(x, y, kinds[kind].name));
+  const left = (key: string): Row[] =>
+    clearOf(
+      kinds,
+      (rows[key] ?? []).filter(([kind, x, y]) => !holds(x, y, kinds[kind].name)),
+      doors,
+    );
   const at = (key: string) => {
     const had = here.get(key);
     if (had) return had;
