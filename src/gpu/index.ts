@@ -20,6 +20,7 @@ import { shownAt } from "./shown.ts";
 import { standIn } from "./standin";
 import { whole } from "./whole";
 import { casts } from "./casts";
+import { counted } from "./copies.ts";
 import { oldHere } from "./years";
 
 type Frame = Picture<THREE.Scene, THREE.PerspectiveCamera>;
@@ -32,7 +33,9 @@ class Renderer extends THREE.WebGPURenderer {
       mine = this.dress ? this.dress(material, object, casting) : (material as THREE.NodeMaterial);
     if (!mine || !geometry.getAttribute("position")) return;
     casts(object, geometry, casting, (shape) => {
-      super.renderObject(object, scene, camera, shape, mine, ...rest);
+      counted(shape, () => {
+        super.renderObject(object, scene, camera, shape, mine, ...rest);
+      });
     });
   }
 }
