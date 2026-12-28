@@ -24,7 +24,7 @@ import { uSky } from "../core/values.ts";
 import { quality } from "../detail/settings";
 import { type Light, strip } from "../sky/light";
 import { mirror } from "./light";
-import told from "./scans/told.json";
+import told from "./scans/told.json" with { type: "json" };
 import { evenly, loaded, picture } from "./sets";
 
 const colour = () =>

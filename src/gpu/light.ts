@@ -20,7 +20,7 @@ import {
 } from "three/tsl";
 import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
 import { LightProbeGrid } from "three/addons/lighting/LightProbeGrid.js";
-import told from "./scans/told.json";
+import told from "./scans/told.json" with { type: "json" };
 import { picture } from "./sets.ts";
 
 export type Hour = "noon" | "evening" | "night";
