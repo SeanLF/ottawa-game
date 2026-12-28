@@ -874,6 +874,7 @@ export const player = ({
       me.lift < 3 &&
       !trip &&
       !photo.left &&
+      !inn?.mouth(me.x, me.y) &&
       solid(me.x, me.y) &&
       roof(me.x, me.y) > over(height(me.x, me.y), deckAt(me.x, me.y), (eye ?? 0) + me.lift, me.lift)
         ? within + dt
