@@ -1,3 +1,4 @@
+import { floorSurface, solidAt } from "../core/solid.ts";
 import { type Edge, joints } from "./parapet.ts";
 
 type Rings = readonly (readonly (readonly number[])[])[];
@@ -37,20 +38,20 @@ export const plates = (d: Parameters<typeof joints>[0]): { rings: Edge[][]; grid
     rings: [ring],
     grid: { x: ring[0][0], y: ring[0][1], n: 2, z: [z, z, z, z] },
   }));
+export const deckSurface = ({ rings, grid }: Floor, top?: (x: number, y: number) => number | null) =>
+  floorSurface((x, y) => (holds(rings, x, y) ? (top ? top(x, y) : level(grid, x, y)) : null));
 export const floorsOf = (all: readonly Floor[]) => {
   const boxed = all
     .filter((d) => !d.closed)
     .map((d) => {
       const xs = d.rings[0].map((p) => p[0]),
         ys = d.rings[0].map((p) => p[1]);
-      return { d, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+      return { surface: deckSurface(d), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
     });
   return (x: number, y: number): number | null =>
-    boxed.reduce(
-      (best: number | null, { d, box }) =>
-        x < box[0] || y < box[1] || x > box[2] || y > box[3] || !holds(d.rings, x, y)
-          ? best
-          : Math.max(best ?? -Infinity, level(d.grid, x, y)),
-      null,
-    );
+    boxed.reduce((best: number | null, { surface, box }) => {
+      if (x < box[0] || y < box[1] || x > box[2] || y > box[3]) return best;
+      const z = solidAt(surface, { x, y })?.standing ?? null;
+      return z === null ? best : Math.max(best ?? -Infinity, z);
+    }, null);
 };

@@ -1,6 +1,10 @@
+import { nearestPoint } from "../core/solid.ts";
+import type { Kind } from "../design/item-kind.ts";
 import type { Part, Stand } from "./parts.ts";
 import { PANEL, POOL } from "./parts.ts";
+import { standing } from "./pieces.ts";
 import type { Group } from "./stage.ts";
+import type { Row } from "./stock.ts";
 
 type Point = readonly [x: number, y: number];
 export interface Thing {
@@ -29,17 +33,28 @@ export const spanOf = ({ x, y, turn, long }: Pick<Part, "x" | "y" | "turn" | "lo
     [x + dx, y + dy],
   ];
 };
+export const thingsOf = (
+  cell: string,
+  rows: readonly Row[],
+  parts: readonly Part[],
+  kinds: readonly Kind[],
+): Thing[] => [
+  ...rows.flatMap((row): Thing[] => {
+    const { stands: spots } = standing(kinds, [row]);
+    return spots.length ? [{ name: kinds[row[0]].name, x: row[1], y: row[2], cell, spots, of: spots[0] }] : [];
+  }),
+  ...parts
+    .filter((p) => p.ends)
+    .map((p): Thing => ({ name: p.shape, x: p.x, y: p.y, cell, spots: [], span: spanOf(p), of: p })),
+];
 export const nearestOf = (
   { spots, span }: Pick<Thing, "spots" | "span">,
   x: number,
   y: number,
 ): { x: number; y: number; r: number } => {
   if (span) {
-    const [[ax, ay], [bx, by]] = span,
-      ux = bx - ax,
-      uy = by - ay,
-      t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1)));
-    return { x: ax + ux * t, y: ay + uy * t, r: 0.06 };
+    const [a, b] = nearestPoint(span[0], span[1], x, y);
+    return { x: a, y: b, r: 0.06 };
   }
   return spots.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) - b.r < Math.hypot(a.x - x, a.y - y) - a.r ? b : a));
 };

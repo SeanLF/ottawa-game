@@ -79,3 +79,12 @@ test("nearby posts use the player's speed, floor and hop, and bodies on other fl
   assert.deepEqual(flying.posts, []);
   assert.deepEqual(flying.boxes, []);
 });
+
+test("the parked truck blocks past the old lift cutoff and a lower car clears underfoot", () => {
+  const box = { x: 1, y: 2, z: 10, dx: 1, dy: 0, front: 2.2, rear: -2.2, wide: 1.8 },
+    truck = { ...box, span: { bottom: 10, top: 13 } },
+    car = { ...box, span: { bottom: 10, top: 11.3 } },
+    { gather } = nearbyScene(walls, { ...empty, rides: () => [car, truck, box] });
+  const scene = gather({ ...at, lift: 2 }, m, { ...level, hop: 0, bodyHeight: 1.7 }, 0.1);
+  assert.deepEqual(scene.boxes, [truck]);
+});

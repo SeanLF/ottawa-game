@@ -2,17 +2,21 @@ import { iceForms, rinkFrost } from "../contracts/surfaces.ts";
 import { uSeason } from "../winter/season";
 import rules from "./rinks.json" with { type: "json" };
 import type { Post } from "../core/room";
+import { segmentPost, type SolidSegment } from "../core/solid.ts";
 import type { Point } from "./turn";
 
-export interface Sheet {
+interface Barriers {
+  box: [number, number, number, number];
+  posts?: Post[];
+  solids?: SolidSegment[];
+}
+export interface Sheet extends Barriers {
   ring: Point[];
   level: number;
-  box: [number, number, number, number];
   frost: number;
-  posts: Post[];
 }
 export const sheets = new Set<Sheet>();
-export const kept = new Map<string, { box: Sheet["box"]; posts: Post[]; when?: () => boolean }>();
+export const kept = new Map<string, Barriers & { when?: () => boolean }>();
 export const frozen: { canal: (x: number, y: number) => number | null } = { canal: () => null };
 export const holds = (ring: Point[], x: number, y: number): boolean => {
   let on = false;
@@ -44,9 +48,13 @@ export const barred = (x: number, y: number, room: number): Post[] => {
   const snow = uSeason.value.x,
     out: Post[] = [],
     more = room + rules.round,
-    near = ({ posts, box: [ax, ay, bx, by] }: Pick<Sheet, "box" | "posts">) => {
-      if (x > ax - more && x < bx + more && y > ay - more && y < by + more)
-        for (const p of posts) if (Math.abs(p.x - x) < room && Math.abs(p.y - y) < room) out.push(p);
+    near = ({ posts, solids, box: [ax, ay, bx, by] }: Barriers) => {
+      if (!(x > ax - more && x < bx + more && y > ay - more && y < by + more)) return;
+      out.push(...(posts?.filter((p) => Math.abs(p.x - x) < room && Math.abs(p.y - y) < room) ?? []));
+      for (const solid of solids ?? []) {
+        const post = segmentPost(solid, x, y, room);
+        if (post) out.push(post);
+      }
     };
   for (const s of sheets) if (snow >= s.frost) near(s);
   for (const p of kept.values()) if (p.when?.() ?? true) near(p);

@@ -90,7 +90,8 @@ import fighters from "./planes/fighters.json";
 import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
-import { headlights, lampFault, lampOf, shineOf } from "./traffic/headlights.ts";
+import { headlights, lampFault, lampOf, shineOf, type Lamped } from "./traffic/headlights.ts";
+import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
@@ -383,6 +384,7 @@ const land = terrain(blocks, {
         put.posts(x, y, room),
         props.posts(x, y, room),
         barred(x, y, room),
+        sport.now?.posts(x, y, room),
         around(x, y, room),
         drawn.now?.posts(x, y, room),
         stuff.now?.posts(x, y, room),
@@ -1198,6 +1200,34 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const heads = headlights(scene);
 const lamps = lamplight(blocks, (i, j) => stuff.now?.glows(i, j, (x, y) => beyond.now?.height(x, y) ?? null) ?? []);
+const flightLamp = (p: ReturnType<typeof walker.pose>): Lamped | null => {
+  if (p.fly === "balloon") {
+    return {
+      x: p.x,
+      y: p.y,
+      z: p.z,
+      dx: Math.cos(p.face),
+      dy: Math.sin(p.face),
+      front: 0,
+      lamp: "balloon",
+      shine: sky.heat,
+      above: Math.max(0, p.z - p.under(p.x, p.y)),
+    };
+  }
+  const kind = jet.now ? AIRCRAFT[jet.now.kind] : p.fly === "plane" ? AIRCRAFT[2] : null;
+  if (!kind) return null;
+  return {
+    x: p.x,
+    y: p.y,
+    z: p.z,
+    dx: Math.cos(p.face),
+    dy: Math.sin(p.face),
+    front: kind.long,
+    lamp: kind.craft === "rotor" ? "helicopters" : "planes",
+    above: Math.max(0, p.z - p.under(p.x, p.y)),
+  };
+};
+const boatLamps = (): Lamped[] => (canal.now?.lamps() ?? []).map((b) => ({ ...b, lamp: "boats", above: 0 }));
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
   if (loading)
@@ -2411,20 +2441,23 @@ beat.start((now) => {
     () => {
       layered("neon", now);
       lamps(now);
-      const { ride, x, y, z, face } = walker.pose();
+      const pose = walker.pose(),
+        { ride, x, y, z, face } = pose;
       screened(!ride && within(beds(x, y), x, y));
-      const lamp = ride && lampOf(ride, engined(ride));
-      heads.step(
-        uni.uNight.value,
-        me,
-        lamp && ride ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp } : null,
-        [
-          ...(wheels.now?.rides ?? [])
-            .filter((r) => r.fleet !== "carts")
-            .map((r) => ({ ...r, lamp: r.fleet, shine: shineOf(lampFault(r.fleet, r.own)) })),
-          ...(buses.now?.rides ?? []),
-        ],
-      );
+      const lamp = ride && lampOf(ride, engined(ride)),
+        his =
+          flightLamp(pose) ??
+          (lamp && ride
+            ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp, above: 0 }
+            : null);
+      heads.step(uni.uNight.value, me, his, [
+        ...(wheels.now?.rides ?? [])
+          .filter((r) => r.fleet !== "carts")
+          .map((r) => ({ ...r, lamp: r.fleet, shine: shineOf(lampFault(r.fleet, r.own)), above: 0 })),
+        ...(buses.now?.rides ?? []).map((r) => ({ ...r, above: 0 })),
+        ...boatLamps(),
+        ...(flights.now?.lamps() ?? []),
+      ]);
     },
     undefined,
   );

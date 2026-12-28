@@ -17,7 +17,7 @@ import type { Inside } from "../inside";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { againstBoxes } from "./box-contact.ts";
-import { around, type Box, clearOf, offPosts, overPost, wallsNear } from "../core/room";
+import { around, type Box, clearOf, offPosts, type Post, postStops, wallsNear } from "../core/room";
 import { cheat } from "../core/cheat";
 import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
@@ -525,8 +525,11 @@ export const player = ({
   };
   const standable = (x: number, y: number): boolean => {
     const room = indoors(),
-      clear = (all: readonly { x: number; y: number; r: number; tall?: number }[]): boolean =>
-        all.every((p) => overPost(p, me.lift) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM);
+      feet = eye === null ? null : eye + me.lift,
+      clear = (all: readonly Post[]): boolean =>
+        all.every(
+          (p) => !postStops(p, me.lift, feet, brow() - photo.low - bows()) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM,
+        );
     if (room) return room.ground(x, y, eye ?? 0) !== null && clear(room.posts(x, y, eye ?? 0));
     return (
       !solid(x, y) &&
@@ -841,12 +844,8 @@ export const player = ({
     const was = { vx: m.vx, vy: m.vy };
     if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25, me.lift);
     if (!room) {
-      const impact =
-        me.lift < nearbyRows.boxLift
-          ? againstBoxes(me, m, { boxes: nearby.boxes, hull: () => (ride ? hullOf(own(ride)) : ON_FOOT), yields })
-          : null;
-      const met = impact?.met,
-        touch = impact?.touch;
+      const boxes = me.lift < nearbyRows.boxLift ? nearby.boxes : nearby.boxes.filter((box) => box.span),
+        { met, touch } = againstBoxes(me, m, { boxes, hull: () => (ride ? hullOf(own(ride)) : ON_FOOT), yields });
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
       meets((at) => atPost(nearby.posts, at, me.lift + hop));
       yielding(x, y);
@@ -1902,7 +1901,7 @@ export const player = ({
     me.tilt = THREE.MathUtils.clamp(me.tilt + bobs + (deaf ? 0 : lookY) * 1.3 * dt * calm, -1.45, 1.45);
     quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
-    gathered(me, m, { room, eye, roofed, hop }, dt);
+    gathered(me, m, { room, eye, roofed, hop, bodyHeight: brow() - photo.low - bows() }, dt);
     lowers(dt, hurry && going > 0.5);
     const drives = ride !== null && (own(ride).engine !== undefined || own(ride).motor === true);
     ace =

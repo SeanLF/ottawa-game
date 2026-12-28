@@ -1,5 +1,13 @@
 import { waiters } from "./waiters.ts";
 import * as THREE from "three";
+import { carried } from "./carried.ts";
+import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
+import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
+import { letDown } from "./putdown.ts";
+import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt } from "./space.ts";
+import { standingShare, unseen } from "./notice.ts";
+import { crowdUsual } from "./crowd-size.ts";
+import { timeJump } from "./jump.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
@@ -34,7 +42,7 @@ import { thinks } from "./thinks.ts";
 import { edgeOf, type Nook, type Sort } from "./nooks.ts";
 import { attired, passes, table as attire } from "./attire.ts";
 import { suits } from "./suits.ts";
-import { HELD_AT, heeds, isBedded, isHeld, isLow, upright } from "./unhoused.ts";
+import { HELD_AT, heeds, isHeld, isLow, upright } from "./unhoused.ts";
 import { bumps, canters, picks, slips, type Gait, gait, gives, halts, sideOf, skirts, walks as paces } from "./gait.ts";
 import { type Gait as Hooves, gait as treads } from "../rides/gaits.ts";
 import { orca } from "./orca.ts";
@@ -49,7 +57,6 @@ import {
   dated,
   doing,
   freeOf,
-  HELD,
   kindFor,
   DOORED,
   LEARNT,
@@ -78,16 +85,6 @@ import { crew, throng, tick } from "../day";
 import { thronged } from "../events/mass/areas";
 import { flow, layers, world as town } from "../core/world";
 
-interface Way {
-  kind: number;
-  ends: [number, number];
-  at: Float32Array;
-  far: Float32Array;
-  long: number;
-  crowd: number;
-  now?: number;
-  open?: boolean;
-}
 export interface Person {
   drawn?: string;
   kind: number;
@@ -206,7 +203,6 @@ interface World extends Shore {
 const LEAN = new THREE.Euler(-0.16, 0, 0.06),
   LONG = 0.65,
   REACH = 150,
-  GRID = 64,
   KERB = 2.2,
   BOLT = 5,
   EACH = 4,
@@ -229,19 +225,6 @@ const LEAN = new THREE.Euler(-0.16, 0, 0.06),
   APART = 1.6,
   CATCHES = 1.15,
   HEEDS = 1.7,
-  STILL: Record<string, string> = {
-    walk: "stand",
-    umbrella: "umbrella-stand",
-    leash: "leash-stand",
-    cane: "cane-stand",
-    rolls: "rolls-stand",
-    shoulders: "shoulders-stand",
-    asks: "asks-stand",
-    carts: "carts-stand",
-    helps: "helps-stand",
-    leans: "leans-stand",
-    sways: "sways-stand",
-  },
   NONE: readonly Near[] = [],
   SHARED = [1, 2, 3, 5, 6, 7] as const,
   CADENCE = 2.7;
@@ -288,25 +271,6 @@ export const folk = async (
       crowd: Math.min(7, 0.25 + busy * 0.16) * dense,
     });
   }
-  const spot = (
-    w: Way,
-    s: number,
-    to: [x: number, y: number, dx: number, dy: number] = [0, 0, 0, 0],
-  ): [x: number, y: number, dx: number, dy: number] => {
-    let k = 1;
-    while (k < w.far.length - 1 && w.far[k] < s) k += 1;
-    const ax = w.at[k * 2 - 2],
-      ay = w.at[k * 2 - 1],
-      l = w.far[k] - w.far[k - 1] || 1,
-      dx = (w.at[k * 2] - ax) / l,
-      dy = (w.at[k * 2 + 1] - ay) / l,
-      t = Math.max(0, Math.min(l, s - w.far[k - 1]));
-    to[0] = ax + dx * t;
-    to[1] = ay + dy * t;
-    to[2] = dx;
-    to[3] = dy;
-    return to;
-  };
   const high = grades(world, ways, meets, (k, s) => spot(ways[k], s));
   const clear = (w: Way) => {
     if (w.kind === 3 && !me.dream) return false;
@@ -384,17 +348,9 @@ export const folk = async (
     });
     return one;
   };
-  const beat = (a: readonly number[]): number => {
-    const f = uni.uT.value * a[2] + a[3];
-    return ((f % a[1]) + a[1]) % a[1];
-  };
-  const shift = (p: Person, [first, count, fps, phase]: readonly number[]): void => {
-    const had = p.act,
-      kept = had[7] === 1;
-    p.act =
-      had[0] === first
-        ? [first, count, fps, phase, had[4] ?? 0, had[5] ?? 1, had[6] ?? 0, had[7] ?? 0]
-        : [first, count, fps, phase, kept ? had[4] : had[0], kept ? had[5] : had[1], kept ? had[6] : beat(had), 1];
+  const beat = (a: readonly number[]): number => beatAt(a, uni.uT.value);
+  const shift = (p: Person, next: readonly number[]): void => {
+    p.act = shifted(p.act, next, uni.uT.value);
   };
   const rides = (p: Person, part: Part, v: number): void => {
     const h = (part.hoofs ??= { now: "stand", was: "stand", turns: 0 }),
@@ -430,7 +386,7 @@ export const folk = async (
       row = acts[name];
     if (!row?.[3]) return;
     if (v < (p.act[0] === row[0] && p.act[2] ? ENDS : STARTS)) {
-      const rest = name === "pram" ? null : acts[STILL[name] ?? "stand"];
+      const rest = name === "pram" ? null : acts[stillOf(name)];
       if (!rest) {
         if (p.act[2]) {
           p.act[3] = beat(p.act);
@@ -454,7 +410,7 @@ export const folk = async (
     if (part) {
       part.does = {
         ...part.does,
-        act: Object.keys(STILL).find((k) => STILL[k] === part.does.act && !backwards(k)) ?? "walk",
+        act: movingOf(part.does.act),
       };
       part.shown = part.plays = doing(part.does, part.does.carry, rain).act;
     }
@@ -501,10 +457,6 @@ export const folk = async (
   let most = 1,
     total = 0,
     looked = [1e9, 1e9];
-  const middle = (w: Way): [x: number, y: number] => {
-    const k = Math.floor(w.at.length / 4) * 2;
-    return [w.at[k], w.at[k + 1]];
-  };
   const busy = (w: Way): number => {
     if (roofed) return flow("people");
     const [x, y] = middle(w);
@@ -571,18 +523,12 @@ export const folk = async (
     }
     return 0;
   };
-  const planted = (x: number, y: number): boolean => {
-    for (const q of world.posts?.(x, y) ?? NONE) if (Math.hypot(q.x - x, q.y - y) < q.r + 0.35) return true;
-    return false;
-  };
+  const planted = (x: number, y: number): boolean => plantedAt(world.posts?.(x, y) ?? NONE, x, y);
   const about = (p: Person): Iterable<Near> => {
     if (!p.about || (frame + p.own) % EACH === 0) p.about = world.posts?.(p.x, p.y) ?? NONE;
     return p.about;
   };
-  const pushed = (p: Person): boolean => {
-    for (const q of about(p)) if (q.moving && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 1.1) return true;
-    return false;
-  };
+  const pushed = (p: Person): boolean => pushedAt(p, about(p));
   const open = (x: number, y: number): boolean =>
     !world.solid(x, y) && (self ? may(world, x, y, self.z, self) : dry(world, x, y));
   const lessons = new Map<string, boolean>(),
@@ -692,32 +638,8 @@ export const folk = async (
       if (door) guests.add(one);
     }
   };
-  const wayBy = (x: number, y: number): [way: number, s: number] | null => {
-    let best: [number, number] | null = null,
-      most = 12;
-    for (const k of near.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? []) {
-      const w = ways[k];
-      if (w.kind === 2) continue;
-      for (let n = 1; n < w.far.length; n += 1) {
-        const ax = w.at[n * 2 - 2],
-          ay = w.at[n * 2 - 1],
-          l = w.far[n] - w.far[n - 1] || 1,
-          ux = (w.at[n * 2] - ax) / l,
-          uy = (w.at[n * 2 + 1] - ay) / l,
-          t = Math.max(0, Math.min(l, (x - ax) * ux + (y - ay) * uy)),
-          d = Math.hypot(ax + ux * t - x, ay + uy * t - y);
-        if (d < most) {
-          most = d;
-          best = [k, w.far[n - 1] + t];
-        }
-      }
-    }
-    return best;
-  };
   const guests = new WeakSet<Person>();
-  const standing = (far: number): number =>
-    people.reduce((n, p) => n + (guests.has(p) && Math.hypot(p.x - me.x, p.y - me.y) < far ? 1 : 0), 0) /
-    Math.max(20, people.length);
+  const standing = (far: number): number => standingShare(people, (p) => guests.has(p), me, far);
   const nookBy = (x: number, y: number, sort: Sort, close: boolean): Nook | undefined =>
     (world.nooks?.(x, y, sort === "wall" || sort === "shut" ? 45 : 90, sort) ?? [])
       .flatMap((n) => (sort === "kerb" ? (edgeOf(n, (a, b) => road?.(a, b, 0.05) ?? false) ?? []) : n))
@@ -746,7 +668,7 @@ export const folk = async (
           return far > (close ? 5 : dx * Math.cos(me.look) + dy * Math.sin(me.look) < 0 ? 25 : 60);
         });
     if (door) {
-      const by = wayBy(door.x, door.y),
+      const by = wayBy(ways, near, door.x, door.y),
         z = world.height(door.x, door.y);
       if (
         by &&
@@ -951,28 +873,7 @@ export const folk = async (
       );
   };
   const carry = (p: Person, { shown, rolled, does, told }: Part) => {
-    const thing =
-      told?.act === "films" || (!told && shown === "films")
-        ? "phone"
-        : shown.startsWith("asks")
-          ? "mic"
-          : shown.startsWith("umbrella")
-            ? HELD.includes(does.carry)
-              ? does.carry
-              : "umbrella"
-            : shown === "bag" || shown === "pram"
-              ? shown
-              : isBedded(shown)
-                ? "bedroll"
-                : shown === "smokes"
-                  ? "cigarette"
-                  : shown.startsWith("carts")
-                    ? "cart"
-                    : shown.startsWith("rolls")
-                      ? "walker"
-                      : shown.startsWith("cane")
-                        ? "cane"
-                        : "";
+    const thing = carried({ shown, carry: does.carry, told });
     if (!goods || !thing || Math.hypot(p.x - me.x, p.y - me.y) > 90) return;
     if (thing === "bedroll") {
       beds(p, shown);
@@ -1066,21 +967,10 @@ export const folk = async (
   const putDown = (): void => {
     for (const p of people) {
       const part = parts.get(p),
-        act =
-          part?.does.act === "shoulders"
-            ? "lead"
-            : part?.does.act === "high"
-              ? "led"
-              : part
-                ? upright(part.does.act)
-                : null;
-      if (part && act) {
-        part.does = {
-          ...part.does,
-          act,
-          side: act === "led" ? -0.52 : part.does.side && Math.max(0.6, part.does.side),
-        };
-        part.shown = act;
+        down = part ? letDown(part.does) : null;
+      if (part && down) {
+        part.does = down;
+        part.shown = down.act;
         part.plays = "";
       }
     }
@@ -1394,19 +1284,17 @@ export const folk = async (
   };
   const jumped = (): boolean => {
     const { hour, month } = town.get(),
-      far = Math.hypot(me.x - was.x, me.y - was.y) > 40,
-      late = Math.abs(hour - was.hour);
-    turned = (late > 0.5 && late < 23.5) || month !== was.month;
-    was = { x: me.x, y: me.y, hour, month };
-    return far || (late > 0.1 && late < 23.9) || month !== was.month;
+      change = timeJump(was, { x: me.x, y: me.y, hour, month });
+    turned = change.turned;
+    was = change.now;
+    return change.jumped;
   };
   const goalAt: [number, number, number, number] = [0, 0, 0, 0];
   const push = (a: number, b: number, room: number, force: number): void => {
-    const d = Math.hypot(a, b);
-    if (d > 0.01 && d < room) {
-      const f = ((room - d) / room) * force;
-      gx += (a / d) * f - (b / d) * f * 0.5;
-      gy += (b / d) * f + (a / d) * f * 0.5;
+    const [dx, dy] = apart(a, b, room, force);
+    if (dx || dy) {
+      gx += dx;
+      gy += dy;
     }
   };
   const avoid = orca(),
@@ -1492,13 +1380,7 @@ export const folk = async (
     }
     return avoid.solve(Math.cos(way) * pace, Math.sin(way) * pace, pace * 1.15);
   };
-  const enters = (p: Person, x: number, y: number): boolean => {
-    for (const q of about(p)) {
-      const far = Math.hypot(q.x - x, q.y - y);
-      if (far < q.r + 0.12 && far < Math.hypot(q.x - p.x, q.y - p.y)) return true;
-    }
-    return false;
-  };
+  const enters = (p: Person, x: number, y: number): boolean => entersAt(p, x, y, about(p));
   const follows = (p: Person, part: Part, lead: Person, dt: number): void => {
     const first = parts.get(lead);
     if (first)
@@ -1587,8 +1469,6 @@ export const folk = async (
     }
     settle(p, dt);
   };
-  const unseen = (p: Person, far: number): boolean =>
-    far > 110 || (p.x - me.x) * Math.cos(me.look) + (p.y - me.y) * Math.sin(me.look) < 0.2 * far;
   const step = (dt: number) => {
     count();
     if (dream !== me.dream) {
@@ -1614,9 +1494,7 @@ export const folk = async (
     }
     turned = false;
     if (jumped()) afresh();
-    const usual = Math.round(
-        Math.min((me.dream ? 210 : 130) * Math.min(1, share), total * (me.dream ? 1.8 : 1) * share) * quality().people,
-      ),
+    const usual = crowdUsual(me.dream, share, total, quality().people),
       want = me.lift > 90 || !layers().people ? 0 : Math.max(usual, rule?.least ?? 0);
     const { rain, chill } = air();
     if (dressing && wardrobe.of(chill)) dressing = false;
@@ -1635,10 +1513,10 @@ export const folk = async (
       if (
         !parts.get(p)?.lead &&
         (outworn(p, chill) ||
-          (turned && !told && !rule && (far > 60 || (far > 12 && unseen(p, far)))) ||
+          (turned && !told && !rule && (far > 60 || (far > 12 && unseen(p, far, me)))) ||
           far > REACH * 1.12 ||
           (far > 115 && guests.has(p) && !rule) ||
-          (left > want * 1.15 && (!want || (far > 45 && unseen(p, far)))) ||
+          (left > want * 1.15 && (!want || (far > 45 && unseen(p, far, me)))) ||
           (!me.dream && ways[p.way].kind === 3))
       ) {
         gone.add(p);

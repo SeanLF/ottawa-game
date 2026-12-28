@@ -34,6 +34,14 @@ const SIDE = 768,
   UNDER = 0.24,
   MANY = 24;
 const css = (t: Tint, a: number) => `rgba(${t.map((v) => Math.round(v * 255)).join(",")},${a})`;
+const LEAST = 0.002;
+export const pictureOf = (first: THREE.Texture, now: () => THREE.Texture | null): V4 => {
+  const seen = texture(first);
+  seen.onObjectUpdate(() => {
+    seen.value = now() ?? first;
+  });
+  return seen as unknown as V4;
+};
 export const glow = (plan: Plan) => {
   const xs = plan.outline.flat().map((p) => p[0]),
     ys = plan.outline.flat().map((p) => p[1]),
@@ -240,7 +248,7 @@ export const glow = (plan: Plan) => {
         coord = vec2(at.x, at.z.negate()).add(vec2(n.x, n.z.negate()).mul(0.35)).sub(box.xy).div(box.zw),
         lod = n.y.lessThan(-0.4).select(float(4), float(0)),
         sampled = texture(uniforms.uGlow.value, coord).depth(layer).level(lod);
-      sampled.onRenderUpdate(() => {
+      sampled.onObjectUpdate(() => {
         sampled.value = uniforms.uGlow.value;
       });
       const seen = sampled as unknown as V4;
@@ -259,14 +267,15 @@ export const glow = (plan: Plan) => {
         const colour = uniform(new THREE.Color()).onRenderUpdate((_, self) =>
             self.value.copy(m.color),
           ) as unknown as V3,
-          seen = m.map ? (texture(m.map) as unknown as V4) : null,
+          seen = m.map ? pictureOf(m.map, () => m.map) : null,
+          cut = m.alphaTest > 0 || m.transparent,
           vertex =
             m.vertexColors && o.geometry.hasAttribute("color")
               ? (attribute<"vec3">("color", "vec3") as unknown as V3)
               : null,
           base = (seen ? seen.rgb : vec3(1)).mul(colour).mul(vertex ?? vec3(1)),
           shine = uniform(new THREE.Color()).onRenderUpdate((_, self) => self.value.copy(m.emissive)) as unknown as V3,
-          lightMap = m.emissiveMap ? (texture(m.emissiveMap) as unknown as V4) : null,
+          lightMap = m.emissiveMap ? pictureOf(m.emissiveMap, () => m.emissiveMap) : null,
           intensity = uniform(0).onRenderUpdate((_, self) => {
             self.value = m.emissiveIntensity;
           }) as unknown as F,
@@ -275,6 +284,7 @@ export const glow = (plan: Plan) => {
         return {
           look: "plastic",
           pixel: base.mul(glowAt()),
+          ...(seen && cut && { hole: seen.a.mul(m.opacity) as unknown as F }),
           rough: float(m.roughness),
           metal: float(m.metalness),
           glow: emissive as unknown as V3,
@@ -292,6 +302,7 @@ export const glow = (plan: Plan) => {
         polygonOffsetFactor: m.polygonOffsetFactor,
         polygonOffsetUnits: m.polygonOffsetUnits,
         toneMapped: m.toneMapped,
+        alphaTest: m.alphaTest || LEAST,
       });
       return surface;
     },

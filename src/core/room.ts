@@ -1,3 +1,13 @@
+import {
+  boxClearances,
+  type BoxFootprint,
+  nearestPoint,
+  overlapsHeight,
+  type RoundFootprint,
+  roundClearance,
+  type Span,
+} from "./solid.ts";
+
 export interface Edges {
   edges?: Float32Array;
 }
@@ -25,7 +35,7 @@ const gridOf = (e: Float32Array): Map<number, number[]> => {
 export const beside = (e: Float32Array, k: number, z: number): boolean => {
   const from = e[k + 4],
     base = e[k + 6];
-  return z >= base + from - (from ? 0.3 : 9) && z <= base + e[k + 5] + 0.4;
+  return overlapsHeight({ bottom: base + from - (from ? 0.3 : 9), top: base + e[k + 5] + 0.4 }, z);
 };
 export const wallsNear = (
   list: Iterable<Edges | undefined>,
@@ -46,12 +56,8 @@ export const wallsNear = (
 export const farFromWalls = (near: readonly number[], x: number, y: number): number => {
   let best = Infinity;
   for (let k = 0; k < near.length; k += 4) {
-    const ax = near[k],
-      ay = near[k + 1],
-      dx = near[k + 2] - ax,
-      dy = near[k + 3] - ay,
-      u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    best = Math.min(best, Math.hypot(x - ax - dx * u, y - ay - dy * u));
+    const [a, b] = nearestPoint([near[k], near[k + 1]], [near[k + 2], near[k + 3]], x, y);
+    best = Math.min(best, Math.hypot(x - a, y - b));
   }
   return best;
 };
@@ -96,55 +102,49 @@ export const around = <T>(tiles: Map<string, T>, cell: number, x: number, y: num
   return out;
 };
 
-export interface Post {
-  x: number;
-  y: number;
-  r: number;
+export interface Post extends RoundFootprint {
   z?: number;
   low?: boolean;
   skirt?: number;
   fence?: boolean;
   what?: string;
   tall?: number;
+  span?: Span;
 }
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
-export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32, lift = 0): [number, number] => {
+export const postStops = (post: Post, lift: number, feet: number | null, height: number): boolean =>
+  post.span && feet !== null ? overlapsHeight(post.span, feet, feet + height) : !overPost(post, lift);
+type PostLevel = { lift: number; feet: number; height: number };
+export const offPosts = (
+  posts: Iterable<Post>,
+  x: number,
+  y: number,
+  me = 0.32,
+  level: number | PostLevel = 0,
+): [number, number] => {
+  const body = typeof level === "number" ? { lift: level, feet: null, height: 0 } : level;
   for (const p of posts) {
-    if (overPost(p, lift)) continue;
-    const dx = x - p.x,
-      dy = y - p.y,
-      far = Math.hypot(dx, dy),
-      room = p.r + me;
-    if (far >= room) continue;
+    if (!postStops(p, body.lift, body.feet, body.height)) continue;
+    const { dx, dy, far, reach, inside } = roundClearance(p, x, y, me);
+    if (!inside) continue;
     const nx = far > 0.01 ? dx / far : 1,
       ny = far > 0.01 ? dy / far : 0;
-    x = p.x + nx * room;
-    y = p.y + ny * room;
+    x = p.x + nx * reach;
+    y = p.y + ny * reach;
   }
   return [x, y];
 };
-export interface Box {
-  x: number;
-  y: number;
+export interface Box extends BoxFootprint {
   z?: number;
-  dx: number;
-  dy: number;
-  front: number;
-  rear: number;
-  wide: number;
+  span?: Span;
 }
 export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
   for (const b of boxes) {
-    const ox = x - b.x,
-      oy = y - b.y;
-    if (Math.abs(ox) > 14 || Math.abs(oy) > 14) continue;
-    const along = ox * b.dx + oy * b.dy,
-      side = oy * b.dx - ox * b.dy,
-      half = b.wide / 2 + me,
-      to = b.front + me,
-      from = b.rear - me;
-    if (along >= to || along <= from || Math.abs(side) >= half) continue;
-    const out = [half - side, half + side, to - along, along - from],
+    if (Math.abs(x - b.x) > 14 || Math.abs(y - b.y) > 14) continue;
+    const inBox = boxClearances(b, x, y, me);
+    if (!inBox) continue;
+    const { along, side, half, to, from } = inBox,
+      out = [half - side, half + side, to - along, along - from],
       k = out.indexOf(Math.min(...out)),
       a = k === 2 ? to : k === 3 ? from : along,
       s = k === 0 ? half : k === 1 ? -half : side;

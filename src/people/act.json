@@ -1,0 +1,15 @@
+{
+  "still": {
+    "walk": "stand",
+    "umbrella": "umbrella-stand",
+    "leash": "leash-stand",
+    "cane": "cane-stand",
+    "rolls": "rolls-stand",
+    "shoulders": "shoulders-stand",
+    "asks": "asks-stand",
+    "carts": "carts-stand",
+    "helps": "helps-stand",
+    "leans": "leans-stand",
+    "sways": "sways-stand"
+  }
+}

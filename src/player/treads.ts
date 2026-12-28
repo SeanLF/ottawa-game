@@ -1,7 +1,9 @@
+import itemRules from "../design/item-rules.json" with { type: "json" };
+
 type High = (x: number, y: number) => number;
 
 export const SOLE = 0.02;
-export const STEP = { up: 0.9, holds: 0.5, down: 0.5 };
+export const STEP = { up: itemRules.collisionAbove, holds: 0.5, down: 0.5 };
 export const NEAR = 0.3;
 const WIDE = 0.25,
   SIDES = [0, 1, 2, 3, 4, 5, 6, 7].map(

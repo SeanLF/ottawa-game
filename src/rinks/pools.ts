@@ -11,6 +11,7 @@ export interface Pool {
   full: number;
   jets: Point[];
 }
+export const rimShows = ({ rink, full }: Pick<Pool, "rink" | "full">, snow: number): boolean => !rink || snow < full;
 const edge = (at: Point[], x: number, y: number): number =>
   at.reduce((least, [ax, ay], k) => {
     const [bx, by] = at[(k + 1) % at.length],

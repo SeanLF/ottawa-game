@@ -10,7 +10,10 @@
   "vivid": { "colour": 1.45, "light": 0.8 },
   "bench": [2.4, 0.75],
   "lamp": { "tall": 8, "apart": 26, "spread": 8.5 },
-  "gate": { "wide": 1.2, "tall": [2.9, 2.25], "near": 2.4, "turn": 1.65, "pace": 2.6 },
+  "gate": {
+    "wide": 1.2, "tall": [2.9, 2.25], "near": 2.4, "turn": 1.65, "pace": 2.6,
+    "clearance": 0.08, "sill": 0.08, "thick": [0.045, 0.08]
+  },
   "canvas": { "tall": 2.7, "from": 0.45, "to": 2.35, "bay": 3 },
   "play": {
     "who": ["Female_Adult_12", "Female_Adult_01", "Male_Adult_10", "Male_Adult_06", "Male_Adult_12", "Male_Adult_01", "Female_Adult_08", "Male_Adult_08"],

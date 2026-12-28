@@ -1,5 +1,6 @@
 import { TODAY } from "../cities/city.ts";
-import type { Post, Row } from "../placed/rows.ts";
+import type { Post } from "../core/room.ts";
+import type { Row } from "../placed/rows.ts";
 
 interface Road {
   at: number[];

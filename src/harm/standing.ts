@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Span } from "../core/solid.ts";
 import type { Yard } from "../traffic/wheels";
 import type { Car, Shell } from "./harm.ts";
 
@@ -11,10 +12,21 @@ export interface Standing extends Car, Shell {
   yard: Yard;
   rings?: number;
   bare?: boolean;
+  span?: Span;
 }
 const groups = new Map<string, readonly Standing[]>(),
   place = new THREE.Matrix4(),
-  tone = new THREE.Vector4();
+  tone = new THREE.Vector4(),
+  bounds = new THREE.Box3();
+export const parkedSpan = (
+  { yard, kind }: Pick<Standing, "yard" | "kind">,
+  matrix: THREE.Matrix4,
+): Span | undefined => {
+  const box = yard.cars.getBoundingBoxAt(yard.shapeAt[kind * 2], bounds);
+  if (!box || box.isEmpty()) return undefined;
+  box.applyMatrix4(matrix);
+  return { bottom: box.min.y, top: box.max.y };
+};
 export const standsIn = (owner: string, all: readonly Standing[]): void => {
   groups.set(owner, all);
 };

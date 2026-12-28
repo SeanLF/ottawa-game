@@ -18,6 +18,7 @@ import {
   vec4,
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
+import { segmentSolid, type SolidSegment } from "../core/solid.ts";
 import { ASHLAR } from "../water/kinds";
 import { built } from "../water/stone";
 import { surface } from "../water/surface";
@@ -68,6 +69,7 @@ const spray = (jets: Point[], level: number) => {
 const rimmed = (loop: Loop, [wide, high]: Pool["rim"], level: number, ground: (x: number, y: number) => number) => {
   const h = heap(),
     n = Math.round(loop.long / 0.8),
+    solids: SolidSegment[] = [],
     at = (k: number): Point => {
       const s = (k * loop.long) / n,
         [x, y] = pointOn(loop, s),
@@ -79,20 +81,22 @@ const rimmed = (loop: Loop, [wide, high]: Pool["rim"], level: number, ground: (x
       b = at((k + 1) % n),
       low = Math.min(ground(...a), ground(...b)) - 0.2;
     beam(h, [...a, low] as Spot, [...b, low] as Spot, wide, level + high - low, ASHLAR, -9, BOTH);
+    solids.push(segmentSolid(a, b, wide / 2, { bottom: low, top: level + high }));
   }
-  return built(h);
+  return { rim: built(h), solids };
 };
 export const raised = (
   { loop, rim, water, jets }: Pool,
   level: number,
   ground: (x: number, y: number) => number,
-): { group: THREE.Group; wet: THREE.Group } => {
+): { group: THREE.Group; wet: THREE.Group; solids: SolidSegment[] } => {
   const group = new THREE.Group(),
     wet = new THREE.Group(),
+    edge = rimmed(loop, rim, level, ground),
     [rows, faces] = mesh(loop, level + water, rim[1] - water);
   wet.add(surface(rows, faces, []));
   if (jets.length) wet.add(spray(jets, level + water));
   group.name = "pool";
-  group.add(rimmed(loop, rim, level, ground), wet);
-  return { group, wet };
+  group.add(edge.rim, wet);
+  return { group, wet, solids: edge.solids };
 };

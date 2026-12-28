@@ -26,6 +26,7 @@ import { hold } from "../player/hold.ts";
 import { plume } from "../traffic/plume";
 import { moves } from "../draw/blocks/moves.ts";
 import { kinds, shared } from "./shapes";
+import type { Lamped } from "../traffic/headlights.ts";
 
 export interface Heard {
   now: number;
@@ -157,6 +158,7 @@ export const planes = async (
     marks: ReturnType<typeof field> | null = null,
     ramp: ReturnType<typeof gear> | null = null;
   let smoke: ReturnType<typeof plume> | null = null;
+  let lit: Lamped[] = [];
   const blows = burst(scene, ground),
     { bang, wants } = bangs(),
     banged = new Set<object>();
@@ -289,6 +291,7 @@ export const planes = async (
   const step = (dt: number): void => {
     frame();
     if (past()) {
+      lit = [];
       jet.near = jet.empty = jet.blasts = jet.soots = jet.flames = [];
       blows([], [], 0, false);
       smoke?.begin();
@@ -388,14 +391,29 @@ export const planes = async (
     const chops = jet.now !== null && jet.now.kind >= HELI;
     let nearest = jet.now && !chops ? IDLE + (FULL - IDLE) * jet.works : Infinity,
       rotors = chops ? (jet.inside ? ABOARD : BESIDE) : Infinity;
-    for (const s of [
+    const seen: Seen[] = [
       ...moving,
       ...jet.guests.map((g): Seen => ({ ...g, coat: 0, clean: true })),
       ...empty,
       ...(near < SHOWN * 4 ? still : []),
       ...parks,
       ...own,
-    ]) {
+    ];
+    lit = seen.map((s) => {
+      const high = s.z - (ground(s.x, s.y) ?? home);
+      return {
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        dx: Math.cos(s.way),
+        dy: Math.sin(s.way),
+        front: shapes[s.kind].long / 2,
+        lamp: s.kind >= HELI ? "helicopters" : "planes",
+        above: Math.max(0, high),
+        shine: s.speed > 0 || s.flies ? 1 : 0,
+      };
+    });
+    for (const s of seen) {
       const body = bodies[s.kind],
         n = body.count,
         far = Math.hypot(s.x - eye.x, s.z - eye.y, -s.y - eye.z),
@@ -474,5 +492,6 @@ export const planes = async (
       shift = seconds - Date.now() / 1000;
     },
     live: () => live,
+    lamps: () => lit,
   };
 };

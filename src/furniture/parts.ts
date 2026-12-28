@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { Post } from "../core/room.ts";
+import type { Span } from "../core/solid.ts";
 import { SEAM } from "./ink.ts";
 import type { Group } from "./stage";
 
@@ -22,11 +24,8 @@ export interface Part {
   ends?: [ax: number, ay: number, bx: number, by: number];
   words?: string[];
 }
-export interface Stand {
-  x: number;
-  y: number;
-  r: number;
-  low?: boolean;
+export interface Stand extends Post {
+  foot?: Part["foot"];
   city: Group["city"];
   months: number;
   old?: boolean;
@@ -35,6 +34,39 @@ export const PANEL = 2.4,
   ALWAYS = 0xfff,
   FLARE = "flare",
   POOL = "pool";
+export const foundation = (p: Part, ground: (x: number, y: number) => number) => {
+  if (!p.ends) return { base: p.high ?? ground(...(p.foot ?? [p.x, p.y])), rise: 0 };
+  const [ax, ay, bx, by] = p.ends,
+    low = ground(ax, ay),
+    high = ground(bx, by);
+  return { base: (low + high) / 2, rise: high - low };
+};
+type Bounds = (shape: string) => { min: { y: number }; max: { y: number } } | null;
+export const standSpans = (parts: readonly Part[], ground: (x: number, y: number) => number, bounds: Bounds) => {
+  const spans = new Map<NonNullable<Part["foot"]>, Span>();
+  for (const p of parts) {
+    if (!p.foot || p.ends || p.shape === POOL || p.shape.startsWith("gate")) continue;
+    const box = bounds(p.shape);
+    if (!box) continue;
+    const { base } = foundation(p, ground),
+      scale = (p.tall ?? 1) * p.size,
+      bottom = base + p.up + box.min.y * scale,
+      top = base + p.up + box.max.y * scale,
+      had = spans.get(p.foot);
+    spans.set(p.foot, had ? { bottom: Math.min(had.bottom, bottom), top: Math.max(had.top, top) } : { bottom, top });
+  }
+  return spans;
+};
+export const displayAt = (parts: Part[], stands: Stand[], bounds: Bounds): void => {
+  for (const p of [...parts, ...stands]) Object.assign(p, { city: 0, months: ALWAYS, old: true });
+  for (const model of Map.groupBy(
+    parts.filter((p) => p.shape !== POOL),
+    (p) => p.foot,
+  ).values()) {
+    const base = Math.min(...model.map((p) => p.up + (bounds(p.shape)?.min.y ?? 0) * p.size));
+    for (const p of model) p.up -= Math.max(0, base);
+  }
+};
 const own = new THREE.Matrix4(),
   spin = new THREE.Quaternion(),
   UP = new THREE.Vector3(0, 1, 0),
@@ -48,16 +80,15 @@ export const grouped = (parts: Part[], ground: (x: number, y: number) => number)
         tones = new Float32Array(list.length * 4),
         [{ shape, reach, near, city, months, old }] = list;
       list.forEach((p, k) => {
-        const [low, high] = p.ends ? [ground(p.ends[0], p.ends[1]), ground(p.ends[2], p.ends[3])] : [0, 0],
-          foot = p.ends ? (low + high) / 2 : (p.high ?? ground(...(p.foot ?? [p.x, p.y])));
+        const { base, rise } = foundation(p, ground);
         own
           .compose(
-            spot.set(p.x, foot + p.up, -p.y),
+            spot.set(p.x, base + p.up, -p.y),
             spin.setFromAxisAngle(UP, p.turn),
             size.set(p.long * p.size, (p.tall ?? 1) * p.size, p.size),
           )
           .toArray(places, k * 16);
-        if (p.ends) places[k * 16 + 1] = (high - low) / PANEL;
+        if (p.ends) places[k * 16 + 1] = rise / PANEL;
         tones.set(p.tone, k * 4);
       });
       return [

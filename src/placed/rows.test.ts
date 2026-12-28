@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import modelsRaw from "./models.json" with { type: "json" };
 import { placedModels } from "./models.ts";
-import { dressed, here, levelAt, postsOf, type Row, spread, unfold } from "./rows.ts";
+import { dressed, here, levelAt, modelSpan, postsOf, type Row, spread, unfold } from "./rows.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")),
   roofs = unfold(read("./roofs.json")),
@@ -82,6 +82,12 @@ test("the lighted gate stops walkers at its feet and leaves the passage open", (
       [6, y, 0.6],
     ]),
   );
+});
+test("a placed model's solid uses its drawn base and vertical scale", () => {
+  assert.deepEqual(modelSpan([2, 0.5, 4], 81, { min: { y: -0.2 }, max: { y: 3 } }), {
+    bottom: 80.9,
+    top: 82.5,
+  });
 });
 const wears = (month: number, snow: number) =>
   rows.map((r) => ({ row: r, as: dressed(r, models[r.model], month, snow) }));

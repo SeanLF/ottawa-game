@@ -51,7 +51,7 @@ import crashes from "../crash/cars.json" with { type: "json" };
 import type { Slides } from "../crash/cars.ts";
 import { type Motion as Driven, parked as standing } from "../player/move.ts";
 import type { Harm } from "../harm/harm.ts";
-import { type Standing, standsIn } from "../harm/standing";
+import { parkedSpan, type Standing, standsIn } from "../harm/standing";
 import { heft } from "./weight";
 import { happen } from "../core/happens";
 import { horns } from "../street/horns";
@@ -2618,6 +2618,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       .setPosition(one.x, on.z + (one.lies ? 0.16 : 0.02), -one.y);
     if (one.lies || !motor) place.multiply(ray.makeRotationZ(one.lies ? LIES : LEANS));
     yard.cars.setMatrixAt(draw, place);
+    if (one.car && one.joint === undefined) one.car.span = parkedSpan(one.car, place);
     return motor;
   };
   const sets = (one: Parked): void => {
@@ -2661,6 +2662,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         dx: Math.cos(face),
         dy: Math.sin(face),
         paint: packed(new THREE.Color(one.paint)),
+        span: one.joint === undefined ? parkedSpan({ kind, yard }, place) : undefined,
         yard,
       };
     }
@@ -2870,6 +2872,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         Object.assign(p, { x: at[0], y: -at[2], z: at[1] });
         Object.assign(car, { x: p.x, y: p.y, z: p.z });
         p.yard.cars.setMatrixAt(p.draw, place.compose(sinking.at, sinking.turn, ONE));
+        if (p.joint === undefined) car.span = parkedSpan(car, place);
       },
       drowns: () => {
         unpark(p);
