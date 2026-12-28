@@ -40,16 +40,28 @@ test("the dream edge is the front reach, smooth over the blend, and the other wa
   assert.equal(dreamAt({ ...edge, w: 0 }, 10 + 100 + blend, 20), 1);
   assert.equal(dreamAt(edge, 10 + 100 - blend / 2, 20), 0.5);
   assert.equal(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend / 2, 20), 0.5);
+  assert.ok(dreamAt(edge, 10 + 100 - blend / 2 - 0.25, 20) > 0.5);
+  assert.ok(dreamAt(edge, 10 + 100 - blend / 2 + 0.25, 20) < 0.5);
+  assert.ok(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend / 2 - 0.25, 20) < 0.5);
+  assert.ok(dreamAt({ ...edge, w: 0 }, 10 + 100 - blend / 2 + 0.25, 20) > 0.5);
 });
 
 test("a place is dreamed on the near side of the edge when entering and far side when leaving", () => {
-  const edge = { x: 10, y: 20, z: 100, w: 1 };
+  const edge = { x: 10, y: 20, z: 100, w: 1 },
+    leaving = { ...edge, w: 0 },
+    mid = 100 - blend / 2;
+  assert.equal(dreamed(edge, 10 + mid - 0.25, 20), true);
+  assert.equal(dreamed(edge, 10 + mid + 0.25, 20), false);
+  assert.equal(dreamed(leaving, 10 + mid - 0.25, 20), false);
+  assert.equal(dreamed(leaving, 10 + mid + 0.25, 20), true);
+  assert.equal(dreamed(edge, 10 + mid, 20), false);
+  assert.equal(dreamed(leaving, 10 + mid, 20), false);
   assert.equal(dreamed(edge, 10 + 100 - blend, 20), true);
-  assert.equal(dreamed({ ...edge, w: 0 }, 10 + 100 - blend, 20), false);
+  assert.equal(dreamed(leaving, 10 + 100 - blend, 20), false);
   assert.equal(dreamed(edge, 110, 20), false);
-  assert.equal(dreamed({ ...edge, w: 0 }, 110, 20), true);
+  assert.equal(dreamed(leaving, 110, 20), true);
   assert.equal(dreamed(edge, 10 + 100 + blend, 20), false);
-  assert.equal(dreamed({ ...edge, w: 0 }, 10 + 100 + blend, 20), true);
+  assert.equal(dreamed(leaving, 10 + 100 + blend, 20), true);
 });
 
 test("a pending front releases when its destination is ready or its deadline expires", () => {
