@@ -1,4 +1,22 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  cameraPosition,
+  cameraProjectionMatrix,
+  cameraViewMatrix,
+  float,
+  instanceIndex,
+  mix,
+  positionGeometry,
+  smoothstep,
+  step,
+  uniform,
+  varying,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { me, onChip, uni } from "../core/core";
 import { sounds } from "../sound/sounds.ts";
 import table from "./fireworks.json";
@@ -28,65 +46,272 @@ const SPEED = 343,
     [0.1, 0.35],
     [0, 0.5],
   ];
-const f = (v: number): string => v.toFixed(4),
-  kinds = Object.values(table.kinds),
-  index = (name: string): string =>
-    `(kind > ${f(KINDS.indexOf(name as Shell["kind"]) - 0.5)} && kind < ${f(KINDS.indexOf(name as Shell["kind"]) + 0.5)})`;
-const stars = (mirrored: boolean, shared: Record<string, THREE.IUniform>): THREE.ShaderMaterial =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.CustomBlending,
-    blendSrc: THREE.OneFactor,
-    blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: shared,
-    defines: mirrored ? { MIRROR: 1 } : {},
-    vertexShader: `uniform float uShow; uniform float uDot; attribute vec4 spot; attribute vec4 look; attribute vec3 from; attribute vec3 to; varying vec2 vAt; varying vec3 vGlow; varying float vFlash;
-const vec4 WAYS[${kinds.length}] = vec4[](${kinds.map((k) => `vec4(${[k.brakes, k.falls, k.trail, k.burns].map(f).join()})`).join()});
-const vec2 LOOKS[${kinds.length}] = vec2[](${kinds.map((k) => `vec2(${[k.opens, k.wide].map(f).join()})`).join()});
-const vec2 LEAF[${LEAF.length}] = vec2[](${LEAF.map(([x, y]) => `vec2(${f(x)},${f(y)})`).join()});
-float own(float n) { return fract(sin(n * 91.345 + 3.1) * 47453.5453); }
-vec3 flown(vec3 way, vec4 how, float age) { float a = max(0.0, age), slow = 1.0 - exp(-how.x * a); return way * slow - vec3(0.0, how.y * (a - slow / how.x) / how.x * 1.9, 0.0); }
-void main() {
-  float k = float(gl_InstanceID % ${STARS}), age = uShow - spot.w, kind = look.x, seed = look.z * 517.0 + k, r1 = own(seed), r2 = own(seed + 0.37), r3 = own(seed + 0.71); int n = int(kind + 0.5); vec4 how = WAYS[n]; float wide = LOOKS[n].y, reach = LOOKS[n].x * look.y, much = 0.0, lasts = how.w; vec3 a = spot.xyz, b = spot.xyz, tint = from;
-  gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vFlash = 0.0; vAt = position.xy * 2.0;
-  if (age < 0.0) {
-    float left = k * 0.045 * (0.6 + 0.8 * r1), u = 1.0 + (age - left) / look.w, v = 1.0 + (age - left - 0.10) / look.w; if (k > 44.0 || v < 0.0) return;
-    float up = spot.y - ${f(WATER)}; a.y = ${f(WATER)} + up * (1.0 - (1.0 - u) * (1.0 - u)); b.y = ${f(WATER)} + up * (1.0 - (1.0 - v) * (1.0 - v)); vec3 off = (vec3(r1, r2, r3) - 0.5) * left * 3.0 - vec3(0.0, left * left * 3.0, 0.0); a += off; b += off;
-    much = (k < 1.0 ? 1.6 : 0.5 * (1.0 - left / 2.4)) * smoothstep(0.0, 0.08, u); tint = vec3(1.0, 0.62, 0.28); wide = k < 1.0 ? 0.8 : 0.35;
-  } else {
-    if (age > lasts) return;
-    if (k > ${f(STARS - 1.5)}) { vFlash = 1.0; much = exp(-age * 6.0) * 0.55 + 0.05 * max(0.0, 1.0 - age / 1.8); wide = reach * (1.25 + 0.3 * age); }
-    else {
-      float y1 = 1.0 - 2.0 * (k + 0.5) / ${f(STARS - 1)}, turn = k * 2.399963 + look.z * 6.283, flat1 = sqrt(max(0.0, 1.0 - y1 * y1)), even = 0.94 + 0.12 * r1; vec3 way = vec3(flat1 * cos(turn), y1, flat1 * sin(turn)) * even;
-      if ${index("ring")} { float t1 = k / ${f(STARS * 0.6)} * 6.28318, lean = look.z * 2.4 - 1.2; if (t1 < 6.2831) { way = vec3(cos(t1), sin(t1) * sin(lean), sin(t1) * cos(lean)); } else { way *= 0.42; tint = to; } }
-      if ${index("palm")} { float arm = mod(k, 15.0), part = floor(k / 15.0) / 16.0, y2 = 1.0 - 1.25 * (arm + 0.5) / 15.0, t2 = arm * 2.399963 + look.z * 6.283; way = vec3(sqrt(1.0 - y2 * y2) * cos(t2), y2, sqrt(1.0 - y2 * y2) * sin(t2)) * (1.0 - 0.42 * part) + (vec3(r1, r2, r3) - 0.5) * 0.07; wide *= 1.0 - 0.6 * part; }
-      if ${index("leaf")} { float at1 = k / ${f(STARS - 1)} * ${f((LEAF.length - 1) * 2)}, side = at1 > ${f(LEAF.length - 1)} ? -1.0 : 1.0, on = side > 0.0 ? at1 : ${f((LEAF.length - 1) * 2)} - at1; int m = min(int(on), ${LEAF.length - 2}); vec2 q = mix(LEAF[m], LEAF[m + 1], on - float(m)) * 2.0; vec3 off = spot.xyz - cameraPosition, right = normalize(vec3(-off.z, 0.0, off.x)); way = right * q.x * side + vec3(0.0, q.y, 0.0); }
-      a += flown(way * reach, how, age); b += flown(way * reach, how, age - how.z * min(1.0, 0.25 + age));
-      float left = age / (lasts * (0.8 + 0.2 * r2)); much = (1.0 - smoothstep(0.45, 1.0, left)) * (0.75 + 0.9 * exp(-age * 3.0)); tint = mix(tint, to, smoothstep(0.3, 0.5, left)); tint = mix(tint, vec3(1.0), 0.75 * exp(-age * 9.0));
-      if ${index("crackle")} { float late = smoothstep(0.42, 0.55, left); tint = mix(tint, vec3(1.0, 0.95, 0.85), late); much *= mix(1.0, step(0.72, own(seed + floor(uShow * 14.0) * 1.7)) * 3.2, late); }
-      if ${index("willow")} much *= 0.62 + 0.38 * step(0.35, own(seed + floor(uShow * 9.0) * 2.3));
+type F = Node<"float">;
+type V2 = Node<"vec2">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+type B = Node<"bool">;
+interface Spark {
+  a: V3;
+  b: V3;
+  tint: V3;
+  much: F;
+  wide: F;
+  flash: F;
+  alive: B;
+}
+const kinds = Object.values(table.kinds),
+  chance = (n: F): F => n.mul(91.345).add(3.1).sin().mul(47453.5453).fract(),
+  flown = (way: V3, how: V4, age: F): V3 => {
+    const a = age.max(0),
+      slow = how.x.mul(a).negate().exp().oneMinus();
+    return way.mul(slow).sub(
+      vec3(
+        0,
+        how.y
+          .mul(a.sub(slow.div(how.x)))
+          .div(how.x)
+          .mul(1.9),
+        0,
+      ),
+    );
+  },
+  between = (kind: F, i: number): B => kind.greaterThan(i - 0.5).and(kind.lessThan(i + 0.5)) as B,
+  pick = <T extends V2 | V4>(kind: F, rows: readonly T[]): T => {
+    let out = rows[rows.length - 1];
+    for (let i = rows.length - 2; i >= 0; i -= 1)
+      out = kind
+        .greaterThan(i - 0.5)
+        .and(kind.lessThan(i + 0.5))
+        .select(rows[i], out) as unknown as T;
+    return out;
+  },
+  leafSegment = (i: number, on: F): V2 =>
+    mix(vec2(LEAF[i][0], LEAF[i][1]), vec2(LEAF[i + 1][0], LEAF[i + 1][1]), on.sub(i)).mul(2),
+  leafCurve = (on: F): V2 => {
+    let out = leafSegment(LEAF.length - 2, on);
+    for (let i = LEAF.length - 3; i >= 0; i -= 1)
+      out = on
+        .greaterThanEqual(i)
+        .and(on.lessThan(i + 1))
+        .select(leafSegment(i, on), out) as unknown as V2;
+    return out;
+  },
+  starK = float(instanceIndex.mod(STARS)),
+  spotAttr = attribute<"vec4">("spot", "vec4"),
+  lookAttr = attribute<"vec4">("look", "vec4"),
+  fromAttr = attribute<"vec3">("from", "vec3"),
+  toAttr = attribute<"vec3">("to", "vec3"),
+  starPos = positionGeometry,
+  starKind = lookAttr.x,
+  starSeed = lookAttr.z.mul(517).add(starK),
+  starR1 = chance(starSeed),
+  starR2 = chance(starSeed.add(0.37)),
+  starR3 = chance(starSeed.add(0.71)),
+  starHow = pick(
+    starKind,
+    kinds.map((row) => vec4(row.brakes, row.falls, row.trail, row.burns)),
+  ),
+  starLook = pick(
+    starKind,
+    kinds.map((row) => vec2(row.opens, row.wide)),
+  ),
+  starReach = starLook.x.mul(lookAttr.y),
+  starLasts = starHow.w,
+  launchOf = (age: F): Spark => {
+    const left = starK.mul(0.045).mul(starR1.mul(0.8).add(0.6)),
+      u = float(1).add(age.sub(left).div(lookAttr.w)),
+      v = float(1).add(age.sub(left).sub(0.1).div(lookAttr.w)),
+      up = spotAttr.y.sub(WATER),
+      rise = (t: F): F => float(1).sub(float(1).sub(t).pow(2)),
+      shift = vec3(starR1, starR2, starR3)
+        .sub(0.5)
+        .mul(left)
+        .mul(3)
+        .sub(vec3(0, left.mul(left).mul(3), 0)),
+      a = vec3(spotAttr.x, float(WATER).add(up.mul(rise(u))), spotAttr.z).add(shift),
+      b = vec3(spotAttr.x, float(WATER).add(up.mul(rise(v))), spotAttr.z).add(shift);
+    return {
+      a,
+      b,
+      tint: vec3(1, 0.62, 0.28),
+      much: starK
+        .lessThan(1)
+        .select(float(1.6), float(0.5).mul(float(1).sub(left.div(2.4))))
+        .mul(smoothstep(0, 0.08, u)),
+      wide: starK.lessThan(1).select(float(0.8), float(0.35)),
+      flash: float(0),
+      alive: starK.lessThanEqual(44).and(v.greaterThanEqual(0)),
+    };
+  },
+  starOf = (age: F, show: F): Spark => {
+    const y1 = float(1).sub(starK.add(0.5).mul(2).div(STARS)),
+      turn = starK.mul(2.399963).add(lookAttr.z.mul(6.283)),
+      flat1 = float(1).sub(y1.mul(y1)).max(0).sqrt(),
+      even = float(0.94).add(starR1.mul(0.12)),
+      base = vec3(flat1.mul(turn.cos()), y1, flat1.mul(turn.sin())).mul(even),
+      ringOn = between(starKind, 4),
+      t1 = starK.div(STARS * 0.6).mul(6.28318),
+      lean = lookAttr.z.mul(2.4).sub(1.2),
+      ringWay = t1
+        .lessThan(6.2831)
+        .select(vec3(t1.cos(), t1.sin().mul(lean.sin()), t1.sin().mul(lean.cos())), base.mul(0.42)),
+      way0 = ringOn.select(ringWay, base),
+      tint0 = ringOn.and(t1.greaterThanEqual(6.2831)).select(toAttr, fromAttr),
+      palmOn = between(starKind, 3),
+      arm = starK.mod(15),
+      part = starK.div(15).floor().div(16),
+      y2 = float(1).sub(arm.add(0.5).mul(1.25).div(15)),
+      t2 = arm.mul(2.399963).add(lookAttr.z.mul(6.283)),
+      flat2 = float(1).sub(y2.mul(y2)).max(0).sqrt(),
+      palmWay = vec3(flat2.mul(t2.cos()), y2, flat2.mul(t2.sin()))
+        .mul(float(1).sub(part.mul(0.42)))
+        .add(vec3(starR1, starR2, starR3).sub(0.5).mul(0.07)),
+      way1 = palmOn.select(palmWay, way0),
+      wide0 = palmOn.select(starLook.y.mul(float(1).sub(part.mul(0.6))), starLook.y),
+      leafOn = between(starKind, 6),
+      at1 = starK.div(STARS - 1).mul((LEAF.length - 1) * 2),
+      side = at1.greaterThan(LEAF.length - 1).select(float(-1), float(1)),
+      on = side.greaterThan(0).select(at1, float((LEAF.length - 1) * 2).sub(at1)),
+      q = leafCurve(on),
+      off = spotAttr.xyz.sub(cameraPosition),
+      right = vec3(off.z.negate(), 0, off.x).normalize(),
+      leafWay = right
+        .mul(q.x)
+        .mul(side)
+        .add(vec3(0, q.y, 0)),
+      way = leafOn.select(leafWay, way1),
+      speed = way.mul(starReach),
+      a = spotAttr.xyz.add(flown(speed, starHow, age)),
+      b = spotAttr.xyz.add(flown(speed, starHow, age.sub(starHow.z.mul(age.add(0.25).min(1))))),
+      left = age.div(starLasts.mul(float(0.8).add(starR2.mul(0.2)))),
+      much0 = float(1)
+        .sub(smoothstep(0.45, 1, left))
+        .mul(float(0.75).add(age.mul(-3).exp().mul(0.9))),
+      tint1 = mix(tint0, toAttr, smoothstep(0.3, 0.5, left)),
+      tint2 = mix(tint1, vec3(1), float(0.75).mul(age.mul(-9).exp())),
+      crackleOn = between(starKind, 5),
+      late = smoothstep(0.42, 0.55, left),
+      sparkle = chance(starSeed.add(show.mul(14).floor().mul(1.7))),
+      much1 = crackleOn.select(much0.mul(mix(float(1), step(0.72, sparkle).mul(3.2), late)), much0),
+      tint3 = crackleOn.select(mix(tint2, vec3(1, 0.95, 0.85), late), tint2),
+      willowOn = between(starKind, 2),
+      flick = chance(starSeed.add(show.mul(9).floor().mul(2.3))),
+      much2 = willowOn.select(much1.mul(float(0.62).add(step(0.35, flick).mul(0.38))), much1),
+      isFlash = starK.greaterThan(STARS - 1.5),
+      flashMany = age
+        .mul(-6)
+        .exp()
+        .mul(0.55)
+        .add(float(0.05).mul(float(1).sub(age.div(1.8)).max(0))),
+      flashWide = starReach.mul(age.mul(0.3).add(1.25));
+    return {
+      a: isFlash.select(spotAttr.xyz, a),
+      b: isFlash.select(spotAttr.xyz, b),
+      tint: isFlash.select(fromAttr, tint3),
+      much: isFlash.select(flashMany, much2),
+      wide: isFlash.select(flashWide, wide0),
+      flash: isFlash.select(float(1), float(0)),
+      alive: age.lessThanEqual(starLasts),
+    };
+  },
+  sparkOf = (mirror: boolean, show: F, dot: F) => {
+    const age = show.sub(spotAttr.w),
+      launch = launchOf(age),
+      star = starOf(age, show),
+      isLaunch = age.lessThan(0),
+      a0 = isLaunch.select(launch.a, star.a),
+      b0 = isLaunch.select(launch.b, star.b),
+      tint0 = isLaunch.select(launch.tint, star.tint),
+      flash = isLaunch.select(launch.flash, star.flash);
+    let a = a0,
+      b = b0,
+      tint = tint0,
+      much = isLaunch.select(launch.much, star.much),
+      wide = isLaunch.select(launch.wide, star.wide),
+      alive = isLaunch.and(launch.alive).or(age.greaterThanEqual(0).and(star.alive));
+    let lies: V3 = cameraPosition;
+    alive = alive.and(much.greaterThanEqual(0.004));
+    if (mirror) {
+      a = vec3(a.x, float(2 * WATER).sub(a.y), a.z);
+      b = vec3(b.x, float(2 * WATER).sub(b.y), b.z);
+      const s = cameraPosition.y.sub(WATER).div(cameraPosition.y.sub(a.y).max(0.01)),
+        flat = mix(cameraPosition, a, s);
+      lies = vec3(flat.x, flat.y.add(0.12), flat.z);
+      const wave = lies.x
+          .mul(0.31)
+          .add(show.mul(2.1))
+          .sin()
+          .add(lies.z.mul(0.43).sub(show.mul(1.7)).add(starK).sin()),
+        low = cameraPosition.y.sub(WATER).div(cameraPosition.sub(lies).length().max(1e-4)),
+        aside = a
+          .sub(cameraPosition)
+          .cross(vec3(0, 1, 0))
+          .normalize();
+      a = a.add(aside.mul(wave).mul(2.2));
+      b = b.add(aside.mul(wave).mul(2.2)).sub(vec3(0, flash.greaterThan(0.5).select(float(0), float(7)), 0));
+      much = much.mul(float(0.5).mul(float(0.12).add(float(1).sub(low.min(1)).pow(4).mul(0.88))));
+      wide = wide.mul(flash.greaterThan(0.5).select(float(1), float(1.7)));
+      alive = alive.and(cameraPosition.y.greaterThanEqual(WATER + 0.3));
     }
-  }
-  if (much < 0.004) return;
-#ifdef MIRROR
-  a.y = ${f(2 * WATER)} - a.y; b.y = ${f(2 * WATER)} - b.y; float s = (cameraPosition.y - ${f(WATER)}) / max(0.01, cameraPosition.y - a.y); if (cameraPosition.y < ${f(WATER + 0.3)}) return; vec3 lies = mix(cameraPosition, a, s); lies.y += 0.12;
-  float wave = sin(lies.x * 0.31 + uShow * 2.1) + sin(lies.z * 0.43 - uShow * 1.7 + k), low = (cameraPosition.y - ${f(WATER)}) / distance(cameraPosition, lies); vec3 aside = normalize(cross(a - cameraPosition, vec3(0.0, 1.0, 0.0))); a += aside * wave * 2.2; b += aside * wave * 2.2 - vec3(0.0, vFlash > 0.5 ? 0.0 : 7.0, 0.0); much *= 0.5 * (0.12 + 0.88 * pow(1.0 - min(1.0, low), 4.0)); wide *= vFlash > 0.5 ? 1.0 : 1.7;
-#endif
-  vec4 va = viewMatrix * vec4(a, 1.0), vb = viewMatrix * vec4(b, 1.0); if (va.z > -1.0 || vb.z > -1.0) return;
-  vec2 along = va.xy / -va.z - vb.xy / -vb.z; float far = length(va.xyz), fine = far * uDot * 1.15, thick = max(wide, fine), run = length(along); vec2 to1 = run > 0.00001 ? along / run : vec2(0.0, 1.0), across = vec2(to1.y, -to1.x);
-  vec4 v = position.y > 0.0 ? va : vb; v.xy += (across * position.x * 2.0 + to1 * (position.y > 0.0 ? 1.0 : -1.0)) * thick * (vFlash > 0.5 ? 1.0 : 1.4); gl_Position = projectionMatrix * v;
-#ifdef MIRROR
-  vec4 on1 = projectionMatrix * viewMatrix * vec4(lies, 1.0); gl_Position.z = on1.z / on1.w * gl_Position.w;
-#endif
-  vGlow = tint * much * min(1.0, 0.55 + 0.45 * wide / fine);
-}`,
-    fragmentShader: `varying vec2 vAt; varying vec3 vGlow; varying float vFlash;
-void main() { float d = abs(vAt.x), side = max(0.0, 1.0 - d), round1 = max(0.0, 1.0 - dot(vAt, vAt)), s = vAt.y * 0.5 + 0.5, trail = side * side * mix(0.12, 1.0, s * s) * (1.0 - smoothstep(0.86, 1.0, s)) * smoothstep(0.0, 0.1, s); float r4 = round1 * round1 * round1 * round1; vec3 c = vGlow * mix(trail * 2.2, r4 * 0.45, vFlash); float a = (1.0 - vFlash) * min(1.0, max(c.r, max(c.g, c.b)) * 2.5); if (a + vFlash * r4 < 0.002) discard; gl_FragColor = vec4(c, 1.0);
-#include <colorspace_fragment>
-  gl_FragColor.a = a;
-}`,
-  });
+    const va = cameraViewMatrix.mul(vec4(a, 1)),
+      vb = cameraViewMatrix.mul(vec4(b, 1)),
+      along = va.xy.div(va.z.negate()).sub(vb.xy.div(vb.z.negate())),
+      far = va.xyz.length(),
+      fine = far.mul(dot).mul(1.15).max(1e-6),
+      thick = wide.max(fine),
+      run = along.length(),
+      dir = run.greaterThan(0.00001).select(along.div(run), vec2(0, 1)),
+      across = vec2(dir.y, dir.x.negate()),
+      top = starPos.y.greaterThan(0),
+      v = top.select(va, vb),
+      end = top.select(float(1), float(-1)),
+      spread = across
+        .mul(starPos.x)
+        .mul(2)
+        .add(dir.mul(end))
+        .mul(thick)
+        .mul(flash.greaterThan(0.5).select(float(1), float(1.4))),
+      clip0 = cameraProjectionMatrix.mul(vec4(v.x.add(spread.x), v.y.add(spread.y), v.z, v.w)),
+      glow = tint.mul(much).mul(float(0.55).add(wide.div(fine).mul(0.45)).min(1));
+    alive = alive.and(va.z.lessThanEqual(-1)).and(vb.z.lessThanEqual(-1));
+    let clip = clip0;
+    if (mirror) {
+      const on = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(lies, 1)));
+      clip = vec4(clip.x, clip.y, on.z.div(on.w).mul(clip.w), clip.w);
+    }
+    return { clip: alive.select(clip, vec4(2, 2, 2, 1)), glow, flash };
+  },
+  stars = (mirrored: boolean, shared: { uShow: F; uDot: F }): THREE.MeshBasicNodeMaterial => {
+    const { clip, glow, flash } = sparkOf(mirrored, shared.uShow, shared.uDot),
+      material = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+        fog: false,
+      }),
+      at2 = varying(starPos.xy.mul(2)),
+      vGlow = varying(vec4(glow, flash)),
+      d = at2.x.abs(),
+      side = float(1).sub(d).max(0),
+      round1 = float(1).sub(at2.dot(at2)).max(0),
+      s = at2.y.mul(0.5).add(0.5),
+      trail = side
+        .mul(side)
+        .mul(mix(float(0.12), float(1), s.mul(s)))
+        .mul(float(1).sub(smoothstep(0.86, 1, s)))
+        .mul(smoothstep(0, 0.1, s)),
+      r4 = round1.pow(4),
+      c = vGlow.xyz.mul(mix(trail.mul(2.2), r4.mul(0.45), vGlow.w)),
+      alpha = float(1).sub(vGlow.w).mul(c.r.max(c.g).max(c.b).mul(2.5).min(1)),
+      keep = step(0.002, alpha.add(vGlow.w.mul(r4)));
+    material.vertexNode = clip as unknown as Node<"vec4">;
+    material.colorNode = c.mul(keep);
+    material.opacityNode = alpha.mul(keep);
+    return material;
+  };
 const lights = (scene: THREE.Object3D) => {
   const fill = whole(scene).getObjectByProperty("isHemisphereLight", true) as THREE.HemisphereLight | undefined,
     base = new THREE.Color(),
@@ -170,7 +395,7 @@ export const fireworks = async (scene: THREE.Object3D) => {
     look = row("look", 4),
     from = row("from", 3),
     to = row("to", 3),
-    shared = { uShow: { value: 0 }, uDot: { value: 0.0017 } },
+    shared = { uShow: uniform(0), uDot: uniform(0.0017) },
     above = new THREE.Mesh(g, stars(false, shared)),
     below = new THREE.Mesh(g, stars(true, shared)),
     flash = new THREE.Color(),
