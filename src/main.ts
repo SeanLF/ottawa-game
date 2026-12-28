@@ -383,6 +383,7 @@ const land = terrain(blocks, {
         put.posts(x, y, room),
         props.posts(x, y, room),
         barred(x, y, room),
+        sport.now?.posts(x, y, room),
         around(x, y, room),
         drawn.now?.posts(x, y, room),
         stuff.now?.posts(x, y, room),

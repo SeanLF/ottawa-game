@@ -1902,7 +1902,7 @@ export const player = ({
     me.tilt = THREE.MathUtils.clamp(me.tilt + bobs + (deaf ? 0 : lookY) * 1.3 * dt * calm, -1.45, 1.45);
     quiet = lookX || (ride && hold.now?.aims()) || Math.abs(wrap(me.look - wrote)) > 1e-4 ? 0 : quiet + dt;
     boost = hurry && going > 0.8 && me.lift > 6 ? boost + dt : 0;
-    gathered(me, m, { room, eye, roofed, hop }, dt);
+    gathered(me, m, { room, eye, roofed, hop, bodyHeight: brow() - photo.low - bows() }, dt);
     lowers(dt, hurry && going > 0.5);
     const drives = ride !== null && (own(ride).engine !== undefined || own(ride).motor === true);
     ace =

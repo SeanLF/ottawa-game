@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me } from "../core/core";
+import type { Post } from "../core/room.ts";
+import { segmentPost, type SolidSegment } from "../core/solid.ts";
 import type { Gate } from "./build";
-import rules from "./courts.json";
+import { gateLeaf, gatePose } from "./gate-pose.ts";
 import { swing } from "./yards";
 
 const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
@@ -26,17 +28,14 @@ const bar = (
   return g;
 };
 const leaf = (dream: boolean): THREE.BufferGeometry => {
-  const { wide } = rules.gate,
-    tall = rules.gate.tall[dream ? 1 : 0],
-    w = wide - 0.08,
+  const { wide: w, tall, thick: t, sill } = gateLeaf(dream),
     tone = new THREE.Color(dream ? 0x8a6540 : 0x39413d),
-    t = dream ? 0.08 : 0.045,
     many = dream ? 6 : 18,
     thin = dream ? 0.09 : 0.005;
   return mergeGeometries([
-    bar(0, 0.08, t, tall, t, tone),
-    bar(w - t, 0.08, t, tall, t, tone),
-    bar(0, 0.08, w, t, t, tone),
+    bar(0, sill, t, tall, t, tone),
+    bar(w - t, sill, t, tall, t, tone),
+    bar(0, sill, w, t, t, tone),
     bar(0, tall, w, t, t, tone),
     bar(0, 1.02, w, t, t, tone),
     bar(w - 0.16, 0.95, 0.11, 0.18, 0.09, tone),
@@ -66,31 +65,27 @@ export const gates = (scene: THREE.Object3D, dreamt: (x: number, y: number) => b
       scene.add(m);
       return m;
     }),
-    opens = new Map<Gate, number>();
+    opens = new WeakMap<Gate, number>(),
+    solids: SolidSegment[] = [];
   const m4 = new THREE.Matrix4(),
     turn = new THREE.Quaternion(),
     at = new THREE.Vector3(),
     one = new THREE.Vector3(1, 1, 1),
     up = new THREE.Vector3(0, 1, 0);
-  return (all: Iterable<Gate>, dt: number): void => {
+  const step = (all: Iterable<Gate>, dt: number): void => {
+    solids.length = 0;
     for (const m of both) m.count = 0;
     for (const g of all) {
       const far = Math.hypot(g.x - me.x, g.y - me.y);
       if (far > 120) continue;
-      const m = both[dreamt(g.x, g.y) ? 1 : 0],
-        open = swing(opens.get(g) ?? 0, me.lift < 3 ? far : 99, dt),
-        ease = open * open * (3 - 2 * open),
-        half = rules.gate.wide / 2;
+      const dream = dreamt(g.x, g.y),
+        m = both[dream ? 1 : 0],
+        open = swing(opens.get(g) ?? 0, me.lift < 3 ? far : 99, dt);
       opens.set(g, open);
       if (m.count >= ROOM) continue;
-      m.setMatrixAt(
-        m.count,
-        m4.compose(
-          at.set(g.x - Math.cos(g.turn) * half, g.z, -(g.y - Math.sin(g.turn) * half)),
-          turn.setFromAxisAngle(up, g.turn - ease * rules.gate.turn),
-          one,
-        ),
-      );
+      const pose = gatePose(g, open, dream);
+      m.setMatrixAt(m.count, m4.compose(at.set(pose.x, g.z, -pose.y), turn.setFromAxisAngle(up, pose.turn), one));
+      solids.push(pose.solid);
       m.count += 1;
     }
     for (const m of both) {
@@ -98,4 +93,13 @@ export const gates = (scene: THREE.Object3D, dreamt: (x: number, y: number) => b
       m.instanceMatrix.needsUpdate = m.visible;
     }
   };
+  const posts = (x: number, y: number, reach: number): Post[] => {
+    const all: Post[] = [];
+    for (const solid of solids) {
+      const post = segmentPost(solid, x, y, reach);
+      if (post) all.push(post);
+    }
+    return all;
+  };
+  return { step, posts };
 };

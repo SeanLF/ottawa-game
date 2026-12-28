@@ -63,7 +63,7 @@ export const courts = (
     .catch((e) => {
       console.warn("no players", String(e));
     });
-  return (dt: number, now: number): void => {
+  const step = (dt: number, now: number): void => {
     if (now - asked > 0.5 || now < asked) {
       asked = now;
       for (const [k, known] of all.entries()) {
@@ -75,7 +75,7 @@ export const courts = (
         }
       }
     }
-    leaves(
+    leaves.step(
       all.flatMap(({ made }) => made?.gates ?? []),
       dt,
     );
@@ -84,4 +84,5 @@ export const courts = (
       dt,
     );
   };
+  return Object.assign(step, { posts: leaves.posts });
 };

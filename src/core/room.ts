@@ -1,4 +1,4 @@
-import { boxClearances, nearestPoint, overlapsHeight } from "./solid.ts";
+import { boxClearances, nearestPoint, overlapsHeight, type Span } from "./solid.ts";
 
 export interface Edges {
   edges?: Float32Array;
@@ -104,6 +104,7 @@ export interface Post {
   fence?: boolean;
   what?: string;
   tall?: number;
+  span?: Span;
 }
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
 export const offPosts = (posts: Iterable<Post>, x: number, y: number, me = 0.32, lift = 0): [number, number] => {

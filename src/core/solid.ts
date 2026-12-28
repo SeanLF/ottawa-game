@@ -22,6 +22,13 @@ interface Traits {
   stand: boolean;
 }
 export type Solid = Traits & ((Span & { footprint: Footprint }) | { footprint: (x: number, y: number) => Span | null });
+export type SolidSegment = Span & Traits & { footprint: Segment };
+
+export const segmentPost = (solid: SolidSegment, x: number, y: number, reach: number) => {
+  const { from, to, radius } = solid.footprint,
+    [px, py] = nearestPoint(from, to, x, y);
+  return solid.blocks && Math.hypot(x - px, y - py) < reach ? { x: px, y: py, r: radius, span: solid } : null;
+};
 
 interface Probe {
   x: number;

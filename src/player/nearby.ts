@@ -1,4 +1,5 @@
 import { type Box, type Edges, overPost, type Post } from "../core/room.ts";
+import { overlapsHeight } from "../core/solid.ts";
 import type { Motion } from "./move.ts";
 import rows from "./nearby.json" with { type: "json" };
 import { met } from "./storey.ts";
@@ -32,6 +33,7 @@ interface Level {
   roofed: boolean;
   eye: number | null;
   hop: number;
+  bodyHeight?: number;
 }
 
 interface Nearby {
@@ -69,12 +71,12 @@ export const nearbyScene = (walls: Walls, bodies: Bodies) => {
     const { room, eye, hop } = level,
       his = eye === null ? null : eye + at.lift,
       here = (p: { z?: number }): boolean => met(his, p.z);
-    current.posts =
-      room || at.lift > rows.postLift
-        ? []
-        : bodies
-            .posts(at.x, at.y, rows.postReach + Math.hypot(m.vx, m.vy) * dt)
-            .filter((p) => met(his, p.z ?? bodies.foots(p.x, p.y)) && !overPost(p, at.lift + hop));
+    current.posts = room
+      ? []
+      : bodies.posts(at.x, at.y, rows.postReach + Math.hypot(m.vx, m.vy) * dt).filter((p) => {
+          if (p.span && his !== null) return overlapsHeight(p.span, his + hop, his + hop + (level.bodyHeight ?? 0));
+          return at.lift <= rows.postLift && met(his, p.z ?? bodies.foots(p.x, p.y)) && !overPost(p, at.lift + hop);
+        });
     current.boxes = room || at.lift > rows.boxLift ? [] : bodies.rides().filter(here);
     current.people = bodies.mounted() ? [...bodies.people()].filter(here) : [];
     return current;
