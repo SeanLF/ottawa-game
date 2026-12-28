@@ -1,4 +1,5 @@
-import { PointLight, type Object3D } from "three";
+import { Color, PointLight, type Object3D } from "three";
+import type { Light } from "../design/item-kind.ts";
 import rules from "./lamps.json" with { type: "json" };
 
 export interface Lit {
@@ -14,6 +15,13 @@ export interface Lamp {
   power: number;
   reach: number;
 }
+export const litAt = (light: Light, [x, y, z]: readonly [number, number, number], far: number): Lit => {
+  const places = new Float32Array(16),
+    { r, g, b } = new Color(light.colour);
+  places[0] = places[5] = places[10] = light.reach * 2;
+  places.set([x, y, z, 1], 12);
+  return { places, tones: Float32Array.of(r, g, b, light.strength), k: 0, far, high: light.at[2] || undefined };
+};
 export const nearest = (all: readonly Lit[], most = rules.most, far = rules.far): Lit[] =>
   all
     .filter((l) => l.far < far && l.tones[l.k * 4 + 3] > 0)

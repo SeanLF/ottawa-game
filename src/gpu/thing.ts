@@ -8,7 +8,7 @@ import { sawn } from "./timber.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
-const CODES = { wood: 1, dyed: 2, cloth: 3, leaf: 4, glass: 5, glow: 6, flood: 10, raw: 12, snow: 13 };
+const CODES = { wood: 1, dyed: 2, cloth: 3, leaf: 4, glass: 5, glow: 6, flood: 14, raw: 12, snow: 13 };
 export const thingSkin = (world: World): Stuff => {
   const dye = attribute<"vec4">("dye", "vec4"),
     tone = attribute<"vec4">("tone", "vec4"),

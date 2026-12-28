@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Scene } from "three";
-import { fade, lampOf, lamps, type Lit, nearest } from "./lamps.ts";
+import raw from "../../builder/kinds.json" with { type: "json" };
+import { type Kind, kindLight } from "../design/item-kind.ts";
+import { fade, lampOf, lamps, type Lit, litAt, nearest } from "./lamps.ts";
 
 const lit = (far: number, power = 0.9, reach = 8): Lit => {
   const places = new Float32Array(16);
@@ -34,4 +36,16 @@ test("walking towards a lamp lights it little by little, never at once", () => {
   assert.equal(seen[0], 0);
   assert.equal(seen.at(-1), 1);
   seen.slice(1).forEach((now, k) => assert.ok(now >= seen[k] && now - seen[k] < 0.03));
+});
+
+test("the light of every lamp kind reaches the ground, with old data too", () => {
+  const lit = (raw as unknown as Kind[]).filter((kind) => kindLight(kind));
+  assert.ok(lit.length > 5);
+  for (const kind of [...lit, { name: "old row", glow: [2.2, 11, 1, "#ffe1b8"] } as unknown as Kind]) {
+    const light = kindLight(kind);
+    assert.ok(light);
+    const { at, power, reach } = lampOf(litAt(light, [0, 0, 0], 5));
+    assert.ok(at[1] > 0 && power > 0, kind.name);
+    assert.ok(reach > at[1], `${kind.name} hangs ${at[1]} m high and reaches ${reach} m`);
+  }
 });

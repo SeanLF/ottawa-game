@@ -11,7 +11,7 @@ import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { kindLight } from "../design/item-kind.ts";
-import { type Lit, lamps } from "../furniture/lamps";
+import { lamps, type Lit, litAt } from "../furniture/lamps";
 import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, nearestView, type Place } from "./items-layout";
 import { forPeople } from "./items-names";
@@ -160,17 +160,8 @@ const galleryLamps = (scene: THREE.Scene, places: readonly Place[]) => {
     const all = places.flatMap((place): Lit[] => {
       const l = place.light;
       if (!l) return [];
-      const at = new Float32Array(16),
-        colour = new THREE.Color(l.colour);
-      new THREE.Matrix4().makeTranslation(place.x, field.height, -place.y).toArray(at);
       return [
-        {
-          places: at,
-          tones: Float32Array.of(colour.r, colour.g, colour.b, l.strength),
-          k: 0,
-          far: Math.hypot(place.x - me.x, place.y - me.y),
-          high: l.at[2],
-        },
+        litAt(l, [place.x + l.at[1], field.height, l.at[0] - place.y], Math.hypot(place.x - me.x, place.y - me.y)),
       ];
     });
     burning.place(all);
