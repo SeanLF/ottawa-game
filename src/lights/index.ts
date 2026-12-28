@@ -1,7 +1,26 @@
 import { shows } from "../cities/city";
 import { neonStrength, neonWave } from "../neon/shader";
-import * as THREE from "three";
-import { attribute, float } from "three/tsl";
+import * as THREE from "three/webgpu";
+import type { WebGLRenderer } from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  cameraPosition,
+  cross,
+  dFdx,
+  dFdy,
+  float,
+  Fn,
+  normalize,
+  positionWorld,
+  smoothstep,
+  texture,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { billboard, each, pieces } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import { hung } from "./bulbs.ts";
@@ -11,7 +30,7 @@ import { world } from "../core/world";
 import { past } from "../core/past";
 import { reel, type Season, seen } from "./film.ts";
 import table from "./hill.json" with { type: "json" };
-import { scenes } from "./scenes.ts";
+import { sceneOf } from "./show.ts";
 import trees from "./trees.json" with { type: "json" };
 
 const TRIES = new URLSearchParams(location.search).has("beam"),
@@ -19,8 +38,7 @@ const TRIES = new URLSearchParams(location.search).has("beam"),
 const { wide, high, deep, foot, dots, front, mid } = table,
   EVERY = 2,
   BULBS = 120,
-  SEASONS = Object.entries(table.shows) as [Season, (typeof table.shows)[Season]][],
-  f = (v: number): string => v.toFixed(4);
+  SEASONS = Object.entries(table.shows) as [Season, (typeof table.shows)[Season]][];
 const DYES = [
   [1, 0.03, 0.02],
   [0.02, 0.75, 0.08],
@@ -29,28 +47,37 @@ const DYES = [
   [0.75, 0.08, 0.9],
   [0.55, 0.78, 1],
 ];
-const thrown = (film: THREE.Texture, glass: boolean): THREE.ShaderMaterial =>
-  new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -6,
-    uniforms: { uFilm: { value: film }, uOn: { value: 0 } },
-    vertexShader:
-      "varying vec3 vAt; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
-    fragmentShader: `uniform sampler2D uFilm; uniform float uOn; varying vec3 vAt;
-void main() {
-  const vec3 FRONT = vec3(${f(front[0])}, 0.0, ${f(-front[1])}); vec3 off = vAt - vec3(${f(mid[0])}, ${f(foot)}, ${f(-mid[1])}); float before = dot(off, FRONT), side = dot(off, vec3(${f(-front[1])}, 0.0, ${f(-front[0])}));
-  if (before < ${f(-deep)} || off.y < 0.0) discard;
-  vec3 up = normalize(cross(dFdx(vAt), dFdy(vAt))); float faces = smoothstep(0.05, 0.75, abs(dot(up, normalize(FRONT + vec3(0.0, -0.12, 0.0)))));
-  if (dot(up, cameraPosition - vAt) * dot(up, FRONT) < 0.0) discard;
-  gl_FragColor = vec4(texture2D(uFilm, vec2(side / ${f(wide)} + 0.5, off.y / ${f(high)})).rgb * faces * uOn * ${glass ? "0.24" : "0.64"}, 1.0);
-#include <colorspace_fragment>
-}`,
-  });
+const thrown = (film: THREE.Texture, glass: boolean, on: Node<"float">) => {
+  const FRONT = vec3(front[0], 0, -front[1]),
+    off = positionWorld.sub(vec3(mid[0], foot, -mid[1])),
+    before = off.dot(FRONT),
+    side = off.dot(vec3(-front[1], 0, -front[0])),
+    up = cross(dFdx(positionWorld), dFdy(positionWorld)).normalize(),
+    faces = smoothstep(0.05, 0.75, up.dot(normalize(FRONT.add(vec3(0, -0.12, 0)))).abs()),
+    shown = before.greaterThan(-deep).and(off.y.greaterThan(0)),
+    facing = up.dot(cameraPosition.sub(positionWorld)).mul(up.dot(FRONT)).greaterThan(0),
+    material = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -6,
+    }),
+    color = texture(film, vec2(side.div(wide).add(0.5), off.y.div(high)))
+      .rgb.mul(faces)
+      .mul(on)
+      .mul(glass ? 0.24 : 0.64);
+  material.colorNode = color.mul(shown.and(facing).select(float(1), float(0)));
+  return material;
+};
+interface Slide {
+  mesh: THREE.Mesh;
+  ready: boolean;
+  uT: { value: number };
+  uMix: { value: number };
+}
 const strung = (): THREE.Mesh => {
   const { at, dye } = hung(trees, BULBS, DYES),
     seat = attribute<"vec3">("seat", "vec3"),
@@ -67,14 +94,10 @@ const strung = (): THREE.Mesh => {
   );
   return bulbs;
 };
-export const lights = (
-  scene: THREE.Scene,
-  renderer: THREE.WebGLRenderer,
-  shown: (file: string) => THREE.Object3D | null,
-) => {
+export const lights = (scene: THREE.Scene, renderer: WebGLRenderer, shown: (file: string) => THREE.Object3D | null) => {
   let film: THREE.WebGLRenderTarget | null = null,
-    stone: THREE.ShaderMaterial | null = null,
-    glass: THREE.ShaderMaterial | null = null,
+    stone: THREE.MeshBasicNodeMaterial | null = null,
+    glass: THREE.MeshBasicNodeMaterial | null = null,
     since = -1,
     frame = 0,
     was: Season | null = null,
@@ -83,23 +106,26 @@ export const lights = (
   const over = new Map<THREE.Object3D, THREE.Group>(),
     sheet = new THREE.PlaneGeometry(2, 2),
     flat = new THREE.Camera(),
-    made = new Map<string, { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; ready: boolean }>();
-  const slide = (name: string) => {
+    lit = uniform(0),
+    made = new Map<string, Slide>();
+  const slide = (name: string): Slide => {
     const old = made.get(name);
     if (old) return old;
-    const mesh = new THREE.Mesh(
-        sheet,
-        new THREE.ShaderMaterial({
-          transparent: true,
-          depthTest: false,
-          depthWrite: false,
-          uniforms: { uT: { value: 0 }, uMix: { value: 1 } },
-          vertexShader:
-            "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-          fragmentShader: `uniform float uT; uniform float uMix; varying vec2 vAt;\n${scenes[name]}\nvoid main() { gl_FragColor = vec4(max(vec3(0.0), scene(vec2(vAt.x * ${f(wide / 2)}, (vAt.y * 0.5 + 0.5) * ${f(high)}), uT)), uMix); }`,
-        }),
-      ),
-      one = { mesh, ready: false };
+    const uT = uniform(0),
+      uMix = uniform(1),
+      material = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        fog: false,
+      }),
+      mesh = new THREE.Mesh(sheet, material),
+      one: Slide = { mesh, ready: false, uT, uMix };
+    material.fragmentNode = Fn(() => {
+      const p = vec2(uv().x.sub(0.5).mul(wide), uv().y.mul(high)),
+        at = sceneOf[name](p, uT);
+      return vec4(at.max(vec3(0)), uMix);
+    })();
     mesh.frustumCulled = false;
     made.set(name, one);
     renderer.compileAsync(mesh, flat).then(
@@ -127,8 +153,8 @@ export const lights = (
       [b, fresh, come],
     ] as const)
       if (one.ready && much > 0) {
-        one.mesh.material.uniforms.uT.value = clock;
-        one.mesh.material.uniforms.uMix.value = much;
+        one.uT.value = clock;
+        one.uMix.value = much;
         renderer.render(one.mesh, flat);
       }
     renderer.autoClear = clears;
@@ -187,8 +213,8 @@ export const lights = (
         generateMipmaps: true,
         minFilter: THREE.LinearMipmapLinearFilter,
       });
-      stone = thrown(film.texture, false);
-      glass = thrown(film.texture, true);
+      stone = thrown(film.texture, false, lit);
+      glass = thrown(film.texture, true, lit);
     }
     if (was !== season) {
       was = season;
@@ -203,7 +229,7 @@ export const lights = (
     const things = new Set(table.marks.map(shown).filter((o): o is THREE.Object3D => o !== null));
     for (const thing of things) covers(thing).visible = true;
     for (const [thing, g] of over) if (!things.has(thing)) g.visible = false;
-    for (const one of [stone, glass]) one!.uniforms.uOn.value = Math.min(1, (t - since) / 2);
+    lit.value = Math.min(1, (t - since) / 2);
     if ("trees" in table.shows[season]) {
       if (!bulbs) {
         bulbs = strung();
