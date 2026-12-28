@@ -7,6 +7,7 @@ import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "../people
 import table from "../people/riders.json";
 import { chosen } from "../people/chosen";
 import { drive, packed, type Vehicle, type Yard } from "./wheels";
+import { stateOf } from "./wheel-parts";
 
 import { past } from "../core/past";
 import { HELD } from "../street/parking.ts";
@@ -64,7 +65,6 @@ export const riders = async (scene: THREE.Scene) => {
     across = new THREE.Vector3(1, 0, 0),
     up = new THREE.Vector3(0, 1, 0),
     bent = new THREE.Quaternion(),
-    tone = new THREE.Vector4(),
     seated = new THREE.Matrix4(),
     bowl = (yard: Yard) => yard.list.findIndex((v) => v.id === "helmet-bowl");
   const seatOf = (who: number, bike: Vehicle) => {
@@ -168,7 +168,7 @@ export const riders = async (scene: THREE.Scene) => {
     cars
       .setGeometryIdAt(slot, shapeAt[shape * 2 + (Math.hypot(r.x - me.x, r.y - me.y) + me.lift < NEAR ? 0 : 1)])
       .setMatrixAt(slot, cap);
-    cars.setColorAt(slot, tone.set(shell, 0, 0, 0) as unknown as THREE.Color);
+    cars.setColorAt(slot, stateOf(shell) as unknown as THREE.Color);
     cars.setVisibleAt(slot, true);
   };
   const show = (r: Cyclist, place: THREE.Matrix4, peek = 0, dt = 1): void => {
