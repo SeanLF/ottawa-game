@@ -1,4 +1,6 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
+import { uniform, vec3 } from "three/tsl";
+import { now } from "../../draw/blocks/now.ts";
 
 const REACHES = [1, 1.5, 2.2, 3.1, 4.4, 6.2, 9],
   FADES = 26,
@@ -6,20 +8,20 @@ const REACHES = [1, 1.5, 2.2, 3.1, 4.4, 6.2, 9],
   DAY = 0.035;
 export const glare = (scene: THREE.Scene) => {
   const ball = new THREE.IcosahedronGeometry(1, 3),
-    paint = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      depthFunc: THREE.GreaterDepth,
-      transparent: true,
-      blending: THREE.CustomBlending,
-      blendSrc: THREE.DstColorFactor,
-      blendDst: THREE.OneFactor,
-      uniforms: { much: { value: 0 } },
-      vertexShader:
-        "void main() { gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform float much; void main() { gl_FragColor = vec4(vec3(1.0, 0.8, 0.52) * much, 1.0); }",
-    }),
-    balls = new THREE.InstancedMesh(ball, paint, REACHES.length),
+    much = uniform(0),
+    paint = new THREE.MeshBasicNodeMaterial();
+  Object.assign(paint, {
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthFunc: THREE.GreaterDepth,
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.DstColorFactor,
+    blendDst: THREE.OneFactor,
+    fog: false,
+    colorNode: vec3(1.0, 0.8, 0.52).mul(much),
+  });
+  const balls = new THREE.InstancedMesh(ball, paint, REACHES.length),
     size = new THREE.Matrix4();
   REACHES.forEach((r, k) => {
     balls.setMatrixAt(k, size.makeScale(r, r, r));
@@ -35,9 +37,10 @@ export const glare = (scene: THREE.Scene) => {
       balls.position.copy(place);
       left = strong;
     },
-    step: (dt: number, night: number): void => {
+    step: (dt: number, _night: number): void => {
+      const night = now.night.value;
       balls.visible = left > 0.04;
-      paint.uniforms.much.value = left * (DAY + (NIGHT - DAY) * night);
+      much.value = left * (DAY + (NIGHT - DAY) * night);
       left *= Math.exp(-FADES * dt);
     },
     stow: (): void => {
