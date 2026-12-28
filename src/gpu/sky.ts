@@ -54,12 +54,13 @@ export interface Mood {
   exposure: number;
 }
 const between = (from: number, to: number, v: number): number => THREE.MathUtils.smoothstep(v, from, to);
-export const moodOf = ({ power, mirror: seen, night, exposure }: Light): Mood => ({
-  sun: night > 0.95 ? power * 0.12 : (power / FULL) * SUN,
+const low = (up: number): number => 1 - between(0.05, 0.6, up);
+export const moodOf = ({ power, mirror: seen, night, exposure, way }: Light): Mood => ({
+  sun: night > 0.95 ? power * 0.12 : (power / FULL) * SUN * (1 - 0.5 * low(way[1])),
   bright: (seen / CLEAR) ** 1.5,
   day: between(0.1, 0.3, seen),
   late: 1 - between(0.33, 0.42, seen),
-  exposure: EXPOSED * exposure * (1 + 2.2 * night),
+  exposure: EXPOSED * exposure * (1 + 2.2 * night) * (1 + 0.75 * low(way[1]) * (1 - night)),
 });
 const photo = (name: keyof typeof told.skies, d: Node<"vec3">) => {
   const row = told.skies[name],

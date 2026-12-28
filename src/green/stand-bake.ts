@@ -1,4 +1,3 @@
-import { writeFile } from "node:fs/promises";
 import { Accessor, Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { meshopt } from "@gltf-transform/functions";
@@ -60,13 +59,32 @@ const crown = ({ leaves, middle, keep, grown, evergreen }: Leafy): Soup => {
   }
   return out;
 };
+const REPEATS = 2;
+const grain = (wood: BufferGeometry): number[] => {
+  const { position: at, uv } = wood.attributes,
+    out: number[] = [];
+  let first = 0,
+    along = 0,
+    was: number[] | null = null;
+  for (let k = 0; k < at.count; k += 1) {
+    if (uv.getX(k) !== 1) continue;
+    const ring = Array.from({ length: k - first }, (_, q) => [0, 1, 2].map((c) => at.getComponent(first + q, c))),
+      middle = [0, 1, 2].map((c) => ring.reduce((sum, p) => sum + p[c], 0) / ring.length),
+      girth = Math.hypot(...ring[0].map((v, c) => v - middle[c])) * Math.PI * 2;
+    if (was) along += (Math.hypot(...middle.map((v, c) => v - was![c])) * REPEATS) / Math.max(girth, 0.3);
+    for (let q = first; q <= k; q += 1) out.push(uv.getX(q) * REPEATS, along);
+    was = middle;
+    first = k + 1;
+  }
+  return out;
+};
 const trunk = (wood: BufferGeometry, most: number): Soup => {
   const list = (name: string) => Array.from(wood.attributes[name].array),
     index = new Uint32Array(wood.index!.array),
     at = new Float32Array(wood.attributes.position.array);
   let [kept] = MeshoptSimplifier.simplify(index, at, 3, most * 3, 1, ["Prune"]);
   if (kept.length > most * 3.6) [kept] = MeshoptSimplifier.simplifySloppy(index, at, 3, null, most * 3, 1);
-  return { at: [...at], up: list("normal"), uv: list("uv"), ink: [], index: [...kept] };
+  return { at: [...at], up: list("normal"), uv: grain(wood), ink: [], index: [...kept] };
 };
 const packed = ({ at, up, uv, ink, index }: Soup): Soup => {
   const names = new Map<number, number>();
@@ -101,7 +119,6 @@ const put = (doc: Document, name: string, soup: Soup, { wide, high }: { wide: nu
   const mesh = doc.createMesh(name).addPrimitive(primitive);
   doc.getRoot().listScenes()[0].addChild(doc.createNode(name).setMesh(mesh));
 };
-const lows: Record<string, number> = {};
 for (const [form, { preset, evergreen, size }] of Object.entries(stand.forms)) {
   const doc = new Document();
   doc.createScene();
@@ -116,7 +133,6 @@ for (const [form, { preset, evergreen, size }] of Object.entries(stand.forms)) {
     const box = leaves.boundingBox!,
       span = { wide: (box.max.x - box.min.x + box.max.z - box.min.z) / 4, high: box.max.y },
       middle = box.getCenter(box.max.clone());
-    lows[form] = Math.max(0, box.min.y / box.max.y);
     for (const [level, { leaves: keep, wood: most }] of Object.entries(stand.levels)) {
       const crowned = crown({ leaves, middle, keep, grown: size, evergreen }),
         stem = packed(trunk(wood, most));
@@ -128,4 +144,3 @@ for (const [form, { preset, evergreen, size }] of Object.entries(stand.forms)) {
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
   await io.write(`public/trees/stand-${form}.glb`, doc);
 }
-await writeFile("src/green/stand-low.json", `${JSON.stringify(lows)}\n`);

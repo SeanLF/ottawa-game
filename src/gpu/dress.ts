@@ -257,20 +257,20 @@ const makers = (world: World) => {
         m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
       holes.set(m, seen.a);
-      m.thicknessColorNode = own.mul(vec3(1.9, 1.9, 0.7)) as never;
+      m.thicknessColorNode = own.mul(vec3(1.3, 1.35, 0.7)) as never;
       Object.assign(m, {
         thicknessDistortionNode: float(0.25),
         thicknessAmbientNode: float(0.12),
         thicknessAttenuationNode: float(0.5),
         thicknessPowerNode: float(3),
-        thicknessScaleNode: float(1.4),
+        thicknessScaleNode: float(0.6),
       });
       m.positionNode = shapes.tree(true);
       return m;
     },
     bark: () => {
       const m = new Stuff({ roughness: 0.95 });
-      m.colorNode = (ofObject.map(uv().mul(vec2(2, 1))) as unknown as V4).rgb.mul(0.7);
+      m.colorNode = (ofObject.map(uv()) as unknown as V4).rgb.mul(0.7);
       m.positionNode = shapes.tree(false);
       return m;
     },
