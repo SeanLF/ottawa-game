@@ -32,9 +32,9 @@ const INTRO = [
 const far = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y);
 const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
-const opened = async (hall: { wants: () => boolean }, signal?: AbortSignal): Promise<void> => {
+const opened = async (hall: { wants?: () => boolean }, signal?: AbortSignal): Promise<void> => {
   const last = performance.now() + PATIENCE;
-  while (!hall.wants() && !signal?.aborted) {
+  while (hall.wants?.() === false && !signal?.aborted) {
     if (performance.now() > last) throw new Error("Rideau Centre did not open");
     await new Promise((done) => setTimeout(done, 100));
   }

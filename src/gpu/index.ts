@@ -127,10 +127,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     };
   let share = 1;
   const drawing = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
-    const kept = streets.get(scene, () => once(real, scene, camera, TONE));
-    kept.eye.copy(camera, false);
-    kept.drawAt(share);
-    return kept.line;
+    const { eye, drawAt, line } = streets.get(scene, () => once(real, scene, camera, TONE));
+    eye.copy(camera, false);
+    drawAt(share);
+    return { lens: { eye, share, exposure: real.toneMappingExposure }, draw: () => line.render() };
   };
   const next: { size: readonly [number, number] | null; ratio: number | null } = { size: null, ratio: null },
     fit = (): void => {
@@ -166,9 +166,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       real,
       () => {
         if (views.length === 1 && views[0].kind === "city") {
-          const draw = () => drawing(scene, camera).render();
+          const { lens, draw } = drawing(scene, camera);
           street = views[0];
-          if (views[0].doorways?.length) portals.draw(views[0], real.toneMappingExposure, draw);
+          if (views[0].doorways?.length) portals.draw(views[0], lens, draw);
           else draw();
           return;
         }
@@ -176,9 +176,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
           room = layers.length === 2 ? layers[1] : layers[0];
         if (layers.length === 2) street = layers[0];
         const { scene: outside } = (street ??= { kind: "city", scene: new THREE.Scene(), camera });
-        const draw = (): void => {
-          portals.cover(outside, room, real.toneMappingExposure, () => drawing(outside, camera).render());
-        };
+        const { lens, draw: show } = drawing(outside, camera),
+          draw = (): void => {
+            portals.cover(outside, room, lens, show);
+          };
         if (layers.length === 2) draw();
         else alone(outside, draw);
       },

@@ -406,4 +406,5 @@ export const inside = async (
   };
 };
 type Mall = Awaited<ReturnType<typeof inside>>;
-export type Inside = Omit<Mall, "afterHours" | "hall"> & Partial<Pick<Mall, "afterHours" | "hall">> & { shop?: string };
+type Extra = "afterHours" | "hall" | "wants";
+export type Inside = Omit<Mall, Extra> & Partial<Pick<Mall, Extra>> & { shop?: string };

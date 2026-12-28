@@ -134,19 +134,29 @@ export const pipe = (
 type Room = RoomView<THREE.Scene, THREE.PerspectiveCamera>;
 export class RoomPass extends THREE.PassNode {
   private clearColor = new THREE.Color();
+  private readonly eye: THREE.PerspectiveCamera;
+  private city: THREE.PerspectiveCamera | null = null;
 
   constructor(view: Room) {
-    super(THREE.PassNode.COLOR, view.scene, view.camera, { samples: 0 });
+    const eye = view.camera.clone();
+    super(THREE.PassNode.COLOR, view.scene, eye, { samples: 0 });
+    this.eye = eye;
+    this.setMRT(mrt({ output, velocity }));
     rooms.add(view.scene);
   }
 
-  use(view: Room): void {
-    this.camera = view.camera;
+  use(view: Room, city: THREE.PerspectiveCamera, share: number): void {
+    this.eye.copy(view.camera, false);
+    this.city = city;
+    this.setResolutionScale(share);
   }
 
   override updateBefore(frame: THREE.NodeFrame): boolean | undefined {
     const renderer = frame.renderer;
     if (!renderer) return;
+    const view = this.city?.view;
+    if (view?.enabled)
+      this.eye.setViewOffset(view.fullWidth, view.fullHeight, view.offsetX, view.offsetY, view.width, view.height);
     renderer.getClearColor(this.clearColor);
     const alpha = renderer.getClearAlpha();
     renderer.setClearColor(0, 0);
@@ -161,6 +171,11 @@ export class RoomPass extends THREE.PassNode {
 const NEAR = 1,
   DEEP = 2,
   FLAT = 0.01;
+interface Lens {
+  eye: THREE.PerspectiveCamera;
+  share: number;
+  exposure: number;
+}
 export const doorways = (roomPass: (room: Room) => RoomPass) => {
   const group = new THREE.Group(),
     exposure = uniform(1),
@@ -171,6 +186,7 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
         over = overlay(layer, exposure),
         texture = layer.getTextureNode() as unknown as THREE.Node<"vec4">;
       material.colorNode = texture.context({ getUV: () => screenUV }).rgb.div(exposure.max(0.0001));
+      material.mrtNode = mrt({ velocity: vec4(layer.getTextureNode("velocity").sample(screenUV).xyz, 1) });
       return {
         layer,
         geometry,
@@ -185,12 +201,11 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
       };
     },
     scenes = owned<THREE.Scene, ReturnType<typeof make>>();
-  const draw = (view: CityView<THREE.Scene, THREE.PerspectiveCamera>, cityExposure: number, show: () => void): void => {
-    exposure.value = cityExposure;
+  const draw = (view: CityView<THREE.Scene, THREE.PerspectiveCamera>, lens: Lens, show: () => void): void => {
+    exposure.value = lens.exposure;
     for (const { room, openings } of view.doorways ?? []) {
       const kept = scenes.get(room.scene, () => make(room));
-      kept.layer.use(room);
-      kept.over.forget();
+      kept.layer.use(room, lens.eye, lens.share);
       for (const [i, opening] of openings.entries()) {
         const { at, out, low, high, half } = opening;
         const mesh = kept.meshes[i] ?? new THREE.Mesh(kept.geometry, kept.material);
@@ -205,11 +220,11 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
     }
     guest(view.scene, group, show);
   };
-  const cover = (scene: THREE.Scene, room: Room, cityExposure: number, show: () => void): void => {
-    exposure.value = cityExposure;
+  const cover = (scene: THREE.Scene, room: Room, lens: Lens, show: () => void): void => {
+    exposure.value = lens.exposure;
     const { layer, over } = scenes.get(room.scene, () => make(room));
-    layer.use(room);
-    over.follow(room.camera);
+    layer.use(room, lens.eye, lens.share);
+    over.follow(room.camera, lens.eye);
     group.add(over.mesh);
     guest(scene, group, show);
   };

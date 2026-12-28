@@ -1,43 +1,42 @@
 import * as THREE from "three/webgpu";
-import { mrt, positionGeometry, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
+import {
+  mrt,
+  perspectiveDepthToViewZ,
+  positionGeometry,
+  uniform,
+  uv,
+  vec2,
+  vec4,
+  viewZToPerspectiveDepth,
+} from "three/tsl";
 import type { RoomPass } from "./pipe.ts";
 
 type V4 = THREE.Node<"vec4">;
-const AWAY = 4,
-  LAST = 1e6;
+const LAST = 1e6;
 export const overlay = (room: RoomPass, exposure: THREE.Node<"float">) => {
   const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: true }),
-    depth = uniform(0.5),
-    before = uniform(new THREE.Matrix4()),
-    [now, was, back] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()],
-    point = new THREE.Vector3(),
-    at = uv(),
-    seen = room.getTextureNode().sample(vec2(at.x, at.y.oneMinus())) as unknown as V4,
-    here = at.mul(2).sub(1),
-    then = before.mul(vec4(here, depth, 1)) as unknown as V4;
+    inner = uniform(new THREE.Vector2(0.1, 1000)),
+    outer = uniform(new THREE.Vector2(0.1, 1000)),
+    at = vec2(uv().x, uv().y.oneMinus()),
+    of = (name: string) => room.getTextureNode(name).sample(at) as unknown as V4,
+    seen = of("output"),
+    far = perspectiveDepthToViewZ(of("depth").r, inner.x, inner.y);
   material.name = "room over the street";
-  material.vertexNode = vec4(positionGeometry.xy, depth, 1);
+  material.vertexNode = vec4(positionGeometry.xy, 0.5, 1);
   material.colorNode = seen.rgb.div(seen.a.max(0.0001)).div(exposure.max(0.0001));
   material.opacityNode = seen.a;
   material.maskNode = seen.a.greaterThan(0.02) as never;
-  material.mrtNode = mrt({ velocity: vec4(vec3(here.sub(then.xy.div(then.w)), 0), 1) });
+  material.depthNode = viewZToPerspectiveDepth(far, outer.x, outer.y).clamp(0, 1) as never;
+  material.mrtNode = mrt({ velocity: vec4(of("velocity").xyz, 1) });
   material.fog = false;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
   mesh.frustumCulled = false;
   mesh.renderOrder = LAST;
-  let known = false;
   return {
     mesh,
-    follow: (camera: THREE.PerspectiveCamera): void => {
-      camera.updateMatrixWorld();
-      now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-      depth.value = Math.max(0.001, Math.min(0.999, point.set(0, 0, -AWAY).applyMatrix4(camera.projectionMatrix).z));
-      before.value.multiplyMatrices(known ? was : now, back.copy(now).invert());
-      was.copy(now);
-      known = true;
-    },
-    forget: (): void => {
-      known = false;
+    follow: (own: THREE.PerspectiveCamera, city: THREE.PerspectiveCamera): void => {
+      inner.value.set(own.near, own.far);
+      outer.value.set(city.near, city.far);
     },
     dispose: (): void => {
       material.dispose();
