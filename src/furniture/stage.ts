@@ -34,7 +34,8 @@ const START = 32,
     [FLARE]: flare,
   } as const,
   isLight = (shape: string): shape is keyof typeof LIGHT => shape in LIGHT;
-const skinOf = (shape: string): THREE.Material => (isFlagShape(shape) ? flagMaterial() : (SKINNED[shape] ?? material));
+const skinOf = (shape: string): THREE.Material | THREE.Material[] =>
+  isFlagShape(shape) ? flagMaterial() : (SKINNED[shape] ?? material);
 export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
   const beds = new Map<string, Bed>(),
     flat: Record<string, THREE.BufferGeometry> = {

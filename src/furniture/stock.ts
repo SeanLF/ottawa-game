@@ -90,7 +90,7 @@ const flagParts = (): Kind["looks"][number]["parts"] =>
       matrix[12],
       matrix[14],
       matrix[13],
-      leaf.startsWith("flag:") && leaf !== "flag:pole" ? -Math.PI / 2 : 0,
+      0,
     ],
   );
 const composeFlags = (data: Stock): Stock => {
