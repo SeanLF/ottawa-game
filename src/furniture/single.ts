@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Kind } from "../design/item-kind.ts";
-import { FLARE, grouped, POOL } from "./parts.ts";
+import { grouped } from "./parts.ts";
 import { standing } from "./pieces.ts";
 
 export const single = (
@@ -17,10 +17,7 @@ export const single = (
     own = standing(kinds, [[index, 0, 0, 0, 0, null, 1, ...words]]),
     parts = extra >= 0 ? [...own.parts, ...standing(kinds, [[extra, 0, 0, 0, 0, null, 1]]).parts] : own.parts,
     group = new THREE.Group();
-  for (const g of grouped(
-    parts.filter((p) => p.shape !== POOL && p.shape !== FLARE),
-    () => 0,
-  ))
+  for (const g of grouped(parts, () => 0))
     for (let k = 0; k < g.count; k += 1) {
       const mesh = loose(g.shape, g.tones.slice(k * 4, k * 4 + 4), g.words?.[k]);
       if (!mesh) continue;

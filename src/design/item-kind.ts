@@ -10,6 +10,13 @@ const number = z.number(),
 export const shapeName = text;
 export const month = z.int().min(1).max(12);
 export const colour = z.string().regex(/^#[\da-f]{6}$/i);
+export const light = z.strictObject({
+  colour,
+  strength: number.nonnegative(),
+  reach: positive,
+  at: z.tuple([number, number, number]),
+});
+export type Light = z.infer<typeof light>;
 export const piece = z.tuple([
   shapeName,
   number.optional(),
@@ -29,6 +36,7 @@ export const itemKind = z.strictObject({
   near: number.nonnegative(),
   months: z.tuple([month, month]).optional(),
   glow: z.tuple([number, positive, number.nonnegative(), colour]).optional(),
+  light: light.optional(),
   words: z.array(text).min(1).optional(),
   rest: fraction.optional(),
   low: z.boolean().optional(),
@@ -53,6 +61,9 @@ export const kindsTable = z.strictObject({
 });
 type KindsTable = z.infer<typeof kindsTable>;
 
+export const kindLight = (kind: Pick<Kind, "light" | "glow">): Light | null =>
+  kind.light ??
+  (kind.glow ? { colour: kind.glow[3], strength: kind.glow[2], reach: kind.glow[1], at: [kind.glow[0], 0, 0] } : null);
 export const kindReaches = ({ near, see }: Pick<Kind, "near" | "see">): boolean => near <= see;
 export const itemKinds = z.array(itemKind.refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
 const tableKinds = z.array(itemKind.loose().refine(kindReaches, { path: ["near"], message: "near exceeds see" }));

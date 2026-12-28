@@ -8,7 +8,7 @@ import { sawn } from "./timber.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
-const CODES = { wood: 1, dyed: 2, cloth: 3, leaf: 4, glass: 5, glow: 6, raw: 12, snow: 13 };
+const CODES = { wood: 1, dyed: 2, cloth: 3, leaf: 4, glass: 5, glow: 6, flood: 10, raw: 12, snow: 13 };
 export const thingSkin = (world: World): Stuff => {
   const dye = attribute<"vec4">("dye", "vec4"),
     tone = attribute<"vec4">("tone", "vec4"),
@@ -58,9 +58,8 @@ export const thingSkin = (world: World): Stuff => {
         ),
       ),
     ) as unknown as F;
-  m.emissiveNode = is(CODES.glow).select(
-    plain.mul(vec3(2.6, 1.75, 0.95)).mul(world.night.mul(2.2)),
-    vec3(0),
-  ) as unknown as V3;
+  m.emissiveNode = is(CODES.glow)
+    .select(plain.mul(vec3(2.6, 1.75, 0.95)).mul(world.night.mul(2.2)), vec3(0))
+    .add(is(CODES.flood).select(plain.mul(vec3(1.8, 1.85, 2)).mul(world.night.mul(3)), vec3(0))) as unknown as V3;
   return m;
 };

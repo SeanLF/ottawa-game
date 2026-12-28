@@ -10,6 +10,8 @@ import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
+import { kindLight } from "../design/item-kind.ts";
+import { type Lit, lamps } from "../furniture/lamps";
 import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, type Place } from "./items-layout";
 import { forPeople } from "./items-names";
@@ -57,6 +59,7 @@ const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] 
         source: "furniture",
         radius,
         height,
+        ...(kindLight(kind) && { light: kindLight(kind) ?? undefined }),
       };
     });
 };
@@ -151,6 +154,30 @@ const panel = (
   return draw;
 };
 
+const galleryLamps = (scene: THREE.Scene, places: readonly Place[]) => {
+  const burning = lamps(scene);
+  return () => {
+    const all = places.flatMap((place): Lit[] => {
+      const l = place.light;
+      if (!l) return [];
+      const at = new Float32Array(16),
+        colour = new THREE.Color(l.colour);
+      new THREE.Matrix4().makeTranslation(place.x, field.height, -place.y).toArray(at);
+      return [
+        {
+          places: at,
+          tones: Float32Array.of(colour.r, colour.g, colour.b, l.strength),
+          k: 0,
+          far: Math.hypot(place.x - me.x, place.y - me.y),
+          high: l.at[2],
+        },
+      ];
+    });
+    burning.place(all);
+    burning.glow(uni.uNight.value, me.x, me.y);
+  };
+};
+
 export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<typeof far>, game: () => Game) => {
   const before = { ...me };
   addEventListener("pagehide", () => Object.assign(me, before), { capture: true, once: true });
@@ -198,6 +225,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         let draw = (_selected?: Place) => {},
           scan = () => {},
           picked = "";
+        const glowLights = galleryLamps(scene, places);
         const show = gallery({ scene, rows, byName, notes, plaques, update: () => draw() });
         scan = show.scan;
         const visit = (place: Place) => {
@@ -213,6 +241,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         setInterval(() => {
           show.eye(me.x, me.y);
           scan();
+          glowLights();
           const near = places.reduce<Place | undefined>((best, place) => {
             const far = Math.hypot(place.x - me.x, place.y - me.y);
             return far <= place.radius + spacing.viewGap + 2 &&

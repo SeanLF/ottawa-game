@@ -20,7 +20,7 @@ NAME = "furniture-9.json"
 WAS = "furniture-7.json"
 LINES = "fences-1.json"
 KIT = HERE / "out/models/kit"
-SEEN = ("name", "city", "see", "near", "looks", "tints", "wear", "size", "solid", "months", "rest", "glow")
+SEEN = ("name", "city", "see", "near", "looks", "tints", "wear", "size", "solid", "months", "rest", "glow", "light")
 
 
 def kept(name, make):
