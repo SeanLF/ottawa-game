@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, onChip, patch } from "../core/core";
+import { CELL, HALF, me, onChip } from "../core/core";
+import { tubeLook } from "./tsl.ts";
 import { toneOf } from "../buildings/signs";
 import lines from "./busy.json";
 import { type Cut, screenSign, tallSign } from "./large";
@@ -16,7 +17,7 @@ import symbols from "./symbols.json";
 import rows from "./towers.json";
 import { facing } from "./rules";
 import { lampsUnder, type Span, spansOf, strung } from "./overhead";
-import { AIR, glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./shader";
+import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./shader";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };
@@ -101,35 +102,8 @@ export const neon = (
       pieces,
       ({ anchors: [ax, ay, bx, by] }) => Math.min(neonStrength(ax, ay, "w"), neonStrength(bx, by, "w")) > GROWN,
     );
-  const [material, twin] = [0, 1].map(() =>
-    patch(
-      new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }),
-      "neon-tube",
-      "attribute vec4 cell; attribute vec4 lit; varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir;",
-      "vAir = position; vCell = cell; vLit = lit; vHere = 1.0 - dreamAt(vec2(position.x, -position.z)); if (lit.y > 2.5) transformed.xz += 0.7 * cell.w * sin(uT * 1.1 + cell.z);",
-      `varying vec4 vCell; varying vec4 vLit; varying float vHere; varying vec3 vAir; uniform sampler2D says;\n${AIR}`,
-      {
-        color_fragment: `
-vec3 hueT = hueOf(vLit.x); float kindT = vLit.y, ownT = vLit.z, blinkT = 1.0 - 0.8 * step(0.94, fract(ownT * 7.0 + floor(uT * 9.0) * 0.618)) * step(0.82, fract(ownT * 31.0)); vec2 uvT = vCell.xy, stepT = fwidth(uvT); float crispT = clamp(length(stepT * vec2(${LONG * ACROSS}.0, ${TALL}.0)) * 0.5, 0.10, 0.5), wideT = max(stepT.x, stepT.y);
-if (kindT < 0.5) diffuseColor.rgb = mix(hueT, vec3(1.0), 0.15) * 1.7;
-else if (kindT > 2.5) { float ribT = 0.82 + 0.18 * smoothstep(0.5, 0.25, abs(fract(vCell.x * 2.0) - 0.5)), midT = 1.0 - abs(vCell.y - 0.5) * 1.5; diffuseColor.rgb = vLit.w > 0.5 ? hueT * 0.05 : mix(hueT, vec3(1.0, 0.82, 0.55), 0.30 + 0.35 * midT * midT) * (0.45 + 1.15 * midT) * ribT * (0.88 + 0.12 * sin(uT * 1.7 + ownT * 40.0)); }
-else if (kindT > 1.5) { float inkT = smoothstep(0.5 - crispT, 0.5 + crispT, texture2D(says, uvT).r), haloT = textureLod(says, uvT, 3.0).r, rimT = vCell.w; diffuseColor.rgb = (mix(mix(hueT, vec3(1.0), 0.45 * inkT) * 2.0 * inkT + hueT * (0.45 * haloT + 0.03), mix(mix(hueT, vec3(1.0), 0.12) * 0.75, vec3(0.006, 0.010, 0.012), inkT), step(0.5, vLit.w)) + hueT * 1.5 * rimT) * blinkT; }
-else if (vLit.w > 0.5) {
-  vec2 p = vCell.xy, q = vCell.zw; float markT = floor(vLit.w - 0.5), beatT = uT * 0.09 + ownT * 7.0, nowT = floor(beatT), manyT = mod(nowT, 2.0), sizeT = mix(1.22, 2.8, manyT), pxT = max(wideT, 1e-4); vec3 otherT = hueOf(vLit.x + 3.0);
-  p.x += (snowH(vec2(floor(q.y * 22.0), nowT)) - 0.5) * 0.7 * step(fract(beatT), 0.035);
-  vec2 s = p * sizeT * (1.0 + 0.05 * sin(uT * 0.9 + ownT * 9.0)) + vec2(0.5, 0.42); if (manyT > 0.5) { s.y += uT * 0.12; s.x += 0.5 * mod(floor(s.y), 2.0); s = fract(s); }
-  vec2 cutT = vec2((markT + clamp(s.x, 0.0, 1.0)) * ${MARK}.0 / ${LONG * ACROSS}.0, (${ROWS * HIGH}.0 + (1.0 - clamp(s.y, 0.0, 1.0)) * ${MARK}.0) / ${TALL}.0); float lodT = clamp(log2(pxT * sizeT * ${MARK}.0), 0.0, 4.0), softT = clamp(pxT * sizeT * ${MARK / 2}.0, 0.08, 0.5), inkT = smoothstep(0.5 - softT, 0.5 + softT, textureLod(says, cutT, lodT).r), haloT = textureLod(says, cutT, 4.0).r;
-  float ringT = abs(length(p) - 1.1 * fract(uT * 0.10 + ownT * 3.0)), sweepT = 0.5 + 0.5 * sin(p.x * 3.0 + p.y * 5.0 + uT * 0.4 + ownT * 20.0);
-  diffuseColor.rgb = (mix(hueT * 0.07, otherT * 0.20, sweepT * q.y) + otherT * 0.35 * smoothstep(0.03 + pxT * 2.0, 0.0, ringT) * (1.0 - manyT) + hueT * 0.30 * haloT + mix(hueT, vec3(1.0), 0.35) * 1.5 * inkT) * (0.80 + 0.20 * sin(q.y * 90.0) * (1.0 - smoothstep(0.01, 0.03, fwidth(q.y)))) * blinkT;
-}
-else { float lineT = 0.75 + 0.25 * sin(vCell.w * 90.0), slideT = fract(ownT * 5.0 + uT * 0.05); vec3 otherT = hueOf(vLit.x + 2.0); vec2 q = vec2(vCell.z, vCell.w);
-  float waveT = 0.5 + 0.5 * sin(q.x * 9.0 + sin(q.y * 6.0 + uT * 0.6 + ownT * 40.0) * 2.0 + uT * 0.5), sunT = smoothstep(0.30, 0.28, distance(q, vec2(0.5 + 0.2 * sin(ownT * 60.0), 0.62)) + 0.03 * step(0.5, fract(q.y * 14.0)) * step(q.y, 0.62));
-  vec3 backT = mix(hueT * 0.22, otherT * 0.30, waveT * q.y) + otherT * sunT * 0.55; diffuseColor.rgb = (backT * 1.25 + vec3(0.10) * step(0.985, fract(q.y - slideT))) * lineT; }
-float shine = neonHere(vec2(vAir.x, -vAir.z)).x; if (vHere < 0.98 || shine <= 0.004) discard; diffuseColor.rgb = neonAir(diffuseColor.rgb, vAir) * shine;`,
-      },
-      { says: { value: t } },
-    ),
-  );
+  const material = tubeLook({ t, markX: MARK / (LONG * ACROSS), markY: MARK / TALL, baseY: (ROWS * HIGH) / TALL }),
+    twin = material;
   const shapeOf = (n: number): number => (cuts[n][2] * LONG * ACROSS) / (cuts[n][3] * TALL),
     markAt = (k: number): Cut => [
       (k * MARK) / (LONG * ACROSS),
