@@ -199,16 +199,15 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
   };
   const draw: Record<string, () => void> = {
     bench: () => {
-      for (const s of [-1, 1]) {
-        const a: Point = s > 0 ? [0.08, 0.6] : [-0.6, -0.08];
-        put("wood", a, [-half, half], [0.39, 0.45]);
-        put("wood", s > 0 ? [0.5, 0.56] : [-0.56, -0.5], [-half + 0.1, half - 0.1], [0.1, 0.39], GREY(0.75));
-        put("wood", s > 0 ? [0.05, 0.1] : [-0.1, -0.05], [-half, half], [0.45, 1.12]);
-      }
-      put("wood", [-0.13, 0.13], [-half, half], [1.12, 1.18], GREY(0.8));
-      for (const q of [-half, 0, half]) {
-        put("wood", [-0.62, 0.62], [q - 0.05, q + 0.05], [0, 0.68], GREY(0.8));
-        put("wood", [-0.12, 0.12], [q - 0.05, q + 0.05], [0.68, 1.12], GREY(0.8));
+      for (const side of [-1, 1]) {
+        const seed = Math.round(t.at[0] * 97 + t.at[1] * 89 + side * 11);
+        putSeat(kit.paint, "bench-back", seed, {
+          at: from(t, 0, side * (t.deep / 4)),
+          turn: t.turn + (side > 0 ? 0 : Math.PI),
+          z,
+          wide: t.wide,
+          deep: t.deep / 2,
+        });
       }
     },
     settle: () => {
