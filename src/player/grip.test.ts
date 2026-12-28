@@ -46,3 +46,11 @@ test("on a wet road the tyres float only when he drives fast", () => {
   assert.equal(gripOn({ ...wet, speed: 14 }), gripOn(wet));
   assert.ok(gripOn({ ...wet, speed: 33 }) < gripOn({ ...DRY, snow: 1 }));
 });
+test("wet, snow and glaze outside their range grip as at the edge", () => {
+  assert.equal(gripOn({ ...DRY, wet: 2 }), gripOn({ ...DRY, wet: 1 }));
+  assert.equal(gripOn({ ...DRY, wet: -1 }), gripOn(DRY));
+  assert.equal(gripOn({ ...DRY, snow: 2 }), gripOn({ ...DRY, snow: 1 }));
+  assert.equal(gripOn({ ...DRY, snow: -1 }), gripOn(DRY));
+  assert.equal(gripOn({ ...DRY, glaze: 2 }), gripOn({ ...DRY, glaze: 1 }));
+  assert.equal(gripOn({ ...DRY, glaze: -1 }), gripOn(DRY));
+});
