@@ -29,11 +29,10 @@ const site = (more: Partial<Site> = {}, top = 9): Site => ({
 });
 const lot = (more: Partial<Lot> = {}): Lot => ({ own: 1, kind: 1, top: 9, area: 90, at: [0, 0], ...more });
 
-test("a shed, a church, a tower and a house far from every photograph keep their plain walls", () => {
-  const taught: Spot[] = [[50, 50]];
-  assert.ok(learns(lot(), taught));
-  for (const more of [{ area: 20 }, { kind: 5 }, { top: 60 }, { top: 3 }, { at: [900, 0] as Spot }])
-    assert.ok(!learns(lot(more), taught), JSON.stringify(more));
+test("a shed, a church and a tower keep their plain walls, a house gets its front wherever it stands", () => {
+  assert.ok(learns(lot()) && learns(lot({ at: [-92, -2929] })));
+  for (const more of [{ area: 20 }, { kind: 5 }, { top: 60 }, { top: 3 }])
+    assert.ok(!learns(lot(more)), JSON.stringify(more));
 });
 test("the height and the ground of a house come from its walls", () => {
   const wall = (a: Spot, b: Spot) => [...a, ...b, 0, 9, 70, 0],
@@ -57,6 +56,12 @@ test("a house looks up to the houses of its own street and height first", () => 
     [first] = elders(teachers, "home", 3, line);
   assert.equal(first.class, "home");
   assert.ok(Math.abs(first.storeys - 3) < 2);
+});
+test("a quarter far from every photograph has more than one kind of house, and one street keeps to a few", () => {
+  const first = (x: number, y: number) => elders(teachers, "home", 2, [x, y, x + 8, y])[0].row.own,
+    quarter = new Set(Array.from({ length: 40 }, (_, k) => first(3000 + (k % 8) * 100, -2900 + (k >> 3) * 100)));
+  assert.ok(quarter.size > 3, `${quarter.size}`);
+  assert.equal(first(3010, -2900), first(3020, -2900));
 });
 test("a house shows its front to the nearest street, a corner shop to both", () => {
   const sides = sidesOf(corners(0, 0, 10, 10)),

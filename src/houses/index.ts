@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, me, name, stands } from "../core/core";
 import { spare, tablet } from "../detail/settings";
-import { stood } from "../old/stock";
 import { type Field, heightIn } from "../design/field.ts";
 import { oneCopy } from "../draw/onecopy";
 import { drives, type Kerb, kerbs } from "../road/roads";
@@ -10,7 +9,7 @@ import { stationOf } from "../stations/stations.ts";
 import type { Board } from "../buildings/signboard";
 import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
-import { learns, type Lot, placeOf, type Site, whose } from "./lot";
+import { learns, type Lot, type Site, whose } from "./lot";
 import { away, type Box, covered, outlines, type Side } from "./outline";
 import type { Packed } from "./pack";
 import { told } from "./known.ts";
@@ -19,8 +18,7 @@ import { skins } from "./skin";
 import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE),
-  byOwn = new Map(list.map((r) => [r.own, r])),
-  taught = list.map(placeOf);
+  byOwn = new Map(list.map((r) => [r.own, r]));
 interface Stood {
   block: Block;
   turn: number;
@@ -295,7 +293,7 @@ export const houses = (
     here,
     state,
     has: (own: number) => byOwn.has(own) || stationOf(own) !== null,
-    draws: (lot: Lot) => lot.row !== undefined || byOwn.has(lot.own) || learns(lot, taught, stood(lot.own)),
+    draws: (lot: Lot) => lot.row !== undefined || byOwn.has(lot.own) || learns(lot),
     up,
     list,
   };

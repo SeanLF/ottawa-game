@@ -136,8 +136,7 @@ const KINDS = new Set([0, 1, 6]),
   HIGH = 27,
   TALL = 45,
   SMALL = 38,
-  WIDE = 2600,
-  REACH = 350;
+  WIDE = 2600;
 export const placeOf = ({
   pictures: [
     {
@@ -145,10 +144,5 @@ export const placeOf = ({
     },
   ],
 }: Row): Spot => [(ax + bx) / 2, (ay + by) / 2];
-export const learns = ({ kind, top, area, at: [x, y] }: Lot, taught: readonly Spot[], old = false): boolean =>
-  KINDS.has(kind) &&
-  top > LOW &&
-  top < (kind === 6 ? TALL : HIGH) &&
-  area > SMALL &&
-  area < WIDE &&
-  (old || taught.some(([a, b]) => Math.hypot(a - x, b - y) < REACH));
+export const learns = ({ kind, top, area }: Lot): boolean =>
+  KINDS.has(kind) && top > LOW && top < (kind === 6 ? TALL : HIGH) && area > SMALL && area < WIDE;

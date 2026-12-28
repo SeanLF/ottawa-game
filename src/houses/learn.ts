@@ -48,7 +48,9 @@ export const teachersOf = (rows: readonly Row[]): Teacher[] =>
   });
 
 const OLD: ReadonlySet<string> = new Set(["brick", "stone", "boards"]),
-  HIGHEST = 5;
+  HIGHEST = 5,
+  KNOWN = 350,
+  QUARTER = 100;
 export const elderly = ({ row, face, class: kind, storeys }: Teacher): boolean =>
   OLD.has(face.wall.made) &&
   kind !== "flats" &&
@@ -76,10 +78,12 @@ export const elders = (
 ): Teacher[] => {
   const x = (line[0] + line[2]) / 2,
     y = (line[1] + line[3]) / 2,
+    quarter = roll(Math.floor(x / QUARTER), Math.floor(y / QUARTER)),
+    nearness = (far: number, own: number): number => (far < KNOWN ? far : KNOWN * (1 + roll(own % 997, quarter * 97))),
     score = (t: Teacher) => {
       const [a, b] = placeOf(t.row);
       return (
-        Math.hypot(a - x, b - y) * (sameStreet(line, t.row.pictures[0].line) ? 0.35 : 1) +
+        nearness(Math.hypot(a - x, b - y), t.row.own) * (sameStreet(line, t.row.pictures[0].line) ? 0.35 : 1) +
         45 * Math.abs(t.storeys - storeys) +
         (t.class === want ? 0 : 900)
       );

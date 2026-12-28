@@ -87,7 +87,7 @@ const blockAt = (i: number, j: number): Today[] | null => {
     if (!W[k + 4]) byHouse.set(W[k + 7], [...(byHouse.get(W[k + 7]) ?? []), W.subarray(k, k + 4)]);
   for (const lot of lots) {
     high.set(lot.own, Math.max(high.get(lot.own) ?? 0, lot.top));
-    if (learns(lot, [], true)) drawn.add(lot.own);
+    if (learns(lot)) drawn.add(lot.own);
   }
   const all =
     d &&
