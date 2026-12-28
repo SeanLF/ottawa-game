@@ -313,7 +313,8 @@ const bus = async (
   seed = 0.37,
 ) => {
   world.set({ month, now: false });
-  const scene = stage(),
+  await lightNodes();
+  const scene = stage(true),
     kind = kinds[name],
     sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
     place = new THREE.Matrix4(),

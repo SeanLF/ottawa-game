@@ -1,3 +1,28 @@
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  batchColor,
+  faceDirection,
+  float,
+  normalGeometry,
+  positionGeometry,
+  step,
+  texture,
+  uniformArray,
+  uv,
+  varyingProperty,
+  vec2,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { now } from "../draw/blocks/now.ts";
+import { bonesIn } from "../draw/blocks/pose.ts";
+import { Surface } from "../draw/blocks/surface.ts";
+import { fitted, flat } from "./cloth.ts";
+import { clothAt } from "./cloth-pattern.ts";
+import { wears } from "./garments.ts";
+import { seatedPose } from "./person-pose.ts";
+import { dull } from "./person-surface.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -7,9 +32,7 @@ import { sheet } from "./closet";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import { backOf, CUT, MORE, MOST as FULL, type Near, nigh, picked } from "./aboard";
-import { BONE } from "./bones.glsl";
-import { DULL } from "./cabin.glsl";
-import { ABOARD, chillOf, CLOTH, coated, FITTED, HIDDEN, rowOf, type Wear, wearOf } from "./clothes";
+import { ABOARD, chillOf, coated, rowOf, type Wear, wearOf } from "./clothes";
 import { phones } from "./handy";
 import { chosen, headed, type Place } from "./sitting";
 import { PIECE } from "./tailor";
@@ -33,60 +56,69 @@ export interface Passengers {
 const MOST = 420,
   JACKET = 0x1d2738,
   PHONE = 64;
-const inside = (
-  { bones, grid, people, skulls, cuts }: Baked,
-  map: THREE.Texture,
-  poses: THREE.Texture,
-): THREE.Material => {
-  const m = new THREE.MeshBasicMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide }),
-    all = people.length;
-  m.customProgramCacheKey = () => "passengers";
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, {
-      uT: uni.uT,
-      uNight: uni.uNight,
-      uBones: { value: poses },
-      uSkulls: { value: skulls.map((p) => new THREE.Vector3(...p)) },
-      uCuts: { value: cuts },
-    });
-    s.vertexShader = s.vertexShader
-      .replace(
-        "#include <common>",
-        `#include <common>
-attribute vec4 joints; attribute vec4 shares; attribute float tile; uniform sampler2D uBones; uniform float uT; uniform vec3 uSkulls[${all}]; uniform float uCuts[${all}]; flat varying float uCut; varying vec2 vCloth; varying vec3 vWay; vec4 wear; vec3 uSkull;
-${FITTED.replace("attribute vec4 wear; uniform vec3 uSkull;", "")}
-${BONE}`,
-      )
-      .replace(
-        "#include <uv_vertex>",
-        `vCloth = uv; vMapUv = (vec2(mod(tile + 0.5, ${grid[0]}.0) - 0.5, floor((tile + 0.5) / ${grid[0]}.0)) + clamp(uv, 0.004, 0.996)) / vec2(${grid.map((n) => `${n}.0`).join()});`,
-      )
-      .replace("#include <color_vertex>", "")
-      .replace(
-        "#include <begin_vertex>",
-        `int who = int(tile + 0.5); vec4 mine = getBatchingColor(getIndirectIndex(gl_DrawID)); float row = floor(mine.x), phase = fract(mine.x) * 6.283, less = floor(mine.w / 128.0); uCut = uCuts[who]; uSkull = uSkulls[who];
-wear = vec4(mine.yz, dot(vec3(floor(less / 256.0), floor(mod(less, 256.0) / 16.0), mod(less, 16.0)) * 17.0, vec3(65536.0, 256.0, 1.0)), mod(mine.w, 64.0));
-mat4 pose = boneAt(joints.x, row) * shares.x + boneAt(joints.y, row) * shares.y + boneAt(joints.z, row) * shares.z; vec3 transformed = (pose * vec4(fitted(position), 1.0)).xyz; float high = max(transformed.y, 0.0);
-if (garb > ${PIECE.phone - 0.5} && garb < ${PIECE.screen + 0.5}) gone = mod(floor(mine.w / ${PHONE}.0), 2.0) < 0.5;
-transformed.xz += high * high * vec2(0.012, 0.007) * sin(vec2(uT * 1.1, uT * 1.7) + phase); vWay = mat3(pose) * normal;`,
-      )
-      .replace("#include <project_vertex>", `#include <project_vertex>\n${HIDDEN}`);
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        "#include <common>",
-        `#include <common>\nvarying vec2 vCloth; varying vec3 vWay;\n${DULL}\n${CLOTH.replace("uniform float uCut", "flat varying float uCut")}`,
-      )
-      .replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>\nif (vGarb > 0.5) diffuseColor = vec4(vGarb > ${PIECE.phone - 0.5} ? vec3(0.01) : clothAt(vCloth), 1.0);`,
-      )
-      .replace(
-        "#include <color_fragment>",
-        `diffuseColor.rgb *= dullAt(normalize(vWay) * (gl_FrontFacing ? 1.0 : -1.0));
-if (vGarb > ${PIECE.screen - 0.5}) diffuseColor.rgb = vec3(0.30, 0.42, 0.55) * (0.5 + 0.5 * step(0.3, fract(vCloth.y * 5.0)));`,
-      );
-  };
-  return m;
+const inside = ({ grid, skulls, cuts }: Baked, map: THREE.Texture, poses: THREE.Texture): Surface => {
+  const atlas = texture(map),
+    table = bonesIn(poses),
+    heads = uniformArray(
+      skulls.map((p) => new THREE.Vector3(...p)),
+      "vec3",
+    ),
+    tailoring = uniformArray(cuts, "float"),
+    tile = attribute<"float">("tile", "float"),
+    index = tile.add(0.5).toInt(),
+    skull = heads.element(index) as unknown as Node<"vec3">,
+    cut = tailoring.element(index) as unknown as Node<"float">;
+  const surface = new Surface(
+    "passengers",
+    () => {
+      const state = batchColor,
+        leather = state.w.div(128).floor(),
+        packed = vec3(leather.div(256).floor(), leather.mod(256).div(16).floor(), leather.mod(16))
+          .mul(17)
+          .dot(vec3(65536, 256, 1)),
+        fit = fitted(vec4(state.yz, packed, state.w.mod(64)), skull, cut, false),
+        original = uv(),
+        offset = vec2(tile.add(0.5).mod(grid[0]).sub(0.5), tile.add(0.5).div(grid[0]).floor()),
+        at = flat(offset)
+          .add(original.clamp(0.004, 0.996))
+          .div(vec2(...grid)),
+        sample = atlas.sample(at),
+        garb = fit.bits.x,
+        phone = garb.greaterThan(PIECE.phone - 0.5).and(garb.lessThan(PIECE.screen + 0.5)),
+        hidden = phone
+          .and(flat(wears(state.w, PHONE).select(float(1), float(0))).lessThan(0.5))
+          .or(fit.bits.w.div(2).floor().mod(2).greaterThan(0.5)),
+        cloth = garb.greaterThan(0.5),
+        way = varyingProperty("vec3", "passengerWay"),
+        print = cloth.select(
+          phone.select(vec3(0.01), clothAt(garb, fit.dye.rgb, fit.accent, fit.dye.w, original)),
+          sample.rgb,
+        ),
+        screen = vec3(0.3, 0.42, 0.55).mul(step(0.3, original.y.mul(5).fract()).mul(0.5).add(0.5));
+      return {
+        look: "cloth",
+        unlit: true,
+        pixel: garb
+          .greaterThan(PIECE.screen - 0.5)
+          .and(phone)
+          .select(screen, print.mul(dull(way.normalize().mul(faceDirection)))),
+        hole: hidden.select(float(0), cloth.select(float(1), sample.a)),
+        shape: () => {
+          const pose = seatedPose(table, state.x.floor(), {
+            p: fit.fit(positionGeometry),
+            n: normalGeometry,
+            phase: state.x.fract().mul(6.283),
+            time: now.time,
+          });
+          way.assign(pose.up);
+          return pose;
+        },
+      };
+    },
+    THREE.DoubleSide,
+  );
+  surface.alphaTest = 0.45;
+  return surface;
 };
 interface Rider extends Near {
   place: THREE.Matrix4;

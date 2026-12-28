@@ -20,7 +20,6 @@ import {
   vec3,
 } from "three/tsl";
 import { uni } from "../core/core";
-import { acted } from "../draw/blocks/pose.ts";
 import type { Placed } from "../draw/blocks/surface.ts";
 import { ofObject } from "./own";
 import { oldAt } from "./years";
@@ -178,23 +177,6 @@ export const told = (): V3 =>
       at: positionGeometry.sub(vec3(0, step(shown, 0.5).mul(GONE * 2), 0)),
       up: normalGeometry,
     };
-  });
-
-export const walking = (): V3 =>
-  placed(() => {
-    const act = row("act");
-    return acted(ofObject.table("bones"), { first: act.x, count: act.y, frame: live.time.mul(act.z).add(act.w) });
-  });
-export const himself = (): V3 =>
-  placed(() => {
-    const one = ofObject.triple("one"),
-      two = ofObject.triple("two"),
-      much = ofObject.number("mix"),
-      tall = ofObject.triple("tall"),
-      bones = ofObject.table("bones"),
-      a = acted(bones, { first: one.x, count: one.y, frame: one.z }),
-      b = acted(bones, { first: two.x, count: two.y, frame: two.z });
-    return { at: mix(a.at, b.at, much).mul(tall) as unknown as V3, up: mix(a.up, b.up, much) as unknown as V3 };
   });
 
 export const unsnowed = (): V3 =>

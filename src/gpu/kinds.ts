@@ -9,7 +9,6 @@ export type Kind =
   | "roof"
   | "thing"
   | "placed"
-  | "folk"
   | "leaf"
   | "bark"
   | "shrub"
@@ -38,7 +37,6 @@ const ROWS: readonly (readonly [RegExp, Kind])[] = [
   [/^roofAir2$/, "roof"],
   [/^furniture$/, "thing"],
   [/^placed /, "placed"],
-  [/^(folk|self)/, "folk"],
   [/^leaf-/, "leaf"],
   [/^wood-/, "bark"],
   [/^shrub/, "shrub"],

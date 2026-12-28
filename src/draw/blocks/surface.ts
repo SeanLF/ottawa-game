@@ -20,6 +20,7 @@ export interface Parts {
   tone?: Node<"vec3">;
   pixel?: Node<"vec3">;
   normal?: Node<"vec3">;
+  unlit?: boolean;
   rough?: Node<"float">;
   shine?: Node<"float">;
   glow?: Node<"vec3">;
