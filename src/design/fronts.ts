@@ -2,6 +2,7 @@ import { box1, mural } from "./mural.ts";
 import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
 import { hashNode } from "../core/chance.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
+import { lights, now, shut } from "../draw/blocks/now.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -110,6 +111,7 @@ interface Spot {
   kind: V4;
   uvB: V2;
   size: V3;
+  sort: F;
   across: V3;
   out: V3;
   trans: V3;
@@ -123,14 +125,16 @@ const spotOf = (): Spot => {
     kind = attribute<"vec4">("kind", "vec4") as V4,
     uvB = mark.xy as V2,
     stand = attribute<"vec4">("stand", "vec4") as V4,
-    size = attribute<"vec3">("size", "vec3") as V3,
+    sized = attribute<"vec4">("size", "vec4") as V4,
+    size = sized.xyz as V3,
+    sort = sized.w as F,
     trans = stand.xyz as V3,
     across = vec3(stand.w.cos(), 0, stand.w.sin().negate()) as V3,
     out = vec3(stand.w.sin(), 0, stand.w.cos()) as V3,
     place = vec2(trans.x, trans.z.negate()) as V2,
     come = smoothstep(0.35, 0.95, dreamAt(place)) as F,
     door = doorway(vec3(place.x, place.y, trans.y), place);
-  return { slot, kind, uvB, size, trans, across, out, place, come, door };
+  return { slot, kind, uvB, size, sort, trans, across, out, place, come, door };
 };
 const movedOf = (p: V3, spot: Spot): V3 => {
   const time = reference("value", "float", uni.uT) as unknown as F,
@@ -306,7 +310,16 @@ const partsOf = (spot: Spot) => {
       .mul(seam2.mul(0.5).oneMinus()) as V3,
     zero = vec3(0) as V3,
     glassC = room.c.mul(0.12) as V3,
-    glassGlow = room.c.mul(room.lit).mul(shopF.mul(0.35).add(0.55)) as V3,
+    wallSort = spot.sort.add(0.005).fract().mul(16).floor() as F,
+    sort = wallSort.greaterThan(0.5).select(wallSort, float(5)) as F,
+    open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F) as F,
+    share = lights.element(1) as unknown as F,
+    shopGlow = mix(float(1), float(0.1), now.night.mul(open.oneMinus())) as F,
+    homeGlow = mix(float(1), share, now.night) as F,
+    glassGlow = room.c
+      .mul(room.lit)
+      .mul(shopF.mul(0.35).add(0.55))
+      .mul(mix(homeGlow, shopGlow, shopF)) as V3,
     leafGlow = leaves.c.mul(0.12) as V3,
     clothGlow = clothC.mul(0.1) as V3,
     pixel = ofSlot(slot, [woodC, woodC, glassC, leaves.c, clothC, plasterC, lampC, goodsC, woodC, stoneC] as V3[]),
@@ -381,7 +394,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     Object.assign(own.attributes, g.attributes);
     const kind = new Float32Array(list.length * 4),
       stand = new Float32Array(list.length * 4),
-      size = new Float32Array(list.length * 3),
+      size = new Float32Array(list.length * 4),
       m = new THREE.InstancedMesh(own, front, list.length);
     list.forEach((p, k) => {
       const style = styles[p.style];
@@ -391,7 +404,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
       at.updateMatrix();
       m.setMatrixAt(k, at.matrix);
       stand.set([p.x, p.z, -p.y, p.turn], k * 4);
-      size.set(at.scale.toArray(), k * 3);
+      size.set([...at.scale.toArray(), p.room ?? 0], k * 4);
       kind.set(
         [style.timber, style.cloth, p.seed, part === "Shopfront" || part === "Arcade" || part === "Arch" ? 1 : 0],
         k * 4,
@@ -399,7 +412,7 @@ const raise = (tile: Fronted, walls: Wall[], blocked: (x: number, y: number) => 
     });
     own.setAttribute("kind", new THREE.InstancedBufferAttribute(kind, 4));
     own.setAttribute("stand", new THREE.InstancedBufferAttribute(stand, 4));
-    own.setAttribute("size", new THREE.InstancedBufferAttribute(size, 3));
+    own.setAttribute("size", new THREE.InstancedBufferAttribute(size, 4));
     m.customDepthMaterial = shade;
     m.castShadow = m.receiveShadow = true;
     let seen = own.drawRange;

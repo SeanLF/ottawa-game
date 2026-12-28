@@ -20,7 +20,7 @@ import { paint } from "../draw/paint";
 import { skirtOf } from "../green/kinds";
 import { plants, showPlants } from "../green/plants";
 import type { Post } from "../core/room";
-import { fitted, packed } from "../design/shops";
+import { fitted, packed, type Fitted } from "../design/shops";
 import { type Fronts, type Sign, signs } from "../buildings/signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
 import type { Roof } from "../design/roofplan";
@@ -221,19 +221,48 @@ const seesBeside = (round: Beside, i: number, j: number, at: Ways["at"]) => (): 
   }
 };
 const wallsIn =
-  (
-    W: Float32Array,
-    F: Float32Array,
-    mine: readonly number[],
-    seed: (b: number) => number,
-    skip: Whose,
-  ): Block["fronts"]["walls"] =>
+  ({
+    W,
+    F,
+    mine,
+    seed,
+    skip,
+    stretches,
+  }: {
+    W: Float32Array;
+    F: Float32Array;
+    mine: readonly number[];
+    seed: (b: number) => number;
+    skip: Whose;
+    stretches: ReadonlyMap<number, readonly Fitted[]>;
+  }): Block["fronts"]["walls"] =>
   () => {
     const list: ReturnType<Block["fronts"]["walls"]> = [];
     for (let k = 0; k < W.length; k += 8) {
       const [ax, ay, bx, by, from, to, base, b] = W.subarray(k, k + 8);
       if (skip(mine[b])) continue;
-      list.push({ at: k / 8, ax, ay, bx, by, from, to, base, ground: from ? base : base + F[k / 4], seed: seed(b) });
+      const line = stretches.get(k),
+        long = Math.hypot(bx - ax, by - ay),
+        part = F[k / 4 + 1];
+      list.push({
+        at: k / 8,
+        ax,
+        ay,
+        bx,
+        by,
+        from,
+        to,
+        base,
+        ground: from ? base : base + F[k / 4],
+        seed: seed(b),
+        roomAt: line
+          ? (x, y) => {
+              const at = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long,
+                stretch = line.find((r) => at >= r.from && at <= r.to);
+              return stretch ? packed(part, stretch.room, stretch.plan) : 0;
+            }
+          : undefined,
+      });
     }
     return list;
   };
@@ -657,7 +686,7 @@ export const raise = async (
     fine: 0,
     whole: W,
     look,
-    fronts: { group: null, walls: wallsIn(W, F, mine, seed, skip) },
+    fronts: { group: null, walls: wallsIn({ W, F, mine, seed, skip, stretches: fronts }) },
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });

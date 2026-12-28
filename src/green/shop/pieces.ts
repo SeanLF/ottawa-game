@@ -1,7 +1,8 @@
-// @ts-nocheck
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Piece, loft, lots, pick, rod, slab, soft } from "./kit.ts";
+type Roll = () => number;
+type Ring = Parameters<typeof loft>[0][number];
 
 const Q = Math.PI / 2,
   DARK = "#2e2925",
@@ -48,11 +49,17 @@ const BOOKS = [
   "#b8963f",
 ];
 
-const cutlets = { shirt: [0.72, 0.6], knit: [0.66, 0.58], jacket: [0.8, 0.62], coat: [1.05, 0.64], dress: [1.12, 0] };
-const garment = (p, kind, colour, at, dice, sides = 8) => {
+const cutlets: Record<string, [number, number]> = {
+  shirt: [0.72, 0.6],
+  knit: [0.66, 0.58],
+  jacket: [0.8, 0.62],
+  coat: [1.05, 0.64],
+  dress: [1.12, 0],
+};
+const garment = (p: Piece, kind: string, colour: string, at: number[], dice: Roll, sides = 8): void => {
   const [long, arm] = cutlets[kind],
     thick = kind === "coat" || kind === "jacket" ? 0.03 : 0.022,
-    wave = (i, s) => (i < 2 ? 1 : 1 + ((s % 2) * 2 - 1) * 0.07 * i),
+    wave = (i: number, s: number) => (i < 2 ? 1 : 1 + ((s % 2) * 2 - 1) * 0.07 * i),
     turn = [0, (dice() - 0.5) * 0.22, 0],
     flare = kind === "dress" ? 0.27 : 0.235;
   const g = new Piece();
@@ -89,7 +96,17 @@ const garment = (p, kind, colour, at, dice, sides = 8) => {
   g.add("paint", rod([0, -0.04, 0], [0, 0.05, 0], 0.004, 3), DARK);
   p.join(g, at, turn);
 };
-const hang = (p, from, to, y, kinds, colours, step, dice, sides) => {
+const hang = (
+  p: Piece,
+  from: number,
+  to: number,
+  y: number,
+  kinds: string[],
+  colours: string[],
+  step: number,
+  dice: Roll,
+  sides: number,
+): void => {
   let k = 0,
     colour = 0,
     left = 0;
@@ -101,7 +118,7 @@ const hang = (p, from, to, y, kinds, colours, step, dice, sides) => {
     garment(p, kinds[k++ % kinds.length], colours[colour % colours.length], [x, y, (dice() - 0.5) * 0.03], dice, sides);
   }
 };
-const folded = (w, h, d) =>
+const folded = (w: number, h: number, d: number) =>
   loft(
     [
       [-w / 2, h * 0.56, d / 2],
@@ -110,7 +127,16 @@ const folded = (w, h, d) =>
     6,
     { start: Math.PI / 6 },
   ).rotateZ(-Q);
-export const stack = (p, x, y, z, colours, many, dice, [w, h, d] = [0.26, 0.036, 0.31]) => {
+export const stack = (
+  p: Piece,
+  x: number,
+  y: number,
+  z: number,
+  colours: string[],
+  many: number,
+  dice: Roll,
+  [w, h, d]: number[] = [0.26, 0.036, 0.31],
+): void => {
   for (let i = 0; i < many; i++)
     p.add(
       "paint",
@@ -120,11 +146,30 @@ export const stack = (p, x, y, z, colours, many, dice, [w, h, d] = [0.26, 0.036,
       [0, (dice() - 0.5) * 0.05, 0],
     );
 };
-const carton = (p, x, y, z, [w, h, d], colour, label, open = "YZ") => {
+const carton = (
+  p: Piece,
+  x: number,
+  y: number,
+  z: number,
+  [w, h, d]: number[],
+  colour: string,
+  label: string,
+  open = "YZ",
+): void => {
   p.add("paint", slab(w, h, d, open), colour, [x, y + h / 2, z]);
   if (label) p.add("paint", new THREE.PlaneGeometry(w * 0.72, h * 0.34), label, [x, y + h * 0.6, z + d / 2 + 0.0015]);
 };
-const bottle = (p, x, y, z, r, h, colour, cap, sides = 6) => {
+const bottle = (
+  p: Piece,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  colour: string,
+  cap: string,
+  sides = 6,
+): void => {
   p.add(
     "paint",
     loft(
@@ -153,7 +198,16 @@ const bottle = (p, x, y, z, r, h, colour, cap, sides = 6) => {
     [x, y, z],
   );
 };
-export const jar = (p, x, y, z, r, h, colour, cap) => {
+export const jar = (
+  p: Piece,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  colour: string,
+  cap: string,
+): void => {
   p.add(
     "paint",
     loft(
@@ -181,7 +235,7 @@ export const jar = (p, x, y, z, r, h, colour, cap) => {
     [x, y, z],
   );
 };
-const shoe = (p, x, y, z, colour, sole, turn = 0, side = 1) => {
+const shoe = (p: Piece, x: number, y: number, z: number, colour: string, sole: string, turn = 0, side = 1): void => {
   const g = new Piece(),
     flat = { start: Math.PI / 6 };
   g.add(
@@ -228,7 +282,17 @@ const shoe = (p, x, y, z, colour, sole, turn = 0, side = 1) => {
   );
   p.join(g, [x, y, z], [0, turn, 0]);
 };
-export const goods = (p, from, to, y, z, high, dice, colours, open) => {
+export const goods = (
+  p: Piece,
+  from: number,
+  to: number,
+  y: number,
+  z: number,
+  high: number,
+  dice: Roll,
+  colours: string[],
+  open?: string,
+): void => {
   for (let x = from; x < to; ) {
     const kind = Math.floor(dice() * 3),
       w = 0.09 + dice() * 0.07,
@@ -245,9 +309,17 @@ export const goods = (p, from, to, y, z, high, dice, colours, open) => {
 };
 
 export const bay = (
-  levels,
-  { w = 1.2, h = 2.2, d = 0.38, back = CREAM, frame = "wood", tint = "#ffffff", plinth = 0.1 } = {},
-) => {
+  levels: number[],
+  {
+    w = 1.2,
+    h = 2.2,
+    d = 0.38,
+    back = CREAM,
+    frame = "wood",
+    tint = "#ffffff",
+    plinth = 0.1,
+  }: { w?: number; h?: number; d?: number; back?: string; frame?: string; tint?: string; plinth?: number } = {},
+): Piece => {
   const p = new Piece(),
     skin = frame,
     t = 0.03;
@@ -258,7 +330,7 @@ export const bay = (
   for (const y of levels) p.add(skin, slab(w - t * 2, 0.026, d - 0.02, "xXZ"), tint, [0, y - 0.013, 0.01]);
   return p;
 };
-export const legs = (p, w, d, h, r = 0.022, colour = DARK, sides = 6) => {
+export const legs = (p: Piece, w: number, d: number, h: number, r = 0.022, colour = DARK, sides = 6): void => {
   for (const x of [-1, 1])
     for (const z of [-1, 1])
       p.add(
@@ -268,7 +340,7 @@ export const legs = (p, w, d, h, r = 0.022, colour = DARK, sides = 6) => {
       );
 };
 
-const rail = (kinds, colours, seed, step = 0.098, tall = 1.5) => {
+const rail = (kinds: string[], colours: string[], seed: number, step = 0.098, tall = 1.5): Piece => {
   const p = new Piece(),
     dice = lots(seed),
     w = 1.3;
@@ -282,7 +354,15 @@ const rail = (kinds, colours, seed, step = 0.098, tall = 1.5) => {
   return p;
 };
 
-const person = (p, { coat, trousers, shoes, long, trim, skin = "#e9dfd0" }) => {
+interface Person {
+  coat: string;
+  trousers: string;
+  shoes: string;
+  long: boolean;
+  trim: string;
+  skin?: string;
+}
+const person = (p: Piece, { coat, trousers, shoes, long, trim, skin = "#e9dfd0" }: Person): Piece => {
   p.add(
     "paint",
     loft(
@@ -310,7 +390,7 @@ const person = (p, { coat, trousers, shoes, long, trim, skin = "#e9dfd0" }) => {
     ),
     skin,
   );
-  const hem = long
+  const hem: Ring[] = long
     ? [
         [0.98, 0.178, 0.12],
         [0.8, 0.202, 0.144],
@@ -430,7 +510,7 @@ const person = (p, { coat, trousers, shoes, long, trim, skin = "#e9dfd0" }) => {
   return p;
 };
 
-export const chair = (colour) => {
+export const chair = (colour: string): Piece => {
   const p = new Piece();
   p.add("wood", soft(0.42, 0.022, 0.41, 0.01), colour, [0, 0.45, 0]);
   p.add("wood", soft(0.4, 0.2, 0.02, 0.009), colour, [0, 0.71, -0.215], [-0.16, 0, 0]);
@@ -441,22 +521,32 @@ export const chair = (colour) => {
   }
   return p;
 };
-export const screen = (p, x, y, z, w, h, turn = 0, tilt = -0.18, light = "#dfe9ee") => {
+export const screen = (
+  p: Piece,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  turn = 0,
+  tilt = -0.18,
+  light = "#dfe9ee",
+): void => {
   const g = new Piece();
   g.add("paint", slab(w, h, 0.018), "#23211f");
   g.add("paint", new THREE.PlaneGeometry(w * 0.93, h * 0.9), light, [0, 0, 0.0102]);
   p.join(g, [x, y, z], [tilt, turn, 0]);
 };
-export const cushion = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 1, r);
-export const leaf = (long, wide) => {
+export const cushion = (w: number, h: number, d: number, r = 0.05) => new RoundedBoxGeometry(w, h, d, 1, r);
+export const leaf = (long: number, wide: number): THREE.BufferGeometry => {
   const rows = [
       [0, 0.12, 0],
       [0.32, 1, 0.1],
       [0.7, 0.82, 0.05],
       [1, 0, -0.16],
     ],
-    spots = [],
-    index = [];
+    spots: number[] = [],
+    index: number[] = [];
   for (const [t, w, y] of rows)
     spots.push(
       (-w * wide) / 2,
@@ -708,7 +798,7 @@ export const pieces = {
         p = bay(ys, { d: 0.4, back: "#e9dfcf" }),
         tones = ["#a5583a", "#efeae0", "#6a7050", "#c79a4b", "#3d5566", "#d8b9a8"],
         dice = lots(77);
-      const vase = (x, y, r, h, c, s = 9) =>
+      const vase = (x: number, y: number, r: number, h: number, c: string, s = 9) =>
         p.add(
           "paint",
           loft(
@@ -728,7 +818,7 @@ export const pieces = {
       vase(-0.4, ys[4], 0.075, 0.27, tones[0]);
       vase(-0.2, ys[4], 0.055, 0.19, tones[1]);
       vase(0.3, ys[4], 0.085, 0.3, tones[4]);
-      const lamp = (x, y, c) => {
+      const lamp = (x: number, y: number, c: string) => {
         p.add(
           "paint",
           loft(
@@ -873,7 +963,7 @@ export const pieces = {
         [0.1, 1.024, 0.132],
         [-Q + 0.35, 0, 0],
       );
-      const bag = (x, z, bw, bh, c, turn) => {
+      const bag = (x: number, z: number, bw: number, bh: number, c: string, turn: number) => {
         const g = new Piece();
         g.add("paint", slab(bw, bh, bw * 0.42, "Y"), c, [0, bh / 2, 0]);
         for (const s of [-1, 1])

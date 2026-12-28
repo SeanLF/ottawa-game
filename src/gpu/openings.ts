@@ -18,6 +18,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
+import { lights, shut } from "../draw/blocks/now.ts";
 import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
 
 type F = Node<"float">;
@@ -65,6 +66,8 @@ export interface Wall {
   long: F;
   tone: V3;
   dwelt: F;
+  sort: F;
+  home: F;
 }
 export interface Openings {
   finish: F;
@@ -93,11 +96,14 @@ export const partWall = (): Wall => {
     long: z,
     tone: ink.rgb as unknown as V3,
     dwelt: float(1),
+    sort: float(0),
+    home: float(1),
   };
 };
 export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
   const who = attribute<"vec4">("who", "vec4"),
     how = attribute<"vec4">("how", "vec4"),
+    foot = attribute<"vec2">("foot", "vec2"),
     own = who.y.add(0.001).fract().mul(10),
     code = own.add(0.5).floor(),
     toss = (k: number): F => chanceNode(vec2(who.x.mul(0.137), k)),
@@ -121,13 +127,31 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     ) as unknown as V4;
   return {
     id,
-    at: vec4(how.x, how.w, attribute<"vec2">("foot", "vec2").x, how.z),
+    at: vec4(how.x, how.w, foot.x, how.z),
     long: how.y,
     tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
     dwelt: step(0.1, own.sub(code)) as unknown as F,
+    sort: foot.y.add(0.005).fract().mul(16).floor() as unknown as F,
+    home: livedIn(code, step(0.1, own.sub(code)) as unknown as F, how.z.abs() as unknown as F, toss(9)),
   };
 };
-const plan = ({ id, at, long, tone, dwelt }: Wall) => {
+const HOUSE = 1,
+  GLASS = 2,
+  FLATS = 13,
+  LIVED_TOWERS = 0.45;
+const livedIn = (code: F, dwelt: F, high: F, luck: F): F => {
+  const low = step(high, FLATS).max(step(luck, LIVED_TOWERS)),
+    glass = step(code.sub(GLASS).abs(), 0.5);
+  return step(code.sub(HOUSE).abs(), 0.5).max(dwelt.mul(low).mul(glass.oneMinus())) as unknown as F;
+};
+const STEPS_OPEN = 63,
+  hours = ({ sort, home }: Wall): F => {
+    const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F),
+      share = lights.element(home.clamp(0, 1).toInt()) as unknown as F;
+    return open.mul(STEPS_OPEN).round().add(share.clamp(0.01, 0.99)) as unknown as F;
+  };
+const plan = (wall: Wall) => {
+  const { id, at, long, tone, dwelt } = wall;
   const row = (from: Table): V4 => from.element(id) as unknown as V4,
     [span, hole, extra, relief] = [spans, holes, extras, reliefs].map(row) as [V4, V4, V4, V4],
     high = at.w.abs(),
@@ -151,7 +175,7 @@ const plan = ({ id, at, long, tone, dwelt }: Wall) => {
     more = varying(vec4(extra.x, extra.y, glass, open)),
     raised = varying(vec4(relief.xyz, crown)),
     low = varying(vec4(first, split(SHOP.every), shop, top));
-  return { at: varying(at), size, gap, more, raised, low, tone: varying(tone) as unknown as V3 };
+  return { at: varying(at), size, gap, more, raised, low, tone: varying(vec4(tone, hours(wall))) };
 };
 const shapeOf = (x: F, y: F, half: F, head: F, top: F): F => {
   const steep = step(1.5, top).mul(0.72),
@@ -263,10 +287,11 @@ export const openings = (wall: Wall): Openings => {
     luck = chanceNode(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
     drop = luck.mul(7).fract().pow(2).mul(0.6).add(0.08),
     room = chanceNode(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
-    busy = chanceNode(vec2(level.mul(3.1), wide.mul(23).add(half)));
+    share = tone.w.fract(),
+    open = tone.w.floor().div(STEPS_OPEN);
   return {
     finish: more.x as unknown as F,
-    tone,
+    tone: tone.xyz as unknown as V3,
     hole,
     pane,
     bar: pane.mul(clear.oneMinus()).mul(thin) as unknown as F,
@@ -280,7 +305,7 @@ export const openings = (wall: Wall): Openings => {
       .mul(sells.oneMinus())
       .mul(step(mix(head, sill, drop), gy)) as unknown as F,
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: max(step(room.mul(0.75).add(luck.mul(0.25)), busy.mul(0.3).add(0.08)), sells) as unknown as F,
+    lit: max(step(room.mul(0.75).add(luck.mul(0.25)), share), sells.mul(open)) as unknown as F,
     shop: sells as F,
     own: luck.mul(13.7).fract() as unknown as F,
   };

@@ -1,0 +1,13 @@
+{
+  "reach": { "least": 0, "low": 90, "medium": 260, "high": 420 },
+  "most": { "least": 0, "low": 6, "medium": 40, "high": 90 },
+  "keep": 1.25,
+  "tallest": 24,
+  "inset": 1.6,
+  "skins": [
+    { "wall": "#33444c", "strip": "#24c8c0", "glow": 0.9 },
+    { "wall": "#273036", "strip": "#ff7a2a", "glow": 0.8 },
+    { "wall": "#3d444c", "strip": "#e0389a", "glow": 0.7 },
+    { "wall": "#403c3c", "strip": "#000000", "glow": 0 }
+  ]
+}

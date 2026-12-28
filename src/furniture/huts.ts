@@ -19,6 +19,7 @@ import {
   WARM,
 } from "./huts-parts.ts";
 import { join as joined } from "../draw/shape.ts";
+import { type HutSettings, settingsOf } from "./families.ts";
 import {
   type BackPart,
   boardedDoor,
@@ -217,40 +218,21 @@ const backWall = (h: Hut, parts: readonly BackPart[]): BufferGeometry[] => {
   });
 };
 
-const hut = (wide: number, deep: number, coat: Coat, back: readonly BackPart[]): BufferGeometry => {
-  const h = hutOf(wide, deep, coat);
+const hut = (settings: HutSettings, back: readonly BackPart[]): BufferGeometry => {
+  const { wide, deep, wall, trim, roof: roofPaint, shade, wood, serve } = settings,
+    coat: Coat = { wall, trim, roof: roofPaint, shade, wood, serve },
+    h = hutOf(wide, deep, coat);
   return joined([...shell(h), ...roof(h), ...hatch(h), ...inside(h), ...backWall(h, back)]);
+};
+const hutCoat = (name: string): HutSettings => {
+  const settings = settingsOf(name);
+  if (!settings || !("serve" in settings)) throw new Error(`no hut settings for ${name}`);
+  return settings;
 };
 
 export const huts = {
-  hut_red: (back: readonly BackPart[] = []) =>
-    hut(
-      5,
-      5,
-      {
-        wall: ["#7d2a24", "#6e241f", "#863129"],
-        trim: "#e6dcc6",
-        roof: ["#5b5148", "#534940", "#4a4139"],
-        shade: ["#e6dcc6", "#7d2a24"],
-        wood: ["#8a6b4a", "#6b5138"],
-        serve: "fryer",
-      },
-      back,
-    ),
-  hut_blue: (back: readonly BackPart[] = []) =>
-    hut(
-      4.6,
-      5,
-      {
-        wall: ["#c98f98", "#bd828c", "#d39ba3"],
-        trim: "#e6dcc6",
-        roof: ["#46607f", "#3e5673", "#364c66"],
-        shade: ["#e6dcc6", "#46607f"],
-        wood: ["#8a6b4a", "#6b5138"],
-        serve: "icecream",
-      },
-      back,
-    ),
+  hut_red: (back: readonly BackPart[] = []) => hut(hutCoat("hut_red"), back),
+  hut_blue: (back: readonly BackPart[] = []) => hut(hutCoat("hut_blue"), back),
   hut_name: () => plate(2.6, 2.6 / NAME, "#f6eeda"),
   stone_front,
 };
