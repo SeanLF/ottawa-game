@@ -1,8 +1,35 @@
-// @ts-nocheck
 import { column, frameOf, grown, pen, sidesOf } from "./classic.ts";
 import { letters } from "./extras.ts";
 import { arch, hood, pierced, spot } from "./walls.ts";
+import type { sheet } from "./sheet.ts";
 import { word } from "./word.ts";
+
+type Point = number[];
+type Side = ReturnType<typeof sidesOf>[number];
+type Draw = ReturnType<typeof pen>;
+type Sheet = ReturnType<typeof sheet>;
+interface PaneOptions {
+  rise?: number;
+  look?: string;
+  tone?: number[];
+  grid?: number[];
+  sash?: number[];
+  deep?: number;
+  bar?: number;
+}
+interface HoleLike extends PaneOptions {
+  u0: number;
+  u1: number;
+  z0: number;
+  z1: number;
+}
+interface WallOptions {
+  base?: number[];
+  look?: string;
+  tone?: number[];
+  from?: number;
+  dressed?: boolean;
+}
 
 export const COUNTY = frameOf(213.47, [598.3, 520.3]),
   LEVEL = 67.16;
@@ -18,13 +45,13 @@ const ROUGH = [0.36, 0.342, 0.3],
   WHITE = [0.76, 0.76, 0.73],
   BLACK = [0.02, 0.021, 0.023],
   LOUVRE = [0.16, 0.155, 0.14];
-const box = (u0, u1, v0, v1) => [
+const box = (u0: number, u1: number, v0: number, v1: number): Point[] => [
   [u1, v0],
   [u1, v1],
   [u0, v1],
   [u0, v0],
 ];
-const pane = (mid, wide, z0, z1, more = {}) => ({
+const pane = (mid: number, wide: number, z0: number, z1: number, more: PaneOptions = {}): HoleLike => ({
   u0: mid - wide / 2,
   u1: mid + wide / 2,
   z0,
@@ -33,8 +60,8 @@ const pane = (mid, wide, z0, z1, more = {}) => ({
   tone: SASH,
   ...more,
 });
-export const mason = (s, detail, d = pen(s, COUNTY)) => {
-  const quoin = (sides, k, z0, z1, tone, wide = 0.9, high = 0.56) => {
+export const mason = (s: Sheet, detail: boolean, d: Draw = pen(s, COUNTY)) => {
+  const quoin = (sides: Side[], k: number, z0: number, z1: number, tone: number[], wide = 0.9, high = 0.56) => {
     if (!detail) return;
     const a = sides[k],
       b = sides[(k + 1) % sides.length],
@@ -47,7 +74,7 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       d.block(b, 0, r, z + 0.05, z + step, 0, 0.12, "masonry:3", tone, { top: true, under: true });
     }
   };
-  const surround = (w, h, tone, out = 0) => {
+  const surround = (w: Side, h: HoleLike, tone: number[], out = 0) => {
     if (!detail) return;
     const { u0, u1, z0, z1, rise = 0 } = h;
     for (const [a, b] of [
@@ -60,9 +87,18 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       d.block(w, u0 - 0.24, u1 + 0.24, z1, z1 + 0.34, out, out + 0.09, "masonry:3", tone, { top: true, under: true });
     d.block(w, u0 - 0.3, u1 + 0.3, z0 - 0.2, z0, out, out + 0.14, "masonry:3", tone, { top: true, under: true });
   };
-  const saddle = (along, [a0, a1], mid, half, eave, ridge, wall = [a0, a1], edge = 0.32) => {
-    const p = (a, c, z) => (along === "v" ? [mid + c, a, z] : [a, mid + c, z]),
-      n = (a, c, z = 0) => (along === "v" ? [c, a, z] : [a, c, z]),
+  const saddle = (
+    along: string,
+    [a0, a1]: number[],
+    mid: number,
+    half: number,
+    eave: number,
+    ridge: number,
+    wall: number[] = [a0, a1],
+    edge = 0.32,
+  ) => {
+    const p = (a: number, c: number, z: number): Point => (along === "v" ? [mid + c, a, z] : [a, mid + c, z]),
+      n = (a: number, c: number, z = 0): Point => (along === "v" ? [c, a, z] : [a, c, z]),
       rise = (ridge - eave) / half,
       up = Math.hypot(half, ridge - eave),
       long = a1 - a0;
@@ -116,7 +152,7 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       }
     }
   };
-  const gable = (w, z, high, lift, look, tone) => {
+  const gable = (w: Side, z: number, high: number, lift: number, look: string, tone: number[]) => {
     const p = [
       [0, z],
       [w.long, z],
@@ -132,7 +168,7 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
       p.map(([u, q]) => [u, q, w.long, 1]),
     );
   };
-  const rake = (w, z, high, wide, out, tone) => {
+  const rake = (w: Side, z: number, high: number, wide: number, out: number, tone: number[]) => {
     const p = spot(w),
       m = w.long / 2,
       t = (wide * m) / high;
@@ -144,7 +180,7 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
         tone,
       );
   };
-  const stack = (u, v, z0, z1, a, b, tone) => {
+  const stack = (u: number, v: number, z0: number, z1: number, a: number, b: number, tone: number[]) => {
     const r = box(u - a / 2, u + a / 2, v - b / 2, v + b / 2);
     for (const w of sidesOf(r)) d.plate(w, 0, w.long, z0, z1 - 0.3, 0, "masonry:3", tone);
     if (detail) {
@@ -154,7 +190,7 @@ export const mason = (s, detail, d = pen(s, COUNTY)) => {
     d.belt(r, z1 - 0.55, z1 - 0.15, 0.32, "masonry:3", tone);
     d.lid(grown(r, 0.32), z1 - 0.15, "flat");
   };
-  const steps = (w, u0, u1, z0, z1, deep, tone) => {
+  const steps = (w: Side, u0: number, u1: number, z0: number, z1: number, deep: number, tone: number[]) => {
     const n = detail ? Math.round((z1 - z0) / 0.18) : 3;
     for (let k = 0; k < n; k += 1)
       d.block(
@@ -188,10 +224,15 @@ const WEST = box(-12, 0, 1, 21.5),
     [-12, 26.3],
   ];
 export const STEPS = [box(-24.6, -17.6, -10.2, -3.6), BAY, box(0, 2.7, 8.6, 13.9)];
-export const court = (s, x, y, detail) => {
+export const court = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const { d, quoin, surround, saddle, gable, rake, stack, steps } = mason(s, detail),
     FLOOR = 1.9;
-  const wall = (w, to, holes, { base = ROCK, look = "masonry:0", tone = ROUGH, from = -3, dressed = true } = {}) => {
+  const wall = (
+    w: Side,
+    to: number,
+    holes: HoleLike[],
+    { base = ROCK, look = "masonry:0", tone = ROUGH, from = -3, dressed = true }: WallOptions = {},
+  ) => {
     pierced(
       d,
       w,
@@ -209,8 +250,8 @@ export const court = (s, x, y, detail) => {
     );
     if (dressed) for (const h of holes) if (h.z0 > FLOOR) surround(w, h, SMOOTH);
   };
-  const two = (at, wide = 1.15) => at.flatMap((u) => [pane(u, wide, 2.5, 5.75), pane(u, wide, 7.95, 10.95)]),
-    low = (at) => (detail ? at.map((u) => pane(u, 0.95, 0.75, 1.55, { grid: [2, 1] })) : []);
+  const two = (at: number[], wide = 1.15) => at.flatMap((u) => [pane(u, wide, 2.5, 5.75), pane(u, wide, 7.95, 10.95)]),
+    low = (at: number[]): HoleLike[] => (detail ? at.map((u) => pane(u, 0.95, 0.75, 1.55, { grid: [2, 1] })) : []);
   const [w, e, c, b] = [WEST, EAST, CORE, BAY].map(sidesOf);
   wall(w[0], 12.3, [
     ...two([2.55, 5.65, 14.85, 17.95]),
@@ -227,10 +268,11 @@ export const court = (s, x, y, detail) => {
   wall(w[3], 12.3, two([3.3, 5.9, 8.5], 0.95));
   wall(e[3], 12.1, two([1.9, 4.5, 7.1], 0.95));
   wall(e[2], 12.1, two([16.6], 0.95));
-  for (const [ring, top] of [
+  const outer: [Point[], number][] = [
     [WEST, 12.3],
     [EAST, 12.1],
-  ]) {
+  ];
+  for (const [ring, top] of outer) {
     if (detail) {
       d.belt(ring, FLOOR - 0.3, FLOOR, 0.14, "masonry:3", SMOOTH);
       d.belt(ring, 7.1, 7.42, 0.13, "masonry:3", SMOOTH);
@@ -249,7 +291,7 @@ export const court = (s, x, y, detail) => {
     [7.42, 11.55],
   ])
     quoin(e, 2, z0, z1, SMOOTH);
-  const lean = (ring, z, u, top, v0, v1) => {
+  const lean = (ring: Point[], z: number, u: number, top: number, v0: number, v1: number) => {
     const o = grown(ring, 0.62),
       side = Math.sign(o[0][0] - u) === 1 && Math.abs(o[0][0] - u) > Math.abs(o[2][0] - u) ? 0 : 2,
       out = side ? o[2][0] : o[0][0],
@@ -257,7 +299,7 @@ export const court = (s, x, y, detail) => {
       a = Math.min(...o.map((p) => p[1])),
       q = Math.max(...o.map((p) => p[1])),
       long = Math.hypot(out - u, top - z),
-      f = (p, n) =>
+      f = (p: Point[], n: Point) =>
         d.face(
           p,
           n,
@@ -304,8 +346,9 @@ export const court = (s, x, y, detail) => {
     d.block(w[0], 9.65, 10.85, 11.29, 11.75, 0, 0.12, "masonry:3", SMOOTH, { sides: false, under: true });
   }
 
-  const vent = (u) => pane(u, 1.25, 16.1, 17.6, { look: "boards", tone: LOUVRE, grid: [1, 7], sash: SMOOTH }),
-    tall = (u) => [pane(u, 1.15, 2.5, 5.9), pane(u, 1.45, 8.5, 13), vent(u)];
+  const vent = (u: number): HoleLike =>
+      pane(u, 1.25, 16.1, 17.6, { look: "boards", tone: LOUVRE, grid: [1, 7], sash: SMOOTH }),
+    tall = (u: number): HoleLike[] => [pane(u, 1.15, 2.5, 5.9), pane(u, 1.45, 8.5, 13), vent(u)];
   wall(c[0], 18.6, [4.4, 11.6, 19].map(vent));
   wall(c[2], 18.6, [5.1, 12.5, 19.7].map(vent));
   wall(c[1], 18.6, []);
@@ -324,12 +367,13 @@ export const court = (s, x, y, detail) => {
       [7.5, 14.5],
     ])
       if (k !== 0 || z0 > 7) quoin(c, k, z0, z1, SMOOTH);
+  const quoins: [number, number[]][] = [
+    [0, [0.6, 7.6, 8.6, 14.8, 15.8, 23.5]],
+    [2, [0.6, 8.4, 9.4, 15.6, 16.6, 23.5]],
+    [3, [0.6, 5.2, 13.8, 18.4]],
+  ];
   if (detail)
-    for (const [k, list] of [
-      [0, [0.6, 7.6, 8.6, 14.8, 15.8, 23.5]],
-      [2, [0.6, 8.4, 9.4, 15.6, 16.6, 23.5]],
-      [3, [0.6, 5.2, 13.8, 18.4]],
-    ])
+    for (const [k, list] of quoins)
       for (const u of list) d.block(c[k], u - 0.4, u + 0.4, 15.05, 18.1, 0, 0.14, "masonry:3", SMOOTH);
   const rise = 2 / 10.15;
   saddle("v", [-0.5, 25], -21.1, 10.15, 19.3, 21.35, [0.2, 24.3]);
@@ -387,10 +431,11 @@ export const court = (s, x, y, detail) => {
             { top: true, under: true },
           );
       }
-    for (const [h, wide] of [
+    const hoods: [HoleLike, number][] = [
       [gate, 0.62],
       [light, 0.4],
-    ]) {
+    ];
+    for (const [h, wide] of hoods) {
       hood(d, b[3], h, { wide, out: 0.14, look: "masonry:3", tone: SMOOTH }, true);
       d.block(b[3], 3.88, 4.32, h.z1 - 0.05, h.z1 + wide + 0.22, 0, 0.3, "masonry:3", SMOOTH, {
         top: true,
@@ -441,7 +486,7 @@ export const court = (s, x, y, detail) => {
   gable(face, 5.93, 0.95, 0.03, "plaster", WHITE);
   saddle("u", [-0.1, 2.85], 11.25, 2.85, 6, 7.05, [0, 2.5], 0.14);
 
-  const plain = (ring, top, rows, on) =>
+  const plain = (ring: Point[], top: number, rows: number[][], on: number[]) =>
     sidesOf(ring).forEach((q, k) => {
       const n = Math.floor(q.long / 3.4);
       pierced(
@@ -498,7 +543,7 @@ export const court = (s, x, y, detail) => {
   ])
     d.block(north, u0, u1, -2.4, 2.35, -0.25, 1.1, "metal", BLACK);
   const at = spot(north),
-    oval = (r, out, look, tone) =>
+    oval = (r: number, out: number, look: string, tone: number[]) =>
       d.face(
         Array.from({ length: 20 }, (_, k) => {
           const t = (k / 20) * Math.PI * 2,
@@ -545,12 +590,12 @@ export const RAMPART = YARD.slice(1).map((b, k) => {
   ];
 });
 export const PORCH = box(0.2, 3.4, 51.5, 58.3);
-export const gaol = (s, x, y, detail) => {
+export const gaol = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const { d, quoin, surround, saddle, gable, rake, stack, steps } = mason(s, detail),
     EAVES = 12.95,
     BAND = 5.4,
     h = sidesOf(HEAD);
-  const wall = (w, to, holes, tone = GAOL, from = -3) => {
+  const wall = (w: Side, to: number, holes: HoleLike[], tone = GAOL, from = -3) => {
     pierced(d, w, { from, to, skins: [[to, "masonry:3", tone]], holes, deep: 0.3 }, detail);
     for (const q of holes)
       surround(
@@ -560,11 +605,11 @@ export const gaol = (s, x, y, detail) => {
       );
   };
   const bent = { rise: 0.17, grid: [2, 3] },
-    tier = (u, round = false) => [
+    tier = (u: number, round = false): HoleLike[] => [
       pane(u, 1.15, 6.6, 8.85, round ? { rise: 0.57, grid: [2, 2] } : bent),
       pane(u, 1.15, 9.7, 11.75, bent),
     ],
-    ground = (u) => pane(u, 1.15, 2.3, 4.6, bent);
+    ground = (u: number): HoleLike => pane(u, 1.15, 2.3, 4.6, bent);
   wall(h[0], EAVES, [
     ...[3.5, 12.2].flatMap((u) => [ground(u), ...tier(u)]),
     ...tier(7.85, true),
@@ -641,7 +686,7 @@ export const gaol = (s, x, y, detail) => {
       [-6.9, 56.1, 17.4],
     ],
     [p0, p1, p2, p3] = high.map((p) => [...p, Z1 + 0.14]);
-  for (const [p, n] of [
+  const roofFaces: [Point[], Point][] = [
     [
       [p0, p1, ridge[1], ridge[0]],
       [1, 0, 6],
@@ -658,16 +703,16 @@ export const gaol = (s, x, y, detail) => {
       [p3, p0, ridge[0]],
       [0, -1, 4],
     ],
-  ])
-    d.face(p, n, "metal", ROOF);
-  const dormer = (w, u, great = false) => {
+  ];
+  for (const [p, n] of roofFaces) d.face(p, n, "metal", ROOF);
+  const dormer = (w: Side, u: number, great = false) => {
     const wide = great ? 1.7 : 1.25,
       z = great ? 15.95 : 15.6,
       at = spot(w),
       out = -0.02,
       hole = pane(u, great ? 0.95 : 0.62, 13.95, great ? 15.75 : 15.2, { rise: great ? 0.47 : 0.31 }),
       glass = [[hole.u0, hole.z0], [hole.u1, hole.z0], ...arch(hole, 0, detail ? 10 : 6).reverse()],
-      flat = (p, o, look, tone) =>
+      flat = (p: Point[], o: number, look: string, tone: number[]) =>
         d.face(
           p.map(([a, q]) => at(a, o, q)),
           w.n,
@@ -723,19 +768,19 @@ export const gaol = (s, x, y, detail) => {
   dormer(h[0], 3.3);
   dormer(h[0], 7.85, true);
   dormer(h[0], 12.4);
-  for (const [k, list] of [
+  const sides: [number, number[]][] = [
     [1, [3, 11.2]],
     [3, [3, 11.2]],
-  ])
-    for (const u of list) dormer(h[k], u);
+  ];
+  for (const [k, list] of sides) for (const u of list) dormer(h[k], u);
   for (const v of [46.7, 59.6]) stack(-6.9, v, 13.2, 19.6, 2.1, 1.7, GAOL);
 
-  const room = (u) =>
+  const room = (u: number): HoleLike[] =>
       [
         [6, 7.7],
         [8.5, 10.5],
       ].map(([z0, z1]) => pane(u, 0.8, z0, z1, { grid: [4, 1], tone: LOUVRE, sash: BLACK, bar: 0.04 })),
-    eye = (u) => pane(u, 0.55, 12.2, 13.25, { rise: 0.27, grid: [1, 1] }),
+    eye = (u: number): HoleLike => pane(u, 0.55, 12.2, 13.25, { rise: 0.27, grid: [1, 1] }),
     row = [1.6, 4, 6.4, 8.8, 11.2, 15.8, 18.2, 20.6, 23, 25.4],
     cells = sidesOf(CELLS),
     attic = sidesOf(ATTIC);
@@ -872,15 +917,17 @@ export const gaol = (s, x, y, detail) => {
     for (const w of sidesOf(ring)) g.plate(w, 0, w.long, -3, CREST, 0, "masonry:0", RUBBLE);
     g.belt(ring, CREST, CREST + 0.26, 0.12, "masonry:3", GAOL);
     g.lid(grown(ring, 0.12), CREST + 0.26, "flat");
-    if (k === 4)
-      for (const [w, u] of [
+    if (k === 4) {
+      const gates: [Side, number][] = [
         [sidesOf(ring)[0], 7],
         [sidesOf(ring)[2], 1.27],
-      ]) {
+      ];
+      for (const [w, u] of gates) {
         g.plate(w, u - 0.75, u + 0.75, 0.2, 3, 0.04, "boards", BLACK);
         if (detail)
           for (const e of [-1, 1])
             g.block(w, u + e * 0.95 - 0.2, u + e * 0.95 + 0.2, 0, 3.3, 0, 0.1, "masonry:3", GAOL, { top: true });
       }
+    }
   });
 };
