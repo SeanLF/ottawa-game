@@ -4,7 +4,9 @@ import { Object3D } from "three";
 import data from "./items.json" with { type: "json" };
 import { type Exhibit } from "./items-layout.ts";
 import { gather } from "./items-source.ts";
+import { insidePlan, insideSource, type InsidePlan } from "./items-inside.ts";
 import { sources, sourceNames } from "./items-sources.ts";
+import fittings from "../inside/fittings.json" with { type: "json" };
 
 const one = (id: string): Exhibit => ({
   id,
@@ -38,7 +40,7 @@ test("a failing source leaves the others standing and names itself", async () =>
     got.exhibits.map(({ id }) => id),
     ["good:1"],
   );
-  assert.deepEqual(got.failed, ["bad", "thrown"]);
+  assert.deepEqual(got.failed, ["bad: boom", "thrown: now"]);
 });
 
 test("every source has a group of its own in items.json", () => {
@@ -59,5 +61,31 @@ test("every listed exhibit has a maker", async () => {
       assert.equal(typeof source.make, "function", `${source.name} ${item.id}`);
       assert.ok(item.id.startsWith(`${source.name}:`), `${source.name} ${item.id}`);
     }
+  }
+});
+
+test("every Rideau Centre exhibit resolves to a maker or a known model file", async () => {
+  const [{ pieces }, garden, court, made] = await Promise.all([
+      import("../green/shop/pieces.ts"),
+      import("../green/shop/garden.ts"),
+      import("../green/shop/court.ts"),
+      import("../inside/made.ts"),
+    ]),
+    shop = new Set([...Object.keys(pieces), ...Object.keys(garden.pieces), ...Object.keys(court.pieces), "armchair"]),
+    names = new Set(made.names),
+    check = (plan: InsidePlan): void => {
+      if (plan.kind === "fitting") assert.ok(Object.hasOwn(fittings, plan.id), plan.id);
+      else if (plan.kind === "made") assert.ok(names.has(plan.id), plan.id);
+      else if (plan.kind === "model") assert.ok(plan.file.startsWith("/models/"), plan.file);
+      else if (plan.kind === "shop") assert.ok(shop.has(plan.id), plan.id);
+      else {
+        check(plan.base);
+        for (const part of plan.parts) check(part.plan);
+      }
+    };
+  for (const item of await insideSource.list()) {
+    const plan = insidePlan(item.id);
+    assert.ok(plan, item.id);
+    check(plan);
   }
 });
