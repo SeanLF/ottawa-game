@@ -102,6 +102,31 @@ export const tree = (leaves: boolean): V3 =>
     }
     return { at: bent.mul(have).add(foot), up };
   });
+export const blade = (reach: number): V3 =>
+  placed(() => {
+    const spot = row("tree"),
+      kind = row("kind"),
+      cs = kind.y.cos(),
+      sn = kind.y.sin(),
+      far = vec3(spot.x, spot.y, spot.z.add(0.3)).distance(live.me),
+      have = smoothstep(reach * 0.55, reach, far).oneMinus(),
+      own = turned(positionGeometry.mul(vec3(kind.x, spot.w, kind.x)), cs, sn),
+      gust = live.time
+        .mul(1.5)
+        .add(spot.x.mul(0.5))
+        .add(spot.y.mul(0.3))
+        .sin()
+        .mul(0.05)
+        .mul(attribute<"vec3">("color", "vec3").g)
+        .mul(spot.w);
+    return {
+      at: own
+        .add(vec3(gust.mul(0.8), 0, gust.mul(0.5)))
+        .mul(have)
+        .add(vec3(spot.x, spot.z.sub(0.03), spot.y.negate())),
+      up: vec3(0, 1, 0),
+    };
+  });
 export const shrub = (): V3 =>
   placed(() => {
     const spot = row("tree"),

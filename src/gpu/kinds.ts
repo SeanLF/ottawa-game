@@ -12,6 +12,7 @@ export type Kind =
   | "leaf"
   | "bark"
   | "shrub"
+  | "blade"
   | "glass"
   | "glow"
   | "water"
@@ -28,6 +29,7 @@ export interface Known {
   has: (attribute: string) => boolean;
 }
 const ROWS: readonly (readonly [RegExp, Kind])[] = [
+  [/^low-(turf|core)$/, "blade"],
   [/^(pitched|placed solarpunk|farTree|tree-flat|low-|bank|snow)/, "none"],
   [/^ground$/, "ground"],
   [/^(deck|lane|track)$/, "road"],

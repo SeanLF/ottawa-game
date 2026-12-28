@@ -1,4 +1,4 @@
-import { groundSkin } from "./ground.ts";
+import { groundSkin, sodOf } from "./ground.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -11,6 +11,7 @@ import {
   positionWorld,
   smoothstep,
   step,
+  transformNormalToView,
   uv,
   varying,
   vec2,
@@ -255,6 +256,19 @@ const makers = (world: World) => {
       const m = new Stuff({ roughness: 0.95 });
       m.colorNode = (ofObject.map(uv().mul(vec2(2, 1))) as unknown as V4).rgb.mul(0.7);
       m.positionNode = shapes.tree(false);
+      return m;
+    },
+    blade: (key: string) => {
+      const open = varying(attribute<"vec3">("color", "vec3").r),
+        seen = ofObject.map(uv()) as unknown as V4,
+        m = new Stuff({ side: THREE.DoubleSide, roughness: 0.8, alphaTest: 0.4 });
+      m.colorNode = vec4(
+        sodOf(world, positionWorld.xz).mul(evenly(seen.rgb).mul(4).add(0.5)).mul(open.add(0.35)),
+        seen.a,
+      );
+      holes.set(m, seen.a);
+      m.normalNode = transformNormalToView(vec3(0, 1, 0));
+      m.positionNode = shapes.blade(key === "low-turf" ? 5.5 : 15);
       return m;
     },
     shrub: () => {

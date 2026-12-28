@@ -3,7 +3,14 @@ import type { Pattern, Plan, Surface } from "../contracts/paving.ts";
 
 export type Ground = (x: number, y: number) => [road: number, walk: number, hard: number];
 type Corner = [x: number, y: number, road: number, walk: number, hard: number];
-export const GUTTER = 0.45;
+export const GUTTER = 0.45,
+  ROUNDED = 0.8;
+export const rounded = (far: (x: number, y: number) => number, x: number, y: number): number =>
+  (far(x - ROUNDED, y - ROUNDED) +
+    far(x + ROUNDED, y - ROUNDED) +
+    far(x - ROUNDED, y + ROUNDED) +
+    far(x + ROUNDED, y + ROUNDED)) /
+  4;
 const CELL = 2;
 const keep = (poly: Corner[], far: (c: Corner) => number): Corner[] =>
   poly.flatMap((a, k) => {

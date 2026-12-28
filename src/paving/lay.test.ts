@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GUTTER, type Ground, laid } from "./lay.ts";
+import { GUTTER, type Ground, laid, rounded } from "./lay.ts";
 import { plan } from "../contracts/paving.ts";
 
 const ring = [
@@ -111,4 +111,11 @@ test("where two patterns meet, a straight strip of the edge pattern lies between
     road,
   );
   assert.deepEqual([...same.keys()], ["fans"]);
+});
+test("rounding keeps a straight edge where it is and takes the teeth off a stepped one", () => {
+  const stepped = (x: number, y: number) => y - Math.floor(x);
+  assert.ok(Math.abs(rounded((x) => x - 3, 3, 7)) < 1e-9);
+  const off = (far: (x: number, y: number) => number) =>
+    Math.max(...[0.05, 0.5, 0.95].map((x) => Math.abs(far(x, x - 0.5))));
+  assert.ok(off((x, y) => rounded(stepped, x, y)) < off(stepped));
 });

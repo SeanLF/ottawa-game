@@ -92,7 +92,7 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
 };
 const FLAT = 0.35,
   TALL = 2,
-  CLOSE = 25,
+  CLOSE = 60,
   SPECK = 110;
 export const castTo = (high: number): number => (high < FLAT ? 0 : high < TALL ? CLOSE : Infinity);
 export const levelAt = (far: number, near: number, simple: boolean): Level =>
