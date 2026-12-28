@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { overPost } from "../core/room.ts";
 import { barrier, type Line, panels, run, without } from "./fences.ts";
 
 const bent: Line = [0, 150, 40, 11000, 100, 1000, 0, 0, 500];
@@ -27,11 +28,14 @@ test("a panel that touches the border of its block asks its own block for the gr
 });
 test("nobody gets through a fence, wherever they come from", () => {
   const b = barrier();
-  b.add([
-    [0, 0],
-    [30, 7],
-    [30, 60],
-  ]);
+  b.add(
+    [
+      [0, 0],
+      [30, 7],
+      [30, 60],
+    ],
+    1,
+  );
   for (let k = 0; k <= 100; k += 1)
     for (const side of [-1, 1]) {
       const x = (30 * k) / 100,
@@ -46,10 +50,13 @@ test("nobody gets through a fence, wherever they come from", () => {
 });
 test("a fence out of reach is not told", () => {
   const b = barrier();
-  b.add([
-    [0, 0],
-    [30, 0],
-  ]);
+  b.add(
+    [
+      [0, 0],
+      [30, 0],
+    ],
+    1,
+  );
   assert.equal(b.posts(15, 3, 1.6).length, 0);
 });
 test("a gate is one stiff leaf that stands on the ground of its hinge", () => {
@@ -70,4 +77,38 @@ test("a fence goes where it runs along the water and stays where it leaves it", 
     without(line, 0, 0, () => true),
     [],
   );
+});
+
+test("a fence has no holes, however near or far one asks", () => {
+  const b = barrier(),
+    [ax, ay, bx, by] = [-514.3, -640, -507.3, -652.55];
+  b.add(
+    [
+      [ax, ay],
+      [bx, by],
+    ],
+    1,
+  );
+  for (const room of [0.2, 0.6, 1.5, 3, 6, 20])
+    for (let k = 0; k <= 60; k += 1) {
+      const x = ax + ((bx - ax) * k) / 60,
+        y = ay + ((by - ay) * k) / 60;
+      assert.ok(
+        b.posts(x, y, room).some((p) => Math.hypot(p.x - x, p.y - y) < 0.01),
+        `open at ${x}, ${y} from ${room}`,
+      );
+    }
+});
+test("a fence is as high as it is drawn, so feet above it pass", () => {
+  const b = barrier();
+  b.add(
+    [
+      [0, 0],
+      [30, 0],
+    ],
+    1,
+  );
+  const [p] = b.posts(15, 0.2, 1);
+  assert.equal(p.tall, 1);
+  assert.deepEqual([overPost(p, 0), overPost(p, 0.5), overPost(p, 1.05)], [false, false, true]);
 });

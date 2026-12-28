@@ -255,6 +255,7 @@ export const rinks = async (
       busy = layers().people && me.lift < 90 && hour >= from && hour < to;
     stick.count = puck.count = 0;
     peopled = busy;
+    for (const { built } of benched()) built.shines?.();
     boots.begin();
     if (busy)
       for (const { open, loop, frame } of all) {

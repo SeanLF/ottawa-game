@@ -18,7 +18,7 @@ const rows = table.fences as unknown as Record<string, Line[]>,
 const wall = barrier();
 for (const [key, list] of Object.entries(rows)) {
   const [i, j] = key.split(",").map(Number);
-  for (const l of list) wall.add(run(l, i, j));
+  for (const l of list) wall.add(run(l, i, j), l[1] / 100);
 }
 test("the low fence along a court goes, the rest of the same fence stays", () => {
   const [kept, ...more] = beside([0, 100, 5, -4000, -50, 4000, 0, 3000, 0, 0, -2000], 0, 0, [ring]);

@@ -68,7 +68,7 @@ export const boardSkin = (glow: Glow): Surface => {
       return {
         look: "frost",
         pixel: mix(vec3(0.075, 0.095, 0.11), vec3(0.86, 0.89, 0.92), seam) as V3,
-        glow: tint.mul(seam).mul(now.night).mul(1.5) as V3,
+        glow: tint.mul(seam).mul(now.night).mul(0.8) as V3,
         shape: () => ({
           at: positionGeometry.sub(vec3(0, hide.mul(900), 0)) as V3,
           up: normalGeometry,

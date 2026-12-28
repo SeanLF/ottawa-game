@@ -107,38 +107,51 @@ export const panels = (line: Line, i: number, j: number, names: readonly string[
     });
   });
 };
+interface Rail {
+  a: Point;
+  b: Point;
+  tall: number;
+}
+export interface Solid {
+  x: number;
+  y: number;
+  r: number;
+  fence: true;
+  tall: number;
+}
 export const barrier = () => {
-  const cells = new Map<number, number[][]>(),
-    key = (x: number, y: number) => (Math.floor(x / GRID) + 32768) * 65536 + Math.floor(y / GRID) + 32768;
+  const cells = new Map<number, Rail[]>(),
+    slot = (v: number) => Math.floor(v / GRID),
+    key = (i: number, j: number) => (i + 32768) * 65536 + j + 32768;
+  const over = (x0: number, y0: number, x1: number, y1: number): number[] => {
+    const out: number[] = [];
+    for (let i = slot(x0); i <= slot(x1); i += 1) for (let j = slot(y0); j <= slot(y1); j += 1) out.push(key(i, j));
+    return out;
+  };
   return {
-    add: (at: readonly Point[]): void => {
+    add: (at: readonly Point[], tall: number): void => {
       for (let k = 1; k < at.length; k += 1) {
-        const [ax, ay] = at[k - 1],
-          [bx, by] = at[k],
-          far = Math.hypot(bx - ax, by - ay),
-          n = Math.max(1, Math.ceil(far / GRID)),
-          seen = new Set<number>();
-        for (let q = 0; q <= n * 2; q += 1)
-          seen.add(key(ax + ((bx - ax) * q) / (n * 2), ay + ((by - ay) * q) / (n * 2)));
-        for (const c of seen) {
+        const a = at[k - 1],
+          b = at[k],
+          rail = { a, b, tall };
+        for (const c of over(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]))) {
           const had = cells.get(c);
-          if (had) had.push([ax, ay, bx, by]);
-          else cells.set(c, [[ax, ay, bx, by]]);
+          if (had) had.push(rail);
+          else cells.set(c, [rail]);
         }
       }
     },
-    posts: (x: number, y: number, room: number): { x: number; y: number; r: number; fence: true }[] => {
-      const seen = new Set<number[]>(),
-        out: { x: number; y: number; r: number; fence: true }[] = [];
-      for (const dx of [-room, room])
-        for (const dy of [-room, room]) for (const s of cells.get(key(x + dx, y + dy)) ?? []) seen.add(s);
-      for (const [ax, ay, bx, by] of seen) {
-        const ux = bx - ax,
-          uy = by - ay,
-          t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))),
-          px = ax + ux * t,
-          py = ay + uy * t;
-        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN, fence: true });
+    posts: (x: number, y: number, room: number): Solid[] => {
+      const out: Solid[] = [];
+      for (const { a, b, tall } of new Set(
+        over(x - room, y - room, x + room, y + room).flatMap((c) => cells.get(c) ?? []),
+      )) {
+        const ux = b[0] - a[0],
+          uy = b[1] - a[1],
+          t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1))),
+          px = a[0] + ux * t,
+          py = a[1] + uy * t;
+        if (Math.hypot(px - x, py - y) < room) out.push({ x: px, y: py, r: THIN, fence: true, tall });
       }
       return out;
     },

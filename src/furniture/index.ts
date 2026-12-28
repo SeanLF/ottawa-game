@@ -108,7 +108,7 @@ export const furniture = async (
         )
       : []) {
       made.parts.push(...panels(l, i, j, fences?.names ?? []));
-      wall.add(run(l, i, j));
+      wall.add(run(l, i, j), l[1] / 100);
     }
     return made;
   };
@@ -176,7 +176,7 @@ export const furniture = async (
         cm(by - ay),
       ];
       parts.push(...panels(l, i, j, fences?.names ?? []));
-      own.add(run(l, i, j));
+      own.add(run(l, i, j), l[1] / 100);
     }
     forgets(key);
     guests.set(key, {

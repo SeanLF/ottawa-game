@@ -8,7 +8,9 @@ import {
   instanceIndex,
   mix,
   normalGeometry,
+  normalView,
   positionGeometry,
+  positionViewDirection,
   smoothstep,
   varying,
   vec3,
@@ -41,9 +43,13 @@ export const ice = () => {
   m.colorNode = mix(vec3(0.38, 0.65, 0.78), vec3(0.82, 0.9, 0.94), milk) as unknown as V3;
   m.roughnessNode = mix(float(0.06), float(0.5), milk) as unknown as F;
   m.opacityNode = mix(float(0.62), float(0.95), milk) as unknown as F;
-  m.emissiveNode = vec3(0.45, 0.66, 0.86)
-    .mul(now.night.mul(0.85).add(0.05))
-    .add(lampAt(now.time.mul(SLOW).add(deep.mul(2))).mul(now.night.mul(0.12))) as unknown as V3;
+  const rim = float(1).sub(normalView.dot(positionViewDirection).abs()).pow(2.5),
+    low = exp(positionGeometry.y.max(0).mul(-1.1)),
+    clear = mix(float(0.35), float(1), milk);
+  m.emissiveNode = vec3(0.5, 0.7, 0.9)
+    .mul(rim.mul(0.3).add(milk.mul(0.05)).add(0.015))
+    .add(lampAt(now.time.mul(SLOW).add(deep.mul(0.4))).mul(low.mul(clear).mul(0.42).add(rim.mul(0.12))))
+    .mul(now.night) as unknown as V3;
   return m;
 };
 export const front = () =>
@@ -64,7 +70,7 @@ export const shine = () =>
         seed = varying(hash(instanceIndex).mul(6)) as unknown as F,
         glow = lampAt(now.time.mul(SLOW).add(seed))
           .mul(now.night)
-          .mul(float(0.07).add(exp(float(-7).mul(float(0.46).sub(up))).mul(0.38)));
+          .mul(float(0.02).add(exp(float(-7).mul(float(0.46).sub(up))).mul(0.16)));
       return {
         look: "mark",
         unlit: true,

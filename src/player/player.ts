@@ -1118,7 +1118,7 @@ export const player = ({
     }
     if (!room) {
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
-      meets((at) => atPost(stems, at, me.lift));
+      meets((at) => atPost(stems, at, me.lift + hop));
       yielding(x, y);
       const got =
         met && touch && ride && own(ride).draw === "motor"
@@ -2128,7 +2128,7 @@ export const player = ({
       room || me.lift > 3.5
         ? []
         : posts(me.x, me.y, BRANCHES + Math.hypot(m.vx, m.vy) * dt).filter(
-            (p) => onHis(his, p.z ?? foots(p.x, p.y)) && !overPost(p, me.lift),
+            (p) => onHis(his, p.z ?? foots(p.x, p.y)) && !overPost(p, me.lift + hop),
           );
     boxes = room || me.lift > 1.6 ? [] : [...rides(), ...jets.solid()].filter(here);
     folk = riding() ? [...people()].filter(here) : [];

@@ -124,7 +124,7 @@ const cityOf = async (): Promise<City> => {
                 (stock?.rows[key] ?? []).filter((r) => stock?.kinds[r[0]].city !== 2),
               ),
               fence = barrier();
-            for (const l of fences?.rows[key] ?? []) fence.add(run(l, i, j));
+            for (const l of fences?.rows[key] ?? []) fence.add(run(l, i, j), l[1] / 100);
             const trees: Post[] = Array.from({ length: T.length / 6 }, (_, k) => k * 6)
               .filter((k) => T[k + 5] <= 0.5 && deck(T[k], T[k + 1]) === null)
               .map((k) => ({ x: T[k], y: T[k + 1], z: T[k + 2], r: Math.min(0.45, 0.1 + T[k + 3] * 0.02), skirt: 0 }));

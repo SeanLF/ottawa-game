@@ -79,7 +79,10 @@ const iceParts = (spill?: { map: THREE.Texture; glow: Glow }): Parts => {
   if (!spill) return { ...base, glow: lampGlow };
   const { far, where } = spillAt(spill.map, p.div(half.mul(2)).add(0.5) as V2),
     amount = float(1).sub(far).clamp(0, 1) as F;
-  return { ...base, glow: lampGlow.add(edgeColour(spill.glow, where).mul(amount).mul(now.night)) as V3 };
+  return {
+    ...base,
+    glow: lampGlow.mul(0.45).add(edgeColour(spill.glow, where).mul(amount.mul(amount)).mul(now.night).mul(0.28)) as V3,
+  };
 };
 const plain = new Surface("rink", () => iceParts());
 const glowing = new WeakMap<Loop, { glow: Glow; surface: Surface }>();

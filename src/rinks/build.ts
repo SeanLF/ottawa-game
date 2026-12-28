@@ -8,6 +8,7 @@ import type { Post } from "../core/room";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
 import { boardMesh, type Glow } from "./glow";
+import { halo } from "./halo";
 import { sheet } from "./sheet";
 
 export interface Rink {
@@ -31,6 +32,7 @@ export interface Built {
   level: number;
   seats: Seat[];
   posts: Post[];
+  shines?: () => void;
   lamps: [number, number, number, number][];
 }
 type Height = (x: number, y: number) => number | null;
@@ -437,5 +439,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
     }
   group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show, rink.glow));
   if (board) group.add(board);
-  return { group, level, seats, posts, lamps };
+  const round = rink.glow ? halo(loop, rink.glow, level) : null;
+  if (round) group.add(round.group);
+  return { group, level, seats, posts, lamps, shines: round?.step };
 };
