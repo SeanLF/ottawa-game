@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { covered } from "./cover.ts";
 import { type Path, rail, spot, TUNNEL } from "./timetable.ts";
 
 const RING = 3,
@@ -21,12 +22,13 @@ const RING = 3,
   SHINE = [1.5, 1.3, 0.95];
 export const visibleAt = (x: number, y: number, cx: number, cy: number, far: number): boolean =>
   Math.hypot(x - cx, y - cy) < far;
-export const stretches = ({ far, kind }: Path): [from: number, to: number][] => {
-  const out: [number, number][] = [];
+export const stretches = ({ far, kind, z, low }: Path): [from: number, to: number][] => {
+  const out: [number, number][] = [],
+    shut = (k: number): boolean => kind[k] === TUNNEL && (!z || !low || covered(low[k], z[k]));
   for (let k = 1, start = -1; k < kind.length; k += 1) {
-    if (kind[k] === TUNNEL && start < 0) start = k;
-    if (start >= 0 && (kind[k] !== TUNNEL || k === kind.length - 1)) {
-      if (far[k] - far[start] > RING) out.push([far[start], far[k]]);
+    if (shut(k) && start < 0) start = k;
+    if (start >= 0 && (!shut(k) || k === kind.length - 1)) {
+      if (far[k] - far[start] > RING) out.push([far[start], far[shut(k) ? k : k - 1]]);
       start = -1;
     }
   }

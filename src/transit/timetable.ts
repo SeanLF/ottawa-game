@@ -1,3 +1,4 @@
+import { sunk } from "./cover.ts";
 import rules from "./rules.json" with { type: "json" };
 
 export interface Raw {
@@ -123,7 +124,7 @@ const dense = (
   return { at: out.at, z: high && Float64Array.from(out.z), low: floor && Float64Array.from(out.low), kind: out.kind };
 };
 const pathOf = (raw: Raw["paths"][number], { ride, stand, bend: reach, grain }: How): Path => {
-  const { z, low, ...line } = dense(raw, grain),
+  const { z: laid, low, ...line } = dense(raw, grain),
     n = line.kind.length,
     at = Float64Array.from(line.at),
     far = new Float64Array(n),
@@ -138,6 +139,7 @@ const pathOf = (raw: Raw["paths"][number], { ride, stand, bend: reach, grain }: 
       );
   for (let k = 1; k < n; k += 1)
     far[k] = far[k - 1] + Math.hypot(at[k * 2] - at[k * 2 - 2], at[k * 2 + 1] - at[k * 2 - 1]);
+  const z = laid && low ? sunk({ far, z: laid, low, under: line.kind.map((mark) => mark === TUNNEL) }) : laid;
   const turn = (k: number, r: number) => {
     const a = seek(far, far[k] - r) - 1,
       b = seek(far, far[k] + r),
