@@ -167,7 +167,7 @@
   "colour": "#ffe9cc",
   "tail": {
     "reach": 2.5,
-    "power": 6,
+    "power": 0.8,
     "brake": 3,
     "colour": "#ff1408"
   }
