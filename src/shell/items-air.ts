@@ -3,6 +3,7 @@ import type { Fly } from "../fly/flight.ts";
 import type { Load } from "../planes/cart.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { centred, type Source } from "./items-source.ts";
+import { sized } from "./items-sized.ts";
 
 const MOMENT = 10;
 const snowbird = async (many: number): Promise<THREE.Object3D> => {
@@ -68,51 +69,42 @@ const cartOf = async (load: Load): Promise<THREE.Object3D> => {
 interface Entry {
   key: string;
   name: string;
-  radius: number;
-  height: number;
   make: () => Promise<THREE.Object3D>;
 }
-const entry = (
-  key: string,
-  name: string,
-  radius: number,
-  height: number,
-  make: () => Promise<THREE.Object3D>,
-): Entry => ({ key, name, radius, height, make });
-const HULLS: [name: string, radius: number, height: number][] = [
-  ["airliner", 22, 14],
-  ["turboprop", 16, 9],
-  ["small aeroplane", 7, 3.5],
-  ["fighter jet", 11, 6],
+const entry = (key: string, name: string, make: () => Promise<THREE.Object3D>): Entry => ({ key, name, make });
+const HULLS = [
+  "airliner",
+  "turboprop",
+  "small aeroplane",
+  "fighter jet",
+  "police helicopter",
+  "helicopter",
+  "air ambulance",
 ];
 const ENTRIES: Entry[] = [
-  entry("snowbird", "Snowbirds jet", 6, 4.5, () => snowbird(1)),
-  entry("snowbirds", "Snowbirds formation", 45, 20, () => snowbird(9)),
-  ...HULLS.map(([name, radius, height], k) => entry(`hull-${k}`, name, radius, height, () => hull(k))),
-  ...["police helicopter", "helicopter", "air ambulance"].map((name, k) =>
-    entry(`hull-${4 + k}`, name, 9, 5, () => hull(4 + k)),
-  ),
-  entry("balloon", "hot air balloon", 9, 22, () => flown("balloon")),
-  entry("drone", "ride-on drone", 1.6, 2.4, () => flown("drone")),
-  entry("broom", "flying broom", 1.4, 2, () => flown("broom")),
-  entry("parachute", "parachute", 5, 7, parachute),
-  entry("cart-open", "open baggage cart", 1.8, 2, () => cartOf("open")),
-  entry("cart-curtain", "curtain baggage cart", 1.8, 2, () => cartOf("curtain")),
+  entry("snowbird", "Snowbirds jet", () => snowbird(1)),
+  entry("snowbirds", "Snowbirds formation", () => snowbird(9)),
+  ...HULLS.map((name, k) => entry(`hull-${k}`, name, () => hull(k))),
+  entry("balloon", "hot air balloon", () => flown("balloon")),
+  entry("drone", "ride-on drone", () => flown("drone")),
+  entry("broom", "flying broom", () => flown("broom")),
+  entry("parachute", "parachute", parachute),
+  entry("cart-open", "open baggage cart", () => cartOf("open")),
+  entry("cart-curtain", "curtain baggage cart", () => cartOf("curtain")),
 ];
 
 export const airSource: Source = {
   name: "air",
   list: async () =>
     ENTRIES.map(
-      ({ key, name, radius, height }): Exhibit => ({
-        id: `air:${key}`,
-        name,
-        kind: key,
-        group: "Aircraft",
-        source: "air",
-        radius,
-        height,
-      }),
+      ({ key, name }): Exhibit =>
+        sized({
+          id: `air:${key}`,
+          name,
+          kind: key,
+          group: "Aircraft",
+          source: "air",
+        }),
     ),
   make: async (id) => {
     const found = ENTRIES.find((one) => `air:${one.key}` === id);

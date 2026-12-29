@@ -4,36 +4,21 @@ import laid from "../events/laid.json" with { type: "json" };
 import { carved, FESTIVAL } from "./items-festival.ts";
 import { load } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { centred, type Source } from "./items-source.ts";
+import { sized } from "./items-sized.ts";
 
 const PIECES: string[] = [
   ...new Set(Object.values(laid).flatMap((plan) => plan.pieces.map(([model]) => String(model)))),
 ].sort();
-const sizeOf = (name: string): { radius: number; height: number } => {
-  if (/^(lights|bunting)/.test(name)) return { radius: Number(name.split("_").at(-1)) / 2, height: 7 };
-  if (name === "snow_slides") return { radius: 16, height: 6 };
-  if (name === "tug_rope") return { radius: 9, height: 2 };
-  if (name === "lit_tree") return { radius: 3, height: 9 };
-  if (name === "lit_gate") return { radius: 3, height: 4 };
-  if (name === "lit_star") return { radius: 2, height: 3.4 };
-  if (name === "lit_balls") return { radius: 2.4, height: 2.4 };
-  if (name.startsWith("carved_")) return { radius: 2.4, height: 2.6 };
-  if (name.startsWith("ribs_")) return { radius: 6, height: 5 };
-  if (name.startsWith("stage_")) return { radius: 4, height: 3 };
-  if (name.startsWith("tulips_")) return { radius: 3, height: 1 };
-  return { radius: 2.4, height: 3 };
-};
 interface Extra {
   name: string;
   label: string;
-  radius: number;
-  height: number;
 }
 const EXTRAS: Extra[] = [
-  { name: "hut", label: "warm hut", radius: 2.6, height: 3.6 },
-  { name: "bench", label: "canal bench", radius: 1.4, height: 1 },
-  { name: "fire", label: "canal fire", radius: 2.4, height: 1 },
-  { name: "xmas_tree", label: "Christmas tree", radius: 2.4, height: 6.7 },
+  { name: "hut", label: "warm hut" },
+  { name: "bench", label: "canal bench" },
+  { name: "fire", label: "canal fire" },
+  { name: "xmas_tree", label: "Christmas tree" },
 ];
 const xmas = async (): Promise<THREE.Object3D> => {
   const [{ resolve }, { treeOf }] = await Promise.all([import("../design/things.ts"), import("../green/grove.ts")]),
@@ -123,6 +108,7 @@ const rope = (): THREE.Object3D => {
   mesh.name = "tug rope";
   return mesh;
 };
+const OFF_SLOT = /^(hut|bench|fire|snow_slides|stage_\w+)$/;
 const makeOf = async (name: string): Promise<THREE.Object3D> => {
   const festival = FESTIVAL.find((one) => one.name === name);
   if (festival) return festival.make();
@@ -159,34 +145,19 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
 export const eventSource: Source = {
   name: "event",
   list: async () => [
-    ...PIECES.map((name): Exhibit => {
-      const { radius, height } = sizeOf(name);
-      return {
-        id: `event:${name}`,
-        name: name.replaceAll("_", " "),
-        kind: name,
-        group: "Seasons and events",
-        source: "event",
-        radius,
-        height,
-      };
-    }),
-    ...[...EXTRAS, ...FESTIVAL].map(
-      ({ name, label, radius, height }): Exhibit => ({
-        id: `event:${name}`,
-        name: label,
-        kind: name,
-        group: "Seasons and events",
-        source: "event",
-        radius,
-        height,
-      }),
+    ...[...PIECES.map((name) => ({ name, label: name.replaceAll("_", " ") })), ...EXTRAS, ...FESTIVAL].map(
+      ({ name, label }): Exhibit =>
+        sized({ id: `event:${name}`, name: label, kind: name, group: "Seasons and events", source: "event" }),
     ),
   ],
   make: async (id) => {
     const name = id.slice("event:".length);
     if (!PIECES.includes(name) && ![...EXTRAS, ...FESTIVAL].some((one) => one.name === name))
       throw new Error(`no event piece ${id}`);
-    return makeOf(name);
+    const made = await makeOf(name);
+    if (!OFF_SLOT.test(name)) return made;
+    const group = centred(made);
+    group.userData = { ...made.userData };
+    return group;
   },
 };

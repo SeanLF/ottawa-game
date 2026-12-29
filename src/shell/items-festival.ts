@@ -65,28 +65,20 @@ const chalk = async (): Promise<THREE.Object3D> => {
 export interface Extra {
   name: string;
   label: string;
-  radius: number;
-  height: number;
   make: () => Promise<THREE.Object3D>;
 }
-const extra = (
-  name: string,
-  label: string,
-  radius: number,
-  height: number,
-  make: () => Promise<THREE.Object3D>,
-): Extra => ({ name, label, radius, height, make });
+const extra = (name: string, label: string, make: () => Promise<THREE.Object3D>): Extra => ({ name, label, make });
 export const FESTIVAL: Extra[] = [
-  extra("barrier", "road closure barrier", 1.3, 1.1, () => barrier(1)),
-  extra("barrier_line", "street closed by barriers", 6.3, 1.1, () => barrier(5)),
-  extra("flag", "festival flag", 0.8, 2.6, flag),
-  extra("red_cap", "red maple leaf cap", 0.3, 0.3, () => worn(1)),
-  extra("white_cap", "white maple leaf cap", 0.3, 0.3, () => worn(2)),
-  extra("foam_hat", "foam hat", 0.4, 0.6, () => worn(3)),
-  extra("cape", "flag over the shoulders", 0.6, 1.1, () => worn(4)),
-  ...crews.crews.map((_, k) => extra(`rib_banner_${k + 1}`, `rib stall banner ${k + 1}`, 3, 4, () => cloth(k))),
-  extra("carving_tools", "ice carver's chisel and mallet", 0.3, 0.4, chisel),
-  extra("sledge", "slide sled sheet", 0.7, 0.3, sledge),
-  extra("tug_lines", "tug of war lines", 9, 0.1, chalk),
+  extra("barrier", "road closure barrier", () => barrier(1)),
+  extra("barrier_line", "street closed by barriers", () => barrier(5)),
+  extra("flag", "festival flag", flag),
+  extra("red_cap", "red maple leaf cap", () => worn(1)),
+  extra("white_cap", "white maple leaf cap", () => worn(2)),
+  extra("foam_hat", "foam hat", () => worn(3)),
+  extra("cape", "flag over the shoulders", () => worn(4)),
+  ...crews.crews.map((_, k) => extra(`rib_banner_${k + 1}`, `rib stall banner ${k + 1}`, () => cloth(k))),
+  extra("carving_tools", "ice carver's chisel and mallet", chisel),
+  extra("sledge", "slide sled sheet", sledge),
+  extra("tug_lines", "tug of war lines", chalk),
 ];
 export const carved = carving;
