@@ -76,6 +76,7 @@ import { maman } from "./maman.ts";
 import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.ts";
 import { rideau, RINGS as WINGS } from "./rideau.ts";
 import { roofsOf } from "./roofs.ts";
+import { atEaves, levelled } from "./scan.ts";
 import { stewart } from "./stewart.ts";
 import { tabaret } from "./tabaret.ts";
 import { thunderhead } from "./thunderhead.ts";
@@ -232,9 +233,12 @@ const build = async (row, detail) => {
     DEEP = row.deep ?? -4,
     tone = (look) => row.tones?.[look.split(":")[0]],
     flat = (p) => !p.shape || p.shape === "flat";
-  const parts = [...from.parts, ...(row.more ?? []).map((p) => traced(framed(row.frame ?? 0, p)))].map((q, k) => {
-    const p = { ...q, ...(own[k] && framed(row.frame ?? 0, own[k])) },
-      m = middle(p.ring),
+  const raw = [...from.parts, ...(row.more ?? []).map((p) => traced(framed(row.frame ?? 0, p)))].map((q, k) => ({
+    ...q,
+    ...(own[k] && framed(row.frame ?? 0, own[k])),
+  }));
+  const parts = levelled(raw).map((p, k) => {
+    const m = middle(p.ring),
       size = sizeOf(p.ring),
       slab = !p.wall && !p.roof,
       cluster = Boolean(row.posts) && slab && size < row.posts.most && p.ring.length === 4 && flat(p),
@@ -341,8 +345,12 @@ const build = async (row, detail) => {
         continue;
       }
       if (!p.glass) {
-        const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3));
-        s.wall("solid", w, wing ? "windowed" : stone, p.tone ?? tone(wing ? "windowed" : stone));
+        const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3)),
+          { stone: below, roof: above } = atEaves(p, w),
+          cover = table.roofs[p.roof3] ?? row.cover ?? "flat",
+          face = wing ? "windowed" : stone;
+        if (below) s.wall("solid", below, face, p.tone ?? tone(face));
+        if (above) s.wall("solid", above, cover, tone(cover));
         if (detail && (p.crown ?? row.crown) && flat(p))
           battlements(s, w, { ...CROWN, ...row.crown }, row.trim ?? stone, tone(row.trim ?? stone));
         continue;
