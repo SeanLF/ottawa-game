@@ -19,7 +19,7 @@ export const carBody = (scene: THREE.Scene, yard: Yard, make: Vehicle) => {
       contact.end();
       fine.place();
     },
-    patch: (place: THREE.Matrix4): void => {
+    touch: (place: THREE.Matrix4): void => {
       contact.put(place, make);
     },
   };

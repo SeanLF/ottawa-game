@@ -117,7 +117,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
       turn.setFromAxisAngle(up, p.face + Math.PI / 2).multiply(dive.setFromAxisAngle(side, tip - Math.atan(slope))),
       one,
     );
-    body.patch(place);
+    body.touch(place);
     place.multiply(tilt.makeRotationZ(-sway(move, v))).multiply(tilt.makeRotationX(-pitch(move)));
     const armed = hold.astride !== null && glass >= 0;
     if (armed && !asked) {
