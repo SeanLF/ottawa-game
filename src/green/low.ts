@@ -299,7 +299,7 @@ const lowSurface = (name: MaterialLook, source: THREE.Texture, card: boolean): S
     },
     THREE.DoubleSide,
   );
-  return Object.assign(made, { alphaTest: 0.4, alphaToCoverage: true });
+  return Object.assign(made, { alphaTest: 0.4 });
 };
 const cardShape = (() => {
   const at: number[] = [],
@@ -381,7 +381,6 @@ const build = async (scene: THREE.Scene) => {
             map: pages[LOW.indexOf("meadow")],
             side: THREE.DoubleSide,
             alphaTest: 0.4,
-            alphaToCoverage: true,
           })
         : lowSurface(identified(family("low", "near")), pages[k], false);
     if (turf) named(family("low", kind === "turf" ? "turf" : "core"), m);

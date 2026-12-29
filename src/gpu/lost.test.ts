@@ -14,6 +14,13 @@ test("no material uses the old shader hooks, because WebGPU ignores them", () =>
   assert.deepEqual(found, []);
 });
 
+test("no material asks for alpha to coverage, because rooms draw one sample and its half values let the street shine through hair", () => {
+  const found = globSync("src/**/*.ts", { exclude: ["src/**/*.test.ts"] }).filter((file) =>
+    readFileSync(file, "utf8").includes("alphaToCoverage"),
+  );
+  assert.deepEqual(found, []);
+});
+
 test("no shader text remains outside tests and the WebGL bake pages", () => {
   const bake = new Set(["src/green/bake.ts", "src/green/low-bake.ts", "src/green/shop/look.ts", "src/people/look.ts"]);
   const found = globSync(["src/**/*.ts", "src/**/*.tsx"], {

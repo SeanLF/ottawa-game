@@ -157,7 +157,6 @@ export const shrubSkin = (leaves: THREE.Texture): { skin: THREE.NodeMaterial; al
     thicknessPowerNode: float(3),
     thicknessScaleNode: float(0.7),
   });
-  m.alphaToCoverage = true;
   shapes.place(m, shapes.shrub());
   return { skin: m, alpha };
 };

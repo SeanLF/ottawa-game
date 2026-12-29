@@ -260,7 +260,6 @@ const makers = (world: World) => {
         own = mix(green, gold, fall.mul(ever.oneMinus())).mul(crowned()) as unknown as V3,
         m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });
       m.colorNode = vec4(own, seen.a);
-      m.alphaToCoverage = true;
       m.normalNode = normalView.mul(faceDirection);
       holes.set(m, seen.a);
       m.thicknessColorNode = own.mul(vec3(1.15, 1.28, 0.7)) as never;

@@ -390,10 +390,7 @@ const fades = (from: number[] | null, to: number[] | null) => ({
   FADE_OUT: to ? `vec2(${to[1].toFixed(1)}, ${to[2].toFixed(1)})` : "vec2(1e6, 2e6)",
 });
 const material = (leaves: THREE.Texture, variant: Variant<"shrub">, from: number[] | null, to: number[] | null) => {
-  const m = named(
-    family("shrub", variant),
-    new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),
-  );
+  const m = named(family("shrub", variant), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4 }));
   m.defines = fades(from, to);
   m.userData.told = { leaves: { value: leaves } };
   return m;
