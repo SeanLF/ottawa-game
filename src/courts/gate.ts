@@ -7,8 +7,8 @@ import type { Gate } from "./build";
 import { gateLeaf, gatePose } from "./gate-pose.ts";
 import { swing } from "./yards";
 
-export const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
-  ROOM = 24;
+export const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+const ROOM = 24;
 const bar = (
   x: number,
   y: number,
