@@ -40,6 +40,7 @@ import type { Rows } from "./motion";
 import { past } from "../core/past";
 import { sendRows } from "../draw/rows";
 import { fineOf, puts } from "./fine";
+import { faceOf } from "./face-share.ts";
 import heads from "./heads.json";
 import { type Head, headOf, lends, REACH } from "./heads";
 import { type Met, type Mood, moodOf } from "./mood";
@@ -141,7 +142,19 @@ const dress = (
     bones = bonesIn(each(texture(first.table.value), ({ table }) => table.value)),
     neck = each(uniform(new THREE.Vector3()), (own) => own.neck),
     detail = fine
-      ? features(fine.fine, attribute<"vec4">("mood", "vec4"), attribute<"vec4">("mien", "vec4"))
+      ? features(
+          {
+            uGoes: each(texture(fine.fine.uGoes.value), (own) => (own.head ?? EMPTY).fine.uGoes.value),
+            uFrom: each(uniform(0, "int"), (own) => (own.head ?? EMPTY).fine.uFrom.value),
+            uBalls: [
+              each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBalls.value[0]),
+              each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBalls.value[1]),
+            ],
+            uBrow: each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBrow.value),
+          } as unknown as Parameters<typeof features>[0],
+          attribute<"vec4">("mood", "vec4"),
+          attribute<"vec4">("mien", "vec4"),
+        )
       : undefined;
   return personSurface(name, {
     map: each(texture(first.map), ({ map }) => map),
@@ -453,7 +466,7 @@ const bodies = (
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
             person: Person = { map, table, skull: look.skull, neck: look.neck, cut: look.cut, head },
-            m = dress(all[k].id + " face", person, { faced: true, fine: head }),
+            m = faceOf(person, head, (first, own) => dress("person face", first, { faced: true, fine: own })),
             geometry = share(new THREE.BufferGeometry(), f.geometry),
             mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
           mesh.userData.person = person;

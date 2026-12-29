@@ -228,7 +228,18 @@ export const figure = async (
   whole.add(skinned, new THREE.Object3D());
   const mien = { mood: uniform(new THREE.Vector4()), mien: uniform(new THREE.Vector4()) },
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
-    detail = features(head.fine, mien.mood, mien.mien),
+    detail = features(
+      {
+        uGoes: texture(head.fine.uGoes.value).onObjectUpdate(() => head.fine.uGoes.value),
+        uFrom: reference("value", "int", head.fine.uFrom),
+        uBalls: [uniform(head.fine.uBalls.value[0]), uniform(head.fine.uBalls.value[1])] as unknown as Parameters<
+          typeof features
+        >[0]["uBalls"],
+        uBrow: reference("value", "vec4", head.fine.uBrow),
+      } as unknown as Parameters<typeof features>[0],
+      mien.mood,
+      mien.mien,
+    ),
     fine = new THREE.Mesh(new THREE.BufferGeometry(), personSurface("player face", { ...form, detail }));
   let pieces = 0,
     met: Met | null = null;
