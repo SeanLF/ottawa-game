@@ -85,6 +85,7 @@ export const once = (
   return {
     line,
     eye,
+    pass: main,
     drawAt: (share: number) => {
       main.setResolutionScale(share);
       shaded.setResolutionScale(share);
@@ -148,6 +149,33 @@ export const pipe = (
   return line;
 };
 
+export const compilePassObjects = (
+  renderer: THREE.WebGPURenderer,
+  pass: THREE.PassNode,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  meshes: THREE.Mesh[],
+): Promise<void> => {
+  const target = renderer.getRenderTarget(),
+    mrt = renderer.getMRT(),
+    group = new THREE.Group(),
+    culled = meshes.map((mesh) => mesh.frustumCulled);
+  group.children = meshes;
+  group.matrixWorldAutoUpdate = false;
+  pass.renderTarget.samples = 0;
+  pass.renderTarget.texture.type = renderer.getOutputBufferType();
+  renderer.setRenderTarget(pass.renderTarget);
+  renderer.setMRT(pass.getMRT());
+  for (const mesh of meshes) mesh.frustumCulled = false;
+  try {
+    return renderer.compileAsync(group, camera.clone(), scene);
+  } finally {
+    for (const [i, mesh] of meshes.entries()) mesh.frustumCulled = culled[i];
+    renderer.setRenderTarget(target);
+    renderer.setMRT(mrt);
+  }
+};
+
 type Room = RoomView<THREE.Scene, THREE.PerspectiveCamera>;
 export class RoomPass extends THREE.PassNode {
   private clearColor = new THREE.Color();
@@ -169,24 +197,9 @@ export class RoomPass extends THREE.PassNode {
     this.setResolutionScale(share);
   }
 
-  prepare(renderer: THREE.WebGPURenderer, camera: THREE.Camera): void {
-    const target = renderer.getRenderTarget(),
-      layers = renderer.getMRT();
-    this.renderTarget.samples = 0;
-    this.renderTarget.texture.type = renderer.getOutputBufferType();
-    renderer.setRenderTarget(this.renderTarget);
-    renderer.setMRT(this.getMRT());
-    try {
-      renderer.render(this.scene, camera);
-    } finally {
-      renderer.setRenderTarget(target);
-      renderer.setMRT(layers);
-    }
-  }
-
   override updateBefore(frame: THREE.NodeFrame): boolean | undefined {
     const renderer = frame.renderer;
-    if (!renderer) return;
+    if (!renderer || (renderer as unknown as { _precompilationState: unknown })._precompilationState) return;
     const view = this.city?.view;
     if (view?.enabled)
       this.eye.setViewOffset(view.fullWidth, view.fullHeight, view.offsetX, view.offsetY, view.width, view.height);
@@ -261,5 +274,10 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
     group.add(over.mesh);
     guest(scene, group, show);
   };
-  return { draw, cover, drop: scenes.drop };
+  const shaders = (room: Room): THREE.Mesh[] => {
+    const kept = scenes.get(room.scene, () => make(room));
+    kept.meshes[0] ??= new THREE.Mesh(kept.geometry, kept.material);
+    return [kept.over.mesh, kept.meshes[0]];
+  };
+  return { draw, cover, shaders, drop: scenes.drop };
 };
