@@ -1,6 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { backOfSlope, levelled } from "./scan.ts";
+import { backOfSlope, levelled, openEdges } from "./scan.ts";
 
 test("parts tagged too high become the highest scan above the ground plus one, and their eaves stay", () => {
   const parts = [
@@ -63,4 +66,31 @@ test("the back of a slope is above its eaves or above the flat roof next to it",
   assert.equal(backOfSlope(gabled, 20), true);
   assert.equal(backOfSlope({ shape: "flat", height: 41, rise: 0 }, 41), false);
   assert.equal(backOfSlope({ shape: "mansard", height: 41, rise: 9 }, 41), false);
+});
+
+test("open edges between touching parts are counted", () => {
+  const square = (x: number) => ({
+      ring: [
+        [x, 0],
+        [x + 10, 0],
+        [x + 10, 10],
+        [x, 10],
+      ],
+      holes: [],
+    }),
+    joined = [square(0), square(10)],
+    apart = [square(0), square(10.3)];
+  assert.equal(openEdges(joined), 0);
+  assert.ok(openEdges(apart) > 0);
+  assert.equal(openEdges([square(0)]), 0);
+});
+
+test("holes audit: open edges between touching parts in each building", () => {
+  const file = path.join(
+    process.env.OTTAWA_WORKSHOP ?? path.join(homedir(), "Developer/ottawa-workshop"),
+    "grow/cache/parts/parts.json",
+  );
+  if (!existsSync(file)) return;
+  const all = JSON.parse(readFileSync(file, "utf8")) as { own: number; name?: string; parts: never[] }[];
+  for (const b of all) console.log(`audit ${b.own} ${b.name ?? ""}: ${openEdges(b.parts)} open edges`);
 });
