@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readdirSync, readFileSync } from "node:fs";
-import { Scene, SpotLight } from "three";
+import { PointLight, Scene, SpotLight } from "three";
 import raw from "../../builder/kinds.json" with { type: "json" };
 import type { Kind } from "../design/item-kind.ts";
-import { fade, kindLight, lampOf, lamps, type Lit, litAt, nearest } from "./lamps.ts";
+import { fade, kindLight, type Lamp, lampOf, lamps, lampTone, type Lit, litAt, nearest } from "./lamps.ts";
+import rules from "./lamps.json" with { type: "json" };
+import { POOL } from "./parts.ts";
+import { standing } from "./pieces.ts";
+
+const groundLight = ({ at, power, reach }: Pick<Lamp, "at" | "power" | "reach">): number =>
+  (power / at[1] ** 2) * Math.max(0, 1 - (at[1] / reach) ** 4) ** 2;
 
 const lit = (far: number, candela = 8): Lit => {
   const places = new Float32Array(16);
@@ -88,4 +94,49 @@ test("whatever glows also gives light, because a lit bulb over dark ground looks
     kinds.filter((kind) => !kindLight(kind) && !dim[kind.name]).map((kind) => kind.name),
     [],
   );
+});
+
+test("the shelter bar divides its output across three lights in the gallery and street", () => {
+  const shelter = (raw as unknown as Kind[]).find(({ name }) => name === "shelter")!,
+    light = kindLight(shelter)!,
+    lamps = litAt(light, [10, 0, 20], 5, -Math.PI / 2).map(lampOf),
+    pools = standing([shelter], [[0, 10, -20, -Math.PI / 2, 0]]).parts.filter(({ shape }) => shape === POOL),
+    flux = new SpotLight(0xffffff, 0);
+  assert.equal(lamps.length, 3);
+  assert.equal(pools.length, 3);
+  assert.deepEqual(
+    pools.map(({ lightEdge }) => Boolean(lightEdge)),
+    [true, false, true],
+  );
+  for (const [k, lamp] of lamps.entries()) {
+    assert.ok(Math.abs(lamp.at[0] - (10 + ((k - 1) * 2.6) / 3)) < 1e-5);
+    assert.ok(Math.abs(lamp.at[2] - 19.92) < 1e-5);
+    assert.ok(Math.abs(lamp.at[0] - pools[k].x) < 1e-5);
+    assert.ok(Math.abs(lamp.at[1] - pools[k].up - pools[k].lightHeight!) < 1e-5);
+    assert.ok(Math.abs(lamp.at[2] + pools[k].y) < 1e-5);
+    flux.intensity += pools[k].tone[3];
+  }
+  assert.ok(Math.abs(flux.power - light.lumens) < 1e-9);
+  assert.ok(
+    Math.abs((lamps.reduce((sum, lamp) => sum + lamp.power, 0) / rules.exposure) * Math.PI - light.lumens) < 1e-3,
+  );
+});
+
+test("the call post keeps its blue channel and uses the point-light conversion", () => {
+  const light = kindLight((raw as unknown as Kind[]).find(({ name }) => name === "call_post")!)!,
+    [r, g, b, candela] = lampTone(light),
+    point = new PointLight();
+  point.power = 60;
+  assert.equal(candela, point.intensity);
+  assert.ok(b > 3 * g && g > r);
+});
+
+test("the cobra keeps its direct ground brightness at the existing mounting height", () => {
+  const light = kindLight((raw as unknown as Kind[]).find(({ name }) => name === "lamp_cobra")!)!,
+    [lit] = litAt(light, [0, 0, 0], 5),
+    cobra = lampOf(lit),
+    h = cobra.at[1],
+    previousPower = 48 * (h / (8 * 0.46)) ** 2,
+    previousGroundLight = groundLight({ at: cobra.at, reach: 11 * 2.6, power: previousPower });
+  assert.ok(Math.abs(groundLight(cobra) / previousGroundLight - 1) < 0.0001);
 });

@@ -1,4 +1,5 @@
-import { backed } from "./print.ts";
+import { backed, codeOf } from "./print.ts";
+import { FLOOD, GLOW } from "./forms.ts";
 import { modelOf } from "../packed/binary.ts";
 import { finished } from "./finish.ts";
 import * as THREE from "three";
@@ -71,6 +72,13 @@ export const lines = async (): Promise<Fences | null> => {
   return r.ok ? (r.json() as Promise<Fences>) : null;
 };
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
+const tintEmitter = (shape: THREE.BufferGeometry, name: string): void => {
+  const light = authoredLights.get(name);
+  if (!light || !("colour" in light)) return;
+  const dye = shape.getAttribute("dye"),
+    { r, g, b } = new THREE.Color(light.colour).getRGB(new THREE.Color(), THREE.SRGBColorSpace);
+  for (let k = 0; k < dye.count; k += 1) if ([GLOW, FLOOD].includes(codeOf(dye.getW(k)))) dye.setXYZ(k, r, g, b);
+};
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry();
   for (const [name, size] of Object.entries(SIZES)) {
@@ -117,6 +125,7 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
     if (!m.isMesh) return;
     const name = o.name.slice(0, cut);
     const shape = backed(plain(m.geometry, m.matrixWorld));
+    tintEmitter(shape, name);
     if (name in boxes.boxes) stripped(shape);
     found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: shape });
   });
