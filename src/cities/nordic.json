@@ -41,22 +41,6 @@
         [427, 715],
         [350, 668]
       ],
-      "front": [
-        [283, 808],
-        [306, 816],
-        [372, 722],
-        [398, 732],
-        [414, 708],
-        [358, 668],
-        [315, 674],
-        [290, 700]
-      ],
-      "quarter": [
-        [256, 640],
-        [640, 640],
-        [640, 896],
-        [256, 896]
-      ],
       "city": [
         [-16000, -16000],
         [16000, -16000],
@@ -67,14 +51,7 @@
     "edge": { "pattern": "kerb", "wide": 0.45 },
     "rows": [
       { "district": "market", "surface": "road", "pattern": "fans" },
-      { "district": "quarter", "surface": "road", "pattern": "herringbone" },
-      { "district": "quarter", "surface": "gutter", "pattern": "kerb" },
-      { "district": "front", "surface": "walk", "pattern": "calcada" },
-      { "district": "front", "surface": "square", "pattern": "calcada" },
-      { "district": "front", "surface": "verge", "pattern": "calcada" },
-      { "district": "quarter", "surface": "walk", "pattern": "flags" },
-      { "district": "quarter", "surface": "square", "pattern": "flags" },
-      { "district": "city", "surface": "road", "pattern": "herringbone" },
+      { "district": "city", "surface": "road", "pattern": "cobbles" },
       { "district": "city", "surface": "gutter", "pattern": "kerb" },
       { "district": "city", "surface": "walk", "pattern": "flags" },
       { "district": "city", "surface": "square", "pattern": "flags" }
