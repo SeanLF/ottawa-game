@@ -10,7 +10,12 @@
         224
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "octagon",
+      "wide": 0.61,
+      "high": 0.61,
+      "at": 2.42,
+      "post": 2.72
     },
     {
       "id": "stop_arr",
@@ -22,7 +27,12 @@
         224
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "octagon",
+      "wide": 0.61,
+      "high": 0.61,
+      "at": 2.42,
+      "post": 2.72
     },
     {
       "id": "yield",
@@ -34,7 +44,12 @@
         194
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "triangle",
+      "wide": 0.76,
+      "high": 0.66,
+      "at": 2.38,
+      "post": 2.62
     },
     {
       "id": "speed_30",
@@ -46,7 +61,10 @@
         196
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75
     },
     {
       "id": "speed_40",
@@ -58,7 +76,10 @@
         196
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75
     },
     {
       "id": "speed_50",
@@ -70,7 +91,10 @@
         196
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75
     },
     {
       "id": "no_parking",
@@ -82,7 +106,10 @@
         196
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75
     },
     {
       "id": "no_entry",
@@ -94,7 +121,10 @@
         200
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.6,
+      "high": 0.6
     },
     {
       "id": "one_way_left",
@@ -106,7 +136,10 @@
         112
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.9,
+      "high": 0.45
     },
     {
       "id": "one_way_right",
@@ -118,7 +151,10 @@
         112
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.9,
+      "high": 0.45
     },
     {
       "id": "pedestrian_crossing",
@@ -130,7 +166,10 @@
         192
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.6,
+      "high": 0.6
     },
     {
       "id": "school_zone",
@@ -142,7 +181,10 @@
         216
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "pentagon",
+      "wide": 0.6,
+      "high": 0.6
     },
     {
       "id": "bike_route",
@@ -154,7 +196,10 @@
         192
       ],
       "source": "drawn for this repository after Ontario Traffic Manual",
-      "licence": "AGPL-3.0-or-later"
+      "licence": "AGPL-3.0-or-later",
+      "outline": "disc",
+      "wide": 0.6,
+      "high": 0.6
     }
   ]
 }

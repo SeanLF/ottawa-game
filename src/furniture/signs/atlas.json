@@ -23,6 +23,13 @@
         224,
         224
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "octagon",
+      "wide": 0.61,
+      "high": 0.61,
+      "at": 2.42,
+      "post": 2.72,
       "cell": 0,
       "word": [
         128,
@@ -38,10 +45,17 @@
         224,
         224
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "octagon",
+      "wide": 0.61,
+      "high": 0.61,
+      "at": 2.42,
+      "post": 2.72,
       "cell": 1,
       "word": [
         128,
-        127.5
+        128
       ]
     },
     {
@@ -49,10 +63,17 @@
       "file": "yield.svg",
       "plate": [
         128,
-        128,
-        188,
-        166
+        132,
+        220,
+        194
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "triangle",
+      "wide": 0.76,
+      "high": 0.66,
+      "at": 2.38,
+      "post": 2.62,
       "cell": 2,
       "word": null
     },
@@ -65,10 +86,15 @@
         160,
         196
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75,
       "cell": 3,
       "word": [
         128,
-        127.5
+        128
       ]
     },
     {
@@ -80,10 +106,15 @@
         160,
         196
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75,
       "cell": 4,
       "word": [
         128,
-        127.5
+        128.5
       ]
     },
     {
@@ -95,10 +126,15 @@
         160,
         196
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75,
       "cell": 5,
       "word": [
         128,
-        127.5
+        128.5
       ]
     },
     {
@@ -110,10 +146,15 @@
         160,
         196
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.61,
+      "high": 0.75,
       "cell": 6,
       "word": [
         128,
-        128.5
+        128
       ]
     },
     {
@@ -125,6 +166,11 @@
         200,
         200
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.6,
+      "high": 0.6,
       "cell": 7,
       "word": null
     },
@@ -137,6 +183,11 @@
         224,
         112
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.9,
+      "high": 0.45,
       "cell": 8,
       "word": [
         128,
@@ -152,6 +203,11 @@
         224,
         112
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.9,
+      "high": 0.45,
       "cell": 9,
       "word": [
         128,
@@ -164,9 +220,14 @@
       "plate": [
         128,
         128,
-        190,
-        190
+        192,
+        192
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "rectangle",
+      "wide": 0.6,
+      "high": 0.6,
       "cell": 10,
       "word": null
     },
@@ -176,9 +237,14 @@
       "plate": [
         128,
         128,
-        208,
-        208
+        216,
+        216
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "pentagon",
+      "wide": 0.6,
+      "high": 0.6,
       "cell": 11,
       "word": null
     },
@@ -188,9 +254,14 @@
       "plate": [
         128,
         128,
-        190,
-        190
+        192,
+        192
       ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later",
+      "outline": "disc",
+      "wide": 0.6,
+      "high": 0.6,
       "cell": 12,
       "word": null
     }
