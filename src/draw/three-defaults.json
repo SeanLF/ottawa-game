@@ -82,11 +82,7 @@
     },
     "This pass deliberately compiles off-camera objects and restores their culling after warming.": {
       "src/city/stream.ts": [
-        "o.perObjectFrustumCulled = o.sortObjects = false;",
-        "o.frustumCulled = false;",
-        "o.frustumCulled = frustumCulled;",
-        "o.perObjectFrustumCulled = false;",
-        "o.perObjectFrustumCulled = culled;"
+        "o.perObjectFrustumCulled = o.sortObjects = false;"
       ],
       "src/inside/ready.ts": [
         "m.frustumCulled = false;",

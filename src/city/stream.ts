@@ -3,12 +3,11 @@ import * as THREE from "three";
 import { appear, type Held } from "../draw/batch";
 import { CELL, me, name, sentAt, upload } from "../core/core";
 import type { Phase } from "../page/curtain";
-import { CROWD, eager, edge, haste, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
+import { eager, edge, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
 import { type Circle, sightOf } from "./sight";
 import type { State } from "../houses/state";
 
 const HIDDEN = 30,
-  WARM = 31,
   SLICE = 4,
   BRISK = 8,
   FULL = 40,
@@ -35,7 +34,6 @@ interface Arrival {
   stage: "new" | "sending" | "ready";
   rank: number;
   far: number;
-  warm: boolean;
   block?: Block;
 }
 const drawable = (o: THREE.Object3D): o is Shown => "material" in o && Boolean(o.material);
@@ -54,7 +52,7 @@ const within = (o: THREE.Object3D, scene: THREE.Scene) => {
   return p === scene;
 };
 
-const ALONE: ReadonlySet<string> = new Set(["compiling", "sending", "partners", "roofs", "batches"]);
+const ALONE: ReadonlySet<string> = new Set(["sending", "partners", "roofs", "batches"]);
 export const gate = (
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
@@ -65,30 +63,21 @@ export const gate = (
   const waiting: Arrival[] = [],
     known = new WeakSet<THREE.Object3D>(),
     sent = new WeakSet<THREE.Texture>(),
-    drawn = new Set<string>(),
     up = new Map<string, Block>(),
     unseen = new WeakSet<Held>(),
-    view = new THREE.Vector4(),
     centre = new THREE.Vector3();
   let opened: number | null = null,
     pace = eager,
-    tide = 0,
-    tiny: THREE.LightShadow["map"] = null,
-    sun: THREE.DirectionalLight | null = null;
+    tide = 0;
   const whole = new Set<THREE.Object3D>();
   let moved = 0,
     resumed = 0,
-    kinds = 1,
     hasty = false,
     planted = false,
     homes: (i: number, j: number) => State = () => "none";
   const admit = (root: THREE.Object3D) => {
     const list: Shown[] = [];
     root.traverse((o) => {
-      if ("isLight" in o) {
-        o.layers.enable(WARM);
-        if (o instanceof THREE.DirectionalLight && o.castShadow) sun = o;
-      }
       if (!drawable(o)) o.addEventListener("childadded", added);
       else if (!known.has(o)) {
         known.add(o);
@@ -106,7 +95,6 @@ export const gate = (
         stage: "new",
         rank: 0,
         far: 0,
-        warm: false,
       });
   };
   const added = ({ child }: { child: THREE.Object3D }) => admit(child);
@@ -190,71 +178,12 @@ export const gate = (
     if (!block) return null;
     if (!planted) return "plants";
     if (homes(block.i, block.j) === "making") return "houses";
-    if (!housesOf(block).every((a) => a.stage === "ready" && a.warm)) return "house pieces";
+    if (!housesOf(block).every((a) => a.stage === "ready")) return "house pieces";
     if (block.roof === undefined) return "roofs";
     if (block.fine && !block.haveAir.value && performance.now() - since < PHOTO) return "air photo";
     return block.held.every((h) => h.bed.layers.isEnabled(0)) ? null : "batches";
   };
   const complete = (a: Arrival) => lack(a) === null;
-  const kind = (o: Shown) => ["isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
-  const one = (o: Shown, undo: (() => void)[]) => {
-    const { frustumCulled, count } = o;
-    o.layers.set(WARM);
-    o.frustumCulled = false;
-    if (count === 0) o.count = 1;
-    undo.push(() => {
-      o.layers.set(HIDDEN);
-      o.frustumCulled = frustumCulled;
-      if (count === 0) o.count = 0;
-    });
-    if (o instanceof THREE.BatchedMesh) {
-      const h = waiting.flatMap((a) => a.block?.held ?? []).find((it) => it.bed === o),
-        culled = o.perObjectFrustumCulled;
-      o.perObjectFrustumCulled = false;
-      if (h) appear(h, true);
-      undo.push(() => {
-        o.perObjectFrustumCulled = culled;
-        if (h) appear(h, false);
-      });
-    }
-    for (let p: THREE.Object3D | null = o; p && p !== scene; p = p.parent)
-      if (!p.visible) {
-        const q = p;
-        q.visible = true;
-        undo.push(() => {
-          q.visible = false;
-        });
-      }
-  };
-  const warm = (list: Shown[], cast: boolean): void => {
-    const { shadowMap } = renderer,
-      due = shadowMap.needsUpdate,
-      undo: (() => void)[] = [],
-      shadow = cast && sun ? sun.shadow : null;
-    for (const o of list) one(o, undo);
-    renderer.getViewport(view);
-    renderer.setViewport(0, 0, 1, 1);
-    camera.layers.set(WARM);
-    shadowMap.needsUpdate = cast;
-    if (shadow) {
-      const { map, mapSize } = shadow,
-        { x, y } = mapSize;
-      shadow.map = tiny;
-      mapSize.set(16, 16);
-      undo.push(() => {
-        tiny = shadow.map;
-        shadow.map = map;
-        mapSize.set(x, y);
-      });
-    }
-    watch(() => {
-      renderer.render(scene, camera);
-    });
-    camera.layers.set(0);
-    renderer.setViewport(view);
-    shadowMap.needsUpdate = due;
-    for (const back of undo.reverse()) back();
-  };
   const seen = sightOf<Block>(
       (b) => new THREE.Sphere(new THREE.Vector3((b.i + 0.5) * CELL, CELL / 2, -(b.j + 0.5) * CELL), CELL * 1.5),
     ),
@@ -274,29 +203,11 @@ export const gate = (
     moved = performance.now();
     waiting.splice(waiting.indexOf(a), 1);
   };
-  const heat = (most: number): boolean => {
-    const fresh = new Map<string, Shown>();
-    for (const a of waiting) {
-      if (fresh.size >= most) break;
-      if (a.stage !== "ready" || a.warm) continue;
-      const cold = a.list.map((o) => [kind(o), o] as const).filter(([k]) => !drawn.has(k));
-      a.warm = cold.length === 0;
-      for (const [k, o] of cold) if (fresh.size < most) fresh.set(k, o);
-    }
-    if (!fresh.size) return false;
-    warm(
-      [...fresh.values()],
-      [...fresh.values()].some((o) => o.castShadow),
-    );
-    for (const k of fresh.keys()) drawn.add(k);
-    return true;
-  };
   const present = (room: number, most: number): void => {
     const now: Arrival[] = [];
     let sum = 0;
     for (const a of waiting) {
       if (
-        !a.warm ||
         !complete(a) ||
         early(a) ||
         (a.block && circle(a.block.i, a.block.j) > most && !stuck(quiet(a), opened, performance.now()))
@@ -309,15 +220,7 @@ export const gate = (
       sum += heavy;
     }
     if (!now.length) return;
-    warm(
-      now.flatMap((a) => a.list),
-      false,
-    );
     for (const a of now) show(a);
-  };
-  const late: { what: string; on: string; at: number; ms: number }[] = [];
-  const watch = (work: () => void): void => {
-    work();
   };
   const room = () => (phase() !== "open" ? ALL : hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
   const fallen = (b: Block, key: string): void => {
@@ -371,16 +274,10 @@ export const gate = (
       ],
       most = edge(missing);
     hasty = !rushed && most <= NEAR;
-    kinds = haste(kinds, heavy);
     const hold = !rushed && !hasty && !rests;
     if (hold) resumed = from;
-    if (rushed) {
-      while (spent() < FULL && heat(CROWD));
-      present(room(), Infinity);
-    } else if (!hold && (hasty || !heavy)) {
-      const heated = heat(hasty ? kinds : 1);
-      if (!heated || (hasty && !heavy)) present(room(), most);
-    }
+    if (rushed) present(room(), Infinity);
+    else if (!hold && (hasty || !heavy)) present(room(), most);
     const time = rushed ? FULL : hasty ? BRISK : SLICE;
     if (!hold)
       for (const a of waiting) {
@@ -391,8 +288,6 @@ export const gate = (
   };
   return {
     step,
-    watch,
-    late,
     open: () => opened !== null,
     admitted: (root: THREE.Object3D) => !waiting.some((a) => a.root === root),
     room,
@@ -418,10 +313,7 @@ export const gate = (
     lacking: (within: number) =>
       waiting
         .filter((a) => !a.list.some(empty) && gap(a) <= within)
-        .map(
-          (a) =>
-            `${a.block ? name(a.block.i, a.block.j) : a.root.name || a.root.type}: ${lack(a) ?? (a.warm ? "its turn" : "first draw")}`,
-        ),
+        .map((a) => `${a.block ? name(a.block.i, a.block.j) : a.root.name || a.root.type}: ${lack(a) ?? "its turn"}`),
     shown: (b: Block) => up.get(name(b.i, b.j)) === b,
     block: <B extends Block>(b: B, now = false): B => {
       const a = waiting.find((it) => it.root === b.group);

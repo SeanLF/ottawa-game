@@ -2538,9 +2538,7 @@ beat.start((now) => {
   if (clear && !probe.lacks("paint")) {
     sorts.hide();
     log.draw(() => {
-      doors.watch(() => {
-        paint(now, longer);
-      });
+      paint(now, longer);
     });
     sorts.back();
   }
