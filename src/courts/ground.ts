@@ -1,7 +1,7 @@
 import { snowCover } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
-import { attribute, fwidth, mx_noise_float, positionWorld, varying, vec3 } from "three/tsl";
+import { attribute, fwidth, mx_noise_float, positionWorld, varying } from "three/tsl";
 import { along, facet, type Spot } from "../bridge/drape";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -12,17 +12,13 @@ import { type Court, spot, type Yard } from "./yards";
 type Height = (x: number, y: number) => number | null;
 export const LIFT = 0.02;
 const PAD = 0.2,
-  STEP = 2,
-  LAMP = vec3(1, 0.86, 0.66);
+  STEP = 2;
 const worn = (wide: number, much: number) => mx_noise_float(positionWorld.mul(wide)).mul(much).add(1);
-const lit = (colour: Node<"vec3">, much: number, lamp: Node<"float">): Node<"vec3"> =>
-  colour.mul(LAMP).mul(now.night).mul(much).mul(varying(lamp).min(1.2));
 export const surface = Object.assign(
   new Surface("court", () => {
-    const row = attribute<"vec4">("on1", "vec4"),
-      own = varying(attribute<"vec3">("tone", "vec3")),
+    const own = varying(attribute<"vec3">("tone", "vec3")),
       colour = own.mul(worn(0.35, 0.09)).mul(worn(9, 0.05)) as unknown as Node<"vec3">;
-    return { look: "court", tone: attribute<"vec3">("tone", "vec3"), pixel: colour, glow: lit(colour, 1.25, row.z) };
+    return { look: "court", tone: attribute<"vec3">("tone", "vec3"), pixel: colour };
   }),
   { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 },
 );
@@ -36,7 +32,6 @@ export const paint = Object.assign(
     return {
       look: "court",
       pixel: colour,
-      glow: lit(colour, 1.1, lie.z),
       hole: half
         .add(soft.mul(0.5))
         .sub(side)
@@ -87,7 +82,6 @@ export const flat = (height: Height) => {
     return four.includes(null) ? null : facet(four as number[], 2, x - i * STEP, y - j * STEP);
   };
 };
-export type Glow = (x: number, y: number) => number;
 export interface Sheet {
   at: number[];
   index: number[];
@@ -123,7 +117,6 @@ export const stripe = (
   at: Point[],
   wide: number,
   tone: THREE.Color,
-  glow: Glow,
 ): boolean => {
   const h = wide / 2,
     r = h + PAD;
@@ -152,7 +145,7 @@ export const stripe = (
       whole =
         drape(level, piece, L, LIFT + 0.006, (x, y) => {
           L.tone.push(...tone.toArray());
-          L.lie.push((x - a[0]) * side[0] + (y - a[1]) * side[1], h, glow(x, y));
+          L.lie.push((x - a[0]) * side[0] + (y - a[1]) * side[1], h);
         }) && whole;
   }
   return whole;
@@ -179,9 +172,9 @@ export const sheet = (
   m.renderOrder = order;
   return m;
 };
-export const ground = (yard: Yard, height: Height, glow: Glow): THREE.Mesh[] | null => {
+export const ground = (yard: Yard, height: Height): THREE.Mesh[] | null => {
   const level = flat(height),
-    S = { at: [] as number[], tone: [] as number[], later: [] as number[], on1: [] as number[], index: [] as number[] },
+    S = { at: [] as number[], tone: [] as number[], later: [] as number[], index: [] as number[] },
     L = { at: [] as number[], tone: [] as number[], lie: [] as number[], index: [] as number[] };
   let whole = true;
   const put = (part: Spot[], to: Sheet, up: number, each: (x: number, y: number) => void): void => {
@@ -210,13 +203,6 @@ export const ground = (yard: Yard, height: Height, glow: Glow): THREE.Mesh[] | n
       put(piece, S, LIFT, (x, y) => {
         S.tone.push(...tone.toArray());
         S.later.push(...later.toArray());
-        if (court) {
-          const dx = x - court.at[0],
-            dy = y - court.at[1],
-            c = Math.cos(court.turn),
-            s = Math.sin(court.turn);
-          S.on1.push(dx * c + dy * s, dy * c - dx * s, glow(x, y), 1);
-        } else S.on1.push(0, 0, glow(x, y), 0);
       });
   };
   for (const t of THREE.ShapeUtils.triangulateShape(V(yard.ring), holes.map(V)))
@@ -237,7 +223,6 @@ export const ground = (yard: Yard, height: Height, glow: Glow): THREE.Mesh[] | n
           at,
           wide,
           plain(second ? rules.tones.second : rules.tones.line),
-          glow,
         ) && whole;
   if (!whole) return null;
   return [
@@ -246,7 +231,6 @@ export const ground = (yard: Yard, height: Height, glow: Glow): THREE.Mesh[] | n
       [
         ["tone", S.tone, 3],
         ["later", S.later, 3],
-        ["on1", S.on1, 4],
       ],
       surface,
       3,

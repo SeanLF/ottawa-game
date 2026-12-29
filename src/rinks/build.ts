@@ -428,7 +428,7 @@ export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
         [nx, ny] = outward(loop, s);
       lamps.push([x, y, Math.atan2(-ny, -nx), ground(x, y)]);
     }
-  group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show, rink.glow));
+  group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show));
   if (board) group.add(board);
   const round = rink.glow ? halo(loop, rink.glow, level) : null;
   if (round) group.add(round.group);

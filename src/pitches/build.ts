@@ -25,8 +25,6 @@ const GOAL = [0.12, 0.006, 1],
   CHAIN = [0.09, 0.006, 0.45];
 const colour = ([r, g, b]: number[]): THREE.Color =>
   new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
-const none = () => 0;
-
 export const build = (place: Place, height: Height): Made | null => {
   const {
       sport,
@@ -60,7 +58,7 @@ export const build = (place: Place, height: Height): Made | null => {
       return [x, y, z(x, y) + up];
     };
   const level = flat(height),
-    S = { at: [] as number[], tone: [] as number[], later: [] as number[], on1: [] as number[], index: [] as number[] },
+    S = { at: [] as number[], tone: [] as number[], later: [] as number[], index: [] as number[] },
     L = { at: [] as number[], tone: [] as number[], lie: [] as number[], index: [] as number[] };
   const h = heap(),
     n = netting(),
@@ -78,7 +76,6 @@ export const build = (place: Place, height: Height): Made | null => {
           drape(level, part, S, up, () => {
             S.tone.push(...t);
             S.later.push(...t);
-            S.on1.push(0, 0, 0, 0);
           }) && whole;
   };
   const taped = ([a, b]: Point[], w: number, tone: number[]) => {
@@ -264,7 +261,7 @@ export const build = (place: Place, height: Height): Made | null => {
   }
   if (sport === "basketball" || sport === "soccer" || sport === "football") {
     const worn = sport === "basketball" ? courts.tones.line : rules.tones.worn;
-    for (const { at, wide: w } of marks(place)) whole = stripe(level, L, spot, at, w, colour(worn), none) && whole;
+    for (const { at, wide: w } of marks(place)) whole = stripe(level, L, spot, at, w, colour(worn)) && whole;
   }
   if (!whole) return null;
   const group = new THREE.Group(),
@@ -276,7 +273,6 @@ export const build = (place: Place, height: Height): Made | null => {
         [
           ["tone", S.tone, 3],
           ["later", S.later, 3],
-          ["on1", S.on1, 4],
         ],
         surface,
         3,

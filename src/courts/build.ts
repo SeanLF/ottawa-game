@@ -8,7 +8,7 @@ import { bench, type Place } from "../water/ice";
 import { CANVAS, IRON, LAMP, OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, BOTH, DREAM, face, heap, type Heap, type Spot, TODAY, WARM } from "../water/sweep";
-import { type Glow, ground } from "./ground";
+import { ground } from "./ground";
 import type { Point } from "./marks";
 import { hang, hung, type Netting, netting } from "./netting";
 import rules from "./courts.json";
@@ -215,9 +215,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
         lamps.push([x + ((mid[0] - x) / d) * 0.45, y + ((mid[1] - y) / d) * 0.45]);
       }
     }
-  const glow: Glow = (x, y) =>
-      lamps.reduce((s, [a, b]) => s + Math.exp(-((x - a) ** 2 + (y - b) ** 2) / (2 * rules.lamp.spread ** 2)), 0),
-    laid = ground(yard, height, glow);
+  const laid = ground(yard, height);
   if (!laid) return null;
   const z = (x: number, y: number) => height(x, y) ?? height(...mid) ?? 0,
     group = new THREE.Group();
