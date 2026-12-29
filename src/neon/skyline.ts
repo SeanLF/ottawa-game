@@ -201,7 +201,7 @@ const material = (): Surface => {
   return skin;
 };
 export const piecesOf = (): Piece[] => [...(towers as Tower[]).flatMap(stackOf), ...bridgesOf(towers as Tower[])];
-export const skyline = (pieces: readonly Piece[]): [seen: THREE.Mesh, mirrored: THREE.Mesh] => {
+export const skyline = (pieces: readonly Piece[]): THREE.Mesh => {
   const g = block(),
     many = (of: (p: Piece) => number[]) => new THREE.InstancedBufferAttribute(Float32Array.from(pieces.flatMap(of)), 4);
   g.setAttribute(
@@ -228,5 +228,5 @@ export const skyline = (pieces: readonly Piece[]): [seen: THREE.Mesh, mirrored: 
       m.name = "skyline";
       return m;
     };
-  return [make(), make()];
+  return make();
 };

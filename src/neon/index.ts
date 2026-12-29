@@ -1,12 +1,11 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
-import { CELL, HALF, me, onChip } from "../core/core";
+import { CELL, HALF, me } from "../core/core";
 import { tubeLook } from "./tsl.ts";
 import { toneOf } from "../buildings/signs";
 import lines from "./busy.json";
 import { type Cut, screenSign, tallSign } from "./large";
 import look from "./look.json";
-import { lightsOf, mirror, wallsOf } from "./mirror";
 import { advert, bright, model, quiet } from "./quiet";
 import { projections } from "./projections";
 import { piecesOf, skyline } from "./skyline";
@@ -18,7 +17,7 @@ import symbols from "./symbols.json";
 import rows from "./towers.json";
 import { facing } from "./rules";
 import { lampsUnder, type Span, spansOf, strung } from "./overhead";
-import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, uNeonFull, neonWave, neonStrength, WIDE } from "./values";
+import { glow, LOW, SPAN, FULL, TEXEL, uNeonBox, uNeon, neonWave, neonStrength, WIDE } from "./values";
 import { frontsOf, HUES, type Lamp, lampsOf, postsOf, type Tube, tubesOf } from "./tubes";
 
 type Lit = Block & { pools?: Float32Array };
@@ -86,25 +85,17 @@ const words = () => {
     ]),
   };
 };
-export const neon = (
-  scene: THREE.Scene,
-  blocks: ReadonlyMap<string, Lit>,
-  height: (x: number, y: number) => number | null,
-) => {
+export const neon = (scene: THREE.Scene, blocks: ReadonlyMap<string, Lit>) => {
   const { t, cuts } = words(),
-    chip = onChip(),
     group = new THREE.Group(),
-    built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[]; below: THREE.Object3D[] }>();
-  if (!chip) throw new Error("no chip");
-  const under = mirror(chip),
-    pieces = piecesOf(),
-    [towers, sunk] = skyline(pieces),
+    built = new Map<string, { block: Lit; mesh: THREE.Mesh | null; lamps: Lamp[] }>();
+  const pieces = piecesOf(),
+    towers = skyline(pieces),
     solid = solidOf(
       pieces,
       ({ anchors: [ax, ay, bx, by] }) => Math.min(neonStrength(ax, ay, "w"), neonStrength(bx, by, "w")) > GROWN,
     );
-  const material = tubeLook({ t, markX: MARK / (LONG * ACROSS), markY: MARK / TALL, baseY: (ROWS * HIGH) / TALL }),
-    twin = material;
+  const material = tubeLook({ t, markX: MARK / (LONG * ACROSS), markY: MARK / TALL, baseY: (ROWS * HIGH) / TALL });
   const shapeOf = (n: number): number => (cuts[n][2] * LONG * ACROSS) / (cuts[n][3] * TALL),
     markAt = (k: number): Cut => [
       (k * MARK) / (LONG * ACROSS),
@@ -354,16 +345,11 @@ export const neon = (
       group.remove(had.mesh);
       had.mesh.geometry.dispose();
     }
-    for (const o of had.below) {
-      under.near.remove(o);
-      (o as THREE.Mesh).geometry.dispose();
-    }
     built.delete(key);
     changed = true;
   };
   const dressed = towersNear(pieces, towers.geometry.getAttribute("size") as THREE.InstancedBufferAttribute);
   group.add(towers, dressed.group);
-  under.all.add(sunk);
   const high = meshOf(
     bannersOf(
       rows as Tower[],
@@ -384,25 +370,17 @@ export const neon = (
   );
   if (high) {
     high.frustumCulled = false;
-    const low = new THREE.Mesh(high.geometry, twin);
-    low.frustumCulled = false;
     group.add(high);
-    under.all.add(low);
   }
   const shown = projections(t, cuts, shapeOf),
     drowned = new THREE.Mesh(shown.geometry, shown.material);
   drowned.frustumCulled = false;
   drowned.renderOrder = 11;
   group.add(shown);
-  under.all.add(drowned);
   scene.add(group);
   tall.add(solid, () => neonWave() || uNeon.value.w > GROWN);
   return {
     group,
-    reflect: (eye: THREE.PerspectiveCamera): void => {
-      if ((neonWave() ? uNeonFull.value.y : uNeon.value.y) > 0.01) under.draw(eye, height(me.x, me.y) ?? 60);
-      else under.off();
-    },
     lamps: () => [...built.values()].reduce((n, b) => n + b.lamps.length, 0),
     close: (x: number, y: number): number => {
       let far = Infinity;
@@ -438,23 +416,12 @@ export const neon = (
           mesh = meshOf(tubes, spans);
         if (mesh) group.add(mesh);
         const lamps = [
-            ...lampsOf(tubes, block.signs, bright, toneOf),
-            ...lampsUnder(spans),
-            ...frontsOf(block.whole, bright, (b) => model(block.own[b])),
-            ...postsOf(block.pools ?? [], () => true),
-          ],
-          below: THREE.Object3D[] = [
-            wallsOf(block.whole),
-            lightsOf(lamps, colours),
-            ...(mesh ? [new THREE.Mesh(mesh.geometry, twin)] : []),
-          ],
-          x = block.i * CELL + HALF,
-          y = block.j * CELL + HALF;
-        for (const o of below) {
-          o.userData.far = (a: number, b: number) => Math.hypot(a - x, b + y);
-          under.near.add(o);
-        }
-        built.set(key, { block, mesh, lamps, below });
+          ...lampsOf(tubes, block.signs, bright, toneOf),
+          ...lampsUnder(spans),
+          ...frontsOf(block.whole, bright, (b) => model(block.own[b])),
+          ...postsOf(block.pools ?? [], () => true),
+        ];
+        built.set(key, { block, mesh, lamps });
         changed = true;
       }
       if (now > due && (changed || Math.hypot(at.x - me.x, at.y - me.y) > STEP)) {

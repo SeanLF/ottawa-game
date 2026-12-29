@@ -1156,7 +1156,7 @@ world.on((now, old) => {
 });
 type Extras = { neon: Neon; old: Old };
 const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
-  neon: () => import("./neon").then((m) => m.neon(scene, blocks, land.height)),
+  neon: () => import("./neon").then((m) => m.neon(scene, blocks)),
   old: () => {
     const { list } = stuff.now ?? {};
     return list
@@ -1334,7 +1334,6 @@ renderer.domElement.addEventListener("webglcontextlost", () => {
 });
 
 const paint = (now: number, longer = 1): void => {
-  if (!me.indoors && spring?.at !== null) extras.neon?.now?.reflect(camera);
   const town = {
     city: { kind: "city" as const, scene, camera },
     draw: (views: Parameters<typeof seen.draw>[0]) => seen.draw(views, longer),

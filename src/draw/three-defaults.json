@@ -171,7 +171,6 @@
     "The shader projects and reflects the displays. The reflected copies can render outside the source mesh sphere.": {
       "src/neon/index.ts": [
         "high.frustumCulled = false;",
-        "low.frustumCulled = false;",
         "drowned.frustumCulled = false;"
       ]
     },
@@ -567,10 +566,6 @@
         "side: THREE.DoubleSide,"
       ],
       "src/lights/index.ts": [
-        "side: THREE.DoubleSide,"
-      ],
-      "src/neon/mirror.ts": [
-        "side: THREE.DoubleSide,",
         "side: THREE.DoubleSide,"
       ],
       "src/neon/projections.ts": [
