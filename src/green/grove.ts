@@ -123,6 +123,7 @@ export const treeOf = async (kind: Kind, high: number, wide: number): Promise<TH
   leafMaterial.defines = woodMaterial.defines = range(null, null);
   const slot = KINDS.indexOf(kind),
     group = new THREE.Group();
+  group.userData.solidTrunk = high;
   group.add(
     new THREE.Mesh(withRow(leaves, high, wide, slot), leafMaterial),
     new THREE.Mesh(withRow(wood, high, wide, slot), woodMaterial),

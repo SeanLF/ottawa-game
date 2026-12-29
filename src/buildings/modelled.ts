@@ -35,6 +35,8 @@ export const shapeOf = (parts: readonly Drawn[]): Shape => {
   return at;
 };
 export interface Stands {
+  least?: number;
+  fine?: number;
   rings: readonly Outline[];
   floors: readonly Outline[][];
   ground: (x: number, y: number) => number | null;
@@ -61,13 +63,16 @@ interface Grid {
   foot: Float32Array;
   from: Float32Array;
 }
-function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Grid | null> {
+function* rays(at: Shape, { rings, floors, ground, least = LEAST, fine }: Stands): Generator<void, Grid | null> {
   const g = new BufferGeometry().setAttribute("position", new BufferAttribute(at, 3));
   g.computeBoundingBox();
   const box = g.boundingBox;
   if (!at.length || !box) return null;
   const { min, max } = box,
-    step = Math.min(COARSE, Math.max(FINE, Math.max(max.x - min.x, max.y - min.y) / ACROSS)),
+    step = Math.min(
+      fine === undefined ? COARSE : FINE,
+      Math.max(fine ?? FINE, Math.max(max.x - min.x, max.y - min.y) / ACROSS),
+    ),
     wide = Math.ceil((max.x - min.x) / step),
     deep = Math.ceil((max.y - min.y) / step),
     many = wide * deep;
@@ -88,10 +93,10 @@ function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Gr
       y = min.y + (Math.floor(k / wide) + 0.5) * step,
       roof = hit(x, y, max.z + 1, DOWN),
       floor = ground(x, y) ?? min.z;
-    if (roof === undefined || roof < floor + LEAST) continue;
+    if (roof === undefined || roof < floor + least) continue;
     if (rings.some((r) => within([r], x, y))) {
       foot[k] = -Infinity;
-      from[k] = floor + LEAST - HEAD;
+      from[k] = floor + least - HEAD;
     } else if (floors.some((f) => within(f, x, y))) continue;
     else {
       foot[k] = hit(x, y, floor + HEAD, UP) ?? roof;

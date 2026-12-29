@@ -17,7 +17,7 @@ import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
 import { unpack } from "../road/marks";
 import { paint } from "../draw/paint";
-import { skirtOf } from "../green/kinds";
+import { skirtOf, trunkRadius } from "../green/kinds";
 import { plants, showPlants } from "../green/plants";
 import type { Post } from "../core/room";
 import { fitted, packed, type Fitted } from "../design/shops";
@@ -650,7 +650,7 @@ export const raise = async (
       x: T[k],
       y: T[k + 1],
       z: T[k + 2],
-      r: Math.min(0.45, 0.1 + T[k + 3] * 0.02),
+      r: trunkRadius(T[k + 3]),
       dream: T[k + 5] > 0.5,
       skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]),
     });
