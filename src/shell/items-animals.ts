@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Exhibit } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { FRONT_EAST, type Source } from "./items-source.ts";
 
 const FOUND = new Set(["elk", "buck", "deer", "moose", "moose cow"]);
 const kindsOf = async () => {
@@ -11,6 +11,7 @@ type AnimalKind = Awaited<ReturnType<typeof kindsOf>>[number];
 
 export const animalSource: Source = {
   name: "animal",
+  front: FRONT_EAST,
   list: async () =>
     (await kindsOf()).map(
       (kind): Exhibit => ({
