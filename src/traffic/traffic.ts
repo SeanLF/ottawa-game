@@ -91,6 +91,7 @@ import { stateOf } from "./wheel-parts";
 import { buses as school, cabs, day, much } from "../day";
 import { dressed } from "../taking/livery.ts";
 import { admitted, slowest } from "./decorated.ts";
+import { mixed } from "./mix.ts";
 import { decoratedGlow } from "./decorated-glow.ts";
 import { admired } from "../street/admired.ts";
 import { bendy, jointInk, rearOf } from "../transit/joint";
@@ -1116,19 +1117,23 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           requested ??
           chosen(
             (fleet === "cars"
-              ? {
-                  ...rule.kinds,
-                  ...onDuty(),
-                  ...service,
-                  schoolbus: school(),
-                  taxi: rules.cars.kinds.taxi * cabs(),
-                  decorated: admitted(rules.cars.duty.decorated.share, {
-                    x: me.x,
-                    y: me.y,
-                    style: settings.get().style,
-                    out: rides.filter((r) => r.model === "decorated").length,
-                  }),
-                }
+              ? mixed(
+                  {
+                    ...rule.kinds,
+                    ...onDuty(),
+                    ...service,
+                    schoolbus: school(),
+                    taxi: rules.cars.kinds.taxi * cabs(),
+                    decorated: admitted(rules.cars.duty.decorated.share, {
+                      x: me.x,
+                      y: me.y,
+                      style: settings.get().style,
+                      out: rides.filter((r) => r.model === "decorated").length,
+                    }),
+                  },
+                  settings.get().style,
+                  w.at,
+                )
               : bike && old
                 ? rules.bikes.old.kinds
                 : rule.kinds) as Record<string, number>,

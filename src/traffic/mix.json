@@ -1,0 +1,10 @@
+{
+  "why": "How often a kind of vehicle drives in a city, times its usual share in traffic.json. `core` [west, south, east, north] is downtown in metres; its row counts on top of the city's.",
+  "core": [-900, -600, 900, 1400],
+  "cities": {
+    "nordic": {
+      "all": { "hatch": 4, "sedan": 0.4, "suv": 0.12, "truck": 0.4, "dump-truck": 0.3, "timber-truck": 0.3 },
+      "core": { "truck": 0.15, "dump-truck": 0, "timber-truck": 0 }
+    }
+  }
+}

@@ -11,6 +11,8 @@ import type { Board, furniture, Lent } from "../furniture";
 import type { Harm } from "../harm/harm.ts";
 import type { Post } from "../core/room";
 import rules from "../traffic/traffic.json" with { type: "json" };
+import { mixed } from "../traffic/mix.ts";
+import { world } from "../core/world.ts";
 import { garage, packed, type Vehicle, type Yard } from "../traffic/wheels";
 import { standsIn } from "../harm/standing";
 import { beside, type Car, type Garden, gardenOf, lotsOf, outside } from "./garden";
@@ -32,7 +34,8 @@ const HOME = "/models/far/",
   FAR = [99, 99],
   KEPT = 9,
   FADE = 0.8,
-  KINDSOF = ["sedan", "suv", "hatch", "van"];
+  KINDSOF = ["sedan", "suv", "hatch", "van"],
+  PARKED = Object.fromEntries(Object.entries(rules.cars.kinds).filter(([id]) => KINDSOF.includes(id)));
 interface World {
   height: (x: number, y: number) => number | null;
   near: (x: number, y: number) => Piece | undefined;
@@ -52,6 +55,7 @@ interface Cell {
     z: number;
     face: number;
     kind: number;
+    toss: number;
     paint: number;
     tint: string;
     harm?: Harm;
@@ -78,7 +82,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     seen = { x: 1e9, y: 1e9 },
     busy = false,
     stale = true,
-    parked = { x: 1e9, y: 1e9, dream: false, light: true };
+    parked = { x: 1e9, y: 1e9, dream: false, light: true, style: "" };
   let era = past();
   const away = (i: number, j: number): number =>
     Math.hypot(
@@ -196,17 +200,16 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
         () => LAWN,
       ),
       plot = plotOf(x0 + CELL / 2, y0 + CELL / 2, bushes, born);
-    const cars = garden.cars
-      .map((c: Car) => ({
-        tint: chosen(rules.cars.paints, (c.seed % 101) / 101),
-        x: c.x,
-        y: c.y,
-        z: z(c.x, c.y),
-        face: c.face,
-        kind: KINDSOF.indexOf(chosen(rules.cars.kinds, (c.seed % 97) / 97)),
-        paint: packed(new THREE.Color(chosen(rules.cars.paints, (c.seed % 101) / 101))),
-      }))
-      .filter((c) => c.kind >= 0);
+    const cars = garden.cars.map((c: Car) => ({
+      tint: chosen(rules.cars.paints, (c.seed % 101) / 101),
+      x: c.x,
+      y: c.y,
+      z: z(c.x, c.y),
+      face: c.face,
+      kind: 0,
+      toss: (c.seed % 97) / 97,
+      paint: packed(new THREE.Color(chosen(rules.cars.paints, (c.seed % 101) / 101))),
+    }));
     guests.add(plot);
     stuff()?.lend(key, list, fences);
     return { i, j, key, grove, plot, cars, posts, share: 0 };
@@ -219,6 +222,8 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
     place = new THREE.Matrix4(),
     tone = new THREE.Vector4();
   const carless = (): boolean => Boolean(me.dream) || past();
+  const sortOf = ({ x, y, toss }: { x: number; y: number; toss: number }): number =>
+    KINDSOF.indexOf(chosen(mixed(PARKED, world.get().style, [x, y]), toss));
   const show = (yard: Yard): void => {
     const near1 =
       carless() || me.lift > BIG * 40
@@ -228,6 +233,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
             .map((c) => ({ c, far: Math.hypot(c.x - me.x, c.y - me.y, me.lift) }))
             .sort((a, b) => a.far - b.far)
             .slice(0, CARS);
+    for (const { c } of near1) c.kind = sortOf(c);
     yard.cars.visible = near1.length > 0;
     standsIn(
       "yards",
@@ -277,9 +283,10 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       lot &&
       (Math.hypot(me.x - parked.x, me.y - parked.y) > 6 ||
         carless() !== parked.dream ||
-        uni.uNight.value < 0.8 !== parked.light)
+        uni.uNight.value < 0.8 !== parked.light ||
+        world.get().style !== parked.style)
     ) {
-      parked = { x: me.x, y: me.y, dream: carless(), light: uni.uNight.value < 0.8 };
+      parked = { x: me.x, y: me.y, dream: carless(), light: uni.uNight.value < 0.8, style: world.get().style };
       show(lot);
     }
     if (era !== past()) {
