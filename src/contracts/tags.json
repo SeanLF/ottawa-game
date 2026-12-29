@@ -3132,13 +3132,12 @@
     "by": "hand"
   },
   "furniture:block": {
-    "is": "seat",
+    "is": "traffic",
     "place": "park",
     "made": "stone",
-    "does": [
-      "sit"
-    ],
-    "sure": 0.78
+    "does": [],
+    "sure": 1,
+    "by": "hand"
   },
   "furniture:board": {
     "is": "sign",

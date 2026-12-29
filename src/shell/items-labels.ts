@@ -5,7 +5,7 @@ import data from "./items.json" with { type: "json" };
 
 const { field, label, sign, spacing } = data;
 
-type Skin = Pick<typeof label, "pixels" | "padding" | "font" | "ink" | "paper">;
+type Skin = Pick<typeof label, "pixels" | "padding" | "font" | "ink" | "paper" | "lean">;
 export interface Label {
   id: string;
   text: string;
@@ -15,6 +15,7 @@ export interface Label {
   tall: number;
   widest: number;
   reach: number;
+  closest: number;
   skin: Skin;
 }
 
@@ -29,6 +30,7 @@ const ofPlace = (place: Place): Label => {
     tall: label.tall * away,
     widest: Math.max(place.wide ?? place.radius * 2, 1) + spacing.gap * 0.8,
     reach: label.reach * away,
+    closest: 0,
     skin: label,
   };
 };
@@ -43,6 +45,7 @@ export const labelsOf = (rows: readonly ItemRow[]): Label[] =>
       tall: sign.tall,
       widest: Infinity,
       reach: sign.reach,
+      closest: sign.closest,
       skin: sign,
     },
     ...row.places.map(ofPlace),
@@ -67,6 +70,8 @@ const drawn = ({ text, skin, tall, widest, x, y, lift }: Label): THREE.Mesh => {
     wide = (tall * canvas.width) / high,
     fit = Math.min(1, widest / wide);
   board.name = text;
+  board.rotation.order = "YXZ";
+  board.rotation.x = -skin.lean;
   board.scale.set(wide * fit, tall * fit, 1);
   board.position.set(x, field.height + lift, -y);
   return board;
@@ -87,7 +92,8 @@ export const labels = (scene: THREE.Scene, rows: readonly ItemRow[]) => {
     },
     look: (x: number, y: number): void => {
       for (const one of all) {
-        const near = ready.has(one.id) && Math.hypot(one.x - x, one.y - y) < one.reach;
+        const away = Math.hypot(one.x - x, one.y - y),
+          near = ready.has(one.id) && away < one.reach && away >= one.closest;
         let board = made.get(one.id);
         if (near && !board) {
           board = drawn(one);

@@ -10,36 +10,39 @@
   "spacing": {
     "gap": 1.4,
     "aisle": 4,
-    "labelGap": 0.35,
+    "labelGap": 0.8,
     "viewGap": 3.4,
     "heightDistance": 0.7,
     "eyeHeight": 1.7,
     "startBack": 4,
     "tilt": -0.12,
-    "signGap": 2.4,
+    "signGap": 1.2,
     "frontMost": 9,
     "start": 8,
     "alone": 16
   },
   "sign": {
-    "tall": 1.5,
-    "lift": 3.2,
-    "reach": 170,
+    "tall": 0.8,
+    "lift": 0.05,
+    "reach": 45,
     "pixels": 160,
     "padding": 60,
     "font": "700 96px system-ui",
-    "ink": "#262d27",
-    "paper": "#f7f4e9"
+    "ink": "#f7f4e9",
+    "paper": "#262d27",
+    "lean": 0.6,
+    "closest": 6
   },
   "label": {
     "width": 1.8,
-    "tall": 0.085,
+    "tall": 0.07,
     "reach": 7,
     "pixels": 128,
     "padding": 44,
     "font": "600 72px system-ui",
     "ink": "#f7f4e9",
-    "paper": "#262d27"
+    "paper": "#262d27",
+    "lean": 0.75
   },
   "printed": [
     "art",
