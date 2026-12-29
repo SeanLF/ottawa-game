@@ -7,9 +7,10 @@ export interface Bed {
   mesh: THREE.BatchedMesh;
   ids: Map<string, number>;
 }
-const START = { pieces: 512, vertices: 30000, indices: 65000 };
+export const PIECES = 16384,
+  START = { vertices: 30000, indices: 65000 };
 export const bedOf = (scene: THREE.Scene, world: World, material: THREE.Material): Bed => {
-  const mesh = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, material),
+  const mesh = new THREE.BatchedMesh(PIECES, START.vertices, START.indices, material),
     bed = { world, mesh, ids: new Map<string, number>() };
   Object.assign(mesh, {
     castShadow: true,
@@ -36,7 +37,6 @@ export const shapeIn = (
   return id;
 };
 export const addSlot = (bed: Bed, id: number, matrix: THREE.Matrix4): number => {
-  if (bed.mesh.instanceCount >= bed.mesh.maxInstanceCount) bed.mesh.setInstanceCount(bed.mesh.maxInstanceCount * 2);
   const instance = bed.mesh.addInstance(id);
   bed.mesh.setMatrixAt(instance, matrix);
   bed.mesh.boundingSphere = null;

@@ -9,7 +9,8 @@ export interface Held {
 }
 const beds = new Map<THREE.Material, THREE.BatchedMesh>(),
   still = new THREE.Matrix4(),
-  START = { vertices: 12000, indices: 24000, pieces: 256 };
+  START = { vertices: 12000, indices: 24000 };
+export const PIECES = 4096;
 interface Lists {
   _multiDrawStarts: Int32Array;
   _multiDrawCounts: Int32Array;
@@ -68,7 +69,7 @@ const splits = (bed: THREE.BatchedMesh): void => {
   };
 };
 const make = (scene: THREE.Scene, m: THREE.Mesh) => {
-  const bed = new THREE.BatchedMesh(START.pieces, START.vertices, START.indices, twin(m.material as THREE.Material));
+  const bed = new THREE.BatchedMesh(PIECES, START.vertices, START.indices, twin(m.material as THREE.Material));
   Object.assign(bed, {
     matrixAutoUpdate: false,
     matrixWorldAutoUpdate: false,
@@ -85,7 +86,6 @@ const make = (scene: THREE.Scene, m: THREE.Mesh) => {
   return bed;
 };
 export const room = (bed: THREE.BatchedMesh, vertices: number, indices: number) => {
-  if (bed.instanceCount >= bed.maxInstanceCount) bed.setInstanceCount(bed.maxInstanceCount * 2);
   if (bed.unusedVertexCount >= vertices && bed.unusedIndexCount >= indices) return;
   bed.optimize();
   const { position } = bed.geometry.attributes,

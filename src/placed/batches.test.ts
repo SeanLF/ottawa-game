@@ -59,7 +59,7 @@ test("every visible slot keeps the range of its own model and size through arriv
   for (let order = 0; order < ORDERS; order += 1) {
     const seed = { value: seedOf(order) },
       material = new THREE.MeshBasicMaterial(),
-      mesh = new THREE.BatchedMesh(4, 32, 96, material),
+      mesh = new THREE.BatchedMesh(60, 32, 96, material),
       bed: Bed = { world: "today", mesh, ids: new Map() },
       shapes = new Map<string, THREE.BufferGeometry | null>(),
       rows = new Map<number, Slot>(),

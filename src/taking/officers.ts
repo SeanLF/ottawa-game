@@ -67,6 +67,7 @@ interface Beat {
 export interface Him {
   may: boolean;
   rolls: boolean;
+  coming?: boolean;
   also?: boolean;
   lost?: number;
   noticed?: number;
@@ -320,7 +321,7 @@ export const officers = async (
       leaves: number,
       here: boolean,
       speed: number,
-      { may, rolls, also = false, lost = 0, noticed = 1, door = null, holds = false }: Him = {
+      { may, rolls, coming = true, also = false, lost = 0, noticed = 1, door = null, holds = false }: Him = {
         may: false,
         rolls: false,
       },
@@ -354,12 +355,12 @@ export const officers = async (
           on.set(p, fresh(false, p.face));
       const horses = [...on.values()].filter((b) => b.rides).length,
         next =
-          (waits -= dt) < 0 && !stage.room
+          (waits -= dt) < 0 && coming && !stage.room
             ? past()
               ? missing(all, leaves, { foot: 0, horse: on.size })
               : missing(comes, leaves, { foot: on.size - horses, horse: horses })
             : null;
-      if (stage.room && waits < 0) {
+      if (stage.room && coming && waits < 0) {
         waits = NEXT;
         into();
       }

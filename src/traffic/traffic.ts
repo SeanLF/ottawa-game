@@ -1,5 +1,5 @@
 import { mood, nearDanger } from "../street/mood-live.ts";
-import { beaconsOf } from "../contracts/vehicles.ts";
+import { flashOf } from "../contracts/vehicles.ts";
 import { cityOf } from "../cities/city";
 import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
@@ -2361,7 +2361,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         );
       }
       const { cars, shapeAt, list: kinds } = r.yard,
-        lamps = beaconsOf(r.model) ?? kinds[r.kind].lamps;
+        lamps = flashOf(r.model) ? undefined : kinds[r.kind].lamps;
       r.braking = pull < -0.9 || r.v < 0.2;
       if (r.gear && far < 130) {
         const load = Math.min(1, r.v / rules.ploughs.pace);

@@ -5,7 +5,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { busModels } from "../transit/take";
 import { beacons } from "../sky/beacons";
-import { beaconsOf } from "../contracts/vehicles.ts";
+import { turningOf } from "../contracts/vehicles.ts";
 import { workLights, workModel, WORKS_LIST } from "../street/works";
 import { lever } from "../traffic/crawler.ts";
 import { pitch, start, steer, sway, travel } from "../people/motion";
@@ -64,7 +64,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   const panes = models.get(make.id)?.panes ?? [],
     glass = beside(panes),
     down = lowered();
-  const beaconsAt = beaconsOf(make.id) ?? make.lamps,
+  const beaconsAt = turningOf(make.id, make.lamps),
     lamps = beaconsAt?.length ? beacons(scene, 1) : null,
     glows = model === "decorated" ? decoratedGlow(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null,

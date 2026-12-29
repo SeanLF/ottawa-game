@@ -17,7 +17,6 @@
   "road": "ground: the street surface",
   "seats": "interface: where a person can sit",
   "shell": "the pages themselves, the items page among them",
-  "street": "signals already listed as furniture, lit where they stand",
   "through": "interface: seeing through walls to the player",
   "under": "ground: below the city",
   "houses": "ground: houses built along real streets; their surfaces are listed",

@@ -13,6 +13,7 @@ const mass = z.number().positive(),
     mass,
     driver: name,
     beacon: z.union([z.array(point).min(1), name]).optional(),
+    flash: z.enum(["bar", "stop", "sweep"]).optional(),
     brake: lamp,
     turn: lamp,
   });
@@ -43,8 +44,9 @@ const { models, riders, fleets, holds, lenses } = z
     ({ models, lenses }) =>
       Object.keys(lenses.models).every((id) => Object.hasOwn(models, id)) &&
       Object.values(models).every(
-        ({ beacon }) =>
-          typeof beacon !== "string" || (Object.hasOwn(models, beacon) && Array.isArray(models[beacon].beacon)),
+        ({ beacon, flash }) =>
+          (beacon === undefined) === (flash === undefined) &&
+          (typeof beacon !== "string" || (Object.hasOwn(models, beacon) && Array.isArray(models[beacon].beacon))),
       ),
     "Light references must name a model",
   )
@@ -79,6 +81,9 @@ export const beaconsOf = (id: string): [number, number, number][] | undefined =>
   const positions = typeof beacon === "string" ? models[beacon].beacon : beacon;
   return Array.isArray(positions) ? positions : undefined;
 };
+export const flashOf = (id: string) => (Object.hasOwn(models, id) ? models[id].flash : undefined);
+export const turningOf = <T>(id: string, own: T) =>
+  flashOf(id) === undefined ? own : flashOf(id) === "sweep" ? beaconsOf(id) : undefined;
 const lampsOf = (id: string, which: "brake" | "turn"): boolean => rowOf(id)?.[which] === true;
 export const brakeOf = (id: string): boolean => lampsOf(id, "brake");
 export const turnOf = (id: string): boolean => lampsOf(id, "turn");

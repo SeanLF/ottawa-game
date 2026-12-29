@@ -17,6 +17,7 @@ const model = z.strictObject({
   long: z.tuple([positive, positive]).optional(),
   solid: itemKind.shape.solid.optional(),
   wet: z.boolean().optional(),
+  unlit: z.boolean().optional(),
   cold: z
     .strictObject({
       months: z.array(month).min(1).optional(),

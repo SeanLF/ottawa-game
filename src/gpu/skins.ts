@@ -42,6 +42,7 @@ import { Glazing, Stuff } from "./light.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
 import { pictureWide } from "../contracts/textures.ts";
+import { LAID, mossy } from "./paving-look.ts";
 import { setted, slabbed } from "./slabs.ts";
 import { pitched } from "./pitch.ts";
 import { aged, copperSkin, patinaOf } from "./copper.ts";
@@ -379,15 +380,6 @@ const flat = (name: string, colour: boolean): THREE.Texture =>
     colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
   });
 const SETTS = 10;
-const LAID: Record<
-  Exclude<Pattern, "calcada" | "kerb" | "slab" | "stone">,
-  readonly [Name, number, readonly [number, number, number]]
-> = {
-  fans: ["fans", 2.4, [0.3, 0.275, 0.24]],
-  herringbone: ["herringbone", 1.98, [0.29, 0.19, 0.145]],
-  flags: ["flags", 2.4, [0.36, 0.335, 0.29]],
-  cobbles: ["cobbles", 2, [0.29, 0.265, 0.23]],
-};
 export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => {
   const m = named(family("paving", pattern), new Stuff());
   let stone: V3, form: { r: F; g: F; b: F }, way: Node;
@@ -444,6 +436,7 @@ export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => 
       got = texture(s.s, at);
     stone = vec3(...tint).mul(calm(texture(s.c, at).rgb.div(vec3(...(s.mean as [number, number, number]))), 0.9));
     form = got;
+    stone = mossy(world, stone, form.b, pattern);
     way = normalMap(texture(s.n, at), vec2(1.2));
   }
   const { colour, rough } = trodden(world, stone, form.b);
