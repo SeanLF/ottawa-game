@@ -6640,5 +6640,29 @@
     "does": [],
     "by": "hand",
     "sure": 1
+  },
+  "rides:police-drone": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:shield": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:sidearm": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
   }
 }

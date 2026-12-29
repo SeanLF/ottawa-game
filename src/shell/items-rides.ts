@@ -111,6 +111,29 @@ const hill = async (): Promise<THREE.Object3D> => {
   return group;
 };
 
+const policeDrone = async (): Promise<THREE.Object3D> => {
+  const { looks } = await import("../taking/drones.ts"),
+    [whole] = looks(new THREE.Group() as unknown as THREE.Scene).all;
+  whole.visible = true;
+  return centred(whole);
+};
+const shield = async (): Promise<THREE.Object3D> => {
+  const { shields } = await import("../taking/shields.ts"),
+    group = new THREE.Group();
+  shields(group as unknown as THREE.Scene)([{ x: 0, y: 0, z: 0, face: 0, size: 1 } as never]);
+  return centred(group);
+};
+const sidearm = async (): Promise<THREE.Object3D> => {
+  const { sidearms } = await import("../taking/sidearms.ts"),
+    group = new THREE.Group();
+  await sidearms(group as unknown as THREE.Scene, { learn: async () => {} } as never);
+  const pistols = group.getObjectByName("sidearms") as THREE.InstancedMesh;
+  pistols.setMatrixAt(0, new THREE.Matrix4());
+  pistols.count = 1;
+  pistols.visible = true;
+  return centred(pistols);
+};
+
 interface Entry {
   key: string;
   name: string;
@@ -133,6 +156,9 @@ const ENTRIES: Entry[] = [
   entry("embassy", "embassy flagpoles", embassy),
   entry("stair", "outdoor stair", stair),
   entry("hill-lights", "hill lights", hill),
+  entry("police-drone", "police drone", policeDrone),
+  entry("shield", "police shield", shield),
+  entry("sidearm", "police sidearm", sidearm),
 ];
 
 export const ridesSource: Source = {

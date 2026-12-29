@@ -3,8 +3,9 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import reasons from "./items-complete.json" with { type: "json" };
 
-const MESH = /new (THREE\.)?(Mesh|InstancedMesh|SkinnedMesh)\(/,
-  IMPORT = /(?:from |import\()\s*"\.\.\/([\w-]+)\//g,
+const MESH = /new (THREE\.)?(Mesh|InstancedMesh|SkinnedMesh|BatchedMesh|Points|LineSegments2?|Line2)\(/,
+  TYPES = /\b(import|export) type\b[^;]*;|\bimport \{(\s*type [^,}]+,?)+\s*\} from [^;]*;/g,
+  IMPORT = /(?:from |import\()\s*"\.\.\/([\w-]+)\/(?![^"]*\.json")/g,
   PORT = "port, other branch",
   files = (pattern: string): string[] => globSync(pattern).filter((file) => !/\.test\.tsx?$/.test(file)),
   read = (file: string): string => readFileSync(file, "utf8"),
@@ -14,7 +15,9 @@ const MESH = /new (THREE\.)?(Mesh|InstancedMesh|SkinnedMesh)\(/,
       .map((file) => file.split(/[\\/]/)[1]),
   ),
   listed = new Set(
-    files("src/shell/items*.{ts,tsx}").flatMap((file) => [...read(file).matchAll(IMPORT)].map((m) => m[1])),
+    files("src/shell/items*.{ts,tsx}").flatMap((file) =>
+      [...read(file).replace(TYPES, "").matchAll(IMPORT)].map((m) => m[1]),
+    ),
   );
 
 test("every folder that draws is on the items page or says why not", () => {
