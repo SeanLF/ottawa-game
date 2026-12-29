@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { airTrip, ambleTrip, away, roomTrip, tripBase, tripFrame } from "./trip.ts";
+import { airTrip, ambleTrip, away, directLine, roomTrip, tripBase, tripFrame } from "./trip.ts";
 
 const from = { x: 0, y: 0, lift: 2, look: 0, tilt: 0 };
 const to = { x: 16, y: 0, lift: 0 };
@@ -44,4 +44,11 @@ test("fast travel makes him absent to vehicles, shots and bites until he stands"
   assert.equal(away(false, false, 0), false);
   assert.equal(away(false, true, 0), true);
   assert.equal(away(false, false, 4), true);
+});
+
+test("the straight line is used only when it crosses no wall and no open water", () => {
+  assert.equal(directLine(true, false, false), true);
+  assert.equal(directLine(true, true, false), false);
+  assert.equal(directLine(true, false, true), false);
+  assert.equal(directLine(false, false, false), false);
 });

@@ -133,7 +133,7 @@ import { sinks, settling, shore } from "./shore.ts";
 import { pilot, wished } from "./pilot.ts";
 import { overrideShot, seatedShot, travelShot } from "./shot.ts";
 import { arrivals, type Placement } from "./arrival.ts";
-import { airTrip, ambleTrip, roomTrip, type Trip, tripBase, tripFrame } from "./trip.ts";
+import { airTrip, ambleTrip, directLine, roomTrip, type Trip, tripBase, tripFrame } from "./trip.ts";
 import { depthOf, mayEnter, mayLeave, sinkRate, swimPace } from "./swim.ts";
 
 type Gate = NonNullable<ReturnType<Inside["porch"]>>;
@@ -186,7 +186,6 @@ const GIVEN = 90,
   NOSE = 0.35,
   STEP_UP = 0.35,
   HARD = 2,
-  BESIDE = 45,
   SIGHT = 260,
   SAME = 80,
   LOFTY = 14,
@@ -381,7 +380,7 @@ export const player = ({
   };
   const arriving = arrivals(fade, { place, settled: run.settled, freed });
   const ashore = (x: number, y: number, d: number): boolean => {
-    for (let s = 6; s < d; s += 6) if (drowned(me.x + ((x - me.x) * s) / d, me.y + ((y - me.y) * s) / d)) return false;
+    for (let s = 1; s < d; s += 1) if (drowned(me.x + ((x - me.x) * s) / d, me.y + ((y - me.y) * s) / d)) return false;
     return true;
   };
   const go = (x: number, y: number, down = true, more: Placement = {}): void => {
@@ -404,7 +403,7 @@ export const player = ({
       arriving.cut(x, y, more);
       return;
     }
-    if (street && (d > SIGHT || (d > BESIDE && (over > 1 || !ashore(x, y, d))))) {
+    if (street && (d > SIGHT || !directLine(street, over > 1, !ashore(x, y, d)))) {
       const way = run.plan(me, { x, y }, eye);
       if (!way) {
         arriving.cut(x, y, more);
