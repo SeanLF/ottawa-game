@@ -5,7 +5,7 @@ test("renders on the real WebGPU backend", async () => {
   const renderer = new WebGPURenderer({ antialias: false });
   await renderer.init();
   try {
-    expect(renderer.backend.isWebGPUBackend).toBe(true);
+    expect((renderer.backend as unknown as { isWebGPUBackend: boolean }).isWebGPUBackend).toBe(true);
   } finally {
     await renderer.dispose();
   }

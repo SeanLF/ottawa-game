@@ -15,7 +15,6 @@ export default defineConfig({
         test: {
           name: "gpu",
           include: ["src/**/*.gpu.ts"],
-          isolate: false,
           maxWorkers: 1,
           browser: {
             enabled: true,
