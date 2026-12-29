@@ -1,6 +1,6 @@
 import { resolve, table, type Flat } from "./things.ts";
 
-export const families = ["tulips", "stage", "bunting", "lights", "stall", "ribs", "carved"] as const;
+const families = ["tulips", "stage", "bunting", "lights", "stall", "ribs", "carved"] as const;
 type Family = (typeof families)[number];
 
 export interface Piece extends Flat {

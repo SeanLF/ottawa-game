@@ -2,7 +2,7 @@ import raw from "../contracts/stations.json" with { type: "json" };
 import type { Part, Thing } from "./things.ts";
 
 export const stationKinds = ["pavilion", "trackside", "facade"] as const;
-export type StationKind = (typeof stationKinds)[number];
+type StationKind = (typeof stationKinds)[number];
 export interface StationInput {
   kind: string;
   width: number;
@@ -11,7 +11,7 @@ export interface StationInput {
   sign: string;
   seed: number;
 }
-export interface StationRow extends StationInput {
+interface StationRow extends StationInput {
   id: string;
   name: string;
   line: string;
