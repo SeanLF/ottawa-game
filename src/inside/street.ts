@@ -138,7 +138,6 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
         console.warn("no shops along the street", String(e));
       }),
     );
-    yield* prep.warm();
   };
   const gather = (): void => {
     if (!stands) return;
@@ -229,7 +228,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       guests = came
         .map((g, k) => ({ ...g, seed: (premise.seed % PEOPLE) + k }))
         .filter((g, k) => g.always || ((k * 61) % 100) / 100 < much);
-      yield* prep.warm();
+      yield* prep.shaders();
       if (gone) {
         clean();
         return;

@@ -516,6 +516,22 @@ def level_with(g, z, most=0.6):
     return int(hit[0]) if len(hit) else None
 
 
+LAND, PULL = 12, 3.0
+
+
+def crossed(p, k, near=1.5, most=PULL):
+    """Whether another way runs past the end of this one, near enough below to come down to it."""
+    import soil
+
+    L, Lt = world()[2:4]
+    p = np.array([p[:2]])
+    if sample(p)[1][0] - soil.standing(p)[0] > most:
+        return False
+    return any(
+        o != k and not bridge(L[o][1]) for o in Lt.query(shapely.Point(p[0]), predicate="dwithin", distance=near)
+    )
+
+
 def mouths(q, reach=60, top=None, trench=26):
     L, Lt = world()[2:4]
     out = []
@@ -541,7 +557,10 @@ def mouths(q, reach=60, top=None, trench=26):
             while last + 1 < len(on) and on[last + 1]:
                 last += 1
             if last + 4 >= len(p):
-                continue
+                if not crossed(p[-1], k):
+                    continue
+                line = straight(line, last + LAND)
+                p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.arange(0, line.length, 1.0)))
             half = wide(t)[0] / 2
             rise, way = rising(p[last : last + reach + 2], half)
             run = settled(p[last : last + reach + 2], half)
@@ -574,7 +593,7 @@ def mouths(q, reach=60, top=None, trench=26):
     return out
 
 
-def pinned(c, q, ends, most=3.0):
+def pinned(c, q, ends, most=PULL):
     import soil
 
     x0, y0, z, g, ok = c
@@ -718,7 +737,7 @@ def decks(only=None, turn=0, of=1, loose=False):
                 .simplify(0.1)
             )
             q = closed(q)
-            c = pinned(crown(q, loose), q, ends, 5.0 if loose else 3.0)
+            c = pinned(crown(q, loose), q, ends, 5.0 if loose else PULL)
             v, t = fill(q, 3.0, 5.0, 4.4, 3.0)
             if not len(t):
                 continue
@@ -763,7 +782,7 @@ def decks(only=None, turn=0, of=1, loose=False):
 
 
 def spans(each=map, of=1):
-    f = HERE / os.environ.get("BRIDGES", "cache/bridges39.json")
+    f = HERE / os.environ.get("BRIDGES", "cache/bridges40.json")
     if f.exists():
         return f.read_bytes()
     d = json.dumps(

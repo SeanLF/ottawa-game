@@ -7,7 +7,6 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Surface } from "../draw/blocks/surface.ts";
 import { now } from "../draw/blocks/now.ts";
 import { along, facet, ribbons, type Spot } from "../bridge/drape";
-import { laidAs } from "./lane";
 
 interface Tile {
   group: THREE.Group;
@@ -85,10 +84,9 @@ interface Land {
   n: number;
   x0: number;
   y0: number;
-  later?: (x: number, y: number) => boolean;
   under?: (a: Spot, b: Spot) => ((x: number, y: number) => number | null) | null;
 }
-const pave = (paths: Float32Array, { ground, n, x0, y0, under, later }: Land) => {
+const pave = (paths: Float32Array, { ground, n, x0, y0, under }: Land) => {
   const at: number[] = [],
     way: number[] = [],
     index: number[] = [],
@@ -101,15 +99,14 @@ const pave = (paths: Float32Array, { ground, n, x0, y0, under, later }: Land) =>
         ey = (b[1] - a[1]) / l,
         free = Number.isNaN(z0) && Number.isNaN(z1),
         whole: Spot[] = [right[0], right[1], left[1], left[0]];
-      const low = free ? under?.(a, b) : null,
-        is = laidAs(kind, !free, later?.((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ?? false);
+      const low = free ? under?.(a, b) : null;
       for (const part of free ? along(whole) : [whole]) {
         const o = at.length / 3;
         part.forEach(([x, y], c) => {
           const u = (x - a[0]) * ex + (y - a[1]) * ey,
             z = free ? NaN : [z0, z1, z1, z0][c];
           at.push(x, (Number.isNaN(z) ? (low?.(x, y) ?? facet(ground, n, x - x0, y - y0)) : z + 0.06) + 0.008, -y);
-          way.push(((y - a[1]) * ex - (x - a[0]) * ey) / (w / 2), w / 2, s0 + ((s1 - s0) * u) / l, is);
+          way.push(((y - a[1]) * ex - (x - a[0]) * ey) / (w / 2), w / 2, s0 + ((s1 - s0) * u) / l, kind);
         });
         for (let c = 2; c < part.length; c += 1) index.push(o, o + c - 1, o + c);
       }

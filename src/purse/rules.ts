@@ -109,7 +109,7 @@ export const saysFined = (has: number, fine: number, old = false): { title: stri
   return {
     title: `Fine: ${money(fine, old)}`,
     line: rest
-      ? `You ${has < 0 ? "owed" : "had"} ${money(Math.abs(has), old)}, now you owe ${money(-now, old)}. The city writes off the rest.`
+      ? `You ${has < 0 ? "owed" : "had"} ${money(Math.abs(has), old)}, now you owe ${money(-now, old)}. The city writes off the rest. Oh great, guess city taxes will go up again.`
       : stands(now, old),
   };
 };

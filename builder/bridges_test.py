@@ -325,5 +325,26 @@ class Afoot(unittest.TestCase):
         self.assertEqual(bridges.straight(l, 20).length, 36)
 
 
+class Footend(unittest.TestCase):
+    def test_a_bridge_that_ends_at_a_crossing_path_opens_there(self):
+        L, Lt = bridges.world()[2:4]
+        missing = []
+        for b in bridges.served()["decks"]:
+            q = shapely.Polygon([p[:2] for p in b["rings"][0]], [[p[:2] for p in r] for r in b["rings"][1:]])
+            for k in Lt.query(q, predicate="intersects"):
+                l, t = L[k]
+                if not bridges.bridge(t) or t["highway"] not in bridges.FOOT:
+                    continue
+                for e in (0, -1):
+                    p = l.coords[e][:2]
+                    if q.exterior.distance(shapely.Point(p)) > 4 or not bridges.outer(k, e):
+                        continue
+                    if not bridges.crossed(p, k) or bridges.onward(k, e, l.length + 9).length > l.length + 4:
+                        continue
+                    if not any(np.hypot(m[0] - p[0], m[1] - p[1]) < 14 for m in b["ends"]):
+                        missing.append((b["name"], np.round(p).tolist()))
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,7 @@ import { gather, release } from "../draw/batch";
 import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings/buildings";
 import { blank, CELL, floats, HALF, me, mesh, opaque, stands, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
-import { overhead, spanned, unbuilt } from "../bridge/decks";
+import { overhead, spanned } from "../bridge/decks";
 import { type Taken, taken, without } from "../rinks/clear";
 import { trodden } from "./trodden";
 import type { Held } from "../draw/batch";
@@ -699,7 +699,7 @@ export const raise = async (
     fronts: { group: null, walls: wallsIn({ W, F, mine, seed, skip, stretches: fronts }) },
   };
   edged(tile, today, keep);
-  lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
+  lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });
   const lines = paint(
     painted,
     x0,
