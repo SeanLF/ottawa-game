@@ -1,19 +1,23 @@
 {
   "fans": {
     "wide": 2.4,
-    "tint": "#cfc8bd"
+    "tint": "#cfc8bd",
+    "moss": 0.3
   },
   "herringbone": {
     "wide": 1.98,
-    "tint": "#e0c8bc"
+    "tint": "#e0c8bc",
+    "moss": 0.28
   },
   "flags": {
     "wide": 2.5,
-    "tint": "#d6d2ca"
+    "tint": "#d6d2ca",
+    "moss": 0.22
   },
   "cobbles": {
     "wide": 1.6,
-    "tint": "#a8a39b"
+    "tint": "#a8a39b",
+    "moss": 0.34
   },
   "calcada": {
     "wide": 2.4,
