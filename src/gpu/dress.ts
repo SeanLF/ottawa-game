@@ -46,6 +46,7 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { declaredLook } from "../draw/blocks/named.ts";
 import { surfaced } from "./surfaces";
 import { roadLines } from "./lines";
+import { dreamAt } from "../draw/blocks/dream.ts";
 import { laneSkin } from "./lanes.ts";
 import { oldHere } from "./years";
 
@@ -324,6 +325,7 @@ const makers = (world: World) => {
     },
     cover: () => {
       const row = varying(four("mark")),
+        dreamt = step(0.5, dreamAt(vec2(positionWorld.x, positionWorld.z.negate()) as unknown as Node<"vec2">)),
         stud = step(3.5, row.z),
         drain = step(0.5, row.z.mod(2)).mul(stud.oneMinus()),
         on = uv()
@@ -331,7 +333,7 @@ const makers = (world: World) => {
           .mul(2)
           .mul(mix(float(2.6), float(1), stud)),
         flat = vec2(on.x, on.y.negate()),
-        slot = mix(mix(row.x, float(GRATE), drain), float(STUDS), stud)
+        slot = mix(mix(mix(row.x, row.y, dreamt), float(GRATE), drain), float(STUDS), stud)
           .add(0.5)
           .floor(),
         spot = flat.mul(0.5).add(0.5).clamp(0.004, 0.996),
