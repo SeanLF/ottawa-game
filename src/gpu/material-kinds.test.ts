@@ -29,6 +29,7 @@ const rows = {
     "nordic boards",
     "nordic slate",
     "nordic seam",
+    "nordic copper",
     "nordic paint",
     "nordic glass",
     "nordic lit",

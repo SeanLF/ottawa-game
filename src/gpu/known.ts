@@ -11,7 +11,8 @@ export type Known =
       gloss?: number;
       quarried?: boolean;
     }
-  | { as: "sheet" }
+  | { as: "stone"; dressed?: boolean }
+  | { as: "sheet"; age?: number }
   | { as: "metal"; rough: number; share: number }
   | { as: "paint"; rough: number };
 const table = (rows as unknown as readonly (Known & { names: string })[]).map((row) => ({

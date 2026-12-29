@@ -39,6 +39,8 @@ import { slabbed } from "./slabs.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
 import { pitched } from "./pitch.ts";
+import { copperSkin } from "./copper.ts";
+import { stoneWall } from "./stone.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
 import { type Finish, FINISHES } from "./part.ts";
@@ -350,6 +352,7 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
     boards,
     slate,
     seam,
+    copper: copperSkin(world, 30),
     paint: painted(world, own(), 0.42, "thing"),
     glass: glass(world, "never", false),
     lit: glass(world, "always", false),
@@ -456,7 +459,8 @@ const quarried = (c: V3): V3 => {
   const lum = evenly(c).max(0.004);
   return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum)) as unknown as V3;
 };
-const sheeted = (world: World, key: string, base: V3): Stuff => {
+const sheeted = (world: World, key: string, base: V3, age?: number): Stuff => {
+  if (age !== undefined) return copperSkin(world, age);
   const m = painted(world, base, 0.62, "thing"),
     { colour, roof } = pitched(m.colorNode as unknown as V3, /copper|tin|seam|corrugated/.test(key));
   m.name = "sheet metal";
@@ -466,8 +470,9 @@ const sheeted = (world: World, key: string, base: V3): Stuff => {
 const made = new Map<string, THREE.NodeMaterial>();
 export const stoneSkin = (world: World, key: string, base: V3, rough: number, as: Lies): THREE.NodeMaterial => {
   const row = knownOf(key);
+  if (row?.as === "stone") return stoneWall(world, base, as, row.dressed);
   if (row?.as === "coat") return coat(world, row, row.quarried ? quarried(base) : base, as);
-  if (row?.as === "sheet") return sheeted(world, key, base);
+  if (row?.as === "sheet") return sheeted(world, key, base, row.age);
   if (row?.as === "metal") return metal(world, base, row.rough, row.share);
   return painted(world, base, row?.rough ?? rough, as);
 };

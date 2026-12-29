@@ -1,0 +1,19 @@
+{
+  "ages": { "new": 0, "brown": 5, "green": 30 },
+  "stops": [
+    { "age": 0, "colour": [0.46, 0.25, 0.14], "green": 0 },
+    { "age": 5, "colour": [0.2, 0.13, 0.09], "green": 0.05 },
+    { "age": 30, "colour": [0.27, 0.44, 0.34], "green": 1 }
+  ],
+  "washed": [0.275, 0.462, 0.356],
+  "shade": [0.12, 0.22, 0.16],
+  "shelter": [0.13, 0.085, 0.06],
+  "seam": [0.35, 0.5, 0.4],
+  "pan": 0.52,
+  "sheet": 1.15,
+  "seamWidth": 0.055,
+  "creaseWidth": 0.012,
+  "crossWidth": 0.01,
+  "rough": 0.64,
+  "metal": 0.12
+}

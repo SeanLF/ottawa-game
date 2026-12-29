@@ -11,6 +11,7 @@ const coat = z.enum([
   "boards",
   "slate",
   "seam",
+  "copper",
   "paint",
   "glass",
   "lit",

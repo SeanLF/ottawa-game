@@ -1,0 +1,105 @@
+{
+  "palette": [
+    {
+      "name": "grey buff",
+      "colour": [
+        0.5,
+        0.44,
+        0.34
+      ],
+      "share": 0.24
+    },
+    {
+      "name": "honey",
+      "colour": [
+        0.56,
+        0.42,
+        0.24
+      ],
+      "share": 0.2
+    },
+    {
+      "name": "rust",
+      "colour": [
+        0.46,
+        0.28,
+        0.16
+      ],
+      "share": 0.12
+    },
+    {
+      "name": "warm grey",
+      "colour": [
+        0.4,
+        0.38,
+        0.34
+      ],
+      "share": 0.16
+    },
+    {
+      "name": "brown grey",
+      "colour": [
+        0.32,
+        0.27,
+        0.22
+      ],
+      "share": 0.13
+    },
+    {
+      "name": "pale buff",
+      "colour": [
+        0.62,
+        0.54,
+        0.42
+      ],
+      "share": 0.08
+    },
+    {
+      "name": "soot",
+      "colour": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "share": 0.07
+    }
+  ],
+  "wall": {
+    "bandY": 0.45,
+    "bandX": 0.9,
+    "splitY": [
+      0.1,
+      0.35
+    ],
+    "splitX": [
+      0.2,
+      0.7
+    ],
+    "joint": 0.014,
+    "bevel": 0.035,
+    "bump": 0.04,
+    "rough": 0.9
+  },
+  "dressed": {
+    "bandY": 0.72,
+    "bandX": 1.44,
+    "splitY": [
+      0.3,
+      0.42
+    ],
+    "splitX": [
+      0.5,
+      0.94
+    ],
+    "joint": 0.008,
+    "bevel": 0.022,
+    "bump": 0.014,
+    "pale": 0.35,
+    "paleColour": [
+      0.64,
+      0.59,
+      0.5
+    ],
+    "rough": 0.72
+  }
+}

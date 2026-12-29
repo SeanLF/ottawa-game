@@ -33,6 +33,18 @@ export const skins: Record<Skin, THREE.MeshStandardMaterial> = {
   boards: laid("boards", 0.62, 0.7),
   slate: laid("slate", 0.55, 0.9),
   seam: laid("seam", 0.42, 0.8, 0.35),
+  copper: named(
+    family("nordic", "copper"),
+    new THREE.MeshStandardMaterial({
+      map: picture("seam", true),
+      normalMap: picture("seam-n", false),
+      normalScale: new THREE.Vector2(0.8, 0.8),
+      vertexColors: true,
+      roughness: 0.64,
+      metalness: 0.12,
+      side: THREE.DoubleSide,
+    }),
+  ),
   paint: named(
     family("nordic", "paint"),
     new THREE.MeshStandardMaterial({

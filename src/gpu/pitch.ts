@@ -8,7 +8,7 @@ const PAN = 0.55,
   SHEET = 2.6,
   COURSE = 0.28,
   PATINA = vec3(0.23, 0.33, 0.27);
-const line = (at: F, half: number): F => {
+export const line = (at: F, half: number): F => {
   const soft = max(fwidth(at), 0.0001),
     off = abs(at.fract().sub(0.5)).sub(0.5).abs(),
     seen = smoothstep(0.7, 0.25, soft);
