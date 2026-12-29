@@ -78,8 +78,8 @@ interface Slide {
   uT: { value: number };
   uMix: { value: number };
 }
-export const strung = (): THREE.Mesh => {
-  const { at, dye } = hung(trees, BULBS, DYES),
+export const strung = (rows: readonly (readonly number[])[] = trees): THREE.Mesh => {
+  const { at, dye } = hung(rows, BULBS, DYES),
     seat = attribute<"vec3">("seat", "vec3"),
     own = attribute<"vec4">("dye", "vec4");
   const bulbs = new THREE.Mesh(pieces(at.length / 3, { seat: each(at, 3), dye: each(dye, 4) }));

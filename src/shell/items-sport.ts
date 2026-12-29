@@ -9,6 +9,7 @@ import type { Shape } from "../beach/things.ts";
 import type { Rink } from "../rinks/build.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { centred, type Source } from "./items-source.ts";
+import { sized } from "./items-sized.ts";
 
 const flat = (): number => 0;
 const PITCHES: Record<PitchSport, [long: number, wide: number]> = {
@@ -20,14 +21,14 @@ const PITCHES: Record<PitchSport, [long: number, wide: number]> = {
   volleyball: [18, 10],
   skate: [20, 12],
 };
-const BEACH: Record<Shape, [label: string, radius: number, height: number]> = {
-  parasol: ["beach parasol", 1.3, 2.3],
-  towel: ["beach towel", 1, 0.1],
-  chair: ["beach chair", 0.6, 1.1],
-  guard: ["lifeguard chair", 1.2, 2.8],
-  poles: ["beach volleyball net", 4.5, 2.6],
-  lines: ["beach volleyball lines", 8.5, 0.1],
-  ball: ["beach volleyball", 0.2, 0.3],
+const BEACH: Record<Shape, string> = {
+  parasol: "beach parasol",
+  towel: "beach towel",
+  chair: "beach chair",
+  guard: "lifeguard chair",
+  poles: "beach volleyball net",
+  lines: "beach volleyball lines",
+  ball: "beach volleyball",
 };
 const rectangle = (long: number, wide: number): [number, number][] => [
   [-long / 2, -wide / 2],
@@ -155,53 +156,39 @@ const beach = async (shape: Shape): Promise<THREE.Object3D> => {
 interface Entry {
   key: string;
   name: string;
-  radius: number;
-  height: number;
   make: () => Promise<THREE.Object3D>;
 }
-const entry = (
-  key: string,
-  name: string,
-  radius: number,
-  height: number,
-  make: () => Promise<THREE.Object3D>,
-): Entry => ({ key, name, radius, height, make });
+const entry = (key: string, name: string, make: () => Promise<THREE.Object3D>): Entry => ({ key, name, make });
 const ENTRIES: Entry[] = [
-  ...(Object.keys(courts.sports) as CourtSport[]).flatMap((sport) => {
-    const far = courts.sports[sport].size[0] / 2 + 4;
-    return [
-      entry(`court-${sport}`, `${sport} court`, far, 8, () => court(sport)),
-      entry(`net-${sport}`, `${sport} net`, courts.sports[sport].size[1] / 2 + 1, 1.2, () => netOf(sport)),
-    ];
-  }),
-  entry("gate", "court gate", 0.8, 2.9, gate),
+  ...(Object.keys(courts.sports) as CourtSport[]).flatMap((sport) => [
+    entry(`court-${sport}`, `${sport} court`, () => court(sport)),
+    entry(`net-${sport}`, `${sport} net`, () => netOf(sport)),
+  ]),
+  entry("gate", "court gate", gate),
   ...(Object.keys(pitches.bounds) as PitchSport[]).map((sport) =>
-    entry(`pitch-${sport}`, `${sport} ground`, Math.max(...PITCHES[sport]) / 2 + 2, 6, () => pitch(sport)),
+    entry(`pitch-${sport}`, `${sport} ground`, () => pitch(sport)),
   ),
   ...(Object.keys(rinks.kinds) as Rink["kind"][]).map((kind) =>
-    entry(`rink-${kind}`, `outdoor ${kind === "board" ? "boarded" : kind} rink`, 19, 5, () => rink(kind)),
+    entry(`rink-${kind}`, `outdoor ${kind === "board" ? "boarded" : kind} rink`, () => rink(kind)),
   ),
-  ...pools.map(({ name }, k) => entry(`pool-${k + 1}`, `${name} pool`, 14, 2, () => pool(name))),
-  entry("icecross", "ice cross course", 110, 20, icecross),
-  entry("piste", "groomed ski trail", 10.5, 0.1, trail),
-  ...Object.entries(BEACH).map(([shape, [label, radius, height]]) =>
-    entry(`beach-${shape}`, label, radius, height, () => beach(shape as Shape)),
-  ),
+  ...pools.map(({ name }, k) => entry(`pool-${k + 1}`, `${name} pool`, () => pool(name))),
+  entry("icecross", "ice cross course", icecross),
+  entry("piste", "groomed ski trail", trail),
+  ...Object.entries(BEACH).map(([shape, label]) => entry(`beach-${shape}`, label, () => beach(shape as Shape))),
 ];
 
 export const sportSource: Source = {
   name: "sport",
   list: async () =>
     ENTRIES.map(
-      ({ key, name, radius, height }): Exhibit => ({
-        id: `sport:${key}`,
-        name,
-        kind: key,
-        group: "Sports grounds",
-        source: "sport",
-        radius,
-        height,
-      }),
+      ({ key, name }): Exhibit =>
+        sized({
+          id: `sport:${key}`,
+          name,
+          kind: key,
+          group: "Sports grounds",
+          source: "sport",
+        }),
     ),
   make: async (id) => {
     const found = ENTRIES.find((one) => `sport:${one.key}` === id);

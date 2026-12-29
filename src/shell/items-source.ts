@@ -8,9 +8,29 @@ export interface Source {
   make(id: string): Promise<THREE.Object3D>;
 }
 
-export const centred = (object: THREE.Object3D, floored = false): THREE.Group => {
+export const visibleBox = (object: THREE.Object3D): THREE.Box3 => {
+  const box = new THREE.Box3(),
+    part = new THREE.Box3();
   object.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(object),
+  object.traverseVisible((one) => {
+    const { geometry } = one as THREE.Mesh;
+    if (!geometry) return;
+    const own = geometry.userData.box as THREE.Box3 | undefined;
+    if (own) part.copy(own);
+    else if (geometry instanceof THREE.InstancedBufferGeometry) return;
+    else if (one instanceof THREE.InstancedMesh || one instanceof THREE.BatchedMesh) {
+      one.computeBoundingBox();
+      part.copy(one.boundingBox!);
+    } else {
+      geometry.computeBoundingBox();
+      part.copy(geometry.boundingBox!);
+    }
+    if (!part.isEmpty() && Number.isFinite(part.min.x + part.max.x)) box.union(part.applyMatrix4(one.matrixWorld));
+  });
+  return box;
+};
+export const centred = (object: THREE.Object3D, floored = false): THREE.Group => {
+  const box = visibleBox(object),
     group = new THREE.Group();
   object.position.x -= (box.min.x + box.max.x) / 2;
   object.position.z -= (box.min.z + box.max.z) / 2;

@@ -216,7 +216,7 @@ interface Unit {
   beam: THREE.Mesh;
   pool: THREE.Mesh;
 }
-const looks = (scene: THREE.Scene) => {
+export const looks = (scene: THREE.Scene) => {
   const parts = {
     hull: hull(),
     arm: arm(),

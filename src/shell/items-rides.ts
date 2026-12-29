@@ -4,6 +4,7 @@ import loads from "../loads/loads.json" with { type: "json" };
 import type { GunId } from "../games/zombies/guns.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { centred, type Source } from "./items-source.ts";
+import { sized } from "./items-sized.ts";
 
 const GUNS: GunId[] = ["pistol", "rifle", "shotgun", "seeder"];
 const ride = async (id: keyof typeof rides): Promise<THREE.Object3D> => {
@@ -97,59 +98,81 @@ const stair = async (): Promise<THREE.Object3D> => {
   return centred(group);
 };
 const hill = async (): Promise<THREE.Object3D> => {
-  const { strung } = await import("../lights/index.ts");
-  return centred(strung());
+  const [{ strung }, { default: trees }] = await Promise.all([
+      import("../lights/index.ts"),
+      import("../lights/trees.json"),
+    ]),
+    [, , , tall, round] = trees[0],
+    bulbs = strung([[0, 0, 0, tall, round]]),
+    seats = bulbs.geometry.getAttribute("seat") as THREE.InstancedBufferAttribute;
+  bulbs.geometry.userData.box = new THREE.Box3().setFromArray(seats.array as Float32Array);
+  const group = centred(bulbs);
+  group.userData.foot = 0;
+  return group;
+};
+
+const policeDrone = async (): Promise<THREE.Object3D> => {
+  const { looks } = await import("../taking/drones.ts"),
+    [whole] = looks(new THREE.Group() as unknown as THREE.Scene).all;
+  whole.visible = true;
+  return centred(whole);
+};
+const shield = async (): Promise<THREE.Object3D> => {
+  const { shields } = await import("../taking/shields.ts"),
+    group = new THREE.Group();
+  shields(group as unknown as THREE.Scene)([{ x: 0, y: 0, z: 0, face: 0, size: 1 } as never]);
+  return centred(group);
+};
+const sidearm = async (): Promise<THREE.Object3D> => {
+  const { sidearms } = await import("../taking/sidearms.ts"),
+    group = new THREE.Group();
+  await sidearms(group as unknown as THREE.Scene, { learn: async () => {} } as never);
+  const pistols = group.getObjectByName("sidearms") as THREE.InstancedMesh;
+  pistols.setMatrixAt(0, new THREE.Matrix4());
+  pistols.count = 1;
+  pistols.visible = true;
+  return centred(pistols);
 };
 
 interface Entry {
   key: string;
   name: string;
-  radius: number;
-  height: number;
   make: () => Promise<THREE.Object3D>;
 }
-const entry = (
-  key: string,
-  name: string,
-  radius: number,
-  height: number,
-  make: () => Promise<THREE.Object3D>,
-): Entry => ({ key, name, radius, height, make });
+const entry = (key: string, name: string, make: () => Promise<THREE.Object3D>): Entry => ({ key, name, make });
 const ENTRIES: Entry[] = [
   ...Object.entries(rides).flatMap(([id, row]) =>
     "draw" in row && row.draw !== "none" && !("found" in row)
-      ? [
-          entry(`ride-${id}`, `${row.label.toLowerCase()} to ride`, id === "dogsled" ? 4 : 1.5, 2.3, () =>
-            ride(id as keyof typeof rides),
-          ),
-        ]
+      ? [entry(`ride-${id}`, `${row.label.toLowerCase()} to ride`, () => ride(id as keyof typeof rides))]
       : [],
   ),
-  entry("logs", "pile of loaded logs", 2.5, 1.3, logs),
-  ...GUNS.map((id) => entry(`gun-${id}`, `${id} of the zombie game`, 0.6, 0.4, () => gun(id))),
-  entry("tin-aid", "first aid tin", 0.4, 0.4, () => tin("aid")),
-  entry("tin-rounds", "ammunition tin", 0.4, 0.4, () => tin("rounds")),
-  entry("tin-supplies", "supply crate", 0.6, 0.6, () => tin("crate")),
-  entry("bloom", "flower of the zombie game", 0.3, 0.3, bloom),
-  entry("marker", "game marker flag", 0.8, 2.6, marker),
-  entry("embassy", "embassy flagpoles", 8.5, 8, embassy),
-  entry("stair", "outdoor stair", 4, 3.4, stair),
-  entry("hill-lights", "hill lights", 60, 12, hill),
+  entry("logs", "pile of loaded logs", logs),
+  ...GUNS.map((id) => entry(`gun-${id}`, `${id} of the zombie game`, () => gun(id))),
+  entry("tin-aid", "first aid tin", () => tin("aid")),
+  entry("tin-rounds", "ammunition tin", () => tin("rounds")),
+  entry("tin-supplies", "supply crate", () => tin("crate")),
+  entry("bloom", "flower of the zombie game", bloom),
+  entry("marker", "game marker flag", marker),
+  entry("embassy", "embassy flagpoles", embassy),
+  entry("stair", "outdoor stair", stair),
+  entry("hill-lights", "hill lights", hill),
+  entry("police-drone", "police drone", policeDrone),
+  entry("shield", "police shield", shield),
+  entry("sidearm", "police sidearm", sidearm),
 ];
 
 export const ridesSource: Source = {
   name: "rides",
   list: async () =>
     ENTRIES.map(
-      ({ key, name, radius, height }): Exhibit => ({
-        id: `rides:${key}`,
-        name,
-        kind: key,
-        group: "Play and sport",
-        source: "rides",
-        radius,
-        height,
-      }),
+      ({ key, name }): Exhibit =>
+        sized({
+          id: `rides:${key}`,
+          name,
+          kind: key,
+          group: "Play and sport",
+          source: "rides",
+        }),
     ),
   make: async (id) => {
     const found = ENTRIES.find((one) => `rides:${one.key}` === id);

@@ -19,5 +19,8 @@
   "street": "signals already listed as furniture, lit where they stand",
   "through": "interface: seeing through walls to the player",
   "under": "ground: below the city",
-  "you": "interface: the player's portrait"
+  "you": "interface: the player's portrait",
+  "houses": "ground: houses built along real streets; their surfaces are listed",
+  "nordic": "ground: houses built from pieces along real streets; their surfaces are listed",
+  "sky": "weather: lightning across the sky"
 }
