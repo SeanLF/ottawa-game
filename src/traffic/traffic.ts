@@ -5,7 +5,7 @@ import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
 import { ram } from "../taking/ram.ts";
 import * as THREE from "three";
-import { lampFault } from "./headlights.ts";
+import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
 import { unlit } from "./gear.ts";
 import { headbeams } from "../draw/blocks/headbeam.ts";
 import { quality } from "../detail/settings";
@@ -522,7 +522,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     fresh = 160,
     stable: { yard: Yard; drives: Awaited<ReturnType<typeof teams>> } | null = null,
     harnessed = false;
-  const beam = headbeams(scene, MOST);
+  const beam = headbeams(scene, MOST),
+    beamTint = new THREE.Color();
   const rides: Ride[] = [],
     parked: Parked[] = [],
     discs = cells(CELL, (): Disc => ({ x: 0, y: 0, z: 0, r: 0, who: null, walks: null, him: false, stuck: false }));
@@ -2414,6 +2415,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
             -(r.y + r.dy * (r.front + 8.4)),
           );
         beam.setMatrixAt(beams, ray);
+        beam.setColorAt(
+          beams,
+          beamTint.set(lampColour({ model: r.model, lamp: lampOfModel(r.model) ?? r.fleet, own: r.own })),
+        );
         beams += 1;
       }
     }
@@ -2426,7 +2431,10 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     throws.end();
     beam.count = beams;
     beam.visible = beams > 0;
-    if (beams) beam.instanceMatrix.needsUpdate = true;
+    if (beams) {
+      beam.instanceMatrix.needsUpdate = true;
+      if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
+    }
   };
   const stood = new THREE.Vector3(),
     upright = new THREE.Vector3(),

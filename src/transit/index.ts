@@ -5,6 +5,7 @@ import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
 import { headbeams } from "../draw/blocks/headbeam.ts";
 import { alarm } from "../traffic/alarm.ts";
+import { lampColour } from "../traffic/headlights.ts";
 import { me, still, uni } from "../core/core";
 import { apart } from "../road/junction";
 import { past } from "../core/past";
@@ -170,7 +171,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     cabin = cabins(scene),
     line1 = raw.trains ? await trains(scene, raw.trains, sections, blind, cells, land, { clockIn, cabin }) : null;
   const all = [...coaches.values(), ...(line1?.models ?? [])];
-  const beam = headbeams(scene, rules.most);
+  const beam = headbeams(scene, rules.most),
+    beamTint = new THREE.Color();
 
   const taken = new Set<Trip>(),
     fleet = new Map<Trip, Bus>(),
@@ -658,6 +660,10 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
             .makeBasis(left.multiplyScalar(6.5), up, ahead.multiplyScalar(20))
             .setPosition(f.x + f.dx * 12.4, f.z + f.rise * 12.4 + 0.12, -(f.y + f.dy * 12.4)),
         );
+        beam.setColorAt(
+          beam.count,
+          beamTint.set(lampColour({ model: "bus", lamp: "cars", own: Math.floor(b.seed * 4096) })),
+        );
         beam.count += 1;
       }
     });
@@ -731,7 +737,10 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     }
     for (const c of all) c.end();
     beam.visible = beam.count > 0;
-    if (beam.count) beam.instanceMatrix.needsUpdate = true;
+    if (beam.count) {
+      beam.instanceMatrix.needsUpdate = true;
+      if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
+    }
   };
   const posts = (x: number, y: number) => bygone?.posts(x, y) ?? [];
   return { step, rides, posts, offers, fleet, book, trains: line1, waiting: line.here, clock: () => clock };

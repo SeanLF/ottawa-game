@@ -8,6 +8,46 @@
   "falls": 0.045,
   "wide": 5.5,
   "long": 17,
+  "kelvins": {
+    "halogen": 3200,
+    "xenon": 4300,
+    "led": 5700
+  },
+  "tints": {
+    "cars": {
+      "halogen": 60,
+      "xenon": 10,
+      "led": 30
+    },
+    "work": {
+      "halogen": 85,
+      "xenon": 10,
+      "led": 5
+    }
+  },
+  "warm": [
+    "ambulance",
+    "apron-belt",
+    "apron-gpu",
+    "apron-truck",
+    "apron-tug",
+    "bendy",
+    "blower",
+    "bus",
+    "citybus",
+    "dump-truck",
+    "farm-tractor",
+    "firetruck",
+    "garbage-truck",
+    "plough",
+    "schoolbus",
+    "sweeper",
+    "timber-truck",
+    "tow-truck",
+    "tractor",
+    "truck",
+    "van"
+  ],
   "models": {
     "motorcycle": "motorcycle",
     "bike-city": "bike",

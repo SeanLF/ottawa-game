@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene } from "three";
+import { Color, Scene } from "three";
+import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import {
   lampColour,
   lampDown,
+  lampKelvin,
   lampFault,
   lampPower,
   headlights,
@@ -102,6 +104,28 @@ test("his burner going out dims his light but keeps its place, because a changed
   lamps.step(1, { x: 0, y: 0 }, { ...balloon, shine: 0 }, [car(10)]);
   assert.equal(count(), lit);
   assert.equal(lamps.spots[0].intensity, 0);
+});
+test("head lamps take a seeded kelvin colour, mostly halogen for working vehicles", () => {
+  const share = (model: string, name: string): number => {
+    const kelvin = rules.kelvins[name as keyof typeof rules.kelvins];
+    return (
+      Array.from({ length: 4096 }, (_, own) => lampKelvin({ model, lamp: "cars", own })).filter((k) => k === kelvin)
+        .length / 4096
+    );
+  };
+  assert.ok(Math.abs(share("sedan", "halogen") - 0.6) < 0.02);
+  assert.ok(Math.abs(share("sedan", "xenon") - 0.1) < 0.02);
+  assert.ok(Math.abs(share("sedan", "led") - 0.3) < 0.02);
+  assert.ok(share("truck", "halogen") > 0.8);
+  assert.ok(share("bus", "halogen") > 0.8);
+  assert.ok(share("apron-tug", "halogen") > 0.8);
+  const expected = (kelvin: number): string => `#${setKelvin(new Color(), kelvin).getHexString()}`,
+    own = Array.from({ length: 4096 }, (_, k) => k);
+  for (const name of Object.keys(rules.kelvins) as (keyof typeof rules.kelvins)[]) {
+    const found = own.find((o) => lampKelvin({ model: "sedan", lamp: "cars", own: o }) === rules.kelvins[name]);
+    assert.ok(found !== undefined, name);
+    assert.equal(lampColour({ model: "sedan", lamp: "cars", own: found }), expected(rules.kelvins[name]));
+  }
 });
 test("every bicycle model has a lamp, at most a sixth of a car's and with a shorter reach", () => {
   const bikes = Object.keys(vehicles.models).filter((model) => model.startsWith("bike"));

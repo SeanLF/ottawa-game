@@ -1,6 +1,7 @@
 import { lensOf } from "../contracts/vehicles.ts";
 import * as THREE from "three";
 import { z } from "zod";
+import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import { headbeams } from "../draw/blocks/headbeam.ts";
 import raw from "./headlights.json" with { type: "json" };
 
@@ -22,6 +23,7 @@ export interface Lamped {
   braking?: boolean;
   above?: number;
   beacons?: [number, number, number][];
+  own?: number;
 }
 const tint = z.string().regex(/^#[0-9a-f]{6}$/),
   lamp = z.strictObject({
@@ -45,6 +47,9 @@ const tint = z.string().regex(/^#[0-9a-f]{6}$/),
       long: z.number().positive(),
       height: z.number().positive(),
       colour: tint,
+      kelvins: z.record(z.string(), z.number().int().positive()),
+      tints: z.record(z.string(), z.record(z.string(), z.number().min(0))),
+      warm: z.array(z.string()),
       models: z.record(z.string(), z.string().nullable()),
       lamps: z.record(z.string(), lamp),
       faults: z.record(z.string(), z.record(z.string(), z.number().min(0))),
@@ -75,7 +80,26 @@ export const lampOfModel = (model: string): string | null => {
 const lampRow = (name?: string): Lamp => table[name ?? "cars"] ?? rules.lamps.cars;
 export const lampPower = (car: Lamped, night: number): number =>
   rules.power * lampRow(car.lamp).share * (car.shine ?? 1) * night;
-export const lampColour = (car: Lamped): string => lampRow(car.lamp).colour ?? rules.colour;
+type LitCar = Pick<Lamped, "lamp" | "model" | "own">;
+const seedOf = (car: LitCar): number => {
+  if (car.own !== undefined) return (((car.own * 0.6180339887) % 1) + 1) % 1;
+  let sum = 0;
+  for (const ch of `${car.model ?? ""}:${car.lamp ?? ""}`) sum = (sum * 31 + ch.charCodeAt(0)) % 1000003;
+  return (sum * 0.6180339887) % 1;
+};
+export const lampKelvin = (car: LitCar): number => {
+  const group = car.model && rules.warm.includes(car.model) ? "work" : "cars",
+    shares = rules.tints[group] ?? rules.tints.cars,
+    total = Object.values(shares).reduce((sum, share) => sum + share, 0),
+    luck = seedOf(car) * total;
+  let sum = 0;
+  for (const [name, share] of Object.entries(shares)) if (luck < (sum += share)) return rules.kelvins[name] ?? 3200;
+  return rules.kelvins[Object.keys(shares)[0] ?? "halogen"] ?? 3200;
+};
+export const lampColour = (car: LitCar): string => {
+  const own = lampRow(car.lamp).colour;
+  return own ?? `#${setKelvin(new THREE.Color(), lampKelvin(car)).getHexString()}`;
+};
 export const lampDown = (car: Lamped): boolean => lampRow(car.lamp).aim === "down";
 const lowEnough = (car: Lamped): boolean => Math.max(0, car.above ?? car.z) <= rules.height;
 export const nearest = <T extends Lamped>(all: readonly T[], x: number, y: number, most = rules.most): T[] =>
@@ -122,6 +146,7 @@ interface Rig extends Budget {
   up: THREE.Vector3;
   ahead: THREE.Vector3;
   place: THREE.Matrix4;
+  tint: THREE.Color;
 }
 const makeSpot = (scene: THREE.Object3D): THREE.SpotLight => {
   const spot = new THREE.SpotLight(rules.colour, 0, rules.reach, rules.angle, rules.soft, 1);
@@ -143,6 +168,7 @@ const rigOf = (scene: THREE.Object3D): Rig => {
     up: new THREE.Vector3(0, 1, 0),
     ahead: new THREE.Vector3(),
     place: new THREE.Matrix4(),
+    tint: new THREE.Color(),
     spots: Array.from({ length: count }, () => makeSpot(scene)),
     tails: Array.from({ length: count }, () => makeTail(scene)),
     used: 0,
@@ -229,6 +255,8 @@ const updateBeam = (rig: Rig, mine: Lamped | null, lit: boolean): void => {
   own.visible = lit && mine !== null && litOn(mine, -1, true) && (mine.lamp ?? "cars") === "cars";
   own.count = own.visible ? 1 : 0;
   if (!own.visible || !mine) return;
+  own.setColorAt(0, rig.tint.set(lampColour(mine)));
+  if (own.instanceColor) own.instanceColor.needsUpdate = true;
   const pane = mine.model ? lensOf(mine.model)?.head : undefined,
     start = (pane ? pane[2] + (mine.lensShift ?? 0) : mine.front + 0.1) + rules.long / 2,
     high = mine.z + (pane ? pane[1] : 0.12);
