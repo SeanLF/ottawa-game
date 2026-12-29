@@ -1,5 +1,6 @@
 import { Color, PointLight, SpotLight, type Object3D } from "three";
-import type { Light } from "../design/item-kind.ts";
+import { setKelvin } from "three/addons/utils/ColorUtils.js";
+import type { Kind, Light } from "../design/item-kind.ts";
 import rules from "./lamps.json" with { type: "json" };
 
 export interface Lit {
@@ -7,7 +8,6 @@ export interface Lit {
   tones: Float32Array;
   k: number;
   far: number;
-  high?: number;
   down?: boolean;
 }
 export interface Lamp {
@@ -16,36 +16,47 @@ export interface Lamp {
   power: number;
   reach: number;
 }
-export const litAt = (light: Light, [x, y, z]: readonly [number, number, number], far: number): Lit => {
-  const places = new Float32Array(16),
-    { r, g, b } = new Color(light.colour);
-  places[0] = places[5] = places[10] = light.reach * 2;
-  places.set([x, y, z, 1], 12);
+const spread = (down: boolean): number => (down ? Math.PI : 4 * Math.PI);
+export const kindLight = ({ light, glow }: Pick<Kind, "light" | "glow">): Light | null => {
+  if (light && "lumens" in light) return light;
+  const old = light ?? (glow && { colour: glow[3], strength: glow[2], reach: glow[1], at: [glow[0], 0, 0] as const });
+  if (!old) return null;
+  const {
+      colour,
+      strength,
+      reach,
+      at: [x, y, z],
+    } = old,
+    aim = "aim" in old ? old.aim : undefined;
   return {
-    places,
-    tones: Float32Array.of(r, g, b, light.strength),
-    k: 0,
-    far,
-    high: light.at[2] || undefined,
-    down: light.aim === "down",
+    colour,
+    lumens: (strength * rules.legacyIntensity * spread(aim === "down")) / rules.exposure,
+    at: [x, y, z || Math.max(rules.legacyMinHeight, reach * rules.legacyHeightRatio)],
+    aim,
   };
+};
+export const lampTone = (light: Light): [number, number, number, number] => {
+  const { r, g, b } = "kelvin" in light ? setKelvin(new Color(), light.kelvin) : new Color(light.colour);
+  return [r, g, b, light.lumens / spread(light.aim === "down")];
+};
+export const litAt = (light: Light, [x, y, z]: readonly [number, number, number], far: number): Lit => {
+  const places = new Float32Array(16);
+  places.set([x, y + light.at[2], z, 1], 12);
+  return { places, tones: Float32Array.from(lampTone(light)), k: 0, far, down: light.aim === "down" };
 };
 export const nearest = (all: readonly Lit[], most = rules.most, far = rules.far): Lit[] =>
   all
     .filter((l) => l.far < far && l.tones[l.k * 4 + 3] > 0)
     .sort((a, b) => a.far - b.far)
     .slice(0, most);
-export const lampOf = ({ places, tones, k, high: up }: Lit): Lamp => {
-  const [a, b, c] = places.subarray(k * 16, k * 16 + 3),
-    [x, y, z] = places.subarray(k * 16 + 12, k * 16 + 15),
-    [red, green, blue, power] = tones.subarray(k * 4, k * 4 + 4),
-    wide = Math.hypot(a, b, c) / 2,
-    high = up ?? Math.max(rules.lowest, wide * rules.high);
+export const lampOf = ({ places, tones, k }: Lit): Lamp => {
+  const [x, y, z] = places.subarray(k * 16 + 12, k * 16 + 15),
+    [red, green, blue, candela] = tones.subarray(k * 4, k * 4 + 4);
   return {
-    at: [x, y + high, z],
+    at: [x, y, z],
     colour: [red, green, blue],
-    power: power * rules.power * (high / (8 * rules.high)) ** 2,
-    reach: wide * rules.reach,
+    power: candela * rules.exposure,
+    reach: Math.sqrt(candela / rules.cutoffLux),
   };
 };
 export const fade = (far: number, edge: number): number => {

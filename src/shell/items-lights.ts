@@ -7,14 +7,12 @@ import raw from "./items.json" with { type: "json" };
 import type { Place } from "./items-layout.ts";
 
 const { field } = raw;
-const LOW = 1.2;
 export type Shown = Pick<Place, "x" | "y"> & { lights: readonly Light[] };
 export const shining = (places: readonly Shown[], x: number, y: number): Lit[] =>
   places.flatMap((place) =>
     place.lights.map((light) => {
-      const [out, side, up] = light.at,
-        near = up > 0 && up < LOW ? { ...light, strength: light.strength * (LOW / up) ** 2 } : light;
-      return litAt(near, [place.x + out, field.height, -place.y - side], Math.hypot(place.x - x, place.y - y));
+      const [out, side] = light.at;
+      return litAt(light, [place.x + out, field.height, -place.y - side], Math.hypot(place.x - x, place.y - y));
     }),
   );
 export const beaming = (places: readonly Place[]): Lamped[] =>

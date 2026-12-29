@@ -20,7 +20,6 @@ export interface Group {
   months: number;
   old?: boolean;
   words?: string[];
-  lightHigh?: number;
   lightDown?: boolean;
 }
 interface Bed {
@@ -111,7 +110,6 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
             tones: g.tones,
             k,
             far,
-            ...(g.lightHigh !== undefined && { high: g.lightHigh }),
             ...(g.lightDown && { down: true }),
           });
           continue;

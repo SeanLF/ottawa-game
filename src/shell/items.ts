@@ -10,7 +10,7 @@ import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
-import { kindLight } from "../design/item-kind.ts";
+import { kindLight } from "../furniture/lamps.ts";
 import { galleryLights } from "./items-lights.ts";
 import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, nearestView, type Place } from "./items-layout";

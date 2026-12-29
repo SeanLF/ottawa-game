@@ -61,8 +61,7 @@ export const glowsOf = (object: THREE.Object3D, origin = new THREE.Vector3()): L
         top = Math.max(colour.r, colour.g, colour.b);
       return {
         colour: `#${colour.multiplyScalar(1 / top).getHexString()}`,
-        strength: 0.7,
-        reach: 4,
+        lumens: 100,
         at: [at.x, -at.z, Math.max(0.05, at.y)],
       };
     });

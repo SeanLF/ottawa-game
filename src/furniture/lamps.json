@@ -1,1 +1,1 @@
-{ "most": 600, "far": 400, "high": 0.46, "lowest": 0.8, "reach": 2.6, "fades": 0.35, "power": 48, "cone": 1.22, "soft": 0.55 }
+{ "most": 600, "far": 400, "fades": 0.35, "cone": 1.22, "soft": 0.55, "exposure": 0.088, "cutoffLux": 0.1, "legacyIntensity": 48, "legacyHeightRatio": 0.46, "legacyMinHeight": 0.8 }

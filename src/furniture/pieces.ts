@@ -3,9 +3,10 @@ import { inFront, outOf, sideOf, spotOf } from "../inside/lanes.ts";
 import type { Door } from "../inside/plan.ts";
 import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
-import { type Kind, kindLight } from "../design/item-kind.ts";
+import type { Kind } from "../design/item-kind.ts";
 import { kindTop } from "../design/item-rules.ts";
 import type { Level, Row } from "./stock.ts";
+import { kindLight, lampTone } from "./lamps.ts";
 import { signShape } from "./signs/index.ts";
 
 const LOTS = 9973,
@@ -100,14 +101,13 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         ...base,
         shape: POOL,
         ...spot(out, side),
-        up: 0.09,
+        up: up * size,
         turn: 0,
         long: 1,
-        size: size * lit.reach * 2,
-        tone: [...linear(lit.colour), lit.strength],
+        size,
+        tone: lampTone(lit),
         reach: 420,
         near: 0,
-        ...(up > 0 && { lightHigh: up * size }),
         ...(lit.aim && { lightDown: true }),
       });
     }

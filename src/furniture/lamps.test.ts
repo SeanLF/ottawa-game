@@ -3,14 +3,13 @@ import { test } from "node:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { Scene, SpotLight } from "three";
 import raw from "../../builder/kinds.json" with { type: "json" };
-import { type Kind, kindLight } from "../design/item-kind.ts";
-import { fade, lampOf, lamps, type Lit, litAt, nearest } from "./lamps.ts";
+import type { Kind } from "../design/item-kind.ts";
+import { fade, kindLight, lampOf, lamps, type Lit, litAt, nearest } from "./lamps.ts";
 
-const lit = (far: number, power = 0.9, reach = 8): Lit => {
+const lit = (far: number, candela = 8): Lit => {
   const places = new Float32Array(16);
-  places[0] = places[5] = places[10] = reach * 2;
-  places.set([far, 60, -5], 12);
-  return { places, tones: Float32Array.of(1, 0.8, 0.5, power), k: 0, far };
+  places.set([far, 63.5, -5], 12);
+  return { places, tones: Float32Array.of(1, 0.8, 0.5, candela), k: 0, far };
 };
 test("the nearest lamps burn, and a broken one does not", () => {
   const all = [lit(30), lit(5), lit(10, 0), lit(900)];
@@ -19,7 +18,7 @@ test("the nearest lamps burn, and a broken one does not", () => {
     [5, 30],
   );
 });
-test("a street lamp hangs a few metres over its spot and reaches further than its spot is wide", () => {
+test("a packed lamp preserves its position and derives its reach from candela", () => {
   const { at, reach } = lampOf(lit(5));
   assert.ok(at[1] > 63 && at[1] < 65);
   assert.ok(reach > 8);
