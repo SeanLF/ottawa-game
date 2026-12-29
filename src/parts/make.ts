@@ -76,6 +76,7 @@ import { maman } from "./maman.ts";
 import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.ts";
 import { rideau, RINGS as WINGS } from "./rideau.ts";
 import { roofsOf } from "./roofs.ts";
+import { levelled } from "./scan.ts";
 import { stewart } from "./stewart.ts";
 import { tabaret } from "./tabaret.ts";
 import { thunderhead } from "./thunderhead.ts";
@@ -232,9 +233,12 @@ const build = async (row, detail) => {
     DEEP = row.deep ?? -4,
     tone = (look) => row.tones?.[look.split(":")[0]],
     flat = (p) => !p.shape || p.shape === "flat";
-  const parts = [...from.parts, ...(row.more ?? []).map((p) => traced(framed(row.frame ?? 0, p)))].map((q, k) => {
-    const p = { ...q, ...(own[k] && framed(row.frame ?? 0, own[k])) },
-      m = middle(p.ring),
+  const raw = [...from.parts, ...(row.more ?? []).map((p) => traced(framed(row.frame ?? 0, p)))].map((q, k) => ({
+    ...q,
+    ...(own[k] && framed(row.frame ?? 0, own[k])),
+  }));
+  const parts = levelled(raw).map((p, k) => {
+    const m = middle(p.ring),
       size = sizeOf(p.ring),
       slab = !p.wall && !p.roof,
       cluster = Boolean(row.posts) && slab && size < row.posts.most && p.ring.length === 4 && flat(p),
