@@ -7,7 +7,7 @@ export interface Bed {
   mesh: THREE.BatchedMesh;
   ids: Map<string, number>;
 }
-export const PIECES = 16384,
+const PIECES = 16384,
   START = { vertices: 30000, indices: 65000 };
 export const bedOf = (scene: THREE.Scene, world: World, material: THREE.Material): Bed => {
   const mesh = new THREE.BatchedMesh(PIECES, START.vertices, START.indices, material),
