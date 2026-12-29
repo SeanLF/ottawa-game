@@ -83,6 +83,7 @@ import { thunderhead } from "./thunderhead.ts";
 import { watchmen } from "./watchmen.ts";
 import { veterans } from "./veterans.ts";
 import { covers, edges, wallsOf } from "./shape.ts";
+import { glbCount, lost } from "./lost.ts";
 import { sheet, unit } from "./sheet.ts";
 
 const live = `${process.argv[2]}/../web/src/parts/looks.json`;
@@ -1197,6 +1198,19 @@ const THINGS = [
   ...SHELTERS,
   ...STATIONS,
 ];
+const losts = [];
+const bake = async (file, tag, heap, loses) => {
+  const now = Object.values(heap).reduce((n, h) => n + h.index.length / 3, 0);
+  let before = null;
+  for (let v = table.version - 1; before === null && v > 0; v -= 1) {
+    const p = `${grow}/page/models/kit/parts${v}-${file}-${tag}.glb`;
+    if (existsSync(p)) before = glbCount(p);
+  }
+  if (loses && !loses.why) throw new Error(`${file} loses triangles without a why`);
+  const msg = lost(before, now, loses?.share, loses?.why);
+  if (msg) losts.push(`${file} ${tag}: ${msg}`);
+  return save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, heap]]);
+};
 const flock = [];
 for (const { draw, many, ...thing } of THINGS) {
   const { name, file, x, y } = thing;
@@ -1210,11 +1224,7 @@ for (const { draw, many, ...thing } of THINGS) {
       flock.push([file, { solid: s.heap.solid }, [x, thing.z, -y]]);
       continue;
     }
-    console.error(
-      name ?? file,
-      tag,
-      await save(`${grow}/page/models/kit/parts${table.version}-${file}-${tag}.glb`, [[null, s.heap]]),
-    );
+    console.error(name ?? file, tag, await bake(file, tag, s.heap));
   }
   rows.push({
     own: [],
@@ -1254,11 +1264,7 @@ for (const row of [...mine, ...old]) {
       if (skip) rows.push({ ...mark, flock: row.file });
       continue;
     }
-    console.error(
-      row.name,
-      tag,
-      await save(`${grow}/page/models/kit/parts${table.version}-${row.file}-${tag}.glb`, [[null, heap]]),
-    );
+    console.error(row.name, tag, await bake(row.file, tag, heap, row.loses));
     if (row.old)
       for (const [k, v] of Object.entries(stands(row, heap.solid, [mark.x, mark.y])))
         count[k] = [(count[k]?.[0] ?? 0) + v[0], (count[k]?.[1] ?? 0) + v[1]];
@@ -1272,4 +1278,5 @@ console.error(
     .join(", "),
 );
 console.error("all far", await save(`${grow}/page/models/kit/parts${table.version}-flock.glb`, flock));
+if (losts.length) throw new Error(`buildings lost triangles:\n${losts.join("\n")}`);
 writeFileSync(`${grow}/page/models/kit/parts-${table.version}.json`, `${JSON.stringify(rows)}\n`);
