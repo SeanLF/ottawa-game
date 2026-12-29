@@ -134,7 +134,7 @@ export const trains = async (
       const section = models.get(f.id)!.section;
       return { ...f, front: section.front, rear: section.rear, wide, v: t.now.v };
     });
-  const tunnels = tubes(scene),
+  const tunnels = tubes(scene, [book.path(0), book.path(1)], me),
     names = raw.stops.map(([, , name]) => said(name)),
     shut = raw.stops.map(([, , name]) => raw.stations.some((s) => s.name === name && s.under));
   const doorOf = ({ trip, now }: Train): number =>
@@ -337,7 +337,6 @@ export const trains = async (
             load: t.load,
           };
         const mine = his.id === t;
-        if (mine) tunnels.show(t.path);
         places(t.path, t.now.s, PLACES);
         for (let k = 0; k < PLACES.length; k += 1) {
           const f = PLACES[k];
@@ -378,7 +377,7 @@ export const trains = async (
         if (away < rules.watch) rides.push(...t.boxes);
       }
     }
-    if (!his.live) tunnels.show(null);
+    tunnels.step();
     waiting.step(clock, dt);
   };
   return {

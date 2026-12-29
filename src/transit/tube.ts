@@ -3,6 +3,8 @@ import { type Path, rail, spot, TUNNEL } from "./timetable.ts";
 
 const RING = 3,
   LAMP = 4,
+  CHUNK = 24,
+  SEEN = 160,
   WALL: readonly [off: number, up: number][] = [
     [-2.2, -0.2],
     [-2.2, 1.1],
@@ -17,6 +19,8 @@ const RING = 3,
   GLOW = [1, 0.5, 0.26, 0.5],
   STONE = [0.2, 0.185, 0.16],
   SHINE = [1.5, 1.3, 0.95];
+export const visibleAt = (x: number, y: number, cx: number, cy: number, far: number): boolean =>
+  Math.hypot(x - cx, y - cy) < far;
 export const stretches = ({ far, kind }: Path): [from: number, to: number][] => {
   const out: [number, number][] = [];
   for (let k = 1, start = -1; k < kind.length; k += 1) {
@@ -28,7 +32,13 @@ export const stretches = ({ far, kind }: Path): [from: number, to: number][] => 
   }
   return out;
 };
-export const tubeOf = (path: Path): { at: number[]; colour: number[]; index: number[] } => {
+export const chunksOf = (path: Path): [number, number][] => {
+  const out: [number, number][] = [];
+  for (const [from, to] of stretches(path))
+    for (let s = from; s < to; s += CHUNK) out.push([s, Math.min(to, s + CHUNK)]);
+  return out;
+};
+export const tubeOf = (path: Path, span?: [number, number]): { at: number[]; colour: number[]; index: number[] } => {
   const at: number[] = [],
     colour: number[] = [],
     index: number[] = [],
@@ -41,7 +51,7 @@ export const tubeOf = (path: Path): { at: number[]; colour: number[]; index: num
   const quad = (a: number, b: number, c: number, d: number): void => {
     index.push(a, b, c, a, c, d);
   };
-  for (const [from, to] of stretches(path)) {
+  for (const [from, to] of span ? [span] : stretches(path)) {
     let last = -1;
     const n = Math.ceil((to - from) / RING);
     for (let k = 0; k <= n; k += 1) {
@@ -63,28 +73,26 @@ export const tubeOf = (path: Path): { at: number[]; colour: number[]; index: num
   }
   return { at, colour, index };
 };
-export const tubes = (scene: THREE.Scene) => {
-  const made = new Map<Path, THREE.Mesh>(),
-    paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  let shown: THREE.Mesh | null = null;
-  const make = (path: Path): THREE.Mesh => {
-    const { at, colour, index } = tubeOf(path),
-      g = new THREE.BufferGeometry()
-        .setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
-        .setAttribute("color", new THREE.Float32BufferAttribute(colour, 3))
-        .setIndex(index),
-      m = new THREE.Mesh(g, paint);
-    scene.add(m);
-    made.set(path, m);
-    return m;
-  };
+export const tubes = (scene: THREE.Scene, paths: Path[], at: { x: number; y: number }) => {
+  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    made: { mesh: THREE.Mesh; x: number; y: number }[] = [];
+  for (const path of paths)
+    for (const [from, to] of chunksOf(path)) {
+      const { at, colour, index } = tubeOf(path, [from, to]);
+      if (!at.length) continue;
+      const g = new THREE.BufferGeometry()
+          .setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
+          .setAttribute("color", new THREE.Float32BufferAttribute(colour, 3))
+          .setIndex(index),
+        mesh = new THREE.Mesh(g, paint),
+        p = spot(path, (from + to) / 2);
+      mesh.visible = false;
+      scene.add(mesh);
+      made.push({ mesh, x: p.x, y: p.y });
+    }
   return {
-    show: (path: Path | null): void => {
-      const next = path ? (made.get(path) ?? make(path)) : null;
-      if (next === shown) return;
-      if (shown) shown.visible = false;
-      if (next) next.visible = true;
-      shown = next;
+    step: (): void => {
+      for (const { mesh, x, y } of made) mesh.visible = visibleAt(x, y, at.x, at.y, SEEN);
     },
   };
 };

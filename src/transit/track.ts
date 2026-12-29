@@ -41,7 +41,7 @@ const STEP = 6,
   DRY = -99,
   SEEN = 1700,
   FINE = 260;
-const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
+const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, slab: 6 };
 const paint = named("track", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),
   thread = new THREE.LineBasicMaterial({ color: 0x15191b, transparent: true, opacity: 0.4, depthWrite: false });
 interface Way {
@@ -296,24 +296,12 @@ const mouth = (
         );
   }
   const a = frame(0),
-    b = frame(0.6),
     head = Math.max(1.8, top(0));
   block(h, wide(a, -1, 1.1, head - 0.1), wide(a, 1, 1.1, head - 0.1), 0.9, 1.25, STONE, DRY);
   for (const side of [-1, 1]) {
     const out = frame(-8);
     block(h, wide(out, side, 0.9, -1.4), wide(a, side, 0.4, -1.4), 0.6, 4.4, STONE, DRY);
   }
-  sheet(
-    w,
-    [wide(b, -1, 0.1, -1.2), wide(b, 1, 0.1, -1.2), wide(b, 1, 0.1, head), wide(b, -1, 0.1, head)],
-    [
-      [-1, -0.55],
-      [1, -0.55],
-      [1, 0.72],
-      [-1, 0.72],
-    ],
-    PART.mouth,
-  );
 };
 const platform = (
   w: Way,
