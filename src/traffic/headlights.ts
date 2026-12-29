@@ -127,6 +127,7 @@ const placeAhead = (spot: THREE.SpotLight, car: Lamped, row: Lamp, to: [number, 
   if (row.aim === "down") {
     spot.position.set(car.x, car.z + row.high, -car.y);
     spot.target.position.set(car.x, spot.position.y - rules.reach, -car.y);
+    spot.target.updateMatrixWorld();
     return;
   }
   spot.position.set(...to);
@@ -136,6 +137,7 @@ const placeAhead = (spot: THREE.SpotLight, car: Lamped, row: Lamp, to: [number, 
     spot.position.y - rules.falls,
     spot.position.z - car.dy - car.dx * out,
   );
+  spot.target.updateMatrixWorld();
 };
 const atSide = (car: Lamped, along: number, y: number, side: number, lateral: number): [number, number, number] => [
   car.x + car.dx * along - car.dy * side * lateral,
@@ -160,7 +162,7 @@ interface Rig extends Budget {
 const makeSpot = (scene: THREE.Object3D): THREE.SpotLight => {
   const spot = new THREE.SpotLight(rules.colour, 0, rules.reach, rules.angle, rules.soft, 1);
   spot.visible = false;
-  scene.add(spot, spot.target);
+  scene.add(spot);
   return spot;
 };
 const makeTail = (scene: THREE.Object3D): THREE.PointLight => {

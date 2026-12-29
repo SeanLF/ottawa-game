@@ -151,7 +151,6 @@ export const lamps = (scene: Object3D) => {
     light.visible = false;
     scene.add(light);
   }
-  for (const light of shaded) scene.add(light.target);
   let seen = { night: 0, x: 0, y: 0 };
   const glow = (night: number, x: number, y: number): void => {
     seen = { night, x, y };

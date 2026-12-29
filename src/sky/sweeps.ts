@@ -22,7 +22,7 @@ export const sweeping = (scene: THREE.Object3D, most: number) => {
     spots = Array.from({ length: most }, () => {
       const spot = new THREE.SpotLight(rules.amber, 0, reach, angle, soft, 1);
       spot.visible = false;
-      scene.add(spot, spot.target);
+      scene.add(spot);
       return spot;
     });
   return (all: readonly Lit[], x: number, z: number): void => {
@@ -34,6 +34,7 @@ export const sweeping = (scene: THREE.Object3D, most: number) => {
       const [dx, dz] = facing(now.time.value, one.phase);
       spot.position.set(one.x, one.y, one.z);
       spot.target.position.set(one.x + dx, one.y - falls, one.z + dz);
+      spot.target.updateMatrixWorld();
       spot.intensity = power * strength();
     });
   };
