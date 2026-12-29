@@ -21,7 +21,7 @@ export const variantOf = (family: Family, variant: string): Piece => {
   return { ...flat, family, variant, shape: leaf.shape };
 };
 
-const pieces = new Map(
+const pieces = new Map<string, Piece>(
   families.flatMap((family) =>
     variantsOf(family).map((variant) => [`${family}_${variant}`, variantOf(family, variant)] as const),
   ),
