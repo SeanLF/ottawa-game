@@ -63,7 +63,7 @@ export const signals = (scene: THREE.Scene) => {
     blues = glow("siren-blue", 1, MOST),
     glows = [lamps, beams, reds, blues],
     all = [doors, holes],
-    burst = bursting(scene, 3),
+    burst = bursting(scene, 40),
     lit: (Lit & { blue: boolean })[] = [];
   doors.setColorAt(0, new THREE.Color(1, 1, 1));
   const at = new THREE.Vector3(),

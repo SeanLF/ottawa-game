@@ -23,7 +23,7 @@ test("the nearest cars get the real lights, and far ones none", () => {
 });
 test("the car he drives always has light at night, and nobody by day", () => {
   const lamps = headlights(new Scene()),
-    crowd = Array.from({ length: 40 }, (_, k) => car(k + 1));
+    crowd = Array.from({ length: rules.most + 10 }, (_, k) => car(k + 1));
   lamps.step(1, { x: 0, y: 0 }, car(90), crowd);
   assert.equal(lamps.spots[0].position.x, 92.1);
   assert.equal(lamps.spots.filter((s) => s.visible).length, rules.most);
