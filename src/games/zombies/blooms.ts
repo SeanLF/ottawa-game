@@ -70,7 +70,7 @@ export const blooms = (scene: THREE.Scene) => {
   }[] = [];
   let next = 0;
   for (const mesh of all) {
-    Object.assign(mesh, { count: 0, frustumCulled: false, receiveShadow: true });
+    Object.assign(mesh, { count: 0, visible: false, receiveShadow: true });
     scene.add(mesh);
   }
   const sow = (x: number, y: number, z: number, t: number): void => {
@@ -120,7 +120,10 @@ export const blooms = (scene: THREE.Scene) => {
       for (const mesh of all) {
         mesh.count = sown.length;
         mesh.visible = sown.length > 0;
-        if (moved) mesh.instanceMatrix.needsUpdate = true;
+        if (moved) {
+          mesh.instanceMatrix.needsUpdate = true;
+          mesh.boundingSphere = null;
+        }
       }
     },
     stow: (): void => {

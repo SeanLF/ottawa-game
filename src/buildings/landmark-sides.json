@@ -1,0 +1,123 @@
+{
+  "sheets": {
+    "Cloth, paper and foliage consist of open surfaces.": [
+      "canvas",
+      "curtain",
+      "paper",
+      "leaf"
+    ],
+    "Transparent panes and lamp sheets are visible from both sides.": [
+      "glass_window",
+      "glass_clear",
+      "parts_glass",
+      "parts_clear",
+      "parts_lamp"
+    ],
+    "The room surface is seen from inside the recess.": [
+      "room"
+    ]
+  },
+  "winding": {
+    "reason": "Exterior ray checks found exposed back faces with a gap of more than 4 cm to the next front face.",
+    "models": {
+      "byward-market-building": [
+        "brick_red",
+        "cut_stone",
+        "gravel_roof",
+        "painted_metal",
+        "painted_wood",
+        "sign",
+        "stucco"
+      ],
+      "centre-block": [
+        "copper_brown",
+        "copper_green",
+        "gravel_roof",
+        "iron",
+        "painted_metal",
+        "sandstone_rough",
+        "sandstone_smooth"
+      ],
+      "chateau-laurier": [
+        "copper_green",
+        "cut_stone",
+        "gravel_roof",
+        "metal_seam",
+        "painted_metal"
+      ],
+      "commissariat-bytown-museum": [
+        "painted_metal",
+        "raw_wood",
+        "rock_face",
+        "shop_wood",
+        "stucco"
+      ],
+      "connaught-building": [
+        "cut_stone",
+        "gravel_roof",
+        "painted_metal",
+        "rock_face"
+      ],
+      "east-block": [
+        "copper_brown",
+        "copper_green",
+        "gravel_roof",
+        "iron",
+        "painted_metal",
+        "painted_wood",
+        "sandstone_coursed",
+        "sandstone_rough",
+        "sandstone_smooth"
+      ],
+      "library-of-parliament": [
+        "copper_brown",
+        "gold",
+        "painted_metal",
+        "sandstone_rough",
+        "sandstone_smooth"
+      ],
+      "national-war-memorial": [
+        "bronze",
+        "granite"
+      ],
+      "notre-dame-cathedral-basilica": [
+        "cut_stone",
+        "iron",
+        "painted_metal",
+        "tin"
+      ],
+      "peace-tower": [
+        "copper_green",
+        "cut_stone",
+        "iron",
+        "painted_metal",
+        "sandstone_rough",
+        "sandstone_smooth",
+        "sign"
+      ],
+      "peace-tower_terrace": [
+        "cut_stone",
+        "flagstone",
+        "sandstone_rough",
+        "sandstone_smooth"
+      ],
+      "union-station": [
+        "copper_green",
+        "cut_stone",
+        "flagstone",
+        "gravel_roof",
+        "metal_seam",
+        "painted_metal"
+      ],
+      "west-block": [
+        "copper_brown",
+        "gravel_roof",
+        "iron",
+        "painted_metal",
+        "painted_wood",
+        "sandstone_rough",
+        "sandstone_smooth"
+      ]
+    }
+  }
+}

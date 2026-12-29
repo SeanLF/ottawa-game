@@ -114,6 +114,7 @@ export const things = function* (
       m.count = n;
       m.visible = n > 0;
       m.instanceMatrix.needsUpdate = true;
+      m.boundingSphere = null;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
   };
@@ -254,7 +255,6 @@ export const things = function* (
           Array.isArray(o.material) ? o.material.map(skin) : skin(o.material),
           puts.length,
         );
-        m.frustumCulled = false;
         m.count = 0;
         m.visible = false;
         meshes.push({ m, own: o.matrixWorld.clone(), lod: levelOf(o, root, goods) });

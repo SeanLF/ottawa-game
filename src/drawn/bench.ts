@@ -201,7 +201,6 @@ export const benches = (scene: THREE.Scene) => {
     place = new THREE.Matrix4();
   Object.assign(all, {
     name: "painted benches",
-    frustumCulled: false,
     castShadow: true,
     receiveShadow: true,
     count: 0,
@@ -217,5 +216,6 @@ export const benches = (scene: THREE.Scene) => {
       luck.setX(k, own);
     }
     all.instanceMatrix.needsUpdate = luck.needsUpdate = true;
+    all.boundingSphere = null;
   };
 };

@@ -144,7 +144,6 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
   const count = lanes.all.length * 2,
     many = (g: THREE.BufferGeometry, m: THREE.Material, order = 0) => {
       const i = new THREE.InstancedMesh(g, twin(m), count);
-      i.frustumCulled = false;
       i.renderOrder = order;
       return i;
     },
@@ -174,6 +173,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
         const [x, y]: Point = spotOf(door, (s ? 0 : -open) + (s ? 1 : -1) * wide[k] * (open - 0.12), o);
         mesh.setMatrixAt(k * 2 + s, shown ? basis.compose(spot.set(x, door.street, -y), turn, one) : hidden);
         mesh.instanceMatrix.needsUpdate = true;
+        mesh.boundingSphere = null;
       }
   };
   const glides = recorded(sounds());

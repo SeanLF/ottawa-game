@@ -17,7 +17,7 @@ export const balls = (scene: THREE.Scene, tones: readonly number[], speed: numbe
   let air: Shot[] = [];
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, tint.set(0xffffff));
-  Object.assign(mesh, { name: "paint-balls", frustumCulled: false, count: 0, visible: false });
+  Object.assign(mesh, { name: "paint-balls", count: 0, visible: false });
   scene.add(mesh);
   return {
     all: [mesh],
@@ -46,6 +46,7 @@ export const balls = (scene: THREE.Scene, tones: readonly number[], speed: numbe
       mesh.count = air.length;
       mesh.visible = air.length > 0;
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     },
     clear: (): void => {

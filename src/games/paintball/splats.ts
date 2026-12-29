@@ -142,7 +142,7 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
       dye = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3).setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("splat", own).setAttribute("dye", dye);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    Object.assign(mesh, { name, frustumCulled: false, count: 0, visible: false, receiveShadow: true });
+    Object.assign(mesh, { name, count: 0, visible: false, receiveShadow: true });
     scene.add(mesh);
     return { mesh, own, dye };
   };
@@ -152,6 +152,7 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
     all = 0;
   const put = (one: typeof flat, k: number, place: THREE.Matrix4, tone: number, cell: number, born: number): void => {
     one.mesh.setMatrixAt(k, place);
+    one.mesh.boundingSphere = null;
     tint.set(tone).toArray(one.dye.array, k * 3);
     one.own.setXY(k, cell, born);
     one.mesh.instanceMatrix.needsUpdate = one.own.needsUpdate = one.dye.needsUpdate = true;
@@ -205,6 +206,7 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
       for (const [k, { ride, local }] of rides) {
         const on = there(ride);
         flat.mesh.setMatrixAt(k, on ? seated(ride, base).multiply(local) : NOTHING);
+        flat.mesh.boundingSphere = null;
         if (!on) rides.delete(k);
         flat.mesh.instanceMatrix.needsUpdate = true;
       }

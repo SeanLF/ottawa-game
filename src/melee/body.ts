@@ -99,7 +99,7 @@ export const body = async (
   const [far, near] = await Promise.all([make(), make()]),
     mesh = (name: string) => {
       const m = new THREE.Mesh(shape, look);
-      Object.assign(m, { name, visible: false, frustumCulled: false, matrixAutoUpdate: false });
+      Object.assign(m, { name, visible: false, matrixAutoUpdate: false });
       scene.add(m);
       return m;
     },

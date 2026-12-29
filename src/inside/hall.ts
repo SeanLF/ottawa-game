@@ -253,7 +253,6 @@ export const hall = (
       got.root.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         const many = new THREE.InstancedMesh(o.geometry, o.material, puts.length);
-        many.frustumCulled = false;
         puts.forEach((p, k) => {
           const [x, y] = page(p.at);
           many.setMatrixAt(
@@ -267,6 +266,7 @@ export const hall = (
               .multiply(o.matrixWorld),
           );
         });
+        many.computeBoundingSphere();
         meshes.push(many);
       });
       const group = new THREE.Group();

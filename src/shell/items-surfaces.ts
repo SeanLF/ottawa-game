@@ -113,10 +113,7 @@ const toldTexture = (rgba: [number, number, number, number]) => {
   return texture;
 };
 const grassMaterial = () => {
-  const material = named(
-    "ground",
-    new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 }),
-  ) as THREE.MeshStandardMaterial;
+  const material = named("ground", new THREE.MeshStandardMaterial({ roughness: 1 })) as THREE.MeshStandardMaterial;
   material.userData.told = {
     air: { value: toldTexture([128, 128, 128, 255]) },
     drive: { value: toldTexture([0, 255, 0, 255]) },
@@ -127,14 +124,10 @@ const grassMaterial = () => {
   return material;
 };
 const iceMaterial = () =>
-  new Surface(
-    "ice",
-    () => {
-      const ice = iceLook(positionWorld.xz, float(-1));
-      return { look: "ice", pixel: ice.colour, rough: ice.rough };
-    },
-    THREE.DoubleSide,
-  );
+  new Surface("ice", () => {
+    const ice = iceLook(positionWorld.xz, float(-1));
+    return { look: "ice", pixel: ice.colour, rough: ice.rough };
+  });
 
 const materialFor = (key: string): THREE.Material => {
   const kind = TABLE[key]?.kind,
@@ -150,12 +143,11 @@ const materialFor = (key: string): THREE.Material => {
       key as MaterialName,
       new THREE.MeshStandardMaterial({
         vertexColors: true,
-        side: THREE.DoubleSide,
       }),
     );
   if (kind === "glow")
     return tinted(named(key as MaterialName, new THREE.MeshStandardMaterial({ vertexColors: true })));
-  return tinted(named(key as MaterialName, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide })));
+  return tinted(named(key as MaterialName, new THREE.MeshStandardMaterial()));
 };
 
 const dressedGeometry = (geometry: THREE.BufferGeometry, kind: string) => {
@@ -221,7 +213,7 @@ const SHAPES_FOR: Partial<Record<string, readonly Shape[]>> = {
   fountain: ["ball"],
 };
 
-const plainSnow = () => new Surface("snow", () => ({ look: "snow" }), THREE.DoubleSide);
+const plainSnow = () => new Surface("snow", () => ({ look: "snow" }));
 const nonePiece = async (key: string) => {
   if (key === "rink") return pieceWith(key, iceMaterial(), "floor");
   if (key === "bank") return pieceWith(key, plainSnow(), "floor");

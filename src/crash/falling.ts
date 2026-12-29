@@ -19,7 +19,7 @@ const splinter = (): THREE.BufferGeometry => {
 export const falling = (scene: THREE.Scene) => {
   const make = (g: THREE.BufferGeometry, look: THREE.Material, most: number, name: string): THREE.InstancedMesh => {
     const mesh = new THREE.InstancedMesh(g, look, most);
-    Object.assign(mesh, { frustumCulled: false, visible: false, count: 0, receiveShadow: true, renderOrder: 4, name });
+    Object.assign(mesh, { visible: false, count: 0, receiveShadow: true, renderOrder: 4, name });
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
     return mesh;
@@ -90,6 +90,7 @@ export const falling = (scene: THREE.Scene) => {
       for (const mesh of Object.values(both)) {
         mesh.visible = mesh.count > 0;
         mesh.instanceMatrix.needsUpdate = true;
+        mesh.boundingSphere = null;
       }
     },
   };

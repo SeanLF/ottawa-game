@@ -148,7 +148,6 @@ export const ice = (scene: THREE.Scene) => {
     place = new THREE.Matrix4();
   Object.assign(all, {
     name: "ice lanterns",
-    frustumCulled: false,
     renderOrder: 12.5,
     castShadow: false,
     receiveShadow: true,
@@ -172,5 +171,6 @@ export const ice = (scene: THREE.Scene) => {
       kinds.setXY(k, hue, luck);
     }
     all.instanceMatrix.needsUpdate = kinds.needsUpdate = true;
+    all.boundingSphere = null;
   };
 };

@@ -93,7 +93,7 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   let x = Infinity,
     y = Infinity,
     holes = 0;
-  Object.assign(mesh, { name: "pistes", receiveShadow: true, frustumCulled: false, visible: false, renderOrder: 3 });
+  Object.assign(mesh, { name: "pistes", receiveShadow: true, visible: false, renderOrder: 3 });
   scene.add(mesh);
   const build = (): void => {
     const at: number[] = [],

@@ -26,7 +26,7 @@ export const skiers = async (
   const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
     many = (g: THREE.BufferGeometry, name: string) => {
       const m = new THREE.InstancedMesh(g, look, HABIT.most * 2);
-      Object.assign(m, { name, frustumCulled: false, count: 0, visible: false, receiveShadow: true });
+      Object.assign(m, { name, count: 0, visible: false, receiveShadow: true });
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(m);
       return m;
@@ -86,5 +86,6 @@ export const skiers = async (
     step(dt, lies);
     boards.visible = sticks.visible = boards.count > 0;
     boards.instanceMatrix.needsUpdate = sticks.instanceMatrix.needsUpdate = boards.visible;
+    boards.boundingSphere = sticks.boundingSphere = null;
   };
 };

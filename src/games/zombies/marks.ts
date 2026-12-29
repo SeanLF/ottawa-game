@@ -60,7 +60,7 @@ export const marks = (scene: THREE.Scene) => {
   let next = 0;
   sheet.setAttribute("tint", tint);
   all.count = 0;
-  all.frustumCulled = false;
+  all.visible = false;
   all.renderOrder = 3;
   scene.add(all);
   const lay = (k: number, [x, y, z]: Triple, [nx, ny, nz]: Triple, wide: number, spin: number): void => {
@@ -71,6 +71,7 @@ export const marks = (scene: THREE.Scene) => {
       size.setScalar(wide),
     );
     all.setMatrixAt(k, m);
+    all.boundingSphere = null;
     all.instanceMatrix.needsUpdate = true;
   };
   return {
@@ -82,6 +83,7 @@ export const marks = (scene: THREE.Scene) => {
         old = tied.findIndex((t) => t.k === k);
       next = (next + 1) % MOST;
       all.count = Math.max(all.count, k + 1);
+      all.visible = all.count > 0;
       if (old >= 0) tied.splice(old, 1);
       tint.setXYZW(k, r, g, b, Math.random());
       tint.needsUpdate = true;

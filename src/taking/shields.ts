@@ -37,7 +37,7 @@ export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) 
     many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
       const mesh = new THREE.InstancedMesh(g, m, MOST);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      Object.assign(mesh, { name, frustumCulled: false, count: 0, visible: false });
+      Object.assign(mesh, { name, count: 0, visible: false });
       scene.add(mesh);
       return mesh;
     };
@@ -75,6 +75,7 @@ export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) 
       mesh.count = n;
       mesh.visible = n > 0;
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
     }
   };
 };

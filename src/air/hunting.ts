@@ -54,7 +54,7 @@ export const hunting = (site: Site) => {
         ),
       );
     for (const m of [beam, pool, lamp]) {
-      Object.assign(m, { frustumCulled: false, renderOrder: 12, visible: false, name: "searchlight" });
+      Object.assign(m, { renderOrder: 12, visible: false, name: "searchlight" });
       scene?.add(m);
     }
     return { beam, pool, lamp };

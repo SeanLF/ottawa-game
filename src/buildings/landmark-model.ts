@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import sides from "./landmark-sides.json" with { type: "json" };
 
 export type Level = "close" | "near" | "mid" | "far";
 interface Part extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {}
@@ -18,21 +19,25 @@ const MOST = 16_000,
     iron: { roughness: 0.6, metalness: 0.4 },
     room: { roughness: 1 },
   },
-  made = new Map<string, THREE.Material>();
+  made = new Map<string, THREE.Material>(),
+  sheets = new Set(Object.values(sides.sheets).flat()),
+  winding: Readonly<Record<string, readonly string[]>> = sides.winding.models;
 let special: Record<string, () => THREE.MeshStandardMaterial> = {};
 const rest = () =>
   new Promise<void>((go) => {
     setTimeout(go);
   });
 
-export const dress = (material: THREE.Material, flat: boolean): THREE.Material => {
-  const key = `${material.name}${flat ? " flat" : ""}`,
+export const dress = (material: THREE.Material, flat: boolean, file = ""): THREE.Material => {
+  const both = sheets.has(material.name) || winding[file]?.includes(material.name),
+    side = both ? THREE.DoubleSide : material.side,
+    key = JSON.stringify([material.name, flat, side]),
     old = made.get(key);
   if (old) return old;
   const m = special[material.name]?.() ?? (material as THREE.MeshStandardMaterial);
   m.vertexColors = !/^glass/.test(material.name);
   if (material === m && !m.transparent) m.defines = { ...m.defines, SOLID: "" };
-  m.side = THREE.DoubleSide;
+  m.side = side;
   Object.assign(m, surface[material.name] ?? (material === m ? { roughness: 0.85 } : {}));
   m.flatShading = flat;
   m.userData.dressed = true;
@@ -135,7 +140,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
       o.material.name = right[k];
     }
     if (/^glass/.test(right[k])) panes(o);
-    for (const cut of pieces(o, dress(o.material, flat), runs, oneCopy)) {
+    for (const cut of pieces(o, dress(o.material, flat, file), runs, oneCopy)) {
       ready.push(cut());
       if (performance.now() - since > BITE) {
         await rest();
