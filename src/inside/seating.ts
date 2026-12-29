@@ -2,7 +2,7 @@ import * as THREE from "three";
 import data from "./seating.json" with { type: "json" };
 import type { Setting } from "./seats.ts";
 
-export type Seated = "chair" | "armchair" | "sofa";
+export type Seated = "chair" | "armchair" | "club" | "sofa";
 type Files = Record<Seated, string>;
 interface Rows {
   sets: Record<string, Files>;

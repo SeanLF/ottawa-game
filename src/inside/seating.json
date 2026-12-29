@@ -3,11 +3,13 @@
     "modern": {
       "chair": "/models/seats-1/abo-chair-1.glb",
       "armchair": "/models/seats-1/abo-armchair-1.glb",
+      "club": "/models/seats-1/abo-armchair-1.glb",
       "sofa": "/models/seats-1/abo-sofa-1.glb"
     },
     "grand": {
       "chair": "/models/seats-1/ph-chair-1.glb",
       "armchair": "/models/seats-1/ph-armchair-1.glb",
+      "club": "/models/seats-1/ph-armchair-1.glb",
       "sofa": "/models/seats-1/ph-sofa-1.glb"
     }
   },
