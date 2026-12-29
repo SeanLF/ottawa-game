@@ -2,7 +2,7 @@ export interface Above {
   deck: (x: number, y: number) => number | null;
   ground: (x: number, y: number) => number | null;
 }
-export const DECK = 1.15,
+const DECK = 1.15,
   SOIL = 0.5;
 export const mouthHigh = (high: number, at: { deck: number | null; ground: number | null }): number =>
   at.deck !== null ? Math.min(high, at.deck - DECK) : at.ground !== null ? Math.min(high, at.ground - SOIL) : high;
@@ -44,7 +44,7 @@ const SQUARE = 32,
   EVERY = 4,
   AROUND = 8;
 const squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE);
-export const tubeSquares = (path: Path): Set<number> => {
+const tubeSquares = (path: Path): Set<number> => {
   const out = new Set<number>();
   for (let s = 0; s <= (path.far.at(-1) ?? 0); s += EVERY) {
     const p = spot(path, s);
