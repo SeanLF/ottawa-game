@@ -89,10 +89,11 @@ import { past } from "../core/past";
 import { jet } from "../planes/jet";
 import rules from "./traffic.json";
 import type { Box } from "../transit/sight";
+import { float } from "three/tsl";
 import { drive, garage, packed, type Vehicle, type Yard } from "./wheels";
 import { stateOf } from "./wheel-parts";
 import { buses as school, cabs, day, much } from "../day";
-import { dressed } from "../taking/livery.ts";
+import { coated, coatRow, dressed } from "../taking/livery.ts";
 import { admitted, slowest } from "./decorated.ts";
 import { mixed } from "../contracts/vehicle-mix.ts";
 import { decoratedGlow } from "./decorated-glow.ts";
@@ -512,7 +513,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const street = await garage(scene, loader, list, MOST, false),
-    fine = fineCars(scene, street),
+    fine = fineCars(scene, street, (code, plain, p, n, tone) =>
+      coated(plain, coatRow(code, packed), p, n, tone, float(1)),
+    ),
     contact = contacts(scene, MOST * 2 + rules.ploughs.gangs * 6 + rules.carts.most + 4 + 2 * HELD),
     warns = signals(scene),
     noise = horns(),

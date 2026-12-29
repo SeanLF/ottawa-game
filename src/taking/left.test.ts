@@ -1,3 +1,4 @@
+import { fallbackModel } from "../traffic/fine-rules.ts";
 import { isBoat } from "../water/helm.ts";
 import { busModels } from "../transit/take.ts";
 import { WORKS_LIST } from "../street/works.ts";
@@ -83,13 +84,14 @@ test("every ride he can take has a garage that draws it when he gets off", {
         "apron-2",
       ]
         .flatMap((n) => list(n).list)
-        .concat(busModels),
+        .concat(busModels, { id: "pickup" }),
     },
     depot = list("machines-4"),
     stable = list("drawn-1"),
     rounds = list("small-4").list.map((v) => v.id);
   assert.equal(housed([street], "plough"), null);
   assert.equal(housed([street, null, undefined], "plough"), null);
+  assert.ok(fallbackModel(list("index").list as unknown as Parameters<typeof fallbackModel>[0], "pickup"));
   for (const model of Object.keys(rides.takes))
     if (model !== "horse" && !isBoat(model) && !rounds.includes(model))
       assert.ok(housed([street, depot, stable], model), model);

@@ -174,12 +174,15 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
   if (plan.kind === "transit" && plan.id.startsWith("rail-")) return makeTrainSection(plan.id);
   const row = await rowOf(plan.id),
     scene = new THREE.Scene(),
-    [{ MeshoptDecoder }, { GLTFLoader }, { garage }, { fineCars }] = await Promise.all([
-      import("three/addons/libs/meshopt_decoder.module.js"),
-      import("three/addons/loaders/GLTFLoader.js"),
-      import("../traffic/wheels.ts"),
-      import("../traffic/fine.ts"),
-    ]),
+    [{ MeshoptDecoder }, { GLTFLoader }, { garage, packed }, { fineCars }, { coated, coatRow }, { float }] =
+      await Promise.all([
+        import("three/addons/libs/meshopt_decoder.module.js"),
+        import("three/addons/loaders/GLTFLoader.js"),
+        import("../traffic/wheels.ts"),
+        import("../traffic/fine.ts"),
+        import("../taking/livery.ts"),
+        import("three/tsl"),
+      ]),
     loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     yard = await garage(scene, loader, [row], 1, false),
     car = yard.cars;
@@ -190,7 +193,9 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
     car.removeFromParent();
     return car;
   }
-  fineCars(scene, yard).place();
+  fineCars(scene, yard, (code, plain, p, n, tone) =>
+    coated(plain, coatRow(code, packed), p, n, tone, float(1)),
+  ).place();
   const group = new THREE.Group();
   group.add(...scene.children.slice());
   return group;

@@ -20,10 +20,8 @@ import kinds from "./fine.json" with { type: "json" };
 import type { Yard } from "./wheels.ts";
 
 import finish from "./fine-paint.json" with { type: "json" };
-import { float, vec3 } from "three/tsl";
+import { vec3 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { coated, coatRow } from "../taking/livery.ts";
-import { packed } from "./wheels.ts";
 
 type Beacons = readonly [number, number, number][];
 const specs = new Map(Object.entries(BODY_SPECS));
@@ -53,17 +51,25 @@ const mesh = (
   return draw;
 };
 
-const policePaint: NonNullable<Parameters<typeof createLoftedCarMaterial>[2]> = (plain, p, n, tone) => {
-  const code = attribute<"vec3">("paintColor", "vec3")
-    .sqrt()
-    .mul(255)
-    .round()
-    .dot(vec3(65536, 256, 1));
-  return coated(plain, coatRow(code, packed), p, n, tone, float(1));
-};
+type Coat = NonNullable<Parameters<typeof createLoftedCarMaterial>[2]>;
+interface Police {
+  beacons: Beacons;
+  coat: Coat;
+}
+export type Wears = (code: Node<"float">, ...coat: Parameters<Coat>) => ReturnType<Coat>;
+const coatOf =
+  (wears: Wears): Coat =>
+  (...coat) => {
+    const code = attribute<"vec3">("paintColor", "vec3")
+      .sqrt()
+      .mul(255)
+      .round()
+      .dot(vec3(65536, 256, 1));
+    return wears(code, ...coat);
+  };
 
-const bodyMaterial = (spec: Spec, police: boolean) => {
-  const material = createLoftedCarMaterial(spec, null, police ? policePaint : undefined).clone(),
+const bodyMaterial = (spec: Spec, coat?: Coat) => {
+  const material = createLoftedCarMaterial(spec, null, coat).clone(),
     emissive = material.emissiveNode as Node<"vec3">,
     lamps = attribute<"vec4">("fineLamps", "vec4"),
     right = step(0, positionGeometry.x),
@@ -76,8 +82,9 @@ const bodyMaterial = (spec: Spec, police: boolean) => {
   return material;
 };
 
-const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number, beacons?: Beacons) => {
+const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number, police?: Police) => {
   const shell = buildCarGeometry(spec, false),
+    { beacons, coat } = police ?? {},
     body = beacons ? mergeGeometries([shell, buildLightbarGeometry(spec)]) : shell,
     paint = buffer(size, 3),
     state = buffer(size, 4),
@@ -88,7 +95,7 @@ const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number
   body.setAttribute("fineLamps", lamps);
   wheel.setAttribute("wheelStyle", buffer(size * wheelsPerCar, 1));
   return {
-    body: mesh(scene, body, bodyMaterial(spec, Boolean(beacons)), size),
+    body: mesh(scene, body, bodyMaterial(spec, coat), size),
     wheels: mesh(
       scene,
       wheel,
@@ -131,7 +138,7 @@ const show = (draw: THREE.InstancedMesh, count: number) => {
   if (count) draw.instanceMatrix.needsUpdate = true;
 };
 
-export const fineCars = (scene: THREE.Scene, yard: Yard) => {
+export const fineCars = (scene: THREE.Scene, yard: Yard, wears: Wears) => {
   const { cars, list, shapeAt } = yard,
     size = cars.maxInstanceCount,
     fleets = new Map<number, Fleet>(),
@@ -153,7 +160,7 @@ export const fineCars = (scene: THREE.Scene, yard: Yard) => {
         body,
         new THREE.Vector3().fromArray(row.scale ?? [1, 1, 1]),
         size,
-        row.beacons as Beacons | undefined,
+        row.beacons && { beacons: row.beacons as unknown as Beacons, coat: coatOf(wears) },
       ),
     );
   }
