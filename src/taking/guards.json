@@ -29,7 +29,7 @@
       { "kind": "car", "car": "rcmp", "at": [[-181.5, 304.8, 0.5]] },
       { "kind": "stands", "dress": "serge", "dream": true, "at": [[-136, 304.7, -1.05], [-126.5, 308.5, -1.05]] }
     ] },
-    "Office of the Prime Minister": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-57, 337, 2.09], [-47, 342.5, 2.09]] }] },
+    "Office of the Prime Minister": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-58, 322, 2.09], [-44, 331, 2.09]] }] },
     "Supreme Court of Canada": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[-672, 104.4, -1.05], [-653.8, 114.9, -1.05]] }] },
     "Embassy of the United States": { "more": 0, "posts": [{ "kind": "stands", "dress": "patrol", "at": [[97.5, 809, 0.52], [93.5, 816, 0.52]] }] },
     "Cartier Square Drill Hall": { "more": 0, "posts": [

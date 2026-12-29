@@ -4,3 +4,7 @@
   check: builder/home.py is the only place with folders, and test:builder loads it
 - mistake: test data was made in a cache folder and lost, so five place tests could not run
   check: strict xfail in builder/place_test.py
+- mistake: officers typed in by hand stood in the middle of Wellington Street
+  check: src/checks/posts.test.ts measures every post against the real roads
+- mistake: a wall material passed 16 inputs, WebGPU refused it and the walls vanished without an error
+  check: src/checks/walls.gpu.ts draws the walls on the real graphics card
