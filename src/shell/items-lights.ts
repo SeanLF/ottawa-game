@@ -1,7 +1,8 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import { me, uni } from "../core/core.ts";
 import { type GlowLight, lamps, type Lit, litAt } from "../furniture/lamps.ts";
 import { type Lamped, headlights } from "../traffic/headlights.ts";
+import { beacons } from "../sky/beacons.ts";
 import raw from "./items.json" with { type: "json" };
 import type { Place } from "./items-layout.ts";
 
@@ -23,8 +24,7 @@ export const beaming = (places: readonly Place[]): Lamped[] =>
             z: field.height,
             dx: Math.sin(turn * (Math.PI / 2)),
             dy: -Math.cos(turn * (Math.PI / 2)),
-            front: beam.front,
-            lamp: beam.lamp,
+            ...beam,
             above: 0,
           },
         ]
@@ -33,11 +33,25 @@ export const beaming = (places: readonly Place[]): Lamped[] =>
 export const galleryLights = (scene: THREE.Scene, places: readonly Place[], shown: () => readonly Shown[]) => {
   const burning = lamps(scene),
     heads = headlights(scene),
-    cars = beaming(places);
+    flashes = beacons(scene),
+    cars = beaming(places),
+    left = new THREE.Vector3(),
+    up = new THREE.Vector3(0, 1, 0),
+    ahead = new THREE.Vector3(),
+    place = new THREE.Matrix4();
   return () => {
     const night = uni.uNight.value;
     burning.place(shining(shown(), me.x, me.y));
     burning.glow(night, me.x, me.y);
     heads.step(night, me, null, cars);
+    flashes.begin();
+    for (const car of cars)
+      if (car.beacons?.length) {
+        left.set(-car.dy, 0, -car.dx);
+        ahead.set(car.dx, 0, -car.dy);
+        place.makeBasis(left, up, ahead).setPosition(car.x, car.z, -car.y);
+        flashes.put(place, car.beacons);
+      }
+    flashes.end();
   };
 };

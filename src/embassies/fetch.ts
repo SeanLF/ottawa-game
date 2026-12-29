@@ -71,7 +71,7 @@ for (const e of elements) {
   const reason =
     t.diplomatic !== "embassy" || !["yes", "high_commission"].includes(t.embassy)
       ? "Not a chancery: residence, branch, liaison or delegation"
-      : !t.country || t.country === "CA"
+      : !t.country || !/^[A-Z]{2}$/i.test(t.country) || t.country === "CA"
         ? "Missing or contradictory sending country"
         : ["addr:unit", "addr:floor", "addr:flats", "level"].some((k) => t[k])
           ? "Floor or suite office"

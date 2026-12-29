@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { smoothed } from "./route.ts";
-import { clock, follow, heights, lasting, ride, seat } from "./rush.ts";
+import { clock, follow, heights, lasting, ride, seat, standing } from "./rush.ts";
 
 const turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 const made = (way: number[]) => {
@@ -87,4 +87,11 @@ test("stopping short is decided on the way and never takes us back", () => {
     s = p.s;
   }
   assert.ok(Math.abs(straight.long - 60 - s) < 1e-6, `${s}`);
+});
+
+test("a route stands on ice or the water surface, never the bed", () => {
+  assert.equal(standing(-3, 58), 58);
+  assert.equal(standing(null, 58), 58);
+  assert.equal(standing(12, null), 12);
+  assert.equal(standing(-3, null), -3);
 });

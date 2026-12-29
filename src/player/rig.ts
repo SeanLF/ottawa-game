@@ -43,7 +43,7 @@ interface Around {
   sides?: readonly number[];
   ground: (x: number, y: number) => number;
   posts: readonly Post[];
-  lid: (x: number, y: number) => number | null;
+  lid: (x: number, y: number, z: number) => number | null;
 }
 const STAYS = 1.5,
   SWINGS = 7,

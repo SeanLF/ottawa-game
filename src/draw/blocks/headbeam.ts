@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { positionGeometry, smoothstep, vec3 } from "three/tsl";
+import { instanceColor, positionGeometry, smoothstep } from "three/tsl";
 import { now } from "./now.ts";
 
 const drawn = (): THREE.MeshBasicNodeMaterial => {
@@ -16,11 +16,12 @@ const drawn = (): THREE.MeshBasicNodeMaterial => {
     light = smoothstep(0, 0.12, along)
       .mul(along.oneMinus().pow(1.6))
       .mul(smoothstep(1, 0.1, side.div(along.mul(0.55).add(0.45))));
-  material.colorNode = vec3(1, 0.9, 0.74).mul(light).mul(0.42).mul(now.night);
+  material.colorNode = instanceColor.mul(light).mul(0.42).mul(now.night);
   return material;
 };
 export const headbeams = (scene: THREE.Object3D, most: number): THREE.InstancedMesh => {
   const beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), drawn(), most);
+  for (let k = 0; k < most; k += 1) beams.setColorAt(k, new THREE.Color(1, 1, 1));
   Object.assign(beams, { frustumCulled: false, renderOrder: 12, count: 0, visible: false, name: "headbeams" });
   scene.add(beams);
   return beams;

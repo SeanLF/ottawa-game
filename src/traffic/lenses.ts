@@ -1,76 +1,84 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { lensOf, lensSettings as table } from "../contracts/vehicles.ts";
+import { BRAKE, LAMP } from "./lamps.ts";
 
-type Lamp = [x: number, y: number, wide: number, tall: number];
 type Row = NonNullable<ReturnType<typeof lensOf>>;
-const OUT = new THREE.Vector3(0, 0, 1);
+const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+const DEPTH = 0.09;
+const OFFSET = 0.008;
 
-const lens = (hit: THREE.Vector3, normal: THREE.Vector3, [, , wide, tall]: Lamp, tone: number[]) => {
-  const g = new THREE.CircleGeometry(0.5, 14)
-      .scale(wide, tall, 1)
-      .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(OUT, normal))
-      .translate(hit.x + normal.x * 0.012, hit.y + normal.y * 0.012, hit.z + normal.z * 0.012),
-    n = g.getAttribute("position").count;
-  g.deleteAttribute("uv");
-  return g
+const fitted = (
+  body: THREE.Mesh,
+  [x, y, z, width, height]: NonNullable<Row["head"]>,
+  end: "head" | "tail",
+  side: number,
+): THREE.BufferGeometry | null => {
+  const way = end === "head" ? 1 : -1,
+    shape = new THREE.CircleGeometry(0.5, 14).scale(width, height, 1),
+    at = shape.getAttribute("position"),
+    ray = new THREE.Raycaster();
+  ray.far = DEPTH * 2;
+  if (way < 0) shape.rotateY(Math.PI);
+  for (let i = 0; i < at.count; i += 1) {
+    const px = side * x + at.getX(i),
+      py = y + at.getY(i);
+    ray.set(new THREE.Vector3(px, py, z + way * DEPTH), new THREE.Vector3(0, 0, -way));
+    const [pane] = ray.intersectObject(body);
+    if (!pane) {
+      shape.dispose();
+      return null;
+    }
+    at.setXYZ(i, px, py, pane.point.z + way * OFFSET);
+  }
+  const n = at.count;
+  shape.deleteAttribute("uv");
+  shape.computeVertexNormals();
+  shape
     .setAttribute(
       "color",
-      new THREE.BufferAttribute(
-        Float32Array.from({ length: n * 4 }, (_, k) => tone[k % 4]),
+      new THREE.Float32BufferAttribute(
+        Array.from({ length: n * 4 }, (_, i) => table[end][i % 4]),
         4,
       ),
     )
     .setAttribute("gear", new THREE.BufferAttribute(new Float32Array(n * 4), 4))
     .setAttribute("joint", new THREE.BufferAttribute(new Float32Array(n), 1));
+  if (body.geometry.hasAttribute("wheelRadius"))
+    shape.setAttribute("wheelRadius", new THREE.BufferAttribute(new Float32Array(n), 1));
+  return shape;
 };
 
-const lampNear = (g: THREE.BufferGeometry, hit: THREE.Vector3, head: boolean): boolean => {
-  const at = g.getAttribute("position"),
-    color = g.getAttribute("color"),
-    p = new THREE.Vector3();
-  for (let k = 0; k < at.count; k += 1) {
-    const kind = color.getW(k);
-    if (
-      (head ? kind >= 0.68 && kind < 0.95 : kind >= 0.95) &&
-      p.fromBufferAttribute(at, k).distanceTo(hit) < table.near
-    )
-      return true;
+const dimmed = (g: THREE.BufferGeometry, end: "head" | "tail"): void => {
+  const color = g.getAttribute("color"),
+    at = g.getAttribute("position");
+  for (let i = 0; i < color.count; i += 1) {
+    const kind = color.getW(i),
+      lamp = end === "head" ? Math.abs(kind - LAMP) < 0.02 : kind >= BRAKE && at.getZ(i) < 0;
+    if (lamp) color.setW(i, 0);
   }
-  return false;
-};
-
-const fitted = (body: THREE.Mesh, row: Row, end: "head" | "tail", from: number): THREE.BufferGeometry[] => {
-  const lamp = row[end],
-    way = end === "head" ? 1 : -1,
-    ray = new THREE.Raycaster();
-  ray.far = (row.reach ?? table.reach) + 0.1;
-  return (lamp[0] ? [-1, 1] : [0]).flatMap((side) => {
-    ray.set(new THREE.Vector3(side * lamp[0], lamp[1], from + way * 0.1), new THREE.Vector3(0, 0, -way));
-    const [met] = ray.intersectObject(body);
-    if (!met?.face || lampNear(body.geometry, met.point, way > 0)) return [];
-    const normal = met.face.normal.clone();
-    const g = lens(met.point, normal.z * way < 0 ? normal.negate() : normal, lamp, table[end]);
-    if (body.geometry.hasAttribute("wheelRadius"))
-      g.setAttribute("wheelRadius", new THREE.BufferAttribute(new Float32Array(g.getAttribute("position").count), 1));
-    return [g];
-  });
-};
-
-const dimmed = (g: THREE.BufferGeometry): void => {
-  const at = g.getAttribute("position"),
-    color = g.getAttribute("color");
-  for (let k = 0; k < at.count; k += 1)
-    if (at.getZ(k) < 0 && color.getW(k) >= 0.68 && color.getW(k) < 0.95) color.setW(k, 0);
 };
 
 export const lensed = (g: THREE.BufferGeometry, id: string): THREE.BufferGeometry => {
   const row = lensOf(id);
   if (!row) return g;
-  dimmed(g);
-  g.computeBoundingBox();
-  const { min, max } = g.boundingBox!,
-    body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),
-    added = [...fitted(body, row, "head", max.z), ...fitted(body, row, "tail", min.z)];
-  return added.length ? mergeGeometries([g, ...added]) : g;
+  const body = new THREE.Mesh(g, material),
+    added: THREE.BufferGeometry[] = [];
+  for (const end of ["head", "tail"] as const) {
+    const pane = row[end];
+    if (!pane) continue;
+    const left = fitted(body, pane, end, -1),
+      right = fitted(body, pane, end, 1);
+    if (left && right) added.push(left, right);
+    else {
+      left?.dispose();
+      right?.dispose();
+      continue;
+    }
+    dimmed(g, end);
+  }
+  if (!added.length) return g;
+  const joined = mergeGeometries([g, ...added]);
+  for (const shape of added) shape.dispose();
+  return joined;
 };

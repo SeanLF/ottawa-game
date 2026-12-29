@@ -96,7 +96,7 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
   const gear = { tennis: many("rackets", racket(), wood, HEADS), pickleball: many("paddles", paddle(), wood, HEADS) },
     felt = (tone: number[]) => {
       const color = new THREE.Color().setRGB(tone[0] / 255, tone[1] / 255, tone[2] / 255, THREE.SRGBColorSpace);
-      return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.12, roughness: 0.9 });
+      return new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
     };
   const balls = {
       tennis: many("tennis balls", new THREE.SphereGeometry(play.tennis.ball, 12, 8), felt(play.tennis.tone), 48),

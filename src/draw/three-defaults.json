@@ -378,7 +378,7 @@
         "side: THREE.DoubleSide,"
       ],
       "src/traffic/lenses.ts": [
-        "body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),"
+        "const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });"
       ],
       "src/traffic/wheels.ts": [
         "THREE.DoubleSide,"

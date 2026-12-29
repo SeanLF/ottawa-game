@@ -1,3 +1,4 @@
+import transitKinds from "./transit/kinds.json" with { type: "json" };
 import { kinds } from "./draw/kinds";
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
@@ -92,7 +93,7 @@ import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
 import { flightLamp } from "./traffic/flight-lamp.ts";
-import { headlights, lampFault, lampOf, shineOf, type Lamped } from "./traffic/headlights.ts";
+import { headlights, lampFault, lampOf, lampOfModel, lampTaken, type Lamped } from "./traffic/headlights.ts";
 import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
@@ -112,6 +113,7 @@ import { left } from "./saves/left.ts";
 import { discover } from "./discover";
 import { happen, onHappen } from "./core/happens.ts";
 import { resting } from "./seats";
+import { away } from "./player/trip.ts";
 import { drinking } from "./drink";
 import { serves, shopping } from "./shops";
 import { tall } from "./core/solids";
@@ -609,18 +611,24 @@ const feasts = late(
 frozen.canal = land.wet;
 const rink = late(
   "rinks",
-  started().then(async () => rinks(life, land.height, (await furnishing.catch(() => null))?.lay)),
+  started().then(async () => rinks(life, land.height, (await furnishing.catch(() => null))?.light)),
 );
 const sport = late(
   "courts",
   started()
     .then(() => import("./courts"))
-    .then(({ courts }) =>
-      courts(life, land.height, () => day.air().rain, {
-        camera,
-        seize: (to) => pointer.seize(to),
-        speed: () => walker.speed(),
-      }),
+    .then(async ({ courts }) =>
+      courts(
+        life,
+        land.height,
+        () => day.air().rain,
+        {
+          camera,
+          seize: (to) => pointer.seize(to),
+          speed: () => walker.speed(),
+        },
+        (await furnishing.catch(() => null))?.light,
+      ),
     ),
 );
 const field = late(
@@ -917,7 +925,7 @@ const site: Stage = {
     crowd: () => crowd.now,
     built: (x, y) => land.at(x, y) !== undefined,
     player: () =>
-      inDoors() || me.lift > 3
+      away(walker.pose().trips, inDoors(), me.lift)
         ? null
         : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null },
     free: (x, y) => !land.solid(x, y) && dry(floor, x, y),
@@ -2390,16 +2398,58 @@ beat.start((now) => {
         { ride, x, y, z, face } = pose;
       screened(!ride && within(beds(x, y), x, y));
       const lamp = ride && lampOf(ride, engined(ride)),
+        model = taken.now?.model ?? (ride === "car" ? "sedan" : (ride ?? undefined)),
+        lensShift =
+          ride === "bus"
+            ? rows.bus.long - transitKinds.bus.front
+            : ride === "articulated"
+              ? rows.articulated.long - transitKinds.bendy.front
+              : 0,
+        ownLamp = lampTaken(taken.now?.model, lamp || null),
         his =
           flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
-          (lamp && ride
-            ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp, above: 0 }
+          (ownLamp && ride
+            ? {
+                x,
+                y,
+                z,
+                dx: Math.cos(face),
+                dy: Math.sin(face),
+                front: rows[ride].long,
+                lamp: ownLamp,
+                model,
+                lensShift,
+                above: 0,
+              }
             : null);
       heads.step(uni.uNight.value, me, his, [
         ...(wheels.now?.rides ?? [])
           .filter((r) => r.fleet !== "carts")
-          .map((r) => ({ ...r, lamp: r.fleet, shine: shineOf(lampFault(r.fleet, r.own)), above: 0 })),
-        ...(buses.now?.rides ?? []).map((r) => ({ ...r, above: 0 })),
+          .map((r) => {
+            const shift =
+              r.model === "bus" || r.model === "citybus"
+                ? r.front - transitKinds.bus.front
+                : r.model === "bendy"
+                  ? r.front - transitKinds.bendy.front
+                  : 0;
+            return {
+              ...r,
+              lamp: lampOfModel(r.model) ?? r.fleet,
+              model: r.model,
+              lensShift: shift,
+              fault: lampFault(r.fleet, r.own),
+              brake: r.braking ?? r.v < 0.2,
+              above: 0,
+            };
+          }),
+        ...(buses.now?.rides ?? []).map((r) => ({
+          ...r,
+          lamp: lampOfModel(r.id ?? "citybus") ?? "cars",
+          section: r.id ?? "citybus",
+          fault: 0,
+          brake: (r.v ?? 0) < 0.2,
+          above: 0,
+        })),
         ...boatLamps(),
         ...(flights.now?.lamps() ?? []),
       ]);

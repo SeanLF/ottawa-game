@@ -49,7 +49,7 @@ export const reach = (
   walls: readonly number[],
   ground: (x: number, y: number) => number,
   posts: Iterable<{ x: number; y: number; r: number; low?: boolean }> = [],
-  lid: (x: number, y: number) => number | null = () => null,
+  lid: (x: number, y: number, z: number) => number | null = () => null,
   sides: readonly number[] = [],
 ): number => {
   const long = Math.hypot(ox, oy, oz);
@@ -89,7 +89,7 @@ export const reach = (
   for (let k = 1; k <= 8; k += 1) {
     const t = k / 8;
     if (t > best) break;
-    const top = lid(hx + ox * t, hy + oy * t);
+    const top = lid(hx + ox * t, hy + oy * t, hz + oz * t);
     if (hz + oz * t < ground(hx + ox * t, hy + oy * t) + GAP || (top !== null && hz + oz * t > top - GAP)) {
       best = Math.max(0, t - 1 / 8);
       break;
