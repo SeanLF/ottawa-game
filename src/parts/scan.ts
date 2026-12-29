@@ -2,12 +2,13 @@ export interface Scanned {
   height?: number;
   rise?: number;
   measured?: number[];
+  drawn?: boolean;
 }
 
 export const levelled = <T extends Scanned>(parts: T[]): T[] => {
   const groups = new Map<number, T[]>();
   for (const p of parts) {
-    if (p.height === undefined) continue;
+    if (p.height === undefined || p.drawn) continue;
     groups.set(p.height, [...(groups.get(p.height) ?? []), p]);
   }
   const down = new Map<number, number>();
@@ -18,7 +19,7 @@ export const levelled = <T extends Scanned>(parts: T[]): T[] => {
     if (height > top + 2) down.set(height, height - (top + 1));
   }
   return parts.map((p) => {
-    if (p.height === undefined) return p;
+    if (p.height === undefined || p.drawn) return p;
     const drop = down.get(p.height);
     if (drop === undefined) return p;
     return {

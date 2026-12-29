@@ -42,6 +42,17 @@ test("levelling never raises a part and never shrinks a rise below one", () => {
   );
 });
 
+test("a height drawn by hand stays, because its part was never scanned", () => {
+  const drawn = [
+    { height: 21, measured: [0, 0, 0], drawn: true },
+    { height: 55, rise: 23, measured: [40, 41, 42] },
+  ];
+  assert.deepEqual(
+    levelled(drawn).map((p) => p.height),
+    [21, 43],
+  );
+});
+
 test("different tagged heights are levelled as separate groups", () => {
   const out = levelled([
     { height: 55, rise: 23, measured: [40, 41, 42] },

@@ -236,6 +236,7 @@ const build = async (row, detail) => {
   const raw = [...from.parts, ...(row.more ?? []).map((p) => traced(framed(row.frame ?? 0, p)))].map((q, k) => ({
     ...q,
     ...(own[k] && framed(row.frame ?? 0, own[k])),
+    drawn: k >= from.parts.length || own[k]?.height !== undefined,
   }));
   const parts = levelled(raw).map((p, k) => {
     const m = middle(p.ring),

@@ -8,3 +8,5 @@
   check: src/checks/posts.test.ts measures every post against the real roads
 - mistake: a wall material passed 16 inputs, WebGPU refused it and the walls vanished without an error
   check: src/checks/walls.gpu.ts draws the walls on the real graphics card
+- mistake: levelling to the laser scan flattened the walls of four buildings that were drawn by hand and never scanned
+  check: src/parts/scan.test.ts keeps a hand-drawn height
