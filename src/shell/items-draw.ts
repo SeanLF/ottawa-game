@@ -5,7 +5,7 @@ import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
 
-const { field, spacing } = data;
+const { field } = data;
 
 interface Drawn {
   object: THREE.Object3D;
@@ -23,10 +23,9 @@ interface Setup {
   update: () => void;
 }
 
-const HIDE = spacing.hide,
-  THIN = 0.12,
+const THIN = 0.12,
   CLEAR = 0.06,
-  MOST_DOWNLOADS = 4,
+  MOST_DOWNLOADS = 12,
   BUDGET = 4;
 
 export const facing = <T extends THREE.Object3D>(object: T, front?: number): T => {
@@ -84,7 +83,6 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
             ? [place.light]
             : glowsOf(object, new THREE.Vector3(place.x, field.height, -place.y));
           nodes.set(place.id, { object, place, row, lights });
-          object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
         },
         (error: unknown) => {
           loading.delete(place.id);
@@ -114,16 +112,8 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       else placeOf(row, place, source);
     }
   };
-  const show = () => {
-    for (const { object, place } of nodes.values())
-      object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
-  };
-  const scan = () => {
-    show();
-    budget();
-  };
   return {
-    scan,
+    scan: budget,
     choose: (place: Place) => {
       chosen = place.id;
       budget();

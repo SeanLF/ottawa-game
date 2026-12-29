@@ -21,8 +21,7 @@
     "broad": 1.5,
     "rowGap": 3.2,
     "blockGap": 8,
-    "signGap": 2.4,
-    "hide": 150
+    "signGap": 2.4
   },
   "sign": {
     "width": 6.4,
