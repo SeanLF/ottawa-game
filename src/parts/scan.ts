@@ -36,12 +36,23 @@ export interface SlopePart {
   height?: number;
   rise?: number;
 }
+export interface Face {
+  a: number[];
+  b: number[];
+  down: number[];
+}
 
-export const backOfSlope = (part: SlopePart, faceTop: number, flatTop?: number): boolean => {
-  const shape = (part.shape ?? "").toLowerCase();
-  if (!["skillion", "gabled", "gable", "tilt"].includes(shape)) return false;
-  const eaves = part.eaves ?? (part.high ?? part.height ?? 0) - (part.rise ?? 0);
-  return faceTop > eaves + 0.05 || (flatTop !== undefined && faceTop > flatTop + 0.05);
+export const atEaves = <F extends Face>(part: SlopePart, w: F): { stone: F | null; roof: F | null } => {
+  const eaves = part.eaves ?? (part.high ?? part.height ?? 0) - (part.rise ?? 0),
+    top = Math.max(w.a[2], w.b[2]),
+    single = ["skillion", "tilt"].includes((part.shape ?? "").toLowerCase());
+  if (!single || top <= eaves + 0.05) return { stone: w, roof: null };
+  if (Math.min(...w.down) >= eaves - 0.05) return { stone: null, roof: w };
+  const cap = ([x, y, z]: number[]) => [x, y, Math.min(z, eaves)];
+  return {
+    stone: { ...w, a: cap(w.a), b: cap(w.b), down: w.down.map((z) => Math.min(z, eaves)) },
+    roof: { ...w, down: w.down.map((z) => Math.max(z, eaves)) },
+  };
 };
 
 export interface Outline {

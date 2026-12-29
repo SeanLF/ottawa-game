@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { backOfSlope, levelled, openEdges } from "./scan.ts";
+import { atEaves, levelled, openEdges } from "./scan.ts";
 
 test("parts tagged too high become the highest scan above the ground plus one, and their eaves stay", () => {
   const parts = [
@@ -56,16 +56,17 @@ test("different tagged heights are levelled as separate groups", () => {
   );
 });
 
-test("the back of a slope is above its eaves or above the flat roof next to it", () => {
-  const skillion = { shape: "skillion", height: 50, rise: 18 },
-    gabled = { shape: "gabled", height: 20, rise: 7 };
-  assert.equal(backOfSlope(skillion, 50), true);
-  assert.equal(backOfSlope(skillion, 32), false);
-  assert.equal(backOfSlope(skillion, 32, 20), true);
-  assert.equal(backOfSlope(skillion, 32, 40), false);
-  assert.equal(backOfSlope(gabled, 20), true);
-  assert.equal(backOfSlope({ shape: "flat", height: 41, rise: 0 }, 41), false);
-  assert.equal(backOfSlope({ shape: "mansard", height: 41, rise: 9 }, 41), false);
+test("a single slope is stone up to the eaves and roof above them, and gables stay stone", () => {
+  const part = { shape: "skillion", height: 50, rise: 18 },
+    face = (a: number, b: number, down = 0) => ({ a: [0, 0, a], b: [9, 0, b], down: [down, down] }),
+    back = atEaves(part, face(50, 50)),
+    side = atEaves(part, face(32, 50));
+  assert.deepEqual([back.stone?.a[2], back.stone?.b[2], back.stone?.down], [32, 32, [0, 0]]);
+  assert.deepEqual([back.roof?.a[2], back.roof?.b[2], back.roof?.down], [50, 50, [32, 32]]);
+  assert.deepEqual([side.stone?.b[2], side.roof?.a[2], side.roof?.b[2]], [32, 32, 50]);
+  assert.equal(atEaves(part, face(32, 32)).roof, null);
+  assert.equal(atEaves(part, face(50, 50, 41)).stone, null);
+  assert.equal(atEaves({ ...part, shape: "gabled" }, face(50, 50)).roof, null);
 });
 
 test("open edges between touching parts are counted", () => {
