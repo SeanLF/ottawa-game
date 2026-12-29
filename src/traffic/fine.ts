@@ -1,0 +1,164 @@
+import * as THREE from "three/webgpu";
+import { attribute, positionGeometry, step } from "three/tsl";
+import type { Node } from "three/webgpu";
+import {
+  BODY_SPECS,
+  CAR_PARTS,
+  buildCarGeometry,
+  buildSteerableWheelGeo,
+  createCarWheelMaterial,
+  createLoftedCarMaterial,
+  withCarSeed,
+} from "../../vendor/slop-newyork/cars.js";
+import { cityUniforms } from "../../vendor/slop-newyork/tsl-materials.js";
+import { moves } from "../draw/blocks/moves.ts";
+import { now } from "../draw/blocks/now.ts";
+import { reflecting } from "../gpu/mirror.ts";
+import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
+import kinds from "./fine.json" with { type: "json" };
+import type { Yard } from "./wheels.ts";
+
+const names = new Map(Object.entries(kinds)),
+  specs = new Map(Object.entries(BODY_SPECS));
+const wheelsPerCar = 4;
+type Spec = (typeof BODY_SPECS)[keyof typeof BODY_SPECS];
+
+const buffer = (size: number, width: number) =>
+  new THREE.InstancedBufferAttribute(new Float32Array(size * width), width).setUsage(THREE.DynamicDrawUsage);
+
+const mesh = (
+  scene: THREE.Scene,
+  geo: THREE.BufferGeometry,
+  material: THREE.MeshStandardNodeMaterial,
+  size: number,
+) => {
+  material.setupEnvironment = reflecting;
+  const draw = moves(new THREE.InstancedMesh(geo, material, size));
+  draw.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  draw.count = 0;
+  draw.visible = false;
+  draw.frustumCulled = false;
+  draw.receiveShadow = true;
+  scene.add(draw);
+  return draw;
+};
+
+const bodyMaterial = (spec: Spec) => {
+  const material = createLoftedCarMaterial(spec).clone(),
+    emissive = material.emissiveNode as Node<"vec3">,
+    lamps = attribute<"vec4">("fineLamps", "vec4"),
+    right = step(0, positionGeometry.x),
+    front = step(0, positionGeometry.z),
+    head = right.mix(lamps.x, lamps.y),
+    tail = right.mix(lamps.z, lamps.w),
+    sign = step(attribute<"float">("partId", "float").sub(CAR_PARTS.SIGN).abs(), 0.25);
+  material.emissiveNode = emissive.mul(front.mix(tail, head).max(sign));
+  return material;
+};
+
+const make = (scene: THREE.Scene, spec: Spec, size: number) => {
+  const body = buildCarGeometry(spec, false),
+    paint = buffer(size, 3),
+    state = buffer(size, 4),
+    lamps = buffer(size, 4),
+    wheel = buildSteerableWheelGeo(spec, 1);
+  body.setAttribute("paintColor", paint);
+  body.setAttribute("carState", state);
+  body.setAttribute("fineLamps", lamps);
+  wheel.setAttribute("wheelStyle", buffer(size * wheelsPerCar, 1));
+  return {
+    body: mesh(scene, body, bodyMaterial(spec), size),
+    wheels: mesh(
+      scene,
+      wheel,
+      createCarWheelMaterial({ instanced: true, wheelRadius: spec.wheelRadius }),
+      size * wheelsPerCar,
+    ),
+    spec,
+    paint,
+    state,
+    lamps,
+    used: 0,
+  };
+};
+
+type Fleet = ReturnType<typeof make>;
+
+const wheelPoses = () => {
+  const rotation = new THREE.Euler(0, 0, 0, "YXZ"),
+    local = new THREE.Matrix4(),
+    pose = new THREE.Matrix4();
+  return (fleet: Fleet, index: number, body: THREE.Matrix4, roll: number, steer: number) => {
+    const { spec, wheels } = fleet,
+      phase = (roll / spec.wheelRadius) % (Math.PI * 2);
+    let slot = index * wheelsPerCar;
+    for (let axle = 1; axle >= -1; axle -= 2) {
+      for (let side = 1; side >= -1; side -= 2) {
+        rotation.set(side * phase, (axle > 0 ? steer : 0) + (side < 0 ? Math.PI : 0), 0);
+        local.makeRotationFromEuler(rotation).setPosition(side * spec.wheelX, spec.wheelRadius, axle * spec.wheelZ);
+        wheels.setMatrixAt(slot++, pose.multiplyMatrices(body, local));
+      }
+    }
+  };
+};
+
+const show = (draw: THREE.InstancedMesh, count: number) => {
+  draw.count = count;
+  draw.visible = count > 0;
+  if (count) draw.instanceMatrix.needsUpdate = true;
+};
+
+export const fineCars = (scene: THREE.Scene, yard: Yard) => {
+  const { cars, list, shapeAt } = yard,
+    size = cars.maxInstanceCount,
+    fleets = new Map<number, Fleet>(),
+    hidden = new Uint8Array(size),
+    matrix = new THREE.Matrix4(),
+    colour = new THREE.Vector4(),
+    wheels = wheelPoses();
+  for (let kind = 0; kind < list.length; kind += 1) {
+    const name = names.get(list[kind].id);
+    if (name === undefined) continue;
+    const spec = specs.get(name);
+    if (!spec) throw new Error(`Unknown detailed car spec: ${name}`);
+    fleets.set(shapeAt[kind * 2], make(scene, spec, size));
+  }
+  const fleetList = Array.from(fleets.values());
+  cityUniforms.uInteriorGlow.onRenderUpdate(() => now.night.value * 1.15);
+  const restore = () => {
+    for (const slot of yard.slots) hidden[slot] = 0;
+    for (let slot = 0; slot < size; slot += 1) if (hidden[slot]) cars.setVisibleAt(slot, true);
+    hidden.fill(0);
+  };
+  const collect = () => {
+    for (let slot = 0; slot < size; slot += 1) {
+      const fleet = fineSlot(
+        cars.getVisibleAt(slot),
+        cars.getColorAt(slot, colour).x,
+        cars.getGeometryIdAt(slot),
+        fleets,
+      );
+      if (!fleet) continue;
+      const index = fleet.used++,
+        lamps = fineLamps(colour.w);
+      cars.getMatrixAt(slot, matrix);
+      fleet.body.setMatrixAt(index, matrix);
+      fleet.paint.setXYZ(index, finePaint(colour.x, 16), finePaint(colour.x, 8), finePaint(colour.x, 0));
+      fleet.state.setXYZW(index, fineBrake(colour.w), 0, 0, withCarSeed(0, slot));
+      fleet.lamps.setXYZW(index, lamps & 1, (lamps >> 1) & 1, (lamps >> 2) & 1, (lamps >> 3) & 1);
+      wheels(fleet, index, matrix, colour.y, colour.z);
+      cars.setVisibleAt(slot, false);
+      hidden[slot] = 1;
+    }
+  };
+  const place = () => {
+    for (const fleet of fleetList) fleet.used = 0;
+    if (cars.visible) collect();
+    for (const { body, wheels, paint, state, lamps, used } of fleetList) {
+      show(body, used);
+      show(wheels, used * wheelsPerCar);
+      if (used) paint.needsUpdate = state.needsUpdate = lamps.needsUpdate = true;
+    }
+  };
+  return { restore, place };
+};

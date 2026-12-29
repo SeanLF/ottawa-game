@@ -1,3 +1,4 @@
+import { fineCars } from "./fine.ts";
 import { mood, nearDanger } from "../street/mood-live.ts";
 import { flashOf } from "../contracts/vehicles.ts";
 import { cityOf } from "../cities/city";
@@ -509,6 +510,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const crossings = boxes(ways, net.trim, net.lights, await spread(seek(ways, net.trim)));
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const street = await garage(scene, loader, list, MOST, false),
+    fine = fineCars(scene, street),
     warns = signals(scene),
     noise = horns(),
     flashes = beacons(scene),
@@ -1821,6 +1823,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     world.swept?.(r, x + dx * reachOut, y + dy * reachOut, dx, dy, blade, uni.uT.value - ago);
   };
   const step = (dt: number) => {
+    fine.restore();
     clock += dt;
     beat.value = clock;
     frame += 1;
@@ -2427,6 +2430,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         beams += 1;
       }
     }
+    fine.place();
     flashes.end();
     warns.end();
     if (jam >= JAM && now - jammed > 20) {
