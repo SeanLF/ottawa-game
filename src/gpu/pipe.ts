@@ -29,7 +29,6 @@ import { traa } from "three/addons/tsl/display/TRAANode.js";
 import type { CityView, RoomView } from "../contracts/picture";
 import { owned } from "./scene-pipes";
 import { rooms } from "./shapes";
-import { gradeNow } from "../sky/grade";
 
 export const TONE = THREE.NeutralToneMapping;
 const SHADE = 0.75,
@@ -47,29 +46,19 @@ export const once = (
   camera: THREE.PerspectiveCamera,
   tone: THREE.ToneMapping,
 ) => {
-  const { ao: occlusion } = gradeNow(),
-    eye = camera.clone(),
+  const eye = camera.clone(),
     line = new THREE.RenderPipeline(renderer),
     main = pass(scene, eye, { samples: 0 }),
     depth = main.getTextureNode("depth"),
     dark = ao(depth, null as never, eye);
   main.setMRT(mrt({ output, velocity }));
-  dark.radius.value = 1.6 * Math.sqrt(occlusion);
+  dark.radius.value = 1.6;
   dark.thickness.value = 1.2;
-  dark.scale.value = 1.25 * occlusion;
+  dark.scale.value = 1.25;
   dark.useTemporalFiltering = true;
   const raw = main.getTextureNode() as unknown as THREE.Node<"vec4">,
     shaded = rtt(
-      vec4(
-        raw.rgb.mul(
-          mix(
-            1,
-            dark.getTextureNode().sample(screenUV).r.pow(occlusion),
-            clearOf(scene, main).mul(Math.min(1, SHADE * occlusion)),
-          ),
-        ),
-        1,
-      ),
+      vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))), 1),
     ),
     steady = taau(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),

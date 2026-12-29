@@ -7,6 +7,16 @@ import { allPlaces, type PlaceUse, usedText } from "./items-used";
 import { surfaceInfo } from "./items-surfaces-info";
 import { world } from "../core/world";
 
+const SurfaceLine = ({ item }: { item: { id: string; group?: string } }) => {
+  const info = surfaceInfo(item);
+  if (!info) return null;
+  const first = info.says ?? (info.used !== undefined ? `Used by ${info.used} ${info.what ?? "materials"}` : ""),
+    line = [first, info.kb !== undefined ? `${info.kb} kB` : "", info.source ?? "", info.licence ?? "", info.note ?? ""]
+      .filter(Boolean)
+      .join(" · ");
+  return line ? <p className="text-xs text-muted-foreground">{line}</p> : null;
+};
+
 export function ItemsPanel({
   rows,
   visit,
@@ -109,16 +119,8 @@ export function ItemsPanel({
         </SelectContent>
       </Select>
       {item && <p className="text-xs font-medium">{`${row?.name ?? ""} · ${item.name}`}</p>}
-      {item && <p className="text-xs text-muted-foreground">{usedText(used.get(item.kind))}</p>}
-      {item && surfaceInfo(item) && (
-        <p className="text-xs text-muted-foreground">
-          {`Used by ${surfaceInfo(item)?.used} ${surfaceInfo(item)?.what}`}
-          {surfaceInfo(item)?.kb !== undefined ? ` · ${surfaceInfo(item)?.kb} kB` : ""}
-          {surfaceInfo(item)?.source ? ` · ${surfaceInfo(item)?.source}` : ""}
-          {surfaceInfo(item)?.licence ? ` · ${surfaceInfo(item)?.licence}` : ""}
-          {surfaceInfo(item)?.note ? ` · ${surfaceInfo(item)?.note}` : ""}
-        </p>
-      )}
+      {item && !surfaceInfo(item) && <p className="text-xs text-muted-foreground">{usedText(used.get(item.kind))}</p>}
+      {item && <SurfaceLine item={item} />}
       <label className="flex items-center gap-2 text-xs">
         <input type="checkbox" checked={unused} onChange={(e) => setUnused(e.target.checked)} />
         Used by nobody

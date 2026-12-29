@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../packed/binary.ts";
+import { loadLevel, type Level } from "../buildings/landmark-model.ts";
 import { layout, shape } from "../sites/gas.ts";
 import kinds from "../sites/kinds.json" with { type: "json" };
 import sitesData from "../sites/sites.json" with { type: "json" };
@@ -15,6 +16,10 @@ interface BuildingRow {
   name: string;
   kind: "glb" | "placed" | "gas";
   file: string;
+  source: string;
+  levels: Level[];
+  turn: number;
+  box?: [number, number, number, number, number, number];
   r: number;
   height: number;
 }
@@ -76,10 +81,34 @@ const gasStation = async (): Promise<THREE.Group> => {
   return group;
 };
 
+export const levelOf = (row: Pick<BuildingRow, "levels">): Level => (row.levels.includes("close") ? "close" : "near");
+
+export const standsOn = (lowest: number): number => (lowest > 1 ? lowest : 0);
+export const sizeOf = ({
+  r,
+  height,
+  box,
+}: Pick<BuildingRow, "r" | "height" | "box">): { radius: number; height: number } =>
+  box
+    ? { radius: Math.max(box[0], box[1]) / 2, height: Math.max(1, box[2] + box[5] - standsOn(box[5])) }
+    : { radius: r, height };
+
+const centered = (object: THREE.Object3D, box?: BuildingRow["box"]): THREE.Group => {
+  const group = new THREE.Group();
+  if (box) {
+    object.position.x -= box[3];
+    object.position.z -= box[4];
+    group.userData.foot = standsOn(box[5]);
+  }
+  group.add(object);
+  return group;
+};
+
 const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
   if (row.kind === "gas") return gasStation();
-  const scene = await load(row.file);
-  return row.kind === "placed" ? scene : scene.clone(true);
+  if (row.kind === "placed") return centered((await load(row.file)).clone(true), row.box);
+  const { group } = await loadLevel(row.source, levelOf(row));
+  return centered(group, row.box);
 };
 
 export const buildingRows = rows as BuildingRow[];
@@ -94,8 +123,7 @@ export const buildingSource: Source = {
         kind: row.kind,
         group: "Buildings",
         source: "building",
-        radius: row.r,
-        height: row.height,
+        ...sizeOf(row),
       }),
     ),
   make: async (id) => {

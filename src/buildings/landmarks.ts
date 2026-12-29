@@ -1,23 +1,18 @@
 import { among, cityOf, SOLAR } from "../cities/city";
 import { modelOf } from "../packed/binary";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { laidAt } from "../city/laid";
 import * as THREE from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut, type Outline } from "../core/around";
 import { me, stands, uni } from "../core/core";
 import { phone, spare, tablet } from "../detail/settings";
 import { boxOf, holds as inRing } from "../rinks/ice";
-import { clear, glass, glow, panes } from "../design/glass";
-import { named } from "../design/panes";
-import names from "../design/parts.json";
-import { runs } from "../design/pieces";
-import { oneCopy } from "../draw/onecopy";
 import { dreamAt } from "../draw/wave.ts";
 import looks from "../parts/looks.json" with { type: "json" };
 import { clock, type Dial } from "../parts/clock";
 import { flock } from "../parts/flock";
-import { glassy, solid } from "../parts/skin";
+import { solid } from "../parts/skin";
 import { vapour } from "../parts/vapour";
 import { fire } from "../placed/fire";
 import { missing } from "../old/stock";
@@ -31,13 +26,14 @@ import { pierceMore } from "../through";
 import type { Through } from "../through/open";
 import halls from "../transit/halls.json" with { type: "json" };
 import type { State } from "../core/state";
-import { coursed, fileOf } from "../stone/coursed";
+import { fileOf } from "../stone/coursed";
+import { loadLevel, type Level as ModelLevel } from "./landmark-model";
 import { works } from "./works";
 import { quieten } from "../neon/quiet";
 import { world } from "../core/world";
 import limits from "../visit/limits.json";
 
-type Level = "close" | "near" | "mid" | "far";
+type Level = ModelLevel;
 type City = "today" | "solarpunk";
 export interface Mark {
   name: string;
@@ -76,8 +72,6 @@ interface Placed extends Mark {
   asked: Set<Level>;
   body: number;
 }
-type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-const MOST = 16_000;
 const SHAPED = /^(art|statue|bust|fountain)/;
 const LEVELS: [Level, number][] = [
     ["close", 45],
@@ -86,59 +80,6 @@ const LEVELS: [Level, number][] = [
     ["far", 12000],
   ],
   WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];
-const surface: Record<string, Partial<THREE.MeshStandardMaterialParameters>> = {
-  gold: { roughness: 0.3, metalness: 0.9 },
-  copper_green: { roughness: 0.7 },
-  copper_brown: { roughness: 0.6 },
-  iron: { roughness: 0.6, metalness: 0.4 },
-  room: { roughness: 1 },
-};
-const special: Record<string, () => THREE.MeshStandardMaterial> = {
-  glass_window: glass,
-  glass_clear: clear,
-  glow,
-  parts_solid: solid,
-  parts_glass: glassy,
-  parts_clear: clear,
-  parts_lamp: glow,
-  sandstone_coursed: coursed,
-};
-const pieces = ({ geometry: g, matrixWorld }: Part, material: THREE.Material): (() => THREE.Mesh)[] =>
-  runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(
-    ({ from, to, low, high }) =>
-      () => {
-        const own = new THREE.BufferGeometry(),
-          shared = new Map<THREE.InterleavedBuffer, THREE.InterleavedBuffer>(),
-          list = (g.index?.array ?? Uint32Array.from({ length: to }, (_, k) => k)).slice(from, to);
-        for (const [name, a] of Object.entries(g.attributes)) {
-          if (a instanceof THREE.InterleavedBufferAttribute) {
-            const { array, stride } = a.data,
-              part =
-                shared.get(a.data) ?? new THREE.InterleavedBuffer(array.subarray(low * stride, high * stride), stride);
-            shared.set(a.data, part);
-            own.setAttribute(name, new THREE.InterleavedBufferAttribute(part, a.itemSize, a.offset, a.normalized));
-          } else
-            own.setAttribute(
-              name,
-              new THREE.BufferAttribute(
-                a.array.subarray(low * a.itemSize, high * a.itemSize),
-                a.itemSize,
-                a.normalized,
-              ),
-            );
-        }
-        const mine = high - low < 65536 ? new Uint16Array(list.length) : new Uint32Array(list.length);
-        list.forEach((at, k) => {
-          mine[k] = at - low;
-        });
-        own.setIndex(new THREE.BufferAttribute(mine, 1));
-        own.computeBoundingSphere();
-        const m = new THREE.Mesh(oneCopy(own), material);
-        m.applyMatrix4(matrixWorld);
-        m.castShadow = m.receiveShadow = !material.transparent;
-        return m;
-      },
-  );
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
 const goneAt = (mark: Mark): number => {
   const { only } = mark,
@@ -162,11 +103,6 @@ const middle = (parts: THREE.Mesh[]): number => {
       .sort((a, b) => a - b);
   return all[all.length >> 1] ?? 0;
 };
-const BITE = 5,
-  rest = () =>
-    new Promise<void>((go) => {
-      setTimeout(go);
-    });
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (
@@ -178,57 +114,14 @@ export const landmarks = async (scene: THREE.Scene) => {
     )
       .flat()
       .map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })),
-    loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-    made = new Map<string, THREE.Material>();
-  const dress = (material: THREE.Material, flat: boolean) => {
-    const key = `${material.name}${flat ? " flat" : ""}`,
-      old = made.get(key);
-    if (old) return old;
-    const m = special[material.name]?.() ?? (material as THREE.MeshStandardMaterial);
-    m.vertexColors = !/^glass/.test(material.name);
-    if (material === m && !m.transparent) m.defines = { ...m.defines, SOLID: "" };
-    m.side = THREE.DoubleSide;
-    Object.assign(m, surface[material.name] ?? (material === m ? { roughness: 0.85 } : {}));
-    m.flatShading = flat;
-    made.set(key, m);
-    return m;
-  };
+    loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const load = async (mark: Placed, tag: Level) => {
-    const { scene: whole } = await modelOf(loader, `/models/${fileOf(mark.file, tag)}.glb`),
-      thing = new THREE.Group(),
-      parts: Part[] = [];
-    whole.updateMatrixWorld(true);
-    whole.traverse((o) => {
-      if (o instanceof THREE.Mesh) parts.push(o);
-    });
-    const right = named(
-      parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })),
-      (names as Record<string, string[]>)[mark.file] ?? [],
-    );
-    const ready: THREE.Mesh[] = [];
-    let since = performance.now();
-    for (const [k, o] of parts.entries()) {
-      if (tag === "far") o.geometry.deleteAttribute("normal");
-      const flat = !(o.geometry as THREE.BufferGeometry).attributes.normal;
-      if (o.material.name !== right[k]) {
-        o.material = o.material.clone();
-        o.material.name = right[k];
-      }
-      if (/^glass/.test(right[k])) panes(o);
-      for (const cut of pieces(o, dress(o.material, flat))) {
-        ready.push(cut());
-        if (performance.now() - since > BITE) {
-          await rest();
-          since = performance.now();
-        }
-      }
-    }
+    const { group: thing, meshes: ready } = await loadLevel(mark.file, tag);
     if (tag === "far") mark.body = middle(ready);
     thing.position.set(mark.x, mark.z, -mark.y);
     thing.rotation.y = mark.turn;
     thing.visible = false;
     scene.add(stands(thing));
-    thing.add(...ready);
     mark.made[tag] = thing;
   };
   let herd: ReturnType<typeof flock> | null = null;
@@ -247,7 +140,7 @@ export const landmarks = async (scene: THREE.Scene) => {
   const shape = async (mark: Placed): Promise<Shape | null> => {
     if (mark.flock) return herd?.shape(mark.flock) ?? null;
     const { scene: whole } = await modelOf(loader, `/models/${fileOf(mark.file, "far")}.glb`),
-      parts: Part[] = [];
+      parts: THREE.Mesh[] = [];
     whole.position.set(mark.x, mark.z, -mark.y);
     whole.rotation.y = mark.turn;
     whole.updateMatrixWorld(true);

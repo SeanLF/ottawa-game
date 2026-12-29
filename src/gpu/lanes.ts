@@ -17,7 +17,8 @@ import type { Node } from "three/webgpu";
 import { named } from "../draw/blocks/named.ts";
 import { Stuff } from "./light.ts";
 import { scan } from "./sets.ts";
-import { lying, type World } from "../draw/blocks/weather.ts";
+import { lying, spots, type World } from "../draw/blocks/weather.ts";
+import { chanceNode } from "../core/chance.ts";
 import { oldHere } from "./years.ts";
 
 type F = Node<"float">;
@@ -61,8 +62,20 @@ export const laneSkin = (world: World): Stuff => {
     tar = scan("asphalt"),
     at = positionWorld.xz.div(3),
     grain = texture(tar.c, at).rgb.div(vec3(...(tar.mean as [number, number, number]))),
-    ground = mix(vec3(0.078, 0.077, 0.076), vec3(0.06, 0.2, 0.09), cross).mul(grain),
-    ruled = mix(mix(ground, vec3(0.62, 0.4, 0.06), dash), vec3(0.66), max(sign, blocks, edge)),
+    base = mix(vec3(0.078, 0.077, 0.076), vec3(0.06, 0.2, 0.09), cross).mul(grain),
+    cracks = smoothstep(0.0, 0.022, spots(world.noise, 4.2, positionWorld.xz).r.sub(0.5).abs()).oneMinus(),
+    cell = positionWorld.xz.div(3.1).floor(),
+    patch = step(0.84, chanceNode(cell)).mul(
+      step(0.08, spots(world.noise, 1.7, positionWorld.xz).a)
+        .oneMinus()
+        .mul(0.5),
+    ),
+    ground = mix(base, base.mul(0.72), cracks.mul(0.55)).add(patch.mul(0.012)),
+    mark = mix(vec3(0.56, 0.38, 0.1), vec3(0.58), dash),
+    worn = smoothstep(0.12, 0.78, spots(world.noise, 0.9, positionWorld.xz).g)
+      .mul(0.34)
+      .add(0.66),
+    ruled = mix(mix(ground, mark.mul(worn), dash), vec3(0.6).mul(worn), max(sign, blocks, edge)),
     laid = mix(ruled, vec3(0.42, 0.41, 0.385), kerb),
     earth = mix(laid, vec3(0.215, 0.176, 0.13), oldHere()),
     top = lying(world, {

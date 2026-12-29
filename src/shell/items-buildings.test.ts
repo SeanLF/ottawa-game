@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildingRows, buildingSource, looseGas } from "./items-buildings.ts";
+import { isDressed, dress } from "../buildings/landmark-model.ts";
+import { buildingRows, buildingSource, levelOf, looseGas, sizeOf, standsOn } from "./items-buildings.ts";
 
 test("every building has one id, a real width and one of the five starting exhibits", async () => {
   const rows = buildingRows,
@@ -20,4 +21,26 @@ test("the loose gas parts are the five canopy pieces and nothing else", () => {
     assert.equal(looseGas(kind(part)), true, part);
   assert.equal(looseGas(kind("gas_price")), false);
   assert.equal(looseGas({ looks: [{ parts: [["bench"]] }] }), false);
+});
+
+test("every building asks for close when the mark has it, and every part is dressed", async () => {
+  for (const row of buildingRows)
+    if (row.kind !== "gas") assert.equal(levelOf(row), row.levels.includes("close") ? "close" : "near", row.id);
+  const stone = new (await import("three")).MeshStandardMaterial({ name: "plain stone" }),
+    glass = new (await import("three")).MeshStandardMaterial({ name: "glass_window" });
+  for (const material of [dress(stone, false), dress(glass, true)]) {
+    assert.equal(isDressed(material), true, material.name);
+    assert.equal(material.side, 2);
+  }
+  assert.ok(
+    buildingRows.some((row) => row.levels.includes("close")),
+    "no building asks for close",
+  );
+});
+
+test("a building stands on its street level, with the foundation under the ground", () => {
+  assert.equal(standsOn(-4), 0);
+  assert.equal(standsOn(67), 67);
+  assert.deepEqual(sizeOf({ r: 24, height: 12, box: [42, 40, 18.5, 0, 0, -4] }), { radius: 21, height: 14.5 });
+  for (const row of buildingRows) assert.ok(sizeOf(row).height > 0.3, row.name);
 });

@@ -21,6 +21,8 @@ interface Setup {
 }
 
 const HIDE = spacing.hide,
+  THIN = 0.12,
+  CLEAR = 0.06,
   MOST_DOWNLOADS = 4,
   BUDGET = 4;
 
@@ -31,8 +33,10 @@ export const facing = <T extends THREE.Object3D>(object: T, front?: number): T =
 
 export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: number, floor = field.height): T => {
   object.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(object),
-    lift = Number.isFinite(box.min.y) ? floor - box.min.y : floor;
+  const own = object.userData.foot as number | undefined,
+    { min, max } = new THREE.Box3().setFromObject(object),
+    low = own ?? min.y,
+    lift = (Number.isFinite(low) ? floor - low : floor) + (max.y - low < THIN ? CLEAR : 0);
   object.position.set(x, lift, z);
   return object;
 };

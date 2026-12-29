@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
 import { type Light, light, veil } from "./light";
-import { gradeNow, graded } from "./grade";
+import { graded } from "./grade";
 import { uGarden, uIce, uNight, uSeason, uSky, uWet } from "../core/values.ts";
 import { dressed, tinted } from "../neon/rules";
 import { uNeon, uNeonFull } from "../neon/values";
@@ -63,7 +63,7 @@ export const daylight = ({ apply, reflect }: Sky, still: boolean) => {
       air,
       own,
       style,
-      sun: graded(own ? worn(dressed(plain, own.light, own.day), own) : plain, gradeNow()),
+      sun: graded(own ? worn(dressed(plain, own.light, own.day), own) : plain),
       key: `${style} ${edition.now} ${month} ${hour} ${NAMES.map((n) => air[n]).join(" ")}`,
     };
   };
