@@ -82,11 +82,37 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
   if (extra) return extraOf(name);
   if (name === "tug_rope") return rope();
   if (name === "snow_slides") {
-    const mesh = (await load("kit/placed-snow_block-close")).clone(true);
-    mesh.scale.set(14, 1, 4);
+    const [{ hillAt }, look] = await Promise.all([
+        import("../events/slides/hill.ts"),
+        import("../events/slides/look.ts"),
+      ]),
+      hill = hillAt({ x: 0, y: 0, turn: 0 }, () => 0);
+    if (!hill) throw new Error("no snow slides");
+    const group = new THREE.Group(),
+      white = new THREE.Mesh(look.snow(hill), look.snowy()),
+      wood = new THREE.Mesh(look.timber(hill), look.wooden());
+    group.add(white, wood);
+    return group;
+  }
+  if (name.startsWith("carved_")) {
+    const carved = name.slice("carved_".length),
+      scene = await load("ice/carved-1"),
+      found = scene.getObjectByName(`${carved}-near`) ?? scene.getObjectByName(`${carved}-far`);
+    if (!(found instanceof THREE.Mesh)) throw new Error(`no carving ${carved}`);
+    scene.updateMatrixWorld(true);
+    const geometry = found.geometry.clone().applyMatrix4(found.matrixWorld),
+      mesh = new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({
+          color: 0xbfe2f2,
+          roughness: 0.15,
+          metalness: 0,
+          transparent: true,
+          opacity: 0.82,
+        }),
+      );
     return mesh;
   }
-  if (name.startsWith("carved_")) return (await load("kit/placed-snow_block-close")).clone(true);
   return (await load(`kit/placed-${name}-close`)).clone(true);
 };
 
