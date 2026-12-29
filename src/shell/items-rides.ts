@@ -1,3 +1,4 @@
+import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import * as THREE from "three";
 import rides from "../player/rides.json" with { type: "json" };
 import loads from "../loads/loads.json" with { type: "json" };
@@ -98,16 +99,11 @@ const stair = async (): Promise<THREE.Object3D> => {
   return centred(group);
 };
 const hill = async (): Promise<THREE.Object3D> => {
-  const [{ strung }, { default: trees }] = await Promise.all([
-      import("../lights/index.ts"),
-      import("../lights/trees.json"),
-    ]),
-    [, , , tall, round] = trees[0],
-    bulbs = strung([[0, 0, 0, tall, round]]),
-    seats = bulbs.geometry.getAttribute("seat") as THREE.InstancedBufferAttribute;
-  bulbs.geometry.userData.box = new THREE.Box3().setFromArray(seats.array as Float32Array);
-  const group = centred(bulbs);
-  group.userData.foot = 0;
+  const [{ strung }, { treeOf }] = await Promise.all([import("../lights/index.ts"), import("../green/grove.ts")]),
+    tall = 8,
+    wide = tall * shapes.maple.wide,
+    group = await treeOf("maple", tall, wide);
+  group.add(strung([[0, 0, 0, tall, wide]]));
   return group;
 };
 
