@@ -1,6 +1,7 @@
 import { openIce } from "../contracts/surfaces.ts";
 import type { Post } from "../core/room";
 import type * as THREE from "three";
+import { release, type Held } from "../draw/batch.ts";
 import { me } from "../core/core";
 import { uSheet } from "../far/look";
 import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course";
@@ -10,7 +11,8 @@ import { cabins, onIce, postsAt, wallsAt } from "./ice";
 import { stand } from "./huts";
 import { keep, type Stop } from "./lane";
 import { byBlock, sheet, SIZE } from "./sheet";
-import { built } from "./stone";
+import { placed } from "./stone.ts";
+import type { Heap } from "./sweep.ts";
 import { CANAL, RIVER, surface } from "./surface";
 import { heap } from "./sweep";
 
@@ -44,7 +46,7 @@ interface Part {
   x: number;
   y: number;
   reach: number;
-  make: (winter: boolean) => THREE.Object3D | null;
+  make: (winter: boolean) => THREE.Object3D | Heap | null;
   end?: () => void;
   hut?: true;
 }
@@ -59,7 +61,7 @@ export const laid = async (scene: THREE.Scene) => {
   const { course, stops } = await skateway,
     swept = sweptBy(stops),
     parts: Part[] = [],
-    up = new Map<Part, THREE.Object3D | null>();
+    up = new Map<Part, THREE.Object3D | Held | null>();
   for (const [key, tris] of byBlock(course.ice)) {
     const [i, j] = key.split(",").map(Number);
     parts.push({
@@ -95,7 +97,7 @@ export const laid = async (scene: THREE.Scene) => {
           const h = heap();
           onIce(h, some);
           if (posts.length) kept.set(name, { box: boxOf(posts), posts, when: () => openIce(uSeason.value.x) });
-          return h.index.length ? built(h) : null;
+          return h.index.length ? h : null;
         },
       });
       if (walls.length)
@@ -112,17 +114,19 @@ export const laid = async (scene: THREE.Scene) => {
             const h = heap();
             cabins(h, some, open);
             kept.set(`huts ${name}`, { box: boxOf(walls), posts: walls });
-            return built(h);
+            return h;
           },
         });
     }
   }
   let winter: boolean | null = null;
   const drop = (p: Part): void => {
-    const o = up.get(p) as THREE.Mesh | null | undefined;
-    if (o) {
-      scene.remove(o);
-      o.geometry.dispose();
+    const o = up.get(p);
+    if (o && "bed" in o) release(o as Held);
+    else if (o) {
+      const mesh = o as THREE.Mesh;
+      scene.remove(mesh);
+      mesh.geometry.dispose();
     }
     p.end?.();
     up.delete(p);
@@ -153,7 +157,10 @@ export const laid = async (scene: THREE.Scene) => {
     }
     if (!next) return;
     const made = next.make(cold);
-    if (made) scene.add(made);
-    up.set(next, made);
+    if (made && "at" in made) up.set(next, placed(scene, made as Heap));
+    else {
+      if (made) scene.add(made as THREE.Object3D);
+      up.set(next, made as THREE.Object3D | null);
+    }
   };
 };

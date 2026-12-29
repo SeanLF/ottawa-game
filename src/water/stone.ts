@@ -1,6 +1,7 @@
 import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
-import { oneCopy } from "../draw/onecopy";
+import { oneCopy } from "../draw/onecopy.ts";
+import { hold, type Held } from "../draw/batch.ts";
 import type { Heap } from "./sweep";
 
 const material = named("shore", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));
@@ -18,4 +19,11 @@ export const built = (h: Heap) => {
   const m = new THREE.Mesh(oneCopy(g), material);
   m.castShadow = m.receiveShadow = true;
   return m;
+};
+
+export const placed = (scene: THREE.Scene, h: Heap): Held => {
+  const m = built(h),
+    held = hold(scene, m);
+  m.geometry.dispose();
+  return held;
 };
