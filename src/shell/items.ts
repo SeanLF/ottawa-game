@@ -182,6 +182,12 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
             draw(close);
           }
         }, 16);
+        const collisions = (): void => {
+          show.eye(me.x, me.y);
+          show.solidFrame();
+          requestAnimationFrame(collisions);
+        };
+        requestAnimationFrame(collisions);
         await opened();
       })
       .catch((error: unknown) => console.error("Item gallery failed", error));

@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { firmSlice } from "../buildings/firm-slice.ts";
+import { tall } from "../core/solids.ts";
 import type { Light } from "../design/item-kind.ts";
 import { glowsOf } from "../furniture/glows.ts";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
+import { solidOf } from "./items-solid.ts";
 import data from "./items.json" with { type: "json" };
 
 const { field } = data;
@@ -62,8 +65,43 @@ export const still = (
   return lod;
 };
 
+const exhibitSolids = () => {
+  const solidQueue = new Set<Drawn>();
+  let solidWork: { run: ReturnType<typeof solidOf>; object: THREE.Object3D } | undefined;
+  const nearestSolid = (eyeX: number, eyeY: number): Drawn | undefined => {
+    let best: Drawn | undefined,
+      nearest = Infinity;
+    for (const drawn of solidQueue) {
+      const { x, y, radius } = drawn.place,
+        distance = Math.hypot(x - eyeX, y - eyeY) - radius;
+      if (distance >= nearest) continue;
+      best = drawn;
+      nearest = distance;
+    }
+    return best;
+  };
+  const frame = (x: number, y: number): void => {
+    const until = performance.now() + data.collision.budget;
+    while (performance.now() < until) {
+      if (!solidWork) {
+        const drawn = nearestSolid(x, y);
+        if (!drawn) return;
+        solidQueue.delete(drawn);
+        solidWork = { object: drawn.object, run: solidOf(drawn.object, undefined, drawn.place) };
+      }
+      const { object, run } = solidWork,
+        step = firmSlice(run, until);
+      if (!step.done) return;
+      solidWork = undefined;
+      if (step.value) tall.add(step.value.solid, () => object.visible, step.value.box);
+    }
+  };
+  return { add: (drawn: Drawn) => solidQueue.add(drawn), frame };
+};
+
 export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) => {
-  const nodes = new Map<string, Drawn>(),
+  const collision = exhibitSolids(),
+    nodes = new Map<string, Drawn>(),
     loading = new Set<string>(),
     broken = new Set<string>();
   let chosen = rows[0]?.places[0]?.id ?? "",
@@ -100,7 +138,9 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           const lights = place.light
             ? [place.light]
             : glowsOf(object, new THREE.Vector3(place.x, field.height, -place.y));
-          nodes.set(place.id, { object, place, row, lights });
+          const drawn = { object, place, row, lights };
+          nodes.set(place.id, drawn);
+          if (place.source !== "shrub") collision.add(drawn);
         },
         (error: unknown) => {
           loading.delete(place.id);
@@ -131,6 +171,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
     }
   };
   return {
+    solidFrame: () => collision.frame(eyeX, eyeY),
     scan: budget,
     choose: (place: Place) => {
       chosen = place.id;
