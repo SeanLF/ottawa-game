@@ -10,7 +10,6 @@ import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
-import { LampLighting, type LampVariant } from "./lamplight";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
 import { doorways, once, RoomPass, TONE } from "./pipe";
@@ -52,9 +51,7 @@ const DEEP = 2,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
-  const lamp = new URLSearchParams(location.search).get("lamps");
-  real.lighting = lamp ? new LampLighting(lamp as LampVariant, lights.most) : new ClusteredLighting(lights.most);
-  Object.assign(window, { __real: real });
+  real.lighting = new ClusteredLighting(lights.most);
   if (new URLSearchParams(location.search).has("inspect")) {
     const { Inspector } = await import("three/addons/inspector/Inspector.js");
     real.inspector = new Inspector();
