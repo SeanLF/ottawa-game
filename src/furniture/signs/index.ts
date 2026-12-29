@@ -5,8 +5,8 @@ import { sheet, painted } from "../forms.ts";
 import { PRINT } from "../print.ts";
 import atlas from "./atlas.json" with { type: "json" };
 
-export type SignOutline = "octagon" | "triangle" | "diamond" | "pentagon" | "disc" | "rectangle";
-export interface SignRow {
+type SignOutline = "octagon" | "triangle" | "diamond" | "pentagon" | "disc" | "rectangle";
+interface SignRow {
   id: string;
   file: string;
   plate: [number, number, number, number];
@@ -20,8 +20,7 @@ export interface SignRow {
   cell?: number;
   word?: [number, number] | null;
 }
-export const SIGN_SHEET = atlas;
-export const SIGNS = atlas.signs as SignRow[];
+const SIGNS = atlas.signs as SignRow[];
 const CELLS = new Map(SIGNS.map((row) => [row.id, row.cell ?? -1])),
   PLATES = new Map(SIGNS.map((row) => [row.id, row.plate])),
   BY_ID = new Map(SIGNS.map((row) => [row.id, row])),
@@ -32,7 +31,7 @@ const CELLS = new Map(SIGNS.map((row) => [row.id, row.cell ?? -1])),
   PALE = "#a7adae",
   MARK = 176 / 255,
   TOP = 2.72;
-export const signPage: { value: THREE.Texture | null } = { value: null };
+const signPage: { value: THREE.Texture | null } = { value: null };
 export const signTexture = (): THREE.Texture => {
   if (signPage.value) return signPage.value;
   if (typeof document === "undefined") throw new Error("no document for signs");
