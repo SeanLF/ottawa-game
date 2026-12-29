@@ -156,7 +156,7 @@ export const dress = (
         ),
         letters = blind(map, cells, dots, sign.xyz, lamp.y).mul(board),
         lamps = headlights(kind, lamp, at.x),
-        roomGlow = cabinWindow({ at, ahead: facing, room, window, riders, inner });
+        roomGlow = cabinWindow({ at, ahead: facing, room, window, inner });
       return {
         look: "coachwork",
         tone: ink.rgb,

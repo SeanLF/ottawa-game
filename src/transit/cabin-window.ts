@@ -5,7 +5,6 @@ import { INSIDE, LID, NOSE, SILL, HEAD } from "./lining.ts";
 import { DEEP, FLOOR, PITCH, TOP } from "./seats.ts";
 
 type F = Node<"float">;
-type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 
 export const cabinWindow = ({
@@ -13,19 +12,17 @@ export const cabinWindow = ({
   ahead,
   room,
   window,
-  riders,
   inner,
 }: {
   at: V3;
   ahead: V3;
   room: readonly [number, number];
   window: F;
-  riders: V2;
   inner: F;
 }): V3 =>
   Fn(() => {
     const out = vec3(0).toVar();
-    If(window.greaterThan(0.5).and(riders.y.greaterThanEqual(0)), () => {
+    If(window.greaterThan(0.5), () => {
       const left = vec3(ahead.z, 0, ahead.x.negate()).normalize(),
         up = ahead.cross(left).normalize(),
         world = positionWorld.sub(cameraPosition).normalize(),

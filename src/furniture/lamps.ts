@@ -111,6 +111,32 @@ export const lampOf = ({ places, tones, k, height = 0 }: Lit): Lamp => {
     reach: Math.min(rules.longest, Math.sqrt(candela / rules.cutoffLux)),
   };
 };
+export interface Burner extends Lamp {
+  far: number;
+  down: boolean;
+  toward?: Direction;
+}
+const postOf = ({ at: [x, y, z], down }: Burner): string =>
+  [x, y, z].map((v) => Math.floor(v / rules.post)).join() + (down ? "d" : "");
+export const joined = (near: readonly Lit[]): Burner[] => {
+  const out: Burner[] = [],
+    posts = new Map<string, Burner>();
+  for (const one of near) {
+    const lamp: Burner = { ...lampOf(one), far: one.far, down: one.down === true, toward: one.toward },
+      post = one.far > rules.whole && !one.toward ? postOf(lamp) : null,
+      had = post === null ? undefined : posts.get(post);
+    if (had) {
+      const share = lamp.power / (had.power + lamp.power);
+      had.at = had.at.map((v, k) => v + (lamp.at[k] - v) * share) as Direction;
+      had.power += lamp.power;
+      had.reach = Math.max(had.reach, lamp.reach);
+      continue;
+    }
+    if (post !== null) posts.set(post, lamp);
+    out.push(lamp);
+  }
+  return out;
+};
 export const fade = (far: number, edge: number): number => {
   const t = Math.max(0, Math.min(1, (edge - far) / (edge * rules.fades)));
   return t * t * (3 - 2 * t);
@@ -126,15 +152,25 @@ export const lamps = (scene: Object3D) => {
     scene.add(light);
   }
   for (const light of shaded) scene.add(light.target);
+  let seen = { night: 0, x: 0, y: 0 };
+  const glow = (night: number, x: number, y: number): void => {
+    seen = { night, x, y };
+    for (const light of lights) {
+      const power = powers.get(light),
+        share = power === undefined ? 0 : fade(Math.hypot(light.position.x - x, light.position.z + y), edge);
+      light.visible = share > 0.004 && night > 0.02;
+      light.intensity = (power ?? 0) * night * share;
+    }
+  };
   return {
     lights,
     place: (all: readonly Lit[]): void => {
-      const near = nearest(all),
+      const near = joined(nearest(all, Infinity)).slice(0, rules.most),
         used = { round: 0, shaded: 0 };
       edge = near.length < rules.most ? rules.far : near[near.length - 1].far;
       powers.clear();
       for (const one of near) {
-        const { at, colour, power, reach } = lampOf(one),
+        const { at, colour, power, reach } = one,
           light = one.down || one.toward ? shaded[used.shaded++] : round[used.round++];
         light.position.set(...at);
         if (light instanceof SpotLight) {
@@ -146,14 +182,8 @@ export const lamps = (scene: Object3D) => {
         light.distance = reach;
         powers.set(light, power);
       }
+      glow(seen.night, seen.x, seen.y);
     },
-    glow: (night: number, x: number, y: number): void => {
-      for (const light of lights) {
-        const power = powers.get(light),
-          seen = power === undefined ? 0 : fade(Math.hypot(light.position.x - x, light.position.z + y), edge);
-        light.visible = seen > 0.004 && night > 0.02;
-        light.intensity = (power ?? 0) * night * seen;
-      }
-    },
+    glow,
   };
 };

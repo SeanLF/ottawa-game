@@ -4,7 +4,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PointLight, Scene, SpotLight } from "three";
 import raw from "../../builder/kinds.json" with { type: "json" };
 import type { Kind } from "../design/item-kind.ts";
-import { fade, kindLight, type Lamp, lampOf, lamps, lampTone, lightParts, type Lit, litAt, nearest } from "./lamps.ts";
+import {
+  fade,
+  joined,
+  kindLight,
+  type Lamp,
+  lampOf,
+  lamps,
+  lampTone,
+  lightParts,
+  type Lit,
+  litAt,
+  nearest,
+} from "./lamps.ts";
 import rules from "./lamps.json" with { type: "json" };
 import { POOL } from "./parts.ts";
 import { standing } from "./pieces.ts";
@@ -154,4 +166,36 @@ test("every multi-headed lamp gives one light per head, with its lumens divided 
     assert.equal(parts.length, kind.light!.heads!.length, kind.name);
     assert.ok(Math.abs(parts.reduce((sum, part) => sum + part.lumens, 0) - light.lumens) < 1e-9, kind.name);
   }
+});
+
+test("the globes of a far post burn as one light of the same power, those of a near post each for itself", () => {
+  const globes = (far: number): Lit[] =>
+    [0, 0.3, 0.6, 0.9].map((dx) => {
+      const one = lit(far);
+      one.places[12] = 30 + dx;
+      return one;
+    });
+  const each = lampOf(lit(5)).power,
+    [far, ...rest] = joined(globes(60));
+  assert.equal(rest.length, 0);
+  assert.ok(Math.abs(far.power - 4 * each) < 1e-9 && far.reach === lampOf(lit(5)).reach);
+  assert.ok(Math.abs(far.at[0] - 30.45) < 1e-5);
+  assert.equal(joined(globes(8)).length, 4);
+});
+
+test("a lamp keeps its own power in the very frame the lights are dealt out anew", () => {
+  const set = lamps(new Scene()),
+    weak = lit(10, 2),
+    strong = lit(30, 40),
+    powerAt = (x: number): number =>
+      set.lights.filter((l) => l.visible && l.position.x === x).reduce((sum, l) => sum + l.intensity, 0);
+  set.place([weak, strong]);
+  set.glow(1, 0, 5);
+  const [before, after] = [powerAt(10), powerAt(30)];
+  set.place([
+    { ...weak, far: 30 },
+    { ...strong, far: 10 },
+  ]);
+  assert.ok(before > 0 && after > before);
+  assert.deepEqual([powerAt(10), powerAt(30)], [before, after]);
 });
