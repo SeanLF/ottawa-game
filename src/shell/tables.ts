@@ -77,6 +77,12 @@ export const shapes = {
   flow: z.looseObject({
     hours: z.looseObject({ cars: day, bikes: day, people: day }),
     seasons: z.looseObject({ cars: year, bikes: year, people: year }),
+    days: z.looseObject({
+      saturday: z.looseObject({ cars: day, bikes: day, people: day }),
+      sunday: z.looseObject({ cars: day, bikes: day, people: day }),
+    }),
+    places: z.record(z.string(), z.looseObject({ work: day, saturday: day, sunday: day })),
+    friday: z.record(z.string(), day),
   }),
   months: z
     .array(
