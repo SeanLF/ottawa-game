@@ -10,7 +10,7 @@ const root = join(import.meta.dirname, "..", ".."),
   read = (file: string): string => readFileSync(join(root, file), "utf8");
 
 test("only the flag module samples the flag atlas", () => {
-  const sampling = files.filter((file) => read(file).includes("embassy-flags.webp")).sort();
+  const sampling = files.filter((file) => read(file).includes("embassy-flags-2.webp")).sort();
   assert.deepEqual(sampling, ["src/draw/blocks/flag.ts", "src/embassies/atlas.ts"]);
 });
 

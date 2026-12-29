@@ -1,12 +1,6 @@
 {
-  "width": 1024,
-  "height": 480,
-  "cell": {
-    "across": 8,
-    "wide": 128,
-    "high": 96,
-    "edge": 2
-  },
+  "wide": 256,
+  "high": 160,
   "countries": [
     "af",
     "am",
@@ -45,6 +39,44 @@
     "on",
     "ot"
   ],
-  "source": "https://raw.githubusercontent.com/lipis/flag-icons/v7.5.0/",
-  "license": "MIT"
+  "ratios": [
+    0.667,
+    0.5,
+    0.667,
+    0.667,
+    0.5,
+    0.667,
+    0.6,
+    0.667,
+    0.5,
+    0.667,
+    0.5,
+    0.667,
+    0.667,
+    0.667,
+    0.667,
+    0.667,
+    0.5,
+    0.5,
+    1.208,
+    0.667,
+    0.5,
+    0.5,
+    0.667,
+    0.667,
+    0.667,
+    0.667,
+    0.6,
+    0.667,
+    0.526,
+    0.667,
+    0.667,
+    0.667,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+  ],
+  "source": "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/",
+  "license": "Public domain"
 }

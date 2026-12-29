@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import atlas from "./flag-atlas.json" with { type: "json" };
 import { countryCell, flagCloth, flagRows, rowOf, setFlagRow, flagField, smallFlag } from "./flag.ts";
 
 test("a country code selects its atlas cell and an unknown one fails", () => {
@@ -20,7 +21,7 @@ test("a row writes its country or colour, width, pole and blow amount", () => {
 
 test("a flag's bounds hold its cloth where the pole lifts it", () => {
   const { min, max } = flagCloth(true, rowOf("embassy")).boundingBox!;
-  assert.ok(min.y > 5 && max.y === 7.8, `${min.y} ${max.y}`);
+  assert.ok(min.y > 5 && Math.abs(max.y - 7.608) < 1e-6, `${min.y} ${max.y}`);
 });
 
 test("a guide's flag keeps the team colour and a plain one shows Canada", () => {
@@ -33,4 +34,9 @@ test("a guide's flag keeps the team colour and a plain one shows Canada", () => 
   assert.ok(dye.getX(1) > dye.getY(1));
   assert.deepEqual([dye.getW(0), dye.getW(1)], [1, 2]);
   assert.ok(flag.getY(0) < 1);
+});
+
+test("every flag has its own proportions and Canada's is twice as long as high", () => {
+  assert.equal(atlas.ratios.length, atlas.countries.length);
+  assert.equal(atlas.ratios[countryCell("ca")], 0.5);
 });

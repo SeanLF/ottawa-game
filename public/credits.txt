@@ -9,7 +9,7 @@ Heights: High Resolution Digital Elevation Model, Natural Resources Canada (Open
 Air photo and street trees: City of Ottawa open data
 Street photos: Mapillary contributors (CC BY-SA 4.0), https://www.mapillary.com
 Planes: adsb.lol (ODbL), https://adsb.lol
-Flags of the embassies: flag-icons by Panayiotis Lipiridis (MIT), https://github.com/lipis/flag-icons
+Flags of the embassies: country-flags (public domain), https://github.com/hampusborgos/country-flags
 
 Trees
 Shapes: made with ez-tree by Daniel Greenheck (MIT), https://github.com/dgreenheck/ez-tree

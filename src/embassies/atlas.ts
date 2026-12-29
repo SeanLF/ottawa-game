@@ -1,67 +1,54 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import type { Embassy } from "./rules.ts";
+
 const here = new URL("./", import.meta.url),
-  root = new URL("../../public/", here);
-const { included }: { included: Embassy[] } = JSON.parse(await readFile(new URL("embassies.json", here), "utf8"));
-const countries = [...[...new Set(included.map((e) => e.country))].sort(), "ca", "on", "ot"];
-const cell = { across: 8, wide: 128, high: 96, edge: 2 };
-const version = "7.5.0",
-  source = `https://raw.githubusercontent.com/lipis/flag-icons/v${version}/`;
-await mkdir(new URL("flags/", here), { recursive: true });
-const parts = [];
-for (let i = 0; i < countries.length; i++) {
-  const country = countries[i],
-    path = new URL(`flags/${country}.svg`, here);
-  let svg: Buffer;
+  picture = "embassy-flags-2.webp",
+  source = "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/",
+  own = ["on", "ot"],
+  page = { wide: 256, high: 160 };
+const { included }: { included: Embassy[] } = JSON.parse(await readFile(new URL("embassies.json", here), "utf8")),
+  countries = [...[...new Set(included.map((e) => e.country))].sort(), "ca", ...own];
+const drawing = async (country: string): Promise<Buffer> => {
+  const path = new URL(`flags/${country}.svg`, here);
   try {
-    svg = await readFile(path);
+    return await readFile(path);
   } catch {
-    const r = await fetch(`${source}flags/4x3/${country}.svg`);
-    if (!r.ok) throw Error(`${country}: ${r.status}`);
-    svg = Buffer.from(await r.arrayBuffer());
+    const answer = await fetch(`${source}${country}.svg`);
+    if (!answer.ok) throw new Error(`${country}: ${answer.status}`);
+    const svg = Buffer.from(await answer.arrayBuffer());
     await writeFile(path, svg);
+    return svg;
   }
-  parts.push({
-    input: await sharp(svg)
-      .resize(124, 93)
-      .extend({ top: 1, bottom: 2, left: 2, right: 2, extendWith: "copy" })
-      .png()
-      .toBuffer(),
-    left: (i % cell.across) * cell.wide,
-    top: Math.floor(i / cell.across) * cell.high,
-  });
-}
+};
+await mkdir(new URL("flags/", here), { recursive: true });
+const pages = await Promise.all(
+  countries.map(async (country) => {
+    const svg = await drawing(country),
+      { width = 1, height = 1, density = 72 } = await sharp(svg).metadata(),
+      sharper = Math.min(2400, Math.max(density, (density * page.wide * 2) / width));
+    return {
+      ratio: Number((height / width).toFixed(3)),
+      ink: await sharp(svg, { density: sharper }).resize(page.wide, page.high, { fit: "fill" }).png().toBuffer(),
+    };
+  }),
+);
 await sharp({
   create: {
-    width: 1024,
-    height: Math.ceil(countries.length / cell.across) * cell.high,
+    width: page.wide,
+    height: page.high * pages.length,
     channels: 4,
     background: { r: 0, g: 0, b: 0, alpha: 0 },
   },
 })
-  .composite(parts)
-  .webp({ lossless: true })
-  .toFile(new URL("embassy-flags.webp", root).pathname);
+  .composite(pages.map(({ ink }, k) => ({ input: ink, left: 0, top: k * page.high })))
+  .webp({ quality: 92, alphaQuality: 100 })
+  .toFile(new URL(`../../public/${picture}`, here).pathname);
 await writeFile(
   new URL("../draw/blocks/flag-atlas.json", here),
   JSON.stringify(
-    {
-      width: 1024,
-      height: Math.ceil(countries.length / cell.across) * cell.high,
-      cell,
-      countries,
-      source,
-      license: "MIT",
-    },
+    { ...page, countries, ratios: pages.map(({ ratio }) => ratio), source, license: "Public domain" },
     null,
     2,
   ),
 );
-try {
-  await readFile(new URL("flags/LICENSE", here));
-} catch {
-  const license = await fetch(`${source}LICENSE`);
-  if (!license.ok) throw Error("license");
-  await writeFile(new URL("flags/LICENSE", here), await license.text());
-}

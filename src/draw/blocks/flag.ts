@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
-import { attribute, float, normalGeometry, positionGeometry, texture, uv, vec2, vec3 } from "three/tsl";
+import { attribute, float, normalGeometry, positionGeometry, texture, uniformArray, uv, vec2, vec3 } from "three/tsl";
 import atlas from "./flag-atlas.json" with { type: "json" };
 import rules from "./flag.json" with { type: "json" };
 import { now } from "./now.ts";
 import { Surface } from "./surface.ts";
 
-type V2 = Node<"vec2">;
+type F = Node<"float">;
 type V3 = Node<"vec3">;
 export type RowName = keyof typeof rules.rows;
 export interface FlagRow {
@@ -27,6 +27,8 @@ export const countryCell = (country: string): number => {
 export const flagRows = rules.rows;
 export const rowOf = (name: RowName): FlagRow => rules.rows[name];
 const FULL = 10;
+const { wave } = rules,
+  DEEP = wave.swing + wave.fold.swing;
 export const smallFlag = (
   width: number,
   pole: number,
@@ -40,6 +42,11 @@ export const smallFlag = (
   blows: flutter * FULL,
   ...(colour ? { colour } : { country: rules.rows.festival.country }),
 });
+const shaped = (ratio: number): readonly [number, number] => {
+  const fits = Math.min(1, rules.tall / ratio);
+  return [fits, fits * ratio];
+};
+const sizes = [rules.plain, ...atlas.ratios].map(shaped);
 const values = (row: FlagRow) => {
   const cell = row.country === undefined ? -1 : countryCell(row.country),
     colour = new THREE.Color(row.colour ?? "#ffffff"),
@@ -94,7 +101,7 @@ const build = (fine: boolean, pole: boolean) => {
     for (let q = 0; q <= down; q += 1) {
       const u = k / across,
         v = q / down;
-      made.at.push(u * rules.width, v * rules.height, 0);
+      made.at.push(u, v, 0);
       made.up.push(0, 0, 1);
       made.coords.push(u, v);
       made.part.push(1);
@@ -118,10 +125,11 @@ const geometryOf = (fine: boolean, pole: boolean): THREE.BufferGeometry => {
 };
 const bounded = (g: THREE.BufferGeometry, row: FlagRow): THREE.BufferGeometry => {
   const { width, pole, blows } = values(row),
-    deep = (rules.wave.swing + rules.wave.rippleDepth) * blows * width;
+    fly = width * rules.width,
+    deep = DEEP * blows * fly;
   g.boundingBox = new THREE.Box3(
-    new THREE.Vector3(0, Math.min(pole, pole - rules.wave.drop * blows * width), -deep),
-    new THREE.Vector3(rules.width * width, pole + rules.height * width, deep),
+    new THREE.Vector3(0, pole - wave.drop * blows * fly, -deep),
+    new THREE.Vector3(fly, pole + rules.tall * fly, deep),
   );
   g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
   return g;
@@ -148,36 +156,56 @@ export const flagField = (count: number, fine: boolean, row: FlagRow = {}, pole 
   for (let k = 0; k < count; k += 1) setFlagRow(g, k, row);
   return bounded(g, row);
 };
-const inkOf = (at: V2, cell: Node<"float">): Node<"vec4"> => {
-  const index = cell.add(0.5).floor(),
-    { across, wide, high, edge } = atlas.cell,
-    coords = vec2(
-      index
-        .mod(across)
-        .mul(wide)
-        .add(edge)
-        .add(at.x.mul(wide - 2 * edge))
-        .div(atlas.width),
-      index
-        .div(across)
-        .floor()
-        .mul(high)
-        .add(edge)
-        .add(at.y.oneMinus().mul(high - 2 * edge))
-        .div(atlas.height)
-        .oneMinus(),
-    ) as unknown as V2;
-  return texture(sheet(), coords as never) as unknown as Node<"vec4">;
+let pages: THREE.DataArrayTexture | null = null;
+const sheet = (): THREE.DataArrayTexture => {
+  if (pages) return pages;
+  const { wide, high, countries: all } = atlas,
+    made = new THREE.DataArrayTexture(new Uint8Array(wide * high * 4 * all.length), wide, high, all.length);
+  Object.assign(made, {
+    colorSpace: THREE.SRGBColorSpace,
+    magFilter: THREE.LinearFilter,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    generateMipmaps: true,
+    anisotropy: 8,
+    needsUpdate: true,
+  });
+  void import("../pixels.ts")
+    .then(({ pixels }) => pixels("/embassy-flags-2.webp"))
+    .then(({ data }) => {
+      made.image.data?.set(data);
+      made.needsUpdate = true;
+    });
+  return (pages = made);
 };
-let map: THREE.Texture | null = null;
-const sheet = (): THREE.Texture => {
-  if (map) return map;
-  map = new THREE.TextureLoader().load("/embassy-flags.webp");
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.generateMipmaps = false;
-  map.minFilter = THREE.LinearFilter;
-  map.magFilter = THREE.LinearFilter;
-  return map;
+const clothAt = (u: F, v: F, blows: F, beat: F, size: Node<"vec2">): V3 => {
+  const { fold, gust } = wave,
+    turn = Math.PI * 2,
+    top = v.oneMinus(),
+    strong = now.time.mul(gust.speed).add(beat).sin().mul(gust.share).add(1).sub(gust.share).mul(blows),
+    free = u.mul(u.mul(0.45).add(0.55)),
+    long = u
+      .mul(wave.cycles * turn)
+      .add(top.mul(wave.slant))
+      .sub(now.time.mul(wave.speed))
+      .add(beat),
+    short = u
+      .mul(fold.cycles * turn)
+      .add(top.mul(fold.slant))
+      .sub(now.time.mul(fold.speed))
+      .add(beat.mul(2.3)),
+    out = long.sin().mul(wave.swing).add(short.sin().mul(fold.swing)).mul(free).mul(strong),
+    sag = u.mul(u).mul(wave.drop).mul(strong),
+    along = u.sub(u.mul(u).mul(wave.gather).mul(strong));
+  return vec3(along.mul(size.x), v.sub(1).mul(size.y).add(rules.tall).sub(sag), out) as unknown as V3;
+};
+const EPS = 0.02;
+const flying = (blows: F, beat: F, size: Node<"vec2">): { at: V3; up: V3 } => {
+  const u = uv().x as unknown as F,
+    v = uv().y as unknown as F,
+    at = clothAt(u, v, blows, beat, size),
+    along = clothAt(u.add(EPS) as unknown as F, v, blows, beat, size).sub(at),
+    over = clothAt(u, v.add(EPS) as unknown as F, blows, beat, size).sub(at);
+  return { at, up: along.cross(over).normalize() as unknown as V3 };
 };
 export const flagSurface = (name = "country flag"): Surface =>
   new Surface(
@@ -185,46 +213,32 @@ export const flagSurface = (name = "country flag"): Surface =>
     () => {
       const row = attribute<"vec4">("flag", "vec4"),
         dye = attribute<"vec4">("dye", "vec4"),
-        part = attribute<"float">("part", "float"),
-        x = positionGeometry.x,
-        y = positionGeometry.y,
-        width = row.z,
-        lift = row.w,
-        blows = row.y,
-        free = uv().x,
+        cloth = attribute<"float">("part", "float").greaterThan(0.5),
         cell = row.x,
-        ink = inkOf(uv() as unknown as V2, cell),
         plain = cell.lessThan(-0.5),
-        colour = plain.select(dye.rgb, ink.rgb),
-        wave = free
-          .mul(rules.wave.cycles * Math.PI * 2)
-          .sub(now.time.mul(rules.wave.speed))
-          .add(dye.w)
-          .add(cell.mul(0.3)),
-        ripple = uv()
-          .y.mul(rules.wave.ripple)
-          .add(now.time.mul(rules.wave.rippleSpeed))
-          .sin()
-          .mul(rules.wave.rippleDepth),
-        cloth = vec3(
-          x.mul(width),
-          y.mul(width).add(lift).sub(free.mul(free).mul(rules.wave.drop).mul(blows).mul(width)),
-          free.mul(wave.sin().mul(rules.wave.swing).add(ripple)).mul(blows).mul(width),
-        ) as unknown as V3,
-        radius = width.mul(rules.width).mul(rules.stick.thick),
+        lift = row.w,
+        fly = row.z.mul(rules.width),
+        ink = texture(sheet(), vec2(uv().x, uv().y.oneMinus())).depth(
+          cell.add(0.5).floor().max(0).toInt(),
+        ) as unknown as Node<"vec4">,
+        size = uniformArray(
+          sizes.map(([x, y]) => new THREE.Vector2(x, y)),
+          "vec2",
+        ).element(cell.add(1.5).floor().toInt()) as unknown as Node<"vec2">,
+        flown = flying(row.y, dye.w, size),
+        radius = fly.mul(rules.stick.thick),
         pole = vec3(
           positionGeometry.x.mul(radius),
-          lift.mul(y.add(1)),
+          positionGeometry.y.add(1).mul(lift.add(fly.mul(rules.tall))),
           positionGeometry.z.mul(radius),
-        ) as unknown as V3,
-        stick = vec3(...rules.stick.colour) as unknown as V3;
+        ) as unknown as V3;
       return {
         look: "cloth",
-        hole: plain.or(part.lessThan(0.5)).select(float(1), ink.a) as unknown as Node<"float">,
-        pixel: part.greaterThan(0.5).select(colour, stick) as unknown as V3,
+        hole: plain.or(cloth.not()).select(float(1), ink.a) as unknown as F,
+        pixel: cloth.select(plain.select(dye.rgb, ink.rgb), vec3(...rules.stick.colour)) as unknown as V3,
         shape: () => ({
-          at: part.greaterThan(0.5).select(cloth, pole) as unknown as V3,
-          up: normalGeometry as unknown as V3,
+          at: cloth.select(flown.at.mul(fly).add(vec3(0, lift, 0)), pole) as unknown as V3,
+          up: cloth.select(flown.up, normalGeometry) as unknown as V3,
         }),
       };
     },
