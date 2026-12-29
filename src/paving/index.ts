@@ -72,15 +72,21 @@ const lay = async (plan: Plan, block: Block): Promise<Made> => {
     );
   };
   const cos = Math.cos(TURN),
-    sin = Math.sin(TURN);
-  return new Map(
-    [
-      ...laid(plan, x0, y0, CELL, (x, y) => [
+    sin = Math.sin(TURN),
+    span = 15.94,
+    ground = (x: number, y: number): [number, number, number] => {
+      if (plan.ground === "mask") {
+        const apron = rounded((p, q) => sample(mask, 1, p, q), x, y) * span;
+        return [sample(mask, 0, x, y) * span, apron, apron];
+      }
+      return [
         sample(drive, 0, x, y) * block.kerb,
         rounded((p, q) => sample(pave, 0, p, q), x, y) * KERB,
         rounded((p, q) => sample(mask, 1, p, q), x, y),
-      ]),
-    ].map(([pattern, flat]) => {
+      ];
+    };
+  return new Map(
+    [...laid(plan, x0, y0, CELL, ground)].map(([pattern, flat]) => {
       const many = flat.length / 2,
         at = new Float32Array(many * 3),
         uv = new Float32Array(many * 2),

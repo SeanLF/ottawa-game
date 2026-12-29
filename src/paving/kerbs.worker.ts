@@ -172,6 +172,7 @@ const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] =
         : [road(x, y), walk(x, y), 0];
     },
     plan: Plan = {
+      ground: "roads",
       districts: {
         all: [
           [x0 - span, y0 - span],
