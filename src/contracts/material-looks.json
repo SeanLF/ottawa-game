@@ -18,6 +18,7 @@
   "nordic boards": { "kind": "house", "coat": "boards", "wide": 1.57 },
   "nordic slate": { "kind": "house", "coat": "slate", "wide": 3 },
   "nordic seam": { "kind": "house", "coat": "seam", "wide": 1 },
+  "nordic copper": { "kind": "house", "coat": "copper", "wide": 1 },
   "nordic paint": { "kind": "house", "coat": "paint" },
   "nordic glass": { "kind": "house", "coat": "glass" },
   "nordic lit": { "kind": "house", "coat": "lit" },

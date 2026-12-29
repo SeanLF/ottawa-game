@@ -30,7 +30,7 @@ const LAID: Partial<Record<string, readonly [skin: Skin, across: number, up: num
   larch: ["boards", 1.15, 1.15],
   slate: ["slate", 1.5, 1.6],
   metal_seam: ["seam", 1, 1],
-  copper_green: ["seam", 1, 1],
+  copper_green: ["copper", 1, 1],
   metal_corrugated: ["seam", 0.4, 0.4],
 };
 const WALLS = new Set(["brick", "ashlar", "rubble", "render", "boards"]),
