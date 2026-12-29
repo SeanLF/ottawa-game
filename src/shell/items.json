@@ -158,6 +158,12 @@
       "shapes": []
     },
     {
+      "name": "O-Train stations",
+      "source": "station",
+      "kinds": [],
+      "shapes": []
+    },
+    {
       "name": "Buildings",
       "source": "building",
       "kinds": [],

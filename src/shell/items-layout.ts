@@ -22,7 +22,8 @@ export interface Exhibit {
     | "surface"
     | "building"
     | "art"
-    | "event";
+    | "event"
+    | "station";
   radius: number;
   height: number;
   wide?: number;

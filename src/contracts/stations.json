@@ -1,0 +1,384 @@
+{
+  "source": "OpenStreetMap station nodes, platform and building outlines (Overpass, 2026-12-28), and the entrance frames in src/parts/stations.ts.",
+  "why": "One row per station or entrance. width and depth are the site or building frontage in metres. bays repeat the same glass bay across width. kind picks pavilion, trackside or facade. seed chooses the stair or escalator side and variant.",
+  "kinds": {
+    "pavilion": {
+      "label": "Glass pavilion",
+      "width": 20,
+      "depth": 12,
+      "bays": 4,
+      "sign": "Station",
+      "seed": 1
+    },
+    "trackside": {
+      "label": "Open trackside",
+      "width": 90,
+      "depth": 14,
+      "bays": 15,
+      "sign": "Station",
+      "seed": 2
+    },
+    "facade": {
+      "label": "Facade entrance",
+      "width": 24,
+      "depth": 6,
+      "bays": 4,
+      "sign": "Station",
+      "seed": 3
+    }
+  },
+  "list": [
+    {
+      "id": "rideau-william",
+      "name": "Rideau \u00b7 William Street",
+      "line": "1",
+      "kind": "facade",
+      "width": 26.9,
+      "depth": 8.4,
+      "bays": 4,
+      "sign": "Rideau",
+      "seed": 6761628251
+    },
+    {
+      "id": "rideau-rideau",
+      "name": "Rideau \u00b7 Rideau Centre",
+      "line": "1",
+      "kind": "facade",
+      "width": 43.6,
+      "depth": 5.6,
+      "bays": 7,
+      "sign": "Rideau",
+      "seed": 14349593025
+    },
+    {
+      "id": "rideau-sussex",
+      "name": "Rideau \u00b7 Sussex Drive",
+      "line": "1",
+      "kind": "facade",
+      "width": 12.7,
+      "depth": 4.4,
+      "bays": 2,
+      "sign": "Rideau",
+      "seed": 6887191362
+    },
+    {
+      "id": "parliament-parliament",
+      "name": "Parliament \u00b7 Parliament",
+      "line": "1",
+      "kind": "facade",
+      "width": 11.9,
+      "depth": 6.6,
+      "bays": 2,
+      "sign": "Parliament",
+      "seed": 6754800392
+    },
+    {
+      "id": "parliament-heritage",
+      "name": "Parliament \u00b7 Heritage",
+      "line": "1",
+      "kind": "facade",
+      "width": 1.68,
+      "depth": 3.1,
+      "bays": 1,
+      "sign": "Parliament",
+      "seed": 6761549846
+    },
+    {
+      "id": "parliament-queen",
+      "name": "Parliament \u00b7 Queen",
+      "line": "1",
+      "kind": "facade",
+      "width": 5.7,
+      "depth": 5.6,
+      "bays": 1,
+      "sign": "Parliament",
+      "seed": 6816442980
+    },
+    {
+      "id": "lyon-moon",
+      "name": "Lyon \u00b7 Moon",
+      "line": "1",
+      "kind": "facade",
+      "width": 7.7,
+      "depth": 6.6,
+      "bays": 1,
+      "sign": "Lyon",
+      "seed": 6754800393
+    },
+    {
+      "id": "lyon-lyon",
+      "name": "Lyon \u00b7 Lyon",
+      "line": "1",
+      "kind": "facade",
+      "width": 15.2,
+      "depth": 4.6,
+      "bays": 3,
+      "sign": "Lyon",
+      "seed": 6816315803
+    },
+    {
+      "id": "lyon-ville",
+      "name": "Lyon \u00b7 Place de Ville",
+      "line": "1",
+      "kind": "facade",
+      "width": 21.8,
+      "depth": 5.6,
+      "bays": 4,
+      "sign": "Lyon",
+      "seed": 6816362732
+    },
+    {
+      "id": "lyon-podium",
+      "name": "Lyon \u00b7 Podium",
+      "line": "1",
+      "kind": "facade",
+      "width": 5.9,
+      "depth": 5.6,
+      "bays": 1,
+      "sign": "Lyon",
+      "seed": 6816362736
+    },
+    {
+      "id": "tunneys-pasture",
+      "name": "Tunney's Pasture",
+      "line": "1",
+      "kind": "trackside",
+      "width": 90,
+      "depth": 18,
+      "bays": 15,
+      "sign": "Tunney's Pasture",
+      "seed": 6793866762
+    },
+    {
+      "id": "bayview",
+      "name": "Bayview",
+      "line": "1, 2",
+      "kind": "trackside",
+      "width": 91,
+      "depth": 18,
+      "bays": 15,
+      "sign": "Bayview",
+      "seed": 6754818685
+    },
+    {
+      "id": "pimisi",
+      "name": "Pimisi",
+      "line": "1",
+      "kind": "trackside",
+      "width": 122,
+      "depth": 10,
+      "bays": 20,
+      "sign": "Pimisi",
+      "seed": 6754843426
+    },
+    {
+      "id": "uottawa",
+      "name": "uOttawa",
+      "line": "1",
+      "kind": "trackside",
+      "width": 90,
+      "depth": 17,
+      "bays": 15,
+      "sign": "uOttawa",
+      "seed": 6793852656
+    },
+    {
+      "id": "lees",
+      "name": "Lees",
+      "line": "1",
+      "kind": "trackside",
+      "width": 90,
+      "depth": 19,
+      "bays": 15,
+      "sign": "Lees",
+      "seed": 6793866767
+    },
+    {
+      "id": "hurdman",
+      "name": "Hurdman",
+      "line": "1",
+      "kind": "trackside",
+      "width": 104,
+      "depth": 15,
+      "bays": 17,
+      "sign": "Hurdman",
+      "seed": 6793866766
+    },
+    {
+      "id": "tremblay",
+      "name": "Tremblay",
+      "line": "1",
+      "kind": "trackside",
+      "width": 156,
+      "depth": 16,
+      "bays": 26,
+      "sign": "Tremblay",
+      "seed": 6793866765
+    },
+    {
+      "id": "st-laurent",
+      "name": "St-Laurent",
+      "line": "1",
+      "kind": "trackside",
+      "width": 90,
+      "depth": 13,
+      "bays": 15,
+      "sign": "St-Laurent",
+      "seed": 6793866764
+    },
+    {
+      "id": "cyrville",
+      "name": "Cyrville",
+      "line": "1",
+      "kind": "trackside",
+      "width": 91,
+      "depth": 10,
+      "bays": 15,
+      "sign": "Cyrville",
+      "seed": 6793851911
+    },
+    {
+      "id": "blair",
+      "name": "Blair",
+      "line": "1",
+      "kind": "trackside",
+      "width": 90,
+      "depth": 10,
+      "bays": 15,
+      "sign": "Blair",
+      "seed": 6793866763
+    },
+    {
+      "id": "corso-italia",
+      "name": "Corso Italia",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 28,
+      "depth": 18,
+      "bays": 5,
+      "sign": "Corso Italia",
+      "seed": 7005284244
+    },
+    {
+      "id": "dows-lake",
+      "name": "Dow's Lake",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 23,
+      "depth": 7,
+      "bays": 4,
+      "sign": "Dow's Lake",
+      "seed": 11778889032
+    },
+    {
+      "id": "carleton",
+      "name": "Carleton",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 23,
+      "depth": 8,
+      "bays": 4,
+      "sign": "Carleton",
+      "seed": 6573523651
+    },
+    {
+      "id": "mooneys-bay",
+      "name": "Mooney's Bay",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 12,
+      "depth": 5,
+      "bays": 2,
+      "sign": "Mooney's Bay",
+      "seed": 11778889031
+    },
+    {
+      "id": "walkley",
+      "name": "Walkley",
+      "line": "2",
+      "kind": "trackside",
+      "width": 133,
+      "depth": 11,
+      "bays": 22,
+      "sign": "Walkley",
+      "seed": 10226703610
+    },
+    {
+      "id": "greenboro",
+      "name": "Greenboro",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 26,
+      "depth": 8,
+      "bays": 4,
+      "sign": "Greenboro",
+      "seed": 957309446
+    },
+    {
+      "id": "south-keys",
+      "name": "South Keys",
+      "line": "2, 4",
+      "kind": "trackside",
+      "width": 94,
+      "depth": 7,
+      "bays": 16,
+      "sign": "South Keys",
+      "seed": 7005284242
+    },
+    {
+      "id": "leitrim",
+      "name": "Leitrim",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 25,
+      "depth": 17,
+      "bays": 4,
+      "sign": "Leitrim",
+      "seed": 7005284397
+    },
+    {
+      "id": "bowesville",
+      "name": "Bowesville",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 29,
+      "depth": 25,
+      "bays": 5,
+      "sign": "Bowesville",
+      "seed": 7005278993
+    },
+    {
+      "id": "limebank",
+      "name": "Limebank",
+      "line": "2",
+      "kind": "pavilion",
+      "width": 38,
+      "depth": 12,
+      "bays": 6,
+      "sign": "Limebank",
+      "seed": 7005278992
+    },
+    {
+      "id": "uplands",
+      "name": "Uplands",
+      "line": "4",
+      "kind": "pavilion",
+      "width": 36,
+      "depth": 16,
+      "bays": 6,
+      "sign": "Uplands",
+      "seed": 7005284232
+    },
+    {
+      "id": "airport",
+      "name": "Airport",
+      "line": "4",
+      "kind": "pavilion",
+      "width": 44,
+      "depth": 28,
+      "bays": 7,
+      "sign": "Airport",
+      "seed": 11785246408
+    }
+  ]
+}

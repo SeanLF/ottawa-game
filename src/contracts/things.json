@@ -128,5 +128,85 @@
         ]
       }
     }
+  },
+  {
+    "id": "station:glass",
+    "shape": "station_glass",
+    "surface": "plastic"
+  },
+  {
+    "id": "station:ceiling",
+    "shape": "station_ceiling",
+    "surface": "wood"
+  },
+  {
+    "id": "station:marker",
+    "shape": "station_marker",
+    "surface": "neon"
+  },
+  {
+    "id": "station:band",
+    "shape": "station_band",
+    "surface": "paint"
+  },
+  {
+    "id": "station:gate",
+    "shape": "station_gate",
+    "surface": "metal"
+  },
+  {
+    "id": "station:stairs",
+    "shape": "station_stairs",
+    "surface": "metal"
+  },
+  {
+    "id": "station:escalator",
+    "shape": "station_escalator",
+    "surface": "metal"
+  },
+  {
+    "id": "station:lift",
+    "shape": "station_lift",
+    "surface": "metal"
+  },
+  {
+    "id": "station:bench",
+    "shape": "station_bench",
+    "surface": "wood"
+  },
+  {
+    "id": "station:map",
+    "shape": "station_map",
+    "surface": "paint"
+  },
+  {
+    "id": "station:racks",
+    "shape": "station_racks",
+    "surface": "metal"
+  },
+  {
+    "id": "station:kit",
+    "far": "none",
+    "tags": [
+      "station-kit"
+    ],
+    "parts": {
+      "marker": {
+        "use": "station:marker",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      },
+      "band": {
+        "use": "station:band",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
   }
 ]

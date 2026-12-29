@@ -8,6 +8,7 @@ import { personSource } from "./items-people.ts";
 import { surfaceSource } from "./items-surfaces.ts";
 import { treeSource } from "./items-trees.ts";
 import { vehicleSource } from "./items-vehicles.ts";
+import { stationSource } from "./items-stations.ts";
 import type { Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
 
@@ -45,5 +46,6 @@ export const sources: readonly Source[] = [
   buildingSource,
   artSource,
   eventSource,
+  stationSource,
 ];
 export const sourceNames: readonly string[] = ["furniture", ...sources.map(({ name }) => name)];
