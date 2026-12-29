@@ -8,8 +8,12 @@ export interface Lit {
   tones: Float32Array;
   k: number;
   far: number;
+  height?: number;
   down?: boolean;
+  toward?: Direction;
 }
+type Direction = [number, number, number];
+export type GlowLight = Light & { toward?: Direction };
 export interface Lamp {
   at: [number, number, number];
   colour: [number, number, number];
@@ -35,25 +39,52 @@ export const kindLight = ({ light, glow }: Pick<Kind, "light" | "glow">): Light 
     aim,
   };
 };
-export const lampTone = (light: Light): [number, number, number, number] => {
+export const lampTone = (light: GlowLight): [number, number, number, number] => {
   const { r, g, b } = "kelvin" in light ? setKelvin(new Color(), light.kelvin) : new Color(light.colour);
-  return [r, g, b, light.lumens / spread(light.aim === "down")];
+  return [r, g, b, light.lumens / spread(light.aim === "down" || light.toward !== undefined)];
 };
-export const litAt = (light: Light, [x, y, z]: readonly [number, number, number], far: number): Lit => {
-  const places = new Float32Array(16);
-  places.set([x, y + light.at[2], z, 1], 12);
-  return { places, tones: Float32Array.from(lampTone(light)), k: 0, far, down: light.aim === "down" };
+export const lightParts = (light: GlowLight): GlowLight[] => {
+  const {
+    long,
+    at: [out, side, up],
+    lumens,
+  } = light;
+  return long
+    ? [-1, 0, 1].map((branch) => ({
+        ...light,
+        long: undefined,
+        lumens: lumens / 3,
+        at: [out, side + (branch * long) / 3, up],
+      }))
+    : [light];
+};
+export const litAt = (light: GlowLight, [x, y, z]: readonly [number, number, number], far: number, turn = 0): Lit[] => {
+  const c = Math.cos(turn),
+    s = Math.sin(turn);
+  return lightParts(light).map((part) => {
+    const [out, side, up] = part.at,
+      places = new Float32Array(16);
+    places.set([x + c * out - s * side, y + up, z - s * out - c * side, 1], 12);
+    return {
+      places,
+      tones: Float32Array.from(lampTone(part)),
+      k: 0,
+      far,
+      down: part.aim === "down",
+      toward: part.toward,
+    };
+  });
 };
 export const nearest = (all: readonly Lit[], most = rules.most, far = rules.far): Lit[] =>
   all
     .filter((l) => l.far < far && l.tones[l.k * 4 + 3] > 0)
     .sort((a, b) => a.far - b.far)
     .slice(0, most);
-export const lampOf = ({ places, tones, k }: Lit): Lamp => {
+export const lampOf = ({ places, tones, k, height = 0 }: Lit): Lamp => {
   const [x, y, z] = places.subarray(k * 16 + 12, k * 16 + 15),
     [red, green, blue, candela] = tones.subarray(k * 4, k * 4 + 4);
   return {
-    at: [x, y, z],
+    at: [x, y + height, z],
     colour: [red, green, blue],
     power: candela * rules.exposure,
     reach: Math.sqrt(candela / rules.cutoffLux),
@@ -83,10 +114,11 @@ export const lamps = (scene: Object3D) => {
       powers.clear();
       for (const one of near) {
         const { at, colour, power, reach } = lampOf(one),
-          light = one.down ? shaded[used.shaded++] : round[used.round++];
+          light = one.down || one.toward ? shaded[used.shaded++] : round[used.round++];
         light.position.set(...at);
         if (light instanceof SpotLight) {
-          light.target.position.set(at[0], at[1] - 1, at[2]);
+          const [dx, dy, dz] = one.toward ?? [0, -1, 0];
+          light.target.position.set(at[0] + dx, at[1] + dy, at[2] + dz);
           light.target.updateMatrixWorld();
         }
         light.color.setRGB(...colour);

@@ -1,19 +1,17 @@
 import type * as THREE from "three";
-import type { Light } from "../design/item-kind.ts";
 import { me, uni } from "../core/core.ts";
-import { lamps, type Lit, litAt } from "../furniture/lamps.ts";
+import { type GlowLight, lamps, type Lit, litAt } from "../furniture/lamps.ts";
 import { type Lamped, headlights } from "../traffic/headlights.ts";
 import raw from "./items.json" with { type: "json" };
 import type { Place } from "./items-layout.ts";
 
 const { field } = raw;
-export type Shown = Pick<Place, "x" | "y"> & { lights: readonly Light[] };
+export type Shown = Pick<Place, "x" | "y"> & { lights: readonly GlowLight[]; turn?: number };
 export const shining = (places: readonly Shown[], x: number, y: number): Lit[] =>
   places.flatMap((place) =>
-    place.lights.map((light) => {
-      const [out, side] = light.at;
-      return litAt(light, [place.x + out, field.height, -place.y - side], Math.hypot(place.x - x, place.y - y));
-    }),
+    place.lights.flatMap((light) =>
+      litAt(light, [place.x, field.height, -place.y], Math.hypot(place.x - x, place.y - y), place.turn),
+    ),
   );
 export const beaming = (places: readonly Place[]): Lamped[] =>
   places.flatMap(({ x, y, beam }) =>

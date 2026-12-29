@@ -176,7 +176,17 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
       );
     return mesh;
   }
-  return (await load(`kit/placed-${name}-close`)).clone(true);
+  const object = (await load(`kit/placed-${name}-close`)).clone(true);
+  if (name.startsWith("lights_")) {
+    const [{ stringBulbs }, { skin }] = await Promise.all([import("../placed/events.ts"), import("../placed/skin.ts")]);
+    const material = skin("both");
+    object.traverse((one) => {
+      if (one instanceof THREE.Mesh) one.material = material;
+    });
+    object.userData.foot = 0;
+    object.userData.emitters = stringBulbs(Number(name.split("_").at(-1)), "close").map((at) => ({ at }));
+  }
+  return object;
 };
 
 export const eventSource: Source = {

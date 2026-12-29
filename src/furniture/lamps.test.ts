@@ -44,7 +44,7 @@ test("the light of every lamp kind reaches the ground, with old data too", () =>
   for (const kind of [...lit, { name: "old row", glow: [2.2, 11, 1, "#ffe1b8"] } as unknown as Kind]) {
     const light = kindLight(kind);
     assert.ok(light);
-    const { at, power, reach } = lampOf(litAt(light, [0, 0, 0], 5));
+    const { at, power, reach } = lampOf(litAt(light, [0, 0, 0], 5)[0]);
     assert.ok(at[1] > 0 && power > 0, kind.name);
     assert.ok(reach > at[1], `${kind.name} hangs ${at[1]} m high and reaches ${reach} m`);
   }
@@ -60,9 +60,9 @@ test("a shaded lamp shines down only, so nothing goes into the sky", () => {
     "shelter",
   ]);
   const { lights, place, glow } = lamps(new Scene()),
-    light = kindLight(all[0]);
+    light = kindLight(all.find(({ name }) => name === "lamp_cobra")!);
   assert.ok(light);
-  place([litAt(light, [0, 0, 0], 5)]);
+  place(litAt(light, [0, 0, 0], 5));
   glow(1, 0, 0);
   const [burning, ...rest] = lights.filter((one) => one.visible);
   assert.equal(rest.length, 0);

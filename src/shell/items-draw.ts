@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Light } from "../design/item-kind.ts";
+import type { GlowLight } from "../furniture/lamps.ts";
 import { glowsOf } from "../furniture/glows.ts";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
@@ -11,7 +11,8 @@ interface Drawn {
   object: THREE.Object3D;
   place: Place;
   row: ItemRow;
-  lights: readonly Light[];
+  lights: readonly GlowLight[];
+  turn?: number;
 }
 
 interface Setup {
@@ -98,8 +99,8 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           if (sign) sign.visible = true;
           const lights = place.light
             ? [place.light]
-            : glowsOf(object, new THREE.Vector3(place.x, field.height, -place.y));
-          nodes.set(place.id, { object, place, row, lights });
+            : glowsOf(object, place.kind, new THREE.Vector3(place.x, field.height, -place.y));
+          nodes.set(place.id, { object, place, row, lights, turn: place.light && source.front });
         },
         (error: unknown) => {
           loading.delete(place.id);
@@ -140,6 +141,9 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       eyeY = y;
     },
     loaded: () => nodes.size,
-    lit: () => [...nodes.values()].flatMap(({ place: { x, y }, lights }) => (lights.length ? [{ x, y, lights }] : [])),
+    lit: () =>
+      [...nodes.values()].flatMap(({ place: { x, y }, lights, turn }) =>
+        lights.length ? [{ x, y, lights, turn }] : [],
+      ),
   };
 };

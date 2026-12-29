@@ -24,16 +24,16 @@ const bulb = (x: number, y: number, rgb = [1, 0.8, 0.5]): THREE.BufferGeometry =
     return group;
   };
 test("the light hangs where the bulb is", () => {
-  const [light, ...rest] = glowsOf(hung(bulb(0.7, 2.2)));
+  const [light, ...rest] = glowsOf(hung(bulb(0.7, 2.2)), "fixture");
   assert.equal(rest.length, 0);
-  assert.ok(Math.abs(light.at[0] - 0.7) < 0.02 && Math.abs(light.at[2] - 2.2) < 0.02);
+  assert.ok(Math.abs(Math.hypot(light.at[0] - 0.7, light.at[1], light.at[2] - 2.2) - 0.05) < 1e-5);
 });
 test("a garland gives light along its whole length", () => {
-  const lights = glowsOf(hung(...Array.from({ length: 11 }, (_, k) => bulb(k, 3))));
+  const lights = glowsOf(hung(...Array.from({ length: 11 }, (_, k) => bulb(k, 3))), "fixture");
   assert.equal(lights.length, 4);
   assert.ok(lights[0].at[0] < 2 && lights[3].at[0] > 8);
 });
 test("a dim screen is no lamp, and a chair has no light", () => {
-  assert.deepEqual(glowsOf(hung(bulb(0, 1, [0.2, 0.6, 0.6]))), []);
-  assert.deepEqual(glowsOf(new THREE.Mesh(new THREE.BoxGeometry())), []);
+  assert.deepEqual(glowsOf(hung(bulb(0, 1, [0.2, 0.6, 0.6])), "fixture"), []);
+  assert.deepEqual(glowsOf(new THREE.Mesh(new THREE.BoxGeometry()), "chair"), []);
 });

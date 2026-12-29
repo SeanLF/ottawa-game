@@ -6,7 +6,7 @@ import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
 import type { Kind } from "../design/item-kind.ts";
 import { kindTop } from "../design/item-rules.ts";
 import type { Level, Row } from "./stock.ts";
-import { kindLight, lampTone } from "./lamps.ts";
+import { kindLight, lampTone, lightParts } from "./lamps.ts";
 import { signShape } from "./signs/index.ts";
 
 const LOTS = 9973,
@@ -95,20 +95,22 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
       });
     }
     const lit = kindLight(kind);
-    if (lit) {
-      const [out, side, up] = lit.at;
+    for (const part of lit ? lightParts(lit) : []) {
+      const [out, side, up] = part.at;
       parts.push({
         ...base,
         shape: POOL,
         ...spot(out, side),
-        up: up * size,
+        up: 0.09,
         turn: 0,
         long: 1,
         size,
-        tone: lampTone(lit),
+        tone: lampTone(part),
         reach: 420,
         near: 0,
-        ...(lit.aim && { lightDown: true }),
+        lightHeight: up * size - 0.09,
+        ...(side !== lit?.at[1] && { lightEdge: true }),
+        ...(part.aim && { lightDown: true }),
       });
     }
     for (const [out, side, r] of kind.solid)
