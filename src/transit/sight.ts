@@ -5,6 +5,7 @@ export const coaches = (all: readonly Box[]): (Box & { model: string; tall: numb
   all.filter((b): b is Box & { model: string; tall: number } => b.model !== undefined && b.tall !== undefined);
 export interface Box {
   id?: string;
+  own?: number;
   model?: string;
   tall?: number;
   flush?: boolean;

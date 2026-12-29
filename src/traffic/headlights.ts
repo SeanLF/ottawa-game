@@ -78,6 +78,8 @@ export const lampOfModel = (model: string): string | null => {
   const own = rules.models[model];
   return own === undefined ? (model.startsWith("bike") ? "bike" : "cars") : own;
 };
+export const lampTaken = (model: string | undefined, lamp: string | null): string | null =>
+  model !== undefined && Object.hasOwn(rules.models, model) ? rules.models[model] : lamp;
 const lampRow = (name?: string): Lamp => table[name ?? "cars"] ?? rules.lamps.cars;
 export const lampPower = (car: Lamped, night: number): number =>
   rules.power * lampRow(car.lamp).share * (car.shine ?? 1) * night;
@@ -248,7 +250,7 @@ export const endsOf = (section = ""): { head: boolean; tail: boolean } => ({
 });
 const updateCar = (budget: Budget, car: Lamped, night: number): boolean => {
   const row = lampRow(car.lamp),
-    lens = car.model ? lensOf(car.model) : undefined;
+    lens = car.model && !car.section ? lensOf(car.model) : undefined;
   if (row.aim === "down") return placeDown(budget, car, row, night);
   const ends = endsOf(car.section);
   if (ends.head) placeHeads(budget, car, row, night, lens?.head);

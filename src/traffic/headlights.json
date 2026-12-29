@@ -50,6 +50,7 @@
   ],
   "models": {
     "motorcycle": "motorcycle",
+    "horsecar": "carriage",
     "bike-city": "bike",
     "bike-carrier": "bike",
     "bike-hybrid": "bike",

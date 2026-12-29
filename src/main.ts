@@ -93,7 +93,7 @@ import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
 import { flightLamp } from "./traffic/flight-lamp.ts";
-import { headlights, lampFault, lampOf, lampOfModel, type Lamped } from "./traffic/headlights.ts";
+import { headlights, lampFault, lampOf, lampOfModel, lampTaken, type Lamped } from "./traffic/headlights.ts";
 import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
@@ -2385,7 +2385,7 @@ beat.start((now) => {
             : ride === "articulated"
               ? rows.articulated.long - transitKinds.bendy.front
               : 0,
-        ownLamp = (taken.now && lampOfModel(taken.now.model)) ?? lamp,
+        ownLamp = lampTaken(taken.now?.model, lamp || null),
         his =
           flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
           (ownLamp && ride
@@ -2424,9 +2424,8 @@ beat.start((now) => {
           }),
         ...(buses.now?.rides ?? []).map((r) => ({
           ...r,
-          model: undefined,
-          lamp: "cars",
-          section: r.id,
+          lamp: lampOfModel(r.id ?? "citybus") ?? "cars",
+          section: r.id ?? "citybus",
           fault: 0,
           brake: (r.v ?? 0) < 0.2,
           above: 0,

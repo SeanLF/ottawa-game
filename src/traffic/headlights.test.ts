@@ -5,6 +5,7 @@ import { Color, Scene } from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import {
   endsOf,
+  lampTaken,
   lampColour,
   lampDown,
   lampKelvin,
@@ -18,6 +19,8 @@ import {
   shineOf,
 } from "./headlights.ts";
 import vehicles from "../contracts/vehicles.json" with { type: "json" };
+import clustered from "../gpu/lights.json" with { type: "json" };
+import lamps from "../furniture/lamps.json" with { type: "json" };
 import rules from "./headlights.json" with { type: "json" };
 
 const car = (x: number): Lamped => ({ x, y: 0, z: 1, dx: 1, dy: 0, front: 2 });
@@ -215,4 +218,15 @@ test("a section without a model has its lamps at its own two ends", () => {
   const lit = (all: readonly THREE.Light[]) => all.filter((l) => l.visible).map((l) => l.position.x.toFixed(1));
   assert.deepEqual(lit(rig.spots), ["2.7", "2.7"]);
   assert.deepEqual(lit(rig.tails), ["-16.6", "-16.6"]);
+});
+
+test("a vehicle taken off the street keeps its ride's lamp unless its model names another", () => {
+  assert.equal(lampTaken("horse", null), null);
+  assert.equal(lampTaken("canoe", null), null);
+  assert.equal(lampTaken("cart-snow", "carriage"), "carriage");
+  assert.equal(lampTaken("plough", "cars"), "ploughs");
+  assert.equal(lampTaken(undefined, "scooter"), "scooter");
+});
+test("vehicles and street lamps together stay within the lights the renderer clusters", () => {
+  assert.ok(rules.lights + lamps.most <= clustered.most);
 });
