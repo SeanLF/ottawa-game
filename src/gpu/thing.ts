@@ -1,5 +1,5 @@
 import type { Node } from "three/webgpu";
-import { abs, attribute, float, mix, varying, vec3 } from "three/tsl";
+import { abs, attribute, float, varying, vec3 } from "three/tsl";
 import { MARKS } from "../furniture/finish.ts";
 import { spots, type World } from "../draw/blocks/weather.ts";
 import { Stuff } from "./light";
@@ -27,7 +27,7 @@ export const thingSkin = (world: World): Stuff => {
     grit = spots(world.noise, 0.17, across()).a.sub(0.5),
     dressed = painting.select(plain.mul(tint), plain) as unknown as V3,
     aged = bronze.select(
-      mix(dressed, vec3(0.1, 0.17, 0.13), fine.mul(1.6).add(0.1).clamp(0, 0.45)),
+      dressed.mul(vec3(1.22, 1.04, 0.86)).mul(fine.mul(0.22).add(1)),
       stone.select(
         dressed.mul(grit.mul(0.7).add(fine.mul(0.35)).add(1)),
         is(CODES.leaf).select(dressed.mul(grit.mul(0.8).add(1)), dressed),
@@ -53,7 +53,7 @@ export const thingSkin = (world: World): Stuff => {
             float(0.8),
             fine
               .mul(0.3)
-              .add(steel.select(float(0.38), bronze.select(float(0.48), iron.select(float(0.55), float(0.46))))),
+              .add(steel.select(float(0.38), bronze.select(float(0.42), iron.select(float(0.55), float(0.46))))),
           ),
         ),
       ),
