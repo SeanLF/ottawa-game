@@ -17,7 +17,7 @@ test("a table of files is asked with the folder it was made with, because a move
 });
 test("every face, hair and piece of clothing has its picture", () => {
   const has = (name: string) => assert.ok(existsSync(join(root, `you/pictures/${name}.webp`)), name);
-  for (const kind of ["faces", "hairs", "tops", "trousers", "costumes", "outfits"])
+  for (const kind of ["faces", "hairs", "tops", "trousers", "costumes-2", "outfits"])
     for (const body of ["man", "woman"]) has(`${kind}-${body}`);
   for (const body of ["man", "woman"] as const) has(choices.faces[body][0]);
 });
