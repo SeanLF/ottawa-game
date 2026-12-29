@@ -13,6 +13,7 @@ import { rumble } from "../../player/feel";
 import type { Body, Triple } from "../zombies/gun.ts";
 import { unseat } from "../../street/unseated.ts";
 import { poseTargets } from "../shared/pose-targets.ts";
+import type { Hull } from "../shared/vehicles.ts";
 import { liftSitter, type Sitter } from "../../people/seated-rule.ts";
 import type { Ride } from "../../traffic/traffic.ts";
 import { puffs } from "./puffs";
@@ -294,11 +295,11 @@ export const start: Module["start"] = async (stage, row) => {
             crowd.parts.get(p)?.shown !== "pram",
         )
         .map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p, passer: true as const })),
-      street = stage.street(),
-      rides =
-        street?.rides.filter(
-          (r) => r.fleet !== "bikes" && Math.abs(r.x - from[0]) < 12 && Math.abs(r.y - from[1]) < 12,
-        ) ?? [],
+      rides = (stage.vehicles?.() ?? []).filter(
+        (r) =>
+          r.fleet !== "bikes" &&
+          Math.hypot(r.x - from[0], r.y - from[1]) < far + Math.max(r.front - r.rear, r.wide) + 1,
+      ),
       wall = firstMet({
         from,
         way,
@@ -439,8 +440,8 @@ export const start: Module["start"] = async (stage, row) => {
       }
       const flag = begun >= 0 && !over ? target().place : null;
       mark.show(flag, stage.ground, match.team === null ? undefined : DOTS[match.team]);
-      const rides = stage.street()?.rides;
-      paint.drive((r) => !!rides?.includes(r as (typeof rides)[number]));
+      const rides = (stage.vehicles?.() ?? []) as readonly Hull[];
+      paint.drive((r) => rides.includes(r as Hull));
       mist.step();
       glass.step(camera);
       lights.now = [

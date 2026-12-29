@@ -166,6 +166,7 @@ import { street as rumbles } from "./sound/street";
 import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
 import { POLES } from "./stations/stations.ts";
+import { everyVehicle } from "./games/shared/vehicles.ts";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./core/frame";
 import { formerly, formerlyAt, type Named, streetAt } from "./road/streets";
@@ -721,6 +722,13 @@ const gardens = demand("yards", () =>
 );
 const cutting = fade(canvas);
 const soil = paving(land);
+const vehicles = () =>
+  everyVehicle({
+    rides: wheels.now?.rides,
+    parked: wheels.now?.stands(),
+    buses: coaches(buses.now?.rides ?? []),
+    machines: frost.small(),
+  });
 const walker = player({
   blocks,
   land: {
@@ -732,12 +740,7 @@ const walker = player({
   },
   camera,
   mall: (x, y) => indoor?.at(x, y) ?? null,
-  rides: () => [
-    ...(wheels.now?.rides ?? []),
-    ...(wheels.now?.stands() ?? []),
-    ...(buses.now?.rides ?? []),
-    ...frost.small(),
-  ],
+  rides: vehicles,
   named: (box) => wheels.now?.named(box) ?? "bus",
   yields: (box, dx, dy) => {
     const street = wheels.now,
@@ -941,6 +944,7 @@ const site: Stage = {
       },
     },
     street: () => wheels.now,
+    vehicles,
     pose: walker.pose,
     turn: walker.turn,
     throws: walker.throws,

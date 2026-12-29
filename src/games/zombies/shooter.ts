@@ -1,6 +1,6 @@
 import { type Mover, splats } from "../paintball/splats.ts";
 import { breaks, type Harm, wronged } from "../../harm/harm.ts";
-import { jolted, type Standing, standing, stands } from "../../harm/standing";
+import { jolted, standing, stands } from "../../harm/standing";
 import * as THREE from "three";
 import type { View } from "..";
 import { input } from "../../core/controls";
@@ -44,6 +44,7 @@ import { bloomed, dragged, nearest, pulled, spread, strayed } from "./steady";
 import { type Stuff, strikes } from "./strikes";
 import { type GunId, type Piece } from "./guns.ts";
 import { firstMet } from "../shared/met.ts";
+import type { Hull } from "../shared/vehicles.ts";
 import { weapon } from "./weapon";
 
 export interface Coach {
@@ -63,6 +64,7 @@ export interface Town {
   ground: (x: number, y: number) => number;
   street: () => Traffic | null;
   buses?: () => readonly Coach[];
+  vehicles?: () => readonly Hull[];
 }
 const EASE = 20,
   OVER = 0.018,
@@ -210,19 +212,15 @@ export const shooter = async <T extends Body>(
     spread({ aim, speed: hold.mount ? 0 : speed, bloom, shakes: shaken(hold.mount?.speed ?? 0) }) /
     trained("aiming", "steady");
   const plain = (v: THREE.Vector3): Triple => [v.x, -v.z, v.y];
-  const onCar = (
-    from: Triple,
-    to: Triple,
-    car: Ride | Standing,
-    reach: number,
-  ): { far: number; normal: Triple } | null => {
-    const drawn = car.yard?.cars;
-    if (!drawn) return null;
+  const onCar = (from: Triple, to: Triple, car: Hull, reach: number): { far: number; normal: Triple } | null => {
+    const own = car as { yard?: Ride["yard"]; draw?: number },
+      drawn = own.yard?.cars;
+    if (!drawn || own.draw === undefined) return null;
     ray.set(spot.set(from[0], from[2], -from[1]), out.set(to[0], to[2], -to[1]));
     ray.far = reach;
-    const met = ray.intersectObject(drawn, false).find((m) => m.batchId === car.draw);
+    const met = ray.intersectObject(drawn, false).find((m) => m.batchId === own.draw);
     if (!met?.face) return null;
-    drawn.getMatrixAt(car.draw, place);
+    drawn.getMatrixAt(own.draw, place);
     out.copy(met.face.normal).transformDirection(place);
     if (out.dot(ray.ray.direction) > 0) out.negate();
     return { far: met.distance, normal: plain(out) };
@@ -258,7 +256,7 @@ export const shooter = async <T extends Body>(
     wall: ReturnType<View["hit"]>,
     solid: number,
     bodies: readonly T[],
-    boxes: ReturnType<typeof boxOf<Ride | Standing | Coach>>[],
+    boxes: ReturnType<typeof boxOf<Hull>>[],
     blows: Map<T, { part: Part; blow: Blow }>,
     first: boolean,
     foes: readonly T[],
@@ -327,8 +325,8 @@ export const shooter = async <T extends Body>(
       const ends = at(found.far);
       lands("metal", ends, to, found.met.normal, found.car.car, first);
       if (strong) {
-        breaks(found.car.car, ends);
-        wronged.push({ car: found.car.car, by: "shot" });
+        breaks(found.car.car as unknown as Parameters<typeof breaks>[0], ends);
+        wronged.push({ car: found.car.car as unknown as Parameters<typeof wronged.push>[0]["car"], by: "shot" });
         jolted(found.car.car, uni.uT.value);
       }
       return ends;
@@ -366,13 +364,15 @@ export const shooter = async <T extends Body>(
       ),
       wide = loose(),
       bodies = [...targets, ...others()],
-      boxes = [
-        ...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"),
-        ...standing(),
-        ...(town.buses?.() ?? []),
-      ]
-        .filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < make.reaches)
-        .map(boxOf<Ride | Standing | Coach>),
+      boxes = (
+        town.vehicles?.() ?? [
+          ...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"),
+          ...standing(),
+          ...(town.buses?.() ?? []),
+        ]
+      )
+        .filter((r) => ("fleet" in r ? r.fleet : "") !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < make.reaches)
+        .map(boxOf<Hull>),
       blows = new Map<T, { part: Part; blow: Blow }>(),
       middle = strayed(aimed, wide, Math.random);
     let ends: Triple = from;

@@ -113,6 +113,7 @@ export type Site = Pick<
   | "player"
   | "free"
   | "street"
+  | "vehicles"
   | "pose"
   | "turn"
   | "stands"
@@ -1737,7 +1738,7 @@ export const taking = (
             note({ symbol: "", says: "Not here. A soldier is buried here." }, SHOW * 4);
           },
           site.free,
-          { ground: site.ground, street: site.street, buses: site.above?.buses },
+          { ground: site.ground, street: site.street, buses: site.above?.buses, vehicles: site.vehicles },
         );
       }
       if (own && workModel(own.model) && !cityOf(world.get().style).works) world.set({ ride: "walk" });
