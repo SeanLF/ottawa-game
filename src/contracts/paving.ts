@@ -8,6 +8,7 @@ const says = z.string().min(1),
   spot = z.tuple([z.number(), z.number()]);
 export const plan = z
   .strictObject({
+    ground: z.enum(["roads", "mask"]).default("roads"),
     districts: z.record(says, z.array(spot).min(3)),
     rows: z
       .array(

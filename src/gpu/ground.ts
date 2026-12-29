@@ -25,6 +25,7 @@ import { Stuff } from "./light.ts";
 import { evenly, picture, scan, type Scan } from "./sets.ts";
 import { trodden } from "./skins.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
+import { dreamAt } from "../draw/blocks/dream.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -109,14 +110,24 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     ways = look(drive, at),
     ragged = spots(world.noise, 1.3, xz).a.sub(0.5).mul(0.9),
     edge = (v: Node): F => smoothstep(-0.12, 0.12, (v as F).add(ragged)),
-    road = smoothstep(-0.05, 0.05, ways.r.sub(0.50196).mul(kerb)),
+    maskAt = mask ? rounded(mask, at) : null,
+    dream = dreamAt(vec2(positionWorld.x, positionWorld.z.negate()) as unknown as Node<"vec2">) as unknown as F,
+    gone = dream.oneMinus(),
+    wayDream = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.r as unknown as F)) : float(0),
+    apronDream = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.g as unknown as F)) : float(0),
+    stoneDream = max(wayDream, apronDream),
+    wetd = maskAt ? metres(maskAt.b as unknown as F) : float(-100),
+    dreamLawn = dream.mul(stoneDream.oneMinus()),
+    dreamDamp = dreamLawn.mul(smoothstep(-2.6, -0.3, wetd)),
+    dreamGreen = dreamLawn.mul(dreamDamp.oneMinus()),
+    road = smoothstep(-0.05, 0.05, ways.r.sub(0.50196).mul(kerb)).mul(gone),
     lawn = edge(metres(ways.g as unknown as F)),
     bank = smoothstep(0.8, 0.93, normalWorldGeometry.y).oneMinus(),
-    plaza = mask ? smoothstep(-0.05, 0.05, metres(rounded(mask, at).g as unknown as F)) : float(0),
+    plaza = maskAt ? smoothstep(-0.05, 0.05, metres(maskAt.g as unknown as F)) : float(0),
     walk = pave ? edge(rounded(pave, at).r.sub(0.50196).mul(3.984)) : float(0),
     light = evenly(soft).clamp(0.08, 0.4),
-    green = max(leafy.mul(plaza.oneMinus()), lawn, bank).mul(walk.oneMinus()),
-    stone = max(walk, green.oneMinus().mul(road.oneMinus()).mul(0.85));
+    green = max(max(leafy.mul(plaza.oneMinus()), lawn, bank).mul(walk.oneMinus()), dreamGreen),
+    stone = max(walk, green.oneMinus().mul(road.oneMinus()).mul(0.85)).mul(gone);
   const mean = (s: Scan) => vec3(...(s.mean as [number, number, number])),
     black = texture(tar.c, xz.div(3))
       .rgb.div(mean(tar))
@@ -128,7 +139,8 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
   const form = mix(vec3(0.95, 0.85, 0.5), vec3(0.95, 0.88, 0.5), road),
     old = world.old?.() ?? float(0),
     earth = mix(vec3(0.15, 0.118, 0.085), vec3(0.285, 0.236, 0.176), spots(world.noise, 6, xz).g),
-    laid = mix(mix(mix(seen.mul(0.6), sod, green), slabs, stone), black, road),
+    turf = mix(sod, earth, dreamDamp),
+    laid = mix(mix(mix(seen.mul(0.6), turf, green), slabs, stone), black, road),
     rock = drop ? cliff(world, drop) : null,
     past = mix(mix(sod, earth, smoothstep(0.35, 0.6, spots(world.noise, 19, xz).r)), earth, road),
     turned = mix(laid, past, old) as unknown as V3,

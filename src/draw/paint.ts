@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { CELL } from "../core/core";
 import { named } from "../draw/blocks/named.ts";
 import type { Mark } from "../road/marks";
 
@@ -20,10 +21,26 @@ export const paint = (
   x0: number,
   y0: number,
   height: (x: number, y: number) => number,
+  mask?: { data: Uint8Array; width: number; height: number },
 ): THREE.Mesh | null => {
   const at: number[] = [],
     mark: number[] = [],
-    index: number[] = [];
+    way: number[] = [],
+    index: number[] = [],
+    read = (px: number, py: number): number => {
+      if (!mask) return 1;
+      const u = Math.max(0, Math.min(mask.width - 1, ((px - x0) / CELL) * mask.width - 0.5)),
+        v = Math.max(0, Math.min(mask.height - 1, ((py - y0) / CELL) * mask.height - 0.5)),
+        a = Math.floor(u),
+        b = Math.floor(v),
+        s = u - a,
+        t = v - b,
+        cell = (p: number, q: number) =>
+          mask.data[(Math.min(mask.height - 1, q) * mask.width + Math.min(mask.width - 1, p)) * 4] / 255;
+      return (
+        (cell(a, b) * (1 - s) + cell(a + 1, b) * s) * (1 - t) + (cell(a, b + 1) * (1 - s) + cell(a + 1, b + 1) * s) * t
+      );
+    };
   for (const { kind, wide, from, say, at: line } of list) {
     const half = wide / 2 + SOFT,
       base = at.length / 3;
@@ -40,6 +57,7 @@ export const paint = (
           py = y0 + y + ny * side;
         at.push(px, height(px, py) + 0.045, -py);
         mark.push(side, wide / 2, s, kind + say * KINDS);
+        way.push(read(px, py));
       }
       if (k) {
         const o = base + k * 2;
@@ -58,6 +76,7 @@ export const paint = (
     ),
   );
   g.setAttribute("mark", new THREE.Float32BufferAttribute(mark, 4));
+  g.setAttribute("way", new THREE.Float32BufferAttribute(way, 1));
   g.setIndex(index);
   const m = new THREE.Mesh(g, material);
   m.receiveShadow = true;

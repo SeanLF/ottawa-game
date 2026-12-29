@@ -9,7 +9,29 @@
   },
   "kerbs": false,
   "street": "ottawa",
-  "paving": null,
+  "paving": {
+    "ground": "mask",
+    "districts": {
+      "core": [
+        [0, 0],
+        [600, 0],
+        [600, 600],
+        [0, 600]
+      ],
+      "city": [
+        [-16000, -16000],
+        [16000, -16000],
+        [16000, 16000],
+        [-16000, 16000]
+      ]
+    },
+    "rows": [
+      { "district": "core", "surface": "road", "pattern": "fans" },
+      { "district": "core", "surface": "walk", "pattern": "flags" },
+      { "district": "city", "surface": "road", "pattern": "cobbles" },
+      { "district": "city", "surface": "walk", "pattern": "flags" }
+    ]
+  },
   "scene": null,
   "year": null,
   "engines": true,

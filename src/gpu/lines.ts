@@ -34,6 +34,8 @@ const band = (low: F | number, high: F | number, at: F, soft: F): F => {
 export const roadLines = ({ snow }: World, worn: Node<"vec3">): Node<"vec4"> =>
   Fn(() => {
     const row = varying(attribute<"vec4">("mark", "vec4")),
+      way = varying(attribute<"float">("way", "float")) as unknown as F,
+      onWay = smoothstep(-0.05, 0.05, way.sub(0.502).mul(15.94)) as unknown as F,
       side = row.x,
       half = row.y,
       along = row.z,
@@ -56,7 +58,7 @@ export const roadLines = ({ snow }: World, worn: Node<"vec3">): Node<"vec4"> =>
       yellow = mix(vec3(1), vec3(1.16, 0.82, 0.2), is(3)),
       concrete = vec3(0.34, 0.33, 0.305).mul(seam.mul(0.45).oneMinus()),
       dream = dreamed(),
-      here = mix(dream.oneMinus(), dream, dreamt),
+      here = mix(dream.oneMinus(), dream.mul(onWay), dreamt),
       bare = markingBare(snow),
       seen = ink
         .mul(here)
