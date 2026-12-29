@@ -404,7 +404,7 @@ void laid.then(async () => {
       held = gather(scene, g, SHARED);
     doors.stands(held);
     if (g.children.length) scene.add(g);
-    if (!d.closed && younger(d)) goes(held, g, d.rings[0][0]);
+    if (!d.closed && younger(d)) goes(held, g, d.rings[0][0], d.when);
   }
 });
 let roads: Named[] = [];

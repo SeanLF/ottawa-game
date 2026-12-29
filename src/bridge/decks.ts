@@ -1,25 +1,25 @@
 import { named } from "../draw/blocks/named.ts";
 import { joined } from "../draw/joined.ts";
-import { measured, sides } from "./measure";
+import { measured, sides } from "./measure.ts";
 import * as THREE from "three";
-import { clear, glow, panes } from "../design/glass";
+import { clear, glow, panes } from "../design/glass.ts";
 import { covered } from "./covered.ts";
 import covering from "./covered.json" with { type: "json" };
-import { abutments, hidden } from "./abutment";
-import ends from "./abutment.json";
+import { abutments, hidden } from "./abutment.ts";
+import ends from "./abutment.json" with { type: "json" };
 import { belly as lowest } from "./belly.ts";
-import { fromEdge, type Overhead } from "../city/shelter";
-import { type Apron, ramps } from "./apron";
-import { deckSurface, holds, level, plates } from "./deckfloor";
-import { DASH, GAP, painted } from "../road/dashes";
-import { BELLY, block, face, heap, raise, sheet } from "./masonry";
-import { appear, type Held } from "../draw/batch";
+import { fromEdge, type Overhead } from "../city/shelter.ts";
+import { type Apron, ramps } from "./apron.ts";
+import { deckSurface, holds, level, plates } from "./deckfloor.ts";
+import { DASH, GAP, painted } from "../road/dashes.ts";
+import { BELLY, block, face, heap, raise, sheet } from "./masonry.ts";
+import { appear, type Held } from "../draw/batch.ts";
 import bridges from "../old/bridges.json" with { type: "json" };
-import { across, type Open, parapets, within } from "./parapet";
-import { past } from "../core/past";
+import { across, type Open, parapets, within } from "./parapet.ts";
+import { past } from "../core/past.ts";
 import { type Solid, solidAt } from "../core/solid.ts";
-import { onBridge } from "../old/quay";
-import type { Spiral } from "../stairs/spiral";
+import { onBridge } from "../old/quay.ts";
+import type { Spiral } from "../stairs/spiral.ts";
 
 interface Road {
   line: [number, number, number][];
@@ -66,7 +66,12 @@ const all: {
     later?: boolean;
   }[] = [],
   laterDecks = new Set(bridges.later),
-  lost: { held: readonly Held[]; group: THREE.Object3D; at?: readonly [number, number, ...number[]] }[] = [];
+  lost: {
+    held: readonly Held[];
+    group: THREE.Object3D;
+    at?: readonly [number, number, ...number[]];
+    when?: () => boolean;
+  }[] = [];
 const SQUARE = 128,
   near = new Map<number, typeof all>(),
   squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE),
@@ -76,12 +81,13 @@ export const goes = (
   held: readonly Held[],
   group: THREE.Object3D,
   at?: readonly [number, number, ...number[]],
+  when?: () => boolean,
 ): void => {
-  lost.push({ held, group, at });
+  lost.push({ held, group, at, when });
 };
 export const bridging = (): void => {
-  for (const { held, group, at } of lost) {
-    const on = !past(at?.[0], at?.[1]);
+  for (const { held, group, at, when } of lost) {
+    const on = !past(at?.[0], at?.[1]) && (!when || when());
     group.visible = on;
     for (const h of held) appear(h, on);
   }
@@ -313,6 +319,8 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
       -99,
     );
   }
+  if (!belly.geometry.getAttribute("edge"))
+    belly.geometry.setAttribute("edge", belly.geometry.getAttribute("rim").clone());
   belly.geometry.dispose();
   const low = raise(dark);
   group.add(low);

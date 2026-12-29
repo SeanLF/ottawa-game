@@ -1,10 +1,10 @@
 import { dice } from "./chance.ts";
 import { holder } from "./holder.ts";
 import * as THREE from "three";
-import { spare, tablet } from "../detail/settings";
-import { type Pixels, pixels } from "../draw/pixels";
+import { spare, tablet } from "../detail/settings.ts";
+import { type Pixels, pixels } from "../draw/pixels.ts";
 import { windows } from "../crash/rule.ts";
-import { uNear } from "../draw/nearby";
+import { uNear } from "../draw/nearby.ts";
 import { uRoads, uRoadsAt } from "./swept.ts";
 import {
   uFront,

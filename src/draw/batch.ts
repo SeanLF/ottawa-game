@@ -144,7 +144,7 @@ export const gather = (scene: THREE.Scene, group: THREE.Object3D, keys: Readonly
       o instanceof THREE.Mesh &&
       !(o instanceof THREE.InstancedMesh) &&
       !Array.isArray(o.material) &&
-      keys.has(o.material.customProgramCacheKey()),
+      (keys.has(o.material.customProgramCacheKey()) || keys.has(o.material.name)),
   );
   return mine.map((m) => {
     group.remove(m);

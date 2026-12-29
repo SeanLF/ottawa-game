@@ -1,6 +1,6 @@
 import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
-import { grouped } from "./panes";
+import { grouped } from "./panes.ts";
 
 export const glass = (): THREE.MeshStandardMaterial =>
   named("pane", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.12, metalness: 0 }));
