@@ -36,14 +36,16 @@ test("braking and lamp faults use independent parts of the batched lamp state", 
 });
 
 test("each detailed shell matches the indexed body bounds within 10 cm, excluding mirrors", () => {
-  for (const [id, { spec, shell }] of Object.entries(kinds)) {
-    const body = buildCarGeometry(BODY_SPECS[spec as keyof typeof BODY_SPECS], false),
+  for (const [id, { spec, shell, ...fit }] of Object.entries(kinds)) {
+    const body = buildCarGeometry({ ...BODY_SPECS[spec as keyof typeof BODY_SPECS], ...fit }, false),
+      scale = new Vector3().fromArray("scale" in fit ? fit.scale : [1, 1, 1]),
       positions = body.getAttribute("position"),
       parts = body.getAttribute("partId"),
       bounds = new Box3(),
       point = new Vector3();
     for (const index of body.index!.array)
-      if (parts.getX(index) !== CAR_PARTS.MIRROR) bounds.expandByPoint(point.fromBufferAttribute(positions, index));
+      if (parts.getX(index) !== CAR_PARTS.MIRROR)
+        bounds.expandByPoint(point.fromBufferAttribute(positions, index).multiply(scale));
     assert.ok(Math.abs(bounds.max.z - shell.front) <= 0.1, id);
     assert.ok(Math.abs(bounds.min.z - shell.rear) <= 0.1, id);
     assert.ok(Math.abs(bounds.max.x - bounds.min.x - shell.wide) <= 0.1, id);

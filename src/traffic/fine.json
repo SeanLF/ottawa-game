@@ -1,6 +1,7 @@
 {
   "sedan": { "spec": "sedan", "shell": { "front": 2.22, "rear": -2.28, "wide": 1.888, "tall": 1.445 } },
   "suv": { "spec": "suv", "shell": { "front": 2.32, "rear": -2.35, "wide": 1.996, "tall": 1.772 } },
+  "hatch": { "spec": "suv", "scale": [0.89, 0.85, 0.93], "rails": false, "shell": { "front": 2.158, "rear": -2.186, "wide": 1.776, "tall": 1.506 } },
   "taxi": { "spec": "taxi", "shell": { "front": 2.22, "rear": -2.28, "wide": 1.892, "tall": 1.835 } },
   "van": { "spec": "van", "shell": { "front": 2.8, "rear": -3.16, "wide": 2.158, "tall": 2.64 } },
   "pickup": { "spec": "pickup", "fallback": "suv", "shell": { "front": 2.74, "rear": -2.94, "wide": 2.124, "tall": 1.99 } }

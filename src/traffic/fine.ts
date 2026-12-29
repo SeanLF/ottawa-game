@@ -18,8 +18,8 @@ import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import kinds from "./fine.json" with { type: "json" };
 import type { Yard } from "./wheels.ts";
 
-const names = new Map(Object.entries(kinds)),
-  specs = new Map(Object.entries(BODY_SPECS));
+const specs = new Map(Object.entries(BODY_SPECS));
+const names = new Map<string, { spec: string; scale?: number[]; rails?: boolean }>(Object.entries(kinds));
 const wheelsPerCar = 4;
 type Spec = (typeof BODY_SPECS)[keyof typeof BODY_SPECS];
 
@@ -56,7 +56,7 @@ const bodyMaterial = (spec: Spec) => {
   return material;
 };
 
-const make = (scene: THREE.Scene, spec: Spec, size: number) => {
+const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number) => {
   const body = buildCarGeometry(spec, false),
     paint = buffer(size, 3),
     state = buffer(size, 4),
@@ -75,6 +75,7 @@ const make = (scene: THREE.Scene, spec: Spec, size: number) => {
       size * wheelsPerCar,
     ),
     spec,
+    scale,
     paint,
     state,
     lamps,
@@ -90,7 +91,7 @@ const wheelPoses = () => {
     pose = new THREE.Matrix4();
   return (fleet: Fleet, index: number, body: THREE.Matrix4, roll: number, steer: number) => {
     const { spec, wheels } = fleet,
-      phase = (roll / spec.wheelRadius) % (Math.PI * 2);
+      phase = (roll / (spec.wheelRadius * fleet.scale.z)) % (Math.PI * 2);
     let slot = index * wheelsPerCar;
     for (let axle = 1; axle >= -1; axle -= 2) {
       for (let side = 1; side >= -1; side -= 2) {
@@ -117,11 +118,13 @@ export const fineCars = (scene: THREE.Scene, yard: Yard) => {
     colour = new THREE.Vector4(),
     wheels = wheelPoses();
   for (let kind = 0; kind < list.length; kind += 1) {
-    const name = names.get(list[kind].id)?.spec;
-    if (name === undefined || shapeAt[kind * 2] === shapeAt[kind * 2 + 1]) continue;
-    const spec = specs.get(name);
-    if (!spec) throw new Error(`Unknown detailed car spec: ${name}`);
-    fleets.set(shapeAt[kind * 2], make(scene, spec, size));
+    const id = list[kind].id,
+      row = names.get(id);
+    if (!row || shapeAt[kind * 2] === shapeAt[kind * 2 + 1]) continue;
+    const spec = specs.get(row.spec);
+    if (!spec) throw new Error(`Unknown detailed car spec: ${row.spec}`);
+    const body = row.rails === undefined ? spec : { ...spec, name: id, rails: row.rails };
+    fleets.set(shapeAt[kind * 2], make(scene, body, new THREE.Vector3().fromArray(row.scale ?? [1, 1, 1]), size));
   }
   const fleetList = Array.from(fleets.values());
   cityUniforms.uInteriorGlow.onRenderUpdate(() => now.night.value * 1.15);
@@ -141,7 +144,7 @@ export const fineCars = (scene: THREE.Scene, yard: Yard) => {
       if (!fleet) continue;
       const index = fleet.used++,
         lamps = fineLamps(colour.w);
-      cars.getMatrixAt(slot, matrix);
+      cars.getMatrixAt(slot, matrix).scale(fleet.scale);
       fleet.body.setMatrixAt(index, matrix);
       fleet.paint.setXYZ(index, finePaint(colour.x, 16), finePaint(colour.x, 8), finePaint(colour.x, 0));
       fleet.state.setXYZW(index, fineBrake(colour.w), 0, 0, withCarSeed(0, slot));
