@@ -21,10 +21,12 @@ type Rule = {
   charge: string;
   accuse: string;
   covered?: "all" | "once";
+  flat?: boolean;
   sum?: number;
   pays?: number;
 };
-const costs = ({ fine, sum }: Rule, many: number, again: number): number => sum ?? owed(fine, many, again);
+const costs = ({ fine, sum, flat }: Rule, many: number, again: number): number =>
+  sum ?? owed(fine, flat ? 1 : many, again);
 export const summed = (all: readonly { cost: number; meant: boolean }[]): { sum: number; pays: number } => ({
   sum: all.reduce((n, { cost }) => n + cost, 0),
   pays: all.reduce((n, { cost, meant }) => n + (meant ? 0 : cost), 0),
@@ -87,7 +89,7 @@ export const bill = (
   const rows = [...sheet]
     .filter(([what]) => what !== "memorial")
     .map(([what, many]) => ({
-      says: many > 1 ? `${all[what].charge} × ${many}` : all[what].charge,
+      says: many > 1 && !all[what].flat ? `${all[what].charge} × ${many}` : all[what].charge,
       dit: all[what].accuse,
       sum: costs(all[what], many, again),
     }))

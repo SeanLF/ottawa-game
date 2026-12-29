@@ -9,6 +9,7 @@ const amount = z.number().positive(),
     charge: z.string(),
     accuse: z.string(),
     covered: z.enum(["all", "once"]).optional(),
+    flat: z.boolean().optional(),
   });
 export const {
   numbers: rules,

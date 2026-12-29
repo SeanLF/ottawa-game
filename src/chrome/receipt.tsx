@@ -10,6 +10,7 @@ interface Sheet {
   rows: Rows["rows"];
   aside?: string;
   mailed: boolean;
+  settled: boolean;
   at: { day: number; month: number; hour: number; year: number };
   number: number;
 }
@@ -96,7 +97,7 @@ const Lines = ({
   </dl>
 );
 
-const Till = ({ rows, aside, mailed, at, number }: Sheet) => {
+const Till = ({ rows, aside, mailed, settled, at, number }: Sheet) => {
   const p = papers.today,
     rule = "my-2.5 border-t border-dashed border-current opacity-50";
   return (
@@ -147,13 +148,15 @@ const Till = ({ rows, aside, mailed, at, number }: Sheet) => {
           background: `repeating-linear-gradient(90deg, currentColor 0 1px, #0000 1px 3px, currentColor 3px 5px, #0000 5px 6px, currentColor 6px 7px, #0000 7px ${10 + (number % 4)}px)`,
         }}
       />
-      <Stamp
-        mailed={mailed}
-        className={cn(
-          "right-5 bottom-21 -rotate-14 font-sans text-base mix-blend-multiply",
-          mailed ? "text-[#c8202b]" : "text-[#2b4fa8]",
-        )}
-      />
+      {settled && (
+        <Stamp
+          mailed={mailed}
+          className={cn(
+            "right-5 bottom-21 -rotate-14 font-sans text-base mix-blend-multiply",
+            mailed ? "text-[#c8202b]" : "text-[#2b4fa8]",
+          )}
+        />
+      )}
     </div>
   );
 };
@@ -203,7 +206,7 @@ const Postage = ({ at }: Pick<Sheet, "at">) => (
   </svg>
 );
 const TYPED = "[font-family:American_Typewriter,Courier_New,monospace] font-semibold text-[#1c2750]";
-const Billhead = ({ rows, mailed, at, number }: Sheet) => {
+const Billhead = ({ rows, mailed, settled, at, number }: Sheet) => {
   const p = papers.old;
   return (
     <div className="w-104 max-w-[calc(100vw-2.5rem)] bg-[radial-gradient(ellipse_at_50%_42%,#f5ebd0_38%,#e9d9b2_78%,#cfb884)] p-3 [font-family:Baskerville,Georgia,serif] text-[#2a2118]">
@@ -252,10 +255,12 @@ const Billhead = ({ rows, mailed, at, number }: Sheet) => {
           ))}
         </p>
       </div>
-      <Stamp
-        mailed={mailed}
-        className="bottom-14 left-1/2 -translate-x-1/2 -rotate-11 rounded-full px-6 py-2 [font-family:Rockwell,serif] text-base text-[#a02c22] mix-blend-multiply"
-      />
+      {settled && (
+        <Stamp
+          mailed={mailed}
+          className="bottom-14 left-1/2 -translate-x-1/2 -rotate-11 rounded-full px-6 py-2 [font-family:Rockwell,serif] text-base text-[#a02c22] mix-blend-multiply"
+        />
+      )}
     </div>
   );
 };
@@ -351,10 +356,12 @@ const SHEETS: Record<City["paper"], (s: Sheet) => ReactNode> = {
 export const Receipt = ({
   rows,
   mailed = false,
+  settled = true,
   className,
 }: {
   rows: Rows["rows"];
   mailed?: boolean;
+  settled?: boolean;
   className?: string;
 }) => {
   const { style, month, hour } = world.get(),
@@ -375,6 +382,7 @@ export const Receipt = ({
           rows={rows.filter((r) => !r.aside)}
           aside={rows.find((r) => r.aside)?.says}
           mailed={mailed}
+          settled={settled}
           at={{ day: now.getDate(), month, hour, year: yearOf(style, now) }}
           number={numbered(rows)}
         />

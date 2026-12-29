@@ -14,6 +14,12 @@ test("the bill names each deed once with how often, and its sum is what the line
     rows.slice(0, -1).reduce((n, r) => n + sum(r.value), 0),
   );
 });
+test("a hundred shots are one noise complaint at one price", () => {
+  const shots = did(...Array.from({ length: 149 }, () => "bang" as const)),
+    [row] = bill(shots, gives, again, insurance);
+  assert.deepEqual([row.says, row.value], [gives.bang.charge, `$${gives.bang.fine}`]);
+  assert.equal(due(shots, gives, again), gives.bang.fine);
+});
 test("a long night still fits on the screen, and a clean sheet costs nothing", () => {
   const all = did(...(Object.keys(gives) as (keyof typeof gives)[]));
   assert.ok(bill(all, gives, again, insurance).length <= 9);

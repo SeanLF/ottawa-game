@@ -151,7 +151,8 @@ const Verdict = ({
     {owes.length > 0 && (
       <Receipt
         rows={owes}
-        className="absolute top-1/2 left-[4vw] origin-left -translate-y-1/2 -rotate-2 delay-500 max-lg:hidden [@media(max-height:58rem)]:scale-80"
+        settled={!asks.length}
+        className="[text-shadow:none] absolute top-1/2 left-[4vw] origin-left -translate-y-1/2 -rotate-2 delay-500 max-lg:hidden [@media(max-height:58rem)]:scale-80"
       />
     )}
     {late && (
