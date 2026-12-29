@@ -35,6 +35,54 @@ const EXTRAS: Extra[] = [
   { name: "boards", label: "rink boards", radius: 14, height: 1.4 },
   { name: "xmas_tree", label: "Christmas tree", radius: 2.4, height: 6.7 },
 ];
+type Read = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+const channel = (a: Read, k: number, c: number): number => {
+  const v = a.getComponent(k, c);
+  if (!a.normalized) return v;
+  const array = ("data" in a ? a.data.array : a.array) as ArrayLike<number>;
+  return v / (array instanceof Uint16Array ? 65535 : array instanceof Uint8Array ? 255 : 1);
+};
+const glowing = (color: Read | undefined, k: number): boolean =>
+  color !== undefined && Math.round(channel(color, k, 3) * 10) === 5;
+const colored = (g: THREE.BufferGeometry, add?: readonly [number, number, number][]): THREE.BufferGeometry => {
+  const from = g.getAttribute("color") as Read,
+    n = g.getAttribute("position").count,
+    rgb = new Float32Array(n * 3);
+  for (let k = 0; k < n; k += 1) {
+    const one = add ? add[k % add.length] : null;
+    for (let c = 0; c < 3; c += 1) rgb[k * 3 + c] = one ? one[c] : channel(from, k, c);
+  }
+  return g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
+};
+const markGlow = (root: THREE.Object3D): void => {
+  const meshes: THREE.Mesh[] = [];
+  root.updateMatrixWorld(true);
+  root.traverse((node) => {
+    if (node instanceof THREE.Mesh && node.name !== "glow") meshes.push(node);
+  });
+  for (const mesh of meshes) {
+    const g = mesh.geometry as THREE.BufferGeometry,
+      color = g.getAttribute("color"),
+      pos = g.getAttribute("position");
+    if (!color || !pos) continue;
+    const order = g.index ? Array.from(g.index.array) : Array.from({ length: pos.count }, (_, k) => k),
+      lit: number[] = [],
+      rest: number[] = [];
+    for (let k = 0; k < order.length; k += 3) {
+      const [a, b, c] = [order[k], order[k + 1], order[k + 2]],
+        on = glowing(color, a) && glowing(color, b) && glowing(color, c);
+      (on ? lit : rest).push(a, b, c);
+    }
+    if (!lit.length) continue;
+    const base = g.clone().setIndex(rest),
+      glow = colored(g.clone().setIndex(lit)),
+      child = new THREE.Mesh(glow, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+    mesh.geometry = base;
+    child.name = "glow";
+    child.renderOrder = 2;
+    mesh.add(child);
+  }
+};
 const xmas = async (): Promise<THREE.Object3D> => {
   const [{ resolve }, { treeOf }] = await Promise.all([import("../design/things.ts"), import("../green/grove.ts")]),
     flat = resolve("event:xmas_tree"),
@@ -46,7 +94,15 @@ const xmas = async (): Promise<THREE.Object3D> => {
   const high = fir.matrix[5],
     wide = high * shapes.spruce.wide;
   group.add(await treeOf("spruce", high, wide));
-  const count = 160,
+  const [{ mergeGeometries }] = await Promise.all([import("three/addons/utils/BufferGeometryUtils.js")]),
+    count = 160,
+    warm: readonly [number, number, number][] = [
+      [1, 0.82, 0.42],
+      [1, 0.36, 0.2],
+      [0.45, 1, 0.58],
+      [0.45, 0.75, 1],
+      [1, 0.92, 0.32],
+    ],
     points = Array.from({ length: count }, (_, k) => {
       const u = k / (count - 1),
         a = u * Math.PI * 16,
@@ -57,21 +113,17 @@ const xmas = async (): Promise<THREE.Object3D> => {
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 320, 0.012, 4),
       new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.8 }),
     ),
-    bulbs = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.05, 8, 6),
-      new THREE.MeshStandardMaterial({
-        color: 0xffd27a,
-        emissive: 0xffb347,
-        emissiveIntensity: 2.4,
-        roughness: 0.3,
-      }),
-      count,
+    bulbs = mergeGeometries(
+      points.map((p, k) =>
+        colored(new THREE.SphereGeometry(0.05, 6, 4).translate(p.x, p.y, p.z), [
+          warm[k % warm.length] as [number, number, number],
+        ]),
+      ),
     ),
-    place = new THREE.Matrix4();
-  points.forEach((p, k) => bulbs.setMatrixAt(k, place.makeTranslation(p.x, p.y, p.z)));
-  bulbs.instanceMatrix.needsUpdate = true;
+    bulbMesh = new THREE.Mesh(bulbs, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  bulbMesh.name = "glow";
+  group.add(cord, bulbMesh);
   if (lights.matrix.length < 16) throw new Error("no lights matrix");
-  group.add(cord, bulbs);
   const outer = 0.42,
     inner = 0.19,
     shape = new THREE.Shape();
@@ -83,14 +135,16 @@ const xmas = async (): Promise<THREE.Object3D> => {
   }
   shape.closePath();
   const starMesh = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false }),
+    colored(new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false }), [[1, 0.9, 0.42]]),
     new THREE.MeshStandardMaterial({
-      color: 0xffe27a,
+      vertexColors: true,
+      color: 0xffffff,
       emissive: 0xffcc33,
       emissiveIntensity: 1.8,
       roughness: 0.3,
     }),
   );
+  starMesh.name = "glow";
   starMesh.position.set(star.matrix[12], star.matrix[13], star.matrix[14]);
   group.add(starMesh);
   return group;
@@ -124,7 +178,30 @@ const extraOf = async (name: string): Promise<THREE.Object3D> => {
   if (name === "hut") ice.cabins(h, [stop(9)], false);
   else if (name === "bench") ice.bench(h, ice.facing(stop(0), 1, 6.4).put);
   else ice.onIce(h, [stop(10)]);
-  return built(h);
+  const group = new THREE.Group();
+  group.add(built(h));
+  if (name === "fire") {
+    const colors: readonly [number, number, number][] = [
+        [1, 0.72, 0.22],
+        [1, 0.32, 0.06],
+        [1, 0.88, 0.45],
+      ],
+      flames = [
+        new THREE.ConeGeometry(0.34, 0.95, 7).translate(0, 0.56, 0),
+        new THREE.ConeGeometry(0.22, 0.68, 6).translate(0.16, 0.42, 0.1),
+        new THREE.ConeGeometry(0.19, 0.58, 6).translate(-0.15, 0.36, -0.08),
+      ].map((g, k) => {
+        const mesh = new THREE.Mesh(
+          colored(g, [colors[k] as [number, number, number]]),
+          new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+        );
+        mesh.name = "glow";
+        mesh.position.set(0, 0.16, 5.4);
+        return mesh;
+      });
+    group.add(...flames);
+  }
+  return group;
 };
 const rope = (): THREE.Object3D => {
   const curve = new THREE.CatmullRomCurve3([
@@ -176,7 +253,9 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
       );
     return mesh;
   }
-  return (await load(`kit/placed-${name}-close`)).clone(true);
+  const model = (await load(`kit/placed-${name}-close`)).clone(true);
+  markGlow(model);
+  return model;
 };
 
 export const eventSource: Source = {
