@@ -1,6 +1,7 @@
 import { SOLAR } from "../cities/city.ts";
 import * as THREE from "three";
 import { me, uni } from "../core/core";
+import { stands } from "../core/core";
 import type { Post } from "../core/room";
 import { fuse, loader, paint } from "../road/street";
 import type { About } from "./shelf.ts";
@@ -75,7 +76,7 @@ export const things = (scene: THREE.Scene) => {
   let shelf: Promise<About["shelf"]> | null = null,
     version = 0;
   group.name = "things";
-  scene.add(group);
+  scene.add(stands(group, true));
   const ask = () =>
     (shelf = PUBLIC
       ? Promise.resolve<About["shelf"]>({})

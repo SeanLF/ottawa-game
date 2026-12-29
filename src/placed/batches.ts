@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { room } from "../draw/batch.ts";
+import { stands } from "../core/core.ts";
 import type { World } from "./rows.ts";
 
 export interface Bed {
@@ -19,7 +20,7 @@ export const bedOf = (scene: THREE.Scene, world: World, material: THREE.Material
     perObjectFrustumCulled: false,
     sortObjects: false,
   });
-  scene.add(mesh);
+  scene.add(stands(mesh, true));
   return bed;
 };
 export const shapeIn = (
