@@ -137,7 +137,7 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
       id: "person:older-cane",
       name: "Elder with a cane",
       body: habit.old[0],
-      act: "cane",
+      act: "cane-stand",
       accessory: "cane",
     });
     out.push({
@@ -168,12 +168,26 @@ const detach = (scene: THREE.Scene): void => {
 const drawProp = async (scene: THREE.Scene, kind: Accessory, x: number, y: number): Promise<void> => {
   const { props } = await import("../people/props.ts"),
     draw = await props(scene),
-    forward: Record<Accessory, number> = { cane: 0.28, walker: 0.42, pram: 0.62 },
+    forward: Record<Accessory, number> = { cane: 0, walker: 0.42, pram: 0.62 },
     matrix = new THREE.Matrix4().compose(
       new THREE.Vector3(x + forward[kind], 0, -y),
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2),
       new THREE.Vector3(1, 1, 1),
     );
+  if (kind === "cane") {
+    const { gripAt, tipAt } = await import("../people/elder.ts"),
+      grip = new THREE.Vector3(...gripAt(-1)),
+      way = new THREE.Vector3(...tipAt(-1)).sub(grip).normalize();
+    matrix
+      .setPosition(x, 0, -y)
+      .multiply(
+        new THREE.Matrix4().compose(
+          grip,
+          new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), way),
+          new THREE.Vector3(1, 1, 1),
+        ),
+      );
+  }
   draw.begin();
   draw.put(kind === "walker" ? "walker" : kind, matrix, 0, new THREE.Color(COLOURS[kind][0]));
 };
@@ -204,6 +218,7 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
   const outer = new THREE.Group();
   outer.add(scene);
   scene.position.set(-x, 0, y);
+  outer.userData.foot = 0;
   return outer;
 };
 

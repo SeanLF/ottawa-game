@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
 import { texture, uniform, vec3 } from "three/tsl";
-import { groundSkin } from "./ground.ts";
-import { houseSkins, painted, pavingSkin } from "./skins.ts";
-import { loaded } from "./sets.ts";
+import { groundSkin } from "../gpu/ground.ts";
+import { houseSkins, painted, pavingSkin } from "../gpu/skins.ts";
+import { loaded } from "../gpu/sets.ts";
 import { personSurface } from "../people/person-surface.ts";
 import { SERGE } from "../people/clothes.ts";
-import { surfaced } from "./surfaces.ts";
-import { thingSkin } from "./thing.ts";
+import { surfaced } from "../gpu/surfaces.ts";
+import { thingSkin } from "../gpu/thing.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { World } from "../draw/blocks/weather.ts";
 
