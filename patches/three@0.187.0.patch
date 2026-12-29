@@ -31,7 +31,7 @@ index 7c8d2322834904c1247c79cda31beff8e2bfc497..21139e5d0c2324a3875531228228f93c
  
  		scene.matrixWorldAutoUpdate = currentMatrixWorldAutoUpdate;
 diff --git a/build/three.webgpu.js b/build/three.webgpu.js
-index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663aa1d7c1d3 100644
+index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c07e2baaff 100644
 --- a/build/three.webgpu.js
 +++ b/build/three.webgpu.js
 @@ -5556,5 +5556,7 @@ class RenderObject {
@@ -171,18 +171,19 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +		return performance.now() - this.lastYieldTime >= this.budget;
  
  	}
-@@ -22998,4 +23034,10 @@ class Renderer {
+@@ -22998,4 +23034,11 @@ class Renderer {
  		this._precompilationState = null;
  
 +		this.deferShaderBuilds = false;
 +		this._shaderBuildQueue = new Map();
++		this._shaderLightSnapshots = new WeakMap();
 +		this._failedShaderBuilds = new WeakMap();
 +		this._buildingShaders = false;
 +		this._activeShaderShadow = null;
 +
  		/**
  		 * When an override material is in use, this property points to the current
-@@ -23442,17 +23484,4 @@ class Renderer {
+@@ -23442,17 +23485,4 @@ class Renderer {
  		};
  
 -		const yieldPreCompile = async () => {
@@ -200,7 +201,7 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 -		};
  
  		for ( const item of compilationPromises ) {
-@@ -23471,17 +23500,89 @@ class Renderer {
+@@ -23471,17 +23501,92 @@ class Renderer {
  
  			const pipelinePromises = [];
 +			await this._compileRenderItem( item, null, scheduler, pipelinePromises );
@@ -241,39 +242,42 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +		state.item = item;
 +
 +		const run = ( step ) => {
- 
--			// each item is compiled with the state of the render call that queued it, e.g. a nested render into another target
++
 +			if ( isCurrent !== undefined && ! isCurrent() ) throw new Error( 'Shader build invalidated' );
- 
--			const itemPrecompilationState = item.precompilationState;
--			itemPrecompilationState.item = item;
++
 +			const geometry = object.geometry;
 +			const previousStack = getCurrentStack();
++			const previousLights = item.lights !== undefined ? lightsNode.getLights() : null;
 +			state.outputRenderTarget = this.getRenderTarget();
 +			state.outputMRT = this.getMRT();
 +			state.activeCubeFace = this._activeCubeFace;
 +			state.activeMipmapLevel = this._activeMipmapLevel;
  
--			this._beginPreCompile( itemPrecompilationState );
+-			// each item is compiled with the state of the render call that queued it, e.g. a nested render into another target
 +			if ( isCurrent !== undefined ) object.geometry = item.geometry;
 +			this._beginPreCompile( state );
 +			setCurrentStack( stack );
++			if ( previousLights !== null ) lightsNode.setLights( item.lights );
  
--			const renderObject = this._objects.get( item.object, item.material, item.scene, item.camera, item.lightsNode, item.renderContext, item.clippingContext, item.passId );
--			renderObject.drawRange = item.object.geometry.drawRange;
+-			const itemPrecompilationState = item.precompilationState;
+-			itemPrecompilationState.item = item;
 +			try {
 +
 +				return step();
 +
 +			} finally {
-+
+ 
+-			this._beginPreCompile( itemPrecompilationState );
++				if ( previousLights !== null ) lightsNode.setLights( previousLights );
 +				stack = getCurrentStack();
 +				setCurrentStack( previousStack );
 +				this._finishPreCompile();
 +				if ( isCurrent !== undefined ) object.geometry = geometry;
 +
 +			}
-+
+ 
+-			const renderObject = this._objects.get( item.object, item.material, item.scene, item.camera, item.lightsNode, item.renderContext, item.clippingContext, item.passId );
+-			renderObject.drawRange = item.object.geometry.drawRange;
 +		};
 +
 +		run( () => {
@@ -297,7 +301,7 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +
  			this._nodes.updateBefore( renderObject );
  			this._geometries.updateForRender( renderObject );
-@@ -23491,30 +23592,96 @@ class Renderer {
+@@ -23491,30 +23596,104 @@ class Renderer {
  			this._nodes.updateAfter( renderObject );
  
 -			this._finishPreCompile();
@@ -327,8 +331,17 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
  
 -			} else {
 +		if ( this._failedShaderBuilds.get( renderObject )?.() ) return;
+ 
+-				onLoaded();
++		const { object, material, geometry, lightsNode, _sourceMaterial: source } = renderObject;
++		const renderId = this._nodes.nodeFrame.renderId;
++		let snapshot = this._shaderLightSnapshots.get( lightsNode );
++		if ( snapshot?.renderId !== renderId ) {
 +
-+		const { object, material, geometry, _sourceMaterial: source } = renderObject;
++			snapshot = { renderId, lights: lightsNode.getLights().slice() };
++			this._shaderLightSnapshots.set( lightsNode, snapshot );
++
++		}
 +		const data = this._nodes.get( renderObject );
 +		const originalMaterial = object.material;
 +		const version = material.version, sourceVersion = source?.version;
@@ -348,12 +361,11 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +			renderContext: this._currentRenderContext,
 +			item: null
 +		};
-+		const item = { object, material, geometry, side: material.side, group, precompilationState, isCurrent, shadows: new Set() };
++		const item = { object, material, geometry, lightsNode, lights: snapshot.lights, side: material.side, group, precompilationState, isCurrent, shadows: new Set() };
 +		if ( shadow !== null ) item.shadows.add( shadow );
 +		queue.set( renderObject, item );
 +		if ( ! this._buildingShaders ) this._buildQueuedShaders();
- 
--				onLoaded();
++
 +	}
 +
 +	async _buildQueuedShaders() {
@@ -407,14 +419,14 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +		}
  
  	}
-@@ -23532,5 +23699,5 @@ class Renderer {
+@@ -23532,5 +23711,5 @@ class Renderer {
  		const { useFrameBufferTarget, renderTarget, mrt, renderContext, item } = precompilationState;
  
 -		if ( useFrameBufferTarget === true ) this.setRenderTarget( renderTarget );
 +		if ( useFrameBufferTarget === true ) this.setRenderTarget( renderTarget, precompilationState.buildCubeFace, precompilationState.buildMipmapLevel );
  		this.setMRT( mrt );
  
-@@ -26289,4 +26456,12 @@ class Renderer {
+@@ -26289,4 +26468,12 @@ class Renderer {
  
  		const renderObject = this._objects.get( object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId );
 +		if ( this.deferShaderBuilds && ! this._nodes.hasShader( renderObject ) ) {
@@ -427,7 +439,7 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +
  		renderObject.drawRange = object.geometry.drawRange;
  		renderObject.group = group;
-@@ -26334,7 +26509,9 @@ class Renderer {
+@@ -26334,7 +26521,9 @@ class Renderer {
  			if ( refreshType !== RenderObjectRefreshType.NONE ) this._nodes.updateAfter( renderObject );
  
 -		} else if ( this._currentRenderBundle !== null ) {
@@ -439,7 +451,7 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..f45c35957f94dca2730755604a63663a
 +			if ( this.deferShaderBuilds && shadow !== null ) queueMicrotask( () => { shadow.needsUpdate = true; } );
  
  		}
-@@ -26378,4 +26555,6 @@ class Renderer {
+@@ -26378,4 +26567,6 @@ class Renderer {
  					useFrameBufferTarget: true,
  					renderTarget: this.getRenderTarget(),
 +					buildCubeFace: this._activeCubeFace,

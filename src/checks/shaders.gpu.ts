@@ -1,10 +1,14 @@
 import { expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { color } from "three/tsl";
+import { holder } from "../core/holder.ts";
+import { now } from "../draw/blocks/now.ts";
+import { mist } from "../gpu/mist.ts";
+import { LampLighting } from "../gpu/lamplight.ts";
 
 const size = 64;
 
-async function picture(deferred: boolean, castShadow: boolean) {
+async function picture(deferred: boolean, castShadow: boolean, sky = true) {
   const renderer = Object.assign(new THREE.WebGPURenderer(), { deferShaderBuilds: deferred }),
     target = new THREE.RenderTarget(size, size),
     scene = new THREE.Scene(),
@@ -13,31 +17,37 @@ async function picture(deferred: boolean, castShadow: boolean) {
     ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial()),
     material = new THREE.MeshStandardNodeMaterial(),
     box = new THREE.Mesh(new THREE.BoxGeometry(), material),
+    twin = new THREE.Mesh(box.geometry, material),
+    noise = holder(127, 127, 127, 255),
+    fog = new THREE.Fog(0xffffff, 260, 1050),
     built = vi.fn();
-  camera.position.set(4, 4, 6);
+  camera.position.set(0, 2, 7);
   camera.lookAt(0, 0.5, 0);
-  light.position.set(-3, 5, 1);
+  light.position.set(-3, 5, -3);
   light.castShadow = true;
   light.shadow.autoUpdate = false;
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
-  box.position.y = 0.5;
-  box.castShadow = castShadow;
+  box.position.set(-0.7, 0.5, 0);
+  twin.position.set(0.7, 0.5, 0);
+  box.castShadow = twin.castShadow = castShadow;
   material.colorNode = color(0xff5511);
-  scene.add(light, ground);
+  renderer.lighting = new LampLighting();
+  scene.fog = fog;
+  mist(scene, fog, noise, now.night);
+  scene.add(light, new THREE.HemisphereLight(0xffffff, 0xbb9966, sky ? 2 : 0), ground);
   try {
     await renderer.init();
     expect(renderer.backend).toHaveProperty("isWebGPUBackend", true);
     renderer.shadowMap.enabled = true;
     renderer.setRenderTarget(target);
     renderer.deferShaderBuilds = false;
-    await renderer.compileAsync(scene, camera);
     renderer.render(scene, camera);
     renderer.deferShaderBuilds = deferred;
     renderer.debug.onNodeBuilderCreated = (_, renderObject) => {
       if ((renderObject as { object: THREE.Object3D }).object === box) built();
     };
-    scene.add(box);
+    scene.add(box, twin);
     light.shadow.needsUpdate = true;
     renderer.render(scene, camera);
     expect(built.mock.calls.length > 0).toBe(!deferred);
@@ -48,6 +58,7 @@ async function picture(deferred: boolean, castShadow: boolean) {
     expect(built).toHaveBeenCalled();
     return Array.from(await renderer.readRenderTargetPixelsAsync(target, 0, 0, size, size));
   } finally {
+    noise.dispose();
     box.geometry.dispose();
     ground.geometry.dispose();
     material.dispose();
@@ -61,7 +72,13 @@ async function picture(deferred: boolean, castShadow: boolean) {
 test("deferred shaders leave the first draw, then match the synchronous picture and shadow", async () => {
   const synchronous = await picture(false, true);
   expect(synchronous).not.toEqual(await picture(false, false));
-  expect(await picture(true, true)).toEqual(synchronous);
+  const dark = await picture(false, true, false);
+  for (const x of [24, 40]) {
+    const red = (32 * size + x) * 4;
+    expect(synchronous[red]).toBeGreaterThan(dark[red] + 20);
+  }
+  const deferred = await picture(true, true);
+  expect(deferred.every((channel, index) => channel === synchronous[index])).toBe(true);
 });
 
 test("stale and failed shader jobs do not block later builds", async () => {
