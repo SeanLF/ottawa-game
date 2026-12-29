@@ -51,7 +51,7 @@ test("an exhibit far away is drawn by its simpler model", () => {
   const box = () => new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10)),
     close = box(),
     far = box(),
-    exhibit = still(close, { height: 10, radius: 5 }),
+    exhibit = still(close),
     camera = new THREE.PerspectiveCamera();
   simplified(exhibit, far, 100);
   const seen = (z: number) => {
@@ -62,4 +62,14 @@ test("an exhibit far away is drawn by its simpler model", () => {
   };
   assert.deepEqual(seen(50), [true, false]);
   assert.deepEqual(seen(200), [false, true]);
+});
+
+test("a small exhibit stays in the picture however far the visitor flies", () => {
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)),
+    exhibit = still(bench),
+    camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 900, 900);
+  camera.updateMatrixWorld();
+  exhibit.update(camera);
+  assert.equal(bench.visible, true);
 });

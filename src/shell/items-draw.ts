@@ -27,8 +27,7 @@ interface Setup {
 const THIN = 0.12,
   CLEAR = 0.06,
   MOST_DOWNLOADS = 12,
-  BUDGET = 4,
-  SMALLEST = 0.003;
+  BUDGET = 4;
 
 export const facing = <T extends THREE.Object3D>(object: T, front?: number): T => {
   object.rotation.y += front ?? 0;
@@ -69,15 +68,11 @@ export const simplified = (exhibit: THREE.LOD, object: THREE.Object3D, from: num
   });
   exhibit.updateMatrixWorld(true);
 };
-export const still = (
-  object: THREE.Object3D,
-  { height, radius: wide }: Pick<Place, "height" | "radius">,
-): THREE.LOD => {
-  const lod = new THREE.LOD(),
-    { radius } = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
+export const still = (object: THREE.Object3D): THREE.LOD => {
+  const lod = new THREE.LOD();
   lod.position.copy(object.position);
   object.position.set(0, 0, 0);
-  lod.addLevel(object).addLevel(new THREE.Object3D(), Math.max(radius, wide, height / 2) / SMALLEST);
+  lod.addLevel(object);
   lod.updateMatrixWorld(true);
   lod.traverse((one) => {
     one.matrixAutoUpdate = false;
@@ -119,7 +114,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           const quarter = place.turn * (Math.PI / 2);
           if (rooted(object, place)) scene.add(object);
           else {
-            const exhibit = still(grounded(object, place.x, -place.y), place);
+            const exhibit = still(grounded(object, place.x, -place.y));
             exhibit.rotation.y = quarter;
             exhibit.updateMatrix();
             exhibit.updateMatrixWorld(true);

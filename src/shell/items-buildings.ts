@@ -3,7 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../packed/binary.ts";
 import { loadLevel, type Level } from "../buildings/landmark-model.ts";
-import { levelsOf, marks } from "../buildings/marks.ts";
+import { levelsOf, marks, startsOf } from "../buildings/marks.ts";
 import { layout, shape } from "../sites/gas.ts";
 import kinds from "../sites/kinds.json" with { type: "json" };
 import sitesData from "../sites/sites.json" with { type: "json" };
@@ -113,7 +113,6 @@ const centered = (object: THREE.Object3D, { box, square = 0 }: Pick<BuildingRow,
 };
 
 let known: Promise<Map<string, Level[]>> | undefined;
-const SIMPLER = { near: 60, mid: 130, far: 260 };
 const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
   if (row.kind === "gas") return gasStation();
   if (row.kind === "placed") return centered((await load(row.file)).clone(true), row);
@@ -121,9 +120,9 @@ const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
   const levels = (await known).get(row.source) ?? [levelOf(row)],
     whole = async (level: Level) => centered((await loadLevel(row.source, level)).group, row),
     made = await whole(levelOf(row));
-  made.userData.simpler = levels
-    .filter((level) => level in SIMPLER && level !== levelOf(row))
-    .map((level) => ({ from: SIMPLER[level as keyof typeof SIMPLER], make: () => whole(level) }));
+  made.userData.simpler = startsOf(levels)
+    .filter(({ level, from }) => from > 0 && level !== levelOf(row))
+    .map(({ level, from }) => ({ from, make: () => whole(level) }));
   return made;
 };
 

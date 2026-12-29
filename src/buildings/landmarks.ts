@@ -9,7 +9,7 @@ import { me, stands, uni } from "../core/core";
 import { phone, spare, tablet } from "../detail/settings";
 import { boxOf, holds as inRing } from "../rinks/ice";
 import { dreamAt } from "../draw/wave.ts";
-import { marks, type Mark } from "./marks.ts";
+import { LEVELS, marks, WITHOUT, type Mark } from "./marks.ts";
 import { clock } from "../parts/clock";
 import { flock } from "../parts/flock";
 import { solid } from "../parts/skin";
@@ -40,13 +40,6 @@ interface Placed extends Mark {
   body: number;
 }
 const SHAPED = /^(art|statue|bust|fountain)/;
-const LEVELS: [Level, number][] = [
-    ["close", 45],
-    ["near", 130],
-    ["mid", 700],
-    ["far", 12000],
-  ],
-  WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
 const goneAt = (mark: Mark): number => {
   const { only } = mark,

@@ -40,6 +40,13 @@ export interface Mark {
   vapour?: number[][];
 }
 
+export const LEVELS: [Level, number][] = [
+    ["close", 45],
+    ["near", 130],
+    ["mid", 700],
+    ["far", 12000],
+  ],
+  WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];
 const read = (file: string): Promise<Mark[]> =>
   fetch(`/models/${file}`).then((answer) => (answer.ok ? (answer.json() as Promise<Mark[]>) : []));
 export const marks = async (): Promise<Mark[]> =>
@@ -48,3 +55,7 @@ export const levelsOf = ({ levels, mid, flock }: Pick<Mark, "levels" | "mid" | "
   (["close", "near", "mid", "far"] as const).filter((level) =>
     level === "mid" ? Boolean(mid) : (levels?.includes(level) ?? true) && !(flock && level === "far"),
   );
+export const startsOf = (levels: Level[]): { level: Level; from: number }[] => {
+  const table = (levels.includes("mid") ? LEVELS : WITHOUT).filter(([level]) => levels.includes(level));
+  return table.map(([level], at) => ({ level, from: table[at - 1]?.[1] ?? 0 }));
+};
