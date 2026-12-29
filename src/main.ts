@@ -65,6 +65,7 @@ import { aside, buildOf, upToDate } from "./page/news";
 import { placed as standing } from "./placed";
 import { fineTrees, forest, sprout } from "./green/plants";
 import { aimer, flooring } from "./player/aim";
+import { askAgain, type Sight } from "./player/again.ts";
 import { hands } from "./player/hands";
 import { crouched, screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
@@ -1375,6 +1376,8 @@ let rest = true,
   awake = 0,
   told = 0,
   before = 0,
+  frame = 0,
+  surveyed: Sight | null = null,
   clock = 0,
   count = 0,
   slow = 0;
@@ -2316,6 +2319,7 @@ beat.start((now) => {
     dt = Math.min(0.05, raw / 1000) * runs,
     calm = Math.min(dt, 0.1);
   before = now;
+  frame += 1;
   ahead -= (raw / 1000) * (1 - runs);
   uni.uT.value = (now - start) / 1000 + ahead;
   if (curtain.phase === "work") {
@@ -2468,7 +2472,11 @@ beat.start((now) => {
       console.warn("he stood outside", hall.plan.name, me.x.toFixed(), me.y.toFixed());
       walker.put(me.x, me.y, { lift: 0 });
     }
-    survey();
+    const sight: Sight = { x: me.x, y: me.y, look: me.look, frame };
+    if (askAgain(surveyed, sight)) {
+      surveyed = sight;
+      survey();
+    }
   }
   if (!probe.lacks("city")) {
     if (doors.open() && out)
