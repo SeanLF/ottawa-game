@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BoxGeometry, Mesh, Vector3 } from "three";
-import { type Candidate, exhibitOf, fitted } from "./items-infinigen.ts";
+import { type Candidate, exhibitOf, fitted } from "./items-candidates.ts";
 import { visibleBox } from "./items-source.ts";
 
 const row: Candidate = { kind: "lamp_table", from: "abo", size: [0.6, 1.2, 0.8], up: 0.5, turn: 90 };

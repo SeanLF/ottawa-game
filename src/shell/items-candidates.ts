@@ -4,9 +4,9 @@ import { insideSource } from "./items-inside.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source, visibleBox } from "./items-source.ts";
 
-const FOLDER = "/models/infinigen-1/";
+const FOLDER = "/models/indoor-candidates-1/";
 const GROUP = "Indoor candidates",
-  FROM = { ours: "ours", infinigen: "Infinigen", abo: "Amazon", polyhaven: "Poly Haven" };
+  FROM = { ours: "ours", abo: "Amazon", polyhaven: "Poly Haven" };
 
 export interface Candidate {
   kind: string;

@@ -195,6 +195,7 @@ export const fit = (kit: Kit, t: Laid, z: number): void => {
   const chair = (ahead: number, scale = 1, left = 0): void => {
     const seed = Math.round(t.at[0] * 97 + t.at[1] * 89 + ahead * 31 + left * 53 + scale * 7);
     putSeat(kit.paint, "chair", seed, {
+      as: t.kind === "chair" ? "throne" : t.kind === "armchair" ? "armchair" : "chair",
       at: from(t, left, ahead),
       turn: t.turn,
       z,
