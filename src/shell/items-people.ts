@@ -44,8 +44,6 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     "field-2": "Field uniform",
     "guard-3": "Ceremonial guard",
     "dress-2": "Dress uniform",
-    "tee-1": "Canada Day shirt",
-    "captain-1": "Captain Canada",
     "hockey-1": "Hockey player",
     "turnout-1": "Firefighter",
     "tactical-1": "Tactical police",
@@ -73,23 +71,20 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     ["plain", habit.plain[0], "Plain passer-by"],
     ["night", habit.night[0], "Nightlife"],
   ],
-  judges = (["judge", "judge-red", "judge-sash"] as const).flatMap((id) =>
-    (["man", "woman"] as const).flatMap((body): PersonRow[] => {
+  outfits = (["shirt", "captain", "judge", "judge-red", "judge-sash"] as const).flatMap((id) =>
+    (["man", "woman"] as const).map((body): PersonRow => {
       const { model, person, cut, wear } = costumeOf(id, body),
-        name = nameOf(id, body);
-      return model && person && cut
-        ? [
-            {
-              id: `person:${id}-${body}`,
-              name: body === "man" ? name : `${name} (woman)`,
-              body: person,
-              suit: model,
-              as: id,
-              coat: { cut, wear },
-              act: "stand",
-            },
-          ]
-        : [];
+        name = nameOf(id, body),
+        suffix = id.startsWith("judge") ? " (woman)" : ", woman";
+      return {
+        id: `person:${id}-${body}`,
+        name: body === "man" ? name : name + suffix,
+        body: person,
+        suit: model,
+        as: id,
+        coat: { cut, wear },
+        act: "stand",
+      };
     }),
   ),
   rows = (): PersonRow[] => {
@@ -103,12 +98,9 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
       out.push({ id: `person:body-${id}`, name, body });
     for (const [key, name] of Object.entries(SUITS)) {
       const row = (wardrobe.suits as Record<string, { bodies: string[] }>)[key];
-      if (!row) continue;
-      out.push({ id: `person:uniform-${key}`, name, body: row.bodies[0], suit: key });
-      if (key === "tee-1" || key === "captain-1")
-        out.push({ id: `person:uniform-${key}-woman`, name: `${name}, woman`, body: row.bodies[1], suit: key });
+      if (row) out.push({ id: `person:uniform-${key}`, name, body: row.bodies[0], suit: key });
     }
-    out.push(...judges);
+    out.push(...outfits);
     for (const [key, name] of Object.entries(UNIFORMS)) {
       const row = (
         drivers.clothes as Record<
@@ -235,7 +227,7 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
     y = me.y;
   crew.begin();
   crew.put(kind, x, y, 0, 0, 1, act, row.seed ?? 1, 0, row.ill ?? 0);
-  if (row.suit === "captain-1") {
+  if (row.suit === "captain-2") {
     const { caped } = await import("../fly/caped.ts"),
       whole = new THREE.Group();
     whole.position.set(x, 0, -y);

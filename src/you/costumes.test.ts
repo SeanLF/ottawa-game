@@ -20,10 +20,8 @@ test("every costume has a model of its own body for a man and for a woman", () =
     for (const body of ["man", "woman"] as const) {
       const c = costumeOf(id, body);
       assert.ok(nameOf(id, body), id);
-      if (c.model === null || c.person === null || c.cut === null) {
-        assert.ok(c.wear[0] < 0, `${id} is painted on his own body`);
-        continue;
-      }
+      assert.ok(c.model && c.cut && c.wear[0] >= 0, id);
+      assert.notEqual(c.model, "coat-3", id);
       const suit = (wardrobe.suits as Record<string, { bodies: string[] } | undefined>)[c.model];
       assert.ok(c.person.startsWith(body === "man" ? "Male_Adult" : "Female_Adult"), id);
       assert.ok(

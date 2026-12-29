@@ -63,7 +63,8 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
     across = new THREE.Vector3(1, 0, 0),
     hand = new THREE.Vector3(),
     other = new THREE.Vector3(),
-    floors = new Map<string, number>();
+    floors = new Map<string, number>(),
+    shirts = new Map<number, number | null>();
   let cloth: Awaited<ReturnType<typeof flags>> | null = null,
     over: Awaited<ReturnType<typeof worn>> | null = null,
     sewn = false,
@@ -124,6 +125,19 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
         console.warn("nobody carves", String(e));
       },
     );
+  };
+  const shirted = (kind: number): number | null => {
+    const ready = shirts.get(kind);
+    if (ready !== undefined) return ready;
+    shirts.set(kind, null);
+    folk.hire(folk.all[kind].id, "tee-1").then(
+      (id) => {
+        const clothed = folk.all.findIndex((one) => one.id === id);
+        if (clothed >= 0) shirts.set(kind, clothed);
+      },
+      (error: unknown) => console.warn("no event shirt", String(error)),
+    );
+    return null;
   };
   const actOf = (kind: number, does: string): number[] => {
     const [first, count, fps] = folk.all[kind].acts[does] ?? folk.all[kind].acts.stand;
@@ -232,7 +246,19 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
           : quaternion.setFromAxisAngle(up, p.turn + swing + Math.PI / 2),
         size.setScalar(p.size),
       );
-      folk.set(kind, px, py, place, p.act, seed, false, 0, 0, look?.wear ?? null);
+      const dressed = look ? shirted(kind) : null;
+      folk.set(
+        dressed ?? kind,
+        px,
+        py,
+        place,
+        p.act,
+        seed,
+        false,
+        0,
+        0,
+        dressed === null ? null : (look?.wear ?? null),
+      );
       if (trade && does === CARVER.does && folk.palm(kind, false, p.act, other) && folk.palm(kind, true, p.act, hand))
         trade.put(
           other.applyMatrix4(place),

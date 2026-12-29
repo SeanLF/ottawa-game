@@ -74,11 +74,12 @@ test("a knitted hat, one with a brim, a bonnet and a helmet press the brow each 
   assert.deepEqual(
     [
       rimOf("Male_Adult_02", "coat-3"),
+      rimOf("Male_Adult_02", "arctic-1"),
       rimOf("Male_Adult_02", "old-3"),
       rimOf("Female_Adult_03", "old-3"),
       rimOf("Male_Adult_08", "guard-3"),
       rimOf("Male_Adult_12", "hockey-1"),
     ],
-    [0, 1, 2, 1, 3],
+    [0, 0, 1, 2, 1, 3],
   );
 });

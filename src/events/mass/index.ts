@@ -28,7 +28,7 @@ import { aside, BODIES, type Guest, LOW, muchAt, STEP, stepOf, unpacked } from "
 import { asideAt, crowdOf, type CrowdOwn } from "./crowd.ts";
 
 const HOME = "/models/feasts",
-  FIGURES = "figures-2",
+  FIGURES = "figures-3",
   PLACES = "places-2",
   STRIDE = 4;
 const PLAINER = spare ? tablet.crowdPlainer : [5, 24, 66],

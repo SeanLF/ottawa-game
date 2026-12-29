@@ -80,7 +80,7 @@ const clothPaint = ({
 }) => {
   const at = uv(),
     sample = map.sample(at),
-    [garb, ill, swim] = [fit.bits.x, fit.bits.y, fit.bits.z],
+    [garb, ill, swim, facePaint] = [fit.bits.x, fit.bits.y, fit.bits.z.mod(4), fit.bits.z.greaterThan(3.5)],
     rest = fit.position,
     spot = rest.mul(float(1.7).div(skull.y)),
     fate = flat(
@@ -143,7 +143,7 @@ const clothPaint = ({
           color.assign(dead.rgb);
           fire.assign(dead.a);
         });
-        If(fit.dye.w.equal(25).and(garb.lessThan(0.1)).and(at.x.greaterThan(0.6667)), () => {
+        If(facePaint.and(garb.lessThan(0.1)).and(at.x.greaterThan(0.6667)), () => {
           color.assign(cheekAt(color, at));
         });
         If(swim.greaterThan(0.5), () => {

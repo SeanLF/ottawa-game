@@ -501,8 +501,9 @@
         ]
       }
     },
-    "tee-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "tee", "hat": false, "scarf": false, "trousers": true, "sleeve": 0.68}, "coat": {"cut": "tee", "coat": "#c4141c", "second": "#f4eee3", "leather": "#282631", "on": ["boots"]}},
-    "captain-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "captain", "hat": false, "scarf": false, "trousers": true, "mitts": 0.006, "shaft": 0.32}, "coat": {"cut": "captain", "coat": "#c4141c", "second": "#f4eee3", "leather": "#f4eee3", "on": ["gloves", "boots"]}},
+    "arctic-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "parka", "hat": "knit", "fur": true, "pom": true, "trousers": true}, "coat": {"cut": "parka", "coat": "#16181d", "second": "#b8a58a", "leather": "#23262d", "on": ["hat", "gloves", "boots"]}},
+    "tee-1": {"bodies": ["Male_Adult_12", "Female_Adult_09", "Female_Adult_01", "Female_Adult_02", "Female_Adult_03", "Female_Adult_05", "Female_Adult_06", "Female_Adult_07", "Female_Adult_08", "Female_Adult_12", "Female_Adult_14", "Female_Adult_15", "Male_Adult_01", "Male_Adult_02", "Male_Adult_03", "Male_Adult_05", "Male_Adult_06", "Male_Adult_08", "Male_Adult_10", "Male_Adult_15", "Female_Child_01", "Female_Child_02", "Male_Child_01", "Male_Child_02"], "row": {"cut": "tee", "hat": false, "scarf": false, "trousers": true, "sleeve": 0.68}, "coat": {"cut": "tee", "coat": "#c4141c", "second": "#f4eee3", "leather": "#282631", "on": ["boots"], "facePaint": true}},
+    "captain-2": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "captain", "hat": false, "scarf": false, "trousers": true, "mitts": 0.006, "shaft": 0.32}, "coat": {"cut": "captain", "coat": "#c4141c", "second": "#f4eee3", "leather": "#f4eee3", "on": ["gloves", "boots"]}},
     "robe-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "robe", "hat": false, "scarf": false, "sash": true, "trousers": true, "puffed": 0.014}, "coat": {"cut": "robe", "coat": "#202026", "second": "#f0eade", "leather": "#202026", "on": ["boots"]}},
     "hockey-1": {
       "bodies": [

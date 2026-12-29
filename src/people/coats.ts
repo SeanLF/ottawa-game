@@ -920,10 +920,11 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
         ),
       );
     else if (row.trousers) {
-      const pads = row.pads;
+      const pads = row.pads,
+        ankle = row.cut === "captain" ? shaft - 0.035 : 0.05;
       limbs.push(
         tube(
-          steps(row.knee ? row.knee * tall : 0.05, reach, pads ? 0.024 : 0.035),
+          steps(row.knee ? row.knee * tall : ankle, reach, pads ? 0.024 : 0.035),
           pads
             ? (y: number) =>
                 pads[1] + (pads[2] - pads[1]) * (1 - easing(pads[0] * tall - 0.012, pads[0] * tall + 0.012, y))
@@ -939,7 +940,13 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
     if (row.boots !== false && shaft)
       tube(
         steps(row.kilt ? 0.062 : 0.045, shaft, 0.025),
-        old ? 0.007 : serge ? (y: number) => 0.011 + 0.014 * Math.max(0, 1 - y / 0.18) : 0.014,
+        row.cut === "captain"
+          ? 0.024
+          : old
+            ? 0.007
+            : serge
+              ? (y: number) => 0.011 + 0.014 * Math.max(0, 1 - y / 0.18)
+              : 0.014,
         PIECE.boot,
         true,
       );

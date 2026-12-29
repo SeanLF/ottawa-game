@@ -188,7 +188,7 @@ const RIMS: Record<string, Coat["rim"]> = {
   helmet: helmetRim,
   brim: () => 0.06,
 };
-const THICK = new Set(["hockey", "turnout"]);
+const THICK = new Set(["hockey", "turnout", "parka"]);
 const mixed = async (r: Recipe): Promise<Look> => {
   hand ??= painter();
   const beard = beardOf(r),
@@ -265,7 +265,8 @@ const mixed = async (r: Recipe): Promise<Look> => {
         coats.get(model) ??
         Promise.all([
           shape(`${donor}-${model}`),
-          (rows.bare.includes(r.trousers) || (rows.robes.includes(r.trousers) && model === "coat-3")) &&
+          model === "coat-3" &&
+          (rows.bare.includes(r.trousers) || rows.robes.includes(r.trousers)) &&
           shodAs(r.trousers) in people
             ? shape(`${shodAs(r.trousers)}-${model}`)
             : null,
@@ -282,11 +283,11 @@ const mixed = async (r: Recipe): Promise<Look> => {
                 old,
                 was,
                 now: skull,
-                rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"],
+                rim: RIMS[!old || hat === "knit" ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"],
                 short: own?.cut === "tee",
                 gloved: own !== null && (own.wear[3] & WORN.gloves) > 0,
                 covered,
-                tucks: !old || (own !== null && own.cut !== null && THICK.has(own.cut)),
+                tucks: !old || (own !== null && THICK.has(own.cut)),
                 [shodAs(r.trousers) === r.trousers ? "legs" : "boots"]: legs && !old ? cut(legs) : undefined,
               },
               more,

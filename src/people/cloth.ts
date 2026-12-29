@@ -1,6 +1,6 @@
 import type { Node } from "three/webgpu";
 import { array, attribute, float, positionGeometry, uv, varying, vec2, vec3, vec4 } from "three/tsl";
-import { ABOARD, BARE, GREY, ILL, WORN } from "./clothes.ts";
+import { ABOARD, BARE, FACEPAINT, GREY, ILL, WORN } from "./clothes.ts";
 import { hiddenCloth, wears } from "./garments.ts";
 import rows from "./wardrobe.json" with { type: "json" };
 
@@ -76,7 +76,7 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
     hair,
     fit: (p: V3) => hat.select(p, skull.add(p.sub(skull).mul(worn.equal(4).select(float(0), puff).mul(1.5).add(1)))),
     comb: (n: V3) => hair.select(vec3(scalp.x, scalp.y.max(scalp.xz.length().mul(-0.3)), scalp.z).normalize(), n),
-    bits: flat(vec4(kind, illness, swim, flags)),
+    bits: flat(vec4(kind, illness, swim.add(wears(wear.w, FACEPAINT).select(float(4), float(0))), flags)),
     dye: flat(vec4(colour, cut)),
     accent: flat(vec4(accent, leg)),
     position: rest.xyz,
