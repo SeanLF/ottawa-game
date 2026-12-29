@@ -1,3 +1,4 @@
+import { lensOf } from "../contracts/vehicles.ts";
 import * as THREE from "three";
 import { z } from "zod";
 import { headbeams } from "../draw/blocks/headbeam.ts";
@@ -11,6 +12,8 @@ export interface Lamped {
   dy: number;
   front: number;
   lamp?: string;
+  model?: string;
+  lensShift?: number;
   shine?: number;
   above?: number;
 }
@@ -82,8 +85,9 @@ const placeLamp = (spot: THREE.SpotLight, car: Lamped, row: Lamp): void => {
     spot.target.position.set(car.x, spot.position.y - rules.reach, -car.y);
     return;
   }
-  const ahead = car.front + 0.1;
-  spot.position.set(car.x + car.dx * ahead, car.z + row.high, -(car.y + car.dy * ahead));
+  const pane = car.model && lensOf(car.model)?.head,
+    ahead = pane ? pane[2] + (car.lensShift ?? 0) : car.front + 0.1;
+  spot.position.set(car.x + car.dx * ahead, car.z + (pane ? pane[1] : row.high), -(car.y + car.dy * ahead));
   spot.target.position.set(spot.position.x + car.dx, spot.position.y - rules.falls, spot.position.z - car.dy);
 };
 export const headlights = (scene: THREE.Object3D) => {

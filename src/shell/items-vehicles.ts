@@ -1,3 +1,4 @@
+import cityKinds from "../transit/kinds.json" with { type: "json" };
 import * as THREE from "three";
 import vehicles from "../contracts/vehicles.json" with { type: "json" };
 import traffic from "../traffic/traffic.json" with { type: "json" };
@@ -140,7 +141,16 @@ export const vehicleSource: Source = {
         return {
           ...vehicleOf(kind),
           ...(row && { wide: row.wide, deep: row.long }),
-          ...(row && lamp && { beam: { lamp, front: row.front } }),
+          ...(row &&
+            lamp && {
+              beam: {
+                model: kind,
+                lamp,
+                front: row.front,
+                lensShift:
+                  plan?.kind === "transit" ? row.front - cityKinds[plan.id === "bendy" ? "bendy" : "bus"].front : 0,
+              },
+            }),
         };
       }),
     ),

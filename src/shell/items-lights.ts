@@ -18,9 +18,7 @@ export const shining = (places: readonly Shown[], x: number, y: number): Lit[] =
     }),
   );
 export const beaming = (places: readonly Place[]): Lamped[] =>
-  places.flatMap(({ x, y, beam }) =>
-    beam ? [{ x, y, z: field.height, dx: 0, dy: -1, front: beam.front, lamp: beam.lamp, above: 0 }] : [],
-  );
+  places.flatMap(({ x, y, beam }) => (beam ? [{ x, y, z: field.height, dx: 0, dy: -1, ...beam, above: 0 }] : []));
 export const galleryLights = (scene: THREE.Scene, places: readonly Place[], shown: () => readonly Shown[]) => {
   const burning = lamps(scene),
     heads = headlights(scene),

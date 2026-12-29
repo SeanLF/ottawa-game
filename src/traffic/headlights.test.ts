@@ -111,3 +111,12 @@ test("every bicycle model has a lamp, at most a sixth of a car's and with a shor
     assert.ok((row.reach ?? rules.reach) < rules.reach / 2, model);
   }
 });
+
+test("a road beam starts between the model's panes", () => {
+  const lamps = headlights(new Scene());
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), model: "sedan" }, []);
+  const [spot] = lamps.spots;
+  assert.equal(spot.position.x, vehicles.lenses.models.sedan.head[2]);
+  assert.equal(spot.position.y, 1 + vehicles.lenses.models.sedan.head[1]);
+  assert.equal(Math.abs(spot.position.z), 0);
+});

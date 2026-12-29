@@ -1,3 +1,4 @@
+import transitKinds from "./transit/kinds.json" with { type: "json" };
 import { kinds } from "./draw/kinds";
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
@@ -2377,10 +2378,28 @@ beat.start((now) => {
         { ride, x, y, z, face } = pose;
       screened(!ride && within(beds(x, y), x, y));
       const lamp = ride && lampOf(ride, engined(ride)),
+        model = taken.now?.model ?? (ride === "car" ? "sedan" : (ride ?? undefined)),
+        lensShift =
+          ride === "bus"
+            ? rows.bus.long - transitKinds.bus.front
+            : ride === "articulated"
+              ? rows.articulated.long - transitKinds.bendy.front
+              : 0,
         his =
           flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
           (lamp && ride
-            ? { x, y, z, dx: Math.cos(face), dy: Math.sin(face), front: rows[ride].long, lamp, above: 0 }
+            ? {
+                x,
+                y,
+                z,
+                dx: Math.cos(face),
+                dy: Math.sin(face),
+                front: rows[ride].long,
+                lamp,
+                model,
+                lensShift,
+                above: 0,
+              }
             : null);
       heads.step(uni.uNight.value, me, his, [
         ...(wheels.now?.rides ?? [])
