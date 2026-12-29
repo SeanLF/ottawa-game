@@ -2,25 +2,11 @@ import { FLATS, LIVED_TOWERS, LUCK } from "../houses/lot.ts";
 import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import {
-  attribute,
-  cameraPosition,
-  float,
-  max,
-  min,
-  mix,
-  normalWorldGeometry,
-  positionWorld,
-  smoothstep,
-  step,
-  uniformArray,
-  varying,
-  vec2,
-  vec3,
-  vec4,
-} from "three/tsl";
+import { attribute, float, max, min, mix, smoothstep, step, uniformArray, varying, vec2, vec3, vec4 } from "three/tsl";
 import { lights, shut } from "../draw/blocks/now.ts";
 import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
+
+import { revealShade, viewSlip } from "./window.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -29,7 +15,6 @@ type Table = ReturnType<typeof table>;
 
 const TALLEST = 999,
   TOPS = { flat: 0, round: 1, pointed: 2 },
-  DEEP = 0.24,
   BAR = 0.04,
   CROWN = 0.6,
   SHOP = { every: 4.6, half: 2.05, sill: 0.35, under: 1 },
@@ -79,6 +64,7 @@ export interface Openings {
   trim: F;
   panel: F;
   shade: F;
+  reveal: F;
   blind: F;
   frame: V3;
   lit: F;
@@ -250,13 +236,6 @@ const reliefOf = ({ x, y, half, each, wide, sells, under, raised, shown }: Grid,
       .mul(shown);
   return { proud, panel, shade: mix(shade, float(1), proud) };
 };
-const slipOf = (at: V4, glass: F) => {
-  const n = normalWorldGeometry,
-    along = vec3(n.z, 0, n.x.negate()),
-    ray = positionWorld.sub(cameraPosition).normalize(),
-    way = positionWorld.dFdx().dot(along).mul(at.x.dFdx()).add(positionWorld.dFdy().dot(along).mul(at.x.dFdy())).sign();
-  return vec2(ray.dot(along).mul(way), ray.y).div(ray.dot(n).abs().max(0.2)).mul(glass.oneMinus().mul(DEEP));
-};
 export const openings = (wall: Wall): Openings => {
   const laid = plan(wall),
     { at, more, tone } = laid,
@@ -265,7 +244,7 @@ export const openings = (wall: Wall): Openings => {
     { x, y, half, sill, head, top, cells, shown, bay, level, wide, sells } = grid,
     soft = vec2(at.x.fwidth(), at.y.fwidth()).add(0.002),
     wider = max(soft.x, soft.y) as unknown as F,
-    slip = slipOf(at as unknown as V4, glass),
+    slip = viewSlip(at.x as unknown as F, glass),
     { proud, panel, shade } = reliefOf(grid, soft);
   const inside = (u: F, v: F, grown: F | number): F =>
       smoothstep(wider.negate(), wider, shapeOf(u, v, half, head, top).sub(grown))
@@ -301,6 +280,7 @@ export const openings = (wall: Wall): Openings => {
       .sub(hole)
       .clamp(0, 1) as unknown as F,
     panel: panel as unknown as F,
+    reveal: revealShade(vec2(gx, gy), slip, half, sells as F),
     shade: shade as unknown as F,
     blind: step(0.7, luck)
       .mul(glass.oneMinus())

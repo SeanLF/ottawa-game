@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { test } from "node:test";
+import { uniform, vec3 } from "three/tsl";
+import { type Node, Texture, TextureLoader, TextureNode } from "three/webgpu";
+import { cleared } from "../winter/cleared.ts";
+import type { Stuff } from "./light.ts";
+import { cityWall, partWall } from "./openings.ts";
+import window from "./window.json" with { type: "json" };
+
+test("a recessed pane has a finite reach and its head and one jamb are darker", () => {
+  const {
+    recess,
+    reach,
+    revealShade: { head, sill, left, right },
+  } = window;
+  assert.ok(0 < recess && recess < reach && reach < 0.5);
+  assert.ok(0 < head && head < sill && sill < 1);
+  assert.ok(0 < left && left < right && right < 1);
+});
+
+test("the shared wall shader keeps its node and texture budgets", async (t) => {
+  const hooks = registerHooks({
+    resolve(specifier, context, next) {
+      try {
+        return next(specifier, context);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ERR_MODULE_NOT_FOUND" || !specifier.startsWith(".")) throw error;
+        return next(`${specifier}.ts`, context);
+      }
+    },
+    load(url, context, next) {
+      const result = next(url, url.endsWith(".json") ? { ...context, importAttributes: { type: "json" } } : context);
+      if (!url.endsWith("/gpu/sets.ts") && !url.endsWith("/gpu/light.ts")) return result;
+      return {
+        ...result,
+        source: String(result.source).replace(/import\.meta\.glob<string>\(.*\)/, "{} as Record<string, string>"),
+      };
+    },
+  });
+  t.after(() => hooks.deregister());
+  t.mock.method(TextureLoader.prototype, "load", () => new Texture());
+  const globals = { location: new URL("https://example.test"), addEventListener: () => {} };
+  for (const [name, value] of Object.entries(globals)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, name, previous);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+  const { wallSkin } = await import("./skins.ts");
+  const season = uniform(0),
+    world = {
+      noise: new Texture(),
+      land: null,
+      night: season,
+      snow: season,
+      wet: season,
+      rain: season,
+      ice: season,
+      cleared,
+    };
+  const costs = [partWall(), cityWall(() => vec3(0))].map((from) => {
+    const { colorNode, normalNode, roughnessNode, aoNode, metalnessNode, emissiveNode, maskNode } = wallSkin(
+      world,
+      from,
+    ) as Stuff;
+    const nodes = new Set<Node>();
+    for (const root of [colorNode, normalNode, roughnessNode, aoNode, metalnessNode, emissiveNode, maskNode]) {
+      root?.traverse((node) => nodes.add(node));
+    }
+    return { nodes: nodes.size, samples: [...nodes].filter((node) => node instanceof TextureNode).length };
+  });
+  t.diagnostic(JSON.stringify(costs));
+  const baseline = [1780, 1858],
+    current = [1799, 1877];
+  for (const [i, cost] of costs.entries()) {
+    assert.ok(cost.nodes <= current[i] && current[i] <= Math.floor((baseline[i] * 4) / 3));
+    assert.equal(cost.samples, 47);
+  }
+});

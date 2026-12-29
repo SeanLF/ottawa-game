@@ -1,0 +1,12 @@
+{
+  "recess": 0.22,
+  "reach": 0.42,
+  "facingFloor": 0.2,
+  "revealShade": {
+    "head": 0.24,
+    "sill": 0.58,
+    "left": 0.37,
+    "right": 0.53,
+    "shop": 0.4
+  }
+}

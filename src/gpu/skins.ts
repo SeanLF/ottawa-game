@@ -302,7 +302,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
     { hole, pane, bar, frame, lit } = seen,
     flat = max(pane, hole.mul(0.6)),
     clear = pane.mul(bar.oneMinus()),
-    wall = look.get("colour").mul(hole.sub(pane).clamp(0, 1).mul(0.6).oneMinus()).mul(seen.shade);
+    wall = look.get("colour").mul(hole.sub(pane).clamp(0, 1).mul(seen.reveal.oneMinus()).oneMinus()).mul(seen.shade);
   part.name = "part";
   part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.17, 0.16, 0.14), seen.blind), pane), frame, bar);
   part.normalNode = mix(normal, normalView, flat).normalize();
