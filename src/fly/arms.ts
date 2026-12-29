@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { me as him } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { MINE } from "../people/mine";
@@ -7,7 +6,8 @@ import { EYE, headless } from "../player/headless.ts";
 import type { Flyer } from "./flight.ts";
 import { cape } from "./cape.ts";
 import { type Held, type Limbs, limbs, spring } from "./limbs.ts";
-import { CROUCH, leans, nearer, OFF, shares, type Stance, STANCES } from "./stage.ts";
+import { CROUCH, leans, OFF, shares, type Stance, STANCES } from "./stage.ts";
+import { MOVING } from "../draw/blocks/moves.ts";
 
 const ONLY: Act = [0, 1, 0, 0],
   MIDDLE = 0.95,
@@ -30,8 +30,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     return r.json();
   });
   const held = limbs(about),
-    floor = { value: 0 },
-    me = await figure(MINE.body, about.bones.length, 1, floor, held.cells, false, true),
+    me = await figure(MINE.body, about.bones.length, 1, { value: 0 }, held.cells, false, true),
     all = new THREE.Group(),
     body = new THREE.Group(),
     share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });
@@ -66,7 +65,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const add = (bone: string, x: number, y: number, z: number): void => {
     held.nudge(bone).set(x, y, z);
   };
-  const [skin, shade] = me.whole.children as [THREE.Mesh, THREE.Mesh],
+  const [skin] = me.whole.children as [THREE.Mesh],
     cuts = headless(about.bones),
     head = about.bones.indexOf("head"),
     joint = new THREE.Matrix4(),
@@ -78,7 +77,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     beat = 0,
     hangs = 1;
   return (dt, p) => {
-    all.visible = p !== null && (!p.within || Boolean(p.sees));
+    all.visible = p !== null;
     cloth.mesh.visible = false;
     if (!p) {
       fresh = true;
@@ -101,8 +100,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
       for (const one of [lean, leg, shin, arm]) one.still();
     }
     if (dt) slows += ((Math.hypot(was.x, was.z) - Math.abs(p.ahead)) / dt - slows) * ease(9);
-    floor.value = p.under(p.x, p.y);
-    const over = p.z - floor.value,
+    const over = p.z - p.under(p.x, p.y),
       going = { ahead: p.ahead, rise, slows, over, falls, stage, clock, drop },
       want = shares(going, Boolean(p.sees)),
       sudden = drop ? 8 : stage && stage.act !== "off" ? 24 : falls ? 9 : stage ? 13 : 6;
@@ -196,10 +194,11 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     all.position.set(p.x, p.z + MIDDLE + (planted ? 0 : Math.sin(t * 1.35) * row.hover * idle), -p.y);
     all.quaternion.copy(now);
     me.play(ONLY, 0);
-    shade.visible = !p.sees;
+    const hidden = Boolean(p.within) && !p.sees;
+    if (hidden) skin.layers.set(MOVING);
+    else skin.layers.enable(0);
     cuts(skin, p.sees ? (p.holds ? "armless" : "headless") : "whole");
     hangs += (Number(!planted) - hangs) * ease(12);
-    all.scale.setScalar(p.sees ? 1 + (nearer(him.lift) - 1) * hangs : 1);
     if (p.sees) {
       all.updateWorldMatrix(false, true);
       eye.copy(EYE).applyMatrix4(me.joint(head, joint)).applyMatrix4(me.whole.matrixWorld).sub(p.sees);

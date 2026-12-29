@@ -3,6 +3,8 @@ import { me as body, uni } from "../core/core";
 import { MINE } from "../people/mine";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
+import { MOVING } from "../draw/blocks/moves.ts";
+import { headless } from "../player/headless.ts";
 import { burner } from "./burner";
 import { basket, cloth, FIRE, flame, MOUTH, net, rig } from "./envelope.ts";
 import type { Flyer } from "./flight.ts";
@@ -41,12 +43,13 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
   });
   const held = limbs(about),
     stands = Object.fromEntries(STANCES.map((n) => [n, Number(n === "stands")])) as Record<Stance, number>,
-    floor = { value: 0 },
-    me = await figure(MINE.body, about.bones.length, 1, floor, held.cells, false, false, false, "real"),
+    me = await figure(MINE.body, about.bones.length, 1, { value: 0 }, held.cells, false, false, false, "real"),
+    [skin] = me.whole.children as [THREE.Mesh],
+    cuts = headless(about.bones),
     all = new THREE.Group(),
     high = new THREE.Group(),
     roars = burner();
-  const canvas = solid(cloth(), floor, {
+  const canvas = solid(cloth(), {
       roughness: 0.92,
       emissive: 0xff9a45,
       emissiveMap: lights(),
@@ -68,9 +71,9 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
   me.feel.uHands.value = about.hands.map((p) => new THREE.Vector3(...p));
   me.whole.position.y = BOARDS;
   high.position.y = MOUTH;
-  high.add(canvas, solid(net(), floor, { roughness: 0.95 }));
+  high.add(canvas, solid(net(), { roughness: 0.95 }));
   fire.position.y = FIRE;
-  all.add(me.whole, solid(basket(), floor, { roughness: 0.85 }), solid(rig(), floor, { roughness: 0.6 }), high, fire);
+  all.add(me.whole, solid(basket(), { roughness: 0.85 }), solid(rig(), { roughness: 0.6 }), high, fire);
   all.name = "balloon";
   all.visible = false;
   scene.add(all);
@@ -92,7 +95,6 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
     full += (1 - full) * eased(FILLS, dt);
     turned += Math.atan2(Math.sin(look - turned), Math.cos(look - turned)) * eased(5, dt);
     roars(Number(sky.burns));
-    floor.value = p.under(p.x, p.y);
     aloft(all, p, Math.sin(t * 0.7) * SWINGS, p.lean + Math.sin(t * 0.53 + 1) * SWINGS, Math.sin(t * 0.8) * row.hover);
     high.scale.set(0.45 + 0.55 * full, 0.55 + 0.45 * full, 0.45 + 0.55 * full);
     fire.visible = burns > LIT;
@@ -103,8 +105,10 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
     );
     for (const m of lit)
       m.emissiveIntensity = burns * GLOWS * (DAY + (1 - DAY) * uni.uNight.value) * (0.94 + 0.06 * Math.sin(t * 29));
-    me.whole.visible = !p.within;
-    if (p.within) return;
+    const hidden = Boolean(p.within) && !p.sees;
+    if (hidden) skin.layers.set(MOVING);
+    else skin.layers.enable(0);
+    cuts(skin, p.sees ? "headless" : "whole");
     me.whole.rotation.y = Math.PI / 2 + turned;
     held.nudge("upperarm_r").set(REACHES * burns, 0, 0);
     held.nudge("lowerarm_r").set(-BENDS * burns, 0, 0);

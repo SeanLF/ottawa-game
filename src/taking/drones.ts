@@ -212,7 +212,6 @@ interface Unit {
   arms: THREE.Group[];
   spins: THREE.Mesh[];
   blurs: THREE.Mesh[];
-  floor: THREE.IUniform<number>;
   beam: THREE.Mesh;
   pool: THREE.Mesh;
 }
@@ -242,8 +241,7 @@ export const looks = (scene: THREE.Scene) => {
     way = new THREE.Vector3();
   const make = (): Unit => {
     const whole = new THREE.Group(),
-      floor = { value: 0 },
-      body = solid(parts.hull, floor, { roughness: 0.45 }),
+      body = solid(parts.hull, { roughness: 0.45 }),
       spins: THREE.Mesh[] = [],
       blurs: THREE.Mesh[] = [],
       beam = new THREE.Mesh(parts.cone, light),
@@ -268,7 +266,7 @@ export const looks = (scene: THREE.Scene) => {
     whole.add(body, ...arms);
     whole.visible = false;
     scene.add(whole, beam, pool);
-    const one = { whole, body, arms, spins, blurs, floor, beam, pool };
+    const one = { whole, body, arms, spins, blurs, beam, pool };
     units.push(one);
     return one;
   };
@@ -290,9 +288,7 @@ export const looks = (scene: THREE.Scene) => {
           s = Math.sin(d.face),
           fell = d.fell === null ? 0 : (d.lies ?? t) - d.fell,
           since = d.lies === null ? 0 : t - d.lies,
-          apart = Math.min(1, since / 0.22),
-          low = top(d.x, d.y);
-        u.floor.value = low;
+          apart = Math.min(1, since / 0.22);
         u.whole.position.set(d.x, d.z + (d.lies === null ? 0 : 0.14), -d.y);
         u.whole.rotation.set(
           d.fell === null
