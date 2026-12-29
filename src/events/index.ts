@@ -1,5 +1,5 @@
 import { paintOf } from "../placed/event-paint.ts";
-import { pieceOf } from "./pieces.ts";
+import { pieceOf } from "../design/festival.ts";
 import { hashNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { NodeMaterial } from "three/webgpu";

@@ -7,7 +7,7 @@ import type { Place } from "./party.ts";
 import events from "./events.json" with { type: "json" };
 import plinths from "./ice/plinths.json" with { type: "json" };
 import type { EventRow } from "./on.ts";
-import { pieceOf } from "./pieces.ts";
+import { pieceOf } from "../design/festival.ts";
 
 const rows = events as unknown as EventRow[];
 const PLINTHS: Record<string, number[]> = plinths;

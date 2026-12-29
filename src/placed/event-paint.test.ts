@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pieceOf, variantsOf } from "../events/pieces.ts";
+import { pieceOf, variantsOf } from "../design/festival.ts";
 import { LEVELS } from "./rows.ts";
 import { shown } from "./events.ts";
 import { maskOf, paintOf, paints } from "./event-paint.ts";

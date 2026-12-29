@@ -44,7 +44,7 @@ await sharp({
   .webp({ lossless: true })
   .toFile(new URL("embassy-flags.webp", root).pathname);
 await writeFile(
-  new URL("atlas.json", here),
+  new URL("../draw/blocks/flag-atlas.json", here),
   JSON.stringify(
     {
       width: 1024,
