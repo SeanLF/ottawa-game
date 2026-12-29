@@ -1,7 +1,6 @@
 import { shows } from "../cities/city";
 import { neonStrength, neonWave } from "../neon/values";
 import * as THREE from "three/webgpu";
-import type { WebGLRenderer } from "three";
 import type { Node } from "three/webgpu";
 import {
   attribute,
@@ -23,6 +22,7 @@ import {
 } from "three/tsl";
 import { billboard, each, pieces } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
+import { into } from "../draw/blocks/offscreen.ts";
 import { grown, hung, type Standing } from "./bulbs.ts";
 import { me } from "../core/core";
 import { named, open } from "../events/on.ts";
@@ -73,8 +73,7 @@ const thrown = (film: THREE.Texture, glass: boolean, on: Node<"float">) => {
   return material;
 };
 interface Slide {
-  mesh: THREE.Mesh;
-  ready: boolean;
+  scene: THREE.Scene;
   uT: { value: number };
   uMix: { value: number };
 }
@@ -94,12 +93,7 @@ export const strung = (rows: readonly (readonly number[])[]): THREE.Mesh => {
   );
   return bulbs;
 };
-export const lights = (
-  scene: THREE.Scene,
-  renderer: WebGLRenderer,
-  shown: (file: string) => THREE.Object3D | null,
-  land: Standing,
-) => {
+export const lights = (scene: THREE.Scene, shown: (file: string) => THREE.Object3D | null, land: Standing) => {
   let film: THREE.WebGLRenderTarget | null = null,
     stone: THREE.MeshBasicNodeMaterial | null = null,
     glass: THREE.MeshBasicNodeMaterial | null = null,
@@ -112,7 +106,7 @@ export const lights = (
     last = 0;
   const over = new Map<THREE.Object3D, THREE.Group>(),
     sheet = new THREE.PlaneGeometry(2, 2),
-    flat = new THREE.Camera(),
+    flat = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1),
     lit = uniform(0),
     made = new Map<string, Slide>();
   const slide = (name: string): Slide => {
@@ -127,7 +121,7 @@ export const lights = (
         fog: false,
       }),
       mesh = new THREE.Mesh(sheet, material),
-      one: Slide = { mesh, ready: false, uT, uMix };
+      one: Slide = { scene: new THREE.Scene().add(mesh), uT, uMix };
     material.fragmentNode = Fn(() => {
       const p = vec2(uv().x.sub(0.5).mul(wide), uv().y.mul(high)),
         at = sceneOf[name](p, uT);
@@ -135,37 +129,24 @@ export const lights = (
     })();
     mesh.frustumCulled = false;
     made.set(name, one);
-    renderer.compileAsync(mesh, flat).then(
-      () => {
-        one.ready = true;
-      },
-      (e: unknown) => {
-        console.warn("no scene", name, String(e));
-      },
-    );
     return one;
   };
   const paints = (season: Season, t: number): void => {
     const { now, next, over: come, age, fresh } = reel(season, t),
       a = slide(now),
       b = slide(next),
-      target = film as THREE.WebGLRenderTarget,
-      before = renderer.getRenderTarget(),
-      clears = renderer.autoClear;
-    renderer.setRenderTarget(target);
-    renderer.autoClear = false;
-    renderer.clear();
+      target = film as THREE.WebGLRenderTarget;
+    let first = true;
     for (const [one, clock, much] of [
       [a, age, 1],
       [b, fresh, come],
     ] as const)
-      if (one.ready && much > 0) {
+      if (much > 0) {
         one.uT.value = clock;
         one.uMix.value = much;
-        renderer.render(one.mesh, flat);
+        into(target, one.scene, flat, first);
+        first = false;
       }
-    renderer.autoClear = clears;
-    renderer.setRenderTarget(before);
   };
   const covers = (thing: THREE.Object3D): THREE.Group => {
     const old = over.get(thing);
@@ -240,7 +221,6 @@ export const lights = (
       was = season;
       since = t;
     }
-    if (!slide(reel(season, skips()).now).ready) since = t;
     frame += 1;
     if (frame % EVERY === 0 || t - last > 0.5) {
       last = t;
