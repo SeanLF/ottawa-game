@@ -9,7 +9,7 @@ import type { Terrain } from "../city/terrain";
 import { CELL, me, still, uni } from "../core/core";
 import { input } from "../core/controls";
 import type { Hit } from "../page/cursor";
-import { type Deck, deckAt, younger } from "../bridge/decks";
+import { bellyAt, type Deck, deckAt, younger } from "../bridge/decks";
 import { stairAt } from "../stairs";
 import { spiralAt, tight } from "../stairs/spirals";
 import { narrows } from "../water/gates";
@@ -2169,7 +2169,7 @@ export const player = ({
         sides: shot === "eyes" || shot === "photo" ? [] : flanks(nearby.boxes, me.x, me.y, eye ?? 0),
         ground: (x, y) => surface(x, y, top),
         posts: nearby.posts,
-        lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top),
+        lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) ?? bellyAt(x, y, top),
       },
     );
     jet.inside = shot === "eyes" && view.away() < CABIN;
