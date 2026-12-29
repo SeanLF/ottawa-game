@@ -9,6 +9,7 @@ import {
   output,
   packNormalToRGB,
   pass,
+  roughness,
   rtt,
   sample,
   screenUV,
@@ -17,6 +18,7 @@ import {
   vec4,
   velocity,
 } from "three/tsl";
+import { uni } from "../core/core";
 import { finished } from "../look/colours.ts";
 import { guest } from "./guest";
 import { overlay } from "./overlay.ts";
@@ -27,6 +29,7 @@ import { sharpen } from "three/addons/tsl/display/SharpenNode.js";
 import { taau } from "three/addons/tsl/display/TAAUNode.js";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
 import type { CityView, RoomView } from "../contracts/picture";
+import { mirrored, withRough } from "./mirrored.ts";
 import { owned } from "./scene-pipes";
 import { rooms } from "./shapes";
 
@@ -51,14 +54,26 @@ export const once = (
     main = pass(scene, eye, { samples: 0 }),
     depth = main.getTextureNode("depth"),
     dark = ao(depth, null as never, eye);
-  main.setMRT(mrt({ output, velocity }));
+  main.setMRT(mrt({ output, velocity: withRough(velocity, roughness) }));
   dark.radius.value = 1.6;
   dark.thickness.value = 1.2;
   dark.scale.value = 1.25;
   dark.useTemporalFiltering = true;
   const raw = main.getTextureNode() as unknown as THREE.Node<"vec4">,
+    wet = mirrored({
+      picture: main.getTextureNode() as never,
+      depth: depth as never,
+      rough: main.getTextureNode("velocity").sample(screenUV).a as never,
+      eye,
+      wet: () => uni.uWet.value + uni.uIce.value,
+    }),
     shaded = rtt(
-      vec4(raw.rgb.mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))), 1),
+      vec4(
+        wet
+          .over(raw.rgb as never)
+          .mul(mix(1, dark.getTextureNode().sample(screenUV).r, clearOf(scene, main).mul(SHADE))),
+        1,
+      ),
     ),
     steady = taau(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),
@@ -75,6 +90,7 @@ export const once = (
       shaded.setResolutionScale(share);
       glow.setResolutionScale(share / 2);
       dark.resolutionScale = share / 2;
+      wet.drawAt(share);
     },
     dispose: () => {
       line.dispose();
@@ -83,6 +99,7 @@ export const once = (
       steady.dispose();
       shaded.dispose();
       dark.dispose();
+      wet.dispose();
       main.dispose();
     },
   };
