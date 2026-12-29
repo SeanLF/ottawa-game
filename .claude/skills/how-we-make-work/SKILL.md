@@ -8,15 +8,35 @@ description: Use with delegating-runs before you write a run brief, pick the nex
 
 Load `delegating-runs` first.
 
-- **Tracker:** GitHub Issues, Project 3. One open list per area (#229 to #242); a run is a sub-issue of one.
-- **Users:** Sean tonight, on a hot iPhone 15 Pro and a Mac; players of the public page.
+- **Tracker:** GitHub Issues, one open list per area (#229 to #241). #253 is the look and speed, #252 cities, #240 the code, #242 the idea bank.
+- **Users:** Sean on a Mac in Safari; then players of the public page.
 - **Names:** it is "Ottawa" everywhere.
 - **Places:** one repository, `~/Developer/ottawa-game`: the game, the city builder (`builder/`) and the scripts (`tools/`). `~/Developer/ottawa-workshop` holds what git does not: city data (`grow`), worktrees (`lanes`), source models, sounds, `trials/local.sh` and the old website (`first-site`).
 - **Checks:** `mise run gate`; a release takes only a commit that `~/Developer/_dotfiles/bin/gate` has passed.
 
 ## The board remembers
 
-A session forgets; the issue does not. Before the next step starts, the issue has what Sean decided (his words, short), what was measured and how, and the open steps as a checklist. A job for another model names its issue; its result goes there before its lane goes. The repository is public: no private links, home network or names.
+A session forgets; the issue does not. Before the next step starts, the issue has what Sean decided (his words, short), what was measured and how, and the open steps as a checklist. The repository is public: no private links, home network or names.
+
+- The body is the state: rewrite it when the state changes. Comments are the diary.
+- An idea nobody has planned is one line in #242, never an issue of its own.
+- A new issue only when no open list fits. A single broken spot is a line in its area's list.
+
+## Pays off everywhere
+
+Fix the lowest layer that can carry the change; every layer above gains.
+
+1. Contracts and schemas, seeded chance, events
+2. Surfaces, light, weather, colour: `src/gpu`, `src/draw`
+3. Parts with sockets and variants
+4. Objects, vehicles, people, houses: rows and one maker per kind
+5. Places, cities, games: rows or a folder
+
+- The card names its layer and at least three users that gain. With one user it is a one-off: a line on the board, not a run.
+- The same fault in a second place means a missing rule or field one layer down. Fix that, with a test that fails first.
+- After a shared piece lands, its private copies go in the same change.
+- Proof that a seam is good: the next city, item or game needs only rows.
+- When a change needs a file of more than 1,000 lines, move the rule it touches into a pure function first.
 
 ## What stays when the work is done
 
@@ -40,14 +60,14 @@ A session forgets; the issue does not. Before the next step starts, the issue ha
 
 ## Score
 
-Four scores from 0 to 3; the sum orders the board.
+Four scores from 0 to 3. F + R orders the board; T, then P, breaks ties.
 
-- **T, tonight:** Sean sees or plays something better tonight.
-- **F, foundations:** the next change gets cheaper or safer. One tool for every city counts, a one-off for one place does not.
-- **P, phone:** faster frames or a shorter first load.
+- **F, foundations:** the next change gets cheaper or safer.
 - **R, reach:** every city and season gains, not one corner.
+- **T, tonight:** Sean sees or plays something better tonight.
+- **P, pace:** faster frames or a shorter first load.
 
-Equal sums: F first, then the smaller size.
+Every second job is one Sean can see.
 
 ## Before a run: does it exist?
 
@@ -65,14 +85,17 @@ Cities differ in a rules file, never in a second generator: houses, furniture, p
 
 ## Judging
 
-- Rough prototype first, behind a URL switch, on the one private link. `trials/local.sh` builds it.
-- Sean judges looks and play. A run looks once that nothing is broken and lists its flaws.
-- Numbers stay ours: triangles, frame time, bytes of a first visit.
-- After a yes, the switch and the old way go in the same change.
+- One card is one visible change or one check, about ten minutes of work. DeepSeek or Codex does it; Claude writes the card, looks at the picture and ships.
+- Each finished job goes to the private link by itself. Sean judges looks and play there. A run looks once that nothing is broken and lists its flaws.
+- Write the rule that decides before measuring. Numbers: frame time in Safari's engine, draws, shader builds, bytes of a first visit.
+- The old way goes in the same change.
 
 ## Known results
 
 - Standard three.js materials beat our shader hooks (main thread plus GPU, Mac, 25 blocks: 3.35 to 1.39 ms). Sean decided 27 December 2026: move to WebGPU. New shader work is TSL nodes, first from three.js (`three/addons/tsl`), then a public library, then our own. No new GLSL. Old shaders are thrown away, not converted: game rules, data and models stay, looks are rebuilt from standard node materials and three.js blocks, and an effect without a new block is absent until it has one.
+- `BatchedMesh` on WebGPU still sends one draw per piece; only instancing or merging saves draws.
+- Most stalls while moving are three.js building shaders, not our city blocks. Share materials and build them while loading.
+- Other games and demos: read the methods, take code only with a licence, note both on #253.
 - Fewer triangles did not speed up the East Block; its picture per pixel cost as much.
 
 A lane from before 27 December 2026 joins main with `mise-tasks/catch-up main`, not a plain merge.
