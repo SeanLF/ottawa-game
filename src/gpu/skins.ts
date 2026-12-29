@@ -25,6 +25,10 @@ import {
   vec3,
   vec4,
   varying,
+  select,
+  Fn,
+  If,
+  struct,
 } from "three/tsl";
 import type { Skin } from "../nordic/soup.ts";
 import { family } from "../contracts/material-looks.ts";
@@ -40,7 +44,7 @@ import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
 import { pictureWide } from "../contracts/textures.ts";
 import { setted, slabbed } from "./slabs.ts";
 import { pitched } from "./pitch.ts";
-import { copperSkin } from "./copper.ts";
+import { aged, copperSkin, patinaOf } from "./copper.ts";
 import { stoneWall } from "./stone.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
@@ -272,6 +276,26 @@ const glow = (world: World): Stuff => {
 
 const DRESSED = vec3(0.5, 0.47, 0.41),
   PANEL = vec3(0.09, 0.1, 0.105);
+const Look = struct({ colour: "vec3", rough: "float", metal: "float", ao: "float" });
+type StructNode = ReturnType<typeof Look>;
+interface Faceted {
+  get: ((name: "colour") => V3) & ((name: "rough" | "metal" | "ao") => F);
+}
+const facets = (from: Stuff) =>
+  Object.entries({ colour: from.colorNode, rough: from.roughnessNode, metal: from.metalnessNode, ao: from.aoNode });
+const lookOf = (finish: F, sources: Record<Finish, Stuff>): Faceted =>
+  Fn(() => {
+    const out = (Look(vec3(0), float(0.8), float(0), float(1)) as unknown as { toVar: () => StructNode }).toVar(),
+      take = (from: Stuff) => () => {
+        for (const [name, node] of facets(from)) if (node) out.get(name).assign(node as never);
+      },
+      [first, ...others] = FINISHES;
+    others.reduce(
+      (chain, name, k) => chain.ElseIf(finish.lessThan(k + 1.5), take(sources[name])),
+      If(finish.lessThan(0.5), take(sources[first])),
+    );
+    return out;
+  })() as unknown as Faceted;
 export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
   const seen = openings(from),
     dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
@@ -281,50 +305,31 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       slope.colour,
       slope.roof.mul(seen.hole.oneMinus()),
     ) as unknown as V3,
-    masks = new Map<Finish, F>(
-      FINISHES.map((finish, k) => [finish, step(seen.finish.sub(k).abs(), 0.5) as unknown as F]),
-    ),
     sources: Record<Finish, Stuff> = {
       paint: painted(world, tone, 0.72, "thing"),
       metal: metal(world, tone),
       boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone, "thing"),
       ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone, "thing"),
       brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone), "thing"),
+      copper: copperSkin(world, patinaOf(tone)),
     };
-  const pick = <T extends V3 | F>(get: (m: Stuff) => T | undefined, or: T): T => {
-    let out: T | null = null;
-    for (const finish of FINISHES) {
-      const value = get(sources[finish]) ?? or,
-        mask = masks.get(finish) as F;
-      out = out === null ? value : (mix(out, value, mask) as unknown as T);
-    }
-    return out as T;
-  };
+  const look = lookOf(seen.finish, sources),
+    normal = FINISHES.reduceRight<V3>(
+      (rest, finish, k) =>
+        select(seen.finish.lessThan(k + 0.5), sources[finish].normalNode ?? normalView, rest) as unknown as V3,
+      normalView as unknown as V3,
+    );
   const part = new Stuff({ side }),
     { hole, pane, bar, frame, lit } = seen,
     flat = max(pane, hole.mul(0.6)),
     clear = pane.mul(bar.oneMinus()),
-    wall = pick((m) => m.colorNode as unknown as V3, vec3(0))
-      .mul(hole.sub(pane).clamp(0, 1).mul(0.6).oneMinus())
-      .mul(seen.shade);
+    wall = look.get("colour").mul(hole.sub(pane).clamp(0, 1).mul(0.6).oneMinus()).mul(seen.shade);
   part.name = "part";
   part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.17, 0.16, 0.14), seen.blind), pane), frame, bar);
-  part.normalNode = mix(
-    pick((m) => m.normalNode as unknown as V3 | undefined, normalView as unknown as V3),
-    normalView,
-    flat,
-  ).normalize();
-  part.roughnessNode = mix(
-    pick((m) => m.roughnessNode as unknown as F | undefined, float(0.8)),
-    mix(float(0.05), float(0.6), bar),
-    pane,
-  );
-  part.aoNode = mix(
-    pick((m) => m.aoNode as unknown as F | undefined, float(1)),
-    float(1),
-    pane,
-  );
-  part.metalnessNode = pick((m) => m.metalnessNode as unknown as F | undefined, float(0)).mul(pane.oneMinus());
+  part.normalNode = mix(normal, normalView, flat).normalize();
+  part.roughnessNode = mix(look.get("rough"), mix(float(0.05), float(0.6), bar), pane);
+  part.aoNode = mix(look.get("ao"), float(1), pane);
+  part.metalnessNode = look.get("metal").mul(pane.oneMinus());
   const paneGlow = mix(behind().mul(room).mul(0.16), vec3(1, 0.62, 0.28).mul(behind().mul(1.6)).mul(lit), world.night)
       .mul(clear)
       .mul(seen.blind.mul(0.8).oneMinus()) as unknown as V3,
@@ -353,7 +358,7 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
     boards,
     slate,
     seam,
-    copper: copperSkin(world, 30),
+    copper: copperSkin(world, aged(30)),
     paint: painted(world, own(), 0.42, "thing"),
     glass: glass(world, "never", false),
     lit: glass(world, "always", false),
@@ -470,7 +475,7 @@ const quarried = (c: V3): V3 => {
   return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum)) as unknown as V3;
 };
 const sheeted = (world: World, key: string, base: V3, age?: number): Stuff => {
-  if (age !== undefined) return copperSkin(world, age);
+  if (age !== undefined) return copperSkin(world, aged(age));
   const m = painted(world, base, 0.62, "thing"),
     { colour, roof } = pitched(m.colorNode as unknown as V3, /copper|tin|seam|corrugated/.test(key));
   m.name = "sheet metal";

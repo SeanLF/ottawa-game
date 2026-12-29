@@ -7,6 +7,7 @@ import type { Place } from "./party.ts";
 import events from "./events.json" with { type: "json" };
 import plinths from "./ice/plinths.json" with { type: "json" };
 import type { EventRow } from "./on.ts";
+import { pieceOf } from "../design/festival.ts";
 
 const rows = events as unknown as EventRow[];
 const PLINTHS: Record<string, number[]> = plinths;
@@ -45,7 +46,10 @@ const LIGHT: Record<string, [number, number]> = {
   lit_tree: [15, 0.75],
 };
 const SORTS = ["stall", "stand", "ribs", "stage", "tulips"],
-  sort = (model: string): string => SORTS.find((s) => model.startsWith(s)) ?? model,
+  sort = (model: string): string => {
+    const piece = pieceOf(model);
+    return piece && piece.family !== "carved" ? piece.family : (SORTS.find((s) => model.startsWith(s)) ?? model);
+  },
   HUNG = ["lights", "bunting", "bunting_red"],
   RAD = Math.PI / 180;
 const LENGTHS: Record<string, number[]> = Object.fromEntries(

@@ -4,18 +4,22 @@ import type { Node } from "three/webgpu";
 import * as THREE from "three";
 import {
   attribute,
+  batchColor,
   float,
+  int,
   mix,
   mx_noise_float,
   normalGeometry,
   positionGeometry,
   smoothstep,
   step,
+  uniformArray,
   vec3,
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import type { World } from "./rows";
+import { paints } from "./event-paint.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -39,6 +43,10 @@ const clothP = (k: F): V3 =>
             ),
         ),
     ) as unknown as V3;
+const colours = uniformArray(
+  paints.flatMap((row) => row.map((rgb) => new THREE.Vector3(...rgb))),
+  "vec3",
+);
 export const skin = (world: World) =>
   new Surface(
     identified(family("placed", world)),
@@ -47,7 +55,11 @@ export const skin = (world: World) =>
         p = positionGeometry,
         look = ink.a.mul(10).add(0.5).floor(),
         n = mx_noise_float(p.mul(2.4)).mul(0.5).add(0.5),
-        base = ink.rgb as V3,
+        mask = attribute<"vec2">("eventTint", "vec2"),
+        slot = mask.x.sub(1).max(0),
+        palette = batchColor.a.sub(1).max(0),
+        pigment = colours.element(int(palette.mul(paints[0].length).add(slot))) as unknown as V3,
+        base = mask.x.greaterThan(0.5).select(pigment.mul(mask.y), ink.rgb) as unknown as V3,
         seed = base.x.mul(1.7).add(base.z.mul(2.3)).fract(),
         stripe = world === TODAY ? float(0) : step(0.5, p.x.div(0.62).add(0.25).fract()).mul(0.95),
         pale = smoothstep(0.3, 0.55, base.dot(vec3(1 / 3, 1 / 3, 1 / 3))),

@@ -31,8 +31,8 @@ export const treePiece = async (key: string, kind: "maple" | "spruce"): Promise<
   return group;
 };
 export const flagPiece = async (key: string): Promise<THREE.Object3D> => {
-  const { flagCloth, flagMaterial } = await import("../furniture/flag.ts"),
-    mesh = new THREE.Mesh(flagCloth("ca", true), flagMaterial()),
+  const { flagCloth, flagMaterial, flagRows } = await import("../draw/blocks/flag.ts"),
+    mesh = new THREE.Mesh(flagCloth(true, flagRows.furniture), flagMaterial()),
     group = new THREE.Group();
   mesh.position.set(-1.3, 0.9, 0);
   group.name = key;

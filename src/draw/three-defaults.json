@@ -431,11 +431,13 @@
     },
     "A ray query must hit triangles from either direction. This setting does not alter the rendered material.": {
       "src/buildings/modelled.ts": [
-        "const hits = tree.raycast(ray, DoubleSide).sort((a, b) => a.distance - b.distance),",
         "return tree.raycastFirst(ray, DoubleSide)?.point.z;"
       ],
       "src/green/shop/kit.ts": [
         "const hit = tree.raycastFirst(ray, THREE.DoubleSide);"
+      ],
+      "src/shell/items-solid.ts": [
+        "return tree.raycastFirst(ray, THREE.DoubleSide)?.point.z;"
       ],
       "src/people/bake-fine.ts": [
         "const hit = tree.raycastFirst(ray, DoubleSide);",
@@ -467,12 +469,6 @@
       "src/design/roofs.ts": [
         "THREE.DoubleSide,"
       ],
-      "src/embassies/index.ts": [
-        "side: THREE.DoubleSide,"
-      ],
-      "src/events/flags.ts": [
-        "THREE.DoubleSide,"
-      ],
       "src/events/ribs/cloths.ts": [
         "THREE.DoubleSide,"
       ],
@@ -494,9 +490,6 @@
       ],
       "src/fountains/skins.ts": [
         "side: THREE.DoubleSide,"
-      ],
-      "src/furniture/flag.ts": [
-        "new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, side: THREE.DoubleSide, forceSinglePass: true }),"
       ],
       "src/games/marker.ts": [
         "new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }),"
@@ -612,6 +605,9 @@
       ],
       "src/shell/items-festival.ts": [
         "return centred(new THREE.Mesh(sheet(), new THREE.MeshStandardMaterial({ color: SHEETS[0], side: THREE.DoubleSide })));"
+      ],
+      "src/draw/blocks/flag.ts": [
+        "THREE.DoubleSide,"
       ]
     },
     "The shadow pass preserves the side of a two-sided source material.": {

@@ -23,7 +23,6 @@ import {
 import { materialLook, optionsOf } from "../contracts/material-looks.ts";
 import { CELL } from "../core/core";
 import { ACROSS, DOWN, GRATE, STUDS } from "../draw/covers-art";
-import sheet from "../embassies/atlas.json";
 import { effects } from "./effects";
 import { fountainSkin } from "./fountain.ts";
 import { cityWall, partWall } from "./openings.ts";
@@ -228,33 +227,10 @@ const makers = (world: World) => {
       return m;
     },
     flag: () => {
-      const one = varying(attribute<"float">("flag", "float")).add(0.5).floor(),
-        { across, wide, high, edge } = sheet.cell,
-        at = vec2(
-          one
-            .mod(across)
-            .mul(wide)
-            .add(edge)
-            .add(uv().x.mul(wide - 2 * edge))
-            .div(sheet.width),
-          one
-            .div(across)
-            .floor()
-            .mul(high)
-            .add(edge)
-            .add(
-              uv()
-                .y.oneMinus()
-                .mul(high - 2 * edge),
-            )
-            .div(sheet.height)
-            .oneMinus(),
-        ),
-        seen = ofObject.map(at) as unknown as V4,
+      const seen = ofObject.map(uv()) as unknown as V4,
         m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });
       m.colorNode = seen;
       holes.set(m, seen.a);
-      shapes.place(m, shapes.flying());
       return m;
     },
     thing: () => signed(world, thingSkin(world)),
@@ -390,7 +366,9 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   next.colorNode = m.map ? vec4(base.mul(seen.rgb), seen.a) : base;
   if (m.map && m.alphaTest > 0) holes.set(next, seen.a);
   next.roughnessNode = ofObject.number("rough");
-  if (m.emissiveMap) next.emissiveNode = (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines());
+  next.emissiveNode = m.emissiveMap
+    ? (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines())
+    : ofObject.shines();
   return next;
 };
 const SHARED = new Set<Kind>(["piece", "glass"]);

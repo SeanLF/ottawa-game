@@ -1,10 +1,15 @@
 import * as THREE from "three";
-import { modelled, shapeOf } from "../buildings/modelled.ts";
+import { MeshBVH } from "three-mesh-bvh";
+import { shapeOf } from "../buildings/modelled.ts";
+import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../core/solids.ts";
 import { CLOTH, FLOOD, GLOW } from "../furniture/forms.ts";
 import { trunkRadius } from "../green/kinds.ts";
+import { SOLE, STEP } from "../player/treads.ts";
 import data from "./items.json" with { type: "json" };
 
-const { collision, field } = data;
+const { collision } = data,
+  UP = new THREE.Vector3(0, 0, 1),
+  DOWN = new THREE.Vector3(0, 0, -1);
 const soft = /(?:^|[_.\s-])(?:cloth|leaf|leaves|foliage|bulb|flame|glow)(?:$|[_.\s-])/i;
 const softMaterial = (material: THREE.Material): boolean =>
   !material.visible ||
@@ -72,11 +77,57 @@ function* partsOf(object: THREE.Object3D): Generator<Part> {
   }
 }
 
-export function* solidOf(
+export interface Firm {
+  solid: SolidSource;
+  box: Box;
+}
+export const EMPTY: Firm = {
+  box: [0, 0, 0, 0],
+  solid: { top: () => -Infinity, under: () => Infinity, near: () => ({}), holds: () => false },
+};
+export type Plant = (geometry: THREE.BufferGeometry) => Promise<MeshBVH>;
+export const planted = (): Plant => {
+  if (typeof Worker === "undefined") return async (geometry) => new MeshBVH(geometry, { indirect: true });
+  const nursery = import("three-mesh-bvh/worker").then(({ GenerateMeshBVHWorker }) => new GenerateMeshBVHWorker());
+  return async (geometry) => (await nursery).generate(geometry, { indirect: true, transferBuffers: true });
+};
+export const firm = (tree: MeshBVH): Firm => {
+  const { min, max } = new THREE.Box3().setFromBufferAttribute(
+      tree.geometry.getAttribute("position") as THREE.BufferAttribute,
+    ),
+    ray = new THREE.Ray(),
+    body = new THREE.Box3(),
+    normal = new THREE.Vector3(),
+    wall = {
+      intersectsBounds: (box: THREE.Box3) => box.intersectsBox(body),
+      intersectsTriangle: (face: THREE.Triangle) =>
+        Math.abs(face.getNormal(normal).z) < Math.SQRT1_2 && body.intersectsTriangle(face),
+    },
+    hit = (x: number, y: number, z: number, way: THREE.Vector3): number | undefined => {
+      ray.origin.set(x, y, z);
+      ray.direction.copy(way);
+      return tree.raycastFirst(ray, THREE.DoubleSide)?.point.z;
+    };
+  return {
+    box: [min.x, min.y, max.x, max.y],
+    solid: {
+      top: (x, y, z) => {
+        body.min.set(x - collision.half, y - collision.half, z + STEP.up + SOLE);
+        body.max.set(x + collision.half, y + collision.half, z + HEAD);
+        const roof = hit(x, y, z + HEAD, DOWN) ?? -Infinity;
+        return tree.shapecast(wall) ? Math.max(roof, z + HEAD) : roof;
+      },
+      under: (x, y, z) => (hit(x, y, z + WAIST, UP) ?? Infinity) - HEAD - GAP,
+      near: () => ({}),
+      holds: () => false,
+    },
+  };
+};
+
+export function* shellOf(
   object: THREE.Object3D,
-  ground: (x: number, y: number) => number | null = () => field.height,
   kind?: { source: string; height: number },
-): ReturnType<typeof modelled> {
+): Generator<void, THREE.BufferGeometry | null> {
   object.updateWorldMatrix(true, true);
   const radius = kind?.source === "person" ? collision.person : kind?.source === "animal" ? collision.animal : null;
   const parts: Part[] = [];
@@ -86,12 +137,7 @@ export function* solidOf(
       parts.push(part);
       yield;
     }
-  return yield* modelled(shapeOf(parts), {
-    rings: [],
-    floors: [],
-    ground,
-    least: collision.least,
-    fine: collision.fine,
-    spans: true,
-  });
+  const shape = shapeOf(parts);
+  yield;
+  return shape.length ? new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(shape, 3)) : null;
 }

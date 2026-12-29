@@ -12,7 +12,9 @@ const text = z.string().min(1),
   point = z.tuple([number, number, number]),
   size = z.union([positive, point]),
   surfaceName = z.enum(surfaceNames),
-  turn = z.union([number, point]);
+  turn = z.union([number, point]),
+  channel = number.min(0).max(1),
+  tint = z.tuple([channel, channel, channel]);
 
 export const leaf = z.strictObject({
   id,
@@ -27,6 +29,8 @@ export const part = z.strictObject({
   turn: turn.optional(),
   scale: size.optional(),
   variant: text.optional(),
+  long: positive.optional(),
+  tints: z.record(text, tint).optional(),
   socket: text.optional(),
   text: text.optional(),
 });
@@ -87,6 +91,8 @@ export interface Flat {
   matrix: number[];
   surface: Look;
   text?: string;
+  long?: Part["long"];
+  tints?: Part["tints"];
 }
 interface Walk {
   list: readonly Row[];
@@ -222,6 +228,8 @@ const placePart = (walk: Walk, item: Thing, own: Part, where: Where, key: string
     matrix: leafMatrix.toArray(),
     surface: child.surface as Look,
     ...(text === undefined ? {} : { text }),
+    ...(own.long === undefined ? {} : { long: own.long }),
+    ...(own.tints === undefined ? {} : { tints: own.tints }),
   });
 };
 const candidateThings = (walk: Walk, takes: string[]): Thing[] =>

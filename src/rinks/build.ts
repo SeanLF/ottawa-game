@@ -305,9 +305,9 @@ const heaped = (
       h.index.push(A, B + 1, B, A, A + 1, B + 1);
     }
 };
-export const build = (rink: Rink, loop: Loop, height: Height): Built | null => {
+export const build = (rink: Rink, loop: Loop, height: Height, visibility?: number): Built | null => {
   const row = rules.kinds[rink.kind],
-    show = row.frost === "early" ? FROST : ICE,
+    show = visibility ?? (row.frost === "early" ? FROST : ICE),
     frame = frameOf(loop);
   const top = topOf(loop, height);
   if (top === null) return null;

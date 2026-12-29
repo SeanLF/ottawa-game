@@ -45,10 +45,10 @@ const PEOPLE = 95,
   BEAT = 5.2,
   LESSON = "feasts-1",
   OVER = 0.35,
-  TOP = { long: 1.3, stick: 0.8, thick: 0.025 },
-  POLE = { high: 4.6, long: 1.9, thick: 0.045, far: 420 },
-  HAND = { long: 0.3, stick: 0.2, thick: 0.006 },
-  LEADS = { long: 0.75, stick: 1.15, thick: 0.016 },
+  TOP = { long: 1.3, stick: 0.8 },
+  POLE = { high: 4.6, long: 1.9, far: 420 },
+  HAND = { long: 0.3, stick: 0.2 },
+  LEADS = { long: 0.75, stick: 1.15 },
   LIVELY = new Set(["sways", "dances", "grooves", "waves"]),
   WIND = 0.5,
   HANDS = ["stand", "stand", "hear", "talk", "phone"];
@@ -272,14 +272,13 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
         cloth.put(
           hand.x,
           -hand.z,
-          hand.y + LEADS.stick * 0.8,
+          hand.y - LEADS.stick * 0.2,
           LEADS.long,
           LEADS.stick,
           WIND + 0.4 * Math.sin(seed),
           0.12 * Math.sin(now * 1.7 + seed),
           seed * 0.7,
           0.1,
-          LEADS.thick,
           p.guide,
         );
         return;
@@ -291,14 +290,13 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       cloth.put(
         hand.x,
         -hand.z,
-        hand.y + HAND.stick * (waves ? 1 : 0.8),
+        hand.y,
         HAND.long,
         HAND.stick * 1.2,
         WIND + 0.4 * Math.sin(beat),
         waves ? 0.35 * Math.sin(now * 6.28 + beat) : -0.12,
         beat,
         waves ? 0.12 : 0.05,
-        HAND.thick,
       );
     },
     close(p: Close): void {
@@ -310,14 +308,13 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
         cloth.put(
           x,
           y,
-          z,
+          z - TOP.stick,
           TOP.long,
           TOP.stick,
           WIND + 0.2 * Math.sin(now * 0.5 + x),
           0,
           x * 1.3 + y,
           0.1 + 0.03 * Math.sin(now * 0.8 + y),
-          TOP.thick,
         );
     },
     pole: ([x, y]: [number, number]): void => {
@@ -329,14 +326,13 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       cloth.put(
         x,
         y,
-        z + POLE.high,
+        z,
         POLE.long,
         POLE.high,
         WIND + 0.12 * Math.sin(now * 0.4 + x),
         0,
         x * 1.7 + y,
         0.09 + 0.02 * Math.sin(now * 0.7 + y),
-        POLE.thick,
       );
     },
   };

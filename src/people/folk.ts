@@ -33,7 +33,7 @@ import {
   tucks,
   yields,
 } from "./beside";
-import { CANE, tipAt } from "./elder.ts";
+import { placed, palmAct, leansOn } from "./holding.ts";
 import { CHEST, HEAD, SEAT } from "./parents.ts";
 import { type Asks, backwards, facesHim, HURRY, retreats } from "./press.ts";
 import { staysOf } from "./kinds.ts";
@@ -200,8 +200,7 @@ interface World extends Shore {
     fit: (x: number, y: number) => boolean,
   ) => { x: number; y: number } | null;
 }
-const LEAN = new THREE.Euler(-0.16, 0, 0.06),
-  LONG = 0.65,
+const LONG = 0.65,
   REACH = 150,
   KERB = 2.2,
   BOLT = 5,
@@ -234,7 +233,6 @@ const outside = (): Air => {
     return { hour, chill: chillOf(month, snow), rain, past: past() };
   },
   inside = (): Air => ({ hour: town.get().hour, chill: 0, rain: 0, inside: true, past: past() });
-const HANDLES = 0.9;
 const ALONG = Math.PI / 2;
 export const folk = async (
   scene: THREE.Scene,
@@ -809,7 +807,6 @@ export const folk = async (
     turn = new THREE.Quaternion(),
     tilt = new THREE.Quaternion(),
     up = new THREE.Vector3(0, 1, 0),
-    down = new THREE.Vector3(0, -1, 0),
     size = new THREE.Vector3(),
     at = new THREE.Vector3(),
     hand = new THREE.Vector3(),
@@ -879,46 +876,12 @@ export const folk = async (
       beds(p, shown);
       return;
     }
-    const { acts } = all[p.kind],
-      leans = thing === "cane" && (p.act[0] === acts.cane[0] || p.act[0] === acts["cane-stand"][0]);
-    if (thing === "cane" && !leans) return;
-    if (
-      !draw.palm(
-        p.kind,
-        true,
-        thing === "pram"
-          ? [p.act[0], p.act[1], 0, 0]
-          : thing === "walker"
-            ? [acts.rolls[0], acts.rolls[1], 0, 0]
-            : thing === "cart"
-              ? [acts.carts[0], acts.carts[1], 0, 0]
-              : p.act,
-        palm,
-      )
-    )
-      return;
+    const { acts } = all[p.kind];
+    if (thing === "cane" && !leansOn(thing, p.act, acts)) return;
+    if (!draw.palm(p.kind, true, palmAct(thing, p.act, acts), palm)) return;
     root.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
-    if (thing === "pram" || thing === "cart")
-      held.compose(at.set(0, 0, palm.z), tilt.identity(), size.set(1 / p.size, palm.y, 1 / p.size));
-    else if (thing === "walker")
-      held.compose(at.set(0, 0, palm.z), tilt.identity(), size.set(1 / p.size, palm.y / HANDLES, 1 / p.size));
-    else if (leans) {
-      hand.fromArray(tipAt(p.act[0] === acts.cane[0] ? beat(p.act) / p.act[1] : -1)).sub(palm);
-      const far = hand.length();
-      held.compose(
-        palm,
-        tilt.setFromUnitVectors(down, hand.divideScalar(far || 1)),
-        size.set(1 / p.size, far / CANE.long, 1 / p.size),
-      );
-    } else
-      held.compose(palm, thing === "umbrella" ? tilt.setFromEuler(LEAN) : tilt.identity(), size.setScalar(1 / p.size));
-    goods.put(
-      thing as Prop,
-      root.multiply(held),
-      p.z,
-      tint[thing][p.own % tint[thing].length],
-      thing === "pram" ? rolled : 0,
-    );
+    if (!placed({ thing, act: p.act, acts, palm, root, size: p.size, time: uni.uT.value, target: held })) return;
+    goods.put(thing as Prop, held, p.z, tint[thing][p.own % tint[thing].length], thing === "pram" ? rolled : 0);
   };
   const pocket = new THREE.Matrix4(),
     hangs = (p: Person, high: number, face: number): void => {

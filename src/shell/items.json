@@ -1,5 +1,5 @@
 {
-  "collision": { "budget": 2, "least": 0.35, "fine": 0.12, "person": 0.35, "animal": 0.45 },
+  "collision": { "budget": 2, "near": 40, "half": 0.09, "person": 0.35, "animal": 0.45 },
   "field": {
     "x": 40000,
     "y": 40000,
@@ -10,6 +10,7 @@
   },
   "spacing": {
     "gap": 1.4,
+    "heightGap": 0.35,
     "aisle": 4,
     "labelGap": 0.3,
     "viewGap": 3.4,
@@ -80,6 +81,7 @@
     "Special shaders",
     "Textures",
     "Buildings",
+    "Indoor candidates",
     "Unsorted"
   ],
   "shrubs": {
@@ -170,7 +172,8 @@
       "Clothing",
       "Doors and screens",
       "Columns and stonework",
-      "Small things"
+      "Small things",
+      "Indoor candidates"
     ],
     [
       "Museum and memorial",
@@ -203,6 +206,7 @@
     "Shelves and display": "calcada",
     "Clothing": "calcada",
     "Doors and screens": "calcada",
+    "Indoor candidates": "calcada",
     "Small things": "calcada",
     "Machines and screens": "calcada",
     "Kitchen and food": "flags",
