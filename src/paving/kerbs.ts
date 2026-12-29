@@ -113,7 +113,9 @@ const nearest = (blocks: Map<string, Block>, held: Map<string, Held>): [string, 
 const keeping = (group: THREE.Group) => {
   const held = new Map<string, Held>(),
     slab = concrete("slab", 0x8a8782),
+    flags = concrete("flags", 0xd6d2ca),
     stone = concrete("stone", 0xb0ada5);
+  let walk: THREE.Material = slab;
   const drop = (key: string, s: Held): void => {
     for (const m of s.meshes) {
       group.remove(m);
@@ -129,19 +131,27 @@ const keeping = (group: THREE.Group) => {
       drop(data.key, s);
       return;
     }
-    if (data.walk) s.meshes.push(buildMesh(data.walk, slab));
+    if (data.walk) s.meshes.push(buildMesh(data.walk, walk));
     if (data.stone) s.meshes.push(buildMesh(data.stone, stone));
     if (s.meshes.length) group.add(...s.meshes);
     putLift(s.block, data.plate);
   };
-  return { held, drop, take };
+  const wear = (own: THREE.Material): void => {
+    if (own === walk) return;
+    for (const mesh of group.children as THREE.Mesh[]) if (mesh.material === walk) mesh.material = own;
+    walk = own;
+  };
+  const dress = (flagged: boolean): void => {
+    wear(flagged ? flags : slab);
+  };
+  return { held, drop, take, dress };
 };
 
 export const kerbing = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   const group = new THREE.Group();
   group.name = "kerbs";
   scene.add(group);
-  const { held, drop, take } = keeping(group),
+  const { held, drop, take, dress } = keeping(group),
     worker = new Worker(new URL("./kerbs.worker.ts", import.meta.url), { type: "module" });
   let busy = false,
     turn = 0;
@@ -174,6 +184,7 @@ export const kerbing = (scene: THREE.Scene, blocks: Map<string, Block>) => {
     const { style } = world.get(),
       on = cityOf(style).kerbs;
     setLiftActive(on);
+    dress(Boolean(cityOf(style).paving?.floor));
     group.visible = on;
     const next = on && !busy ? nearest(blocks, held) : null;
     if (next) void ask(next);

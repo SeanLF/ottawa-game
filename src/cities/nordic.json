@@ -31,30 +31,11 @@
   "chase": "chase",
   "paper": "till",
   "versus": "The King v. You",
-  "kerbs": false,
+  "kerbs": true,
   "street": "nordic",
   "paving": {
-    "districts": {
-      "market": [
-        [268, 815],
-        [345, 862],
-        [427, 715],
-        [350, 668]
-      ],
-      "city": [
-        [-16000, -16000],
-        [16000, -16000],
-        [16000, 16000],
-        [-16000, 16000]
-      ]
-    },
-    "edge": { "pattern": "kerb", "wide": 0.45 },
-    "rows": [
-      { "district": "market", "surface": "road", "pattern": "fans" },
-      { "district": "city", "surface": "road", "pattern": "cobbles" },
-      { "district": "city", "surface": "gutter", "pattern": "kerb" },
-      { "district": "city", "surface": "walk", "pattern": "flags" },
-      { "district": "city", "surface": "square", "pattern": "flags" }
-    ]
+    "floor": { "road": "cobbles", "walk": "flags", "shade": [0.48, 0.66] },
+    "districts": {},
+    "rows": []
   }
 }

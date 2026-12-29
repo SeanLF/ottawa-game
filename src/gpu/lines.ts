@@ -17,6 +17,7 @@ import {
   vec4,
 } from "three/tsl";
 import type { World } from "./skins";
+import { floors } from "./floors";
 import { oldHere } from "./years";
 
 type F = Node<"float">;
@@ -63,6 +64,7 @@ export const roadLines = ({ snow }: World, worn: Node<"vec3">): Node<"vec4"> =>
       seen = ink
         .mul(here)
         .mul(bare)
+        .mul(mix(floors.lined, float(1), step(3.5, kind)))
         .mul(mix(oldHere().oneMinus(), float(1), step(7.5, kind)));
     return vec4(mix(worn.mul(yellow), concrete, slab), seen);
   })() as unknown as Node<"vec4">;

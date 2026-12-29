@@ -20,9 +20,10 @@ import { named } from "../draw/blocks/named.ts";
 import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
+import { floors } from "./floors.ts";
 import { lieOf } from "../contracts/surfaces.ts";
 import { Stuff } from "./light.ts";
-import { evenly, picture, scan, type Scan } from "./sets.ts";
+import { evenly, picture } from "./sets.ts";
 import { trodden } from "./skins.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
@@ -74,7 +75,7 @@ const SLAB = 1.5,
   JOINT = 0.006,
   TURN = -0.532,
   CONCRETE = vec3(0.2, 0.196, 0.187);
-const poured = (grain: Scan, { noise }: World, xz: V2): V3 => {
+const poured = ({ noise }: World, xz: V2): V3 => {
   const [c, s] = [Math.cos(TURN), Math.sin(TURN)],
     at = vec2(xz.x.mul(c).sub(xz.y.mul(s)), xz.x.mul(s).add(xz.y.mul(c))).div(SLAB),
     cell = at.fract().sub(0.5).abs().oneMinus().sub(0.5),
@@ -82,7 +83,7 @@ const poured = (grain: Scan, { noise }: World, xz: V2): V3 => {
     line = smoothstep(JOINT, soft.add(JOINT), min(cell.x, cell.y))
       .oneMinus()
       .mul(smoothstep(0.4, 0.08, soft)),
-    speck = evenly(texture(grain.c, xz.div(1.1)).rgb).div(evenly(vec3(...(grain.mean as [number, number, number])))),
+    speck = evenly(floors.road.c.sample(xz.div(1.1)).rgb).div(evenly(floors.road.mean)),
     each = chanceNode(at.floor()).mul(0.14).add(0.93),
     stain = spots(noise, 5, xz).r.sub(0.5).mul(0.35).add(1);
   return CONCRETE.mul(mix(1, speck, 0.3))
@@ -100,7 +101,7 @@ export interface Plot {
   drop?: F;
 }
 export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv(), drop }: Plot): Stuff => {
-  const tar = scan("asphalt"),
+  const { road: way, walk: flagged, share: city } = floors,
     m = new Stuff(),
     xz = positionWorld.xz,
     seen = look(air, at).rgb,
@@ -128,12 +129,12 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     light = evenly(soft).clamp(0.08, 0.4),
     green = max(max(leafy.mul(plaza.oneMinus()), lawn, bank).mul(walk.oneMinus()), dreamGreen),
     stone = max(walk, green.oneMinus().mul(road.oneMinus()).mul(0.85)).mul(gone);
-  const mean = (s: Scan) => vec3(...(s.mean as [number, number, number])),
-    black = texture(tar.c, xz.div(3))
-      .rgb.div(mean(tar))
-      .mul(vec3(0.088, 0.086, 0.08))
-      .mul(light.mul(1.6).add(0.75)),
-    slabs = poured(tar, world, xz),
+  const lit = mix(light.mul(1.6).add(0.75), 0.95, city),
+    black = way.c.sample(xz.div(way.wide)).rgb.div(way.mean).mul(way.tint).mul(lit),
+    [cos, sin] = [Math.cos(TURN), Math.sin(TURN)],
+    askew = vec2(xz.x.mul(cos).sub(xz.y.mul(sin)), xz.x.mul(sin).add(xz.y.mul(cos))).div(flagged.wide),
+    flags = flagged.c.sample(askew).rgb.div(flagged.mean).mul(flagged.tint).mul(0.95),
+    slabs = mix(poured(world, xz), flags, city),
     shaded = smoothstep(0.02, 0.11, evenly(seen)).mul(0.3).add(0.7),
     sod = sodOf(world, xz).mul(tufted(xz)).mul(light.mul(1.8).add(0.62)).mul(shaded);
   const form = mix(vec3(0.95, 0.85, 0.5), vec3(0.95, 0.88, 0.5), road),
@@ -160,8 +161,18 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       share,
       colour: colour.mul(mix(0.6, 1, form.r)),
       rough: form.g.add(rough).clamp(0.3, 1),
-      high: mix(form.b, texture(tar.s, xz.div(3)).b, road) as unknown as F,
-      normal: normalMap(texture(tar.n, xz.div(3)), vec2(grown.oneMinus().mul(0.8).add(0.2))) as unknown as V3,
+      high: mix(
+        form.b,
+        evenly(way.c.sample(xz.div(way.wide)).rgb)
+          .div(evenly(way.mean))
+          .mul(0.5)
+          .clamp(0, 1),
+        road,
+      ) as unknown as F,
+      normal: normalMap(
+        mix(way.n.sample(xz.div(way.wide)), flagged.n.sample(askew), city.mul(stone)),
+        vec2(grown.oneMinus().mul(0.8).add(0.2)),
+      ) as unknown as V3,
     });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;

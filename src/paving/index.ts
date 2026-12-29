@@ -9,6 +9,7 @@ import { within } from "../stone/zones";
 import { world } from "../core/world";
 import { laid, rounded } from "./lay";
 import { kerbing } from "./kerbs";
+import { setFloor } from "../gpu/floors";
 import patterns from "../contracts/paving-patterns.json";
 import type { Pattern, Plan } from "../contracts/paving";
 
@@ -141,6 +142,7 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
     kerb.show();
     const { style } = world.get(),
       own = shows(style, "old") ? null : cityOf(style).paving;
+    setFloor(own?.floor ?? null);
     group.visible = own !== null && uni.uSeason.value.x <= SNOW;
     if (own && own !== plan) {
       plan = own;
