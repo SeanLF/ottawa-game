@@ -46,7 +46,6 @@ const leafy = (map: THREE.Texture, tone: number): MeshStandardNodeMaterial => {
     m = new MeshStandardNodeMaterial({
       side: THREE.DoubleSide,
       alphaTest: 0.42,
-      alphaToCoverage: true,
       roughness: 0.8,
       envMapIntensity: 0.6,
     });

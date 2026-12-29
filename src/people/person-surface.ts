@@ -243,10 +243,9 @@ const personParts = ({
   };
 };
 export const personSurface = (name: string, person: Person) => {
-  const { head, detail, glow } = person;
+  const { glow } = person;
   const surface = new Surface(name, () => personParts(person), THREE.DoubleSide);
   surface.alphaTest = 0.45;
-  surface.alphaToCoverage = Boolean(head && !detail);
   if (glow)
     Object.assign(surface, { transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, fog: false });
   return surface;

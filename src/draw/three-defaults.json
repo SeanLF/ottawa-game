@@ -534,7 +534,7 @@
         "side: THREE.DoubleSide,"
       ],
       "src/green/shrubs.ts": [
-        "new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),",
+        "const m = named(family(\"shrub\", variant), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4 }));",
         "side: THREE.DoubleSide,"
       ],
       "src/inside/december.ts": [
