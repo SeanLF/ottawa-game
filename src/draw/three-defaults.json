@@ -378,7 +378,7 @@
         "side: THREE.DoubleSide,"
       ],
       "src/traffic/lenses.ts": [
-        "body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),"
+        "const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });"
       ],
       "src/traffic/wheels.ts": [
         "THREE.DoubleSide,"
@@ -387,7 +387,7 @@
         "const paint = named(\"track\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),"
       ],
       "src/transit/tube.ts": [
-        "paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });"
+        "const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),"
       ],
       "src/water/boats.ts": [
         "THREE.DoubleSide,"

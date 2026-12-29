@@ -34,7 +34,15 @@ export interface Exhibit {
   wide?: number;
   deep?: number;
   light?: Light;
-  beam?: { lamp: string; front: number };
+  beam?: {
+    lamp: string;
+    front: number;
+    rear?: number;
+    wide?: number;
+    model?: string;
+    lensShift?: number;
+    beacons?: [number, number, number][];
+  };
 }
 
 export interface Place extends Exhibit {

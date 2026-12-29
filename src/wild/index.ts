@@ -548,7 +548,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
           vy: speeds.y,
           rides: mountOf(city.riding(), table.rides),
           lift: me.lift,
-          calm: me.indoors !== null || byGrave(me, HUSH),
+          calm: me.indoors !== null || carried || byGrave(me, HUSH),
           lies: city.his?.lies?.() ?? false,
         },
         passing: Him = carried ? { ...him, speed: 0, rides: false, lift: Infinity } : him,

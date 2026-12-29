@@ -21,6 +21,7 @@ import { DoubleSide, type Texture, type Vector2 } from "three";
 import type { Node } from "three/webgpu";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
+import { cabinWindow } from "./cabin-window.ts";
 import { aboutX, aboutY } from "../traffic/gear.ts";
 import { livery } from "./livery.ts";
 import { AMBER_MARK, BRAKE, LAMP_MARK } from "../traffic/lamps.ts";
@@ -117,6 +118,7 @@ const headlights = (kind: F, lamp: V4, x: F): V3 => {
 export const dress = (
   { map, cells, dots }: { map: Texture; cells: Vector2; dots: readonly [number, number] },
   span: readonly [number, number],
+  room: readonly [number, number],
 ): Surface => {
   return new Surface(
     "transit coachwork",
@@ -125,6 +127,7 @@ export const dress = (
         own = attribute<"vec4">("own", "vec4"),
         lamp = varying(attribute<"vec4">("lamp", "vec4")),
         riders = attribute<"vec2">("riders", "vec2"),
+        facing = attribute<"vec3">("ahead", "vec3"),
         ink = varying(attribute<"vec4">("color", "vec4")),
         kind = ink.a,
         at = varyingProperty("vec3", "coachAt"),
@@ -152,14 +155,15 @@ export const dress = (
           body,
         ),
         letters = blind(map, cells, dots, sign.xyz, lamp.y).mul(board),
-        lamps = headlights(kind, lamp, at.x);
+        lamps = headlights(kind, lamp, at.x),
+        roomGlow = cabinWindow({ at, ahead: facing, room, window, inner });
       return {
         look: "coachwork",
         tone: ink.rgb,
         pixel: mix(mix(skin, vec3(0.012), window), vec3(0.006), board),
         rough: mix(mix(mix(float(0.62), float(0.32), body), float(0.35), board), float(0.05), glass),
         shine: body.max(glass),
-        glow: letters.add(lamps),
+        glow: letters.add(lamps).add(roomGlow),
         hole: step(hashNode(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
         shape: () => {
           const posed = shell(part, own, positionGeometry, normalGeometry);

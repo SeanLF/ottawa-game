@@ -24,6 +24,10 @@ import { clash, type Box } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, spot, TRAIN, type Trip, TUNNEL } from "./timetable";
 import { type Station, track } from "./track";
 import { tubes } from "./tube.ts";
+import { setTubePaths } from "./mouth.ts";
+import { headbeams } from "../draw/blocks/headbeam.ts";
+import { now as skyNow } from "../draw/blocks/now.ts";
+import { addBeam } from "./beam.ts";
 
 export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" | "runs" | "trips"> {
   edges: number[];
@@ -93,7 +97,7 @@ export const trains = async (
   { clockIn, cabin }: Shared,
 ) => {
   const book = open(raw, TRAIN),
-    way = track(scene, book, raw.stations, raw.edges),
+    way = track(scene, book, raw.stations, raw.edges, { deck: land.deck, ground: land.height }),
     models = new Map<string, Coach>(),
     fleet = new Map<Trip, Train>(),
     rides: Box[] = [];
@@ -113,7 +117,10 @@ export const trains = async (
       );
     }),
   );
+  setTubePaths([book.path(0), book.path(1)]);
   const waiting = await queue(book, fleet, land, platform(raw, new Map(sections.map((s) => [s.id, s.doors]))));
+  const beam = headbeams(scene, how.most),
+    beamTint = new THREE.Color();
   const place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
@@ -134,7 +141,7 @@ export const trains = async (
       const section = models.get(f.id)!.section;
       return { ...f, front: section.front, rear: section.rear, wide, v: t.now.v };
     });
-  const tunnels = tubes(scene),
+  const tunnels = tubes(scene, [book.path(0), book.path(1)], me),
     names = raw.stops.map(([, , name]) => said(name)),
     shut = raw.stops.map(([, , name]) => raw.stations.some((s) => s.name === name && s.under));
   const doorOf = ({ trip, now }: Train): number =>
@@ -274,6 +281,7 @@ export const trains = async (
     clock = now;
     runs = on;
     rides.length = 0;
+    beam.count = 0;
     way.step();
     leaf.value = me.dream;
     if (!on) {
@@ -335,9 +343,9 @@ export const trains = async (
             seen: t.seen,
             seed: t.seed,
             load: t.load,
+            ahead: [0, 0, 1],
           };
         const mine = his.id === t;
-        if (mine) tunnels.show(t.path);
         places(t.path, t.now.s, PLACES);
         for (let k = 0; k < PLACES.length; k += 1) {
           const f = PLACES[k];
@@ -364,6 +372,7 @@ export const trains = async (
           place.makeBasis(left, up, ahead).setPosition(f.x, f.z, -f.y);
           look.mine = mine;
           look.kept = mine && his.part === k ? his.kept : -1;
+          look.ahead = [f.dx, f.rise, -f.dy];
           if (mine && his.part === k)
             cabin.show(
               m.section,
@@ -373,12 +382,19 @@ export const trains = async (
               f.under,
             );
           m.put(place, look, far + me.lift * 0.6);
+          if (k === 0 && f.id === "rail-front" && skyNow.night.value > 0.05 && far < 260 && t.seen > 0.5)
+            addBeam(beam, beamTint, f, t.seed, "rail-front");
         }
         t.boxes.length = many;
         if (away < rules.watch) rides.push(...t.boxes);
       }
     }
-    if (!his.live) tunnels.show(null);
+    tunnels.step();
+    beam.visible = beam.count > 0;
+    if (beam.count) {
+      beam.instanceMatrix.needsUpdate = true;
+      if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
+    }
     waiting.step(clock, dt);
   };
   return {

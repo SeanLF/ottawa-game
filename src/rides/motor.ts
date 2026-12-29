@@ -5,7 +5,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { busModels } from "../transit/take";
 import { beacons } from "../sky/beacons";
-import { workLights, WORKS_LIST } from "../street/works";
+import { beaconsOf } from "../contracts/vehicles.ts";
+import { workLights, workModel, WORKS_LIST } from "../street/works";
 import { lever } from "../traffic/crawler.ts";
 import { pitch, start, steer, sway, travel } from "../people/motion";
 import { worn } from "../player/taken.ts";
@@ -63,7 +64,8 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   const panes = models.get(make.id)?.panes ?? [],
     glass = beside(panes),
     down = lowered();
-  const lamps = model === "tow-truck" ? beacons(scene, 1) : null,
+  const beaconsAt = beaconsOf(make.id) ?? make.lamps,
+    lamps = beaconsAt?.length ? beacons(scene, 1) : null,
     glows = model === "decorated" ? decoratedGlow(scene) : null;
   let his: Awaited<ReturnType<typeof arm>> | null = null,
     asked = false;
@@ -128,8 +130,8 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
         });
     }
     his?.(dt, armed ? place : null, armed ? panes[glass] : null, p.face);
-    const flash = lamps && model && workLights(model, uni.uT.value, false);
-    if (flash) lamps.put(place, flash);
+    const flash = lamps ? (model && workModel(model) ? workLights(model, uni.uT.value, false) : beaconsAt) : undefined;
+    if (flash) lamps?.put(place, flash);
     lamps?.end();
     if (glows) {
       glows.put(place);

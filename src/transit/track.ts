@@ -11,6 +11,7 @@ import { past } from "../core/past";
 import { halls, wellsOf } from "./concourse";
 import { shown, type When } from "./shown";
 import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";
+import { type Above, mouthTop } from "./mouth";
 
 export interface Station {
   name: string;
@@ -40,7 +41,7 @@ const STEP = 6,
   DRY = -99,
   SEEN = 1700,
   FINE = 260;
-const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, mouth: 5, slab: 6 };
+const PART = { ballast: 0, rail: 1, dark: 2, edge: 3, lamp: 4, slab: 6 };
 const paint = named("track", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),
   thread = new THREE.LineBasicMaterial({ color: 0x15191b, transparent: true, opacity: 0.4, depthWrite: false });
 interface Way {
@@ -197,7 +198,17 @@ const wire = (to: number[], a: number[], b: number[]): void => {
   to.push(...at(0, 0), ...at(1, 0));
   for (let k = 0; k < 6; k += 1) to.push(...at(k / 6, hang(k / 6)), ...at((k + 1) / 6, hang((k + 1) / 6)));
 };
-const mouth = (w: Way, h: Heap, path: Path, other: Path, s: number, into: 1 | -1, deep: number, room: number): void => {
+const mouth = (
+  w: Way,
+  h: Heap,
+  path: Path,
+  other: Path,
+  s: number,
+  into: 1 | -1,
+  deep: number,
+  room: number,
+  above: Above,
+): void => {
   const HIGH = 5.5,
     frame = (k: number) => {
       const p = point(path, s + into * k, 0, 0),
@@ -217,15 +228,26 @@ const mouth = (w: Way, h: Heap, path: Path, other: Path, s: number, into: 1 | -1
       l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
     return [a[0] + ((a[0] - b[0]) / l) * more, a[1] + ((a[1] - b[1]) / l) * more, a[2]];
   };
+  const top = (k: number): number => {
+    const q = frame(k);
+    let low = HIGH;
+    for (const side of [-1, 0, 1]) {
+      const p = q(side, 0);
+      low = Math.min(low, mouthTop(HIGH, above, p[0], p[1]));
+    }
+    const p = q(0, 0);
+    return above.deck(p[0], p[1]) !== null ? Math.min(low, mouthTop(HIGH, above, p[0], p[1])) : low;
+  };
   for (let k = 0; k < deep; k += 3.5) {
     const a = frame(k),
-      b = frame(Math.min(deep, k + 3.5));
+      b = frame(Math.min(deep, k + 3.5)),
+      high = Math.max(1.8, Math.min(top(k), top(Math.min(deep, k + 3.5))));
     for (const side of [-1, 1]) {
-      block(h, wide(a, side, 0.4, -1.4), wide(b, side, 0.4, -1.4), 0.8, HIGH + 1.4, STONE, DRY);
+      block(h, wide(a, side, 0.4, -1.4), wide(b, side, 0.4, -1.4), 0.8, high + 1.4, STONE, DRY);
     }
     face(
       h,
-      [wide(a, -1, 0.8, HIGH), wide(a, 1, 0.8, HIGH), wide(b, 1, 0.8, HIGH), wide(b, -1, 0.8, HIGH)],
+      [wide(a, -1, 0.8, high), wide(a, 1, 0.8, high), wide(b, 1, 0.8, high), wide(b, -1, 0.8, high)],
       [
         [0, 0],
         [9, 0],
@@ -235,60 +257,51 @@ const mouth = (w: Way, h: Heap, path: Path, other: Path, s: number, into: 1 | -1
       STONE,
       DRY,
     );
-    face(
-      h,
-      [
-        wide(a, -1, 0.8, HIGH + 0.7),
-        wide(b, -1, 0.8, HIGH + 0.7),
-        wide(b, 1, 0.8, HIGH + 0.7),
-        wide(a, 1, 0.8, HIGH + 0.7),
-      ],
-      [
-        [0, k],
-        [0, k + 3.5],
-        [9, k + 3.5],
-        [9, k],
-      ],
-      EARTH,
-      DRY,
-    );
-    for (const side of [-1, 1])
+    if (high >= HIGH)
       face(
         h,
         [
-          wide(a, side, 0.8, HIGH),
-          wide(b, side, 0.8, HIGH),
-          wide(b, side, 0.8, HIGH + 0.7),
-          wide(a, side, 0.8, HIGH + 0.7),
+          wide(a, -1, 0.8, high + 0.7),
+          wide(b, -1, 0.8, high + 0.7),
+          wide(b, 1, 0.8, high + 0.7),
+          wide(a, 1, 0.8, high + 0.7),
         ],
         [
-          [k, 0],
-          [k + 3.5, 0],
-          [k + 3.5, 0.7],
-          [k, 0.7],
+          [0, k],
+          [0, k + 3.5],
+          [9, k + 3.5],
+          [9, k],
         ],
-        STONE,
+        EARTH,
         DRY,
       );
+    if (high >= HIGH)
+      for (const side of [-1, 1])
+        face(
+          h,
+          [
+            wide(a, side, 0.8, high),
+            wide(b, side, 0.8, high),
+            wide(b, side, 0.8, high + 0.7),
+            wide(a, side, 0.8, high + 0.7),
+          ],
+          [
+            [k, 0],
+            [k + 3.5, 0],
+            [k + 3.5, 0.7],
+            [k, 0.7],
+          ],
+          STONE,
+          DRY,
+        );
   }
   const a = frame(0),
-    b = frame(0.6);
-  block(h, wide(a, -1, 1.1, HIGH - 0.1), wide(a, 1, 1.1, HIGH - 0.1), 0.9, 1.25, STONE, DRY);
+    head = Math.max(1.8, top(0));
+  block(h, wide(a, -1, 1.1, head - 0.1), wide(a, 1, 1.1, head - 0.1), 0.9, 1.25, STONE, DRY);
   for (const side of [-1, 1]) {
     const out = frame(-8);
     block(h, wide(out, side, 0.9, -1.4), wide(a, side, 0.4, -1.4), 0.6, 4.4, STONE, DRY);
   }
-  sheet(
-    w,
-    [wide(b, -1, 0.1, -1.2), wide(b, 1, 0.1, -1.2), wide(b, 1, 0.1, HIGH), wide(b, -1, 0.1, HIGH)],
-    [
-      [-1, -0.55],
-      [1, -0.55],
-      [1, 0.72],
-      [-1, 0.72],
-    ],
-    PART.mouth,
-  );
 };
 const platform = (
   w: Way,
@@ -580,7 +593,7 @@ const solid = (w: Way): THREE.Mesh => {
   m.receiveShadow = true;
   return m;
 };
-export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], edges: number[]) => {
+export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], edges: number[], above: Above) => {
   const lines = [book.path(0), book.path(1)],
     pieces: { group: THREE.Group; fine: THREE.Object3D[]; when: When; x: number; y: number }[] = [],
     open = (p: Path, s: number) => ![-DEEP, 0, DEEP].every((d) => spot(p, s + d).kind === TUNNEL);
@@ -655,6 +668,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
         into,
         deep + OUT,
         stations.some((t) => Math.hypot(t.at[0] - p.x, t.at[1] - p.y) < 70) ? 7.5 : 2.6,
+        above,
       );
       keep(w, h, [], [], p.x, p.y);
     }

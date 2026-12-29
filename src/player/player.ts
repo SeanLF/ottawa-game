@@ -9,7 +9,7 @@ import type { Terrain } from "../city/terrain";
 import { CELL, me, still, uni } from "../core/core";
 import { input } from "../core/controls";
 import type { Hit } from "../page/cursor";
-import { type Deck, deckAt, younger } from "../bridge/decks";
+import { bellyAt, type Deck, deckAt, younger } from "../bridge/decks";
 import { stairAt } from "../stairs";
 import { spiralAt, tight } from "../stairs/spirals";
 import { narrows } from "../water/gates";
@@ -84,6 +84,7 @@ import { nearbyScene } from "./nearby.ts";
 import nearbyRows from "./nearby.json" with { type: "json" };
 import { reaches, strolls, gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
 import { dash, type Rush, wake } from "./dash";
+import { standing } from "./rush.ts";
 import { type Drop, dropped, jumps, next as fallen, opened, opens, packed, softly, spot, warns } from "../fly/chute.ts";
 import { type Buoy, warmed, windAt } from "../fly/buoy.ts";
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/flight.ts";
@@ -132,7 +133,7 @@ import { sinks, settling, shore } from "./shore.ts";
 import { pilot, wished } from "./pilot.ts";
 import { overrideShot, seatedShot, travelShot } from "./shot.ts";
 import { arrivals, type Placement } from "./arrival.ts";
-import { airTrip, ambleTrip, roomTrip, type Trip, tripBase, tripFrame } from "./trip.ts";
+import { airTrip, ambleTrip, directLine, roomTrip, type Trip, tripBase, tripFrame } from "./trip.ts";
 import { depthOf, mayEnter, mayLeave, sinkRate, swimPace } from "./swim.ts";
 
 type Gate = NonNullable<ReturnType<Inside["porch"]>>;
@@ -185,7 +186,6 @@ const GIVEN = 90,
   NOSE = 0.35,
   STEP_UP = 0.35,
   HARD = 2,
-  BESIDE = 45,
   SIGHT = 260,
   SAME = 80,
   LOFTY = 14,
@@ -346,6 +346,8 @@ export const player = ({
       above,
       ready,
       clearSpot,
+      ice,
+      wet,
     }),
     touched = wake();
   const place = (x: number, y: number, { face, tilt, lift }: Placement): void => {
@@ -378,7 +380,7 @@ export const player = ({
   };
   const arriving = arrivals(fade, { place, settled: run.settled, freed });
   const ashore = (x: number, y: number, d: number): boolean => {
-    for (let s = 6; s < d; s += 6) if (drowned(me.x + ((x - me.x) * s) / d, me.y + ((y - me.y) * s) / d)) return false;
+    for (let s = 1; s < d; s += 1) if (drowned(me.x + ((x - me.x) * s) / d, me.y + ((y - me.y) * s) / d)) return false;
     return true;
   };
   const go = (x: number, y: number, down = true, more: Placement = {}): void => {
@@ -401,7 +403,7 @@ export const player = ({
       arriving.cut(x, y, more);
       return;
     }
-    if (street && (d > SIGHT || (d > BESIDE && (over > 1 || !ashore(x, y, d))))) {
+    if (street && (d > SIGHT || !directLine(street, over > 1, !ashore(x, y, d)))) {
       const way = run.plan(me, { x, y }, eye);
       if (!way) {
         arriving.cut(x, y, more);
@@ -428,7 +430,7 @@ export const player = ({
         trip,
         (x, y, z) => {
           const deck = deckAt(x, y),
-            ground = height(x, y);
+            ground = standing(height(x, y), ice(x, y) ?? wet(x, y));
           return deck !== null && Math.abs(deck - z) < Math.abs((ground ?? Infinity) - z) ? deck : ground;
         },
         dt,
@@ -2126,6 +2128,7 @@ export const player = ({
             0,
           ) * blast.quake.much,
       sways = (n: number): number => shock * Math.sin(beats * n + n);
+    const covered = bellyAt(me.x, me.y, top) !== null;
     view.step(
       dt,
       {
@@ -2167,7 +2170,7 @@ export const player = ({
         sides: shot === "eyes" || shot === "photo" ? [] : flanks(nearby.boxes, me.x, me.y, eye ?? 0),
         ground: (x, y) => surface(x, y, top),
         posts: nearby.posts,
-        lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top),
+        lid: (x, y, z) => lidAt(x, y, top) ?? roofAt(x, y, top) ?? bellyAt(x, y, top, covered ? undefined : z),
       },
     );
     jet.inside = shot === "eyes" && view.away() < CABIN;

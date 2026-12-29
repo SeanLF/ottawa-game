@@ -23,6 +23,8 @@ import { type Group, stage } from "./stage";
 import { potted } from "../green/small.ts";
 import { lines, type Row, stock } from "./stock";
 import { single } from "./single.ts";
+import type { Fixture } from "./lamps.ts";
+import { fixtureGroup } from "./fixtures.ts";
 interface Block {
   i: number;
   j: number;
@@ -33,7 +35,6 @@ interface Block {
 }
 export type Lent = [kind: string | number, x: number, y: number, face: number, seed: number, ...words: string[]];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
-export type LayPlace = readonly [x: number, y: number, face: number, high?: number];
 export interface Laid {
   posts: Post[];
   clear: () => void;
@@ -195,19 +196,13 @@ export const furniture = async (
     stale = guests.delete(key) || stale;
   };
   let laid = 0;
-  const lay = (kindName: string, places: readonly LayPlace[]): Laid => {
-    const which = kinds.findIndex((k) => k.name === kindName);
-    if (which < 0 || !places.length) return { posts: [], clear: () => {} };
-    const key = `rink:${(laid += 1)}`,
-      rows = places.map(([x, y, face, high = null], k): Row => [which, x, y, face, (k * 17 + 7) % 9973, high]),
-      { parts, stands } = standing(kinds, rows);
+  const light = (fixtures: readonly Fixture[]): Laid => {
+    if (!fixtures.length) return { posts: [], clear: () => {} };
+    const key = `lamp:${(laid += 1)}`;
     forgets(key);
-    guests.set(key, { groups: groupedOf(parts), stands, things: [], parts, wall: solidOf(parts, stands) });
+    guests.set(key, { groups: [fixtureGroup(fixtures)], stands: [], things: [], parts: [], wall: solidOf([], []) });
     stale = true;
-    return {
-      posts: stands,
-      clear: () => back(key),
-    };
+    return { posts: [], clear: () => back(key) };
   };
   let last = { x: 1e9, y: 1e9, lift: 0, wave: 0, month: 0, old: false },
     stale = true,
@@ -488,7 +483,7 @@ export const furniture = async (
     loose: set.loose,
     lend,
     make: (i: number, w?: readonly string[]) => Promise.resolve(single(kinds, i, set.loose, w)),
-    lay,
+    light,
     back,
     patios,
     list: { kinds, rows },

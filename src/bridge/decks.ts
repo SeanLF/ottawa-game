@@ -7,6 +7,7 @@ import { covered } from "./covered.ts";
 import covering from "./covered.json" with { type: "json" };
 import { abutments, hidden } from "./abutment";
 import ends from "./abutment.json";
+import { belly as lowest } from "./belly.ts";
 import { fromEdge, type Overhead } from "../city/shelter";
 import { type Apron, ramps } from "./apron";
 import { deckSurface, holds, level, plates } from "./deckfloor";
@@ -121,6 +122,16 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
 };
 export const deckAt = (x: number, y: number): number | null =>
   highest(near.get(squareOf(x, y)) ?? none, x, y, past(x, y));
+export const bellyAt = (x: number, y: number, z: number, seen?: number): number | null => {
+  const some = near.get(squareOf(x, y)) ?? none,
+    gone = past(x, y);
+  return lowest(
+    some.flatMap((d) => highest([d], x, y, gone) ?? []),
+    THICK,
+    z,
+    seen,
+  );
+};
 const laid = (mesh: THREE.Mesh, rings: Deck["rings"] | []): THREE.Mesh => {
   const g = mesh.geometry.toNonIndexed(),
     at = g.getAttribute("position"),

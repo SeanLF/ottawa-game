@@ -1,16 +1,22 @@
+import cityKinds from "../transit/kinds.json" with { type: "json" };
 import * as THREE from "three";
 import vehicles from "../contracts/vehicles.json" with { type: "json" };
+import { beaconsOf } from "../contracts/vehicles.ts";
 import traffic from "../traffic/traffic.json" with { type: "json" };
 import { lampOfModel } from "../traffic/headlights.ts";
 import { resting } from "../traffic/wheel-parts.ts";
 import type { Vehicle } from "../traffic/wheels.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
+import type { Section } from "../transit/coach.ts";
 
 type Models = Record<string, { mass: number }>;
 type BoatKind = "canoe" | "kayak" | "rowing" | "tour" | "police-boat";
 type VehiclePlan =
-  { kind: "boat"; name: BoatKind } | { kind: "transit"; id: "bendy" | "citybus" } | { kind: "manifest"; id: string };
+  | { kind: "boat"; name: BoatKind }
+  | { kind: "transit"; id: "bendy" | "citybus" | "rail-front" | "rail-mid" | "rail-rear" }
+  | { kind: "manifest"; id: string };
+const TRAIN = ["rail-front", "rail-mid", "rail-rear"] as const;
 const BOATS: readonly BoatKind[] = ["canoe", "kayak", "rowing", "tour", "police-boat"],
   LISTS = [
     "index",
@@ -56,7 +62,7 @@ const BOATS: readonly BoatKind[] = ["canoe", "kayak", "rowing", "tour", "police-
       radius,
     };
   },
-  kinds = Object.keys(models).sort(),
+  kinds = [...Object.keys(models), ...TRAIN].sort(),
   makes = new Map<string, Promise<Vehicle>>();
 
 export const vehiclePlan = (id: string): VehiclePlan | null => {
@@ -65,6 +71,7 @@ export const vehiclePlan = (id: string): VehiclePlan | null => {
   if ((BOATS as readonly string[]).includes(kind)) return { kind: "boat", name: kind as BoatKind };
   if (kind === "bendy") return { kind: "transit", id: "bendy" };
   if (kind === "bus" || kind === "citybus") return { kind: "transit", id: "citybus" };
+  if ((TRAIN as readonly string[]).includes(kind)) return { kind: "transit", id: kind as (typeof TRAIN)[number] };
   return kind in models ? { kind: "manifest", id: kind } : null;
 };
 
@@ -77,6 +84,12 @@ const listed = (): Promise<Vehicle[]> =>
     }),
   ).then((all) => all.flat()));
 
+const trainRow = async (kind: string): Promise<Vehicle> => {
+  const sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
+    row = sections.find((s) => s.id === kind);
+  if (!row) throw new Error(`no train section ${kind}`);
+  return { ...row, long: Math.abs(row.front - row.rear), wide: cityKinds.train.wide } as unknown as Vehicle;
+};
 const rowOf = async (kind: string): Promise<Vehicle> => {
   let had = makes.get(kind);
   if (!had) {
@@ -89,6 +102,7 @@ const rowOf = async (kind: string): Promise<Vehicle> => {
         const { busTake } = await import("../transit/take.ts");
         return busTake.coach as unknown as Vehicle;
       }
+      if ((TRAIN as readonly string[]).includes(kind)) return trainRow(kind);
       const found = (await listed()).find((row) => row.id === kind);
       if (!found) throw new Error(`no vehicle model ${kind}`);
       return found;
@@ -108,10 +122,54 @@ const makeBoat = async (kind: BoatKind): Promise<THREE.Object3D> => {
   return mesh;
 };
 
+const makeTrainSection = async (id: string): Promise<THREE.Object3D> => {
+  const [sections, { coach }, { blinds }] = await Promise.all([
+      fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
+      import("../transit/coach.ts"),
+      import("../transit/blinds.ts"),
+    ]),
+    section = sections.find((s) => s.id === id);
+  if (!section) throw new Error(`no train section ${id}`);
+  const scene = new THREE.Scene(),
+    made = await coach(
+      scene,
+      section,
+      blinds(["1\tTrain"]),
+      [id === "rail-front" ? section.front : 20, cityKinds.train.long],
+      1,
+    );
+  made.begin();
+  made.put(
+    new THREE.Matrix4(),
+    {
+      roll: 0,
+      steer: 0,
+      door: 0,
+      bend: 0,
+      brake: 0,
+      sign: 0,
+      turn: 0,
+      seen: 1,
+      seed: 0.35,
+      load: 0.6,
+      mine: false,
+      ahead: [0, 0, 1],
+    },
+    1,
+  );
+  made.end();
+  const group = new THREE.Group();
+  for (const child of [...scene.children]) {
+    scene.remove(child);
+    group.add(child);
+  }
+  return group;
+};
 const makeOf = async (id: string): Promise<THREE.Object3D> => {
   const plan = vehiclePlan(id);
   if (!plan) throw new Error(`no vehicle maker ${id}`);
   if (plan.kind === "boat") return makeBoat(plan.name);
+  if (plan.kind === "transit" && plan.id.startsWith("rail-")) return makeTrainSection(plan.id);
   const row = await rowOf(plan.id),
     scene = new THREE.Scene(),
     [{ MeshoptDecoder }, { GLTFLoader }, { garage }] = await Promise.all([
@@ -140,7 +198,19 @@ export const vehicleSource: Source = {
         return {
           ...vehicleOf(kind),
           ...(row && { wide: row.wide, deep: row.long }),
-          ...(row && lamp && { beam: { lamp, front: row.front } }),
+          ...(row &&
+            lamp && {
+              beam: {
+                model: kind,
+                lamp,
+                front: row.front,
+                rear: row.rear,
+                wide: row.wide,
+                lensShift:
+                  plan?.kind === "transit" ? row.front - cityKinds[plan.id === "bendy" ? "bendy" : "bus"].front : 0,
+                beacons: row.lamps ?? beaconsOf(kind),
+              },
+            }),
         };
       }),
     ),

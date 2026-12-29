@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { beaconsOf } from "../contracts/vehicles.ts";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { beacons } from "../sky/beacons";
@@ -326,7 +327,8 @@ export const rounds = async (
       place.multiply(tilt.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + m.slot, load))));
     if (!his && far < 70 && me.lift < 40)
       throws.put(place, id, { flow: gear.flow, load, floor: m.z, vx: m.dx * m.v, vy: m.dy * m.v, chute: gear.chute });
-    if (!his && lamps?.length && far < 200) flashes.put(place, lamps);
+    const lights = beaconsOf(id) ?? lamps;
+    if (!his && lights?.length && far < 200) flashes.put(place, lights);
     yard.cars
       .setGeometryIdAt(m.slot, yard.shapeAt[m.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)])
       .setMatrixAt(m.slot, place);

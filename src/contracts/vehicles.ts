@@ -4,15 +4,14 @@ import raw from "./vehicles.json" with { type: "json" };
 const mass = z.number().positive(),
   name = z.string().min(1),
   point = z.tuple([z.number(), z.number(), z.number()]),
-  lens = z.tuple([z.number().nonnegative(), mass, mass, mass]),
-  lensPair = z.strictObject({ head: lens, tail: lens, reach: mass.optional() }),
+  lens = z.tuple([mass, mass, z.number(), mass, mass]),
+  lensPair = z.strictObject({ head: lens.optional(), tail: lens.optional() }),
   colour = z.tuple([z.number(), z.number(), z.number(), z.number()]),
   lack = z.strictObject({ why: name }),
   lamp = z.union([z.literal(true), lack]),
   row = z.strictObject({
     mass,
     driver: name,
-    lens: name.optional(),
     beacon: z.union([z.array(point).min(1), name]).optional(),
     brake: lamp,
     turn: lamp,
@@ -31,7 +30,7 @@ const { models, riders, fleets, holds, lenses } = z
     riders: z.record(name, z.union([mass, name])),
     fleets: z.record(name, name),
     holds: z.number().min(1),
-    lenses: z.strictObject({ near: mass, reach: mass, head: colour, tail: colour, presets: z.record(name, lensPair) }),
+    lenses: z.strictObject({ head: colour, tail: colour, models: z.record(name, lensPair) }),
   })
   .refine(
     ({ models, riders, fleets }) =>
@@ -42,12 +41,12 @@ const { models, riders, fleets, holds, lenses } = z
   )
   .refine(
     ({ models, lenses }) =>
+      Object.keys(lenses.models).every((id) => Object.hasOwn(models, id)) &&
       Object.values(models).every(
-        ({ lens, beacon }) =>
-          (!lens || Object.hasOwn(lenses.presets, lens)) &&
-          (typeof beacon !== "string" || (Object.hasOwn(models, beacon) && Array.isArray(models[beacon].beacon))),
+        ({ beacon }) =>
+          typeof beacon !== "string" || (Object.hasOwn(models, beacon) && Array.isArray(models[beacon].beacon)),
       ),
-    "Light references must name a lens preset or a model with beacon positions",
+    "Light references must name a model",
   )
   .parse(raw);
 
@@ -72,10 +71,8 @@ export const fleetMass = (fleet: string): number =>
 export const pushShare = (mine: number, theirs: number): number =>
   mine >= theirs * holds ? 0 : theirs >= mine * holds ? 1 : theirs / (mine + theirs);
 
-export const lensOf = (id: string): z.infer<typeof lensPair> | undefined => {
-  const key = Object.hasOwn(models, id) ? models[id].lens : undefined;
-  return key ? lenses.presets[key] : undefined;
-};
+export const lensOf = (id: string): z.infer<typeof lensPair> | undefined =>
+  Object.hasOwn(lenses.models, id) ? lenses.models[id] : undefined;
 export const lensSettings = lenses;
 export const beaconsOf = (id: string): [number, number, number][] | undefined => {
   const beacon = Object.hasOwn(models, id) ? models[id].beacon : undefined;

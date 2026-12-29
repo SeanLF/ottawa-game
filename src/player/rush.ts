@@ -40,6 +40,8 @@ export const gentle = (t: number): number => {
   const u = MathUtils.clamp(t, 0, 1);
   return u ** 4 * (35 - 84 * u + 70 * u * u - 20 * u ** 3);
 };
+export const standing = (ground: number | null, water: number | null): number | null =>
+  water === null ? ground : Math.max(ground ?? water, water);
 export const lasting = (long: number, turned = 0): number =>
   MathUtils.clamp(USUAL + 0.55 * Math.log(Math.max(1, long) / FROM) + TWIST * turned, SHORT, LONG);
 export const heights = (levels: readonly Level[], from: number | null = null): number[] => {
