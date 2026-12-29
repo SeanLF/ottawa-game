@@ -91,7 +91,7 @@ import { stateOf } from "./wheel-parts";
 import { buses as school, cabs, day, much } from "../day";
 import { dressed } from "../taking/livery.ts";
 import { admitted, slowest } from "./decorated.ts";
-import { mixed } from "./mix.ts";
+import { mixed } from "../contracts/vehicle-mix.ts";
 import { decoratedGlow } from "./decorated-glow.ts";
 import { admired } from "../street/admired.ts";
 import { bendy, jointInk, rearOf } from "../transit/joint";

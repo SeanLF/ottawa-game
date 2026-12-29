@@ -1,4 +1,4 @@
-import raw from "./mix.json" with { type: "json" };
+import raw from "./vehicle-mix.json" with { type: "json" };
 
 type Shares = Record<string, number>;
 const cities: Partial<Record<string, { all: Shares; core: Shares }>> = raw.cities;

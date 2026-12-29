@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import vehicles from "../contracts/vehicles.json" with { type: "json" };
-import mix from "./mix.json" with { type: "json" };
-import { mixed } from "./mix.ts";
-import traffic from "./traffic.json" with { type: "json" };
+import vehicles from "./vehicles.json" with { type: "json" };
+import mix from "./vehicle-mix.json" with { type: "json" };
+import { mixed } from "./vehicle-mix.ts";
+import traffic from "../traffic/traffic.json" with { type: "json" };
 
 const kinds = { ...traffic.cars.kinds, "dump-truck": 0.12, "timber-truck": 0.6 },
   downtown = [344, 774],

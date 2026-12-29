@@ -11,7 +11,7 @@ import type { Board, furniture, Lent } from "../furniture";
 import type { Harm } from "../harm/harm.ts";
 import type { Post } from "../core/room";
 import rules from "../traffic/traffic.json" with { type: "json" };
-import { mixed } from "../traffic/mix.ts";
+import { mixed } from "../contracts/vehicle-mix.ts";
 import { world } from "../core/world.ts";
 import { garage, packed, type Vehicle, type Yard } from "../traffic/wheels";
 import { standsIn } from "../harm/standing";
