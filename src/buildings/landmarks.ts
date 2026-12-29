@@ -32,6 +32,7 @@ import { quieten } from "../neon/quiet";
 import { world } from "../core/world";
 import limits from "../visit/limits.json";
 
+export type { Mark } from "./marks.ts";
 type Level = ModelLevel;
 interface Placed extends Mark {
   made: Partial<Record<Level, THREE.Object3D>>;

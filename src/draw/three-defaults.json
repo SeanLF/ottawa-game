@@ -608,6 +608,9 @@
       ],
       "src/winter/cleared.ts": [
         "side: THREE.DoubleSide,"
+      ],
+      "src/shell/items-festival.ts": [
+        "return centred(new THREE.Mesh(sheet(), new THREE.MeshStandardMaterial({ color: SHEETS[0], side: THREE.DoubleSide })));"
       ]
     },
     "The shadow pass preserves the side of a two-sided source material.": {

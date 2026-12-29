@@ -17,7 +17,7 @@ import type { Airport } from "../planes/pattern";
 import type { Plan } from "../inside/plan";
 import { KINDS } from "../chrome/finder.ts";
 import { grid } from "../day/shape.ts";
-import type { Mark } from "../buildings/marks";
+import type { Mark } from "../buildings/landmarks";
 import { unpack } from "../road/marks.ts";
 import type { Machine } from "../traffic/plough";
 import type { Net } from "../road/roads";
