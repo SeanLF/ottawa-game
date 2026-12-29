@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carries, gradual, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
+import { carries, gradual, NEAR, reaches, SOLE, steep, STEP, strolls, treads, underfoot } from "./treads.ts";
 
 const DT = 1 / 60,
   tan = (deg: number): number => Math.tan((deg * Math.PI) / 180);
@@ -79,4 +79,38 @@ test("stairs, a kerb and a ramp can be walked up; a bench, a low wall and a gate
     assert.equal(gradual(stairs(rise, run), from, 0, 0.55), true, `${rise} by ${run}`);
   assert.equal(gradual(block(0.15), from, 0, 0.55), true);
   for (const high of [0.45, 0.9, 2]) assert.equal(gradual(block(high), from, 0, 0.55), false, `${high}`);
+});
+
+const strolling = (profile: (y: number) => number, jumped = false): { y: number; lift: number } => {
+  const roof = (_x: number, y: number): number => profile(y);
+  let y = -1,
+    lift = 0,
+    strolled = !jumped;
+  for (let k = 0; k < 600; k += 1) {
+    const perch = lift > 0;
+    strolled = strolls(strolled, perch, !jumped);
+    const takes = reaches(perch, strolled),
+      climb = takes === NEAR ? 0 : takes,
+      from = { x: 0, y, lift },
+      wall = (at: number): boolean => profile(at) > lift + climb && !gradual(roof, from, 0, at);
+    if (!wall(y + 2 * DT) && !wall(y + 0.5)) y += 2 * DT;
+    const floor = carries(profile(y), lift, takes);
+    lift = floor ? (treads(lift, floor, 2, DT) ?? 0) : 0;
+  }
+  return { y, lift };
+};
+test("he walks to the top of a staircase, and a step beside a wall is no ladder", () => {
+  const flight = (y: number): number => (y < 0 ? 0 : Math.min(3, Math.ceil(y / 0.3) * 0.15));
+  assert.ok(strolling(flight).lift > 2.9);
+  for (const heights of [
+    [0.2, 1],
+    [0.2, 0.45, 1.3, 2.1, 3],
+    [0.15, 0.9],
+  ]) {
+    const end = strolling((y) => (y < 0 ? 0 : heights[Math.min(heights.length - 1, Math.floor(y / 0.6))]!));
+    assert.ok(end.lift < (heights[1] === 0.45 ? 0.5 : 0.3), `${heights}: ${end.lift}`);
+  }
+});
+test("a roof that comes down to the ground is no path", () => {
+  assert.ok(strolling((y) => Math.max(0, y * tan(55))).lift < 0.4);
 });

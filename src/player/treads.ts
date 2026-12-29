@@ -32,13 +32,16 @@ export const steep = (roof: High, x: number, y: number, vx: number, vy: number, 
   return v > 1e-6 && roof(x + (vx / v) * AHEAD, y + (vy / v) * AHEAD) > lift + STEP.up;
 };
 const STRIDE = 0.2;
+export const strolls = (was: boolean, perch: boolean, grounded: boolean): boolean => (perch ? was : grounded);
+export const reaches = (perch: boolean, strolled: boolean): number => (perch && !strolled ? STEP.up : NEAR);
 export const gradual = (roof: High, from: { x: number; y: number; lift: number }, x: number, y: number): boolean => {
   const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / STRIDE));
+  const long = Math.hypot(x - from.x, y - from.y);
   let high = from.lift;
   for (let k = 1; k <= steps; k += 1) {
     const next = roof(from.x + ((x - from.x) * k) / steps, from.y + ((y - from.y) * k) / steps);
-    if (next > high + NEAR) return false;
-    high = Math.max(next, 0);
+    if (next + SOLE > high + NEAR || next > from.lift + STRIDE + (long * k) / steps) return false;
+    high = next > 0 ? next + SOLE : 0;
   }
   return true;
 };

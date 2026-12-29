@@ -82,7 +82,7 @@ import { endsOf, railsOf } from "./rails.ts";
 import { over } from "./storey.ts";
 import { nearbyScene } from "./nearby.ts";
 import nearbyRows from "./nearby.json" with { type: "json" };
-import { gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
+import { reaches, strolls, gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
 import { dash, type Rush, wake } from "./dash";
 import { type Drop, dropped, jumps, next as fallen, opened, opens, packed, softly, spot, warns } from "../fly/chute.ts";
 import { type Buoy, warmed, windAt } from "../fly/buoy.ts";
@@ -297,6 +297,7 @@ export const player = ({
     shoots = 0,
     soars = false,
     takes = NEAR,
+    strolled = false,
     roofed = false,
     sank = 0;
   let jumped = false,
@@ -1589,7 +1590,8 @@ export const player = ({
     const floor0 = room || trip || photo.left ? 0 : rest(),
       perch = floor0 > 0 && !aloft && !fall && me.lift < floor0 + STEP.down;
     roofed = perch;
-    takes = perch ? (ride ? STEP_UP : STEP.up) : !ride && !aloft && fall < 0 ? STEP.holds : NEAR;
+    strolled = strolls(strolled, perch, !ride && !aloft && !fall && !hop && me.lift <= 0);
+    takes = perch ? (ride ? STEP_UP : reaches(perch, strolled)) : !ride && !aloft && fall < 0 ? STEP.holds : NEAR;
     if (room || (up > 0 && squat.down && headroom() < crouch.stands)) up = 0;
     if (hop && up > 0) {
       me.lift += hop;
