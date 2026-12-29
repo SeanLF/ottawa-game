@@ -20,7 +20,7 @@ import { personSurface } from "../people/person-surface.ts";
 import { closed, playerPose, tucked } from "./figure-pose.ts";
 import { moves } from "../draw/blocks/moves.ts";
 import { bytesOf } from "../packed/binary";
-import { feasts } from "../you/feast.ts";
+import { dressed as festive } from "../you/feast.ts";
 import type { Recipe } from "../you/recipe.ts";
 import * as THREE from "three";
 import { sunWay, uni } from "../core/core";
@@ -110,15 +110,14 @@ export const figure = async (
   indoors = false,
   sized: "here" | "ride" | "real" = "here",
 ) => {
-  const mine = id === MINE.body,
-    feast = feasts();
+  const mine = id === MINE.body;
   let heroic = false;
   const wants = (): Recipe | null => {
       if (!mine) return null;
       const recipe = chosen(),
-        day = !indoors && crowdDay();
-      if (!day) heroic = false;
-      return feast(day, recipe.costume) ? { ...recipe, costume: heroic ? "captain" : "shirt" } : recipe;
+        feast = festive(crowdDay(), recipe.costume) && !indoors;
+      if (!feast) heroic = false;
+      return feast ? { ...recipe, costume: heroic ? "captain" : "shirt" } : recipe;
     },
     bodyFor = (recipe: Recipe | null): string =>
       recipe ? (recipe === chosen() ? chosenKey() : `${chosenKey()} ${recipe.costume}`) : id,
@@ -387,7 +386,7 @@ export const figure = async (
   };
   return {
     hero: (): boolean => {
-      if (!indoors && crowdDay() && feast(true, chosen().costume) && !heroic) {
+      if (!indoors && festive(crowdDay(), chosen().costume) && !heroic) {
         heroic = true;
         changes();
       }

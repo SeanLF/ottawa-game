@@ -30,7 +30,7 @@ const group = (...meshes: THREE.Object3D[]): THREE.Group => {
 };
 
 const storeOf = (object: THREE.Object3D, kind?: { source: string; height: number }) => {
-  const made = finish(solidOf(object, () => FLOOR, kind));
+  const made = finish(solidOf(object, kind));
   assert.ok(made);
   const store = solids();
   store.add(made.solid, () => true, made.box);
@@ -112,8 +112,8 @@ test("a table above the step height stops a walk, and after a jump he stands on 
 });
 
 test("walking between two exhibits is free", () => {
-  const left = finish(solidOf(group(box(1, 1.5, 4, -1.5, 0)), () => FLOOR)),
-    right = finish(solidOf(group(box(1, 1.5, 4, 1.5, 0)), () => FLOOR));
+  const left = finish(solidOf(group(box(1, 1.5, 4, -1.5, 0)))),
+    right = finish(solidOf(group(box(1, 1.5, 4, 1.5, 0))));
   assert.ok(left && right);
   const store = solids(),
     boxOf = (made: typeof left): Box => made!.box;
@@ -138,4 +138,23 @@ test("a low step is taken in stride", () => {
     end = walk(store, [0, -2], [0, 1], 40);
   assert.ok(end.y > 0, `low step stopped at ${end.y}`);
   assert.ok(Math.abs(end.lift - (0.5 + SOLE)) < 0.01, `${end.lift}`);
+});
+
+test("a flight of stairs is climbed step by step", () => {
+  for (const [rise, run] of [
+    [0.17, 0.3],
+    [0.2, 0.26],
+    [0.15, 0.4],
+  ]) {
+    const steps = 9,
+      { store } = storeOf(
+        group(
+          ...Array.from({ length: steps }, (_, k) => box(3, rise * (k + 1), run, 0, k * run)),
+          box(3, rise * steps, 3, 0, steps * run + 1.5 - run / 2),
+        ),
+      ),
+      top = walk(store, [0, -2], [0, 1], 140);
+    assert.ok(top.y > steps * run, `${rise}: stopped at ${top.y}, ${top.lift} m up`);
+    assert.ok(Math.abs(top.lift - rise * steps - SOLE) < 0.02, `${rise}: ${top.lift} m up`);
+  }
 });

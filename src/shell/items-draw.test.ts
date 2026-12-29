@@ -59,6 +59,7 @@ test("adding an exhibit queues its full LOD solid and hiding the level disables 
       tall.settle(place.x - 2, place.y, field.height);
       return tall.top(place.x, place.y, field.height);
     };
+  show.eye(place.x, place.y);
   show.scan();
   await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(show.loaded(), 1);

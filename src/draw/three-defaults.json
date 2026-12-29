@@ -431,11 +431,13 @@
     },
     "A ray query must hit triangles from either direction. This setting does not alter the rendered material.": {
       "src/buildings/modelled.ts": [
-        "const hits = tree.raycast(ray, DoubleSide).sort((a, b) => a.distance - b.distance),",
         "return tree.raycastFirst(ray, DoubleSide)?.point.z;"
       ],
       "src/green/shop/kit.ts": [
         "const hit = tree.raycastFirst(ray, THREE.DoubleSide);"
+      ],
+      "src/shell/items-solid.ts": [
+        "return tree.raycastFirst(ray, THREE.DoubleSide)?.point.z;"
       ],
       "src/people/bake-fine.ts": [
         "const hit = tree.raycastFirst(ray, DoubleSide);",

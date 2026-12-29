@@ -1,5 +1,5 @@
 {
-  "collision": { "budget": 2, "least": 0.35, "fine": 0.12, "person": 0.35, "animal": 0.45 },
+  "collision": { "budget": 2, "near": 40, "half": 0.09, "person": 0.35, "animal": 0.45 },
   "field": {
     "x": 40000,
     "y": 40000,

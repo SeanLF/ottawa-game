@@ -5,7 +5,7 @@ import type { GlowLight } from "../furniture/lamps.ts";
 import { glowsOf } from "../furniture/glows.ts";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
-import { solidOf } from "./items-solid.ts";
+import { EMPTY, type Firm, solidOf } from "./items-solid.ts";
 import data from "./items.json" with { type: "json" };
 
 const { field } = data;
@@ -86,37 +86,53 @@ export const still = (object: THREE.Object3D): THREE.LOD => {
 };
 
 const exhibitSolids = () => {
-  const solidQueue = new Set<Drawn>();
-  let solidWork: { run: ReturnType<typeof solidOf>; object: THREE.Object3D } | undefined;
-  const nearestSolid = (eyeX: number, eyeY: number): Drawn | undefined => {
-    let best: Drawn | undefined,
-      nearest = Infinity;
-    for (const drawn of solidQueue) {
-      const { x, y, radius } = drawn.place,
-        distance = Math.hypot(x - eyeX, y - eyeY) - radius;
-      if (distance >= nearest) continue;
-      best = drawn;
-      nearest = distance;
+  const all: { drawn: Drawn; firm: Firm | null; known: boolean }[] = [];
+  let work: { run: ReturnType<typeof solidOf>; one: (typeof all)[number] } | undefined;
+  const nearest = (x: number, y: number): (typeof all)[number] | undefined => {
+    let best: (typeof all)[number] | undefined,
+      least = data.collision.near;
+    for (const one of all) {
+      const { place } = one.drawn,
+        far = Math.hypot(place.x - x, place.y - y) - place.radius;
+      if (far > data.collision.near * 2) one.firm = null;
+      if (one.firm || far >= least) continue;
+      best = one;
+      least = far;
     }
     return best;
+  };
+  const settled = (one: (typeof all)[number], firm: Firm | null): void => {
+    one.firm = firm ?? EMPTY;
+    if (one.known || !firm) return;
+    one.known = true;
+    const { object } = one.drawn,
+      now = () => (one.firm ?? EMPTY).solid;
+    tall.add(
+      {
+        top: (x, y, z) => now().top(x, y, z),
+        under: (x, y, z) => now().under(x, y, z),
+        near: (x, y) => now().near(x, y),
+        holds: (x, y, z) => now().holds(x, y, z),
+      },
+      () => object.visible,
+      firm.box,
+    );
   };
   const frame = (x: number, y: number): void => {
     const until = performance.now() + data.collision.budget;
     while (performance.now() < until) {
-      if (!solidWork) {
-        const drawn = nearestSolid(x, y);
-        if (!drawn) return;
-        solidQueue.delete(drawn);
-        solidWork = { object: drawn.object, run: solidOf(drawn.object, undefined, drawn.place) };
+      if (!work) {
+        const one = nearest(x, y);
+        if (!one) return;
+        work = { one, run: solidOf(one.drawn.object, one.drawn.place) };
       }
-      const { object, run } = solidWork,
-        step = firmSlice(run, until);
+      const step = firmSlice(work.run, until);
       if (!step.done) return;
-      solidWork = undefined;
-      if (step.value) tall.add(step.value.solid, () => object.visible, step.value.box);
+      settled(work.one, step.value);
+      work = undefined;
     }
   };
-  return { add: (drawn: Drawn) => solidQueue.add(drawn), frame };
+  return { add: (drawn: Drawn) => all.push({ drawn, firm: null, known: false }), frame };
 };
 
 const turned = (exhibit: THREE.LOD, quarter: number): THREE.LOD => {
