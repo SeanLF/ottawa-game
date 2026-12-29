@@ -165,7 +165,7 @@
   "height": 30,
   "colour": "#ffe9cc",
   "tail": {
-    "reach": 3,
+    "reach": 2.5,
     "power": 6,
     "brake": 3,
     "colour": "#ff1408"

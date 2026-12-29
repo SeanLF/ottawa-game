@@ -179,6 +179,15 @@ test("every vehicle gets two short red tail lamps, brighter while braking and de
   assert.equal(left.visible, false);
   assert.ok(right.visible);
 });
+test("tail lamps stay a short red pool behind the car, and planes and boats leave the road dark", () => {
+  assert.ok(rules.tail.reach >= 1 && rules.tail.reach <= 3);
+  const lamps = headlights(new Scene()),
+    plane = { ...car(0), lamp: "planes" };
+  lamps.step(1, { x: 0, y: 0 }, plane, []);
+  assert.ok(lamps.tails.every((t) => !t.visible));
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), model: "sedan", fault: 6 }, []);
+  assert.ok(lamps.tails.every((t) => !t.visible));
+});
 test("every vehicle up to the vehicle cap gets its four lights, and the light budget is never exceeded", () => {
   const lamps = headlights(new Scene()),
     crowd = Array.from({ length: rules.most + 40 }, (_, k) => ({ ...car(k + 1), model: "sedan" }));
