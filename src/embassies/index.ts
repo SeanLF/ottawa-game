@@ -62,7 +62,7 @@ export const embassies = async (
       matrix.makeTranslation(p.x, p.z, -p.y);
       poles.setMatrixAt(n, matrix);
       flags.setMatrixAt(n, matrix);
-      setFlagRow(cloth, n, { ...flagRows.embassy, country: p.country });
+      setFlagRow(cloth, n, { ...flagRows.embassy, country: p.country, beat: n * 1.7 });
       n++;
     };
     for (const p of more) {

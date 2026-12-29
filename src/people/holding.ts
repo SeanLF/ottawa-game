@@ -4,7 +4,12 @@ import { CANE, tipAt } from "./elder.ts";
 
 const LEAN = new THREE.Euler(-0.16, 0, 0.06),
   HANDLES = 0.9,
-  DOWN = new THREE.Vector3(0, -1, 0);
+  DOWN = new THREE.Vector3(0, -1, 0),
+  held = new THREE.Matrix4(),
+  at = new THREE.Vector3(),
+  tilt = new THREE.Quaternion(),
+  scale = new THREE.Vector3(),
+  hand = new THREE.Vector3();
 
 export const palmAct = (
   thing: string,
@@ -42,11 +47,7 @@ export const placed = ({
   time,
   target = new THREE.Matrix4(),
 }: Work): THREE.Matrix4 | null => {
-  const held = new THREE.Matrix4(),
-    at = new THREE.Vector3(),
-    tilt = new THREE.Quaternion(),
-    scale = new THREE.Vector3(),
-    leans = leansOn(thing, act, acts),
+  const leans = leansOn(thing, act, acts),
     one = 1 / size;
   if (thing === "cane" && !leans) return null;
   if (thing === "pram" || thing === "cart")
@@ -54,7 +55,7 @@ export const placed = ({
   else if (thing === "walker")
     held.compose(at.set(0, 0, palm.z), tilt.identity(), scale.set(one, palm.y / HANDLES, one));
   else if (leans) {
-    const hand = new THREE.Vector3(...tipAt(act[0] === acts.cane[0] ? beatAt(act, time) / act[1] : -1)).sub(palm);
+    hand.fromArray(tipAt(act[0] === acts.cane[0] ? beatAt(act, time) / act[1] : -1)).sub(palm);
     const far = hand.length();
     held.compose(
       palm,

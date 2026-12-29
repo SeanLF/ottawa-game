@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
-import { attribute, float, instanceIndex, normalGeometry, positionGeometry, texture, uv, vec2, vec3 } from "three/tsl";
+import { attribute, float, normalGeometry, positionGeometry, texture, uv, vec2, vec3 } from "three/tsl";
 import atlas from "./flag-atlas.json" with { type: "json" };
 import rules from "./flag.json" with { type: "json" };
 import { now } from "./now.ts";
@@ -15,6 +15,7 @@ export interface FlagRow {
   width?: number;
   pole?: number;
   blows?: number;
+  beat?: number;
 }
 const countries = atlas.countries as string[];
 export const flagCountries = countries;
@@ -25,20 +26,35 @@ export const countryCell = (country: string): number => {
 };
 export const flagRows = rules.rows;
 export const rowOf = (name: RowName): FlagRow => rules.rows[name];
+const FULL = 10;
+export const smallFlag = (
+  width: number,
+  pole: number,
+  beat: number,
+  flutter: number,
+  colour?: THREE.ColorRepresentation,
+): FlagRow => ({
+  width,
+  pole,
+  beat,
+  blows: flutter * FULL,
+  ...(colour ? { colour } : { country: rules.rows.festival.country }),
+});
 const values = (row: FlagRow) => {
   const cell = row.country === undefined ? -1 : countryCell(row.country),
     colour = new THREE.Color(row.colour ?? "#ffffff"),
     width = (row.width ?? rules.width) / rules.width,
     pole = row.pole ?? 0,
-    blows = row.blows ?? 1;
-  return { cell, colour, width, pole, blows };
+    blows = row.blows ?? 1,
+    beat = row.beat ?? 0;
+  return { cell, colour, width, pole, blows, beat };
 };
 export const setFlagRow = (geometry: THREE.BufferGeometry, k: number, row: FlagRow): void => {
   const flag = geometry.getAttribute("flag") as THREE.BufferAttribute,
     dye = geometry.getAttribute("dye") as THREE.BufferAttribute,
-    { cell, colour, width, pole, blows } = values(row);
+    { cell, colour, width, pole, blows, beat } = values(row);
   flag.setXYZW(k, cell, blows, width, pole);
-  dye.setXYZ(k, colour.r, colour.g, colour.b);
+  dye.setXYZW(k, colour.r, colour.g, colour.b, beat);
 };
 interface Built {
   at: number[];
@@ -100,29 +116,39 @@ const geometryOf = (fine: boolean, pole: boolean): THREE.BufferGeometry => {
     .setAttribute("part", new THREE.Float32BufferAttribute(made.part, 1))
     .setIndex(made.index);
 };
+const bounded = (g: THREE.BufferGeometry, row: FlagRow): THREE.BufferGeometry => {
+  const { width, pole, blows } = values(row),
+    deep = (rules.wave.swing + rules.wave.rippleDepth) * blows * width;
+  g.boundingBox = new THREE.Box3(
+    new THREE.Vector3(0, Math.min(pole, pole - rules.wave.drop * blows * width), -deep),
+    new THREE.Vector3(rules.width * width, pole + rules.height * width, deep),
+  );
+  g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+  return g;
+};
 export const flagCloth = (fine: boolean, row: FlagRow = {}, pole = false): THREE.BufferGeometry => {
   const g = geometryOf(fine, pole),
     count = g.getAttribute("position").count,
-    { cell, colour, width, pole: lift, blows } = values(row),
+    { cell, colour, width, pole: lift, blows, beat } = values(row),
     flag: number[] = [],
     dye: number[] = [];
   for (let k = 0; k < count; k += 1) {
     flag.push(cell, blows, width, lift);
-    dye.push(colour.r, colour.g, colour.b);
+    dye.push(colour.r, colour.g, colour.b, beat);
   }
   g.setAttribute("flag", new THREE.Float32BufferAttribute(flag, 4));
-  g.setAttribute("dye", new THREE.Float32BufferAttribute(dye, 3));
-  return g;
+  g.setAttribute("dye", new THREE.Float32BufferAttribute(dye, 4));
+  return bounded(g, row);
 };
 export const flagField = (count: number, fine: boolean, row: FlagRow = {}, pole = false): THREE.BufferGeometry => {
   const g = geometryOf(fine, pole),
     flag = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage),
-    dye = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    dye = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute("flag", flag).setAttribute("dye", dye);
   for (let k = 0; k < count; k += 1) setFlagRow(g, k, row);
-  return g;
+  return bounded(g, row);
 };
-export const flagInk = (at: V2, cell: Node<"float">): V3 => {
+const inkOf = (at: V2, cell: Node<"float">): Node<"vec4"> => {
   const index = cell.add(0.5).floor(),
     { across, wide, high, edge } = atlas.cell,
     coords = vec2(
@@ -141,7 +167,7 @@ export const flagInk = (at: V2, cell: Node<"float">): V3 => {
         .div(atlas.height)
         .oneMinus(),
     ) as unknown as V2;
-  return (texture(sheet(), coords as never) as unknown as Node<"vec4">).rgb as unknown as V3;
+  return texture(sheet(), coords as never) as unknown as Node<"vec4">;
 };
 let map: THREE.Texture | null = null;
 const sheet = (): THREE.Texture => {
@@ -158,7 +184,7 @@ export const flagSurface = (name = "country flag"): Surface =>
     name,
     () => {
       const row = attribute<"vec4">("flag", "vec4"),
-        dye = attribute<"vec3">("dye", "vec3"),
+        dye = attribute<"vec4">("dye", "vec4"),
         part = attribute<"float">("part", "float"),
         x = positionGeometry.x,
         y = positionGeometry.y,
@@ -167,11 +193,13 @@ export const flagSurface = (name = "country flag"): Surface =>
         blows = row.y,
         free = uv().x,
         cell = row.x,
-        colour = cell.lessThan(-0.5).select(dye, flagInk(uv(), cell)),
+        ink = inkOf(uv() as unknown as V2, cell),
+        plain = cell.lessThan(-0.5),
+        colour = plain.select(dye.rgb, ink.rgb),
         wave = free
           .mul(rules.wave.cycles * Math.PI * 2)
           .sub(now.time.mul(rules.wave.speed))
-          .add(float(instanceIndex).mul(1.7))
+          .add(dye.w)
           .add(cell.mul(0.3)),
         ripple = uv()
           .y.mul(rules.wave.ripple)
@@ -180,8 +208,8 @@ export const flagSurface = (name = "country flag"): Surface =>
           .mul(rules.wave.rippleDepth),
         cloth = vec3(
           x.mul(width),
-          y.mul(width).add(lift).sub(free.mul(free).mul(rules.wave.drop).mul(blows)),
-          free.mul(wave.sin().mul(rules.wave.swing).add(ripple)).mul(blows),
+          y.mul(width).add(lift).sub(free.mul(free).mul(rules.wave.drop).mul(blows).mul(width)),
+          free.mul(wave.sin().mul(rules.wave.swing).add(ripple)).mul(blows).mul(width),
         ) as unknown as V3,
         radius = width.mul(rules.width).mul(rules.stick.thick),
         pole = vec3(
@@ -192,6 +220,7 @@ export const flagSurface = (name = "country flag"): Surface =>
         stick = vec3(...rules.stick.colour) as unknown as V3;
       return {
         look: "cloth",
+        hole: plain.or(part.lessThan(0.5)).select(float(1), ink.a) as unknown as Node<"float">,
         pixel: part.greaterThan(0.5).select(colour, stick) as unknown as V3,
         shape: () => ({
           at: part.greaterThan(0.5).select(cloth, pole) as unknown as V3,

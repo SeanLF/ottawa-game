@@ -1,11 +1,9 @@
 import * as THREE from "three";
 import { onChip } from "../core/core";
-import { flagField, flagSurface, flagRows, setFlagRow } from "../draw/blocks/flag.ts";
+import { flagField, flagRows, flagSurface, setFlagRow, smallFlag } from "../draw/blocks/flag.ts";
 import { sendRows } from "../draw/rows";
 
-const MOST = 240,
-  STICK = 0.013,
-  CANADA = new THREE.Color(1, 1, 1);
+const MOST = 240;
 export const flags = async (scene: THREE.Object3D) => {
   const cloth = flagField(MOST, true, flagRows.festival, true),
     mesh = Object.assign(new THREE.InstancedMesh(cloth, flagSurface("small flags"), MOST), {
@@ -39,22 +37,14 @@ export const flags = async (scene: THREE.Object3D) => {
       lean: number,
       beat: number,
       flutter: number,
-      thick = STICK,
-      colour = CANADA,
+      colour?: THREE.Color,
     ): void => {
       if (mesh.count >= MOST) return;
       mesh.setMatrixAt(
         mesh.count,
         place.compose(at.set(x, z, -y), turn.setFromEuler(way.set(0, blows, lean)), size.setScalar(1)),
       );
-      const canada = colour.equals(CANADA);
-      setFlagRow(cloth, mesh.count, {
-        ...flagRows.festival,
-        width: long,
-        pole: stick,
-        blows: flutter * 10 + thick,
-        ...(canada ? { country: "ca" } : { colour }),
-      });
+      setFlagRow(cloth, mesh.count, smallFlag(long, stick, beat, flutter, colour));
       mesh.count += 1;
       mesh.visible = true;
       sendRows(mesh.instanceMatrix, mesh.count);
