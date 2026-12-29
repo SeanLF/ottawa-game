@@ -136,8 +136,12 @@ export const vehicleSource: Source = {
       kinds.map(async (kind) => {
         const plan = vehiclePlan(`vehicle:${kind}`),
           lamp = lampOfModel(kind),
-          row = plan && plan.kind !== "boat" && lamp ? await rowOf(plan.id).catch(() => null) : null;
-        return { ...vehicleOf(kind), ...(row && lamp && { beam: { lamp, front: row.front } }) };
+          row = plan && plan.kind !== "boat" ? await rowOf(plan.id).catch(() => null) : null;
+        return {
+          ...vehicleOf(kind),
+          ...(row && { wide: row.wide, deep: row.long }),
+          ...(row && lamp && { beam: { lamp, front: row.front } }),
+        };
       }),
     ),
   make: makeOf,

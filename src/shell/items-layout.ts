@@ -14,6 +14,8 @@ export interface Exhibit {
   source: "furniture" | "shrub" | "inside" | "tree" | "vehicle" | "person" | "animal" | "surface" | "building" | "art";
   radius: number;
   height: number;
+  wide?: number;
+  deep?: number;
   light?: Light;
   beam?: { lamp: string; front: number };
 }
@@ -38,6 +40,81 @@ export interface ItemRow {
   places: Place[];
 }
 
+const wideOf = (item: Exhibit): number => item.wide ?? item.radius * 2,
+  deepOf = (item: Exhibit): number => item.deep ?? item.radius * 2,
+  shelfWidth = (shelf: readonly Exhibit[]): number =>
+    shelf.reduce((sum, item) => sum + wideOf(item), 0) + (shelf.length - 1) * spacing.gap;
+const shelves = (items: readonly Exhibit[]): Exhibit[][] => {
+  const room = items.reduce((sum, item) => sum + (wideOf(item) + spacing.gap) * (deepOf(item) + spacing.rowGap), 0),
+    width = Math.max(spacing.shelf, Math.sqrt(room) * spacing.broad),
+    out: Exhibit[][] = [];
+  for (const item of [...items].sort((a, b) => deepOf(a) - deepOf(b))) {
+    const last = out.at(-1);
+    if (last && shelfWidth([...last, item]) <= width) last.push(item);
+    else out.push([item]);
+  }
+  return out;
+};
+const distance = (item: Exhibit): number => Math.max(spacing.viewGap, item.height * spacing.heightDistance);
+interface Block {
+  row: ItemRow;
+  wide: number;
+  deep: number;
+}
+const blockOf = (name: string, items: readonly Exhibit[]): Block => {
+  const places: Place[] = [],
+    all = shelves(items);
+  let north = 0;
+  for (const shelf of all) {
+    const half = Math.max(...shelf.map(deepOf)) / 2,
+      view = Math.max(...shelf.map(distance)),
+      y = north + half + Math.max(spacing.rowGap, view + spacing.gap);
+    north = y + half;
+    let east = 0;
+    for (const item of shelf) {
+      const front = deepOf(item) / 2,
+        back = front + distance(item),
+        x = east + wideOf(item) / 2;
+      east = x + wideOf(item) / 2 + spacing.gap;
+      places.push({
+        ...item,
+        x,
+        y,
+        labelY: y - front - spacing.labelGap,
+        viewY: y - back,
+        viewTilt: Math.max(spacing.tilt, Math.atan2(item.height / 2 - spacing.eyeHeight, back)),
+      });
+    }
+  }
+  const wide = Math.max(...all.map(shelfWidth)),
+    front = Math.min(...places.map((p) => p.labelY));
+  return { row: { name, sign: { name, x: wide / 2, y: front - spacing.signGap }, places }, wide, deep: north };
+};
+const moved = ({ name, sign, places }: ItemRow, x: number, y: number): ItemRow => ({
+  name,
+  sign: { ...sign, x: sign.x + x, y: sign.y + y },
+  places: places.map((p) => ({ ...p, x: p.x + x, y: p.y + y, labelY: p.labelY + y, viewY: p.viewY + y })),
+});
+const streets = (blocks: readonly Block[], origin: { x: number; y: number }): ItemRow[] => {
+  const lines: Block[][] = [];
+  for (const block of blocks) {
+    const last = lines.at(-1),
+      taken = last?.reduce((sum, one) => sum + one.wide + spacing.aisle, 0) ?? 0;
+    if (last && taken + block.wide <= spacing.street) last.push(block);
+    else lines.push([block]);
+  }
+  let north = origin.y - spacing.aisle;
+  return lines.flatMap((line) => {
+    let east = origin.x;
+    const rows = line.map(({ row, wide }) => {
+      const at = moved(row, east, north);
+      east += wide + spacing.aisle;
+      return at;
+    });
+    north += Math.max(...line.map(({ deep }) => deep)) + spacing.blockGap;
+    return rows;
+  });
+};
 export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: number }): ItemRow[] => {
   const fallback = Math.max(
       0,
@@ -53,41 +130,11 @@ export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: numb
       );
       return row < 0 ? fallback : row;
     });
-  const distance = (item: Exhibit) => Math.max(spacing.viewGap, item.height * spacing.heightDistance);
-  let north = origin.y - spacing.aisle;
-  return groups.flatMap(({ name }, k) => {
+  const blocks = groups.flatMap(({ name }, k) => {
     const items = assigned.get(k);
-    if (!items?.length) return [];
-    const chunks = Array.from({ length: Math.ceil(items.length / spacing.columns) }, (_, n) =>
-      items.slice(n * spacing.columns, (n + 1) * spacing.columns),
-    );
-    const places: Place[] = [];
-    for (const chunk of chunks) {
-      const radius = Math.max(...chunk.map((item) => item.radius)),
-        view = Math.max(...chunk.map(distance)),
-        y = north + radius + Math.max(spacing.rowGap, view + spacing.gap);
-      north = y + radius;
-      let east = origin.x;
-      for (const item of chunk) {
-        const back = item.radius + distance(item),
-          x = east + item.radius;
-        east = x + item.radius + spacing.gap;
-        places.push({
-          ...item,
-          x,
-          y,
-          labelY: y - item.radius - spacing.labelGap,
-          viewY: y - back,
-          viewTilt: Math.max(spacing.tilt, Math.atan2(item.height / 2 - spacing.eyeHeight, back)),
-        });
-      }
-    }
-    const mid = places.reduce((a, p) => a + p.x, 0) / places.length,
-      front = Math.min(...places.map((p) => p.labelY));
-    const row: ItemRow = { name, sign: { name, x: mid, y: front - spacing.signGap }, places };
-    north += spacing.blockGap;
-    return [row];
+    return items?.length ? [blockOf(name, items)] : [];
   });
+  return streets(blocks, origin);
 };
 
 export const nearestView = <T extends Place>(places: readonly T[], x: number, y: number): T | undefined =>

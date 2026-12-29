@@ -88,9 +88,14 @@ export const sizeOf = ({
   r,
   height,
   box,
-}: Pick<BuildingRow, "r" | "height" | "box">): { radius: number; height: number } =>
+}: Pick<BuildingRow, "r" | "height" | "box">): Pick<Exhibit, "radius" | "height" | "wide" | "deep"> =>
   box
-    ? { radius: Math.max(box[0], box[1]) / 2, height: Math.max(1, box[2] + box[5] - standsOn(box[5])) }
+    ? {
+        radius: Math.max(box[0], box[1]) / 2,
+        wide: box[0],
+        deep: box[1],
+        height: Math.max(1, box[2] + box[5] - standsOn(box[5])),
+      }
     : { radius: r, height };
 
 const centered = (object: THREE.Object3D, box?: BuildingRow["box"]): THREE.Group => {

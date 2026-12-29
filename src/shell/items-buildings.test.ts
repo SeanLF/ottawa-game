@@ -41,6 +41,9 @@ test("every building asks for close when the mark has it, and every part is dres
 test("a building stands on its street level, with the foundation under the ground", () => {
   assert.equal(standsOn(-4), 0);
   assert.equal(standsOn(67), 67);
-  assert.deepEqual(sizeOf({ r: 24, height: 12, box: [42, 40, 18.5, 0, 0, -4] }), { radius: 21, height: 14.5 });
+  assert.partialDeepStrictEqual(sizeOf({ r: 24, height: 12, box: [42, 40, 18.5, 0, 0, -4] }), {
+    radius: 21,
+    height: 14.5,
+  });
   for (const row of buildingRows) assert.ok(sizeOf(row).height > 0.3, row.name);
 });

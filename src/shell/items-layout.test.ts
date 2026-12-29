@@ -49,14 +49,14 @@ test("each catalog entry gets one place, including duplicate kind names and new 
   }
 });
 test("every group is a compact block with a sign and short rows", () => {
-  const items = Array.from({ length: data.spacing.columns + 3 }, (_, k) => item("bench", 1, "furniture", `bench-${k}`));
+  const items = Array.from({ length: 14 }, (_, k) => item("bench", 1, "furniture", `bench-${k}`));
   const rows = layout(items, { x: 0, y: 0 });
   assert.equal(rows.length, 1);
   const group = rows[0];
   assert.equal(group.places.length, items.length);
   assert.equal(new Set(group.places.map(({ y }) => y)).size, 2);
   assert.ok(group.sign.name.length > 0);
-  assert.ok(group.sign.x >= -1 && group.sign.x <= data.spacing.columns * 3);
+  assert.ok(group.sign.x > 0 && group.sign.x <= data.spacing.shelf);
   assert.ok(group.sign.y < Math.min(...group.places.map(({ labelY }) => labelY)));
 });
 
@@ -78,4 +78,19 @@ test("the exhibit nearest to its own viewing place wins between two rows", () =>
     back = at("back", 8, 4);
   assert.equal(nearestView([front, back], 0, 6)?.id, "front");
   assert.equal(nearestView([back, front], 0, 4)?.id, "back");
+});
+
+test("a row fills up by the room its things need, so small things do not stand lost beside large ones", () => {
+  const small = Array.from({ length: 20 }, (_, k) => item("bench", 0.4, "furniture", `small-${k}`)),
+    cars = Array.from({ length: 12 }, (_, k) => ({ ...item("bench", 2, "furniture", `car-${k}`), wide: 2, deep: 5 })),
+    [{ places }] = layout([...cars, ...small], { x: 0, y: 0 }),
+    rows = Map.groupBy(places, ({ y }) => y);
+  assert.ok([...rows.values()][0].length > 10);
+  for (const row of rows.values()) {
+    const line = row.sort((a, b) => a.x - b.x);
+    line.slice(1).forEach((next, k) => {
+      const free = next.x - line[k].x - ((next.wide ?? next.radius * 2) + (line[k].wide ?? line[k].radius * 2)) / 2;
+      assert.ok(Math.abs(free - data.spacing.gap) < 1e-9);
+    });
+  }
 });
