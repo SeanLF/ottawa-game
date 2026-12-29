@@ -26,7 +26,8 @@ interface Setup {
 const THIN = 0.12,
   CLEAR = 0.06,
   MOST_DOWNLOADS = 12,
-  BUDGET = 4;
+  BUDGET = 4,
+  SMALLEST = 0.003;
 
 export const facing = <T extends THREE.Object3D>(object: T, front?: number): T => {
   object.rotation.y += front ?? 0;
@@ -41,6 +42,21 @@ export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: numb
     lift = (Number.isFinite(low) ? floor - low : floor) + (max.y - low < THIN ? CLEAR : 0);
   object.position.set(x, lift, z);
   return object;
+};
+
+export const still = (object: THREE.Object3D): THREE.LOD => {
+  const lod = new THREE.LOD(),
+    { radius } = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
+  lod.position.copy(object.position);
+  object.position.set(0, 0, 0);
+  lod.addLevel(object).addLevel(new THREE.Object3D(), Math.max(1, radius / SMALLEST));
+  lod.updateMatrixWorld(true);
+  lod.traverse((one) => {
+    one.matrixAutoUpdate = false;
+    one.frustumCulled = true;
+    if (one instanceof THREE.InstancedMesh) one.computeBoundingSphere();
+  });
+  return lod;
 };
 
 export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) => {
@@ -72,9 +88,10 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
         (object) => {
           loading.delete(place.id);
           facing(object, source.front);
-          if (object.userData.stand) object.userData.stand(place.x, place.y, field.height);
-          else grounded(object, place.x, -place.y);
-          scene.add(object);
+          if (object.userData.stand) {
+            object.userData.stand(place.x, place.y, field.height);
+            scene.add(object);
+          } else scene.add(still(grounded(object, place.x, -place.y)));
           const plaque = plaques.get(place.id);
           if (plaque) plaque.visible = true;
           const sign = plaques.get(`sign:${row.name}`);
@@ -123,9 +140,6 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       eyeY = y;
     },
     loaded: () => nodes.size,
-    lit: () =>
-      [...nodes.values()].flatMap(({ object, place: { x, y }, lights }) =>
-        object.visible && lights.length ? [{ x, y, lights }] : [],
-      ),
+    lit: () => [...nodes.values()].flatMap(({ place: { x, y }, lights }) => (lights.length ? [{ x, y, lights }] : [])),
   };
 };
