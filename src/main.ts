@@ -609,18 +609,24 @@ const feasts = late(
 frozen.canal = land.wet;
 const rink = late(
   "rinks",
-  started().then(async () => rinks(life, land.height, (await furnishing.catch(() => null))?.lay)),
+  started().then(async () => rinks(life, land.height, (await furnishing.catch(() => null))?.light)),
 );
 const sport = late(
   "courts",
   started()
     .then(() => import("./courts"))
-    .then(({ courts }) =>
-      courts(life, land.height, () => day.air().rain, {
-        camera,
-        seize: (to) => pointer.seize(to),
-        speed: () => walker.speed(),
-      }),
+    .then(async ({ courts }) =>
+      courts(
+        life,
+        land.height,
+        () => day.air().rain,
+        {
+          camera,
+          seize: (to) => pointer.seize(to),
+          speed: () => walker.speed(),
+        },
+        (await furnishing.catch(() => null))?.light,
+      ),
     ),
 );
 const field = late(

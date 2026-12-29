@@ -9,7 +9,7 @@
   "tones": { "line": [226, 228, 222], "second": [214, 196, 120], "clay": [176, 96, 58], "sand": [186, 158, 118] },
   "vivid": { "colour": 1.45, "light": 0.8 },
   "bench": [2.4, 0.75],
-  "lamp": { "tall": 8, "apart": 26, "spread": 8.5 },
+  "lamp": { "tall": 8, "apart": 26, "spread": 8.5, "lumens": 60000, "kelvin": 4500, "aim": "down" },
   "gate": {
     "wide": 1.2, "tall": [2.9, 2.25], "near": 2.4, "turn": 1.65, "pace": 2.6,
     "clearance": 0.08, "sill": 0.08, "thick": [0.045, 0.08]
