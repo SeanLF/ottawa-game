@@ -1,4 +1,5 @@
 import type { Coat, GableSpec } from "./gable.ts";
+import { columns, rowOfLook } from "../gpu/part.ts";
 import { ends, gable } from "./gable.ts";
 import type { Wall } from "./shape.ts";
 import type { sheet } from "./sheet.ts";
@@ -703,39 +704,65 @@ export const greatWindow = (
   return true;
 };
 interface ButtressOptions {
-  every: number;
+  look: Look;
   plain: string;
   tone?: number[];
   trim: number[];
   flat?: boolean;
 }
-export const buttresses = (s: Sheet, w: Wall, { every, plain, tone, trim, flat = false }: ButtressOptions) => {
+const REVEAL = 0.06,
+  THINNEST = 0.15,
+  WIDE = { buttress: 0.86, flat: 0.8 };
+export const standing = (long: number, look: Look, wide: number): [number, number][] => {
+  const row = rowOfLook(String(look));
+  if (!row) return [];
+  const open = columns(long, row);
+  return Array.from({ length: open.length + 1 }, (_, k) => k).flatMap((k): [number, number][] => {
+    const left = k ? open[k - 1][1] + REVEAL : 0,
+      right = k < open.length ? open[k][0] - REVEAL : long,
+      w = Math.min(wide, right - left);
+    if (w < THINNEST) return [];
+    const at = k === 0 ? 0 : k === open.length ? long : (open[k - 1][1] + open[k][0]) / 2,
+      u = Math.min(right - w, Math.max(left, at - w / 2));
+    return [[u, w]];
+  });
+};
+export const buttresses = (s: Sheet, w: Wall, { look, plain, tone, trim, flat = false }: ButtressOptions) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
-    n = Math.max(1, Math.floor(long / every + 0.4)),
     high = Math.min(w.a[2], w.b[2]),
     low = Math.max(...w.down);
-  if (n < 2 || high - low < 4 || Math.abs(w.a[2] - w.b[2]) > 0.05) return;
-  for (let k = 0; k <= n; k += 1) {
-    const t = k / n,
+  if (high - low < 4 || Math.abs(w.a[2] - w.b[2]) > 0.05) return;
+  const most = flat ? WIDE.flat : WIDE.buttress;
+  for (const [left, wide] of standing(long, look, most)) {
+    const t = (left + wide / 2) / long,
+      k = wide / most,
       p = (d: number): Point => [
         w.a[0] + (w.b[0] - w.a[0]) * t + w.n[0] * d,
         w.a[1] + (w.b[1] - w.a[1]) * t + w.n[1] * d,
       ],
       q = [...w.n, 0];
     if (flat) {
-      s.bar([...p(0.1), low], [...p(0.1), high - 0.6], 0.6, plain, q, 0.28, tone);
-      s.bar([...p(0.14), high - 0.95], [...p(0.14), high - 0.6], 0.8, plain, q, 0.4, trim);
+      s.bar([...p(0.1), low], [...p(0.1), high - 0.6], 0.6 * k, plain, q, 0.28 * k, tone);
+      s.bar([...p(0.14), high - 0.95], [...p(0.14), high - 0.6], 0.8 * k, plain, q, 0.4 * k, trim);
       continue;
     }
-    s.bar([...p(0.42), low], [...p(0.42), low + (high - low) * 0.6], 0.72, plain, q, 1, tone);
-    s.bar([...p(0.25), low + (high - low) * 0.6], [...p(0.25), low + (high - low) * 0.88], 0.62, plain, q, 0.6, tone);
+    s.bar([...p(0.42), low], [...p(0.42), low + (high - low) * 0.6], 0.72 * k, plain, q, 1 * k, tone);
+    s.bar(
+      [...p(0.25), low + (high - low) * 0.6],
+      [...p(0.25), low + (high - low) * 0.88],
+      0.62 * k,
+      plain,
+      q,
+      0.6 * k,
+      tone,
+    );
     s.bar(
       [...p(0.45), low + (high - low) * 0.6],
       [...p(0.45), low + (high - low) * 0.6 + 0.12],
-      0.86,
+      0.86 * k,
       plain,
       q,
-      1.1,
+      1.1 * k,
       trim,
     );
   }

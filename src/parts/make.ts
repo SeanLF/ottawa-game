@@ -567,9 +567,9 @@ const older = (s, w, p, row, detail) => {
     );
   }
   if (detail && row.buttress && !gable)
-    buttresses(s, w, { every: 4.4, plain: row.kit.plain, tone: p.tone, trim: row.kit.trim });
+    buttresses(s, w, { look, plain: row.kit.plain, tone: p.tone, trim: row.kit.trim });
   if (detail && row.pilasters && !gable)
-    buttresses(s, w, { every: 3.2, plain: row.kit.plain, tone: row.kit.trim, trim: row.kit.trim, flat: true });
+    buttresses(s, w, { look, plain: row.kit.plain, tone: row.kit.trim, trim: row.kit.trim, flat: true });
   if (detail)
     coping(s, w, {
       out: row.kit.church ? 0.3 : 0.45,
