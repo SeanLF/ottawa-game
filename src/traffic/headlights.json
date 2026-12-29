@@ -2,10 +2,10 @@
   "most": 200,
   "lights": 1024,
   "reach": 42,
-  "angle": 0.46,
+  "angle": 0.34,
   "soft": 0.85,
-  "power": 85,
-  "falls": 0.045,
+  "power": 34,
+  "falls": 0.27,
   "wide": 5.5,
   "long": 17,
   "kelvins": {

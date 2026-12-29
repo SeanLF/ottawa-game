@@ -230,3 +230,15 @@ test("a vehicle taken off the street keeps its ride's lamp unless its model name
 test("vehicles and street lamps together stay within the lights the renderer clusters", () => {
   assert.ok(rules.lights + lamps.most <= clustered.most);
 });
+
+test("low beams leave the car in front dark above its bumper and light the road", () => {
+  const seen = (ahead: number, high: number): number => {
+    const down = Math.atan2(rules.lamps.cars.high - high, ahead),
+      off = Math.abs(down - Math.atan(rules.falls)),
+      full = rules.angle * (1 - rules.soft),
+      t = Math.min(1, Math.max(0, (rules.angle - off) / (rules.angle - full)));
+    return (t * t * (3 - 2 * t) * rules.power) / Math.hypot(ahead, rules.lamps.cars.high - high);
+  };
+  for (const ahead of [5, 8, 12]) assert.ok(seen(ahead, 1.1) < 0.6, `${ahead} m: ${seen(ahead, 1.1)}`);
+  for (const ahead of [4, 8]) assert.ok(seen(ahead, 0) > 1, `road at ${ahead} m: ${seen(ahead, 0)}`);
+});
