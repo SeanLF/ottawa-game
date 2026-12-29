@@ -93,7 +93,7 @@ export const trains = async (
   { clockIn, cabin }: Shared,
 ) => {
   const book = open(raw, TRAIN),
-    way = track(scene, book, raw.stations, raw.edges),
+    way = track(scene, book, raw.stations, raw.edges, { deck: land.deck, ground: land.height }),
     models = new Map<string, Coach>(),
     fleet = new Map<Trip, Train>(),
     rides: Box[] = [];
