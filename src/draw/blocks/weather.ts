@@ -81,10 +81,10 @@ const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F, open: bo
     much = wet.mul(snow.oneMinus()),
     flat = smoothstep(0.55, 0.95, up),
     still = pool.mul(much) as unknown as F,
-    waves = open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.68, 1)).mul(rain).mul(level) as unknown as F) : NONE;
+    waves = open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(level) as unknown as F) : NONE;
   return {
     colour: colour.mul(much.mul(flat.mul(0.3).add(pool.mul(0.25)).add(0.18)).oneMinus()),
-    rough: mix(rough, mix(rough.mul(0.35), float(0.07), pool), much.mul(flat.mul(0.75).add(0.25))) as unknown as F,
+    rough: mix(rough, mix(rough.mul(0.5), float(0.07), pool), much.mul(flat.mul(0.75).add(0.25))) as unknown as F,
     normal: mix(normal, bumped(waves, 0.05), still.mul(0.9)).normalize() as unknown as V3,
   };
 };
