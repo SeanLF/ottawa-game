@@ -2,6 +2,7 @@ import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 import ClusteredLightsNode from "three/addons/tsl/lighting/ClusteredLightsNode.js";
 import { LightsNode, type Node, type NodeBuilder } from "three/webgpu";
 import {
+  BRDF_GGX,
   Fn,
   If,
   dot,
@@ -10,7 +11,10 @@ import {
   luminance,
   normalView,
   positionView,
+  roughness,
   smoothstep,
+  specularColorBlended,
+  specularF90,
   vec3,
 } from "three/tsl";
 
@@ -54,6 +58,7 @@ class LampLightsNode extends ClusteredLightsNode {
     Fn(() => {
       const sum = vec3(0).toVar();
       const toward = vec3(0).toVar();
+      const glint = vec3(0).toVar();
       const addLamp = (index: I) => {
         const lamp = node._getLightData(index.sub(1));
         const vector = lamp.viewPosition.sub(positionView);
@@ -70,6 +75,13 @@ class LampLightsNode extends ClusteredLightsNode {
           const arrived = lamp.color.mul(spot).mul(attenuation).mul(dotNL);
           sum.addAssign(arrived);
           toward.addAssign(direction.mul(luminance(arrived)));
+          const shine = BRDF_GGX({
+            lightDirection: direction,
+            f0: specularColorBlended,
+            f90: specularF90,
+            roughness,
+          }) as unknown as V3;
+          glint.addAssign(arrived.mul(shine));
         });
       };
       const groups = node.maxLightsPerCluster / 4;
@@ -90,10 +102,12 @@ class LampLightsNode extends ClusteredLightsNode {
       addGroup(0);
       const mean = toward.div(toward.length().max(1e-6));
       const facing = normalView.dot(mean).clamp();
+      const before = lightingModel.directSpecular.toVar();
       shaped.lightsNode.setupDirectLight(shaped, node, {
         lightDirection: mean,
         lightColor: sum.div(facing.max(1e-4)),
       });
+      lightingModel.directSpecular.assign(before.add(glint));
     }, "void")();
   }
 }
