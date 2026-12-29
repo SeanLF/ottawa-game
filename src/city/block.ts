@@ -125,6 +125,7 @@ export const SHARED: ReadonlySet<string> = new Set([
   "deck",
   "line",
   "mark",
+  "track",
 ]);
 const LEVELS = [1, 2, 4].map((k) => {
   const n = CELL / 2 + 1,

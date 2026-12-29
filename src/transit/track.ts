@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { named } from "../draw/blocks/named.ts";
+import { appear, hold, type Held } from "../draw/batch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me, stands, uni } from "../core/core";
 import { dreamed } from "../draw/wave.ts";
@@ -582,7 +583,7 @@ const solid = (w: Way): THREE.Mesh => {
 };
 export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], edges: number[]) => {
   const lines = [book.path(0), book.path(1)],
-    pieces: { group: THREE.Group; fine: THREE.Object3D[]; when: When; x: number; y: number }[] = [],
+    pieces: { group: THREE.Group; fine: THREE.Object3D[]; held: Held[]; when: When; x: number; y: number }[] = [],
     open = (p: Path, s: number) => ![-DEEP, 0, DEEP].every((d) => spot(p, s + d).kind === TUNNEL);
   const keep = (
     w: Way,
@@ -594,8 +595,15 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     when: When = "both",
   ) => {
     const group = new THREE.Group(),
-      fine: THREE.Object3D[] = [...more];
-    if (w.index.length) group.add(solid(w));
+      fine: THREE.Object3D[] = [...more],
+      held: Held[] = [];
+    if (w.index.length) {
+      const m = solid(w),
+        piece = hold(scene, m);
+      m.geometry.dispose();
+      appear(piece, false);
+      held.push(piece);
+    }
     if (h.index.length) group.add(raise(h));
     if (threads.length) {
       const g = new THREE.BufferGeometry();
@@ -605,7 +613,7 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
     for (const f of fine) group.add(f);
     group.visible = false;
     scene.add(stands(group, true));
-    pieces.push({ group, fine, when, x, y });
+    pieces.push({ group, fine, held, when, x, y });
   };
   lines.forEach((path, k) => {
     for (let from = 0; from < path.long; from += CHUNK) {
@@ -706,10 +714,12 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
   }
   const step = (): void => {
     thread.opacity = me.dream ? 0 : 0.4 - 0.2 * uni.uNight.value;
-    for (const { group, fine, when, x, y } of pieces) {
+    for (const { group, fine, held, when, x, y } of pieces) {
       const away = Math.hypot(x - me.x, y - me.y) - CHUNK / 2,
-        dream = dreamed(uni.uWave.value, x, y);
-      group.visible = away < SEEN && shown(when, dream, past(x, y));
+        dream = dreamed(uni.uWave.value, x, y),
+        on = away < SEEN && shown(when, dream, past(x, y));
+      group.visible = on;
+      for (const h of held) appear(h, on);
       for (const f of fine) f.visible = away < FINE;
     }
   };
