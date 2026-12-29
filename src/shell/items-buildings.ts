@@ -19,6 +19,7 @@ interface BuildingRow {
   source: string;
   levels: Level[];
   turn: number;
+  square?: number;
   box?: [number, number, number, number, number, number];
   r: number;
   height: number;
@@ -98,22 +99,23 @@ export const sizeOf = ({
       }
     : { radius: r, height };
 
-const centered = (object: THREE.Object3D, box?: BuildingRow["box"]): THREE.Group => {
-  const group = new THREE.Group();
+const centered = (object: THREE.Object3D, { box, square = 0 }: Pick<BuildingRow, "box" | "square">): THREE.Group => {
+  const group = new THREE.Group(),
+    turned = new THREE.Group().add(object);
+  turned.rotation.y = THREE.MathUtils.degToRad(square);
   if (box) {
-    object.position.x -= box[3];
-    object.position.z -= box[4];
+    turned.position.set(-box[3], 0, -box[4]);
     group.userData.foot = standsOn(box[5]);
   }
-  group.add(object);
+  group.add(turned);
   return group;
 };
 
 const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
   if (row.kind === "gas") return gasStation();
-  if (row.kind === "placed") return centered((await load(row.file)).clone(true), row.box);
+  if (row.kind === "placed") return centered((await load(row.file)).clone(true), row);
   const { group } = await loadLevel(row.source, levelOf(row));
-  return centered(group, row.box);
+  return centered(group, row);
 };
 
 export const buildingRows = rows as BuildingRow[];

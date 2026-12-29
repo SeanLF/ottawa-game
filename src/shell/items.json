@@ -16,12 +16,10 @@
     "eyeHeight": 1.7,
     "startBack": 4,
     "tilt": -0.12,
-    "shelf": 36,
-    "street": 240,
-    "broad": 1.5,
-    "rowGap": 3.2,
-    "blockGap": 8,
-    "signGap": 2.4
+    "signGap": 2.4,
+    "frontMost": 14,
+    "start": 14,
+    "alone": 16
   },
   "sign": {
     "width": 6.4,

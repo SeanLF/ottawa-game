@@ -245,6 +245,9 @@ importers:
       open-location-code:
         specifier: ^1.0.3
         version: 1.0.3
+      potpack:
+        specifier: 2.1.0
+        version: 2.1.0
       proj4:
         specifier: ^2.23.0
         version: 2.23.0(geotiff@3.0.5)

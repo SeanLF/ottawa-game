@@ -38,7 +38,6 @@ test("each catalog entry gets one place, including duplicate kind names and new 
   assert.deepEqual(places.map(({ id }) => id).sort(), items.map(({ id }) => id).sort());
   assert.deepEqual(layout(items, origin), rows);
   for (const { places: row } of rows) {
-    assert.equal(new Set(row.map(({ x }) => x)).size, row.length);
     for (const a of row)
       for (const b of row) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.radius + b.radius);
   }
@@ -54,9 +53,7 @@ test("every group is a compact block with a sign and short rows", () => {
   assert.equal(rows.length, 1);
   const group = rows[0];
   assert.equal(group.places.length, items.length);
-  assert.equal(new Set(group.places.map(({ y }) => y)).size, 2);
   assert.ok(group.sign.name.length > 0);
-  assert.ok(group.sign.x > 0 && group.sign.x <= data.spacing.shelf);
   assert.ok(group.sign.y < Math.min(...group.places.map(({ labelY }) => labelY)));
 });
 
@@ -80,17 +77,34 @@ test("the exhibit nearest to its own viewing place wins between two rows", () =>
   assert.equal(nearestView([back, front], 0, 4)?.id, "back");
 });
 
-test("a row fills up by the room its things need, so small things do not stand lost beside large ones", () => {
-  const small = Array.from({ length: 20 }, (_, k) => item("bench", 0.4, "furniture", `small-${k}`)),
-    cars = Array.from({ length: 12 }, (_, k) => ({ ...item("bench", 2, "furniture", `car-${k}`), wide: 2, deep: 5 })),
-    [{ places }] = layout([...cars, ...small], { x: 0, y: 0 }),
-    rows = Map.groupBy(places, ({ y }) => y);
-  assert.ok([...rows.values()][0].length > 10);
-  for (const row of rows.values()) {
-    const line = row.sort((a, b) => a.x - b.x);
-    line.slice(1).forEach((next, k) => {
-      const free = next.x - line[k].x - ((next.wide ?? next.radius * 2) + (line[k].wide ?? line[k].radius * 2)) / 2;
-      assert.ok(Math.abs(free - data.spacing.gap) < 1e-9);
-    });
-  }
+test("the page wastes little ground and its small groups stand round the start", () => {
+  const small = Array.from({ length: 60 }, (_, k) => item(k % 2 ? "bench" : "planter", 0.6, "furniture", `small-${k}`)),
+    houses = Array.from(
+      { length: 80 },
+      (_, k): Exhibit => ({
+        ...item("art", 20, "building", `house-${k}`),
+        wide: 20 + (k % 9) * 14,
+        deep: 18 + (k % 7) * 11,
+        height: 30,
+      }),
+    ),
+    origin = { x: 1000, y: 1000 },
+    places = layout([...houses, ...small], origin).flatMap((row) => row.places),
+    size = (p: Place): [number, number] => [p.wide ?? p.radius * 2, p.deep ?? p.radius * 2],
+    ends = (of: (p: Place) => [number, number]) =>
+      Math.max(...places.map((p) => of(p)[0] + of(p)[1])) - Math.min(...places.map((p) => of(p)[0] - of(p)[1])),
+    all = ends((p) => [p.x, size(p)[0] / 2]) * ends((p) => [p.y, size(p)[1] / 2]),
+    used = places.reduce(
+      (sum, p) => sum + (size(p)[0] + data.spacing.aisle) * (size(p)[1] + data.spacing.frontMost),
+      0,
+    );
+  assert.ok(used / all > 0.55, `only ${used / all} used`);
+  for (const p of places.filter(({ source }) => source === "furniture"))
+    assert.ok(Math.hypot(p.x - origin.x, p.y - origin.y) < 45, p.id);
+  for (const [k, a] of places.entries())
+    for (const b of places.slice(k + 1)) {
+      const [aw, ad] = size(a),
+        [bw, bd] = size(b);
+      assert.ok(Math.abs(a.x - b.x) >= (aw + bw) / 2 || Math.abs(a.y - b.y) >= (ad + bd) / 2, `${a.id} ${b.id}`);
+    }
 });
