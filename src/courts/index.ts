@@ -3,6 +3,8 @@ import { me, uni } from "../core/core";
 import { dreamed } from "../draw/wave.ts";
 import { kept } from "../rinks/ice";
 import { uSeason } from "../core/values.ts";
+import type { Fixture } from "../furniture/lamps.ts";
+import type { Laid } from "../furniture";
 import { build, type Made } from "./build";
 import rules from "./courts.json";
 import { gates } from "./gate";
@@ -14,6 +16,7 @@ interface Known {
   x: number;
   y: number;
   made: Made | null;
+  lit: Laid | null;
 }
 const MILD = 0.3;
 export const dreamt = (x: number, y: number): boolean => dreamed(uni.uWave.value, x, y);
@@ -22,12 +25,14 @@ export const courts = (
   height: (x: number, y: number) => number | null,
   rain: () => number,
   stage: Stage,
+  lampLay?: (fixtures: readonly Fixture[]) => Laid,
 ) => {
   const all: Known[] = yards.map((yard, k) => ({
       yard,
       x: bounds[k].loop.mid[0],
       y: bounds[k].loop.mid[1],
       made: null,
+      lit: null,
     })),
     leaves = gates(scene, dreamt),
     names = ["", " net", " wall"].map((part) => (k: number) => `court${part} ${k}`);
@@ -37,6 +42,7 @@ export const courts = (
     made.group.name = "court";
     scene.add(made.group);
     known.made = made;
+    known.lit = lampLay ? lampLay(made.lamps) : null;
     const { box, posts, nets, wall } = made,
       { x, y } = known;
     kept.set(names[0](k), { box, posts });
@@ -49,6 +55,8 @@ export const courts = (
     known.made.group.traverse((o) => {
       if (o instanceof THREE.Mesh) o.geometry.dispose();
     });
+    known.lit?.clear();
+    known.lit = null;
     known.made = null;
     for (const n of names) kept.delete(n(k));
   };

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { BENCH, bench, type Place } from "../water/ice";
-import { BOARD, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
-import { beam, face, FROST, heap, type Heap, ICE, type Spot } from "../water/sweep";
+import { BOARD, IRON, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds";
+import { beam, BOTH, DREAM, face, FROST, heap, type Heap, ICE, type Spot, TODAY } from "../water/sweep";
 import { built } from "../water/stone";
 import { hash } from "../core/chance.ts";
 import type { Post } from "../core/room";
@@ -11,6 +11,7 @@ import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world 
 import { boardMesh, type Glow } from "./glow";
 import { boardsOf } from "./boards.ts";
 import { halo } from "./halo";
+import type { Fixture } from "../furniture/lamps.ts";
 import { sheet } from "./sheet";
 
 export interface Rink {
@@ -36,7 +37,7 @@ export interface Built {
   posts: Post[];
   solids: SolidSegment[];
   shines?: () => void;
-  lamps: [number, number, number, number][];
+  lamps: Fixture[];
 }
 type Height = (x: number, y: number) => number | null;
 const facing = (loop: Loop, s: number, level: number): Place => {
@@ -317,7 +318,7 @@ export const build = (rink: Rink, loop: Loop, height: Height, visibility?: numbe
     group = new THREE.Group(),
     seats: Seat[] = [],
     posts: Post[] = [],
-    lamps: [number, number, number, number][] = [],
+    lamps: Fixture[] = [],
     at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
   const gate = gateOf(
     loop,
@@ -425,9 +426,24 @@ export const build = (rink: Rink, loop: Loop, height: Height, visibility?: numbe
       if (open(s)) continue;
       const put = facing(loop, s, 0),
         [x, y] = put(0, thick + 0.45, 0),
-        [nx, ny] = outward(loop, s);
-      lamps.push([x, y, Math.atan2(-ny, -nx), ground(x, y)]);
+        [nx, ny] = outward(loop, s),
+        low = ground(x, y),
+        top = low + rules.lamp.high,
+        hx = x - nx * 0.35,
+        hy = y - ny * 0.35;
+      post(h, [x, y, low - 0.3], 0.13, rules.lamp.high + 0.4, IRON, TODAY);
+      post(h, [x, y, low - 0.3], 0.2, rules.lamp.high + 0.4, OAK, DREAM);
+      beam(h, [x, y, top], [hx, hy, top], 0.07, 0.07, OAK, -9, BOTH);
+      post(h, [hx, hy, top - 0.05], 0.36, 0.14, LAMP, BOTH);
+      posts.push({ x, y, r: 0.14 });
+      lamps.push({
+        at: [hx, top - 0.05, -hy],
+        lumens: rules.lamp.lumens,
+        kelvin: rules.lamp.kelvin,
+        ...(rules.lamp.aim === "down" && { aim: "down" as const }),
+      });
     }
+  group.userData.lamps = lamps;
   group.add(built(h), sheet(loop, frame, level, row.lines, rink.light && row.lamps > 0, show));
   if (board) group.add(board);
   const round = rink.glow ? halo(loop, rink.glow, level) : null;
