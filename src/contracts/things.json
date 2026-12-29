@@ -68,5 +68,65 @@
         }
       }
     }
+  },
+  {
+    "id": "event:xmas_fir",
+    "shape": "fir",
+    "surface": "paint",
+    "size": [
+      1.58,
+      6,
+      1.58
+    ]
+  },
+  {
+    "id": "event:xmas_lights",
+    "shape": "string_lights",
+    "surface": "neon",
+    "size": [
+      1.58,
+      6,
+      1.58
+    ]
+  },
+  {
+    "id": "event:xmas_star",
+    "shape": "star",
+    "surface": "metal",
+    "size": [
+      0.8,
+      0.8,
+      0.2
+    ]
+  },
+  {
+    "id": "event:xmas_tree",
+    "far": "none",
+    "parts": {
+      "fir": {
+        "use": "event:xmas_fir",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      },
+      "lights": {
+        "use": "event:xmas_lights",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      },
+      "star": {
+        "use": "event:xmas_star",
+        "at": [
+          0,
+          6.1,
+          0
+        ]
+      }
+    }
   }
 ]

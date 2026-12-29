@@ -168,6 +168,12 @@
       "source": "art",
       "kinds": [],
       "shapes": []
+    },
+    {
+      "name": "Seasons and events",
+      "source": "event",
+      "kinds": [],
+      "shapes": []
     }
   ],
   "shrubs": {
