@@ -27,7 +27,8 @@ export interface Exhibit {
     | "sport"
     | "air"
     | "rides"
-    | "station";
+    | "station"
+    | "candidate";
   radius: number;
   height: number;
   wide?: number;
