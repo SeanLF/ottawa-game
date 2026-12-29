@@ -7,7 +7,6 @@ const OWN_PICTURE = [
   "src/far/strokes.ts",
   "src/lights/index.ts",
   "src/neon/mirror.ts",
-  "src/player/smear.ts",
   "src/winter/cleared.ts",
 ];
 test("a material in the street gives its colour with colorNode, because fragmentNode skips the second output and the draw is refused", () => {

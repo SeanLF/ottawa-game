@@ -108,9 +108,6 @@
       ],
       "src/planes/cockpit.ts": [
         "Object.assign(frame, { name: \"cockpit\", visible: false, frustumCulled: false });"
-      ],
-      "src/player/smear.ts": [
-        "sheet.frustumCulled = false;"
       ]
     },
     "Ground patches can use shader-projected coordinates outside the source template.": {

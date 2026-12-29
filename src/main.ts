@@ -70,7 +70,6 @@ import { hands } from "./player/hands";
 import { crouched, screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
-import { smear } from "./player/smear";
 import { around as shelter, boxesOf } from "./player/cover.ts";
 import { jolted, standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
@@ -720,8 +719,7 @@ const gardens = demand("yards", () =>
     }),
   ),
 );
-const cutting = fade(canvas),
-  streaks = smear(renderer);
+const cutting = fade(canvas);
 const soil = paving(land);
 const walker = player({
   blocks,
@@ -2547,14 +2545,6 @@ beat.start((now) => {
     });
     sorts.back();
   }
-  streaks(
-    rush?.much ?? walker.gusts(),
-    0.5 +
-      Math.max(
-        -0.35,
-        Math.min(0.35, (-Math.tan(rush?.aside ?? 0) * 0.5) / (camera.aspect * Math.tan((camera.fov * Math.PI) / 360))),
-      ),
-  );
   if (paged && dusk.wants()) dusk.takes(renderer.domElement);
   cutting.drawn(now);
   tell.drawn();
