@@ -5,6 +5,7 @@ import { groundSkin } from "./ground.ts";
 import { houseSkins, painted, pavingSkin } from "./skins.ts";
 import { loaded } from "./sets.ts";
 import { personSurface } from "../people/person-surface.ts";
+import { SERGE } from "../people/clothes.ts";
 import { surfaced } from "./surfaces.ts";
 import { thingSkin } from "./thing.ts";
 import { now } from "../draw/blocks/now.ts";
@@ -50,7 +51,7 @@ plane.setAttribute("puff", fill(1, 1));
 const person = () =>
   personSurface("cloth", {
     map: texture(flat(170, 70, 45)),
-    wear: uniform(new THREE.Vector4(0.5, 0.25, 0.1, 0.3)),
+    wear: uniform(new THREE.Vector4(...SERGE)),
     skull: uniform(new THREE.Vector3(0, 1.6, 0)),
     cut: uniform(0.2),
     pose: (p, n) => ({ at: p, up: n }),

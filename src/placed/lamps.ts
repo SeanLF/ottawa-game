@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Hearth } from "./hearths";
 
 const MOST = 4;
-export const lamps = { value: Array.from({ length: MOST }, () => new THREE.Vector4()) };
+export const lamps = { value: Array.from({ length: MOST }, () => new THREE.Vector4(0, 0, 0, 0)) };
 export const kindle = (all: Hearth[], night: number, now: number): void => {
   let k = 0;
   if (night > 0.03)
