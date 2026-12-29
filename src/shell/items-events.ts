@@ -230,32 +230,15 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
   }
   if (name.startsWith("carved_")) {
     const carved = name.slice("carved_".length),
-      [scene, look] = await Promise.all([load("ice/carved-1"), import("../events/ice/look.ts")]),
+      [scene, look, { carvingGeometry }] = await Promise.all([
+        load("ice/carved-1"),
+        import("../events/ice/look.ts"),
+        import("../events/ice/geometry.ts"),
+      ]),
       found = scene.getObjectByName(`${carved}-near`) ?? scene.getObjectByName(`${carved}-far`);
     if (!(found instanceof THREE.Mesh)) throw new Error(`no carving ${carved}`);
     scene.updateMatrixWorld(true);
-    const from = found.geometry,
-      n = from.attributes.position.count,
-      turn = new THREE.Matrix3().getNormalMatrix(found.matrixWorld),
-      at = new Float32Array(n * 3),
-      up = new Float32Array(n * 3),
-      deep = new Float32Array(n),
-      v = new THREE.Vector3();
-    for (let k = 0; k < n; k += 1) {
-      v.fromBufferAttribute(from.attributes.position, k)
-        .applyMatrix4(found.matrixWorld)
-        .toArray(at, k * 3);
-      v.fromBufferAttribute(from.attributes.normal, k)
-        .applyMatrix3(turn)
-        .normalize()
-        .toArray(up, k * 3);
-      deep[k] = from.attributes._deep?.getX(k) ?? 1;
-    }
-    const geometry = new THREE.BufferGeometry()
-        .setAttribute("position", new THREE.BufferAttribute(at, 3))
-        .setAttribute("normal", new THREE.BufferAttribute(up, 3))
-        .setAttribute("_deep", new THREE.BufferAttribute(deep, 1))
-        .setIndex(from.index),
+    const geometry = carvingGeometry(found),
       group = new THREE.Group(),
       front = new THREE.Mesh(geometry, look.front()),
       body = new THREE.Mesh(geometry, look.ice());

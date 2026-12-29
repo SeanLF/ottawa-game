@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../../core/core";
+import { carvingGeometry } from "./geometry.ts";
 import { front, ice, shine } from "./look";
 import { plinthOf, SNOW } from "./plinths";
 
@@ -17,38 +18,13 @@ const FILE = "/models/ice/carved-1.glb",
   MOST = 24,
   CLOSE = 20,
   SEEN = 420;
-const plain = (o: THREE.Object3D): THREE.BufferGeometry => {
-  const { geometry: from, matrixWorld } = o as THREE.Mesh,
-    n = from.attributes.position.count,
-    g = new THREE.BufferGeometry(),
-    v = new THREE.Vector3(),
-    turn = new THREE.Matrix3().getNormalMatrix(matrixWorld),
-    at = new Float32Array(n * 3),
-    up = new Float32Array(n * 3),
-    deep = new Float32Array(n);
-  for (let k = 0; k < n; k += 1) {
-    v.fromBufferAttribute(from.attributes.position, k)
-      .applyMatrix4(matrixWorld)
-      .toArray(at, k * 3);
-    v.fromBufferAttribute(from.attributes.normal, k)
-      .applyMatrix3(turn)
-      .normalize()
-      .toArray(up, k * 3);
-    deep[k] = from.attributes._deep?.getX(k) ?? 1;
-  }
-  return g
-    .setAttribute("position", new THREE.BufferAttribute(at, 3))
-    .setAttribute("normal", new THREE.BufferAttribute(up, 3))
-    .setAttribute("_deep", new THREE.BufferAttribute(deep, 1))
-    .setIndex(from.index);
-};
 export const carvings = async (scene: THREE.Object3D) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     [{ scene: made }, { scene: snow }] = await Promise.all([FILE, BLOCK].map((f) => loader.loadAsync(f))),
     shapes = new Map<string, THREE.BufferGeometry>();
   for (const o of [made, snow]) o.updateMatrixWorld(true);
   made.traverse((o) => {
-    if (o instanceof THREE.Mesh) shapes.set(o.name, plain(o));
+    if (o instanceof THREE.Mesh) shapes.set(o.name, carvingGeometry(o));
   });
   const sum = (count: (g: THREE.BufferGeometry) => number) => [...shapes.values()].reduce((n, g) => n + count(g), 0),
     sizes = [MOST, sum((g) => g.attributes.position.count), sum((g) => g.index?.count ?? 0)] as const,
@@ -69,13 +45,16 @@ export const carvings = async (scene: THREE.Object3D) => {
     up = new THREE.Vector3(0, 1, 0),
     one = new THREE.Vector3(1, 1, 1),
     size = new THREE.Vector3();
-  const lit = Object.assign(new THREE.InstancedMesh(plain(snow.getObjectByProperty("isMesh", true)!), shine(), MOST), {
-    name: "ice on snow",
-    count: 0,
-    visible: false,
-    renderOrder: 13,
-    frustumCulled: false,
-  });
+  const lit = Object.assign(
+    new THREE.InstancedMesh(carvingGeometry(snow.getObjectByProperty("isMesh", true) as THREE.Mesh), shine(), MOST),
+    {
+      name: "ice on snow",
+      count: 0,
+      visible: false,
+      renderOrder: 13,
+      frustumCulled: false,
+    },
+  );
   let all: readonly (Carved & { id: number; fine: boolean })[] = [];
   scene.add(...beds, lit);
   return {
