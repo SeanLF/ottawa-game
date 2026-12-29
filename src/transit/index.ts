@@ -645,6 +645,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         seed: b.seed,
         load: b.load,
         mine: his.id === b,
+        ahead: [f.dx, f.rise, -f.dy],
       };
       if (his.id === b && his.part === k) {
         l.kept = his.kept;

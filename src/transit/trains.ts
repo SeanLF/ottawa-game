@@ -335,6 +335,7 @@ export const trains = async (
             seen: t.seen,
             seed: t.seed,
             load: t.load,
+            ahead: [0, 0, 1],
           };
         const mine = his.id === t;
         if (mine) tunnels.show(t.path);
@@ -364,6 +365,7 @@ export const trains = async (
           place.makeBasis(left, up, ahead).setPosition(f.x, f.z, -f.y);
           look.mine = mine;
           look.kept = mine && his.part === k ? his.kept : -1;
+          look.ahead = [f.dx, f.rise, -f.dy];
           if (mine && his.part === k)
             cabin.show(
               m.section,

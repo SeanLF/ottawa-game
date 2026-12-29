@@ -358,7 +358,7 @@ const bus = async (
     parts.forEach((p, q) => {
       p.put(
         place.makeTranslation(0, 0, -kind.pivots[q][0]),
-        { roll: 0, steer: 0, door: 0, bend: 0, brake: 0, sign: 0, turn: 0, seen: 1, seed, load },
+        { roll: 0, steer: 0, door: 0, bend: 0, brake: 0, sign: 0, turn: 0, seen: 1, seed, load, ahead: [0, 0, 1] },
         far > 40 ? far : Math.min(far, 12),
       );
     });
@@ -418,6 +418,7 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
             turn: 0,
             seen: real ? 1 : 0.985,
             seed: k / 11,
+            ahead: [0, 0, 1],
             load,
           },
           -z,
