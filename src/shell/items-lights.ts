@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { me, uni } from "../core/core.ts";
 import { type GlowLight, lamps, type Lit, litAt } from "../furniture/lamps.ts";
 import { type Lamped, headlights } from "../traffic/headlights.ts";
+import { flashOf } from "../contracts/vehicles.ts";
 import { beacons } from "../sky/beacons.ts";
+import { signals } from "../street/signals.ts";
 import raw from "./items.json" with { type: "json" };
 import type { Place } from "./items-layout.ts";
 
@@ -34,6 +36,7 @@ export const galleryLights = (scene: THREE.Scene, places: readonly Place[], show
   const burning = lamps(scene),
     heads = headlights(scene),
     flashes = beacons(scene),
+    bars = signals(scene),
     cars = beaming(places),
     left = new THREE.Vector3(),
     up = new THREE.Vector3(0, 1, 0),
@@ -45,13 +48,18 @@ export const galleryLights = (scene: THREE.Scene, places: readonly Place[], show
     burning.glow(night, me.x, me.y);
     heads.step(night, me, null, cars);
     flashes.begin();
+    bars.begin();
     for (const car of cars)
       if (car.beacons?.length) {
         left.set(-car.dy, 0, -car.dx);
         ahead.set(car.dx, 0, -car.dy);
         place.makeBasis(left, up, ahead).setPosition(car.x, car.z, -car.y);
-        flashes.put(place, car.beacons);
+        const how = flashOf(car.model ?? "");
+        if (how === "bar") bars.siren(place, car.beacons);
+        else if (how === "stop") bars.warns(place, car.beacons);
+        else flashes.put(place, car.beacons);
       }
     flashes.end();
+    bars.end();
   };
 };
