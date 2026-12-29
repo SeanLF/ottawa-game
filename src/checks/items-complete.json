@@ -8,6 +8,7 @@
   "old": "port, other branch",
   "checks": "measurement, never shown to a player",
   "drawn": "marks painted on the ground and walls of the city",
+  "city": "ground: the city's blocks and the bank at their outer edge",
   "far": "ground: the city seen from a distance",
   "gpu": "the renderer's own passes",
   "harm": "interface: bruises on a person already listed",
