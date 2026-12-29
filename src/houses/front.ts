@@ -38,6 +38,8 @@ export const storeys = (face: Face, from: number, to: number): { rule: Storey; v
     return { rule, v0, v1: v };
   });
 };
+const REVEAL = 0.06,
+  THINNEST = 0.15;
 export const holes = (rule: Storey, c0: number, c1: number, v0: number, v1: number): Hole[] => {
   if (rule.shape === "none") return [];
   const { shape, lights } = rule,
@@ -674,6 +676,31 @@ export const crowned = (face: Face, height: number): Face => {
   const free = height - c.rise - Math.min(face.ground.tall, SHOP + SIGN);
   return free >= c.tall ? face : { ...face, cornice: { ...c, tall: Math.max(LEAST_CORNICE, free) } };
 };
+export const standing = (
+  { each, piers }: Pick<Face, "each" | "piers">,
+  u0: number,
+  u1: number,
+  plan: readonly { rule: Storey; v0: number; v1: number }[],
+): [u: number, wide: number][] => {
+  if (!piers) return [];
+  const n = Math.max(1, Math.round((u1 - u0) / each)),
+    bay = (u1 - u0) / n,
+    open = plan.flatMap(({ rule, v0, v1 }) => {
+      const own = Math.max(1, Math.round((u1 - u0) / (rule.each ?? each)));
+      return Array.from({ length: own }, (_, k) =>
+        holes(rule, u0 + ((u1 - u0) * k) / own, u0 + ((u1 - u0) * (k + 1)) / own, v0, v1),
+      ).flat();
+    });
+  return Array.from({ length: n + 1 }, (_, k) => k).flatMap((k): [number, number][] => {
+    if (k % piers.each && k < n) return [];
+    const at = u0 + k * bay,
+      left = Math.max(u0, ...open.filter((h) => (h.u0 + h.u1) / 2 < at).map((h) => h.u1)),
+      right = Math.min(u1, ...open.filter((h) => (h.u0 + h.u1) / 2 >= at).map((h) => h.u0)),
+      wide = Math.min(piers.wide, right - left - 2 * REVEAL);
+    if (wide < THINNEST) return [];
+    return [[Math.min(right - wide, Math.max(left, at - wide / 2)), wide]];
+  });
+};
 export const front = (s: Sink, f: Frame, whole: Face, at: Stand) => {
   const face = crowned(whole, at.top - at.ground);
   const wall = dyed(face.wall.tone, face.wall.made),
@@ -697,11 +724,8 @@ export const front = (s: Sink, f: Frame, whole: Face, at: Stand) => {
   rect(s, f, at.u0, at.u1, plan.length ? high : first, at.top, 0, wall);
   if (face.band) for (const { v0 } of plan) box(s, f, at.u0, at.u1, v0 - 0.1, v0 + 0.1, 0, 0.08, trim);
   if (face.piers) {
-    const n = Math.max(1, Math.round((at.u1 - at.u0) / face.each / face.piers.each)),
-      w = face.piers.wide,
-      tone = face.piers.tone ? dyed(face.piers.tone, "plaster") : wall;
-    for (let k = 0; k <= n; k += 1) {
-      const u = Math.min(at.u1 - w, Math.max(at.u0, at.u0 + ((at.u1 - at.u0) * k) / n - w / 2));
+    const tone = face.piers.tone ? dyed(face.piers.tone, "plaster") : wall;
+    for (const [u, w] of standing(face, at.u0, at.u1, plan)) {
       box(s, f, u, u + w, first, under - (face.cornice?.tall ?? 0) * 0.9, 0, 0.12, tone);
     }
   }

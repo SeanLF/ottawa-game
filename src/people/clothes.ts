@@ -49,6 +49,19 @@ const one = (of: Record<string, number>, at: number): number => {
   return Number.parseInt((all.find(([, n]) => (left -= n) <= 0) ?? all[0])[0].slice(1), 16);
 };
 const attire: Readonly<Record<string, Row | undefined>> = table.attire;
+const ownCoats = table.suits as unknown as Record<
+    string,
+    { coat?: { cut: string; coat: string; second: string; leather: string; on: (keyof typeof WORN)[] } } | undefined
+  >,
+  inkOf = (colour: string): number => Number.parseInt(colour.slice(1), 16);
+export const coatOf = (suit: string): { cut: string; wear: Wear } | null => {
+  const own = ownCoats[suit]?.coat;
+  if (!own) return null;
+  return {
+    cut: own.cut,
+    wear: [inkOf(own.coat), inkOf(own.second), inkOf(own.leather), own.on.reduce((sum, piece) => sum + WORN[piece], 0)],
+  };
+};
 export const rowOf = (id: string): Row => people[id] ?? attire[id.split("-")[1]] ?? { cut: "parka" };
 export const chillOf = (month: number, snow: number): number =>
   snow > deep ? 1 : chill[Math.min(11, Math.max(0, Math.round(month) - 1))];

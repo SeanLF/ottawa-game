@@ -21,6 +21,7 @@ const tint = z.string().regex(/^#[0-9a-f]{6}$/),
     colour: tint.optional(),
     aim: z.enum(["ahead", "down"]).optional(),
     angle: z.number().positive().optional(),
+    reach: z.number().positive().optional(),
   }),
   rules = z
     .strictObject({
@@ -54,7 +55,7 @@ export const shineOf = (fault: number): number => LEFT[fault] ?? 1;
 export const lampOf = (ride: string, engine: boolean): string | null => (table[ride] ? ride : engine ? "cars" : null);
 export const lampOfModel = (model: string): string | null => {
   const own = rules.models[model];
-  return own === undefined ? "cars" : own;
+  return own === undefined ? (model.startsWith("bike") ? "bike" : "cars") : own;
 };
 const lampRow = (name?: string): Lamp => table[name ?? "cars"] ?? rules.lamps.cars;
 export const lampPower = (car: Lamped, night: number): number =>
@@ -111,6 +112,7 @@ export const headlights = (scene: THREE.Object3D) => {
         spot.intensity = lampPower(car, night);
         spot.color.set(lampColour(car));
         spot.angle = row.angle ?? rules.angle;
+        spot.distance = row.reach ?? rules.reach;
         placeLamp(spot, car, row);
       });
       own.visible = lit && mine !== null && mine.shine !== 0 && (mine.lamp ?? "cars") === "cars";

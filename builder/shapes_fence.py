@@ -297,43 +297,6 @@ def plate(m, shape, thick, colour, at):
         m.put(PRINT, v, t)
 
 
-def octagon(r):
-    a = np.arange(8) * np.pi / 4 + np.pi / 8
-    return shapely.Polygon(np.c_[np.cos(a), np.sin(a)] * r)
-
-
-def road_post(m, h):
-    tube(m, PAINT, [(0, -0.2, 0), (0, h, 0)], 0.029, GALV, 10)
-    foot(m)
-
-
-def stop_sign():
-    m = Mesh()
-    road_post(m, 2.72)
-    y = 2.42
-    r = 0.305 / np.cos(np.pi / 8)
-    plate(m, octagon(r), 0.004, "#e9e6df", (0, y, 0.034))
-    plate(m, octagon(r * 0.94), 0.003, RED, (0, y, 0.0375))
-    sawn(m, PAINT, octagon(r), 0.003, "#a7adae", (0, y, 0.0305), None, 0.0)
-    print_on(m, 0.48, 0.30, (0, y - 0.01, 0.0396), RED, span=0.39)
-    return m
-
-
-def yield_sign():
-    m = Mesh()
-    road_post(m, 2.62)
-    y = 2.38
-    t = lambda s: (
-        shapely.Polygon([(-0.38 * s, 0.22 * s), (0.38 * s, 0.22 * s), (0, -0.44 * s)])
-        .buffer(-0.03 * s)
-        .buffer(0.03 * s, 3)
-    )
-    plate(m, t(1.0), 0.004, RED, (0, y, 0.034))
-    plate(m, t(0.62), 0.003, "#ece9e2", (0, y, 0.0375))
-    sawn(m, PAINT, t(1.0), 0.003, "#a7adae", (0, y, 0.0305), None, 0.0)
-    return m
-
-
 def grit_box():
     m = Mesh()
     G = "#2e5a41"
@@ -686,8 +649,6 @@ def pieces():
                 wall_stone,
                 gate_bars,
                 lift_gate,
-                stop_sign,
-                yield_sign,
                 grit_box,
                 phone_post,
                 wood_pole,

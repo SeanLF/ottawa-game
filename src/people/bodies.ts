@@ -27,6 +27,7 @@ import {
   rimOf,
   rowOf,
   SERGE,
+  coatOf,
   swimsuit,
   type Wear,
   wearOf,
@@ -682,9 +683,10 @@ const bodies = (
     const id = `${body}-${as}`,
       base = all.find((k) => k.id === body);
     if (!base) throw new Error(`nobody called ${body}`);
-    if (coat) suits.set(id, coat.wear);
+    const worn = coat ?? coatOf(suit);
+    if (worn) suits.set(id, worn.wear);
     if (all.some((k) => k.id === id)) return id;
-    rows.push({ cut: coat?.cut ?? "serge" });
+    rows.push({ cut: worn?.cut ?? "serge" });
     looks.push(null);
     const k = all.push({ ...base, id, body, suit, sheet: coat?.sheet, acts: { ...base.acts } }) - 1;
     await fit(k);

@@ -18,7 +18,7 @@ const flares = () =>
       shows: face.pow(5).mul(1.5).add(0.12).min(1),
     });
   });
-export const beacons = (scene: THREE.Scene, most = 5) => {
+export const beacons = (scene: THREE.Scene, most = 40) => {
   const lamps = flares(),
     light = sweeping(scene, most),
     lit: Lit[] = [],

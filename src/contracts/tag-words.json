@@ -1,0 +1,64 @@
+{
+  "is": {
+    "asks": "What is this object of a city, as OpenStreetMap or a shop's catalogue would file it?",
+    "words": {
+      "seat": { "says": "Something to sit on: bench, chair, stool, sofa, throne, pew", "osm": "amenity=bench", "group": "Seating" },
+      "table": { "says": "Table, desk, counter or picnic table, with or without its seats", "osm": "leisure=picnic_table", "group": "Tables and counters" },
+      "shelf": { "says": "Shelf, rack, cabinet, display case or shop stand for goods, indoors", "osm": "indoor=furniture", "group": "Shelves and display" },
+      "lamp": { "says": "Lamp, lantern, chandelier or light mast: its purpose is light", "osm": "highway=street_lamp", "group": "Lighting" },
+      "sign": { "says": "Sign, board, banner, flag, plaque, map or advertising column", "osm": "tourism=information", "group": "Signs and boards" },
+      "traffic": { "says": "Traffic light, road sign, barrier, bollard, cone, parking meter, hydrant or other equipment of a road", "osm": "highway=traffic_signals", "group": "Roads and traffic" },
+      "cycling": { "says": "Bicycle rack, bicycle shelter, repair stand or hire station", "osm": "amenity=bicycle_parking", "group": "Roads and traffic" },
+      "transit": { "says": "Bus or tram stop, shelter, ticket machine or gate of public transport", "osm": "highway=bus_stop", "group": "Roads and traffic" },
+      "bin": { "says": "Litter bin, recycling, waste container or ashtray", "osm": "amenity=waste_basket", "group": "Street services" },
+      "service": { "says": "Post box, telephone, tap, drinking fountain, charger, emergency phone, utility box or pole", "osm": "man_made=street_cabinet", "group": "Street services" },
+      "plant": { "says": "Tree, shrub, flower, hedge, flower bed, planter or pot with plants", "osm": "natural=shrub", "group": "Plants and pots" },
+      "door": { "says": "Door, gate, turnstile, folding screen, curtain or partition", "osm": "entrance=yes", "group": "Doors and screens" },
+      "structure": { "says": "Column, arch, stair, railing, wall piece, fireplace or fence: part of a building", "osm": "barrier=fence", "group": "Columns and stonework" },
+      "clothing": { "says": "Clothes, robes, hats or shoes, worn or on show", "osm": "shop=clothes", "group": "Clothing" },
+      "food": { "says": "Food, drink, cups, dishes or kitchen equipment", "osm": "amenity=cafe", "group": "Kitchen and food" },
+      "machine": { "says": "Machine, computer, television, projector, cash register, clock or instrument with a screen or motor", "osm": "man_made=machine", "group": "Machines and screens" },
+      "stall": { "says": "Market stall, kiosk, food truck, hut or booth where something is sold or served", "osm": "shop=kiosk", "group": "Shop stalls" },
+      "art": { "says": "Statue, sculpture, monument, memorial, mural or painting", "osm": "tourism=artwork", "group": "Monuments and art" },
+      "museum": { "says": "Exhibit of a museum: skeleton, model, relic, stuffed animal, historic object", "osm": "tourism=museum", "group": "Museum and memorial" },
+      "play": { "says": "Playground, sports or game equipment", "osm": "leisure=playground", "group": "Play and sport" },
+      "festival": { "says": "Seasonal or festival piece: string lights, bunting, stage, ice carving, warming hut, Christmas tree", "osm": "event=yes", "group": "Seasons and events" },
+      "work": { "says": "Building site, road works, snow clearing, camp or storage: crates, tents, scaffolds, pallets", "osm": "landuse=construction", "group": "Sites and work" },
+      "book": { "says": "Book, paper, bag, toy or other small thing one can carry", "osm": "shop=gift", "group": "Small things" },
+      "textile": { "says": "Rug, carpet, cushion, blanket or cloth lying or hanging", "osm": "shop=carpet", "group": "Small things" }
+    }
+  },
+  "place": {
+    "asks": "Where does it belong first of all?",
+    "words": {
+      "street": { "says": "Pavement or road of a city street" },
+      "park": { "says": "Park, garden, path, river or canal bank" },
+      "home": { "says": "Home, office or hotel room" },
+      "public": { "says": "Public building: parliament, court, museum, library, church, school" },
+      "shop": { "says": "Shop, café, restaurant or market" },
+      "station": { "says": "Station, stop or airport" },
+      "event": { "says": "Festival, fair or season only" }
+    }
+  },
+  "made": {
+    "asks": "What is most of it made of?",
+    "words": {
+      "wood": { "says": "Wood" },
+      "metal": { "says": "Steel, iron, aluminium" },
+      "bronze": { "says": "Bronze or brass" },
+      "stone": { "says": "Stone, concrete or brick" },
+      "glass": { "says": "Glass or ice" },
+      "plastic": { "says": "Plastic, rubber or composite" },
+      "cloth": { "says": "Cloth, leather or paper" },
+      "living": { "says": "Plant, snow, earth or food" }
+    }
+  },
+  "does": {
+    "sit": "Can a person sit on it?",
+    "shines": "Does it give light at night?",
+    "carried": "Can one person pick it up and carry it in the hands?",
+    "opens": "Can it be opened or walked into?",
+    "hangs": "Is it fixed to a wall or a ceiling rather than standing on the floor?"
+  },
+  "sure": 0.7
+}

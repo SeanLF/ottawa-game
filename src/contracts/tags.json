@@ -1,0 +1,5981 @@
+{
+  "art:row:n10301048763": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n1034338648": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n11103137647": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.81
+  },
+  "art:row:n11110239672": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.84
+  },
+  "art:row:n12145390842": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12150032079": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12184342584": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "sure": 0.97
+  },
+  "art:row:n12193193139": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12193194763": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12212756877": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12235734359": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n1234885473": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n12610233801": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n12965043352": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12965080066": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n12971736516": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.95
+  },
+  "art:row:n12971880741": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n13003841339": {
+    "is": "sign",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.83
+  },
+  "art:row:n1337112675": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n14044530875": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "art:row:n14397871324": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n14397871325": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n14397871326": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n14397871327": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n14397871328": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n14397871329": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n14397871330": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n14404488739": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.82
+  },
+  "art:row:n14424434801": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n14432240238": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n14459487818": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.94
+  },
+  "art:row:n14459526627": {
+    "is": "art",
+    "place": "street",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "art:row:n14459536274": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n14459547929": {
+    "is": "art",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.95
+  },
+  "art:row:n14459547931": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n1449007333": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n1676174386": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n1676177213": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n1735093008": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n1748096237": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n1801269122": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n1801269123": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2360751878": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2379199628": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2384611189": {
+    "is": "art",
+    "place": "station",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2430311342": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2430311344": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2430311345": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n249182226": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "art:row:n2615881443": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2615881444": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2698253713": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.86
+  },
+  "art:row:n2801290326": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2801290337": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n2801290362": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2801341582": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n2971983940": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n2989659644": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n3669380318": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4168347289": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.97
+  },
+  "art:row:n4177235735": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.92
+  },
+  "art:row:n4177235736": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n4177235737": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n4177235738": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n4177235739": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n4370240191": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4398908789": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4414020189": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4427105392": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4430151394": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4440838392": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4468779601": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4468779602": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.99
+  },
+  "art:row:n4468779604": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4565287376": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4584544327": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n4731617427": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n473263782": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4851621712": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n4907758721": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n4934237022": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.83
+  },
+  "art:row:n4934237023": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.81
+  },
+  "art:row:n4938697728": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n4953799661": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5008656809": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n5008661955": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5015738130": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5160126083": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5175763453": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n5599243823": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5609692959": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5629071461": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5629071493": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5650716722": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5657639424": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5718223590": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n5723532821": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5731274921": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.8
+  },
+  "art:row:n5770704912": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772035571": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772035575": {
+    "is": "seat",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "art:row:n5772054456": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n5772056760": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n5772071550": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772077184": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.98
+  },
+  "art:row:n5772084348": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772087406": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772089233": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.91
+  },
+  "art:row:n5772089234": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772091220": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n5772092300": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772097345": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772100591": {
+    "is": "art",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772101017": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.81
+  },
+  "art:row:n5772119594": {
+    "is": "art",
+    "place": "street",
+    "made": "stone",
+    "does": [],
+    "sure": 0.94
+  },
+  "art:row:n5772129520": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.78
+  },
+  "art:row:n5772131688": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772134044": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n5772139174": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.76
+  },
+  "art:row:n5772139175": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n5772139384": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772140869": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5772145847": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774232382": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774232390": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.95
+  },
+  "art:row:n5774240254": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774243352": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774252337": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n5774252496": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774253392": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n5774257256": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774262416": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n5774282489": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.93
+  },
+  "art:row:n5774289454": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774290117": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.89
+  },
+  "art:row:n5774290571": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774290805": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5774291334": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.75
+  },
+  "art:row:n5774292838": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5775094577": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5775277779": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.96
+  },
+  "art:row:n5775277780": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "art:row:n5777445677": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5825984235": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5933580840": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5969699354": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5987012985": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.97
+  },
+  "art:row:n5987652486": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5991255085": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n5991255786": {
+    "is": "sign",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "art:row:n5991298585": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5991333685": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n5991684085": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "art:row:n6015975876": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6016058825": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6016058828": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.95
+  },
+  "art:row:n6034342520": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.99
+  },
+  "art:row:n6080485478": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6080485479": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "sure": 0.99
+  },
+  "art:row:n6100576579": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n6103824318": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.96
+  },
+  "art:row:n6152749755": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.98
+  },
+  "art:row:n6365468791": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6365468795": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6384549845": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6385667753": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n6386082865": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6392138516": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864130": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [],
+    "sure": 1
+  },
+  "art:row:n6499864176": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864177": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864178": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864179": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864180": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864181": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864182": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864183": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864184": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864385": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864386": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864387": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6499864388": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6516574773": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6632613993": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.96
+  },
+  "art:row:n6760321435": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n6765426216": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6797670851": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.96
+  },
+  "art:row:n6802964131": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6816297134": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit",
+      "carried"
+    ],
+    "sure": 0.71
+  },
+  "art:row:n6816297141": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6816318186": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6872396945": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n6872396975": {
+    "is": "art",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n6900521959": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.93
+  },
+  "art:row:n6900521960": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n6900521961": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6900521962": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6900521964": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6938297819": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6945746813": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n6945746816": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n6977471421": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6977757076": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6977831283": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6977886696": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6977909007": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6980573996": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6993917870": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n6993962430": {
+    "is": "art",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:n6993962474": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7015570746": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7030143123": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7030143124": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7030143126": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7102261584": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7129589688": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.73
+  },
+  "art:row:n7129589705": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.75
+  },
+  "art:row:n7129589731": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.78
+  },
+  "art:row:n7129589739": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "art:row:n7129589752": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.74
+  },
+  "art:row:n7129589820": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.74
+  },
+  "art:row:n7129632353": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "art:row:n7129632358": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.73
+  },
+  "art:row:n7129632371": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.73
+  },
+  "art:row:n7131555338": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7142007583": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7283468663": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7303346347": {
+    "is": "art",
+    "place": "park",
+    "made": "glass",
+    "does": [],
+    "sure": 0.72
+  },
+  "art:row:n7303908728": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7377555391": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7762882488": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "art:row:n7826457446": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:n7826457447": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7826457448": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n7938030204": {
+    "is": "sign",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.71
+  },
+  "art:row:n8006744773": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n8828185918": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n8828185919": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:n9790980562": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1108975566": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w128127767": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "art:row:w1282583148": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1282583149": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1282583150": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1282583167": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1282583168": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1282583178": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w1311033472": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "art:row:w1324953278": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.93
+  },
+  "art:row:w198325534": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:row:w296732958": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit",
+      "shines"
+    ],
+    "sure": 0.99
+  },
+  "art:row:w309495043": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w309495044": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w309495052": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w309495058": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w442060745": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w443799632": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit",
+      "shines",
+      "opens"
+    ],
+    "sure": 0.99
+  },
+  "art:row:w501100187": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w512997534": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w514015714": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w514015715": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.92
+  },
+  "art:row:w745458032": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w793638098": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:row:w948187547": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 0.93
+  },
+  "art:shape:bust_chest": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [],
+    "sure": 1
+  },
+  "art:shape:statue_book": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.99
+  },
+  "art:shape:statue_lapel": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [],
+    "sure": 0.92
+  },
+  "art:shape:statue_man": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:shape:statue_woman": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1
+  },
+  "art:work:0": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "art:work:1": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.99
+  },
+  "art:work:10": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:work:11": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1
+  },
+  "art:work:12": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:13": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:work:14": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:work:15": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:16": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:work:17": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "art:work:18": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:19": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "art:work:2": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:20": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:3": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.99
+  },
+  "art:work:4": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:5": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:6": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "art:work:7": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.94
+  },
+  "art:work:8": {
+    "is": "art",
+    "place": "park",
+    "made": "bronze",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "art:work:9": {
+    "is": "art",
+    "place": "street",
+    "made": "stone",
+    "does": [],
+    "sure": 0.97
+  },
+  "event:bench": {
+    "is": "seat",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "event:boards": {
+    "is": "festival",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:bunting_red_16": {
+    "is": "festival",
+    "place": "event",
+    "made": "cloth",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.98
+  },
+  "event:bunting_red_17": {
+    "is": "festival",
+    "place": "event",
+    "made": "cloth",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.98
+  },
+  "event:bunting_red_18": {
+    "is": "festival",
+    "place": "event",
+    "made": "cloth",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.98
+  },
+  "event:bunting_red_19": {
+    "is": "festival",
+    "place": "event",
+    "made": "cloth",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.98
+  },
+  "event:carved_bear": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.81
+  },
+  "event:carved_begun": {
+    "is": "art",
+    "place": "event",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.79
+  },
+  "event:carved_canoe": {
+    "is": "art",
+    "place": "event",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:carved_castle": {
+    "is": "festival",
+    "place": "event",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.76
+  },
+  "event:carved_dragon": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.71
+  },
+  "event:carved_gate": {
+    "is": "door",
+    "place": "event",
+    "made": "stone",
+    "does": [],
+    "sure": 0.73
+  },
+  "event:carved_harp": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.84
+  },
+  "event:carved_loon": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.77
+  },
+  "event:carved_moose": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.87
+  },
+  "event:carved_owl": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.92
+  },
+  "event:carved_salmon": {
+    "is": "art",
+    "place": "event",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:carved_skater": {
+    "is": "art",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.85
+  },
+  "event:chair_cedar": {
+    "is": "seat",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.92
+  },
+  "event:fire": {
+    "is": "festival",
+    "place": "event",
+    "made": "living",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.75
+  },
+  "event:hut": {
+    "is": "festival",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit",
+      "shines",
+      "opens"
+    ],
+    "sure": 0.89
+  },
+  "event:lights_16": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.94
+  },
+  "event:lights_17": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.91
+  },
+  "event:lights_18": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.91
+  },
+  "event:lights_19": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.9
+  },
+  "event:lights_20": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.95
+  },
+  "event:lit_balls": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:lit_gate": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 0.71
+  },
+  "event:lit_star": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.87
+  },
+  "event:lit_tree": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.95
+  },
+  "event:ribs_beaver": {
+    "is": "art",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:ribs_goalie": {
+    "is": "art",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:ribs_goose": {
+    "is": "art",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:ribs_loon": {
+    "is": "art",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:ribs_moose": {
+    "is": "art",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:ribs_raccoon": {
+    "is": "art",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:snow_slides": {
+    "is": "festival",
+    "place": "event",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:stage_blue": {
+    "is": "festival",
+    "place": "event",
+    "made": "cloth",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "event:stage_red": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "event:stall_bakery": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 0.91
+  },
+  "event:stall_blooms": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.86
+  },
+  "event:stall_bread": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.97
+  },
+  "event:stall_corn": {
+    "is": "stall",
+    "place": "event",
+    "made": "metal",
+    "does": [],
+    "sure": 0.98
+  },
+  "event:stall_greens": {
+    "is": "stall",
+    "place": "event",
+    "made": "living",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.83
+  },
+  "event:stall_hot": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 0.78
+  },
+  "event:stall_maple": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.86
+  },
+  "event:stall_orchard": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.72
+  },
+  "event:stall_wool": {
+    "is": "stall",
+    "place": "event",
+    "made": "metal",
+    "does": [],
+    "sure": 0.95
+  },
+  "event:stand_lemonade": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.79
+  },
+  "event:stand_pastry": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.98
+  },
+  "event:stand_welcome": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 0.94
+  },
+  "event:table_feast": {
+    "is": "table",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.92
+  },
+  "event:table_fire": {
+    "is": "festival",
+    "place": "event",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.74
+  },
+  "event:tug_rope": {
+    "is": "festival",
+    "place": "event",
+    "made": "cloth",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "event:tulips_dark": {
+    "is": "plant",
+    "place": "event",
+    "made": "living",
+    "does": [],
+    "sure": 0.95
+  },
+  "event:tulips_gold": {
+    "is": "plant",
+    "place": "event",
+    "made": "living",
+    "does": [],
+    "sure": 0.84
+  },
+  "event:tulips_pink": {
+    "is": "plant",
+    "place": "event",
+    "made": "living",
+    "does": [],
+    "sure": 0.93
+  },
+  "event:tulips_red": {
+    "is": "plant",
+    "place": "event",
+    "made": "living",
+    "does": [],
+    "sure": 0.95
+  },
+  "event:tulips_white": {
+    "is": "plant",
+    "place": "event",
+    "made": "living",
+    "does": [],
+    "sure": 0.92
+  },
+  "event:xmas_tree": {
+    "is": "festival",
+    "place": "event",
+    "made": "living",
+    "does": [
+      "shines"
+    ],
+    "sure": 1
+  },
+  "furniture:ad_column": {
+    "is": "sign",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.99
+  },
+  "furniture:art": {
+    "is": "art",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.92
+  },
+  "furniture:bench": {
+    "is": "seat",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "furniture:bench_low": {
+    "is": "seat",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "furniture:bin": {
+    "is": "bin",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "furniture:blade_high": {
+    "is": "sign",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:blade_low": {
+    "is": "sign",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:block": {
+    "is": "seat",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.78
+  },
+  "furniture:board": {
+    "is": "sign",
+    "place": "park",
+    "made": "wood",
+    "does": [],
+    "sure": 0.96
+  },
+  "furniture:bollard": {
+    "is": "traffic",
+    "place": "street",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "furniture:books": {
+    "is": "art",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.83
+  },
+  "furniture:boulder_way": {
+    "is": "plant",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:bust": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.94
+  },
+  "furniture:call_post": {
+    "is": "service",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.94
+  },
+  "furniture:charger": {
+    "is": "service",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit",
+      "shines"
+    ],
+    "sure": 0.91
+  },
+  "furniture:chess": {
+    "is": "play",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.85
+  },
+  "furniture:climber": {
+    "is": "play",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.91
+  },
+  "furniture:comb": {
+    "is": "seat",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.77
+  },
+  "furniture:container": {
+    "is": "bin",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.99
+  },
+  "furniture:cups": {
+    "is": "food",
+    "place": "park",
+    "made": "plastic",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.71
+  },
+  "furniture:flag": {
+    "is": "sign",
+    "place": "park",
+    "made": "cloth",
+    "does": [],
+    "sure": 0.99
+  },
+  "furniture:fountain": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:fountain_dry": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:grit_box": {
+    "is": "bin",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.71
+  },
+  "furniture:hammock": {
+    "is": "seat",
+    "place": "park",
+    "made": "cloth",
+    "does": [
+      "sit",
+      "carried"
+    ],
+    "sure": 0.91
+  },
+  "furniture:hoop": {
+    "is": "play",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "carried",
+      "opens"
+    ],
+    "sure": 0.78
+  },
+  "furniture:hydrant": {
+    "is": "traffic",
+    "place": "street",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "furniture:lamp_cobra": {
+    "is": "lamp",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.95
+  },
+  "furniture:lamp_five": {
+    "is": "lamp",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.99
+  },
+  "furniture:lamp_low": {
+    "is": "lamp",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.98
+  },
+  "furniture:lamp_town": {
+    "is": "lamp",
+    "place": "street",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.91
+  },
+  "furniture:lamp_wood": {
+    "is": "lamp",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.79
+  },
+  "furniture:lift_gate": {
+    "is": "door",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.8
+  },
+  "furniture:light_mast": {
+    "is": "lamp",
+    "place": "street",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.99
+  },
+  "furniture:meter": {
+    "is": "traffic",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.92
+  },
+  "furniture:muskoka": {
+    "is": "seat",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.91
+  },
+  "furniture:news": {
+    "is": "service",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:patio": {
+    "is": "table",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.93
+  },
+  "furniture:patio_shade": {
+    "is": "table",
+    "place": "park",
+    "made": "cloth",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:phone": {
+    "is": "service",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.72
+  },
+  "furniture:picnic": {
+    "is": "table",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "furniture:pingpong": {
+    "is": "play",
+    "place": "park",
+    "made": "plastic",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:planter": {
+    "is": "plant",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "furniture:planter_fir": {
+    "is": "plant",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.93
+  },
+  "furniture:plaque": {
+    "is": "sign",
+    "place": "park",
+    "made": "bronze",
+    "does": [],
+    "sure": 0.99
+  },
+  "furniture:play_way": {
+    "is": "play",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "furniture:pointer": {
+    "is": "sign",
+    "place": "park",
+    "made": "wood",
+    "does": [],
+    "sure": 0.83
+  },
+  "furniture:pole": {
+    "is": "service",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.86
+  },
+  "furniture:post": {
+    "is": "service",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.99
+  },
+  "furniture:posts_way": {
+    "is": "traffic",
+    "place": "park",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:rack_way": {
+    "is": "cycling",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.92
+  },
+  "furniture:repair": {
+    "is": "cycling",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:ring": {
+    "is": "cycling",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:sandbox": {
+    "is": "play",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "furniture:seat_back": {
+    "is": "seat",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "furniture:shelter": {
+    "is": "transit",
+    "place": "station",
+    "made": "metal",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.99
+  },
+  "furniture:slide": {
+    "is": "play",
+    "place": "park",
+    "made": "plastic",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "furniture:sorting": {
+    "is": "bin",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.99
+  },
+  "furniture:speed_board": {
+    "is": "sign",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.87
+  },
+  "furniture:springer": {
+    "is": "play",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "furniture:stand": {
+    "is": "stall",
+    "place": "park",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:statue": {
+    "is": "art",
+    "place": "park",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "furniture:stop": {
+    "is": "traffic",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.7
+  },
+  "furniture:stop_sign": {
+    "is": "traffic",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.8
+  },
+  "furniture:street_clock": {
+    "is": "machine",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "sure": 0.92
+  },
+  "furniture:street_post": {
+    "is": "sign",
+    "place": "street",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:swing": {
+    "is": "play",
+    "place": "park",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "furniture:table_long": {
+    "is": "table",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "furniture:table_shade": {
+    "is": "table",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "furniture:tap": {
+    "is": "service",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.94
+  },
+  "furniture:water": {
+    "is": "service",
+    "place": "park",
+    "made": "metal",
+    "does": [],
+    "sure": 0.9
+  },
+  "furniture:wood_pole": {
+    "is": "service",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.9
+  },
+  "furniture:yield_sign": {
+    "is": "traffic",
+    "place": "street",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.81
+  },
+  "inside:fitting:arch": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "opens",
+      "hangs"
+    ],
+    "sure": 0.91
+  },
+  "inside:fitting:armchair": {
+    "is": "seat",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:balcony": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit",
+      "hangs"
+    ],
+    "sure": 0.95
+  },
+  "inside:fitting:band": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:banner": {
+    "is": "sign",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried",
+      "hangs"
+    ],
+    "sure": 0.99
+  },
+  "inside:fitting:bar": {
+    "is": "table",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.76
+  },
+  "inside:fitting:basin": {
+    "is": "service",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:bench": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:bones_archelon": {
+    "is": "museum",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.89
+  },
+  "inside:fitting:bones_daspletosaurus": {
+    "is": "museum",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.92
+  },
+  "inside:fitting:bones_dromaeosaurus": {
+    "is": "museum",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.87
+  },
+  "inside:fitting:bones_edmontosaurus": {
+    "is": "museum",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.9
+  },
+  "inside:fitting:bones_hypacrosaurus": {
+    "is": "museum",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.92
+  },
+  "inside:fitting:bones_mosasaur": {
+    "is": "museum",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.84
+  },
+  "inside:fitting:bones_ornithomimus": {
+    "is": "museum",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.81
+  },
+  "inside:fitting:bones_styracosaurus": {
+    "is": "museum",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.83
+  },
+  "inside:fitting:books": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.72
+  },
+  "inside:fitting:bouquet": {
+    "is": "plant",
+    "place": "public",
+    "made": "living",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.95
+  },
+  "inside:fitting:bureau": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.7
+  },
+  "inside:fitting:canopy": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "opens",
+      "hangs"
+    ],
+    "sure": 0.87
+  },
+  "inside:fitting:caption": {
+    "is": "sign",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.86
+  },
+  "inside:fitting:carousel": {
+    "is": "play",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.77
+  },
+  "inside:fitting:cars": {
+    "is": "museum",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:cart": {
+    "is": "shelf",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:chair": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit",
+      "carried"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:checkin": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.72
+  },
+  "inside:fitting:clerks": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.75
+  },
+  "inside:fitting:clock": {
+    "is": "machine",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.97
+  },
+  "inside:fitting:club": {
+    "is": "seat",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:counter": {
+    "is": "table",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 0.94
+  },
+  "inside:fitting:crates": {
+    "is": "work",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.94
+  },
+  "inside:fitting:crown": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.8
+  },
+  "inside:fitting:crystal": {
+    "is": "lamp",
+    "place": "public",
+    "made": "glass",
+    "does": [
+      "shines",
+      "hangs"
+    ],
+    "sure": 0.96
+  },
+  "inside:fitting:desk": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1
+  },
+  "inside:fitting:dock": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.84
+  },
+  "inside:fitting:drape": {
+    "is": "door",
+    "place": "public",
+    "made": "cloth",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:enamel": {
+    "is": "art",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:face": {
+    "is": "machine",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_candles": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [
+      "shines"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_cards": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_ginger": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_jam": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_sticks": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_sweaters": {
+    "is": "stall",
+    "place": "public",
+    "made": "cloth",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_toys": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_wool": {
+    "is": "stall",
+    "place": "public",
+    "made": "cloth",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:fair_wreaths": {
+    "is": "festival",
+    "place": "event",
+    "made": "living",
+    "does": [],
+    "sure": 0.81
+  },
+  "inside:fitting:figure": {
+    "is": "art",
+    "place": "public",
+    "made": "bronze",
+    "does": [],
+    "sure": 0.84
+  },
+  "inside:fitting:fir": {
+    "is": "festival",
+    "place": "public",
+    "made": "living",
+    "does": [],
+    "sure": 0.89
+  },
+  "inside:fitting:flag": {
+    "is": "sign",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried",
+      "hangs"
+    ],
+    "sure": 0.99
+  },
+  "inside:fitting:flutes": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.86
+  },
+  "inside:fitting:frame": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:gallery": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.73
+  },
+  "inside:fitting:garland": {
+    "is": "festival",
+    "place": "public",
+    "made": "living",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.74
+  },
+  "inside:fitting:gaslight": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines",
+      "hangs"
+    ],
+    "sure": 0.92
+  },
+  "inside:fitting:gasolier": {
+    "is": "lamp",
+    "place": "public",
+    "made": "bronze",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.94
+  },
+  "inside:fitting:globe": {
+    "is": "museum",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 0.76
+  },
+  "inside:fitting:guidepost": {
+    "is": "sign",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.94
+  },
+  "inside:fitting:hearth": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit",
+      "shines"
+    ],
+    "sure": 0.95
+  },
+  "inside:fitting:inner_door": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:jar": {
+    "is": "food",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:jury": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.76
+  },
+  "inside:fitting:keys": {
+    "is": "shelf",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.73
+  },
+  "inside:fitting:kiosk": {
+    "is": "stall",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.93
+  },
+  "inside:fitting:lacquer": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.92
+  },
+  "inside:fitting:lamp_table": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.9
+  },
+  "inside:fitting:lantern": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.99
+  },
+  "inside:fitting:leaf": {
+    "is": "art",
+    "place": "public",
+    "made": "plastic",
+    "does": [
+      "carried"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:light": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines",
+      "hangs"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:loft": {
+    "is": "shelf",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:loge": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.76
+  },
+  "inside:fitting:low_table": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:made:bar": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.96
+  },
+  "inside:fitting:made:bottles": {
+    "is": "art",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 0.76
+  },
+  "inside:fitting:made:chalk": {
+    "is": "sign",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:made:duo": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.75
+  },
+  "inside:fitting:made:perch": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "inside:fitting:mast": {
+    "is": "structure",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:member": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.85
+  },
+  "inside:fitting:moose": {
+    "is": "museum",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:mural": {
+    "is": "art",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.99
+  },
+  "inside:fitting:names": {
+    "is": "sign",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.74
+  },
+  "inside:fitting:painting": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:pane": {
+    "is": "structure",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:panel": {
+    "is": "sign",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:paper": {
+    "is": "book",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:partition": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.99
+  },
+  "inside:fitting:pendant": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines",
+      "carried",
+      "hangs"
+    ],
+    "sure": 0.73
+  },
+  "inside:fitting:pew": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:piano": {
+    "is": "machine",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.77
+  },
+  "inside:fitting:pier": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.91
+  },
+  "inside:fitting:pillar": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.95
+  },
+  "inside:fitting:place": {
+    "is": "shelf",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:podium": {
+    "is": "table",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:post": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:pylon": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:reading": {
+    "is": "table",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.89
+  },
+  "inside:fitting:reception": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.93
+  },
+  "inside:fitting:revolving": {
+    "is": "door",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.73
+  },
+  "inside:fitting:ring_desk": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:robe": {
+    "is": "clothing",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.85
+  },
+  "inside:fitting:robe_red": {
+    "is": "clothing",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.7
+  },
+  "inside:fitting:robe_sash": {
+    "is": "clothing",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:rug": {
+    "is": "textile",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "sit",
+      "carried"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:scanner": {
+    "is": "machine",
+    "place": "public",
+    "made": "plastic",
+    "does": [],
+    "sure": 0.89
+  },
+  "inside:fitting:sconce": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines",
+      "carried",
+      "hangs"
+    ],
+    "sure": 0.97
+  },
+  "inside:fitting:screen": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.84
+  },
+  "inside:fitting:settle": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.99
+  },
+  "inside:fitting:shaft": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.81
+  },
+  "inside:fitting:shell": {
+    "is": "museum",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 0.85
+  },
+  "inside:fitting:shoe": {
+    "is": "clothing",
+    "place": "public",
+    "made": "cloth",
+    "does": [],
+    "sure": 0.75
+  },
+  "inside:fitting:shop_bread": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:shop_cheese": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:shop_coffee": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "shines",
+      "opens"
+    ],
+    "sure": 0.79
+  },
+  "inside:fitting:shop_crafts": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:shop_fish": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.82
+  },
+  "inside:fitting:shop_flowers": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.74
+  },
+  "inside:fitting:shop_fruit": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:shop_greens": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:shop_grill": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:shop_maple": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:showcase": {
+    "is": "shelf",
+    "place": "shop",
+    "made": "glass",
+    "does": [
+      "opens"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:slats": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:sofa": {
+    "is": "seat",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:speaker": {
+    "is": "machine",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.75
+  },
+  "inside:fitting:stack": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.77
+  },
+  "inside:fitting:stage": {
+    "is": "festival",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.87
+  },
+  "inside:fitting:standard": {
+    "is": "lamp",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 0.77
+  },
+  "inside:fitting:steel": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 0.89
+  },
+  "inside:fitting:stove": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "shines"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:suitcase": {
+    "is": "book",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.84
+  },
+  "inside:fitting:table": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1
+  },
+  "inside:fitting:tandem": {
+    "is": "seat",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.71
+  },
+  "inside:fitting:tea_table": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.99
+  },
+  "inside:fitting:terminal": {
+    "is": "machine",
+    "place": "public",
+    "made": "plastic",
+    "does": [],
+    "sure": 0.8
+  },
+  "inside:fitting:throne": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:throne_black": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:throne_red": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "inside:fitting:track": {
+    "is": "shelf",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:tribune": {
+    "is": "structure",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:fitting:trunk": {
+    "is": "structure",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.72
+  },
+  "inside:fitting:tv": {
+    "is": "machine",
+    "place": "public",
+    "made": "plastic",
+    "does": [
+      "shines"
+    ],
+    "sure": 1
+  },
+  "inside:fitting:witness": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:bar": {
+    "is": "table",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.77
+  },
+  "inside:kit:bed_home": {
+    "is": "seat",
+    "place": "home",
+    "made": "wood",
+    "does": [
+      "sit",
+      "shines"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:booth": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.78
+  },
+  "inside:kit:booth_garden": {
+    "is": "table",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:bottles": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:chalk": {
+    "is": "sign",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:duo": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:duo_garden": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.84
+  },
+  "inside:kit:fitting": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:gable": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:highchair": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:kit:highchair_garden": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.83
+  },
+  "inside:kit:kids": {
+    "is": "play",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:luggage": {
+    "is": "shelf",
+    "place": "station",
+    "made": "plastic",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:mirror": {
+    "is": "shelf",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:perch": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:perch_garden": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.73
+  },
+  "inside:kit:perfume": {
+    "is": "shelf",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:picture": {
+    "is": "art",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.97
+  },
+  "inside:kit:podium": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:poster": {
+    "is": "sign",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried",
+      "hangs"
+    ],
+    "sure": 0.86
+  },
+  "inside:kit:prep": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:quad_garden": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.81
+  },
+  "inside:kit:reception": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.87
+  },
+  "inside:kit:returns": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:returns_garden": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:salon": {
+    "is": "seat",
+    "place": "shop",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:shoe_table": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.75
+  },
+  "inside:kit:stage": {
+    "is": "festival",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.84
+  },
+  "inside:kit:stall_bakery": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 0.92
+  },
+  "inside:kit:stall_flowers": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:stall_orchard": {
+    "is": "stall",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.78
+  },
+  "inside:kit:table_home": {
+    "is": "table",
+    "place": "home",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "inside:kit:wash_bars": {
+    "is": "service",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_basin": {
+    "is": "service",
+    "place": "public",
+    "made": "stone",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_bowl": {
+    "is": "service",
+    "place": "public",
+    "made": "plastic",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_change": {
+    "is": "service",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_dry": {
+    "is": "service",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_leaf": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_stall": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_urinal": {
+    "is": "service",
+    "place": "public",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_wide_a": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:kit:wash_wide_b": {
+    "is": "door",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:armchair": {
+    "is": "seat",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:legend:bed": {
+    "is": "plant",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:bed_home": {
+    "is": "seat",
+    "place": "home",
+    "made": "wood",
+    "does": [
+      "sit",
+      "shines"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:bench": {
+    "is": "seat",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:legend:cosmetics": {
+    "is": "shelf",
+    "place": "public",
+    "made": "plastic",
+    "does": [],
+    "sure": 0.72
+  },
+  "inside:legend:fern": {
+    "is": "plant",
+    "place": "public",
+    "made": "living",
+    "does": [],
+    "sure": 0.92
+  },
+  "inside:legend:folded": {
+    "is": "shelf",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "carried"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:gable": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:glass_counter": {
+    "is": "shelf",
+    "place": "shop",
+    "made": "glass",
+    "does": [],
+    "sure": 0.81
+  },
+  "inside:legend:gondola": {
+    "is": "shelf",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 0.93
+  },
+  "inside:legend:kids": {
+    "is": "play",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:long_table": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:legend:luggage": {
+    "is": "shelf",
+    "place": "station",
+    "made": "plastic",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:mirror": {
+    "is": "shelf",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:perfume": {
+    "is": "shelf",
+    "place": "public",
+    "made": "glass",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:phones": {
+    "is": "service",
+    "place": "public",
+    "made": "plastic",
+    "does": [],
+    "sure": 0.83
+  },
+  "inside:legend:planter": {
+    "is": "plant",
+    "place": "public",
+    "made": "stone",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:legend:playhouse": {
+    "is": "play",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 0.91
+  },
+  "inside:legend:podium": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:rail": {
+    "is": "structure",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.91
+  },
+  "inside:legend:rail_coats": {
+    "is": "shelf",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "hangs"
+    ],
+    "sure": 0.79
+  },
+  "inside:legend:sewing": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:shelf_books": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.94
+  },
+  "inside:legend:shelf_goods": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 1
+  },
+  "inside:legend:shelf_tools": {
+    "is": "shelf",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "hangs"
+    ],
+    "sure": 1
+  },
+  "inside:legend:shoe_table": {
+    "is": "table",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 0.74
+  },
+  "inside:legend:sofa": {
+    "is": "seat",
+    "place": "public",
+    "made": "cloth",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "inside:legend:stall_bakery": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 0.92
+  },
+  "inside:legend:stall_flowers": {
+    "is": "stall",
+    "place": "public",
+    "made": "living",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:stall_orchard": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 0.95
+  },
+  "inside:legend:table_home": {
+    "is": "table",
+    "place": "home",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "inside:legend:till": {
+    "is": "table",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:legend:tree": {
+    "is": "plant",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 0.7
+  },
+  "inside:legend:workbench": {
+    "is": "table",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.94
+  },
+  "inside:stall:bread": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:cheese": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:coffee": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:crafts": {
+    "is": "stall",
+    "place": "shop",
+    "made": "wood",
+    "does": [],
+    "sure": 0.71
+  },
+  "inside:stall:fair_candles": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "shines"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_cards": {
+    "is": "stall",
+    "place": "event",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_ginger": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_jam": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_sticks": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_sweaters": {
+    "is": "stall",
+    "place": "public",
+    "made": "cloth",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_toys": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_wool": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fair_wreaths": {
+    "is": "festival",
+    "place": "public",
+    "made": "living",
+    "does": [],
+    "sure": 0.8
+  },
+  "inside:stall:fish": {
+    "is": "stall",
+    "place": "shop",
+    "made": "bronze",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:flowers": {
+    "is": "stall",
+    "place": "shop",
+    "made": "living",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:fruit": {
+    "is": "stall",
+    "place": "shop",
+    "made": "living",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:greens": {
+    "is": "stall",
+    "place": "shop",
+    "made": "living",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:grill": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:maple": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:stand_bakery": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [],
+    "sure": 0.93
+  },
+  "inside:stall:stand_blooms": {
+    "is": "stall",
+    "place": "shop",
+    "made": "metal",
+    "does": [
+      "sit",
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:stand_flowers": {
+    "is": "stall",
+    "place": "public",
+    "made": "metal",
+    "does": [
+      "opens"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:stand_maple": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [],
+    "sure": 1,
+    "by": "hand"
+  },
+  "inside:stall:stand_orchard": {
+    "is": "stall",
+    "place": "public",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "shrub:bloom": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.99
+  },
+  "shrub:box": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1,
+    "by": "hand"
+  },
+  "shrub:cedar": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.97
+  },
+  "shrub:climber": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 1
+  },
+  "shrub:column": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.83
+  },
+  "shrub:cover": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "carried"
+    ],
+    "sure": 0.81
+  },
+  "shrub:dogwood": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 1
+  },
+  "shrub:lilac": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 1
+  },
+  "shrub:mound": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.98
+  },
+  "shrub:planter": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "shrub:plume": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.94
+  },
+  "shrub:reed": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.94
+  },
+  "shrub:sapling": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 1
+  },
+  "shrub:shrub": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 1
+  },
+  "shrub:spruce": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.99
+  },
+  "shrub:willow": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "tree:birch": {
+    "is": "plant",
+    "place": "park",
+    "made": "wood",
+    "does": [],
+    "sure": 1
+  },
+  "tree:bloom": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.95
+  },
+  "tree:elm": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "tree:linden": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "tree:locust": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 0.89
+  },
+  "tree:maple": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 1
+  },
+  "tree:oak": {
+    "is": "plant",
+    "place": "park",
+    "made": "wood",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  },
+  "tree:spruce": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [],
+    "sure": 0.99
+  },
+  "tree:willow": {
+    "is": "plant",
+    "place": "park",
+    "made": "living",
+    "does": [
+      "sit"
+    ],
+    "sure": 1
+  }
+}

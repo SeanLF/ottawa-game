@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Object3D } from "three";
 import data from "./items.json" with { type: "json" };
-import { type Exhibit } from "./items-layout.ts";
+import kinds from "../../builder/kinds.json" with { type: "json" };
+import tags from "../contracts/tags.json" with { type: "json" };
+import { tagged } from "../contracts/tags.ts";
+import { catalog } from "./items-catalog.ts";
+import { type Exhibit, UNSORTED } from "./items-layout.ts";
 import { gather } from "./items-source.ts";
 import { insidePlan, insideSource, type InsidePlan } from "./items-inside.ts";
 import { vehiclePlan } from "./items-vehicles.ts";
-import { sources, sourceNames } from "./items-sources.ts";
+import { sources } from "./items-sources.ts";
 import fittings from "../inside/fittings.json" with { type: "json" };
 
 const one = (id: string): Exhibit => ({
@@ -44,9 +48,17 @@ test("a failing source leaves the others standing and names itself", async () =>
   assert.deepEqual(got.failed, ["bad: boom", "thrown: now"]);
 });
 
-test("every source has a group of its own in items.json", () => {
-  const owned = new Set(data.groups.map((group) => "source" in group && group.source));
-  for (const name of sourceNames) assert.ok(owned.has(name), name);
+test("every item has a tag or a group of its own, and that group stands on the page", async () => {
+  const listed = (await Promise.all(sources.map((source) => source.list()))).flat(),
+    street = catalog(kinds as never, new Map()).map(({ kind }) => ({
+      ...one(`street:${kind.name}`),
+      group: undefined,
+      kind: kind.name,
+    }));
+  for (const item of [...listed, ...street]) {
+    const { group } = tagged(item, tags);
+    assert.ok(group && data.groups.includes(group) && group !== UNSORTED, `${item.id}: ${group}`);
+  }
 });
 
 test("ids are unique over all sources", async () => {

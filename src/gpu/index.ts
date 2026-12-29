@@ -43,7 +43,6 @@ class Renderer extends THREE.WebGPURenderer {
   }
 }
 const DEEP = 2,
-  LAMPS = 288,
   TELLS = 8000,
   AGAIN = 400,
   KEPT = 60,
@@ -51,7 +50,7 @@ const DEEP = 2,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
-  real.lighting = new ClusteredLighting(LAMPS, 32, 24, 48);
+  real.lighting = new ClusteredLighting();
   await real.init();
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,

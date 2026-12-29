@@ -6,10 +6,9 @@ export interface Entry {
   index: number;
   kind: Kind;
   title: string;
-  group: string;
   family: string;
 }
-const groups = data.groups as unknown as { name: string; shapes?: string[] }[],
+const byShape: ReadonlySet<string> = new Set(data.byShape),
   printed: ReadonlySet<string> = new Set(data.printed),
   shapeOf = (kind: Kind): string => kind.looks[0].parts[0]?.[0] ?? kind.name,
   lookOf = (kind: Kind): string =>
@@ -36,16 +35,13 @@ export const catalog = (kinds: readonly Kind[], words: ReadonlyMap<number, reado
     const look = lookOf(kind);
     if (seen.has(look) || (printed.has(kind.name) && words.has(index))) return [];
     seen.add(look);
-    const shape = shapeOf(kind),
-      shaped = groups.find(({ shapes }) => shapes?.includes(shape))?.name ?? "",
-      group = kind.sort ?? shaped;
+    const shape = shapeOf(kind);
     return [
       {
         index,
         kind,
-        group,
         family: familyOf(shape) ?? shape,
-        title: named.get(kind.name)!.length > 1 || shaped ? shape : kind.name,
+        title: named.get(kind.name)!.length > 1 || byShape.has(shape) ? shape : kind.name,
       },
     ];
   });

@@ -5,7 +5,7 @@ import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
 
-const { field, spacing } = data;
+const { field } = data;
 
 interface Drawn {
   object: THREE.Object3D;
@@ -19,15 +19,15 @@ interface Setup {
   rows: ItemRow[];
   byName: ReadonlyMap<string, Source>;
   notes: string[];
-  plaques: ReadonlyMap<string, THREE.Object3D>;
+  plaques: { show: (id: string) => unknown; drop: (id: string) => void };
   update: () => void;
 }
 
-const HIDE = spacing.hide,
-  THIN = 0.12,
+const THIN = 0.12,
   CLEAR = 0.06,
-  MOST_DOWNLOADS = 4,
-  BUDGET = 4;
+  MOST_DOWNLOADS = 12,
+  BUDGET = 4,
+  SMALLEST = 0.003;
 
 export const facing = <T extends THREE.Object3D>(object: T, front?: number): T => {
   object.rotation.y += front ?? 0;
@@ -44,6 +44,24 @@ export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: numb
   object.position.y += lift;
   object.position.z += z - (min.z + max.z) / 2;
   return object;
+};
+
+export const still = (
+  object: THREE.Object3D,
+  { height, radius: wide }: Pick<Place, "height" | "radius">,
+): THREE.LOD => {
+  const lod = new THREE.LOD(),
+    { radius } = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
+  lod.position.copy(object.position);
+  object.position.set(0, 0, 0);
+  lod.addLevel(object).addLevel(new THREE.Object3D(), Math.max(radius, wide, height / 2) / SMALLEST);
+  lod.updateMatrixWorld(true);
+  lod.traverse((one) => {
+    one.matrixAutoUpdate = false;
+    one.frustumCulled = true;
+    if (one instanceof THREE.InstancedMesh) one.computeBoundingSphere();
+  });
+  return lod;
 };
 
 export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) => {
@@ -64,7 +82,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
     broken.add(place.id);
     const at = row.places.indexOf(place);
     if (at >= 0) row.places.splice(at, 1);
-    plaques.get(place.id)?.removeFromParent();
+    plaques.drop(place.id);
     note(place, why);
   };
   const placeOf = (row: ItemRow, place: Place, source: Source) => {
@@ -75,18 +93,16 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
         (object) => {
           loading.delete(place.id);
           facing(object, source.front);
-          if (object.userData.stand) object.userData.stand(place.x, place.y, field.height);
-          else grounded(object, place.x, -place.y);
-          scene.add(object);
-          const plaque = plaques.get(place.id);
-          if (plaque) plaque.visible = true;
-          const sign = plaques.get(`sign:${row.name}`);
-          if (sign) sign.visible = true;
+          if (object.userData.stand) {
+            object.userData.stand(place.x, place.y, field.height);
+            scene.add(object);
+          } else scene.add(still(grounded(object, place.x, -place.y), place));
+          plaques.show(place.id);
+          plaques.show(`sign:${row.name}`);
           const lights = place.light
             ? [place.light]
             : glowsOf(object, new THREE.Vector3(place.x, field.height, -place.y));
           nodes.set(place.id, { object, place, row, lights });
-          object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
         },
         (error: unknown) => {
           loading.delete(place.id);
@@ -116,16 +132,8 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       else placeOf(row, place, source);
     }
   };
-  const show = () => {
-    for (const { object, place } of nodes.values())
-      object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
-  };
-  const scan = () => {
-    show();
-    budget();
-  };
   return {
-    scan,
+    scan: budget,
     choose: (place: Place) => {
       chosen = place.id;
       budget();
@@ -135,9 +143,6 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       eyeY = y;
     },
     loaded: () => nodes.size,
-    lit: () =>
-      [...nodes.values()].flatMap(({ object, place: { x, y }, lights }) =>
-        object.visible && lights.length ? [{ x, y, lights }] : [],
-      ),
+    lit: () => [...nodes.values()].flatMap(({ place: { x, y }, lights }) => (lights.length ? [{ x, y, lights }] : [])),
   };
 };

@@ -5,6 +5,7 @@ import { attribute, cameraPosition, dot, float, mix, mod, normalize, smoothstep,
 import { billboard } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
 import { page } from "./ink";
+import { signTexture } from "./signs/index.ts";
 import { clocks } from "./phases";
 
 const RGB = {
@@ -15,7 +16,11 @@ const RGB = {
   man: [0.92, 0.96, 1],
 } as const;
 export const material = named("furniture", new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }));
-material.userData.told = { ...clocks, uInk: page };
+material.userData.told = {
+  ...clocks,
+  uInk: page,
+  ...(typeof document !== "undefined" && { uSigns: { value: signTexture() } }),
+};
 const beat = uniform(0).onRenderUpdate(() => clocks.uBeat.value),
   turns = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.fromArray(clocks.uTurns.value)),
   hurry = uniform(0).onRenderUpdate(() => clocks.uHurry.value);
