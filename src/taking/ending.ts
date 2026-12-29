@@ -14,8 +14,8 @@ const spot = z.strictObject({ at: z.tuple([z.number(), z.number()]), look: z.num
     })
     .parse(raw);
 export type Cause = "arrest" | "down" | "fall";
-export type Place = "court" | "hospital" | "here";
-export type How = "fade" | "stay";
+type Place = "court" | "hospital" | "here";
+type How = "fade" | "stay";
 export interface Ending {
   place: Place;
   how: How;
