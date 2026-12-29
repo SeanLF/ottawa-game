@@ -93,7 +93,7 @@ import { helis, KINDS as AIRCRAFT } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
 import { flightLamp } from "./traffic/flight-lamp.ts";
-import { headlights, lampFault, lampOf, shineOf, type Lamped } from "./traffic/headlights.ts";
+import { headlights, lampFault, lampOf, lampOfModel, type Lamped } from "./traffic/headlights.ts";
 import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
@@ -2385,9 +2385,10 @@ beat.start((now) => {
             : ride === "articulated"
               ? rows.articulated.long - transitKinds.bendy.front
               : 0,
+        ownLamp = (model && lampOfModel(model)) ?? lamp,
         his =
           flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
-          (lamp && ride
+          (ownLamp && ride
             ? {
                 x,
                 y,
@@ -2395,7 +2396,7 @@ beat.start((now) => {
                 dx: Math.cos(face),
                 dy: Math.sin(face),
                 front: rows[ride].long,
-                lamp,
+                lamp: ownLamp,
                 model,
                 lensShift,
                 above: 0,
@@ -2404,8 +2405,36 @@ beat.start((now) => {
       heads.step(uni.uNight.value, me, his, [
         ...(wheels.now?.rides ?? [])
           .filter((r) => r.fleet !== "carts")
-          .map((r) => ({ ...r, lamp: r.fleet, shine: shineOf(lampFault(r.fleet, r.own)), above: 0 })),
-        ...(buses.now?.rides ?? []).map((r) => ({ ...r, above: 0 })),
+          .map((r) => {
+            const shift =
+              r.model === "bus" || r.model === "citybus"
+                ? r.front - transitKinds.bus.front
+                : r.model === "bendy"
+                  ? r.front - transitKinds.bendy.front
+                  : 0;
+            return {
+              ...r,
+              lamp: lampOfModel(r.model) ?? r.fleet,
+              model: r.model,
+              lensShift: shift,
+              fault: lampFault(r.fleet, r.own),
+              brake: r.braking ?? r.v < 0.2,
+              above: 0,
+            };
+          }),
+        ...(buses.now?.rides ?? []).map((r) => {
+          const model = r.model ?? "citybus",
+            shift = model === "bendy" ? r.front - transitKinds.bendy.front : r.front - transitKinds.bus.front;
+          return {
+            ...r,
+            lamp: lampOfModel(model) ?? "cars",
+            model,
+            lensShift: shift,
+            fault: 0,
+            brake: (r.v ?? 0) < 0.2,
+            above: 0,
+          };
+        }),
         ...boatLamps(),
         ...(flights.now?.lamps() ?? []),
       ]);

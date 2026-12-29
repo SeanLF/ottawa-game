@@ -1,4 +1,5 @@
 import { mood, nearDanger } from "../street/mood-live.ts";
+import { beaconsOf } from "../contracts/vehicles.ts";
 import { cityOf } from "../cities/city";
 import { emptied } from "../loads/bed.ts";
 import { young } from "../you/who";
@@ -234,6 +235,7 @@ export interface Ride {
     vy: number;
   };
   lost?: boolean;
+  braking?: boolean;
 }
 export interface Free {
   x: number;
@@ -2358,7 +2360,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         );
       }
       const { cars, shapeAt, list: kinds } = r.yard,
-        lamps = kinds[r.kind].lamps;
+        lamps = beaconsOf(r.model) ?? kinds[r.kind].lamps;
+      r.braking = pull < -0.9 || r.v < 0.2;
       if (r.gear && far < 130) {
         const load = Math.min(1, r.v / rules.ploughs.pace);
         place.multiply(ray.makeRotationFromEuler(lean.set(...tremble(uni.uT.value + r.draw, load))));

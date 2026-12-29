@@ -1,6 +1,6 @@
 {
   "most": 200,
-  "far": 300,
+  "lights": 1024,
   "reach": 42,
   "angle": 0.46,
   "soft": 0.85,
@@ -123,5 +123,11 @@
     }
   },
   "height": 30,
-  "colour": "#ffe9cc"
+  "colour": "#ffe9cc",
+  "tail": {
+    "reach": 3,
+    "power": 6,
+    "brake": 3,
+    "colour": "#ff1408"
+  }
 }
