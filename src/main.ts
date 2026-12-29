@@ -83,6 +83,7 @@ import { behindDoor } from "./sound/out";
 import { rows } from "./player/move";
 import { player } from "./player/player";
 import { passes } from "./player/room";
+import { clear } from "./player/squeeze";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
 import { type TrailCells, trailsNear } from "./pistes/where";
@@ -833,6 +834,30 @@ const sitting = resting(walker),
     brings: (w) => takes.his(w),
   });
 const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
+const squeeze = (x: number, y: number, a: number, b: number): boolean => {
+  if (walker.pose().ride !== null) return passes(wall, x, y, a, b);
+  const z = (walker.eye() ?? floor.height(x, y) ?? 0) + me.lift + 1.7,
+    pad = Math.hypot(a - x, b - y) + 4,
+    x0 = Math.min(x, a) - pad,
+    x1 = Math.max(x, a) + pad,
+    y0 = Math.min(y, b) - pad,
+    y1 = Math.max(y, b) + pad,
+    rows: number[] = [];
+  for (const one of walker.walls()) {
+    const e = one?.edges;
+    if (!e) continue;
+    for (let k = 0; k < e.length; k += 8)
+      if (
+        Math.max(e[k], e[k + 2]) >= x0 &&
+        Math.min(e[k], e[k + 2]) <= x1 &&
+        Math.max(e[k + 1], e[k + 3]) >= y0 &&
+        Math.min(e[k + 1], e[k + 3]) <= y1
+      )
+        rows.push(e[k], e[k + 1], e[k + 2], e[k + 3], e[k + 4], e[k + 5], e[k + 6], e[k + 7]);
+  }
+  if (!rows.length) return passes(wall, x, y, a, b);
+  return clear(rows, { x, y, z }, { x: a, y: b }, 0.3) && dry(floor, a, b);
+};
 let gameWalks: number[][] = [];
 void walks().then(
   (all) => {
@@ -931,7 +956,7 @@ const site: Stage = {
       seize: (to) => pointer.seize(to),
       wall,
       push: (dx, dy) => {
-        if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) {
+        if (squeeze(me.x, me.y, me.x + dx, me.y + dy)) {
           me.x += dx;
           me.y += dy;
         }
