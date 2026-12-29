@@ -45,27 +45,30 @@ const path = (f: Form, points: number[][], wide: number, tall: number, colour: n
 };
 
 const HANG = 5.9,
-  SAG = 0.95;
+  SAG = 0.95,
+  stringAt = (wide: number, u: number): [number, number, number] => [(u - 0.5) * wide, HANG - SAG * 4 * u * (1 - u), 0];
+export const stringBulbs = (wide: number, level: Level): [number, number, number][] => {
+  const many = pick(level, Math.round(wide / 0.42), Math.round(wide / 0.62), Math.round(wide / 1.25));
+  return Array.from({ length: many }, (_, k) => {
+    const [x, y, z] = stringAt(wide, (k + 0.5) / many);
+    return [x, y - 0.09, z];
+  });
+};
 const string =
   (wide: number) =>
   (level: Level): Form => {
     const f = new Form(),
-      at = (u: number): number[] => [(u - 0.5) * wide, HANG - SAG * 4 * u * (1 - u), 0],
       parts = pick(level, 18, 8, 4),
-      many = pick(level, Math.round(wide / 0.42), Math.round(wide / 0.62), Math.round(wide / 1.25)),
       r = pick(level, 0.05, 0.062, 0.1);
     path(
       f,
-      Array.from({ length: parts + 1 }, (_, k) => at(k / parts)),
+      Array.from({ length: parts + 1 }, (_, k) => stringAt(wide, k / parts)),
       0.016,
       0.016,
       CORD,
       0,
     );
-    for (let k = 0; k < many; k += 1) {
-      const [x, y, z] = at((k + 0.5) / many);
-      bulb(f, [x, y - 0.09, z], r);
-    }
+    for (const at of stringBulbs(wide, level)) bulb(f, at, r);
     return f;
   };
 

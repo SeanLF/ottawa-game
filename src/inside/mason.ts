@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Emitter } from "../furniture/glows.ts";
 import { pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
 import { Shell, type Spot, type Tint } from "./shell.ts";
@@ -30,6 +31,11 @@ const cross = (a: Point, b: Point): Point => {
 };
 
 export class Mason extends Shell {
+  readonly emitters: Emitter[] = [];
+  emit([x, y]: Point, up: number, surface?: Emitter["surface"]): void {
+    this.emitters.push({ at: [x, up, -y], surface });
+  }
+
   sheet(
     rows: readonly (readonly Spot[])[],
     tint: Tint | ((row: number, column: number) => Tint),

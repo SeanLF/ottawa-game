@@ -227,7 +227,7 @@ export const furniture = async (
       const { stands } = at(key),
         parts = partsOf(key);
       const groups = grouped(parts, ground),
-        lights = groups.filter((g) => g.shape === POOL && g.city !== 2);
+        lights = groups.filter((g) => g.shape === POOL && g.city !== 2 && !g.lightEdge);
       up.set(b, groups);
       walls.set(b, solidOf(parts, stands));
       b.things = Float32Array.from(

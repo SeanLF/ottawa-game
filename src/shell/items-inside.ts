@@ -140,6 +140,7 @@ const makeFitting = async (kind: string): Promise<THREE.Object3D> => {
     if (kit[stuff].empty) continue;
     const mesh = kit[stuff].mesh(materials[stuff]);
     mesh.name = stuff;
+    mesh.userData.emitters = kit[stuff].emitters;
     group.add(mesh);
   }
   if (!group.children.length) throw new Error(`no inside fitting ${kind}`);
