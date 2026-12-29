@@ -40,27 +40,13 @@ const makeButton = (go: (row: Row) => void, current: () => Row) => {
 };
 
 const animate = (built: Built) => {
-  const time = uni.uT.value,
-    night = uni.uNight.value;
+  const night = uni.uNight.value;
   for (const { light, base, day } of built.lights) {
     const power = base * Math.max(night, day);
     light.intensity = power;
     light.visible = power > 0.05;
   }
   for (const material of built.glow) material.emissiveIntensity = 0.15 + night * 2.4;
-  for (const flag of built.flags) {
-    const position = flag.mesh.geometry.getAttribute("position") as THREE.BufferAttribute,
-      array = position.array as Float32Array;
-    for (let i = 0; i < position.count; i += 1) {
-      const x = flag.base[i * 3],
-        y = flag.base[i * 3 + 1],
-        share = Math.max(0, x / flag.width),
-        wave = Math.sin(x * 3.4 - time * 5.2 + y * 0.9) * 0.2 * share + Math.sin(x * 7.1 - time * 8.4) * 0.055 * share;
-      array[i * 3 + 2] = wave;
-    }
-    position.needsUpdate = true;
-    flag.mesh.geometry.computeVertexNormals();
-  }
 };
 
 const fill = async (built: Built) => {

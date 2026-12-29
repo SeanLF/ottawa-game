@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { oneDrawing } from "../draw/onecopy";
-import { flagCloth, flagMaterial } from "../furniture/flag.ts";
-import atlas from "../embassies/atlas.json" with { type: "json" };
+import { flagCloth, flagMaterial, flagRows } from "../draw/blocks/flag.ts";
 import type { Built } from "./corner-build.ts";
 import type { kit } from "./corner-build.ts";
 
@@ -232,31 +231,16 @@ export const sign = (tools: ReturnType<typeof kit>, text: string): THREE.Group =
 export const flagpole = async (built: Built, tools: ReturnType<typeof kit>): Promise<THREE.Group> => {
   const group = new THREE.Group(),
     { tube, material } = tools,
-    width = 1.6,
-    height = 0.8;
+    width = 1.6;
   group.add(tube(0.06, 7, "white", 0, 0, 0));
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), material("metal-dark"));
   cap.position.set(0, 7.05, 0);
   group.add(cap);
-  const geometry = flagCloth("ca", true).scale(width / 2.4, height / 1.8, 1),
-    flag = flagMaterial() as THREE.MeshBasicMaterial,
-    map = flag.map as THREE.Texture | null;
-  if (map) {
-    const cell = atlas.cell,
-      index = atlas.countries.indexOf("ca"),
-      left = (index % cell.across) * cell.wide,
-      top = Math.floor(index / cell.across) * cell.high;
-    map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
-    map.repeat.set(cell.wide / atlas.width, cell.high / atlas.height);
-    map.offset.set(left / atlas.width, 1 - (top + cell.high) / atlas.height);
-    map.needsUpdate = true;
-  }
-  const mesh = new THREE.Mesh(geometry, flag);
-  mesh.position.set(0.06, 6.4, 0);
+  const geometry = flagCloth(true, { ...flagRows.corner, width }),
+    mesh = new THREE.Mesh(geometry, flagMaterial());
+  mesh.position.set(0.06, 0, 0);
   mesh.castShadow = true;
   mesh.name = "canada flag";
   group.add(mesh);
-  const base = Float32Array.from(geometry.getAttribute("position").array as ArrayLike<number>);
-  built.flags.push({ mesh, base, width, height });
   return group;
 };
