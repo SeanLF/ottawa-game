@@ -1,3 +1,4 @@
+import { holder } from "../core/holder.ts";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { mrt, output, roughness, vec3, velocity } from "three/tsl";
@@ -68,9 +69,9 @@ beforeAll(async () => {
   renderer.setMRT(mrt({ output, velocity: withRough(velocity, roughness) }));
 });
 
-afterAll(() => {
+afterAll(async () => {
   target?.dispose();
-  renderer?.dispose();
+  await renderer?.dispose();
 });
 
 const variants = [
@@ -84,7 +85,7 @@ test.each(variants)(
   "$name compiles with city lighting, shadows and velocity",
   async ({ name, side, city, instanced }) => {
     const geometry = geometryFor(city),
-      noise = new THREE.DataTexture(new Uint8Array([127, 127, 127, 255]), 1, 1),
+      noise = holder(127, 127, 127, 255),
       world: World = { noise, land: null, night: now.night },
       scene = sceneFor(noise),
       material = wallSkin(world, city ? cityWall(() => vec3(0)) : partWall(), side);
