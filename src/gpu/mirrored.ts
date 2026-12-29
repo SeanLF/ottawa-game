@@ -14,6 +14,7 @@ interface Seen {
 export const mirrored = ({ picture, depth, rough, eye, wet }: Seen) => {
   const back = uniform(eye.projectionMatrixInverse),
     much = uniform(0),
+    size = new THREE.Vector2(),
     normal = sample((at) => getNormalFromDepth(at as never, depth.value as never, back) as never),
     smooth = smoothstep(rules.rough[1], rules.rough[0], rough).mul(step(0.02, rough)),
     seen = ssr(
@@ -38,7 +39,10 @@ export const mirrored = ({ picture, depth, rough, eye, wet }: Seen) => {
   seen.quality.value = rules.quality;
   seen.updateBefore = (frame) => {
     much.value = Math.min(1, wet());
-    return much.value > 0.01 ? draw(frame) : undefined;
+    if (much.value > 0.01) return draw(frame);
+    const { width, height } = (frame.renderer as THREE.WebGPURenderer).getDrawingBufferSize(size);
+    seen.setSize(width, height);
+    return undefined;
   };
   const share = glance.mul(smooth, much, step(0.001, found.a)) as unknown as THREE.Node<"float">;
   return {
