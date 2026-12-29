@@ -6,7 +6,7 @@ import { attribute, float, max, min, mix, smoothstep, step, uniformArray, varyin
 import { lights, shut } from "../draw/blocks/now.ts";
 import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
 
-import { revealShade, viewSlip } from "./window.ts";
+import { revealShade, sashOf, stoneOf, viewSlip } from "./window.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -15,7 +15,6 @@ type Table = ReturnType<typeof table>;
 
 const TALLEST = 999,
   TOPS = { flat: 0, round: 1, pointed: 2 },
-  BAR = 0.04,
   CROWN = 0.6,
   SHOP = { every: 4.6, half: 2.05, sill: 0.35, under: 1 },
   TOSSES = 5;
@@ -65,6 +64,7 @@ export interface Openings {
   panel: F;
   shade: F;
   reveal: F;
+  stone: ReturnType<typeof stoneOf>;
   blind: F;
   frame: V3;
   lit: F;
@@ -245,25 +245,22 @@ export const openings = (wall: Wall): Openings => {
     soft = vec2(at.x.fwidth(), at.y.fwidth()).add(0.002),
     wider = max(soft.x, soft.y) as unknown as F,
     slip = viewSlip(at.x as unknown as F, glass),
-    { proud, panel, shade } = reliefOf(grid, soft);
+    { proud, panel, shade } = reliefOf(grid, soft),
+    sash = sashOf(grid, slip, soft, glass),
+    stone = stoneOf(grid, soft, sash.fitted.mul(shown).mul(proud.oneMinus()) as unknown as F);
   const inside = (u: F, v: F, grown: F | number): F =>
       smoothstep(wider.negate(), wider, shapeOf(u, v, half, head, top).sub(grown))
         .oneMinus()
         .mul(smoothstep(sill.sub(grown).sub(soft.y), sill.sub(grown).add(soft.y), v)) as unknown as F,
     hole = inside(x, y, 0).mul(shown).mul(proud.oneMinus()) as unknown as F,
-    gx = x.add(slip.x) as unknown as F,
-    gy = y.add(slip.y) as unknown as F,
+    gx = sash.pane.x as unknown as F,
+    gy = sash.pane.y as unknown as F,
     pane = hole.mul(inside(gx, gy, 0)) as unknown as F,
     cell = half.mul(2).div(cells),
     cx = gx.add(half).div(cell).fract().mul(cell) as unknown as F,
-    thick = float(BAR),
-    middle = mix(sill, head, mix(0.58, 0.8, sells)),
-    cross = box(middle.sub(thick) as unknown as F, middle.add(thick) as unknown as F, gy, soft.y as unknown as F).mul(
-      glass.oneMinus(),
-    ),
-    clear = box(thick, cell.sub(thick) as unknown as F, cx, soft.x as unknown as F)
-      .mul(inside(gx, gy, -BAR))
-      .mul(cross.oneMinus()),
+    clear = box(sash.muntin, cell.sub(sash.muntin) as unknown as F, cx, soft.x as unknown as F)
+      .mul(inside(gx, gy, sash.frame.negate() as unknown as F))
+      .mul(sash.bar.oneMinus()),
     thin = smoothstep(cell.mul(0.5), cell.mul(0.12), wider),
     luck = chanceNode(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
     drop = luck.mul(7).fract().pow(2).mul(0.6).add(0.08),
@@ -280,7 +277,8 @@ export const openings = (wall: Wall): Openings => {
       .sub(hole)
       .clamp(0, 1) as unknown as F,
     panel: panel as unknown as F,
-    reveal: revealShade(vec2(gx, gy), slip, half, sells as F),
+    reveal: revealShade(sash.pane, slip, half, sells as F),
+    stone,
     shade: shade as unknown as F,
     blind: step(0.7, luck)
       .mul(glass.oneMinus())

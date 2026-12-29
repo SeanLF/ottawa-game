@@ -55,6 +55,7 @@ import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
 import { across, weathered } from "./wear.ts";
+import window from "./window.json" with { type: "json" };
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -299,16 +300,27 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       normalView as unknown as V3,
     );
   const part = new Stuff({ side }),
-    { hole, pane, bar, frame, lit } = seen,
+    { hole, pane, bar, frame, lit, stone } = seen,
     flat = max(pane, hole.mul(0.6)),
     clear = pane.mul(bar.oneMinus()),
-    wall = look.get("colour").mul(hole.sub(pane).clamp(0, 1).mul(seen.reveal.oneMinus()).oneMinus()).mul(seen.shade);
+    wall = mix(look.get("colour"), vec3(...(window.stone.colour as [number, number, number])), stone.face)
+      .mul(hole.sub(pane).clamp(0, 1).mul(seen.reveal.oneMinus()).oneMinus())
+      .mul(seen.shade)
+      .mul(mix(1, window.stone.shade, stone.shadow));
   part.name = "part";
   part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.17, 0.16, 0.14), seen.blind), pane), frame, bar);
-  part.normalNode = mix(normal, normalView, flat).normalize();
-  part.roughnessNode = mix(look.get("rough"), mix(float(0.05), float(0.6), bar), pane);
+  part.normalNode = mix(
+    mix(normal, bumpMap(stone.height, float(1)) as unknown as V3, stone.face),
+    normalView,
+    flat,
+  ).normalize();
+  part.roughnessNode = mix(
+    mix(look.get("rough"), window.stone.roughness, stone.face),
+    mix(float(0.05), float(0.6), bar),
+    pane,
+  );
   part.aoNode = mix(look.get("ao"), float(1), pane);
-  part.metalnessNode = look.get("metal").mul(pane.oneMinus());
+  part.metalnessNode = look.get("metal").mul(max(pane, stone.face).oneMinus());
   const paneGlow = mix(behind().mul(room).mul(0.16), vec3(1, 0.62, 0.28).mul(behind().mul(1.6)).mul(lit), world.night)
       .mul(clear)
       .mul(seen.blind.mul(0.8).oneMinus()) as unknown as V3,

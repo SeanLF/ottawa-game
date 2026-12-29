@@ -19,6 +19,14 @@ test("a recessed pane has a finite reach and its head and one jamb are darker", 
   assert.ok(0 < left && left < right && right < 1);
 });
 
+test("a sash has its own frame and rail, and both depths sit behind the wall", () => {
+  const { sash, recess, stone } = window;
+  assert.ok(sash.muntin < sash.rail && sash.rail < sash.frame);
+  assert.ok(sash.rail < sash.meeting && sash.meeting < 1 - sash.rail);
+  assert.ok(0 < sash.upperRise && sash.upperRise < recess);
+  assert.ok(0 < stone.projection && stone.projection < stone.sill && stone.projection < stone.lintel);
+});
+
 test("the shared wall shader keeps its node and texture budgets", async (t) => {
   const hooks = registerHooks({
     resolve(specifier, context, next) {
@@ -74,7 +82,7 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
   });
   t.diagnostic(JSON.stringify(costs));
   const baseline = [1780, 1858],
-    current = [1799, 1877];
+    current = [1874, 1952];
   for (const [i, cost] of costs.entries()) {
     assert.ok(cost.nodes <= current[i] && current[i] <= Math.floor((baseline[i] * 4) / 3));
     assert.equal(cost.samples, 47);

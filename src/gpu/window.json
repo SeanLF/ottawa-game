@@ -8,5 +8,30 @@
     "left": 0.37,
     "right": 0.53,
     "shop": 0.4
+  },
+  "sash": {
+    "frame": 0.07,
+    "muntin": 0.024,
+    "rail": 0.055,
+    "meeting": 0.52,
+    "upperRise": 0.055
+  },
+  "storefront": {
+    "bar": 0.04,
+    "meeting": 0.8
+  },
+  "stone": {
+    "overhang": 0.12,
+    "lintel": 0.13,
+    "sill": 0.095,
+    "projection": 0.065,
+    "shadow": 0.09,
+    "shade": 0.72,
+    "colour": [
+      0.48,
+      0.45,
+      0.39
+    ],
+    "roughness": 0.82
   }
 }
