@@ -8,10 +8,12 @@ import {
   lampPower,
   headlights,
   lampOf,
+  lampOfModel,
   type Lamped,
   nearest,
   shineOf,
 } from "./headlights.ts";
+import vehicles from "../contracts/vehicles.json" with { type: "json" };
 import rules from "./headlights.json" with { type: "json" };
 
 const car = (x: number): Lamped => ({ x, y: 0, z: 1, dx: 1, dy: 0, front: 2 });
@@ -99,4 +101,13 @@ test("his burner going out dims his light but keeps its place, because a changed
   lamps.step(1, { x: 0, y: 0 }, { ...balloon, shine: 0 }, [car(10)]);
   assert.equal(count(), lit);
   assert.equal(lamps.spots[0].intensity, 0);
+});
+test("every bicycle model has a lamp, at most a sixth of a car's and with a shorter reach", () => {
+  const bikes = Object.keys(vehicles.models).filter((model) => model.startsWith("bike"));
+  assert.ok(bikes.length > 6);
+  for (const model of [...bikes, "bike-new"]) {
+    const row = rules.lamps[lampOfModel(model) as keyof typeof rules.lamps] as { share: number; reach?: number };
+    assert.ok(row && row.share > 0 && row.share <= 1 / 6, model);
+    assert.ok((row.reach ?? rules.reach) < rules.reach / 2, model);
+  }
 });

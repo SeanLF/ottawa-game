@@ -22,8 +22,8 @@
     "delivery": "carriage",
     "buggy": "carriage",
     "cab": "carriage",
-    "bike-safety": null,
-    "bike-loop": null
+    "bike-safety": "oil",
+    "bike-loop": "oil"
   },
   "lamps": {
     "cars": {
@@ -35,28 +35,34 @@
       "high": 1.5
     },
     "bikes": {
-      "share": 0.3,
-      "high": 0.9
+      "share": 0.07,
+      "high": 0.9,
+      "reach": 14
     },
     "bike": {
-      "share": 0.3,
-      "high": 0.9
+      "share": 0.07,
+      "high": 0.9,
+      "reach": 14
     },
     "ebike": {
-      "share": 0.4,
-      "high": 0.9
+      "share": 0.11,
+      "high": 0.9,
+      "reach": 18
     },
     "cargo": {
-      "share": 0.35,
-      "high": 0.8
+      "share": 0.09,
+      "high": 0.8,
+      "reach": 16
     },
     "scooter": {
-      "share": 0.25,
-      "high": 0.9
+      "share": 0.06,
+      "high": 0.9,
+      "reach": 12
     },
     "monowheel": {
-      "share": 0.25,
-      "high": 0.5
+      "share": 0.05,
+      "high": 0.5,
+      "reach": 10
     },
     "motorcycle": {
       "share": 0.8,
@@ -95,6 +101,12 @@
       "colour": "#ff9a45",
       "aim": "down",
       "angle": 1.1
+    },
+    "oil": {
+      "share": 0.025,
+      "high": 0.9,
+      "colour": "#ff9a45",
+      "reach": 7
     }
   },
   "faults": {

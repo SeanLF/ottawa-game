@@ -17,13 +17,17 @@ const PLATE = 11,
 export const signed = (world: World, m: THREE.MeshStandardNodeMaterial): THREE.MeshStandardNodeMaterial => {
   const dye = attribute<"vec4">("dye", "vec4"),
     tone = varying(attribute<"vec4">("tone", "vec4")) as unknown as V4,
-    code = varying(
-      dye.a
-        .mul(255 / 16)
-        .add(0.02)
-        .floor(),
+    coded = varying(
+      vec2(
+        dye.a
+          .mul(255 / 16)
+          .add(0.02)
+          .floor(),
+        dye.a.mul(255).round().mod(16),
+      ),
     ),
-    mark = dye.a.mul(255).round().mod(16),
+    code = coded.x,
+    mark = coded.y,
     is = (k: number): F => step(code.sub(k).abs(), 0.5) as unknown as F,
     own = varying(dye.rgb.pow(2.2)) as unknown as V3,
     slot = tone.x.add(0.5).floor(),
