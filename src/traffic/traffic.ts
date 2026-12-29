@@ -1,3 +1,4 @@
+import { roadWidth, trafficModels } from "./fine-rules.ts";
 import { fineCars } from "./fine.ts";
 import { mood, nearDanger } from "../street/mood-live.ts";
 import { flashOf } from "../contracts/vehicles.ts";
@@ -471,7 +472,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         "motorcycle-1",
       ].map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`)),
     ]),
-    list = [...lists.flat(), ...busModels];
+    list = trafficModels([...lists.flat(), ...busModels]);
   const chance = lots(Math.floor(Math.random() * 1e9) + 3),
     arms = new Map<number, number[]>(),
     near = new Map<string, Set<number>>(),
@@ -776,7 +777,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       seen: s,
       front: car.front,
       rear: car.rear,
-      wide: Math.min(car.wide, 2.75) - 0.3,
+      wide: roadWidth(car),
       tall: car.tall,
       model: car.id,
       paint: new THREE.Color(paint),
@@ -938,7 +939,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       paint: new THREE.Color(paint),
       front: car.front,
       rear: car.rear,
-      wide: Math.min(car.wide, 2.75) - 0.3,
+      wide: roadWidth(car),
       tall: car.tall,
       model,
       gap: 99,
@@ -1179,7 +1180,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           paint,
           front: car?.front ?? 1,
           rear: car?.rear ?? -1,
-          wide: car ? Math.min(car.wide, 2.75) - 0.3 : 0.6,
+          wide: car ? roadWidth(car) : 0.6,
           tall: car?.tall ?? 1.8,
           model: car?.id ?? "bike",
           ...(id === "garbage-truck" && { collection: { left: works.garbage.spacing } }),
@@ -2506,7 +2507,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       paint: new THREE.Color(paint),
       front: car.front,
       rear: car.rear,
-      wide: Math.min(car.wide, 2.75) - 0.3,
+      wide: roadWidth(car),
       tall: car.tall,
       model,
       gap: 99,

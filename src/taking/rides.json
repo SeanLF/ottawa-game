@@ -43,6 +43,7 @@
     "apron-truck": {"ride": "truck", "says": "catering truck"},
     "apron-gpu": {"ride": "apron-gpu", "says": "power unit"},
     "firetruck": { "ride": "truck", "says": "fire truck", "deed": "firetruck" },
+    "pickup": { "ride": "car", "says": "pickup truck" },
     "truck": { "ride": "truck", "says": "truck" },
     "bendy": { "ride": "articulated", "says": "articulated bus" },
     "citybus": { "ride": "bus", "says": "city bus" },

@@ -50,6 +50,7 @@
     "van"
   ],
   "models": {
+    "pickup": "cars",
     "motorcycle": "motorcycle",
     "horsecar": "carriage",
     "bike-city": "bike",

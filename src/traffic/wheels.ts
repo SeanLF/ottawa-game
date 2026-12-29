@@ -45,7 +45,10 @@ import { type Part, partsOf, resting, wheelGears, wheelParts } from "./wheel-par
 import { AMBER, BRAKE, LAMP, markLamps } from "./lamps.ts";
 import type { Wheel } from "../contracts/vehicles.ts";
 
+import { shellFit } from "./fine-rules.ts";
+
 export interface Vehicle extends Machine {
+  fallback?: { id: string; front: number; rear: number; wide: number; tall: number };
   file?: string;
   parts?: (Part | null)[];
   farParts?: (Part | null)[];
@@ -261,6 +264,20 @@ export const flat = (
     .setAttribute("joint", new THREE.BufferAttribute(joint, 1))
     .setAttribute("wheelRadius", new THREE.BufferAttribute(radius, 1));
 };
+const fitFallback = (body: THREE.BufferGeometry, row: Vehicle): THREE.BufferGeometry => {
+  if (!row.fallback) return body;
+  const { x, y, z, shift } = shellFit(row.fallback, row),
+    gear = body.getAttribute("gear"),
+    radius = body.getAttribute("wheelRadius");
+  body.scale(x, y, z).translate(0, 0, shift);
+  for (let k = 0; k < gear.count; k += 1) {
+    const code = gear.getX(k);
+    if (code !== 1 && code !== 2) continue;
+    gear.setXYZW(k, code, gear.getY(k) * x, gear.getZ(k) * y, gear.getW(k) * z + shift);
+    radius.setX(k, radius.getX(k) * y);
+  }
+  return body;
+};
 const inked = (g: THREE.BufferGeometry): THREE.BufferGeometry =>
   g.setAttribute(
     "color",
@@ -307,8 +324,9 @@ export const garage = async (
           undefined,
           wheelParts({ parts, wheels: c.wheels }),
         );
-        markLamps(body, c.id, "road");
-        return inked(c.id === busTake.coach.id ? body : lensed(body, c.id));
+        const source = c.fallback?.id ?? c.id;
+        markLamps(body, source, "road");
+        return inked(fitFallback(c.id === busTake.coach.id ? body : lensed(body, source), c));
       }),
     ),
   );

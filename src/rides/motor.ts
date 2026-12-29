@@ -23,6 +23,8 @@ import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
 import { beside, lowered } from "./window.ts";
 
+import { fallbackModel } from "../traffic/fine-rules.ts";
+
 const LISTS = ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "apron-2", "machines-4"],
   SMOOTH = 8,
   SLOW = 0.2,
@@ -37,7 +39,7 @@ const listed = (): Promise<Vehicle[]> =>
     }),
   ).then((all) => [...all.flat(), ...busModels]));
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
-  const make = (await listed()).find((v) => v.id === model);
+  const make = fallbackModel(await listed(), model);
   if (!make) throw new Error(`no ${model}`);
   dressed(paint);
   const plough = make.lamps !== undefined && make.lamps.length > 0,

@@ -104,6 +104,7 @@ test("every Rideau Centre exhibit resolves to a maker or a known model file", as
 });
 
 test("every vehicle exhibit resolves to a maker or known model file", async () => {
+  assert.deepEqual(vehiclePlan("vehicle:pickup"), { kind: "manifest", id: "pickup" });
   for (const item of await (await import("./items-vehicles.ts")).vehicleSource.list()) {
     const plan = vehiclePlan(item.id);
     assert.ok(plan, item.id);

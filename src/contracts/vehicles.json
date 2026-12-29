@@ -32,6 +32,7 @@
     "hatch": {"mass":1600,"driver":"anyone","brake":true,"turn":{"why":"the model has no turn lamps"}},
     "kayak": {"mass":110,"driver":"anyone","brake":true,"turn":{"why":"boats have no road lamps"}},
     "motorcycle": {"mass":280,"driver":"rider","brake":{"why":"model has no brake lamp"},"turn":{"why":"the model has no turn lamps"}},
+    "pickup": {"mass":2300,"driver":"anyone","brake":true,"turn":{"why":"the fallback model has no turn lamps"}},
     "plough": {"mass":22000,"driver":"city","brake":true,"turn":{"why":"amber lamps on the model are beacons, not turn signals"}},
     "police-boat": {"mass":900,"driver":"anyone","brake":true,"turn":{"why":"boats have no road lamps"}},
     "police-suv": {"mass":1600,"beacon":[[-0.4,1.93,0.1],[0.4,1.93,0.1]],"flash":"bar","driver":"police","brake":true,"turn":{"why":"the model has no turn lamps"}},

@@ -6,7 +6,7 @@ type BodySpec = {
   wheelZ: number;
 };
 
-export const CAR_PARTS: { SIGN: number };
+export const CAR_PARTS: { SIGN: number; MIRROR: number };
 export const BODY_SPECS: Record<"sedan" | "suv" | "taxi" | "pickup" | "van" | "minivan", BodySpec>;
 export function buildCarGeometry(spec: BodySpec, includeWheels?: boolean): BufferGeometry;
 export function buildSteerableWheelGeo(spec: BodySpec, side: -1 | 1): BufferGeometry;

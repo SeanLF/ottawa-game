@@ -117,8 +117,8 @@ export const fineCars = (scene: THREE.Scene, yard: Yard) => {
     colour = new THREE.Vector4(),
     wheels = wheelPoses();
   for (let kind = 0; kind < list.length; kind += 1) {
-    const name = names.get(list[kind].id);
-    if (name === undefined) continue;
+    const name = names.get(list[kind].id)?.spec;
+    if (name === undefined || shapeAt[kind * 2] === shapeAt[kind * 2 + 1]) continue;
     const spec = specs.get(name);
     if (!spec) throw new Error(`Unknown detailed car spec: ${name}`);
     fleets.set(shapeAt[kind * 2], make(scene, spec, size));

@@ -10,6 +10,8 @@ import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
 import type { Section } from "../transit/coach.ts";
 
+import { fallbackModel } from "../traffic/fine-rules.ts";
+
 type Models = Record<string, { mass: number }>;
 type BoatKind = "canoe" | "kayak" | "rowing" | "tour" | "police-boat";
 type VehiclePlan =
@@ -103,7 +105,7 @@ const rowOf = async (kind: string): Promise<Vehicle> => {
         return busTake.coach as unknown as Vehicle;
       }
       if ((TRAIN as readonly string[]).includes(kind)) return trainRow(kind);
-      const found = (await listed()).find((row) => row.id === kind);
+      const found = fallbackModel(await listed(), kind);
       if (!found) throw new Error(`no vehicle model ${kind}`);
       return found;
     })();
@@ -172,19 +174,26 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
   if (plan.kind === "transit" && plan.id.startsWith("rail-")) return makeTrainSection(plan.id);
   const row = await rowOf(plan.id),
     scene = new THREE.Scene(),
-    [{ MeshoptDecoder }, { GLTFLoader }, { garage }] = await Promise.all([
+    [{ MeshoptDecoder }, { GLTFLoader }, { garage }, { fineCars }] = await Promise.all([
       import("three/addons/libs/meshopt_decoder.module.js"),
       import("three/addons/loaders/GLTFLoader.js"),
       import("../traffic/wheels.ts"),
+      import("../traffic/fine.ts"),
     ]),
     loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     yard = await garage(scene, loader, [row], 1, false),
     car = yard.cars;
-  car.removeFromParent();
   car.setColorAt(0, resting() as unknown as THREE.Color);
   car.setVisibleAt(0, true);
   car.visible = true;
-  return car;
+  if (!row.fallback) {
+    car.removeFromParent();
+    return car;
+  }
+  fineCars(scene, yard).place();
+  const group = new THREE.Group();
+  group.add(...scene.children.slice());
+  return group;
 };
 
 export const vehicleSource: Source = {

@@ -3,7 +3,7 @@
   "core": [-900, -600, 900, 1400],
   "cities": {
     "nordic": {
-      "all": { "hatch": 4, "sedan": 0.4, "suv": 0.12, "truck": 0.4, "dump-truck": 0.3, "timber-truck": 0.3 },
+      "all": { "hatch": 4, "sedan": 0.4, "suv": 0.12, "pickup": 0.12, "truck": 0.4, "dump-truck": 0.3, "timber-truck": 0.3 },
       "core": { "truck": 0.15, "dump-truck": 0, "timber-truck": 0 }
     }
   }

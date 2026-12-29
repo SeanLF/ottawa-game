@@ -42,6 +42,7 @@ test("the car he drives always has light at night, and nobody by day", () => {
 });
 test("every ride with a lamp has a row, engines without one shine like a car, and skis stay dark", () => {
   assert.equal(lampOf("bike", false), "bike");
+  assert.equal(lampOfModel("pickup"), "cars");
   assert.equal(lampOf("dump-truck", true), "cars");
   assert.equal(lampOf("skis", false), null);
   const lamps = headlights(new Scene());
