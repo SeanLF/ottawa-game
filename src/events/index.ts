@@ -1,3 +1,5 @@
+import { paintOf } from "../placed/event-paint.ts";
+import { pieceOf } from "./pieces.ts";
 import { hashNode } from "../core/chance.ts";
 import * as THREE from "three";
 import { NodeMaterial } from "three/webgpu";
@@ -172,8 +174,10 @@ export const events = async (
         const id = `event-${event.id}-${k + 1}`;
         const block = plinthOf(model);
         if (isHill(model) || isTug(model)) return id;
-        if (!isCarved(model)) put({ id, model, x, y, turn, size, world: event.city });
-        else if (block)
+        if (!isCarved(model)) {
+          const paint = paintOf(model);
+          put({ id, model: paint ? pieceOf(model)!.shape : model, paint, x, y, turn, size, world: event.city });
+        } else if (block)
           put({ id, model: "snow_block", x, y, turn, size: [block[0] + 0.5, 1, block[1] + 0.5], world: event.city });
         return id;
       }),

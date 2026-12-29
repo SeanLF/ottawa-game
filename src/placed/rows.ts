@@ -10,6 +10,7 @@ export type Size = number | [number, number, number];
 export interface Row {
   id: string;
   model: string;
+  paint?: number;
   x: number;
   y: number;
   turn: number;
