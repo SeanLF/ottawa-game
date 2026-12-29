@@ -122,7 +122,7 @@ const makeOf = async (row: BuildingRow): Promise<THREE.Object3D> => {
     made = await whole(levelOf(row));
   made.userData.simpler = startsOf(levels)
     .filter(({ level, from }) => from > 0 && level !== levelOf(row))
-    .map(({ level, from }) => ({ from, make: () => whole(level) }));
+    .map(({ level, from }) => ({ from: from + row.r, make: () => whole(level) }));
   return made;
 };
 

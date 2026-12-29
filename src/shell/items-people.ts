@@ -207,7 +207,7 @@ const drawProp = async (scene: THREE.Scene, kind: Accessory, x: number, y: numbe
 const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
   const [{ company }, { me }] = await Promise.all([import("../people/bodies.ts"), import("../core/core.ts")]),
     scene = new THREE.Scene(),
-    crew = await company(scene);
+    crew = await company(scene, false, () => false);
   let kind = -1;
   if (row.suit) {
     const hired = await crew.hire(row.body, row.suit, row.coat, row.as);

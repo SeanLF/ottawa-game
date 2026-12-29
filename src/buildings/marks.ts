@@ -40,10 +40,14 @@ export interface Mark {
   vapour?: number[][];
 }
 
+const PICTURE = { high: 1762, angle: 68 },
+  OFF = { near: 0.1, mid: 0.25, far: 0.9 };
+export const unseen = (metres: number): number =>
+  Math.round((metres * PICTURE.high) / (2 * Math.tan((PICTURE.angle * Math.PI) / 360)));
 export const LEVELS: [Level, number][] = [
-    ["close", 45],
-    ["near", 130],
-    ["mid", 700],
+    ["close", unseen(OFF.near)],
+    ["near", unseen(OFF.mid)],
+    ["mid", unseen(OFF.far)],
     ["far", 12000],
   ],
   WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];

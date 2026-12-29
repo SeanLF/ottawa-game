@@ -226,6 +226,7 @@ const bodies = (
   coats: Coats,
   moves: Moves,
   roofed: boolean,
+  bygone: () => boolean,
 ) => {
   const born = grown.length + young.length,
     riding = Math.max(
@@ -358,7 +359,7 @@ const bodies = (
   };
   let cold = 0,
     asked = "",
-    then = past();
+    then = bygone();
   const lives = (k: number): boolean => then && !all[k].suit && !all[k].beast;
   const clothes = (k: number): string =>
     all[k].suit || all[k].beast
@@ -388,10 +389,10 @@ const bodies = (
   const weather = () => {
     const { month } = world.get(),
       { snow } = skies(),
-      now = `${month},${snow > 0.3},${past()}`;
+      now = `${month},${snow > 0.3},${bygone()}`;
     if (now === asked) return;
     asked = now;
-    then = past();
+    then = bygone();
     cold = then && roofed ? 0 : chillOf(month, snow);
     worn.clear();
     all.forEach((kind, k) => {
@@ -767,7 +768,7 @@ const known = new WeakMap<THREE.Scene, Promise<Company>>(),
       if (!r.ok) throw new Error(`${url} ${r.status}`);
       return r.json() as Promise<T>;
     });
-export const company = (scene: THREE.Scene, roofed = false): Promise<Company> => {
+export const company = (scene: THREE.Scene, roofed = false, bygone = past): Promise<Company> => {
   const made =
     known.get(scene) ??
     Promise.all([
@@ -776,7 +777,7 @@ export const company = (scene: THREE.Scene, roofed = false): Promise<Company> =>
       json<Seats>("/models/folk/seats.json"),
       json<Coats>("/models/folk/coat-3.json"),
       json<Moves>(`/models/folk/${MOVES}.json`),
-    ]).then((all) => bodies(scene, ...all, roofed));
+    ]).then((all) => bodies(scene, ...all, roofed, bygone));
   if (!known.has(scene))
     made.catch(() => {
       known.delete(scene);
