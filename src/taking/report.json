@@ -1,0 +1,7 @@
+{
+  "why": "How a crime reaches the police, by the leaves it costs. An officer who sees it acts at once. A deed against the police (`direct`) counts at once too. The owner always phones; a passer-by who sees it phones with this `chance`, `phones` seconds later. The first officer on foot comes `answers` seconds after that; until then the leaves do not fade.",
+  "direct": ["fled", "cruiser", "shotboat", "shotheli", "policeheli", "horse", "weapon", "memorial"],
+  "chance": [0.35, 0.65, 0.9, 1, 1],
+  "phones": [[10, 20], [6, 14], [4, 9], [2, 6], [2, 6]],
+  "answers": [28, 20, 14, 10, 8]
+}

@@ -22,6 +22,7 @@ import {
 import { input } from "../core/controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
 import { note, see, show } from "../core/view.ts";
+import { answers, type Call, direct, phoned, rung } from "./report.ts";
 import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
 import { wide } from "./pursuit.ts";
 import { changed, follows, inside as within, type Looks, NONE, notices, pace, type Search } from "./search.ts";
@@ -196,6 +197,7 @@ export const wanted = (
     owes = [];
     if (chose !== "up") {
       law = CLEAN;
+      phones = [];
       life = WHOLE;
       chase?.leave();
       if (chose === "jail") custody.until = -1;
@@ -212,6 +214,7 @@ export const wanted = (
     }
     const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
     law = CLEAN;
+    phones = [];
     life = WHOLE;
     chase?.leave();
     if (!to) return;
@@ -219,6 +222,8 @@ export const wanted = (
     else Object.assign(me, { x: to.x, y: to.y, lift: 0 });
     site.turn(to.face);
   };
+  let phones: Call<keyof typeof gives>[] = [],
+    answered = 0;
   let watched = false,
     blown = false,
     smashed = -Infinity,
@@ -333,16 +338,15 @@ export const wanted = (
         home.tries(what === "memorial" ? "solemn" : BROKEN.some((one) => one === what) ? "broke" : "any");
         return;
       }
-      const { seen, more } = posts.watched();
+      const { seen, more } = posts.watched(),
+        deed = { ...gives[what], leaves: gives[what].leaves + more },
+        t = uni.uT.value;
       sheet = charged(sheet, what);
-      law = did(
-        law,
-        { ...gives[what], leaves: gives[what].leaves + more },
-        sure || seen || witnessed(grown(), me, rules),
-        uni.uT.value,
-        rules,
-        ride,
-      );
+      if (seen || watched || direct(what)) law = did(law, deed, true, t, rules, ride);
+      else if (sure || witnessed(grown(), me, rules)) {
+        const one = phoned({ what, ride, leaves: deed.leaves, sure }, t, Math.random);
+        if (one) phones.push(one);
+      }
       if (law.leaves) call();
     },
     drop: (dt: number): void => {
@@ -388,7 +392,11 @@ export const wanted = (
       const t = uni.uT.value,
         before = law.leaves,
         was = end?.kind,
-        off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y);
+        off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y),
+        rings = rung(phones, t);
+      phones = rings.left;
+      for (const { what, ride } of rings.now) law = did(law, gives[what], true, t, rules, ride);
+      if (rings.now.length) call();
       if (before || end) {
         const close =
           before && speed > rules.brisk ? grown().filter((p) => off(p) < rules.passes && !robbed.includes(p)) : [];
@@ -413,6 +421,7 @@ export const wanted = (
           rolls: riding || carried,
           also: above.seen,
           lost: t - search.since,
+          coming: t >= answered,
           noticed: crouched().seen * notices(search, looks),
         },
         door = inner.door(many ? siege : null);
@@ -456,7 +465,8 @@ export const wanted = (
       );
       const him = { x: me.x, y: me.y, looks },
         circled = within(search, him, law.leaves, t);
-      law = pass(hidden ? waits(law, dt, pace(search, him, law.leaves, t)) : law, !hidden, t, limits);
+      law = pass(hidden ? waits(law, dt, pace(search, him, law.leaves, t)) : law, !hidden || t < answered, t, limits);
+      answered = answers(answered, known, law.leaves, t);
       if (law.leaves > known) {
         rose = t;
         if (!known) {

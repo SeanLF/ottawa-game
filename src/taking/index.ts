@@ -288,7 +288,7 @@ export const taking = (
     if (oath()) return;
     if (t - broke > BROKE) {
       broke = t;
-      law.did(deed, true);
+      law.did(deed, false);
     } else law.notes(deed);
   };
   const dented = damage(site, {
