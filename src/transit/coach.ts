@@ -33,6 +33,7 @@ export interface Look {
   load: number;
   kept?: number;
   mine?: boolean;
+  ahead: [number, number, number];
 }
 type Blind = ReturnType<typeof blinds>;
 const crews = new WeakMap<THREE.Scene, Promise<Passengers>>(),
@@ -88,19 +89,24 @@ export const coach = async (
         return g;
       }),
     );
-  const body = dress({ map, cells, dots: DOTS }, [ahead, long]);
+  const body = dress({ map, cells, dots: DOTS }, [ahead, long], section.room);
   const many = (g: THREE.BufferGeometry) => {
       const shape = g.clone(),
         mesh = moves(new THREE.InstancedMesh(shape, body, most)),
-        rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 10), 10).setUsage(THREE.DynamicDrawUsage),
+        rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 13), 13).setUsage(THREE.DynamicDrawUsage),
         own = new THREE.InterleavedBufferAttribute(rows, 4, 0),
         lamp = new THREE.InterleavedBufferAttribute(rows, 4, 4),
-        riders = new THREE.InterleavedBufferAttribute(rows, 2, 8);
-      shape.setAttribute("own", own).setAttribute("lamp", lamp).setAttribute("riders", riders);
+        riders = new THREE.InterleavedBufferAttribute(rows, 2, 8),
+        facing = new THREE.InterleavedBufferAttribute(rows, 3, 10);
+      shape
+        .setAttribute("own", own)
+        .setAttribute("lamp", lamp)
+        .setAttribute("riders", riders)
+        .setAttribute("ahead", facing);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { frustumCulled: false, receiveShadow: true, count: 0, visible: false });
       scene.add(mesh);
-      return { mesh, rows, own, lamp, riders };
+      return { mesh, rows, own, lamp, riders, facing };
     },
     meshes = { near: many(near), far: many(far) },
     all = Object.values(meshes);
@@ -148,13 +154,14 @@ export const coach = async (
     },
     put: (place: THREE.Matrix4, l: Look, far2: number) => {
       const real = board(place, l, far2);
-      const { mesh, own, lamp, riders } = far2 < rules.near ? meshes.near : meshes.far,
+      const { mesh, own, lamp, riders, facing } = far2 < rules.near ? meshes.near : meshes.far,
         k = mesh.count;
       if (k >= most) return;
       mesh.setMatrixAt(k, place);
       own.setXYZW(k, l.roll, l.steer, l.door, l.bend);
       lamp.setXYZW(k, l.brake, l.sign, l.turn, l.seen);
       riders.setXY(k, l.seed, real ? -1 : l.load);
+      facing.setXYZ(k, ...l.ahead);
       mesh.count += 1;
     },
     end: () => {

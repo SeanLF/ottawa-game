@@ -4,8 +4,8 @@ import { balks } from "../taking/oath";
 import { shutToday } from "../events/mass/areas";
 import * as THREE from "three";
 import { headbeams } from "../draw/blocks/headbeam.ts";
+import { addBeam } from "./beam.ts";
 import { alarm } from "../traffic/alarm.ts";
-import { lampColour } from "../traffic/headlights.ts";
 import { me, still, uni } from "../core/core";
 import { apart } from "../road/junction";
 import { past } from "../core/past";
@@ -194,8 +194,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
   const place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
-    left = new THREE.Vector3(),
-    ray = new THREE.Matrix4();
+    left = new THREE.Vector3();
   const probe: Spot = { x: 0, y: 0, dx: 0, dy: 0, kind: 0 };
   const upon = (path: Path, s: number): boolean =>
     high(
@@ -649,25 +648,15 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
         seed: b.seed,
         load: b.load,
         mine: his.id === b,
+        ahead: [f.dx, f.rise, -f.dy],
       };
       if (his.id === b && his.part === k) {
         l.kept = his.kept;
         cabin.show(c.section, endsOf(b.kind.sections.length, k), place, l.door, false);
       }
       if (b.seen > 0.01) c.put(place, l, away);
-      if (!k && beam.count < rules.most && skyNow.night.value > 0.05 && away < 260 && b.seen > 0.5) {
-        beam.setMatrixAt(
-          beam.count,
-          ray
-            .makeBasis(left.multiplyScalar(6.5), up, ahead.multiplyScalar(20))
-            .setPosition(f.x + f.dx * 12.4, f.z + f.rise * 12.4 + 0.12, -(f.y + f.dy * 12.4)),
-        );
-        beam.setColorAt(
-          beam.count,
-          beamTint.set(lampColour({ model: "bus", lamp: "cars", own: Math.floor(b.seed * 4096) })),
-        );
-        beam.count += 1;
-      }
+      if (!k && skyNow.night.value > 0.05 && away < 260 && b.seen > 0.5)
+        addBeam(beam, beamTint, { ...f, z: f.z ?? 0 }, b.seed, "bus");
     });
     b.boxes.length = many;
     return away;
