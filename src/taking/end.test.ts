@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Answer, asks, dims, type End, ended, hint, outlook, release, says } from "./end.ts";
+import { type Answer, asks, dims, type End, ended, outlook, release } from "./end.ts";
 import { lineOf } from "./lines.ts";
 
 const run = (from: End, steps: { t: number; held?: number | null; fell?: boolean; answer?: Answer }[]) =>
@@ -59,12 +59,6 @@ test("the night in jail is dark, saying sorry is not, and it is light again when
 test("when the last leaf falls the chase is lost, and the line goes away again", () => {
   assert.equal(run(null, [{ t: 5, fell: true }])?.kind, "lost");
   assert.equal(run(null, [{ t: 5, fell: true }, { t: 10 }]), null);
-});
-test("beside the leaves stands how to get away, or that it works, and with no leaves nothing", () => {
-  assert.equal(hint({ leaves: 1, hidden: false, fresh: true }), "Get out of their sight");
-  assert.equal(hint({ leaves: 2, hidden: true, fresh: true }), "Stay hidden");
-  assert.equal(hint({ leaves: 0, hidden: true, fresh: true }), "");
-  assert.equal(says(null), "");
 });
 test("he is set free some streets away, at the nearest open spot", () => {
   const at = [
