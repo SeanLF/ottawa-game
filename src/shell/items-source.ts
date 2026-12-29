@@ -14,7 +14,7 @@ export const visibleBox = (object: THREE.Object3D): THREE.Box3 => {
   object.updateMatrixWorld(true);
   object.traverseVisible((one) => {
     const { geometry } = one as THREE.Mesh;
-    if (!geometry) return;
+    if (!geometry || geometry instanceof THREE.InstancedBufferGeometry) return;
     if (one instanceof THREE.InstancedMesh || one instanceof THREE.BatchedMesh) {
       one.computeBoundingBox();
       part.copy(one.boundingBox!);
