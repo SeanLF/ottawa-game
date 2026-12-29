@@ -25,6 +25,7 @@ const table = (pick: (id: number) => readonly [number, number, number, number], 
     Array.from({ length: many }, (_, id) => new THREE.Vector4(...pick(id))),
     "vec4",
   );
+const rowAt = (from: Table, id: Node<"int">): V4 => from.element(id) as unknown as V4;
 const spans = table((id) => {
   const row = rowOf(id);
   return row ? [row.every, row.storey ?? TALLEST, row.half, row.share] : [1, 1, 0, 0];
@@ -145,9 +146,10 @@ const STEPS_OPEN = 63,
     return open.mul(STEPS_OPEN).round().add(share.clamp(0.01, 0.99)) as unknown as F;
   };
 const plan = (wall: Wall) => {
-  const { id, at, long, tone, dwelt } = wall;
-  const row = (from: Table): V4 => from.element(id) as unknown as V4,
-    [span, hole, extra, relief] = [spans, holes, extras, reliefs].map(row) as [V4, V4, V4, V4],
+  const { id, at, long, tone, dwelt, seed } = wall;
+  const span = rowAt(spans, id),
+    extra = rowAt(extras, id),
+    relief = rowAt(reliefs, id),
     high = at.w.abs(),
     told = high.div(1000).add(0.0001).floor(),
     top = high.mod(1000),
@@ -165,11 +167,21 @@ const plan = (wall: Wall) => {
     fits = step(2, top).mul(step(min(half, 1).mul(2).add(0.4), long)),
     open = step(1.5, extra.w).max(step(0.5, extra.w).mul(step(0.01, at.w)).mul(fits)),
     size = varying(vec4(wide, each, half, floors)),
-    gap = varying(vec4(hole.x.mul(each), hole.y.mul(each), hole.z, hole.w)),
-    more = varying(vec4(extra.x, extra.y, glass, open)),
-    raised = varying(vec4(relief.xyz, crown)),
-    low = varying(vec4(first, split(SHOP.every), shop, top));
-  return { at: varying(at), size, gap, more, raised, low, tone: varying(vec4(tone, hours(wall))) };
+    settings = varying(vec3(id.toFloat(), open, crown)),
+    low = varying(vec4(first, split(SHOP.every), shop, top)),
+    part = settings.x.round().toInt(),
+    hole = rowAt(holes, part),
+    surface = rowAt(extras, part),
+    masonry = rowAt(reliefs, part);
+  return {
+    at: varying(vec4(at.xyz, seed)),
+    size,
+    gap: vec4(hole.x.mul(size.y), hole.y.mul(size.y), hole.zw),
+    more: vec4(surface.xyz, settings.y),
+    raised: vec4(masonry.xyz, settings.z),
+    low,
+    tone: varying(vec4(tone, hours(wall))),
+  };
 };
 const shapeOf = (x: F, y: F, half: F, head: F, top: F): F => {
   const steep = step(1.5, top).mul(0.72),
@@ -272,9 +284,7 @@ export const openings = (wall: Wall): Openings => {
     clear = box(sash.muntin, cell.sub(sash.muntin) as unknown as F, cx, soft.x as unknown as F)
       .mul(inside(gx, gy, sash.frame.negate() as unknown as F))
       .mul(sash.bar.oneMinus()),
-    luck = chanceNode(
-      vec2(bay.add(wide.mul(37)).add(varying(wall.seed).mul(window.room.salt.building)), level.add(half.mul(11))),
-    ),
+    luck = chanceNode(vec2(bay.add(wide.mul(37)).add(at.w.mul(window.room.salt.building)), level.add(half.mul(11)))),
     interior = {
       high: each as unknown as F,
       up: gy.clamp(0, each) as unknown as F,
