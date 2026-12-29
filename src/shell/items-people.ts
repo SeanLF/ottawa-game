@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import attire from "../people/attire.json" with { type: "json" };
 import habits from "../people/habits.json" with { type: "json" };
-import suits from "../people/suits.json" with { type: "json" };
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import drivers from "../taking/drivers.json" with { type: "json" };
 import { attired } from "../people/attire.ts";
@@ -41,15 +40,12 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     "suit-1": "Person in a suit",
     "serge-3": "Mountie",
     "band-1": "Pipe band",
-    "guard-4": "Ceremonial guard",
     "field-2": "Field uniform",
-    "guard-3": "Ceremonial guard, scarlet",
+    "guard-3": "Ceremonial guard",
     "dress-2": "Dress uniform",
-    "duty-3": "Police duty",
     "hockey-1": "Hockey player",
     "turnout-1": "Firefighter",
     "tactical-1": "Tactical police",
-    "hill-3": "Parliamentary Protective Service",
   },
   UNIFORMS: Record<string, string> = {
     officer: "City police",
@@ -59,20 +55,20 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     worksCold: "Public works, winter",
     medic: "Paramedic",
     medicCold: "Paramedic, winter",
-    firefighter: "Firefighter",
     busdriver: "Transit driver",
   },
-  ATTIRE: Record<string, string> = { sari: "Sari", kurta: "Kurta", turban: "Turban" },
+  ATTIRE: Record<string, string> = {
+    sari: "Woman in a sari",
+    kurta: "Man in a kurta",
+    turban: "Man with a turban",
+  },
   ROLES: readonly [string, string, string][] = [
-    ["adult", "Male_Adult_01", "Adult"],
     ["old", habit.old[0], "Elder"],
     ["sporty", habit.sporty[0], "Sporty person"],
     ["student", habit.student[0], "Student"],
     ["office", habit.office[0], "Office worker"],
-    ["suit", suits.people[0].body, "Person in a suit"],
     ["plain", habit.plain[0], "Plain passer-by"],
     ["night", habit.night[0], "Nightlife"],
-    ["child", "Female_Child_01", "Child"],
   ],
   rows = (): PersonRow[] => {
     const out: PersonRow[] = ROLES.map(([id, body, name]) => ({ id: `person:role-${id}`, name, body }));
@@ -123,7 +119,7 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
         { model, cut } = olden(id, row, 0);
       out.push({
         id: `person:1893-${id}`,
-        name: `1893, ${id.replaceAll("_", " ")}`,
+        name: `${id.startsWith("Female") ? "Woman" : "Man"} of 1893, ${Number(id.slice(-2))}`,
         body: id,
         suit: model,
         coat: { cut, wear: received(id, oldWear(id, row, 0, 7)) },
