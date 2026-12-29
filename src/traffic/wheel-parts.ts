@@ -17,7 +17,7 @@ interface PartIds {
   getX(k: number): number;
 }
 
-export const WHEEL_WIDTH = 0.35;
+const WHEEL_WIDTH = 0.35;
 
 export const partsOf = ({ parts, wheels }: RunningGear): (Part | null)[] =>
   parts ?? (wheels ?? []).map(([x, y, z]) => [z > 0 ? 2 : 1, x, y, z]);
