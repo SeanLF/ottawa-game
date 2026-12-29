@@ -2,6 +2,7 @@ import * as THREE from "three";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import laid from "../events/laid.json" with { type: "json" };
 import { GLOW } from "../placed/made.ts";
+import { BOTH } from "../water/sweep.ts";
 import { load } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
@@ -159,6 +160,7 @@ const extraOf = async (name: string): Promise<THREE.Object3D> => {
         { name: "Rink", kind: "board", change: "none", light: false, world: "both", spread: 1, ring },
         loop,
         () => 0,
+        BOTH,
       );
     if (!made) throw new Error("no rink boards");
     return made.group;
@@ -170,7 +172,7 @@ const extraOf = async (name: string): Promise<THREE.Object3D> => {
     ]),
     h = heap();
   if (name === "hut") ice.cabins(h, [stop(39)], false);
-  else if (name === "bench") ice.bench(h, ice.facing(stop(0), 1, 6.4).put);
+  else if (name === "bench") ice.bench(h, (x, y, z) => [x, y, z], BOTH);
   else ice.onIce(h, [stop(10)]);
   const group = new THREE.Group();
   group.add(built(h));
