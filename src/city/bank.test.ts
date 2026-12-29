@@ -41,3 +41,9 @@ test("a bank starts at the ground's edge, falls outward on every open side and i
     assert.equal(g.attributes.drop.count, g.attributes.position.count);
   }
 });
+test("where two banks meet at an outer corner a piece closes the wedge between them", () => {
+  const g = bankOf(land(), N, 36, 16);
+  assert.ok(g);
+  const hit = new THREE.Raycaster(new THREE.Vector3(N - 1 + 3, 99, -(N - 1 + 3)), new THREE.Vector3(0, -1, 0));
+  assert.ok(hit.intersectObject(new THREE.Mesh(g)).length > 0);
+});

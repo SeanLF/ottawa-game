@@ -17,6 +17,7 @@ export interface Lamped {
   lamp?: string;
   model?: string;
   lensShift?: number;
+  section?: string;
   shine?: number;
   fault?: number;
   brake?: boolean | number;
@@ -241,13 +242,18 @@ const placeTails = (budget: Budget, car: Lamped, row: Lamp, night: number, tail:
     light.visible = intensity > 0;
   }
 };
+export const endsOf = (section = ""): { head: boolean; tail: boolean } => ({
+  head: !/-(mid|rear)$/.test(section),
+  tail: !/-(mid|front)$/.test(section),
+});
 const updateCar = (budget: Budget, car: Lamped, night: number): boolean => {
   const row = lampRow(car.lamp),
     lens = car.model ? lensOf(car.model) : undefined;
   if (row.aim === "down") return placeDown(budget, car, row, night);
-  placeHeads(budget, car, row, night, lens?.head);
+  const ends = endsOf(car.section);
+  if (ends.head) placeHeads(budget, car, row, night, lens?.head);
   if (["planes", "helicopters", "boats"].includes(car.lamp ?? "")) return true;
-  placeTails(budget, car, row, night, lens?.tail);
+  if (ends.tail) placeTails(budget, car, row, night, lens?.tail);
   return true;
 };
 const updateBeam = (rig: Rig, mine: Lamped | null, lit: boolean): void => {

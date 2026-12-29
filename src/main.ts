@@ -2385,7 +2385,7 @@ beat.start((now) => {
             : ride === "articulated"
               ? rows.articulated.long - transitKinds.bendy.front
               : 0,
-        ownLamp = (model && lampOfModel(model)) ?? lamp,
+        ownLamp = (taken.now && lampOfModel(taken.now.model)) ?? lamp,
         his =
           flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
           (ownLamp && ride
@@ -2422,19 +2422,15 @@ beat.start((now) => {
               above: 0,
             };
           }),
-        ...(buses.now?.rides ?? []).map((r) => {
-          const model = r.model ?? "citybus",
-            shift = model === "bendy" ? r.front - transitKinds.bendy.front : r.front - transitKinds.bus.front;
-          return {
-            ...r,
-            lamp: lampOfModel(model) ?? "cars",
-            model,
-            lensShift: shift,
-            fault: 0,
-            brake: (r.v ?? 0) < 0.2,
-            above: 0,
-          };
-        }),
+        ...(buses.now?.rides ?? []).map((r) => ({
+          ...r,
+          model: undefined,
+          lamp: "cars",
+          section: r.id,
+          fault: 0,
+          brake: (r.v ?? 0) < 0.2,
+          above: 0,
+        })),
         ...boatLamps(),
         ...(flights.now?.lamps() ?? []),
       ]);

@@ -1,8 +1,10 @@
+import * as THREE from "three";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Color, Scene } from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import {
+  endsOf,
   lampColour,
   lampDown,
   lampKelvin,
@@ -195,4 +197,22 @@ test("every vehicle up to the vehicle cap gets its four lights, and the light bu
   assert.equal(lamps.spots.filter((s) => s.visible).length, rules.most * 2);
   assert.equal(lamps.tails.filter((s) => s.visible).length, rules.most * 2);
   assert.ok(lamps.spots.length + lamps.tails.length <= rules.lights * 2);
+});
+
+test("white lamps burn on the first car of a bus or train and red ones on its last", () => {
+  const head = ["citybus", "bendy-front", "rail-front", "tram-front", undefined],
+    tail = ["citybus", "bendy-rear", "rail-rear", "tram-rear", undefined];
+  for (const id of ["citybus", "bendy-front", "bendy-rear", "rail-front", "rail-mid", "rail-rear", undefined])
+    assert.deepEqual(endsOf(id), { head: head.includes(id), tail: tail.includes(id) }, id);
+});
+test("a section without a model has its lamps at its own two ends", () => {
+  const rig = headlights(new THREE.Scene()),
+    at = { x: 0, y: 0, z: 0, dx: 1, dy: 0, wide: 2.5, lamp: "cars", fault: 0 };
+  rig.step(1, { x: 0, y: 0 }, null, [
+    { ...at, front: 2.6, rear: -7.05, section: "bendy-front" },
+    { ...at, x: -8, front: 0, rear: -8.5, section: "bendy-rear" },
+  ]);
+  const lit = (all: readonly THREE.Light[]) => all.filter((l) => l.visible).map((l) => l.position.x.toFixed(1));
+  assert.deepEqual(lit(rig.spots), ["2.7", "2.7"]);
+  assert.deepEqual(lit(rig.tails), ["-16.6", "-16.6"]);
 });

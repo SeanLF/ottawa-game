@@ -9,6 +9,8 @@ const SIDES = [
   { di: -1, dj: 0, at: (n: number, k: number) => k * n },
 ] as const;
 export const openSides = (i: number, j: number) => SIDES.filter(({ di, dj }) => !sourced(i + di, j + dj));
+const near = (at: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, a: number, b: number, axis: "x" | "z") =>
+  Math.abs(axis === "x" ? at.getX(a) - at.getX(b) : at.getZ(a) - at.getZ(b)) < 0.01;
 export const bankOf = (land: THREE.BufferGeometry, n: number, i: number, j: number): THREE.BufferGeometry | null => {
   const sides = openSides(i, j);
   if (!sides.length) return null;
@@ -35,6 +37,12 @@ export const bankOf = (land: THREE.BufferGeometry, n: number, i: number, j: numb
       );
       if (k) index.push(top - 2, top, foot, top - 2, foot, foot - 2);
     }
+  });
+  sides.forEach((_, s) => {
+    const next = (s + 1) % sides.length,
+      end = (s * n + n - 1) * 2,
+      start = next * n * 2;
+    if (["x", "z"].every((axis) => near(position, end, start, axis as "x" | "z"))) index.push(end, start + 1, end + 1);
   });
   out.setIndex(index);
   out.computeBoundingSphere();
