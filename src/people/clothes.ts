@@ -41,6 +41,7 @@ export const CUTS = [
   "stripes",
   "tee",
   "captain",
+  "robe",
 ] as const;
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table,

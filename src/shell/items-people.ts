@@ -6,6 +6,7 @@ import drivers from "../taking/drivers.json" with { type: "json" };
 import { attired } from "../people/attire.ts";
 import { COLOURS } from "../people/habits.ts";
 import { olden, oldWear, received, rowOf, WORN } from "../people/clothes.ts";
+import { costumeOf, nameOf } from "../you/costumes.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source } from "./items-source.ts";
 
@@ -72,6 +73,25 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     ["plain", habit.plain[0], "Plain passer-by"],
     ["night", habit.night[0], "Nightlife"],
   ],
+  judges = (["judge", "judge-red", "judge-sash"] as const).flatMap((id) =>
+    (["man", "woman"] as const).flatMap((body): PersonRow[] => {
+      const { model, person, cut, wear } = costumeOf(id, body),
+        name = nameOf(id, body);
+      return model && person && cut
+        ? [
+            {
+              id: `person:${id}-${body}`,
+              name: body === "man" ? name : `${name} (woman)`,
+              body: person,
+              suit: model,
+              as: id,
+              coat: { cut, wear },
+              act: "stand",
+            },
+          ]
+        : [];
+    }),
+  ),
   rows = (): PersonRow[] => {
     const out: PersonRow[] = ROLES.map(([id, body, name]) => ({ id: `person:role-${id}`, name, body }));
     for (const [id, body, name] of [
@@ -88,6 +108,7 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
       if (key === "tee-1" || key === "captain-1")
         out.push({ id: `person:uniform-${key}-woman`, name: `${name}, woman`, body: row.bodies[1], suit: key });
     }
+    out.push(...judges);
     for (const [key, name] of Object.entries(UNIFORMS)) {
       const row = (
         drivers.clothes as Record<

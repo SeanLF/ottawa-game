@@ -108,3 +108,23 @@ test("the Canada Day outfits replace the selected clothes", () => {
     }
   }
 });
+test("judges share one robe and can wear each variation", () => {
+  for (const body of ["man", "woman"] as const) {
+    const robes = ["judge", "judge-red", "judge-sash"].map((id) => {
+      assert.ok(
+        COSTUMES.some((costume) => costume === id),
+        id,
+      );
+      return costumeOf(id as (typeof COSTUMES)[number], body);
+    });
+    assert.deepEqual(
+      robes.map((robe) => robe.model),
+      ["robe-1", "robe-1", "robe-1"],
+    );
+    assert.deepEqual(
+      robes.map((robe) => robe.cut),
+      ["robe", "robe", "robe"],
+    );
+    assert.equal(new Set(robes.map((robe) => robe.wear.join())).size, 3);
+  }
+});

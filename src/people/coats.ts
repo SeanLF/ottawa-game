@@ -111,6 +111,7 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
     n = at.length / 3,
     cut = CUTS[row.cut],
     serge = row.cut === "serge",
+    robe = row.cut === "robe",
     duty = row.cut === "duty" || row.cut === "hill",
     old = cut.old === true,
     tailored = old || serge || duty || ["guard", "dress", "band"].includes(row.cut);
@@ -193,7 +194,11 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
           (cut.fold ?? 0) * Math.cos((k / AROUND) * TURN * 7 + y * 9) +
           (sized
             ? sized(y, (k / AROUND) * TURN, Math.max(y > neck.y ? 0.058 : 0.08, r))
-            : Math.max(y > neck.y ? 0.058 : 0.09, r)) +
+            : Math.max(
+                y > neck.y ? 0.058 : 0.09,
+                robe && y < hip ? 0.18 * tall * (1 + 0.16 * Math.abs(Math.sin((k / AROUND) * TURN))) : 0,
+                r,
+              )) +
           ((serge || row.cut === "guard") && y > neck.y - 0.02 ? 0.007 : 0) +
           cut.thick * (y > shoulder.y ? 0.62 : 1) +
           (y < hip ? (hip - y) * (cut.flare ?? 0.06) : 0),
@@ -229,7 +234,8 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
       ring(top - 0.05, -0.016),
     ],
     PIECE.coat,
-    (p) => (row.gown ? gown.shares(p, build, weighTorso(p), thighs) : skirt(p, hip, lowest, weighTorso(p), thighs)),
+    (p) =>
+      row.gown || robe ? gown.shares(p, build, weighTorso(p), thighs) : skirt(p, hip, lowest, weighTorso(p), thighs),
   );
   if (row.kilt) {
     const own = kiltRadius(radius, { edge: hem, hem: lowest }),
@@ -297,7 +303,8 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
           );
         if (found) old = found;
         return old.map(
-          (r) =>
+          (r, k) =>
+            (robe ? 0.022 * (d / end) ** 1.4 + 0.006 * Math.cos((k / M) * TURN * 5) : 0) +
             Math.min(slim2(d / all2), Math.max(0.036, r)) +
             cut.thick * 0.72 * (d > all2 - 0.04 ? 0.6 : 1) +
             (row.puffed ? puffs(d / all2) * row.puffed : 0),

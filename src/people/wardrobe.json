@@ -61,6 +61,7 @@
     },
     "tee": {"hem": 0.91, "thick": 0.013, "fold": 0.007},
     "captain": {"hem": 0.86, "thick": 0.013, "fold": 0.007},
+    "robe": { "hem": 0.23, "thick": 0.023, "fold": 0.014, "flare": 0.16 },
     "hockey": {
       "hem": 0.77,
       "thick": 0.034,
@@ -502,6 +503,7 @@
     },
     "tee-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "tee", "hat": false, "scarf": false, "trousers": true, "sleeve": 0.68}, "coat": {"cut": "tee", "coat": "#c4141c", "second": "#f4eee3", "leather": "#282631", "on": ["boots"]}},
     "captain-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "captain", "hat": false, "scarf": false, "trousers": true, "mitts": 0.006, "shaft": 0.32}, "coat": {"cut": "captain", "coat": "#c4141c", "second": "#f4eee3", "leather": "#f4eee3", "on": ["gloves", "boots"]}},
+    "robe-1": {"bodies": ["Male_Adult_12", "Female_Adult_09"], "row": {"cut": "robe", "hat": false, "scarf": false, "sash": true, "trousers": true, "puffed": 0.014}, "coat": {"cut": "robe", "coat": "#202026", "second": "#f0eade", "leather": "#202026", "on": ["boots"]}},
     "hockey-1": {
       "bodies": [
         "Male_Adult_12",

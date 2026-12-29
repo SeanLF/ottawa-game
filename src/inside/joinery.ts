@@ -74,31 +74,10 @@ const gown = ({ kit, spot, t, z: foot, put }: Tools, cloth: Tint, sash: boolean,
     undefined,
     true,
   );
-  const lap = [
-    [0.16, 0.6],
-    [0.36, 0.61],
-    [0.52, 0.57],
-    [0.6, 0.44],
-    [0.6, 0.16],
-  ];
-  kit.paint.sheet(
-    lap.map(([ahead, up]) =>
-      [
-        [-0.33, 0.14],
-        [-0.26, 0],
-        [-0.13, 0],
-        [-0.05, 0.05],
-        [0.05, 0.05],
-        [0.13, 0],
-        [0.26, 0],
-        [0.33, 0.14],
-      ].map(([left, sag]): Spot => {
-        const [x, y] = spot(left, ahead);
-        return [x, y, z + up - (up > 0.2 ? sag : 0)];
-      }),
-    ),
-    cloth,
-  );
+  put("wood", [-0.027, 0.027], [-0.24, 0.24], [1.1, 1.125]);
+  put("paint", [-0.011, 0.011], [-0.009, 0.009], [1.12, 1.23], DARK);
+  put("paint", [-0.011, 0.011], [-0.009, 0.052], [1.221, 1.239], DARK);
+  put("paint", [-0.011, 0.011], [0.034, 0.052], [1.197, 1.23], DARK);
   const band = (from: [number, number], to: [number, number], wide: number, tint: Tint): void => {
     kit.paint.sheet(
       Array.from({ length: 9 }, (_, k) => {
