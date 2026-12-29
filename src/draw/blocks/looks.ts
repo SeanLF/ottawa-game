@@ -6,7 +6,7 @@ const part = z.number().nonnegative(),
 export const look = z.strictObject({
   block: z.enum(["billboard", "patch", "beam"]),
   mask: z.enum(["soft", "cloud", "dot", "ring", "flame", "pool"]),
-  blend: z.enum(["over", "add"]),
+  blend: z.enum(["over", "add", "multiply"]),
   day: colour,
   night: colour,
   opacity: z.number().min(0).max(1),

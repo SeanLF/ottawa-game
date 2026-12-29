@@ -1,4 +1,5 @@
 import { roadWidth, trafficModels } from "./fine-rules.ts";
+import { contacts } from "./contact.ts";
 import { fineCars } from "./fine.ts";
 import { mood, nearDanger } from "../street/mood-live.ts";
 import { flashOf } from "../contracts/vehicles.ts";
@@ -512,6 +513,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const street = await garage(scene, loader, list, MOST, false),
     fine = fineCars(scene, street),
+    contact = contacts(scene, MOST * 2 + rules.ploughs.gangs * 6 + rules.carts.most + 4 + 2 * HELD),
     warns = signals(scene),
     noise = horns(),
     flashes = beacons(scene),
@@ -1986,6 +1988,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         litter.splice(k, 1);
       }
     }
+    contact.begin();
     flashes.begin();
     glows.begin();
     throws.begin();
@@ -2336,6 +2339,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (up.y < 0) up.negate();
       left.crossVectors(up, ahead);
       place.makeBasis(left, up, ahead).setPosition(r.x, r.z + 0.02, -r.y);
+      if (!r.sunk && r.yard.cars.visible) contact.put(place, make);
       if (bike && nerve?.does === "starts")
         place.multiply(
           ray.makeRotationZ(Math.sin((now - nerve.since) * 21) * 0.13 * Math.max(0, 1 - (now - nerve.since) * 1.8)),
@@ -2434,6 +2438,17 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         beams += 1;
       }
     }
+    for (const { yard, kind, draw, joint, x, y, z, face } of parked) {
+      if (!yard.cars.visible || !yard.cars.getVisibleAt(draw)) continue;
+      contact.put(yard.cars.getMatrixAt(draw, place), yard.list[kind]);
+      if (joint !== undefined) {
+        const tail = rearOf({ x, y, face }, joint),
+          on = standsOn(world.height, { ...tail, z }, tail);
+        place.makeBasis(stood.set(...on.left), upright.set(...on.up), axis.set(...on.ahead));
+        contact.put(place.setPosition(tail.x, on.z + 0.02, -tail.y), tail);
+      }
+    }
+    contact.end();
     fine.place();
     flashes.end();
     warns.end();

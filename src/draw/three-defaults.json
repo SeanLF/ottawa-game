@@ -1,4 +1,12 @@
 {
+  "blend": {
+    "Road contact patches multiply the destination colour while preserving destination alpha.": {
+      "src/draw/blocks/paint.ts": [
+        "const blends = { over: THREE.NormalBlending, add: THREE.AdditiveBlending, multiply: THREE.MultiplyBlending };",
+        "if (row.blend === \"multiply\") m.premultipliedAlpha = true;"
+      ]
+    }
+  },
   "culling": {
     "The shader positions instances from attributes or uniforms beyond the template geometry.": {
       "src/air/smoke.ts": [

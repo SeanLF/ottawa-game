@@ -7,16 +7,24 @@ import { now } from "./now.ts";
 
 export interface Ink {
   tint?: Node<"vec3">;
+  mask?: Node<"float">;
   shows?: Node<"float">;
 }
-export const paint = (m: THREE.NodeMaterial, row: Look, { tint = vec3(1), shows = float(1) }: Ink): void => {
+const blends = { over: THREE.NormalBlending, add: THREE.AdditiveBlending, multiply: THREE.MultiplyBlending };
+
+export const paint = (
+  m: THREE.NodeMaterial,
+  row: Look,
+  { tint = vec3(1), shows = float(1), mask = masks[row.mask]() }: Ink,
+): void => {
   m.colorNode = mix(vec3(...row.day), vec3(...row.night), now.night).mul(varying(tint));
-  m.opacityNode = masks[row.mask]().mul(varying(shows)).mul(row.opacity);
+  m.opacityNode = mask.mul(varying(shows)).mul(row.opacity);
+  if (row.blend === "multiply") m.premultipliedAlpha = true;
   Object.assign(m, {
     transparent: true,
     depthWrite: false,
     fog: false,
     alphaTest: row.blend === "add" ? 0 : 1 / 255,
-    blending: row.blend === "add" ? THREE.AdditiveBlending : THREE.NormalBlending,
+    blending: blends[row.blend],
   });
 };
