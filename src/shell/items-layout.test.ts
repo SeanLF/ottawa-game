@@ -7,7 +7,6 @@ const GROUP: Record<string, string> = {
   art: "Museum and memorial",
   planter: "Plants and pots",
   bench: "Seating",
-  "future-kind": "Seating",
 };
 const item = (kind: string, radius: number, source: Exhibit["source"] = "furniture", id = kind): Exhibit => ({
   id,
@@ -33,7 +32,7 @@ test("each catalog entry gets one place, including duplicate kind names and new 
     places = rows.flatMap((row) => row.places);
   assert.deepEqual(
     rows.map((row) => row.name),
-    ["Seating", "Plants and pots", "Museum and memorial"],
+    ["Seating", "Museum and memorial", "Plants and pots", "Unsorted"],
   );
   assert.deepEqual(places.map(({ id }) => id).sort(), items.map(({ id }) => id).sort());
   assert.deepEqual(layout(items, origin), rows);

@@ -119,7 +119,7 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
         { model, cut } = olden(id, row, 0);
       out.push({
         id: `person:1893-${id}`,
-        name: `${id.startsWith("Female") ? "Woman" : "Man"} of 1893, ${Number(id.slice(-2))}`,
+        name: `${(id.includes("Child") ? ["Girl", "Boy"] : ["Woman", "Man"])[id.startsWith("Female") ? 0 : 1]} of 1893, ${Number(id.slice(-2))}`,
         body: id,
         suit: model,
         coat: { cut, wear: received(id, oldWear(id, row, 0, 7)) },

@@ -5,7 +5,6 @@ import * as THREE from "three";
 import type { Terrain } from "../city/terrain";
 import { me, uni } from "../core/core";
 import { world } from "../core/world";
-import { oneDrawing } from "../draw/onecopy";
 import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
@@ -20,7 +19,10 @@ import { FRONT_EAST, gather } from "./items-source";
 import { sources } from "./items-sources";
 import { usedIn } from "./items-used";
 import { ItemsPanel } from "./items-panel";
-import { field, label, sign, spacing } from "./items.json";
+import tags from "../contracts/tags.json";
+import { tagged } from "../contracts/tags.ts";
+import { labels } from "./items-labels.ts";
+import { field, label, spacing } from "./items.json";
 
 type Furniture = Awaited<ReturnType<typeof furniture>>;
 type Walk = Pick<ReturnType<typeof player>, "put" | "turn">;
@@ -37,7 +39,7 @@ const wordRows = (stock: Furniture) => {
 const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] => {
   return catalog(stock.list.kinds, words)
     .filter(({ kind }) => !looseGas(kind))
-    .map(({ index, kind, title, group }): Exhibit => {
+    .map(({ index, kind, title }): Exhibit => {
       const scale = Math.max(...(kind.size ?? [1])),
         parts = kind.looks.flatMap((look) => look.parts);
       let radius = label.width / 2,
@@ -54,7 +56,6 @@ const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] 
       return {
         id: String(index),
         name: title,
-        group,
         kind: kind.name,
         source: "furniture",
         radius,
@@ -91,52 +92,6 @@ const ground = (scene: THREE.Scene, land: Terrain) => {
       floor.scale.setScalar((half * 2) / field.side);
     },
   };
-};
-
-const drawingOf = (
-  text: string,
-  skin: typeof label,
-  shape: THREE.PlaneGeometry,
-  [x, , z]: [number, number, number],
-) => {
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = skin.pixels;
-  const ink = canvas.getContext("2d")!;
-  ink.fillStyle = skin.paper;
-  ink.fillRect(0, 0, canvas.width, canvas.height);
-  ink.fillStyle = skin.ink;
-  ink.font = skin.font;
-  ink.textAlign = "center";
-  ink.textBaseline = "middle";
-  ink.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - skin.padding);
-  const map = oneDrawing(new THREE.CanvasTexture(canvas));
-  map.colorSpace = THREE.SRGBColorSpace;
-  const plaque = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ map }));
-  plaque.name = text;
-  plaque.rotation.x = -skin.lean;
-  plaque.position.set(x, field.height + (skin.height * Math.cos(skin.lean)) / 2, z);
-  plaque.visible = false;
-  return plaque;
-};
-
-const markers = (scene: THREE.Scene, rows: readonly ItemRow[]) => {
-  const group = new THREE.Group(),
-    shape = new THREE.PlaneGeometry(label.width, label.height),
-    big = new THREE.PlaneGeometry(sign.width, sign.height),
-    plaques = new Map<string, THREE.Mesh>();
-  group.name = "Item gallery labels";
-  for (const row of rows) {
-    const signMesh = drawingOf(row.name, sign, big, [row.sign.x, 0, -row.sign.y]);
-    group.add(signMesh);
-    plaques.set(`sign:${row.name}`, signMesh);
-    for (const place of row.places) {
-      const plaque = drawingOf(place.name, label, shape, [place.x, 0, -place.labelY]);
-      group.add(plaque);
-      plaques.set(place.id, plaque);
-    }
-  }
-  scene.add(group);
-  return plaques;
 };
 
 const panel = (
@@ -190,14 +145,14 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           },
           all = [furnitureSource, ...sources],
           gathered = await gather(all),
-          exhibits = gathered.exhibits.map((exhibit) => ({ ...exhibit, name: forPeople(exhibit.name) })),
+          exhibits = gathered.exhibits.map((exhibit) => ({ ...tagged(exhibit, tags), name: forPeople(exhibit.name) })),
           rows = layout(exhibits, field),
           places = rows.flatMap((row) => row.places),
           notes = gathered.failed.map((name) => `${name} could not be shown`),
           byName = new Map(all.map((source) => [source.name, source])),
           used = usedIn(stock.list.kinds, stock.list.rows);
         plot.extend(places);
-        const plaques = markers(scene, rows);
+        const plaques = labels(scene, rows);
         let draw = (_selected?: Place) => {},
           scan = () => {},
           picked = "";
@@ -216,6 +171,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         if (places[0]) visit(places[0]);
         setInterval(() => {
           show.eye(me.x, me.y);
+          plaques.look(me.x, me.y);
           scan();
           glowLights();
           const near = nearestView(places, me.x, me.y);

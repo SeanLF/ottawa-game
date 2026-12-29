@@ -30,9 +30,6 @@ test("words on a plaque are no items, the board under them is", () => {
   assert.ok(titles.includes("credit_board"));
   assert.ok(!titles.some((title) => /credit_line|hut_name|Bronze|BeaverTails/.test(title)));
 });
-test("food huts stand with the stalls, not with the art", () => {
-  for (const { title, group } of shown) if (title.startsWith("hut_")) assert.equal(group, "Shop stalls");
-});
 test("variants of one family stand next to each other and carry the family name", () => {
   const huts = shown.filter(({ family }) => family === "hut");
   assert.equal(huts.length, 2);

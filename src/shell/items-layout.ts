@@ -3,7 +3,7 @@ import type { Light } from "../design/item-kind.ts";
 import data from "./items.json" with { type: "json" };
 
 const { groups, spacing } = data as unknown as {
-  groups: { name: string; kinds: string[]; shrubs?: boolean }[];
+  groups: string[];
   spacing: typeof data.spacing;
 };
 
@@ -120,28 +120,18 @@ const around = (blocks: readonly Block[], origin: { x: number; y: number }): Blo
     };
   });
 };
+export const UNSORTED = "Unsorted";
 const alone = (item: Exhibit): boolean => Math.max(wideOf(item), deepOf(item)) > spacing.alone,
   signed = (name: string, blocks: readonly Block[]): ItemRow => {
     const [{ x, y, w }] = blocks;
     return { name, sign: { name, x: x + w / 2, y: y - spacing.signGap }, places: blocks.flatMap((b) => b.places) };
   };
 export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: number }): ItemRow[] => {
-  const fallback = Math.max(
-      0,
-      groups.findIndex((group) => group.name === "Sites and other furniture"),
-    ),
-    assigned = Map.groupBy(catalog, (item) => {
-      const row = groups.findIndex((group) =>
-        item.group
-          ? group.name === item.group
-          : item.source === "shrub"
-            ? group.shrubs
-            : group.kinds.includes(item.kind),
-      );
-      return row < 0 ? fallback : row;
+  const assigned = Map.groupBy(catalog, ({ group }) => {
+      return group && groups.includes(group) ? group : UNSORTED;
     }),
-    blocks = groups.flatMap(({ name }, k) => {
-      const items = assigned.get(k) ?? [],
+    blocks = groups.flatMap((name) => {
+      const items = assigned.get(name) ?? [],
         small = items.filter((item) => !alone(item));
       return [
         ...(small.length ? [blockOf(name, small)] : []),
@@ -155,7 +145,7 @@ export const layout = (catalog: readonly Exhibit[], origin: { x: number; y: numb
       ),
       ({ name }) => name,
     );
-  return groups.flatMap(({ name }) => {
+  return groups.flatMap((name) => {
     const own = stood.get(name);
     return own ? [signed(name, own)] : [];
   });

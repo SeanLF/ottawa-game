@@ -19,7 +19,7 @@ interface Setup {
   rows: ItemRow[];
   byName: ReadonlyMap<string, Source>;
   notes: string[];
-  plaques: ReadonlyMap<string, THREE.Object3D>;
+  plaques: { show: (id: string) => unknown; drop: (id: string) => void };
   update: () => void;
 }
 
@@ -44,12 +44,15 @@ export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: numb
   return object;
 };
 
-export const still = (object: THREE.Object3D): THREE.LOD => {
+export const still = (
+  object: THREE.Object3D,
+  { height, radius: wide }: Pick<Place, "height" | "radius">,
+): THREE.LOD => {
   const lod = new THREE.LOD(),
     { radius } = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
   lod.position.copy(object.position);
   object.position.set(0, 0, 0);
-  lod.addLevel(object).addLevel(new THREE.Object3D(), Math.max(1, radius / SMALLEST));
+  lod.addLevel(object).addLevel(new THREE.Object3D(), Math.max(radius, wide, height / 2) / SMALLEST);
   lod.updateMatrixWorld(true);
   lod.traverse((one) => {
     one.matrixAutoUpdate = false;
@@ -77,7 +80,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
     broken.add(place.id);
     const at = row.places.indexOf(place);
     if (at >= 0) row.places.splice(at, 1);
-    plaques.get(place.id)?.removeFromParent();
+    plaques.drop(place.id);
     note(place, why);
   };
   const placeOf = (row: ItemRow, place: Place, source: Source) => {
@@ -91,11 +94,9 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           if (object.userData.stand) {
             object.userData.stand(place.x, place.y, field.height);
             scene.add(object);
-          } else scene.add(still(grounded(object, place.x, -place.y)));
-          const plaque = plaques.get(place.id);
-          if (plaque) plaque.visible = true;
-          const sign = plaques.get(`sign:${row.name}`);
-          if (sign) sign.visible = true;
+          } else scene.add(still(grounded(object, place.x, -place.y), place));
+          plaques.show(place.id);
+          plaques.show(`sign:${row.name}`);
           const lights = place.light
             ? [place.light]
             : glowsOf(object, new THREE.Vector3(place.x, field.height, -place.y));
