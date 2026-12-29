@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import rows from "./here.json" with { type: "json" };
 import { test } from "node:test";
 import levels from "../detail/levels.json" with { type: "json" };
 import { about, move } from "./date.ts";
@@ -35,4 +36,8 @@ test("the detail levels keep their order for people and traffic", () => {
       howManyHereNow("office", wednesday, 12.5, order[k]) > howManyHereNow("office", wednesday, 12.5, order[k - 1]),
     );
   }
+});
+test("every place has 24 hours of each kind of day, between empty and full", () => {
+  const all = [...Object.values(rows.places).flatMap((place) => Object.values(place)), ...Object.values(rows.friday)];
+  for (const row of all) assert.ok(row.length === 24 && row.every((share) => share >= 0 && share <= 100), String(row));
 });

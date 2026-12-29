@@ -1,4 +1,4 @@
-import flows from "../traffic/flow.json" with { type: "json" };
+import rows from "./here.json" with { type: "json" };
 import levels from "../detail/levels.json" with { type: "json" };
 import { type Mix, curve } from "./busy.ts";
 import type { Day } from "./date.ts";
@@ -22,8 +22,8 @@ const placeOf: Record<Use, Place> = {
     day.kind === "feast" ? "sunday" : day.kind === "work" && day.weekday === 5 ? "friday" : day.kind,
   rowOf = (place: Place, day: Day): readonly number[] => {
     const when = kindOf(day),
-      friday = when === "friday" ? (flows.friday as Record<string, readonly number[] | undefined>)[place] : undefined;
-    return friday ?? flows.places[place][when === "friday" ? "work" : when];
+      friday = when === "friday" ? (rows.friday as Record<string, readonly number[] | undefined>)[place] : undefined;
+    return friday ?? rows.places[place][when === "friday" ? "work" : when];
   },
   rate = (place: Place, day: Day, hour: number): number => Math.min(1, curve(rowOf(place, day), hour));
 export const howManyHereNow = (place: Place, day: Day, hour: number, level: Level = "high"): number =>
