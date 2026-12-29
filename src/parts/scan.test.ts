@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { levelled } from "./scan.ts";
+import { backOfSlope, levelled } from "./scan.ts";
 
 test("parts tagged too high become the highest scan above the ground plus one, and their eaves stay", () => {
   const parts = [
@@ -51,4 +51,16 @@ test("different tagged heights are levelled as separate groups", () => {
       [44, 12],
     ],
   );
+});
+
+test("the back of a slope is above its eaves or above the flat roof next to it", () => {
+  const skillion = { shape: "skillion", height: 50, rise: 18 },
+    gabled = { shape: "gabled", height: 20, rise: 7 };
+  assert.equal(backOfSlope(skillion, 50), true);
+  assert.equal(backOfSlope(skillion, 32), false);
+  assert.equal(backOfSlope(skillion, 32, 20), true);
+  assert.equal(backOfSlope(skillion, 32, 40), false);
+  assert.equal(backOfSlope(gabled, 20), true);
+  assert.equal(backOfSlope({ shape: "flat", height: 41, rise: 0 }, 41), false);
+  assert.equal(backOfSlope({ shape: "mansard", height: 41, rise: 9 }, 41), false);
 });

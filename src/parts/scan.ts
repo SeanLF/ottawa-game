@@ -28,3 +28,18 @@ export const levelled = <T extends Scanned>(parts: T[]): T[] => {
     };
   });
 };
+
+export interface SlopePart {
+  shape?: string;
+  eaves?: number;
+  high?: number;
+  height?: number;
+  rise?: number;
+}
+
+export const backOfSlope = (part: SlopePart, faceTop: number, flatTop?: number): boolean => {
+  const shape = (part.shape ?? "").toLowerCase();
+  if (!["skillion", "gabled", "gable", "tilt"].includes(shape)) return false;
+  const eaves = part.eaves ?? (part.high ?? part.height ?? 0) - (part.rise ?? 0);
+  return faceTop > eaves + 0.05 || (flatTop !== undefined && faceTop > flatTop + 0.05);
+};

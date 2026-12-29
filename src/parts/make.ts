@@ -76,7 +76,7 @@ import { maman } from "./maman.ts";
 import { FOOT, FRAME, registry, RING as OFFICE } from "./registry.ts";
 import { rideau, RINGS as WINGS } from "./rideau.ts";
 import { roofsOf } from "./roofs.ts";
-import { levelled } from "./scan.ts";
+import { backOfSlope, levelled } from "./scan.ts";
 import { stewart } from "./stewart.ts";
 import { tabaret } from "./tabaret.ts";
 import { thunderhead } from "./thunderhead.ts";
@@ -345,8 +345,15 @@ const build = async (row, detail) => {
         continue;
       }
       if (!p.glass) {
-        const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3));
-        s.wall("solid", w, wing ? "windowed" : stone, p.tone ?? tone(wing ? "windowed" : stone));
+        const wing = (row.windows ?? []).some((q) => near(p, q) && (!q.north || w.n[1] > 0.3)),
+          mx = (w.a[0] + w.b[0]) / 2 + w.n[0] * 0.5,
+          my = (w.a[1] + w.b[1]) / 2 + w.n[1] * 0.5,
+          next = bodies.find((o) => o !== p && !o.glass && (!o.shape || o.shape === "flat") && covers(o, mx, my)),
+          roofLook = table.roofs[p.roof3] ?? row.cover ?? "flat",
+          back = backOfSlope(p, Math.max(w.a[2], w.b[2]), next?.high),
+          wallLook = back ? roofLook : wing ? "windowed" : stone,
+          wallTone = back ? tone(roofLook) : (p.tone ?? tone(wallLook));
+        s.wall("solid", w, wallLook, wallTone);
         if (detail && (p.crown ?? row.crown) && flat(p))
           battlements(s, w, { ...CROWN, ...row.crown }, row.trim ?? stone, tone(row.trim ?? stone));
         continue;
@@ -545,7 +552,13 @@ const older = (s, w, p, row, detail) => {
   const long = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]),
     gable = Math.abs(w.a[2] - w.b[2]) > 0.05,
     top = p.eaves,
-    look = gable && row.kit.church ? row.kit.plain : p.look;
+    church = gable && row.kit.church,
+    sloped = backOfSlope(
+      { shape: p.kind, eaves: p.eaves, high: p.peak, rise: p.peak - p.eaves },
+      Math.max(w.a[2], w.b[2]),
+    ),
+    look = church ? row.kit.plain : sloped ? row.kit.roof[0] : p.look,
+    tone = church || !sloped ? p.tone : row.kit.roof[1];
   const known = top + 1000 * storeys(row.old, p);
   s.put(
     "solid",
@@ -558,7 +571,7 @@ const older = (s, w, p, row, detail) => {
       [0, w.a[2], long, known],
     ],
     look,
-    p.tone,
+    tone,
   );
   if (gable && row.kit.church && p.body === "nave" && w.b[2] - w.a[2] > 2 && w.b[2] > p.peak - 0.5) {
     const at = w.b.slice(0, 2),
