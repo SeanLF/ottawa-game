@@ -3,6 +3,7 @@ import type { Emitter } from "../furniture/glows.ts";
 import { pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
 import { Shell, type Spot, type Tint } from "./shell.ts";
+import type { Setting } from "./seats.ts";
 
 export type Side = readonly [out: number, up: number];
 export interface Hole {
@@ -32,6 +33,7 @@ const cross = (a: Point, b: Point): Point => {
 
 export class Mason extends Shell {
   readonly emitters: Emitter[] = [];
+  seats?: (as: string, setting: Setting, row: { width: number; depth: number; seatHeight: number }) => boolean;
   emit([x, y]: Point, up: number, surface?: Emitter["surface"]): void {
     this.emitters.push({ at: [x, up, -y], surface });
   }

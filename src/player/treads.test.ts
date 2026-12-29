@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
+import { carries, gradual, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
 
 const DT = 1 / 60,
   tan = (deg: number): number => Math.tan((deg * Math.PI) / 180);
@@ -65,4 +65,18 @@ test("who comes down on an edge catches it from a little below, and nobody is li
   assert.equal(carries(8, 7.2, STEP.holds), 0);
   assert.equal(carries(0.8, 0, NEAR), 0);
   assert.equal(carries(0, 5, STEP.up), 0);
+});
+
+test("stairs, a kerb and a ramp can be walked up; a bench, a low wall and a gate cannot", () => {
+  const from = { x: 0, y: 0, lift: 0 },
+    stairs = (rise: number, run: number) => (_: number, y: number) => Math.max(0, Math.ceil((y - 0.1) / run)) * rise,
+    block = (high: number) => (_: number, y: number) => (y > 0.3 ? high : 0);
+  for (const [rise, run] of [
+    [0.15, 0.4],
+    [0.18, 0.28],
+    [0.2, 0.26],
+  ])
+    assert.equal(gradual(stairs(rise, run), from, 0, 0.55), true, `${rise} by ${run}`);
+  assert.equal(gradual(block(0.15), from, 0, 0.55), true);
+  for (const high of [0.45, 0.9, 2]) assert.equal(gradual(block(high), from, 0, 0.55), false, `${high}`);
 });

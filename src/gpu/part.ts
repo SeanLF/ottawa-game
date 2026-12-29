@@ -20,7 +20,7 @@ export interface Opening {
   band?: number;
 }
 
-export const FINISHES = ["paint", "metal", "boards", "ashlar", "brick"] as const;
+export const FINISHES = ["paint", "metal", "boards", "ashlar", "brick", "copper"] as const;
 export type Finish = (typeof FINISHES)[number];
 const RULES: Readonly<Record<string, Finish>> = {
   brick: "brick",
@@ -35,7 +35,7 @@ const RULES: Readonly<Record<string, Finish>> = {
   steel: "metal",
   silver: "metal",
   bronze: "metal",
-  copper: "paint",
+  copper: "copper",
   slate: "paint",
 };
 export const STEPS = (looks as { steps: number }).steps;

@@ -82,7 +82,7 @@ import { endsOf, railsOf } from "./rails.ts";
 import { over } from "./storey.ts";
 import { nearbyScene } from "./nearby.ts";
 import nearbyRows from "./nearby.json" with { type: "json" };
-import { carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
+import { gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
 import { dash, type Rush, wake } from "./dash";
 import { type Drop, dropped, jumps, next as fallen, opened, opens, packed, softly, spot, warns } from "../fly/chute.ts";
 import { type Buoy, warmed, windAt } from "../fly/buoy.ts";
@@ -996,7 +996,10 @@ export const player = ({
       top = (eye ?? 0) + lift;
     return passes(
       (x, y) =>
-        roof(x, y) > over(height(x, y), deckAt(x, y), top, lift) + climb && !down(x, y, top) && !mall()?.mouth(x, y),
+        roof(x, y) > over(height(x, y), deckAt(x, y), top, lift) + climb &&
+        !(onFoot && gradual(roof, me, x, y)) &&
+        !down(x, y, top) &&
+        !mall()?.mouth(x, y),
       me.x,
       me.y,
       a,
