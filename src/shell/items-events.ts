@@ -21,6 +21,48 @@ const sizeOf = (name: string): { radius: number; height: number } => {
   if (name.startsWith("tulips_")) return { radius: 3, height: 1 };
   return { radius: 2.4, height: 3 };
 };
+interface Extra {
+  name: string;
+  label: string;
+  radius: number;
+  height: number;
+}
+const EXTRAS: Extra[] = [
+  { name: "hut", label: "warm hut", radius: 2.6, height: 3.6 },
+  { name: "bench", label: "canal bench", radius: 1.4, height: 1 },
+  { name: "fire", label: "canal fire", radius: 2.4, height: 1 },
+  { name: "boards", label: "rink boards", radius: 14, height: 1.4 },
+];
+const stop = (k: number) => ({ line: 0, k, x: 0, y: 0, ux: 1, uy: 0, left: 12, right: 12, level: 0 });
+const extraOf = async (name: string): Promise<THREE.Object3D> => {
+  if (name === "boards") {
+    const [{ build }, { loopOf }] = await Promise.all([import("../rinks/build.ts"), import("../rinks/turn.ts")]),
+      ring: [number, number][] = [
+        [-12, -6],
+        [12, -6],
+        [12, 6],
+        [-12, 6],
+      ],
+      loop = loopOf(ring),
+      made = build(
+        { name: "Rink", kind: "board", change: "none", light: false, world: "both", spread: 1, ring },
+        loop,
+        () => 0,
+      );
+    if (!made) throw new Error("no rink boards");
+    return made.group;
+  }
+  const [{ heap }, { built }, ice] = await Promise.all([
+      import("../water/sweep.ts"),
+      import("../water/stone.ts"),
+      import("../water/ice.ts"),
+    ]),
+    h = heap();
+  if (name === "hut") ice.cabins(h, [stop(9)], false);
+  else if (name === "bench") ice.bench(h, ice.facing(stop(0), 1, 6.4).put);
+  else ice.onIce(h, [stop(10)]);
+  return built(h);
+};
 const rope = (): THREE.Object3D => {
   const curve = new THREE.CatmullRomCurve3([
       ...Array.from({ length: 21 }, (_, k) => {
@@ -36,6 +78,8 @@ const rope = (): THREE.Object3D => {
   return mesh;
 };
 const makeOf = async (name: string): Promise<THREE.Object3D> => {
+  const extra = EXTRAS.find((one) => one.name === name);
+  if (extra) return extraOf(name);
   if (name === "tug_rope") return rope();
   if (name === "snow_slides") {
     const mesh = (await load("kit/placed-snow_block-close")).clone(true);
@@ -48,8 +92,8 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
 
 export const eventSource: Source = {
   name: "event",
-  list: async () =>
-    PIECES.map((name): Exhibit => {
+  list: async () => [
+    ...PIECES.map((name): Exhibit => {
       const { radius, height } = sizeOf(name);
       return {
         id: `event:${name}`,
@@ -61,9 +105,21 @@ export const eventSource: Source = {
         height,
       };
     }),
+    ...EXTRAS.map(
+      ({ name, label, radius, height }): Exhibit => ({
+        id: `event:${name}`,
+        name: label,
+        kind: name,
+        group: "Seasons and events",
+        source: "event",
+        radius,
+        height,
+      }),
+    ),
+  ],
   make: async (id) => {
     const name = id.slice("event:".length);
-    if (!PIECES.includes(name)) throw new Error(`no event piece ${id}`);
+    if (!PIECES.includes(name) && !EXTRAS.some((one) => one.name === name)) throw new Error(`no event piece ${id}`);
     return makeOf(name);
   },
 };
