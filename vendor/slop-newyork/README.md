@@ -1,0 +1,8 @@
+# slop-newyork cars
+
+Source: [mrdoob/slop-newyork](https://github.com/mrdoob/slop-newyork/tree/60b1e564c4a1aafe6433192e68e429e183f6cf9b), commit `60b1e564c4a1aafe6433192e68e429e183f6cf9b`. See [LICENSE](LICENSE).
+
+- `cars.js`: white Ontario plates with blue lettering, a generic taxi plate footer, and taxi rooftop ads without New York references. Ottawa uses the civilian style, without NYPD, TLC or borough markings.
+- `tsl-materials.js`: keeps only the three uniforms read by `cars.js`.
+- `vehicles.js` and `random.js`: copied unchanged.
+- `cars.d.ts`: local types for the exports Ottawa uses.

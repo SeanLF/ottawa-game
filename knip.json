@@ -109,7 +109,7 @@
     "src/you/hails.ts",
     "src/green/shop/{court,garden,kit,pieces}.ts"
   ],
-  "project": ["{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx}", "src/**/*.css"],
+  "project": ["{src,open,functions,live,checks,mirror,tools}/**/*.{ts,tsx}", "src/**/*.css", "!vendor/**"],
   "ignoreBinaries": ["ffmpeg"],
   "ignoreDependencies": ["@swc/core", "@biomejs/biome", "dependency-cruiser"],
   "ignoreUnresolved": ["@/jsx"]

@@ -163,6 +163,7 @@ module.exports = {
   options: {
     parser: "swc",
     tsConfig: { fileName: "tsconfig.json" },
+    exclude: "^vendor/",
     doNotFollow: { path: ["node_modules"] },
     enhancedResolveOptions: { exportsFields: ["exports"], conditionNames: ["import", "require", "node", "default"] },
     baseline: { mode: "shrink-only", staleEntriesSeverity: "error" },

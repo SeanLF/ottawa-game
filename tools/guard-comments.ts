@@ -37,7 +37,7 @@ type Found = { path: string; line: number; text: string };
 function scan(): Found[] {
   const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" })
     .split("\n")
-    .filter((f) => /\.(cjs|mjs|js|tsx?|py|css)$/.test(f) && existsSync(f));
+    .filter((f) => /\.(cjs|mjs|js|tsx?|py|css)$/.test(f) && !f.startsWith("vendor/") && existsSync(f));
   const python = files.filter((f) => f.endsWith(".py"));
   const fromPython: [string, number, string][] = python.length
     ? JSON.parse(execFileSync("python3", ["-I", "-c", tokenize, ...python], { encoding: "utf8" }))
