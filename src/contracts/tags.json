@@ -5977,14 +5977,6 @@
     "by": "hand",
     "sure": 1
   },
-  "sport:court-fenced-tennis": {
-    "is": "pitch",
-    "place": "park",
-    "made": "stone",
-    "does": [],
-    "by": "hand",
-    "sure": 1
-  },
   "sport:net-tennis": {
     "is": "pitch",
     "place": "park",
@@ -5994,14 +5986,6 @@
     "sure": 1
   },
   "sport:court-pickleball": {
-    "is": "pitch",
-    "place": "park",
-    "made": "stone",
-    "does": [],
-    "by": "hand",
-    "sure": 1
-  },
-  "sport:court-fenced-pickleball": {
     "is": "pitch",
     "place": "park",
     "made": "stone",
@@ -6197,6 +6181,134 @@
     "is": "pitch",
     "place": "park",
     "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:barrier": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:barrier_line": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:flag": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:red_cap": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:white_cap": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:foam_hat": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:cape": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_1": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_2": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_3": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_4": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_5": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_6": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:carving_tools": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:sledge": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:tug_lines": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
     "does": [],
     "by": "hand",
     "sure": 1

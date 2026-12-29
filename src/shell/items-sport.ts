@@ -35,7 +35,7 @@ const rectangle = (long: number, wide: number): [number, number][] => [
   [long / 2, wide / 2],
   [-long / 2, wide / 2],
 ];
-const yardOf = (sport: CourtSport, fenced: boolean) => {
+const yardOf = (sport: CourtSport) => {
   const [l, w] = courts.sports[sport].size,
     long = l + 7,
     wide = w + 4;
@@ -46,23 +46,18 @@ const yardOf = (sport: CourtSport, fenced: boolean) => {
     apron: [96, 122, 98],
     tone: [72, 108, 140],
     light: true,
-    fenced,
+    fenced: false,
     private: false,
     gates: [[0, -wide / 2, 0] as [number, number, number]],
     courts: [{ sport, at: [0, 0] as [number, number], turn: 0 }],
   };
 };
-const court = async (sport: CourtSport, fenced: boolean): Promise<THREE.Object3D> => {
-  const [{ build }, { leaf, look }] = await Promise.all([import("../courts/build.ts"), import("../courts/gate.ts")]),
-    yard = yardOf(sport, fenced),
+const court = async (sport: CourtSport): Promise<THREE.Object3D> => {
+  const [{ build }] = await Promise.all([import("../courts/build.ts")]),
+    yard = yardOf(sport),
     made = build(yard, flat);
   if (!made) throw new Error(`no ${sport} court`);
   made.group.dispatchEvent({ type: "removed" } as never);
-  if (fenced) {
-    const gate = new THREE.Mesh(leaf(false), look);
-    gate.position.set(-0.6, 0, -yard.gates[0][1]);
-    made.group.add(gate);
-  }
   return centred(made.group, true);
 };
 const netOf = async (sport: CourtSport): Promise<THREE.Object3D> => {
@@ -74,7 +69,7 @@ const netOf = async (sport: CourtSport): Promise<THREE.Object3D> => {
     ]),
     h = heap(),
     n = netting.netting();
-  net(h, n, { sport, at: [0, 0], turn: 0 }, flat);
+  net(h, n, { sport, at: [0, 0], turn: Math.PI / 2 }, flat);
   const group = new THREE.Group(),
     cloth = netting.hung(n);
   group.add(built(h));
@@ -175,8 +170,7 @@ const ENTRIES: Entry[] = [
   ...(Object.keys(courts.sports) as CourtSport[]).flatMap((sport) => {
     const far = courts.sports[sport].size[0] / 2 + 4;
     return [
-      entry(`court-${sport}`, `${sport} court`, far, 8, () => court(sport, false)),
-      entry(`court-fenced-${sport}`, `fenced ${sport} court`, far, 8, () => court(sport, true)),
+      entry(`court-${sport}`, `${sport} court`, far, 8, () => court(sport)),
       entry(`net-${sport}`, `${sport} net`, courts.sports[sport].size[1] / 2 + 1, 1.2, () => netOf(sport)),
     ];
   }),
