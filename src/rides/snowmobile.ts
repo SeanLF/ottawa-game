@@ -180,7 +180,7 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     for (const m of [lit, cast]) {
       const mesh = new THREE.Mesh(g, m);
       mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
+      if (m === cast) mesh.frustumCulled = false;
       both.add(mesh);
     }
     return both;
@@ -217,7 +217,7 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
         side: THREE.DoubleSide,
       }),
     );
-  Object.assign(lugs, { frustumCulled: false, receiveShadow: true });
+  lugs.receiveShadow = true;
   glass.rotation.z = 0.42;
   glass.position.set(0.5, 1.0, 0);
   steer.position.set(0.5, 1.0, 0);
@@ -306,6 +306,7 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
       );
     }
     lugs.instanceMatrix.needsUpdate = true;
+    lugs.boundingSphere = null;
     const next: Act =
       speed > 3 && (Math.abs(slope) > 0.13 || p.z - p.under(p.x, p.y) > 0.12) ? "up" : speed > 0.6 ? "curve" : "stand";
     if (next !== now) {

@@ -42,7 +42,6 @@ export const beaches = async (
   veil.name = "beach nets";
   bed.castShadow = bed.receiveShadow = true;
   bed.sortObjects = false;
-  veil.frustumCulled = false;
   veil.count = 0;
   veil.visible = bed.visible = false;
   for (let k = 0; k < MOST; k += 1) bed.setVisibleAt(bed.addInstance(ids.ball[0]), false);
@@ -124,6 +123,7 @@ export const beaches = async (
     for (let k = used; k < was; k += 1) bed.setVisibleAt(k, false);
     veil.instanceMatrix.needsUpdate = true;
     veil.visible = veil.count > 0;
+    if (veil.visible) veil.computeBoundingSphere();
     bed.visible = used > 0;
     bed.computeBoundingSphere();
   };

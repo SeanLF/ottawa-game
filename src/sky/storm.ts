@@ -24,7 +24,7 @@ export const storm = (scene: THREE.Scene, ground: (x: number, y: number) => numb
         }),
         mesh = new LineSegments2(new LineSegmentsGeometry(), look);
       look.color.setRGB(0.72 * BRIGHT, 0.8 * BRIGHT, BRIGHT);
-      mesh.visible = mesh.frustumCulled = false;
+      mesh.visible = false;
       mesh.name = "bolt";
       scene.add(mesh);
       return { look, mesh };

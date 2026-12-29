@@ -200,7 +200,7 @@ const made = async (scene: THREE.Scene) => {
       new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(THREE.DynamicDrawUsage),
     );
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    Object.assign(mesh, { frustumCulled: false, receiveShadow: true, visible: false, count: 0 });
+    Object.assign(mesh, { receiveShadow: true, visible: false, count: 0 });
     scene.add(mesh);
     return mesh;
   };
@@ -236,6 +236,7 @@ const made = async (scene: THREE.Scene) => {
       own.setXYZW(mesh.count, a, b, c, d);
       mesh.count += 1;
       mesh.visible = true;
+      mesh.boundingSphere = null;
       sendRows(own as THREE.BufferAttribute, mesh.count);
       sendRows(mesh.instanceMatrix, mesh.count);
     };

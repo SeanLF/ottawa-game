@@ -70,7 +70,7 @@ export const tins = (scene: THREE.Scene, stays: number) => {
   const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
     const mesh = new THREE.InstancedMesh(g, m, MOST);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    Object.assign(mesh, { name, frustumCulled: false, count: 0, visible: false });
+    Object.assign(mesh, { name, count: 0, visible: false });
     scene.add(mesh);
     return mesh;
   };
@@ -101,6 +101,7 @@ export const tins = (scene: THREE.Scene, stays: number) => {
       for (const mesh of all) {
         mesh.visible = mesh.count > 0;
         mesh.instanceMatrix.needsUpdate = true;
+        mesh.boundingSphere = null;
       }
     },
     stow: (): void => {

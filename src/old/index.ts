@@ -138,7 +138,7 @@ export const old = (
     );
   const many = (g: THREE.BufferGeometry, most: number, name: string) => {
     const m = new THREE.InstancedMesh(g, iron, most);
-    Object.assign(m, { name, count: 0, frustumCulled: false, castShadow: true, receiveShadow: true });
+    Object.assign(m, { name, count: 0, visible: false, castShadow: true, receiveShadow: true });
     group.add(m);
     return m;
   };
@@ -323,7 +323,10 @@ export const old = (
       mesh.count = n;
       mesh.visible = n > 0;
     }
-    for (const mesh of [lamps, glow, tall, short]) mesh.instanceMatrix.needsUpdate = true;
+    for (const mesh of [lamps, glow, tall, short]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.frustumCulled && mesh.count) mesh.computeBoundingSphere();
+    }
     moved();
   };
   const waits = new Map<string, number>(),

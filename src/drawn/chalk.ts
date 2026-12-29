@@ -241,7 +241,6 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     up = new THREE.Vector3(0, 1, 0);
   Object.assign(all, {
     name: "chalk",
-    frustumCulled: false,
     receiveShadow: true,
     renderOrder: 2.5,
     count: 0,
@@ -409,6 +408,7 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     });
     all.count = shown.length;
     all.instanceMatrix.needsUpdate = cells.needsUpdate = lifts.needsUpdate = fresh.needsUpdate = true;
+    all.boundingSphere = null;
   };
   const out = (): boolean =>
     me.dream > 0 &&

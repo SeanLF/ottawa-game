@@ -29,7 +29,7 @@ export const tracers = (scene: THREE.Scene) => {
     spin = new THREE.Quaternion(),
     one = new THREE.Vector3(1, 1, 1),
     ahead = new THREE.Vector3(1, 0, 0);
-  Object.assign(mesh, { frustumCulled: false, count: 0, name: "tracers", renderOrder: 13 });
+  Object.assign(mesh, { count: 0, visible: false, name: "tracers", renderOrder: 13 });
   scene.add(mesh);
   let shots: Shot[] = [],
     next = 0;
@@ -59,7 +59,9 @@ export const tracers = (scene: THREE.Scene) => {
         );
       });
       mesh.count = shots.length;
+      mesh.visible = mesh.count > 0;
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
     },
   };
 };

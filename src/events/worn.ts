@@ -32,7 +32,7 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
       ),
       mesh = new THREE.InstancedMesh(geometry, paint, MOST);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    return Object.assign(mesh, { count: 0, visible: false, frustumCulled: false, receiveShadow: true, name });
+    return Object.assign(mesh, { count: 0, visible: false, receiveShadow: true, name });
   };
   const capLeaf = (rest: V2): Node<"bool"> =>
       leaf(vec2(rest.x.mul(330), float(11.5).sub(rest.y.sub(0.052).mul(330))) as unknown as V2),
@@ -80,6 +80,7 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
     );
     mesh.count += 1;
     mesh.visible = true;
+    mesh.boundingSphere = null;
     sendRows(mesh.instanceMatrix, mesh.count);
   };
   return {

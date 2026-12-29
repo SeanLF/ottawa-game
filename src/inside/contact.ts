@@ -41,6 +41,7 @@ export const contact = (puts: readonly Put[]) => {
   });
   plane.setAttribute("size", new THREE.InstancedBufferAttribute(size, 2));
   mesh.renderOrder = 1;
-  mesh.frustumCulled = false;
+  mesh.computeBoundingSphere();
+  mesh.visible = puts.length > 0;
   return mesh;
 };

@@ -135,6 +135,7 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
     const mesh = new THREE.Mesh(net, material);
     mesh.name = `wild ${name}`;
     mesh.frustumCulled = false;
+    mesh.visible = false;
     mesh.raycast = () => {};
     mesh.receiveShadow = true;
     scene.add(moves(mesh));

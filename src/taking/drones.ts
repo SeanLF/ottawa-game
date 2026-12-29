@@ -260,7 +260,6 @@ const looks = (scene: THREE.Scene) => {
       return g;
     });
     for (const m of [beam, pool]) {
-      m.frustumCulled = false;
       m.renderOrder = 12;
       m.visible = false;
     }

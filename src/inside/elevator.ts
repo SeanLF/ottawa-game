@@ -50,7 +50,6 @@ export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, st
     );
   Object.assign(paper, { width: SCREEN[0], height: SCREEN[1] });
   map.colorSpace = THREE.SRGBColorSpace;
-  for (const m of [leaves, screens]) m.frustumCulled = false;
   group.add(leaves, screens);
   group.position.set(ox, h.street, -oy);
   group.rotation.y = turn(0);
@@ -71,6 +70,7 @@ export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, st
         ),
     );
   });
+  screens.computeBoundingSphere();
   const gates = stops.map((s, k) => {
     const [ax, ay, bx, by] = gateOf(lift, k as 0 | 1),
       line: Segment = [...page([ax, ay]), ...page([bx, by])];
@@ -102,6 +102,7 @@ export const elevator = (h: Stage, edges: Float32Array, wood: THREE.Material, st
           );
       });
       leaves.instanceMatrix.needsUpdate = true;
+      leaves.computeBoundingSphere();
     }
     const goes = ride.act === "goes" ? (ride.stop > ride.from ? " \u25b2" : " \u25bc") : "",
       text = `${Math.round(height(ride, heights))} m${goes}`;

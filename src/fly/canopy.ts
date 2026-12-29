@@ -104,10 +104,6 @@ export const canopy = (scene: THREE.Scene) => {
       all = new THREE.Group(),
       cloth = solid(cloths, floor, { roughness: 0.82 }),
       lines = new THREE.LineSegments(strings, new THREE.LineBasicMaterial({ color: CORD }));
-    cloth.traverse((o) => {
-      o.frustumCulled = false;
-    });
-    lines.frustumCulled = false;
     all.name = "parachute";
     all.add(cloth, lines);
     scene.add(all);

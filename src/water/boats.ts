@@ -212,7 +212,7 @@ export const solid = (draw: (h: Shape) => void): THREE.BufferGeometry => {
 };
 export const boat = (name: string, room: number): THREE.InstancedMesh => {
   const m = new THREE.InstancedMesh(solid(shapes[name]), coat, room);
-  m.frustumCulled = false;
+  m.visible = false;
   m.castShadow = m.receiveShadow = true;
   m.count = 0;
   return m;

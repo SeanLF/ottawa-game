@@ -3,6 +3,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { flat } from "../traffic/wheels";
 import type { Figure } from "./figure";
+import { Surface } from "../draw/blocks/surface.ts";
 
 type Style = "town" | "bowl" | "vent";
 type Three = [number, number, number];
@@ -50,7 +51,7 @@ export const helmet = async (
     return coats.map((m) => {
       const mesh = new THREE.Mesh(g, m);
       mesh.matrixAutoUpdate = false;
-      mesh.frustumCulled = false;
+      if (m instanceof Surface) mesh.frustumCulled = false;
       mesh.receiveShadow = true;
       me.whole.add(mesh);
       return mesh;

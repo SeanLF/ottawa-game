@@ -24,7 +24,7 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
   const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
   const many = (g: THREE.BufferGeometry, name: string, room: number): THREE.InstancedMesh => {
     const m = new THREE.InstancedMesh(g, look, room);
-    Object.assign(m, { name, frustumCulled: false, count: 0, visible: false, receiveShadow: true });
+    Object.assign(m, { name, count: 0, visible: false, receiveShadow: true });
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(m);
     return m;
@@ -94,6 +94,7 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
       for (const m of all) {
         m.visible = m.count > 0;
         m.instanceMatrix.needsUpdate = m.visible;
+        m.boundingSphere = null;
       }
     },
   };

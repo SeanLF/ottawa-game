@@ -14,7 +14,7 @@ export const bedOf = (scene: THREE.Scene, world: World, material: THREE.Material
   Object.assign(mesh, {
     castShadow: true,
     receiveShadow: true,
-    frustumCulled: false,
+    visible: false,
     perObjectFrustumCulled: false,
     sortObjects: false,
   });
@@ -39,8 +39,11 @@ export const addSlot = (bed: Bed, id: number, matrix: THREE.Matrix4): number => 
   if (bed.mesh.instanceCount >= bed.mesh.maxInstanceCount) bed.mesh.setInstanceCount(bed.mesh.maxInstanceCount * 2);
   const instance = bed.mesh.addInstance(id);
   bed.mesh.setMatrixAt(instance, matrix);
+  bed.mesh.boundingSphere = null;
+  bed.mesh.visible = true;
   return instance;
 };
 export const setSlot = (bed: Bed, instance: number, id: number): void => {
   bed.mesh.setGeometryIdAt(instance, id);
+  bed.mesh.boundingSphere = null;
 };

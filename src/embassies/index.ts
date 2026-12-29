@@ -56,14 +56,12 @@ export const embassies = async (
       count,
     ),
     flags = new THREE.InstancedMesh(cloth, material, count);
-  poles.frustumCulled = flags.frustumCulled = false;
   scene.add(poles, flags);
   const bollards = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.24, 0.28, 1.05, 12).translate(0, 0.525, 0),
     new THREE.MeshStandardMaterial({ color: "#888780", roughness: 0.85 }),
     64,
   );
-  bollards.frustumCulled = false;
   scene.add(bollards);
   const stands = () => modern(world.get().style),
     matrix = new THREE.Matrix4(),
@@ -72,7 +70,8 @@ export const embassies = async (
   let last = -Infinity;
   const step = () => {
     const visible = stands();
-    poles.visible = flags.visible = bollards.visible = visible;
+    poles.visible = flags.visible = visible && poles.count > 0;
+    bollards.visible = visible && bollards.count > 0;
     if (!visible || uni.uT.value - last < 0.5) return;
     last = uni.uT.value;
     let n = 0;
@@ -111,6 +110,11 @@ export const embassies = async (
       }
     }
     poles.count = flags.count = n;
+    poles.visible = flags.visible = n > 0;
+    if (n) {
+      poles.computeBoundingSphere();
+      flags.computeBoundingSphere();
+    }
     poles.instanceMatrix.needsUpdate = flags.instanceMatrix.needsUpdate = true;
     cloth.attributes.flag.needsUpdate = true;
     let b = 0;
@@ -120,8 +124,11 @@ export const embassies = async (
         bollards.setMatrixAt(b++, matrix);
       }
     bollards.count = b;
+    bollards.visible = b > 0;
+    if (b) bollards.computeBoundingSphere();
     bollards.instanceMatrix.needsUpdate = true;
   };
   poles.count = flags.count = bollards.count = 0;
+  poles.visible = flags.visible = bollards.visible = false;
   return { step };
 };

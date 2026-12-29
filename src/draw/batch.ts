@@ -17,7 +17,8 @@ interface Lists {
   _indirectTexture: THREE.DataTexture;
   _visibilityChanged: boolean;
 }
-const shaded = new WeakMap<THREE.BatchedMesh, Set<number>>();
+const shaded = new WeakMap<THREE.BatchedMesh, Set<number>>(),
+  shown = new WeakMap<THREE.BatchedMesh, Set<number>>();
 const splits = (bed: THREE.BatchedMesh): void => {
   const only = new Set<number>(),
     lists = bed as unknown as Lists,
@@ -75,9 +76,10 @@ const make = (scene: THREE.Scene, m: THREE.Mesh) => {
     receiveShadow: m.receiveShadow,
     customDepthMaterial: m.customDepthMaterial,
     renderOrder: m.renderOrder,
-    frustumCulled: false,
+    visible: false,
   });
   splits(bed);
+  shown.set(bed, new Set());
   scene.add(bed);
   beds.set(m.material as THREE.Material, bed);
   return bed;
@@ -102,6 +104,8 @@ export const hold = (scene: THREE.Scene, m: THREE.Mesh): Held => {
   const geometry = bed.addGeometry(g),
     instance = bed.addInstance(geometry);
   bed.setMatrixAt(instance, still);
+  bed.boundingSphere = null;
+  appear({ bed, instance }, true);
   return { bed, geometry, instance, ball: g.boundingSphere ?? new THREE.Sphere() };
 };
 export const rowsOf = ({ bed, geometry }: Held, name: string): THREE.TypedArray => {
@@ -112,12 +116,20 @@ export const rowsOf = ({ bed, geometry }: Held, name: string): THREE.TypedArray 
 const GONE = -1;
 export const release = (h: Held) => {
   if (h.instance === GONE) return;
+  appear(h, false);
   h.bed.deleteGeometry(h.geometry);
+  h.bed.boundingSphere = null;
   shaded.get(h.bed)?.delete(h.instance);
   h.instance = GONE;
 };
 export const appear = ({ bed, instance }: Pick<Held, "bed" | "instance">, on: boolean) => {
-  if (instance !== GONE) bed.setVisibleAt(instance, on);
+  if (instance === GONE) return;
+  bed.setVisibleAt(instance, on);
+  const list = shown.get(bed);
+  if (!list) return;
+  if (on) list.add(instance);
+  else list.delete(instance);
+  bed.visible = list.size > 0;
 };
 export const shades = ({ bed, instance }: Pick<Held, "bed" | "instance">, only: boolean): void => {
   const set = shaded.get(bed);

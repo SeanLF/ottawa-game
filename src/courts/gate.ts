@@ -56,7 +56,6 @@ export const gates = (scene: THREE.Object3D, dreamt: (x: number, y: number) => b
       const m = new THREE.InstancedMesh(leaf(dream), look, ROOM);
       Object.assign(m, {
         name: "court gates",
-        frustumCulled: false,
         count: 0,
         visible: false,
         castShadow: true,
@@ -91,6 +90,7 @@ export const gates = (scene: THREE.Object3D, dreamt: (x: number, y: number) => b
     for (const m of both) {
       m.visible = m.count > 0;
       m.instanceMatrix.needsUpdate = m.visible;
+      m.boundingSphere = null;
     }
   };
   const posts = (x: number, y: number, reach: number): Post[] => {
