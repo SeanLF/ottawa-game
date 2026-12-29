@@ -100,7 +100,7 @@ const Dial = () => {
           role="img"
           aria-label={`Maximum ${limit} km/h`}
           className={cn(
-            "pointer-events-none! absolute top-[28%] right-3.5 grid h-15 w-13 content-center justify-items-center rounded-[0.35rem] border-2 border-[#151515] bg-white text-[#151515] shadow-lift outline-1 outline-white transition-[translate,opacity] duration-300 ease-sheet starting:translate-x-16 starting:opacity-0 motion-reduce:transition-none low:h-12 low:w-10.5 slim:h-12 slim:w-10.5",
+            "pointer-events-none! absolute top-[28%] right-3.5 grid h-15 min-w-13 content-center justify-items-center rounded-[0.35rem] border-2 border-[#151515] bg-white px-1.5 text-[#151515] shadow-lift outline-1 outline-white transition-[translate,opacity] duration-300 ease-sheet starting:translate-x-16 starting:opacity-0 motion-reduce:transition-none low:h-12 low:min-w-10.5 slim:h-12 slim:min-w-10.5",
             over && "border-white bg-[#c8102e] text-white outline-[#c8102e]",
           )}
         >
