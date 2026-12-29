@@ -27,7 +27,8 @@ export interface Exhibit {
     | "sport"
     | "air"
     | "rides"
-    | "station";
+    | "station"
+    | "candidate";
   radius: number;
   height: number;
   wide?: number;
@@ -84,8 +85,10 @@ const wideOf = (item: Exhibit): number => item.wide ?? item.radius * 2,
   sizeOf = (item: Exhibit): number => Math.max(wideOf(item), deepOf(item), item.height),
   frontOf = (item: Exhibit): number =>
     Math.min(spacing.frontMost, Math.max(spacing.viewGap, item.height * spacing.heightDistance)),
-  lengthOf = (item: Exhibit): number => wideOf(item) + spacing.gap,
-  depthOf = (item: Exhibit): number => deepOf(item) + frontOf(item) + spacing.gap,
+  gapOf = (item: Exhibit): number =>
+    Math.min(spacing.frontMost, Math.max(spacing.gap, item.height * spacing.heightGap)),
+  lengthOf = (item: Exhibit): number => wideOf(item) + gapOf(item),
+  depthOf = (item: Exhibit): number => deepOf(item) + frontOf(item) + gapOf(item),
   most = (items: readonly Exhibit[], of: (item: Exhibit) => number): number => Math.max(0, ...items.map(of)),
   total = (items: readonly Exhibit[], of: (item: Exhibit) => number): number =>
     items.reduce((sum, item) => sum + of(item), 0),

@@ -93,6 +93,7 @@ const bag = (
 const padded = ({ kit, t, z }: Tools, stuff: "cloth" | "ruby"): void => {
   const seed = stuff === "ruby" ? 0 : Math.round(Math.abs(t.at[0] * 13 + t.at[1] * 7)) + 1;
   putSeat(kit.paint, "sofa", seed, {
+    as: t.kind,
     at: t.at,
     turn: t.turn,
     z,

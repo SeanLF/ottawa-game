@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type ProxyOptions } from "vite";
+import { fewer } from "./vite.chunks.ts";
 import { licences } from "./open/licences.ts";
 
 const jsxImportSource = (
@@ -29,6 +30,6 @@ export default defineConfig({
   cacheDir: ".vite/open",
   server: { host: "127.0.0.1", proxy: Object.fromEntries(CITY.map((path) => [path, site])) },
   preview: { host: "127.0.0.1", headers, proxy: {} },
-  build: { target: "esnext", outDir: "dist-public", emptyOutDir: true },
+  build: { target: "esnext", rolldownOptions: fewer, outDir: "dist-public", emptyOutDir: true },
   optimizeDeps: { exclude: ["maplibre-gl", ...own], include: ["react/jsx-runtime", "react/jsx-dev-runtime", "earcut"] },
 });

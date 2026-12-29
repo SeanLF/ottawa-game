@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { facing, grounded, rooted, simplified, still } from "./items-draw.ts";
+import { tall } from "../core/solids.ts";
+import { type Exhibit, layout } from "./items-layout.ts";
+import data from "./items.json" with { type: "json" };
+import { facing, gallery, grounded, rooted, simplified, still } from "./items-draw.ts";
 import { FRONT_EAST } from "./items-source.ts";
 
 test("every exhibit is put down by its own bounding box", () => {
@@ -35,6 +38,40 @@ test("a flat exhibit lies clear of the grass, because two surfaces at one height
   rug.add(new THREE.Mesh(new THREE.BoxGeometry(5, 0.02, 5)));
   grounded(rug, 0, 0, 90);
   assert.ok(new THREE.Box3().setFromObject(rug).min.y > 90.05);
+});
+
+test("adding an exhibit queues its full LOD solid and hiding the level disables it", async () => {
+  const { field } = data;
+  const scene = new THREE.Scene(),
+    make = async () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)),
+    exhibit: Exhibit = { id: "fixture", name: "Fixture", kind: "fixture", source: "furniture", radius: 1, height: 1 },
+    rows = layout([exhibit], field),
+    place = rows[0].places[0],
+    show = gallery({
+      scene,
+      rows,
+      byName: new Map([["furniture", { name: "furniture", list: async () => [exhibit], make }]]),
+      notes: [],
+      plaques: { show: () => {}, drop: () => {} },
+      update: () => {},
+    }),
+    height = () => {
+      tall.settle(place.x - 2, place.y, field.height);
+      return tall.top(place.x, place.y, field.height);
+    };
+  show.eye(place.x, place.y);
+  show.scan();
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.equal(show.loaded(), 1);
+  assert.equal(height(), -Infinity);
+  for (let k = 0; k < 30 && height() === -Infinity; k += 1) {
+    show.solidFrame();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+  assert.equal(height(), field.height + 1);
+  const lod = scene.children[0] as THREE.LOD;
+  lod.levels[0].object.visible = false;
+  assert.equal(height(), -Infinity);
 });
 
 test("a shrub, which keeps its place in its own data, is told where it stands however deep it hangs", () => {

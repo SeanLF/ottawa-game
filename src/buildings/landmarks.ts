@@ -185,9 +185,7 @@ export const landmarks = async (scene: THREE.Scene) => {
           (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) ||
           (!mark.only && missing?.(mark))
             ? -1
-            : levels.findIndex(
-                ([tag, to]) => far < reach(mark, mark.mid && tag === "near" ? (fine ? 260 : LIGHT) : to),
-              );
+            : levels.findIndex(([tag, to]) => far < reach(mark, mark.mid && tag === "near" && !fine ? LIGHT : to));
       if (now >= 0) {
         const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine ? now + 1 : now];
         const near = far < nearLimit,

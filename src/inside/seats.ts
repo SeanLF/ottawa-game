@@ -36,7 +36,8 @@ interface Volume {
   z: Range;
   top: number;
 }
-interface Setting {
+export interface Setting {
+  as?: string;
   at: readonly [number, number];
   turn: number;
   z: number;
@@ -194,8 +195,9 @@ const build = (kind: SeatKind, seed: number): Mason => {
 
 export const seat = (kind: SeatKind, seed: number): BufferGeometry => build(kind, seed).geometry();
 
-export const putSeat = (into: Mason, kind: SeatKind, seed: number, setting: Setting): void => {
+export const putSeat = (into: Mason, kind: SeatKind, seed: number, setting: Setting): boolean => {
   const row = ROWS[kind];
+  if (into.seats?.(setting.as ?? kind, setting, row)) return true;
   const m = build(kind, seed);
   const sx = setting.wide === undefined ? 1 : setting.wide / row.width;
   const sz = setting.deep === undefined ? 1 : setting.deep / row.depth;
@@ -216,4 +218,5 @@ export const putSeat = (into: Mason, kind: SeatKind, seed: number, setting: Sett
   for (const v of m.uv) into.uv.push(v);
   for (const v of m.ink) into.ink.push(v);
   for (const v of m.index) into.index.push(o + v);
+  return false;
 };

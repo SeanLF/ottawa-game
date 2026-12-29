@@ -2,6 +2,7 @@ import type { Outline } from "../core/around";
 import type { Raised } from "../bridge/raised";
 import { me } from "../core/core";
 import { spare } from "../detail/settings";
+import { firmSlice } from "./firm-slice.ts";
 import { modelled, type Shape } from "./modelled";
 import { tall } from "../core/solids";
 
@@ -44,8 +45,7 @@ export const firm = <M extends Model>(
       const { model, run } = work,
         since = performance.now(),
         most = me.lift > 3 && Math.hypot(model.mx - me.x, model.my - me.y) - model.r < BESIDE ? HASTE : SPENDS;
-      let step = run.next();
-      while (!step.done && performance.now() - since < most) step = run.next();
+      const step = firmSlice(run, since + most);
       if (!step.done) return;
       work = null;
       if (step.value) tall.add(step.value.solid, () => drawn(model), step.value.box);

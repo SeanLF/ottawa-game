@@ -436,6 +436,9 @@
       "src/green/shop/kit.ts": [
         "const hit = tree.raycastFirst(ray, THREE.DoubleSide);"
       ],
+      "src/shell/items-solid.ts": [
+        "return tree.raycastFirst(ray, THREE.DoubleSide)?.point.z;"
+      ],
       "src/people/bake-fine.ts": [
         "const hit = tree.raycastFirst(ray, DoubleSide);",
         "const hit = tree.raycastFirst(ray, DoubleSide);"

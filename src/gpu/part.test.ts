@@ -33,6 +33,7 @@ test("the Lord Elgin and every other building in storeys has windows", () => {
 test("a style keeps its windows whatever its wall is made of", () => {
   assert.deepEqual(rowOf(idOf("rows:1")), rowOf(idOf("rows")));
   assert.equal(finishAt((idOf("rows:1") + 0.0) / 512), "brick");
+  assert.equal(finishAt(idOf("copper") / 512), "copper");
   assert.equal(rowOf(idOf("hall:5"))?.top, "round");
   assert.equal(rowOf(idOf("brick")), undefined);
 });

@@ -26,7 +26,6 @@ import {
   min,
   length,
   vec4,
-  mod,
 } from "three/tsl";
 const TONES = vec3(0.3, 0.59, 0.11);
 const lotAt = Fn(
@@ -318,6 +317,17 @@ export const deadAt = Fn(
     return: "vec4",
   },
 );
+export const cheekAt = Fn(
+  ([paint, at]: [Node<"vec3">, Node<"vec2">]) => {
+    const cheek = at.sub(vec2(0.66667, 0)).mul(vec2(3, 2));
+    const leaf = leafAt(vec2(abs(cheek.x.sub(0.5)).sub(0.095).mul(330), add(11.5, cheek.y.sub(0.4).mul(300))));
+    return cheek.y
+      .lessThan(0.6)
+      .and(leaf)
+      .select(mix(paint, vec3(0.5, 0.012, 0.018), 0.85), paint);
+  },
+  { paint: "vec3", at: "vec2", return: "vec3" },
+);
 export const athleticAt = Fn(
   ([paint_immutable, cheek, around1, vMapUv, vRest, vDye, vSwim, vGarb]: [
     Node<"vec3">,
@@ -330,83 +340,19 @@ export const athleticAt = Fn(
     Node<"float">,
   ]) => {
     const paint = paint_immutable.toVar();
-    If(vSwim.greaterThan(7.5).and(vGarb.lessThan(0.1)).and(vMapUv.x.lessThan(0.6667)), () => {
-      const x = vRest.x,
-        y = vRest.y.mul(1.65),
-        soft1 = fwidth(y).add(0.003),
-        sleeve = x.sub(0.21).mul(0.72).sub(y.sub(1.43).mul(0.69));
-      const arm1 = x.greaterThan(0.24).and(y.greaterThan(0.7));
-      const dye = vDye.toVar();
-      const fold = clamp(dot(paint, vec3(0.33)).div(max(dot(around1, vec3(0.33)), 0.01)), 0.72, 1.2);
-      const PALE1 = vec3(0.8, 0.79, 0.76);
-      If(arm1, () => {
-        dye.assign(mix(dye, PALE1, smoothstep(sub(0.3, soft1), add(0.3, soft1), sleeve)));
-      }).Else(() => {
-        dye.assign(mix(dye, PALE1, sub(1.0, smoothstep(sub(0.4, soft1), add(0.4, soft1), y.add(mul(0.1, x))))));
-        const belt1 = abs(y.sub(0.985));
-        dye.assign(mix(dye, PALE1, sub(1.0, smoothstep(sub(0.026, soft1), add(0.026, soft1), belt1))));
-        If(x.lessThan(0.17).and(leafAt(vec2(x.mul(62.0), sub(11.5, y.sub(1.255).mul(62.0))))), () => {
-          dye.assign(PALE1);
-        });
-      });
-      const neck1 = sub(1.0, smoothstep(0.075, 0.083, x)).mul(
-        smoothstep(sub(1.495, soft1), add(1.495, soft1), y.add(mul(0.35, x))),
-      );
-      paint.assign(mix(dye.mul(add(0.55, mul(0.45, fold))), paint, neck1));
-    })
-      .ElseIf(vSwim.greaterThan(2.5).and(vGarb.lessThan(0.1)), () => {
-        If(vMapUv.x.lessThan(0.6667), () => {
-          const x = vRest.x,
-            y = vRest.y.mul(1.65),
-            soft1 = fwidth(y).add(0.003),
-            sleeve = x.sub(0.21).mul(0.72).sub(y.sub(1.43).mul(0.69)),
-            on1 = smoothstep(sub(0.9, soft1), add(0.9, soft1), y)
-              .mul(select(x.lessThan(0.26), 1.0, sub(1.0, smoothstep(sub(0.23, soft1), add(0.23, soft1), sleeve))))
-              .mul(
-                sub(
-                  1.0,
-                  sub(1.0, smoothstep(0.08, 0.088, x)).mul(
-                    smoothstep(sub(1.455, soft1), add(1.455, soft1), y.add(mul(0.35, x))),
-                  ),
-                ),
-              );
-          const dye = vDye.toVar();
-          const fold = clamp(dot(paint, vec3(0.33)).div(max(dot(around1, vec3(0.33)), 0.01)), 0.72, 1.2);
-          If(
-            mod(vSwim, 2.0)
-              .lessThan(0.5)
-              .and(x.lessThan(0.13))
-              .and(leafAt(vec2(x.mul(78.0), sub(11.5, y.sub(1.24).mul(78.0))))),
-            () => {
-              dye.assign(select(vDye.g.greaterThan(0.4), vec3(0.5, 0.01, 0.016), vec3(0.8, 0.79, 0.76)));
-            },
-          );
-          paint.assign(mix(paint, dye.mul(add(0.55, mul(0.45, fold))), on1));
-        }).ElseIf(vSwim.greaterThan(4.5), () => {
-          const cheek1 = vMapUv.sub(vec2(0.66667, 0.0)).mul(vec2(3.0, 2.0));
-          If(
-            cheek1.y
-              .lessThan(0.6)
-              .and(leafAt(vec2(abs(cheek1.x.sub(0.5)).sub(0.095).mul(330.0), add(11.5, cheek1.y.sub(0.4).mul(300.0))))),
-            () => {
-              paint.assign(mix(paint, vec3(0.5, 0.012, 0.018), 0.85));
-            },
-          );
-        });
-      })
-      .ElseIf(vSwim.greaterThan(0.5).and(vGarb.lessThan(0.1)).and(vMapUv.x.lessThan(0.6667)), () => {
-        const fold = clamp(dot(paint, vec3(0.33)).div(max(dot(around1, vec3(0.33)), 0.01)), 0.8, 1.15),
-          soft1 = fwidth(vRest.y).add(0.003),
-          wide1 = fwidth(vRest.x).add(0.004);
-        const trunks = smoothstep(sub(0.375, soft1), add(0.375, soft1), vRest.y).mul(
-            sub(1.0, smoothstep(sub(0.605, soft1), add(0.605, soft1), vRest.y)),
-          ),
-          whole = smoothstep(sub(0.505, soft1), add(0.505, soft1), vRest.y.add(vRest.x.mul(-0.25)))
-            .mul(sub(1.0, smoothstep(sub(0.8, soft1), add(0.8, soft1), vRest.y)))
-            .mul(sub(1.0, smoothstep(sub(0.185, wide1), add(0.185, wide1), vRest.x))),
-          on1 = select(vSwim.greaterThan(1.5), whole, trunks.mul(sub(1.0, smoothstep(0.29, 0.3, vRest.x))));
-        paint.assign(mix(cheek.mul(fold), vDye.mul(add(0.7, mul(0.3, fold))), on1));
-      });
+    If(vSwim.greaterThan(0.5).and(vGarb.lessThan(0.1)).and(vMapUv.x.lessThan(0.6667)), () => {
+      const fold = clamp(dot(paint, vec3(0.33)).div(max(dot(around1, vec3(0.33)), 0.01)), 0.8, 1.15),
+        soft1 = fwidth(vRest.y).add(0.003),
+        wide1 = fwidth(vRest.x).add(0.004);
+      const trunks = smoothstep(sub(0.375, soft1), add(0.375, soft1), vRest.y).mul(
+          sub(1.0, smoothstep(sub(0.605, soft1), add(0.605, soft1), vRest.y)),
+        ),
+        whole = smoothstep(sub(0.505, soft1), add(0.505, soft1), vRest.y.add(vRest.x.mul(-0.25)))
+          .mul(sub(1.0, smoothstep(sub(0.8, soft1), add(0.8, soft1), vRest.y)))
+          .mul(sub(1.0, smoothstep(sub(0.185, wide1), add(0.185, wide1), vRest.x))),
+        on1 = select(vSwim.greaterThan(1.5), whole, trunks.mul(sub(1.0, smoothstep(0.29, 0.3, vRest.x))));
+      paint.assign(mix(cheek.mul(fold), vDye.mul(add(0.7, mul(0.3, fold))), on1));
+    });
     return paint;
   },
   {

@@ -1,8 +1,11 @@
 import * as THREE from "three";
+import { firmSlice } from "../buildings/firm-slice.ts";
+import { tall } from "../core/solids.ts";
 import type { GlowLight } from "../furniture/lamps.ts";
 import { glowsOf } from "../furniture/glows.ts";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
+import { EMPTY, type Firm, firm, planted, shellOf } from "./items-solid.ts";
 import data from "./items.json" with { type: "json" };
 
 const { field } = data;
@@ -82,8 +85,85 @@ export const still = (object: THREE.Object3D): THREE.LOD => {
   return lod;
 };
 
+const exhibitSolids = () => {
+  const plant = planted();
+  const all: { drawn: Drawn; firm: Firm | null; known: boolean }[] = [];
+  let work: { run: ReturnType<typeof shellOf>; one: (typeof all)[number] } | undefined;
+  let growing = false;
+  const nearest = (x: number, y: number): (typeof all)[number] | undefined => {
+    let best: (typeof all)[number] | undefined,
+      least = data.collision.near;
+    for (const one of all) {
+      const { place } = one.drawn,
+        far = Math.hypot(place.x - x, place.y - y) - place.radius;
+      if (far > data.collision.near * 2) one.firm = null;
+      if (one.firm || far >= least) continue;
+      best = one;
+      least = far;
+    }
+    return best;
+  };
+  const settled = (one: (typeof all)[number], made: Firm | null): void => {
+    one.firm = made ?? EMPTY;
+    if (one.known || !made) return;
+    one.known = true;
+    const { object } = one.drawn,
+      now = () => (one.firm ?? EMPTY).solid;
+    tall.add(
+      {
+        top: (x, y, z) => now().top(x, y, z),
+        under: (x, y, z) => now().under(x, y, z),
+        near: (x, y) => now().near(x, y),
+        holds: (x, y, z) => now().holds(x, y, z),
+      },
+      () => object.visible,
+      made.box,
+    );
+  };
+  const grow = (one: (typeof all)[number], shell: THREE.BufferGeometry | null): void => {
+    if (!shell) {
+      settled(one, null);
+      return;
+    }
+    growing = true;
+    void plant(shell)
+      .then((tree) => settled(one, firm(tree)))
+      .catch((error: unknown) => {
+        settled(one, null);
+        console.error("Item collision failed", error);
+      })
+      .finally(() => {
+        growing = false;
+      });
+  };
+  const frame = (x: number, y: number): void => {
+    const until = performance.now() + data.collision.budget;
+    while (!growing && performance.now() < until) {
+      if (!work) {
+        const one = nearest(x, y);
+        if (!one) return;
+        work = { one, run: shellOf(one.drawn.object, one.drawn.place) };
+      }
+      const step = firmSlice(work.run, until);
+      if (!step.done) return;
+      const { one } = work;
+      work = undefined;
+      grow(one, step.value);
+    }
+  };
+  return { add: (drawn: Drawn) => all.push({ drawn, firm: null, known: false }), frame };
+};
+
+const turned = (exhibit: THREE.LOD, quarter: number): THREE.LOD => {
+  exhibit.rotation.y = quarter;
+  exhibit.updateMatrix();
+  exhibit.updateMatrixWorld(true);
+  return exhibit;
+};
+
 export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) => {
-  const nodes = new Map<string, Drawn>(),
+  const collision = exhibitSolids(),
+    nodes = new Map<string, Drawn>(),
     loading = new Set<string>(),
     broken = new Set<string>();
   let chosen = rows[0]?.places[0]?.id ?? "",
@@ -114,10 +194,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           const quarter = place.turn * (Math.PI / 2);
           if (rooted(object, place)) scene.add(object);
           else {
-            const exhibit = still(grounded(object, place.x, -place.y));
-            exhibit.rotation.y = quarter;
-            exhibit.updateMatrix();
-            exhibit.updateMatrixWorld(true);
+            const exhibit = turned(still(grounded(object, place.x, -place.y)), quarter);
             scene.add(exhibit);
             for (const simple of (object.userData.simpler ?? []) as Simpler[])
               void simple
@@ -130,7 +207,9 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           const lights = place.light
             ? [place.light]
             : glowsOf(object, place.kind, new THREE.Vector3(place.x, field.height, -place.y));
-          nodes.set(place.id, { object, place, row, lights, turn: place.light && quarter + (source.front ?? 0) });
+          const drawn = { object, place, row, lights, turn: place.light && quarter + (source.front ?? 0) };
+          nodes.set(place.id, drawn);
+          if (place.source !== "shrub") collision.add(drawn);
         },
         (error: unknown) => {
           loading.delete(place.id);
@@ -161,6 +240,7 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
     }
   };
   return {
+    solidFrame: () => collision.frame(eyeX, eyeY),
     scan: budget,
     choose: (place: Place) => {
       chosen = place.id;

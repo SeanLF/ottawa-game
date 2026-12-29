@@ -4,7 +4,7 @@ import { cape } from "./cape.ts";
 
 const AT = [0.17, 1.485, -0.085] as const;
 const CHEST = 5;
-export const caped = (scene: THREE.Scene, me: Figure) => {
+export const caped = (scene: THREE.Scene, me: Pick<Figure, "joint" | "whole">) => {
   let cloth: ReturnType<typeof cape> | null = null,
     fresh = true,
     was = false;

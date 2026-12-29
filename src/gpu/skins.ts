@@ -40,7 +40,7 @@ import { evenly, fetched, scan, type Scan, type Name } from "./sets.ts";
 import { pictureWide } from "../contracts/textures.ts";
 import { setted, slabbed } from "./slabs.ts";
 import { pitched } from "./pitch.ts";
-import { copperSkin } from "./copper.ts";
+import { aged, copperSkin, patinaOf } from "./copper.ts";
 import { stoneWall } from "./stone.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
@@ -290,6 +290,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone, "thing"),
       ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone, "thing"),
       brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone), "thing"),
+      copper: copperSkin(world, patinaOf(tone)),
     };
   const pick = <T extends V3 | F>(get: (m: Stuff) => T | undefined, or: T): T => {
     let out: T | null = null;
@@ -353,7 +354,7 @@ export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
     boards,
     slate,
     seam,
-    copper: copperSkin(world, 30),
+    copper: copperSkin(world, aged(30)),
     paint: painted(world, own(), 0.42, "thing"),
     glass: glass(world, "never", false),
     lit: glass(world, "always", false),
@@ -470,7 +471,7 @@ const quarried = (c: V3): V3 => {
   return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum)) as unknown as V3;
 };
 const sheeted = (world: World, key: string, base: V3, age?: number): Stuff => {
-  if (age !== undefined) return copperSkin(world, age);
+  if (age !== undefined) return copperSkin(world, aged(age));
   const m = painted(world, base, 0.62, "thing"),
     { colour, roof } = pitched(m.colorNode as unknown as V3, /copper|tin|seam|corrugated/.test(key));
   m.name = "sheet metal";

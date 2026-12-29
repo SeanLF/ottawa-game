@@ -6,6 +6,7 @@ import drivers from "../taking/drivers.json" with { type: "json" };
 import { attired } from "../people/attire.ts";
 import { COLOURS } from "../people/habits.ts";
 import { olden, oldWear, received, rowOf, WORN } from "../people/clothes.ts";
+import { costumeOf, nameOf } from "../you/costumes.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source } from "./items-source.ts";
 
@@ -87,6 +88,22 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     ["Paramedic", "uniform-medic"],
     ["Woman of 1893", "1893-Female_Adult_01"],
   ],
+  outfits = (["shirt", "captain", "judge", "judge-red", "judge-sash"] as const).flatMap((id) =>
+    (["man", "woman"] as const).map((body): PersonRow => {
+      const { model, person, cut, wear } = costumeOf(id, body),
+        name = nameOf(id, body),
+        suffix = id.startsWith("judge") ? " (woman)" : ", woman";
+      return {
+        id: `person:${id}-${body}`,
+        name: body === "man" ? name : name + suffix,
+        body: person,
+        suit: model,
+        as: id,
+        coat: { cut, wear },
+        act: "stand",
+      };
+    }),
+  ),
   rows = (): PersonRow[] => {
     const out: PersonRow[] = Object.keys(wardrobe.people).map((body) => ({
       id: `person:today-${body}`,
@@ -97,6 +114,7 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
       const row = (wardrobe.suits as Record<string, { bodies: string[] }>)[key];
       if (row) out.push({ id: `person:uniform-${key}`, name, body: row.bodies[0], suit: key });
     }
+    out.push(...outfits);
     for (const [key, name] of Object.entries(UNIFORMS)) {
       const row = (
         drivers.clothes as Record<
@@ -207,7 +225,7 @@ const drawProp = async (scene: THREE.Scene, kind: Accessory, x: number, y: numbe
 const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
   const [{ company }, { me }] = await Promise.all([import("../people/bodies.ts"), import("../core/core.ts")]),
     scene = new THREE.Scene(),
-    crew = await company(scene);
+    crew = await company(scene, false, () => false);
   let kind = -1;
   if (row.suit) {
     const hired = await crew.hire(row.body, row.suit, row.coat, row.as);
@@ -225,6 +243,17 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
     y = me.y;
   crew.begin();
   crew.put(kind, x, y, 0, 0, 1, act, row.seed ?? 1, 0, row.ill ?? 0);
+  if (row.suit === "captain-2") {
+    const { caped } = await import("../fly/caped.ts"),
+      whole = new THREE.Group();
+    whole.position.set(x, 0, -y);
+    whole.rotation.y = Math.PI / 2;
+    scene.add(whole);
+    caped(scene, { whole, joint: (which, to) => crew.bone(kind, which, act, to) ?? to.identity() }).step(0, {
+      x: 0,
+      y: 0,
+    });
+  }
   if (row.accessory) await drawProp(scene, row.accessory, x, y);
   detach(scene);
   const outer = new THREE.Group();

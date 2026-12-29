@@ -18,11 +18,18 @@ test("bulbs hang between a fifth of the tree and its top, inside its crown, in o
   }
   assert.equal(new Set(Array.from({ length: dye.length / 4 }, (_, k) => dye[k * 4])).size, 1);
 });
-test("lights hang only on a tree that stands, at its own foot", () => {
+test("lights hang only on a tree that stands, and by the list where the ground has not loaded", () => {
   const listed = [
       [10, 20, 3, 10, 2],
       [50, 20, 3, 10, 2],
+      [900, 20, 3, 10, 2],
     ],
-    rows = grown(listed, (x) => (x === 50 ? [{ x: 50.1, y: 20, z: 4 }] : []));
-  assert.deepEqual(rows, [[50.1, 20, 4, 10, 2, 1]]);
+    rows = grown(listed, {
+      settled: (x) => x < 900,
+      posts: (x) => [{ x, y: 20 }, ...(x === 50 ? [{ x: 50.1, y: 20, z: 4, skirt: 2 }] : [])],
+    });
+  assert.deepEqual(rows, [
+    [50.1, 20, 4, 10, 2, 1],
+    [900, 20, 3, 10, 2, 2],
+  ]);
 });

@@ -1,6 +1,6 @@
 import type { Node } from "three/webgpu";
 import { array, attribute, float, positionGeometry, uv, varying, vec2, vec3, vec4 } from "three/tsl";
-import { ABOARD, BARE, GREY, ILL, WORN } from "./clothes.ts";
+import { ABOARD, BARE, FACEPAINT, GREY, ILL, WORN } from "./clothes.ts";
 import { hiddenCloth, wears } from "./garments.ts";
 import rows from "./wardrobe.json" with { type: "json" };
 
@@ -36,6 +36,7 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
       .and(scalp.length().lessThan(0.5)),
     worn = part
       .greaterThan(12.5)
+      .and(part.lessThan(14.5))
       .or(part.equal(8).and(wears(wear.w, WORN.gloves).not()))
       .select(float(0), part),
     grey = wears(wear.w, GREY).select(hair.select(float(0.1), float(0.05)), float(0)),
@@ -56,10 +57,11 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
             worn.lessThan(7.5).select(accent, worn.lessThan(9.5).select(leather, vec3(trousers.element(leg.toInt())))),
           ),
       ),
+    captainLeg = cut.equal(26).and(part.equal(10)),
     older = cut
       .greaterThan(8.5)
       .and(part.equal(4).or(part.equal(10)))
-      .select(leather, coat),
+      .select(captainLeg.select(dye(wear.x), leather), coat),
     colour = swim.greaterThan(0.5).select(dye(wear.x.negate().sub(1)), older),
     rest = varying(vec4(positionGeometry, puff)),
     flags = wears(wear.w, BARE)
@@ -74,7 +76,7 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
     hair,
     fit: (p: V3) => hat.select(p, skull.add(p.sub(skull).mul(worn.equal(4).select(float(0), puff).mul(1.5).add(1)))),
     comb: (n: V3) => hair.select(vec3(scalp.x, scalp.y.max(scalp.xz.length().mul(-0.3)), scalp.z).normalize(), n),
-    bits: flat(vec4(kind, illness, swim, flags)),
+    bits: flat(vec4(kind, illness, swim.add(wears(wear.w, FACEPAINT).select(float(4), float(0))), flags)),
     dye: flat(vec4(colour, cut)),
     accent: flat(vec4(accent, leg)),
     position: rest.xyz,

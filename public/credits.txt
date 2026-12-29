@@ -37,6 +37,16 @@ What it suggests: SUBTLEXus word counts, Brysbaert and New, Ghent University, th
 Planes
 "Boeing_787_8_fbx" by jlz1111, https://sketchfab.com/3d-models/55c8870df459447785748642c1a09022 ; "Yak12" by manilov.ap, https://sketchfab.com/3d-models/7c0ba25cfd4947d88b34f7eb488fcf1b ; "F18" by manilov.ap, https://sketchfab.com/3d-models/1078f49726f34447ba5ec116b6ee50d0 ; "Jet Ranger" by rtulloch, https://sketchfab.com/3d-models/jet-ranger-742d79bd765146339a8178d79051913d . All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), found through Objaverse. Changed: turned, scaled, figures taken out, the tail and the fighter repainted, wheels added to the fighter, the helicopter repainted in three ways and without its inner walls.
 
+Furniture indoors
+Chair, Stone & Beam: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07B7B6PL8.glb (CC BY 4.0)
+Armchair, Stone & Beam: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B07124WCSF.glb (CC BY 4.0)
+Sofa, Rivet: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B071FMSY5M.glb (CC BY 4.0)
+Green chair: Kirill Sannikov, https://polyhaven.com/a/GreenChair_01 (CC0)
+Armchair: Kirill Sannikov, https://polyhaven.com/a/ArmChair_01 (CC0)
+Sofa: Kirill Sannikov, https://polyhaven.com/a/sofa_02 (CC0)
+Changed: textures 512 px, meshes packed and the heavier ones simplified, resized to the seats of the game. Licence of the Amazon pieces: https://creativecommons.org/licenses/by/4.0/
+The pieces shown as indoor candidates on the items page: Amazon Berkeley Objects, https://amazon-berkeley-objects.s3.amazonaws.com/index.html (CC BY 4.0), and Poly Haven, https://polyhaven.com (CC0), changed in the same way
+
 People and dogs
 Adults, children and their motion: Microsoft Rocketbox avatar library, copyright Microsoft Corporation (MIT), https://github.com/microsoft/Microsoft-Rocketbox
 Faces: ICT Face Model Light, USC Institute for Creative Technologies, MIT, https://github.com/USC-ICT/ICT-FaceKit
