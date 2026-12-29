@@ -20,9 +20,13 @@ export const flat = <T>(value: Node<T>) => {
 const dye = (packed: F) =>
   vec3(packed.div(65536).floor(), packed.mod(65536).div(256).floor(), packed.mod(256)).div(255).pow(2.2);
 
-export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
-  const garb = fine ? float(0) : attribute<"float">("garb", "float"),
-    puff = fine ? float(0) : attribute<"float">("puff", "float"),
+export interface Marks {
+  garb: F;
+  puff: F;
+}
+const marked = (): Marks => ({ garb: attribute<"float">("garb", "float"), puff: attribute<"float">("puff", "float") });
+export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean, marks = marked) => {
+  const { garb, puff } = fine ? { garb: float(0), puff: float(0) } : marks(),
     part = garb.add(0.5).floor(),
     hidden = hiddenCloth(part, wear.w),
     hat = wears(wear.w, WORN.hat),

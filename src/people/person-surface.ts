@@ -22,13 +22,12 @@ import {
 import { now } from "../draw/blocks/now.ts";
 import { type Parts, type Placed, Surface } from "../draw/blocks/surface.ts";
 import { lamps } from "../placed/lamps.ts";
-import { fitted, flat } from "./cloth.ts";
+import { fitted, flat, type Marks } from "./cloth.ts";
 import { clothAt, paler } from "./cloth-pattern.ts";
 import { hideOf, quiltAt } from "./cloth-stitch.ts";
 import { agedAt, athleticAt, cheekAt, deadAt, mottle } from "./cloth-effects.ts";
 import type { Features } from "./expression.ts";
-import { face } from "./face.ts";
-import type { Head } from "./heads.ts";
+import { face, type HeadOf } from "./face.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
@@ -55,8 +54,9 @@ interface Person {
   skull: V3;
   cut: F;
   pose: Pose;
+  marks?: () => Marks;
   adjust?: (p: V3, n: V3) => { p: V3; n: V3 };
-  head?: Head | null;
+  head?: HeadOf | null;
   detail?: Features;
   beast?: boolean;
   glow?: boolean;
@@ -205,6 +205,7 @@ const personParts = ({
   skull,
   cut,
   pose,
+  marks,
   adjust,
   head,
   detail,
@@ -212,7 +213,7 @@ const personParts = ({
   glow = false,
   cabin = false,
 }: Person): Parts => {
-  const fit = fitted(wear, skull, cut, Boolean(detail)),
+  const fit = fitted(wear, skull, cut, Boolean(detail), marks),
     shape = () => {
       const start = detail?.shape() ?? { p: positionGeometry, n: normalGeometry },
         { p, n } = adjust?.(start.p, start.n) ?? start,

@@ -216,7 +216,7 @@ export const figure = async (
       wear,
       skull,
       cut,
-      head,
+      head: () => head,
       adjust,
       pose: (p: Node<"vec3">, n: Node<"vec3">, _garb: Node<"float">, _puff: Node<"float">, hair: Node<"bool">) =>
         playerPose(p, n, { bones: tableNode, one, two, share: mix, tall: height, gust: feel.uGust, skull, hair }),

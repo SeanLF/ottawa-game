@@ -1,14 +1,15 @@
 import { sineNode } from "../core/chance.ts";
-import type { Node, TextureNode } from "three/webgpu";
+import { holder } from "../core/holder.ts";
+import type { Node, Object3D, TextureNode } from "three/webgpu";
 import {
   float,
   fwidth,
   mix,
   normalViewGeometry,
   positionView,
-  reference,
   smoothstep,
   texture,
+  uniform,
   uv,
   varying,
   vec2,
@@ -22,6 +23,7 @@ import rows from "./heads.json" with { type: "json" };
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
+const standIn = () => holder(128, 128, 0, 128);
 const luma = vec3(0.2126, 0.7152, 0.0722);
 
 const thread = (turn: Node<"float">, many: number, radius: Node<"float">) => {
@@ -38,6 +40,10 @@ const thread = (turn: Node<"float">, many: number, radius: Node<"float">) => {
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type B = Node<"bool">;
+export type HeadOf = (of: Object3D) => Head;
+interface Drawn {
+  object: Object3D;
+}
 
 const hairAt = ({ map, place, far, lock, scalp }: { map: TextureNode; place: V2; far: F; lock: B; scalp: B }) => {
   const at = uv(),
@@ -86,16 +92,20 @@ const skinAt = ({
   closeFace: B;
   far: F;
   eye: B;
-  head: Head;
+  head: HeadOf;
 }) => {
   const [x0, y0, x1, y1] = rows.window,
     patch = place.sub(vec2(x0, y0)).div(vec2(x1 - x0, y1 - y0)),
     edge = patch.min(patch.oneMinus()),
-    close = reference("value", "float", head.uClose),
-    oval = reference("value", "float", head.uOval),
-    pores = texture(head.uHead.value ?? map.value).onObjectUpdate(() => head.uHead.value ?? map.value),
+    each = <T>(node: T, get: (own: Head) => unknown): T =>
+      (node as { onObjectUpdate: (f: (drawn: Drawn) => unknown) => T }).onObjectUpdate(({ object }) =>
+        get(head(object)),
+      ),
+    close = each(uniform(0), ({ uClose }) => uClose.value),
+    oval = each(uniform(0), ({ uOval }) => uOval.value),
+    pores = each(texture(standIn()), ({ uHead }) => uHead.value),
     skinned = pores.sample(patch),
-    span = texture(head.fine.uSpan.value).onObjectUpdate(() => head.fine.uSpan.value),
+    span = each(texture(standIn()), ({ fine }) => fine.uSpan.value),
     horizontal = span.sample(vec2(0.5, place.y)).rg,
     vertical = span.sample(vec2(0.5, place.x)).ba,
     missing = place.x
@@ -186,7 +196,7 @@ const irisAt = (map: TextureNode, detail: Features, kind: V4) => {
     smoothstep(soft.negate().add(rows.eye.iris - 0.012), soft.add(rows.eye.iris + 0.012), point.length()),
   );
 };
-export const face = (map: TextureNode, bits: V4, head: Head, detail?: Features) => {
+export const face = (map: TextureNode, bits: V4, head: HeadOf, detail?: Features) => {
   const at = uv(),
     place = at.sub(vec2(0.66667, 0)).mul(vec2(3, 2)),
     outside = place.x.lessThanEqual(0).or(place.y.greaterThanEqual(1)),

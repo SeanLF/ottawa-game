@@ -1,0 +1,34 @@
+diff --git a/build/three.tsl.js b/build/three.tsl.js
+index 7c8d232..3cd11fc 100644
+--- a/build/three.tsl.js
++++ b/build/three.tsl.js
+@@ -24348,7 +24348,11 @@ function canReferenceInstanceData( object, builder ) {
+ 
+ 	const instanceBuffers = 1 + ( object.instanceColor !== null ? 1 : 0 ) + ( builder.needsPreviousData() ? 1 : 0 );
+ 
+-	return Object.keys( object.geometry.attributes ).length + instanceBuffers <= MAX_VERTEX_BUFFERS;
++	const buffers = new Set( Object.values( object.geometry.attributes ).map( ( a ) => a.isInterleavedBufferAttribute ? a.data : a ) );
++
++	const slots = Object.keys( object.geometry.attributes ).length + 8 + ( object.instanceColor !== null ? 1 : 0 );
++
++	return buffers.size + instanceBuffers <= MAX_VERTEX_BUFFERS && slots <= 16;
+ 
+ }
+ 
+diff --git a/build/three.webgpu.nodes.js b/build/three.webgpu.nodes.js
+index 39c897c..eb10cb4 100644
+--- a/build/three.webgpu.nodes.js
++++ b/build/three.webgpu.nodes.js
+@@ -20156,7 +20156,11 @@ function canReferenceInstanceData( object, builder ) {
+ 
+ 	const instanceBuffers = 1 + ( object.instanceColor !== null ? 1 : 0 ) + ( builder.needsPreviousData() ? 1 : 0 );
+ 
+-	return Object.keys( object.geometry.attributes ).length + instanceBuffers <= MAX_VERTEX_BUFFERS;
++	const buffers = new Set( Object.values( object.geometry.attributes ).map( ( a ) => a.isInterleavedBufferAttribute ? a.data : a ) );
++
++	const slots = Object.keys( object.geometry.attributes ).length + 8 + ( object.instanceColor !== null ? 1 : 0 );
++
++	return buffers.size + instanceBuffers <= MAX_VERTEX_BUFFERS && slots <= 16;
+ 
+ }
+ 

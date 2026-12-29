@@ -52,6 +52,11 @@ const DEEP = 2,
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
   real.lighting = new ClusteredLighting(lights.most);
+  if (new URLSearchParams(location.search).has("inspect")) {
+    const { Inspector } = await import("three/addons/inspector/Inspector.js");
+    real.inspector = new Inspector();
+    Object.assign(window, { inspector: real.inspector });
+  }
   await real.init();
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,

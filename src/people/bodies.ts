@@ -12,6 +12,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, onChip, uni } from "../core/core";
 import { sheet } from "./closet";
+import { share } from "./columns.ts";
 import { once } from "./once";
 import {
   BARE,
@@ -78,7 +79,7 @@ interface Look {
   fine: THREE.InstancedMesh | null;
   far: THREE.InstancedMesh;
   worn: string | null;
-  cut: ReturnType<typeof uniform<"float", number>>;
+  cut: { value: number };
   head: Head | null;
   skull: THREE.Vector3;
   neck: THREE.Vector3;
@@ -110,34 +111,49 @@ const ADULT = /_Adult_/,
   NEAR = 26,
   ROOM = 40,
   MOVES = "strides-4";
+interface Person {
+  map: THREE.Texture;
+  table: Motions;
+  skull: THREE.Vector3;
+  neck: THREE.Vector3;
+  cut: { value: number };
+  head: Head | null;
+}
+const EMPTY = headOf();
+const personOf = (o: THREE.Object3D): Person => o.userData.person as Person;
+const each = <T>(node: T, get: (own: Person) => unknown): T =>
+  (node as { onObjectUpdate: (f: (drawn: { object: THREE.Object3D }) => unknown) => T }).onObjectUpdate(({ object }) =>
+    get(personOf(object)),
+  );
 const dress = (
   name: string,
-  map: THREE.Texture,
-  table: Motions,
-  skull: THREE.Vector3,
-  neck: THREE.Vector3,
-  cut: ReturnType<typeof uniform<"float", number>>,
-  beast = false,
-  head: Head | null = null,
-  fine = false,
-  glow = false,
+  first: Person,
+  {
+    beast = false,
+    faced = false,
+    glow = false,
+    fine,
+  }: { beast?: boolean; faced?: boolean; glow?: boolean; fine?: Head },
 ) => {
   const act = attribute<"vec4">("act", "vec4"),
     prior = attribute<"vec4">("prior", "vec4"),
     wear = attribute<"vec4">("wear", "vec4"),
-    bones = bonesIn(table),
-    neckAt = uniform(neck),
-    detail =
-      fine && head
-        ? features(head.fine, attribute<"vec4">("mood", "vec4"), attribute<"vec4">("mien", "vec4"))
-        : undefined;
+    bones = bonesIn(each(texture(first.table.value), ({ table }) => table.value)),
+    neck = each(uniform(new THREE.Vector3()), (own) => own.neck),
+    detail = fine
+      ? features(fine.fine, attribute<"vec4">("mood", "vec4"), attribute<"vec4">("mien", "vec4"))
+      : undefined;
   return personSurface(name, {
-    map: texture(map),
+    map: each(texture(first.map), ({ map }) => map),
     wear,
-    skull: uniform(skull),
-    cut,
+    marks: () => ({
+      garb: attribute<"vec4">("joints", "vec4").w,
+      puff: attribute<"vec4">("shares", "vec4").w,
+    }),
+    skull: each(uniform(new THREE.Vector3()), ({ skull }) => skull),
+    cut: each(uniform(0), ({ cut }) => cut.value),
     beast,
-    head,
+    head: faced ? (o) => personOf(o).head ?? EMPTY : null,
     detail,
     glow,
     cabin: !beast,
@@ -147,7 +163,7 @@ const dress = (
         beat: act,
         prior,
         frame: now.time.mul(act.z).add(act.w),
-        neck: neckAt,
+        neck,
         wear,
         p,
         n,
@@ -156,6 +172,13 @@ const dress = (
         beast,
       }),
   });
+};
+const suits = new Map<string, ReturnType<typeof dress>>();
+const suitOf = (first: Person, of: { beast: boolean; faced: boolean; glow: boolean }): ReturnType<typeof dress> => {
+  const name = ["person", of.beast && "beast", of.faced && "faced", of.glow && "glow"].filter(Boolean).join(" "),
+    had = suits.get(name) ?? dress(name, first, of);
+  suits.set(name, had);
+  return had;
 };
 export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const out = new THREE.BufferGeometry();
@@ -184,31 +207,6 @@ export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeom
   return out;
 };
 const still = new Map<string, Uint16Array>();
-const shared = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
-const share = (to: THREE.BufferGeometry, from: THREE.BufferGeometry): THREE.BufferGeometry => {
-  let packed = shared.get(from);
-  if (!packed) {
-    packed = new THREE.BufferGeometry().setIndex(from.getIndex());
-    for (const [name, field] of Object.entries(from.attributes)) packed.setAttribute(name, field);
-    const names = ["joints", "shares", "garb", "puff", "kind"].filter((name) => from.hasAttribute(name));
-    const inputs = names.map((name) => from.getAttribute(name));
-    const stride = inputs.reduce((sum, a) => sum + a.itemSize, 0);
-    const count = from.getAttribute("position").count;
-    const data = new THREE.InterleavedBuffer(new Float32Array(count * stride), stride);
-    let offset = 0;
-    for (const [i, source] of inputs.entries()) {
-      const field = new THREE.InterleavedBufferAttribute(data, source.itemSize, offset);
-      for (let j = 0; j < count; j += 1)
-        for (let k = 0; k < source.itemSize; k += 1) field.setComponent(j, k, source.getComponent(j, k));
-      packed.setAttribute(names[i], field);
-      offset += source.itemSize;
-    }
-    shared.set(from, packed);
-  }
-  for (const [name, a] of Object.entries(packed.attributes)) to.setAttribute(name, a);
-  return to.setIndex(packed.getIndex());
-};
-
 const instanceRows = (mesh: THREE.InstancedMesh, names: string[]) => {
   const stride = 4 * names.length;
   const rows = new THREE.InstancedInterleavedBuffer(
@@ -414,12 +412,16 @@ const bodies = (
       ]);
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])),
       neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])),
-      cut = uniform(cutOf(k)),
+      cut = { value: cutOf(k) },
       head = kind.beast || !ADULT.test(own(kind)) ? null : headOf();
-    const body = dress(kind.id, map, table, skull, neck, cut, kind.beast, head);
+    const beast = kind.beast ?? false,
+      person: Person = { map, table, skull, neck, cut, head },
+      body = suitOf(person, { beast, faced: Boolean(head), glow: false });
     const many = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const own = share(new THREE.BufferGeometry(), g),
         mesh = new THREE.InstancedMesh(own, m, ROOM);
+      mesh.name = kind.id;
+      mesh.userData.person = person;
       instanceRows(mesh, ["act", "wear", "prior"]);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
@@ -430,7 +432,7 @@ const bodies = (
       return mesh;
     };
     const shines = () => {
-      const glows = many(away, dress(kind.id + " glow", map, table, skull, neck, cut, kind.beast, null, false, true));
+      const glows = many(away, suitOf(person, { beast, faced: false, glow: true }));
       glows.renderOrder = 8;
       glows.receiveShadow = false;
       return glows;
@@ -450,9 +452,11 @@ const bodies = (
         .then(([f, map, table]) => {
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
-            m = dress(all[k].id + " face", map, table, look.skull, look.neck, look.cut, false, head, true),
+            person: Person = { map, table, skull: look.skull, neck: look.neck, cut: look.cut, head },
+            m = dress(all[k].id + " face", person, { faced: true, fine: head }),
             geometry = share(new THREE.BufferGeometry(), f.geometry),
             mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
+          mesh.userData.person = person;
           head.fine.uBrow.value.set(
             round1[0],
             round1[1],
