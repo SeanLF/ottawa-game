@@ -5,8 +5,7 @@ import { dry } from "./dry.ts";
 export type Work = Generator<"more" | "frame" | "wait", void>;
 export type Put = (o: THREE.Object3D) => Work;
 const LONGEST = 900,
-  LAYER = 9,
-  AT_ONCE = 6;
+  LAYER = 9;
 const only = (meshes: readonly THREE.Mesh[], what: () => void): void => {
   const kept = meshes.map((m) => ({
       mask: m.layers.mask,
@@ -82,9 +81,9 @@ export const ready = (
       if (o instanceof THREE.Light) o.layers.enable(LAYER);
     });
     let waiting = 0;
-    for (let k = 0; k < list.length; k += AT_ONCE) {
+    for (const mesh of list) {
       waiting += 1;
-      only(list.slice(k, k + AT_ONCE), () => {
+      only([mesh], () => {
         void draw(scene, lens).finally(() => {
           waiting -= 1;
         });

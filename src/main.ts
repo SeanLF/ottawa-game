@@ -1333,10 +1333,10 @@ renderer.domElement.addEventListener("webglcontextlost", () => {
   window.setTimeout(again, LOST);
 });
 
-const paint = (now: number, longer = 1): void => {
+const paint = (now: number, longer = 1, inGame = false): void => {
   const town = {
     city: { kind: "city" as const, scene, camera },
-    draw: (views: Parameters<typeof seen.draw>[0]) => seen.draw(views, longer),
+    draw: (views: Parameters<typeof seen.draw>[0]) => seen.draw(views, longer, inGame),
   };
   if (indoor) indoor.draw(town);
   else town.draw([town.city]);
@@ -2538,7 +2538,7 @@ beat.start((now) => {
   if (clear && !probe.lacks("paint")) {
     sorts.hide();
     log.draw(() => {
-      paint(now, longer);
+      paint(now, longer, curtain.phase === "open");
     });
     sorts.back();
   }

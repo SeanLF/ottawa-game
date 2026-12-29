@@ -7,7 +7,8 @@ const hall = () => {
   const scene = new THREE.Scene(),
     home = new THREE.Group(),
     drawn = new Set<THREE.Object3D>();
-  const waits: (() => void)[] = [];
+  const waits: (() => void)[] = [],
+    batches: number[] = [];
   home.visible = false;
   scene.add(home, new THREE.DirectionalLight());
   const prep = ready(
@@ -16,20 +17,24 @@ const hall = () => {
     new THREE.PerspectiveCamera(),
     () => undefined,
     (_, lens) => {
+      let batch = 0;
       scene.traverseVisible((o) => {
-        if (o instanceof THREE.Mesh && o.layers.test(lens.layers)) drawn.add(o);
+        if (!(o instanceof THREE.Mesh) || !o.layers.test(lens.layers)) return;
+        drawn.add(o);
+        batch += 1;
       });
+      batches.push(batch);
       return new Promise<void>((yes) => {
         waits.push(yes);
       });
     },
   );
-  return { prep, home, drawn, done: () => waits.forEach((one) => one()) };
+  return { prep, home, drawn, batches, done: () => waits.forEach((one) => one()) };
 };
 const mesh = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
 
 test("a hall is ready only when each of its meshes was drawn once out of sight and the graphics card has finished", async () => {
-  const { prep, home, drawn, done } = hall(),
+  const { prep, home, drawn, batches, done } = hall(),
     group = new THREE.Group().add(...Array.from({ length: 20 }, mesh));
   let open = false;
   prep.add(
@@ -41,6 +46,7 @@ test("a hall is ready only when each of its meshes was drawn once out of sight a
   );
   for (let k = 0; k < 5; k += 1) prep.run(20, true);
   assert.equal(drawn.size, 20);
+  assert.deepEqual(batches, Array(20).fill(1));
   assert.equal(open, false);
   done();
   await new Promise((yes) => setTimeout(yes, 0));

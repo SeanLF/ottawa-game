@@ -31,6 +31,7 @@ type Frame = Picture<THREE.Scene, THREE.PerspectiveCamera>;
 type City = CityView<THREE.Scene, THREE.PerspectiveCamera>;
 type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
 class Renderer extends THREE.WebGPURenderer {
+  declare deferShaderBuilds: boolean;
   dress: ReturnType<typeof dresser> | null = null;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
     const casting = scene.overrideMaterial !== null,
@@ -229,16 +230,19 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   drawsInto((target, scene, camera, clear, layer) => {
     const was = real.getRenderTarget(),
       auto = real.autoClear,
+      deferred = real.deferShaderBuilds,
       tone = real.getClearColor(new THREE.Color() as never),
       alpha = real.getClearAlpha();
     real.setRenderTarget(target as unknown as THREE.RenderTarget, layer);
     real.setClearColor(0, 0);
     real.autoClear = clear;
     atOnce = true;
+    real.deferShaderBuilds = false;
     try {
       real.render(scene, camera);
     } finally {
       atOnce = false;
+      real.deferShaderBuilds = deferred;
     }
     real.setRenderTarget(was);
     real.setClearColor(tone, alpha);
@@ -271,7 +275,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       return { name: "shaders", all: 1, done: Number(settled) };
     },
     look: (light: () => Light, sun: THREE.DirectionalLight) => ({
-      draw: (views: Frame, longer = 1): void => {
+      draw: (views: Frame, longer = 1, inGame = false): void => {
         if (busy || pictures.full()) return;
         if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
         renderer.shadowMap.needsUpdate = late = false;
@@ -280,7 +284,12 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         now.night.value = uni.uNight.value;
         now.snow.value = uni.uSeason.value.x;
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        paint(views);
+        real.deferShaderBuilds = inGame;
+        try {
+          paint(views);
+        } finally {
+          real.deferShaderBuilds = false;
+        }
         if (queue) pictures.send(queue.onSubmittedWorkDone());
       },
     }),
