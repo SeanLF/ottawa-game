@@ -62,7 +62,7 @@ const STUFFS: readonly Stuff[] = [
     ...spacing(size, high),
   }),
   fittingsOf = Object.entries(FIT)
-    .filter(([kind]) => kind !== "space")
+    .filter(([kind]) => kind !== "space" && !["robe", "robe_red", "robe_sash"].includes(kind))
     .map(([kind, { size, sort }]) => ({
       ...row(`inside:fitting:${kind}`, kind, size, 1.4, sort),
     })),

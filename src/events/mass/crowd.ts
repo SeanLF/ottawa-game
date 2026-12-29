@@ -6,7 +6,6 @@ import {
   attribute,
   cameraPosition,
   float,
-  fwidth,
   mix,
   positionGeometry,
   smoothstep,
@@ -20,6 +19,7 @@ import {
 } from "three/tsl";
 import { now } from "../../draw/blocks/now.ts";
 import { Surface } from "../../draw/blocks/surface.ts";
+import { cheekAt } from "../../people/cloth-effects.ts";
 import { leafAt } from "../../people/cloth-stitch.ts";
 import { paler } from "../../people/cloth-pattern.ts";
 import { DYES, LEAST, LOW, MILLI, ROOM, SPARSEST, STEP, WAYS } from "./look.ts";
@@ -152,15 +152,12 @@ const waveOf = (seat: Seat) => {
       .mul(
         float(0.5).add(float(0.5).mul(time.mul(own1.add(1.3)).add(rest.x.mul(4)).add(own1.mul(40)).sin())),
       ) as unknown as F,
-    shirtPart = part.greaterThan(1.5).and(part.lessThan(2.5)),
-    shirtWaveZ = float(0.05)
+    flagPart = part.greaterThan(1.5).and(part.lessThan(2.5)),
+    flagWaveZ = float(0.05)
       .mul(rest.x)
       .mul(rest.x.mul(9).sub(time.mul(9)).add(own1.mul(40)).sin()) as unknown as F,
-    moved1 = part.greaterThan(4.5).select(moved0.sub(vec3(0, 0, capeWave)), moved0) as unknown as V3,
-    moved2 = shirtPart.select(
-      moved1.add(vec3(0, float(0.03).mul(rest.x).negate(), shirtWaveZ)),
-      moved1,
-    ) as unknown as V3;
+    moved1 = part.equal(5).select(moved0.sub(vec3(0, 0, capeWave)), moved0) as unknown as V3,
+    moved2 = flagPart.select(moved1.add(vec3(0, float(0.03).mul(rest.x).negate(), flagWaveZ)), moved1) as unknown as V3;
   return { moved: moved2, hop, own1 };
 };
 type Wave = ReturnType<typeof waveOf>;
@@ -239,7 +236,7 @@ const clothOf = (say: V4, vRest: V2, fine: boolean): V3 => {
       ? whiteCap.xor(leaf(vec2(vRest.x.mul(330), float(11.5).sub(vRest.y.sub(0.052).mul(330))) as unknown as V2))
       : whiteCap,
     hat = capWhite.select(white, vec3(0.5, 0.01, 0.016)) as unknown as V3,
-    shirt = vRest.x
+    flag = vRest.x
       .sub(0.5)
       .abs()
       .greaterThan(0.25)
@@ -256,77 +253,37 @@ const clothOf = (say: V4, vRest: V2, fine: boolean): V3 => {
           foam1,
           say.w
             .greaterThan(2.5)
-            .select(hat, say.w.greaterThan(1.5).select(shirt, say.w.greaterThan(0.5).select(brown, brown))),
+            .select(hat, say.w.greaterThan(1.5).select(flag, say.w.greaterThan(0.5).select(brown, brown))),
         ),
     ) as unknown as V3;
 };
-const skinOf = (map: THREE.Texture, fine: boolean, close: boolean, seen: Seen): V3 => {
-  const { say, vRest, vSpot, vDye } = seen,
-    x = vRest.x.abs() as unknown as F,
-    y = vRest.y as unknown as F;
-  let mine: V2 = vec2(0, 0) as unknown as V2,
-    skin: V3 = vDye,
-    fold: F = float(1) as unknown as F,
-    head1: Node<"bool"> = y.greaterThan(1.5);
-  if (fine) {
-    const raw = (texture(map, vSpot) as unknown as V4).rgb as unknown as V3,
-      lod = (texture(map, vSpot).level(float(4)) as unknown as V4).rgb as unknown as V3;
-    mine = (close ? vSpot : (vSpot.mul(vec2(2, 4)).fract() as unknown as V2)) as unknown as V2;
-    skin = (close ? paler(raw) : raw) as unknown as V3;
-    head1 = mine.x.greaterThan(0.6667);
-    fold = skin
-      .dot(vec3(0.33))
-      .div(lod.dot(vec3(0.33)).max(0.01))
-      .clamp(0.72, 1.2) as unknown as F;
-  }
-  const soft1 = fwidth(y).add(0.003) as unknown as F,
-    sleeve = x.sub(0.21).mul(0.72).sub(y.sub(1.43).mul(0.69)) as unknown as F,
-    on1 = smoothstep(float(0.9).sub(soft1), float(0.9).add(soft1), y)
-      .mul(
-        x
-          .lessThan(0.26)
-          .select(float(1), float(1).sub(smoothstep(float(0.23).sub(soft1), float(0.23).add(soft1), sleeve))),
-      )
-      .mul(
-        float(1).sub(
-          float(1)
-            .sub(smoothstep(0.08, 0.088, x))
-            .mul(smoothstep(float(1.455).sub(soft1), float(1.455).add(soft1), y.add(x.mul(0.35)) as unknown as F)),
-        ),
-      ) as unknown as F,
-    shirt0 = dyeAt(say.x.add(0.5).floor() as unknown as F),
-    shirtL = fine
-      ? say.y
-          .greaterThan(0.5)
-          .and(x.lessThan(0.13))
-          .and(leaf(vec2(x.mul(78), float(11.5).sub(y.sub(1.24).mul(78))) as unknown as V2))
-      : null,
-    shirt = shirtL
-      ? (shirtL.select(
-          shirt0.g.greaterThan(0.4).select(vec3(0.5, 0.01, 0.016), vec3(0.8, 0.79, 0.76)) as unknown as V3,
-          shirt0,
-        ) as unknown as V3)
-      : shirt0,
-    dressed = mix(skin, shirt.mul(float(0.55).add(fold.mul(0.45))), on1) as unknown as V3,
-    skinCol = head1.select(skin, dressed) as unknown as V3,
-    cheek1 = mine.sub(vec2(0.66667, 0)).mul(vec2(3, 2)) as unknown as V2,
-    cheek = fine
-      ? head1
-          .and(say.z.greaterThan(0.5))
-          .and(cheek1.y.lessThan(0.6))
-          .and(
-            leaf(
-              vec2(
-                cheek1.x.sub(0.5).abs().sub(0.095).mul(330),
-                float(11.5).add(cheek1.y.sub(0.4).mul(300)),
-              ) as unknown as V2,
-            ),
-          )
-      : null;
-  return (cheek ? cheek.select(mix(skinCol, vec3(0.5, 0.012, 0.018), 0.85) as unknown as V3, skinCol) : skinCol) as V3;
+const skinOf = (map: THREE.Texture, fine: boolean, close: boolean, { say, vSpot, vDye }: Seen): V3 => {
+  if (!fine) return vDye;
+  const raw = texture(map, vSpot).rgb,
+    skin = close ? paler(raw) : raw,
+    at = close ? vSpot : vSpot.mul(vec2(2, 4)).fract(),
+    facePaint = say.z.greaterThan(0.5).and(say.w.abs().lessThan(0.5)).and(at.x.greaterThan(0.6667));
+  const mark = facePaint.select(cheekAt(skin, at), skin);
+  return say.w.lessThan(-3.5).select(vDye, mark) as V3;
 };
-const paintOf = (map: THREE.Texture, fine: boolean, close: boolean, seen: Seen): V3 =>
-  seen.say.w.greaterThan(0.5).select(clothOf(seen.say, seen.vRest, fine), skinOf(map, fine, close, seen)) as V3;
+const teeAt = ({ say, vRest }: Seen, fine: boolean): V3 => {
+  const dye = dyeAt(say.x.add(0.5).floor()),
+    leafInk = dye.g.greaterThan(0.4).select(vec3(0.5, 0.01, 0.016), vec3(0.89, 0.85, 0.77)),
+    leafed = say.y.greaterThan(0.5).and(say.w.greaterThan(-1.5));
+  const badge = leaf(vec2(vRest.x.sub(0.5).mul(1.05 * 92), float(11.5).sub(vRest.y.mul(2).sub(1.23).mul(92))));
+  const shirt = fine ? leafed.and(badge).select(leafInk, dye) : dye;
+  return say.w.lessThan(-2.5).select(vec3(0.021, 0.018, 0.026), shirt) as V3;
+};
+const paintOf = (map: THREE.Texture, fine: boolean, close: boolean, seen: Seen): V3 => {
+  const part = seen.say.w;
+  return part.greaterThan(0.5).select(
+    clothOf(seen.say, seen.vRest, fine),
+    part
+      .lessThan(-0.5)
+      .and(part.greaterThan(-3.5))
+      .select(teeAt(seen, fine), skinOf(map, fine, close, seen)),
+  ) as V3;
+};
 export const crowdOf = (map: THREE.Texture, fine: boolean, close: boolean, name: string, own: CrowdOwn): Surface =>
   new Surface(
     name,

@@ -39,6 +39,9 @@ export const CUTS = [
   "band",
   "field",
   "stripes",
+  "tee",
+  "captain",
+  "robe",
 ] as const;
 export const SERGE: Wear = [0x9e1218, 0x8a6b45, 0x4a2a18, WORN.hat + WORN.gloves + WORN.boots + 16];
 const { chill, deep, needs, pieces, coats, accents, leather, legs } = table,
@@ -51,7 +54,17 @@ const one = (of: Record<string, number>, at: number): number => {
 const attire: Readonly<Record<string, Row | undefined>> = table.attire;
 const ownCoats = table.suits as unknown as Record<
     string,
-    { coat?: { cut: string; coat: string; second: string; leather: string; on: (keyof typeof WORN)[] } } | undefined
+    | {
+        coat?: {
+          cut: string;
+          coat: string;
+          second: string;
+          leather: string;
+          on: (keyof typeof WORN)[];
+          facePaint?: boolean;
+        };
+      }
+    | undefined
   >,
   inkOf = (colour: string): number => Number.parseInt(colour.slice(1), 16);
 export const coatOf = (suit: string): { cut: string; wear: Wear } | null => {
@@ -59,7 +72,12 @@ export const coatOf = (suit: string): { cut: string; wear: Wear } | null => {
   if (!own) return null;
   return {
     cut: own.cut,
-    wear: [inkOf(own.coat), inkOf(own.second), inkOf(own.leather), own.on.reduce((sum, piece) => sum + WORN[piece], 0)],
+    wear: [
+      inkOf(own.coat),
+      inkOf(own.second),
+      inkOf(own.leather),
+      own.on.reduce((sum, piece) => sum + WORN[piece], own.facePaint ? FACEPAINT : 0),
+    ],
   };
 };
 export const rowOf = (id: string): Row => people[id] ?? attire[id.split("-")[1]] ?? { cut: "parka" };
@@ -122,24 +140,21 @@ export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear 
 ];
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [
-  -1 - colour,
-  2 + (leafed ? 1 : 0) + (painted ? 2 : 0),
-  0,
-  0,
+  colour,
+  leafed ? ((colour & 0xff00) > 0xaa00 ? 0xc4141c : 0xf4eee3) : colour,
+  0x282631,
+  WORN.boots + (painted ? FACEPAINT : 0),
 ];
-export const captain = (colour: number): Wear => [-1 - colour, 7, 0, 0];
 export const ILL = 128,
   GREY = 1024,
   BARE = 2048,
-  ABOARD = 4096;
+  ABOARD = 4096,
+  FACEPAINT = 8192;
 const AGED_MODEL = "old";
-export const rimOf = (id: string, model: string): number =>
-  model.includes(AGED_MODEL)
-    ? (table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet"
-      ? 2
-      : 1
-    : model === "" || model.includes("coat")
-      ? 0
-      : (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat === "helmet"
-        ? 3
-        : 1;
+export const rimOf = (id: string, model: string): number => {
+  if (model.includes(AGED_MODEL))
+    return (table.olden.people as Record<string, { hat?: string | false } | undefined>)[id]?.hat === "bonnet" ? 2 : 1;
+  if (model === "" || model.includes("coat")) return 0;
+  const hat = (table.suits as Record<string, { row: { hat: string | false } } | undefined>)[model]?.row.hat;
+  return hat === "helmet" ? 3 : hat === "knit" ? 0 : 1;
+};

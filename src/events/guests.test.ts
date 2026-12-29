@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { FACEPAINT, WORN } from "../people/clothes.ts";
 import { doing, lookOf, turned } from "./guests.ts";
 import { MOVES } from "./moves.ts";
 
@@ -14,7 +15,15 @@ test("guests of Canada Day come in red or white, some with a flag, and always in
     0.45,
   );
   assert.equal(new Set(many.map((k) => lookOf(k).wear[0])).size, 2);
-  assert.ok(many.every((k) => lookOf(k).wear[0] < 0 && lookOf(k).wear[1] >= 2 && lookOf(k).wear[1] <= 5));
+  assert.ok(many.every((k) => lookOf(k).wear[0] >= 0 && (lookOf(k).wear[3] & WORN.boots) !== 0));
+  near(
+    share((k) => lookOf(k).wear[0] !== lookOf(k).wear[1]),
+    0.6,
+  );
+  near(
+    share((k) => (lookOf(k).wear[3] & FACEPAINT) !== 0),
+    0.4,
+  );
   assert.deepEqual(lookOf(7), lookOf(7));
 });
 test("when planes come everybody who stands looks up, some film it and some wave; whoever sits stays seated", () => {

@@ -324,7 +324,7 @@ const Costumes = ({ r }: { r: Recipe }) => {
           name={id === "none" ? says.page.own : nameOf(id, r.body)}
           on={id === r.costume && !outfit}
           where={shut(id)}
-          picture={`url(${pictureOf(`costumes-${small ? SMALL[r.body] : r.body}`)}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`}
+          picture={`url(${pictureOf(`costumes-2-${small ? SMALL[r.body] : r.body}`)}) ${(k / (DRESSED.length - 1)) * 100}% 0 / ${DRESSED.length * 100}% 100%`}
           pick={() => change({ costume: id })}
         />
       ))}
