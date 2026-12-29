@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import laid from "../events/laid.json" with { type: "json" };
 import { load } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
@@ -32,9 +33,71 @@ const EXTRAS: Extra[] = [
   { name: "bench", label: "canal bench", radius: 1.4, height: 1 },
   { name: "fire", label: "canal fire", radius: 2.4, height: 1 },
   { name: "boards", label: "rink boards", radius: 14, height: 1.4 },
+  { name: "xmas_tree", label: "Christmas tree", radius: 2.4, height: 6.7 },
 ];
+const xmas = async (): Promise<THREE.Object3D> => {
+  const [{ resolve }, { treeOf }] = await Promise.all([import("../design/things.ts"), import("../green/grove.ts")]),
+    flat = resolve("event:xmas_tree"),
+    fir = flat.find((one) => one.leaf === "event:xmas_fir"),
+    lights = flat.find((one) => one.leaf === "event:xmas_lights"),
+    star = flat.find((one) => one.leaf === "event:xmas_star"),
+    group = new THREE.Group();
+  if (!fir || !lights || !star) throw new Error("no Christmas tree parts");
+  const high = fir.matrix[5],
+    wide = high * shapes.spruce.wide;
+  group.add(await treeOf("spruce", high, wide));
+  const count = 160,
+    points = Array.from({ length: count }, (_, k) => {
+      const u = k / (count - 1),
+        a = u * Math.PI * 16,
+        r = wide * (1 - u) * 0.92 + 0.08;
+      return new THREE.Vector3(Math.cos(a) * r, 0.8 + u * (high - 1.4), Math.sin(a) * r);
+    }),
+    cord = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 320, 0.012, 4),
+      new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.8 }),
+    ),
+    bulbs = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.05, 8, 6),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd27a,
+        emissive: 0xffb347,
+        emissiveIntensity: 2.4,
+        roughness: 0.3,
+      }),
+      count,
+    ),
+    place = new THREE.Matrix4();
+  points.forEach((p, k) => bulbs.setMatrixAt(k, place.makeTranslation(p.x, p.y, p.z)));
+  bulbs.instanceMatrix.needsUpdate = true;
+  if (lights.matrix.length < 16) throw new Error("no lights matrix");
+  group.add(cord, bulbs);
+  const outer = 0.42,
+    inner = 0.19,
+    shape = new THREE.Shape();
+  for (let k = 0; k < 10; k += 1) {
+    const a = (k * Math.PI) / 5 + Math.PI / 2,
+      r = k % 2 ? inner : outer;
+    if (k === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  shape.closePath();
+  const starMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false }),
+    new THREE.MeshStandardMaterial({
+      color: 0xffe27a,
+      emissive: 0xffcc33,
+      emissiveIntensity: 1.8,
+      roughness: 0.3,
+    }),
+  );
+  starMesh.position.set(star.matrix[12], star.matrix[13], star.matrix[14]);
+  group.add(starMesh);
+  return group;
+};
 const stop = (k: number) => ({ line: 0, k, x: 0, y: 0, ux: 1, uy: 0, left: 12, right: 12, level: 0 });
 const extraOf = async (name: string): Promise<THREE.Object3D> => {
+  if (name === "xmas_tree") return xmas();
   if (name === "boards") {
     const [{ build }, { loopOf }] = await Promise.all([import("../rinks/build.ts"), import("../rinks/turn.ts")]),
       ring: [number, number][] = [
