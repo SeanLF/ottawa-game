@@ -220,6 +220,11 @@
       "src/water/comfort.ts": [
         "flags.frustumCulled = false;"
       ]
+    },
+    "Every instance moves each frame, and three.js would need a new bounding sphere each time.": {
+      "src/traffic/fine.ts": [
+        "draw.frustumCulled = false;"
+      ]
     }
   },
   "sides": {
