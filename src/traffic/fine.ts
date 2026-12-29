@@ -19,6 +19,7 @@ import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import kinds from "./fine.json" with { type: "json" };
 import type { Yard } from "./wheels.ts";
 
+import finish from "./fine-paint.json" with { type: "json" };
 import { float, vec3 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { coated, coatRow } from "../taking/livery.ts";
@@ -70,6 +71,7 @@ const bodyMaterial = (spec: Spec, police: boolean) => {
     head = right.mix(lamps.x, lamps.y),
     tail = right.mix(lamps.z, lamps.w),
     sign = step(attribute<"float">("partId", "float").sub(CAR_PARTS.SIGN).abs(), 0.25);
+  material.aoNode = (material.aoNode as Node<"float">).pow(finish.occlusionPower);
   material.emissiveNode = emissive.mul(front.mix(tail, head).max(sign));
   return material;
 };

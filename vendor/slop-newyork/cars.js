@@ -2771,6 +2771,7 @@ function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
   mat.roughnessNode = surface.get('roughness');
   mat.metalnessNode = surface.get('metalness');
   mat.emissiveNode = surface.get('emissive');
+  mat.aoNode = ao;
   mat.normalNode = surface.get('normal');
 
   _carMaterialCache.set(cacheKey, mat);
