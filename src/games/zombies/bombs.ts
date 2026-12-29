@@ -34,7 +34,7 @@ export const bombs = (
     axis = new THREE.Vector3(1, 0, 0.4).normalize(),
     one = new THREE.Vector3(1, 1, 1);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  Object.assign(mesh, { name: "grenades", frustumCulled: false, count: 0, visible: false });
+  Object.assign(mesh, { name: "grenades", count: 0, visible: false });
   view.scene.add(mesh);
   let all: Flight[] = [],
     last = -9;
@@ -84,6 +84,7 @@ export const bombs = (
         );
       });
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
       fly.step(dt);
       light.step(dt, uni.uNight.value);
     },

@@ -2,6 +2,7 @@ import { existsSync, realpathSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin, type ProxyOptions } from "vite";
+import { fewer } from "./vite.chunks.ts";
 import open from "./vite.open.ts";
 const back = process.env.BACK ?? "http://127.0.0.1:8318",
   door = process.env.DOOR ?? "http://127.0.0.1:8319",
@@ -85,7 +86,7 @@ export default process.env.PUBLIC
         proxy,
       },
       preview: { host: "127.0.0.1", port, strictPort: true, allowedHosts: also ? [also] : [], headers: {}, proxy },
-      build: { target: "esnext", sourcemap: "hidden", emptyOutDir: false },
+      build: { target: "esnext", rolldownOptions: fewer, sourcemap: "hidden", emptyOutDir: false },
       optimizeDeps: {
         exclude: ["maplibre-gl", "@/jsx/jsx-runtime", "@/jsx/jsx-dev-runtime"],
         include: ["react/jsx-runtime", "react/jsx-dev-runtime", "earcut"],

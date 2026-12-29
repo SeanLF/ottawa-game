@@ -137,7 +137,7 @@ const TONES = [
 const holes = new WeakMap<THREE.Material, F>();
 const makers = (world: World) => {
   const coats = houseSkins(world);
-  let parts: THREE.NodeMaterial | null = null;
+  const parts = new Map<THREE.Side, THREE.NodeMaterial>();
   return {
     ground: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
@@ -170,14 +170,19 @@ const makers = (world: World) => {
     },
     paving: (key: string) => pavingSkin(world, optionsOf(key, "paving").pattern),
     house: (key: string) => coats[optionsOf(key, "house").coat],
-    piece: (key: string) => {
+    piece: (key: string, side?: THREE.Side) => {
       const look = materialLook(key);
-      return look?.kind === "piece"
-        ? (parts ??= grassed(
-            world,
-            wallSkin(world, partWall(), look.side === "front" ? THREE.FrontSide : THREE.DoubleSide),
-          ))
-        : stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7, "thing");
+      if (look?.kind === "piece") {
+        const facing = side ?? (look.side === "front" ? THREE.FrontSide : THREE.DoubleSide),
+          old = parts.get(facing);
+        if (old) return old;
+        const skin = grassed(world, wallSkin(world, partWall(), facing));
+        parts.set(facing, skin);
+        return skin;
+      }
+      const skin = stoneSkin(world, key, three("color").rgb.mul(ofObject.color()), 0.7, "thing");
+      if (side !== undefined) skin.side = side;
+      return skin;
     },
     masonry: (key: string) => {
       const { shore } = optionsOf(key, "masonry"),
@@ -412,12 +417,13 @@ export const dresser = (world: World) => {
       return null;
     }
     const states = STATES.map((name) => m[name as keyof THREE.Material]).join(),
+      landmarkSide = m.userData.dressed === true ? m.side : undefined,
       sort =
         kind === "plain"
           ? `plain ${states} ${Boolean(m.map)} ${Boolean(m.emissiveMap)} ${m.vertexColors && has("color")}`
           : kind === "leaf" || kind === "bark" || kind === "shrub"
             ? `${kind} ${m.colorWrite} ${has("color")}`
-            : `${kind} ${kind === "piece" ? sortOf(key) : SHARED.has(kind) ? key.slice(0, 5) : key}`,
+            : `${kind} ${kind === "piece" ? `${sortOf(key)} ${landmarkSide ?? ""}` : SHARED.has(kind) ? key.slice(0, 5) : key}`,
       had = shared.get(sort);
     if (had) return had;
     const fresh =
@@ -427,7 +433,9 @@ export const dresser = (world: World) => {
           ? shrubbed(m)
           : kind === "leaf" && !has("color")
             ? make.bark()
-            : make[kind](key);
+            : kind === "piece"
+              ? make.piece(key, landmarkSide)
+              : make[kind](key);
     if (!m.colorWrite) Object.assign(fresh, { colorWrite: false, depthWrite: false });
     fresh.name ||= sort;
     shared.set(sort, fresh);

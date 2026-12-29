@@ -113,7 +113,7 @@ export const comfort = (scene: THREE.Scene) => {
   const many = <M extends THREE.Material>(g: THREE.BufferGeometry, m: M, count = MANY) => {
     const all = new THREE.InstancedMesh(g, m, count);
     all.count = 0;
-    all.frustumCulled = false;
+    all.visible = false;
     scene.add(all);
     return all;
   };
@@ -123,6 +123,7 @@ export const comfort = (scene: THREE.Scene) => {
     signs = winter.kinds.map(({ sign }) => many(new THREE.PlaneGeometry(1, 1), board(sign), MANY * 3)),
     flags = many(new THREE.PlaneGeometry(1, 1, 14, 5).translate(0.5, -0.5, 0), cloth()),
     lamps = Array.from({ length: winter.lamps }, () => new THREE.PointLight(0xffb066, 0, 9, 2));
+  flags.frustumCulled = false;
   for (const lamp of lamps) scene.add(lamp);
   const fires = Array.from({ length: winter.fires }, () => {
       const f = fire({ foot: winter.fire.foot });
@@ -194,15 +195,16 @@ export const comfort = (scene: THREE.Scene) => {
           lit += 1;
         }
       }
+      for (const m of [...trays, ...signs]) if (m.count) m.computeBoundingSphere();
       fires.forEach((f, k) => {
         f.all.userData.lit = k < lit;
       });
     },
     tend: (open: boolean, frost: boolean) => {
       const night = now.night.value;
-      for (const m of [...trays, ...signs]) m.visible = open;
+      for (const m of [...trays, ...signs]) m.visible = open && m.count > 0;
       for (const m of signs) (m.material as THREE.MeshStandardMaterial).emissiveIntensity = night * 0.9;
-      flags.visible = frost;
+      flags.visible = frost && flags.count > 0;
       lamps.forEach((lamp, k) => {
         lamp.visible = open && night > 0.03 && k < hung;
         lamp.intensity = night * 14;

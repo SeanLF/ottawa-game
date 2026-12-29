@@ -300,10 +300,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-welcome-near",
+  "id": "building:kit/parts38-welcome-near",
   "name": "Visitor Welcome Centre, 2019",
   "kind": "glb",
-  "file": "kit/parts37-welcome-near",
+  "file": "kit/parts38-welcome-near",
   "r": 39,
   "height": 19.5,
   "box": [
@@ -314,7 +314,7 @@
    11.13,
    79.7
   ],
-  "source": "kit/parts37-welcome",
+  "source": "kit/parts38-welcome",
   "levels": [
    "near",
    "far"
@@ -323,10 +323,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-folly-near",
+  "id": "building:kit/parts38-folly-near",
   "name": "Strathcona's Folly",
   "kind": "glb",
-  "file": "kit/parts37-folly-near",
+  "file": "kit/parts38-folly-near",
   "r": 10,
   "height": 5,
   "box": [
@@ -337,7 +337,7 @@
    0.4,
    -0.49
   ],
-  "source": "kit/parts37-folly",
+  "source": "kit/parts38-folly",
   "levels": [
    "near",
    "far"
@@ -345,10 +345,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-maman-near",
+  "id": "building:kit/parts38-maman-near",
   "name": "Maman",
   "kind": "glb",
-  "file": "kit/parts37-maman-near",
+  "file": "kit/parts38-maman-near",
   "r": 5,
   "height": 9.3,
   "box": [
@@ -359,7 +359,7 @@
    -0.07,
    -0.15
   ],
-  "source": "kit/parts37-maman",
+  "source": "kit/parts38-maman",
   "levels": [
    "near",
    "far"
@@ -367,10 +367,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-cauldron-near",
+  "id": "building:kit/parts38-cauldron-near",
   "name": "Maple leaf cauldron",
   "kind": "glb",
-  "file": "kit/parts37-cauldron-near",
+  "file": "kit/parts38-cauldron-near",
   "r": 2.5,
   "height": 4,
   "box": [
@@ -381,7 +381,7 @@
    0.06,
    -0.8
   ],
-  "source": "kit/parts37-cauldron",
+  "source": "kit/parts38-cauldron",
   "levels": [
    "near",
    "far"
@@ -390,10 +390,10 @@
   "square": 39
  },
  {
-  "id": "building:kit/parts37-garage-near",
+  "id": "building:kit/parts38-garage-near",
   "name": "City Hall car park",
   "kind": "glb",
-  "file": "kit/parts37-garage-near",
+  "file": "kit/parts38-garage-near",
   "r": 16,
   "height": 8,
   "box": [
@@ -404,7 +404,7 @@
    0.35,
    -0.6
   ],
-  "source": "kit/parts37-garage",
+  "source": "kit/parts38-garage",
   "levels": [
    "near",
    "far"
@@ -413,10 +413,10 @@
   "square": 49
  },
  {
-  "id": "building:kit/parts37-airport-near",
+  "id": "building:kit/parts38-airport-near",
   "name": "Ottawa airport terminal",
   "kind": "glb",
-  "file": "kit/parts37-airport-near",
+  "file": "kit/parts38-airport-near",
   "r": 270,
   "height": 135,
   "box": [
@@ -427,7 +427,7 @@
    11.41,
    -1
   ],
-  "source": "kit/parts37-airport",
+  "source": "kit/parts38-airport",
   "levels": [
    "near",
    "far"
@@ -436,10 +436,10 @@
   "square": 36
  },
  {
-  "id": "building:kit/parts37-aberdeen-near",
+  "id": "building:kit/parts38-aberdeen-near",
   "name": "Aberdeen Pavilion",
   "kind": "glb",
-  "file": "kit/parts37-aberdeen-near",
+  "file": "kit/parts38-aberdeen-near",
   "r": 52,
   "height": 30,
   "box": [
@@ -450,7 +450,7 @@
    0.25,
    -1
   ],
-  "source": "kit/parts37-aberdeen",
+  "source": "kit/parts38-aberdeen",
   "levels": [
    "near",
    "far"
@@ -459,10 +459,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-nature-near",
+  "id": "building:kit/parts38-nature-near",
   "name": "Canadian Museum of Nature",
   "kind": "glb",
-  "file": "kit/parts37-nature-near",
+  "file": "kit/parts38-nature-near",
   "r": 68,
   "height": 34,
   "box": [
@@ -473,7 +473,7 @@
    -0.1,
    -3
   ],
-  "source": "kit/parts37-nature",
+  "source": "kit/parts38-nature",
   "levels": [
    "near",
    "far"
@@ -482,10 +482,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-nature-lantern-near",
+  "id": "building:kit/parts38-nature-lantern-near",
   "name": "Nature Lantern",
   "kind": "glb",
-  "file": "kit/parts37-nature-lantern-near",
+  "file": "kit/parts38-nature-lantern-near",
   "r": 12,
   "height": 6,
   "box": [
@@ -496,7 +496,7 @@
    -0.05,
    5.86
   ],
-  "source": "kit/parts37-nature-lantern",
+  "source": "kit/parts38-nature-lantern",
   "levels": [
    "near",
    "far"
@@ -505,10 +505,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-railway-near",
+  "id": "building:kit/parts38-railway-near",
   "name": "Ottawa station",
   "kind": "glb",
-  "file": "kit/parts37-railway-near",
+  "file": "kit/parts38-railway-near",
   "r": 80,
   "height": 40,
   "box": [
@@ -519,7 +519,7 @@
    -0.45,
    -0.9
   ],
-  "source": "kit/parts37-railway",
+  "source": "kit/parts38-railway",
   "levels": [
    "near",
    "far"
@@ -528,10 +528,10 @@
   "square": 84
  },
  {
-  "id": "building:kit/parts37-adisoke-near",
+  "id": "building:kit/parts38-adisoke-near",
   "name": "Ādisōke",
   "kind": "glb",
-  "file": "kit/parts37-adisoke-near",
+  "file": "kit/parts38-adisoke-near",
   "r": 64,
   "height": 24,
   "box": [
@@ -542,7 +542,7 @@
    4.45,
    60.4
   ],
-  "source": "kit/parts37-adisoke",
+  "source": "kit/parts38-adisoke",
   "levels": [
    "near",
    "far"
@@ -551,10 +551,10 @@
   "square": 27
  },
  {
-  "id": "building:kit/parts37-cliff-near",
+  "id": "building:kit/parts38-cliff-near",
   "name": "Cliff Energy Centre",
   "kind": "glb",
-  "file": "kit/parts37-cliff-near",
+  "file": "kit/parts38-cliff-near",
   "r": 78,
   "height": 39,
   "box": [
@@ -565,7 +565,7 @@
    0.23,
    44.6
   ],
-  "source": "kit/parts37-cliff",
+  "source": "kit/parts38-cliff",
   "levels": [
    "near",
    "far"
@@ -574,10 +574,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-supreme-court-steps-near",
+  "id": "building:kit/parts38-supreme-court-steps-near",
   "name": "Steps of the Supreme Court",
   "kind": "glb",
-  "file": "kit/parts37-supreme-court-steps-near",
+  "file": "kit/parts38-supreme-court-steps-near",
   "r": 18,
   "height": 9,
   "box": [
@@ -588,7 +588,7 @@
    -3.78,
    -2
   ],
-  "source": "kit/parts37-supreme-court-steps",
+  "source": "kit/parts38-supreme-court-steps",
   "levels": [
    "near",
    "far"
@@ -597,10 +597,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-national-arts-centre-near",
+  "id": "building:kit/parts38-national-arts-centre-near",
   "name": "National Arts Centre",
   "kind": "glb",
-  "file": "kit/parts37-national-arts-centre-near",
+  "file": "kit/parts38-national-arts-centre-near",
   "r": 100,
   "height": 12,
   "box": [
@@ -611,7 +611,7 @@
    -7.31,
    -12
   ],
-  "source": "kit/parts37-national-arts-centre",
+  "source": "kit/parts38-national-arts-centre",
   "levels": [
    "near",
    "far"
@@ -620,10 +620,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-tabaret-near",
+  "id": "building:kit/parts38-tabaret-near",
   "name": "Tabaret Hall",
   "kind": "glb",
-  "file": "kit/parts37-tabaret-near",
+  "file": "kit/parts38-tabaret-near",
   "r": 58,
   "height": 17,
   "box": [
@@ -634,7 +634,7 @@
    3.39,
    -50.75
   ],
-  "source": "kit/parts37-tabaret",
+  "source": "kit/parts38-tabaret",
   "levels": [
    "near",
    "far"
@@ -643,10 +643,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-stewart-near",
+  "id": "building:kit/parts38-stewart-near",
   "name": "1 Stewart Street, University of Ottawa",
   "kind": "glb",
-  "file": "kit/parts37-stewart-near",
+  "file": "kit/parts38-stewart-near",
   "r": 24,
   "height": 12,
   "box": [
@@ -657,7 +657,7 @@
    4.94,
    -4
   ],
-  "source": "kit/parts37-stewart",
+  "source": "kit/parts38-stewart",
   "levels": [
    "near",
    "far"
@@ -666,10 +666,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-registry-near",
+  "id": "building:kit/parts38-registry-near",
   "name": "City Registry Office",
   "kind": "glb",
-  "file": "kit/parts37-registry-near",
+  "file": "kit/parts38-registry-near",
   "r": 10,
   "height": 5,
   "box": [
@@ -680,7 +680,7 @@
    -0.56,
    -2
   ],
-  "source": "kit/parts37-registry",
+  "source": "kit/parts38-registry",
   "levels": [
    "near",
    "far"
@@ -689,10 +689,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-rideau-near",
+  "id": "building:kit/parts38-rideau-near",
   "name": "Rideau Registry",
   "kind": "glb",
-  "file": "kit/parts37-rideau-near",
+  "file": "kit/parts38-rideau-near",
   "r": 46,
   "height": 23,
   "box": [
@@ -703,7 +703,7 @@
    6.52,
    -2
   ],
-  "source": "kit/parts37-rideau",
+  "source": "kit/parts38-rideau",
   "levels": [
    "near",
    "far"
@@ -712,10 +712,10 @@
   "square": 51
  },
  {
-  "id": "building:kit/parts37-court-near",
+  "id": "building:kit/parts38-court-near",
   "name": "Arts Court",
   "kind": "glb",
-  "file": "kit/parts37-court-near",
+  "file": "kit/parts38-court-near",
   "r": 44,
   "height": 13,
   "box": [
@@ -726,7 +726,7 @@
    -1.48,
    -3
   ],
-  "source": "kit/parts37-court",
+  "source": "kit/parts38-court",
   "levels": [
    "near",
    "far"
@@ -735,10 +735,10 @@
   "square": 56
  },
  {
-  "id": "building:kit/parts37-gaol-near",
+  "id": "building:kit/parts38-gaol-near",
   "name": "Carleton County Gaol",
   "kind": "glb",
-  "file": "kit/parts37-gaol-near",
+  "file": "kit/parts38-gaol-near",
   "r": 42,
   "height": 16,
   "box": [
@@ -749,7 +749,7 @@
    -2.28,
    -3
   ],
-  "source": "kit/parts37-gaol",
+  "source": "kit/parts38-gaol",
   "levels": [
    "near",
    "far"
@@ -758,10 +758,10 @@
   "square": 52
  },
  {
-  "id": "building:kit/parts37-thunderhead-near",
+  "id": "building:kit/parts38-thunderhead-near",
   "name": "Thunderhead",
   "kind": "glb",
-  "file": "kit/parts37-thunderhead-near",
+  "file": "kit/parts38-thunderhead-near",
   "r": 7.4,
   "height": 4,
   "box": [
@@ -772,7 +772,7 @@
    0,
    -1.4
   ],
-  "source": "kit/parts37-thunderhead",
+  "source": "kit/parts38-thunderhead",
   "levels": [
    "near",
    "far"
@@ -780,10 +780,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-museum-near",
+  "id": "building:kit/parts38-museum-near",
   "name": "Bank of Canada Museum",
   "kind": "glb",
-  "file": "kit/parts37-museum-near",
+  "file": "kit/parts38-museum-near",
   "r": 34,
   "height": 17,
   "box": [
@@ -794,7 +794,7 @@
    -9.09,
    -2
   ],
-  "source": "kit/parts37-museum",
+  "source": "kit/parts38-museum",
   "levels": [
    "near",
    "far"
@@ -803,10 +803,10 @@
   "square": 42
  },
  {
-  "id": "building:kit/parts37-watchmen-near",
+  "id": "building:kit/parts38-watchmen-near",
   "name": "The Three Watchmen",
   "kind": "glb",
-  "file": "kit/parts37-watchmen-near",
+  "file": "kit/parts38-watchmen-near",
   "r": 1.2,
   "height": 4,
   "box": [
@@ -817,7 +817,7 @@
    0,
    -1
   ],
-  "source": "kit/parts37-watchmen",
+  "source": "kit/parts38-watchmen",
   "levels": [
    "near",
    "far"
@@ -825,10 +825,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-veterans-near",
+  "id": "building:kit/parts38-veterans-near",
   "name": "National Aboriginal Veterans Monument",
   "kind": "glb",
-  "file": "kit/parts37-veterans-near",
+  "file": "kit/parts38-veterans-near",
   "r": 1.7,
   "height": 4,
   "box": [
@@ -839,7 +839,7 @@
    0,
    67.8
   ],
-  "source": "kit/parts37-veterans",
+  "source": "kit/parts38-veterans",
   "levels": [
    "near",
    "far"
@@ -848,10 +848,10 @@
   "square": 22
  },
  {
-  "id": "building:kit/parts37-peacekeeping-near",
+  "id": "building:kit/parts38-peacekeeping-near",
   "name": "Reconciliation, the Peacekeeping Monument",
   "kind": "glb",
-  "file": "kit/parts37-peacekeeping-near",
+  "file": "kit/parts38-peacekeeping-near",
   "r": 26,
   "height": 13,
   "box": [
@@ -862,7 +862,7 @@
    -2.2,
    -2
   ],
-  "source": "kit/parts37-peacekeeping",
+  "source": "kit/parts38-peacekeeping",
   "levels": [
    "near",
    "far"
@@ -871,10 +871,10 @@
   "square": 16
  },
  {
-  "id": "building:kit/parts37-refuge-near",
+  "id": "building:kit/parts38-refuge-near",
   "name": "Memorial to the Victims of Communism",
   "kind": "glb",
-  "file": "kit/parts37-refuge-near",
+  "file": "kit/parts38-refuge-near",
   "r": 14,
   "height": 7,
   "box": [
@@ -885,7 +885,7 @@
    0.4,
    1.2
   ],
-  "source": "kit/parts37-refuge",
+  "source": "kit/parts38-refuge",
   "levels": [
    "near",
    "far"
@@ -894,10 +894,10 @@
   "square": 51
  },
  {
-  "id": "building:kit/parts37-navy-near",
+  "id": "building:kit/parts38-navy-near",
   "name": "Royal Canadian Navy Monument",
   "kind": "glb",
-  "file": "kit/parts37-navy-near",
+  "file": "kit/parts38-navy-near",
   "r": 8,
   "height": 4,
   "box": [
@@ -908,7 +908,7 @@
    1.02,
    -1
   ],
-  "source": "kit/parts37-navy",
+  "source": "kit/parts38-navy",
   "levels": [
    "near",
    "far"
@@ -917,10 +917,10 @@
   "square": 66
  },
  {
-  "id": "building:kit/parts37-holocaust-near",
+  "id": "building:kit/parts38-holocaust-near",
   "name": "National Holocaust Monument",
   "kind": "glb",
-  "file": "kit/parts37-holocaust-near",
+  "file": "kit/parts38-holocaust-near",
   "r": 48,
   "height": 24,
   "box": [
@@ -931,7 +931,7 @@
    -8.26,
    -7.6
   ],
-  "source": "kit/parts37-holocaust",
+  "source": "kit/parts38-holocaust",
   "levels": [
    "near",
    "far"
@@ -940,10 +940,10 @@
   "square": 67
  },
  {
-  "id": "building:kit/parts37-kiweki-near",
+  "id": "building:kit/parts38-kiweki-near",
   "name": "Kìwekì Point",
   "kind": "glb",
-  "file": "kit/parts37-kiweki-near",
+  "file": "kit/parts38-kiweki-near",
   "r": 18,
   "height": 9,
   "box": [
@@ -954,7 +954,7 @@
    -20.64,
    67.05
   ],
-  "source": "kit/parts37-kiweki",
+  "source": "kit/parts38-kiweki",
   "levels": [
    "near",
    "far"
@@ -963,10 +963,10 @@
   "square": 15
  },
  {
-  "id": "building:kit/parts37-pidaban-near",
+  "id": "building:kit/parts38-pidaban-near",
   "name": "Pìdàban Footbridge",
   "kind": "glb",
-  "file": "kit/parts37-pidaban-near",
+  "file": "kit/parts38-pidaban-near",
   "r": 25,
   "height": 12.5,
   "box": [
@@ -977,7 +977,7 @@
    1.18,
    57.44
   ],
-  "source": "kit/parts37-pidaban",
+  "source": "kit/parts38-pidaban",
   "levels": [
    "near",
    "far"
@@ -986,10 +986,10 @@
   "square": 54
  },
  {
-  "id": "building:kit/parts37-moose-near",
+  "id": "building:kit/parts38-moose-near",
   "name": "Moose",
   "kind": "glb",
-  "file": "kit/parts37-moose-near",
+  "file": "kit/parts38-moose-near",
   "r": 0.9,
   "height": 4,
   "box": [
@@ -1000,7 +1000,7 @@
    0.8,
    70.96
   ],
-  "source": "kit/parts37-moose",
+  "source": "kit/parts38-moose",
   "levels": [
    "near",
    "far"
@@ -1009,10 +1009,10 @@
   "square": 50
  },
  {
-  "id": "building:kit/parts37-bear-near",
+  "id": "building:kit/parts38-bear-near",
   "name": "Bear",
   "kind": "glb",
-  "file": "kit/parts37-bear-near",
+  "file": "kit/parts38-bear-near",
   "r": 0.8,
   "height": 4,
   "box": [
@@ -1023,7 +1023,7 @@
    0.89,
    71.34
   ],
-  "source": "kit/parts37-bear",
+  "source": "kit/parts38-bear",
   "levels": [
    "near",
    "far"
@@ -1032,10 +1032,10 @@
   "square": 29
  },
  {
-  "id": "building:kit/parts37-thunderbird-near",
+  "id": "building:kit/parts38-thunderbird-near",
   "name": "Thunder Bird",
   "kind": "glb",
-  "file": "kit/parts37-thunderbird-near",
+  "file": "kit/parts38-thunderbird-near",
   "r": 1,
   "height": 4,
   "box": [
@@ -1046,7 +1046,7 @@
    -0.03,
    72.03
   ],
-  "source": "kit/parts37-thunderbird",
+  "source": "kit/parts38-thunderbird",
   "levels": [
    "near",
    "far"
@@ -1055,10 +1055,10 @@
   "square": 10
  },
  {
-  "id": "building:kit/parts37-jay-near",
+  "id": "building:kit/parts38-jay-near",
   "name": "Grey Jay, Wisakedjak",
   "kind": "glb",
-  "file": "kit/parts37-jay-near",
+  "file": "kit/parts38-jay-near",
   "r": 1,
   "height": 4,
   "box": [
@@ -1069,7 +1069,7 @@
    -0.86,
    71.63
   ],
-  "source": "kit/parts37-jay",
+  "source": "kit/parts38-jay",
   "levels": [
    "near",
    "far"
@@ -1078,10 +1078,10 @@
   "square": 50
  },
  {
-  "id": "building:kit/parts37-otter-near",
+  "id": "building:kit/parts38-otter-near",
   "name": "Otter",
   "kind": "glb",
-  "file": "kit/parts37-otter-near",
+  "file": "kit/parts38-otter-near",
   "r": 1.1,
   "height": 4,
   "box": [
@@ -1092,7 +1092,7 @@
    -0.69,
    70.91
   ],
-  "source": "kit/parts37-otter",
+  "source": "kit/parts38-otter",
   "levels": [
    "near",
    "far"
@@ -1101,10 +1101,10 @@
   "square": 76
  },
  {
-  "id": "building:kit/parts37-walleye-near",
+  "id": "building:kit/parts38-walleye-near",
   "name": "Walleye",
   "kind": "glb",
-  "file": "kit/parts37-walleye-near",
+  "file": "kit/parts38-walleye-near",
   "r": 1.2,
   "height": 4,
   "box": [
@@ -1115,7 +1115,7 @@
    -0.02,
    69.89
   ],
-  "source": "kit/parts37-walleye",
+  "source": "kit/parts38-walleye",
   "levels": [
    "near",
    "far"
@@ -1123,10 +1123,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-beaver-near",
+  "id": "building:kit/parts38-beaver-near",
   "name": "Beaver",
   "kind": "glb",
-  "file": "kit/parts37-beaver-near",
+  "file": "kit/parts38-beaver-near",
   "r": 1,
   "height": 4,
   "box": [
@@ -1137,7 +1137,7 @@
    -1.0,
    68.97
   ],
-  "source": "kit/parts37-beaver",
+  "source": "kit/parts38-beaver",
   "levels": [
    "near",
    "far"
@@ -1146,10 +1146,10 @@
   "square": 65
  },
  {
-  "id": "building:kit/parts37-champlain-near",
+  "id": "building:kit/parts38-champlain-near",
   "name": "Samuel de Champlain",
   "kind": "glb",
-  "file": "kit/parts37-champlain-near",
+  "file": "kit/parts38-champlain-near",
   "r": 0.95,
   "height": 4,
   "box": [
@@ -1160,7 +1160,7 @@
    0.02,
    75.55
   ],
-  "source": "kit/parts37-champlain",
+  "source": "kit/parts38-champlain",
   "levels": [
    "near",
    "far"
@@ -1169,10 +1169,10 @@
   "square": 40
  },
  {
-  "id": "building:kit/parts37-innini-near",
+  "id": "building:kit/parts38-innini-near",
   "name": "Kichi Zìbì Innini",
   "kind": "glb",
-  "file": "kit/parts37-innini-near",
+  "file": "kit/parts38-innini-near",
   "r": 1.2,
   "height": 4,
   "box": [
@@ -1183,7 +1183,7 @@
    0.06,
    70.76
   ],
-  "source": "kit/parts37-innini",
+  "source": "kit/parts38-innini",
   "levels": [
    "near",
    "far"
@@ -1191,10 +1191,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-line-near",
+  "id": "building:kit/parts38-line-near",
   "name": "One Hundred Foot Line",
   "kind": "glb",
-  "file": "kit/parts37-line-near",
+  "file": "kit/parts38-line-near",
   "r": 0.6,
   "height": 4,
   "box": [
@@ -1205,7 +1205,7 @@
    -0.05,
    69.19
   ],
-  "source": "kit/parts37-line",
+  "source": "kit/parts38-line",
   "levels": [
    "near",
    "far"
@@ -1214,10 +1214,10 @@
   "square": 38
  },
  {
-  "id": "building:kit/parts37-nest-near",
+  "id": "building:kit/parts38-nest-near",
   "name": "Black Nest",
   "kind": "glb",
-  "file": "kit/parts37-nest-near",
+  "file": "kit/parts38-nest-near",
   "r": 1.2,
   "height": 4,
   "box": [
@@ -1228,7 +1228,7 @@
    -0.04,
    69.66
   ],
-  "source": "kit/parts37-nest",
+  "source": "kit/parts38-nest",
   "levels": [
    "near",
    "far"
@@ -1236,10 +1236,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-planet-near",
+  "id": "building:kit/parts38-planet-near",
   "name": "Water Planet",
   "kind": "glb",
-  "file": "kit/parts37-planet-near",
+  "file": "kit/parts38-planet-near",
   "r": 1.4,
   "height": 4,
   "box": [
@@ -1250,7 +1250,7 @@
    0.03,
    69.61
   ],
-  "source": "kit/parts37-planet",
+  "source": "kit/parts38-planet",
   "levels": [
    "near",
    "far"
@@ -1259,10 +1259,10 @@
   "square": 71
  },
  {
-  "id": "building:kit/parts37-reclaim-near",
+  "id": "building:kit/parts38-reclaim-near",
   "name": "Nature Will Reclaim You",
   "kind": "glb",
-  "file": "kit/parts37-reclaim-near",
+  "file": "kit/parts38-reclaim-near",
   "r": 2.6,
   "height": 4,
   "box": [
@@ -1273,7 +1273,7 @@
    0.07,
    68.67
   ],
-  "source": "kit/parts37-reclaim",
+  "source": "kit/parts38-reclaim",
   "levels": [
    "near",
    "far"
@@ -1281,10 +1281,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-majestic-near",
+  "id": "building:kit/parts38-majestic-near",
   "name": "Majestic",
   "kind": "glb",
-  "file": "kit/parts37-majestic-near",
+  "file": "kit/parts38-majestic-near",
   "r": 4,
   "height": 4,
   "box": [
@@ -1295,7 +1295,7 @@
    -0.31,
    67.16
   ],
-  "source": "kit/parts37-majestic",
+  "source": "kit/parts38-majestic",
   "levels": [
    "near",
    "far"
@@ -1303,10 +1303,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-gallery-wing-near",
+  "id": "building:kit/parts38-gallery-wing-near",
   "name": "National Gallery of Canada, curatorial wing",
   "kind": "glb",
-  "file": "kit/parts37-gallery-wing-near",
+  "file": "kit/parts38-gallery-wing-near",
   "r": 50,
   "height": 25,
   "box": [
@@ -1317,7 +1317,7 @@
    -0.03,
    52.5
   ],
-  "source": "kit/parts37-gallery-wing",
+  "source": "kit/parts38-gallery-wing",
   "levels": [
    "near",
    "far"
@@ -1326,10 +1326,10 @@
   "square": 76
  },
  {
-  "id": "building:kit/parts37-hull-mill-near",
+  "id": "building:kit/parts38-hull-mill-near",
   "name": "Kruger Products, once the paper mill of E. B. Eddy",
   "kind": "glb",
-  "file": "kit/parts37-hull-mill-near",
+  "file": "kit/parts38-hull-mill-near",
   "r": 100,
   "height": 50,
   "box": [
@@ -1340,7 +1340,7 @@
    23.97,
    44
   ],
-  "source": "kit/parts37-hull-mill",
+  "source": "kit/parts38-hull-mill",
   "levels": [
    "near",
    "far"
@@ -1348,10 +1348,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-hull-sulphite-near",
+  "id": "building:kit/parts38-hull-sulphite-near",
   "name": "E. B. Eddy works, sulphite department",
   "kind": "glb",
-  "file": "kit/parts37-hull-sulphite-near",
+  "file": "kit/parts38-hull-sulphite-near",
   "r": 26,
   "height": 13,
   "box": [
@@ -1362,7 +1362,7 @@
    -0.18,
    44.5
   ],
-  "source": "kit/parts37-hull-sulphite",
+  "source": "kit/parts38-hull-sulphite",
   "levels": [
    "near",
    "far"
@@ -1371,10 +1371,10 @@
   "square": 26
  },
  {
-  "id": "building:kit/parts37-victoria-tower-near",
+  "id": "building:kit/parts38-victoria-tower-near",
   "name": "Victoria Tower",
   "kind": "glb",
-  "file": "kit/parts37-victoria-tower-near",
+  "file": "kit/parts38-victoria-tower-near",
   "r": 8,
   "height": 4,
   "box": [
@@ -1385,7 +1385,7 @@
    0,
    -4
   ],
-  "source": "kit/parts37-victoria-tower",
+  "source": "kit/parts38-victoria-tower",
   "levels": [
    "near",
    "far"
@@ -1394,10 +1394,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-centre-1866-near",
+  "id": "building:kit/parts38-centre-1866-near",
   "name": "Centre Block of 1866",
   "kind": "glb",
-  "file": "kit/parts37-centre-1866-near",
+  "file": "kit/parts38-centre-1866-near",
   "r": 76,
   "height": 38,
   "box": [
@@ -1408,7 +1408,7 @@
    1.25,
    -4
   ],
-  "source": "kit/parts37-centre-1866",
+  "source": "kit/parts38-centre-1866",
   "levels": [
    "near",
    "far"
@@ -1417,10 +1417,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-sappers-bridge-near",
+  "id": "building:kit/parts38-sappers-bridge-near",
   "name": "Sappers' Bridge",
   "kind": "glb",
-  "file": "kit/parts37-sappers-bridge-near",
+  "file": "kit/parts38-sappers-bridge-near",
   "r": 32,
   "height": 16,
   "box": [
@@ -1431,7 +1431,7 @@
    0.01,
    60
   ],
-  "source": "kit/parts37-sappers-bridge",
+  "source": "kit/parts38-sappers-bridge",
   "levels": [
    "near",
    "far"
@@ -1440,10 +1440,10 @@
   "square": 16
  },
  {
-  "id": "building:kit/parts37-dufferin-bridge-near",
+  "id": "building:kit/parts38-dufferin-bridge-near",
   "name": "Dufferin Bridge",
   "kind": "glb",
-  "file": "kit/parts37-dufferin-bridge-near",
+  "file": "kit/parts38-dufferin-bridge-near",
   "r": 38,
   "height": 19,
   "box": [
@@ -1454,7 +1454,7 @@
    -0.0,
    59.5
   ],
-  "source": "kit/parts37-dufferin-bridge",
+  "source": "kit/parts38-dufferin-bridge",
   "levels": [
    "near",
    "far"
@@ -1463,10 +1463,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-post-office-near",
+  "id": "building:kit/parts38-post-office-near",
   "name": "Post Office of 1876",
   "kind": "glb",
-  "file": "kit/parts37-post-office-near",
+  "file": "kit/parts38-post-office-near",
   "r": 24,
   "height": 12,
   "box": [
@@ -1477,7 +1477,7 @@
    8.39,
    65.4
   ],
-  "source": "kit/parts37-post-office",
+  "source": "kit/parts38-post-office",
   "levels": [
    "near",
    "far"
@@ -1486,10 +1486,10 @@
   "square": 39
  },
  {
-  "id": "building:kit/parts37-college-near",
+  "id": "building:kit/parts38-college-near",
   "name": "College of Ottawa",
   "kind": "glb",
-  "file": "kit/parts37-college-near",
+  "file": "kit/parts38-college-near",
   "r": 62,
   "height": 31,
   "box": [
@@ -1500,7 +1500,7 @@
    0.04,
    67.75
   ],
-  "source": "kit/parts37-college",
+  "source": "kit/parts38-college",
   "levels": [
    "near",
    "far"
@@ -1509,10 +1509,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-lock-office-near",
+  "id": "building:kit/parts38-lock-office-near",
   "name": "Lock Office",
   "kind": "glb",
-  "file": "kit/parts37-lock-office-near",
+  "file": "kit/parts38-lock-office-near",
   "r": 9,
   "height": 4.5,
   "box": [
@@ -1523,7 +1523,7 @@
    -0.09,
    63.02
   ],
-  "source": "kit/parts37-lock-office",
+  "source": "kit/parts38-lock-office",
   "levels": [
    "near",
    "far"
@@ -1532,10 +1532,10 @@
   "square": 42
  },
  {
-  "id": "building:kit/parts37-sawmill-channel-near",
+  "id": "building:kit/parts38-sawmill-channel-near",
   "name": "Sawmill of the 1890s",
   "kind": "glb",
-  "file": "kit/parts37-sawmill-channel-near",
+  "file": "kit/parts38-sawmill-channel-near",
   "r": 20,
   "height": 10,
   "box": [
@@ -1546,7 +1546,7 @@
    -0.97,
    -6.02
   ],
-  "source": "kit/parts37-sawmill-channel",
+  "source": "kit/parts38-sawmill-channel",
   "levels": [
    "near",
    "far"
@@ -1555,10 +1555,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-shelter-198326714-near",
+  "id": "building:kit/parts38-shelter-198326714-near",
   "name": "Summer Pavilion",
   "kind": "glb",
-  "file": "kit/parts37-shelter-198326714-near",
+  "file": "kit/parts38-shelter-198326714-near",
   "r": 5.5,
   "height": 4,
   "box": [
@@ -1569,7 +1569,7 @@
    0.01,
    87.48
   ],
-  "source": "kit/parts37-shelter-198326714",
+  "source": "kit/parts38-shelter-198326714",
   "levels": [
    "near",
    "far"
@@ -1578,10 +1578,10 @@
   "square": 78
  },
  {
-  "id": "building:kit/parts37-shelter-1526650136-near",
+  "id": "building:kit/parts38-shelter-1526650136-near",
   "name": "Bus shelter",
   "kind": "glb",
-  "file": "kit/parts37-shelter-1526650136-near",
+  "file": "kit/parts38-shelter-1526650136-near",
   "r": 5.8,
   "height": 4,
   "box": [
@@ -1592,7 +1592,7 @@
    -0.0,
    63.21
   ],
-  "source": "kit/parts37-shelter-1526650136",
+  "source": "kit/parts38-shelter-1526650136",
   "levels": [
    "near",
    "far"
@@ -1601,10 +1601,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-shelter-733656054-near",
+  "id": "building:kit/parts38-shelter-733656054-near",
   "name": "Shelter",
   "kind": "glb",
-  "file": "kit/parts37-shelter-733656054-near",
+  "file": "kit/parts38-shelter-733656054-near",
   "r": 3.2,
   "height": 4,
   "box": [
@@ -1615,7 +1615,7 @@
    0,
    76.65
   ],
-  "source": "kit/parts37-shelter-733656054",
+  "source": "kit/parts38-shelter-733656054",
   "levels": [
    "near",
    "far"
@@ -1623,10 +1623,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-station-william-near",
+  "id": "building:kit/parts38-station-william-near",
   "name": "Rideau station",
   "kind": "glb",
-  "file": "kit/parts37-station-william-near",
+  "file": "kit/parts38-station-william-near",
   "r": 4.2,
   "height": 4,
   "box": [
@@ -1637,7 +1637,7 @@
    0.29,
    62.75
   ],
-  "source": "kit/parts37-station-william",
+  "source": "kit/parts38-station-william",
   "levels": [
    "near",
    "far"
@@ -1646,10 +1646,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-station-parliament-near",
+  "id": "building:kit/parts38-station-parliament-near",
   "name": "Parliament station",
   "kind": "glb",
-  "file": "kit/parts37-station-parliament-near",
+  "file": "kit/parts38-station-parliament-near",
   "r": 3.3,
   "height": 4,
   "box": [
@@ -1660,7 +1660,7 @@
    2.74,
    70.31
   ],
-  "source": "kit/parts37-station-parliament",
+  "source": "kit/parts38-station-parliament",
   "levels": [
    "near",
    "far"
@@ -1669,10 +1669,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-station-moon-near",
+  "id": "building:kit/parts38-station-moon-near",
   "name": "Lyon station",
   "kind": "glb",
-  "file": "kit/parts37-station-moon-near",
+  "file": "kit/parts38-station-moon-near",
   "r": 3.3,
   "height": 4,
   "box": [
@@ -1683,7 +1683,7 @@
    -0.0,
    72.47
   ],
-  "source": "kit/parts37-station-moon",
+  "source": "kit/parts38-station-moon",
   "levels": [
    "near",
    "far"
@@ -1692,10 +1692,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-national-gallery-near",
+  "id": "building:kit/parts38-national-gallery-near",
   "name": "National Gallery of Canada",
   "kind": "glb",
-  "file": "kit/parts37-national-gallery-near",
+  "file": "kit/parts38-national-gallery-near",
   "r": 95.8,
   "height": 14,
   "box": [
@@ -1706,7 +1706,7 @@
    -2.65,
    -4
   ],
-  "source": "kit/parts37-national-gallery",
+  "source": "kit/parts38-national-gallery",
   "levels": [
    "near",
    "far"
@@ -1715,10 +1715,10 @@
   "square": 56
  },
  {
-  "id": "building:kit/parts37-museum-of-history-near",
+  "id": "building:kit/parts38-museum-of-history-near",
   "name": "Canadian Museum of History",
   "kind": "glb",
-  "file": "kit/parts37-museum-of-history-near",
+  "file": "kit/parts38-museum-of-history-near",
   "r": 84.8,
   "height": 17,
   "box": [
@@ -1729,7 +1729,7 @@
    16.92,
    -4
   ],
-  "source": "kit/parts37-museum-of-history",
+  "source": "kit/parts38-museum-of-history",
   "levels": [
    "near",
    "far"
@@ -1738,10 +1738,10 @@
   "square": 52
  },
  {
-  "id": "building:kit/parts37-war-museum-near",
+  "id": "building:kit/parts38-war-museum-near",
   "name": "Canadian War Museum",
   "kind": "glb",
-  "file": "kit/parts37-war-museum-near",
+  "file": "kit/parts38-war-museum-near",
   "r": 146,
   "height": 6,
   "box": [
@@ -1752,7 +1752,7 @@
    5.36,
    -4
   ],
-  "source": "kit/parts37-war-museum",
+  "source": "kit/parts38-war-museum",
   "levels": [
    "near",
    "far"
@@ -1761,10 +1761,10 @@
   "square": 73
  },
  {
-  "id": "building:kit/parts37-supreme-court-near",
+  "id": "building:kit/parts38-supreme-court-near",
   "name": "Supreme Court of Canada",
   "kind": "glb",
-  "file": "kit/parts37-supreme-court-near",
+  "file": "kit/parts38-supreme-court-near",
   "r": 46.4,
   "height": 19,
   "box": [
@@ -1775,7 +1775,7 @@
    0.59,
    -4
   ],
-  "source": "kit/parts37-supreme-court",
+  "source": "kit/parts38-supreme-court",
   "levels": [
    "near",
    "far"
@@ -1784,10 +1784,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-museum-of-history-west-near",
+  "id": "building:kit/parts38-museum-of-history-west-near",
   "name": "Canadian Museum of History, curatorial wing",
   "kind": "glb",
-  "file": "kit/parts37-museum-of-history-west-near",
+  "file": "kit/parts38-museum-of-history-west-near",
   "r": 88.9,
   "height": 44.45,
   "box": [
@@ -1798,7 +1798,7 @@
    4.36,
    -4
   ],
-  "source": "kit/parts37-museum-of-history-west",
+  "source": "kit/parts38-museum-of-history-west",
   "levels": [
    "near",
    "far"
@@ -1807,10 +1807,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-confederation-building-near",
+  "id": "building:kit/parts38-confederation-building-near",
   "name": "Confederation Building",
   "kind": "glb",
-  "file": "kit/parts37-confederation-building-near",
+  "file": "kit/parts38-confederation-building-near",
   "r": 46,
   "height": 31,
   "box": [
@@ -1821,7 +1821,7 @@
    0.34,
    -4
   ],
-  "source": "kit/parts37-confederation-building",
+  "source": "kit/parts38-confederation-building",
   "levels": [
    "near",
    "far"
@@ -1830,10 +1830,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-justice-building-near",
+  "id": "building:kit/parts38-justice-building-near",
   "name": "Justice Building",
   "kind": "glb",
-  "file": "kit/parts37-justice-building-near",
+  "file": "kit/parts38-justice-building-near",
   "r": 34.2,
   "height": 26,
   "box": [
@@ -1844,7 +1844,7 @@
    0.61,
    -4
   ],
-  "source": "kit/parts37-justice-building",
+  "source": "kit/parts38-justice-building",
   "levels": [
    "near",
    "far"
@@ -1853,10 +1853,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-rideau-hall-near",
+  "id": "building:kit/parts38-rideau-hall-near",
   "name": "Rideau Hall",
   "kind": "glb",
-  "file": "kit/parts37-rideau-hall-near",
+  "file": "kit/parts38-rideau-hall-near",
   "r": 53.9,
   "height": 9,
   "box": [
@@ -1867,7 +1867,7 @@
    4.11,
    -4
   ],
-  "source": "kit/parts37-rideau-hall",
+  "source": "kit/parts38-rideau-hall",
   "levels": [
    "near",
    "far"
@@ -1876,10 +1876,10 @@
   "square": 9
  },
  {
-  "id": "building:kit/parts37-lord-elgin-near",
+  "id": "building:kit/parts38-lord-elgin-near",
   "name": "Lord Elgin Hotel",
   "kind": "glb",
-  "file": "kit/parts37-lord-elgin-near",
+  "file": "kit/parts38-lord-elgin-near",
   "r": 44.6,
   "height": 34,
   "box": [
@@ -1890,7 +1890,7 @@
    -0.21,
    -4
   ],
-  "source": "kit/parts37-lord-elgin",
+  "source": "kit/parts38-lord-elgin",
   "levels": [
    "near",
    "far"
@@ -1899,10 +1899,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-city-hall-near",
+  "id": "building:kit/parts38-city-hall-near",
   "name": "Ottawa City Hall",
   "kind": "glb",
-  "file": "kit/parts37-city-hall-near",
+  "file": "kit/parts38-city-hall-near",
   "r": 73.1,
   "height": 17,
   "box": [
@@ -1913,7 +1913,7 @@
    -14.0,
    -4
   ],
-  "source": "kit/parts37-city-hall",
+  "source": "kit/parts38-city-hall",
   "levels": [
    "near",
    "far"
@@ -1922,10 +1922,10 @@
   "square": 67
  },
  {
-  "id": "building:kit/parts37-royal-mint-near",
+  "id": "building:kit/parts38-royal-mint-near",
   "name": "Royal Canadian Mint",
   "kind": "glb",
-  "file": "kit/parts37-royal-mint-near",
+  "file": "kit/parts38-royal-mint-near",
   "r": 64.4,
   "height": 12,
   "box": [
@@ -1936,7 +1936,7 @@
    5.76,
    -4
   ],
-  "source": "kit/parts37-royal-mint",
+  "source": "kit/parts38-royal-mint",
   "levels": [
    "near",
    "far"
@@ -1945,10 +1945,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-art-gallery-near",
+  "id": "building:kit/parts38-art-gallery-near",
   "name": "Ottawa Art Gallery",
   "kind": "glb",
-  "file": "kit/parts37-art-gallery-near",
+  "file": "kit/parts38-art-gallery-near",
   "r": 43.1,
   "height": 21.55,
   "box": [
@@ -1959,7 +1959,7 @@
    -4.45,
    -4
   ],
-  "source": "kit/parts37-art-gallery",
+  "source": "kit/parts38-art-gallery",
   "levels": [
    "near",
    "far"
@@ -1968,10 +1968,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-court-house-near",
+  "id": "building:kit/parts38-court-house-near",
   "name": "Ottawa Court House",
   "kind": "glb",
-  "file": "kit/parts37-court-house-near",
+  "file": "kit/parts38-court-house-near",
   "r": 66.3,
   "height": 33.15,
   "box": [
@@ -1982,7 +1982,7 @@
    8.47,
    -4
   ],
-  "source": "kit/parts37-court-house",
+  "source": "kit/parts38-court-house",
   "levels": [
    "near",
    "far"
@@ -1991,10 +1991,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-office-of-the-prime-minister-near",
+  "id": "building:kit/parts38-old-office-of-the-prime-minister-near",
   "name": "Office of the Prime Minister",
   "kind": "glb",
-  "file": "kit/parts37-old-office-of-the-prime-minister-near",
+  "file": "kit/parts38-old-office-of-the-prime-minister-near",
   "r": 51.5,
   "height": 18,
   "box": [
@@ -2005,7 +2005,7 @@
    -0.82,
    -4
   ],
-  "source": "kit/parts37-old-office-of-the-prime-minister",
+  "source": "kit/parts38-old-office-of-the-prime-minister",
   "levels": [
    "near",
    "far"
@@ -2014,10 +2014,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-old-st-patricks-basilica-near",
+  "id": "building:kit/parts38-old-st-patricks-basilica-near",
   "name": "St Patrick’s Basilica",
   "kind": "glb",
-  "file": "kit/parts37-old-st-patricks-basilica-near",
+  "file": "kit/parts38-old-st-patricks-basilica-near",
   "r": 28.7,
   "height": 15,
   "box": [
@@ -2028,7 +2028,7 @@
    -1.18,
    -4
   ],
-  "source": "kit/parts37-old-st-patricks-basilica",
+  "source": "kit/parts38-old-st-patricks-basilica",
   "levels": [
    "near",
    "far"
@@ -2037,10 +2037,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-thompson-perkins-mill-near",
+  "id": "building:kit/parts38-old-thompson-perkins-mill-near",
   "name": "Thompson-Perkins Mill",
   "kind": "glb",
-  "file": "kit/parts37-old-thompson-perkins-mill-near",
+  "file": "kit/parts38-old-thompson-perkins-mill-near",
   "r": 19.2,
   "height": 10,
   "box": [
@@ -2051,7 +2051,7 @@
    -0.64,
    -4
   ],
-  "source": "kit/parts37-old-thompson-perkins-mill",
+  "source": "kit/parts38-old-thompson-perkins-mill",
   "levels": [
    "near",
    "far"
@@ -2060,10 +2060,10 @@
   "square": 31
  },
  {
-  "id": "building:kit/parts37-old-willson-carbide-mill-near",
+  "id": "building:kit/parts38-old-willson-carbide-mill-near",
   "name": "Willson Carbide Mill",
   "kind": "glb",
-  "file": "kit/parts37-old-willson-carbide-mill-near",
+  "file": "kit/parts38-old-willson-carbide-mill-near",
   "r": 43,
   "height": 17,
   "box": [
@@ -2074,7 +2074,7 @@
    0.1,
    -4
   ],
-  "source": "kit/parts37-old-willson-carbide-mill",
+  "source": "kit/parts38-old-willson-carbide-mill",
   "levels": [
    "near",
    "far"
@@ -2083,10 +2083,10 @@
   "square": 55
  },
  {
-  "id": "building:kit/parts37-old-e-b-eddy-digester-tower-near",
+  "id": "building:kit/parts38-old-e-b-eddy-digester-tower-near",
   "name": "E.B. Eddy Digester Tower",
   "kind": "glb",
-  "file": "kit/parts37-old-e-b-eddy-digester-tower-near",
+  "file": "kit/parts38-old-e-b-eddy-digester-tower-near",
   "r": 8.1,
   "height": 18,
   "box": [
@@ -2097,7 +2097,7 @@
    -0.02,
    -4
   ],
-  "source": "kit/parts37-old-e-b-eddy-digester-tower",
+  "source": "kit/parts38-old-e-b-eddy-digester-tower",
   "levels": [
    "near",
    "far"
@@ -2106,10 +2106,10 @@
   "square": 30
  },
  {
-  "id": "building:kit/parts37-old-fleet-street-pumping-station-near",
+  "id": "building:kit/parts38-old-fleet-street-pumping-station-near",
   "name": "Fleet Street Pumping Station",
   "kind": "glb",
-  "file": "kit/parts37-old-fleet-street-pumping-station-near",
+  "file": "kit/parts38-old-fleet-street-pumping-station-near",
   "r": 31.8,
   "height": 9,
   "box": [
@@ -2120,7 +2120,7 @@
    -3.06,
    -4
   ],
-  "source": "kit/parts37-old-fleet-street-pumping-station",
+  "source": "kit/parts38-old-fleet-street-pumping-station",
   "levels": [
    "near",
    "far"
@@ -2129,10 +2129,10 @@
   "square": 66
  },
  {
-  "id": "building:kit/parts37-old-ottawa-normal-school-near",
+  "id": "building:kit/parts38-old-ottawa-normal-school-near",
   "name": "Ottawa Normal School",
   "kind": "glb",
-  "file": "kit/parts37-old-ottawa-normal-school-near",
+  "file": "kit/parts38-old-ottawa-normal-school-near",
   "r": 47,
   "height": 12,
   "box": [
@@ -2143,7 +2143,7 @@
    -2.43,
    -4
   ],
-  "source": "kit/parts37-old-ottawa-normal-school",
+  "source": "kit/parts38-old-ottawa-normal-school",
   "levels": [
    "near",
    "far"
@@ -2152,10 +2152,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-laurier-house-near",
+  "id": "building:kit/parts38-old-laurier-house-near",
   "name": "Laurier House",
   "kind": "glb",
-  "file": "kit/parts37-old-laurier-house-near",
+  "file": "kit/parts38-old-laurier-house-near",
   "r": 15.5,
   "height": 9,
   "box": [
@@ -2166,7 +2166,7 @@
    0.38,
    -4
   ],
-  "source": "kit/parts37-old-laurier-house",
+  "source": "kit/parts38-old-laurier-house",
   "levels": [
    "near",
    "far"
@@ -2175,10 +2175,10 @@
   "square": 64
  },
  {
-  "id": "building:kit/parts37-old-earnscliffe-near",
+  "id": "building:kit/parts38-old-earnscliffe-near",
   "name": "Earnscliffe",
   "kind": "glb",
-  "file": "kit/parts37-old-earnscliffe-near",
+  "file": "kit/parts38-old-earnscliffe-near",
   "r": 19.3,
   "height": 7,
   "box": [
@@ -2189,7 +2189,7 @@
    -0.05,
    -4
   ],
-  "source": "kit/parts37-old-earnscliffe",
+  "source": "kit/parts38-old-earnscliffe",
   "levels": [
    "near",
    "far"
@@ -2197,10 +2197,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-old-national-library-near",
+  "id": "building:kit/parts38-old-national-library-near",
   "name": "National Library",
   "kind": "glb",
-  "file": "kit/parts37-old-national-library-near",
+  "file": "kit/parts38-old-national-library-near",
   "r": 62.2,
   "height": 33,
   "box": [
@@ -2211,7 +2211,7 @@
    6.82,
    -4
   ],
-  "source": "kit/parts37-old-national-library",
+  "source": "kit/parts38-old-national-library",
   "levels": [
    "near",
    "far"
@@ -2220,10 +2220,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-dominion-observatory-near",
+  "id": "building:kit/parts38-old-dominion-observatory-near",
   "name": "Dominion Observatory",
   "kind": "glb",
-  "file": "kit/parts37-old-dominion-observatory-near",
+  "file": "kit/parts38-old-dominion-observatory-near",
   "r": 24.4,
   "height": 10,
   "box": [
@@ -2234,7 +2234,7 @@
    0.61,
    -4
   ],
-  "source": "kit/parts37-old-dominion-observatory",
+  "source": "kit/parts38-old-dominion-observatory",
   "levels": [
    "near",
    "far"
@@ -2242,10 +2242,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-old-cartier-square-drill-hall-near",
+  "id": "building:kit/parts38-old-cartier-square-drill-hall-near",
   "name": "Cartier Square Drill Hall",
   "kind": "glb",
-  "file": "kit/parts37-old-cartier-square-drill-hall-near",
+  "file": "kit/parts38-old-cartier-square-drill-hall-near",
   "r": 37.4,
   "height": 9,
   "box": [
@@ -2256,7 +2256,7 @@
    0.44,
    -4
   ],
-  "source": "kit/parts37-old-cartier-square-drill-hall",
+  "source": "kit/parts38-old-cartier-square-drill-hall",
   "levels": [
    "near",
    "far"
@@ -2265,10 +2265,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-central-chambers-near",
+  "id": "building:kit/parts38-old-central-chambers-near",
   "name": "Central Chambers",
   "kind": "glb",
-  "file": "kit/parts37-old-central-chambers-near",
+  "file": "kit/parts38-old-central-chambers-near",
   "r": 18.4,
   "height": 23,
   "box": [
@@ -2279,7 +2279,7 @@
    3.3,
    -4
   ],
-  "source": "kit/parts37-old-central-chambers",
+  "source": "kit/parts38-old-central-chambers",
   "levels": [
    "near",
    "far"
@@ -2288,10 +2288,10 @@
   "square": 31
  },
  {
-  "id": "building:kit/parts37-old-scottish-ontario-chambers-near",
+  "id": "building:kit/parts38-old-scottish-ontario-chambers-near",
   "name": "Scottish Ontario Chambers",
   "kind": "glb",
-  "file": "kit/parts37-old-scottish-ontario-chambers-near",
+  "file": "kit/parts38-old-scottish-ontario-chambers-near",
   "r": 17.1,
   "height": 17,
   "box": [
@@ -2302,7 +2302,7 @@
    -1.88,
    -4
   ],
-  "source": "kit/parts37-old-scottish-ontario-chambers",
+  "source": "kit/parts38-old-scottish-ontario-chambers",
   "levels": [
    "near",
    "far"
@@ -2311,10 +2311,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-old-central-post-office-near",
+  "id": "building:kit/parts38-old-central-post-office-near",
   "name": "Central Post Office",
   "kind": "glb",
-  "file": "kit/parts37-old-central-post-office-near",
+  "file": "kit/parts38-old-central-post-office-near",
   "r": 21.9,
   "height": 22,
   "box": [
@@ -2325,7 +2325,7 @@
    -2.14,
    -4
   ],
-  "source": "kit/parts37-old-central-post-office",
+  "source": "kit/parts38-old-central-post-office",
   "levels": [
    "near",
    "far"
@@ -2334,10 +2334,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-wellington-building-near",
+  "id": "building:kit/parts38-old-wellington-building-near",
   "name": "Wellington Building",
   "kind": "glb",
-  "file": "kit/parts37-old-wellington-building-near",
+  "file": "kit/parts38-old-wellington-building-near",
   "r": 51.2,
   "height": 28,
   "box": [
@@ -2348,7 +2348,7 @@
    -6.02,
    -4
   ],
-  "source": "kit/parts37-old-wellington-building",
+  "source": "kit/parts38-old-wellington-building",
   "levels": [
    "near",
    "far"
@@ -2357,10 +2357,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-bank-of-canada-near",
+  "id": "building:kit/parts38-old-bank-of-canada-near",
   "name": "Bank of Canada",
   "kind": "glb",
-  "file": "kit/parts37-old-bank-of-canada-near",
+  "file": "kit/parts38-old-bank-of-canada-near",
   "r": 18.6,
   "height": 22,
   "box": [
@@ -2371,7 +2371,7 @@
    0.0,
    -4
   ],
-  "source": "kit/parts37-old-bank-of-canada",
+  "source": "kit/parts38-old-bank-of-canada",
   "levels": [
    "near",
    "far"
@@ -2380,10 +2380,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-bank-of-canada-glass-towers-near",
+  "id": "building:kit/parts38-old-bank-of-canada-glass-towers-near",
   "name": "Bank of Canada, glass towers",
   "kind": "glb",
-  "file": "kit/parts37-old-bank-of-canada-glass-towers-near",
+  "file": "kit/parts38-old-bank-of-canada-glass-towers-near",
   "r": 65.8,
   "height": 46,
   "box": [
@@ -2394,7 +2394,7 @@
    -1.5,
    -4
   ],
-  "source": "kit/parts37-old-bank-of-canada-glass-towers",
+  "source": "kit/parts38-old-bank-of-canada-glass-towers",
   "levels": [
    "near",
    "far"
@@ -2403,10 +2403,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-sir-john-a-macdonald-building-near",
+  "id": "building:kit/parts38-old-sir-john-a-macdonald-building-near",
   "name": "Sir John A. Macdonald Building",
   "kind": "glb",
-  "file": "kit/parts37-old-sir-john-a-macdonald-building-near",
+  "file": "kit/parts38-old-sir-john-a-macdonald-building-near",
   "r": 30.2,
   "height": 18,
   "box": [
@@ -2417,7 +2417,7 @@
    -0.0,
    -4
   ],
-  "source": "kit/parts37-old-sir-john-a-macdonald-building",
+  "source": "kit/parts38-old-sir-john-a-macdonald-building",
   "levels": [
    "near",
    "far"
@@ -2426,10 +2426,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-west-memorial-building-near",
+  "id": "building:kit/parts38-old-west-memorial-building-near",
   "name": "West Memorial Building",
   "kind": "glb",
-  "file": "kit/parts37-old-west-memorial-building-near",
+  "file": "kit/parts38-old-west-memorial-building-near",
   "r": 57.4,
   "height": 25,
   "box": [
@@ -2440,7 +2440,7 @@
    0.85,
    -4
   ],
-  "source": "kit/parts37-old-west-memorial-building",
+  "source": "kit/parts38-old-west-memorial-building",
   "levels": [
    "near",
    "far"
@@ -2449,10 +2449,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-east-memorial-building-near",
+  "id": "building:kit/parts38-old-east-memorial-building-near",
   "name": "East Memorial Building",
   "kind": "glb",
-  "file": "kit/parts37-old-east-memorial-building-near",
+  "file": "kit/parts38-old-east-memorial-building-near",
   "r": 50,
   "height": 25,
   "box": [
@@ -2463,7 +2463,7 @@
    -1.9,
    -4
   ],
-  "source": "kit/parts37-old-east-memorial-building",
+  "source": "kit/parts38-old-east-memorial-building",
   "levels": [
    "near",
    "far"
@@ -2472,10 +2472,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-christ-church-cathedral-near",
+  "id": "building:kit/parts38-old-christ-church-cathedral-near",
   "name": "Christ Church Cathedral",
   "kind": "glb",
-  "file": "kit/parts37-old-christ-church-cathedral-near",
+  "file": "kit/parts38-old-christ-church-cathedral-near",
   "r": 32.1,
   "height": 13,
   "box": [
@@ -2486,7 +2486,7 @@
    5.46,
    -4
   ],
-  "source": "kit/parts37-old-christ-church-cathedral",
+  "source": "kit/parts38-old-christ-church-cathedral",
   "levels": [
    "near",
    "far"
@@ -2495,10 +2495,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-st-andrews-church-near",
+  "id": "building:kit/parts38-old-st-andrews-church-near",
   "name": "St Andrew’s Church",
   "kind": "glb",
-  "file": "kit/parts37-old-st-andrews-church-near",
+  "file": "kit/parts38-old-st-andrews-church-near",
   "r": 20.8,
   "height": 12,
   "box": [
@@ -2509,7 +2509,7 @@
    0.91,
    -4
   ],
-  "source": "kit/parts37-old-st-andrews-church",
+  "source": "kit/parts38-old-st-andrews-church",
   "levels": [
    "near",
    "far"
@@ -2518,10 +2518,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-old-st-albans-church-near",
+  "id": "building:kit/parts38-old-st-albans-church-near",
   "name": "St Alban’s Church",
   "kind": "glb",
-  "file": "kit/parts37-old-st-albans-church-near",
+  "file": "kit/parts38-old-st-albans-church-near",
   "r": 19.7,
   "height": 8,
   "box": [
@@ -2532,7 +2532,7 @@
    0.04,
    -4
   ],
-  "source": "kit/parts37-old-st-albans-church",
+  "source": "kit/parts38-old-st-albans-church",
   "levels": [
    "near",
    "far"
@@ -2541,10 +2541,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-sacre-cur-church-near",
+  "id": "building:kit/parts38-old-sacre-cur-church-near",
   "name": "Sacré-Cœur Church",
   "kind": "glb",
-  "file": "kit/parts37-old-sacre-cur-church-near",
+  "file": "kit/parts38-old-sacre-cur-church-near",
   "r": 32.1,
   "height": 12,
   "box": [
@@ -2555,7 +2555,7 @@
    2.84,
    -4
   ],
-  "source": "kit/parts37-old-sacre-cur-church",
+  "source": "kit/parts38-old-sacre-cur-church",
   "levels": [
    "near",
    "far"
@@ -2564,10 +2564,10 @@
   "square": 68
  },
  {
-  "id": "building:kit/parts37-old-st-josephs-church-near",
+  "id": "building:kit/parts38-old-st-josephs-church-near",
   "name": "St Joseph’s Church",
   "kind": "glb",
-  "file": "kit/parts37-old-st-josephs-church-near",
+  "file": "kit/parts38-old-st-josephs-church-near",
   "r": 42.7,
   "height": 14,
   "box": [
@@ -2578,7 +2578,7 @@
    -2.96,
    -4
   ],
-  "source": "kit/parts37-old-st-josephs-church",
+  "source": "kit/parts38-old-st-josephs-church",
   "levels": [
    "near",
    "far"
@@ -2587,10 +2587,10 @@
   "square": 64
  },
  {
-  "id": "building:kit/parts37-old-saint-francois-dassise-church-near",
+  "id": "building:kit/parts38-old-saint-francois-dassise-church-near",
   "name": "Saint-François-d’Assise Church",
   "kind": "glb",
-  "file": "kit/parts37-old-saint-francois-dassise-church-near",
+  "file": "kit/parts38-old-saint-francois-dassise-church-near",
   "r": 39.8,
   "height": 16,
   "box": [
@@ -2601,7 +2601,7 @@
    -0.66,
    -4
   ],
-  "source": "kit/parts37-old-saint-francois-dassise-church",
+  "source": "kit/parts38-old-saint-francois-dassise-church",
   "levels": [
    "near",
    "far"
@@ -2610,10 +2610,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-knox-church-near",
+  "id": "building:kit/parts38-old-knox-church-near",
   "name": "Knox Church",
   "kind": "glb",
-  "file": "kit/parts37-old-knox-church-near",
+  "file": "kit/parts38-old-knox-church-near",
   "r": 29,
   "height": 13,
   "box": [
@@ -2624,7 +2624,7 @@
    4.43,
    -4
   ],
-  "source": "kit/parts37-old-knox-church",
+  "source": "kit/parts38-old-knox-church",
   "levels": [
    "near",
    "far"
@@ -2633,10 +2633,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-first-baptist-church-near",
+  "id": "building:kit/parts38-old-first-baptist-church-near",
   "name": "First Baptist Church",
   "kind": "glb",
-  "file": "kit/parts37-old-first-baptist-church-near",
+  "file": "kit/parts38-old-first-baptist-church-near",
   "r": 17.2,
   "height": 10,
   "box": [
@@ -2647,7 +2647,7 @@
    3.21,
    -4
   ],
-  "source": "kit/parts37-old-first-baptist-church",
+  "source": "kit/parts38-old-first-baptist-church",
   "levels": [
    "near",
    "far"
@@ -2656,10 +2656,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-dominion-chalmers-near",
+  "id": "building:kit/parts38-old-dominion-chalmers-near",
   "name": "Dominion-Chalmers",
   "kind": "glb",
-  "file": "kit/parts37-old-dominion-chalmers-near",
+  "file": "kit/parts38-old-dominion-chalmers-near",
   "r": 32.7,
   "height": 14,
   "box": [
@@ -2670,7 +2670,7 @@
    0.28,
    -4
   ],
-  "source": "kit/parts37-old-dominion-chalmers",
+  "source": "kit/parts38-old-dominion-chalmers",
   "levels": [
    "near",
    "far"
@@ -2679,10 +2679,10 @@
   "square": 57
  },
  {
-  "id": "building:kit/parts37-old-saint-brigids-near",
+  "id": "building:kit/parts38-old-saint-brigids-near",
   "name": "Saint Brigid’s",
   "kind": "glb",
-  "file": "kit/parts37-old-saint-brigids-near",
+  "file": "kit/parts38-old-saint-brigids-near",
   "r": 24.4,
   "height": 14,
   "box": [
@@ -2693,7 +2693,7 @@
    -1.57,
    -4
   ],
-  "source": "kit/parts37-old-saint-brigids",
+  "source": "kit/parts38-old-saint-brigids",
   "levels": [
    "near",
    "far"
@@ -2702,10 +2702,10 @@
   "square": 63
  },
  {
-  "id": "building:kit/parts37-old-mackay-church-near",
+  "id": "building:kit/parts38-old-mackay-church-near",
   "name": "MacKay Church",
   "kind": "glb",
-  "file": "kit/parts37-old-mackay-church-near",
+  "file": "kit/parts38-old-mackay-church-near",
   "r": 25.8,
   "height": 11,
   "box": [
@@ -2716,7 +2716,7 @@
    -3.02,
    -4
   ],
-  "source": "kit/parts37-old-mackay-church",
+  "source": "kit/parts38-old-mackay-church",
   "levels": [
    "near",
    "far"
@@ -2725,10 +2725,10 @@
   "square": 23
  },
  {
-  "id": "building:kit/parts37-old-st-bartholomews-church-near",
+  "id": "building:kit/parts38-old-st-bartholomews-church-near",
   "name": "St Bartholomew’s Church",
   "kind": "glb",
-  "file": "kit/parts37-old-st-bartholomews-church-near",
+  "file": "kit/parts38-old-st-bartholomews-church-near",
   "r": 32.5,
   "height": 7,
   "box": [
@@ -2739,7 +2739,7 @@
    -0.14,
    -4
   ],
-  "source": "kit/parts37-old-st-bartholomews-church",
+  "source": "kit/parts38-old-st-bartholomews-church",
   "levels": [
    "near",
    "far"
@@ -2747,10 +2747,10 @@
   "turn": 0
  },
  {
-  "id": "building:kit/parts37-old-st-theresas-church-near",
+  "id": "building:kit/parts38-old-st-theresas-church-near",
   "name": "St Theresa’s Church",
   "kind": "glb",
-  "file": "kit/parts37-old-st-theresas-church-near",
+  "file": "kit/parts38-old-st-theresas-church-near",
   "r": 20.3,
   "height": 13,
   "box": [
@@ -2761,7 +2761,7 @@
    0.9,
    -4
   ],
-  "source": "kit/parts37-old-st-theresas-church",
+  "source": "kit/parts38-old-st-theresas-church",
   "levels": [
    "near",
    "far"
@@ -2770,10 +2770,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-blessed-sacrament-church-near",
+  "id": "building:kit/parts38-old-blessed-sacrament-church-near",
   "name": "Blessed Sacrament Church",
   "kind": "glb",
-  "file": "kit/parts37-old-blessed-sacrament-church-near",
+  "file": "kit/parts38-old-blessed-sacrament-church-near",
   "r": 33.7,
   "height": 14,
   "box": [
@@ -2784,7 +2784,7 @@
    -2.02,
    -4
   ],
-  "source": "kit/parts37-old-blessed-sacrament-church",
+  "source": "kit/parts38-old-blessed-sacrament-church",
   "levels": [
    "near",
    "far"
@@ -2793,10 +2793,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-all-saints-near",
+  "id": "building:kit/parts38-old-all-saints-near",
   "name": "All Saints",
   "kind": "glb",
-  "file": "kit/parts37-old-all-saints-near",
+  "file": "kit/parts38-old-all-saints-near",
   "r": 19.5,
   "height": 11,
   "box": [
@@ -2807,7 +2807,7 @@
    -3.14,
    -4
   ],
-  "source": "kit/parts37-old-all-saints",
+  "source": "kit/parts38-old-all-saints",
   "levels": [
    "near",
    "far"
@@ -2816,10 +2816,10 @@
   "square": 62
  },
  {
-  "id": "building:kit/parts37-old-lisgar-collegiate-near",
+  "id": "building:kit/parts38-old-lisgar-collegiate-near",
   "name": "Lisgar Collegiate",
   "kind": "glb",
-  "file": "kit/parts37-old-lisgar-collegiate-near",
+  "file": "kit/parts38-old-lisgar-collegiate-near",
   "r": 39.7,
   "height": 14,
   "box": [
@@ -2830,7 +2830,7 @@
    -1.69,
    -4
   ],
-  "source": "kit/parts37-old-lisgar-collegiate",
+  "source": "kit/parts38-old-lisgar-collegiate",
   "levels": [
    "near",
    "far"
@@ -2839,10 +2839,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-glebe-collegiate-near",
+  "id": "building:kit/parts38-old-glebe-collegiate-near",
   "name": "Glebe Collegiate",
   "kind": "glb",
-  "file": "kit/parts37-old-glebe-collegiate-near",
+  "file": "kit/parts38-old-glebe-collegiate-near",
   "r": 59.9,
   "height": 15,
   "box": [
@@ -2853,7 +2853,7 @@
    -0.49,
    -4
   ],
-  "source": "kit/parts37-old-glebe-collegiate",
+  "source": "kit/parts38-old-glebe-collegiate",
   "levels": [
    "near",
    "far"
@@ -2862,10 +2862,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-24-sussex-drive-near",
+  "id": "building:kit/parts38-old-24-sussex-drive-near",
   "name": "24 Sussex Drive",
   "kind": "glb",
-  "file": "kit/parts37-old-24-sussex-drive-near",
+  "file": "kit/parts38-old-24-sussex-drive-near",
   "r": 17.7,
   "height": 8,
   "box": [
@@ -2876,7 +2876,7 @@
    -1.54,
    -4
   ],
-  "source": "kit/parts37-old-24-sussex-drive",
+  "source": "kit/parts38-old-24-sussex-drive",
   "levels": [
    "near",
    "far"
@@ -2885,10 +2885,10 @@
   "square": 23
  },
  {
-  "id": "building:kit/parts37-old-former-geological-survey-near",
+  "id": "building:kit/parts38-old-former-geological-survey-near",
   "name": "Former Geological Survey",
   "kind": "glb",
-  "file": "kit/parts37-old-former-geological-survey-near",
+  "file": "kit/parts38-old-former-geological-survey-near",
   "r": 31.8,
   "height": 14,
   "box": [
@@ -2899,7 +2899,7 @@
    -1.62,
    -4
   ],
-  "source": "kit/parts37-old-former-geological-survey",
+  "source": "kit/parts38-old-former-geological-survey",
   "levels": [
    "near",
    "far"
@@ -2908,10 +2908,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-global-centre-for-pluralism-near",
+  "id": "building:kit/parts38-old-global-centre-for-pluralism-near",
   "name": "Global Centre for Pluralism",
   "kind": "glb",
-  "file": "kit/parts37-old-global-centre-for-pluralism-near",
+  "file": "kit/parts38-old-global-centre-for-pluralism-near",
   "r": 32.5,
   "height": 13,
   "box": [
@@ -2922,7 +2922,7 @@
    1.24,
    -4
   ],
-  "source": "kit/parts37-old-global-centre-for-pluralism",
+  "source": "kit/parts38-old-global-centre-for-pluralism",
   "levels": [
    "near",
    "far"
@@ -2931,10 +2931,10 @@
   "square": 58
  },
  {
-  "id": "building:kit/parts37-old-booth-house-near",
+  "id": "building:kit/parts38-old-booth-house-near",
   "name": "Booth House",
   "kind": "glb",
-  "file": "kit/parts37-old-booth-house-near",
+  "file": "kit/parts38-old-booth-house-near",
   "r": 15,
   "height": 10,
   "box": [
@@ -2945,7 +2945,7 @@
    0.06,
    -4
   ],
-  "source": "kit/parts37-old-booth-house",
+  "source": "kit/parts38-old-booth-house",
   "levels": [
    "near",
    "far"
@@ -2954,10 +2954,10 @@
   "square": 52
  },
  {
-  "id": "building:kit/parts37-old-theatre-de-lile-near",
+  "id": "building:kit/parts38-old-theatre-de-lile-near",
   "name": "Théâtre de l’Île",
   "kind": "glb",
-  "file": "kit/parts37-old-theatre-de-lile-near",
+  "file": "kit/parts38-old-theatre-de-lile-near",
   "r": 20.3,
   "height": 8,
   "box": [
@@ -2968,7 +2968,7 @@
    -0.65,
    -4
   ],
-  "source": "kit/parts37-old-theatre-de-lile",
+  "source": "kit/parts38-old-theatre-de-lile",
   "levels": [
    "near",
    "far"
@@ -2977,10 +2977,10 @@
   "square": 68
  },
  {
-  "id": "building:kit/parts37-old-charron-house-near",
+  "id": "building:kit/parts38-old-charron-house-near",
   "name": "Charron House",
   "kind": "glb",
-  "file": "kit/parts37-old-charron-house-near",
+  "file": "kit/parts38-old-charron-house-near",
   "r": 10.9,
   "height": 4,
   "box": [
@@ -2991,7 +2991,7 @@
    -1.24,
    -4
   ],
-  "source": "kit/parts37-old-charron-house",
+  "source": "kit/parts38-old-charron-house",
   "levels": [
    "near",
    "far"
@@ -3000,10 +3000,10 @@
   "square": 13
  },
  {
-  "id": "building:kit/parts37-old-john-g-diefenbaker-building-near",
+  "id": "building:kit/parts38-old-john-g-diefenbaker-building-near",
   "name": "John G. Diefenbaker Building",
   "kind": "glb",
-  "file": "kit/parts37-old-john-g-diefenbaker-building-near",
+  "file": "kit/parts38-old-john-g-diefenbaker-building-near",
   "r": 104.5,
   "height": 15,
   "box": [
@@ -3014,7 +3014,7 @@
    -14.46,
    -4
   ],
-  "source": "kit/parts37-old-john-g-diefenbaker-building",
+  "source": "kit/parts38-old-john-g-diefenbaker-building",
   "levels": [
    "near",
    "far"
@@ -3023,10 +3023,10 @@
   "square": 24
  },
  {
-  "id": "building:kit/parts37-old-champagne-car-barn-near",
+  "id": "building:kit/parts38-old-champagne-car-barn-near",
   "name": "Champagne car barn",
   "kind": "glb",
-  "file": "kit/parts37-old-champagne-car-barn-near",
+  "file": "kit/parts38-old-champagne-car-barn-near",
   "r": 66,
   "height": 8,
   "box": [
@@ -3037,7 +3037,7 @@
    -0.11,
    -4
   ],
-  "source": "kit/parts37-old-champagne-car-barn",
+  "source": "kit/parts38-old-champagne-car-barn",
   "levels": [
    "near",
    "far"
@@ -3046,10 +3046,10 @@
   "square": 67
  },
  {
-  "id": "building:kit/parts37-old-bytowne-cinema-near",
+  "id": "building:kit/parts38-old-bytowne-cinema-near",
   "name": "ByTowne Cinema",
   "kind": "glb",
-  "file": "kit/parts37-old-bytowne-cinema-near",
+  "file": "kit/parts38-old-bytowne-cinema-near",
   "r": 26.3,
   "height": 11,
   "box": [
@@ -3060,7 +3060,7 @@
    -0.0,
    -4
   ],
-  "source": "kit/parts37-old-bytowne-cinema",
+  "source": "kit/parts38-old-bytowne-cinema",
   "levels": [
    "near",
    "far"
@@ -3069,10 +3069,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-embassy-of-france-near",
+  "id": "building:kit/parts38-old-embassy-of-france-near",
   "name": "Embassy of France",
   "kind": "glb",
-  "file": "kit/parts37-old-embassy-of-france-near",
+  "file": "kit/parts38-old-embassy-of-france-near",
   "r": 42.3,
   "height": 14,
   "box": [
@@ -3083,7 +3083,7 @@
    1.86,
    -4
   ],
-  "source": "kit/parts37-old-embassy-of-france",
+  "source": "kit/parts38-old-embassy-of-france",
   "levels": [
    "near",
    "far"
@@ -3092,10 +3092,10 @@
   "square": 24
  },
  {
-  "id": "building:kit/parts37-old-fleck-house-near",
+  "id": "building:kit/parts38-old-fleck-house-near",
   "name": "Fleck House",
   "kind": "glb",
-  "file": "kit/parts37-old-fleck-house-near",
+  "file": "kit/parts38-old-fleck-house-near",
   "r": 18.1,
   "height": 10,
   "box": [
@@ -3106,7 +3106,7 @@
    1.7,
    -4
   ],
-  "source": "kit/parts37-old-fleck-house",
+  "source": "kit/parts38-old-fleck-house",
   "levels": [
    "near",
    "far"
@@ -3115,10 +3115,10 @@
   "square": 46
  },
  {
-  "id": "building:kit/parts37-old-embassy-of-the-united-states-near",
+  "id": "building:kit/parts38-old-embassy-of-the-united-states-near",
   "name": "Embassy of the United States",
   "kind": "glb",
-  "file": "kit/parts37-old-embassy-of-the-united-states-near",
+  "file": "kit/parts38-old-embassy-of-the-united-states-near",
   "r": 55.2,
   "height": 18,
   "box": [
@@ -3129,7 +3129,7 @@
    2.39,
    -4
   ],
-  "source": "kit/parts37-old-embassy-of-the-united-states",
+  "source": "kit/parts38-old-embassy-of-the-united-states",
   "levels": [
    "near",
    "far"
@@ -3138,10 +3138,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-horticulture-building-near",
+  "id": "building:kit/parts38-old-horticulture-building-near",
   "name": "Horticulture Building",
   "kind": "glb",
-  "file": "kit/parts37-old-horticulture-building-near",
+  "file": "kit/parts38-old-horticulture-building-near",
   "r": 35.1,
   "height": 9,
   "box": [
@@ -3152,7 +3152,7 @@
    1.5,
    -4
   ],
-  "source": "kit/parts37-old-horticulture-building",
+  "source": "kit/parts38-old-horticulture-building",
   "levels": [
    "near",
    "far"
@@ -3161,10 +3161,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-champagne-bath-near",
+  "id": "building:kit/parts38-old-champagne-bath-near",
   "name": "Champagne Bath",
   "kind": "glb",
-  "file": "kit/parts37-old-champagne-bath-near",
+  "file": "kit/parts38-old-champagne-bath-near",
   "r": 22.7,
   "height": 8,
   "box": [
@@ -3175,7 +3175,7 @@
    -0.65,
    -4
   ],
-  "source": "kit/parts37-old-champagne-bath",
+  "source": "kit/parts38-old-champagne-bath",
   "levels": [
    "near",
    "far"
@@ -3184,10 +3184,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-plant-bath-near",
+  "id": "building:kit/parts38-old-plant-bath-near",
   "name": "Plant Bath",
   "kind": "glb",
-  "file": "kit/parts37-old-plant-bath-near",
+  "file": "kit/parts38-old-plant-bath-near",
   "r": 37.3,
   "height": 8,
   "box": [
@@ -3198,7 +3198,7 @@
    -3.22,
    -4
   ],
-  "source": "kit/parts37-old-plant-bath",
+  "source": "kit/parts38-old-plant-bath",
   "levels": [
    "near",
    "far"
@@ -3207,10 +3207,10 @@
   "square": 46
  },
  {
-  "id": "building:kit/parts37-old-glebe-community-centre-near",
+  "id": "building:kit/parts38-old-glebe-community-centre-near",
   "name": "Glebe Community Centre",
   "kind": "glb",
-  "file": "kit/parts37-old-glebe-community-centre-near",
+  "file": "kit/parts38-old-glebe-community-centre-near",
   "r": 32.1,
   "height": 10,
   "box": [
@@ -3221,7 +3221,7 @@
    -2.94,
    -4
   ],
-  "source": "kit/parts37-old-glebe-community-centre",
+  "source": "kit/parts38-old-glebe-community-centre",
   "levels": [
    "near",
    "far"
@@ -3230,10 +3230,10 @@
   "square": 60
  },
  {
-  "id": "building:kit/parts37-old-ecole-guigues-near",
+  "id": "building:kit/parts38-old-ecole-guigues-near",
   "name": "École Guigues",
   "kind": "glb",
-  "file": "kit/parts37-old-ecole-guigues-near",
+  "file": "kit/parts38-old-ecole-guigues-near",
   "r": 23,
   "height": 13,
   "box": [
@@ -3244,7 +3244,7 @@
    -0.03,
    -4
   ],
-  "source": "kit/parts37-old-ecole-guigues",
+  "source": "kit/parts38-old-ecole-guigues",
   "levels": [
    "near",
    "far"
@@ -3253,10 +3253,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-wallis-house-near",
+  "id": "building:kit/parts38-old-wallis-house-near",
   "name": "Wallis House",
   "kind": "glb",
-  "file": "kit/parts37-old-wallis-house-near",
+  "file": "kit/parts38-old-wallis-house-near",
   "r": 31.3,
   "height": 14,
   "box": [
@@ -3267,7 +3267,7 @@
    3.1,
    -4
   ],
-  "source": "kit/parts37-old-wallis-house",
+  "source": "kit/parts38-old-wallis-house",
   "levels": [
    "near",
    "far"
@@ -3276,10 +3276,10 @@
   "square": 56
  },
  {
-  "id": "building:kit/parts37-old-protestant-childrens-hospital-near",
+  "id": "building:kit/parts38-old-protestant-childrens-hospital-near",
   "name": "Protestant Children’s Hospital",
   "kind": "glb",
-  "file": "kit/parts37-old-protestant-childrens-hospital-near",
+  "file": "kit/parts38-old-protestant-childrens-hospital-near",
   "r": 17,
   "height": 10,
   "box": [
@@ -3290,7 +3290,7 @@
    0.9,
    -4
   ],
-  "source": "kit/parts37-old-protestant-childrens-hospital",
+  "source": "kit/parts38-old-protestant-childrens-hospital",
   "levels": [
    "near",
    "far"
@@ -3299,10 +3299,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-academic-hall-near",
+  "id": "building:kit/parts38-old-academic-hall-near",
   "name": "Academic Hall",
   "kind": "glb",
-  "file": "kit/parts37-old-academic-hall-near",
+  "file": "kit/parts38-old-academic-hall-near",
   "r": 20,
   "height": 12,
   "box": [
@@ -3313,7 +3313,7 @@
    -0.15,
    -4
   ],
-  "source": "kit/parts37-old-academic-hall",
+  "source": "kit/parts38-old-academic-hall",
   "levels": [
    "near",
    "far"
@@ -3322,10 +3322,10 @@
   "square": 59
  },
  {
-  "id": "building:kit/parts37-old-dominican-university-college-near",
+  "id": "building:kit/parts38-old-dominican-university-college-near",
   "name": "Dominican University College",
   "kind": "glb",
-  "file": "kit/parts37-old-dominican-university-college-near",
+  "file": "kit/parts38-old-dominican-university-college-near",
   "r": 46.4,
   "height": 15,
   "box": [
@@ -3336,7 +3336,7 @@
    -1.05,
    -4
   ],
-  "source": "kit/parts37-old-dominican-university-college",
+  "source": "kit/parts38-old-dominican-university-college",
   "levels": [
    "near",
    "far"
@@ -3345,10 +3345,10 @@
   "square": 66
  },
  {
-  "id": "building:kit/parts37-old-saint-paul-university-guigues-hall-near",
+  "id": "building:kit/parts38-old-saint-paul-university-guigues-hall-near",
   "name": "Saint Paul University, Guigues Hall",
   "kind": "glb",
-  "file": "kit/parts37-old-saint-paul-university-guigues-hall-near",
+  "file": "kit/parts38-old-saint-paul-university-guigues-hall-near",
   "r": 58.8,
   "height": 15,
   "box": [
@@ -3359,7 +3359,7 @@
    -7.32,
    -4
   ],
-  "source": "kit/parts37-old-saint-paul-university-guigues-hall",
+  "source": "kit/parts38-old-saint-paul-university-guigues-hall",
   "levels": [
    "near",
    "far"

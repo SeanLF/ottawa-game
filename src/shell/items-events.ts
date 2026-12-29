@@ -1,83 +1,25 @@
 import * as THREE from "three";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import laid from "../events/laid.json" with { type: "json" };
-import { GLOW } from "../placed/made.ts";
-import { BOTH } from "../water/sweep.ts";
+import { carved, FESTIVAL } from "./items-festival.ts";
 import { load } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { centred, type Source } from "./items-source.ts";
+import { sized } from "./items-sized.ts";
 
 const PIECES: string[] = [
   ...new Set(Object.values(laid).flatMap((plan) => plan.pieces.map(([model]) => String(model)))),
 ].sort();
-const sizeOf = (name: string): { radius: number; height: number } => {
-  if (/^(lights|bunting)/.test(name)) return { radius: Number(name.split("_").at(-1)) / 2, height: 7 };
-  if (name === "snow_slides") return { radius: 16, height: 6 };
-  if (name === "tug_rope") return { radius: 9, height: 2 };
-  if (name === "lit_tree") return { radius: 3, height: 9 };
-  if (name === "lit_gate") return { radius: 3, height: 4 };
-  if (name === "lit_star") return { radius: 2, height: 3.4 };
-  if (name === "lit_balls") return { radius: 2.4, height: 2.4 };
-  if (name.startsWith("carved_")) return { radius: 2.4, height: 2.6 };
-  if (name.startsWith("ribs_")) return { radius: 6, height: 5 };
-  if (name.startsWith("stage_")) return { radius: 4, height: 3 };
-  if (name.startsWith("tulips_")) return { radius: 3, height: 1 };
-  return { radius: 2.4, height: 3 };
-};
 interface Extra {
   name: string;
   label: string;
-  radius: number;
-  height: number;
 }
 const EXTRAS: Extra[] = [
-  { name: "hut", label: "warm hut", radius: 2.6, height: 3.6 },
-  { name: "bench", label: "canal bench", radius: 1.4, height: 1 },
-  { name: "fire", label: "canal fire", radius: 2.4, height: 1 },
-  { name: "boards", label: "rink boards", radius: 14, height: 1.4 },
-  { name: "xmas_tree", label: "Christmas tree", radius: 2.4, height: 6.7 },
+  { name: "hut", label: "warm hut" },
+  { name: "bench", label: "canal bench" },
+  { name: "fire", label: "canal fire" },
+  { name: "xmas_tree", label: "Christmas tree" },
 ];
-type Read = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-const glowing = (color: Read, k: number): boolean => color.itemSize === 4 && Math.round(color.getW(k) * 10) === GLOW;
-const colored = (g: THREE.BufferGeometry, add?: readonly [number, number, number][]): THREE.BufferGeometry => {
-  const from = g.getAttribute("color") as Read,
-    n = g.getAttribute("position").count,
-    rgb = new Float32Array(n * 3);
-  for (let k = 0; k < n; k += 1) {
-    const one = add ? add[k % add.length] : null;
-    for (let c = 0; c < 3; c += 1) rgb[k * 3 + c] = one ? one[c] : from.getComponent(k, c);
-  }
-  return g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
-};
-const markGlow = (root: THREE.Object3D): void => {
-  const meshes: THREE.Mesh[] = [];
-  root.updateMatrixWorld(true);
-  root.traverse((node) => {
-    if (node instanceof THREE.Mesh && node.name !== "glow") meshes.push(node);
-  });
-  for (const mesh of meshes) {
-    const g = mesh.geometry as THREE.BufferGeometry,
-      color = g.getAttribute("color"),
-      pos = g.getAttribute("position");
-    if (!color || !pos) continue;
-    const order = g.index ? Array.from(g.index.array) : Array.from({ length: pos.count }, (_, k) => k),
-      lit: number[] = [],
-      rest: number[] = [];
-    for (let k = 0; k < order.length; k += 3) {
-      const [a, b, c] = [order[k], order[k + 1], order[k + 2]],
-        on = glowing(color, a) && glowing(color, b) && glowing(color, c);
-      (on ? lit : rest).push(a, b, c);
-    }
-    if (!lit.length) continue;
-    const base = g.clone().setIndex(rest),
-      glow = colored(g.clone().setIndex(lit)),
-      child = new THREE.Mesh(glow, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-    mesh.geometry = base;
-    child.name = "glow";
-    child.renderOrder = 2;
-    mesh.add(child);
-  }
-};
 const xmas = async (): Promise<THREE.Object3D> => {
   const [{ resolve }, { treeOf }] = await Promise.all([import("../design/things.ts"), import("../green/grove.ts")]),
     flat = resolve("event:xmas_tree"),
@@ -89,15 +31,7 @@ const xmas = async (): Promise<THREE.Object3D> => {
   const high = fir.matrix[5],
     wide = high * shapes.spruce.wide;
   group.add(await treeOf("spruce", high, wide));
-  const [{ mergeGeometries }] = await Promise.all([import("three/addons/utils/BufferGeometryUtils.js")]),
-    count = 160,
-    warm: readonly [number, number, number][] = [
-      [1, 0.82, 0.42],
-      [1, 0.36, 0.2],
-      [0.45, 1, 0.58],
-      [0.45, 0.75, 1],
-      [1, 0.92, 0.32],
-    ],
+  const count = 160,
     points = Array.from({ length: count }, (_, k) => {
       const u = k / (count - 1),
         a = u * Math.PI * 16,
@@ -108,17 +42,21 @@ const xmas = async (): Promise<THREE.Object3D> => {
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 320, 0.012, 4),
       new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.8 }),
     ),
-    bulbs = mergeGeometries(
-      points.map((p, k) =>
-        colored(new THREE.SphereGeometry(0.05, 6, 4).translate(p.x, p.y, p.z), [
-          warm[k % warm.length] as [number, number, number],
-        ]),
-      ),
+    bulbs = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.05, 8, 6),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd27a,
+        emissive: 0xffb347,
+        emissiveIntensity: 2.4,
+        roughness: 0.3,
+      }),
+      count,
     ),
-    bulbMesh = new THREE.Mesh(bulbs, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  bulbMesh.name = "glow";
-  group.add(cord, bulbMesh);
+    place = new THREE.Matrix4();
+  points.forEach((p, k) => bulbs.setMatrixAt(k, place.makeTranslation(p.x, p.y, p.z)));
+  bulbs.instanceMatrix.needsUpdate = true;
   if (lights.matrix.length < 16) throw new Error("no lights matrix");
+  group.add(cord, bulbs);
   const outer = 0.42,
     inner = 0.19,
     shape = new THREE.Shape();
@@ -130,16 +68,14 @@ const xmas = async (): Promise<THREE.Object3D> => {
   }
   shape.closePath();
   const starMesh = new THREE.Mesh(
-    colored(new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false }), [[1, 0.9, 0.42]]),
+    new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false }),
     new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      color: 0xffffff,
+      color: 0xffe27a,
       emissive: 0xffcc33,
       emissiveIntensity: 1.8,
       roughness: 0.3,
     }),
   );
-  starMesh.name = "glow";
   starMesh.position.set(star.matrix[12], star.matrix[13], star.matrix[14]);
   group.add(starMesh);
   return group;
@@ -147,57 +83,16 @@ const xmas = async (): Promise<THREE.Object3D> => {
 const stop = (k: number) => ({ line: 0, k, x: 0, y: 0, ux: 1, uy: 0, left: 12, right: 12, level: 0 });
 const extraOf = async (name: string): Promise<THREE.Object3D> => {
   if (name === "xmas_tree") return xmas();
-  if (name === "boards") {
-    const [{ build }, { loopOf }] = await Promise.all([import("../rinks/build.ts"), import("../rinks/turn.ts")]),
-      ring: [number, number][] = [
-        [-12, -6],
-        [12, -6],
-        [12, 6],
-        [-12, 6],
-      ],
-      loop = loopOf(ring),
-      made = build(
-        { name: "Rink", kind: "board", change: "none", light: false, world: "both", spread: 1, ring },
-        loop,
-        () => 0,
-        BOTH,
-      );
-    if (!made) throw new Error("no rink boards");
-    return made.group;
-  }
   const [{ heap }, { built }, ice] = await Promise.all([
       import("../water/sweep.ts"),
       import("../water/stone.ts"),
       import("../water/ice.ts"),
     ]),
     h = heap();
-  if (name === "hut") ice.cabins(h, [stop(39)], false);
-  else if (name === "bench") ice.bench(h, (x, y, z) => [x, y, z], BOTH);
+  if (name === "hut") ice.cabins(h, [stop(9)], false);
+  else if (name === "bench") ice.bench(h, ice.facing(stop(0), 1, 6.4).put);
   else ice.onIce(h, [stop(10)]);
-  const group = new THREE.Group();
-  group.add(built(h));
-  if (name === "fire") {
-    const colors: readonly [number, number, number][] = [
-        [1, 0.72, 0.22],
-        [1, 0.32, 0.06],
-        [1, 0.88, 0.45],
-      ],
-      flames = [
-        new THREE.ConeGeometry(0.34, 0.95, 7).translate(0, 0.56, 0),
-        new THREE.ConeGeometry(0.22, 0.68, 6).translate(0.16, 0.42, 0.1),
-        new THREE.ConeGeometry(0.19, 0.58, 6).translate(-0.15, 0.36, -0.08),
-      ].map((g, k) => {
-        const mesh = new THREE.Mesh(
-          colored(g, [colors[k] as [number, number, number]]),
-          new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-        );
-        mesh.name = "glow";
-        mesh.position.set(0, 0.16, 5.4);
-        return mesh;
-      });
-    group.add(...flames);
-  }
-  return group;
+  return built(h);
 };
 const rope = (): THREE.Object3D => {
   const curve = new THREE.CatmullRomCurve3([
@@ -213,7 +108,10 @@ const rope = (): THREE.Object3D => {
   mesh.name = "tug rope";
   return mesh;
 };
+const OFF_SLOT = /^(hut|bench|fire|snow_slides|stage_\w+)$/;
 const makeOf = async (name: string): Promise<THREE.Object3D> => {
+  const festival = FESTIVAL.find((one) => one.name === name);
+  if (festival) return festival.make();
   const extra = EXTRAS.find((one) => one.name === name);
   if (extra) return extraOf(name);
   if (name === "tug_rope") return rope();
@@ -230,60 +128,36 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
     group.add(white, wood);
     return group;
   }
-  if (name.startsWith("carved_")) {
-    const carved = name.slice("carved_".length),
-      [scene, look, { carvingGeometry }] = await Promise.all([
-        load("ice/carved-1"),
-        import("../events/ice/look.ts"),
-        import("../events/ice/geometry.ts"),
-      ]),
-      found = scene.getObjectByName(`${carved}-near`) ?? scene.getObjectByName(`${carved}-far`);
-    if (!(found instanceof THREE.Mesh)) throw new Error(`no carving ${carved}`);
-    scene.updateMatrixWorld(true);
-    const geometry = carvingGeometry(found),
-      group = new THREE.Group(),
-      front = new THREE.Mesh(geometry, look.front()),
-      body = new THREE.Mesh(geometry, look.ice());
-    Object.assign(front, { renderOrder: 14, castShadow: true });
-    Object.assign(body, { renderOrder: 15, receiveShadow: true });
-    group.add(front, body);
-    return group;
+  if (name.startsWith("carved_")) return carved(name.slice("carved_".length));
+  const object = (await load(`kit/placed-${name}-close`)).clone(true);
+  if (name.startsWith("lights_")) {
+    const [{ stringBulbs }, { skin }] = await Promise.all([import("../placed/events.ts"), import("../placed/skin.ts")]);
+    const material = skin("both");
+    object.traverse((one) => {
+      if (one instanceof THREE.Mesh) one.material = material;
+    });
+    object.userData.foot = 0;
+    object.userData.emitters = stringBulbs(Number(name.split("_").at(-1)), "close").map((at) => ({ at }));
   }
-  const model = (await load(`kit/placed-${name}-close`)).clone(true);
-  markGlow(model);
-  return model;
+  return object;
 };
 
 export const eventSource: Source = {
   name: "event",
   list: async () => [
-    ...PIECES.map((name): Exhibit => {
-      const { radius, height } = sizeOf(name);
-      return {
-        id: `event:${name}`,
-        name: name.replaceAll("_", " "),
-        kind: name,
-        group: "Seasons and events",
-        source: "event",
-        radius,
-        height,
-      };
-    }),
-    ...EXTRAS.map(
-      ({ name, label, radius, height }): Exhibit => ({
-        id: `event:${name}`,
-        name: label,
-        kind: name,
-        group: "Seasons and events",
-        source: "event",
-        radius,
-        height,
-      }),
+    ...[...PIECES.map((name) => ({ name, label: name.replaceAll("_", " ") })), ...EXTRAS, ...FESTIVAL].map(
+      ({ name, label }): Exhibit =>
+        sized({ id: `event:${name}`, name: label, kind: name, group: "Seasons and events", source: "event" }),
     ),
   ],
   make: async (id) => {
     const name = id.slice("event:".length);
-    if (!PIECES.includes(name) && !EXTRAS.some((one) => one.name === name)) throw new Error(`no event piece ${id}`);
-    return makeOf(name);
+    if (!PIECES.includes(name) && ![...EXTRAS, ...FESTIVAL].some((one) => one.name === name))
+      throw new Error(`no event piece ${id}`);
+    const made = await makeOf(name);
+    if (!OFF_SLOT.test(name)) return made;
+    const group = centred(made);
+    group.userData = { ...made.userData };
+    return group;
   },
 };

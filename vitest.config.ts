@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import app from "./vite.config.ts";
 
 const provider = playwright({
   launchOptions: { channel: "chromium", args: ["--use-angle=metal", "--enable-unsafe-webgpu"] },
@@ -7,6 +8,7 @@ const provider = playwright({
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  server: { proxy: app.server?.proxy },
   test: {
     watch: false,
     projects: [

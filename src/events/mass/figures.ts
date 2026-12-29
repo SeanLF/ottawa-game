@@ -4,6 +4,9 @@ import { Document, NodeIO, type TypedArray } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import { hiddenPart } from "../../people/garments.ts";
+import { WORN } from "../../people/clothes.ts";
+import { PIECE } from "../../people/tailor.ts";
 import { bodyOf, keptOf } from "../../people/body.ts";
 import heads from "../../people/heads.json" with { type: "json" };
 import { BODIES, MILLI } from "./look.ts";
@@ -20,8 +23,8 @@ const needed = <T>(value: T | null | undefined, what: string): T => {
   return value;
 };
 
-const [folk, lessons, out] = process.argv.slice(2),
-  NAME = "figures-2",
+const [folk, lessons, out, outfits = folk] = process.argv.slice(2),
+  NAME = "figures-3",
   WIDE = 768,
   TALL = 512,
   ACROSS = 2,
@@ -155,7 +158,7 @@ const cut = (id: string, place: number): Promise<void> =>
       ["far", [1, 2, 3, 4]],
     ];
     for (const [model, levels] of models) {
-      const doc = await io.read(`${folk}/${id}-${model}.glb`),
+      const doc = await io.read(`${outfits}/${id}-tee-1-${model}.glb`),
         node = needed(
           doc
             .getRoot()
@@ -191,13 +194,18 @@ const cut = (id: string, place: number): Promise<void> =>
         uv = read("TEXCOORD_0", 2),
         joints = read("JOINTS_0", 4),
         shares = read("WEIGHTS_0", 4),
+        garb = read("_GARB", 1),
         index = Uint32Array.from(
           needed(
             needed(prim.getIndices(), `${id}-${model} has no indices`).getArray(),
             `${id}-${model} has no indices`,
           ),
-        ),
+        ).filter((_, k, all) => {
+          const first = k - (k % 3);
+          return !all.subarray(first, first + 3).every((v) => hiddenPart(garb[v], WORN.boots));
+        }),
         sheet = sheets[place];
+      for (let k = 0; k < count; k += 1) if (garb[k] === PIECE.forearm) uv.set([0.835, 0.235], k * 2);
       const posed = poses.map((pose) => {
         const to = new Float32Array(count * 3);
         for (let k = 0; k < count; k += 1) {
@@ -238,9 +246,9 @@ const cut = (id: string, place: number): Promise<void> =>
         dyes[k * 4 + 3] = Math.round(Math.max(0, Math.min(0.5, (posed[0][k * 3 + 1] - neck) * own)) * 510);
       }
       const welded = MeshoptSimplifier.generatePositionRemap(p, 3),
-        looks = new Float32Array(count * 5);
+        looks = new Float32Array(count * 6);
       for (let k = 0; k < count; k += 1)
-        looks.set([n[k * 3], n[k * 3 + 1], n[k * 3 + 2], uv[k * 2], uv[k * 2 + 1]], k * 5);
+        looks.set([n[k * 3], n[k * 3 + 1], n[k * 3 + 2], uv[k * 2], uv[k * 2 + 1], garb[k]], k * 6);
       const flat = index
         .map((k) => welded[k])
         .filter((_, k, all) => {
@@ -256,8 +264,8 @@ const cut = (id: string, place: number): Promise<void> =>
           p,
           3,
           looks,
-          5,
-          fine ? [0.3, 0.3, 0.3, 1.2, 1.2] : [0.05, 0.05, 0.05, 0, 0],
+          6,
+          fine ? [0.3, 0.3, 0.3, 1.2, 1.2, 0.6] : [0.05, 0.05, 0.05, 0, 0, 0.15],
           null,
           many * 3,
           1e3,
@@ -279,9 +287,12 @@ const cut = (id: string, place: number): Promise<void> =>
           };
         for (const k of used) {
           posed.forEach((v, i) => all.at[i].push(...v.subarray(k * 3, k * 3 + 3)));
-          all.normal.push(n[k * 3], n[k * 3 + 1], n[k * 3 + 2], 0);
+          const part = garb[k];
+          const mark =
+            part === PIECE.coat ? -1 : part === PIECE.sleeve ? -2 : part === PIECE.forearm ? -4 : part ? -3 : 0;
+          all.normal.push(n[k * 3], n[k * 3 + 1], n[k * 3 + 2], mark);
           all.uv.push(uv[k * 2], uv[k * 2 + 1]);
-          all.rest.push(p[k * 3], (p[k * 3 + 1] / tall) * 1.65);
+          all.rest.push(...(mark ? uv.subarray(k * 2, k * 2 + 2) : [p[k * 3], (p[k * 3 + 1] / tall) * 1.65]));
           all.dye.push(...dyes.subarray(k * 4, k * 4 + 4));
         }
         const [LONG, HIGH, STICK] = level < FINE ? [0.3, 0.15, 0.42] : [0.36, 0.2, 0.4],

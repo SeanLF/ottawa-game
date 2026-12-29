@@ -193,7 +193,7 @@ export const leaves = async (all: readonly Leaf[]): Promise<THREE.InstancedMesh[
       list.forEach((l, k) => {
         mesh.setMatrixAt(k, m.compose(at.set(l.x, l.z, -l.y), q.setFromAxisAngle(top, l.turn), size.setScalar(l.size)));
       });
-      mesh.frustumCulled = false;
+      mesh.computeBoundingSphere();
       return mesh;
     }),
   );

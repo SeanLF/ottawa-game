@@ -28,7 +28,7 @@ const picture = (name: string, colour: boolean): THREE.Texture => {
   if (colour) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 };
-const material = (name: Pattern) => {
+export const material = (name: Pattern) => {
   const row = patterns[name],
     file = "picture" in row ? row.picture : name;
   return named(

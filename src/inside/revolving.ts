@@ -79,10 +79,7 @@ export const revolving = (h: Stage, things: readonly Laid[], wood: THREE.Materia
     ],
     still = new THREE.InstancedMesh(round.mesh(clear).geometry, clear, all.length),
     at = new THREE.Matrix4();
-  for (const m of [...turns, still]) {
-    m.frustumCulled = false;
-    group.add(m);
-  }
+  group.add(...turns, still);
   const sets = (m: THREE.InstancedMesh, k: number, angle: number): void => {
     const { x, y, z, way, r: own } = all[k],
       wide = own / r;
@@ -94,10 +91,12 @@ export const revolving = (h: Stage, things: readonly Laid[], wood: THREE.Materia
         .setPosition(x, z, -y),
     );
     m.instanceMatrix.needsUpdate = true;
+    m.boundingSphere = null;
   };
   all.forEach((_, k) => {
     for (const m of [...turns, still]) sets(m, k, 0);
   });
+  for (const m of [...turns, still]) m.computeBoundingSphere();
   let last: Point | null = null,
     tick = 0;
   const led = (to: Point, dt: number, z: number): Point => {

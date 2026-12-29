@@ -16,7 +16,7 @@ from land import CELL, HERE
 
 import drawn
 
-NAME = "furniture-10.json"
+NAME = "furniture-11.json"
 WAS = "furniture-7.json"
 LINES = "fences-1.json"
 KIT = HERE / "out/models/kit"

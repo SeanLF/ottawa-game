@@ -23,7 +23,7 @@ import {
 } from "three/tsl";
 import { billboard, each, pieces } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
-import { hung } from "./bulbs.ts";
+import { grown, hung, type Standing } from "./bulbs.ts";
 import { me } from "../core/core";
 import { named, open } from "../events/on.ts";
 import { world } from "../core/world";
@@ -78,8 +78,8 @@ interface Slide {
   uT: { value: number };
   uMix: { value: number };
 }
-const strung = (): THREE.Mesh => {
-  const { at, dye } = hung(trees, BULBS, DYES),
+export const strung = (rows: readonly (readonly number[])[]): THREE.Mesh => {
+  const { at, dye } = hung(rows, BULBS, DYES),
     seat = attribute<"vec3">("seat", "vec3"),
     own = attribute<"vec4">("dye", "vec4");
   const bulbs = new THREE.Mesh(pieces(at.length / 3, { seat: each(at, 3), dye: each(dye, 4) }));
@@ -94,7 +94,12 @@ const strung = (): THREE.Mesh => {
   );
   return bulbs;
 };
-export const lights = (scene: THREE.Scene, renderer: WebGLRenderer, shown: (file: string) => THREE.Object3D | null) => {
+export const lights = (
+  scene: THREE.Scene,
+  renderer: WebGLRenderer,
+  shown: (file: string) => THREE.Object3D | null,
+  land: Standing,
+) => {
   let film: THREE.WebGLRenderTarget | null = null,
     stone: THREE.MeshBasicNodeMaterial | null = null,
     glass: THREE.MeshBasicNodeMaterial | null = null,
@@ -102,6 +107,8 @@ export const lights = (scene: THREE.Scene, renderer: WebGLRenderer, shown: (file
     frame = 0,
     was: Season | null = null,
     bulbs: THREE.Mesh | null = null,
+    wearing = "",
+    looked = -9,
     last = 0;
   const over = new Map<THREE.Object3D, THREE.Group>(),
     sheet = new THREE.PlaneGeometry(2, 2),
@@ -188,6 +195,19 @@ export const lights = (scene: THREE.Scene, renderer: WebGLRenderer, shown: (file
     since = -1;
     was = null;
   };
+  const dress = (): void => {
+    const rows = grown(trees, land),
+      now = rows.map((row) => row[5]).join();
+    if (now === wearing) return;
+    wearing = now;
+    if (bulbs) {
+      scene.remove(bulbs);
+      bulbs.geometry.dispose();
+      (bulbs.material as THREE.Material).dispose();
+    }
+    bulbs = rows.length ? strung(rows) : null;
+    if (bulbs) scene.add(bulbs);
+  };
   return (t: number): void => {
     const { month, hour, style } = world.get(),
       m = Math.round(month),
@@ -231,11 +251,11 @@ export const lights = (scene: THREE.Scene, renderer: WebGLRenderer, shown: (file
     for (const [thing, g] of over) if (!things.has(thing)) g.visible = false;
     lit.value = Math.min(1, (t - since) / 2);
     if ("trees" in table.shows[season]) {
-      if (!bulbs) {
-        bulbs = strung();
-        scene.add(bulbs);
+      if (t < looked || t - looked > 1) {
+        looked = t;
+        dress();
       }
-      bulbs.visible = true;
+      if (bulbs) bulbs.visible = true;
     } else if (bulbs) bulbs.visible = false;
   };
 };

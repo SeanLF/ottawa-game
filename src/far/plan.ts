@@ -110,7 +110,6 @@ export const plan = (renderer: THREE.WebGLRenderer, wide: { half: number; map: T
     mesh.position.set(x, y, 0);
     mesh.scale.setScalar(1 / UNIT);
     mesh.updateMatrixWorld(true);
-    mesh.frustumCulled = false;
     mesh.renderOrder = order;
     scene.add(mesh);
     return mesh;

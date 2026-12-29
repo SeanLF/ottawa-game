@@ -1,4 +1,5 @@
 {
+  "collision": { "budget": 2, "least": 0.35, "fine": 0.12, "person": 0.35, "animal": 0.45 },
   "field": {
     "x": 40000,
     "y": 40000,
@@ -10,36 +11,38 @@
   "spacing": {
     "gap": 1.4,
     "aisle": 4,
-    "labelGap": 0.35,
+    "labelGap": 0.3,
     "viewGap": 3.4,
     "heightDistance": 0.7,
     "eyeHeight": 1.7,
-    "startBack": 4,
     "tilt": -0.12,
-    "signGap": 2.4,
+    "signGap": 2.2,
     "frontMost": 9,
     "start": 8,
     "alone": 16
   },
   "sign": {
-    "tall": 1.5,
-    "lift": 3.2,
-    "reach": 170,
+    "tall": 0.8,
+    "lift": 0.05,
+    "reach": 45,
     "pixels": 160,
     "padding": 60,
     "font": "700 96px system-ui",
-    "ink": "#262d27",
-    "paper": "#f7f4e9"
+    "ink": "#f7f4e9",
+    "paper": "#262d27",
+    "lean": 0.6,
+    "closest": 6
   },
   "label": {
     "width": 1.8,
-    "tall": 0.085,
+    "tall": 0.065,
     "reach": 7,
     "pixels": 128,
     "padding": 44,
     "font": "600 72px system-ui",
     "ink": "#f7f4e9",
-    "paper": "#262d27"
+    "paper": "#262d27",
+    "lean": 0.75
   },
   "printed": [
     "art",
@@ -62,6 +65,8 @@
     "Shop stalls",
     "Seasons and events",
     "Play and sport",
+    "Sports grounds",
+    "Aircraft",
     "Sites and work",
     "Museum and memorial",
     "Monuments and art",
@@ -146,5 +151,74 @@
   "byShape": [
     "hut_red",
     "hut_blue"
-  ]
+  ],
+  "sides": [
+    [
+      "Seating",
+      "Lighting",
+      "Signs and boards",
+      "Street services",
+      "Roads and traffic",
+      "Vehicles"
+    ],
+    [
+      "Tables and counters",
+      "Shelves and display",
+      "Shop stalls",
+      "Kitchen and food",
+      "Machines and screens",
+      "Clothing",
+      "Doors and screens",
+      "Columns and stonework",
+      "Small things"
+    ],
+    [
+      "Museum and memorial",
+      "Surfaces",
+      "Special shaders",
+      "Textures",
+      "People",
+      "Animals",
+      "Unsorted"
+    ],
+    [
+      "Seasons and events",
+      "Play and sport",
+      "Sites and work",
+      "Plants and pots",
+      "Trees"
+    ]
+  ],
+  "floors": {
+    "Seating": "slab",
+    "Lighting": "slab",
+    "Signs and boards": "slab",
+    "Street services": "slab",
+    "Sites and work": "slab",
+    "People": "slab",
+    "Unsorted": "slab",
+    "Roads and traffic": "kerb",
+    "Vehicles": "kerb",
+    "Tables and counters": "calcada",
+    "Shelves and display": "calcada",
+    "Clothing": "calcada",
+    "Doors and screens": "calcada",
+    "Small things": "calcada",
+    "Machines and screens": "calcada",
+    "Kitchen and food": "flags",
+    "Shop stalls": "cobbles",
+    "Columns and stonework": "stone",
+    "Museum and memorial": "flags",
+    "Surfaces": "stone",
+    "Special shaders": "stone",
+    "Textures": "stone",
+    "Seasons and events": "herringbone",
+    "Play and sport": "grass",
+    "Sports grounds": "grass",
+    "Aircraft": "flags",
+    "Plants and pots": "grass",
+    "Trees": "grass",
+    "Animals": "grass",
+    "court": "fans"
+  }
 }

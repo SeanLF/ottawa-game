@@ -5,11 +5,12 @@ import * as THREE from "three";
 import type { Terrain } from "../city/terrain";
 import { me, uni } from "../core/core";
 import { world } from "../core/world";
+import { tall } from "../core/solids.ts";
 import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
-import { kindLight } from "../design/item-kind.ts";
+import { kindLight } from "../furniture/lamps.ts";
 import { galleryLights } from "./items-lights.ts";
 import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, nearestView, type Place } from "./items-layout";
@@ -21,8 +22,11 @@ import { usedIn } from "./items-used";
 import { ItemsPanel } from "./items-panel";
 import tags from "../contracts/tags.json";
 import { tagged } from "../contracts/tags.ts";
+import { floors } from "./items-floors.ts";
 import { labels } from "./items-labels.ts";
-import { field, label, spacing } from "./items.json";
+import data from "./items.json" with { type: "json" };
+
+const { field, label, spacing } = data;
 
 type Furniture = Awaited<ReturnType<typeof furniture>>;
 type Walk = Pick<ReturnType<typeof player>, "put" | "turn">;
@@ -66,12 +70,14 @@ const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] 
 };
 
 const ground = (scene: THREE.Scene, land: Terrain) => {
-  const { height, wet, solid } = land;
+  const { height, wet, solid, roof } = land;
   let half = field.side / 2;
   const within = (x: number, y: number) => Math.max(Math.abs(x - field.x), Math.abs(y - field.y)) <= half;
   land.height = (x, y) => (within(x, y) ? field.height : height(x, y));
   land.wet = (x, y) => (within(x, y) ? null : wet(x, y));
   land.solid = (x, y) => !within(x, y) && solid(x, y);
+  land.roof = (x, y, up = me.lift) =>
+    within(x, y) ? Math.max(0, tall.top(x, y, field.height + up) - field.height) : roof(x, y, up);
   const grass = new THREE.Color(field.grass),
     snow = new THREE.Color(field.snow),
     floor = new THREE.Mesh(
@@ -114,7 +120,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
   addEventListener("pagehide", () => Object.assign(me, before), { capture: true, once: true });
   Object.assign(me, {
     x: field.x,
-    y: field.y - spacing.startBack,
+    y: field.y,
     look: north,
     tilt: spacing.tilt,
     lift: 0,
@@ -152,6 +158,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           byName = new Map(all.map((source) => [source.name, source])),
           used = usedIn(stock.list.kinds, stock.list.rows);
         plot.extend(places);
+        void floors(scene, rows);
         const plaques = labels(scene, rows);
         let draw = (_selected?: Place) => {},
           scan = () => {},
@@ -160,28 +167,34 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         const glowLights = galleryLights(scene, places, show.lit);
         scan = show.scan;
         const visit = (place: Place) => {
-          const { x, viewY, viewTilt } = place;
+          const { viewX, viewY, viewTilt, turn } = place;
           show.choose(place);
-          walker.put(x, viewY, { lift: 0, tilt: viewTilt });
-          walker.turn(north);
+          walker.put(viewX, viewY, { lift: 0, tilt: viewTilt });
+          walker.turn(north + turn * (Math.PI / 2));
           scan();
         };
         Object.assign(lab, { items: places, stuff: stock, loaded: () => show.loaded() });
         draw = panel(rows, visit, notes, used);
-        if (places[0]) visit(places[0]);
         setInterval(() => {
           show.eye(me.x, me.y);
           plaques.look(me.x, me.y);
           scan();
           glowLights();
           const near = nearestView(places, me.x, me.y);
-          const close = near && Math.hypot(near.x - me.x, near.viewY - me.y) <= spacing.viewGap + 2 ? near : undefined;
+          const close =
+            near && Math.hypot(near.viewX - me.x, near.viewY - me.y) <= spacing.viewGap + 2 ? near : undefined;
           if (close && close.id !== picked) {
             picked = close.id;
             show.choose(close);
             draw(close);
           }
         }, 16);
+        const collisions = (): void => {
+          show.eye(me.x, me.y);
+          show.solidFrame();
+          requestAnimationFrame(collisions);
+        };
+        requestAnimationFrame(collisions);
         await opened();
       })
       .catch((error: unknown) => console.error("Item gallery failed", error));

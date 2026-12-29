@@ -5,6 +5,7 @@ export const skirtOf = (type: number, high: number, wide: number) => {
   const s = SKIRT[KINDS[type]];
   return s ? Math.min(high * 1.3 * s, Math.max((high / 1.3) * s, wide)) : 0;
 };
+export const trunkRadius = (high: number): number => Math.min(0.45, 0.1 + high * 0.02);
 export const FRAMES = 8;
 export interface Shape {
   high: number;

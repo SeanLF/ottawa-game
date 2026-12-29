@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { facing, grounded } from "./items-draw.ts";
+import { tall } from "../core/solids.ts";
+import { type Exhibit, layout } from "./items-layout.ts";
+import data from "./items.json" with { type: "json" };
+import { facing, gallery, grounded, rooted, simplified, still } from "./items-draw.ts";
 import { FRONT_EAST } from "./items-source.ts";
 
 test("every exhibit is put down by its own bounding box", () => {
@@ -37,18 +40,69 @@ test("a flat exhibit lies clear of the grass, because two surfaces at one height
   assert.ok(new THREE.Box3().setFromObject(rug).min.y > 90.05);
 });
 
-test("every exhibit is centred on its spot and stands on the ground", () => {
-  for (const [dx, dy, dz, size] of [
-    [3, 0, -2, 2],
-    [-4, 1.5, 5, 3],
-    [0, -2, 0, 4],
-  ] as const) {
-    const group = new THREE.Group();
-    group.add(new THREE.Mesh(new THREE.BoxGeometry(size, size, size).translate(dx, dy + size / 2, dz)));
-    grounded(group, 40, -60, 90);
-    const box = new THREE.Box3().setFromObject(group),
-      center = box.getCenter(new THREE.Vector3());
-    assert.ok(Math.hypot(center.x - 40, center.z + 60) <= 0.3, `${dx} ${dz} ${center.x} ${center.z}`);
-    assert.ok(Math.abs(box.min.y - 90) <= 0.05, `${dy} ${box.min.y}`);
-  }
+test("adding an exhibit queues its full LOD solid and hiding the level disables it", async () => {
+  const { field } = data;
+  const scene = new THREE.Scene(),
+    make = async () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)),
+    exhibit: Exhibit = { id: "fixture", name: "Fixture", kind: "fixture", source: "furniture", radius: 1, height: 1 },
+    rows = layout([exhibit], field),
+    place = rows[0].places[0],
+    show = gallery({
+      scene,
+      rows,
+      byName: new Map([["furniture", { name: "furniture", list: async () => [exhibit], make }]]),
+      notes: [],
+      plaques: { show: () => {}, drop: () => {} },
+      update: () => {},
+    }),
+    height = () => {
+      tall.settle(place.x - 2, place.y, field.height);
+      return tall.top(place.x, place.y, field.height);
+    };
+  show.scan();
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.equal(show.loaded(), 1);
+  assert.equal(height(), -Infinity);
+  for (let k = 0; k < 30 && height() === -Infinity; k += 1) show.solidFrame();
+  assert.equal(height(), field.height + 1);
+  const lod = scene.children[0] as THREE.LOD;
+  lod.levels[0].object.visible = false;
+  assert.equal(height(), -Infinity);
+});
+
+test("a shrub, which keeps its place in its own data, is told where it stands however deep it hangs", () => {
+  const told: number[][] = [],
+    shrub = new THREE.Object3D(),
+    group = new THREE.Group().add(shrub);
+  shrub.userData.stand = (...at: number[]) => told.push(at);
+  assert.equal(rooted(group, { x: 3, y: 4 }), true);
+  assert.deepEqual(told, [[3, 4, 90]]);
+  assert.equal(rooted(new THREE.Group(), { x: 3, y: 4 }), false);
+});
+
+test("an exhibit far away is drawn by its simpler model", () => {
+  const box = () => new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10)),
+    close = box(),
+    far = box(),
+    exhibit = still(close),
+    camera = new THREE.PerspectiveCamera();
+  simplified(exhibit, far, 100);
+  const seen = (z: number) => {
+    camera.position.set(0, 0, z);
+    camera.updateMatrixWorld();
+    exhibit.update(camera);
+    return [close.visible, far.visible];
+  };
+  assert.deepEqual(seen(50), [true, false]);
+  assert.deepEqual(seen(200), [false, true]);
+});
+
+test("a small exhibit stays in the picture however far the visitor flies", () => {
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)),
+    exhibit = still(bench),
+    camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 900, 900);
+  camera.updateMatrixWorld();
+  exhibit.update(camera);
+  assert.equal(bench.visible, true);
 });

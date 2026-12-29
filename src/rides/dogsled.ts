@@ -205,7 +205,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     for (const m of [lit, cast]) {
       const mesh = new THREE.Mesh(g, m);
       mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
+      if (m === cast) mesh.frustumCulled = false;
       both.add(mesh);
     }
     return both;
@@ -219,7 +219,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     new THREE.MeshStandardMaterial({ color: ROPE, roughness: 0.9 }),
     12 + many * 2 + 2,
   );
-  Object.assign(ropes, { frustumCulled: false, receiveShadow: true });
+  ropes.receiveShadow = true;
   me.whole.position.y = DECK;
   body.add(pair(sled()), claw, me.whole);
   all.name = "dogsled";
@@ -376,6 +376,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
       rope(0.0085);
     }
     ropes.instanceMatrix.needsUpdate = true;
+    ropes.boundingSphere = null;
     [-1, 1].forEach((e, n) => {
       runners.draw(n, p.x - s * e * GAUGE - c * 0.5, p.y + c * e * GAUGE - s * 0.5, p.z, speed > 0.3);
     });

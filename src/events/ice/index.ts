@@ -33,7 +33,6 @@ export const carvings = async (scene: THREE.Object3D) => {
         renderOrder: order,
         visible: false,
         sortObjects: false,
-        frustumCulled: false,
       });
   const first = Object.assign(bed(front(), 14), { name: "ice front", castShadow: true }),
     seen = Object.assign(bed(ice(), 15), { name: "ice", receiveShadow: true }),
@@ -52,7 +51,6 @@ export const carvings = async (scene: THREE.Object3D) => {
       count: 0,
       visible: false,
       renderOrder: 13,
-      frustumCulled: false,
     },
   );
   let all: readonly (Carved & { id: number; fine: boolean })[] = [];
@@ -88,6 +86,8 @@ export const carvings = async (scene: THREE.Object3D) => {
           );
       }
       lit.instanceMatrix.needsUpdate = true;
+      if (lit.count) lit.computeBoundingSphere();
+      for (const b of beds) b.computeBoundingSphere();
     },
     step: (x: number, y: number): void => {
       let near = false;
@@ -98,11 +98,14 @@ export const carvings = async (scene: THREE.Object3D) => {
         if (fine !== c.fine) {
           c.fine = fine;
           const id = ids.get(`${c.name}-${fine ? "near" : "far"}`) ?? 0;
-          for (const b of beds) b.setGeometryIdAt(c.id, id);
+          for (const b of beds) {
+            b.setGeometryIdAt(c.id, id);
+            b.boundingSphere = null;
+          }
         }
       }
       for (const b of beds) b.visible = near;
-      lit.visible = near && uni.uNight.value > 0.03;
+      lit.visible = lit.count > 0 && near && uni.uNight.value > 0.03;
     },
   };
 };

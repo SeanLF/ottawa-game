@@ -42,8 +42,8 @@ export const covers = (
     marks = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage),
     mesh = new THREE.InstancedMesh(flat.setAttribute("mark", marks), coverMaterial(), MOST);
   mesh.receiveShadow = true;
-  mesh.frustumCulled = false;
   mesh.count = 0;
+  mesh.visible = false;
   mesh.renderOrder = 2;
   mesh.name = "covers";
   scene.add(mesh);
@@ -96,6 +96,7 @@ export const covers = (
       mesh.count = k;
       mesh.visible = k > 0;
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
       marks.needsUpdate = true;
       breath(near);
     },

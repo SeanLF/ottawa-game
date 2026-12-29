@@ -2555,14 +2555,6 @@
     ],
     "sure": 0.99
   },
-  "event:boards": {
-    "is": "festival",
-    "place": "event",
-    "made": "wood",
-    "does": [],
-    "sure": 1,
-    "by": "hand"
-  },
   "event:bunting_red_16": {
     "is": "festival",
     "place": "event",
@@ -3132,13 +3124,12 @@
     "by": "hand"
   },
   "furniture:block": {
-    "is": "seat",
+    "is": "traffic",
     "place": "park",
     "made": "stone",
-    "does": [
-      "sit"
-    ],
-    "sure": 0.78
+    "does": [],
+    "sure": 1,
+    "by": "hand"
   },
   "furniture:board": {
     "is": "sign",
@@ -5976,6 +5967,702 @@
     "does": [
       "sit"
     ],
+    "sure": 1
+  },
+  "sport:court-tennis": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:net-tennis": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:court-pickleball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:net-pickleball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:gate": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-basketball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-soccer": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-football": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-baseball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-softball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-volleyball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-skate": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-court": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-oval": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-board": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-puddle": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pool-1": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pool-2": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:icecross": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:piste": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-parasol": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-towel": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-chair": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-guard": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-poles": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-lines": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-ball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:barrier": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:barrier_line": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:flag": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:red_cap": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:white_cap": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:foam_hat": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:cape": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_1": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_2": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_3": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_4": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_5": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:rib_banner_6": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:carving_tools": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:sledge": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "event:tug_lines": {
+    "is": "festival",
+    "place": "event",
+    "made": "plastic",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:snowbird": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:snowbirds": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-0": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-1": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-2": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-3": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-4": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-5": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-6": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:balloon": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:drone": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:broom": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:parachute": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:cart-open": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:cart-curtain": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-bike": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-ebike": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-cargo": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-scooter": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-board": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-monowheel": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-motorcycle": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-horse": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-skates": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-inline": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-dogsled": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-skis": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-snowmobile": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:logs": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-pistol": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-rifle": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-shotgun": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-seeder": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:tin-aid": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:tin-rounds": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:tin-supplies": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:bloom": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:marker": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:embassy": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:stair": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:hill-lights": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:police-drone": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:shield": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:sidearm": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
     "sure": 1
   }
 }

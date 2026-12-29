@@ -54,7 +54,6 @@ export const cape = (scene: THREE.Scene) => {
       }),
     );
   mesh.name = "cape";
-  mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);
   const flow = new THREE.Vector3(),
@@ -121,6 +120,7 @@ export const cape = (scene: THREE.Scene) => {
       }
       at.needsUpdate = true;
       shape.computeVertexNormals();
+      shape.computeBoundingSphere();
     },
   };
 };

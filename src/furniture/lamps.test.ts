@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readdirSync, readFileSync } from "node:fs";
-import { Scene, SpotLight } from "three";
+import { PointLight, Scene, SpotLight } from "three";
 import raw from "../../builder/kinds.json" with { type: "json" };
-import { type Kind, kindLight } from "../design/item-kind.ts";
-import { fade, lampOf, lamps, type Lit, litAt, nearest } from "./lamps.ts";
+import type { Kind } from "../design/item-kind.ts";
+import { fade, kindLight, type Lamp, lampOf, lamps, lampTone, type Lit, litAt, nearest } from "./lamps.ts";
+import rules from "./lamps.json" with { type: "json" };
+import { POOL } from "./parts.ts";
+import { standing } from "./pieces.ts";
 
-const lit = (far: number, power = 0.9, reach = 8): Lit => {
+const groundLight = ({ at, power, reach }: Pick<Lamp, "at" | "power" | "reach">): number =>
+  (power / at[1] ** 2) * Math.max(0, 1 - (at[1] / reach) ** 4) ** 2;
+
+const lit = (far: number, candela = 8): Lit => {
   const places = new Float32Array(16);
-  places[0] = places[5] = places[10] = reach * 2;
-  places.set([far, 60, -5], 12);
-  return { places, tones: Float32Array.of(1, 0.8, 0.5, power), k: 0, far };
+  places.set([far, 63.5, -5], 12);
+  return { places, tones: Float32Array.of(1, 0.8, 0.5, candela), k: 0, far };
 };
 test("the nearest lamps burn, and a broken one does not", () => {
   const all = [lit(30), lit(5), lit(10, 0), lit(900)];
@@ -19,7 +24,7 @@ test("the nearest lamps burn, and a broken one does not", () => {
     [5, 30],
   );
 });
-test("a street lamp hangs a few metres over its spot and reaches further than its spot is wide", () => {
+test("a packed lamp preserves its position and derives its reach from candela", () => {
   const { at, reach } = lampOf(lit(5));
   assert.ok(at[1] > 63 && at[1] < 65);
   assert.ok(reach > 8);
@@ -45,7 +50,7 @@ test("the light of every lamp kind reaches the ground, with old data too", () =>
   for (const kind of [...lit, { name: "old row", glow: [2.2, 11, 1, "#ffe1b8"] } as unknown as Kind]) {
     const light = kindLight(kind);
     assert.ok(light);
-    const { at, power, reach } = lampOf(litAt(light, [0, 0, 0], 5));
+    const { at, power, reach } = lampOf(litAt(light, [0, 0, 0], 5)[0]);
     assert.ok(at[1] > 0 && power > 0, kind.name);
     assert.ok(reach > at[1], `${kind.name} hangs ${at[1]} m high and reaches ${reach} m`);
   }
@@ -61,9 +66,9 @@ test("a shaded lamp shines down only, so nothing goes into the sky", () => {
     "shelter",
   ]);
   const { lights, place, glow } = lamps(new Scene()),
-    light = kindLight(all[0]);
+    light = kindLight(all.find(({ name }) => name === "lamp_cobra")!);
   assert.ok(light);
-  place([litAt(light, [0, 0, 0], 5)]);
+  place(litAt(light, [0, 0, 0], 5));
   glow(1, 0, 0);
   const [burning, ...rest] = lights.filter((one) => one.visible);
   assert.equal(rest.length, 0);
@@ -89,4 +94,53 @@ test("whatever glows also gives light, because a lit bulb over dark ground looks
     kinds.filter((kind) => !kindLight(kind) && !dim[kind.name]).map((kind) => kind.name),
     [],
   );
+});
+
+test("the shelter bar divides its output across three lights in the gallery and street", () => {
+  const shelter = (raw as unknown as Kind[]).find(({ name }) => name === "shelter")!,
+    light = kindLight(shelter)!,
+    lamps = litAt(light, [10, 0, 20], 5, -Math.PI / 2).map(lampOf),
+    pools = standing([shelter], [[0, 10, -20, -Math.PI / 2, 0]]).parts.filter(({ shape }) => shape === POOL),
+    flux = new SpotLight(0xffffff, 0);
+  assert.equal(lamps.length, 3);
+  assert.equal(pools.length, 3);
+  assert.deepEqual(
+    pools.map(({ lightEdge }) => Boolean(lightEdge)),
+    [true, false, true],
+  );
+  for (const [k, lamp] of lamps.entries()) {
+    assert.ok(Math.abs(lamp.at[0] - (10 + ((k - 1) * 2.6) / 3)) < 1e-5);
+    assert.ok(Math.abs(lamp.at[2] - 19.92) < 1e-5);
+    assert.ok(Math.abs(lamp.at[0] - pools[k].x) < 1e-5);
+    assert.ok(Math.abs(lamp.at[1] - pools[k].up - pools[k].lightHeight!) < 1e-5);
+    assert.ok(Math.abs(lamp.at[2] + pools[k].y) < 1e-5);
+    flux.intensity += pools[k].tone[3];
+  }
+  assert.ok(Math.abs(flux.power - light.lumens) < 1e-9);
+  assert.ok(
+    Math.abs((lamps.reduce((sum, lamp) => sum + lamp.power, 0) / rules.exposure) * Math.PI - light.lumens) < 1e-3,
+  );
+});
+
+test("the call post keeps its blue channel and uses the point-light conversion", () => {
+  const light = kindLight((raw as unknown as Kind[]).find(({ name }) => name === "call_post")!)!,
+    [r, g, b, candela] = lampTone(light),
+    point = new PointLight();
+  point.power = 60;
+  assert.equal(candela, point.intensity);
+  assert.ok(b > 3 * g && g > r);
+});
+
+test("the cobra keeps its direct ground brightness at the existing mounting height", () => {
+  const light = kindLight((raw as unknown as Kind[]).find(({ name }) => name === "lamp_cobra")!)!,
+    [lit] = litAt(light, [0, 0, 0], 5),
+    cobra = lampOf(lit),
+    h = cobra.at[1],
+    previousPower = 48 * (h / (8 * 0.46)) ** 2,
+    previousGroundLight = groundLight({ at: cobra.at, reach: 11 * 2.6, power: previousPower });
+  assert.ok(Math.abs(groundLight(cobra) / previousGroundLight - 1) < 0.01);
+});
+
+test("no lamp reaches so far that a street full of them overflows the lights of one tile", () => {
+  assert.equal(lampOf({ ...lit(5), tones: Float32Array.of(1, 1, 1, 1e6), k: 0 }).reach, 40);
 });

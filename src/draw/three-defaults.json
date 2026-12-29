@@ -1,0 +1,645 @@
+{
+  "culling": {
+    "The shader positions instances from attributes or uniforms beyond the template geometry.": {
+      "src/air/smoke.ts": [
+        "Object.assign(mesh, { frustumCulled: false, renderOrder: 9.6, name: \"smoke in the air\", visible: false });"
+      ],
+      "src/draw/blocks/billboard.ts": [
+        "return { material, renderOrder: row.order, frustumCulled: false };"
+      ],
+      "src/draw/blocks/headbeam.ts": [
+        "Object.assign(beams, { frustumCulled: false, renderOrder: 12, count: 0, visible: false, name: \"headbeams\" });"
+      ],
+      "src/events/flock.ts": [
+        "frustumCulled: false,",
+        "frustumCulled: false,"
+      ],
+      "src/events/mass/index.ts": [
+        "frustumCulled: false,"
+      ],
+      "src/events/sparks.ts": [
+        "Object.assign(above, { frustumCulled: false, visible: false, renderOrder: 9.8, name: \"fireworks\" });",
+        "Object.assign(below, { frustumCulled: false, visible: false, renderOrder: 9.7, name: \"fireworks in the water\" });"
+      ],
+      "src/far/index.ts": [
+        "land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;",
+        "land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;",
+        "land.frustumCulled = woods.frustumCulled = houses.frustumCulled = false;"
+      ],
+      "src/fly/air.ts": [
+        "one.frustumCulled = false;"
+      ],
+      "src/furniture/stage.ts": [
+        "frustumCulled: !light,",
+        "Object.assign(mesh, { frustumCulled: !light, receiveShadow: !light, castShadow: !light, name: `${shape}-loose` });"
+      ],
+      "src/games/paintball/puffs.ts": [
+        "Object.assign(cloud, { frustumCulled: false, renderOrder: 19, visible: false });"
+      ],
+      "src/green/common.ts": [
+        "m.frustumCulled = false;"
+      ],
+      "src/green/shrubs.ts": [
+        "mesh.frustumCulled = false;"
+      ],
+      "src/neon/projections.ts": [
+        "m.frustumCulled = false;"
+      ],
+      "src/neon/skyline.ts": [
+        "m.frustumCulled = false;"
+      ],
+      "src/planes/lamps.ts": [
+        "return Object.assign(new THREE.Mesh(shape, made), { name: \"runway lamps\", frustumCulled: false, renderOrder: 13 });"
+      ],
+      "src/rides/dogs.ts": [
+        "Object.assign(mesh, { frustumCulled: false, receiveShadow: true });"
+      ],
+      "src/rides/dust.ts": [
+        "Object.assign(cloud, { name: \"dust\", frustumCulled: false, visible: false });"
+      ],
+      "src/water/marks.ts": [
+        "Object.assign(mesh, { frustumCulled: false, visible: false, renderOrder: 13, name: \"marks on the water\" });"
+      ],
+      "src/wild/draw.ts": [
+        "mesh.frustumCulled = false;"
+      ],
+      "src/winter/slush.ts": [
+        "base.frustumCulled = tread.frustumCulled = trail.frustumCulled = false;",
+        "base.frustumCulled = tread.frustumCulled = trail.frustumCulled = false;",
+        "base.frustumCulled = tread.frustumCulled = trail.frustumCulled = false;"
+      ],
+      "src/winter/warmth.ts": [
+        "Object.assign(m, look, { frustumCulled: false, renderOrder: 21, visible: false });"
+      ]
+    },
+    "This pass deliberately compiles off-camera objects and restores their culling after warming.": {
+      "src/city/stream.ts": [
+        "o.perObjectFrustumCulled = o.sortObjects = false;",
+        "o.frustumCulled = false;",
+        "o.frustumCulled = frustumCulled;",
+        "o.perObjectFrustumCulled = false;",
+        "o.perObjectFrustumCulled = culled;"
+      ],
+      "src/inside/ready.ts": [
+        "m.frustumCulled = false;",
+        "m.frustumCulled = kept[k].culled;"
+      ]
+    },
+    "The cockpit or composite is drawn in camera or clip space.": {
+      "src/draw/blocks/brush.ts": [
+        "mesh.frustumCulled = false;"
+      ],
+      "src/games/paintball/goggles.ts": [
+        "Object.assign(mesh, { name: \"paint-goggles\", frustumCulled: false, visible: false, renderOrder: 40 });"
+      ],
+      "src/gpu/overlay.ts": [
+        "mesh.frustumCulled = false;"
+      ],
+      "src/lights/index.ts": [
+        "mesh.frustumCulled = false;"
+      ],
+      "src/planes/cockpit.ts": [
+        "Object.assign(frame, { name: \"cockpit\", visible: false, frustumCulled: false });"
+      ],
+      "src/player/smear.ts": [
+        "sheet.frustumCulled = false;"
+      ]
+    },
+    "Ground patches can use shader-projected coordinates outside the source template.": {
+      "src/draw/blocks/patch.ts": [
+        "return { material, renderOrder: row.order, frustumCulled: false };"
+      ]
+    },
+    "Vertex animation moves the character or clothing past its rest geometry.": {
+      "src/events/flags.ts": [
+        "frustumCulled: false,"
+      ],
+      "src/games/zombies/sleeves.ts": [
+        "mesh.matrixAutoUpdate = mesh.frustumCulled = false;"
+      ],
+      "src/parade/index.ts": [
+        "frustumCulled: false,"
+      ],
+      "src/people/bodies.ts": [
+        "mesh.frustumCulled = false;",
+        "mesh.frustumCulled = false;"
+      ],
+      "src/people/dogs.ts": [
+        "frustumCulled: false,"
+      ],
+      "src/people/passengers.ts": [
+        "Object.assign(crowd, { frustumCulled: false, perObjectFrustumCulled: false, sortObjects: false, visible: false });",
+        "Object.assign(crowd, { frustumCulled: false, perObjectFrustumCulled: false, sortObjects: false, visible: false });"
+      ],
+      "src/player/figure.ts": [
+        "skinned.frustumCulled = false;",
+        "fine.frustumCulled = false;"
+      ]
+    },
+    "The terrain projection in the shader can move the surface outside its mesh bounds.": {
+      "src/fly/jet.ts": [
+        "shade.frustumCulled = false;"
+      ],
+      "src/fly/parts.ts": [
+        "shade.frustumCulled = false;"
+      ],
+      "src/fly/plane.ts": [
+        "shade.frustumCulled = false;"
+      ],
+      "src/old/index.ts": [
+        "Object.assign(glow, { name: \"gas light\", count: 0, frustumCulled: false, renderOrder: 12 });"
+      ],
+      "src/rinks/pool.ts": [
+        "m.frustumCulled = false;"
+      ]
+    },
+    "The viewmodel includes skeleton-driven arms and a first-person weapon.": {
+      "src/games/zombies/weapon.ts": [
+        "for (const o of [who.arms, gun]) o.frustumCulled = false;"
+      ]
+    },
+    "The stars are drawn relative to the sky and camera.": {
+      "src/gpu/stars.ts": [
+        "return Object.assign(new THREE.Mesh(shape, look()), { frustumCulled: false, renderOrder: -5, name: \"stars\" });"
+      ]
+    },
+    "The shader projects and reflects the displays. The reflected copies can render outside the source mesh sphere.": {
+      "src/neon/index.ts": [
+        "high.frustumCulled = false;",
+        "low.frustumCulled = false;",
+        "drowned.frustumCulled = false;"
+      ]
+    },
+    "The batched mesh has an aggregate sphere. Instance visibility inside the batch is managed by the placement system.": {
+      "src/placed/batches.ts": [
+        "perObjectFrustumCulled: false,"
+      ]
+    },
+    "The smoke and aircraft wreck pass share the old culling override. CPU bounds for the shader and torn pieces have not been verified together.": {
+      "src/planes/burst.ts": [
+        "Object.assign(stains, { frustumCulled: false, visible: false, count: 0, renderOrder: 3, name: \"soot\" });",
+        "Object.assign(mesh, { frustumCulled: false, visible: false, count: 0, name: `torn ${n}` });",
+        "Object.assign(cloud, { frustumCulled: false, visible: false, renderOrder: 15, name: \"burst\" });"
+      ]
+    },
+    "The aircraft pool also contains shader-driven lamp vertices and deforming aircraft parts.": {
+      "src/planes/index.ts": [
+        "Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name });"
+      ]
+    },
+    "Only the ground-shadow pass projects the model down and away from its CPU bounds.": {
+      "src/player/helmet.ts": [
+        "if (m instanceof Surface) mesh.frustumCulled = false;"
+      ],
+      "src/rides/dogsled.ts": [
+        "if (m === cast) mesh.frustumCulled = false;"
+      ],
+      "src/rides/skis.ts": [
+        "if (m === cast) mesh.frustumCulled = false;"
+      ],
+      "src/rides/snowmobile.ts": [
+        "if (m === cast) mesh.frustumCulled = false;"
+      ]
+    },
+    "The trail positions are updated in a moving world-space buffer. Its complete animated extent has not been verified.": {
+      "src/rides/trail.ts": [
+        "mesh.frustumCulled = false;"
+      ]
+    },
+    "The vehicle shape changes on the GPU with wheel, door and articulation state.": {
+      "src/traffic/wheels.ts": [
+        "cars.frustumCulled = false;"
+      ]
+    },
+    "The shader bends the articulated coach and places riders from their instance data.": {
+      "src/transit/coach.ts": [
+        "Object.assign(mesh, { frustumCulled: false, receiveShadow: true, count: 0, visible: false });"
+      ]
+    },
+    "The shader shifts the fabric vertices as the flags flap.": {
+      "src/water/comfort.ts": [
+        "flags.frustumCulled = false;"
+      ]
+    }
+  },
+  "sides": {
+    "Mixed geometry shares this material. Open faces are present or winding on the full asset set is unverified.": {
+      "src/beach/things.ts": [
+        "new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/bridge/decks.ts": [
+        "FRAME = new THREE.MeshStandardMaterial({ color: 0x8a8d8c, roughness: 0.45, metalness: 0.5, side: THREE.DoubleSide });"
+      ],
+      "src/bridge/masonry.ts": [
+        "const material = named(\"masonry\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));"
+      ],
+      "src/buildings/buildings.ts": [
+        "export const wallMaterial = named(\"wall\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }));",
+        "side: THREE.DoubleSide,",
+        "const m = named(\"roofAir2\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 }));",
+        "export const beam = named(\"beam\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.75 }));"
+      ],
+      "src/crash/falling.ts": [
+        "side: THREE.DoubleSide,",
+        "new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: 0.9, side: THREE.DoubleSide }),"
+      ],
+      "src/events/mass/crowd.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/events/slides/index.ts": [
+        "new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.35 }),"
+      ],
+      "src/events/tutor.ts": [
+        "material = new Aloft({ roughness: 0.32, metalness: 0.05, side: THREE.DoubleSide });"
+      ],
+      "src/events/worn.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/fly/jet.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/fly/parts.ts": [
+        "new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide, ...look }),"
+      ],
+      "src/furniture/look.ts": [
+        "export const material = named(\"furniture\", new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }));"
+      ],
+      "src/games/paintball/players.ts": [
+        "new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide });"
+      ],
+      "src/games/zombies/blooms.ts": [
+        "const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }),"
+      ],
+      "src/games/zombies/steelwork.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/games/zombies/weapon.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/harm/battered.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/inside/build.ts": [
+        "both = THREE.DoubleSide;"
+      ],
+      "src/inside/forecourt.ts": [
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/inside/made.ts": [
+        "paint ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide });"
+      ],
+      "src/inside/shoproom.ts": [
+        "const plain = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.86 }),",
+        "bright = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),"
+      ],
+      "src/inside/surfaces.ts": [
+        "const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide }),",
+        "const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });",
+        "return new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/melee/shapes.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/nordic/skins.ts": [
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/old/heaps.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/old/port.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/parade/gear.ts": [
+        "new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1, side: DoubleSide });"
+      ],
+      "src/people/passengers.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/people/person-surface.ts": [
+        "const surface = new Surface(name, () => personParts(person), THREE.DoubleSide);"
+      ],
+      "src/people/props.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/placed/skin.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/planes/burst.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/planes/look-tsl.ts": [
+        "material = new Aloft({ roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide });",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/planes/look.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/rides/monowheel.ts": [
+        "const lit = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }),"
+      ],
+      "src/rides/motorcycle.ts": [
+        "side: THREE.DoubleSide,",
+        "new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide }),"
+      ],
+      "src/rides/scooter.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/rides/snowmobile.ts": [
+        "lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }),",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/shell/corner-old.ts": [
+        "material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }),"
+      ],
+      "src/shell/items-buildings.ts": [
+        "SHELL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide }),"
+      ],
+      "src/shell/items-surfaces-boards.ts": [
+        "new THREE.MeshBasicMaterial({ color: 0x999999, side: THREE.DoubleSide }),",
+        "new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),",
+        "new THREE.MeshBasicMaterial({ color: colourOf(\"\", role).colour, map: texture, side: THREE.DoubleSide }),"
+      ],
+      "src/shell/things.ts": [
+        "dull = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide });"
+      ],
+      "src/stairs/spirals.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/stone/coursed.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/traffic/lenses.ts": [
+        "body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),"
+      ],
+      "src/traffic/wheels.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/transit/track.ts": [
+        "const paint = named(\"track\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),"
+      ],
+      "src/transit/tube.ts": [
+        "paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });"
+      ],
+      "src/water/boats.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/water/stone.ts": [
+        "const material = named(\"shore\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));"
+      ]
+    },
+    "Shared landmark and material rules preserve two-sided shading for the audited assets and open surfaces.": {
+      "src/buildings/landmark-model.ts": [
+        "side = both ? THREE.DoubleSide : material.side,"
+      ],
+      "src/contracts/material-looks.json": [
+        "partsolid"
+      ],
+      "src/gpu/dress.ts": [
+        "const facing = side ?? (look.side === \"front\" ? THREE.FrontSide : THREE.DoubleSide),",
+        "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });",
+        "m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });",
+        "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.8, alphaTest: 0.4 });",
+        "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.25 });"
+      ],
+      "src/gpu/skins.ts": [
+        "const bare = new Stuff({ side: THREE.DoubleSide, roughness: 0.85 });",
+        "m = new Stuff({ side: THREE.DoubleSide }),",
+        "const m = new Stuff({ side: THREE.DoubleSide }),",
+        "const m = new Stuff({ side: THREE.DoubleSide }),",
+        "const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),",
+        "export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {"
+      ],
+      "src/gpu/stone.ts": [
+        "m = new Stuff({ side: THREE.DoubleSide });"
+      ],
+      "src/parts/make.ts": [
+        "const p = doc.createPrimitive().setMaterial(doc.createMaterial(`parts_${kind}`).setDoubleSided(true)),"
+      ],
+      "src/parts/skin.ts": [
+        "named(\"partsolid\", new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }));",
+        "side: THREE.DoubleSide,"
+      ]
+    },
+    "A ray query must hit triangles from either direction. This setting does not alter the rendered material.": {
+      "src/buildings/modelled.ts": [
+        "return tree.raycastFirst(ray, DoubleSide)?.point.z;"
+      ],
+      "src/green/shop/kit.ts": [
+        "const hit = tree.raycastFirst(ray, THREE.DoubleSide);"
+      ],
+      "src/people/bake-fine.ts": [
+        "const hit = tree.raycastFirst(ray, DoubleSide);",
+        "const hit = tree.raycastFirst(ray, DoubleSide);"
+      ],
+      "src/people/hull.ts": [
+        "if (!bvh.raycastFirst(ray, DoubleSide)) own[side] = true;",
+        "const hit = bvh.raycastFirst(ray, DoubleSide);",
+        "patches(truth, made, step, DoubleSide, (first, ray, skin) => {"
+      ],
+      "src/people/tailor.ts": [
+        ".raycast(ray, DoubleSide)"
+      ],
+      "src/seats/find.ts": [
+        "const mesh = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })),"
+      ]
+    },
+    "Open geometry needs visible faces on both sides.": {
+      "src/buildings/signs.ts": [
+        "const material = named(\"sign\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }));"
+      ],
+      "src/courts/netting.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/design/fronts.ts": [
+        "THREE.DoubleSide,",
+        "const shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });"
+      ],
+      "src/design/roofs.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/embassies/index.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/events/flags.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/events/ribs/cloths.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/far/strokes.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/fly/air.ts": [
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/fly/balloon.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/fly/cape.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/fly/drone.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/fountains/skins.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/furniture/flag.ts": [
+        "new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, side: THREE.DoubleSide, forceSinglePass: true }),"
+      ],
+      "src/games/marker.ts": [
+        "new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }),"
+      ],
+      "src/games/paintball/splats.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/games/zombies/sleeves.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/gpu/effects/burst.ts": [
+        "m = clear({ side: THREE.DoubleSide });"
+      ],
+      "src/gpu/fountain.ts": [
+        "const m = new Stuff({ side: THREE.DoubleSide, roughness: 0.06, transparent: true, depthWrite: false }),",
+        "const m = new Stuff({ side: THREE.DoubleSide, roughness: 0.25, transparent: true, depthWrite: false }),"
+      ],
+      "src/gpu/shrub.ts": [
+        "m = new Leaf({ side: THREE.DoubleSide, roughness: 0.95, specularIntensity: 0.12, alphaTest: 0.4 });"
+      ],
+      "src/green/bake.ts": [
+        "const material = new MeshBasicNodeMaterial({ side: THREE.DoubleSide }),",
+        "leaf = Object.assign(new MeshStandardNodeMaterial({ alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8 }), {"
+      ],
+      "src/green/grove.ts": [
+        "new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });",
+        "new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: 0.42 }),",
+        "new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: 0.42 }),"
+      ],
+      "src/green/low-bake.ts": [
+        "new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),",
+        "new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),",
+        "const plain = new THREE.MeshBasicMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide }),"
+      ],
+      "src/green/low.ts": [
+        "THREE.DoubleSide,",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/green/shrubs.ts": [
+        "new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, alphaTest: 0.4, alphaToCoverage: true }),",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/inside/december.ts": [
+        "new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }),"
+      ],
+      "src/inside/entrances.ts": [
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,",
+        "day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),"
+      ],
+      "src/inside/hall.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/inside/plants.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/inside/revolving.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/inside/signs.ts": [
+        "return new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }));"
+      ],
+      "src/inside/swing.ts": [
+        "day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/lights/index.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/neon/mirror.ts": [
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/neon/projections.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/neon/tsl.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/page/ring.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/people/brolly-skin.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/people/faces.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/rinks/glow.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/road/street.ts": [
+        "THREE.DoubleSide,"
+      ],
+      "src/shell/corner-buildings.ts": [
+        "new THREE.MeshStandardMaterial({ map: awningTexture, roughness: 0.92, side: THREE.DoubleSide }),"
+      ],
+      "src/taking/drones.ts": [
+        "side: THREE.DoubleSide,",
+        "side: THREE.DoubleSide,"
+      ],
+      "src/taking/shields.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/transit/finish.ts": [
+        "DoubleSide,"
+      ],
+      "src/water/comfort.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/winter/cleared.ts": [
+        "side: THREE.DoubleSide,"
+      ],
+      "src/shell/items-festival.ts": [
+        "return centred(new THREE.Mesh(sheet(), new THREE.MeshStandardMaterial({ color: SHEETS[0], side: THREE.DoubleSide })));"
+      ]
+    },
+    "The shadow pass preserves the side of a two-sided source material.": {
+      "src/city/shaders.ts": [
+        "[THREE.DoubleSide]: THREE.DoubleSide,",
+        "[THREE.DoubleSide]: THREE.DoubleSide,"
+      ]
+    },
+    "Window and lamp panes are visible from both sides.": {
+      "src/design/glass.ts": [
+        "named(\"pane\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.12, metalness: 0 }));",
+        "side: THREE.DoubleSide,",
+        "named(\"lampglass\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5, vertexColors: true }));"
+      ]
+    },
+    "The texture pass paints in clip space, where the brush can flip its winding.": {
+      "src/draw/blocks/brush.ts": [
+        "Object.assign(m, { depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NoBlending });"
+      ]
+    },
+    "The inspector draws normals on both sides of the selected geometry.": {
+      "src/gpu/pipe.ts": [
+        "material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }),"
+      ]
+    },
+    "The procedural tree builder reads which leaf pieces need both sides from its source rows.": {
+      "src/green/shop/make.ts": [
+        ".setDoubleSided(!!piece.both);"
+      ]
+    }
+  }
+}

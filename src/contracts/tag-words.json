@@ -21,6 +21,8 @@
       "stall": { "says": "Market stall, kiosk, food truck, hut or booth where something is sold or served", "osm": "shop=kiosk", "group": "Shop stalls" },
       "art": { "says": "Statue, sculpture, monument, memorial, mural or painting", "osm": "tourism=artwork", "group": "Monuments and art" },
       "museum": { "says": "Exhibit of a museum: skeleton, model, relic, stuffed animal, historic object", "osm": "tourism=museum", "group": "Museum and memorial" },
+      "pitch": { "says": "Ground or gear of an outdoor sport: court, field, rink, pool, course", "osm": "leisure=pitch", "group": "Sports grounds" },
+      "aircraft": { "says": "Aeroplane, helicopter, balloon or other thing that flies", "osm": "aeroway=aerodrome", "group": "Aircraft" },
       "play": { "says": "Playground, sports or game equipment", "osm": "leisure=playground", "group": "Play and sport" },
       "festival": { "says": "Seasonal or festival piece: string lights, bunting, stage, ice carving, warming hut, Christmas tree", "osm": "event=yes", "group": "Seasons and events" },
       "work": { "says": "Building site, road works, snow clearing, camp or storage: crates, tents, scaffolds, pallets", "osm": "landuse=construction", "group": "Sites and work" },

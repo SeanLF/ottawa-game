@@ -26,7 +26,6 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground,
   ] as const) {
     const m = new THREE.Mesh(sheet, ringSkin(state, { wide: WIDE, ghost, marks, depthTest }));
     m.renderOrder = 6 + ghost;
-    m.frustumCulled = false;
     group.add(m);
   }
   group.visible = false;
@@ -88,6 +87,7 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground,
           -flat[k * 3 + 1] + out.z * off,
         );
       spots.needsUpdate = true;
+      sheet.computeBoundingSphere();
       state.frame.value += ((wall ? 1 : 0) - state.frame.value) * (fresh ? 1 : Math.min(1, dt * 18));
       fresh = false;
     },

@@ -79,7 +79,6 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     for (const one of [m, cast]) {
       const mesh = new THREE.Mesh(g, one);
       mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
       into.add(mesh);
     }
   };
@@ -119,7 +118,6 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
   fork.position.set(-HEAD[0], -HEAD[1], 0);
   steer.position.set(HEAD[0], HEAD[1], 0);
   steer.add(fork);
-  beam.frustumCulled = false;
   beam.renderOrder = 12;
   me.whole.rotation.y = Math.PI / 2;
   held.position.x = REAR;

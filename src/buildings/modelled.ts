@@ -11,7 +11,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import type { Outline } from "../core/around.ts";
 import { area, within } from "../design/polygon.ts";
 import type { Edges } from "../core/room.ts";
-import { type Solid, solidAt } from "../core/solid.ts";
+import { type Solid, solidAt, type Span } from "../core/solid.ts";
 import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../core/solids.ts";
 
 export type Shape = Float32Array;
@@ -35,6 +35,9 @@ export const shapeOf = (parts: readonly Drawn[]): Shape => {
   return at;
 };
 export interface Stands {
+  least?: number;
+  fine?: number;
+  spans?: boolean;
   rings: readonly Outline[];
   floors: readonly Outline[][];
   ground: (x: number, y: number) => number | null;
@@ -60,20 +63,47 @@ interface Grid {
   top: Float32Array;
   foot: Float32Array;
   from: Float32Array;
+  spans?: Map<number, Span[]>;
 }
-function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Grid | null> {
+const spansOf = (tree: MeshBVH, ray: Ray, x: number, y: number, base: number): Span[] => {
+  ray.origin.set(x, y, base);
+  ray.direction.copy(UP);
+  const hits = tree.raycast(ray, DoubleSide).sort((a, b) => a.distance - b.distance),
+    spans: Span[] = [];
+  let bottom: number | undefined;
+  for (const { point, face } of hits) {
+    if ((face?.normal.z ?? 0) < 0) {
+      bottom ??= point.z;
+      continue;
+    }
+    const top = point.z;
+    if (spans.at(-1)?.top === top) continue;
+    spans.push({ bottom: bottom ?? top, top });
+    bottom = undefined;
+  }
+  if (bottom !== undefined) spans.push({ bottom, top: bottom });
+  return spans;
+};
+function* rays(
+  at: Shape,
+  { rings, floors, ground, least = LEAST, fine, spans: layered }: Stands,
+): Generator<void, Grid | null> {
   const g = new BufferGeometry().setAttribute("position", new BufferAttribute(at, 3));
   g.computeBoundingBox();
   const box = g.boundingBox;
   if (!at.length || !box) return null;
   const { min, max } = box,
-    step = Math.min(COARSE, Math.max(FINE, Math.max(max.x - min.x, max.y - min.y) / ACROSS)),
+    step = Math.min(
+      fine === undefined ? COARSE : FINE,
+      Math.max(fine ?? FINE, Math.max(max.x - min.x, max.y - min.y) / ACROSS),
+    ),
     wide = Math.ceil((max.x - min.x) / step),
     deep = Math.ceil((max.y - min.y) / step),
     many = wide * deep;
   const top = new Float32Array(many).fill(-Infinity),
     foot = new Float32Array(many).fill(Infinity),
-    from = new Float32Array(many).fill(Infinity);
+    from = new Float32Array(many).fill(Infinity),
+    spans = layered ? new Map<number, Span[]>() : undefined;
   const tree = new MeshBVH(g, { indirect: true }),
     ray = new Ray(),
     hit = (x: number, y: number, z: number, way: Vector3): number | undefined => {
@@ -86,12 +116,17 @@ function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Gr
     if (k % BITE === BITE - 1) yield;
     const x = min.x + ((k % wide) + 0.5) * step,
       y = min.y + (Math.floor(k / wide) + 0.5) * step,
-      roof = hit(x, y, max.z + 1, DOWN),
       floor = ground(x, y) ?? min.z;
-    if (roof === undefined || roof < floor + LEAST) continue;
+    if (spans) {
+      const column = spansOf(tree, ray, x, y, min.z - 1).filter(({ top }) => top + 0.0001 >= floor + least);
+      if (column.length) spans.set(k, column);
+      continue;
+    }
+    const roof = hit(x, y, max.z + 1, DOWN);
+    if (roof === undefined || roof < floor + least) continue;
     if (rings.some((r) => within([r], x, y))) {
       foot[k] = -Infinity;
-      from[k] = floor + LEAST - HEAD;
+      from[k] = floor + least - HEAD;
     } else if (floors.some((f) => within(f, x, y))) continue;
     else {
       foot[k] = hit(x, y, floor + HEAD, UP) ?? roof;
@@ -99,21 +134,43 @@ function* rays(at: Shape, { rings, floors, ground }: Stands): Generator<void, Gr
     }
     top[k] = roof;
   }
-  return { min, max, step, wide, deep, top, foot, from };
+  return { min, max, step, wide, deep, top, foot, from, spans };
 }
 export function* modelled(at: Shape, stands: Stands): Generator<void, { solid: SolidSource; box: Box } | null> {
   const grid = yield* rays(at, stands);
-  return grid && firmed(grid, stands);
+  if (!grid || grid.spans?.size === 0) return null;
+  return grid.spans ? layered(grid, grid.spans) : firmed(grid, stands);
 }
-const firmed = (
-  { min, max, step, wide, deep, top, foot, from }: Grid,
-  { rings, ground }: Stands,
-): { solid: SolidSource; box: Box } => {
-  const cell = (x: number, y: number): number => {
+const cellIn =
+  ({ min, step, wide, deep }: Grid) =>
+  (x: number, y: number): number => {
     const i = Math.floor((x - min.x) / step),
       j = Math.floor((y - min.y) / step);
     return i < 0 || j < 0 || i >= wide || j >= deep ? -1 : j * wide + i;
   };
+const layered = (grid: Grid, spans: Map<number, Span[]>): { solid: SolidSource; box: Box } => {
+  const { min, max } = grid,
+    cell = cellIn(grid);
+  return {
+    box: [min.x, min.y, max.x, max.y],
+    solid: {
+      top: (x, y, z) => {
+        let best = -Infinity;
+        for (const span of spans.get(cell(x, y)) ?? []) if (z + HEAD > span.bottom) best = Math.max(best, span.top);
+        return best;
+      },
+      under: (x, y, z) => {
+        const span = spans.get(cell(x, y))?.find(({ bottom }) => bottom > z + WAIST);
+        return span ? span.bottom - HEAD - GAP : Infinity;
+      },
+      near: () => ({}),
+      holds: () => false,
+    },
+  };
+};
+const firmed = (grid: Grid, { rings, ground }: Stands): { solid: SolidSource; box: Box } => {
+  const { min, max, step, wide, deep, top, foot, from } = grid,
+    cell = cellIn(grid);
   const roofAt = (x: number, y: number, k: number): number => {
     const u = (x - min.x) / step - 0.5,
       v = (y - min.y) / step - 0.5,

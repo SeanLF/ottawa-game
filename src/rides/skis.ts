@@ -36,7 +36,7 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
     for (const m of [lit, cast]) {
       const mesh = new THREE.Mesh(g, m);
       mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
+      if (m === cast) mesh.frustumCulled = false;
       both.add(mesh);
     }
     return both;

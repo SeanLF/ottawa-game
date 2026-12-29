@@ -23,7 +23,7 @@ export const carts = (
   const meshes = (["open", "curtain"] as const).map((load) => {
     const own = trains.flatMap((_, train) => places.flatMap(([, is], k) => (is === load ? [{ train, k }] : []))),
       mesh = new THREE.InstancedMesh(cart(load), skin, own.length);
-    Object.assign(mesh, { name: `apron ${load} cart`, castShadow: true, receiveShadow: true, frustumCulled: false });
+    Object.assign(mesh, { name: `apron ${load} cart`, castShadow: true, receiveShadow: true });
     group.add(mesh);
     return { mesh, own };
   });
@@ -35,6 +35,7 @@ export const carts = (
         mesh.setMatrixAt(n, place.compose(at.set(x, ground(x, y) ?? 0, -y), spin.setFromAxisAngle(up, face), one));
       });
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
     }
   };
   lay();

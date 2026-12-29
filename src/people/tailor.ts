@@ -17,6 +17,7 @@ export const PIECE = {
   screen: 12,
   shoe: 13,
   under: 14,
+  forearm: 15,
 } as const;
 export type Shares = [bone: number, share: number][];
 export interface Spot {
