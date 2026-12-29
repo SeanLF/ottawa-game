@@ -699,7 +699,13 @@ export const raise = async (
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath, later: unbuilt });
-  const lines = paint(painted, x0, y0, (x, y) => facet(G, n, x - x0, y - y0));
+  const lines = paint(
+    painted,
+    x0,
+    y0,
+    (x, y) => facet(G, n, x - x0, y - y0),
+    maskMap.image as { data: Uint8Array; width: number; height: number },
+  );
   if (lines) group.add(lines);
   water(group, d);
   lap("streets");
