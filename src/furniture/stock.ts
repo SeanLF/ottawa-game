@@ -10,7 +10,8 @@ import { siteShapes, withSites } from "../sites/index.ts";
 import { forms, withWorks } from "./works.ts";
 import boxes from "../green/small.json" with { type: "json" };
 import { fountainShapes } from "../fountains/shape.ts";
-import type { Kind } from "../design/item-kind.ts";
+import type { Kind, Light } from "../design/item-kind.ts";
+import kinds from "../../builder/kinds.json" with { type: "json" };
 import { leaves, resolve } from "../design/things.ts";
 
 export type Level = "near" | "far" | "speck";
@@ -48,12 +49,20 @@ export interface Stock {
   rows?: Record<string, Row[]>;
   covers?: Record<string, Cover[]>;
 }
-const HOME = "/models/kit/";
+const HOME = "/models/kit/",
+  authoredLights = new Map(kinds.flatMap(({ name, light }) => (light ? [[name, light as Light] as const] : [])));
+export const updateLights = (data: Stock): Stock => {
+  for (const kind of data.kinds ?? []) {
+    const light = authoredLights.get(kind.name);
+    if (light && (!kind.light || "strength" in kind.light)) kind.light = light;
+  }
+  return data;
+};
 export const stockLists = ["furniture-10.json", "furniture-9.json", "furniture-8.json"];
 const listed = async (): Promise<Stock> => {
   for (const name of stockLists) {
     const r = await fetch(HOME + name);
-    if (r.ok) return r.json() as Promise<Stock>;
+    if (r.ok) return updateLights(await r.json());
   }
   throw new Error("the list of furniture is missing");
 };

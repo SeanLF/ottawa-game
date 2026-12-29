@@ -841,14 +841,14 @@
       ],
       "sort": "Doors and screens",
       "light": {
-        "colour": "#fff0d2",
-        "strength": 0.7,
-        "reach": 4,
+        "lumens": 1500,
+        "kelvin": 4000,
         "at": [
+          -0.08,
           0,
-          0,
-          2.3
+          2.32
         ],
+        "long": 2.6,
         "aim": "down"
       }
     },
@@ -2389,13 +2389,12 @@
       ],
       "sort": "Lighting",
       "light": {
-        "colour": "#ffd9a3",
-        "strength": 0.9,
-        "reach": 8,
+        "lumens": 3000,
+        "kelvin": 2700,
         "at": [
           0,
           0,
-          5
+          4.7
         ]
       }
     },
@@ -2462,9 +2461,8 @@
       },
       "sort": "Lighting",
       "light": {
-        "colour": "#ffd6a0",
-        "strength": 0.85,
-        "reach": 10,
+        "lumens": 7000,
+        "kelvin": 3000,
         "at": [
           1.9,
           0,
@@ -2538,9 +2536,8 @@
       },
       "sort": "Lighting",
       "light": {
-        "colour": "#ffe1b8",
-        "strength": 1,
-        "reach": 11,
+        "lumens": 9000,
+        "kelvin": 3000,
         "at": [
           2.2,
           0,
@@ -2606,9 +2603,8 @@
       },
       "sort": "Lighting",
       "light": {
-        "colour": "#ffd59c",
-        "strength": 0.85,
-        "reach": 8,
+        "lumens": 2800,
+        "kelvin": 3000,
         "at": [
           0,
           0,
@@ -2970,9 +2966,8 @@
       ],
       "sort": "Lighting",
       "light": {
-        "colour": "#ffb866",
-        "strength": 0.62,
-        "reach": 6.5,
+        "lumens": 800,
+        "kelvin": 2200,
         "at": [
           0.7,
           0,
@@ -3983,11 +3978,10 @@
       ],
       "sort": "Lighting",
       "light": {
-        "colour": "#f4f7ff",
-        "strength": 1.2,
-        "reach": 16,
+        "lumens": 60000,
+        "kelvin": 5700,
         "at": [
-          0,
+          0.08,
           0,
           14
         ],
@@ -4109,9 +4103,8 @@
       ],
       "sort": "Signs and boards",
       "light": {
-        "colour": "#a9c8ee",
-        "strength": 0.7,
-        "reach": 4,
+        "lumens": 60,
+        "colour": "#397bff",
         "at": [
           0,
           0,
