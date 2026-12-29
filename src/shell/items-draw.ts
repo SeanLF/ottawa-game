@@ -5,7 +5,7 @@ import type { GlowLight } from "../furniture/lamps.ts";
 import { glowsOf } from "../furniture/glows.ts";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
-import { EMPTY, type Firm, solidOf } from "./items-solid.ts";
+import { EMPTY, type Firm, firm, planted, shellOf } from "./items-solid.ts";
 import data from "./items.json" with { type: "json" };
 
 const { field } = data;
@@ -86,8 +86,10 @@ export const still = (object: THREE.Object3D): THREE.LOD => {
 };
 
 const exhibitSolids = () => {
+  const plant = planted();
   const all: { drawn: Drawn; firm: Firm | null; known: boolean }[] = [];
-  let work: { run: ReturnType<typeof solidOf>; one: (typeof all)[number] } | undefined;
+  let work: { run: ReturnType<typeof shellOf>; one: (typeof all)[number] } | undefined;
+  let growing = false;
   const nearest = (x: number, y: number): (typeof all)[number] | undefined => {
     let best: (typeof all)[number] | undefined,
       least = data.collision.near;
@@ -101,9 +103,9 @@ const exhibitSolids = () => {
     }
     return best;
   };
-  const settled = (one: (typeof all)[number], firm: Firm | null): void => {
-    one.firm = firm ?? EMPTY;
-    if (one.known || !firm) return;
+  const settled = (one: (typeof all)[number], made: Firm | null): void => {
+    one.firm = made ?? EMPTY;
+    if (one.known || !made) return;
     one.known = true;
     const { object } = one.drawn,
       now = () => (one.firm ?? EMPTY).solid;
@@ -115,21 +117,38 @@ const exhibitSolids = () => {
         holds: (x, y, z) => now().holds(x, y, z),
       },
       () => object.visible,
-      firm.box,
+      made.box,
     );
+  };
+  const grow = (one: (typeof all)[number], shell: THREE.BufferGeometry | null): void => {
+    if (!shell) {
+      settled(one, null);
+      return;
+    }
+    growing = true;
+    void plant(shell)
+      .then((tree) => settled(one, firm(tree)))
+      .catch((error: unknown) => {
+        settled(one, null);
+        console.error("Item collision failed", error);
+      })
+      .finally(() => {
+        growing = false;
+      });
   };
   const frame = (x: number, y: number): void => {
     const until = performance.now() + data.collision.budget;
-    while (performance.now() < until) {
+    while (!growing && performance.now() < until) {
       if (!work) {
         const one = nearest(x, y);
         if (!one) return;
-        work = { one, run: solidOf(one.drawn.object, one.drawn.place) };
+        work = { one, run: shellOf(one.drawn.object, one.drawn.place) };
       }
       const step = firmSlice(work.run, until);
       if (!step.done) return;
-      settled(work.one, step.value);
+      const { one } = work;
       work = undefined;
+      grow(one, step.value);
     }
   };
   return { add: (drawn: Drawn) => all.push({ drawn, firm: null, known: false }), frame };

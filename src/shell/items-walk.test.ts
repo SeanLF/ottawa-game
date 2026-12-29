@@ -5,15 +5,16 @@ import { type Box, solids } from "../core/solids.ts";
 import { passes } from "../player/room.ts";
 import { carries, SOLE, STEP, underfoot } from "../player/treads.ts";
 import data from "./items.json" with { type: "json" };
-import { solidOf } from "./items-solid.ts";
+import { MeshBVH } from "three-mesh-bvh";
+import { firm, shellOf } from "./items-solid.ts";
 
 const FLOOR = data.field.height,
   TAKES = STEP.up + SOLE;
 
-const finish = (run: ReturnType<typeof solidOf>) => {
+const finish = (run: ReturnType<typeof shellOf>) => {
   let step = run.next();
   while (!step.done) step = run.next();
-  return step.value;
+  return step.value && firm(new MeshBVH(step.value, { indirect: true }));
 };
 
 const box = (w: number, h: number, d: number, x = 0, y = 0, lift = 0): THREE.Mesh => {
@@ -30,7 +31,7 @@ const group = (...meshes: THREE.Object3D[]): THREE.Group => {
 };
 
 const storeOf = (object: THREE.Object3D, kind?: { source: string; height: number }) => {
-  const made = finish(solidOf(object, kind));
+  const made = finish(shellOf(object, kind));
   assert.ok(made);
   const store = solids();
   store.add(made.solid, () => true, made.box);
@@ -112,8 +113,8 @@ test("a table above the step height stops a walk, and after a jump he stands on 
 });
 
 test("walking between two exhibits is free", () => {
-  const left = finish(solidOf(group(box(1, 1.5, 4, -1.5, 0)))),
-    right = finish(solidOf(group(box(1, 1.5, 4, 1.5, 0))));
+  const left = finish(shellOf(group(box(1, 1.5, 4, -1.5, 0)))),
+    right = finish(shellOf(group(box(1, 1.5, 4, 1.5, 0))));
   assert.ok(left && right);
   const store = solids(),
     boxOf = (made: typeof left): Box => made!.box;

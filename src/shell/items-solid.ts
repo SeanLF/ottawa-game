@@ -85,11 +85,16 @@ export const EMPTY: Firm = {
   box: [0, 0, 0, 0],
   solid: { top: () => -Infinity, under: () => Infinity, near: () => ({}), holds: () => false },
 };
-const firm = (at: Float32Array): Firm | null => {
-  if (!at.length) return null;
-  const geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(at, 3)),
-    tree = new MeshBVH(geometry, { indirect: true }),
-    { min, max } = new THREE.Box3().setFromArray(at),
+export type Plant = (geometry: THREE.BufferGeometry) => Promise<MeshBVH>;
+export const planted = (): Plant => {
+  if (typeof Worker === "undefined") return async (geometry) => new MeshBVH(geometry, { indirect: true });
+  const nursery = import("three-mesh-bvh/worker").then(({ GenerateMeshBVHWorker }) => new GenerateMeshBVHWorker());
+  return async (geometry) => (await nursery).generate(geometry, { indirect: true, transferBuffers: true });
+};
+export const firm = (tree: MeshBVH): Firm => {
+  const { min, max } = new THREE.Box3().setFromBufferAttribute(
+      tree.geometry.getAttribute("position") as THREE.BufferAttribute,
+    ),
     ray = new THREE.Ray(),
     body = new THREE.Box3(),
     normal = new THREE.Vector3(),
@@ -119,10 +124,10 @@ const firm = (at: Float32Array): Firm | null => {
   };
 };
 
-export function* solidOf(
+export function* shellOf(
   object: THREE.Object3D,
   kind?: { source: string; height: number },
-): Generator<void, Firm | null> {
+): Generator<void, THREE.BufferGeometry | null> {
   object.updateWorldMatrix(true, true);
   const radius = kind?.source === "person" ? collision.person : kind?.source === "animal" ? collision.animal : null;
   const parts: Part[] = [];
@@ -134,5 +139,5 @@ export function* solidOf(
     }
   const shape = shapeOf(parts);
   yield;
-  return firm(shape);
+  return shape.length ? new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(shape, 3)) : null;
 }

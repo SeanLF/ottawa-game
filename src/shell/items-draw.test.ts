@@ -64,7 +64,10 @@ test("adding an exhibit queues its full LOD solid and hiding the level disables 
   await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(show.loaded(), 1);
   assert.equal(height(), -Infinity);
-  for (let k = 0; k < 30 && height() === -Infinity; k += 1) show.solidFrame();
+  for (let k = 0; k < 30 && height() === -Infinity; k += 1) {
+    show.solidFrame();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+  }
   assert.equal(height(), field.height + 1);
   const lod = scene.children[0] as THREE.LOD;
   lod.levels[0].object.visible = false;
