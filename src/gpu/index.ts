@@ -10,6 +10,7 @@ import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
+import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
 import { doorways, once, RoomPass, TONE } from "./pipe";
 import { retiring } from "./retire";
@@ -50,7 +51,7 @@ const DEEP = 2,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
   const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
-  real.lighting = new ClusteredLighting();
+  real.lighting = new ClusteredLighting(lights.most);
   await real.init();
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,

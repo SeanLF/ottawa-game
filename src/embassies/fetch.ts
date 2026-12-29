@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import { bent } from "../core/bent.ts";
+import type { Embassy } from "./rules.ts";
 import { ownerAt, partsOf, type Row } from "../shell/owner.ts";
 
 const base = new URL("./", import.meta.url),
@@ -57,16 +58,20 @@ const around = (rows: readonly Row[]): [number, number][] | null => {
   return ring.length > 3 ? ring : null;
 };
 const { toLocal } = bent(frame),
-  included = [],
-  excluded = [];
-for (const e of osm.parse(raw).elements) {
+  included: Embassy[] = [],
+  excluded: { name: string; source: string; reason: string }[] = [];
+const SAME = 60,
+  elements = osm
+    .parse(raw)
+    .elements.sort((a, b) => Number(Boolean(b.tags.building)) - Number(Boolean(a.tags.building)));
+for (const e of elements) {
   const t = e.tags,
     name = t.name ?? `${e.type}/${e.id}`,
     source = `https://www.openstreetmap.org/${e.type}/${e.id}`;
   const reason =
     t.diplomatic !== "embassy" || !["yes", "high_commission"].includes(t.embassy)
       ? "Not a chancery: residence, branch, liaison or delegation"
-      : !t.country || t.country === "CA"
+      : !t.country || !/^[A-Z]{2}$/i.test(t.country) || t.country === "CA"
         ? "Missing or contradictory sending country"
         : ["addr:unit", "addr:floor", "addr:flats", "level"].some((k) => t[k])
           ? "Floor or suite office"
@@ -87,6 +92,10 @@ for (const e of osm.parse(raw).elements) {
   const own = tile.success && edges ? ownerAt([{ own: tile.data.own, edges }], x, y) : null;
   const outline = e.geometry?.map((p) => toLocal(p.lon, p.lat)),
     ring = outline ?? (tile.success && edges && own !== null ? around(partsOf(edges, tile.data.own, own)) : null);
+  if (included.some((o) => o.country === t.country.toLowerCase() && Math.hypot(o.x - x, o.y - y) < SAME)) {
+    excluded.push({ name, source, reason: "The same embassy is drawn twice on the map" });
+    continue;
+  }
   if (!ring) {
     excluded.push({ name, source, reason: "No building at the point on the map" });
     continue;

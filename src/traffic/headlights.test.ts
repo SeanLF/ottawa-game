@@ -1,9 +1,14 @@
+import * as THREE from "three";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene } from "three";
+import { Color, Scene } from "three";
+import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import {
+  endsOf,
+  lampTaken,
   lampColour,
   lampDown,
+  lampKelvin,
   lampFault,
   lampPower,
   headlights,
@@ -14,6 +19,8 @@ import {
   shineOf,
 } from "./headlights.ts";
 import vehicles from "../contracts/vehicles.json" with { type: "json" };
+import clustered from "../gpu/lights.json" with { type: "json" };
+import lamps from "../furniture/lamps.json" with { type: "json" };
 import rules from "./headlights.json" with { type: "json" };
 
 const car = (x: number): Lamped => ({ x, y: 0, z: 1, dx: 1, dy: 0, front: 2 });
@@ -28,7 +35,8 @@ test("the car he drives always has light at night, and nobody by day", () => {
     crowd = Array.from({ length: rules.most + 10 }, (_, k) => car(k + 1));
   lamps.step(1, { x: 0, y: 0 }, car(90), crowd);
   assert.equal(lamps.spots[0].position.x, 92.1);
-  assert.equal(lamps.spots.filter((s) => s.visible).length, rules.most);
+  assert.equal(lamps.spots.filter((s) => s.visible).length, rules.most * 2);
+  assert.equal(lamps.tails.filter((s) => s.visible).length, rules.most * 2);
   lamps.step(0, { x: 0, y: 0 }, car(90), crowd);
   assert.ok(lamps.spots.every((s) => !s.visible));
 });
@@ -38,7 +46,7 @@ test("every ride with a lamp has a row, engines without one shine like a car, an
   assert.equal(lampOf("skis", false), null);
   const lamps = headlights(new Scene());
   lamps.step(1, { x: 0, y: 0 }, { ...car(0), lamp: "bike" }, [car(5)]);
-  assert.ok(lamps.spots[0].intensity > 0 && lamps.spots[0].intensity < lamps.spots[1].intensity);
+  assert.ok(lamps.spots[0].intensity > 0 && lamps.spots[0].intensity < lamps.spots[2].intensity);
 });
 test("about a quarter of cyclists ride dark, few cars have a dead lamp, and buses have none", () => {
   const share = (fleet: string): number =>
@@ -102,6 +110,28 @@ test("his burner going out dims his light but keeps its place, because a changed
   assert.equal(count(), lit);
   assert.equal(lamps.spots[0].intensity, 0);
 });
+test("head lamps take a seeded kelvin colour, mostly halogen for working vehicles", () => {
+  const share = (model: string, name: string): number => {
+    const kelvin = rules.kelvins[name as keyof typeof rules.kelvins];
+    return (
+      Array.from({ length: 4096 }, (_, own) => lampKelvin({ model, lamp: "cars", own })).filter((k) => k === kelvin)
+        .length / 4096
+    );
+  };
+  assert.ok(Math.abs(share("sedan", "halogen") - 0.6) < 0.02);
+  assert.ok(Math.abs(share("sedan", "xenon") - 0.1) < 0.02);
+  assert.ok(Math.abs(share("sedan", "led") - 0.3) < 0.02);
+  assert.ok(share("truck", "halogen") > 0.8);
+  assert.ok(share("bus", "halogen") > 0.8);
+  assert.ok(share("apron-tug", "halogen") > 0.8);
+  const expected = (kelvin: number): string => `#${setKelvin(new Color(), kelvin).getHexString()}`,
+    own = Array.from({ length: 4096 }, (_, k) => k);
+  for (const name of Object.keys(rules.kelvins) as (keyof typeof rules.kelvins)[]) {
+    const found = own.find((o) => lampKelvin({ model: "sedan", lamp: "cars", own: o }) === rules.kelvins[name]);
+    assert.ok(found !== undefined, name);
+    assert.equal(lampColour({ model: "sedan", lamp: "cars", own: found }), expected(rules.kelvins[name]));
+  }
+});
 test("every bicycle model has a lamp, at most a sixth of a car's and with a shorter reach", () => {
   const bikes = Object.keys(vehicles.models).filter((model) => model.startsWith("bike"));
   assert.ok(bikes.length > 6);
@@ -110,4 +140,93 @@ test("every bicycle model has a lamp, at most a sixth of a car's and with a shor
     assert.ok(row && row.share > 0 && row.share <= 1 / 6, model);
     assert.ok((row.reach ?? rules.reach) < rules.reach / 2, model);
   }
+});
+
+test("each head beam starts at its own pane, a half power each, and dies on its own fault", () => {
+  const head = vehicles.lenses.models.sedan.head!,
+    lamps = headlights(new Scene()),
+    half = lampPower({ ...car(0), model: "sedan" }, 1) / 2;
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), model: "sedan" }, []);
+  const [left, right] = lamps.spots;
+  assert.equal(left.position.x, head[2]);
+  assert.equal(right.position.x, head[2]);
+  assert.equal(left.position.y, 1 + head[1]);
+  assert.equal(right.position.y, 1 + head[1]);
+  assert.equal(Math.abs(left.position.z), head[0]);
+  assert.equal(Math.abs(right.position.z), head[0]);
+  assert.notEqual(Math.sign(left.position.z), Math.sign(right.position.z));
+  assert.equal(left.intensity, half);
+  assert.equal(right.intensity, half);
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), model: "sedan", fault: 1 }, []);
+  assert.equal(left.intensity, 0);
+  assert.equal(left.visible, false);
+  assert.equal(right.intensity, half);
+  assert.equal(right.visible, true);
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), model: "sedan", fault: 5 }, []);
+  assert.ok(lamps.spots.every((s) => !s.visible));
+});
+test("every vehicle gets two short red tail lamps, brighter while braking and dead on a tail fault", () => {
+  const tail = vehicles.lenses.models.sedan.tail!,
+    lamps = headlights(new Scene()),
+    car0 = { ...car(0), model: "sedan" };
+  lamps.step(1, { x: 0, y: 0 }, car0, []);
+  const [left, right] = lamps.tails;
+  assert.equal(left.distance, rules.tail.reach);
+  assert.equal(left.color.getHexString(), rules.tail.colour.slice(1));
+  assert.ok(left.visible && right.visible);
+  assert.equal(left.position.x, tail[2]);
+  assert.equal(left.position.y, 1 + tail[1]);
+  assert.equal(Math.abs(left.position.z), tail[0]);
+  const dim = left.intensity;
+  lamps.step(1, { x: 0, y: 0 }, { ...car0, brake: true }, []);
+  assert.ok(Math.abs(left.intensity / dim - rules.tail.brake) < 1e-9);
+  lamps.step(1, { x: 0, y: 0 }, { ...car0, fault: 3 }, []);
+  assert.equal(left.visible, false);
+  assert.ok(right.visible);
+});
+test("tail lamps stay a short red pool behind the car, and planes and boats leave the road dark", () => {
+  assert.ok(rules.tail.reach >= 1 && rules.tail.reach <= 3);
+  const lamps = headlights(new Scene()),
+    plane = { ...car(0), lamp: "planes" };
+  lamps.step(1, { x: 0, y: 0 }, plane, []);
+  assert.ok(lamps.tails.every((t) => !t.visible));
+  lamps.step(1, { x: 0, y: 0 }, { ...car(0), model: "sedan", fault: 6 }, []);
+  assert.ok(lamps.tails.every((t) => !t.visible));
+});
+test("every vehicle up to the vehicle cap gets its four lights, and the light budget is never exceeded", () => {
+  const lamps = headlights(new Scene()),
+    crowd = Array.from({ length: rules.most + 40 }, (_, k) => ({ ...car(k + 1), model: "sedan" }));
+  lamps.step(1, { x: 0, y: 0 }, null, crowd);
+  assert.equal(lamps.spots.filter((s) => s.visible).length, rules.most * 2);
+  assert.equal(lamps.tails.filter((s) => s.visible).length, rules.most * 2);
+  assert.ok(lamps.spots.length + lamps.tails.length <= rules.lights * 2);
+});
+
+test("white lamps burn on the first car of a bus or train and red ones on its last", () => {
+  const head = ["citybus", "bendy-front", "rail-front", "tram-front", undefined],
+    tail = ["citybus", "bendy-rear", "rail-rear", "tram-rear", undefined];
+  for (const id of ["citybus", "bendy-front", "bendy-rear", "rail-front", "rail-mid", "rail-rear", undefined])
+    assert.deepEqual(endsOf(id), { head: head.includes(id), tail: tail.includes(id) }, id);
+});
+test("a section without a model has its lamps at its own two ends", () => {
+  const rig = headlights(new THREE.Scene()),
+    at = { x: 0, y: 0, z: 0, dx: 1, dy: 0, wide: 2.5, lamp: "cars", fault: 0 };
+  rig.step(1, { x: 0, y: 0 }, null, [
+    { ...at, front: 2.6, rear: -7.05, section: "bendy-front" },
+    { ...at, x: -8, front: 0, rear: -8.5, section: "bendy-rear" },
+  ]);
+  const lit = (all: readonly THREE.Light[]) => all.filter((l) => l.visible).map((l) => l.position.x.toFixed(1));
+  assert.deepEqual(lit(rig.spots), ["2.7", "2.7"]);
+  assert.deepEqual(lit(rig.tails), ["-16.6", "-16.6"]);
+});
+
+test("a vehicle taken off the street keeps its ride's lamp unless its model names another", () => {
+  assert.equal(lampTaken("horse", null), null);
+  assert.equal(lampTaken("canoe", null), null);
+  assert.equal(lampTaken("cart-snow", "carriage"), "carriage");
+  assert.equal(lampTaken("plough", "cars"), "ploughs");
+  assert.equal(lampTaken(undefined, "scooter"), "scooter");
+});
+test("vehicles and street lamps together stay within the lights the renderer clusters", () => {
+  assert.ok(rules.lights + lamps.most <= clustered.most);
 });

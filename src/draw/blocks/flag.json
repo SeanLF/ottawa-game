@@ -23,7 +23,7 @@
   },
   "rows": {
     "embassy": { "country": "ca", "width": 2.4, "pole": 6, "blows": 1 },
-    "furniture": { "country": "ca", "width": 2.4, "pole": -0.6, "blows": 1 },
+    "furniture": { "country": "ca", "width": 2.4, "pole": -0.7, "blows": 1 },
     "corner": { "country": "ca", "width": 1.6, "pole": 5.8, "blows": 1 },
     "marker": { "colour": "#f4f1ea", "width": 0.95, "pole": 0, "blows": 1 },
     "festival": { "country": "ca", "width": 1.2, "pole": 0, "blows": 1 }
