@@ -1,5 +1,5 @@
 import type { Node, TextureNode } from "three/webgpu";
-import { attribute, float, If, int, ivec2, Loop, normalGeometry, positionGeometry, vec3, vertexIndex } from "three/tsl";
+import { float, If, int, ivec2, Loop, normalGeometry, positionGeometry, vec3, vertexIndex } from "three/tsl";
 import { EACH, MOVES, WIDE } from "./fine-layout.ts";
 
 type V3 = Node<"vec3">;
@@ -10,13 +10,13 @@ export interface FeatureNodes {
   uFrom: Node<"int">;
   uBalls: readonly [V4, V4];
   uBrow: V4;
+  kind: Node<"vec2">;
 }
-export const features = ({ uGoes, uFrom, uBalls, uBrow }: FeatureNodes, mood: V4, mien: V4) => {
+export const features = ({ uGoes, uFrom, uBalls, uBrow, kind }: FeatureNodes, mood: V4, mien: V4) => {
   const moves = uGoes,
     from = uFrom,
     ballAt = (k: Node<"int">): V4 => k.lessThan(1).select(uBalls[0], uBalls[1]) as unknown as V4,
-    brow = uBrow,
-    kind = attribute<"vec2">("kind", "vec2");
+    brow = uBrow;
   const shape = () => {
     const p = positionGeometry.toVar(),
       n = normalGeometry.toVar();

@@ -1,5 +1,6 @@
 import type { Node } from "three/webgpu";
 import {
+  attribute,
   float,
   max,
   modelWorldMatrix,
@@ -236,6 +237,7 @@ export const figure = async (
           typeof features
         >[0]["uBalls"],
         uBrow: reference("value", "vec4", head.fine.uBrow),
+        kind: attribute<"vec2">("kind", "vec2"),
       } as unknown as Parameters<typeof features>[0],
       mien.mood,
       mien.mien,
