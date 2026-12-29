@@ -2128,6 +2128,7 @@ export const player = ({
             0,
           ) * blast.quake.much,
       sways = (n: number): number => shock * Math.sin(beats * n + n);
+    const covered = bellyAt(me.x, me.y, top) !== null;
     view.step(
       dt,
       {
@@ -2169,7 +2170,7 @@ export const player = ({
         sides: shot === "eyes" || shot === "photo" ? [] : flanks(nearby.boxes, me.x, me.y, eye ?? 0),
         ground: (x, y) => surface(x, y, top),
         posts: nearby.posts,
-        lid: (x, y) => lidAt(x, y, top) ?? roofAt(x, y, top) ?? bellyAt(x, y, top),
+        lid: (x, y, z) => lidAt(x, y, top) ?? roofAt(x, y, top) ?? bellyAt(x, y, top, covered ? undefined : z),
       },
     );
     jet.inside = shot === "eyes" && view.away() < CABIN;

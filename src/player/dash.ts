@@ -110,7 +110,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     if (
       at.length < 3 ||
       levels.some((l) => l.ground === null && l.deck === null) ||
-      at.some(({ x, y }) => land.solid(x, y) && land.deck(x, y) === null)
+      at.some(({ x, y }) => land.known(x, y) && land.solid(x, y) && land.deck(x, y) === null)
     )
       return null;
     return ride(

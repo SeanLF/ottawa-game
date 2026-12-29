@@ -19,3 +19,12 @@ test("the camera of a car under a bridge stays below the deck", () => {
     1,
   );
 });
+
+test("a camera that passes wholly above a low bridge beside him stays where it is", () => {
+  const lid = (x: number, _y: number, z: number): number | null => (x < -5 ? belly([3], 1, 0, z) : null);
+  assert.equal(
+    reach(0, 0, 1.2, -9, 0, 8, [], () => 0, [], lid),
+    1,
+  );
+  assert.ok(reach(0, 0, 1.2, -9, 0, 1, [], () => 0, [], lid) < 0.7);
+});

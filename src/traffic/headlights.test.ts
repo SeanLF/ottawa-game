@@ -242,3 +242,8 @@ test("low beams leave the car in front dark above its bumper and light the road"
   for (const ahead of [5, 8, 12]) assert.ok(seen(ahead, 1.1) < 0.6, `${ahead} m: ${seen(ahead, 1.1)}`);
   for (const ahead of [4, 8]) assert.ok(seen(ahead, 0) > 1, `road at ${ahead} m: ${seen(ahead, 0)}`);
 });
+
+test("two low beams together light the whole lane and the kerb beside it", () => {
+  const half = 6 * Math.tan(rules.angle * 0.6 + Math.atan(rules.splay));
+  assert.ok(half > 3, `${half.toFixed(1)} m to each side at 6 m`);
+});

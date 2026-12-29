@@ -122,13 +122,14 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
 };
 export const deckAt = (x: number, y: number): number | null =>
   highest(near.get(squareOf(x, y)) ?? none, x, y, past(x, y));
-export const bellyAt = (x: number, y: number, z: number): number | null => {
+export const bellyAt = (x: number, y: number, z: number, seen?: number): number | null => {
   const some = near.get(squareOf(x, y)) ?? none,
     gone = past(x, y);
   return lowest(
     some.flatMap((d) => highest([d], x, y, gone) ?? []),
     THICK,
     z,
+    seen,
   );
 };
 const laid = (mesh: THREE.Mesh, rings: Deck["rings"] | []): THREE.Mesh => {

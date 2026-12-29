@@ -44,6 +44,7 @@ const tint = z.string().regex(/^#[0-9a-f]{6}$/),
       soft: z.number().min(0),
       power: z.number().min(0),
       falls: z.number().positive(),
+      splay: z.number().nonnegative(),
       wide: z.number().positive(),
       long: z.number().positive(),
       height: z.number().positive(),
@@ -122,14 +123,19 @@ const litOn = (car: Lamped, side: number, head: boolean): boolean => {
   if ((car.shine ?? 1) === 0) return false;
   return faultOn(car.fault, side, head);
 };
-const placeAhead = (spot: THREE.SpotLight, car: Lamped, row: Lamp, to: [number, number, number]): void => {
+const placeAhead = (spot: THREE.SpotLight, car: Lamped, row: Lamp, to: [number, number, number], side = 0): void => {
   if (row.aim === "down") {
     spot.position.set(car.x, car.z + row.high, -car.y);
     spot.target.position.set(car.x, spot.position.y - rules.reach, -car.y);
     return;
   }
   spot.position.set(...to);
-  spot.target.position.set(spot.position.x + car.dx, spot.position.y - rules.falls, spot.position.z - car.dy);
+  const out = side * rules.splay;
+  spot.target.position.set(
+    spot.position.x + car.dx - car.dy * out,
+    spot.position.y - rules.falls,
+    spot.position.z - car.dy - car.dx * out,
+  );
 };
 const atSide = (car: Lamped, along: number, y: number, side: number, lateral: number): [number, number, number] => [
   car.x + car.dx * along - car.dy * side * lateral,
@@ -221,7 +227,7 @@ const placeHeads = (budget: Budget, car: Lamped, row: Lamp, night: number, head:
     if (!spot) break;
     const on = litOn(car, side, true),
       intensity = on ? half : 0;
-    placeAhead(spot, car, row, atSide(car, along, high, side, lateral));
+    placeAhead(spot, car, row, atSide(car, along, high, side, lateral), side);
     aimSpot(spot, car, row);
     spot.intensity = intensity;
     spot.visible = intensity > 0;
