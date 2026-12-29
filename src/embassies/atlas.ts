@@ -1,13 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
-import type { Embassy } from "./rules.ts";
+import { catalogue } from "./rules.ts";
 
 const here = new URL("./", import.meta.url),
   picture = "embassy-flags-2.webp",
-  source = "https://raw.githubusercontent.com/hampusborgos/country-flags/main/svg/",
+  source = "https://raw.githubusercontent.com/hampusborgos/country-flags/c09927e63705529bbf59ca6684cd9b23225dddad/svg/",
   own = ["on", "ot"],
   page = { wide: 256, high: 160 };
-const { included }: { included: Embassy[] } = JSON.parse(await readFile(new URL("embassies.json", here), "utf8")),
+const { included } = catalogue.parse(JSON.parse(await readFile(new URL("embassies.json", here), "utf8"))),
   countries = [...[...new Set(included.map((e) => e.country))].sort(), "ca", ...own];
 const drawing = async (country: string): Promise<Buffer> => {
   const path = new URL(`flags/${country}.svg`, here);
