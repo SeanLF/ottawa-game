@@ -65,6 +65,8 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a);
     g.setIndex(from.index);
     g.groups = from.groups;
+    g.boundingBox = from.boundingBox?.clone() ?? null;
+    g.boundingSphere = from.boundingSphere?.clone() ?? null;
     g.setAttribute("tone", tone);
     Object.assign(mesh, {
       matrixAutoUpdate: false,
@@ -181,6 +183,8 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     for (const [name, a] of Object.entries(from.attributes)) g.setAttribute(name, a as THREE.BufferAttribute);
     g.setIndex(from.index);
     g.groups = from.groups;
+    g.boundingBox = from.boundingBox?.clone() ?? null;
+    g.boundingSphere = from.boundingSphere?.clone() ?? null;
     g.setAttribute("tone", new THREE.InstancedBufferAttribute(inkTone, 4));
     Object.assign(mesh, { frustumCulled: !light, receiveShadow: !light, castShadow: !light, name: `${shape}-loose` });
     if (mesh.frustumCulled) mesh.computeBoundingSphere();

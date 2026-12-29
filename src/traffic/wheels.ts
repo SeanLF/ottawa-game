@@ -307,7 +307,7 @@ export const garage = async (
           wheelParts({ parts, wheels: c.wheels }),
         );
         markLamps(body, c.id, "road");
-        return inked(lensed(body, c.id));
+        return inked(c.id === busTake.coach.id ? body : lensed(body, c.id));
       }),
     ),
   );

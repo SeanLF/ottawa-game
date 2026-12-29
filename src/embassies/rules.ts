@@ -32,7 +32,7 @@ export const clear = (
 ): number | null => {
   const k = kerb(x, y),
     z = land.height(x, y);
-  if (!k || k.off < 3 || z === null || land.wet(x, y) !== null || land.track(x, y, room)) return null;
+  if ((k && k.off < 3) || z === null || land.wet(x, y) !== null || land.track(x, y, room)) return null;
   for (const [dx, dy] of [
     [0, 0],
     [room, 0],
@@ -55,6 +55,7 @@ const place = (
     z = clear(x, y, land, kerb);
   return z === null ? null : { x, y, z, country: e.country };
 };
+const REMOTE = 100;
 export const frontage = (e: Embassy, land: Ground, kerb: (x: number, y: number) => Kerb | null) => {
   const candidates: { x: number; y: number; z: number; country: string; off: number }[] = [];
   for (let i = 1; i < e.ring.length; i++) {
@@ -67,9 +68,18 @@ export const frontage = (e: Embassy, land: Ground, kerb: (x: number, y: number) 
         const x = a[0] + (b[0] - a[0]) * t,
           y = a[1] + (b[1] - a[1]) * t,
           k = kerb(x, y);
-        if (!k || k.off < gap + 3) continue;
-        const p = place(e, [x + k.nx * gap, y + k.ny * gap], land, kerb);
-        if (p) candidates.push({ ...p, off: k.off });
+        if (k && k.off < gap + 3) continue;
+        const nx = (b[1] - a[1]) / length,
+          ny = (a[0] - b[0]) / length;
+        for (const [ox, oy] of k
+          ? [[k.nx, k.ny]]
+          : [
+              [nx, ny],
+              [-nx, -ny],
+            ]) {
+          const p = place(e, [x + ox * gap, y + oy * gap], land, kerb);
+          if (p) candidates.push({ ...p, off: k?.off ?? REMOTE });
+        }
       }
   }
   return candidates.sort((a, b) => a.off - b.off)[0] ?? null;

@@ -74,6 +74,7 @@
       { "district": "front", "surface": "verge", "pattern": "calcada" },
       { "district": "quarter", "surface": "walk", "pattern": "flags" },
       { "district": "quarter", "surface": "square", "pattern": "flags" },
+      { "district": "city", "surface": "road", "pattern": "herringbone" },
       { "district": "city", "surface": "gutter", "pattern": "kerb" },
       { "district": "city", "surface": "walk", "pattern": "flags" },
       { "district": "city", "surface": "square", "pattern": "flags" }

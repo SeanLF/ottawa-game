@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { GlowLight } from "./lamps.ts";
+import { type Fixture, fixtureLight, type GlowLight } from "./lamps.ts";
 import { FLOOD, GLOW } from "./forms.ts";
 import rules from "./glows.json" with { type: "json" };
 import { codeOf } from "./print.ts";
@@ -115,8 +115,22 @@ export const emittersOf = (geometry: THREE.BufferGeometry): [number, number, num
   }
   return merged.map(({ sum, count }) => sum.map((v) => v / count) as [number, number, number]);
 };
+const fixturesOf = (object: THREE.Object3D, origin: THREE.Vector3): GlowLight[] | null => {
+  const out: GlowLight[] = [];
+  object.traverse((node) => {
+    const list = node.userData.lamps as Fixture[] | undefined;
+    if (!list?.length) return;
+    for (const fixture of list) {
+      const at = node.localToWorld(new THREE.Vector3(...fixture.at)).sub(origin);
+      out.push(fixtureLight({ ...fixture, at: [at.x, -at.z, at.y] }));
+    }
+  });
+  return out.length ? out : null;
+};
 export const glowsOf = (object: THREE.Object3D, kind: string, origin = new THREE.Vector3()): GlowLight[] => {
   object.updateWorldMatrix(true, true);
+  const fixed = fixturesOf(object, origin);
+  if (fixed) return fixed;
   const string = kind.startsWith("lights_"),
     rule = string ? rules.string : kinds[kind];
   if (rule) {

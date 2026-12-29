@@ -1,15 +1,56 @@
 {
   "most": 200,
-  "far": 300,
+  "lights": 1024,
   "reach": 42,
-  "angle": 0.46,
+  "angle": 0.34,
   "soft": 0.85,
-  "power": 85,
-  "falls": 0.045,
+  "power": 34,
+  "falls": 0.27,
   "wide": 5.5,
   "long": 17,
+  "kelvins": {
+    "halogen": 3200,
+    "xenon": 4300,
+    "led": 5700
+  },
+  "tints": {
+    "cars": {
+      "halogen": 60,
+      "xenon": 10,
+      "led": 30
+    },
+    "work": {
+      "halogen": 85,
+      "xenon": 10,
+      "led": 5
+    }
+  },
+  "warm": [
+    "ambulance",
+    "apron-belt",
+    "apron-gpu",
+    "apron-truck",
+    "apron-tug",
+    "bendy",
+    "blower",
+    "bus",
+    "citybus",
+    "dump-truck",
+    "farm-tractor",
+    "firetruck",
+    "garbage-truck",
+    "plough",
+    "schoolbus",
+    "sweeper",
+    "timber-truck",
+    "tow-truck",
+    "tractor",
+    "truck",
+    "van"
+  ],
   "models": {
     "motorcycle": "motorcycle",
+    "horsecar": "carriage",
     "bike-city": "bike",
     "bike-carrier": "bike",
     "bike-hybrid": "bike",
@@ -123,5 +164,11 @@
     }
   },
   "height": 30,
-  "colour": "#ffe9cc"
+  "colour": "#ffe9cc",
+  "tail": {
+    "reach": 2.5,
+    "power": 0.8,
+    "brake": 3,
+    "colour": "#ff1408"
+  }
 }

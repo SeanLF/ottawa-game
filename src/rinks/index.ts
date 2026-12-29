@@ -8,7 +8,8 @@ import { type Act, strideOf } from "../water/stride";
 import { shod } from "../pistes/shod";
 import { banks, SITS } from "../seats/places.ts";
 import { layers, world as settings } from "../core/world";
-import type { Laid, LayPlace } from "../furniture";
+import type { Laid } from "../furniture";
+import type { Fixture } from "../furniture/lamps.ts";
 import { build, type Built, type Rink } from "./build";
 import { type Game, kickOff, play } from "./game";
 import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice";
@@ -55,7 +56,7 @@ const box = (from: THREE.Vector3, to: THREE.Vector3, wide: number, tall: number)
 export const rinks = async (
   scene: THREE.Scene,
   height: (x: number, y: number) => number | null,
-  lampLay?: (kind: string, places: readonly LayPlace[]) => Laid,
+  lampLay?: (fixtures: readonly Fixture[]) => Laid,
 ) => {
   const folk = await company(scene),
     boots = await shod(scene, folk, false, rules.boots),
@@ -104,11 +105,11 @@ export const rinks = async (
       built = build(rink, loop, height),
       row = rules.kinds[rink.kind];
     if (!built) return;
-    const { level, group, seats, posts, solids, lamps } = built,
+    const { level, group, seats, posts, solids } = built,
       sheet = { ring: rink.ring, level, box: boxOf(rink.ring), frost: frostOf(rink.kind), posts, solids },
       most = widest(loop),
       game = row.game ? kickOff(frame.long, frame.wide, row.game) : null,
-      placed = lampLay ? lampLay("lamp_town", lamps) : { posts: [], clear: () => {} };
+      placed = lampLay ? lampLay(built.lamps) : { posts: [], clear: () => {} };
     posts.push(...placed.posts);
     group.name = named;
     scene.add(group);

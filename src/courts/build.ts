@@ -8,7 +8,8 @@ import { bench, type Place } from "../water/ice";
 import { CANVAS, IRON, LAMP, OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, BOTH, DREAM, face, heap, type Heap, type Spot, TODAY, WARM } from "../water/sweep";
-import { type Glow, ground } from "./ground";
+import { type Fixture } from "../furniture/lamps.ts";
+import { ground } from "./ground";
 import type { Point } from "./marks";
 import { hang, hung, type Netting, netting } from "./netting";
 import rules from "./courts.json";
@@ -35,6 +36,7 @@ export interface Made {
   wall: Post[];
   seats: Seat[];
   gates: Gate[];
+  lamps: Fixture[];
   level: (x: number, y: number) => number;
 }
 const KNOT = [0.045, 0.004, 0];
@@ -194,7 +196,8 @@ const frame = (h: Heap, green: Plant[], yard: Yard, z: (x: number, y: number) =>
 export const build = (yard: Yard, height: Height): Made | null => {
   const [A, B, C, D] = yard.ring,
     mid: Point = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2],
-    lamps: Point[] = [],
+    spots: Point[] = [],
+    lamps: Fixture[] = [],
     posts: Post[] = [],
     nets: Post[] = [],
     seats: Seat[] = [],
@@ -212,12 +215,10 @@ export const build = (yard: Yard, height: Height): Made | null => {
           x = a[0] + (b[0] - a[0]) * t,
           y = a[1] + (b[1] - a[1]) * t,
           d = Math.hypot(mid[0] - x, mid[1] - y);
-        lamps.push([x + ((mid[0] - x) / d) * 0.45, y + ((mid[1] - y) / d) * 0.45]);
+        spots.push([x + ((mid[0] - x) / d) * 0.45, y + ((mid[1] - y) / d) * 0.45]);
       }
     }
-  const glow: Glow = (x, y) =>
-      lamps.reduce((s, [a, b]) => s + Math.exp(-((x - a) ** 2 + (y - b) ** 2) / (2 * rules.lamp.spread ** 2)), 0),
-    laid = ground(yard, height, glow);
+  const laid = ground(yard, height);
   if (!laid) return null;
   const z = (x: number, y: number) => height(x, y) ?? height(...mid) ?? 0,
     group = new THREE.Group();
@@ -226,7 +227,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
     posts.push(...ends);
     nets.push(...line);
   }
-  for (const [x, y] of lamps) {
+  for (const [x, y] of spots) {
     const d = Math.hypot(mid[0] - x, mid[1] - y),
       ux = (mid[0] - x) / d,
       uy = (mid[1] - y) / d,
@@ -238,6 +239,12 @@ export const build = (yard: Yard, height: Height): Made | null => {
       const p: Spot = [x + ux * 0.5 - uy * s, y + uy * 0.5 + ux * s, top - 0.05];
       beam(h, [x, y, top], [p[0], p[1], top], 0.07, 0.07, OAK, -9, BOTH);
       post(h, p, 0.36, 0.14, LAMP, BOTH);
+      lamps.push({
+        at: [p[0], p[2], -p[1]],
+        lumens: rules.lamp.lumens / 2,
+        kelvin: rules.lamp.kelvin,
+        ...(rules.lamp.aim === "down" && { aim: "down" as const }),
+      });
     }
     posts.push({ x, y, r: 0.14 });
   }
@@ -278,6 +285,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
       guests.delete(plot);
     });
   }
+  group.userData.lamps = lamps;
   group.add(built(h), ...laid, ...(cloth ? [cloth] : []));
   const [x0, y0, x1, y1] = boxOf(yard.ring);
   return {
@@ -287,6 +295,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
     nets,
     wall,
     seats,
+    lamps,
     gates: yard.gates.map(([x, y, turn]) => ({ x, y, z: z(x, y), turn })),
     level: z,
   };

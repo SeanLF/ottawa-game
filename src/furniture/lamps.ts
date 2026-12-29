@@ -14,6 +14,18 @@ export interface Lit {
 }
 type Direction = [number, number, number];
 export type GlowLight = Light & { toward?: Direction };
+export interface Fixture {
+  at: Direction;
+  lumens: number;
+  kelvin: number;
+  aim?: "down";
+}
+export const fixtureLight = ({ at, lumens, kelvin, aim }: Fixture): GlowLight => ({
+  at,
+  lumens,
+  kelvin,
+  ...(aim && { aim }),
+});
 export interface Lamp {
   at: [number, number, number];
   colour: [number, number, number];

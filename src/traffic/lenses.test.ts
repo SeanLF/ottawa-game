@@ -1,48 +1,46 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { lensSettings } from "../contracts/vehicles.ts";
 import { lensed } from "./lenses.ts";
 
-const body = (): THREE.BufferGeometry => {
-  const g = new THREE.BoxGeometry(2, 1.5, 5).translate(0, 0.75, 0),
-    n = g.getAttribute("position").count;
+const painted = (g: THREE.BufferGeometry, mark = 0.5): THREE.BufferGeometry => {
+  const n = g.getAttribute("position").count;
   g.deleteAttribute("uv");
   return g
-    .setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 4).fill(0.5), 4))
-    .setAttribute("gear", new THREE.BufferAttribute(new Float32Array(n * 4), 4))
-    .setAttribute("joint", new THREE.BufferAttribute(new Float32Array(n), 1));
-};
-const lamps = (g: THREE.BufferGeometry, front: boolean): number[] => {
-  const color = g.getAttribute("color"),
-    at = g.getAttribute("position");
-  return Array.from({ length: color.count }, (_, k) => k)
-    .filter((k) => (front ? Math.abs(color.getW(k) - 0.75) < 0.01 : color.getW(k) === 1))
-    .map((k) => at.getZ(k));
+    .setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(n * 4).fill(mark), 4))
+    .setAttribute("gear", new THREE.Float32BufferAttribute(new Float32Array(n * 4), 4))
+    .setAttribute("joint", new THREE.Float32BufferAttribute(new Float32Array(n), 1));
 };
 
-test("a car without lamps gets white ones in front and red ones behind", () => {
-  const g = lensed(body(), "sedan");
-  assert.ok(lamps(g, true).length > 0 && lamps(g, true).every((z) => z > 2.5));
-  assert.ok(lamps(g, false).length > 0 && lamps(g, false).every((z) => z < -2.5));
-});
+for (const [id, row] of Object.entries(lensSettings.models)) {
+  test(`${id} glows on mirrored panes at their recorded depth`, () => {
+    const panes = Object.entries(row).flatMap(([, [x, y, z, w, h]]) =>
+        [-1, 1].map((side) => painted(new THREE.PlaneGeometry(w + 0.001, h + 0.001).translate(side * x, y, z))),
+      ),
+      body = mergeGeometries([painted(new THREE.BoxGeometry(4, 4, 2).translate(0, 2, 0)), ...panes]),
+      g = lensed(body, id),
+      at = g.getAttribute("position"),
+      color = g.getAttribute("color");
+    for (const end of ["head", "tail"] as const) {
+      const pane = row[end],
+        glow = Array.from({ length: at.count }, (_, i) => i).filter((i) => color.getW(i) === lensSettings[end][3]);
+      assert.equal(glow.length, pane ? 32 : 0);
+      if (!pane) continue;
+      const [x, y, z, w, h] = pane;
+      for (const i of glow) {
+        const ellipse = ((Math.abs(at.getX(i)) - x) / (w / 2)) ** 2 + ((at.getY(i) - y) / (h / 2)) ** 2;
+        assert.ok(ellipse <= 1.0001);
+        assert.ok(Math.abs(at.getZ(i) - z) < 0.01);
+        assert.ok(glow.some((j) => Math.abs(at.getX(i) + at.getX(j)) < 0.00001 && at.getY(i) === at.getY(j)));
+      }
+    }
+  });
+}
 
-test("lamps that exist are not doubled, and a model without a row is left alone", () => {
-  const once = lensed(body(), "sedan"),
-    plain = body();
-  assert.equal(lensed(once, "sedan"), once);
-  assert.equal(lensed(plain, "horse"), plain);
-});
-
-test("a bright plate or pipe behind does not shine like a headlamp", () => {
-  const g = body(),
-    at = g.getAttribute("position"),
-    color = g.getAttribute("color");
-  for (let k = 0; k < at.count; k += 1) if (at.getZ(k) < 0) color.setW(k, 0.75);
-  assert.ok(lamps(lensed(g, "sedan"), true).every((z) => z > 0));
-});
-
-test("a hatchback without baked light tags gets the same working lenses as other cars", () => {
-  const g = lensed(body(), "hatch");
-  assert.ok(lamps(g, true).length > 0);
-  assert.ok(lamps(g, false).length > 0);
+test("an unlisted model and a body without panes keep their existing geometry", () => {
+  const g = painted(new THREE.BoxGeometry());
+  assert.equal(lensed(g, "horse"), g);
+  assert.equal(lensed(g, "sedan"), g);
 });

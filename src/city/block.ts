@@ -53,6 +53,7 @@ import { ASHLAR } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, face, heap } from "../water/sweep";
 import { pieces, SIDES } from "./cut";
+import { bankOf } from "./bank";
 import { groundMaterial } from "./look";
 import { shelter } from "./shelter";
 import { drops } from "./slope";
@@ -623,6 +624,8 @@ export const raise = async (
   if (!bends({ i, j, unlaid })) oneCopy(land.geometry);
   land.geometry.setIndex(own ?? whole);
   group.add(land);
+  const bank = bankOf(land.geometry, n, i, j);
+  if (bank) group.add(Object.assign(new THREE.Mesh(bank, land.material), { receiveShadow: true, renderOrder: 2 }));
   await turn();
   lap("ground");
   const { grove, low } = plants(

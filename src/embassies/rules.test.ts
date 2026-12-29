@@ -21,7 +21,7 @@ test("flags stand on clear ground, never on a wall, tree, bike lane or road", ()
   );
   assert.equal(
     clear(0, 0, ground, () => null),
-    null,
+    10,
   );
 });
 test("national flags disappear in the 1890s and solarpunk", () => {
@@ -65,6 +65,10 @@ test("the pole stays beside the embassy on the street side", async () => {
   assert.ok(p.y > 5);
   assert.ok(p.y <= 10);
   assert.equal(frontage(e, { ...ground, solid: () => true }, kerb), null);
+  assert.ok(
+    frontage(e, land, () => null),
+    "far from a road it stands beside the building",
+  );
 });
 test("security bollards leave the road and obstacles clear", async () => {
   const { guarded } = await import("./rules.ts");
@@ -74,4 +78,12 @@ test("security bollards leave the road and obstacles clear", async () => {
   assert.equal(posts.length, 5);
   assert.ok(posts.every((p) => p.y === 6.5));
   assert.equal(guarded(row, { ...ground, track: () => true }, near).length, 0);
+});
+test("one embassy drawn twice on the map flies one flag", () => {
+  const { included } = catalogue.parse(JSON.parse(readFileSync(new URL("embassies.json", import.meta.url), "utf8")));
+  for (const [k, e] of included.entries())
+    assert.ok(
+      !included.slice(0, k).some((o) => o.country === e.country && Math.hypot(o.x - e.x, o.y - e.y) < 60),
+      e.name,
+    );
 });
