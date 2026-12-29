@@ -6,22 +6,17 @@ import type { Phase } from "../page/curtain";
 import { CROWD, eager, edge, haste, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
 import { type Circle, sightOf } from "./sight";
 import type { State } from "../houses/state";
-import { builder, depthOf, type Job, jobs, type Program, type Shown } from "./shaders";
 
 const HIDDEN = 30,
   WARM = 31,
   SLICE = 4,
   BRISK = 8,
   FULL = 40,
-  LINKS = 3,
-  FEW = 8,
   ALL = 256;
-interface Known {
-  programs?: Map<string, Program>;
-  currentProgram?: Program;
-  uniforms?: Record<string, { value: unknown }>;
-  __version?: number;
-}
+type Shown = (THREE.Mesh | THREE.Points | THREE.Line | THREE.Sprite) & {
+  count?: number;
+  customDepthMaterial?: THREE.Material;
+};
 interface Block {
   i: number;
   j: number;
@@ -37,9 +32,7 @@ interface Arrival {
   root: THREE.Object3D;
   list: Shown[];
   since: number;
-  stage: "new" | "compiling" | "sending" | "ready";
-  work: Job[];
-  built: number;
+  stage: "new" | "sending" | "ready";
   rank: number;
   far: number;
   warm: boolean;
@@ -77,16 +70,13 @@ export const gate = (
     unseen = new WeakSet<Held>(),
     view = new THREE.Vector4(),
     centre = new THREE.Vector3();
-  const facts = (what: object) => renderer.properties.get(what) as Known;
   let opened: number | null = null,
     pace = eager,
     tide = 0,
     tiny: THREE.LightShadow["map"] = null,
     sun: THREE.DirectionalLight | null = null;
-  const whole = new Set<THREE.Object3D>(),
-    shaders = builder(renderer, scene, camera);
-  let links = LINKS,
-    moved = 0,
+  const whole = new Set<THREE.Object3D>();
+  let moved = 0,
     resumed = 0,
     kinds = 1,
     hasty = false,
@@ -114,8 +104,6 @@ export const gate = (
         list,
         since: performance.now(),
         stage: "new",
-        work: [],
-        built: 0,
         rank: 0,
         far: 0,
         warm: false,
@@ -144,7 +132,7 @@ export const gate = (
   };
   const pictures = (o: Shown) =>
     materials(o)
-      .flatMap((m) => [...Object.values(m), ...Object.values(facts(m).uniforms ?? {}).map((u) => u.value)].flat())
+      .flatMap((m) => [...Object.values(m)].flat())
       .filter(
         (t): t is THREE.Texture =>
           t instanceof THREE.Texture &&
@@ -152,27 +140,14 @@ export const gate = (
           !t.isRenderTargetTexture &&
           !(t instanceof THREE.DepthTexture) &&
           Boolean((t.image as { width?: number } | null)?.width) &&
-          facts(t).__version !== t.version &&
           !sent.has(t),
       );
-  const queue = ({ rank }: Arrival) => (rank < 3 || !hasty ? Infinity : FEW);
-  const advance = (a: Arrival, spent: () => number, most: number): void => {
-    if (a.stage === "new") {
-      if (a.list.some(empty)) {
-        a.since = performance.now();
-        return;
-      }
-      a.work = jobs(a.list);
-      a.stage = "compiling";
+  const advance = (a: Arrival): void => {
+    if (a.stage !== "new") return;
+    if (a.list.some(empty)) {
       a.since = performance.now();
+      return;
     }
-    if (a.stage !== "compiling") return;
-    for (; a.built < a.work.length; a.built += 1) {
-      if (links <= 0 || shaders.waits() >= queue(a) || spent() > most) return;
-      links -= shaders.build(a.work[a.built]).length;
-      moved = performance.now();
-    }
-    if (!a.work.every(shaders.done)) return;
     a.stage = "sending";
     a.since = performance.now();
     const all = [...new Set(a.list.flatMap(pictures))];
@@ -200,11 +175,7 @@ export const gate = (
     Math.max(
       resumed,
       ...[a, ...partners(a.root)].map(({ stage, since }) =>
-        stage === "sending"
-          ? Math.max(since, sentAt())
-          : stage === "ready"
-            ? since
-            : Math.max(since, shaders.last(), moved),
+        stage === "sending" ? Math.max(since, sentAt()) : stage === "ready" ? since : Math.max(since, moved),
       ),
     );
   const homeOf = ({ root }: Pick<Arrival, "root">): string | undefined => root.parent?.userData.block,
@@ -225,15 +196,7 @@ export const gate = (
     return block.held.every((h) => h.bed.layers.isEnabled(0)) ? null : "batches";
   };
   const complete = (a: Arrival) => lack(a) === null;
-  const kind = (o: Shown) =>
-    [
-      ...[o.material].flat().map((m) => facts(m).currentProgram?.id),
-      o.castShadow &&
-        [o.material].flat().map((m) => [...(facts(depthOf(o, m)).programs?.values() ?? [])].map((p) => p.id)),
-      "isInstancedMesh" in o,
-      "isBatchedMesh" in o,
-      "isSkinnedMesh" in o,
-    ].join("|");
+  const kind = (o: Shown) => ["isInstancedMesh" in o, "isBatchedMesh" in o, "isSkinnedMesh" in o].join("|");
   const one = (o: Shown, undo: (() => void)[]) => {
     const { frustumCulled, count } = o;
     o.layers.set(WARM);
@@ -286,7 +249,7 @@ export const gate = (
     }
     watch(() => {
       renderer.render(scene, camera);
-    }, "hidden draw");
+    });
     camera.layers.set(0);
     renderer.setViewport(view);
     shadowMap.needsUpdate = due;
@@ -353,35 +316,8 @@ export const gate = (
     for (const a of now) show(a);
   };
   const late: { what: string; on: string; at: number; ms: number }[] = [];
-  const watch = (work: () => void, where = "visible frame"): void => {
-    const before = shaders.newest(),
-      from = performance.now();
+  const watch = (work: () => void): void => {
     work();
-    if (shaders.newest() === before) return;
-    const ms = Math.round(performance.now() - from),
-      fresh = new Map((renderer.info.programs ?? []).filter((p) => p.id > before).map((p) => [p.id, p.name]));
-    const seen = new Map<number, Set<string>>();
-    scene.traverse((o) => {
-      if (drawable(o))
-        for (const m of [...materials(o), ...(o.castShadow ? [o.material].flat().map((it) => depthOf(o, it)) : [])])
-          for (const p of facts(m).programs?.values() ?? [])
-            if (fresh.has(p.id))
-              seen.set(
-                p.id,
-                (seen.get(p.id) ?? new Set()).add(`${o.name || o.parent?.name || o.type}/${m.name || m.type}`),
-              );
-    });
-    for (const [id, what] of fresh)
-      late.push({ what, on: [...(seen.get(id) ?? [])].slice(0, 4).join(", "), at: Math.round(from), ms });
-    console.warn(
-      `compiled in a ${where}`,
-      ms,
-      "ms",
-      late
-        .slice(-fresh.size)
-        .map((l) => `${l.what} (${l.on})`)
-        .join("; "),
-    );
   };
   const room = () => (phase() !== "open" ? ALL : hasty ? MOST : pace.rest ? 0 : pace.room) * 1e6;
   const fallen = (b: Block, key: string): void => {
@@ -400,7 +336,7 @@ export const gate = (
     if (!rushed && !hurry) pace = paced(pace, frame);
     if (shut) opened = null;
     else opened ??= from;
-    const jammed = rushed && stalled(Math.max(moved, sentAt(), shaders.last(), ...waiting.map((a) => a.since)), from);
+    const jammed = rushed && stalled(Math.max(moved, sentAt(), ...waiting.map((a) => a.since)), from);
     for (const a of [...waiting]) {
       if (!within(a.root, scene)) {
         waiting.splice(waiting.indexOf(a), 1);
@@ -438,8 +374,6 @@ export const gate = (
     kinds = haste(kinds, heavy);
     const hold = !rushed && !hasty && !rests;
     if (hold) resumed = from;
-    links = rushed ? Infinity : LINKS;
-    shaders.poll();
     if (rushed) {
       while (spent() < FULL && heat(CROWD));
       present(room(), Infinity);
@@ -451,7 +385,7 @@ export const gate = (
     if (!hold)
       for (const a of waiting) {
         if (spent() > time) break;
-        if (a.stage !== "ready") advance(a, spent, time);
+        if (a.stage !== "ready") advance(a);
       }
     return opened !== null;
   };

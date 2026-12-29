@@ -620,12 +620,6 @@
         "THREE.DoubleSide,"
       ]
     },
-    "The shadow pass preserves the side of a two-sided source material.": {
-      "src/city/shaders.ts": [
-        "[THREE.DoubleSide]: THREE.DoubleSide,",
-        "[THREE.DoubleSide]: THREE.DoubleSide,"
-      ]
-    },
     "Window and lamp panes are visible from both sides.": {
       "src/design/glass.ts": [
         "named(\"pane\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.12, metalness: 0 }));",
