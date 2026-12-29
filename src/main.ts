@@ -959,6 +959,7 @@ const site: Stage = {
       buses: () => coaches(buses.now?.rides ?? []),
     },
     brings: (x, y, cut) => leave(x, y, true, {}, cut),
+    loaded: (x, y) => townAt(x, y),
     docks: (to) => {
       walker.binds(to !== null);
       if (to) {

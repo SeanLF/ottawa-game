@@ -91,6 +91,7 @@ export interface Stage {
   };
   lends?: (fleet: string, at: Spot & { face: number }) => Small | null;
   brings: (x: number, y: number, cut?: boolean) => void;
+  loaded: (x: number, y: number) => boolean;
   docks: (to: { x: number; y: number; z: number; level: number | null; look: number } | null) => void;
   stands: (
     kinds: readonly string[],
