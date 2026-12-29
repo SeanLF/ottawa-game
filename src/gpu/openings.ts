@@ -6,7 +6,9 @@ import { attribute, float, max, min, mix, smoothstep, step, uniformArray, varyin
 import { lights, shut } from "../draw/blocks/now.ts";
 import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
 
-import { revealShade, sashOf, stoneOf, viewSlip } from "./window.ts";
+import { covering, revealShade, type RoomView, sashOf, stoneOf, viewSlip } from "./window.ts";
+
+import window from "./window.json" with { type: "json" };
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -53,6 +55,7 @@ export interface Wall {
   dwelt: F;
   sort: F;
   home: F;
+  seed: F;
 }
 export interface Openings {
   finish: F;
@@ -65,7 +68,8 @@ export interface Openings {
   shade: F;
   reveal: F;
   stone: ReturnType<typeof stoneOf>;
-  blind: F;
+  cover: ReturnType<typeof covering>;
+  interior: RoomView;
   frame: V3;
   lit: F;
   shop: F;
@@ -85,6 +89,7 @@ export const partWall = (): Wall => {
     dwelt: float(1),
     sort: float(0),
     home: float(1),
+    seed: float(0),
   };
 };
 export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
@@ -119,6 +124,7 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
     dwelt: step(0.1, own.sub(code)) as unknown as F,
     sort: foot.y.add(0.005).fract().mul(16).floor() as unknown as F,
+    seed: who.x as unknown as F,
     home: livedIn(code, how.z.abs() as unknown as F, who.x.mul(LUCK).fract() as unknown as F),
   };
 };
@@ -241,7 +247,7 @@ export const openings = (wall: Wall): Openings => {
     { at, more, tone } = laid,
     glass = more.z as unknown as F,
     grid = gridOf(laid),
-    { x, y, half, sill, head, top, cells, shown, bay, level, wide, sells } = grid,
+    { x, y, half, sill, head, top, cells, shown, bay, level, each, wide, sells } = grid,
     soft = vec2(at.x.fwidth(), at.y.fwidth()).add(0.002),
     wider = max(soft.x, soft.y) as unknown as F,
     slip = viewSlip(at.x as unknown as F, glass),
@@ -262,8 +268,10 @@ export const openings = (wall: Wall): Openings => {
       .mul(inside(gx, gy, sash.frame.negate() as unknown as F))
       .mul(sash.bar.oneMinus()),
     thin = smoothstep(cell.mul(0.5), cell.mul(0.12), wider),
-    luck = chanceNode(vec2(bay.add(wide.mul(37)), level.add(half.mul(11)))),
-    drop = luck.mul(7).fract().pow(2).mul(0.6).add(0.08),
+    luck = chanceNode(
+      vec2(bay.add(wide.mul(37)).add(varying(wall.seed).mul(window.room.salt.building)), level.add(half.mul(11))),
+    ),
+    cover = covering(grid, sash.pane, soft, luck, sells.oneMinus() as unknown as F),
     room = chanceNode(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
     share = tone.w.fract(),
     open = tone.w.floor().div(STEPS_OPEN);
@@ -280,12 +288,14 @@ export const openings = (wall: Wall): Openings => {
     reveal: revealShade(sash.pane, slip, half, sells as F),
     stone,
     shade: shade as unknown as F,
-    blind: step(0.7, luck)
-      .mul(glass.oneMinus())
-      .mul(sells.oneMinus())
-      .mul(step(mix(head, sill, drop), gy)) as unknown as F,
+    cover,
+    interior: { high: each as unknown as F, up: gy.clamp(0, each) as unknown as F, luck, shop: sells as F },
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: step(room.mul(0.75).add(luck.mul(0.25)), mix(share, mix(LEFT_ON, 1, open), sells)) as unknown as F,
+    lit: mix(
+      step(luck.mul(window.room.salt.light).fract(), share),
+      step(room.mul(0.75).add(luck.mul(0.25)), mix(LEFT_ON, 1, open)),
+      sells,
+    ) as unknown as F,
     shop: sells as F,
     own: luck.mul(13.7).fract() as unknown as F,
   };

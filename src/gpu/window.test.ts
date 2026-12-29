@@ -27,6 +27,14 @@ test("a sash has its own frame and rail, and both depths sit behind the wall", (
   assert.ok(0 < stone.projection && stone.projection < stone.sill && stone.projection < stone.lintel);
 });
 
+test("room choices leave some panes uncovered and most lights off by day", () => {
+  const { room } = window;
+  assert.ok(room.blindChance > 0 && room.curtainChance > 0 && room.blindChance + room.curtainChance < 1);
+  assert.ok(room.dropMin > 0 && room.dropRange > 0 && room.dropMin + room.dropRange < 1);
+  assert.ok(room.dayChance > 0 && room.dayChance < 0.5);
+  assert.ok(room.coverTransmission > 0 && room.coverTransmission < 1);
+});
+
 test("the shared wall shader keeps its node and texture budgets", async (t) => {
   const hooks = registerHooks({
     resolve(specifier, context, next) {
@@ -75,14 +83,19 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
       from,
     ) as Stuff;
     const nodes = new Set<Node>();
+    const visit = (root: Node): void => {
+      if (nodes.has(root)) return;
+      nodes.add(root);
+      for (const child of root.getChildren()) visit(child);
+    };
     for (const root of [colorNode, normalNode, roughnessNode, aoNode, metalnessNode, emissiveNode, maskNode]) {
-      root?.traverse((node) => nodes.add(node));
+      if (root) visit(root);
     }
     return { nodes: nodes.size, samples: [...nodes].filter((node) => node instanceof TextureNode).length };
   });
   t.diagnostic(JSON.stringify(costs));
   const baseline = [1780, 1858],
-    current = [1874, 1952];
+    current = [1883, 1960];
   for (const [i, cost] of costs.entries()) {
     assert.ok(cost.nodes <= current[i] && current[i] <= Math.floor((baseline[i] * 4) / 3));
     assert.equal(cost.samples, 47);

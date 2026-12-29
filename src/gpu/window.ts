@@ -13,6 +13,7 @@ import type { Node } from "three/webgpu";
 import window from "./window.json" with { type: "json" };
 
 type F = Node<"float">;
+type V3 = Node<"vec3">;
 type V2 = Node<"vec2">;
 
 export const viewSlip = (x: F, glass: F): V2 => {
@@ -86,4 +87,60 @@ export const stoneOf = ({ x, y, half, sill, head, top }: Stone, soft: V2, fitted
     shadow = pulse(lower.sub(stone.shadow) as unknown as F, lower, y, soft.y as unknown as F).mul(across),
     face = lintel.max(ledge).mul(across) as unknown as F;
   return { face, shadow, height: face.mul(stone.projection) as unknown as F };
+};
+
+export interface RoomView {
+  high: F;
+  up: F;
+  luck: F;
+  shop: F;
+}
+
+export const covering = (grid: Stone, pane: V2, soft: V2, luck: F, enabled: F) => {
+  const { room } = window,
+    choice = luck.mul(room.salt.cover).fract(),
+    curtain = step(1 - room.curtainChance, choice),
+    blind = step(choice, room.blindChance),
+    drop = luck.mul(room.salt.height).fract().mul(room.dropRange).add(room.dropMin),
+    hem = mix(grid.head, grid.sill, drop),
+    hanging = smoothstep(hem.sub(soft.y), hem.add(soft.y), pane.y),
+    edge = grid.half.mul(room.curtainEdge),
+    sides = smoothstep(edge.sub(soft.x), edge.add(soft.x), pane.x.abs());
+  return {
+    mask: hanging.mul(blind.add(curtain.mul(sides))).mul(enabled) as unknown as F,
+    colour: mix(
+      vec3(...(room.blindColour as [number, number, number])),
+      vec3(...(room.curtainColour as [number, number, number])),
+      curtain,
+    ) as unknown as V3,
+  };
+};
+
+export const roomFinish = ({ luck, shop }: RoomView, at: F, depth: F) => {
+  const { room } = window,
+    wall = mix(
+      vec3(...(room.paintLow as [number, number, number])),
+      vec3(...(room.paintHigh as [number, number, number])),
+      luck,
+    ),
+    across = at.div(room.lampSpacing).add(luck.mul(room.salt.lamp).fract()).fract().sub(0.5).mul(room.lampSpacing),
+    lamp = smoothstep(
+      room.lampRadius,
+      room.lampRadius + room.lampSoftness,
+      vec2(across, depth.sub(room.lampDepth)).length(),
+    ).oneMinus(),
+    ceiling = vec3(0.42, 0.4, 0.36).add(
+      vec3(...(room.ceilingLamp as [number, number, number]))
+        .mul(lamp)
+        .mul(room.lampStrength),
+    );
+  return { wall, ceiling: mix(ceiling, vec3(0.42, 0.4, 0.36), shop) };
+};
+
+export const windowLight = (inside: V3, night: F, level: F, on: F, view: RoomView): V3 => {
+  const { room } = window,
+    dayOn = step(view.luck.mul(room.salt.day).fract(), room.dayChance),
+    daylight = mix(dayOn.mul(room.dayLight).add(room.dayAmbient), level.mul(room.storefrontAmbient), view.shop),
+    lamplight = vec3(1, 0.62, 0.28).mul(on).mul(room.nightLight);
+  return inside.mul(mix(vec3(daylight), lamplight, night)) as unknown as V3;
 };

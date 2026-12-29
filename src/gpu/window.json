@@ -33,5 +33,56 @@
       0.39
     ],
     "roughness": 0.82
+  },
+  "room": {
+    "paintLow": [
+      0.24,
+      0.25,
+      0.27
+    ],
+    "paintHigh": [
+      0.42,
+      0.31,
+      0.22
+    ],
+    "ceilingLamp": [
+      1,
+      0.92,
+      0.72
+    ],
+    "lampDepth": 1.25,
+    "lampRadius": 0.3,
+    "lampSoftness": 0.12,
+    "lampSpacing": 2.1,
+    "lampStrength": 1.2,
+    "blindChance": 0.26,
+    "curtainChance": 0.29,
+    "blindColour": [
+      0.17,
+      0.16,
+      0.14
+    ],
+    "curtainColour": [
+      0.15,
+      0.11,
+      0.095
+    ],
+    "dropMin": 0.18,
+    "dropRange": 0.62,
+    "curtainEdge": 0.65,
+    "coverTransmission": 0.2,
+    "dayChance": 0.08,
+    "dayAmbient": 0.08,
+    "dayLight": 0.42,
+    "nightLight": 1.6,
+    "storefrontAmbient": 0.16,
+    "salt": {
+      "cover": 7,
+      "height": 19.7,
+      "light": 37.1,
+      "day": 23.3,
+      "lamp": 11.7,
+      "building": 0.137
+    }
   }
 }

@@ -56,6 +56,7 @@ import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
 import { across, weathered } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
+import { roomFinish, type RoomView, windowLight } from "./window.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -170,25 +171,26 @@ export const metal = (world: World, base: V3 = own(), rough = 0.38, share = 0.85
 
 const DEEP = 3.4,
   STOREY = 3.1;
-const behind = (): V3 => {
+const behind = (interior?: RoomView): V3 => {
   const look = positionWorld.sub(cameraPosition).normalize(),
     n = normalWorldGeometry,
     side = vec2(n.z, n.x.negate()).normalize(),
     ahead = max(abs(look.dot(n)), 0.08),
-    up = positionWorld.y.div(STOREY).fract().mul(STOREY),
+    legacyUp = positionWorld.y.div(STOREY).fract().mul(STOREY),
+    up = interior ? mix(interior.up, legacyUp, interior.shop) : legacyUp,
+    high = interior ? mix(interior.high, STOREY, interior.shop) : float(STOREY),
     along = positionWorld.xz.dot(side);
-  const toCeiling = float(STOREY).sub(up).div(max(look.y, 0.001)),
+  const toCeiling = high.sub(up).div(max(look.y, 0.001)),
     toFloor = up.div(max(look.y.negate(), 0.001)),
     toBack = float(DEEP).div(ahead),
     far = min(toBack, min(toCeiling, toFloor)),
     at = along.add(look.xz.dot(side).mul(far)),
     depth = far.mul(ahead);
-  const wall = far
-    .equal(toBack)
-    .select(
-      vec3(0.3, 0.26, 0.2).mul(at.mul(1.3).sin().mul(0.25).add(0.8)),
-      far.equal(toCeiling).select(vec3(0.42, 0.4, 0.36), vec3(0.2, 0.13, 0.08)),
-    );
+  const oldWall = vec3(0.3, 0.26, 0.2).mul(at.mul(1.3).sin().mul(0.25).add(0.8)),
+    finish = interior ? roomFinish(interior, at as unknown as F, depth as unknown as F) : undefined,
+    backWall = finish && interior ? mix(finish.wall, oldWall, interior.shop) : oldWall,
+    ceiling = finish?.ceiling ?? vec3(0.42, 0.4, 0.36),
+    wall = far.equal(toBack).select(backWall, far.equal(toCeiling).select(ceiling, vec3(0.2, 0.13, 0.08)));
   return wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
 };
 const roomHere = (): F => {
@@ -300,7 +302,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       normalView as unknown as V3,
     );
   const part = new Stuff({ side }),
-    { hole, pane, bar, frame, lit, stone } = seen,
+    { hole, pane, bar, frame, lit, stone, cover, interior } = seen,
     flat = max(pane, hole.mul(0.6)),
     clear = pane.mul(bar.oneMinus()),
     wall = mix(look.get("colour"), vec3(...(window.stone.colour as [number, number, number])), stone.face)
@@ -308,7 +310,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       .mul(seen.shade)
       .mul(mix(1, window.stone.shade, stone.shadow));
   part.name = "part";
-  part.colorNode = mix(mix(wall, mix(vec3(0.012), vec3(0.17, 0.16, 0.14), seen.blind), pane), frame, bar);
+  part.colorNode = mix(mix(wall, mix(vec3(0.012), cover.colour, cover.mask), pane), frame, bar);
   part.normalNode = mix(
     mix(normal, bumpMap(stone.height, float(1)) as unknown as V3, stone.face),
     normalView,
@@ -321,9 +323,9 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
   );
   part.aoNode = mix(look.get("ao"), float(1), pane);
   part.metalnessNode = look.get("metal").mul(max(pane, stone.face).oneMinus());
-  const paneGlow = mix(behind().mul(room).mul(0.16), vec3(1, 0.62, 0.28).mul(behind().mul(1.6)).mul(lit), world.night)
+  const paneGlow = windowLight(behind(interior), world.night as unknown as F, room, lit, interior)
       .mul(clear)
-      .mul(seen.blind.mul(0.8).oneMinus()) as unknown as V3,
+      .mul(mix(1, window.room.coverTransmission, cover.mask)) as unknown as V3,
     neonAt = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2;
   const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x as unknown as F));
   part.emissiveNode = seen.shop.greaterThan(0.5).select(paneGlow, paneTint);
