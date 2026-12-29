@@ -153,6 +153,27 @@ def rows(ground, deck):
     return out
 
 
+def climb(stair, meets):
+    """The same stair, climbing evenly to the edge of the deck it meets instead of lying on the ground under it."""
+    x, y, top, under = meets
+    at = np.reshape(stair["at"], (-1, 4)).copy()
+    at[-1] = x, y, top, under
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(at[:, :2], axis=0).T))]
+    at[:, 2] = at[0, 2] + (top - at[0, 2]) * s / s[-1]
+    return {
+        **stair,
+        "n": treads(top - at[0, 2], None),
+        "at": np.round(at, 2).ravel().tolist(),
+        "bank": [*stair["bank"][:-2], under, under],
+        "cut": False,
+    }
+
+
+def met(stairs):
+    meets = {row["id"]: row["meets"] for row in json.loads((HERE / "stairs_on_decks.json").read_text())}
+    return [climb(v, meets[v["id"]]) if v["id"] in meets else v for v in stairs]
+
+
 @functools.lru_cache(1)
 def built():
     import bridges
@@ -171,7 +192,7 @@ def built():
             for k in T.query(shapely.Point(p).buffer(near), predicate="intersects")
         ]
 
-    return rows(soil.drawn, deck)
+    return met(rows(soil.drawn, deck))
 
 
 def openings():

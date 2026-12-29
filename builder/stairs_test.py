@@ -62,3 +62,18 @@ class Plain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_stair_that_meets_a_deck_climbs_evenly_to_its_edge():
+    flat = {
+        "id": 1,
+        "wide": 3.0,
+        "sort": 0,
+        "n": 4,
+        "at": [0, 0, 2, 2, 5, 0, 2.1, 2, 11, 0, 2.2, 2],
+        "bank": [2] * 6,
+        "cut": True,
+    }
+    up = stairs.climb(flat, [10, 0, 7, 2.2])
+    assert up["at"] == [0, 0, 2, 2, 5, 0, 4.5, 2, 10, 0, 7, 2.2]
+    assert up["n"] == 31 and up["bank"][-2:] == [2.2, 2.2] and not up["cut"]
