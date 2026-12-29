@@ -1,31 +1,22 @@
-import type { Node } from "three/webgpu";
-import {
-  attribute,
-  float,
-  If,
-  int,
-  ivec2,
-  Loop,
-  normalGeometry,
-  positionGeometry,
-  reference,
-  texture,
-  uniformArray,
-  vec3,
-  vertexIndex,
-} from "three/tsl";
+import type { Node, TextureNode } from "three/webgpu";
+import { float, If, int, ivec2, Loop, normalGeometry, positionGeometry, vec3, vertexIndex } from "three/tsl";
 import { EACH, MOVES, WIDE } from "./fine-layout.ts";
-import type { FineUniforms } from "./fine.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 
-export const features = ({ uGoes, uFrom, uBalls, uBrow }: FineUniforms, mood: V4, mien: V4) => {
-  const moves = texture(uGoes.value).onObjectUpdate(() => uGoes.value),
-    from = reference("value", "int", uFrom),
-    balls = uniformArray(uBalls.value, "vec4"),
-    brow = reference("value", "vec4", uBrow),
-    kind = attribute<"vec2">("kind", "vec2");
+export interface FeatureNodes {
+  uGoes: TextureNode;
+  uFrom: Node<"int">;
+  uBalls: readonly [V4, V4];
+  uBrow: V4;
+  kind: Node<"vec2">;
+}
+export const features = ({ uGoes, uFrom, uBalls, uBrow, kind }: FeatureNodes, mood: V4, mien: V4) => {
+  const moves = uGoes,
+    from = uFrom,
+    ballAt = (k: Node<"int">): V4 => k.lessThan(1).select(uBalls[0], uBalls[1]) as unknown as V4,
+    brow = uBrow;
   const shape = () => {
     const p = positionGeometry.toVar(),
       n = normalGeometry.toVar();
@@ -58,7 +49,7 @@ export const features = ({ uGoes, uFrom, uBalls, uBrow }: FineUniforms, mood: V4
           n.addAssign(read(own.add(k * 2 + 1)).mul(much));
         });
       Loop(2, ({ i }) => {
-        const ball = balls.element(i) as unknown as V4,
+        const ball = ballAt(i as unknown as Node<"int">),
           delta = p.sub(ball.xyz),
           radius = ball.w.mul(1.02),
           distance = delta.length();
@@ -95,7 +86,7 @@ export const features = ({ uGoes, uFrom, uBalls, uBrow }: FineUniforms, mood: V4
       .and(out.greaterThan(0.97))
       .select(skull.add(p.sub(skull).mul(float(0.97).div(out.max(0.00001)))), p);
   };
-  const ball = balls.element(kind.x.sub(1.5).clamp(0, 1).toInt()) as unknown as V4;
+  const ball = ballAt(kind.x.sub(1.5).clamp(0, 1).toInt() as unknown as Node<"int">);
   return { shape, press, kind, ball: positionGeometry.sub(ball.xyz).div(ball.w.max(0.000001)), mien };
 };
 export type Features = ReturnType<typeof features>;

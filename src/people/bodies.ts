@@ -1,4 +1,4 @@
-import { attribute, texture, uniform } from "three/tsl";
+import { attribute, int, ivec2, instanceIndex, texture, textureLoad, uniform, vec2 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { bonesIn } from "../draw/blocks/pose.ts";
 import { features } from "./expression.ts";
@@ -40,6 +40,7 @@ import type { Rows } from "./motion";
 import { past } from "../core/past";
 import { sendRows } from "../draw/rows";
 import { fineOf, puts } from "./fine";
+import { faceOf } from "./face-share.ts";
 import heads from "./heads.json";
 import { type Head, headOf, lends, REACH } from "./heads";
 import { type Met, type Mood, moodOf } from "./mood";
@@ -118,6 +119,7 @@ interface Person {
   neck: THREE.Vector3;
   cut: { value: number };
   head: Head | null;
+  faceMood?: THREE.DataTexture;
 }
 const EMPTY = headOf();
 const personOf = (o: THREE.Object3D): Person => o.userData.person as Person;
@@ -140,9 +142,29 @@ const dress = (
     wear = attribute<"vec4">("wear", "vec4"),
     bones = bonesIn(each(texture(first.table.value), ({ table }) => table.value)),
     neck = each(uniform(new THREE.Vector3()), (own) => own.neck),
-    detail = fine
-      ? features(fine.fine, attribute<"vec4">("mood", "vec4"), attribute<"vec4">("mien", "vec4"))
-      : undefined;
+    detail =
+      fine && first.faceMood
+        ? features(
+            {
+              uGoes: each(texture(fine.fine.uGoes.value), (own) => (own.head ?? EMPTY).fine.uGoes.value),
+              uFrom: each(uniform(0, "int"), (own) => (own.head ?? EMPTY).fine.uFrom.value),
+              uBalls: [
+                each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBalls.value[0]),
+                each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBalls.value[1]),
+              ],
+              uBrow: each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBrow.value),
+              kind: vec2(attribute<"vec4">("joints", "vec4").w, attribute<"vec4">("shares", "vec4").w),
+            } as unknown as Parameters<typeof features>[0],
+            textureLoad(
+              each(texture(first.faceMood), (own) => own.faceMood ?? (first.faceMood as THREE.DataTexture)),
+              ivec2(int(instanceIndex), 0),
+            ) as unknown as Parameters<typeof features>[1],
+            textureLoad(
+              each(texture(first.faceMood), (own) => own.faceMood ?? (first.faceMood as THREE.DataTexture)),
+              ivec2(int(instanceIndex), 1),
+            ) as unknown as Parameters<typeof features>[2],
+          )
+        : undefined;
   return personSurface(name, {
     map: each(texture(first.map), ({ map }) => map),
     wear,
@@ -452,10 +474,19 @@ const bodies = (
         .then(([f, map, table]) => {
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
-            person: Person = { map, table, skull: look.skull, neck: look.neck, cut: look.cut, head },
-            m = dress(all[k].id + " face", person, { faced: true, fine: head }),
+            faceMood = new THREE.DataTexture(
+              new Uint16Array(rows1.most * 8),
+              rows1.most,
+              2,
+              THREE.RGBAFormat,
+              THREE.HalfFloatType,
+            ),
+            person: Person = { map, table, skull: look.skull, neck: look.neck, cut: look.cut, head, faceMood },
+            m = faceOf(person, head, (first, own) => dress("person face", first, { faced: true, fine: own })),
             geometry = share(new THREE.BufferGeometry(), f.geometry),
             mesh = new THREE.InstancedMesh(geometry, m, rows1.most);
+          faceMood.magFilter = faceMood.minFilter = THREE.NearestFilter;
+          faceMood.needsUpdate = true;
           mesh.userData.person = person;
           head.fine.uBrow.value.set(
             round1[0],
@@ -463,7 +494,7 @@ const bodies = (
             round1[2],
             rimOf(own(all[k]), all[k].suit ?? look.worn ?? ""),
           );
-          instanceRows(mesh, ["act", "wear", "prior", "mood", "mien"]);
+          instanceRows(mesh, ["act", "wear", "prior"]);
           mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           mesh.frustumCulled = false;
           mesh.receiveShadow = true;
@@ -637,9 +668,20 @@ const bodies = (
         talking(uni.uT.value, { own: seed, x, y }, act[0] === all[kind].acts.talk?.[0], uttered()),
         mood,
       );
-      const { mood: a, mien: b } = fine.geometry.attributes as Record<string, THREE.InterleavedBufferAttribute>;
-      a.setXYZW(fine.count, mood.lids, mood.mouth, mood.jaw, mood.round);
-      b.setXYZW(fine.count, mood.brow, mood.aside, mood.up, 0);
+      const faceMood = (fine.userData.person as Person).faceMood as THREE.DataTexture,
+        cells = faceMood.image.data as Uint16Array,
+        half = THREE.DataUtils.toHalfFloat,
+        row = fine.count * 4,
+        mienRow = rows1.most * 4 + row;
+      cells[row] = half(mood.lids);
+      cells[row + 1] = half(mood.mouth);
+      cells[row + 2] = half(mood.jaw);
+      cells[row + 3] = half(mood.round);
+      cells[mienRow] = half(mood.brow);
+      cells[mienRow + 1] = half(mood.aside);
+      cells[mienRow + 2] = half(mood.up);
+      cells[mienRow + 3] = 0;
+      faceMood.needsUpdate = true;
       add(fine, at4, act, coat, accent, leather, extra);
     }
     return mesh.count > before && (all[kind].suit || look.worn) ? CUTS[look.cut.value] : undefined;

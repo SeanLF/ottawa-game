@@ -13,7 +13,7 @@ import { eats, full } from "./hours";
 import { house } from "./house";
 import { type Ceiling, ceilingOf } from "./lamps";
 import { spotOf } from "./lanes";
-import { whole } from "./mall";
+import { planned } from "./mall-worker.ts";
 import { type Souls, panic } from "./panic.ts";
 import type { Plan, Room } from "./plan";
 import { portal } from "./portal";
@@ -61,7 +61,7 @@ export const inside = async (
   camera: THREE.PerspectiveCamera,
   holds: () => boolean = () => true,
 ) => {
-  const plan = whole((await fetch(way("/indoor"), { cache: "no-cache" }).then((r) => r.json())) as Plan),
+  const plan = await planned(way("/indoor")),
     scene = new THREE.Scene(),
     view = portal(renderer),
     shine = glow(plan),
