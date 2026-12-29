@@ -56,7 +56,7 @@ export interface Place extends Exhibit {
   viewTilt: number;
 }
 
-export interface Sign {
+interface Sign {
   name: string;
   x: number;
   y: number;

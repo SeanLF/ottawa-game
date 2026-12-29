@@ -10,13 +10,13 @@ import type { Place } from "./items-layout.ts";
 
 const { field } = raw;
 export type Shown = Pick<Place, "x" | "y"> & { lights: readonly GlowLight[]; turn?: number };
-export const shining = (places: readonly Shown[], x: number, y: number): Lit[] =>
+const shining = (places: readonly Shown[], x: number, y: number): Lit[] =>
   places.flatMap((place) =>
     place.lights.flatMap((light) =>
       litAt(light, [place.x, field.height, -place.y], Math.hypot(place.x - x, place.y - y), place.turn),
     ),
   );
-export const beaming = (places: readonly Place[]): Lamped[] =>
+const beaming = (places: readonly Place[]): Lamped[] =>
   places.flatMap(({ x, y, turn, beam }) =>
     beam
       ? [

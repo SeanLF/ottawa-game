@@ -50,7 +50,7 @@ export const tagOf = (answers: Answers): Tag => {
     sure: Math.round((answers.is.confidence ?? 0) * 100) / 100,
   };
 };
-export const groupOf = (tag: Tag): string => words.is.words[tag.is]?.group ?? "Small things";
+const groupOf = (tag: Tag): string => words.is.words[tag.is]?.group ?? "Small things";
 export const tagged = <T extends { id: string; kind: string; source: string; group?: string }>(
   item: T,
   tags: Record<string, Tag>,

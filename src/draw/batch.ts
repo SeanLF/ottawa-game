@@ -10,7 +10,7 @@ export interface Held {
 const beds = new Map<THREE.Material, THREE.BatchedMesh>(),
   still = new THREE.Matrix4(),
   START = { vertices: 12000, indices: 24000 };
-export const PIECES = 4096;
+const PIECES = 4096;
 interface Lists {
   _multiDrawStarts: Int32Array;
   _multiDrawCounts: Int32Array;

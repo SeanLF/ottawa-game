@@ -23,7 +23,7 @@ export const leaf = z.strictObject({
   size: size.optional(),
   text: text.optional(),
 });
-export const part = z.strictObject({
+const part = z.strictObject({
   use: ref,
   at: point,
   turn: turn.optional(),
@@ -61,8 +61,8 @@ export const thing = z
 export const row = z.union([leaf, thing]);
 export type Leaf = z.infer<typeof leaf>;
 export type Part = z.infer<typeof part>;
-export type Change = z.infer<typeof change>;
-export type Socket = z.infer<typeof socket>;
+type Change = z.infer<typeof change>;
+type Socket = z.infer<typeof socket>;
 export type Thing = z.infer<typeof thing>;
 export type Row = z.infer<typeof row>;
 export const rows = z.array(row).parse(raw) as Row[];

@@ -1,7 +1,7 @@
 import { type CHOICES, LEVELS } from "../contracts/ease.ts";
 import levels from "./levels.json" with { type: "json" };
 
-export type Level = (typeof LEVELS)[number];
+type Level = (typeof LEVELS)[number];
 export type Choice = (typeof CHOICES)[number];
 export interface Signals {
   memory?: number;
@@ -32,7 +32,7 @@ export const first = (
   return { level, slow: 0, fast: 0, drops: 0 };
 };
 
-export const patience = ({ memory = Infinity, threads = Infinity, handheld }: Signals): number =>
+const patience = ({ memory = Infinity, threads = Infinity, handheld }: Signals): number =>
   handheld || memory <= levels.automatic.midMemory || threads <= levels.automatic.midThreads
     ? 1
     : levels.automatic.patience;

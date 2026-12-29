@@ -507,7 +507,7 @@ const KINDS: Record<Drawn, { size: number; metres: number; how: (g: Pen, ground:
 };
 const made = new Map<string, THREE.Texture>();
 export const drawn = (kind: Drawn, ground?: string): THREE.Texture => atOnce(drawing(kind, ground));
-export const drawing = function* (kind: Drawn, ground = "#ffffff"): Generator<"more", THREE.Texture> {
+const drawing = function* (kind: Drawn, ground = "#ffffff"): Generator<"more", THREE.Texture> {
   const key = `${kind} ${ground}`,
     had = made.get(key);
   if (had) return had;

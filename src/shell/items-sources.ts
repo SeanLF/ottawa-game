@@ -11,6 +11,7 @@ import { sportSource } from "./items-sport.ts";
 import { surfaceSource } from "./items-surfaces.ts";
 import { treeSource } from "./items-trees.ts";
 import { vehicleSource } from "./items-vehicles.ts";
+import { stationSource } from "./items-stations.ts";
 import { candidateSource } from "./items-candidates.ts";
 import type { Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
@@ -52,6 +53,6 @@ export const sources: readonly Source[] = [
   sportSource,
   airSource,
   ridesSource,
+  stationSource,
   candidateSource,
 ];
-export const sourceNames: readonly string[] = ["furniture", ...sources.map(({ name }) => name)];

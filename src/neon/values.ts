@@ -1,8 +1,8 @@
 import { blend } from "../draw/wave";
-import { pond, pondAt, uFront, uNeon, uNeonEnds, uNeonFull } from "../core/values.ts";
+import { uFront, uNeon, uNeonEnds, uNeonFull } from "../core/values.ts";
 import * as THREE from "three";
 
-export { pond, pondAt, uNeon, uNeonFull };
+export { uNeon, uNeonFull };
 export const WIDE = 256,
   TEXEL = 3,
   LOW = 20,
@@ -20,7 +20,6 @@ const lightMap = (): THREE.DataTexture => {
 };
 export const glow = lightMap();
 export const uNeonBox = { value: { x: 0, y: 0, z: 1 / (WIDE * TEXEL), w: 0 } };
-export const WETTED = { uPond: pond, uPondAt: pondAt };
 export const neonWaveUniforms = { uFront, uNeon, uNeonEnds, uNeonFull };
 export const neonWave = (): boolean => uFront.value.w !== 0 && uNeonEnds.value.x !== uNeonEnds.value.y;
 export const neonStrength = (x: number, y: number, channel: "x" | "w"): number => {

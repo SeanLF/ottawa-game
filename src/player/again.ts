@@ -4,7 +4,7 @@ export interface Sight {
   look: number;
   frame: number;
 }
-export const MOVE = 0.3,
+const MOVE = 0.3,
   TURN = Math.PI / 180,
   FRAMES = 6;
 const wrapped = (turn: number): number =>

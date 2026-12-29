@@ -11,7 +11,6 @@ import {
   positionGeometry,
   smoothstep,
   step,
-  texture,
   varying,
   vec3,
 } from "three/tsl";
@@ -19,7 +18,7 @@ import { now } from "../draw/blocks/now.ts";
 import { shown } from "../draw/blocks/shown.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import type { Board } from "./boards.ts";
-import { type Frame, type Loop, type Point, world } from "./turn.ts";
+import { type Loop, type Point } from "./turn.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -30,7 +29,6 @@ export interface Glow {
   to: string;
   reach: number;
 }
-const CELL = 0.5;
 const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 export const readTint = (hex: string): Rgb => {
   const v = Number.parseInt(hex.replace("#", ""), 16);
@@ -40,7 +38,7 @@ export const mixTint = (from: Rgb, to: Rgb, at: number): Rgb => {
   const t = Math.max(0, Math.min(1, at));
   return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t];
 };
-export const edgeColour = (glow: Glow, place: F): V3 => {
+const edgeColour = (glow: Glow, place: F): V3 => {
   const a = readTint(glow.from),
     b = readTint(glow.to),
     wave = place
@@ -174,59 +172,4 @@ export const boardMesh = (loop: Loop, glow: Glow, panels: readonly Board[], show
   const m = new THREE.Mesh(g, boardSkin(glow));
   m.castShadow = m.receiveShadow = true;
   return m;
-};
-const nearLoop = (loop: Loop, x: number, y: number): [number, number] => {
-  let best = Infinity,
-    along = 0;
-  const at = loop.at,
-    n = at.length;
-  for (let k = 0; k < n; k += 1) {
-    const [ax, ay] = at[k],
-      [bx, by] = at[(k + 1) % n],
-      dx = bx - ax,
-      dy = by - ay,
-      len = dx * dx + dy * dy || 1,
-      t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len)),
-      far = Math.hypot(ax + dx * t - x, ay + dy * t - y);
-    if (far < best) {
-      best = far;
-      along = (k + t) / n;
-    }
-  }
-  return [best, along];
-};
-const fieldRows = (loop: Loop, frame: Frame, glow: Glow, w: number, h: number): Uint8Array => {
-  const data = new Uint8Array(w * h * 4);
-  for (let j = 0; j < h; j += 1)
-    for (let i = 0; i < w; i += 1) {
-      const u = ((i + 0.5) / w - 0.5) * frame.long,
-        v = ((j + 0.5) / h - 0.5) * frame.wide,
-        [x, y] = world(frame, u, v),
-        [d, place] = nearLoop(loop, x, y),
-        o = (j * w + i) * 4;
-      data[o] = Math.round(255 * Math.min(1, d / glow.reach));
-      data[o + 1] = Math.round(255 * place);
-      data[o + 3] = 255;
-    }
-  return data;
-};
-const fields = new WeakMap<Loop, { glow: Glow; map: THREE.DataTexture }>();
-export const edgeField = (loop: Loop, frame: Frame, glow: Glow): THREE.DataTexture => {
-  const had = fields.get(loop);
-  if (had && had.glow === glow) return had.map;
-  const w = Math.max(2, Math.ceil(frame.long / CELL)),
-    h = Math.max(2, Math.ceil(frame.wide / CELL)),
-    map = new THREE.DataTexture(fieldRows(loop, frame, glow, w, h), w, h, THREE.RGBAFormat);
-  map.magFilter = THREE.LinearFilter;
-  map.minFilter = THREE.LinearFilter;
-  map.wrapS = THREE.ClampToEdgeWrapping;
-  map.wrapT = THREE.ClampToEdgeWrapping;
-  map.flipY = false;
-  map.needsUpdate = true;
-  fields.set(loop, { glow, map });
-  return map;
-};
-export const spillAt = (map: THREE.Texture, place: V2): { far: F; where: F } => {
-  const field = texture(map, place) as Node<"vec4">;
-  return { far: field.r as F, where: field.g as F };
 };
