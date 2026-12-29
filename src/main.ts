@@ -2538,7 +2538,7 @@ beat.start((now) => {
   if (clear && !probe.lacks("paint")) {
     sorts.hide();
     log.draw(() => {
-      paint(now, longer, curtain.phase === "open");
+      paint(now, longer);
     });
     sorts.back();
   }
