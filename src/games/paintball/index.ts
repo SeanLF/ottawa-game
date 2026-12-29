@@ -11,6 +11,10 @@ import { happen } from "../../core/happens.ts";
 import type { Order, Person } from "../../people/folk";
 import { rumble } from "../../player/feel";
 import type { Body, Triple } from "../zombies/gun.ts";
+import { unseat } from "../../street/unseated.ts";
+import { poseTargets } from "../shared/pose-targets.ts";
+import { liftSitter, type Sitter } from "../../people/seated-rule.ts";
+import type { Ride } from "../../traffic/traffic.ts";
 import { puffs } from "./puffs";
 import { shooter } from "../zombies/shooter";
 import { noise as gunNoise } from "../zombies/noise";
@@ -82,6 +86,8 @@ interface Fun {
 }
 interface Passer extends Body {
   p: Person;
+  seat?: Sitter;
+  ride?: Ride;
 }
 export const start: Module["start"] = async (stage, row) => {
   const n = numbers.parse(row.numbers),
@@ -212,6 +218,19 @@ export const start: Module["start"] = async (stage, row) => {
       else if (!small) sounds.laugh(heard(p.x, p.y), high);
     }
   };
+  const touch = (body: Passer, way: Triple): void => {
+    const t = uni.uT.value;
+    if (body.seat) {
+      const born = liftSitter(crowd, body.seat, t);
+      if (born) fun.delete(born.p);
+      return;
+    }
+    if (body.ride) {
+      const street = stage.street(),
+        off = street && unseat(street, crowd, body.ride, { x: way[0], y: way[1] });
+      if (off?.who) fun.delete(off.who);
+    }
+  };
   const mine = (): boolean => out !== -99;
   const gun = await shooter<Mark>(
     view,
@@ -231,13 +250,16 @@ export const start: Module["start"] = async (stage, row) => {
     view,
     { ...guns.fingergun, id: "fingergun" },
     gunNoise(),
-    ({ x, y }) => {
-      amuse(x, y, 5);
+    (body, _part, blow) => {
+      touch(body, [blow.way.x, blow.way.y, blow.way.z]);
+      amuse(body.x, body.y, 5);
     },
-    () =>
-      crowd.people
+    () => [
+      ...crowd.people
         .filter((p) => !solemn(p) && !shielded(p) && !all.is(p))
         .map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })),
+      ...poseTargets(stage.street(), uni.uT.value),
+    ],
   );
   await view.warm([...paint.all, ...air.all, ...mist.all, ...glass.all, ...all.all]);
   const meets = (from: Triple, way: Triple, far: number, shot: Shot): boolean => {
@@ -273,12 +295,15 @@ export const start: Module["start"] = async (stage, row) => {
         )
         .map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p, passer: true as const })),
       street = stage.street(),
-      rides = street?.rides.filter((r) => Math.abs(r.x - from[0]) < 12 && Math.abs(r.y - from[1]) < 12) ?? [],
+      rides =
+        street?.rides.filter(
+          (r) => r.fleet !== "bikes" && Math.abs(r.x - from[0]) < 12 && Math.abs(r.y - from[1]) < 12,
+        ) ?? [],
       wall = firstMet({
         from,
         way,
         reach: far,
-        bodies: [...foes, ...(self ? [self] : []), ...passers],
+        bodies: [...foes, ...(self ? [self] : []), ...passers, ...poseTargets(stage.street(), uni.uT.value)],
         cars: rides,
         posts: stage.posts(from[0], from[1], POSTS),
         ground: (x, y) => stage.ground(x, y),
@@ -311,7 +336,9 @@ export const start: Module["start"] = async (stage, row) => {
             rumble("shot", 0.4, 0.3, 60);
           }
         };
-      } else does = () => fun.delete((wall.body.body as Passer).p);
+      } else if ("seat" in wall.body.body || "ride" in wall.body.body)
+        does = () => touch(wall.body.body as Passer, way);
+      else does = () => fun.delete((wall.body.body as Passer).p);
     else if (wall.of === "wall" && !solemn(wall.wall))
       paint.lands(wall.wall.x, wall.wall.y, wall.wall.z, wall.wall.normal, shot.team, wide);
     does?.();
