@@ -5,6 +5,7 @@
     "gasolier": { "lumensPerBulb": 200, "kelvin": 1900 },
     "gaslight": { "lumensPerBulb": 200, "kelvin": 1900 },
     "crystal": { "lumens": 450, "kelvin": 2700 },
+    "crown": { "lumensPerBulb": 200, "kelvin": 2700 },
     "stove": { "lumens": 180, "kelvin": 1800 },
     "face": { "lumensPerSquareMetre": 100, "kelvin": 6500 },
     "tv": { "lumensPerSquareMetre": 100, "kelvin": 6500 },

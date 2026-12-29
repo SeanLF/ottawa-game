@@ -46,17 +46,26 @@ export const lampTone = (light: GlowLight): [number, number, number, number] => 
 export const lightParts = (light: GlowLight): GlowLight[] => {
   const {
     long,
+    heads,
     at: [out, side, up],
     lumens,
   } = light;
-  return long
-    ? [-1, 0, 1].map((branch) => ({
-        ...light,
-        long: undefined,
-        lumens: lumens / 3,
-        at: [out, side + (branch * long) / 3, up],
-      }))
-    : [light];
+  const places: { at: Direction; toward?: Direction }[] = heads?.length
+    ? heads.map((head) => ({ at: head.at, ...(head.toward && { toward: head.toward }) }))
+    : long
+      ? [-1, 0, 1].map((branch) => ({ at: [out, side + (branch * long) / 3, up] as Direction }))
+      : [{ at: [out, side, up] }];
+  return places.map((head) => {
+    const toward = head.toward ?? light.toward;
+    return {
+      ...light,
+      long: undefined,
+      heads: undefined,
+      at: head.at,
+      ...(toward && { toward }),
+      lumens: lumens / places.length,
+    };
+  });
 };
 export const litAt = (light: GlowLight, [x, y, z]: readonly [number, number, number], far: number, turn = 0): Lit[] => {
   const c = Math.cos(turn),

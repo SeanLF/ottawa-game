@@ -54,6 +54,67 @@ const sparksOf = (mesh: THREE.Mesh, home: THREE.Matrix4): THREE.Vector3[] => {
   }
   return points;
 };
+
+const linked = (geometry: THREE.BufferGeometry): number[] => {
+  const position = geometry.getAttribute("position"),
+    index = geometry.getIndex(),
+    count = position.count,
+    parent = Array.from({ length: count }, (_, k) => k),
+    find = (k: number): number => (parent[k] === k ? k : (parent[k] = find(parent[k]))),
+    join = (a: number, b: number): void => {
+      const ra = find(a),
+        rb = find(b);
+      if (ra !== rb) parent[rb] = ra;
+    },
+    seen = new Map<string, number>();
+  for (let k = 0; k < count; k += 1) {
+    const id = [position.getX(k), position.getY(k), position.getZ(k)].map((v) => Math.round(v * 200)).join(","),
+      had = seen.get(id);
+    if (had === undefined) seen.set(id, k);
+    else join(k, had);
+  }
+  const tri = index ? index.count / 3 : count / 3,
+    corner = (t: number, q: number): number => (index ? index.getX(t * 3 + q) : t * 3 + q);
+  for (let t = 0; t < tri; t += 1) {
+    const a = corner(t, 0),
+      b = corner(t, 1),
+      c = corner(t, 2);
+    join(a, b);
+    join(b, c);
+  }
+  return parent;
+};
+export const emittersOf = (geometry: THREE.BufferGeometry): [number, number, number][] => {
+  const position = geometry.getAttribute("position"),
+    dye = geometry.getAttribute("dye"),
+    parent = position && dye && linked(geometry);
+  if (!position || !dye || !parent) return [];
+  const at = (k: number): [number, number, number] => [position.getX(k), position.getY(k), position.getZ(k)],
+    find = (k: number): number => (parent[k] === k ? k : (parent[k] = find(parent[k]))),
+    groups = new Map<number, number[]>();
+  for (let k = 0; k < position.count; k += 1)
+    if ([GLOW, FLOOD].includes(codeOf(dye.getW(k)))) {
+      const root = find(k),
+        list = groups.get(root) ?? [];
+      list.push(k);
+      groups.set(root, list);
+    }
+  const points = [...groups.values()]
+    .filter((list) => list.some((k) => Math.max(dye.getX(k), dye.getY(k), dye.getZ(k)) >= BRIGHT))
+    .map((list): [number, number, number] => {
+      const sum = list.reduce((acc, k) => acc.map((v, q) => v + at(k)[q]), [0, 0, 0]);
+      return [sum[0] / list.length, sum[1] / list.length, sum[2] / list.length];
+    });
+  const merged: { sum: [number, number, number]; count: number }[] = [];
+  for (const point of points) {
+    const near = merged.find(({ sum, count }) => Math.hypot(...sum.map((v, q) => v / count - point[q])) < 0.26);
+    if (near) {
+      near.sum = near.sum.map((v, q) => v + point[q]) as [number, number, number];
+      near.count += 1;
+    } else merged.push({ sum: [...point], count: 1 });
+  }
+  return merged.map(({ sum, count }) => sum.map((v) => v / count) as [number, number, number]);
+};
 export const glowsOf = (object: THREE.Object3D, kind: string, origin = new THREE.Vector3()): GlowLight[] => {
   object.updateWorldMatrix(true, true);
   const string = kind.startsWith("lights_"),

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PointLight, Scene, SpotLight } from "three";
 import raw from "../../builder/kinds.json" with { type: "json" };
 import type { Kind } from "../design/item-kind.ts";
-import { fade, kindLight, type Lamp, lampOf, lamps, lampTone, type Lit, litAt, nearest } from "./lamps.ts";
+import { fade, kindLight, type Lamp, lampOf, lamps, lampTone, lightParts, type Lit, litAt, nearest } from "./lamps.ts";
 import rules from "./lamps.json" with { type: "json" };
 import { POOL } from "./parts.ts";
 import { standing } from "./pieces.ts";
@@ -143,4 +143,15 @@ test("the cobra keeps its direct ground brightness at the existing mounting heig
 
 test("no lamp reaches so far that a street full of them overflows the lights of one tile", () => {
   assert.equal(lampOf({ ...lit(5), tones: Float32Array.of(1, 1, 1, 1e6), k: 0 }).reach, 40);
+});
+
+test("every multi-headed lamp gives one light per head, with its lumens divided over them", () => {
+  const multi = (raw as unknown as Kind[]).filter((kind) => kind.light && "heads" in kind.light && kind.light.heads);
+  assert.ok(multi.length >= 2);
+  for (const kind of multi) {
+    const light = kindLight(kind)!,
+      parts = lightParts(light);
+    assert.equal(parts.length, kind.light!.heads!.length, kind.name);
+    assert.ok(Math.abs(parts.reduce((sum, part) => sum + part.lumens, 0) - light.lumens) < 1e-9, kind.name);
+  }
 });

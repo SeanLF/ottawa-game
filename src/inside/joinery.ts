@@ -583,6 +583,7 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
         GREY(1),
         10,
       );
+      kit.glow.emit(at(k, r), z + 0.51);
     }
     for (const up of [0.6, 1.1, 1.6])
       if (up < drop - 0.2)

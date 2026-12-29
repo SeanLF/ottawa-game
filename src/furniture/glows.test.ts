@@ -72,7 +72,9 @@ const model = (kind: keyof typeof fittings): THREE.Object3D => {
 
 test("gas flames and crystal candles emit on the ring outside the metal body", () => {
   const gas = glowsOf(model("gasolier"), "gasolier"),
-    crystal = glowsOf(model("crystal"), "crystal");
+    crystal = glowsOf(model("crystal"), "crystal"),
+    crown = glowsOf(model("crown"), "crown");
+  assert.equal(crown.length, 8);
   assert.equal(gas.length, 4);
   assert.equal(crystal.length, 9);
   for (const light of gas) {
