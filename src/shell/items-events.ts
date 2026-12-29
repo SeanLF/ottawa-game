@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import laid from "../events/laid.json" with { type: "json" };
+import { GLOW } from "../placed/made.ts";
 import { load } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
@@ -36,21 +37,14 @@ const EXTRAS: Extra[] = [
   { name: "xmas_tree", label: "Christmas tree", radius: 2.4, height: 6.7 },
 ];
 type Read = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-const channel = (a: Read, k: number, c: number): number => {
-  const v = a.getComponent(k, c);
-  if (!a.normalized) return v;
-  const array = ("data" in a ? a.data.array : a.array) as ArrayLike<number>;
-  return v / (array instanceof Uint16Array ? 65535 : array instanceof Uint8Array ? 255 : 1);
-};
-const glowing = (color: Read | undefined, k: number): boolean =>
-  color !== undefined && Math.round(channel(color, k, 3) * 10) === 5;
+const glowing = (color: Read, k: number): boolean => color.itemSize === 4 && Math.round(color.getW(k) * 10) === GLOW;
 const colored = (g: THREE.BufferGeometry, add?: readonly [number, number, number][]): THREE.BufferGeometry => {
   const from = g.getAttribute("color") as Read,
     n = g.getAttribute("position").count,
     rgb = new Float32Array(n * 3);
   for (let k = 0; k < n; k += 1) {
     const one = add ? add[k % add.length] : null;
-    for (let c = 0; c < 3; c += 1) rgb[k * 3 + c] = one ? one[c] : channel(from, k, c);
+    for (let c = 0; c < 3; c += 1) rgb[k * 3 + c] = one ? one[c] : from.getComponent(k, c);
   }
   return g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
 };
