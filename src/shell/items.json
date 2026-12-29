@@ -80,6 +80,7 @@
     "Special shaders",
     "Textures",
     "Buildings",
+    "Indoor candidates",
     "Unsorted"
   ],
   "shrubs": {
@@ -170,7 +171,8 @@
       "Clothing",
       "Doors and screens",
       "Columns and stonework",
-      "Small things"
+      "Small things",
+      "Indoor candidates"
     ],
     [
       "Museum and memorial",
@@ -203,6 +205,7 @@
     "Shelves and display": "calcada",
     "Clothing": "calcada",
     "Doors and screens": "calcada",
+    "Indoor candidates": "calcada",
     "Small things": "calcada",
     "Machines and screens": "calcada",
     "Kitchen and food": "flags",
