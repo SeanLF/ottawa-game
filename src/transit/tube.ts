@@ -52,7 +52,8 @@ export const tubeOf = (path: Path, span?: [number, number]): { at: number[]; col
     index.push(a, b, c, a, c, d);
   };
   for (const [from, to] of span ? [span] : stretches(path)) {
-    let last = -1;
+    let last = -1,
+      deck = -1;
     const n = Math.ceil((to - from) / RING);
     for (let k = 0; k <= n; k += 1) {
       const s = from + ((to - from) * k) / n,
@@ -61,6 +62,15 @@ export const tubeOf = (path: Path, span?: [number, number]): { at: number[]; col
       if (last >= 0)
         for (let q = 0; q < WALL.length - 1; q += 1) quad(last + q, first + q, first + q + 1, last + q + 1);
       last = first;
+      const floor = at.length / 3;
+      put(s, -2.2, -0.17, STONE, 0.22);
+      put(s, 2.2, -0.17, STONE, 0.22);
+      if (deck >= 0) quad(deck, deck + 1, floor + 1, floor);
+      deck = floor;
+      for (const side of [-0.7175, 0.7175]) {
+        put(s, side - 0.036, -0.02, SHINE, 0.35);
+        put(s, side + 0.036, -0.02, SHINE, 0.35);
+      }
       if (k % LAMP === 0 && k && k < n)
         for (const side of [-1, 1])
           quad(

@@ -24,6 +24,7 @@ import { clash, type Box } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, spot, TRAIN, type Trip, TUNNEL } from "./timetable";
 import { type Station, track } from "./track";
 import { tubes } from "./tube.ts";
+import { setTubePaths } from "./mouth.ts";
 
 export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" | "runs" | "trips"> {
   edges: number[];
@@ -113,6 +114,7 @@ export const trains = async (
       );
     }),
   );
+  setTubePaths([book.path(0), book.path(1)]);
   const waiting = await queue(book, fleet, land, platform(raw, new Map(sections.map((s) => [s.id, s.doors]))));
   const place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),

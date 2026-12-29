@@ -11,3 +11,27 @@ test("a mouth under ground stops below the ground, and in the open it keeps its 
   assert.equal(mouthHigh(5.5, { deck: null, ground: 3 }), 2.5);
   assert.equal(mouthHigh(5.5, { deck: null, ground: null }), 5.5);
 });
+import { railLimits } from "./mouth.ts";
+import { open, TRAIN, TUNNEL, rail, spot } from "./timetable.ts";
+test("the tunnel floor is the track bed and the walls stand at the side limits", () => {
+  const book = open(
+      {
+        routes: ["1"],
+        signs: [""],
+        stops: [],
+        paths: [{ at: [0, 0, 1000, 0], z: [3, 3], up: [], under: [0, 2] }],
+        runs: [],
+        trips: [],
+      },
+      TRAIN,
+    ),
+    path = book.path(0),
+    centre = railLimits(path, 50, 0)!;
+  assert.equal(centre.floor, rail(path, centre.s) - 0.17);
+  assert.equal(centre.off, 0);
+  assert.ok(Math.abs(centre.left - 2.2) < 1e-9 && Math.abs(centre.right - 2.2) < 1e-9);
+  const side = railLimits(path, 50, 1.2)!;
+  assert.ok(side.left < 1.1 && side.right > 3.3);
+  assert.equal(railLimits(path, 50, 9), null);
+  assert.equal(spot(path, centre.s).kind, TUNNEL);
+});

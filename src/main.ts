@@ -181,6 +181,7 @@ import { type Transit, transit } from "./transit";
 import { settle, stairAt, stairs } from "./stairs";
 import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concourse";
 import { portals } from "./transit/portals";
+import { inTube } from "./transit/mouth";
 import type { Stair } from "./stairs/flight";
 import { spiralAt, spirals } from "./stairs/spirals";
 import { overAt, pierce, rooming } from "./through";
@@ -714,13 +715,25 @@ const gardens = demand("yards", () =>
 const cutting = fade(canvas),
   streaks = smear(renderer);
 const soil = paving(land);
+const tunnelAt = (x: number, y: number) => {
+  const t = inTube(x, y);
+  if (!t) return null;
+  const eye = walker.eye();
+  return eye !== null && Math.abs(eye - t.floor) < 3 ? t : null;
+};
 const walker = player({
   blocks,
   land: {
     ...land,
     height: (x, y) => {
+      const t = tunnelAt(x, y);
+      if (t) return t.floor;
       const z = land.height(x, y);
       return z === null ? null : z + (groomed.now?.over(x, y) ?? 0);
+    },
+    solid: (x, y) => {
+      const t = tunnelAt(x, y);
+      return t ? Math.abs(t.off) > 2.2 : land.solid(x, y);
     },
   },
   camera,
