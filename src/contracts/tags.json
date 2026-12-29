@@ -2555,14 +2555,6 @@
     ],
     "sure": 0.99
   },
-  "event:boards": {
-    "is": "festival",
-    "place": "event",
-    "made": "wood",
-    "does": [],
-    "sure": 1,
-    "by": "hand"
-  },
   "event:bunting_red_16": {
     "is": "festival",
     "place": "event",
@@ -5975,6 +5967,238 @@
     "does": [
       "sit"
     ],
+    "sure": 1
+  },
+  "sport:court-tennis": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:court-fenced-tennis": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:net-tennis": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:court-pickleball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:court-fenced-pickleball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:net-pickleball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:gate": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-basketball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-soccer": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-football": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-baseball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-softball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-volleyball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pitch-skate": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-court": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-oval": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-board": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:rink-puddle": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pool-1": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:pool-2": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:icecross": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:piste": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-parasol": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-towel": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-chair": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-guard": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-poles": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-lines": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "sport:beach-ball": {
+    "is": "pitch",
+    "place": "park",
+    "made": "stone",
+    "does": [],
+    "by": "hand",
     "sure": 1
   }
 }

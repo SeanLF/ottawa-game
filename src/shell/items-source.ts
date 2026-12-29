@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import type { Exhibit } from "./items-layout.ts";
 
 export interface Source {
@@ -7,6 +7,17 @@ export interface Source {
   list(): Promise<Exhibit[]>;
   make(id: string): Promise<THREE.Object3D>;
 }
+
+export const centred = (object: THREE.Object3D, floored = false): THREE.Group => {
+  object.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(object),
+    group = new THREE.Group();
+  object.position.x -= (box.min.x + box.max.x) / 2;
+  object.position.z -= (box.min.z + box.max.z) / 2;
+  group.add(object);
+  if (floored) group.userData.foot = 0;
+  return group;
+};
 
 export const FRONT_EAST = -Math.PI / 2;
 
