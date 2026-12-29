@@ -23,7 +23,8 @@ import { arm } from "./arm.ts";
 import { nodded } from "./knock.ts";
 import { beside, lowered } from "./window.ts";
 
-import { fallbackModel } from "../traffic/fine-rules.ts";
+import { fallbackModel, trafficModels } from "../traffic/fine-rules.ts";
+import { carBody } from "./car-body.ts";
 
 const LISTS = ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS_LIST, "apron-2", "machines-4"],
   SMOOTH = 8,
@@ -39,17 +40,12 @@ const listed = (): Promise<Vehicle[]> =>
     }),
   ).then((all) => [...all.flat(), ...busModels]));
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
-  const make = fallbackModel(await listed(), model);
+  const make = fallbackModel(trafficModels(await listed()), model);
   if (!make) throw new Error(`no ${model}`);
   dressed(paint);
   const plough = make.lamps !== undefined && make.lamps.length > 0,
-    { cars, shapeAt, harm } = await garage(
-      scene,
-      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-      [make],
-      1,
-      plough,
-    ),
+    yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), [make], 1, plough),
+    { cars, shapeAt, harm } = yard,
     base = make.base ?? (make.front - make.rear) * 0.6,
     reach = [make.front * 0.62, make.rear * 0.62];
   const place = new THREE.Matrix4(),
@@ -68,7 +64,8 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     down = lowered();
   const beaconsAt = turningOf(make.id, make.lamps),
     lamps = beaconsAt?.length ? beacons(scene, 1) : null,
-    glows = model === "decorated" ? decoratedGlow(scene) : null;
+    glows = model === "decorated" ? decoratedGlow(scene) : null,
+    body = carBody(scene, yard, make);
   let his: Awaited<ReturnType<typeof arm>> | null = null,
     asked = false;
   let shown = false,
@@ -80,6 +77,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
   cars.setGeometryIdAt(0, shapeAt[0]);
   cars.visible = false;
   return (dt, p) => {
+    body.begin();
     if ((p !== null) !== shown) {
       shown = p !== null;
       cars.setVisibleAt(0, shown);
@@ -92,10 +90,12 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
         his?.(dt, null, null, 0);
       }
     }
+    cars.setVisibleAt(0, shown);
     lamps?.begin();
     glows?.begin();
     if (!p) {
       lamps?.end();
+      body.end();
       return;
     }
     const c = Math.cos(p.face),
@@ -112,14 +112,13 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
     }
     const { tip, lift } = nodded(knock, p.nod),
       stops = pull < BRAKES || Math.abs(v) < SLOW;
-    place
-      .compose(
-        at.set(p.x, p.z + 0.02 + lift, -p.y),
-        turn.setFromAxisAngle(up, p.face + Math.PI / 2).multiply(dive.setFromAxisAngle(side, tip - Math.atan(slope))),
-        one,
-      )
-      .multiply(tilt.makeRotationZ(-sway(move, v)))
-      .multiply(tilt.makeRotationX(-pitch(move)));
+    place.compose(
+      at.set(p.x, p.z + 0.02 + lift, -p.y),
+      turn.setFromAxisAngle(up, p.face + Math.PI / 2).multiply(dive.setFromAxisAngle(side, tip - Math.atan(slope))),
+      one,
+    );
+    body.patch(place);
+    place.multiply(tilt.makeRotationZ(-sway(move, v))).multiply(tilt.makeRotationX(-pitch(move)));
     const armed = hold.astride !== null && glass >= 0;
     if (armed && !asked) {
       asked = true;
@@ -150,5 +149,6 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
         plough ? lever(stops, 1) : stops ? 1 : 0,
       ) as unknown as THREE.Color,
     );
+    body.end();
   };
 };
