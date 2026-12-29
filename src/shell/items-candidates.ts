@@ -4,13 +4,14 @@ import { insideSource } from "./items-inside.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source, visibleBox } from "./items-source.ts";
 
-const FOLDER = "/models/indoor-candidates-1/";
+const FOLDER = "/models/indoor-candidates-2/";
 const GROUP = "Indoor candidates",
   FROM = { ours: "ours", abo: "Amazon", polyhaven: "Poly Haven" };
 
 export interface Candidate {
   kind: string;
   from: keyof typeof FROM;
+  n?: number;
   ours?: string;
   file?: string;
   size: [number, number, number];
@@ -36,11 +37,12 @@ export const fitted = (model: THREE.Object3D, { size, up, turn }: Candidate): TH
   return group;
 };
 
-const idOf = ({ kind, from }: Candidate): string => `candidate:${kind}:${from}`;
+const nth = (n = 1, gap = " "): string => (n > 1 ? `${gap}${n}` : "");
+const idOf = ({ kind, from, n }: Candidate): string => `candidate:${kind}:${from}${nth(n, ":")}`;
 
 export const exhibitOf = (row: Candidate): Exhibit => ({
   id: idOf(row),
-  name: `${row.kind.replaceAll("_", " ")}, ${FROM[row.from]}`,
+  name: `${row.kind.replaceAll("_", " ")}, ${FROM[row.from]}${nth(row.n)}`,
   kind: row.kind,
   group: GROUP,
   source: "candidate",

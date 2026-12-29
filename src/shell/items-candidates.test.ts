@@ -23,4 +23,7 @@ test("the candidates of a kind share a height and are named after our kind", () 
   assert.equal(a.height, b.height);
   assert.notEqual(a.id, b.id);
   assert.equal(a.name, "lamp table, Amazon");
+  const second = exhibitOf({ ...row, n: 2 });
+  assert.equal(second.name, "lamp table, Amazon 2");
+  assert.notEqual(second.id, a.id);
 });
