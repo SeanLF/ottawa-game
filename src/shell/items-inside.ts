@@ -2,7 +2,6 @@ import * as THREE from "three";
 import departments from "../inside/departments.json" with { type: "json" };
 import fittings from "../inside/fittings.json" with { type: "json" };
 import type { Kit, Stuff } from "../inside/fittings.ts";
-import type { Light } from "../design/item-kind.ts";
 import places from "../inside/places.json" with { type: "json" };
 import stalls from "../inside/stalls.json" with { type: "json" };
 import { FRONT_EAST, type Source } from "./items-source.ts";
@@ -44,10 +43,7 @@ const STUFFS: readonly Stuff[] = [
     "glass",
     "frost",
   ],
-  FIT = fittings as Record<string, unknown> as unknown as Record<
-    string,
-    { size: number[]; sort: string; light?: Light }
-  >,
+  FIT = fittings as Record<string, unknown> as unknown as Record<string, { size: number[]; sort: string }>,
   GOODS = stalls.goods as Record<string, { thing?: string; piece?: string; size: number[]; sort: string }>,
   LEGEND = departments.legend as unknown as Record<string, LegendRow>,
   MADE = "made:",
@@ -67,9 +63,8 @@ const STUFFS: readonly Stuff[] = [
   }),
   fittingsOf = Object.entries(FIT)
     .filter(([kind]) => kind !== "space")
-    .map(([kind, { size, sort, light }]) => ({
+    .map(([kind, { size, sort }]) => ({
       ...row(`inside:fitting:${kind}`, kind, size, 1.4, sort),
-      ...(light && { light }),
     })),
   stallsOf = Object.entries(GOODS).map(([kind, { size, sort }]) => row(`inside:stall:${kind}`, kind, size, 3, sort)),
   kitOf = places.kit.map(({ id, size, sort }) => row(`inside:kit:${id}`, id, size, Math.max(1, size[1]), sort)),
@@ -141,7 +136,12 @@ const makeFitting = async (kind: string): Promise<THREE.Object3D> => {
   fit(kit, { kind, level: 1, at: [0, 0], turn: 0, wide: size[0], deep: size[1], up: 0, size: [] }, 0);
   const group = new THREE.Group(),
     materials = dressed();
-  for (const stuff of STUFFS) if (!kit[stuff].empty) group.add(kit[stuff].mesh(materials[stuff]));
+  for (const stuff of STUFFS) {
+    if (kit[stuff].empty) continue;
+    const mesh = kit[stuff].mesh(materials[stuff]);
+    mesh.name = stuff;
+    group.add(mesh);
+  }
   if (!group.children.length) throw new Error(`no inside fitting ${kind}`);
   return group;
 };

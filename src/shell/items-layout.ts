@@ -15,6 +15,7 @@ export interface Exhibit {
   radius: number;
   height: number;
   light?: Light;
+  beam?: { lamp: string; front: number };
 }
 
 export interface Place extends Exhibit {

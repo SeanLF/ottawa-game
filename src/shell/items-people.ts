@@ -7,7 +7,6 @@ import drivers from "../taking/drivers.json" with { type: "json" };
 import { attired } from "../people/attire.ts";
 import { COLOURS } from "../people/habits.ts";
 import { olden, oldWear, received, rowOf, WORN } from "../people/clothes.ts";
-import { props } from "../people/props.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source } from "./items-source.ts";
 
@@ -160,35 +159,15 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
   TABLE = rows(),
   FOUND = new Map(TABLE.map((row) => [row.id, row]));
 
-const cloneGeometry = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
-  const copy = new THREE.BufferGeometry();
-  for (const [name, attr] of Object.entries(g.attributes)) {
-    if (attr instanceof THREE.InterleavedBufferAttribute) {
-      const old = attr.data as THREE.InterleavedBuffer & {
-          isInstancedInterleavedBuffer?: boolean;
-          meshPerAttribute?: number;
-        },
-        buffer = old.isInstancedInterleavedBuffer
-          ? new THREE.InstancedInterleavedBuffer(new Float32Array(old.array), old.stride, old.meshPerAttribute ?? 1)
-          : new THREE.InterleavedBuffer(new Float32Array(old.array), old.stride);
-      copy.setAttribute(
-        name,
-        new THREE.InterleavedBufferAttribute(buffer, attr.itemSize, attr.offset, attr.normalized),
-      );
-    } else copy.setAttribute(name, attr.clone());
-  }
-  if (g.index) copy.setIndex(g.index.clone());
-  return copy;
-};
-
 const detach = (scene: THREE.Scene): void => {
   scene.traverse((node) => {
-    if (node instanceof THREE.InstancedMesh) node.geometry = cloneGeometry(node.geometry);
+    if (node instanceof THREE.InstancedMesh) node.geometry = node.geometry.clone();
   });
 };
 
 const drawProp = async (scene: THREE.Scene, kind: Accessory, x: number, y: number): Promise<void> => {
-  const draw = await props(scene),
+  const { props } = await import("../people/props.ts"),
+    draw = await props(scene),
     forward: Record<Accessory, number> = { cane: 0.28, walker: 0.42, pram: 0.62 },
     matrix = new THREE.Matrix4().compose(
       new THREE.Vector3(x + forward[kind], 0, -y),

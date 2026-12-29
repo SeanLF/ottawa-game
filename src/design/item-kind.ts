@@ -15,6 +15,7 @@ export const light = z.strictObject({
   strength: number.nonnegative(),
   reach: positive,
   at: z.tuple([number, number, number]),
+  aim: z.literal("down").optional(),
 });
 export type Light = z.infer<typeof light>;
 export const piece = z.tuple([

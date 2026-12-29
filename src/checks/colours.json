@@ -204,6 +204,11 @@
       "table": "builder/kinds.json",
       "colour": "#f4f7ff",
       "reason": "light of the flood mast, not a painted surface"
+    },
+    {
+      "table": "builder/kinds.json",
+      "colour": "#fff0d2",
+      "reason": "light of the bus shelter, not a painted surface"
     }
   ],
   "known": [

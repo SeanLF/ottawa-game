@@ -35,6 +35,7 @@ const tint = z.string().regex(/^#[0-9a-f]{6}$/),
       long: z.number().positive(),
       height: z.number().positive(),
       colour: tint,
+      models: z.record(z.string(), z.string().nullable()),
       lamps: z.record(z.string(), lamp),
       faults: z.record(z.string(), z.record(z.string(), z.number().min(0))),
     })
@@ -51,6 +52,10 @@ export const lampFault = (fleet: string, own: number): number => {
 const LEFT: Record<number, number> = { 1: 0.5, 2: 0.5, 5: 0, 7: 0 };
 export const shineOf = (fault: number): number => LEFT[fault] ?? 1;
 export const lampOf = (ride: string, engine: boolean): string | null => (table[ride] ? ride : engine ? "cars" : null);
+export const lampOfModel = (model: string): string | null => {
+  const own = rules.models[model];
+  return own === undefined ? "cars" : own;
+};
 const lampRow = (name?: string): Lamp => table[name ?? "cars"] ?? rules.lamps.cars;
 export const lampPower = (car: Lamped, night: number): number =>
   rules.power * lampRow(car.lamp).share * (car.shine ?? 1) * night;

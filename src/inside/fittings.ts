@@ -42,14 +42,6 @@ const kind = z.strictObject({
   every: z.number().optional(),
   deep: z.boolean().optional(),
   sort: sortName,
-  light: z
-    .strictObject({
-      colour: z.string().regex(/^#[\da-f]{6}$/i),
-      strength: z.number().nonnegative(),
-      reach: z.number().positive(),
-      at: z.tuple([z.number(), z.number(), z.number()]),
-    })
-    .optional(),
 });
 type Kind = z.infer<typeof kind>;
 const KINDS: Record<string, Kind> = z.record(z.string(), kind).parse(kinds);

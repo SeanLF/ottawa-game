@@ -11,7 +11,7 @@ import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
 import { kindLight } from "../design/item-kind.ts";
-import { lamps, type Lit, litAt } from "../furniture/lamps";
+import { galleryLights } from "./items-lights.ts";
 import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, nearestView, type Place } from "./items-layout";
 import { forPeople } from "./items-names";
@@ -154,21 +154,6 @@ const panel = (
   return draw;
 };
 
-const galleryLamps = (scene: THREE.Scene, places: readonly Place[]) => {
-  const burning = lamps(scene);
-  return () => {
-    const all = places.flatMap((place): Lit[] => {
-      const l = place.light;
-      if (!l) return [];
-      return [
-        litAt(l, [place.x + l.at[1], field.height, l.at[0] - place.y], Math.hypot(place.x - me.x, place.y - me.y)),
-      ];
-    });
-    burning.place(all);
-    burning.glow(uni.uNight.value, me.x, me.y);
-  };
-};
-
 export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<typeof far>, game: () => Game) => {
   const before = { ...me };
   addEventListener("pagehide", () => Object.assign(me, before), { capture: true, once: true });
@@ -216,8 +201,8 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         let draw = (_selected?: Place) => {},
           scan = () => {},
           picked = "";
-        const glowLights = galleryLamps(scene, places);
         const show = gallery({ scene, rows, byName, notes, plaques, update: () => draw() });
+        const glowLights = galleryLights(scene, places, show.lit);
         scan = show.scan;
         const visit = (place: Place) => {
           const { x, viewY, viewTilt } = place;

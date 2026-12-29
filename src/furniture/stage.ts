@@ -21,6 +21,7 @@ export interface Group {
   old?: boolean;
   words?: string[];
   lightHigh?: number;
+  lightDown?: boolean;
 }
 interface Bed {
   mesh: THREE.InstancedMesh;
@@ -111,6 +112,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
             k,
             far,
             ...(g.lightHigh !== undefined && { high: g.lightHigh }),
+            ...(g.lightDown && { down: true }),
           });
           continue;
         }

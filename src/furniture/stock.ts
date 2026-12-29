@@ -49,7 +49,7 @@ export interface Stock {
   covers?: Record<string, Cover[]>;
 }
 const HOME = "/models/kit/";
-export const stockLists = ["furniture-9.json", "furniture-8.json"];
+export const stockLists = ["furniture-10.json", "furniture-9.json", "furniture-8.json"];
 const listed = async (): Promise<Stock> => {
   for (const name of stockLists) {
     const r = await fetch(HOME + name);

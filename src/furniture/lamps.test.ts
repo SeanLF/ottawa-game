@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene } from "three";
+import { readdirSync, readFileSync } from "node:fs";
+import { Scene, SpotLight } from "three";
 import raw from "../../builder/kinds.json" with { type: "json" };
 import { type Kind, kindLight } from "../design/item-kind.ts";
 import { fade, lampOf, lamps, type Lit, litAt, nearest } from "./lamps.ts";
@@ -48,4 +49,44 @@ test("the light of every lamp kind reaches the ground, with old data too", () =>
     assert.ok(at[1] > 0 && power > 0, kind.name);
     assert.ok(reach > at[1], `${kind.name} hangs ${at[1]} m high and reaches ${reach} m`);
   }
+});
+
+test("a shaded lamp shines down only, so nothing goes into the sky", () => {
+  const all = (raw as unknown as Kind[]).filter((kind) => kind.light?.aim === "down");
+  assert.deepEqual(all.map((kind) => kind.name).sort(), [
+    "lamp_cobra",
+    "lamp_low",
+    "lamp_wood",
+    "light_mast",
+    "shelter",
+  ]);
+  const { lights, place, glow } = lamps(new Scene()),
+    light = kindLight(all[0]);
+  assert.ok(light);
+  place([litAt(light, [0, 0, 0], 5)]);
+  glow(1, 0, 0);
+  const [burning, ...rest] = lights.filter((one) => one.visible);
+  assert.equal(rest.length, 0);
+  assert.ok(burning instanceof SpotLight);
+  assert.ok(burning.target.position.y < burning.position.y && burning.angle < Math.PI / 2);
+});
+
+test("whatever glows also gives light, because a lit bulb over dark ground looks painted", () => {
+  const home = new URL("../../builder/", import.meta.url),
+    dim: Record<string, string> = { charger: "a small screen" },
+    glowing = new Set(
+      readdirSync(home)
+        .filter((file) => /^shapes.*\.py$/.test(file))
+        .flatMap((file) => readFileSync(new URL(file, home), "utf8").split(/^def /m))
+        .filter((made) => made.includes("GLOW"))
+        .map((made) => made.match(/^\w+/)?.[0] ?? ""),
+    ),
+    kinds = (raw as unknown as Kind[]).filter((kind) =>
+      kind.looks.some((look) => look.parts.some(([shape]) => glowing.has(shape))),
+    );
+  assert.ok(kinds.length > 6);
+  assert.deepEqual(
+    kinds.filter((kind) => !kindLight(kind) && !dim[kind.name]).map((kind) => kind.name),
+    [],
+  );
 });

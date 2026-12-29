@@ -105,6 +105,7 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         reach: 420,
         near: 0,
         ...(up > 0 && { lightHigh: up * size }),
+        ...(lit.aim && { lightDown: true }),
       });
     }
     for (const [out, side, r] of kind.solid)

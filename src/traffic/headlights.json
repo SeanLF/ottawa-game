@@ -8,6 +8,23 @@
   "falls": 0.045,
   "wide": 5.5,
   "long": 17,
+  "models": {
+    "motorcycle": "motorcycle",
+    "bike-city": "bike",
+    "bike-carrier": "bike",
+    "bike-hybrid": "bike",
+    "bike-road": "bike",
+    "bike-electric": "ebike",
+    "bike-cargo": "cargo",
+    "plough": "ploughs",
+    "cart": "carriage",
+    "dray": "carriage",
+    "delivery": "carriage",
+    "buggy": "carriage",
+    "cab": "carriage",
+    "bike-safety": null,
+    "bike-loop": null
+  },
   "lamps": {
     "cars": {
       "share": 1,

@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { Light } from "../design/item-kind.ts";
+import { glowsOf } from "../furniture/glows.ts";
 import type { ItemRow, Place } from "./items-layout.ts";
 import { reasonOf, type Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
@@ -9,6 +11,7 @@ interface Drawn {
   object: THREE.Object3D;
   place: Place;
   row: ItemRow;
+  lights: readonly Light[];
 }
 
 interface Setup {
@@ -77,7 +80,10 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
           if (plaque) plaque.visible = true;
           const sign = plaques.get(`sign:${row.name}`);
           if (sign) sign.visible = true;
-          nodes.set(place.id, { object, place, row });
+          const lights = place.light
+            ? [place.light]
+            : glowsOf(object, new THREE.Vector3(place.x, field.height, -place.y));
+          nodes.set(place.id, { object, place, row, lights });
           object.visible = place.id === chosen || Math.hypot(place.x - eyeX, place.y - eyeY) <= HIDE;
         },
         (error: unknown) => {
@@ -127,5 +133,9 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
       eyeY = y;
     },
     loaded: () => nodes.size,
+    lit: () =>
+      [...nodes.values()].flatMap(({ object, place: { x, y }, lights }) =>
+        object.visible && lights.length ? [{ x, y, lights }] : [],
+      ),
   };
 };

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import vehicles from "../contracts/vehicles.json" with { type: "json" };
 import traffic from "../traffic/traffic.json" with { type: "json" };
+import { lampOfModel } from "../traffic/headlights.ts";
 import { resting } from "../traffic/wheel-parts.ts";
 import type { Vehicle } from "../traffic/wheels.ts";
 import type { Exhibit } from "./items-layout.ts";
@@ -130,6 +131,14 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
 
 export const vehicleSource: Source = {
   name: "vehicle",
-  list: async () => kinds.map(vehicleOf),
+  list: async () =>
+    Promise.all(
+      kinds.map(async (kind) => {
+        const plan = vehiclePlan(`vehicle:${kind}`),
+          lamp = lampOfModel(kind),
+          row = plan && plan.kind !== "boat" && lamp ? await rowOf(plan.id).catch(() => null) : null;
+        return { ...vehicleOf(kind), ...(row && lamp && { beam: { lamp, front: row.front } }) };
+      }),
+    ),
   make: makeOf,
 };

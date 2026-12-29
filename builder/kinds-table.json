@@ -839,7 +839,18 @@
           0.85
         ]
       ],
-      "sort": "Doors and screens"
+      "sort": "Doors and screens",
+      "light": {
+        "colour": "#fff0d2",
+        "strength": 0.7,
+        "reach": 4,
+        "at": [
+          0,
+          0,
+          2.3
+        ],
+        "aim": "down"
+      }
     },
     {
       "name": "stop",
@@ -2457,8 +2468,9 @@
         "at": [
           1.9,
           0,
-          7.85
-        ]
+          7.75
+        ],
+        "aim": "down"
       }
     },
     {
@@ -2532,8 +2544,9 @@
         "at": [
           2.2,
           0,
-          8.55
-        ]
+          8.5
+        ],
+        "aim": "down"
       }
     },
     {
@@ -2963,8 +2976,9 @@
         "at": [
           0.7,
           0,
-          2.9
-        ]
+          2.8
+        ],
+        "aim": "down"
       }
     },
     {
@@ -3668,7 +3682,7 @@
       "kerb": true,
       "says": [
         "STOP",
-        "ARR\u00caT"
+        "ARRÊT"
       ],
       "sort": "Signs and boards"
     },
@@ -3975,8 +3989,9 @@
         "at": [
           0,
           0,
-          14.3
-        ]
+          14
+        ],
+        "aim": "down"
       }
     },
     {
@@ -4092,7 +4107,17 @@
           "emergency": "phone"
         }
       ],
-      "sort": "Signs and boards"
+      "sort": "Signs and boards",
+      "light": {
+        "colour": "#a9c8ee",
+        "strength": 0.7,
+        "reach": 4,
+        "at": [
+          0,
+          0,
+          2.62
+        ]
+      }
     },
     {
       "family": "boulder",
