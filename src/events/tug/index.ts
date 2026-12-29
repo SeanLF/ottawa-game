@@ -48,7 +48,7 @@ const rope = (z: (along: number) => number): THREE.BufferGeometry => {
   }
   return g.setAttribute("color", new THREE.Float32BufferAttribute(tone, 3));
 };
-const marks = (z: (along: number, aside: number) => number): THREE.BufferGeometry => {
+export const marks = (z: (along: number, aside: number) => number): THREE.BufferGeometry => {
   const at: number[] = [],
     index: number[] = [];
   for (const x of [-TUG.lines, 0, TUG.lines])

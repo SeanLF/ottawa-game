@@ -25,6 +25,20 @@ const OUT = new THREE.Vector3(-0.85, 0.75, -0.3).normalize(),
   ACROSS = new THREE.Vector3(1, 0, 0),
   SLACK = 0.45,
   PUMPED: ReadonlySet<GunId> = new Set(["shotgun", "seeder"]);
+const loaded = async (file: string): Promise<THREE.BufferGeometry> => {
+  const { scene: root } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .loadAsync(`/models/folk/${file}.glb`);
+  root.updateMatrixWorld(true);
+  let found: THREE.Mesh | null = null;
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh) found = o;
+  });
+  const mesh = found as THREE.Mesh | null;
+  if (!mesh) throw new Error(`nothing in ${file}`);
+  return (mesh.geometry as THREE.BufferGeometry).clone().applyMatrix4(mesh.matrixWorld);
+};
+export const gunShape = async (id: GunId): Promise<THREE.BufferGeometry> => made[id]?.() ?? loaded(`gun-1-${id}`);
 export const weapon = async (scene: THREE.Scene, id: GunId) => {
   const row = guns[id],
     HIP = new THREE.Vector3(...row.hip),
@@ -35,22 +49,7 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     swing = { value: new THREE.Vector4(0, 0, row.turns?.pin[0] ?? 0, row.drum ?? row.turns?.pin[1] ?? 0) },
     works = row.slides ?? row.turns ?? null,
     shape = made[id];
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-    load = async (file: string): Promise<THREE.BufferGeometry> => {
-      const { scene: root } = await loader.loadAsync(`/models/folk/${file}.glb`);
-      root.updateMatrixWorld(true);
-      let found: THREE.Mesh | null = null;
-      root.traverse((o) => {
-        if (o instanceof THREE.Mesh) found = o;
-      });
-      const mesh = found as THREE.Mesh | null;
-      if (!mesh) throw new Error(`nothing in ${file}`);
-      return (mesh.geometry as THREE.BufferGeometry).clone().applyMatrix4(mesh.matrixWorld);
-    };
-  const [who, pistol] = await Promise.all([
-      recorded(scene, row.holds, load, row.soft === "air"),
-      shape?.() ?? load(`gun-1-${id}`),
-    ]),
+  const [who, pistol] = await Promise.all([recorded(scene, row.holds, loaded, row.soft === "air"), gunShape(id)]),
     metal = steelwork(back, swing, Boolean(shape)),
     gun = new THREE.Mesh(pistol, metal),
     far = new THREE.Mesh(pistol, metal),

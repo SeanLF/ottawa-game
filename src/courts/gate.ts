@@ -7,7 +7,7 @@ import type { Gate } from "./build";
 import { gateLeaf, gatePose } from "./gate-pose.ts";
 import { swing } from "./yards";
 
-const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
+export const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
   ROOM = 24;
 const bar = (
   x: number,
@@ -27,7 +27,7 @@ const bar = (
   );
   return g;
 };
-const leaf = (dream: boolean): THREE.BufferGeometry => {
+export const leaf = (dream: boolean): THREE.BufferGeometry => {
   const { wide: w, tall, thick: t, sill } = gateLeaf(dream),
     tone = new THREE.Color(dream ? 0x8a6540 : 0x39413d),
     many = dream ? 6 : 18,

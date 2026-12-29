@@ -78,7 +78,7 @@ interface Slide {
   uT: { value: number };
   uMix: { value: number };
 }
-const strung = (): THREE.Mesh => {
+export const strung = (): THREE.Mesh => {
   const { at, dye } = hung(trees, BULBS, DYES),
     seat = attribute<"vec3">("seat", "vec3"),
     own = attribute<"vec4">("dye", "vec4");

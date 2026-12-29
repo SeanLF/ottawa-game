@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import laid from "../events/laid.json" with { type: "json" };
+import { carved, FESTIVAL } from "./items-festival.ts";
 import { load } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
@@ -32,7 +33,6 @@ const EXTRAS: Extra[] = [
   { name: "hut", label: "warm hut", radius: 2.6, height: 3.6 },
   { name: "bench", label: "canal bench", radius: 1.4, height: 1 },
   { name: "fire", label: "canal fire", radius: 2.4, height: 1 },
-  { name: "boards", label: "rink boards", radius: 14, height: 1.4 },
   { name: "xmas_tree", label: "Christmas tree", radius: 2.4, height: 6.7 },
 ];
 const xmas = async (): Promise<THREE.Object3D> => {
@@ -98,23 +98,6 @@ const xmas = async (): Promise<THREE.Object3D> => {
 const stop = (k: number) => ({ line: 0, k, x: 0, y: 0, ux: 1, uy: 0, left: 12, right: 12, level: 0 });
 const extraOf = async (name: string): Promise<THREE.Object3D> => {
   if (name === "xmas_tree") return xmas();
-  if (name === "boards") {
-    const [{ build }, { loopOf }] = await Promise.all([import("../rinks/build.ts"), import("../rinks/turn.ts")]),
-      ring: [number, number][] = [
-        [-12, -6],
-        [12, -6],
-        [12, 6],
-        [-12, 6],
-      ],
-      loop = loopOf(ring),
-      made = build(
-        { name: "Rink", kind: "board", change: "none", light: false, world: "both", spread: 1, ring },
-        loop,
-        () => 0,
-      );
-    if (!made) throw new Error("no rink boards");
-    return made.group;
-  }
   const [{ heap }, { built }, ice] = await Promise.all([
       import("../water/sweep.ts"),
       import("../water/stone.ts"),
@@ -141,6 +124,8 @@ const rope = (): THREE.Object3D => {
   return mesh;
 };
 const makeOf = async (name: string): Promise<THREE.Object3D> => {
+  const festival = FESTIVAL.find((one) => one.name === name);
+  if (festival) return festival.make();
   const extra = EXTRAS.find((one) => one.name === name);
   if (extra) return extraOf(name);
   if (name === "tug_rope") return rope();
@@ -157,25 +142,7 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
     group.add(white, wood);
     return group;
   }
-  if (name.startsWith("carved_")) {
-    const carved = name.slice("carved_".length),
-      scene = await load("ice/carved-1"),
-      found = scene.getObjectByName(`${carved}-near`) ?? scene.getObjectByName(`${carved}-far`);
-    if (!(found instanceof THREE.Mesh)) throw new Error(`no carving ${carved}`);
-    scene.updateMatrixWorld(true);
-    const geometry = found.geometry.clone().applyMatrix4(found.matrixWorld),
-      mesh = new THREE.Mesh(
-        geometry,
-        new THREE.MeshStandardMaterial({
-          color: 0xbfe2f2,
-          roughness: 0.15,
-          metalness: 0,
-          transparent: true,
-          opacity: 0.82,
-        }),
-      );
-    return mesh;
-  }
+  if (name.startsWith("carved_")) return carved(name.slice("carved_".length));
   const object = (await load(`kit/placed-${name}-close`)).clone(true);
   if (name.startsWith("lights_")) {
     const [{ stringBulbs }, { skin }] = await Promise.all([import("../placed/events.ts"), import("../placed/skin.ts")]);
@@ -204,7 +171,7 @@ export const eventSource: Source = {
         height,
       };
     }),
-    ...EXTRAS.map(
+    ...[...EXTRAS, ...FESTIVAL].map(
       ({ name, label, radius, height }): Exhibit => ({
         id: `event:${name}`,
         name: label,
@@ -218,7 +185,8 @@ export const eventSource: Source = {
   ],
   make: async (id) => {
     const name = id.slice("event:".length);
-    if (!PIECES.includes(name) && !EXTRAS.some((one) => one.name === name)) throw new Error(`no event piece ${id}`);
+    if (!PIECES.includes(name) && ![...EXTRAS, ...FESTIVAL].some((one) => one.name === name))
+      throw new Error(`no event piece ${id}`);
     return makeOf(name);
   },
 };
