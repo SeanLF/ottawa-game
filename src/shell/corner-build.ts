@@ -52,15 +52,14 @@ export interface Built {
   pending: { id: string; group: THREE.Group }[];
 }
 
-export interface Floating {
+interface Floating {
   mesh: THREE.Mesh;
   base: Float32Array;
   width: number;
   height: number;
 }
 
-export const cfg = data as unknown as Config,
-  factory = (seed: number) => seed;
+export const cfg = data as unknown as Config;
 
 const readTiles = (rows: unknown): Map<string, number> => {
   const tiles = new Map<string, number>(),

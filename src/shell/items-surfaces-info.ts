@@ -55,4 +55,3 @@ export const surfaceInfo = (item: { id: string; group?: string }): SurfaceInfo |
     ...(missing ? { note: "No use found" } : {}),
   };
 };
-export const unusedByNobody = (item: { id: string; group?: string }): boolean => surfaceInfo(item)?.used === 0;

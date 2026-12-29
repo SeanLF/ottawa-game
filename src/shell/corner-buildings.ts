@@ -184,7 +184,7 @@ export const counter = (tools: ReturnType<typeof kit>): THREE.Group => {
   return group;
 };
 
-export const signTexture = (text: string): THREE.CanvasTexture => {
+const signTexture = (text: string): THREE.CanvasTexture => {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 184;

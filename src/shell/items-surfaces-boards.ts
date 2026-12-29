@@ -7,8 +7,8 @@ import type { Role } from "../inside/surface-rows.ts";
 
 type LookRow = { [key: string]: unknown };
 export type PavingRow = { wide: number; tint: string; picture?: string };
-export const PAVING = patterns as Record<string, PavingRow>,
-  TABLE = looks as Record<string, LookRow>;
+export const PAVING = patterns as Record<string, PavingRow>;
+const TABLE = looks as Record<string, LookRow>;
 const loader = new THREE.TextureLoader();
 const loadMap = (url: string, colour: boolean) =>
   loader.loadAsync(url).then(
