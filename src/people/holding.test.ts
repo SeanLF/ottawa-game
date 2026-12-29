@@ -22,5 +22,5 @@ test("cane, walker, pram, cart, umbrella and phone are held by the palm and neve
   assert.equal(phone.elements[12], 0.2);
   assert.equal(phone.elements[13], 0.9);
   assert.equal(placed({ ...one, thing: "cane", act: acts.rolls }), null);
-  assert.deepEqual(palmAct("walker", acts.cane, acts), acts.rolls);
+  assert.deepEqual(palmAct("walker", acts.cane, acts), [4, 2, 0, 0]);
 });
