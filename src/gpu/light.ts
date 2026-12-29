@@ -4,14 +4,9 @@ import {
   cameraPosition,
   diffuseColor,
   float,
-  pmremTexture,
   positionWorld,
-  reflectVector,
-  roughness,
   smoothstep,
   texture,
-  renderGroup,
-  uniform,
   vec2,
   vec3,
   vec4,
@@ -22,6 +17,7 @@ import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
 import { LightProbeGrid } from "three/addons/lighting/LightProbeGrid.js";
 import told from "./scans/told.json" with { type: "json" };
 import { picture } from "./sets.ts";
+import { reflecting } from "./mirror.ts";
 
 export type Hour = "noon" | "evening" | "night";
 export const hourOf = (hour: number): Hour => (hour < 6 || hour >= 21 ? "night" : hour >= 18 ? "evening" : "noon");
@@ -79,17 +75,6 @@ export const sunlight = (colour: THREE.Color, way: THREE.Vector3, cascades: bool
   sun.shadow.shadowNode = csm;
   return sun;
 };
-export const mirror = { map: null as THREE.Texture | null, much: uniform(1).setGroup(renderGroup) };
-class Mirror extends THREE.LightingNode {
-  override setup(builder: THREE.NodeBuilder): undefined {
-    if (!mirror.map) return;
-    const { radiance } = builder.context as unknown as {
-      radiance: Node<"vec3"> & { addAssign: (v: Node<"vec3">) => void };
-    };
-    radiance.addAssign(pmremTexture(mirror.map, reflectVector, roughness).mul(mirror.much) as unknown as Node<"vec3">);
-  }
-}
-const reflecting = (): never => new Mirror() as never;
 export class Stuff extends THREE.MeshStandardNodeMaterial {
   override setupEnvironment(): never {
     return reflecting();

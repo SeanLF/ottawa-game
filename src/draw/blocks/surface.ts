@@ -20,6 +20,7 @@ export interface Parts {
   hole?: Node<"float">;
   depth?: Node<"float">;
   shape?: () => Placed;
+  panel?: Placed;
 }
 export class Surface extends THREE.Material {
   fog = true;

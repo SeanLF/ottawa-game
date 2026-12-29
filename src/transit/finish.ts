@@ -131,6 +131,7 @@ export const dress = (
         ink = varying(attribute<"vec4">("color", "vec4")),
         kind = ink.a,
         at = varyingProperty("vec3", "coachAt"),
+        up = varyingProperty("vec3", "coachUp"),
         sign = varying(vec4(part.yzw, riders.y)),
         glass = tagged(kind, 64),
         inner = tagged(kind, 80),
@@ -141,19 +142,8 @@ export const dress = (
           .mul(step(at.y, 1.3))
           .mul(step(at.z, span[0] - 0.6))
           .mul(step(span[1] + 0.6, at.z)),
-        dirt = smoothstep(0.35, 1.1, at.y)
-          .oneMinus()
-          .mul(
-            hashNode(at.zy.mul(vec2(3, 9)).floor())
-              .mul(0.5)
-              .add(0.5),
-          ),
         trim = mix(ink.rgb, oldPaint(ink.rgb, at), lowerRoof.mul(tagged(kind, 0))),
-        skin = mix(
-          trim,
-          mix(livery(at, vec2(...span)), vec3(0.06, 0.062, 0.066), panel).mul(dirt.mul(-0.16).add(1)),
-          body,
-        ),
+        skin = mix(trim, mix(livery(at, vec2(...span)), vec3(0.06, 0.062, 0.066), panel), body),
         letters = blind(map, cells, dots, sign.xyz, lamp.y).mul(board),
         lamps = headlights(kind, lamp, at.x),
         roomGlow = cabinWindow({ at, ahead: facing, room, window, inner });
@@ -163,11 +153,13 @@ export const dress = (
         pixel: mix(mix(skin, vec3(0.012), window), vec3(0.006), board),
         rough: mix(mix(mix(float(0.62), float(0.32), body), float(0.35), board), float(0.05), glass),
         shine: body.max(glass),
+        panel: { at, up },
         glow: letters.add(lamps).add(roomGlow),
         hole: step(hashNode(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
         shape: () => {
           const posed = shell(part, own, positionGeometry, normalGeometry);
           at.assign(posed.at);
+          up.assign(posed.up);
           return posed;
         },
       };

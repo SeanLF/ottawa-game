@@ -166,6 +166,7 @@ const paintwork = (lit: boolean, table: ReturnType<typeof harmUniform>, steerJoi
         tone: base,
         ...scuffed(colour, harm, bodyAt, body, glass),
         shine: body,
+        panel: { at: bodyAt, up: flank },
         glow: vec3(1, 0.012, 0.008)
           .mul(step(BRAKE, kind))
           .mul(rear)

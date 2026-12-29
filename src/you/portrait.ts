@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import { onChip, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
-import { mirror } from "../gpu/light.ts";
+import { mirror } from "../gpu/mirror.ts";
 import { nodesOf } from "../gpu/standin.ts";
 import { caped } from "../fly/caped.ts";
 import { wrap } from "../people/gaze.ts";
