@@ -30,12 +30,16 @@ test("national flags disappear in the 1890s and solarpunk", () => {
     [true, true, false, false],
   );
 });
-test("suite offices and unproven grounds do not receive building flags", () => {
+test("embassies with a building or grounds of their own fly a flag, offices on one floor do not", () => {
   const data = catalogue.parse(JSON.parse(readFileSync(new URL("embassies.json", import.meta.url), "utf8")));
   assert.ok(data.included.some((e) => e.country === "gr"));
   assert.ok(data.included.some((e) => e.country === "us"));
   assert.ok(data.excluded.some((e) => e.name.includes("Finland") && e.reason.includes("suite")));
-  assert.ok(data.included.every((e) => e.decision.includes("building tags")));
+  for (const country of ["fr", "cn", "br", "ru", "ch"])
+    assert.ok(
+      data.included.some((e) => e.country === country),
+      country,
+    );
 });
 test("the pole stays beside the embassy on the street side", async () => {
   const { frontage } = await import("./rules.ts");
