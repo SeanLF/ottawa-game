@@ -4,13 +4,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { laidAt } from "../city/laid";
 import * as THREE from "three";
-import { keepOut, type Outline } from "../core/around";
+import { keepOut } from "../core/around";
 import { me, stands, uni } from "../core/core";
 import { phone, spare, tablet } from "../detail/settings";
 import { boxOf, holds as inRing } from "../rinks/ice";
 import { dreamAt } from "../draw/wave.ts";
-import looks from "../parts/looks.json" with { type: "json" };
-import { clock, type Dial } from "../parts/clock";
+import { marks, type Mark } from "./marks.ts";
+import { clock } from "../parts/clock";
 import { flock } from "../parts/flock";
 import { solid } from "../parts/skin";
 import { vapour } from "../parts/vapour";
@@ -20,12 +20,11 @@ import { past } from "../core/past";
 import { surface as planks } from "../bridge/decks";
 import { firm } from "./firm";
 import { type Shape, shapeOf } from "./modelled";
-import { raise, type Raised } from "../bridge/raised";
+import { raise } from "../bridge/raised";
 import { climb } from "../steps";
 import { pierceMore } from "../through";
-import type { Through } from "../through/open";
 import halls from "../transit/halls.json" with { type: "json" };
-import type { State } from "../core/state";
+import looks from "../parts/looks.json" with { type: "json" };
 import { fileOf } from "../stone/coursed";
 import { loadLevel, type Level as ModelLevel } from "./landmark-model";
 import { works } from "./works";
@@ -34,39 +33,6 @@ import { world } from "../core/world";
 import limits from "../visit/limits.json";
 
 type Level = ModelLevel;
-type City = "today" | "solarpunk";
-export interface Mark {
-  name: string;
-  file: string;
-  x: number;
-  y: number;
-  z: number;
-  turn: number;
-  own: number[];
-  r: number;
-  mx: number;
-  my: number;
-  levels?: Level[];
-  mid?: boolean;
-  clear?: number;
-  cities?: City[];
-  shops?: boolean;
-  flock?: string;
-  fire?: [number, number];
-  clears?: [number, number, number][];
-  walls?: Outline[];
-  felled?: [number, number][];
-  by?: string;
-  outside?: boolean;
-  decks?: Raised[];
-  edges?: number[];
-  free?: [number, number, number][];
-  instead?: [string, number];
-  through?: Through[];
-  only?: State["style"][];
-  dial?: Dial;
-  vapour?: number[][];
-}
 interface Placed extends Mark {
   made: Partial<Record<Level, THREE.Object3D>>;
   asked: Set<Level>;
@@ -105,15 +71,7 @@ const middle = (parts: THREE.Mesh[]): number => {
 };
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
-  const list: Placed[] = (
-      await Promise.all(
-        ["index.json", `kit/parts-${looks.version}.json`].map((f) =>
-          fetch(`/models/${f}`).then((r) => (r.ok ? r.json() : [])),
-        ),
-      )
-    )
-      .flat()
-      .map((m: Mark) => ({ ...m, made: {}, asked: new Set(), body: 0 })),
+  const list: Placed[] = (await marks()).map((m) => ({ ...m, made: {}, asked: new Set(), body: 0 })),
     loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const load = async (mark: Placed, tag: Level) => {
     const { group: thing, meshes: ready } = await loadLevel(mark.file, tag);

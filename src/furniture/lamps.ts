@@ -87,7 +87,7 @@ export const lampOf = ({ places, tones, k, height = 0 }: Lit): Lamp => {
     at: [x, y + height, z],
     colour: [red, green, blue],
     power: candela * rules.exposure,
-    reach: Math.sqrt(candela / rules.cutoffLux),
+    reach: Math.min(rules.longest, Math.sqrt(candela / rules.cutoffLux)),
   };
 };
 export const fade = (far: number, edge: number): number => {

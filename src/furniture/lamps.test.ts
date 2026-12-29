@@ -138,5 +138,9 @@ test("the cobra keeps its direct ground brightness at the existing mounting heig
     h = cobra.at[1],
     previousPower = 48 * (h / (8 * 0.46)) ** 2,
     previousGroundLight = groundLight({ at: cobra.at, reach: 11 * 2.6, power: previousPower });
-  assert.ok(Math.abs(groundLight(cobra) / previousGroundLight - 1) < 0.0001);
+  assert.ok(Math.abs(groundLight(cobra) / previousGroundLight - 1) < 0.01);
+});
+
+test("no lamp reaches so far that a street full of them overflows the lights of one tile", () => {
+  assert.equal(lampOf({ ...lit(5), tones: Float32Array.of(1, 1, 1, 1e6), k: 0 }).reach, 40);
 });

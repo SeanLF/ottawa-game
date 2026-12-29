@@ -11,7 +11,7 @@ import surfaces from "../inside/surfaces.json" with { type: "json" };
 import type { Role } from "../inside/surface-rows.ts";
 import type { Exhibit } from "./items-layout.ts";
 import type { Source } from "./items-source.ts";
-import { coverPiece, flagPiece, SEE, shrubPiece, SHRUBS, treePiece } from "./items-surfaces-specials.ts";
+import { coverPiece, flagPiece, SEE, shrubPiece, treePiece } from "./items-surfaces-specials.ts";
 import { insideBoard, nordicBoard, PAVING, pavingBoard } from "./items-surfaces-boards.ts";
 import { colourOf, insideLook } from "./items-surfaces-colours.ts";
 
@@ -187,6 +187,7 @@ const SHAPES = {
   ball: () => new THREE.SphereGeometry(0.42, 24, 16),
   cube: () => new THREE.BoxGeometry(0.75, 0.75, 0.75),
   wall: () => new THREE.BoxGeometry(2, 2, 0.08),
+  strip: () => new THREE.BoxGeometry(2.4, 0.03, 0.3),
 } as const;
 type Shape = keyof typeof SHAPES;
 const shaderPiece = (key: string, kind: string, material: THREE.Material, shapes: readonly Shape[]) => {
@@ -196,7 +197,7 @@ const shaderPiece = (key: string, kind: string, material: THREE.Material, shapes
     const geometry = dressedGeometry(SHAPES[name](), kind),
       mesh = new THREE.Mesh(geometry, material);
     mesh.position.set((at - (shapes.length - 1) / 2) * 1.15, name === "wall" ? 1 : 0.45, name === "wall" ? -0.5 : 0);
-    if (name !== "wall") mesh.position.y = name === "ball" ? 0.45 : 0.4;
+    if (name !== "wall") mesh.position.y = { ball: 0.45, cube: 0.4, strip: 0.05 }[name];
     group.add(mesh);
   });
   return group;
@@ -206,7 +207,7 @@ const SHAPES_FOR: Partial<Record<string, readonly Shape[]>> = {
   flag: ["wall"],
   cover: ["cube"],
   blade: ["wall"],
-  line: ["wall"],
+  line: ["strip"],
   water: ["wall"],
   glass: ["cube", "wall"],
   house: ["ball", "cube", "wall"],
@@ -222,7 +223,7 @@ const nonePiece = async (key: string) => {
 };
 const shaderOf = async (key: string) => {
   const kind = TABLE[key].kind;
-  if (kind === "shrub" || SHRUBS.has(key)) return shrubPiece(key);
+  if (kind === "shrub") return shrubPiece(key);
   if (kind === "leaf") return treePiece(key, "maple");
   if (kind === "bark") return treePiece(key, "spruce");
   if (kind === "flag") return flagPiece(key);
@@ -289,7 +290,7 @@ const entries = (): {
   const used = new Set<string>();
   const fromKey = (key: string) => ({
     id: `surface:shader:${key}`,
-    name: SEE[key] ? `${key} (see ${SEE[key]})` : key,
+    name: key,
     kind: TABLE[key].kind,
     group: SPECIAL.has(TABLE[key].kind) ? "Special shaders" : "Surfaces",
     make: () => shaderOf(key),
@@ -297,7 +298,7 @@ const entries = (): {
   for (const key of [...keysOf("road"), ...keysOf("water"), ...keysOf("house"), ...keysOf("brick"), ...keysOf("roof")])
     used.add(key);
   for (const pattern of Object.keys(patterns)) used.add(`paving ${pattern}`);
-  const rest = Object.keys(TABLE).filter((key) => !used.has(key));
+  const rest = Object.keys(TABLE).filter((key) => !used.has(key) && !SEE[key]);
   const pavingRows = Object.keys(patterns).map((pattern) => {
       const key = `paving ${pattern}`;
       return {

@@ -45,6 +45,30 @@ export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: numb
   return object;
 };
 
+export const rooted = (object: THREE.Object3D, { x, y }: Pick<Place, "x" | "y">): boolean => {
+  let own = false;
+  object.traverse(({ userData: { stand } }) => {
+    if (!stand) return;
+    (stand as (x: number, y: number, z: number) => void)(x, y, field.height);
+    own = true;
+  });
+  return own;
+};
+
+interface Simpler {
+  from: number;
+  make: () => Promise<THREE.Object3D>;
+}
+export const simplified = (exhibit: THREE.LOD, object: THREE.Object3D, from: number): void => {
+  object.position.set(0, 0, 0);
+  exhibit.addLevel(object, from);
+  object.updateMatrixWorld(true);
+  object.traverse((one) => {
+    one.updateMatrix();
+    one.matrixAutoUpdate = false;
+  });
+  exhibit.updateMatrixWorld(true);
+};
 export const still = (
   object: THREE.Object3D,
   { height, radius: wide }: Pick<Place, "height" | "radius">,
@@ -92,12 +116,20 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
         (object) => {
           loading.delete(place.id);
           facing(object, source.front);
-          const quarter = place.turn * (Math.PI / 2),
-            exhibit = still(grounded(object, place.x, -place.y), place);
-          exhibit.rotation.y = quarter;
-          exhibit.updateMatrix();
-          exhibit.updateMatrixWorld(true);
-          scene.add(exhibit);
+          const quarter = place.turn * (Math.PI / 2);
+          if (rooted(object, place)) scene.add(object);
+          else {
+            const exhibit = still(grounded(object, place.x, -place.y), place);
+            exhibit.rotation.y = quarter;
+            exhibit.updateMatrix();
+            exhibit.updateMatrixWorld(true);
+            scene.add(exhibit);
+            for (const simple of (object.userData.simpler ?? []) as Simpler[])
+              void simple
+                .make()
+                .then((one) => simplified(exhibit, facing(one, source.front), simple.from + place.radius))
+                .catch((error: unknown) => note(place, error));
+          }
           plaques.show(place.id);
           plaques.show(`sign:${row.name}`);
           const lights = place.light
