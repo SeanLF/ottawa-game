@@ -1,0 +1,11 @@
+{
+  "why": "Where an ending puts him, by city style, and how long the fade waits for the place to load. A city that has no hospital of its time says which place serves instead.",
+  "wait": 9,
+  "cities": {
+    "today": { "serves": "hospital" },
+    "solarpunk": { "serves": "hospital" },
+    "cyberpunk": { "serves": "hospital" },
+    "old": { "serves": "hospital" },
+    "nordic": { "serves": "hospital" }
+  }
+}
