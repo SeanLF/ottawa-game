@@ -34,7 +34,7 @@ const colour = z.string().regex(/^#[\da-f]{6}$/i),
   });
 export const family = z.discriminatedUnion("shape", [hutFamily, planterFamily]);
 type Family = z.infer<typeof family>;
-export type HutFamily = Extract<Family, { shape: "hut" }>;
+type HutFamily = Extract<Family, { shape: "hut" }>;
 export type HutSettings = HutFamily["shared"] & HutFamily["variants"][string];
 export interface PlanterSettings {
   wide: number;
