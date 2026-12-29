@@ -6,8 +6,8 @@ import { LAID } from "./paving-look.ts";
 import { type Scan, scan } from "./sets.ts";
 
 type F = Node<"float">;
-const TAR = { wide: 3, tint: [0.088, 0.086, 0.08] },
-  tar = scan("asphalt"),
+const TAR = { wide: 2, tint: [0.083, 0.084, 0.085] },
+  tar = scan("tar"),
   flags = scan("flags"),
   share = uniform(0),
   road = {
@@ -36,7 +36,7 @@ export const setFloor = (floor: Floor | null): void => {
   now = floor;
   share.value = floor ? 1 : 0;
   lined.value = floor ? 0 : 1;
-  const [name, wide, tint] = floor ? LAID[floor.road] : (["asphalt", TAR.wide, TAR.tint] as const),
+  const [name, wide, tint] = floor ? LAID[floor.road] : (["tar", TAR.wide, TAR.tint] as const),
     skin = scan(name);
   put(road, skin);
   road.wide.value = wide;

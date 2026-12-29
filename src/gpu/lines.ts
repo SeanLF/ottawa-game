@@ -1,4 +1,4 @@
-import { markingBare } from "../draw/blocks/weather.ts";
+import { markingBare, spots } from "../draw/blocks/weather.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import type { Node } from "three/webgpu";
 import {
@@ -32,7 +32,7 @@ const band = (low: F | number, high: F | number, at: F, soft: F): F => {
   ) as unknown as F;
 };
 
-export const roadLines = ({ snow }: World, worn: Node<"vec3">): Node<"vec4"> =>
+export const roadLines = ({ snow, noise }: World, worn: Node<"vec3">): Node<"vec4"> =>
   Fn(() => {
     const row = varying(attribute<"vec4">("mark", "vec4")),
       way = varying(attribute<"float">("way", "float")) as unknown as F,
@@ -61,9 +61,12 @@ export const roadLines = ({ snow }: World, worn: Node<"vec3">): Node<"vec4"> =>
       dream = dreamed(),
       here = mix(dream.oneMinus(), dream.mul(onWay), dreamt),
       bare = markingBare(snow),
+      rubbed = spots(noise, 0.45).a.mul(0.55).add(spots(noise, 4.3).r.mul(0.45)),
+      kept = mix(smoothstep(0.36, 0.54, rubbed).mul(0.62).add(0.38), 1, slab),
       seen = ink
         .mul(here)
         .mul(bare)
+        .mul(kept)
         .mul(mix(floors.lined, float(1), step(3.5, kind)))
         .mul(mix(oldHere().oneMinus(), float(1), step(7.5, kind)));
     return vec4(mix(worn.mul(yellow), concrete, slab), seen);

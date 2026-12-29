@@ -1,7 +1,7 @@
 [
   {"names": "sandstone_smooth", "as": "stone", "dressed": true},
   {"names": "sandstone|coursed stone", "as": "stone"},
-  {"names": "asphalt", "as": "coat", "set": "asphalt", "wide": 3},
+  {"names": "asphalt", "as": "coat", "set": "tar", "wide": 2},
   {"names": "brick", "as": "coat", "set": "brick", "wide": 2.5, "hue": 0.3},
   {"names": "slate|shingle|roof", "as": "coat", "set": "slate", "wide": 3},
   {"names": "granite|marble", "as": "coat", "set": "asphalt", "wide": 1.1, "bump": 0.25, "hue": 0.3, "gloss": 0.15, "quarried": true},

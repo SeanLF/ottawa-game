@@ -50,7 +50,7 @@ const laidOf = ({ plans, lands, uWin }: Plans, p: V2) => {
 export const tilled = (from: Plans, p: V2): Tilled => {
   const { hard, soil, known } = laidOf(from, p),
     lawn = picture("lawn-c", true),
-    tar = scan("asphalt"),
+    tar = scan("tar"),
     grey = (metres: number): F => evenly(texture(lawn, p.div(metres)).rgb).div(0.62) as unknown as F,
     blades = grey(1.7),
     patches = grey(190),

@@ -15,6 +15,7 @@ SETS = {
     "boards": "market/weathered_plank_siding",
     "slate": "market/roof_slates_03",
     "asphalt": "market/clean_asphalt",
+    "tar": "market/asphalt_pit_lane",
     "flags": "paving/rock_tile_floor",
     "cobbles": "paving/cobblestone_floor_08",
     "fans": "paving/floor_pattern_02",

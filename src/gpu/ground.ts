@@ -21,6 +21,7 @@ import { CELL } from "../core/core.ts";
 import { ROUNDED } from "../paving/lay.ts";
 import { cliff } from "./cliff.ts";
 import { floors } from "./floors.ts";
+import { mended } from "./mended.ts";
 import { lieOf } from "../contracts/surfaces.ts";
 import { Stuff } from "./light.ts";
 import { evenly, picture } from "./sets.ts";
@@ -91,6 +92,14 @@ const poured = ({ noise }: World, xz: V2): V3 => {
     .mul(stain)
     .mul(line.mul(0.5).oneMinus()) as unknown as V3;
 };
+const tarred = (world: World, xz: V2, grid: V2): V3 => {
+  const { road, share } = floors;
+  return road.c
+    .sample(xz.div(road.wide))
+    .rgb.div(road.mean)
+    .mul(road.tint)
+    .mul(mix(mended(world, xz, grid), 1, share)) as unknown as V3;
+};
 export interface Plot {
   air: Seen;
   drive: Seen;
@@ -130,9 +139,10 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
     green = max(max(leafy.mul(plaza.oneMinus()), lawn, bank).mul(walk.oneMinus()), dreamGreen),
     stone = max(walk, green.oneMinus().mul(road.oneMinus()).mul(0.85)).mul(gone);
   const lit = mix(light.mul(1.6).add(0.75), 0.95, city),
-    black = way.c.sample(xz.div(way.wide)).rgb.div(way.mean).mul(way.tint).mul(lit),
     [cos, sin] = [Math.cos(TURN), Math.sin(TURN)],
-    askew = vec2(xz.x.mul(cos).sub(xz.y.mul(sin)), xz.x.mul(sin).add(xz.y.mul(cos))).div(flagged.wide),
+    grid = vec2(xz.x.mul(cos).sub(xz.y.mul(sin)), xz.x.mul(sin).add(xz.y.mul(cos))),
+    askew = grid.div(flagged.wide),
+    black = tarred(world, xz, grid).mul(lit),
     flags = flagged.c.sample(askew).rgb.div(flagged.mean).mul(flagged.tint).mul(0.95),
     slabs = mix(poured(world, xz), flags, city),
     shaded = smoothstep(0.02, 0.11, evenly(seen)).mul(0.3).add(0.7),
@@ -171,7 +181,7 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       ) as unknown as F,
       normal: normalMap(
         mix(way.n.sample(xz.div(way.wide)), flagged.n.sample(askew), city.mul(stone)),
-        vec2(grown.oneMinus().mul(0.8).add(0.2)),
+        vec2(mix(grown.oneMinus().mul(0.8).add(0.2), 1.7, road)),
       ) as unknown as V3,
     });
   m.colorNode = top.colour;
