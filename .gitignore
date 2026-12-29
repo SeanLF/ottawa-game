@@ -11,3 +11,4 @@ mirror/trial.txt
 .wrangler
 .move-home/
 dist-bare
+.vitest/
