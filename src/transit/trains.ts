@@ -24,6 +24,9 @@ import { clash, type Box } from "./sight";
 import { at, type Moment, open, type Path, type Raw, running, spot, TRAIN, type Trip, TUNNEL } from "./timetable";
 import { type Station, track } from "./track";
 import { tubes } from "./tube.ts";
+import { headbeams } from "../draw/blocks/headbeam.ts";
+import { now as skyNow } from "../draw/blocks/now.ts";
+import { addBeam } from "./beam.ts";
 
 export interface Rails extends Pick<Raw, "routes" | "signs" | "stops" | "paths" | "runs" | "trips"> {
   edges: number[];
@@ -114,6 +117,8 @@ export const trains = async (
     }),
   );
   const waiting = await queue(book, fleet, land, platform(raw, new Map(sections.map((s) => [s.id, s.doors]))));
+  const beam = headbeams(scene, how.most),
+    beamTint = new THREE.Color();
   const place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),
     up = new THREE.Vector3(),
@@ -274,6 +279,7 @@ export const trains = async (
     clock = now;
     runs = on;
     rides.length = 0;
+    beam.count = 0;
     way.step();
     leaf.value = me.dream;
     if (!on) {
@@ -375,12 +381,19 @@ export const trains = async (
               f.under,
             );
           m.put(place, look, far + me.lift * 0.6);
+          if (k === 0 && f.id === "rail-front" && skyNow.night.value > 0.05 && far < 260 && t.seen > 0.5)
+            addBeam(beam, beamTint, f, t.seed, "rail-front");
         }
         t.boxes.length = many;
         if (away < rules.watch) rides.push(...t.boxes);
       }
     }
     if (!his.live) tunnels.show(null);
+    beam.visible = beam.count > 0;
+    if (beam.count) {
+      beam.instanceMatrix.needsUpdate = true;
+      if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
+    }
     waiting.step(clock, dt);
   };
   return {
