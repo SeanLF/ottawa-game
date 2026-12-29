@@ -5,10 +5,18 @@ import { sheet, painted } from "../forms.ts";
 import { PRINT } from "../print.ts";
 import atlas from "./atlas.json" with { type: "json" };
 
+export type SignOutline = "octagon" | "triangle" | "diamond" | "pentagon" | "disc" | "rectangle";
 export interface SignRow {
   id: string;
   file: string;
   plate: [number, number, number, number];
+  outline: SignOutline;
+  wide: number;
+  high: number;
+  at?: number;
+  post?: number;
+  source: string;
+  licence: string;
   cell?: number;
   word?: [number, number] | null;
 }
@@ -16,12 +24,14 @@ export const SIGN_SHEET = atlas;
 export const SIGNS = atlas.signs as SignRow[];
 const CELLS = new Map(SIGNS.map((row) => [row.id, row.cell ?? -1])),
   PLATES = new Map(SIGNS.map((row) => [row.id, row.plate])),
+  BY_ID = new Map(SIGNS.map((row) => [row.id, row])),
   ACROSS = atlas.cell.across,
   ACROSS_WIDE = atlas.width / atlas.cell.wide,
   DOWN_HIGH = atlas.height / atlas.cell.high,
   GALV = "#8d9496",
   PALE = "#a7adae",
-  MARK = 176 / 255;
+  MARK = 176 / 255,
+  TOP = 2.72;
 export const signPage: { value: THREE.Texture | null } = { value: null };
 export const signTexture = (): THREE.Texture => {
   if (signPage.value) return signPage.value;
@@ -49,6 +59,49 @@ const outline = (spots: readonly (readonly [number, number])[]): Outline => {
   spots.forEach(([x, y], k) => (k ? shape.lineTo(x, y) : shape.moveTo(x, y)));
   shape.closePath();
   return shape;
+};
+const spotsOf = ({ outline: kind, wide, high }: SignRow): [number, number][] => {
+  const w = wide / 2,
+    h = high / 2;
+  if (kind === "octagon")
+    return Array.from({ length: 8 }, (_, k) => {
+      const a = (k + 0.5) * (Math.PI / 4);
+      return [w * Math.cos(a), h * Math.sin(a)];
+    });
+  if (kind === "triangle")
+    return [
+      [-w, h],
+      [w, h],
+      [0, -h],
+    ];
+  if (kind === "diamond")
+    return [
+      [0, h],
+      [w, 0],
+      [0, -h],
+      [-w, 0],
+    ];
+  if (kind === "pentagon") {
+    const shoulder = h - high * 0.327;
+    return [
+      [0, h],
+      [w, shoulder],
+      [w, -h],
+      [-w, -h],
+      [-w, shoulder],
+    ];
+  }
+  if (kind === "disc")
+    return Array.from({ length: 32 }, (_, k) => {
+      const a = (k / 32) * Math.PI * 2;
+      return [w * Math.cos(a), h * Math.sin(a)];
+    });
+  return [
+    [-w, -h],
+    [w, -h],
+    [w, h],
+    [-w, h],
+  ];
 };
 const face = (spots: readonly (readonly [number, number])[], z: number, id: string): THREE.BufferGeometry => {
   const g = painted(new ShapeGeometry(outline(spots)), "#ffffff", PRINT),
@@ -83,46 +136,25 @@ const post = (high: number, r: number, fine: boolean): THREE.BufferGeometry =>
     painted(rod(r, r, high + 0.2, { at: [0, (high - 0.2) / 2, 0], sides: fine ? 10 : 6 }), GALV),
     painted(rod(r * 2.4, r * 2.4, 0.04, { at: [0, 0.02, 0], sides: fine ? 14 : 6 }), GALV),
   ]);
-const octagon = (r: number): [number, number][] =>
-  Array.from({ length: 8 }, (_, k) => {
-    const a = (k + 0.5) * (Math.PI / 4);
-    return [r * Math.cos(a), r * Math.sin(a)];
-  });
-const stopSign = (fine: boolean): THREE.BufferGeometry => {
-  const r = 0.305 / Math.cos(Math.PI / 8),
-    y = 2.42,
-    rim = octagon(r);
+const signPlate = (row: SignRow, fine: boolean): THREE.BufferGeometry => {
+  const rim = spotsOf(row),
+    postHigh = row.post ?? TOP,
+    y = row.at ?? TOP - row.high / 2;
   return joined([
-    post(2.72, 0.029, fine),
+    post(postHigh, 0.029, fine),
     sheet(rim, 0.004, 0.039, PALE).translate(0, y, 0),
-    face(rim, 0.0395, "stop").translate(0, y, 0),
+    face(rim, 0.0395, row.id).translate(0, y, 0),
   ]);
 };
-const yieldSign = (fine: boolean): THREE.BufferGeometry => {
-  const y = 2.38,
-    rim: [number, number][] = [
-      [-0.38, 0.22],
-      [0.38, 0.22],
-      [0, -0.44],
-    ];
-  return joined([
-    post(2.62, 0.029, fine),
-    sheet(rim, 0.004, 0.039, PALE).translate(0, y, 0),
-    face(rim, 0.0395, "yield").translate(0, y, 0),
-  ]);
-};
-const stopArr = (fine: boolean): THREE.BufferGeometry => {
-  const r = 0.305 / Math.cos(Math.PI / 8),
-    y = 2.42,
-    rim = octagon(r);
-  return joined([
-    post(2.72, 0.029, fine),
-    sheet(rim, 0.004, 0.039, PALE).translate(0, y, 0),
-    face(rim, 0.0395, "stop_arr").translate(0, y, 0),
-  ]);
-};
-export const signMakers = {
-  stop_sign: stopSign,
-  stop_arr: stopArr,
-  yield_sign: yieldSign,
-};
+const makerOf =
+  (id: string) =>
+  (fine: boolean): THREE.BufferGeometry => {
+    const row = BY_ID.get(id);
+    if (!row) throw new Error(`no sign row for ${id}`);
+    return signPlate(row, fine);
+  };
+export const signMakers: Record<string, (fine: boolean) => THREE.BufferGeometry> = Object.fromEntries([
+  ...SIGNS.map((row) => [row.id, makerOf(row.id)]),
+  ["stop_sign", makerOf("stop")],
+  ["yield_sign", makerOf("yield")],
+]);

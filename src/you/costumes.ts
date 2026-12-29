@@ -1,6 +1,6 @@
 import { chance } from "../core/chance.ts";
 import { z } from "zod";
-import { CUTS, captain, tee, type Wear, WORN } from "../people/clothes.ts";
+import { CUTS, FACEPAINT, type Wear, WORN } from "../people/clothes.ts";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import raw from "./costumes.json" with { type: "json" };
 
@@ -18,24 +18,18 @@ const heard = z.strictObject({ today: z.array(text).min(1), old: z.array(text) }
     ])
     .optional();
 const sewn = z.strictObject({
-    says: either(text),
-    earn,
-    model: text,
-    cut: either(z.enum(CUTS)),
-    coat: either(colour),
-    accent: either(colour),
-    leather: either(colour),
-    pieces: z.array(z.enum(Object.keys(WORN) as [keyof typeof WORN, ...(keyof typeof WORN)[]])),
-    bodies: z.strictObject({ man: text, woman: text }),
-    heard,
-  }),
-  painted = z.strictObject({
-    says: either(text),
-    earn,
-    paint: z.enum(["shirt", "captain"]),
-    coat: either(colour),
-    heard,
-  });
+  says: either(text),
+  earn,
+  model: text,
+  cut: either(z.enum(CUTS)),
+  coat: either(colour),
+  accent: either(colour),
+  leather: either(colour),
+  pieces: z.array(z.enum(Object.keys(WORN) as [keyof typeof WORN, ...(keyof typeof WORN)[]])),
+  bodies: z.strictObject({ man: text, woman: text }),
+  heard,
+  facePaint: z.boolean().optional(),
+});
 export type Earn = NonNullable<z.infer<typeof earn>>;
 const dress = z.strictObject({ top: text, topColour: text, trousers: text, trousersColour: text });
 export const outfits = z
@@ -75,18 +69,18 @@ const metres = z.number().positive(),
         salutes: z.strictObject({ far: metres, sees: part, lasts: metres }),
       }),
       outfits: z.unknown(),
-      costumes: z.record(z.string(), z.union([sewn, painted])),
+      costumes: z.record(z.string(), sewn),
     })
     .parse(raw),
-  table = costumes as Record<Costumed, z.infer<typeof sewn> | z.infer<typeof painted>>;
+  table = costumes as Record<Costumed, z.infer<typeof sewn>>;
 export const COSTUMES = Object.keys(raw.costumes) as [Costumed, ...Costumed[]];
 export const earns = (id: Costumed | Outfit): Earn | null =>
   (id in outfits ? outfits[id as Outfit] : table[id as Costumed]).earn ?? null;
 export interface Costume {
   id: Costumed;
-  model: string | null;
-  person: string | null;
-  cut: (typeof CUTS)[number] | null;
+  model: string;
+  person: string;
+  cut: (typeof CUTS)[number];
   wear: Wear;
   hat: string | false;
 }
@@ -95,15 +89,6 @@ const of = <T>(v: T | { man: T; woman: T }, body: Body): T =>
   ink = (c: string): number => Number.parseInt(c.slice(1), 16);
 export const costumeOf = (id: Costumed, body: Body): Costume => {
   const c = table[id];
-  if ("paint" in c)
-    return {
-      id,
-      model: null,
-      person: null,
-      cut: null,
-      hat: false,
-      wear: c.paint === "captain" ? captain(ink(of(c.coat, body))) : tee(ink(of(c.coat, body)), true, true),
-    };
   const person = c.bodies[body],
     suits = wardrobe.suits as Record<string, { row: { hat?: string | false } } | undefined>,
     olden = wardrobe.olden.people as Record<string, { hat: string | false } | undefined>;
@@ -117,7 +102,7 @@ export const costumeOf = (id: Costumed, body: Body): Costume => {
       ink(of(c.coat, body)),
       ink(of(c.accent, body)),
       ink(of(c.leather, body)),
-      c.pieces.reduce((n, p) => n + WORN[p], 16),
+      c.pieces.reduce((n, p) => n + WORN[p], 16 + (c.facePaint ? FACEPAINT : 0)),
     ],
   };
 };

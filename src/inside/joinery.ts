@@ -74,31 +74,10 @@ const gown = ({ kit, spot, t, z: foot, put }: Tools, cloth: Tint, sash: boolean,
     undefined,
     true,
   );
-  const lap = [
-    [0.16, 0.6],
-    [0.36, 0.61],
-    [0.52, 0.57],
-    [0.6, 0.44],
-    [0.6, 0.16],
-  ];
-  kit.paint.sheet(
-    lap.map(([ahead, up]) =>
-      [
-        [-0.33, 0.14],
-        [-0.26, 0],
-        [-0.13, 0],
-        [-0.05, 0.05],
-        [0.05, 0.05],
-        [0.13, 0],
-        [0.26, 0],
-        [0.33, 0.14],
-      ].map(([left, sag]): Spot => {
-        const [x, y] = spot(left, ahead);
-        return [x, y, z + up - (up > 0.2 ? sag : 0)];
-      }),
-    ),
-    cloth,
-  );
+  put("wood", [-0.027, 0.027], [-0.24, 0.24], [1.1, 1.125]);
+  put("paint", [-0.011, 0.011], [-0.009, 0.009], [1.12, 1.23], DARK);
+  put("paint", [-0.011, 0.011], [-0.009, 0.052], [1.221, 1.239], DARK);
+  put("paint", [-0.011, 0.011], [0.034, 0.052], [1.197, 1.23], DARK);
   const band = (from: [number, number], to: [number, number], wide: number, tint: Tint): void => {
     kit.paint.sheet(
       Array.from({ length: 9 }, (_, k) => {
@@ -246,14 +225,18 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
   leaf: ({ kit, line, leaf, half, t, z }) => {
     kit.metal.face(line(0.02, half), z + (t.size[1] ?? 3), leaf(half, 0, t.wide), [], GREY(1.7), 0.04);
   },
-  tv: ({ put, half, t }) => {
+  tv: ({ put, half, t, kit, spot, z }) => {
     const up = t.size[1] ?? 2.2,
       high = t.wide * 0.56;
     put("paint", [0.04, 0.1], [-half, half], [up, up + high], DARK);
     put("paint", [0, 0.05], [-0.15, 0.15], [up + high * 0.3, up + high * 0.7], DARK);
+    kit.glow.emit(spot(0, 0.105), z + up + high / 2, {
+      area: (t.wide - 0.08) * (high - 0.08),
+      normal: [Math.cos(t.turn), 0, -Math.sin(t.turn)],
+    });
     put("glow", [0.1, 0.104], [-half + 0.04, half - 0.04], [up + 0.04, up + high - 0.04], [0.05, 0.075, 0.09]);
   },
-  face: ({ kit, line, put, half, t, z }) => {
+  face: ({ kit, line, put, half, spot, t, z }) => {
     const up = t.size[1] ?? 1.2,
       high = t.size[2] ?? 2.6,
       wide = t.wide,
@@ -262,6 +245,10 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
         Array.from({ length: 28 }, (_, k) => [a * Math.cos((k * Math.PI) / 14), y + b * Math.sin((k * Math.PI) / 14)]),
       row = line(0.08, half);
     put("paint", [0, 0.07], [-half - 0.06, half + 0.06], [up - 0.06, up + high + 0.06], DARK);
+    kit.glow.emit(spot(0, 0.1), z + up + high / 2, {
+      area: wide * high,
+      normal: [Math.cos(t.turn), 0, -Math.sin(t.turn)],
+    });
     kit.glow.face(
       row,
       z + up,
@@ -701,7 +688,7 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       put("wood", [mid - 0.3, mid - 0.24], [-half + 0.05, half - 0.05], [up, up + 0.92], GREY(0.92));
     }
   },
-  stove: ({ kit, t, z, put }) => {
+  stove: ({ kit, t, z, put, spot }) => {
     const high = t.size[1] ?? 6,
       iron: Tint = [0.028, 0.028, 0.03];
     put("metal", [-0.55, 0.55], [-0.55, 0.55], [0, 0.02], GREY(0.5));
@@ -729,6 +716,7 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       iron,
       20,
     );
+    kit.glow.emit(spot(0, 0.33), z + 0.49);
     put("glow", [0.3, 0.32], [-0.13, 0.13], [0.4, 0.58], [0.95, 0.28, 0.04]);
     kit.glow.turned(
       t.at,
@@ -800,6 +788,7 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
         GREY(1.1),
         10,
       );
+      kit.glow.emit(at, z + 0.32);
       kit.glow.turned(
         at,
         z + 0.2,
@@ -830,6 +819,7 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       GREY(1.1),
       10,
     );
+    kit.glow.emit(at, z + 0.17);
     kit.glow.turned(
       at,
       z + 0.05,
@@ -908,7 +898,8 @@ export const JOINERY: Record<string, (k: Tools) => void> = {
       28,
     );
   },
-  terminal: ({ put }) => {
+  terminal: ({ put, kit, spot, z }) => {
+    kit.glow.emit(spot(0, 0), z + 1.045, { area: 0.3 * 0.5, normal: [0, 1, 0] });
     put("wood", [-0.2, 0.2], [-0.3, 0.3], [0, 1], GREY(0.7));
     put("paint", [-0.18, 0.18], [-0.28, 0.28], [1, 1.04], DARK);
     put("glow", [-0.15, 0.15], [-0.25, 0.25], [1.04, 1.044], [0.12, 0.5, 0.55]);

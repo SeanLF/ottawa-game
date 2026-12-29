@@ -8,14 +8,15 @@ import { MeshoptDecoder } from "meshoptimizer";
 import type { BufferGeometry } from "three";
 import { z } from "zod";
 import builderRaw from "../../builder/kinds.json" with { type: "json" };
-import { itemKind, itemKinds, type Kind, kindLight, kindReaches } from "../design/item-kind.ts";
+import { itemKind, itemKinds, type Kind, kindReaches } from "../design/item-kind.ts";
 import rules from "../design/item-rules.json" with { type: "json" };
 import { kindTop, missingSolid } from "../design/item-rules.ts";
 import { fountainShapes } from "../fountains/shape.ts";
 import { siteShapes, withSites } from "../sites/index.ts";
+import { kindLight } from "./lamps.ts";
 import { FLOOD, GLOW } from "./forms.ts";
 import { codeOf, PRINT } from "./print.ts";
-import { type Row, type Shape, type Stock, stockLists } from "./stock.ts";
+import { type Row, type Shape, type Stock, stockLists, updateLights } from "./stock.ts";
 import { forms, madeOf, withWorks, works } from "./works.ts";
 
 const named = (kind: Kind) => kind.looks.flatMap(({ parts }) => parts.map(([name]) => name));
@@ -186,4 +187,19 @@ test("invalid kind values fail validation", () => {
     { solid: [[0, 0, 0]] },
   ])
     assert.equal(itemKinds.safeParse([{ ...kind, ...fault }]).success, false, JSON.stringify(fault));
+});
+
+test("existing packs get the authored lights without changing kit indices", () => {
+  const cobra = builderRaw.find(({ name }) => name === "lamp_cobra") as unknown as Kind,
+    low = builderRaw.find(({ name }) => name === "lamp_low") as unknown as Kind,
+    oldCobra = {
+      ...cobra,
+      light: { colour: "#ffe1b8", strength: 1, reach: 11, at: [2.2, 0, 8.5] as [number, number, number] },
+    },
+    newLight = { lumens: 700, kelvin: 2200, at: [0.7, 0, 2.8] as [number, number, number] },
+    data = { pack: "", signals: { poles: [], beams: [], heads: [] }, kinds: [oldCobra, { ...low, light: newLight }] };
+  const [first, second] = updateLights(data).kinds!;
+  assert.equal(first, oldCobra);
+  assert.deepEqual(first.light, cobra.light);
+  assert.equal(second.light, newLight);
 });

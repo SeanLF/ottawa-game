@@ -40,7 +40,6 @@ export const decoratedGlow = (scene: THREE.Scene) => {
   const own = new THREE.Group().add(bars, under);
   own.matrixAutoUpdate = false;
   own.visible = false;
-  bars.frustumCulled = under.frustumCulled = false;
   scene.add(own);
   return {
     begin: (): void => {

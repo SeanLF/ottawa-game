@@ -3,9 +3,10 @@ import { inFront, outOf, sideOf, spotOf } from "../inside/lanes.ts";
 import type { Door } from "../inside/plan.ts";
 import { iced } from "../rinks/clear.ts";
 import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
-import { type Kind, kindLight } from "../design/item-kind.ts";
+import type { Kind } from "../design/item-kind.ts";
 import { kindTop } from "../design/item-rules.ts";
 import type { Level, Row } from "./stock.ts";
+import { kindLight, lampTone, lightParts } from "./lamps.ts";
 import { signShape } from "./signs/index.ts";
 
 const LOTS = 9973,
@@ -94,8 +95,8 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
       });
     }
     const lit = kindLight(kind);
-    if (lit) {
-      const [out, side, up] = lit.at;
+    for (const part of lit ? lightParts(lit) : []) {
+      const [out, side, up] = part.at;
       parts.push({
         ...base,
         shape: POOL,
@@ -103,12 +104,13 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         up: 0.09,
         turn: 0,
         long: 1,
-        size: size * lit.reach * 2,
-        tone: [...linear(lit.colour), lit.strength],
+        size,
+        tone: lampTone(part),
         reach: 420,
         near: 0,
-        ...(up > 0 && { lightHigh: up * size }),
-        ...(lit.aim && { lightDown: true }),
+        lightHeight: up * size - 0.09,
+        ...(side !== lit?.at[1] && { lightEdge: true }),
+        ...(part.aim && { lightDown: true }),
       });
     }
     for (const [out, side, r] of kind.solid)

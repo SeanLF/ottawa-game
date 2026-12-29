@@ -46,7 +46,7 @@ export const dots = (a: Point, b: Point, every: number, r: number): Post[] => {
     r,
   }));
 };
-const net = (
+export const net = (
   h: Heap,
   n: Netting,
   court: Court,

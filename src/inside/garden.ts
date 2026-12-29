@@ -372,7 +372,7 @@ export const lanterns = (
     mesh.setMatrixAt(k, m.makeScale(r, r * 0.86, r).setPosition(x, ceiling - drop - r, -y));
     wood.box([x - 0.008, y, x + 0.008, y], ceiling - drop, ceiling, 0.016, [0.12, 0.08, 0.05]);
   });
-  mesh.frustumCulled = false;
+  mesh.computeBoundingSphere();
   return mesh;
 };
 export const awning = (a: Segment, n: Point, z: number, tone: Tint, { wall, wood }: Shells): void => {

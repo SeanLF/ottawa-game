@@ -10,7 +10,7 @@ import type { far } from "../far";
 import type { furniture } from "../furniture";
 import type { player } from "../player/player";
 import { catalog } from "./items-catalog";
-import { kindLight } from "../design/item-kind.ts";
+import { kindLight } from "../furniture/lamps.ts";
 import { galleryLights } from "./items-lights.ts";
 import { looseGas } from "./items-buildings.ts";
 import { type Exhibit, type ItemRow, layout, nearestView, type Place } from "./items-layout";
@@ -22,6 +22,7 @@ import { usedIn } from "./items-used";
 import { ItemsPanel } from "./items-panel";
 import tags from "../contracts/tags.json";
 import { tagged } from "../contracts/tags.ts";
+import { floors } from "./items-floors.ts";
 import { labels } from "./items-labels.ts";
 import data from "./items.json" with { type: "json" };
 
@@ -119,7 +120,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
   addEventListener("pagehide", () => Object.assign(me, before), { capture: true, once: true });
   Object.assign(me, {
     x: field.x,
-    y: field.y - spacing.startBack,
+    y: field.y,
     look: north,
     tilt: spacing.tilt,
     lift: 0,
@@ -157,6 +158,7 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
           byName = new Map(all.map((source) => [source.name, source])),
           used = usedIn(stock.list.kinds, stock.list.rows);
         plot.extend(places);
+        void floors(scene, rows);
         const plaques = labels(scene, rows);
         let draw = (_selected?: Place) => {},
           scan = () => {},
@@ -165,22 +167,22 @@ export const items = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<t
         const glowLights = galleryLights(scene, places, show.lit);
         scan = show.scan;
         const visit = (place: Place) => {
-          const { x, viewY, viewTilt } = place;
+          const { viewX, viewY, viewTilt, turn } = place;
           show.choose(place);
-          walker.put(x, viewY, { lift: 0, tilt: viewTilt });
-          walker.turn(north);
+          walker.put(viewX, viewY, { lift: 0, tilt: viewTilt });
+          walker.turn(north + turn * (Math.PI / 2));
           scan();
         };
         Object.assign(lab, { items: places, stuff: stock, loaded: () => show.loaded() });
         draw = panel(rows, visit, notes, used);
-        if (places[0]) visit(places[0]);
         setInterval(() => {
           show.eye(me.x, me.y);
           plaques.look(me.x, me.y);
           scan();
           glowLights();
           const near = nearestView(places, me.x, me.y);
-          const close = near && Math.hypot(near.x - me.x, near.viewY - me.y) <= spacing.viewGap + 2 ? near : undefined;
+          const close =
+            near && Math.hypot(near.viewX - me.x, near.viewY - me.y) <= spacing.viewGap + 2 ? near : undefined;
           if (close && close.id !== picked) {
             picked = close.id;
             show.choose(close);

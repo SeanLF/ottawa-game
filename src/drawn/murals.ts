@@ -131,7 +131,7 @@ export const murals = async (
     turn = new THREE.Quaternion(),
     size = new THREE.Vector3(),
     up = new THREE.Vector3(0, 1, 0);
-  Object.assign(all, { name: "murals", frustumCulled: false, receiveShadow: true, count: 0, visible: false });
+  Object.assign(all, { name: "murals", receiveShadow: true, count: 0, visible: false });
   scene.add(all);
   let since = AGAIN;
   const found = ({ fronts, roof }: Block): Panel[] =>
@@ -178,6 +178,7 @@ export const murals = async (
       });
       all.count = list.length;
       all.instanceMatrix.needsUpdate = cells.needsUpdate = sizes.needsUpdate = rects.needsUpdate = true;
+      all.boundingSphere = null;
     },
   };
 };

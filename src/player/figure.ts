@@ -20,13 +20,13 @@ import { personSurface } from "../people/person-surface.ts";
 import { closed, playerPose, tucked } from "./figure-pose.ts";
 import { moves } from "../draw/blocks/moves.ts";
 import { bytesOf } from "../packed/binary";
-import { dressed as feasted } from "../you/feast.ts";
+import { feasts } from "../you/feast.ts";
+import type { Recipe } from "../you/recipe.ts";
 import * as THREE from "three";
 import { sunWay, uni } from "../core/core";
 import { MINE } from "../people/mine";
 import { crowdDay } from "../events/mass/areas";
-import { RED } from "../events/guests";
-import { BARE, captain, chillOf, coated, CUTS, olden, oldWear, rimOf, tee, wearOf, WORN } from "../people/clothes";
+import { BARE, chillOf, coated, CUTS, olden, oldWear, rimOf, wearOf, WORN } from "../people/clothes";
 import { puts } from "../people/fine.ts";
 import { type Met, type Mood, moodOf } from "../people/mood.ts";
 import { past } from "../core/past";
@@ -111,11 +111,21 @@ export const figure = async (
   sized: "here" | "ride" | "real" = "here",
 ) => {
   const mine = id === MINE.body,
-    bodyFor = (): string => (mine ? chosenKey() : id),
-    dressed = (): Promise<Look> => (mine ? lookOf(chosen()) : library(id));
-  const first = bodyFor();
+    feast = feasts();
+  let heroic = false;
+  const wants = (): Recipe | null => {
+      if (!mine) return null;
+      const recipe = chosen(),
+        day = !indoors && crowdDay();
+      if (!day) heroic = false;
+      return feast(day, recipe.costume) ? { ...recipe, costume: heroic ? "captain" : "shirt" } : recipe;
+    },
+    bodyFor = (recipe: Recipe | null): string =>
+      recipe ? (recipe === chosen() ? chosenKey() : `${chosenKey()} ${recipe.costume}`) : id,
+    dressed = (recipe: Recipe | null): Promise<Look> => (recipe ? lookOf(recipe) : library(id)),
+    first = wants();
   let [body, table] = await Promise.all([
-    dressed(),
+    dressed(first),
     typeof poses === "string" ? bytesOf(`/models/folk/${poses.includes(".") ? poses : `${poses}.bones`}`) : poses,
   ]);
   const live = table instanceof Uint16Array,
@@ -157,7 +167,7 @@ export const figure = async (
   let drawn = cells,
     palms = feel.uHands.value,
     thumbs = feel.uThumbs.value,
-    asked = first;
+    asked = bodyFor(first);
   let build: Build | null = null;
   const tall = height.value,
     tell = (first: number, count: number, holds: boolean): void => {
@@ -251,18 +261,14 @@ export const figure = async (
   let cold = -1,
     era = false,
     armed = false,
-    suit: Suit | null = null,
-    feast = false,
-    heroic = false;
+    suit: Suit | null = null;
   const weather = (): void => {
     const { month } = world.get(),
       now = indoors ? 0 : chillOf(month, skies().snow),
       { costume } = body,
       then = past() && !indoors && !costume,
       bought = then || indoors ? null : costume ? kit.lent() : kit.suit();
-    const party = mine && feasted(crowdDay(), world.get().who.costume);
-    if (now === cold && era === then && bought === suit && party === feast) return;
-    feast = party;
+    if (now === cold && era === then && bought === suit) return;
     cold = now;
     suit = bought;
     era = then;
@@ -273,18 +279,14 @@ export const figure = async (
     const own = bought ? null : costume;
     const put = (g: THREE.BufferGeometry): void => {
       if (now !== cold || was !== era || bought !== suit || his !== body) return;
-      const [coat, accent, leather, on] = party
-        ? heroic
-          ? captain(RED)
-          : tee(RED, true, true)
-        : own
-          ? own.wear
-          : old
-            ? oldWear(person, row, now, MINE.own)
-            : bought
-              ? suited(wearOf(row, now, MINE.own), bought)
-              : wearOf(row, now, MINE.own);
-      const nextCut = cutOf(party || (own && !own.model) ? row.cut : (own?.cut ?? old?.cut ?? bought?.cut ?? row.cut));
+      const [coat, accent, leather, on] = own
+        ? own.wear
+        : old
+          ? oldWear(person, row, now, MINE.own)
+          : bought
+            ? suited(wearOf(row, now, MINE.own), bought)
+            : wearOf(row, now, MINE.own);
+      const nextCut = cutOf(own?.cut ?? old?.cut ?? bought?.cut ?? row.cut);
       cut.value = nextCut;
       wear.value.set(coat, accent, leather, 0);
       dons(helmeted ? on & ~WORN.hat : on);
@@ -296,8 +298,7 @@ export const figure = async (
       );
       skinned.geometry = g;
     };
-    if (party || (own && !own.model)) put(summer);
-    else if (own || old || bought || coated(row, now))
+    if (own || old || bought || coated(row, now))
       his.in(own?.model ?? old?.model ?? "coat-3").then(put, (e: unknown) => {
         console.warn("no coat", String(e));
       });
@@ -310,10 +311,11 @@ export const figure = async (
     return past() ? (olden(person, row, now)?.model ?? null) : kit.suit() || coated(row, now) ? "coat-3" : null;
   };
   const changes = (): void => {
-    const next = bodyFor();
+    const recipe = wants(),
+      next = bodyFor(recipe);
     if (next === asked) return;
     asked = next;
-    dressed()
+    dressed(recipe)
       .then(async (look) => {
         const model = wears(look);
         await Promise.all([model ? look.in(model).catch(() => null) : null, look.fine?.().catch(() => null)]);
@@ -385,12 +387,11 @@ export const figure = async (
   };
   return {
     hero: (): boolean => {
-      if (!heroic) {
+      if (!indoors && crowdDay() && feast(true, chosen().costume) && !heroic) {
         heroic = true;
-        cold = -1;
-        weather();
+        changes();
       }
-      return feast || body.costume?.id === "captain";
+      return body.costume?.id === "captain";
     },
     caped: (): boolean => body.costume?.id === "captain",
     whole,

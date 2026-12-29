@@ -1,4 +1,5 @@
-import { backed } from "./print.ts";
+import { backed, codeOf } from "./print.ts";
+import { FLOOD, GLOW } from "./forms.ts";
 import { modelOf } from "../packed/binary.ts";
 import { finished } from "./finish.ts";
 import * as THREE from "three";
@@ -10,7 +11,8 @@ import { siteShapes, withSites } from "../sites/index.ts";
 import { forms, withWorks } from "./works.ts";
 import boxes from "../green/small.json" with { type: "json" };
 import { fountainShapes } from "../fountains/shape.ts";
-import type { Kind } from "../design/item-kind.ts";
+import type { Kind, Light } from "../design/item-kind.ts";
+import kinds from "../../builder/kinds.json" with { type: "json" };
 import { leaves, resolve } from "../design/things.ts";
 
 export type Level = "near" | "far" | "speck";
@@ -48,12 +50,20 @@ export interface Stock {
   rows?: Record<string, Row[]>;
   covers?: Record<string, Cover[]>;
 }
-const HOME = "/models/kit/";
-export const stockLists = ["furniture-10.json", "furniture-9.json", "furniture-8.json"];
+const HOME = "/models/kit/",
+  authoredLights = new Map(kinds.flatMap(({ name, light }) => (light ? [[name, light as Light] as const] : [])));
+export const updateLights = (data: Stock): Stock => {
+  for (const kind of data.kinds ?? []) {
+    const light = authoredLights.get(kind.name);
+    if (light && (!kind.light || "strength" in kind.light)) kind.light = light;
+  }
+  return data;
+};
+export const stockLists = ["furniture-11.json", "furniture-10.json", "furniture-9.json", "furniture-8.json"];
 const listed = async (): Promise<Stock> => {
   for (const name of stockLists) {
     const r = await fetch(HOME + name);
-    if (r.ok) return r.json() as Promise<Stock>;
+    if (r.ok) return updateLights(await r.json());
   }
   throw new Error("the list of furniture is missing");
 };
@@ -62,6 +72,13 @@ export const lines = async (): Promise<Fences | null> => {
   return r.ok ? (r.json() as Promise<Fences>) : null;
 };
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
+const tintEmitter = (shape: THREE.BufferGeometry, name: string): void => {
+  const light = authoredLights.get(name);
+  if (!light || !("colour" in light)) return;
+  const dye = shape.getAttribute("dye"),
+    { r, g, b } = new THREE.Color(light.colour).getRGB(new THREE.Color(), THREE.SRGBColorSpace);
+  for (let k = 0; k < dye.count; k += 1) if ([GLOW, FLOOD].includes(codeOf(dye.getW(k)))) dye.setXYZ(k, r, g, b);
+};
 const plain = (from: THREE.BufferGeometry, at: THREE.Matrix4): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry();
   for (const [name, size] of Object.entries(SIZES)) {
@@ -108,6 +125,7 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
     if (!m.isMesh) return;
     const name = o.name.slice(0, cut);
     const shape = backed(plain(m.geometry, m.matrixWorld));
+    tintEmitter(shape, name);
     if (name in boxes.boxes) stripped(shape);
     found.set(name, { ...found.get(name), [o.name.slice(cut + 1)]: shape });
   });

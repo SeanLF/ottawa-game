@@ -475,6 +475,7 @@ export const HOTEL: Record<string, (k: Tools) => void> = {
       GREY(0.75),
       20,
     );
+    kit.glow.emit(t.at, z + 1.1);
     lamp(k, t.at, z + 0.6, 1.25);
   },
   paper: ({ kit, spot, z }) => {

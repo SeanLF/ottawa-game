@@ -20,7 +20,6 @@ export const phones = (scene: THREE.Scene, most: number) => {
   });
   box.setAttribute("color", new THREE.BufferAttribute(tone, 3));
   const mesh = Object.assign(new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ vertexColors: true }), most), {
-    frustumCulled: false,
     count: 0,
     visible: false,
   });
@@ -35,6 +34,7 @@ export const phones = (scene: THREE.Scene, most: number) => {
     end: (): void => {
       mesh.visible = mesh.count > 0;
       if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
     },
   };
 };

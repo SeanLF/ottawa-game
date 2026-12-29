@@ -85,8 +85,8 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
     ahead = new THREE.Vector3(1, 0, 0),
     hot = new THREE.Color(0xffb45c),
     white = new THREE.Color(0xfff3d8);
-  Object.assign(bodies, { frustumCulled: false, count: 0, name: "missiles" });
-  Object.assign(lights, { frustumCulled: false, count: 0, renderOrder: 13, name: "flares" });
+  Object.assign(bodies, { visible: false, count: 0, name: "missiles" });
+  Object.assign(lights, { visible: false, count: 0, renderOrder: 13, name: "flares" });
   for (let k = 0; k < LIGHTS; k += 1) lights.setColorAt(k, white);
   scene.add(bodies, lights);
   const pilots: Hangs[] = [];
@@ -117,6 +117,7 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
         lights.setColorAt(k, g.hot ? hot : white);
       }
       bodies.instanceMatrix.needsUpdate = lights.instanceMatrix.needsUpdate = true;
+      bodies.boundingSphere = lights.boundingSphere = null;
       if (lights.instanceColor) lights.instanceColor.needsUpdate = true;
       bodies.visible = bodies.count > 0;
       lights.visible = lights.count > 0;

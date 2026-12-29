@@ -26,7 +26,7 @@ const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
 });
-const pisteSkin = (): Surface =>
+export const pisteSkin = (): Surface =>
   Object.assign(
     new Surface("piste", () => {
       const lane = varying(attribute<"vec2">("lane", "vec2")) as unknown as V2,
@@ -84,6 +84,59 @@ const awaited = (all: readonly Piste[], load: () => Promise<(dt: number, out: bo
       });
   };
 };
+export const ribbon = (
+  all: readonly Piste[],
+  x: number,
+  y: number,
+  height: Height,
+  on: ReturnType<typeof covered>,
+): { geometry: THREE.BufferGeometry; holes: number } => {
+  const at: number[] = [],
+    up: number[] = [],
+    lane: number[] = [],
+    kind: number[] = [],
+    index: number[] = [];
+  let holes = 0;
+  on.clear();
+  for (const p of all)
+    if (near(p, x, y, REACH))
+      for (const rough of pieces(p, x, y, REACH)) {
+        const run = finer(rough, 2),
+          side = sideways(run);
+        let far = 0;
+        run.forEach(([px, py], k) => {
+          const base = at.length / 3;
+          if (k) {
+            far += Math.hypot(px - run[k - 1][0], py - run[k - 1][1]);
+            on.add(run[k - 1], [px, py]);
+          }
+          for (let q = 0; q <= ACROSS; q += 1) {
+            const off = ((q / ACROSS) * 2 - 1) * HALF,
+              ex = px + side[k][0] * off,
+              ey = py + side[k][1] * off,
+              z = height(ex, ey);
+            if (z === null) holes += 1;
+            at.push(ex, (z ?? -999) + LIFT, -ey);
+            up.push(0, 1, 0);
+            lane.push(off, far);
+            kind.push(p.classic ? 1 : 0, p.skating ? 1 : 0);
+          }
+          if (k && at.slice((base - ACROSS - 1) * 3).every((v, n) => n % 3 !== 1 || v > -900))
+            for (let q = 0; q < ACROSS; q += 1) {
+              const a = base - ACROSS - 1 + q,
+                b = base + q;
+              index.push(a, b, a + 1, a + 1, b, b + 1);
+            }
+        });
+      }
+  const geometry = new THREE.BufferGeometry()
+    .setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
+    .setAttribute("normal", new THREE.Float32BufferAttribute(up, 3))
+    .setAttribute("lane", new THREE.Float32BufferAttribute(lane, 2))
+    .setAttribute("kind", new THREE.Float32BufferAttribute(kind, 2))
+    .setIndex(index);
+  return { geometry, holes };
+};
 export const pistes = async (scene: THREE.Scene, height: Height) => {
   const [all, paved] = await Promise.all([lines("pistes"), lines("rolls")]),
     onSkis = awaited(all, () => skiers(scene, all, height, STANDS)),
@@ -93,55 +146,14 @@ export const pistes = async (scene: THREE.Scene, height: Height) => {
   let x = Infinity,
     y = Infinity,
     holes = 0;
-  Object.assign(mesh, { name: "pistes", receiveShadow: true, frustumCulled: false, visible: false, renderOrder: 3 });
+  Object.assign(mesh, { name: "pistes", receiveShadow: true, visible: false, renderOrder: 3 });
   scene.add(mesh);
   const build = (): void => {
-    const at: number[] = [],
-      up: number[] = [],
-      lane: number[] = [],
-      kind: number[] = [],
-      index: number[] = [];
-    holes = 0;
-    on.clear();
-    for (const p of all)
-      if (near(p, x, y, REACH))
-        for (const rough of pieces(p, x, y, REACH)) {
-          const run = finer(rough, 2),
-            side = sideways(run);
-          let far = 0;
-          run.forEach(([px, py], k) => {
-            const base = at.length / 3;
-            if (k) {
-              far += Math.hypot(px - run[k - 1][0], py - run[k - 1][1]);
-              on.add(run[k - 1], [px, py]);
-            }
-            for (let q = 0; q <= ACROSS; q += 1) {
-              const off = ((q / ACROSS) * 2 - 1) * HALF,
-                ex = px + side[k][0] * off,
-                ey = py + side[k][1] * off,
-                z = height(ex, ey);
-              if (z === null) holes += 1;
-              at.push(ex, (z ?? -999) + LIFT, -ey);
-              up.push(0, 1, 0);
-              lane.push(off, far);
-              kind.push(p.classic ? 1 : 0, p.skating ? 1 : 0);
-            }
-            if (k && at.slice((base - ACROSS - 1) * 3).every((v, n) => n % 3 !== 1 || v > -900))
-              for (let q = 0; q < ACROSS; q += 1) {
-                const a = base - ACROSS - 1 + q,
-                  b = base + q;
-                index.push(a, b, a + 1, a + 1, b, b + 1);
-              }
-          });
-        }
+    const laid = ribbon(all, x, y, height, on);
+    holes = laid.holes;
     mesh.geometry.dispose();
-    mesh.geometry = new THREE.BufferGeometry()
-      .setAttribute("position", new THREE.Float32BufferAttribute(at, 3))
-      .setAttribute("normal", new THREE.Float32BufferAttribute(up, 3))
-      .setAttribute("lane", new THREE.Float32BufferAttribute(lane, 2))
-      .setAttribute("kind", new THREE.Float32BufferAttribute(kind, 2))
-      .setIndex(index);
-    mesh.visible = index.length > 0;
+    mesh.geometry = laid.geometry;
+    mesh.visible = laid.geometry.index!.count > 0;
   };
   let waited = 0;
   return {

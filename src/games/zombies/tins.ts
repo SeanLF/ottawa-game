@@ -30,7 +30,7 @@ const box = (
   const g = soft(x, y, z, r).translate(ax, ay, az);
   return toned(g.index ? g.toNonIndexed() : g, tone);
 };
-const aid = (): THREE.BufferGeometry =>
+export const aid = (): THREE.BufferGeometry =>
   mergeGeometries([
     box(0.34, 0.15, 0.24, [0, 0.075, 0], GREEN, 0.02),
     box(0.15, 0.006, 0.05, [0, 0.151, 0], WHITE, 0.002),
@@ -38,7 +38,7 @@ const aid = (): THREE.BufferGeometry =>
     box(0.1, 0.034, 0.006, [0, 0.075, 0.121], WHITE, 0.002),
     box(0.034, 0.1, 0.006, [0, 0.075, 0.121], WHITE, 0.002),
   ]);
-const rounds = (): THREE.BufferGeometry =>
+export const rounds = (): THREE.BufferGeometry =>
   mergeGeometries([
     box(0.32, 0.18, 0.17, [0, 0.09, 0], OLIVE, 0.012),
     box(0.33, 0.02, 0.18, [0, 0.185, -0.012], DARK, 0.006),
@@ -50,7 +50,7 @@ const rounds = (): THREE.BufferGeometry =>
       return toned(g, BRASS);
     }),
   ]);
-const crate = (): THREE.BufferGeometry =>
+export const crate = (): THREE.BufferGeometry =>
   mergeGeometries([
     box(0.62, 0.28, 0.38, [0, 0.14, 0], OLIVE, 0.025),
     box(0.65, 0.06, 0.41, [0, 0.28, 0], GREEN, 0.015),
@@ -70,7 +70,7 @@ export const tins = (scene: THREE.Scene, stays: number) => {
   const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
     const mesh = new THREE.InstancedMesh(g, m, MOST);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    Object.assign(mesh, { name, frustumCulled: false, count: 0, visible: false });
+    Object.assign(mesh, { name, count: 0, visible: false });
     scene.add(mesh);
     return mesh;
   };
@@ -101,6 +101,7 @@ export const tins = (scene: THREE.Scene, stays: number) => {
       for (const mesh of all) {
         mesh.visible = mesh.count > 0;
         mesh.instanceMatrix.needsUpdate = true;
+        mesh.boundingSphere = null;
       }
     },
     stow: (): void => {

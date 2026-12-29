@@ -152,6 +152,11 @@ const trails = (where: THREE.DataTexture) => {
   });
   return { mesh, show };
 };
+export const attitude = (ahead: THREE.Vector3, up: THREE.Vector3, into: THREE.Matrix4): THREE.Matrix4 => {
+  const x = new THREE.Vector3(ahead.x, ahead.z, -ahead.y),
+    y = new THREE.Vector3(up.x, up.z, -up.y);
+  return into.makeBasis(x, y, new THREE.Vector3().crossVectors(x, y));
+};
 export const flock = async (scene: THREE.Object3D) => {
   const planes = Object.assign(new THREE.InstancedMesh(tutor(), livery(), PLANES), {
       frustumCulled: false,
@@ -162,9 +167,6 @@ export const flock = async (scene: THREE.Object3D) => {
     { mesh: smoke, show } = trails(await tails()),
     sound = roar(),
     axes = new THREE.Matrix4(),
-    x = new THREE.Vector3(),
-    y = new THREE.Vector3(),
-    z = new THREE.Vector3(),
     size = new THREE.Vector3(),
     eye = uni.uMe.value;
   planes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -179,10 +181,7 @@ export const flock = async (scene: THREE.Object3D) => {
     for (let p = 0; planes.visible && p < PLANES; p += 1) {
       const { at, ahead, up } = placeOf(p, t),
         big = Math.min(MOST, Math.max(1, at.distanceTo(eye) / NEAR) ** 0.6);
-      x.set(ahead.x, ahead.z, -ahead.y);
-      y.set(up.x, up.z, -up.y);
-      z.crossVectors(x, y);
-      planes.setMatrixAt(p, axes.makeBasis(x, y, z).scale(size.setScalar(big)).setPosition(at.x, at.z, -at.y));
+      planes.setMatrixAt(p, attitude(ahead, up, axes).scale(size.setScalar(big)).setPosition(at.x, at.z, -at.y));
     }
     planes.instanceMatrix.needsUpdate = true;
     if (t >= LASTS) return null;

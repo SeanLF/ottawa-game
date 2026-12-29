@@ -47,13 +47,15 @@ const boxOf = ({ x, y, turn, long, wide }: Item) => ({
   rear: -long / 2,
   wide: wide / 2,
 });
+export const apronSkin = (): Surface =>
+  new Surface("apron gear", () => ({ look: "paint", tone: attribute<"vec4">("dye", "vec4").rgb.pow(2.2) }));
 export const gear = (scene: THREE.Scene, port: Airport, ground: (x: number, y: number) => number | null) => {
   const berths = berthsOf([...port.parked, ...port.seats]),
     lines = port.ways
       .flat(2)
       .flatMap((w) => Array.from({ length: w.length / 2 - 1 }, (_, k) => w.slice(2 * k, 2 * k + 4))),
     items = apron(berths, { bridges, walls: TERMINAL_PLAN, lines }),
-    skin = new Surface("apron gear", () => ({ look: "paint", tone: attribute<"vec4">("dye", "vec4").rgb.pow(2.2) })),
+    skin = apronSkin(),
     group = Object.assign(new THREE.Group(), { name: "apron gear" }),
     place = new THREE.Matrix4(),
     spin = new THREE.Quaternion(),

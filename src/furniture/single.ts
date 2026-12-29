@@ -27,6 +27,7 @@ export const single = (
       mesh.removeFromParent();
       mesh.setMatrixAt(0, new THREE.Matrix4().fromArray(g.places, k * 16));
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
       group.add(mesh);
     }
   return group;

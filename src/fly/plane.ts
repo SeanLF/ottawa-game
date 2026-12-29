@@ -17,7 +17,8 @@ export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> =>
     shade = new THREE.Mesh(shape, dark(floor));
   shape.setAttribute("coat", new THREE.InstancedBufferAttribute(new Float32Array([RED.r, RED.g, RED.b, STATE]), 4));
   body.setMatrixAt(0, new THREE.Matrix4());
-  body.frustumCulled = shade.frustumCulled = false;
+  body.computeBoundingSphere();
+  shade.frustumCulled = false;
   body.receiveShadow = shade.receiveShadow = true;
   all.add(body, shade);
   all.name = "my plane";

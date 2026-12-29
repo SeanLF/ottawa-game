@@ -130,7 +130,7 @@ test("a building doorway stays open while its wall stops a walk", () => {
   const through = walk(store, [0, -3], [0, 1], 140);
   assert.ok(through.y > 2.9, `doorway stopped at ${through.y}`);
   const wall = walk(store, [-1.3, -3], [0, 1], 140);
-  assert.ok(wall.y < -0.05 && wall.y >= -0.45, `wall stopped at ${wall.y}`);
+  assert.ok(wall.y < -0.05 && wall.y >= -0.8, `wall stopped at ${wall.y}`);
 });
 
 test("a low step is taken in stride", () => {

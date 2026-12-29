@@ -78,7 +78,7 @@ export const rinks = async (
       4,
     );
   for (const m of [stick, puck]) {
-    m.frustumCulled = false;
+    m.visible = false;
     m.count = 0;
     m.receiveShadow = true;
     scene.add(m);
@@ -275,5 +275,9 @@ export const rinks = async (
         const [x, y] = world(frame, game.puck.u, game.puck.v);
         set(puck, x, y, level + 0.03, 0, 1);
       }
+    for (const m of [stick, puck]) {
+      m.visible = m.count > 0;
+      m.boundingSphere = null;
+    }
   };
 };

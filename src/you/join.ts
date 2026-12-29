@@ -482,6 +482,7 @@ export interface Coat {
   legs?: Shape;
   boots?: Shape;
   gloved?: boolean;
+  short?: boolean;
   tucks?: boolean;
   covered?: "all" | "crown" | null;
 }
@@ -549,7 +550,7 @@ const pressed = (s: Shape, { at: mid, size }: Skull, rim: Coat["rim"]): Shape[] 
 };
 export const wrapped = (
   parts: Parts,
-  { shape, old, was, now, rim, legs, boots, gloved, tucks = !old, covered }: Coat,
+  { shape, old, was, now, rim, legs, boots, gloved, short, tucks = !old, covered }: Coat,
   more: readonly Shape[] = [],
   hers = false,
 ): Joined => {
@@ -618,7 +619,7 @@ export const wrapped = (
     there([
       ...heads,
       throat,
-      gloved ? undefined : hands,
+      gloved || short ? undefined : hands,
       cloth,
       ...(old
         ? []

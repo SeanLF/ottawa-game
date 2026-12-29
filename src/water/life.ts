@@ -118,7 +118,7 @@ export const waterside = async (
     word = letters(),
     words = new THREE.InstancedMesh(word.geometry, word.material, rules.room);
   words.instanceMatrix = cutters.instanceMatrix;
-  words.frustumCulled = false;
+  words.visible = false;
   words.count = 0;
   scene.add(words);
   const kept = new Map<BoatKind, Helm>(),
@@ -131,7 +131,7 @@ export const waterside = async (
     blades = forTools((name) => {
       const m = new THREE.InstancedMesh(toolOf(name), coat, rules.room * 2);
       m.count = 0;
-      m.frustumCulled = false;
+      m.visible = false;
       m.castShadow = m.receiveShadow = true;
       m.name = `paddles ${name}`;
       scene.add(m);
@@ -627,6 +627,10 @@ export const waterside = async (
     rest(shown && openIce(snow));
     float(dt, now, shown && navigable(month, snow));
     stay(shown && Boolean(me.dream) && snow < 0.05, month, now);
+    for (const m of [...fleet, ...Object.values(blades), words]) {
+      m.visible = m.count > 0;
+      m.boundingSphere = null;
+    }
   };
   return Object.assign(step, {
     offers,

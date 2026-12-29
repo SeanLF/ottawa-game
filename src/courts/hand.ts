@@ -41,7 +41,7 @@ export const hand = (scene: THREE.Scene, shapes: Record<string, THREE.BufferGeom
     since = 0,
     meets = 0,
     bob = 0;
-  Object.assign(mesh, { name: "my racket", visible: false, frustumCulled: false });
+  Object.assign(mesh, { name: "my racket", visible: false });
   scene.add(mesh);
   return {
     take: (sport: string): void => {

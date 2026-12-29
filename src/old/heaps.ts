@@ -394,7 +394,6 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
       name: `old ${shape}`,
       count: 0,
       visible: false,
-      frustumCulled: false,
       receiveShadow: true,
       castShadow: shape !== "path" && shape !== "bed",
     });
@@ -435,6 +434,7 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
         m.count = n;
         m.visible = n > 0 && inSeason(shape);
         m.instanceMatrix.needsUpdate = true;
+        if (n) m.computeBoundingSphere();
         tint.needsUpdate = true;
       }
     },

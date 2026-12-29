@@ -20,10 +20,8 @@ test("every costume has a model of its own body for a man and for a woman", () =
     for (const body of ["man", "woman"] as const) {
       const c = costumeOf(id, body);
       assert.ok(nameOf(id, body), id);
-      if (c.model === null || c.person === null || c.cut === null) {
-        assert.ok(c.wear[0] < 0, `${id} is painted on his own body`);
-        continue;
-      }
+      assert.ok(c.model && c.cut && c.wear[0] >= 0, id);
+      assert.notEqual(c.model, "coat-3", id);
       const suit = (wardrobe.suits as Record<string, { bodies: string[] } | undefined>)[c.model];
       assert.ok(c.person.startsWith(body === "man" ? "Male_Adult" : "Female_Adult"), id);
       assert.ok(
@@ -97,7 +95,34 @@ test("what has to be earned names an achievement that exists, whose reward says 
       id,
     );
 });
-test("a shirt that is painted on keeps his own clothes under it", () => {
-  const own = ready("Male_Adult_08");
-  assert.equal(tailor({ ...own, costume: "captain" }), "Male_Adult_08");
+test("the Canada Day outfits replace the selected clothes", () => {
+  for (const face of ["Male_Adult_08", "Female_Adult_08"]) {
+    const own = ready(face);
+    for (const costume of ["shirt", "captain"] as const) {
+      const dressed = { ...own, costume };
+      assert.notEqual(tailor(dressed), face);
+      assert.equal(dressed.face, face);
+      assert.equal(worn(dressed)?.cut, costume === "shirt" ? "tee" : "captain");
+    }
+  }
+});
+test("judges share one robe and can wear each variation", () => {
+  for (const body of ["man", "woman"] as const) {
+    const robes = ["judge", "judge-red", "judge-sash"].map((id) => {
+      assert.ok(
+        COSTUMES.some((costume) => costume === id),
+        id,
+      );
+      return costumeOf(id as (typeof COSTUMES)[number], body);
+    });
+    assert.deepEqual(
+      robes.map((robe) => robe.model),
+      ["robe-1", "robe-1", "robe-1"],
+    );
+    assert.deepEqual(
+      robes.map((robe) => robe.cut),
+      ["robe", "robe", "robe"],
+    );
+    assert.equal(new Set(robes.map((robe) => robe.wear.join())).size, 3);
+  }
 });

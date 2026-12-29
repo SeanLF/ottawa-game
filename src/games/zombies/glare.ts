@@ -26,7 +26,7 @@ export const glare = (scene: THREE.Scene) => {
   REACHES.forEach((r, k) => {
     balls.setMatrixAt(k, size.makeScale(r, r, r));
   });
-  balls.frustumCulled = false;
+  balls.computeBoundingSphere();
   balls.renderOrder = 18;
   balls.visible = false;
   scene.add(balls);
