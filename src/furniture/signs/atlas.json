@@ -1,0 +1,201 @@
+{
+  "width": 1024,
+  "height": 1024,
+  "cell": {
+    "across": 4,
+    "wide": 256,
+    "high": 256,
+    "edge": 0
+  },
+  "font": {
+    "family": "Jost",
+    "file": "Jost-500-Medium.ttf",
+    "licence": "SIL Open Font License 1.1",
+    "licenceFile": "Jost-OFL.txt"
+  },
+  "signs": [
+    {
+      "id": "stop",
+      "file": "stop.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        224
+      ],
+      "cell": 0,
+      "word": [
+        128,
+        128
+      ]
+    },
+    {
+      "id": "stop_arr",
+      "file": "stop_arr.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        224
+      ],
+      "cell": 1,
+      "word": [
+        128,
+        127.5
+      ]
+    },
+    {
+      "id": "yield",
+      "file": "yield.svg",
+      "plate": [
+        128,
+        128,
+        188,
+        166
+      ],
+      "cell": 2,
+      "word": [
+        128,
+        128
+      ]
+    },
+    {
+      "id": "speed_30",
+      "file": "speed_30.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "cell": 3,
+      "word": [
+        128,
+        127.5
+      ]
+    },
+    {
+      "id": "speed_40",
+      "file": "speed_40.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "cell": 4,
+      "word": [
+        128,
+        127.5
+      ]
+    },
+    {
+      "id": "speed_50",
+      "file": "speed_50.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "cell": 5,
+      "word": [
+        128,
+        127.5
+      ]
+    },
+    {
+      "id": "no_parking",
+      "file": "no_parking.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "cell": 6,
+      "word": [
+        128,
+        128.5
+      ]
+    },
+    {
+      "id": "no_entry",
+      "file": "no_entry.svg",
+      "plate": [
+        128,
+        128,
+        200,
+        200
+      ],
+      "cell": 7,
+      "word": null
+    },
+    {
+      "id": "one_way_left",
+      "file": "one_way_left.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        112
+      ],
+      "cell": 8,
+      "word": [
+        128,
+        128
+      ]
+    },
+    {
+      "id": "one_way_right",
+      "file": "one_way_right.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        112
+      ],
+      "cell": 9,
+      "word": [
+        128,
+        128
+      ]
+    },
+    {
+      "id": "pedestrian_crossing",
+      "file": "pedestrian_crossing.svg",
+      "plate": [
+        128,
+        128,
+        190,
+        190
+      ],
+      "cell": 10,
+      "word": null
+    },
+    {
+      "id": "school_zone",
+      "file": "school_zone.svg",
+      "plate": [
+        128,
+        128,
+        208,
+        208
+      ],
+      "cell": 11,
+      "word": null
+    },
+    {
+      "id": "bike_route",
+      "file": "bike_route.svg",
+      "plate": [
+        128,
+        128,
+        190,
+        190
+      ],
+      "cell": 12,
+      "word": null
+    }
+  ]
+}
