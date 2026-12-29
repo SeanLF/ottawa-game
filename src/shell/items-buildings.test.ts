@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DoubleSide, FrontSide, MeshStandardMaterial } from "three";
 import { isDressed, dress } from "../buildings/landmark-model.ts";
 import { buildingRows, buildingSource, levelOf, looseGas, sizeOf, standsOn } from "./items-buildings.ts";
 
@@ -26,12 +27,15 @@ test("the loose gas parts are the five canopy pieces and nothing else", () => {
 test("every building asks for close when the mark has it, and every part is dressed", async () => {
   for (const row of buildingRows)
     if (row.kind !== "gas") assert.equal(levelOf(row), row.levels.includes("close") ? "close" : "near", row.id);
-  const stone = new (await import("three")).MeshStandardMaterial({ name: "plain stone" }),
-    glass = new (await import("three")).MeshStandardMaterial({ name: "glass_window" });
-  for (const material of [dress(stone, false), dress(glass, true)]) {
-    assert.equal(isDressed(material), true, material.name);
-    assert.equal(material.side, 2);
-  }
+  const stone = dress(new MeshStandardMaterial({ name: "cut_stone" }), false, "commissariat-bytown-museum"),
+    open = dress(new MeshStandardMaterial({ name: "cut_stone" }), false, "chateau-laurier"),
+    glass = dress(new MeshStandardMaterial({ name: "glass_window" }), true),
+    authored = dress(new MeshStandardMaterial({ name: "parts_solid", side: DoubleSide }), false);
+  for (const material of [stone, open, glass, authored]) assert.equal(isDressed(material), true, material.name);
+  assert.equal(stone.side, FrontSide);
+  assert.equal(open.side, DoubleSide);
+  assert.equal(glass.side, DoubleSide);
+  assert.equal(authored.side, DoubleSide);
   assert.ok(
     buildingRows.some((row) => row.levels.includes("close")),
     "no building asks for close",
