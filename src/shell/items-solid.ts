@@ -57,7 +57,7 @@ function* meshParts(mesh: THREE.Mesh): Generator<Part> {
 }
 
 function* partsOf(object: THREE.Object3D): Generator<Part> {
-  if (soft.test(object.name)) return;
+  if (soft.test(object.name) || object.userData.stand) return;
   const high = object.userData.solidTrunk as number | undefined;
   if (high !== undefined) {
     yield post(object.matrixWorld, trunkRadius(high), high);
@@ -92,5 +92,6 @@ export function* solidOf(
     ground,
     least: collision.least,
     fine: collision.fine,
+    spans: true,
   });
 }
