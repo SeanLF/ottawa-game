@@ -10,6 +10,7 @@ import guard from "./security.json";
 import { catalogue, guarded, frontage, type Ground } from "./rules.ts";
 import { flagField, flagMaterial, flagRows, setFlagRow } from "../draw/blocks/flag.ts";
 
+const APART = 2.6;
 export const flagpoles = (count: number) => {
   const cloth = flagField(count, true, flagRows.embassy),
     poles = new THREE.InstancedMesh(
@@ -58,10 +59,13 @@ export const embassies = async (
     if (!visible || uni.uT.value - last < 0.5) return;
     last = uni.uT.value;
     let n = 0;
+    const raised: { x: number; y: number; r: number }[] = [],
+      free: Ground = { ...land, posts: (x, y, r) => [...land.posts(x, y, r), ...raised] };
     const raise = (p: { x: number; y: number; z: number; country: string }): void => {
       matrix.makeTranslation(p.x, p.z, -p.y);
       poles.setMatrixAt(n, matrix);
       flags.setMatrixAt(n, matrix);
+      raised.push({ x: p.x, y: p.y, r: APART });
       setFlagRow(cloth, n, { ...flagRows.embassy, country: p.country, beat: n * 1.7 });
       n++;
     };
@@ -71,7 +75,7 @@ export const embassies = async (
     }
     for (const e of records) {
       if (Math.hypot(e.x - me.x, e.y - me.y) > 450) continue;
-      const p = frontage(e, land, kerb);
+      const p = frontage(e, free, kerb);
       if (p && Math.hypot(p.x - me.x, p.y - me.y) <= 400) raise(p);
       if (e.country !== row.country) continue;
       for (const p of guarded(row, land, kerb)) {
