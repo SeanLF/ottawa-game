@@ -82,6 +82,7 @@ import { sirens } from "./player/calls";
 import { behindDoor } from "./sound/out";
 import { rows } from "./player/move";
 import { player } from "./player/player";
+import type { Placement } from "./player/arrival";
 import { passes } from "./player/room";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
@@ -957,7 +958,7 @@ const site: Stage = {
       },
       buses: () => coaches(buses.now?.rides ?? []),
     },
-    brings: (x, y) => leave(x, y),
+    brings: (x, y, cut) => leave(x, y, true, {}, cut),
     docks: (to) => {
       walker.binds(to !== null);
       if (to) {
@@ -1389,9 +1390,9 @@ const hide = (to: { x: number; y: number }): void => {
   curtain = closed(performance.now());
   lifted = shoot = Infinity;
 };
-const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
+const leave = (x: number, y: number, down = true, more: Placement = {}, cut = false): void => {
   const open = curtain.phase === "open";
-  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) {
+  if (!cut && open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) {
     walker.leave(x, y, down, more);
     return;
   }

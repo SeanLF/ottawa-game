@@ -90,7 +90,7 @@ export interface Stage {
     buses: () => readonly Coach[];
   };
   lends?: (fleet: string, at: Spot & { face: number }) => Small | null;
-  brings: (x: number, y: number) => void;
+  brings: (x: number, y: number, cut?: boolean) => void;
   docks: (to: { x: number; y: number; z: number; level: number | null; look: number } | null) => void;
   stands: (
     kinds: readonly string[],

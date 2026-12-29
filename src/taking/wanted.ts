@@ -202,11 +202,11 @@ export const wanted = (
       chase?.leave();
       if (chose === "jail") custody.until = -1;
       if (served || chose === "jail") {
-        if (!there()) site.brings(STATION.x, STATION.y);
+        if (!there()) site.brings(STATION.x, STATION.y, true);
         site.turn(STATION.face);
       }
       if (chose === "sorry" && steps && !served) {
-        site.brings(steps.x, steps.y);
+        site.brings(steps.x, steps.y, true);
         site.turn(steps.face);
       }
       served = false;
@@ -218,7 +218,7 @@ export const wanted = (
     life = WHOLE;
     chase?.leave();
     if (!to) return;
-    if (me.indoors !== null && me.indoors !== undefined) site.brings(to.x, to.y);
+    if (me.indoors !== null && me.indoors !== undefined) site.brings(to.x, to.y, true);
     else Object.assign(me, { x: to.x, y: to.y, lift: 0 });
     site.turn(to.face);
   };
@@ -502,7 +502,7 @@ export const wanted = (
         const term = termOf(end);
         served = term !== null;
         if (end.chose !== "up") lives.passes(term ?? { years: 0, dies: false });
-        site.brings(STATION.x, STATION.y);
+        site.brings(STATION.x, STATION.y, true);
       }
       if (end?.kind === "caught" && end.chose && end.at === t) {
         words = tells(
