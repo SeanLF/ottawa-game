@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buttresses, greatWindow, portico, stands, tower } from "./old.ts";
+import { columns, rowOfLook } from "../gpu/part.ts";
+import { buttresses, greatWindow, portico, standing, stands, tower } from "./old.ts";
 import { sheet } from "./sheet.ts";
 import styles from "./styles.json" with { type: "json" };
 
@@ -116,7 +117,7 @@ test("piers stand on level walls only", () => {
   const wall = (z: number) => ({ a: [0, 0, 9], b: [20, 0, z], down: [0, 0], n: [0, -1] }),
     made = (z: number) => {
       const s = sheet(0, 0);
-      buttresses(s, wall(z), { every: 4.4, plain: "masonry:0", tone: kit.tone, trim: kit.trim });
+      buttresses(s, wall(z), { look: "hall:0", plain: "masonry:0", tone: kit.tone, trim: kit.trim });
       return s.heap.solid.index.length;
     };
   assert.ok(made(9) > 0);
@@ -142,4 +143,24 @@ test("the great window stays inside its gable and above its door, and is left ou
     assert.equal(turned(s.heap.solid), 0);
     assert.equal(greatWindow(sheet(0, 0), { ...g, low: 14 }, { trim: kit.trim, round }, true), false);
   }
+});
+
+test("no pier crosses a window of its own wall, whatever the width of the wall", () => {
+  let seen = 0;
+  for (const [name, style] of Object.entries(styles)) {
+    if (!(style as { pilasters?: boolean }).pilasters) continue;
+    const look = `${style.look}:${style.made + (style.round ? 4 : 0)}`,
+      row = rowOfLook(look);
+    assert.ok(row, name);
+    for (let long = 5; long <= 60; long += 0.7) {
+      const open = columns(long, row),
+        piers = standing(long, look, 0.8);
+      for (const [u, w] of piers)
+        for (const [a, b] of open) {
+          seen += 1;
+          assert.ok(u + w <= a || u >= b, `${name} ${long}: pier ${u}..${u + w}, window ${a}..${b}`);
+        }
+    }
+  }
+  assert.ok(seen > 1000);
 });

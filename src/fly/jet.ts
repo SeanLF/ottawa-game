@@ -63,7 +63,8 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
         whole = new THREE.Group();
       g.setAttribute("coat", coat);
       body.setMatrixAt(0, new THREE.Matrix4());
-      body.frustumCulled = shade.frustumCulled = false;
+      body.computeBoundingSphere();
+      shade.frustumCulled = false;
       body.receiveShadow = shade.receiveShadow = true;
       whole.add(body, shade);
       all.add(whole);

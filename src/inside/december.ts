@@ -118,7 +118,7 @@ export const december = function* (
     ),
     m = new THREE.Matrix4();
   bulbs.forEach(([x, y, z, r], k) => lights.setMatrixAt(k, m.makeScale(r, r, r).setPosition(x, z, -y)));
-  lights.frustumCulled = false;
+  lights.computeBoundingSphere();
   group.add(lights);
   yield* put(group);
   ready(group, at);

@@ -11,6 +11,29 @@ import atlas from "./atlas.json";
 import guard from "./security.json";
 import { catalogue, guarded, frontage, type Ground } from "./rules.ts";
 
+export const flagpoles = (count: number) => {
+  const texture = new THREE.TextureLoader().load("/embassy-flags.webp");
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  const cloth = new THREE.PlaneGeometry(2.4, 1.8, 20, 12);
+  cloth.translate(1.3, 6.9, 0);
+  cloth.setAttribute("flag", new THREE.InstancedBufferAttribute(new Float32Array(count), 1));
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    forceSinglePass: true,
+  });
+  named("country flag", material);
+  const poles = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.065, 0.09, 8, 8).translate(0, 4, 0),
+      new THREE.MeshStandardMaterial({ color: "#f2f0e8", roughness: 0.8 }),
+      count,
+    ),
+    flags = new THREE.InstancedMesh(cloth, material, count);
+  return { cloth, poles, flags };
+};
 export const embassies = async (
   scene: THREE.Scene,
   land: Ground,
@@ -36,34 +59,13 @@ export const embassies = async (
   const records = catalogue.parse(data).included,
     kerb = kerbs((await drives()).ways),
     count = records.length + more.length;
-  const texture = new THREE.TextureLoader().load("/embassy-flags.webp");
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
-  const cloth = new THREE.PlaneGeometry(2.4, 1.8, 20, 12);
-  cloth.translate(1.3, 6.9, 0);
-  cloth.setAttribute("flag", new THREE.InstancedBufferAttribute(new Float32Array(count), 1));
-  const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    alphaTest: 0.5,
-    side: THREE.DoubleSide,
-    forceSinglePass: true,
-  });
-  named("country flag", material);
-  const poles = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.065, 0.09, 8, 8).translate(0, 4, 0),
-      new THREE.MeshStandardMaterial({ color: "#f2f0e8", roughness: 0.8 }),
-      count,
-    ),
-    flags = new THREE.InstancedMesh(cloth, material, count);
-  poles.frustumCulled = flags.frustumCulled = false;
+  const { cloth, poles, flags } = flagpoles(count);
   scene.add(poles, flags);
   const bollards = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.24, 0.28, 1.05, 12).translate(0, 0.525, 0),
     new THREE.MeshStandardMaterial({ color: "#888780", roughness: 0.85 }),
     64,
   );
-  bollards.frustumCulled = false;
   scene.add(bollards);
   const stands = () => modern(world.get().style),
     matrix = new THREE.Matrix4(),
@@ -72,7 +74,8 @@ export const embassies = async (
   let last = -Infinity;
   const step = () => {
     const visible = stands();
-    poles.visible = flags.visible = bollards.visible = visible;
+    poles.visible = flags.visible = visible && poles.count > 0;
+    bollards.visible = visible && bollards.count > 0;
     if (!visible || uni.uT.value - last < 0.5) return;
     last = uni.uT.value;
     let n = 0;
@@ -111,6 +114,11 @@ export const embassies = async (
       }
     }
     poles.count = flags.count = n;
+    poles.visible = flags.visible = n > 0;
+    if (n) {
+      poles.computeBoundingSphere();
+      flags.computeBoundingSphere();
+    }
     poles.instanceMatrix.needsUpdate = flags.instanceMatrix.needsUpdate = true;
     cloth.attributes.flag.needsUpdate = true;
     let b = 0;
@@ -120,8 +128,11 @@ export const embassies = async (
         bollards.setMatrixAt(b++, matrix);
       }
     bollards.count = b;
+    bollards.visible = b > 0;
+    if (b) bollards.computeBoundingSphere();
     bollards.instanceMatrix.needsUpdate = true;
   };
   poles.count = flags.count = bollards.count = 0;
+  poles.visible = flags.visible = bollards.visible = false;
   return { step };
 };

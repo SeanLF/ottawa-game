@@ -61,6 +61,24 @@ export const rowOf = (id: number): Opening | undefined => {
     base = BY_MADE.includes(name) ? style - (style % 4) : style;
   return ROWS[`${name}:${base}`] ?? ROWS[name];
 };
+export const rowOfLook = (look: string): Opening | undefined => {
+  const [name, style = "0"] = look.split(":"),
+    n = Number(style),
+    base = BY_MADE.includes(name) ? n - (n % 4) : n;
+  return ROWS[`${name}:${base}`] ?? ROWS[name];
+};
+export const columns = (
+  long: number,
+  { every, half, share }: Pick<Opening, "every" | "half" | "share">,
+): [number, number][] => {
+  const n = Math.max(1, Math.floor(long / every + 0.4)),
+    wide = long / n,
+    h = Math.min(half, wide * share);
+  return Array.from({ length: n }, (_, k) => {
+    const mid = (k + 0.5) * wide;
+    return [mid - h, mid + h];
+  });
+};
 export const finishOf = (id: number): Finish => {
   if (id >= CITY) return FINISHES.find((f) => f === CITY_ROWS[id - CITY]?.finish) ?? "paint";
   const { name, style } = splitOf(id);

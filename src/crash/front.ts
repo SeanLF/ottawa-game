@@ -110,7 +110,7 @@ export const fronts = (scene: THREE.Scene) => {
     turn = new THREE.Quaternion(),
     size = new THREE.Vector3(),
     UP = new THREE.Vector3(0, 1, 0);
-  Object.assign(mesh, { frustumCulled: false, visible: false, count: 0, name: "broken fronts" });
+  Object.assign(mesh, { visible: false, count: 0, name: "broken fronts" });
   scene.add(mesh);
   return {
     mesh,
@@ -130,6 +130,7 @@ export const fronts = (scene: THREE.Scene) => {
       mesh.count = all.length;
       mesh.visible = all.length > 0;
       mesh.instanceMatrix.needsUpdate = hits.needsUpdate = half.needsUpdate = true;
+      mesh.boundingSphere = null;
     },
   };
 };

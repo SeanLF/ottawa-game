@@ -1,29 +1,22 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
 import type { SignRow } from "./index.ts";
 
 const here = new URL("./", import.meta.url),
   root = new URL("../../../public/", here),
-  cache = await mkdtemp(join(tmpdir(), "road-signs-")),
-  conf = join(cache, "fonts.conf");
-await mkdir(new URL("cache/", `file://${cache}/`), { recursive: true });
-await writeFile(
-  conf,
-  `<?xml version="1.0"?><fontconfig><dir>${here.pathname}</dir><cachedir>${join(cache, "cache")}</cachedir></fontconfig>`,
-);
-process.env.FONTCONFIG_FILE = conf;
-const { default: sharp } = await import("sharp");
+  { default: sharp } = await import("sharp");
 const { signs }: { signs: SignRow[] } = JSON.parse(await readFile(new URL("signs.json", here), "utf8"));
 const cell = { across: 4, wide: 256, high: 256, edge: 0 },
-  textOf = (svg: string) => svg.match(/<text\b[^>]*>.*?<\/text>/g) ?? [],
-  moveText = (svg: string, dx: number, dy: number): string =>
-    svg.replace(/<text\b([^>]*)>/g, (all, attrs: string) => {
-      const next = attrs
-        .replace(/\bx="([\d.-]+)"/, (_, v: string) => `x="${(Number(v) + dx).toFixed(2)}"`)
-        .replace(/\by="([\d.-]+)"/, (_, v: string) => `y="${(Number(v) + dy).toFixed(2)}"`);
-      return `<text${next}>`;
-    }),
+  groupOf = (svg: string) => /<g\b[^>]*\bdata-word="1"[^>]*>.*?<\/g>/s.exec(svg)?.[0] ?? "",
+  wordLayer = (svg: string) => {
+    const head = /^<svg\b[^>]*>/.exec(svg)?.[0] ?? "",
+      group = groupOf(svg).replace(/\btransform="[^"]*"/, "");
+    return `${head}${group}</svg>`;
+  },
+  moveWord = (svg: string, dx: number, dy: number, tx: number, ty: number): string => {
+    const group = groupOf(svg).replace(/\btransform="[^"]*"/, "");
+    const moved = group.replace(/^<g\b/, `<g transform="translate(${(tx + dx).toFixed(2)} ${(ty + dy).toFixed(2)})"`);
+    return group ? svg.replace(group, moved) : svg;
+  },
   inkBox = (data: Buffer, width: number, height: number) => {
     let minX = width,
       minY = height,
@@ -42,25 +35,24 @@ const cell = { across: 4, wide: 256, high: 256, edge: 0 },
   bounds = async (svg: string) => {
     const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     return inkBox(data, info.width, info.height);
-  },
-  wordLayer = (svg: string) => {
-    const head = /^<svg\b[^>]*>/.exec(svg)?.[0] ?? "";
-    return `${head}${textOf(svg).join("")}</svg>`;
   };
 const parts = [];
 for (const [k, row] of signs.entries()) {
   const path = new URL(row.file, here);
   let svg = await readFile(path, "utf8");
-  const words = textOf(svg);
   let word: { x: number; y: number } | null = null;
-  if (words.length) {
+  if (groupOf(svg)) {
+    let tx = 0,
+      ty = 0;
     for (let tries = 0; tries < 4; tries += 1) {
       const found = await bounds(wordLayer(svg));
       if (!found) break;
       const dx = row.plate[0] - found.x,
         dy = row.plate[1] - found.y;
       if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) break;
-      svg = moveText(svg, dx, dy);
+      svg = moveWord(svg, dx, dy, tx, ty);
+      tx += dx;
+      ty += dy;
     }
     await writeFile(path, svg);
     word = await bounds(wordLayer(svg));

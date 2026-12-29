@@ -105,6 +105,7 @@ export const PARLOUR: Record<string, (k: Tools) => void> = {
         GREY(1.1),
         8,
       );
+      kit.glow.emit(at(r), z + 0.28);
       kit.glow.turned(
         at(r),
         z + 0.12,

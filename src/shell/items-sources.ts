@@ -1,10 +1,13 @@
 import type { Exhibit } from "./items-layout.ts";
 import { animalSource } from "./items-animals.ts";
+import { airSource } from "./items-air.ts";
 import { eventSource } from "./items-events.ts";
 import { buildingSource } from "./items-buildings.ts";
 import { artSource } from "./items-art.ts";
 import { insideSource } from "./items-inside.ts";
 import { personSource } from "./items-people.ts";
+import { ridesSource } from "./items-rides.ts";
+import { sportSource } from "./items-sport.ts";
 import { surfaceSource } from "./items-surfaces.ts";
 import { treeSource } from "./items-trees.ts";
 import { vehicleSource } from "./items-vehicles.ts";
@@ -45,5 +48,8 @@ export const sources: readonly Source[] = [
   buildingSource,
   artSource,
   eventSource,
+  sportSource,
+  airSource,
+  ridesSource,
 ];
 export const sourceNames: readonly string[] = ["furniture", ...sources.map(({ name }) => name)];

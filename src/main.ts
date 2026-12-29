@@ -600,7 +600,7 @@ const pipers = late(
 );
 const beams = late(
   "lights",
-  marked.then((m) => projections(scene, renderer, m.shown)),
+  marked.then((m) => projections(scene, renderer, m.shown, land.posts)),
 );
 const feasts = late(
   "events",

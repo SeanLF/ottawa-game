@@ -23,7 +23,6 @@ export const shoes = (
     for (const m of meshes) {
       m.matrixAutoUpdate = false;
       m.receiveShadow = true;
-      m.frustumCulled = false;
       me.whole.add(m);
     }
     return { bone, stand, meshes, m: new THREE.Matrix4(), spot: new THREE.Vector3() };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bulbsOn, hung } from "./bulbs.ts";
+import { bulbsOn, grown, hung } from "./bulbs.ts";
 
 test("a big tree has more bulbs, within half and five times the usual", () => {
   assert.deepEqual([bulbsOn(1, 1, 120), bulbsOn(11, 2, 120), bulbsOn(40, 20, 120)], [60, 120, 600]);
@@ -17,4 +17,12 @@ test("bulbs hang between a fifth of the tree and its top, inside its crown, in o
     assert.ok(Math.hypot(at[k] - 10, at[k + 2] + 20) < 2.2);
   }
   assert.equal(new Set(Array.from({ length: dye.length / 4 }, (_, k) => dye[k * 4])).size, 1);
+});
+test("lights hang only on a tree that stands, at its own foot", () => {
+  const listed = [
+      [10, 20, 3, 10, 2],
+      [50, 20, 3, 10, 2],
+    ],
+    rows = grown(listed, (x) => (x === 50 ? [{ x: 50.1, y: 20, z: 4 }] : []));
+  assert.deepEqual(rows, [[50.1, 20, 4, 10, 2, 1]]);
 });

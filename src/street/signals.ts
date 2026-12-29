@@ -32,7 +32,6 @@ export const signals = (scene: THREE.Scene) => {
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.1 });
   const add = (g: THREE.BufferGeometry, m: THREE.Material, most: number, order = 0): THREE.InstancedMesh => {
     const mesh = new THREE.InstancedMesh(g, m, most);
-    mesh.frustumCulled = false;
     mesh.renderOrder = order;
     mesh.count = 0;
     mesh.visible = false;
@@ -141,6 +140,7 @@ export const signals = (scene: THREE.Scene) => {
         m.visible = m.count > 0;
         if (m.count) {
           m.instanceMatrix.needsUpdate = true;
+          m.boundingSphere = null;
           if (m.instanceColor) m.instanceColor.needsUpdate = true;
         }
       }

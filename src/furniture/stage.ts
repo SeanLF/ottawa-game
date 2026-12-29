@@ -20,8 +20,9 @@ export interface Group {
   months: number;
   old?: boolean;
   words?: string[];
-  lightHigh?: number;
   lightDown?: boolean;
+  lightHeight?: number;
+  lightEdge?: boolean;
 }
 interface Bed {
   mesh: THREE.InstancedMesh;
@@ -68,7 +69,8 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     Object.assign(mesh, {
       matrixAutoUpdate: false,
       matrixWorldAutoUpdate: false,
-      frustumCulled: false,
+      frustumCulled: !light,
+      visible: false,
       receiveShadow: !light,
       name: key,
       ...light,
@@ -111,7 +113,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
             tones: g.tones,
             k,
             far,
-            ...(g.lightHigh !== undefined && { high: g.lightHigh }),
+            height: g.lightHeight,
             ...(g.lightDown && { down: true }),
           });
           continue;
@@ -149,6 +151,7 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
       });
       b.mesh.count = list.length;
       b.moved();
+      if (b.mesh.frustumCulled) b.mesh.computeBoundingSphere();
       b.mesh.visible = true;
       for (const a of [b.mesh.instanceMatrix, b.tone]) {
         a.clearUpdateRanges();
@@ -179,7 +182,8 @@ export const stage = (scene: THREE.Scene, shapes: Map<string, Shape>) => {
     g.setIndex(from.index);
     g.groups = from.groups;
     g.setAttribute("tone", new THREE.InstancedBufferAttribute(inkTone, 4));
-    Object.assign(mesh, { frustumCulled: false, receiveShadow: !light, castShadow: !light, name: `${shape}-loose` });
+    Object.assign(mesh, { frustumCulled: !light, receiveShadow: !light, castShadow: !light, name: `${shape}-loose` });
+    if (mesh.frustumCulled) mesh.computeBoundingSphere();
     scene.add(mesh);
     return mesh;
   };

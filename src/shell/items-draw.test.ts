@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { facing, grounded } from "./items-draw.ts";
+import { facing, grounded, rooted, simplified, still } from "./items-draw.ts";
 import { FRONT_EAST } from "./items-source.ts";
 
 test("every exhibit is put down by its own bounding box", () => {
@@ -35,4 +35,41 @@ test("a flat exhibit lies clear of the grass, because two surfaces at one height
   rug.add(new THREE.Mesh(new THREE.BoxGeometry(5, 0.02, 5)));
   grounded(rug, 0, 0, 90);
   assert.ok(new THREE.Box3().setFromObject(rug).min.y > 90.05);
+});
+
+test("a shrub, which keeps its place in its own data, is told where it stands however deep it hangs", () => {
+  const told: number[][] = [],
+    shrub = new THREE.Object3D(),
+    group = new THREE.Group().add(shrub);
+  shrub.userData.stand = (...at: number[]) => told.push(at);
+  assert.equal(rooted(group, { x: 3, y: 4 }), true);
+  assert.deepEqual(told, [[3, 4, 90]]);
+  assert.equal(rooted(new THREE.Group(), { x: 3, y: 4 }), false);
+});
+
+test("an exhibit far away is drawn by its simpler model", () => {
+  const box = () => new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10)),
+    close = box(),
+    far = box(),
+    exhibit = still(close),
+    camera = new THREE.PerspectiveCamera();
+  simplified(exhibit, far, 100);
+  const seen = (z: number) => {
+    camera.position.set(0, 0, z);
+    camera.updateMatrixWorld();
+    exhibit.update(camera);
+    return [close.visible, far.visible];
+  };
+  assert.deepEqual(seen(50), [true, false]);
+  assert.deepEqual(seen(200), [false, true]);
+});
+
+test("a small exhibit stays in the picture however far the visitor flies", () => {
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)),
+    exhibit = still(bench),
+    camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 900, 900);
+  camera.updateMatrixWorld();
+  exhibit.update(camera);
+  assert.equal(bench.visible, true);
 });

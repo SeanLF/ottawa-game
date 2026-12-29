@@ -39,7 +39,7 @@ export const pile = (scene: THREE.Scene, row: Load) => {
   all.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   all.setColorAt(0, white);
   all.count = 0;
-  all.frustumCulled = false;
+  all.visible = false;
   all.castShadow = all.receiveShadow = true;
   scene.add(all);
   return {
@@ -52,6 +52,7 @@ export const pile = (scene: THREE.Scene, row: Load) => {
         if (fresh) all.setColorAt(k, tones[tone % tones.length]);
       });
       all.instanceMatrix.needsUpdate = true;
+      all.boundingSphere = null;
       if (fresh && all.instanceColor) all.instanceColor.needsUpdate = true;
     },
   };

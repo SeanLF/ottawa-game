@@ -11,12 +11,19 @@ test("a piece of a block that is gone can neither stop the frame nor hide the pi
   const old = part(),
     number = old.instance;
   release(old);
+  assert.equal(old.bed.visible, false);
   assert.doesNotThrow(() => appear(old, false));
   const next = part();
   assert.equal(next.instance, number);
   appear(old, false);
   release(old);
   assert.equal(next.bed.getVisibleAt(next.instance), true);
+  assert.equal(next.bed.visible, true);
+  appear(next, false);
+  assert.equal(next.bed.visible, false);
+  appear(next, true);
+  assert.equal(next.bed.visible, true);
+  release(next);
 });
 
 test("the picture leaves out what only the shadow needs, the shadow draws everything, and both name the right pieces", () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import present from "../../builder/kinds.json" with { type: "json" };
 import table from "../../builder/kinds-table.json" with { type: "json" };
-import { expandKinds, kindsTable } from "./item-kind.ts";
+import { expandKinds, kindsTable, light } from "./item-kind.ts";
 
 test("the short kind table expands to the builder rows in the same order", () => {
   assert.deepEqual(expandKinds(table), present);
@@ -62,4 +62,12 @@ test("a table place that does not exist and a kind that sees too near fail", () 
       }),
     /near exceeds see/,
   );
+});
+
+test("a light has exactly one colour source and a positive bar length", () => {
+  const lamp = { lumens: 450, kelvin: 2700, at: [0, 0, 1] };
+  assert.ok(light.safeParse(lamp).success);
+  assert.equal(light.safeParse({ ...lamp, colour: "#397bff" }).success, false);
+  assert.equal(light.safeParse({ ...lamp, kelvin: undefined }).success, false);
+  assert.equal(light.safeParse({ ...lamp, long: 0 }).success, false);
 });

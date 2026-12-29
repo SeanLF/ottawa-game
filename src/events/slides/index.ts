@@ -43,7 +43,8 @@ export const slides = async (
     [sheets, "slides sheets"],
   ] as const)
     Object.assign(mesh, { name, castShadow: true, receiveShadow: true });
-  Object.assign(sheets, { frustumCulled: false, count: 0 });
+  sheets.count = 0;
+  sheets.visible = false;
   for (let k = 0; k <= COUNT; k += 1) sheets.setColorAt(k, new THREE.Color(SHEETS[k % SHEETS.length]));
   scene.add(group.add(white, wood, sheets));
   const corners = [
@@ -158,6 +159,7 @@ export const slides = async (
       }
       sheets.visible = sheets.count > 0;
       sheets.instanceMatrix.needsUpdate = true;
+      sheets.boundingSphere = null;
     },
   };
 };

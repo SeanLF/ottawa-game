@@ -21,8 +21,9 @@ export interface Part {
   foot?: [number, number];
   high?: number;
   tall?: number;
-  lightHigh?: number;
   lightDown?: boolean;
+  lightHeight?: number;
+  lightEdge?: boolean;
   ends?: [ax: number, ay: number, bx: number, by: number];
   words?: string[];
 }
@@ -76,7 +77,10 @@ const own = new THREE.Matrix4(),
   size = new THREE.Vector3();
 export const grouped = (parts: Part[], ground: (x: number, y: number) => number): Group[] =>
   Object.values(
-    Object.groupBy(parts, (p) => `${p.shape} ${p.city} ${p.months} ${p.reach} ${p.old} ${p.lightHigh} ${p.lightDown}`),
+    Object.groupBy(
+      parts,
+      (p) => `${p.shape} ${p.city} ${p.months} ${p.reach} ${p.old} ${p.lightDown} ${p.lightHeight} ${p.lightEdge}`,
+    ),
   ).flatMap((list) => {
     if (!list?.length) return [];
     const places = new Float32Array(list.length * 16),
@@ -106,8 +110,9 @@ export const grouped = (parts: Part[], ground: (x: number, y: number) => number)
         months,
         old,
         ...(list.some((p) => p.words?.length) && { words: list.map((p) => p.words?.join(SEAM) ?? "") }),
-        ...(list[0].lightHigh !== undefined && { lightHigh: list[0].lightHigh }),
         ...(list[0].lightDown && { lightDown: true }),
+        ...(list[0].lightHeight !== undefined && { lightHeight: list[0].lightHeight }),
+        ...(list[0].lightEdge && { lightEdge: true }),
       },
     ];
   });
