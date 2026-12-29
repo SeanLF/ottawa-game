@@ -19,16 +19,16 @@ const leaf = (way: number, y: number): THREE.BufferGeometry =>
     new THREE.PlaneGeometry(0.016, 0.075, 1, 2).translate(0, 0.0375, 0).rotateX(0.85).rotateY(way).translate(0, y, 0),
     STEM,
   );
-const stalk = (): THREE.BufferGeometry =>
+export const stalk = (): THREE.BufferGeometry =>
   mergeGeometries([
     toned(new THREE.CylinderGeometry(0.0022, 0.0034, TALL, 4, 1, true).translate(0, TALL / 2, 0), STEM),
     leaf(0.4, 0.04),
     leaf(2.6, 0.07),
     leaf(4.6, 0.11),
   ]);
-const heart = (): THREE.BufferGeometry =>
+export const heart = (): THREE.BufferGeometry =>
   toned(new THREE.SphereGeometry(0.0105, 7, 4).scale(1, 0.6, 1).translate(0, TALL + 0.004, 0), HEART);
-const petals = (): THREE.BufferGeometry =>
+export const petals = (): THREE.BufferGeometry =>
   mergeGeometries(
     Array.from({ length: 7 }, (_, k) =>
       toned(

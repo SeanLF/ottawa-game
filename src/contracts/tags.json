@@ -6432,5 +6432,213 @@
     "does": [],
     "by": "hand",
     "sure": 1
+  },
+  "rides:ride-bike": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-ebike": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-cargo": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-scooter": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-board": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-monowheel": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-motorcycle": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-horse": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-skates": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-inline": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-dogsled": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-skis": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:ride-snowmobile": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:logs": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-pistol": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-rifle": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-shotgun": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:gun-seeder": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:tin-aid": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:tin-rounds": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:tin-supplies": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:bloom": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:marker": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:embassy": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:stair": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "rides:hill-lights": {
+    "is": "play",
+    "place": "street",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
   }
 }
