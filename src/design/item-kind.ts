@@ -10,11 +10,14 @@ const number = z.number(),
 export const shapeName = text;
 export const month = z.int().min(1).max(12);
 export const colour = z.string().regex(/^#[\da-f]{6}$/i);
+const direction = z.tuple([number, number, number]);
+const head = z.strictObject({ at: z.tuple([number, number, number]), toward: direction.optional() });
 const emitter = {
   lumens: number.nonnegative(),
   at: z.tuple([number, number, number]),
   long: positive.optional(),
   aim: z.literal("down").optional(),
+  heads: z.array(head).min(1).optional(),
 };
 export const light = z.union([
   z.strictObject({ ...emitter, kelvin: number.min(1000).max(40000) }),
@@ -26,6 +29,7 @@ const packedLight = z.strictObject({
   reach: positive,
   at: emitter.at,
   aim: emitter.aim,
+  heads: emitter.heads,
 });
 export type Light = z.infer<typeof light>;
 export const piece = z.tuple([
