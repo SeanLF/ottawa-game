@@ -14,7 +14,7 @@ export const held = (wide: number, high: number, screen: number): { low: number;
     most = Math.max(LOW, Math.min(screen, 2, at(PICTURE.most)));
   return { most, low: Math.min(most, Math.max(LOW, at(PICTURE.least))) };
 };
-const DESK = { floor: 1.5, pixels: 4.6e6 };
+const DESK = { floor: 1.25, pixels: 4.6e6 };
 export const desk = (wide: number, high: number, screen: number): { low: number; most: number } => {
   const most = Math.min(screen, 2),
     room = Math.floor(Math.sqrt(DESK.pixels / (wide * high)) / STEP) * STEP;

@@ -16,9 +16,9 @@ test("a smooth phone gets sharper and a slow one stops at its floor", () => {
   for (let k = 0; k < 40; k += 1) s = judge(s, 25, 1, most, low);
   assert.equal(s.now, low);
 });
-test("a fine computer screen never falls to half its pixels, and a huge window still may", () => {
-  assert.deepEqual(desk(1296, 774, 2), { most: 2, low: 1.5 });
-  assert.deepEqual(desk(1728, 1032, 2), { most: 2, low: 1.5 });
+test("a slow computer may draw at five eighths of a fine screen and no lower, and a huge window still may", () => {
+  assert.deepEqual(desk(1296, 774, 2), { most: 2, low: 1.25 });
+  assert.deepEqual(desk(1728, 1032, 2), { most: 2, low: 1.25 });
   assert.deepEqual(desk(1296, 774, 1), { most: 1, low: 1 });
   assert.equal(desk(2560, 1440, 2).low, 1);
 });
