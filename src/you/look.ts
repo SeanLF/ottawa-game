@@ -283,6 +283,7 @@ const mixed = async (r: Recipe): Promise<Look> => {
                 was,
                 now: skull,
                 rim: RIMS[!old ? "knit" : hat === "bonnet" || hat === "helmet" ? hat : "brim"],
+                short: own?.cut === "tee",
                 gloved: own !== null && (own.wear[3] & WORN.gloves) > 0,
                 covered,
                 tucks: !old || (own !== null && own.cut !== null && THICK.has(own.cut)),

@@ -318,6 +318,17 @@ export const deadAt = Fn(
     return: "vec4",
   },
 );
+export const cheekAt = Fn(
+  ([paint, at]: [Node<"vec3">, Node<"vec2">]) => {
+    const cheek = at.sub(vec2(0.66667, 0)).mul(vec2(3, 2));
+    const leaf = leafAt(vec2(abs(cheek.x.sub(0.5)).sub(0.095).mul(330), add(11.5, cheek.y.sub(0.4).mul(300))));
+    return cheek.y
+      .lessThan(0.6)
+      .and(leaf)
+      .select(mix(paint, vec3(0.5, 0.012, 0.018), 0.85), paint);
+  },
+  { paint: "vec3", at: "vec2", return: "vec3" },
+);
 export const athleticAt = Fn(
   ([paint_immutable, cheek, around1, vMapUv, vRest, vDye, vSwim, vGarb]: [
     Node<"vec3">,
@@ -383,15 +394,7 @@ export const athleticAt = Fn(
           );
           paint.assign(mix(paint, dye.mul(add(0.55, mul(0.45, fold))), on1));
         }).ElseIf(vSwim.greaterThan(4.5), () => {
-          const cheek1 = vMapUv.sub(vec2(0.66667, 0.0)).mul(vec2(3.0, 2.0));
-          If(
-            cheek1.y
-              .lessThan(0.6)
-              .and(leafAt(vec2(abs(cheek1.x.sub(0.5)).sub(0.095).mul(330.0), add(11.5, cheek1.y.sub(0.4).mul(300.0))))),
-            () => {
-              paint.assign(mix(paint, vec3(0.5, 0.012, 0.018), 0.85));
-            },
-          );
+          paint.assign(cheekAt(paint, vMapUv));
         });
       })
       .ElseIf(vSwim.greaterThan(0.5).and(vGarb.lessThan(0.1)).and(vMapUv.x.lessThan(0.6667)), () => {

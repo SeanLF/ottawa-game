@@ -43,6 +43,8 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     "field-2": "Field uniform",
     "guard-3": "Ceremonial guard",
     "dress-2": "Dress uniform",
+    "tee-1": "Canada Day shirt",
+    "captain-1": "Captain Canada",
     "hockey-1": "Hockey player",
     "turnout-1": "Firefighter",
     "tactical-1": "Tactical police",
@@ -81,7 +83,10 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
       out.push({ id: `person:body-${id}`, name, body });
     for (const [key, name] of Object.entries(SUITS)) {
       const row = (wardrobe.suits as Record<string, { bodies: string[] }>)[key];
-      if (row) out.push({ id: `person:uniform-${key}`, name, body: row.bodies[0], suit: key });
+      if (!row) continue;
+      out.push({ id: `person:uniform-${key}`, name, body: row.bodies[0], suit: key });
+      if (key === "tee-1" || key === "captain-1")
+        out.push({ id: `person:uniform-${key}-woman`, name: `${name}, woman`, body: row.bodies[1], suit: key });
     }
     for (const [key, name] of Object.entries(UNIFORMS)) {
       const row = (
@@ -209,6 +214,17 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
     y = me.y;
   crew.begin();
   crew.put(kind, x, y, 0, 0, 1, act, row.seed ?? 1, 0, row.ill ?? 0);
+  if (row.suit === "captain-1") {
+    const { caped } = await import("../fly/caped.ts"),
+      whole = new THREE.Group();
+    whole.position.set(x, 0, -y);
+    whole.rotation.y = Math.PI / 2;
+    scene.add(whole);
+    caped(scene, { whole, joint: (which, to) => crew.bone(kind, which, act, to) ?? to.identity() }).step(0, {
+      x: 0,
+      y: 0,
+    });
+  }
   if (row.accessory) await drawProp(scene, row.accessory, x, y);
   detach(scene);
   const outer = new THREE.Group();

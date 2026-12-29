@@ -25,7 +25,7 @@ import { lamps } from "../placed/lamps.ts";
 import { fitted, flat } from "./cloth.ts";
 import { clothAt, paler } from "./cloth-pattern.ts";
 import { hideOf, quiltAt } from "./cloth-stitch.ts";
-import { agedAt, athleticAt, deadAt, mottle } from "./cloth-effects.ts";
+import { agedAt, athleticAt, cheekAt, deadAt, mottle } from "./cloth-effects.ts";
 import type { Features } from "./expression.ts";
 import { face } from "./face.ts";
 import type { Head } from "./heads.ts";
@@ -112,7 +112,8 @@ const clothPaint = ({
             .add(0.05),
         ),
       ),
-    wearCloth = garb.greaterThan(0.5),
+    bareArm = garb.equal(15),
+    wearCloth = garb.greaterThan(0.5).and(bareArm.not()),
     printed = Fn(() => {
       const color = sample.rgb.toVar(),
         fire = float(0).toVar();
@@ -121,7 +122,7 @@ const clothPaint = ({
         If(wearCloth, () => {
           color.assign(clothAt(garb, fit.dye.rgb, fit.accent, fit.dye.w, at));
         }).Else(() => {
-          color.assign(paler(color));
+          color.assign(paler(bareArm.select(cheek, color)));
         });
         If(wearCloth.not(), () => {
           color.assign(agedAt(color, mild, at, garb));
@@ -141,6 +142,9 @@ const clothPaint = ({
           ).toVar();
           color.assign(dead.rgb);
           fire.assign(dead.a);
+        });
+        If(fit.dye.w.equal(25).and(garb.lessThan(0.1)).and(at.x.greaterThan(0.6667)), () => {
+          color.assign(cheekAt(color, at));
         });
         If(swim.greaterThan(0.5), () => {
           color.assign(

@@ -31,6 +31,7 @@ interface Cut {
   thick: number;
   old?: boolean;
   flare?: number;
+  fold?: number;
 }
 interface CoatRow {
   cut: string;
@@ -56,6 +57,7 @@ interface CoatRow {
   pads?: number[];
   puffed?: number;
   knee?: number;
+  sleeve?: number;
 }
 type Raw = Float32Array | Uint32Array | Uint8Array;
 const CUTS: Record<string, Cut> = table.cuts,
@@ -188,6 +190,7 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
       if (line) last = line;
       return last.map(
         (r, k) =>
+          (cut.fold ?? 0) * Math.cos((k / AROUND) * TURN * 7 + y * 9) +
           (sized
             ? sized(y, (k / AROUND) * TURN, Math.max(y > neck.y ? 0.058 : 0.08, r))
             : Math.max(y > neck.y ? 0.058 : 0.09, r)) +
@@ -238,6 +241,7 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
   if (row.sash)
     for (const side of sash(radius, { waist, shoulder: shoulder.y, tall, middle }))
       c.sheet(side, PIECE.scarf, weighTorso);
+  const cuffs = new Map<string, { shoulder: Vector3; along: Vector3; end: number }>();
   for (const [s, sign] of SIDES) {
     const joints = [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`].map(rest),
       long = [joints[0].distanceTo(joints[1]), joints[1].distanceTo(joints[2])],
@@ -264,9 +268,10 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
         ),
         sharesOf,
       ),
-      end = all2 + (serge ? -0.015 : tailored ? 0.008 : 0.034),
+      end = row.sleeve ? long[0] * row.sleeve : all2 + (serge ? -0.015 : tailored ? 0.008 : 0.034),
       along = steps(0.0, end, 0.03),
       M = 18;
+    if (row.sleeve) cuffs.set(s, { shoulder: joints[0], along: joints[1].clone().sub(joints[0]).normalize(), end });
     let old = Array(M).fill(0.05);
     const slim2 = (t: number) => (sized ? ((0.074 - 0.034 * t) * shoulder.x) / (row.gown ? 0.17 : 0.21) : 1);
     const sides = (d: number) => {
@@ -317,7 +322,7 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
       hoop(-0.035, 0.82, 0),
       ...along.map((d, q) => hoop(d, 1, q)),
       hoop(end, 0.86, along.length - 1),
-      hoop(all2 - 0.05, 0.75, along.length - 1),
+      hoop(row.sleeve ? end - 0.012 : all2 - 0.05, 0.75, along.length - 1),
     ];
     c.sheet(sign > 0 ? hoops.map((h) => h.reverse()) : hoops.map((h) => h.reverse()), PIECE.sleeve, weigh);
     if (serge || row.mitts)
@@ -985,6 +990,13 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
       (p) => mixed(natural(p), hung(p), easing(hem, hem + 0.05, p.y)),
     );
   }
+  const bareArm = (k: number): boolean => {
+    const m = main[k];
+    if (!row.sleeve || part[k] !== "body") return false;
+    if (/^(lowerarm|hand)/.test(m)) return true;
+    const cuff = cuffs.get(m.slice(-1));
+    return m.startsWith("upperarm") && !!cuff && spot(k).sub(cuff.shoulder).dot(cuff.along) >= cuff.end - 0.02;
+  };
   const cover = (k: number): boolean => {
     const y = at[k * 3 + 1],
       m = main[k];
@@ -1000,7 +1012,7 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
     if (part[k] === "hair") return Boolean(row.shawl && /^(spine|clavicle|upperarm)/.test(m));
     if (part[k] === "head") return /^(spine|clavicle|neck|upperarm)/.test(m) && y < neck.y + (row.shawl ? 0.02 : -0.03);
     if (row.shawl && /^upperarm/.test(m)) return true;
-    if (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(m)) return true;
+    if (/^(spine|clavicle|neck|upperarm|lowerarm)/.test(m)) return !bareArm(k);
     if (/^pelvis/.test(m)) return row.trousers || y > hem + 0.05;
     if (row.kilt && (/^(thigh|calf)/.test(m) || (/^foot/.test(m) && y > 0.07))) return true;
     if (/^(thigh|calf)/.test(m)) return y > hem + 0.05 || Boolean(row.trousers && y > 0.09);
@@ -1076,7 +1088,8 @@ export const winter = (id: string, row: CoatRow = PEOPLE_ROWS[id]) => {
         now = Math.hypot(p.x, p.z - middle(p.y));
       if (now < need) own.set(face(p.y, a, 0.02).toArray(), k * 3);
     }
-    if (part[k] === "body" && /^hand/.test(main[k])) {
+    if (bareArm(k)) code[k] = PIECE.forearm;
+    else if (part[k] === "body" && /^hand/.test(main[k])) {
       code[k] = PIECE.glove;
       if (row.mitts)
         own.set(p.addScaledVector(v3(up[k * 3], up[k * 3 + 1], up[k * 3 + 2]).normalize(), row.mitts).toArray(), k * 3);

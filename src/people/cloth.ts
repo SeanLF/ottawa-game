@@ -36,6 +36,7 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
       .and(scalp.length().lessThan(0.5)),
     worn = part
       .greaterThan(12.5)
+      .and(part.lessThan(14.5))
       .or(part.equal(8).and(wears(wear.w, WORN.gloves).not()))
       .select(float(0), part),
     grey = wears(wear.w, GREY).select(hair.select(float(0.1), float(0.05)), float(0)),
@@ -56,10 +57,11 @@ export const fitted = (wear: V4, skull: V3, cut: F, fine: boolean) => {
             worn.lessThan(7.5).select(accent, worn.lessThan(9.5).select(leather, vec3(trousers.element(leg.toInt())))),
           ),
       ),
+    captainLeg = cut.equal(26).and(part.equal(10)),
     older = cut
       .greaterThan(8.5)
       .and(part.equal(4).or(part.equal(10)))
-      .select(leather, coat),
+      .select(captainLeg.select(dye(wear.x), leather), coat),
     colour = swim.greaterThan(0.5).select(dye(wear.x.negate().sub(1)), older),
     rest = varying(vec4(positionGeometry, puff)),
     flags = wears(wear.w, BARE)

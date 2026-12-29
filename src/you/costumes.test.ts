@@ -97,7 +97,14 @@ test("what has to be earned names an achievement that exists, whose reward says 
       id,
     );
 });
-test("a shirt that is painted on keeps his own clothes under it", () => {
-  const own = ready("Male_Adult_08");
-  assert.equal(tailor({ ...own, costume: "captain" }), "Male_Adult_08");
+test("the Canada Day outfits replace the selected clothes", () => {
+  for (const face of ["Male_Adult_08", "Female_Adult_08"]) {
+    const own = ready(face);
+    for (const costume of ["shirt", "captain"] as const) {
+      const dressed = { ...own, costume };
+      assert.notEqual(tailor(dressed), face);
+      assert.equal(dressed.face, face);
+      assert.equal(worn(dressed)?.cut, costume === "shirt" ? "tee" : "captain");
+    }
+  }
 });

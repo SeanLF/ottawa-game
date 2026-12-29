@@ -23,6 +23,7 @@ import {
   exp2,
 } from "three/tsl";
 
+import { festiveAt } from "./cloth-costume.ts";
 import { quiltAt, seamAt } from "./cloth-stitch.ts";
 import { fieldAt, guardAt, sergeAt } from "./cloth-service.ts";
 import { bandAt, dressAt } from "./cloth-dress.ts";
@@ -33,23 +34,23 @@ export const clothAt = Fn(
   ([vGarb, vDye, vTwo, uCut, at]: [Node<"float">, Node<"vec3">, Node<"vec4">, Node<"float">, Node<"vec2">]) => {
     const result = vec3().toVar();
     Loop(1, () => {
-      If(uCut.greaterThan(23.5), () => {
-        result.assign(hockeyAt(vGarb, vDye, vTwo, uCut, at));
+      If(uCut.greaterThan(24.5), () => {
+        result.assign(festiveAt(vGarb, vDye, vTwo, uCut, at));
         Break();
       });
-      If(uCut.greaterThan(22.5), () => {
+      If(uCut.greaterThan(22.5).and(uCut.lessThan(23.5)), () => {
         result.assign(fieldAt(vGarb, vDye, at));
         Break();
       });
-      If(uCut.greaterThan(21.5), () => {
+      If(uCut.greaterThan(21.5).and(uCut.lessThan(22.5)), () => {
         result.assign(bandAt(vGarb, vDye, at));
         Break();
       });
-      If(uCut.greaterThan(20.5), () => {
+      If(uCut.greaterThan(20.5).and(uCut.lessThan(21.5)), () => {
         result.assign(tacticalAt(vGarb, vDye, at));
         Break();
       });
-      If(uCut.greaterThan(19.5), () => {
+      If(uCut.greaterThan(19.5).and(uCut.lessThan(20.5)), () => {
         result.assign(turnoutAt(vGarb, vDye, at));
         Break();
       });
