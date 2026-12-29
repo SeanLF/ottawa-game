@@ -4,7 +4,7 @@ import habits from "../people/habits.json" with { type: "json" };
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import drivers from "../taking/drivers.json" with { type: "json" };
 import { attired } from "../people/attire.ts";
-import { COLOURS } from "../people/habits.ts";
+import { COLOURS, LEARNT } from "../people/habits.ts";
 import { olden, oldWear, received, rowOf, WORN } from "../people/clothes.ts";
 import { costumeOf, nameOf } from "../you/costumes.ts";
 import type { Exhibit } from "./items-layout.ts";
@@ -187,7 +187,17 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
     return out;
   },
   TABLE = rows(),
-  FOUND = new Map(TABLE.map((row) => [row.id, row]));
+  FOUND = new Map(TABLE.map((row) => [row.id, row])),
+  LESSONS = [...new Set(Object.values(LEARNT))];
+
+export const actOf = (acts: Record<string, readonly number[]>, name?: string): readonly number[] => {
+  const key = name ?? "walk",
+    found = acts[key];
+  if (!found) throw new Error(`no act ${key}`);
+  return found;
+};
+
+export const personRows = (): readonly PersonRow[] => TABLE;
 
 const detach = (scene: THREE.Scene): void => {
   scene.traverse((node) => {
@@ -237,8 +247,9 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
     for (let n = 0; n < 400 && !crew.there(kind); n += 1) await new Promise((resolve) => setTimeout(resolve, 25));
   }
   if (kind < 0 || !crew.there(kind)) throw new Error(`no person for ${row.id}`);
+  await Promise.all(LESSONS.map((lesson) => crew.learn(lesson)));
   const acts = crew.all[kind].acts,
-    act = acts[row.act ?? ""] ?? acts.walk ?? [0, 1, 1, 0],
+    act = actOf(acts, row.act),
     x = me.x,
     y = me.y;
   crew.begin();
