@@ -112,6 +112,7 @@ import { left } from "./saves/left.ts";
 import { discover } from "./discover";
 import { happen, onHappen } from "./core/happens.ts";
 import { resting } from "./seats";
+import { away } from "./player/trip.ts";
 import { drinking } from "./drink";
 import { serves, shopping } from "./shops";
 import { tall } from "./core/solids";
@@ -904,7 +905,7 @@ const site: Stage = {
     crowd: () => crowd.now,
     built: (x, y) => land.at(x, y) !== undefined,
     player: () =>
-      inDoors() || me.lift > 3
+      away(walker.pose().trips, inDoors(), me.lift)
         ? null
         : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null },
     free: (x, y) => !land.solid(x, y) && dry(floor, x, y),

@@ -31,6 +31,7 @@ import table from "./wild.json" with { type: "json" };
 import type { Person } from "../people/folk";
 import { runaway } from "../street/runaway.ts";
 import { byGrave } from "../taking/grave.ts";
+import { away } from "../player/trip.ts";
 import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./beasts.ts";
 import { stemOf } from "./trunk.ts";
 import { comesAt, inView, meets, STAYS, type View, type Visit, visiting } from "./visit.ts";
@@ -511,7 +512,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
         };
       }
       was = { x: me.x, y: me.y };
-      const carried = (city.trips?.() ?? false) || went >= JUMP,
+      const carried = away(city.trips?.() ?? false, false, 0) || went >= JUMP,
         landed = visit?.landed ?? null;
       visit = visiting(visit, me, carried, t);
       if (visit && landed === null && visit.landed !== null) {
@@ -548,7 +549,7 @@ export const wild = async (scene: THREE.Group | THREE.Scene, camera: THREE.Camer
           vy: speeds.y,
           rides: mountOf(city.riding(), table.rides),
           lift: me.lift,
-          calm: me.indoors !== null || byGrave(me, HUSH),
+          calm: me.indoors !== null || carried || byGrave(me, HUSH),
           lies: city.his?.lies?.() ?? false,
         },
         passing: Him = carried ? { ...him, speed: 0, rides: false, lift: Infinity } : him,

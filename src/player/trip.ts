@@ -2,6 +2,9 @@ import type { Rush } from "./dash.ts";
 import { wrap } from "./move.ts";
 import rows from "./trip.json" with { type: "json" };
 
+export const away = (trips: boolean, indoors: boolean, lift: number, lofty = 3): boolean =>
+  trips || indoors || lift > lofty;
+
 export interface Trip {
   x0: number;
   y0: number;
