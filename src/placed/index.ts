@@ -11,6 +11,7 @@ import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
 import { type Hearth, hearths } from "./hearths";
+import { LOOKS } from "./looks.ts";
 import models from "./models.json";
 import type { Model } from "./models.ts";
 import { type Bed, addSlot, bedOf, setSlot, shapeIn } from "./batches.ts";
@@ -85,6 +86,8 @@ const fetchShape = async (key: string) => {
       .toArray(up, k * 3);
     const color = from.attributes.color;
     for (let q = 0; q < 4; q += 1) tone[k * 4 + q] = Math.round(color.getComponent(k, q) * 65535);
+    if (KIND[model]?.unlit && Math.round(tone[k * 4 + 3] / 6553.5) === LOOKS.glow)
+      tone[k * 4 + 3] = LOOKS.canvas * 6553.5;
     const [part, shade] = maskOf(model, color.getX(k), color.getY(k), Math.round(color.getW(k) * 10));
     tint[k * 2] = part;
     tint[k * 2 + 1] = shade;
