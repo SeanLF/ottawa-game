@@ -40,7 +40,6 @@ export const carriage = async (
     spare = drives.harness(first, Math.random),
     box = [{ who: seatOf(), own: MINE.own }],
     empty: typeof box = [],
-    floor = { value: 0 },
     sits = [0, 24, 9, 0] as const,
     seat = new THREE.Matrix4();
   const place = new THREE.Matrix4(),
@@ -56,7 +55,7 @@ export const carriage = async (
     asked = false;
   const alone = (): void => {
     asked = true;
-    figure(MINE.body, 25, sits[1], floor, "driver-1-Male_Adult.pose", false, false, false, "real")
+    figure(MINE.body, 25, sits[1], "driver-1-Male_Adult.pose", false, false, false, "real")
       .then((made) => {
         his = made;
         made.whole.matrixAutoUpdate = made.whole.visible = false;
@@ -115,7 +114,6 @@ export const carriage = async (
       one,
     );
     if (arms && his) {
-      floor.value = p.z;
       his.whole.matrix.copy(place).multiply(seat.makeTranslation(drawn.at[0], drawn.floor, drawn.seat));
       his.play(sits, (uni.uT.value * sits[2]) % sits[1]);
     }

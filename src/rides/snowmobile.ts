@@ -3,7 +3,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me as self, uni } from "../core/core";
 import { tremble } from "../traffic/crawler.ts";
 import type { Drawer } from "../player/cycle";
-import { type Act as Clip, dark, figure } from "../player/figure";
+import { type Act as Clip, figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { helmet } from "../player/helmet";
 import type { Wheels } from "../player/move.ts";
 import { loop } from "./belt.ts";
@@ -168,21 +169,16 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
     if (!r.ok) throw new Error(`me-snowmobile.json ${r.status}`);
     return r.json();
   });
-  const floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, poses, true, false, false, "real"),
+  const me = await figure(id, bones, frames, poses, true, false, false, "real"),
     all = new THREE.Group(),
     body = new THREE.Group(),
-    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }),
-    cast = dark(floor);
-  const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit, cast]);
+    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide });
+  const cap = await helmet(me, head, "bowl", [TODAY.helmet, DREAM.helmet], [lit]);
   const pair = (g: THREE.BufferGeometry): THREE.Group => {
-    const both = new THREE.Group();
-    for (const m of [lit, cast]) {
-      const mesh = new THREE.Mesh(g, m);
-      mesh.receiveShadow = true;
-      if (m === cast) mesh.frustumCulled = false;
-      both.add(mesh);
-    }
+    const both = new THREE.Group(),
+      mesh = moves(new THREE.Mesh(g, lit));
+    mesh.receiveShadow = true;
+    both.add(mesh);
     return both;
   };
   const kinds = [
@@ -320,7 +316,6 @@ export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
       { tip, lift } = nodded(row.knock, p.nod),
       [rx, ry, rz] = dream ? [0, 0, 0] : tremble(t, load);
     rear.color.setHex(p.stop > 0.4 ? 0xff3a22 : 0x7a1c14);
-    floor.value = p.z;
     all.position.set(p.x, p.z + lift + (speed > 1 ? Math.sin(t * 17) * 0.006 * Math.min(1, speed / 12) : 0), -p.y);
     me.whole.visible = !p.empty;
     all.quaternion

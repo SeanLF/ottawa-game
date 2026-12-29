@@ -112,7 +112,7 @@ export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => 
       frames,
       board: { first, leans, rushes },
     } = await about(),
-    me = await figure(id, bones, frames, { value: 0 }, id, false, true, false, "ride"),
+    me = await figure(id, bones, frames, id, false, true, false, "ride"),
     all = new THREE.Group(),
     rotors = CORNERS.map(() => rotor());
   all.add(

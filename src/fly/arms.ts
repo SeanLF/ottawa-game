@@ -30,7 +30,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
     return r.json();
   });
   const held = limbs(about),
-    me = await figure(MINE.body, about.bones.length, 1, { value: 0 }, held.cells, false, true),
+    me = await figure(MINE.body, about.bones.length, 1, held.cells, false, true),
     all = new THREE.Group(),
     body = new THREE.Group(),
     share = shares({ ahead: 0, rise: 0, slows: 0, over: 9, falls: false, stage: null, clock: 0 });

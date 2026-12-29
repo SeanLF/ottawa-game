@@ -16,7 +16,7 @@ export const flying = async () => {
       if (!r.ok) throw new Error(`me-fly-1.json ${r.status}`);
       return r.json();
     }),
-    me = await figure(id, bones, frames, { value: 0 }, poses, false, false, false, "ride");
+    me = await figure(id, bones, frames, poses, false, false, false, "ride");
   me.whole.rotation.y = Math.PI / 2;
   return { me, acts };
 };

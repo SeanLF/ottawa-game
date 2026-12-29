@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { flat } from "../traffic/wheels";
 import type { Figure } from "./figure";
 import { Surface } from "../draw/blocks/surface.ts";
+import { moves } from "../draw/blocks/moves.ts";
 
 type Style = "town" | "bowl" | "vent";
 type Three = [number, number, number];
@@ -49,7 +50,7 @@ export const helmet = async (
     }
     g.setAttribute("color", new THREE.BufferAttribute(color, 3));
     return coats.map((m) => {
-      const mesh = new THREE.Mesh(g, m);
+      const mesh = moves(new THREE.Mesh(g, m));
       mesh.matrixAutoUpdate = false;
       if (m instanceof Surface) mesh.frustumCulled = false;
       mesh.receiveShadow = true;

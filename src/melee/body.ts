@@ -81,13 +81,12 @@ export const body = async (
     busy = false;
   const make = async () => {
     const cells = new Uint16Array(wide),
-      floor = { value: 0 },
-      one = await figure(MINE.body, table.bones.length, 1, floor, cells);
+      one = await figure(MINE.body, table.bones.length, 1, cells);
     one.feel.uHands.value = palms;
     one.feel.uFists.value.set(fists[0], fists[1]);
     one.whole.visible = false;
     scene.add(one.whole);
-    return { cells, floor, figure: one, hips: hips.clone() };
+    return { cells, figure: one, hips: hips.clone() };
   };
   const lower = table.bones.flatMap((_, k) => (table.upper.includes(k) ? [] : [k]));
   const stands = (cells: Uint16Array): void => {
@@ -235,7 +234,6 @@ export const body = async (
         far.figure.play(ONLY, 0);
       },
     },
-    floor: far.floor,
     aims: () => hands.mount === null || busy,
     swings: true,
     rides: (whole, cells, feel) => {

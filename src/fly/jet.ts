@@ -70,7 +70,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
     });
   const { glass, fires = [] } = shapes[FIGHTER],
     { id, bones } = await about(),
-    him = await figure(id, bones, ROWS, { value: 0 }, "me-sits-2", false, false, false, "real"),
+    him = await figure(id, bones, ROWS, "me-sits-2", false, false, false, "real"),
     canopy = new THREE.Mesh(glass, clear()),
     hot = flame(),
     heat = new THREE.MeshBasicMaterial({

@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
-import { type Act, dark, figure } from "../player/figure";
+import { type Act, figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";
 import { bent } from "../tricks/tuck.ts";
@@ -76,8 +77,7 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     if (!r.ok) throw new Error(`me-scooter.json ${r.status}`);
     return r.json();
   });
-  const floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, poses, false, true, false, "ride"),
+  const me = await figure(id, bones, frames, poses, false, true, false, "ride"),
     knees = bent(poses, bones),
     all = new THREE.Group(),
     under = new THREE.Group(),
@@ -91,7 +91,8 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     side = new THREE.Vector3(0, 0, 1),
     dive = new THREE.Quaternion();
   const put = (g: THREE.BufferGeometry, into: THREE.Group) => {
-      const solid = new THREE.Mesh(
+      const solid = moves(
+        new THREE.Mesh(
           g,
           new THREE.MeshStandardMaterial({
             vertexColors: true,
@@ -100,9 +101,9 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
             side: THREE.DoubleSide,
           }),
         ),
-        shade = new THREE.Mesh(g, dark(floor));
-      solid.receiveShadow = shade.receiveShadow = true;
-      into.add(solid, shade);
+      );
+      solid.receiveShadow = true;
+      into.add(solid);
     },
     round = wheel();
   put(deck(), plank);
@@ -147,7 +148,6 @@ export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     if (!kicks && mix < 0.02) beat = 0;
     const ending = !kicks && (beat < before || beat > 0.9 || beat < 0.05);
     mix = Math.max(0, Math.min(1, mix + (dt / 0.22) * (kicks ? 1 : ending || !going ? -1 : 0)));
-    floor.value = p.z;
     const { tip: dip, lift } = nodded(row.knock, p.nod);
     const { trick } = p,
       rears = trick?.pitch ?? 0,

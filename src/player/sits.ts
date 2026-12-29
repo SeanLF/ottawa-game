@@ -5,8 +5,7 @@ import { type Act, figure } from "./figure";
 
 const STILL: Act = [0, 1, 0, 0];
 export const sits = async (scene: THREE.Scene, id: string, bones: number): Promise<Drawer> => {
-  const floor = { value: 0 },
-    me = await figure(id, bones, ROWS, floor, "me-sits-2", false, false, false, "real"),
+  const me = await figure(id, bones, ROWS, "me-sits-2", false, false, false, "real"),
     up = new THREE.Vector3(0, 1, 0),
     row = (k: number): Act => [k, 1, 0, 0];
   let since = 0,
@@ -24,7 +23,6 @@ export const sits = async (scene: THREE.Scene, id: string, bones: number): Promi
     if (now) high = now.high;
     since = now && now.down === 1 ? since + dt : 0;
     const [from, to, share] = idles(high, since);
-    floor.value = now ? now.low : p.z;
     me.whole.position.set(p.x, now ? now.z : p.z, -p.y);
     me.whole.quaternion.setFromAxisAngle(up, p.face + Math.PI / 2);
     if (now && now.down === 1) me.play(row(from), 0, row(to), 0, share);
