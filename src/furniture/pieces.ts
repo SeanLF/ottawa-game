@@ -6,6 +6,7 @@ import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
 import { type Kind, kindLight } from "../design/item-kind.ts";
 import { kindTop } from "../design/item-rules.ts";
 import type { Level, Row } from "./stock.ts";
+import { signShape } from "./signs/index.ts";
 
 const LOTS = 9973,
   HALF = Math.PI / 2;
@@ -77,7 +78,8 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         foot: [x, y] as [number, number],
         ...(high !== null && { high }),
       };
-    for (const [shape, out = 0, side = 0, up = 0, turn = 0, paint = 0] of pick(kind.looks, lot(seed, 1)).parts)
+    for (const [given, out = 0, side = 0, up = 0, turn = 0, paint = 0] of pick(kind.looks, lot(seed, 1)).parts) {
+      const shape = signShape(given, words);
       parts.push({
         ...base,
         shape,
@@ -90,6 +92,7 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         near: kind.near,
         ...(words.length && { words }),
       });
+    }
     const lit = kindLight(kind);
     if (lit) {
       const [out, side, up] = lit.at;
