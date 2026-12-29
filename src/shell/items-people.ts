@@ -4,14 +4,15 @@ import habits from "../people/habits.json" with { type: "json" };
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
 import drivers from "../taking/drivers.json" with { type: "json" };
 import { attired } from "../people/attire.ts";
-import { COLOURS } from "../people/habits.ts";
+import { carried } from "../people/carried.ts";
+import { COLOURS, LEARNT } from "../people/habits.ts";
+import { palmAct, placed } from "../people/holding.ts";
 import { olden, oldWear, received, rowOf, WORN } from "../people/clothes.ts";
 import { costumeOf, nameOf } from "../you/costumes.ts";
 import type { Exhibit } from "./items-layout.ts";
 import { FRONT_EAST, type Source } from "./items-source.ts";
 
 type Wear = readonly [number, number, number, number];
-type Accessory = "cane" | "walker" | "pram";
 interface Coat {
   cut: string;
   wear: Wear;
@@ -25,8 +26,8 @@ interface PersonRow {
   as?: string;
   coat?: Coat;
   act?: string;
+  carry?: string;
   ill?: number;
-  accessory?: Accessory;
   seed?: number;
 }
 const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
@@ -168,26 +169,33 @@ const hex = (c: string): number => Number.parseInt(c.slice(1), 16),
       name: "Elder with a cane",
       body: habit.old[0],
       act: "cane-stand",
-      accessory: "cane",
     });
     out.push({
       id: "person:older-walker",
       name: "Elder with a walker",
       body: habit.old[0],
       act: "rolls",
-      accessory: "walker",
     });
     out.push({
       id: "person:pram",
       name: "Someone with a pram",
       body: "Female_Adult_02",
       act: "pram",
-      accessory: "pram",
     });
     return out;
   },
   TABLE = rows(),
-  FOUND = new Map(TABLE.map((row) => [row.id, row]));
+  FOUND = new Map(TABLE.map((row) => [row.id, row])),
+  LESSONS = [...new Set(Object.values(LEARNT))];
+
+export const actOf = (acts: Record<string, readonly number[]>, name?: string): readonly number[] => {
+  const key = name ?? "walk",
+    found = acts[key];
+  if (!found) throw new Error(`no act ${key}`);
+  return found;
+};
+
+export const personRows = (): readonly PersonRow[] => TABLE;
 
 const detach = (scene: THREE.Scene): void => {
   scene.traverse((node) => {
@@ -195,31 +203,31 @@ const detach = (scene: THREE.Scene): void => {
   });
 };
 
-const drawProp = async (scene: THREE.Scene, kind: Accessory, x: number, y: number): Promise<void> => {
+interface PropWork {
+  scene: THREE.Scene;
+  crew: { palm: (kind: number, right: boolean, act: ArrayLike<number>, to: THREE.Vector3) => THREE.Vector3 | null };
+  kind: number;
+  row: PersonRow;
+  act: readonly number[];
+  acts: Record<string, readonly number[]>;
+  x: number;
+  y: number;
+}
+const drawProp = async ({ scene, crew, kind, row, act, acts, x, y }: PropWork): Promise<void> => {
+  const thing = carried({ shown: row.act ?? "", carry: row.carry ?? "" });
+  if (!thing) return;
   const { props } = await import("../people/props.ts"),
     draw = await props(scene),
-    forward: Record<Accessory, number> = { cane: 0, walker: 0.42, pram: 0.62 },
-    matrix = new THREE.Matrix4().compose(
-      new THREE.Vector3(x + forward[kind], 0, -y),
+    palm = crew.palm(kind, true, palmAct(thing, act, acts), new THREE.Vector3()),
+    root = new THREE.Matrix4().compose(
+      new THREE.Vector3(x, 0, -y),
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2),
       new THREE.Vector3(1, 1, 1),
-    );
-  if (kind === "cane") {
-    const { gripAt, tipAt } = await import("../people/elder.ts"),
-      grip = new THREE.Vector3(...gripAt(-1)),
-      way = new THREE.Vector3(...tipAt(-1)).sub(grip).normalize();
-    matrix
-      .setPosition(x, 0, -y)
-      .multiply(
-        new THREE.Matrix4().compose(
-          grip,
-          new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), way),
-          new THREE.Vector3(1, 1, 1),
-        ),
-      );
-  }
+    ),
+    matrix = palm && placed({ thing, act, acts, palm, root, size: 1, time: 0 });
+  if (!matrix) return;
   draw.begin();
-  draw.put(kind === "walker" ? "walker" : kind, matrix, 0, new THREE.Color(COLOURS[kind][0]));
+  draw.put(thing as "cane", matrix, 0, new THREE.Color(COLOURS[thing as keyof typeof COLOURS][0]));
 };
 
 const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
@@ -237,8 +245,9 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
     for (let n = 0; n < 400 && !crew.there(kind); n += 1) await new Promise((resolve) => setTimeout(resolve, 25));
   }
   if (kind < 0 || !crew.there(kind)) throw new Error(`no person for ${row.id}`);
+  await Promise.all(LESSONS.map((lesson) => crew.learn(lesson)));
   const acts = crew.all[kind].acts,
-    act = acts[row.act ?? ""] ?? acts.walk ?? [0, 1, 1, 0],
+    act = actOf(acts, row.act),
     x = me.x,
     y = me.y;
   crew.begin();
@@ -254,7 +263,7 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
       y: 0,
     });
   }
-  if (row.accessory) await drawProp(scene, row.accessory, x, y);
+  await drawProp({ scene, crew, kind, row, act, acts, x, y });
   detach(scene);
   const outer = new THREE.Group();
   outer.add(scene);
