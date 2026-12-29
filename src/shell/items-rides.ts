@@ -97,8 +97,17 @@ const stair = async (): Promise<THREE.Object3D> => {
   return centred(group);
 };
 const hill = async (): Promise<THREE.Object3D> => {
-  const { strung } = await import("../lights/index.ts");
-  return centred(strung());
+  const [{ strung }, { default: trees }] = await Promise.all([
+      import("../lights/index.ts"),
+      import("../lights/trees.json"),
+    ]),
+    [, , , tall, round] = trees[0],
+    bulbs = strung([[0, 0, 0, tall, round]]),
+    seats = bulbs.geometry.getAttribute("seat") as THREE.InstancedBufferAttribute;
+  bulbs.geometry.userData.box = new THREE.Box3().setFromArray(seats.array as Float32Array);
+  const group = centred(bulbs);
+  group.userData.foot = 0;
+  return group;
 };
 
 interface Entry {
@@ -134,7 +143,7 @@ const ENTRIES: Entry[] = [
   entry("marker", "game marker flag", 0.8, 2.6, marker),
   entry("embassy", "embassy flagpoles", 8.5, 8, embassy),
   entry("stair", "outdoor stair", 4, 3.4, stair),
-  entry("hill-lights", "hill lights", 60, 12, hill),
+  entry("hill-lights", "hill lights", 3, 8, hill),
 ];
 
 export const ridesSource: Source = {
