@@ -1,17 +1,160 @@
 {
   "signs": [
-    { "id": "stop", "file": "stop.svg", "plate": [128, 128, 224, 224] },
-    { "id": "stop_arr", "file": "stop_arr.svg", "plate": [128, 128, 224, 224] },
-    { "id": "yield", "file": "yield.svg", "plate": [128, 128, 188, 166] },
-    { "id": "speed_30", "file": "speed_30.svg", "plate": [128, 128, 160, 196] },
-    { "id": "speed_40", "file": "speed_40.svg", "plate": [128, 128, 160, 196] },
-    { "id": "speed_50", "file": "speed_50.svg", "plate": [128, 128, 160, 196] },
-    { "id": "no_parking", "file": "no_parking.svg", "plate": [128, 128, 160, 196] },
-    { "id": "no_entry", "file": "no_entry.svg", "plate": [128, 128, 200, 200] },
-    { "id": "one_way_left", "file": "one_way_left.svg", "plate": [128, 128, 224, 112] },
-    { "id": "one_way_right", "file": "one_way_right.svg", "plate": [128, 128, 224, 112] },
-    { "id": "pedestrian_crossing", "file": "pedestrian_crossing.svg", "plate": [128, 128, 190, 190] },
-    { "id": "school_zone", "file": "school_zone.svg", "plate": [128, 128, 208, 208] },
-    { "id": "bike_route", "file": "bike_route.svg", "plate": [128, 128, 190, 190] }
+    {
+      "id": "stop",
+      "file": "stop.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        224
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "stop_arr",
+      "file": "stop_arr.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        224
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "yield",
+      "file": "yield.svg",
+      "plate": [
+        128,
+        132,
+        220,
+        194
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "speed_30",
+      "file": "speed_30.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "speed_40",
+      "file": "speed_40.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "speed_50",
+      "file": "speed_50.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "no_parking",
+      "file": "no_parking.svg",
+      "plate": [
+        128,
+        128,
+        160,
+        196
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "no_entry",
+      "file": "no_entry.svg",
+      "plate": [
+        128,
+        128,
+        200,
+        200
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "one_way_left",
+      "file": "one_way_left.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        112
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "one_way_right",
+      "file": "one_way_right.svg",
+      "plate": [
+        128,
+        128,
+        224,
+        112
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "pedestrian_crossing",
+      "file": "pedestrian_crossing.svg",
+      "plate": [
+        128,
+        128,
+        192,
+        192
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "school_zone",
+      "file": "school_zone.svg",
+      "plate": [
+        128,
+        128,
+        216,
+        216
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    },
+    {
+      "id": "bike_route",
+      "file": "bike_route.svg",
+      "plate": [
+        128,
+        128,
+        192,
+        192
+      ],
+      "source": "drawn for this repository after Ontario Traffic Manual",
+      "licence": "AGPL-3.0-or-later"
+    }
   ]
 }
