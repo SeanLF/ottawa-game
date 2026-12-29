@@ -2,7 +2,7 @@ import { holder } from "../core/holder.ts";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { mrt, output, roughness, vec3, velocity } from "three/tsl";
-import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
+import { LampLighting } from "../gpu/lamplight.ts";
 import { now } from "../draw/blocks/now.ts";
 import { grassed } from "../gpu/grassed.ts";
 import lights from "../gpu/lights.json" with { type: "json" };
@@ -58,7 +58,7 @@ const geometryFor = (city: boolean) => {
 
 beforeAll(async () => {
   renderer = new THREE.WebGPURenderer({ antialias: false });
-  renderer.lighting = new ClusteredLighting(lights.most);
+  renderer.lighting = new LampLighting(lights.most);
   await renderer.init();
   expect(renderer.backend).toHaveProperty("isWebGPUBackend", true);
   Object.assign(renderer.shadowMap, { enabled: true, type: THREE.PCFShadowMap });

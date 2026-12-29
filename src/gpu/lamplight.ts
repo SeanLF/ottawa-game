@@ -14,8 +14,6 @@ import {
   vec3,
 } from "three/tsl";
 
-export type LampVariant = "d" | "e";
-
 type V3 = Node<"vec3">;
 type F = Node<"float">;
 type I = Node<"int">;
@@ -101,8 +99,8 @@ class LampLightsNode extends ClusteredLightsNode {
 }
 
 export class LampLighting extends ClusteredLighting {
-  constructor(variant: LampVariant, maxLights = 1024) {
-    super(maxLights, 32, 24, variant === "e" ? 16 : 32);
+  constructor(maxLights = 1024) {
+    super(maxLights, 32, 24, 32);
   }
   override createNode(lights = []) {
     return new LampLightsNode(this.maxLights, this.tileSize, this.zSlices, this.maxLightsPerCluster).setLights(lights);
