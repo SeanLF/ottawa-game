@@ -1848,7 +1848,7 @@ function taxiTopperTexture() {
  * The colour, roughness, metalness & emissive come out of one function of per-part branches (a CarSurface struct),
  * so the fragment shader evaluates each of its part's masks a single time.
  */
-function createLoftedCarMaterial(spec, fixedColorHex = null) {
+function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
   const cacheKey = `${spec.name}_${fixedColorHex ?? 'instanced'}`;
   if (_carMaterialCache.has(cacheKey)) {
     return _carMaterialCache.get(cacheKey);
@@ -2550,7 +2550,8 @@ function createLoftedCarMaterial(spec, fixedColorHex = null) {
     }
 
     If(isBody.greaterThan(0.5), () => {
-      const bCol = vec3(basePaint.mul(ao)).toVar();
+      const bodyPaint = basePaint.mul(ao);
+      const bCol = vec3(coatPaint ? coatPaint(bodyPaint, p, n, ao) : bodyPaint).toVar();
       const bRough = float(PAINT_ROUGH).toVar();
       const bMetal = float(COAT).toVar();
       const on = { color: bCol, rough: bRough, metal: bMetal, height, slope };

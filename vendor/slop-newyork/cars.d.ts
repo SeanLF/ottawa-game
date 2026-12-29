@@ -1,4 +1,4 @@
-import type { BufferGeometry, MeshStandardNodeMaterial } from "three/webgpu";
+import type { BufferGeometry, MeshStandardNodeMaterial, Node } from "three/webgpu";
 
 type BodySpec = {
   wheelRadius: number;
@@ -10,6 +10,11 @@ export const CAR_PARTS: { SIGN: number; MIRROR: number };
 export const BODY_SPECS: Record<"sedan" | "suv" | "taxi" | "pickup" | "van" | "minivan", BodySpec>;
 export function buildCarGeometry(spec: BodySpec, includeWheels?: boolean): BufferGeometry;
 export function buildSteerableWheelGeo(spec: BodySpec, side: -1 | 1): BufferGeometry;
-export function createLoftedCarMaterial(spec: BodySpec): MeshStandardNodeMaterial;
+export function buildLightbarGeometry(spec: BodySpec): BufferGeometry;
+export function createLoftedCarMaterial(
+  spec: BodySpec,
+  fixedColorHex?: number | null,
+  coatPaint?: (plain: Node<"vec3">, p: Node<"vec3">, n: Node<"vec3">, tone: Node<"float">) => Node<"vec3">,
+): MeshStandardNodeMaterial;
 export function createCarWheelMaterial(options: { instanced: true; wheelRadius: number }): MeshStandardNodeMaterial;
 export function withCarSeed(style: number, seed: number): number;

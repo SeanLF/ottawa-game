@@ -5,6 +5,7 @@ import {
   BODY_SPECS,
   CAR_PARTS,
   buildCarGeometry,
+  buildLightbarGeometry,
   buildSteerableWheelGeo,
   createCarWheelMaterial,
   createLoftedCarMaterial,
@@ -18,8 +19,16 @@ import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import kinds from "./fine.json" with { type: "json" };
 import type { Yard } from "./wheels.ts";
 
+import { float, vec3 } from "three/tsl";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { coated, coatRow } from "../taking/livery.ts";
+import { packed } from "./wheels.ts";
+
+type Beacons = readonly [number, number, number][];
 const specs = new Map(Object.entries(BODY_SPECS));
-const names = new Map<string, { spec: string; scale?: number[]; rails?: boolean }>(Object.entries(kinds));
+const names = new Map<string, { spec: string; scale?: number[]; rails?: boolean; beacons?: number[][] }>(
+  Object.entries(kinds),
+);
 const wheelsPerCar = 4;
 type Spec = (typeof BODY_SPECS)[keyof typeof BODY_SPECS];
 
@@ -43,8 +52,17 @@ const mesh = (
   return draw;
 };
 
-const bodyMaterial = (spec: Spec) => {
-  const material = createLoftedCarMaterial(spec).clone(),
+const policePaint: NonNullable<Parameters<typeof createLoftedCarMaterial>[2]> = (plain, p, n, tone) => {
+  const code = attribute<"vec3">("paintColor", "vec3")
+    .sqrt()
+    .mul(255)
+    .round()
+    .dot(vec3(65536, 256, 1));
+  return coated(plain, coatRow(code, packed), p, n, tone, float(1));
+};
+
+const bodyMaterial = (spec: Spec, police: boolean) => {
+  const material = createLoftedCarMaterial(spec, null, police ? policePaint : undefined).clone(),
     emissive = material.emissiveNode as Node<"vec3">,
     lamps = attribute<"vec4">("fineLamps", "vec4"),
     right = step(0, positionGeometry.x),
@@ -56,8 +74,9 @@ const bodyMaterial = (spec: Spec) => {
   return material;
 };
 
-const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number) => {
-  const body = buildCarGeometry(spec, false),
+const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number, beacons?: Beacons) => {
+  const shell = buildCarGeometry(spec, false),
+    body = beacons ? mergeGeometries([shell, buildLightbarGeometry(spec)]) : shell,
     paint = buffer(size, 3),
     state = buffer(size, 4),
     lamps = buffer(size, 4),
@@ -67,7 +86,7 @@ const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number
   body.setAttribute("fineLamps", lamps);
   wheel.setAttribute("wheelStyle", buffer(size * wheelsPerCar, 1));
   return {
-    body: mesh(scene, body, bodyMaterial(spec), size),
+    body: mesh(scene, body, bodyMaterial(spec, Boolean(beacons)), size),
     wheels: mesh(
       scene,
       wheel,
@@ -75,6 +94,7 @@ const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number
       size * wheelsPerCar,
     ),
     spec,
+    beacons,
     scale,
     paint,
     state,
@@ -124,7 +144,16 @@ export const fineCars = (scene: THREE.Scene, yard: Yard) => {
     const spec = specs.get(row.spec);
     if (!spec) throw new Error(`Unknown detailed car spec: ${row.spec}`);
     const body = row.rails === undefined ? spec : { ...spec, name: id, rails: row.rails };
-    fleets.set(shapeAt[kind * 2], make(scene, body, new THREE.Vector3().fromArray(row.scale ?? [1, 1, 1]), size));
+    fleets.set(
+      shapeAt[kind * 2],
+      make(
+        scene,
+        body,
+        new THREE.Vector3().fromArray(row.scale ?? [1, 1, 1]),
+        size,
+        row.beacons as Beacons | undefined,
+      ),
+    );
   }
   const fleetList = Array.from(fleets.values());
   cityUniforms.uInteriorGlow.onRenderUpdate(() => now.night.value * 1.15);
@@ -163,5 +192,7 @@ export const fineCars = (scene: THREE.Scene, yard: Yard) => {
       if (used) paint.needsUpdate = state.needsUpdate = lamps.needsUpdate = true;
     }
   };
-  return { restore, place };
+  const beacons = (geometry: number, paint: number): Beacons | undefined =>
+    fineSlot(true, paint, geometry, fleets)?.beacons;
+  return { restore, place, beacons };
 };

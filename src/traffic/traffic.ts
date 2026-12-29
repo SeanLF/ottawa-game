@@ -2389,17 +2389,20 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (nerve?.does === "stands" || (r.halt && r.halt.as !== "patrol" && r.halt.as !== "called"))
           warns.hazard(place, r, (r.own * 0.6180339887) % 1);
         if (r.blinks !== undefined && now - r.blinks < BLINKS) warns.flash(place, r, now - r.blinks);
-        if (r.halt?.as === "patrol" || (r.wails ?? 0) > clock || r.call) warns.siren(place, lampsOf(r.model));
         if (r.open) warns.door(place, r.open, r.paint, { wide: make.wide, tall: r.tall });
       }
       const slot = r.draw,
         shape = r.kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1);
-      cars.setGeometryIdAt(slot, shapeAt[shape]).setMatrixAt(slot, place);
+      const shell = shapeAt[shape],
+        paint = r.yard.harm.stain(slot, r.kind, packed(r.paint), r.harm, place);
+      if (!bike && !team && !r.sunk && far < 160 && (r.halt?.as === "patrol" || (r.wails ?? 0) > clock || r.call))
+        warns.siren(place, (r.yard === street ? fine.beacons(shell, paint) : undefined) ?? lampsOf(r.model));
+      cars.setGeometryIdAt(slot, shell).setMatrixAt(slot, place);
       cars.setVisibleAt(slot, true);
       cars.setColorAt(
         slot,
         stateOf(
-          r.yard.harm.stain(slot, r.kind, packed(r.paint), r.harm, place),
+          paint,
           r.move.roll,
           team ? team.turn : wheelTurn(r.move, make.base ?? (r.front - r.rear) * 0.6),
           team
