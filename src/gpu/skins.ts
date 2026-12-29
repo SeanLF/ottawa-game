@@ -54,6 +54,7 @@ import { carved } from "./carved.ts";
 import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
+import { across, weathered } from "./wear.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -71,23 +72,10 @@ interface Coat {
 }
 
 const CALM = 0.88,
-  SOIL = vec3(0.16, 0.135, 0.105),
   room = uniform(1).setGroup(renderGroup);
 export const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
 const MORTAR = vec3(0.4, 0.36, 0.31),
   fired = (c: V3): V3 => mix(calm(c, 0.74), MORTAR, 0.16) as unknown as V3;
-export const across = (): V2 => {
-  const n = normalWorldGeometry,
-    flat = abs(n.y).greaterThan(0.75),
-    side = vec2(n.z, n.x.negate()).normalize();
-  return flat.select(positionWorld.xz, vec2(positionWorld.xz.dot(side), positionWorld.y));
-};
-const riseOver = ({ land }: World): F =>
-  land
-    ? positionWorld.y.sub(
-        texture(land.map, positionWorld.xz.sub(vec2(land.x, land.z)).div(land.wide)).level(float(0)).r,
-      )
-    : float(9);
 const sides = () => {
   const n = normalWorldGeometry,
     x = n.x.mul(n.x),
@@ -113,16 +101,6 @@ const leaning = (map: THREE.Texture, wide: number, high: number, much: number): 
     .normalize() as unknown as V3;
 };
 const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
-
-const weathered = (world: World, colour: V3, dirt: number, foot = true): { colour: V3; rough: F } => {
-  const age = around(world.noise, 14),
-    low = foot ? smoothstep(0.05, 0.6, age.g.mul(1.6).add(0.2).sub(riseOver(world))).mul(0.3 * dirt) : float(0),
-    stain = age.r
-      .sub(0.5)
-      .mul(0.3 * dirt)
-      .add(1);
-  return { colour: mix(colour.mul(stain), SOIL.mul(0.7), low) as unknown as V3, rough: low.mul(0.12) };
-};
 
 export const scans = { on: true };
 export const coat = (

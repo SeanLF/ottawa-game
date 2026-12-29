@@ -181,7 +181,7 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       ) as unknown as F,
       normal: normalMap(
         mix(way.n.sample(xz.div(way.wide)), flagged.n.sample(askew), city.mul(stone)),
-        vec2(mix(grown.oneMinus().mul(0.8).add(0.2), 1.7, road)),
+        vec2(mix(grown.oneMinus().mul(0.8).add(0.2), 0.7, road)),
       ) as unknown as V3,
     });
   m.colorNode = top.colour;

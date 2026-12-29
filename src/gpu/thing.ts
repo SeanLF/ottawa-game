@@ -3,7 +3,8 @@ import { abs, attribute, float, varying, vec3 } from "three/tsl";
 import { MARKS } from "../furniture/finish.ts";
 import { spots, type World } from "../draw/blocks/weather.ts";
 import { Stuff } from "./light";
-import { across, calm, painted } from "./skins";
+import { calm, painted } from "./skins";
+import { across } from "./wear";
 import { sawn } from "./timber.ts";
 
 type F = Node<"float">;
