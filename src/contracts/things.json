@@ -208,5 +208,693 @@
         ]
       }
     }
+  },
+  {
+    "id": "event:model_tulips_red",
+    "shape": "tulips_red",
+    "surface": "paint"
+  },
+  {
+    "id": "event:tulips",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_tulips_red",
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "tints": {
+          "petal": [
+            0.5,
+            0.025,
+            0.02
+          ],
+          "accent": [
+            0.62,
+            0.1,
+            0.02
+          ]
+        }
+      }
+    },
+    "variants": {
+      "red": {
+        "model": {
+          "tints": {
+            "petal": [
+              0.5,
+              0.025,
+              0.02
+            ],
+            "accent": [
+              0.62,
+              0.1,
+              0.02
+            ]
+          }
+        }
+      },
+      "gold": {
+        "model": {
+          "tints": {
+            "petal": [
+              0.7,
+              0.42,
+              0.02
+            ],
+            "accent": [
+              0.66,
+              0.18,
+              0.02
+            ]
+          }
+        }
+      },
+      "pink": {
+        "model": {
+          "tints": {
+            "petal": [
+              0.62,
+              0.16,
+              0.26
+            ],
+            "accent": [
+              0.72,
+              0.48,
+              0.5
+            ]
+          }
+        }
+      },
+      "white": {
+        "model": {
+          "tints": {
+            "petal": [
+              0.76,
+              0.74,
+              0.64
+            ],
+            "accent": [
+              0.72,
+              0.52,
+              0.1
+            ]
+          }
+        }
+      },
+      "dark": {
+        "model": {
+          "tints": {
+            "petal": [
+              0.13,
+              0.02,
+              0.1
+            ],
+            "accent": [
+              0.42,
+              0.1,
+              0.34
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "event:model_stage_red",
+    "shape": "stage_red",
+    "surface": "cloth"
+  },
+  {
+    "id": "event:stage",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_stage_red",
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "tints": {
+          "cloth": [
+            0.46,
+            0.05,
+            0.035
+          ]
+        }
+      }
+    },
+    "variants": {
+      "red": {
+        "model": {
+          "tints": {
+            "cloth": [
+              0.46,
+              0.05,
+              0.035
+            ]
+          }
+        }
+      },
+      "blue": {
+        "model": {
+          "tints": {
+            "cloth": [
+              0.04,
+              0.17,
+              0.24
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "event:model_bunting",
+    "shape": "bunting",
+    "surface": "cloth"
+  },
+  {
+    "id": "event:bunting",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_bunting",
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "tints": {
+          "flag1": [
+            0.46,
+            0.05,
+            0.035
+          ],
+          "flag2": [
+            0.74,
+            0.66,
+            0.5
+          ],
+          "flag3": [
+            0.04,
+            0.17,
+            0.24
+          ],
+          "flag4": [
+            0.56,
+            0.31,
+            0.04
+          ],
+          "flag5": [
+            0.05,
+            0.2,
+            0.11
+          ]
+        },
+        "long": 18
+      }
+    },
+    "variants": {
+      "16": {
+        "model": {
+          "long": 16
+        }
+      },
+      "17": {
+        "model": {
+          "long": 17
+        }
+      },
+      "18": {
+        "model": {
+          "long": 18
+        }
+      },
+      "19": {
+        "model": {
+          "long": 19
+        }
+      },
+      "20": {
+        "model": {
+          "long": 20
+        }
+      },
+      "mixed": {
+        "model": {
+          "tints": {
+            "flag1": [
+              0.46,
+              0.05,
+              0.035
+            ],
+            "flag2": [
+              0.74,
+              0.66,
+              0.5
+            ],
+            "flag3": [
+              0.04,
+              0.17,
+              0.24
+            ],
+            "flag4": [
+              0.56,
+              0.31,
+              0.04
+            ],
+            "flag5": [
+              0.05,
+              0.2,
+              0.11
+            ]
+          }
+        }
+      },
+      "blue_gold": {
+        "model": {
+          "tints": {
+            "flag1": [
+              0.04,
+              0.17,
+              0.24
+            ],
+            "flag2": [
+              0.56,
+              0.31,
+              0.04
+            ]
+          }
+        }
+      },
+      "green_cream": {
+        "model": {
+          "tints": {
+            "flag1": [
+              0.05,
+              0.2,
+              0.11
+            ],
+            "flag2": [
+              0.74,
+              0.66,
+              0.5
+            ]
+          }
+        }
+      },
+      "canada": {
+        "model": {
+          "tints": {
+            "flag1": [
+              0.5,
+              0.012,
+              0.018
+            ],
+            "flag2": [
+              0.8,
+              0.78,
+              0.74
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "event:model_lights",
+    "shape": "lights",
+    "surface": "neon"
+  },
+  {
+    "id": "event:lights",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_lights",
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "tints": {
+          "bulb": [
+            0.95,
+            0.74,
+            0.42
+          ]
+        },
+        "long": 18
+      }
+    },
+    "variants": {
+      "16": {
+        "model": {
+          "long": 16
+        }
+      },
+      "17": {
+        "model": {
+          "long": 17
+        }
+      },
+      "18": {
+        "model": {
+          "long": 18
+        }
+      },
+      "19": {
+        "model": {
+          "long": 19
+        }
+      },
+      "20": {
+        "model": {
+          "long": 20
+        }
+      }
+    }
+  },
+  {
+    "id": "event:model_stall_bakery",
+    "shape": "stall_bakery",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_blooms",
+    "shape": "stall_blooms",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_bread",
+    "shape": "stall_bread",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_corn",
+    "shape": "stall_corn",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_greens",
+    "shape": "stall_greens",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_hot",
+    "shape": "stall_hot",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_maple",
+    "shape": "stall_maple",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_orchard",
+    "shape": "stall_orchard",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_stall_wool",
+    "shape": "stall_wool",
+    "surface": "wood"
+  },
+  {
+    "id": "event:stall",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_stall_bakery",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "variants": {
+      "bakery": {
+        "model": {
+          "use": "event:model_stall_bakery"
+        }
+      },
+      "blooms": {
+        "model": {
+          "use": "event:model_stall_blooms"
+        }
+      },
+      "bread": {
+        "model": {
+          "use": "event:model_stall_bread"
+        }
+      },
+      "corn": {
+        "model": {
+          "use": "event:model_stall_corn"
+        }
+      },
+      "greens": {
+        "model": {
+          "use": "event:model_stall_greens"
+        }
+      },
+      "hot": {
+        "model": {
+          "use": "event:model_stall_hot"
+        }
+      },
+      "maple": {
+        "model": {
+          "use": "event:model_stall_maple"
+        }
+      },
+      "orchard": {
+        "model": {
+          "use": "event:model_stall_orchard"
+        }
+      },
+      "wool": {
+        "model": {
+          "use": "event:model_stall_wool"
+        }
+      }
+    }
+  },
+  {
+    "id": "event:model_ribs_beaver",
+    "shape": "ribs_beaver",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_ribs_goalie",
+    "shape": "ribs_goalie",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_ribs_goose",
+    "shape": "ribs_goose",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_ribs_loon",
+    "shape": "ribs_loon",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_ribs_moose",
+    "shape": "ribs_moose",
+    "surface": "wood"
+  },
+  {
+    "id": "event:model_ribs_raccoon",
+    "shape": "ribs_raccoon",
+    "surface": "wood"
+  },
+  {
+    "id": "event:ribs",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_ribs_beaver",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "variants": {
+      "beaver": {
+        "model": {
+          "use": "event:model_ribs_beaver"
+        }
+      },
+      "goalie": {
+        "model": {
+          "use": "event:model_ribs_goalie"
+        }
+      },
+      "goose": {
+        "model": {
+          "use": "event:model_ribs_goose"
+        }
+      },
+      "loon": {
+        "model": {
+          "use": "event:model_ribs_loon"
+        }
+      },
+      "moose": {
+        "model": {
+          "use": "event:model_ribs_moose"
+        }
+      },
+      "raccoon": {
+        "model": {
+          "use": "event:model_ribs_raccoon"
+        }
+      }
+    }
+  },
+  {
+    "id": "event:model_carved_bear",
+    "shape": "carved_bear",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_begun",
+    "shape": "carved_begun",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_canoe",
+    "shape": "carved_canoe",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_castle",
+    "shape": "carved_castle",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_dragon",
+    "shape": "carved_dragon",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_gate",
+    "shape": "carved_gate",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_harp",
+    "shape": "carved_harp",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_loon",
+    "shape": "carved_loon",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_moose",
+    "shape": "carved_moose",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_owl",
+    "shape": "carved_owl",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_salmon",
+    "shape": "carved_salmon",
+    "surface": "ice"
+  },
+  {
+    "id": "event:model_carved_skater",
+    "shape": "carved_skater",
+    "surface": "ice"
+  },
+  {
+    "id": "event:carved",
+    "far": "none",
+    "parts": {
+      "model": {
+        "use": "event:model_carved_bear",
+        "at": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "variants": {
+      "bear": {
+        "model": {
+          "use": "event:model_carved_bear"
+        }
+      },
+      "begun": {
+        "model": {
+          "use": "event:model_carved_begun"
+        }
+      },
+      "canoe": {
+        "model": {
+          "use": "event:model_carved_canoe"
+        }
+      },
+      "castle": {
+        "model": {
+          "use": "event:model_carved_castle"
+        }
+      },
+      "dragon": {
+        "model": {
+          "use": "event:model_carved_dragon"
+        }
+      },
+      "gate": {
+        "model": {
+          "use": "event:model_carved_gate"
+        }
+      },
+      "harp": {
+        "model": {
+          "use": "event:model_carved_harp"
+        }
+      },
+      "loon": {
+        "model": {
+          "use": "event:model_carved_loon"
+        }
+      },
+      "moose": {
+        "model": {
+          "use": "event:model_carved_moose"
+        }
+      },
+      "owl": {
+        "model": {
+          "use": "event:model_carved_owl"
+        }
+      },
+      "salmon": {
+        "model": {
+          "use": "event:model_carved_salmon"
+        }
+      },
+      "skater": {
+        "model": {
+          "use": "event:model_carved_skater"
+        }
+      }
+    }
   }
 ]

@@ -390,7 +390,9 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   next.colorNode = m.map ? vec4(base.mul(seen.rgb), seen.a) : base;
   if (m.map && m.alphaTest > 0) holes.set(next, seen.a);
   next.roughnessNode = ofObject.number("rough");
-  if (m.emissiveMap) next.emissiveNode = (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines());
+  next.emissiveNode = m.emissiveMap
+    ? (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines())
+    : ofObject.shines();
   return next;
 };
 const SHARED = new Set<Kind>(["piece", "glass"]);
