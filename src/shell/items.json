@@ -10,6 +10,7 @@
   },
   "spacing": {
     "gap": 1.4,
+    "heightGap": 0.35,
     "aisle": 4,
     "labelGap": 0.3,
     "viewGap": 3.4,
