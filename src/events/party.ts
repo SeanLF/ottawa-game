@@ -291,7 +291,7 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       cloth.put(
         hand.x,
         -hand.z,
-        hand.y + HAND.stick * (waves ? 1 : 0.8),
+        hand.y,
         HAND.long,
         HAND.stick * 1.2,
         WIND + 0.4 * Math.sin(beat),
@@ -310,7 +310,7 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
         cloth.put(
           x,
           y,
-          z,
+          z - TOP.stick,
           TOP.long,
           TOP.stick,
           WIND + 0.2 * Math.sin(now * 0.5 + x),
@@ -329,7 +329,7 @@ export const party = (scene: THREE.Scene, folk: Company, height: (x: number, y: 
       cloth.put(
         x,
         y,
-        z + POLE.high,
+        z,
         POLE.long,
         POLE.high,
         WIND + 0.12 * Math.sin(now * 0.4 + x),

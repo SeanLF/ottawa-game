@@ -77,7 +77,10 @@ const marker = async (): Promise<THREE.Object3D> => {
   return centred(group, true);
 };
 const embassy = async (): Promise<THREE.Object3D> => {
-  const { flagpoles } = await import("../embassies/index.ts"),
+  const [{ flagpoles }, { flagCountries, flagRows, setFlagRow }] = await Promise.all([
+      import("../embassies/index.ts"),
+      import("../draw/blocks/flag.ts"),
+    ]),
     many = 5,
     { cloth, poles, flags } = flagpoles(many),
     group = new THREE.Group(),
@@ -86,8 +89,10 @@ const embassy = async (): Promise<THREE.Object3D> => {
     at.makeTranslation(k * 3.2, 0, 0);
     poles.setMatrixAt(k, at);
     flags.setMatrixAt(k, at);
-    cloth.attributes.flag.setX(k, k * 7);
+    setFlagRow(cloth, k, { ...flagRows.embassy, country: flagCountries[k % flagCountries.length] });
   }
+  cloth.attributes.flag.needsUpdate = true;
+  cloth.attributes.dye.needsUpdate = true;
   group.add(poles, flags);
   return centred(group, true);
 };

@@ -3,7 +3,7 @@ import { SKINNED } from "../fountains/skins.ts";
 import { pinned } from "../draw/blocks/billboard.ts";
 import { ink, NONE, withSlot } from "./ink";
 import { flare, material } from "./look";
-import { flagMaterial, isFlagShape } from "./flag.ts";
+import { flagMaterial, isFlagShape } from "../draw/blocks/flag.ts";
 import { type Lit, lamps } from "./lamps";
 import { FLARE, POOL } from "./parts";
 import { castTo, levelAt } from "./pieces";

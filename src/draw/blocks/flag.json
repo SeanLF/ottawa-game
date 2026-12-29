@@ -1,0 +1,29 @@
+{
+  "width": 2.4,
+  "height": 1.8,
+  "across": 20,
+  "down": 12,
+  "farAcross": 8,
+  "farDown": 6,
+  "wave": {
+    "cycles": 1.8,
+    "speed": 3,
+    "ripple": 2.4,
+    "rippleSpeed": 4,
+    "rippleDepth": 0.09,
+    "drop": 0.12,
+    "swing": 0.22
+  },
+  "stick": {
+    "thick": 0.018,
+    "sides": 5,
+    "colour": [0.36, 0.21, 0.1]
+  },
+  "rows": {
+    "embassy": { "country": "ca", "width": 2.4, "pole": 6, "blows": 1 },
+    "furniture": { "country": "ca", "width": 2.4, "pole": -0.9, "blows": 1 },
+    "corner": { "country": "ca", "width": 1.6, "pole": 6, "blows": 1 },
+    "marker": { "colour": "#f4f1ea", "width": 0.95, "pole": 0, "blows": 0.5 },
+    "festival": { "country": "ca", "width": 1.2, "pole": 0, "blows": 1 }
+  }
+}

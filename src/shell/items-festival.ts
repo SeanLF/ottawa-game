@@ -24,7 +24,7 @@ const flag = async (): Promise<THREE.Object3D> => {
     group = new THREE.Group(),
     all = await flags(group);
   all.begin();
-  all.put(0, 0, 2, 1.2, 2, 0, 0, 1, 1);
+  all.put(0, 0, 0, 1.2, 2, 0, 0, 1, 1);
   return centred(group, true);
 };
 const cloth = async (crew: number): Promise<THREE.Object3D> => {
