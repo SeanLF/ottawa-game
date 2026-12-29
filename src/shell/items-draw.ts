@@ -40,7 +40,9 @@ export const grounded = <T extends THREE.Object3D>(object: T, x: number, z: numb
     { min, max } = new THREE.Box3().setFromObject(object),
     low = own ?? min.y,
     lift = (Number.isFinite(low) ? floor - low : floor) + (max.y - low < THIN ? CLEAR : 0);
-  object.position.set(x, lift, z);
+  object.position.x += x - (min.x + max.x) / 2;
+  object.position.y += lift;
+  object.position.z += z - (min.z + max.z) / 2;
   return object;
 };
 

@@ -175,7 +175,7 @@ const extraOf = async (name: string): Promise<THREE.Object3D> => {
       import("../water/ice.ts"),
     ]),
     h = heap();
-  if (name === "hut") ice.cabins(h, [stop(9)], false);
+  if (name === "hut") ice.cabins(h, [stop(39)], false);
   else if (name === "bench") ice.bench(h, ice.facing(stop(0), 1, 6.4).put);
   else ice.onIce(h, [stop(10)]);
   const group = new THREE.Group();

@@ -36,3 +36,19 @@ test("a flat exhibit lies clear of the grass, because two surfaces at one height
   grounded(rug, 0, 0, 90);
   assert.ok(new THREE.Box3().setFromObject(rug).min.y > 90.05);
 });
+
+test("every exhibit is centred on its spot and stands on the ground", () => {
+  for (const [dx, dy, dz, size] of [
+    [3, 0, -2, 2],
+    [-4, 1.5, 5, 3],
+    [0, -2, 0, 4],
+  ] as const) {
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(new THREE.BoxGeometry(size, size, size).translate(dx, dy + size / 2, dz)));
+    grounded(group, 40, -60, 90);
+    const box = new THREE.Box3().setFromObject(group),
+      center = box.getCenter(new THREE.Vector3());
+    assert.ok(Math.hypot(center.x - 40, center.z + 60) <= 0.3, `${dx} ${dz} ${center.x} ${center.z}`);
+    assert.ok(Math.abs(box.min.y - 90) <= 0.05, `${dy} ${box.min.y}`);
+  }
+});
