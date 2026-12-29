@@ -92,7 +92,9 @@ export const stoneWall = (world: World, base: V3, _as: Lies, dress = false): Stu
       ? mix(hueOf(roll), vec3(...(dressed.paleColour as [number, number, number])), float(dressed.pale))
       : hueOf(roll),
     tinted = pale.mul(mix(vec3(1), base.mul(2), float(0.35))).mul(lift.mul(0.22).add(0.89)) as V3,
-    weathered = tinted.mul(wash.add(1)).mul(stain.add(1)).mul(soot.oneMinus()) as V3,
+    red = smoothstep(1.35, 1.75, base.r.div(base.g.max(0.01))) as F,
+    own = mix(tinted, base.mul(lift.mul(0.3).add(0.85)), red) as V3,
+    weathered = own.mul(wash.add(1)).mul(stain.add(1)).mul(soot.oneMinus()) as V3,
     mortar = vec3(0.68, 0.63, 0.53).mul(mix(vec3(1), base.mul(1.8), float(0.25))) as V3,
     m = new Stuff({ side: THREE.DoubleSide });
   m.name = dress ? "dressed stone" : "coursed stone";

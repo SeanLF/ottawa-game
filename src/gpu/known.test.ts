@@ -20,7 +20,7 @@ test("a name finds its own look before a wider one", () => {
     return row?.as === "coat" ? row.set : row?.as;
   };
   assert.deepEqual(["cut_stone", "sandstone_rough", "granite", "painted_wood", "copper_green"].map(set), [
-    "stone",
+    "ashlar",
     "stone",
     "asphalt",
     "boards",
