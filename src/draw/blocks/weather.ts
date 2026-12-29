@@ -65,23 +65,22 @@ const rained = ({ noise, wet, rain }: World, on: Under, snow: F, up: F, open: bo
   const { colour, rough, normal } = on;
   if (!wet) return on;
   const at = positionWorld.xz,
-    level = step(0.985, up),
+    flat = smoothstep(0.55, 0.95, up),
     low = spots(noise, 17, at)
       .g.mul(0.65)
       .add(spots(noise, 4, at).r.mul(0.35)),
     pool = smoothstep(
-      0.44,
-      0.68,
+      0.08,
+      0.66,
       low.add(
         float(0.5)
           .sub(on.high ?? 0.5)
           .mul(0.14),
       ),
-    ).mul(level),
+    ).mul(flat),
     much = wet.mul(snow.oneMinus()),
-    flat = smoothstep(0.55, 0.95, up),
     still = pool.mul(much) as unknown as F,
-    waves = open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(level) as unknown as F) : NONE;
+    waves = open && rain ? (ringsOn(0.34, 0).add(ringsOn(0.52, 1)).mul(rain).mul(flat) as unknown as F) : NONE;
   return {
     colour: colour.mul(much.mul(flat.mul(0.3).add(pool.mul(0.25)).add(0.18)).oneMinus()),
     rough: mix(rough, mix(rough.mul(0.5), float(0.07), pool), much.mul(flat.mul(0.75).add(0.25))) as unknown as F,

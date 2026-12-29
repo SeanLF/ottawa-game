@@ -44,10 +44,11 @@ export const mirrored = ({ picture, depth, rough, eye, wet }: Seen) => {
     seen.setSize(width, height);
     return undefined;
   };
-  const share = glance.mul(smooth, much, step(0.001, found.a)) as unknown as THREE.Node<"float">;
+  const ends = smoothstep(rules.fades[1], rules.fades[0], found.a),
+    share = glance.mul(smooth, much, ends, smoothstep(0, 2, found.a)) as unknown as THREE.Node<"float">;
   return {
     over: (under: THREE.Node<"vec3">): THREE.Node<"vec3"> =>
-      under.mul(share.oneMinus()).add(found.rgb.mul(glance, much)) as unknown as THREE.Node<"vec3">,
+      under.mul(share.oneMinus()).add(found.rgb.mul(glance, much, ends)) as unknown as THREE.Node<"vec3">,
     drawAt: (part: number): void => {
       seen.resolutionScale = part * rules.share;
     },

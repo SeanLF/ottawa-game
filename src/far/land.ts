@@ -27,7 +27,7 @@ import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { Surface } from "../draw/blocks/surface.ts";
 import { evenly } from "../gpu/sets.ts";
-import { uSeason } from "../core/values.ts";
+import { uSeason, uWet } from "../core/values.ts";
 import { LEVEL, REGION } from "./plan.ts";
 import type { Files } from "./files.ts";
 import { type Plans, tilled } from "./tilled.ts";
@@ -44,6 +44,7 @@ export const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
 });
+const wet = uniform(0).onRenderUpdate(() => uWet.value);
 const square = (p: V2, half: number): V2 => p.div(2 * half).add(0.5) as unknown as V2;
 export const ownerAt = (cells: Texture, at: V2): V4 =>
   textureLoad(cells, ivec2(at.div(CELL).floor().mod(CELLS))) as unknown as V4;
@@ -107,6 +108,7 @@ export const land = (
       bare = mix(autumn, vec3(0.105, 0.086, 0.072).mul(light.mul(5).add(0.6)), wood.mul(season.w).mul(0.85)),
       white = farLandCover(season.x, wood, hard),
       ground = mix(bare, vec3(0.7, 0.75, 0.83), white),
+      damp = hard.mul(wet).mul(white.oneMinus()),
       deep = mix(vec3(0.022, 0.034, 0.036), vec3(0.62, 0.67, 0.74), ice),
       step1 = off.mul(0.02).clamp(16, 128),
       slope = Fn(() => {
@@ -118,8 +120,8 @@ export const land = (
       })() as unknown as V3;
     return {
       look: "cloth",
-      pixel: mix(ground, deep, water) as unknown as V3,
-      rough: mix(0.95, mix(0.14, 0.5, ice), water) as unknown as F,
+      pixel: mix(ground.mul(damp.mul(0.4).oneMinus()), deep, water) as unknown as V3,
+      rough: mix(mix(0.95, 0.3, damp), mix(0.14, 0.5, ice), water) as unknown as F,
       normal: transformNormalToView(mix(slope, vec3(0, 1, 0), water) as unknown as V3) as unknown as V3,
       hole: holeOf(gone),
       shape: () => ({

@@ -185,7 +185,7 @@ export const groundSkin = (world: World, { air, drive, pave, mask, kerb, at = uv
       ) as unknown as V3,
     });
   m.colorNode = top.colour;
-  m.roughnessNode = top.rough;
+  m.roughnessNode = max(top.rough, grown.mul(0.85));
   m.normalNode = rock ? top.normal.add(rock.lean.mul(rock.share)).normalize() : top.normal;
   return m;
 };
