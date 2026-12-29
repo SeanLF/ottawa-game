@@ -31,6 +31,7 @@ import {
   type World,
 } from "./rows";
 import { skin } from "./skin";
+import { maskOf } from "./event-paint.ts";
 
 interface Land {
   height: (x: number, y: number) => number | null;
@@ -68,6 +69,8 @@ const fetchShape = async (key: string) => {
     at = new Float32Array(n * 3),
     up = new Float32Array(n * 3),
     tone = new Uint16Array(n * 4),
+    tint = new Float32Array(n * 2),
+    model = key.slice(0, key.lastIndexOf("-")),
     v = new THREE.Vector3(),
     g = new THREE.BufferGeometry();
   scene.updateMatrixWorld(true);
@@ -80,10 +83,15 @@ const fetchShape = async (key: string) => {
       .applyMatrix3(turn)
       .normalize()
       .toArray(up, k * 3);
-    for (let q = 0; q < 4; q += 1) tone[k * 4 + q] = Math.round(from.attributes.color.getComponent(k, q) * 65535);
+    const color = from.attributes.color;
+    for (let q = 0; q < 4; q += 1) tone[k * 4 + q] = Math.round(color.getComponent(k, q) * 65535);
+    const [part, shade] = maskOf(model, color.getX(k), color.getY(k), Math.round(color.getW(k) * 10));
+    tint[k * 2] = part;
+    tint[k * 2 + 1] = shade;
   }
   g.setAttribute("position", new THREE.BufferAttribute(at, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(up, 3));
+  g.setAttribute("eventTint", new THREE.BufferAttribute(tint, 2));
   g.setAttribute("color", new THREE.BufferAttribute(tone, 4, true));
   g.setIndex(from.index);
   g.computeBoundingBox();
@@ -206,7 +214,8 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     syncPosts(one);
     rows.set(row.id, one);
   };
-  const at = new THREE.Object3D();
+  const at = new THREE.Object3D(),
+    paint = new THREE.Vector4(1, 1, 1, 1);
   let stood = 0,
     turn = 0;
   const seen = sight<Field>(
@@ -276,6 +285,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
             at.scale.set(...spread(row.size));
             at.updateMatrix();
             s.instance = addSlot(bed, id, at.matrix);
+            bed.mesh.setColorAt(s.instance, paint.setW(1 + (row.paint ?? 0)));
             stood += 1;
             s.field.rows.add(s);
             (s.field.ball ??= new THREE.Sphere(at.position.clone(), radius)).union(

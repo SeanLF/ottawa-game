@@ -13,7 +13,7 @@ import { letters } from "./letters.ts";
 import { lineAt, sculptures } from "./sculptures.ts";
 import { statues } from "./statues.ts";
 import { streetMetal } from "./street-metal.ts";
-import { flagMakers } from "./flag.ts";
+import { flagMakers } from "../draw/blocks/flag.ts";
 import { signMakers } from "./signs/index.ts";
 import { light_mast } from "./flood.ts";
 import type { Row, Shape, Stock } from "./stock.ts";

@@ -2,6 +2,7 @@ import { backed, codeOf } from "./print.ts";
 import { FLOOD, GLOW } from "./forms.ts";
 import { modelOf } from "../packed/binary.ts";
 import { finished } from "./finish.ts";
+import { emittersOf } from "./glows.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -131,5 +132,17 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
   });
   const shapes = new Map([...(found as Map<string, Shape>), ...forms(), ...siteShapes(), ...fountainShapes()]);
   shapes.delete("flag");
-  return { data: composeFlags(withSites(withWorks(data))), shapes };
+  const composed = composeFlags(withSites(withWorks(data)));
+  for (const kind of composed.kinds ?? []) {
+    if (!kind.light || !("lumens" in kind.light)) continue;
+    const heads = kind.looks.flatMap(({ parts }) =>
+      parts.flatMap(([name, out = 0, side = 0, up = 0]) =>
+        emittersOf((shapes.get(name)?.near as THREE.BufferGeometry | undefined) ?? new THREE.BufferGeometry()).map(
+          ([x, y, z]) => ({ at: [out + z, side + x, up + y] as [number, number, number] }),
+        ),
+      ),
+    );
+    if (heads.length > 1) kind.light = { ...kind.light, heads };
+  }
+  return { data: composed, shapes };
 };

@@ -51,5 +51,5 @@ The text of [LICENSES/MIT.txt](LICENSES/MIT.txt) goes with these, with their own
   - Fluent System Icons (MIT), https://github.com/microsoft/fluentui-system-icons. Copyright (c) 2020 Microsoft Corporation
   - Tabler Icons (MIT), https://github.com/tabler/tabler-icons. Copyright (c) 2020-2026 Paweł Kuna
   - Simple Icons 11.0.0 (CC0), https://simpleicons.org: the logos of PlayStation, Xbox and Nintendo Switch, which belong to their owners
-- Flags in `src/embassies/flags`: flag-icons 7.5.0 (MIT), https://github.com/lipis/flag-icons. Their licence is in that folder
+- Flags in `src/embassies/flags`: country-flags (public domain), https://github.com/hampusborgos/country-flags
 - Parts in `src/chrome/ui`: shadcn/ui, https://github.com/shadcn-ui/ui. Copyright (c) 2023 shadcn

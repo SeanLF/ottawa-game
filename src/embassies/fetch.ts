@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import { bent } from "../core/bent.ts";
-import { ownerAt } from "../shell/owner.ts";
+import { ownerAt, partsOf, type Row } from "../shell/owner.ts";
 
 const base = new URL("./", import.meta.url),
   backend = process.env.BACK ?? "http://127.0.0.1:8318";
@@ -39,6 +39,23 @@ const raw: unknown = process.argv.includes("--replay")
       })
     ).json();
 if (!process.argv.includes("--replay")) await writeFile(new URL("osm.json", base), JSON.stringify(raw));
+const around = (rows: readonly Row[]): [number, number][] | null => {
+  if (rows.length < 3) return null;
+  const left = [...rows],
+    [ax, ay, bx, by] = left.shift()!,
+    ring: [number, number][] = [
+      [ax, ay],
+      [bx, by],
+    ];
+  for (;;) {
+    const [x, y] = ring[ring.length - 1],
+      k = left.findIndex(([px, py]) => Math.hypot(px - x, py - y) < 0.05);
+    if (k < 0) break;
+    const [[, , nx, ny]] = left.splice(k, 1);
+    ring.push([nx, ny]);
+  }
+  return ring.length > 3 ? ring : null;
+};
 const { toLocal } = bent(frame),
   included = [],
   excluded = [];
@@ -53,23 +70,27 @@ for (const e of osm.parse(raw).elements) {
         ? "Missing or contradictory sending country"
         : ["addr:unit", "addr:floor", "addr:flats", "level"].some((k) => t[k])
           ? "Floor or suite office"
-          : !t.building || !e.geometry
-            ? "Whole-building occupation unproven: node or grounds only"
-            : ["IR", "SY"].includes(t.country)
-              ? "Historic closed mission; OSM diplomatic tag retained"
-              : null;
+          : ["IR", "SY"].includes(t.country)
+            ? "Historic closed mission; OSM diplomatic tag retained"
+            : null;
   if (reason) {
     excluded.push({ name, source, reason });
     continue;
   }
-  const ring = e.geometry!.map((p) => toLocal(p.lon, p.lat)),
-    b = e.bounds!,
-    [x, y] = toLocal((b.minlon + b.maxlon) / 2, (b.minlat + b.maxlat) / 2);
+  const b = e.bounds,
+    spot = b ? { lon: (b.minlon + b.maxlon) / 2, lat: (b.minlat + b.maxlat) / 2 } : { lon: e.lon!, lat: e.lat! },
+    [x, y] = toLocal(spot.lon, spot.lat);
   const response = await fetch(`${backend}/tile/${Math.floor(x / 128)}/${Math.floor(y / 128)}`);
   const tile = z.object({ own: z.array(z.number()), walls: z.string() }).safeParse(await response.json());
   const bytes = tile.success ? Buffer.from(tile.data.walls, "base64") : null,
     edges = bytes ? new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) : null;
   const own = tile.success && edges ? ownerAt([{ own: tile.data.own, edges }], x, y) : null;
+  const outline = e.geometry?.map((p) => toLocal(p.lon, p.lat)),
+    ring = outline ?? (tile.success && edges && own !== null ? around(partsOf(edges, tile.data.own, own)) : null);
+  if (!ring) {
+    excluded.push({ name, source, reason: "No building at the point on the map" });
+    continue;
+  }
   included.push({
     name,
     country: t.country.toLowerCase(),
@@ -78,7 +99,11 @@ for (const e of osm.parse(raw).elements) {
     own,
     ring,
     source,
-    decision: "Embassy and building tags share the same OSM outline; no suite/floor tag",
+    decision: outline
+      ? t.building
+        ? "Building outline on the map"
+        : "Grounds outline on the map"
+      : "Building around the point on the map",
   });
 }
 await writeFile(
