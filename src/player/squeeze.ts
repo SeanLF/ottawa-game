@@ -1,24 +1,10 @@
-export interface Place {
-  x: number;
-  y: number;
-  z?: number;
-}
+import { farFromWalls } from "../core/room.ts";
 
 type Point = readonly [number, number];
 
 const EPS = 1e-6,
-  ROW = 8,
-  BOTTOM = 9,
-  SLACK = 0.3,
-  TOP = 0.4;
-
-const reaches = (edges: ArrayLike<number>, k: number, z: number | undefined): boolean => {
-  if (z === undefined) return true;
-  const from = edges[k + 4],
-    base = edges[k + 6],
-    foot = base + from - (from ? SLACK : BOTTOM);
-  return z <= base + edges[k + 5] + TOP && z >= foot;
-};
+  BODY = 0.3,
+  ABOUT = 1.5;
 
 const pointDistance = (a: Point, b: Point, p: Point): number => {
   const dx = b[0] - a[0],
@@ -57,19 +43,16 @@ const apart = (a: Point, b: Point, c: Point, d: Point): number => {
   return Math.min(pointDistance(a, b, c), pointDistance(a, b, d), pointDistance(c, d, a), pointDistance(c, d, b));
 };
 
-export const clear = (edges: ArrayLike<number>, from: Place, to: Place, body = 0.3): boolean => {
-  const z = from.z ?? to.z;
-  for (let k = 0; k + ROW <= edges.length; k += ROW) {
-    if (!reaches(edges, k, z)) continue;
-    const a: Point = [edges[k], edges[k + 1]],
-      b: Point = [edges[k + 2], edges[k + 3]],
-      was = pointDistance(a, b, [from.x, from.y]),
-      now = pointDistance(a, b, [to.x, to.y]);
+export const clear = (walls: readonly number[], from: Point, to: Point, body = BODY): boolean => {
+  for (let k = 0; k < walls.length; k += 4) {
+    const a: Point = [walls[k], walls[k + 1]],
+      b: Point = [walls[k + 2], walls[k + 3]],
+      was = pointDistance(a, b, from);
     if (was < body - EPS) {
-      if (now > was + EPS) continue;
-      return false;
-    }
-    if (apart(a, b, [from.x, from.y], [to.x, to.y]) < body - EPS) return false;
+      if (pointDistance(a, b, to) < was - EPS) return false;
+    } else if (apart(a, b, from, to) < body - EPS) return false;
   }
   return true;
 };
+export const squeezes = (walls: readonly number[], from: Point, to: Point): boolean =>
+  farFromWalls(walls, ...to) < ABOUT && clear(walls, from, to);
