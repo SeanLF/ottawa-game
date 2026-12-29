@@ -129,7 +129,7 @@ const iceMaterial = () =>
     return { look: "ice", pixel: ice.colour, rough: ice.rough };
   });
 
-const materialFor = (key: string): THREE.Material => {
+export const materialFor = (key: string): THREE.Material => {
   const kind = TABLE[key]?.kind,
     tinted = (material: THREE.Material) => {
       const { colour } = colourOf(key);

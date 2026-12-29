@@ -20,15 +20,15 @@ export interface Label {
 }
 
 const ofPlace = (place: Place): Label => {
-  const away = place.y - place.viewY;
+  const away = Math.hypot(place.labelX - place.viewX, place.labelY - place.viewY) / (1 - spacing.labelGap);
   return {
     id: place.id,
     text: place.name,
-    x: place.x,
+    x: place.labelX,
     y: place.labelY,
     lift: 0.05,
     tall: label.tall * away,
-    widest: Math.max(place.wide ?? place.radius * 2, 1) + spacing.gap * 0.8,
+    widest: 2 * away * spacing.labelGap,
     reach: label.reach * away,
     closest: 0,
     skin: label,

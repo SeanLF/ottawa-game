@@ -10,13 +10,12 @@
   "spacing": {
     "gap": 1.4,
     "aisle": 4,
-    "labelGap": 0.8,
+    "labelGap": 0.3,
     "viewGap": 3.4,
     "heightDistance": 0.7,
     "eyeHeight": 1.7,
-    "startBack": 4,
     "tilt": -0.12,
-    "signGap": 1.2,
+    "signGap": 2.2,
     "frontMost": 9,
     "start": 8,
     "alone": 16
@@ -35,7 +34,7 @@
   },
   "label": {
     "width": 1.8,
-    "tall": 0.07,
+    "tall": 0.065,
     "reach": 7,
     "pixels": 128,
     "padding": 44,
@@ -149,5 +148,72 @@
   "byShape": [
     "hut_red",
     "hut_blue"
-  ]
+  ],
+  "sides": [
+    [
+      "Seating",
+      "Lighting",
+      "Signs and boards",
+      "Street services",
+      "Roads and traffic",
+      "Vehicles"
+    ],
+    [
+      "Tables and counters",
+      "Shelves and display",
+      "Shop stalls",
+      "Kitchen and food",
+      "Machines and screens",
+      "Clothing",
+      "Doors and screens",
+      "Columns and stonework",
+      "Small things"
+    ],
+    [
+      "Museum and memorial",
+      "Surfaces",
+      "Special shaders",
+      "Textures",
+      "People",
+      "Animals",
+      "Unsorted"
+    ],
+    [
+      "Seasons and events",
+      "Play and sport",
+      "Sites and work",
+      "Plants and pots",
+      "Trees"
+    ]
+  ],
+  "floors": {
+    "Seating": "slab",
+    "Lighting": "slab",
+    "Signs and boards": "slab",
+    "Street services": "slab",
+    "Sites and work": "slab",
+    "People": "slab",
+    "Unsorted": "slab",
+    "Roads and traffic": "kerb",
+    "Vehicles": "kerb",
+    "Tables and counters": "calcada",
+    "Shelves and display": "calcada",
+    "Clothing": "calcada",
+    "Doors and screens": "calcada",
+    "Small things": "calcada",
+    "Machines and screens": "calcada",
+    "Kitchen and food": "flags",
+    "Shop stalls": "cobbles",
+    "Columns and stonework": "stone",
+    "Museum and memorial": "flags",
+    "Surfaces": "stone",
+    "Special shaders": "stone",
+    "Textures": "stone",
+    "Seasons and events": "herringbone",
+    "Play and sport": "grass",
+    "Plants and pots": "grass",
+    "Trees": "grass",
+    "Animals": "grass",
+    "court": "fans"
+  }
 }

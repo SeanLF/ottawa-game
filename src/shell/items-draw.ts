@@ -92,16 +92,18 @@ export const gallery = ({ scene, rows, byName, notes, plaques, update }: Setup) 
         (object) => {
           loading.delete(place.id);
           facing(object, source.front);
-          if (object.userData.stand) {
-            object.userData.stand(place.x, place.y, field.height);
-            scene.add(object);
-          } else scene.add(still(grounded(object, place.x, -place.y), place));
+          const quarter = place.turn * (Math.PI / 2),
+            exhibit = still(grounded(object, place.x, -place.y), place);
+          exhibit.rotation.y = quarter;
+          exhibit.updateMatrix();
+          exhibit.updateMatrixWorld(true);
+          scene.add(exhibit);
           plaques.show(place.id);
           plaques.show(`sign:${row.name}`);
           const lights = place.light
             ? [place.light]
             : glowsOf(object, place.kind, new THREE.Vector3(place.x, field.height, -place.y));
-          nodes.set(place.id, { object, place, row, lights, turn: place.light && source.front });
+          nodes.set(place.id, { object, place, row, lights, turn: place.light && quarter + (source.front ?? 0) });
         },
         (error: unknown) => {
           loading.delete(place.id);
