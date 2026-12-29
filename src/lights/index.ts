@@ -23,7 +23,7 @@ import {
 } from "three/tsl";
 import { billboard, each, pieces } from "../draw/blocks/billboard.ts";
 import { now } from "../draw/blocks/now.ts";
-import { grown, hung } from "./bulbs.ts";
+import { grown, hung, type Standing } from "./bulbs.ts";
 import { me } from "../core/core";
 import { named, open } from "../events/on.ts";
 import { world } from "../core/world";
@@ -98,7 +98,7 @@ export const lights = (
   scene: THREE.Scene,
   renderer: WebGLRenderer,
   shown: (file: string) => THREE.Object3D | null,
-  trunks: Parameters<typeof grown>[1],
+  land: Standing,
 ) => {
   let film: THREE.WebGLRenderTarget | null = null,
     stone: THREE.MeshBasicNodeMaterial | null = null,
@@ -196,13 +196,14 @@ export const lights = (
     was = null;
   };
   const dress = (): void => {
-    const rows = grown(trees, trunks),
+    const rows = grown(trees, land),
       now = rows.map((row) => row[5]).join();
     if (now === wearing) return;
     wearing = now;
     if (bulbs) {
       scene.remove(bulbs);
       bulbs.geometry.dispose();
+      (bulbs.material as THREE.Material).dispose();
     }
     bulbs = rows.length ? strung(rows) : null;
     if (bulbs) scene.add(bulbs);

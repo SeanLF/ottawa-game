@@ -8,13 +8,16 @@ interface Trunk {
   x: number;
   y: number;
   z?: number;
+  skirt?: number;
 }
-export const grown = (
-  trees: readonly (readonly number[])[],
-  trunks: (x: number, y: number, room: number) => readonly Trunk[],
-): number[][] =>
+export interface Standing {
+  posts: (x: number, y: number, room: number) => readonly Trunk[];
+  settled: (x: number, y: number) => boolean;
+}
+export const grown = (trees: readonly (readonly number[])[], { posts, settled }: Standing): number[][] =>
   trees.flatMap(([x, y, z, tall, r], n) => {
-    const trunk = trunks(x, y, CLOSE)[0];
+    if (!settled(x, y)) return [[x, y, z, tall, r, n]];
+    const trunk = posts(x, y, CLOSE).find(({ skirt }) => skirt !== undefined);
     return trunk ? [[trunk.x, trunk.y, trunk.z ?? z, tall, r, n]] : [];
   });
 export const hung = (
