@@ -56,7 +56,7 @@ import { flameHere } from "./years.ts";
 import { neonHere, neonPane } from "../neon/tsl.ts";
 import { across, weathered } from "./wear.ts";
 import window from "./window.json" with { type: "json" };
-import { roomFinish, type RoomView, windowLight } from "./window.ts";
+import { raisedNormal, roomAverage, roomFinish, type RoomView, windowLight } from "./window.ts";
 
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
@@ -191,7 +191,8 @@ const behind = (interior?: RoomView): V3 => {
     backWall = finish && interior ? mix(finish.wall, oldWall, interior.shop) : oldWall,
     ceiling = finish?.ceiling ?? vec3(0.42, 0.4, 0.36),
     wall = far.equal(toBack).select(backWall, far.equal(toCeiling).select(ceiling, vec3(0.2, 0.13, 0.08)));
-  return wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
+  const colour = wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
+  return interior ? (mix(roomAverage, colour, interior.detail) as unknown as V3) : colour;
 };
 const roomHere = (): F => {
   const side = vec2(normalWorldGeometry.z, normalWorldGeometry.x.negate()).normalize();
@@ -304,22 +305,19 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
   const part = new Stuff({ side }),
     { hole, pane, bar, frame, lit, stone, cover, interior } = seen,
     flat = max(pane, hole.mul(0.6)),
-    clear = pane.mul(bar.oneMinus()),
+    clear = pane.sub(bar).max(0),
     wall = mix(look.get("colour"), vec3(...(window.stone.colour as [number, number, number])), stone.face)
       .mul(hole.sub(pane).clamp(0, 1).mul(seen.reveal.oneMinus()).oneMinus())
       .mul(seen.shade)
       .mul(mix(1, window.stone.shade, stone.shadow));
   part.name = "part";
-  part.colorNode = mix(mix(wall, mix(vec3(0.012), cover.colour, cover.mask), pane), frame, bar);
-  part.normalNode = mix(
-    mix(normal, bumpMap(stone.height, float(1)) as unknown as V3, stone.face),
-    normalView,
-    flat,
-  ).normalize();
-  part.roughnessNode = mix(
-    mix(look.get("rough"), window.stone.roughness, stone.face),
-    mix(float(0.05), float(0.6), bar),
-    pane,
+  part.colorNode = wall
+    .mul(pane.oneMinus())
+    .add(mix(vec3(0.012), cover.colour, cover.mask).mul(clear))
+    .add(frame.mul(bar));
+  part.normalNode = mix(mix(normal, raisedNormal(stone.height), stone.face), normalView, flat).normalize();
+  part.roughnessNode = mix(mix(look.get("rough"), window.stone.roughness, stone.face), float(0.05), pane).add(
+    bar.mul(0.55),
   );
   part.aoNode = mix(look.get("ao"), float(1), pane);
   part.metalnessNode = look.get("metal").mul(max(pane, stone.face).oneMinus());
@@ -327,7 +325,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       .mul(clear)
       .mul(mix(1, window.room.coverTransmission, cover.mask)) as unknown as V3,
     neonAt = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2;
-  const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x as unknown as F));
+  const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x as unknown as F, interior.detail));
   part.emissiveNode = seen.shop.greaterThan(0.5).select(paneGlow, paneTint);
   return carved(flatRoof(world, part));
 };

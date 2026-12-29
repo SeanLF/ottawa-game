@@ -58,7 +58,7 @@ const dreamAt = (p: V2): F => {
     smooth = w.mul(w).mul(w.mul(-2).add(3));
   return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as unknown as F;
 };
-export const neonPane = (room: V3, own: F, strength: F): V3 => {
+export const neonPane = (room: V3, own: F, strength: F, detail?: F): V3 => {
   const warm = room.mul(mix(vec3(1), vec3(1.12, 0.8, 0.52), strength)) as unknown as V3,
     t = vec3(0.42, 0.95, 1),
     lens = room
@@ -66,7 +66,10 @@ export const neonPane = (room: V3, own: F, strength: F): V3 => {
       .mul(t)
       .mul(1.35) as unknown as V3,
     cool = mix(room, lens, strength) as unknown as V3;
-  return strength.lessThan(0.004).select(room, own.lessThan(0.88).select(warm, cool)) as unknown as V3;
+  const warmChance = 0.88,
+    pick = own.lessThan(warmChance),
+    tint = detail ? mix(cool, warm, mix(warmChance, pick.select(1, 0), detail)) : pick.select(warm, cool);
+  return strength.lessThan(0.004).select(room, tint) as unknown as V3;
 };
 export const neonAir = (c: V3, at: V3): V3 => {
   const far = at.distance(cameraPosition) as unknown as F,

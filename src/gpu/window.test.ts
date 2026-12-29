@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
-import { uniform, vec3 } from "three/tsl";
-import { type Node, Texture, TextureLoader, TextureNode } from "three/webgpu";
+import { float, uniform, vec3 } from "three/tsl";
+import { MathNode, type Node, Texture, TextureLoader, TextureNode } from "three/webgpu";
 import { cleared } from "../winter/cleared.ts";
 import type { Stuff } from "./light.ts";
-import { cityWall, partWall } from "./openings.ts";
+import { cityWall, openings, partWall } from "./openings.ts";
 import window from "./window.json" with { type: "json" };
+import { raisedNormal } from "./window.ts";
 
 test("a recessed pane has a finite reach and its head and one jamb are darker", () => {
   const {
@@ -33,6 +34,27 @@ test("room choices leave some panes uncovered and most lights off by day", () =>
   assert.ok(room.dropMin > 0 && room.dropRange > 0 && room.dropMin + room.dropRange < 1);
   assert.ok(room.dayChance > 0 && room.dayChance < 0.5);
   assert.ok(room.coverTransmission > 0 && room.coverTransmission < 1);
+});
+
+test("pane coverage and room lights use the pixel footprint, and stone uses height gradients", () => {
+  const { footprint } = window;
+  assert.ok(footprint.thinStart < footprint.thinEnd);
+  assert.ok(footprint.roomStart < footprint.roomEnd && footprint.roomEnd < footprint.bayEnd);
+  assert.ok(footprint.bayStart < footprint.bayEnd);
+  const { pane, lit } = openings(partWall());
+  for (const root of [pane, lit]) {
+    const axes = new Set<Node>();
+    root.traverse((node) => {
+      if (node instanceof MathNode && node.method === MathNode.FWIDTH) axes.add(node);
+    });
+    assert.equal(axes.size, 2);
+  }
+  const height = float(window.stone.projection),
+    slope = new Set<string>();
+  raisedNormal(height).traverse((node) => {
+    if (node instanceof MathNode && node.aNode === height) slope.add(node.method);
+  });
+  assert.deepEqual(slope, new Set([MathNode.DFDX, MathNode.DFDY]));
 });
 
 test("the shared wall shader keeps its node and texture budgets", async (t) => {
@@ -95,7 +117,7 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
   });
   t.diagnostic(JSON.stringify(costs));
   const baseline = [1780, 1858],
-    current = [1883, 1960];
+    current = [2039, 2116];
   for (const [i, cost] of costs.entries()) {
     assert.ok(cost.nodes <= current[i] && current[i] <= Math.floor((baseline[i] * 4) / 3));
     assert.equal(cost.samples, 47);

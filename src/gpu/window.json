@@ -25,6 +25,7 @@
     "lintel": 0.13,
     "sill": 0.095,
     "projection": 0.065,
+    "minProjectedArea": 1e-10,
     "shadow": 0.09,
     "shade": 0.72,
     "colour": [
@@ -84,5 +85,21 @@
       "lamp": 11.7,
       "building": 0.137
     }
+  },
+  "footprint": {
+    "edgeFloor": 0.002,
+    "trim": 0.2,
+    "thinStart": 0.025,
+    "thinEnd": 0.15,
+    "roomStart": 0.12,
+    "roomEnd": 0.45,
+    "bayStart": 0.3,
+    "bayEnd": 0.9,
+    "archCorner": 0.11,
+    "roomAverage": [
+      0.12,
+      0.095,
+      0.07
+    ]
   }
 }

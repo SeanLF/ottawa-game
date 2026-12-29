@@ -6,7 +6,7 @@ import { attribute, float, max, min, mix, smoothstep, step, uniformArray, varyin
 import { lights, shut } from "../draw/blocks/now.ts";
 import { CHOICE, CITY, FINISHES, finishOf, rowOf, ROWS_IN_ALL, single, STEPS, STYLES, TONES } from "./part.ts";
 
-import { covering, revealShade, type RoomView, sashOf, stoneOf, viewSlip } from "./window.ts";
+import { covering, detailOf, meanOf, revealShade, type RoomView, sashOf, stoneOf, viewSlip } from "./window.ts";
 
 import window from "./window.json" with { type: "json" };
 
@@ -248,54 +248,70 @@ export const openings = (wall: Wall): Openings => {
     glass = more.z as unknown as F,
     grid = gridOf(laid),
     { x, y, half, sill, head, top, cells, shown, bay, level, each, wide, sells } = grid,
-    soft = vec2(at.x.fwidth(), at.y.fwidth()).add(0.002),
+    foot = vec2(at.x.fwidth(), at.y.fwidth()),
+    soft = foot.add(window.footprint.edgeFloor),
     wider = max(soft.x, soft.y) as unknown as F,
     slip = viewSlip(at.x as unknown as F, glass),
     { proud, panel, shade } = reliefOf(grid, soft),
     sash = sashOf(grid, slip, soft, glass),
+    detail = detailOf(grid, foot),
+    mean = meanOf(grid, slip, sash, glass),
     stone = stoneOf(grid, soft, sash.fitted.mul(shown).mul(proud.oneMinus()) as unknown as F);
   const inside = (u: F, v: F, grown: F | number): F =>
       smoothstep(wider.negate(), wider, shapeOf(u, v, half, head, top).sub(grown))
         .oneMinus()
         .mul(smoothstep(sill.sub(grown).sub(soft.y), sill.sub(grown).add(soft.y), v)) as unknown as F,
-    hole = inside(x, y, 0).mul(shown).mul(proud.oneMinus()) as unknown as F,
+    cut = inside(x, y, 0).mul(shown),
+    hole = mix(mean.hole, cut, detail.bay).mul(proud.oneMinus()) as unknown as F,
     gx = sash.pane.x as unknown as F,
     gy = sash.pane.y as unknown as F,
-    pane = hole.mul(inside(gx, gy, 0)) as unknown as F,
+    panes = cut.mul(inside(gx, gy, 0)),
+    pane = mix(mean.pane, panes, detail.bay).mul(proud.oneMinus()) as unknown as F,
     cell = half.mul(2).div(cells),
     cx = gx.add(half).div(cell).fract().mul(cell) as unknown as F,
     clear = box(sash.muntin, cell.sub(sash.muntin) as unknown as F, cx, soft.x as unknown as F)
       .mul(inside(gx, gy, sash.frame.negate() as unknown as F))
       .mul(sash.bar.oneMinus()),
-    thin = smoothstep(cell.mul(0.5), cell.mul(0.12), wider),
     luck = chanceNode(
       vec2(bay.add(wide.mul(37)).add(varying(wall.seed).mul(window.room.salt.building)), level.add(half.mul(11))),
     ),
-    cover = covering(grid, sash.pane, soft, luck, sells.oneMinus() as unknown as F),
+    interior = {
+      high: each as unknown as F,
+      up: gy.clamp(0, each) as unknown as F,
+      luck,
+      shop: sells as F,
+      detail: detail.room,
+    },
+    cover = covering(grid, sash.pane, soft, interior),
     room = chanceNode(vec2(bay.div(3).floor().add(wide.mul(19)), level.add(half.mul(5)))),
     share = tone.w.fract(),
-    open = tone.w.floor().div(STEPS_OPEN);
+    open = tone.w.floor().div(STEPS_OPEN),
+    shopShare = mix(LEFT_ON, 1, open),
+    on = mix(
+      step(luck.mul(window.room.salt.light).fract(), share),
+      step(room.mul(0.75).add(luck.mul(0.25)), shopShare),
+      sells,
+    ),
+    trim = inside(x, y, window.footprint.trim).mul(shown).sub(cut).clamp(0, 1).mul(more.y).mul(sells.oneMinus());
   return {
     finish: more.x as unknown as F,
     tone: tone.xyz as unknown as V3,
     hole,
     pane,
-    bar: pane.mul(clear.oneMinus()).mul(thin) as unknown as F,
-    trim: max(inside(x, y, 0.2).mul(shown).mul(more.y).mul(sells.oneMinus()), proud)
-      .sub(hole)
-      .clamp(0, 1) as unknown as F,
+    bar: pane.mul(mix(mean.bars, clear.oneMinus(), detail.thin.mul(detail.bay))) as unknown as F,
+    trim: max(trim.mul(detail.thin), proud).mul(hole.oneMinus()) as unknown as F,
     panel: panel as unknown as F,
-    reveal: revealShade(sash.pane, slip, half, sells as F),
-    stone,
+    reveal: revealShade(sash.pane, slip, half, sells as F, detail.room),
+    stone: {
+      face: mix(mean.stone, stone.face, detail.room).mul(proud.oneMinus()) as unknown as F,
+      shadow: mix(mean.shadow, stone.shadow, detail.room).mul(proud.oneMinus()),
+      height: stone.height.mul(detail.thin) as unknown as F,
+    },
     shade: shade as unknown as F,
     cover,
-    interior: { high: each as unknown as F, up: gy.clamp(0, each) as unknown as F, luck, shop: sells as F },
+    interior,
     frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: mix(
-      step(luck.mul(window.room.salt.light).fract(), share),
-      step(room.mul(0.75).add(luck.mul(0.25)), mix(LEFT_ON, 1, open)),
-      sells,
-    ) as unknown as F,
+    lit: mix(mix(share, shopShare, sells), on, detail.room) as unknown as F,
     shop: sells as F,
     own: luck.mul(13.7).fract() as unknown as F,
   };
