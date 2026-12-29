@@ -90,21 +90,6 @@
   {
     "type": "dependency",
     "from": "src/contracts/answers.ts",
-    "to": "src/buildings/landmarks.ts",
-    "unresolvedTo": "../buildings/landmarks",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/contracts/answers.ts",
     "to": "src/buildings/signs.ts",
     "unresolvedTo": "../buildings/signs",
     "dependencyTypes": [
@@ -834,21 +819,6 @@
     "from": "src/contracts/answers.ts",
     "to": "src/bridge/decks.ts",
     "unresolvedTo": "../bridge/decks",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "contracts-stand-alone"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/buildings/landmarks.ts",
-    "unresolvedTo": "../buildings/landmarks",
     "dependencyTypes": [
       "local",
       "import",
