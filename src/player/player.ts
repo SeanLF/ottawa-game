@@ -84,6 +84,7 @@ import { nearbyScene } from "./nearby.ts";
 import nearbyRows from "./nearby.json" with { type: "json" };
 import { reaches, strolls, gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
 import { dash, type Rush, wake } from "./dash";
+import { standing } from "./rush.ts";
 import { type Drop, dropped, jumps, next as fallen, opened, opens, packed, softly, spot, warns } from "../fly/chute.ts";
 import { type Buoy, warmed, windAt } from "../fly/buoy.ts";
 import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../fly/flight.ts";
@@ -346,6 +347,8 @@ export const player = ({
       above,
       ready,
       clearSpot,
+      ice,
+      wet,
     }),
     touched = wake();
   const place = (x: number, y: number, { face, tilt, lift }: Placement): void => {
@@ -428,7 +431,7 @@ export const player = ({
         trip,
         (x, y, z) => {
           const deck = deckAt(x, y),
-            ground = height(x, y);
+            ground = standing(height(x, y), ice(x, y) ?? wet(x, y));
           return deck !== null && Math.abs(deck - z) < Math.abs((ground ?? Infinity) - z) ? deck : ground;
         },
         dt,

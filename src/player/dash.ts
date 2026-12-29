@@ -1,7 +1,7 @@
 import { MathUtils } from "three";
 import { roomy } from "../bridge/landing";
 import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
-import { clock, follow, gentle, heights, ride, type Ride, seat } from "./rush.ts";
+import { clock, follow, gentle, heights, ride, type Ride, seat, standing } from "./rush.ts";
 
 export interface Rush {
   ride: Ride;
@@ -35,6 +35,8 @@ export interface Ground {
   above: (ax: number, ay: number, bx: number, by: number) => number;
   ready: (x: number, y: number) => boolean;
   clearSpot: (x: number, y: number) => [number, number];
+  ice?: (x: number, y: number) => number | null;
+  wet?: (x: number, y: number) => number | null;
 }
 export interface Moment {
   x: number;
@@ -52,7 +54,6 @@ const BESIDE = 2,
   UP = 0.07,
   SLICE = 2500,
   CLOSE = 4,
-  SHUT = 0.2,
   TURN = 0.7,
   LAND = 0.6,
   ARRIVE = 0.7,
@@ -93,16 +94,25 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
         }
       }
     }
-    return !n || bad / n < SHUT;
+    return !n || bad === 0;
   };
-  const ground = (x: number, y: number): number | null => land.height(x, y) ?? land.far(x, y);
+  const ground = (x: number, y: number): number | null => {
+    const base = land.height(x, y) ?? land.far(x, y),
+      water = land.ice?.(x, y) ?? land.wet?.(x, y) ?? null;
+    return standing(base, water);
+  };
   const plan = (from: Spot, to: Spot, eye: number | null): Ride | null => {
     const way =
       streets && route(streets, from, to, open, (a, b) => !land.known(b.x, b.y) || land.above(a.x, a.y, b.x, b.y) < 1);
     if (!way) return null;
     const at = smoothed(way),
       levels = at.map(({ x, y }) => ({ ground: ground(x, y), deck: land.deck(x, y) }));
-    if (at.length < 3 || levels.some((l) => l.ground === null && l.deck === null)) return null;
+    if (
+      at.length < 3 ||
+      levels.some((l) => l.ground === null && l.deck === null) ||
+      at.some(({ x, y }) => land.solid(x, y) && land.deck(x, y) === null)
+    )
+      return null;
     return ride(
       at,
       heights(
