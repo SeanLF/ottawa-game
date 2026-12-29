@@ -1590,7 +1590,7 @@ export const player = ({
     const floor0 = room || trip || photo.left ? 0 : rest(),
       perch = floor0 > 0 && !aloft && !fall && me.lift < floor0 + STEP.down;
     roofed = perch;
-    strolled = strolls(strolled, perch, !ride && !aloft && !fall && !hop && me.lift <= 0);
+    strolled = strolls(strolled, Boolean(aloft || hop || fall > 0), !fall && me.lift <= 0);
     takes = perch ? (ride ? STEP_UP : reaches(perch, strolled)) : !ride && !aloft && fall < 0 ? STEP.holds : NEAR;
     if (room || (up > 0 && squat.down && headroom() < crouch.stands)) up = 0;
     if (hop && up > 0) {

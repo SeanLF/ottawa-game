@@ -44,7 +44,7 @@ Sofa, Rivet: Amazon.com, https://amazon-berkeley-objects.s3.amazonaws.com/3dmode
 Green chair: Kirill Sannikov, https://polyhaven.com/a/GreenChair_01 (CC0)
 Armchair: Kirill Sannikov, https://polyhaven.com/a/ArmChair_01 (CC0)
 Sofa: Kirill Sannikov, https://polyhaven.com/a/sofa_02 (CC0)
-Changed: textures 512 px, meshes packed and the heavier ones simplified, resized to the seats of the game
+Changed: textures 512 px, meshes packed and the heavier ones simplified, resized to the seats of the game. Licence of the Amazon pieces: https://creativecommons.org/licenses/by/4.0/
 The pieces shown as indoor candidates on the items page: Amazon Berkeley Objects, https://amazon-berkeley-objects.s3.amazonaws.com/index.html (CC BY 4.0), and Poly Haven, https://polyhaven.com (CC0), changed in the same way
 
 People and dogs

@@ -81,36 +81,62 @@ test("stairs, a kerb and a ramp can be walked up; a bench, a low wall and a gate
   for (const high of [0.45, 0.9, 2]) assert.equal(gradual(block(high), from, 0, 0.55), false, `${high}`);
 });
 
-const strolling = (profile: (y: number) => number, jumped = false): { y: number; lift: number } => {
-  const roof = (_x: number, y: number): number => profile(y);
+const strolling = (profile: (y: number) => number, rate = 60, speed = 1.6): { most: number; lift: number } => {
+  const roof = (_x: number, y: number): number => profile(y),
+    dt = 1 / rate,
+    pace = speed * dt;
   let y = -1,
     lift = 0,
-    strolled = !jumped;
-  for (let k = 0; k < 600; k += 1) {
-    const perch = lift > 0;
-    strolled = strolls(strolled, perch, !jumped);
+    most = 0,
+    strolled = true;
+  for (let k = 0; k < 10 * rate; k += 1) {
+    const floor0 = carries(profile(y), lift, reaches(lift > 0, strolled)),
+      perch = floor0 > 0 && lift < floor0 + STEP.down;
+    strolled = strolls(strolled, false, lift <= 0);
     const takes = reaches(perch, strolled),
       climb = takes === NEAR ? 0 : takes,
       from = { x: 0, y, lift },
       wall = (at: number): boolean => profile(at) > lift + climb && !gradual(roof, from, 0, at);
-    if (!wall(y + 2 * DT) && !wall(y + 0.5)) y += 2 * DT;
+    if (!wall(y + pace) && !wall(y + 0.5)) y += pace;
     const floor = carries(profile(y), lift, takes);
-    lift = floor ? (treads(lift, floor, 2, DT) ?? 0) : 0;
+    lift = treads(lift, floor, speed, dt) ?? Math.max(floor, lift - 4 * dt);
+    most = Math.max(most, lift);
   }
-  return { y, lift };
+  return { most, lift };
 };
-test("he walks to the top of a staircase, and a step beside a wall is no ladder", () => {
-  const flight = (y: number): number => (y < 0 ? 0 : Math.min(3, Math.ceil(y / 0.3) * 0.15));
-  assert.ok(strolling(flight).lift > 2.9);
-  for (const heights of [
-    [0.2, 1],
-    [0.2, 0.45, 1.3, 2.1, 3],
-    [0.15, 0.9],
-  ]) {
-    const end = strolling((y) => (y < 0 ? 0 : heights[Math.min(heights.length - 1, Math.floor(y / 0.6))]!));
-    assert.ok(end.lift < (heights[1] === 0.45 ? 0.5 : 0.3), `${heights}: ${end.lift}`);
-  }
+const pieces = (long: number, heights: readonly number[]) => (y: number) =>
+  y < 0 ? 0 : heights[Math.min(heights.length - 1, Math.floor(y / long))]!;
+test("he walks up every staircase and single step up to 27 cm, at any frame rate", () => {
+  for (const rate of [30, 60, 120])
+    for (const speed of [1.6, 4])
+      for (const [rise, run] of [
+        [0.15, 0.3],
+        [0.2, 0.26],
+        [0.25, 0.28],
+        [0.27, 0.3],
+      ] as const) {
+        const flight = (y: number): number => (y < 0 ? 0 : Math.min(3, Math.ceil(y / run) * rise));
+        assert.ok(strolling(flight, rate, speed).most > 2.9, `${rise} by ${run} at ${rate}, ${speed}`);
+        assert.ok(strolling(pieces(1, [rise]), rate, speed).most > rise, `kerb ${rise} at ${rate}, ${speed}`);
+      }
+});
+test("a step beside a wall is no ladder, not even after walking off a ledge", () => {
+  const stops = (heights: readonly number[], most: number): void => {
+    for (const rate of [30, 60, 120])
+      assert.ok(strolling(pieces(0.6, heights), rate).most < most, `${heights} at ${rate}`);
+  };
+  stops([0.2, 1], 0.3);
+  stops([0.2, 0.65, 1.3, 2.1, 3], 0.3);
+  stops([0.15, 0.3, 0.45, 0.6, 0.75, 0.2, 1.05], 0.8);
+  stops([0.2, 0.4, 0.6, 0.9, 0.2, 1.05, 1.9, 2.75], 1);
 });
 test("a roof that comes down to the ground is no path", () => {
-  assert.ok(strolling((y) => Math.max(0, y * tan(55))).lift < 0.4);
+  for (const rate of [30, 60, 120]) assert.ok(strolling((y) => Math.max(0, y * tan(58)), rate).most < 0.6);
+});
+test("only a jump lets him take the big step", () => {
+  assert.equal(strolls(true, true, true), false);
+  assert.equal(strolls(false, false, false), false);
+  assert.equal(strolls(false, false, true), true);
+  assert.equal(reaches(true, false), STEP.up);
+  assert.equal(reaches(true, true), NEAR);
 });
