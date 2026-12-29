@@ -1,5 +1,6 @@
 import type { Exhibit } from "./items-layout.ts";
 import { animalSource } from "./items-animals.ts";
+import { airSource } from "./items-air.ts";
 import { eventSource } from "./items-events.ts";
 import { buildingSource } from "./items-buildings.ts";
 import { artSource } from "./items-art.ts";
@@ -47,5 +48,6 @@ export const sources: readonly Source[] = [
   artSource,
   eventSource,
   sportSource,
+  airSource,
 ];
 export const sourceNames: readonly string[] = ["furniture", ...sources.map(({ name }) => name)];

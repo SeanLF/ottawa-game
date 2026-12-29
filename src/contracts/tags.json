@@ -6312,5 +6312,125 @@
     "does": [],
     "by": "hand",
     "sure": 1
+  },
+  "air:snowbird": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:snowbirds": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-0": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-1": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-2": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-3": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-4": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-5": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:hull-6": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:balloon": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:drone": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:broom": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:parachute": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:cart-open": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
+  },
+  "air:cart-curtain": {
+    "is": "aircraft",
+    "place": "station",
+    "made": "metal",
+    "does": [],
+    "by": "hand",
+    "sure": 1
   }
 }
