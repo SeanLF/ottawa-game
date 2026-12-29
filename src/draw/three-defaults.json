@@ -387,7 +387,7 @@
         "const paint = named(\"track\", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 })),"
       ],
       "src/transit/tube.ts": [
-        "paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });"
+        "const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),"
       ],
       "src/water/boats.ts": [
         "THREE.DoubleSide,"

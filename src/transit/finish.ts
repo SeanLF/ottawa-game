@@ -21,7 +21,7 @@ import { DoubleSide, type Texture, type Vector2 } from "three";
 import type { Node } from "three/webgpu";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
-import { cabinWindow } from "../draw/blocks/cabin-window.ts";
+import { cabinWindow } from "./cabin-window.ts";
 import { aboutX, aboutY } from "../traffic/gear.ts";
 import { livery } from "./livery.ts";
 import { AMBER_MARK, BRAKE, LAMP_MARK } from "../traffic/lamps.ts";

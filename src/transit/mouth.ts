@@ -40,13 +40,27 @@ export const railLimits = (path: Path, x: number, y: number, half = 2.2): RailLi
   if (p.kind !== TUNNEL && Math.abs(off) > half) return null;
   return { floor: rail(path, bs) - 0.17, off, left: half + off, right: half - off, s: bs };
 };
-let paths: Path[] = [];
+const SQUARE = 32,
+  EVERY = 4,
+  AROUND = 8;
+const squareOf = (x: number, y: number): number => Math.floor(x / SQUARE) * 65536 + Math.floor(y / SQUARE);
+export const tubeSquares = (path: Path): Set<number> => {
+  const out = new Set<number>();
+  for (let s = 0; s <= (path.far.at(-1) ?? 0); s += EVERY) {
+    const p = spot(path, s);
+    if (p.kind !== TUNNEL) continue;
+    for (const dx of [-AROUND, AROUND]) for (const dy of [-AROUND, AROUND]) out.add(squareOf(p.x + dx, p.y + dy));
+  }
+  return out;
+};
+let tubes: { path: Path; squares: Set<number> }[] = [];
 export const setTubePaths = (list: Path[]): void => {
-  paths = list;
+  tubes = list.map((path) => ({ path, squares: tubeSquares(path) }));
 };
 export const inTube = (x: number, y: number): RailLimit | null => {
-  for (const path of paths) {
-    const r = railLimits(path, x, y);
+  const here = squareOf(x, y);
+  for (const { path, squares } of tubes) {
+    const r = squares.has(here) ? railLimits(path, x, y) : null;
     if (r && spot(path, r.s).kind === TUNNEL) return r;
   }
   return null;
