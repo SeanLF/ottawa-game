@@ -11,7 +11,7 @@ import { sportSource } from "./items-sport.ts";
 import { surfaceSource } from "./items-surfaces.ts";
 import { treeSource } from "./items-trees.ts";
 import { vehicleSource } from "./items-vehicles.ts";
-import { candidateSource } from "./items-infinigen.ts";
+import { candidateSource } from "./items-candidates.ts";
 import type { Source } from "./items-source.ts";
 import data from "./items.json" with { type: "json" };
 

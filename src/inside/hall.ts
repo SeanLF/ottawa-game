@@ -13,6 +13,7 @@ import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
 import type { Inside } from "./index";
+import { filesFor, modelsOf, seating } from "./seating.ts";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
 import type { Piece } from "./furnish";
 import { hung, looked, plateOf } from "./pictures";
@@ -284,6 +285,14 @@ export const hall = (
     yield "more";
     const names = signs(part);
     yield "more";
+    const models: { now: Parameters<typeof seating>[0] } = { now: {} };
+    yield* wait([
+      modelsOf(filesFor(h.id, h.style)).then((got) => {
+        models.now = got;
+      }),
+    ]);
+    const seats = seating(models.now);
+    kit.paint.seats = seats.put;
     yield* raise(kit, part, own);
     inner.position.set(x, h.street, -y);
     inner.rotation.y = turn(0);
@@ -313,6 +322,8 @@ export const hall = (
       hung(own, (t) => heightOf(h, t.level) + t.up),
     );
     if (names) inner.add(names);
+    const sat = seats.meshes();
+    if (sat.length) inner.add(...sat);
     if (next && part.levels.some((l) => l.level === h.departures[0].level)) inner.add(next.group);
     yield* prep.into(part.levels.some((l) => l.clear !== undefined) ? high : all)(inner);
   };
