@@ -1,4 +1,22 @@
 {
+  "sets": {
+    "ground": "own",
+    "lanes": "none",
+    "kerbs": "none",
+    "walls": "own",
+    "roofs": "own",
+    "fronts": "own",
+    "landmarks": "today",
+    "furniture": "own",
+    "trees": "own",
+    "signs": "own",
+    "lights": "own",
+    "vehicles": "own",
+    "people": "own",
+    "rails": "own",
+    "water": "own",
+    "events": "none"
+  },
   "streets": "today",
   "houses": null,
   "shown": {

@@ -1,4 +1,4 @@
-export interface Placed {
+interface Placed {
   level: number;
   at: readonly number[];
 }
