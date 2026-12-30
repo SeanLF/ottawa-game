@@ -74,6 +74,8 @@ export interface Door {
   run: number;
   open?: number;
   high?: number;
+  head?: "flat" | "round" | "pointed";
+  spring?: number;
   porch?: {
     deep: number;
     half: number;
