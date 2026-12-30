@@ -54,7 +54,7 @@ const joined = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => {
 export const leafOf = (wide: number, high: number): THREE.BufferGeometry => {
   const fields = panels(wide, high),
     frame = rect(new THREE.Shape(), { x: 0, y: 0, w: wide, h: high });
-  frame.holes = fields.map((p) => rect(new THREE.Path(), p));
+  frame.holes.push(...fields.map((p) => rect(new THREE.Path(), p)));
   return joined([
     slab(frame, L.thick, 0.008, 0.008),
     ...fields.flatMap((p) => {

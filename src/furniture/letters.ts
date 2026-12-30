@@ -7,7 +7,7 @@ const HIGH = 2.4,
   RED = "#c4232c";
 const ring = (outer: number, inner: number): Outline => {
   const own = new Outline().absarc(0, outer, outer, 0, Math.PI * 2, false);
-  own.holes = [new Path().absarc(0, outer, inner, 0, Math.PI * 2, true)];
+  own.holes.push(new Path().absarc(0, outer, inner, 0, Math.PI * 2, true));
   return own;
 };
 const LETTERS: Record<string, Outline> = {

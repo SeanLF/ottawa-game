@@ -45,7 +45,6 @@ addEventListener("unhandledrejection", (e) => {
 const renderer = new THREE.WebGPURenderer({
   antialias: false,
   powerPreference: "high-performance",
-  trackTimestamp: ask.has("stamp"),
 });
 document.body.prepend(renderer.domElement);
 await renderer.init();
