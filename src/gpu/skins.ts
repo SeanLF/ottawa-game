@@ -49,7 +49,7 @@ import { aged, copperSkin, patinaOf } from "./copper.ts";
 import { stoneWall } from "./stone.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
-import { type Finish, FINISHES } from "./part.ts";
+import { type Finish, FINISHES, LOOKS_WITH_WEAR } from "./part.ts";
 import { carved } from "./carved.ts";
 import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
@@ -69,7 +69,7 @@ interface Coat {
   from?: readonly [number, number];
   bump?: number;
   hue?: number;
-  dirt?: number;
+  dirt?: number | F;
   gloss?: number;
 }
 
@@ -281,6 +281,10 @@ const lookOf = (finish: F, sources: Record<Finish, Stuff>): Faceted =>
   })() as unknown as Faceted;
 export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
   const seen = openings(from),
+    dirt = [...LOOKS_WITH_WEAR].reduce<F>(
+      (amount, [id, value]) => select(from.id.equal(id), float(value), amount) as F,
+      float(1),
+    ),
     dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
     slope = pitched(seen.tone as unknown as V3),
     tone = mix(
@@ -292,7 +296,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       paint: painted(world, tone, 0.72, "thing"),
       metal: metal(world, tone),
       boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone, "thing"),
-      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone, "thing"),
+      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2, dirt }, tone, "thing"),
       brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone), "thing"),
       copper: copperSkin(world, patinaOf(tone)),
     };

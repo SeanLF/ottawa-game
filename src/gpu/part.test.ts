@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dyed } from "../houses/sink.ts";
-import { CHOICE, CITY, finishAt, LOOKS, rowOf, ROWS_IN_ALL, single } from "./part.ts";
+import { CHOICE, CITY, finishAt, LOOKS, rowOf, ROWS_IN_ALL, single, wearOf } from "./part.ts";
 import table from "./openings.json" with { type: "json" };
 import styles from "../parts/styles.json" with { type: "json" };
 import buildings from "../parts/buildings.json" with { type: "json" };
@@ -18,6 +18,12 @@ const idOf = (look: string): number => {
   const [name, style = "0"] = look.split(":");
   return LOOKS.indexOf(name) * 8 + Number(style);
 };
+test("pale ashlar keeps its stone finish with less wear", () => {
+  assert.equal(finishAt(idOf("ashlar:1") / 512), "ashlar");
+  assert.equal(wearOf(idOf("ashlar:1")), 0.18);
+  assert.equal(wearOf(idOf("ashlar")), 1);
+  assert.equal(wearOf(CITY), 1);
+});
 test("every row of the window table names a look, opens above its sill and leaves wall between the windows", () => {
   for (const [look, row] of Object.entries(table.looks)) {
     assert.ok(idOf(look) >= 0, look);

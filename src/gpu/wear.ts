@@ -19,7 +19,7 @@ const riseOver = ({ land }: World): F =>
         texture(land.map, positionWorld.xz.sub(vec2(land.x, land.z)).div(land.wide)).level(float(0)).r,
       )
     : float(9);
-export const weathered = (world: World, colour: V3, dirt: number, foot = true): { colour: V3; rough: F } => {
+export const weathered = (world: World, colour: V3, dirt: number | F, foot = true): { colour: V3; rough: F } => {
   const at = across(),
     seen = (wide: number, high = wide) => texture(world.noise, at.div(vec2(wide, high))),
     wall = smoothstep(0.72, 0.8, abs(normalWorldGeometry.y)).oneMinus(),
@@ -27,7 +27,9 @@ export const weathered = (world: World, colour: V3, dirt: number, foot = true): 
     runs = seen(WEAR.runs[0], WEAR.runs[1]).r.sub(0.5).mul(wall),
     grain = seen(WEAR.fine).a.sub(0.5),
     low = foot
-      ? smoothstep(0.05, 0.6, age.g.mul(1.6).add(0.2).add(runs).sub(riseOver(world))).mul(WEAR.foot * dirt)
+      ? smoothstep(0.05, 0.6, age.g.mul(1.6).add(0.2).add(runs).sub(riseOver(world)))
+          .mul(WEAR.foot)
+          .mul(dirt)
       : float(0),
     worn = age.r.sub(0.5).mul(WEAR.stain).add(runs.mul(WEAR.streak)).add(grain.mul(WEAR.grain)).mul(dirt),
     kept = worn.add(1).clamp(0.45, 1.25);
