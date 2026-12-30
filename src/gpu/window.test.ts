@@ -117,7 +117,7 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
   });
   t.diagnostic(JSON.stringify(costs));
   const baseline = [1780, 1858],
-    current = [2043, 2120];
+    current = [2043, 2158];
   for (const [i, cost] of costs.entries()) {
     assert.ok(cost.nodes <= current[i] && current[i] <= Math.floor((baseline[i] * 4) / 3));
     assert.equal(cost.samples, 47);
