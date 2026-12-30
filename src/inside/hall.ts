@@ -38,6 +38,7 @@ import { MODELS } from "./stalls";
 import { surroundings } from "./surroundings";
 import { swings } from "./swing";
 import { walkersNear } from "./walkers";
+import { inRobe } from "./who.ts";
 
 const HERE = [[0, 0]],
   ROUND = [...HERE, [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]];
@@ -174,8 +175,19 @@ export const hall = (
     guests: Guest[] = [
       ...vacant(places, h.people)
         .filter((_, k) => ((k * 37) % 100) / 100 < h.sitting)
-        .map(seat)
-        .map((s, k): Guest => ({ x: s.x, y: s.y, z: s.z - SITS, face: s.face, act: "sit", r: BODY, body: player(k) })),
+        .map((place, k) => ({ s: seat(place), k, robe: inRobe(h.things, place.level, place.at) }))
+        .map(
+          ({ s, k, robe }): Guest => ({
+            x: s.x,
+            y: s.y,
+            z: s.z - SITS,
+            face: s.face,
+            act: "sit",
+            r: BODY,
+            body: player(k),
+            robe,
+          }),
+        ),
       ...h.people.map((p, k): Guest => {
         const [x, y] = page(p.at);
         return {
@@ -187,6 +199,7 @@ export const hall = (
           r: BODY,
           always: true,
           body: p.body ?? player(k + 3),
+          robe: p.act === "sit" && inRobe(h.things, p.level, p.at),
         };
       }),
     ];

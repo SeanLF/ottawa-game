@@ -18,6 +18,7 @@ export interface Guest {
   body?: string;
   seed?: number;
   eats?: boolean;
+  robe?: boolean;
 }
 export interface Rider {
   ramp: number;
