@@ -61,7 +61,7 @@ export const pieces = (
 export const each = (values: ArrayLike<number>, size: number): THREE.InstancedBufferAttribute =>
   new THREE.InstancedBufferAttribute(Float32Array.from(values), size);
 export const flock = (most: number, drawn: (spot: Node<"vec4">) => ReturnType<typeof billboard>) => {
-  const at = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage),
+  const at = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4),
     geometry = pieces(0, { spot: at }),
     mesh = new THREE.Mesh(geometry);
   Object.assign(mesh, drawn(attribute<"vec4">("spot", "vec4")), { visible: false });
@@ -92,7 +92,6 @@ export const sources = (most: number, many: number) => {
 };
 export const pinned = (mesh: THREE.InstancedMesh): (() => void) => {
   const held = new THREE.InstancedInterleavedBuffer(mesh.instanceMatrix.array as Float32Array, 16);
-  held.setUsage(THREE.DynamicDrawUsage);
   for (const [name, from] of [
     ["right", 0],
     ["ahead", 8],

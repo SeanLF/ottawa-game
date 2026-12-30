@@ -14,7 +14,6 @@ export const flags = async (scene: THREE.Object3D) => {
     }),
     flag = cloth.getAttribute("flag") as THREE.InstancedBufferAttribute,
     dye = cloth.getAttribute("dye") as THREE.InstancedBufferAttribute;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   await onChip()?.compileAsync(mesh, new THREE.PerspectiveCamera());
   scene.add(mesh);
   const place = new THREE.Matrix4(),

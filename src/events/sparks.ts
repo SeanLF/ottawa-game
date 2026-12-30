@@ -384,9 +384,7 @@ export const fireworks = async (scene: THREE.Object3D) => {
   const g = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1),
     row = (name: string, size: number): THREE.InstancedBufferAttribute => {
-      const a = new THREE.InstancedBufferAttribute(new Float32Array(SLOTS * size), size, false, STARS).setUsage(
-        THREE.DynamicDrawUsage,
-      );
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(SLOTS * size), size, false, STARS);
       g.setAttribute(name, a);
       return a;
     };

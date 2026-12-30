@@ -179,7 +179,7 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
       const who = new THREE.InstancedBufferAttribute(
           floats ? new Float32Array(most * STRIDE) : new Uint16Array(most * STRIDE),
           STRIDE,
-        ).setUsage(THREE.DynamicDrawUsage),
+        ),
         mesh = Object.assign(new THREE.Mesh(geometry.setAttribute("who", who), material), {
           frustumCulled: false,
           visible: false,

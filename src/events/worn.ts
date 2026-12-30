@@ -31,7 +31,6 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
         THREE.DoubleSide,
       ),
       mesh = new THREE.InstancedMesh(geometry, paint, MOST);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     return Object.assign(mesh, { count: 0, visible: false, receiveShadow: true, name });
   };
   const capLeaf = (rest: V2): Node<"bool"> =>

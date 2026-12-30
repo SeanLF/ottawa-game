@@ -150,8 +150,8 @@ export const flagCloth = (fine: boolean, row: FlagRow = {}, pole = false): THREE
 };
 export const flagField = (count: number, fine: boolean, row: FlagRow = {}, pole = false): THREE.BufferGeometry => {
   const g = geometryOf(fine, pole),
-    flag = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage),
-    dye = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    flag = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4),
+    dye = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4);
   g.setAttribute("flag", flag).setAttribute("dye", dye);
   for (let k = 0; k < count; k += 1) setFlagRow(g, k, row);
   return bounded(g, row);

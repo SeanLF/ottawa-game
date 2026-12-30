@@ -169,7 +169,6 @@ export const flock = async (scene: THREE.Object3D) => {
     axes = new THREE.Matrix4(),
     size = new THREE.Vector3(),
     eye = uni.uMe.value;
-  planes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   await onChip()?.compileAsync(new THREE.Group().add(planes, smoke), new THREE.PerspectiveCamera(), whole(scene));
   scene.add(planes, smoke);
   return (t: number | null): Spot | null => {
