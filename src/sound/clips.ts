@@ -1,3 +1,4 @@
+import { spare, tablet } from "../detail/settings.ts";
 import { silent } from "./sounds.ts";
 import bank from "./bank.json" with { type: "json" };
 import shouts from "./shouts.json" with { type: "json" };
@@ -14,7 +15,7 @@ export interface Wave {
   from: number;
 }
 const LEVEL = -18,
-  RATE = 44100,
+  RATE = spare ? tablet.soundRate : 44100,
   OPENS = 0.02,
   PRIMED = 0.1;
 const clips = new Map<string, Clip>(

@@ -57,7 +57,6 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   return (city === 2) === dreamed(uni.uWave.value, x, y);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
-const BITE = 8;
 export const furniture = async (
   scene: THREE.Scene,
   blocks: Map<string, Block>,
@@ -94,12 +93,14 @@ export const furniture = async (
       (rows[key] ?? []).filter(([kind, x, y]) => !holds(x, y, kinds[kind].name)),
       doors,
     );
+  const poles = Map.groupBy(signalStands(data.signals), (s) => cell(s.x, s.y));
   const at = (key: string) => {
     const had = here.get(key);
     if (had) return had;
     const made = standing(kinds, left(key)),
       [i, j] = key.split(",").map(Number);
     here.set(key, made);
+    made.stands.push(...(poles.get(key) ?? []));
     for (const l of drawn && fences
       ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) =>
           without(
@@ -118,7 +119,6 @@ export const furniture = async (
     }
     return made;
   };
-  let since = performance.now();
   let front = FRONTS[cityOf(world.get().style).street];
   const lights = () => Map.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y])));
   let signals = lights();
@@ -132,16 +132,6 @@ export const furniture = async (
       ...at(key).parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
       ...(signals.get(key) ?? []),
     ];
-  for (const key of signals.keys()) {
-    at(key);
-    if (performance.now() - since > BITE) {
-      await new Promise((go) => {
-        setTimeout(go);
-      });
-      since = performance.now();
-    }
-  }
-  for (const s of signalStands(data.signals)) at(cell(s.x, s.y)).stands.push(s);
   const guests = new Map<
     string,
     { groups: Group[]; stands: Stand[]; wall?: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }

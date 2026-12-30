@@ -7,6 +7,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Surface } from "../draw/blocks/surface.ts";
 import { now } from "../draw/blocks/now.ts";
 import { along, facet, ribbons, type Spot } from "../bridge/drape";
+import { oneCopy } from "../draw/onecopy.ts";
 
 interface Tile {
   group: THREE.Group;
@@ -128,7 +129,7 @@ export const street = (tile: Tile, paths: Float32Array, land: Land) => {
     ),
   );
   g.setIndex(index);
-  const m = new THREE.Mesh(g, laneMaterial);
+  const m = new THREE.Mesh(oneCopy(g), laneMaterial);
   m.receiveShadow = true;
   m.renderOrder = 3;
   tile.group.add(m);

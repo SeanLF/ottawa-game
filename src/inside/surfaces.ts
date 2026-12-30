@@ -127,6 +127,15 @@ const materialOf = (
 
 export const dressed = (clad?: Stage["clad"], look?: Look, leaves?: boolean): Record<Stuff, THREE.Material> => {
   const made: Partial<Record<Role, THREE.Material>> = {};
-  for (const role of ROLES) made[role] = materialOf(role, clad, look, leaves);
+  for (const role of ROLES)
+    Object.defineProperty(made, role, {
+      configurable: true,
+      enumerable: true,
+      get: () => {
+        const value = materialOf(role, clad, look, leaves);
+        Object.defineProperty(made, role, { value, enumerable: true });
+        return value;
+      },
+    });
   return made as Record<Stuff, THREE.Material>;
 };

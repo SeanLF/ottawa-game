@@ -37,6 +37,7 @@ import { crashes } from "./crash";
 import { cursor, type Hit } from "./page/cursor";
 import { daylight } from "./sky/daylight";
 import { bridging, type Deck, deck, deckAt, goes, lay, younger } from "./bridge/decks";
+import { parted } from "./bridge/reach.ts";
 import { footing } from "./people/footing";
 import { roofsUp } from "./design/roofs";
 import { faces } from "./people/faces";
@@ -411,13 +412,18 @@ void laid.then(async () => {
   );
   const all = new THREE.Group();
   await outskirts.catch(() => null);
-  for (const d of decks) {
-    deck(all, d);
-    const g = all.children[all.children.length - 1],
-      held = gather(scene, g, SHARED);
-    doors.stands(held);
-    if (g.children.length) scene.add(g);
-    if (!d.closed && younger(d)) goes(held, g, d.rings[0][0], d.when);
+  for (let left: Deck[] = decks; left.length; await wait(500)) {
+    const [near, rest] = parted(left, me.x, me.y, spare ? tablet.bridgeReach : Infinity);
+    left = rest;
+    for (const d of near) {
+      deck(all, d);
+      const g = all.children[all.children.length - 1],
+        held = gather(scene, g, SHARED);
+      doors.stands(held);
+      if (g.children.length) scene.add(g);
+      if (!d.closed && younger(d)) goes(held, g, d.rings[0][0], d.when);
+    }
+    if (near.length) bridging();
   }
 });
 let roads: Named[] = [];

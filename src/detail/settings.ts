@@ -3,7 +3,7 @@ import levels from "./levels.json" with { type: "json" };
 import { watched } from "./fell.ts";
 import { bounds, type Choice, first, sample } from "./rules.ts";
 
-const query = new URLSearchParams(location.search);
+const query = new URLSearchParams(globalThis.location?.search ?? "");
 const device = navigator as Navigator & {
   deviceMemory?: number;
   connection?: { saveData?: boolean; effectiveType?: string };

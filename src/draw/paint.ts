@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { CELL } from "../core/core";
 import { named } from "../draw/blocks/named.ts";
 import type { Mark } from "../road/marks";
+import { oneCopy } from "./onecopy.ts";
 
 const SOFT = 0.08,
   KINDS = 16;
@@ -78,7 +79,7 @@ export const paint = (
   g.setAttribute("mark", new THREE.Float32BufferAttribute(mark, 4));
   g.setAttribute("way", new THREE.Float32BufferAttribute(way, 1));
   g.setIndex(index);
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(oneCopy(g), material);
   m.receiveShadow = true;
   m.renderOrder = 3;
   return m;

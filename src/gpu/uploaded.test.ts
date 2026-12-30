@@ -1,31 +1,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import WebGPUBackend from "three/src/renderers/webgpu/WebGPUBackend.js";
+import { AttributeType } from "three/src/renderers/common/Constants.js";
+import Info from "three/src/renderers/common/Info.js";
 import { oneCopy } from "../draw/onecopy.ts";
-import { tellsUploads, type Uploads } from "./uploaded.ts";
+import { type Counter, tellsUploads } from "./uploaded.ts";
 
-Object.assign(globalThis, { GPUBufferUsage: { VERTEX: 32, INDEX: 16, COPY_SRC: 4, COPY_DST: 8, STORAGE: 128 } });
+interface Sender {
+  update: (attribute: THREE.BufferAttribute, type: number) => void;
+}
+const from: string = "three/src/renderers/common/Attributes.js",
+  { default: Attributes } = (await import(from)) as { default: new (backend: object, info: Info) => Sender };
 
-test("a shape gives its numbers back after the WebGPU renderer has sent them", () => {
+test("a shape gives its numbers back after three.js has sent and counted them", () => {
   const sent: number[] = [],
-    backend = new WebGPUBackend() as unknown as Uploads & { attributeUtils: unknown },
-    both = new THREE.InterleavedBuffer(new Float32Array(24), 6),
+    send = (a: THREE.BufferAttribute) => sent.push(a.array.length),
+    info = new Info(),
+    attributes = new Attributes({ createAttribute: send, createIndexAttribute: send }, info),
     g = new THREE.BufferGeometry()
-      .setAttribute("position", new THREE.InterleavedBufferAttribute(both, 3, 0))
+      .setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3))
       .setAttribute("tone", new THREE.BufferAttribute(new Uint16Array(16), 4, true))
       .setIndex([0, 1, 2]);
-  backend.attributeUtils = {
-    createAttribute: (a: object) => sent.push((backend.getBufferAttribute(a) as THREE.BufferAttribute).array.length),
-  };
   oneCopy(g);
-  tellsUploads(backend);
-  backend.createAttribute(g.attributes.position);
-  backend.createAttribute(g.attributes.tone);
-  backend.createIndexAttribute(g.index!);
-  assert.deepEqual(sent, [24, 16, 3]);
+  tellsUploads(info as unknown as Counter);
+  attributes.update(g.attributes.position as THREE.BufferAttribute, AttributeType.VERTEX);
+  attributes.update(g.attributes.tone as THREE.BufferAttribute, AttributeType.VERTEX);
+  attributes.update(g.index!, AttributeType.INDEX);
+  assert.deepEqual(sent, [9, 16, 3]);
+  assert.deepEqual([info.memory.attributesSize, info.memory.indexAttributesSize], [68, 6]);
   assert.deepEqual(
-    [both.array.length, (g.attributes.tone as THREE.BufferAttribute).array.length, g.index!.array.length],
+    [g.attributes.position, g.attributes.tone, g.index!].map((a) => (a as THREE.BufferAttribute).array.length),
     [0, 0, 0],
   );
 });

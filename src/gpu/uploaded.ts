@@ -1,18 +1,18 @@
 interface Sent {
+  data?: Sent;
   onUploadCallback?: () => void;
 }
-type Sends = (attribute: object) => void;
-export interface Uploads {
-  getBufferAttribute: (attribute: object) => Sent;
-  createAttribute: Sends;
-  createIndexAttribute: Sends;
+type Counts = (attribute: Sent) => void;
+export interface Counter {
+  createAttribute: Counts;
+  createIndexAttribute: Counts;
 }
-export const tellsUploads = (backend: Uploads): void => {
+export const tellsUploads = (counter: Counter): void => {
   for (const name of ["createAttribute", "createIndexAttribute"] as const) {
-    const send = backend[name].bind(backend);
-    backend[name] = (attribute) => {
-      send(attribute);
-      backend.getBufferAttribute(attribute).onUploadCallback?.();
+    const count = counter[name].bind(counter);
+    counter[name] = (attribute) => {
+      count(attribute);
+      (attribute.data ?? attribute).onUploadCallback?.();
     };
   }
 };

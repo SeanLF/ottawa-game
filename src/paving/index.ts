@@ -12,6 +12,7 @@ import { kerbing } from "./kerbs";
 import { setFloor } from "../gpu/floors";
 import patterns from "../contracts/paving-patterns.json";
 import type { Pattern, Plan } from "../contracts/paving";
+import { oneCopy } from "../draw/onecopy.ts";
 
 const OVER = 0.03,
   SNOW = 0.3,
@@ -124,7 +125,7 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
       g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
       g.computeVertexNormals();
       g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, materialOf(pattern));
+      const mesh = new THREE.Mesh(oneCopy(g), materialOf(pattern));
       Object.assign(mesh, { receiveShadow: true, renderOrder: 3, name: `paving ${pattern}` });
       own.add(mesh);
     }
