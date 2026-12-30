@@ -9,7 +9,7 @@ import { me, stands, uni } from "../core/core";
 import { phone, spare, tablet } from "../detail/settings";
 import { boxOf, holds as inRing } from "../rinks/ice";
 import { dreamAt } from "../draw/wave.ts";
-import { LEVELS, marks, WITHOUT, type Mark } from "./marks.ts";
+import { LEVELS, marks, seenOn, WITHOUT, type Mark } from "./marks.ts";
 import { clock } from "../parts/clock";
 import { flock } from "../parts/flock";
 import { solid } from "../parts/skin";
@@ -130,10 +130,13 @@ export const landmarks = async (scene: THREE.Scene) => {
       return [{ mark, all }];
     }),
   );
+  const high = phone ? Math.min(screen.width, screen.height) * Math.min(devicePixelRatio, 2) : Number.POSITIVE_INFINITY;
   const levelsOf = new Map(
     list.map((mark) => [
       mark,
-      (mark.mid ? LEVELS : WITHOUT).filter(([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true)),
+      seenOn(mark.mid ? LEVELS : WITHOUT, high).filter(
+        ([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true),
+      ),
     ]),
   );
   const clocks = list.flatMap((mark) => {
@@ -185,7 +188,9 @@ export const landmarks = async (scene: THREE.Scene) => {
           (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) ||
           (!mark.only && missing?.(mark))
             ? -1
-            : levels.findIndex(([tag, to]) => far < reach(mark, mark.mid && tag === "near" && !fine ? LIGHT : to));
+            : levels.findIndex(
+                ([tag, to]) => far < reach(mark, mark.mid && tag === "near" && !fine ? Math.min(LIGHT, to) : to),
+              );
       if (now >= 0) {
         const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine ? now + 1 : now];
         const near = far < nearLimit,
