@@ -60,6 +60,8 @@ test("pane coverage and room lights use the pixel footprint, and stone uses heig
 test("the shared wall shader keeps its node and texture budgets", async (t) => {
   const hooks = registerHooks({
     resolve(specifier, context, next) {
+      if (specifier.endsWith("?url"))
+        return { url: "data:text/javascript,export default ''", format: "module", shortCircuit: true };
       try {
         return next(specifier, context);
       } catch (error) {
@@ -72,7 +74,7 @@ test("the shared wall shader keeps its node and texture budgets", async (t) => {
       if (!url.endsWith("/gpu/sets.ts") && !url.endsWith("/gpu/light.ts")) return result;
       return {
         ...result,
-        source: String(result.source).replace(/import\.meta\.glob<string>\(.*\)/, "{} as Record<string, string>"),
+        source: String(result.source).replaceAll(/import\.meta\.glob<string>\(.*\)/g, "{} as Record<string, string>"),
       };
     },
   });
