@@ -120,7 +120,7 @@ export const dress = (
   span: readonly [number, number],
   room: readonly [number, number],
 ): Surface => {
-  return new Surface(
+  const surface = new Surface(
     "transit coachwork",
     () => {
       const part = attribute<"vec4">("_part", "vec4"),
@@ -155,7 +155,9 @@ export const dress = (
         shine: body.max(glass),
         panel: { at, up },
         glow: letters.add(lamps).add(roomGlow),
-        hole: step(hashNode(screenCoordinate.xy.floor()), lamp.w).max(step(0.99, lamp.w)),
+        hole: step(hashNode(screenCoordinate.xy.floor()), lamp.w)
+          .max(step(0.99, lamp.w))
+          .mul(mix(float(1), float(0.38), window)),
         shape: () => {
           const posed = shell(part, own, positionGeometry, normalGeometry);
           at.assign(posed.at);
@@ -166,4 +168,6 @@ export const dress = (
     },
     DoubleSide,
   );
+  surface.transparent = true;
+  return surface;
 };

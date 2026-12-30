@@ -20,7 +20,8 @@ import { long } from "../games/zombies/soul.ts";
 import type { Rack } from "../games/zombies/rack";
 import type { Town } from "../games/zombies/shooter";
 import type { Site } from ".";
-import { onSaddle } from "../street/unseated.ts";
+import { liftSitter } from "../games/shared/seated.ts";
+import { poseTargets, type Target } from "../games/shared/pose-targets.ts";
 import type { Ride } from "../traffic/traffic";
 import { waits } from "./custody.ts";
 import { CHILD, scold } from "./scold.ts";
@@ -40,13 +41,6 @@ import { peaceful } from "../wheel";
 import { armOf } from "../wheel/slots.ts";
 import { world } from "../core/world";
 
-type Horse = Person | Loose;
-interface Target extends Body {
-  p: Person;
-  horse?: Horse;
-  flyer?: number;
-  ride?: Ride;
-}
 const REFUSES = 4000,
   SMALL = 0.82,
   REACHES = 2.2,
@@ -66,7 +60,6 @@ const REFUSES = 4000,
   RED: [number, number, number] = [0.1, 0.002, 0.002],
   ALONG = [-0.6, 0.1, 0.8],
   { kinds } = register.zombies;
-const grave = (): boolean => byGrave(me);
 export const armed = (
   crowd: Folk,
   view: Site["view"],
@@ -204,7 +197,7 @@ export const armed = (
         .flyers()
         .filter((f) => Math.abs(f.z - mid) < reaches)
         .map((f) => ({ ...f, p: f as unknown as Person })),
-      ...law.cyclists().map((ride) => ({ ...onSaddle(ride), p: ride as unknown as Person, ride })),
+      ...poseTargets(town.street(), uni.uT.value),
       ...crowd.people
         .filter(
           (p) =>
@@ -267,8 +260,13 @@ export const armed = (
       .forEach((way, k) => sounds.scream(way, 0.35 + k * 0.4));
     if (law.is(p)) law.down(p);
   };
-  const strike = ({ p, horse, ride, flyer }: Target, part: Part, blow: Blow): void => {
+  const strike = ({ p, horse, ride, flyer, seat }: Target, part: Part, blow: Blow): void => {
     const { way, push, by, soft } = blow;
+    if (seat) {
+      const born = liftSitter(crowd, seat, uni.uT.value);
+      if (born) strike(born, part, blow);
+      return;
+    }
     if (soft === "air") {
       if (!horse && !ride && flyer === undefined) {
         plays.set(p, uni.uT.value);
@@ -301,11 +299,15 @@ export const armed = (
         law.bolts(p, away);
         did(soft === "paint" ? "splat" : "mountie");
       }
-      if (!grave()) happen(by ? "swung" : "hit", "horse");
+      if (!byGrave(me)) happen(by ? "swung" : "hit", "horse");
       return;
     }
     const mountie = law.is(p),
-      head = headOf(part, blow, grave() || crowd.child(p) || crowd.quiet(p) ? null : mountie ? "officer" : "person"),
+      head = headOf(
+        part,
+        blow,
+        byGrave(me) || crowd.child(p) || crowd.quiet(p) ? null : mountie ? "officer" : "person",
+      ),
       flat = Math.hypot(way.x, way.y) || 1,
       hard = Math.min(3, push) * THROWS;
     if (head) happen("head", head);
@@ -323,7 +325,7 @@ export const armed = (
     }
     falls(p, Math.min(PANICS, aftermath.attacked(p, by)));
     did(mountie ? "mountie" : by ? "blow" : "shot");
-    if (!grave() && !crowd.quiet(p)) happen(by ? "swung" : "hit", mountie ? "officer" : (by ?? "person"));
+    if (!byGrave(me) && !crowd.quiet(p)) happen(by ? "swung" : "hit", mountie ? "officer" : (by ?? "person"));
   };
   const load = async (): Promise<void> => {
     if (asked || !view) return;
@@ -343,7 +345,7 @@ export const armed = (
         past: (from, way, reach, soft) => {
           if (
             !soft &&
-            !grave() &&
+            !byGrave(me) &&
             crowd.people.some((p) => crowd.child(p) && through(from, way, p, CHILD, reach + 2)) &&
             scold(crowd, uni.uT.value)
           )
@@ -427,9 +429,9 @@ export const armed = (
       if (within) inner?.step(dt, house, drawn, mine());
       if (!fires) return;
       if (bang?.t !== t) bang = { x: me.x, y: me.y, t, far: STARTLES };
-      did(grave() ? "memorial" : "bang");
+      did(byGrave(me) ? "memorial" : "bang");
       alarm.raise({ kind: "shot", x: me.x, y: me.y, by: "player", t });
-      happen("fired", grave() ? "memorial" : "street");
+      happen("fired", byGrave(me) ? "memorial" : "street");
     },
     fallen: (p: Person): boolean => hit.has(p),
     lying: (): ReadonlyMap<Person, number> => hit,

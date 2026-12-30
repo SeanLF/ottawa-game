@@ -72,7 +72,7 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
   if (panel && made instanceof Paint) worn(world, made, base as unknown as V3, shine, panel);
   if (hole) {
     made.opacityNode = hole;
-    made.alphaTest = surface.alphaTest || 0.5;
+    if (!surface.transparent) made.alphaTest = surface.alphaTest || 0.5;
   }
   if (depth) made.depthNode = depth;
   if (shape) place(made, placed(shape));

@@ -1,6 +1,6 @@
 import { type Mover, splats } from "../paintball/splats.ts";
 import { breaks, type Harm, wronged } from "../../harm/harm.ts";
-import { jolted, type Standing, standing, stands } from "../../harm/standing";
+import { jolted, standing, stands } from "../../harm/standing";
 import * as THREE from "three";
 import type { View } from "..";
 import { input } from "../../core/controls";
@@ -33,7 +33,6 @@ import {
   settle,
   sprung,
   stepped,
-  struck,
   type Triple,
 } from "./gun";
 import { type Bearer, marks } from "./marks";
@@ -44,6 +43,8 @@ import { trained } from "../../skills";
 import { bloomed, dragged, nearest, pulled, spread, strayed } from "./steady";
 import { type Stuff, strikes } from "./strikes";
 import { type GunId, type Piece } from "./guns.ts";
+import { firstMet } from "../shared/met.ts";
+import type { Hull } from "../shared/vehicles.ts";
 import { weapon } from "./weapon";
 
 export interface Coach {
@@ -63,6 +64,7 @@ export interface Town {
   ground: (x: number, y: number) => number;
   street: () => Traffic | null;
   buses?: () => readonly Coach[];
+  vehicles?: () => readonly Hull[];
 }
 const EASE = 20,
   OVER = 0.018,
@@ -210,19 +212,15 @@ export const shooter = async <T extends Body>(
     spread({ aim, speed: hold.mount ? 0 : speed, bloom, shakes: shaken(hold.mount?.speed ?? 0) }) /
     trained("aiming", "steady");
   const plain = (v: THREE.Vector3): Triple => [v.x, -v.z, v.y];
-  const onCar = (
-    from: Triple,
-    to: Triple,
-    car: Ride | Standing,
-    reach: number,
-  ): { far: number; normal: Triple } | null => {
-    const drawn = car.yard?.cars;
-    if (!drawn) return null;
+  const onCar = (from: Triple, to: Triple, car: Hull, reach: number): { far: number; normal: Triple } | null => {
+    const own = car as { yard?: Ride["yard"]; draw?: number },
+      drawn = own.yard?.cars;
+    if (!drawn || own.draw === undefined) return null;
     ray.set(spot.set(from[0], from[2], -from[1]), out.set(to[0], to[2], -to[1]));
     ray.far = reach;
-    const met = ray.intersectObject(drawn, false).find((m) => m.batchId === car.draw);
+    const met = ray.intersectObject(drawn, false).find((m) => m.batchId === own.draw);
     if (!met?.face) return null;
-    drawn.getMatrixAt(car.draw, place);
+    drawn.getMatrixAt(own.draw, place);
     out.copy(met.face.normal).transformDirection(place);
     if (out.dot(ray.ray.direction) > 0) out.negate();
     return { far: met.distance, normal: plain(out) };
@@ -258,21 +256,45 @@ export const shooter = async <T extends Body>(
     wall: ReturnType<View["hit"]>,
     solid: number,
     bodies: readonly T[],
-    boxes: ReturnType<typeof boxOf<Ride | Standing | Coach>>[],
+    boxes: ReturnType<typeof boxOf<Hull>>[],
     blows: Map<T, { part: Part; blow: Blow }>,
     first: boolean,
     foes: readonly T[],
     been: readonly T[] = [],
   ): Triple => {
-    const box = boxed(from, to, boxes, Math.min(make.reaches, solid)),
-      car = box && ("yard" in box.box.car ? onCar(from, to, box.box.car, make.reaches) : box),
-      clear = Math.min(make.reaches, solid + 0.3, car?.far ?? Infinity),
-      thing = strong ? view.breaks?.struck(from, to, clear) : null,
-      reach = thing?.far ?? clear,
-      met = struck(from, to, been.length ? foes.filter((b) => !been.includes(b)) : bodies, reach),
-      at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far];
-    if (!make.soft || make.soft === "paint") past(from, to, met?.far ?? reach, make.soft !== undefined);
-    if (met) {
+    const at = (far: number): Triple => [from[0] + to[0] * far, from[1] + to[1] * far, from[2] + to[2] * far],
+      found = firstMet({
+        from,
+        way: to,
+        reach: Math.min(make.reaches, solid),
+        bodies: been.length ? foes.filter((b) => !been.includes(b)) : bodies,
+        cars: boxes,
+        car: (box, reach) => {
+          const car = box.car;
+          if ("yard" in car) return onCar(from, to, car, reach);
+          const hit = boxed(from, to, [box], reach);
+          return hit ? { far: hit.far, normal: hit.normal } : null;
+        },
+        thing: (reach) =>
+          strong ? (view.breaks?.struck(from, to, Math.min(make.reaches, solid + 0.3, reach)) ?? null) : null,
+        wall: (reach) => {
+          if (!wall || wall.far > make.reaches * 2) return null;
+          const normal: Triple = [wall.normal[0], -wall.normal[2], wall.normal[1]],
+            steep = to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2],
+            plane =
+              ((wall.x - from[0]) * normal[0] + (wall.y - from[1]) * normal[1] + (wall.z - from[2]) * normal[2]) /
+              steep,
+            ends = steep < -0.02 && plane > 0 && plane < solid * 1.5 ? at(plane) : ([wall.x, wall.y, wall.z] as const),
+            far = Math.hypot(ends[0] - from[0], ends[1] - from[1], ends[2] - from[2]);
+          return far <= reach ? { far, normal, plane, ends, kind: wall.kind } : null;
+        },
+      });
+    if (!make.soft || make.soft === "paint") {
+      const met = found?.of === "body" ? found.body : null;
+      past(from, to, met?.far ?? found?.far ?? Math.min(make.reaches, solid), make.soft !== undefined);
+    }
+    if (found?.of === "body") {
+      const met = found.body;
       const paint = make.soft === "paint",
         { tone, chips, dust } = garden ? PETALS : !make.soft && bleeds(met.body) ? strikes.flesh : strikes.cloth,
         ends = at(met.far),
@@ -293,31 +315,28 @@ export const shooter = async <T extends Body>(
         ? flies(from, to, wall, solid, bodies, boxes, blows, first, foes, [...been, met.body])
         : ends;
     }
-    if (thing) {
-      const ends = at(thing.far);
-      lands(thing.stuff, ends, to, thing.normal, thing.on, first);
-      thing.strikes(strong);
+    if (found?.of === "thing") {
+      const ends = at(found.far);
+      lands(found.thing.stuff, ends, to, found.thing.normal, found.thing.on, first);
+      found.thing.strikes(strong);
       return ends;
     }
-    if (car && box) {
-      const ends = at(car.far);
-      lands("metal", ends, to, car.normal, box.box.car, first);
+    if (found?.of === "car") {
+      const ends = at(found.far);
+      lands("metal", ends, to, found.met.normal, found.car.car, first);
       if (strong) {
-        breaks(box.box.car, ends);
-        wronged.push({ car: box.box.car, by: "shot" });
-        jolted(box.box.car, uni.uT.value);
+        breaks(found.car.car as unknown as Parameters<typeof breaks>[0], ends);
+        wronged.push({ car: found.car.car as unknown as Parameters<typeof wronged.push>[0]["car"], by: "shot" });
+        jolted(found.car.car, uni.uT.value);
       }
       return ends;
     }
-    if (!wall || wall.far > make.reaches * 2) return at(AIR);
-    const normal: Triple = [wall.normal[0], -wall.normal[2], wall.normal[1]],
-      steep = to[0] * normal[0] + to[1] * normal[1] + to[2] * normal[2],
-      far = ((wall.x - from[0]) * normal[0] + (wall.y - from[1]) * normal[1] + (wall.z - from[2]) * normal[2]) / steep,
-      ends = steep < -0.02 && far > 0 && far < solid * 1.5 ? at(far) : ([wall.x, wall.y, wall.z] as const);
-    const pane = strong && wall.kind === "wall" ? view.breaks?.pane(ends, to, strong) : null;
-    if (pane === "open") return at(far + INSIDE);
+    if (found?.of !== "wall") return at(AIR);
+    const { ends, normal, plane, kind } = found.wall,
+      pane = strong && kind === "wall" ? view.breaks?.pane(ends, to, strong) : null;
+    if (pane === "open") return at(plane + INSIDE);
     lands(
-      pane ?? (wall.kind !== "ground" ? "stone" : skies().snow > WHITE ? "snow" : "road"),
+      pane ?? (kind !== "ground" ? "stone" : skies().snow > WHITE ? "snow" : "road"),
       ends,
       to,
       normal,
@@ -345,13 +364,15 @@ export const shooter = async <T extends Body>(
       ),
       wide = loose(),
       bodies = [...targets, ...others()],
-      boxes = [
-        ...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"),
-        ...standing(),
-        ...(town.buses?.() ?? []),
-      ]
-        .filter((r) => Math.hypot(r.x - me.x, r.y - me.y) < make.reaches)
-        .map(boxOf<Ride | Standing | Coach>),
+      boxes = (
+        town.vehicles?.() ?? [
+          ...(town.street()?.rides ?? []).filter((r) => r.fleet !== "bikes"),
+          ...standing(),
+          ...(town.buses?.() ?? []),
+        ]
+      )
+        .filter((r) => ("fleet" in r ? r.fleet : "") !== "bikes" && Math.hypot(r.x - me.x, r.y - me.y) < make.reaches)
+        .map(boxOf<Hull>),
       blows = new Map<T, { part: Part; blow: Blow }>(),
       middle = strayed(aimed, wide, Math.random);
     let ends: Triple = from;

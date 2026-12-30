@@ -15,6 +15,7 @@ import type { Struck } from "../crash";
 import type { Folk } from "../people/folk";
 import type { Triple } from "../furniture/aimed.ts";
 import type { Traffic } from "../traffic/traffic";
+import type { Hull } from "./shared/vehicles.ts";
 import type { Board } from "../contracts/board.ts";
 import type { Grab } from "../player/hands";
 import type { Post } from "../core/room";
@@ -64,6 +65,7 @@ export interface Stage {
   shops: (x: number, y: number) => Iterable<Front>;
   view: View | null;
   street: () => Traffic | null;
+  vehicles?: () => readonly Hull[];
   pose: () => Spot & {
     z: number;
     face: number;
@@ -90,7 +92,9 @@ export interface Stage {
     buses: () => readonly Coach[];
   };
   lends?: (fleet: string, at: Spot & { face: number }) => Small | null;
-  brings: (x: number, y: number) => void;
+  brings: (x: number, y: number, cut?: boolean) => void;
+  open: () => boolean;
+  loaded: (x: number, y: number, hall?: string) => boolean;
   docks: (to: { x: number; y: number; z: number; level: number | null; look: number } | null) => void;
   stands: (
     kinds: readonly string[],

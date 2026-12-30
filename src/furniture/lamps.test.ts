@@ -49,6 +49,31 @@ test("by day no lamp burns, at night those that stand near do", () => {
   glow(1, 0, 0);
   assert.equal(lights.filter((l) => l.visible && l.intensity > 0).length, 2);
 });
+test("daylight skips the street lamp matrices and dusk refreshes them", () => {
+  const scene = new Scene(),
+    { lights, place, glow } = lamps(scene);
+  place([lit(5)]);
+  scene.updateMatrixWorld();
+  let updates = 0;
+  const light = lights[0],
+    update = light.updateMatrixWorld.bind(light);
+  light.updateMatrixWorld = (force) => {
+    updates += 1;
+    update(force);
+  };
+  glow(0, 0, 0);
+  scene.updateMatrixWorld();
+  assert.equal(updates, 0);
+  glow(1, 0, 0);
+  scene.updateMatrixWorld();
+  assert.equal(updates, 1);
+  assert.equal(light.matrixWorld.elements[12], 5);
+  assert.equal(light.visible, true);
+  glow(0, 0, 0);
+  scene.updateMatrixWorld();
+  assert.equal(updates, 1);
+  assert.equal(light.visible, false);
+});
 test("walking towards a lamp lights it little by little, never at once", () => {
   const seen = Array.from({ length: 261 }, (_, k) => fade(260 - k, 260));
   assert.equal(seen[0], 0);

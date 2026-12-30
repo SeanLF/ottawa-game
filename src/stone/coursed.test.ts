@@ -12,7 +12,15 @@ test("a redrawn building takes its new file at every distance", () => {
     assert.equal(fileOf("west-block", level), `west-block-walled-1-${end}`);
 });
 
-test("a coursed building keeps its plain far file", () => {
-  assert.equal(fileOf("east-block", "far"), "east-block-far");
-  assert.equal(fileOf("east-block", "near"), "east-block-coursed-1-near");
+test("the two finished roofs use versioned files at all existing distances", () => {
+  for (const building of ["chateau-laurier", "east-block"]) {
+    for (const [level, suffix] of [
+      ["close", "close"],
+      ["near", "near"],
+      ["mid", "2-mid"],
+      ["far", "far"],
+    ]) {
+      assert.equal(fileOf(building, level), `${building}-roofed-1-${suffix}`);
+    }
+  }
 });

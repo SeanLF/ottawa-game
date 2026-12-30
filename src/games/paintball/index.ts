@@ -10,16 +10,22 @@ import { me, uni } from "../../core/core";
 import { happen } from "../../core/happens.ts";
 import type { Order, Person } from "../../people/folk";
 import { rumble } from "../../player/feel";
-import { type Body, struck, type Triple } from "../zombies/gun.ts";
+import type { Body, Triple } from "../zombies/gun.ts";
+import { unseat } from "../../street/unseated.ts";
+import { poseTargets } from "../shared/pose-targets.ts";
+import type { Hull } from "../shared/vehicles.ts";
+import { liftSitter, type Sitter } from "../shared/seated.ts";
+import type { Ride } from "../../traffic/traffic.ts";
 import { puffs } from "./puffs";
 import { shooter } from "../zombies/shooter";
 import { noise as gunNoise } from "../zombies/noise";
 import { balls } from "./balls";
-import { type Met, onCar, onPost } from "./field.ts";
+import type { Met } from "./field.ts";
+import { firstMet } from "../shared/met.ts";
 import { aimed, type Shot, type Team } from "./flight.ts";
 import { goggles } from "./goggles";
 import { noise } from "./noise";
-import { type Mark, players, type Rules } from "./players";
+import { type Mark, type Player, players, type Rules } from "./players";
 import { splats } from "./splats";
 import { flags, holdFlag } from "./flags.ts";
 import { choosePlace, distance, type Place, solemn, shielded } from "../places.ts";
@@ -81,6 +87,8 @@ interface Fun {
 }
 interface Passer extends Body {
   p: Person;
+  seat?: Sitter;
+  ride?: Ride;
 }
 export const start: Module["start"] = async (stage, row) => {
   const n = numbers.parse(row.numbers),
@@ -211,6 +219,19 @@ export const start: Module["start"] = async (stage, row) => {
       else if (!small) sounds.laugh(heard(p.x, p.y), high);
     }
   };
+  const touch = (body: Passer, way: Triple): void => {
+    const t = uni.uT.value;
+    if (body.seat) {
+      const born = liftSitter(crowd, body.seat, t);
+      if (born) fun.delete(born.p);
+      return;
+    }
+    if (body.ride) {
+      const street = stage.street(),
+        off = street && unseat(street, crowd, body.ride, { x: way[0], y: way[1] });
+      if (off?.who) fun.delete(off.who);
+    }
+  };
   const mine = (): boolean => out !== -99;
   const gun = await shooter<Mark>(
     view,
@@ -230,56 +251,39 @@ export const start: Module["start"] = async (stage, row) => {
     view,
     { ...guns.fingergun, id: "fingergun" },
     gunNoise(),
-    ({ x, y }) => {
-      amuse(x, y, 5);
+    (body, _part, blow) => {
+      touch(body, [blow.way.x, blow.way.y, blow.way.z]);
+      amuse(body.x, body.y, 5);
     },
-    () =>
-      crowd.people
+    () => [
+      ...crowd.people
         .filter((p) => !solemn(p) && !shielded(p) && !all.is(p))
         .map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })),
+      ...poseTargets(stage.street(), uni.uT.value),
+    ],
   );
   await view.warm([...paint.all, ...air.all, ...mist.all, ...glass.all, ...all.all]);
   const meets = (from: Triple, way: Triple, far: number, shot: Shot): boolean => {
     if (solemn({ x: from[0], y: from[1] })) return true;
-    const foes = all.marks(shot.team ? 0 : 1),
+    const foes = all.marks(shot.team ? 0 : 1).map((body) => ({ ...body, foe: true as const })),
       you = shot.team === 1 && !mine() && !solemn(me) && uni.uT.value >= safeUntil ? stage.player() : null,
-      t = uni.uT.value;
-    let reach = far,
-      met: Met | null = null,
-      does: (() => void) | null = null;
-    const body = struck(from, way, foes, reach),
-      wide = shot.team ? 0.4 : 0.55;
-    if (body) {
-      reach = body.far;
-      does = () => {
-        const b = body.body.who;
-        all.hit(b, way);
-        if (shot.who === -1) {
-          got.hits += 1;
-          rumble("shot", 0.4, 0.3, 60);
-        }
-      };
-    }
-    const self =
-      you &&
-      !over &&
-      struck(
-        from,
-        way,
-        [{ x: you.x, y: you.y, z: stage.ground(you.x, you.y), face: me.look, size: 1.08 * crouched().high, lean: 0 }],
-        reach,
-      );
-    if (self) {
-      reach = self.far;
-      does = () => {
-        out = t;
-        got.hurts += 1;
-        glass.hit(TONES[1]);
-        sounds.ouch();
-        rumble("hit", 0.8, 0.6, 180);
-      };
-    }
-    const passers: Passer[] = crowd.people
+      t = uni.uT.value,
+      wide = shot.team ? 0.4 : 0.55,
+      self =
+        you && !over
+          ? {
+              ...{
+                x: you.x,
+                y: you.y,
+                z: stage.ground(you.x, you.y),
+                face: me.look,
+                size: 1.08 * crouched().high,
+                lean: 0,
+              },
+              self: true as const,
+            }
+          : null,
+      passers: Passer[] = crowd.people
         .filter(
           (p) =>
             Math.abs(p.x - from[0]) < 4 &&
@@ -290,56 +294,61 @@ export const start: Module["start"] = async (stage, row) => {
             !crowd.spared(p) &&
             crowd.parts.get(p)?.shown !== "pram",
         )
-        .map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p })),
-      passer = struck(from, way, passers, reach);
-    if (passer) {
-      reach = passer.far;
-      does = () => {
-        fun.delete(passer.body.p);
-      };
-    }
-    const street = stage.street();
-    let ride: Parameters<typeof paint.lands>[6];
-    if (street)
-      for (const r of street.rides)
-        if (Math.abs(r.x - from[0]) < 12 && Math.abs(r.y - from[1]) < 12) {
-          const hit = onCar(from, way, reach, r);
-          if (hit) {
-            reach = hit.far;
-            met = hit;
-            ride = r;
-            does = null;
-          }
-        }
-    for (const p of stage.posts(from[0], from[1], POSTS)) {
-      const hit = onPost(from, way, reach, p, stage.ground(p.x, p.y));
-      if (hit) {
-        reach = hit.far;
-        met = hit;
-        ride = undefined;
-        does = null;
-      }
-    }
-    const wall = view.ray(from3.set(from[0], from[2], -from[1]), way3.set(way[0], way[2], -way[1]), reach);
-    if (wall) {
-      ride = undefined;
-      does = null;
-      met = null;
-      reach = Math.min(reach, Math.max(0, wall.far));
-      if (!solemn(wall)) paint.lands(wall.x, wall.y, wall.z, wall.normal, shot.team, wide);
-    }
-    if (!wall && !met && !does) return false;
-    const x = from[0] + way[0] * reach,
+        .map((p) => ({ x: p.x, y: p.y, z: p.z, face: p.face, size: p.size, lean: 0.03, p, passer: true as const })),
+      rides = (stage.vehicles?.() ?? []).filter(
+        (r) =>
+          r.fleet !== "bikes" &&
+          Math.hypot(r.x - from[0], r.y - from[1]) < far + Math.max(r.front - r.rear, r.wide) + 1,
+      ),
+      wall = firstMet({
+        from,
+        way,
+        reach: far,
+        bodies: [...foes, ...(self ? [self] : []), ...passers, ...poseTargets(stage.street(), uni.uT.value)],
+        cars: rides,
+        posts: stage.posts(from[0], from[1], POSTS),
+        ground: (x, y) => stage.ground(x, y),
+        wall: (reach) => view.ray(from3.set(from[0], from[2], -from[1]), way3.set(way[0], way[2], -way[1]), reach),
+      });
+    if (!wall) return false;
+    const reach = wall.far,
+      x = from[0] + way[0] * reach,
       y = from[1] + way[1] * reach,
       height = from[2] + way[2] * reach;
     if (solemn({ x, y })) return true;
+    let does: (() => void) | null = null;
+    const met: Met | null = wall.of === "car" || wall.of === "post" ? wall.met : null,
+      ride = wall.of === "car" ? wall.car : undefined;
+    if (wall.of === "body")
+      if ("self" in wall.body.body) {
+        does = () => {
+          out = t;
+          got.hurts += 1;
+          glass.hit(TONES[1]);
+          sounds.ouch();
+          rumble("hit", 0.8, 0.6, 180);
+        };
+      } else if ("foe" in wall.body.body) {
+        does = () => {
+          const b = (wall.body.body as { who: Player }).who;
+          all.hit(b, way);
+          if (shot.who === -1) {
+            got.hits += 1;
+            rumble("shot", 0.4, 0.3, 60);
+          }
+        };
+      } else if ("seat" in wall.body.body || "ride" in wall.body.body)
+        does = () => touch(wall.body.body as Passer, way);
+      else does = () => fun.delete((wall.body.body as Passer).p);
+    else if (wall.of === "wall" && !solemn(wall.wall))
+      paint.lands(wall.wall.x, wall.wall.y, wall.wall.z, wall.wall.normal, shot.team, wide);
     does?.();
-    if (met)
+    if (wall.of === "car" || wall.of === "post")
       paint.lands(
         x,
         y,
         height,
-        [met.normal[0], met.normal[2], -met.normal[1]],
+        [met!.normal[0], met!.normal[2], -met!.normal[1]],
         shot.team,
         ride ? wide * 0.8 : wide * 0.6,
         ride,
@@ -431,8 +440,8 @@ export const start: Module["start"] = async (stage, row) => {
       }
       const flag = begun >= 0 && !over ? target().place : null;
       mark.show(flag, stage.ground, match.team === null ? undefined : DOTS[match.team]);
-      const rides = stage.street()?.rides;
-      paint.drive((r) => !!rides?.includes(r as (typeof rides)[number]));
+      const rides = (stage.vehicles?.() ?? []) as readonly Hull[];
+      paint.drive((r) => rides.includes(r as Hull));
       mist.step();
       glass.step(camera);
       lights.now = [
