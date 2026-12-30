@@ -31,7 +31,7 @@ export const flock = (whole: THREE.Object3D, material: THREE.Material) => {
   });
   const g = new THREE.BufferGeometry(),
     all = Uint32Array.from(index),
-    live = new THREE.BufferAttribute(new Uint32Array(all.length), 1).setUsage(THREE.DynamicDrawUsage);
+    live = new THREE.BufferAttribute(new Uint32Array(all.length), 1);
   g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
   g.setAttribute("_wall", new THREE.Float32BufferAttribute(wall, 4));
   g.setAttribute(

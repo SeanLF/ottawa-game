@@ -19,7 +19,6 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground,
     sheet = new THREE.PlaneGeometry(2, 2, FINE, FINE),
     spots = sheet.attributes.position as THREE.BufferAttribute,
     uv = sheet.attributes.uv;
-  spots.setUsage(THREE.DynamicDrawUsage);
   for (const [ghost, depthTest] of [
     [0.3, false],
     [1, true],

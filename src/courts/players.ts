@@ -89,7 +89,6 @@ export const players = async (scene: THREE.Scene, rain: () => number, stage: Sta
     many = (name: string, g: THREE.BufferGeometry, m: THREE.Material, room: number) => {
       const mesh = new THREE.InstancedMesh(g, m, room);
       Object.assign(mesh, { name, count: 0, visible: false });
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(mesh);
       return mesh;
     };

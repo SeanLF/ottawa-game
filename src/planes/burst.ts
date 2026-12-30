@@ -344,7 +344,6 @@ export const burst = (scene: THREE.Scene, ground: (x: number, y: number) => numb
     bits = torn().map((g, n) => {
       const mesh = new THREE.InstancedMesh(g, stuff, MOST * Math.ceil(row.pieces / SIDES));
       Object.assign(mesh, { frustumCulled: false, visible: false, count: 0, name: `torn ${n}` });
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.setColorAt(0, SOOT);
       return mesh;
     });

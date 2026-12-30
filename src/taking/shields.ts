@@ -36,7 +36,6 @@ export const shields = (scene: THREE.Scene): ((all: readonly Person[]) => void) 
   const { rim, pane } = shape(),
     many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
       const mesh = new THREE.InstancedMesh(g, m, MOST);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { name, count: 0, visible: false });
       scene.add(mesh);
       return mesh;

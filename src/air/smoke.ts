@@ -14,8 +14,8 @@ export interface Puff {
 }
 const MOST = 1400;
 export const smoke = (scene: THREE.Scene) => {
-  const born = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage),
-    look = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  const born = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4),
+    look = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4);
   for (let k = 0; k < MOST; k += 1) born.setW(k, -1e4);
   for (let k = 0; k < MOST; k += 1) look.setXYZW(k, 1, 0, 1, 0);
   const geometry = pieces(MOST, { born, look }),

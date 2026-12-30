@@ -106,12 +106,11 @@ export const planes = async (
   ): THREE.InstancedMesh => {
     const mesh = new THREE.InstancedMesh(g, m, MOST);
     Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name });
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(casts ? moves(mesh) : mesh);
     return mesh;
   };
   const extra = (g: THREE.BufferGeometry, name: string, size: number): THREE.InstancedBufferAttribute => {
-    const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * size), size).setUsage(THREE.DynamicDrawUsage);
+    const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * size), size);
     g.setAttribute(name, a);
     return a;
   };

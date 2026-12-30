@@ -20,7 +20,6 @@ export const falling = (scene: THREE.Scene) => {
   const make = (g: THREE.BufferGeometry, look: THREE.Material, most: number, name: string): THREE.InstancedMesh => {
     const mesh = new THREE.InstancedMesh(g, look, most);
     Object.assign(mesh, { visible: false, count: 0, receiveShadow: true, renderOrder: 4, name });
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
     return mesh;
   };
