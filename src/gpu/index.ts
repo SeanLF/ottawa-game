@@ -11,6 +11,7 @@ import { now } from "../draw/blocks/now.ts";
 import type { Light } from "../sky/light";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
+import { goneFrom } from "./gone.ts";
 import { LampLighting } from "./lamplight";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
@@ -83,11 +84,11 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   }
   const lost = new Promise<void>((tells) => {
     canvas.addEventListener("webglcontextlost", () => tells());
-    void device?.lost.then(({ reason, message }) => {
-      if (reason === "destroyed") return;
-      reportError(new Error(`graphics lost: ${message}`));
-      tells();
-    });
+    if (device)
+      void goneFrom(device).then((message) => {
+        reportError(new Error(`graphics lost: ${message}`));
+        tells();
+      });
   });
   const streets = owned<THREE.Scene, ReturnType<typeof once>>(),
     roomPasses = owned<THREE.Scene, RoomPass>(),
