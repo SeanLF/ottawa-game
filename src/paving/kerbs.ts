@@ -182,7 +182,7 @@ export const kerbing = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   const show = (): void => {
     for (const [key, s] of held) if (s.block.gone || blocks.get(key) !== s.block) drop(key, s);
     const { style } = world.get(),
-      on = cityOf(style).kerbs;
+      on = cityOf(style).sets.kerbs !== "none";
     setLiftActive(on);
     dress(Boolean(cityOf(style).paving?.floor));
     group.visible = on;

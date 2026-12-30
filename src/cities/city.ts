@@ -43,7 +43,6 @@ export const city = z.strictObject({
   houses: z.enum(["nordic"]).nullable(),
   shown: z.strictObject({ says, symbol: says, about: says.max(90), line: says.max(120) }).nullable(),
   paving: plan.nullable(),
-  kerbs: z.boolean(),
   street: z.enum(["ottawa", "nordic"]),
   scene: z.enum(["neon", "old"]).nullable(),
   year: z.int().nullable(),

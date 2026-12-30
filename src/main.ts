@@ -1019,9 +1019,9 @@ let market: ReturnType<(typeof HOUSES)["nordic"]> | null = null;
 let paved: ReturnType<typeof import("./paving").paving> | null = null,
   paver: Promise<unknown> | null = null;
 const rehouse = (): void => {
-  const { houses, paving } = cityOf(world.get().style);
+  const { houses, paving, sets } = cityOf(world.get().style);
   if (houses) market ??= HOUSES[houses]();
-  if ((paving || cityOf(world.get().style).kerbs) && !paver)
+  if ((paving || sets.kerbs !== "none") && !paver)
     paver = import("./paving").then((m) => {
       paved = m.paving(scene, blocks);
     });

@@ -25,7 +25,6 @@
     "about": "A hopeful future with gardens, trams, timber houses and no cars.",
     "line": "The same streets without cars: timber, trees and water."
   },
-  "kerbs": false,
   "street": "ottawa",
   "paving": {
     "ground": "mask",
