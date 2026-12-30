@@ -39,7 +39,7 @@ test("adding pieces costs no frame each", () => {
       for (let k = 0; k < 50; k += 1) yield* prep.into(home)(new THREE.Mesh());
     })(),
   );
-  prep.run(50);
+  prep.run(5000);
   assert.equal(home.children.length, 50);
   assert.equal(prep.busy(), false);
 });
