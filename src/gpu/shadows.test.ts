@@ -3,7 +3,14 @@ import { test } from "node:test";
 import ClippingContext from "three/src/renderers/common/ClippingContext.js";
 import * as THREE from "three/webgpu";
 import { MOVING, moves, shown } from "../draw/blocks/moves.ts";
-import { MovingShadows } from "./shadows.ts";
+import { MovingShadows, shadowSize } from "./shadows.ts";
+
+test("a phone keeps both shadow maps at most its cap while other machines keep the detail level", () => {
+  assert.equal(shadowSize(3072, true, 1024), 1024);
+  assert.equal(shadowSize(1536, true, 1024), 1024);
+  assert.equal(shadowSize(1024, true, 1024), 1024);
+  assert.equal(shadowSize(3072, false, 1024), 3072);
+});
 
 const camera = new THREE.OrthographicCamera();
 camera.layers.set(MOVING);

@@ -14,6 +14,7 @@ export const handheld =
 export const phone = handheld && Math.min(screen.width, screen.height) < 500;
 export const fell = watched(handheld);
 export const spare = query.has("lean") || (!query.has("whole") && handheld);
+export const phoneMax = levels.phone;
 export const tablet = levels.tablet;
 export const constrained = (): boolean => {
   const connection = device.connection;

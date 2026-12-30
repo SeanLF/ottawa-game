@@ -1,6 +1,6 @@
 import { mist } from "./mist.ts";
 import { stars } from "./stars";
-import { twoShadows } from "./shadows";
+import { nearShadowSize, shadowSize, twoShadows } from "./shadows";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import {
@@ -21,7 +21,7 @@ import {
 import { sunWay } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import { uSky } from "../core/values.ts";
-import { quality } from "../detail/settings";
+import { phone, phoneMax, quality } from "../detail/settings";
 import { type Light, strip } from "../sky/light";
 import { mirror } from "./mirror.ts";
 import told from "./scans/told.json" with { type: "json" };
@@ -195,12 +195,12 @@ export const sky = (real: THREE.WebGPURenderer, noise: THREE.Texture) => {
     const sun = new THREE.DirectionalLight(0xffffff, 3.4),
       fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 1),
       fog = new THREE.Fog(0xffffff, 260, 1050),
-      { shadows } = quality();
+      shadows = shadowSize(quality().shadows, phone, phoneMax.shadows);
     Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 1, far: 520 });
     Object.assign(sun.shadow, { bias: -0.0003, normalBias: 0.06, radius: 1.6, autoUpdate: false, needsUpdate: true });
     sun.shadow.mapSize.set(shadows, shadows);
     sun.castShadow = true;
-    twoShadows(sun);
+    twoShadows(sun, shadowSize(nearShadowSize(), phone, phoneMax.shadows));
     scene.fog = fog;
     mist(scene, fog, noise, air.mist as unknown as Node<"float">);
     (scene as unknown as { backgroundNode: unknown }).backgroundNode = shown;

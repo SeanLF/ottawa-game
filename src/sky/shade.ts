@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import { me, sunWay, uni } from "../core/core";
-import { quality, spare, tablet } from "../detail/settings";
+import { phone, phoneMax, quality, spare, tablet } from "../detail/settings";
+import { shadowSize } from "../gpu/shadows";
 
 const STEP = 14;
 export const shade = (renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight) => {
@@ -12,7 +13,8 @@ export const shade = (renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight
     drawn: () => drawn,
     step: (now: number, eye: number, scenery: string, over = 0): { x: number; y: number; r: number } => {
       const { shadowMs, shadowWidth, shadows: levelShadows } = quality(),
-        shadows = spare ? Math.min(levelShadows, tablet.shadows) : levelShadows;
+        capped = spare ? Math.min(levelShadows, tablet.shadows) : levelShadows,
+        shadows = shadowSize(capped, phone, phoneMax.shadows);
       if (sun.shadow.mapSize.x !== shadows) {
         sun.shadow.mapSize.set(shadows, shadows);
         sun.shadow.map?.setSize(shadows, shadows);

@@ -5,6 +5,8 @@ import { MOVING, movingBranches, without } from "../draw/blocks/moves.ts";
 
 const REACH = 56,
   FINE = 2048;
+export const shadowSize = (wanted: number, small: boolean, cap: number): number =>
+  small ? Math.min(wanted, cap) : wanted;
 interface Drawing {
   updateShadow: (frame: THREE.NodeFrame) => void;
 }
@@ -67,12 +69,13 @@ const moving = (sun: THREE.DirectionalLight, near: THREE.DirectionalLight["shado
   };
   return node;
 };
-export const twoShadows = (sun: THREE.DirectionalLight): void => {
+export const nearShadowSize = (): number => FINE;
+export const twoShadows = (sun: THREE.DirectionalLight, fine = FINE): void => {
   const near = sun.shadow.clone();
   Object.assign(near.camera, { left: -REACH, right: REACH, top: REACH, bottom: -REACH });
   near.camera.updateProjectionMatrix();
   near.camera.layers.set(MOVING);
-  near.mapSize.set(FINE, FINE);
+  near.mapSize.set(fine, fine);
   Object.assign(near, { autoUpdate: true, bias: -0.0004, normalBias: 0.02 });
   const twin = Object.assign(new THREE.DirectionalLight(), {
     shadow: near,
