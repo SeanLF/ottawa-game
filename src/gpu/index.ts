@@ -168,7 +168,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         share = next.ratio / shown;
         real.setPixelRatio(shown);
       }
-      if (next.size) real.setSize(...next.size);
+      if (next.size) real.setSize(...next.size, false);
       next.size = next.ratio = null;
     };
   Object.assign(renderer, {
