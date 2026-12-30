@@ -48,6 +48,7 @@ export interface Visit {
   clear?: boolean;
 }
 export interface Small extends Box, Seen {
+  tall: number;
   fleet: string;
   row: Round;
   way: number;
@@ -153,7 +154,7 @@ export const rounds = async (
       dx = forth ? ex : -ex,
       dy = forth ? ey : -ey,
       kind = yard.list.findIndex((m) => m.id === row.id),
-      { front, rear, wide } = yard.list[kind],
+      { front, rear, wide, tall } = yard.list[kind],
       far = Math.hypot(x - me.x, y - me.y);
     if (
       far < 7 ||
@@ -183,6 +184,7 @@ export const rounds = async (
       front,
       rear,
       wide,
+      tall,
       paint: packed(new THREE.Color(row.paints[Math.floor(chance() * row.paints.length)])),
       gear: { ...still(), lift: 0 },
       aim: 0,
@@ -408,7 +410,7 @@ export const rounds = async (
         kind = yard.list.findIndex((m) => m.id === fleet),
         slot = row && kind >= 0 ? yard.slots.pop() : undefined;
       if (!row || slot === undefined) return null;
-      const { front, rear, wide } = yard.list[kind],
+      const { front, rear, wide, tall } = yard.list[kind],
         one: Small = {
           fleet,
           row,
@@ -428,6 +430,7 @@ export const rounds = async (
           front,
           rear,
           wide,
+          tall,
           paint: packed(new THREE.Color(row.paints[0])),
           gear: { ...still(), lift: 0 },
           aim: 0,
