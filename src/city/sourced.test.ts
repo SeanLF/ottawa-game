@@ -24,3 +24,9 @@ test("the areas in metres hold exactly the blocks there are, so no simple tree i
   for (let i = -30; i < 42; i++)
     for (let j = -30; j < 30; j++) assert.equal(inside(i * 128 + 0.1, j * 128 + 127.9), sourced(i, j), `${i},${j}`);
 });
+
+test("sourced agrees with nearest on every whole block in the tested range", () => {
+  for (let i = -40; i <= 50; i++)
+    for (let j = -40; j <= 40; j++)
+      assert.equal(sourced(i, j), nearest(i, j)[0] === i && nearest(i, j)[1] === j, `${i},${j}`);
+});
