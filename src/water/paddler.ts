@@ -29,7 +29,7 @@ export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
     head = bones.indexOf("head"),
     joint = new THREE.Matrix4(),
     eye = new THREE.Vector3(),
-    [skin, shade] = me.whole.children as [THREE.Mesh, THREE.Mesh];
+    { skin } = me;
   const paddles = forTools((name) => {
     const shape = toolOf(name);
     return Array.from({ length: name === "oars" ? 2 : 1 }, () => {
@@ -42,7 +42,6 @@ export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
   });
   me.feel.uHands.value = hands.map((p) => new THREE.Vector3(...p));
   me.feel.uFists.value.set(SHUT, SHUT);
-  shade.visible = false;
   all.add(me.whole);
   all.name = "paddler";
   all.visible = false;

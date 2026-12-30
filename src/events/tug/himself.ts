@@ -24,7 +24,7 @@ export const hauler = async (scene: THREE.Scene): Promise<Drawer> => {
     head = bones.indexOf("head"),
     joint = new THREE.Matrix4(),
     eye = new THREE.Vector3(),
-    [skin] = whole.children as THREE.Mesh[];
+    { skin } = me;
   me.feel.uHands.value = hands.map((p) => new THREE.Vector3(...p));
   me.feel.uFists.value.set(SHUT, SHUT);
   whole.name = "hauler";

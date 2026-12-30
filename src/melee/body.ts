@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me, uni } from "../core/core";
+import { me } from "../core/core";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
 import { masked } from "../player/headless.ts";
@@ -29,9 +29,7 @@ const NAME = "me-swings-2",
   ARMS = /^(lowerarm|hand)/,
   SOFT = 0.1,
   LIFTS = new THREE.Vector3(0, 0.2, 0.06),
-  none = new THREE.Vector3(),
-  DAY = new THREE.Color(1, 1, 1),
-  NIGHT = new THREE.Color(0.34, 0.5, 0.78);
+  none = new THREE.Vector3();
 const get = async (file: string): Promise<Response> => {
   const r = await fetch(`/models/folk/${file}`);
   if (!r.ok) throw new Error(`${file} ${r.status}`);
@@ -104,11 +102,7 @@ export const body = async (
     },
     held = { far: mesh("held far"), near: mesh("held near") };
   stands(near.cells);
-  const [skin, shade] = near.figure.whole.children as [
-    THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>,
-    THREE.Mesh,
-  ];
-  shade.visible = false;
+  const { skin } = near.figure;
   const shines = gleams(skin.material, endsOf(shape, 1));
   const arms = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(),
     cut = new WeakSet<THREE.BufferGeometry>(),
@@ -280,7 +274,6 @@ export const body = async (
       upper(near.cells, near.hips);
       near.figure.fresh();
       near.figure.play(ONLY, 0);
-      skin.material.color.copy(DAY).lerp(NIGHT, uni.uNight.value);
       if (!cut.has(skin.geometry)) skin.geometry = onlyArms(skin.geometry);
       masked(skin, false);
       const { whole } = near.figure;

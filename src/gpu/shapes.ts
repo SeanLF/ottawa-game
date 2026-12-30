@@ -29,6 +29,7 @@ import {
   vec3,
 } from "three/tsl";
 import { uni } from "../core/core";
+import { dreamAt, settled } from "../draw/blocks/dream.ts";
 import { shown } from "../draw/blocks/shown.ts";
 import type { Placed } from "../draw/blocks/surface.ts";
 import { ofObject } from "./own";
@@ -216,9 +217,12 @@ export const lifted = (): V3 =>
       who = row("who"),
       later = step(7.5, who.y),
       when = who.y.sub(later.mul(8)),
-      gone = step(1.5, when).max(later.mul(step(0.5, oldAt(attribute<"vec2">("mid", "vec2")))));
+      dream = dreamAt(attribute<"vec2">("mid", "vec2")),
+      gone = step(1.5, when)
+        .mul(step(dream, 0.5))
+        .max(later.mul(step(0.5, oldAt(attribute<"vec2">("mid", "vec2")))));
     return {
-      at: positionGeometry.add(vec3(0, how.w.sub(gone.mul(GONE * 2)), 0)),
+      at: positionGeometry.add(vec3(0, settled(how.w as unknown as F, dream).sub(gone.mul(GONE * 2)), 0)),
       up: normalGeometry,
     };
   });

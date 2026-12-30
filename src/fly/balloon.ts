@@ -44,7 +44,7 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
   const held = limbs(about),
     stands = Object.fromEntries(STANCES.map((n) => [n, Number(n === "stands")])) as Record<Stance, number>,
     me = await figure(MINE.body, about.bones.length, 1, held.cells, false, false, false, "real"),
-    [skin] = me.whole.children as [THREE.Mesh],
+    { skin } = me,
     cuts = headless(about.bones),
     all = new THREE.Group(),
     high = new THREE.Group(),

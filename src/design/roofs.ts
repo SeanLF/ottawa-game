@@ -1,4 +1,4 @@
-import { dreamAt } from "../draw/blocks/dream.ts";
+import { dreamAt, settled } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -43,7 +43,6 @@ const nearBy = (p: V2): F => {
   const w = clamp(near.z.sub(p.distance(near.xy)).div(near.w), 0, 1) as F;
   return w.mul(w).mul(w.mul(-2).add(3)) as F;
 };
-const low = (h: F): F => h.lessThan(13.2).select(h, h.sub(13.2).mul(0.2).add(13.2)) as F;
 const roofSkin = new Surface(
   "pitched roof",
   () => {
@@ -55,7 +54,7 @@ const roofSkin = new Surface(
       up = nearBy(mid),
       rose = smoothstep(0, 1.1, now.time.sub(kind.w)),
       hidden = dream.lessThan(0.02).or(up.lessThanEqual(0)).select(float(1), float(0)),
-      height = p.y.add(mix(face.z, low(face.z), dream).mul(up)).add(face.w.mul(dream).mul(rose)),
+      height = p.y.add(settled(face.z, dream).mul(up)).add(face.w.mul(dream).mul(rose)),
       tone = kind.z,
       shingle = tone
         .lessThan(0.5)
