@@ -7,11 +7,11 @@ import { fits } from "../rides/needs.ts";
 import { type State, world } from "../core/world";
 import { owned, rows } from "./move.ts";
 import type { Player } from "./player";
+import { leaving } from "./out.ts";
 
 const FADE = "opacity 0.25s",
   LOOK = 300,
-  TIMES = 5,
-  STILL = 1.5;
+  TIMES = 5;
 export const views = (player: Player): void => {
   const panels = document.querySelector<HTMLElement>("#ui");
   let before: State["camera"] = "eyes",
@@ -49,12 +49,14 @@ export const views = (player: Player): void => {
     else world.set({ camera: camera === "eyes" ? "shoulder" : "eyes" });
   });
   input.on("board", () => {
-    if (world.get().camera !== "photo") world.set({ ride: world.get().ride === "walk" ? last : "walk" });
+    if (world.get().camera === "photo") return;
+    if (world.get().ride === "walk") world.set({ ride: last });
+    else if (!leaving.ask()) world.set({ ride: "walk" });
   });
   input.on("leave", () => {
     const { ride, camera } = world.get();
-    if (ride === "walk" || camera === "photo" || rows[ride].draw !== "motor" || player.pose().speed > STILL)
-      return false;
+    if (ride === "walk" || camera === "photo" || rows[ride].draw !== "motor") return false;
+    if (leaving.ask()) return true;
     world.set({ ride: "walk" });
     return true;
   });

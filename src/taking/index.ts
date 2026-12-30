@@ -567,11 +567,12 @@ export const taking = (
   };
   const askOut = (force = false, then?: () => void): boolean => {
     const pose = site.pose(),
-      ride = pose.ride as Vehicle | null;
+      ride = pose.ride;
     if (!ride || ride === "walk" || pose.sits || offered.carried) return false;
-    const row = rows[ride];
+    const row = rows[ride as Vehicle];
     if (!row) return false;
-    const was = leaving.brake === ride;
+    const was = leaving.brake === ride,
+      water = ride === "boat" || Boolean(site.water(me.x, me.y));
     const finish = (): void => {
       leaving.brake = null;
       leaving.then = null;
@@ -583,7 +584,7 @@ export const taking = (
       finish();
       return true;
     }
-    const choice = chooseOut(row.kind, Math.abs(pose.speed), was, false, Boolean(world.get().fly));
+    const choice = chooseOut(row.kind, Math.abs(pose.speed), was, water, Boolean(world.get().fly));
     if (choice === "as now" || choice === "steps out") {
       finish();
       return true;
@@ -595,7 +596,7 @@ export const taking = (
     }
     leaving.brake = null;
     leaving.then = null;
-    const { x, y, face } = pose,
+    const { face } = pose,
       speed = Math.abs(pose.speed),
       c = Math.cos(face),
       s = Math.sin(face),
@@ -612,8 +613,7 @@ export const taking = (
   const rollEmpty = (dt: number): void => {
     const street = site.street();
     if (!street) return;
-    for (let k = rolling.length - 1; k >= 0; k -= 1)
-      if (!street.parked.includes(rolling[k].one)) rolling.splice(k, 1);
+    for (let k = rolling.length - 1; k >= 0; k -= 1) if (!street.parked.includes(rolling[k].one)) rolling.splice(k, 1);
     for (const r of rolling) {
       const v = Math.hypot(r.vx, r.vy);
       if (v <= 0) continue;
@@ -622,9 +622,7 @@ export const taking = (
         nv = coasts(v, rows[r.ride], dt),
         nx = r.one.x + ux * nv * dt,
         ny = r.one.y + uy * nv * dt,
-        hit = [...street.rides, ...street.parked].some(
-          (o) => o !== r.one && Math.hypot(o.x - nx, o.y - ny) < 1.5,
-        );
+        hit = [...street.rides, ...street.parked].some((o) => o !== r.one && Math.hypot(o.x - nx, o.y - ny) < 1.5);
       if (nv === 0 || !site.free(nx, ny) || site.ground(nx, ny) === null || hit) {
         r.vx = r.vy = 0;
         continue;
@@ -1746,7 +1744,10 @@ export const taking = (
         own = taken.now,
         here = site.player();
       rollEmpty(dt);
-      if (leaving.brake && leaving.brake !== pose.ride) leaving.brake = null;
+      if (leaving.brake && leaving.brake !== pose.ride) {
+        leaving.brake = null;
+        leaving.then = null;
+      }
       if (leaving.brake && pose.ride === leaving.brake && Math.abs(pose.speed) <= SLOW) {
         const then = leaving.then;
         leaving.brake = null;

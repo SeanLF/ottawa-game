@@ -30,6 +30,7 @@ interface Drift {
   spin: number;
 }
 export interface Wheels {
+  kind: string;
   label: string;
   later?: true;
   then?: { model: string; paint: string };

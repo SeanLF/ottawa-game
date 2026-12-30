@@ -1935,21 +1935,21 @@ export const player = ({
           })
         : RESTS;
     const wish = wished(
-        controls,
-        { helpless, drives, wheel },
-        {
-          hand: () => input.hold("jump"),
-          side: (trick) =>
-            trick || ride
-              ? steered(glass.steers(side))
-              : jet.now
-                ? glass.steers(side)
-                : me.lift > LOW || photo.left
-                  ? side
-                  : THREE.MathUtils.clamp(side + drifts(glass.had(), uni.uT.value) * going, -1, 1),
-          look: () => me.look,
-        },
-      );
+      controls,
+      { helpless, drives, wheel },
+      {
+        hand: () => input.hold("jump"),
+        side: (trick) =>
+          trick || ride
+            ? steered(glass.steers(side))
+            : jet.now
+              ? glass.steers(side)
+              : me.lift > LOW || photo.left
+                ? side
+                : THREE.MathUtils.clamp(side + drifts(glass.had(), uni.uT.value) * going, -1, 1),
+        look: () => me.look,
+      },
+    );
     if (ride && leaving.brake === ride) {
       if (wish.go > 0.2 || wish.ahead > 0.2) leaving.brake = null;
       else {

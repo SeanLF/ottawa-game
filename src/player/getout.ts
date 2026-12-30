@@ -5,9 +5,9 @@ export const SLOW = rules.slow;
 export type OutChoice = "steps out" | "brakes" | "jumps" | "as now";
 
 export const chooseOut = (kind: string, speed: number, pressed: boolean, water: boolean, air: boolean): OutChoice => {
-  if (air) return "as now";
+  if (air || water) return "as now";
   if (kind === "feet" || kind === "passenger" || kind === "seat" || kind === "swing") return "as now";
-  if (!water && kind !== "wheels" && kind !== "boat") return "as now";
+  if (kind !== "wheels" && kind !== "boat") return "as now";
   if (speed <= rules.slow) return "steps out";
   return pressed ? "jumps" : "brakes";
 };
