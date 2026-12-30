@@ -1,3 +1,4 @@
+import { standsAt, stretch } from "../draw/blocks/instance.ts";
 import { chance, grainNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -9,14 +10,12 @@ import {
   mx_noise_float,
   normalGeometry,
   positionGeometry,
-  referenceAttribute,
   sin,
   smoothstep,
   step,
   varying,
   vec2,
   vec3,
-  vec4,
 } from "three/tsl";
 import { box as shapeBox, join } from "../draw/shape.ts";
 import { CELL, HALF, me } from "../core/core";
@@ -328,15 +327,8 @@ const material = () =>
     () => {
       const made = varying(attribute<"float">("made", "float")) as unknown as F,
         ink = varying(attribute<"vec3">("color", "vec3").mul(attribute<"vec3">("tone", "vec3"))) as unknown as V3,
-        im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
-          mul: (v: Node<"vec4">) => Node<"vec4">;
-        },
-        here = im.mul(vec4(0, 0, 0, 1)),
-        scale = vec3(
-          im.mul(vec4(1, 0, 0, 0)).xyz.length(),
-          im.mul(vec4(0, 1, 0, 0)).xyz.length(),
-          im.mul(vec4(0, 0, 1, 0)).xyz.length(),
-        ) as unknown as V3,
+        here = standsAt(),
+        scale = stretch(),
         ownX = here.x.mul(0.731).add(here.z.mul(0.317)).fract(),
         scaleY = scale.y,
         span = varying(positionGeometry.mul(scale)) as unknown as V3,

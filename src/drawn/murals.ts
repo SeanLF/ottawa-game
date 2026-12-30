@@ -1,3 +1,4 @@
+import { standsAt } from "../draw/blocks/instance.ts";
 import { sineNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -9,14 +10,12 @@ import {
   min,
   mix,
   mx_noise_float,
-  referenceAttribute,
   smoothstep,
   step,
   texture,
   uv,
   vec2,
   vec3,
-  vec4,
 } from "three/tsl";
 import type { Block } from "../city/block";
 import { me } from "../core/core";
@@ -57,8 +56,7 @@ const muralSurface = (sheet: THREE.Texture): Surface =>
       rect = attribute<"vec4">("rect", "vec4") as Node<"vec4">,
       at = uv() as Node<"vec2">,
       wall = at.mul(metres.xy) as unknown as Node<"vec2">,
-      im = referenceAttribute("instanceMatrix", "mat4") as unknown as { mul: (v: Node<"vec4">) => Node<"vec4"> },
-      here = im.mul(vec4(0, 0, 0, 1)) as unknown as Node<"vec4">,
+      here = standsAt(),
       spot = vec2(here.x, here.z.negate()) as unknown as Node<"vec2">,
       seed = spot.dot(vec2(0.37, 0.71)) as unknown as Node<"float">,
       noise = (p: Node<"vec2">): Node<"float"> => mx_noise_float(p).mul(0.5).add(0.5) as unknown as Node<"float">,
