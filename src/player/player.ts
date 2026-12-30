@@ -1951,8 +1951,10 @@ export const player = ({
       },
     );
     if (ride && leaving.brake === ride) {
-      if (wish.go > 0.2 || wish.ahead > 0.2) leaving.brake = null;
+      const gas = wish.go > 0.2 || wish.ahead > 0.2;
+      if (gas && !leaving.gas) leaving.brake = null;
       else {
+        leaving.gas = gas;
         wish.go = 0;
         wish.brake = 1;
         wish.ahead = 0;

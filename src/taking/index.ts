@@ -67,6 +67,7 @@ import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
+import { sky } from "../fly/sky.ts";
 import { world } from "../core/world";
 import { armed } from "./armed.ts";
 import { fair, oath } from "./oath";
@@ -584,13 +585,14 @@ export const taking = (
       finish();
       return true;
     }
-    const choice = chooseOut(row.kind, Math.abs(pose.speed), was, water, Boolean(world.get().fly));
+    const choice = chooseOut(row.kind, Math.abs(pose.speed), was, water, sky.up);
     if (choice === "as now" || choice === "steps out") {
       finish();
       return true;
     }
     if (choice === "brakes") {
       leaving.brake = ride;
+      leaving.gas = true;
       leaving.then = then ?? null;
       return true;
     }
