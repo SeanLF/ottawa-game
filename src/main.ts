@@ -131,7 +131,7 @@ import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./sky/shade";
-import { begin, desk, held, judge } from "./draw/sharp";
+import { begin, initial, judge } from "./draw/sharp";
 import {
   constrained,
   detailChoice,
@@ -246,11 +246,7 @@ const beat = pace(
     Number(ask.get("kick") ?? 0),
   ),
   { renderer } = gpu,
-  { most, low: least } = !phone
-    ? desk(innerWidth, innerHeight, devicePixelRatio)
-    : fell
-      ? { most: 1, low: 1 }
-      : held(innerWidth, innerHeight, devicePixelRatio);
+  { most, low: least } = initial(innerWidth, innerHeight, devicePixelRatio, phone, fell);
 const pixels = () =>
   detailChoice() === "automatic"
     ? phone
