@@ -572,7 +572,7 @@ export const taking = (
     const row = rows[ride as Vehicle];
     if (!row) return false;
     const was = leaving.brake === ride,
-      water = ride === "boat" || Boolean(site.water(me.x, me.y));
+      water = ride === "boat" || row.kind === "boat";
     const finish = (): void => {
       leaving.brake = null;
       leaving.then = null;
