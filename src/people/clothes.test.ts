@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chillOf, coated, indoors, oldWear, received, rimOf, rowOf, wearOf, WORN } from "./clothes.ts";
+import { chillOf, coated, indoors, oldWear, received, rimOf, robed, rowOf, wearOf, WORN } from "./clothes.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 const everyone = Object.keys(table.people).map(rowOf),
@@ -42,16 +42,6 @@ test("nobody wears a hat, scarf, gloves or boots without a coat", () => {
   for (const row of everyone) for (let k = 0; k < 50; k += 1) assert.equal(wearOf(row, 0, k)[3] & 15, 0);
 });
 
-test("under a roof the gloves are off and about half of the hats", () => {
-  const all = Array.from({ length: 400 }, (_, k) => [k, wearOf(rowOf("nobody"), 1, k)] as const),
-    hats = all.filter(([, w]) => w[3] & WORN.hat),
-    left = hats.filter(([k, w]) => indoors(w, k)[3] & WORN.hat);
-  assert.ok(left.length / hats.length > 0.35 && left.length / hats.length < 0.55, `${left.length} of ${hats.length}`);
-  for (const [k, w] of all) {
-    assert.equal(indoors(w, k)[3] & WORN.gloves, 0);
-    assert.equal(indoors(w, k)[3] & WORN.boots, w[3] & WORN.boots);
-  }
-});
 test("in a house of the 1890s no man has a hat on, and every woman with a hat keeps it", () => {
   for (let seed = 0; seed < 50; seed += 1)
     for (const [id, hat] of [
@@ -82,4 +72,17 @@ test("a knitted hat, one with a brim, a bonnet and a helmet press the brow each 
     ],
     [0, 0, 1, 2, 1, 3],
   );
+});
+
+test("under a roof hats, scarves and gloves come off and boots stay", () => {
+  for (let seed = 0; seed < 100; seed += 1) {
+    const wear = wearOf(rowOf("nobody"), 1, seed),
+      bare = indoors(wear, seed);
+    assert.equal(bare[3] & (WORN.hat | WORN.scarf | WORN.gloves), 0);
+    assert.equal(bare[3] & WORN.boots, wear[3] & WORN.boots);
+  }
+});
+test("who sits in a robe wears nothing over neck or head", () => {
+  const all = WORN.hat | WORN.scarf | WORN.gloves | WORN.boots;
+  assert.equal(robed([1, 2, 3, all])[3], WORN.gloves | WORN.boots);
 });

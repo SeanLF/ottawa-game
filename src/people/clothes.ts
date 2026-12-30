@@ -132,11 +132,17 @@ export const received = (id: string, [coat, wrap, lower, on]: Wear): Wear => [
   lower,
   once[id]?.cut ? on & ~WORN.hat : on,
 ];
-export const indoors = ([coat, accent, trousers, on]: Wear, seed: number): Wear => [
+export const indoors = ([coat, accent, trousers, on]: Wear, _seed = 0): Wear => [
   coat,
   accent,
   trousers,
-  on & ~(WORN.gloves | (chance(seed, 9) < 0.55 ? WORN.hat : 0) | (chance(seed, 10) < 0.5 ? WORN.scarf : 0)),
+  on & ~(WORN.hat | WORN.scarf | WORN.gloves),
+];
+export const robed = ([coat, accent, trousers, on]: Wear): Wear => [
+  coat,
+  accent,
+  trousers,
+  on & ~(WORN.hat | WORN.scarf),
 ];
 export const swimsuit = (colour: number, whole: boolean): Wear => [-1 - colour, whole ? 1 : 0, 0, 0];
 export const tee = (colour: number, leafed: boolean, painted: boolean): Wear => [

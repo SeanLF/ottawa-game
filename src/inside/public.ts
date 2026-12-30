@@ -9,6 +9,7 @@ import { due, met, type Island, type Mover, playing, where } from "./islands";
 import type { Plan } from "./plan";
 import { world } from "../core/world";
 import { type Coat, coats, wearOf } from "./coats";
+import { whoOf } from "./who.ts";
 import type { Work } from "./ready";
 
 const FAR = 62,
@@ -78,7 +79,7 @@ export const visitors = async (scene: THREE.Scene, roofed = true, staff: readonl
     for (const s of plan.stories) {
       for (const g of [...(yield* placing(s, puts, plan)), ...isles.filter((i) => i.z === s.floor).flatMap(met)]) {
         const k = all.length,
-          own = everybody.findIndex((b) => b.id === g.body),
+          own = g.body ? whoOf(everybody, g.body) : -1,
           kind =
             own >= 0
               ? own
@@ -92,7 +93,7 @@ export const visitors = async (scene: THREE.Scene, roofed = true, staff: readonl
     yield "more";
     for (const g of given) {
       const k = g.seed ?? all.length,
-        own = everybody.findIndex((b) => b.id === g.body),
+        own = g.body ? whoOf(everybody, g.body) : -1,
         kind = own >= 0 ? own : (k * 11 + (k % 3)) % grown;
       all.push({ ...g, kind, own: (k * 97) % 4096, size: 0.94 + ((k * 31) % 10) / 100, moves: act(kind, g.act, k) });
     }
@@ -139,11 +140,11 @@ export const visitors = async (scene: THREE.Scene, roofed = true, staff: readonl
           const p = panic.of(g);
           if (p?.gone) continue;
           if (p && p.turned >= 0) {
-            draw.put(g.kind, p.x, p.y, p.z + p.high, p.face, g.size, posed(g, p, dt), g.own);
+            draw.put(g.kind, p.x, p.y, p.z + p.high, p.face, g.size, posed(g, p, dt), g.own, 0, 0, false, g.robe);
             continue;
           }
           if (due(g.month, month) && Math.hypot(g.x - x, g.y - y) > 0.4)
-            draw.put(g.kind, g.x, g.y, g.z, g.face, g.size, g.moves, g.own);
+            draw.put(g.kind, g.x, g.y, g.z, g.face, g.size, g.moves, g.own, 0, 0, false, g.robe);
         }
         for (const { m, i, kind, own, size, moves } of round)
           if (Math.abs(i.z - z) < 6 && Math.hypot(i.x - x, i.y - y) < FAR) {
