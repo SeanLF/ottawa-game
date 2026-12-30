@@ -22,6 +22,7 @@ import {
   type Press,
   pressed,
   quicks,
+  remembered,
   slow,
   standard,
   standIn,
@@ -293,4 +294,10 @@ test("vehicles are grouped by what they are, and each stands in one group", () =
     ["Cars", "Trucks and buses", "Airport", "Carriages", "Boats"],
   );
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test("aiming with empty hands keeps them empty, and the quick key only brings back a weapon chosen before", () => {
+  assert.deepEqual([armOf("empty", "today"), armOf("empty", "old", "none", "child")], ["empty", "empty"]);
+  const bat = all.get("bat")!;
+  assert.deepEqual([remembered(null, () => true), remembered(bat, () => true)], [null, bat]);
 });
