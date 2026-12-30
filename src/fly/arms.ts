@@ -65,7 +65,7 @@ export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
   const add = (bone: string, x: number, y: number, z: number): void => {
     held.nudge(bone).set(x, y, z);
   };
-  const [skin] = me.whole.children as [THREE.Mesh],
+  const { skin } = me,
     cuts = headless(about.bones),
     head = about.bones.indexOf("head"),
     joint = new THREE.Matrix4(),

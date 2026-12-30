@@ -354,6 +354,7 @@ export const figure = async (
     },
     caped: (): boolean => body.costume?.id === "captain",
     whole,
+    skin: skinned as THREE.Mesh<THREE.BufferGeometry, typeof skinned.material>,
     sees: (who: Met | null): void => {
       met = who;
     },
