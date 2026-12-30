@@ -32,7 +32,7 @@ const wheelsPerCar = 4;
 type Spec = (typeof BODY_SPECS)[keyof typeof BODY_SPECS];
 
 const buffer = (size: number, width: number) =>
-  new THREE.InstancedBufferAttribute(new Float32Array(size * width), width).setUsage(THREE.DynamicDrawUsage);
+  new THREE.InstancedBufferAttribute(new Float32Array(size * width), width);
 
 const mesh = (
   scene: THREE.Scene,
@@ -42,7 +42,6 @@ const mesh = (
 ) => {
   material.setupEnvironment = reflecting;
   const draw = moves(new THREE.InstancedMesh(geo, material, size));
-  draw.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   draw.count = 0;
   draw.visible = false;
   draw.frustumCulled = false;

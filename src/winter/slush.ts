@@ -219,8 +219,8 @@ export const streets = async () => {
   const base = new THREE.Mesh(new THREE.BufferGeometry(), strip(false)),
     tread = new THREE.Mesh(new THREE.BufferGeometry(), strip(true)),
     trail = new THREE.Mesh(bare(), strip(true)),
-    corner = new THREE.BufferAttribute(new Float32Array(STRIPS * 16), 2).setUsage(THREE.DynamicDrawUsage),
-    stamp = new THREE.BufferAttribute(new Float32Array(STRIPS * 32), 4).setUsage(THREE.DynamicDrawUsage);
+    corner = new THREE.BufferAttribute(new Float32Array(STRIPS * 16), 2),
+    stamp = new THREE.BufferAttribute(new Float32Array(STRIPS * 32), 4);
   trail.geometry
     .setAttribute("position", corner)
     .setAttribute("say", stamp)

@@ -112,7 +112,6 @@ export const fauna = async (scene: THREE.Scene | THREE.Group) => {
       net = new THREE.InstancedBufferGeometry(),
       rows = NAMES.map((n) => {
         const a = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4);
-        a.setUsage(THREE.DynamicDrawUsage);
         net.setAttribute(n, a);
         return a;
       });

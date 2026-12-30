@@ -82,6 +82,13 @@ function main() {
     );
     process.exit(1);
   }
+  const marked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" })
+    .split("\n")
+    .filter((f) => /^src\/.*\.tsx?$/.test(f) && existsSync(f) && readFileSync(f, "utf8").includes("DynamicDrawUsage"));
+  if (marked.length) {
+    for (const f of marked) console.error(`${f}: DynamicDrawUsage: three.js sends a marked list whole every frame`);
+    process.exit(1);
+  }
   const found = scan();
   if (!found.length) return;
   for (const f of found) console.error(`${f.path}:${f.line}: comment: ${f.text.split("\n")[0].slice(0, 60)}`);

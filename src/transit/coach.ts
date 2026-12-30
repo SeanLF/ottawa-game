@@ -93,7 +93,7 @@ export const coach = async (
   const many = (g: THREE.BufferGeometry) => {
       const shape = g.clone(),
         mesh = moves(new THREE.InstancedMesh(shape, body, most)),
-        rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 13), 13).setUsage(THREE.DynamicDrawUsage),
+        rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 13), 13),
         own = new THREE.InterleavedBufferAttribute(rows, 4, 0),
         lamp = new THREE.InterleavedBufferAttribute(rows, 4, 4),
         riders = new THREE.InterleavedBufferAttribute(rows, 2, 8),
@@ -103,7 +103,6 @@ export const coach = async (
         .setAttribute("lamp", lamp)
         .setAttribute("riders", riders)
         .setAttribute("ahead", facing);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { frustumCulled: false, receiveShadow: true, count: 0, visible: false });
       scene.add(mesh);
       return { mesh, rows, own, lamp, riders, facing };

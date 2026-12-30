@@ -91,8 +91,7 @@ const surface = Object.assign(
 export const marks = (scene: THREE.Scene) => {
   const flat = new THREE.InstancedBufferGeometry(),
     sheet = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    make = (): THREE.InstancedBufferAttribute =>
-      new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage),
+    make = (): THREE.InstancedBufferAttribute => new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4),
     at = make(),
     how = make();
   flat.index = sheet.index;
@@ -109,6 +108,7 @@ export const marks = (scene: THREE.Scene) => {
     if (count >= most) return;
     at.setXYZW(count, x, z + OVER, -y, face);
     how.setXYZW(count, long, wide, seen, 0);
+    at.needsUpdate = how.needsUpdate = true;
     count += 1;
   };
   return {
@@ -165,7 +165,6 @@ export const marks = (scene: THREE.Scene) => {
       jets.end();
       flat.instanceCount = count;
       mesh.visible = count > 0;
-      if (count) at.needsUpdate = how.needsUpdate = true;
       count = 0;
     },
     now: (): { rings: number; sprays: number } => ({ rings: rings.length, sprays: up.length }),
