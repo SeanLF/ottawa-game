@@ -1,5 +1,5 @@
 {
-  "version": 41,
+  "version": 42,
   "steps": 64,
   "wear": {"ashlar:1": 0.18},
   "looks": ["granite", "windowed", "post", "steel", "flat", "copper", "slate", "brick", "metal", "concrete", "cloth", "floor", "bronze", "eggs", "ribbed", "court", "terrace", "grass", "storeys", "strip", "lancet", "arch", "pane", "boards", "plaster", "ashlar", "curtain", "hall", "belfry", "rows", "arches", "slits", "ribbons", "masonry", "mosaic", "frit", "silver", "slats", "welcome-light", "mirror", "mesh"],

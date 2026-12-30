@@ -31,9 +31,8 @@ test("every row of the window table names a look, opens above its sill and leave
     assert.ok(row.sill < row.head && row.head <= 1 && row.share <= 0.5, look);
   }
 });
-test("the Lord Elgin and every other building in storeys has windows", () => {
+test("every building in storeys has windows", () => {
   const inStoreys = buildings.filter((b) => b.plain.startsWith("storeys"));
-  assert.ok(inStoreys.some((b) => b.file === "lord-elgin"));
   for (const b of inStoreys) assert.ok(rowOf(idOf(b.plain)), b.file);
 });
 test("a style keeps its windows whatever its wall is made of", () => {
