@@ -152,11 +152,12 @@ export const cover = {
     speak(to);
     fill();
   },
-  broken: (): void => {
+  broken: (says = "The city did not load."): void => {
+    document.documentElement.dataset.lost = "";
     clearTimeout(turns);
     clearInterval(ticks);
     eta.textContent = "";
-    line.textContent = say("The city did not load.");
+    line.textContent = say(says);
     retry.hidden = false;
   },
   keep: (now: HTMLCanvasElement): void => store(now.toDataURL(type, FINE)),

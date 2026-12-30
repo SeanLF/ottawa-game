@@ -18,6 +18,7 @@ import { barOn } from "../player/arms.ts";
 import { KINDS } from "../planes/hull.ts";
 import { rows } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
+import { leaving } from "../player/out.ts";
 import { waiting } from "../rides/needs.ts";
 import { offered, taps } from "../seats/places.ts";
 import { skies } from "../sky/skies";
@@ -150,6 +151,15 @@ let last: Slot | null = null,
   push: [number, number] = [0, 0],
   page = 0,
   over: string | null = null;
+const change = (go: () => void, bare: boolean): void => {
+  if (bare || world.get().ride === "walk") {
+    leaving.brake = null;
+    leaving.then = null;
+    go();
+    return;
+  }
+  if (!leaving.ask(false, go)) go();
+};
 const use = (s: Slot): void => {
   if (tooSmall(s)) {
     note({ symbol: "", says: TOO_SMALL });
@@ -161,11 +171,18 @@ const use = (s: Slot): void => {
     if (s.own) shelf.gains(s.own);
     if (!lit(s)) shelf.asks = s.id;
   } else if (s.set?.fly) {
-    sky.asks = "up";
-    world.set({ ...s.set, ride: "walk" });
+    const go = (): void => {
+      sky.asks = "up";
+      world.set({ ...s.set, ride: "walk" });
+    };
+    change(go, s.set.fly === "arms");
   } else if (s.set) {
-    if (s.set.ride) sky.asks = "down";
-    world.set(s.set);
+    const set = s.set,
+      go = (): void => {
+        if (set.ride) sky.asks = "down";
+        world.set(set);
+      };
+    change(go, set.ride === "walk" || set.ride === "skates");
   } else if (s.move) emotes.start(s.move);
   else if (s.run) input.run(s.run);
   if ((s.hand && s.hand !== "empty") || wheeled(s)) last = s;
@@ -173,7 +190,7 @@ const use = (s: Slot): void => {
 const away = (s: Slot): void => {
   last = s;
   if (s.hand) show("hand", "empty");
-  else world.set({ ride: "walk" });
+  else if (!leaving.ask()) world.set({ ride: "walk" });
 };
 const shut = (): void => {
   show("wheel", null);
@@ -232,8 +249,9 @@ const buttons: Button[] = [
     tap: () => {
       const now = inUse(world.get(), see("hand"));
       if (now) away(now);
-      else if (world.get().ride !== "walk") world.set({ ride: "walk" });
-      else {
+      else if (world.get().ride !== "walk") {
+        if (!leaving.ask()) world.set({ ride: "walk" });
+      } else {
         const own = remembered(last, shows);
         if (own) use(own);
       }

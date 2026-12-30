@@ -2,6 +2,8 @@ import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { Fn, mx_fractal_noise_float, uv, vec2, vec3, vec4 } from "three/tsl";
 import told from "./scans/told.json" with { type: "json" };
+import { spare, tablet } from "../detail/settings.ts";
+import { fits } from "./fits.ts";
 
 export type Name = keyof typeof told.skins;
 const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "?url", import: "default" }),
@@ -9,11 +11,30 @@ const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "
   had = new Map<string, THREE.Texture>(),
   coming: Promise<unknown>[] = [],
   FINE = 8;
+const shrink = (t: THREE.Texture): void => {
+  const from = t.image as HTMLImageElement,
+    size = fits(from.width, from.height, spare ? tablet.scanSize : Infinity);
+  if (size === from.width) return;
+  const to = Object.assign(document.createElement("canvas"), { width: size, height: size }),
+    pen = to.getContext("2d");
+  if (!pen) return;
+  pen.imageSmoothingQuality = "high";
+  pen.drawImage(from, 0, 0, size, size);
+  t.image = to;
+};
 export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Texture => {
   let t = new THREE.Texture();
   coming.push(
     new Promise((ok, no) => {
-      t = loader.load(url, ok, undefined, no);
+      t = loader.load(
+        url,
+        (came) => {
+          shrink(came);
+          ok(came);
+        },
+        undefined,
+        no,
+      );
     }),
   );
   return Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, ...more });
