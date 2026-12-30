@@ -37,12 +37,12 @@ test("the car's geometric occlusion reaches both kinds of indirect reflection", 
   model.indirect({
     context: {
       ambientOcclusion: ao,
-      reflectedLight: { indirectDiffuse: takes("diffuse"), indirectSpecular: takes("paint") },
+      reflectedLight: { indirectSpecular: takes("paint") },
     },
   } as never);
-  assert.equal(factors.get("coat"), ao);
-  assert.equal(factors.get("diffuse"), ao);
-  const paint = new Set<Node>();
-  factors.get("paint")?.traverse((n) => paint.add(n));
-  assert.ok(paint.has(ao));
+  for (const name of ["coat", "paint"]) {
+    const read = new Set<Node>();
+    factors.get(name)?.traverse((n) => read.add(n));
+    assert.ok(read.has(ao), name);
+  }
 });

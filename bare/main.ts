@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WebGPURenderer, PMREMGenerator as NodePMREM } from "three/webgpu";
+import { GPUTimer, WebGPURenderer, PMREMGenerator as NodePMREM } from "three/webgpu";
 import { MeshletDrawingPipeline } from "three/addons/pipelines/MeshletDrawingPipeline.js";
 import { sightOf } from "../src/city/sight";
 import { lifts, me, sunWay, uni } from "../src/core/core";
@@ -52,9 +52,7 @@ addEventListener("unhandledrejection", (e) => {
 const old3 = old
     ? new THREE.WebGLRenderer({ antialias: true, stencil: way === "game", powerPreference: "high-performance" })
     : null,
-  new3 = old
-    ? null
-    : new WebGPURenderer({ antialias: true, trackTimestamp: ask.has("stamp"), powerPreference: "high-performance" }),
+  new3 = old ? null : new WebGPURenderer({ antialias: true, powerPreference: "high-performance" }),
   renderer = (old3 ?? new3)!;
 document.body.prepend(renderer.domElement);
 if (new3) {
@@ -233,6 +231,7 @@ const measure = async (n = FRAMES) => {
     tris: number[] = [],
     stamps: number[] = [],
     gl = old3?.getContext() as WebGL2RenderingContext | undefined,
+    gpuTimer = new3 && ask.has("stamp") ? new GPUTimer(new3) : null,
     timer = ask.has("stamp") ? gl?.getExtension("EXT_disjoint_timer_query_webgl2") : null;
   for (let k = -WARM; k < n; k += 1) {
     if (k % 10 === 0) await frame();
@@ -240,8 +239,10 @@ const measure = async (n = FRAMES) => {
     const query = timer && gl ? gl.createQuery() : null,
       from = performance.now();
     if (query) gl!.beginQuery(timer!.TIME_ELAPSED_EXT, query);
+    gpuTimer?.begin();
     step();
     draw();
+    const spent = gpuTimer?.end();
     if (query) gl!.endQuery(timer!.TIME_ELAPSED_EXT);
     const handed = performance.now();
     await done();
@@ -258,11 +259,7 @@ const measure = async (n = FRAMES) => {
       stamps.push(gl!.getQueryParameter(query, gl!.QUERY_RESULT) / 1e6);
       gl!.deleteQuery(query);
     }
-    if (new3 && ask.has("stamp")) {
-      await new3.resolveTimestampsAsync("render");
-      await new3.resolveTimestampsAsync("compute");
-      stamps.push(new3.info.render.timestamp + new3.info.compute.timestamp);
-    }
+    if (gpuTimer) stamps.push((await spent)?.delta ?? 0);
   }
   const r = (v: number) => +v.toFixed(2);
   return {

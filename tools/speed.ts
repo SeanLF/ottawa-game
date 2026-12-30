@@ -37,7 +37,6 @@ const watch = (seconds: number): string => `(async () => {
   await turn();
   const mark = speedMark(), frames = [], gpu = {}, calls = [], faces = [];
   window.speedSpent.clear();
-  backend.trackTimestamp = backend.hasFeature("timestamp-query");
   const { info } = renderer;
   let last = await turn();
   for (const end = last + ${seconds * 1000}; last < end;) {
@@ -47,22 +46,15 @@ const watch = (seconds: number): string => `(async () => {
     last = now;
   }
   const mid = (l) => l.sort((a, b) => a - b)[l.length >> 1] ?? 0;
-  const pool = backend.timestampQueryPool?.render;
-  if (pool) {
-    const { resultBuffer: buffer } = pool, open = buffer.getMappedRange, list = [];
-    let marks = [];
-    buffer.getMappedRange = function (...range) {
-      const got = open.apply(this, range), times = new BigUint64Array(got),
-        frame = marks.at(-1)?.[0].split(":f")[1],
-        mine = marks.filter(([name]) => name.endsWith(":f" + frame)).map(([, k]) => [Number(times[k]), Number(times[k + 1])]);
-      if (mine.length) list.push((Math.max(...mine.map(([, end]) => end)) - Math.min(...mine.map(([from]) => from))) / 1e6);
-      return got;
-    };
-    for (let k = 0; k < 20; k++) { await turn(); marks = [...pool.queryOffsets]; await backend.resolveTimestampsAsync("render"); }
-    delete buffer.getMappedRange;
-    gpu.ms = mid(list);
+  const list = [];
+  for (let k = 0; k < 20; k++) {
+    const timer = backend.beginTimer();
+    if (!timer) break;
+    await turn();
+    const got = await backend.endTimer(timer);
+    if (got?.delta) list.push(got.delta);
   }
-  backend.trackTimestamp = false;
+  if (list.length) gpu.ms = mid(list);
   return { frames, mark, gpu, draws: mid(calls), triangles: mid(faces) };
 })()`;
 

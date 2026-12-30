@@ -28,7 +28,7 @@ export const outline = (rim: readonly Spot[], ...holes: (readonly Spot[])[]): Ou
       return path;
     };
   draw(own, rim);
-  own.holes = holes.map((h) => draw(new Path(), h));
+  own.holes.push(...holes.map((h) => draw(new Path(), h)));
   return own;
 };
 const dyed = (g: BufferGeometry, code: string, look: number): BufferGeometry => {

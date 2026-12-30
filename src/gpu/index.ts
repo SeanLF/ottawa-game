@@ -155,6 +155,8 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const drawing = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
     const { eye, drawAt, line } = streets.get(scene, () => once(real, scene, camera, TONE));
     eye.copy(camera, false);
+    eye.coordinateSystem = real.coordinateSystem;
+    eye.updateProjectionMatrix();
     drawAt(share);
     return { lens: { eye, share, exposure: real.toneMappingExposure }, draw: () => line.render() };
   };
