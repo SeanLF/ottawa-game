@@ -20,6 +20,7 @@ import { past } from "../core/past.ts";
 import { type Solid, solidAt } from "../core/solid.ts";
 import { onBridge } from "../old/quay.ts";
 import type { Spiral } from "../stairs/spiral.ts";
+import { oneCopy } from "../draw/onecopy.ts";
 
 interface Road {
   line: [number, number, number][];
@@ -262,7 +263,7 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
         ),
       );
     g.computeVertexNormals();
-    const m = new THREE.Mesh(g, material);
+    const m = new THREE.Mesh(oneCopy(g), material);
     if (material === PANE) panes(m);
     m.castShadow = m.receiveShadow = material === FRAME;
     group.add(m);
@@ -463,7 +464,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
       ),
     );
     g.setIndex(order);
-    const m = new THREE.Mesh(g, line);
+    const m = new THREE.Mesh(oneCopy(g), line);
     m.receiveShadow = true;
     group.add(m);
   }

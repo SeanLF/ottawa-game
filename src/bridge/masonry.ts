@@ -1,5 +1,6 @@
 import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
+import { oneCopy } from "../draw/onecopy.ts";
 
 type Spot = [x: number, y: number, z: number];
 export const BELLY = 1.25;
@@ -73,7 +74,7 @@ export const raise = (h: Heap) => {
   g.setAttribute("normal", new THREE.Float32BufferAttribute(h.up, 3));
   g.setAttribute("look", new THREE.Float32BufferAttribute(h.look, 4));
   g.setIndex(h.index);
-  const m = new THREE.Mesh(g, material);
+  const m = new THREE.Mesh(oneCopy(g), material);
   m.castShadow = m.receiveShadow = true;
   return m;
 };
@@ -98,7 +99,7 @@ export const sheet = (
   g.setAttribute("normal", new THREE.BufferAttribute(up, 3));
   g.setAttribute(name, new THREE.BufferAttribute(rest, 1));
   g.setIndex(Array.from(index));
-  const m = new THREE.Mesh(g, paint);
+  const m = new THREE.Mesh(oneCopy(g), paint);
   m.receiveShadow = true;
   return m;
 };

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { oneCopy } from "./onecopy.ts";
 
 type Part = THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
 interface Bucket {
@@ -46,7 +47,7 @@ const STILL = new THREE.Matrix4(),
     for (const { g, temp } of parts) if (temp) g.dispose();
     if (!merged) return null;
     for (const mesh of bucket.meshes) mesh.geometry.dispose();
-    const mesh = new THREE.Mesh(merged, bucket.material);
+    const mesh = new THREE.Mesh(oneCopy(merged), bucket.material);
     mesh.castShadow = bucket.castShadow;
     mesh.receiveShadow = bucket.receiveShadow;
     return mesh;

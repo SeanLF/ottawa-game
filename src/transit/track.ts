@@ -13,6 +13,7 @@ import { halls, wellsOf } from "./concourse";
 import { shown, type When } from "./shown";
 import { BRIDGE, nearest, type Path, rail, spot, type Timetable, TUNNEL } from "./timetable";
 import { type Above, mouthTop } from "./mouth";
+import { oneCopy } from "../draw/onecopy.ts";
 
 export interface Station {
   name: string;
@@ -590,7 +591,7 @@ const solid = (w: Way): THREE.Mesh => {
   ] as const)
     g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
   g.setIndex(w.index);
-  const m = new THREE.Mesh(g, paint);
+  const m = new THREE.Mesh(oneCopy(g), paint);
   m.receiveShadow = true;
   return m;
 };

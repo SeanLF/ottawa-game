@@ -9,6 +9,7 @@ import { pixels } from "../draw/pixels";
 import { dropLift, putLift, setLiftActive } from "./height";
 import { liftRule } from "./lift";
 import type { Asked, Made, Shape } from "./kerbs.worker";
+import { oneCopy } from "../draw/onecopy.ts";
 
 interface Held {
   block: Block;
@@ -63,7 +64,7 @@ const buildMesh = (shape: Shape, material: THREE.Material): THREE.Mesh => {
   g.setAttribute("uv", new THREE.BufferAttribute(shape.uvs, 2));
   g.computeVertexNormals();
   g.computeBoundingSphere();
-  const mesh = new THREE.Mesh(g, material);
+  const mesh = new THREE.Mesh(oneCopy(g), material);
   mesh.receiveShadow = true;
   mesh.renderOrder = 3;
   return mesh;
