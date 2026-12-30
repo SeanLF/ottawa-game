@@ -86,13 +86,22 @@ export const name = (i: number, j: number): string => {
 export const blank = holder(60, 60, 60, 255);
 blank.needsUpdate = true;
 const queue: [t: THREE.Texture, layers: number[], ok: () => void][] = [];
+const standing: ((renderer: THREE.WebGLRenderer) => void)[] = [];
 let chip: THREE.WebGLRenderer | null = null,
   moved = 0;
 export const sentAt = () => moved;
 export const lifts = (renderer: THREE.WebGLRenderer) => {
-    chip = renderer;
-  },
-  onChip = () => chip;
+  chip = renderer;
+  for (const tell of standing) tell(renderer);
+  standing.length = 0;
+};
+export const onChip = () => chip;
+export const chipped = (): Promise<THREE.WebGLRenderer> =>
+  chip
+    ? Promise.resolve(chip)
+    : new Promise((ok) => {
+        standing.push(ok);
+      });
 export const drain = (most: number, room: number, ms = Infinity): boolean => {
   const from = performance.now();
   for (let k = 0, sent = 0; k < most && sent < room && performance.now() - from < ms; k += 1) {

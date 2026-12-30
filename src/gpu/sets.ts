@@ -5,9 +5,13 @@ import told from "./scans/told.json" with { type: "json" };
 import { spare, tablet } from "../detail/settings.ts";
 import { fits } from "./fits.ts";
 import { oneDrawing } from "../draw/onecopy.ts";
+import { smallPacked } from "../packed/packed.ts";
+import { smallOf } from "./small.ts";
 
 export type Name = keyof typeof told.skins;
 const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "?url", import: "default" }),
+  smallFiles = import.meta.glob<string>("./scans/small/*.ktx2", { eager: true, query: "?url", import: "default" }),
+  small = new Set(Object.keys(smallFiles).map((key) => key.slice("./scans/small/".length, -".ktx2".length))),
   loader = new THREE.TextureLoader(),
   had = new Map<string, THREE.Texture>(),
   coming: Promise<unknown>[] = [],
@@ -42,13 +46,45 @@ export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Textur
   return Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, ...more });
 };
 export const loaded = (): Promise<unknown> => Promise.all(coming);
+const packedPicture = (url: string, colour: boolean): THREE.Texture => {
+  const t = new THREE.CompressedTexture([], 512, 512);
+  Object.assign(t, {
+    wrapS: THREE.RepeatWrapping,
+    wrapT: THREE.RepeatWrapping,
+    anisotropy: FINE,
+    colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
+  });
+  coming.push(
+    smallPacked(url).then((came) => {
+      Object.assign(t, {
+        image: came.image,
+        mipmaps: came.mipmaps,
+        format: came.format,
+        type: came.type,
+        minFilter: came.minFilter,
+        magFilter: came.magFilter,
+        generateMipmaps: false,
+      });
+      came.mipmaps = [];
+      t.needsUpdate = true;
+      t.onUpdate = () => {
+        t.mipmaps = [];
+        t.onUpdate = null;
+      };
+    }),
+  );
+  return t;
+};
 export const picture = (name: string, colour: boolean): THREE.Texture => {
-  const was =
-    had.get(name) ??
-    fetched(files[`./scans/${name}.webp`], {
-      anisotropy: FINE,
-      colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
-    });
+  const at = smallOf(name, spare, small),
+    was =
+      had.get(name) ??
+      (at.endsWith(".ktx2")
+        ? packedPicture(smallFiles[at], colour)
+        : fetched(files[at], {
+            anisotropy: FINE,
+            colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
+          }));
   had.set(name, was);
   return was;
 };

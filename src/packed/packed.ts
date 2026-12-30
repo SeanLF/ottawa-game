@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import code from "three/examples/jsm/libs/basis/basis_transcoder.js?url";
 import wasm from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
-import { onChip, upload } from "../core/core";
+import { chipped, onChip, upload } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { free } from "../draw/onecopy";
 import { once } from "../people/once";
@@ -50,21 +50,17 @@ const leave = (): void => {
     loader = null;
   }
 };
-export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Promise<THREE.Texture> => {
+const load = async (url: string, look: Partial<THREE.Texture>, lean: boolean): Promise<THREE.CompressedTexture> => {
+  await chipped();
   loader ??= make();
   clearTimeout(rest);
   busy += 1;
   try {
-    const wanted = spare && tablet.dropTopMip ? leanOf(url) : url,
+    const wanted = lean && spare && tablet.dropTopMip ? leanOf(url) : url,
       t = (await loader.loadAsync(wanted)) as THREE.CompressedTexture;
-    if (wanted === url && spare && tablet.dropTopMip) halve(t);
+    if (lean && wanted === url && spare && tablet.dropTopMip) halve(t);
     Object.assign(t, { anisotropy: spare ? tablet.anisotropy : 8, ...look });
     if (spare) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
-    t.onUpdate = () => {
-      t.mipmaps = [];
-      t.onUpdate = null;
-    };
-    await upload(t);
     return t;
   } finally {
     busy -= 1;
@@ -72,6 +68,16 @@ export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Pr
     rest = window.setTimeout(leave, REST);
   }
 };
+export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Promise<THREE.Texture> => {
+  const t = await load(url, look, true);
+  t.onUpdate = () => {
+    t.mipmaps = [];
+    t.onUpdate = null;
+  };
+  await upload(t);
+  return t;
+};
+export const smallPacked = (url: string): Promise<THREE.CompressedTexture> => load(url, {}, false);
 export const packed = <T extends THREE.Texture = THREE.Texture>(
   id: string,
   colour: boolean,
