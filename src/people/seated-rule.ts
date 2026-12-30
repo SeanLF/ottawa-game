@@ -4,7 +4,7 @@ import { banks } from "../seats/places.ts";
 import { rowOf } from "./clothes.ts";
 import type { Folk, Person } from "./folk.ts";
 
-export const SIT_SCALE = 0.72;
+const SIT_SCALE = 0.72;
 export interface Sitter {
   x: number;
   y: number;
