@@ -14,6 +14,6 @@ export const areas = PARTS.map((p) => ({
   north: (p.north + 1) * 128,
 }));
 export const sourced = (i: number, j: number): boolean => {
-  const [a, b] = nearest(i, j);
-  return a === i && b === j;
+  for (const p of PARTS) if (i >= p.west && i <= p.east && j >= p.south && j <= p.north) return true;
+  return false;
 };
