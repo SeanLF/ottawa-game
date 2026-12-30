@@ -90,7 +90,7 @@ export const wanted = (
     top = 0,
     chase: Awaited<ReturnType<typeof officers>> | null = null,
     asked = false,
-    blackout: { x: number; y: number; since: number } | null = null;
+    blackout: { x: number; y: number; since: number; hall?: string } | null = null;
   const cars = new Map<object, { cost: number; meant: boolean }>(),
     billed = new WeakMap<object, number>();
   const prices = (): typeof gives & Record<"vehicle", { sum?: number; pays?: number }> =>
@@ -390,7 +390,17 @@ export const wanted = (
       }
       home.drops();
       const t = uni.uT.value;
-      if (blackout && lifts(site.loaded(blackout.x, blackout.y), blackout.since, t)) blackout = null;
+      if (
+        blackout &&
+        lifts({
+          open: site.open(),
+          far: Math.hypot(me.x - blackout.x, me.y - blackout.y),
+          loaded: site.loaded(blackout.x, blackout.y, blackout.hall),
+          since: blackout.since,
+          t,
+        })
+      )
+        blackout = null;
       const before = law.leaves,
         was = end?.kind,
         off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y),

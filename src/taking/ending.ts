@@ -8,6 +8,7 @@ const spot = z.strictObject({ at: z.tuple([z.number(), z.number()]), look: z.num
     .strictObject({
       why: z.string(),
       wait: z.number().positive(),
+      near: z.number().positive(),
       slow: z.number().positive(),
       share: z.number().min(0).max(1),
       cities: z.record(z.string(), row),
@@ -33,4 +34,16 @@ export const placeOf = (city: CityId): { at: [number, number]; look: number } | 
   return one && "at" in one ? { at: one.at as [number, number], look: one.look } : null;
 };
 export const slows = { seconds: table.slow, share: table.share };
-export const lifts = (loaded: boolean, since: number, t: number): boolean => loaded || t - since >= table.wait;
+export const lifts = ({
+  open,
+  far,
+  loaded,
+  since,
+  t,
+}: {
+  open: boolean;
+  far: number;
+  loaded: boolean;
+  since: number;
+  t: number;
+}): boolean => t - since >= table.wait || (open && far < table.near && loaded);

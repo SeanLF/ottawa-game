@@ -35,10 +35,13 @@ test("a stumble or light fall keeps him where he was", () => {
   assert.deepEqual(ending("fall", 1, "old"), { place: "here", how: "stay" });
   assert.deepEqual(ending("down", 25, "today"), { place: "here", how: "stay" });
 });
-test("the fade never lifts before the place is loaded, and at the latest after nine seconds", () => {
-  assert.equal(lifts(false, 0, 0), false);
-  assert.equal(lifts(false, 0, 8.99), false);
-  assert.equal(lifts(true, 0, 0.05), true);
-  assert.equal(lifts(false, 0, 9), true);
-  assert.equal(lifts(false, 10, 19), true);
+test("the fade lifts only with the curtain open, the place loaded and him there, and at latest after nine seconds", () => {
+  const at = (open: boolean, far: number, loaded: boolean, t: number) => lifts({ open, far, loaded, since: 0, t });
+  assert.equal(at(false, 0, true, 5), false);
+  assert.equal(at(true, 30, true, 5), false);
+  assert.equal(at(true, 0, false, 5), false);
+  assert.equal(at(true, 0, true, 5), true);
+  assert.equal(at(false, 300, false, 8.99), false);
+  assert.equal(at(false, 300, false, 9), true);
+  assert.equal(at(false, 300, false, 20), true);
 });

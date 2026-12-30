@@ -124,6 +124,7 @@ export type Site = Pick<
   | "pushes"
   | "rises"
   | "brings"
+  | "open"
   | "loaded"
   | "docks"
   | "machines"

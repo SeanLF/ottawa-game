@@ -959,7 +959,12 @@ const site: Stage = {
       buses: () => coaches(buses.now?.rides ?? []),
     },
     brings: (x, y, cut) => leave(x, y, true, {}, cut),
-    loaded: (x, y) => townAt(x, y),
+    open: () => curtain.phase === "open",
+    loaded: (x, y, hall) => {
+      if (hall) return justice.calls.ready(hall) && indoor?.at()?.ready() === true;
+      if (me.indoors !== null && me.indoors !== undefined) return indoor?.at()?.ready() === true;
+      return townAt(x, y);
+    },
     docks: (to) => {
       walker.binds(to !== null);
       if (to) {
@@ -1397,7 +1402,7 @@ const leave = (x: number, y: number, down = true, more: Placement = {}, cut = fa
     walker.leave(x, y, down, more);
     return;
   }
-  hide({ x, y });
+  if (!cut) hide({ x, y });
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };
