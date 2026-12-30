@@ -1,0 +1,31 @@
+{
+  "style": "today",
+  "hour": 12,
+  "month": 6,
+  "place": {
+    "x": -311,
+    "y": 441,
+    "lift": 12,
+    "look": 2.3
+  },
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "shrink": {
+    "width": 64,
+    "height": 36
+  },
+  "wait": {
+    "open": 30,
+    "settle": 3,
+    "apart": 2
+  },
+  "limits": {
+    "empty": 0.5
+  },
+  "steps": [
+    "open",
+    "alive"
+  ]
+}
