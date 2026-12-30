@@ -1,6 +1,7 @@
 import type { Page } from "playwright";
 import plan from "./memory.json" with { type: "json" };
 import { keptIn, type Reading, wrongIn } from "./memory-read.ts";
+import { TRIANGLES } from "./triangles.ts";
 
 process.env.DEBUG = "pw:browser";
 const { devices, webkit } = await import("playwright");
@@ -34,13 +35,20 @@ const read = async (page: Page, step: string): Promise<Reading> => {
   const memory = await page.evaluate(() => ({
       ...(window as unknown as { watched: { info: { memory: Memory } } }).watched.info.memory,
     })),
-    reading = {
-      step,
-      page: Math.round(Math.max(0, ...kept.values())),
-      textures: mb(memory.texturesSize),
-      shapes: mb(memory.attributesSize + memory.indexAttributesSize),
-      graphics: mb(memory.total),
-    };
+    triangles = await page.evaluate(() => {
+      const counted = (window as unknown as { __triangles?: { drawn: number; shaded: number } }).__triangles;
+      return counted ? { ...counted } : null;
+    });
+  if (!triangles?.drawn) throw new Error(`${step}: the triangle hook counted nothing, so the page was not measured`);
+  const reading = {
+    step,
+    page: Math.round(Math.max(0, ...kept.values())),
+    textures: mb(memory.texturesSize),
+    shapes: mb(memory.attributesSize + memory.indexAttributesSize),
+    graphics: mb(memory.total),
+    drawn: Math.round(triangles.drawn / 1000),
+    shaded: Math.round(triangles.shaded / 1000),
+  };
   console.log(JSON.stringify(reading));
   return reading;
 };
@@ -81,6 +89,7 @@ const log = { JSC_logGC: "1", __XPC_JSC_logGC: "1" },
 try {
   const page = await (await browser.newContext(device)).newPage();
   await page.addInitScript(EARLY);
+  await page.addInitScript(TRIANGLES);
   await page.goto(`${base}?${plan.query}`, { waitUntil: "commit" });
   await page.waitForFunction(() => document.documentElement.dataset.open !== undefined, undefined, { timeout: 30_000 });
   await page.waitForTimeout(plan.settle * 1000);

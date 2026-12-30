@@ -6,7 +6,9 @@
   "most": {
     "page": 1120,
     "textures": 260,
-    "shapes": 128
+    "shapes": 128,
+    "drawn": 2400,
+    "shaded": 1000
   },
   "growth": {
     "page": 25,
