@@ -100,7 +100,7 @@ export const swings =
           [x, y] = spotOf(door, side * open, sizes.front + OUT);
         if (made === "wood" || made === "bronze")
           for (const [shape, look] of [
-            [leafOf(outlineOf(door), long), made],
+            [leafOf(outlineOf({ open, high, head: door.head, spring: door.spring }), long), made],
             [pullOf(long, high), "brass"],
           ] as const) {
             const m = new THREE.Mesh(hinged(shape, side), finish(look));

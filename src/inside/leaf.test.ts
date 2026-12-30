@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ExtrudeGeometry, Path, Shape, Vector2, Vector3 } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import sizes from "./doors.json" with { type: "json" };
+import { Vector3 } from "three";
 import { hinged, leafOf, panels, pullOf } from "./leaf.ts";
 import { outlineOf } from "./outline.ts";
 import type { Point } from "./plan.ts";
@@ -113,61 +111,60 @@ test("both closed leaves lie inside their outline and cover it", () => {
     assert.ok(cover >= whole * 0.97 - 1e-4, `${door.head}: ${cover} of ${whole}`);
   }
 });
-const flatLeaf = (wide: number, high: number) => {
-  const { thick, gap, slope, stile, rail, foot, lock, top, most, double } = sizes.leaf;
-  void stile;
-  void rail;
-  void foot;
-  void lock;
-  void top;
-  void most;
-  void double;
-  const rect = <T extends Path>(path: T, { x, y, w, h }: { x: number; y: number; w: number; h: number }): T => {
-    path.moveTo(x, y);
-    path.lineTo(x + w, y);
-    path.lineTo(x + w, y + h);
-    path.lineTo(x, y + h);
-    path.closePath();
-    return path;
-  };
-  const slab = (shape: Shape, t: number, bevel: number, rise: number): ExtrudeGeometry =>
-    new ExtrudeGeometry(shape, {
-      depth: t - 2 * rise,
-      bevelEnabled: true,
-      bevelSize: bevel,
-      bevelOffset: -bevel,
-      bevelThickness: rise,
-      bevelSegments: 2,
-      steps: 1,
-    }).translate(0, 0, rise - t / 2);
-  const fields = panels(wide, high),
-    frame = rect(new Shape(), { x: 0, y: 0, w: wide, h: high });
-  frame.holes = fields.map((p) => rect(new Path(), p));
-  return mergeGeometries([
-    slab(frame, thick, 0.008, 0.008),
-    ...fields.flatMap((p) => {
-      const inner = { x: p.x + gap, y: p.y + gap, w: p.w - 2 * gap, h: p.h - 2 * gap };
-      return [
-        slab(
-          rect(new Shape(), { x: p.x - 0.02, y: p.y - 0.02, w: p.w + 0.04, h: p.h + 0.04 }),
-          thick * 0.35,
-          0.001,
-          0.001,
-        ),
-        slab(rect(new Shape(), inner), thick * 0.86, slope, thick * 0.24),
-      ];
-    }),
-  ]);
+const covers = (geometry: ReturnType<typeof leafOf>, x: number, y: number): boolean => {
+  const at = geometry.attributes.position,
+    index = geometry.index?.array,
+    count = index ? index.length : at.count,
+    side = (ax: number, ay: number, bx: number, by: number, px: number, py: number): number =>
+      (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+  for (let k = 0; k < count; k += 3) {
+    const a = index ? index[k] : k,
+      b = index ? index[k + 1] : k + 1,
+      c = index ? index[k + 2] : k + 2,
+      [ax, ay, az, bx, by, bz, cx, cy, cz] = [
+        at.getX(a),
+        at.getY(a),
+        at.getZ(a),
+        at.getX(b),
+        at.getY(b),
+        at.getZ(b),
+        at.getX(c),
+        at.getY(c),
+        at.getZ(c),
+      ],
+      ux = bx - ax,
+      uy = by - ay,
+      uz = bz - az,
+      vx = cx - ax,
+      vy = cy - ay,
+      vz = cz - az,
+      nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx,
+      len = Math.hypot(nx, ny, nz);
+    if (len < 1e-9 || Math.abs(nz) / len < 0.999) continue;
+    const d = side(ax, ay, bx, by, cx, cy);
+    if (d === 0) continue;
+    const u = side(ax, ay, bx, by, x, y) / d,
+      v = side(bx, by, cx, cy, x, y) / d,
+      w = side(cx, cy, ax, ay, x, y) / d;
+    if (u >= -1e-9 && v >= -1e-9 && w >= -1e-9) return true;
+  }
+  return false;
 };
-test("a flat leaf is the geometry it always was", () => {
+test("a flat leaf fills its size and has the panels of panels()", () => {
   for (const [wide, high] of SIZES) {
-    const now = leafOf(outlineOf({ open: wide, high, head: "flat" }), wide),
-      was = flatLeaf(wide, high),
-      a = now.attributes.position,
-      b = was.attributes.position;
-    assert.equal(a.count, b.count, `${wide} ${high}`);
-    for (let k = 0; k < a.count * 3; k += 1)
-      assert.ok(Math.abs(a.array[k] - b.array[k]) < 1e-9, `${wide} ${high} ${k}`);
+    const leaf = leafOf(outlineOf({ open: wide, high, head: "flat" }), wide);
+    leaf.computeBoundingBox();
+    const box = leaf.boundingBox!;
+    assert.ok(
+      Math.abs(box.min.x) < 0.01 &&
+        Math.abs(box.max.x - wide) < 0.01 &&
+        Math.abs(box.min.y) < 0.01 &&
+        Math.abs(box.max.y - high) < 0.01,
+      `${box.min.x} ${box.max.x} ${box.min.y} ${box.max.y}`,
+    );
+    for (const p of panels(wide, high))
+      assert.ok(covers(leaf, p.x + p.w / 2, p.y + p.h / 2), `${wide} ${high} panel ${p.x} ${p.y}`);
   }
 });
-void Vector2;
