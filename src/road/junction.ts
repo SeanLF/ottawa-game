@@ -127,20 +127,38 @@ export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number
   }
   let done = 0;
   for (const list of cells.values())
-    for (const [x, y, k, dx, dy] of list) {
+    for (let p = 0; p < list.length; p += 1) {
+      const own = list[p],
+        x = own[0],
+        y = own[1],
+        k = own[2],
+        dx = own[3],
+        dy = own[4],
+        rk = roads[k];
       if ((done += 1) % 2000 === 0) yield;
       let hit = false;
       for (let i = -1; i < 2 && !hit; i += 1)
-        for (let j = -1; j < 2 && !hit; j += 1)
-          hit = (cells.get(at(x + i * BODY, y + j * BODY)) ?? []).some(
-            ([u, v, o, ex, ey]) =>
+        for (let j = -1; j < 2 && !hit; j += 1) {
+          const near = cells.get(at(x + i * BODY, y + j * BODY));
+          if (!near) continue;
+          for (let q = 0; q < near.length && !hit; q += 1) {
+            const c = near[q],
+              u = c[0],
+              v = c[1],
+              o = c[2],
+              ex = c[3],
+              ey = c[4],
+              ro = roads[o];
+            if (
               o !== k &&
-              roads[o].up === roads[k].up &&
+              ro.up === rk.up &&
               Math.hypot(u - x, v - y) < BODY &&
-              (Math.min(roads[o].rank, roads[k].rank) >= 0 ||
-                (roads[o].rank !== roads[k].rank && Math.abs(dx * ex + dy * ey) < ACROSS)) &&
-              !joined(roads[o], roads[k]),
-          );
+              (Math.min(ro.rank, rk.rank) >= 0 || (ro.rank !== rk.rank && Math.abs(dx * ex + dy * ey) < ACROSS)) &&
+              !joined(ro, rk)
+            )
+              hit = true;
+          }
+        }
       if (hit) out.push([x, y]);
     }
   return out;
