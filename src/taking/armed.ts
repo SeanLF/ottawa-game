@@ -40,7 +40,6 @@ import { barOn } from "../player/arms.ts";
 import { peaceful } from "../wheel";
 import { armOf } from "../wheel/slots.ts";
 import { world } from "../core/world";
-
 const REFUSES = 4000,
   SMALL = 0.82,
   REACHES = 2.2,
@@ -95,7 +94,7 @@ export const armed = (
         did,
       )
     : null;
-  let last: ArmId = "pistol",
+  let last: ArmId | "empty" = "empty",
     room: Inside | null = null;
   const hushed = (): boolean =>
     mine() === "fingergun"
@@ -127,10 +126,8 @@ export const armed = (
       if (isArm(id)) last = id;
       return isArm(id);
     },
-    mine = (): ArmId => (out() ? last : armOf(last, world.get().style, "none", chosen().age)),
-    hand = (on: boolean): void => {
-      if (on !== out()) show("hand", on ? mine() : "empty");
-    };
+    mine = (): ArmId | "empty" => armOf(out() ? last : see("hand"), world.get().style, "none", chosen().age),
+    hand = (on: boolean): void => (on !== out() ? show("hand", on ? mine() : "empty") : undefined);
   let taught: boolean | null = null,
     came = false,
     lowers = -9,
@@ -424,9 +421,10 @@ export const armed = (
         v.vy *= less;
         if (Math.hypot(v.vx, v.vy) < 0.15 && !highOf(p)) flung.delete(p);
       }
-      if (!within) inner?.step(dt, house, false, mine());
-      const fires = gun?.step(dt, drawn && !within, [], mine()).bang;
-      if (within) inner?.step(dt, house, drawn, mine());
+      const weapon = armOf(last, world.get().style, "none", chosen().age);
+      if (!within && weapon !== "empty") inner?.step(dt, house, false, weapon);
+      if (within && weapon !== "empty") inner?.step(dt, house, drawn, weapon);
+      const fires = weapon === "empty" ? false : gun?.step(dt, drawn && !within, [], weapon).bang;
       if (!fires) return;
       if (bang?.t !== t) bang = { x: me.x, y: me.y, t, far: STARTLES };
       did(byGrave(me) ? "memorial" : "bang");

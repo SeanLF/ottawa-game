@@ -104,7 +104,16 @@ export const standIn = (s: Slot, has: (s: Slot) => boolean): Slot | null => {
     own = s.instead ? all.get(s.instead) : undefined;
   return other ?? (own ? standIn(own, has) : null);
 };
-export const armOf = (id: ArmId, style: State["style"], game: State["game"] = "none", age: Age = "adult"): ArmId => {
+export function armOf(id: "empty", style: State["style"], game?: State["game"], age?: Age): "empty";
+export function armOf(id: ArmId, style: State["style"], game?: State["game"], age?: Age): ArmId;
+export function armOf(id: Hand, style: State["style"], game?: State["game"], age?: Age): Hand;
+export function armOf(
+  id: ArmId | "empty",
+  style: State["style"],
+  game: State["game"] = "none",
+  age: Age = "adult",
+): ArmId | "empty" {
+  if (id === "empty") return "empty";
   if (isYoung(age)) return "sling";
   const has = (o: Slot): boolean => known(o, style, game),
     hand = [id, isGun(id) ? "pistol" : "bat"]
@@ -112,7 +121,9 @@ export const armOf = (id: ArmId, style: State["style"], game: State["game"] = "n
       .map((s) => s && standIn(s, has)?.hand)
       .find((h) => h !== undefined);
   return hand && isArm(hand) ? hand : id;
-};
+}
+export const remembered = (last: Slot | null, shows: (s: Slot) => boolean): Slot | null =>
+  last ? standIn(last, shows) : null;
 
 export const quicks = (saved: unknown): string[] => {
   const own = z.array(z.string()).safeParse(saved).data ?? [];
