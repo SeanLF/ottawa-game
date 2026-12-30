@@ -76,21 +76,7 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
   }
   if (depth) made.depthNode = depth;
   if (shape) place(made, placed(shape));
-  const {
-      name,
-      side,
-      transparent,
-      opacity,
-      depthTest,
-      depthWrite,
-      fog,
-      blending,
-      toneMapped,
-      stencilWrite,
-      stencilRef,
-      stencilFunc,
-      stencilZPass,
-    } = surface,
+  const { name, side, transparent, opacity, depthTest, depthWrite, fog, blending, toneMapped } = surface,
     { polygonOffset, polygonOffsetFactor, polygonOffsetUnits } = surface;
   Object.assign(made, {
     name,
@@ -101,10 +87,6 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
     depthWrite,
     blending,
     toneMapped,
-    stencilWrite,
-    stencilRef,
-    stencilFunc,
-    stencilZPass,
     polygonOffset,
     polygonOffsetFactor,
     polygonOffsetUnits,

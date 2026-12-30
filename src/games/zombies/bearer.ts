@@ -16,7 +16,6 @@ import { eased, fired, footing, holstered, next, pulled, ready, type Wish } from
 
 export interface Bearer {
   figure: Hold["figure"];
-  floor: { value: number };
   feet: Hold["feet"];
   turns: Hold["turns"];
   aims: () => boolean;
@@ -75,8 +74,7 @@ export const recorded = async (
       about(),
     ]);
   const cells = new Uint16Array(BONES * 12),
-    floor = { value: 0 },
-    body = await figure(MINE.body, BONES, 1, floor, cells),
+    body = await figure(MINE.body, BONES, 1, cells),
     his = carriage(own, moves, walks),
     stood = (acts as Record<"stand", Act>).stand,
     limbs = own.bones.flatMap((n, k) => (/^(clavicle|upperarm|lowerarm|hand)_/.test(n) ? [k] : [])),
@@ -194,7 +192,6 @@ export const recorded = async (
   his.pose(now({ out: 1, aim: 1, load: 0, stand: 1, shots: [], aside: 0, tilt: 0, sways: 0 }));
   back.copy(his.gun(gun)).invert();
   return {
-    floor,
     arms,
     all: [arms, body.whole],
     aims: () => s.raised,

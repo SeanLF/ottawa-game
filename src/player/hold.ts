@@ -6,7 +6,6 @@ export type Rides = (whole: THREE.Object3D, cells: Float32Array, feel: Figure["f
 
 export interface Hold {
   figure: Figure;
-  floor: { value: number };
   aims: () => boolean;
   feet?: (now: { look: number; way: number; speed: number }) => { to: number; back: boolean };
   turns?: (aside: number, tilt: number) => void;

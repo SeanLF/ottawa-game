@@ -17,15 +17,13 @@ export const spikes = (scene: THREE.Scene, long: number): ((at: (Pose & { z: num
   for (let l = -long / 2 + EACH; l < long / 2 - EACH / 2; l += EACH)
     for (const s of [-1, 1])
       parts.push(rod([s * 0.09, 0.02, l + s * FEW * 0.5], [s * 0.05, 0.1, l + s * FEW * 0.5], 0.009, STEEL));
-  const floor = { value: 0 },
-    strip = solid(mergeGeometries(parts), floor, { roughness: 0.6 });
+  const strip = solid(mergeGeometries(parts), { roughness: 0.6 });
   strip.name = "spike strip";
   strip.visible = false;
   scene.add(strip);
   return (at) => {
     strip.visible = at !== null;
     if (!at) return;
-    floor.value = at.z;
     strip.position.set(at.x, at.z + 0.01, -at.y);
     strip.rotation.y = at.face;
   };

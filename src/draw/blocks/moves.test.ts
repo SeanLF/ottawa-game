@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import { MOVING, moves, shown, without } from "./moves.ts";
@@ -28,4 +29,33 @@ test("showing a streamed thing again keeps it in the map for moving things", () 
     shown(o);
   }
   assert.deepEqual([car.layers.test(own), house.layers.test(own)], [true, false]);
+});
+
+test("no ground shadow surface remains and every ride and flying thing casts a moving shadow", () => {
+  const files = globSync("src/**/*.ts").filter((file) => !/\.(?:test|gpu)\.ts$/.test(file));
+  for (const file of files) assert.ok(!readFileSync(file, "utf8").includes("ground shadow"), file);
+  for (const file of [
+    "src/rides/board.ts",
+    "src/rides/carriage.ts",
+    "src/rides/dogs.ts",
+    "src/rides/dogsled.ts",
+    "src/rides/horse.ts",
+    "src/rides/monowheel.ts",
+    "src/rides/motorcycle.ts",
+    "src/rides/scooter.ts",
+    "src/rides/shoes.ts",
+    "src/rides/skates.ts",
+    "src/rides/skis.ts",
+    "src/rides/snowmobile.ts",
+    "src/player/cycle.ts",
+    "src/fly/arms.ts",
+    "src/fly/balloon.ts",
+    "src/fly/broom.ts",
+    "src/fly/canopy.ts",
+    "src/fly/drone.ts",
+    "src/fly/jet.ts",
+    "src/fly/plane.ts",
+    "src/fly/parts.ts",
+  ])
+    assert.match(readFileSync(file, "utf8"), /\b(?:moves|solid|figure|garage|shoes)\(/, file);
 });

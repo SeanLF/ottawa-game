@@ -28,11 +28,10 @@ export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =
     if (!r.ok) throw new Error(`me-skate.json ${r.status}`);
     return r.json();
   });
-  const floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, poses, false, true, false, "ride");
+  const me = await figure(id, bones, frames, poses, false, true, false, "ride");
   const all = new THREE.Group(),
     ice = row.ground === "ice",
-    boots = shoes(me, feet, !ice, floor),
+    boots = shoes(me, feet, !ice),
     snow = dust(scene),
     cuts = trail(scene, 2, 0.02, 0.35, "blade");
   all.name = "skates";
@@ -87,7 +86,6 @@ export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =
       s = Math.sin(p.face),
       x = p.x - s * over,
       y = p.y + c * over;
-    floor.value = p.z;
     all.scale.setScalar(years().size);
     all.position.set(x, p.z + lift, -y);
     all.quaternion

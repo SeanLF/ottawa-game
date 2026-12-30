@@ -60,7 +60,6 @@ interface Hangs {
   landed: number;
   draws: ReturnType<typeof canopy>;
   body: THREE.Group;
-  floor: { value: number };
 }
 export interface Glow extends Point {
   size: number;
@@ -141,11 +140,10 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
         free.body.visible = true;
         return;
       }
-      const floor = { value: 0 },
-        body = solid((person ??= pilot()), floor);
+      const body = solid((person ??= pilot()));
       body.name = "pilot";
       scene.add(body);
-      pilots.push({ ...start, draws: canopy(scene), body, floor });
+      pilots.push({ ...start, draws: canopy(scene), body });
     },
     step: (dt: number): void => {
       for (const p of pilots) {
@@ -165,7 +163,6 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
           a.x += (a.vx + (opened ? 1.4 : 0)) * dt;
           a.y += a.vy * dt;
           a.z = Math.max(low, a.z + a.vz * dt);
-          p.floor.value = low;
           p.drop = {
             ...p.drop,
             act: !opened ? "falls" : p.age < OPENS + OPENING ? "opens" : "glides",

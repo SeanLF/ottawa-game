@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
-import { type Act as Clip, dark, figure } from "../player/figure";
+import { type Act as Clip, figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import type { Wheels } from "../player/move.ts";
 import { sledDogs } from "./dogs";
 import { dust } from "./dust";
@@ -190,24 +191,19 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     if (!r.ok) throw new Error(`me-sled.json ${r.status}`);
     return r.json();
   });
-  const floor = { value: 0 },
-    many = team.pairs * 2,
+  const many = team.pairs * 2,
     [me, dogs] = await Promise.all([
-      figure(id, bones, frames, floor, poses, false, false, false, "real"),
+      figure(id, bones, frames, poses, false, false, false, "real"),
       sledDogs(COATS.slice(0, many)),
     ]),
     all = new THREE.Group(),
     body = new THREE.Group(),
-    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
-    cast = dark(floor);
+    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
   const pair = (g: THREE.BufferGeometry): THREE.Group => {
-    const both = new THREE.Group();
-    for (const m of [lit, cast]) {
-      const mesh = new THREE.Mesh(g, m);
-      mesh.receiveShadow = true;
-      if (m === cast) mesh.frustumCulled = false;
-      both.add(mesh);
-    }
+    const both = new THREE.Group(),
+      mesh = moves(new THREE.Mesh(g, lit));
+    mesh.receiveShadow = true;
+    both.add(mesh);
     return both;
   };
   const claw = pair(brake()),
@@ -220,6 +216,7 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     12 + many * 2 + 2,
   );
   ropes.receiveShadow = true;
+  moves(ropes);
   me.whole.position.y = DECK;
   body.add(pair(sled()), claw, me.whole);
   all.name = "dogsled";
@@ -305,7 +302,6 @@ export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> 
     const rise = (p.under(p.x + c * 1.9, p.y + s * 1.9) - p.under(p.x - c * 0.3, p.y - s * 0.3)) / 2.2,
       { tip, lift } = nodded(row.knock, p.nod);
     pitch += (Math.atan(THREE.MathUtils.clamp(rise, -0.5, 0.5)) - pitch) * (dt ? ease(9) : 1);
-    floor.value = p.z;
     body.position.set(p.x, p.z + lift + (speed > 0.5 ? Math.sin(at * 13) * 0.004 * Math.min(1, speed / 6) : 0), -p.y);
     body.quaternion
       .setFromAxisAngle(up, p.face)

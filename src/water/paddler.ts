@@ -21,8 +21,7 @@ export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
       if (!r.ok) throw new Error(`me-paddle-2.json ${r.status}`);
       return r.json();
     }),
-    floor = { value: 0 },
-    me = await figure(id, bones.length, frames, floor, poses, false, false, false, "ride");
+    me = await figure(id, bones.length, frames, poses, false, false, false, "ride");
   const all = new THREE.Group(),
     up = new THREE.Vector3(0, 1, 0),
     held = holds(),
@@ -59,7 +58,6 @@ export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
       { seat, floor: low, tool } = boats[kind],
       [first, count] = acts[`${kind} ${act === "stows" ? "takes" : act} ${side > 0 ? "left" : "right"}`],
       size = me.scaled();
-    floor.value = p.z;
     all.position.set(p.x, p.z + seat[1] - low, -p.y);
     all.quaternion.setFromAxisAngle(up, p.face + Math.PI / 2);
     all.scale.setScalar(size);

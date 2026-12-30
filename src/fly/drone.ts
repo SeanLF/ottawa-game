@@ -77,7 +77,7 @@ const metal = (): THREE.BufferGeometry[] => [
     ];
   }),
 ];
-const rotor = (floor: THREE.IUniform<number>) => {
+const rotor = () => {
   const whole = new THREE.Group(),
     blades = solid(
       mergeGeometries(
@@ -91,7 +91,6 @@ const rotor = (floor: THREE.IUniform<number>) => {
           ),
         ),
       ),
-      floor,
     ),
     blur = new THREE.Mesh(
       new THREE.CircleGeometry(DUCT * 0.92, 32).rotateX(-Math.PI / 2),
@@ -107,20 +106,19 @@ const rotor = (floor: THREE.IUniform<number>) => {
   return { whole, blades };
 };
 export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 },
-    {
+  const {
       id,
       bones,
       frames,
       board: { first, leans, rushes },
     } = await about(),
-    me = await figure(id, bones, frames, floor, id, false, true, false, "ride"),
+    me = await figure(id, bones, frames, id, false, true, false, "ride"),
     all = new THREE.Group(),
-    rotors = CORNERS.map(() => rotor(floor));
+    rotors = CORNERS.map(() => rotor());
   all.add(
     me.whole,
-    solid(mergeGeometries([...planks(), ...ducts()]), floor, { roughness: 0.75 }),
-    solid(mergeGeometries(metal()), floor, { roughness: 0.35, metalness: 0.6 }),
+    solid(mergeGeometries([...planks(), ...ducts()]), { roughness: 0.75 }),
+    solid(mergeGeometries(metal()), { roughness: 0.35, metalness: 0.6 }),
   );
   rotors.forEach(({ whole }, k) => {
     whole.position.set(Math.cos(CORNERS[k]) * OUT, 0, Math.sin(CORNERS[k]) * OUT);
@@ -141,7 +139,6 @@ export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => 
       was = p.ahead;
     }
     tip += (-Math.max(-0.16, Math.min(0.3, p.ahead / 100 + rush * 0.12)) - tip) * eased(4, dt);
-    floor.value = p.under(p.x, p.y);
     aloft(all, p, tip, p.lean, Math.sin(t * 2.3) * row.hover);
     rotors.forEach(({ blades }, k) => {
       blades.rotation.y += (k % 2 ? 1 : -1) * 47 * dt;

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Drawer } from "../player/cycle";
-import { type Act as Clip, dark, figure } from "../player/figure";
+import { type Act as Clip, figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { hold } from "../player/hold";
 import type { Wheels } from "../player/move.ts";
 import { dust } from "./dust";
@@ -24,21 +25,16 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
     if (!r.ok) throw new Error(`me-ski.json ${r.status}`);
     return r.json();
   });
-  const floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, poses, false, false, false, "ride"),
+  const me = await figure(id, bones, frames, poses, false, false, false, "ride"),
     all = new THREE.Group(),
     lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
-    cast = dark(floor),
     [, , , , , gs, ga, gu, ts, ta, tu] = gear[0][0],
     long = Math.hypot(gs - ts, ga - ta, gu - tu);
   const pair = (g: THREE.BufferGeometry): THREE.Group => {
-    const both = new THREE.Group();
-    for (const m of [lit, cast]) {
-      const mesh = new THREE.Mesh(g, m);
-      mesh.receiveShadow = true;
-      if (m === cast) mesh.frustumCulled = false;
-      both.add(mesh);
-    }
+    const both = new THREE.Group(),
+      mesh = moves(new THREE.Mesh(g, lit));
+    mesh.receiveShadow = true;
+    both.add(mesh);
     return both;
   };
   const board = ski(),
@@ -106,7 +102,6 @@ export const skis = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => 
             : (at * acts[a][2]) % acts[a][1],
       k = mix * mix * (3 - 2 * mix),
       { tip, lift } = nodded(row.knock, p.nod);
-    floor.value = p.z;
     all.scale.setScalar(years().size);
     all.position.set(p.x, p.z + lift, -p.y);
     all.quaternion

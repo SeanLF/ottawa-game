@@ -17,8 +17,7 @@ export const hauler = async (scene: THREE.Scene): Promise<Drawer> => {
       if (!r.ok) throw new Error(`${HIS}.json ${r.status}`);
       return r.json();
     }),
-    floor = { value: 0 },
-    me = await figure("me", bones.length, frames, floor, HIS, false, false, false, "real");
+    me = await figure("me", bones.length, frames, HIS, false, false, false, "real");
   const { whole } = me,
     up = new THREE.Vector3(0, 1, 0),
     cut = headless(bones),
@@ -36,7 +35,6 @@ export const hauler = async (scene: THREE.Scene): Promise<Drawer> => {
     whole.visible = p !== null && now !== null;
     if (!p || !now) return;
     const act = acts[now.act];
-    floor.value = p.z;
     whole.position.set(p.x, p.z, -p.y);
     whole.quaternion.setFromAxisAngle(up, p.face + Math.PI / 2);
     me.play(act, (now.u % 1) * act[1]);

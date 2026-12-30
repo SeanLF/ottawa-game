@@ -103,8 +103,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       acts: table,
       turns: curves,
     } = await get(`${MOVES}.json`).then((r) => r.json() as Promise<About & { turns: Curves }>),
-    floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, MOVES, false, true),
+    me = await figure(id, bones, frames, MOVES, false, true),
     all = me.whole,
     g = gait(),
     acts = table as Record<Name, Act>,
@@ -115,7 +114,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     tips = new THREE.Vector3(),
     made = new Map<string, Drawer | null>(),
     cold = new Map<Drawer, number>();
-  const [skin, shade] = all.children as [THREE.Mesh, THREE.Mesh],
+  const [skin] = all.children as [THREE.Mesh],
     joint = new THREE.Matrix4(),
     eye = new THREE.Vector3();
   let cuts: ReturnType<typeof headless> | null = null,
@@ -279,7 +278,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     get("me-skate.json")
       .then((r) => r.json() as Promise<{ feet: Pair }>)
       .then(({ feet }) => {
-        boots = shoes(me, feet, false, floor, true);
+        boots = shoes(me, feet, false, true);
       })
       .catch((e) => {
         console.warn("no boots beside the ice", String(e));
@@ -385,7 +384,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       bears = own || prone ? null : held,
       whole = bears?.figure.whole ?? all;
     all.visible = (shown && (!held || prone)) || own !== null;
-    shade.visible = !own;
     cuts?.(skin, own ? (p.flat > DOWN ? "limbs" : held && !(prone && !grips) ? "armless" : "headless") : "whole");
     if (hold.now) {
       hold.now.figure.whole.visible = shown && held !== null && !prone;
@@ -524,7 +522,6 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       me.feel.uUp.value.set(...out).multiplyScalar(Math.min(1, share * 2));
       me.feel.uThumb.value.set(...thumb).multiplyScalar(share);
     }
-    (bears?.floor ?? floor).value = p.z - (p.air?.over ?? 0);
     if (p.laced) laces();
     const booted = p.laced && !bears && boots !== null;
     boots?.show(booted);

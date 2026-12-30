@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { dark } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import type { Drawer } from "../player/cycle";
 import { paint } from "../planes/look";
 import { kinds, shared } from "../planes/shapes";
@@ -9,18 +9,15 @@ import { aloft, eased, slope } from "./parts";
 const RED = new THREE.Color(0xc4281c),
   STATE = 3;
 export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 },
-    kind = (await kinds())[2],
+  const kind = (await kinds())[2],
     shape = shared(kind.body),
     all = new THREE.Group(),
-    body = new THREE.InstancedMesh(shape, paint(kind, "small"), 1),
-    shade = new THREE.Mesh(shape, dark(floor));
+    body = moves(new THREE.InstancedMesh(shape, paint(kind, "small"), 1));
   shape.setAttribute("coat", new THREE.InstancedBufferAttribute(new Float32Array([RED.r, RED.g, RED.b, STATE]), 4));
   body.setMatrixAt(0, new THREE.Matrix4());
   body.computeBoundingSphere();
-  shade.frustumCulled = false;
-  body.receiveShadow = shade.receiveShadow = true;
-  all.add(body, shade);
+  body.receiveShadow = true;
+  all.add(body);
   all.name = "my plane";
   all.visible = false;
   scene.add(all);
@@ -31,8 +28,7 @@ export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> =>
     all.visible = p !== null;
     if (!p) return;
     tip += (Math.max(-1.1, Math.min(0.9, slope(p, 22))) - tip) * eased(4, dt);
-    floor.value = p.under(p.x, p.y);
-    sat += (Number(p.z - floor.value < 0.4) - sat) * eased(3, dt);
+    sat += (Number(p.z - p.under(p.x, p.y) < 0.4) - sat) * eased(3, dt);
     aloft(all, p, tip + sits[0] * sat, p.lean, -sits[1] * sat);
   };
 };
