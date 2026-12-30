@@ -10,12 +10,15 @@ import rules from "./under.json";
 
 const none = () => null,
   all: Passage[] = [],
+  empty: readonly number[] = [],
   ROOM = 2.2;
 let holes: Dug["ground"] = {},
   floors: ReturnType<typeof lookup> = none,
-  roofs: ReturnType<typeof lookup> = none;
+  roofs: ReturnType<typeof lookup> = none,
+  walls: readonly number[] | undefined;
 export const dig = ({ passages: list, ground }: Dug): Passage[] => {
   all.push(...list);
+  walls = undefined;
   holes = ground;
   floors = lookup(all.map((p) => p.floor));
   roofs = lookup(all.map((p) => p.roof));
@@ -27,6 +30,7 @@ export const part = (
   door: (x: number, y: number) => number | null,
 ): Passage[] => {
   for (const p of all) p.walls = parted(parted(p.walls, step), door, ROOMS);
+  walls = undefined;
   return all;
 };
 export const rampAt = (x: number, y: number): number | null => (roofs(x, y) === null ? floors(x, y) : null);
@@ -37,7 +41,8 @@ export const beneath = (a: Spot, b: Spot): ((x: number, y: number) => number | n
     y = (a[1] + b[1]) / 2;
   return floors(x, y) !== null && (roofs(x, y) === null || all.some((p) => follows(p.ways, a, b))) ? floors : null;
 };
-export const held = (): number[] => (past() ? [] : all).flatMap((p) => barriers(p.walls.map(([, n]) => n)));
+export const held = (): readonly number[] =>
+  past() ? empty : (walls ??= all.flatMap((p) => barriers(p.walls.map(([, n]) => n))));
 export const down = (x: number, y: number, z: number): boolean => {
   const floor = past() ? null : floors(x, y);
   return floor !== null && z < floor + ROOM;
