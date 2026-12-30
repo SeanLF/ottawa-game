@@ -31,3 +31,18 @@ test("driving, parked, bus and winter vehicles all come from the one list", () =
     [1, 2, 3, 4],
   );
 });
+test("a parked entry without a car box, such as a bicycle or yard car, still stops a ball", () => {
+  const lot = {
+    x: 10,
+    y: 0,
+    z: 0,
+    face: Math.PI / 2,
+    model: "bike-city",
+    kind: 0,
+    yard: { list: [{ id: "bike-city", front: 1, rear: -1, wide: 0.8, tall: 1.4 }] },
+  };
+  const vehicles = everyVehicle({ parked: [lot] }),
+    hit = shot(vehicles, 0, 0.6);
+  assert.equal(hit?.of, "car");
+  assert.ok(hit?.of === "car" && hit.far < 10);
+});

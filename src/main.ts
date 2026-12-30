@@ -725,7 +725,7 @@ const soil = paving(land);
 const vehicles = () =>
   everyVehicle({
     rides: wheels.now?.rides,
-    parked: wheels.now?.stands(),
+    parked: wheels.now?.parked,
     buses: coaches(buses.now?.rides ?? []),
     machines: frost.small(),
   });
