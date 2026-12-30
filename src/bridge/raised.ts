@@ -40,4 +40,5 @@ export const raise = (
     );
   all.push({ edges: [...railsOf(floors.map(({ rings }) => ({ rings, truss: [], roads: [] }))), ...walls], stands });
 };
-export const raised = (): readonly number[] => all.flatMap(({ edges, stands }) => (stands() ? edges : []));
+export const raised = (): readonly (readonly number[])[] =>
+  all.flatMap(({ edges, stands }) => (stands() ? [edges] : []));

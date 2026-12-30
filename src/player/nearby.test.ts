@@ -11,7 +11,7 @@ const empty = {
   mounted: () => false,
 };
 const walls = {
-  shared: () => [1],
+  shared: () => [[1]],
   deckCount: () => 2,
   past: () => false,
   rails: () => [2],
@@ -50,6 +50,23 @@ test("street, deck, detail and outer walls keep their order, and deck edges refr
   assert.deepEqual(roof.walls, [{ edges: Float32Array.of(3, 1) }, outer]);
   assert.equal(roof.walls[0], rail);
   assert.deepEqual(gather(at, m, { ...level, room: outer }, 0.1).walls, [outer]);
+});
+
+test("shared walls keep their edges object until the count changes and flatten after rails", () => {
+  const { gather } = nearbyScene(
+    {
+      ...walls,
+      shared: () => [[1], [2, 3]],
+      deckCount: () => 0,
+      rails: () => [4],
+      street: () => [{ edges: Float32Array.of(0) }],
+    },
+    empty,
+  );
+  const first = gather(at, m, level, 0.1),
+    edges = first.walls[1]?.edges;
+  assert.deepEqual(edges, Float32Array.of(4, 1, 2, 3));
+  assert.equal(gather(at, m, level, 0.1).walls[1]?.edges, edges);
 });
 
 test("nearby posts use the player's speed, floor and hop, and bodies on other floors are skipped", () => {

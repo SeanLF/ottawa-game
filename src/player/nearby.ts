@@ -5,7 +5,7 @@ import rows from "./nearby.json" with { type: "json" };
 import { met } from "./storey.ts";
 
 interface Walls {
-  shared: () => number[];
+  shared: () => readonly (readonly number[])[];
   deckCount: () => number;
   past: () => boolean;
   rails: (past: boolean) => number[];
@@ -61,11 +61,13 @@ export const nearbyScene = (walls: Walls, bodies: Bodies) => {
     current: Nearby = { walls: [], posts: [], boxes: [], people: [] };
   let counted = 0;
   const gather = (at: Position, m: Pick<Motion, "vx" | "vy">, level: Level, dt: number): Readonly<Nearby> => {
-    const walled = walls.shared(),
-      now = (walls.deckCount() + walled.length) * (walls.past() ? -1 : 1);
+    const walled = walls.shared();
+    let total = 0;
+    for (const edges of walled) total += edges.length;
+    const now = (walls.deckCount() + total) * (walls.past() ? -1 : 1);
     if (counted !== now) {
       counted = now;
-      sides.edges = Float32Array.from([...walls.rails(walls.past()), ...walled]);
+      sides.edges = Float32Array.from([...walls.rails(walls.past()), ...walled.flat()]);
     }
     current.walls = surroundingWalls(walls, sides, at, level);
     const { room, eye, hop } = level,
