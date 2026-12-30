@@ -1,4 +1,22 @@
 {
+  "sets": {
+    "ground": "own",
+    "lanes": "none",
+    "kerbs": "none",
+    "walls": "today",
+    "roofs": "own",
+    "fronts": "own",
+    "landmarks": "today",
+    "furniture": "own",
+    "trees": "own",
+    "signs": "today",
+    "lights": "today",
+    "vehicles": "own",
+    "people": "own",
+    "rails": "own",
+    "water": "own",
+    "events": "own"
+  },
   "streets": "solarpunk",
   "houses": null,
   "shown": {

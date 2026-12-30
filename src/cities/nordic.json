@@ -1,4 +1,22 @@
 {
+  "sets": {
+    "ground": "own",
+    "lanes": "today",
+    "kerbs": "own",
+    "walls": "own",
+    "roofs": "own",
+    "fronts": "own",
+    "landmarks": "today",
+    "furniture": "own",
+    "trees": "today",
+    "signs": "own",
+    "lights": "today",
+    "vehicles": "today",
+    "people": "today",
+    "rails": "today",
+    "water": "today",
+    "events": "today"
+  },
   "like": "today",
   "streets": "today",
   "houses": "nordic",

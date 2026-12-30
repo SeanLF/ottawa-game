@@ -17,7 +17,27 @@ export const TODAY = "today",
   SOLAR = "solarpunk";
 const STREETS = [TODAY, SOLAR] as const;
 const says = z.string().min(1);
+const set = z.enum(["today", "own", "none"]);
+const sets = z.strictObject({
+  ground: set,
+  lanes: set,
+  kerbs: set,
+  walls: set,
+  roofs: set,
+  fronts: set,
+  landmarks: set,
+  furniture: set,
+  trees: set,
+  signs: set,
+  lights: set,
+  vehicles: set,
+  people: set,
+  rails: set,
+  water: set,
+  events: set,
+});
 export const city = z.strictObject({
+  sets,
   like: says.optional(),
   streets: z.enum(STREETS),
   houses: z.enum(["nordic"]).nullable(),

@@ -1,4 +1,22 @@
 {
+  "sets": {
+    "ground": "today",
+    "lanes": "today",
+    "kerbs": "none",
+    "walls": "today",
+    "roofs": "today",
+    "fronts": "today",
+    "landmarks": "today",
+    "furniture": "today",
+    "trees": "today",
+    "signs": "today",
+    "lights": "own",
+    "vehicles": "today",
+    "people": "today",
+    "rails": "today",
+    "water": "today",
+    "events": "none"
+  },
   "streets": "today",
   "houses": null,
   "shown": {
