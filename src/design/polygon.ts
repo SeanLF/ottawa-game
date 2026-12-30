@@ -10,9 +10,11 @@ export const within = (rings: Rings, x: number, y: number) => {
   let odd = false;
   for (const ring of rings)
     for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
-      const [ax, ay] = ring[k],
-        [bx, by] = ring[j];
-      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
+      const a = ring[k],
+        b = ring[j],
+        ay = a[1],
+        by = b[1];
+      if (ay > y !== by > y && x < ((b[0] - a[0]) * (y - ay)) / (by - ay) + a[0]) odd = !odd;
     }
   return odd;
 };
@@ -20,10 +22,12 @@ export const gap = (rings: Rings, x: number, y: number) => {
   let least = Infinity;
   for (const ring of rings)
     for (let k = 0; k < ring.length; k += 1) {
-      const [ax, ay] = ring[k],
-        [bx, by] = ring[(k + 1) % ring.length],
-        dx = bx - ax,
-        dy = by - ay,
+      const a = ring[k],
+        b = ring[(k + 1) % ring.length],
+        ax = a[0],
+        ay = a[1],
+        dx = b[0] - ax,
+        dy = b[1] - ay,
         u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
       least = Math.min(least, Math.hypot(x - ax - dx * u, y - ay - dy * u));
     }

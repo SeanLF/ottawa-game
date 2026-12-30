@@ -45,18 +45,22 @@ const rings = [
 ];
 type Ring = (typeof rings)[number];
 export type Taken = (x: number, y: number) => boolean;
-const within = ({ at, room, box: [ax, ay, bx, by] }: Ring, x: number, y: number): boolean => {
-  if (x < ax || x > bx || y < ay || y > by) return false;
+const within = ({ at, room, box }: Ring, x: number, y: number): boolean => {
+  if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) return false;
   let on = false,
     near = Infinity;
-  at.forEach(([px, py], k) => {
-    const [qx, qy] = at[(k + 1) % at.length],
-      ux = qx - px,
+  for (let k = 0; k < at.length; k += 1) {
+    const p = at[k],
+      q = at[(k + 1) % at.length],
+      px = p[0],
+      py = p[1],
+      qy = q[1],
+      ux = q[0] - px,
       uy = qy - py,
       t = Math.max(0, Math.min(1, ((x - px) * ux + (y - py) * uy) / (ux * ux + uy * uy || 1)));
     near = Math.min(near, Math.hypot(px + ux * t - x, py + uy * t - y));
     if (py > y !== qy > y && x < (ux * (y - py)) / uy + px) on = !on;
-  });
+  }
   return on || near < room;
 };
 const over = (all: Ring[], x0: number, y0: number, size: number): Taken | null => {

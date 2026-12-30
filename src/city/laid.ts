@@ -35,14 +35,21 @@ export const laidAt = (x: number, y: number, style: string) =>
       y <= bounds[i][3] &&
       contains(r.polygon, x, y, i),
   );
-const contains = (ring: number[][], x: number, y: number, i: number, inner = false) =>
-  (inner ? innerTris[i] : tris[i]).some((t) => {
-    const p = new Vector2(x, y),
-      [a, b, c] = t.map((k) => new Vector2(...ring[k]));
-    const cross = (u: Vector2, v: Vector2, w: Vector2) => (v.x - u.x) * (w.y - u.y) - (v.y - u.y) * (w.x - u.x);
-    const s = [cross(a, b, p), cross(b, c, p), cross(c, a, p)];
-    return s.every((v) => v >= -1e-7) || s.every((v) => v <= 1e-7);
-  });
+const contains = (ring: number[][], x: number, y: number, i: number, inner = false) => {
+  for (const t of inner ? innerTris[i] : tris[i]) {
+    let least = Infinity,
+      most = -Infinity;
+    for (let k = 0; k < 3; k += 1) {
+      const u = ring[t[k]],
+        v = ring[t[(k + 1) % 3]],
+        turn = (v[0] - u[0]) * (y - u[1]) - (v[1] - u[1]) * (x - u[0]);
+      least = Math.min(least, turn);
+      most = Math.max(most, turn);
+    }
+    if (least >= -1e-7 || most <= 1e-7) return true;
+  }
+  return false;
+};
 export const layGrid = (source: Float32Array, n: number, x0: number, y0: number, style: string): Float32Array => {
   if (
     !rows.some(
