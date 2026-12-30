@@ -49,6 +49,14 @@ const splitOf = (id: number): { name: string; style: number } => ({
   name: LOOKS[Math.floor(id / STYLES)] ?? "",
   style: id % STYLES,
 });
+export const SURFACE_DEFAULT = { wear: 1, roofLight: 0.115 };
+export const SURFACES: ReadonlyMap<number, Partial<typeof SURFACE_DEFAULT>> = new Map(
+  Object.entries(looks.surface).map(([look, options]) => {
+    const [name, style = "0"] = look.split(":");
+    return [LOOKS.indexOf(name) * STYLES + Number(style), options];
+  }),
+);
+export const surfaceOf = (id: number) => ({ ...SURFACE_DEFAULT, ...SURFACES.get(id) });
 export const CITY = LOOKS.length * STYLES;
 export const CHOICE = 4;
 const CITY_ROWS: readonly Opening[] = table.city.flatMap((kind) => kind.rows as Opening[]);

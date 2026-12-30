@@ -32,6 +32,8 @@ type City = CityView<THREE.Scene, THREE.PerspectiveCamera>;
 type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
 class Renderer extends THREE.WebGPURenderer {
   declare deferShaderBuilds: boolean;
+  declare _shaderBuildQueue: ReadonlyMap<unknown, unknown>;
+  declare _pipelines: { isReady: (object: unknown) => boolean };
   dress: ReturnType<typeof dresser> | null = null;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
     const casting = scene.overrideMaterial !== null,
@@ -45,6 +47,7 @@ class Renderer extends THREE.WebGPURenderer {
   }
 }
 const DEEP = 2,
+  STEADY = 8,
   TELLS = 8000,
   AGAIN = 400,
   KEPT = 60,
@@ -93,7 +96,16 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     roomPasses.drop(scene);
     streets.drop(scene);
   };
-  let busy = false,
+  const pipelines = real._pipelines,
+    asks = pipelines.isReady.bind(pipelines);
+  pipelines.isReady = (object) => {
+    const yes = asks(object);
+    if (!yes) unmade += 1;
+    return yes;
+  };
+  let steady = 0,
+    unmade = 0,
+    busy = false,
     settled = false,
     from = 0,
     made = 0,
@@ -281,6 +293,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     chip: device ? device.adapterInfo?.description || device.adapterInfo?.vendor || "WebGPU" : "WebGL 2",
     renderer,
     drop,
+    arrives: (): void => {
+      steady = 0;
+    },
+    drawn: (): boolean => steady >= STEADY,
     sky: heaven,
     census: (scene: THREE.Scene) => census(scene, real.dress as never),
     shaders: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
@@ -299,7 +315,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         real.toneMappingExposure = moodOf(light()).exposure * longer;
         real.deferShaderBuilds = inGame;
         try {
+          unmade = 0;
           paint(views);
+          steady = real._shaderBuildQueue.size || unmade ? 0 : steady + 1;
         } finally {
           real.deferShaderBuilds = false;
         }

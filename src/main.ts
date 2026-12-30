@@ -82,6 +82,7 @@ import { sirens } from "./player/calls";
 import { behindDoor } from "./sound/out";
 import { rows } from "./player/move";
 import { player } from "./player/player";
+import type { Placement } from "./player/arrival";
 import { passes } from "./player/room";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
@@ -166,6 +167,7 @@ import { street as rumbles } from "./sound/street";
 import { air as airs } from "./sound/air";
 import { murmur } from "./sound/murmur";
 import { POLES } from "./stations/stations.ts";
+import { everyVehicle } from "./games/shared/vehicles.ts";
 import { stonework } from "./stone/stone";
 import { toLocal } from "./core/frame";
 import { formerly, formerlyAt, type Named, streetAt } from "./road/streets";
@@ -721,6 +723,13 @@ const gardens = demand("yards", () =>
 );
 const cutting = fade(canvas);
 const soil = paving(land);
+const vehicles = () =>
+  everyVehicle({
+    rides: wheels.now?.rides,
+    parked: wheels.now?.parked,
+    buses: coaches(buses.now?.rides ?? []),
+    machines: frost.small(),
+  });
 const walker = player({
   blocks,
   land: {
@@ -732,12 +741,7 @@ const walker = player({
   },
   camera,
   mall: (x, y) => indoor?.at(x, y) ?? null,
-  rides: () => [
-    ...(wheels.now?.rides ?? []),
-    ...(wheels.now?.stands() ?? []),
-    ...(buses.now?.rides ?? []),
-    ...frost.small(),
-  ],
+  rides: vehicles,
   named: (box) => wheels.now?.named(box) ?? "bus",
   yields: (box, dx, dy) => {
     const street = wheels.now,
@@ -941,6 +945,7 @@ const site: Stage = {
       },
     },
     street: () => wheels.now,
+    vehicles,
     pose: walker.pose,
     turn: walker.turn,
     throws: walker.throws,
@@ -957,9 +962,16 @@ const site: Stage = {
       },
       buses: () => coaches(buses.now?.rides ?? []),
     },
-    brings: (x, y) => leave(x, y),
+    brings: (x, y, cut) => leave(x, y, true, {}, cut),
+    open: () => curtain.phase === "open",
+    loaded: (x, y, hall) => {
+      if (hall) return justice.calls.ready(hall) && indoor?.at()?.ready() === true && gpu.drawn();
+      if (me.indoors !== null && me.indoors !== undefined) return indoor?.at()?.ready() === true;
+      return townAt(x, y);
+    },
     docks: (to) => {
       walker.binds(to !== null);
+      gpu.arrives();
       if (to) {
         Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 });
         walker.stand(to.z);
@@ -1389,13 +1401,13 @@ const hide = (to: { x: number; y: number }): void => {
   curtain = closed(performance.now());
   lifted = shoot = Infinity;
 };
-const leave: typeof walker.leave = (x, y, down = true, more = {}) => {
+const leave = (x: number, y: number, down = true, more: Placement = {}, cut = false): void => {
   const open = curtain.phase === "open";
-  if (open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) {
+  if (!cut && open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) {
     walker.leave(x, y, down, more);
     return;
   }
-  hide({ x, y });
+  if (!cut) hide({ x, y });
   me.indoors = null;
   walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
 };

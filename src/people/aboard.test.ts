@@ -51,9 +51,9 @@ test("the driver of his own bus goes before passengers a little nearer, another 
 
 test("in his own vehicle he sees people in full from further away, and who is full stays so at the edge", () => {
   const at = (far: number, mine: boolean): Near => ({ seed: 7, far, mine, drives: false });
-  assert.ok(nigh(at(7.9, false), none));
-  assert.ok(!nigh(at(8.3, false), none));
-  assert.ok(nigh(at(8.3, false), new Set([7])));
-  assert.ok(nigh(at(13, true), none));
+  assert.ok(nigh(at(13.9, false), none));
+  assert.ok(!nigh(at(14.3, false), none));
+  assert.ok(nigh(at(14.3, false), new Set([7])));
+  assert.ok(nigh(at(13.9, true), none));
   assert.ok(!nigh(at(15, true), new Set([7])));
 });

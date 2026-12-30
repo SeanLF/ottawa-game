@@ -46,7 +46,7 @@ export interface Spot {
 }
 export interface Bank {
   near: (x: number, y: number, far?: number) => Iterable<Seat>;
-  sat?: () => Iterable<Spot>;
+  sat?: () => Iterable<Seat & { own?: number; kind?: number; id?: string; size?: number; child?: boolean }>;
 }
 export const SITS = 0.45;
 export const banks = new Map<string, Bank>();

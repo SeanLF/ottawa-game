@@ -1,6 +1,9 @@
 import { roadWidth, trafficModels } from "./fine-rules.ts";
 import { contacts } from "./contact.ts";
 import { fineCars } from "./fine.ts";
+import { type Passengers, passengers } from "../people/passengers";
+import { seatsFor } from "../people/riding";
+import { CUT } from "../people/aboard";
 import { mood, nearDanger } from "../street/mood-live.ts";
 import { flashOf } from "../contracts/vehicles.ts";
 import { cityOf } from "../cities/city";
@@ -522,6 +525,14 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     flashes = beacons(scene),
     glows = decoratedGlow(scene),
     throws = spray(scene, 24);
+  let folk: Passengers | null = null;
+  passengers(scene)
+    .then((made) => {
+      folk = made;
+    })
+    .catch((e: unknown) => {
+      console.warn("no car passengers", String(e));
+    });
   let feast = false,
     bumped = -99,
     jammed = -99,
@@ -1776,7 +1787,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     up = new THREE.Vector3(),
     left = new THREE.Vector3(),
     ray = new THREE.Matrix4(),
-    lean = new THREE.Euler();
+    lean = new THREE.Euler(),
+    seatPlace = new THREE.Matrix4(),
+    seatLocal = new THREE.Matrix4();
   let frame = 0,
     dream = me.dream,
     era = past(),
@@ -1996,6 +2009,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     glows.begin();
     throws.begin();
     riders.begin();
+    folk?.begin();
     let beams = 0;
     for (let k = rides.length - 1; k >= 0; k -= 1) {
       const r = rides[k],
@@ -2421,6 +2435,16 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
                 : (pull < -0.9 || r.v < 0.2 ? 1 : 0) + (r.fleet === "cars" ? lampFault("cars", r.own) * 0.1 : 0),
         ) as unknown as THREE.Color,
       );
+      if (folk && !bike && !team && !r.sunk && far < CUT && fine.smooth(r.kind)) {
+        const seats = seatsFor(make.id, r.own);
+        if (seats.length) {
+          for (const s of seats) {
+            seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
+            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false);
+          }
+          fine.clear(slot);
+        }
+      }
       if (bike) {
         riders.show(r, place, clock - r.turned < 0.9 ? r.peek * 1.2 : 0, dt);
         continue;
@@ -2451,6 +2475,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         contact.put(place.setPosition(tail.x, on.z + 0.02, -tail.y), tail);
       }
     }
+    folk?.end();
     contact.end();
     fine.place();
     flashes.end();

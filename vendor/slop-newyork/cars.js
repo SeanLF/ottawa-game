@@ -1408,7 +1408,7 @@ const OCCUPANT_CLOTHES = [0x1a1c22, 0x4a5060, 0x2a3a5a, 0x8a8478, 0x5a2a2a];
  * seat backs with headrests per row (spec.interior.seats), a steering wheel, the driver and sometimes a passenger.
  * `hash` (0..1) picks the trim colour and the passengers. Returns the albedo the glass shows (before its tint).
  */
-function cabinInterior(spec, o, d, hash) {
+function cabinInterior(spec, o, d, hash, clear) {
   const L = carLayout(spec);
   const cab = spec.cabin;
   const seats = spec.interior.seats;
@@ -1494,8 +1494,6 @@ function cabinInterior(spec, o, d, hash) {
     const wheel = step(abs(r.sub(0.17)), 0.018).add(step(r, 0.06)).add(step(abs(o.add(d.mul(t)).y.sub(c.y)), 0.018).mul(step(r, 0.17)));
     hit(select(wheel.greaterThan(0.5), t, far), vec3(0.012));
   }
-  // Occupants: head (hair on top) & shoulders as ellipsoids. The driver always, a front passenger in some cars and
-  // someone in the back of others (taxis carry their fares there)
   const ellipsoid = (center, radii) => {
     const oc = o.sub(center).div(radii);
     const dd = d.div(radii);
@@ -1504,8 +1502,9 @@ function cabinInterior(spec, o, d, hash) {
     const disc = b.mul(b).sub(a.mul(dot(oc, oc).sub(1.0)));
     return select(disc.greaterThan(0.0), ahead(b.negate().sub(sqrt(max(disc, 0.0))).div(a)), far);
   };
-  const people = [[seatX, seats[0], float(1.0)], [-seatX, seats[0], step(spec.sign ? 0.96 : 0.7, fract(hash.mul(7.31)))]];
-  if (seats.length > 1) people.push([-benchX, seats[1], step(spec.sign ? 0.35 : 0.78, fract(hash.mul(3.17)))]);
+  const opaque = float(1.0).sub(clear);
+  const people = [[seatX, seats[0], opaque], [-seatX, seats[0], step(spec.sign ? 0.96 : 0.7, fract(hash.mul(7.31))).mul(opaque)]];
+  if (seats.length > 1) people.push([-benchX, seats[1], step(spec.sign ? 0.35 : 0.78, fract(hash.mul(3.17))).mul(opaque)]);
   people.forEach(([x, zs, present], i) => {
     const seated = () => {
       const pick = fract(hash.mul(11.7 + i * 5.3));
@@ -1515,9 +1514,7 @@ function cabinInterior(spec, o, d, hash) {
       hit(tHead, mix(pickColor(OCCUPANT_SKIN, pick).mul(0.7), vec3(0.012), hairTop));
       hit(ellipsoid(vec3(x, beltY - 0.02, zs + 0.09), vec3(0.2, 0.28, 0.12)), pickColor(OCCUPANT_CLOTHES, fract(pick.mul(3.7))));
     };
-    // (the same for every fragment of a car: an empty seat costs nothing)
-    if (i === 0) seated();
-    else If(present.greaterThan(0.5), seated);
+    If(present.greaterThan(0.5), seated);
   });
   return col;
 }
@@ -1848,7 +1845,7 @@ function taxiTopperTexture() {
  * The colour, roughness, metalness & emissive come out of one function of per-part branches (a CarSurface struct),
  * so the fragment shader evaluates each of its part's masks a single time.
  */
-function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
+function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null, clearable = false) {
   const cacheKey = `${spec.name}_${fixedColorHex ?? 'instanced'}`;
   if (_carMaterialCache.has(cacheKey)) {
     return _carMaterialCache.get(cacheKey);
@@ -2506,12 +2503,14 @@ function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
 
   // ---- The surface: per-part If branches, so each fragment only evaluates its own part's masks, each once for its
   // colour, roughness, metalness & emissive ---------------------------------------------------------------------------
-  const CarSurface = struct({ color: 'vec3', roughness: 'float', metalness: 'float', emissive: 'vec3', normal: 'vec3' }, 'CarSurface');
+  const CarSurface = struct({ color: 'vec3', roughness: 'float', metalness: 'float', emissive: 'vec3', normal: 'vec3', alpha: 'float' }, 'CarSurface');
   const surfaceFn = Fn(() => {
     const outCol = vec3(color(0x181b1f)).toVar();
     const rough = float(0.78).toVar();
     const metal = float(0.0).toVar();
     const emit = vec3(0.0).toVar();
+    const alpha = float(1.0).toVar();
+    const clear = clearable ? attribute('cabClear', 'float') : float(0.0);
     const height = float(0.0).toVar(); // relief (m), see reliefNormal
     const slope = vec3(0.0).toVar();
     // (taken here for the view ray into the cabin & the lamps: derivatives need uniform control flow)
@@ -2678,7 +2677,7 @@ function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
       const distance = positionView.z.negate();
       const cabinCol = vec3(0.02).toVar();
       If(glass.greaterThan(0.004).and(distance.lessThan(45.0)), () => {
-        cabinCol.assign(mix(cabinInterior(spec, p, objectViewRay(rayDerivatives), interiorHash), vec3(0.02), smoothstep(35.0, 45.0, distance)));
+        cabinCol.assign(mix(cabinInterior(spec, p, objectViewRay(rayDerivatives), interiorHash, clear), vec3(0.02), smoothstep(35.0, 45.0, distance)));
       });
       // Green-grey laminated glass; privacy glass behind the B-pillar on SUVs & minivans. Fresnel reflection takes
       // over towards grazing angles
@@ -2723,6 +2722,7 @@ function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
       const matte = max(seal, beltStrip).mul(one.sub(chromeBelt));
       rough.assign(mix(mix(float(PAINT_ROUGH), float(0.7), matte), float(0.045), glass));
       metal.assign(mix(mix(float(COAT), float(0.0), matte), float(COAT), glass).add(chromeBelt));
+      alpha.assign(mix(float(1.0), float(0.38), glass.mul(clear)));
 
       // The high brake light
       If(isWindow.mul(brake).greaterThan(0.5), () => {
@@ -2761,7 +2761,7 @@ function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
       emit.assign(topperCol.mul(topper.panel.mul(nightHeadlamp.mul(0.9).add(0.3)).add(topper.end.mul(0.7))));
     });
 
-    return CarSurface(outCol, rough, metal, emit, reliefNormal(rayDerivatives, height, slope));
+    return CarSurface(outCol, rough, metal, emit, reliefNormal(rayDerivatives, height, slope), alpha);
   });
 
   const mat = new THREE.MeshStandardNodeMaterial();
@@ -2773,9 +2773,36 @@ function createLoftedCarMaterial(spec, fixedColorHex = null, coatPaint = null) {
   mat.emissiveNode = surface.get('emissive');
   mat.aoNode = ao;
   mat.normalNode = surface.get('normal');
+  mat.opacityNode = surface.get('alpha');
+  mat.transparent = true;
 
   _carMaterialCache.set(cacheKey, mat);
   return mat;
+}
+
+
+function carSeats(spec) {
+  const L = carLayout(spec), cab = spec.cabin;
+  const xi = Math.min(L.belt.cowl.x, L.belt.deck.x) - 0.07;
+  const beltY = (L.belt.cowl.y + (spec.cargo ? L.belt.cowl.y : L.belt.deck.y)) / 2;
+  const seatX = xi * 0.5, benchX = xi * 0.58, y = beltY - 0.41;
+  return spec.interior.seats.map((zs, row) => ({
+    y,
+    z: zs + 0.42,
+    left: (row === 0 ? seatX : benchX),
+    right: -((row === 0 ? seatX : benchX)),
+  }));
+}
+
+function carCabin(spec, z) {
+  const L = carLayout(spec), c = L.cabin(Math.max(spec.cabin.deck, Math.min(spec.cabin.cowl, z)));
+  return {
+    beltY: c.beltY,
+    roofY: c.railY + c.h,
+    halfWidth: Math.max(c.beltX, c.railX),
+    deck: spec.cabin.deck,
+    cowl: spec.cabin.cowl
+  };
 }
 
 export {
@@ -2788,6 +2815,8 @@ export {
   buildCarGeometry,
   buildCarProxyGeometry,
   createLoftedCarMaterial,
+  carSeats,
+  carCabin,
   createCarWheelMaterial,
   carStyleCode,
   withCarSeed,

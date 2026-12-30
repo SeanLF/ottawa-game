@@ -5,19 +5,7 @@ import { happen, onHappen } from "../core/happens.ts";
 import type { Order, Person } from "../people/folk";
 import type { Board } from "../contracts/board.ts";
 import { patience } from "./chase.ts";
-import {
-  type Answer,
-  asks,
-  dims,
-  type End,
-  ended,
-  leaves as dark,
-  outlook,
-  release,
-  says,
-  termOf,
-  titled,
-} from "./end.ts";
+import { type Answer, asks, dims, type End, ended, leaves as dark, says, termOf, titled } from "./end.ts";
 import { input } from "../core/controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
 import { note, see, show } from "../core/view.ts";
@@ -57,6 +45,8 @@ import { kit } from "../shops/kit.ts";
 import { world } from "../core/world";
 import { life as lives } from "../life";
 import { type Ending, sentenced, table as aging } from "../life/rules.ts";
+import { ending, lifts, placeOf, slows } from "./ending.ts";
+import { tempo } from "../games/tempo.ts";
 import { saves } from "../saves";
 import { young } from "../you/who";
 import { fetches } from "./fetch.ts";
@@ -72,7 +62,6 @@ const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"]
   DOCTOR = 3;
 const MAILS = 10,
   LATELY = 60,
-  FAR = 140,
   SETTLED = 0.6,
   HEAD_START = 6;
 export const wanted = (
@@ -100,7 +89,8 @@ export const wanted = (
     known = 0,
     top = 0,
     chase: Awaited<ReturnType<typeof officers>> | null = null,
-    asked = false;
+    asked = false,
+    blackout: { x: number; y: number; since: number; hall?: string } | null = null;
   const cars = new Map<object, { cost: number; meant: boolean }>(),
     billed = new WeakMap<object, number>();
   const prices = (): typeof gives & Record<"vehicle", { sum?: number; pays?: number }> =>
@@ -199,25 +189,37 @@ export const wanted = (
       chase?.leave();
       if (chose === "jail") custody.until = -1;
       if (served || chose === "jail") {
-        if (!there()) site.brings(STATION.x, STATION.y);
+        if (!there()) {
+          site.brings(STATION.x, STATION.y, true);
+          blackout = { x: STATION.x, y: STATION.y, since: uni.uT.value };
+        }
         site.turn(STATION.face);
       }
       if (chose === "sorry" && steps && !served) {
-        site.brings(steps.x, steps.y);
+        site.brings(steps.x, steps.y, true);
         site.turn(steps.face);
+        blackout = { x: steps.x, y: steps.y, since: uni.uT.value };
       }
       served = false;
       return;
     }
-    const to = release(grown(), me, FAR, (p) => outlook(p, site.free));
+    const { style } = world.get(),
+      out = ending("down", 0, style),
+      spot = out.place === "hospital" ? placeOf(style) : null,
+      steps2 = out.place === "court" ? stepsOf(courtFor({ leaves: top, style })) : null;
     law = CLEAN;
     phones = [];
     life = WHOLE;
     chase?.leave();
-    if (!to) return;
-    if (me.indoors !== null && me.indoors !== undefined) site.brings(to.x, to.y);
-    else Object.assign(me, { x: to.x, y: to.y, lift: 0 });
-    site.turn(to.face);
+    if (spot) {
+      site.brings(spot.at[0], spot.at[1], true);
+      site.turn(spot.look);
+      blackout = { x: spot.at[0], y: spot.at[1], since: uni.uT.value };
+    } else if (steps2) {
+      site.brings(steps2.x, steps2.y, true);
+      site.turn(steps2.face);
+      blackout = { x: steps2.x, y: steps2.y, since: uni.uT.value };
+    }
   };
   let phones: Call<keyof typeof gives>[] = [],
     answered = 0;
@@ -283,6 +285,7 @@ export const wanted = (
     if (felled && end?.kind !== "caught") site.rises();
     felled = false;
     if (!board && !law.leaves && !end) return;
+    blackout = null;
     law = CLEAN;
     if (end?.kind === "caught") site.rises();
     if (trial?.stands) site.docks(null);
@@ -386,8 +389,19 @@ export const wanted = (
         return;
       }
       home.drops();
-      const t = uni.uT.value,
-        before = law.leaves,
+      const t = uni.uT.value;
+      if (
+        blackout &&
+        lifts({
+          open: site.open(),
+          far: Math.hypot(me.x - blackout.x, me.y - blackout.y),
+          loaded: site.loaded(blackout.x, blackout.y, blackout.hall),
+          since: blackout.since,
+          t,
+        })
+      )
+        blackout = null;
+      const before = law.leaves,
         was = end?.kind,
         off = (p: Person): number => Math.hypot(p.x - me.x, p.y - me.y),
         rings = rung(phones, t);
@@ -484,6 +498,7 @@ export const wanted = (
         trial.stands = true;
         site.rises();
         site.docks(trial.dock);
+        blackout = { x: trial.dock.x, y: trial.dock.y, since: t, hall: trial.id };
         words = tells("court");
       }
       if (trial && !trial.stands && end?.kind === "caught" && !end.court) trial = null;
@@ -497,7 +512,8 @@ export const wanted = (
         const term = termOf(end);
         served = term !== null;
         if (end.chose !== "up") lives.passes(term ?? { years: 0, dies: false });
-        site.brings(STATION.x, STATION.y);
+        site.brings(STATION.x, STATION.y, true);
+        blackout = { x: STATION.x, y: STATION.y, since: t };
       }
       if (end?.kind === "caught" && end.chose && end.at === t) {
         words = tells(
@@ -525,6 +541,7 @@ export const wanted = (
       const fresh = !life.left && t - smashed < health.smash.watches;
       if (!life.left && !thrown && t - smashed < health.smash.watches + 1) thrown = lies(-1, Infinity);
       if (!life.left && !fresh && end?.kind !== "caught" && was !== "caught") {
+        tempo.slow(slows.seconds, slows.share);
         end = { kind: "caught", since: t, ride: "", hurt: true };
         words = blown ? "" : tells("down");
         caught();
@@ -555,6 +572,7 @@ export const wanted = (
         blank();
       }
       if (end?.kind === "caught" && !end.hurt && was !== "caught") {
+        tempo.slow(slows.seconds, slows.share);
         if (!sheet.has("memorial") && !sheet.has("jet")) happen("caught", undefined, top);
         if (!sheet.has("memorial")) summons();
         end = {
@@ -589,19 +607,20 @@ export const wanted = (
         ...(last &&
           !end &&
           !sheet.has("memorial") && { bill: { sum: due(sheet, prices(), again, past()), last: gives[last].charge } }),
-        ...((law.leaves || end) && {
-          leaves: {
-            now: law.leaves,
-            of: rules.most,
-            fades: Math.round(fades(law, t, limits) * 20) / 20,
-            hidden,
-            why: end
-              ? ""
-              : reason(law, t, rules) ||
-                (door && !near && !hidden ? "They wait at the door" : "") ||
-                (law.leaves && hidden && changed(search, looks) > 0 ? "They look for somebody else" : ""),
-          },
-        }),
+        ...(law.leaves > 0 &&
+          end?.kind !== "caught" && {
+            leaves: {
+              now: law.leaves,
+              of: rules.most,
+              fades: Math.round(fades(law, t, limits) * 20) / 20,
+              hidden,
+              why: end
+                ? ""
+                : reason(law, t, rules) ||
+                  (door && !near && !hidden ? "They wait at the door" : "") ||
+                  (law.leaves && hidden && changed(search, looks) > 0 ? "They look for somebody else" : ""),
+            },
+          }),
         arrows: arrows.map((a) => Math.round(a * 20) / 20),
         counts: [],
         sight: "off",
@@ -620,7 +639,7 @@ export const wanted = (
           ...((!end.hurt || owes.length > 0) && end.chose !== "jail" && !termOf(end) && { owes }),
         }),
         again: false,
-        dims: dims(end, t),
+        dims: dims(end, t) || blackout !== null,
         ...(t < mail.until && !law.leaves && end?.kind !== "caught" && { mail: mail.rows }),
       };
     },
