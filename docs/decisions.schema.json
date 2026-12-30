@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["date", "decision", "because"],
+    "additionalProperties": false,
+    "properties": {
+      "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "decision": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "because": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "supersedes": { "type": "string", "minLength": 1, "maxLength": 120 }
+    }
+  }
+}

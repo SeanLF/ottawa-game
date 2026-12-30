@@ -1,0 +1,24 @@
+- date: 2026-12-27
+  decision: AGPL for the code; the game is public and meant for the community and public planners
+  because: others may build on it but have to share, and public funds are the aim
+- date: 2026-12-27
+  decision: WebGPU for the whole game, without a flag; old shaders are thrown away, not converted
+  because: adapting the old renderer cost more than new node materials
+- date: 2026-12-27
+  decision: looks come from three.js first, then a free library or model, then our own code
+  because: the ready pieces were better and cheaper than what we wrote
+- date: 2026-12-28
+  decision: every object is composed of shared parts with variants
+  because: a repair in a private copy never reached the others
+- date: 2026-12-29
+  decision: no showpiece; work is ranked by how much of the city it reaches
+  because: the city is the product
+- date: 2026-12-29
+  decision: changes go to the private link first, without a review or push for each
+  because: trying a change at once finds more than a review; one review comes before the next push
+- date: 2026-12-29
+  decision: a city replaces its layers from one table; it does not draw over another city
+  because: each layer decided for itself and left gaps and doubles
+- date: 2026-12-30
+  decision: the phone sets the memory limit; smaller pictures, sounds and shadows only on phones and tablets
+  because: Safari closed the page near 2,000 MB while the Mac had room

@@ -10,3 +10,15 @@
   check: src/checks/walls.gpu.ts draws the walls on the real graphics card
 - mistake: levelling to the laser scan flattened the walls of four buildings that were drawn by hand and never scanned
   check: src/parts/scan.test.ts keeps a hand-drawn height
+- mistake: the format check was red for days because shipping to the private link ran only some of the checks
+  check: the gate runs every check task, and so does the script that ships to the private link
+- mistake: the page grew until the phone closed it, and hand-made measurements disagreed by hundreds of MB
+  check: mise run memory, against tools/memory.json, before every ship
+- mistake: the walls were copied on every frame to count them; scrambled names in the profile hid it
+- mistake: surfaces stayed white, black or plain in many places, and each was found by eye
+- mistake: a fault was called fixed and came back, such as doors, a mall entrance and a dip in the ground
+  no_matcher: each is another place; a line on the board closes only with a check that failed before
+- mistake: one reported spot was patched while the shared part stayed wrong everywhere else
+  no_matcher: it is a judgement; how-we-make-work says to fix the lowest layer that can carry it
+- mistake: a distance limit of our own hid buildings that three.js would have handled
+  no_matcher: it is a habit; a card names the three.js page or example that was read

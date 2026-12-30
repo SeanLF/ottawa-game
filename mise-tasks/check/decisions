@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="docs/decisions.yaml matches its schema and only grows: a changed decision is a new row that supersedes"
+set -euo pipefail
+check-jsonschema --schemafile docs/decisions.schema.json docs/decisions.yaml
+gone=$(git diff origin/main -- docs/decisions.yaml | grep -E '^-([^-]|$)' || true)
+[ -z "$gone" ] || {
+  echo "decisions: rows already pushed were changed; add a row with supersedes instead:" >&2
+  echo "$gone" >&2
+  exit 1
+}
