@@ -21,8 +21,6 @@ import type { Yard } from "./wheels.ts";
 
 import finish from "./fine-paint.json" with { type: "json" };
 import { vec3 } from "three/tsl";
-import { me } from "../core/core";
-import { CUT } from "../people/aboard";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type Beacons = readonly [number, number, number][];
@@ -148,6 +146,7 @@ export const fineCars = (scene: THREE.Scene, yard: Yard, wears: Wears) => {
     size = cars.maxInstanceCount,
     fleets = new Map<number, Fleet>(),
     hidden = new Uint8Array(size),
+    cleared = new Set<number>(),
     matrix = new THREE.Matrix4(),
     colour = new THREE.Vector4(),
     wheels = wheelPoses();
@@ -187,12 +186,9 @@ export const fineCars = (scene: THREE.Scene, yard: Yard, wears: Wears) => {
       if (!fleet) continue;
       const index = fleet.used++,
         lamps = fineLamps(colour.w);
-      cars.getMatrixAt(slot, matrix);
-      const at = matrix.elements,
-        far = Math.hypot(at[12] - me.x, at[14] + me.y) + me.lift * 0.6;
-      matrix.scale(fleet.scale);
+      cars.getMatrixAt(slot, matrix).scale(fleet.scale);
       fleet.body.setMatrixAt(index, matrix);
-      fleet.clear.setX(index, far < CUT ? 1 : 0);
+      fleet.clear.setX(index, cleared.has(slot) ? 1 : 0);
       fleet.paint.setXYZ(index, finePaint(colour.x, 16), finePaint(colour.x, 8), finePaint(colour.x, 0));
       fleet.state.setXYZW(index, fineBrake(colour.w), 0, 0, withCarSeed(0, slot));
       fleet.lamps.setXYZW(index, lamps & 1, (lamps >> 1) & 1, (lamps >> 2) & 1, (lamps >> 3) & 1);
@@ -204,6 +200,7 @@ export const fineCars = (scene: THREE.Scene, yard: Yard, wears: Wears) => {
   const place = () => {
     for (const fleet of fleetList) fleet.used = 0;
     if (cars.visible) collect();
+    cleared.clear();
     for (const { body, wheels, paint, state, lamps, clear, used } of fleetList) {
       show(body, used);
       show(wheels, used * wheelsPerCar);
@@ -212,6 +209,9 @@ export const fineCars = (scene: THREE.Scene, yard: Yard, wears: Wears) => {
   };
   const beacons = (geometry: number, paint: number): Beacons | undefined =>
     fineSlot(true, paint, geometry, fleets)?.beacons;
-  const smooth = (kind: number): boolean => fleets.has(shapeAt[kind * 2]);
-  return { restore, place, beacons, smooth };
+  const smooth = (kind: number): boolean => fleets.has(shapeAt[kind * 2]),
+    clear = (slot: number): void => {
+      cleared.add(slot);
+    };
+  return { restore, place, beacons, smooth, clear };
 };

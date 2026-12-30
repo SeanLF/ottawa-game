@@ -15,6 +15,7 @@ export function buildCarGeometry(spec: BodySpec, includeWheels?: boolean): Buffe
 export function buildSteerableWheelGeo(spec: BodySpec, side: -1 | 1): BufferGeometry;
 export function buildLightbarGeometry(spec: BodySpec): BufferGeometry;
 export function carSeats(spec: BodySpec): { y: number; z: number; left: number; right: number }[];
+export function carCabin(spec: BodySpec, z: number): { beltY: number; roofY: number; halfWidth: number; deck: number; cowl: number };
 export function createLoftedCarMaterial(
   spec: BodySpec,
   fixedColorHex?: number | null,

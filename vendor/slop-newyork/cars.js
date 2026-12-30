@@ -2785,13 +2785,24 @@ function carSeats(spec) {
   const L = carLayout(spec), cab = spec.cabin;
   const xi = Math.min(L.belt.cowl.x, L.belt.deck.x) - 0.07;
   const beltY = (L.belt.cowl.y + (spec.cargo ? L.belt.cowl.y : L.belt.deck.y)) / 2;
-  const seatX = xi * 0.5, benchX = xi * 0.58, y = beltY - 0.52;
+  const seatX = xi * 0.5, benchX = xi * 0.58, y = beltY - 0.41;
   return spec.interior.seats.map((zs, row) => ({
     y,
     z: zs + 0.42,
     left: (row === 0 ? seatX : benchX),
     right: -((row === 0 ? seatX : benchX)),
   }));
+}
+
+function carCabin(spec, z) {
+  const L = carLayout(spec), c = L.cabin(Math.max(spec.cabin.deck, Math.min(spec.cabin.cowl, z)));
+  return {
+    beltY: c.beltY,
+    roofY: c.railY + c.h,
+    halfWidth: Math.max(c.beltX, c.railX),
+    deck: spec.cabin.deck,
+    cowl: spec.cabin.cowl
+  };
 }
 
 export {
@@ -2805,6 +2816,7 @@ export {
   buildCarProxyGeometry,
   createLoftedCarMaterial,
   carSeats,
+  carCabin,
   createCarWheelMaterial,
   carStyleCode,
   withCarSeed,

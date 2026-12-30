@@ -2436,9 +2436,13 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         ) as unknown as THREE.Color,
       );
       if (folk && !bike && !team && !r.sunk && far < CUT && fine.smooth(r.kind)) {
-        for (const s of seatsFor(make.id, r.own)) {
-          seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
-          folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false);
+        const seats = seatsFor(make.id, r.own);
+        if (seats.length) {
+          for (const s of seats) {
+            seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
+            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false);
+          }
+          fine.clear(slot);
         }
       }
       if (bike) {
