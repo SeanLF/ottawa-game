@@ -1,0 +1,101 @@
+import type { Page } from "playwright";
+import plan from "./memory.json" with { type: "json" };
+import { keptIn, type Reading, wrongIn } from "./memory-read.ts";
+
+process.env.DEBUG = "pw:browser";
+const { devices, webkit } = await import("playwright");
+type Memory = Record<"attributesSize" | "indexAttributesSize" | "texturesSize" | "total", number>;
+const base = process.argv[2] ?? "http://127.0.0.1:8489/",
+  { defaultBrowserType: _, ...device } = devices[plan.device],
+  kept = new Map<string, number>(),
+  mb = (bytes: number): number => Math.round(bytes / 2 ** 20);
+
+const tell = process.stderr.write.bind(process.stderr);
+process.stderr.write = ((text: string, ...rest: []) => {
+  if (!text.includes("pw:browser")) return tell(text, ...rest);
+  for (const line of text.split("\n")) keptIn(kept, line);
+  return true;
+}) as typeof process.stderr.write;
+
+const EARLY = `navigator.getGamepads = () => [];
+localStorage.setItem("welcomed", "1");
+Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => 5 });
+window.__THREE_DEVTOOLS__ = new EventTarget();
+window.__THREE_DEVTOOLS__.addEventListener("observe", ({ detail }) => {
+  if (detail.isWebGPURenderer || detail.isRenderer) window.watched = detail;
+});`;
+const read = async (page: Page, step: string): Promise<Reading> => {
+  kept.clear();
+  for (let k = 0; k < 2; k += 1) {
+    await page.requestGC();
+    await page.waitForTimeout(700);
+  }
+  if (!kept.size) throw new Error(`${step}: Safari told nothing about its clean-up, so the page was not measured`);
+  const memory = await page.evaluate(() => ({
+      ...(window as unknown as { watched: { info: { memory: Memory } } }).watched.info.memory,
+    })),
+    reading = {
+      step,
+      page: Math.round(Math.max(0, ...kept.values())),
+      textures: mb(memory.texturesSize),
+      shapes: mb(memory.attributesSize + memory.indexAttributesSize),
+      graphics: mb(memory.total),
+    };
+  console.log(JSON.stringify(reading));
+  return reading;
+};
+const steps: Record<string, (page: Page) => Promise<void>> = {
+  menu: async (page) => {
+    const menu = page.getByRole("dialog").first();
+    await page.getByRole("button", { name: "Menu", exact: true }).tap();
+    for (const name of plan.tabs) {
+      const tab = menu.getByRole("tab", { name, exact: true });
+      await tab.tap();
+      await menu.getByRole("tab", { name, exact: true, selected: true }).waitFor({ timeout: 5000 });
+      await page.waitForTimeout(500);
+    }
+    await menu.getByRole("button", { name: "Close", exact: true }).tap();
+    await menu.waitFor({ state: "hidden", timeout: 5000 });
+  },
+  turn: async (page) => {
+    for (const [width, height] of [
+      [393, 660],
+      [734, 343],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(900);
+      const wide = await page.evaluate(() => {
+        const { width: w, height: h } = document.querySelector("canvas")!.getBoundingClientRect();
+        return [Math.round(w), Math.round(h)];
+      });
+      if (wide.join() !== [width, height].join())
+        throw new Error(`turned to ${width}x${height}, the picture is ${wide}`);
+    }
+  },
+};
+
+const log = { JSC_logGC: "1", __XPC_JSC_logGC: "1" },
+  browser = await webkit.launch({
+    env: { ...(process.env as Record<string, string>), ...log },
+  });
+try {
+  const page = await (await browser.newContext(device)).newPage();
+  await page.addInitScript(EARLY);
+  await page.goto(`${base}?${plan.query}`, { waitUntil: "commit" });
+  await page.waitForFunction(() => document.documentElement.dataset.open !== undefined, undefined, { timeout: 30_000 });
+  await page.waitForTimeout(plan.settle * 1000);
+  const readings = [await read(page, "open")];
+  await page.getByRole("button", { name: "Skip" }).tap();
+  await page.waitForTimeout(plan.sound * 1000);
+  readings.push(await read(page, "sound"));
+  for (const [name, act] of Object.entries(steps))
+    for (let round = 1; round <= plan.rounds; round += 1) {
+      await act(page);
+      if (round === 1 || round === plan.rounds) readings.push(await read(page, `${name} ${round}`));
+    }
+  const wrong = wrongIn(readings, plan);
+  for (const line of wrong) console.error(line);
+  if (wrong.length) process.exitCode = 1;
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,22 @@
+{
+  "device": "iPhone 15 Pro landscape",
+  "query": "style=today&month=7&hour=11&weather=sun",
+  "settle": 14,
+  "rounds": 3,
+  "most": {
+    "page": 1300,
+    "textures": 180,
+    "shapes": 115
+  },
+  "growth": {
+    "page": 25,
+    "graphics": 10
+  },
+  "sound": 5,
+  "tabs": [
+    "Character",
+    "World",
+    "Comfort",
+    "Controls"
+  ]
+}

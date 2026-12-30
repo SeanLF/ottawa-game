@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="What the phone page keeps in Safari: page, textures and shapes after opening, sound, menus and turning, against tools/memory.json (URL=running page skips the build)"
+#MISE depends=["deps"]
+set -euo pipefail
+if [ -n "${URL:-}" ]; then exec node tools/memory.ts "$URL"; fi
+port=${MEMORY_PORT:-8489}
+out=$(mktemp -d)
+npx vite build --logLevel error --outDir "$out/page" --emptyOutDir
+node_modules/.bin/vite preview --logLevel error --port "$port" --strictPort --host 127.0.0.1 --outDir "$out/page" 2>/dev/null &
+server=$!
+trap 'kill "$server" 2>/dev/null || true; rm -rf "$out"' EXIT
+curl --silent --fail --retry 20 --retry-delay 1 --retry-connrefused --output /dev/null "http://127.0.0.1:$port/"
+kill -0 "$server"
+node tools/memory.ts "http://127.0.0.1:$port/"
