@@ -1,4 +1,4 @@
-import { Color, PointLight, SpotLight, type Object3D } from "three";
+import { Color, Group, PointLight, SpotLight, type Object3D } from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import type { Kind, Light } from "../design/item-kind.ts";
 import rules from "./lamps.json" with { type: "json" };
@@ -145,15 +145,23 @@ export const lamps = (scene: Object3D) => {
   const round = Array.from({ length: rules.most }, () => new PointLight(0xffffff, 0, 1, 2)),
     shaded = Array.from({ length: rules.most }, () => new SpotLight(0xffffff, 0, 1, rules.cone, rules.soft, 2)),
     lights = [...round, ...shaded],
+    street = new Group(),
     powers = new Map<PointLight | SpotLight, number>();
   let edge: number = rules.far;
+  street.visible = false;
+  const update = street.updateMatrixWorld.bind(street);
+  street.updateMatrixWorld = (force) => {
+    if (street.visible) update(force);
+  };
   for (const light of lights) {
     light.visible = false;
-    scene.add(light);
+    street.add(light);
   }
+  scene.add(street);
   let seen = { night: 0, x: 0, y: 0 };
   const glow = (night: number, x: number, y: number): void => {
     seen = { night, x, y };
+    street.visible = night > 0.02;
     for (const light of lights) {
       const power = powers.get(light),
         share = power === undefined ? 0 : fade(Math.hypot(light.position.x - x, light.position.z + y), edge);
