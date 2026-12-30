@@ -4,9 +4,9 @@
   "settle": 14,
   "rounds": 3,
   "most": {
-    "page": 1300,
+    "page": 1240,
     "textures": 180,
-    "shapes": 150
+    "shapes": 128
   },
   "growth": {
     "page": 25,
