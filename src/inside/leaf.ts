@@ -1,6 +1,7 @@
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GetWoodPreset, WoodGenuses, WoodNodeMaterial } from "three/addons/materials/WoodNodeMaterial.js";
 import * as THREE from "three/webgpu";
+import type { Point } from "./plan.ts";
 import { mix, normalGeometry } from "three/tsl";
 import sizes from "./doors.json" with { type: "json" };
 
@@ -28,14 +29,70 @@ export const panels = (wide: number, high: number): Panel[] => {
     Array.from({ length: columns }, (_, c) => ({ x: stile + c * (w + stile), y: from, w, h: to - from })),
   );
 };
-const rect = <T extends THREE.Path>(path: T, { x, y, w, h }: Panel): T => {
-  path.moveTo(x, y);
-  path.lineTo(x + w, y);
-  path.lineTo(x + w, y + h);
-  path.lineTo(x, y + h);
-  path.closePath();
-  return path;
+const EPS = 1e-4;
+type Ring = readonly Point[];
+interface Cut {
+  outline: Ring;
+  open: number;
+}
+const areaOf = (ring: Ring): number =>
+  Math.abs(
+    ring.reduce((sum, [x, y], k) => {
+      const [a, b] = ring[(k + 1) % ring.length];
+      return sum + x * b - a * y;
+    }, 0),
+  ) / 2;
+const topAt = (outline: Ring, x: number): number => {
+  let top = -Infinity;
+  for (let k = 0; k < outline.length; k += 1) {
+    const [ax, ay] = outline[k],
+      [bx, by] = outline[(k + 1) % outline.length];
+    if (Math.abs(bx - ax) < 1e-12) {
+      if (Math.abs(x - ax) < 1e-9) top = Math.max(top, ay, by);
+      continue;
+    }
+    if (x < Math.min(ax, bx) - 1e-9 || x > Math.max(ax, bx) + 1e-9) continue;
+    const t = Math.max(0, Math.min(1, (x - ax) / (bx - ax)));
+    top = Math.max(top, ay + (by - ay) * t);
+  }
+  return top;
 };
+const leafRing = (outline: Ring, wide: number, open: number): Point[] => {
+  const a = -open,
+    b = -open + wide,
+    xs = [...new Set([a, b, ...outline.map(([x]) => x).filter((x) => x > a + 1e-9 && x < b - 1e-9)])].sort(
+      (p, q) => p - q,
+    ),
+    top = xs.map((x): Point => [x + open, topAt(outline, x)]);
+  return [[0, 0], [wide, 0], ...top.reverse()];
+};
+const clipField = (
+  { outline, open }: Cut,
+  { x0, x1, y0, cap, off }: { x0: number; x1: number; y0: number; cap: number; off: number },
+): Point[] | null => {
+  const limit = (u: number): number => Math.min(cap, topAt(outline, -open + u) - L.rail + off);
+  if (x1 - x0 < 1e-4 || limit(x1) < y0 + EPS) return null;
+  let from = x0;
+  if (limit(x0) <= y0 + EPS) {
+    let [lo, hi] = [x0, x1];
+    for (let k = 0; k < 40; k += 1) {
+      const mid = (lo + hi) / 2;
+      if (limit(mid) > y0 + EPS) hi = mid;
+      else lo = mid;
+    }
+    from = hi;
+  }
+  const xs = [x0, x1, from, ...outline.map(([x]) => x + open)]
+    .filter((u) => u >= from - 1e-9 && u <= x1 + 1e-9)
+    .filter((u, k, all) => all.findIndex((v) => Math.abs(v - u) < 1e-9) === k)
+    .sort((p, q) => p - q);
+  if (xs.length < 2) return null;
+  const top = xs.map((u): Point => [u, limit(u)]),
+    ring: Point[] = [[from, y0], [x1, y0], ...top.reverse()];
+  return areaOf(ring) > 1e-6 ? ring : null;
+};
+const shapeOf = (ring: Ring): THREE.Shape => new THREE.Shape(ring.map(([x, y]) => new THREE.Vector2(x, y)));
+const pathOf = (ring: Ring): THREE.Path => new THREE.Path(ring.map(([x, y]) => new THREE.Vector2(x, y)));
 const slab = (shape: THREE.Shape, thick: number, bevel: number, rise: number): THREE.BufferGeometry =>
   new THREE.ExtrudeGeometry(shape, {
     depth: thick - 2 * rise,
@@ -51,25 +108,38 @@ const joined = (list: THREE.BufferGeometry[]): THREE.BufferGeometry => {
   for (const one of list) one.dispose();
   return whole;
 };
-export const leafOf = (wide: number, high: number): THREE.BufferGeometry => {
-  const fields = panels(wide, high),
-    frame = rect(new THREE.Shape(), { x: 0, y: 0, w: wide, h: high });
-  frame.holes = fields.map((p) => rect(new THREE.Path(), p));
+export const leafOf = (outline: Ring, wide: number): THREE.BufferGeometry => {
+  const open = Math.max(...outline.map(([x]) => Math.abs(x))),
+    high = Math.max(...outline.map(([, y]) => y)),
+    cut: Cut = { outline, open },
+    fields = panels(wide, high).flatMap((p) => {
+      const hole = clipField(cut, { x0: p.x, x1: p.x + p.w, y0: p.y, cap: p.y + p.h, off: 0 });
+      if (!hole) return [];
+      const gap = L.gap,
+        back = clipField(cut, {
+          x0: p.x - 0.02,
+          x1: p.x + p.w + 0.02,
+          y0: p.y - 0.02,
+          cap: p.y + p.h + 0.02,
+          off: 0.02,
+        }),
+        inner = clipField(cut, {
+          x0: p.x + gap,
+          x1: p.x + p.w - gap,
+          y0: p.y + gap,
+          cap: p.y + p.h - gap,
+          off: -gap,
+        });
+      return [{ hole, back, inner }];
+    }),
+    frame = shapeOf(leafRing(outline, wide, open));
+  frame.holes = fields.map(({ hole }) => pathOf(hole));
   return joined([
     slab(frame, L.thick, 0.008, 0.008),
-    ...fields.flatMap((p) => {
-      const gap = L.gap,
-        inner = { x: p.x + gap, y: p.y + gap, w: p.w - 2 * gap, h: p.h - 2 * gap };
-      return [
-        slab(
-          rect(new THREE.Shape(), { x: p.x - 0.02, y: p.y - 0.02, w: p.w + 0.04, h: p.h + 0.04 }),
-          L.thick * 0.35,
-          0.001,
-          0.001,
-        ),
-        slab(rect(new THREE.Shape(), inner), L.thick * 0.86, L.slope, L.thick * 0.24),
-      ];
-    }),
+    ...fields.flatMap(({ back, inner }) => [
+      ...(back ? [slab(shapeOf(back), L.thick * 0.35, 0.001, 0.001)] : []),
+      ...(inner ? [slab(shapeOf(inner), L.thick * 0.86, L.slope, L.thick * 0.24)] : []),
+    ]),
   ]);
 };
 export const pullOf = (wide: number, high: number): THREE.BufferGeometry => {
