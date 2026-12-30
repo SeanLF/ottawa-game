@@ -607,19 +607,20 @@ export const wanted = (
         ...(last &&
           !end &&
           !sheet.has("memorial") && { bill: { sum: due(sheet, prices(), again, past()), last: gives[last].charge } }),
-        ...((law.leaves || end) && {
-          leaves: {
-            now: law.leaves,
-            of: rules.most,
-            fades: Math.round(fades(law, t, limits) * 20) / 20,
-            hidden,
-            why: end
-              ? ""
-              : reason(law, t, rules) ||
-                (door && !near && !hidden ? "They wait at the door" : "") ||
-                (law.leaves && hidden && changed(search, looks) > 0 ? "They look for somebody else" : ""),
-          },
-        }),
+        ...(law.leaves > 0 &&
+          end?.kind !== "caught" && {
+            leaves: {
+              now: law.leaves,
+              of: rules.most,
+              fades: Math.round(fades(law, t, limits) * 20) / 20,
+              hidden,
+              why: end
+                ? ""
+                : reason(law, t, rules) ||
+                  (door && !near && !hidden ? "They wait at the door" : "") ||
+                  (law.leaves && hidden && changed(search, looks) > 0 ? "They look for somebody else" : ""),
+            },
+          }),
         arrows: arrows.map((a) => Math.round(a * 20) / 20),
         counts: [],
         sight: "off",
