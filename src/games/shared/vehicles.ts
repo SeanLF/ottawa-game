@@ -4,7 +4,7 @@ export interface Hull extends Car {
   fleet?: string;
   model?: string;
 }
-export interface ParkedLike {
+interface ParkedLike {
   x: number;
   y: number;
   z: number;
