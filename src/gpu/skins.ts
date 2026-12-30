@@ -49,7 +49,7 @@ import { aged, copperSkin, patinaOf } from "./copper.ts";
 import { stoneWall } from "./stone.ts";
 import { knownOf } from "./known.ts";
 import { flatRoof } from "./felt.ts";
-import { type Finish, FINISHES } from "./part.ts";
+import { type Finish, FINISHES, SURFACE_DEFAULT, SURFACES } from "./part.ts";
 import { carved } from "./carved.ts";
 import { LEFT_ON, openings, type Wall } from "./openings.ts";
 import { flameHere } from "./years.ts";
@@ -69,7 +69,7 @@ interface Coat {
   from?: readonly [number, number];
   bump?: number;
   hue?: number;
-  dirt?: number;
+  dirt?: number | F;
   gloss?: number;
 }
 
@@ -279,8 +279,15 @@ const lookOf = (finish: F, sources: Record<Finish, Stuff>): Faceted =>
     );
     return out;
   })() as unknown as Faceted;
+const surfaceValue = (id: Wall["id"], key: keyof typeof SURFACE_DEFAULT): F =>
+  [...SURFACES].reduce<F>((amount, [look, options]) => {
+    const value = options[key];
+    return value === undefined ? amount : (select(id.equal(look), float(value), amount) as F);
+  }, float(SURFACE_DEFAULT[key]));
+
 export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.DoubleSide): THREE.NodeMaterial => {
   const seen = openings(from),
+    dirt = surfaceValue(from.id, "wear"),
     dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
     slope = pitched(seen.tone as unknown as V3),
     tone = mix(
@@ -292,7 +299,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
       paint: painted(world, tone, 0.72, "thing"),
       metal: metal(world, tone),
       boards: coat(world, { set: "boards", wide: 1.57, bump: 0.9, gloss: 0.15 }, tone, "thing"),
-      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2 }, tone, "thing"),
+      ashlar: coat(world, { set: "ashlar", wide: 2.05, bump: 1.2, dirt }, tone, "thing"),
       brick: coat(world, { set: "brick", wide: 2.5, bump: 1.1, hue: 0.3 }, fired(tone), "thing"),
       copper: copperSkin(world, patinaOf(tone)),
     };
@@ -327,7 +334,7 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
     neonAt = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2;
   const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x as unknown as F, interior.detail));
   part.emissiveNode = seen.shop.greaterThan(0.5).select(paneGlow, paneTint);
-  return carved(flatRoof(world, part));
+  return carved(flatRoof(world, part, surfaceValue(from.id, "roofLight")));
 };
 export const houseSkins = (world: World): Record<Skin, THREE.NodeMaterial> => {
   const [brick, ashlar, rubble, render, boards, slate] = [

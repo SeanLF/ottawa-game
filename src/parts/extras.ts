@@ -1,3 +1,4 @@
+import { type BayRow, openingsIn } from "./bay-rows.ts";
 import { covers, edges, type Part, topAt, type Wall } from "./shape.ts";
 import type { sheet } from "./sheet.ts";
 
@@ -464,18 +465,6 @@ export const recess = (
   }
   piece(from, [w.a[2], w.b[2]], 0, long);
 };
-interface BayRowBase {
-  first: number;
-  wide: number;
-  from: number;
-  to: number;
-  look?: string;
-  tone?: number[];
-  deep?: number;
-  bow?: number;
-  edge?: number[];
-}
-type BayRow = (BayRowBase & { every: number; last: number }) | (BayRowBase & { every?: undefined; last?: undefined });
 interface BaysOptions {
   look: string;
   tone?: number[];
@@ -501,14 +490,7 @@ export const bays = (
     top = Math.min(w.a[2], w.b[2]),
     low = Math.max(...w.down),
     high = Math.max(w.a[2], w.b[2]);
-  const holes = rows
-    .flatMap((r) =>
-      Array.from({ length: r.every ? Math.floor((r.last - r.first) / r.every + 1.01) : 1 }, (_, k) => {
-        const u = (r.first + k * (r.every ?? 0) - start) * turn;
-        return { r, u0: u - r.wide / 2, u1: u + r.wide / 2, z0: r.from, z1: r.to };
-      }),
-    )
-    .filter((h) => h.u0 > 0.1 && h.u1 < long - 0.1 && h.z0 > low && h.z1 < top);
+  const holes = openingsIn(rows, { start, turn, long, low, top });
   const at = (u: number, d: number, z: number): Point => [
       w.a[0] + way[0] * u - w.n[0] * d,
       w.a[1] + way[1] * u - w.n[1] * d,
