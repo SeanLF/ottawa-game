@@ -64,6 +64,26 @@
     if (navigator.maxTouchPoints > 1) setInterval(fit, 500);
   }
 </script>
+<script id="height">
+  /* With its toolbar hidden, Safari on an iPhone sometimes keeps the height from before. A new viewport line makes it measure again. */
+  if (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 500) {
+    const line = document.querySelector("meta[name=viewport]"), whole = line.content, free = document.createElement("i");
+    free.style.cssText = "position:fixed;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none";
+    document.body.append(free);
+    let tries = 0, busy = false;
+    const back = () => { line.content = whole; busy = false; };
+    const measure = () => {
+      const high = free.offsetHeight, short = innerWidth > innerHeight && high < outerHeight && innerHeight < high - 1;
+      if (!short) tries = busy ? tries : 0;
+      if (!short || busy || tries > 2) return;
+      busy = true;
+      tries += 1;
+      line.content = "width=device-width";
+      setTimeout(back, 1000);
+    };
+    setInterval(measure, 1000);
+  }
+</script>
 <script>
   {
     /* For some seconds after a release the page can be there before its scripts are. So while nothing stands yet, it asks again. */

@@ -12,10 +12,12 @@ import {
   nextGate,
   overlaps,
   type Road,
+  seek,
   settle,
   spotOn,
   type Turn,
 } from "./junction.ts";
+import { beside, trimmed } from "./roads.ts";
 
 const road = (a: number, b: number, at: number[], more: Partial<Road> = {}): Road => ({
   ends: [a, b],
@@ -360,4 +362,79 @@ test("painted arrows win over the guess, and an arrow without a street is ignore
     [["left"], ["on"], ["on", "right"]],
   );
   assert.deepEqual(allowed(2, [{ turn: "on", many: 2 }], [1, 2]), [["on"], ["on"]]);
+});
+
+test("seek finds crossings as before without making arrays for each pair", () => {
+  const BODY = 2.3,
+    ACROSS = 0.7;
+  let seed = 20260305;
+  const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const roads: Road[] = [];
+  for (let k = 0; k < 60; k += 1) {
+    const x = -100 + next() * 200,
+      y = -100 + next() * 200,
+      angle = next() * Math.PI,
+      len = 60 + next() * 80,
+      dx = Math.cos(angle) * len,
+      dy = Math.sin(angle) * len;
+    roads.push(
+      road(k, k + 1, [x - dx / 2, y - dy / 2, x + dx / 2, y + dy / 2], {
+        rank: (k % 3) - 1,
+        up: k % 5 === 0,
+      }),
+    );
+  }
+  const trim = Array.from({ length: 61 }, () => 0);
+  const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, mark: number[]): number[][] =>
+    Array.from({ length: f + b }, (_, k) =>
+      trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), mark[ends[0]], mark[ends[1]]),
+    );
+  function* plain(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
+    const cells = new Map<number, [x: number, y: number, way: number, dx: number, dy: number][]>(),
+      out: [number, number][] = [],
+      at = (x: number, y: number) => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
+    const joined = (a: Road, b: Road) => a.ends.some((n) => !trim[n] && b.ends.includes(n));
+    for (const [k, w] of roads.entries()) {
+      if (k % 40 === 39) yield;
+      for (const line of lanesOf(w, trim))
+        for (let q = 2; q < line.length; q += 2) {
+          const ux = line[q] - line[q - 2],
+            uy = line[q + 1] - line[q - 1],
+            n = Math.max(1, Math.ceil(Math.hypot(ux, uy) / 2));
+          for (let p = 0; p < n; p += 1) {
+            const l = Math.hypot(ux, uy) || 1,
+              x = line[q - 2] + (ux * p) / n,
+              y = line[q - 1] + (uy * p) / n,
+              c = at(x, y),
+              had = cells.get(c),
+              one: [number, number, number, number, number] = [x, y, k, ux / l, uy / l];
+            if (had) had.push(one);
+            else cells.set(c, [one]);
+          }
+        }
+    }
+    let done = 0;
+    for (const list of cells.values())
+      for (const [x, y, k, dx, dy] of list) {
+        if ((done += 1) % 2000 === 0) yield;
+        let hit = false;
+        for (let i = -1; i < 2 && !hit; i += 1)
+          for (let j = -1; j < 2 && !hit; j += 1)
+            hit = (cells.get(at(x + i * BODY, y + j * BODY)) ?? []).some(
+              ([u, v, o, ex, ey]) =>
+                o !== k &&
+                roads[o].up === roads[k].up &&
+                Math.hypot(u - x, v - y) < BODY &&
+                (Math.min(roads[o].rank, roads[k].rank) >= 0 ||
+                  (roads[o].rank !== roads[k].rank && Math.abs(dx * ex + dy * ey) < ACROSS)) &&
+                !joined(roads[o], roads[k]),
+            );
+        if (hit) out.push([x, y]);
+      }
+    return out;
+  }
+  const before = [...plain(roads, trim)],
+    after = [...seek(roads, trim)];
+  assert.ok(after.length > 0);
+  assert.deepEqual(after, before);
 });

@@ -136,3 +136,30 @@ test("a report counts for three minutes and only when it can be true", () => {
   assert.ok(fresh(1000, 1179) && !fresh(1000, 1180));
   assert.ok(fits(600) && fits(-60) && !fits(7200) && !fits(-900));
 });
+test("nearest gives the same place and offset without building an object for each piece", () => {
+  const plain = ({ at, far }: { at: Float64Array; far: Float64Array }, x: number, y: number) => {
+    let best = { s: 0, off: Infinity };
+    for (let k = 1; k < far.length; k += 1) {
+      const ax = at[k * 2 - 2],
+        ay = at[k * 2 - 1],
+        ux = at[k * 2] - ax,
+        uy = at[k * 2 + 1] - ay,
+        l = ux * ux + uy * uy || 1,
+        t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / l)),
+        off = Math.hypot(x - ax - ux * t, y - ay - uy * t);
+      if (off < best.off) best = { s: far[k - 1] + (far[k] - far[k - 1]) * t, off };
+    }
+    return best;
+  };
+  const path = open(corner).path(0);
+  let seed = 424242;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  for (let n = 0; n < 2000; n += 1) {
+    const x = rnd() * 1400 - 100,
+      y = rnd() * 1400 - 100;
+    assert.deepEqual(nearest(path, x, y), plain(path, x, y));
+  }
+});

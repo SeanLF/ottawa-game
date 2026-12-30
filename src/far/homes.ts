@@ -40,7 +40,7 @@ const fewer = (p: Piece): Fewer => {
 };
 export const homes = (home: THREE.BufferGeometry) => {
   const rows = new Float32Array(MOST * 12),
-    buffer = new THREE.InstancedInterleavedBuffer(rows, 12).setUsage(THREE.DynamicDrawUsage),
+    buffer = new THREE.InstancedInterleavedBuffer(rows, 12),
     shape = new THREE.InstancedBufferGeometry(),
     ball = new THREE.Sphere(),
     frustum = new THREE.Frustum(),

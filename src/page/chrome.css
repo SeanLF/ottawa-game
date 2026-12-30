@@ -344,7 +344,17 @@
   body {
     height: 100%;
     overflow: hidden;
-    background: var(--strip, #d9e4ea);
+    background: #171b20;
+  }
+  html[data-open],
+  [data-open] body {
+    background: var(--strip, #171b20);
+  }
+  @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+    html[data-open],
+    [data-open] body {
+      background: #000;
+    }
   }
   * {
     border-color: var(--border);

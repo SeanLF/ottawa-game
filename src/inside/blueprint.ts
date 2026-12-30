@@ -812,11 +812,16 @@ const hullOf = (h: Pick<Blueprint, "rooms" | "ways" | "stairs"> & Doors): Point[
 };
 export const apart = (outline: readonly Point[][], x: number, y: number): number => {
   let least = Infinity;
-  for (const ring of outline) {
+  for (let n = 0; n < outline.length; n += 1) {
+    const ring = outline[n];
     let odd = false;
     for (let k = 0, j = ring.length - 1; k < ring.length; j = k, k += 1) {
-      const [ax, ay] = ring[j],
-        [bx, by] = ring[k],
+      const a = ring[j],
+        b = ring[k],
+        ax = a[0],
+        ay = a[1],
+        bx = b[0],
+        by = b[1],
         dx = bx - ax,
         dy = by - ay,
         u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));

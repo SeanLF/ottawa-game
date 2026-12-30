@@ -1770,7 +1770,7 @@ export const player = ({
   };
   const { current: nearby, gather: gathered } = nearbyScene(
     {
-      shared: () => [...held(), ...inner(), ...raised()],
+      shared: () => [held(), inner(), ...raised()],
       deckCount: () => decks.length,
       past,
       rails: (old) => {
