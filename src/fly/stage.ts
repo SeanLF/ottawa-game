@@ -55,7 +55,6 @@ export interface Going {
   drop?: Pick<Drop, "act" | "pitch"> | null;
 }
 export const begins = (lift: number): number => Math.min(2.5, 0.12 + lift * 0.012);
-export const nearer = (lift: number): number => Math.max(1, begins(lift) / 0.06);
 export const shares = (
   { ahead, rise, slows, over, falls, stage, clock, drop }: Going,
   own = false,

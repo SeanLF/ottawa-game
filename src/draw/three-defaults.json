@@ -138,15 +138,6 @@
       ]
     },
     "The terrain projection in the shader can move the surface outside its mesh bounds.": {
-      "src/fly/jet.ts": [
-        "shade.frustumCulled = false;"
-      ],
-      "src/fly/parts.ts": [
-        "shade.frustumCulled = false;"
-      ],
-      "src/fly/plane.ts": [
-        "shade.frustumCulled = false;"
-      ],
       "src/old/index.ts": [
         "Object.assign(glow, { name: \"gas light\", count: 0, frustumCulled: false, renderOrder: 12 });"
       ],
@@ -185,20 +176,6 @@
     "The aircraft pool also contains shader-driven lamp vertices and deforming aircraft parts.": {
       "src/planes/index.ts": [
         "Object.assign(mesh, { frustumCulled: false, count: 0, visible: false, renderOrder: order, name });"
-      ]
-    },
-    "Only the ground-shadow pass projects the model down and away from its CPU bounds.": {
-      "src/player/helmet.ts": [
-        "if (m instanceof Surface) mesh.frustumCulled = false;"
-      ],
-      "src/rides/dogsled.ts": [
-        "if (m === cast) mesh.frustumCulled = false;"
-      ],
-      "src/rides/skis.ts": [
-        "if (m === cast) mesh.frustumCulled = false;"
-      ],
-      "src/rides/snowmobile.ts": [
-        "if (m === cast) mesh.frustumCulled = false;"
       ]
     },
     "The trail positions are updated in a moving world-space buffer. Its complete animated extent has not been verified.": {
@@ -359,8 +336,8 @@
         "side: THREE.DoubleSide,"
       ],
       "src/rides/snowmobile.ts": [
-        "lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide }),",
-        "side: THREE.DoubleSide,"
+        "side: THREE.DoubleSide,",
+        "lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, side: THREE.DoubleSide });"
       ],
       "src/shell/corner-old.ts": [
         "material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }),"
