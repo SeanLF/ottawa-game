@@ -498,6 +498,7 @@ export const wanted = (
         trial.stands = true;
         site.rises();
         site.docks(trial.dock);
+        blackout = { x: trial.dock.x, y: trial.dock.y, since: t, hall: trial.id };
         words = tells("court");
       }
       if (trial && !trial.stands && end?.kind === "caught" && !end.court) trial = null;
