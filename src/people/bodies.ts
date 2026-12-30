@@ -232,10 +232,7 @@ export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeom
 const still = new Map<string, Uint16Array>();
 const instanceRows = (mesh: THREE.InstancedMesh, names: string[]) => {
   const stride = 4 * names.length;
-  const rows = new THREE.InstancedInterleavedBuffer(
-    new Float32Array(mesh.instanceMatrix.count * stride),
-    stride,
-  ).setUsage(THREE.DynamicDrawUsage);
+  const rows = new THREE.InstancedInterleavedBuffer(new Float32Array(mesh.instanceMatrix.count * stride), stride);
   names.forEach((name, i) => mesh.geometry.setAttribute(name, new THREE.InterleavedBufferAttribute(rows, 4, i * 4)));
 };
 
@@ -446,7 +443,6 @@ const bodies = (
       mesh.name = kind.id;
       mesh.userData.person = person;
       instanceRows(mesh, ["act", "wear", "prior"]);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
       if (!m.transparent) casting(mesh);
@@ -496,7 +492,6 @@ const bodies = (
             rimOf(own(all[k]), all[k].suit ?? look.worn ?? ""),
           );
           instanceRows(mesh, ["act", "wear", "prior"]);
-          mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           mesh.frustumCulled = false;
           mesh.receiveShadow = true;
           casting(mesh);

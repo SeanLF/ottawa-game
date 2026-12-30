@@ -162,7 +162,7 @@ export const sledDogs = async (coats: readonly number[]) => {
         ["two", two],
         ["coat", coat],
       ] as const)
-        g.setAttribute(name, a.setUsage(THREE.DynamicDrawUsage));
+        g.setAttribute(name, a);
       Object.assign(mesh, { frustumCulled: false, receiveShadow: true });
       whole.add(mesh);
       return mesh;

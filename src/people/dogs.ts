@@ -91,11 +91,7 @@ export const dogs = async (scene: THREE.Scene) => {
             ["act", 4],
             ["coat", 4],
           ] as const)
-            mesh.geometry.setAttribute(
-              name,
-              new THREE.InstancedBufferAttribute(new Float32Array(ROOM * size), size).setUsage(THREE.DynamicDrawUsage),
-            );
-          mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            mesh.geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(ROOM * size), size));
           Object.assign(mesh, {
             frustumCulled: false,
             receiveShadow: true,

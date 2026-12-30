@@ -27,7 +27,6 @@ export const skiers = async (
     many = (g: THREE.BufferGeometry, name: string) => {
       const m = new THREE.InstancedMesh(g, look, HABIT.most * 2);
       Object.assign(m, { name, count: 0, visible: false, receiveShadow: true });
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(m);
       return m;
     };

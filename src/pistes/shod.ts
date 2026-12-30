@@ -25,7 +25,6 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
   const many = (g: THREE.BufferGeometry, name: string, room: number): THREE.InstancedMesh => {
     const m = new THREE.InstancedMesh(g, look, room);
     Object.assign(m, { name, count: 0, visible: false, receiveShadow: true });
-    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(m);
     return m;
   };

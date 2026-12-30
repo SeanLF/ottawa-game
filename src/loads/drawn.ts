@@ -36,7 +36,6 @@ export const pile = (scene: THREE.Scene, row: Load) => {
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
     numbers.most,
   );
-  all.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   all.setColorAt(0, white);
   all.count = 0;
   all.visible = false;

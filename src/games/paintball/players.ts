@@ -88,7 +88,6 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide });
   const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
     const mesh = new THREE.InstancedMesh(g, m, most);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     Object.assign(mesh, { name, count: 0, visible: false });
     scene.add(mesh);
     return mesh;

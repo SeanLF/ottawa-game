@@ -15,7 +15,6 @@ export const balls = (scene: THREE.Scene, tones: readonly number[], speed: numbe
     m = new THREE.Matrix4(),
     tint = new THREE.Color();
   let air: Shot[] = [];
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, tint.set(0xffffff));
   Object.assign(mesh, { name: "paint-balls", count: 0, visible: false });
   scene.add(mesh);

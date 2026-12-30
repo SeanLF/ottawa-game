@@ -40,9 +40,9 @@ export const trail = (
         b = (l * SPOTS + ((k + 1) % SPOTS)) * 2;
       index.push(a, a + 1, b, b, a + 1, b + 1);
     }
-  const place = new THREE.BufferAttribute(at, 3).setUsage(THREE.DynamicDrawUsage),
-    old = new THREE.BufferAttribute(age, 1).setUsage(THREE.DynamicDrawUsage),
-    come = new THREE.BufferAttribute(run, 1).setUsage(THREE.DynamicDrawUsage),
+  const place = new THREE.BufferAttribute(at, 3),
+    old = new THREE.BufferAttribute(age, 1),
+    come = new THREE.BufferAttribute(run, 1),
     colour = new THREE.Color(tone);
   g.setAttribute("position", place)
     .setAttribute("age", old)

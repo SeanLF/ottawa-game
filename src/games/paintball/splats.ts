@@ -138,10 +138,9 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
     rides = new Map<number, { ride: Mover; local: THREE.Matrix4 }>();
   const many = (g: THREE.BufferGeometry, room: number, name: string) => {
     const mesh = new THREE.InstancedMesh(g, wet(map, name), room),
-      own = new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2).setUsage(THREE.DynamicDrawUsage),
-      dye = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3).setUsage(THREE.DynamicDrawUsage);
+      own = new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2),
+      dye = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
     g.setAttribute("splat", own).setAttribute("dye", dye);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     Object.assign(mesh, { name, count: 0, visible: false, receiveShadow: true });
     scene.add(mesh);
     return { mesh, own, dye };

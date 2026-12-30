@@ -195,11 +195,7 @@ const made = async (scene: THREE.Scene) => {
     );
   const many = (g: THREE.BufferGeometry, m: THREE.Material, room: number) => {
     const mesh = new THREE.InstancedMesh(g.clone(), m, room);
-    mesh.geometry.setAttribute(
-      "own",
-      new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(THREE.DynamicDrawUsage),
-    );
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.geometry.setAttribute("own", new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4));
     Object.assign(mesh, { receiveShadow: true, visible: false, count: 0 });
     scene.add(mesh);
     return mesh;
