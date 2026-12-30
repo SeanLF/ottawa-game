@@ -79,10 +79,13 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       return texture;
     };
   }
-  void device?.lost.then(({ reason, message }) => {
-    if (reason === "destroyed") return;
-    reportError(new Error(`graphics lost: ${message}`));
-    canvas.dispatchEvent(new Event("webglcontextlost"));
+  const lost = new Promise<void>((tells) => {
+    canvas.addEventListener("webglcontextlost", () => tells());
+    void device?.lost.then(({ reason, message }) => {
+      if (reason === "destroyed") return;
+      reportError(new Error(`graphics lost: ${message}`));
+      tells();
+    });
   });
   const streets = owned<THREE.Scene, ReturnType<typeof once>>(),
     roomPasses = owned<THREE.Scene, RoomPass>(),
@@ -290,6 +293,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   }, TELLS);
   return {
     real,
+    lost,
     chip: device ? device.adapterInfo?.description || device.adapterInfo?.vendor || "WebGPU" : "WebGL 2",
     renderer,
     drop,

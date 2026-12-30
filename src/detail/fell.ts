@@ -5,7 +5,8 @@ const AT = "playing",
   LATE = 12 * 3600e3,
   DAYS = 7 * 86400e3,
   BEATS = 2000,
-  MOST = 8;
+  MOST = 8,
+  SOON = 180_000;
 const since = (at: string | null): number => Date.now() - Number(at ?? 0);
 export interface Ending {
   why: "graphics" | "page" | "update";
@@ -41,6 +42,8 @@ const ended = (one: Ending): void => {
 export const blinded = (): void => {
   ended(now("graphics"));
 };
+export const falling = (all: readonly Ending[], at: number): boolean =>
+  all.filter((one) => one.why === "graphics" && at - one.at < SOON).length > 1;
 export const renewed = (): void => {
   ended(now("update"));
 };

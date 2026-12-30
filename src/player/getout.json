@@ -1,0 +1,5 @@
+{
+  "why": "Getting out of a ride in motion. `slow` is the speed up to which he steps out at once. `rest` is the speed at which an empty ride is taken to stand still. All speeds are metres a second.",
+  "slow": 2.5,
+  "rest": 0.05
+}

@@ -20,6 +20,8 @@ import { rowOf } from "../people/clothes";
 import { aces } from "../player/aces";
 import { crouched } from "../player/crouch.ts";
 import { rows, type Vehicle } from "../player/move.ts";
+import { chooseOut, coasts, SLOW } from "../player/getout.ts";
+import { leaving } from "../player/out.ts";
 import { type Mount, taken, worn } from "../player/taken.ts";
 import { hundred, lineOf as tellsOf, made, makeOf } from "./makes.ts";
 import { keeps as notes, kept, read as readUnder, write as writeUnder } from "./under.ts";
@@ -65,6 +67,7 @@ import { purse } from "../purse";
 import { money } from "../purse/rules.ts";
 import { offered } from "../seats/places.ts";
 import { fare } from "../old/fare.ts";
+import { sky } from "../fly/sky.ts";
 import { world } from "../core/world";
 import { armed } from "./armed.ts";
 import { fair, oath } from "./oath";
@@ -122,6 +125,7 @@ export type Site = Pick<
   | "view"
   | "rolling"
   | "throws"
+  | "thrownOut"
   | "pushes"
   | "rises"
   | "brings"
@@ -206,6 +210,7 @@ export const taking = (
     drawn = -99;
   const alighted = new WeakMap<Person, number>();
   let nearBoat: BoatOffer | null = null;
+  const rolling: { one: Parked; ride: Vehicle; vx: number; vy: number }[] = [];
   const suffered = new WeakMap<Parked, number>(),
     flats = new WeakSet<Parked>(),
     wrecks = new Map<Parked, number>(),
@@ -454,7 +459,7 @@ export const taking = (
     wagon: Ride | null = null;
   const hoofs: Ride[] = [];
   const empty = ({ ride }: Prize): boolean => ride?.team !== undefined && !ride.team.sits.length;
-  const leave = (): void => {
+  const leave = (roll?: { vx: number; vy: number }): void => {
     const own = taken.now,
       street = site.street(),
       crowd = site.crowd(),
@@ -537,12 +542,13 @@ export const taking = (
           harm: worn.harm,
           joint: own.joint,
           bare: own.bare,
-          ...(motor ? { x, y } : side),
+          ...(motor || roll ? { x, y } : side),
           z,
           face,
         },
         as,
       );
+    if (roll && one) rolling.push({ one, ride: own.ride, vx: roll.vx, vy: roll.vy });
     if (motor) {
       const out = landing(
         { x, y, face },
@@ -559,6 +565,74 @@ export const taking = (
       else suffered.set(one, worn.now);
     }
     worn.now = 0;
+  };
+  const askOut = (force = false, then?: () => void): boolean => {
+    const pose = site.pose(),
+      ride = pose.ride;
+    if (!ride || ride === "walk" || pose.sits || offered.carried) return false;
+    const row = rows[ride as Vehicle];
+    if (!row) return false;
+    const was = leaving.brake === ride,
+      water = ride === "boat" || row.kind === "boat";
+    const finish = (): void => {
+      leaving.brake = null;
+      leaving.then = null;
+      if (taken.now) leave();
+      world.set({ ride: "walk" });
+      then?.();
+    };
+    if (force) {
+      finish();
+      return true;
+    }
+    const choice = chooseOut(row.kind, Math.abs(pose.speed), was, water, sky.up);
+    if (choice === "as now" || choice === "steps out") {
+      finish();
+      return true;
+    }
+    if (choice === "brakes") {
+      leaving.brake = ride;
+      leaving.gas = true;
+      leaving.then = then ?? null;
+      return true;
+    }
+    leaving.brake = null;
+    leaving.then = null;
+    const { face } = pose,
+      speed = Math.abs(pose.speed),
+      c = Math.cos(face),
+      s = Math.sin(face),
+      side = row.arms === "window" ? 1 : -1,
+      vx = c * speed - s * side * speed * 0.6,
+      vy = s * speed + c * side * speed * 0.6;
+    if (taken.now) leave({ vx, vy });
+    world.set({ ride: "walk" });
+    site.thrownOut?.(vx, vy, speed);
+    then?.();
+    return true;
+  };
+  leaving.ask = askOut;
+  const rollEmpty = (dt: number): void => {
+    const street = site.street();
+    if (!street) return;
+    for (let k = rolling.length - 1; k >= 0; k -= 1) if (!street.parked.includes(rolling[k].one)) rolling.splice(k, 1);
+    for (const r of rolling) {
+      const v = Math.hypot(r.vx, r.vy);
+      if (v <= 0) continue;
+      const ux = r.vx / v,
+        uy = r.vy / v,
+        nv = coasts(v, rows[r.ride], dt),
+        nx = r.one.x + ux * nv * dt,
+        ny = r.one.y + uy * nv * dt,
+        hit = [...street.rides, ...street.parked].some((o) => o !== r.one && Math.hypot(o.x - nx, o.y - ny) < 1.5);
+      if (nv === 0 || !site.free(nx, ny) || site.ground(nx, ny) === null || hit) {
+        r.vx = r.vy = 0;
+        continue;
+      }
+      r.vx = ux * nv;
+      r.vy = uy * nv;
+      street.moves(r.one, nx, ny, r.one.face);
+    }
   };
   const getsOut = (
     crowd: Folk,
@@ -1630,6 +1704,7 @@ export const taking = (
       world.set({ ride: "walk" });
       return site.throws(vx, vy, up);
     },
+    thrownOut: (vx: number, vy: number, speed: number): boolean => site.thrownOut?.(vx, vy, speed) ?? false,
     rises: (p: Person): void => {
       gun?.rises(p);
     },
@@ -1670,6 +1745,19 @@ export const taking = (
         pose = site.pose(),
         own = taken.now,
         here = site.player();
+      rollEmpty(dt);
+      if (leaving.brake && leaving.brake !== pose.ride) {
+        leaving.brake = null;
+        leaving.then = null;
+      }
+      if (leaving.brake && pose.ride === leaving.brake && Math.abs(pose.speed) <= SLOW) {
+        const then = leaving.then;
+        leaving.brake = null;
+        leaving.then = null;
+        if (taken.now) leave();
+        world.set({ ride: "walk" });
+        then?.();
+      }
       if (strong.holds())
         strong.step(
           dt,

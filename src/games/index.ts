@@ -83,6 +83,7 @@ export interface Stage {
   turn: (face: number) => void;
   rolling: () => readonly Rolling[];
   throws: (vx: number, vy: number, up: number, lies?: number, shaped?: boolean) => boolean;
+  thrownOut?: (vx: number, vy: number, speed: number) => boolean;
   rises: () => void;
   pushes?: (vx: number, vy: number, spin: number) => void;
   machines: () => readonly Small[];

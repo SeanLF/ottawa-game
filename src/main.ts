@@ -145,7 +145,7 @@ import {
 } from "./detail/settings";
 import { awake as staysOn } from "./detail/awake.ts";
 import { heldSystems } from "./detail/hold.ts";
-import { blinded, renewed, small as shrinks } from "./detail/fell.ts";
+import { blinded, endings, falling, renewed, small as shrinks } from "./detail/fell.ts";
 import { type Frames, history as frameHistory, needsOffer, spikeAt, typical } from "./detail/rules";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
@@ -226,6 +226,17 @@ import { PUBLIC, way } from "./core/ways.ts";
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
 const gpu = await import("./gpu").then((m) => m.begin(canvas));
+const LOST = 700,
+  again = (): void => {
+    if (document.hidden) document.addEventListener("visibilitychange", () => location.reload(), { once: true });
+    else location.reload();
+  };
+void gpu.lost.then(() => {
+  blinded();
+  if (handheld && !document.hidden) shrinks();
+  if (falling(endings(), Date.now())) cover.broken("The graphics stopped. This device may be short of memory.");
+  else window.setTimeout(again, LOST);
+});
 const beat = pace(
     () =>
       phone && !ask.has("hz") && ["automatic", "low"].includes(detailChoice())
@@ -949,6 +960,7 @@ const site: Stage = {
     pose: walker.pose,
     turn: walker.turn,
     throws: walker.throws,
+    thrownOut: walker.thrownOut,
     pushes: walker.pushed,
     rises: walker.rises,
     machines: frost.small,
@@ -1333,16 +1345,6 @@ addEventListener(
 );
 addEventListener("pageshow", ({ persisted }) => {
   if (persisted) location.reload();
-});
-const LOST = 700,
-  again = (): void => {
-    if (document.hidden) document.addEventListener("visibilitychange", () => location.reload(), { once: true });
-    else location.reload();
-  };
-renderer.domElement.addEventListener("webglcontextlost", () => {
-  if (handheld) blinded();
-  if (handheld && !document.hidden) shrinks();
-  window.setTimeout(again, LOST);
 });
 
 const paint = (now: number, longer = 1, inGame = false): void => {
