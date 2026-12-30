@@ -374,7 +374,7 @@ const material = () =>
     THREE.DoubleSide,
   );
 
-export const sizeOf = (at: ArrayLike<number>, o: number): [x: number, y: number, z: number, own: number] => {
+const sizeOf = (at: ArrayLike<number>, o: number): [x: number, y: number, z: number, own: number] => {
   const own = at[o + 12] * 0.731 + at[o + 14] * 0.317;
   return [
     Math.hypot(at[o], at[o + 1], at[o + 2]),
