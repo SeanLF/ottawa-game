@@ -1,3 +1,4 @@
+import { dreamAt, settled } from "../draw/blocks/dream.ts";
 import { FLATS, LIVED_TOWERS, LUCK } from "../houses/lot.ts";
 import { chanceNode } from "../core/chance.ts";
 import * as THREE from "three/webgpu";
@@ -97,6 +98,7 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
   const who = attribute<"vec4">("who", "vec4"),
     how = attribute<"vec4">("how", "vec4"),
     foot = attribute<"vec2">("foot", "vec2"),
+    dream = dreamAt(attribute<"vec2">("mid", "vec2")),
     own = who.y.add(0.001).fract().mul(10),
     code = own.add(0.5).floor(),
     toss = (k: number): F => chanceNode(vec2(who.x.mul(0.137), k)),
@@ -120,7 +122,7 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
     ) as unknown as V4;
   return {
     id,
-    at: vec4(how.x, how.w, foot.x, how.z),
+    at: vec4(how.x, settled(how.w as unknown as F, dream), foot.x, settled(how.z as unknown as F, dream)),
     long: how.y,
     tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
     dwelt: step(0.1, own.sub(code)) as unknown as F,

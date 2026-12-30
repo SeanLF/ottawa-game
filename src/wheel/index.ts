@@ -35,6 +35,7 @@ import {
   type Press,
   pressed,
   quicks,
+  remembered,
   type Slot,
   slow,
   standIn,
@@ -145,7 +146,7 @@ export const lit = (s: Slot): boolean =>
           see("hand"),
         );
 
-let last = all.get("pistol"),
+let last: Slot | null = null,
   push: [number, number] = [0, 0],
   page = 0,
   over: string | null = null;
@@ -233,7 +234,7 @@ const buttons: Button[] = [
       if (now) away(now);
       else if (world.get().ride !== "walk") world.set({ ride: "walk" });
       else {
-        const own = last && standIn(last, shows);
+        const own = remembered(last, shows);
         if (own) use(own);
       }
     },

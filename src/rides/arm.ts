@@ -27,7 +27,7 @@ export const arm = async (scene: THREE.Scene) => {
       "real",
     ),
     cuts = headless(bones),
-    [skin] = his.whole.children as [THREE.Mesh],
+    { skin } = his,
     at = new THREE.Vector3(),
     joint = new THREE.Matrix4(),
     mirror = new THREE.Matrix4(),

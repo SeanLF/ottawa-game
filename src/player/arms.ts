@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { guns } from "../games/zombies/guns.ts";
-import { type ArmId, blades, isBlade } from "../melee/blades.ts";
+import type { Hand } from "../contracts/hand.ts";
+import { blades, isBlade } from "../melee/blades.ts";
 import raw from "./arms.json" with { type: "json" };
 import { type Ride, rows, wrap } from "./move.ts";
 
@@ -19,8 +20,8 @@ const {
   })
   .parse(raw);
 const armsOn = (ride: Ride): Arms | undefined => (ride === "walk" ? undefined : rows[ride].arms);
-export const barOn = (ride: Ride, weapon: ArmId): Bar | null => {
-  if (ride === "walk") return null;
+export const barOn = (ride: Ride, weapon: Hand): Bar | null => {
+  if (ride === "walk" || weapon === "empty") return null;
   const arms = armsOn(ride),
     blade = isBlade(weapon);
   if (!arms) return "A free hand";

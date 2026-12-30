@@ -25,6 +25,7 @@ import {
   olden,
   oldWear,
   received,
+  robed,
   rimOf,
   rowOf,
   SERGE,
@@ -574,10 +575,10 @@ const bodies = (
           }
   };
   const suits = new Map<string, Wear>(),
-    wear = (kind: number, seed: number): Wear => {
+    wear = (kind: number, seed: number, robe = false): Wear => {
       if (all[kind].suit) return suits.get(all[kind].id) ?? SERGE;
       if (all[kind].beast) return [0, 0, 0, 0];
-      const key = kind * 4096 + (seed & 4095),
+      const key = (kind * 2 + (robe ? 1 : 0)) * 4096 + (seed & 4095),
         known =
           worn.get(key) ??
           (then
@@ -586,9 +587,10 @@ const bodies = (
               : oldWear(all[kind].id, rows[kind], cold, seed & 4095)
             : roofed
               ? indoors(wearOf(rows[kind], cold, seed & 4095), seed & 4095)
-              : wearOf(rows[kind], cold, seed & 4095));
-      worn.set(key, known);
-      return known;
+              : wearOf(rows[kind], cold, seed & 4095)),
+        dressed = robe ? robed(known) : known;
+      worn.set(key, dressed);
+      return dressed;
     };
   const add = (
     m: THREE.InstancedMesh,
@@ -627,6 +629,7 @@ const bodies = (
     grey = false,
     turned = 0,
     plain = false,
+    robe = false,
   ) => {
     const look = looks[kind],
       ex = x - me.x,
@@ -637,7 +640,7 @@ const bodies = (
       ask(kind);
       return;
     }
-    const [coat, accent, leather, pieces] = swims ?? wear(kind, seed),
+    const [coat, accent, leather, pieces] = swims ?? wear(kind, seed, robe),
       on = helmet ? pieces & ~WORN.hat : pieces;
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;
@@ -788,6 +791,7 @@ const bodies = (
       look = 0,
       ill = 0,
       grey = false,
+      robe = false,
     ) => {
       return set(
         kind,
@@ -802,6 +806,9 @@ const bodies = (
         null,
         true,
         grey,
+        0,
+        false,
+        robe,
       );
     },
   };
