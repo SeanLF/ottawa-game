@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { struck } from "../games/zombies/gun.ts";
-import { hideSitter, seatKey, sitterBody, sitterGone, staysSpared } from "./seated-rule.ts";
+import { struck } from "../zombies/gun.ts";
+import { hideSitter, seatKey, sitterGone } from "../../seats/gone.ts";
+import { sitterBody, staysSpared } from "./seated.ts";
 
 const sitter = {
   x: 4,

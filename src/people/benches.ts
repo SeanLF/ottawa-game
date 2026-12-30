@@ -9,7 +9,7 @@ import { layers, world } from "../core/world";
 import { chillOf } from "./clothes.ts";
 import { kindFor } from "./habits.ts";
 import { benchesOf, type Rester, resting } from "./resting.ts";
-import { seatKey, sitterGone } from "./seated-rule.ts";
+import { seatKey, sitterGone } from "../seats/gone.ts";
 
 const FAR = 60,
   MOVED = 6,

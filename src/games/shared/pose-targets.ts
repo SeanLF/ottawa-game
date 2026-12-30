@@ -4,7 +4,7 @@ import type { Ride } from "../../traffic/traffic.ts";
 import type { Loose } from "../../people/bolt.ts";
 import { mayFall, onSaddle } from "../../street/unseated.ts";
 import { rowOf } from "../../people/clothes.ts";
-import { type Sitter, sitterBody, sitters } from "../../people/seated-rule.ts";
+import { type Sitter, sitterBody, sitters } from "./seated.ts";
 import { shielded, solemn } from "../places.ts";
 
 export type Target = PoseTarget;

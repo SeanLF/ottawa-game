@@ -20,7 +20,7 @@ import { long } from "../games/zombies/soul.ts";
 import type { Rack } from "../games/zombies/rack";
 import type { Town } from "../games/zombies/shooter";
 import type { Site } from ".";
-import { liftSitter } from "../people/seated-rule.ts";
+import { liftSitter } from "../games/shared/seated.ts";
 import { poseTargets, type Target } from "../games/shared/pose-targets.ts";
 import type { Ride } from "../traffic/traffic";
 import { waits } from "./custody.ts";

@@ -7,7 +7,7 @@ import { world } from "../core/world";
 import { lingers } from "./doors";
 import { day } from "./index";
 import { type Seat, seated, type Table } from "./seated";
-import { seatKey, sitterGone } from "../people/seated-rule.ts";
+import { seatKey, sitterGone } from "../seats/gone.ts";
 
 const FAR = 70,
   MOST = 24,

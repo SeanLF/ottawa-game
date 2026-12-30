@@ -1,8 +1,9 @@
-import type { Body } from "../games/zombies/gun.ts";
-import { solemn, shielded } from "../games/places.ts";
-import { banks } from "../seats/places.ts";
-import { rowOf } from "./clothes.ts";
-import type { Folk, Person } from "./folk.ts";
+import type { Body } from "../zombies/gun.ts";
+import { solemn, shielded } from "../places.ts";
+import { hideSitter, seatKey, sitterGone } from "../../seats/gone.ts";
+import { banks } from "../../seats/places.ts";
+import { rowOf } from "../../people/clothes.ts";
+import type { Folk, Person } from "../../people/folk.ts";
 
 const SIT_SCALE = 0.72;
 export interface Sitter {
@@ -26,13 +27,6 @@ export interface Spared {
 }
 export const staysSpared = ({ child, spared, solemn: atGrave, shielded: protected_ }: Spared): boolean =>
   child || spared || atGrave || protected_;
-export const seatKey = (bank: string, x: number, y: number, own: number): string =>
-  `${bank}:${Math.round(x * 100)}:${Math.round(y * 100)}:${own}`;
-const gone = new Map<string, number>();
-export const hideSitter = (key: string, until: number): void => {
-  gone.set(key, until);
-};
-export const sitterGone = (key: string, t: number): boolean => (gone.get(key) ?? -Infinity) > t;
 export const sitterBody = (s: Sitter): Body & { sitter: Sitter } => ({
   x: s.x,
   y: s.y,

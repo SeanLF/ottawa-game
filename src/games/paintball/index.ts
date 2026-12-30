@@ -14,7 +14,7 @@ import type { Body, Triple } from "../zombies/gun.ts";
 import { unseat } from "../../street/unseated.ts";
 import { poseTargets } from "../shared/pose-targets.ts";
 import type { Hull } from "../shared/vehicles.ts";
-import { liftSitter, type Sitter } from "../../people/seated-rule.ts";
+import { liftSitter, type Sitter } from "../shared/seated.ts";
 import type { Ride } from "../../traffic/traffic.ts";
 import { puffs } from "./puffs";
 import { shooter } from "../zombies/shooter";
