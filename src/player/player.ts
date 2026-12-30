@@ -53,6 +53,7 @@ import { knocked } from "../rides/knock.ts";
 import { dogTeam } from "./dog-team.ts";
 import { groundChecks } from "./ground.ts";
 import { rideFooting } from "./ride-footing.ts";
+import { leaving } from "./out.ts";
 import { thronged } from "../events/mass/areas.ts";
 import { type Footing, waits } from "../rides/needs.ts";
 import { cheeks, climbing } from "../steps";
@@ -1948,8 +1949,16 @@ export const player = ({
                   : THREE.MathUtils.clamp(side + drifts(glass.had(), uni.uT.value) * going, -1, 1),
           look: () => me.look,
         },
-      ),
-      speed = Math.hypot(m.vx, m.vy),
+      );
+    if (ride && leaving.brake === ride) {
+      if (wish.go > 0.2 || wish.ahead > 0.2) leaving.brake = null;
+      else {
+        wish.go = 0;
+        wish.brake = 1;
+        wish.ahead = 0;
+      }
+    }
+    const speed = Math.hypot(m.vx, m.vy),
       most = ride
         ? Math.min(
             hurry ? Infinity : crowdPace(own(ride), m, me.x, me.y, nearby.people),
@@ -2343,6 +2352,11 @@ export const player = ({
       m.vx = m.vy = 0;
     },
     throws,
+    thrownOut: (vx: number, vy: number, speed: number): boolean => {
+      if (!throws(vx, vy, 0.8)) return false;
+      if (speed > HARSH && !drowned(me.x, me.y)) pains("landing", speed);
+      return true;
+    },
     pushed,
     rams,
     binds: (on: boolean) => {

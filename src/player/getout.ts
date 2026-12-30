@@ -1,5 +1,7 @@
 import rules from "./getout.json" with { type: "json" };
 
+export const SLOW = rules.slow;
+
 export type OutChoice = "steps out" | "brakes" | "jumps" | "as now";
 
 export const chooseOut = (kind: string, speed: number, pressed: boolean, water: boolean, air: boolean): OutChoice => {

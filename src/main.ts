@@ -949,6 +949,7 @@ const site: Stage = {
     pose: walker.pose,
     turn: walker.turn,
     throws: walker.throws,
+    thrownOut: walker.thrownOut,
     pushes: walker.pushed,
     rises: walker.rises,
     machines: frost.small,

@@ -2948,6 +2948,12 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       },
     };
   };
+  const moves = (one: Parked, nx: number, ny: number, face: number): void => {
+    const z = height(nx, ny, (world.deck(nx, ny) ?? -99) > one.z - 1) ?? one.z;
+    Object.assign(one, { x: nx, y: ny, face, z });
+    if (one.car) Object.assign(one.car, { x: nx, y: ny, z, face, dx: Math.cos(face), dy: Math.sin(face) });
+    lays(one);
+  };
   const unpark = (one: Parked): void => {
     const k = parked.indexOf(one);
     if (k < 0) return;
@@ -3141,6 +3147,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     posts,
     park,
     unpark,
+    moves,
     lifts,
     drawn: street.cars,
   };
