@@ -421,7 +421,7 @@ export const armed = (
         v.vy *= less;
         if (Math.hypot(v.vx, v.vy) < 0.15 && !highOf(p)) flung.delete(p);
       }
-      const weapon = mine();
+      const weapon = armOf(last, world.get().style, "none", chosen().age);
       if (!within && weapon !== "empty") inner?.step(dt, house, false, weapon);
       if (within && weapon !== "empty") inner?.step(dt, house, drawn, weapon);
       const fires = weapon === "empty" ? false : gun?.step(dt, drawn && !within, [], weapon).bang;
