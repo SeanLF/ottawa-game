@@ -16,6 +16,7 @@ import type { Node } from "three/webgpu";
 import { named } from "../draw/blocks/named.ts";
 import { Stuff } from "./light.ts";
 import { floors } from "./floors.ts";
+import { todayOnly } from "../draw/blocks/dream.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { chanceNode } from "../core/chance.ts";
 import { oldHere } from "./years.ts";
@@ -87,7 +88,7 @@ export const laneSkin = (world: World): Stuff => {
     }),
     m = new Stuff();
   named("lane", m);
-  m.maskNode = oldHere().lessThan(0.5);
+  m.maskNode = oldHere().lessThan(0.5).and(todayOnly());
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.normalNode = top.normal;
