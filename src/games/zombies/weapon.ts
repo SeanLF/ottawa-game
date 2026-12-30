@@ -135,10 +135,9 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     on(PORT, into);
     out.copy(OUT).transformDirection((gun.visible ? gun : far).matrixWorld);
   };
-  const { figure, floor, aims, feet, turns } = who;
+  const { figure, aims, feet, turns } = who;
   const hold: Hold = {
     figure,
-    floor,
     aims,
     feet,
     turns,

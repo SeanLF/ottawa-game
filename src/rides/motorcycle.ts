@@ -4,7 +4,8 @@ import { smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { now } from "../draw/blocks/now.ts";
 import type { Drawer } from "../player/cycle";
-import { type Act, dark, figure } from "../player/figure";
+import { type Act, figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { helmet } from "../player/helmet";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";
@@ -65,22 +66,18 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
       if (!r.ok) throw new Error(`me-motorcycle-1.json ${r.status}`);
       return r.json();
     }),
-    floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, poses, true, false, false, "real");
+    me = await figure(id, bones, frames, poses, true, false, false, "real");
   const skin = (roughness: number, metalness: number) =>
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide }),
     dull = skin(0.62, 0.1),
     bright = skin(0.22, 0.75),
     gloss = skin(0.24, 0.1),
     paint = skin(0.24, 0.1),
-    cast = dark(floor),
-    cap = await helmet(me, head, "bowl", [CREAM], [gloss, cast]);
+    cap = await helmet(me, head, "bowl", [CREAM], [gloss]);
   const put = (g: THREE.BufferGeometry, m: THREE.Material, into: THREE.Object3D): void => {
-    for (const one of [m, cast]) {
-      const mesh = new THREE.Mesh(g, one);
-      mesh.receiveShadow = true;
-      into.add(mesh);
-    }
+    const mesh = moves(new THREE.Mesh(g, m));
+    mesh.receiveShadow = true;
+    into.add(mesh);
   };
   const all = new THREE.Group(),
     rider = new THREE.Group(),
@@ -180,7 +177,6 @@ export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawe
       thrown = own ? Math.min(1, since / 0.35, p.down / 0.5) : 0,
       ox = own ? own.x - p.x : 0,
       oy = own ? own.y - p.y : 0;
-    floor.value = p.z;
     const { trick } = p,
       stunt = trick?.pitch ?? 0,
       on = tipped("motorcycle", stunt);

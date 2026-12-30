@@ -25,10 +25,9 @@ export const horse = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
     if (!r.ok) throw new Error(`${TAKES}.json ${r.status}`);
     return r.json();
   });
-  const floor = { value: 0 },
-    pair = await Promise.all([
-      figure(id, bones, frames, floor, poses),
-      figure(rider.id, rider.bones, frames, floor, rider.poses, false, false, false, "ride"),
+  const pair = await Promise.all([
+      figure(id, bones, frames, poses),
+      figure(rider.id, rider.bones, frames, rider.poses, false, false, false, "ride"),
     ]),
     all = new THREE.Group(),
     up = new THREE.Vector3(0, 1, 0),
@@ -47,7 +46,6 @@ export const horse = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
     all.visible = p !== null;
     if (!p) return;
     pace(own, p.ahead, dt, long);
-    floor.value = p.z;
     const { tip: dip, lift } = nodded(row.knock, p.nod);
     all.scale.setScalar(years().size);
     all.position.set(p.x, p.z + lift, -p.y);

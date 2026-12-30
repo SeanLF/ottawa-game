@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
-import { dark, figure } from "../player/figure";
+import { figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { strain, type Wheels } from "../player/move.ts";
 import type { About } from "./board";
 import { nodded } from "./knock.ts";
@@ -111,8 +112,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
       board: { first, leans, rushes },
       fall,
     } = await get(),
-    floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, poses, false, true, false, "ride"),
+    me = await figure(id, bones, frames, poses, false, true, false, "ride"),
     all = new THREE.Group(),
     body = new THREE.Group(),
     spun = new THREE.Group(),
@@ -124,10 +124,9 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
     [round, spun],
     [base, body],
   ] as const) {
-    const solid = new THREE.Mesh(g, lit()),
-      shade = new THREE.Mesh(g, dark(floor));
-    solid.receiveShadow = shade.receiveShadow = true;
-    into.add(solid, shade);
+    const solid = moves(new THREE.Mesh(g, lit()));
+    solid.receiveShadow = true;
+    into.add(solid);
   }
   const front = new THREE.MeshBasicMaterial({ color: 0xffedc4 }),
     back = new THREE.MeshBasicMaterial({ color: 0xff3a22 });
@@ -173,7 +172,6 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
       own = loose(p.x, p.y, c * v, s * v);
     }
     if (own && dt) away(own, since, p, dt);
-    floor.value = p.z;
     all.scale.setScalar(years().size);
     all.position.set(p.x, p.z, -p.y);
     all.quaternion.setFromAxisAngle(up, p.face);

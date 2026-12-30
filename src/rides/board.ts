@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
-import { dark, figure } from "../player/figure";
+import { figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { nodded } from "./knock.ts";
 import { bent } from "../tricks/tuck.ts";
 import type { Wheels } from "../player/move.ts";
@@ -25,7 +26,7 @@ const ALONG = [1, 0] as const,
   LONG = 1.18,
   WIDE = 0.34,
   THICK = 0.05;
-const deck = (floor: THREE.IUniform<number>): THREE.Group => {
+const deck = (): THREE.Group => {
   const line = new THREE.Shape(),
     a = LONG / 2 - WIDE / 2,
     r = WIDE / 2,
@@ -49,18 +50,19 @@ const deck = (floor: THREE.IUniform<number>): THREE.Group => {
     at.setY(k, at.getY(k) + over * over * 1.5);
   }
   plank.computeVertexNormals();
-  const wood = new THREE.Mesh(plank, new THREE.MeshStandardMaterial({ color: 0xa8733f, roughness: 0.6 })),
-    grip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.006, 0.24).translate(0, THICK + 0.014, 0),
-      new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: 0.95 }),
+  const wood = moves(new THREE.Mesh(plank, new THREE.MeshStandardMaterial({ color: 0xa8733f, roughness: 0.6 }))),
+    grip = moves(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.006, 0.24).translate(0, THICK + 0.014, 0),
+        new THREE.MeshStandardMaterial({ color: 0x2f4a3c, roughness: 0.95 }),
+      ),
     ),
     glow = new THREE.Mesh(
       new THREE.BoxGeometry(0.74, 0.012, 0.1).translate(0, -0.016, 0),
       new THREE.MeshBasicMaterial({ color: 0xffe2a8 }),
-    ),
-    shade = new THREE.Mesh(plank, dark(floor));
-  wood.receiveShadow = grip.receiveShadow = shade.receiveShadow = true;
-  whole.add(wood, grip, glow, shade);
+    );
+  wood.receiveShadow = grip.receiveShadow = true;
+  whole.add(wood, grip, glow);
   return whole;
 };
 export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
@@ -70,14 +72,13 @@ export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
       frames,
       board: { first, leans, rushes },
     } = await about(),
-    floor = { value: 0 },
-    me = await figure(id, bones, frames, floor, id, false, true, false, "ride"),
+    me = await figure(id, bones, frames, id, false, true, false, "ride"),
     all = new THREE.Group(),
     up = new THREE.Vector3(0, 1, 0),
     side = new THREE.Vector3(0, 0, 1),
     dive = new THREE.Quaternion(),
     within = (v: number, most: number) => Math.max(0, Math.min(most, ((v + 1) / 2) * most));
-  const plank = deck(floor),
+  const plank = deck(),
     knees = bent(id, bones);
   let rush = 0,
     was = 0;
@@ -98,7 +99,6 @@ export const board = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> =>
       push = within(rush + Math.sin(t * 0.55 + 1) * 0.08, rushes - 1),
       low = Math.min(rushes - 2, Math.floor(push)),
       { tip, lift } = nodded(row.knock, p.nod);
-    floor.value = p.z;
     all.scale.setScalar(years().size);
     all.position.set(p.x, p.z + row.hover + Math.sin(t * 1.9) * 0.018 + lift, -p.y);
     all.quaternion.setFromAxisAngle(up, p.face).multiply(dive.setFromAxisAngle(side, -tip));

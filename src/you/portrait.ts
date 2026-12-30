@@ -47,7 +47,7 @@ const build = async () => {
     if (!r.ok) throw new Error(`${MOVES}.json ${r.status}`);
     return r.json() as Promise<{ bones: number; frames: number; acts: { stand: Act } }>;
   });
-  const him = await figure(MINE.body, bones, frames, { value: 0 }, MOVES, false, true, true),
+  const him = await figure(MINE.body, bones, frames, MOVES, false, true, true),
     scene = new THREE.Scene(),
     lamp = new THREE.DirectionalLight(0xfff0dc, 3.4);
   lamp.position.set(3, 8, 6);

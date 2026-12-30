@@ -82,7 +82,6 @@ interface Wing {
   all: THREE.Group;
   cloth: THREE.Group;
   lines: THREE.LineSegments;
-  floor: { value: number };
   cast: number;
   low: number;
 }
@@ -100,14 +99,13 @@ export const canopy = (scene: THREE.Scene) => {
   const made = (): Wing => {
     cloths ??= mergeGeometries(Array.from({ length: CELLS }, (_, n) => cell(n)));
     strings ??= cords();
-    const floor = { value: 0 },
-      all = new THREE.Group(),
-      cloth = solid(cloths, floor, { roughness: 0.82 }),
+    const all = new THREE.Group(),
+      cloth = solid(cloths, { roughness: 0.82 }),
       lines = new THREE.LineSegments(strings, new THREE.LineBasicMaterial({ color: CORD }));
     all.name = "parachute";
     all.add(cloth, lines);
     scene.add(all);
-    return { all, cloth, lines, floor, cast: 0, low: 0 };
+    return { all, cloth, lines, cast: 0, low: 0 };
   };
   const falls = (w: Wing, dt: number): void => {
     w.cast += dt;
@@ -143,7 +141,7 @@ export const canopy = (scene: THREE.Scene) => {
       Object.assign(old, { cast: 0, low: p.z });
       return;
     }
-    const { all, cloth, lines, floor } = his,
+    const { all, cloth, lines } = his,
       k = open < 1 ? 1 - (1 - open) ** 2 : 1,
       t = uni.uT.value;
     all.visible = lines.visible = true;
@@ -162,6 +160,5 @@ export const canopy = (scene: THREE.Scene) => {
       (0.1 + 0.9 * k) * (1 + 0.06 * bumps + 0.006 * Math.sin(t * 5.1)),
     );
     lines.scale.set(0.4 + 0.6 * k, 0.72 + 0.28 * k, 0.1 + 0.9 * k);
-    floor.value = p.under(p.x, p.y);
   };
 };

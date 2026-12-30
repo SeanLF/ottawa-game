@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { me, uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
-import { type Act, dark, figure } from "../player/figure";
+import { type Act, figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { ROWS } from "../seats/rest.ts";
 import { FIGHTER, HELI, KINDS, NAMES } from "../planes/hull.ts";
 import { about } from "../rides/board";
@@ -52,27 +53,24 @@ const PLATES: readonly {
   })),
 ];
 export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 },
-    all = new THREE.Group(),
+  const all = new THREE.Group(),
     shapes = await kinds(),
     made = shapes.map((kind, n) => {
       const g = shared(kind.body),
-        body = new THREE.InstancedMesh(g, paint(kind, NAMES[n]), 1),
-        shade = new THREE.Mesh(g, dark(floor)),
+        body = moves(new THREE.InstancedMesh(g, paint(kind, NAMES[n]), 1)),
         coat = new THREE.InstancedBufferAttribute(new Float32Array(4), 4),
         whole = new THREE.Group();
       g.setAttribute("coat", coat);
       body.setMatrixAt(0, new THREE.Matrix4());
       body.computeBoundingSphere();
-      shade.frustumCulled = false;
-      body.receiveShadow = shade.receiveShadow = true;
-      whole.add(body, shade);
+      body.receiveShadow = true;
+      whole.add(body);
       all.add(whole);
       return { whole, coat };
     });
   const { glass, fires = [] } = shapes[FIGHTER],
     { id, bones } = await about(),
-    him = await figure(id, bones, ROWS, floor, "me-sits-2", false, false, false, "real"),
+    him = await figure(id, bones, ROWS, "me-sits-2", false, false, false, "real"),
     canopy = new THREE.Mesh(glass, clear()),
     hot = flame(),
     heat = new THREE.MeshBasicMaterial({
@@ -93,7 +91,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
   canopy.renderOrder = 9;
   const skin = new THREE.MeshStandardMaterial({ color: 0x858b90, roughness: 0.55, metalness: 0.2 }),
     plates = PLATES.map(({ at, long, wide, sweep = 0 }) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(long, 0.07, wide).translate(-long / 2, 0, 0), skin);
+      const m = moves(new THREE.Mesh(new THREE.BoxGeometry(long, 0.07, wide).translate(-long / 2, 0, 0), skin));
       m.position.set(...at);
       m.rotation.order = "YZX";
       m.rotation.y = sweep;
@@ -140,7 +138,6 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
         r * (0.8 + 0.2 * burns),
       );
     });
-    floor.value = p.under(p.x, p.y);
     const { sits = [0, 0] } = shapes[kind];
     sat += (Number(down) - sat) * eased(3, dt);
     aloft(all, p, pitch + nose + (aero?.nose ?? 0) + sits[0] * sat, p.lean + (aero?.roll ?? 0), -sits[1] * sat);

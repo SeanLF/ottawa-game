@@ -66,15 +66,14 @@ const besom = (): THREE.BufferGeometry[] => {
   return [mergeGeometries([...wood, ...straw]), mergeGeometries(rings)];
 };
 export const broom = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const floor = { value: 0 },
-    { me, acts } = await flying(floor),
+  const { me, acts } = await flying(),
     all = new THREE.Group(),
     body = new THREE.Group(),
     stick = new THREE.Group(),
     last = acts.broom[1] - 1.001,
     [wood, rings] = besom();
   me.whole.position.y = -STICK;
-  stick.add(solid(wood, floor, { roughness: 0.8 }), solid(rings, floor, { roughness: 0.4, metalness: 0.5 }));
+  stick.add(solid(wood, { roughness: 0.8 }), solid(rings, { roughness: 0.4, metalness: 0.5 }));
   body.add(me.whole, stick);
   all.add(body);
   all.name = "broom";
@@ -88,7 +87,6 @@ export const broom = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => 
     const t = uni.uT.value;
     low += (Math.min(1, Math.max(0, p.ahead) / FAST) - low) * eased(3, dt);
     tip += (slope(p, 7) * 0.9 + 0.07 * (1 - low) - tip) * eased(5, dt);
-    floor.value = p.under(p.x, p.y);
     aloft(
       all,
       p,

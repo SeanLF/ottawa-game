@@ -568,7 +568,7 @@ const mine = async (
     w = innerWidth / across,
     h = innerHeight / Math.ceil(shots.length / across),
     scene = stage(true),
-    body = await figure(id, bones, frames, { value: 0 });
+    body = await figure(id, bones, frames);
   scene.add(body.whole);
   renderer.setScissorTest(true);
   for (const [k, [month, act, at, turn, high, far]] of shots.entries()) {

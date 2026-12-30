@@ -1,20 +1,5 @@
 import type { Node } from "three/webgpu";
-import {
-  attribute,
-  float,
-  max,
-  modelWorldMatrix,
-  modelWorldMatrixInverse,
-  normalGeometry,
-  positionGeometry,
-  reference,
-  texture,
-  uniform,
-  uniformArray,
-  vec3,
-  vec4,
-} from "three/tsl";
-import { Surface } from "../draw/blocks/surface.ts";
+import { attribute, reference, texture, uniform, uniformArray } from "three/tsl";
 import { bonesIn } from "../draw/blocks/pose.ts";
 import { features } from "../people/expression.ts";
 import { personSurface } from "../people/person-surface.ts";
@@ -24,7 +9,7 @@ import { bytesOf } from "../packed/binary";
 import { dressed as festive } from "../you/feast.ts";
 import type { Recipe } from "../you/recipe.ts";
 import * as THREE from "three";
-import { sunWay, uni } from "../core/core";
+import { uni } from "../core/core";
 import { MINE } from "../people/mine";
 import { crowdDay } from "../events/mass/areas";
 import { BARE, chillOf, coated, CUTS, olden, oldWear, rimOf, wearOf, WORN } from "../people/clothes";
@@ -44,43 +29,6 @@ import type { Jumped } from "./jumper.ts";
 
 export type Act = readonly [first: number, count: number, fps: number, speed: number];
 export { MINE };
-const sun = uniform(sunWay);
-export const dark = (floor: { value: number } = { value: 0 }): Surface =>
-  Object.assign(
-    new Surface("ground shadow", () => {
-      const at = positionGeometry,
-        world = modelWorldMatrix.mul(vec4(at, 1)),
-        base = reference("value", "float", floor) as unknown as Node<"float">,
-        lift = max(float(0), world.y.sub(base)),
-        ground = vec4(
-          world.x.sub(sun.x.div(sun.y).mul(lift)),
-          base.add(0.035),
-          world.z.sub(sun.z.div(sun.y).mul(lift)),
-          1,
-        );
-      return {
-        look: "prop",
-        unlit: true,
-        pixel: vec3(0.004, 0.009, 0.016),
-        shape: () => ({
-          at: modelWorldMatrixInverse.mul(ground).xyz as unknown as Node<"vec3">,
-          up: normalGeometry as unknown as Node<"vec3">,
-        }),
-      };
-    }),
-    {
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -8,
-      stencilWrite: true,
-      stencilRef: 1,
-      stencilFunc: THREE.NotEqualStencilFunc,
-      stencilZPass: THREE.ReplaceStencilOp,
-    },
-  );
 export const HEAD = 8;
 const posed = (
   table: Uint16Array,
@@ -104,7 +52,6 @@ export const figure = async (
   id: string,
   bones: number,
   frames: number,
-  _floor: THREE.IUniform<number>,
   poses: string | Uint16Array = id,
   helmeted = false,
   free = false,
@@ -226,7 +173,7 @@ export const figure = async (
     whole = new THREE.Group();
   skinned.receiveShadow = true;
   skinned.frustumCulled = false;
-  whole.add(skinned, new THREE.Object3D());
+  whole.add(skinned);
   const mien = { mood: uniform(new THREE.Vector4()), mien: uniform(new THREE.Vector4()) },
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
     detail = features(

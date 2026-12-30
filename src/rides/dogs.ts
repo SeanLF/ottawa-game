@@ -10,17 +10,15 @@ import {
   mix,
   normalGeometry,
   positionGeometry,
-  referenceAttribute,
   smoothstep,
   step,
-  uniform,
   varying,
   vec3,
   vec4,
 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { sunWay } from "../core/core";
+import { moves } from "../draw/blocks/moves.ts";
 import { type Bones, bonesIn } from "../draw/blocks/pose.ts";
 import type { Placed, Parts } from "../draw/blocks/surface.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -35,8 +33,7 @@ interface About {
 type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const FADE = 0.28,
-  sun = uniform(sunWay);
+const FADE = 0.28;
 const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
   const o = ivec2(bone.add(0.5).floor().toInt().mul(3), line.add(0.5).floor().toInt()),
     at = (k: number) => bones(o.add(ivec2(k, 0)) as unknown as Node<"ivec2">).dot(v);
@@ -65,7 +62,7 @@ const strap = (d: F, wide: number): F => {
     w = float(wide);
   return float(1).sub(smoothstep(w.sub(e), w.add(e), d.abs())) as F;
 };
-const formed = (bones: THREE.Texture, flat: boolean) => {
+const formed = (bones: THREE.Texture) => {
   const sampled = bonesIn(bones);
   return (): Placed => {
     const one = attribute<"vec3">("one", "vec3") as V3,
@@ -82,21 +79,7 @@ const formed = (bones: THREE.Texture, flat: boolean) => {
       nor = vec4(normalGeometry, 0) as unknown as V4,
       at = mix(pose(one, pos), pose(two, pos), coat.a) as unknown as V3,
       up = mix(pose(one, nor), pose(two, nor), coat.a) as unknown as V3;
-    if (!flat) return { at, up };
-    const im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
-        mul: (v: V4) => V4;
-        inverse: () => { mul: (v: V4) => V4 };
-      },
-      there = im.mul(vec4(at, 1) as unknown as V4) as V4,
-      floorAt = (im.mul(vec4(0, 0, 0, 1) as unknown as V4) as V4).y,
-      lift = max(float(0), there.y.sub(floorAt)) as F,
-      ground = vec4(
-        there.x.sub(sun.x.div(sun.y).mul(lift)),
-        floorAt.add(0.035),
-        there.z.sub(sun.z.div(sun.y).mul(lift)),
-        1,
-      ) as unknown as V4;
-    return { at: im.inverse().mul(ground).xyz as unknown as V3, up };
+    return { at, up };
   };
 };
 const dressed = (): V3 => {
@@ -117,22 +100,14 @@ const dressed = (): V3 => {
     mark = max(max(first, second), third);
   return mix(coat1, vec3(0.5, 0.055, 0.045).mul(grain(rest.mul(420)).mul(0.3).add(0.8)), mark) as unknown as V3;
 };
-const furry = (bones: THREE.Texture, flat: boolean): Surface =>
+const furry = (bones: THREE.Texture): Surface =>
   new Surface(
-    flat ? "sled dog shadow" : "sled dog",
-    (): Parts =>
-      flat
-        ? {
-            look: "fur",
-            unlit: true,
-            pixel: vec3(0.004, 0.009, 0.016) as unknown as V3,
-            shape: formed(bones, true),
-          }
-        : {
-            look: "fur",
-            pixel: dressed(),
-            shape: formed(bones, false),
-          },
+    "sled dog",
+    (): Parts => ({
+      look: "fur",
+      pixel: dressed(),
+      shape: formed(bones),
+    }),
   );
 const got = async <T>(url: string, as: (r: Response) => Promise<T>): Promise<T> => {
   const r = await fetch(url);
@@ -162,10 +137,10 @@ const loose = ({ scene }: { scene: THREE.Group }): THREE.BufferGeometry => {
 export const sledDogs = async (coats: readonly number[]) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     many = coats.length,
-    [about, raw, near, far] = await Promise.all([
+    [about, raw, near] = await Promise.all([
       got("/models/folk/sled-dog.json", (r) => r.json() as Promise<About>),
       got("/models/folk/sled-dog.bones", (r) => r.arrayBuffer()),
-      ...["near", "far"].map((level) => loader.loadAsync(`/models/folk/sled-dog-${level}.glb`).then(loose)),
+      loader.loadAsync("/models/folk/sled-dog-near.glb").then(loose),
     ]);
   const bones = new THREE.DataTexture(
       new Uint16Array(raw),
@@ -179,22 +154,9 @@ export const sledDogs = async (coats: readonly number[]) => {
     coat = new THREE.InstancedBufferAttribute(new Float32Array(many * 4), 4),
     whole = new THREE.Group();
   bones.needsUpdate = true;
-  const nearSkin = furry(bones, false),
-    farSkin = Object.assign(furry(bones, true), {
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -8,
-    }),
-    drawn = (
-      [
-        [near, nearSkin],
-        [far, farSkin],
-      ] as const
-    ).map(([g, m]) => {
-      const mesh = new THREE.InstancedMesh(g, m, many);
+  const nearSkin = furry(bones),
+    drawn = ([[near, nearSkin]] as const).map(([g, m]) => {
+      const mesh = moves(new THREE.InstancedMesh(g, m, many));
       for (const [name, a] of [
         ["one", one],
         ["two", two],

@@ -20,7 +20,6 @@ export const arm = async (scene: THREE.Scene) => {
       MINE.body,
       bones.length,
       SITS[1],
-      { value: 0 },
       "driver-1-Male_Adult.pose",
       false,
       false,
@@ -28,13 +27,13 @@ export const arm = async (scene: THREE.Scene) => {
       "real",
     ),
     cuts = headless(bones),
-    [skin, shade] = his.whole.children as [THREE.Mesh, THREE.Mesh],
+    [skin] = his.whole.children as [THREE.Mesh],
     at = new THREE.Vector3(),
     joint = new THREE.Matrix4(),
     mirror = new THREE.Matrix4(),
     root = bones.indexOf(BONE);
   let raised = 0;
-  his.whole.matrixAutoUpdate = his.whole.visible = shade.visible = false;
+  his.whole.matrixAutoUpdate = his.whole.visible = false;
   scene.add(his.whole);
   return (dt: number, place: THREE.Matrix4 | null, pane: Pane | null, face: number): void => {
     his.whole.visible = place !== null && pane !== null;

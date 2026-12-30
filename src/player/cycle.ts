@@ -100,13 +100,12 @@ export const cycle = async (
     his: Figure | null = null,
     asked = false,
     base = baseOf(make);
-  const floor = { value: 0 },
-    { rows, people: seated } = people.seats,
+  const { rows, people: seated } = people.seats,
     bendsOf = (v: Vehicle) => rows[(v.fit ?? "upright") as keyof typeof rows],
     poses = Math.max(...Object.values(rows).flatMap(({ ride, stop }) => [ride[0] + ride[1], stop[0] + stop[1]]));
   const alone = (): void => {
     asked = true;
-    figure(MINE.body, 25, poses, floor, `seat-${seated[MINE.person].table}.pose`, false, false, false, "ride")
+    figure(MINE.body, 25, poses, `seat-${seated[MINE.person].table}.pose`, false, false, false, "ride")
       .then((made) => {
         his = made;
         made.whole.matrixAutoUpdate = false;
@@ -182,7 +181,6 @@ export const cycle = async (
       return;
     }
     const [first, count, , phase] = actOf(me.move, bends);
-    floor.value = p.z;
     his.whole.matrix.copy(place);
     his.play([first, count, 0, 0], phase);
   };

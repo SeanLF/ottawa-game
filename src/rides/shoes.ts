@@ -1,25 +1,19 @@
 import * as THREE from "three";
-import { dark, type figure } from "../player/figure";
+import type { figure } from "../player/figure";
+import { moves } from "../draw/blocks/moves.ts";
 import { past } from "../core/past";
 import { boot, HIGH } from "./boot";
 
 export type Feet = Record<"l" | "r", { bone: number; at: [number, number, number] }>;
 const SPLAY = 0.175;
-export const shoes = (
-  me: Awaited<ReturnType<typeof figure>>,
-  feet: Feet,
-  paved: boolean,
-  floor: { value: number },
-  guards = false,
-) => {
+export const shoes = (me: Awaited<ReturnType<typeof figure>>, feet: Feet, paved: boolean, guards = false) => {
   let old = past(),
     shape = boot(paved, old ? "old" : "own", guards);
-  const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }),
-    cast = dark(floor);
+  const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
   const pair = (["l", "r"] as const).map((side) => {
     const { bone, at } = feet[side],
       stand = new THREE.Matrix4().makeRotationY(side === "l" ? SPLAY : -SPLAY).setPosition(at[0], 0, at[2]),
-      meshes = [new THREE.Mesh(shape, lit), new THREE.Mesh(shape, cast)];
+      meshes = [moves(new THREE.Mesh(shape, lit))];
     for (const m of meshes) {
       m.matrixAutoUpdate = false;
       m.receiveShadow = true;
