@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dyed } from "../houses/sink.ts";
-import { CHOICE, CITY, finishAt, LOOKS, rowOf, ROWS_IN_ALL, single, wearOf } from "./part.ts";
+import { CHOICE, CITY, finishAt, LOOKS, rowOf, ROWS_IN_ALL, single, surfaceOf } from "./part.ts";
 import table from "./openings.json" with { type: "json" };
 import styles from "../parts/styles.json" with { type: "json" };
 import buildings from "../parts/buildings.json" with { type: "json" };
@@ -20,9 +20,14 @@ const idOf = (look: string): number => {
 };
 test("pale ashlar keeps its stone finish with less wear", () => {
   assert.equal(finishAt(idOf("ashlar:1") / 512), "ashlar");
-  assert.equal(wearOf(idOf("ashlar:1")), 0.18);
-  assert.equal(wearOf(idOf("ashlar")), 1);
-  assert.equal(wearOf(CITY), 1);
+  assert.equal(surfaceOf(idOf("ashlar:1")).wear, 0.18);
+  assert.equal(surfaceOf(idOf("ashlar")).wear, 1);
+  assert.equal(surfaceOf(CITY).wear, 1);
+});
+test("a light flat roof can use a higher albedo without lifting other roofs", () => {
+  assert.equal(surfaceOf(idOf("flat:1")).roofLight, 0.24);
+  assert.equal(surfaceOf(idOf("flat")).roofLight, 0.115);
+  assert.equal(surfaceOf(CITY).roofLight, 0.115);
 });
 test("every row of the window table names a look, opens above its sill and leaves wall between the windows", () => {
   for (const [look, row] of Object.entries(table.looks)) {
