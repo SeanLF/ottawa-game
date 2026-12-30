@@ -29,7 +29,7 @@ export const gait = () => {
 export const slow = ({ speed }: Pick<Gait, "speed">): boolean => speed < FAST;
 export const down = ({ lift }: Pick<Gait, "lift">): boolean => lift < LOW;
 const secs = ({ far, nears }: Gait): number => (nears > STILL ? far / nears : Infinity);
-export const comes = (g: Gait): boolean => slow(g) && down(g) && (g.far < AROUND || secs(g) < AHEAD);
+export const comes = (g: Gait, around = AROUND): boolean => slow(g) && down(g) && (g.far < around || secs(g) < AHEAD);
 export const share = (g: Gait, left: number): { ms: number; hurry: boolean } => {
   if (g.far < WAKE && down(g)) return { ms: FIRST, hurry: true };
   const time = secs(g);

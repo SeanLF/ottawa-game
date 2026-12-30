@@ -25,6 +25,7 @@ import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
 import { WASHROOMS } from "./drawing";
 import { dreamed } from "./dreamed";
+import { spare, tablet } from "../detail/settings.ts";
 import places from "./places.json";
 import { garden, type Goods, things } from "./things";
 import { tillAt } from "./till.ts";
@@ -345,8 +346,9 @@ export const inside = async (
         near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
       const g = coming(dt, me.x, me.y, me.lift, near),
         next = city();
-      if (!begun.has(next) && (inn || clock - called < ASKED || comes(g))) begin(next);
-      else if (inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
+      if (!begun.has(next) && (inn || clock - called < ASKED || comes(g, spare ? tablet.hallAround : undefined)))
+        begin(next);
+      else if (!spare && inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
         const own = sets[next].shown,
           hold = clock - called < ASKED && !own,

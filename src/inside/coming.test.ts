@@ -26,6 +26,9 @@ test("nothing is built for somebody who flies by, races by or stands far away", 
   assert.equal(comes(stands(10, { lift: 30 })), false);
   assert.equal(comes(stands(100, { speed: 5, nears: -5 })), false);
   assert.equal(comes(stands(20)), true);
+  assert.equal(comes(stands(20), 12), false);
+  assert.equal(comes(stands(10), 12), true);
+  assert.equal(comes(stands(20, { speed: 1.7, nears: 1.7 }), 12), true);
 });
 
 test("whoever goes straight to the door finds it ready with the first frame there, and no frame before gives more than a little", () => {

@@ -1,3 +1,4 @@
+import { spare, tablet } from "../detail/settings.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -522,7 +523,7 @@ export const hall = (
       const inn = within(),
         away = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
         g = coming(dt, me.x, me.y, me.lift, away);
-      if (!begun && (inn || comes(g))) begin();
+      if (!begun && (inn || comes(g, spare ? tablet.hallAround : undefined))) begin();
       if (prep.busy()) {
         const { ms, hurry } = inn
           ? { ms: shown ? BITE : FIRST, hurry: !shown }
