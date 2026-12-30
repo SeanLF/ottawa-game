@@ -3,67 +3,74 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { ready } from "./ready.ts";
 
-const hall = () => {
+test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),
     home = new THREE.Group(),
-    drawn = new Set<THREE.Object3D>();
-  const waits: (() => void)[] = [],
-    batches: number[] = [];
-  home.visible = false;
-  scene.add(home, new THREE.DirectionalLight());
+    texture = new THREE.DataTexture(),
+    skin = new THREE.MeshBasicMaterial({ map: texture }),
+    mesh = new THREE.Mesh(new THREE.BoxGeometry()),
+    seen: THREE.Texture[] = [];
+  texture.needsUpdate = true;
+  scene.add(home);
   const prep = ready(
-    { initTexture: () => {} },
-    scene,
-    new THREE.PerspectiveCamera(),
-    () => undefined,
-    (_, lens) => {
-      let batch = 0;
-      scene.traverseVisible((o) => {
-        if (!(o instanceof THREE.Mesh) || !o.layers.test(lens.layers)) return;
-        drawn.add(o);
-        batch += 1;
-      });
-      batches.push(batch);
-      return new Promise<void>((yes) => {
-        waits.push(yes);
-      });
+    {
+      initTexture: (value) => {
+        assert.equal(mesh.parent, null);
+        seen.push(value);
+      },
     },
+    scene,
+    new THREE.Camera(),
+    () => skin,
   );
-  return { prep, home, drawn, batches, done: () => waits.forEach((one) => one()) };
-};
-const mesh = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
-
-test("a hall is ready only when each of its meshes was drawn once out of sight and the graphics card has finished", async () => {
-  const { prep, home, drawn, batches, done } = hall(),
-    group = new THREE.Group().add(...Array.from({ length: 20 }, mesh));
-  let open = false;
-  prep.add(
-    (function* () {
-      yield* prep.into(home)(group);
-      yield* prep.warm();
-      open = true;
-    })(),
-  );
-  for (let k = 0; k < 5; k += 1) prep.run(20, true);
-  assert.equal(drawn.size, 20);
-  assert.deepEqual(batches, Array(20).fill(1));
-  assert.equal(open, false);
-  done();
-  await new Promise((yes) => setTimeout(yes, 0));
+  prep.add(prep.into(home)(mesh));
   prep.run(20, true);
-  assert.equal(open, true);
-  assert.equal(home.visible, false);
-  assert.ok(group.children.every((m) => m.layers.mask === 1 && m.frustumCulled));
+  assert.equal(mesh.parent, home);
+  assert.equal(mesh.material, skin);
+  assert.deepEqual(seen, [texture]);
+  assert.equal(prep.busy(), false);
 });
 
 test("adding pieces costs no frame each", () => {
-  const { prep, home } = hall();
+  const home = new THREE.Group(),
+    prep = ready({ initTexture: () => {} }, new THREE.Scene(), new THREE.Camera(), () => undefined);
   prep.add(
     (function* () {
-      for (let k = 0; k < 50; k += 1) yield* prep.into(home)(mesh());
+      for (let k = 0; k < 50; k += 1) yield* prep.into(home)(new THREE.Mesh());
     })(),
   );
   prep.run(50);
   assert.equal(home.children.length, 50);
   assert.equal(prep.busy(), false);
+});
+
+test("entry waits for the new batch of room shaders", async () => {
+  const scene = new THREE.Scene(),
+    camera = new THREE.Camera(),
+    mesh = new THREE.Mesh(),
+    compiled: THREE.Mesh[][] = [],
+    waiting = Promise.withResolvers<void>(),
+    prep = ready(
+      { initTexture: () => {} },
+      scene,
+      camera,
+      () => undefined,
+      (room, eye, batch) => {
+        assert.equal(room, scene);
+        assert.equal(eye, camera);
+        compiled.push(batch);
+        return waiting.promise;
+      },
+    );
+  prep.add(prep.into(scene)(mesh), prep.shaders());
+  prep.run(20, true);
+  assert.deepEqual(compiled, [[mesh]]);
+  assert.equal(prep.busy(), true);
+  waiting.resolve();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  prep.run(20, true);
+  assert.equal(prep.busy(), false);
+  prep.add(prep.shaders());
+  prep.run(20, true);
+  assert.equal(compiled.length, 1);
 });

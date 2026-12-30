@@ -138,34 +138,6 @@ export const asks = (end: End, t: number): Asks[] => {
         { action: "jail", says: "Not sorry", note: "A night in jail. You keep your guns." },
       ];
 };
-export const hint = ({
-  leaves,
-  hidden,
-  fresh,
-  inside = false,
-  leafy = false,
-  changed = false,
-}: {
-  leaves: number;
-  hidden: boolean;
-  fresh: boolean;
-  inside?: boolean;
-  leafy?: boolean;
-  changed?: boolean;
-}): string =>
-  !leaves
-    ? ""
-    : hidden
-      ? changed
-        ? "They look for somebody else"
-        : leafy
-          ? "Hidden in the bushes. Stay down"
-          : inside
-            ? "Hide, or leave the red circle"
-            : "Stay hidden"
-      : fresh
-        ? "Get out of their sight"
-        : "";
 interface Spot {
   x: number;
   y: number;

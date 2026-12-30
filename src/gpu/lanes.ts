@@ -77,16 +77,16 @@ export const laneSkin = (world: World): Stuff => {
       .add(0.66),
     ruled = mix(mix(ground, mark.mul(worn), dash), vec3(0.6).mul(worn), max(sign, blocks, edge)),
     laid = mix(ruled, vec3(0.42, 0.41, 0.385), kerb),
-    earth = mix(laid, vec3(0.215, 0.176, 0.13), oldHere()),
     top = lying(world, {
       as: "lane",
-      colour: earth as unknown as V3,
+      colour: laid as unknown as V3,
       rough: float(0.85) as unknown as F,
       high: texture(tar.s, at).b as unknown as F,
       normal: normalMap(texture(tar.n, at), vec2(1)) as unknown as V3,
     }),
     m = new Stuff();
   named("lane", m);
+  m.maskNode = oldHere().lessThan(0.5);
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
   m.normalNode = top.normal;

@@ -1603,7 +1603,35 @@ const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) 
     else if (!PUBLIC && (snowy || (month >= 5 && month <= 10))) background(groomed.ask);
   }
 };
-const survey = (): void => {
+const scheduleDetail = (): void => {
+  if (past()) aged.now?.up.forEach(hang);
+  if (!treesAsked && standingTrees()) {
+    urgent(() => {
+      treesAsked = true;
+      return fineTrees(scene).catch((e) => {
+        setTimeout(() => {
+          treesAsked = false;
+        }, limits.askAgainMs);
+        throw e;
+      });
+    });
+  } else if (!pavedAsked) {
+    background(() => {
+      pavedAsked = true;
+      return stonework();
+    });
+  } else if (!physicsAsked && (!spare || tablet.warmPhysics)) {
+    background(() => {
+      physicsAsked = true;
+      tumbling.warm();
+    });
+  } else {
+    background(() => {
+      city.grow(rest, true);
+    });
+  }
+};
+function* survey(): Generator<void> {
   city.grow(rest);
   put.books.settle(city.again);
   for (const g of sunk) g.visible = !past();
@@ -1618,9 +1646,11 @@ const survey = (): void => {
     look,
   });
   optional(target, look);
+  yield;
   sights.now?.[0].firm(land.height);
   tall.settle(me.x, me.y, (land.height(me.x, me.y) ?? 0) + me.lift);
   put.step((x, y) => levelAt(floor, x, y));
+  yield;
   props.show(me.x, me.y, me.lift);
   if (!placed && !land.coming(me.x, me.y)) {
     placed = true;
@@ -1634,10 +1664,12 @@ const survey = (): void => {
     ageing();
     homes.show(stand(), me.x, me.y, me.lift);
   }
+  yield;
   nordics?.show(me.x, me.y, me.lift);
   paved?.show();
   stuff.now?.step();
   city.forget();
+  yield;
   const budget = { left: curtain.phase === "open" ? 1 : 4 };
   nearby = 0;
   let airTile: Block | undefined,
@@ -1666,33 +1698,10 @@ const survey = (): void => {
     });
     nearby += t.group.children.length;
   }
-  if (past()) aged.now?.up.forEach(hang);
-  if (!treesAsked && standingTrees()) {
-    urgent(() => {
-      treesAsked = true;
-      return fineTrees(scene).catch((e) => {
-        setTimeout(() => {
-          treesAsked = false;
-        }, limits.askAgainMs);
-        throw e;
-      });
-    });
-  } else if (!pavedAsked) {
-    background(() => {
-      pavedAsked = true;
-      return stonework();
-    });
-  } else if (!physicsAsked && (!spare || tablet.warmPhysics)) {
-    background(() => {
-      physicsAsked = true;
-      tumbling.warm();
-    });
-  } else {
-    background(() => {
-      city.grow(rest, true);
-    });
-  }
-};
+  yield;
+  scheduleDetail();
+}
+let surveyWork: ReturnType<typeof survey> | undefined;
 const standingTrees = (): boolean =>
   shown().some(({ grove }) => grove.count > 0 && Math.hypot(grove.x - me.x, grove.y - me.y) < limits.airNear);
 const fit = (): void => {
@@ -1813,7 +1822,9 @@ const prepare = (raw: number, dt: number, now: number): void => {
   walker.step(dt);
   fit();
   find(now);
-  survey();
+  surveyWork = undefined;
+  const work = survey();
+  while (!work.next().done);
   log.part("city");
   if (inDoors())
     safe(
@@ -2470,11 +2481,12 @@ beat.start((now) => {
       walker.put(me.x, me.y, { lift: 0 });
     }
     const sight: Sight = { x: me.x, y: me.y, look: me.look, frame };
-    if (askAgain(surveyed, sight)) {
+    if (!surveyWork && askAgain(surveyed, sight)) {
       surveyed = sight;
-      survey();
+      surveyWork = survey();
     }
   }
+  if (surveyWork?.next().done) surveyWork = undefined;
   if (!probe.lacks("city")) {
     if (doors.open() && out)
       safe(

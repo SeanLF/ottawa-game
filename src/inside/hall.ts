@@ -425,7 +425,7 @@ export const hall = (
         },
         guests,
       );
-    yield* prep.warm();
+    yield* prep.shaders();
     if (gone) return;
     shown = true;
     document.body.dataset[`hall_${h.id}`] = `${Math.round(performance.now())}`;

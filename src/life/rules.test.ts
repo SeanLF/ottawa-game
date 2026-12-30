@@ -27,6 +27,13 @@ test("a broken lamp costs money and no years, and twenty killings a whole life",
   assert.deepEqual(sentenced(sheet(["killed", 20]), young)?.jail, { years: table.dies - young.age, dies: true });
   assert.equal(sentenced(sheet(["killed", 10]), young)?.jail.dies, false);
 });
+test("one accident with a car is a night in jail, and running people over again and again is years", () => {
+  assert.equal(sentenced(sheet(["ran", 1]), young), null);
+  assert.deepEqual(sentenced(sheet(["ran", 7]), young), {
+    sorry: { years: 4, dies: false },
+    jail: { years: 5, dies: false },
+  });
+});
 test("an old person has fewer years to give, and sorry is always shorter or the same", () => {
   assert.equal(sentenced(sheet(["killed", 7]), lived(null, "older"))?.jail.dies, true);
   for (let k = 1; k < 30; k += 1) {
