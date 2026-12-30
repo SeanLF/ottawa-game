@@ -10,6 +10,7 @@ const LAID = ["fans", "herringbone", "flags", "cobbles"] as const,
   floor = z.strictObject({
     road: z.enum(LAID),
     walk: z.enum(LAID),
+    cycle: z.strictObject({ laid: z.enum(LAID), tint: z.tuple([z.number(), z.number(), z.number()]) }),
     shade: z.tuple([z.number().positive(), z.number().positive()]),
   });
 export type Floor = z.infer<typeof floor>;

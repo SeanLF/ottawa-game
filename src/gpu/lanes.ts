@@ -8,7 +8,6 @@ import {
   positionWorld,
   smoothstep,
   step,
-  texture,
   varying,
   vec2,
   vec3,
@@ -16,7 +15,7 @@ import {
 import type { Node } from "three/webgpu";
 import { named } from "../draw/blocks/named.ts";
 import { Stuff } from "./light.ts";
-import { scan } from "./sets.ts";
+import { floors } from "./floors.ts";
 import { lying, spots, type World } from "../draw/blocks/weather.ts";
 import { chanceNode } from "../core/chance.ts";
 import { oldHere } from "./years.ts";
@@ -36,7 +35,9 @@ const cycle = (across: F, along: F, soft: F): F => {
   return max(wheel.max(frame).mul(step(along.abs(), 0.9)), arrow) as unknown as F;
 };
 export const laneSkin = (world: World): Stuff => {
-  const way = varying(attribute<"vec4">("way", "vec4")),
+  const { cycle: laying, share } = floors,
+    tarred = share.oneMinus(),
+    way = varying(attribute<"vec4">("way", "vec4")),
     half = way.y,
     across = way.x.mul(half) as unknown as F,
     along = way.z as unknown as F,
@@ -56,13 +57,13 @@ export const laneSkin = (world: World): Stuff => {
     edge = own
       .oneMinus()
       .mul(line(0.1, rim, soft))
+      .mul(tarred)
       .mul(plain),
     dash = both.mul(step(along.div(3).fract(), 0.36)).mul(line(0.05, across.abs() as unknown as F, soft)),
     kerb = own.mul(plain).mul(line(0.2, rim, soft)),
-    tar = scan("tar"),
-    at = positionWorld.xz.div(2),
-    grain = texture(tar.c, at).rgb.div(vec3(...(tar.mean as [number, number, number]))),
-    base = mix(vec3(0.078, 0.077, 0.076), vec3(0.06, 0.2, 0.09), cross).mul(grain),
+    at = positionWorld.xz.div(laying.wide),
+    grain = laying.c.sample(at).rgb.div(laying.mean),
+    base = mix(laying.tint, vec3(0.06, 0.2, 0.09), cross.mul(tarred)).mul(grain),
     cracks = smoothstep(0.0, 0.022, spots(world.noise, 4.2, positionWorld.xz).r.sub(0.5).abs()).oneMinus(),
     cell = positionWorld.xz.div(3.1).floor(),
     patch = step(0.84, chanceNode(cell)).mul(
@@ -70,7 +71,7 @@ export const laneSkin = (world: World): Stuff => {
         .oneMinus()
         .mul(0.5),
     ),
-    ground = mix(base, base.mul(0.72), cracks.mul(0.55)).add(patch.mul(0.012)),
+    ground = mix(base, base.mul(0.72), cracks.mul(0.55).mul(tarred)).add(patch.mul(0.012).mul(tarred)),
     mark = mix(vec3(0.56, 0.38, 0.1), vec3(0.58), dash),
     worn = smoothstep(0.12, 0.78, spots(world.noise, 0.9, positionWorld.xz).g)
       .mul(0.34)
@@ -81,8 +82,8 @@ export const laneSkin = (world: World): Stuff => {
       as: "lane",
       colour: laid as unknown as V3,
       rough: float(0.85) as unknown as F,
-      high: texture(tar.s, at).b as unknown as F,
-      normal: normalMap(texture(tar.n, at), vec2(1)) as unknown as V3,
+      high: laying.s.sample(at).b as unknown as F,
+      normal: normalMap(laying.n.sample(at), vec2(1)) as unknown as V3,
     }),
     m = new Stuff();
   named("lane", m);
