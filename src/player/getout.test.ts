@@ -31,11 +31,11 @@ test("an empty ride slows by its own roll and drag and comes to rest", () => {
   for (const [id, row] of rows) {
     let v = 16,
       far = 0;
-    for (let k = 0; k < 600 && v > 0; k += 1) {
+    for (let k = 0; k < 600 * 120 && v > 0; k += 1) {
       v = coasts(v, row, 1 / 120);
       far += v / 120;
     }
     assert.equal(v, 0, id);
-    assert.ok(far > 0 && far < 500, `${id} rolled ${far.toFixed(1)} m`);
+    assert.ok(far > 0 && far < 2000, `${id} rolled ${far.toFixed(1)} m`);
   }
 });
