@@ -1,36 +1,25 @@
 {
   "why": "Where an ending puts him, by city style, how long the fade waits for the place to load, and how much the world slows when he is down or arrested. A city that has no hospital of its time says which place serves instead.",
   "wait": 9,
+  "least": 0.4,
   "slow": 1,
   "share": 0.25,
   "cities": {
     "today": {
-      "at": [
-        -1930,
-        -3140
-      ],
-      "look": -1.100613
+      "at": [-1790, -3060],
+      "look": 2.026
     },
     "solarpunk": {
-      "at": [
-        -1930,
-        -3140
-      ],
-      "look": -1.100613
+      "at": [-1790, -3060],
+      "look": 2.026
     },
     "cyberpunk": {
-      "at": [
-        -1930,
-        -3140
-      ],
-      "look": -1.100613
+      "at": [-1790, -3060],
+      "look": 2.026
     },
     "nordic": {
-      "at": [
-        -1930,
-        -3140
-      ],
-      "look": -1.100613
+      "at": [-1790, -3060],
+      "look": 2.026
     },
     "old": {
       "at": [

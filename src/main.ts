@@ -961,12 +961,13 @@ const site: Stage = {
     brings: (x, y, cut) => leave(x, y, true, {}, cut),
     open: () => curtain.phase === "open",
     loaded: (x, y, hall) => {
-      if (hall) return justice.calls.ready(hall) && indoor?.at()?.ready() === true;
+      if (hall) return justice.calls.ready(hall) && indoor?.at()?.ready() === true && gpu.drawn();
       if (me.indoors !== null && me.indoors !== undefined) return indoor?.at()?.ready() === true;
       return townAt(x, y);
     },
     docks: (to) => {
       walker.binds(to !== null);
+      gpu.arrives();
       if (to) {
         Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 });
         walker.stand(to.z);

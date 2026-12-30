@@ -41,6 +41,7 @@ test("the fade lifts only with the curtain open, the place loaded and him there,
   assert.equal(at(true, 30, true, 5), false);
   assert.equal(at(true, 0, false, 5), false);
   assert.equal(at(true, 0, true, 5), true);
+  assert.equal(at(true, 0, true, 0.1), false);
   assert.equal(at(false, 300, false, 8.99), false);
   assert.equal(at(false, 300, false, 9), true);
   assert.equal(at(false, 300, false, 20), true);

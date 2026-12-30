@@ -8,6 +8,7 @@ const spot = z.strictObject({ at: z.tuple([z.number(), z.number()]), look: z.num
     .strictObject({
       why: z.string(),
       wait: z.number().positive(),
+      least: z.number().positive(),
       near: z.number().positive(),
       slow: z.number().positive(),
       share: z.number().min(0).max(1),
@@ -46,4 +47,4 @@ export const lifts = ({
   loaded: boolean;
   since: number;
   t: number;
-}): boolean => t - since >= table.wait || (open && far < table.near && loaded);
+}): boolean => t - since >= table.wait || (t - since >= table.least && open && far < table.near && loaded);
