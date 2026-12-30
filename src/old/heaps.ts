@@ -1,4 +1,3 @@
-import { standsAt, stretch } from "../draw/blocks/instance.ts";
 import { chance, grainNode } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -327,9 +326,9 @@ const material = () =>
     () => {
       const made = varying(attribute<"float">("made", "float")) as unknown as F,
         ink = varying(attribute<"vec3">("color", "vec3").mul(attribute<"vec3">("tone", "vec3"))) as unknown as V3,
-        here = standsAt(),
-        scale = stretch(),
-        ownX = here.x.mul(0.731).add(here.z.mul(0.317)).fract(),
+        size = varying(attribute<"vec4">("size", "vec4")) as unknown as Node<"vec4">,
+        scale = size.xyz as unknown as V3,
+        ownX = size.w as unknown as F,
         scaleY = scale.y,
         span = varying(positionGeometry.mul(scale)) as unknown as V3,
         face = varying(normalGeometry) as unknown as V3,
@@ -375,13 +374,24 @@ const material = () =>
     THREE.DoubleSide,
   );
 
+export const sizeOf = (at: ArrayLike<number>, o: number): [x: number, y: number, z: number, own: number] => {
+  const own = at[o + 12] * 0.731 + at[o + 14] * 0.317;
+  return [
+    Math.hypot(at[o], at[o + 1], at[o + 2]),
+    Math.hypot(at[o + 4], at[o + 5], at[o + 6]),
+    Math.hypot(at[o + 8], at[o + 9], at[o + 10]),
+    own - Math.floor(own),
+  ];
+};
+
 export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: number; j: number; yard: Yard | null }>) => {
   const group = new THREE.Group(),
     skin = material();
   const meshes = SHAPES.map((shape) => {
     const g = shapes[shape](),
       tint = new THREE.InstancedBufferAttribute(new Float32Array(set.most[shape] * 3), 3),
-      m = new THREE.InstancedMesh(g.setAttribute("tone", tint), skin, set.most[shape]);
+      size = new THREE.InstancedBufferAttribute(new Float32Array(set.most[shape] * 4), 4),
+      m = new THREE.InstancedMesh(g.setAttribute("tone", tint).setAttribute("size", size), skin, set.most[shape]);
     Object.assign(m, {
       name: `old ${shape}`,
       count: 0,
@@ -390,7 +400,7 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
       castShadow: shape !== "path" && shape !== "bed",
     });
     group.add(m);
-    return { shape, m, tint };
+    return { shape, m, tint, size };
   });
   group.name = "old yards";
   scene.add(group);
@@ -413,7 +423,7 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
       if (name === seen) return;
       seen = name;
       near.sort((a, b) => a.far - b.far);
-      for (const { shape, m, tint } of meshes) {
+      for (const { shape, m, tint, size } of meshes) {
         let n = 0;
         for (const { yard } of near) {
           const row = yard.rows.get(shape);
@@ -423,6 +433,8 @@ export const heaps = (scene: THREE.Scene, blocks: ReadonlyMap<string, { i: numbe
           (tint.array as Float32Array).set(row.tone.subarray(0, some * 3), n * 3);
           n += some;
         }
+        for (let k = 0; k < n; k += 1) size.setXYZW(k, ...sizeOf(m.instanceMatrix.array, k * 16));
+        size.needsUpdate = true;
         m.count = n;
         m.visible = n > 0 && inSeason(shape);
         m.instanceMatrix.needsUpdate = true;
