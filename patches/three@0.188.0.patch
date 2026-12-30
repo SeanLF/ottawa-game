@@ -1,8 +1,9 @@
-diff --git a/build/three.tsl.js b/build/three.tsl.js
-index 7c8d2322834904c1247c79cda31beff8e2bfc497..21139e5d0c2324a3875531228228f93c57d62f52 100644
---- a/build/three.tsl.js
-+++ b/build/three.tsl.js
-@@ -24349,5 +24349,9 @@ function canReferenceInstanceData( object, builder ) {
+diff --git a/build/three.nodes.js b/build/three.nodes.js
+index bcedf5d02069be1169fd6f9a6fbf01f845954ce3..ab3464920c0c3ee36cfedbda78ccadeb59d7102f 100644
+--- a/build/three.nodes.js
++++ b/build/three.nodes.js
+@@ -25161,7 +25161,11 @@ function canReferenceInstanceData( object, builder ) {
+ 
  	const instanceBuffers = 1 + ( object.instanceColor !== null ? 1 : 0 ) + ( builder.needsPreviousData() ? 1 : 0 );
  
 -	return Object.keys( object.geometry.attributes ).length + instanceBuffers <= MAX_VERTEX_BUFFERS;
@@ -13,7 +14,9 @@ index 7c8d2322834904c1247c79cda31beff8e2bfc497..21139e5d0c2324a3875531228228f93c
 +	return buffers.size + instanceBuffers <= MAX_VERTEX_BUFFERS && slots <= 16;
  
  }
-@@ -36606,5 +36610,15 @@ class ShadowNode extends ShadowBaseNode {
+ 
+@@ -37779,7 +37783,17 @@ class ShadowNode extends ShadowBaseNode {
+ 		// The scene was already updated by the enclosing render.
  		scene.matrixWorldAutoUpdate = false;
  
 -		this.renderShadow( frame );
@@ -30,11 +33,13 @@ index 7c8d2322834904c1247c79cda31beff8e2bfc497..21139e5d0c2324a3875531228228f93c
 +		}
  
  		scene.matrixWorldAutoUpdate = currentMatrixWorldAutoUpdate;
+ 
 diff --git a/build/three.webgpu.js b/build/three.webgpu.js
-index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c07e2baaff 100644
+index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27918ff69f 100644
 --- a/build/three.webgpu.js
 +++ b/build/three.webgpu.js
-@@ -5556,5 +5556,7 @@ class RenderObject {
+@@ -5912,7 +5912,9 @@ class RenderObject {
+ 		 */
  		this.onGeometryDispose = () => {
  
 -			this._geometries.deleteNodeAttributes( this );
@@ -43,14 +48,18 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +			if ( this._nodeBuilderState !== null ) this._geometries.deleteNodeAttributes( this );
  			this._geometries.deleteVertexState( this );
  
-@@ -5591,4 +5593,6 @@ class RenderObject {
+ 			// clear geometry cache attributes
+@@ -5947,6 +5949,8 @@ class RenderObject {
+ 
  		};
  
 +		this.geometryDisposals = 0;
 +
  		this.object.addEventListener( 'dispose', this.onObjectDispose );
  		this.material.addEventListener( 'dispose', this.onMaterialDispose );
-@@ -8753,7 +8757,5 @@ class Bindings extends DataMap {
+ 		this.geometry.addEventListener( 'dispose', this.onGeometryDispose );
+@@ -9177,9 +9181,7 @@ class Bindings extends DataMap {
+ 	 */
  	deleteForRender( renderObject ) {
  
 -		const bindings = renderObject.getBindings();
@@ -59,10 +68,18 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +		if ( this.data.get( renderObject )?.initialized === true ) this._destroyBindings( renderObject.getBindings() );
  
  		this.delete( renderObject );
-@@ -16107,5 +16109,20 @@ class NodeBuilder {
- 	 * @return {Promise<NodeBuilder>} A promise that resolves to this node builder.
- 	 */
--	async buildAsync( yieldFn = yieldToMain ) {
+ 
+@@ -17110,6 +17112,89 @@ class NodeBuilder {
+ 
+ 	}
+ 
++	/**
++	 * Async version of build() that yields to main thread between shader stages.
++	 * Use this in compileAsync() to prevent blocking the main thread.
++	 *
++	 * @param {Function} [yieldFn=yieldToMain] - The function used to yield to the main thread.
++	 * @return {Promise<NodeBuilder>} A promise that resolves to this node builder.
++	 */
 +	async buildAsync( yieldFn = yieldToMain, run = ( step ) => step() ) {
 +
 +		const steps = this._buildSteps();
@@ -79,19 +96,104 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +	}
 +
 +	*_buildSteps() {
- 
- 		this.prebuild();
-@@ -16146,5 +16163,5 @@ class NodeBuilder {
- 
- 				// Yield to main thread after each shader stage to prevent blocking
--				await yieldFn();
++
++		this.prebuild();
++
++		// setup() -> stage 1: create possible new nodes and/or return an output reference node
++		// analyze()   -> stage 2: analyze nodes to possible optimization and validation
++		// generate()  -> stage 3: generate shader
++
++		for ( const buildStage of defaultBuildStages ) {
++
++			this.setBuildStage( buildStage );
++
++			if ( this.context.position && this.context.position.isNode ) {
++
++				this.flowNodeFromShaderStage( 'vertex', this.context.position );
++
++			}
++
++			// the fragment stage is analyzed before the vertex stage, so the vertex code knows which values the varyings read
++
++			const stages = buildStage === 'analyze' ? _analyzeShaderStages : shaderStages;
++
++			for ( const shaderStage of stages ) {
++
++				this.setShaderStage( shaderStage );
++
++				const flowNodes = this.flowNodes[ shaderStage ];
++
++				for ( const node of flowNodes ) {
++
++					if ( buildStage === 'generate' ) {
++
++						this.flowNode( node );
++
++					} else {
++
++						node.build( this );
++
++					}
++
++				}
++
++				// Yield to main thread after each shader stage to prevent blocking
 +				yield;
++
++			}
++
++		}
++
++		this.setBuildStage( null );
++		this.setShaderStage( null );
++
++		// stage 4: build code for a specific output
++
++		this.buildCode();
++		this.buildUpdateNodes();
++
++		return this;
++
++	}
++
+ 	/**
+ 	 * Returns a uniform representation which is later used for UBO generation and rendering.
+ 	 *
+@@ -18802,13 +18887,43 @@ class NodeManager extends DataMap {
  
- 			}
-@@ -17892,5 +17909,12 @@ class NodeManager extends DataMap {
- 	 * @return {NodeBuilderState|Promise<NodeBuilderState>} The node builder state (or Promise if async).
+ 	}
+ 
++	/**
++	 * Logs an error thrown while building a node material.
++	 *
++	 * @private
++	 * @param {Error} e - The build error.
++	 */
++	_reportBuildError( e ) {
++
++		let stackTrace = e.stackTrace;
++
++		if ( ! stackTrace && e.stack ) {
++
++			// Capture stack trace for JavaScript errors
++
++			stackTrace = new StackTrace( e.stack );
++
++		}
++
++		error( 'TSL: ' + e, stackTrace );
++
++	}
++
+ 	/**
+ 	 * Returns a node builder state for the given render object.
+ 	 *
+ 	 * @param {RenderObject} renderObject - The render object.
+-	 * @return {NodeBuilderState} The node builder state.
++	 * @param {?Function} [yieldFn=null] - If set, the build is async and yields to the main thread via this function.
++	 * @return {NodeBuilderState|Promise<NodeBuilderState>} The node builder state (or Promise if async).
  	 */
--	getForRender( renderObject, yieldFn = null ) {
+-	getForRender( renderObject ) {
 +	hasShader( renderObject ) {
 +
 +		return this.data.get( renderObject )?.nodeBuilderState !== undefined ||
@@ -102,38 +204,67 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +	getForRender( renderObject, yieldFn = null, isCurrent = null, run = ( step ) => step() ) {
  
  		const renderObjectData = this.get( renderObject );
-@@ -17910,5 +17934,5 @@ class NodeManager extends DataMap {
- 				const buildNodeBuilder = async () => {
  
--					let nodeBuilder = this._createNodeBuilder( renderObject, renderObject.material );
+@@ -18824,34 +18939,90 @@ class NodeManager extends DataMap {
+ 
+ 			if ( nodeBuilderState === undefined ) {
+ 
+-				let nodeBuilder = this._createNodeBuilder( renderObject, renderObject.material );
++				const buildNodeBuilder = async () => {
+ 
+-				try {
 +					let nodeBuilder = run( () => this._createNodeBuilder( renderObject, renderObject.material ) );
++
++					try {
  
- 					try {
-@@ -17916,5 +17940,5 @@ class NodeManager extends DataMap {
- 						if ( yieldFn !== null ) {
+-					nodeBuilder.build();
++						if ( yieldFn !== null ) {
  
--							await nodeBuilder.buildAsync( yieldFn );
+-				} catch ( e ) {
 +							await nodeBuilder.buildAsync( yieldFn, run );
- 
- 						} else {
-@@ -17926,9 +17950,11 @@ class NodeManager extends DataMap {
- 					} catch ( e ) {
- 
--						nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
++
++						} else {
++
++							nodeBuilder.build();
++
++						}
++
++					} catch ( e ) {
++
 +						if ( isCurrent !== null && ! isCurrent() ) return;
 +
 +						nodeBuilder = run( () => this._createNodeBuilder( renderObject, new NodeMaterial() ) );
  
- 						if ( yieldFn !== null ) {
+-					nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
+-					nodeBuilder.build();
++						if ( yieldFn !== null ) {
  
--							await nodeBuilder.buildAsync( yieldFn );
+-					let stackTrace = e.stackTrace;
 +							await nodeBuilder.buildAsync( yieldFn, run );
  
- 						} else {
-@@ -17950,5 +17976,13 @@ class NodeManager extends DataMap {
- 					return buildNodeBuilder().then( ( nodeBuilder ) => {
+-					if ( ! stackTrace && e.stack ) {
++						} else {
++
++							nodeBuilder.build();
  
--						nodeBuilderState = this._createNodeBuilderState( nodeBuilder );
+-						// Capture stack trace for JavaScript errors
++						}
+ 
+-						stackTrace = new StackTrace( e.stack );
++						this._reportBuildError( e );
+ 
+ 					}
+ 
+-					error( 'TSL: ' + e, stackTrace );
++					return nodeBuilder;
+ 
+-				}
++				};
++
++				if ( yieldFn !== null ) {
++
++					return buildNodeBuilder().then( ( nodeBuilder ) => {
++
 +						if ( isCurrent !== null ) {
 +
 +							if ( ! isCurrent() ) return;
@@ -143,19 +274,74 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +						}
 +
 +						nodeBuilderState = run( () => this._createNodeBuilderState( nodeBuilder ) );
- 						if ( nodeBuilder.objectSpecific === false ) nodeBuilderCache.set( cacheKey, nodeBuilderState );
- 						nodeBuilderState.usedTimes ++;
-@@ -18003,7 +18037,7 @@ class NodeManager extends DataMap {
- 	 * @return {Promise<NodeBuilderState>} A promise that resolves to the node builder state.
- 	 */
--	getForRenderAsync( renderObject, yieldFn = yieldToMain ) {
++						if ( nodeBuilder.objectSpecific === false ) nodeBuilderCache.set( cacheKey, nodeBuilderState );
++						nodeBuilderState.usedTimes ++;
++						renderObjectData.nodeBuilderState = nodeBuilderState;
++
++						return nodeBuilderState;
++
++					} );
++
++				} else {
++
++					// Synchronous path - call buildNodeBuilder but don't await
++					let nodeBuilder = this._createNodeBuilder( renderObject, renderObject.material );
++
++					try {
+ 
+-				nodeBuilderState = this._createNodeBuilderState( nodeBuilder );
++						nodeBuilder.build();
+ 
+-				if ( nodeBuilder.objectSpecific === false ) nodeBuilderCache.set( cacheKey, nodeBuilderState );
++					} catch ( e ) {
++
++						nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
++						nodeBuilder.build();
++
++						this._reportBuildError( e );
++
++					}
++
++					nodeBuilderState = this._createNodeBuilderState( nodeBuilder );
++
++					if ( nodeBuilder.objectSpecific === false ) nodeBuilderCache.set( cacheKey, nodeBuilderState );
++
++				}
+ 
+ 			}
+ 
+@@ -18865,6 +19036,29 @@ class NodeManager extends DataMap {
+ 
+ 	}
+ 
++	/**
++	 * Async version of getForRender() that yields to main thread during build.
++	 * Use this in compileAsync() to prevent blocking the main thread.
++	 *
++	 * @param {RenderObject} renderObject - The render object.
++	 * @param {Function} [yieldFn=yieldToMain] - The function used to yield to the main thread.
++	 * @return {Promise<NodeBuilderState>} A promise that resolves to the node builder state.
++	 */
 +	getForRenderAsync( renderObject, yieldFn = yieldToMain, isCurrent = null, run ) {
- 
--		const result = this.getForRender( renderObject, yieldFn );
++
 +		const result = this.getForRender( renderObject, yieldFn, isCurrent, run );
- 
- 		// Ensure we always return a Promise (cache hit returns nodeBuilderState directly)
-@@ -22293,5 +22327,7 @@ const _maxCompilingPipelines = 16;
++
++		// Ensure we always return a Promise (cache hit returns nodeBuilderState directly)
++		if ( result.then ) {
++
++			return result;
++
++		}
++
++		return Promise.resolve( result );
++
++	}
++
+ 	/**
+ 	 * Deletes the given object from the internal data map
+ 	 *
+@@ -24105,7 +24299,9 @@ const _maxCompilingPipelines = 16;
+  */
  class CompileScheduler {
  
 -	constructor() {
@@ -164,14 +350,18 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +		this.budget = budget;
  
  		this.lastYieldTime = performance.now();
-@@ -22306,5 +22342,5 @@ class CompileScheduler {
+ 
+@@ -24118,7 +24314,7 @@ class CompileScheduler {
+ 	 */
  	needsYield() {
  
 -		return performance.now() - this.lastYieldTime >= _compileYieldInterval;
 +		return performance.now() - this.lastYieldTime >= this.budget;
  
  	}
-@@ -22998,4 +23034,11 @@ class Renderer {
+ 
+@@ -24846,6 +25042,13 @@ class Renderer {
+ 		 */
  		this._precompilationState = null;
  
 +		this.deferShaderBuilds = false;
@@ -182,57 +372,46 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +		this._activeShaderShadow = null;
 +
  		/**
- 		 * When an override material is in use, this property points to the current
-@@ -23442,17 +23485,4 @@ class Renderer {
- 		};
- 
--		const yieldPreCompile = async () => {
--
--			if ( scheduler.needsYield() === false ) return;
--
--			const activePrecompilationState = this._precompilationState;
--
--			this._finishPreCompile();
--
--			await scheduler.yield();
--
--			this._beginPreCompile( activePrecompilationState );
--
--		};
- 
- 		for ( const item of compilationPromises ) {
-@@ -23471,17 +23501,92 @@ class Renderer {
+ 		 * The compute nodes being compiled by `compileComputeAsync()`, mapped to the node
+ 		 * version being compiled and its compilation, so later calls can wait on it.
+@@ -25292,32 +25495,7 @@ class Renderer {
+ 			}
  
  			const pipelinePromises = [];
+-
+-			// each item is compiled with the state of the render call that queued it, e.g. a nested render into another target
+-
+-			const itemPrecompilationState = item.precompilationState;
+-			itemPrecompilationState.item = item;
+-
+-			this._beginPreCompile( itemPrecompilationState );
+-
+-			try {
+-
+-				const renderObject = this._objects.get( item.object, item.material, item.scene, item.camera, item.lightsNode, item.renderContext, item.clippingContext, item.passId );
+-				renderObject.drawRange = item.object.geometry.drawRange;
+-				renderObject.group = item.group;
+-
+-				this._nodes.updateBefore( renderObject );
+-				this._geometries.updateForRender( renderObject );
+-				this._nodes.updateForRender( renderObject );
+-				this._bindings.updateForRender( renderObject );
+-				this._pipelines.getForRender( renderObject, pipelinePromises );
+-				this._nodes.updateAfter( renderObject );
+-
+-			} finally {
+-
+-				this._finishPreCompile();
+-
+-			}
 +			await this._compileRenderItem( item, null, scheduler, pipelinePromises );
-+
-+			if ( pipelinePromises.length > 0 ) {
-+
-+				const promise = Promise.all( pipelinePromises ).then( () => {
-+
-+					compilingPipelines.delete( promise );
-+					onLoaded();
-+
-+				} );
-+
-+				compilingPipelines.add( promise );
-+
-+				while ( compilingPipelines.size >= _maxCompilingPipelines ) await Promise.race( compilingPipelines );
-+
-+			} else {
-+
-+				onLoaded();
-+
-+			}
-+
-+			if ( scheduler.needsYield() ) await scheduler.yield();
-+
-+		}
-+
-+		await Promise.all( compilingPipelines );
-+
-+	}
-+
+ 
+ 			if ( pipelinePromises.length > 0 ) {
+ 
+@@ -25346,6 +25524,163 @@ class Renderer {
+ 
+ 	}
+ 
 +	async _compileRenderItem( item, renderObject, scheduler, pipelinePromises ) {
 +
 +		const state = item.precompilationState;
@@ -248,26 +427,18 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +			const geometry = object.geometry;
 +			const previousStack = getCurrentStack();
 +			const previousLights = item.lights !== undefined ? lightsNode.getLights() : null;
-+			state.outputRenderTarget = this.getRenderTarget();
-+			state.outputMRT = this.getMRT();
-+			state.activeCubeFace = this._activeCubeFace;
-+			state.activeMipmapLevel = this._activeMipmapLevel;
- 
--			// each item is compiled with the state of the render call that queued it, e.g. a nested render into another target
++
 +			if ( isCurrent !== undefined ) object.geometry = item.geometry;
 +			this._beginPreCompile( state );
 +			setCurrentStack( stack );
 +			if ( previousLights !== null ) lightsNode.setLights( item.lights );
- 
--			const itemPrecompilationState = item.precompilationState;
--			itemPrecompilationState.item = item;
++
 +			try {
 +
 +				return step();
 +
 +			} finally {
- 
--			this._beginPreCompile( itemPrecompilationState );
++
 +				if ( previousLights !== null ) lightsNode.setLights( previousLights );
 +				stack = getCurrentStack();
 +				setCurrentStack( previousStack );
@@ -275,18 +446,15 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +				if ( isCurrent !== undefined ) object.geometry = geometry;
 +
 +			}
- 
--			const renderObject = this._objects.get( item.object, item.material, item.scene, item.camera, item.lightsNode, item.renderContext, item.clippingContext, item.passId );
--			renderObject.drawRange = item.object.geometry.drawRange;
++
 +		};
 +
 +		run( () => {
 +
 +			renderObject ??= this._objects.get( object, material, scene, camera, lightsNode, renderContext, clippingContext, passId );
 +			renderObject.drawRange = object.geometry.drawRange;
- 			renderObject.group = item.group;
- 
--			await this._nodes.getForRenderAsync( renderObject, yieldPreCompile );
++			renderObject.group = item.group;
++
 +		} );
 +
 +		await this._nodes.getForRenderAsync( renderObject, () => {
@@ -299,40 +467,32 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +
 +		run( () => {
 +
- 			this._nodes.updateBefore( renderObject );
- 			this._geometries.updateForRender( renderObject );
-@@ -23491,30 +23596,104 @@ class Renderer {
- 			this._nodes.updateAfter( renderObject );
- 
--			this._finishPreCompile();
++			this._nodes.updateBefore( renderObject );
++			this._geometries.updateForRender( renderObject );
++			this._nodes.updateForRender( renderObject );
++			this._bindings.updateForRender( renderObject );
++			this._pipelines.getForRender( renderObject, pipelinePromises );
++			this._nodes.updateAfter( renderObject );
++
 +		} );
- 
--			if ( pipelinePromises.length > 0 ) {
++
 +	}
- 
--				const promise = Promise.all( pipelinePromises ).then( () => {
++
 +	_queueShaderBuild( renderObject, group ) {
- 
--					compilingPipelines.delete( promise );
--					onLoaded();
++
 +		const queue = this._shaderBuildQueue;
 +		const shadow = this._activeShaderShadow;
 +		const pending = queue.get( renderObject );
- 
--				} );
++
 +		if ( pending !== undefined ) {
- 
--				compilingPipelines.add( promise );
++
 +			if ( shadow !== null ) pending.shadows.add( shadow );
 +			return;
- 
--				while ( compilingPipelines.size >= _maxCompilingPipelines ) await Promise.race( compilingPipelines );
++
 +		}
- 
--			} else {
++
 +		if ( this._failedShaderBuilds.get( renderObject )?.() ) return;
- 
--				onLoaded();
++
 +		const { object, material, geometry, lightsNode, _sourceMaterial: source } = renderObject;
 +		const renderId = this._nodes.nodeFrame.renderId;
 +		let snapshot = this._shaderLightSnapshots.get( lightsNode );
@@ -352,15 +512,7 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +			renderObject.geometry === geometry && renderObject.geometryDisposals === geometryDisposals &&
 +			( shadow !== null || object.geometry === geometry );
 +
-+		const precompilationState = {
-+			useFrameBufferTarget: true,
-+			renderTarget: this.getRenderTarget(),
-+			buildCubeFace: this._activeCubeFace,
-+			buildMipmapLevel: this._activeMipmapLevel,
-+			mrt: this.getMRT(),
-+			renderContext: this._currentRenderContext,
-+			item: null
-+		};
++		const precompilationState = this._getPrecompilationState();
 +		const item = { object, material, geometry, lightsNode, lights: snapshot.lights, side: material.side, group, precompilationState, isCurrent, shadows: new Set() };
 +		if ( shadow !== null ) item.shadows.add( shadow );
 +		queue.set( renderObject, item );
@@ -405,28 +557,23 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +				}
 +
 +				if ( scheduler.needsYield() ) await scheduler.yield();
- 
- 			}
- 
--			if ( scheduler.needsYield() ) await scheduler.yield();
++
++			}
++
 +		} finally {
- 
--		}
++
 +			this._shaderBuildQueue.clear();
 +			this._buildingShaders = false;
- 
--		await Promise.all( compilingPipelines );
++
 +		}
- 
- 	}
-@@ -23532,5 +23711,5 @@ class Renderer {
- 		const { useFrameBufferTarget, renderTarget, mrt, renderContext, item } = precompilationState;
- 
--		if ( useFrameBufferTarget === true ) this.setRenderTarget( renderTarget );
-+		if ( useFrameBufferTarget === true ) this.setRenderTarget( renderTarget, precompilationState.buildCubeFace, precompilationState.buildMipmapLevel );
- 		this.setMRT( mrt );
- 
-@@ -26289,4 +26468,12 @@ class Renderer {
++
++	}
++
+ 	/**
+ 	 * Returns the renderer state a precompilation depends on.
+ 	 *
+@@ -28282,6 +28617,14 @@ class Renderer {
+ 	_renderObjectDirect( object, material, scene, camera, lightsNode, group, clippingContext, passId ) {
  
  		const renderObject = this._objects.get( object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId );
 +		if ( this.deferShaderBuilds && ! this._nodes.hasShader( renderObject ) ) {
@@ -439,7 +586,9 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +
  		renderObject.drawRange = object.geometry.drawRange;
  		renderObject.group = group;
-@@ -26334,7 +26521,9 @@ class Renderer {
+ 
+@@ -28327,9 +28670,11 @@ class Renderer {
+ 
  			if ( refreshType !== RenderObjectRefreshType.NONE ) this._nodes.updateAfter( renderObject );
  
 -		} else if ( this._currentRenderBundle !== null ) {
@@ -451,25 +600,4 @@ index f8fc49fe7df98cbac4609603a1f2a2c6aea79675..92685470182f73a7b6ef7307f754d3c0
 +			if ( this.deferShaderBuilds && shadow !== null ) queueMicrotask( () => { shadow.needsUpdate = true; } );
  
  		}
-@@ -26378,4 +26567,6 @@ class Renderer {
- 					useFrameBufferTarget: true,
- 					renderTarget: this.getRenderTarget(),
-+					buildCubeFace: this._activeCubeFace,
-+					buildMipmapLevel: this._activeMipmapLevel,
- 					mrt: this.getMRT(),
- 					renderContext: this._currentRenderContext
-diff --git a/build/three.webgpu.nodes.js b/build/three.webgpu.nodes.js
-index 39c897cb2f5f2092419c2cd4f464a88f1151d7d0..ed134bd324e4ff1fc7fda39d5e5c8cc7bdc0fd76 100644
---- a/build/three.webgpu.nodes.js
-+++ b/build/three.webgpu.nodes.js
-@@ -20157,5 +20157,9 @@ function canReferenceInstanceData( object, builder ) {
- 	const instanceBuffers = 1 + ( object.instanceColor !== null ? 1 : 0 ) + ( builder.needsPreviousData() ? 1 : 0 );
  
--	return Object.keys( object.geometry.attributes ).length + instanceBuffers <= MAX_VERTEX_BUFFERS;
-+	const buffers = new Set( Object.values( object.geometry.attributes ).map( ( a ) => a.isInterleavedBufferAttribute ? a.data : a ) );
-+
-+	const slots = Object.keys( object.geometry.attributes ).length + 8 + ( object.instanceColor !== null ? 1 : 0 );
-+
-+	return buffers.size + instanceBuffers <= MAX_VERTEX_BUFFERS && slots <= 16;
- 
- }
