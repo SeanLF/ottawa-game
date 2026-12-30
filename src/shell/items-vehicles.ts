@@ -7,7 +7,7 @@ import { lampOfModel } from "../traffic/headlights.ts";
 import { resting } from "../traffic/wheel-parts.ts";
 import type { Vehicle } from "../traffic/wheels.ts";
 import type { Exhibit } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { centred, type Source } from "./items-source.ts";
 import type { Section } from "../transit/coach.ts";
 
 import { fallbackModel } from "../traffic/fine-rules.ts";
@@ -18,6 +18,7 @@ type VehiclePlan =
   | { kind: "boat"; name: BoatKind }
   | { kind: "transit"; id: "bendy" | "citybus" | "rail-front" | "rail-mid" | "rail-rear" }
   | { kind: "manifest"; id: string };
+const JOINT = 0.6;
 const TRAIN = ["rail-front", "rail-mid", "rail-rear"] as const;
 const BOATS: readonly BoatKind[] = ["canoe", "kayak", "rowing", "tour", "police-boat"],
   LISTS = [
@@ -90,7 +91,14 @@ const trainRow = async (kind: string): Promise<Vehicle> => {
   const sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
     row = sections.find((s) => s.id === kind);
   if (!row) throw new Error(`no train section ${kind}`);
-  return { ...row, long: Math.abs(row.front - row.rear), wide: cityKinds.train.wide } as unknown as Vehicle;
+  const long = Math.abs(row.front - row.rear);
+  return {
+    ...row,
+    front: long / 2,
+    rear: -long / 2,
+    long: long + JOINT,
+    wide: cityKinds.train.wide,
+  } as unknown as Vehicle;
 };
 const rowOf = async (kind: string): Promise<Vehicle> => {
   let had = makes.get(kind);
@@ -171,7 +179,7 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
   const plan = vehiclePlan(id);
   if (!plan) throw new Error(`no vehicle maker ${id}`);
   if (plan.kind === "boat") return makeBoat(plan.name);
-  if (plan.kind === "transit" && plan.id.startsWith("rail-")) return makeTrainSection(plan.id);
+  if (plan.kind === "transit" && plan.id.startsWith("rail-")) return centred(await makeTrainSection(plan.id));
   const row = await rowOf(plan.id),
     scene = new THREE.Scene(),
     [{ MeshoptDecoder }, { GLTFLoader }, { garage, packed }, { fineCars }, { coated, coatRow }, { float }] =
