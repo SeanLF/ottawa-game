@@ -289,7 +289,8 @@ export const when = (trip: Trip, path: Path, s: number): number => {
   return (a + b) / 2;
 };
 export const nearest = ({ at, far }: Path, x: number, y: number): { s: number; off: number } => {
-  let best = { s: 0, off: Infinity };
+  let s = 0,
+    off = Infinity;
   for (let k = 1; k < far.length; k += 1) {
     const ax = at[k * 2 - 2],
       ay = at[k * 2 - 1],
@@ -297,10 +298,13 @@ export const nearest = ({ at, far }: Path, x: number, y: number): { s: number; o
       uy = at[k * 2 + 1] - ay,
       l = ux * ux + uy * uy || 1,
       t = Math.max(0, Math.min(1, ((x - ax) * ux + (y - ay) * uy) / l)),
-      off = Math.hypot(x - ax - ux * t, y - ay - uy * t);
-    if (off < best.off) best = { s: far[k - 1] + (far[k] - far[k - 1]) * t, off };
+      d = Math.hypot(x - ax - ux * t, y - ay - uy * t);
+    if (d < off) {
+      s = far[k - 1] + (far[k] - far[k - 1]) * t;
+      off = d;
+    }
   }
-  return best;
+  return { s, off };
 };
 export const running = (trips: Trip[], t: number, slack = 0): Trip[] =>
   trips.filter((r) => t >= r.from - slack && t <= r.to + slack);
