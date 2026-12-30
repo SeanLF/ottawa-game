@@ -4,6 +4,7 @@ import { Fn, mx_fractal_noise_float, uv, vec2, vec3, vec4 } from "three/tsl";
 import told from "./scans/told.json" with { type: "json" };
 import { spare, tablet } from "../detail/settings.ts";
 import { fits } from "./fits.ts";
+import { oneDrawing } from "../draw/onecopy.ts";
 
 export type Name = keyof typeof told.skins;
 const files = import.meta.glob<string>("./scans/*.webp", { eager: true, query: "?url", import: "default" }),
@@ -21,6 +22,7 @@ const shrink = (t: THREE.Texture): void => {
   pen.imageSmoothingQuality = "high";
   pen.drawImage(from, 0, 0, size, size);
   t.image = to;
+  oneDrawing(t as THREE.CanvasTexture<HTMLCanvasElement>);
 };
 export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Texture => {
   let t = new THREE.Texture();

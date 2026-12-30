@@ -1,3 +1,4 @@
+import { tellsUploads, type Uploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
 import { census } from "./census.ts";
@@ -68,6 +69,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     renderer = standIn(real as THREE.WebGPURenderer),
     retired = retiring(KEPT);
   if (device) {
+    tellsUploads(real.backend as unknown as Uploads);
     const make = device.createTexture.bind(device);
     device.createTexture = (how) => {
       const texture = make(how),
