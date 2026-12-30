@@ -84,9 +84,9 @@
       "src/city/stream.ts": [
         "o.perObjectFrustumCulled = o.sortObjects = false;"
       ],
-      "src/inside/ready.ts": [
-        "m.frustumCulled = false;",
-        "m.frustumCulled = kept[k].culled;"
+      "src/gpu/pipe.ts": [
+        "for (const mesh of meshes) mesh.frustumCulled = false;",
+        "for (const [i, mesh] of meshes.entries()) mesh.frustumCulled = culled[i];"
       ]
     },
     "The cockpit or composite is drawn in camera or clip space.": {

@@ -1,3 +1,4 @@
+import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
 import { census } from "./census.ts";
 import { drawsInto } from "../draw/blocks/offscreen.ts";
@@ -12,7 +13,7 @@ import { atMost, flight } from "./flight";
 import { LampLighting } from "./lamplight";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
-import { doorways, once, RoomPass, TONE } from "./pipe";
+import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { owned } from "./scene-pipes";
@@ -23,7 +24,6 @@ import { shownAt } from "./shown.ts";
 import { standIn } from "./standin";
 import { whole } from "./whole";
 import { casts } from "./casts";
-import { rehearsesWith } from "../draw/rehearse.ts";
 import { counted } from "./copies.ts";
 import { oldHere } from "./years";
 
@@ -85,8 +85,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     roomPasses = owned<THREE.Scene, RoomPass>(),
     roomPass = (room: RoomView<THREE.Scene, THREE.PerspectiveCamera>): RoomPass =>
       roomPasses.get(room.scene, () => new RoomPass(room)),
-    portals = doorways(roomPass);
+    portals = doorways(roomPass),
+    dropped = new WeakSet<THREE.Scene>();
   const drop = (scene: THREE.Scene): void => {
+    dropped.add(scene);
     portals.drop(scene);
     roomPasses.drop(scene);
     streets.drop(scene);
@@ -98,10 +100,6 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     atOnce = false,
     late = false;
   const coming = new Set<Promise<unknown>>();
-  rehearsesWith((scene, camera) => {
-    roomPass({ kind: "room", scene, camera: camera as THREE.PerspectiveCamera }).prepare(real, camera);
-    return Promise.allSettled(coming);
-  });
   const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
         forget = lists.delete.bind(lists),
@@ -167,6 +165,21 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     },
   });
   let street: City | null = null;
+  let preparing: Promise<unknown> = Promise.resolve();
+  preparesRoomsWith((scene, camera, meshes) => {
+    const room = { kind: "room" as const, scene, camera: camera as THREE.PerspectiveCamera };
+    const job = preparing.then(async () => {
+      if (dropped.has(scene)) return;
+      await compilePassObjects(real, roomPass(room), scene, camera, meshes);
+      if (street && !dropped.has(scene)) {
+        const { scene: outside, camera: eye } = street;
+        const { pass } = streets.get(outside, () => once(real, outside, eye, TONE));
+        await compilePassObjects(real, pass, outside, eye, portals.shaders(room));
+      }
+    });
+    preparing = job.catch(() => {});
+    return job;
+  });
   const paint = (views: Frame): void => {
     fit();
     retired.next();

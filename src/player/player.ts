@@ -3,6 +3,7 @@ import { strides, tiny, years, young } from "../you/who";
 import { floated, powers, rules as able, sneezed, sneezing, still as unpowered, through } from "./powers.ts";
 import { satAt, SITS, small } from "./small.ts";
 import { passes } from "./room.ts";
+import { squeezes } from "./squeeze.ts";
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import type { Terrain } from "../city/terrain";
@@ -17,7 +18,7 @@ import type { Inside } from "../inside";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { againstBoxes } from "./box-contact.ts";
-import { around, type Box, clearOf, offPosts, type Post, postStops, wallsNear } from "../core/room";
+import { around, type Box, clearOf, farFromWalls, offPosts, type Post, postStops, wallsNear } from "../core/room";
 import { cheat } from "../core/cheat";
 import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
@@ -219,7 +220,10 @@ const GIVEN = 90,
   LAME = 0.3,
   LENS = { ...rows.walk, gain: 2.2, ease: 3 };
 const brow = (): number => EYES * years().size;
-const SMALL = { kind: 2, coat: RED };
+const SMALL = { kind: 2, coat: RED },
+  KNEE = 0.5,
+  WIDE = 0.7,
+  SLIM = 0.42;
 export type Player = ReturnType<typeof player>;
 seat.of = () => taken.now;
 export const player = ({
@@ -826,13 +830,14 @@ export const player = ({
     }
     if (room) room.carry(dt, eye);
     const tall = eye + brow() + me.lift - photo.low - bows();
-    [me.x, me.y] = clearOf(
-      nearby.walls,
-      me.x,
-      me.y,
-      tall,
-      room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) || inn?.mouth(me.x, me.y) ? 0.42 : 0.7,
-    );
+    const close =
+        room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) || inn?.mouth(me.x, me.y) === true,
+      off = (room: number) => clearOf(nearby.walls, me.x, me.y, tall, room);
+    if (!inn?.faces(me.x, me.y)) {
+      const wide = close ? null : off(WIDE);
+      [me.x, me.y] =
+        wide && farFromWalls(wallsNear(nearby.walls, ...wide, tall), ...wide) > WIDE - 0.02 ? wide : off(SLIM);
+    }
     if (ride) {
       const nose = Math.max(0, own(ride).long - NOSE),
         nx = me.x + Math.cos(m.face) * nose,
@@ -997,7 +1002,7 @@ export const player = ({
     const jumps = room || ride ? 0 : hop,
       lift = me.lift + jumps,
       top = (eye ?? 0) + lift;
-    return passes(
+    const open = passes(
       (x, y) =>
         roof(x, y) > over(height(x, y), deckAt(x, y), top, lift) + climb &&
         !(onFoot && gradual(roof, me, x, y)) &&
@@ -1008,6 +1013,9 @@ export const player = ({
       a,
       b,
     );
+    if (open || !onFoot || flying) return open;
+    const walls = [top + climb + KNEE, top + brow()].flatMap((z) => wallsNear(nearby.walls, a, b, z));
+    return squeezes(walls, [me.x, me.y], [a, b]);
   };
   const dogs = dogTeam(me, m, {
     get eye() {

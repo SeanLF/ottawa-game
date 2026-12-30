@@ -58,11 +58,11 @@ test("the note after a fine says the whole fine and where he stands", () => {
   assert.deepEqual(saysFined(200, 300), { title: "Fine: $300", line: "You owe $100." });
   assert.deepEqual(saysFined(340, 12000), {
     title: "Fine: $12,000",
-    line: "You had $340, now you owe $200. The city writes off the rest.",
+    line: "You had $340, now you owe $200. The city writes off the rest. Oh great, guess city taxes will go up again.",
   });
   assert.deepEqual(saysFined(-50, 12000), {
     title: "Fine: $12,000",
-    line: "You owed $50, now you owe $200. The city writes off the rest.",
+    line: "You owed $50, now you owe $200. The city writes off the rest. Oh great, guess city taxes will go up again.",
   });
   assert.deepEqual(saysPaid(-200, { sum: 70, says: "Point won" }), { title: "Point won: $70", line: "You owe $130." });
 });

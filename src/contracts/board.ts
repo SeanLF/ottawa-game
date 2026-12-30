@@ -8,6 +8,7 @@ interface Leaves {
   now: number;
   of: number;
   fades: number;
+  hidden: boolean;
   why: string;
 }
 export interface End {

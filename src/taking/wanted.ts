@@ -5,14 +5,14 @@ import { happen, onHappen } from "../core/happens.ts";
 import type { Order, Person } from "../people/folk";
 import type { Board } from "../contracts/board.ts";
 import { patience } from "./chase.ts";
-import { type Answer, asks, dims, type End, ended, hint, leaves as dark, says, termOf, titled } from "./end.ts";
+import { type Answer, asks, dims, type End, ended, leaves as dark, says, termOf, titled } from "./end.ts";
 import { input } from "../core/controls.ts";
 import { lineOf, type Moment } from "./lines.ts";
 import { note, see, show } from "../core/view.ts";
 import { answers, type Call, direct, phoned, rung } from "./report.ts";
 import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./leaves.ts";
 import { wide } from "./pursuit.ts";
-import { changed, follows, inside as within, type Looks, NONE, notices, pace, type Search } from "./search.ts";
+import { changed, follows, type Looks, NONE, notices, pace, type Search } from "./search.ts";
 import { said } from "../core/said.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
 import {
@@ -62,7 +62,6 @@ const BROKEN = ["sign", "lamp", "signal", "fence", "thing", "mailbox", "window"]
   DOCTOR = 3;
 const MAILS = 10,
   LATELY = 60,
-  FRESH = 7,
   SETTLED = 0.6,
   HEAD_START = 6;
 export const wanted = (
@@ -87,7 +86,6 @@ export const wanted = (
     life = WHOLE,
     hurts = 0,
     began = -Infinity,
-    rose = -99,
     known = 0,
     top = 0,
     chase: Awaited<ReturnType<typeof officers>> | null = null,
@@ -466,12 +464,10 @@ export const wanted = (
         { x: me.x, y: me.y, looks },
         { seen: !hidden || law.since > search.since, knows: above.knows === true, t },
       );
-      const him = { x: me.x, y: me.y, looks },
-        circled = within(search, him, law.leaves, t);
+      const him = { x: me.x, y: me.y, looks };
       law = pass(hidden ? waits(law, dt, pace(search, him, law.leaves, t)) : law, !hidden || t < answered, t, limits);
       answered = answers(answered, known, law.leaves, t);
       if (law.leaves > known) {
-        rose = t;
         if (!known) {
           began = t;
           saves.marks();
@@ -605,18 +601,12 @@ export const wanted = (
             now: law.leaves,
             of: rules.most,
             fades: Math.round(fades(law, t, limits) * 20) / 20,
+            hidden,
             why: end
               ? ""
               : reason(law, t, rules) ||
                 (door && !near && !hidden ? "They wait at the door" : "") ||
-                hint({
-                  leaves: law.leaves,
-                  inside: circled,
-                  leafy: crouched().leafy,
-                  changed: changed(search, looks) > 0,
-                  hidden: hidden && t - law.since > rules.tells,
-                  fresh: t - rose < FRESH,
-                }),
+                (law.leaves && hidden && changed(search, looks) > 0 ? "They look for somebody else" : ""),
           },
         }),
         arrows: arrows.map((a) => Math.round(a * 20) / 20),

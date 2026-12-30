@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sizes from "./doors.json" with { type: "json" };
-import { beneath, inFront, lanes, outOf, sideOf, sights, spotOf } from "./lanes.ts";
+import { beneath, facing, inFront, lanes, outOf, sideOf, sights, spotOf } from "./lanes.ts";
 import type { Door, Plan, Room, Story } from "./plan.ts";
 
 const door = (more: Partial<Door>): Door => ({
@@ -196,4 +196,11 @@ test("the ground beside a hall door keeps a body clear of its side wall", () => 
   assert.equal(inFront(d, ...at(d.half + sizes.body + 0.01, 0.8)), false);
   assert.equal(inFront(d, ...at(-(d.half + sizes.body + 0.01), 0.8)), false);
   assert.equal(inFront(d, ...at(d.half + sizes.body, 2)), false);
+});
+test("straight in front of an open door nothing of the street holds him off, and beside it the wall does", () => {
+  const d = door({}),
+    at = (side: number, out: number): [number, number] => spotOf(d, side, out);
+  assert.equal(facing(d, ...at(0, 1.74)), true);
+  assert.equal(facing(d, ...at(d.half, 1.74)), false);
+  assert.equal(facing(d, ...at(0, -0.1)), false);
 });
