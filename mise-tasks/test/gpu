@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Tests that draw on the real graphics card"
+#MISE depends=["deps"]
+set -euo pipefail
+npx vitest run --project gpu "$@"

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { station, stationKinds, table, variantOf, type StationInput } from "../design/stations.ts";
-import { leaves, packRows, resolve, rows as contractRows, type Row } from "../design/things.ts";
+import { leaves, packRows, resolve, rows as contractRows, type Row, type Thing } from "../design/things.ts";
 import { oneDrawing } from "../draw/onecopy.ts";
 import { stationShapes } from "../parts/station-kit.ts";
 import { dyedMesh } from "./items-buildings.ts";
 import type { Exhibit } from "./items-layout.ts";
-import type { Source } from "./items-source.ts";
+import { centred, type Source, visibleBox } from "./items-source.ts";
 
 interface Plan {
   input: StationInput;
@@ -51,6 +51,28 @@ const template = (shape: string): THREE.Mesh => {
   }
   return found;
 };
+type StationSize = { radius: number; wide: number; deep: number; height: number };
+const boundsOf = (thing: Thing, variant: string | undefined, seed: number, rows: Row[]): StationSize => {
+  const group = new THREE.Group();
+  for (const flat of resolve(thing.id, { variant, seed }, rows)) {
+    const shape = leafShape.get(flat.leaf);
+    if (!shape) throw new Error(`no shape for ${flat.leaf}`);
+    const mesh = template(shape).clone();
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.fromArray(flat.matrix);
+    group.add(mesh);
+  }
+  const box = visibleBox(group),
+    wide = box.max.x - box.min.x,
+    deep = box.max.z - box.min.z,
+    height = box.max.y - Math.min(0, box.min.y);
+  return { radius: Math.max(wide, deep) / 2, wide, deep, height };
+};
+export const stationSize = (input: StationInput): StationSize => {
+  const thing = station(input);
+  return boundsOf(thing, variantOf(input.seed), input.seed, packRows(contractRows, [thing]));
+};
+const sizes = new Map(made.map((plan) => [plan.thing.id, boundsOf(plan.thing, plan.variant, plan.input.seed, pack)]));
 const textOf = (text: string): THREE.MeshBasicMaterial => {
   let found = texts.get(text);
   if (!found) {
@@ -89,8 +111,7 @@ export const stationSource: Source = {
         kind: input.kind,
         group: "O-Train stations",
         source: "station",
-        radius: Math.max(input.width, input.depth) / 2,
-        height: 5.6,
+        ...sizes.get(thing.id)!,
       }),
     ),
   make: async (id) => {
@@ -107,6 +128,6 @@ export const stationSource: Source = {
       if (flat.text) mesh.add(labelOf(flat.text));
       group.add(mesh);
     }
-    return group;
+    return centred(group);
   },
 };
