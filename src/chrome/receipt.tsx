@@ -3,6 +3,7 @@ import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import type { Receipt as Rows } from "../contracts/board.ts";
 import { world } from "../core/world";
+import { day } from "../day";
 import { LEAF } from "./leaves";
 import papers from "./papers.json";
 
@@ -82,7 +83,7 @@ const Lines = ({
       return (
         <div key={says} className={cn("flex items-baseline justify-between gap-4", each, last && total)}>
           <dt>
-            {last ? "Total" : says}
+            {last ? "Total" : says.replace(" × ", "\u00a0×\u00a0")}
             {!last && dit && dit !== says && (
               <span lang="fr" className={cn("block", french)}>
                 {dit}
@@ -383,7 +384,7 @@ export const Receipt = ({
           aside={rows.find((r) => r.aside)?.says}
           mailed={mailed}
           settled={settled}
-          at={{ day: now.getDate(), month, hour, year: yearOf(style, now) }}
+          at={{ day: day().day, month, hour, year: yearOf(style, now) }}
           number={numbered(rows)}
         />
       </div>

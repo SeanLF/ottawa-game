@@ -9,7 +9,7 @@ import raw from "./life.json" with { type: "json" };
 const n = z.number().positive(),
   share = z.number().min(0).max(1),
   IDS = ["return", "inherit", "anew"] as const,
-  DEEDS = ["killed", "mountie", "child", "shot"] as const;
+  DEEDS = ["killed", "mountie", "child", "shot", "ran"] as const;
 export type Ending = (typeof IDS)[number];
 export const table = z
   .strictObject({
@@ -53,7 +53,7 @@ export const sentenced = (sheet: Sheet, { age }: Life): { sorry: Term; jail: Ter
   const years =
       sheet.has("memorial") || sheet.has("jet")
         ? 0
-        : DEEDS.reduce((sum, what) => sum + (sheet.get(what) ?? 0) * table.years[what], 0),
+        : Math.floor(DEEDS.reduce((sum, what) => sum + (sheet.get(what) ?? 0) * table.years[what], 0)),
     term = (long: number): Term => ({ years: Math.min(long, table.dies - age), dies: age + long >= table.dies });
   return years ? { sorry: term(Math.ceil(years * table.sorry)), jail: term(years) } : null;
 };

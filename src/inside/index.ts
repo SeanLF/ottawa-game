@@ -246,7 +246,7 @@ export const inside = async (
           own.standers = p;
         });
       mark("people");
-      yield* prep.warm();
+      yield* prep.shaders();
       own.shown = true;
       if (first) document.body.dataset.hall = `${Math.round(performance.now())}`;
       mark("open");
@@ -254,7 +254,6 @@ export const inside = async (
     yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => {
       own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] };
     });
-    if (first) yield* prep.warm();
     mark("all");
     document.body.dataset[first ? "hallFull" : "hallBoth"] = `${Math.round(performance.now())}`;
   };
@@ -349,7 +348,6 @@ export const inside = async (
       if (!begun.has(next) && (inn || clock - called < ASKED || comes(g))) begin(next);
       else if (inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
-        if (!prep.busy() && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) prep.add(prep.warm());
         const own = sets[next].shown,
           hold = clock - called < ASKED && !own,
           { ms, hurry } = hold

@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { past } from "../core/past";
 import { money } from "../purse/rules.ts";
+import { Sf } from "./glyphs";
 import { useView } from "./view";
 
 export const LEAF =
@@ -9,7 +10,8 @@ export const LEAF =
 const TONES = ["#e6d5ab", "#dcae46", "#f1591d", "#e8222b", "#7a1f2b"],
   GREEN = "var(--lost)",
   WIDE = 32,
-  STEP = 15;
+  STEP = 15,
+  READS = 4000;
 const Leaf = ({ tone, right, className }: { tone: string; right: number; className?: string }) => (
   <svg
     viewBox="0 0 64 64"
@@ -20,16 +22,32 @@ const Leaf = ({ tone, right, className }: { tone: string; right: number; classNa
     <path d={LEAF} />
   </svg>
 );
+const Eye = ({ hidden, fades }: { hidden: boolean; fades: number }) => (
+  <span
+    role="img"
+    aria-label={hidden ? "Hidden" : "They see you"}
+    className={cn(
+      "grid size-7 shrink-0 place-items-center rounded-full p-0.75",
+      !hidden && "bg-destructive text-white",
+    )}
+    style={hidden ? { background: `conic-gradient(${GREEN} ${fades * 360}deg, var(--muted) 0)` } : undefined}
+  >
+    <span className={cn("grid size-full place-items-center rounded-full", hidden && "bg-card")}>
+      <Sf name={hidden ? "eye.slash.fill" : "eye.fill"} className="size-3.5" />
+    </span>
+  </span>
+);
 let count = 0;
 export const Leaves = ({ className }: { className: string }) => {
   const game = useView("game"),
     leaves = game?.leaves,
     bill = game?.bill,
     sum = bill?.sum ?? 0,
-    says = leaves?.why ?? bill?.last,
+    says = leaves?.why || bill?.last || "",
+    line = [says, sum > 0 ? `Bill ${money(sum, past())}` : ""].filter(Boolean).join("|"),
+    [read, reads] = useState(""),
     now = leaves?.now ?? 0,
     was = useRef(0),
-    last = useRef(""),
     [fallen, drop] = useState<{ id: number; n: number; wait: number }[]>([]);
   useEffect(() => {
     const before = was.current;
@@ -44,23 +62,27 @@ export const Leaves = ({ className }: { className: string }) => {
         })),
       ]);
   }, [now]);
-  if (says) last.current = says;
-  if (!now && !fallen.length && !sum) return null;
+  useEffect(() => {
+    const late = setTimeout(() => reads(line), READS);
+    return () => clearTimeout(late);
+  }, [line]);
+  if (!now && !fallen.length && (!line || read === line)) return null;
   return (
     <div
       role="region"
       aria-label="Wanted"
       className={cn(
-        "pointer-events-none! flex w-max max-w-64 items-center gap-3 rounded-full bg-card px-4 py-2 shadow-lift",
+        "pointer-events-none! flex w-max max-w-72 items-center gap-2.5 rounded-3xl bg-card px-3 py-1.5 shadow-lift",
         className,
       )}
     >
-      {(last.current || sum > 0) && (
-        <div role="status" className="min-w-0 text-sm leading-4.5">
-          {last.current && <p className="truncate font-semibold">{last.current}</p>}
+      {line && read !== line && (
+        <div role="status" className="min-w-0 pl-1 text-sm leading-4.5">
+          {says && <p className="font-semibold text-balance">{says}</p>}
           {sum > 0 && <p className="text-muted-foreground tabular-nums">{`Bill ${money(sum, past())}`}</p>}
         </div>
       )}
+      {now > 0 && leaves && <Eye {...leaves} />}
       {(now > 0 || fallen.length > 0) && (
         <span
           role="img"

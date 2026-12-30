@@ -9,7 +9,8 @@ import { hatches } from "../city/shops.ts";
 import { type Nook, nooksOf, type Sort } from "../people/nooks.ts";
 import { cityOf, type Id, versionOf } from "../cities/city";
 import { world } from "../core/world";
-import { crowd, HOMES, type Mix, wheels } from "./busy";
+import { HOMES, type Mix, wheels } from "./busy";
+import { hereNow } from "./here";
 import { onCampus, pull, students } from "./campus";
 import { about, move, type Date3, type Day, ordinary, schoolbus } from "./date";
 import { type Door, doorsOf, lingers } from "./doors";
@@ -100,7 +101,7 @@ const usual = (who: Who, x: number, y: number): number => {
   if (had !== undefined) return had;
   const { month, hour } = world.get(),
     mix = mixAt(i, j),
-    level = who === "people" ? crowd(mix, day(), hour) : wheels(who, mix, day(), hour, flows.hours[who]),
+    level = who === "people" ? hereNow(mix, day(), hour) : wheels(who, mix, day(), hour, flows.hours[who]),
     out = Math.min(1, level * flows.seasons[who][climate(month).season]);
   known.set(key, out);
   return out;
