@@ -17,7 +17,7 @@ function trimOf({ b }: Site) {
   const slot = trimSlot(b.colours.trim);
   return { slot, tint: tintOf(slot, b.colours.trim) };
 }
-const crownOf = (o: number): Spot[] =>
+export const crownOf = (o: number): Spot[] =>
   o > RICH
     ? [
         [0, 0],
