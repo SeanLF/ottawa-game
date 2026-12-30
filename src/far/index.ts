@@ -235,7 +235,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
   };
   for (const c of [...got.heights, got.canopy, ...got.photos]) renderer.initTexture(c.map);
   cells.needsUpdate = true;
-  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage),
+  const node = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3),
     sheet = patchOf(),
     land = new THREE.Mesh(sheet, landOf(got, drawn.uniforms, cells)),
     crowns = clumpsOf(),
