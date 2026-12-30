@@ -13,6 +13,7 @@ import {
   uLit,
   uNight,
   uOld,
+  uWave,
   uSeason,
   uNeon,
   uNeonEnds,
@@ -45,6 +46,7 @@ for (const k of ["x", "y", "look", "tilt", "lift", "dream", "indoors"] as const)
   if (ask.has(k)) me[k] = Number(ask.get(k));
 export const still = ask.has("still");
 export const sunWay = new THREE.Vector3(0.52, 0.62, 0.58).normalize();
+uWave.value.set(me.x, me.y, me.dream ? 1e5 : 0, 1);
 export const uni = {
   uNeon,
   uNeonEnds,
@@ -62,7 +64,7 @@ export const uni = {
   uT: { value: 0 },
   uFloor: { value: 0 },
   uFront,
-  uWave: { value: new THREE.Vector4(me.x, me.y, me.dream ? 1e5 : 0, 1) },
+  uWave,
   uMe: { value: new THREE.Vector3() },
   uClear: { value: new THREE.Vector4(0, 0, 0, 0) },
   uNear,
