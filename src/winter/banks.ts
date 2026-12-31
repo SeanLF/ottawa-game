@@ -71,32 +71,28 @@ interface Side {
 export const banks = (scene: THREE.Scene, land: Terrain, net: Net, feet: number[][]) => {
   const masks = new Map<string, Side | null>(),
     built = new Map<number, Held | null>(),
-    paths = new Map<string, [number, number, number, number, number][]>(),
+    paths = new Map<string, number[]>(),
     middle = net.ways.map((w) => [(w[9] + w[w.length - 2]) / 2, (w[10] + w[w.length - 1]) / 2]),
     board = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
+  const segments = new Float64Array(feet.reduce((n, w) => n + (w[0] === 3 ? 0 : ((w.length - 4) / 2 - 1) * 5), 0));
+  let filled = 0;
   for (const w of feet)
     if (w[0] !== 3)
       for (let k = 6; k < w.length; k += 2) {
-        const one: [number, number, number, number, number] = [
-            w[k - 2],
-            w[k - 1],
-            w[k],
-            w[k + 1],
-            broad[String(w[0]) as keyof typeof broad] ?? 0,
-          ],
-          l = Math.hypot(one[2] - one[0], one[3] - one[1]),
+        const [ax, ay, bx, by] = [w[k - 2], w[k - 1], w[k], w[k + 1]],
+          l = Math.hypot(bx - ax, by - ay),
           cells = new Set<string>();
         for (let s = 0; s <= l + 4; s += 4) {
           const t = Math.min(1, s / (l || 1));
-          cells.add(
-            `${Math.floor((one[0] + (one[2] - one[0]) * t) / GRID)},${Math.floor((one[1] + (one[3] - one[1]) * t) / GRID)}`,
-          );
+          cells.add(`${Math.floor((ax + (bx - ax) * t) / GRID)},${Math.floor((ay + (by - ay) * t) / GRID)}`);
         }
         for (const c of cells) {
           const had = paths.get(c);
-          if (had) had.push(one);
-          else paths.set(c, [one]);
+          if (had) had.push(filled);
+          else paths.set(c, [filled]);
         }
+        segments.set([ax, ay, bx, by, broad[String(w[0]) as keyof typeof broad] ?? 0], filled);
+        filled += 5;
       }
   const mask = (i: number, j: number): Side | null => {
     const key = `${i},${j}`,
@@ -151,8 +147,13 @@ export const banks = (scene: THREE.Scene, land: Terrain, net: Net, feet: number[
       j = Math.floor(y / GRID);
     for (let a = i - 1; a <= i + 1; a += 1)
       for (let b = j - 1; b <= j + 1; b += 1)
-        for (const [ax, ay, bx, by, more] of paths.get(`${a},${b}`) ?? []) {
-          const dx = bx - ax,
+        for (const q of paths.get(`${a},${b}`) ?? []) {
+          const ax = segments[q],
+            ay = segments[q + 1],
+            bx = segments[q + 2],
+            by = segments[q + 3],
+            more = segments[q + 4],
+            dx = bx - ax,
             dy = by - ay,
             l = dx * dx + dy * dy || 1,
             t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)),
