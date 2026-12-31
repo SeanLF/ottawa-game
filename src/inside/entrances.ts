@@ -102,21 +102,16 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
       }),
     glassOut = clear(),
     glassIn = clear();
-  const glow = new THREE.MeshStandardMaterial({
-      color: 0xbfb09a,
-      emissive: 0xffe2b8,
-      emissiveIntensity: 0.4,
-      side: THREE.DoubleSide,
-    }),
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0b0e10, roughness: 0.15 }),
     day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
-    lit = new Shell(),
+    shut = new Shell(),
     bright = new Shell(),
     signs: Sign[] = [],
     fronts: { lane: Lane; looks: THREE.Mesh[] }[] = [];
   for (const l of lanes.all) {
     const { door, high } = l,
-      whole = (o: number): Segment => [...spotOf(door, -door.half, o), ...spotOf(door, door.half, o)];
-    lit.wall(whole(front - SKIN), door.street, door.street + high, [1, 1, 1], false);
+      whole = (o: number, from = -door.half): Segment => [...spotOf(door, from, o), ...spotOf(door, -from, o)];
+    shut.wall(whole(front - SKIN, door.half), door.street, door.street + high, [1, 1, 1], false);
     bright.wall(whole(front + SKIN), door.street, door.street + high, [1, 1, 1], false);
     const looks = STYLES.map((style) => {
       const m = outside(l, style).mesh(metal);
@@ -138,7 +133,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
       kind: "door",
     });
   }
-  city.add(lit.mesh(glow), letters(signs));
+  city.add(shut.mesh(dark), letters(signs));
   const street = bright.mesh(day);
   hall.add(street);
   const count = lanes.all.length * 2,

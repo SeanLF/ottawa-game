@@ -519,7 +519,6 @@
       ],
       "src/inside/entrances.ts": [
         "side: THREE.DoubleSide,",
-        "side: THREE.DoubleSide,",
         "day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),"
       ],
       "src/inside/hall.ts": [
