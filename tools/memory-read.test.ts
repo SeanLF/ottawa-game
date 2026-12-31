@@ -14,7 +14,7 @@ const at = (step: string, page: number, graphics = 300, drawn = 2210, shaded = 9
   limits = {
     most: { page: 1000, textures: 250, shapes: 150, drawn: 2400, shaded: 1000 },
     growth: { page: 20, graphics: 10 },
-    walk: { most: { textures: 260, shapes: 120, graphics: 400 } },
+    walk: { most: { page: 1100, textures: 260, shapes: 120, graphics: 400 } },
   };
 
 test("the last clean-up of each heap says what the page keeps", () => {
@@ -57,4 +57,17 @@ test("the same step repeated may not keep growing, while different steps may dif
     "menu 4: page grew 40 MB since menu 1, allowed 20",
     "menu 4: graphics grew 11 MB since menu 1, allowed 10",
   ]);
+});
+test("after the walk the page has its own limit and the triangles keep the general ones", () => {
+  const walked = { ...at("walk", 500, 390), textures: 200, shapes: 100 },
+    most = { ...limits.most, page: limits.walk.most.page };
+  for (const what of ["page", "drawn", "shaded"] as const)
+    for (const step of ["walk", "sound"]) {
+      const told = wrongIn([walked, { ...walked, step, [what]: most[what] + 1 }], limits);
+      assert.equal(
+        told.filter((line) => line.startsWith(`${step}: ${what} `) && line.endsWith(`allowed ${most[what]}`)).length,
+        1,
+        `${step} ${what}`,
+      );
+    }
 });

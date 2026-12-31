@@ -21,9 +21,10 @@
     "turnFor": 0.7,
     "rest": 3,
     "most": {
-      "textures": 388,
-      "shapes": 171,
-      "graphics": 574
+      "page": 1325,
+      "textures": 316,
+      "shapes": 177,
+      "graphics": 511
     }
   },
   "sound": 5,
