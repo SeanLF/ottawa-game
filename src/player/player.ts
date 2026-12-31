@@ -342,18 +342,22 @@ export const player = ({
       ? null
       : ride;
   };
-  const run = dash(walks, {
-      height,
-      far,
-      deck: deckAt,
-      solid,
-      known: (x, y) => at(x, y) !== undefined,
-      above,
-      ready,
-      clearSpot,
-      ice,
-      wet,
-    }),
+  const run = dash(
+      walks,
+      {
+        height,
+        far,
+        deck: deckAt,
+        solid,
+        known: (x, y) => at(x, y) !== undefined,
+        above,
+        ready,
+        clearSpot,
+        ice,
+        wet,
+      },
+      spare,
+    ),
     touched = wake();
   const place = (x: number, y: number, { face, tilt, lift }: Placement): void => {
     jets.drops(dry);

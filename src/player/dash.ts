@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { roomy } from "../bridge/landing";
+import { roomy } from "../bridge/landing.ts";
 import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
 import { clock, follow, gentle, heights, ride, type Ride, seat, standing } from "./rush.ts";
 
@@ -61,10 +61,13 @@ const BESIDE = 2,
   FULL = 700,
   STICK = 0.3;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-export const dash = (walks: Promise<number[][]>, land: Ground) => {
-  let streets: Net | null = null;
+export const dash = (walks: Promise<number[][]>, land: Ground, later: boolean) => {
+  let streets: Net | null = null,
+    held: number[][] | null = null;
   walks.then(
     async (all) => {
+      held = all;
+      if (later) return;
       const into = empty();
       for (let k = 0; k < all.length; k += SLICE) {
         net(all.slice(k, k + SLICE), into);
@@ -102,6 +105,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     return standing(base, water);
   };
   const plan = (from: Spot, to: Spot, eye: number | null): Ride | null => {
+    if (later && held) streets ??= net(held);
     const way =
       streets && route(streets, from, to, open, (a, b) => !land.known(b.x, b.y) || land.above(a.x, a.y, b.x, b.y) < 1);
     if (!way) return null;
@@ -231,7 +235,7 @@ export const dash = (walks: Promise<number[][]>, land: Ground) => {
     halt,
     settled,
     ground,
-    known: () => streets !== null,
+    known: () => (later ? held : streets) !== null,
     full: (r: Rush): number => Math.min(1, r.speed / FULL) ** 0.6,
   };
 };
