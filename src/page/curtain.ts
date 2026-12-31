@@ -3,6 +3,7 @@ export interface Part {
   done: number;
   all: number;
   essential?: boolean;
+  growing?: boolean;
 }
 export type Phase = "work" | "rehearse" | "open";
 export interface Curtain {
@@ -21,6 +22,7 @@ export const NEAR = 250,
   REHEARSAL = 2500,
   STEADY = 4;
 const STALLS = 5000,
+  SILENT = 15_000,
   SMOOTH = 45;
 export const closed = (now: number): Curtain => ({
   phase: "work",
@@ -44,7 +46,8 @@ export const step = (c: Curtain, now: number, frame: number, parts: readonly Par
     stood = done,
     most = now - grew < STALLS ? LAST : LATEST,
     late = now - c.since;
-  const essential = parts.some(({ done, all, essential }) => essential && done < all);
+  const heard = now - grew < SILENT,
+    essential = parts.some(({ done, all, essential, growing }) => done < all && (essential || (growing && heard)));
   if (c.phase === "work")
     return essential || (missing.length && late < most - REHEARSAL)
       ? { ...c, share, missing, stood, grew }
