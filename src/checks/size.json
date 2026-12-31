@@ -1,0 +1,65 @@
+{
+  "limit": 1000,
+  "slack": {
+    "lines": 40,
+    "imports": 3
+  },
+  "known": {
+    "src/design/roofplan.ts": {
+      "lines": 1165,
+      "imports": 6
+    },
+    "src/events/ice/carvings.ts": {
+      "lines": 1328,
+      "imports": 1
+    },
+    "src/games/zombies/index.ts": {
+      "lines": 1222,
+      "imports": 46
+    },
+    "src/green/shop/pieces.ts": {
+      "lines": 1427,
+      "imports": 3
+    },
+    "src/inside/market.ts": {
+      "lines": 1053,
+      "imports": 4
+    },
+    "src/inside/raise.ts": {
+      "lines": 1151,
+      "imports": 18
+    },
+    "src/main.ts": {
+      "lines": 2609,
+      "imports": 215
+    },
+    "src/parts/make.ts": {
+      "lines": 1282,
+      "imports": 60
+    },
+    "src/parts/old.ts": {
+      "lines": 1011,
+      "imports": 6
+    },
+    "src/people/coats.ts": {
+      "lines": 1247,
+      "imports": 13
+    },
+    "src/people/folk.ts": {
+      "lines": 1903,
+      "imports": 54
+    },
+    "src/player/player.ts": {
+      "lines": 2409,
+      "imports": 110
+    },
+    "src/taking/index.ts": {
+      "lines": 2136,
+      "imports": 98
+    },
+    "src/traffic/traffic.ts": {
+      "lines": 3155,
+      "imports": 85
+    }
+  }
+}

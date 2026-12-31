@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
+import { blackIn, consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
 
 const rgb = (pixels: readonly (readonly [number, number, number])[]): Uint8Array => Uint8Array.from(pixels.flat());
 const solid = (length: number, colour: readonly [number, number, number]): Uint8Array =>
@@ -68,4 +68,10 @@ test("menu tabs must match the expected names in order", () => {
   assert.match(tabsWrong(tabs, ["Game", "Character", "World", "Music"]), /Music/);
   assert.match(tabsWrong(tabs, ["Game", "World", "Character"]), /expected Game, Character, World/);
   assert.match(tabsWrong(tabs, []), /none/);
+});
+
+test("one black picture is told, and so is a canvas that was never drawn", () => {
+  assert.equal(blackIn([{ brightest: 90 }, { brightest: 12 }], 12), "");
+  assert.equal(blackIn([{ brightest: 90 }, { brightest: 11 }], 12), "1 of 2 pictures are black");
+  assert.equal(blackIn([], 12), "no picture was drawn");
 });
