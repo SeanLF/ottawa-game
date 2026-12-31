@@ -238,6 +238,8 @@ export const blueprint = z
       level: z.int(),
       open: metre,
       high: metre,
+      head: z.enum(["flat", "round", "pointed"]).default("flat"),
+      spring: metre.optional(),
       thick: metre,
       leaves: LEAVES.default("glass"),
       porch,
@@ -516,7 +518,12 @@ export const beside = (wall: Segment, open: readonly Point[]): Segment[] => {
 export const doorsOf = ({
   door,
   gates,
-}: Pick<Blueprint, "door" | "gates">): (Omit<Blueprint["gates"][number], "turn"> & { turn: number; box: Box })[] =>
+}: Pick<Blueprint, "door" | "gates">): (Omit<Blueprint["gates"][number], "turn"> & {
+  turn: number;
+  box: Box;
+  head?: Blueprint["door"]["head"];
+  spring?: number;
+})[] =>
   [
     {
       to: door.to,
@@ -524,6 +531,8 @@ export const doorsOf = ({
       turn: 90,
       open: door.open,
       high: door.high,
+      head: door.head,
+      spring: door.spring,
       foot: 0,
       porch: door.porch,
     },
@@ -671,6 +680,8 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
       half: d.open,
       open: d.open,
       high: d.high,
+      head: d.head,
+      spring: d.spring,
       run: 1,
       porch: d.porch && {
         ...d.porch,

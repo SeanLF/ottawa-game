@@ -6,6 +6,7 @@ import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
 import type { Opening } from "./portal";
 import { finish, hinged, leafOf, pullOf } from "./leaf";
+import { outlineOf } from "./outline.ts";
 import { Shell, type Tint } from "./shell";
 import { plates } from "./signs";
 import { uni } from "../core/core.ts";
@@ -99,7 +100,7 @@ export const swings =
           [x, y] = spotOf(door, side * open, sizes.front + OUT);
         if (made === "wood" || made === "bronze")
           for (const [shape, look] of [
-            [leafOf(long, high), made],
+            [leafOf(outlineOf({ open, high, head: door.head, spring: door.spring }), long), made],
             [pullOf(long, high), "brass"],
           ] as const) {
             const m = new THREE.Mesh(hinged(shape, side), finish(look));
