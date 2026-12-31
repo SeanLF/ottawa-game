@@ -40,7 +40,6 @@ interface Site {
   dims: (spots: readonly { x: number; y: number }[]) => void;
   scene: THREE.Scene;
   throws: Throws;
-  warm: (things: readonly THREE.Object3D[]) => Promise<void>;
   blocks: () => ReadonlyMap<string, Block>;
   fronts: () => readonly Front[];
   homes: () => ReturnType<typeof houses>["up"];
@@ -112,9 +111,6 @@ export const crashes = (site: Site) => {
     warmed = true;
     glass.wants();
     wants("blow metal", "dent", "glass", "crash", "axe wall");
-    site.warm([...bits.all, glass.shards]).catch((e: unknown) => {
-      console.warn("no splinters", String(e));
-    });
   };
   const heard = ({ x, y }: { x: number; y: number }): { left: number; far: number } => ({
     left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),

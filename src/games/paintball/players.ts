@@ -355,7 +355,6 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
       field = { flag, path };
       for (const b of on.values()) if (b.mind.does !== "out") b.mind = { ...fresh(uni.uT.value), safe: b.mind.safe };
     },
-    all: [guns, masks],
     list: (): Player[] => [...on.values()],
     is: (p: Person): boolean => on.has(p),
     marks: (team: Team): Mark[] =>

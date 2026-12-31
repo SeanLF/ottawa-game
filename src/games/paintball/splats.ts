@@ -157,7 +157,6 @@ export const splats = (scene: THREE.Scene, tones: readonly number[]) => {
     one.mesh.instanceMatrix.needsUpdate = one.own.needsUpdate = one.dye.needsUpdate = true;
   };
   return {
-    all: [flat.mesh, worn.mesh],
     shown: () => all,
     lands: (
       x: number,

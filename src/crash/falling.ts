@@ -64,7 +64,6 @@ export const falling = (scene: THREE.Scene) => {
     mesh.count += 1;
   };
   return {
-    all: Object.values(both),
     add: (s: Spill): void => {
       all.push(s);
       stale = true;

@@ -951,9 +951,6 @@ const site: Stage = {
           me.y += dy;
         }
       },
-      warm: async (things, room = scene) => {
-        for (const o of things) await renderer.compileAsync(o, camera, room);
-      },
     },
     street: () => wheels.now,
     vehicles,
@@ -1921,7 +1918,6 @@ const knocks = crashes({
   },
   scene,
   throws: tumbling,
-  warm: (things) => site.view!.warm(things),
   blocks: stand,
   homes: () => homes.up,
   fronts: () => indoor?.glass() ?? [],
@@ -1960,9 +1956,6 @@ const loads = loading({
   meets: takes.rolled,
   tips: takes.tipped,
   peace: atPeace,
-  warm: (things) => {
-    void site.view!.warm(things);
-  },
   others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
   people: () => crowd.now?.people ?? [],
 });

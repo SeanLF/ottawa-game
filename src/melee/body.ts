@@ -258,7 +258,6 @@ export const body = async (
   return {
     hold,
     table,
-    all: [far.figure.whole, near.figure.whole, held.far, held.near],
     pose: (now: number, dt: number, jumps: boolean, swings: boolean): void => {
       busy = swings;
       if (jumps) {

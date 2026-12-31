@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { onChip } from "../core/core";
 import { flagField, flagRows, flagSurface, setFlagRow, smallFlag } from "../draw/blocks/flag.ts";
 import { sendRows } from "../draw/rows";
 
@@ -14,7 +13,6 @@ export const flags = async (scene: THREE.Object3D) => {
     }),
     flag = cloth.getAttribute("flag") as THREE.InstancedBufferAttribute,
     dye = cloth.getAttribute("dye") as THREE.InstancedBufferAttribute;
-  await onChip()?.compileAsync(mesh, new THREE.PerspectiveCamera());
   scene.add(mesh);
   const place = new THREE.Matrix4(),
     at = new THREE.Vector3(),

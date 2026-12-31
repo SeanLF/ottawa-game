@@ -66,7 +66,6 @@ export const standIn = (renderer: WebGPURenderer): THREE.WebGLRenderer => {
       initTexture: (t: THREE.Texture) => {
         if (!RAW.has(t.format)) renderer.initTexture(t);
       },
-      compileAsync: skipped("compileAsync"),
       readRenderTargetPixelsAsync: skipped("readRenderTargetPixelsAsync"),
     };
   const view = new Proxy(renderer, {

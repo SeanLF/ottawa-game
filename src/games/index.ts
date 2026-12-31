@@ -44,7 +44,6 @@ export interface View {
   seize: (to: Grab | null) => void;
   wall: (x: number, y: number) => boolean;
   push: (dx: number, dy: number) => void;
-  warm: (things: readonly THREE.Object3D[], room?: THREE.Scene) => Promise<void>;
   breaks?: Breaks;
 }
 export interface Stage {

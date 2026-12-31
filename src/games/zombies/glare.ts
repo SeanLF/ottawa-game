@@ -32,7 +32,6 @@ export const glare = (scene: THREE.Scene) => {
   scene.add(balls);
   let left = 0;
   return {
-    all: balls,
     at: (place: THREE.Vector3, strong = 1): void => {
       balls.position.copy(place);
       left = strong;

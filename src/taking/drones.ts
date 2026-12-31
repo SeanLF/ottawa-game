@@ -355,14 +355,7 @@ export const drones = (view: View | null, top: Top, sound: { shot: (way: { left:
   const load = (scene: THREE.Scene): void => {
     asked = true;
     const now = looks(scene);
-    (view?.warm(now.all) ?? Promise.resolve())
-      .then(() => {
-        made = now;
-      })
-      .catch((e: unknown) => {
-        made = now;
-        console.warn("drones came cold", String(e));
-      });
+    made = now;
   };
   return {
     step: (

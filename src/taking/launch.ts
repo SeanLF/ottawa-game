@@ -115,14 +115,7 @@ export const launches = (site: Site, canal: () => Awaited<ReturnType<typeof wate
     whole.name = "police boat";
     whole.visible = false;
     scene.add(whole);
-    (site.view?.warm([whole]) ?? Promise.resolve()).then(
-      () => {
-        look = made;
-      },
-      () => {
-        look = made;
-      },
-    );
+    look = made;
   };
   const draws = (water: NonNullable<ReturnType<typeof canal>>, t: number): void => {
     if (!look) return;

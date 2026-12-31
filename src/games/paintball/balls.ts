@@ -19,7 +19,6 @@ export const balls = (scene: THREE.Scene, tones: readonly number[], speed: numbe
   Object.assign(mesh, { name: "paint-balls", count: 0, visible: false });
   scene.add(mesh);
   return {
-    all: [mesh],
     count: (): number => air.length,
     send: (from: Triple, to: Triple, team: Team, who: number): void => {
       if (air.length < ROOM) air.push(thrown(from, to, speed, team, who));

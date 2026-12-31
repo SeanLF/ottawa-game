@@ -54,7 +54,6 @@ export const club = async <T extends Body>(
     { camera } = view,
     way = new THREE.Vector3(),
     spot = new THREE.Vector3();
-  await view.warm([...own.all, fly.all]);
   const met = new Map<T, number>();
   let up = false,
     held = false,
