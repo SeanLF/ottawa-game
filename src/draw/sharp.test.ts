@@ -3,24 +3,30 @@ import { test } from "node:test";
 import { begin, desk, held, initial, judge } from "./sharp.ts";
 
 test("a phone draws finely and never blurs, and a tablet saves memory", () => {
-  assert.deepEqual(held(393, 852, 3), { most: 2, low: 1.5 });
-  assert.deepEqual(held(852, 393, 3), { most: 2, low: 1.5 });
-  assert.deepEqual(held(852, 336, 3), { most: 2, low: 1.5 });
-  assert.deepEqual(held(393, 659, 3), { most: 2, low: 1.5 });
+  assert.deepEqual(held(393, 852, 3), { most: 1, low: 1 });
+  assert.deepEqual(held(852, 393, 3), { most: 1, low: 1 });
+  assert.deepEqual(held(852, 336, 3), { most: 1, low: 1 });
+  assert.deepEqual(held(393, 659, 3), { most: 1, low: 1 });
   assert.deepEqual(held(820, 1180, 2), { most: 1.5, low: 1 });
   assert.deepEqual(held(1180, 820, 2), { most: 1.5, low: 1 });
   assert.deepEqual(held(360, 740, 1), { most: 1, low: 1 });
 });
 test("after a crash a phone stays at its floor and does not climb", () => {
-  assert.deepEqual(initial(852, 336, 3, true, true), { most: 1.5, low: 1.5 });
-  assert.deepEqual(initial(393, 659, 3, true, true), { most: 1.5, low: 1.5 });
+  assert.deepEqual(initial(852, 336, 3, true, true), { most: 1, low: 1 });
+  assert.deepEqual(initial(393, 659, 3, true, true), { most: 1, low: 1 });
   const { most, low } = initial(852, 336, 3, true, true);
   let s = begin(most, low);
   for (let k = 0; k < 40; k += 1) s = judge(s, 60, 1, most, low);
-  assert.equal(s.now, 1.5);
+  assert.equal(s.now, 1);
 });
-test("a smooth phone gets sharper and a slow one stops at its floor", () => {
+test("a phone never climbs above one, because each step makes every full-screen picture larger", () => {
   const { most, low } = held(393, 852, 3);
+  let s = begin(most, low);
+  for (let k = 0; k < 40; k += 1) s = judge(s, 60, 1, most, low);
+  assert.equal(s.now, 1);
+});
+test("a smooth screen gets sharper and a slow one stops at its floor", () => {
+  const { most, low } = desk(1296, 774, 2);
   let s = begin(most, low);
   for (let k = 0; k < 40; k += 1) s = judge(s, 60, 1, most, low);
   assert.equal(s.now, 2);

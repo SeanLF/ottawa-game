@@ -8,12 +8,12 @@ export interface Sharp {
   barred: number;
   tries: number;
 }
-const PICTURE = { least: 6e5, most: 2.2e6, small: 4.5e5, floor: 1.5 };
+const PICTURE = { least: 6e5, most: 2.2e6, small: 4.5e5, phone: 1 };
 export const held = (wide: number, high: number, screen: number): { low: number; most: number } => {
+  if (wide * high <= PICTURE.small) return { most: PICTURE.phone, low: PICTURE.phone };
   const at = (pixels: number): number => Math.floor(Math.sqrt(pixels / (wide * high)) / STEP) * STEP,
-    most = Math.max(LOW, Math.min(screen, 2, at(PICTURE.most))),
-    floor = wide * high <= PICTURE.small ? Math.min(PICTURE.floor, screen) : LOW;
-  return { most, low: Math.min(most, Math.max(LOW, floor, at(PICTURE.least))) };
+    most = Math.max(LOW, Math.min(screen, 2, at(PICTURE.most)));
+  return { most, low: Math.min(most, Math.max(LOW, at(PICTURE.least))) };
 };
 const DESK = { floor: 1.25, pixels: 4.6e6 };
 export const desk = (wide: number, high: number, screen: number): { low: number; most: number } => {
