@@ -4,7 +4,7 @@
   "at": [-227.246,463.349],
   "facing": 120.504,
   "street": 88.22,
-  "door": {"to":"Parliament Hill","level":1,"open":1.25,"high":3.4,"thick":0.9,"leaves":"wood","porch":{"deep":15.2,"half":3,"foot":86.7,"bends":[[10,0],[14.8,-1.5]]}},
+  "door": {"to":"Parliament Hill","level":1,"open":1.25,"high":3.4,"head":"pointed","spring":2.1,"thick":0.9,"leaves":"wood","porch":{"deep":15.2,"half":3,"foot":86.7,"bends":[[10,0],[14.8,-1.5]]}},
   "levels": [
     {"level":1,"z":0},
     {"level":2,"z":56.2,"clear":14}

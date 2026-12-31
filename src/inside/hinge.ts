@@ -1,17 +1,14 @@
 import * as THREE from "three";
 import type { Blueprint } from "./blueprint.ts";
 import sizes from "./doors.json" with { type: "json" };
-import { openOf, spotOf } from "./lanes.ts";
+import { frontOf, openOf, spotOf } from "./lanes.ts";
 import type { Door, Segment } from "./plan.ts";
 import { finish, hinged, leafOf, pullOf } from "./leaf.ts";
-import { outlineOf } from "./outline.ts";
+import { outlineOf } from "../contracts/arch.ts";
 import { Shell, type Tint } from "./shell.ts";
 
-const BRASS: Tint = [0.75, 0.52, 0.2],
-  OUT = 0.05,
-  WIDE = 1.9,
-  SQUARE = 1.45;
-export const turnOf = (solid: boolean, side: number, ease: number) => -side * ease * (solid ? SQUARE : WIDE);
+const BRASS: Tint = [0.75, 0.52, 0.2];
+export const turnOf = (side: number, ease: number) => -side * ease * sizes.leaf.swing;
 export const hingeOf = (
   door: Door,
   high: number,
@@ -24,9 +21,9 @@ export const hingeOf = (
     solid = made === "wood" || made === "bronze",
     s = new Shell(),
     pane = new Shell(),
-    long = open - 0.01,
+    long = Math.min(open - sizes.leaf.seam, Math.sqrt(open ** 2 - (sizes.leaf.inset + sizes.leaf.thick / 2) ** 2)),
     line = (a: number, b: number): Segment => [-side * a, 0, -side * b, 0],
-    [x, y] = spotOf(door, side * open, sizes.front + OUT);
+    [x, y] = spotOf(door, side * open, frontOf(door));
   if (made === "wood" || made === "bronze")
     for (const [shape, look] of [
       [leafOf(outlineOf({ open, high, head: door.head, spring: door.spring }), long), made],
@@ -53,6 +50,8 @@ export const hingeOf = (
     m.castShadow = true;
     hinge.add(m, pane.mesh(glass, 3));
   }
+  for (const child of hinge.children) child.position.z = sizes.leaf.inset;
+  hinge.rotation.y = Math.atan2(-door.out[0], door.out[1]);
   hinge.position.set(x, door.street, -y);
   return hinge;
 };

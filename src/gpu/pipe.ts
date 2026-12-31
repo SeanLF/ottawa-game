@@ -28,7 +28,8 @@ import { ssgi } from "three/addons/tsl/display/SSGINode.js";
 import { sharpen } from "three/addons/tsl/display/SharpenNode.js";
 import { taau } from "three/addons/tsl/display/TAAUNode.js";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
-import type { CityView, RoomView } from "../contracts/picture";
+import { outlineOf } from "../contracts/arch.ts";
+import type { Aperture, CityView, RoomView } from "../contracts/picture";
 import { mirrored, withRough } from "./mirrored.ts";
 import { owned } from "./scene-pipes";
 import { rooms } from "./shapes";
@@ -231,15 +232,30 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
         material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }),
         over = overlay(layer, exposure),
         texture = layer.getTextureNode() as unknown as THREE.Node<"vec4">;
+      const arches = new Map<string, THREE.BufferGeometry>();
+      const shape = ({ head, half, low, high, spring }: Aperture) => {
+        if (!head || head === "flat") return geometry;
+        const height = high - low,
+          key = [head, half, height, spring].join("/");
+        const had = arches.get(key);
+        if (had) return had;
+        const ring = outlineOf({ open: half, high: height, head, spring }),
+          path = new THREE.Shape(ring.map(([x, y]) => new THREE.Vector2(x / (2 * half), y / height - 0.5))),
+          arch = new THREE.ExtrudeGeometry(path, { depth: 1, bevelEnabled: false }).translate(0, 0, -1);
+        arches.set(key, arch);
+        return arch;
+      };
       material.colorNode = texture.context({ getUV: () => screenUV }).rgb.div(exposure.max(0.0001));
       material.mrtNode = mrt({ velocity: vec4(layer.getTextureNode("velocity").sample(screenUV).xyz, 1) });
       return {
         layer,
         geometry,
         material,
+        shape,
         meshes: [] as THREE.Mesh[],
         over,
         dispose: () => {
+          for (const arch of arches.values()) arch.dispose();
           over.dispose();
           material.dispose();
           geometry.dispose();
@@ -255,6 +271,7 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
       for (const [i, opening] of openings.entries()) {
         const { at, out, low, high, half } = opening;
         const mesh = kept.meshes[i] ?? new THREE.Mesh(kept.geometry, kept.material);
+        mesh.geometry = kept.shape(opening);
         kept.meshes[i] = mesh;
         mesh.position.set(at[0], (low + high) / 2, -at[1]);
         mesh.rotation.y = Math.atan2(out[0], -out[1]);

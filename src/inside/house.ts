@@ -5,7 +5,7 @@ import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture"
 import { me } from "../core/core";
 import { cursor, type Hit } from "../page/cursor";
 import sizes from "./doors.json";
-import { facing, inFront, type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
+import { frontOf, facing, inFront, type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import { beyond, type Opening, type Portal } from "./portal";
 import { pictureOf } from "./picture";
@@ -22,7 +22,7 @@ export interface Leaves {
   street: THREE.Object3D;
   own: THREE.Object3D;
   closed?: (l: Lane) => boolean;
-  proud?: number;
+  offset?: number;
   step: (
     dt: number,
     who: Iterable<{ x: number; y: number }>[],
@@ -83,7 +83,7 @@ export const house = ({
     doors = leaves(gates),
     pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near);
   doors.street.visible = false;
-  const openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.proud ?? 0) }]));
+  const openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.offset ?? 0) }]));
   let joined = false,
     settling = SETTLE,
     seen: Seen[] = [],
@@ -116,9 +116,9 @@ export const house = ({
       ...l,
       hold: (a, b) => {
         const [p, q] = l.hold(a, b);
-        return outOf(l.door, p, q) - sizes.front >= BEFORE
+        return outOf(l.door, p, q) - frontOf(l.door) >= BEFORE
           ? [p, q]
-          : spotOf(l.door, sideOf(l.door, p, q), sizes.front + BEFORE);
+          : spotOf(l.door, sideOf(l.door, p, q), frontOf(l.door) + BEFORE);
       },
     };
   };
@@ -143,7 +143,7 @@ export const house = ({
     faces: (x: number, y: number): boolean => plan.doors.some((d) => facing(d, x, y)),
     inner: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 2.4)],
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],
-    outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, sizes.front + (l.door.porch?.deep ?? 0) + far)],
+    outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, frontOf(l.door) + (l.door.porch?.deep ?? 0) + far)],
     ground: walk.ground,
     hit: (px: number, py: number): Hit | null => {
       const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5)
@@ -196,7 +196,7 @@ export const house = ({
       if (high !== null) return true;
       for (const [l, { from, into }] of openings) {
         const far = Math.hypot(me.x - l.door.at[0], me.y - l.door.at[1]),
-          out = outOf(l.door, me.x, me.y) - sizes.front;
+          out = outOf(l.door, me.x, me.y) - frontOf(l.door);
         if (far < CARVED && (inn || shown())) carve(l, from);
         else fill(l);
         if (

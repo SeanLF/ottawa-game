@@ -2,7 +2,7 @@ import * as THREE from "three";
 import sizes from "./doors.json";
 import { type Blueprint, placed } from "./blueprint";
 import type { Leaves } from "./house";
-import { type Lanes, openOf, outOf, spotOf } from "./lanes";
+import { frontOf, type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
 import type { Opening } from "./portal";
 import { hingeOf, turnOf } from "./hinge.ts";
@@ -12,8 +12,7 @@ import { uni } from "../core/core.ts";
 
 const WOOD: Tint = [0.2, 0.09, 0.033],
   PEOPLE = 1.8,
-  MORE = 3,
-  PROUD = 0.16;
+  MORE = 3;
 interface Doorway extends Pick<Blueprint, "approach" | "at" | "facing" | "street"> {
   gates?: readonly Pick<Blueprint["gates"][number], "leaves">[];
   door: Pick<Blueprint["door"], "case" | "leaves">;
@@ -58,7 +57,7 @@ export const swings =
       steady = new Shell();
     const lamps = gates.all.map(({ door, high }) => {
       const lamp = new THREE.PointLight(sizes.lamp.colour, 0, sizes.lamp.reach, 2),
-        [x, y] = spotOf(door, 0, sizes.front + sizes.lamp.out);
+        [x, y] = spotOf(door, 0, frontOf(door) + sizes.lamp.out);
       lamp.position.set(x, door.street + (tall ?? high) + sizes.lamp.over, -y);
       own.add(lamp);
       return lamp;
@@ -73,8 +72,8 @@ export const swings =
         body = own1;
       (solid ? bright : steady).wall(
         [
-          ...spotOf(door, -(sheet ?? open), sizes.front + 0.02),
-          ...spotOf(door, sheet ?? open, sizes.front + 0.02),
+          ...spotOf(door, -(sheet ?? open), frontOf(door) + 0.02),
+          ...spotOf(door, sheet ?? open, frontOf(door) + 0.02),
         ] as Segment,
         door.street,
         door.street + l.high,
@@ -89,18 +88,14 @@ export const swings =
       const leaves = [-1, 1].map((side) => {
         const hinge = hingeOf(door, high, made, side, { body, wood, glass });
         own.add(hinge);
-        if (solid) {
-          const same = hinge.clone();
-          same.rotation.y = Math.atan2(-door.out[0], door.out[1]);
-          within.add(same);
-        }
+        if (solid) within.add(hinge.clone());
         return { hinge, side };
       });
       if (frame) {
         const c = new THREE.Color(frame.tone),
           tint: Tint = [c.r, c.g, c.b],
           s = new Shell(),
-          mid = sizes.front + 0.08 - frame.deep / 2,
+          mid = frontOf(door) + sizes.frameOut - frame.deep / 2,
           line = (a: number, b: number): Segment => [...spotOf(door, a, mid), ...spotOf(door, b, mid)],
           z = door.street - 0.3,
           top = door.street + high;
@@ -122,7 +117,7 @@ export const swings =
           plates([
             {
               ...frame.name,
-              at: [...spotOf(door, 0, sizes.front + 0.1), top + frame.high / 2],
+              at: [...spotOf(door, 0, frontOf(door) + 0.1), top + frame.high / 2],
               turn: (Math.atan2(door.out[1], door.out[0]) * 180) / Math.PI,
               tip: 0,
               wide: Math.min(4 * (frame.high - 0.3), 2 * open),
@@ -130,7 +125,7 @@ export const swings =
           ]);
         if (name) own.add(name);
       }
-      return { lane: l, leaves, solid, round, shut: Math.atan2(-door.out[0], door.out[1]), wide: -1 };
+      return { lane: l, leaves, solid, round, shut: leaves[0].hinge.rotation.y, wide: -1 };
     });
     for (const {
       at: [x, y],
@@ -175,7 +170,7 @@ export const swings =
       day,
       street,
       own,
-      proud: all.some((one) => one.solid) ? PROUD : 0,
+      offset: -sizes.leaf.behind,
       closed: (l) => {
         const one = all.find((a) => a.lane === l);
         return !one || (one.solid && one.wide <= 0);
@@ -195,7 +190,7 @@ export const swings =
           if (one.round) continue;
           const { door } = one.lane,
             near = (px: number, py: number, room: number): boolean =>
-              Math.abs(outOf(door, px, py) - sizes.front) < room &&
+              Math.abs(outOf(door, px, py) - frontOf(door)) < room &&
               Math.hypot(px - door.at[0], py - door.at[1]) < room + 1;
           let goal = near(x, y, Math.max(wake, pace * 1.1)) ? 1 : 0;
           if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60)
@@ -214,7 +209,7 @@ export const swings =
             daylight.visible = next > 0;
           }
           const ease = 1 - (1 - next) ** MORE;
-          for (const { hinge, side } of one.leaves) hinge.rotation.y = one.shut + turnOf(one.solid, side, ease);
+          for (const { hinge, side } of one.leaves) hinge.rotation.y = one.shut + turnOf(side, ease);
         }
       },
     };

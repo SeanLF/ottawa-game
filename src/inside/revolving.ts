@@ -8,28 +8,11 @@ import rules from "./revolve.json";
 import { coasts, pushed, type Turning } from "./revolve";
 import type { Tint } from "./shell";
 
-const HIGH = 2.35,
-  RIM = 0.1,
-  PANES = 5,
+import { HIGH, wings } from "./rotor.ts";
+const PANES = 5,
   NEAR = 1,
   LEAP = 1.2,
-  WOOD: Tint = [0.9, 0.9, 0.9],
   CLEAR: Tint = [1, 1, 1];
-const wings = (wood: Mason, glass: Mason, r: number): void => {
-  for (let k = 0; k < 4; k += 1) {
-    const a = Math.PI / 4 + (k * Math.PI) / 2,
-      at = (far: number): Point => [far * Math.cos(a), far * Math.sin(a)],
-      line = [...at(0.04), ...at(r - RIM)] as [number, number, number, number];
-    for (const [low, top, thick] of [
-      [0.04, 0.34, 0.05],
-      [1.02, 1.08, 0.07],
-      [HIGH - 0.12, HIGH, 0.05],
-    ])
-      wood.box(line, low, top, thick, WOOD);
-    wood.block(at(r - RIM), a, [-0.06, 0.03], [-0.03, 0.03], [0.04, HIGH], WOOD);
-    glass.wall(line, 0.34, HIGH - 0.12, CLEAR, false);
-  }
-};
 const panes = (glass: Mason, r: number): void => {
   const wide = Math.PI - 2 * rules.open;
   for (const side of [1, -1])

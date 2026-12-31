@@ -25,9 +25,9 @@ export const spotOf = (d: Door, side: number, out: number): Point => [
   d.at[0] + d.out[1] * side + d.out[0] * out,
   d.at[1] - d.out[0] * side + d.out[1] * out,
 ];
+export const frontOf = (d: Door): number => d.thick ?? sizes.front;
 export const openOf = (d: Door): number => d.open ?? sizes.open;
-const stopOf = (d: Door): number =>
-  sizes.front + (d.open === undefined ? GUIDES * Math.max(0, d.half - sizes.open) : 0);
+const stopOf = (d: Door): number => frontOf(d) + (d.open === undefined ? GUIDES * Math.max(0, d.half - sizes.open) : 0);
 const under = (bends: readonly (readonly [number, number])[], far: number): number => {
   let [x, z] = [0, 0];
   for (const [a, b] of bends) {
@@ -75,7 +75,7 @@ export const lanes = (plan: Plan) => {
       most = openOf(door) - sizes.body,
       { porch } = door,
       room = (out: number): number =>
-        porch && out > sizes.front ? Math.min(porch.half, most + (out - sizes.front) * FUNNEL) : most;
+        porch && out > frontOf(door) ? Math.min(porch.half, most + (out - frontOf(door)) * FUNNEL) : most;
     return {
       door,
       walled,
@@ -83,9 +83,9 @@ export const lanes = (plan: Plan) => {
       hold: (x, y) => {
         const out = outOf(door, x, y),
           side = sideOf(door, x, y);
-        if (porch?.walls && out > sizes.front) {
-          const [a, b] = apart(porch.walls, -side, sizes.front - out),
-            [p, q] = spotOf(door, -a, sizes.front - b);
+        if (porch?.walls && out > frontOf(door)) {
+          const [a, b] = apart(porch.walls, -side, frontOf(door) - out),
+            [p, q] = spotOf(door, -a, frontOf(door) - b);
           spot[0] = p;
           spot[1] = q;
           return spot;
@@ -97,10 +97,12 @@ export const lanes = (plan: Plan) => {
       },
       floor: (x, y) => {
         const out = outOf(door, x, y);
-        if (porch?.floors && out > sizes.front)
-          return door.street + (over(porch.floors, -sideOf(door, x, y), sizes.front - out) ?? porch.foot - door.street);
-        return porch && out > sizes.front
-          ? door.street + under([...(porch.bends ?? []), [porch.deep, porch.foot - door.street]], out - sizes.front)
+        if (porch?.floors && out > frontOf(door))
+          return (
+            door.street + (over(porch.floors, -sideOf(door, x, y), frontOf(door) - out) ?? porch.foot - door.street)
+          );
+        return porch && out > frontOf(door)
+          ? door.street + under([...(porch.bends ?? []), [porch.deep, porch.foot - door.street]], out - frontOf(door))
           : door.street + rise * Math.max(0, Math.min(1, -out / door.run));
       },
     };
@@ -113,9 +115,9 @@ export const lanes = (plan: Plan) => {
       if (Math.abs(x - door.at[0]) > far || Math.abs(y - door.at[1]) > far) continue;
       const out = outOf(door, x, y);
       if (
-        out > sizes.front + (porch?.deep ?? sizes.reach) ||
+        out > frontOf(door) + (porch?.deep ?? sizes.reach) ||
         out < -door.run ||
-        Math.abs(sideOf(door, x, y)) > (porch && out > sizes.front ? porch.half : openOf(door)) ||
+        Math.abs(sideOf(door, x, y)) > (porch && out > frontOf(door) ? porch.half : openOf(door)) ||
         Math.abs(l.floor(x, y) - z) > STEPPED
       )
         continue;
@@ -125,14 +127,14 @@ export const lanes = (plan: Plan) => {
   };
   const within = (x: number, y: number, z: number): number | null | undefined => {
     const l = lane(x, y, z);
-    return l ? (outOf(l.door, x, y) < sizes.front ? l.door.level : null) : undefined;
+    return l ? (outOf(l.door, x, y) < frontOf(l.door) ? l.door.level : null) : undefined;
   };
   const porch = (x: number, y: number): Lane | null =>
     all.find(
       ({ door }) =>
         Math.abs(sideOf(door, x, y)) < (door.porch?.half ?? door.half) &&
-        outOf(door, x, y) > -sizes.front - 0.35 &&
-        outOf(door, x, y) < sizes.front + 0.35 + (door.porch?.deep ?? 0),
+        outOf(door, x, y) > -frontOf(door) - 0.35 &&
+        outOf(door, x, y) < frontOf(door) + 0.35 + (door.porch?.deep ?? 0),
     ) ?? null;
   const through = (
     from: readonly [number, number, number],
@@ -141,7 +143,7 @@ export const lanes = (plan: Plan) => {
     for (const l of all) {
       const { door } = l,
         pace = way[0] * door.out[0] + way[1] * door.out[1],
-        t = (sizes.front - outOf(door, from[0], from[1])) / pace;
+        t = (frontOf(door) - outOf(door, from[0], from[1])) / pace;
       if (!(t > 0) || Math.abs(sideOf(door, from[0] + way[0] * t, from[1] + way[1] * t)) > door.half) continue;
       const z = from[2] + way[2] * t;
       if (z > door.street && z < door.street + l.high) return { lane: l, t };
@@ -161,7 +163,7 @@ export const lanes = (plan: Plan) => {
       .flatMap(({ door, high }) =>
         [-1, 1].flatMap((s) =>
           [
-            [...spotOf(door, s * openOf(door), sizes.front), ...spotOf(door, s * door.half, stopOf(door))],
+            [...spotOf(door, s * openOf(door), frontOf(door)), ...spotOf(door, s * door.half, stopOf(door))],
             [...spotOf(door, s * door.half, stopOf(door)), ...spotOf(door, s * door.half, 0)],
           ].flatMap((seg) => [...seg, 0.3, high, door.street, 0]),
         ),
@@ -189,7 +191,7 @@ export const beneath = (
           return [Math.min(s, t), Math.max(s, t)];
         };
       const [s0, s1] = clip(sideOf(d, ax, ay), sideOf(d, bx, by), -sizes.open, sizes.open),
-        [o0, o1] = clip(outOf(d, ax, ay), outOf(d, bx, by), -d.run, sizes.front),
+        [o0, o1] = clip(outOf(d, ax, ay), outOf(d, bx, by), -d.run, frontOf(d)),
         from = Math.max(0, s0, o0),
         to = Math.min(1, s1, o1);
       if (to - from < 1e-6 || d.street - thick >= p.top) return [p];

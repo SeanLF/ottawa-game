@@ -61,8 +61,17 @@ const teeth = (m: Mason, [ax, ay, bx, by]: Segment, up: number, tint: Tint, step
 };
 
 const holesOf = (h: Shape, r: Room, wall: Segment): Hole[] => {
-  const own = (boxes: readonly { box: Box; high: number; round?: boolean; pointed?: boolean }[]): Hole[] =>
-    boxes.flatMap(({ box, high, round, pointed }) =>
+  const own = (
+    boxes: readonly {
+      box: Box;
+      high: number;
+      round?: boolean;
+      pointed?: boolean;
+      head?: Hole["head"];
+      spring?: number;
+    }[],
+  ): Hole[] =>
+    boxes.flatMap(({ box, high, round, pointed, head, spring }) =>
       gaps(wall, [box]).map(([a, b]) => ({
         at: (a + b) / 2,
         half: (b - a) / 2,
@@ -70,6 +79,8 @@ const holesOf = (h: Shape, r: Room, wall: Segment): Hole[] => {
         top: Math.min(high, r.high),
         round: round === true,
         pointed,
+        head,
+        spring,
       })),
     );
   return own([
@@ -964,7 +975,16 @@ const waysUp = (kit: Kit, h: Shape): void => {
     kit[h.lined].reveal(
       deep ? wall : [x1, y0, x1, y1],
       z,
-      { at: long / 2, half: long / 2, low: 0, top: w.high, round: w.round, pointed: "pointed" in w && w.pointed },
+      {
+        at: long / 2,
+        half: long / 2,
+        low: 0,
+        top: w.high,
+        round: w.round,
+        pointed: "pointed" in w && w.pointed,
+        head: "head" in w ? w.head : undefined,
+        spring: "head" in w ? w.spring : undefined,
+      },
       deep ? thick : -thick,
       GREY(0.88),
     );

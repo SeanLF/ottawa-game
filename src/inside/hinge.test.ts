@@ -1,3 +1,7 @@
+import { arches, carve, fill, places, sizes } from "../contracts/cuts.ts";
+import { Mason, outlineOf as reveal } from "./mason.ts";
+import { wings } from "./rotor.ts";
+import data from "./doors.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Mesh, MeshBasicMaterial, Vector3 } from "three";
@@ -5,7 +9,7 @@ import { doorsOf, placed, planOf, type Blueprint } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 import { hingeOf, turnOf } from "./hinge.ts";
 import { lanes, outOf, sideOf, type Lane } from "./lanes.ts";
-import { outlineOf } from "./outline.ts";
+import { outlineOf } from "../contracts/arch.ts";
 import type { Point } from "./plan.ts";
 import { opening } from "./side.ts";
 
@@ -24,12 +28,32 @@ const outside = (ring: Point[]) => {
     return over;
   };
 };
+const checkCut = (lane: Lane, ring: Point[]) => {
+  const face = opening(lane, 0),
+    { half, low, high, head, spring } = face;
+  assert.deepEqual(reveal({ at: 0, half, low: 0, top: lane.high, head, spring, round: false }), ring);
+  carve(lane, face);
+  try {
+    const arc = arches[0],
+      size = sizes[0];
+    assert.equal(places[0].x, face.at[0]);
+    assert.equal(places[0].y, face.at[1]);
+    assert.equal(size.x, half);
+    assert.equal(size.y, low);
+    assert.equal(size.z, high);
+    assert.equal(arc.w, Number(ring.length > 4));
+    for (const [x, y] of ring.slice(2)) {
+      if (arc.w) assert.ok(Math.abs(Math.hypot(Math.abs(x) + arc.x, y + low - arc.y) - Math.sqrt(arc.z)) < MILLIMETRE);
+    }
+  } finally {
+    fill(lane);
+  }
+};
 const measure = (h: Blueprint, l: Lane, k: number) => {
   const { door, high } = l,
     d = doorsOf(h)[k],
     face = opening(l, 0),
     made = d.leaves ?? h.door.leaves,
-    solid = made === "wood" || made === "bronze",
     [x, y] = placed(h).page(d.at),
     front = outOf(door, x, y),
     frame = h.door.case,
@@ -44,11 +68,17 @@ const measure = (h: Blueprint, l: Lane, k: number) => {
       frame: 0,
       gap: 0,
     };
+  checkCut(l, ring);
   for (const side of [-1, 1]) {
     const hinge = hingeOf(door, high, made, side, { body: [1, 1, 1], wood: glass, glass }),
       pivot = outOf(door, hinge.position.x, -hinge.position.z),
       along = sideOf(door, hinge.position.x, -hinge.position.z),
       points: Vector3[] = [];
+    assert.ok(
+      Math.abs(Math.sin(hinge.rotation.y) + door.out[0]) < MILLIMETRE &&
+        Math.abs(Math.cos(hinge.rotation.y) - door.out[1]) < MILLIMETRE,
+      h.id,
+    );
     errors.hinge = Math.max(errors.hinge, Math.abs(along - side * d.open), Math.abs(pivot - front));
     hinge.traverse((m) => {
       if (!(m instanceof Mesh)) return;
@@ -63,6 +93,11 @@ const measure = (h: Blueprint, l: Lane, k: number) => {
       }
     });
     assert.ok(points.length);
+    assert.ok(-side * turnOf(side, 1) > 0 && -side * turnOf(side, 1) <= Math.PI / 2);
+    for (const v of points) {
+      assert.ok(-side * v.x >= -MILLIMETRE && v.z >= -MILLIMETRE);
+      assert.ok(Math.hypot(v.x, v.z) <= d.open + MILLIMETRE);
+    }
     for (const [u, v] of ring) {
       if (u * side < 0) continue;
       let gap = Infinity;
@@ -74,14 +109,14 @@ const measure = (h: Blueprint, l: Lane, k: number) => {
     errors.gap = Math.max(errors.gap, d.open - reach - SEAM);
     const steps = made === "revolving" ? 0 : 180;
     for (let n = 0; n <= steps; n++) {
-      const a = turnOf(solid, side, n / (steps || 1)),
+      const a = turnOf(side, n / (steps || 1)),
         c = Math.cos(a),
         s = Math.sin(a);
       for (const p of points) {
         const u = along + p.x * c + p.z * s,
           depth = pivot + p.x * s - p.z * c;
         if (depth <= front && depth >= 0) errors.wall = Math.max(errors.wall, over(u, p.y));
-        if (frame && depth <= front + 0.08 && depth >= front + 0.08 - frame.deep)
+        if (frame && depth <= front + data.frameOut && depth >= front + data.frameOut - frame.deep)
           errors.frame = Math.max(errors.frame, Math.abs(u) - d.open);
       }
     }
@@ -104,3 +139,27 @@ test("both leaves fit every hall opening and clear the wall and frame through th
 });
 test("Centre Block has a pointed entrance", () =>
   assert.equal(HALLS.find((h) => h.id === "centre")?.door.head, "pointed"));
+
+test("the whole swept cylinder of each revolving entrance clears both jambs and the lintel", () => {
+  for (const h of HALLS) {
+    const rotors = h.things.filter((t) => t.kind === "revolving"),
+      doors = doorsOf(h).filter((d) => (d.leaves ?? h.door.leaves) === "revolving");
+    assert.equal(rotors.length, doors.length);
+    for (const [i, d] of doors.entries()) {
+      const rotor = rotors[i],
+        r = rotor.size[0] / 2,
+        frame = new Mason(),
+        pane = new Mason(),
+        a = (d.turn * Math.PI) / 180,
+        offset = Math.abs((rotor.at[0] - d.at[0]) * Math.sin(a) - (rotor.at[1] - d.at[1]) * Math.cos(a));
+      wings(frame, pane, r);
+      for (const { at } of [frame, pane]) {
+        assert.ok(at.length);
+        for (let j = 0; j < at.length; j += 3) {
+          assert.ok(offset + Math.hypot(at[j], at[j + 2]) <= d.open);
+          assert.ok(at[j + 1] >= 0 && at[j + 1] <= d.high);
+        }
+      }
+    }
+  }
+});

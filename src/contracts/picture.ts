@@ -1,9 +1,10 @@
+import type { Opening } from "./arch.ts";
 interface View<Scene, Camera> {
   scene: Scene;
   camera: Camera;
 }
 
-export interface Aperture {
+export interface Aperture extends Pick<Opening, "head" | "spring"> {
   at: readonly [number, number];
   out: readonly [number, number];
   half: number;

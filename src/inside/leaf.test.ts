@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
 import { hinged, leafOf, panels, pullOf } from "./leaf.ts";
-import { outlineOf } from "./outline.ts";
+import { outlineOf } from "../contracts/arch.ts";
 import type { Point } from "./plan.ts";
 
 const SIZES = [

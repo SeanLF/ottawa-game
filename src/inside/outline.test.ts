@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { outlineOf } from "./outline.ts";
+import { outlineOf } from "../contracts/arch.ts";
 
 const HEADS = ["flat", "round", "pointed"] as const;
 const SHAPES = [

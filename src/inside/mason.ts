@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import type { Emitter } from "../furniture/glows.ts";
+import { outlineOf as doorOutline, type Opening } from "../contracts/arch.ts";
 import { pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
 import { Shell, type Spot, type Tint } from "./shell.ts";
 import type { Setting } from "./seats.ts";
 
 export type Side = readonly [out: number, up: number];
-export interface Hole {
+export interface Hole extends Pick<Opening, "head" | "spring"> {
   at: number;
   half: number;
   low: number;
@@ -15,16 +16,17 @@ export interface Hole {
   pointed?: boolean;
 }
 const ARC = 20;
-export const outlineOf = ({ at, half, low, top, round, pointed: sharp }: Hole): Point[] => {
+export const outlineOf = ({ at, half, low, top, round, pointed: sharp, head, spring: rise }: Hole): Point[] => {
+  if (head) return doorOutline({ open: half, high: top - low, head, spring: rise }).map(([x, y]) => [at + x, low + y]);
   if (sharp) return pointed(at, half, low, top - low - half * Math.sqrt(3));
   const spring = round ? top - half : top,
-    head: Point[] = round
+    arc: Point[] = round
       ? Array.from({ length: ARC - 1 }, (_, k): Point => {
           const a = (Math.PI * (k + 1)) / ARC;
           return [at + half * Math.cos(a), spring + half * Math.sin(a)];
         })
       : [];
-  return [[at - half, low], [at + half, low], [at + half, spring], ...head, [at - half, spring]];
+  return [[at - half, low], [at + half, low], [at + half, spring], ...arc, [at - half, spring]];
 };
 const cross = (a: Point, b: Point): Point => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;

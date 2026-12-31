@@ -72,6 +72,7 @@ export interface Door {
   to: string;
   half: number;
   run: number;
+  thick?: number;
   open?: number;
   high?: number;
   head?: "flat" | "round" | "pointed";
