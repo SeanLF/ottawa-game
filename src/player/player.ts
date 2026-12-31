@@ -476,13 +476,10 @@ export const player = ({
       return;
     }
     if (room) {
-      const [x, y] = clearOf(
-        [room],
-        h.x + (wall ? h.normal[0] * 1.5 : 0),
-        h.y - (wall ? h.normal[2] * 1.5 : 0),
-        h.z + (wall ? 0 : brow()),
-        0.5,
-      );
+      const back = wall ? 1.5 : 0,
+        up = h.z + (wall ? 0 : brow()),
+        [x, y] = clearOf([room.walk], h.x + h.normal[0] * back, h.y - h.normal[2] * back, up, 0.5);
+      if (!room.walk.straight([me.x, me.y, eye ?? 0], [x, y], wall ? null : h.z)) return;
       trip = roomTrip(
         { ...tripBase(me, { x, y, lift: 0 }, wall ? Math.atan2(h.y - y, h.x - x) : null, null), l0: 0 },
         eye ?? 0,
