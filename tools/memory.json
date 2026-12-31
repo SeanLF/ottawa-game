@@ -5,8 +5,8 @@
   "rounds": 3,
   "ram": 8,
   "most": {
-    "page": 1120,
-    "textures": 260,
+    "page": 1080,
+    "textures": 185,
     "shapes": 128,
     "drawn": 2400,
     "shaded": 1000
@@ -21,10 +21,10 @@
     "turnFor": 0.7,
     "rest": 3,
     "most": {
-      "page": 1325,
-      "textures": 316,
+      "page": 1235,
+      "textures": 236,
       "shapes": 177,
-      "graphics": 511
+      "graphics": 435
     }
   },
   "sound": 5,

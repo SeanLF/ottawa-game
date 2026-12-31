@@ -8,6 +8,8 @@ const { devices, webkit } = await import("playwright");
 type Memory = Record<"attributesSize" | "indexAttributesSize" | "texturesSize" | "total", number>;
 const base = process.argv[2] ?? "http://127.0.0.1:8489/",
   { defaultBrowserType: _, ...device } = devices[plan.device],
+  only = process.env.ONLY ?? "walk,steps",
+  does = (part: string): boolean => only.split(",").includes(part),
   kept = new Map<string, number>(),
   mb = (bytes: number): number => Math.round(bytes / 2 ** 20);
 
@@ -102,22 +104,26 @@ try {
   await page.getByRole("button", { name: "Skip" }).tap();
   await page.setViewportSize({ width: 393, height: 660 });
   await page.waitForTimeout(900);
-  await page.keyboard.down("Shift");
-  await page.keyboard.down("w");
-  await page.waitForTimeout(plan.walk.turnAt * 1000);
-  await page.keyboard.down("ArrowLeft");
-  await page.waitForTimeout(plan.walk.turnFor * 1000);
-  await page.keyboard.up("ArrowLeft");
-  await page.waitForTimeout((plan.walk.forward - plan.walk.turnAt - plan.walk.turnFor) * 1000);
-  await page.keyboard.up("w");
-  await page.keyboard.up("Shift");
-  await page.waitForTimeout(plan.walk.rest * 1000);
-  readings.push(await read(page, "walk"));
+  if (does("walk")) {
+    await page.keyboard.down("Shift");
+    await page.keyboard.down("w");
+    await page.waitForTimeout(plan.walk.turnAt * 1000);
+    await page.keyboard.down("ArrowLeft");
+    await page.waitForTimeout(plan.walk.turnFor * 1000);
+    await page.keyboard.up("ArrowLeft");
+    await page.waitForTimeout((plan.walk.forward - plan.walk.turnAt - plan.walk.turnFor) * 1000);
+    await page.keyboard.up("w");
+    await page.keyboard.up("Shift");
+    await page.waitForTimeout(plan.walk.rest * 1000);
+    readings.push(await read(page, "walk"));
+  }
   await page.setViewportSize({ width: 734, height: 343 });
   await page.waitForTimeout(900);
-  await page.waitForTimeout(plan.sound * 1000);
-  readings.push(await read(page, "sound"));
-  for (const [name, act] of Object.entries(steps))
+  if (does("walk")) {
+    await page.waitForTimeout(plan.sound * 1000);
+    readings.push(await read(page, "sound"));
+  }
+  for (const [name, act] of does("steps") ? Object.entries(steps) : [])
     for (let round = 1; round <= plan.rounds; round += 1) {
       await act(page);
       if (round === 1 || round === plan.rounds) readings.push(await read(page, `${name} ${round}`));
