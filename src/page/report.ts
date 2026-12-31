@@ -24,6 +24,7 @@ export const report = (
   still: boolean,
   build: string,
   probed: () => Record<string, [number, number]> | undefined,
+  steps: () => Record<string, [number, number]>,
 ) => {
   const spent = new Map<string, [sum: number, most: number]>(),
     frames: number[] = [],
@@ -44,6 +45,7 @@ export const report = (
     since = t;
   };
   const send = (t: number) => {
+    const stepTimes = steps();
     if (PUBLIC) {
       document.body.dataset.parts = JSON.stringify({
         frames: frames.length,
@@ -51,6 +53,7 @@ export const report = (
         parts: Object.fromEntries(
           [...spent].map(([k, [sum, most]]) => [k, [+(sum / Math.max(1, frames.length)).toFixed(2), +most.toFixed(0)]]),
         ),
+        steps: stepTimes,
         slow: slow.slice(-12),
       });
       clear(t);
@@ -80,6 +83,7 @@ export const report = (
       script: Object.fromEntries(
         [...spent].map(([k, [sum, most]]) => [k, [+(sum / frames.length).toFixed(2), +most.toFixed(1)]]),
       ),
+      steps: stepTimes,
       chip: null,
       shadows,
       calls: renderer.info.render.calls,
