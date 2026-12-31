@@ -4,6 +4,8 @@ export interface Frame {
   readonly dt: number;
   readonly calm: number;
   readonly snow: number;
+  readonly snowing: number;
+  readonly rain: number;
   readonly open: boolean;
 }
 export interface Step {
