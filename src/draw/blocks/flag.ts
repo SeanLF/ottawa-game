@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, float, normalGeometry, positionGeometry, texture, uniformArray, uv, vec2, vec3 } from "three/tsl";
+import { emptyLayers, pack, packs } from "../../packed/holding.ts";
 import atlas from "./flag-atlas.json" with { type: "json" };
 import rules from "./flag.json" with { type: "json" };
 import { now } from "./now.ts";
@@ -156,21 +157,26 @@ export const flagField = (count: number, fine: boolean, row: FlagRow = {}, pole 
   for (let k = 0; k < count; k += 1) setFlagRow(g, k, row);
   return bounded(g, row);
 };
-let pages: THREE.DataArrayTexture | null = null;
-const sheet = (): THREE.DataArrayTexture => {
+let pages: THREE.Texture | null = null;
+const LOOK = {
+  colorSpace: THREE.SRGBColorSpace,
+  magFilter: THREE.LinearFilter,
+  minFilter: THREE.LinearMipmapLinearFilter,
+  anisotropy: 8,
+};
+const FLAGS = "/embassy-flags-2.webp";
+const sheet = (): THREE.Texture => {
   if (pages) return pages;
-  const { wide, high, countries: all } = atlas,
-    made = new THREE.DataArrayTexture(new Uint8Array(wide * high * 4 * all.length), wide, high, all.length);
-  Object.assign(made, {
-    colorSpace: THREE.SRGBColorSpace,
-    magFilter: THREE.LinearFilter,
-    minFilter: THREE.LinearMipmapLinearFilter,
-    generateMipmaps: true,
-    anisotropy: 8,
-    needsUpdate: true,
-  });
+  const { wide, high, countries: all } = atlas;
+  if (packs()) {
+    const small = emptyLayers(LOOK, wide, high, all.length);
+    void pack(small, FLAGS, { flip: false, tall: high });
+    return (pages = small);
+  }
+  const made = new THREE.DataArrayTexture(new Uint8Array(wide * high * 4 * all.length), wide, high, all.length);
+  Object.assign(made, LOOK, { generateMipmaps: true, needsUpdate: true });
   void import("../pixels.ts")
-    .then(({ pixels }) => pixels("/embassy-flags-2.webp"))
+    .then(({ pixels }) => pixels(FLAGS))
     .then(({ data }) => {
       made.image.data?.set(data);
       made.needsUpdate = true;

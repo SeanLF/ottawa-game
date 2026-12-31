@@ -1,22 +1,26 @@
 import { free } from "./onecopy";
-import { levels } from "../packed/astc";
+import { layered } from "../packed/astc";
 import type { Asked } from "./pixels";
 
 const pen = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
-self.addEventListener("message", async ({ data: { blob, size, flip, red, packed } }: MessageEvent<Asked>) => {
+self.addEventListener("message", async ({ data: asked }: MessageEvent<Asked>) => {
+  const { blob, size, flip, red, packed, most = Infinity, tall, mips, colour } = asked;
   try {
     if (!pen) throw new Error("no canvas in the worker");
     const picture = await createImageBitmap(blob, {
         imageOrientation: flip ? "flipY" : "from-image",
         ...(size && { resizeWidth: size, resizeHeight: size, resizeQuality: "medium" }),
       }),
-      { width, height } = picture;
+      shrunk = picture.width === picture.height && picture.width > most,
+      width = shrunk ? most : picture.width,
+      height = shrunk ? most : picture.height;
     Object.assign(pen.canvas, { width, height });
-    pen.drawImage(picture, 0, 0);
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(picture, 0, 0, width, height);
     picture.close();
     const all = pen.getImageData(0, 0, width, height).data;
     if (packed) {
-      const made = levels(new Uint8Array(all.buffer), width, height);
+      const made = layered(new Uint8Array(all.buffer), width, height, tall ?? height, { colour, mips });
       postMessage(made, { transfer: made.map((l) => l.data.buffer) });
       return;
     }

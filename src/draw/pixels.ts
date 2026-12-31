@@ -7,8 +7,16 @@ export interface Pixels {
   width: number;
   height: number;
 }
-export interface Asked {
-  blob: Blob;
+export interface Packing {
+  size?: number;
+  flip?: boolean;
+  most?: number;
+  tall?: number;
+  mips?: boolean;
+  colour?: boolean;
+}
+export interface Asked extends Packing {
+  blob: Blob | ImageBitmap;
   size: number;
   flip: boolean;
   red: boolean;
@@ -48,7 +56,7 @@ export const blobOf = async (src: string): Promise<Blob> => {
   if (!r.ok) throw new Error(`${src.slice(0, 80)} ${r.status}`);
   return r.blob();
 };
-const ask = async <T extends object>(src: string | Blob, how: Omit<Asked, "blob">): Promise<T> => {
+const ask = async <T extends object>(src: string | Blob | ImageBitmap, how: Omit<Asked, "blob">): Promise<T> => {
   const blob = typeof src === "string" ? await blobOf(src) : src,
     data = (await (how.packed ? pack : read)({ blob, ...how })) as T | string;
   if (typeof data === "string") throw new Error(data);
@@ -56,5 +64,7 @@ const ask = async <T extends object>(src: string | Blob, how: Omit<Asked, "blob"
 };
 export const pixels = (src: string | Blob, { size = 0, flip = false, red = false } = {}): Promise<Pixels> =>
   ask<Pixels>(src, { size, flip, red, packed: false });
-export const packedLevels = (src: string | Blob, { size = 0, flip = false } = {}): Promise<Level[]> =>
-  ask<Level[]>(src, { size, flip, red: false, packed: true });
+export const packedLevels = (
+  src: string | Blob | ImageBitmap,
+  { size = 0, flip = false, ...how }: Packing = {},
+): Promise<Level[]> => ask<Level[]>(src, { ...how, size, flip, red: false, packed: true });

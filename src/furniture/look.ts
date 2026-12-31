@@ -19,7 +19,13 @@ export const material = named("furniture", new THREE.MeshStandardMaterial({ roug
 material.userData.told = {
   ...clocks,
   uInk: page,
-  ...(typeof document !== "undefined" && { uSigns: { value: signTexture() } }),
+  ...(typeof document !== "undefined" && {
+    uSigns: {
+      get value() {
+        return signTexture();
+      },
+    },
+  }),
 };
 const beat = uniform(0).onRenderUpdate(() => clocks.uBeat.value),
   turns = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => self.value.fromArray(clocks.uTurns.value)),

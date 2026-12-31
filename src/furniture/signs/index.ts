@@ -4,6 +4,7 @@ import { join as joined, rod } from "../../draw/shape.ts";
 import { sheet, painted } from "../forms.ts";
 import { PRINT } from "../print.ts";
 import atlas from "./atlas.json" with { type: "json" };
+import { empty, pack, packs } from "../../packed/holding.ts";
 
 type SignOutline = "octagon" | "triangle" | "diamond" | "pentagon" | "disc" | "rectangle";
 interface SignRow {
@@ -31,14 +32,18 @@ const CELLS = new Map(SIGNS.map((row) => [row.id, row.cell ?? -1])),
   PALE = "#a7adae",
   MARK = 176 / 255,
   TOP = 2.72;
+const PAGE = "/road-signs.webp";
 const signPage: { value: THREE.Texture | null } = { value: null };
 export const signTexture = (): THREE.Texture => {
   if (signPage.value) return signPage.value;
   if (typeof document === "undefined") throw new Error("no document for signs");
-  const texture = new THREE.TextureLoader().load("/road-signs.webp");
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
+  const look = { colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter };
+  let texture: THREE.Texture;
+  if (packs()) {
+    const small = empty(look);
+    void pack(small, PAGE);
+    texture = small;
+  } else texture = Object.assign(new THREE.TextureLoader().load(PAGE), look);
   signPage.value = texture;
   return texture;
 };

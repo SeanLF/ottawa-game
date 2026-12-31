@@ -6,6 +6,7 @@ import { spare, tablet } from "../detail/settings.ts";
 import { fits } from "./fits.ts";
 import { oneDrawing } from "../draw/onecopy.ts";
 import { smallPacked } from "../packed/packed.ts";
+import { empty, pack, packs } from "../packed/holding.ts";
 import { smallOf } from "./small.ts";
 
 export type Name = keyof typeof told.skins;
@@ -29,6 +30,12 @@ const shrink = (t: THREE.Texture): void => {
   oneDrawing(t as THREE.CanvasTexture<HTMLCanvasElement>);
 };
 export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Texture => {
+  const look = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, ...more };
+  if (packs()) {
+    const small = empty(look);
+    coming.push(pack(small, url, { flip: more.flipY !== false, most: tablet.scanSize }));
+    return small;
+  }
   let t = new THREE.Texture();
   coming.push(
     new Promise((ok, no) => {
@@ -43,7 +50,7 @@ export const fetched = (url: string, more: Partial<THREE.Texture>): THREE.Textur
       );
     }),
   );
-  return Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, ...more });
+  return Object.assign(t, look);
 };
 export const loaded = (): Promise<unknown> => Promise.all(coming);
 const packedPicture = (url: string, colour: boolean): THREE.Texture => {

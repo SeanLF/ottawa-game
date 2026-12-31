@@ -21,6 +21,8 @@ import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
+import { spare } from "../detail/settings.ts";
+import { able } from "../packed/holding.ts";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
 import { shownAt } from "./shown.ts";
@@ -70,6 +72,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer),
     retired = retiring(KEPT);
+  able.packs = spare && renderer.extensions.has("WEBGL_compressed_texture_astc");
   if (device) {
     tellsUploads(real.info as unknown as Counter);
     const make = device.createTexture.bind(device);
