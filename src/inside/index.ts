@@ -25,6 +25,7 @@ import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
 import { WASHROOMS } from "./drawing";
 import { dreamed } from "./dreamed";
+import { paned } from "./panes.ts";
 import { spare, tablet } from "../detail/settings.ts";
 import places from "./places.json";
 import { garden, type Goods, things } from "./things";
@@ -370,7 +371,7 @@ export const inside = async (
       shine.show(own.map);
       made.roll(clock);
       if (feast) feast.all.visible = world.get().month === 12;
-      if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(1.5 * (1 - 0.94 * uni.uNight.value));
+      if (outdoors.fog) paned(day, outdoors.fog.color, uni.uNight.value, 1.5);
       shine.day.copy(day);
       made.day(day);
       goods?.step(

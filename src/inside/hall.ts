@@ -14,6 +14,7 @@ import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
 import type { Inside } from "./index";
+import { paned } from "./panes.ts";
 import { filesFor, modelsOf, seating } from "./seating.ts";
 import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
 import type { Piece } from "./furnish";
@@ -50,7 +51,6 @@ const BITE = 3,
   DENSE = 5,
   BODY = 0.27,
   STIR = 40,
-  NIGHT = 0.94,
   BRIGHT = 1.7,
   SKY = 1.7,
   SUN = 1.15,
@@ -542,7 +542,7 @@ export const hall = (
       if (!inn && !peeked()) return;
       const night = uni.uNight.value,
         { look } = h;
-      if (outdoors.fog) day.copy(outdoors.fog.color).multiplyScalar(BRIGHT * (1 - NIGHT * night));
+      if (outdoors.fog) paned(day, outdoors.fog.color, night, BRIGHT);
       (m.glass as THREE.MeshBasicMaterial).color.copy(day);
       const dim = base.aloft() ? DIM : 0.4;
       sky.intensity = SKY * (1 - dim * night);
