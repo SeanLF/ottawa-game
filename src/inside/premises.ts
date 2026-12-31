@@ -150,6 +150,13 @@ const wallOf = ([ax, ay, bx, by]: Front, houses: readonly House[]): { house: Hou
     near = ON;
   for (const house of houses)
     for (const { a, b } of house.sides) {
+      if (
+        x < Math.min(a[0], b[0]) - ON ||
+        x > Math.max(a[0], b[0]) + ON ||
+        y < Math.min(a[1], b[1]) - ON ||
+        y > Math.max(a[1], b[1]) + ON
+      )
+        continue;
       const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
         ux = (b[0] - a[0]) / m,
         uy = (b[1] - a[1]) / m,
