@@ -31,6 +31,7 @@ import { face, type HeadOf } from "./face.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
+const HAIR = [0.2, 0.4] as const;
 const hearths = uniformArray(lamps.value, "vec4");
 
 export const dull = (way: V3) => {
@@ -179,6 +180,8 @@ const lighting = (printed: V4, faced: V3, aboard: F, glow: boolean) => {
   })();
   return lit;
 };
+export const outward = (normal: V3, kind: Node<"float">): V3 =>
+  normal.mul(kind.greaterThan(HAIR[0]).and(kind.lessThan(HAIR[1])).select(float(1), faceDirection));
 const surfaceNormal = (fit: Fitted, features: Face | null, wearCloth: Node<"bool">) => {
   const at = uv(),
     garb = fit.bits.x,
@@ -196,7 +199,7 @@ const surfaceNormal = (fit: Fitted, features: Face | null, wearCloth: Node<"bool
           .mul(0.9),
         float(0),
       ),
-    faced = normal.add(up.mul(seam)).normalize().mul(faceDirection);
+    faced = outward(normal.add(up.mul(seam)).normalize(), fit.bits.x);
   return faced;
 };
 const personParts = ({
