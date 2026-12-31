@@ -6,6 +6,7 @@ import { guests } from "./guests.ts";
 import { whole } from "./mall.ts";
 import { passed, placed } from "./passage.ts";
 import { on, type Plan, type Point, type Room, rules, type Segment, type Story } from "./plan.ts";
+import { walled } from "./walled.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
   up = await fetch(`${CITY}/frame`).then(
@@ -14,12 +15,6 @@ const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
   ),
   skip = up ? false : "the data server is away";
 const ask = async (): Promise<Plan> => (await fetch(`${CITY}/indoor`)).json() as Promise<Plan>;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
 const BODY = 0.42,
   STEP = 0.2;
 const walks = (plan: Plan, level: number, from: Point, to: Point): boolean => {
@@ -29,15 +24,11 @@ const walks = (plan: Plan, level: number, from: Point, to: Point): boolean => {
   for (let k = 0; k < edges.length; k += 8)
     if (edges[k + 6] < z + 1.7 && edges[k + 6] + edges[k + 5] > z + 0.3)
       walls.push([edges[k], edges[k + 1], edges[k + 2], edges[k + 3]]);
+  const open = walled(walls, BODY);
   const free = (i: number, j: number): boolean => {
     const x = i * STEP,
       y = j * STEP;
-    return (
-      Math.hypot(x - from[0], y - from[1]) < 70 &&
-      ground(x, y, z) !== null &&
-      walls.every((w) => near(w, x, y) > BODY) &&
-      !ramp(x, y, z)
-    );
+    return Math.hypot(x - from[0], y - from[1]) < 70 && ground(x, y, z) !== null && open(x, y) && !ramp(x, y, z);
   };
   const first = from.map((v) => Math.round(v / STEP)),
     seen = new Set([first.join()]),
