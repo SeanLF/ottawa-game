@@ -227,7 +227,7 @@ const drawProp = async ({ scene, crew, kind, row, act, acts, x, y }: PropWork): 
     matrix = palm && placed({ thing, act, acts, palm, root, size: 1, time: 0 });
   if (!matrix) return;
   draw.begin();
-  draw.put(thing as "cane", matrix, 0, new THREE.Color(COLOURS[thing as keyof typeof COLOURS][0]));
+  draw.put(thing as "cane", matrix, new THREE.Color(COLOURS[thing as keyof typeof COLOURS][0]));
 };
 
 const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
