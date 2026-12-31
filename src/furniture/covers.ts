@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { named } from "../draw/blocks/named.ts";
 import { CELL, me, name, uni } from "../core/core";
-import { oneDrawing } from "../draw/onecopy";
+import { drawnOnce } from "../packed/holding.ts";
 import { art, FIRST, IRONS, MOTIFS } from "../draw/covers-art";
 import { steam } from "./steam";
 
@@ -16,10 +16,10 @@ const SPREAD = 2.6,
   MOST = 600,
   STEP = 0.8;
 export const coverMaterial = () => {
-  const board = art(document.createElement("canvas")),
-    page = oneDrawing(new THREE.CanvasTexture(board));
-  page.colorSpace = THREE.SRGBColorSpace;
-  page.anisotropy = 8;
+  const page = drawnOnce(art(document.createElement("canvas")), {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy: 8,
+  });
   const m = named(
     "covers",
     new THREE.MeshStandardMaterial({

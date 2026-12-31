@@ -1,0 +1,29 @@
+import * as THREE from "three";
+import { oneDrawing } from "../draw/onecopy.ts";
+import type { Packing } from "../draw/pixels.ts";
+import type { Drawn } from "./fill.ts";
+
+export const able = { packs: false };
+export const packs = (): boolean => able.packs;
+const holding = <T extends THREE.CompressedTexture>(look: Partial<THREE.Texture>, t: T): T =>
+  Object.assign(t, { generateMipmaps: true }, look, { flipY: false });
+export const empty = (look: Partial<THREE.Texture>): THREE.CompressedTexture =>
+  holding(look, new THREE.CompressedTexture([], 4, 4));
+export const emptyLayers = (
+  look: Partial<THREE.Texture>,
+  wide: number,
+  high: number,
+  many: number,
+): THREE.CompressedArrayTexture =>
+  holding(
+    look,
+    new THREE.CompressedArrayTexture([], wide, high, many, THREE.RGBAFormat as unknown as THREE.CompressedPixelFormat),
+  );
+export const pack = async (t: THREE.CompressedTexture, from: string | Drawn, how: Packing = {}): Promise<void> =>
+  (await import("./fill.ts")).fill(t, from, how);
+export const drawnOnce = (canvas: Drawn, look: Partial<THREE.Texture>): THREE.Texture => {
+  if (!packs()) return Object.assign(oneDrawing(new THREE.CanvasTexture(canvas)), look);
+  const t = empty(look);
+  void pack(t, canvas);
+  return t;
+};
