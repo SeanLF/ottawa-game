@@ -14,6 +14,7 @@ const at = (step: string, page: number, graphics = 300, drawn = 2210, shaded = 9
   limits = {
     most: { page: 1000, textures: 250, shapes: 150, drawn: 2400, shaded: 1000 },
     growth: { page: 20, graphics: 10 },
+    walk: { most: { textures: 260, shapes: 120, graphics: 400 } },
   };
 
 test("the last clean-up of each heap says what the page keeps", () => {
@@ -34,6 +35,21 @@ test("a pass over its limit is named with its step", () => {
 });
 test("a pass at its limit passes", () => {
   assert.deepEqual(wrongIn([at("open", 500, 300, 2400, 1000)], limits), []);
+});
+test("a walk reading over its limit names its step, number and limit", () => {
+  assert.deepEqual(wrongIn([{ ...at("walk", 500, 390), textures: 261, shapes: 121 }], limits), [
+    "walk: textures 261 MB, allowed 260",
+    "walk: shapes 121 MB, allowed 120",
+  ]);
+  assert.deepEqual(wrongIn([{ ...at("walk", 500, 401), textures: 200, shapes: 100 }], limits), [
+    "walk: graphics 401 MB, allowed 400",
+  ]);
+});
+test("the same numbers in open are judged by the open limits", () => {
+  assert.deepEqual(wrongIn([{ ...at("open", 500, 390), textures: 261, shapes: 121 }], limits), [
+    "open: textures 261 MB, allowed 250",
+  ]);
+  assert.deepEqual(wrongIn([{ ...at("open", 500, 401), textures: 240, shapes: 140 }], limits), []);
 });
 test("the same step repeated may not keep growing, while different steps may differ", () => {
   assert.deepEqual(wrongIn([at("open", 500), at("menu 1", 600), at("menu 2", 615)], limits), []);

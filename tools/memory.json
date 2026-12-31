@@ -3,6 +3,7 @@
   "query": "style=today&month=7&hour=11&weather=sun",
   "settle": 14,
   "rounds": 3,
+  "ram": 8,
   "most": {
     "page": 1120,
     "textures": 260,
@@ -13,6 +14,17 @@
   "growth": {
     "page": 25,
     "graphics": 10
+  },
+  "walk": {
+    "forward": 20,
+    "turnAt": 10,
+    "turnFor": 0.7,
+    "rest": 3,
+    "most": {
+      "textures": 388,
+      "shapes": 171,
+      "graphics": 574
+    }
   },
   "sound": 5,
   "tabs": [

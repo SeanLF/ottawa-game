@@ -82,10 +82,15 @@ const steps: Record<string, (page: Page) => Promise<void>> = {
   },
 };
 
-const log = { JSC_logGC: "1", __XPC_JSC_logGC: "1" },
-  browser = await webkit.launch({
-    env: { ...(process.env as Record<string, string>), ...log },
-  });
+const ram = String(plan.ram * 2 ** 30),
+  env = {
+    ...(process.env as Record<string, string>),
+    JSC_logGC: "1",
+    __XPC_JSC_logGC: "1",
+    JSC_forceRAMSize: ram,
+    __XPC_JSC_forceRAMSize: ram,
+  },
+  browser = await webkit.launch({ env });
 try {
   const page = await (await browser.newContext(device)).newPage();
   await page.addInitScript(EARLY);
@@ -95,6 +100,21 @@ try {
   await page.waitForTimeout(plan.settle * 1000);
   const readings = [await read(page, "open")];
   await page.getByRole("button", { name: "Skip" }).tap();
+  await page.setViewportSize({ width: 393, height: 660 });
+  await page.waitForTimeout(900);
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("w");
+  await page.waitForTimeout(plan.walk.turnAt * 1000);
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(plan.walk.turnFor * 1000);
+  await page.keyboard.up("ArrowLeft");
+  await page.waitForTimeout((plan.walk.forward - plan.walk.turnAt - plan.walk.turnFor) * 1000);
+  await page.keyboard.up("w");
+  await page.keyboard.up("Shift");
+  await page.waitForTimeout(plan.walk.rest * 1000);
+  readings.push(await read(page, "walk"));
+  await page.setViewportSize({ width: 734, height: 343 });
+  await page.waitForTimeout(900);
   await page.waitForTimeout(plan.sound * 1000);
   readings.push(await read(page, "sound"));
   for (const [name, act] of Object.entries(steps))
