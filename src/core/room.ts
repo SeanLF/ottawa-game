@@ -34,16 +34,29 @@ const gridOf = (e: Float32Array): Map<number, number[]> => {
   grids.set(e, made);
   return made;
 };
-export const beside = (e: Float32Array, k: number, z: number): boolean => {
+export interface Body {
+  feet: number;
+  head: number;
+}
+export const STRIDE = { ground: 0.25, roof: 0.5 };
+export const bodyAt = (floor: number, up: number, brow: number, stride = STRIDE.ground): Body => ({
+  feet: floor + Math.max(up, stride),
+  head: floor + up + brow,
+});
+export const beside = (e: Float32Array, k: number, z: number | Body): boolean => {
   const from = e[k + 4],
-    base = e[k + 6];
-  return overlapsHeight({ bottom: base + from - (from ? 0.3 : 9), top: base + e[k + 5] + 0.4 }, z);
+    base = e[k + 6],
+    high = base + e[k + 5],
+    bottom = base + from - (from ? 0.3 : 9);
+  return typeof z === "number"
+    ? overlapsHeight({ bottom, top: high + 0.4 }, z)
+    : overlapsHeight({ bottom, top: high }, z.feet, z.head);
 };
 export const wallsNear = (
   list: Iterable<Edges | undefined>,
   x: number,
   y: number,
-  z: number,
+  z: number | Body,
   out: number[] = [],
 ): number[] => {
   out.length = 0;
@@ -70,7 +83,7 @@ export const clearOf = (
   list: Iterable<Edges | undefined>,
   x: number,
   y: number,
-  z: number,
+  z: number | Body,
   room = 0.7,
 ): [number, number] => {
   const near = wallsNear(list, x, y, z, found);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { passes } from "./room.ts";
+import { heldOff, noseOff, passes, stature } from "./room.ts";
 
 const south = (_: number, y: number) => y < 0,
   corner = (x: number, y: number) => y < 0 || x > 0;
@@ -26,3 +26,20 @@ test("an ordinary walk ends half a metre before the wall", () => {
   assert.ok(y >= 0.5 && y < 0.56);
 });
 test("somebody inside a wall may walk out", () => assert.ok(reached(south, 0, -2, 0, 0.05)[1] > 2.9));
+
+const him = { eye: 70, roof: 0, lift: 0, hop: 0, high: 1.7 },
+  rail = (high: number) => [{ edges: new Float32Array([-20, 0, 20, 0, 0.01, high, 70, -1]) }];
+test("a jump counts the same before and after it becomes a fall", () => {
+  assert.deepEqual(stature({ ...him, hop: 1 }), stature({ ...him, lift: 1 }));
+  assert.deepEqual(heldOff(rail(0.9), { x: 0, y: -0.1 }, stature({ ...him, hop: 1 }), false), [0, -0.1]);
+  assert.ok(heldOff(rail(0.9), { x: 0, y: -0.1 }, stature({ ...him, hop: 0.8 }), false)[1] < -0.69);
+});
+test("once his feet are over the side he falls past the rail, and the ground below is his floor", () => {
+  const over = stature({ ...him, eye: 60, lift: 11 });
+  assert.equal(over.feet, 71);
+  assert.deepEqual(heldOff(rail(0.9), { x: 0, y: 0.1 }, over, false), [0, 0.1]);
+});
+test("the front of a long ride stops at the rail before its middle does", () => {
+  const [, y] = noseOff(rail(0.9), { x: 0, y: -2 }, stature(him), Math.PI / 2, 2.3);
+  assert.ok(Math.abs(y + 2.3) < 1e-6, `${y}`);
+});

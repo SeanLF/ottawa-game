@@ -1,16 +1,16 @@
-import { type Box, clearOf, type Edges, offBoxes } from "../core/room.ts";
+import { type Body, type Box, clearOf, type Edges, offBoxes } from "../core/room.ts";
 import { follows, type Pose, rearOf } from "../transit/joint.ts";
 import rows from "./articulation.json" with { type: "json" };
 
 interface Road {
   walls: readonly (Edges | undefined)[];
   boxes: readonly Box[];
-  top: number;
+  body: Body;
   solid: (x: number, y: number) => boolean;
 }
 
-const overlap = ({ walls, boxes, top }: Road, x: number, y: number, radius: number): number => {
-  const [a, b] = clearOf(walls, x, y, top, radius),
+const overlap = ({ walls, boxes, body }: Road, x: number, y: number, radius: number): number => {
+  const [a, b] = clearOf(walls, x, y, body, radius),
     [u, v] = offBoxes(boxes, x, y, radius);
   return Math.hypot(a - x, b - y, u - x, v - y);
 };
