@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { penFor } from "../detail/sheet.ts";
 import { oneDrawing } from "../draw/onecopy";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
@@ -125,15 +126,13 @@ export const plates = (list: readonly Sign[]): THREE.Mesh | null => {
     high = THREE.MathUtils.ceilPowerOfTwo(rows * TALL);
   if (!list.length) return null;
   const c = document.createElement("canvas"),
-    g = c.getContext("2d"),
+    g = penFor(c, PIXELS, high, "sign"),
     at: number[] = [],
     uv: number[] = [],
     index: number[] = [],
     m = new THREE.Matrix4(),
     tip = new THREE.Matrix4(),
     v = new THREE.Vector3();
-  if (!g) throw new Error("no canvas for the signs");
-  Object.assign(c, { width: PIXELS, height: high });
   g.fillStyle = "#2b2420";
   g.fillRect(0, 0, PIXELS, high);
   g.fillStyle = "#fbf6ec";

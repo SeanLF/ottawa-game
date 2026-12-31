@@ -1,6 +1,7 @@
 import { MathUtils } from "three";
 import { dice } from "../core/chance.ts";
 import * as THREE from "three";
+import { penFor } from "../detail/sheet.ts";
 import { oneDrawing } from "../draw/onecopy";
 import { atOnce } from "./bites.ts";
 
@@ -513,8 +514,7 @@ const drawing = function* (kind: Drawn, ground = "#ffffff"): Generator<"more", T
   if (had) return had;
   const { size, metres, how } = KINDS[kind],
     canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  yield* how(canvas.getContext("2d") as Pen, ground);
+  yield* how(penFor(canvas, size, size, "surface"), ground);
   const t = oneDrawing(new THREE.CanvasTexture(canvas));
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.setScalar(1 / metres);

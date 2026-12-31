@@ -52,6 +52,7 @@ const pieces = (
   material: THREE.Material,
   runs: typeof import("../design/pieces.ts").runs,
   oneCopy: (g: THREE.BufferGeometry) => THREE.BufferGeometry,
+  shade: (g: THREE.BufferGeometry, place: THREE.Matrix4) => THREE.BufferGeometry | undefined,
 ): (() => THREE.Mesh)[] =>
   runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(
     ({ from, to, low, high }) =>
@@ -82,9 +83,11 @@ const pieces = (
         });
         own.setIndex(new THREE.BufferAttribute(mine, 1));
         own.computeBoundingSphere();
-        const mesh = new THREE.Mesh(oneCopy(own), material);
+        const thin = shade(own, matrixWorld),
+          mesh = new THREE.Mesh(oneCopy(own), material);
         mesh.applyMatrix4(matrixWorld);
         mesh.castShadow = mesh.receiveShadow = !material.transparent;
+        mesh.userData.casts = thin;
         return mesh;
       },
   );
@@ -99,6 +102,9 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     { runs },
     { oneCopy },
     { glassy, solid },
+    { MeshoptSimplifier },
+    { shadeMesh },
+    { phone },
   ] = await Promise.all([
     import("../packed/binary.ts"),
     import("../stone/coursed.ts"),
@@ -108,7 +114,13 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     import("../design/pieces.ts"),
     import("../draw/onecopy.ts"),
     import("../parts/skin.ts"),
+    import("meshoptimizer"),
+    import("./shade-mesh.ts"),
+    import("../detail/settings.ts"),
   ]);
+  await MeshoptSimplifier.ready;
+  const shade = (g: THREE.BufferGeometry, place: THREE.Matrix4) =>
+    phone ? shadeMesh(MeshoptSimplifier, g, place, oneCopy) : undefined;
   special = {
     glass_window: glass,
     glass_clear: clear,
@@ -140,7 +152,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
       o.material.name = right[k];
     }
     if (/^glass/.test(right[k])) panes(o);
-    for (const cut of pieces(o, dress(o.material, flat, file), runs, oneCopy)) {
+    for (const cut of pieces(o, dress(o.material, flat, file), runs, oneCopy, shade)) {
       ready.push(cut());
       if (performance.now() - since > BITE) {
         await rest();
