@@ -9,7 +9,8 @@ export interface Held {
 }
 const beds = new Map<THREE.Material, THREE.BatchedMesh>(),
   still = new THREE.Matrix4(),
-  START = { vertices: 12000, indices: 24000 };
+  START = { vertices: 12000, indices: 24000 },
+  SPARE = { vertices: 12288, indices: 24576 };
 const PIECES = 4096;
 interface Lists {
   _multiDrawStarts: Int32Array;
@@ -88,12 +89,15 @@ const make = (scene: THREE.Scene, m: THREE.Mesh) => {
 export const room = (bed: THREE.BatchedMesh, vertices: number, indices: number) => {
   if (bed.unusedVertexCount >= vertices && bed.unusedIndexCount >= indices) return;
   bed.optimize();
+  if (bed.unusedVertexCount >= vertices && bed.unusedIndexCount >= indices) return;
   const { position } = bed.geometry.attributes,
     index = bed.geometry.index,
     v = position?.count ?? START.vertices,
     i = index?.count ?? START.indices;
-  if (bed.unusedVertexCount < vertices * 4 || bed.unusedIndexCount < indices * 4)
-    bed.setGeometrySize(Math.ceil(v * 1.6 + vertices * 4), Math.ceil(i * 1.6 + indices * 4));
+  bed.setGeometrySize(
+    v - bed.unusedVertexCount + vertices + SPARE.vertices,
+    i - bed.unusedIndexCount + indices + SPARE.indices,
+  );
 };
 export const hold = (scene: THREE.Scene, m: THREE.Mesh): Held => {
   const bed = beds.get(m.material as THREE.Material) ?? make(scene, m),

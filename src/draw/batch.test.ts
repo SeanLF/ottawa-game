@@ -66,3 +66,23 @@ test("the picture leaves out what only the shadow needs, the shadow draws everyt
   assert.equal(hold(scene, new THREE.Mesh(new THREE.BoxGeometry(), paint)).instance, number);
   assert.equal(picture().length, 3);
 });
+
+test("a full bed grows by what the new piece needs and a fixed reserve, whatever its size", () => {
+  const stone = new THREE.MeshBasicMaterial(),
+    slab = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 199, 99), stone),
+    held = Array.from({ length: 12 }, () => hold(scene, slab())),
+    { bed } = held[0];
+  assert.ok(bed.unusedVertexCount <= 12288, `${bed.unusedVertexCount} vertices are empty`);
+  assert.ok(bed.unusedIndexCount <= 24576, `${bed.unusedIndexCount} indices are empty`);
+  for (const h of held) assert.equal(bed.getGeometryRangeAt(h.geometry)?.vertexCount, 20000);
+});
+test("room that released pieces leave is used again before a bed grows", () => {
+  const sand = new THREE.MeshBasicMaterial(),
+    slab = () => hold(scene, new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 99, 99), sand)),
+    held = Array.from({ length: 6 }, slab),
+    { bed } = held[0],
+    size = bed.geometry.attributes.position.count;
+  for (const h of held.slice(0, 3)) release(h);
+  for (let k = 0; k < 3; k += 1) slab();
+  assert.equal(bed.geometry.attributes.position.count, size);
+});
