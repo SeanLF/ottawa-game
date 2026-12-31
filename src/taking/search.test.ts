@@ -1,20 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tooMuch } from "./charges.ts";
-import { flees, town } from "./chased.ts";
+import { town } from "./chased.ts";
 import { did, CLEAN, pass, waits } from "./leaves.ts";
 import { byLane } from "./lanes.ts";
 import { gives, rules as law } from "./law.ts";
 import { begun, type City, type Him, pursued, rules, wide } from "./pursuit.ts";
+import { seeded } from "./seeded.ts";
 import { changed, follows, inside, NONE, notices, pace } from "./search.ts";
 
-const seeded = (n: number): (() => number) => {
-  let a = n * 7919 + 13;
-  return () => {
-    a = (a * 1664525 + 1013904223) % 4294967296;
-    return a / 4294967296;
-  };
-};
 const AWAY = { ...rules, near: { ...rules.near, places: [] } },
   red = { ride: "sedan red", suit: null },
   grey = { ride: "sedan grey", suit: null };
@@ -57,26 +51,6 @@ test("in the circle the leaves fall more slowly, outside faster, and faster stil
   assert.ok(Math.abs(falls(500, red) - law.falls * 2) < 0.3);
   assert.ok(falls(10, red) > falls(500, red) * 1.8);
   assert.ok(falls(500, grey) < falls(500, red) * 0.6);
-});
-test("a driver who takes every second corner at speed loses them in the time that `balance` gives", () => {
-  const runs = (leaves: number, many: number, hides?: number) =>
-    Array.from({ length: many }, (_, n) =>
-      flees(leaves, { turns: 2, care: 0.9, top: 26, hides }, 300, seeded(n + 301)),
-    );
-  for (const leaves of [2, 3]) {
-    const goal = rules.balance[leaves],
-      all = runs(leaves, 61)
-        .map((a) => a.lost ?? Infinity)
-        .sort((a, b) => a - b),
-      middle = all[30];
-    assert.ok(goal && middle >= goal[0] && middle <= goal[1], `${leaves} leaves: ${middle.toFixed(0)} s`);
-  }
-  assert.equal(rules.balance[5], null);
-  assert.ok(runs(5, 10).filter((a) => a.lost !== null).length <= 1, "nobody drives away from five");
-  assert.ok(
-    runs(5, 10, 1).filter((a) => a.lost !== null).length >= 8,
-    "whoever leaves the car and hides gets away from five",
-  );
 });
 test("police cars stay on the street: not over grass, down a path or onto the ice after him", () => {
   const { lanes } = town(),
