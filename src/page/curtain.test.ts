@@ -81,6 +81,22 @@ test("a reader cannot leave the cover while the street they will enter is missin
   assert.equal(step(rehearsing, LAST + REHEARSAL, 17, [{ ...waiting[0], done: 1 }]).phase, "open");
 });
 
+test("shaders hold the cover for as long as they are being built, and let go when nothing is built any more", () => {
+  const opens = (all: number, until: number): number => {
+    let c = closed(0);
+    for (let now = 0; now < 300_000; now += 50) {
+      const done = Math.min(all, Math.floor(Math.min(now, until) / 600));
+      c = step(c, now, 17, [{ name: "shaders", done, all, growing: true }]);
+      if (c.phase === "open") return now;
+    }
+    return Infinity;
+  };
+  const whole = opens(150, Infinity);
+  assert.ok(whole >= 90_000 && whole < 91_000, String(whole));
+  const stuck = opens(150, 60_000);
+  assert.ok(stuck > 60_000 + 10_000 && stuck < 60_000 + 20_000, String(stuck));
+});
+
 test("a trip is ready when every sourced cell around it is built or has failed", () => {
   const cells: [number, number][] = [
       [0, 0],
