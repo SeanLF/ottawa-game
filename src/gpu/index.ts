@@ -1,3 +1,4 @@
+import { shadersOf } from "./building.ts";
 import { firsts } from "./firsts.ts";
 import { type Counter, tellsUploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
@@ -121,6 +122,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     made = 0,
     atOnce = false,
     late = false;
+  const built = { asked: 0, done: 0, earlier: 0 };
   const coming = new Set<Promise<unknown>>();
   const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
@@ -143,8 +145,10 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         if (!promises)
           for (const one of list) {
             made += 1;
+            built.asked += 1;
             coming.add(one);
             void one.finally(() => {
+              built.done += 1;
               coming.delete(one);
               if (!coming.size) late = true;
             });
@@ -265,7 +269,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       camera.layers.mask = mask;
     }
     busy = true;
-    void atMost(Promise.allSettled(coming), SLOWEST)
+    void Promise.allSettled(coming)
       .then(() => atMost(queue?.onSubmittedWorkDone() ?? Promise.resolve(), SLOWEST))
       .then(() => {
         settled = made === 0;
@@ -326,11 +330,12 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     census: (scene: THREE.Scene) => census(scene, real.dress as never),
     shaders: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
       if (!busy && !settled && performance.now() - from > AGAIN) ready(scene, camera);
-      return { name: "shaders", all: 1, done: Number(settled) };
+      return shadersOf(built, settled);
     },
     look: (light: () => Light, sun: THREE.DirectionalLight) => ({
       draw: (views: Frame, longer = 1, inGame = false): void => {
-        if (busy || pictures.full()) return;
+        if ((busy && !inGame) || pictures.full()) return;
+        if (inGame) built.earlier = built.done;
         if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
         renderer.shadowMap.needsUpdate = late = false;
         live.time.value = uni.uT.value;
