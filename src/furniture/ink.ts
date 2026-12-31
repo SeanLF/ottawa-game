@@ -76,20 +76,32 @@ export const layout = (word: string, cell: number = WIDE / ACROSS): Line[] => {
 };
 export const page: { value: THREE.Texture | null } = { value: null };
 const font = (size: number) => `600 ${size}px system-ui, sans-serif`;
+export const printed = (sheet: Uint8Array, rgba: ArrayLike<number>, slot: number): void => {
+  const cell = WIDE / ACROSS,
+    x = (slot % ACROSS) * cell,
+    y = Math.floor(slot / ACROSS) * HIGH;
+  for (let v = 0; v < HIGH; v += 1)
+    for (let u = 0; u < cell; u += 1) sheet[(y + v) * WIDE + x + u] = rgba[(v * cell + u) * 4];
+};
 export const ink = () => {
-  const canvas = Object.assign(document.createElement("canvas"), { width: WIDE, height: TALL }),
-    pen = canvas.getContext("2d"),
-    sheet = new THREE.CanvasTexture(canvas),
-    cell = WIDE / ACROSS;
+  const cell = WIDE / ACROSS,
+    canvas = Object.assign(document.createElement("canvas"), { width: cell, height: HIGH }),
+    pen = canvas.getContext("2d", { willReadFrequently: true }),
+    dots = new Uint8Array(WIDE * TALL),
+    sheet = new THREE.DataTexture(dots, WIDE, TALL, THREE.RedFormat);
   if (!pen) throw new Error("no 2d canvas");
-  Object.assign(sheet, { format: THREE.RedFormat, anisotropy: 8, flipY: false });
+  Object.assign(sheet, {
+    anisotropy: 8,
+    magFilter: THREE.LinearFilter,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    generateMipmaps: true,
+    needsUpdate: true,
+  });
   Object.assign(pen, { textAlign: "left", textBaseline: "alphabetic" });
   page.value = sheet;
   return shelf(SLOTS, (word, slot) => {
-    const x = (slot % ACROSS) * cell,
-      y = Math.floor(slot / ACROSS) * HIGH;
     pen.fillStyle = "#000";
-    pen.fillRect(x, y, cell, HIGH);
+    pen.fillRect(0, 0, cell, HIGH);
     pen.fillStyle = "#fff";
     for (const { runs, middle, stretch } of layout(word, cell)) {
       const biggest = Math.max(...runs.map((r) => r.size)),
@@ -101,7 +113,7 @@ export const ink = () => {
         all = wide.reduce((a, b) => a + b, gap * (runs.length - 1)),
         tight = Math.min(1, (cell - ROOM * 2) / (all * stretch));
       pen.save();
-      pen.translate(x + cell / 2, y + middle + biggest * 0.36 * Math.max(tight, KEEP));
+      pen.translate(cell / 2, middle + biggest * 0.36 * Math.max(tight, KEEP));
       pen.scale(tight * stretch, Math.max(tight, KEEP));
       let at = -all / 2;
       runs.forEach(({ text, size }, k) => {
@@ -111,6 +123,7 @@ export const ink = () => {
       });
       pen.restore();
     }
+    printed(dots, pen.getImageData(0, 0, cell, HIGH).data, slot);
     sheet.needsUpdate = true;
   });
 };
