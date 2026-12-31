@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { type Ground, lay } from "../player/disc";
+import { sign } from "../draw/blocks/signs.ts";
 import { pointer, ringSkin } from "./ring.ts";
 
 export interface Hit {
@@ -15,20 +16,12 @@ const FINE = 20,
   WIDE = 1.3;
 export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground, marks = false) => {
   const state = pointer(),
-    group = new THREE.Group(),
     sheet = new THREE.PlaneGeometry(2, 2, FINE, FINE),
     spots = sheet.attributes.position as THREE.BufferAttribute,
-    uv = sheet.attributes.uv;
-  for (const [ghost, depthTest] of [
-    [0.3, false],
-    [1, true],
-  ] as const) {
-    const m = new THREE.Mesh(sheet, ringSkin(state, { wide: WIDE, ghost, marks, depthTest }));
-    m.renderOrder = 6 + ghost;
-    group.add(m);
-  }
-  group.visible = false;
-  scene.add(group);
+    uv = sheet.attributes.uv,
+    mark = new THREE.Mesh(sheet, ringSkin(state, { wide: WIDE, marks })),
+    own = sign(scene, mark);
+  mark.visible = false;
   const goal = new THREE.Vector3(),
     at = new THREE.Vector3(),
     aim = new THREE.Vector3(),
@@ -41,16 +34,16 @@ export const cursor = (scene: THREE.Scene, camera: THREE.Camera, ground: Ground,
   let size = 1,
     fresh = true;
   return {
-    own: group,
+    own,
     press: () => {
       if (!calm.matches) state.pulse.value = 0;
     },
     show: (dt: number, target: Hit | null, strength = 1) => {
       state.pulse.value = Math.min(1, state.pulse.value + dt * 2.4);
       state.fade.value += ((target ? strength : 0) - state.fade.value) * Math.min(1, dt * 14);
-      group.visible = state.fade.value > 0.01;
+      mark.visible = state.fade.value > 0.01;
       if (!target) {
-        fresh ||= !group.visible;
+        fresh ||= !mark.visible;
         return;
       }
       const wall = target.kind === "wall",
