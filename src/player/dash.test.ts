@@ -15,7 +15,7 @@ const flat: Ground = {
 const walks = [[1, 0, 1, 0, 0, 0, 100, 0]];
 
 test("a phone builds the walking network for its first run", async () => {
-  const run = dash(Promise.resolve(walks), flat, true);
+  const run = dash(Promise.resolve(walks), true, flat);
   assert.equal(run.known(), false);
   assert.equal(run.plan({ x: 0, y: 2 }, { x: 100, y: 2 }, null), null);
   await null;
