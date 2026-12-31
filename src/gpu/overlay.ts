@@ -9,6 +9,7 @@ import {
   vec4,
   viewZToPerspectiveDepth,
 } from "three/tsl";
+import { OVER } from "./covering.ts";
 import type { RoomPass } from "./pipe.ts";
 
 type V4 = THREE.Node<"vec4">;
@@ -21,7 +22,7 @@ export const overlay = (room: RoomPass, exposure: THREE.Node<"float">) => {
     of = (name: string) => room.getTextureNode(name).sample(at) as unknown as V4,
     seen = of("output"),
     far = perspectiveDepthToViewZ(of("depth").r, inner.x, inner.y);
-  material.name = "room over the street";
+  material.name = OVER;
   material.vertexNode = vec4(positionGeometry.xy, 0.5, 1);
   material.colorNode = seen.rgb.div(seen.a.max(0.0001)).div(exposure.max(0.0001));
   material.opacityNode = seen.a;
