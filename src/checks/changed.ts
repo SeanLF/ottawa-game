@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
+import { promisify } from "node:util";
 
 export type Change = [status: string, path: string];
 
@@ -16,12 +17,13 @@ const lines = (command: string, args: string[]): string[] =>
     .split("\n")
     .filter(Boolean);
 
-const cruised = (...args: string[]): string[] => {
-  const out = execFileSync("npx", ["depcruise", ...args, "--config", ".dependency-cruiser.cjs", "-T", "json"], {
-    encoding: "utf8",
-    maxBuffer: 1 << 28,
-  });
-  return (JSON.parse(out) as { modules: { source: string }[] }).modules.map((m) => m.source);
+const cruised = async (...args: string[]): Promise<string[]> => {
+  const { stdout } = await promisify(execFile)(
+    "npx",
+    ["depcruise", ...args, "--config", ".dependency-cruiser.cjs", "-T", "json"],
+    { maxBuffer: 1 << 28 },
+  );
+  return (JSON.parse(stdout) as { modules: { source: string }[] }).modules.map((m) => m.source);
 };
 
 const changesSince = (base: string): Change[] => [
@@ -29,16 +31,16 @@ const changesSince = (base: string): Change[] => [
   ...lines("git", ["ls-files", "--others", "--exclude-standard"]).map((path): Change => ["A", path]),
 ];
 
-const picked = (base: string): string[] => {
+const picked = async (base: string): Promise<string[]> => {
   const changes = changesSince(base);
   if (!changes.length) return [];
   if (hides(changes)) return ["all"];
   const paths = new Set(changes.map(([, path]) => path)),
     reaches = [...[...paths].map((path) => `^${RegExp.escape(path)}$`), READERS].join("|"),
-    tests = cruised(...ROOTS, "--reaches", reaches).filter((file) => /[.]test[.]tsx?$/.test(file)),
-    served = cruised("src/server/serve.ts").some((file) => paths.has(file)),
-    city = served ? lines("git", ["grep", "-lE", CITY, "--", "src/*.test.ts"]) : [];
+    [reached, served] = await Promise.all([cruised(...ROOTS, "--reaches", reaches), cruised("src/server/serve.ts")]),
+    tests = reached.filter((file) => /[.]test[.]tsx?$/.test(file)),
+    city = served.some((file) => paths.has(file)) ? lines("git", ["grep", "-lE", CITY, "--", "src/*.test.ts"]) : [];
   return [...new Set([...tests, ...city])].sort();
 };
 
-if (import.meta.main) for (const file of picked(process.argv[2] ?? "HEAD")) console.log(file);
+if (import.meta.main) for (const file of await picked(process.argv[2] ?? "HEAD")) console.log(file);
