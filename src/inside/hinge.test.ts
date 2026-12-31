@@ -1,13 +1,12 @@
 import { arches, carve, fill, places, sizes } from "../contracts/cuts.ts";
 import { Mason, outlineOf as reveal } from "./mason.ts";
 import { wings } from "./rotor.ts";
-import data from "./doors.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Mesh, MeshBasicMaterial, Vector3 } from "three";
 import { doorsOf, placed, planOf, type Blueprint } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
-import { hingeOf, turnOf } from "./hinge.ts";
+import { hingeOf, jambsOf, turnOf } from "./hinge.ts";
 import { lanes, outOf, sideOf, type Lane } from "./lanes.ts";
 import { outlineOf } from "../contracts/arch.ts";
 import type { Point } from "./plan.ts";
@@ -49,6 +48,30 @@ const checkCut = (lane: Lane, ring: Point[]) => {
     fill(lane);
   }
 };
+const jambs = (h: Blueprint, { door, high }: Lane) => {
+  const frame = h.door.case;
+  if (!frame) return null;
+  const { at } = jambsOf(door, high, frame);
+  let half = Infinity,
+    outer = -Infinity,
+    inner = Infinity,
+    lintel = Infinity;
+  for (let i = 0; i < at.length; i += 3) {
+    const x = at[i],
+      y = -at[i + 2],
+      z = at[i + 1] - door.street,
+      side = Math.abs(sideOf(door, x, y)),
+      depth = outOf(door, x, y);
+    if (z < 0) {
+      half = Math.min(half, side);
+      outer = Math.max(outer, depth);
+      inner = Math.min(inner, depth);
+    } else lintel = Math.min(lintel, z);
+  }
+  assert.ok(Math.abs(half - door.half) < MILLIMETRE);
+  assert.ok(Math.abs(lintel - high) < MILLIMETRE);
+  return { half, outer, inner, lintel };
+};
 const measure = (h: Blueprint, l: Lane, k: number) => {
   const { door, high } = l,
     d = doorsOf(h)[k],
@@ -56,7 +79,7 @@ const measure = (h: Blueprint, l: Lane, k: number) => {
     made = d.leaves ?? h.door.leaves,
     [x, y] = placed(h).page(d.at),
     front = outOf(door, x, y),
-    frame = h.door.case,
+    frame = jambs(h, l),
     ring = outlineOf(d),
     over = outside(ring),
     errors = {
@@ -87,6 +110,7 @@ const measure = (h: Blueprint, l: Lane, k: number) => {
       for (let i = 0; i < p.count; i++) {
         const v = new Vector3().fromBufferAttribute(p, i).applyMatrix4(m.matrix);
         points.push(v);
+        v.y += hinge.position.y - face.low;
         const depth = pivot - v.z;
         errors.depth = Math.max(errors.depth, depth - front, -depth);
         errors.outline = Math.max(errors.outline, over(along + v.x, v.y));
@@ -116,8 +140,8 @@ const measure = (h: Blueprint, l: Lane, k: number) => {
         const u = along + p.x * c + p.z * s,
           depth = pivot + p.x * s - p.z * c;
         if (depth <= front && depth >= 0) errors.wall = Math.max(errors.wall, over(u, p.y));
-        if (frame && depth <= front + data.frameOut && depth >= front + data.frameOut - frame.deep)
-          errors.frame = Math.max(errors.frame, Math.abs(u) - d.open);
+        if (frame && depth <= frame.outer && depth >= frame.inner)
+          errors.frame = Math.max(errors.frame, Math.abs(u) - frame.half, p.y - frame.lintel);
       }
     }
   }

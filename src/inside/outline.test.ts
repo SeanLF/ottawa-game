@@ -1,3 +1,7 @@
+import tower from "./arch.test.json" with { type: "json" };
+import { HALLS } from "./halls.ts";
+import { Line3, Vector3 } from "three";
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { outlineOf } from "../contracts/arch.ts";
@@ -61,4 +65,15 @@ test("a pointed head narrows above its spring and meets itself at the apex", () 
   assert.ok(above.length > 2);
   for (const [x, y] of above) assert.ok(Math.abs(x) < shape.open - 1e-6, `${x} ${y}`);
   assert.ok(points.some(([x, y]) => Math.abs(x) < 1e-9 && Math.abs(y - shape.high) < 1e-9));
+});
+
+test("the Centre Block outline follows the jambs and crown measured on the Peace Tower model", () => {
+  const door = HALLS.find((h) => h.id === "centre")!.door,
+    ring = outlineOf(door).map(([x, y]) => new Vector3(x, y, 0)),
+    edges = ring.map((p, k) => new Line3(p, ring[(k + 1) % ring.length]));
+  for (const [x, y] of [...tower.jamb, ...tower.arch]) {
+    const point = new Vector3(x, y, 0);
+    const distance = Math.min(...edges.map((e) => point.distanceTo(e.closestPointToPoint(point, true, new Vector3()))));
+    assert.ok(distance <= tower.tolerance, `${tower.source} at ${x},${y} misses by ${distance} m`);
+  }
 });
