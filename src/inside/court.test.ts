@@ -22,6 +22,11 @@ const both = async (): Promise<[string, Plan, boolean][]> => {
     ["solarpunk", dreamed(plan), true],
   ];
 };
+let built: ReturnType<typeof both> | undefined;
+const cities = (): ReturnType<typeof both> => {
+  built ??= both();
+  return built;
+};
 const list = async () =>
   (await Promise.all(["index", "winter", "court"].map((f) => ask<Piece[]>(`/models/shop/${f}.json`)))).flat();
 
@@ -54,7 +59,7 @@ const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
 test("the food court seats 250 to 350, at tables for two and four, long ones, booths and counters, and nothing stands in anything", {
   skip,
 }, async () => {
-  for (const [city, plan, garden] of await both())
+  for (const [city, plan, garden] of await cities())
     for (const s of plan.stories.filter((one) => one.court)) {
       const puts = eating(s, garden),
         seats = seatsOf(puts),
@@ -85,16 +90,16 @@ test("a way of two and a half metres leads past the food court to every shop, do
   const pieces = await list(),
     HALF = 1.25,
     STEP = 0.5;
-  for (const [city, plan, garden] of await both())
+  for (const [city, plan, garden] of await cities())
     for (const s of plan.stories.filter((one) => one.court)) {
       const hard = [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => r.front)],
-        items = hall(s, pieces, plan),
+        items = hall(s, pieces, plan).filter((p) => away(s, p.x, p.y) <= 6),
         key = (x: number, y: number): string => `${Math.round(x / STEP)},${Math.round(y / STEP)}`,
         wide = (x: number, y: number): boolean =>
           on(s.plates, x, y) &&
           away(s, x, y) >= HALF &&
           hard.every((w) => near(w, x, y) >= HALF) &&
-          items.every((p) => away(s, p.x, p.y) > 6 || Math.hypot(p.x - x, p.y - y) >= p.r + HALF);
+          items.every((p) => Math.hypot(p.x - x, p.y - y) >= p.r + HALF);
       assert.equal(eating(s, garden).length, s.court?.settings.length);
       const lines = s.ways.flatMap((w) =>
         Array.from(
@@ -141,7 +146,7 @@ test("a way of two and a half metres leads past the food court to every shop, do
 });
 test("few eat in the morning, most at noon and in the evening", { skip }, async () => {
   assert.ok(eats(9, 6) < 0.2 && eats(12.5, 6) > 0.75 && eats(18.5, 6) > 0.7 && eats(15, 6) < 0.5);
-  const [[, plan]] = await both(),
+  const [[, plan]] = await cities(),
     s = plan.stories.find((one) => one.court) as Story,
     puts = eating(s, false),
     sat = guests({ ...s, rooms: [] }, puts, plan);
@@ -150,7 +155,7 @@ test("few eat in the morning, most at noon and in the evening", { skip }, async 
 });
 test("every open food stall has a counter, a menu, a kitchen and somebody who serves", { skip }, async () => {
   const pieces = await list();
-  for (const [city, plan] of await both())
+  for (const [city, plan] of await cities())
     for (const s of plan.stories)
       s.rooms.forEach((r, k) => {
         if (!serves(r) || !r.door || r.area < 40) return;
@@ -173,7 +178,7 @@ test("every open food stall has a counter, a menu, a kitchen and somebody who se
 });
 test("nothing stands above another thing of the same height in a food stall", { skip }, async () => {
   const pieces = await list();
-  for (const [city, plan] of await both())
+  for (const [city, plan] of await cities())
     for (const s of plan.stories)
       s.rooms.filter(serves).forEach((r) => {
         const puts = fill(r, s.floor, pieces, 5).filter((p) => p.id.startsWith("counter_"));
@@ -183,5 +188,6 @@ test("nothing stands above another thing of the same height in a food stall", { 
       });
 });
 test("a hall without food has no eating hall", { skip }, async () => {
-  for (const [, plan] of await both()) for (const s of plan.stories) if (s.level !== 1) assert.equal(away(s, 0, 0), 99);
+  for (const [, plan] of await cities())
+    for (const s of plan.stories) if (s.level !== 1) assert.equal(away(s, 0, 0), 99);
 });

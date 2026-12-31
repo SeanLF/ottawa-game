@@ -5,6 +5,7 @@ import { drawing } from "./drawing.ts";
 import { guests } from "./guests.ts";
 import { shapeOf } from "./made.ts";
 import { on, type Plan, type Point, type Room, rules, type Segment, type Story } from "./plan.ts";
+import { walled } from "./walled.ts";
 import { washed } from "./washrooms.ts";
 import table from "./washrooms.json" with { type: "json" };
 
@@ -120,12 +121,6 @@ const planOf = (r: Room): Plan => {
     look: { floor: "", floorTile: 1, ceiling: "", bulkhead: "" },
   };
 };
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
 const BODY = 0.42,
   STEP = 0.1;
 const walked = (plan: Plan): Set<string> => {
@@ -138,13 +133,14 @@ const walked = (plan: Plan): Set<string> => {
     l = Math.hypot(bx - ax, by - ay),
     out = on(r.floor, (ax + bx) / 2 - (by - ay) / l, (ay + by) / 2 + (bx - ax) / l) ? 1 : -1;
   for (let k = 0; k < edges.length; k += 8) walls.push([edges[k], edges[k + 1], edges[k + 2], edges[k + 3]]);
+  const open = walled(walls, BODY);
   const free = (i: number, j: number): boolean => {
     const x = i * STEP,
       y = j * STEP;
     return (
       Math.hypot(x - ax, y - ay) < 30 &&
       ground(x, y, 0) !== null &&
-      walls.every((w) => near(w, x, y) > BODY) &&
+      open(x, y) &&
       hard.every((p) => Math.hypot(p.x - x, p.y - y) > p.r + 0.25)
     );
   };

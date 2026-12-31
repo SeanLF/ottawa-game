@@ -109,10 +109,19 @@ const at = new Map(blocks.map((b) => [`${b.i},${b.j}`, b])),
     return t ? facet(t.soil, t.n, x - t.i * SIZE, y - t.j * SIZE) : null;
   };
 const mall = up ? (await ask<Plan>("/indoor")).outline : [],
-  halls = [mall, ...HALLS.map((h) => hallPlan(h).outline)],
+  halls = [mall, ...HALLS.map((h) => hallPlan(h).outline)].map((outline) => {
+    const xs = outline.flatMap((ring) => ring.map((p) => p[0])),
+      ys = outline.flatMap((ring) => ring.map((p) => p[1])),
+      west = Math.min(...xs) - 0.5,
+      east = Math.max(...xs) + 0.5,
+      south = Math.min(...ys) - 0.5,
+      north = Math.max(...ys) + 0.5;
+    return (x: number, y: number): boolean =>
+      x > west && x < east && y > south && y < north && apart(outline, x, y) < 0.5;
+  }),
   shut = (x: number, y: number, but: number): boolean => {
     const t = tile(x, y);
-    return halls.some((o) => apart(o, x, y) < 0.5) || (t?.stands(x, y, t.own.indexOf(but)) ?? false);
+    return halls.some((near) => near(x, y)) || (t?.stands(x, y, t.own.indexOf(but)) ?? false);
   };
 const inner = blocks.filter((b) => [-1, 1].every((d) => at.has(`${b.i + d},${b.j}`) && at.has(`${b.i},${b.j + d}`))),
   round = (b: (typeof blocks)[number]) =>
