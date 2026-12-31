@@ -209,7 +209,7 @@ const steps: Record<string, (session: Session) => Promise<void>> = {
     if (wrong) throw new Error(wrong);
   },
   doors: async (session) => {
-    const { x, y, look, level, outside } = plan.inside,
+    const { x, y, look, level, outside, slower } = plan.inside,
       mark = session.errors.length,
       page = await openPage(
         session,
@@ -217,6 +217,8 @@ const steps: Record<string, (session: Session) => Promise<void>> = {
       );
     await page.waitForTimeout(plan.wait.settle * 1000);
     await page.evaluate(WATCH);
+    const tools = await page.context().newCDPSession(page);
+    await tools.send("Emulation.setCPUThrottlingRate", { rate: slower });
     const out = `lab.walker.leave(${outside.x}, ${outside.y})`,
       into = `Object.assign(lab.me, { x: ${x}, y: ${y}, indoors: ${level} })`,
       wrong: string[] = [];
@@ -231,6 +233,8 @@ const steps: Record<string, (session: Session) => Promise<void>> = {
         black = blackIn(seen, plan.limits.dark);
       if (black) wrong.push(`${name}: ${black}`);
     }
+    await tools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await tools.detach();
     const problem = errorsSince(session, mark);
     if (problem) wrong.push(problem);
     if (wrong.length) throw new Error(wrong.join("; "));
