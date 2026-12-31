@@ -15,6 +15,7 @@ import { cityUniforms } from "../../vendor/slop-newyork/tsl-materials.js";
 import { moves } from "../draw/blocks/moves.ts";
 import { now } from "../draw/blocks/now.ts";
 import { reflecting } from "../gpu/mirror.ts";
+import { cabin } from "./cabin.ts";
 import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import kinds from "./fine.json" with { type: "json" };
 import type { Yard } from "./wheels.ts";
@@ -82,7 +83,7 @@ const bodyMaterial = (spec: Spec, coat?: Coat) => {
 };
 
 const make = (scene: THREE.Scene, spec: Spec, scale: THREE.Vector3, size: number, police?: Police) => {
-  const shell = buildCarGeometry(spec, false),
+  const shell = buildCarGeometry(spec, false, cabin(spec)),
     { beacons, coat } = police ?? {},
     body = beacons ? mergeGeometries([shell, buildLightbarGeometry(spec)]) : shell,
     paint = buffer(size, 3),
