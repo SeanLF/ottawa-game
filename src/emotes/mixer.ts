@@ -49,7 +49,9 @@ export const mixer = ({ fps, wide, acts, bones, above, rest: places }: Sheet, mo
     p = new Vector3(),
     aim = new Quaternion(),
     turn = new Quaternion(),
-    m = new Matrix4();
+    m = new Matrix4(),
+    trunk = new Quaternion(),
+    bears = bones.indexOf("spine_05");
   const out: Jumped = {
     cells: new Float32Array(n * 12),
     turns: bones.map(() => new Quaternion()),
@@ -93,7 +95,20 @@ export const mixer = ({ fps, wide, acts, bones, above, rest: places }: Sheet, mo
     out.share = base.share;
     out.sinks = base.sinks;
     at[0].copy(out.hips);
-    for (let k = 1; k < n; k += 1) at[k].copy(gaps[k]).applyQuaternion(out.turns[above[k]]).add(at[above[k]]);
+    trunk.copy(out.turns[bears]);
+    if (sees && row.body === "arms")
+      trunk.slerp(
+        goal
+          .fromArray(own, a + bears * 4)
+          .normalize()
+          .premultiply(turn.setFromAxisAngle(UP, followed(aside))),
+        share,
+      );
+    for (let k = 1; k < n; k += 1)
+      at[k]
+        .copy(gaps[k])
+        .applyQuaternion(arm[k] && above[k] === bears ? trunk : out.turns[above[k]])
+        .add(at[above[k]]);
     for (let k = 0; k < n; k += 1) {
       const e = m.makeRotationFromQuaternion(out.turns[k]).elements,
         t = p.copy(rest[k]).applyQuaternion(out.turns[k]);
