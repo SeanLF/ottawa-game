@@ -184,7 +184,19 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       next.ratio = ratio;
     },
   });
-  let street: City | null = null;
+  let street: City | null = null,
+    nowhere: THREE.Scene | null = null;
+  const shown = new WeakMap<THREE.Scene, number>();
+  const outdoors = (city: City): void => {
+      const empty = nowhere;
+      nowhere = null;
+      if (empty) void preparing.then(() => drop(empty));
+      street = city;
+    },
+    blank = (camera: THREE.PerspectiveCamera): City => {
+      nowhere = new THREE.Scene();
+      return { kind: "city", scene: nowhere, camera };
+    };
   let preparing: Promise<unknown> = Promise.resolve();
   preparesRoomsWith((scene, camera, meshes) => {
     const room = { kind: "room" as const, scene, camera: camera as THREE.PerspectiveCamera };
@@ -211,15 +223,15 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       () => {
         if (views.length === 1 && views[0].kind === "city") {
           const { lens, draw } = drawing(scene, camera);
-          street = views[0];
+          outdoors(views[0]);
           if (views[0].doorways?.length) portals.draw(views[0], lens, draw);
           else draw();
           return;
         }
         const layers = views as Exclude<Frame, readonly [City]>,
           room = layers.length === 2 ? layers[1] : layers[0];
-        if (layers.length === 2) street = layers[0];
-        const { scene: outside } = (street ??= { kind: "city", scene: new THREE.Scene(), camera });
+        if (layers.length === 2) outdoors(layers[0]);
+        const { scene: outside } = (street ??= blank(camera));
         const { lens, draw: show } = drawing(outside, camera),
           draw = (): void => {
             portals.cover(outside, room, lens, show);
@@ -322,12 +334,18 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         now.night.value = uni.uNight.value;
         now.snow.value = uni.uSeason.value.x;
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        real.deferShaderBuilds = inGame;
+        const city = views.find((view) => view.kind === "city")?.scene,
+          times = city ? (shown.get(city) ?? 0) : STEADY,
+          complete = inGame && times < STEADY;
+        if (city && times < STEADY) shown.set(city, times + 1);
+        real.deferShaderBuilds = inGame && !complete;
+        atOnce = complete;
         try {
           unmade = 0;
           paint(views);
           steady = real._shaderBuildQueue.size || unmade ? 0 : steady + 1;
         } finally {
+          atOnce = false;
           real.deferShaderBuilds = false;
         }
         if (queue) pictures.send(queue.onSubmittedWorkDone());
