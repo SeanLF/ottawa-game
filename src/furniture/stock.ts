@@ -10,6 +10,7 @@ import type { Cover } from "./covers";
 import type { Fences } from "./fences";
 import { siteShapes, withSites } from "../sites/index.ts";
 import { forms, withWorks } from "./works.ts";
+import { shelved } from "../core/shelf.ts";
 import boxes from "../green/small.json" with { type: "json" };
 import { fountainShapes } from "../fountains/shape.ts";
 import type { Kind, Light } from "../design/item-kind.ts";
@@ -70,7 +71,9 @@ const listed = async (): Promise<Stock> => {
 };
 export const lines = async (): Promise<Fences | null> => {
   const r = await fetch(`${HOME}fences-3.json`);
-  return r.ok ? (r.json() as Promise<Fences>) : null;
+  if (!r.ok) return null;
+  const fences = (await r.json()) as Fences;
+  return { ...fences, rows: shelved(fences.rows) };
 };
 const SIZES = { position: 3, normal: 3, uv: 2, color: 4 } as const;
 const tintEmitter = (shape: THREE.BufferGeometry, name: string): void => {
@@ -144,5 +147,6 @@ export const stock = async (): Promise<{ data: Stock; shapes: Map<string, Shape>
     );
     if (heads.length > 1) kind.light = { ...kind.light, heads };
   }
-  return { data: composed, shapes };
+  const { rows = {}, covers = {} } = composed;
+  return { data: { ...composed, rows: shelved(rows), covers: shelved(covers) }, shapes };
 };
