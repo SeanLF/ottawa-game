@@ -1,6 +1,6 @@
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import sharp from "sharp";
-import { consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
+import { blackIn, consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
 import plan from "./robot.json" with { type: "json" };
 
 const base = (process.argv[2] ?? "http://127.0.0.1:8670/").replace(/\/?$/, "/"),
@@ -59,6 +59,20 @@ const picture = async (page: Page): Promise<Uint8Array> => {
       .toBuffer({ resolveWithObject: true });
   return data;
 };
+const WATCH = `(() => {
+  const view = document.querySelector("canvas"), small = Object.assign(document.createElement("canvas"), { width: 24, height: 24 }),
+    pen = small.getContext("2d", { willReadFrequently: true });
+  window.seen = [];
+  const look = () => {
+    pen.drawImage(view, 0, 0, 24, 24);
+    const { data } = pen.getImageData(0, 0, 24, 24);
+    let brightest = 0;
+    for (let i = 0; i < data.length; i += 4) brightest = Math.max(brightest, (data[i] + data[i + 1] + data[i + 2]) / 3);
+    window.seen.push({ brightest });
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+})()`;
 const errorsSince = (session: Session, mark: number): string => {
   const fresh = session.errors.slice(mark);
   return fresh.length ? fresh.join("; ") : "";
@@ -194,11 +208,43 @@ const steps: Record<string, (session: Session) => Promise<void>> = {
     if (problem) wrong = wrong ? `${wrong}; ${problem}` : problem;
     if (wrong) throw new Error(wrong);
   },
+  doors: async (session) => {
+    const { x, y, look, level, outside, slower } = plan.inside,
+      mark = session.errors.length,
+      page = await openPage(
+        session,
+        `${base}?still&style=${plan.style}&hour=${plan.hour}&month=${plan.month}&x=${x}&y=${y}&look=${look}&indoors=${level}`,
+      );
+    await page.waitForTimeout(plan.wait.settle * 1000);
+    await page.evaluate(WATCH);
+    const tools = await page.context().newCDPSession(page);
+    await tools.send("Emulation.setCPUThrottlingRate", { rate: slower });
+    const out = `lab.walker.leave(${outside.x}, ${outside.y})`,
+      into = `Object.assign(lab.me, { x: ${x}, y: ${y}, indoors: ${level} })`,
+      wrong: string[] = [];
+    for (const [name, go] of [
+      ["the first way out", out],
+      ["the way in", into],
+      ["the second way out", out],
+    ]) {
+      await page.evaluate(`seen.length = 0; ${go}; 0`);
+      await page.waitForTimeout(plan.wait.doors * 1000);
+      const seen = await page.evaluate(() => (window as unknown as { seen: { brightest: number }[] }).seen),
+        black = blackIn(seen, plan.limits.dark);
+      if (black) wrong.push(`${name}: ${black}`);
+    }
+    await tools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await tools.detach();
+    const problem = errorsSince(session, mark);
+    if (problem) wrong.push(problem);
+    if (wrong.length) throw new Error(wrong.join("; "));
+  },
 };
 
 const session: Session = { errors: [] };
 try {
-  for (const name of plan.steps) {
+  const only = process.env.ONLY?.split(",");
+  for (const name of only ?? plan.steps) {
     const started = performance.now();
     let wrong = "";
     try {

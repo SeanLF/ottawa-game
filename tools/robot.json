@@ -22,10 +22,12 @@
     "apart": 2,
     "menu": 5,
     "map": 5,
-    "tab": 0.5
+    "tab": 0.5,
+    "doors": 4
   },
   "limits": {
-    "empty": 0.5
+    "empty": 0.5,
+    "dark": 12
   },
   "tabs": [
     "Game",
@@ -43,6 +45,18 @@
     "open",
     "alive",
     "menu",
-    "map"
-  ]
+    "map",
+    "doors"
+  ],
+  "inside": {
+    "x": 145.3,
+    "y": 504,
+    "look": 2.11,
+    "level": 0,
+    "outside": {
+      "x": 128,
+      "y": 474
+    },
+    "slower": 4
+  }
 }

@@ -1,3 +1,4 @@
+import { firsts } from "./firsts.ts";
 import { type Counter, tellsUploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
@@ -186,7 +187,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   });
   let street: City | null = null,
     nowhere: THREE.Scene | null = null;
-  const shown = new WeakMap<THREE.Scene, number>();
+  const shown = firsts<THREE.Scene>(STEADY);
   const outdoors = (city: City): void => {
       const empty = nowhere;
       nowhere = null;
@@ -334,10 +335,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         now.night.value = uni.uNight.value;
         now.snow.value = uni.uSeason.value.x;
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        const city = views.find((view) => view.kind === "city")?.scene,
-          times = city ? (shown.get(city) ?? 0) : STEADY,
-          complete = inGame && times < STEADY;
-        if (city && times < STEADY) shown.set(city, times + 1);
+        const inner = views[views.length - 1].scene,
+          outer = views[0].kind === "city" ? views[0].scene : (street?.scene ?? inner),
+          complete = shown(outer, inner) && inGame;
         real.deferShaderBuilds = inGame && !complete;
         atOnce = complete;
         try {

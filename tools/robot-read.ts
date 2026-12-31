@@ -21,6 +21,11 @@ export const shareOfOneColour = (pixels: Uint8Array, channels: number): number =
 };
 export const isPictureEmpty = (pixels: Uint8Array, channels: number, limit: number): boolean =>
   shareOfOneColour(pixels, channels) >= limit;
+export const blackIn = (seen: readonly { brightest: number }[], limit: number): string => {
+  if (!seen.length) return "no picture was drawn";
+  const black = seen.filter(({ brightest }) => brightest < limit).length;
+  return black ? `${black} of ${seen.length} pictures are black` : "";
+};
 export const samePixels = (a: Uint8Array, b: Uint8Array): boolean => {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;

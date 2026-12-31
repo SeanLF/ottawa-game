@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { type Frame, type Phase, stepping, type Step } from "./steps.ts";
 
-const frame: Frame = { dt: 0.016, calm: 0.01, snow: 0.5, open: true };
+const frame: Frame = { dt: 0.016, calm: 0.01, snow: 0.5, snowing: 0, rain: 0, open: true };
 const plain = <T>(_: string, part: () => T, __: T): T => part();
 
 test("steps run in list order inside a phase and only in their phase", () => {

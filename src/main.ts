@@ -153,8 +153,7 @@ import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
 import { clockwork } from "./sky/skies";
-import { rainfall, snowfall } from "./winter/snowfall";
-import { storm } from "./sky/storm.ts";
+import { weather } from "./sky/weather.ts";
 import { stats } from "./page/stats";
 import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
@@ -266,9 +265,7 @@ lifts(renderer);
 scene.add(life);
 renderer.setPixelRatio(sharp);
 const heaven = gpu.sky(scene),
-  flakes = snowfall(scene),
-  drops = rainfall(scene),
-  lightning = storm(scene, (x, y) => beyond.now?.height(x, y) ?? 0),
+  airSteps = weather(scene, (x, y) => beyond.now?.height(x, y) ?? 0),
   day = daylight(heaven, still),
   shadows = shade(renderer, heaven.sun);
 
@@ -2320,6 +2317,7 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
 const safe = fuses(reportError),
   { run, times } = stepping(
     [
+      ...airSteps,
       { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
       { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
     ],
@@ -2374,10 +2372,7 @@ beat.start((now) => {
   heaven.tick();
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();
-  flakes(snowing);
-  drops(rain);
-  lightning(dt);
-  const stepFrame = { dt, calm, snow, open };
+  const stepFrame = { dt, calm, snow, snowing, rain, open };
   run("air", stepFrame);
   pointer.glide(dt);
   wheel.step();
