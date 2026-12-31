@@ -1,4 +1,3 @@
-import { opening } from "./side.ts";
 import * as THREE from "three";
 import { carve, fill } from "../contracts/cuts.ts";
 import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture";
@@ -9,7 +8,7 @@ import { frontOf, facing, inFront, type Lane, lanes, outOf, sideOf, sights, spot
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import { beyond, type Opening, type Portal } from "./portal";
 import { pictureOf } from "./picture";
-import { type Eye, eyeOutside, past, THROUGH } from "./side.ts";
+import { type Eye, eyeOutside, opening, past, THROUGH } from "./side.ts";
 
 type CityPicture = CityView<THREE.Scene, THREE.PerspectiveCamera>;
 export type Look = Doorway<THREE.Scene, THREE.PerspectiveCamera>;

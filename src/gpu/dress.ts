@@ -1,5 +1,6 @@
 import { spots, waterFreeze } from "../draw/blocks/weather.ts";
 import { groundSkin, sodOf } from "./ground.ts";
+import { carved } from "./carved.ts";
 import { grassed } from "./grassed.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
@@ -395,12 +396,13 @@ export const dresser = (world: World) => {
     }
     const states = STATES.map((name) => m[name as keyof THREE.Material]).join(),
       landmarkSide = m.userData.dressed === true ? m.side : undefined,
-      sort =
+      family =
         kind === "plain"
           ? `plain ${states} ${Boolean(m.map)} ${Boolean(m.emissiveMap)} ${m.vertexColors && has("color")}`
           : kind === "leaf" || kind === "bark" || kind === "shrub"
             ? `${kind} ${m.colorWrite} ${has("color")}`
             : `${kind} ${kind === "piece" ? `${sortOf(key)} ${landmarkSide ?? ""}` : SHARED.has(kind) ? key.slice(0, 5) : key}`,
+      sort = landmarkSide === undefined || kind === "piece" ? family : `landmark ${family}`,
       had = shared.get(sort);
     if (had) return had;
     const fresh =
@@ -414,6 +416,7 @@ export const dresser = (world: World) => {
               ? make.piece(key, landmarkSide)
               : make[kind](key);
     if (!m.colorWrite) Object.assign(fresh, { colorWrite: false, depthWrite: false });
+    if (landmarkSide !== undefined && !fresh.maskNode) carved(fresh);
     fresh.name ||= sort;
     shared.set(sort, fresh);
     return fresh;
@@ -428,7 +431,7 @@ export const dresser = (world: World) => {
   const casters = new Map<string, THREE.NodeMaterial>(),
     cast = (m: THREE.NodeMaterial): THREE.NodeMaterial => {
       const seen = holes.get(m),
-        key = [m.side, m.shadowSide, m.positionNode?.id ?? 0, seen?.id ?? 0].join(),
+        key = [m.side, m.shadowSide, m.positionNode?.id ?? 0, m.maskNode?.id ?? 0, seen?.id ?? 0].join(),
         had = casters.get(key);
       if (had) return had;
       const fresh = new THREE.MeshBasicNodeMaterial({
@@ -437,6 +440,7 @@ export const dresser = (world: World) => {
         shadowSide: m.shadowSide,
       });
       fresh.positionNode = m.positionNode;
+      fresh.maskNode = m.maskNode;
       if (Object.hasOwn(m, "setupPosition")) fresh.setupPosition = m.setupPosition;
       if (seen) {
         fresh.colorNode = vec4(0, 0, 0, seen);

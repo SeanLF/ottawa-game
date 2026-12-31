@@ -1,6 +1,5 @@
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
-import sizes from "./doors.json" with { type: "json" };
-import { openOf, spotOf } from "./lanes.ts";
+import { frontOf, openOf, spotOf } from "./lanes.ts";
 import type { Plan, Plate, Point } from "./plan.ts";
 
 type Part = "hall" | "room" | "stairs" | "door" | "name";
@@ -39,8 +38,8 @@ export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, A
         type: "Polygon",
         coordinates: [
           ring([
-            spotOf(d, -open, sizes.front),
-            spotOf(d, open, sizes.front),
+            spotOf(d, -open, frontOf(d)),
+            spotOf(d, open, frontOf(d)),
             spotOf(d, open, -d.run),
             spotOf(d, -open, -d.run),
           ]),
@@ -52,7 +51,7 @@ export const drawing = (plan: Plan, place: Place): FeatureCollection<Geometry, A
     add(
       {
         type: "LineString",
-        coordinates: [place(...spotOf(d, -open, sizes.front)), place(...spotOf(d, open, sizes.front))],
+        coordinates: [place(...spotOf(d, -open, frontOf(d))), place(...spotOf(d, open, frontOf(d)))],
       },
       d.level,
       "door",
