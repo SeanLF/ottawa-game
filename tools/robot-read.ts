@@ -35,3 +35,8 @@ export const consoleError = (line: ConsoleLine): string | null => {
   }
   return line.text || `${line.type} in the console`;
 };
+
+export const tabsWrong = (wanted: readonly string[], found: readonly string[]): string =>
+  wanted.length === found.length && wanted.every((name, i) => name === found[i])
+    ? ""
+    : `the menu tabs are ${found.join(", ") || "none"}, expected ${wanted.join(", ")}`;

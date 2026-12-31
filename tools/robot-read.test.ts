@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { consoleError, isPictureEmpty, samePixels, shareOfOneColour } from "./robot-read.ts";
+import { consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
 
 const rgb = (pixels: readonly (readonly [number, number, number])[]): Uint8Array => Uint8Array.from(pixels.flat());
 const solid = (length: number, colour: readonly [number, number, number]): Uint8Array =>
@@ -59,4 +59,13 @@ test("console errors are kept except the known missing news and stock fallback",
     ),
     news,
   );
+});
+
+test("menu tabs must match the expected names in order", () => {
+  const tabs = ["Game", "Character", "World"];
+  assert.equal(tabsWrong(tabs, ["Game", "Character", "World"]), "");
+  assert.match(tabsWrong(tabs, ["Game", "Character"]), /World/);
+  assert.match(tabsWrong(tabs, ["Game", "Character", "World", "Music"]), /Music/);
+  assert.match(tabsWrong(tabs, ["Game", "World", "Character"]), /expected Game, Character, World/);
+  assert.match(tabsWrong(tabs, []), /none/);
 });

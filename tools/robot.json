@@ -19,13 +19,30 @@
   "wait": {
     "open": 30,
     "settle": 3,
-    "apart": 2
+    "apart": 2,
+    "menu": 5,
+    "map": 5,
+    "tab": 0.5
   },
   "limits": {
     "empty": 0.5
   },
+  "tabs": [
+    "Game",
+    "Character",
+    "Inventory",
+    "Skills",
+    "Messages",
+    "Achievements",
+    "Music",
+    "World",
+    "Comfort",
+    "Controls"
+  ],
   "steps": [
     "open",
-    "alive"
+    "alive",
+    "menu",
+    "map"
   ]
 }
