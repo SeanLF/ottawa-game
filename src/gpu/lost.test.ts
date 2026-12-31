@@ -4,31 +4,31 @@ import { test } from "node:test";
 import { parseSync, type ESTree } from "vite";
 import { family, familyPrefixes, materialLook } from "../contracts/material-looks.ts";
 
-test("no material uses the old shader hooks, because WebGPU ignores them", () => {
-  const found = globSync(["src/**/*.ts", "src/**/*.tsx"], {
+const sources = globSync(["src/**/*.ts", "src/**/*.tsx"], {
     exclude: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-  }).flatMap((file) => {
-    const text = readFileSync(file, "utf8");
+  }),
+  texts = new Map(sources.map((file) => [file, readFileSync(file, "utf8")])),
+  read = (file: string): string => texts.get(file) as string;
+
+test("no material uses the old shader hooks, because WebGPU ignores them", () => {
+  const found = sources.flatMap((file) => {
+    const text = read(file);
     return [...text.matchAll(/onBeforeCompile|ShaderMaterial|\bpatch\(/g)].map((m) => `${file}: ${m[0]}`);
   });
   assert.deepEqual(found, []);
 });
 
 test("no material asks for alpha to coverage, because rooms draw one sample and its half values let the street shine through hair", () => {
-  const found = globSync("src/**/*.ts", { exclude: ["src/**/*.test.ts"] }).filter((file) =>
-    readFileSync(file, "utf8").includes("alphaToCoverage"),
-  );
+  const found = sources.filter((file) => file.endsWith(".ts") && read(file).includes("alphaToCoverage"));
   assert.deepEqual(found, []);
 });
 
 test("no shader text remains outside tests and the WebGL bake pages", () => {
   const bake = new Set(["src/green/bake.ts", "src/green/low-bake.ts", "src/green/shop/look.ts", "src/people/look.ts"]);
-  const found = globSync(["src/**/*.ts", "src/**/*.tsx"], {
-    exclude: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-  })
+  const found = sources
     .filter((file) => !bake.has(file))
     .flatMap((file) => {
-      const text = readFileSync(file, "utf8");
+      const text = read(file);
       return [...text.matchAll(/ShaderChunk|ShaderLib|gl_FragColor/g)].map((m) => `${file}: ${m[0]}`);
     });
   assert.deepEqual(found, []);
@@ -36,13 +36,14 @@ test("no shader text remains outside tests and the WebGL bake pages", () => {
 
 type Any = ESTree.Node & Record<string, unknown>;
 const isNode = (v: unknown): v is Any => typeof v === "object" && v !== null && "type" in v;
-const under = (node: Any): Any[] => [
-  node,
-  ...Object.values(node)
-    .flat()
-    .filter(isNode)
-    .flatMap((n) => under(n)),
-];
+const under = (node: Any, out: Any[] = []): Any[] => {
+  out.push(node);
+  for (const value of Object.values(node))
+    if (Array.isArray(value)) {
+      for (const one of value) if (isNode(one)) under(one, out);
+    } else if (isNode(value)) under(value, out);
+  return out;
+};
 const nodesIn = (file: string, code: string): Any[] => under(parseSync(file, code).program as unknown as Any);
 const calleeOf = (node: Any): string => {
   if (!isNode(node.callee)) return "";
@@ -141,9 +142,7 @@ const invalidLooks = (file: string, code: string): string[] => {
 };
 
 test("shared material names in src use the material look contract", () => {
-  const invalid = globSync(["src/**/*.ts", "src/**/*.tsx"], {
-    exclude: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-  }).flatMap((file) => invalidLooks(file, readFileSync(file, "utf8")).map((problem) => `${file}: ${problem}`));
+  const invalid = sources.flatMap((file) => invalidLooks(file, read(file)).map((problem) => `${file}: ${problem}`));
   assert.deepEqual(invalid, []);
 });
 
