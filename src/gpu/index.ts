@@ -1,5 +1,5 @@
 import { shadersOf } from "./building.ts";
-import { firsts } from "./firsts.ts";
+import { covering } from "./covering.ts";
 import { type Counter, tellsUploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
@@ -41,10 +41,12 @@ class Renderer extends THREE.WebGPURenderer {
   declare _shaderBuildQueue: ReadonlyMap<unknown, unknown>;
   declare _pipelines: { isReady: (object: unknown) => boolean };
   dress: ReturnType<typeof dresser> | null = null;
+  playing = false;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
     const casting = scene.overrideMaterial !== null,
       mine = this.dress ? this.dress(material, object, casting) : (material as THREE.NodeMaterial);
     if (!mine || !geometry.getAttribute("position")) return;
+    this.deferShaderBuilds = this.playing && !covering({ object, material: mine });
     casts(object, geometry, casting, (shape) => {
       counted(shape, () => {
         super.renderObject(object, scene, camera, shape, mine, ...rest);
@@ -139,7 +141,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
           const kept = had.get(object);
           if (kept) return kept;
         }
-        if (atOnce) return make(object, null);
+        if (atOnce || (real.playing && covering(object))) return make(object, null);
         const list: Making = promises ?? [],
           got = make(object, list);
         if (!promises)
@@ -194,7 +196,6 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   });
   let street: City | null = null,
     nowhere: THREE.Scene | null = null;
-  const shown = firsts<THREE.Scene>(STEADY);
   const outdoors = (city: City): void => {
       const empty = nowhere;
       nowhere = null;
@@ -283,19 +284,19 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   drawsInto((target, scene, camera, clear, layer) => {
     const was = real.getRenderTarget(),
       auto = real.autoClear,
-      deferred = real.deferShaderBuilds,
+      playing = real.playing,
       tone = real.getClearColor(new THREE.Color() as never),
       alpha = real.getClearAlpha();
     real.setRenderTarget(target as unknown as THREE.RenderTarget, layer);
     real.setClearColor(0, 0);
     real.autoClear = clear;
     atOnce = true;
-    real.deferShaderBuilds = false;
+    real.playing = false;
     try {
       real.render(scene, camera);
     } finally {
       atOnce = false;
-      real.deferShaderBuilds = deferred;
+      real.playing = playing;
     }
     real.setRenderTarget(was);
     real.setClearColor(tone, alpha);
@@ -343,18 +344,13 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         now.night.value = uni.uNight.value;
         now.snow.value = uni.uSeason.value.x;
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        const inner = views[views.length - 1].scene,
-          outer = views[0].kind === "city" ? views[0].scene : (street?.scene ?? inner),
-          complete = shown(outer, inner) && inGame;
-        real.deferShaderBuilds = inGame && !complete;
-        atOnce = complete;
+        real.playing = inGame;
         try {
           unmade = 0;
           paint(views);
           steady = real._shaderBuildQueue.size || unmade ? 0 : steady + 1;
         } finally {
-          atOnce = false;
-          real.deferShaderBuilds = false;
+          real.playing = false;
         }
         if (queue) pictures.send(queue.onSubmittedWorkDone());
       },
