@@ -2,7 +2,7 @@ import { brollySheen } from "../draw/blocks/weather.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, dot, float, mod, normalGeometry, reference, screenCoordinate, step, vec3 } from "three/tsl";
-import { uni } from "../core/core";
+import { uni } from "../core/core.ts";
 import { type Placed, Surface } from "../draw/blocks/surface.ts";
 
 type V3 = Node<"vec3">;
