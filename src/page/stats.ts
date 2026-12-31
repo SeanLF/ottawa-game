@@ -9,6 +9,7 @@ import { state } from "../sound/ear.ts";
 import { ease } from "../core/ease.ts";
 import { live } from "../chrome/view";
 import { say, see, show } from "../core/view.ts";
+import { gauge, share } from "./load.ts";
 import type { StatsSize } from "../contracts/view.ts";
 
 export interface Facts {
@@ -25,6 +26,9 @@ export interface Facts {
 interface Now extends Facts {
   fps: number;
   cpu: number;
+  gpu: number | null;
+  memory: number;
+  textureMemory: number;
   worst: number;
   wide: number;
   high: number;
@@ -37,6 +41,12 @@ const SIZES: StatsSize[] = ["off", "small", "large"],
   SPAN = 120,
   LATE = 25,
   SLOW = 1000 / 28;
+const frameTime = (fps: number): number => 1000 / Math.max(1, fps);
+const load = (ms: number | null, fps: number): string => {
+  if (ms === null) return "not told";
+  const part = share(ms, frameTime(fps));
+  return part === null ? `${ms.toFixed(1)} ms` : `${ms.toFixed(1)} ms, ${Math.round(part)}%`;
+};
 const whole = new Intl.NumberFormat("en"),
   short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const version = running();
@@ -51,10 +61,13 @@ export const readings: {
 }[] = [
   { name: "fps", says: "fps", head: true, of: (n) => String(Math.round(n.fps)) },
   { name: "low", says: "1% low", head: true, of: (n) => (n.worst ? String(Math.round(1000 / n.worst)) : "0") },
+  { name: "frame", says: "Frame", of: (n) => `${frameTime(n.fps).toFixed(1)} ms` },
+  { name: "script", says: "Script", of: (n) => load(n.cpu, n.fps) },
+  { name: "graphics", says: "Graphics", of: (n) => load(n.gpu, n.fps) },
   {
-    name: "frame",
-    says: "Frame, script",
-    of: (n) => `${(1000 / Math.max(1, n.fps)).toFixed(1)}, ${n.cpu.toFixed(1)} ms`,
+    name: "video memory",
+    says: "Graphics memory",
+    of: (n) => `${Math.round(n.memory / 1e6)}, ${Math.round(n.textureMemory / 1e6)} MB`,
   },
   { name: "picture", says: "Resolution", starts: true, of: (n) => `${n.wide} × ${n.high}` },
   { name: "triangles", says: "Triangles", of: (n) => short.format(n.triangles) },
@@ -90,6 +103,11 @@ export const readings: {
 ];
 export const brief: { name: string; says: string; of: (n: Now) => string }[] = [
   { name: "brief script", says: "ms script", of: (n) => String(Math.round(n.cpu)) },
+  {
+    name: "brief gpu",
+    says: "ms gpu",
+    of: (n) => (n.gpu === null ? "not told" : String(Math.round(n.gpu))),
+  },
   { name: "brief triangles", says: "tris", of: (n) => short.format(n.triangles) },
   { name: "brief blocks", says: "blocks", of: (n) => `${n.blocks}${n.growing ? ` + ${n.growing}` : ""}` },
   { name: "brief calls", says: "draws", of: (n) => whole.format(n.calls) },
@@ -98,7 +116,8 @@ export const brief: { name: string; says: string; of: (n: Now) => string }[] = [
 ];
 export const stats = (renderer: WebGLRenderer, real: WebGPURenderer, facts: () => Facts) => {
   const core = new StatsProfiler({ logsPerSecond: 4 }),
-    frames = new Float32Array(SPAN);
+    frames = new Float32Array(SPAN),
+    meter = gauge(real, () => see("stats") !== "off");
   let head = 0,
     last = performance.now(),
     told = 0;
@@ -107,6 +126,7 @@ export const stats = (renderer: WebGLRenderer, real: WebGPURenderer, facts: () =
     if (see("stats") === ease.get().stats) return;
     show("stats", ease.get().stats);
     told = 0;
+    if (see("stats") === "off") meter.clear();
   };
   wears();
   ease.on(wears);
@@ -132,6 +152,7 @@ export const stats = (renderer: WebGLRenderer, real: WebGPURenderer, facts: () =
   const tell = () => {
     const { fps, cpu } = core.getData(),
       { render, memory } = renderer.info,
+      vram = real.info.memory,
       sorted = Float32Array.from(frames)
         .filter((v) => v > 0)
         .sort();
@@ -140,6 +161,9 @@ export const stats = (renderer: WebGLRenderer, real: WebGPURenderer, facts: () =
         ...own,
         fps,
         cpu,
+        gpu: meter.read(),
+        memory: vram.total,
+        textureMemory: vram.texturesSize,
         worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0,
         wide: renderer.domElement.width,
         high: renderer.domElement.height,
@@ -156,8 +180,10 @@ export const stats = (renderer: WebGLRenderer, real: WebGPURenderer, facts: () =
       renderer.info.autoReset = false;
       renderer.info.reset();
       core.begin();
+      meter.begin();
     },
     end: () => {
+      meter.end();
       core.end();
       core.update();
       const now = performance.now(),
