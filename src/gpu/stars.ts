@@ -57,7 +57,7 @@ export const stars = (scene: THREE.Scene) => {
       const at = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(cameraPosition.add(way.mul(100)), 1))).toVar(),
         wide = over.mul(0.4).add(1.4).clamp(1.4, 3.4).mul(screenSize.y.div(900).max(1));
       at.xy.addAssign(positionGeometry.xy.mul(wide).mul(2).div(screenSize).mul(at.w));
-      return vec4(at.xy, at.w.mul(0.999999), at.w);
+      return vec4(at.xy, at.w.mul(0.000001), at.w);
     })() as unknown as Node<"vec4">;
     made.colorNode = varying(attribute<"vec3">("tone", "vec3"));
     made.opacityNode = seen.mul(clear).mul(smoothstep(0.25, 1, far).oneMinus());

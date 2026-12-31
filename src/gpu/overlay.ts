@@ -7,7 +7,7 @@ import {
   uv,
   vec2,
   vec4,
-  viewZToPerspectiveDepth,
+  viewZToReversedPerspectiveDepth,
 } from "three/tsl";
 import type { RoomPass } from "./pipe.ts";
 
@@ -26,7 +26,7 @@ export const overlay = (room: RoomPass, exposure: THREE.Node<"float">) => {
   material.colorNode = seen.rgb.div(seen.a.max(0.0001)).div(exposure.max(0.0001));
   material.opacityNode = seen.a;
   material.maskNode = seen.a.greaterThan(0.02) as never;
-  material.depthNode = viewZToPerspectiveDepth(far, outer.x, outer.y).clamp(0, 1) as never;
+  material.depthNode = viewZToReversedPerspectiveDepth(far, outer.x, outer.y).clamp(0, 1) as never;
   material.mrtNode = mrt({ velocity: vec4(of("velocity").xyz, 1) });
   material.fog = false;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);

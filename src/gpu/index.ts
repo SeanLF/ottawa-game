@@ -3,8 +3,10 @@ import { type Counter, tellsUploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
 import { census } from "./census.ts";
+import { DEPTH } from "./depth.ts";
 import { drawsInto } from "../draw/blocks/offscreen.ts";
 import * as THREE from "three/webgpu";
+import { viewportDepthTexture } from "three/tsl";
 import type { CityView, Picture, RoomView } from "../contracts/picture";
 import { uni } from "../core/core";
 import { cleared } from "../winter/cleared.ts";
@@ -59,7 +61,13 @@ const DEEP = 2,
   PATIENCE = 1000,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
-  const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
+  const real = new Renderer({
+    canvas,
+    alpha: false,
+    antialias: false,
+    powerPreference: "high-performance",
+    ...DEPTH,
+  });
   real.lighting = new LampLighting(lights.most);
   if (new URLSearchParams(location.search).has("inspect")) {
     const { Inspector } = await import("three/addons/inspector/Inspector.js");
@@ -67,6 +75,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     Object.assign(window, { inspector: real.inspector });
   }
   await real.init();
+  Object.assign((viewportDepthTexture() as unknown as { defaultFramebuffer: THREE.DepthTexture }).defaultFramebuffer, {
+    type: THREE.FloatType,
+  });
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,
     pictures = flight(DEEP, PATIENCE),
@@ -161,6 +172,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     const { eye, drawAt, line } = streets.get(scene, () => once(real, scene, camera, TONE));
     eye.copy(camera, false);
     eye.coordinateSystem = real.coordinateSystem;
+    Object.assign(eye, { _reversedDepth: real.reversedDepthBuffer });
     eye.updateProjectionMatrix();
     drawAt(share);
     return { lens: { eye, share, exposure: real.toneMappingExposure }, draw: () => line.render() };
