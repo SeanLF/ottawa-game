@@ -83,7 +83,7 @@ const kerbside = (book: Timetable): Plan => ({
 export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land, plan = kerbside(book)) => {
   const kinds = (await fetch("/models/folk/index.json").then((r) => r.json())) as Kind[],
     chance = lots(4711),
-    byStop = calls(book.trips),
+    callsAt = calls(book.trips),
     here = new Map<string, Waiter>(),
     hushed = new Map<number, number>();
   let next = -1e9;
@@ -101,7 +101,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
     book.stops.forEach(([x, y], stop) => {
       const far = Math.hypot(x - me.x, y - me.y);
       if (far > wait.reach || uni.uT.value < (hushed.get(stop) ?? 0)) return;
-      for (const call of expected(byStop.get(stop) ?? [], clock, wait.from).slice(0, 3))
+      for (const call of expected(callsAt(stop), clock, wait.from).slice(0, 3))
         for (let k = 0; k < Math.round(call.eager * plan.each * flow("people")); k += 1) {
           const name = `${call.trip.id} ${call.k} ${k}`,
             taken = [...here.values()].filter((w) => w.stop === stop).length;
