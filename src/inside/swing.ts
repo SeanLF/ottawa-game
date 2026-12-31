@@ -5,17 +5,12 @@ import type { Leaves } from "./house";
 import { type Lanes, openOf, outOf, spotOf } from "./lanes";
 import type { Segment } from "./plan";
 import type { Opening } from "./portal";
-import { finish, hinged, leafOf, pullOf } from "./leaf";
-import { outlineOf } from "./outline.ts";
+import { hingeOf, turnOf } from "./hinge.ts";
 import { Shell, type Tint } from "./shell";
 import { plates } from "./signs";
 import { uni } from "../core/core.ts";
 
 const WOOD: Tint = [0.2, 0.09, 0.033],
-  BRASS: Tint = [0.75, 0.52, 0.2],
-  OUT = 0.05,
-  WIDE = 1.9,
-  SQUARE = 1.45,
   PEOPLE = 1.8,
   MORE = 3,
   PROUD = 0.16;
@@ -92,39 +87,7 @@ export const swings =
         street.add(within);
       }
       const leaves = [-1, 1].map((side) => {
-        const hinge = new THREE.Group(),
-          s = new Shell(),
-          pane = new Shell(),
-          long = open - 0.01,
-          line = (a: number, b: number): Segment => [-side * a, 0, -side * b, 0],
-          [x, y] = spotOf(door, side * open, sizes.front + OUT);
-        if (made === "wood" || made === "bronze")
-          for (const [shape, look] of [
-            [leafOf(outlineOf({ open, high, head: door.head, spring: door.spring }), long), made],
-            [pullOf(long, high), "brass"],
-          ] as const) {
-            const m = new THREE.Mesh(hinged(shape, side), finish(look));
-            m.castShadow = m.receiveShadow = true;
-            hinge.add(m);
-          }
-        else
-          for (const [a, b, low, top] of [
-            [0, 0.14, 0, high],
-            [long - 0.14, long, 0, high],
-            [0.14, long - 0.14, 0, 0.5],
-            [0.14, long - 0.14, high - 0.2, high],
-          ])
-            s.box(line(a, b), low, top, 0.05, body);
-        if (!solid) {
-          s.box(line(long - 0.09, long - 0.05), 0.85, 1.3, 0.12, BRASS);
-          pane.wall(line(0.14, long - 0.14), 0.5, high - 0.2, [1, 1, 1], false);
-        }
-        if (!solid) {
-          const m = s.mesh(wood);
-          m.castShadow = true;
-          hinge.add(m, pane.mesh(glass, 3));
-        }
-        hinge.position.set(x, door.street, -y);
+        const hinge = hingeOf(door, high, made, side, { body, wood, glass });
         own.add(hinge);
         if (solid) {
           const same = hinge.clone();
@@ -251,8 +214,7 @@ export const swings =
             daylight.visible = next > 0;
           }
           const ease = 1 - (1 - next) ** MORE;
-          for (const { hinge, side } of one.leaves)
-            hinge.rotation.y = one.shut - side * ease * (one.solid ? SQUARE : WIDE);
+          for (const { hinge, side } of one.leaves) hinge.rotation.y = one.shut + turnOf(one.solid, side, ease);
         }
       },
     };

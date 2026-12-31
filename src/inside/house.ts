@@ -1,3 +1,4 @@
+import { opening } from "./side.ts";
 import * as THREE from "three";
 import { carve, fill } from "../contracts/cuts.ts";
 import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture";
@@ -82,14 +83,7 @@ export const house = ({
     doors = leaves(gates),
     pin = cursor(scene, camera, (x, y, near) => walk.ground(x, y, near) ?? near);
   doors.street.visible = false;
-  const opening = ({ door, high }: Lane, more: number): Opening => ({
-      at: spotOf(door, 0, sizes.front + more),
-      out: door.out,
-      half: door.half,
-      low: door.street,
-      high: door.street + high,
-    }),
-    openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.proud ?? 0) }]));
+  const openings = new Map(gates.all.map((l) => [l, { from: opening(l, 0), into: opening(l, doors.proud ?? 0) }]));
   let joined = false,
     settling = SETTLE,
     seen: Seen[] = [],
