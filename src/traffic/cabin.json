@@ -1,0 +1,12 @@
+{
+  "floor": { "aboveSill": 0.06, "inFromLip": 0.06 },
+  "dash": { "aheadOfFrontSeat": 0.8, "drop": 0.01, "face": 0.2, "rake": 0.04 },
+  "seat": {
+    "wide": 0.42,
+    "cushion": { "front": 0.22, "back": 0.2 },
+    "back": { "deep": 0.09, "aboveBelt": 0.08 },
+    "headrest": { "wide": 0.22, "deep": 0.08, "from": 0.13, "to": 0.29 }
+  },
+  "shelf": { "behindRearHip": 0.34 },
+  "wall": { "underRoof": 0.06, "inFromRail": 0.05 }
+}
