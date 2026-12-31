@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { z } from "zod";
 import raw from "./art.json" with { type: "json" };
+import { smaller } from "../detail/sheet.ts";
 import type { Laid } from "./fittings.ts";
 
 const amount = z.number().positive();
@@ -41,9 +42,10 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
     m.position.set(t.at[0] + Math.cos(t.turn) * OUT, foot(t) + high / 2, -(t.at[1] + Math.sin(t.turn) * OUT));
     m.rotation.y = t.turn + Math.PI / 2;
     all.add(m);
-    loader.load(
-      `/models/art/${t.picture}.webp`,
-      (picture) => {
+    loader
+      .loadAsync(`/models/art/${t.picture}.webp`)
+      .then((got) => smaller(got, "painting"))
+      .then((picture) => {
         const map = Object.assign(new THREE.Texture(picture), {
           colorSpace: THREE.SRGBColorSpace,
           anisotropy: 8,
@@ -56,12 +58,10 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
         };
         look.map = map;
         look.color.set("#ffffff");
-      },
-      undefined,
-      () => {
+      })
+      .catch(() => {
         console.warn("no picture", t.picture);
-      },
-    );
+      });
   }
   return all;
 };

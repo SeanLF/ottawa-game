@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, texture, uv } from "three/tsl";
 import { Surface } from "../draw/blocks/surface.ts";
+import { penFor } from "../detail/sheet.ts";
 import { oneDrawing } from "../draw/onecopy";
 import { draw, type Sign as Drawn, styleOf } from "../buildings/signs";
 import { greens, stall } from "./court";
@@ -32,8 +33,7 @@ const DARK: Tint = [0.035, 0.036, 0.038];
 
 const paint = (size: number, metres: number, how: (g: CanvasRenderingContext2D) => void, colour = true) => {
   const c = document.createElement("canvas");
-  c.width = c.height = size;
-  how(c.getContext("2d") as CanvasRenderingContext2D);
+  how(penFor(c, size, size, "surface"));
   const t = oneDrawing(new THREE.CanvasTexture(c));
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.setScalar(1 / metres);
