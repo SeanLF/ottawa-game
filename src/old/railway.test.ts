@@ -16,7 +16,7 @@ import { lines, pairsOf } from "./street.ts";
 import { alongside, aside, GAP, ordered, REACH, SLANT } from "./yard.ts";
 import { yardsOf } from "./yards.ts";
 
-const CELL = 128,
+const CELL = 16,
   HALF = 25,
   bare: Ground = { kept: () => false, wet: () => false, trunks: [] },
   kit = new URL("../../builder/page/models/kit/furniture-5.json", import.meta.url);
@@ -37,11 +37,10 @@ for (const p of ties) {
 const off = ([ax, ay]: Spot, [bx, by]: Spot): number => {
   const ex = bx - ax,
     ey = by - ay,
-    i = Math.floor((ax + bx) / 2 / CELL),
-    j = Math.floor((ay + by) / 2 / CELL);
+    cell = (v: number): number => Math.floor(v / CELL);
   let best = Infinity;
-  for (let u = i - 1; u <= i + 1; u += 1)
-    for (let v = j - 1; v <= j + 1; v += 1)
+  for (let u = cell(Math.min(ax, bx) - BED); u <= cell(Math.max(ax, bx) + BED); u += 1)
+    for (let v = cell(Math.min(ay, by) - BED); v <= cell(Math.max(ay, by) + BED); v += 1)
       for (const [x, y] of near.get(`${u},${v}`) ?? []) {
         const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
         best = Math.min(best, Math.hypot(ax + ex * t - x, ay + ey * t - y));

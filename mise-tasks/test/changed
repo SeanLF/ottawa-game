@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Tests that a change since a commit can reach (default HEAD, with what is not committed)"
+#MISE depends=["deps"]
+set -euo pipefail
+picked=$(node src/checks/changed.ts "$@")
+[ -n "$picked" ] || { echo "nothing changed" && exit 0; }
+[ "$picked" != all ] || exec mise run test:game
+files=()
+while IFS= read -r file; do files+=("$file"); done <<<"$picked"
+echo "${#files[@]} test files"
+if grep -qE '8318|process.env.CITY' "${files[@]}"; then exec mise run test:game "${files[@]}"; fi
+node --test --test-reporter=dot "${files[@]}"
