@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clearOf } from "../core/room.ts";
+import { walled } from "../player/cover.ts";
 import { closing, on, opened, type Plan, type Point, type Room, rules, type Segment } from "./plan.ts";
 
 const box = (x0: number, y0: number, x1: number, y1: number) => ({
@@ -59,6 +60,7 @@ const plan: Plan = {
     story(1, 14.6, [box(18, -4, 40, 4)]),
   ],
 };
+type Spot = [number, number, number];
 const mall = rules(plan);
 const walk = (x: number, y: number, z: number, dx: number, dy: number, steps: number) => {
   for (let k = 0; k < steps; k += 1) {
@@ -132,4 +134,61 @@ test("two wall ends that nearly meet are joined, corners that meet are left alon
       [9, 4, 9.2, 4],
     ],
   );
+});
+
+const atrium: Plan = {
+    ...plan,
+    doors: [{ ...plan.doors[0], at: [-20, 0], street: 12, run: 4 }],
+    ramps: [{ levels: [0, 1], low: [5, 8], high: [12, 8] }],
+    stories: [
+      story(0, 10, [box(-20, -10, 40, 10)]),
+      story(1, 14.6, [box(0, -10, 6, 10), box(12, -10, 40, 10)], {
+        rails: [
+          [6, -10, 6, 6.9],
+          [12, -10, 12, 6.9],
+        ],
+      }),
+    ],
+  },
+  above = rules(atrium);
+const towards = (from: Spot, to: Spot) =>
+  above.meet(from, [to[0] - from[0], to[1] - from[1], to[2] - from[2]].map((v) => v / 10) as Spot);
+test("a look over a railing meets the floor below and the floor across, not a wall in the air", () => {
+  const eye: Spot = [5.6, 0, 16.3],
+    below = towards(eye, [11, 0, 10]),
+    across = towards(eye, [30, 0, 14.6]);
+  assert.deepEqual([below?.kind, below?.z], ["ground", 10]);
+  assert.deepEqual([across?.kind, across?.z], ["ground", 14.6]);
+});
+test("a look at 0.8 m meets the glass of the railing", () => {
+  const met = above.meet([4, 0, 15.4], [1, 0, 0]);
+  assert.equal(met?.kind, "wall");
+  assert.ok(Math.abs((met?.t ?? 0) - 2) < 1e-6);
+});
+test("a shot over a railing passes, one at the glass does not", () => {
+  const list = [{ edges: above.edges, bodies: above.bodies }];
+  assert.equal(walled(list, [5, 0, 15.9], [11, 0, 15.9]), false);
+  assert.equal(walled(list, [5, 0, 15.4], [11, 0, 15.4]), true);
+});
+test("walking into a railing stops him, on a floor and at the head of an escalator", () => {
+  for (const [x, y, dx] of [
+    [4, 0, 0.08],
+    [14, 0, -0.08],
+    [14, 6, -0.08],
+  ]) {
+    let at: [number, number] = [x, y];
+    for (let k = 0; k < 60; k += 1) at = clearOf([above], at[0] + dx, at[1], 14.6 + 1.7, 0.42);
+    assert.ok(dx > 0 ? at[0] < 5.6 : at[0] > 12.4, `ended at ${at.map((v) => v.toFixed(2))}`);
+  }
+});
+test("a standing body is held by the height for bodies, the glass alone would let it over", () => {
+  const head = 14.6 + 1.7;
+  assert.notDeepEqual(clearOf([above], 5.9, 0, head, 0.42), [5.9, 0]);
+  assert.deepEqual(clearOf([{ edges: above.edges }], 5.9, 0, head, 0.42), [5.9, 0]);
+});
+test("a click on another floor is refused when a railing stands between, and goes down the escalator", () => {
+  assert.equal(above.straight([5, 0, 14.6], [11, 0], 10), false);
+  assert.equal(above.straight([5, 0, 14.6], [30, 0], 14.6), false);
+  assert.equal(above.straight([5, 0, 14.6], [2, 5], 14.6), true);
+  assert.equal(above.straight([14, 8, 14.6], [3, 8], 10), true);
 });

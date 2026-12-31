@@ -20,7 +20,8 @@ import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { loadSnow, winterLoad } from "../draw/blocks/weather.ts";
 import { aboutY, geared } from "./gear.ts";
-import { lensed } from "./lenses.ts";
+import { depthsOf, lensed } from "./lenses.ts";
+import { placed } from "./placed.ts";
 import { moves } from "../draw/blocks/moves.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -215,29 +216,13 @@ export const flat = (
   section?: "front" | "rear",
   wheels: readonly (Wheel | null)[] = [],
 ): THREE.BufferGeometry => {
-  let g = new THREE.BufferGeometry(),
-    at = new THREE.Matrix4();
-  scene.updateMatrixWorld(true);
-  scene.traverse((o) => {
-    if (o instanceof THREE.Mesh) {
-      g = o.geometry;
-      at = o.matrixWorld;
-    }
-  });
-  const out = new THREE.BufferGeometry(),
-    count = g.getAttribute("position").count,
-    own = g.getAttribute("_part");
-  for (const [name, size] of [
-    ["position", 3],
-    ["normal", 3],
-    ["color", 4],
-  ] as const) {
-    const a = g.getAttribute(name),
-      data = new Float32Array(count * size);
-    for (let k = 0; k < count; k += 1) for (let q = 0; q < size; q += 1) data[k * size + q] = a.getComponent(k, q);
-    out.setAttribute(name, new THREE.BufferAttribute(data, size));
-  }
-  out.setIndex(g.getIndex()).applyMatrix4(at);
+  const { source, out } = placed(scene, [
+      ["position", 3],
+      ["normal", 3],
+      ["color", 4],
+    ]),
+    count = out.getAttribute("position").count,
+    own = source.getAttribute("_part");
   const { gear, radius } = wheelGears(out.getAttribute("position"), own, parts, wheels, out.getIndex()?.array ?? null);
   const joint = new Float32Array(count);
   if (busShift !== undefined) {
@@ -317,16 +302,12 @@ export const garage = async (
         }
         const shift = c.id === busTake.coach.id ? busTake.coach.front - cityKinds.bus.front : undefined;
         const parts = (level === "far" && c.farParts) || partsOf(c);
-        const body = flat(
-          await load(c.file ?? files.get(c.id) ?? c.id, level),
-          parts,
-          shift,
-          undefined,
-          wheelParts({ parts, wheels: c.wheels }),
-        );
+        const name = c.file ?? files.get(c.id) ?? c.id,
+          body = flat(await load(name, level), parts, shift, undefined, wheelParts({ parts, wheels: c.wheels }));
         const source = c.fallback?.id ?? c.id;
         markLamps(body, source, "road");
-        return inked(fitFallback(c.id === busTake.coach.id ? body : lensed(body, source), c));
+        const lamped = c.id === busTake.coach.id ? body : lensed(body, source, depthsOf(source, `${name}-${level}`));
+        return inked(fitFallback(lamped, c));
       }),
     ),
   );

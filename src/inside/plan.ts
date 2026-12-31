@@ -1,5 +1,7 @@
 import type { Court } from "./court.ts";
 import type { Put } from "./furnish.ts";
+import { type Along, guardsOf, type RailKind, railingsOf, unrailed } from "./railings.ts";
+import { along, riseOn, rowsOf, solidsOf } from "./solids.ts";
 import type { Fitted } from "./washrooms.ts";
 
 export type Point = [x: number, y: number];
@@ -45,6 +47,7 @@ export interface Story {
   holes: Plate[];
   walls: Segment[];
   rails: Segment[];
+  railed?: RailKind[];
   rooms: Room[];
   ways: number[][];
   labels?: Label[];
@@ -57,6 +60,8 @@ export interface Ramp {
   still?: boolean;
   free?: boolean;
   block?: boolean;
+  rail?: RailKind;
+  lift?: number;
 }
 export interface Slab {
   box: [number, number, number, number];
@@ -183,62 +188,16 @@ export const closing = (walls: readonly Segment[], corners: readonly Point[], mo
   return out;
 };
 
-const along = (r: Ramp, x: number, y: number) => {
-  const dx = r.high[0] - r.low[0],
-    dy = r.high[1] - r.low[1],
-    long = Math.hypot(dx, dy),
-    ux = dx / long,
-    uy = dy / long,
-    a = x - r.low[0],
-    b = y - r.low[1];
-  return { u: (a * ux + b * uy) / long, side: a * uy - b * ux, long, ux, uy };
-};
-
 export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
   const story = (level: number) => plan.stories.find((s) => s.level === level) as Story,
-    STEPS = 9,
-    GLASS = 3,
-    HEAD = 2.1;
-  const rise = (r: Ramp, u: number) => {
-    const a = story(r.levels[0]).floor,
-      b = story(r.levels[1]).floor;
-    return a + (b - a) * Math.max(0, Math.min(1, u));
-  };
-  const list: number[] = [];
-  const wall = ([ax, ay, bx, by]: Segment, base: number, tall: number) => list.push(ax, ay, bx, by, 0.3, tall, base, 0);
-  for (const s of plan.stories) {
-    const tall = s.ceiling - s.floor;
-    for (const w of s.walls) wall(w, s.floor, tall);
-    for (const w of [...s.rails, ...(s.level in sides ? sides[s.level] : [])]) wall(w, s.floor, GLASS);
-    for (const r of s.rooms)
-      for (const w of r.shut ? r.front : [...r.solid, ...r.glass, ...(r.fitted?.holds ?? [])]) wall(w, s.floor, tall);
-  }
-  for (const r of plan.ramps) {
-    const { long, ux, uy } = along(r, 0, 0),
-      half = r.half ?? plan.half,
-      spot = (u: number, side: number): Point => [
-        r.low[0] + ux * u * long + uy * side,
-        r.low[1] + uy * u * long - ux * side,
-      ];
-    for (const side of [-half, half])
-      for (let k = 0; k < STEPS; k += 1)
-        wall([...spot(k / STEPS, side), ...spot((k + 1) / STEPS, side)], rise(r, (k + 0.5) / STEPS), 2.4);
-    if (!r.still) wall([...spot(0.5, -half), ...spot(0.5, half)], rise(r, 0), 1.9);
-    if (r.free) {
-      const foot = rise(r, 0),
-        under = r.block ? 1 : Math.min(1, HEAD / (rise(r, 1) - foot));
-      for (const side of [-half, half])
-        for (let k = 0; k < STEPS && k / STEPS < under; k += 1)
-          wall([...spot(k / STEPS, side), ...spot((k + 1) / STEPS, side)], foot, rise(r, k / STEPS) - foot);
-      wall([...spot(under, -half), ...spot(under, half)], foot, HEAD - 0.6);
-    }
-  }
-  const edges = new Float32Array(list);
+    fences = railingsOf(plan),
+    edges = rowsOf(solidsOf(plan, sides)),
+    bodies = rowsOf(guardsOf(fences));
   const ramp = (x: number, y: number, z: number) => {
     for (const r of plan.ramps) {
       const { u, side, long, ux, uy } = along(r, x, y);
-      if (Math.abs(side) > (r.half ?? plan.half) || u < 0 || u > 1 || Math.abs(rise(r, u) - z) > 0.9) continue;
-      return { z: rise(r, u), side, ux, uy, long, still: r.still === true };
+      if (Math.abs(side) > (r.half ?? plan.half) || u < 0 || u > 1 || Math.abs(riseOn(plan, r, u) - z) > 0.9) continue;
+      return { z: riseOn(plan, r, u), side, ux, uy, long, still: r.still === true };
     }
     return null;
   };
@@ -283,5 +242,6 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
       }
     return best;
   };
-  return { edges, ground, ramp, near, room, meet, story };
+  const straight = (from: Along, to: Point, end: number | null): boolean => unrailed(fences, ground, from, to, end);
+  return { edges, bodies, ground, ramp, near, room, meet, straight, story };
 };

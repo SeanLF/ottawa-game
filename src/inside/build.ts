@@ -14,6 +14,8 @@ import { beams } from "./grove";
 import { BAND, type Ceiling, FIELD, lie } from "./lamps";
 import { beneath, type Lanes, spotOf } from "./lanes";
 import { closing, on, type Plan, type Point, type Room, type Segment } from "./plan";
+import { escalator } from "./escalators";
+import { railing, storyRails } from "./railings";
 import type { Put, Work } from "./ready";
 import { Shell, type Spot, type Tint } from "./shell";
 import { type Leaf, leaves } from "./plants";
@@ -395,7 +397,7 @@ export const build = function* (
   };
   for (const s of plan.stories) {
     const shells = Object.fromEntries(PARTS.map((p) => [p, new Shell()])) as Record<(typeof PARTS)[number], Shell>,
-      { tile, wood, ceiling, shop, wall, frame, glass, sky, steps, lamp, mural } = shells,
+      { tile, wood, ceiling, shop, wall, frame, glass, sky, lamp, mural } = shells,
       boards = garden && s.level > 0 ? wood : tile,
       signs: Sign[] = [];
     for (const p of s.plates) {
@@ -450,11 +452,7 @@ export const build = function* (
         if (i.kind === "bed") grown.push(...carpet(i, style.hall, shells));
         else rug(i, shells);
       }
-    } else
-      for (const w of s.rails) {
-        glass.wall(w, s.floor + 0.05, s.floor + 1.05, white, false);
-        frame.box(w, s.floor + 1.05, s.floor + 1.1, 0.075, style.hall.rail);
-      }
+    } else for (const r of storyRails(s)) railing(shells, r, style.hall.rail);
     yield "more";
     const above = ceilings.get(s.level),
       { hall } = style;
@@ -754,72 +752,7 @@ export const build = function* (
       });
     }
     yield "more";
-    for (const r of plan.ramps) {
-      if (r.levels[0] !== s.level) continue;
-      const a = plan.stories.find((q) => q.level === r.levels[0])?.floor ?? 0,
-        b = plan.stories.find((q) => q.level === r.levels[1])?.floor ?? 0,
-        dx = r.high[0] - r.low[0],
-        dy = r.high[1] - r.low[1],
-        long = Math.hypot(dx, dy),
-        nx = dy / long,
-        ny = -dx / long,
-        run = Math.hypot(long, b - a);
-      for (const [from, to, way] of [
-        [-0.92, -0.12, -1],
-        [0.12, 0.92, 1],
-      ]) {
-        const p = (u: number, side: number, z: number): Spot => [
-          r.low[0] + dx * u + nx * side,
-          r.low[1] + dy * u + ny * side,
-          z,
-        ];
-        steps.quad(
-          [p(0, from, a + 0.012), p(0, to, a + 0.012), p(1, to, b + 0.012), p(1, from, b + 0.012)],
-          [
-            [0, 0],
-            [0.8, 0],
-            [0.8, run * way],
-            [0, run * way],
-          ],
-          garden ? [1, 0.72, 0.48] : white,
-        );
-        steps.quad(
-          [p(1, from, b - 0.7), p(1, to, b - 0.7), p(0, to, a - 0.7), p(0, from, a - 0.7)],
-          [
-            [0, 0],
-            [0, 0],
-            [0, 0],
-            [0, 0],
-          ],
-          garden ? hall.wood : [0.8, 0.8, 0.8],
-        );
-      }
-      for (const side of [-1.02, 0, 1.02]) {
-        const line: Segment = [
-          r.low[0] + nx * side,
-          r.low[1] + ny * side,
-          r.high[0] + nx * side,
-          r.high[1] + ny * side,
-        ];
-        frame.box(line, a - 0.75, a + 0.12, side ? 0.18 : 0.22, garden ? hall.wood : [0.5, 0.51, 0.52], 0, 1, b - a);
-        frame.box(line, a + 0.95, a + 1.02, side ? 0.1 : 0.16, garden ? hall.rail : DARK, 0, 1, b - a);
-        glass.quad(
-          [
-            [line[0], line[1], a + 0.1],
-            [line[2], line[3], b + 0.1],
-            [line[2], line[3], b + 0.95],
-            [line[0], line[1], a + 0.95],
-          ],
-          [
-            [0, 0],
-            [1, 0],
-            [1, 1],
-            [0, 1],
-          ],
-          white,
-        );
-      }
-    }
+    for (const r of plan.ramps) if (r.levels[0] === s.level) escalator(shells, plan, r, hall);
     for (const l of s.labels ?? []) signs.push(board(l, s.floor, style.hall.dark, frame));
     for (const l of lanes.all) if (l.door.level === s.level) signs.push(doorway(l, s, shells, tones));
     yield "frame";

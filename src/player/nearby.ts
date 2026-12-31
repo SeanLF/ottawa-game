@@ -29,7 +29,7 @@ interface Bodies {
 }
 
 interface Level {
-  room: Edges | null;
+  room: (Edges & { walk?: Edges }) | null;
   roofed: boolean;
   eye: number | null;
   hop: number;
@@ -51,7 +51,7 @@ const surroundingWalls = (
   at: Position,
   { room, roofed, eye }: Level,
 ): (Edges | undefined)[] => {
-  if (room) return [room];
+  if (room) return [room.walk ?? room];
   if (roofed) return [sides, walls.outer()];
   return [...walls.street(at.x, at.y, (eye ?? 0) + at.lift), sides, ...walls.details(at.x, at.y), walls.outer()];
 };
