@@ -90,7 +90,6 @@ export const blooms = (scene: THREE.Scene) => {
     if (heads.instanceColor) heads.instanceColor.needsUpdate = true;
   };
   return {
-    all,
     lands: ([x, y, z]: Triple, [, , up]: Triple, t: number): void => {
       if (up < FLAT) return;
       for (let k = 0; k < 2; k += 1)

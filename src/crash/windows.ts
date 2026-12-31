@@ -205,7 +205,6 @@ export const panes = (site: Site) => {
     me.dream > 0 || Math.hypot(x - sacred.x, y - sacred.y) < sacred.far || hushed(x, y, rule.quiet);
   return {
     all,
-    shards: teeth.mesh,
     wants: (): void => {
       wants("glass", "crash");
     },

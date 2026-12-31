@@ -52,7 +52,6 @@ export const smoke = (scene: THREE.Scene) => {
     until = -Infinity,
     fresh = false;
   return {
-    mesh,
     puff: (at: Point, { size, grows, lasts, tone }: Puff): void => {
       const t = now.time.value;
       born.setXYZW(next, at.x, at.z, -at.y, t);

@@ -141,7 +141,6 @@ export const shooter = async <T extends Body>(
     { camera } = view;
   ray.layers.enableAll();
   sounds.fetch(make.sound);
-  await view.warm([...own.all, fly.all, light.all, scars.all, ...(garden?.all ?? []), ...(wet?.all ?? [])]);
   let gun = loaded(make, spare === undefined || make.endless ? undefined : spare * make.rounds),
     eyes = false,
     down = false,

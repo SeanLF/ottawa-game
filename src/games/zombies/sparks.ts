@@ -313,7 +313,6 @@ export const sparks = (scene: THREE.Scene, ground: (x: number, y: number) => num
   all.renderOrder = 19;
   scene.add(all);
   return {
-    all,
     over: (x: number, y: number): void => {
       floor.chips = ground(x, y);
     },

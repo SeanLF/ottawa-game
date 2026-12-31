@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, float, varying, vec2, vec3 } from "three/tsl";
 import type { Company } from "../people/bodies";
-import { onChip } from "../core/core";
 import { leafAt } from "../people/cloth-stitch.ts";
 import { sendRows } from "../draw/rows";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -59,9 +58,6 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
     group = new THREE.Group().add(...list),
     joint = new THREE.Matrix4(),
     hung = new THREE.Matrix4();
-  await onChip()
-    ?.compileAsync(group, new THREE.PerspectiveCamera(), scene as THREE.Scene)
-    .catch(() => null);
   scene.add(group);
   const put = (
     mesh: THREE.InstancedMesh,

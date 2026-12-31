@@ -91,7 +91,6 @@ export const flying = (scene: THREE.Scene, ground: (x: number, y: number) => num
   const pilots: Hangs[] = [];
   let person: THREE.BufferGeometry | null = null;
   return {
-    things: [bodies, lights],
     draws: (missiles: readonly Missile[], glows: readonly Glow[], eye: THREE.Vector3): void => {
       bodies.count = Math.min(MOST, missiles.length);
       for (let k = 0; k < bodies.count; k += 1) {

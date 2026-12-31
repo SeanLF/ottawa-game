@@ -20,7 +20,6 @@ export interface Bearer {
   turns: Hold["turns"];
   aims: () => boolean;
   arms: THREE.Mesh;
-  all: THREE.Object3D[];
   step: (dt: number, wish: Wish) => void;
   out: () => number;
   ready: (eyes: boolean) => boolean;
@@ -193,7 +192,6 @@ export const recorded = async (
   back.copy(his.gun(gun)).invert();
   return {
     arms,
-    all: [arms, body.whole],
     aims: () => s.raised,
     out: () => s.out,
     ready: (eyes) => (eyes ? s.out > 0.85 : ready(s)),

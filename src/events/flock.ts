@@ -24,13 +24,12 @@ import {
   vec4,
 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
-import { onChip, uni } from "../core/core";
+import { uni } from "../core/core";
 import { clouds } from "../draw/blocks/masks.ts";
 import { roar } from "./roar";
 import { FADES, LASTS, placeOf, PLANES } from "./snowbirds";
 import { livery, TAIL, tutor } from "./tutor";
 import type { Spot } from "./shows";
-import { whole } from "./whole";
 
 const PUFF = 0.025,
   STEP = 0.2,
@@ -169,7 +168,6 @@ export const flock = async (scene: THREE.Object3D) => {
     axes = new THREE.Matrix4(),
     size = new THREE.Vector3(),
     eye = uni.uMe.value;
-  await onChip()?.compileAsync(new THREE.Group().add(planes, smoke), new THREE.PerspectiveCamera(), whole(scene));
   scene.add(planes, smoke);
   return (t: number | null): Spot | null => {
     planes.visible = t !== null && t < LASTS;

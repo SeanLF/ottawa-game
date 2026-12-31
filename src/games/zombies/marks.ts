@@ -75,7 +75,6 @@ export const marks = (scene: THREE.Scene) => {
     all.instanceMatrix.needsUpdate = true;
   };
   return {
-    all,
     put: (place: Triple, normal: Triple, wide: number, [r, g, b]: Triple, to: Bearer | null = null, slow = 0): void => {
       if (wide <= 0) return;
       const k = next,

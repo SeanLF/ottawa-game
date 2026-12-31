@@ -10,7 +10,7 @@ import * as THREE from "three";
 import type { TextureNode } from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, onChip, uni } from "../core/core";
+import { me, uni } from "../core/core";
 import { sheet } from "./closet";
 import { share } from "./columns.ts";
 import { once } from "./once";
@@ -419,9 +419,6 @@ const bodies = (
       });
     });
   };
-  const ahead = new THREE.PerspectiveCamera(),
-    whole = (o: THREE.Object3D): THREE.Scene | null =>
-      o instanceof THREE.Scene ? o : o.parent ? whole(o.parent) : null;
   const dressed = async (kind: Kind, k: number) => {
     const worn = clothes(k),
       [map, table, close, away] = await Promise.all([
@@ -457,9 +454,7 @@ const bodies = (
       return glows;
     };
     const near = many(close, body),
-      far = many(away, body),
-      all = whole(scene);
-    if (all) await onChip()?.compileAsync(near, ahead, all);
+      far = many(away, body);
     looks[k] = { fine: null, near, far, shines, glow: null, worn, cut, head, skull, neck };
     await change(k);
   };
@@ -497,9 +492,7 @@ const bodies = (
           casting(mesh);
           mesh.count = 0;
           scene.add(mesh);
-          return Promise.resolve(onChip()?.compileAsync(mesh, ahead, whole(scene))).then(() => {
-            look.fine = mesh;
-          });
+          look.fine = mesh;
         })
         .catch((e: unknown) => {
           console.warn("a face stays coarse", all[k].id, String(e));

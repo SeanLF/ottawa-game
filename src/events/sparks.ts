@@ -18,7 +18,7 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { me, onChip, uni } from "../core/core";
+import { me, uni } from "../core/core";
 import { sounds } from "../sound/sounds.ts";
 import table from "./fireworks.json";
 import { inAir, KINDS, type Shell, shines, WATER } from "./fireworks";
@@ -404,7 +404,6 @@ export const fireworks = async (scene: THREE.Object3D) => {
   Object.assign(above, { frustumCulled: false, visible: false, renderOrder: 9.8, name: "fireworks" });
   Object.assign(below, { frustumCulled: false, visible: false, renderOrder: 9.7, name: "fireworks in the water" });
   g.instanceCount = SWARM;
-  await onChip()?.compileAsync(new THREE.Group().add(above, below), new THREE.PerspectiveCamera(), whole(scene));
   scene.add(above, below);
   let on = false;
   return (t: number | null): Spot | null => {

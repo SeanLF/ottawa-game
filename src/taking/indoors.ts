@@ -150,7 +150,6 @@ export const indoors = (
             me.y += dy;
           }
         },
-        warm: (things) => view.warm(things, scene),
       },
       sounds,
       hit: strike,

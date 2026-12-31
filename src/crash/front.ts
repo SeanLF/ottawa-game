@@ -113,7 +113,6 @@ export const fronts = (scene: THREE.Scene) => {
   Object.assign(mesh, { visible: false, count: 0, name: "broken fronts" });
   scene.add(mesh);
   return {
-    mesh,
     shows: (all: readonly Broken[]): void => {
       all.forEach(({ x, y, z, ax, ay, wide, high, u, v, open, salt }, k) => {
         mesh.setMatrixAt(

@@ -136,7 +136,6 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
     if (drawn || !scene || !camera) return;
     const made = { smoke: smoke(scene), air: flying(scene, low), marks: marks(camera) };
     drawn = made;
-    void site.view?.warm([made.smoke.mesh, ...made.air.things]);
   };
   const falls = (f: Foe): void => {
     drawn?.smoke.puff(f, PUFFS.bang);

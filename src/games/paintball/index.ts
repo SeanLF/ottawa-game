@@ -262,7 +262,6 @@ export const start: Module["start"] = async (stage, row) => {
       ...poseTargets(stage.street(), uni.uT.value),
     ],
   );
-  await view.warm([...paint.all, ...air.all, ...mist.all, ...glass.all, ...all.all]);
   const meets = (from: Triple, way: Triple, far: number, shot: Shot): boolean => {
     if (solemn({ x: from[0], y: from[1] })) return true;
     const foes = all.marks(shot.team ? 0 : 1).map((body) => ({ ...body, foe: true as const })),

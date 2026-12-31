@@ -160,7 +160,6 @@ export const weapon = async (scene: THREE.Scene, id: GunId) => {
     first,
     muzzle,
     port,
-    all: [gun, far, spark, ...who.all],
     step: who.step,
     out: who.out,
     ready: who.ready,

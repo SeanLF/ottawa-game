@@ -95,7 +95,6 @@ export interface Site {
   spills: (vx: number, vy: number, up: number) => boolean;
   rams: (keeps: number, into: number, side: number) => void;
   peace: (at: Spot) => boolean;
-  warm: (things: readonly THREE.Object3D[]) => void;
 }
 const LEANS = 0.12,
   TALL = 1.9,
@@ -451,7 +450,6 @@ export const loading = (site: Site) => {
     if (!own) {
       own = pile(site.scene, loads[model]);
       piles.set(model, own);
-      site.warm([own.all]);
     }
     return own;
   };

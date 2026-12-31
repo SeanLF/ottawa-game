@@ -37,9 +37,6 @@ export const bombs = (
   view.scene.add(mesh);
   let all: Flight[] = [],
     last = -9;
-  view.warm([mesh, fly.all, light.all]).catch((e: unknown) => {
-    console.warn("grenades not warm", String(e));
-  });
   const from = (x: number, y: number) => ({
     left: Math.sin(Math.atan2(y - me.y, x - me.x) - me.look),
     far: Math.hypot(x - me.x, y - me.y),

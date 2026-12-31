@@ -41,7 +41,6 @@ export const puffs = (scene: THREE.Scene) => {
     last = -9;
   scene.add(cloud);
   return {
-    all: [cloud],
     burst: (
       x: number,
       y: number,

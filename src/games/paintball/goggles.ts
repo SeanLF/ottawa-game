@@ -69,7 +69,6 @@ export const goggles = (scene: THREE.Scene, map: THREE.Texture) => {
   Object.assign(mesh, { name: "paint-goggles", frustumCulled: false, visible: false, renderOrder: 40 });
   scene.add(mesh);
   return {
-    all: [mesh],
     hit: (code: number): void => {
       since = now.time.value;
       colour.set(code);

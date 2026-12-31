@@ -17,7 +17,7 @@ import {
 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, onChip } from "../../core/core";
+import { me } from "../../core/core";
 import { sheet as sheetOf } from "../../people/closet";
 import { sendRows } from "../../draw/rows";
 import plan from "./areas.json";
@@ -218,9 +218,6 @@ export const mass = async (scene: THREE.Object3D, camera: THREE.PerspectiveCamer
   spots.mesh.renderOrder = 3;
   group.add(barriers(bars));
   group.visible = false;
-  await onChip()
-    ?.compileAsync(group, camera, scene as THREE.Scene)
-    .catch(() => null);
   scene.add(group);
   const view = new THREE.Frustum(),
     eye = new THREE.Matrix4(),
