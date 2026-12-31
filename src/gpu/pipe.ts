@@ -165,6 +165,7 @@ export const compilePassObjects = (
   group.matrixWorldAutoUpdate = false;
   pass.renderTarget.samples = 0;
   pass.renderTarget.texture.type = renderer.getOutputBufferType();
+  if (pass.renderTarget.depthTexture) pass.renderTarget.depthTexture.type = THREE.FloatType;
   renderer.setRenderTarget(pass.renderTarget);
   renderer.setMRT(pass.getMRT());
   for (const mesh of meshes) mesh.frustumCulled = false;

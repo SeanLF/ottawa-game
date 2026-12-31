@@ -1,0 +1,14 @@
+{
+  "device": "iPhone 15 Pro landscape",
+  "query": "style=today&month=7&hour=11&weather=sun",
+  "build": 200,
+  "sample": 100,
+  "watch": 12,
+  "wait": 48,
+  "most": {
+    "stall": 1000,
+    "gap": 1000,
+    "still": 5000,
+    "dark": 12
+  }
+}

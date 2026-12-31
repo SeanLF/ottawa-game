@@ -1,3 +1,4 @@
+import { DEPTH } from "../gpu/depth.ts";
 import * as THREE from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { CELL, me } from "../core/core";
@@ -96,7 +97,8 @@ export const heights = (x0: number, y0: number): Float32Array => {
   renderer.readRenderTargetPixels(plain, 0, 0, PX, PX, out);
   renderer.setRenderTarget(was);
   renderer.shadowMap.autoUpdate = auto;
-  for (let k = 0; k < z.length; k += 1) z[k] = TOP - 1 - out[k * 4] * (DEEP - 1);
+  for (let k = 0; k < z.length; k += 1)
+    z[k] = TOP - 1 - (DEPTH.reversedDepthBuffer ? 1 - out[k * 4] : out[k * 4]) * (DEEP - 1);
   return z;
 };
 const paved = (x0: number, y0: number): Uint8Array => {

@@ -810,7 +810,7 @@ function buildTipCap(right, top, z, rake, front, columns) {
   return g;
 }
 
-function buildBodyLoft(spec, detail = 1) {
+function buildBodyLoft(spec, detail = 1, rim = null) {
   const body = bodyProfile(spec);
   const rake = bodyRake(spec);
   const stations = bodyStations(spec, detail);
@@ -848,11 +848,37 @@ function buildBodyLoft(spec, detail = 1) {
     blend(base + nRight, nRight * row);
     return part(cap, CAR_PARTS.BODY);
   });
+  if (rim) openCabinTop(spec, loft, stations, ring, rim);
   return mergeGeometries([part(loft, CAR_PARTS.BODY), ...caps, part(under, CAR_PARTS.TRIM)]);
 }
 
-function buildCarBody(spec, detail = 1) {
-  const g = buildBodyLoft(spec, detail);
+// Removes the body's top between the cowl and the deck and fills `rim` with the cut edge, front station first:
+// [z of the station, its points from the -x edge over the crown to the +x edge]
+function openCabinTop(spec, loft, stations, ring, rim) {
+  const { cowl, deck } = spec.cabin;
+  const crown = 3; // points from the top edge to the centreline
+  const from = (ring - 1) / 2 - crown;
+  const to = from + 2 * crown;
+  const inside = stations.map((z) => z < cowl + 0.005 && z > deck - 0.005);
+  const open = (v) => inside[Math.floor(v / ring)] && v % ring >= from && v % ring <= to;
+  const index = Array.from(loft.index.array);
+  const kept = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const triangle = index.slice(i, i + 3);
+    if (!triangle.every(open)) kept.push(...triangle);
+  }
+  loft.setIndex(kept);
+  const at = loft.attributes.position;
+  stations.forEach((z, i) => {
+    if (!inside[i]) return;
+    const points = [];
+    for (let j = from; j <= to; j++) points.push([at.getX(i * ring + j), at.getY(i * ring + j), at.getZ(i * ring + j)]);
+    rim.push([z, points]);
+  });
+}
+
+function buildCarBody(spec, detail = 1, rim = null) {
+  const g = buildBodyLoft(spec, detail, rim);
   return g.getAttribute('partId') ? g : part(g, CAR_PARTS.BODY);
 }
 
@@ -1199,8 +1225,12 @@ function buildBedCover(spec) {
 }
 
 // Bumpers are part of the body loft (the raked nose & tail): body-coloured fascias, like modern cars'
-function buildCarGeometry(spec, includeWheels = true) {
-  const parts = [buildCarBody(spec, 1), buildCarCabin(spec, 1), ...buildMirrors(spec)];
+// `fit(rim)` opens the body under the glasshouse and returns what goes inside; it is merged ahead of the glass, so
+// clear glass draws over it
+function buildCarGeometry(spec, includeWheels = true, fit = null) {
+  const rim = fit ? [] : null;
+  const body = buildCarBody(spec, 1, rim);
+  const parts = [body, ...(fit ? [fit(rim)] : []), buildCarCabin(spec, 1), ...buildMirrors(spec)];
   for (const side of [-1, 1]) {
     for (const z of [-spec.wheelZ, spec.wheelZ]) {
       if (includeWheels) parts.push(...buildWheelParts(spec, side, true, z));

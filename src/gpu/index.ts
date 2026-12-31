@@ -1,10 +1,13 @@
-import { firsts } from "./firsts.ts";
+import { shadersOf } from "./building.ts";
+import { covering } from "./covering.ts";
 import { type Counter, tellsUploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
 import { census } from "./census.ts";
+import { DEPTH } from "./depth.ts";
 import { drawsInto } from "../draw/blocks/offscreen.ts";
 import * as THREE from "three/webgpu";
+import { viewportDepthTexture } from "three/tsl";
 import type { CityView, Picture, RoomView } from "../contracts/picture";
 import { uni } from "../core/core";
 import { cleared } from "../winter/cleared.ts";
@@ -40,10 +43,12 @@ class Renderer extends THREE.WebGPURenderer {
   declare _shaderBuildQueue: ReadonlyMap<unknown, unknown>;
   declare _pipelines: { isReady: (object: unknown) => boolean };
   dress: ReturnType<typeof dresser> | null = null;
+  playing = false;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
     const casting = scene.overrideMaterial !== null,
       mine = this.dress ? this.dress(material, object, casting) : (material as THREE.NodeMaterial);
     if (!mine || !geometry.getAttribute("position")) return;
+    this.deferShaderBuilds = this.playing && !covering({ object, material: mine });
     casts(object, geometry, casting, (shape) => {
       counted(shape, () => {
         super.renderObject(object, scene, camera, shape, mine, ...rest);
@@ -59,7 +64,13 @@ const DEEP = 2,
   PATIENCE = 1000,
   SLOWEST = 10_000;
 export const begin = async (canvas: HTMLCanvasElement) => {
-  const real = new Renderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
+  const real = new Renderer({
+    canvas,
+    alpha: false,
+    antialias: false,
+    powerPreference: "high-performance",
+    ...DEPTH,
+  });
   real.lighting = new LampLighting(lights.most);
   if (new URLSearchParams(location.search).has("inspect")) {
     const { Inspector } = await import("three/addons/inspector/Inspector.js");
@@ -67,6 +78,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     Object.assign(window, { inspector: real.inspector });
   }
   await real.init();
+  Object.assign((viewportDepthTexture() as unknown as { defaultFramebuffer: THREE.DepthTexture }).defaultFramebuffer, {
+    type: THREE.FloatType,
+  });
   const device = (real.backend as unknown as { device?: GPUDevice }).device,
     queue = device?.queue,
     pictures = flight(DEEP, PATIENCE),
@@ -121,6 +135,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     made = 0,
     atOnce = false,
     late = false;
+  const built = { asked: 0, done: 0, earlier: 0 };
   const coming = new Set<Promise<unknown>>();
   const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
@@ -137,14 +152,16 @@ export const begin = async (canvas: HTMLCanvasElement) => {
           const kept = had.get(object);
           if (kept) return kept;
         }
-        if (atOnce) return make(object, null);
+        if (atOnce || (real.playing && covering(object))) return make(object, null);
         const list: Making = promises ?? [],
           got = make(object, list);
         if (!promises)
           for (const one of list) {
             made += 1;
+            built.asked += 1;
             coming.add(one);
             void one.finally(() => {
+              built.done += 1;
               coming.delete(one);
               if (!coming.size) late = true;
             });
@@ -161,6 +178,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     const { eye, drawAt, line } = streets.get(scene, () => once(real, scene, camera, TONE));
     eye.copy(camera, false);
     eye.coordinateSystem = real.coordinateSystem;
+    Object.assign(eye, { _reversedDepth: real.reversedDepthBuffer });
     eye.updateProjectionMatrix();
     drawAt(share);
     return { lens: { eye, share, exposure: real.toneMappingExposure }, draw: () => line.render() };
@@ -190,7 +208,6 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   });
   let street: City | null = null,
     nowhere: THREE.Scene | null = null;
-  const shown = firsts<THREE.Scene>(STEADY);
   const outdoors = (city: City): void => {
       const empty = nowhere;
       nowhere = null;
@@ -265,7 +282,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       camera.layers.mask = mask;
     }
     busy = true;
-    void atMost(Promise.allSettled(coming), SLOWEST)
+    void Promise.allSettled(coming)
       .then(() => atMost(queue?.onSubmittedWorkDone() ?? Promise.resolve(), SLOWEST))
       .then(() => {
         settled = made === 0;
@@ -279,19 +296,19 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   drawsInto((target, scene, camera, clear, layer) => {
     const was = real.getRenderTarget(),
       auto = real.autoClear,
-      deferred = real.deferShaderBuilds,
+      playing = real.playing,
       tone = real.getClearColor(new THREE.Color() as never),
       alpha = real.getClearAlpha();
     real.setRenderTarget(target as unknown as THREE.RenderTarget, layer);
     real.setClearColor(0, 0);
     real.autoClear = clear;
     atOnce = true;
-    real.deferShaderBuilds = false;
+    real.playing = false;
     try {
       real.render(scene, camera);
     } finally {
       atOnce = false;
-      real.deferShaderBuilds = deferred;
+      real.playing = playing;
     }
     real.setRenderTarget(was);
     real.setClearColor(tone, alpha);
@@ -326,11 +343,12 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     census: (scene: THREE.Scene) => census(scene, real.dress as never),
     shaders: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
       if (!busy && !settled && performance.now() - from > AGAIN) ready(scene, camera);
-      return { name: "shaders", all: 1, done: Number(settled) };
+      return shadersOf(built, settled);
     },
     look: (light: () => Light, sun: THREE.DirectionalLight) => ({
       draw: (views: Frame, longer = 1, inGame = false): void => {
-        if (busy || pictures.full()) return;
+        if ((busy && !inGame) || pictures.full()) return;
+        if (inGame) built.earlier = built.done;
         if (renderer.shadowMap.needsUpdate || late) sun.shadow.needsUpdate = true;
         renderer.shadowMap.needsUpdate = late = false;
         live.time.value = uni.uT.value;
@@ -338,18 +356,13 @@ export const begin = async (canvas: HTMLCanvasElement) => {
         now.night.value = uni.uNight.value;
         now.snow.value = uni.uSeason.value.x;
         real.toneMappingExposure = moodOf(light()).exposure * longer;
-        const inner = views[views.length - 1].scene,
-          outer = views[0].kind === "city" ? views[0].scene : (street?.scene ?? inner),
-          complete = shown(outer, inner) && inGame;
-        real.deferShaderBuilds = inGame && !complete;
-        atOnce = complete;
+        real.playing = inGame;
         try {
           unmade = 0;
           paint(views);
           steady = real._shaderBuildQueue.size || unmade ? 0 : steady + 1;
         } finally {
-          atOnce = false;
-          real.deferShaderBuilds = false;
+          real.playing = false;
         }
         if (queue) pictures.send(queue.onSubmittedWorkDone());
       },
