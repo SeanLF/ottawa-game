@@ -13,7 +13,6 @@ import { barrier, fencePosts, type Line, panelBarrier, panels, without } from ".
 import { atWater, skateway } from "../water/skateway";
 import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./parts";
 import { clearOf, inMonth, monthsOf, standing, under } from "./pieces";
-import { shelved } from "../core/shelf.ts";
 import { FRONTS, signalStands } from "./signals";
 import { cityOf } from "../cities/city";
 import { hallDoors } from "../inside/halls.ts";
@@ -94,14 +93,14 @@ export const furniture = async (
       (rows[key] ?? []).filter(([kind, x, y]) => !holds(x, y, kinds[kind].name)),
       doors,
     );
-  const poles = shelved(Object.groupBy(signalStands(data.signals), (s) => cell(s.x, s.y)) as Record<string, Stand[]>);
+  const poles = Map.groupBy(signalStands(data.signals), (s) => cell(s.x, s.y));
   const at = (key: string) => {
     const had = here.get(key);
     if (had) return had;
     const made = standing(kinds, left(key)),
       [i, j] = key.split(",").map(Number);
     here.set(key, made);
-    made.stands.push(...(poles[key] ?? []));
+    made.stands.push(...(poles.get(key) ?? []));
     for (const l of drawn && fences
       ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) =>
           without(
@@ -121,10 +120,7 @@ export const furniture = async (
     return made;
   };
   let front = FRONTS[cityOf(world.get().style).street];
-  const lights = () =>
-    shelved(
-      Object.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y]))) as Record<string, Part[]>,
-    );
+  const lights = () => Map.groupBy(front.signals(data.signals), (p) => cell(...(p.foot ?? [p.x, p.y])));
   let signals = lights();
   const ground = (x: number, y: number) => height(x, y) ?? 0,
     groupedOf = (parts: readonly Part[]): Group[] =>
@@ -134,7 +130,7 @@ export const furniture = async (
       ),
     partsOf = (key: string): Part[] => [
       ...at(key).parts.map((p) => (front.as[p.shape] ? { ...p, shape: front.as[p.shape] } : p)),
-      ...(signals[key] ?? []),
+      ...(signals.get(key) ?? []),
     ];
   const guests = new Map<
     string,
