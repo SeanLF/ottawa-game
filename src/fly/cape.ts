@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RED } from "../events/guests.ts";
+import { drawnOnce } from "../packed/holding.ts";
 
 const LONG = 1.25,
   WIDE = 0.98,
@@ -25,7 +26,7 @@ const LEAF = [
   [1, 21],
   [0, 21],
 ];
-const drawn = (): THREE.CanvasTexture => {
+const drawn = (): THREE.Texture => {
   const c = document.createElement("canvas"),
     g = c.getContext("2d") as CanvasRenderingContext2D;
   c.width = c.height = 512;
@@ -36,10 +37,7 @@ const drawn = (): THREE.CanvasTexture => {
   for (const [k, [x, y]] of [...LEAF, ...LEAF.map(([x, y]) => [-x, y]).reverse()].entries())
     g[k ? "lineTo" : "moveTo"](256 + x * 17, 60 + y * 13.4);
   g.fill();
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
-  return map;
+  return drawnOnce(c, { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
 };
 export const cape = (scene: THREE.Scene) => {
   const shape = new THREE.PlaneGeometry(1, 1, ACROSS, DOWN),

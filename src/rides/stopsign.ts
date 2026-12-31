@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { boards } from "../player/calls";
+import { drawnOnce } from "../packed/holding.ts";
 
 const SIZE = 256,
   RIM = 0.9,
   THICK = 0.012,
   ARM = 0.2,
   SWINGS = 0.9;
-const face = (): THREE.CanvasTexture => {
+const face = (): THREE.Texture => {
   const sheet = document.createElement("canvas");
   sheet.width = sheet.height = SIZE;
   const c = sheet.getContext("2d");
@@ -29,10 +30,7 @@ const face = (): THREE.CanvasTexture => {
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.fillText("STOP", SIZE / 2, SIZE * 0.52, SIZE * 0.78);
-  const t = new THREE.CanvasTexture(sheet);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+  return drawnOnce(sheet, { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
 };
 export const tucked = (g: THREE.BufferGeometry, model: string): void => {
   const board = boards[model],

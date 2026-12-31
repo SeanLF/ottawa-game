@@ -33,6 +33,7 @@ import type { Roof } from "./roofplan";
 import { sills } from "./sills.ts";
 import { styles } from "./styles";
 import { Surface } from "../draw/blocks/surface.ts";
+import { drawnOnce } from "../packed/holding.ts";
 
 uni.uStyles.value = styles.length;
 styles.forEach((s, k) => {
@@ -60,9 +61,7 @@ const leaf = (() => {
     g.fill();
     g.restore();
   }
-  const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4;
-  return t;
+  return drawnOnce(c, { anisotropy: 4 });
 })();
 type F = Node<"float">;
 type V2 = Node<"vec2">;

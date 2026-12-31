@@ -7,7 +7,7 @@ import { dreamed } from "../draw/wave.ts";
 import { holds } from "../bridge/deckfloor";
 import { lay } from "../bridge/decks";
 import { block, face, type Heap, heap, raise } from "../bridge/masonry";
-import { oneDrawing } from "../draw/onecopy";
+import { drawnOnce } from "../packed/holding.ts";
 import { past } from "../core/past";
 import { halls, wellsOf } from "./concourse";
 import { shown, type When } from "./shown";
@@ -572,8 +572,7 @@ const boardOf = (name: string): THREE.Material => {
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   pen.fillText(name, 256, 43, 480);
-  const map = oneDrawing(new THREE.CanvasTexture(canvas));
-  Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
+  const map = drawnOnce(canvas, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
   return new THREE.MeshStandardMaterial({
     map,
     roughness: 0.7,

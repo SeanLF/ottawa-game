@@ -4,13 +4,14 @@ import type { Node } from "three/webgpu";
 import { lots, uni } from "../../core/core";
 import { now } from "../../draw/blocks/now.ts";
 import { Surface } from "../../draw/blocks/surface.ts";
+import { drawnOnce } from "../../packed/holding.ts";
 
 const ROOM = 400,
   ACROSS = 4,
   DOWN = 2,
   CELL = 256,
   NOTHING = new THREE.Matrix4().makeScale(0, 0, 0);
-const drawn = (): THREE.CanvasTexture => {
+const drawn = (): THREE.Texture => {
   const sheet = document.createElement("canvas"),
     pen = sheet.getContext("2d") as CanvasRenderingContext2D,
     roll = lots(77);
@@ -83,9 +84,7 @@ const drawn = (): THREE.CanvasTexture => {
       }
     pen.restore();
   }
-  const t = new THREE.CanvasTexture(sheet);
-  t.anisotropy = 8;
-  return t;
+  return drawnOnce(sheet, { anisotropy: 8 });
 };
 export interface Mover {
   x: number;
