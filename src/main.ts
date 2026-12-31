@@ -19,6 +19,7 @@ import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
 import { note, see, show } from "./core/view.ts";
 import { ease } from "./core/ease.ts";
+import { stepping } from "./core/steps.ts";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
@@ -1472,7 +1473,7 @@ const nerd = stats(renderer, gpu.real, () => ({
     speed: walker.speed(),
     scale: sharp,
   })),
-  log = report(renderer, still, buildOf(mine), probe.told),
+  log = report(renderer, still, buildOf(mine), probe.told, () => times()),
   start = performance.now();
 input.on("stats", nerd.cycle);
 if (still)
@@ -2317,6 +2318,13 @@ const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boole
   },
 ];
 const safe = fuses(reportError),
+  { run, times } = stepping(
+    [
+      { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
+      { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
+    ],
+    { safe, now: () => performance.now() },
+  ),
   FLAT = new THREE.MeshBasicMaterial({ color: 0x8899aa });
 const backdrop = behind(),
   PAGES = ["none", "world", "player"];
@@ -2369,23 +2377,11 @@ beat.start((now) => {
   flakes(snowing);
   drops(rain);
   lightning(dt);
-  if (open)
-    safe(
-      "frost",
-      () => {
-        frost.step(snow, calm);
-      },
-      undefined,
-    );
+  const stepFrame = { dt, calm, snow, open };
+  run("air", stepFrame);
   pointer.glide(dt);
   wheel.step();
-  safe(
-    "knocks",
-    () => {
-      knocks.step(dt);
-    },
-    undefined,
-  );
+  run("move", stepFrame);
   walker.step(dt);
   if (!still && curtain.phase === "open") {
     const { ride, trips, stands, speed, drift, sits } = walker.pose();
