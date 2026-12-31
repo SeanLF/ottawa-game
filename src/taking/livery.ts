@@ -2,6 +2,7 @@ import { holder } from "../core/holder.ts";
 import { mix, step, texture, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three";
+import { empty, pack, packs } from "../packed/holding.ts";
 import { oneDrawing } from "../draw/onecopy";
 import raw from "./guards.json" with { type: "json" };
 import leaf from "../draw/leaf.json" with { type: "json" };
@@ -285,9 +286,15 @@ export const dressed = (coat: string): void => {
         plate(p, high, art.plate);
       });
   });
-  const map = oneDrawing(new THREE.CanvasTexture(canvas));
-  Object.assign(map, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 });
-  uCoats.value = map;
+  const look = { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 };
+  if (!packs()) {
+    uCoats.value = Object.assign(oneDrawing(new THREE.CanvasTexture(canvas)), look);
+    return;
+  }
+  const small = empty(look);
+  void pack(small, canvas).then(() => {
+    uCoats.value = small;
+  });
 };
 
 type V3 = Node<"vec3">;

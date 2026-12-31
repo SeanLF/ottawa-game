@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { drawnOnce } from "../packed/holding.ts";
 
 const WIDE = 384,
   TALL = 48,
@@ -35,8 +36,7 @@ export const blinds = (texts: string[]) => {
     pen.fillText(place, x + WIDE * 0.37, middle, WIDE * 0.62);
     pen.restore();
   });
-  const map = new THREE.CanvasTexture(canvas);
-  Object.assign(map, {
+  const map = drawnOnce(canvas, {
     generateMipmaps: true,
     minFilter: THREE.LinearMipmapLinearFilter,
     anisotropy: 4,
