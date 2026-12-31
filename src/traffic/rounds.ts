@@ -15,16 +15,8 @@ import type { Box } from "../transit/sight";
 import { garage, packed, type Vehicle, type Yard } from "./wheels";
 import { stateOf } from "./wheel-parts";
 import rules from "../winter/winter.json";
+import { walkways, type Way } from "./walkways.ts";
 
-interface Way {
-  kind: number;
-  ends: [number, number];
-  at: number[];
-  far: number[];
-  long: number;
-  fits: boolean | null;
-  done: number;
-}
 interface Seen {
   kind: number;
   slot: number;
@@ -90,9 +82,8 @@ export const rounds = async (
     yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true),
     flashes = beacons(scene),
     throws = spray(scene, 24);
+  const { meets, near, wayAt, walked } = walkways(raw, GRID);
   const chance = lots(Math.floor(Math.random() * 1e9) + 5),
-    meets = new Map<number, number[]>(),
-    near = new Map<string, Set<number>>(),
     out2: Small[] = [],
     place = new THREE.Matrix4(),
     ahead = new THREE.Vector3(),
@@ -100,15 +91,6 @@ export const rounds = async (
     left = new THREE.Vector3(),
     tilt = new THREE.Matrix4(),
     lean = new THREE.Euler();
-  const ways: Way[] = raw.map(([kind, a, b, , ...at], k) => {
-    const far = [0];
-    for (let q = 2; q < at.length; q += 2)
-      far.push(far[far.length - 1] + Math.hypot(at[q] - at[q - 2], at[q + 1] - at[q - 1]));
-    for (const e of [a, b]) meets.set(e, [...(meets.get(e) ?? []), k]);
-    const cell = `${Math.floor(at[0] / GRID)},${Math.floor(at[1] / GRID)}`;
-    near.set(cell, (near.get(cell) ?? new Set()).add(k));
-    return { kind, ends: [a, b], at, far, long: far[far.length - 1], fits: null, done: -1e9 };
-  });
   const road = roadway(streets),
     height = (x: number, y: number) => deck(x, y) ?? land.height(x, y);
   const fits = (w: Way, row: Round): boolean => {
@@ -146,7 +128,7 @@ export const rounds = async (
       ];
     if (!here.length) return;
     const way = here[Math.floor(chance() * here.length)],
-      w = ways[way];
+      w = wayAt(way);
     if (w.long < 12 || !fits(w, row)) return;
     const forth = chance() < 0.5,
       s = w.long * (0.3 + chance() * 0.5),
@@ -207,14 +189,14 @@ export const rounds = async (
     }
   };
   const next = (m: Small): void => {
-    const w = ways[m.way],
+    const w = wayAt(m.way),
       end = w.ends[m.forth ? 1 : 0];
     w.done = uni.uT.value;
     let best = -9,
       to = m.way,
       forth = !m.forth;
     for (const k of meets.get(end) ?? []) {
-      const o = ways[k];
+      const o = wayAt(k);
       if (k === m.way || !fits(o, m.row)) continue;
       const leaves = o.ends[0] === end,
         [, , ex, ey] = along(o.at, o.far, leaves ? 0 : o.long),
@@ -254,7 +236,7 @@ export const rounds = async (
     let gx = 0,
       gy = 0;
     for (let tries = 0; tries < 12; tries += 1) {
-      const w = ways[m.way],
+      const w = wayAt(m.way),
         [x, y] = along(w.at, w.far, m.forth ? m.s : w.long - m.s);
       gx = x - m.x;
       gy = y - m.y;
@@ -276,10 +258,10 @@ export const rounds = async (
     m.v += Math.max(-3 * dt, Math.min(0.9 * dt, goal - m.v));
     m.wait = m.v < 0.1 ? m.wait + dt : 0;
     if (m.wait > m.row.patience) {
-      m.s = Math.max(0, ways[m.way].long - m.s) + LOOK * 2 + 0.2;
+      m.s = Math.max(0, wayAt(m.way).long - m.s) + LOOK * 2 + 0.2;
       m.forth = !m.forth;
       m.wait = 0;
-      if (m.s > ways[m.way].long) next(m);
+      if (m.s > wayAt(m.way).long) next(m);
     }
     const gauge = yard.list[m.kind].belts ?? 0,
       by = Math.max(-TURN * dt, Math.min(TURN * dt, turn)),
@@ -449,7 +431,7 @@ export const rounds = async (
       if (dream !== me.dream) {
         dream = me.dream;
         early = 240;
-        for (const w of ways) w.fits = null;
+        for (const w of walked.values()) w.fits = null;
       }
       early = Math.max(0, early - 1);
       flashes.begin();
