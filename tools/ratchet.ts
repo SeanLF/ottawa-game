@@ -16,10 +16,12 @@ const counts = z.strictObject({
   moduleLets: z.number(),
   swallowed: z.number(),
   jsonUnread: z.number(),
+  decisions: z.number(),
   long: z.record(z.string(), z.number()),
 });
 export type Counts = z.infer<typeof counts>;
-const SINGLE = ["casts", "moduleLets", "swallowed", "jsonUnread"] as const;
+const SINGLE = ["casts", "moduleLets", "swallowed", "jsonUnread", "decisions"] as const,
+  WIRING = "src/main.ts";
 
 type Node = { start: number; end: number };
 const checks = (object: { type: string }, name: string): boolean =>
@@ -35,7 +37,7 @@ const says = (node: unknown): boolean => {
 
 export function countsIn(path: string, source: string) {
   const program = parseSync(path, source).program,
-    found = { casts: 0, moduleLets: 0, swallowed: 0, unread: [] as string[] },
+    found = { casts: 0, moduleLets: 0, swallowed: 0, decisions: 0, unread: [] as string[] },
     imported = new Map<string, string>(),
     checked: Node[] = [],
     names: (Node & { name: string })[] = [],
@@ -48,7 +50,22 @@ export function countsIn(path: string, source: string) {
     const held = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
     if (held?.type === "VariableDeclaration" && held.kind === "let") found.moduleLets += held.declarations.length;
   }
+  const decides = () => {
+    found.decisions++;
+  };
   new Visitor({
+    IfStatement: decides,
+    ConditionalExpression: decides,
+    LogicalExpression: decides,
+    ForStatement: decides,
+    ForOfStatement: decides,
+    ForInStatement: decides,
+    WhileStatement: decides,
+    DoWhileStatement: decides,
+    SwitchCase: decides,
+    AssignmentExpression(node) {
+      if (["&&=", "||=", "??="].includes(node.operator)) found.decisions++;
+    },
     TSAsExpression(node) {
       let inner = node.expression;
       while (inner.type === "ParenthesizedExpression") inner = inner.expression;
@@ -87,7 +104,7 @@ export function countsIn(path: string, source: string) {
 }
 
 export function countAll(files: Iterable<readonly [path: string, source: string]>): Counts {
-  const all: Counts = { casts: 0, moduleLets: 0, swallowed: 0, jsonUnread: 0, long: {} },
+  const all: Counts = { casts: 0, moduleLets: 0, swallowed: 0, jsonUnread: 0, decisions: 0, long: {} },
     unread = new Set<string>();
   for (const [path, source] of files) {
     const lines = source.split("\n").length - (source.endsWith("\n") ? 1 : 0);
@@ -97,6 +114,7 @@ export function countAll(files: Iterable<readonly [path: string, source: string]
     all.casts += found.casts;
     all.moduleLets += found.moduleLets;
     all.swallowed += found.swallowed;
+    if (path === WIRING) all.decisions += found.decisions;
     if (PAGE.test(path) && !TEST.test(path)) for (const file of found.unread) unread.add(file);
   }
   all.jsonUnread = unread.size;

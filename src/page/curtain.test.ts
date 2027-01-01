@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellsWithin, closed, LAST, LATEST, readyAt, REHEARSAL, step, STEADY, withNeighbours } from "./curtain.ts";
+import {
+  awaited,
+  cellsWithin,
+  closed,
+  LAST,
+  LATEST,
+  readyAt,
+  REHEARSAL,
+  step,
+  STEADY,
+  withNeighbours,
+} from "./curtain.ts";
 
 const parts = (done: number) => [
   { name: "streets", done, all: 4 },
@@ -123,4 +134,18 @@ test("a trip is ready when every sourced cell around it is built or has failed",
     readyAt(cells, sourced, failed, () => 0),
     false,
   );
+});
+
+test("the curtain waits for the systems that are held, and for the hall only when he is in one", () => {
+  const systems: [string, boolean][] = [
+      ["crowd", false],
+      ["mall", true],
+      ["band", false],
+    ],
+    held = new Set(["crowd"]),
+    names = (indoors: boolean, elsewhere: boolean) => awaited(systems, held, indoors, elsewhere).map((p) => p.name);
+  assert.deepEqual(names(false, false), ["crowd"]);
+  assert.deepEqual(names(true, false), ["crowd", "mall"]);
+  assert.deepEqual(names(true, true), ["crowd"]);
+  assert.deepEqual(awaited(systems, held, true, false)[1], { name: "mall", all: 1, done: 1, essential: true });
 });

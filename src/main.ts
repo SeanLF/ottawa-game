@@ -2,42 +2,39 @@ import { kinds } from "./draw/kinds";
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
-import { day as date, days, lure, nooks } from "./day";
+import { day as date, days } from "./day";
 import { aftermath } from "./people/aftermath.ts";
 import { falls, tumbling } from "./physics/city.ts";
-import { bangs } from "./crash/bangs";
-import { bodyOf, crashing, type Other } from "./crash/cars";
-import { type Car, dents, wronged } from "./harm/harm";
+import { colliding } from "./crash/city.ts";
+import type { Other } from "./crash/cars";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
-import { bulk } from "./people/bolt.ts";
 import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
-import { see, show } from "./core/view.ts";
+import { see } from "./core/view.ts";
 import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./core/steps.ts";
-import { type Block, raise, raze, SHARED } from "./city/block";
+import { type Block, raze } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
 import { turns } from "./city/turns";
 import { sourced } from "./city/sourced";
 import { cover } from "./cover";
-import { cellsWithin, closed, NEAR, type Part, readyAt, step as unveil } from "./page/curtain";
-import { lacksFronts } from "./design/fronts";
+import { cellsWithin, NEAR, readyAt } from "./page/curtain";
+import { curtaining } from "./page/curtaining.ts";
+import { travelling } from "./page/travel.ts";
+import { opening } from "./page/opening.ts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./core/controls";
 import { probing } from "./draw/probe";
-import { ask, CELL, drain, HALF, lean, lifts, me, name, sunWay, still, uni } from "./core/core";
+import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./core/core";
 import { Marked, whileMarked } from "./core/marked.ts";
 import { crashes } from "./crash";
-import { cursor, type Hit } from "./page/cursor";
 import { daylight } from "./sky/daylight";
-import { bridging, type Deck, deck, deckAt, goes, lay, younger } from "./bridge/decks";
-import { parted } from "./bridge/reach.ts";
+import { type Deck, deckAt, lay, younger } from "./bridge/decks";
 import { footing } from "./people/footing";
 import { faces } from "./people/faces";
 import { far } from "./far";
@@ -53,22 +50,25 @@ import { furniture } from "./furniture";
 import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { type Buildings, buildings } from "./inside/buildings";
-import * as justice from "./inside/justice";
-import type { Stand } from "./inside/rooms";
 import { around } from "./core/around";
 import { landmarks } from "./buildings/landmarks";
 import { lights as projections } from "./lights";
-import { empty } from "./core/leave";
-import { aside, buildOf, upToDate } from "./page/news";
+import { buildOf } from "./page/news";
+import { leaving } from "./page/leaving.ts";
+import { pageFiles, touching, updating } from "./shell/updates.ts";
+import { opensLab } from "./checks/lab.ts";
 import { placed as standing } from "./placed";
 import { sprout } from "./green/plants";
-import { aimer, flooring } from "./player/aim";
-import { hands } from "./player/hands";
+import { aimer } from "./player/aim";
+import { pointing } from "./page/pointing.ts";
+import { restyling } from "./draw/restyle.ts";
+import { needing } from "./page/needed.ts";
+import { preparing } from "./page/prepare.ts";
 import { screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { around as shelter, boxesOf } from "./player/cover.ts";
-import { jolted, standing as halted } from "./harm/standing";
+import { standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { casting } from "./sky/cast.ts";
 import { sharpening } from "./detail/sharpness.ts";
@@ -78,22 +78,20 @@ import { warming } from "./page/warming.ts";
 import { asking } from "./page/asking.ts";
 import { framing } from "./page/frame.ts";
 import { straying } from "./inside/stray.ts";
-import { AT_ONCE, scenery } from "./city/scenery.ts";
+import { scenery } from "./city/scenery.ts";
 import { gifts } from "./you/gifts.ts";
 import { meet } from "./you/meeting.ts";
 import * as dusk from "./chrome/dusk";
 import { taken } from "./player/taken";
-import { sirens } from "./player/calls";
 import { rows } from "./player/move";
 import { player } from "./player/player";
-import type { Placement } from "./player/arrival";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
 import { jet } from "./planes/jet";
 import { drifting } from "./rides/drift.ts";
 import { vehicleLamps } from "./traffic/all-lamps.ts";
 import { sky } from "./fly/sky.ts";
-import { calling, signal } from "./rides/call";
+import { calling } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
 import { paving } from "./rides/paving";
@@ -106,34 +104,23 @@ import { honours } from "./feats";
 import { purse } from "./purse";
 import { money } from "./purse/rules.ts";
 import { saves } from "./saves";
-import { left } from "./saves/left.ts";
 import { discover } from "./discover";
-import { happen, onHappen } from "./core/happens.ts";
 import { resting } from "./seats";
 import { drinking } from "./drink";
 import { serves, shopping } from "./shops";
-import { arrived } from "./shell/link.ts";
-import { moveOn } from "./shell/move";
-import { onRelease } from "./shell/here.ts";
-import { newer, seldom, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { fuses } from "./draw/fuse";
-import { faultOf } from "./shell/faults";
-import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./sky/shade";
 import { detailChoice, handheld, phone, spare, tablet } from "./detail/settings";
-import { awake as staysOn } from "./detail/awake.ts";
-import { heldSystems } from "./detail/hold.ts";
-import { blinded, endings, falling, renewed, small as shrinks } from "./detail/fell.ts";
+import { blinded, endings, falling, small as shrinks } from "./detail/fell.ts";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
 import { clockwork } from "./sky/skies";
 import { weather } from "./sky/weather.ts";
 import { stats } from "./page/stats";
-import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
 import { hearing } from "./sound/hears.ts";
 import { heard } from "./events/mass/areas";
@@ -145,19 +132,34 @@ import { toLocal } from "./core/frame";
 import { formerly, formerlyAt, type Named, streetAt } from "./road/streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
-import { alarm } from "./traffic/alarm.ts";
 import { runaway } from "./street/runaway";
 import { emotes } from "./emotes";
 import { witness } from "./street/witness";
 import { watchers } from "./tricks/watchers.ts";
 import { remarks } from "./you/notices.ts";
 import { traffic } from "./traffic/traffic";
-import { type Transit, transit } from "./transit";
+import { assembly } from "./core/system.ts";
+import { ageing } from "./old/ageing.ts";
+import { buildBridges } from "./bridge/building.ts";
+import { raising } from "./city/raising.ts";
+import { surroundings } from "./wild/around.ts";
+import { around as physical } from "./physics/around.ts";
+import { joined } from "./core/joined.ts";
+import { ground } from "./city/port.ts";
+import { peopling } from "./people/system.ts";
+import { motoring } from "./traffic/system.ts";
+import { bussing } from "./transit/system.ts";
+import { chill, loads as loads_, riding, signed, still as still_, uncovered } from "./people/port.ts";
+import { birds, driven, loose, others, swept, takers } from "./traffic/port.ts";
+import { rushing } from "./player/rushing.ts";
+import { driven as driving, handing } from "./taking/driven.ts";
+import { hands } from "./player/hands";
+import { transit } from "./transit";
 import { settle, stairAt, stairs } from "./stairs";
 import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concourse";
 import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
-import { spiralAt, spirals } from "./stairs/spirals";
+import { spiralAt } from "./stairs/spirals";
 import { pierce, rooming } from "./through";
 import { coaches } from "./transit/sight";
 import type { Through } from "./through/open";
@@ -171,18 +173,13 @@ import { pondAt } from "./water/skateway";
 import { events } from "./events";
 import { parade } from "./parade";
 import { barred, frozen, iceAt } from "./rinks/ice";
-import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter/winter";
-import { end as waveEnd, front, mayStart, warmLimit } from "./draw/wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
-import { signs } from "./buildings/signs";
-import type { Town } from "./old/town";
-import { oldWave, past } from "./core/past";
+import { cityOf, LISTED, type Scene } from "./cities/city";
+import { past } from "./core/past";
 import { next } from "./neon/rules";
-import { wallsNear } from "./core/room";
 import { heft, share, weightOf } from "./traffic/weight";
 import { world } from "./core/world";
 import { gameOf } from "./core/state";
@@ -190,7 +187,7 @@ import { powers } from "./player/powers";
 import { tells } from "./player/told";
 import { yards } from "./yards";
 import { beaches } from "./beach";
-import { PUBLIC, way } from "./core/ways.ts";
+import { way } from "./core/ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
@@ -214,7 +211,7 @@ const beat = pace(
     Number(ask.get("kick") ?? 0),
   ),
   { renderer } = gpu;
-let curtain = closed(performance.now());
+const curtain = curtaining(performance.now());
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600),
   scene = new THREE.Scene(),
   json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()),
@@ -259,43 +256,17 @@ const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } 
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
 );
-const joined = <T>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => {
-  for (const l of more) if (l) for (const p of l) all.push(p);
-  return all;
-};
 const decks: Deck[] = [],
   blocks = new Marked<string, Block>();
-const put = shell(scene, blocks),
-  aged: {
-    now: Town | null;
-    asked: boolean;
-    homes: ReturnType<typeof houses> | null;
-    models: { own: ReadonlySet<number>; today: ReadonlySet<number> } | null;
-  } = { now: null, asked: false, homes: null, models: null },
-  nowhere = () => false,
-  hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
-const stand = (): ReadonlyMap<string, Block> => ((past() || oldWave()) && aged.now?.all.size ? aged.now.all : blocks);
-const ageing = (): void => {
-  bridging();
-  if (!past() && !oldWave()) {
-    aged.now?.leave();
-    return;
-  }
-  if (!aged.asked) {
-    aged.asked = true;
-    Promise.all([import("./old/town"), drives()])
-      .then(([m, { ways }]) => {
-        aged.now = m.town(scene, blocks, land.height, ways);
-      })
-      .catch((e) => {
-        console.warn("no old houses", String(e));
-        setTimeout(() => {
-          aged.asked = false;
-        }, AGAIN);
-      });
-  }
-  aged.now?.step();
-};
+const put = shell(scene, blocks);
+const old = ageing({
+    scene,
+    blocks,
+    height: () => land.height,
+    homes: () => homes,
+    again: AGAIN,
+  }),
+  { aged, stand } = old;
 const outskirts = far(scene, camera, renderer),
   beyond = late("beyond", outskirts);
 let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
@@ -333,7 +304,7 @@ const land = terrain(blocks, {
 if (ask.has("items")) (await import("./shell/items")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
 if (ask.has("corner"))
   (await import("./shell/corner")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
-const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
+const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.port.people() });
 const seen = gpu.look(day.light, heaven.sun);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {
   decks.push(...l.decks);
@@ -366,27 +337,7 @@ const steps = json<Stair[]>(way("/stairs")),
       () => {},
     ),
   ]);
-void laid.then(async () => {
-  spirals(
-    scene,
-    decks.flatMap((d) => d.spirals ?? []),
-  );
-  const all = new THREE.Group();
-  await outskirts.catch(() => null);
-  for (let left: Deck[] = decks; left.length; await wait(500)) {
-    const [near, rest] = parted(left, me.x, me.y, spare ? tablet.bridgeReach : Infinity);
-    left = rest;
-    for (const d of near) {
-      deck(all, d, decks);
-      const g = all.children[all.children.length - 1],
-        held = gather(scene, g, SHARED);
-      doors.stands(held);
-      if (g.children.length) scene.add(g);
-      if (!d.closed && younger(d)) goes(held, g, d.rings[0][0], d.when);
-    }
-    if (near.length) bridging();
-  }
-});
+void laid.then(() => buildBridges({ scene, stands: (held) => doors.stands(held), land: outskirts, decks, wait }));
 let roads: Named[] = [];
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 void json<Named[]>(way("/names")).then((l) => {
@@ -441,37 +392,28 @@ const furnishing = Promise.all([marked, laid.catch(() => null)]).then(([marks]) 
 late("day", days());
 const animals = demand("wild", () =>
   import("./wild").then(({ wild }) =>
-    wild(life, camera, {
-      height: floor.height,
-      wet: land.wet,
-      solid: land.solid,
-      posts: land.posts,
-      above: land.above,
-      deck: deckAt,
-      under: (x, y) => soil.under(x, y),
-      country: (x, y) => !land.at(x, y) && !land.coming(x, y) && (beyond.now?.country(x, y) ?? false),
-      bins: (x, y, room) => (stuff.now?.near(x, y, room) ?? []).filter((t) => t.name === "bin" || t.name === "sorting"),
-      riding: () => {
-        const { ride, laced } = walker.pose();
-        return ride ?? (laced ? "skates" : null);
-      },
-      trips: () => walker.pose().trips,
-      people: () => crowd.now?.people ?? [],
-      child: (p) => crowd.now?.child(p) ?? true,
-      grove: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.grove,
-      his: {
+    wild(
+      life,
+      camera,
+      surroundings({
+        floor,
+        land,
+        deck: deckAt,
+        soil: () => soil,
+        beyond,
+        stuff,
+        walker: () => walker,
+        walkers: { people: () => crowd.port.people() },
+        child: (p) => crowd.now?.child(p),
+        blocks,
         push: (dx, dy) => {
           site.view?.push(dx, dy);
-        },
-        wobbles: (side) => {
-          walker.rams(0.7, 2.5, side);
         },
         spills: (vx, vy, up) => {
           takes.spills(vx, vy, up);
         },
-        lies: () => walker.pose().flung !== null,
-      },
-    }),
+      }),
+    ),
   ),
 );
 const beds = bushes(
@@ -481,43 +423,46 @@ const beds = bushes(
   },
   () => Boolean(me.dream),
 );
-const crowd = late(
-  "crowd",
-  started().then(() =>
-    folk(life, {
-      ...floor,
-      variety: () => curtain.phase === "open",
-      at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)),
-      posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] =>
-        joined(
-          land.posts(x, y, 1.6),
-          frost.posts(x, y),
-          beds(x, y),
-          wheels.now?.posts(x, y),
-          buses.now?.posts(x, y),
-          loads.posts(x, y),
-          crowd.now?.herd.flatMap(bulk),
-        ),
-      lure: lure(shown, () => chillOf(world.get().month, day.air().snow)),
-      nooks: nooks(shown),
-      rush: () => {
-        const { x, y, ride, down } = walker.pose(),
-          [vx, vy] = walker.drift();
-        return ride
-          ? {
-              x,
-              y,
-              vx,
-              vy,
-              berth: rows[ride].berth,
-              dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread,
-              down: down > 0,
-            }
-          : null;
-      },
-    }),
+const systemsOf = assembly((name, after, make) =>
+  late(
+    name,
+    after
+      ? started()
+          .then(() => pause(after))
+          .then(make)
+      : started().then(make),
   ),
 );
+systemsOf.give(ground, floor);
+systemsOf.give(still_, (x, y) => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y)));
+systemsOf.give(loads_, (x, y) => loads.posts(x, y));
+systemsOf.give(
+  riding,
+  rushing(() => walker),
+);
+systemsOf.give(signed, shown);
+systemsOf.give(chill, () => chillOf(world.get().month, day.air().snow));
+systemsOf.give(uncovered, curtain.shown);
+systemsOf.give(birds, () => animals.now?.crossing() ?? []);
+systemsOf.give(
+  takers,
+  handing(() => takes, { alight: (id, at, habit) => crowd.port.alight(id, at, habit) }, runaway.from),
+);
+systemsOf.give(
+  driven,
+  driving(
+    () => walker,
+    () => takes,
+  ),
+);
+systemsOf.give(loose, () => {
+  const marching = pipers.now?.rounds() ?? [],
+    logs = loads.rounds();
+  return logs.length ? [...logs, ...marching] : marching;
+});
+systemsOf.give(swept, frost.swept);
+systemsOf.give(others, () => [...frost.small(), ...walker.train()]);
+const crowd = systemsOf.add(peopling(folk, life));
 const seats = late(
     "seats",
     started().then(() =>
@@ -619,60 +564,9 @@ const field = late(
     .then(() => import("./pitches"))
     .then(({ pitches }) => pitches(life, land.height)),
 );
-const wheels = late(
-  "wheels",
-  started()
-    .then(() => pause(500))
-    .then(() =>
-      traffic(life, {
-        ...floor,
-        people: () => {
-          const now = crowd.now;
-          const birds = animals.now?.crossing() ?? [];
-          return now
-            ? now.herd.length || birds.length
-              ? [...now.people, ...now.herd.flatMap(bulk), ...birds]
-              : now.people
-            : [];
-        },
-        drives: (r) => takes.drives(r),
-        loose: () => {
-          const marching = pipers.now?.rounds() ?? [],
-            logs = loads.rounds();
-          return logs.length ? [...logs, ...marching] : marching;
-        },
-        his: () => {
-          const { ride, face } = walker.pose();
-          return ride && taken.now
-            ? {
-                ...takes.body(ride),
-                joint: taken.now.joint,
-                face,
-                serves: taken.now.model in sirens || signal.halts > 0,
-                halts: signal.halts,
-              }
-            : null;
-        },
-        alight: (id, at, from, model) => {
-          const p = crowd.now?.alight(id, at);
-          if (p && !takes.enlist(p, model)) runaway.from(p, from);
-        },
-        swept: frost.swept,
-        buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()],
-      }),
-    ),
-);
-const buses: { now: Transit | null } = late(
-  "buses",
-  started().then(() =>
-    transit(scene, {
-      ...floor,
-      crowd: () => crowd.now?.people ?? null,
-      cars: () => wheels.now?.rides ?? [],
-      lights: () => wheels.now?.lights ?? null,
-    }),
-  ),
-);
+const wheels = systemsOf.add(motoring(traffic, life));
+const buses = systemsOf.add(bussing(transit, scene));
+systemsOf.sealed();
 const crossed = late(
   "icecross",
   started().then(() => icecross(scene)),
@@ -708,7 +602,7 @@ const vehicles = () =>
   everyVehicle({
     rides: wheels.now?.rides,
     parked: wheels.now?.parked,
-    buses: coaches(buses.now?.rides ?? []),
+    buses: coaches(buses.port.rides()),
     machines: frost.small(),
   });
 const walker = player({
@@ -723,7 +617,7 @@ const walker = player({
   camera,
   mall: (x, y) => indoor?.at(x, y) ?? null,
   rides: vehicles,
-  named: (box) => wheels.now?.named(box) ?? "bus",
+  named: (box) => wheels.port.named(box) ?? "bus",
   yields: (box, dx, dy) => {
     const street = wheels.now,
       one = street?.rides.find((r) => r === box);
@@ -739,7 +633,7 @@ const walker = player({
   },
   clashes: (box, him, at, n) => crashed.met(box, him, at, n),
   decks,
-  people: () => crowd.now?.people ?? [],
+  people: () => crowd.port.people(),
   walks: started()
     .then(() => pause(1500))
     .then(walks),
@@ -812,63 +706,17 @@ const sitting = resting(walker),
     free: (x, y) => !land.solid(x, y) && dry(floor, x, y),
     brings: (w) => takes.his(w),
   });
-const crashed = (() => {
-  const heavy = (box: object): number => {
-    const { fleet = "cars", model = fleet } = box as { fleet?: string; model?: string };
-    return heft({ fleet, model });
-  };
-  const bang = (all: readonly object[], hit: object, at: { x: number; y: number }, into: number): void => {
-    for (const one of all) if ("model" in one) dents(one as Car, at, into);
-    jolted(hit, uni.uT.value);
-    bangs(
-      { left: Math.sin(Math.atan2(at.y - me.y, at.x - me.x) - me.look), far: Math.hypot(at.x - me.x, at.y - me.y) },
-      into,
-    );
-  };
-  const cars = crashing({
-    slides: (box) => wheels.now?.slides(box) ?? null,
-    heavy,
-    speed: (box) => {
-      const v = (box as { v?: number }).v ?? 0;
-      return { vx: box.dx * v, vy: box.dy * v };
-    },
-    others: () =>
-      [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
-    world: tumbling,
-    people: () => (crowd.now?.people ?? []).filter((p) => !crowd.now?.parts.get(p)?.told),
-    free: (x, y) => !land.solid(x, y),
-    met: (a, b, at, into) => {
-      bang([a, b], b, at, into);
-    },
-    now: () => uni.uT.value,
-    wet: openWater,
-    leaves: (box, at) => {
-      const { model = "", own } = box as { model?: string; own?: number },
-        face = Math.atan2(at.y - (box as Other).y, at.x - (box as Other).x),
-        p = own === undefined ? null : crowd.now?.alight(driverOf(model, own, false).body, { ...at, face });
-      if (p) tumbling.soaks(p);
-    },
-  });
-  const met = (
-    box: object,
-    him: { vx: number; vy: number; face: number; spin: number },
-    at: { x: number; y: number },
-    n: { x: number; y: number },
-  ): ReturnType<typeof cars.met> => {
-    const { ride } = walker.pose(),
-      body = ride ? takes.body(ride) : null,
-      mine = weightOf(ride),
-      got = body?.steel
-        ? cars.met(box as Other, bodyOf({ x: me.x, y: me.y, ...him, ...body }, mine, him.spin), at, n)
-        : null;
-    if (got && share(mine, heavy(box)) === 0) {
-      bang([box], box, at, Math.hypot(him.vx, him.vy));
-      if ("model" in box) wronged.push({ car: box as Car, by: "crash" });
-    }
-    return got;
-  };
-  return { ...cars, met };
-})();
+const crashed = colliding({
+  wheels,
+  buses,
+  crowd,
+  solid: (x, y) => land.solid(x, y),
+  wet: openWater,
+  driver: (model, own) => driverOf(model, own, false).body,
+  ride: () => walker.pose().ride,
+  body: (ride) => takes.body(ride),
+  weight: weightOf,
+});
 const site = staging({
     land,
     floor,
@@ -899,7 +747,7 @@ const site = staging({
     townAt: (x, y) => townAt(x, y),
   }),
   play = games(site),
-  takes = taking(site, (x, y) => buses.now?.offers(x, y) ?? [], { canal: () => canal.now, board: walker.sit });
+  takes = taking(site, (x, y) => buses.port.offers(x, y), { canal: () => canal.now, board: walker.sit });
 const bars = drinking({
   walker,
   counter: () => {
@@ -932,27 +780,17 @@ const rehouse = (): void => {
 rehouse();
 const paces = turns(requestAnimationFrame, () => curtain.phase !== "open");
 const city = growth(blocks, {
-  raise: async (i, j, was) => {
-    const [marks, kinds] = await known;
-    await laid.catch(() => null);
-    return doors.block(
-      await raise(
-        i,
-        j,
-        {
-          scene,
-          marks: (await (await market)?.marksFor(i, j, marks)) ?? marks,
-          kinds,
-          books: put.books,
-          at: (x, y) => blocks.get(`${x},${y}`),
-          read: (lot) => homes.draws(lot) && !put.books.redone(lot.own),
-          turn: paces,
-        },
-        was,
-      ),
-      was !== undefined,
-    );
-  },
+  raise: raising({
+    scene,
+    blocks,
+    known,
+    laid,
+    block: doors.block,
+    market: () => market,
+    books: put.books,
+    homes,
+    turn: paces,
+  }),
   raze: (b) => raze(b, scene),
   goal: walker.trip,
   speed: walker.drift,
@@ -965,35 +803,16 @@ world.on((now, old) => {
   for (const b of blocks.values()) if (nordics?.covers(b.i, b.j)) city.again(b);
 });
 
-const { hit, ray, wall: wallAt } = aimer(blocks, land, camera),
-  pin = cursor(scene, camera, flooring(land)),
-  flag = cursor(scene, camera, flooring(land), true);
-let flagged: Hit | null = null;
-let aim: Hit | null = null;
-const pointer = hands(canvas, {
-  glide: false,
-  zoom: walker.closer,
-  tap: (x, y) => {
-    if (tell.tap(x, y) || world.get().camera === "photo" || world.get().game !== "none") return;
-    const room = walker.indoors(),
-      h = room ? room.hit(x, y) : hit(x, y);
-    if (h) {
-      walker.visit(h);
-      aim = h;
-      (room?.pin ?? pin).press();
-    }
-  },
-});
+const { hit, ray, wall: wallAt } = aimer(blocks, land, camera);
+const aimed = pointing({ scene, camera, land, walker: () => walker, hit, at: () => pointer.at() });
+const pointer = hands(canvas, { glide: false, zoom: walker.closer, tap: aimed.tap });
 tell.start({
   canvas: canvas,
   chip: gpu.chip,
   camera,
   things: put,
   pointer: pointer.at,
-  hit: (x, y) => {
-    const room = walker.indoors();
-    return room ? room.hit(x, y) : hit(x, y);
-  },
+  hit: aimed.under,
   around: () => blocks.values(),
   street: (x, y) => streetAt(ways(), x, y),
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""),
@@ -1003,83 +822,19 @@ tell.start({
   },
   bodies: () =>
     bodiesOf(
-      [...(wheels.now?.rides ?? []), ...frost.small()],
-      buses.now?.rides ?? [],
-      crowd.now?.people ?? [],
+      [...wheels.port.rides(), ...frost.small()],
+      buses.port.rides(),
+      crowd.port.people(),
       (x, y) => levelAt(floor, x, y) ?? 0,
     ),
 });
-const point = (dt: number): void => {
-  const room = walker.indoors(),
-    trip = walker.trip(),
-    mark = room?.pin ?? pin,
-    at = pointer.at(),
-    told = room ? null : tell.foot();
-  if (told && told !== flagged) flag.press();
-  flagged = told;
-  flag.show(dt, told);
-  if (trip && aim) {
-    mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3));
-    return;
-  }
-  aim = null;
-  const h =
-    at && !trip && !told && input.device() === "mouse" && world.get().camera !== "photo"
-      ? room
-        ? room.hit(...at)
-        : hit(...at)
-      : null;
-  mark.show(dt, h && h.far > 1.6 ? h : null);
-};
-
-world.set({ style: me.dream ? SOLAR : cityOf(world.get().style).streets === SOLAR ? TODAY : world.get().style });
-let spring: {
-  at: number | null;
-  lift: number;
-  solar: boolean;
-  until: number;
-  root: () => THREE.Object3D | null;
-  begin: () => void;
-} | null = null;
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-world.on((now, old) => {
-  if (now.style === old.style) return;
-  const city = cityOf(now.style),
-    left = cityOf(old.style),
-    dream = Number(city.streets === SOLAR),
-    was = Number(left.streets === SOLAR),
-    clocked = clockFor(now, old);
-  if (spring?.solar) uni.uWave.value.set(me.x, me.y, waveEnd, was);
-  me.dream = was;
-  uni.uNeonEnds.value.set(Number(shows(old.style, "neon")), Number(shows(now.style, "neon")));
-  uni.uOld.value.y = Number(shows(old.style, "old"));
-  uni.uOld.value.z = Number(shows(now.style, "old"));
-  const extra = city.scene,
-    root = extra ? () => extras[extra]?.now?.group ?? null : () => scene;
-  const begin = (): void => {
-    if (spring !== next) return;
-    const edge = uni.uFront.value;
-    if (next.solar) uni.uWave.value.set(edge.x, edge.y, 0, dream);
-    me.dream = dream;
-    edge.z = 0;
-    edge.w = reduce.matches ? -1 : 1;
-    next.at = performance.now();
-    if (clocked)
-      queueMicrotask(() => {
-        if (world.get().style === now.style) world.set(clocked);
-      });
-  };
-  const next: NonNullable<typeof spring> = {
-    at: null,
-    lift: me.lift,
-    solar: dream !== was,
-    until: performance.now() + warmLimit,
-    root,
-    begin,
-  };
-  spring = next;
-  uni.uFront.value.set(me.x, me.y, -1, -1);
-  if (curtain.phase !== "open") begin();
+const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
+const restyle = restyling({
+  scene,
+  camera,
+  extras,
+  admitted: (root) => doors.admitted(root),
+  covered: () => curtain.phase !== "open",
 });
 type Extras = { neon: Neon; old: Old };
 const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
@@ -1093,12 +848,11 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
       : null;
   },
 };
-const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const lampsLit = vehicleLamps(scene, {
   engined,
   long: (ride: keyof typeof rows) => rows[ride].long,
-  street: () => wheels.now?.rides ?? [],
-  buses: () => buses.now?.rides ?? [],
+  street: () => wheels.port.rides(),
+  buses: () => buses.port.rides(),
   boats: () => canal.now?.lamps() ?? [],
   flights: () => flights.now?.lamps() ?? [],
 });
@@ -1119,31 +873,6 @@ const layered = <K extends Scene>(id: K, now: number): void => {
 const turn = () => {
   world.set({ style: next(LISTED, world.get().style) });
 };
-if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
-const wave = (dt: number, clock: number, now: number): void => {
-  const w = uni.uWave.value,
-    edge = uni.uFront.value;
-  if (spring?.at === null) {
-    const root = spring.root();
-    if (mayStart(root !== null && (root === scene || doors.admitted(root)), now, spring.until)) spring.begin();
-    return;
-  }
-  if (spring && clock > 0.1) {
-    edge.z = front((now - spring.at) / 1000, spring.lift);
-    if (spring.solar) w.z = edge.z;
-    edge.w =
-      edge.z === waveEnd
-        ? 0
-        : reduce.matches || edge.z > camera.far * 2 + Math.hypot(me.x - edge.x, me.y - edge.y)
-          ? -1
-          : 1;
-    if (edge.w === 0) spring = null;
-    return;
-  }
-  if (w.z < 1e5) w.z += dt * (me.dream || clock > 0.1 ? 55 + w.z * 0.25 : 0);
-  if (!me.dream && w.w === 1) w.z = 0;
-};
-
 const later = (by: 1 | -1) => {
   const { hour } = world.get();
   world.set({ hour: nextHour(hour, by) });
@@ -1156,106 +885,16 @@ input.on("crouch", walker.crouches);
 input.on("bail", walker.bail);
 clockwork();
 
-const touched = touches(),
-  SELDOM = 600_000;
-for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"])
-  addEventListener(kind, touched.touch, { capture: true, passive: true });
-addEventListener(
-  "pointermove",
-  (e) => {
-    if (e.movementX || e.movementY) touched.touch();
-  },
-  true,
-);
-if (handheld) staysOn(touched.quiet);
-const mine = new Set(
-  [...document.querySelectorAll("script[src], link[href]")].map(
-    (e) => e.getAttribute("src") ?? e.getAttribute("href") ?? "",
-  ),
-);
-if (!still) {
-  const address = arrived(location.search);
-  if (address !== null) history.replaceState(null, "", location.pathname + address);
-  let line: EventSource | null = null;
-  const listen = () => {
-    if (PUBLIC) return;
-    line?.close();
-    line = new EventSource(aside("/news", location));
-    for (const name of ["fresh", "build"]) line.addEventListener(name, () => check());
-  };
-  const playing = (): boolean =>
-    world.get().game !== "none" || walker.pose().ride !== null || !!walker.trip() || takes.law.leaves() > 0;
-  setInterval(() => {
-    newer.calm(!playing());
-  }, 1000);
-  const newest = upToDate({
+const touched = touching(),
+  mine = pageFiles();
+if (!still)
+  updating({
     mine,
-    ask: async () => {
-      const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) });
-      return r.ok ? r.text() : "";
-    },
-    may: () =>
-      unseen({
-        hidden: document.hidden,
-        quiet: touched.quiet(),
-        playing: playing(),
-        later: newer.get().later,
-        held: handheld && curtain.phase === "open",
-      }),
-    waits: newer.wait,
-    asked: () => newer.get().asked,
-    reload: () => {
-      if (handheld) renewed();
-      moveOn(
-        () => !newer.get().asked && tell.writing(),
-        (step) => {
-          console.warn("update:", step);
-          void live.send(faultOf(`update: ${step}`, buildOf(mine)));
-        },
-      );
-    },
-    stillHere: () => {
-      window.stop();
-      listen();
-      live.follow();
-    },
+    touched,
+    walker,
+    leaves: () => takes.law.leaves(),
+    open: () => curtain.phase === "open",
   });
-  const check = (): void => {
-    if (newer.get().asked || !tell.writing()) void newest();
-  };
-  newer.on(() => {
-    if (newer.get().asked) check();
-  });
-  listen();
-  setInterval(check, PUBLIC ? SELDOM : 5000);
-  onRelease(() => {
-    setTimeout(check, 5000 + Math.random() * 25000);
-  });
-  for (const back of ["focus", "pageshow", "visibilitychange"])
-    addEventListener(back, PUBLIC ? seldom(check, SELDOM) : check);
-  addEventListener("pagehide", () => {
-    if (!left.now) sessionStorage.setItem("me", JSON.stringify(me));
-  });
-}
-addEventListener(
-  "pagehide",
-  () => {
-    beat.stop();
-    if (!still && !left.now && curtain.phase === "open") {
-      picture.paint();
-      cover.keep(picture.shot());
-    }
-    empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
-    scene.clear();
-    renderer.dispose();
-    canvas.width = canvas.height = 1;
-  },
-  { once: true },
-);
-addEventListener("pageshow", ({ persisted }) => {
-  if (persisted) location.reload();
-});
-
 const picture = pictures({
   canvas,
   scene,
@@ -1266,6 +905,15 @@ const picture = pictures({
   sorts: () => sorts,
   log: () => log,
   shown: () => curtain.phase === "open",
+});
+leaving({
+  beat,
+  picture,
+  open: () => curtain.phase === "open",
+  blocks,
+  scene,
+  renderer,
+  canvas,
 });
 saves.sees({
   picture: () => {
@@ -1283,36 +931,18 @@ let rest = true,
   clear = false;
 const townAt = (x: number, y: number): boolean =>
   readyAt(cellsWithin(x, y, NEAR, CELL), sourced, (i, j) => city.failed(i, j), doors.ready);
-const LONG = 500;
-const hide = (to: { x: number; y: number }): void => {
-  if (curtain.phase !== "open") return;
-  picture.paint();
-  cover.close(picture.shot(), to);
-  curtain = closed(performance.now());
-  sharpness.covered();
-  picture.covered();
-};
-const leave = (x: number, y: number, down = true, more: Placement = {}, cut = false): void => {
-  const open = curtain.phase === "open";
-  if (!cut && open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) {
-    walker.leave(x, y, down, more);
-    return;
-  }
-  if (!cut) hide({ x, y });
-  me.indoors = null;
-  walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
-};
-const arrive = (to: Stand): void => {
-  const { x, y } = justice.stepsOf(to.hall) ?? to;
-  hide({ x, y });
-  me.indoors = null;
-  walker.put(x, y, {
-    then: () => {
-      indoor?.admit(to);
-      if (to.look !== null) walker.turn(to.look);
-    },
-  });
-};
+const { leave, arrive } = travelling({
+  curtain,
+  picture: {
+    paint: () => picture.paint(),
+    shot: () => picture.shot(),
+    covered: () => picture.covered(),
+  },
+  sharpness: { covered: () => sharpness.covered() },
+  townAt,
+  walker,
+  indoor: () => indoor,
+});
 const ui = chrome({
   me,
   still,
@@ -1332,7 +962,7 @@ const ui = chrome({
   speed: walker.speed,
   limit: () =>
     engined(world.get().ride) && me.lift < 1 && me.indoors === null && me.dream < 0.5 && !past()
-      ? (wheels.now?.limit(me.x, me.y) ?? null)
+      ? wheels.port.limit(me.x, me.y)
       : null,
   street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street,
   roads: ways,
@@ -1363,88 +993,47 @@ const nerd = stats(renderer, gpu.real, () => ({
   start = performance.now();
 input.on("stats", nerd.cycle);
 if (still)
-  Object.assign(window, {
-    lab: Object.assign(lab, {
-      alarm,
-      justice,
-      shops: () => indoor?.shops() ?? [],
-      now: () => uni.uT.value,
-      happen,
-      onHappen,
-      knocks: () => knocks,
-      street: () => stuff.now,
-      crashed,
-      loads: () => loads,
-      traffic: () => wheels.now,
-      people: () => crowd.now,
-      takes,
-      census: () => gpu.census(scene),
-      swept: frost.swept,
-      renderer,
-      scene,
-      mall: halls,
-      indoor: () => indoor?.at() ?? null,
-      homes,
-      tiles: blocks,
-      camera,
-      THREE,
-      hit,
-      pointer,
-      beat,
-      me,
-      land,
-      floor,
-      solid: land.solid,
-      wallAt,
-      trip: walker.trip,
-      walker,
-      turn: walker.turn,
-      drowned: walker.drowned,
-      world,
-      cast: shadows.drawn,
-      sunWay,
-      frost,
-      seen,
-    }),
+  opensLab(lab, {
+    indoor: () => indoor,
+    knocks: () => knocks,
+    stuff,
+    crashed,
+    loads: () => loads,
+    wheels,
+    crowd,
+    takes,
+    gpu,
+    renderer,
+    scene,
+    mall: halls,
+    homes,
+    tiles: blocks,
+    camera,
+    hit,
+    pointer,
+    beat,
+    land,
+    floor,
+    wallAt,
+    walker,
+    frost,
+    shadows,
+    seen,
   });
 
-const HOLD: ReadonlySet<string> = new Set(heldSystems(lean, me.dream));
-const needed = (): Part[] => {
-  const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j),
-    near = cellsWithin(me.x, me.y, NEAR, CELL),
-    cells = near.filter(comes),
-    all = cells.length,
-    standing = cells.map(([i, j]) => blocks.get(`${i},${j}`)).filter((b) => b !== undefined);
-  const count = (name: string, good: (b: Block) => boolean): Part => ({
-    name,
-    all,
-    done: standing.filter(good).length,
-  });
-  const i = Math.floor(me.x / CELL),
-    j = Math.floor(me.y / CELL);
-  const underfoot =
-    sourced(i, j) && !city.failed(i, j) ? doors.ready(i, j) === 1 : (beyond.now?.there(me.x, me.y) ?? false);
-  return [
-    { name: "street underfoot", all: 1, done: Number(underfoot), essential: true },
-    { name: "blocks", all, done: standing.length },
-    count("shown", (b) => doors.ready(b.i, b.j) > 0),
-    count("houses", (b) => homes.state(b.i, b.j) !== "making"),
-    count("paving", (b) => paved?.ready(b.i, b.j) ?? !cityOf(world.get().style).paving),
-    count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
-    ...[...systems]
-      .filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors() && !indoor?.elsewhere()))
-      .map(([name, done]) => ({
-        name,
-        all: 1,
-        done: Number(done),
-        essential: name === "crowd" || (name === "mall" && inDoors()),
-      })),
-    ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []),
-    { name: "plants", all: 1, done: Number(grown) },
-    ...(inDoors() ? [] : [gpu.shaders(scene, camera)]),
-    { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
-  ];
-};
+const needed = needing({
+  blocks,
+  failed: (i, j) => city.failed(i, j),
+  doors,
+  beyond,
+  homes,
+  paved: () => paved,
+  systems,
+  inDoors,
+  indoor: () => indoor,
+  grown: () => grown,
+  shaders: () => gpu.shaders(scene, camera),
+});
 const standingTrees = (): boolean =>
   shown().some(({ grove }) => grove.count > 0 && Math.hypot(grove.x - me.x, grove.y - me.y) < limits.airNear);
 const warm = warming({
@@ -1453,9 +1042,7 @@ const warm = warming({
   rest: () => rest,
   open: () => curtain.phase === "open",
   trees: standingTrees,
-  hangs: () => {
-    if (past()) aged.now?.up.forEach(hang);
-  },
+  hangs: old.hangs,
 });
 const asks = asking({
   demand,
@@ -1483,7 +1070,7 @@ const survey = surveyor({
   inDoors,
   ui,
   look: () => tell.look(),
-  ageing,
+  ageing: old.step,
   homes,
   stand,
   nordics: () => nordics,
@@ -1508,58 +1095,40 @@ const rounds = new URLSearchParams(location.search).get("sweep"),
   broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
 if (broom) Object.assign(window, { broom });
 city.grow();
-const SETTLED = 4,
-  UPLOAD = 18;
-const hears = (): void =>
-  wakes((yes) => {
-    if (see("mute") === yes && (yes || curtain.phase === "open")) show("mute", !yes);
-  });
-if (handheld) hears();
+const SETTLED = 4;
+const unveiled = opening({
+  curtain,
+  sharpness,
+  warm,
+  picture,
+  lacking: doors.lacking,
+  mine,
+});
 const reveal = (raw: number, now: number, clock: number): void => {
-  const { phase } = curtain;
-  if (phase === "open") return;
-  curtain = unveil(curtain, now, raw, needed());
-  if (phase === "work" && curtain.phase !== "work") frames.leap(SETTLED);
-  if (curtain.phase !== "open") return;
-  sharpness.opened(clock);
-  performance.mark("open");
-  warm.opened(now);
-  if (!handheld) hears();
-  window.setTimeout(() => {
-    show("mute", deaf());
-  }, 2500);
-  picture.opened(now);
-  if (!curtain.missing.length) return;
-  const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
-  console.warn(lacking);
-  if (!still && !navigator.webdriver) void live.send(faultOf(lacking, buildOf(mine)));
+  const { rehearses, opens } = curtain.advance(now, raw, needed);
+  if (rehearses) frames.leap(SETTLED);
+  if (opens) unveiled(now, clock, opens);
 };
-const prepare = (raw: number, dt: number, now: number, clock: number): void => {
-  const from = performance.now();
-  while (drain(1, Infinity) && performance.now() - from < UPLOAD);
-  log.part("load");
-  heaven.tick();
-  day.shift(dt, now);
-  input.read(still);
-  walker.step(dt);
-  sharpness.fit();
-  find(now);
-  surveys.whole();
-  log.part("city");
-  if (inDoors())
-    safe(
-      "mall",
-      () => {
-        indoor?.step(dt, walker.eye() ?? 0, 0, []);
-      },
-      undefined,
-    );
-  beyond.now?.step(AT_ONCE, shown(), null, doors.ready, true);
-  log.part("beyond");
-  doors.step(raw, city.busy.keys(), grown, homes.state);
-  log.part("gate");
-  reveal(raw, now, clock);
-};
+const safe = fuses(reportError);
+const prepare = preparing({
+  log: () => log,
+  heaven,
+  day,
+  walker,
+  sharpness,
+  find,
+  surveys,
+  inDoors,
+  safe,
+  indoor: () => indoor,
+  beyond,
+  shown,
+  doors,
+  busy: city.busy,
+  grown: () => grown,
+  homes,
+  reveal,
+});
 emotes.begin({
   pose: walker.pose,
   turn: walker.turn,
@@ -1567,7 +1136,7 @@ emotes.begin({
     site.view?.push(dx, dy);
   },
   crowd: () => crowd.now,
-  rides: () => wheels.now?.rides ?? [],
+  rides: () => wheels.port.rides(),
 });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 watchers.begin(() => crowd.now ?? null);
@@ -1594,8 +1163,8 @@ aftermath.begin({
     site.view?.push(dx, dy);
   },
   covers: () => [
-    ...(wheels.now?.parked ?? []).filter((p) => p.car),
-    ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3),
+    ...wheels.port.parked().filter((p) => p.car),
+    ...wheels.port.rides().filter((r) => r.fleet === "cars" && r.v < 0.3),
   ],
   up: takes.rises,
   high: takes.high,
@@ -1613,10 +1182,10 @@ const sounds = hearing({
   leaves: () => takes.law.leaves(),
   day: () => date().day,
   sky: () => day.air(),
-  crowds: () => (indoor?.aloft() ? [] : (crowd.now?.people ?? [])),
+  crowds: () => (indoor?.aloft() ? [] : crowd.port.people()),
   heard,
-  wheels: () => wheels.now?.rides ?? [],
-  buses: () => buses.now?.rides ?? [],
+  wheels: () => wheels.port.rides(),
+  buses: () => buses.port.rides(),
   paved: (x, y) => deckAt(x, y) !== null,
   ramps: () => (inDoors() ? (halls()?.plan.ramps ?? null) : null),
 });
@@ -1628,7 +1197,7 @@ const knocks = crashes({
   out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(),
   rams: walker.rams,
   dims: (spots) => {
-    wheels.now?.dims(spots);
+    wheels.port.dims(spots);
   },
   scene,
   throws: tumbling,
@@ -1649,7 +1218,7 @@ shelter.now = () => {
         between: {
           walls: walker.walls(),
           cars: boxesOf(
-            [...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...halted(), ...(buses.now?.rides ?? [])],
+            [...wheels.port.rides().filter((r) => r.fleet !== "bikes"), ...halted(), ...buses.port.rides()],
             him,
           ),
           struck: (from, way, reach) => knocks.struck(from, way, reach),
@@ -1670,8 +1239,8 @@ const loads = loading({
   meets: takes.rolled,
   tips: takes.tipped,
   peace: atPeace,
-  others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
-  people: () => crowd.now?.people ?? [],
+  others: () => [...wheels.port.rides(), ...wheels.port.stands(), ...buses.port.rides()] as Other[],
+  people: () => crowd.port.people(),
 });
 const calls = calling({
   scene,
@@ -1688,36 +1257,25 @@ const calls = calling({
   street: () => wheels.now,
   load: loads.load,
 });
-tumbling.begins({
-  height: (x, y) => levelAt(floor, x, y) ?? 0,
-  walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
-  posts: land.posts,
-  wet: openWater,
-  splashes: ripples.splash,
-  free: (x, y) => !land.solid(x, y) && !walker.drowned(x, y),
-  wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
-  his: () => {
-    const { ride, x, y, z, face, goes } = walker.pose(),
-      body = ride ? takes.body(ride) : null;
-    return ride && body?.steel
-      ? {
-          ...(loads.hull() ?? { of: walker, model: ride }),
-          x,
-          y,
-          z,
-          face,
-          vx: goes.x,
-          vy: goes.y,
-          front: body.front,
-          rear: body.rear,
-          wide: body.wide,
-          heavy: weightOf(ride),
-        }
-      : null;
-  },
-});
+tumbling.begins(
+  physical({
+    level: (x, y) => levelAt(floor, x, y),
+    walls: () => walker.walls(),
+    posts: land.posts,
+    wet: openWater,
+    splashes: ripples.splash,
+    solid: (x, y) => land.solid(x, y),
+    drowned: (x, y) => walker.drowned(x, y),
+    wheeled: () => [wheels.port.rides(), buses.port.rides(), frost.small(), halted()],
+    pose: () => walker.pose(),
+    body: (ride) => takes.body(ride),
+    hull: () => loads.hull(),
+    weight: weightOf,
+    self: walker,
+  }),
+);
 const lively: readonly Step[] = [
-  peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? [])),
+  peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.port.people())),
   outdoorStep("seats", () => {
     seats.now?.step();
     onBenches.now?.();
@@ -1750,11 +1308,11 @@ const lively: readonly Step[] = [
   outdoorStep("witness", () => witness.step()),
   ...falls({ crowd, crashed, loads, ripples }),
   outdoorStep("wild", ({ calm }) => animals.now?.step(calm)),
-  outdoorStep("crowd", ({ calm }) => crowd.now?.step(calm)),
+  ...crowd.steps,
   ...sounds.talking,
-  outdoorStep("wheels", ({ calm }) => wheels.now?.step(calm)),
+  ...wheels.steps,
   outdoorStep("alarms", () => rung(uni.uT.value)),
-  outdoorStep("buses", ({ calm }) => buses.now?.step(calm)),
+  ...buses.steps,
   ...sounds.his,
   outdoorStep("flights", ({ calm }) => flights.now?.step(calm)),
 ];
@@ -1769,105 +1327,104 @@ const sight = casting({
   look: (eye) => indoor?.look(eye) ?? true,
   unshaded: () => probe.lacks("shade"),
 });
-const safe = fuses(reportError),
-  { run, times } = stepping(
-    [
-      stepIn("load", "probe", ({ now, raw }) => probe.step(now / 1000, raw, curtain.phase === "open")),
-      stepIn("load", "probed", () => sharpness.probed(probe.lacks("half"), probe.lacks("tiny"), probe.lacks("flat"))),
-      stepIn("load", "calmly", ({ now }) => {
-        rest = calmly(now, me.look);
-      }),
-      stepIn("load", "drain", () => drain(24, doors.room(), doors.time(rest))),
-      stepIn("sky", "heaven", () => heaven.tick()),
-      stepIn("sky", "day", ({ dt, now }) => day.shift(dt, now)),
-      ...airSteps,
-      { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
-      stepIn("move", "pointer", ({ dt }) => pointer.glide(dt)),
-      stepIn("move", "wheel pages", () => wheel.step()),
-      { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
-      stepIn("move", "walker", ({ dt }) => walker.step(dt)),
-      drifting({
-        still,
-        open: () => curtain.phase === "open",
-        pose: walker.pose,
-        seated: walker.seated,
-        engined: (ride) => rows[ride].engine,
-      }),
-      stepIn("move", "eyes", () => play.eyes(camera)),
-      stepIn("move", "honours", ({ now, snowing }) => honours.step(now / 1000, { out: !walker.indoors(), snowing })),
-      stepIn("move", "touched", () => touched.felt(input.down, input.stick("look"), walker.speed() > 0.2)),
-      stepIn("move", "person", ({ dt }) => person.now?.(dt, !walker.indoors())),
-      stepIn("world", "point", ({ raw }) => point(Math.min(0.05, raw / 1000))),
-      stepIn("world", "wave", ({ dt, clock, now }) => wave(dt, clock, now)),
-      {
-        name: "neon",
-        phase: "world",
-        step: ({ now }) => {
-          layered("neon", now);
-          const pose = walker.pose(),
-            { ride, x, y } = pose;
-          screened(!ride && within(beds(x, y), x, y));
-          lampsLit(uni.uNight.value, me, {
-            pose,
-            taken: taken.now?.model,
-            flight: jet.now ? jet.now.kind : null,
-            heat: sky.heat,
-          });
-        },
+const { run, times } = stepping(
+  [
+    stepIn("load", "probe", ({ now, raw }) => probe.step(now / 1000, raw, curtain.phase === "open")),
+    stepIn("load", "probed", () => sharpness.probed(probe.lacks("half"), probe.lacks("tiny"), probe.lacks("flat"))),
+    stepIn("load", "calmly", ({ now }) => {
+      rest = calmly(now, me.look);
+    }),
+    stepIn("load", "drain", () => drain(24, doors.room(), doors.time(rest))),
+    stepIn("sky", "heaven", () => heaven.tick()),
+    stepIn("sky", "day", ({ dt, now }) => day.shift(dt, now)),
+    ...airSteps,
+    { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
+    stepIn("move", "pointer", ({ dt }) => pointer.glide(dt)),
+    stepIn("move", "wheel pages", () => wheel.step()),
+    { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
+    stepIn("move", "walker", ({ dt }) => walker.step(dt)),
+    drifting({
+      still,
+      open: () => curtain.phase === "open",
+      pose: walker.pose,
+      seated: walker.seated,
+      engined: (ride) => rows[ride].engine,
+    }),
+    stepIn("move", "eyes", () => play.eyes(camera)),
+    stepIn("move", "honours", ({ now, snowing }) => honours.step(now / 1000, { out: !walker.indoors(), snowing })),
+    stepIn("move", "touched", () => touched.felt(input.down, input.stick("look"), walker.speed() > 0.2)),
+    stepIn("move", "person", ({ dt }) => person.now?.(dt, !walker.indoors())),
+    stepIn("world", "point", ({ raw }) => aimed.point(Math.min(0.05, raw / 1000))),
+    stepIn("world", "wave", ({ dt, clock, now }) => restyle.wave(dt, clock, now)),
+    {
+      name: "neon",
+      phase: "world",
+      step: ({ now }) => {
+        layered("neon", now);
+        const pose = walker.pose(),
+          { ride, x, y } = pose;
+        screened(!ride && within(beds(x, y), x, y));
+        lampsLit(uni.uNight.value, me, {
+          pose,
+          taken: taken.now?.model,
+          flight: jet.now ? jet.now.kind : null,
+          heat: sky.heat,
+        });
       },
-      { name: "old", phase: "world", step: ({ now }) => layered("old", now) },
-      sight.step,
-      stepIn("world", "fit", () => sharpness.fit()),
-      stepIn("survey", "due", surveys.due),
-      stepIn("survey", "advance", surveys.advance),
-      ...scenery({
-        camera,
-        doors,
-        props,
-        beyond,
-        gardens,
-        sands,
-        shown,
-        groves: () =>
-          joined(
-            shown().map((t) => (t.older ?? t).grove),
-            gardens.now?.groves(),
-          ),
-        view: sight.view,
-        indoors: () => walker.indoors(),
-        whole: () => Boolean(lab.whole),
-        trip: walker.trip,
-        ready: () => curtain.phase === "open",
-      }),
-      ...lively,
-      stepIn("gate", "gate", ({ raw }) => {
-        clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
-      }),
-      stepIn("draw", "paint", () => clear && !probe.lacks("paint") && picture.draw()),
-      stepIn("draw", "dusk", ({ paged }) => paged && dusk.wants() && dusk.takes(renderer.domElement)),
-      stepIn("draw", "cutting", ({ now }) => cutting.drawn(now)),
-      stepIn("draw", "tell", () => tell.drawn()),
-      stepIn("draw", "keep", ({ now }) => picture.keep(now)),
-      stepIn("draw", "meet", ({ now, paged }) => {
-        if (still) return;
-        const free =
-          clear &&
-          curtain.phase === "open" &&
-          !paged &&
-          !walker.indoors() &&
-          !walker.trip() &&
-          !probe.lacks("life") &&
-          !probe.lacks("paint") &&
-          !probe.lacks("crowd");
-        meet(now / 1000, free, camera, walker.speed(), walker.walls(), crowd.now?.people, pipers.now?.rounds());
-      }),
-      stepIn("after", "sweep", ({ now }) => doors.open() && broom?.step(now)),
-      stepIn("after", "reveal", ({ raw, now, clock }) => reveal(raw, now, clock)),
-      stepIn("after", "measure", ({ raw, clock }) => curtain.phase === "open" && sharpness.measure(raw, clock)),
-      stepIn("after", "find", ({ now }) => find(now)),
-    ],
-    { safe, now: () => performance.now() },
-  );
+    },
+    { name: "old", phase: "world", step: ({ now }) => layered("old", now) },
+    sight.step,
+    stepIn("world", "fit", () => sharpness.fit()),
+    stepIn("survey", "due", surveys.due),
+    stepIn("survey", "advance", surveys.advance),
+    ...scenery({
+      camera,
+      doors,
+      props,
+      beyond,
+      gardens,
+      sands,
+      shown,
+      groves: () =>
+        joined(
+          shown().map((t) => (t.older ?? t).grove),
+          gardens.now?.groves(),
+        ),
+      view: sight.view,
+      indoors: () => walker.indoors(),
+      whole: () => Boolean(lab.whole),
+      trip: walker.trip,
+      ready: () => curtain.phase === "open",
+    }),
+    ...lively,
+    stepIn("gate", "gate", ({ raw }) => {
+      clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
+    }),
+    stepIn("draw", "paint", () => clear && !probe.lacks("paint") && picture.draw()),
+    stepIn("draw", "dusk", ({ paged }) => paged && dusk.wants() && dusk.takes(renderer.domElement)),
+    stepIn("draw", "cutting", ({ now }) => cutting.drawn(now)),
+    stepIn("draw", "tell", () => tell.drawn()),
+    stepIn("draw", "keep", ({ now }) => picture.keep(now)),
+    stepIn("draw", "meet", ({ now, paged }) => {
+      if (still) return;
+      const free =
+        clear &&
+        curtain.phase === "open" &&
+        !paged &&
+        !walker.indoors() &&
+        !walker.trip() &&
+        !probe.lacks("life") &&
+        !probe.lacks("paint") &&
+        !probe.lacks("crowd");
+      meet(now / 1000, free, camera, walker.speed(), walker.walls(), crowd.now?.people, pipers.now?.rounds());
+    }),
+    stepIn("after", "sweep", ({ now }) => doors.open() && broom?.step(now)),
+    stepIn("after", "reveal", ({ raw, now, clock }) => reveal(raw, now, clock)),
+    stepIn("after", "measure", ({ raw, clock }) => curtain.phase === "open" && sharpness.measure(raw, clock)),
+    stepIn("after", "find", ({ now }) => find(now)),
+  ],
+  { safe, now: () => performance.now() },
+);
 gifts();
 const frames = framing({
   start,

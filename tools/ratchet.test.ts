@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Counts, countAll, countsIn, judge, shrunk } from "./ratchet.ts";
 
-const kept: Counts = { casts: 2, moduleLets: 2, swallowed: 2, jsonUnread: 2, long: { "src/a.ts": 1300 } };
+const kept: Counts = { casts: 2, moduleLets: 2, swallowed: 2, jsonUnread: 2, decisions: 2, long: { "src/a.ts": 1300 } };
 
 test("double casts, module lets and swallowed errors are counted where they are", () => {
   const found = countsIn(
@@ -17,7 +17,7 @@ go().catch((why) => console.error(why));
 try { f(); } catch {}
 try { f(); } catch { two = 0; }`,
   );
-  assert.deepEqual(found, { casts: 2, moduleLets: 3, swallowed: 3, unread: [] });
+  assert.deepEqual(found, { casts: 2, moduleLets: 3, swallowed: 3, decisions: 0, unread: [] });
 });
 
 test("a json file counts when a page module reads it past no schema", () => {
@@ -42,6 +42,21 @@ test("one json file read twice counts once, and a test does not count", () => {
     ]).jsonUnread,
     1,
   );
+});
+
+test("every branch and loop in main.ts counts, and none in another file", () => {
+  const wiring = `if (a) b();
+const c = d ? e : f, g = h && i, j = k || l, m = n ?? o;
+for (const p of q) r();
+for (let s = 0; s < 1; s++) t();
+for (const u in v) w();
+while (x) y();
+do z(); while (x);
+switch (a) { case 1: break; default: break; }
+a ??= b;
+const plain = a?.b;`;
+  assert.equal(countAll([["src/main.ts", wiring]]).decisions, 13);
+  assert.equal(countAll([["src/a.ts", wiring]]).decisions, 0);
 });
 
 test("only a file over 1200 lines is listed", () => {

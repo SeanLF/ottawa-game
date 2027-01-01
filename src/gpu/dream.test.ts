@@ -3,7 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const HOME = "src/draw/blocks/dream.ts";
-const WIRING = new Set(["src/main.ts", "src/core/core.ts"]);
+const WIRING = new Set(["src/draw/restyle.ts", "src/core/core.ts"]);
 const withoutReads = (text: string): string =>
   text
     .replace(/\bdream(?:At|ed)\(\s*uni\.uWave\.value\s*,/g, "")
