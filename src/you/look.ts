@@ -8,7 +8,7 @@ import { json } from "../core/fetch.ts";
 import { sheet } from "../people/closet";
 import { type Row, rowOf, WORN } from "../people/clothes";
 import { blended, type Fine, fineOf } from "../people/fine.ts";
-import { once } from "../people/once";
+import { once } from "../core/once";
 import { bonnetRim, helmetRim } from "../people/period.ts";
 import table from "../people/wardrobe.json";
 import { isHers } from "../people/frame.ts";

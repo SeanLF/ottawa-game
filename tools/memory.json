@@ -6,7 +6,7 @@
   "ram": 8,
   "most": {
     "page": 1080,
-    "textures": 205,
+    "textures": 186,
     "shapes": 128,
     "drawn": 2400,
     "shaded": 1000
@@ -22,7 +22,7 @@
     "rest": 3,
     "most": {
       "page": 1235,
-      "textures": 256,
+      "textures": 211,
       "shapes": 177,
       "graphics": 435
     }

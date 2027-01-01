@@ -3,6 +3,7 @@ import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import { penFor } from "../detail/sheet.ts";
 import { oneDrawing } from "../draw/onecopy";
+import { lighter } from "../packed/holding.ts";
 import { atOnce } from "./bites.ts";
 
 type Pen = CanvasRenderingContext2D;
@@ -521,5 +522,5 @@ const drawing = function* (kind: Drawn, ground = "#ffffff"): Generator<"more", T
   t.anisotropy = 8;
   t.colorSpace = THREE.SRGBColorSpace;
   made.set(key, t);
-  return t;
+  return lighter(t);
 };

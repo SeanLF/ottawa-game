@@ -7,7 +7,7 @@ import { EACH, MOVES, WIDE } from "./fine-layout.ts";
 import { phone } from "../detail/settings.ts";
 import heads from "./heads.json" with { type: "json" };
 import { lender } from "./lent.ts";
-import { forget, once } from "./once.ts";
+import { forget, once } from "../core/once.ts";
 
 export interface Fine {
   geometry: THREE.BufferGeometry;

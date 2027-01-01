@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { ready, tries } from "./ready.ts";
+import { patient, ready, tries } from "./ready.ts";
 
 test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),
@@ -147,4 +147,73 @@ test("what a left hall lets go is let go to the end, also when he leaves again b
   for (let k = 0; k < 9; k += 1) prep.run(20);
   assert.deepEqual(gone, ["first walls", "first shops", "second walls", "second shops"]);
   assert.equal(prep.busy(), false);
+});
+
+const stocks = (ask: () => Promise<string>) => {
+  let clock = 0;
+  const got: string[] = [],
+    prep = ready({ initTexture: () => {} }, new THREE.Scene(), new THREE.Camera(), () => undefined),
+    list = patient(ask, () => clock);
+  prep.add(
+    (function* () {
+      got.push(yield* list());
+    })(),
+  );
+  return {
+    got,
+    stop: prep.stop,
+    frames: (n: number) => {
+      for (let k = 0; k < n; k += 1) {
+        clock += 16;
+        prep.run(3);
+      }
+    },
+  };
+};
+const answers = (): Promise<void> => new Promise((done) => setTimeout(done));
+
+test("shops wait for the list of their furniture however late it comes", async () => {
+  const late = Promise.withResolvers<string>(),
+    shop = stocks(() => late.promise);
+  shop.frames(2000);
+  assert.deepEqual(shop.got, []);
+  late.resolve("shelves");
+  await answers();
+  shop.frames(1);
+  assert.deepEqual(shop.got, ["shelves"]);
+});
+
+test("a list that did not come is asked for again, after a pause", async (t) => {
+  let asked = 0;
+  const said = t.mock.fn(),
+    had = globalThis.reportError;
+  globalThis.reportError = said;
+  t.after(() => {
+    globalThis.reportError = had;
+  });
+  const shop = stocks(() => {
+    asked += 1;
+    return asked < 3 ? Promise.reject(new Error("no line")) : Promise.resolve("shelves");
+  });
+  await answers();
+  shop.frames(10);
+  assert.equal(asked, 1);
+  for (let k = 0; k < 4; k += 1) {
+    shop.frames(70);
+    await answers();
+  }
+  shop.frames(1);
+  assert.equal(said.mock.callCount(), 2);
+  assert.deepEqual(shop.got, ["shelves"]);
+});
+
+test("a hall left while its shops wait for the list stays empty when the list comes", async () => {
+  const late = Promise.withResolvers<string>(),
+    shop = stocks(() => late.promise);
+  shop.frames(10);
+  shop.stop();
+  late.resolve("shelves");
+  await answers();
+  shop.frames(10);
+  assert.deepEqual(shop.got, []);
 });

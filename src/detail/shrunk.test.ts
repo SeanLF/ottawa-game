@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import levels from "./levels.json" with { type: "json" };
-import { shrunk } from "./shrunk.ts";
+import { inFours, shrunk } from "./shrunk.ts";
 
 const rows = levels.tablet.hallPictures;
 
@@ -18,4 +18,9 @@ test("a picture that is already small enough is left alone", () => {
 test("a sign sheet shrinks by one factor however long it grows", () => {
   assert.deepEqual(shrunk(1024, 2048, "sign", rows), [512, 1024]);
   assert.deepEqual(shrunk(1024, 4096, "sign", rows), [512, 2048]);
+});
+
+test("the sides come to whole blocks of four, because a packed picture has no other sizes", () => {
+  assert.deepEqual(inFours(512, 307), [512, 308]);
+  assert.deepEqual(inFours(512, 1), [512, 4]);
 });

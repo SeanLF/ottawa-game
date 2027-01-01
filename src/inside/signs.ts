@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { penFor } from "../detail/sheet.ts";
 import { oneDrawing } from "../draw/onecopy";
+import { lighter } from "../packed/holding.ts";
 import { type Blueprint, heightOf } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
 import { faceOf, PROUD } from "./shaft.ts";
@@ -169,6 +170,7 @@ export const plates = (list: readonly Sign[]): THREE.Mesh | null => {
   sheet.setIndex(index);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
+  lighter(map);
   sheet.addEventListener("dispose", () => map.dispose());
   return new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }));
 };

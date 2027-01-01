@@ -495,8 +495,8 @@
       ],
       "src/green/grove.ts": [
         "new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });",
-        "new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: 0.42 }),",
-        "new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: 0.42 }),"
+        "new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: cards.cuts.seen }),",
+        "new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: cards.cuts.seen }),"
       ],
       "src/green/low-bake.ts": [
         "new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),",

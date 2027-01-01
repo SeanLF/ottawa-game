@@ -5,7 +5,7 @@ import wasm from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
 import { chipped, onChip, upload } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { free } from "../draw/onecopy";
-import { once } from "../people/once";
+import { once } from "../core/once";
 import { HOME } from "./home";
 import { leanOf } from "./lean";
 
@@ -60,7 +60,7 @@ const load = async (url: string, look: Partial<THREE.Texture>, lean: boolean): P
       t = (await loader.loadAsync(wanted)) as THREE.CompressedTexture;
     if (lean && wanted === url && spare && tablet.dropTopMip) halve(t);
     Object.assign(t, { anisotropy: spare ? tablet.anisotropy : 8, ...look });
-    if (spare) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
+    if (spare && lean) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
     return t;
   } finally {
     busy -= 1;
@@ -68,8 +68,8 @@ const load = async (url: string, look: Partial<THREE.Texture>, lean: boolean): P
     rest = window.setTimeout(leave, REST);
   }
 };
-export const unpack = async (url: string, look: Partial<THREE.Texture> = {}): Promise<THREE.Texture> => {
-  const t = await load(url, look, true);
+export const unpack = async (url: string, look: Partial<THREE.Texture> = {}, lean = true): Promise<THREE.Texture> => {
+  const t = await load(url, look, lean);
   t.onUpdate = () => {
     t.mipmaps = [];
     t.onUpdate = null;

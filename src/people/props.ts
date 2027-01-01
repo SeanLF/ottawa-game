@@ -27,7 +27,7 @@ import { type Placed, Surface } from "../draw/blocks/surface.ts";
 import FILES from "./prop-files.json" with { type: "json" };
 import { brolly } from "./brolly-skin.ts";
 import { crowds } from "./crowds.ts";
-import { once } from "./once.ts";
+import { once } from "../core/once.ts";
 
 const PROPS = [
   "umbrella",

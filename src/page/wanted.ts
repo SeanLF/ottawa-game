@@ -103,7 +103,7 @@ export const wanted = (s: Situation): [System, When][] =>
     return when ? [[row.name, when]] : [];
   });
 
-export type Job = "trees" | "paving" | "physics" | "city";
+export type Job = "trees" | "physics" | "city";
 export const nextJob = ({
   asked,
   trees,
@@ -114,7 +114,6 @@ export const nextJob = ({
   physics: boolean;
 }): [Job, When | "urgent"] => {
   if (!asked("trees") && trees()) return ["trees", "urgent"];
-  if (!asked("paving")) return ["paving", "soon"];
   if (!asked("physics") && physics) return ["physics", "soon"];
   return ["city", "soon"];
 };

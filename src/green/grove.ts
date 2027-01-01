@@ -3,8 +3,10 @@ import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { cards } from "../packed/cards.ts";
 import { modelOf } from "../packed/binary";
 import { AGAIN, packed } from "../packed/packed";
+import { foliage } from "./cards.ts";
 import { Bed, plain, range } from "./common";
 import { KINDS, type Kind } from "./kinds";
 import { firstStem } from "./stems";
@@ -26,13 +28,6 @@ export type Beds = Record<keyof typeof reach | "shade", Bed[]>;
 
 const hidden = (map: THREE.Texture | null, alphaTest: number) =>
   new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
-const loader = new THREE.TextureLoader();
-const foliage = async (name: string): Promise<THREE.Texture> =>
-  Object.assign(await loader.loadAsync(`/trees/${name}.webp`), {
-    flipY: false,
-    anisotropy: 4,
-    colorSpace: THREE.SRGBColorSpace,
-  });
 const shaped = (scene: THREE.Object3D, name: string): THREE.BufferGeometry => {
   const mesh = scene.getObjectByName(name) as THREE.Mesh,
     ink = mesh.geometry.getAttribute("_ink");
@@ -49,7 +44,7 @@ const seenIn = (
     [leaf, wood] = [
       named(
         family("leaf", "grown"),
-        new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: 0.42 }),
+        new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: cards.cuts.seen }),
       ),
       named(family("wood", "grown"), new THREE.MeshLambertMaterial({ map: maps[1] })),
     ];
@@ -70,7 +65,7 @@ const shadeIn = (scene: THREE.Scene, shapes: THREE.BufferGeometry[], map: THREE.
     scene,
     600,
     [
-      [shapes[0], hidden(map, 0.4), null],
+      [shapes[0], hidden(map, cards.cuts.shadow), null],
       [shapes[1], hidden(null, 0), null],
     ],
     "shadow",
@@ -137,7 +132,7 @@ export const treeOf = async (kind: Kind, high: number, wide: number): Promise<TH
   const [leaves, wood] = ["leaf", "wood"].map((part) => shaped(model.scene, `0-near-${part}`)),
     leafMaterial = named(
       family("leaf", "grown"),
-      new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: 0.42 }),
+      new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: cards.cuts.seen }),
     ),
     woodMaterial = named(family("wood", "grown"), new THREE.MeshLambertMaterial({ map: woodMap }));
   leafMaterial.defines = woodMaterial.defines = range(null, null);
