@@ -1,6 +1,7 @@
 import { liftRule } from "./lift.ts";
 import type { Edge } from "./along.ts";
-import type { Mesh, Shape } from "./kerbs.worker.ts";
+import type { Shape } from "./kerbs.worker.ts";
+import type { Mesh } from "./mesh.ts";
 
 type Height = (x: number, y: number) => number;
 type Spot = [x: number, y: number];
