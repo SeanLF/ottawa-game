@@ -5,6 +5,7 @@ import { frame } from "../../people/frame.ts";
 import { refit, shiftOf } from "../../you/fitted.ts";
 import { type Look, lookOf } from "../../you/look.ts";
 import { chosen, chosenKey } from "../../you/who";
+import { eased } from "../../core/curve.ts";
 import { MOVES } from "../../player/gait.ts";
 import type { Hold, Rides } from "../../player/hold";
 import { about } from "../../rides/board";
@@ -12,7 +13,7 @@ import { type Act, carriage, type Now, REACHES, type Sheet, type Walk } from "./
 import { sleeves } from "./sleeves.ts";
 import type { Piece } from "./guns.ts";
 import { WRIST } from "./sleeves.ts";
-import { eased, fired, footing, holstered, next, pulled, ready, type Wish } from "./stance.ts";
+import { fired, footing, holstered, next, pulled, ready, type Wish } from "./stance.ts";
 
 export interface Bearer {
   figure: Hold["figure"];

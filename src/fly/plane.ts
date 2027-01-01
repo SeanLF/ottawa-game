@@ -1,10 +1,11 @@
+import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { moves } from "../draw/blocks/moves.ts";
 import type { Drawer } from "../player/cycle";
 import { paint } from "../planes/look";
 import { kinds, shared } from "../planes/shapes";
 import type { Flyer } from "./flight.ts";
-import { aloft, eased, slope } from "./parts";
+import { aloft, slope } from "./parts";
 
 const RED = new THREE.Color(0xc4281c),
   STATE = 3;
@@ -27,8 +28,8 @@ export const plane = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> =>
   return (dt, p) => {
     all.visible = p !== null;
     if (!p) return;
-    tip += (Math.max(-1.1, Math.min(0.9, slope(p, 22))) - tip) * eased(4, dt);
-    sat += (Number(p.z - p.under(p.x, p.y) < 0.4) - sat) * eased(3, dt);
+    tip += (Math.max(-1.1, Math.min(0.9, slope(p, 22))) - tip) * share(4, dt);
+    sat += (Number(p.z - p.under(p.x, p.y) < 0.4) - sat) * share(3, dt);
     aloft(all, p, tip + sits[0] * sat, p.lean, -sits[1] * sat);
   };
 };

@@ -98,7 +98,6 @@ export const idles = (high: number, t: number): [from: number, to: number, share
     0.05 * (1 - Math.cos(((t - k * EVERY - before) / (EVERY - before)) * Math.PI * 4)),
   ];
 };
-export const eased = (t: number): number => MathUtils.smoothstep(t, 0, 1);
 export interface Way extends Spot {
   foot: number;
   there: number;

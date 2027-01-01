@@ -38,10 +38,6 @@ const DRAWS = 0.5,
 export const holstered = (): Stance => ({ out: 0, aim: 0, load: 0, stand: 1, raised: false, shots: [], last: -99 });
 const toward = (now: number, to: 0 | 1, seconds: number, dt: number): number =>
   to ? Math.min(1, now + dt / seconds) : Math.max(0, now - dt / seconds);
-export const eased = (t: number): number => {
-  const u = Math.max(0, Math.min(1, t));
-  return u * u * (3 - 2 * u);
-};
 export const next = (s: Stance, { on, aims, loads, speed }: Wish, t: number, dt: number): Stance => {
   const fresh = t - s.last < KEEPS,
     raised = on && s.out > READY && (aims || fresh),

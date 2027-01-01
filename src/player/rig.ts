@@ -1,4 +1,5 @@
 import { wrap } from "../core/angle.ts";
+import { smooth } from "../core/curve.ts";
 import * as THREE from "three";
 import type { Post } from "../core/room.ts";
 import { reach, swings } from "./reach.ts";
@@ -51,7 +52,6 @@ const STAYS = 1.5,
   SLIDES = 5,
   ZOOMS = 12,
   STEPS = 7;
-const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(),
     from = new THREE.Vector3(),

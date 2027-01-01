@@ -1,3 +1,4 @@
+import { smooth } from "../core/curve.ts";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { Jumped, Moved } from "./jumper.ts";
 
@@ -21,7 +22,6 @@ const STARTS = 0.25,
   MIXES = 0.18,
   MOST = 2.4,
   SOON = 8;
-const eased = (t: number): number => t * t * (3 - 2 * t);
 export const croucher = (
   { wide, acts, bones, above, rest: places, touches }: Sheet,
   given: Uint16Array,
@@ -76,9 +76,9 @@ export const croucher = (
       phase = (((phase + ((back ? -dt : dt) * Math.min(speed, most)) / metres) % 1) + 1) % 1;
       creep = (((creep + ((back ? -dt : dt) * speed * lies) / round) % 1) + 1) % 1;
       waits += dt;
-      const crawls = lies * eased(goes);
+      const crawls = lies * smooth(goes);
       act("wait", waits * acts.wait[2], true, 1);
-      act("go", phase * all, true, eased(goes));
+      act("go", phase * all, true, smooth(goes));
       act("slide", since * acts.slide[2], false, slides);
       if (crawls < 1) act("lies", waits * acts.lies[2], true, (lies - crawls) / (1 - crawls));
       act("creeps", creep * acts.creeps[1], true, crawls);

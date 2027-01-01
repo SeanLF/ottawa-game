@@ -1,8 +1,9 @@
 import { wrap } from "../../core/angle.ts";
+import { eased } from "../../core/curve.ts";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../../people/pose.ts";
 import type { Jumped } from "../../player/jumper.ts";
-import { eased, type Shot } from "./stance.ts";
+import type { Shot } from "./stance.ts";
 
 export type Name = "aim" | "steps" | "low" | "draw" | "shoot" | "reload" | "rest";
 export interface Sheet {

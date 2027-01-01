@@ -1,3 +1,4 @@
+import { smooth } from "../core/curve.ts";
 export const MOVES = "me-4";
 export const STEPS = ["walk", "run", "swift", "sprint"] as const;
 type Step = (typeof STEPS)[number];
@@ -51,8 +52,7 @@ export const gait = (): Gait => ({
   at: { stand: 0, look: 0, left: 0, right: 0 },
   idle: 0,
 });
-const smooth = (t: number): number => t * t * (3 - 2 * t),
-  near = (g: Gait): Step => STEPS[Math.round(g.rung)],
+const near = (g: Gait): Step => STEPS[Math.round(g.rung)],
   whole = (rung: number): boolean => Math.abs(rung - Math.round(rung)) < 1e-6;
 const metres = (acts: Acts, step: Step): number => {
   const [, count, fps, own] = acts[step];

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { eased } from "../core/curve.ts";
 import { type Aboard, type Seat, taps } from "./places.ts";
-import { alights, eased, HEIGHTS, idles, leaves, meant, onWay, ROWS } from "./rest.ts";
+import { alights, HEIGHTS, idles, leaves, meant, onWay, ROWS } from "./rest.ts";
 
 const me = { x: 0, y: 0, z: 70, look: 0 },
   seat = (x: number, y: number, z = 70.45, face = 0): Seat => ({ x, y, z, face });

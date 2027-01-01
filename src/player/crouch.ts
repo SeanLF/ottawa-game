@@ -1,3 +1,4 @@
+import { smooth } from "../core/curve.ts";
 import { z } from "zod";
 import raw from "./crouch.json" with { type: "json" };
 
@@ -102,9 +103,8 @@ export const slid = ({ t, from }: NonNullable<Crouch["slide"]>): number => {
   const k = Math.min(1, t / crouch.slide.lasts);
   return from + (crouch.slide.ends - from) * k * k;
 };
-const eased = (t: number): number => t * t * (3 - 2 * t);
 export const dip = ({ much, lies }: Pick<Crouch, "much" | "lies">, slides: number, tall: number): number =>
-  eased(much) * (tall - crouch.eyes) + eased(lies) * (crouch.eyes - crouch.flat.eyes) + slides * crouch.slide.sinks;
+  smooth(much) * (tall - crouch.eyes) + smooth(lies) * (crouch.eyes - crouch.flat.eyes) + slides * crouch.slide.sinks;
 const LONG = [-1.2, 0.6] as const,
   WIDE = 0.3;
 export const slopes = (
@@ -161,8 +161,8 @@ export const screened = (within: boolean): void => {
   leaves = within;
 };
 export const settles = (c: Crouch, speed: number, dt: number): void => {
-  const much = eased(c.much),
-    lies = eased(c.lies),
+  const much = smooth(c.much),
+    lies = smooth(c.lies),
     { flat } = crouch,
     less = (low: number, down: number): number => least(much, lies, low, down);
   Object.assign(now, {

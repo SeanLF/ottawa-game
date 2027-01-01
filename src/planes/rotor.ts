@@ -1,4 +1,5 @@
 import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./rotor.json" with { type: "json" };
@@ -40,8 +41,7 @@ export const rotor = z
   .parse(raw);
 export const turning = (v: number): number => rotor.turns * Math.min(1, Math.max(0, v) / rotor.speed);
 export const hovers = (r: Run, h: Helm, dt: number): Run => {
-  const share = (rate: number): number => 1 - Math.exp(-rate * dt),
-    slows = Math.exp(-rotor.settles * dt),
+  const slows = Math.exp(-rotor.settles * dt),
     still = { craft: r.craft, burns: false, fresh: false, holds: false };
   if (r.down && h.up <= 0)
     return {
@@ -63,8 +63,8 @@ export const hovers = (r: Run, h: Helm, dt: number): Run => {
     slip0 = r.slip * c - r.v * s;
   const goes = h.ahead > 0 ? h.ahead * (h.hurry ? rotor.hurry : rotor.speed) : h.ahead * rotor.back,
     across = -h.side * rotor.side * (1 - 0.8 * Math.min(1, Math.abs(r.v) / rotor.speed)),
-    v = v0 + (goes - v0) * share(h.ahead ? rotor.gain : rotor.drag),
-    slip = slip0 + (across - slip0) * share(h.side || h.ahead ? rotor.gain * 2 : rotor.drag);
+    v = v0 + (goes - v0) * share(h.ahead ? rotor.gain : rotor.drag, dt),
+    slip = slip0 + (across - slip0) * share(h.side || h.ahead ? rotor.gain * 2 : rotor.drag, dt);
   const falls = h.up * (h.hurry ? rotor.drops : rotor.sink),
     want =
       h.up > 0
@@ -74,7 +74,7 @@ export const hovers = (r: Run, h: Helm, dt: number): Run => {
             ? falls
             : Math.max(falls, -(rotor.soft + r.lift * rotor.each))
           : 0,
-    up = r.up + (want - r.up) * share(rotor.vertical),
+    up = r.up + (want - r.up) * share(rotor.vertical, dt),
     lift = Math.max(0, r.lift + up * dt);
   const nose = MathUtils.clamp(
       -(v / rotor.speed) * rotor.nods - ((goes - v) / rotor.speed) * rotor.rolls,
@@ -91,8 +91,8 @@ export const hovers = (r: Run, h: Helm, dt: number): Run => {
     v,
     slip,
     face: wrap(r.face + turn),
-    pitch: r.pitch + (nose - r.pitch) * share(rotor.tilts),
-    bank: r.bank + (lean - r.bank) * share(rotor.tilts),
+    pitch: r.pitch + (nose - r.pitch) * share(rotor.tilts, dt),
+    bank: r.bank + (lean - r.bank) * share(rotor.tilts, dt),
     lift,
     up,
     down: false,

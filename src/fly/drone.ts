@@ -1,3 +1,4 @@
+import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
@@ -6,7 +7,7 @@ import { figure } from "../player/figure";
 import { about } from "../rides/board";
 import { tinted } from "../rides/parts";
 import type { Flyer } from "./flight.ts";
-import { aloft, eased, solid } from "./parts";
+import { aloft, solid } from "./parts";
 
 const R = 0.6,
   PLANK = 0.1,
@@ -135,10 +136,10 @@ export const drone = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => 
     if (!p) return;
     const t = uni.uT.value;
     if (dt) {
-      rush += (Math.max(-1, Math.min(1, (p.ahead - was) / dt / 12)) - rush) * eased(5, dt);
+      rush += (Math.max(-1, Math.min(1, (p.ahead - was) / dt / 12)) - rush) * share(5, dt);
       was = p.ahead;
     }
-    tip += (-Math.max(-0.16, Math.min(0.3, p.ahead / 100 + rush * 0.12)) - tip) * eased(4, dt);
+    tip += (-Math.max(-0.16, Math.min(0.3, p.ahead / 100 + rush * 0.12)) - tip) * share(4, dt);
     aloft(all, p, tip, p.lean, Math.sin(t * 2.3) * row.hover);
     rotors.forEach(({ blades }, k) => {
       blades.rotation.y += (k % 2 ? 1 : -1) * 47 * dt;

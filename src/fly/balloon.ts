@@ -1,4 +1,5 @@
 import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { me as body, uni } from "../core/core";
 import { MINE } from "../people/mine";
@@ -10,7 +11,7 @@ import { burner } from "./burner";
 import { basket, cloth, FIRE, flame, MOUTH, net, rig } from "./envelope.ts";
 import type { Flyer } from "./flight.ts";
 import { type Held, type Limbs, limbs } from "./limbs.ts";
-import { aloft, eased, solid } from "./parts";
+import { aloft, solid } from "./parts";
 import { sky } from "./sky.ts";
 import { type Stance, STANCES } from "./stage.ts";
 
@@ -91,10 +92,10 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
     }
     const t = uni.uT.value,
       look = body.look - p.face;
-    burns += (Number(sky.burns) - burns) * eased(sky.burns ? 14 : 7, dt);
+    burns += (Number(sky.burns) - burns) * share(sky.burns ? 14 : 7, dt);
     sky.heat = burns > LIT ? burns : 0;
-    full += (1 - full) * eased(FILLS, dt);
-    turned += wrap(look - turned) * eased(5, dt);
+    full += (1 - full) * share(FILLS, dt);
+    turned += wrap(look - turned) * share(5, dt);
     roars(Number(sky.burns));
     aloft(all, p, Math.sin(t * 0.7) * SWINGS, p.lean + Math.sin(t * 0.53 + 1) * SWINGS, Math.sin(t * 0.8) * row.hover);
     high.scale.set(0.45 + 0.55 * full, 0.55 + 0.45 * full, 0.45 + 0.55 * full);

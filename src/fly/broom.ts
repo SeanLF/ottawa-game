@@ -1,10 +1,11 @@
+import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { tinted } from "../rides/parts";
 import type { Flyer } from "./flight.ts";
-import { aloft, eased, flying, slope, solid } from "./parts";
+import { aloft, flying, slope, solid } from "./parts";
 import { STICK } from "./stick.ts";
 
 const ASH = 0x9a6a3c,
@@ -85,8 +86,8 @@ export const broom = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => 
     all.visible = p !== null;
     if (!p) return;
     const t = uni.uT.value;
-    low += (Math.min(1, Math.max(0, p.ahead) / FAST) - low) * eased(3, dt);
-    tip += (slope(p, 7) * 0.9 + 0.07 * (1 - low) - tip) * eased(5, dt);
+    low += (Math.min(1, Math.max(0, p.ahead) / FAST) - low) * share(3, dt);
+    tip += (slope(p, 7) * 0.9 + 0.07 * (1 - low) - tip) * share(5, dt);
     aloft(
       all,
       p,

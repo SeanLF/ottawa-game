@@ -47,4 +47,3 @@ export const aloft = (all: THREE.Object3D, p: Riding, tip: number, lean: number,
 };
 export const slope = ({ rise = 0, ahead: v }: Riding, least: number): number =>
   Math.atan2(rise, Math.max(least, Math.abs(v)));
-export const eased = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);

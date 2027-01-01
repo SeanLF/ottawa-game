@@ -1,4 +1,5 @@
 import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import type { Berth } from "../rides/aside.ts";
 import type { Arms } from "./arms.ts";
 import type { Team } from "../rides/gangline.ts";
@@ -153,7 +154,6 @@ export const strain = (limit: Limit | undefined, speed: number): number =>
   limit ? Math.max(0, Math.min(1, (speed - limit.wobble) / (limit.throw - limit.wobble))) : 0;
 export const helped = (assist: Assist | undefined, go: number, speed: number): number =>
   assist ? assist.push * go * Math.max(0, Math.min(1, (assist.until - speed) / assist.fade)) : 0;
-const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 const FULL = 0.7,
   SOFTLY = 1.6,
   BENDS = 0.6,
