@@ -3,14 +3,15 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core/core";
+import { crowds as companies } from "../people/crowds.ts";
 import { type Folk, folk } from "../people/folk";
 import { happen } from "../core/happens";
-import { banks, type Seat, SITS } from "../seats/places.ts";
+import { lends, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../core/world";
 import type { Stood } from "../core/outlined.ts";
 import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
-import { comes, gait, share } from "./coming";
+import { comes, type Gait, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
 import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
@@ -106,6 +107,8 @@ export const hall = (
 ): Inside & {
   begin: (ms?: number) => void;
   drop: () => void;
+  idle: () => boolean;
+  left: () => boolean;
 } => {
   const things = laidOf(h),
     { page, own, turn } = placed(h),
@@ -214,8 +217,9 @@ export const hall = (
   sun.position.set(0.5, 0.9, 0.35);
   const lift = elevator(h, base.edges, m.wood, stand),
     turns = revolving(h, things, m.wood),
-    next = departures(h),
-    court = forecourt(h, outdoors, street);
+    next = departures(h);
+  let court: ReturnType<typeof forecourt> = null,
+    fore = false;
   all.add(shell, rest);
   scene.add(all, high, green);
   const plants = function* (): Work {
@@ -477,20 +481,35 @@ export const hall = (
     sky.color.set(0xfffaf0).lerp(new THREE.Color(0xffdfae), look.warm);
     sun.color.set(0xfff1dc).lerp(new THREE.Color(0xffc985), look.warm);
   };
-  const bank = `${h.id} ${h.style}`;
-  banks.set(bank, {
+  const freesSeats = lends(`${h.id} ${h.style}`, {
     near: () => (within() ? seats : []),
     sat: () => (within() && layers().people ? (standers?.here() ?? []).filter((g) => g.act === "sit") : []),
   });
-  const coming = gait();
+  const around = spare ? tablet.hallAround : undefined,
+    coming = gait(),
+    goes = leaving(around),
+    nearing: Nearing = {
+      far: () => Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
+      comes: false,
+      stands: false,
+    };
+  nearings.add(nearing);
   let begun = false,
+    away = false,
     asked = 0;
   if (h.fronts.length) prep.add(before());
   const begin = (ms = 0): void => {
     asked = ms;
     if (begun) return;
-    begun = true;
+    begun = nearing.stands = true;
+    performance.mark(`hall ${h.id} start`);
     prep.first(open());
+  };
+  const ages = (dt: number): Gait => {
+    const g = coming(dt, me.x, me.y, me.lift, nearing.far());
+    away = goes(dt, g) && !within();
+    nearing.comes = false;
+    return g;
   };
   const day = new THREE.Color(),
     story = (z: number) => walk.near(z),
@@ -500,6 +519,13 @@ export const hall = (
     plan,
     hall: h.id,
     begin,
+    ages,
+    stands: (yes) => {
+      base.stands(yes);
+      fore = yes;
+      if (yes) court ??= forecourt(h, outdoors, street);
+    },
+    gone: () => gone,
     souls: (z): Souls => ({ folk: crowds.find((c) => c.level === story(z).level)?.folk ?? null, standers }),
     lane: (x, y, z) => {
       const l = base.lane(x, y, z);
@@ -548,9 +574,10 @@ export const hall = (
     },
     step: (dt, z, pace, outer) => {
       const inn = within(),
-        away = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
-        g = coming(dt, me.x, me.y, me.lift, away);
-      if (!begun && (inn || comes(g, spare ? tablet.hallAround : undefined))) begin();
+        g = ages(dt),
+        { far } = g;
+      nearing.comes = comes(g, around);
+      if (!begun && (inn || (nearing.comes && (!spare || takes(nearing, nearings, tablet.hallAround))))) begin();
       if (prep.busy()) {
         const { ms, hurry } = inn
           ? { ms: whole ? BITE : opened.size ? SOON : FIRST, hurry: !whole }
@@ -563,7 +590,7 @@ export const hall = (
       const room = inn ? named(me.x, me.y, z) : "";
       if (room && room !== entered) happen("room", `${room}, ${h.name}`);
       entered = room;
-      if (!inn && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
+      if (!inn && fore && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
       court?.step(dt, inn, pace);
       if (opened.size) turns?.step(dt);
       if (!inn && !peeked()) return;
@@ -577,7 +604,7 @@ export const hall = (
       (m.glow as THREE.MeshBasicMaterial).color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
       if (h.levels.every((l) => opened.has(l.level))) lift?.step(dt, z, inn);
       if (opened.size) next?.step(world.get().hour);
-      const lively = inn || away < STIR;
+      const lively = inn || far < STIR;
       if (!lively) {
         if (stirred) for (const c of crowds) c.folk.rest();
         stirred = false;
@@ -587,18 +614,24 @@ export const hall = (
       if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
       for (const c of crowds) if (h.decks.length || Math.abs(c.level - story(z).level) < 2) c.folk.step(dt);
     },
+    idle: () => !prep.busy(),
+    left: () => begun && away && !prep.compiling(),
     drop: () => {
       if (gone) return;
       gone = true;
+      nearings.delete(nearing);
+      if (begun) performance.mark(`hall ${h.id} left`);
       dropScene(scene);
+      companies.end(scene);
       lift?.drop();
       turns?.drop();
       court?.drop();
       next?.drop();
-      banks.delete(bank);
+      freesSeats();
       outdoors.remove(doors.own);
       for (const one of brought) one.dispose();
-      for (const one of [scene, doors.own, ...inHand])
+      const mine = [all, high, green, doors.street];
+      for (const one of [...mine, doors.own, ...inHand])
         one.traverse((o) => {
           if (o instanceof THREE.InstancedMesh) o.dispose();
           else if (o instanceof THREE.Mesh) {
@@ -606,7 +639,7 @@ export const hall = (
             (o.material as THREE.Material).dispose();
           }
         });
-      scene.clear();
+      scene.remove(...mine, base.pin.own, sky, sun);
     },
   };
 };

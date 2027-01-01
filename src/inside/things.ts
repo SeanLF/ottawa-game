@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { alike, type Pictures } from "./alike.ts";
 import { contact } from "./contact";
 import { eating } from "./court";
 import { fillOf, hallOf, type Piece, type Put } from "./furnish";
@@ -44,7 +45,12 @@ export interface Goods {
   posts: (x: number, y: number, z: number) => readonly Put[];
 }
 const NONE: readonly Put[] = [];
-const shapes = new Map<string, Promise<THREE.Group>>();
+export interface Kept {
+  shapes: Map<string, Promise<THREE.Group>>;
+  pictures: Pictures;
+  brings?: (file: THREE.Object3D) => void;
+}
+const common: Kept = { shapes: new Map(), pictures: new Map() };
 const levelOf = (o: THREE.Object3D, root: THREE.Group, goods: boolean): "all" | "near" | "far" => {
   if (!goods) return "all";
   let node: THREE.Object3D | null = o,
@@ -62,6 +68,7 @@ export const things = function* (
   bring: Lay,
   ready: (g: Goods) => void,
   skin: (m: THREE.Material) => THREE.Material = (m) => m,
+  { shapes, pictures, brings }: Kept = common,
 ): Work {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     kinds = new Map<string, Put[]>(),
@@ -222,7 +229,11 @@ export const things = function* (
         shapes.get(url) ??
         (piece.file.startsWith(MADE)
           ? Promise.resolve(made(piece.id))
-          : loader.loadAsync(url).then((g) => planted(piece.id, g.scene)));
+          : loader.loadAsync(url).then(async (g) => {
+              await alike(g, pictures);
+              brings?.(g.scene);
+              return planted(piece.id, g.scene);
+            }));
     const goods = piece.file.startsWith("/models/goods/");
     shapes.set(url, had);
     had.then(
@@ -231,7 +242,7 @@ export const things = function* (
       },
       (e) => {
         left -= 1;
-        shapes.delete(url);
+        if (shapes.get(url) === had) shapes.delete(url);
         console.warn("no", piece.id, String(e));
       },
     );

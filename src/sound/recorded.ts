@@ -100,16 +100,16 @@ export const recorded = ({ play, into }: Pick<ReturnType<typeof sounds>, "play" 
         s.stop(t + SLIDES * 7);
       };
       return (much: number, way: From = { left: 0, far: 0 }, rate = 1): void => {
-        const file = waveOf(id),
-          loud = clip && much > 0 ? level(row, clip.loudness, much, way.far) * carried(way.far).loud : 0;
-        if (!clip || !file || (loud < FAINT && !on)) return;
+        const loud = clip && much > 0 ? level(row, clip.loudness, much, way.far) * carried(way.far).loud : 0;
+        if (loud < FAINT) {
+          if (on) play(end);
+          return;
+        }
+        const file = waveOf(id);
+        if (!clip || !file) return;
         play((c) => {
           const t = c.currentTime,
             door = into(c);
-          if (loud < FAINT) {
-            end(c);
-            return;
-          }
           if (on && (on.door !== door || on.voice.until < t)) end(c);
           if (!on) {
             const s = c.createBufferSource(),

@@ -9,7 +9,7 @@ import { porched } from "../through";
 import { cheeksOf, floorsOf, standsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged, useIn } from "./blueprint";
 import { canopyOf } from "./canopies";
-import { gait, slow } from "./coming";
+import { gait, left, slow } from "./coming";
 import type { Street } from "./forecourt";
 import { hall } from "./hall";
 import { HALLS } from "./halls";
@@ -27,7 +27,6 @@ import { street } from "./street";
 import type { Block } from "../city/block";
 
 const NEAR = 120,
-  FAR = 190,
   WITHIN = 3,
   ASKED = 4;
 type Hall = ReturnType<typeof hall> & { style: Style; use: string | undefined };
@@ -36,6 +35,7 @@ interface Site {
   outline: Point[][];
   now: Hall | null;
   next: Hall | null;
+  bare: boolean;
 }
 interface City {
   outdoors: THREE.Scene;
@@ -67,7 +67,7 @@ export const buildings = ({
   cars,
   puts,
 }: City) => {
-  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })),
+  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null, bare: false })),
     style = (): Style => world.get().style,
     atStyle = (h: Blueprint): Style => atPoint(style(), past(...h.at)),
     stood = ({ h }: Site): boolean => among(h.cities, atStyle(h)),
@@ -154,17 +154,18 @@ export const buildings = ({
     if (floor) stand(here.h.street + floor.z);
     else me.indoors = null;
   }
-  const tend = (s: Site, near: boolean, far: boolean): void => {
-    if (!stood(s) || (far && !near)) {
+  const tend = (s: Site, near: boolean, gone: boolean, called: boolean): void => {
+    const left = !called && s.now?.left() === true;
+    if (!stood(s) || gone) {
       for (const one of [s.now, s.next]) one?.drop();
       s.now = s.next = null;
       return;
     }
-    if (s.next && !same(s, s.next)) {
+    if (s.next && (!same(s, s.next) || (s.bare && !left))) {
       s.next.drop();
       s.next = null;
     }
-    if (s.next?.ready()) {
+    if (s.next && (s.bare ? s.next.idle() : s.next.ready())) {
       s.now?.drop();
       s.now = s.next;
       s.next = null;
@@ -174,6 +175,10 @@ export const buildings = ({
     } else if (!same(s, s.now) && !s.next) {
       s.next = build(s);
       s.next.begin();
+      s.bare = false;
+    } else if (left && !s.next) {
+      s.next = build(s);
+      s.bare = true;
     }
   };
   const coming = gait();
@@ -226,20 +231,23 @@ export const buildings = ({
       for (const s of sites) {
         const far = apart(s.outline, me.x, me.y),
           called = calls.id === s.h.id;
-        tend(s, (far < NEAR && (calm || s.now !== null)) || called, far > FAR);
+        tend(s, (far < NEAR && (calm || s.now !== null)) || called, left(far, called), called);
         if (called) s.now?.begin(ASKED);
-        if (s.now?.holds()) s.next?.begin(ASKED);
+        if (s.now?.holds() && !s.bare) s.next?.begin(ASKED);
         s.now?.stands(true);
         s.next?.stands(false);
         s.next?.step(dt, z, pace, []);
       }
-      mall()?.stands(!past());
+      const shops = mall();
+      shops?.stands(!past());
+      if (shops && left(apart(shops.outline, me.x, me.y), shops.holds())) shops.leave?.();
       row.step(dt, z, pace);
       for (const one of knocks) one();
       const h = at();
       for (const [k, one] of all().entries())
-        if (one && !(k === 0 && past()) && (one === h || !inn() || one === sites.find((s) => s.h.id === calls.id)?.now))
-          one.step(dt, z, pace, outer);
+        if (!(k === 0 && past()) && (one === h || !inn() || one === sites.find((s) => s.h.id === calls.id)?.now))
+          one?.step(dt, z, pace, outer);
+        else one?.ages?.(dt);
     },
   };
 };

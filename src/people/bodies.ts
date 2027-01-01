@@ -42,10 +42,12 @@ import { talking, uttered } from "./tongue.ts";
 import type { Rows } from "./motion";
 import { past } from "../core/past";
 import { sendRows } from "../draw/rows";
-import { fineOf, puts } from "./fine";
+import { clears, FACES, faces as lent, puts } from "./fine";
 import { faceOf } from "./face-share.ts";
 import heads from "./heads.json";
-import { type Head, headOf, lends, REACH } from "./heads";
+import { type Head, headOf, leaves, lends, REACH } from "./heads";
+import { crowds } from "./crowds.ts";
+import { nearest, type User } from "./lent.ts";
 import { type Met, type Mood, moodOf } from "./mood";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
@@ -206,6 +208,14 @@ const suitOf = (first: Person, of: { beast: boolean; faced: boolean; glow: boole
   return had;
 };
 const still = new Map<string, Uint16Array>();
+const ROWS = ["act", "wear", "prior"];
+const ends = (mesh: THREE.InstancedMesh): void => {
+  const { geometry } = mesh;
+  mesh.removeFromParent();
+  for (const name of Object.keys(geometry.attributes)) if (!ROWS.includes(name)) geometry.deleteAttribute(name);
+  geometry.setIndex(null).dispose();
+  mesh.dispose();
+};
 const instanceRows = (mesh: THREE.InstancedMesh, names: string[]) => {
   const stride = 4 * names.length;
   const rows = new THREE.InstancedInterleavedBuffer(new Float32Array(mesh.instanceMatrix.count * stride), stride);
@@ -242,6 +252,7 @@ const bodies = (
     looks = all.map(() => null as Look | null),
     rows = all.map((k) => rowOf(k.id)),
     worn = new Map<number, Wear>();
+  let over = false;
   const shape = (kind: Kind, worn: string, level: string) => {
     const file = kind.beast
       ? `/models/folk/${kind.id}-${kind.far ? level : "near"}.glb`
@@ -403,6 +414,7 @@ const bodies = (
         shape(kind, worn, "near"),
         shape(kind, worn, "far"),
       ]);
+    if (over) return;
     const skull = new THREE.Vector3(...(coats[own(kind)]?.skull ?? [0, 1.65, 0])),
       neck = new THREE.Vector3(...(moves.necks[own(kind)] ?? [0, 0, 0])),
       cut = { value: cutOf(k) },
@@ -415,7 +427,7 @@ const bodies = (
         mesh = new THREE.InstancedMesh(own, m, ROOM);
       mesh.name = kind.id;
       mesh.userData.person = person;
-      instanceRows(mesh, ["act", "wear", "prior"]);
+      instanceRows(mesh, ROWS);
       mesh.frustumCulled = false;
       mesh.receiveShadow = true;
       if (!m.transparent) casting(mesh);
@@ -434,12 +446,35 @@ const bodies = (
     looks[k] = { fine: null, near, far, shines, glow: null, worn, cut, head, skull, neck };
     await change(k);
   };
-  const faces = new Set<number>(),
-    faced1 = (k: number, look: Look, head: Head): void => {
-      if (faces.has(k)) return;
-      faces.add(k);
-      Promise.all([fineOf(own(all[k])), sheet(all[k].sheet ?? own(all[k])), motions(all[k])])
+  const faces = new Map<number, User>(),
+    left: (() => void)[] = [],
+    faced1 = (k: number, look: Look, head: Head): boolean => {
+      let stays = true;
+      const free = (): boolean => !look.fine?.userData.asked || head.fine.uGoes.value.userData.sent === true;
+      const leave = (done: () => void): void => {
+        const drop = (): void => {
+          stays = false;
+          faces.delete(k);
+          clears(head.fine);
+          if (look.fine) {
+            scene.remove(look.fine);
+            look.fine.geometry.dispose();
+            look.fine.dispose();
+            personOf(look.fine).faceMood?.dispose();
+            look.fine = null;
+          }
+          done();
+        };
+        if (drawn === uni.uT.value) left.push(drop);
+        else drop();
+      };
+      const user = { free, leave },
+        face = lent.borrow(own(all[k]), performance.now(), user);
+      if (!face) return false;
+      faces.set(k, user);
+      Promise.all([face, sheet(all[k].sheet ?? own(all[k])), motions(all[k])])
         .then(([f, map, table]) => {
+          if (!stays) return;
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
             faceMood = new THREE.DataTexture(
@@ -462,7 +497,7 @@ const bodies = (
             round1[2],
             rimOf(own(all[k]), all[k].suit ?? look.worn ?? ""),
           );
-          instanceRows(mesh, ["act", "wear", "prior"]);
+          instanceRows(mesh, ROWS);
           mesh.frustumCulled = false;
           mesh.receiveShadow = true;
           casting(mesh);
@@ -473,12 +508,13 @@ const bodies = (
         .catch((e: unknown) => {
           console.warn("a face stays coarse", all[k].id, String(e));
         });
+      return true;
     };
   weather();
   const dressing = new Map<number, Promise<void>>(),
     failed = new Map<number, number>();
   const fit = (k: number): Promise<void> => {
-    if (looks[k]) return Promise.resolve();
+    if (over || looks[k]) return Promise.resolve();
     const waiting = dressing.get(k);
     if (waiting !== undefined) return waiting;
     const next = dressed(all[k], k).finally(() => dressing.delete(k));
@@ -519,17 +555,22 @@ const bodies = (
     size = new THREE.Vector3(),
     up = new THREE.Vector3(0, 1, 0);
   const close: number[] = [],
+    near = new Map<string, number>(),
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
     met: Met = { far: 0, aside: 0, up: 0 };
   let drawn = -1,
     within1 = REACH,
+    within2 = REACH,
     nextFace = 0;
   const begin = () => {
     if (drawn === uni.uT.value) return;
+    for (const drop of left.splice(0)) drop();
     drawn = uni.uT.value;
     weather();
     within1 = close.length > rows1.most ? close.sort((a, b) => a - b)[rows1.most - 1] + 0.01 : REACH;
     close.length = 0;
+    within2 = nearest(near.values(), FACES);
+    near.clear();
     for (const l of looks)
       if (l)
         for (const m of [l.near, l.far, l.glow, l.fine])
@@ -609,10 +650,13 @@ const bodies = (
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;
     if (look.head && !plain && away < REACH && mayFace()) {
-      if (away <= within1 && (faces.has(kind) || performance.now() >= nextFace)) {
-        if (!faces.has(kind)) nextFace = performance.now() + limits.newFaceMs;
-        lends(own(all[kind]), look.head);
-        faced1(kind, look, look.head);
+      const id = own(all[kind]),
+        now = performance.now();
+      near.set(id, Math.min(away, near.get(id) ?? away));
+      if (away <= within1 && away <= within2) {
+        lent.wants(id, now);
+        if (!faces.has(kind) && now >= nextFace && faced1(kind, look, look.head)) nextFace = now + limits.newFaceMs;
+        if (faces.has(kind)) lends(id, look.head);
       }
       close.push(away);
     }
@@ -649,6 +693,7 @@ const bodies = (
       cells[mienRow + 2] = half(mood.up);
       cells[mienRow + 3] = 0;
       faceMood.needsUpdate = true;
+      fine.userData.asked = true;
       add(fine, at4, act, coat, accent, leather, extra);
     }
     return mesh.count > before && (all[kind].suit || look.worn) ? CUTS[look.cut.value] : undefined;
@@ -719,6 +764,17 @@ const bodies = (
     return k;
   };
   return {
+    ends: (): void => {
+      over = true;
+      for (const [k, user] of [...faces]) lent.back(own(all[k]), user);
+      for (const drop of left.splice(0)) drop();
+      looks.forEach((look, k) => {
+        if (!look) return;
+        if (look.head) leaves(own(all[k]), look.head);
+        for (const mesh of [look.near, look.far, look.glow]) if (mesh) ends(mesh);
+        looks[k] = null;
+      });
+    },
     all,
     swimsuit,
     born,
@@ -779,21 +835,13 @@ const bodies = (
 };
 export type Company = ReturnType<typeof bodies>;
 export const AGAIN = 8000;
-const known = new WeakMap<THREE.Scene, Promise<Company>>();
-export const company = (scene: THREE.Scene, roofed = false, bygone = past): Promise<Company> => {
-  const made =
-    known.get(scene) ??
+export const company = (scene: THREE.Scene, roofed = false, bygone = past): Promise<Company> =>
+  crowds.of(scene, "people", () =>
     Promise.all([
       json<Kind[]>("/models/folk/index.json"),
       json<Kind[]>("/models/folk/young.json"),
       json<Seats>("/models/folk/seats.json"),
       json<Coats>("/models/folk/coat-3.json"),
       json<Moves>(`/models/folk/${MOVES}.json`),
-    ]).then((all) => bodies(scene, ...all, roofed, bygone));
-  if (!known.has(scene))
-    made.catch(() => {
-      known.delete(scene);
-    });
-  known.set(scene, made);
-  return made;
-};
+    ]).then((all) => bodies(scene, ...all, roofed, bygone)),
+  );

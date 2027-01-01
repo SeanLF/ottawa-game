@@ -168,6 +168,10 @@ export const lights = (scene: THREE.Scene, shown: (file: string) => THREE.Object
     });
     scene.add(group);
     over.set(thing, group);
+    thing.addEventListener("removed", () => {
+      scene.remove(group);
+      over.delete(thing);
+    });
     return group;
   };
   const off = (): void => {

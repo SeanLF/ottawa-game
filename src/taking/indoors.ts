@@ -29,7 +29,7 @@ interface Target extends Body {
   high: boolean;
 }
 interface Range {
-  scene: Inside["scene"];
+  home: Inside;
   rack: Rack<Target> | null;
   pools: ReturnType<typeof marks> | null;
 }
@@ -130,7 +130,7 @@ export const indoors = (
     did(mountie ? "mountie" : by ? "blow" : "shot");
   };
   const loads = async (own: Range): Promise<void> => {
-    const { scene } = own,
+    const { scene } = own.home,
       [{ rack }] = await Promise.all([
         import("../games/zombies/rack"),
         house?.souls(height()).folk?.learn("undead-4"),
@@ -170,6 +170,7 @@ export const indoors = (
   };
   const away = (): void => {
     range?.rack?.stow();
+    range?.pools?.stow();
     range = null;
   };
   const bangs = (one: Inside): void => {
@@ -213,14 +214,15 @@ export const indoors = (
       house && fired === house ? { house, since: began, floor: height(), crowd: house.souls(height()).folk } : null,
     step: (dt: number, one: Inside | null, drawn: boolean, which: ArmId): void => {
       const t = uni.uT.value;
+      if (range?.home.gone?.()) away();
       if (one !== house) {
         house = one;
         if (one && one !== fired) fired = null;
       }
       if (one && drawn) {
-        if (range?.scene !== one.scene) {
+        if (range?.home.scene !== one.scene) {
           away();
-          const own: Range = (range = { scene: one.scene, rack: null, pools: null });
+          const own: Range = (range = { home: one, rack: null, pools: null });
           loads(own).catch((e: unknown) => {
             if (range === own) range = null;
             console.warn("no weapon indoors", String(e));
@@ -232,7 +234,7 @@ export const indoors = (
       while (wounds.length && wounds[0].t < t) {
         const { at } = wounds.shift()!;
         if (range)
-          (range.pools ??= marks(range.scene)).put(
+          (range.pools ??= marks(range.home.scene)).put(
             [at.x - Math.cos(at.face) * LIES, at.y - Math.sin(at.face) * LIES, at.z],
             [0, 0, 1],
             0.9 + Math.random() * 0.5,

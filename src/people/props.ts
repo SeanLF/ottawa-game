@@ -26,6 +26,8 @@ import { moves as casting } from "../draw/blocks/moves.ts";
 import { type Placed, Surface } from "../draw/blocks/surface.ts";
 import FILES from "./prop-files.json" with { type: "json" };
 import { brolly } from "./brolly-skin.ts";
+import { crowds } from "./crowds.ts";
+import { once } from "../core/once.ts";
 
 const PROPS = [
   "umbrella",
@@ -127,6 +129,23 @@ const propShape = (packs: THREE.Texture) => (): Placed => {
     up = part.greaterThan(2.5).select(bent.up, normal);
   return { at: pos, up };
 };
+const packs = () =>
+  once("packs", async () => {
+    const { bone, people } = await fetch("/models/folk/packs-1.json").then((r) => {
+        if (!r.ok) throw new Error(`the packs ${r.status}`);
+        return r.json() as Promise<Packs>;
+      }),
+      who = Object.keys(people);
+    uPacks.value = new THREE.DataTexture(
+      new Float32Array(Object.values(people).flat(2)),
+      4,
+      who.length * 2,
+      THREE.RGBAFormat,
+      THREE.FloatType,
+    );
+    uPacks.value.needsUpdate = true;
+    return { bone, who };
+  });
 const made = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const load = async (id: Prop, level: string) => {
@@ -177,19 +196,7 @@ const made = async (scene: THREE.Scene) => {
       }),
     ),
   ) as Record<Prop, Record<"near" | "far", THREE.InstancedMesh>>;
-  const { bone, people } = await fetch("/models/folk/packs-1.json").then((r) => {
-      if (!r.ok) throw new Error(`the packs ${r.status}`);
-      return r.json() as Promise<Packs>;
-    }),
-    who = Object.keys(people);
-  uPacks.value = new THREE.DataTexture(
-    new Float32Array(Object.values(people).flat(2)),
-    4,
-    who.length * 2,
-    THREE.RGBAFormat,
-    THREE.FloatType,
-  );
-  uPacks.value.needsUpdate = true;
+  const { bone, who } = await packs();
   let drawn = -1;
   const all = Object.values(kinds).flatMap((k) => Object.values(k)),
     add = (mesh: THREE.InstancedMesh, at: THREE.Matrix4, a: number, b: number, c: number, d: number) => {
@@ -204,6 +211,15 @@ const made = async (scene: THREE.Scene) => {
       sendRows(mesh.instanceMatrix, mesh.count);
     };
   return {
+    ends: (): void => {
+      for (const mesh of all) {
+        mesh.removeFromParent();
+        mesh.geometry.dispose();
+        mesh.dispose();
+      }
+      cloth.dispose();
+      wetted.dispose();
+    },
     bone,
     rowOf: (id: string, coat: boolean): number => {
       const k = who.indexOf(id);
@@ -229,9 +245,4 @@ const made = async (scene: THREE.Scene) => {
   };
 };
 export type Props = Awaited<ReturnType<typeof made>>;
-const known = new WeakMap<THREE.Scene, Promise<Props>>();
-export const props = (scene: THREE.Scene): Promise<Props> => {
-  const own = known.get(scene) ?? made(scene);
-  known.set(scene, own);
-  return own;
-};
+export const props = (scene: THREE.Scene): Promise<Props> => crowds.of(scene, "props", () => made(scene));

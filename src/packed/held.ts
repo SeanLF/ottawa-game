@@ -1,5 +1,6 @@
 const HIDDEN = 255,
-  LEAST = 2;
+  LEAST = 2,
+  SMALL = 4 * 12 * 12;
 const standing = (data: ArrayLike<number>, cut: number): number => {
   let many = 0;
   for (let q = 3; q < data.length; q += 4) if (data[q] >= cut * HIDDEN) many += 1;
@@ -8,7 +9,7 @@ const standing = (data: ArrayLike<number>, cut: number): number => {
 export const holds = (from: ArrayLike<number>, back: ArrayLike<number>, cuts: readonly number[], share: number) =>
   cuts.every((cut) => {
     const was = standing(from, cut),
-      room = was * share < LEAST && from.length <= 4 * 64 ? LEAST : was * share;
+      room = was * share < LEAST && from.length <= SMALL ? LEAST : was * share;
     return Math.abs(standing(back, cut) - was) <= room;
   });
 export const nudged = (

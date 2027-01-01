@@ -1,6 +1,6 @@
 import { shadersOf } from "./building.ts";
 import { covering } from "./covering.ts";
-import { type Counter, tellsUploads } from "./uploaded.ts";
+import { tellsUploads } from "./uploaded.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { freshSnow } from "../draw/blocks/weather.ts";
 import { census } from "./census.ts";
@@ -23,6 +23,7 @@ import { unlessLeft } from "./left.ts";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
 import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
+import { inPortions } from "./portions.ts";
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { inTurn, together } from "./room-shaders.ts";
@@ -90,9 +91,11 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer),
     retired = retiring(KEPT);
-  able.packs = spare && renderer.extensions.has("WEBGL_compressed_texture_astc");
+  able.reads = renderer.extensions.has("WEBGL_compressed_texture_astc");
+  able.packs = spare && able.reads;
   if (device) {
-    tellsUploads(real.info as unknown as Counter);
+    if (spare) inPortions(device);
+    tellsUploads(real.info);
     const make = device.createTexture.bind(device);
     device.createTexture = (how) => {
       const texture = make(how),
@@ -125,6 +128,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       portals.drop(scene);
       roomPasses.drop(scene);
       streets.drop(scene);
+      real.lighting.getNode(scene).dispose();
     });
   };
   const pipelines = real._pipelines,

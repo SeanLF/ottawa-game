@@ -2849,6 +2849,20 @@
   {
     "type": "dependency",
     "from": "src/inside/hall.ts",
+    "to": "src/people/crowds.ts",
+    "unresolvedTo": "../people/crowds.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/inside/hall.ts",
     "to": "src/people/folk.ts",
     "unresolvedTo": "../people/folk",
     "dependencyTypes": [
@@ -2877,8 +2891,36 @@
   {
     "type": "dependency",
     "from": "src/inside/index.ts",
+    "to": "src/people/crowds.ts",
+    "unresolvedTo": "../people/crowds.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/inside/index.ts",
     "to": "src/people/folk.ts",
     "unresolvedTo": "../people/folk",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/inside/mall.gpu.ts",
+    "to": "src/people/fine.ts",
+    "unresolvedTo": "../people/fine.ts",
     "dependencyTypes": [
       "local",
       "import"

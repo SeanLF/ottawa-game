@@ -2,10 +2,9 @@ interface Sent {
   data?: Sent;
   onUploadCallback?: () => void;
 }
-type Counts = (attribute: Sent) => void;
 export interface Counter {
-  createAttribute: Counts;
-  createIndexAttribute: Counts;
+  createAttribute(attribute: Sent): void;
+  createIndexAttribute(attribute: Sent): void;
 }
 export const tellsUploads = (counter: Counter): void => {
   for (const name of ["createAttribute", "createIndexAttribute"] as const) {

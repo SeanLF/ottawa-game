@@ -124,6 +124,31 @@ test("the way in goes before work that began earlier", () => {
   assert.deepEqual(done, ["way in", "people before the house"]);
 });
 
+test("what a left hall lets go is let go to the end, also when he leaves again before that", () => {
+  const prep = ready({ initTexture: () => {} }, new THREE.Scene(), new THREE.Camera(), () => undefined),
+    gone: string[] = [],
+    clears = function* (visit: string) {
+      for (const one of ["walls", "shops"]) {
+        yield "wait" as const;
+        gone.push(`${visit} ${one}`);
+      }
+    },
+    builds = function* () {
+      yield "wait" as const;
+      gone.push("built");
+    };
+  prep.lets(clears("first"));
+  prep.run(20);
+  prep.add(builds());
+  prep.clears(20);
+  assert.deepEqual(gone, ["first walls"]);
+  prep.stop();
+  prep.lets(clears("second"));
+  for (let k = 0; k < 9; k += 1) prep.run(20);
+  assert.deepEqual(gone, ["first walls", "first shops", "second walls", "second shops"]);
+  assert.equal(prep.busy(), false);
+});
+
 const stocks = (ask: () => Promise<string>) => {
   let clock = 0;
   const got: string[] = [],
@@ -136,6 +161,7 @@ const stocks = (ask: () => Promise<string>) => {
   );
   return {
     got,
+    stop: prep.stop,
     frames: (n: number) => {
       for (let k = 0; k < n; k += 1) {
         clock += 16;
@@ -179,4 +205,15 @@ test("a list that did not come is asked for again, after a pause", async (t) => 
   shop.frames(1);
   assert.equal(said.mock.callCount(), 2);
   assert.deepEqual(shop.got, ["shelves"]);
+});
+
+test("a hall left while its shops wait for the list stays empty when the list comes", async () => {
+  const late = Promise.withResolvers<string>(),
+    shop = stocks(() => late.promise);
+  shop.frames(10);
+  shop.stop();
+  late.resolve("shelves");
+  await answers();
+  shop.frames(10);
+  assert.deepEqual(shop.got, []);
 });

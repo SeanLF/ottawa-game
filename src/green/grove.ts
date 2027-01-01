@@ -12,8 +12,8 @@ import { KINDS, type Kind } from "./kinds";
 import { firstStem } from "./stems";
 import { phone } from "../detail/settings";
 import rules from "./sparse.json" with { type: "json" };
-import { sparser } from "./sparse.ts";
-import { details, forms, table } from "./stand";
+import { firstCards, sparser } from "./sparse.ts";
+import { details, type Form, forms, lookOf, table } from "./stand";
 
 export const NEAR = [30, 32, 34],
   FAR = [96, 100, 104],
@@ -39,11 +39,12 @@ const seenIn = (
   level: keyof typeof reach,
   shapes: THREE.BufferGeometry[],
   maps: THREE.Texture[],
+  form: Form,
 ): Bed => {
   const { room, into, out, receive } = reach[level],
     [leaf, wood] = [
       named(
-        family("leaf", "grown"),
+        family("leaf", lookOf(form)),
         new THREE.MeshLambertMaterial({ map: maps[0], side: THREE.DoubleSide, alphaTest: cards.cuts.seen }),
       ),
       named(family("wood", "grown"), new THREE.MeshLambertMaterial({ map: maps[1] })),
@@ -71,8 +72,8 @@ const shadeIn = (scene: THREE.Scene, shapes: THREE.BufferGeometry[], map: THREE.
     "shadow",
     false,
   );
-const partsOf = async (gltf: GLTFLoader, form: string) => {
-  const { leaf, bark } = table.forms[form as keyof typeof table.forms];
+const partsOf = async (gltf: GLTFLoader, form: Form) => {
+  const { leaf, bark } = table.forms[form];
   return Promise.all([
     modelOf(gltf, `/trees/stand-${form}.glb`),
     foliage(`sprig-${leaf}`),
@@ -84,15 +85,17 @@ const levelsOf = (
   scene: THREE.Scene,
   [model, sprig, bunch, skin]: Awaited<ReturnType<typeof partsOf>>,
   variant: number,
+  form: Form,
 ): Partial<Record<keyof Beds, Bed>> => {
   const made: Partial<Record<keyof Beds, Bed>> = {};
   for (const level of details) {
     const shapes = ["leaf", "wood"].map((part) => shaped(model.scene, `${variant}-${level}-${part}`)),
       map = table.levels[level].bunch ? bunch : sprig;
-    made[level] = seenIn(scene, level, shapes, [map, skin]);
-    if (level === "middle") made.shade = shadeIn(scene, shapes, map);
+    made[level] = seenIn(scene, level, shapes, [map, skin], form);
+    if (level === "middle")
+      made.shade = shadeIn(scene, [firstCards(shapes[0], table.forms[form].shade), shapes[1]], map);
     if (level === "light" && THIN)
-      made.sparse = seenIn(scene, "sparse", [sparser(shapes[0], rules.one, rules.wider), shapes[1]], [map, skin]);
+      made.sparse = seenIn(scene, "sparse", [sparser(shapes[0], rules.one, rules.wider), shapes[1]], [map, skin], form);
   }
   return made;
 };
@@ -101,8 +104,8 @@ export const stand = async (scene: THREE.Scene): Promise<Beds> => {
     beds: Beds = { near: [], middle: [], light: [], sparse: [], shade: [] },
     loaded = await Promise.all(forms.map((form) => partsOf(gltf, form)));
   for (const [n, parts] of loaded.entries())
-    for (const variant of table.seeds.keys())
-      for (const [level, bed] of Object.entries(levelsOf(scene, parts, variant)))
+    for (const variant of table.variants)
+      for (const [level, bed] of Object.entries(levelsOf(scene, parts, variant, forms[n])))
         beds[level as keyof Beds][n + variant * forms.length] = bed;
   return beds;
 };
@@ -122,8 +125,8 @@ const withRow = (g: THREE.BufferGeometry, high: number, wide: number, slot: numb
   return g;
 };
 export const treeOf = async (kind: Kind, high: number, wide: number): Promise<THREE.Group> => {
-  const form = (table.kinds as Record<Kind, string>)[kind],
-    { leaf, bark } = table.forms[form as keyof typeof table.forms];
+  const form = (table.kinds as Record<Kind, Form>)[kind],
+    { leaf, bark } = table.forms[form];
   const [model, leafMap, woodMap] = await Promise.all([
     modelOf(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), `/trees/stand-${form}.glb`),
     foliage(`sprig-${leaf}`),
@@ -131,7 +134,7 @@ export const treeOf = async (kind: Kind, high: number, wide: number): Promise<TH
   ]);
   const [leaves, wood] = ["leaf", "wood"].map((part) => shaped(model.scene, `0-near-${part}`)),
     leafMaterial = named(
-      family("leaf", "grown"),
+      family("leaf", lookOf(form)),
       new THREE.MeshLambertMaterial({ map: leafMap, side: THREE.DoubleSide, alphaTest: cards.cuts.seen }),
     ),
     woodMaterial = named(family("wood", "grown"), new THREE.MeshLambertMaterial({ map: woodMap }));

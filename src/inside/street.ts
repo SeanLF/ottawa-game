@@ -21,7 +21,6 @@ import type { Inside } from "./index";
 import { layout, LEVEL, planOf } from "./layout";
 import { panic } from "./panic.ts";
 import type { Point } from "./plan";
-import places from "./places.json";
 import type { Portal } from "./portal";
 import { before, type House, type Premise, premisesOf } from "./premises";
 import table from "./premises.json";
@@ -132,7 +131,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
           console.warn("no shops along the street", String(e));
         }),
     );
-    pieces.push(...(yield* listed()), ...(places.kit as unknown as Piece[]));
+    pieces.push(...(yield* listed()));
   };
   const gather = (): void => {
     if (!stands) return;

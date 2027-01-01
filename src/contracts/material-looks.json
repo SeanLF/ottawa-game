@@ -36,6 +36,7 @@
   "placed solarpunk": { "kind": "placed" },
   "placed both": { "kind": "placed" },
   "leaf-grown": { "kind": "leaf" },
+  "leaf-maple": { "kind": "leaf", "look": "maple" },
   "wood-grown": { "kind": "bark" },
   "shrub": { "kind": "shrub" },
   "shrub near": { "kind": "shrub" },
