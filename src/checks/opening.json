@@ -20,6 +20,7 @@
     "src/water/skateway-1.json",
     "src/buildings/shade-mesh.ts",
     "src/design/parts.json",
+    "src/buildings/cut.ts",
     "src/design/pieces.ts",
     "node_modules/meshoptimizer/index.js"
   ]
