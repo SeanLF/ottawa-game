@@ -3,6 +3,7 @@ import { offSegment } from "../core/solid.ts";
 import type { Plan } from "../contracts/paving.ts";
 import { type Plate, plateAt, plateOf } from "./lift.ts";
 import { facet } from "../bridge/drape.ts";
+import { addTri, emptyMesh, type Mesh, meshOf, vertex } from "./mesh.ts";
 import { stoneShape } from "./stone.ts";
 import { coordinates } from "./along.ts";
 import { quarters, type Slim, slimmed, slimReady } from "./slim.ts";
@@ -121,41 +122,6 @@ const refine = (tri: number[], height: (x: number, y: number) => number, depth =
   ];
 };
 
-export interface Mesh {
-  x: number[];
-  y: number[];
-  key: Map<string, number>;
-  tris: Set<string>;
-  index: number[];
-  edges: Map<string, { a: number; b: number; count: number; other: number }>;
-}
-
-const addTri = (mesh: Mesh, a: number, b: number, c: number): void => {
-  mesh.index.push(a, b, c);
-  for (const [u, v, w] of [
-    [a, b, c],
-    [b, c, a],
-    [c, a, b],
-  ]) {
-    const key = u < v ? `${u},${v}` : `${v},${u}`,
-      had = mesh.edges.get(key);
-    if (had) had.count += 1;
-    else mesh.edges.set(key, { a: u, b: v, count: 1, other: w });
-    mesh.tris.add(key);
-  }
-};
-
-const vertex = (mesh: Mesh, x: number, y: number): number => {
-  const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`,
-    had = mesh.key.get(key);
-  if (had !== undefined) return had;
-  const id = mesh.x.length;
-  mesh.x.push(x);
-  mesh.y.push(y);
-  mesh.key.set(key, id);
-  return id;
-};
-
 const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] => {
   const { x0, y0, span } = ask,
     { road, walk } = fields(ask),
@@ -182,7 +148,6 @@ const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] =
   return laid(plan, x0, y0, span, at).get("slab") ?? [];
 };
 
-const emptyMesh = (): Mesh => ({ x: [], y: [], key: new Map(), tris: new Set(), index: [], edges: new Map() });
 const walkMesh = (ask: Asked, height: (x: number, y: number) => number): Mesh => {
   const corners = cornerGrids(ask),
     flat = pieces(ask, corners),
@@ -193,12 +158,6 @@ const walkMesh = (ask: Asked, height: (x: number, y: number) => number): Mesh =>
   return mesh;
 };
 
-const meshOf = ({ index, positions }: Slim): Mesh => {
-  const mesh = emptyMesh();
-  for (let v = 0; v < positions.length; v += 3) vertex(mesh, positions[v], -positions[v + 2]);
-  for (let k = 0; k < index.length; k += 3) addTri(mesh, index[k], index[k + 1], index[k + 2]);
-  return mesh;
-};
 const walkShape = (
   mesh: Mesh,
   uvs: Float32Array,
