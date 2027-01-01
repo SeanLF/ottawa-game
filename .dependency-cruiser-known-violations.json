@@ -2781,7 +2781,8 @@
     "unresolvedTo": "../player/move.ts",
     "dependencyTypes": [
       "local",
-      "import"
+      "import",
+      "type-only"
     ],
     "rule": {
       "severity": "error",
