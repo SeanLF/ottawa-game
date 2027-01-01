@@ -38,7 +38,12 @@ main() {
   test -z "$(git status --porcelain)" || {
     echo "gpu has unsaved work"; exit 1
   }
-  for lane in "$@"; do git merge -q --no-edit "$lane"; done
+  for lane in "$@"; do
+    git merge -q --no-edit "$lane" || {
+      echo "$lane does not merge: bring gpu into it first; gpu is as it was"
+      git merge --abort; exit 1
+    }
+  done
   pnpm install --offline --frozen-lockfile >/dev/null
   npx depcruise src open live functions --config .dependency-cruiser.cjs --baseline --baseline-mode shrink-only >/dev/null 2>&1 || true
   node tools/ratchet.ts --shrink >/dev/null 2>&1 || true
