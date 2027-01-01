@@ -97,7 +97,7 @@ const solidsIn = (h: Stage, plan: Plan, things: ReturnType<typeof laidOf>): Plac
 };
 const madeIn = (h: Stage, things: ReturnType<typeof laidOf>): Made[] => {
   const house = kitOf();
-  for (const part of partsOf(h)) Array.from(raise(house, part, []));
+  for (const part of partsOf(h)) Array.from(raise(house, part));
   return [
     { what: "house", drawn: drawnIn(house) },
     ...things.map((t): Made => {
