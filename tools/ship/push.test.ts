@@ -36,6 +36,10 @@ function repository() {
   copyFileSync(join(import.meta.dirname, "push.sh"), join(root, "push.sh"));
   return {
     commit,
+    mark: (attributes: string) => {
+      writeFileSync(join(main, ".gitattributes"), attributes);
+      git("add", ".gitattributes");
+    },
     git,
     push: () => {
       git("checkout", "-q", "main");
@@ -50,7 +54,7 @@ function repository() {
 
 const passes: [string, (shop: ReturnType<typeof repository>) => void][] = [
   ["nothing new", () => {}],
-  ["a harmless commit", (shop) => shop.commit("harmless\n")],
+  ["a harmless commit of two paragraphs", (shop) => shop.commit("harmless\n", "a change\n\nand why")],
 ];
 for (const [name, make] of passes)
   test(`${name} passes`, () => {
@@ -73,7 +77,31 @@ const stops: [string, RegExp, (shop: ReturnType<typeof repository>) => void][] =
       shop.commit("gone\n");
     },
   ],
-  ["a private link only in a message", /look at these lines/, (shop) => shop.commit("harmless\n", `see ${LINK}`)],
+  [
+    "a private link in the second paragraph of a message",
+    /look at these lines/,
+    (shop) => shop.commit("harmless\n", `a change\n\nsee ${LINK}`),
+  ],
+  [
+    "an address that only a merge commit holds",
+    /look at these lines/,
+    (shop) => {
+      shop.git("checkout", "-q", "-b", "side");
+      shop.commit("side\n");
+      shop.git("checkout", "-q", "gpu");
+      shop.git("merge", "-q", "--no-ff", "--no-commit", "side");
+      shop.commit(`at ${ADDRESS}\n`);
+      shop.commit("gone\n");
+    },
+  ],
+  [
+    "an address in a file marked -diff",
+    /look at these lines/,
+    (shop) => {
+      shop.mark("notes -diff\n");
+      shop.commit(`at ${ADDRESS}\n`);
+    },
+  ],
   [
     "a range that cannot be read",
     /cannot be read/,
