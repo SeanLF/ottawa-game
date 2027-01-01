@@ -242,7 +242,7 @@ export const things = function* (
       },
       (e) => {
         left -= 1;
-        shapes.delete(url);
+        if (shapes.get(url) === had) shapes.delete(url);
         console.warn("no", piece.id, String(e));
       },
     );
