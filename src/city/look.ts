@@ -1,10 +1,8 @@
 import * as THREE from "three";
 import { named } from "../draw/blocks/named.ts";
-import { CELL } from "../core/core";
-import { lawn } from "../green/lawn";
-import { townly } from "../old/limits";
+import { CELL } from "../core/core.ts";
+import { townly } from "../old/limits.ts";
 import type { Roads } from "../old/ground";
-import * as paved from "../stone/stone";
 import type { Block } from "./block";
 
 const BARE = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);
@@ -16,10 +14,8 @@ const material = (
   laid: Record<string, THREE.IUniform>,
 ) => {
   const told = {
-      ...paved.uniforms,
       ...laid,
       air: tile.air,
-      grain1: lawn.grain,
       ...roads,
       kerb: { value: tile.kerb },
       mask: { value: mask },

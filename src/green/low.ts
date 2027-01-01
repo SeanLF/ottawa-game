@@ -36,7 +36,6 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { packed } from "../packed/packed";
 import { LOW, type Low } from "./kinds";
 import { drawnAt, seat, steep } from "./ground";
-import { sow } from "./lawn";
 import { Bed, plain, ROW, year } from "./common";
 
 type F = Node<"float">;
@@ -452,9 +451,6 @@ const spread = (fine: Bed, core: Bed, view: THREE.Frustum) => {
 };
 const ball = new THREE.Sphere();
 export const lows = (scene: THREE.Scene) => {
-  sow().catch((e) => {
-    console.error("no lawn grain", e);
-  });
   return build(scene)
     .then((b) => {
       beds = b;
