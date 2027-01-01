@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
+import { halved } from "../city/channels.ts";
 import { CELL, opaque } from "../core/core";
 import type { Net, Strip } from "./net";
 import { FAR, inked, relaid } from "./roadbed";
@@ -87,7 +88,7 @@ export const beds = ({ kept, gone, lost }: Net) => {
       needsUpdate: true,
     });
     laid.set(block, { ...roads, was: [roads.drive.value, roads.pave.value] });
-    roads.drive.value = drive;
+    roads.drive.value = halved(drive);
     roads.pave.value = side;
   };
   return {
