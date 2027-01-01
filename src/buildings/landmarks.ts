@@ -29,6 +29,7 @@ import halls from "../transit/halls.json" with { type: "json" };
 import looks from "../parts/looks.json" with { type: "json" };
 import { fileOf } from "../stone/coursed";
 import { loadLevel, type Level as ModelLevel } from "./landmark-model";
+import { asks, levelAt, spare as mayGo, until, watch } from "./level.ts";
 import { works } from "./works";
 import { quieten } from "../neon/quiet";
 import { world } from "../core/world";
@@ -39,6 +40,7 @@ type Level = ModelLevel;
 interface Placed extends Mark {
   made: Partial<Record<Level, THREE.Object3D>>;
   asked: Set<Level>;
+  watched: Map<Level, ReturnType<typeof watch>>;
   body: number;
 }
 const FINEST = LEVELS.map(([level]) => level);
@@ -54,8 +56,8 @@ const goneAt = (mark: Mark): number => {
       ? 1 - dreamAt(uni.uWave.value, mark.mx, mark.my)
       : 1;
 };
-const LIGHT = phone ? 8 : 70;
-const reach = (mark: Mark, to: number) => (mark.flock ? Math.min(to, 190) : to);
+const LIGHT = phone ? 8 : 70,
+  SLOWEST = 1;
 const middle = (parts: THREE.Mesh[]): number => {
   const at = new THREE.Vector3(),
     all = parts
@@ -68,7 +70,13 @@ const middle = (parts: THREE.Mesh[]): number => {
 };
 const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.isEnabled(0));
 export const landmarks = async (scene: THREE.Scene) => {
-  const list: Placed[] = (await marks()).map((m) => ({ ...m, made: {}, asked: new Set(), body: 0 })),
+  const list: Placed[] = (await marks()).map((m) => ({
+      ...m,
+      made: {},
+      asked: new Set(),
+      watched: new Map(),
+      body: 0,
+    })),
     loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const held = new Map<Placed, { crown: Crown | null; by: Level | null }>();
   const crown = (mark: Placed, tag: Level, drawn: () => Shape | null): void => {
@@ -88,6 +96,19 @@ export const landmarks = async (scene: THREE.Scene) => {
     crown(mark, tag, () => drawnShape(thing));
     scene.add(stands(thing));
     mark.made[tag] = thing;
+  };
+  const drop = (mark: Placed, tag: Level): void => {
+    const thing = mark.made[tag];
+    delete mark.made[tag];
+    mark.asked.delete(tag);
+    mark.watched.delete(tag);
+    if (!thing) return;
+    scene.remove(thing);
+    thing.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.geometry.dispose();
+      (o.userData.casts as THREE.BufferGeometry | undefined)?.dispose();
+    });
   };
   let herd: ReturnType<typeof flock> | null = null;
   const gather = async (marks: Placed[]) => {
@@ -151,7 +172,8 @@ export const landmarks = async (scene: THREE.Scene) => {
   });
   const many = list.filter((m) => m.flock);
   let busy = 0,
-    flockAsked = false;
+    flockAsked = false,
+    since = performance.now();
   const request = (mark: Placed, tag: Level): void => {
     mark.asked.add(tag);
     if (tag === "far" && mark.flock && flockAsked) return;
@@ -171,6 +193,9 @@ export const landmarks = async (scene: THREE.Scene) => {
     missing: ((mark: Mark) => boolean) | undefined,
     { fine, spread, look }: { fine: boolean; spread: boolean; look: (x: number, y: number) => number },
   ) => {
+    const clock = performance.now(),
+      dt = Math.min(SLOWEST, (clock - since) / 1000);
+    since = clock;
     const wants: { mark: Placed; tag: Level; rank: number }[] = [];
     const dx = Math.cos(me.look),
       dy = Math.sin(me.look);
@@ -184,7 +209,8 @@ export const landmarks = async (scene: THREE.Scene) => {
           Math.max(0, Math.hypot(mark.mx - me.x, mark.my - me.y) - mark.r),
           Math.max(0, uni.uMe.value.z - mark.z - mark.body),
         ),
-        levels = levelsOf.get(mark) ?? WITHOUT;
+        levels = levelsOf.get(mark) ?? WITHOUT,
+        how = { mid: mark.mid, flock: mark.flock, fine, light: LIGHT };
       const dream = goneAt(mark),
         now =
           mark.own.some(hidden) ||
@@ -192,11 +218,9 @@ export const landmarks = async (scene: THREE.Scene) => {
           (mark.outside && typeof me.indoors === "number" && Math.hypot(mark.mx - me.x, mark.my - me.y) < mark.r) ||
           (!mark.only && missing?.(mark))
             ? -1
-            : levels.findIndex(
-                ([tag, to]) => far < reach(mark, mark.mid && tag === "near" && !fine ? Math.min(LIGHT, to) : to),
-              );
+            : levelAt(levels, far, how);
       if (now >= 0) {
-        const [tag] = levels[levels[now][0] === "close" && levels.length > 1 && !fine ? now + 1 : now];
+        const tag = asks(levels, now, how);
         const near = far < nearLimit,
           ahead = look(mark.mx, mark.my) - mark.r;
         const facing = (mark.mx - me.x) * dx + (mark.my - me.y) * dy > -mark.r;
@@ -205,10 +229,11 @@ export const landmarks = async (scene: THREE.Scene) => {
           wants.push({ mark, tag, rank: near ? far : nearLimit + ahead });
         }
       }
-      const has = ([tag]: [Level, number]) => {
+      const ready = (tag: Level) => {
           const thing = mark.made[tag];
           return thing !== undefined && through(thing);
         },
+        has = ([tag]: [Level, number]) => ready(tag),
         best = now < 0 ? undefined : (levels.slice(now).find(has) ?? levels.slice(0, now).findLast(has));
       for (const [tag] of LEVELS) {
         const thing = mark.made[tag];
@@ -219,6 +244,10 @@ export const landmarks = async (scene: THREE.Scene) => {
           thing.updateMatrix();
           thing.updateMatrixWorld(true);
         }
+        const leaves = mark.watched.get(tag) ?? watch();
+        mark.watched.set(tag, leaves);
+        if (leaves(dt, me, far - until(levels, tag, how)) && !thing.visible && mayGo(levels, tag, ready))
+          drop(mark, tag);
       }
     }
     for (const { mark, tag, rank } of wants.sort((a, b) => a.rank - b.rank)) {
