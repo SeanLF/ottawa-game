@@ -1,0 +1,11 @@
+{
+  "size": [1728, 1032],
+  "settle": 14,
+  "frames": 240,
+  "looks": 40,
+  "query": "still&whole&style=today&hour=14&month=7&tilt=0.1",
+  "places": [
+    { "name": "Parliament Hill", "x": -233, "y": 453, "look": 1.6 },
+    { "name": "Rideau and Sussex", "x": 318, "y": 575, "look": 0.5 }
+  ]
+}
