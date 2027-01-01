@@ -30,8 +30,8 @@
       "imports": 18
     },
     "src/main.ts": {
-      "lines": 2604,
-      "imports": 214
+      "lines": 2251,
+      "imports": 205
     },
     "src/parts/make.ts": {
       "lines": 1282,

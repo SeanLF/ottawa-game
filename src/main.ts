@@ -1,11 +1,10 @@
-import transitKinds from "./transit/kinds.json" with { type: "json" };
 import { kinds } from "./draw/kinds";
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
 import { day as date, days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
-import { tumbling } from "./physics/city.ts";
+import { falls, tumbling } from "./physics/city.ts";
 import { bangs } from "./crash/bangs";
 import { bodyOf, crashing, type Other } from "./crash/cars";
 import { type Car, dents, wronged } from "./harm/harm";
@@ -17,9 +16,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
+import { type Job, nextJob, wanted } from "./page/wanted.ts";
 import { note, see, show } from "./core/view.ts";
 import { ease } from "./core/ease.ts";
-import { stepping } from "./core/steps.ts";
+import { outdoorStep, peopleStep, type Step, stepping } from "./core/steps.ts";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
@@ -88,15 +88,12 @@ import type { Placement } from "./player/arrival";
 import { passes } from "./player/room";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
-import { type TrailCells, trailsNear } from "./pistes/where";
-import animalsAt from "./wild/wild.json";
+import type { TrailCells } from "./pistes/where";
 import { FIELD, jet } from "./planes/jet";
-import fighters from "./planes/fighters.json";
-import { helis, KINDS as AIRCRAFT } from "./planes/hull";
+import { helis } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
-import { flightLamp } from "./traffic/flight-lamp.ts";
-import { headlights, lampFault, lampOf, lampOfModel, lampTaken, type Lamped } from "./traffic/headlights.ts";
+import { vehicleLamps } from "./traffic/all-lamps.ts";
 import { sky } from "./fly/sky.ts";
 import { calling, signal } from "./rides/call";
 import { loading } from "./loads";
@@ -148,7 +145,7 @@ import {
 import { awake as staysOn } from "./detail/awake.ts";
 import { heldSystems } from "./detail/hold.ts";
 import { blinded, endings, falling, renewed, small as shrinks } from "./detail/fell.ts";
-import { type Frames, history as frameHistory, needsOffer, spikeAt, typical } from "./detail/rules";
+import { measuring } from "./detail/measure.ts";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
@@ -157,16 +154,10 @@ import { weather } from "./sky/weather.ts";
 import { stats } from "./page/stats";
 import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
-import { music } from "./sound/music";
-import { stagehand } from "./sound/stage";
+import { hearing } from "./sound/hears.ts";
 import { heard } from "./events/mass/areas";
 import { counters } from "./events/ribs/counter";
-import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
-import { own } from "./sound/own";
-import { street as rumbles } from "./sound/street";
-import { air as airs } from "./sound/air";
-import { murmur } from "./sound/murmur";
 import { POLES } from "./stations/stations.ts";
 import { everyVehicle } from "./games/shared/vehicles.ts";
 import { stonework } from "./stone/stone";
@@ -208,7 +199,7 @@ import { winter } from "./winter/winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./draw/wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { among, atPoint, cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
+import { cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
 import { missing } from "./old/stock";
 import { signs } from "./buildings/signs";
 import type { Town } from "./old/town";
@@ -216,7 +207,7 @@ import { oldWave, past } from "./core/past";
 import { next } from "./neon/rules";
 import { wallsNear } from "./core/room";
 import { heft, share, weightOf } from "./traffic/weight";
-import { flow, world } from "./core/world";
+import { world } from "./core/world";
 import { gameOf } from "./core/state";
 import { powers } from "./player/powers";
 import { tells } from "./player/told";
@@ -1187,8 +1178,14 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
   },
 };
 const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
-const heads = headlights(scene);
-const boatLamps = (): Lamped[] => (canal.now?.lamps() ?? []).map((b) => ({ ...b, lamp: "boats", above: 0 }));
+const lampsLit = vehicleLamps(scene, {
+  engined,
+  long: (ride: keyof typeof rows) => rows[ride].long,
+  street: () => wheels.now?.rides ?? [],
+  buses: () => buses.now?.rides ?? [],
+  boats: () => canal.now?.lamps() ?? [],
+  flights: () => flights.now?.lamps() ?? [],
+});
 const layered = <K extends Scene>(id: K, now: number): void => {
   const loading = cityOf(world.get().style).scene === id && !extras[id] ? SCENES[id]() : null;
   if (loading)
@@ -1384,9 +1381,7 @@ let rest = true,
   before = 0,
   frame = 0,
   surveyed: Sight | null = null,
-  clock = 0,
-  count = 0,
-  slow = 0;
+  clock = 0;
 const townAt = (x: number, y: number): boolean =>
   readyAt(cellsWithin(x, y, NEAR, CELL), sourced, (i, j) => city.failed(i, j), doors.ready);
 const LONG = 500,
@@ -1561,7 +1556,6 @@ const quiet = (): boolean => settled() && rest && !constrained();
 const background = quietWork(quiet),
   urgent = quietWork(settled);
 const helipads = helis.flatMap(({ places, cities }) => places.map(([lng, lat]) => ({ at: toLocal(lng, lat), cities })));
-const aircraft = new Set(AIRCRAFT.map((row) => row.says));
 const trails = demand("trail cells", () =>
   json<TrailCells>("/data/trail-cells.json").then(({ pistes, rolls }) => ({
     pistes: new Set(pistes),
@@ -1570,76 +1564,71 @@ const trails = demand("trail cells", () =>
 );
 const coast = demand("beach locations", () => json<Sands>("/models/far/beaches-1.json"));
 
+const askable = { flights, animals, trails, groomed, coast, sands, gardens };
 const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) => number): void => {
-  const { style, game, ride } = world.get(),
+  const { style, game, ride, month } = world.get(),
     wheelPage = see("wheel")?.page;
-  const slots = wheelPage === undefined ? [] : wheelPages[wheelPage].slots;
-  const flying = slots.some(({ set, found }) => set?.fly === "jet" || found?.some((make) => aircraft.has(make)));
-  const skating = slots.some(({ set }) => set?.ride === "skis" || set?.ride === "inline");
-  const nearbyAir =
-    look(...FIELD) < limits.airfieldNear ||
-    fighters.some(([x, y]) => look(x, y) < limits.helipadNear) ||
-    helipads.some(({ at: [x, y], cities }) => among(cities, style) && look(x, y) < limits.helipadNear);
-  if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
-  if (gameOf(game).needs.includes("animals")) void animals.ask();
-  if (ride === "skis" || ride === "inline" || skating) void groomed.ask();
-  if (inDoors() || curtain.phase !== "open" || (spare && !tablet.eagerOptional)) return;
-  const byWater = [me, ahead].some(({ x, y }) =>
-    [
-      [0, 0],
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ].some(([a, b]) => land.wet(x + a * limits.wildNear, y + b * limits.wildNear) !== null),
-  );
-  if (!animals.asked && (byWater || animalsAt.homes.some(({ at: [x, y], r }) => look(x, y) < r + limits.wildNear)))
-    void animals.ask();
-  if (!coast.asked) void coast.ask();
-  if (
-    !sands.asked &&
-    (coast.now?.beaches.some(({ x, y }) => look(x, y) < limits.beachNear) ||
-      coast.now?.nets.some(([x, y]) => look(x, y) < limits.pistesNear))
-  )
-    void sands.ask();
-  if (!land.at(me.x, me.y) && !land.coming(me.x, me.y)) void gardens.ask();
-  if (me.tilt > 0.55 && !past() && !flights.asked) background(flights.ask);
-  if (!groomed.asked) {
-    if (PUBLIC && !trails.asked) void trails.ask();
-    const { month } = world.get(),
-      snowy = day.air().snow > 0.35;
-    const cells = trails.now && (snowy ? trails.now.pistes : month >= 5 && month <= 10 ? trails.now.rolls : null);
-    if (cells && [me, ahead].some(({ x, y }) => trailsNear(cells, x, y, limits.pistesNear))) void groomed.ask();
-    else if (!PUBLIC && (snowy || (month >= 5 && month <= 10))) background(groomed.ask);
-  }
+  for (const [name, when] of wanted({
+    asked: (one) => askable[one].asked,
+    here: me,
+    ahead,
+    look,
+    wet: (x, y) => land.wet(x, y) !== null,
+    ground: () => Boolean(land.at(me.x, me.y) || land.coming(me.x, me.y)),
+    style,
+    needs: gameOf(game).needs,
+    ride,
+    wheel: wheelPage === undefined ? [] : wheelPages[wheelPage].slots,
+    month,
+    snow: () => day.air().snow,
+    lift: me.lift,
+    tilt: me.tilt,
+    past: past(),
+    jet: Boolean(jet.now),
+    indoors: inDoors(),
+    open: curtain.phase === "open",
+    small: spare && !tablet.eagerOptional,
+    published: PUBLIC,
+    field: FIELD,
+    pads: helipads,
+    coast: coast.now,
+    trails: trails.now,
+  }))
+    if (when === "now") void askable[name].ask();
+    else background(askable[name].ask);
+};
+const jobs: Record<Job, () => undefined | Promise<unknown>> = {
+  trees: () => {
+    treesAsked = true;
+    return fineTrees(scene).catch((e) => {
+      setTimeout(() => {
+        treesAsked = false;
+      }, limits.askAgainMs);
+      throw e;
+    });
+  },
+  paving: () => {
+    pavedAsked = true;
+    return stonework();
+  },
+  physics: () => {
+    physicsAsked = true;
+    tumbling.warm();
+    return undefined;
+  },
+  city: () => {
+    city.grow(rest, true);
+    return undefined;
+  },
 };
 const scheduleDetail = (): void => {
   if (past()) aged.now?.up.forEach(hang);
-  if (!treesAsked && standingTrees()) {
-    urgent(() => {
-      treesAsked = true;
-      return fineTrees(scene).catch((e) => {
-        setTimeout(() => {
-          treesAsked = false;
-        }, limits.askAgainMs);
-        throw e;
-      });
-    });
-  } else if (!pavedAsked) {
-    background(() => {
-      pavedAsked = true;
-      return stonework();
-    });
-  } else if (!physicsAsked && (!spare || tablet.warmPhysics)) {
-    background(() => {
-      physicsAsked = true;
-      tumbling.warm();
-    });
-  } else {
-    background(() => {
-      city.grow(rest, true);
-    });
-  }
+  const [job, when] = nextJob({
+    asked: (one) => ({ trees: treesAsked, paving: pavedAsked, physics: physicsAsked })[one],
+    trees: standingTrees,
+    physics: !spare || tablet.warmPhysics,
+  });
+  (when === "urgent" ? urgent : background)(jobs[job]);
 };
 function* survey(): Generator<void> {
   city.grow(rest);
@@ -1725,63 +1714,43 @@ const find = (now: number): void => {
     street = (past() ? formerlyAt : streetAt)(ways(), me.x, me.y);
   }
 };
-const lately: number[] = [];
-let recent: Frames[] = [],
-  offered = false,
-  spikes = 0,
-  sampled = detailChoice();
-const resetFrames = (): void => {
-  recent = [];
-  count = slow = spikes = 0;
-  lately.length = 0;
-};
-document.addEventListener("visibilitychange", resetFrames);
+const meter = measuring({
+  choice: detailChoice,
+  still,
+  beat,
+  fair,
+  judged: (fps, seconds) => {
+    watching(fps, seconds);
+    eyes = judge(eyes, fps, seconds, most, least);
+  },
+  offer: () => {
+    note(
+      {
+        symbol: "",
+        says: "The game is running slowly. Lower the detail?",
+        accept: () => ease.set({ detail: "automatic" }),
+      },
+      15_000,
+    );
+  },
+  tell: (fps) => {
+    Object.assign(document.body.dataset, {
+      fps: fps.toFixed(0),
+      detail: detailLevel(),
+      tiles: shown().length,
+      calls: renderer.info.render.calls,
+      tris: renderer.info.render.triangles,
+      shapes: renderer.info.memory.geometries,
+      pictures: renderer.info.memory.textures,
+    });
+  },
+});
+document.addEventListener("visibilitychange", meter.reset);
 const measure = (raw: number): void => {
-  const choice = detailChoice(),
-    running = !document.hidden && !see("sizing") && see("sheet") === "none" && !see("wheel") && clock - lifted > 6;
-  if (choice !== sampled || !running) {
-    sampled = choice;
-    resetFrames();
-  }
-  if (running) {
-    count += 1;
-    slow += raw;
-    lately.push(raw);
-    if (raw > spikeAt(beat.rate())) spikes += 1;
-    if (count === 45) {
-      const fps = 45000 / slow,
-        rate = fair(fps, beat.rate(), beat.held());
-      if (!still && choice === "automatic") {
-        const usual = fair(typical(lately), beat.rate(), beat.held());
-        watching(usual, slow / 1000);
-        eyes = judge(eyes, usual, slow / 1000, most, least);
-      } else if (!still && !offered && (choice === "medium" || choice === "high")) {
-        recent = frameHistory(recent, { fps: rate, seconds: slow / 1000, spikes });
-        if (needsOffer(recent)) {
-          offered = true;
-          note(
-            {
-              symbol: "",
-              says: "The game is running slowly. Lower the detail?",
-              accept: () => ease.set({ detail: "automatic" }),
-            },
-            15_000,
-          );
-        }
-      }
-      Object.assign(document.body.dataset, {
-        fps: fps.toFixed(0),
-        detail: detailLevel(),
-        tiles: shown().length,
-        calls: renderer.info.render.calls,
-        tris: renderer.info.render.triangles,
-        shapes: renderer.info.memory.geometries,
-        pictures: renderer.info.memory.textures,
-      });
-      count = slow = spikes = 0;
-      lately.length = 0;
-    }
-  }
+  meter.frame(
+    raw,
+    !document.hidden && !see("sizing") && see("sheet") === "none" && !see("wheel") && clock - lifted > 6,
+  );
   const next = pixels();
   if (next !== sharp) {
     sharp = next;
@@ -1809,7 +1778,7 @@ const reveal = (raw: number, now: number): void => {
   if (phase === "work" && curtain.phase !== "work") ahead += SETTLED;
   if (curtain.phase !== "open") return;
   lifted = clock;
-  resetFrames();
+  meter.reset();
   performance.mark("open");
   pictureAt = now;
   if (!handheld) hears();
@@ -1894,17 +1863,23 @@ aftermath.begin({
   wakes: tumbling.wakes,
 });
 listens();
-const talk = murmur(),
-  band = music(),
-  stage = stagehand(),
-  din = rumbles(),
-  hisOwn = own(),
-  breath = airs({
+const sounds = hearing({
+  ground: {
     wet: (x, y) => land.wet(x, y) !== null,
     green: (x, y) => soil.under(x, y) === "bare",
     lamp: () => extras.neon?.now?.close(me.x, me.y) ?? Infinity,
-  }),
-  CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
+  },
+  walker,
+  leaves: () => takes.law.leaves(),
+  day: () => date().day,
+  sky: () => day.air(),
+  crowds: () => (indoor?.aloft() ? [] : (crowd.now?.people ?? [])),
+  heard,
+  wheels: () => wheels.now?.rides ?? [],
+  buses: () => buses.now?.rides ?? [],
+  paved: (x, y) => deckAt(x, y) !== null,
+  ramps: () => (inDoors() ? (halls()?.plan.ramps ?? null) : null),
+});
 const knocks = crashes({
   things: () => stuff.now,
   pose: walker.pose,
@@ -2001,310 +1976,47 @@ tumbling.begins({
       : null;
   },
 });
-const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
-  {
-    name: "mall",
-    out: false,
-    part: (dt) => {
-      indoor?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-    },
-  },
-  {
-    name: "seats",
-    out: true,
-    part: () => {
-      seats.now?.step();
-      onBenches.now?.();
-    },
-  },
-  {
-    name: "flags",
-    out: true,
-    part: () => {
-      flags.now?.step();
-    },
-  },
-  {
-    name: "drawn",
-    out: true,
-    part: (dt) => {
-      drawn.now?.step(dt);
-    },
-  },
-  {
-    name: "painted",
-    out: true,
-    part: (dt) => {
-      painted.now?.step(dt);
-    },
-  },
-  {
-    name: "groomed",
-    out: true,
-    part: (dt) => {
-      groomed.now?.step(dt);
-    },
-  },
-  {
-    name: "canal",
-    out: true,
-    part: (dt) => {
-      canal.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "crossed",
-    out: true,
-    part: (dt) => {
-      crossed.now?.step(dt);
-    },
-  },
-  {
-    name: "events",
-    out: true,
-    part: () => {
-      if (curtain.phase === "open") feasts.now?.(uni.uT.value);
-    },
-  },
-  {
-    name: "lights",
-    out: true,
-    part: () => {
-      if (curtain.phase === "open") beams.now?.(uni.uT.value);
-    },
-  },
-  {
-    name: "band",
-    out: true,
-    part: () => {
-      if (curtain.phase === "open") pipers.now?.step(uni.uT.value);
-    },
-  },
-  {
-    name: "rinks",
-    out: true,
-    part: (dt) => {
-      rink.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "courts",
-    out: true,
-    part: (dt) => {
-      sport.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "pitches",
-    out: true,
-    part: (dt) => {
-      field.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "play",
-    out: false,
-    part: (dt, out) => {
-      play.step(dt, out);
-    },
-  },
-  {
-    name: "takes",
-    out: false,
-    part: (dt, out) => {
-      takes.step(dt, out);
-    },
-  },
-  {
-    name: "calls",
-    out: false,
-    part: (dt, out) => {
-      calls.step(out);
-    },
-  },
-  {
-    name: "sitting",
-    out: false,
-    part: (dt) => {
-      sitting.step(dt);
-    },
-  },
-  {
-    name: "powers",
-    out: true,
-    part: (dt) => {
-      tells(
-        dt,
-        input.layers.every((l) => l === "base"),
-      );
-    },
-  },
-  {
-    name: "shops",
-    out: false,
-    part: (dt) => {
-      shops.step(dt);
-    },
-  },
-  {
-    name: "bars",
-    out: false,
-    part: (dt) => {
-      bars.step(dt);
-    },
-  },
-  {
-    name: "emotes",
-    out: false,
-    part: (dt) => {
-      emotes.step(dt);
-    },
-  },
-  {
-    name: "witness",
-    out: true,
-    part: () => {
-      witness.step();
-    },
-  },
-  {
-    name: "falls",
-    out: true,
-    part: (dt) => {
-      if (crowd.now) tumbling.joins(crowd.now);
-      crashed.step();
-      tumbling.step(dt);
-      loads.step(dt);
-      ripples.step(me);
-    },
-  },
-  {
-    name: "wild",
-    out: true,
-    part: (dt) => {
-      animals.now?.step(dt);
-    },
-  },
-  {
-    name: "crowd",
-    out: true,
-    part: (dt) => {
-      crowd.now?.step(dt);
-    },
-  },
-  {
-    name: "music",
-    out: false,
-    part: (_, out) => {
-      const { style, hour, month } = world.get();
-      stage({
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        month: Math.round(month),
-        day: date().day,
-        hour,
-        style: past() || !cityOf(style).events ? null : me.dream > 0.5 ? SOLAR : TODAY,
-        out: out && !walker.indoors(),
-      });
-      band({ style, leaves: takes.law.leaves() });
-    },
-  },
-  {
-    name: "talk",
-    out: true,
-    part: (dt) => {
-      talk(dt, indoor?.aloft() ? [] : (crowd.now?.people ?? []), heard(me.x, me.y));
-    },
-  },
-  {
-    name: "wheels",
-    out: true,
-    part: (dt) => {
-      wheels.now?.step(dt);
-    },
-  },
-  {
-    name: "alarms",
-    out: true,
-    part: () => {
-      rung(uni.uT.value);
-    },
-  },
-  {
-    name: "buses",
-    out: true,
-    part: (dt) => {
-      buses.now?.step(dt);
-    },
-  },
-  {
-    name: "own",
-    out: false,
-    part: () => {
-      const { ride } = world.get();
-      hisOwn({
-        ride,
-        speed: walker.speed(),
-        ice: walker.onIce(),
-        stop: walker.pose().stop,
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        ramps: inDoors() ? (halls()?.plan.ramps ?? null) : null,
-        level: me.indoors ?? 0,
-      });
-    },
-  },
-  {
-    name: "din",
-    out: true,
-    part: (dt) => {
-      const { ride } = world.get(),
-        speed = walker.speed();
-      din(dt, [wheels.now?.rides ?? [], buses.now?.rides ?? []], {
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        past: past(),
-        dream: me.dream > 0.5,
-        snow: uni.uSeason.value.x,
-        bike: CYCLES.has(ride) ? { speed, pedals: input.stick("walk")[1] > 0.1 } : null,
-        cart: ride === "carriage" ? { x: me.x, y: me.y, v: speed, dx: Math.cos(me.look), dy: Math.sin(me.look) } : null,
-        paved: (x, y) => deckAt(x, y) !== null,
-      });
-    },
-  },
-  {
-    name: "air",
-    out: true,
-    part: (dt) => {
-      lies.snow = uni.uSeason.value.x;
-      const { hour, month, style } = world.get(),
-        { snow, snowing, rain, bare } = day.air();
-      breath(dt, {
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        lift: me.lift,
-        hour,
-        month: Math.round(month),
-        snow,
-        snowing,
-        rain,
-        bare,
-        people: flow("people"),
-        city: me.dream > 0.5 ? SOLAR : atPoint(style, past()),
-      });
-    },
-  },
-  {
-    name: "flights",
-    out: true,
-    part: (dt) => {
-      flights.now?.step(dt);
-    },
-  },
+const lively: readonly Step[] = [
+  peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? [])),
+  outdoorStep("seats", () => {
+    seats.now?.step();
+    onBenches.now?.();
+  }),
+  outdoorStep("flags", () => flags.now?.step()),
+  outdoorStep("drawn", ({ calm }) => drawn.now?.step(calm)),
+  outdoorStep("painted", ({ calm }) => painted.now?.step(calm)),
+  outdoorStep("groomed", ({ calm }) => groomed.now?.step(calm)),
+  outdoorStep("canal", ({ calm }) => canal.now?.(calm, uni.uT.value)),
+  outdoorStep("crossed", ({ calm }) => crossed.now?.step(calm)),
+  outdoorStep("events", () => curtain.phase === "open" && feasts.now?.(uni.uT.value)),
+  outdoorStep("lights", () => curtain.phase === "open" && beams.now?.(uni.uT.value)),
+  outdoorStep("band", () => curtain.phase === "open" && pipers.now?.step(uni.uT.value)),
+  outdoorStep("rinks", ({ calm }) => rink.now?.(calm, uni.uT.value)),
+  outdoorStep("courts", ({ calm }) => sport.now?.(calm, uni.uT.value)),
+  outdoorStep("pitches", ({ calm }) => field.now?.(calm, uni.uT.value)),
+  peopleStep("play", ({ calm, out }) => play.step(calm, out)),
+  peopleStep("takes", ({ calm, out }) => takes.step(calm, out)),
+  peopleStep("calls", ({ out }) => calls.step(out)),
+  peopleStep("sitting", ({ calm }) => sitting.step(calm)),
+  outdoorStep("powers", ({ calm }) =>
+    tells(
+      calm,
+      input.layers.every((l) => l === "base"),
+    ),
+  ),
+  peopleStep("shops", ({ calm }) => shops.step(calm)),
+  peopleStep("bars", ({ calm }) => bars.step(calm)),
+  peopleStep("emotes", ({ calm }) => emotes.step(calm)),
+  outdoorStep("witness", () => witness.step()),
+  ...falls({ crowd, crashed, loads, ripples }),
+  outdoorStep("wild", ({ calm }) => animals.now?.step(calm)),
+  outdoorStep("crowd", ({ calm }) => crowd.now?.step(calm)),
+  ...sounds.talking,
+  outdoorStep("wheels", ({ calm }) => wheels.now?.step(calm)),
+  outdoorStep("alarms", () => rung(uni.uT.value)),
+  outdoorStep("buses", ({ calm }) => buses.now?.step(calm)),
+  ...sounds.his,
+  outdoorStep("flights", ({ calm }) => flights.now?.step(calm)),
 ];
 const safe = fuses(reportError),
   { run, times } = stepping(
@@ -2312,6 +2024,7 @@ const safe = fuses(reportError),
       ...airSteps,
       { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
       { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
+      ...lively,
     ],
     { safe, now: () => performance.now() },
   ),
@@ -2330,7 +2043,7 @@ beat.start((now) => {
   if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) {
     before = now;
     input.read(still);
-    if (count || recent.length) resetFrames();
+    meter.reset();
     return;
   }
   const began = performance.now();
@@ -2364,7 +2077,7 @@ beat.start((now) => {
   heaven.tick();
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();
-  const stepFrame = { dt, calm, snow, snowing, rain, open };
+  const stepFrame = { dt, calm, snow, snowing, rain, open, out: true };
   run("air", stepFrame);
   pointer.glide(dt);
   wheel.step();
@@ -2393,64 +2106,14 @@ beat.start((now) => {
     () => {
       layered("neon", now);
       const pose = walker.pose(),
-        { ride, x, y, z, face } = pose;
+        { ride, x, y } = pose;
       screened(!ride && within(beds(x, y), x, y));
-      const lamp = ride && lampOf(ride, engined(ride)),
-        model = taken.now?.model ?? (ride === "car" ? "sedan" : (ride ?? undefined)),
-        lensShift =
-          ride === "bus"
-            ? rows.bus.long - transitKinds.bus.front
-            : ride === "articulated"
-              ? rows.articulated.long - transitKinds.bendy.front
-              : 0,
-        ownLamp = lampTaken(taken.now?.model, lamp || null),
-        his =
-          flightLamp(pose, jet.now ? jet.now.kind : null, sky.heat) ??
-          (ownLamp && ride
-            ? {
-                x,
-                y,
-                z,
-                dx: Math.cos(face),
-                dy: Math.sin(face),
-                front: rows[ride].long,
-                lamp: ownLamp,
-                model,
-                lensShift,
-                above: 0,
-              }
-            : null);
-      heads.step(uni.uNight.value, me, his, () => [
-        ...(wheels.now?.rides ?? [])
-          .filter((r) => r.fleet !== "carts")
-          .map((r) => {
-            const shift =
-              r.model === "bus" || r.model === "citybus"
-                ? r.front - transitKinds.bus.front
-                : r.model === "bendy"
-                  ? r.front - transitKinds.bendy.front
-                  : 0;
-            return {
-              ...r,
-              lamp: lampOfModel(r.model) ?? r.fleet,
-              model: r.model,
-              lensShift: shift,
-              fault: lampFault(r.fleet, r.own),
-              brake: r.braking ?? r.v < 0.2,
-              above: 0,
-            };
-          }),
-        ...(buses.now?.rides ?? []).map((r) => ({
-          ...r,
-          lamp: lampOfModel(r.id ?? "citybus") ?? "cars",
-          section: r.id ?? "citybus",
-          fault: 0,
-          brake: (r.v ?? 0) < 0.2,
-          above: 0,
-        })),
-        ...boatLamps(),
-        ...(flights.now?.lamps() ?? []),
-      ]);
+      lampsLit(uni.uNight.value, me, {
+        pose,
+        taken: taken.now?.model,
+        flight: jet.now ? jet.now.kind : null,
+        heat: sky.heat,
+      });
     },
     undefined,
   );
@@ -2532,15 +2195,7 @@ beat.start((now) => {
   }
   log.part("city");
   if (!probe.lacks("life"))
-    for (const one of LIFE)
-      if ((out || !one.out) && !((one.name === "crowd" || one.name === "wheels") && probe.lacks(one.name)))
-        safe(
-          one.name,
-          () => {
-            one.part(calm, out);
-          },
-          undefined,
-        );
+    run("people", { ...stepFrame, out }, (name) => (name === "crowd" || name === "wheels") && probe.lacks(name));
   log.part("people");
   const rush = walker.rush(),
     longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;

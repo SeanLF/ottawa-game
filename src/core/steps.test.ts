@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { type Frame, type Phase, stepping, type Step } from "./steps.ts";
+import { type Frame, outdoorStep, peopleStep, type Phase, stepping, type Step } from "./steps.ts";
 
-const frame: Frame = { dt: 0.016, calm: 0.01, snow: 0.5, snowing: 0, rain: 0, open: true };
+const frame: Frame = { dt: 0.016, calm: 0.01, snow: 0.5, snowing: 0, rain: 0, open: true, out: true };
 const plain = <T>(_: string, part: () => T, __: T): T => part();
 
 test("steps run in list order inside a phase and only in their phase", () => {
@@ -105,4 +105,28 @@ test("times give each step's sum and longest in ms and start again from zero", (
   assert.deepEqual(times(), { varying: [0, 0], steady: [0, 0] });
   run("air", frame);
   assert.deepEqual(times(), { varying: [2, 2], steady: [1, 1] });
+});
+
+test("a step for the outdoors waits while the player cannot see out, and a lacking one waits too", () => {
+  const ran: string[] = [];
+  const { run, times } = stepping(
+    [
+      peopleStep("inside", () => {
+        ran.push("inside");
+      }),
+      outdoorStep("outside", () => {
+        ran.push("outside");
+      }),
+    ],
+    { safe: plain, now: () => 0 },
+  );
+  run("people", frame);
+  assert.deepEqual(ran, ["inside", "outside"]);
+  ran.length = 0;
+  run("people", { ...frame, out: false });
+  assert.deepEqual(ran, ["inside"]);
+  ran.length = 0;
+  run("people", frame, (name) => name === "inside");
+  assert.deepEqual(ran, ["outside"]);
+  assert.deepEqual(Object.keys(times()), ["inside", "outside"]);
 });
