@@ -14,6 +14,7 @@ const beds = new Map<THREE.Material, THREE.BatchedMesh>(),
 const PIECES = 4096,
   NEVER = (): boolean => false;
 interface Lists {
+  _indirectTexture: THREE.DataTexture;
   _mergedDrawStarts: Int32Array;
   _mergedDrawCounts: Int32Array;
   _mergedDrawInstanceCounts: Int32Array;
@@ -27,11 +28,13 @@ interface Lists {
     order: THREE.DataTexture,
   ) => void;
 }
+export const listsOf = (bed: THREE.BatchedMesh): Lists => bed as unknown as Lists;
+export const idsIn = (order: THREE.DataTexture): Uint32Array => order.image.data as unknown as Uint32Array;
 const shaded = new WeakMap<THREE.BatchedMesh, Set<number>>(),
   shown = new WeakMap<THREE.BatchedMesh, Set<number>>();
 const splits = (bed: THREE.BatchedMesh, absent: () => boolean): void => {
   const only = new Set<number>(),
-    lists = bed as unknown as Lists,
+    lists = listsOf(bed),
     update = lists._updateDrawParameters.bind(bed);
   let all = 0,
     front = 0;
@@ -41,7 +44,7 @@ const splits = (bed: THREE.BatchedMesh, absent: () => boolean): void => {
     update(camera, geometry, material, format, order);
     if (bed.perObjectFrustumCulled || bed.sortObjects) return;
     if (fresh) {
-      const ids = order.image.data as unknown as Uint32Array,
+      const ids = idsIn(order),
         rows = [lists._mergedDrawStarts, lists._mergedDrawCounts, lists._mergedDrawInstanceCounts, ids];
       all = lists._mergedDrawCount;
       front = 0;
@@ -130,7 +133,7 @@ export const shades = ({ bed, instance }: Pick<Held, "bed" | "instance">, only: 
   if (instance === GONE || !set || set.has(instance) === only) return;
   if (only) set.add(instance);
   else set.delete(instance);
-  (bed as unknown as Lists)._visibilityChanged = true;
+  listsOf(bed)._visibilityChanged = true;
 };
 export const gather = (scene: THREE.Scene, group: THREE.Object3D, keys: ReadonlySet<string>): Held[] => {
   const mine = group.children.filter(
