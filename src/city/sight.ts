@@ -9,7 +9,7 @@ export interface Circle {
 type Pieces = { group?: THREE.Object3D; held: readonly Pick<Held, "bed" | "instance" | "ball">[] };
 export const TURN = Math.cos((4 * Math.PI) / 180);
 const MOVE = 8,
-  WIDER = 0.12,
+  WIDER = 0.08,
   ROOM = 12,
   ASIDE = 20;
 export const shadesHim = (gap: number, cast: Circle | null): boolean => !cast || gap < cast.r + ROOM + ASIDE;
