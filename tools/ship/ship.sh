@@ -4,7 +4,7 @@ main() {
   here=$(cd "$(dirname "$0")" && pwd)
   W=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}
   sh "$here/settings.sh" SHIP_LINK_PORT >/dev/null
-  [ "${HEAVY:-}" ] || HEAVY=1 exec "$(dirname "$0")/heavy.sh" env HEAVY=1 sh "$0" "$@"
+  [ "${HEAVY:-}" ] || HEAVY=1 SOLO=1 exec "$(dirname "$0")/heavy.sh" env HEAVY=1 sh "$0" "$@"
   lanes=$W/lanes
   kit=$(mktemp -d)
   cp "$here"/* "$kit"

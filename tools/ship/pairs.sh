@@ -26,7 +26,7 @@ for s in "8761 $a" "8762 $b"; do
 done
 trap 'kill "${pids[@]}" 2>/dev/null' EXIT
 sleep 3
-for _ in $(seq "$n"); do PAIR=1 "$here/heavy.sh" "$here/pairs.sh" "$n" "$a" "$b" "$q"; done | tee "$W/run/pairs-$a-$b.txt"
+for _ in $(seq "$n"); do PAIR=1 SOLO=1 "$here/heavy.sh" "$here/pairs.sh" "$n" "$a" "$b" "$q"; done | tee "$W/run/pairs-$a-$b.txt"
 python3 -I - "$W/run/pairs-$a-$b.txt" <<'P'
 import re,sys
 r={}
