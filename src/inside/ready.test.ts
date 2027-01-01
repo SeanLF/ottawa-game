@@ -123,3 +123,28 @@ test("the way in goes before work that began earlier", () => {
   for (let k = 0; k < 3; k += 1) prep.run(20, true);
   assert.deepEqual(done, ["way in", "people before the house"]);
 });
+
+test("what a left hall lets go is let go to the end, also when he leaves again before that", () => {
+  const prep = ready({ initTexture: () => {} }, new THREE.Scene(), new THREE.Camera(), () => undefined),
+    gone: string[] = [],
+    clears = function* (visit: string) {
+      for (const one of ["walls", "shops"]) {
+        yield "wait" as const;
+        gone.push(`${visit} ${one}`);
+      }
+    },
+    builds = function* () {
+      yield "wait" as const;
+      gone.push("built");
+    };
+  prep.lets(clears("first"));
+  prep.run(20);
+  prep.add(builds());
+  prep.clears(20);
+  assert.deepEqual(gone, ["first walls"]);
+  prep.stop();
+  prep.lets(clears("second"));
+  for (let k = 0; k < 9; k += 1) prep.run(20);
+  assert.deepEqual(gone, ["first walls", "first shops", "second walls", "second shops"]);
+  assert.equal(prep.busy(), false);
+});

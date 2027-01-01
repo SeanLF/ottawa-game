@@ -194,7 +194,7 @@ export const inside = async (
     const old = taken([lamps, ...both.flatMap((one) => [one.shell, one.rest])]);
     const wear = [...worn],
       others = [...brought, ...maps];
-    prep.add(
+    prep.lets(
       (function* (): Work {
         yield* release(old, wear, others);
         performance.mark("hall let go");

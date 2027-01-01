@@ -31,6 +31,7 @@ export const ready = (
   prepare = roomShaders,
 ) => {
   const jobs: Work[] = [],
+    old: Work[] = [],
     known = new WeakSet<THREE.Object3D>();
   let fresh: THREE.Mesh[] = [],
     compiling = false;
@@ -75,16 +76,18 @@ export const ready = (
   };
   let left = 0,
     spent = 0;
-  const run = (ms: number, hurry = false): void => {
+  const goes = (line: Work[], hurry: boolean): boolean => {
+    if (!line.length) return false;
+    const { done, value } = line[0].next();
+    if (done) line.shift();
+    return done || !(value === "wait" || (value === "frame" && !hurry));
+  };
+  const run = (ms: number, hurry = false, builds = true): void => {
     left = Math.min(ms, left + ms);
     if (left <= 0) return;
     const from = performance.now(),
       end = from + left;
-    while (jobs.length && performance.now() < end) {
-      const { done, value } = jobs[0].next();
-      if (done) jobs.shift();
-      else if (value === "wait" || (value === "frame" && !hurry)) break;
-    }
+    for (let more = true; more && performance.now() < end; ) more = goes(old.length || !builds ? old : jobs, hurry);
     const took = performance.now() - from;
     left -= took;
     spent += took;
@@ -96,13 +99,19 @@ export const ready = (
     first: (w: Work) => {
       jobs.unshift(w);
     },
+    lets: (w: Work) => {
+      old.push(w);
+    },
+    clears: (ms: number) => {
+      if (old.length) run(ms, false, false);
+    },
     light: (l: THREE.Light) => {
       scene.add(l);
     },
     into,
     shaders,
     run,
-    busy: () => jobs.length > 0,
+    busy: () => jobs.length + old.length > 0,
     compiling: () => compiling,
     stop: () => {
       jobs.length = 0;
