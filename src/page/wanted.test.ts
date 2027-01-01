@@ -107,12 +107,12 @@ test("indoors, behind the curtain and on a small device only what a ride or a ga
   }
 });
 
-test("the next job of detail goes trees, paving, physics and then the city", () => {
+test("the next job of detail goes trees, physics and then the city", () => {
   const next = (asked: string[], trees = true, physics = true) =>
     nextJob({ asked: (job) => asked.includes(job), trees: () => trees, physics });
   assert.deepEqual(next([]), ["trees", "urgent"]);
-  assert.deepEqual(next([], false), ["paving", "soon"]);
-  assert.deepEqual(next(["trees", "paving"]), ["physics", "soon"]);
-  assert.deepEqual(next(["trees", "paving"], true, false), ["city", "soon"]);
-  assert.deepEqual(next(["trees", "paving", "physics"]), ["city", "soon"]);
+  assert.deepEqual(next([], false), ["physics", "soon"]);
+  assert.deepEqual(next(["trees"]), ["physics", "soon"]);
+  assert.deepEqual(next(["trees"], true, false), ["city", "soon"]);
+  assert.deepEqual(next(["trees", "physics"]), ["city", "soon"]);
 });
