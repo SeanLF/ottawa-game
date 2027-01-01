@@ -16,6 +16,7 @@ export interface Limits {
   floor: number;
   bare: number;
   way: number;
+  first: number;
   frame: number;
 }
 export const readEntered = (seen: Entered) => {
@@ -46,6 +47,6 @@ export const wrongEntered = (read: Read, most: Limits): string[] =>
     !read.inside && "he walked at the door and did not get in",
   ].filter((line) => typeof line === "string");
 export const wrongVisits = (first: Read, again: Read, most: Limits): string[] => [
-  ...wrongEntered(first, { ...most, way: Infinity }).map((line) => `with new shaders: ${line}`),
+  ...wrongEntered(first, { ...most, way: most.first }).map((line) => `with new shaders: ${line}`),
   ...wrongEntered(again, most),
 ];

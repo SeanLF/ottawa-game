@@ -35,6 +35,8 @@ test("the time of the way in is judged once the computer has the shaders, whatev
   assert.deepEqual(wrongVisits(readEntered({ ...good, bright: 300 }), quick, plan.most), [
     "with new shaders: a bright sheet stood behind the door for 300 ms",
   ]);
+  const late = readEntered({ ...good, drawn: 1700, clear: 9550, way: 9554, floor: 9690, inside: 10_900, end: 12_200 });
+  assert.deepEqual(wrongVisits(late, quick, plan.most), ["with new shaders: the way in opened 8554 ms after he came"]);
   const never = readEntered({ ...good, way: null, floor: null, inside: null });
   assert.ok(wrongVisits(never, quick, plan.most).some((line) => line.includes("did not get in")));
 });
