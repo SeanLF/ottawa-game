@@ -2380,7 +2380,7 @@ beat.start((now) => {
   }
   play.eyes(camera);
   honours.step(now / 1000, { out: !walker.indoors(), snowing });
-  touched.felt([...input.down, ...input.stick("look").map((v) => v.toFixed(1))].join(), walker.speed() > 0.2);
+  touched.felt(input.down, input.stick("look"), walker.speed() > 0.2);
   person.now?.(dt, !walker.indoors());
   log.part("move");
   point(Math.min(0.05, raw / 1000));
