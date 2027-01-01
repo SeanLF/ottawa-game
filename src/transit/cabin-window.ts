@@ -16,7 +16,7 @@ export const cabinWindow = ({
 }: {
   at: V3;
   ahead: V3;
-  room: readonly [number, number];
+  room: Node<"vec2">;
   window: F;
   inner: F;
 }): V3 =>
@@ -27,8 +27,8 @@ export const cabinWindow = ({
         up = ahead.cross(left).normalize(),
         world = positionWorld.sub(cameraPosition).normalize(),
         d = vec3(world.dot(left), world.dot(up), world.dot(ahead)).add(vec3(1e-5)),
-        lo = vec3(-INSIDE, FLOOR, room[1]),
-        hi = vec3(INSIDE, LID, room[0] + NOSE),
+        lo = vec3(-INSIDE, FLOOR, room.y),
+        hi = vec3(INSIDE, LID, room.x.add(NOSE)),
         p = at.clamp(lo.add(vec3(0.002)), hi.sub(vec3(0.002))),
         t3 = mix(lo, hi, step(0, d)).sub(p).div(d),
         t = t3.x.min(t3.y).min(t3.z).toVar(),

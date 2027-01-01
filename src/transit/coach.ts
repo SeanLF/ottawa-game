@@ -4,8 +4,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { blinds } from "./blinds";
-import { DOTS } from "./blinds";
-import { dress } from "./finish.ts";
+import { type Coachwork, coachMesh } from "./finish.ts";
 import { markLamps } from "../traffic/lamps.ts";
 export { leaf } from "./finish.ts";
 import { type Passengers, passengers } from "../people/passengers";
@@ -90,10 +89,15 @@ export const coach = async (
         return g;
       }),
     );
-  const body = dress({ map, cells, dots: DOTS }, [ahead, long], section.room);
+  const coachwork: Coachwork = {
+    map,
+    cells,
+    span: new THREE.Vector2(ahead, long),
+    room: new THREE.Vector2(...section.room),
+  };
   const many = (g: THREE.BufferGeometry) => {
       const shape = g.clone(),
-        mesh = moves(new THREE.InstancedMesh(shape, body, most)),
+        mesh = moves(coachMesh(shape, coachwork, most)),
         rows = new THREE.InstancedInterleavedBuffer(new Float32Array(most * 13), 13),
         own = new THREE.InterleavedBufferAttribute(rows, 4, 0),
         lamp = new THREE.InterleavedBufferAttribute(rows, 4, 4),
