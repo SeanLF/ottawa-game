@@ -7,8 +7,8 @@ export interface Circle {
   r: number;
 }
 type Pieces = { group?: THREE.Object3D; held: readonly Pick<Held, "bed" | "instance" | "ball">[] };
-export const TURN = Math.cos((4 * Math.PI) / 180),
-  MOVE = 8,
+export const TURN = Math.cos((4 * Math.PI) / 180);
+const MOVE = 8,
   WIDER = 0.12,
   ROOM = 12,
   ASIDE = 20;
