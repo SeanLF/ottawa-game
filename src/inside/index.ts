@@ -6,7 +6,7 @@ import { type Folk, folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../core/world";
 import { build, type Built } from "./build";
-import { comes, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
+import { comes, type Gait, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
 import { december } from "./december";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
@@ -365,10 +365,19 @@ export const inside = async (
     sat: () => (within() && layers().people ? (now().standers?.here() ?? []).filter((g) => g.act === "sit") : []),
   });
   if (within()) begin(city());
+  const ages = (dt: number): Gait => {
+    clock += dt;
+    const g = coming(dt, me.x, me.y, me.lift, nearing.far());
+    if (gone(dt, g) && !within()) leave();
+    prep.clears(BITE);
+    Object.assign(nearing, { comes: false, stands: begun.size > 0 });
+    return g;
+  };
   return {
     ...base,
     hall: "mall",
     leave,
+    ages,
     wants: (): boolean => {
       called = clock;
       return sets[city()].whole;
@@ -422,13 +431,11 @@ export const inside = async (
       return nameOf(r) || `${plan.name}, level ${s.level}`;
     },
     step: (dt: number, z: number, pace: number, outer: Iterable<{ x: number; y: number }>) => {
-      clock += dt;
-      const inn = within(),
-        near = nearing.far();
-      const g = coming(dt, me.x, me.y, me.lift, near),
+      const g = ages(dt),
+        near = g.far,
+        inn = within(),
         next = city();
-      if (gone(dt, g) && !inn) leave();
-      Object.assign(nearing, { comes: comes(g, around), stands: begun.size > 0 });
+      nearing.comes = comes(g, around);
       const wanted = nearing.comes && (!spare || takes(nearing, nearings, tablet.hallAround));
       if (!begun.has(next) && (inn || clock - called < ASKED || wanted)) begin(next);
       else if (!spare && inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
@@ -443,7 +450,7 @@ export const inside = async (
                 : { ms: open.size || now().whole ? SOON : FIRST, hurry: true }
               : share(g, whole ? 0 : WORK + paid - prep.spent());
         prep.run(open.size && !hold ? Math.min(ms, SOON) : ms, hurry);
-      } else prep.run(BITE);
+      }
       doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens);
       if (inn) me.indoors = walk.near(z).level;
       if (!inn && !peeked()) return;
@@ -490,5 +497,5 @@ export const inside = async (
   };
 };
 type Mall = Awaited<ReturnType<typeof inside>>;
-type Extra = "afterHours" | "hall" | "leave" | "wants";
+type Extra = "afterHours" | "ages" | "hall" | "leave" | "wants";
 export type Inside = Omit<Mall, Extra> & Partial<Pick<Mall, Extra>> & { shop?: string; gone?: () => boolean };

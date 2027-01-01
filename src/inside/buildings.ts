@@ -245,8 +245,9 @@ export const buildings = ({
       for (const one of knocks) one();
       const h = at();
       for (const [k, one] of all().entries())
-        if (one && !(k === 0 && past()) && (one === h || !inn() || one === sites.find((s) => s.h.id === calls.id)?.now))
-          one.step(dt, z, pace, outer);
+        if (!(k === 0 && past()) && (one === h || !inn() || one === sites.find((s) => s.h.id === calls.id)?.now))
+          one?.step(dt, z, pace, outer);
+        else one?.ages?.(dt);
     },
   };
 };

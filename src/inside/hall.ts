@@ -11,7 +11,7 @@ import { layers, world } from "../core/world";
 import type { Stood } from "../core/outlined.ts";
 import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
-import { comes, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
+import { comes, type Gait, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
 import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
@@ -505,6 +505,12 @@ export const hall = (
     performance.mark(`hall ${h.id} start`);
     prep.first(open());
   };
+  const ages = (dt: number): Gait => {
+    const g = coming(dt, me.x, me.y, me.lift, nearing.far());
+    away = goes(dt, g) && !within();
+    nearing.comes = false;
+    return g;
+  };
   const day = new THREE.Color(),
     story = (z: number) => walk.near(z),
     named = (x: number, y: number, z: number): string => walk.room(x, y, z)?.name ?? "";
@@ -513,6 +519,7 @@ export const hall = (
     plan,
     hall: h.id,
     begin,
+    ages,
     gone: () => gone,
     souls: (z): Souls => ({ folk: crowds.find((c) => c.level === story(z).level)?.folk ?? null, standers }),
     lane: (x, y, z) => {
@@ -562,9 +569,8 @@ export const hall = (
     },
     step: (dt, z, pace, outer) => {
       const inn = within(),
-        far = nearing.far(),
-        g = coming(dt, me.x, me.y, me.lift, far);
-      away = goes(dt, g) && !inn;
+        g = ages(dt),
+        { far } = g;
       nearing.comes = comes(g, around);
       if (!begun && (inn || (nearing.comes && (!spare || takes(nearing, nearings, tablet.hallAround))))) begin();
       if (prep.busy()) {
