@@ -7,7 +7,7 @@ export interface Circle {
   r: number;
 }
 type Pieces = { group?: THREE.Object3D; held: readonly Pick<Held, "bed" | "instance" | "ball">[] };
-const TURN = Math.cos((4 * Math.PI) / 180),
+export const TURN = Math.cos((4 * Math.PI) / 180),
   MOVE = 8,
   WIDER = 0.12,
   ROOM = 12,
@@ -15,15 +15,22 @@ const TURN = Math.cos((4 * Math.PI) / 180),
 export const shadesHim = (gap: number, cast: Circle | null): boolean => !cast || gap < cast.r + ROOM + ASIDE;
 const casts = ({ center: c, radius }: THREE.Sphere, cast: Circle): boolean =>
   Math.hypot(c.x - cast.x, c.z + cast.y) < cast.r + radius + ROOM;
-const pictured = ({ center: c, radius }: THREE.Sphere, planes: readonly THREE.Plane[], eye: THREE.Vector3): boolean => {
-  const reach = radius + ROOM + WIDER * c.distanceTo(eye);
+const everything = (): boolean => true,
+  none = (): boolean => false;
+export const pictured = (
+  { center: c, radius }: THREE.Sphere,
+  planes: readonly THREE.Plane[],
+  eye: THREE.Vector3,
+  room = ROOM,
+): boolean => {
+  const reach = radius + room + WIDER * c.distanceTo(eye);
   for (let k = 0; k < 4; k += 1) if (planes[k].distanceToPoint(c) < -reach) return false;
   return true;
 };
 export const sight = <B extends object>(
   ballOf: (b: B) => THREE.Sphere | null,
   show: (b: B, on: boolean) => void,
-  dim: (b: B, only: boolean) => void = () => {},
+  dim: (b: B, seen: (ball: THREE.Sphere) => boolean) => void = () => {},
 ) => {
   const off = new Set<B>(),
     way = new THREE.Vector3(),
@@ -43,7 +50,7 @@ export const sight = <B extends object>(
     step: (all: Iterable<B>, eye: THREE.PerspectiveCamera | null, cast: Circle, tide: number): void => {
       if (!eye) {
         for (const b of off) set(b, true);
-        for (const b of all) dim(b, false);
+        for (const b of all) dim(b, everything);
         mark = -1;
         return;
       }
@@ -60,12 +67,13 @@ export const sight = <B extends object>(
       wide = eye.projectionMatrix.elements[0];
       mark = tide;
       view.setFromProjectionMatrix(both.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+      const inView = (one: THREE.Sphere): boolean => pictured(one, view.planes, eye.position);
       for (const b of all) {
         const ball = ballOf(b);
         if (!ball) continue;
-        const seen = pictured(ball, view.planes, eye.position);
+        const seen = inView(ball);
         set(b, seen || casts(ball, cast));
-        dim(b, !seen);
+        dim(b, seen ? inView : none);
       }
     },
     forget: (b: B): void => {
@@ -89,8 +97,8 @@ export const sightOf = <B extends Pieces>(bounds?: (b: B) => THREE.Sphere) => {
       if (b.group) b.group.visible = on;
       for (const h of b.held) appear(h, on);
     },
-    (b, only) => {
-      for (const h of b.held) shades(h, only);
+    (b, seen) => {
+      for (const h of b.held) shades(h, !seen(h.ball));
     },
   );
 };

@@ -15,6 +15,7 @@ import {
 } from "three/tsl";
 import { type Held, hold } from "../draw/batch";
 import { now } from "../draw/blocks/now.ts";
+import { dreamless } from "../draw/wave";
 import { Surface } from "../draw/blocks/surface.ts";
 import { CELL, me, name, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
@@ -117,6 +118,7 @@ const roofSkin = new Surface(
   THREE.DoubleSide,
 );
 
+roofSkin.userData.absent = (): boolean => dreamless(uni.uWave.value);
 const plans = new Map<string, Roof>();
 const ask = inLine<Ask, Plan>({
   silent: 10_000,

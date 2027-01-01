@@ -11,62 +11,52 @@ const beds = new Map<THREE.Material, THREE.BatchedMesh>(),
   still = new THREE.Matrix4(),
   START = { vertices: 12000, indices: 24000 },
   SPARE = { vertices: 12288, indices: 24576 };
-const PIECES = 4096;
+const PIECES = 4096,
+  NEVER = (): boolean => false;
 interface Lists {
-  _multiDrawStarts: Int32Array;
-  _multiDrawCounts: Int32Array;
-  _multiDrawCount: number;
-  _indirectTexture: THREE.DataTexture;
+  _mergedDrawStarts: Int32Array;
+  _mergedDrawCounts: Int32Array;
+  _mergedDrawInstanceCounts: Int32Array;
+  _mergedDrawCount: number;
   _visibilityChanged: boolean;
+  _updateDrawParameters: (
+    camera: THREE.Camera,
+    geometry: THREE.BufferGeometry,
+    material: THREE.Material,
+    format: "merged" | "multiDraw",
+    order: THREE.DataTexture,
+  ) => void;
 }
 const shaded = new WeakMap<THREE.BatchedMesh, Set<number>>(),
   shown = new WeakMap<THREE.BatchedMesh, Set<number>>();
-const splits = (bed: THREE.BatchedMesh): void => {
+const splits = (bed: THREE.BatchedMesh, absent: () => boolean): void => {
   const only = new Set<number>(),
     lists = bed as unknown as Lists,
-    { onBeforeRender, onBeforeShadow } = bed;
+    update = lists._updateDrawParameters.bind(bed);
   let all = 0,
     front = 0;
   shaded.set(bed, only);
-  const sorted = (draw: () => void): boolean => {
-    if (bed.perObjectFrustumCulled || bed.sortObjects) {
-      draw();
-      return false;
-    }
+  lists._updateDrawParameters = (camera, geometry, material, format, order) => {
     const fresh = lists._visibilityChanged;
-    draw();
-    if (!fresh) return true;
-    const { _multiDrawStarts: starts, _multiDrawCounts: counts } = lists,
-      ids = lists._indirectTexture.image.data as unknown as Uint32Array;
-    all = lists._multiDrawCount;
-    front = 0;
-    for (let k = 0; k < all; k += 1)
-      if (!only.has(ids[k])) {
-        if (k !== front)
-          for (const list of [starts, counts, ids]) {
-            const had = list[front];
-            list[front] = list[k];
-            list[k] = had;
-          }
-        front += 1;
-      }
-    return true;
-  };
-  bed.onBeforeRender = (...with_) => {
-    if (
-      sorted(() => {
-        onBeforeRender.apply(bed, with_);
-      })
-    )
-      lists._multiDrawCount = front;
-  };
-  bed.onBeforeShadow = (...with_) => {
-    if (
-      sorted(() => {
-        onBeforeShadow.apply(bed, with_);
-      })
-    )
-      lists._multiDrawCount = all;
+    update(camera, geometry, material, format, order);
+    if (bed.perObjectFrustumCulled || bed.sortObjects) return;
+    if (fresh) {
+      const ids = order.image.data as unknown as Uint32Array,
+        rows = [lists._mergedDrawStarts, lists._mergedDrawCounts, lists._mergedDrawInstanceCounts, ids];
+      all = lists._mergedDrawCount;
+      front = 0;
+      for (let k = 0; k < all; k += 1)
+        if (!only.has(ids[k])) {
+          if (k !== front)
+            for (const list of rows) {
+              const had = list[front];
+              list[front] = list[k];
+              list[k] = had;
+            }
+          front += 1;
+        }
+    }
+    lists._mergedDrawCount = absent() ? 0 : camera instanceof THREE.PerspectiveCamera ? front : all;
   };
 };
 const make = (scene: THREE.Scene, m: THREE.Mesh) => {
@@ -80,7 +70,7 @@ const make = (scene: THREE.Scene, m: THREE.Mesh) => {
     renderOrder: m.renderOrder,
     visible: false,
   });
-  splits(bed);
+  splits(bed, (m.material as THREE.Material).userData.absent ?? NEVER);
   shown.set(bed, new Set());
   scene.add(bed);
   beds.set(m.material as THREE.Material, bed);

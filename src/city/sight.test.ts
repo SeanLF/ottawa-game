@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { sightOf, shadesHim } from "./sight.ts";
+import { sight, sightOf, shadesHim } from "./sight.ts";
 
 const bed = () => {
   const on: boolean[] = [];
@@ -130,4 +130,23 @@ test("a block far from the shadows does not ask for them again, because each one
   assert.equal(shadesHim(0, cast), true);
   assert.equal(shadesHim(180, cast), true);
   assert.equal(shadesHim(400, null), true);
+});
+
+test("of a block that is half in the picture, only the pieces in the picture are drawn for it", () => {
+  const ball = (x: number) => new THREE.Sphere(new THREE.Vector3(x, 2, 0), 10),
+    block = { pieces: [ball(200), ball(-200)] },
+    drawn: boolean[] = [],
+    s = sight<typeof block>(
+      () => new THREE.Sphere(new THREE.Vector3(0, 0, 0), 250),
+      () => {},
+      (b, seen) => {
+        b.pieces.forEach((piece, k) => {
+          drawn[k] = seen(piece);
+        });
+      },
+    );
+  s.step([block], eye(0), cast, 1);
+  assert.deepEqual(drawn, [true, false]);
+  s.step([block], null, cast, 1);
+  assert.deepEqual(drawn, [true, true]);
 });
