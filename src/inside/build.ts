@@ -334,6 +334,7 @@ export const letters = (signs: Sign[]) => {
       alphaTest: 0.002,
     },
   );
+  ink.addEventListener("dispose", () => t.dispose());
   return shell.mesh(ink, 4);
 };
 
