@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Hull } from "./outline.ts";
 import settings from "./outline.json" with { type: "json" };
-import { type Outlined, outlined } from "./outlined.ts";
+import { cored, type Outlined, outlined, resolved, type Stood } from "./outlined.ts";
 import { offPosts } from "./room.ts";
 
 const { body: BODY } = settings,
@@ -94,4 +94,37 @@ test("what is not ready, gone or dropped stops nobody", () => {
   other.add(one);
   other.drop(one);
   assert.equal(other.posts(0.6, 0, 1).length, 0);
+});
+const INDOORS = { wide: 0.25, exit: 0.15, pinch: 0.15, sideways: 0.15 },
+  entry = (one: Outlined): Stood => ({ x: one.x, y: one.y, z: one.base, r: one.reach, slides: true, outline: one }),
+  indoors =
+    (...all: Outlined[]) =>
+    (x: number, y: number): [number, number] =>
+      offPosts(resolved(all.map(entry), x, y, 1, INDOORS), x, y, INDOORS.wide, { floor: 0, up: 0, high: 1.7 });
+test("between two rows of seats he goes sideways, and a gap narrower than that holds him", () => {
+  const row = (x: number): Outlined => thing(x, 0, [block(0, 0, 1, 6)]),
+    wide = indoors(row(0), row(1.36)),
+    narrow = indoors(row(0), row(1.2));
+  let y = -3.4,
+    x = 0.68;
+  for (let k = 0; k < 200; k += 1) [x, y] = wide(x, y + 0.04);
+  assert.ok(y > 3.4, `he stops at ${y}`);
+  y = -3.4;
+  x = 0.6;
+  for (let k = 0; k < 200; k += 1) [x, y] = narrow(x, y + 0.04);
+  assert.ok(y < -3, `he comes to ${y}`);
+});
+test("beside one thing he keeps his whole width", () => {
+  const flat = indoors(thing(0, 0, [block(0, 0, 1, 2), block(0, 1, 1, 1)])),
+    nook = indoors(thing(0, 0, [block(0, 0, 1, 2), block(1, -1.5, 3, 1)]));
+  assert.ok(flat(0.55, 0.4)[0] > 0.73);
+  let [x, y] = [0.9, -0.5];
+  for (let k = 0; k < 40; k += 1) [x, y] = nook(x - 0.02, y - 0.02);
+  assert.ok(x > 0.7 && y > -0.8, `he ends at ${x}, ${y}`);
+});
+test("the crowd meets circles inside the outline of what is near, and every other post as it is", () => {
+  const post = { x: 1, y: 0, z: 0, r: 0.2 },
+    met = cored([post, entry(thing(0, 0, [block(0, 0, 1, 3)])), entry(thing(40, 0, [block(0, 0, 1, 3)]))], 1, 0);
+  assert.ok(met.includes(post) && met.length > 2);
+  for (const { x, y, r } of met.slice(1)) assert.ok(Math.abs(x) + r <= 0.5001 && Math.abs(y) + r <= 1.5001);
 });

@@ -1,5 +1,6 @@
 import { me, uni } from "../core/core";
 import type { Folk, Order, Person } from "../people/folk";
+import { staying } from "../people/space.ts";
 import { long } from "../games/zombies/soul.ts";
 import { cover, type Exit, heads, type Map as Known, mapped, nearest, reacts, type Way } from "./flight.ts";
 import type { Inside } from "./index";
@@ -100,7 +101,7 @@ const begins = (one: Inside, z: number): void => {
     {
       ground: (x, y) => one.walk.ground(x, y, story.floor) === story.floor,
       walls: [...story.walls, ...story.rails, ...rooms.flatMap((r) => (r.shut ? r.front : [...r.solid, ...r.glass]))],
-      posts: (x, y) => one.posts(x, y, story.floor),
+      posts: (x, y) => staying(one.posts(x, y, story.floor), x, y),
     },
     exits(one, story.level),
   );
@@ -118,7 +119,7 @@ const decides = (p: Plight, known: Known): void => {
     return;
   }
   p.does = "ducks";
-  p.to = p.staff || !house ? null : cover(house.posts(p.x, p.y, p.z), known.open, p, me);
+  p.to = p.staff || !house ? null : cover(staying(house.posts(p.x, p.y, p.z), p.x, p.y), known.open, p, me);
 };
 const course = (p: Plight, x: number, y: number): number | null => {
   const towards = ([a, b]: readonly [number, number], within: number): number | null =>

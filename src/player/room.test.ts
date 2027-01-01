@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { heldOff, noseOff, passes, stature } from "./room.ts";
+import { heldOff, noseOff, offStands, passes, type Room, stature } from "./room.ts";
 
 const south = (_: number, y: number) => y < 0,
   corner = (x: number, y: number) => y < 0 || x > 0;
@@ -48,4 +48,13 @@ test("once his feet are over the side he falls past the rail, and the ground bel
 test("the front of a long ride stops at the rail before its middle does", () => {
   const [, y] = noseOff(rail(0.9), { x: 0, y: -2 }, stature(him), Math.PI / 2, 2.3);
   assert.ok(Math.abs(y + 2.3) < 1e-6, `${y}`);
+});
+
+test("indoors nothing pushes him off the floor, and a jump may leave it", () => {
+  const posts = [{ x: 0.1, y: 0, r: 0.3 }],
+    room: Room = { ground: (x) => (x < 0.5 ? 0 : null), posts: () => posts },
+    on = { floor: 0, up: 0, high: 1.7 };
+  assert.deepEqual(offStands(room, [0.3, 0], { x: 0.3, y: 0 }, on), [0.3, 0]);
+  assert.ok(offStands(room, [-0.1, 0], { x: -0.1, y: 0 }, on)[0] < -0.4);
+  assert.ok(offStands(room, [0.3, 0], { x: 0.3, y: 0 }, { ...on, up: 0.1 })[0] > 0.5);
 });

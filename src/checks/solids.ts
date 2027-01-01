@@ -1,3 +1,4 @@
+import { nearestIn, type Outlined } from "../core/outlined.ts";
 import { nearestPoint } from "../core/solid.ts";
 import type { Point, Segment } from "../inside/plan.ts";
 import type { Shell } from "../inside/shell.ts";
@@ -22,11 +23,6 @@ export interface Difference {
   fault: Fault;
   off: number;
 }
-export interface Round {
-  at: Point;
-  foot: number;
-  r: number;
-}
 export interface Made {
   what: string;
   drawn: Triangle[];
@@ -35,7 +31,7 @@ export interface Made {
 export interface Place {
   hall: string;
   solids: (Solid & { elsewhere?: boolean })[];
-  rounds: Round[];
+  outlines: readonly Outlined[];
   made: Made[];
   floors: number[];
   stands: (x: number, y: number, z: number) => boolean;
@@ -233,13 +229,15 @@ const insideOf = (drawn: readonly Triangle[], foot: number, reached: ReadonlySet
       }
   return [...cells.values()];
 };
-const loose = ({ solids, rounds, made, floors, reached }: Place, note: Note): void => {
+const loose = ({ solids, outlines, made, floors, reached }: Place, note: Note): void => {
   for (const foot of floors) {
-    const posts = rounds.filter((r) => Math.abs(r.foot - foot) < 1),
+    const stood = outlines.filter((one) => Math.abs(one.base - foot) < 1),
       walls = solids.filter((s) => s.foot < foot + BROW && s.foot + s.tall > foot + KNEE),
       deep = ([x, y]: Spot): number =>
         Math.min(
-          ...posts.map((r) => Math.hypot(r.at[0] - x, r.at[1] - y) - r.r),
+          ...stood
+            .filter((one) => Math.hypot(one.x - x, one.y - y) < one.reach + BODY * 2)
+            .map((one) => nearestIn(one, x, y).far),
           ...walls.map(({ line }) => awayFrom(line, [x, y])),
         ) - BODY;
     for (const { what, drawn, elsewhere } of made) {

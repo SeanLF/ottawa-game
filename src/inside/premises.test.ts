@@ -37,7 +37,8 @@ import {
   type Premise,
 } from "./premises.ts";
 import table from "./premises.json" with { type: "json" };
-import { ground as circles } from "./rounds.ts";
+import { nearestIn } from "../core/outlined.ts";
+import { ground as standsOf } from "./rounds.ts";
 import { greets, tillAt } from "./till.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
@@ -390,15 +391,21 @@ test("from the door a way as wide as 0.9 m leads to the till of every shop, and 
     }
     const wide = Math.ceil((p.half * 2) / CELL),
       deep = Math.ceil(p.deep / CELL),
-      posts = puts.flatMap(circles).map((q) => ({ at: own(p, q.x, q.y), r: q.r + FREE })),
+      stood = puts.flatMap(standsOf),
+      outlines = stood.flatMap(({ outline }) => outline ?? []),
+      posts = stood.filter(({ outline }) => !outline),
       free = (i: number, j: number): boolean => {
         const x = (i + 0.5) * CELL - p.half,
-          y = (j + 0.5) * CELL;
+          y = (j + 0.5) * CELL,
+          [px, py] = paged(p, x, y);
         return (
           Math.abs(x) < p.half - FREE + 0.02 &&
           y < p.deep - FREE &&
           (y > sillAt + FREE || Math.abs(x) < table.door.open - FREE + 0.02) &&
-          posts.every((q) => Math.hypot(q.at[0] - x, q.at[1] - y) > q.r - 0.02)
+          posts.every((q) => Math.hypot(q.x - px, q.y - py) > q.r + FREE - 0.02) &&
+          outlines.every(
+            (one) => Math.hypot(one.x - px, one.y - py) > one.reach + FREE || nearestIn(one, px, py).far > FREE - 0.02,
+          )
         );
       };
     const came = new Uint8Array(wide * deep),

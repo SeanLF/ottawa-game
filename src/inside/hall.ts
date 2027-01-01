@@ -7,6 +7,7 @@ import { type Folk, folk } from "../people/folk";
 import { happen } from "../core/happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../core/world";
+import type { Stood } from "../core/outlined.ts";
 import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
 import { comes, gait, share } from "./coming";
@@ -16,7 +17,7 @@ import { elevator } from "./elevator";
 import type { Inside } from "./index";
 import { paned } from "./panes.ts";
 import { filesFor, modelsOf, seating } from "./seating.ts";
-import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, tallOf, vacant, wallsOf } from "./fittings";
+import { type Kit, laidOf, seatsIn, type Stuff, vacant } from "./fittings";
 import type { Piece } from "./furnish";
 import { hung, looked, plateOf } from "./pictures";
 import type { Guest } from "./guests";
@@ -26,7 +27,7 @@ import { house } from "./house";
 import { viewsOf } from "./views";
 import { refusal } from "./knock";
 import { Mason } from "./mason";
-import type { Segment } from "./plan";
+import { byCell, hallStands, spins } from "./outlines.ts";
 import { type Souls, panic } from "./panic.ts";
 import { broughtBy, planted } from "./plants";
 import type { Portal } from "./portal";
@@ -51,6 +52,9 @@ const BITE = 3,
   PATIENCE = 600,
   DENSE = 5,
   BODY = 0.27,
+  QUARTER = Math.PI / 2,
+  STOREY = 1.5,
+  AROUND = 4,
   STIR = 40,
   BRIGHT = 1.7,
   SKY = 1.7,
@@ -105,7 +109,7 @@ export const hall = (
 } => {
   const things = laidOf(h),
     { page, own, turn } = placed(h),
-    bare = planOf(h),
+    plan = planOf(h),
     counters = countersOf(h),
     scene = new THREE.Scene(),
     all = new THREE.Group(),
@@ -123,18 +127,6 @@ export const hall = (
       yield* prep.into(home)(o);
       inHand.delete(o);
     };
-  const plan = {
-    ...bare,
-    stories: bare.stories.map((s) => {
-      const held = things.flatMap((t) =>
-        wallsOf([t], s.level).map(([ax, ay, bx, by]): [Segment, number] => [
-          [...page([ax, ay]), ...page([bx, by])],
-          tallOf(t) ?? s.ceiling - s.floor,
-        ]),
-      );
-      return { ...s, walls: [...s.walls, ...held.map(([line]) => line)], low: new Map(held) };
-    }),
-  };
   const opened = new Set<number>();
   let entered = "",
     whole = false,
@@ -168,19 +160,9 @@ export const hall = (
     { walk } = base,
     crowds: Crowd[] = [],
     came: Crowd[] = [];
-  const rounds = [
-      ...roundsOf(things),
-      ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 }))),
-    ].map((p) => {
-      const [x, y] = page(p.at as [number, number]);
-      return { x, y, z: h.street + heightOf(h, p.level), r: p.r, ...("tall" in p && { tall: p.tall }) };
-    }),
-    pots = h.plants.map((p) => {
-      const [x, y] = page(p.at);
-      return { x, y, z: h.street + heightOf(h, p.level), r: p.r };
-    });
-  const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number; tall?: number }[] =>
-    [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
+  const foot = (level: number): number => h.street + heightOf(h, level),
+    stood = byCell(hallStands(h, things, { page, turn, foot }), AROUND);
+  const kept = (x: number, y: number, z: number): Stood[] => stood(x, y).filter((p) => Math.abs(p.z - z) < STOREY);
   const places = seatsIn(things),
     seat = (s: (typeof places)[number]): Seat => {
       const [x, y] = page(s.at);
@@ -294,7 +276,7 @@ export const hall = (
             at
               .compose(
                 spot.set(x, h.street + heightOf(h, p.level), -y),
-                way.setFromAxisAngle(up, p.turn === undefined ? k * 1.9 : turn(p.turn) + Math.PI / 2),
+                way.setFromAxisAngle(up, spins(p, k, turn) + QUARTER),
                 one.setScalar(p.size),
               )
               .multiply(o.matrixWorld),

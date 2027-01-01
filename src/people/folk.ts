@@ -523,7 +523,7 @@ export const folk = async (
   };
   const planted = (x: number, y: number): boolean => plantedAt(world.posts?.(x, y) ?? NONE, x, y);
   const about = (p: Person): Iterable<Near> => {
-    if (!p.about || (frame + p.own) % EACH === 0) p.about = staying(world.posts?.(p.x, p.y) ?? NONE);
+    if (!p.about || (frame + p.own) % EACH === 0) p.about = staying(world.posts?.(p.x, p.y) ?? NONE, p.x, p.y);
     return p.about;
   };
   const pushed = (p: Person): boolean => pushedAt(p, about(p));

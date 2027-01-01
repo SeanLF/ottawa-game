@@ -1,33 +1,23 @@
+import { nearestIn, type Outlined } from "../core/outlined.ts";
 import { bodyAt, farFromWalls, wallsNear } from "../core/room.ts";
 import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../inside/blueprint.ts";
 import { escalator } from "../inside/escalators.ts";
-import { fit, type Kit, kitOf, laidOf, roundsOf, tallOf, wallsOf } from "../inside/fittings.ts";
+import { fit, footOf, type Kit, kitOf, laidOf } from "../inside/fittings.ts";
+import { hallStands } from "../inside/outlines.ts";
 import { stall } from "../inside/court.ts";
 import { doorway } from "../inside/doorway.ts";
 import { glazed, headed, joined, outward, standing } from "../inside/fronts.ts";
 import { lanes, spotOf } from "../inside/lanes.ts";
-import { type Plan, rules, type Segment } from "../inside/plan.ts";
+import { type Plan, type Point, rules, type Segment } from "../inside/plan.ts";
 import { railing, railingsOf } from "../inside/railings.ts";
 import { raise } from "../inside/raise.ts";
 import { Shell, type Tint } from "../inside/shell.ts";
 import { type Solid, solidsOf, rowsOf } from "../inside/solids.ts";
 import { lookOf, styleOf } from "../inside/style.ts";
 import { tiled } from "../inside/tiles.ts";
-import {
-  BODY,
-  BROW,
-  cellOf,
-  GRAIN,
-  type Made,
-  type Place,
-  type Round,
-  type Spot,
-  type Triangle,
-  trianglesOf,
-} from "./solids.ts";
+import { BODY, BROW, cellOf, GRAIN, type Made, type Place, type Spot, type Triangle, trianglesOf } from "./solids.ts";
 
 const STEP = 0.4,
-  POST = 0.68,
   WAYS = [
     [GRAIN, 0],
     [-GRAIN, 0],
@@ -60,7 +50,7 @@ export const jambsOf = (plan: Plan): Record<number, Segment[]> =>
     plan.stories.map((s) => [s.level, lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner]),
   );
 
-const solidsIn = (h: Stage, plan: Plan, things: ReturnType<typeof laidOf>): Place["solids"] => {
+const solidsIn = (h: Stage, plan: Plan): Place["solids"] => {
   const { own } = placed(h),
     { lift } = h,
     gates = lift ? lift.stops.map((_, k) => gateOf(lift, k as 0 | 1)) : [],
@@ -72,20 +62,8 @@ const solidsIn = (h: Stage, plan: Plan, things: ReturnType<typeof laidOf>): Plac
         foot: s.foot - h.street,
         elsewhere: gates.some((g) => g.every((v, k) => Math.abs(v - line[k]) < 0.01)),
       };
-    }),
-    fitted = plan.stories.flatMap((s) =>
-      things.flatMap((t) =>
-        wallsOf([t], s.level).map(
-          (line): Solid => ({
-            kind: t.kind,
-            line,
-            foot: s.floor - h.street,
-            tall: tallOf(t) ?? s.ceiling - s.floor,
-          }),
-        ),
-      ),
-    );
-  return [...built, ...fitted];
+    });
+  return built;
 };
 const madeIn = (h: Stage, things: ReturnType<typeof laidOf>): Made[] => {
   const house = kitOf();
@@ -94,26 +72,32 @@ const madeIn = (h: Stage, things: ReturnType<typeof laidOf>): Made[] => {
     { what: "house", drawn: drawnIn(house) },
     ...things.map((t): Made => {
       const kit = kitOf();
-      fit(kit, t, heightOf(h, t.level) + t.up + (t.kind === "lantern" ? (t.size[2] ?? 4) : 0));
+      fit(kit, t, heightOf(h, t.level) + footOf(t));
       return { what: t.kind, drawn: drawnIn(kit), elsewhere: t.kind === "revolving" };
     }),
   ];
 };
-const filledBy = (rounds: readonly Round[]): Set<number> => {
-  const cells = new Set<number>();
-  for (const { at, r, foot } of rounds) {
-    const wide = r + BODY;
-    for (let i = Math.ceil((at[0] - wide) / GRAIN); i * GRAIN < at[0] + wide; i += 1)
-      for (let j = Math.ceil((at[1] - wide) / GRAIN); j * GRAIN < at[1] + wide; j += 1)
-        if (Math.hypot(i * GRAIN - at[0], j * GRAIN - at[1]) < wide) cells.add(cellOf(i * GRAIN, j * GRAIN, foot));
-  }
+const AS_DRAWN = { page: (at: Point): Point => at, turn: (degrees: number): number => (degrees * Math.PI) / 180 };
+const outlinesIn = (h: Stage): Outlined[] => {
+  const place = { ...AS_DRAWN, foot: (level: number): number => heightOf(h, level) };
+  return hallStands(h, laidOf(h), place).flatMap(({ outline }) => outline ?? []);
+};
+const filledBy = (outlines: readonly Outlined[]): Set<number> => {
+  const cells = new Set<number>(),
+    fill = ([x, y]: Point, foot: number, wide: number, held: Free): void => {
+      for (let i = Math.ceil((x - wide) / GRAIN); i * GRAIN < x + wide; i += 1)
+        for (let j = Math.ceil((y - wide) / GRAIN); j * GRAIN < y + wide; j += 1)
+          if (held(i * GRAIN, j * GRAIN, foot)) cells.add(cellOf(i * GRAIN, j * GRAIN, foot));
+    };
+  for (const one of outlines)
+    fill([one.x, one.y], one.base, one.reach + BODY, (x, y) => nearestIn(one, x, y).far < BODY);
   return cells;
 };
-const reachedIn = (h: Stage, solids: Place["solids"], rounds: readonly Round[], ground: Ground): Set<number> => {
+const reachedIn = (h: Stage, solids: Place["solids"], outlines: readonly Outlined[], ground: Ground): Set<number> => {
   const { lift } = h,
     walls = { edges: rowsOf(solids) },
     around: number[] = [],
-    filled = filledBy(rounds);
+    filled = filledBy(outlines);
   return flood(
     [
       [0, h.door.thick + 1, heightOf(h, h.door.level)],
@@ -129,13 +113,8 @@ export const hallPlace = (h: Stage): Place => {
     plan = planOf(h),
     { page } = placed(h),
     walk = rules(plan),
-    solids = solidsIn(h, plan, things),
-    rounds: Round[] = [
-      ...roundsOf(things).map(({ level, at, r }) => ({ at, r, foot: heightOf(h, level) })),
-      ...h.columns.flatMap((c) =>
-        c.at.map(([x, y]) => ({ at: [x, y] as [number, number], r: c.thick * POST, foot: heightOf(h, c.level) })),
-      ),
-    ],
+    solids = solidsIn(h, plan),
+    outlines = outlinesIn(h),
     ground: Ground = (x, y, z) => {
       const floor = walk.ground(...page([x, y]), z + h.street);
       return floor === null ? null : floor - h.street;
@@ -143,11 +122,11 @@ export const hallPlace = (h: Stage): Place => {
   return {
     hall: h.id,
     solids,
-    rounds,
+    outlines,
     made: madeIn(h, things),
     floors: h.levels.map((l) => l.z),
     stands: (x, y, z) => ground(x, y, z) !== null,
-    reached: reachedIn(h, solids, rounds, ground),
+    reached: reachedIn(h, solids, outlines, ground),
   };
 };
 const PLAIN = { garden: false, wood: [1, 1, 1], rail: [1, 1, 1] } satisfies Parameters<typeof escalator>[3],
@@ -208,7 +187,7 @@ export const mallPlace = (plan: Plan): Place => {
   return {
     hall: "mall",
     solids,
-    rounds: [],
+    outlines: [],
     made: Object.entries(drawn).map(([what, all]) => ({ what, drawn: all })),
     floors: plan.stories.map((s) => s.floor),
     stands: (x, y, z) => ground(x, y, z) !== null,

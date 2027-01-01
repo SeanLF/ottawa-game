@@ -3,13 +3,14 @@ import { test } from "node:test";
 import { hallPlace, mallPlace, railedPlace } from "../checks/places.ts";
 import { against, type Difference, differences, grouped, type Known } from "../checks/solids.ts";
 import rows from "../checks/solids.json" with { type: "json" };
-import { bodyAt, wallsNear } from "../core/room.ts";
+import { resolved } from "../core/outlined.ts";
+import { offPosts } from "../core/room.ts";
 import { type Blueprint, monthsOf, staged } from "./blueprint.ts";
-import { laidOf, tallOf, wallsOf } from "./fittings.ts";
+import { laidOf } from "./fittings.ts";
+import { fittingStands } from "./outlines.ts";
 import { HALLS } from "./halls.ts";
 import { whole } from "./mall.ts";
 import type { Plan } from "./plan.ts";
-import { rowsOf } from "./solids.ts";
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",
   known = rows as unknown as Known,
@@ -110,11 +111,13 @@ test("what is drawn and what is solid differ only where the list says, and the l
   assert.deepEqual(against(found, own(false)), []);
 });
 test("a low fitting stops a walk and lets a jump over, as high as it is drawn", () => {
-  const [shelf] = laidOf({ things: [thing("shoe")] }),
-    tall = tallOf(shelf) ?? Infinity,
-    walls = [{ edges: rowsOf(wallsOf([shelf], 0).map((line) => ({ line, foot: 0, tall }))) }],
-    at = (up: number): number => wallsNear(walls, 0, 0, bodyAt(0, up, 1.7)).length;
-  assert.ok(tall > 0.3 && tall < 0.6, `${tall}`);
-  assert.ok(at(0) > 0);
-  assert.equal(at(1.2), 0);
+  const posts = fittingStands(laidOf({ things: [thing("shoe")] }), {
+      page: (at) => at,
+      turn: (degrees) => (degrees * Math.PI) / 180,
+      foot: () => 0,
+    }),
+    moved = (up: number): number =>
+      Math.hypot(...offPosts(resolved(posts, 0, 0, 1), 0, 0, 0.25, { floor: 0, up, high: 1.7 }));
+  assert.ok(moved(0) > 0.3);
+  assert.equal(moved(1.2), 0);
 });

@@ -47,7 +47,6 @@ export interface Story {
   over: Plate[];
   holes: Plate[];
   walls: Segment[];
-  low?: ReadonlyMap<Segment, number>;
   rails: Segment[];
   railed?: RailKind[];
   rooms: Room[];

@@ -1,18 +1,21 @@
+import { cored, type Outlined } from "../core/outlined.ts";
+
 export interface Obstacle {
   x: number;
   y: number;
   r: number;
   moving?: boolean;
   slides?: boolean;
+  outline?: Outlined;
 }
 const POST = 0.35,
   PUSHED = 1.1,
   ENTERS = 0.12,
   LEAST = 0.01;
-export const staying = <T extends { slides?: boolean }>(posts: Iterable<T>): T[] =>
-  Array.from(posts).filter(({ slides }) => !slides);
+export const staying = (posts: Iterable<Obstacle>, x: number, y: number): Obstacle[] =>
+  cored(posts, x, y).filter(({ slides }: Obstacle) => !slides);
 export const planted = (posts: Iterable<Obstacle>, x: number, y: number): boolean => {
-  for (const q of posts) if (Math.hypot(q.x - x, q.y - y) < q.r + POST) return true;
+  for (const q of cored(posts, x, y)) if (Math.hypot(q.x - x, q.y - y) < q.r + POST) return true;
   return false;
 };
 export const pushed = (p: { x: number; y: number }, posts: Iterable<Obstacle>): boolean => {

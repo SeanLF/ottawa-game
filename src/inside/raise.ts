@@ -1,5 +1,5 @@
 import { type Blueprint, beside, type Box, doorsOf, edgesOf, gaps, heightOf, sidesOf, through } from "./blueprint.ts";
-import { fit, hangs, type Kit, type Laid } from "./fittings.ts";
+import { fit, footOf, hangs, type Kit, type Laid } from "./fittings.ts";
 import { glasshouse } from "./glasshouse.ts";
 import { lancet } from "./gothic.ts";
 import { dome } from "./library.ts";
@@ -1075,7 +1075,7 @@ export const raise = function* (kit: Kit, h: Shape): Generator<"more" | "frame",
 };
 export const fitted = function* (kit: Kit, h: Shape, things: readonly Laid[]): Generator<"more" | "frame", void> {
   for (const [k, t] of things.entries()) {
-    fit(dressed(kit, holding(h, t)), t, heightOf(h, t.level) + t.up + (t.kind === "lantern" ? (t.size[2] ?? 4) : 0));
+    fit(dressed(kit, holding(h, t)), t, heightOf(h, t.level) + footOf(t));
     yield k % 12 === 11 ? "frame" : "more";
   }
 };

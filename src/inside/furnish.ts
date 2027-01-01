@@ -1,4 +1,5 @@
 import { diceOpen } from "../core/chance.ts";
+import type { Outlined } from "../core/outlined.ts";
 import { atOnce } from "./bites.ts";
 import { away, counters, serves, stall } from "./court.ts";
 import { blocks, nearest, stock } from "./department.ts";
@@ -25,6 +26,8 @@ export interface Put {
   hangs?: boolean;
   goods?: boolean;
   tint?: [number, number, number];
+  slides?: boolean;
+  outline?: Outlined;
 }
 
 const lots = diceOpen;

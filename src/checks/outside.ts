@@ -41,7 +41,7 @@ export const compared = (place: string, solids: readonly Solid[], drawn: Triangl
     differences({
       hall: place,
       solids: BROAD.has(what) ? own.map((s) => ({ ...s, kind: "wall" })) : own,
-      rounds: [],
+      outlines: [],
       made: [{ what: place, drawn }],
       floors: [],
       stands: () => true,

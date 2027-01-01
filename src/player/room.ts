@@ -1,4 +1,18 @@
-import { type Body, bodyAt, clearOf, type Edges, farFromWalls, rideAt, STRIDE, wallsNear } from "../core/room.ts";
+import { cored, resolved, type Stood } from "../core/outlined.ts";
+import {
+  type Body,
+  bodyAt,
+  clearOf,
+  type Edges,
+  farFromWalls,
+  offPosts,
+  type Post,
+  rideAt,
+  type Stance,
+  STRIDE,
+  wallsNear,
+} from "../core/room.ts";
+import rows from "./indoors.json" with { type: "json" };
 
 const ROOM = 0.5,
   SIDES = [
@@ -55,3 +69,39 @@ export const noseOff = (walls: Walls, { x, y }: At, body: Body, face: number, lo
     [cx, cy] = clearOf(walls, nx, ny, body, NOSE);
   return [x + cx - nx, y + cy - ny];
 };
+
+export interface Room extends Edges {
+  walk?: Edges;
+  ground: (x: number, y: number, z: number) => number | null;
+  posts: (x: number, y: number, z: number) => readonly (Post & Pick<Partial<Stood>, "outline">)[];
+}
+export const standsIn = (room: Room, x: number, y: number, z: number, reach = rows.reach): readonly Post[] => {
+  const walls: number[] = [];
+  return resolved(room.posts(x, y, z), x, y, reach, {
+    wide: rows.wide,
+    exit: rows.sideways,
+    pinch: rows.sideways,
+    sideways: rows.sideways,
+    clear: (a, b) =>
+      room.ground(a, b, z) !== null &&
+      farFromWalls(wallsNear([room.walk ?? room], a, b, bodyAt(z, 0, rows.head), walls), a, b) > rows.wall,
+  });
+};
+export const offStands = (
+  room: Room,
+  [x, y]: readonly [number, number],
+  pushed: At,
+  body: Stance & { floor: number },
+): [number, number] => {
+  const on = (a: number, b: number): boolean => room.ground(a, b, body.floor) !== null,
+    out = offPosts(standsIn(room, pushed.x, pushed.y, body.floor), pushed.x, pushed.y, rows.wide, body);
+  return body.up > 0 || on(...out) || !on(x, y) ? out : [x, y];
+};
+export const hides = (room: Room | null, outside: readonly Post[], { x, y }: At, z: number): readonly Post[] =>
+  room
+    ? cored(
+        room.posts(x, y, z).filter(({ outline }) => outline),
+        x,
+        y,
+      ).filter(({ r }) => r > rows.bulk)
+    : outside;

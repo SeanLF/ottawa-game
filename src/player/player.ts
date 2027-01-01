@@ -2,7 +2,7 @@ import { cityOf } from "../cities/city";
 import { strides, tiny, years, young } from "../you/who";
 import { floated, powers, rules as able, sneezed, sneezing, still as unpowered, through } from "./powers.ts";
 import { satAt, SITS, small } from "./small.ts";
-import { heldOff, NOSE, noseOff, passes, stature } from "./room.ts";
+import { heldOff, hides, NOSE, noseOff, offStands, passes, standsIn, stature } from "./room.ts";
 import { squeezes } from "./squeeze.ts";
 import * as THREE from "three";
 import type { Block } from "../city/block";
@@ -19,17 +19,7 @@ import { storeys } from "./storeys.ts";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { againstBoxes } from "./box-contact.ts";
-import {
-  around,
-  type Body,
-  type Box,
-  clearOf,
-  offPosts,
-  type Post,
-  postStops,
-  type Standing,
-  wallsNear,
-} from "../core/room";
+import { around, type Body, type Box, clearOf, type Post, postStops, type Standing, wallsNear } from "../core/room";
 import { cheat } from "../core/cheat";
 import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
@@ -541,7 +531,7 @@ export const player = ({
           (p) =>
             !postStops(p, { floor: eye, up: me.lift, high: upright() }) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM,
         );
-    if (room) return room.ground(x, y, eye ?? 0) !== null && clear(room.posts(x, y, eye ?? 0));
+    if (room) return room.ground(x, y, eye ?? 0) !== null && clear(standsIn(room, x, y, eye ?? 0));
     return (
       !solid(x, y) &&
       !(barred() && drowned(x, y) && !mayEnter(riding() === null, barred())) &&
@@ -845,12 +835,7 @@ export const player = ({
     const wx = me.x,
       wy = me.y;
     const was = { vx: m.vx, vy: m.vy };
-    if (room)
-      [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25, {
-        floor: eye,
-        up: me.lift + hop,
-        high: upright(),
-      });
+    if (room) [me.x, me.y] = offStands(room, [x, y], me, { floor: eye, up: me.lift + hop, high: upright() });
     if (!room) {
       const { met, touch } = againstBoxes(me, m, {
         boxes: nearby.boxes,
@@ -2187,7 +2172,7 @@ export const player = ({
         walls: reaches,
         sides: shot === "eyes" || shot === "photo" ? [] : flanks(nearby.boxes, me.x, me.y, eye ?? 0),
         ground: (x, y) => surface(x, y, top),
-        posts: nearby.posts,
+        posts: hides(indoors(), nearby.posts, me, eye ?? 0),
         lid: (x, y, z) => lidAt(x, y, top) ?? roofAt(x, y, top) ?? bellyAt(x, y, top, covered ? undefined : z),
       },
     );

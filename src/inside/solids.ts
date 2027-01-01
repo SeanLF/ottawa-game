@@ -62,14 +62,12 @@ const rampSolids = (plan: Plan, r: Ramp): Solid[] => {
 export const solidsOf = (plan: Plan, jambs: Record<number, Segment[]> = {}): Solid[] => [
   ...plan.stories.flatMap((s): Solid[] => {
     const upTo = (kind: string, lines: readonly Segment[], tall = s.ceiling - s.floor): Solid[] =>
-      lines.map((line) => ({ kind, line, foot: s.floor, tall: s.low?.get(line) ?? tall }));
+      lines.map((line) => ({ kind, line, foot: s.floor, tall }));
     return [
       ...upTo("wall", s.walls),
       ...upTo("door jamb", jambs[s.level] ?? [], JAMB),
       ...s.rooms.flatMap((r) =>
-        r.shut
-          ? upTo("shut front", r.front)
-          : [...upTo("wall", r.solid), ...upTo("glass", r.glass), ...upTo("fitted", r.fitted?.holds ?? [])],
+        r.shut ? upTo("shut front", r.front) : [...upTo("wall", r.solid), ...upTo("glass", r.glass)],
       ),
     ];
   }),

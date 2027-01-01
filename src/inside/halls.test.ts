@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { apart, doorsOf, gateOf, heightOf, monthsOf, partsOf, placed, planOf, staged, useIn } from "./blueprint.ts";
-import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings.ts";
+import { nearestIn, type Outlined, type Stood } from "../core/outlined.ts";
+import { bodyAt, clearOf } from "../core/room.ts";
+import { offStands, type Room } from "../player/room.ts";
+import { type Kit, laidOf, seatsIn, type Stuff, vacant } from "./fittings.ts";
+import { hallStands } from "./outlines.ts";
 import { HALLS } from "./halls.ts";
 import { customerAt } from "./stalls.ts";
 import { lanes } from "./lanes.ts";
 import { Mason } from "./mason.ts";
-import { type Plan, type Point, rules, type Segment } from "./plan.ts";
+import { type Point, rules, type Segment } from "./plan.ts";
 import { fitted, raise } from "./raise.ts";
 import { risesTo } from "./vault.ts";
 
@@ -29,6 +33,31 @@ const STEP = 0.4,
     "glass",
     "frost",
   ];
+const SPARE = 1,
+  SLIM = 0.2,
+  STEPS = 300,
+  PACE = 0.04,
+  WAYS = 16,
+  STAFFED = /^(shop_|kiosk$|ring_desk$)/,
+  slotOf = (x: number, y: number): string => `${Math.floor(x)},${Math.floor(y)}`;
+const entry = (outline: Outlined): Stood => ({
+  x: outline.x,
+  y: outline.y,
+  z: outline.base,
+  r: outline.reach,
+  slides: true,
+  outline,
+});
+const gridOf = (all: readonly Outlined[]): Map<string, Outlined[]> => {
+  const grid = new Map<string, Outlined[]>();
+  for (const one of all)
+    for (let x = Math.floor(one.x - one.reach - SPARE); x <= one.x + one.reach + SPARE; x += 1)
+      for (let y = Math.floor(one.y - one.reach - SPARE); y <= one.y + one.reach + SPARE; y += 1) {
+        const slot = slotOf(x, y);
+        grid.set(slot, [...(grid.get(slot) ?? []), one]);
+      }
+  return grid;
+};
 const off = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
   const dx = bx - ax,
     dy = by - ay,
@@ -45,18 +74,28 @@ for (const h of HALLS.flatMap((one) =>
   ),
 )) {
   const things = laidOf(h),
-    bare = planOf(h),
-    { page } = placed(h),
-    plan: Plan = {
-      ...bare,
-      stories: bare.stories.map((s) => ({
-        ...s,
-        walls: [
-          ...s.walls,
-          ...wallsOf(things, s.level).map(([a, b, c, d]): Segment => [...page([a, b]), ...page([c, d])]),
-        ],
-      })),
+    plan = planOf(h),
+    { page, turn } = placed(h),
+    place = { page, turn, foot: (level: number): number => h.street + heightOf(h, level) },
+    outlines = hallStands(h, things, place).flatMap(({ outline }) => outline ?? []),
+    grid = gridOf(outlines),
+    near = new Map([...grid].map(([slot, all]) => [slot, all.map(entry)])),
+    clearAt = (at: Point, z: number): number => {
+      const [x, y] = page(at);
+      return Math.min(
+        SPARE,
+        ...(grid.get(slotOf(x, y)) ?? [])
+          .filter(({ base }) => Math.abs(base - z) < 1)
+          .map((one) => nearestIn(one, x, y).far),
+      );
     };
+  const open = hallStands(
+      { ...h, plants: [] },
+      things.filter(({ kind }) => !STAFFED.test(kind)),
+      place,
+    ).flatMap(({ outline }) => outline ?? []),
+    unstaffed = (at: Point, level: number): boolean =>
+      open.every((one) => Math.abs(one.base - place.foot(level)) > 1 || nearestIn(one, ...page(at)).far > 0);
   const walk = rules(plan),
     gates = (h.lift?.stops ?? []).map((s, k) => {
       const [ax, ay, bx, by] = gateOf(h.lift as NonNullable<typeof h.lift>, k as 0 | 1),
@@ -68,11 +107,7 @@ for (const h of HALLS.flatMap((one) =>
           at.push(e);
       return at;
     }),
-    door = lanes(plan),
-    rounds = [
-      ...roundsOf(things),
-      ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at: at as Point, r: c.thick * 0.68 }))),
-    ];
+    door = lanes(plan);
   const reached = (() => {
     for (const e of gates.flat()) walk.edges[e + 5] = 0;
     const first: [number, number, number] = [0, h.door.thick + 1, h.street + heightOf(h, h.door.level)],
@@ -93,14 +128,7 @@ for (const h of HALLS.flatMap((one) =>
           [px, py] = page([a, b]),
           floor = walk.ground(px, py, z);
         if (floor === null || Math.abs(floor - z) > 0.4) continue;
-        if (
-          seen.has(key(a, b, floor)) ||
-          rounds.some(
-            (r) =>
-              Math.abs(h.street + heightOf(h, r.level) - floor) < 1 && Math.hypot(r.at[0] - a, r.at[1] - b) < r.r + 0.2,
-          )
-        )
-          continue;
+        if (seen.has(key(a, b, floor)) || clearAt([a, b], floor) < SLIM) continue;
         const { edges } = walk;
         let held = false;
         for (let k = 0; k < edges.length && !held; k += 8)
@@ -146,13 +174,39 @@ for (const h of HALLS.flatMap((one) =>
         reached.some(([a, b, f]) => Math.hypot(a - x, b - y) < STEP && Math.abs(f - z) < 0.1),
         `he cannot walk on from ${r.name}`,
       );
-      assert.ok(
-        rounds.every((o) => o.level !== r.level || Math.hypot(o.at[0] - x, o.at[1] - y) > o.r + BODY),
-        `something stands in his way in ${r.name}`,
-      );
+      assert.ok(clearAt([x, y], z) > BODY, `something stands in his way in ${r.name}`);
       assert.ok(
         plan.stories.find((s) => s.level === r.level)?.walls.every((w) => off(w, ...page([x, y])) > BODY),
         `${r.name}: he comes to in a wall`,
+      );
+    }
+  });
+  test(`${h.name}: he gets up from every seat and walks out of the row`, () => {
+    const room: Room = {
+        edges: walk.edges,
+        ground: walk.ground,
+        posts: (x, y, z) => (near.get(slotOf(x, y)) ?? []).filter((p) => Math.abs(p.z - z) < 1),
+      },
+      went = (at: Point, z: number, way: number): Point | null => {
+        let [x, y] = at;
+        for (let k = 0; k < STEPS; k += 1) {
+          const [a, b] = [x, y];
+          [x, y] = clearOf([walk], x + Math.cos(way) * PACE, y + Math.sin(way) * PACE, bodyAt(z, 0, 1.7), 0.42);
+          [x, y] = offStands(room, [x, y], { x, y }, { floor: z, up: 0, high: 1.7 });
+          if (walk.ground(x, y, z) !== z) return null;
+          if (roomy(x, y, z)) return [x, y];
+          if (Math.hypot(x - a, y - b) < PACE / 20) return null;
+        }
+        return null;
+      },
+      roomy = (x: number, y: number, z: number): boolean =>
+        (grid.get(slotOf(x, y)) ?? []).every((one) => Math.abs(one.base - z) > 1 || nearestIn(one, x, y).far > BODY);
+    for (const s of seatsIn(things)) {
+      const z = place.foot(s.level),
+        at = page(s.at);
+      assert.ok(
+        Array.from({ length: WAYS }, (_, k) => (k * 2 * Math.PI) / WAYS).some((way) => went(at, z, way)),
+        `he cannot leave the seat at ${s.at}`,
       );
     }
   });
@@ -196,12 +250,9 @@ for (const h of HALLS.flatMap((one) =>
     });
   test(`${h.name}: everybody and every seat is on a floor and in no wall`, () => {
     const seats = seatsIn(things),
-      apartFrom = (at: readonly number[]): boolean =>
-        wallsOf(things, h.levels[0].level).length === 0 ||
-        !seats.some((s) => Math.hypot(s.at[0] - at[0], s.at[1] - at[1]) < 0.3),
       spots = [
         ...seats.map((s) => ({ ...s, own: true })),
-        ...h.people.filter((p) => p.up === 0).map((p) => ({ ...p, own: !apartFrom(p.at) })),
+        ...h.people.filter((p) => p.up === 0).map((p) => ({ ...p, own: false })),
         ...h.plants.map((p) => ({ ...p, own: false })),
       ].map((p) => ({ level: p.level, at: p.at as Point, own: p.own }));
     for (const { level, at, own } of spots) {
@@ -213,12 +264,7 @@ for (const h of HALLS.flatMap((one) =>
         `${at} is in a wall`,
       );
     }
-    for (const p of h.people)
-      if (p.act !== "sit")
-        assert.ok(
-          rounds.every((r) => r.level !== p.level || Math.hypot(r.at[0] - p.at[0], r.at[1] - p.at[1]) > r.r + 0.1),
-          `${p.at} stands in something`,
-        );
+    for (const p of h.people) if (p.act !== "sit") assert.ok(unstaffed(p.at, p.level), `${p.at} stands in something`);
   });
   if (h.lift)
     test(`${h.name}: the doors of the elevator are walls of their own, and both cars are alike`, () => {

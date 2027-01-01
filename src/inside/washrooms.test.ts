@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { nearestIn } from "../core/outlined.ts";
+import { ground as standsOf } from "./rounds.ts";
 import { dreamed } from "./dreamed.ts";
 import { drawing } from "./drawing.ts";
 import { guests } from "./guests.ts";
@@ -128,7 +130,7 @@ const walked = (plan: Plan): Set<string> => {
     walls: Segment[] = [],
     [s] = plan.stories,
     [r] = s.rooms,
-    hard = (r.puts ?? []).filter((p) => !p.hangs),
+    hard = (r.puts ?? []).flatMap(standsOf).flatMap(({ outline }) => outline ?? []),
     [ax, ay, bx, by] = r.door as Segment,
     l = Math.hypot(bx - ax, by - ay),
     out = on(r.floor, (ax + bx) / 2 - (by - ay) / l, (ay + by) / 2 + (bx - ax) / l) ? 1 : -1;
@@ -141,7 +143,7 @@ const walked = (plan: Plan): Set<string> => {
       Math.hypot(x - ax, y - ay) < 30 &&
       ground(x, y, 0) !== null &&
       open(x, y) &&
-      hard.every((p) => Math.hypot(p.x - x, p.y - y) > p.r + 0.25)
+      hard.every((one) => Math.hypot(one.x - x, one.y - y) > one.reach + 0.25 || nearestIn(one, x, y).far > 0.25)
     );
   };
   const first = [

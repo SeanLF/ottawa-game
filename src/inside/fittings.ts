@@ -39,11 +39,10 @@ export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
 const kind = z.strictObject({
   size: z.array(z.number()),
-  keeps: z.string(),
+  keeps: z.enum(["none", "turns", "plinth"]).optional(),
   seats: z.array(z.array(z.number())),
   every: z.number().optional(),
   deep: z.boolean().optional(),
-  carries: z.boolean().optional(),
   sort: sortName,
 });
 type Kind = z.infer<typeof kind>;
@@ -64,6 +63,7 @@ export interface Place {
   at: Point;
   turn: number;
 }
+const LANTERN = 4;
 const rad = (d: number): number => (d * Math.PI) / 180;
 export const laidOf = (h: Pick<Blueprint, "things">): Laid[] =>
   h.things.flatMap((t: Thing) => {
@@ -85,6 +85,8 @@ export const laidOf = (h: Pick<Blueprint, "things">): Laid[] =>
     );
   });
 export const hangs = (t: Laid): boolean => KINDS[t.kind].keeps === "none";
+export const turnsItself = (t: Laid): boolean => KINDS[t.kind].keeps === "turns";
+export const isPlinth = (t: Laid): boolean => KINDS[t.kind].keeps === "plinth";
 const from = ({ at: [x, y], turn }: Laid, left: number, ahead: number): Point => [
   x + Math.cos(turn) * ahead - Math.sin(turn) * left,
   y + Math.sin(turn) * ahead + Math.cos(turn) * left,
@@ -101,66 +103,12 @@ export const seatsIn = (all: readonly Laid[]): Place[] =>
     ),
   );
 export const kitOf = (): Kit => Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;
-const tops = new Map<string, number>();
-const topOf = (t: Laid): number => {
-  const shape = `${t.kind} ${t.wide} ${t.deep} ${t.size.join()}`;
-  let top = tops.get(shape);
-  if (top === undefined) {
-    const kit = kitOf();
-    fit(kit, { ...t, at: [0, 0], turn: 0 }, 0);
-    top = 0;
-    for (const { at } of Object.values(kit)) for (let k = 1; k < at.length; k += 3) top = Math.max(top, at[k]);
-    tops.set(shape, top);
-  }
-  return top;
-};
-export const tallOf = (t: Laid): number | undefined => {
-  if (KINDS[t.kind].carries) return undefined;
-  const top = topOf(t);
-  return top ? t.up + top : undefined;
-};
-export const roundsOf = (all: readonly Laid[]): (Place & { r: number; tall?: number })[] =>
-  all.flatMap((t) => {
-    const { keeps } = KINDS[t.kind],
-      long = Math.max(t.wide, t.deep),
-      slim = Math.min(t.wide, t.deep) / 2;
-    if (keeps === "round") return [{ level: t.level, at: t.at, turn: 0, r: Math.min(0.6, slim), tall: tallOf(t) }];
-    if (keeps !== "long") return [];
-    const n = Math.ceil(long / 0.8),
-      tall = tallOf(t);
-    return Array.from({ length: n }, (_, k) => {
-      const s = ((k + 0.5) / n - 0.5) * (long - slim);
-      const at = t.wide >= t.deep ? from(t, s, 0) : from(t, 0, s);
-      return { level: t.level, at, turn: 0, r: Math.max(0.35, slim), tall };
-    });
-  });
-const TAKEN = 0.4,
-  RING = 12;
+export const footOf = (t: Laid): number => t.up + (t.kind === "lantern" ? (t.size[2] ?? LANTERN) : 0);
+const TAKEN = 0.4;
 export const vacant = (seats: readonly Place[], people: readonly { level: number; at: readonly number[] }[]): Place[] =>
   seats.filter(
     (s) => !people.some((p) => p.level === s.level && Math.hypot(p.at[0] - s.at[0], p.at[1] - s.at[1]) < TAKEN),
   );
-export const wallsOf = (all: readonly Laid[], level: number): Segment[] =>
-  all
-    .filter((t) => t.level === level)
-    .flatMap((t): Segment[] => {
-      const { keeps } = KINDS[t.kind],
-        a = t.wide / 2,
-        b = t.deep / 2,
-        line = (...[p, q, r, s]: Segment): Segment => [...from(t, p, q), ...from(t, r, s)];
-      if (keeps === "wall") return [line(-a, 0, a, 0)];
-      if (keeps === "ring")
-        return Array.from({ length: RING }, (_, k): Segment => {
-          const p = (j: number): Point => {
-            const q = (2 * Math.PI * j) / RING;
-            return [a * Math.cos(q), a * Math.sin(q)];
-          };
-          return line(...p(k), ...p(k + 1));
-        });
-      if (keeps === "stall") return [line(-a, b, a, b), line(-a, -b, -a, b), line(a, -b, a, b)];
-      return keeps === "box" ? [line(-a, b, a, b), line(-a, -b, -a, b), line(a, -b, a, b), line(-a, -b, a, -b)] : [];
-    });
-
 const GREY = (v: number): Tint => [v, v, v],
   RED: Tint = [0.5, 0.012, 0.02],
   WHITE: Tint = [0.86, 0.85, 0.82],

@@ -3,7 +3,6 @@ import { on, type Plan, type Point, type Room, type Segment, type Story } from "
 import table from "./washrooms.json" with { type: "json" };
 
 export interface Fitted {
-  holds: Segment[];
   ways: Segment[];
   high: number;
   mirrors: Segment[];
@@ -79,7 +78,6 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
       line(from, INNER, from, LOBBY),
       line(to, INNER, to, LOBBY),
     ],
-    holds: Segment[] = [],
     ways: Segment[] = [],
     mirrors: Segment[] = [],
     puts: Put[] = [],
@@ -114,11 +112,6 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
     sign(e < 0 ? NAMES.women : NAMES.men, u(WAY.from + WAY.open / 2), LOBBY - 0.04, 2.1);
     put(`wash_wide_${e < 0 ? "a" : "b"}`, u(wide), LOBBY + WIDE.wide / 2, inner, WIDE.wide, STALL.deep);
     put("wash_bowl", u(wide), LOBBY + WIDE.wide - 0.5, inner, 0.4, 0.7, { r: 0.3 });
-    holds.push(
-      over(line1, 0, line1, WIDE.from),
-      over(line1, WIDE.from + WIDE.open, line1, WIDE.wide),
-      over(line1, WIDE.wide, wide, WIDE.wide),
-    );
     labels.push({
       seg: over(line1, 0.1, line1, WIDE.wide - 0.1),
       out: [Math.cos(inner), Math.sin(inner)],
@@ -136,12 +129,6 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
         STALL.wide,
         k < closed ? STALL.deep : 0.42,
       );
-    if (closed)
-      holds.push(
-        over(line1, WIDE.wide, line1, WIDE.wide + closed * STALL.wide),
-        over(line1, WIDE.wide + closed * STALL.wide, wide, WIDE.wide + closed * STALL.wide),
-      );
-    if (closed < many) holds.push(over(wide - 0.45, WIDE.wide + closed * STALL.wide, wide - 0.45, far));
     const room = beside ? far - BASIN.from - 0.7 : line1 - 0.1,
       basins = Math.min(BASIN.most, Math.floor(room / BASIN.wide)),
       start = beside ? BASIN.from : (line1 - basins * BASIN.wide) / 2,
@@ -152,15 +139,9 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
       else put("wash_basin", u(q), end, inward + Math.PI, BASIN.wide, BASIN.deep);
     }
     if (beside) {
-      holds.push(
-        over(BASIN.deep, start, BASIN.deep, stop),
-        over(0, start, BASIN.deep, start),
-        over(0, stop, BASIN.deep, stop),
-      );
       mirrors.push(over(0.03, start + 0.04, 0.03, stop - 0.04));
       put("wash_dry", u(0), LOBBY + stop + 0.35, inner + Math.PI, 0.4, 0.3);
     } else {
-      holds.push(over(0, far - BASIN.deep, line1, far - BASIN.deep));
       mirrors.push(over(start + 0.04, far - 0.03, stop - 0.04, far - 0.03));
       put("wash_dry", u(0), LOBBY + far - BASIN.deep - 0.45, inner + Math.PI, 0.4, 0.3);
     }
@@ -176,10 +157,6 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
   put("wash_change", right, back - 0.75, along + Math.PI, 0.9, 0.56);
   put("wash_leaf", left, LOBBY + 0.72, along, FAMILY.open, 0.08);
   mirrors.push(line(right - 0.03, LOBBY + 0.39, right - 0.03, LOBBY + 1.11));
-  holds.push(
-    line(right - BASIN.deep, LOBBY + 0.35, right - BASIN.deep, back),
-    line(right - BASIN.deep, LOBBY + 0.35, right, LOBBY + 0.35),
-  );
   cuts.sort((a, b) => a[0] - b[0]);
   let last = from;
   for (const [a, b] of cuts) {
@@ -202,7 +179,7 @@ const fitted = (r: Room, s: Story): { room: Room; story: Pick<Story, "walls" | "
       glass: [],
       solid,
       puts,
-      fitted: { holds, ways, high: HIGH, mirrors, mirror: MIRROR },
+      fitted: { ways, high: HIGH, mirrors, mirror: MIRROR },
     },
     story: { walls: [line(low, 0, -half, 0), line(half, 0, high, 0)], labels },
   };
