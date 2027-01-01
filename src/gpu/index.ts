@@ -23,6 +23,8 @@ import { unlessLeft } from "./left.ts";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
 import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
+import { inPortions } from "./portions.ts";
+import portion from "./portions.json" with { type: "json" };
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { inTurn, together } from "./room-shaders.ts";
@@ -92,6 +94,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     retired = retiring(KEPT);
   able.packs = spare && renderer.extensions.has("WEBGL_compressed_texture_astc");
   if (device) {
+    if (spare) inPortions(device, portion.corners);
     tellsUploads(real.info as unknown as Counter);
     const make = device.createTexture.bind(device);
     device.createTexture = (how) => {
