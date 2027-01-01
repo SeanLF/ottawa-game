@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Thin } from "./thin.ts";
 import sides from "./landmark-sides.json" with { type: "json" };
 
 export type Level = "close" | "near" | "mid" | "far";
@@ -47,12 +48,16 @@ export const dress = (material: THREE.Material, flat: boolean, file = ""): THREE
 
 export const isDressed = (material: THREE.Material): boolean => material.userData.dressed === true;
 
+interface Cheaper {
+  shade: (g: THREE.BufferGeometry, place: THREE.Matrix4) => THREE.BufferGeometry | undefined;
+  thins: (g: THREE.BufferGeometry, place: THREE.Matrix4) => Thin[];
+}
 const pieces = (
   { geometry: g, matrixWorld }: Part,
   material: THREE.Material,
   runs: typeof import("../design/pieces.ts").runs,
   oneCopy: (g: THREE.BufferGeometry) => THREE.BufferGeometry,
-  shade: (g: THREE.BufferGeometry, place: THREE.Matrix4) => THREE.BufferGeometry | undefined,
+  { shade, thins }: Cheaper,
 ): (() => THREE.Mesh)[] =>
   runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(
     ({ from, to, low, high }) =>
@@ -83,11 +88,13 @@ const pieces = (
         });
         own.setIndex(new THREE.BufferAttribute(mine, 1));
         own.computeBoundingSphere();
-        const thin = shade(own, matrixWorld),
+        const casts = shade(own, matrixWorld),
+          thin = thins(own, matrixWorld),
           mesh = new THREE.Mesh(oneCopy(own), material);
         mesh.applyMatrix4(matrixWorld);
         mesh.castShadow = mesh.receiveShadow = !material.transparent;
-        mesh.userData.casts = thin;
+        mesh.userData.casts = casts;
+        if (thin.length) mesh.userData.thin = { whole: mesh.geometry, thin };
         return mesh;
       },
   );
@@ -104,6 +111,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     { glassy, solid },
     { MeshoptSimplifier },
     { shadeMesh },
+    { thinner },
     { phone },
   ] = await Promise.all([
     import("../packed/binary.ts"),
@@ -116,11 +124,14 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     import("../parts/skin.ts"),
     import("meshoptimizer"),
     import("./shade-mesh.ts"),
+    import("./thin.ts"),
     import("../detail/settings.ts"),
   ]);
   await MeshoptSimplifier.ready;
   const shade = (g: THREE.BufferGeometry, place: THREE.Matrix4) =>
     phone ? shadeMesh(MeshoptSimplifier, g, place, oneCopy) : undefined;
+  const thins = (g: THREE.BufferGeometry, place: THREE.Matrix4) =>
+    phone && tag !== "far" ? thinner(MeshoptSimplifier, g, place, oneCopy) : [];
   special = {
     glass_window: glass,
     glass_clear: clear,
@@ -152,7 +163,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
       o.material.name = right[k];
     }
     if (/^glass/.test(right[k])) panes(o);
-    for (const cut of pieces(o, dress(o.material, flat, file), runs, oneCopy, shade)) {
+    for (const cut of pieces(o, dress(o.material, flat, file), runs, oneCopy, { shade, thins })) {
       ready.push(cut());
       if (performance.now() - since > BITE) {
         await rest();
