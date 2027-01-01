@@ -2,7 +2,6 @@ import { chance } from "../core/chance.ts";
 import type { Spot } from "../houses/outline.ts";
 import { shifted } from "../houses/learn.ts";
 import { type Row, rows, type Unit } from "../houses/shape.ts";
-import lasting from "./lasting.json" with { type: "json" };
 import stock from "./stock.json" with { type: "json" };
 import { boards } from "./trades.ts";
 
@@ -16,10 +15,6 @@ export interface Plot {
   like: number;
 }
 export type Stack = readonly [along: number, behind: number, top: number];
-const proven = new Set(Object.keys(lasting.stood).map(Number));
-export const stood = (own: number): boolean => proven.has(own);
-export const missing = ({ own, file }: { own: readonly number[]; file: string }): boolean =>
-  own.length ? !own.some(stood) : !stock.stands.some((s) => file.endsWith(s));
 export const on = ({ a, b, deep }: Plot, x: number, y: number, less = 0): boolean => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     ux = (b[0] - a[0]) / l,

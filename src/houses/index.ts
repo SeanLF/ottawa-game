@@ -85,6 +85,7 @@ export const houses = (
   const up = new Map<string, Stood>(),
     worker = new Worker(new URL("./houses.worker.ts", import.meta.url), { type: "module" }),
     tell = (say: Told) => worker.postMessage(say);
+  tell({ rows: list });
   let near: ((x: number, y: number) => Kerb | null) | null = null,
     turn = 0,
     broken = false;

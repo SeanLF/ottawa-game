@@ -1,4 +1,5 @@
-import { ShapeUtils, Vector2 } from "three";
+import { ShapeUtils } from "three/src/extras/ShapeUtils.js";
+import { Vector2 } from "three/src/math/Vector2.js";
 import { type Point, snapped } from "../design/polygon.ts";
 import { buildFromPolygon } from "../design/skeleton.ts";
 import { window } from "./opening.ts";

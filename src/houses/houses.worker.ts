@@ -1,24 +1,25 @@
 import { init } from "@matthewjacobson/str8";
-import { house } from "./house";
-import { elderly, learn, teachersOf } from "./learn";
-import { offices, roomsOf, type Shop, type Site } from "./lot";
-import type { Board } from "../buildings/signboard";
-import { stacks } from "../old/stack";
-import { stood } from "../old/stock";
-import { codeOf } from "../old/trades";
-import { buffers, type Built, type Pack, packs } from "./pack";
-import { told } from "./known.ts";
-import { type Row, rows, SURE } from "./shape";
+import { house } from "./house.ts";
+import { elderly, learn, teachersOf } from "./learn.ts";
+import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
+import type { Board } from "../buildings/signboard.ts";
+import { stacks } from "../old/stack.ts";
+import { stood } from "../old/stood.ts";
+import { codeOf } from "../old/trades.ts";
+import { buffers, type Built, type Pack, packs } from "./pack.ts";
+import type { Row } from "./shape.ts";
 import type { Field } from "../design/field.ts";
 import type { Form } from "./state.ts";
 import { topsOf } from "./tops.ts";
-import { type Sink, worked } from "./sink";
+import { type Sink, worked } from "./sink.ts";
 
-export type Told = { key: string; turn: number } & (
-  | { sites: Site[]; shops: Shop[]; aged: boolean }
-  | { form: Form }
-  | { gone: true }
-);
+export type Told =
+  | { rows: readonly Row[] }
+  | ({ key: string; turn: number } & (
+      | { sites: Site[]; shops: Shop[]; aged: boolean }
+      | { form: Form }
+      | { gone: true }
+    ));
 export interface Made {
   key: string;
   turn: number;
@@ -32,10 +33,11 @@ interface Known {
   aged: boolean;
   list: { site: Site; row: Row; rooms: ReturnType<typeof roomsOf>[number] }[];
 }
-const list = rows.parse(told).filter((r) => r.sure >= SURE),
-  byOwn = new Map(list.map((r) => [r.own, r])),
-  teachers = teachersOf(list),
-  old = teachers.filter(elderly),
+const taughtBy = (list: readonly Row[]) => {
+  const teachers = teachersOf(list);
+  return { byOwn: new Map(list.map((r) => [r.own, r])), teachers, old: teachers.filter(elderly) };
+};
+const taught = { now: taughtBy([]) },
   blocks = new Map<string, Known>();
 const smoking = (
   h: Sink,
@@ -95,6 +97,10 @@ const ready = init().then(
   },
 );
 self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
+  if ("rows" in told) {
+    taught.now = taughtBy(told.rows);
+    return;
+  }
   const able = await ready;
   const { key, turn } = told;
   if ("gone" in told) {
@@ -102,7 +108,8 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
     return;
   }
   if ("sites" in told) {
-    const all = roomsOf(told.sites, told.shops, told.aged),
+    const { byOwn, teachers, old } = taught.now,
+      all = roomsOf(told.sites, told.shops, told.aged),
       worn = (row: Row): Row => (told.aged ? { ...row, faces: row.faces.map((f) => ({ ...f, aged: true })) } : row);
     blocks.set(key, {
       turn,

@@ -1,4 +1,5 @@
-import { ShapeUtils, Vector2 } from "three";
+import { ShapeUtils } from "three/src/extras/ShapeUtils.js";
+import { Vector2 } from "three/src/math/Vector2.js";
 import { afar } from "./afar.ts";
 import { front } from "./front.ts";
 import { type Room, TOWER } from "./lot.ts";

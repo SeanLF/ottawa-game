@@ -23,7 +23,7 @@ test("more bytes than before is wrong, and far fewer asks for a lower number", (
   assert.equal(judged("page", 101, 100, 10).length, 1);
   assert.match(judged("page", 89, 100, 10)[0], /lower it/);
 });
-test("the game opens with no more script than before", async () => {
+test("the game opens with no more script than before, on the page and in its workers", async () => {
   const made = (await build({ root, logLevel: "error", build: { write: false } })) as Rolldown.RolldownOutput,
     chunks = made.output.flatMap((c): Chunk[] =>
       c.type === "chunk"
@@ -32,5 +32,14 @@ test("the game opens with no more script than before", async () => {
     ),
     { bytes, missing } = before(chunks, config.asked);
   assert.deepEqual(missing, []);
-  assert.deepEqual(judged("page", bytes, config.most, config.slack), []);
+  const workers = Object.entries(config.workers).flatMap(([name, most]) => {
+    const own = made.output.filter(
+      (c) => c.fileName.startsWith(`assets/${name}.worker-`) && c.fileName.endsWith(".js"),
+    );
+    assert.equal(own.length, 1, name);
+    return own.flatMap((c) =>
+      judged(name, Buffer.byteLength(c.type === "chunk" ? c.code : c.source), most, config.slack),
+    );
+  });
+  assert.deepEqual([...judged("page", bytes, config.most, config.slack), ...workers], []);
 });
