@@ -1,5 +1,10 @@
 {
   "cell": 64,
   "reach": 8,
-  "thick": 0.3
+  "thick": 0.3,
+  "piece": 1,
+  "aside": 0.35,
+  "gap": 1.1,
+  "foot": 1,
+  "bite": 4
 }

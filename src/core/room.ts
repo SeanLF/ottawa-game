@@ -131,6 +131,7 @@ export interface Post extends RoundFootprint {
   span?: Span;
   line?: Line;
 }
+export type Topped<T> = T & ({ span: Span } | { tall: number });
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
 export const postStops = (post: Post, lift: number, feet: number | null, height: number): boolean =>
   post.span && feet !== null ? overlapsHeight(post.span, feet, feet + height) : !overPost(post, lift);

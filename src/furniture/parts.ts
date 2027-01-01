@@ -46,17 +46,18 @@ export const foundation = (p: Part, ground: (x: number, y: number) => number) =>
 };
 type Bounds = (shape: string) => { min: { y: number }; max: { y: number } } | null;
 export const standSpans = (parts: readonly Part[], ground: (x: number, y: number) => number, bounds: Bounds) => {
-  const spans = new Map<NonNullable<Part["foot"]>, Span>();
+  const spans = new Map<string, Span>();
   for (const p of parts) {
-    if (!p.foot || p.ends || p.shape === POOL || p.shape.startsWith("gate")) continue;
+    if (p.ends || p.shape === POOL || p.shape.startsWith("gate")) continue;
     const box = bounds(p.shape);
     if (!box) continue;
     const { base } = foundation(p, ground),
       scale = (p.tall ?? 1) * p.size,
       bottom = base + p.up + box.min.y * scale,
       top = base + p.up + box.max.y * scale,
-      had = spans.get(p.foot);
-    spans.set(p.foot, had ? { bottom: Math.min(had.bottom, bottom), top: Math.max(had.top, top) } : { bottom, top });
+      at = String(p.foot ?? [p.x, p.y]),
+      had = spans.get(at);
+    spans.set(at, had ? { bottom: Math.min(had.bottom, bottom), top: Math.max(had.top, top) } : { bottom, top });
   }
   return spans;
 };

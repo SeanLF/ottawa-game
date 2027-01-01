@@ -4,7 +4,7 @@ import { me } from "../core/core";
 import { past } from "../core/past";
 import { day } from "../day";
 import { uBeach, uEdges } from "../far/look";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { skies } from "../sky/skies";
 import { layers, world } from "../core/world";
 import rules from "./beach.json" with { type: "json" };
@@ -38,6 +38,14 @@ export const beaches = async (
     mesh(),
     24,
   );
+  const topOf = (what: Shape): number =>
+    Math.max(
+      ...forms[what].map((g) => {
+        g.computeBoundingBox();
+        return g.boundingBox?.max.y ?? 0;
+      }),
+    );
+  const tops = { parasol: topOf("parasol"), guard: topOf("guard"), poles: topOf("poles") };
   bed.name = "beach things";
   veil.name = "beach nets";
   bed.castShadow = bed.receiveShadow = true;
@@ -53,7 +61,7 @@ export const beaches = async (
     looked = { x: 1e9, y: 1e9 },
     share = -1,
     used = 0,
-    posts: Post[] = [],
+    posts: Topped<Post>[] = [],
     balls: number[] = [];
   const place = new THREE.Matrix4(),
     lean = new THREE.Matrix4(),
@@ -87,7 +95,7 @@ export const beaches = async (
           if (g.luck >= b) break;
           if (g.canvas !== null) {
             add("parasol", g.x, g.y, g.face, rules.canvas[g.canvas], g.high / 2.15, 0.1);
-            posts.push({ x: g.x, y: g.y, r: 0.12 });
+            posts.push({ x: g.x, y: g.y, r: 0.12, tall: (tops.parasol * g.high) / 2.15 });
           }
           for (const t of g.towels)
             add(
@@ -101,7 +109,7 @@ export const beaches = async (
       if (rules.months[String(world.get().month) as keyof typeof rules.months])
         for (const [x, y, turn] of near.chairs) {
           add("guard", x, y, turn, null);
-          posts.push({ x, y, r: 0.95 });
+          posts.push({ x, y, r: 0.95, tall: tops.guard });
         }
     }
     veil.count = 0;
@@ -117,6 +125,7 @@ export const beaches = async (
             x: x + (Math.cos(turn) * s * (NET.long + 0.5)) / 2,
             y: y + (Math.sin(turn) * s * (NET.long + 0.5)) / 2,
             r: 0.09,
+            tall: tops.poles,
           });
         balls.push(add("ball", x, y, 0, null));
       }
@@ -351,7 +360,7 @@ export const beaches = async (
   return {
     step,
     changed: () => `${share} ${near?.name ?? ""}`,
-    posts: (x: number, y: number, room: number): Post[] =>
+    posts: (x: number, y: number, room: number): Topped<Post>[] =>
       posts.filter((p) => Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r),
     near: () => near?.name ?? null,
     all,

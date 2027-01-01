@@ -1,4 +1,4 @@
-import type { Post } from "../core/room.ts";
+import type { Post, Topped } from "../core/room.ts";
 import { segmentPost, segmentSolid, type SolidSegment } from "../core/solid.ts";
 import { ALWAYS, foundation, PANEL, type Part } from "./parts.ts";
 
@@ -156,8 +156,8 @@ export const barrier = () => {
         live,
       });
     },
-    posts: (x: number, y: number, room: number): Post[] => {
-      const out: Post[] = [];
+    posts: (x: number, y: number, room: number): Topped<Post>[] => {
+      const out: Topped<Post>[] = [];
       for (const { solid, grade, live } of new Set(
         over(x - room, y - room, x + room, y + room).flatMap((c) => cells.get(c) ?? []),
       )) {
@@ -205,8 +205,8 @@ export const fencePosts = (
   x: number,
   y: number,
   room: number,
-): Post[] => {
-  const out: Post[] = [];
+): Topped<Post>[] => {
+  const out: Topped<Post>[] = [];
   for (let i = Math.floor((x - room) / CELL); i <= Math.floor((x + room) / CELL); i += 1)
     for (let j = Math.floor((y - room) / CELL); j <= Math.floor((y + room) / CELL); j += 1)
       for (const wall of near(`${i},${j}`)) if (wall) out.push(...wall.posts(x, y, room));

@@ -84,7 +84,7 @@ test("furniture collision matches the selected parts, scale and set height", () 
     );
   for (const stand of stands) {
     assert.ok(stand.foot);
-    assert.deepEqual(spans.get(stand.foot), { bottom: 80, top: 81.75 });
+    assert.deepEqual(spans.get(String(stand.foot)), { bottom: 80, top: 81.75 });
   }
 });
 

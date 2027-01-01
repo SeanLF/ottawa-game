@@ -4,7 +4,7 @@ import { offPosts } from "../core/room.ts";
 import { footing, spin } from "./stance.ts";
 
 const bench = { west: -0.9, east: 0.9, back: -0.3, front: 0.3 },
-  at = (angle: number) => footing(bench, { x: 100, y: 50, angle, size: 1 });
+  at = (angle: number) => footing(bench, { x: 100, y: 50, angle, size: 1, tall: 1 });
 const moved = (posts: ReturnType<typeof at>, x: number, y: number) => {
   const [a, b] = offPosts(posts, x, y);
   return Math.hypot(a - x, b - y) > 0.01;
@@ -27,5 +27,7 @@ test("the front of a bench and the nose of a car both point the way they are tur
   assert.ok(Math.abs(ahead("rides/bus", 1, 0) - 0.5) < 1e-9);
 });
 test("a whole building put down as a thing does not become thousands of posts", () => {
-  assert.ok(footing({ west: -40, east: 40, back: -30, front: 30 }, { x: 0, y: 0, angle: 0, size: 1 }).length < 200);
+  assert.ok(
+    footing({ west: -40, east: 40, back: -30, front: 30 }, { x: 0, y: 0, angle: 0, size: 1, tall: 1 }).length < 200,
+  );
 });

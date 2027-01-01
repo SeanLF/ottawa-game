@@ -61,7 +61,7 @@ export const columns = (x0: number, y0: number, wide: number) =>
   all
     .flatMap((t) => t.posts)
     .filter(([x, y]) => x >= x0 && x < x0 + wide && y >= y0 && y < y0 + wide)
-    .map(([x, y]) => ({ x, y, r: rules.post / 2, dream: false }));
+    .map(([x, y, bottom, top]) => ({ x, y, r: rules.post / 2, span: { bottom, top }, dream: false }));
 
 export const rooming = (scene: THREE.Object3D, list: Through[]): THREE.Group => {
   const group = new THREE.Group();

@@ -72,13 +72,13 @@ test("shared walls keep their edges object until the count changes and flatten a
 test("nearby posts use the player's speed, floor and hop, and bodies on other floors are skipped", () => {
   const onFloor = { x: 2, y: 2, z: 11 },
     below = { x: 0, y: 2, z: 7 },
-    trunk = { x: 1, y: 2, r: 0.3 },
+    trunk = { x: 1, y: 2, r: 0.3, tall: 3 },
     hopOver = { x: 1, y: 2, r: 0.3, tall: 0.7, z: 11 },
     box = { dx: 1, dy: 0, front: 1, rear: -1, wide: 1 };
   const { gather } = nearbyScene(walls, {
     posts: (x, y, radius) => {
       assert.deepEqual([x, y, radius], [1, 2, 7.5]);
-      return [trunk, hopOver, { ...below, r: 0.3 }];
+      return [trunk, hopOver, { ...below, r: 0.3, tall: 3 }];
     },
     foots: () => 11,
     rides: () => [
@@ -95,6 +95,17 @@ test("nearby posts use the player's speed, floor and hop, and bodies on other fl
   const flying = gather({ ...at, lift: 4 }, m, level, 0.1);
   assert.deepEqual(flying.posts, []);
   assert.deepEqual(flying.boxes, []);
+});
+
+test("a jump clears a post of 0.6 m and lands against one of 1.9 m", () => {
+  const post = { x: 1, y: 2, r: 0.3 },
+    low = { ...post, span: { bottom: 9, top: 10.6 } },
+    high = { ...post, span: { bottom: 9, top: 11.9 } },
+    { gather } = nearbyScene(walls, { ...empty, posts: () => [low, high] }),
+    held = (hop: number) => gather({ ...at, lift: 0 }, m, { ...level, hop, bodyHeight: 1.7 }, 0.1).posts;
+  assert.deepEqual(held(0), [low, high]);
+  assert.deepEqual(held(1.22), [high]);
+  assert.deepEqual(held(2.16), []);
 });
 
 test("the parked truck blocks past the old lift cutoff and a lower car clears underfoot", () => {

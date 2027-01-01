@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { post } from "../rinks/build";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { BOARD, CANVAS, OAK, PAINT, SNOW } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, BOTH, face, heap, type Heap, type Spot } from "../water/sweep";
@@ -34,6 +34,7 @@ const trestles = (c: Course): number[] => {
       out.push(s);
   return out;
 };
+const CAP = 0.06;
 const gap = (c: Course, s: number, side: number): boolean =>
   c.plan.open.some(([from, to, on]) => on === side && s >= from && s <= to);
 const spotOf =
@@ -121,7 +122,7 @@ const timber = (c: Course, from: number, to: number): Heap => {
         continue;
       }
       strip(s, e, out(0, THICK), -DECK, board, BOARD);
-      strip(s, e, out(-0.02, THICK + 0.03), board, board + 0.06, OAK);
+      strip(s, e, out(-0.02, THICK + 0.03), board, board + CAP, OAK);
       strip(s, e, out(-0.025, 0.02), -0.02, 0.2, OCHRE);
       const panel = Math.floor(mid / 6),
         more = (panel * 7 + (side > 0 ? 3 : 0)) % 4;
@@ -296,20 +297,26 @@ export const pieces = function* (c: Course): Generator<THREE.Mesh> {
   yield ice(c, FLOOR);
   for (let s = 0; s < c.long; s += PART) yield built(timber(c, s, Math.min(c.long, s + PART)));
 };
-export const bars = (c: Course): Post[] => {
-  const out: Post[] = [],
-    put = (s: number, d: number, z: number, r: number): void => {
+export const bars = (c: Course): Topped<Post>[] => {
+  const out: Topped<Post>[] = [],
+    { board } = c.plan,
+    RAIL = board + CAP,
+    put = (s: number, d: number, z: number, r: number, tall: number): void => {
       const [x, y] = c.spot(s, d);
-      out.push({ x, y, r, z });
+      out.push({ x, y, r, z, tall });
     };
   for (let s = 0; s <= c.long; s += 0.8)
     for (const side of [-1, 1])
       if (!gap(c, s, side)) {
         const { half } = c.at(s);
-        put(s, side * (half + 0.35), c.top(s, side * half), 0.35);
+        put(s, side * (half + 0.35), c.top(s, side * half), 0.35, RAIL);
       }
   const half = c.at(c.long).half;
-  for (let d = -half; d <= half; d += 0.8) put(c.long + 0.35, d, c.top(c.long, d), 0.35);
-  for (const s of trestles(c)) for (const side of [-1, 1]) put(s, side * (c.at(s).half + 0.02), under(s, side), 0.16);
+  for (let d = -half; d <= half; d += 0.8) put(c.long + 0.35, d, c.top(c.long, d), 0.35, RAIL);
+  for (const s of trestles(c))
+    for (const side of [-1, 1]) {
+      const d = side * (c.at(s).half + 0.02);
+      put(s, d, under(s, side), 0.16, spotOf(c)(s, d, -UNDER)[2] - under(s, side));
+    }
   return out;
 };

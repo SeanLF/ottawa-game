@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { type Circle, sight } from "../city/sight";
 import { me, uni } from "../core/core";
 import { past } from "../core/past";
-import type { Post } from "../core/room.ts";
+import type { Post, Topped } from "../core/room.ts";
 import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
@@ -115,8 +115,8 @@ const want = (key: string) => {
   );
 };
 const beds = new Map<World, Bed>(),
-  grid = new Map<number, Set<Post>>(),
-  owners = new WeakMap<Post, Standing>(),
+  grid = new Map<number, Set<Topped<Post>>>(),
+  owners = new WeakMap<Topped<Post>, Standing>(),
   marked = new WeakMap<Post, number>(),
   CELLS = 4,
   TURNS = 31,
@@ -346,8 +346,8 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     },
   );
   let sweep = 0;
-  const posts = (x: number, y: number, wide: number): Post[] => {
-    const out: Post[] = [],
+  const posts = (x: number, y: number, wide: number): Topped<Post>[] => {
+    const out: Topped<Post>[] = [],
       { thing } = live.get();
     sweep += 1;
     for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1)

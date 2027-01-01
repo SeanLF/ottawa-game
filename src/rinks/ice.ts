@@ -1,13 +1,13 @@
 import { iceForms, rinkFrost } from "../contracts/surfaces.ts";
 import { uSeason } from "../core/values.ts";
 import rules from "./rinks.json" with { type: "json" };
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { segmentPost, type SolidSegment } from "../core/solid.ts";
 import type { Point } from "./turn";
 
 interface Barriers {
   box: [number, number, number, number];
-  posts?: Post[];
+  posts?: Topped<Post>[];
   solids?: SolidSegment[];
 }
 export interface Sheet extends Barriers {
@@ -44,9 +44,9 @@ export const iceAt = (x: number, y: number): number | null => {
     if (snow >= frost && x > ax && x < bx && y > ay && y < by && holds(ring, x, y)) return level;
   return iceForms(snow) ? frozen.canal(x, y) : null;
 };
-export const barred = (x: number, y: number, room: number): Post[] => {
+export const barred = (x: number, y: number, room: number): Topped<Post>[] => {
   const snow = uSeason.value.x,
-    out: Post[] = [],
+    out: Topped<Post>[] = [],
     more = room + rules.round,
     near = ({ posts, solids, box: [ax, ay, bx, by] }: Barriers) => {
       if (!(x > ax - more && x < bx + more && y > ay - more && y < by + more)) return;

@@ -1,4 +1,4 @@
-import type { Post } from "../core/room.ts";
+import type { Post, Topped } from "../core/room.ts";
 
 export interface Foot {
   west: number;
@@ -26,14 +26,19 @@ const spread = (from: number, to: number, r: number): number[] => {
 };
 export const footing = (
   { west, east, back, front }: Foot,
-  { x, y, angle, size }: { x: number; y: number; angle: number; size: number },
-): Post[] => {
+  { x, y, angle, size, tall }: { x: number; y: number; angle: number; size: number; tall: number },
+): Topped<Post>[] => {
   const long = east - west,
     deep = front - back,
     r = Math.max(LEAST, Math.min(Math.min(long, deep) / 2, Math.max(MOST, Math.max(long, deep) / ACROSS))),
     c = Math.cos(angle),
     s = Math.sin(angle);
   return spread(west, east, r).flatMap((a) =>
-    spread(back, front, r).map((b) => ({ x: x + (a * c + b * s) * size, y: y + (a * s - b * c) * size, r: r * size })),
+    spread(back, front, r).map((b) => ({
+      x: x + (a * c + b * s) * size,
+      y: y + (a * s - b * c) * size,
+      r: r * size,
+      tall,
+    })),
   );
 };

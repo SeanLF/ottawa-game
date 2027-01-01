@@ -276,9 +276,13 @@ export const old = (
       );
     if (!stood.has(block)) {
       stood.add(block);
-      for (const [x, y] of spots) block.posts.push({ x, y, r: 0.14, dream: false, live: () => past(x, y) });
-      for (const { elements: e } of [...laid.tall, ...laid.short])
-        block.posts.push({ x: e[12], y: -e[14], r: 0.18, dream: false, live: () => past(e[12], -e[14]) });
+      for (const [x, y] of spots)
+        block.posts.push({ x, y, r: 0.14, tall: look.lamps.tall, dream: false, live: () => past(x, y) });
+      for (const { elements: e, high } of [
+        ...laid.tall.map((m) => ({ elements: m.elements, high: look.poles.tall })),
+        ...laid.short.map((m) => ({ elements: m.elements, high: look.poles.short })),
+      ])
+        block.posts.push({ x: e[12], y: -e[14], r: 0.18, tall: high, dream: false, live: () => past(e[12], -e[14]) });
     }
     return {
       block,

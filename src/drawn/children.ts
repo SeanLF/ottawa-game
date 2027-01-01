@@ -24,7 +24,9 @@ export const children = async (scene: THREE.Scene, height: (x: number, y: number
       row = role === "draw" ? acts.draw : role === "watch" ? acts.squat : luck < 0.75 ? acts.hear : acts.phone;
     return row ? [row[0], row[1], row[2] * (0.9 + luck * 0.2), luck * row[1]] : null;
   };
-  return (crews: Iterable<Hand[]>): void => {
+  const scale = ({ role, luck }: Hand): number => (role === "parent" ? 0.97 + luck * 0.06 : 0.8 + luck * 0.15);
+  const tall = (hand: Hand, n: number): number => (all[kindOf(hand, n)]?.tall ?? 0) * scale(hand);
+  const play = (crews: Iterable<Hand[]>): void => {
     if (!kneel.length) return;
     crowd.begin();
     for (const crew of crews)
@@ -39,11 +41,12 @@ export const children = async (scene: THREE.Scene, height: (x: number, y: number
             y,
             height(x, y) ?? 0,
             face,
-            role === "parent" ? 0.97 + luck * 0.06 : 0.8 + luck * 0.15,
+            scale(hand),
             act,
             Math.floor(luck * 4096),
             role === "watch" ? 0.4 : 0,
           );
       });
   };
+  return { play, tall };
 };

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { along, type Spot as Flat } from "../bridge/drape";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { boxOf } from "../rinks/ice";
 import { post } from "../rinks/build";
 import { dots } from "../courts/build";
@@ -17,8 +17,8 @@ type Height = (x: number, y: number) => number | null;
 export interface Made {
   group: THREE.Group;
   box: [number, number, number, number];
-  posts: Post[];
-  nets: Post[];
+  posts: Topped<Post>[];
+  nets: Topped<Post>[];
   spare: THREE.Object3D | null;
 }
 const GOAL = [0.12, 0.006, 1],
@@ -62,8 +62,8 @@ export const build = (place: Place, height: Height): Made | null => {
     L = { at: [] as number[], tone: [] as number[], lie: [] as number[], index: [] as number[] };
   const h = heap(),
     n = netting(),
-    posts: Post[] = [],
-    nets: Post[] = [];
+    posts: Topped<Post>[] = [],
+    nets: Topped<Post>[] = [];
   let whole = true;
   const lay = (shape: Point[], tone: number[], up = LIFT) => {
     const t = colour(tone).toArray();
@@ -137,7 +137,7 @@ export const build = (place: Place, height: Height): Made | null => {
     bar(P(back, a, 0.02), P(back, b, 0.02), 0.05);
     sheer([P(back, a, 0), P(back, b, 0), P(top, b, gh), P(top, a, gh)], gw, gh, GOAL, WARM);
     sheer([P(u, a, gh), P(u, b, gh), P(top, b, gh), P(top, a, gh)], gw, deep, GOAL, WARM);
-    nets.push(...dots(spot(back, a), spot(back, b), 0.4, 0.12));
+    nets.push(...dots(spot(back, a), spot(back, b), 0.4, 0.12, () => gh));
   };
   const uprights = (end: number) => {
     const [l] = fit(place),
@@ -183,7 +183,7 @@ export const build = (place: Place, height: Height): Made | null => {
       sheer([P(...a, 0), P(...b, 0), P(...b, tall), P(...a, tall)], l / many, tall, CHAIN, BOTH);
       for (const up of [0.05, tall - 0.05]) bar(P(...a, up), P(...b, up), 0.05, IRON);
     }
-    posts.push(...dots(spot(...from), spot(...to), 0.35, 0.12).map((p) => ({ ...p, tall })));
+    posts.push(...dots(spot(...from), spot(...to), 0.35, 0.12, () => tall));
   };
 
   if (sport === "basketball" || sport === "skate") lay(ring, rules.tones.asphalt);
@@ -248,10 +248,9 @@ export const build = (place: Place, height: Height): Made | null => {
       face(h, [a, d, t], look.slice(0, 3), SLAB, -9, BOTH);
       face(h, [b, e, v], look.slice(0, 3), SLAB, -9, BOTH);
       posts.push(
-        ...dots(spot((low + high) / 2, -half), spot((low + high) / 2, half), 0.6, run / 2).map((p) => ({
+        ...dots(spot((low + high) / 2, -half), spot((low + high) / 2, half), 0.6, run / 2, () => 0.6).map((p) => ({
           ...p,
           low: true,
-          tall: 0.6,
         })),
       );
     }

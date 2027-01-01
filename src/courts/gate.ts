@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me } from "../core/core";
-import type { Post } from "../core/room.ts";
+import type { Post, Topped } from "../core/room.ts";
 import { segmentPost, type SolidSegment } from "../core/solid.ts";
 import type { Gate } from "./build";
 import { gateLeaf, gatePose } from "./gate-pose.ts";
@@ -93,8 +93,8 @@ export const gates = (scene: THREE.Object3D, dreamt: (x: number, y: number) => b
       m.boundingSphere = null;
     }
   };
-  const posts = (x: number, y: number, reach: number): Post[] => {
-    const all: Post[] = [];
+  const posts = (x: number, y: number, reach: number): Topped<Post>[] => {
+    const all: Topped<Post>[] = [];
     for (const solid of solids) {
       const post = segmentPost(solid, x, y, reach);
       if (post) all.push(post);

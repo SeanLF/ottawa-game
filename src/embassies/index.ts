@@ -2,6 +2,7 @@ import { modern } from "../cities/city";
 import * as THREE from "three";
 import { z } from "zod";
 import { me, uni } from "../core/core";
+import { drawnShape } from "../buildings/drawn-shape.ts";
 import { keepOut } from "../core/around";
 import { drives, kerbs } from "../road/roads";
 import { world } from "../core/world";
@@ -83,7 +84,9 @@ export const embassies = async (
         made.add(p.id);
         security.push(p);
         const { x: bx, y: by } = p;
-        keepOut(
+        const post = new THREE.Mesh(bollards.geometry);
+        post.position.set(bx, p.z, -by);
+        void keepOut(
           [
             [
               [bx - 0.25, by - 0.25],
@@ -93,7 +96,7 @@ export const embassies = async (
             ],
           ],
           stands,
-        );
+        )(drawnShape(post));
       }
     }
     poles.count = flags.count = n;

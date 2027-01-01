@@ -1,6 +1,6 @@
 import { SOLAR } from "../cities/city.ts";
 import { hashText } from "../core/chance.ts";
-import type { Post } from "../core/room.ts";
+import type { Post, Topped } from "../core/room.ts";
 import type { Span } from "../core/solid.ts";
 import type { Kind } from "../design/item-kind.ts";
 import type { Model } from "./models.ts";
@@ -84,9 +84,9 @@ export interface PostState {
 }
 export interface PostCache {
   key: string;
-  posts: Post[];
+  posts: Topped<Post>[];
 }
-export const blockPosts = ({ row, model, base, bounds }: PostState): Post[] => {
+export const blockPosts = ({ row, model, base, bounds }: PostState): Topped<Post>[] => {
   if (!model || base === null) return [];
   const span = modelSpan(row.size, base, bounds ?? { min: { y: 0 }, max: { y: 1 } });
   return postsOf(row, model).map((post) => ({ ...post, z: base, span }));

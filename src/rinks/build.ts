@@ -4,7 +4,7 @@ import { BOARD, IRON, LAMP, OAK, PAINT, PANE, SNOW, WHITE } from "../water/kinds
 import { beam, BOTH, DREAM, face, FROST, heap, type Heap, ICE, type Spot, TODAY } from "../water/sweep";
 import { built } from "../water/stone";
 import { hash } from "../core/chance.ts";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { segmentSolid, type SolidSegment } from "../core/solid.ts";
 import rules from "./rinks.json" with { type: "json" };
 import { frameOf, gateOf, type Loop, outward, type Point, pointOn, topOf, world } from "./turn";
@@ -34,7 +34,7 @@ export interface Built {
   group: THREE.Group;
   level: number;
   seats: Seat[];
-  posts: Post[];
+  posts: Topped<Post>[];
   solids: SolidSegment[];
   shines?: () => void;
   lamps: Fixture[];
@@ -88,6 +88,12 @@ export const post = (h: Heap, [x, y, z]: Spot, thick: number, tall: number, kind
       show,
     );
 };
+const EAVES = { front: 0.75, back: 0.02, over: 0.55, ahead: 0.99, base: 0.1 };
+const hutTop = (high: number, deep: number, back: number): number =>
+  EAVES.base +
+  high +
+  EAVES.front +
+  ((EAVES.back - EAVES.front) * (back + EAVES.ahead)) / (deep + EAVES.over + EAVES.ahead);
 const cabin = (h: Heap, put: Place, [long, deep, high]: number[], show: number) => {
   const l = long / 2,
     wall = (a: Spot, b: Spot, low: number, up: number, thick = 0.12, kind = BOARD) =>
@@ -153,14 +159,14 @@ const cabin = (h: Heap, put: Place, [long, deep, high]: number[], show: number) 
     -9,
     show,
   );
-  const front = high + 0.75,
-    back = high + 0.02,
-    over = 0.55;
+  const front = high + EAVES.front,
+    back = high + EAVES.back,
+    { over, ahead } = EAVES;
   face(
     h,
     [
-      put(-l - 0.35, -over * 1.8, front),
-      put(l + 0.35, -over * 1.8, front),
+      put(-l - 0.35, -ahead, front),
+      put(l + 0.35, -ahead, front),
       put(l + 0.35, deep + over, back),
       put(-l - 0.35, deep + over, back),
     ],
@@ -317,7 +323,7 @@ export const build = (rink: Rink, loop: Loop, height: Height, visibility?: numbe
     h = heap(),
     group = new THREE.Group(),
     seats: Seat[] = [],
-    posts: Post[] = [],
+    posts: Topped<Post>[] = [],
     lamps: Fixture[] = [],
     at = (u: number, v: number, high: number): Spot => [...world(frame, u, v), level + high];
   const gate = gateOf(
@@ -366,14 +372,14 @@ export const build = (rink: Rink, loop: Loop, height: Height, visibility?: numbe
     for (let a = -size[0] / 2; a <= size[0] / 2 + 0.01; a += size[0] / Math.ceil(size[0] / 0.8))
       for (let o = 0.4; o < size[1]; o += 0.8) {
         const [x, y] = facing(loop, gate, level)(a, o + rules.hut.back, 0);
-        posts.push({ x, y, r: 0.5 });
+        posts.push({ x, y, r: 0.5, tall: hutTop(size[2], size[1], o) });
       }
   if (hut)
     cabin(
       h,
       (a, o, z) => {
         const p = facing(loop, gate, level)(a, o + rules.hut.back, z);
-        return [p[0], p[1], p[2] + Math.min(0, ground(...pointOn(loop, gate)) - level) + 0.1];
+        return [p[0], p[1], p[2] + Math.min(0, ground(...pointOn(loop, gate)) - level) + EAVES.base];
       },
       size,
       show,
@@ -435,7 +441,7 @@ export const build = (rink: Rink, loop: Loop, height: Height, visibility?: numbe
       post(h, [x, y, low - 0.3], 0.2, rules.lamp.high + 0.4, OAK, DREAM);
       beam(h, [x, y, top], [hx, hy, top], 0.07, 0.07, OAK, -9, BOTH);
       post(h, [hx, hy, top - 0.05], 0.36, 0.14, LAMP, BOTH);
-      posts.push({ x, y, r: 0.14 });
+      posts.push({ x, y, r: 0.14, tall: rules.lamp.high + 0.1 });
       lamps.push({
         at: [hx, top - 0.05, -hy],
         lumens: rules.lamp.lumens,

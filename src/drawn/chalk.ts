@@ -30,6 +30,7 @@ import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import { children } from "./children";
 import { crewOf, type Hand } from "./crew.ts";
+import type { Post, Topped } from "../core/room.ts";
 import { benches } from "./bench";
 import { type Bench, BENCH, type Fixtures, fixturesIn } from "./fixtures.ts";
 import { ice } from "./ice";
@@ -380,7 +381,7 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     const fixed = [...known.values()].map((k) => k.fixed),
       sat = fixed.flatMap((f) => f.benches).filter((b) => Math.hypot(b.x - me.x, b.y - me.y) < FAR);
     resting = sat;
-    seats(
+    seats.show(
       sat.map((b) => ({ ...b, z: land.height(b.x, b.y) ?? 0 })),
       me.dream > 0,
     );
@@ -435,17 +436,20 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
     marks: () => shown,
     drawings,
     crews: () => crews,
-    posts: (x: number, y: number, room: number): { x: number; y: number; r: number }[] =>
+    posts: (x: number, y: number, room: number): Topped<Post>[] =>
       learning || !me.dream
         ? []
         : [
-            ...(out() ? crews.flat().map((h) => ({ x: h.x, y: h.y, r: 0.3 })) : []),
+            ...(out()
+              ? crews.flatMap((crew) => crew.map((h, n) => ({ x: h.x, y: h.y, r: 0.3, tall: play?.tall(h, n) ?? 0 })))
+              : []),
             ...resting.flatMap(({ x: a, y: b, face }) =>
               [-0.55, 0, 0.55].map((d) => ({
                 x: a - Math.sin(face) * d,
                 y: b + Math.cos(face) * d,
                 r: 0.32,
                 low: true,
+                tall: seats.top,
               })),
             ),
           ].filter((p) => Math.hypot(p.x - x, p.y - y) < room + 0.4),
@@ -453,10 +457,10 @@ export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Bloc
       state = weathered(state, wintry() ? 0 : skies().rain, dt);
       wash.value = wintry() ? 0.22 * skies().snowing : state.washed;
       all.visible = me.dream > 0 && me.lift < 60 && all.count > 0;
-      if (out()) play?.(crews);
+      if (out()) play?.play(crews);
       if (!me.dream) {
         cups([], false);
-        seats([], false);
+        seats.show([], false);
       }
       if (!me.dream || (since += dt) < AGAIN) return;
       since = 0;
