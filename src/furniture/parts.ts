@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Post } from "../core/room.ts";
 import type { Span } from "../core/solid.ts";
 import { SEAM } from "./ink.ts";
+import type { Item } from "./solid.ts";
 import type { Group } from "./stage";
 
 export interface Part {
@@ -61,14 +62,16 @@ export const standSpans = (parts: readonly Part[], ground: (x: number, y: number
   }
   return spans;
 };
-export const displayAt = (parts: Part[], stands: Stand[], bounds: Bounds): void => {
-  for (const p of [...parts, ...stands]) Object.assign(p, { city: 0, months: ALWAYS, old: true });
+export const displayAt = (parts: Part[], items: Item[], bounds: Bounds): void => {
+  for (const p of [...parts, ...items]) Object.assign(p, { city: 0, months: ALWAYS, old: true });
   for (const model of Map.groupBy(
     parts.filter((p) => p.shape !== POOL),
     (p) => p.foot,
   ).values()) {
     const base = Math.min(...model.map((p) => p.up + (bounds(p.shape)?.min.y ?? 0) * p.size));
     for (const p of model) p.up -= Math.max(0, base);
+    for (const item of items)
+      if (item.x === model[0].foot?.[0] && item.y === model[0].foot[1]) item.drop = Math.max(0, base);
   }
 };
 const own = new THREE.Matrix4(),

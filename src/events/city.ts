@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { footed } from "../checks/feet.ts";
 import type { Tile } from "../contracts/answers.ts";
 import type { Fences } from "../furniture/fences.ts";
 import { withWorks } from "../furniture/works.ts";
@@ -60,9 +61,7 @@ export const cityAt = (kit: string, address: string) => {
       });
     }
     posts.push(...floats(d.trees)(6).map((t) => [t[0], t[1], 0.7]));
-    for (const [kind, x, y, face] of stock.rows[cell] ?? [])
-      for (const [o, s, r] of stock.kinds[kind].solid)
-        posts.push([x + Math.cos(face) * o - Math.sin(face) * s, y + Math.sin(face) * o + Math.cos(face) * s, r + 0.1]);
+    posts.push(...footed(stock.kinds, stock.rows[cell] ?? []).map(({ x, y, r }) => [x, y, r + 0.1]));
     return {
       walls: floats(d.walls)(8)
         .filter((w) => w[4] < 4 && w[5] > 3)

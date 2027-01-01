@@ -26,5 +26,5 @@ test("collision is required strictly above the step even for a kind marked low",
 
 test("the collision exception count can only shrink", () => {
   const names = Object.values(rules.collision).flatMap(Object.keys);
-  assert.ok(names.length <= 25, names.join(", "));
+  assert.ok(names.length <= 15, names.join(", "));
 });

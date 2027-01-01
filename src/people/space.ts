@@ -3,11 +3,14 @@ export interface Obstacle {
   y: number;
   r: number;
   moving?: boolean;
+  slides?: boolean;
 }
 const POST = 0.35,
   PUSHED = 1.1,
   ENTERS = 0.12,
   LEAST = 0.01;
+export const staying = <T extends { slides?: boolean }>(posts: Iterable<T>): T[] =>
+  Array.from(posts).filter(({ slides }) => !slides);
 export const planted = (posts: Iterable<Obstacle>, x: number, y: number): boolean => {
   for (const q of posts) if (Math.hypot(q.x - x, q.y - y) < q.r + POST) return true;
   return false;

@@ -4,7 +4,7 @@ import { carried } from "./carried.ts";
 import { beatAt, movingOf, shifted, stillOf } from "./act.ts";
 import { GRID, middle, spot, wayBy, type Way } from "./ways.ts";
 import { letDown } from "./putdown.ts";
-import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt } from "./space.ts";
+import { apart, enters as entersAt, planted as plantedAt, pushed as pushedAt, staying } from "./space.ts";
 import { standingShare, unseen } from "./notice.ts";
 import { crowdUsual } from "./crowd-size.ts";
 import { timeJump } from "./jump.ts";
@@ -189,7 +189,7 @@ interface World extends Shore {
   on?: (x: number, y: number, z: number) => number | null;
   solid: (x: number, y: number) => unknown;
   track?: (x: number, y: number, room: number) => boolean;
-  posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean }>;
+  posts?: (x: number, y: number) => Iterable<{ x: number; y: number; r: number; moving?: boolean; slides?: boolean }>;
   rush?: () => Rush | null;
   nooks?: (x: number, y: number, far: number, sort: Sort) => Nook[];
   lure?: (
@@ -523,7 +523,7 @@ export const folk = async (
   };
   const planted = (x: number, y: number): boolean => plantedAt(world.posts?.(x, y) ?? NONE, x, y);
   const about = (p: Person): Iterable<Near> => {
-    if (!p.about || (frame + p.own) % EACH === 0) p.about = world.posts?.(p.x, p.y) ?? NONE;
+    if (!p.about || (frame + p.own) % EACH === 0) p.about = staying(world.posts?.(p.x, p.y) ?? NONE);
     return p.about;
   };
   const pushed = (p: Person): boolean => pushedAt(p, about(p));

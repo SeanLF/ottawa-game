@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Line, run } from "../furniture/fences.ts";
-import { standing } from "../furniture/pieces.ts";
+import { footed } from "../checks/feet.ts";
 import type { Kind } from "../design/item-kind.ts";
 import type { Row } from "../furniture/stock.ts";
 import { roles } from "../houses/house.ts";
@@ -138,10 +138,10 @@ test("in the built city each station is a house whose doors are on the side with
         for (let k = 0; k < trees.length; k += 6)
           if (trees[k + 5] <= 0.5 && near(trees[k], trees[k + 1], 1))
             wrong.push(`${b.key}: a tree at ${trees[k].toFixed(1)} ${trees[k + 1].toFixed(1)}`);
-        for (const p of standing(
+        for (const p of footed(
           stock!.kinds,
           (stock!.rows[h.key] ?? []).filter((r) => stock!.kinds[r[0]].city !== 2),
-        ).stands)
+        ))
           if (near(p.x, p.y, 0.8)) wrong.push(`${b.key}: something stands at ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
         for (const l of fences!.rows[h.key] ?? [])
           for (const [x, y] of run(l, h.i, h.j))

@@ -33,7 +33,7 @@ test("only what fell leaves its group, and it comes back as it was", () => {
 });
 test("a fence has a gap where a part of it lies, and nowhere else", () => {
   const span = spanOf({ x: 0, y: 0, turn: 0, long: 1 }),
-    fence: Thing = { name: "fence_board", x: 0, y: 0, cell: "0,0", spots: [], span, of: { city: 1, months: ALWAYS } },
+    fence: Thing = { name: "fence_board", x: 0, y: 0, cell: "0,0", span, of: { city: 1, months: ALWAYS } },
     gone = absent();
   gone.add(fence);
   assert.deepEqual(
@@ -44,11 +44,10 @@ test("a fence has a gap where a part of it lies, and nowhere else", () => {
   assert.equal(gone.fence(0, 0), false);
 });
 test("a post that lies there stops nobody", () => {
-  const spots = [{ x: 5.123, y: -7.456, r: 0.1 }],
-    post: Thing = { name: "stop_sign", x: 5.123, y: -7.456, cell: "0,-1", spots, of: { city: 1, months: ALWAYS } },
+  const post: Thing = { name: "stop_sign", x: 5.123, y: -7.456, cell: "0,-1", r: 0.1, of: { city: 1, months: ALWAYS } },
     gone = absent();
   gone.add(post);
-  assert.equal(gone.post(spots[0]), true);
+  assert.equal(gone.post(post), true);
   assert.equal(gone.post({ x: 6.2, y: -7.456 }), false);
-  assert.equal(nearestOf(post, 0, 0), spots[0]);
+  assert.deepEqual(nearestOf(post, 0, 0), { x: 5.123, y: -7.456, r: 0.1 });
 });

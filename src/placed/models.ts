@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { itemKind, month, shapeName } from "../design/item-kind.ts";
+import { month, shapeName } from "../design/item-kind.ts";
 
 const number = z.number(),
   positive = number.positive(),
@@ -15,7 +15,7 @@ const model = z.strictObject({
   sizes: z.strictObject({ close: count, near: count, far: count }),
   wide: positive.optional(),
   long: z.tuple([positive, positive]).optional(),
-  solid: itemKind.shape.solid.optional(),
+  solid: z.array(z.tuple([number, number, positive])).optional(),
   wet: z.boolean().optional(),
   unlit: z.boolean().optional(),
   cold: z

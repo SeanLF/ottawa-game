@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gasKind, layout } from "./gas.ts";
+import { looksOf } from "../checks/drawn.ts";
+import { hullsOf } from "../core/outline.ts";
+import { gasKind, layout, shape } from "./gas.ts";
 import kinds from "./kinds.json" with { type: "json" };
 import { clear, placed, taken } from "./rules.ts";
 import sample from "./sample.json" with { type: "json" };
@@ -31,6 +33,9 @@ test("where the map has no canopy, the made one keeps off buildings, roads and s
 
 test("nothing solid stands in a building or a road", () => {
   for (const site of sites.filter((s) => !s.roofs.length))
-    for (const s of layout(site, row))
-      for (const [out, side] of s.solid) assert.equal(taken(site, ...placed(s, out, side)), false, `${site.at}`);
+    for (const s of layout(site, row)) {
+      const shapes = new Map(s.parts.map(([name]) => [name, shape(name, true, row)]));
+      for (const { ring } of looksOf({ looks: [{ parts: s.parts }] }, shapes).flatMap((look) => hullsOf(look)))
+        for (const [out, side] of ring) assert.equal(taken(site, ...placed(s, out, side)), false, `${site.at}`);
+    }
 });

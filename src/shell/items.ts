@@ -56,7 +56,6 @@ const furnitureOf = (stock: Furniture, words: Map<number, string[]>): Exhibit[] 
         radius = Math.max(radius, scale * (Math.hypot(out, side) + Math.hypot(across, along)));
         height = Math.max(height, scale * (up + box.max.y));
       }
-      for (const [out, side, r] of kind.solid) radius = Math.max(radius, scale * (Math.hypot(out, side) + r));
       return {
         id: String(index),
         name: title,

@@ -20,6 +20,7 @@ import { hallDoors } from "../inside/halls.ts";
 import { GLASS, type Met, meetsPart, type Triple } from "./aimed";
 import { absent, bared, drawnIn, inTheWay, nearestOf, type Taken, takenOut, type Thing, thingsOf, WAY } from "./down";
 import { benched } from "./seats";
+import { type Item, solids } from "./solid.ts";
 import { type Group, stage } from "./stage";
 import { potted } from "../green/small.ts";
 import { lines, type Row, stock } from "./stock";
@@ -49,6 +50,7 @@ const BARE: readonly {
 const STRIDE = 6,
   BROAD = 2.6,
   MOVED = 5,
+  SOON = 24,
   WIDEST = 1500,
   DUG: Record<string, number> = { hydrant: 4, stop: 7, shelter: 7 };
 const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x: number, y: number): boolean => {
@@ -58,7 +60,6 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   return (city === 2) === dreamed(uni.uWave.value, x, y);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
-const topped = (s: Stand): s is Topped<Stand> => s.span !== undefined;
 export const furniture = async (
   scene: THREE.Scene,
   blocks: Map<string, Block>,
@@ -76,7 +77,7 @@ export const furniture = async (
     { kinds = [], rows = {} } = data,
     set = stage(scene, shapes),
     lids = covers(scene, data.covers ?? {}, height),
-    here = new Map<string, { parts: Part[]; stands: Stand[] }>(),
+    here = new Map<string, { parts: Part[]; items: Item[]; stands: Stand[] }>(),
     up = new Map<Block, Group[]>(),
     walls = new Map<Block, ReturnType<typeof barrier>>();
   const tops = new Map(
@@ -99,10 +100,9 @@ export const furniture = async (
   const at = (key: string) => {
     const had = here.get(key);
     if (had) return had;
-    const made = standing(kinds, left(key)),
+    const made = { ...standing(kinds, left(key)), stands: [...(poles.get(key) ?? [])] },
       [i, j] = key.split(",").map(Number);
     here.set(key, made);
-    made.stands.push(...(poles.get(key) ?? []));
     for (const l of drawn && fences
       ? fenced(key, fences.rows[key] ?? [], fences.names).flatMap((l) =>
           without(
@@ -136,7 +136,7 @@ export const furniture = async (
     ];
   const guests = new Map<
     string,
-    { groups: Group[]; stands: Stand[]; wall?: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }
+    { groups: Group[]; items: Item[]; wall?: ReturnType<typeof barrier>; things: Thing[]; parts: Part[] }
   >();
   const gone = absent(),
     lying = new Set<Group>(),
@@ -149,12 +149,18 @@ export const furniture = async (
     for (const s of stands) s.span = spans.get(String(s.foot ?? [s.x, s.y])) ?? NOTHING;
     return panelBarrier(parts, ground, bounds, (p) => there(p, p.x, p.y));
   };
+  const firm = solids<Block | string>({
+    shape: (name) => shapes.get(name)?.near,
+    styled: (name) => front.as[name] ?? name,
+    ground,
+    live: (item) => there(item, item.x, item.y) && !gone.post(item),
+  });
   const lend = (key: string, things: readonly Lent[], boards: readonly Board[], display = false): void => {
     const lent = things.flatMap(([called, x, y, face, seed, ...words]): Row[] => {
         const kind = typeof called === "number" ? called : kinds.findIndex((k) => k.name === called);
         return kinds[kind] ? [[kind, x, y, face, seed, null, 1, ...words]] : [];
       }),
-      { parts, stands } = standing(kinds, lent),
+      { parts, items } = standing(kinds, lent),
       [i, j] = key.split(",").map(Number),
       shape = drawn ? (fences?.names.indexOf("fence_board") ?? -1) : -1,
       cm = (v: number) => Math.round(v * 100);
@@ -172,19 +178,21 @@ export const furniture = async (
       ];
       parts.push(...panels(l, i, j, fences?.names ?? []));
     }
-    if (display) displayAt(parts, stands, bounds);
+    if (display) displayAt(parts, items, bounds);
     forgets(key);
+    firm.firms(key, items);
     guests.set(key, {
       groups: groupedOf(parts),
-      stands,
-      wall: solidOf(parts, stands),
-      things: thingsOf(key, lent, parts, kinds),
+      items,
+      wall: solidOf(parts, []),
+      things: thingsOf(key, lent, parts, kinds, firm.of),
       parts,
     });
     stale = true;
   };
   const back = (key: string): void => {
     forgets(key);
+    firm.loosens(key);
     stale = guests.delete(key) || stale;
   };
   let laid = 0;
@@ -192,7 +200,7 @@ export const furniture = async (
     if (!fixtures.length) return { posts: [], clear: () => {} };
     const key = `lamp:${(laid += 1)}`;
     forgets(key);
-    guests.set(key, { groups: [fixtureGroup(fixtures)], stands: [], things: [], parts: [], wall: solidOf([], []) });
+    guests.set(key, { groups: [fixtureGroup(fixtures)], items: [], things: [], parts: [], wall: solidOf([], []) });
     stale = true;
     return { posts: [], clear: () => back(key) };
   };
@@ -202,21 +210,24 @@ export const furniture = async (
     turns = 0;
   const step = (): void => {
     lids.step();
+    firm.step();
     for (const b of up.keys())
       if (blocks.get(name(b.i, b.j)) !== b) {
         up.delete(b);
         walls.delete(b);
+        firm.loosens(b);
         forgets(name(b.i, b.j));
         stale = true;
       }
     for (const [key, b] of blocks) {
       if (up.has(b)) continue;
-      const { stands } = at(key),
+      const { stands, items } = at(key),
         parts = partsOf(key);
       const groups = grouped(parts, ground),
         lights = groups.filter((g) => g.shape === POOL && g.city !== 2 && !g.lightEdge);
       up.set(b, groups);
       walls.set(b, solidOf(parts, stands));
+      firm.firms(b, items);
       b.things = Float32Array.from(
         left(key).flatMap(([kind, x, y]) => {
           const what = DUG[kinds[kind].name];
@@ -250,10 +261,12 @@ export const furniture = async (
           parts = partsOf(key);
         up.set(b, groupedOf(parts));
         walls.set(b, solidOf(parts, at(key).stands));
+        firm.firms(b, at(key).items);
       }
-      for (const g of guests.values()) {
+      for (const [key, g] of guests) {
         g.groups = groupedOf(g.parts);
-        g.wall = solidOf(g.parts, g.stands);
+        g.wall = solidOf(g.parts, []);
+        firm.firms(key, g.items);
       }
       stale = true;
     }
@@ -270,6 +283,7 @@ export const furniture = async (
       return;
     last = { x: me.x, y: me.y, lift: me.lift, wave, month, old };
     stale = false;
+    firm.asks(me.x, me.y, SOON);
     const all = [...up.values(), ...Array.from(guests.values(), (g) => g.groups), [...lying]].flat();
     shown = set.show(all, me.x, me.y, me.lift, there);
     potted(all, there);
@@ -291,22 +305,10 @@ export const furniture = async (
   };
   const posts = (x: number, y: number, room: number): Topped<Post>[] => {
     const near = (key: string) => {
-        const block = blocks.get(key);
-        return [block && walls.get(block), guests.get(key)?.wall];
-      },
-      out = fencePosts(near, x, y, room).filter((p) => !gone.fence(p.x, p.y)),
-      lent = guests.size ? guests.get(cell(x, y)) : undefined;
-    if (!lent) return out;
-    for (const s of lent.stands)
-      if (
-        topped(s) &&
-        Math.abs(s.x - x) < room + s.r &&
-        Math.abs(s.y - y) < room + s.r &&
-        there(s, s.x, s.y) &&
-        !gone.post(s)
-      )
-        out.push(s);
-    return out;
+      const block = blocks.get(key);
+      return [block && walls.get(block), guests.get(key)?.wall];
+    };
+    return [...fencePosts(near, x, y, room).filter((p) => !gone.fence(p.x, p.y)), ...firm.posts(x, y, room)];
   };
   benched(
     (x, y) =>
@@ -349,14 +351,14 @@ export const furniture = async (
             [i, j] = key.split(",").map(Number),
             poles = data.signals.poles.filter(([px, py]) => Math.floor(px / CELL) === i && Math.floor(py / CELL) === j);
           const made = [
-            ...thingsOf(key, left(key), parts, kinds),
+            ...thingsOf(key, left(key), parts, kinds, firm.of),
             ...poles.map(
               ([px, py, size]): Thing => ({
                 name: ["signal_pole", "signal_post", "signal_short"][size],
                 x: px,
                 y: py,
                 cell: key,
-                spots: [{ x: px, y: py, r: 0.15 }],
+                r: 0.15,
                 of: { city: 1, months: ALWAYS },
               }),
             ),

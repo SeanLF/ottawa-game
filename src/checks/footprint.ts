@@ -1,0 +1,98 @@
+import { hullsOf, type Mesh, type Placing } from "../core/outline.ts";
+import settings from "../core/outline.json" with { type: "json" };
+import { nearestIn, type Outlined } from "../core/outlined.ts";
+
+type Spot = readonly [out: number, side: number, up: number];
+type Triangle = readonly [Spot, Spot, Spot];
+type Point = readonly [out: number, side: number];
+export interface Fit {
+  early: number;
+  into: number;
+  pieces: number;
+}
+const { low: LOW, head: HEAD, body: BODY } = settings,
+  GRAIN = 0.04,
+  CELL = 0.5,
+  MOST = 9,
+  EVERY = 0.05,
+  TOUCH = 0.002;
+const drawnPoints = (triangles: readonly Triangle[]): Point[] => {
+  const found = new Map<string, Point>();
+  for (const [a, b, c] of triangles) {
+    const long = Math.max(
+        Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
+        Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
+        Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]),
+      ),
+      n = Math.ceil(long / GRAIN);
+    if (Math.max(a[2], b[2], c[2]) < LOW || Math.min(a[2], b[2], c[2]) > HEAD) continue;
+    for (let i = 0; i <= n; i += 1)
+      for (let j = 0; j <= n - i; j += 1) {
+        const [x, y, z] = [0, 1, 2].map((q) => a[q] + ((b[q] - a[q]) * i + (c[q] - a[q]) * j) / (n || 1));
+        if (z >= LOW && z <= HEAD) found.set(`${Math.round(x / GRAIN)},${Math.round(y / GRAIN)}`, [x, y]);
+      }
+  }
+  return [...found.values()];
+};
+const nearestTo = (points: readonly Point[]) => {
+  const cells = Map.groupBy(points, ([x, y]) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`);
+  return (x: number, y: number): number => {
+    let best = MOST;
+    for (let far = 0; far * CELL < best + CELL; far += 1) {
+      const way = Array.from({ length: far * 2 + 1 }, (_, k) => k - far),
+        edge = way.flatMap((i) => way.filter((j) => Math.max(Math.abs(i), Math.abs(j)) === far).map((j) => [i, j]));
+      for (const [i, j] of edge)
+        for (const [px, py] of cells.get(`${Math.floor(x / CELL) + i},${Math.floor(y / CELL) + j}`) ?? [])
+          best = Math.min(best, Math.hypot(px - x, py - y));
+    }
+    return best;
+  };
+};
+const placed = ({ at, index }: Mesh, { out, side, up, turn, size }: Placing): Triangle[] => {
+  const c = Math.cos(turn) * size,
+    s = Math.sin(turn) * size,
+    spot = (k: number): Spot => [
+      out + at[k * 3 + 2] * c - at[k * 3] * s,
+      side + at[k * 3 + 2] * s + at[k * 3] * c,
+      up + at[k * 3 + 1] * size,
+    ];
+  return Array.from({ length: (index?.length ?? at.length / 3) / 3 }, (_, k): Triangle => {
+    const [a, b, d] = [0, 1, 2].map((q) => index?.[k * 3 + q] ?? k * 3 + q);
+    return [spot(a), spot(b), spot(d)];
+  });
+};
+export const fitOf = (parts: readonly (readonly [Mesh, Placing])[]): Fit | null => {
+  const drawn = drawnPoints(parts.flatMap(([mesh, placing]) => placed(mesh, placing)));
+  if (!drawn.length) return null;
+  const hulls = hullsOf(parts),
+    one: Outlined = {
+      x: 0,
+      y: 0,
+      turn: 0,
+      base: 0,
+      wide: 1,
+      deep: 1,
+      tall: 1,
+      reach: MOST,
+      hulls: () => hulls,
+      live: () => true,
+    },
+    away = nearestTo(drawn);
+  let early = 0;
+  for (const { ring } of hulls)
+    ring.forEach(([ax, ay], k) => {
+      const [bx, by] = ring[(k + 1) % ring.length],
+        long = Math.hypot(bx - ax, by - ay) || 1,
+        n = Math.ceil(long / EVERY);
+      for (let q = 0; q <= n; q += 1) {
+        const x = ax + ((bx - ax) * q) / n + ((by - ay) / long) * BODY,
+          y = ay + ((by - ay) * q) / n - ((bx - ax) / long) * BODY;
+        if (nearestIn(one, x, y).far >= BODY - TOUCH) early = Math.max(early, away(x, y) - BODY);
+      }
+    });
+  return {
+    early,
+    into: Math.max(...drawn.map(([x, y]) => nearestIn(one, x, y).far)),
+    pieces: hulls.length,
+  };
+};

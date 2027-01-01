@@ -52,7 +52,6 @@ export const thing = z
     sockets: z.record(text, socket).optional(),
     variants: z.record(text, z.record(text, edit)).optional(),
     tags: z.array(text).optional(),
-    solid: z.array(z.tuple([number, number, positive])).optional(),
   })
   .refine((item) => item.extends !== undefined || (item.parts !== undefined && Object.keys(item.parts).length > 0), {
     path: ["parts"],

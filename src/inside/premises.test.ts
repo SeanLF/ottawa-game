@@ -5,7 +5,7 @@ import { table as day } from "../day/shape.ts";
 import { facet } from "../bridge/drape.ts";
 import { inTheWay } from "../furniture/down.ts";
 import { type Fences, run } from "../furniture/fences.ts";
-import { standing as standsOf } from "../furniture/pieces.ts";
+import { footed } from "../checks/feet.ts";
 import type { Stock } from "../furniture/stock.ts";
 import { passes } from "../player/room.ts";
 import { clearOf } from "../core/room.ts";
@@ -230,9 +230,9 @@ test("past the furniture, the poles and the fences a way leads to every door", {
     const spots = near
       .flatMap(([a, b]) => kit.rows?.[`${a},${b}`] ?? [])
       .filter(([kind, x, y]) => kinds[kind].city !== 2 && Math.hypot(x - p.at[0], y - p.at[1]) < CLOSE)
-      .map((row) => ({ name: kinds[row[0]].name, spots: standsOf(kinds, [row]).stands }))
+      .map((row) => ({ name: kinds[row[0]].name, spots: footed(kinds, [row]) }))
       .filter((t) => {
-        const goes = inTheWay(t, p.at, out);
+        const goes = t.spots.some(({ x, y, r }) => inTheWay({ name: t.name, x, y, r }, p.at, out));
         if (goes && !t.name.startsWith("patio")) moved += 1;
         return !goes;
       })
@@ -240,7 +240,7 @@ test("past the furniture, the poles and the fences a way leads to every door", {
       .concat(
         kit.signals.poles
           .filter(([x, y]) => Math.hypot(x - p.at[0], y - p.at[1]) < CLOSE)
-          .map(([x, y]) => ({ x, y, r: 0.15, city: 1 as const, months: 0 })),
+          .map(([x, y]) => ({ x, y, r: 0.15, city: 1, months: 0 })),
       );
     const bars = near
       .flatMap(([a, b]) =>

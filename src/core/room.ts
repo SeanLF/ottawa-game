@@ -130,6 +130,7 @@ export interface Post extends RoundFootprint {
   tall?: number;
   span?: Span;
   line?: Line;
+  slides?: boolean;
 }
 export type Topped<T> = T & ({ span: Span } | { tall: number });
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;

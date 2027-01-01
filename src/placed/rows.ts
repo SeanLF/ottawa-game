@@ -115,7 +115,8 @@ export const postKey = (
   ].join("|");
 export const postsFor = (had: PostCache | null, key: string, state: PostState): PostCache =>
   had?.key === key ? had : { key, posts: blockPosts(state) };
-export const placedKind = (name: string, model: Model, radius: number): Kind => ({
+type Foot = [out: number, side: number, r: number];
+export const placedKind = (name: string, model: Model, radius: number): Kind & { solid: Foot[] } => ({
   name,
   city: 0,
   looks: [{ parts: [[name]] }],

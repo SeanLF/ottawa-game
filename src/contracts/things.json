@@ -26,13 +26,6 @@
       "flag",
       "pole"
     ],
-    "solid": [
-      [
-        0,
-        0,
-        0.18
-      ]
-    ],
     "parts": {
       "pole": {
         "use": "flag:pole",

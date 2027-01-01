@@ -70,18 +70,13 @@ const forecourt = (ground: Ground, rect: Rect, livery: string): Stand[] => {
         ...sides.map((side): Stand["parts"][number] => ["gas_kerb", 0, side]),
         ...sides.flatMap((side) => posts.map((out): Stand["parts"][number] => ["gas_column", out, side])),
       ],
-      solid: sides.flatMap((side) => [
-        ...posts.map((out): [number, number, number] => [out, side, 0.18]),
-        ...[-PUMP, PUMP].map((out): [number, number, number] => [out, side, 0.4]),
-      ]),
       glow: [0, Math.max(rect.wide, rect.deep) * 0.7, 0.9, "#fff1d0"],
     },
-    { ...stand, city: 1, parts: sides.map((side) => [`gas_pumps@${livery}`, 0, side]), solid: [] },
+    { ...stand, city: 1, parts: sides.map((side) => [`gas_pumps@${livery}`, 0, side]) },
     {
       ...stand,
       city: 2,
       parts: [[`gas_panels@${size}`], ...sides.map((side): Stand["parts"][number] => ["gas_chargers", 0, side])],
-      solid: [],
     },
   ];
 };
@@ -104,9 +99,9 @@ const priceSign = (ground: Ground, rect: Rect, livery: string, { low, spread, di
   const spot = signAt(ground, rect);
   if (!spot) return [];
   const regular = low + Math.floor(hash(...rect.at) * spread),
-    stand = { city: 1 as const, see: 320, near: 70, solid: [] as Stand["solid"] };
+    stand = { city: 1 as const, see: 320, near: 70 };
   return [
-    { ...stand, ...spot, parts: [[`gas_sign@${livery}`]], solid: [[0, 0, 0.2]] },
+    { ...stand, ...spot, parts: [[`gas_sign@${livery}`]] },
     ...[spot.face, spot.face + Math.PI].flatMap((face) =>
       [`REG ${regular.toFixed(1)}`, `DSL ${(regular + diesel).toFixed(1)}`].map(
         (words, k): Stand => ({
@@ -132,9 +127,7 @@ const shopFront = (ground: Ground, rect: Rect, shop: Point[] | null, livery: str
     return Math.cos(face - toward(mid, rect.at)) > 0.3 ? [{ at: placed({ at: mid, face }, 0.12, 0), face, far }] : [];
   });
   const best = walls.sort((a, b) => a.far - b.far)[0];
-  return best
-    ? [{ at: best.at, face: best.face, city: 0, see: 260, near: 60, parts: [[`gas_front@${livery}`]], solid: [] }]
-    : [];
+  return best ? [{ at: best.at, face: best.face, city: 0, see: 260, near: 60, parts: [[`gas_front@${livery}`]] }] : [];
 };
 export const layout = (site: Site, row: Row): Stand[] => {
   const ground: Ground = { buildings: site.buildings, paved: site.paved },

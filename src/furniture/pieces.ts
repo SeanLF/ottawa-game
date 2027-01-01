@@ -2,9 +2,10 @@ import { Color } from "three";
 import { inFront, outOf, sideOf, spotOf } from "../inside/lanes.ts";
 import type { Door } from "../inside/plan.ts";
 import { iced } from "../rinks/clear.ts";
-import { ALWAYS, type Part, POOL, type Stand } from "./parts.ts";
+import { ALWAYS, type Part, POOL } from "./parts.ts";
 import type { Kind } from "../design/item-kind.ts";
 import { kindTop } from "../design/item-rules.ts";
+import type { Item } from "./solid.ts";
 import type { Level, Row } from "./stock.ts";
 import { kindLight, lampTone, lightParts } from "./lamps.ts";
 import { signShape } from "./signs/index.ts";
@@ -56,9 +57,9 @@ export const clearOf = (kinds: readonly Kind[], rows: readonly Row[], doors: rea
     const kept = clearRow(kinds, row, doors);
     return kept ? [kept] : [];
   });
-export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts: Part[]; stands: Stand[] } => {
+export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts: Part[]; items: Item[] } => {
   const parts: Part[] = [],
-    stands: Stand[] = [];
+    items: Item[] = [];
   for (const [which, x, y, face, seed, high = null, scale = 1, ...words] of rows) {
     const kind = kinds[which],
       ox = Math.cos(face),
@@ -79,7 +80,19 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         foot: [x, y] as [number, number],
         ...(high !== null && { high }),
       };
-    for (const [given, out = 0, side = 0, up = 0, turn = 0, paint = 0] of pick(kind.looks, lot(seed, 1)).parts) {
+    const look = pick(kind.looks, lot(seed, 1)).parts;
+    items.push({
+      x,
+      y,
+      face,
+      size,
+      ...(high !== null && { high }),
+      city: kind.city,
+      months,
+      old: kind.old,
+      laid: look.map(([given, out = 0, side = 0, up = 0, turn = 0]) => [signShape(given, words), out, side, up, turn]),
+    });
+    for (const [given, out = 0, side = 0, up = 0, turn = 0, paint = 0] of look) {
       const shape = signShape(given, words);
       parts.push({
         ...base,
@@ -113,18 +126,8 @@ export const standing = (kinds: readonly Kind[], rows: readonly Row[]): { parts:
         ...(part.aim && { lightDown: true }),
       });
     }
-    for (const [out, side, r] of kind.solid)
-      stands.push({
-        ...spot(out, side),
-        foot: base.foot,
-        r: r * size,
-        city: kind.city,
-        months,
-        old: kind.old,
-        ...(kind.low ? { low: true } : {}),
-      });
   }
-  return { parts, stands };
+  return { parts, items };
 };
 const FLAT = 0.35,
   TALL = 2,

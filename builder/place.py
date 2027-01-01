@@ -178,7 +178,7 @@ class Taken:
 def outline(kind, big=1.0):
     most = big * max(1.0, kind.get("size", [1, 1])[1])
     return [[a * big, b * big, r * big] for a, b, r in kind.get("foot", [[0, 0, kind["room"]]])] + [
-        [a * most, b * most, r * most] for a, b, r in kind["solid"]
+        [a * s, b * s, r * s] for s in sorted({big, most}) for a, b, r in kind["solid"]
     ]
 
 
@@ -483,7 +483,8 @@ def mapped(kinds, taken, rows, only=None):
 
 
 def kinds():
-    return json.loads((HERE / "kinds.json").read_text())
+    feet = json.loads((HERE / "feet-1.json").read_text())
+    return [{**k, "solid": feet[k["name"]]} for k in json.loads((HERE / "kinds.json").read_text())]
 
 
 def doors():

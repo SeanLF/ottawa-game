@@ -46,7 +46,6 @@ export const itemKind = z.strictObject({
   city: z.literal([0, 1, 2]),
   looks: z.array(z.strictObject({ share: positive.optional(), parts: z.array(piece) })).min(1),
   size: z.tuple([positive, positive]).optional(),
-  solid: z.array(z.tuple([number, number, positive])),
   see: positive,
   near: number.nonnegative(),
   months: z.tuple([month, month]).optional(),
@@ -77,7 +76,9 @@ export const kindsTable = z.strictObject({
 type KindsTable = z.infer<typeof kindsTable>;
 
 export const kindReaches = ({ near, see }: Pick<Kind, "near" | "see">): boolean => near <= see;
-export const itemKinds = z.array(itemKind.refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
+const feet = z.array(z.tuple([number, number, positive])),
+  packedKind = itemKind.extend({ solid: feet.optional() });
+export const itemKinds = z.array(packedKind.refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
 const tableKinds = z.array(itemKind.loose().refine(kindReaches, { path: ["near"], message: "near exceeds see" }));
 
 export const expandKinds = (input: unknown): Kind[] => {

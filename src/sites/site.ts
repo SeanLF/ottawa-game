@@ -9,7 +9,7 @@ export interface Site {
   buildings: Point[][];
   paved: Rings[];
 }
-export interface Stand extends Pick<Kind, "city" | "see" | "near" | "solid" | "glow"> {
+export interface Stand extends Pick<Kind, "city" | "see" | "near" | "glow"> {
   at: Point;
   face: number;
   parts: Kind["looks"][number]["parts"];

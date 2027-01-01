@@ -16,7 +16,6 @@ test("a place inherits its family's shape and overrides what stands differently"
           room: 0.8,
           see: 80,
           near: 20,
-          solid: [[0, 0, 0.4]],
           looks: [{ parts: [["bench"]] }],
           rows: [
             { name: "bench", variant: "base", city: 1 },
@@ -31,10 +30,10 @@ test("a place inherits its family's shape and overrides what stands differently"
     },
     rows = expandKinds(short);
   assert.deepEqual(
-    rows.map(({ name, city, see, near, solid, looks }) => ({ name, city, see, near, solid, looks })),
+    rows.map(({ name, city, see, near, looks }) => ({ name, city, see, near, looks })),
     [
-      { name: "bench", city: 1, see: 80, near: 20, solid: [[0, 0, 0.4]], looks: [{ parts: [["bench"]] }] },
-      { name: "bench_way", city: 2, see: 90, near: 20, solid: [[0, 0, 0.4]], looks: [{ parts: [["bench"]] }] },
+      { name: "bench", city: 1, see: 80, near: 20, looks: [{ parts: [["bench"]] }] },
+      { name: "bench_way", city: 2, see: 90, near: 20, looks: [{ parts: [["bench"]] }] },
     ],
   );
 });
@@ -53,7 +52,6 @@ test("a table place that does not exist and a kind that sees too near fail", () 
             room: 0.3,
             near: 30,
             see: 20,
-            solid: [],
             looks: [{ parts: [["ring_post"]] }],
             rows: [{ name: "ring", variant: "ring", city: 1 }],
           },

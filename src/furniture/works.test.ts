@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { looksOf } from "../checks/drawn.ts";
 import { hatches } from "../city/shops.ts";
+import { hullsOf } from "../core/outline.ts";
 import { standing } from "./pieces.ts";
 import type { Kind } from "../design/item-kind.ts";
 import type { Row } from "./stock.ts";
@@ -12,7 +14,6 @@ const generic: Kind = {
     see: 260,
     near: 45,
     looks: [{ parts: [["art_loop"]] }],
-    solid: [[0, 0, 0.62]],
   },
   bench: Kind = { ...generic, name: "bench", looks: [{ parts: [["bench_back"]] }] };
 const rows: Record<string, Row[]> = {
@@ -24,10 +25,14 @@ const rows: Record<string, Row[]> = {
   },
   made = withWorks({ kinds: [generic, bench], rows }),
   sign = works.findIndex((w) => w.name === "Ottawa Sign");
-const { parts, stands } = standing(
+const { parts, items } = standing(
   made.kinds ?? [],
   (made.rows?.["1,5"] ?? []).filter(([kind]) => kind === 2 + sign),
 );
+const firm = ({ parts: own }: Pick<(typeof works)[number], "parts">) =>
+  looksOf({ looks: [{ parts: own }] }, new Map([...forms()].map(([name, { near }]) => [name, near]))).flatMap((look) =>
+    hullsOf(look),
+  );
 test("no made-up ring stands anywhere in the city, and what is no artwork stays", () => {
   assert.deepEqual(
     (made.rows?.["1,5"] ?? []).filter(([kind]) => kind < 2),
@@ -60,13 +65,16 @@ test("they stand on the ground, 2.4 m high, and no two touch", () => {
   });
 });
 test("somebody fits between the two Ts and beside each of them", () => {
-  const sides = works[sign].solid.map(([, side, r]) => [side - r, side + r]).sort((a, b) => a[0] - b[0]),
+  const sides = firm(works[sign])
+      .map(({ ring }) => ring.map(([, side]) => side))
+      .map((at) => [Math.min(...at), Math.max(...at)])
+      .sort((a, b) => a[0] - b[0]),
     gaps = sides
       .slice(1)
-      .map(([from], k) => from - sides[k][1])
+      .map(([from], k) => from - Math.max(...sides.slice(0, k + 1).map(([, to]) => to)))
       .filter((g) => g > 0.6);
   assert.ok(gaps.length >= 3, gaps.join());
-  assert.equal(stands.length, works[sign].solid.length);
+  assert.equal(items.length, 1);
 });
 test("every plate finds its shape, and every shape is drawn from near and from far", () => {
   const shapes = forms();
@@ -104,7 +112,11 @@ test("nobody walks through a wall of a work, and a plate stands beside it and no
   for (const w of works)
     if (w.credit) {
       const [out, side] = w.credit.at;
-      for (const [o, s, r] of w.solid) assert.ok(Math.hypot(out - o, side - s) > r + 0.12, w.name);
+      for (const { ring } of firm(w))
+        assert.ok(
+          ring.every(([o, s]) => Math.hypot(out - o, side - s) > 0.12),
+          w.name,
+        );
     }
 });
 test("the tree that is the totem pole itself and the one before the Tin House are gone, and the next trees stay", () => {
@@ -142,7 +154,6 @@ test("figures of a group on a slope each stand on their own ground, at the place
       at: [x, y],
       face,
       parts: own,
-      solid,
     } = five,
     there = (out: number, side: number) =>
       [x + Math.cos(face) * out - Math.sin(face) * side, y + Math.sin(face) * out + Math.cos(face) * side]
@@ -158,7 +169,7 @@ test("figures of a group on a slope each stand on their own ground, at the place
     own.map(([, out = 0, side = 0]) => there(out, side)).sort(),
   );
   assert.deepEqual(
-    laid.stands.map((s) => `${s.x.toFixed(2)},${s.y.toFixed(2)}`).sort(),
-    solid.map(([out, side]) => there(out, side)).sort(),
+    laid.items.map((s) => `${s.x.toFixed(2)},${s.y.toFixed(2)}`).sort(),
+    own.map(([, out = 0, side = 0]) => there(out, side)).sort(),
   );
 });

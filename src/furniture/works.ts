@@ -21,22 +21,22 @@ import raw from "./works.json" with { type: "json" };
 
 const n = z.number(),
   away = n.positive(),
+  rounds = z.array(z.tuple([n, n, away])),
   says = z.string().min(1).max(40);
 const work = itemKind
-  .pick({ name: true, city: true, see: true, near: true, solid: true })
+  .pick({ name: true, city: true, see: true, near: true })
   .extend({
     at: z.tuple([n, n]),
     face: n,
     city: itemKind.shape.city.default(0),
     parts: z.array(piece),
     apart: z.boolean().default(false),
-    solid: itemKind.shape.solid.default([]),
-    clears: itemKind.shape.solid.default([]),
+    clears: rounds.default([]),
     walls: z.tuple([away, away]).optional(),
     credit: z.strictObject({ at: z.tuple([n, n]), lines: z.array(says).min(1).max(3) }).optional(),
     names: z.array(z.strictObject({ part: piece, says })).default([]),
     back: z.array(z.enum(BACK_PARTS)).default([]),
-    instead: itemKind.shape.solid.default([]),
+    instead: rounds.default([]),
     from: z.string().min(1),
   })
   .refine(kindReaches, { path: ["near"], message: "near exceeds see" });
@@ -45,31 +45,12 @@ type Work = (typeof works)[number];
 const CELL = 128,
   GENERIC: ReadonlySet<string> = new Set(["statue", "bust"]),
   MADE_UP = "art",
-  POST = 0.4,
   READS = 16;
 const cellOf = (x: number, y: number): string => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
 const beside = ({ at: [x, y], face }: Pick<Work, "at" | "face">, out: number, side: number): [number, number] => [
   x + Math.cos(face) * out - Math.sin(face) * side,
   y + Math.sin(face) * out + Math.cos(face) * side,
 ];
-const spaced = (from: number, to: number): number[] => {
-  const many = Math.max(1, Math.ceil((to - from) / (POST * 1.8)));
-  return Array.from({ length: many + 1 }, (_, k) => from + ((to - from) * k) / many);
-};
-const round = ([wide, deep]: readonly [number, number]): Kind["solid"] => {
-  const half = wide / 2 - POST,
-    back = Math.min(-POST, POST - deep);
-  return [
-    ...spaced(-half, half).flatMap((side): Kind["solid"] => [
-      [-POST, side, POST],
-      [back, side, POST],
-    ]),
-    ...spaced(back, -POST).flatMap((out): Kind["solid"] => [
-      [out, -half, POST],
-      [out, half, POST],
-    ]),
-  ];
-};
 const inWalls = (x: number, y: number): boolean =>
   works.some(({ at, face, walls }) => {
     if (!walls) return false;
@@ -88,26 +69,24 @@ const spread = ({ parts }: Pick<Work, "parts">) =>
     side,
   }));
 export const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: string[] }[] => {
-  const kind = (parts: Work["parts"], solid: Kind["solid"], see: number, near: number): Kind => ({
+  const kind = (parts: Work["parts"], see: number, near: number): Kind => ({
       name: MADE_UP,
       sort: parts.some(([name]) => name in huts) ? "Shop stalls" : "Museum and memorial",
       city: w.city,
       see,
       near,
       looks: [{ parts }],
-      solid,
     }),
-    firm: Kind["solid"] = [...w.solid, ...(w.walls ? round(w.walls) : [])],
-    whole = w.parts.length ? [{ kind: kind(w.parts, firm, w.see, w.near), at: w.at, words: [] }] : [],
+    whole = w.parts.length ? [{ kind: kind(w.parts, w.see, w.near), at: w.at, words: [] }] : [],
     own = [
       ...(w.apart
-        ? spread(w).map(({ part, out, side }, k) => ({
-            kind: kind([part], k ? [] : firm.map(([o, s, r]) => [o - out, s - side, r]), w.see, w.near),
+        ? spread(w).map(({ part, out, side }) => ({
+            kind: kind([part], w.see, w.near),
             at: beside(w, out, side),
             words: [],
           }))
         : whole),
-      ...w.names.map(({ part, says: word }) => ({ kind: kind([part], [], w.see, w.near), at: w.at, words: [word] })),
+      ...w.names.map(({ part, says: word }) => ({ kind: kind([part], w.see, w.near), at: w.at, words: [word] })),
     ];
   if (!w.credit) return own;
   const {
@@ -117,8 +96,8 @@ export const madeOf = (w: Work): { kind: Kind; at: [number, number]; words: stri
     at = beside(w, out, side);
   return [
     ...own,
-    { kind: kind([["credit_board"]], [[0, 0, 0.12]], 90, READS), at, words: [] },
-    ...lines.map((line, k) => ({ kind: kind([["credit_line", ...lineAt(k)]], [], 90, READS), at, words: [line] })),
+    { kind: kind([["credit_board"]], 90, READS), at, words: [] },
+    ...lines.map((line, k) => ({ kind: kind([["credit_line", ...lineAt(k)]], 90, READS), at, words: [line] })),
   ];
 };
 export const withWorks = <T extends Pick<Stock, "kinds" | "rows">>(data: T): T => {

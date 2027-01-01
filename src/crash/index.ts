@@ -8,7 +8,7 @@ import { falling } from "./falling";
 import { type Front, panes } from "./windows";
 import { me, uni } from "../core/core";
 import type { Taken, Thing } from "../furniture/down";
-import { nearestOf } from "../furniture/down";
+import { broad, nearestOf } from "../furniture/down";
 import type { furniture } from "../furniture";
 import { sounds } from "../sound/sounds.ts";
 import { alarm } from "../traffic/alarm";
@@ -119,7 +119,7 @@ export const crashes = (site: Site) => {
   const shatters = (stuff: NonNullable<ReturnType<Site["things"]>>, thing: Thing, at: Triple, way: number): void => {
     if (stuff.isBare(thing)) return;
     const z = site.level(thing.x, thing.y) ?? at[2],
-      big = thing.spots.length > 3,
+      big = broad(thing),
       high = Math.max(0.2, at[2] - z);
     stuff.bares(thing);
     bits.add({

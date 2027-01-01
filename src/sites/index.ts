@@ -37,7 +37,6 @@ export const withSites = <T extends Pick<Stock, "kinds" | "rows">>(data: T): T =
       see: s.see,
       near: s.near,
       looks: [{ parts: s.parts }],
-      solid: s.solid,
       ...(s.glow && { glow: s.glow }),
     };
   });

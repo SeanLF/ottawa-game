@@ -1,8 +1,10 @@
+import { nearestIn, type Outlined } from "../core/outlined.ts";
 import { nearestPoint } from "../core/solid.ts";
 import type { Kind } from "../design/item-kind.ts";
-import type { Part, Stand } from "./parts.ts";
+import type { Part } from "./parts.ts";
 import { PANEL, POOL } from "./parts.ts";
 import { standing } from "./pieces.ts";
+import type { Item } from "./solid.ts";
 import type { Group } from "./stage.ts";
 import type { Row } from "./stock.ts";
 
@@ -12,7 +14,8 @@ export interface Thing {
   x: number;
   y: number;
   cell: string;
-  spots: readonly { x: number; y: number; r: number }[];
+  outline?: Outlined;
+  r?: number;
   span?: readonly [Point, Point];
   of: Pick<Group, "city" | "months" | "old">;
 }
@@ -22,7 +25,10 @@ export interface Taken {
   tone: Float32Array;
   back: () => void;
 }
-const BARE = -1;
+const BARE = -1,
+  THIN = 0.06,
+  BROAD = 1.2;
+export const broad = ({ outline }: Pick<Thing, "outline">): boolean => (outline?.reach ?? 0) > BROAD;
 const SAME = 0.004,
   AWAY = 1e7;
 export const spanOf = ({ x, y, turn, long }: Pick<Part, "x" | "y" | "turn" | "long">): readonly [Point, Point] => {
@@ -38,25 +44,25 @@ export const thingsOf = (
   rows: readonly Row[],
   parts: readonly Part[],
   kinds: readonly Kind[],
+  outline: (item: Item) => Outlined | null,
 ): Thing[] => [
   ...rows.flatMap((row): Thing[] => {
-    const { stands: spots } = standing(kinds, [row]);
-    return spots.length ? [{ name: kinds[row[0]].name, x: row[1], y: row[2], cell, spots, of: spots[0] }] : [];
+    const [item] = standing(kinds, [row]).items,
+      own = outline(item);
+    return own ? [{ name: kinds[row[0]].name, x: row[1], y: row[2], cell, outline: own, of: item }] : [];
   }),
-  ...parts
-    .filter((p) => p.ends)
-    .map((p): Thing => ({ name: p.shape, x: p.x, y: p.y, cell, spots: [], span: spanOf(p), of: p })),
+  ...parts.filter((p) => p.ends).map((p): Thing => ({ name: p.shape, x: p.x, y: p.y, cell, span: spanOf(p), of: p })),
 ];
 export const nearestOf = (
-  { spots, span }: Pick<Thing, "spots" | "span">,
+  { x: ox, y: oy, r = THIN, outline, span }: Pick<Thing, "x" | "y" | "r" | "outline" | "span">,
   x: number,
   y: number,
 ): { x: number; y: number; r: number } => {
   if (span) {
     const [a, b] = nearestPoint(span[0], span[1], x, y);
-    return { x: a, y: b, r: 0.06 };
+    return { x: a, y: b, r: THIN };
   }
-  return spots.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) - b.r < Math.hypot(a.x - x, a.y - y) - a.r ? b : a));
+  return outline ? nearestIn(outline, x, y) : { x: ox, y: oy, r };
 };
 export const drawnIn = (parts: readonly Part[], groups: readonly Group[]): { g: Group; k: number }[] => {
   const out: { g: Group; k: number }[] = [];
@@ -101,33 +107,32 @@ export const bared = (parts: readonly Part[], groups: readonly Group[]): (() => 
 export const WAY = 3.4;
 const BESIDE = 0.45,
   STEP = 1;
-export const inTheWay = (
-  { name, spots, span }: Pick<Thing, "name" | "spots" | "span">,
-  [x, y]: Point,
-  [ox, oy]: Point,
-): boolean =>
-  !span &&
-  spots.some((s) => {
-    const dx = s.x - x,
-      dy = s.y - y,
-      out = dx * ox + dy * oy;
-    return out > 0 && out < (name.startsWith("patio") ? WAY : STEP) && Math.abs(dx * oy - dy * ox) < BESIDE + s.r;
+export const inTheWay = (thing: Omit<Thing, "cell" | "of">, [x, y]: Point, [ox, oy]: Point): boolean => {
+  if (thing.span) return false;
+  const far = thing.name.startsWith("patio") ? WAY : STEP,
+    many = Math.ceil(far / BESIDE);
+  return Array.from({ length: many + 1 }, (_, k) => (k / many) * far).some((out) => {
+    const px = x + ox * out,
+      py = y + oy * out,
+      met = nearestOf(thing, px, py),
+      ahead = (met.x - x) * ox + (met.y - y) * oy;
+    return ahead > 0 && ahead < far && Math.hypot(met.x - px, met.y - py) < BESIDE + met.r;
   });
+};
 export const absent = () => {
   const posts = new Set<number>(),
     gaps = new Set<readonly [Point, Point]>(),
     key = (x: number, y: number): number => Math.round(x * 50) * 1e7 + Math.round(y * 50);
-  const spots = ({ spots, span }: Thing): void => {
-    if (span) gaps.add(span);
-    else for (const s of spots) posts.add(key(s.x, s.y));
-  };
   return {
-    add: spots,
-    drop: ({ spots, span }: Thing): void => {
-      if (span) gaps.delete(span);
-      else for (const s of spots) posts.delete(key(s.x, s.y));
+    add: ({ x, y, span }: Pick<Thing, "x" | "y" | "span">): void => {
+      if (span) gaps.add(span);
+      else posts.add(key(x, y));
     },
-    post: ({ x, y }: Pick<Stand, "x" | "y">): boolean => posts.size > 0 && posts.has(key(x, y)),
+    drop: ({ x, y, span }: Pick<Thing, "x" | "y" | "span">): void => {
+      if (span) gaps.delete(span);
+      else posts.delete(key(x, y));
+    },
+    post: ({ x, y }: { x: number; y: number }): boolean => posts.size > 0 && posts.has(key(x, y)),
     fence: (x: number, y: number): boolean => {
       for (const [[ax, ay], [bx, by]] of gaps) {
         const ux = bx - ax,

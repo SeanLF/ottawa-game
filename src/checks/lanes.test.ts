@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { footed } from "./feet.ts";
 import { floorsOf, plates } from "../bridge/deckfloor.ts";
 import { barrier, type Line, run } from "../furniture/fences.ts";
-import { standing } from "../furniture/pieces.ts";
 import type { Kind } from "../design/item-kind.ts";
 import type { Row } from "../furniture/stock.ts";
 import { stands } from "../people/level.ts";
@@ -120,7 +120,7 @@ const cityOf = async (): Promise<City> => {
               t = await ask<Tile>(`/tile/${i}/${j}`);
             if (!t) return null;
             const T = floats(t.trees),
-              { stands: things } = standing(
+              things = footed(
                 stock?.kinds ?? [],
                 (stock?.rows[key] ?? []).filter((r) => stock?.kinds[r[0]].city !== 2),
               ),

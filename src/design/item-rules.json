@@ -1,20 +1,6 @@
 {
   "collisionAbove": 0.9,
   "collision": {
-    "made": {
-      "Tin House": "A facade mounted above the walkway on an existing wall.",
-      "Women Are Persons!": "The first figure carries the shared collision for the full group.",
-      "site/gas_front": "A fascia mounted on a colliding building.",
-      "site/gas_panels": "Solar panels sit on the canopy. Its posts carry collision.",
-      "site/gas_price": "Price lettering sits on the sign, which carries collision.",
-      "site/gas_pumps": "The shared forecourt supplies collision in both cities.",
-      "works/credit_line": "Lettering sits on a credit board, which carries collision.",
-      "works/hut_name": "Lettering sits on a hut, which carries collision."
-    },
-    "pack": {
-      "blade_high": "A street blade mounted on a colliding post.",
-      "blade_low": "A street blade mounted on a colliding post."
-    },
     "placed": {
       "bunting_16": "Overhead bunting.",
       "bunting_17": "Overhead bunting.",

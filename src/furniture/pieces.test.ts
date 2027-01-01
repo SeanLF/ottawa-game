@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { inFront } from "../inside/lanes.ts";
 import { castTo, clearOf, inMonth, levelAt, monthsOf, pick, standing, under } from "./pieces.ts";
 import type { Kind } from "../design/item-kind.ts";
-import { standSpans } from "./parts.ts";
 
 const chair: Kind = {
   name: "chair",
@@ -21,10 +20,6 @@ const chair: Kind = {
     },
   ],
   tints: ["#ff0000", "#00ff00"],
-  solid: [
-    [0, 0, 0.3],
-    [0, 1, 0.3],
-  ],
 };
 const seeds = Array.from({ length: 400 }, (_, k) => k * 23);
 test("things that stand from November to March stand in January and not in July", () => {
@@ -41,12 +36,13 @@ test("a look with three shares of four is picked three times out of four", () =>
   assert.equal(first, 750);
 });
 test("the side of a thing lies to the left of where it faces", () => {
-  const [{ stands }] = [standing([chair], [[0, 10, 20, 0, 5]])];
+  const two: Kind = { ...chair, looks: [chair.looks[1]] },
+    { parts } = standing([two], [[0, 10, 20, 0, 5]]);
   assert.deepEqual(
-    stands.map((s) => [s.x, s.y]),
+    parts.map((p) => [p.x, p.y]),
     [
-      [10, 20],
-      [10, 21],
+      [11, 20],
+      [10, 22],
     ],
   );
 });
@@ -74,21 +70,16 @@ test("a thing is low only when all its shapes at their largest are", () => {
   assert.equal(under({ looks: [{ parts: [["bench"]] }], size: [1, 1.6] }, top), false);
 });
 
-test("furniture collision matches the selected parts, scale and set height", () => {
+test("a thing of the list keeps its own look, size and set height for its outline", () => {
   const item: Kind = { ...chair, looks: [{ parts: [["seat", 1, 0, 0.125]] }] },
-    { parts, stands } = standing([item], [[0, 10, 20, 0, 5, 80, 2]]),
-    spans = standSpans(
-      parts,
-      () => 70,
-      () => ({ min: { y: -0.125 }, max: { y: 0.75 } }),
-    );
-  for (const stand of stands) {
-    assert.ok(stand.foot);
-    assert.deepEqual(spans.get(String(stand.foot)), { bottom: 80, top: 81.75 });
-  }
+    [{ x, y, face, size, high, laid }] = standing([item], [[0, 10, 20, 0, 5, 80, 2]]).items;
+  assert.deepEqual(
+    { x, y, face, size, high, laid },
+    { x: 10, y: 20, face: 0, size: 2, high: 80, laid: [["seat", 1, 0, 0.125, 0]] },
+  );
 });
 
-const lamp: Kind = { ...chair, name: "lamp_town", solid: [[0, 0, 0.2]] };
+const lamp: Kind = { ...chair, name: "lamp_town" };
 test("the clear ground before a door keeps things out, and a lamp moves sideways with its body", () => {
   const door = { at: [0, 0] as [number, number], out: [0, 1] as [number, number], half: 2, run: 1 },
     full = { ...door, level: 0, street: 0, to: "" },
@@ -106,10 +97,10 @@ test("the clear ground before a door keeps things out, and a lamp moves sideways
       [0, 6, 2],
     ],
   );
-  const { parts, stands } = standing([chair, lamp], kept),
+  const { parts, items } = standing([chair, lamp], kept),
     moved = [2.41, 2] as const;
   assert.ok(parts.every((p) => p.foot && !inFront(full, ...p.foot)));
-  assert.ok(stands.every((s) => s.foot && !inFront(full, ...s.foot)));
+  assert.ok(items.every(({ x, y }) => !inFront(full, x, y)));
   assert.ok(parts.some((p) => p.foot && round(p.foot[0]) === moved[0] && p.foot[1] === moved[1]));
-  assert.ok(stands.some((s) => s.foot && round(s.foot[0]) === moved[0] && s.foot[1] === moved[1]));
+  assert.ok(items.some(({ x, y }) => round(x) === moved[0] && y === moved[1]));
 });
