@@ -30,6 +30,9 @@ import {
 } from "three/tsl";
 import { uni } from "../core/core";
 import { dreamAt, settled } from "../draw/blocks/dream.ts";
+import { drawnHigh, shareOf } from "../draw/drawn.ts";
+import rules from "../draw/drawn.json" with { type: "json" };
+import { bare as bareness, shrubs } from "../green/unseen.ts";
 import { shown } from "../draw/blocks/shown.ts";
 import type { Placed } from "../draw/blocks/surface.ts";
 import { ofObject } from "./own";
@@ -43,6 +46,9 @@ export const rooms = new WeakSet<THREE.Object3D>();
 export const live = {
   time: uniform(0).setGroup(renderGroup),
   me: uniform(uni.uMe.value as THREE.Vector3).setGroup(renderGroup),
+  plants: uniform(1)
+    .setGroup(renderGroup)
+    .onRenderUpdate(() => shareOf(rules.plants, drawnHigh())),
   season: uniform(new THREE.Vector4())
     .setGroup(renderGroup)
     .onRenderUpdate(({ scene }) => (scene && rooms.has(scene) ? drySeason : citySeason.copy(uni.uSeason.value))),
@@ -120,12 +126,14 @@ export const tree = (leaves: boolean): V3 =>
     let have: F = dreamt.oneMinus();
     if (leaves) {
       const own = attribute<"vec3">("color", "vec3"),
-        far = vec3(spot.x, spot.y, spot.z.add(high.mul(0.5))).distance(live.me),
+        far = vec3(spot.x, spot.y, spot.z.add(high.mul(0.5)))
+          .distance(live.me)
+          .div(live.plants),
         turn = own.b.mul(7.77).add(0.31).fract(),
         into = ofObject.pair("fadeIn"),
         out = ofObject.pair("fadeOut"),
         ever = step(1.01, own.b),
-        bare = live.season.w.mul(1.51).sub(treeTone().mul(0.5)).clamp(0, 1).mul(ever.oneMinus());
+        bare = live.season.w.mul(bareness.slope).sub(treeTone().mul(bareness.spread)).clamp(0, 1).mul(ever.oneMinus());
       have = have
         .mul(step(turn, smoothstep(into.x, into.y, far)))
         .mul(step(turn, smoothstep(out.x, out.y, far).oneMinus()))
@@ -177,6 +185,7 @@ export const shrub = (): V3 =>
       turn = part.w.mul(7.77).add(0.31).fract().mul(0.98).add(0.01),
       into = ofObject.pair("fadeIn"),
       out = ofObject.pair("fadeOut"),
+      level = far.div(live.plants),
       core = step(part.x, 0.5),
       stick = step(1.5, part.x).mul(step(part.x, 2.5)),
       bare = live.season.w.mul(ever.add(grass).clamp(0, 1).oneMinus());
@@ -186,10 +195,12 @@ export const shrub = (): V3 =>
       .add(
         core
           .oneMinus()
-          .mul(step(smoothstep(into.x, into.y, far), turn).add(step(smoothstep(out.x, out.y, far).oneMinus(), turn))),
+          .mul(
+            step(smoothstep(into.x, into.y, level), turn).add(step(smoothstep(out.x, out.y, level).oneMinus(), turn)),
+          ),
       )
       .add(step(0.5, when).mul(step(when, 1.5)))
-      .add(step(spot.w.mul(9).add(70), far))
+      .add(step(spot.w.mul(shrubs.high).add(shrubs.near), far))
       .add(pot.mul(core.oneMinus()).mul(step(positionGeometry.y, 0.56)));
     const way = kind.y.mod(256).mul(Math.PI / 128),
       cs = way.cos(),

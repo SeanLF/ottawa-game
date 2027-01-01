@@ -12,7 +12,12 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { holdOn, type Wall } from "./wall";
+import { pictured, TURN } from "../city/sight.ts";
+import { drawnHigh, shareOf } from "../draw/drawn";
+import { dreamless } from "../draw/wave";
+import rules from "../draw/drawn.json" with { type: "json" };
 import { tiles } from "./tiles";
+import { onlyDreamt, shrubReach, shrubs } from "./unseen.ts";
 
 type V3 = THREE.Vector3;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -45,8 +50,7 @@ const at = (name: Shrub) => SHRUBS.indexOf(name),
   CIVIC = 0.4;
 const SWAP = [11, 13, 15],
   AFAR = [60, 64, 68],
-  EDGE = 200,
-  SEEN = [70, 65],
+  EDGE = shrubs.reach,
   CAST = 48,
   STEP = 1.2,
   YOUNG = ["birch", "maple", "bloom", "linden", "spruce", "bloom"] as const;
@@ -464,16 +468,30 @@ export const shrubObject = async (kind: string, high: number, wide: number): Pro
   return mesh;
 };
 let beds: Beds | null = null,
-  last = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, plots: [] as Plot[] };
+  last = { x: 1e9, y: 1e9, z: 0, sx: 1e9, sy: 1e9, today: false, nearer: 0, wide: 0, plots: [] as Plot[] };
+const view = new THREE.Frustum(),
+  both = new THREE.Matrix4(),
+  ball = new THREE.Sphere(),
+  way = new THREE.Vector3(),
+  faced = new THREE.Vector3();
 export const bushes = (scene: THREE.Scene) =>
   build(scene).then(
     (b) => (beds = b),
     (e) => console.error("no shrubs", e),
   );
-export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: number; r: number }) => {
+export const tend = (
+  plots: Iterable<Plot | null>,
+  shadow: { x: number; y: number; r: number },
+  camera: THREE.PerspectiveCamera,
+) => {
   if (!beds) return;
   const eye = uni.uMe.value,
-    close = last.plots;
+    today = dreamless(uni.uWave.value),
+    nearer = shareOf(rules.plants, drawnHigh()),
+    [swap, afar] = [SWAP, AFAR].map((l) => l.map((v) => v * nearer)),
+    close = last.plots,
+    wide = camera.projectionMatrix.elements[0];
+  camera.getWorldDirection(way);
   let n = 0,
     same = true;
   const take = (p: Plot | null): void => {
@@ -493,10 +511,16 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
   if (
     Math.hypot(eye.x - last.x, eye.y - last.y, eye.z - last.z) < STEP &&
     Math.hypot(shadow.x - last.sx, shadow.y - last.sy) < 4 &&
-    same
+    same &&
+    today === last.today &&
+    nearer === last.nearer &&
+    wide === last.wide &&
+    way.dot(faced) > TURN
   )
     return;
-  last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, plots: close };
+  last = { x: eye.x, y: eye.y, z: eye.z, sx: shadow.x, sy: shadow.y, today, nearer, wide, plots: close };
+  faced.copy(way);
+  view.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const all = Object.values(beds) as Bed[],
     { near, far, wall, wallFar, speck, blades, vines, shade, wallShade } = beds;
   const CEDAR = at("cedar"),
@@ -505,6 +529,11 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
     REED = at("reed"),
     CLIMBER = at("climber"),
     PLANTER = at("planter");
+  const inSight = (r: Float32Array, s: number): boolean => {
+    ball.center.set(r[s], r[s + 2] + r[s + 3] * 0.5, -r[s + 1]);
+    ball.radius = Math.hypot(r[s + 3], r[s + 4]);
+    return pictured(ball, view.planes, camera.position, STEP);
+  };
   for (const b of all) b.count = 0;
   for (const p of close)
     for (let k = 0; k < p.count; k += 1) {
@@ -512,16 +541,17 @@ export const tend = (plots: Iterable<Plot | null>, shadow: { x: number; y: numbe
         r = p.rows,
         high = r[s + 3];
       const d = Math.hypot(r[s] - eye.x, r[s + 1] - eye.y, r[s + 2] + high * 0.5 - eye.z);
-      if (d > Math.min(EDGE, SEEN[0] + SEEN[1] * high) + STEP) continue;
+      if (d > shrubReach(high) + STEP || (today && onlyDreamt(r[s + 6]))) continue;
       const kind = Math.floor(r[s + 6]) % 16,
         straight = kind === CEDAR || kind === BOX || kind === PLANTER;
-      const put = (b: Bed) => b.copy(r, k);
-      if (kind === PLUME || kind === REED) put(blades);
-      else if (kind === CLIMBER) put(vines);
-      else {
-        if (d < SWAP[2] + STEP) put(straight ? wall : near);
-        if (d > SWAP[0] - STEP && (straight || d < AFAR[2] + STEP)) put(straight ? wallFar : far);
-        if (!straight && d > AFAR[0] - STEP) put(speck);
+      const put = (b: Bed) => b.copy(r, k),
+        seen = inSight(r, s);
+      if (kind === PLUME || kind === REED) seen && put(blades);
+      else if (kind === CLIMBER) seen && put(vines);
+      else if (seen) {
+        if (d < swap[2] + STEP) put(straight ? wall : near);
+        if (d > swap[0] - STEP && (straight || d < afar[2] + STEP)) put(straight ? wallFar : far);
+        if (!straight && d > afar[0] - STEP) put(speck);
       }
       if (
         d < CAST &&

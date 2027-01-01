@@ -2,5 +2,6 @@
   "middle": { "lines": 1762 },
   "plain": { "lines": 1762, "least": 0.446 },
   "far": { "lines": 1762, "least": 0.5 },
+  "plants": { "lines": 1762, "least": 0.5 },
   "crude": ["chateau-laurier"]
 }
