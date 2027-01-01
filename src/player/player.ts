@@ -15,6 +15,7 @@ import { stairAt } from "../stairs";
 import { spiralAt, tight } from "../stairs/spirals";
 import { narrows } from "../water/gates";
 import type { Inside } from "../inside";
+import { storeys } from "./storeys.ts";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { againstBoxes } from "./box-contact.ts";
@@ -484,10 +485,10 @@ export const player = ({
       const back = wall ? 1.5 : 0,
         up = h.z + (wall ? 0 : brow()),
         [x, y] = clearOf([room.walk], h.x + h.normal[0] * back, h.y - h.normal[2] * back, up, 0.5);
-      if (!room.walk.straight([me.x, me.y, eye ?? 0], [x, y], wall ? null : h.z)) return;
+      if (!room.walk.straight([me.x, me.y, (eye ?? 0) + me.lift], [x, y], wall ? null : h.z)) return;
       trip = roomTrip(
         { ...tripBase(me, { x, y, lift: 0 }, wall ? Math.atan2(h.y - y, h.x - x) : null, null), l0: 0 },
-        eye ?? 0,
+        (eye ?? 0) + me.lift,
         h.kind === "ground" ? h.z : (eye ?? 0),
       );
       return;
@@ -748,7 +749,7 @@ export const player = ({
     else if (!riding()) small.sat ??= 0;
   };
   const rest = (): number =>
-    carries(aloft ? roof(me.x, me.y) : underfoot(roof, me.x, me.y, me.lift, takes), me.lift, takes);
+    indoors() ? 0 : carries(aloft ? roof(me.x, me.y) : underfoot(roof, me.x, me.y, me.lift, takes), me.lift, takes);
   const upright = (): number => brow() - photo.low - bows();
   const frame = (climb = 0): Body =>
     stature({ eye: eye ?? 0, roof: rest(), lift: me.lift, hop, high: upright(), climb, rides: riding() !== null });
@@ -834,7 +835,7 @@ export const player = ({
       within = 0;
       return;
     }
-    if (room) room.carry(dt, eye);
+    if (room && !me.lift) room.carry(dt, eye);
     const tall = frame(),
       close =
         room || tight(me.x, me.y) || narrows(me.x, me.y) || climbing(me.x, me.y) || inn?.mouth(me.x, me.y) === true;
@@ -944,6 +945,7 @@ export const player = ({
       floats,
     },
   );
+  const halls = storeys(me, () => ({ eye, hop, high: upright(), firm: riding() !== null || photo.left !== null }));
   const floor = (room: Inside | null): number => {
     const lane =
       trip?.z0 === undefined
@@ -951,10 +953,7 @@ export const player = ({
           (room ? null : chute.lane(me.x, me.y, eye === null ? Infinity : eye + me.lift)))
         : null;
     if (lane) return lane.floor(me.x, me.y);
-    if (room)
-      return trip?.z0 !== undefined && trip.z1 !== undefined
-        ? trip.z0 + (trip.z1 - trip.z0) * trip.t
-        : (room.ground(me.x, me.y, eye ?? room.walk.story(me.indoors ?? 0).floor) ?? eye ?? 0);
+    if (room) return halls.floor(room, trip);
     return surface(me.x, me.y, eye === null ? Infinity : eye + me.lift);
   };
   const barred = (): boolean => !floats() && !photo.left && !indoors() && uni.uSeason.value.x < 0.5;
@@ -989,7 +988,7 @@ export const player = ({
   };
   const free = (a: number, b: number, room: Inside | null, climb: number): boolean => {
     if (mall()?.lane(a, b, (eye ?? 0) + me.lift) ?? (room ? null : chute.lane(a, b, (eye ?? 0) + me.lift))) return true;
-    if (room) return room.ground(a, b, eye ?? 0) !== null;
+    if (room) return halls.free(room, a, b);
     if (coming(a, b)) return false;
     const ride = riding(),
       onFoot = ride === null;
@@ -1045,9 +1044,7 @@ export const player = ({
       flying = ride ? me.lift > rest() + 0.05 : false;
     if (
       !trip &&
-      (ride
-        ? flying || was - ground > DROP
-        : !photo.left && !room && !aloft && (me.lift > rest() + 0.05 || was - ground > EDGE))
+      (ride ? flying || was - ground > DROP : !photo.left && !aloft && (me.lift > rest() + 0.05 || was - ground > EDGE))
     ) {
       eye = ground;
       me.lift = Math.max(0, me.lift + was - ground);
@@ -1617,8 +1614,11 @@ export const player = ({
       drop = null;
       m.lean = 0;
     }
-    if (room) me.lift = 0;
-    else if (drop && !photo.left) drops(drop, dt, wish, up);
+    if (room) {
+      aloft = false;
+      if (photo.left || trip) me.lift = 0;
+      else if (!ride) falls(dt, 0);
+    } else if (drop && !photo.left) drops(drop, dt, wish, up);
     else if (!ride) climbs(dt, up);
     flying = aloft && !ride && !room && (flying || rises !== null || stage?.act === "off" || me.lift - rest() > LOW);
     if (ride || room || photo.left || trip || fling) {
@@ -1644,7 +1644,7 @@ export const player = ({
     else if (fling) {
       const body = fling.thrown ? tumbling.his.now() : null;
       if (body) hop = leap = 0;
-      if (!tumbles(fling, body ? body.falls : hop > 0 || (!room && me.lift > rest() + 0.1), dt)) {
+      if (!tumbles(fling, body ? body.falls : hop > 0 || me.lift > rest() + 0.1, dt)) {
         fling = null;
         tumbling.his.ends();
       } else if (body && !body.falls) getsUp(fling, body, dt);
@@ -1673,7 +1673,7 @@ export const player = ({
     } else {
       const swims = ride === null && !room && !flying && !aloft && barred() && me.lift <= 0 && drowned(me.x, me.y),
         high = !room && !perch && aloft && me.lift > 0.5,
-        airs = !room && !aloft && fall !== 0,
+        airs = !aloft && fall !== 0,
         top = airs
           ? Math.max(pace, Math.hypot(m.vx, m.vy))
           : high
@@ -1736,10 +1736,9 @@ export const player = ({
       }
       if (
         hop &&
-        !room &&
         !ride &&
         !photo.left &&
-        (me.lift - rest() > STEP.down || roof(me.x, me.y) + SOLE > me.lift + takes)
+        (me.lift - rest() > STEP.down || (!room && roof(me.x, me.y) + SOLE > me.lift + takes))
       ) {
         me.lift += hop;
         fall = leap;

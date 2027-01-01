@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hallPlace, railedPlace } from "../checks/places.ts";
+import { hallPlace, mallPlace, railedPlace } from "../checks/places.ts";
 import { against, type Difference, differences, grouped, type Known } from "../checks/solids.ts";
 import rows from "../checks/solids.json" with { type: "json" };
 import { bodyAt, wallsNear } from "../core/room.ts";
@@ -12,7 +12,14 @@ import type { Plan } from "./plan.ts";
 import { rowsOf } from "./solids.ts";
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",
-  known = rows as unknown as Known;
+  known = rows as unknown as Known,
+  MALL = "mall, ",
+  own = (mall: boolean): Known =>
+    Object.fromEntries(Object.entries(known).filter(([name]) => name.startsWith(MALL) === mall)),
+  served = await fetch(`${HOME}/indoor`).then(
+    (r) => (r.ok ? (r.json() as Promise<Plan>) : null),
+    () => null,
+  );
 const plate = (x0: number, x1: number): Plan["stories"][number]["plates"][number] => ({
   outer: [
     [x0, -10],
@@ -80,13 +87,11 @@ test("every railing of every hall is as high as it is drawn, within 2 cm", () =>
 test("glass, escalator sides and door rails of a small mall are as high as they are drawn, within 2 cm", () => {
   assert.deepEqual(offRails(differences(railedPlace(small))), []);
 });
-test("the same holds for the Rideau Centre", async (t) => {
-  const plan = await fetch(`${HOME}/indoor`).then(
-    (r) => (r.ok ? (r.json() as Promise<Plan>) : null),
-    () => null,
-  );
-  if (!plan) return t.skip("the data server is away");
-  assert.deepEqual(offRails(differences(railedPlace(whole(plan)))), []);
+test("the same holds for the Rideau Centre, and its walls and glass differ only where the list says", (t) => {
+  if (!served) return t.skip("the data server is away");
+  const off = differences(mallPlace(whole(served)));
+  assert.deepEqual(offRails(off), []);
+  assert.deepEqual(against(grouped(off), own(true)), []);
 });
 test("a railing drawn lower than it is solid is found", () => {
   const place = railedPlace(small),
@@ -102,7 +107,7 @@ test("what is drawn and what is solid differ only where the list says, and the l
       .sort((a, b) => b[1][0] - a[1][0])
       .map(([where, [metres, times]]) => ({ where, metres, times })),
   );
-  assert.deepEqual(against(found, known), []);
+  assert.deepEqual(against(found, own(false)), []);
 });
 test("a low fitting stops a walk and lets a jump over, as high as it is drawn", () => {
   const [shelf] = laidOf({ things: [thing("shoe")] }),

@@ -2,12 +2,17 @@ import { bodyAt, farFromWalls, wallsNear } from "../core/room.ts";
 import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../inside/blueprint.ts";
 import { escalator } from "../inside/escalators.ts";
 import { fit, type Kit, kitOf, laidOf, roundsOf, tallOf, wallsOf } from "../inside/fittings.ts";
-import { lanes } from "../inside/lanes.ts";
+import { stall } from "../inside/court.ts";
+import { doorway } from "../inside/doorway.ts";
+import { glazed, headed, joined, outward, standing } from "../inside/fronts.ts";
+import { lanes, spotOf } from "../inside/lanes.ts";
 import { type Plan, rules, type Segment } from "../inside/plan.ts";
 import { railing, railingsOf } from "../inside/railings.ts";
 import { raise } from "../inside/raise.ts";
-import { Shell } from "../inside/shell.ts";
+import { Shell, type Tint } from "../inside/shell.ts";
 import { type Solid, solidsOf, rowsOf } from "../inside/solids.ts";
+import { lookOf, styleOf } from "../inside/style.ts";
+import { tiled } from "../inside/tiles.ts";
 import {
   BODY,
   BROW,
@@ -48,9 +53,9 @@ const flood = (seeds: readonly Spot[], ground: Ground, free: Free): Set<number> 
     }
   return seen;
 };
-const drawnIn = (kit: Kit): Triangle[] => Object.values(kit).flatMap(trianglesOf);
+const drawnIn = (kit: Kit | Record<string, Shell>): Triangle[] => Object.values(kit).flatMap(trianglesOf);
 
-const jambsOf = (plan: Plan): Record<number, Segment[]> =>
+export const jambsOf = (plan: Plan): Record<number, Segment[]> =>
   Object.fromEntries(
     plan.stories.map((s) => [s.level, lanes({ ...plan, doors: plan.doors.filter((d) => d.level === s.level) }).inner]),
   );
@@ -145,19 +150,77 @@ export const hallPlace = (h: Stage): Place => {
     reached: reachedIn(h, solids, rounds, ground),
   };
 };
-export const railedPlace = (plan: Plan): Place => {
-  const shells = { steps: new Shell(), frame: new Shell(), glass: new Shell() },
-    look = { garden: false, wood: [1, 1, 1], rail: [1, 1, 1] } satisfies Parameters<typeof escalator>[3],
-    walk = rules(plan);
-  for (const r of plan.ramps) escalator(shells, plan, r, look);
-  for (const r of railingsOf(plan)) if (r.kind !== "escalator") railing(shells, r, [1, 1, 1]);
+const PLAIN = { garden: false, wood: [1, 1, 1], rail: [1, 1, 1] } satisfies Parameters<typeof escalator>[3],
+  WHITE: Tint = [1, 1, 1];
+const shellsOf = () => ({
+  steps: new Shell(),
+  tile: new Shell(),
+  wall: new Shell(),
+  glaze: new Shell(),
+  mirror: new Shell(),
+  frame: new Shell(),
+  glass: new Shell(),
+});
+type Shells = ReturnType<typeof shellsOf>;
+const roomDrawn = (
+  walls: Shells,
+  fronts: Shells,
+  s: Plan["stories"][number],
+  r: Plan["stories"][number]["rooms"][number],
+  stand: ReturnType<typeof standing>,
+): void => {
+  const look = lookOf(styleOf("today"), r),
+    { front } = look;
+  if (r.fitted) tiled(r, r.fitted, s, look, WHITE, walls);
+  else for (const w of r.solid) stand(w, WHITE);
+  if (!stall(r)) for (const w of r.glass) glazed(fronts, w, s.floor, front);
+  for (const w of r.front) headed(fronts.frame, w, s, { front, out: outward(r, w), face: WHITE });
+};
+const mallDrawn = (plan: Plan): Record<"walls" | "fronts" | "railings", Triangle[]> => {
+  const [walls, fronts, rails] = [shellsOf(), shellsOf(), shellsOf()],
+    gates = lanes(plan);
+  for (const s of plan.stories) {
+    const stand = standing(s, gates, walls.wall);
+    for (const w of [...joined(s, gates), ...s.rooms.filter((r) => r.shut).flatMap((r) => r.front)]) stand(w, WHITE);
+    for (const r of s.rooms.filter((r) => !r.shut)) roomDrawn(walls, fronts, s, r, stand);
+    for (const l of gates.all.filter((l) => l.door.level === s.level))
+      doorway(l, s, walls, { floor: WHITE, soft: WHITE, dark: WHITE, stone: WHITE });
+  }
+  for (const r of plan.ramps) escalator(rails, plan, r, PLAIN);
+  for (const r of railingsOf(plan)) if (r.kind !== "escalator") railing(rails, r, WHITE);
+  return { walls: drawnIn(walls), fronts: drawnIn(fronts), railings: [rails.frame, rails.glass].flatMap(trianglesOf) };
+};
+const floodIn = (plan: Plan, solids: readonly Solid[], ground: Ground): Set<number> => {
+  const walls = { edges: rowsOf(solids) },
+    around: number[] = [];
+  return flood(
+    plan.doors.map(
+      (d): Spot => [...spotOf(d, 0, -d.run - 1), plan.stories.find((s) => s.level === d.level)?.floor ?? 0],
+    ),
+    ground,
+    (x, y, z) => farFromWalls(wallsNear([walls], x, y, bodyAt(z, 0, BROW), around), x, y) > BODY,
+  );
+};
+export const mallPlace = (plan: Plan): Place => {
+  const { ground } = rules(plan),
+    drawn = mallDrawn(plan),
+    solids = solidsOf(plan, jambsOf(plan));
   return {
     hall: "mall",
-    solids: solidsOf(plan).filter((s) => s.kind.endsWith("railing")),
+    solids,
     rounds: [],
-    made: [{ what: "railings", drawn: [shells.frame, shells.glass].flatMap(trianglesOf) }],
+    made: Object.entries(drawn).map(([what, all]) => ({ what, drawn: all })),
+    floors: plan.stories.map((s) => s.floor),
+    stands: (x, y, z) => ground(x, y, z) !== null,
+    reached: floodIn(plan, solids, ground),
+  };
+};
+export const railedPlace = (plan: Plan): Place => {
+  const all = mallPlace(plan);
+  return {
+    ...all,
+    solids: all.solids.filter((s) => s.kind.endsWith("railing")),
+    made: all.made.filter((m) => m.what === "railings"),
     floors: [],
-    stands: (x, y, z) => walk.ground(x, y, z) !== null,
-    reached: new Set(),
   };
 };

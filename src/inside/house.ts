@@ -137,6 +137,8 @@ export const house = ({
     before: (l: Lane): Point => [...spotOf(l.door, 0, -l.door.run - 0.9)],
     outside: (l: Lane, far: number): Point => [...spotOf(l.door, 0, frontOf(l.door) + (l.door.porch?.deep ?? 0) + far)],
     ground: walk.ground,
+    footing: walk.footing,
+    may: walk.may,
     hit: (px: number, py: number): Hit | null => {
       const v = new THREE.Vector3((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2, 0.5)
           .unproject(camera)

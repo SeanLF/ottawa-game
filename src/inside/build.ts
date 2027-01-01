@@ -12,8 +12,9 @@ import { WASHROOMS } from "./drawing";
 import { awning, carpet, lanterns, parapet, roof, rug, stream } from "./garden";
 import { beams } from "./grove";
 import { BAND, type Ceiling, FIELD, lie } from "./lamps";
-import { beneath, type Lanes, spotOf } from "./lanes";
-import { closing, on, type Plan, type Point, type Room, type Segment, type Story } from "./plan";
+import { glazed, HEAD, headed, joined, outward, standing } from "./fronts";
+import type { Lanes } from "./lanes";
+import { on, type Plan, type Point, type Segment, type Story } from "./plan";
 import { escalator } from "./escalators";
 import { railing, storyRails } from "./railings";
 import type { Put, Work } from "./ready";
@@ -26,8 +27,7 @@ import { store } from "./store";
 import type { Green } from "./things";
 import { lookOf, type Style } from "./style";
 
-const HEAD = 2.85,
-  SKY = 2.6,
+const SKY = 2.6,
   NAMES = 12,
   BEAMED = 130,
   MANY = 40;
@@ -274,13 +274,6 @@ const materials = function* (plan: Plan, style: Style) {
   };
 };
 
-const outward = (r: Room, [ax, ay, bx, by]: Segment): Point => {
-  const l = Math.hypot(bx - ax, by - ay) || 1,
-    n: Point = [(by - ay) / l, -(bx - ax) / l],
-    mx = (ax + bx) / 2,
-    my = (ay + by) / 2;
-  return on(r.floor, mx + n[0] * 0.25, my + n[1] * 0.25) ? [-n[0], -n[1]] : n;
-};
 export interface Sign {
   seg: Segment;
   out: Point;
@@ -423,21 +416,9 @@ export const build = function* (
       for (const h of s.holes)
         if (garden) roof(h, s.ceiling, style.hall, shells);
         else sky.plate({ outer: h.outer, holes: [] }, s.ceiling + SKY, false, white);
-    const stairs = lanes.all.map((l) => l.door).filter((d) => d.level === s.level + 1 && d.street < s.ceiling),
-      stand = (w: Segment, tint: Tint) => {
-        for (const p of beneath(w, s.ceiling, stairs)) wall.wall(p.seg, s.floor, p.top, tint);
-      };
+    const stand = standing(s, lanes, wall);
     yield "more";
-    for (const [k, w] of [
-      ...s.walls,
-      ...closing(
-        [...s.walls, ...s.rooms.flatMap((r) => r.front)],
-        lanes.all
-          .map((l) => l.door)
-          .filter((d) => d.level === s.level)
-          .flatMap((d) => [spotOf(d, -d.half, 0), spotOf(d, d.half, 0)]),
-      ),
-    ].entries()) {
+    for (const [k, w] of joined(s, lanes).entries()) {
       stand(w, soft);
       if (k % MANY === MANY - 1) yield "more";
     }
@@ -624,25 +605,7 @@ export const build = function* (
         else for (const w of r.solid) stand(w, w === back ? own.back : own.wall);
         const open = stall(r);
         yield "more";
-        for (const w of open ? [] : r.glass) {
-          glass.wall(w, s.floor + front.base, s.floor + HEAD, white, false);
-          frame.box(w, s.floor, s.floor + front.base, 0.12, front.frame);
-          const l = Math.hypot(w[2] - w[0], w[3] - w[1]),
-            n = Math.max(1, Math.round(l / front.every));
-          for (let q = 0; q <= n; q += 1) {
-            const u = q / n,
-              e = front.post / Math.max(l, 0.1);
-            frame.box(
-              w,
-              s.floor + front.base,
-              s.floor + HEAD,
-              0.11,
-              front.frame,
-              Math.max(0, u - e),
-              Math.min(1, u + e),
-            );
-          }
-        }
+        for (const w of open ? [] : r.glass) glazed(shells, w, s.floor, front);
       }
       yield "more";
       for (const w of r.front) {
@@ -653,8 +616,7 @@ export const build = function* (
         const n = outward(r, w),
           l = Math.hypot(w[2] - w[0], w[3] - w[1]),
           to = (d: number): Segment => [w[0] + n[0] * d, w[1] + n[1] * d, w[2] + n[0] * d, w[3] + n[1] * d];
-        frame.box(w, s.floor + HEAD - 0.06, s.floor + HEAD, 0.12, front.frame);
-        frame.box(to(front.deep / 2), s.floor + HEAD, s.ceiling, 0.14 + front.deep, face);
+        headed(frame, w, s, { front, out: n, face });
         if (front.deep > 0.15 && l > 1.5)
           for (const u of [0, 1]) {
             const e = 0.12 / l;

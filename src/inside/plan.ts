@@ -1,6 +1,7 @@
 import type { Court } from "./court.ts";
 import type { Put } from "./furnish.ts";
-import { type Along, guardsOf, type RailKind, railingsOf, unrailed } from "./railings.ts";
+import { falling } from "./fall.ts";
+import { type Along, type RailKind, railingsOf, unrailed } from "./railings.ts";
 import { along, riseOn, rowsOf, solidsOf } from "./solids.ts";
 import type { Fitted } from "./washrooms.ts";
 
@@ -192,8 +193,7 @@ export const closing = (walls: readonly Segment[], corners: readonly Point[], mo
 export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
   const story = (level: number) => plan.stories.find((s) => s.level === level) as Story,
     fences = railingsOf(plan),
-    edges = rowsOf(solidsOf(plan, sides)),
-    bodies = rowsOf(guardsOf(fences));
+    edges = rowsOf(solidsOf(plan, sides));
   const ramp = (x: number, y: number, z: number) => {
     for (const r of plan.ramps) {
       const { u, side, long, ux, uy } = along(r, x, y);
@@ -202,6 +202,15 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
     }
     return null;
   };
+  const floors = plan.stories.map(({ floor, plates, rooms }) => ({
+    floor,
+    here: (x: number, y: number): boolean => on(plates, x, y) || rooms.some((r) => !r.shut && on(r.floor, x, y)),
+  }));
+  const slopes = (x: number, y: number): number[] =>
+    plan.ramps.flatMap((r) => {
+      const { u, side } = along(r, x, y);
+      return Math.abs(side) > (r.half ?? plan.half) || u < 0 || u > 1 ? [] : [riseOn(plan, r, u)];
+    });
   const near = (z: number) => plan.stories.reduce((a, b) => (Math.abs(b.floor - z) < Math.abs(a.floor - z) ? b : a));
   const room = (x: number, y: number, z: number) => near(z).rooms.find((r) => !r.shut && on(r.floor, x, y)) ?? null;
   const ground = (x: number, y: number, z: number): number | null => {
@@ -244,5 +253,5 @@ export const rules = (plan: Plan, sides: Record<number, Segment[]> = {}) => {
     return best;
   };
   const straight = (from: Along, to: Point, end: number | null): boolean => unrailed(fences, ground, from, to, end);
-  return { edges, bodies, ground, ramp, near, room, meet, straight, story };
+  return { edges, ground, ...falling(floors, ground, slopes), ramp, near, room, meet, straight, story };
 };

@@ -37,3 +37,9 @@ test("people on another floor are not in his way", () => {
   assert.deepEqual(walkersNear(crowds, 1, 0, 0), []);
   assert.equal(walkersNear(crowds, 2, 0, 0).length, 1);
 });
+test("somebody below is in his way only as high as he is", () => {
+  const all = walkersNear(crowds, 2, 0, 0, [{ x: 0.2, y: 0, r: 0.2 }]),
+    off = (up: number): boolean => offPosts(all, 0, 0, ME, { floor: 0, up, high: 1.7 })[0] !== 0;
+  assert.ok(off(0) && off(1.7));
+  assert.equal(off(1.9), false);
+});

@@ -6,5 +6,5 @@
     "pane": {"foot": 0.02, "rail": 1.015, "top": 1.065, "thick": 0.05, "under": 0},
     "iron": {"foot": 0.1, "rail": 0.9975, "top": 1.0825, "thick": 0.085, "under": 0}
   },
-  "bodies": {"tall": 2.4, "steps": 9, "stride": 0.25, "reach": 1.5}
+  "shortcut": {"stride": 0.25, "reach": 1.5}
 }
