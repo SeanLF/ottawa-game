@@ -32,6 +32,7 @@ const clips = new Map<string, Clip>(
   waves = new Map<string, Wave | null>(),
   used = new Map<string, number>(),
   sizes = new Map<string, number>(),
+  dropped = new Set<string>(),
   BUDGET = budgetFor(phone),
   nowMs = (): number => performance.now();
 let first: Promise<void> | null = null;
@@ -64,31 +65,27 @@ const trim = (): void => {
     waves.delete(id);
     used.delete(id);
     sizes.delete(id);
+    dropped.add(id);
   }
 };
 const load = async ({ id, file, loudness }: Clip): Promise<void> => {
   if (waves.has(id)) return;
   waves.set(id, null);
   used.set(id, nowMs());
-  try {
-    const r = await fetch(`/sounds/${file}?${loudness}`);
-    if (!r.ok) throw new Error(`${file} ${r.status}`);
-    const wave = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
-    sizes.set(id, wave.length * wave.numberOfChannels * 4);
-    waves.set(id, { wave, from: opens(wave) });
-    used.set(id, nowMs());
-    trim();
-  } catch (e) {
-    waves.delete(id);
-    used.delete(id);
-    sizes.delete(id);
-    throw e;
-  }
+  dropped.delete(id);
+  const r = await fetch(`/sounds/${file}?${loudness}`);
+  if (!r.ok) throw new Error(`${file} ${r.status}`);
+  const wave = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
+  sizes.set(id, wave.length * wave.numberOfChannels * 4);
+  waves.set(id, { wave, from: opens(wave) });
+  used.set(id, nowMs());
+  trim();
 };
 export const clipOf = (id: string): Clip | undefined => clips.get(id);
 export const waveOf = (id: string): Wave | null => {
   const found = waves.get(id) ?? null;
   if (found) used.set(id, nowMs());
+  else if (dropped.has(id)) bring([id]);
   return found;
 };
 export const bring = (ids: readonly string[]): void => {

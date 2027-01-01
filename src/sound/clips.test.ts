@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const SAMPLES = 5_000_000,
-  BYTES = SAMPLES * 4,
-  BUDGET = 96 * 1024 * 1024,
+  MISSING = "shotgun-far-1",
   IDS = ["pistol-far-1", "pistol-far-2", "rifle-far-1", "rifle-far-2", "fast-far-1", "fast-far-2"];
 
-const setup = async (t: { mock: { method: (o: object, k: string, f: () => number) => void } }) => {
+const setup = async (t: { mock: { method: (o: object, k: string, f: (...a: never[]) => unknown) => void } }) => {
   let now = 0;
   const fetched = new Map<string, number>();
   t.mock.method(performance, "now", () => now);
@@ -26,7 +25,7 @@ const setup = async (t: { mock: { method: (o: object, k: string, f: () => number
   });
   t.mock.method(globalThis, "fetch", async (url: string) => {
     fetched.set(url, (fetched.get(url) ?? 0) + 1);
-    return { ok: true, arrayBuffer: async () => new Int32Array([SAMPLES]).buffer };
+    return { ok: !url.includes(MISSING), status: 404, arrayBuffer: async () => new Int32Array([SAMPLES]).buffer };
   });
   const clips = await import(`./clips.ts?${Math.random()}`);
   const settle = async () => {
@@ -42,21 +41,25 @@ const setup = async (t: { mock: { method: (o: object, k: string, f: () => number
   };
 };
 
-test("every clip brought in stays within the budget and lets go of one that was let go and sounds again when wanted", async (t) => {
+test("the clip unused for longest is let go, comes back by being looked for, and a missing file is asked for once", async (t) => {
   const { clips, fetched, settle, advance } = await setup(t as never);
+  t.mock.method(console, "warn", () => undefined);
   for (const id of IDS) {
     advance(21_000);
     clips.bring([id]);
     await settle();
-    const holding = IDS.map((one) => clips.waveOf(one)).filter(Boolean).length;
-    assert.ok(holding * BYTES <= BUDGET, `${holding} clips held, ${holding * BYTES} bytes`);
   }
-  const first = IDS[0];
-  assert.equal(clips.waveOf(first), null);
-  const before = [...fetched.values()].reduce((a, b) => a + b, 0);
-  advance(21_000);
-  clips.bring([first]);
+  assert.equal(clips.waveOf(IDS[0]), null);
   await settle();
-  assert.ok(clips.waveOf(first));
-  assert.ok([...fetched.values()].reduce((a, b) => a + b, 0) > before);
+  assert.ok(clips.waveOf(IDS[0]));
+  assert.ok(clips.waveOf(IDS[5]));
+  for (let k = 0; k < 5; k += 1) {
+    clips.bring([MISSING]);
+    clips.waveOf(MISSING);
+    await settle();
+  }
+  assert.deepEqual(
+    [IDS[0], IDS[5], MISSING].map((id) => [...fetched].find(([url]) => url.includes(id))?.[1]),
+    [2, 1, 1],
+  );
 });

@@ -12,11 +12,20 @@ export const budgetFor = (small: boolean): number => {
   if (!row) throw new Error(`no budget for ${kind}`);
   return row.bytes;
 };
-export const KEEP_MS = table.keepMs;
-export const evict = (held: readonly Held[], budget: number, now: number, keep = KEEP_MS): readonly string[] => {
+export const KEEP_MS = table.keepMs,
+  LIGHT = table.light;
+export const evict = (
+  held: readonly Held[],
+  budget: number,
+  now: number,
+  keep = KEEP_MS,
+  light = LIGHT,
+): readonly string[] => {
   let total = held.reduce((sum, one) => sum + one.bytes, 0);
   if (total <= budget) return [];
-  const go = held.filter((one) => !one.loading && now - one.used >= keep).sort((a, b) => a.used - b.used);
+  const go = held
+    .filter((one) => !one.loading && one.bytes > light && now - one.used >= keep)
+    .sort((a, b) => a.used - b.used);
   const gone: string[] = [];
   for (const one of go) {
     if (total <= budget) break;
