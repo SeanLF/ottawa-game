@@ -42,6 +42,11 @@ Every card names the one lens it improves; the whole code is held to them.
 - **Guardrail:** a mistake we made becomes a check that refuses it. A count that is bad today may only fall.
 - **Monitoring:** an error that is caught is also told. A number we steer by comes from the running game.
 - **Module:** one area, one layer, one owner; the list of known violations only shrinks.
+- **Lifetime:** whatever is made has an owner that lets it go; say when, and what stays behind.
+- **Time:** work on other threads or from the network comes late, twice, in another order or never; each of these has an answer.
+- **Failure:** say what the player sees when a part fails or the page is closed, and how he gets back to where he was.
+- **Trust:** what comes from outside is checked at the door; what goes out to the public is checked before it leaves.
+- **Evidence:** first show that the measurement itself is right: it changes nothing, sees a planted fault and repeats.
 - **Setup as code:** what ships, serves or checks the game is in git and can be rebuilt from there.
 
 ## Judging

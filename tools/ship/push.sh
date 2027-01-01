@@ -8,7 +8,8 @@ main() {
   new=$(mktemp)
   F="$(git rev-parse --path-format=absolute --git-common-dir)/claude-review-force"
   trap 'rm -f "$new" "$F"' EXIT
-  range=${RANGE:-origin/main..main}
+  range=origin/main..main
+  [ "${CHECK:-}" ] && range=${RANGE:-$range}
   how=(--text --diff-merges=first-parent)
   { git log --format='%B' "$range" | sed 's/^/+/' && git log -p "${how[@]}" --format='commit %h' "$range" && git diff --text "$range" --; } >"$new" || {
     echo "STOP: the new commits cannot be read"

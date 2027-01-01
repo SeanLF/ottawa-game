@@ -20,6 +20,7 @@ function repository() {
       GIT_COMMITTER_NAME: "test",
       GIT_COMMITTER_EMAIL: "test@example.invalid",
     },
+    LEFT_OVER = { ...env, RANGE: "main..main" },
     git = (...args: string[]) => execFileSync("git", ["-C", main, ...args], { env, encoding: "utf8" }).trim(),
     commit = (text: string, message = "a change") => {
       writeFileSync(join(main, "notes"), text);
@@ -44,7 +45,7 @@ function repository() {
     push: () => {
       git("checkout", "-q", "main");
       copyFileSync(join(root, "push.sh"), join(main, "tools/push.sh"));
-      return spawnSync("bash", [join(main, "tools/push.sh")], { env, encoding: "utf8", timeout: 60_000 });
+      return spawnSync("bash", [join(main, "tools/push.sh")], { env: LEFT_OVER, encoding: "utf8", timeout: 60_000 });
     },
     published: () => execFileSync("git", ["-C", origin, "rev-parse", "main"], { env, encoding: "utf8" }).trim(),
     forced: () => existsSync(join(main, ".git/claude-review-force")),
