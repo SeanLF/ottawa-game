@@ -161,7 +161,6 @@ import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
 import { spiralAt } from "./stairs/spirals";
 import { pierce, rooming } from "./through";
-import { coaches } from "./transit/sight";
 import type { Through } from "./through/open";
 import { dig, part, passages } from "./under";
 import type { Dug } from "./under/dig";
@@ -602,7 +601,7 @@ const vehicles = () =>
   everyVehicle({
     rides: wheels.now?.rides,
     parked: wheels.now?.parked,
-    buses: coaches(buses.port.rides()),
+    buses: buses.port.rides(),
     machines: frost.small(),
   });
 const walker = player({

@@ -14,6 +14,7 @@ import { now as skyNow } from "../draw/blocks/now.ts";
 import { flow, layers, world } from "../core/world";
 import { blinds, lines } from "./blinds";
 import { type Coach, coach, type Look, type Section } from "./coach";
+import { coachBox } from "./coach-box.ts";
 import kinds from "./kinds.json" with { type: "json" };
 import { clockOf, lateness, type Report, reports } from "./live";
 import { keep, type Pace, resumes, swaps } from "./pace";
@@ -25,7 +26,7 @@ import { banks, offered } from "../seats/places.ts";
 import { besides, type Carrier, HEARD, his, OFFERS, said, seatOn, settled } from "./along.ts";
 import { cabins } from "./cabin";
 import type { Ends } from "./lining.ts";
-import { type Box, clash, type Lights, sight } from "./sight";
+import { type Box, clash, type Lights, sight, type Solid } from "./sight";
 import { high } from "./high.ts";
 import {
   at,
@@ -94,7 +95,7 @@ export interface Bus {
   seen: number;
   swap: boolean;
   stood: boolean;
-  boxes: Box[];
+  boxes: Solid[];
   look: number;
   shot: number;
   open: number;
@@ -172,7 +173,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
 
   const taken = new Set<Trip>(),
     fleet = new Map<Trip, Bus>(),
-    rides: Box[] = [],
+    rides: Solid[] = [],
     started = performance.now();
   let near: Box[] = [],
     lights: Lights | null = null;
@@ -238,10 +239,23 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
       }
       return FRAMES;
     };
-  const boxes = (b: Pick<Bus, "kind" | "path">, s: number, v: number): Box[] =>
+  const boxes = (b: Pick<Bus, "kind" | "path">, s: number, v: number): Solid[] =>
     frames(b, s).map((f, k) => {
-      const { front, rear } = coaches.get(b.kind.sections[k])?.section ?? { front: 0, rear: 0 };
-      return { x: f.x, y: f.y, z: f.z ?? 0, dx: f.dx, dy: f.dy, front, rear, wide: b.kind.wide, v };
+      const c = coaches.get(b.kind.sections[k]),
+        { front, rear } = c?.section ?? { front: 0, rear: 0 },
+        tall = c?.top ?? 0;
+      return coachBox(undefined, "bus", {
+        x: f.x,
+        y: f.y,
+        z: f.z ?? 0,
+        dx: f.dx,
+        dy: f.dy,
+        front,
+        rear,
+        wide: b.kind.wide,
+        tall,
+        v,
+      });
     });
   const goalOf = (trip: Trip): number | null => {
     const r = live() ? heard.get(trip.id) : undefined;
@@ -323,7 +337,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     if ((frame + b.look) % 3 === 0) {
       const near = cars.filter(
           (c) =>
-            !b.boxes.includes(c) &&
+            !b.boxes.some((own) => own === c) &&
             Math.abs(c.x - p.x) < 60 &&
             Math.abs(c.y - p.y) < 60 &&
             !apart(c.z - p.z, Math.hypot(c.x - p.x, c.y - p.y)),
@@ -613,7 +627,7 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
       if (!c || f.z === null) return;
-      b.boxes[many] = Object.assign(b.boxes[many] ?? { model: "bus", flush: true }, {
+      b.boxes[many] = coachBox(b.boxes[many], "bus", {
         tall: c.top,
         id: b.kind.sections[k],
         own: Math.floor(b.seed * 4096),

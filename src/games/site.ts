@@ -23,7 +23,6 @@ import { overAt } from "../through";
 import { below } from "../through/open";
 import type { Traffic } from "../traffic/traffic";
 import type { Transit } from "../transit";
-import { coaches } from "../transit/sight";
 import { roofAt } from "../under";
 import type { winter } from "../winter/winter";
 import type { yards } from "../yards";
@@ -155,7 +154,7 @@ export const staging = ({
           over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)];
         return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => below(lid, z, 2));
       },
-      buses: () => coaches(buses.now?.rides ?? []),
+      buses: () => buses.now?.rides ?? [],
     },
     brings: (x, y, cut) => leave(x, y, cut),
     open,

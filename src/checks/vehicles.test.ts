@@ -1,30 +1,17 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { BufferAttribute, BufferGeometry } from "three";
 import { boxStops, offBoxes } from "../core/room.ts";
 import { drawnTall } from "../draw/top.ts";
 import { shellOf } from "../people/source.ts";
-import { trafficModels } from "../traffic/fine-rules.ts";
 import type { Vehicle } from "../traffic/wheels.ts";
+import { away, RIDES, rideRows } from "./ride-rows.ts";
 
-const RIDES = new URL("../../builder/page/models/rides/", import.meta.url),
-  away = existsSync(new URL("index.json", RIDES)) ? false : "needs the city data",
-  CLOSE = 0.1,
+const CLOSE = 0.1,
   UNTRAINED = 1.22,
   TRAINED = 2.16,
   HIGH = 1.7;
-const isRow = (row: Partial<Vehicle>): row is Vehicle => typeof row.id === "string" && typeof row.front === "number";
-const rows = (): Vehicle[] => {
-  const all = readdirSync(RIDES)
-      .filter((name) => name.endsWith(".json"))
-      .map((name): unknown => JSON.parse(readFileSync(new URL(name, RIDES), "utf8")))
-      .filter((list): list is Partial<Vehicle>[] => Array.isArray(list))
-      .flat()
-      .filter(isRow),
-    kinds = new Map([...all, ...trafficModels(all)].map((row) => [row.id, row]));
-  return [...kinds.values()];
-};
 const shapeOf = async ({ id, file, tall, fallback }: Vehicle): Promise<BufferGeometry | null> => {
   const url = new URL(`${file ?? id}-near.glb`, RIDES);
   if (!existsSync(url)) return null;
@@ -38,7 +25,7 @@ const drawnTop = (shape: BufferGeometry): number =>
 test("every kind of vehicle is as high to him as it is drawn, within 10 cm", { skip: away }, async () => {
   const wrong: string[] = [],
     tops = new Map<string, number>();
-  for (const row of rows()) {
+  for (const row of rideRows()) {
     const shape = await shapeOf(row);
     if (!shape) continue;
     const [{ tall }] = drawnTall([row], [shape], 1),
