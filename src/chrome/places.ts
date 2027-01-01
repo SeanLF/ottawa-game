@@ -1,5 +1,5 @@
-import { holds } from "../bridge/deckfloor";
-import type { Deck } from "../bridge/decks";
+import { contains, holds } from "../bridge/deckfloor";
+import type { Deck, NamedDeck } from "../bridge/decks";
 import type { World } from "../page/chrome";
 import { CELL, name, sunWay } from "../core/core";
 import { away, beside, type Room, roomAt } from "./beside";
@@ -55,8 +55,8 @@ export const landmarks: Promise<Landmark[]> = fetch("/models/index.json")
     return [...largest.values()];
   });
 export const english = (name: string) => name.replace(/^Pont (?:de la |du |d'|)(.+?)(?: Bridge)?$/, "$1 Bridge");
-export const deckName = (decks: Deck[], { x, y }: Spot) => {
-  const d = decks.find((k) => k.name && holds(k.rings, x, y));
+export const deckName = (decks: readonly (Deck | NamedDeck)[], { x, y }: Spot) => {
+  const d = decks.find((k) => k.name && ("shape" in k ? contains(k.shape, x, y) : holds(k.rings, x, y)));
   return d ? english(d.name) : "";
 };
 export { away };

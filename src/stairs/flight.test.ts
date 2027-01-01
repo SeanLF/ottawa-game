@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flatAt, flight, footed, standing, type Stair, treadAt } from "./flight.ts";
+import { flatAt, flight, footed, standing, stepsOf, type Stair, treadAt } from "./flight.ts";
 
 const plain: Stair = { id: 1, wide: 2, sort: 0, n: 10, at: [0, 0, 10, 9.8, 5, 0, 11.6, 9.8] },
   landing: Stair = {
@@ -117,4 +117,14 @@ test("the side of a stair stays as high as the ground beside it until the ramp b
       sides.every(([x, z]) => Math.abs(x - plain.at[0] - 1) < 0.6 || z === (x < plain.at[0] + 1 ? 5 : 20)),
     JSON.stringify(sides),
   );
+});
+
+test("standing needs no drawing cuts or source stair after packing", () => {
+  const f = flight(plain),
+    steps = stepsOf(f);
+  f.cuts.length = 0;
+  f.risers.length = 0;
+  assert.equal(standing(steps, 0.3, 0), 10.16);
+  assert.equal(standing(steps, 0.3, 1), 10.16);
+  assert.equal(standing(steps, 0.3, 1.00001), null);
 });

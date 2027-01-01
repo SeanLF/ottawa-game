@@ -7,8 +7,7 @@ import type { Deck } from "../src/bridge/decks.ts";
 import type { Stair } from "../src/stairs/flight.ts";
 import { halls, stairsOf, withHalls } from "../src/transit/concourse.ts";
 import { plates } from "../src/bridge/deckfloor.ts";
-import { endsOf, railsOf } from "../src/player/rails.ts";
-import { railsAmong } from "../src/bridge/rails.ts";
+import { barriersOf } from "../src/player/rails.ts";
 
 Object.assign(globalThis, {
   fetch: async (url: string) => {
@@ -43,12 +42,14 @@ const read = (name: string) =>
   JSON.parse(readFileSync(`${process.env.CITY_DIR ?? "builder/cache/city"}/${name}.json`, "utf8"));
 under.dig(withHalls(read("under")));
 const decks = (): Deck[] => read("bridges").decks,
-  flights = () => steps.settle([...(read("stairs") as Stair[]), ...halls.flatMap(stairsOf)]);
+  flights = () => steps.settle([...(read("stairs") as Stair[]), ...halls.flatMap(stairsOf)]).length;
 const build = () => {
   const list = decks();
-  for (const d of list) bridge.lay(d, bridge.younger(d));
-  railsAmong(list[0], list);
-  return { list, along: [...railsOf(list), ...endsOf(list)] };
+  return {
+    list: bridge.layCity(list),
+    along: barriersOf(list),
+    old: barriersOf(list.filter((d) => !bridge.younger(d))),
+  };
 };
 const memory = () => {
   if (!global.gc) throw Error("Run node --expose-gc tools/decks.ts");
@@ -59,7 +60,7 @@ const memory = () => {
 const before = memory(),
   kept = build(),
   middle = memory();
-const count = flights().length,
+const count = flights(),
   after = memory();
 console.log({ count, before, middle, after, bytes: after[0] + after[1] - before[0] - before[1] });
 const points: number[] = [];
@@ -111,8 +112,30 @@ if (!process.argv.includes("--bench")) {
   const record = process.argv.includes("--record"),
     dir = ".scratch/decks",
     file = "tools/decks.json";
+  if (record && process.argv.includes("--break")) throw Error("Cannot record a deliberate mismatch");
   mkdirSync(dir, { recursive: true });
   const hashes: Record<string, string> = record ? {} : JSON.parse(readFileSync(file, "utf8"));
+  const differences = (name: string, path: string, raw: string) => {
+    if (existsSync(path)) {
+      const expected = JSON.parse(gunzipSync(readFileSync(path)).toString());
+      let diff = 0;
+      const actual: unknown[] = JSON.parse(raw),
+        examples = [];
+      for (let i = 0; i < Math.max(expected.length, actual.length); i++) {
+        if (JSON.stringify(actual[i]) === JSON.stringify(expected[i])) continue;
+        diff++;
+        if (diff <= 5)
+          examples.push({
+            i,
+            point: name.startsWith("rails") ? undefined : points.slice(i * 3, i * 3 + 3),
+            expected: expected[i],
+            actual: actual[i],
+          });
+      }
+      console.error({ diff }, examples);
+      writeFileSync(`${dir}/${name}.diff.json`, JSON.stringify({ diff, examples }, null, 2) + "\n");
+    } else console.error("Run --record on the baseline revision to save individual answers.");
+  };
   const compare = (name: string, answers: unknown[]) => {
     if (process.argv.includes("--break") && name === "deckAt") answers[0] = 12345;
     const raw = JSON.stringify(answers, (_, v) =>
@@ -126,26 +149,19 @@ if (!process.argv.includes("--bench")) {
     } else if (hash !== hashes[name]) {
       process.exitCode = 1;
       console.error(name, hash, "expected", hashes[name]);
-      if (existsSync(path)) {
-        const expected = JSON.parse(gunzipSync(readFileSync(path)).toString());
-        let diff = 0;
-        const actual: unknown[] = JSON.parse(raw);
-        actual.forEach((answer, i) => {
-          if (JSON.stringify(answer) !== JSON.stringify(expected[i]) && diff++ < 5)
-            console.error(i, name.startsWith("rails") ? [] : points.slice(i * 3, i * 3 + 3), expected[i], answer);
-        });
-        console.error({ diff });
-      }
-    } else console.log(name, "matched");
+      differences(name, path, raw);
+    } else {
+      if (!existsSync(path)) writeFileSync(path, gzipSync(raw));
+      console.log(name, "matched");
+    }
   };
   const check = (name: string, fn: (x: number, y: number, z: number) => unknown) =>
     compare(
       name,
       Array.from({ length: n }, (_, i) => fn(points[3 * i], points[3 * i + 1], points[3 * i + 2])),
     );
-  const old = kept.list.filter((d) => !bridge.younger(d));
-  compare("railsToday", Array.from(Float32Array.from(kept.along)));
-  compare("railsPast", Array.from(Float32Array.from([...railsOf(old), ...endsOf(old)])));
+  compare("railsToday", Array.from(kept.along));
+  compare("railsPast", Array.from(kept.old));
   const over = bridge.overhead(-100000, -100000, 200000),
     spans = bridge.spanned(-100000, -100000, 200000);
   check("deckAt", (x, y) => bridge.deckAt(x, y));
