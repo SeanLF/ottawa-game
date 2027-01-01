@@ -5,7 +5,7 @@ import { embassies } from "./embassies";
 import * as THREE from "three";
 import { day as date, days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
-import { tumbling } from "./physics/city.ts";
+import { falls, tumbling } from "./physics/city.ts";
 import { bangs } from "./crash/bangs";
 import { bodyOf, crashing, type Other } from "./crash/cars";
 import { type Car, dents, wronged } from "./harm/harm";
@@ -19,7 +19,7 @@ import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
 import { note, see, show } from "./core/view.ts";
 import { ease } from "./core/ease.ts";
-import { stepping } from "./core/steps.ts";
+import { outdoorStep, peopleStep, type Step, stepping } from "./core/steps.ts";
 import { type Block, raise, raze, SHARED, tend } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
@@ -157,16 +157,10 @@ import { weather } from "./sky/weather.ts";
 import { stats } from "./page/stats";
 import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
-import { music } from "./sound/music";
-import { stagehand } from "./sound/stage";
+import { hearing } from "./sound/hears.ts";
 import { heard } from "./events/mass/areas";
 import { counters } from "./events/ribs/counter";
-import { lies } from "./sound/mix";
 import { feet, steps as treads } from "./sound/steps";
-import { own } from "./sound/own";
-import { street as rumbles } from "./sound/street";
-import { air as airs } from "./sound/air";
-import { murmur } from "./sound/murmur";
 import { POLES } from "./stations/stations.ts";
 import { everyVehicle } from "./games/shared/vehicles.ts";
 import { stonework } from "./stone/stone";
@@ -208,7 +202,7 @@ import { winter } from "./winter/winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./draw/wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { among, atPoint, cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
+import { among, cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
 import { missing } from "./old/stock";
 import { signs } from "./buildings/signs";
 import type { Town } from "./old/town";
@@ -216,7 +210,7 @@ import { oldWave, past } from "./core/past";
 import { next } from "./neon/rules";
 import { wallsNear } from "./core/room";
 import { heft, share, weightOf } from "./traffic/weight";
-import { flow, world } from "./core/world";
+import { world } from "./core/world";
 import { gameOf } from "./core/state";
 import { powers } from "./player/powers";
 import { tells } from "./player/told";
@@ -1894,17 +1888,23 @@ aftermath.begin({
   wakes: tumbling.wakes,
 });
 listens();
-const talk = murmur(),
-  band = music(),
-  stage = stagehand(),
-  din = rumbles(),
-  hisOwn = own(),
-  breath = airs({
+const sounds = hearing({
+  ground: {
     wet: (x, y) => land.wet(x, y) !== null,
     green: (x, y) => soil.under(x, y) === "bare",
     lamp: () => extras.neon?.now?.close(me.x, me.y) ?? Infinity,
-  }),
-  CYCLES = new Set<string>(["bike", "ebike", "cargo"]);
+  },
+  walker,
+  leaves: () => takes.law.leaves(),
+  day: () => date().day,
+  sky: () => day.air(),
+  crowds: () => (indoor?.aloft() ? [] : (crowd.now?.people ?? [])),
+  heard,
+  wheels: () => wheels.now?.rides ?? [],
+  buses: () => buses.now?.rides ?? [],
+  paved: (x, y) => deckAt(x, y) !== null,
+  ramps: () => (inDoors() ? (halls()?.plan.ramps ?? null) : null),
+});
 const knocks = crashes({
   things: () => stuff.now,
   pose: walker.pose,
@@ -2001,310 +2001,47 @@ tumbling.begins({
       : null;
   },
 });
-const LIFE: readonly { name: string; out: boolean; part: (dt: number, out: boolean) => void }[] = [
-  {
-    name: "mall",
-    out: false,
-    part: (dt) => {
-      indoor?.step(dt, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? []);
-    },
-  },
-  {
-    name: "seats",
-    out: true,
-    part: () => {
-      seats.now?.step();
-      onBenches.now?.();
-    },
-  },
-  {
-    name: "flags",
-    out: true,
-    part: () => {
-      flags.now?.step();
-    },
-  },
-  {
-    name: "drawn",
-    out: true,
-    part: (dt) => {
-      drawn.now?.step(dt);
-    },
-  },
-  {
-    name: "painted",
-    out: true,
-    part: (dt) => {
-      painted.now?.step(dt);
-    },
-  },
-  {
-    name: "groomed",
-    out: true,
-    part: (dt) => {
-      groomed.now?.step(dt);
-    },
-  },
-  {
-    name: "canal",
-    out: true,
-    part: (dt) => {
-      canal.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "crossed",
-    out: true,
-    part: (dt) => {
-      crossed.now?.step(dt);
-    },
-  },
-  {
-    name: "events",
-    out: true,
-    part: () => {
-      if (curtain.phase === "open") feasts.now?.(uni.uT.value);
-    },
-  },
-  {
-    name: "lights",
-    out: true,
-    part: () => {
-      if (curtain.phase === "open") beams.now?.(uni.uT.value);
-    },
-  },
-  {
-    name: "band",
-    out: true,
-    part: () => {
-      if (curtain.phase === "open") pipers.now?.step(uni.uT.value);
-    },
-  },
-  {
-    name: "rinks",
-    out: true,
-    part: (dt) => {
-      rink.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "courts",
-    out: true,
-    part: (dt) => {
-      sport.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "pitches",
-    out: true,
-    part: (dt) => {
-      field.now?.(dt, uni.uT.value);
-    },
-  },
-  {
-    name: "play",
-    out: false,
-    part: (dt, out) => {
-      play.step(dt, out);
-    },
-  },
-  {
-    name: "takes",
-    out: false,
-    part: (dt, out) => {
-      takes.step(dt, out);
-    },
-  },
-  {
-    name: "calls",
-    out: false,
-    part: (dt, out) => {
-      calls.step(out);
-    },
-  },
-  {
-    name: "sitting",
-    out: false,
-    part: (dt) => {
-      sitting.step(dt);
-    },
-  },
-  {
-    name: "powers",
-    out: true,
-    part: (dt) => {
-      tells(
-        dt,
-        input.layers.every((l) => l === "base"),
-      );
-    },
-  },
-  {
-    name: "shops",
-    out: false,
-    part: (dt) => {
-      shops.step(dt);
-    },
-  },
-  {
-    name: "bars",
-    out: false,
-    part: (dt) => {
-      bars.step(dt);
-    },
-  },
-  {
-    name: "emotes",
-    out: false,
-    part: (dt) => {
-      emotes.step(dt);
-    },
-  },
-  {
-    name: "witness",
-    out: true,
-    part: () => {
-      witness.step();
-    },
-  },
-  {
-    name: "falls",
-    out: true,
-    part: (dt) => {
-      if (crowd.now) tumbling.joins(crowd.now);
-      crashed.step();
-      tumbling.step(dt);
-      loads.step(dt);
-      ripples.step(me);
-    },
-  },
-  {
-    name: "wild",
-    out: true,
-    part: (dt) => {
-      animals.now?.step(dt);
-    },
-  },
-  {
-    name: "crowd",
-    out: true,
-    part: (dt) => {
-      crowd.now?.step(dt);
-    },
-  },
-  {
-    name: "music",
-    out: false,
-    part: (_, out) => {
-      const { style, hour, month } = world.get();
-      stage({
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        month: Math.round(month),
-        day: date().day,
-        hour,
-        style: past() || !cityOf(style).events ? null : me.dream > 0.5 ? SOLAR : TODAY,
-        out: out && !walker.indoors(),
-      });
-      band({ style, leaves: takes.law.leaves() });
-    },
-  },
-  {
-    name: "talk",
-    out: true,
-    part: (dt) => {
-      talk(dt, indoor?.aloft() ? [] : (crowd.now?.people ?? []), heard(me.x, me.y));
-    },
-  },
-  {
-    name: "wheels",
-    out: true,
-    part: (dt) => {
-      wheels.now?.step(dt);
-    },
-  },
-  {
-    name: "alarms",
-    out: true,
-    part: () => {
-      rung(uni.uT.value);
-    },
-  },
-  {
-    name: "buses",
-    out: true,
-    part: (dt) => {
-      buses.now?.step(dt);
-    },
-  },
-  {
-    name: "own",
-    out: false,
-    part: () => {
-      const { ride } = world.get();
-      hisOwn({
-        ride,
-        speed: walker.speed(),
-        ice: walker.onIce(),
-        stop: walker.pose().stop,
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        ramps: inDoors() ? (halls()?.plan.ramps ?? null) : null,
-        level: me.indoors ?? 0,
-      });
-    },
-  },
-  {
-    name: "din",
-    out: true,
-    part: (dt) => {
-      const { ride } = world.get(),
-        speed = walker.speed();
-      din(dt, [wheels.now?.rides ?? [], buses.now?.rides ?? []], {
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        past: past(),
-        dream: me.dream > 0.5,
-        snow: uni.uSeason.value.x,
-        bike: CYCLES.has(ride) ? { speed, pedals: input.stick("walk")[1] > 0.1 } : null,
-        cart: ride === "carriage" ? { x: me.x, y: me.y, v: speed, dx: Math.cos(me.look), dy: Math.sin(me.look) } : null,
-        paved: (x, y) => deckAt(x, y) !== null,
-      });
-    },
-  },
-  {
-    name: "air",
-    out: true,
-    part: (dt) => {
-      lies.snow = uni.uSeason.value.x;
-      const { hour, month, style } = world.get(),
-        { snow, snowing, rain, bare } = day.air();
-      breath(dt, {
-        x: me.x,
-        y: me.y,
-        look: me.look,
-        lift: me.lift,
-        hour,
-        month: Math.round(month),
-        snow,
-        snowing,
-        rain,
-        bare,
-        people: flow("people"),
-        city: me.dream > 0.5 ? SOLAR : atPoint(style, past()),
-      });
-    },
-  },
-  {
-    name: "flights",
-    out: true,
-    part: (dt) => {
-      flights.now?.step(dt);
-    },
-  },
+const lively: readonly Step[] = [
+  peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? [])),
+  outdoorStep("seats", () => {
+    seats.now?.step();
+    onBenches.now?.();
+  }),
+  outdoorStep("flags", () => flags.now?.step()),
+  outdoorStep("drawn", ({ calm }) => drawn.now?.step(calm)),
+  outdoorStep("painted", ({ calm }) => painted.now?.step(calm)),
+  outdoorStep("groomed", ({ calm }) => groomed.now?.step(calm)),
+  outdoorStep("canal", ({ calm }) => canal.now?.(calm, uni.uT.value)),
+  outdoorStep("crossed", ({ calm }) => crossed.now?.step(calm)),
+  outdoorStep("events", () => curtain.phase === "open" && feasts.now?.(uni.uT.value)),
+  outdoorStep("lights", () => curtain.phase === "open" && beams.now?.(uni.uT.value)),
+  outdoorStep("band", () => curtain.phase === "open" && pipers.now?.step(uni.uT.value)),
+  outdoorStep("rinks", ({ calm }) => rink.now?.(calm, uni.uT.value)),
+  outdoorStep("courts", ({ calm }) => sport.now?.(calm, uni.uT.value)),
+  outdoorStep("pitches", ({ calm }) => field.now?.(calm, uni.uT.value)),
+  peopleStep("play", ({ calm, out }) => play.step(calm, out)),
+  peopleStep("takes", ({ calm, out }) => takes.step(calm, out)),
+  peopleStep("calls", ({ out }) => calls.step(out)),
+  peopleStep("sitting", ({ calm }) => sitting.step(calm)),
+  outdoorStep("powers", ({ calm }) =>
+    tells(
+      calm,
+      input.layers.every((l) => l === "base"),
+    ),
+  ),
+  peopleStep("shops", ({ calm }) => shops.step(calm)),
+  peopleStep("bars", ({ calm }) => bars.step(calm)),
+  peopleStep("emotes", ({ calm }) => emotes.step(calm)),
+  outdoorStep("witness", () => witness.step()),
+  ...falls({ crowd, crashed, loads, ripples }),
+  outdoorStep("wild", ({ calm }) => animals.now?.step(calm)),
+  outdoorStep("crowd", ({ calm }) => crowd.now?.step(calm)),
+  ...sounds.talking,
+  outdoorStep("wheels", ({ calm }) => wheels.now?.step(calm)),
+  outdoorStep("alarms", () => rung(uni.uT.value)),
+  outdoorStep("buses", ({ calm }) => buses.now?.step(calm)),
+  ...sounds.his,
+  outdoorStep("flights", ({ calm }) => flights.now?.step(calm)),
 ];
 const safe = fuses(reportError),
   { run, times } = stepping(
@@ -2312,6 +2049,7 @@ const safe = fuses(reportError),
       ...airSteps,
       { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
       { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
+      ...lively,
     ],
     { safe, now: () => performance.now() },
   ),
@@ -2364,7 +2102,7 @@ beat.start((now) => {
   heaven.tick();
   day.shift(dt, now);
   const { snow, snowing, rain, bare } = day.air();
-  const stepFrame = { dt, calm, snow, snowing, rain, open };
+  const stepFrame = { dt, calm, snow, snowing, rain, open, out: true };
   run("air", stepFrame);
   pointer.glide(dt);
   wheel.step();
@@ -2532,15 +2270,7 @@ beat.start((now) => {
   }
   log.part("city");
   if (!probe.lacks("life"))
-    for (const one of LIFE)
-      if ((out || !one.out) && !((one.name === "crowd" || one.name === "wheels") && probe.lacks(one.name)))
-        safe(
-          one.name,
-          () => {
-            one.part(calm, out);
-          },
-          undefined,
-        );
+    run("people", { ...stepFrame, out }, (name) => (name === "crowd" || name === "wheels") && probe.lacks(name));
   log.part("people");
   const rush = walker.rush(),
     longer = 1 + (rush?.much ?? 0) * uni.uNight.value * 1.4;
