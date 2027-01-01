@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Counts that are bad today; tools/ratchet.json only falls"
+#MISE depends=["deps"]
+set -euo pipefail
+node tools/ratchet.ts "$@"

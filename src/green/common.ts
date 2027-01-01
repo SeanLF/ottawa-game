@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { uSeason } from "../core/values.ts";
 
 export const ROW = 8;
+const LEAF = 0;
 export const year = uSeason;
 export const range = (from: number[] | null, to: number[] | null) => ({
   FADE_IN: from ? `vec2(${from[0].toFixed(1)}, ${from[1].toFixed(1)})` : "vec2(-2.0, -1.0)",
@@ -37,6 +38,7 @@ export class Bed {
   geometries: THREE.InstancedBufferGeometry[] = [];
   private room: number;
   private dirty = 0;
+  private leaves = 0;
   constructor(
     scene: THREE.Scene,
     room: number,
@@ -47,7 +49,7 @@ export class Bed {
     this.room = room;
     this.data = new Float32Array(room * ROW);
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, ROW, 1);
-    for (const [shape, material, depth, told] of parts) {
+    for (const [k, [shape, material, depth, told]] of parts.entries()) {
       const g = new THREE.InstancedBufferGeometry(),
         m = new THREE.Mesh(g, material);
       m.name = "plant";
@@ -65,7 +67,7 @@ export class Bed {
         m.castShadow = true;
         m.customDepthMaterial = depth!;
         m.onBeforeShadow = () => {
-          g.instanceCount = this.count;
+          g.instanceCount = k === LEAF ? this.leaves : this.count;
         };
         m.onAfterShadow = () => {
           g.instanceCount = 0;
@@ -107,8 +109,9 @@ export class Bed {
     d[o + 7] = rows[s + 7];
     this.dirty = o + ROW;
   }
-  close() {
-    for (const g of this.geometries) g.instanceCount = this.count;
+  close(leaves = this.count) {
+    this.leaves = leaves;
+    for (const [k, g] of this.geometries.entries()) g.instanceCount = k === LEAF ? leaves : this.count;
     if (!this.dirty) return;
     const pending = this.buffer.updateRanges[0]?.count ?? 0;
     this.buffer.clearUpdateRanges();

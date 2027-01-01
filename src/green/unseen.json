@@ -1,0 +1,4 @@
+{
+  "bare": { "slope": 1.51, "spread": 0.5 },
+  "shrub": { "reach": 200, "near": 70, "high": 9 }
+}

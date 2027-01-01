@@ -18,7 +18,8 @@ interface Held {
 }
 
 const CROSSINGS = new Set([5, 6]),
-  VERGE = 0.2;
+  VERGE = 0.2,
+  SHORT = 65536;
 
 const around = (block: Block, blocks: Map<string, Block>): Block[] =>
   [-1, 0, 1].flatMap((dx) => [-1, 0, 1].flatMap((dy) => blocks.get(`${block.i + dx},${block.j + dy}`) ?? []));
@@ -62,6 +63,12 @@ const buildMesh = (shape: Shape, material: THREE.Material): THREE.Mesh => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(shape.positions, 3));
   g.setAttribute("uv", new THREE.BufferAttribute(shape.uvs, 2));
+  g.setIndex(
+    new THREE.BufferAttribute(
+      shape.positions.length / 3 < SHORT ? new Uint16Array(shape.index) : new Uint32Array(shape.index),
+      1,
+    ),
+  );
   g.computeVertexNormals();
   g.computeBoundingSphere();
   const mesh = new THREE.Mesh(oneCopy(g), material);
@@ -132,7 +139,7 @@ const keeping = (group: THREE.Group) => {
       drop(data.key, s);
       return;
     }
-    if (data.walk) s.meshes.push(buildMesh(data.walk, walk));
+    for (const part of data.walks) s.meshes.push(buildMesh(part, walk));
     if (data.stone) s.meshes.push(buildMesh(data.stone, stone));
     if (s.meshes.length) group.add(...s.meshes);
     putLift(s.block, data.plate);

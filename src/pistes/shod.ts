@@ -1,7 +1,8 @@
 import { chance } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Company } from "../people/bodies";
-import { uni } from "../core/core";
+import { me, uni } from "../core/core";
+import { drawnHigh, edgeOn } from "../draw/drawn";
 import { json } from "../core/fetch.ts";
 
 import table from "../people/riders.json";
@@ -12,7 +13,8 @@ import type { Clip, Spot } from "./goers";
 
 export type Joint = readonly [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 type Rows = Record<string, Record<string, [left: Joint, right: Joint, head: Joint][]>>;
-const CAPPED = 0.65;
+const CAPPED = 0.65,
+  SHOE = 0.3;
 export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, most: number) => {
   const [rows, shell, people] = await Promise.all([
     json<Rows>("/models/folk/shod-2.json"),
@@ -70,7 +72,7 @@ export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, mo
         capped = Boolean(caps && skull) && !table.covered.includes(id) && chance(seed, 30) < CAPPED;
       root.compose(at.set(x, z + HIGH, -y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(tall));
       folk.set(kind, x, y, root, act, seed, capped);
-      if (boots.count + 2 > most * 2) return;
+      if (boots.count + 2 > most * 2 || edgeOn(SHOE, Math.hypot(x - me.x, y - me.y), drawnHigh()) < 1) return;
       for (const side of [0, 1]) {
         joint(a[side], b[side], part);
         boots.setMatrixAt(boots.count, place.compose(at, turn, one).premultiply(root));

@@ -1,11 +1,18 @@
 import * as THREE from "three";
-import { bygone } from "../old/bygone";
-import { farStands } from "../old/country";
-import { CELL, larger, type Piece, sizeOf, UNIT, WORDS } from "./pieces";
+import { bygone } from "../old/bygone.ts";
+import { farStands } from "../old/country.ts";
+import { CELL, larger, type Piece, sizeOf, UNIT, WORDS } from "./pieces.ts";
 
 const MOST = 60000,
+  HIGH = 120,
+  ROOM = HIGH + 40,
   EDGE = CELL * 0.71 + 40,
+  BLOCKS = 1200,
   SLACK = 0.14;
+export interface Known {
+  old: (x: number, y: number) => boolean;
+  hid: (x: number, y: number) => boolean;
+}
 interface Fewer {
   from: Uint32Array;
   ids: Uint16Array;
@@ -76,9 +83,18 @@ export const homes = (home: THREE.BufferGeometry) => {
     y: number,
     thin: number,
     camera: THREE.Camera,
-    old: (x: number, y: number) => boolean,
+    { old, hid }: Known,
   ): void => {
     let n = 0;
+    const shown = (p: Piece, k: number, near: number): boolean => {
+      const o = k * WORDS,
+        hx = p.x + p.table[o] / UNIT,
+        hy = p.y + p.table[o + 1] / UNIT;
+      if (near < BLOCKS && hid(hx, hy)) return false;
+      ball.center.set(hx, 100, -hy);
+      ball.radius = ROOM + Math.hypot(hx - x, hy - y) * SLACK;
+      return frustum.intersectsSphere(ball);
+    };
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const p of all) {
       const per = p.side / CELL;
@@ -89,7 +105,7 @@ export const homes = (home: THREE.BufferGeometry) => {
         if (!count) continue;
         const near = Math.hypot(Math.max(x0 - x, 0, x - x0 - CELL), Math.max(y0 - y, 0, y - y0 - CELL));
         ball.center.set(x0 + CELL / 2, 100, -(y0 + CELL / 2));
-        ball.radius = EDGE + 120 + near * SLACK;
+        ball.radius = EDGE + HIGH + near * SLACK;
         if (!frustum.intersectsSphere(ball)) continue;
         const few = old(x0 + CELL / 2, y0 + CELL / 2) ? fewer(p) : null;
         if (few) {
@@ -98,12 +114,11 @@ export const homes = (home: THREE.BufferGeometry) => {
             k < few.from[c + 1] && n < MOST && sizeOf(p.table, few.ids[k]) > near * thin * 0.5;
             k += 1
           )
-            put(n++ * 12, p, few.ids[k]);
+            if (shown(p, few.ids[k], near)) put(n++ * 12, p, few.ids[k]);
           continue;
         }
-        const much = Math.min(larger(p.table, from, count, near * thin), MOST - n);
-        for (let k = 0; k < much; k += 1) put((n + k) * 12, p, from + k);
-        n += much;
+        const much = larger(p.table, from, count, near * thin);
+        for (let k = from; k < from + much && n < MOST; k += 1) if (shown(p, k, near)) put(n++ * 12, p, k);
       }
     }
     shape.instanceCount = n;

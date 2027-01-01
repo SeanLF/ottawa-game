@@ -8,16 +8,21 @@ import { AGAIN, packed } from "../packed/packed";
 import { Bed, plain, range } from "./common";
 import { KINDS, type Kind } from "./kinds";
 import { firstStem } from "./stems";
-import { type Detail, details, forms, table } from "./stand";
+import { phone } from "../detail/settings";
+import rules from "./sparse.json" with { type: "json" };
+import { sparser } from "./sparse.ts";
+import { details, forms, table } from "./stand";
 
 export const NEAR = [30, 32, 34],
-  FAR = [96, 100, 104];
+  FAR = [96, 100, 104],
+  THIN = phone ? rules.from : null;
 const reach = {
   near: { room: 400, into: null, out: NEAR, receive: true },
   middle: { room: 1500, into: NEAR, out: FAR, receive: true },
-  light: { room: 6000, into: FAR, out: null, receive: false },
+  light: { room: 6000, into: FAR, out: THIN, receive: false },
+  sparse: { room: 6000, into: THIN, out: null, receive: false },
 } as const;
-export type Beds = Record<Detail | "shade", Bed[]>;
+export type Beds = Record<keyof typeof reach | "shade", Bed[]>;
 
 const hidden = (map: THREE.Texture | null, alphaTest: number) =>
   new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
@@ -34,7 +39,12 @@ const shaped = (scene: THREE.Object3D, name: string): THREE.BufferGeometry => {
   if (ink) mesh.geometry.setAttribute("color", ink);
   return plain(mesh);
 };
-const seenIn = (scene: THREE.Scene, level: Detail, shapes: THREE.BufferGeometry[], maps: THREE.Texture[]): Bed => {
+const seenIn = (
+  scene: THREE.Scene,
+  level: keyof typeof reach,
+  shapes: THREE.BufferGeometry[],
+  maps: THREE.Texture[],
+): Bed => {
   const { room, into, out, receive } = reach[level],
     [leaf, wood] = [
       named(
@@ -66,30 +76,39 @@ const shadeIn = (scene: THREE.Scene, shapes: THREE.BufferGeometry[], map: THREE.
     "shadow",
     false,
   );
+const partsOf = async (gltf: GLTFLoader, form: string) => {
+  const { leaf, bark } = table.forms[form as keyof typeof table.forms];
+  return Promise.all([
+    modelOf(gltf, `/trees/stand-${form}.glb`),
+    foliage(`sprig-${leaf}`),
+    foliage(`bunch-${leaf}`),
+    packed(`trees-bark-${bark}-color`, true, AGAIN),
+  ]);
+};
+const levelsOf = (
+  scene: THREE.Scene,
+  [model, sprig, bunch, skin]: Awaited<ReturnType<typeof partsOf>>,
+  variant: number,
+): Partial<Record<keyof Beds, Bed>> => {
+  const made: Partial<Record<keyof Beds, Bed>> = {};
+  for (const level of details) {
+    const shapes = ["leaf", "wood"].map((part) => shaped(model.scene, `${variant}-${level}-${part}`)),
+      map = table.levels[level].bunch ? bunch : sprig;
+    made[level] = seenIn(scene, level, shapes, [map, skin]);
+    if (level === "middle") made.shade = shadeIn(scene, shapes, map);
+    if (level === "light" && THIN)
+      made.sparse = seenIn(scene, "sparse", [sparser(shapes[0], rules.one, rules.wider), shapes[1]], [map, skin]);
+  }
+  return made;
+};
 export const stand = async (scene: THREE.Scene): Promise<Beds> => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-    beds: Beds = { near: [], middle: [], light: [], shade: [] };
-  const loaded = await Promise.all(
-    forms.map((form) => {
-      const { leaf, bark } = table.forms[form as keyof typeof table.forms];
-      return Promise.all([
-        modelOf(gltf, `/trees/stand-${form}.glb`),
-        foliage(`sprig-${leaf}`),
-        foliage(`bunch-${leaf}`),
-        packed(`trees-bark-${bark}-color`, true, AGAIN),
-      ]);
-    }),
-  );
-  for (const [n, [model, sprig, bunch, skin]] of loaded.entries())
-    for (const variant of table.seeds.keys()) {
-      const slot = n + variant * forms.length;
-      for (const level of details) {
-        const shapes = ["leaf", "wood"].map((part) => shaped(model.scene, `${variant}-${level}-${part}`)),
-          map = table.levels[level].bunch ? bunch : sprig;
-        beds[level][slot] = seenIn(scene, level, shapes, [map, skin]);
-        if (level === "middle") beds.shade[slot] = shadeIn(scene, shapes, map);
-      }
-    }
+    beds: Beds = { near: [], middle: [], light: [], sparse: [], shade: [] },
+    loaded = await Promise.all(forms.map((form) => partsOf(gltf, form)));
+  for (const [n, parts] of loaded.entries())
+    for (const variant of table.seeds.keys())
+      for (const [level, bed] of Object.entries(levelsOf(scene, parts, variant)))
+        beds[level as keyof Beds][n + variant * forms.length] = bed;
   return beds;
 };
 

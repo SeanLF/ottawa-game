@@ -1,22 +1,24 @@
 import { hash, smooth } from "../core/chance.ts";
 import * as THREE from "three";
-import { detailLevel } from "../detail/settings";
 import { CELL, HALF, uni } from "../core/core";
 import { sameAsBefore } from "../core/same.ts";
 import { dreamed, edgeParts } from "../draw/wave.ts";
 import { once } from "../people/once";
 import type { Pixels } from "../draw/pixels";
-import { ROW } from "./common";
+import { type Bed, ROW } from "./common";
 import { liftOf, MARK, underOf } from "./trim";
 import { crownOf, KINDS, type Kind } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
-import { slotOf } from "./stand";
-import { NEAR, FAR, type Beds, stand } from "./grove";
+import { slotOf, table, forms } from "./stand";
+import { leavesOf } from "./unseen.ts";
+import { drawnHigh, shareOf } from "../draw/drawn";
+import rules from "../draw/drawn.json" with { type: "json" };
+import { NEAR, FAR, THIN, type Beds, stand } from "./grove";
 import { bushes, tend, type Plot } from "./shrubs";
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
 
-const HANDY = 0.8,
-  SPRUCE = KINDS.indexOf("spruce");
+const evergreen = (slot: number): boolean => table.forms[forms[slot % forms.length]].evergreen > 0;
+const SPRUCE = KINDS.indexOf("spruce");
 export interface Grove {
   rows: Float32Array;
   type: Uint8Array;
@@ -161,15 +163,16 @@ export const forest = (
   tend(
     all.flatMap((g) => [g.plot, g.bank ?? null]),
     shadow,
+    camera,
   );
   if (!beds) return;
-  const level = detailLevel(),
-    { x, y, z } = uni.uMe.value,
+  const { x, y, z } = uni.uMe.value,
     place = [x, y, z, shadow.x, shadow.y, shadow.r, ...edgeParts(uni.uWave.value), ...both.elements];
-  if (still([beds, level, ...place, ...all])) return;
-  const nigh = level === "low" ? HANDY : 1,
-    { near, middle, light, shade } = beds,
-    every = [...near, ...middle, ...light, ...shade].filter(Boolean),
+  const cold = uni.uSeason.value.w,
+    share = shareOf(rules.plants, drawnHigh());
+  if (still([beds, cold, share, ...place, ...all])) return;
+  const { near, middle, light, sparse, shade } = beds,
+    every = [...near, ...middle, ...light, ...sparse, ...shade].filter(Boolean),
     eye = uni.uMe.value,
     sizes = KINDS.map((k) => shapes[k]),
     low = eye.z;
@@ -198,7 +201,7 @@ export const forest = (
         ball.center.set(x, rows[s + 2] + high * 0.5, -y);
         ball.radius = high * 0.95;
         if (view.intersectsSphere(ball)) {
-          if (away < NEAR[2] * nigh) {
+          if (away < NEAR[2] * share) {
             const c = (spare[close.length] ??= { d: 0, kind, rows, k, wide: crown, lift });
             c.d = away;
             c.kind = slot;
@@ -208,8 +211,9 @@ export const forest = (
             c.lift = lift;
             close.push(c);
           }
-          if (away > NEAR[0] * nigh && away < FAR[2] * nigh) middle[slot].add(rows, k, crown, lift);
-          if (away > FAR[0] * nigh) light[slot].add(rows, k, crown, lift);
+          if (away > NEAR[0] * share && away < FAR[2] * share) middle[slot].add(rows, k, crown, lift);
+          if (away > FAR[0] * share && (!THIN || away < THIN[2] * share)) light[slot].add(rows, k, crown, lift);
+          if (THIN && away > THIN[0] * share) sparse[slot].add(rows, k, crown, lift);
         }
       }
       if (dark && Math.hypot(x - shadow.x, y - shadow.y) < shadow.r + 14) {
@@ -218,5 +222,6 @@ export const forest = (
     }
   }
   for (const c of close.sort(nearer)) near[c.kind].add(c.rows, c.k, c.wide, c.lift);
-  for (const b of every) b.close();
+  for (const list of Object.values(beds) as Bed[][])
+    for (const [slot, b] of list.entries()) b?.close(leavesOf(b.count, evergreen(slot), cold));
 };
