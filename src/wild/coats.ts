@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { grain } from "../core/chance.ts";
+import { grain, smoothGrain as noise } from "../core/chance.ts";
 import list from "./coats.json" with { type: "json" };
 import { BANDS, type Kind, longOf, shapes } from "./loft.ts";
 
@@ -21,15 +21,6 @@ export const mix = (a: Rgb, b: Rgb, t: number): Rgb => {
 export const soft = (a: number, b: number, v: number): number => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
-};
-export const noise = (x: number, y: number): number => {
-  const i = Math.floor(x),
-    j = Math.floor(y),
-    u = soft(0, 1, x - i),
-    v = soft(0, 1, y - j);
-  return (
-    (grain(i, j) * (1 - u) + grain(i + 1, j) * u) * (1 - v) + (grain(i, j + 1) * (1 - u) + grain(i + 1, j + 1) * u) * v
-  );
 };
 const feathers = (
   along: number,

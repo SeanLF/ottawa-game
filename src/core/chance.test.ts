@@ -16,6 +16,7 @@ import {
   hashText,
   smooth,
   smooth2,
+  smoothGrain,
   speck,
   stipple,
   toss,
@@ -107,4 +108,55 @@ test("the shared dice stream keeps its sequence", () => {
     Array.from({ length: 4 }, diceWide(92)),
     [0.27172279614023864, 0.6233133035711944, 0.8126948152203113, 0.07337256148457527],
   );
+});
+
+const oldBlend = (h: (x: number, y: number) => number, x: number, y: number): number => {
+  const i = Math.floor(x),
+    j = Math.floor(y),
+    f = x - i,
+    g = y - j,
+    u = f * f * (3 - 2 * f),
+    v = g * g * (3 - 2 * g);
+  return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+};
+const softClamp = (v: number): number => {
+  const t = Math.max(0, Math.min(1, v));
+  return t * t * (3 - 2 * t);
+};
+const oldCoats = (x: number, y: number): number => {
+  const i = Math.floor(x),
+    j = Math.floor(y),
+    u = softClamp(x - i),
+    v = softClamp(y - j);
+  return (
+    (grain(i, j) * (1 - u) + grain(i + 1, j) * u) * (1 - v) + (grain(i, j + 1) * (1 - u) + grain(i + 1, j + 1) * u) * v
+  );
+};
+const oldMasks = (x: number, y: number): number => {
+  const a = Math.floor(x),
+    b = Math.floor(y),
+    u = x - a,
+    v = y - b,
+    f = u * u * (3 - 2 * u),
+    g = v * v * (3 - 2 * v);
+  return (
+    (grain(a, b) * (1 - f) + grain(a + 1, b) * f) * (1 - g) + (grain(a, b + 1) * (1 - f) + grain(a + 1, b + 1) * f) * g
+  );
+};
+
+test("the grain blend matches the old copies bit for bit", () => {
+  let seed = 7;
+  const next = (): number => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return (seed / 4294967296 - 0.5) * 200;
+  };
+  const edges = [0, -0, 0.5, 1, -1, 2, -2, 1e-12, -1e-12, 1e6, -1e6, Infinity, -Infinity, NaN];
+  const pairs = [...edges.flatMap((x) => edges.map((y) => [x, y] as const))];
+  for (let k = 0; k < 3000; k += 1) pairs.push([next(), next()]);
+  for (const [x, y] of pairs) {
+    const got = smoothGrain(x, y);
+    assert.ok(Object.is(got, oldBlend(grain, x, y)), `blend ${x} ${y}`);
+    assert.ok(Object.is(got, oldCoats(x, y)), `coats ${x} ${y}`);
+    assert.ok(Object.is(got, oldMasks(x, y)), `masks ${x} ${y}`);
+  }
 });

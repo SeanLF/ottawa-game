@@ -70,6 +70,8 @@ export const grain = (x: number, y = 0, more = 0): number => {
   return v - Math.floor(v);
 };
 
+export const smoothGrain = (x: number, y: number): number => smoothOf(grain, x, y);
+
 export const grainMod = (x: number, y = 0, more = 0): number =>
   (Math.sin(x * 127.1 + y * 311.7 + more) * 43758.5453) % 1;
 
