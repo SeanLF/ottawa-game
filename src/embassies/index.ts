@@ -8,7 +8,7 @@ import { drives, kerbs } from "../road/roads";
 import { world } from "../core/world";
 import data from "./embassies.json";
 import guard from "./security.json";
-import { catalogue, firstClear, guarded, spotsOf, type Ground } from "./rules.ts";
+import { catalogue, firstClear, guarded, placed, type Ground } from "./rules.ts";
 import { flagField, flagMaterial, flagRows, setFlagRow } from "../draw/blocks/flag.ts";
 
 const APART = 2.6;
@@ -38,8 +38,7 @@ export const embassies = async (
     })
     .parse(guard);
   const records = catalogue.parse(data).included,
-    kerb = kerbs((await drives()).ways),
-    spots = records.map((e) => spotsOf(e, kerb)),
+    { spots, posts } = placed(records, row, kerbs((await drives()).ways)),
     count = records.length + more.length;
   const { cloth, poles, flags } = flagpoles(count);
   scene.add(poles, flags);
@@ -80,7 +79,7 @@ export const embassies = async (
       const p = firstClear(spots[k], free);
       if (p && Math.hypot(p.x - me.x, p.y - me.y) <= 400) raise({ ...p, country: e.country });
       if (e.country !== row.country) continue;
-      for (const p of guarded(row, land, kerb)) {
+      for (const p of guarded(posts, land)) {
         if (made.has(p.id)) continue;
         made.add(p.id);
         security.push(p);
