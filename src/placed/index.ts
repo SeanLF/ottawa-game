@@ -16,7 +16,7 @@ import { type Hearth, hearths } from "./hearths";
 import { LOOKS } from "./looks.ts";
 import models from "./models.json";
 import type { Model } from "./models.ts";
-import { type Bed, addSlot, bedOf, outlineOf, setSlot, shapeIn } from "./batches.ts";
+import { type Bed, addSlot, bedOf, outlineOf, setSlot, want } from "./batches.ts";
 import { LOANED, loan } from "./loan";
 import { dressed, FARTHEST, here, LEVELS, type Level, levelAt, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
@@ -47,7 +47,7 @@ interface Field {
 const AS_MADE: Placing = { out: 0, side: 0, up: 0, turn: 0, size: 1 };
 const KIND = models as unknown as Record<string, Model>,
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-  shapes = new Map<string, THREE.BufferGeometry | null>(),
+  pending = new Map<string, readonly Bed[]>(),
   sizes = new Map<string, number>(),
   rows = new Map<string, Standing>();
 const fetchShape = async (key: string) => {
@@ -87,20 +87,8 @@ const fetchShape = async (key: string) => {
   g.setIndex(from.index);
   g.computeBoundingBox();
   g.computeBoundingSphere();
+  if (![...beds.values()].some((bed) => bed.ids.has(key))) sizes.set(model, g.boundingSphere?.radius ?? 1);
   return g;
-};
-const want = (key: string) => {
-  if (shapes.has(key)) return;
-  shapes.set(key, null);
-  fetchShape(key).then(
-    (g) => {
-      shapes.set(key, g);
-      sizes.set(key.slice(0, key.lastIndexOf("-")), g.boundingSphere?.radius ?? 1);
-    },
-    (e) => {
-      console.warn("no placed model", key, String(e));
-    },
-  );
 };
 const beds = new Map<World, Bed>(),
   firm = outlined(),
@@ -208,7 +196,6 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       for (const s of f.rows) s.bed.mesh.setVisibleAt(s.instance, on && s.shown !== "");
     },
   );
-  const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
   const show = (x: number, y: number, lift = 0) => {
     const wave = uni.uWave.value.z,
       moving = wave > 0 && wave < 900,
@@ -249,17 +236,23 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
             : null;
       let now: Level | null = null;
       if (level && s.z !== null) {
-        want(keys[level]);
-        now = shapes.get(keys[level]) ? level : loaded(keys);
+        const key = keys[level];
+        if (bed.ids.has(key)) now = level;
+        else {
+          want(pending, bed, key, fetchShape)?.catch((e) => {
+            console.warn("no placed model", key, String(e));
+          });
+          now = LEVELS.find((l) => bed.ids.has(keys[l])) ?? null;
+        }
       }
       const mark = now ? keys[now] : "",
         replaced = mark !== s.shown;
       if (replaced) {
-        const id = mark ? shapeIn(bed, mark, shapes) : null;
+        const id = bed.ids.get(mark);
         s.shown = mark;
         firms(s);
         changed += 1;
-        if (id === null) {
+        if (id === undefined) {
           if (s.instance >= 0) bed.mesh.setVisibleAt(s.instance, false);
         } else {
           if (s.instance < 0) {

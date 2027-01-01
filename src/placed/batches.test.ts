@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
+import { queryObjects } from "node:v8";
 import * as THREE from "three";
 import { hullsOf } from "../core/outline.ts";
-import { type Bed, addSlot, outlineOf, setSlot, shapeIn } from "./batches.ts";
+import { type Bed, addSlot, outlineOf, setSlot, shapeIn, waitingFor, want } from "./batches.ts";
 import { type Level, LEVELS } from "./rows.ts";
 
 const MODELS = 40,
@@ -73,7 +75,7 @@ test("every visible slot keeps the range of its own model and size through arriv
         }
         const key = `${s.model}-${s.level}`;
         if (!shapes.has(key)) shapes.set(key, null);
-        const id = shapeIn(bed, key, shapes);
+        const id = shapeIn(bed, key, shapes.get(key) ?? null);
         if (id === null) {
           if (s.instance >= 0) mesh.setVisibleAt(s.instance, false);
           s.shown = "";
@@ -143,4 +145,78 @@ test("a late collision query sees only the requested box after the batch grows",
   const id = mesh.addGeometry(box);
   mesh.setGeometrySize(70000, 100000);
   assert.deepEqual(hullsOf([[outlineOf(mesh, id), pose]]), expected);
+});
+
+const smallBed = (world: Bed["world"]): Bed => ({ world, mesh: new THREE.BatchedMesh(2, 32, 96), ids: new Map() });
+
+test("only distinct beds missing the shape join the waiting list", () => {
+  const first = smallBed("today"),
+    second = smallBed("both"),
+    waiting = waitingFor(first, "box");
+  assert.deepEqual(waiting, [first]);
+  assert.equal(waitingFor(first, "box", waiting), waiting);
+  assert.deepEqual(waitingFor(second, "box", waiting), [first, second]);
+  assert.deepEqual(waiting, [first]);
+  first.ids.set("box", 0);
+  assert.equal(waitingFor(first, "box"), undefined);
+});
+
+test("a copied shape leaves no cached source and a later bed gets the same geometry", async () => {
+  const key = "box-close",
+    pending = new Map<string, readonly Bed[]>(),
+    source = geometryOf(1, 0),
+    first = smallBed("today"),
+    second = smallBed("solarpunk");
+  class SourceBuffer extends ArrayBuffer {}
+  let loads = 0;
+  const request = (bed: Bed) =>
+    want(pending, bed, key, async () => {
+      loads += 1;
+      const position = new Float32Array(new SourceBuffer(source.attributes.position.array.byteLength)),
+        index = new Uint32Array(new SourceBuffer(source.index!.array.byteLength));
+      position.set(source.attributes.position.array);
+      index.set(source.index!.array);
+      return new THREE.BufferGeometry()
+        .setAttribute("position", new THREE.BufferAttribute(position, 3))
+        .setIndex(new THREE.BufferAttribute(index, 1));
+    });
+  const loading = request(first);
+  assert.equal(request(first), undefined);
+  assert.equal(request(second), undefined);
+  await loading;
+  await setImmediate();
+  assert.equal(queryObjects(SourceBuffer), 0);
+  assert.equal(pending.size, 0);
+  assert.equal(loads, 1);
+  await request(first);
+  assert.equal(loads, 1);
+  const late = smallBed("both");
+  await request(late);
+  await setImmediate();
+  assert.equal(queryObjects(SourceBuffer), 0);
+  assert.equal(loads, 2);
+  assert.equal(pending.size, 0);
+  for (const bed of [first, second, late]) {
+    const id = bed.ids.get(key);
+    assert.equal(id, 0);
+    const { at, index } = outlineOf(bed.mesh, id);
+    assert.deepEqual(Array.from(at).slice(0, source.attributes.position.array.length), [
+      ...source.attributes.position.array,
+    ]);
+    assert.deepEqual(Array.from(index!), [...source.index!.array]);
+  }
+});
+
+test("a failed fetch leaves the bed free to request the missing shape again", async () => {
+  const pending = new Map<string, readonly Bed[]>(),
+    bed = smallBed("today");
+  await assert.rejects(
+    want(pending, bed, "box", async () => {
+      throw new Error("offline");
+    })!,
+    /offline/,
+  );
+  assert.equal(pending.size, 0);
+  await want(pending, bed, "box", async () => geometryOf(1, 0));
+  assert.equal(bed.ids.get("box"), 0);
 });
