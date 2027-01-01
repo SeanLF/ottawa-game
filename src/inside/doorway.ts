@@ -1,12 +1,11 @@
-import type { Sign } from "./build";
-import sizes from "./doors.json";
-import { type Lane, spotOf } from "./lanes";
-import type { Plate, Segment, Story } from "./plan";
-import type { Shell, Spot, Tint } from "./shell";
+import type { Sign } from "./build.ts";
+import sizes from "./doors.json" with { type: "json" };
+import { type Lane, spotOf } from "./lanes.ts";
+import type { Plate, Segment, Story } from "./plan.ts";
+import { doorRail, railing } from "./railings.ts";
+import type { Shell, Spot, Tint } from "./shell.ts";
 
-const WHITE: Tint = [1, 1, 1],
-  RISER = 0.155,
-  RAIL = 1.05,
+const RISER = 0.155,
   UNDER = 0.2;
 const FLAT: [number, number][] = [
   [0, 0],
@@ -85,9 +84,8 @@ export const doorway = (
       FLOOR,
     );
   }
-  for (const side of [-1, 1]) {
-    const edge: Segment = [...spotOf(door, side * open, 0), ...spotOf(door, side * open, -run)],
-      low = Math.min(street, s.floor),
+  for (const side of [-1, 1] as const) {
+    const low = Math.min(street, s.floor),
       top = Math.max(street, s.floor);
     if (walled) {
       wall.quad(
@@ -105,24 +103,7 @@ export const doorway = (
         ],
         STONE,
       );
-      const from = rise > 0 ? s.floor : street,
-        lift = rise > 0 ? 0 : rise;
-      glass.quad(
-        [
-          at(side * open, 0, from),
-          at(side * open, -run, from + lift),
-          at(side * open, -run, from + lift + RAIL),
-          at(side * open, 0, from + RAIL),
-        ],
-        [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ],
-        WHITE,
-      );
-      frame.box(edge, from + RAIL, from + RAIL + 0.06, 0.09, DARK, 0, 1, lift);
+      railing({ glass, frame }, doorRail(door, s.floor, side), DARK);
     }
     if (top - low > 0.03) wall.wall(cross(side * open, side * half, 0), low, top, STONE, false);
     frame.box(cross(side * open, side * half, 0), top, top + 0.45, 0.3, STONE);

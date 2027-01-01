@@ -1,0 +1,11 @@
+{
+  "kinds": {
+    "glass": {"foot": 0.05, "rail": 1.05, "top": 1.1, "thick": 0.075, "under": 0},
+    "door": {"foot": 0, "rail": 1.05, "top": 1.11, "thick": 0.09, "under": 0},
+    "escalator": {"foot": 0.1, "rail": 0.95, "top": 1.02, "thick": 0.1, "under": 0.75},
+    "pane": {"foot": 0.02, "rail": 1.015, "top": 1.065, "thick": 0.05, "under": 0},
+    "iron": {"foot": 0.1, "rail": 0.9975, "top": 1.0825, "thick": 0.085, "under": 0}
+  },
+  "step": 0.04,
+  "bodies": {"tall": 2.4, "steps": 9, "stride": 0.25, "reach": 1.5}
+}

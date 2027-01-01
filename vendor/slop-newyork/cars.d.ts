@@ -1,17 +1,23 @@
 import type { BufferGeometry, MeshStandardNodeMaterial, Node } from "three/webgpu";
 
 type BodySpec = {
-  interior: { seats: number[] };
-  cabin: unknown;
+  interior: { seats: number[]; bulkhead?: number };
+  cabin: { cowl: number; deck: number; rail: number[]; inset: number };
   cargo?: unknown;
   wheelRadius: number;
   wheelX: number;
   wheelZ: number;
+  sill: number[][];
 };
 
-export const CAR_PARTS: { SIGN: number; MIRROR: number };
+export const CAR_PARTS: { BODY: number; WINDOW: number; TRIM: number; SIGN: number; MIRROR: number };
 export const BODY_SPECS: Record<"sedan" | "suv" | "taxi" | "pickup" | "van" | "minivan", BodySpec>;
-export function buildCarGeometry(spec: BodySpec, includeWheels?: boolean): BufferGeometry;
+export type CabinRim = [station: number, points: [x: number, y: number, z: number][]][];
+export function buildCarGeometry(
+  spec: BodySpec,
+  includeWheels?: boolean,
+  fit?: (rim: CabinRim) => BufferGeometry,
+): BufferGeometry;
 export function buildSteerableWheelGeo(spec: BodySpec, side: -1 | 1): BufferGeometry;
 export function buildLightbarGeometry(spec: BodySpec): BufferGeometry;
 export function carSeats(spec: BodySpec): { y: number; z: number; left: number; right: number }[];

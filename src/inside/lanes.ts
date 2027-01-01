@@ -1,4 +1,5 @@
 import sizes from "./doors.json" with { type: "json" };
+import { openOf, spotOf, walledAt } from "./doorline.ts";
 import { type Door, type Plan, type Point, riseOf, type Segment } from "./plan.ts";
 
 export interface Lane {
@@ -21,12 +22,8 @@ export const facing = (d: Door, x: number, y: number): boolean => {
   const out = outOf(d, x, y);
   return out >= 0 && out <= FRONT && Math.abs(sideOf(d, x, y)) <= openOf(d) - sizes.body;
 };
-export const spotOf = (d: Door, side: number, out: number): Point => [
-  d.at[0] + d.out[1] * side + d.out[0] * out,
-  d.at[1] - d.out[0] * side + d.out[1] * out,
-];
+export { openOf, spotOf };
 export const frontOf = (d: Door): number => d.thick ?? sizes.front;
-export const openOf = (d: Door): number => d.open ?? sizes.open;
 const stopOf = (d: Door): number => frontOf(d) + (d.open === undefined ? GUIDES * Math.max(0, d.half - sizes.open) : 0);
 const under = (bends: readonly (readonly [number, number])[], far: number): number => {
   let [x, z] = [0, 0];
@@ -39,7 +36,6 @@ const under = (bends: readonly (readonly [number, number])[], far: number): numb
 const FRONT = 5,
   BEFORE = 0.7,
   WIDE = 0.4,
-  LEVEL = 0.2,
   STAIRS = 1,
   SHOULDER = 0.2,
   STEPPED = 1.5,
@@ -72,7 +68,7 @@ export const lanes = (plan: Plan) => {
   const all: Lane[] = plan.doors.map((door) => {
     const inner = floorOf(door.level),
       rise = inner - door.street,
-      walled = Math.abs(rise) >= LEVEL,
+      walled = walledAt(door, inner),
       most = openOf(door) - sizes.body,
       { porch } = door,
       room = (out: number): number =>
@@ -151,13 +147,11 @@ export const lanes = (plan: Plan) => {
     }
     return null;
   };
-  const inner: Segment[] = all.flatMap(({ door, walled }) =>
-    [-1, 1].flatMap((s): Segment[] => {
-      const open = openOf(door),
-        wall: Segment[] = door.half > open ? [[...spotOf(door, s * open, 0), ...spotOf(door, s * door.half, 0)]] : [];
-      return walled ? [...wall, [...spotOf(door, s * open, 0), ...spotOf(door, s * open, -door.run)]] : wall;
-    }),
-  );
+  const inner: Segment[] = all
+    .filter(({ door }) => door.half > openOf(door))
+    .flatMap(({ door }) =>
+      [-1, 1].map((s): Segment => [...spotOf(door, s * openOf(door), 0), ...spotOf(door, s * door.half, 0)]),
+    );
   const outer = new Float32Array(
     all
       .filter(({ door }) => !door.porch)

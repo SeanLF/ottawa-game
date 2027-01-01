@@ -2,36 +2,26 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { lensOf, lensSettings as table } from "../contracts/vehicles.ts";
 import { BRAKE, LAMP } from "./lamps.ts";
+import baked from "./lens-depths.json" with { type: "json" };
 
-type Row = NonNullable<ReturnType<typeof lensOf>>;
-const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-const DEPTH = 0.09;
-const OFFSET = 0.008;
+export const ENDS = ["head", "tail"] as const;
+type End = (typeof ENDS)[number];
+type Pane = NonNullable<NonNullable<ReturnType<typeof lensOf>>[End]>;
+export type Depths = Partial<Record<End, number[][]>>;
 
-const fitted = (
-  body: THREE.Mesh,
-  [x, y, z, width, height]: NonNullable<Row["head"]>,
-  end: "head" | "tail",
-  side: number,
-): THREE.BufferGeometry | null => {
-  const way = end === "head" ? 1 : -1,
-    shape = new THREE.CircleGeometry(0.5, 14).scale(width, height, 1),
+export const discOf = ([x, y, , width, height]: Pane, end: End, side: number): THREE.BufferGeometry => {
+  const shape = new THREE.CircleGeometry(0.5, 14).scale(width, height, 1),
+    at = shape.getAttribute("position");
+  if (end === "tail") shape.rotateY(Math.PI);
+  for (let i = 0; i < at.count; i += 1) at.setXY(i, side * x + at.getX(i), y + at.getY(i));
+  return shape;
+};
+
+const worn = (body: THREE.BufferGeometry, pane: Pane, end: End, side: number, depths: number[]) => {
+  const shape = discOf(pane, end, side),
     at = shape.getAttribute("position"),
-    ray = new THREE.Raycaster();
-  ray.far = DEPTH * 2;
-  if (way < 0) shape.rotateY(Math.PI);
-  for (let i = 0; i < at.count; i += 1) {
-    const px = side * x + at.getX(i),
-      py = y + at.getY(i);
-    ray.set(new THREE.Vector3(px, py, z + way * DEPTH), new THREE.Vector3(0, 0, -way));
-    const [pane] = ray.intersectObject(body);
-    if (!pane) {
-      shape.dispose();
-      return null;
-    }
-    at.setXYZ(i, px, py, pane.point.z + way * OFFSET);
-  }
-  const n = at.count;
+    n = at.count;
+  for (let i = 0; i < n; i += 1) at.setZ(i, depths[i]);
   shape.deleteAttribute("uv");
   shape.computeVertexNormals();
   shape
@@ -44,12 +34,12 @@ const fitted = (
     )
     .setAttribute("gear", new THREE.BufferAttribute(new Float32Array(n * 4), 4))
     .setAttribute("joint", new THREE.BufferAttribute(new Float32Array(n), 1));
-  if (body.geometry.hasAttribute("wheelRadius"))
+  if (body.hasAttribute("wheelRadius"))
     shape.setAttribute("wheelRadius", new THREE.BufferAttribute(new Float32Array(n), 1));
   return shape;
 };
 
-const dimmed = (g: THREE.BufferGeometry, end: "head" | "tail"): void => {
+const dimmed = (g: THREE.BufferGeometry, end: End): void => {
   const color = g.getAttribute("color"),
     at = g.getAttribute("position");
   for (let i = 0; i < color.count; i += 1) {
@@ -59,22 +49,15 @@ const dimmed = (g: THREE.BufferGeometry, end: "head" | "tail"): void => {
   }
 };
 
-export const lensed = (g: THREE.BufferGeometry, id: string): THREE.BufferGeometry => {
+export const lensed = (g: THREE.BufferGeometry, id: string, depths: Depths | undefined): THREE.BufferGeometry => {
   const row = lensOf(id);
-  if (!row) return g;
-  const body = new THREE.Mesh(g, material),
-    added: THREE.BufferGeometry[] = [];
-  for (const end of ["head", "tail"] as const) {
-    const pane = row[end];
-    if (!pane) continue;
-    const left = fitted(body, pane, end, -1),
-      right = fitted(body, pane, end, 1);
-    if (left && right) added.push(left, right);
-    else {
-      left?.dispose();
-      right?.dispose();
-      continue;
-    }
+  if (!row || !depths) return g;
+  const added: THREE.BufferGeometry[] = [];
+  for (const end of ENDS) {
+    const pane = row[end],
+      sides = depths[end];
+    if (!pane || !sides) continue;
+    added.push(worn(g, pane, end, -1, sides[0]), worn(g, pane, end, 1, sides[1]));
     dimmed(g, end);
   }
   if (!added.length) return g;
@@ -82,3 +65,6 @@ export const lensed = (g: THREE.BufferGeometry, id: string): THREE.BufferGeometr
   for (const shape of added) shape.dispose();
   return joined;
 };
+
+export const depthsOf = (id: string, body: string): Depths | undefined =>
+  (baked.bodies as Record<string, Depths>)[`${id} ${body}`];

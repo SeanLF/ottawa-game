@@ -458,6 +458,7 @@ export type Box = [x0: number, y0: number, x1: number, y1: number];
 
 const TOUCH = 0.05,
   BIG = 40,
+  STUB = 0.14,
   SLIT = 0.03;
 export const cornersOf = ([x0, y0, x1, y1]: Box): Point[] => [
   [x0, y0],
@@ -602,7 +603,8 @@ export const edgesIn = (h: Decked, d: Blueprint["decks"][number]): Segment[] => 
   return d.boxes.flatMap((b) =>
     edgesOf(b)
       .filter((e) => !sidesOf(room).some((w) => lies(e, w)))
-      .flatMap((e) => beside(e, gaps(e, [...d.boxes.filter((o) => o !== b), ...beyond]))),
+      .flatMap((e) => beside(e, gaps(e, [...d.boxes.filter((o) => o !== b), ...beyond])))
+      .filter(([ax, ay, bx, by]) => Math.hypot(bx - ax, by - ay) > STUB),
   );
 };
 export const blockIn = (h: Pick<Blueprint, "rooms">, s: Blueprint["stairs"][number]): boolean =>
@@ -611,6 +613,10 @@ export const blockIn = (h: Pick<Blueprint, "rooms">, s: Blueprint["stairs"][numb
     ({ level, box: [x0, y0, x1, y1] }) =>
       level === s.levels[0] && s.box[0] >= x0 && s.box[1] >= y0 && s.box[2] <= x1 && s.box[3] <= y1,
   );
+const FIRST = 0.7;
+export const railKind = (rail: z.infer<typeof RAILS>): "pane" | "iron" => (rail === "glass" ? "pane" : rail);
+export const liftOf = (h: Pick<Blueprint, "levels">, { levels: [from, to], steps }: Blueprint["stairs"][number]) =>
+  ((heightOf(h, to) - heightOf(h, from)) / steps) * FIRST;
 export const placed = ({ at, facing }: Pick<Blueprint, "at" | "facing">) => {
   const a = (facing * Math.PI) / 180,
     c = Math.cos(a),
@@ -697,7 +703,13 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
       },
     };
   });
-  const ramps: Ramp[] = h.stairs.map(({ box: [x0, y0, x1, y1], levels, up }, k) => {
+  const ramps: Ramp[] = h.stairs.map((s) => {
+    const {
+      box: [x0, y0, x1, y1],
+      levels,
+      up,
+      rail,
+    } = s;
     const mx = (x0 + x1) / 2,
       my = (y0 + y1) / 2,
       ends: Record<typeof up, [Point, Point, number]> = {
@@ -713,8 +725,8 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
       high: page(high),
       half,
       still: true,
-      ...(h.stairs[k].rail && { free: true }),
-      ...(blockIn(h, h.stairs[k]) && { block: true }),
+      ...(rail && { free: true, rail: railKind(rail), lift: liftOf(h, s) }),
+      ...(blockIn(h, s) && { block: true }),
     };
   });
   const stories: Story[] = h.levels.map(({ level, z: up }) => {
@@ -749,6 +761,7 @@ export const planOf = (h: Omit<Blueprint, "looks">): Plan => {
       holes: [],
       walls: walls.map(line),
       rails: decks.flatMap((d) => edgesIn(h, d)).map(line),
+      railed: decks.flatMap((d) => edgesIn(h, d).map(() => railKind(d.rail))),
       rooms: [
         ...decks.map((d): Room => {
           const [x0, y0, x1, y1] = d.boxes[0];

@@ -849,7 +849,7 @@ export const folk = async (
     collar.fromArray(neck[d.act]).applyMatrix4(root).sub(hand);
     const far = collar.length();
     turn.setFromUnitVectors(ahead, collar.divideScalar(far || 1));
-    goods.put("leash", held.compose(hand, turn, size.set(1, 0.12, far)), p.z, tint.leash[d.own % tint.leash.length]);
+    goods.put("leash", held.compose(hand, turn, size.set(1, 0.12, far)), tint.leash[d.own % tint.leash.length]);
   };
   const beds = (p: Person, shown: string): void => {
     if (!goods) return;
@@ -858,14 +858,12 @@ export const folk = async (
     goods.put(
       "bedroll",
       held.compose(at.set(0, 0, lies ? -0.4 : 0), tilt.identity(), size.set(1, 1, lies ? 1.42 : 1)).premultiply(root),
-      p.z,
       tint.bedroll[p.own % tint.bedroll.length],
     );
     if (!lies)
       goods.put(
         "cup",
         held.compose(at.set(0.42, 0.042, 0.62), tilt.identity(), size.setScalar(1)).premultiply(root),
-        p.z,
         tint.cup[p.own % tint.cup.length],
       );
   };
@@ -881,7 +879,7 @@ export const folk = async (
     if (!draw.palm(p.kind, true, palmAct(thing, p.act, acts), palm)) return;
     root.compose(at.set(p.x, p.z, -p.y), turn.setFromAxisAngle(up, p.face + Math.PI / 2), size.setScalar(p.size));
     if (!placed({ thing, act: p.act, acts, palm, root, size: p.size, time: uni.uT.value, target: held })) return;
-    goods.put(thing as Prop, held, p.z, tint[thing][p.own % tint[thing].length], thing === "pram" ? rolled : 0);
+    goods.put(thing as Prop, held, tint[thing][p.own % tint[thing].length], thing === "pram" ? rolled : 0);
   };
   const pocket = new THREE.Matrix4(),
     hangs = (p: Person, high: number, face: number): void => {
@@ -893,7 +891,6 @@ export const folk = async (
         root
           .compose(at.set(p.x, p.z + high, -p.y), turn.setFromAxisAngle(up, face + Math.PI / 2), size.setScalar(p.size))
           .multiply(pocket),
-        p.z,
         tint.pack[p.own % tint.pack.length],
         row,
       );
@@ -965,7 +962,7 @@ export const folk = async (
           size.set(x / 0.085, y / 0.085, z / 0.1),
         ),
       );
-    goods.put("headphones", root, p.z, tint.headphones[p.own % tint.headphones.length]);
+    goods.put("headphones", root, tint.headphones[p.own % tint.headphones.length]);
   };
   const scared = (p: Person, part: Part, rush: Rush | null, flees: boolean, dt: number): boolean => {
     const { acts } = all[p.kind],

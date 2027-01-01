@@ -11,6 +11,7 @@ import {
 
 export interface Edges {
   edges?: Float32Array;
+  bodies?: Float32Array;
 }
 const CELL = 8,
   PAD = 1.5,
@@ -46,11 +47,13 @@ export const wallsNear = (
   out: number[] = [],
 ): number[] => {
   out.length = 0;
+  const at = key(Math.floor(x / CELL), Math.floor(y / CELL)),
+    from = (e: Float32Array): void => {
+      for (const k of gridOf(e).get(at) ?? []) if (beside(e, k, z)) out.push(e[k], e[k + 1], e[k + 2], e[k + 3]);
+    };
   for (const t of list) {
-    const e = t?.edges;
-    if (e)
-      for (const k of gridOf(e).get(key(Math.floor(x / CELL), Math.floor(y / CELL))) ?? [])
-        if (beside(e, k, z)) out.push(e[k], e[k + 1], e[k + 2], e[k + 3]);
+    if (t?.edges) from(t.edges);
+    if (t?.bodies) from(t.bodies);
   }
   return out;
 };

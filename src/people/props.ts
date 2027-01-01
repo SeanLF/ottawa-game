@@ -7,26 +7,23 @@ import {
   cos,
   float,
   ivec2,
-  max,
   min,
   mix,
   normalize,
   positionGeometry,
   normalGeometry,
-  referenceAttribute,
   sin,
   step,
   textureLoad,
-  uniform,
   vec2,
   vec3,
-  vec4,
 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { me, sunWay, uni } from "../core/core";
-import { sendRows } from "../draw/rows";
-import { Surface } from "../draw/blocks/surface.ts";
+import { me, uni } from "../core/core.ts";
+import { sendRows } from "../draw/rows.ts";
+import { moves as casting } from "../draw/blocks/moves.ts";
+import { type Placed, Surface } from "../draw/blocks/surface.ts";
 import FILES from "./prop-files.json" with { type: "json" };
 import { brolly } from "./brolly-skin.ts";
 
@@ -58,7 +55,6 @@ const uPacks = { value: new THREE.DataTexture(new Float32Array(16), 4, 1, THREE.
 type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const sun = uniform(sunWay);
 const hung = (part: F, own: V4, packs: THREE.Texture, p: V3, n: V3): { at: V3; up: V3 } => {
   const packAt = (k: F): F => {
     const four = textureLoad(packs, ivec2(k.div(4).floor().toInt(), own.w.add(0.5).floor().toInt())) as unknown as V4,
@@ -113,7 +109,7 @@ const propTone = (): V3 => {
     dyed = step(ink.a.sub(0.502).abs(), 0.03);
   return ink.rgb.mul(mix(vec3(1, 1, 1), own.rgb, dyed)) as unknown as V3;
 };
-const propShape = (flat: boolean, packs: THREE.Texture) => (): { at: V3; up: V3 } => {
+const propShape = (packs: THREE.Texture) => (): Placed => {
   const part = attribute<"float">("_part", "float"),
     own = attribute<"vec4">("own", "vec4"),
     base = positionGeometry,
@@ -129,20 +125,7 @@ const propShape = (flat: boolean, packs: THREE.Texture) => (): { at: V3; up: V3 
     wheel = step(0.5, part).mul(step(part, 2.5)),
     pos = vec3(q.x, mix(q.y, turned.x, wheel), mix(q.z, turned.y, wheel)),
     up = part.greaterThan(2.5).select(bent.up, normal);
-  if (!flat) return { at: pos, up };
-  const im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
-      mul: (v: V4) => V4;
-      inverse: () => { mul: (v: V4) => V4 };
-    },
-    there = im.mul(vec4(pos, 1)),
-    lift = max(float(0), there.y.sub(own.x)),
-    ground = vec4(
-      there.x.sub(sun.x.div(sun.y).mul(lift)),
-      own.x.add(0.035),
-      there.z.sub(sun.z.div(sun.y).mul(lift)),
-      1,
-    );
-  return { at: im.inverse().mul(ground).xyz as unknown as V3, up };
+  return { at: pos, up };
 };
 const made = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -173,31 +156,15 @@ const made = async (scene: THREE.Scene) => {
   };
   const cloth = new Surface(
       "props",
-      () => ({ look: "prop", tone: propTone(), shape: propShape(false, uPacks.value) }),
+      () => ({ look: "prop", tone: propTone(), shape: propShape(uPacks.value) }),
       THREE.DoubleSide,
     ),
-    wetted = brolly(propTone, propShape(false, uPacks.value)),
-    dark = Object.assign(
-      new Surface("props shadow", () => ({
-        look: "prop",
-        unlit: true,
-        pixel: vec3(0.004, 0.009, 0.016) as unknown as V3,
-        shape: propShape(true, uPacks.value),
-      })),
-      {
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -4,
-        polygonOffsetUnits: -8,
-      },
-    );
+    wetted = brolly(propTone, propShape(uPacks.value));
   const many = (g: THREE.BufferGeometry, m: THREE.Material, room: number) => {
     const mesh = new THREE.InstancedMesh(g.clone(), m, room);
     mesh.geometry.setAttribute("own", new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4));
     Object.assign(mesh, { receiveShadow: true, visible: false, count: 0 });
-    scene.add(mesh);
+    scene.add(casting(mesh));
     return mesh;
   };
   const kinds = Object.fromEntries(
@@ -206,10 +173,10 @@ const made = async (scene: THREE.Scene) => {
         const [near, far] = await Promise.all([load(id, "near"), load(id, "far")]);
         const room = id === "pack" ? PACKED : ROOM;
         const skin = id === "umbrella" ? wetted : cloth;
-        return [id, { near: many(near, skin, ROOM), far: many(far, skin, room), shade: many(far, dark, room) }];
+        return [id, { near: many(near, skin, ROOM), far: many(far, skin, room) }];
       }),
     ),
-  ) as Record<Prop, Record<"near" | "far" | "shade", THREE.InstancedMesh>>;
+  ) as Record<Prop, Record<"near" | "far", THREE.InstancedMesh>>;
   const { bone, people } = await fetch("/models/folk/packs-1.json").then((r) => {
       if (!r.ok) throw new Error(`the packs ${r.status}`);
       return r.json() as Promise<Packs>;
@@ -250,15 +217,14 @@ const made = async (scene: THREE.Scene) => {
         m.visible = false;
       }
     },
-    put: (kind: Prop, at: THREE.Matrix4, floor: number, { r, g, b }: THREE.Color, rolled = 0) => {
+    put: (kind: Prop, at: THREE.Matrix4, { r, g, b }: THREE.Color, rolled = 0) => {
       const e = at.elements,
         ex = e[12] - me.x,
         ey = -e[14] - me.y,
         far = Math.hypot(ex, ey),
-        { near, far: away, shade } = kinds[kind];
+        { near, far: away } = kinds[kind];
       if (far > 6 && ex * Math.cos(me.look) + ey * Math.sin(me.look) < 0.25 * far) return;
       add(far + me.lift < NEAR ? near : away, at, r, g, b, rolled);
-      if (far < 70) add(shade, at, floor, 0, 0, rolled);
     },
   };
 };

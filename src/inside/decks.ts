@@ -1,12 +1,24 @@
 import { MathUtils } from "three";
-import { blockIn, type Blueprint, type Box, edgesIn, edgesOf, gaps, heightOf, sidesOf } from "./blueprint.ts";
+import {
+  blockIn,
+  type Blueprint,
+  type Box,
+  edgesIn,
+  edgesOf,
+  gaps,
+  heightOf,
+  liftOf,
+  railKind,
+  sidesOf,
+} from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
 import type { Mason } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
+import { RAILS } from "./railings.ts";
 import type { Spot, Tint } from "./shell.ts";
 
 type Shape = Omit<Blueprint, "looks">;
-type Rail = Shape["decks"][number]["rail"];
+type Rail = "pane" | "iron";
 const GREY = (v: number): Tint => [v, v, v],
   FLAT: Point[] = [
     [0, 0],
@@ -16,7 +28,6 @@ const GREY = (v: number): Tint => [v, v, v],
   ],
   FROST: Tint = [0.62, 0.72, 0.73],
   BLACK: Tint = [0.03, 0.03, 0.032],
-  HAND = 1.04,
   UNDER = 0.12;
 const along = (a: Spot, b: Spot, u: number): Spot => [
   MathUtils.lerp(a[0], b[0], u),
@@ -42,28 +53,30 @@ const stick = (m: Mason, [x, y, z]: Spot, high: number, thick: number, tint: Tin
 const railUp = (kit: Kit, a: Spot, b: Spot, kind: Rail): void => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]),
     up = ([x, y, z]: Spot, h: number): Spot => [x, y, z + h];
+  const row = RAILS[kind],
+    hand = (row.rail + row.top) / 2;
   if (long < 0.08) return;
-  if (kind === "glass") {
+  if (kind === "pane") {
     const n = Math.max(1, Math.round(long / 1.5));
     for (let k = 0; k < n; k += 1) {
       const p = along(a, b, (k + 0.012) / n),
         q = along(a, b, (k + 0.988) / n);
-      kit.frost.quad([up(p, 0.02), up(q, 0.02), up(q, HAND - 0.04), up(p, HAND - 0.04)], FLAT, FROST);
+      kit.frost.quad([up(p, row.foot), up(q, row.foot), up(q, hand - 0.04), up(p, hand - 0.04)], FLAT, FROST);
     }
-    kit.paint.beam(up(a, HAND), up(b, HAND), 0.05, BLACK);
+    kit.paint.beam(up(a, hand), up(b, hand), row.thick, BLACK);
     return;
   }
   const n = Math.max(1, Math.round(long / 1.7)),
     bars = Math.max(1, Math.round(long / n / 0.16));
   for (const [h, thick] of [
-    [0.1, 0.035],
+    [row.foot, 0.035],
     [0.86, 0.035],
   ])
     kit.metal.beam(up(a, h), up(b, h), thick, GREY(0.55));
-  kit.wood.beam(up(a, HAND), up(b, HAND), 0.085, GREY(0.7));
+  kit.wood.beam(up(a, hand), up(b, hand), row.thick, GREY(0.7));
   for (let k = 0; k <= n; k += 1) {
     const p = along(a, b, k / n);
-    kit.metal.block([p[0], p[1]], 0, [-0.028, 0.028], [-0.028, 0.028], [p[2], p[2] + HAND], GREY(0.6));
+    kit.metal.block([p[0], p[1]], 0, [-0.028, 0.028], [-0.028, 0.028], [p[2], p[2] + hand], GREY(0.6));
   }
   for (let k = 0; k < n; k += 1)
     for (let j = 1; j < bars; j += 1)
@@ -221,7 +234,7 @@ export const decksUp = (kit: Kit, h: Shape): void => {
         ux = (bx - ax) / long,
         uy = (by - ay) / long,
         on = (s: number, into: number, up: number): Spot => [ax + ux * s - uy * into, ay + uy * s + ux * into, up];
-      railUp(kit, on(0.03, 0.06, z), on(long - 0.03, 0.06, z), d.rail);
+      railUp(kit, on(0.03, 0.06, z), on(long - 0.03, 0.06, z), railKind(d.rail));
       if (!wide) continue;
       const back: Point[] = [
         [bx, by],
@@ -312,7 +325,8 @@ export const flightsUp = (kit: Kit, h: Shape): void => {
         FLAT,
         GREY(0.9),
       );
-    for (const w of [0.04 / wide, 1 - 0.04 / wide]) railUp(kit, spot(w, 0, low + rise * 0.7), spot(w, n, top), s.rail);
+    for (const w of [0.04 / wide, 1 - 0.04 / wide])
+      railUp(kit, spot(w, 0, low + liftOf(h, s)), spot(w, n, top), railKind(s.rail));
   }
 };
 

@@ -359,9 +359,6 @@
       "src/stone/coursed.ts": [
         "side: THREE.DoubleSide,"
       ],
-      "src/traffic/lenses.ts": [
-        "const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });"
-      ],
       "src/traffic/wheels.ts": [
         "THREE.DoubleSide,"
       ],
