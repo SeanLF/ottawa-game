@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core/core";
+import { response } from "../core/fetch.ts";
 import { sendRows } from "../draw/rows";
 
 export type DogAct = "walk" | "run" | "stand" | "sniff" | "bite" | "jolt" | "fall";
@@ -43,14 +44,9 @@ const furry = (poses: THREE.Texture): Surface =>
       shape: () => acted(bonesIn(poses), { first: act.x, count: act.y, frame: now.time.mul(act.z).add(act.w) }),
     };
   });
-const read = async <T>(url: string, as: (r: Response) => Promise<T>): Promise<T> => {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url} ${r.status}`);
-  return as(r);
-};
 export const dogs = async (scene: THREE.Scene) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-    breeds = await read("/models/folk/dogs-2.json", (r) => r.json() as Promise<Breed[]>);
+    breeds = await response("/models/folk/dogs-2.json").then((r) => r.json() as Promise<Breed[]>);
   const shape = async (id: string, level: string) => {
     const { scene: root } = await loader.loadAsync(`/models/folk/dog-2-${id}-${level}.glb`),
       out = new THREE.BufferGeometry();
@@ -78,7 +74,7 @@ export const dogs = async (scene: THREE.Scene) => {
   const looks = await Promise.all(
     breeds.map(async ({ id, bones, rows }) => {
       const [raw, near, far] = await Promise.all([
-          read(`/models/folk/dog-2-${id}.pose`, (r) => r.arrayBuffer()),
+          response(`/models/folk/dog-2-${id}.pose`).then((r) => r.arrayBuffer()),
           shape(id, "near"),
           shape(id, "far"),
         ]),

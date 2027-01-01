@@ -1,4 +1,5 @@
 import { wrap } from "../core/angle.ts";
+import { json } from "../core/fetch.ts";
 import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { me as body, uni } from "../core/core";
@@ -37,12 +38,9 @@ const lights = (): THREE.DataTexture => {
   return map;
 };
 export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch(
+  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await json(
     "/models/folk/me-stances-3.json",
-  ).then((r) => {
-    if (!r.ok) throw new Error(`me-stances-3.json ${r.status}`);
-    return r.json();
-  });
+  );
   const held = limbs(about),
     stands = Object.fromEntries(STANCES.map((n) => [n, Number(n === "stands")])) as Record<Stance, number>,
     me = await figure(MINE.body, about.bones.length, 1, held.cells, false, false, false, "real"),

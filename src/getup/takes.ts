@@ -1,6 +1,7 @@
 import { DataUtils } from "three";
 import type { Sort } from "../physics/body.ts";
 import { joined, type Take, type Takes, takesFrom } from "./getup.ts";
+import { response } from "../core/fetch.ts";
 
 const FOLK = "/models/folk",
   ALL = "getup-1",
@@ -9,11 +10,7 @@ const FOLK = "/models/folk",
   known = new Map<Sort, Takes>();
 let asked: Promise<void> | null = null,
   own: Takes | null = null;
-const file = async (name: string): Promise<Response> => {
-  const r = await fetch(`${FOLK}/${name}`);
-  if (!r.ok) throw new Error(`${name} ${r.status}`);
-  return r;
-};
+const file = (name: string): Promise<Response> => response(`${FOLK}/${name}`);
 const taught = async (name: string, sort: Sort): Promise<Takes> => {
   const [table, poses] = await Promise.all([
     file(`${name}.json`).then((r) => r.json() as Promise<{ fps: number; takes: Record<string, Take> }>),

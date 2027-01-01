@@ -2,6 +2,7 @@ import { crouched } from "../../player/crouch.ts";
 import * as THREE from "three";
 import type { Module } from "..";
 import { me, uni } from "../../core/core";
+import { json } from "../../core/fetch.ts";
 import type { Order, Person } from "../../people/folk";
 import { headingTo } from "../../people/steer";
 import type { Post } from "../../core/room";
@@ -64,19 +65,14 @@ const LESSON = "paintball-1",
   TIP = new THREE.Vector3(0, 0.052, 0.5),
   LOW = 0.7,
   TRUNK = 0.02;
-const get = async <T>(file: string): Promise<T> => {
-  const r = await fetch(`/models/folk/${file}.json`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  return r.json() as Promise<T>;
-};
 export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) => {
   const crowd = stage.crowd(),
     wall = (x: number, y: number): boolean => stage.view?.wall(x, y) ?? false,
     free = (x: number, y: number): boolean =>
       stage.built(x, y) && stage.free(x, y) && !stage.highway(x, y) && !solemn({ x, y });
   const [held, seats, ...ids] = await Promise.all([
-    get<Record<string, Record<string, Row[]>>>(`${LESSON}-gear`),
-    get<{ people: Record<string, { skull: { at: Triple; size: Triple } }> }>("seats"),
+    json<Record<string, Record<string, Row[]>>>(`/models/folk/${LESSON}-gear.json`),
+    json<{ people: Record<string, { skull: { at: Triple; size: Triple } }> }>("/models/folk/seats.json"),
     ...BODIES.flatMap((team, k) =>
       team.map((body) => crowd.hire(body, SUIT, { cut: "puffer", wear: [rules.tones[k], DARK, SHOES, PIECES] })),
     ),

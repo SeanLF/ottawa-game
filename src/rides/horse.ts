@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
@@ -21,10 +22,7 @@ interface About extends Kind {
 const TAKES = "horse-tricks-2",
   SOFT = 0.18;
 export const horse = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
-  const { id, poses, bones, frames, acts, rider }: About = await fetch(`/models/folk/${TAKES}.json`).then((r) => {
-    if (!r.ok) throw new Error(`${TAKES}.json ${r.status}`);
-    return r.json();
-  });
+  const { id, poses, bones, frames, acts, rider }: About = await json(`/models/folk/${TAKES}.json`);
   const pair = await Promise.all([
       figure(id, bones, frames, poses),
       figure(rider.id, rider.bones, frames, rider.poses, false, false, false, "ride"),

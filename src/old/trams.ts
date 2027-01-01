@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { company } from "../people/bodies";
 import { me, uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import type { Shy } from "../people/beside.ts";
 import { sounds } from "../sound/sounds.ts";
 import { recorded } from "../sound/recorded";
@@ -96,12 +97,7 @@ const HORSES = [stall.apart, -stall.apart].map(
 const part = (v: number): number => v - Math.floor(v);
 export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) => number) => {
   const lists = await Promise.all(
-      ["tram-1", "horsecar-1"].map((name) =>
-        fetch(`/models/rides/${name}.json`).then((r) => {
-          if (!r.ok) throw new Error(`${name}.json ${r.status}`);
-          return r.json() as Promise<Vehicle[]>;
-        }),
-      ),
+      ["tram-1", "horsecar-1"].map((name) => json<Vehicle[]>(`/models/rides/${name}.json`)),
     ),
     list = lists.flat(),
     kindOf = (id: string): number => list.findIndex((v) => v.id === id);

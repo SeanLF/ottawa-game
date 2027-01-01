@@ -1,5 +1,6 @@
 import { wrap } from "../core/angle.ts";
 import { uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -24,10 +25,7 @@ export const carriage = async (
   scene: THREE.Scene,
   { model = "cart", paint = "#ffffff", knock }: Wheels,
 ): Promise<Drawer> => {
-  const list = await fetch("/models/rides/drawn-1.json").then((r) => {
-      if (!r.ok) throw new Error(`drawn-1.json ${r.status}`);
-      return r.json() as Promise<Vehicle[]>;
-    }),
+  const list = await json<Vehicle[]>("/models/rides/drawn-1.json"),
     id = model.replace(/-snow$/, ""),
     both = [id, `${id}-snow`].flatMap((name) => list.find((v) => v.id === name) ?? []),
     first = both[0]?.drawn;

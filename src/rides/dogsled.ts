@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, figure } from "../player/figure";
@@ -187,10 +188,7 @@ const brake = () =>
 export const dogsled = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { team } = row;
   if (!team) throw new Error(`${row.label} has no team`);
-  const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-sled.json").then((r) => {
-    if (!r.ok) throw new Error(`me-sled.json ${r.status}`);
-    return r.json();
-  });
+  const { id, poses, bones, frames, acts }: About = await json("/models/folk/me-sled.json");
   const many = team.pairs * 2,
     [me, dogs] = await Promise.all([
       figure(id, bones, frames, poses, false, false, false, "real"),

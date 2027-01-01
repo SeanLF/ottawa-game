@@ -2,6 +2,7 @@ import { chance } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Company } from "../people/bodies";
 import { uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 
 import table from "../people/riders.json";
 import { shellOf, skulls } from "../player/helmet";
@@ -14,10 +15,7 @@ type Rows = Record<string, Record<string, [left: Joint, right: Joint, head: Join
 const CAPPED = 0.65;
 export const shod = async (scene: THREE.Scene, folk: Company, paved: boolean, most: number) => {
   const [rows, shell, people] = await Promise.all([
-    fetch("/models/folk/shod-2.json").then((r) => {
-      if (!r.ok) throw new Error(`shod-2.json ${r.status}`);
-      return r.json() as Promise<Rows>;
-    }),
+    json<Rows>("/models/folk/shod-2.json"),
     paved ? shellOf("bowl") : null,
     paved ? skulls() : null,
   ]);

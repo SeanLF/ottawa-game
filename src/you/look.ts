@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { plain } from "../people/bodies";
 import { image } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { sheet } from "../people/closet";
 import { type Row, rowOf, WORN } from "../people/clothes";
 import { blended, type Fine, fineOf } from "../people/fine.ts";
@@ -57,18 +58,14 @@ export interface Look {
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   FOLK = "/models/folk";
-const json = async <T>(file: string): Promise<T> => {
-  const r = await fetch(`${FOLK}/${file}`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  return r.json() as Promise<T>;
-};
 const shape = (file: string): Promise<THREE.BufferGeometry> =>
   once(file, () => modelOf(loader, `${FOLK}/${file}-near.glb`).then(plain));
 type Skulls = Record<string, { skull: [number, number, number] }>;
 type Seats = { people: Record<string, { skull: { at: [number, number, number]; size: [number, number, number] } }> };
-const skulls = (): Promise<Skulls> => once("skulls in coats", () => json<Skulls>("coat-3.json")),
-  rounds = (): Promise<Seats> => once("rounds of heads", () => json<Seats>("seats.json"));
-export const measured = (): Promise<Table> => once("what was measured", () => json<Table>(`${rows.table}.json`));
+const skulls = (): Promise<Skulls> => once("skulls in coats", () => json<Skulls>(`${FOLK}/coat-3.json`)),
+  rounds = (): Promise<Seats> => once("rounds of heads", () => json<Seats>(`${FOLK}/seats.json`));
+export const measured = (): Promise<Table> =>
+  once("what was measured", () => json<Table>(`${FOLK}/${rows.table}.json`));
 export const library = async (id: string): Promise<Look> => {
   const small = childOf(id),
     [map, summer, middles, { people }, bare] = await Promise.all([

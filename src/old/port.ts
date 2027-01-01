@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut } from "../core/around";
@@ -68,10 +69,7 @@ const pacing = (long: number, now: number, from: number): { off: number; back: b
   return { off: back ? long - part : part, back, walks: part < long };
 };
 const crew = async (scene: THREE.Scene) => {
-  const list = await fetch("/models/rides/drawn-1.json").then((r) => {
-      if (!r.ok) throw new Error(`drawn-1.json ${r.status}`);
-      return r.json() as Promise<Vehicle[]>;
-    }),
+  const list = await json<Vehicle[]>("/models/rides/drawn-1.json"),
     all = [...new Set(cartsAt.map((c) => c.model))]
       .flatMap((id) => [id, `${id}-snow`])
       .map((id) => {

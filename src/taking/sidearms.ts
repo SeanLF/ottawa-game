@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import type { Folk, Person } from "../people/folk";
 
 type Row = [x: number, y: number, z: number, a: number, b: number, c: number, d: number];
@@ -18,10 +19,7 @@ export const sidearms = async (scene: THREE.Scene, crowd: Folk) => {
       .setMeshoptDecoder(MeshoptDecoder)
       .loadAsync("/models/folk/pistol-1.glb")
       .then((g) => g.scene),
-    fetch(`/models/folk/${LESSON}-gear.json`).then((r) => {
-      if (!r.ok) throw new Error(`${LESSON}-gear ${r.status}`);
-      return r.json() as Promise<Record<string, Record<string, [Row][]>>>;
-    }),
+    json<Record<string, Record<string, [Row][]>>>(`/models/folk/${LESSON}-gear.json`),
     crowd.learn(LESSON),
   ]);
   let shape: THREE.BufferGeometry | null = null;

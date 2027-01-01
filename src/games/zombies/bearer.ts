@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me, uni } from "../../core/core";
+import { response } from "../../core/fetch.ts";
 import { figure, MINE } from "../../player/figure";
 import { frame } from "../../people/frame.ts";
 import { refit, shiftOf } from "../../you/fitted.ts";
@@ -33,11 +34,7 @@ export interface Bearer {
   eyes: (place: THREE.Matrix4, gun: THREE.Matrix4, aim: number, one: boolean, single?: Piece["single"]) => void;
   stow: () => void;
 }
-const get = async (file: string): Promise<Response> => {
-  const r = await fetch(`/models/folk/${file}`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  return r;
-};
+const get = (file: string): Promise<Response> => response(`/models/folk/${file}`);
 const armsOf = ({ arms, hers }: Look, holds: string): string => (hers ? `arms-6-${holds}-${arms}` : `arms-5-${holds}`),
   HAND = frame.bones.indexOf("hand_r");
 const ONLY: Act = [0, 1, 0, 0],

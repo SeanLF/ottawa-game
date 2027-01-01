@@ -1,4 +1,5 @@
 import { wrap } from "../core/angle.ts";
+import { json } from "../core/fetch.ts";
 import { attribute, int, ivec2, instanceIndex, texture, textureLoad, uniform, vec2 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { bonesIn } from "../draw/blocks/pose.ts";
@@ -804,12 +805,7 @@ const bodies = (
 };
 export type Company = ReturnType<typeof bodies>;
 export const AGAIN = 8000;
-const known = new WeakMap<THREE.Scene, Promise<Company>>(),
-  json = <T>(url: string): Promise<T> =>
-    fetch(url).then((r) => {
-      if (!r.ok) throw new Error(`${url} ${r.status}`);
-      return r.json() as Promise<T>;
-    });
+const known = new WeakMap<THREE.Scene, Promise<Company>>();
 export const company = (scene: THREE.Scene, roofed = false, bygone = past): Promise<Company> => {
   const made =
     known.get(scene) ??

@@ -18,6 +18,7 @@ import { type Act, type Figure, figure } from "./figure";
 import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core/core";
+import { response } from "../core/fetch.ts";
 import { crouch, crouched, slopes } from "./crouch.ts";
 import { icy } from "./glide.ts";
 import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
@@ -60,11 +61,7 @@ const EMOTES = "me-emotes-1",
   PUT = 3,
   PRONE = 0.3,
   TIPPED = [Math.PI / 2, 0.6] as const;
-const get = async (file: string): Promise<Response> => {
-  const r = await fetch(`/models/folk/${file}`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  return r;
-};
+const get = (file: string): Promise<Response> => response(`/models/folk/${file}`);
 const half = (file: string): Promise<Uint16Array> => bytesOf(`/models/folk/${file}`).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => {
   const [about, own, walks] = await Promise.all([

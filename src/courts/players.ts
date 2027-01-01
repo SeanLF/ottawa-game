@@ -3,6 +3,7 @@ import { company } from "../people/bodies";
 import { offer, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { lots, me, uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { hash } from "../core/chance.ts";
 import { happen } from "../core/happens.ts";
 import type { Grab } from "../player/hands";
@@ -72,13 +73,7 @@ const play = rules.play,
   SMALL = 0.05,
   TOLD = 9;
 export const players = async (scene: THREE.Scene, rain: () => number, stage: Stage) => {
-  const [folk, table] = await Promise.all([
-    company(scene),
-    fetch(`/models/folk/${LESSON}-rackets.json`).then((r) => {
-      if (!r.ok) throw new Error(`${LESSON}-rackets ${r.status}`);
-      return r.json() as Promise<Table>;
-    }),
-  ]);
+  const [folk, table] = await Promise.all([company(scene), json<Table>(`/models/folk/${LESSON}-rackets.json`)]);
   await folk.learn(LESSON);
   const chance = lots(4401),
     sound = pock(),

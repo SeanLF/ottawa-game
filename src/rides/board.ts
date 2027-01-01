@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { figure } from "../player/figure";
@@ -15,11 +16,7 @@ export interface About {
   acts: Record<string, readonly [first: number, count: number, fps: number, speed: number]>;
   board: { first: number; leans: number; rushes: number };
 }
-export const about = (): Promise<About> =>
-  fetch("/models/folk/me.json").then((r) => {
-    if (!r.ok) throw new Error(`me.json ${r.status}`);
-    return r.json();
-  });
+export const about = (): Promise<About> => json("/models/folk/me.json");
 const ALONG = [1, 0] as const,
   TAIL = 0.42,
   ON_ITS_BACK = 0.09,

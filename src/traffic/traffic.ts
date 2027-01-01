@@ -21,7 +21,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { alarm } from "./alarm.ts";
 import { beacons } from "../sky/beacons";
 import { cellOf, cells } from "../core/cells";
-import { lots, me, uni } from "../core/core";
+import { json, lots, me, uni } from "../core/core";
 import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "../people/motion";
 import { beat, lamp, side } from "../furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
@@ -456,11 +456,6 @@ const spread = async <T>(work: Generator<void, T>): Promise<T> => {
   }
 };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
-  const json = <T>(url: string) =>
-    fetch(url).then((r) => {
-      if (!r.ok) throw new Error(`${url} ${r.status}`);
-      return r.json() as Promise<T>;
-    });
   const [net, riders, ...lists] = await Promise.all([
       drives(),
       crowd(scene),

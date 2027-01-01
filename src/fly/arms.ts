@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { MINE } from "../people/mine";
@@ -23,12 +24,9 @@ const ONLY: Act = [0, 1, 0, 0],
   ] as const,
   SPINE = ["spine_01", "spine_02", "spine_03", "spine_04", "spine_05"];
 export const arms = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> => {
-  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await fetch(
+  const about: Limbs & { hands: [number, number, number][]; stances: Record<Stance, Held> } = await json(
     "/models/folk/me-stances-3.json",
-  ).then((r) => {
-    if (!r.ok) throw new Error(`me-stances-3.json ${r.status}`);
-    return r.json();
-  });
+  );
   const held = limbs(about),
     me = await figure(MINE.body, about.bones.length, 1, held.cells, false, true),
     all = new THREE.Group(),

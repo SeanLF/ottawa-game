@@ -20,6 +20,7 @@ import {
 } from "three/tsl";
 import { type Block, maskOf } from "../city/block";
 import { CELL, me, uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
@@ -215,13 +216,7 @@ const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface =>
   );
 };
 export const chalk = async (scene: THREE.Scene, blocks: ReadonlyMap<string, Block>, land: Land) => {
-  const [sheet, drawings] = await Promise.all([
-    packed(PACKED, true),
-    fetch(`${SHEET}.json`).then((r) => {
-      if (!r.ok) throw new Error(`${SHEET} ${r.status}`);
-      return r.json() as Promise<Drawing[]>;
-    }),
-  ]);
+  const [sheet, drawings] = await Promise.all([packed(PACKED, true), json<Drawing[]>(`${SHEET}.json`)]);
   const quad = new THREE.PlaneGeometry(1, 1, 4, 4).rotateX(-Math.PI / 2),
     wash = { value: 0 },
     cells = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4),

@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { beacons } from "../sky/beacons";
 import type { Terrain } from "../city/terrain";
 import { lots, me, uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { type Gear, geared, type Landing, lever, still, throwTo, tremble } from "./crawler.ts";
 import { past } from "../core/past";
 import { spray } from "./spray.ts";
@@ -74,10 +75,7 @@ export const rounds = async (
   streets: number[][],
   { land, deck, people, sweep }: Around,
 ) => {
-  const list = await fetch("/models/rides/small-4.json").then((r) => {
-      if (!r.ok) throw new Error(`small.json ${r.status}`);
-      return r.json() as Promise<Vehicle[]>;
-    }),
+  const list = await json<Vehicle[]>("/models/rides/small-4.json"),
     rows: Round[] = rules.rounds,
     most = rows.reduce((a, r) => a + r.most, 0) + VISITORS,
     yard: Yard = await garage(scene, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), list, most, true),

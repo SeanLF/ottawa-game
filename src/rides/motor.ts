@@ -1,4 +1,5 @@
 import { uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { tucked } from "./stopsign";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -32,13 +33,10 @@ const LISTS = ["index", "school-1", "police-1", "rescue-1", "decorated-1", WORKS
   BRAKES = -0.9;
 let makes: Promise<Vehicle[]> | null = null;
 const listed = (): Promise<Vehicle[]> =>
-  (makes ??= Promise.all(
-    LISTS.map(async (name) => {
-      const r = await fetch(`/models/rides/${name}.json?3`);
-      if (!r.ok) throw new Error(`${name}.json ${r.status}`);
-      return r.json() as Promise<Vehicle[]>;
-    }),
-  ).then((all) => [...all.flat(), ...busModels]));
+  (makes ??= Promise.all(LISTS.map((name) => json<Vehicle[]>(`/models/rides/${name}.json?3`))).then((all) => [
+    ...all.flat(),
+    ...busModels,
+  ]));
 export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knock }: Wheels): Promise<Drawer> => {
   const make = fallbackModel(trafficModels(await listed()), model);
   if (!make) throw new Error(`no ${model}`);
