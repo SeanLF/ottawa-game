@@ -33,6 +33,7 @@ interface Site {
   outline: Point[][];
   now: Hall | null;
   next: Hall | null;
+  bare: boolean;
 }
 interface City {
   outdoors: THREE.Scene;
@@ -64,7 +65,7 @@ export const buildings = ({
   cars,
   puts,
 }: City) => {
-  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null })),
+  const sites: Site[] = HALLS.map((h) => ({ h, outline: planOf(h).outline, now: null, next: null, bare: false })),
     style = (): Style => world.get().style,
     atStyle = (h: Blueprint): Style => atPoint(style(), past(...h.at)),
     stood = ({ h }: Site): boolean => among(h.cities, atStyle(h)),
@@ -144,17 +145,18 @@ export const buildings = ({
     if (floor) stand(here.h.street + floor.z);
     else me.indoors = null;
   }
-  const tend = (s: Site, near: boolean, gone: boolean): void => {
+  const tend = (s: Site, near: boolean, gone: boolean, called: boolean): void => {
+    const left = !called && s.now?.left() === true;
     if (!stood(s) || gone) {
       for (const one of [s.now, s.next]) one?.drop();
       s.now = s.next = null;
       return;
     }
-    if (s.next && !same(s, s.next)) {
+    if (s.next && (!same(s, s.next) || (s.bare && !left))) {
       s.next.drop();
       s.next = null;
     }
-    if (s.next?.ready()) {
+    if (s.next && (s.bare ? s.next.idle() : s.next.ready())) {
       s.now?.drop();
       s.now = s.next;
       s.next = null;
@@ -164,6 +166,10 @@ export const buildings = ({
     } else if (!same(s, s.now) && !s.next) {
       s.next = build(s);
       s.next.begin();
+      s.bare = false;
+    } else if (left && !s.next) {
+      s.next = build(s);
+      s.bare = true;
     }
   };
   const coming = gait();
@@ -216,9 +222,9 @@ export const buildings = ({
       for (const s of sites) {
         const far = apart(s.outline, me.x, me.y),
           called = calls.id === s.h.id;
-        tend(s, (far < NEAR && (calm || s.now !== null)) || called, left(far, called));
+        tend(s, (far < NEAR && (calm || s.now !== null)) || called, left(far, called), called);
         if (called) s.now?.begin(ASKED);
-        if (s.now?.holds()) s.next?.begin(ASKED);
+        if (s.now?.holds() && !s.bare) s.next?.begin(ASKED);
         s.now?.stands(true);
         s.next?.stands(false);
         s.next?.step(dt, z, pace, []);

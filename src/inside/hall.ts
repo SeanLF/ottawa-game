@@ -10,7 +10,7 @@ import { layers, world } from "../core/world";
 import type { Stood } from "../core/outlined.ts";
 import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
-import { comes, gait, share } from "./coming";
+import { comes, gait, leaving, share } from "./coming";
 import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
@@ -106,6 +106,8 @@ export const hall = (
 ): Inside & {
   begin: (ms?: number) => void;
   drop: () => void;
+  idle: () => boolean;
+  left: () => boolean;
 } => {
   const things = laidOf(h),
     { page, own, turn } = placed(h),
@@ -482,14 +484,18 @@ export const hall = (
     near: () => (within() ? seats : []),
     sat: () => (within() && layers().people ? (standers?.here() ?? []).filter((g) => g.act === "sit") : []),
   });
-  const coming = gait();
+  const around = spare ? tablet.hallAround : undefined,
+    coming = gait(),
+    goes = leaving(around);
   let begun = false,
+    away = false,
     asked = 0;
   if (h.fronts.length) prep.add(before());
   const begin = (ms = 0): void => {
     asked = ms;
     if (begun) return;
     begun = true;
+    performance.mark(`hall ${h.id} start`);
     prep.first(open());
   };
   const day = new THREE.Color(),
@@ -548,9 +554,10 @@ export const hall = (
     },
     step: (dt, z, pace, outer) => {
       const inn = within(),
-        away = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
-        g = coming(dt, me.x, me.y, me.lift, away);
-      if (!begun && (inn || comes(g, spare ? tablet.hallAround : undefined))) begin();
+        far = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
+        g = coming(dt, me.x, me.y, me.lift, far);
+      away = goes(dt, g) && !inn;
+      if (!begun && (inn || comes(g, around))) begin();
       if (prep.busy()) {
         const { ms, hurry } = inn
           ? { ms: whole ? BITE : opened.size ? SOON : FIRST, hurry: !whole }
@@ -577,7 +584,7 @@ export const hall = (
       (m.glow as THREE.MeshBasicMaterial).color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
       if (h.levels.every((l) => opened.has(l.level))) lift?.step(dt, z, inn);
       if (opened.size) next?.step(world.get().hour);
-      const lively = inn || away < STIR;
+      const lively = inn || far < STIR;
       if (!lively) {
         if (stirred) for (const c of crowds) c.folk.rest();
         stirred = false;
@@ -587,9 +594,12 @@ export const hall = (
       if (layers().people) standers?.step(dt, me.x, me.y, z, full(world.get().hour, world.get().month));
       for (const c of crowds) if (h.decks.length || Math.abs(c.level - story(z).level) < 2) c.folk.step(dt);
     },
+    idle: () => !prep.busy(),
+    left: () => begun && away && !prep.compiling(),
     drop: () => {
       if (gone) return;
       gone = true;
+      if (begun) performance.mark(`hall ${h.id} left`);
       dropScene(scene);
       lift?.drop();
       turns?.drop();
