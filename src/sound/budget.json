@@ -4,5 +4,6 @@
     { "kind": "other", "bytes": 100663296 }
   ],
   "keepMs": 20000,
-  "light": 262144
+  "light": 262144,
+  "single": 13
 }

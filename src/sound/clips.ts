@@ -1,5 +1,5 @@
 import { phone, spare, tablet } from "../detail/settings.ts";
-import { budgetFor, evict, type Held, KEEP_MS } from "./keeping.ts";
+import { budgetFor, evict, type Held, KEEP_MS, single } from "./keeping.ts";
 import { silent } from "./sounds.ts";
 import bank from "./bank.json" with { type: "json" };
 import shouts from "./shouts.json" with { type: "json" };
@@ -10,6 +10,7 @@ export interface Clip {
   file: string;
   loudness: number;
   loop: boolean | number[];
+  told?: boolean;
 }
 export interface Wave {
   wave: AudioBuffer;
@@ -26,7 +27,7 @@ const clips = new Map<string, Clip>(
         ...shouts.clips,
         ...Object.fromEntries(Object.entries<number>(told.clips).map(([id, l]) => [`said-${id}`, l])),
         ...Object.fromEntries(Object.entries<number>(told.fr.clips).map(([id, l]) => [`said-fr-${id}`, l])),
-      }).map(([id, loudness]) => ({ id, file: `${id}.m4a`, loudness, loop: false })),
+      }).map(([id, loudness]) => ({ id, file: `${id}.m4a`, loudness, loop: false, told: id.startsWith("said-") })),
     ].map((c) => [c.id, c]),
   ),
   waves = new Map<string, Wave | null>(),
@@ -57,6 +58,7 @@ const trim = (): void => {
   const now = nowMs(),
     held: Held[] = [...waves].map(([id, entry]) => ({
       id,
+      stays: entry !== null && single(clips.get(id) ?? { loop: true }, entry.wave.duration),
       bytes: entry ? (sizes.get(id) ?? 0) : 0,
       used: used.get(id) ?? 0,
       loading: entry === null,
