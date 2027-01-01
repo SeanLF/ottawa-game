@@ -165,7 +165,7 @@ export const forest = (
   if (!beds) return;
   const level = detailLevel(),
     { x, y, z } = uni.uMe.value,
-    place = [x, y, z, shadow.x, shadow.y, shadow.r, uni.uWave.value.z, ...both.elements];
+    place = [x, y, z, shadow.x, shadow.y, shadow.r, ...uni.uWave.value.toArray(), ...both.elements];
   if (still([beds, level, ...place, ...all])) return;
   const nigh = level === "low" ? HANDY : 1,
     { near, middle, light, shade } = beds,
