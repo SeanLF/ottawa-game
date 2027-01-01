@@ -1,14 +1,15 @@
 {
   "casts": 1421,
-  "moduleLets": 383,
+  "moduleLets": 382,
   "swallowed": 49,
   "jsonUnread": 347,
+  "decisions": 289,
   "long": {
     "builder/streets.py": 1328,
     "src/events/ice/carvings.ts": 1328,
     "src/games/zombies/index.ts": 1222,
     "src/green/shop/pieces.ts": 1427,
-    "src/main.ts": 1888,
+    "src/main.ts": 1660,
     "src/parts/make.ts": 1282,
     "src/people/coats.ts": 1247,
     "src/people/folk.ts": 1900,
