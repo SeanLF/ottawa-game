@@ -119,17 +119,22 @@ const shell = (spec: Spec, rim: CabinRim): BufferGeometry[] => {
   return parts;
 };
 
-const seatsOf = (spec: Spec, beltY: number): BufferGeometry[] => {
-  const { wide, cushion, back, headrest } = fit.seat,
+export const cushionOf = (spec: Spec, x: number, y: number, z: number) => {
+  const { wide, cushion } = fit.seat,
     floor = floorOf(spec);
+  return box([wide, y - floor, cushion.front + cushion.back], {
+    at: [x, (y + floor) / 2, z + (cushion.front - cushion.back) / 2],
+  });
+};
+
+const seatsOf = (spec: Spec, beltY: number): BufferGeometry[] => {
+  const { wide, cushion, back, headrest } = fit.seat;
   return carSeats(spec).flatMap(({ y, z, left, right }) =>
     [left, right].flatMap((x) => {
       const spine = z - cushion.back - back.deep / 2,
         tall = beltY + back.aboveBelt - y;
       return [
-        box([wide, y - floor, cushion.front + cushion.back], {
-          at: [x, (y + floor) / 2, z + (cushion.front - cushion.back) / 2],
-        }),
+        cushionOf(spec, x, y, z),
         box([wide, tall, back.deep], { at: [x, y + tall / 2, spine] }),
         box([headrest.wide, headrest.to - headrest.from, headrest.deep], {
           at: [x, beltY + (headrest.from + headrest.to) / 2, spine],

@@ -525,7 +525,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     glows = decoratedGlow(scene),
     throws = spray(scene, 24);
   let folk: Passengers | null = null;
-  passengers(scene)
+  passengers(scene, true)
     .then((made) => {
       folk = made;
     })
@@ -2439,7 +2439,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (seats.length) {
           for (const s of seats) {
             seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
-            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false);
+            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false, s.feet);
           }
           fine.clear(slot);
         }

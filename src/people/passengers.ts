@@ -33,6 +33,7 @@ import { skies } from "../sky/skies";
 import { world } from "../core/world";
 import { backOf, CUT, MORE, MOST as FULL, type Near, nigh, picked } from "./aboard";
 import { ABOARD, chillOf, coated, rowOf, type Wear, wearOf } from "./clothes";
+import { footwells } from "./footwell.ts";
 import { phones } from "./handy";
 import { chosen, headed, type Place } from "./sitting";
 import { PIECE } from "./tailor";
@@ -50,7 +51,7 @@ interface Baked {
 export interface Passengers {
   name: (pose: Place, seed: number) => string;
   begin: () => void;
-  put: (place: THREE.Matrix4, pose: Place, seed: number, mine: boolean) => void;
+  put: (place: THREE.Matrix4, pose: Place, seed: number, mine: boolean, feet?: number) => void;
   end: () => void;
 }
 const MOST = 420,
@@ -121,6 +122,7 @@ const inside = ({ grid, skulls, cuts }: Baked, map: THREE.Texture, poses: THREE.
   return surface;
 };
 interface Rider extends Near {
+  offset: number;
   place: THREE.Matrix4;
   who: number;
   pose: Place;
@@ -128,7 +130,7 @@ interface Rider extends Near {
   phase: number;
   wear: Wear;
 }
-export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
+export const passengers = async (scene: THREE.Scene, cars = false): Promise<Passengers> => {
   const file = (kind: string) => `/models/folk/seated.${kind}`,
     [baked, raw, map, { scene: root }] = await Promise.all([
       fetch(file("json")).then((r) => r.json() as Promise<Baked>),
@@ -136,10 +138,12 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
       sheet("seated"),
       new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file("glb")),
     ]);
-  const poses = new THREE.DataTexture(
-      new Uint16Array(raw),
+  const fitted = cars ? footwells(raw, baked) : null,
+    table = fitted?.table ?? new Uint16Array(raw),
+    poses = new THREE.DataTexture(
+      table,
       baked.bones * 3,
-      raw.byteLength / baked.bones / 24,
+      table.byteLength / baked.bones / 24,
       THREE.RGBAFormat,
       THREE.HalfFloatType,
     ),
@@ -208,13 +212,13 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
   company(scene)
     .then(async (crowd) => {
       const kinds = baked.people.map((id) => crowd.all.findIndex((k) => k.id === id)),
-        first = await Promise.all(kinds.map((kind) => crowd.adds("seated", kind, raw)));
+        first = await Promise.all(kinds.map((kind) => crowd.adds(cars ? "car-seated" : "seated", kind, table.buffer)));
       folk = { crowd, kinds, first, held: phones(scene, FULL + MORE) };
     })
     .catch((e: unknown) => {
       console.warn("passengers stay coarse", String(e));
     });
-  const row = ({ who, pose, k }: Rider): number => baked.rows[who] + baked.poses[pose][0] + k;
+  const row = ({ who, pose, k, offset }: Rider): number => offset + baked.rows[who] + baked.poses[pose][0] + k;
   const plain = (r: Rider): void => {
     const e = r.place.elements,
       ex = e[12] - me.x,
@@ -276,7 +280,7 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
       used = near.length = 0;
       open = true;
     },
-    put: (place, pose, seed, mine) => {
+    put: (place, pose, seed, mine, feet = 0) => {
       const e = place.elements,
         { who, pose: k, phase } = chosen(pose, seed, baked.people.length),
         key = `${who},${seed}`;
@@ -287,6 +291,7 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
       }
       const r = (pool[near.length] ??= {
         place: new THREE.Matrix4(),
+        offset: 0,
         who,
         pose,
         k,
@@ -298,6 +303,7 @@ export const passengers = async (scene: THREE.Scene): Promise<Passengers> => {
         drives: false,
       });
       Object.assign(r, {
+        offset: fitted?.offset(feet) ?? 0,
         who,
         pose,
         k,
