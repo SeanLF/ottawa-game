@@ -4,37 +4,44 @@ import { nearestIn, type Outlined } from "../core/outlined.ts";
 
 type Spot = readonly [out: number, side: number, up: number];
 type Triangle = readonly [Spot, Spot, Spot];
-type Point = readonly [out: number, side: number];
 export interface Fit {
   early: number;
   into: number;
   pieces: number;
 }
-const { low: LOW, head: HEAD, body: BODY } = settings,
+const { low: LOW, rise: RISE, head: HEAD, body: BODY } = settings,
   GRAIN = 0.04,
   CELL = 0.5,
   MOST = 9,
   EVERY = 0.05,
   TOUCH = 0.002;
-const drawnPoints = (triangles: readonly Triangle[]): Point[] => {
-  const found = new Map<string, Point>();
-  for (const [a, b, c] of triangles) {
-    const long = Math.max(
-        Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
-        Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
-        Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]),
-      ),
-      n = Math.ceil(long / GRAIN);
-    if (Math.max(a[2], b[2], c[2]) < LOW || Math.min(a[2], b[2], c[2]) > HEAD) continue;
-    for (let i = 0; i <= n; i += 1)
-      for (let j = 0; j <= n - i; j += 1) {
-        const [x, y, z] = [0, 1, 2].map((q) => a[q] + ((b[q] - a[q]) * i + (c[q] - a[q]) * j) / (n || 1));
-        if (z >= LOW && z <= HEAD) found.set(`${Math.round(x / GRAIN)},${Math.round(y / GRAIN)}`, [x, y]);
-      }
-  }
+const spotsIn = ([a, b, c]: Triangle): Spot[] => {
+  const long = Math.max(
+      Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
+      Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
+      Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]),
+    ),
+    n = Math.ceil(long / GRAIN),
+    at = (q: 0 | 1 | 2, i: number, j: number): number => a[q] + ((b[q] - a[q]) * i + (c[q] - a[q]) * j) / (n || 1),
+    out: Spot[] = [];
+  if (Math.max(a[2], b[2], c[2]) < LOW || Math.min(a[2], b[2], c[2]) > HEAD) return out;
+  for (let i = 0; i <= n; i += 1)
+    for (let j = 0; j <= n - i; j += 1) {
+      const z = at(2, i, j);
+      if (z >= LOW && z <= HEAD) out.push([at(0, i, j), at(1, i, j), z]);
+    }
+  return out;
+};
+const drawnPoints = (triangles: readonly Triangle[]): Spot[] => {
+  const found = new Map<string, Spot>();
+  for (const triangle of triangles)
+    for (const spot of spotsIn(triangle)) {
+      const key = `${Math.round(spot[0] / GRAIN)},${Math.round(spot[1] / GRAIN)}`;
+      if (spot[2] > (found.get(key)?.[2] ?? 0)) found.set(key, spot);
+    }
   return [...found.values()];
 };
-const nearestTo = (points: readonly Point[]) => {
+const nearestTo = (points: readonly Spot[]) => {
   const cells = Map.groupBy(points, ([x, y]) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`);
   return (x: number, y: number): number => {
     let best = MOST;
@@ -92,7 +99,7 @@ export const fitOf = (parts: Parts, hulls: readonly Hull[] = hullsOf(parts)): Fi
     });
   return {
     early,
-    into: Math.max(...drawn.map(([x, y]) => nearestIn(one, x, y).far)),
+    into: Math.max(0, ...drawn.filter(([, , top]) => top > RISE).map(([x, y]) => nearestIn(one, x, y).far)),
     pieces: hulls.length,
   };
 };

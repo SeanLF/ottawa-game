@@ -20,7 +20,7 @@ test("every kind of furniture stops him where it is drawn, within 10 cm", { skip
       looksOf(kind, shapes).map((look) => [kind.name, fitOf(look)] as const),
     );
   assert.ok(fits.filter(([, fit]) => fit).length > 250);
-  assert.deepEqual(wrong(fits), Object.keys(known.furniture));
+  assert.deepEqual(wrong(fits), []);
 });
 test("every placed model stops him where it is drawn, within 10 cm", { skip: away }, async () => {
   const fits = await Promise.all(
@@ -32,5 +32,5 @@ test("every placed model stops him where it is drawn, within 10 cm", { skip: awa
     ),
   );
   assert.ok(fits.length > 100);
-  assert.deepEqual(wrong(fits), Object.keys(known.placed));
+  assert.deepEqual(wrong(fits), []);
 });
