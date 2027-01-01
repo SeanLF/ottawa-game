@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { holds, plates } from "./deckfloor.ts";
 import { across, type Edge, parapets, within } from "./parapet.ts";
 import { railsOf } from "../player/rails.ts";
+import { railsAmong } from "./rails.ts";
 
 const ring: Edge[] = [
     [0, 0, 10, 2],
@@ -48,6 +49,25 @@ test("he drives through exactly the opening that is drawn", () => {
   };
   assert.equal(edges(), 1);
   assert.equal(edges([[30, 40]]), 0);
+});
+test("a rail that the road of another deck crosses is neither drawn nor solid, and one it passes under is both", () => {
+  const crossing = (z: number) => ({
+      ...{ rings: [], truss: [] },
+      roads: [
+        {
+          ...road,
+          line: [
+            [15, -5, z],
+            [15, 5, z],
+          ] as [number, number, number][],
+        },
+      ],
+    }),
+    deck = { ...crossing(0), rings: [ring.map((p) => [...p] as [number, number, number, number])], roads: [] },
+    solid = (z: number) => railsOf([deck, crossing(z)]).length / 8,
+    drawn = (z: number) => railsAmong(deck, [deck, crossing(z)]).length;
+  assert.deepEqual([drawn(10), solid(10)], [3, 3]);
+  assert.deepEqual([drawn(4), solid(4)], [4, 4]);
 });
 test("a corner inside the opening is known, the corners of the end are not", () => {
   const more: Edge[] = [...ring.slice(0, 2), [30, 5, 10, 2], ...ring.slice(2)];

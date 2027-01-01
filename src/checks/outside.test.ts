@@ -14,7 +14,6 @@ import {
   type Footing,
   type Landmark,
   LANDMARKS,
-  opened,
   landmarkSolids,
   stairSolids,
 } from "./outside.ts";
@@ -69,8 +68,8 @@ const drawnIn = (thing: THREE.Object3D): Triangle[] => {
 const { deck } = await import("../bridge/decks.ts");
 const bridge = (d: Deck): Difference[] => {
   const scene = new THREE.Scene();
-  deck(scene, d);
-  return compared(d.name || "a bridge without a name", bridgeSolids(d), drawnIn(scene));
+  deck(scene, d, decks);
+  return compared(d.name || "a bridge without a name", bridgeSolids(d, decks), drawnIn(scene));
 };
 const stair = (s: Spiral): Difference[] => {
   const { at } = wound(s);
@@ -91,12 +90,11 @@ const landmark = ({ name, x, y, draw, ...built }: Landmark): Difference[] => {
 const atBridges = decks.flatMap(bridge),
   found = grouped([
     ...atBridges,
-    ...opened(decks),
     ...decks.flatMap((d) => d.spirals ?? []).flatMap(stair),
     ...LANDMARKS.flatMap(landmark),
   ]);
 test("every level bridge rail is as high to him as it is drawn, within 2 cm", { skip: away }, () => {
-  const rails = decks.flatMap(bridgeSolids).filter((s) => LEVEL.test(s.kind));
+  const rails = decks.flatMap((d) => bridgeSolids(d, decks)).filter((s) => LEVEL.test(s.kind));
   assert.ok(rails.length > 10000, `${rails.length} pieces`);
   assert.deepEqual(
     atBridges.filter((d) => LEVEL.test(d.what) && d.fault !== "solid below what is drawn"),

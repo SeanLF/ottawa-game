@@ -16,7 +16,7 @@ import { BELLY, block, face, heap, raise, sheet } from "./masonry.ts";
 import { appear, type Held } from "../draw/batch.ts";
 import bridges from "../old/bridges.json" with { type: "json" };
 import { type Open, within } from "./parapet.ts";
-import { RAILS, railOn, railsAlong, SUNK } from "./rails.ts";
+import { RAILS, railOn, railsAmong, SUNK } from "./rails.ts";
 import { past } from "../core/past.ts";
 import { type Solid, solidAt } from "../core/solid.ts";
 import { onBridge } from "../old/quay.ts";
@@ -278,7 +278,7 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
   });
   scene.add(group);
 };
-export const deck = (scene: THREE.Object3D, d: Deck) => {
+export const deck = (scene: THREE.Object3D, d: Deck, decks: readonly Deck[] = [d]) => {
   if (d.closed) {
     hall(scene, d);
     return;
@@ -326,7 +326,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   const low = raise(dark);
   group.add(low);
   const { top: high, thick } = RAILS[railOn(d)];
-  for (const [a, b] of railsAlong(d))
+  for (const [a, b] of railsAmong(d, decks))
     block(walls, [a[0], a[1], a[2] - SUNK], [b[0], b[1], b[2] - SUNK], thick, high + SUNK, kind, -99);
   for (const r of d.rings) {
     let far = 0;

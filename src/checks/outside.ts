@@ -18,9 +18,9 @@ import { office, PLACE } from "../parts/postoffice.ts";
 import type { sheet } from "../parts/sheet.ts";
 import { railings, type Spiral } from "../stairs/spiral.ts";
 import type { Deck } from "../bridge/decks.ts";
-import { type RailKind, RAILS, railsAlong, slopeOf } from "../bridge/rails.ts";
+import { type RailKind, RAILS, railOn, railsAlong, railsAmong, slopeOf } from "../bridge/rails.ts";
 import type { Solid } from "../inside/solids.ts";
-import { endsOf, railsOf, runsOf } from "../player/rails.ts";
+import { endsOf, railsOf } from "../player/rails.ts";
 import { abutments } from "../bridge/abutment.ts";
 import type { Edge } from "../bridge/parapet.ts";
 import { nearestPoint } from "../core/solid.ts";
@@ -76,29 +76,13 @@ const placed = ({ rings, truss }: Built, kind: string, run: Run): string => {
   if (chords.some((c) => nextTo(run, c))) return "rail at a truss";
   return steepness(run) > STEEP ? "steep rail" : `${kind} rail`;
 };
-export const bridgeSolids = (d: Built): Solid[] => [
-  ...runsOf([d]).flatMap(({ kind, runs }) =>
-    runs.flatMap((run) => solidsIn(placed(d, kind, run), railEdges(slopeOf(run), RAILS[kind].top))),
+export const bridgeSolids = (d: Built, all: readonly Built[] = [d]): Solid[] => [
+  ...railsAmong(d, all).flatMap((run) =>
+    solidsIn(placed(d, railOn(d), run), railEdges(slopeOf(run), RAILS[railOn(d)].top)),
   ),
   ...solidsIn("truss", railsOf([{ ...d, rings: [] }])),
   ...solidsIn("abutment", endsOf([d])),
 ];
-const nameOf = (d: Built): string => d.name || "a bridge without a name";
-export const opened = (all: readonly Built[]): Difference[] => {
-  const held = runsOf(all);
-  return runsOf(all.map((d) => ({ ...d, roads: [] }))).flatMap(({ runs }, n) => {
-    const own = new Set(held[n].runs.map(String)),
-      drawn = new Set(railsAlong(all[n]).map(String));
-    return runs
-      .filter((run) => drawn.has(String(run)) && !own.has(String(run)))
-      .map(() => ({
-        hall: nameOf(all[n]),
-        what: "rail across another road",
-        fault: "drawn and not solid" as const,
-        off: RAILS[held[n].kind].top,
-      }));
-  });
-};
 export const stairSolids = (s: Spiral): Solid[] => solidsIn("rail", railings(s));
 interface Level {
   rings: readonly (readonly (readonly number[])[])[];

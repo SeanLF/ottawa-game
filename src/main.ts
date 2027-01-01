@@ -410,7 +410,7 @@ void laid.then(async () => {
     const [near, rest] = parted(left, me.x, me.y, spare ? tablet.bridgeReach : Infinity);
     left = rest;
     for (const d of near) {
-      deck(all, d);
+      deck(all, d, decks);
       const g = all.children[all.children.length - 1],
         held = gather(scene, g, SHARED);
       doors.stands(held);
