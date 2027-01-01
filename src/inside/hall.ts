@@ -16,7 +16,7 @@ import { elevator } from "./elevator";
 import type { Inside } from "./index";
 import { paned } from "./panes.ts";
 import { filesFor, modelsOf, seating } from "./seating.ts";
-import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
+import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, tallOf, vacant, wallsOf } from "./fittings";
 import type { Piece } from "./furnish";
 import { hung, looked, plateOf } from "./pictures";
 import type { Guest } from "./guests";
@@ -117,13 +117,15 @@ export const hall = (
     prep = ready(renderer, scene, camera, () => {});
   const plan = {
     ...bare,
-    stories: bare.stories.map((s) => ({
-      ...s,
-      walls: [
-        ...s.walls,
-        ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])]),
-      ],
-    })),
+    stories: bare.stories.map((s) => {
+      const held = things.flatMap((t) =>
+        wallsOf([t], s.level).map(([ax, ay, bx, by]): [Segment, number] => [
+          [...page([ax, ay]), ...page([bx, by])],
+          tallOf(t) ?? s.ceiling - s.floor,
+        ]),
+      );
+      return { ...s, walls: [...s.walls, ...held.map(([line]) => line)], low: new Map(held) };
+    }),
   };
   const opened = new Set<number>();
   let entered = "",
@@ -163,13 +165,13 @@ export const hall = (
       ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 }))),
     ].map((p) => {
       const [x, y] = page(p.at as [number, number]);
-      return { x, y, z: h.street + heightOf(h, p.level), r: p.r };
+      return { x, y, z: h.street + heightOf(h, p.level), r: p.r, ...("tall" in p && { tall: p.tall }) };
     }),
     pots = h.plants.map((p) => {
       const [x, y] = page(p.at);
       return { x, y, z: h.street + heightOf(h, p.level), r: p.r };
     });
-  const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] =>
+  const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number; tall?: number }[] =>
     [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
   const places = seatsIn(things),
     seat = (s: (typeof places)[number]): Seat => {

@@ -1,9 +1,8 @@
 import { bodyAt, farFromWalls, wallsNear } from "../core/room.ts";
 import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../inside/blueprint.ts";
 import { escalator } from "../inside/escalators.ts";
-import { fit, type Kit, laidOf, roundsOf, type Stuff, wallsOf } from "../inside/fittings.ts";
+import { fit, type Kit, kitOf, laidOf, roundsOf, tallOf, wallsOf } from "../inside/fittings.ts";
 import { lanes } from "../inside/lanes.ts";
-import { Mason } from "../inside/mason.ts";
 import { type Plan, rules, type Segment } from "../inside/plan.ts";
 import { railing, railingsOf } from "../inside/railings.ts";
 import { raise } from "../inside/raise.ts";
@@ -29,23 +28,7 @@ const STEP = 0.4,
     [-GRAIN, 0],
     [0, GRAIN],
     [0, -GRAIN],
-  ],
-  STUFFS = [
-    "stone",
-    "vault",
-    "trim",
-    "marble",
-    "carpet",
-    "wood",
-    "metal",
-    "cloth",
-    "moss",
-    "ruby",
-    "paint",
-    "glow",
-    "glass",
-    "frost",
-  ] satisfies Stuff[];
+  ];
 type Ground = (x: number, y: number, z: number) => number | null;
 type Free = (x: number, y: number, z: number) => boolean;
 const flood = (seeds: readonly Spot[], ground: Ground, free: Free): Set<number> => {
@@ -65,7 +48,6 @@ const flood = (seeds: readonly Spot[], ground: Ground, free: Free): Set<number> 
     }
   return seen;
 };
-const kitOf = (): Kit => Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;
 const drawnIn = (kit: Kit): Triangle[] => Object.values(kit).flatMap(trianglesOf);
 
 const jambsOf = (plan: Plan): Record<number, Segment[]> =>
@@ -89,7 +71,12 @@ const solidsIn = (h: Stage, plan: Plan, things: ReturnType<typeof laidOf>): Plac
     fitted = plan.stories.flatMap((s) =>
       things.flatMap((t) =>
         wallsOf([t], s.level).map(
-          (line): Solid => ({ kind: t.kind, line, foot: s.floor - h.street, tall: s.ceiling - s.floor }),
+          (line): Solid => ({
+            kind: t.kind,
+            line,
+            foot: s.floor - h.street,
+            tall: tallOf(t) ?? s.ceiling - s.floor,
+          }),
         ),
       ),
     );
