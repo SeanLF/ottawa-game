@@ -14,7 +14,9 @@ import { homes, stayed } from "./homes";
 import { house as houseOf } from "./house";
 import { tree as treeOf } from "./tree";
 import { land as landOf } from "./land";
-import { ROW, uSprout, uThin } from "./look";
+import { ROW, uNearer, uSprout, uThin } from "./look";
+import { drawnHigh, shareOf } from "../draw/drawn";
+import rules from "../draw/drawn.json" with { type: "json" };
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan, REGION } from "./plan";
 import { surface, watered, wild } from "./wet";
@@ -329,6 +331,7 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     open = Math.min(1, open + dt / OPENING);
     group.visible = true;
     const eye = { x: me.x, y: me.y, up: me.lift },
+      nearer = shareOf(rules.far, drawnHigh()),
       changed = cover.step(
         dt,
         clock,
@@ -341,9 +344,11 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
     if ((visible || !there(me.x, me.y)) && !near.step(me.x, me.y)) wide.step(me.x, me.y);
     turn();
     drawn.step(me.x, me.y, clock);
-    const moved = changed || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE;
+    const moved =
+      changed || nearer !== uNearer.value || Math.hypot(eye.x - seen.x, eye.y - seen.y, eye.up - seen.up) > STRIDE;
     if (moved) {
-      nodes = cover.nodes(eye);
+      uNearer.value = nearer;
+      nodes = cover.nodes(eye, nearer);
       seen = eye;
     }
     thin(moved);

@@ -132,7 +132,7 @@ import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./sky/shade";
-import { begin, initial, judge } from "./draw/sharp";
+import { begin, draws, initial, judge } from "./draw/sharp";
 import {
   constrained,
   detailChoice,
@@ -264,6 +264,7 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600),
 lifts(renderer);
 scene.add(life);
 renderer.setPixelRatio(sharp);
+draws(innerHeight, sharp);
 const heaven = gpu.sky(scene),
   airSteps = weather(scene, (x, y) => beyond.now?.height(x, y) ?? 0),
   day = daylight(heaven, still),
@@ -1714,6 +1715,7 @@ const standingTrees = (): boolean =>
 const fit = (): void => {
   if (camera.aspect === innerWidth / innerHeight) return;
   renderer.setSize(innerWidth, innerHeight);
+  draws(innerHeight, sharp);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 };
@@ -1783,6 +1785,7 @@ const measure = (raw: number): void => {
   const next = pixels();
   if (next !== sharp) {
     sharp = next;
+    draws(innerHeight, sharp);
     renderer.setPixelRatio(halved ? sharp / 2 : sharp);
   }
 };

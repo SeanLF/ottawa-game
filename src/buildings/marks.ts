@@ -5,6 +5,8 @@ import type { Dial } from "../parts/clock.ts";
 import type { Through } from "../through/open.ts";
 import looks from "../parts/looks.json" with { type: "json" };
 import type { Level } from "./landmark-model.ts";
+import { shareOf } from "../draw/drawn.ts";
+import rules from "../draw/drawn.json" with { type: "json" };
 
 type City = "today" | "solarpunk";
 export interface Mark {
@@ -51,8 +53,10 @@ export const LEVELS: [Level, number][] = [
     ["far", 12000],
   ],
   WITHOUT: typeof LEVELS = [LEVELS[0], ["near", 260], LEVELS[3]];
-export const seenOn = (table: typeof LEVELS, high: number): typeof LEVELS =>
-  table.map(([level, to], at) => [level, at < table.length - 1 ? to * Math.min(1, high / PICTURE.high) : to]);
+export const seenOn = (table: typeof LEVELS, high: number, file = ""): typeof LEVELS => {
+  const share = shareOf(table === WITHOUT || rules.crude.includes(file) ? rules.plain : rules.middle, high);
+  return table.map(([level, to], at) => [level, at < table.length - 1 ? to * share : to]);
+};
 const read = (file: string): Promise<Mark[]> =>
   fetch(`/models/${file}`).then((answer) => (answer.ok ? (answer.json() as Promise<Mark[]>) : []));
 export const marks = async (): Promise<Mark[]> =>

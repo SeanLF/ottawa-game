@@ -8,6 +8,7 @@ import { type Crown, keepOut } from "../core/around";
 import { drawnShape } from "./drawn-shape.ts";
 import { me, stands, uni } from "../core/core";
 import { phone, spare, tablet } from "../detail/settings";
+import { drawnHigh } from "../draw/drawn";
 import { boxOf, holds as inRing } from "../rinks/ice";
 import { dreamAt } from "../draw/wave.ts";
 import { LEVELS, marks, seenOn, WITHOUT, type Mark } from "./marks.ts";
@@ -134,15 +135,20 @@ export const landmarks = async (scene: THREE.Scene) => {
       return [{ mark, all }];
     }),
   );
-  const high = phone ? Math.min(screen.width, screen.height) * Math.min(devicePixelRatio, 2) : Number.POSITIVE_INFINITY;
-  const levelsOf = new Map(
-    list.map((mark) => [
-      mark,
-      seenOn(mark.mid ? LEVELS : WITHOUT, high).filter(
-        ([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true),
-      ),
-    ]),
-  );
+  let high = 0,
+    levelsOf = new Map<Placed, typeof LEVELS>();
+  const sized = (): void => {
+    if (high === drawnHigh()) return;
+    high = drawnHigh();
+    levelsOf = new Map(
+      list.map((mark) => [
+        mark,
+        seenOn(mark.mid ? LEVELS : WITHOUT, high, mark.file).filter(
+          ([tag]) => tag === "mid" || (mark.levels?.includes(tag) ?? true),
+        ),
+      ]),
+    );
+  };
   const clocks = list.flatMap((mark) => {
     if (!mark.dial && mark.file !== "peace-tower") return [];
     const made = clock(mark, mark.dial);
@@ -171,6 +177,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     missing: ((mark: Mark) => boolean) | undefined,
     { fine, spread, look }: { fine: boolean; spread: boolean; look: (x: number, y: number) => number },
   ) => {
+    sized();
     const wants: { mark: Placed; tag: Level; rank: number }[] = [];
     const dx = Math.cos(me.look),
       dy = Math.sin(me.look);

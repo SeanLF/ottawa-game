@@ -89,7 +89,7 @@ export const covering = (forget: number) => {
     return true;
   };
   const share = (i: number, j: number): number => cells.get(cellOf(i, j))?.share ?? 0;
-  const nodes = (eye: Eye): Node[] => {
+  const nodes = (eye: Eye, near = 1): Node[] => {
     const out: Node[] = [];
     const visit = (x: number, y: number, size: number): void => {
       const has = touched.has(home(size, x + size / 2, y + size / 2));
@@ -99,7 +99,7 @@ export const covering = (forget: number) => {
       }
       const dx = Math.max(x - eye.x, 0, eye.x - x - size),
         dy = Math.max(y - eye.y, 0, eye.y - y - size);
-      if (!has && Math.hypot(dx, dy, eye.up) > size * FINE) {
+      if (!has && Math.hypot(dx, dy, eye.up) > size * FINE * near) {
         out.push({ x, y, size });
         return;
       }
