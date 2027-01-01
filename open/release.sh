@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-SITE=${SITE:-https://bytown.pages.dev}
+PROJECT=${PROJECT:-bytown}
+SITE=${SITE:-https://$PROJECT.pages.dev}
 new=$(grep -oE 'assets/index-[^"]*\.js' dist-public/index.html | head -1)
 build=$(echo "$new" | sed 's/^assets\/index-//; s/\.js$//')
 [ -z "$(git status --porcelain)" ] || {
@@ -33,14 +34,19 @@ for k in tsc test smoke; do [ -e "$L/ok-$k" ] || {
   grep -E '^✖|^test at|rror TS' "$L/$k" | head >&2; exit 1
 }; done
 cat "$L/smoke"
-WRANGLER_HIDE_BANNER=true npx --yes wrangler@4 pages deploy dist-public --project-name bytown --branch main --commit-message Ottawa --commit-dirty=true >"$L/deploy" 2>&1 || {
+WRANGLER_HIDE_BANNER=true npx --yes wrangler@4 pages deploy dist-public --project-name "$PROJECT" --branch main --commit-message Ottawa --commit-dirty=true >"$L/deploy" 2>&1 || {
   echo "NOT ONLINE: deploy" >&2
   tail -20 "$L/deploy" >&2; exit 1
 }
 grep -E 'Uploaded|complete' "$L/deploy" || true
 for _ in $(seq 20); do
-  if curl -s "$SITE/" | grep -q "$new" && curl -s -X POST "$SITE/released" | grep -qF "$build"; then
-    echo "told: $build"; exit 0
+  if curl -s "$SITE/" | grep -q "$new"; then
+    [ "$PROJECT" = bytown ] || {
+      echo "online: $SITE $build"; exit 0
+    }
+    if curl -s -X POST "$SITE/released" | grep -qF "$build"; then
+      echo "told: $build"; exit 0
+    fi
   fi
   sleep 2
 done
