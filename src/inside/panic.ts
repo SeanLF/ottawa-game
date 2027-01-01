@@ -1,6 +1,6 @@
 import { me, uni } from "../core/core";
 import type { Folk, Order, Person } from "../people/folk";
-import { staying } from "../people/space.ts";
+import { staying } from "../core/outlined.ts";
 import { long } from "../games/zombies/soul.ts";
 import { cover, type Exit, heads, type Map as Known, mapped, nearest, reacts, type Way } from "./flight.ts";
 import type { Inside } from "./index";

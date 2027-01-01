@@ -285,6 +285,11 @@ export const cored = <T extends { x: number; y: number; outline?: Outlined }>(
   }
   return out;
 };
+export const staying = <T extends { x: number; y: number; outline?: Outlined; slides?: boolean }>(
+  posts: Iterable<T>,
+  x: number,
+  y: number,
+): (T | Core)[] => cored(posts, x, y).filter((post) => !("slides" in post && post.slides));
 export const resolved = (
   posts: readonly (Post & Pick<Partial<Stood>, "outline">)[],
   x: number,

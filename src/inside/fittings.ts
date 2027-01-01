@@ -39,7 +39,7 @@ export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
 const kind = z.strictObject({
   size: z.array(z.number()),
-  keeps: z.enum(["none", "turns", "plinth"]).optional(),
+  keeps: z.enum(["none", "turns", "plinth", "wall"]).optional(),
   seats: z.array(z.array(z.number())),
   every: z.number().optional(),
   deep: z.boolean().optional(),
@@ -85,6 +85,7 @@ export const laidOf = (h: Pick<Blueprint, "things">): Laid[] =>
     );
   });
 export const hangs = (t: Laid): boolean => KINDS[t.kind].keeps === "none";
+export const onWall = (t: Laid): boolean => KINDS[t.kind].keeps === "wall";
 export const turnsItself = (t: Laid): boolean => KINDS[t.kind].keeps === "turns";
 export const isPlinth = (t: Laid): boolean => KINDS[t.kind].keeps === "plinth";
 const from = ({ at: [x, y], turn }: Laid, left: number, ahead: number): Point => [

@@ -11,6 +11,8 @@
   "body": 0.32,
   "core": 0.4,
   "apart": 0.25,
+  "round": 0.5,
+  "chord": 0.05,
   "pinch": 0.22,
   "clear": 0.02,
   "grid": 4,

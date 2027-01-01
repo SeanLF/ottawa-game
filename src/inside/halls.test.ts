@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { apart, doorsOf, gateOf, heightOf, monthsOf, partsOf, placed, planOf, staged, useIn } from "./blueprint.ts";
 import { nearestIn, type Outlined, type Stood } from "../core/outlined.ts";
-import { bodyAt, clearOf } from "../core/room.ts";
+import { bodyAt, clearOf, farFromWalls, wallsNear } from "../core/room.ts";
 import { offStands, type Room } from "../player/room.ts";
-import { type Kit, laidOf, seatsIn, type Stuff, vacant } from "./fittings.ts";
+import { type Kit, laidOf, onWall, seatsIn, type Stuff, vacant } from "./fittings.ts";
 import { hallStands } from "./outlines.ts";
 import { HALLS } from "./halls.ts";
 import { customerAt } from "./stalls.ts";
@@ -266,6 +266,14 @@ for (const h of HALLS.flatMap((one) =>
     }
     for (const p of h.people) if (p.act !== "sit") assert.ok(unstaffed(p.at, p.level), `${p.at} stands in something`);
   });
+  for (const t of things.filter(onWall))
+    test(`${h.name}: the ${t.kind} at ${t.at} lies flat on a wall that stops him`, () => {
+      const z = h.street + heightOf(h, t.level);
+      for (let left = -t.wide / 2; left <= t.wide / 2; left += 0.1) {
+        const [x, y] = page([t.at[0] - Math.sin(t.turn) * left, t.at[1] + Math.cos(t.turn) * left]);
+        assert.ok(farFromWalls(wallsNear([walk], x, y, bodyAt(z, 0, 1.7)), x, y) < 0.1, `no wall at ${left}`);
+      }
+    });
   if (h.lift)
     test(`${h.name}: the doors of the elevator are walls of their own, and both cars are alike`, () => {
       assert.deepEqual(

@@ -131,7 +131,7 @@
   "caption": {"size": [1.4, 0.2], "seats": [], "sort": "Museum and memorial"},
   "moose": {"size": [5, 5], "keeps": "none", "seats": [], "sort": "Museum and memorial"},
   "track": {"size": [6, 0.2], "keeps": "none", "seats": [], "sort": "Machines and screens"},
-  "mural": {"size": [10, 0.1], "keeps": "none", "seats": [], "sort": "Museum and memorial"},
+  "mural": {"size": [10, 0.1], "keeps": "wall", "seats": [], "sort": "Museum and memorial"},
   "showcase": {"size": [2.2, 0.72], "seats": [], "sort": "Shelves and display"},
   "shell": {"size": [0.9, 0.9], "seats": [], "sort": "Museum and memorial"},
   "pane": {"size": [4, 0.05], "keeps": "none", "seats": [], "sort": "Doors and screens"},

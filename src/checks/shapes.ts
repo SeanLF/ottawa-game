@@ -4,7 +4,7 @@ import type { Mesh as Three } from "three";
 import { type Hull, hullsOf, type Mesh, type Placing } from "../core/outline.ts";
 import settings from "../core/outline.json" with { type: "json" };
 import { monthsOf, type Stage, staged } from "../inside/blueprint.ts";
-import { fit, footOf, isPlinth, kitOf, type Laid, laidOf, turnsItself } from "../inside/fittings.ts";
+import { fit, footOf, isPlinth, kitOf, type Laid, laidOf, onWall, turnsItself } from "../inside/fittings.ts";
 import { HALLS } from "../inside/halls.ts";
 import { MADE, made } from "../inside/made.ts";
 import { shapeOf } from "../inside/outlines.ts";
@@ -39,7 +39,7 @@ const drawnAs = (t: Laid): Drawn => {
 };
 export const fittingShapes = (): Shape[] =>
   [...new Map(stages.flatMap(laidOf).map((t) => [shapeOf(t), t]))]
-    .filter(([, t]) => !turnsItself(t) && footOf(t) < HEAD)
+    .filter(([, t]) => !turnsItself(t) && !onWall(t) && footOf(t) < HEAD)
     .map(([id, t]) => {
       const drawn = drawnAs(t);
       return { id, drawn, hulls: hullsOf(drawn, isPlinth(t) ? PLINTH : undefined) };

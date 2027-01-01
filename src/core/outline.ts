@@ -27,6 +27,8 @@ const {
     grains: GRAINS,
     rise: RISE,
     apart: APART,
+    round: ROUND,
+    chord: CHORD,
   } = settings,
   FIELDS = 4,
   TRIANGLE = 8,
@@ -274,6 +276,23 @@ const ringOf = (at: Float64Array): Point[] => {
     });
   return [...new Set(own)].map((k) => [at[k], at[k + 1]]);
 };
+const rounded = (at: Float64Array, ring: readonly Point[]): Point[] =>
+  ring.flatMap((a, n) => {
+    const b = ring[(n + 1) % ring.length],
+      dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      long = Math.hypot(dx, dy);
+    if (long < ROUND) return [a];
+    let best = CHORD,
+      found = -1;
+    for (let k = 0; k < at.length; k += FIELDS) {
+      const beyond = ((at[k] - a[0]) * dy - (at[k + 1] - a[1]) * dx) / long;
+      if (beyond <= best) continue;
+      best = beyond;
+      found = k;
+    }
+    return found < 0 ? [a] : [a, [at[found], at[found + 1]]];
+  });
 interface Cut {
   x: number;
   y: number;
@@ -336,7 +355,7 @@ export const hulling = function* (
     if (cut) left.push(...halves(part, cut));
     else {
       const span = spanOf(part);
-      if (span.top * tall > RISE) out.push({ ring, ...span });
+      if (span.top * tall > RISE) out.push({ ring: rounded(part, ring), ...span });
     }
   }
   return out;
