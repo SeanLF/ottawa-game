@@ -14,18 +14,18 @@ const FRAME = 1 / 60,
   OUT = 3000,
   VISITS = 4,
   VISIT = 120_000;
-let renderer: THREE.WebGPURenderer;
+let real: THREE.WebGPURenderer, renderer: WebGLRenderer;
 beforeAll(async () => {
-  ({ renderer } = (await begin(document.createElement("canvas"))) as unknown as { renderer: THREE.WebGPURenderer });
-  renderer.setSize(64, 64, false);
-  lifts(renderer as unknown as WebGLRenderer);
+  ({ real, renderer } = await begin(document.createElement("canvas")));
+  real.setSize(64, 64, false);
+  lifts(renderer);
 });
-afterAll(() => renderer.dispose());
+afterAll(() => real.dispose());
 afterEach(() => {
   vi.restoreAllMocks();
 });
 const held = () => {
-  const { textures, geometries, attributes, total } = renderer.info.memory;
+  const { textures, geometries, attributes, total } = real.info.memory;
   return { textures, geometries, attributes, total, faces: faces.size() };
 };
 const peopled = (on: boolean): void => {
@@ -34,7 +34,7 @@ const peopled = (on: boolean): void => {
 };
 const arranged = async () => {
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 400),
-    mall = await inside(new THREE.Scene(), renderer as unknown as WebGLRenderer, camera),
+    mall = await inside(new THREE.Scene(), renderer, camera),
     [door] = mall.plan.doors,
     { floor } = mall.walk.story(door.level),
     step = (): void => {
@@ -67,7 +67,7 @@ const looked = async (at: Arranged, drawn: number): Promise<number> => {
     me.look = (k / DRAWN) * Math.PI * 2;
     at.camera.rotation.y = me.look - Math.PI / 2;
     at.step();
-    renderer.render(at.mall.scene, at.camera);
+    real.render(at.mall.scene, at.camera);
     people = Math.max(people, standing(at));
     if (k % DRAWN === 0) await new Promise((done) => setTimeout(done, 1));
   }
