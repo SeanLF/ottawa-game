@@ -81,9 +81,12 @@ export const faces = lender(
   load,
   (id) => {
     if (stays.has(id)) return;
-    void forget<Fine>(`fine ${id}`)?.then(({ geometry, goes, spans }) => {
-      for (const one of [geometry, goes, spans]) one.dispose();
-    });
+    void forget<Fine>(`fine ${id}`)?.then(
+      ({ geometry, goes, spans }) => {
+        for (const one of [geometry, goes, spans]) one.dispose();
+      },
+      () => {},
+    );
   },
   { most: FACES, rests: heads.rests },
 );

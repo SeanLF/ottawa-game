@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core/core";
+import { crowds as companies } from "../people/crowds.ts";
 import { type Folk, folk } from "../people/folk";
 import { happen } from "../core/happens";
 import { banks, type Seat, SITS } from "../seats/places.ts";
@@ -601,6 +602,7 @@ export const hall = (
       gone = true;
       if (begun) performance.mark(`hall ${h.id} left`);
       dropScene(scene);
+      companies.end(scene);
       lift?.drop();
       turns?.drop();
       court?.drop();

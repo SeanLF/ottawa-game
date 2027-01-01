@@ -33,6 +33,14 @@ export const lender = <T>(make: (id: string) => Promise<T>, free: (id: string) =
       free(id);
     };
   return {
+    size: (): number => held.size,
+    back: (id: string, user: User): void => {
+      const one = held.get(id);
+      if (!one?.users.includes(user)) return;
+      one.users = one.users.filter((u) => u !== user);
+      if (!one.users.length) held.delete(id);
+      user.leave(() => done(id));
+    },
     wants: (id: string, now: number): void => {
       const one = held.get(id);
       if (one) one.at = now;

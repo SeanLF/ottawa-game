@@ -128,3 +128,28 @@ test("a face whose shader is being built keeps its place, however long nobody wa
   built = true;
   assert.ok(borrow("c", 9000, user()));
 });
+test("a crowd that ends gives back its faces, and a face that nobody wears is let go", async () => {
+  const freed: string[] = [],
+    left: string[] = [],
+    { borrow, back, size } = lender(
+      async (id) => id,
+      (id) => freed.push(id),
+      { most: 2, rests: 2000 },
+    ),
+    wears = (name: string) =>
+      user((done) => {
+        left.push(name);
+        done();
+      }),
+    [mall, city] = [wears("mall"), wears("city")];
+  void borrow("a", 0, mall);
+  void borrow("a", 0, city);
+  void borrow("b", 0, mall);
+  await settled();
+  back("a", mall);
+  back("b", mall);
+  back("b", mall);
+  assert.deepEqual([left, freed, size()], [["mall", "mall"], ["b"], 1]);
+  back("a", city);
+  assert.deepEqual([freed, size()], [["b", "a"], 0]);
+});

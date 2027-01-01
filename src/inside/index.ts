@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { TODAY } from "../cities/city";
 import { me, uni } from "../core/core";
+import { crowds as companies } from "../people/crowds.ts";
 import { type Folk, folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../core/world";
@@ -183,6 +184,7 @@ export const inside = async (
     const both = Object.values(sets),
       maps = both.flatMap(({ map }) => map ?? []);
     prep.stop();
+    companies.end(scene);
     const old = taken(
       scene,
       stays,
