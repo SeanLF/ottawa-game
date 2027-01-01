@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MeshoptSimplifier } from "meshoptimizer";
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { unseen } from "./marks.ts";
 import { thinAt, thinnedFor, thinner } from "./thin.ts";
 
@@ -53,4 +54,24 @@ test("the far end of one building is thin while its near end is whole", () => {
   assert.notEqual(far.piece.geometry, far.whole);
   thinnedFor(thing, { x: 400, y: 0, z: 0 }, 368);
   assert.equal(far.piece.geometry, far.whole);
+});
+test("a wall of small loose stones stays closed, because whole courses fell out of the Library", () => {
+  const stones = Array.from({ length: 24 * 24 }, (_, k) =>
+      new THREE.BoxGeometry(0.25, 0.25, 0.1).translate((k % 24) * 0.25, Math.floor(k / 24) * 0.25, (k % 3) * 0.02),
+    ),
+    whole = mergeGeometries(stones);
+  whole.computeBoundingSphere();
+  const front = (g: THREE.BufferGeometry): number => {
+    const { position } = g.attributes,
+      index = g.index!.array,
+      at = (k: number) => [position.getX(index[k]), position.getY(index[k])];
+    let sum = 0;
+    for (let k = 0; k < index.length; k += 3) {
+      const [a, b, c] = [at(k), at(k + 1), at(k + 2)];
+      sum += Math.max(0, (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+    }
+    return sum;
+  };
+  for (const { geometry } of thinner(MeshoptSimplifier, whole, still))
+    assert.ok(front(geometry) > 0.97 * front(whole), `${front(geometry)} of ${front(whole)} square metres`);
 });

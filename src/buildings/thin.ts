@@ -22,6 +22,7 @@ const sidesOf = (shape: THREE.BufferGeometry): { list: Float32Array; width: numb
       for (let c = 0; c < 3; c += 1) list[k * width + n * 3 + c] = a.getComponent(k, c);
   return { list, width };
 };
+export const thins = (file: string): boolean => rules.models.includes(file);
 export const thinner = (
   simplifier: typeof MeshoptSimplifier,
   shape: THREE.BufferGeometry,
@@ -37,8 +38,6 @@ export const thinner = (
     const weights = Array.from({ length: width }, () => error / rules.change),
       [kept] = simplifier.simplifyWithAttributes(last, metres, 3, list, width, weights, null, 0, error, [
         "ErrorAbsolute",
-        "Permissive",
-        "Prune",
       ]);
     if (!kept.length || kept.length > last.length * rules.worth) continue;
     last = kept.slice();

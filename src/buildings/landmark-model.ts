@@ -111,7 +111,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     { glassy, solid },
     { MeshoptSimplifier },
     { shadeMesh },
-    { thinner },
+    { thinner, thins: thinned },
     { phone },
   ] = await Promise.all([
     import("../packed/binary.ts"),
@@ -131,7 +131,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
   const shade = (g: THREE.BufferGeometry, place: THREE.Matrix4) =>
     phone ? shadeMesh(MeshoptSimplifier, g, place, oneCopy) : undefined;
   const thins = (g: THREE.BufferGeometry, place: THREE.Matrix4) =>
-    phone && tag !== "far" ? thinner(MeshoptSimplifier, g, place, oneCopy) : [];
+    phone && tag !== "far" && thinned(file) ? thinner(MeshoptSimplifier, g, place, oneCopy) : [];
   special = {
     glass_window: glass,
     glass_clear: clear,
