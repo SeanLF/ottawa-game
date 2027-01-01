@@ -1,6 +1,8 @@
 import type * as THREE from "three";
 import { among, atPoint } from "../cities/city";
 import { me } from "../core/core";
+import { oldWave } from "../core/past";
+import { sameAsBefore } from "../core/same";
 import { world } from "../core/world";
 import { raise } from "../bridge/raised";
 import { porched } from "../through";
@@ -79,7 +81,7 @@ export const buildings = ({
   const knocks = HALLS.filter((h) => h.visits).map(knock);
   let view: ReturnType<typeof portal> | null = null;
   const lens = (): ReturnType<typeof portal> => (view ??= portal(renderer));
-  const nearest = (x: number, y: number): { site: Site | null; far: number } => {
+  const search = (x: number, y: number): { site: Site | null; far: number } => {
     const shops = centre();
     let best: Site | null = null,
       least = shops ? apart(shops.outline, x, y) : Infinity;
@@ -92,6 +94,13 @@ export const buildings = ({
       }
     }
     return { site: best, far: least };
+  };
+  const standing = sameAsBefore();
+  let kept: ReturnType<typeof search> = { site: null, far: Infinity };
+  const nearest = (x: number, y: number): typeof kept => {
+    const wave = oldWave();
+    if (!standing([x, y, centre(), style(), past(), wave]) || wave) kept = search(x, y);
+    return kept;
   };
   const great = (x = me.x, y = me.y): Inside | null => {
     const { site } = nearest(x, y);
