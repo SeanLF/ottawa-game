@@ -1,6 +1,7 @@
 import { tune } from "../furniture/phases.ts";
 import { closes, type Piece } from "./shut.ts";
 import { way } from "../core/ways.ts";
+import { json } from "../core/fetch.ts";
 export interface Net {
   ways: number[][];
   trim: number[];
@@ -13,10 +14,7 @@ const kept = new Map<string, Promise<unknown>>();
 const once = <T>(url: string): Promise<T> => {
   const had = kept.get(url) as Promise<T> | undefined;
   if (had !== undefined) return had;
-  const made = fetch(url).then((r) => {
-    if (!r.ok) throw new Error(`${url} ${r.status}`);
-    return r.json() as Promise<T>;
-  });
+  const made = json<T>(url);
   kept.set(url, made);
   made.catch(() => kept.delete(url));
   return made;
