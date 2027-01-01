@@ -1,3 +1,5 @@
+import { sameAsBefore } from "../core/same.ts";
+
 export interface Moment {
   hidden: boolean;
   quiet: number;
@@ -5,22 +7,22 @@ export interface Moment {
   later?: boolean;
   held?: boolean;
 }
-const QUIET = 90;
+const QUIET = 90,
+  TENTHS = 10;
 export const unseen = ({ hidden, quiet, playing, later = false, held = false }: Moment): boolean =>
   !playing && !later && !held && (hidden || quiet >= QUIET);
 
 export const touches = (now = () => performance.now()) => {
-  let last = now(),
-    before = "";
+  const same = sameAsBefore();
+  let last = now();
   const touch = (): void => {
     last = now();
   };
   return {
     touch,
     quiet: () => (now() - last) / 1000,
-    felt: (pad: string, moving: boolean): void => {
-      if (moving || pad !== before) touch();
-      before = pad;
+    felt: (down: Iterable<string>, look: readonly number[], moving: boolean): void => {
+      if (!same([...down, ...look.map((v) => Math.round(v * TENTHS))]) || moving) touch();
     },
   };
 };

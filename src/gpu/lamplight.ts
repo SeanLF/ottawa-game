@@ -1,6 +1,6 @@
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 import ClusteredLightsNode from "three/addons/tsl/lighting/ClusteredLightsNode.js";
-import { LightsNode, type Node, type NodeBuilder } from "three/webgpu";
+import { LightsNode, type Node, type NodeBuilder, type NodeFrame } from "three/webgpu";
 import {
   BRDF_GGX,
   Fn,
@@ -31,6 +31,7 @@ type Builder = NodeBuilder & {
   lightsNode: { setupDirectLight(builder: unknown, node: unknown, data: unknown): void };
 };
 type Clustered = {
+  _compute: { count: number } | null;
   maxLightsPerCluster: number;
   _chunksPerCluster: number;
   _screenClusterIndex: I;
@@ -47,6 +48,16 @@ type Clustered = {
 };
 
 class LampLightsNode extends ClusteredLightsNode {
+  #empty: Clustered["_compute"] = null;
+  #size = 0;
+  override updateBefore(frame: NodeFrame): undefined {
+    const grid = this as unknown as Clustered,
+      dark = this.clusteredLights.length === 0;
+    if (dark && grid._compute && grid._compute === this.#empty && grid._compute.count === this.#size) return;
+    super.updateBefore(frame);
+    this.#empty = dark ? grid._compute : null;
+    this.#size = grid._compute?.count ?? 0;
+  }
   override setupLights(builder: NodeBuilder, lightNodes: never) {
     const node = this as unknown as Clustered;
     const shaped = builder as Builder;

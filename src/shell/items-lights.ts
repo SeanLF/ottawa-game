@@ -46,7 +46,7 @@ export const galleryLights = (scene: THREE.Scene, places: readonly Place[], show
     const night = uni.uNight.value;
     burning.place(shining(shown(), me.x, me.y));
     burning.glow(night, me.x, me.y);
-    heads.step(night, me, null, cars);
+    heads.step(night, me, null, () => cars);
     flashes.begin();
     bars.begin();
     for (const car of cars)

@@ -31,23 +31,31 @@ test("mouse, keys, a changed controller and his own movement count as touches, a
   );
   assert.equal(at(100, h.touch), 0);
   assert.equal(
-    at(200, () => h.felt("R2", false)),
+    at(200, () => h.felt(["R2"], [0, 0], false)),
     0,
   );
   assert.equal(
-    at(290, () => h.felt("R2", false)),
+    at(290, () => h.felt(["R2"], [0, 0], false)),
     90,
   );
   assert.equal(
-    at(300, () => h.felt("R2 A", false)),
+    at(300, () => h.felt(["R2", "A"], [0, 0], false)),
     0,
   );
   assert.equal(
-    at(310, () => h.felt("R2", false)),
+    at(310, () => h.felt(["R2"], [0, 0], false)),
     0,
   );
   assert.equal(
-    at(400, () => h.felt("R2", true)),
+    at(400, () => h.felt(["R2"], [0, 0], true)),
+    0,
+  );
+  assert.equal(
+    at(410, () => h.felt(["R2"], [0.04, -0.04], false)),
+    10,
+  );
+  assert.equal(
+    at(420, () => h.felt(["R2"], [0.06, 0], false)),
     0,
   );
 });
