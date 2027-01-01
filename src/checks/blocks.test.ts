@@ -252,6 +252,7 @@ const built = async (): Promise<Record<string, Record<string, Parts>>> => {
     wanted = tile;
     houses.show(0, 0, 0);
     await Promise.all(asked);
+    await new Promise((done) => setImmediate(done));
     const all = new Map<string, [number[][], number]>();
     grown.getObjectByName("nordic")?.traverse((o) => {
       const mesh = o as Mesh;

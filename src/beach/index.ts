@@ -10,6 +10,8 @@ import { layers, world } from "../core/world";
 import rules from "./beach.json" with { type: "json" };
 import { busy, type Plan, rally, strolling } from "./plan";
 import type { Asked } from "./sand.worker";
+import { resting } from "../draw/resting.ts";
+import { workerRest } from "../detail/settings.ts";
 import { type Beach, type Sands, WIDE } from "./shore";
 import { canvas, mesh, NET, type Shape, shapes } from "./things";
 
@@ -54,8 +56,13 @@ export const beaches = async (
   veil.visible = bed.visible = false;
   for (let k = 0; k < MOST; k += 1) bed.setVisibleAt(bed.addInstance(ids.ball[0]), false);
   scene.add(bed, veil);
-  let helper: Worker | null = null,
-    near: Beach | null = null,
+  const work = resting(
+    1,
+    () => new Worker(new URL("./sand.worker.ts", import.meta.url), { type: "module" }),
+    workerRest,
+    (message) => message ?? "the sand worker did not load",
+  );
+  let near: Beach | null = null,
     plan: Plan | null = null,
     courts: Net[] = [],
     looked = { x: 1e9, y: 1e9 },
@@ -155,8 +162,7 @@ export const beaches = async (
     uBeach.value.w = 0;
     if (!near) return;
     const { x, y } = near;
-    helper ??= help();
-    helper.postMessage({
+    void sand({
       beach: near,
       around: all.filter((b) => Math.abs(b.x - x) < WIDE && Math.abs(b.y - y) < WIDE),
       x0: Math.round(x) - WIDE / 2,
@@ -165,31 +171,31 @@ export const beaches = async (
         ...near.chairs.map(([cx, cy]) => ({ x: cx, y: cy, r: 2.5 })),
         ...nets.filter(([cx, cy]) => Math.hypot(cx - x, cy - y) < WIDE).map(([cx, cy]) => ({ x: cx, y: cy, r: 9.5 })),
       ],
-    } satisfies Asked);
+    });
   };
-  const help = (): Worker => {
-    const w = new Worker(new URL("./sand.worker.ts", import.meta.url), { type: "module" });
-    w.onmessage = ({
-      data,
-    }: MessageEvent<{ x: number; y: number; x0: number; y0: number; map: Uint8Array<ArrayBuffer>; plan: Plan }>) => {
-      if (near?.x !== data.x || near.y !== data.y) return;
-      const map = new THREE.DataTexture(data.map, WIDE, WIDE, THREE.RGFormat);
-      Object.assign(map, {
-        minFilter: THREE.LinearFilter,
-        magFilter: THREE.LinearFilter,
-        unpackAlignment: 1,
-        needsUpdate: true,
-      });
-      uEdges.value.dispose();
-      uEdges.value = map;
-      uBeach.value.set(data.x0, data.y0, WIDE, 1);
-      plan = data.plan;
-      share = -1;
-    };
-    w.onerror = (e) => {
-      console.warn("no beach", e.message);
-    };
-    return w;
+  type Sand = { x: number; y: number; x0: number; y0: number; map: Uint8Array<ArrayBuffer>; plan: Plan };
+  const sand = async (asked: Asked): Promise<void> => {
+    const data = await work<Sand | string>(asked);
+    if (typeof data === "string") console.warn("no beach", data);
+    else if (data === null) {
+      near = null;
+      looked = { x: 1e9, y: 1e9 };
+    } else laid(data);
+  };
+  const laid = (data: Sand): void => {
+    if (near?.x !== data.x || near.y !== data.y) return;
+    const map = new THREE.DataTexture(data.map, WIDE, WIDE, THREE.RGFormat);
+    Object.assign(map, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      unpackAlignment: 1,
+      needsUpdate: true,
+    });
+    uEdges.value.dispose();
+    uEdges.value = map;
+    uBeach.value.set(data.x0, data.y0, WIDE, 1);
+    plan = data.plan;
+    share = -1;
   };
   const act = (kind: number, name: string, seed: number, fast = 1): number[] => {
     const [first, count, fps] = folk.all[kind].acts[name] ?? folk.all[kind].acts.stand;
