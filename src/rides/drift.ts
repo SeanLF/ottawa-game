@@ -1,3 +1,5 @@
+import { happen } from "../core/happens.ts";
+import { type Step, stepIn } from "../core/steps.ts";
 import rules from "./drift.json" with { type: "json" };
 
 export interface Sample {
@@ -31,3 +33,28 @@ export const sliding = (
 export const driftHint = (seconds: number, p: Sample | null): boolean =>
   seconds >= rules.hint.seconds && p?.kind === "car" && p.speed * 3.6 > rules.hint.speed && p.drift <= rules.drift;
 export const driving = { seconds: 0, found: false, now: null as Sample | null, slide: null as Slide | null };
+
+export const drifting = <R extends string>({
+  still,
+  open,
+  pose,
+  seated,
+  engined,
+}: {
+  still: boolean;
+  open: () => boolean;
+  pose: () => { ride: R | null; trips: unknown; stands: unknown; speed: number; drift: number; sits: unknown };
+  seated: () => unknown;
+  engined: (ride: R) => unknown;
+}): Step =>
+  stepIn("move", "drift", ({ dt }) => {
+    if (still || !open()) return;
+    const { ride, trips, stands, speed, drift, sits } = pose();
+    const p = ride && engined(ride) && !trips && !sits && stands && !seated() ? { kind: ride, speed, drift } : null;
+    driving.now = p;
+    if (p?.kind === "car" && speed > 0) driving.seconds += dt;
+    const { next, done } = sliding(driving.slide, p, dt);
+    driving.slide = next;
+    if (next?.fast && next.much > 0) driving.found = true;
+    if (done) happen("drifted", done.kind, done.much);
+  });
