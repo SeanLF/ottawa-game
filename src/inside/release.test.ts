@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { lasting, leaveOnly, release } from "./release.ts";
+import { lasting, release, taken } from "./release.ts";
 
 const watched = () => {
   const gone = new Set<object>();
@@ -25,7 +25,8 @@ test("what a place made is let go, what other places use stays", () => {
     many = sees(new THREE.InstancedMesh(leaf, wood, 3)),
     home = new THREE.Group().add(new THREE.Mesh(own, plain), new THREE.Group().add(many));
   lasting.add(leaf).add(bark);
-  release([home], [plain, wood]);
+  for (const _ of release(taken(new THREE.Scene(), new Set(), [home]), [plain, wood], []))
+    assert.equal(home.children.length, 0);
   assert.deepEqual(gone, new Set([own, many, picture, plain, wood]));
   assert.equal(home.children.length, 0);
 });
@@ -39,7 +40,8 @@ test("the doors stay in an emptied place, the people do not", () => {
   scene.add(door);
   const stays = new Set<THREE.Object3D>(scene.children);
   scene.add(crowd, new THREE.HemisphereLight());
-  leaveOnly(scene, stays);
+  const out = taken(scene, stays, []);
   assert.deepEqual(scene.children, [door]);
+  for (const _ of release(out, [], []));
   assert.deepEqual(gone, new Set([crowd]));
 });

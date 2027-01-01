@@ -32,7 +32,8 @@ export const ready = (
 ) => {
   const jobs: Work[] = [],
     known = new WeakSet<THREE.Object3D>();
-  let fresh: THREE.Mesh[] = [];
+  let fresh: THREE.Mesh[] = [],
+    compiling = false;
   const pictures = function* (materials: ReadonlySet<THREE.Material>): Work {
     for (const m of materials)
       for (const t of Object.values(m))
@@ -63,14 +64,14 @@ export const ready = (
     if (!fresh.length) return;
     const batch = fresh;
     fresh = [];
-    let waiting = true;
+    compiling = true;
     sizesLamps(renderer as THREE.WebGLRenderer, scene);
     void prepare(scene, camera, batch)
       .catch((error) => reportError(error))
       .finally(() => {
-        waiting = false;
+        compiling = false;
       });
-    while (waiting) yield "wait";
+    while (compiling) yield "wait";
   };
   let left = 0,
     spent = 0;
@@ -102,6 +103,11 @@ export const ready = (
     shaders,
     run,
     busy: () => jobs.length > 0,
+    compiling: () => compiling,
+    stop: () => {
+      jobs.length = 0;
+      fresh = [];
+    },
     spent: () => spent,
   };
 };

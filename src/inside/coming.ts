@@ -36,7 +36,14 @@ export const gait = () => {
   };
 };
 export const slow = ({ speed }: Pick<Gait, "speed">): boolean => speed < FAST;
-export const left = (place: keyof typeof LEFT, far: number, called: boolean): boolean => far > LEFT[place] && !called;
+export const left = (far: number, called: boolean): boolean => far > LEFT.far && !called;
+export const leaving = (around = AROUND) => {
+  let calm = 0;
+  return (dt: number, g: Gait): boolean => {
+    calm = g.nears > STILL || g.far < around + LEFT.beyond ? 0 : calm + dt;
+    return calm >= LEFT.calm && g.far > g.speed * LEFT.back;
+  };
+};
 export const down = ({ lift }: Pick<Gait, "lift">): boolean => lift < LOW;
 const secs = ({ far, nears }: Gait): number => (nears > STILL ? far / nears : Infinity);
 export const comes = (g: Gait, around = AROUND): boolean => slow(g) && down(g) && (g.far < around || secs(g) < AHEAD);

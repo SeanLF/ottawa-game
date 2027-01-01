@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALM, comes, type Gait, gait, HASTE, left, share } from "./coming.ts";
+import { CALM, comes, type Gait, gait, HASTE, leaving, left, share } from "./coming.ts";
 
 const FRAME = 1 / 60,
-  GAP = 30,
   stands = (far: number, more: Partial<Gait> = {}): Gait => ({ far, nears: 0, speed: 0, lift: 0, ...more });
 const goes = (speed: number, from: number, work: number): { left: number; most: number } => {
   const step = gait();
@@ -52,13 +51,31 @@ test("nothing begins while he flies low and fast past a door", () => {
   for (let x = -300; x < 300; x += 1) begun ||= comes(step(FRAME, x, 0, 1, Math.hypot(x, 15)));
   assert.equal(begun, false);
 });
-test("a place is let go beyond where it begins to be built, and never while it is asked for", () => {
-  const began = [...Array(400).keys()].filter((far) => comes(stands(far, { speed: 12.9, nears: 12.9 }))).at(-1) ?? 0;
-  assert.ok(began > 90);
-  assert.equal(left("mall", began + GAP, false), false);
-  for (const place of ["hall", "mall"] as const) {
-    assert.equal(left(place, 0, false), false);
-    assert.equal(left(place, 250, false), true);
-    assert.equal(left(place, 250, true), false);
+
+const walks = (speed: number, from: number, secs: number, around?: number) => {
+  const step = gait(),
+    gone = leaving(around);
+  for (let t = 0; t < secs; t += FRAME) {
+    const far = from + speed * t;
+    if (gone(FRAME, step(FRAME, far, 0, 0, far))) return { t, far };
   }
+  return null;
+};
+test("a mall he walks or runs away from is let go within seconds, and it does not begin again there", () => {
+  for (const speed of [1.7, 5.5, 12]) {
+    const at = walks(speed, 1, 60, 12);
+    assert.ok(at && at.far >= 30 && at.far < 90, `${speed} m/s: ${at?.far} m`);
+    assert.equal(comes(stands(at.far, { speed, nears: -speed }), 12), false);
+  }
+  const far = walks(5.5, 1, 60)?.far ?? 0;
+  assert.equal(comes(stands(far)), false);
+});
+test("it stays while he is near the door or comes back to it", () => {
+  assert.equal(walks(0, 20, 60, 12), null);
+  assert.equal(walks(-1.7, 100, 50, 12), null);
+});
+test("a hall is let go far away, and never while it is asked for", () => {
+  assert.equal(left(120, false), false);
+  assert.equal(left(250, false), true);
+  assert.equal(left(250, true), false);
 });

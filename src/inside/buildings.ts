@@ -216,7 +216,7 @@ export const buildings = ({
       for (const s of sites) {
         const far = apart(s.outline, me.x, me.y),
           called = calls.id === s.h.id;
-        tend(s, (far < NEAR && (calm || s.now !== null)) || called, left("hall", far, called));
+        tend(s, (far < NEAR && (calm || s.now !== null)) || called, left(far, called));
         if (called) s.now?.begin(ASKED);
         if (s.now?.holds()) s.next?.begin(ASKED);
         s.now?.stands(true);
@@ -225,7 +225,7 @@ export const buildings = ({
       }
       const shops = mall();
       shops?.stands(!past());
-      if (shops && left("mall", apart(shops.outline, me.x, me.y), shops.holds())) shops.leave?.();
+      if (shops && left(apart(shops.outline, me.x, me.y), shops.holds())) shops.leave?.();
       row.step(dt, z, pace);
       for (const one of knocks) one();
       const h = at();

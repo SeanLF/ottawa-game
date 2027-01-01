@@ -5,12 +5,12 @@ import { type Folk, folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../core/world";
 import { build, type Built } from "./build";
-import { comes, gait, share } from "./coming";
+import { comes, gait, leaving, share } from "./coming";
 import { december } from "./december";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
 import { broughtBy } from "./plants";
-import { leaveOnly, release } from "./release.ts";
+import { release, taken } from "./release.ts";
 import { eats, full } from "./hours";
 import { house } from "./house";
 import { type Ceiling, ceilingOf } from "./lamps";
@@ -109,7 +109,9 @@ export const inside = async (
     sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) },
     crowds: Crowd[] = [];
   const begun = new Set<City>(),
-    coming = gait();
+    around = spare ? tablet.hallAround : undefined,
+    coming = gait(),
+    gone = leaving(around);
   let called = -Infinity;
   let afterHours = false,
     stirred = false,
@@ -174,32 +176,40 @@ export const inside = async (
   let stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const all: Promise<unknown>[] = [],
     came: Crowd[] = [];
+  let visit = 0;
   const leave = (): void => {
-    if (!begun.size || prep.busy() || clock - called < ASKED) return;
-    const both = Object.values(sets);
-    release(
-      both.flatMap((one) => [one.shell, one.rest]),
-      worn,
+    if (!begun.size || within() || prep.compiling() || clock - called < ASKED) return;
+    const both = Object.values(sets),
+      maps = both.flatMap(({ map }) => map ?? []);
+    prep.stop();
+    prep.add(
+      release(
+        taken(
+          scene,
+          stays,
+          both.flatMap((one) => [one.shell, one.rest]),
+        ),
+        [...worn],
+        [...brought, ...maps],
+      ),
     );
-    for (const one of brought) one.dispose();
-    for (const one of both) {
-      one.map?.dispose();
-      Object.assign(one, emptied());
-    }
-    leaveOnly(scene, stays);
+    for (const one of both) Object.assign(one, emptied());
     shine.show(null);
     models.shapes.clear();
     for (const list of [worn, brought, begun]) list.clear();
     for (const list of [crowds, came, all]) list.length = 0;
+    visit += 1;
     stands = null;
     seats = { of: null, all: [] };
     stirred = false;
+    performance.mark("hall left");
   };
   const people = function* (): Work {
+    const mine = visit;
     all.push(
       visitors(scene).then(
         (v) => {
-          stands = v;
+          if (mine === visit) stands = v;
         },
         (e) => {
           console.warn("nobody stands inside", String(e));
@@ -228,7 +238,7 @@ export const inside = async (
               placed: panic.placed,
               shut: () => panic.shut({ scene }),
             });
-            came.push({ level: s.level, folk: f, people: f.people });
+            if (mine === visit) came.push({ level: s.level, folk: f, people: f.people });
           },
           (e) => {
             console.warn("nobody inside", String(e));
@@ -410,8 +420,8 @@ export const inside = async (
         near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
       const g = coming(dt, me.x, me.y, me.lift, near),
         next = city();
-      if (!begun.has(next) && (inn || clock - called < ASKED || comes(g, spare ? tablet.hallAround : undefined)))
-        begin(next);
+      if (gone(dt, g) && !inn) leave();
+      if (!begun.has(next) && (inn || clock - called < ASKED || comes(g, around))) begin(next);
       else if (!spare && inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
         const { whole, open } = sets[next],
@@ -424,7 +434,7 @@ export const inside = async (
                 : { ms: open.size || now().whole ? SOON : FIRST, hurry: true }
               : share(g, whole ? 0 : WORK + paid - prep.spent());
         prep.run(open.size && !hold ? Math.min(ms, SOON) : ms, hurry);
-      }
+      } else prep.run(BITE);
       doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens);
       if (inn) me.indoors = walk.near(z).level;
       if (!inn && !peeked()) return;
