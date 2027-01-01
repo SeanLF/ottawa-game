@@ -84,6 +84,20 @@
     setInterval(measure, 1000);
   }
 </script>
+<script id="side">
+  /* Turned on its side, Safari on an iPhone sometimes leaves the page scrolled past its own edge: a black strip stays beside the picture. */
+  if (navigator.maxTouchPoints > 1) {
+    const line = document.querySelector("meta[name=viewport]"), whole = line.content;
+    let tries = 0;
+    setInterval(() => {
+      if (visualViewport.scale !== 1) return;
+      if (Math.abs(scrollX) < 1 && Math.abs(visualViewport.offsetLeft) < 1) { tries = 0; return; }
+      tries += 1;
+      if (tries < 4) scrollTo(0, scrollY);
+      else if (tries === 4) { line.content = "width=device-width"; setTimeout(() => { line.content = whole; }, 300); }
+    }, 500);
+  }
+</script>
 <script>
   {
     /* For some seconds after a release the page can be there before its scripts are. So while nothing stands yet, it asks again. */
