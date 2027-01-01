@@ -2,20 +2,19 @@ import { kinds } from "./draw/kinds";
 import { engined } from "./drink/state.ts";
 import { embassies } from "./embassies";
 import * as THREE from "three";
-import { day as date, days, lure, nooks } from "./day";
+import { day as date, days } from "./day";
 import { aftermath } from "./people/aftermath.ts";
 import { falls, tumbling } from "./physics/city.ts";
 import { colliding } from "./crash/city.ts";
 import type { Other } from "./crash/cars";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
-import { bulk } from "./people/bolt.ts";
 import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
-import { see, show } from "./core/view.ts";
+import { see } from "./core/view.ts";
 import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./core/steps.ts";
 import { type Block, raise, raze, SHARED } from "./city/block";
 import { emptied } from "./city/emptied";
@@ -24,7 +23,10 @@ import { growth } from "./city/growth";
 import { turns } from "./city/turns";
 import { sourced } from "./city/sourced";
 import { cover } from "./cover";
-import { cellsWithin, closed, NEAR, type Part, readyAt, step as unveil } from "./page/curtain";
+import { cellsWithin, NEAR, type Part, readyAt } from "./page/curtain";
+import { curtaining } from "./page/curtaining.ts";
+import { travelling } from "./page/travel.ts";
+import { opening } from "./page/opening.ts";
 import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
@@ -52,8 +54,6 @@ import { furniture } from "./furniture";
 import { houses } from "./houses";
 import { type Inside, inside } from "./inside";
 import { type Buildings, buildings } from "./inside/buildings";
-import * as justice from "./inside/justice";
-import type { Stand } from "./inside/rooms";
 import { around } from "./core/around";
 import { landmarks } from "./buildings/landmarks";
 import { lights as projections } from "./lights";
@@ -64,7 +64,6 @@ import { opensLab } from "./checks/lab.ts";
 import { placed as standing } from "./placed";
 import { sprout } from "./green/plants";
 import { aimer, flooring } from "./player/aim";
-import { hands } from "./player/hands";
 import { screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
@@ -84,17 +83,15 @@ import { gifts } from "./you/gifts.ts";
 import { meet } from "./you/meeting.ts";
 import * as dusk from "./chrome/dusk";
 import { taken } from "./player/taken";
-import { sirens } from "./player/calls";
 import { rows } from "./player/move";
 import { player } from "./player/player";
-import type { Placement } from "./player/arrival";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
 import { jet } from "./planes/jet";
 import { drifting } from "./rides/drift.ts";
 import { vehicleLamps } from "./traffic/all-lamps.ts";
 import { sky } from "./fly/sky.ts";
-import { calling, signal } from "./rides/call";
+import { calling } from "./rides/call";
 import { loading } from "./loads";
 import { atPeace } from "./taking/peace.ts";
 import { paving } from "./rides/paving";
@@ -113,8 +110,6 @@ import { drinking } from "./drink";
 import { serves, shopping } from "./shops";
 import { sweep } from "./shell/sweep";
 import { fuses } from "./draw/fuse";
-import { faultOf } from "./shell/faults";
-import { live } from "./shell/live";
 import { shell } from "./shell/shell";
 import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
@@ -127,7 +122,6 @@ import { nextHour } from "./sky/hours.ts";
 import { clockwork } from "./sky/skies";
 import { weather } from "./sky/weather.ts";
 import { stats } from "./page/stats";
-import { deaf, wakes } from "./sound/ear";
 import { listens } from "./sound/listens";
 import { hearing } from "./sound/hears.ts";
 import { heard } from "./events/mass/areas";
@@ -145,7 +139,18 @@ import { witness } from "./street/witness";
 import { watchers } from "./tricks/watchers.ts";
 import { remarks } from "./you/notices.ts";
 import { traffic } from "./traffic/traffic";
-import { type Transit, transit } from "./transit";
+import { assembly } from "./core/system.ts";
+import { joined } from "./core/joined.ts";
+import { ground } from "./city/port.ts";
+import { peopling } from "./people/system.ts";
+import { motoring } from "./traffic/system.ts";
+import { bussing } from "./transit/system.ts";
+import { chill, loads as loads_, riding, signed, still as still_, uncovered } from "./people/port.ts";
+import { birds, driven, loose, others, swept, takers } from "./traffic/port.ts";
+import { rushing } from "./player/rushing.ts";
+import { driven as driving, handing } from "./taking/driven.ts";
+import { hands } from "./player/hands";
+import { transit } from "./transit";
 import { settle, stairAt, stairs } from "./stairs";
 import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concourse";
 import { portals } from "./transit/portals";
@@ -164,7 +169,6 @@ import { pondAt } from "./water/skateway";
 import { events } from "./events";
 import { parade } from "./parade";
 import { barred, frozen, iceAt } from "./rinks/ice";
-import { inPool } from "./rinks/pools";
 import { rinks } from "./rinks";
 import { winter } from "./winter/winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./draw/wave";
@@ -207,7 +211,7 @@ const beat = pace(
     Number(ask.get("kick") ?? 0),
   ),
   { renderer } = gpu;
-let curtain = closed(performance.now());
+const curtain = curtaining(performance.now());
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600),
   scene = new THREE.Scene(),
   json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()),
@@ -252,10 +256,6 @@ const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } 
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
 );
-const joined = <T>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => {
-  for (const l of more) if (l) for (const p of l) all.push(p);
-  return all;
-};
 const decks: Deck[] = [],
   blocks = new Marked<string, Block>();
 const put = shell(scene, blocks),
@@ -326,7 +326,7 @@ const land = terrain(blocks, {
 if (ask.has("items")) (await import("./shell/items")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
 if (ask.has("corner"))
   (await import("./shell/corner")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
-const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.now?.people ?? [] });
+const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.port.people() });
 const seen = gpu.look(day.light, heaven.sun);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {
   decks.push(...l.decks);
@@ -449,7 +449,7 @@ const animals = demand("wild", () =>
         return ride ?? (laced ? "skates" : null);
       },
       trips: () => walker.pose().trips,
-      people: () => crowd.now?.people ?? [],
+      people: () => crowd.port.people(),
       child: (p) => crowd.now?.child(p) ?? true,
       grove: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.grove,
       his: {
@@ -474,43 +474,46 @@ const beds = bushes(
   },
   () => Boolean(me.dream),
 );
-const crowd = late(
-  "crowd",
-  started().then(() =>
-    folk(life, {
-      ...floor,
-      variety: () => curtain.phase === "open",
-      at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : land.at(x, y)),
-      posts: (x, y): { x: number; y: number; r: number; moving?: boolean }[] =>
-        joined(
-          land.posts(x, y, 1.6),
-          frost.posts(x, y),
-          beds(x, y),
-          wheels.now?.posts(x, y),
-          buses.now?.posts(x, y),
-          loads.posts(x, y),
-          crowd.now?.herd.flatMap(bulk),
-        ),
-      lure: lure(shown, () => chillOf(world.get().month, day.air().snow)),
-      nooks: nooks(shown),
-      rush: () => {
-        const { x, y, ride, down } = walker.pose(),
-          [vx, vy] = walker.drift();
-        return ride
-          ? {
-              x,
-              y,
-              vx,
-              vy,
-              berth: rows[ride].berth,
-              dread: (me.dream ? rows[ride].quiet : null) ?? rows[ride].dread,
-              down: down > 0,
-            }
-          : null;
-      },
-    }),
+const systemsOf = assembly((name, after, make) =>
+  late(
+    name,
+    after
+      ? started()
+          .then(() => pause(after))
+          .then(make)
+      : started().then(make),
   ),
 );
+systemsOf.give(ground, floor);
+systemsOf.give(still_, (x, y) => joined(land.posts(x, y, 1.6), frost.posts(x, y), beds(x, y)));
+systemsOf.give(loads_, (x, y) => loads.posts(x, y));
+systemsOf.give(
+  riding,
+  rushing(() => walker),
+);
+systemsOf.give(signed, shown);
+systemsOf.give(chill, () => chillOf(world.get().month, day.air().snow));
+systemsOf.give(uncovered, curtain.shown);
+systemsOf.give(birds, () => animals.now?.crossing() ?? []);
+systemsOf.give(
+  takers,
+  handing(() => takes, { alight: (id, at, habit) => crowd.port.alight(id, at, habit) }, runaway.from),
+);
+systemsOf.give(
+  driven,
+  driving(
+    () => walker,
+    () => takes,
+  ),
+);
+systemsOf.give(loose, () => {
+  const marching = pipers.now?.rounds() ?? [],
+    logs = loads.rounds();
+  return logs.length ? [...logs, ...marching] : marching;
+});
+systemsOf.give(swept, frost.swept);
+systemsOf.give(others, () => [...frost.small(), ...walker.train()]);
+const crowd = systemsOf.add(peopling(folk, life));
 const seats = late(
     "seats",
     started().then(() =>
@@ -612,60 +615,9 @@ const field = late(
     .then(() => import("./pitches"))
     .then(({ pitches }) => pitches(life, land.height)),
 );
-const wheels = late(
-  "wheels",
-  started()
-    .then(() => pause(500))
-    .then(() =>
-      traffic(life, {
-        ...floor,
-        people: () => {
-          const now = crowd.now;
-          const birds = animals.now?.crossing() ?? [];
-          return now
-            ? now.herd.length || birds.length
-              ? [...now.people, ...now.herd.flatMap(bulk), ...birds]
-              : now.people
-            : [];
-        },
-        drives: (r) => takes.drives(r),
-        loose: () => {
-          const marching = pipers.now?.rounds() ?? [],
-            logs = loads.rounds();
-          return logs.length ? [...logs, ...marching] : marching;
-        },
-        his: () => {
-          const { ride, face } = walker.pose();
-          return ride && taken.now
-            ? {
-                ...takes.body(ride),
-                joint: taken.now.joint,
-                face,
-                serves: taken.now.model in sirens || signal.halts > 0,
-                halts: signal.halts,
-              }
-            : null;
-        },
-        alight: (id, at, from, model) => {
-          const p = crowd.now?.alight(id, at);
-          if (p && !takes.enlist(p, model)) runaway.from(p, from);
-        },
-        swept: frost.swept,
-        buses: () => [...(buses.now?.rides ?? []), ...frost.small(), ...walker.train()],
-      }),
-    ),
-);
-const buses: { now: Transit | null } = late(
-  "buses",
-  started().then(() =>
-    transit(scene, {
-      ...floor,
-      crowd: () => crowd.now?.people ?? null,
-      cars: () => wheels.now?.rides ?? [],
-      lights: () => wheels.now?.lights ?? null,
-    }),
-  ),
-);
+const wheels = systemsOf.add(motoring(traffic, life));
+const buses = systemsOf.add(bussing(transit, scene));
+systemsOf.sealed();
 const crossed = late(
   "icecross",
   started().then(() => icecross(scene)),
@@ -701,7 +653,7 @@ const vehicles = () =>
   everyVehicle({
     rides: wheels.now?.rides,
     parked: wheels.now?.parked,
-    buses: coaches(buses.now?.rides ?? []),
+    buses: coaches(buses.port.rides()),
     machines: frost.small(),
   });
 const walker = player({
@@ -716,7 +668,7 @@ const walker = player({
   camera,
   mall: (x, y) => indoor?.at(x, y) ?? null,
   rides: vehicles,
-  named: (box) => wheels.now?.named(box) ?? "bus",
+  named: (box) => wheels.port.named(box) ?? "bus",
   yields: (box, dx, dy) => {
     const street = wheels.now,
       one = street?.rides.find((r) => r === box);
@@ -732,7 +684,7 @@ const walker = player({
   },
   clashes: (box, him, at, n) => crashed.met(box, him, at, n),
   decks,
-  people: () => crowd.now?.people ?? [],
+  people: () => crowd.port.people(),
   walks: started()
     .then(() => pause(1500))
     .then(walks),
@@ -846,7 +798,7 @@ const site = staging({
     townAt: (x, y) => townAt(x, y),
   }),
   play = games(site),
-  takes = taking(site, (x, y) => buses.now?.offers(x, y) ?? [], { canal: () => canal.now, board: walker.sit });
+  takes = taking(site, (x, y) => buses.port.offers(x, y), { canal: () => canal.now, board: walker.sit });
 const bars = drinking({
   walker,
   counter: () => {
@@ -950,9 +902,9 @@ tell.start({
   },
   bodies: () =>
     bodiesOf(
-      [...(wheels.now?.rides ?? []), ...frost.small()],
-      buses.now?.rides ?? [],
-      crowd.now?.people ?? [],
+      [...wheels.port.rides(), ...frost.small()],
+      buses.port.rides(),
+      crowd.port.people(),
       (x, y) => levelAt(floor, x, y) ?? 0,
     ),
 });
@@ -1044,8 +996,8 @@ const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const lampsLit = vehicleLamps(scene, {
   engined,
   long: (ride: keyof typeof rows) => rows[ride].long,
-  street: () => wheels.now?.rides ?? [],
-  buses: () => buses.now?.rides ?? [],
+  street: () => wheels.port.rides(),
+  buses: () => buses.port.rides(),
   boats: () => canal.now?.lamps() ?? [],
   flights: () => flights.now?.lamps() ?? [],
 });
@@ -1149,36 +1101,18 @@ let rest = true,
   clear = false;
 const townAt = (x: number, y: number): boolean =>
   readyAt(cellsWithin(x, y, NEAR, CELL), sourced, (i, j) => city.failed(i, j), doors.ready);
-const LONG = 500;
-const hide = (to: { x: number; y: number }): void => {
-  if (curtain.phase !== "open") return;
-  picture.paint();
-  cover.close(picture.shot(), to);
-  curtain = closed(performance.now());
-  sharpness.covered();
-  picture.covered();
-};
-const leave = (x: number, y: number, down = true, more: Placement = {}, cut = false): void => {
-  const open = curtain.phase === "open";
-  if (!cut && open && (Math.hypot(x - me.x, y - me.y) < LONG || townAt(x, y))) {
-    walker.leave(x, y, down, more);
-    return;
-  }
-  if (!cut) hide({ x, y });
-  me.indoors = null;
-  walker.put(x, y, { ...more, lift: more.lift ?? (down ? 0 : me.lift) });
-};
-const arrive = (to: Stand): void => {
-  const { x, y } = justice.stepsOf(to.hall) ?? to;
-  hide({ x, y });
-  me.indoors = null;
-  walker.put(x, y, {
-    then: () => {
-      indoor?.admit(to);
-      if (to.look !== null) walker.turn(to.look);
-    },
-  });
-};
+const { leave, arrive } = travelling({
+  curtain,
+  picture: {
+    paint: () => picture.paint(),
+    shot: () => picture.shot(),
+    covered: () => picture.covered(),
+  },
+  sharpness: { covered: () => sharpness.covered() },
+  townAt,
+  walker,
+  indoor: () => indoor,
+});
 const ui = chrome({
   me,
   still,
@@ -1198,7 +1132,7 @@ const ui = chrome({
   speed: walker.speed,
   limit: () =>
     engined(world.get().ride) && me.lift < 1 && me.indoors === null && me.dream < 0.5 && !past()
-      ? (wheels.now?.limit(me.x, me.y) ?? null)
+      ? wheels.port.limit(me.x, me.y)
       : null,
   street: () => walker.indoors()?.label(walker.eye() ?? 0) ?? put.books.named(me.x, me.y) ?? street,
   roads: ways,
@@ -1359,29 +1293,18 @@ if (broom) Object.assign(window, { broom });
 city.grow();
 const SETTLED = 4,
   UPLOAD = 18;
-const hears = (): void =>
-  wakes((yes) => {
-    if (see("mute") === yes && (yes || curtain.phase === "open")) show("mute", !yes);
-  });
-if (handheld) hears();
+const unveiled = opening({
+  curtain,
+  sharpness,
+  warm,
+  picture,
+  lacking: doors.lacking,
+  mine,
+});
 const reveal = (raw: number, now: number, clock: number): void => {
-  const { phase } = curtain;
-  if (phase === "open") return;
-  curtain = unveil(curtain, now, raw, needed());
-  if (phase === "work" && curtain.phase !== "work") frames.leap(SETTLED);
-  if (curtain.phase !== "open") return;
-  sharpness.opened(clock);
-  performance.mark("open");
-  warm.opened(now);
-  if (!handheld) hears();
-  window.setTimeout(() => {
-    show("mute", deaf());
-  }, 2500);
-  picture.opened(now);
-  if (!curtain.missing.length) return;
-  const lacking = `opened without ${[...curtain.missing, ...doors.lacking(NEAR)].join(", ")}`;
-  console.warn(lacking);
-  if (!still && !navigator.webdriver) void live.send(faultOf(lacking, buildOf(mine)));
+  const { rehearses, opens } = curtain.advance(now, raw, needed);
+  if (rehearses) frames.leap(SETTLED);
+  if (opens) unveiled(now, clock, opens);
 };
 const prepare = (raw: number, dt: number, now: number, clock: number): void => {
   const from = performance.now();
@@ -1416,7 +1339,7 @@ emotes.begin({
     site.view?.push(dx, dy);
   },
   crowd: () => crowd.now,
-  rides: () => wheels.now?.rides ?? [],
+  rides: () => wheels.port.rides(),
 });
 witness.begin({ crowd: () => crowd.now ?? null, solid: land.solid, serves: takes.law.is });
 watchers.begin(() => crowd.now ?? null);
@@ -1443,8 +1366,8 @@ aftermath.begin({
     site.view?.push(dx, dy);
   },
   covers: () => [
-    ...(wheels.now?.parked ?? []).filter((p) => p.car),
-    ...(wheels.now?.rides ?? []).filter((r) => r.fleet === "cars" && r.v < 0.3),
+    ...wheels.port.parked().filter((p) => p.car),
+    ...wheels.port.rides().filter((r) => r.fleet === "cars" && r.v < 0.3),
   ],
   up: takes.rises,
   high: takes.high,
@@ -1462,10 +1385,10 @@ const sounds = hearing({
   leaves: () => takes.law.leaves(),
   day: () => date().day,
   sky: () => day.air(),
-  crowds: () => (indoor?.aloft() ? [] : (crowd.now?.people ?? [])),
+  crowds: () => (indoor?.aloft() ? [] : crowd.port.people()),
   heard,
-  wheels: () => wheels.now?.rides ?? [],
-  buses: () => buses.now?.rides ?? [],
+  wheels: () => wheels.port.rides(),
+  buses: () => buses.port.rides(),
   paved: (x, y) => deckAt(x, y) !== null,
   ramps: () => (inDoors() ? (halls()?.plan.ramps ?? null) : null),
 });
@@ -1477,7 +1400,7 @@ const knocks = crashes({
   out: () => !inDoors() && me.lift < 1.6 && !walker.trip() && !walker.pose().fly && !walker.seated(),
   rams: walker.rams,
   dims: (spots) => {
-    wheels.now?.dims(spots);
+    wheels.port.dims(spots);
   },
   scene,
   throws: tumbling,
@@ -1498,7 +1421,7 @@ shelter.now = () => {
         between: {
           walls: walker.walls(),
           cars: boxesOf(
-            [...(wheels.now?.rides ?? []).filter((r) => r.fleet !== "bikes"), ...halted(), ...(buses.now?.rides ?? [])],
+            [...wheels.port.rides().filter((r) => r.fleet !== "bikes"), ...halted(), ...buses.port.rides()],
             him,
           ),
           struck: (from, way, reach) => knocks.struck(from, way, reach),
@@ -1519,8 +1442,8 @@ const loads = loading({
   meets: takes.rolled,
   tips: takes.tipped,
   peace: atPeace,
-  others: () => [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
-  people: () => crowd.now?.people ?? [],
+  others: () => [...wheels.port.rides(), ...wheels.port.stands(), ...buses.port.rides()] as Other[],
+  people: () => crowd.port.people(),
 });
 const calls = calling({
   scene,
@@ -1544,7 +1467,7 @@ tumbling.begins({
   wet: openWater,
   splashes: ripples.splash,
   free: (x, y) => !land.solid(x, y) && !walker.drowned(x, y),
-  wheeled: () => [wheels.now?.rides ?? [], buses.now?.rides ?? [], frost.small(), halted()],
+  wheeled: () => [wheels.port.rides(), buses.port.rides(), frost.small(), halted()],
   his: () => {
     const { ride, x, y, z, face, goes } = walker.pose(),
       body = ride ? takes.body(ride) : null;
@@ -1566,7 +1489,7 @@ tumbling.begins({
   },
 });
 const lively: readonly Step[] = [
-  peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.now?.people ?? [])),
+  peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.port.people())),
   outdoorStep("seats", () => {
     seats.now?.step();
     onBenches.now?.();
@@ -1599,11 +1522,11 @@ const lively: readonly Step[] = [
   outdoorStep("witness", () => witness.step()),
   ...falls({ crowd, crashed, loads, ripples }),
   outdoorStep("wild", ({ calm }) => animals.now?.step(calm)),
-  outdoorStep("crowd", ({ calm }) => crowd.now?.step(calm)),
+  ...crowd.steps,
   ...sounds.talking,
-  outdoorStep("wheels", ({ calm }) => wheels.now?.step(calm)),
+  ...wheels.steps,
   outdoorStep("alarms", () => rung(uni.uT.value)),
-  outdoorStep("buses", ({ calm }) => buses.now?.step(calm)),
+  ...buses.steps,
   ...sounds.his,
   outdoorStep("flights", ({ calm }) => flights.now?.step(calm)),
 ];

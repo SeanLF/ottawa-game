@@ -9,6 +9,9 @@ const between = (text: string, from: string, to: string): string => {
   return text.slice(at, text.indexOf(to, at));
 };
 const GROUPS: Record<string, () => string> = {
+  "crowd.steps": () => between(source("people/system.ts"), "steps: (", "\n"),
+  "wheels.steps": () => between(source("traffic/system.ts"), "steps: (", "\n"),
+  "buses.steps": () => between(source("transit/system.ts"), "steps: (", "\n"),
   falls: () => between(source("physics/city.ts"), "export const falls", "\n];"),
   "sounds.talking": () => between(source("sound/hears.ts"), "talking: [", "his: ["),
   "sounds.his": () => between(source("sound/hears.ts"), "    his: [", "\n  };"),

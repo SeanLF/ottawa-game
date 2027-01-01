@@ -1,0 +1,35 @@
+import { ground } from "../city/port.ts";
+import { outdoorStep } from "../core/steps.ts";
+import type { System } from "../core/system.ts";
+import { walkers } from "../people/port.ts";
+import { street } from "../traffic/port.ts";
+import type { Transit } from "./index";
+import { type Line, line } from "./port.ts";
+
+const needs = { ground, walkers, street };
+const NONE: never[] = [];
+
+export const bussing = (
+  transit: typeof import("./index").transit,
+  scene: Parameters<typeof import("./index").transit>[0],
+): System<typeof needs, Transit, Line> => ({
+  name: "buses",
+  after: 0,
+  kept: "the timetable runs whether he rides or not",
+  needs,
+  gives: line,
+  offer: (made) => ({
+    rides: () => made.now?.rides ?? NONE,
+    posts: (x, y) => made.now?.posts(x, y) ?? NONE,
+    offers: (x, y) => made.now?.offers(x, y) ?? NONE,
+    step: (dt) => made.now?.step(dt),
+  }),
+  make: (got) =>
+    transit(scene, {
+      ...got.ground,
+      crowd: () => (got.walkers.here() ? got.walkers.people() : null),
+      cars: got.street.rides,
+      lights: got.street.lights,
+    }),
+  steps: (buses) => [outdoorStep("buses", ({ calm }) => buses.step(calm))],
+});
