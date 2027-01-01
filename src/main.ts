@@ -11,12 +11,11 @@ import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
 import { chillOf } from "./people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
 import { see } from "./core/view.ts";
 import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./core/steps.ts";
-import { type Block, raise, raze, SHARED } from "./city/block";
+import { type Block, raze } from "./city/block";
 import { emptied } from "./city/emptied";
 import { rests } from "./city/arrival";
 import { growth } from "./city/growth";
@@ -35,8 +34,7 @@ import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./cor
 import { Marked, whileMarked } from "./core/marked.ts";
 import { crashes } from "./crash";
 import { daylight } from "./sky/daylight";
-import { bridging, type Deck, deck, deckAt, goes, lay, younger } from "./bridge/decks";
-import { parted } from "./bridge/reach.ts";
+import { type Deck, deckAt, lay, younger } from "./bridge/decks";
 import { footing } from "./people/footing";
 import { faces } from "./people/faces";
 import { far } from "./far";
@@ -141,6 +139,11 @@ import { watchers } from "./tricks/watchers.ts";
 import { remarks } from "./you/notices.ts";
 import { traffic } from "./traffic/traffic";
 import { assembly } from "./core/system.ts";
+import { ageing } from "./old/ageing.ts";
+import { buildBridges } from "./bridge/building.ts";
+import { raising } from "./city/raising.ts";
+import { surroundings } from "./wild/around.ts";
+import { around as physical } from "./physics/around.ts";
 import { joined } from "./core/joined.ts";
 import { ground } from "./city/port.ts";
 import { peopling } from "./people/system.ts";
@@ -156,7 +159,7 @@ import { settle, stairAt, stairs } from "./stairs";
 import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concourse";
 import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
-import { spiralAt, spirals } from "./stairs/spirals";
+import { spiralAt } from "./stairs/spirals";
 import { pierce, rooming } from "./through";
 import { coaches } from "./transit/sight";
 import type { Through } from "./through/open";
@@ -175,11 +178,8 @@ import { winter } from "./winter/winter";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
 import { cityOf, LISTED, type Scene } from "./cities/city";
-import { signs } from "./buildings/signs";
-import type { Town } from "./old/town";
-import { oldWave, past } from "./core/past";
+import { past } from "./core/past";
 import { next } from "./neon/rules";
-import { wallsNear } from "./core/room";
 import { heft, share, weightOf } from "./traffic/weight";
 import { world } from "./core/world";
 import { gameOf } from "./core/state";
@@ -258,37 +258,15 @@ const centred = afterwards("centred", () =>
 );
 const decks: Deck[] = [],
   blocks = new Marked<string, Block>();
-const put = shell(scene, blocks),
-  aged: {
-    now: Town | null;
-    asked: boolean;
-    homes: ReturnType<typeof houses> | null;
-    models: { own: ReadonlySet<number>; today: ReadonlySet<number> } | null;
-  } = { now: null, asked: false, homes: null, models: null },
-  nowhere = () => false,
-  hang = (t: Block): void => signs(t, me.x, me.y, nowhere, homes);
-const stand = (): ReadonlyMap<string, Block> => ((past() || oldWave()) && aged.now?.all.size ? aged.now.all : blocks);
-const ageing = (): void => {
-  bridging();
-  if (!past() && !oldWave()) {
-    aged.now?.leave();
-    return;
-  }
-  if (!aged.asked) {
-    aged.asked = true;
-    Promise.all([import("./old/town"), drives()])
-      .then(([m, { ways }]) => {
-        aged.now = m.town(scene, blocks, land.height, ways);
-      })
-      .catch((e) => {
-        console.warn("no old houses", String(e));
-        setTimeout(() => {
-          aged.asked = false;
-        }, AGAIN);
-      });
-  }
-  aged.now?.step();
-};
+const put = shell(scene, blocks);
+const old = ageing({
+    scene,
+    blocks,
+    height: () => land.height,
+    homes: () => homes,
+    again: AGAIN,
+  }),
+  { aged, stand } = old;
 const outskirts = far(scene, camera, renderer),
   beyond = late("beyond", outskirts);
 let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
@@ -359,27 +337,7 @@ const steps = json<Stair[]>(way("/stairs")),
       () => {},
     ),
   ]);
-void laid.then(async () => {
-  spirals(
-    scene,
-    decks.flatMap((d) => d.spirals ?? []),
-  );
-  const all = new THREE.Group();
-  await outskirts.catch(() => null);
-  for (let left: Deck[] = decks; left.length; await wait(500)) {
-    const [near, rest] = parted(left, me.x, me.y, spare ? tablet.bridgeReach : Infinity);
-    left = rest;
-    for (const d of near) {
-      deck(all, d, decks);
-      const g = all.children[all.children.length - 1],
-        held = gather(scene, g, SHARED);
-      doors.stands(held);
-      if (g.children.length) scene.add(g);
-      if (!d.closed && younger(d)) goes(held, g, d.rings[0][0], d.when);
-    }
-    if (near.length) bridging();
-  }
-});
+void laid.then(() => buildBridges({ scene, stands: (held) => doors.stands(held), land: outskirts, decks, wait }));
 let roads: Named[] = [];
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 void json<Named[]>(way("/names")).then((l) => {
@@ -434,37 +392,28 @@ const furnishing = Promise.all([marked, laid.catch(() => null)]).then(([marks]) 
 late("day", days());
 const animals = demand("wild", () =>
   import("./wild").then(({ wild }) =>
-    wild(life, camera, {
-      height: floor.height,
-      wet: land.wet,
-      solid: land.solid,
-      posts: land.posts,
-      above: land.above,
-      deck: deckAt,
-      under: (x, y) => soil.under(x, y),
-      country: (x, y) => !land.at(x, y) && !land.coming(x, y) && (beyond.now?.country(x, y) ?? false),
-      bins: (x, y, room) => (stuff.now?.near(x, y, room) ?? []).filter((t) => t.name === "bin" || t.name === "sorting"),
-      riding: () => {
-        const { ride, laced } = walker.pose();
-        return ride ?? (laced ? "skates" : null);
-      },
-      trips: () => walker.pose().trips,
-      people: () => crowd.port.people(),
-      child: (p) => crowd.now?.child(p) ?? true,
-      grove: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.grove,
-      his: {
+    wild(
+      life,
+      camera,
+      surroundings({
+        floor,
+        land,
+        deck: deckAt,
+        soil: () => soil,
+        beyond,
+        stuff,
+        walker: () => walker,
+        walkers: { people: () => crowd.port.people() },
+        child: (p) => crowd.now?.child(p),
+        blocks,
         push: (dx, dy) => {
           site.view?.push(dx, dy);
-        },
-        wobbles: (side) => {
-          walker.rams(0.7, 2.5, side);
         },
         spills: (vx, vy, up) => {
           takes.spills(vx, vy, up);
         },
-        lies: () => walker.pose().flung !== null,
-      },
-    }),
+      }),
+    ),
   ),
 );
 const beds = bushes(
@@ -831,27 +780,17 @@ const rehouse = (): void => {
 rehouse();
 const paces = turns(requestAnimationFrame, () => curtain.phase !== "open");
 const city = growth(blocks, {
-  raise: async (i, j, was) => {
-    const [marks, kinds] = await known;
-    await laid.catch(() => null);
-    return doors.block(
-      await raise(
-        i,
-        j,
-        {
-          scene,
-          marks: (await (await market)?.marksFor(i, j, marks)) ?? marks,
-          kinds,
-          books: put.books,
-          at: (x, y) => blocks.get(`${x},${y}`),
-          read: (lot) => homes.draws(lot) && !put.books.redone(lot.own),
-          turn: paces,
-        },
-        was,
-      ),
-      was !== undefined,
-    );
-  },
+  raise: raising({
+    scene,
+    blocks,
+    known,
+    laid,
+    block: doors.block,
+    market: () => market,
+    books: put.books,
+    homes,
+    turn: paces,
+  }),
   raze: (b) => raze(b, scene),
   goal: walker.trip,
   speed: walker.drift,
@@ -1103,9 +1042,7 @@ const warm = warming({
   rest: () => rest,
   open: () => curtain.phase === "open",
   trees: standingTrees,
-  hangs: () => {
-    if (past()) aged.now?.up.forEach(hang);
-  },
+  hangs: old.hangs,
 });
 const asks = asking({
   demand,
@@ -1133,7 +1070,7 @@ const survey = surveyor({
   inDoors,
   ui,
   look: () => tell.look(),
-  ageing,
+  ageing: old.step,
   homes,
   stand,
   nordics: () => nordics,
@@ -1320,34 +1257,23 @@ const calls = calling({
   street: () => wheels.now,
   load: loads.load,
 });
-tumbling.begins({
-  height: (x, y) => levelAt(floor, x, y) ?? 0,
-  walls: (x, y) => wallsNear(walker.walls(), x, y, (levelAt(floor, x, y) ?? 0) + 0.5),
-  posts: land.posts,
-  wet: openWater,
-  splashes: ripples.splash,
-  free: (x, y) => !land.solid(x, y) && !walker.drowned(x, y),
-  wheeled: () => [wheels.port.rides(), buses.port.rides(), frost.small(), halted()],
-  his: () => {
-    const { ride, x, y, z, face, goes } = walker.pose(),
-      body = ride ? takes.body(ride) : null;
-    return ride && body?.steel
-      ? {
-          ...(loads.hull() ?? { of: walker, model: ride }),
-          x,
-          y,
-          z,
-          face,
-          vx: goes.x,
-          vy: goes.y,
-          front: body.front,
-          rear: body.rear,
-          wide: body.wide,
-          heavy: weightOf(ride),
-        }
-      : null;
-  },
-});
+tumbling.begins(
+  physical({
+    level: (x, y) => levelAt(floor, x, y),
+    walls: () => walker.walls(),
+    posts: land.posts,
+    wet: openWater,
+    splashes: ripples.splash,
+    solid: (x, y) => land.solid(x, y),
+    drowned: (x, y) => walker.drowned(x, y),
+    wheeled: () => [wheels.port.rides(), buses.port.rides(), frost.small(), halted()],
+    pose: () => walker.pose(),
+    body: (ride) => takes.body(ride),
+    hull: () => loads.hull(),
+    weight: weightOf,
+    self: walker,
+  }),
+);
 const lively: readonly Step[] = [
   peopleStep("mall", ({ calm }) => indoor?.step(calm, walker.eye() ?? 0, walker.speed(), crowd.port.people())),
   outdoorStep("seats", () => {
