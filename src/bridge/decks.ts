@@ -10,7 +10,7 @@ import ends from "./abutment.json" with { type: "json" };
 import { belly as lowest } from "./belly.ts";
 import { fromEdge, type Overhead } from "../city/shelter.ts";
 import { type Apron, ramps } from "./apron.ts";
-import { deckSurface, holds, level, plates } from "./deckfloor.ts";
+import { contains, holds, level, outline, type Outline, plates } from "./deckfloor.ts";
 import { DASH, GAP, painted } from "../road/dashes.ts";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry.ts";
 import { appear, type Held } from "../draw/batch.ts";
@@ -18,7 +18,6 @@ import bridges from "../old/bridges.json" with { type: "json" };
 import { type Open, within } from "./parapet.ts";
 import { RAILS, railOn, railsAmong, SUNK } from "./rails.ts";
 import { past } from "../core/past.ts";
-import { type Solid, solidAt } from "../core/solid.ts";
 import { onBridge } from "../old/quay.ts";
 import type { Spiral } from "../stairs/spiral.ts";
 import { oneCopy } from "../draw/onecopy.ts";
@@ -39,7 +38,7 @@ export interface Deck {
   v: number[];
   t: number[];
   edge?: number[];
-  grid: { x: number; y: number; n: number; z: number[] };
+  grid: { x: number; y: number; n: number; z: number[] | Float64Array };
   roads: Road[];
   truss: [ax: number, ay: number, bx: number, by: number, low: number, high: number][];
   top?: (x: number, y: number) => number | null;
@@ -60,13 +59,12 @@ const THICK = 1.15,
       polygonOffsetUnits: -8,
     }),
   );
-const all: {
-    box: [number, number, number, number];
-    rings: Deck["rings"];
-    surface: Solid;
+const all: (Outline & {
+    grid: Deck["grid"];
+    top?: Deck["top"];
     when?: () => boolean;
     later?: boolean;
-  }[] = [],
+  })[] = [],
   laterDecks = new Set(bridges.later),
   lost: {
     held: readonly Held[];
@@ -94,14 +92,23 @@ export const bridging = (): void => {
     for (const h of held) appear(h, on);
   }
 };
-export const lay = (d: Deck, gone = false) => {
+export interface NamedDeck {
+  name: string;
+  shape: Outline;
+}
+export const layCity = (decks: Deck[]): NamedDeck[] =>
+  decks.map((d) => {
+    const shape = outline(d.rings);
+    d.grid.z = Float64Array.from(d.grid.z);
+    lay(d, younger(d), shape);
+    return { name: d.name, shape };
+  });
+export const lay = (d: Deck, gone = false, shape?: Outline) => {
   if (d.closed) return;
-  const xs = d.rings[0].map((p) => p[0]),
-    ys = d.rings[0].map((p) => p[1]);
   const floor: (typeof all)[number] = {
-      box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
-      rings: d.rings,
-      surface: deckSurface(d, d.top),
+      ...(shape ?? outline(d.rings)),
+      grid: { ...d.grid, z: d.grid.z instanceof Float64Array ? d.grid.z : Float64Array.from(d.grid.z) },
+      top: d.top,
       when: d.when,
       later: gone,
     },
@@ -122,7 +129,8 @@ const highest = (some: typeof all, x: number, y: number, old = false): number | 
   for (const d of some) {
     if ((d.when && !d.when()) || (old && d.later)) continue;
     if (x < d.box[0] || y < d.box[1] || x > d.box[2] || y > d.box[3]) continue;
-    const h = solidAt(d.surface, { x, y })?.standing ?? null;
+    if (!contains(d, x, y)) continue;
+    const h = d.top ? d.top(x, y) : level(d.grid, x, y);
     if (h === null) continue;
     best = best === null ? h : Math.max(best, h);
   }
@@ -168,7 +176,7 @@ const walkless = ({ roads, v }: Pick<Deck, "roads" | "v">): number[] =>
 export const surface = (v: number[], t: number[]): THREE.Mesh => paved(v, t, []);
 export const unbuilt = (x: number, y: number): boolean =>
   !onBridge(x, y) &&
-  all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && holds(d.rings, x, y));
+  all.some((d) => d.later && x >= d.box[0] && y >= d.box[1] && x <= d.box[2] && y <= d.box[3] && contains(d, x, y));
 const standing = (x0: number, y0: number, size: number) =>
   all.filter(({ box: [ax, ay, bx, by], when }) => !when && ax < x0 + size && bx > x0 && ay < y0 + size && by > y0);
 export const spanned = (x0: number, y0: number, size: number): ((x: number, y: number) => boolean) => {
@@ -185,7 +193,14 @@ export const overhead = (x0: number, y0: number, size: number): Overhead | null 
           : {
               z,
               edge: Math.min(
-                ...some.filter((d) => holds(d.rings, x, y)).flatMap((d) => d.rings.map((r) => fromEdge(r, x, y))),
+                ...some
+                  .filter((d) => contains(d, x, y))
+                  .map(({ xy, offsets }) => {
+                    let best = Infinity;
+                    for (let i = 1; i < offsets.length; i++)
+                      best = Math.min(best, fromEdge(xy.subarray(offsets[i - 1], offsets[i]), x, y));
+                    return best;
+                  }),
               ),
             };
       }
@@ -278,7 +293,11 @@ const hall = (scene: THREE.Object3D, d: Deck) => {
   });
   scene.add(group);
 };
-export const deck = (scene: THREE.Object3D, d: Deck, decks: readonly Deck[] = [d]) => {
+export const deck = (
+  scene: THREE.Object3D,
+  d: Deck,
+  decks: readonly Deck[] | { runs: ReturnType<typeof railsAmong> } = [d],
+) => {
   if (d.closed) {
     hall(scene, d);
     return;
@@ -326,7 +345,7 @@ export const deck = (scene: THREE.Object3D, d: Deck, decks: readonly Deck[] = [d
   const low = raise(dark);
   group.add(low);
   const { top: high, thick } = RAILS[railOn(d)];
-  for (const [a, b] of railsAmong(d, decks))
+  for (const [a, b] of "runs" in decks ? decks.runs : railsAmong(d, decks))
     block(walls, [a[0], a[1], a[2] - SUNK], [b[0], b[1], b[2] - SUNK], thick, high + SUNK, kind, -99);
   for (const r of d.rings) {
     let far = 0;

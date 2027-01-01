@@ -1,8 +1,15 @@
 type Spot = readonly [number, number, ...number[]];
-interface Spans {
-  rings: readonly (readonly Spot[])[];
-}
-export const away = ({ rings: [rim] }: Spans, x: number, y: number): number => {
+type Spans =
+  | { box: Float64Array }
+  | {
+      rings: readonly (readonly Spot[])[];
+    };
+export const away = (span: Spans, x: number, y: number): number => {
+  if ("box" in span) {
+    const [a, b, c, d] = span.box;
+    return Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
+  }
+  const rim = span.rings[0];
   const gap = (axis: 0 | 1, at: number): number => {
     const all = rim.map((p) => p[axis]);
     return Math.max(Math.min(...all) - at, 0, at - Math.max(...all));

@@ -1,4 +1,5 @@
 {
   "packed": ["bunch-ash", "bunch-oak", "bunch-pine"],
+  "beside": ["sprig-maple", "bunch-maple"],
   "cuts": { "seen": 0.42, "shadow": 0.4 }
 }

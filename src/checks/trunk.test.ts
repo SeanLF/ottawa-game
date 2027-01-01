@@ -25,7 +25,7 @@ const SIDES = 48,
   heights = Array.from({ length: TOP / STEP }, (_, k) => (k + 0.5) * STEP);
 const stems = (level: string): Promise<Loop[][]> =>
   Promise.all(
-    table.seeds.flatMap((_, variant) =>
+    table.variants.flatMap((variant) =>
       forms.map((form) =>
         stemIn(
           fileURLToPath(new URL(`../../public/trees/stand-${form}.glb`, import.meta.url)),

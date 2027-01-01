@@ -9,7 +9,7 @@ const STEP = 0.04,
   EXACT = 1e4,
   heights = Array.from({ length: Math.round(TOP / STEP) + 1 }, (_, k) => Math.max(ROOT, k * STEP)),
   rows = await Promise.all(
-    table.seeds.flatMap((_, variant) =>
+    table.variants.flatMap((variant) =>
       forms.map(async (form) => {
         const file = fileURLToPath(new URL(`../public/trees/stand-${form}.glb`, import.meta.url)),
           loops = await stemIn(file, `${variant}-near-wood`, heights);
@@ -18,6 +18,6 @@ const STEP = 0.04,
     ),
   );
 writeFileSync(
-  new URL("../src/green/stems-1.json", import.meta.url),
+  new URL("../src/green/stems-2.json", import.meta.url),
   `{\n  "step": ${STEP},\n  "stems": [\n    ${rows.map((row) => JSON.stringify(row)).join(",\n    ")}\n  ]\n}\n`,
 );

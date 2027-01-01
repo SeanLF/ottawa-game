@@ -13,9 +13,9 @@ test("forms with the same leaf share one picture, because each copy fills the gr
   assert.ok(new Set(names).size < names.length);
   assert.equal(new Set(came).size, new Set(names).size);
 });
-test("a card that is packed for phones belongs to a form, and was baked with the cut-offs that the game uses", () => {
+test("a packed card belongs to a form, and was baked with the cut-offs that the game uses", () => {
   const leaves = new Set(forms.map((form) => table.forms[form].leaf));
-  for (const name of cards.packed) {
+  for (const name of [...cards.packed, ...cards.beside]) {
     assert.ok(leaves.has(name.split("-")[1]), name);
     const row = LIST.find(({ id }) => id === `trees-${name}`);
     assert.deepEqual(row?.cuts, Object.values(cards.cuts));

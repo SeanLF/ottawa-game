@@ -3,8 +3,9 @@ import { oneDrawing } from "../draw/onecopy.ts";
 import type { Packing } from "../draw/pixels.ts";
 import type { Drawn } from "./fill.ts";
 
-export const able = { packs: false };
+export const able = { packs: false, reads: false };
 export const packs = (): boolean => able.packs;
+export const readsPacked = (): boolean => able.reads;
 const holding = <T extends THREE.CompressedTexture>(look: Partial<THREE.Texture>, t: T): T =>
   Object.assign(t, { generateMipmaps: true }, look, { flipY: false });
 export const empty = (look: Partial<THREE.Texture>): THREE.CompressedTexture =>

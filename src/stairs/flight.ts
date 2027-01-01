@@ -198,34 +198,60 @@ export const flight = (stair: Stair): Flight => {
 };
 export const flatAt = ({ risers, foot, rise }: Flight, s: number): number =>
   foot + risers.filter((r) => r <= s).length * rise;
-export const treadAt = ({ risers, foot, rise }: Flight, s: number): number => {
+export const treadAt = (
+  { risers, foot, rise }: Pick<Flight, "foot" | "rise"> & { risers: ArrayLike<number> },
+  s: number,
+): number => {
   let k = 0;
   while (k < risers.length && risers[k] <= s) k += 1;
   const next = risers[k],
     up = next === undefined ? 0 : Math.max(0, 1 - (next - s) / rules.lip);
   return foot + (k + up) * rise;
 };
-export const standing = (f: Flight, x: number, y: number): number | null => {
+export const stepsOf = ({ cuts, foot, rise, risers, stair, box }: Flight) => {
+  const line = new Float64Array(cuts.length * 3),
+    first = cuts[0],
+    last = cuts[cuts.length - 1];
+  for (let i = 0; i < cuts.length; i++) {
+    const { x, y, s } = cuts[i];
+    line[3 * i] = x;
+    line[3 * i + 1] = y;
+    line[3 * i + 2] = s;
+  }
+  return {
+    line,
+    foot,
+    rise,
+    risers: Float64Array.from(risers),
+    half: stair.wide / 2,
+    box: Float64Array.from(box),
+    startX: first.nx,
+    startY: first.ny,
+    endX: last.nx,
+    endY: last.ny,
+  };
+};
+type Steps = ReturnType<typeof stepsOf>;
+export const standing = (f: Flight | Steps, x: number, y: number): number | null => {
+  if ("cuts" in f) return standing(stepsOf(f), x, y);
   if (x < f.box[0] || y < f.box[1] || x > f.box[2] || y > f.box[3]) return null;
-  const first = f.cuts[0],
-    last = f.cuts[f.cuts.length - 1],
-    before = (x - first.x) * first.ny - (y - first.y) * first.nx,
-    behind = (x - last.x) * last.ny - (y - last.y) * last.nx;
+  const { line } = f,
+    last = line.length - 3,
+    before = (x - line[0]) * f.startY - (y - line[1]) * f.startX,
+    behind = (x - line[last]) * f.endY - (y - line[last + 1]) * f.endX;
   let best = Infinity,
     at = 0;
-  for (let k = 1; k < f.cuts.length; k += 1) {
-    const a = f.cuts[k - 1],
-      b = f.cuts[k],
-      dx = b.x - a.x,
-      dy = b.y - a.y,
-      t = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))),
-      off = Math.hypot(x - a.x - dx * t, y - a.y - dy * t);
+  for (let k = 0; k < last; k += 3) {
+    const ax = line[k],
+      ay = line[k + 1],
+      dx = line[k + 3] - ax,
+      dy = line[k + 4] - ay,
+      t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))),
+      off = Math.hypot(x - ax - dx * t, y - ay - dy * t);
     if (off < best) {
       best = off;
-      at = MathUtils.lerp(a.s, b.s, t);
+      at = MathUtils.lerp(line[k + 2], line[k + 5], t);
     }
   }
-  return best > f.stair.wide / 2 || (at <= first.s && before < 0) || (at >= last.s && behind > 0)
-    ? null
-    : treadAt(f, at);
+  return best > f.half || (at <= line[2] && before < 0) || (at >= line[last + 2] && behind > 0) ? null : treadAt(f, at);
 };

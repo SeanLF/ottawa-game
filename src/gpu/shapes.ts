@@ -101,7 +101,13 @@ const turned = (p: V3, cs: F, sn: F): V3 => vec3(p.x.mul(cs).sub(p.z.mul(sn)), p
 const GONE = 400;
 
 export const treeTone = (): F => chanceNode(row("tree").xy);
-export const tree = (leaves: boolean): V3 =>
+export const treeAway = (): F => {
+  const spot = row("tree");
+  return vec3(spot.x, spot.y, spot.z.add(spot.w.mul(0.5)))
+    .distance(live.me)
+    .div(live.plants);
+};
+export const tree = (leaves: boolean, baked = false): V3 =>
   placed(() => {
     const spot = row("tree"),
       kind = row("kind"),
@@ -122,13 +128,11 @@ export const tree = (leaves: boolean): V3 =>
         spun.z.add(lean.mul(0.5).mul(own.y).mul(own.y)),
       ),
       round = positionGeometry.sub(vec3(0, 0.62, 0)).normalize(),
-      up = turned(leaves ? mix(normalGeometry, round, 0.65).normalize() : normalGeometry, cs, sn);
+      up = turned(leaves && !baked ? mix(normalGeometry, round, 0.65).normalize() : normalGeometry, cs, sn);
     let have: F = dreamt.oneMinus();
     if (leaves) {
       const own = attribute<"vec3">("color", "vec3"),
-        far = vec3(spot.x, spot.y, spot.z.add(high.mul(0.5)))
-          .distance(live.me)
-          .div(live.plants),
+        far = treeAway(),
         turn = own.b.mul(7.77).add(0.31).fract(),
         into = ofObject.pair("fadeIn"),
         out = ofObject.pair("fadeOut"),

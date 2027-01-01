@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { input } from "../core/controls";
 import { me, still } from "../core/core";
-import type { Deck } from "../bridge/decks";
+import type { NamedDeck } from "../bridge/decks";
 import type { Inside } from "../inside";
 import type { Stand } from "../inside/rooms";
 import type { Sign } from "../buildings/signs";
@@ -45,7 +45,7 @@ export interface World {
   still: boolean;
   tiles: Map<string, { i: number; j: number; signs: readonly Sign[]; silent: readonly Sign[] }>;
   busy: Map<string, unknown>;
-  decks: Deck[];
+  decks: NamedDeck[];
   go(x: number, y: number, land?: boolean, more?: { face?: number; tilt?: number }): void;
   clearSpot(x: number, y: number): [number, number];
   solid(x: number, y: number): unknown;

@@ -1,9 +1,9 @@
 {
-  "casts": 1417,
+  "casts": 1416,
   "moduleLets": 377,
   "swallowed": 48,
   "jsonUnread": 347,
-  "decisions": 190,
+  "decisions": 189,
   "long": {
     "builder/streets.py": 1328,
     "src/events/ice/carvings.ts": 1328,
@@ -13,7 +13,7 @@
     "src/parts/make.ts": 1282,
     "src/people/coats.ts": 1247,
     "src/people/folk.ts": 1891,
-    "src/player/player.ts": 2392,
+    "src/player/player.ts": 2389,
     "src/taking/index.ts": 2136,
     "src/traffic/traffic.ts": 3145
   }

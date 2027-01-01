@@ -10,6 +10,8 @@ import { dropLift, putLift, setLiftActive } from "./height";
 import { liftRule } from "./lift";
 import type { Asked, Made, Shape } from "./kerbs.worker";
 import { oneCopy } from "../draw/onecopy.ts";
+import { resting } from "../draw/resting.ts";
+import { workerRest } from "../detail/settings.ts";
 
 interface Held {
   block: Block;
@@ -160,28 +162,33 @@ export const kerbing = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   group.name = "kerbs";
   scene.add(group);
   const { held, drop, take, dress } = keeping(group),
-    worker = new Worker(new URL("./kerbs.worker.ts", import.meta.url), { type: "module" });
+    work = resting(
+      1,
+      () => new Worker(new URL("./kerbs.worker.ts", import.meta.url), { type: "module" }),
+      workerRest,
+      (message) => message ?? "the kerb worker did not load",
+    );
   let busy = false,
     turn = 0;
-  worker.addEventListener("message", ({ data }: MessageEvent<Made>) => {
+  const answered = (data: Made | string | null, key: string): void => {
     const t0 = performance.now();
     busy = false;
-    take(data);
-    console.info(
-      `kerbs ${data.key}: ${data.walkTris} walk and ${data.stoneTris} stone triangles, main ${(performance.now() - t0).toFixed(1)} ms, worker ${data.ms.toFixed(0)} ms`,
-    );
-  });
-  worker.addEventListener("error", (e) => {
-    busy = false;
-    console.warn("no kerbs", e.message);
-  });
+    if (data === null) held.delete(key);
+    else if (typeof data === "string") console.warn("no kerbs", data);
+    else {
+      take(data);
+      console.info(
+        `kerbs ${data.key}: ${data.walkTris} walk and ${data.stoneTris} stone triangles, main ${(performance.now() - t0).toFixed(1)} ms, worker ${data.ms.toFixed(0)} ms`,
+      );
+    }
+  };
   const ask = async ([key, block]: [string, Block]): Promise<void> => {
     busy = true;
     turn += 1;
     held.set(key, { block, turn, meshes: [] });
     try {
       const { asked, transfer } = await asking(block, blocks, key, turn);
-      worker.postMessage(asked, { transfer });
+      answered(await work<Made | string>(asked, transfer), key);
     } catch (e) {
       console.warn("no kerbs", key, String(e));
       busy = false;

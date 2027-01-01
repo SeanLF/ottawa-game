@@ -10,7 +10,7 @@ import type { Terrain } from "../city/terrain";
 import { CELL, me, still, uni, wrap } from "../core/core";
 import { input } from "../core/controls";
 import type { Hit } from "../page/cursor";
-import { bellyAt, type Deck, deckAt, younger } from "../bridge/decks";
+import { bellyAt, deckAt } from "../bridge/decks";
 import { stairAt } from "../stairs";
 import { spiralAt, tight } from "../stairs/spirals";
 import { narrows } from "../water/gates";
@@ -80,7 +80,7 @@ import { chute } from "../icecross/chute.ts";
 import { HEAD, tall } from "../core/solids";
 import { inner, lidAt } from "../through";
 import { down, held, roofAt } from "../under";
-import { endsOf, railsOf } from "./rails.ts";
+import type { DeckWalls } from "../bridge/building.ts";
 import { over } from "./storey.ts";
 import { nearbyScene } from "./nearby.ts";
 import { reaches, strolls, gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
@@ -153,7 +153,7 @@ interface Ways {
     at: { x: number; y: number },
     n: { x: number; y: number },
   ) => { vx: number; vy: number; spin: number } | null;
-  decks: readonly Deck[];
+  decks: DeckWalls;
   people: () => Iterable<{ x: number; y: number; z?: number }>;
   walks: Promise<number[][]>;
   far: (x: number, y: number) => number | null;
@@ -1754,12 +1754,9 @@ export const player = ({
   const { current: nearby, gather: gathered } = nearbyScene(
     {
       shared: () => [held(), inner(), ...raised()],
-      deckCount: () => decks.length,
+      deckCount: () => decks.count,
       past,
-      rails: (old) => {
-        const there = old ? decks.filter((d) => !younger(d)) : decks;
-        return [...railsOf(there), ...endsOf(there)];
-      },
+      rails: (old) => (old ? decks.old : decks.today),
       street: (x, y, z) => (down(x, y, z) ? [] : around(blocks, CELL, x, y)),
       details: (x, y) => [...cheeks(x, y), ...tall.near(x, y)],
       outer: () => mall()?.outer,
