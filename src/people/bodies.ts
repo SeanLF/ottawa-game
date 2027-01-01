@@ -40,10 +40,11 @@ import { talking, uttered } from "./tongue.ts";
 import type { Rows } from "./motion";
 import { past } from "../core/past";
 import { sendRows } from "../draw/rows";
-import { fineOf, puts } from "./fine";
+import { clears, FACES, faces as lent, puts } from "./fine";
 import { faceOf } from "./face-share.ts";
 import heads from "./heads.json";
 import { type Head, headOf, lends, REACH } from "./heads";
+import { nearest } from "./lent.ts";
 import { type Met, type Mood, moodOf } from "./mood";
 import { skies } from "../sky/skies";
 import { world } from "../core/world";
@@ -459,11 +460,33 @@ const bodies = (
     await change(k);
   };
   const faces = new Set<number>(),
-    faced1 = (k: number, look: Look, head: Head): void => {
-      if (faces.has(k)) return;
+    left: (() => void)[] = [],
+    faced1 = (k: number, look: Look, head: Head): boolean => {
+      let stays = true;
+      const free = (): boolean => !look.fine?.userData.asked || head.fine.uGoes.value.userData.sent === true;
+      const leave = (done: () => void): void => {
+        const drop = (): void => {
+          stays = false;
+          faces.delete(k);
+          clears(head.fine);
+          if (look.fine) {
+            scene.remove(look.fine);
+            look.fine.geometry.dispose();
+            look.fine.dispose();
+            personOf(look.fine).faceMood?.dispose();
+            look.fine = null;
+          }
+          done();
+        };
+        if (drawn === uni.uT.value) left.push(drop);
+        else drop();
+      };
+      const face = lent.borrow(own(all[k]), performance.now(), { free, leave });
+      if (!face) return false;
       faces.add(k);
-      Promise.all([fineOf(own(all[k])), sheet(all[k].sheet ?? own(all[k])), motions(all[k])])
+      Promise.all([face, sheet(all[k].sheet ?? own(all[k])), motions(all[k])])
         .then(([f, map, table]) => {
+          if (!stays) return;
           puts(head.fine, f);
           const { size: round1 } = seats.people[own(all[k])]?.skull ?? { size: [0.08, 0.1, 0.1] },
             faceMood = new THREE.DataTexture(
@@ -497,6 +520,7 @@ const bodies = (
         .catch((e: unknown) => {
           console.warn("a face stays coarse", all[k].id, String(e));
         });
+      return true;
     };
   weather();
   const dressing = new Map<number, Promise<void>>(),
@@ -543,17 +567,22 @@ const bodies = (
     size = new THREE.Vector3(),
     up = new THREE.Vector3(0, 1, 0);
   const close: number[] = [],
+    near = new Map<string, number>(),
     mood: Mood = { lids: 0, mouth: 0, jaw: 0, round: 0, brow: 0, aside: 0, up: 0 },
     met: Met = { far: 0, aside: 0, up: 0 };
   let drawn = -1,
     within1 = REACH,
+    within2 = REACH,
     nextFace = 0;
   const begin = () => {
     if (drawn === uni.uT.value) return;
+    for (const drop of left.splice(0)) drop();
     drawn = uni.uT.value;
     weather();
     within1 = close.length > rows1.most ? close.sort((a, b) => a - b)[rows1.most - 1] + 0.01 : REACH;
     close.length = 0;
+    within2 = nearest(near.values(), FACES);
+    near.clear();
     for (const l of looks)
       if (l)
         for (const m of [l.near, l.far, l.glow, l.fine])
@@ -633,10 +662,13 @@ const bodies = (
     const extra = packedLook(on, gazing) + ILL * Math.round(ill * 7) + (grey ? GREY : 0);
     const away = far + me.lift;
     if (look.head && !plain && away < REACH && mayFace()) {
-      if (away <= within1 && (faces.has(kind) || performance.now() >= nextFace)) {
-        if (!faces.has(kind)) nextFace = performance.now() + limits.newFaceMs;
-        lends(own(all[kind]), look.head);
-        faced1(kind, look, look.head);
+      const id = own(all[kind]),
+        now = performance.now();
+      near.set(id, Math.min(away, near.get(id) ?? away));
+      if (away <= within1 && away <= within2) {
+        lent.wants(id, now);
+        if (!faces.has(kind) && now >= nextFace && faced1(kind, look, look.head)) nextFace = now + limits.newFaceMs;
+        if (faces.has(kind)) lends(id, look.head);
       }
       close.push(away);
     }
@@ -673,6 +705,7 @@ const bodies = (
       cells[mienRow + 2] = half(mood.up);
       cells[mienRow + 3] = 0;
       faceMood.needsUpdate = true;
+      fine.userData.asked = true;
       add(fine, at4, act, coat, accent, leather, extra);
     }
     return mesh.count > before && (all[kind].suit || look.worn) ? CUTS[look.cut.value] : undefined;

@@ -4,7 +4,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import rules from "./fine.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./fine-layout.ts";
-import { once } from "./once.ts";
+import { phone } from "../detail/settings.ts";
+import heads from "./heads.json" with { type: "json" };
+import { lender } from "./lent.ts";
+import { forget, once } from "./once.ts";
 
 export interface Fine {
   geometry: THREE.BufferGeometry;
@@ -13,7 +16,7 @@ export interface Fine {
   spans: THREE.DataTexture;
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-export const fineOf = (id: string): Promise<Fine> =>
+const load = (id: string): Promise<Fine> =>
   once(`fine ${id}`, async () => {
     const { scene } = await modelOf(loader, `/models/folk/${rules.files}-${id}.glb`),
       mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh,
@@ -63,8 +66,27 @@ export const fineOf = (id: string): Promise<Fine> =>
       );
     spans.magFilter = spans.minFilter = THREE.LinearFilter;
     goes.needsUpdate = spans.needsUpdate = true;
+    goes.onUpdate = () => {
+      goes.userData.sent = true;
+    };
     return { geometry, goes, spans, balls: own.balls.map((b) => new THREE.Vector4(...b)) };
   });
+const stays = new Set<string>();
+export const fineOf = (id: string): Promise<Fine> => {
+  stays.add(id);
+  return load(id);
+};
+export const FACES = phone ? heads.phone.kept : Infinity;
+export const faces = lender(
+  load,
+  (id) => {
+    if (stays.has(id)) return;
+    void forget<Fine>(`fine ${id}`)?.then(({ geometry, goes, spans }) => {
+      for (const one of [geometry, goes, spans]) one.dispose();
+    });
+  },
+  { most: FACES, rests: heads.rests },
+);
 const empty = (filter: THREE.MagnificationTextureFilter): THREE.Texture => {
   const one = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
   one.magFilter = one.minFilter = filter;
@@ -107,6 +129,10 @@ export const blended = (face: Fine, head: Fine, share: (u: number, v: number) =>
     .setAttribute("shares", head.geometry.getAttribute("shares"))
     .setIndex(face.geometry.getIndex());
   return { ...face, geometry };
+};
+export const clears = (u: FineUniforms): void => {
+  u.uGoes.value = noGoes;
+  u.uSpan.value = noSpan;
 };
 export const puts = (u: FineUniforms, f: Fine, from = 0): void => {
   u.uGoes.value = f.goes;

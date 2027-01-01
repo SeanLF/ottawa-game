@@ -1,8 +1,10 @@
 import { holder } from "../core/holder.ts";
 import * as THREE from "three";
 import { unpack } from "../packed/packed";
+import { phone } from "../detail/settings";
 import { type FineUniforms, fineUniforms } from "./fine";
 import rows from "./heads.json";
+import { roomIn } from "./lent.ts";
 
 export interface Head {
   uHead: THREE.IUniform<THREE.Texture | null>;
@@ -12,6 +14,7 @@ export interface Head {
   kept: boolean;
 }
 export const REACH = rows.reach;
+const KEPT = { most: phone ? rows.phone.kept : rows.kept, rests: rows.rests };
 const blank = holder(128, 128, 0, 128);
 blank.needsUpdate = true;
 export const headOf = (kept = false): Head => ({
@@ -29,11 +32,9 @@ export const lends = (id: string, to: Head): void => {
   let spare: string | null = null;
   if (!had && !to.kept) {
     const loose = [...held].filter(([, h]) => ![...h.users].some((u) => u.kept));
-    if (loose.length >= rows.kept) {
-      const idle = loose.filter(([, h]) => h.there && now - h.at > rows.rests);
-      if (!idle.length) return;
-      [spare] = idle.reduce((a, b) => (b[1].at < a[1].at ? b : a));
-    }
+    const room = roomIn(loose, now, KEPT);
+    if (!room) return;
+    spare = room.gives;
   }
   const one = had ?? {
     head: unpack(`/models/folk/${rows.files}-${id}.ktx2`),

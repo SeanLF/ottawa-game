@@ -9,3 +9,8 @@ export const once = <T>(name: string, make: () => Promise<T>): Promise<T> => {
   });
   return own;
 };
+export const forget = <T>(name: string): Promise<T> | undefined => {
+  const known = kept.get(name) as Promise<T> | undefined;
+  kept.delete(name);
+  return known;
+};
