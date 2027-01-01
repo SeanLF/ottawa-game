@@ -73,6 +73,11 @@ test("a thing is finest near you and gone far away", () => {
   assert.equal(levelAt(200, 1), "far");
   assert.equal(levelAt(2000, 9), null);
 });
+test("a small picture takes the plainer shapes sooner and loses nothing that stood in it", () => {
+  assert.equal(levelAt(10, 1, 0.5), "near");
+  assert.equal(levelAt(60, 1, 0.5), "far");
+  for (const away of [100, 239, 241]) assert.equal(levelAt(away, 1, 0.5) === null, levelAt(away, 1) === null);
+});
 test("the lighted gate stops walkers at its feet and leaves the passage open", () => {
   const row: Row = { id: "gate", model: "lit_gate", x: 10, y: 20, turn: Math.PI / 2, size: [2, 1, 0.5], world: "both" },
     posts = postsOf(row, feet.lit_gate),

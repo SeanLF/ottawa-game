@@ -40,8 +40,14 @@ export const spread = (size: Size): [number, number, number] => (typeof size ===
 export const FARTHEST = 700;
 const nearOf = (radius: number): number => 30 + radius * 32;
 const seeOf = (radius: number): number => Math.min(FARTHEST, 80 + radius * 160);
-export const levelAt = (away: number, radius: number): Level | null =>
-  away < 10 + radius * 8 ? "close" : away < nearOf(radius) ? "near" : away < seeOf(radius) ? "far" : null;
+export const levelAt = (away: number, radius: number, share = 1): Level | null =>
+  away < (10 + radius * 8) * share
+    ? "close"
+    : away < nearOf(radius) * share
+      ? "near"
+      : away < seeOf(radius)
+        ? "far"
+        : null;
 const AGED = "hill_";
 export const here = (row: Row, dream: boolean, old = false): boolean =>
   (row.world === "both" || (row.world === SOLAR) === dream) && (!old || row.model.startsWith(AGED));

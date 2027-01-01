@@ -18,6 +18,8 @@ import models from "./models.json";
 import type { Model } from "./models.ts";
 import { type Bed, addSlot, bedOf, setSlot, shapeIn } from "./batches.ts";
 import { LOANED, loan } from "./loan";
+import { drawnHigh, shareOf } from "../draw/drawn";
+import drawn from "../draw/drawn.json" with { type: "json" };
 import { dressed, FARTHEST, here, LEVELS, type Level, levelAt, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
 import { maskOf } from "./event-paint.ts";
@@ -210,6 +212,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
   );
   const loaded = (keys: Standing["keys"]): Level | null => LEVELS.find((l) => shapes.get(keys[l])) ?? null;
   const show = (x: number, y: number, lift = 0) => {
+    const share = shareOf(drawn.placed, drawnHigh());
     const wave = uni.uWave.value.z,
       moving = wave > 0 && wave < 900,
       { thing: moved } = live.get();
@@ -245,7 +248,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       const radius = (sizes.get(wears ?? row.model) ?? 2) * s.wide,
         level =
           wears && !Object.hasOwn(moved, row.id) && (moving || here(row, !!me.dream, past(row.x, row.y)))
-            ? levelAt(away, radius)
+            ? levelAt(away, radius, share)
             : null;
       let now: Level | null = null;
       if (level && s.z !== null) {
