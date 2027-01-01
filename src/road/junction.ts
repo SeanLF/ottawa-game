@@ -97,70 +97,164 @@ export const spotOn = ({ at, far }: Line, s: number, to: [x: number, y: number] 
   to[1] = at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t;
   return to;
 };
-const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, trim: number[]): number[][] =>
-  Array.from({ length: f + b }, (_, k) =>
-    trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), trim[ends[0]], trim[ends[1]]),
-  );
-export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
-  const cells = new Map<number, [x: number, y: number, way: number, dx: number, dy: number][]>(),
-    out: [number, number][] = [],
-    at = (x: number, y: number) => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
-  const joined = (a: Road, b: Road) => a.ends.some((n) => !trim[n] && b.ends.includes(n));
+const cellAt = (x: number, y: number): number => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
+const slotOf = (key: number, bits: number): number => Math.imul(key, 0x9e3779b1) >>> (32 - bits);
+interface Samples {
+  xs: Float64Array;
+  ys: Float64Array;
+  dxs: Float64Array;
+  dys: Float64Array;
+  ways: Int32Array;
+  prev: Int32Array;
+  keys: Float64Array;
+  last: Int32Array;
+  order: Int32Array;
+  bits: number;
+  mask: number;
+  count: number;
+  unique: number;
+}
+const rehash = (s: Samples, bits: number): void => {
+  const size = 1 << bits,
+    keys = new Float64Array(size).fill(Number.NaN),
+    last = new Int32Array(size),
+    mask = size - 1;
+  for (let oi = 0; oi < s.unique; oi += 1) {
+    const p = s.last[s.order[oi]],
+      key = cellAt(s.xs[p], s.ys[p]);
+    let slot = slotOf(key, bits);
+    while (!Number.isNaN(keys[slot]) && keys[slot] !== key) slot = (slot + 1) & mask;
+    keys[slot] = key;
+    last[slot] = p;
+    s.order[oi] = slot;
+  }
+  s.keys = keys;
+  s.last = last;
+  s.bits = bits;
+  s.mask = mask;
+};
+const growSamples = (s: Samples): void => {
+  const cap = s.xs.length * 2,
+    xs = new Float64Array(cap),
+    ys = new Float64Array(cap),
+    dxs = new Float64Array(cap),
+    dys = new Float64Array(cap),
+    ways = new Int32Array(cap),
+    prev = new Int32Array(cap),
+    order = new Int32Array(cap);
+  xs.set(s.xs);
+  ys.set(s.ys);
+  dxs.set(s.dxs);
+  dys.set(s.dys);
+  ways.set(s.ways);
+  prev.set(s.prev);
+  order.set(s.order);
+  Object.assign(s, { xs, ys, dxs, dys, ways, prev, order });
+  if (s.unique * 2 >= s.keys.length) rehash(s, s.bits + 1);
+};
+function* collectSamples(roads: Road[], trim: number[]): Generator<void, Samples> {
+  const cap = Math.max(64, Math.ceil(roads.reduce((sum, w) => sum + ((w.lanes[0] + w.lanes[1]) * w.long) / 2, 0)));
+  let bits = 1;
+  while (1 << bits < cap * 1.3 + 8) bits += 1;
+  const size = 1 << bits,
+    s: Samples = {
+      xs: new Float64Array(cap),
+      ys: new Float64Array(cap),
+      dxs: new Float64Array(cap),
+      dys: new Float64Array(cap),
+      ways: new Int32Array(cap),
+      prev: new Int32Array(cap),
+      keys: new Float64Array(size).fill(Number.NaN),
+      last: new Int32Array(size),
+      order: new Int32Array(cap),
+      bits,
+      mask: size - 1,
+      count: 0,
+      unique: 0,
+    };
   for (const [k, w] of roads.entries()) {
     if (k % 40 === 39) yield;
-    for (const line of lanesOf(w, trim))
+    const lanes = w.lanes[0] + w.lanes[1];
+    for (let lane = 0; lane < lanes; lane += 1) {
+      const line = trimmed(beside(w.at, (lane + 0.5 - lanes / 2) * w.wide), trim[w.ends[0]], trim[w.ends[1]]);
       for (let q = 2; q < line.length; q += 2) {
         const ux = line[q] - line[q - 2],
           uy = line[q + 1] - line[q - 1],
-          n = Math.max(1, Math.ceil(Math.hypot(ux, uy) / 2));
+          len = Math.hypot(ux, uy),
+          l = len || 1,
+          n = Math.max(1, Math.ceil(len / 2));
         for (let p = 0; p < n; p += 1) {
-          const l = Math.hypot(ux, uy) || 1,
-            x = line[q - 2] + (ux * p) / n,
+          const x = line[q - 2] + (ux * p) / n,
             y = line[q - 1] + (uy * p) / n,
-            c = at(x, y),
-            had = cells.get(c),
-            one: [number, number, number, number, number] = [x, y, k, ux / l, uy / l];
-          if (had) had.push(one);
-          else cells.set(c, [one]);
+            c = cellAt(x, y);
+          if (s.count === s.xs.length) growSamples(s);
+          const i = s.count;
+          s.xs[i] = x;
+          s.ys[i] = y;
+          s.dxs[i] = ux / l;
+          s.dys[i] = uy / l;
+          s.ways[i] = k;
+          let slot = slotOf(c, s.bits);
+          while (!Number.isNaN(s.keys[slot]) && s.keys[slot] !== c) slot = (slot + 1) & s.mask;
+          if (s.keys[slot] !== c) {
+            s.keys[slot] = c;
+            s.last[slot] = -1;
+            s.order[s.unique] = slot;
+            s.unique += 1;
+          }
+          s.prev[i] = s.last[slot];
+          s.last[slot] = i;
+          s.count = i + 1;
         }
       }
+    }
   }
+  return s;
+}
+export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
+  const s = yield* collectSamples(roads, trim),
+    out: [number, number][] = [],
+    stack: number[] = [];
   let done = 0;
-  for (const list of cells.values())
-    for (let p = 0; p < list.length; p += 1) {
-      const own = list[p],
-        x = own[0],
-        y = own[1],
-        k = own[2],
-        dx = own[3],
-        dy = own[4],
+  for (let oi = 0; oi < s.unique; oi += 1) {
+    stack.length = 0;
+    for (let p = s.last[s.order[oi]]; p !== -1; p = s.prev[p]) stack.push(p);
+    for (let h = stack.length - 1; h >= 0; h -= 1) {
+      const own = stack[h],
+        x = s.xs[own],
+        y = s.ys[own],
+        k = s.ways[own],
+        dx = s.dxs[own],
+        dy = s.dys[own],
         rk = roads[k];
       if ((done += 1) % 2000 === 0) yield;
       let hit = false;
       for (let i = -1; i < 2 && !hit; i += 1)
         for (let j = -1; j < 2 && !hit; j += 1) {
-          const near = cells.get(at(x + i * BODY, y + j * BODY));
-          if (!near) continue;
-          for (let q = 0; q < near.length && !hit; q += 1) {
-            const c = near[q],
-              u = c[0],
-              v = c[1],
-              o = c[2],
-              ex = c[3],
-              ey = c[4],
+          const nearKey = cellAt(x + i * BODY, y + j * BODY);
+          let slot = slotOf(nearKey, s.bits);
+          while (!Number.isNaN(s.keys[slot]) && s.keys[slot] !== nearKey) slot = (slot + 1) & s.mask;
+          if (s.keys[slot] !== nearKey) continue;
+          for (let q = s.last[slot]; q !== -1 && !hit; q = s.prev[q]) {
+            const u = s.xs[q],
+              v = s.ys[q],
+              o = s.ways[q],
+              ex = s.dxs[q],
+              ey = s.dys[q],
               ro = roads[o];
             if (
               o !== k &&
               ro.up === rk.up &&
               Math.hypot(u - x, v - y) < BODY &&
               (Math.min(ro.rank, rk.rank) >= 0 || (ro.rank !== rk.rank && Math.abs(dx * ex + dy * ey) < ACROSS)) &&
-              !joined(ro, rk)
+              !ro.ends.some((n) => !trim[n] && rk.ends.includes(n))
             )
               hit = true;
           }
         }
       if (hit) out.push([x, y]);
     }
+  }
   return out;
 }
 export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][] => {
