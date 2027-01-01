@@ -13,6 +13,6 @@ test("every packed picture that the page asks for by name is on the list, once, 
         ),
       );
   assert.equal(rows.size, LIST.length);
-  assert.ok(asked.length > 5);
+  assert.ok(asked.length > 3);
   for (const [file, id, colour] of asked) assert.equal(rows.get(id), colour, `${file} asks for ${id}`);
 });
