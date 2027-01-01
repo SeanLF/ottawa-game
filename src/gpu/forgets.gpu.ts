@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
 import { keepsShaders } from "./kept.ts";
+import { unlessLeft } from "./left.ts";
 import type { Inner } from "./rest.ts";
 
 test("a drawn thing whose shape is released is forgotten, though its material lives on", async () => {
@@ -68,4 +69,28 @@ test("a pipeline is built once and its source twice, though the last user goes e
     block.geometry.dispose();
   }
   expect([built, states.size]).toEqual([1, 2]);
+});
+test("a hall left while its shaders are built is forgotten with all it holds", async () => {
+  const renderer = new THREE.WebGPURenderer({ antialias: false }),
+    hall = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(50, 1, 0.1, 10);
+  await renderer.init();
+  camera.position.z = 3;
+  const list = (renderer as unknown as { _objects: { _renderObjects: Set<{ object: THREE.Object3D }> } })._objects
+      ._renderObjects,
+    meshes = Array.from(
+      { length: 6 },
+      (_, k): THREE.Mesh =>
+        k % 2
+          ? new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())
+          : new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(), 2),
+    ),
+    held = (): number => [...list].filter(({ object }) => meshes.includes(object as THREE.Mesh)).length;
+  hall.add(...meshes);
+  const work = renderer.compileAsync(hall, camera);
+  for (const mesh of meshes)
+    if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
+    else mesh.geometry.dispose();
+  await unlessLeft(work, meshes, () => true);
+  expect(held()).toBe(0);
 });
