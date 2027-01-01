@@ -74,9 +74,21 @@ test("coming down on top of a board pushes him out to one side instead of trappi
 
 test("the same elevated obstacle is clear below and above and blocks across its height", () => {
   const raised = { x: 0, y: 0, r: 0.2, span: { bottom: 77, top: 79 } };
-  assert.equal(postStops(raised, 6, 75, 1.8), false);
-  assert.equal(postStops(raised, 8, 77, 1.8), true);
-  assert.equal(postStops(raised, 8, 79.1, 1.8), false);
+  assert.equal(postStops(raised, { floor: 69, up: 6, high: 1.8 }), false);
+  assert.equal(postStops(raised, { floor: 69, up: 8, high: 1.8 }), true);
+  assert.equal(postStops(raised, { floor: 71.1, up: 8, high: 1.8 }), false);
+});
+
+test("a desk made of round posts, 0.75 m high, stops a walk and lets a jump over, on any storey", () => {
+  const desk = [-0.4, 0, 0.4].map((x) => ({ x, y: 0, z: 70, r: 0.35, tall: 0.75 })),
+    at = (up: number) => offPosts(desk, 0.1, 0.1, 0.25, { floor: 70, up, high: 1.7 });
+  assert.notDeepEqual(at(0), [0.1, 0.1]);
+  assert.notDeepEqual(at(0.7), [0.1, 0.1]);
+  assert.deepEqual(at(0.8), [0.1, 0.1]);
+  const shelf = { x: 0, y: 0, r: 0.3, span: { bottom: 72, top: 73 } };
+  assert.equal(postStops(shelf, { floor: 70, up: 0, high: 1.7 }), false);
+  assert.equal(postStops(shelf, { floor: 70, up: 1.22, high: 1.7 }), true);
+  assert.equal(postStops({ x: 0, y: 0, r: 0.3 }, { floor: 70, up: 9, high: 1.7 }), true);
 });
 
 const rail = (high: number) => ({ edges: new Float32Array([-20, 0, 20, 0, 0.01, high, 70, -1]) });

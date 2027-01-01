@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { attribute } from "three/tsl";
 import { Surface } from "../draw/blocks/surface.ts";
+import { topOf } from "../draw/top.ts";
 import { block } from "../furniture/forms.ts";
 import { TERMINAL_PLAN } from "../parts/terminal.ts";
 import { apron, type Item, type Kind } from "./apron.ts";
@@ -38,9 +39,11 @@ const SHAPES: Record<"stairs" | "chock" | "cone", () => THREE.BufferGeometry[]> 
     ...[0.3, 0.22, 0.14, 0.07].map((w, k) => box([w, 0.19, w], [0, 0.14 + k * 0.19, 0], k === 1 ? WHITE : ORANGE)),
   ],
 };
-const boxOf = ({ x, y, turn, long, wide }: Item) => ({
+const boxOf = ({ x, y, turn, long, wide }: Item, z: number, tall: number) => ({
   x,
   y,
+  z,
+  tall,
   dx: Math.cos(turn),
   dy: Math.sin(turn),
   front: long / 2,
@@ -71,21 +74,28 @@ export const gear = (scene: THREE.Scene, port: Airport, ground: (x: number, y: n
     Object.assign(mesh, { name: `apron ${kind}`, castShadow: true, receiveShadow: true });
     group.add(mesh);
   };
-  for (const [kind, parts] of Object.entries(SHAPES))
+  const shapes = { stairs: joined(SHAPES.stairs()), chock: joined(SHAPES.chock()), cone: joined(SHAPES.cone()) };
+  for (const [kind, shape] of Object.entries(shapes))
     put(
       kind,
-      joined(parts()),
+      shape,
       items.filter((i) => i.kind === (kind as Kind)),
     );
   scene.add(group);
-  const solid = new Map(items.filter((i) => i.kind === "train" || i.kind === "stairs").map((i) => [i, boxOf(i)])),
-    solids = [...solid.values()],
-    luggage = carts(
+  const luggage = carts(
       scene,
       skin,
       items.filter((i) => i.kind === "train"),
       ground,
-    );
+    ),
+    tops: Partial<Record<Kind, number>> = { train: luggage.top, stairs: topOf(shapes.stairs) },
+    solid = new Map(
+      items.flatMap((i) => {
+        const top = tops[i.kind];
+        return top === undefined ? [] : [[i, boxOf(i, ground(i.x, i.y) ?? 0, top)] as const];
+      }),
+    ),
+    solids = [...solid.values()];
   return {
     solids,
     spots: vehiclesOf(items),

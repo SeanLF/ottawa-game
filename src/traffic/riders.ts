@@ -77,8 +77,14 @@ export const riders = async (scene: THREE.Scene) => {
     const other = standIn(list, who, there);
     return other < 0 ? who : other;
   };
-  const mount = (r: Cyclist, others: Iterable<Cyclist>, chance: () => number): void => {
-    if (!r.yard) return;
+  const high = (r: Cyclist): number => {
+    if (!r.rider || !r.yard) return 0;
+    const { seat, fit } = seatOf(r.rider.who, r.yard.list[r.kind]),
+      { at: crown, size: round } = seat.skull;
+    return Math.max(...seat.heads[fit].map((head) => head[1])) + crown[1] + round[1];
+  };
+  const mount = (r: Cyclist, others: Iterable<Cyclist>, chance: () => number): number => {
+    if (!r.yard) return 0;
     const taken = new Set<number>(),
       style = r.yard.list[r.kind].id.slice(5) as Style,
       who = (() => {
@@ -126,6 +132,7 @@ export const riders = async (scene: THREE.Scene) => {
         slot: r.yard.slots.length > HELD ? (r.yard.slots.pop() ?? -1) : -1,
         shell: packed(new THREE.Color(chosen(table.shells, luck(4)))),
       };
+    return high(r);
   };
   const part = (r: Cyclist): void => {
     for (const w of [r.rider, r.rider?.child]) {

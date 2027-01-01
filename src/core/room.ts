@@ -133,19 +133,27 @@ export interface Post extends RoundFootprint {
 }
 export type Topped<T> = T & ({ span: Span } | { tall: number });
 export const overPost = (post: Partial<Post>, lift: number): boolean => post.tall !== undefined && post.tall < lift;
-export const postStops = (post: Post, lift: number, feet: number | null, height: number): boolean =>
-  post.span && feet !== null ? overlapsHeight(post.span, feet, feet + height) : !overPost(post, lift);
-type PostLevel = { lift: number; feet: number; height: number };
+export interface Stance {
+  floor: number | null;
+  up: number;
+  high: number;
+}
+export const postStops = (post: Post, { floor, up, high }: Stance): boolean => {
+  if (floor === null) return !overPost(post, up);
+  const { feet, head } = bodyAt(floor, up, high, 0),
+    top = (post.z ?? floor) + (post.tall ?? Infinity);
+  return overlapsHeight(post.span ?? { bottom: -Infinity, top }, feet, head);
+};
 export const offPosts = (
   posts: Iterable<Post>,
   x: number,
   y: number,
   me = 0.32,
-  level: number | PostLevel = 0,
+  level: number | Stance = 0,
 ): [number, number] => {
-  const body = typeof level === "number" ? { lift: level, feet: null, height: 0 } : level;
+  const body = typeof level === "number" ? { floor: null, up: level, high: 0 } : level;
   for (const p of posts) {
-    if (!postStops(p, body.lift, body.feet, body.height)) continue;
+    if (!postStops(p, body)) continue;
     const { dx, dy, far, reach, inside } = roundClearance(p, x, y, me);
     if (!inside) continue;
     const nx = far > 0.01 ? dx / far : 1,
@@ -158,7 +166,15 @@ export const offPosts = (
 export interface Box extends BoxFootprint {
   z?: number;
   span?: Span;
+  tall?: number;
 }
+export type Standing<T> = T & ({ span: Span } | { z: number; tall: number });
+export const boxStops = (box: Standing<Box>, { floor, up, high }: Stance): boolean => {
+  if (floor === null) return true;
+  const { feet, head } = bodyAt(floor, up, high, 0),
+    { z = floor, tall = Infinity, span = { bottom: z, top: z + tall } } = box;
+  return overlapsHeight(span, feet, head);
+};
 export const offBoxes = (boxes: Iterable<Box>, x: number, y: number, me = 0.35): [number, number] => {
   for (const b of boxes) {
     if (Math.abs(x - b.x) > 14 || Math.abs(y - b.y) > 14) continue;

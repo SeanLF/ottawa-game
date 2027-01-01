@@ -617,7 +617,8 @@ export const transit = async (scene: THREE.Scene, land: Ground) => {
     parts.forEach((f, k) => {
       const c = coaches.get(b.kind.sections[k]);
       if (!c || f.z === null) return;
-      b.boxes[many] = Object.assign(b.boxes[many] ?? { model: "bus", tall: 3.2, flush: true }, {
+      b.boxes[many] = Object.assign(b.boxes[many] ?? { model: "bus", flush: true }, {
+        tall: c.top,
         id: b.kind.sections[k],
         own: Math.floor(b.seed * 4096),
         x: f.x,

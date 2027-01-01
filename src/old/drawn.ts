@@ -23,6 +23,7 @@ export const rules = z
     eases: z.number().positive(),
     blend: z.number().positive(),
     snow: part,
+    crown: z.number().positive(),
   })
   .parse(raw);
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));

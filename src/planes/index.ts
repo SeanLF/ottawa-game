@@ -18,7 +18,8 @@ import { burnt, over as done, row } from "./blast.ts";
 import { bangs, burst } from "./burst";
 import fighters from "./fighters.json" with { type: "json" };
 import { toLocal } from "../core/frame";
-import { FIGHTER, HELI, helis, NAMES } from "./hull.ts";
+import { topWithin } from "../draw/top.ts";
+import { FIGHTER, HELI, helis, KINDS, NAMES } from "./hull.ts";
 import { clear, LAMPS, lamps, paint, trail } from "./look";
 import { type Airport, between, pattern, SOLARPUNK, type Stand, TODAY } from "./pattern";
 import { engined } from "../drink/state.ts";
@@ -114,6 +115,7 @@ export const planes = async (
     g.setAttribute(name, a);
     return a;
   };
+  jet.tops = shapes.map((k, n) => KINDS[n].low.map((box) => topWithin(k.body, box)));
   const bodies = shapes.map((k, n) => many(shared(k.body), paint(k, NAMES[n]), 6.5, `planes ${n}`, true)),
     coats = bodies.map((b) => extra(b.geometry, "coat", 4));
   const canopies = many(shapes[FIGHTER].glass!, clear(), 9, "canopies");

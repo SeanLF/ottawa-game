@@ -1,5 +1,4 @@
-import { type Box, type Edges, type Post, postStops, type Topped } from "../core/room.ts";
-import { overlapsHeight } from "../core/solid.ts";
+import { type Box, type Edges, boxStops, type Post, postStops, type Standing, type Topped } from "../core/room.ts";
 import type { Motion } from "./move.ts";
 import rows from "./nearby.json" with { type: "json" };
 import { met } from "./storey.ts";
@@ -23,7 +22,7 @@ interface Person {
 interface Bodies {
   posts: (x: number, y: number, reach: number) => Topped<Post>[];
   foots: (x: number, y: number) => number | null;
-  rides: () => Box[];
+  rides: () => Standing<Box>[];
   people: () => Iterable<Person>;
   mounted: () => boolean;
 }
@@ -33,7 +32,7 @@ interface Level {
   roofed: boolean;
   eye: number | null;
   hop: number;
-  bodyHeight?: number;
+  bodyHeight: number;
 }
 
 interface Nearby {
@@ -72,19 +71,15 @@ export const nearbyScene = (walls: Walls, bodies: Bodies) => {
     current.walls = surroundingWalls(walls, sides, at, level);
     const { room, eye, hop } = level,
       his = eye === null ? null : eye + at.lift,
+      stance = { floor: eye, up: at.lift + hop, high: level.bodyHeight },
       here = (p: { z?: number }): boolean => met(his, p.z);
     current.posts = room
       ? []
       : bodies.posts(at.x, at.y, rows.postReach + Math.hypot(m.vx, m.vy) * dt).filter((p) => {
           const sameLevel = (p.span !== undefined && his !== null) || met(his, p.z ?? bodies.foots(p.x, p.y));
-          return sameLevel && postStops(p, at.lift + hop, his === null ? null : his + hop, level.bodyHeight ?? 0);
+          return sameLevel && postStops(p, stance);
         });
-    current.boxes = room
-      ? []
-      : bodies.rides().filter((box) => {
-          if (box.span && his !== null) return overlapsHeight(box.span, his + hop, his + hop + (level.bodyHeight ?? 0));
-          return at.lift <= rows.boxLift && here(box);
-        });
+    current.boxes = room ? [] : bodies.rides().filter((box) => boxStops(box, stance));
     current.people = bodies.mounted() ? [...bodies.people()].filter(here) : [];
     return current;
   };

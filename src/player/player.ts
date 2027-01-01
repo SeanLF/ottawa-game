@@ -18,7 +18,17 @@ import type { Inside } from "../inside";
 import { beside } from "../bridge/landing";
 import { brush } from "./brush";
 import { againstBoxes } from "./box-contact.ts";
-import { around, type Body, type Box, clearOf, offPosts, type Post, postStops, wallsNear } from "../core/room";
+import {
+  around,
+  type Body,
+  type Box,
+  clearOf,
+  offPosts,
+  type Post,
+  postStops,
+  type Standing,
+  wallsNear,
+} from "../core/room";
 import { cheat } from "../core/cheat";
 import { hush, note, see } from "../core/view.ts";
 import { past } from "../core/past";
@@ -83,7 +93,6 @@ import { down, held, roofAt } from "../under";
 import { endsOf, railsOf } from "./rails.ts";
 import { over } from "./storey.ts";
 import { nearbyScene } from "./nearby.ts";
-import nearbyRows from "./nearby.json" with { type: "json" };
 import { reaches, strolls, gradual, carries, NEAR, SOLE, steep, STEP, treads, underfoot } from "./treads.ts";
 import { dash, type Rush, wake } from "./dash";
 import { standing } from "./rush.ts";
@@ -145,7 +154,7 @@ interface Ways {
   foots: (x: number, y: number) => number | null;
   camera: THREE.PerspectiveCamera;
   mall: (x?: number, y?: number) => Inside | null;
-  rides: () => Iterable<Box>;
+  rides: () => Iterable<Standing<Box>>;
   named: (box: Box) => string;
   yields: (box: Box, dx: number, dy: number) => number;
   clashes?: (
@@ -526,9 +535,11 @@ export const player = ({
   };
   const standable = (x: number, y: number): boolean => {
     const room = indoors(),
-      feet = eye === null ? null : eye + me.lift,
       clear = (all: readonly Post[]): boolean =>
-        all.every((p) => !postStops(p, me.lift, feet, upright()) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM);
+        all.every(
+          (p) =>
+            !postStops(p, { floor: eye, up: me.lift, high: upright() }) || Math.hypot(p.x - x, p.y - y) > p.r + ROOM,
+        );
     if (room) return room.ground(x, y, eye ?? 0) !== null && clear(room.posts(x, y, eye ?? 0));
     return (
       !solid(x, y) &&
@@ -833,10 +844,18 @@ export const player = ({
     const wx = me.x,
       wy = me.y;
     const was = { vx: m.vx, vy: m.vy };
-    if (room) [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25, me.lift);
+    if (room)
+      [me.x, me.y] = offPosts(room.posts(me.x, me.y, eye), me.x, me.y, 0.25, {
+        floor: eye,
+        up: me.lift + hop,
+        high: upright(),
+      });
     if (!room) {
-      const boxes = me.lift < nearbyRows.boxLift ? nearby.boxes : nearby.boxes.filter((box) => box.span),
-        { met, touch } = againstBoxes(me, m, { boxes, hull: () => (ride ? hullOf(own(ride)) : ON_FOOT), yields });
+      const { met, touch } = againstBoxes(me, m, {
+        boxes: nearby.boxes,
+        hull: () => (ride ? hullOf(own(ride)) : ON_FOOT),
+        yields,
+      });
       if (me.x !== wx || me.y !== wy) meets((at) => atCar(me.x - wx, me.y - wy, at, met ? named(met) : undefined));
       meets((at) => atPost(nearby.posts, at, me.lift + hop));
       yielding(x, y);

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Item } from "./apron.ts";
 import { cart, type Load } from "./cart.ts";
+import { topOf } from "../draw/top.ts";
 import rules from "./cart.json" with { type: "json" };
 import { coupled, type Pose, towed } from "./towing.ts";
 
@@ -42,6 +43,7 @@ export const carts = (
   scene.add(group);
   let pulled = false;
   return {
+    top: Math.max(...meshes.map(({ mesh }) => topOf(mesh.geometry))),
     show: (near: boolean, tug: Pose | null): Item | null => {
       const train = tug ? coupled(tug, poses) : -1;
       group.visible = near || pulled;
