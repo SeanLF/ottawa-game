@@ -143,18 +143,18 @@ const ranked = (sprays: readonly Spray[], frame: Frame, seed: number): Ranked[] 
       high,
     ),
     outOf = (at: Vector3) => Math.min(1, Math.hypot(at.x, at.z) / most(at.y)),
-    patch = (at: Vector3) =>
+    sector = (at: Vector3) =>
       [
         Math.floor((Math.atan2(at.z, at.x) / Math.PI + 1) * (AROUND / 2)),
         Math.floor(((at.y - low) / (high - low)) * UP),
       ].join(),
     many = new Map<string, number>();
-  for (const { at } of sprays) if (outOf(at) > 0.55) many.set(patch(at), (many.get(patch(at)) ?? 0) + 1);
+  for (const { at } of sprays) if (outOf(at) > 0.55) many.set(sector(at), (many.get(sector(at)) ?? 0) + 1);
   const full = sprays.length / (AROUND * UP);
   return sprays
     .map((s, k) => {
       const out = outOf(s.at),
-        crowd = Math.max(0.15, (many.get(patch(s.at)) ?? 1) / full) ** 0.7,
+        crowd = Math.max(0.15, (many.get(sector(s.at)) ?? 1) / full) ** 0.7,
         worth = (0.15 + out ** 2 / crowd) * (0.25 + most(s.at.y) / most(low + (high - low) * 0.32));
       return { ...s, seed: k, open: open[k], out, rank: hash(k * 1.7 + 3, k * 0.9 + seed) / worth };
     })
