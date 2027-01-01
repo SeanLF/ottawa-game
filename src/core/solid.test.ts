@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Solid, solidAt } from "./solid.ts";
+import { offSegment, type Solid, solidAt } from "./solid.ts";
 
 test("a raised solid blocks at its own level and a non-standing solid offers no footing", () => {
   const board: Solid = {
@@ -30,4 +30,27 @@ test("a sampled floor supplies footing only at points with a surface", () => {
   };
   assert.deepEqual(solidAt(deck, { x: 2, y: 4 }), { top: 6, bottom: 5, blocks: false, standing: 6 });
   assert.equal(solidAt(deck, { x: -1, y: 4 }), null);
+});
+
+test("the distance to a segment matches the old copies bit for bit", () => {
+  let seed = 11;
+  const next = (): number => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return (seed / 4294967296 - 0.5) * 400;
+  };
+  const old = (ax: number, ay: number, bx: number, by: number, x: number, y: number): number => {
+    const dx = bx - ax,
+      dy = by - ay,
+      t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - ax - dx * t, y - ay - dy * t);
+  };
+  const edges = [0, -0, 0.5, 1, -1, 2, -2, 1e-12, -1e-12, 1e6, -1e6, Infinity, -Infinity, NaN];
+  const cases = edges.flatMap((a) => edges.map((b) => [a, a, b, b, b, a] as const));
+  for (let k = 0; k < 3000; k += 1) cases.push([next(), next(), next(), next(), next(), next()]);
+  for (const [ax, ay, bx, by, x, y] of cases) {
+    const got = offSegment([ax, ay, bx, by], x, y),
+      want = old(ax, ay, bx, by, x, y);
+    assert.ok(Object.is(got, want), `${ax},${ay} to ${bx},${by} at ${x},${y}: ${got} vs ${want}`);
+  }
+  assert.ok(Object.is(offSegment([9, 9, 1, 2, 3, 4], 5, 6, 2), old(1, 2, 3, 4, 5, 6)));
 });

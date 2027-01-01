@@ -1,4 +1,5 @@
 import { roadWidth, trafficModels } from "./fine-rules.ts";
+import { offSegment } from "../core/solid.ts";
 import { contacts } from "./contact.ts";
 import { fineCars } from "./fine.ts";
 import { type Passengers, passengers } from "../people/passengers";
@@ -2983,12 +2984,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const w = ways[k];
       if (w.rank < 0) continue;
       for (let q = 2; q < w.at.length; q += 2) {
-        const ax = w.at[q - 2],
-          ay = w.at[q - 1],
-          dx = w.at[q] - ax,
-          dy = w.at[q + 1] - ay,
-          t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))),
-          d = Math.hypot(x - ax - dx * t, y - ay - dy * t);
+        const d = offSegment(w.at, x, y, q - 2);
         if (d < best) {
           best = d;
           pace = w.pace;

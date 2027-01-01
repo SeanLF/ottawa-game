@@ -1,4 +1,5 @@
 import { bodyAt, type Edges, type Post, wallsNear } from "../core/room.ts";
+import { offSegment } from "../core/solid.ts";
 import { met, over, STOREY } from "../player/storey.ts";
 
 export interface City {
@@ -34,12 +35,6 @@ const under = ({ ground, deck }: Pick<City, "ground" | "deck">, x: number, y: nu
   const z = ground(x, y),
     d = deck(x, y);
   return d !== null && was > d - STOREY ? Math.max(z ?? d, d) : z;
-};
-const far = (x: number, y: number, ax: number, ay: number, bx: number, by: number): number => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
 };
 export const heights = (
   city: Pick<City, "ground" | "deck">,
@@ -93,7 +88,7 @@ export const driven = (city: City, line: readonly number[], from: number | null)
     if (Math.abs(now - z) > STEP) stop("step", `${(now - z).toFixed(2)} m in ${EACH} m`);
     wallsNear(city.walls(x, y), x, y, bodyAt(now, 0, EYES), near);
     for (let k = 0; k < near.length; k += 4)
-      if (far(x, y, near[k], near[k + 1], near[k + 2], near[k + 3]) < HALF) {
+      if (offSegment(near, x, y, k) < HALF) {
         stop(
           "wall",
           near

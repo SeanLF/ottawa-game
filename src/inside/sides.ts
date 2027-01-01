@@ -1,4 +1,5 @@
 import type { Put } from "./furnish.ts";
+import { offSegment } from "../core/solid.ts";
 import { on, type Plan, type Point, type Segment, type Story } from "./plan.ts";
 
 type Kind = "case" | "mural" | "niche" | "plants";
@@ -20,12 +21,7 @@ const SHORT = 3.2,
   DOOR = 0.8,
   STEP = 0.25,
   LEAST = 1.5;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 export const panels = (s: Story, plan: Plan): Panel[] => {
   const out: Panel[] = [],
     shut = s.rooms.filter((r) => r.shut),

@@ -1,9 +1,10 @@
 import { diceOpen } from "../core/chance.ts";
+import { offSegment } from "../core/solid.ts";
 import { type Seat, SITS } from "../seats/places.ts";
 import { atOnce } from "./bites.ts";
 import { away } from "./court.ts";
 import type { Put } from "./furnish.ts";
-import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
+import { on, type Plan, type Point, type Room, type Story } from "./plan.ts";
 
 export interface Guest {
   x: number;
@@ -38,12 +39,7 @@ const EVERY = 8,
   LOOK = 0.85,
   WORK = new Set(["workbench", "sewing", "bed"]);
 const KEEPER = "Male_Adult_08";
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const SEATS: Record<
   string,
   {

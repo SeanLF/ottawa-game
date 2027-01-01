@@ -1,4 +1,5 @@
 import { hash } from "../core/chance.ts";
+import { offSegment } from "../core/solid.ts";
 import { UNIT, WORDS } from "../far/pieces.ts";
 
 export interface Home {
@@ -54,13 +55,7 @@ export interface Garden {
   seats: Seat[];
   trees: Sapling[];
 }
-export interface Way {
-  ax: number;
-  ay: number;
-  bx: number;
-  by: number;
-  half: number;
-}
+export type Way = [ax: number, ay: number, bx: number, by: number, half: number];
 export interface Lots {
   homes: Home[];
   drives: Drive[];
@@ -139,7 +134,7 @@ export const lotsOf = (
       Math.max(ay, by) > y0 - more &&
       Math.min(ay, by) < y0 + CELL + more
     )
-      ways.push({ ax, ay, bx, by, half });
+      ways.push([ax, ay, bx, by, half]);
   }
   return { homes, drives, ways };
 };
@@ -151,12 +146,7 @@ export const outside = ({ x, y, long, wide, turn }: Home, px: number, py: number
   return Math.max(dx, dy) < 0 ? Math.max(dx, dy) : Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
 };
 export const beside = (ways: readonly Way[], x: number, y: number, room: number): boolean =>
-  ways.every(({ ax, ay, bx, by, half }) => {
-    const dx = bx - ax,
-      dy = by - ay,
-      u = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-    return Math.hypot(x - ax - dx * u, y - ay - dy * u) > half + room;
-  });
+  ways.every((w) => offSegment(w, x, y) > w[4] + room);
 export const driveOf = (home: Home, drives: readonly Drive[]): Drive | null => {
   let best: Drive | null = null,
     least = 2.6;

@@ -89,7 +89,7 @@ test("houses and driveways come out of a piece as they went in", () => {
   );
   assert.equal(drives.length, 2);
   assert.deepEqual(
-    ways.map((w) => [w.ax, w.ay, w.bx, w.by]),
+    ways.map((w) => [w[0], w[1], w[2], w[3]]),
     [
       [0, 0, 99, 0],
       [50, 45, 50, 30],
@@ -139,9 +139,9 @@ test("nothing grows on a driveway or street, in the doorway or inside a wall", (
     const h = home({ seed: k / 100 }),
       drive = { x: 52.5, y: 46, ux: 0, uy: -1, long: 13, wide: 3.1 },
       ways: Way[] = [
-        { ax: 52.5, ay: 46, bx: 52.5, by: 33, half: 1.55 },
-        { ax: 0, ay: 29, bx: 100, by: 29, half: 4 },
-        { ax: 0, ay: 64, bx: 100, by: 64, half: 4 },
+        [52.5, 46, 52.5, 33, 1.55],
+        [0, 29, 100, 29, 4],
+        [0, 64, 100, 64, 4],
       ],
       { bushes, seats, trees } = gardenOf({ homes: [h], drives: [drive], ways }, () => true);
     for (const t of trees) assert.ok(beside(ways, t.x, t.y, 1.2) && t.y > 33);

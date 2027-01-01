@@ -91,6 +91,17 @@ export const nearestPoint = ([ax, ay]: Point, [bx, by]: Point, x: number, y: num
   return [ax + dx * t, ay + dy * t];
 };
 
+export const offSegment = (seg: ArrayLike<number>, x: number, y: number, at = 0): number => {
+  const ax = seg[at],
+    ay = seg[at + 1],
+    bx = seg[at + 2],
+    by = seg[at + 3],
+    dx = bx - ax,
+    dy = by - ay,
+    t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - dx * t, y - ay - dy * t);
+};
+
 export const boxClearances = (b: BoxFootprint, x: number, y: number, margin: number) => {
   const ox = x - b.x,
     oy = y - b.y,

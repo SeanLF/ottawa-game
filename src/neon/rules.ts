@@ -1,4 +1,5 @@
 import { MathUtils } from "three/src/math/MathUtils.js";
+import { offSegment } from "../core/solid.ts";
 import type { Light, Rgb } from "../sky/light.ts";
 
 export interface Zone {
@@ -80,12 +81,7 @@ export const facing = (
         near.push(l[k - 2], l[k - 1], l[k], l[k + 1]);
   const off = (a: number, b: number): number => {
     let best = Infinity;
-    for (let k = 0; k < near.length; k += 4) {
-      const dx = near[k + 2] - near[k],
-        dy = near[k + 3] - near[k + 1],
-        t = Math.max(0, Math.min(1, ((a - near[k]) * dx + (b - near[k + 1]) * dy) / (dx * dx + dy * dy || 1)));
-      best = Math.min(best, Math.hypot(a - near[k] - dx * t, b - near[k + 1] - dy * t));
-    }
+    for (let k = 0; k < near.length; k += 4) best = Math.min(best, offSegment(near, a, b, k));
     return best;
   };
   return (mx, my, nx, ny) => {

@@ -1,4 +1,5 @@
 import { smoothGrain as noise } from "../core/chance.ts";
+import { offSegment } from "../core/solid.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
@@ -145,8 +146,7 @@ export const banks = (scene: THREE.Scene, land: Terrain, net: Net, feet: number[
             dx = bx - ax,
             dy = by - ay,
             l = dx * dx + dy * dy || 1,
-            t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)),
-            far = Math.hypot(x - ax - dx * t, y - ay - dy * t) - more,
+            far = offSegment(segments, x, y, q) - more,
             along = Math.abs(dx * ux + dy * uy) / Math.sqrt(l) > 0.85;
           if (along) out.beside = Math.min(out.beside, far);
           else out.path = Math.min(out.path, far);

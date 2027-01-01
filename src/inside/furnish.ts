@@ -1,4 +1,5 @@
 import { diceOpen } from "../core/chance.ts";
+import { offSegment } from "../core/solid.ts";
 import type { Outlined } from "../core/outlined.ts";
 import { atOnce } from "./bites.ts";
 import { away, counters, serves, stall } from "./court.ts";
@@ -31,12 +32,7 @@ export interface Put {
 }
 
 const lots = diceOpen;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const into = (r: Room, [ax, ay, bx, by]: Segment): Point => {
   const l = Math.hypot(bx - ax, by - ay) || 1,
     n: Point = [-(by - ay) / l, (bx - ax) / l],

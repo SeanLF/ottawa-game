@@ -1,4 +1,5 @@
 import { away } from "./court.ts";
+import { offSegment } from "../core/solid.ts";
 import type { Put } from "./furnish.ts";
 import { KERB, type Reach, type Tree, WATER } from "./grove.ts";
 import type { Guest } from "./guests.ts";
@@ -37,12 +38,7 @@ const PASS = 1.6,
   THEN: Isle[] = ["bed", "tables", "stall", "bed", "stall"],
   MARKET = ["stall_bakery", "stall_orchard", "stall_flowers"],
   RACE = 2.1;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const from = (p: { x: number; y: number; turn: number }, a: number, b: number): Point => [
   p.x - Math.sin(p.turn) * a + Math.cos(p.turn) * b,
   p.y + Math.cos(p.turn) * a + Math.sin(p.turn) * b,
