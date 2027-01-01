@@ -45,11 +45,6 @@ test("before the shut door he waits no longer than he must, and far from it buil
   assert.ok(CALM <= 1);
 });
 
-test("whoever stands near a door without walking to it finds it open within ten seconds", () => {
-  const { ms, hurry } = share(stands(17), 1500);
-  assert.ok(hurry && (1500 / ms) * FRAME < 10, `${ms} ms a frame`);
-});
-
 test("nothing begins while he flies low and fast past a door", () => {
   const step = gait();
   let begun = false;

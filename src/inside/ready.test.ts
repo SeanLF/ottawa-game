@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { ready } from "./ready.ts";
+import { ready, tries } from "./ready.ts";
 
 test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),
@@ -73,4 +73,53 @@ test("entry waits for the new batch of room shaders", async () => {
   prep.add(prep.shaders());
   prep.run(20, true);
   assert.equal(compiled.length, 1);
+});
+
+test("a hall that fails while it is built is cleared and built again after a pause", () => {
+  const home = new THREE.Group(),
+    told = globalThis.reportError,
+    errors: unknown[] = [];
+  let now = 0,
+    times = 0;
+  globalThis.reportError = (error) => {
+    errors.push(error);
+  };
+  const work = tries(
+    home,
+    function* () {
+      times += 1;
+      home.add(new THREE.Mesh());
+      yield "more";
+      if (times < 3) throw new Error("no plan");
+    },
+    () => now,
+  );
+  let waits = 0;
+  try {
+    for (const step of work)
+      if (step === "wait") {
+        assert.equal(home.children.length, 0);
+        now += 100;
+        waits += 1;
+      }
+  } finally {
+    globalThis.reportError = told;
+  }
+  assert.equal(errors.length, 2);
+  assert.equal(home.children.length, 1);
+  assert.equal(waits, 5 + 10);
+});
+
+test("the way in goes before work that began earlier", () => {
+  const prep = ready({ initTexture: () => {} }, new THREE.Scene(), new THREE.Camera(), () => undefined),
+    done: string[] = [],
+    job = function* (name: string) {
+      yield "wait" as const;
+      done.push(name);
+    };
+  prep.add(job("people before the house"));
+  prep.run(20, true);
+  prep.first(job("way in"));
+  for (let k = 0; k < 3; k += 1) prep.run(20, true);
+  assert.deepEqual(done, ["way in", "people before the house"]);
 });

@@ -197,7 +197,7 @@ export const swings =
           let goal = near(x, y, Math.max(wake, pace * 1.1)) ? 1 : 0;
           if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60)
             for (const list of who) for (const p of list) if (near(p.x, p.y, PEOPLE)) goal = 1;
-          if (!may) goal = 0;
+          if (!may(one.lane)) goal = 0;
           const was = Math.max(0, one.wide),
             next = Math.max(
               0,

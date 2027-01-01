@@ -177,7 +177,14 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
     day,
     street,
     own: city,
-    step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, may: boolean) => {
+    step: (
+      dt: number,
+      who: Iterable<{ x: number; y: number }>[],
+      x: number,
+      y: number,
+      pace: number,
+      may: (l: Lane) => boolean,
+    ) => {
       lanes.all.forEach((l, k) => {
         const { door } = l,
           near = (px: number, py: number, room: number) =>
@@ -187,7 +194,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
         let goal = near(x, y, Math.max(sizes.wake, pace * 1.1)) ? 1 : 0;
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60)
           for (const list of who) for (const p of list) if (near(p.x, p.y, 1.8)) goal = 1;
-        if (!may) goal = 0;
+        if (!may(l)) goal = 0;
         const next = Math.max(
             0,
             Math.min(1, wide[k] + Math.sign(goal - wide[k]) * Math.min(Math.abs(goal - wide[k]), dt / sizes.slide)),

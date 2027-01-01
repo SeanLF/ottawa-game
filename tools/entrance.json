@@ -1,0 +1,18 @@
+{
+  "style": "today",
+  "hour": 12,
+  "month": 6,
+  "far": [-311, 441],
+  "before": 6,
+  "settle": 5,
+  "walk": 3,
+  "wait": 40,
+  "phone": "iPhone 15 Pro landscape",
+  "viewport": { "width": 960, "height": 540 },
+  "slack": 0.4,
+  "aside": 0.7,
+  "steps": [0.6, -0.1, -0.5, -1.1],
+  "bright": 0.1,
+  "robot": { "hall": "mall", "door": 2, "settle": 1 },
+  "most": { "bright": 0, "clear": 100, "floor": 250, "bare": 0, "way": 4000, "frame": 350 }
+}

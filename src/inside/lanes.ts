@@ -37,6 +37,7 @@ const under = (bends: readonly (readonly [number, number])[], far: number): numb
   return z;
 };
 const FRONT = 5,
+  BEFORE = 0.7,
   WIDE = 0.4,
   LEVEL = 0.2,
   STAIRS = 1,
@@ -233,3 +234,16 @@ export const sights = (plan: Plan) => {
       return !blocked(x, y, bx, by, solid.get(door.level) ?? []);
     });
 };
+export const opensWith =
+  (drawn: (level: number) => boolean) =>
+  (l: Lane): boolean =>
+    drawn(l.door.level);
+export const barred = (l: Lane): Lane => ({
+  ...l,
+  hold: (x, y) => {
+    const [a, b] = l.hold(x, y);
+    return outOf(l.door, a, b) - frontOf(l.door) >= BEFORE
+      ? [a, b]
+      : spotOf(l.door, sideOf(l.door, a, b), frontOf(l.door) + BEFORE);
+  },
+});

@@ -1,7 +1,28 @@
 import * as THREE from "three";
 import { roomShaders } from "../draw/room-shaders.ts";
+import { sizesLamps } from "./lamp-grid.ts";
 export type Work = Generator<"more" | "frame" | "wait", void>;
 export type Put = (o: THREE.Object3D) => Work;
+const AGAIN = 500;
+const emptied = (home: THREE.Object3D): void => {
+  home.traverse((o) => {
+    if (o instanceof THREE.InstancedMesh) o.dispose();
+    if (o instanceof THREE.Mesh) o.geometry.dispose();
+  });
+  home.clear();
+};
+export const tries = function* (home: THREE.Object3D, make: () => Work, now = () => performance.now()): Work {
+  for (let pause = AGAIN; ; pause *= 2) {
+    try {
+      yield* make();
+      return;
+    } catch (error) {
+      reportError(error);
+      emptied(home);
+    }
+    for (const from = now(); now() - from < pause; ) yield "wait";
+  }
+};
 export const ready = (
   renderer: Pick<THREE.WebGLRenderer, "initTexture">,
   scene: THREE.Scene,
@@ -43,6 +64,7 @@ export const ready = (
     const batch = fresh;
     fresh = [];
     let waiting = true;
+    sizesLamps(renderer as THREE.WebGLRenderer, scene);
     void prepare(scene, camera, batch)
       .catch((error) => reportError(error))
       .finally(() => {
@@ -69,6 +91,9 @@ export const ready = (
   return {
     add: (...w: Work[]) => {
       jobs.push(...w);
+    },
+    first: (w: Work) => {
+      jobs.unshift(w);
     },
     light: (l: THREE.Light) => {
       scene.add(l);
