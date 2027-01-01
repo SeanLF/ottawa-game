@@ -5,8 +5,21 @@ import type { Deck } from "../bridge/decks.ts";
 import { holds, level } from "../bridge/deckfloor.ts";
 import { type Body, bodyAt, clearOf, farFromWalls, rideAt, wallsNear } from "../core/room.ts";
 import { railsOf } from "../player/rails.ts";
-import { alongRails, bridgeSolids, compared, type Footing } from "./outside.ts";
-import { type Triangle, trianglesOf } from "./solids.ts";
+import { sheet } from "../parts/sheet.ts";
+import { type Spiral, wound } from "../stairs/spiral.ts";
+import {
+  alongRails,
+  bridgeSolids,
+  compared,
+  type Footing,
+  type Landmark,
+  LANDMARKS,
+  opened,
+  landmarkSolids,
+  stairSolids,
+} from "./outside.ts";
+import rows from "./outside.json" with { type: "json" };
+import { against, type Difference, grouped, type Known, type Triangle, trianglesOf } from "./solids.ts";
 
 Object.assign(globalThis, {
   location: { search: "" },
@@ -16,6 +29,8 @@ Object.assign(globalThis, {
   removeEventListener: () => {},
 });
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",
+  known = rows as unknown as Known,
+  LEVEL = /^(road|path) rail$/,
   TALL = 1.7,
   NAMED = /Corktown|Pont Laurier|Mackenzie King|Pont Plaza|Alexandra|Portage|Chaudière/;
 const decks = await fetch(`${HOME}/bridges`)
@@ -24,39 +39,74 @@ const decks = await fetch(`${HOME}/bridges`)
     .catch((): Deck[] => []),
   away = decks.length ? false : "the data server is away",
   named = decks.filter((d) => NAMED.test(d.name));
+const copies = (o: THREE.Mesh): THREE.Matrix4[] =>
+  o instanceof THREE.InstancedMesh
+    ? Array.from({ length: o.count }, (_, k) => {
+        const m = new THREE.Matrix4();
+        o.getMatrixAt(k, m);
+        return m.premultiply(o.matrixWorld);
+      })
+    : [o.matrixWorld];
 const drawnIn = (thing: THREE.Object3D): Triangle[] => {
   const all: Triangle[] = [];
   thing.updateMatrixWorld(true);
   thing.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh) return;
-    const at = o.geometry.getAttribute("position"),
-      { index } = o.geometry;
-    all.push(
-      ...trianglesOf({
-        at: Array.from({ length: at.count * 3 }, (_, k) => at.getComponent(Math.floor(k / 3), k % 3)),
-        index: index ? Array.from(index.array) : Array.from({ length: at.count }, (_, k) => k),
-      }),
-    );
+    if (!(o instanceof THREE.Mesh)) return;
+    const { index, attributes } = o.geometry as THREE.BufferGeometry,
+      many = attributes.position.count;
+    for (const m of copies(o))
+      all.push(
+        ...trianglesOf({
+          at: Array.from({ length: many }, (_, k) =>
+            new THREE.Vector3().fromBufferAttribute(attributes.position, k).applyMatrix4(m).toArray(),
+          ).flat(),
+          index: index ? Array.from(index.array) : Array.from({ length: many }, (_, k) => k),
+        }),
+      );
   });
   return all;
 };
-const bridgeDrawn = async (d: Deck): Promise<Triangle[]> => {
-  const { deck } = await import("../bridge/decks.ts"),
-    scene = new THREE.Scene();
+const { deck } = await import("../bridge/decks.ts");
+const bridge = (d: Deck): Difference[] => {
+  const scene = new THREE.Scene();
   deck(scene, d);
-  return drawnIn(scene);
+  return compared(d.name || "a bridge without a name", bridgeSolids(d), drawnIn(scene));
 };
-test("every bridge rail is as high to him as it is drawn, within 2 cm", { skip: away }, async () => {
-  const wrong: string[] = [];
-  let rails = 0;
-  for (const d of decks) {
-    const solids = bridgeSolids(d).filter((s) => /^(road|path) rail$/.test(s.kind));
-    rails += solids.length;
-    for (const { what, fault, off } of compared(d.name, solids, await bridgeDrawn(d)))
-      if (fault !== "solid below what is drawn") wrong.push(`${d.name} ${what}: ${fault} ${off.toFixed(2)}`);
-  }
-  assert.ok(rails > 10000, `${rails} pieces`);
-  assert.deepEqual(wrong, []);
+const stair = (s: Spiral): Difference[] => {
+  const { at } = wound(s);
+  return compared(
+    "spiral stair",
+    stairSolids(s),
+    trianglesOf({ at, index: Array.from({ length: at.length / 3 }, (_, k) => k) }),
+  );
+};
+const landmark = ({ name, x, y, draw, ...built }: Landmark): Difference[] => {
+  const s = sheet(x, y);
+  draw(s, x, y, true);
+  const drawn = Object.values(s.heap).flatMap((h) =>
+    trianglesOf({ at: h.at.map((v, k) => v + [x, 0, -y][k % 3]), index: h.index }),
+  );
+  return compared(name, landmarkSolids(built), drawn);
+};
+const atBridges = decks.flatMap(bridge),
+  found = grouped([
+    ...atBridges,
+    ...opened(decks),
+    ...decks.flatMap((d) => d.spirals ?? []).flatMap(stair),
+    ...LANDMARKS.flatMap(landmark),
+  ]);
+test("every level bridge rail is as high to him as it is drawn, within 2 cm", { skip: away }, () => {
+  const rails = decks.flatMap(bridgeSolids).filter((s) => LEVEL.test(s.kind));
+  assert.ok(rails.length > 10000, `${rails.length} pieces`);
+  assert.deepEqual(
+    atBridges.filter((d) => LEVEL.test(d.what) && d.fault !== "solid below what is drawn"),
+    [],
+  );
+});
+test("outdoors what is drawn and what is solid differ only where the list says, and the list gets shorter", {
+  skip: away,
+}, () => {
+  assert.deepEqual(against(found, known), []);
 });
 const BY = 1.2,
   PACE = 0.08,
