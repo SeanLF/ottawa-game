@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Cut } from "./cut.ts";
 import sides from "./landmark-sides.json" with { type: "json" };
 
 export type Level = "close" | "near" | "mid" | "far";
@@ -27,6 +28,14 @@ const rest = () =>
   new Promise<void>((go) => {
     setTimeout(go);
   });
+const breaths = () => {
+  let since = performance.now();
+  return async (): Promise<void> => {
+    if (performance.now() - since <= BITE) return;
+    await rest();
+    since = performance.now();
+  };
+};
 
 export const dress = (material: THREE.Material, flat: boolean, file = ""): THREE.Material => {
   const both = sheets.has(material.name) || winding[file]?.includes(material.name),
@@ -47,50 +56,19 @@ export const dress = (material: THREE.Material, flat: boolean, file = ""): THREE
 
 export const isDressed = (material: THREE.Material): boolean => material.userData.dressed === true;
 
-const pieces = (
-  { geometry: g, matrixWorld }: Part,
+const JOINED: readonly Level[] = ["mid", "far"];
+const standing = (
+  { shape, shade }: Cut,
   material: THREE.Material,
-  runs: typeof import("../design/pieces.ts").runs,
+  place: THREE.Matrix4,
   oneCopy: (g: THREE.BufferGeometry) => THREE.BufferGeometry,
-  shade: (g: THREE.BufferGeometry, place: THREE.Matrix4) => THREE.BufferGeometry | undefined,
-): (() => THREE.Mesh)[] =>
-  runs(g.index?.array ?? Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k), MOST).map(
-    ({ from, to, low, high }) =>
-      () => {
-        const own = new THREE.BufferGeometry(),
-          shared = new Map<THREE.InterleavedBuffer, THREE.InterleavedBuffer>(),
-          list = (g.index?.array ?? Uint32Array.from({ length: to }, (_, k) => k)).slice(from, to);
-        for (const [name, a] of Object.entries(g.attributes)) {
-          if (a instanceof THREE.InterleavedBufferAttribute) {
-            const { array, stride } = a.data,
-              part =
-                shared.get(a.data) ?? new THREE.InterleavedBuffer(array.subarray(low * stride, high * stride), stride);
-            shared.set(a.data, part);
-            own.setAttribute(name, new THREE.InterleavedBufferAttribute(part, a.itemSize, a.offset, a.normalized));
-          } else
-            own.setAttribute(
-              name,
-              new THREE.BufferAttribute(
-                a.array.subarray(low * a.itemSize, high * a.itemSize),
-                a.itemSize,
-                a.normalized,
-              ),
-            );
-        }
-        const mine = high - low < 65536 ? new Uint16Array(list.length) : new Uint32Array(list.length);
-        list.forEach((at, k) => {
-          mine[k] = at - low;
-        });
-        own.setIndex(new THREE.BufferAttribute(mine, 1));
-        own.computeBoundingSphere();
-        const thin = shade(own, matrixWorld),
-          mesh = new THREE.Mesh(oneCopy(own), material);
-        mesh.applyMatrix4(matrixWorld);
-        mesh.castShadow = mesh.receiveShadow = !material.transparent;
-        mesh.userData.casts = thin;
-        return mesh;
-      },
-  );
+): THREE.Mesh => {
+  const mesh = new THREE.Mesh(oneCopy(shape), material);
+  mesh.applyMatrix4(place);
+  mesh.castShadow = mesh.receiveShadow = !material.transparent;
+  mesh.userData.casts = shade && oneCopy(shade);
+  return mesh;
+};
 
 export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> => {
   const [
@@ -99,7 +77,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     { clear, glass, glow, panes },
     { named },
     names,
-    { runs },
+    { cuts },
     { oneCopy },
     { glassy, solid },
     { MeshoptSimplifier },
@@ -111,7 +89,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     import("../design/glass.ts"),
     import("../design/panes.ts"),
     import("../design/parts.json"),
-    import("../design/pieces.ts"),
+    import("./cut.ts"),
     import("../draw/onecopy.ts"),
     import("../parts/skin.ts"),
     import("meshoptimizer"),
@@ -120,7 +98,7 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
   ]);
   await MeshoptSimplifier.ready;
   const shade = (g: THREE.BufferGeometry, place: THREE.Matrix4) =>
-    phone ? shadeMesh(MeshoptSimplifier, g, place, oneCopy) : undefined;
+    phone ? shadeMesh(MeshoptSimplifier, g, place) : undefined;
   special = {
     glass_window: glass,
     glass_clear: clear,
@@ -142,8 +120,8 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
     parts.map(({ material: { name, color } }) => ({ name, white: color.r + color.g + color.b === 3 })),
     (names.default as Record<string, string[]>)[file] ?? [],
   );
-  const ready: THREE.Mesh[] = [];
-  let since = performance.now();
+  const ready: THREE.Mesh[] = [],
+    breath = breaths();
   for (const [k, o] of parts.entries()) {
     if (tag === "far") o.geometry.deleteAttribute("normal");
     const flat = !(o.geometry as THREE.BufferGeometry).attributes.normal;
@@ -152,12 +130,10 @@ export const loadLevel = async (file: string, tag: Level): Promise<LevelModel> =
       o.material.name = right[k];
     }
     if (/^glass/.test(right[k])) panes(o);
-    for (const cut of pieces(o, dress(o.material, flat, file), runs, oneCopy, shade)) {
-      ready.push(cut());
-      if (performance.now() - since > BITE) {
-        await rest();
-        since = performance.now();
-      }
+    const material = dress(o.material, flat, file);
+    for (const cut of cuts(o.geometry, { most: MOST, whole: JOINED.includes(tag) }, (g) => shade(g, o.matrixWorld))) {
+      if (cut) ready.push(standing(cut, material, o.matrixWorld, oneCopy));
+      await breath();
     }
   }
   group.add(...ready);
