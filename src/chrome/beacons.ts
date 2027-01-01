@@ -1,11 +1,11 @@
-import { type Map as Chart, Marker } from "maplibre-gl";
 import { northOffset, toLngLat } from "../core/frame";
 import { lights } from "./lights";
+import type { Pane, Pin, Pins } from "./pane.ts";
 
 const LEAST = 22;
-export const beacons = (map: Chart) => {
-  const all: Marker[] = [];
-  const more = (): Marker => {
+export const beacons = <P extends Pane>(map: P, pin: Pins<P>) => {
+  const all: Pin<P>[] = [];
+  const more = (): Pin<P> => {
     const dot = document.createElement("i");
     dot.className =
       "block size-2 rounded-full border border-white bg-[#d52b1e] shadow-[0_1px_2px_#0006] pointer-events-none!";
@@ -14,10 +14,10 @@ export const beacons = (map: Chart) => {
     cone.className =
       "absolute top-1/2 left-1/2 hidden size-9 -translate-1/2 rounded-full bg-[conic-gradient(from_-28deg,currentColor_56deg,transparent_0)] mask-radial-from-20% opacity-60";
     dot.append(cone, "");
-    return new Marker({ element: dot, subpixelPositioning: true, rotationAlignment: "map" });
+    return pin({ element: dot, subpixelPositioning: true, rotationAlignment: "map" });
   };
   const circle = document.createElement("i"),
-    ring = new Marker({ element: circle, subpixelPositioning: true });
+    ring = pin({ element: circle, subpixelPositioning: true });
   circle.className = "block rounded-full border-2 border-[#d52b1e] bg-[#d52b1e]/10 pointer-events-none!";
   circle.setAttribute("aria-hidden", "true");
   let shown = 0,

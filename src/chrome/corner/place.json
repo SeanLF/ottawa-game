@@ -1,0 +1,44 @@
+{
+  "why": "Where the corner map's own squares come from and how far they reach: squares of zoom 14 over all the land a player can get to. `steps` are the zooms at which a line's width is written down. `planet` is the cut of OpenFreeMap's weekly planet download in the workshop's corner-map folder. A square with more than `many` shapes is cut in four. OpenMapTiles leaves the names of waters and the small patches out below zoom `least`. `land` is where the game has ground, in metres of its own frame.",
+  "version": 1,
+  "planet": "planet-20261227-ottawa",
+  "reach": {
+    "x0": 4732,
+    "y0": 5854,
+    "x1": 4761,
+    "y1": 5881
+  },
+  "home": {
+    "x": 4746,
+    "y": 5866
+  },
+  "steps": [
+    11,
+    11.5,
+    12,
+    12.5,
+    13,
+    13.5,
+    14,
+    14.5,
+    15,
+    15.5,
+    16,
+    16.5,
+    17,
+    17.5,
+    18,
+    18.5,
+    19,
+    19.5,
+    20
+  ],
+  "many": 1500,
+  "least": 14,
+  "land": {
+    "x0": -24576,
+    "y0": -24576,
+    "x1": 24576,
+    "y1": 20480
+  }
+}

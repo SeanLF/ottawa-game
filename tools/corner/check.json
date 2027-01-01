@@ -1,0 +1,218 @@
+{
+  "device": "iPhone 15 Pro",
+  "query": "style=today&month=7&hour=11&weather=sun",
+  "settle": 3,
+  "walk": 8,
+  "most": {
+    "start": 300000,
+    "grey": 6,
+    "place": 1,
+    "paint": 4
+  },
+  "compare": {
+    "wide": 200,
+    "high": 160,
+    "ratio": 3,
+    "shots": [
+      {
+        "name": "market",
+        "look": "today",
+        "zoom": 15.5,
+        "at": [
+          250,
+          560
+        ]
+      },
+      {
+        "name": "bank",
+        "look": "today",
+        "zoom": 16.6,
+        "at": [
+          10,
+          8
+        ]
+      },
+      {
+        "name": "hill",
+        "look": "today",
+        "zoom": 14.5,
+        "at": [
+          -150,
+          250
+        ]
+      },
+      {
+        "name": "canal",
+        "look": "today",
+        "zoom": 14,
+        "at": [
+          170,
+          420
+        ]
+      },
+      {
+        "name": "bank",
+        "look": "today",
+        "zoom": 13.3,
+        "at": [
+          10,
+          8
+        ]
+      },
+      {
+        "name": "market",
+        "look": "night",
+        "zoom": 15.5,
+        "at": [
+          250,
+          560
+        ]
+      },
+      {
+        "name": "bank",
+        "look": "night",
+        "zoom": 16.6,
+        "at": [
+          10,
+          8
+        ]
+      },
+      {
+        "name": "hill",
+        "look": "night",
+        "zoom": 14.5,
+        "at": [
+          -150,
+          250
+        ]
+      },
+      {
+        "name": "canal",
+        "look": "night",
+        "zoom": 14,
+        "at": [
+          170,
+          420
+        ]
+      },
+      {
+        "name": "bank",
+        "look": "night",
+        "zoom": 13.3,
+        "at": [
+          10,
+          8
+        ]
+      },
+      {
+        "name": "canal",
+        "look": "dream",
+        "zoom": 15.5,
+        "at": [
+          170,
+          420
+        ]
+      },
+      {
+        "name": "market",
+        "look": "old",
+        "zoom": 15.5,
+        "at": [
+          250,
+          560
+        ]
+      },
+      {
+        "name": "hill",
+        "look": "old",
+        "zoom": 14.2,
+        "at": [
+          -150,
+          250
+        ]
+      },
+      {
+        "name": "market",
+        "look": "old night",
+        "zoom": 15.5,
+        "at": [
+          250,
+          560
+        ]
+      }
+    ],
+    "paces": [
+      {
+        "name": "market",
+        "look": "today",
+        "zoom": 15.5,
+        "at": [
+          250,
+          560
+        ],
+        "wide": 240,
+        "high": 220
+      },
+      {
+        "name": "bank",
+        "look": "night",
+        "zoom": 14,
+        "at": [
+          10,
+          8
+        ],
+        "wide": 240,
+        "high": 220
+      },
+      {
+        "name": "bank",
+        "look": "today",
+        "zoom": 13,
+        "at": [
+          10,
+          8
+        ],
+        "wide": 240,
+        "high": 220
+      },
+      {
+        "name": "market",
+        "look": "old",
+        "zoom": 15.5,
+        "at": [
+          250,
+          560
+        ],
+        "wide": 240,
+        "high": 220
+      }
+    ]
+  },
+  "beside": {
+    "wait": 14,
+    "gap": 24,
+    "title": 44,
+    "places": [
+      {
+        "says": "Downtown, day",
+        "query": "hour=12&x=250&y=560&look=2.6",
+        "dark": false
+      },
+      {
+        "says": "Downtown, night",
+        "query": "hour=23&x=250&y=560&look=2.6",
+        "dark": true
+      },
+      {
+        "says": "Mall, day",
+        "query": "hour=12&x=383&y=577&look=2.6&indoors=0",
+        "dark": false
+      },
+      {
+        "says": "Mall, night",
+        "query": "hour=23&x=383&y=577&look=2.6&indoors=0",
+        "dark": true
+      }
+    ]
+  }
+}

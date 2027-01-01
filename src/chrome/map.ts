@@ -1,7 +1,9 @@
 import type { World } from "../page/chrome";
 import { input } from "../core/controls";
 import { northOffset } from "../core/frame";
-import type { chart } from "./chart";
+import { phone } from "../detail/settings";
+import type { chart, Hands } from "./chart";
+import type { corner } from "./corner/corner.ts";
 import type { Plan } from "./places";
 import type { Travel } from "./travel";
 import type { MapSize } from "../contracts/view.ts";
@@ -21,37 +23,50 @@ const cone = () => {
 };
 export const miniMap = (world: World, travel: Travel) => {
   const { me } = world,
-    element = document.createElement("div"),
-    pin = document.createElement("div");
+    element = document.createElement("div");
   element.className = `${sized} chart absolute! top-1/2 left-1/2 -translate-1/2`;
   element.dataset.map = "small";
-  pin.className = "pin";
+  const pinned = (beam: string): HTMLElement => {
+    const pin = document.createElement("div");
+    pin.className = "pin";
+    pin.innerHTML = `<svg viewBox="-48 -48 96 96" aria-hidden="true"><defs><radialGradient id="${beam}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="44"><stop offset=".15" stop-color="#1a7bf2" stop-opacity=".55"/><stop offset="1" stop-color="#1a7bf2" stop-opacity="0"/></radialGradient></defs><path fill="url(#${beam})"/><circle r="7"/></svg>`;
+    pin.querySelector("path")?.setAttribute("d", cone());
+    return pin;
+  };
+  const pin = pinned("beam");
   pin.classList.add(...WAITING);
-  pin.innerHTML =
-    '<svg viewBox="-48 -48 96 96" aria-hidden="true"><defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="44"><stop offset=".15" stop-color="#1a7bf2" stop-opacity=".55"/><stop offset="1" stop-color="#1a7bf2" stop-opacity="0"/></radialGradient></defs><path fill="url(#beam)"/><circle r="7"/></svg>';
   pin.style.rotate = `${90 - ((me.look + northOffset) * 180) / Math.PI}deg`;
   element.append(pin);
-  const beam = pin.querySelector("path"),
-    aimBeam = () => beam?.setAttribute("d", cone());
-  aimBeam();
+  const aimBeam = (): void => {
+    for (const beam of element.querySelectorAll(".pin path")) beam.setAttribute("d", cone());
+  };
   addEventListener("resize", aimBeam);
 
   let drawn: ReturnType<typeof chart> | null = null,
+    small: ReturnType<typeof corner> | null = null,
+    glass: HTMLElement | null = null,
+    whole = false,
+    fetching = false,
     inside = false,
     dragging = false,
     shrink = 0,
     hover = 0;
+  const shown = () => drawn ?? small;
   const resize = (next: MapSize) => {
     if (next !== "small") begin();
     const grows = rank[next] > rank[see("map")];
     clearTimeout(shrink);
     show("map", next);
     input.layer("map", next === "large");
-    if (next === "large") drawn?.wide();
+    if (next === "large") {
+      shown()?.wide();
+      if (phone) bring();
+    }
     if (grows) element.dataset.map = next;
     else
       shrink = window.setTimeout(() => {
         element.dataset.map = see("map");
+        if (phone && see("map") !== "large") letGo();
       }, SHRINK);
   };
   const settle = () => {
@@ -64,7 +79,7 @@ export const miniMap = (world: World, travel: Travel) => {
     if (big) resize("large");
     else {
       resize(inside ? "near" : "small");
-      drawn?.back();
+      shown()?.back();
     }
   };
   const enter = (e: { pointerType: string }) => {
@@ -102,28 +117,71 @@ export const miniMap = (world: World, travel: Travel) => {
     }
     const goal = travel.to(plan, land);
     news = plan.says ?? "";
-    drawn?.follow(goal);
+    shown()?.follow(goal);
     if (see("map") === "large") {
       inside = false;
       resize("small");
     }
   };
   input.on("map", toggle);
+  input.on("home", () => shown()?.back());
+  input.on("closer", () => shown()?.closer());
+  input.on("wider", () => shown()?.wider());
+  input.on("choose", () => shown()?.choose());
   let asked = false;
+  const hands: Hands = {
+    drag: (on) => {
+      dragging = on;
+      if (!on) settle();
+    },
+    visit,
+    grow: () => resize("large"),
+  };
+  const attach = (): void => {
+    pin.classList.remove(...WAITING);
+    pin.style.rotate = "";
+  };
   const load = async () => {
     if (asked) return;
     asked = true;
+    if (phone) {
+      const made = await import("./corner/corner.ts");
+      attach();
+      small = made.corner(world, element, pin, hands);
+      if (see("map") === "large") bring();
+      return;
+    }
     const made = await import("./chart");
-    pin.classList.remove(...WAITING);
-    pin.style.rotate = "";
-    drawn = made.chart(world, element, pin, {
-      drag: (on) => {
-        dragging = on;
-        if (!on) settle();
-      },
-      visit,
-      grow: () => resize("large"),
-    });
+    attach();
+    drawn = made.chart(world, element, pin, hands);
+  };
+  const bring = (): void => {
+    if (drawn || fetching || !small) return;
+    fetching = true;
+    import("./chart")
+      .then((made) => {
+        if (!small || see("map") !== "large") return;
+        glass = document.createElement("div");
+        glass.className = "absolute! inset-0";
+        element.append(glass);
+        whole = false;
+        drawn = made.chart(world, element, pinned("beam-large"), hands, { into: glass, from: small.seen() });
+        drawn.drawn(() => {
+          whole = true;
+          small?.rest();
+        });
+      })
+      .catch((e: unknown) => console.warn("no large map", e))
+      .finally(() => {
+        fetching = false;
+      });
+  };
+  const letGo = (): void => {
+    if (!drawn) return;
+    small?.wake(drawn.seen());
+    drawn.end();
+    glass?.remove();
+    drawn = glass = null;
   };
   const begin = () => {
     load().catch((e: unknown) => console.warn("no map", e));
@@ -133,13 +191,18 @@ export const miniMap = (world: World, travel: Travel) => {
     begin,
     step: (dt: number) => {
       tells();
-      drawn?.step(dt);
+      if (!drawn) small?.step(dt);
+      else {
+        drawn.step(dt);
+        if (small && !whole) small.mirror(drawn.now());
+      }
     },
     visit,
-    home: () => drawn?.home(),
+    home: () => shown()?.home(),
     end: () => {
       drawn?.end();
-      drawn = null;
+      small?.end();
+      drawn = small = null;
     },
     toggle,
     enter,

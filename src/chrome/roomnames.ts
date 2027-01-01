@@ -51,7 +51,7 @@ export const roomNames = (map: Chart, marks: ReadonlySet<string>) => {
     },
     "landmarks",
   );
-  words.on(() => {
+  const end = words.on(() => {
     void map.getSource<GeoJSONSource>("rooms")?.setData(data());
   });
   for (const [when, cursor] of [
@@ -62,6 +62,7 @@ export const roomNames = (map: Chart, marks: ReadonlySet<string>) => {
       map.getCanvas().style.cursor = cursor;
     });
   return {
+    end,
     step: (house: string | null, level: number, large: boolean): void => {
       const { style } = world.get(),
         next = `${style} ${house} ${level} ${large}`;
