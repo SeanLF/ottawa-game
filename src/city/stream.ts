@@ -4,7 +4,7 @@ import { appear, type Held } from "../draw/batch";
 import { CELL, me, name, sentAt, upload } from "../core/core";
 import type { Phase } from "../page/curtain";
 import { eager, edge, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
-import { type Circle, sightOf } from "./sight";
+import { type Circle, shadesHim, sightOf } from "./sight";
 import type { State } from "../houses/state";
 
 const HIDDEN = 30,
@@ -68,7 +68,9 @@ export const gate = (
     centre = new THREE.Vector3();
   let opened: number | null = null,
     pace = eager,
-    tide = 0;
+    tide = 0,
+    shaded = 0,
+    sunny: Circle | null = null;
   const whole = new Set<THREE.Object3D>();
   let moved = 0,
     resumed = 0,
@@ -200,6 +202,7 @@ export const gate = (
       up.set(name(a.block.i, a.block.j), a.block);
     }
     tide += 1;
+    if (shadesHim(gap(a), sunny)) shaded += 1;
     moved = performance.now();
     waiting.splice(waiting.indexOf(a), 1);
   };
@@ -292,8 +295,9 @@ export const gate = (
     admitted: (root: THREE.Object3D) => !waiting.some((a) => a.root === root),
     room,
     time: (rests: boolean) => (phase() !== "open" ? Infinity : hasty ? BRISK : rests ? 2 : 0),
-    tide: () => tide,
+    shaded: () => shaded,
     look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => {
+      sunny = cast;
       seen.step(up.values(), eye, cast, tide);
       fixed.step(always, eye, cast, always.length);
     },

@@ -13,26 +13,28 @@ import { STATION } from "./station.ts";
 import { AIRPORT } from "./airport.ts";
 import { FAIR } from "./fair.ts";
 import { MUSEUM } from "./museum.ts";
-import type { Mason, Side } from "./mason.ts";
+import { Mason, type Side } from "./mason.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Spot, Tint } from "./shell.ts";
 import { putSeat } from "./seats.ts";
 
-export type Stuff =
-  | "stone"
-  | "vault"
-  | "trim"
-  | "marble"
-  | "carpet"
-  | "wood"
-  | "metal"
-  | "cloth"
-  | "moss"
-  | "ruby"
-  | "paint"
-  | "glow"
-  | "glass"
-  | "frost";
+const STUFFS = [
+  "stone",
+  "vault",
+  "trim",
+  "marble",
+  "carpet",
+  "wood",
+  "metal",
+  "cloth",
+  "moss",
+  "ruby",
+  "paint",
+  "glow",
+  "glass",
+  "frost",
+] as const;
+export type Stuff = (typeof STUFFS)[number];
 export type Kit = Record<Stuff, Mason>;
 type Thing = Blueprint["things"][number];
 const kind = z.strictObject({
@@ -41,6 +43,7 @@ const kind = z.strictObject({
   seats: z.array(z.array(z.number())),
   every: z.number().optional(),
   deep: z.boolean().optional(),
+  carries: z.boolean().optional(),
   sort: sortName,
 });
 type Kind = z.infer<typeof kind>;
@@ -97,17 +100,38 @@ export const seatsIn = (all: readonly Laid[]): Place[] =>
       ([left, ahead, turn]): Place => ({ level: t.level, at: from(t, left, ahead), turn: t.turn + rad(turn) }),
     ),
   );
-export const roundsOf = (all: readonly Laid[]): (Place & { r: number })[] =>
+export const kitOf = (): Kit => Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;
+const tops = new Map<string, number>();
+const topOf = (t: Laid): number => {
+  const shape = `${t.kind} ${t.wide} ${t.deep} ${t.size.join()}`;
+  let top = tops.get(shape);
+  if (top === undefined) {
+    const kit = kitOf();
+    fit(kit, { ...t, at: [0, 0], turn: 0 }, 0);
+    top = 0;
+    for (const { at } of Object.values(kit)) for (let k = 1; k < at.length; k += 3) top = Math.max(top, at[k]);
+    tops.set(shape, top);
+  }
+  return top;
+};
+export const tallOf = (t: Laid): number | undefined => {
+  if (KINDS[t.kind].carries) return undefined;
+  const top = topOf(t);
+  return top ? t.up + top : undefined;
+};
+export const roundsOf = (all: readonly Laid[]): (Place & { r: number; tall?: number })[] =>
   all.flatMap((t) => {
     const { keeps } = KINDS[t.kind],
       long = Math.max(t.wide, t.deep),
       slim = Math.min(t.wide, t.deep) / 2;
-    if (keeps === "round") return [{ level: t.level, at: t.at, turn: 0, r: Math.min(0.6, slim) }];
+    if (keeps === "round") return [{ level: t.level, at: t.at, turn: 0, r: Math.min(0.6, slim), tall: tallOf(t) }];
     if (keeps !== "long") return [];
-    const n = Math.ceil(long / 0.8);
+    const n = Math.ceil(long / 0.8),
+      tall = tallOf(t);
     return Array.from({ length: n }, (_, k) => {
       const s = ((k + 0.5) / n - 0.5) * (long - slim);
-      return { level: t.level, at: t.wide >= t.deep ? from(t, s, 0) : from(t, 0, s), turn: 0, r: Math.max(0.35, slim) };
+      const at = t.wide >= t.deep ? from(t, s, 0) : from(t, 0, s);
+      return { level: t.level, at, turn: 0, r: Math.max(0.35, slim), tall };
     });
   });
 const TAKEN = 0.4,
