@@ -1,3 +1,4 @@
+import { packed } from "./columns.ts";
 import { modelOf } from "../packed/binary.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -63,7 +64,7 @@ export const fineOf = (id: string): Promise<Fine> =>
       );
     spans.magFilter = spans.minFilter = THREE.LinearFilter;
     goes.needsUpdate = spans.needsUpdate = true;
-    return { geometry, goes, spans, balls: own.balls.map((b) => new THREE.Vector4(...b)) };
+    return { geometry: packed(geometry), goes, spans, balls: own.balls.map((b) => new THREE.Vector4(...b)) };
   });
 const empty = (filter: THREE.MagnificationTextureFilter): THREE.Texture => {
   const one = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
@@ -85,10 +86,10 @@ export const fineUniforms = () => ({
 export type FineUniforms = ReturnType<typeof fineUniforms>;
 export const blended = (face: Fine, head: Fine, share: (u: number, v: number) => number): Fine => {
   const geometry = new THREE.BufferGeometry(),
-    kind = face.geometry.getAttribute("kind"),
+    kind = face.geometry.getAttribute("joints"),
     uv = face.geometry.getAttribute("uv"),
     much = Float32Array.from({ length: kind.count }, (_, k) =>
-      kind.getX(k) > 1.5 ? 1 : share(uv.getX(k) * 3 - 2, uv.getY(k) * 2),
+      kind.getW(k) > 1.5 ? 1 : share(uv.getX(k) * 3 - 2, uv.getY(k) * 2),
     );
   for (const [name, a] of Object.entries(face.geometry.attributes)) geometry.setAttribute(name, a);
   for (const name of ["position", "normal"]) {
@@ -102,10 +103,13 @@ export const blended = (face: Fine, head: Fine, share: (u: number, v: number) =>
       ),
     );
   }
-  geometry
-    .setAttribute("joints", head.geometry.getAttribute("joints"))
-    .setAttribute("shares", head.geometry.getAttribute("shares"))
-    .setIndex(face.geometry.getIndex());
+  for (const name of ["joints", "shares"]) {
+    const field = head.geometry.getAttribute(name).clone(),
+      marks = face.geometry.getAttribute(name);
+    for (let k = 0; k < field.count; k += 1) field.setW(k, marks.getW(k));
+    geometry.setAttribute(name, field);
+  }
+  geometry.setIndex(face.geometry.getIndex());
   return { ...face, geometry };
 };
 export const puts = (u: FineUniforms, f: Fine, from = 0): void => {
