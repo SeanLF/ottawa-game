@@ -1,22 +1,3 @@
 {
-  "collisionAbove": 0.9,
-  "collision": {
-    "placed": {
-      "bunting_16": "Overhead bunting.",
-      "bunting_17": "Overhead bunting.",
-      "bunting_18": "Overhead bunting.",
-      "bunting_19": "Overhead bunting.",
-      "bunting_20": "Overhead bunting.",
-      "bunting_red_16": "Overhead bunting.",
-      "bunting_red_17": "Overhead bunting.",
-      "bunting_red_18": "Overhead bunting.",
-      "bunting_red_19": "Overhead bunting.",
-      "bunting_red_20": "Overhead bunting.",
-      "lights_16": "Overhead string lights.",
-      "lights_17": "Overhead string lights.",
-      "lights_18": "Overhead string lights.",
-      "lights_19": "Overhead string lights.",
-      "lights_20": "Overhead string lights."
-    }
-  }
+  "collisionAbove": 0.9
 }

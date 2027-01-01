@@ -28,7 +28,6 @@ import { blank, join, lane, long, onward, type Path, shorten, spot, track } from
 import { berth, due, hold } from "./plough";
 import { spray } from "./spray.ts";
 import { now as skyNow } from "../draw/blocks/now.ts";
-import type { Model } from "../placed/models.ts";
 import type { Row } from "../placed/rows";
 import { drives, trimmed } from "../road/roads";
 import {
@@ -576,13 +575,13 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (!past() && !me.dream)
       for (let k = rides.length - 1; k >= 0; k -= 1) if (stalled.has(rides[k].way) && !rides[k].call) gone(k);
   };
-  Promise.all([import("../placed/rows.json"), import("../placed/models.json"), import("../placed/rows")])
-    .then(([rows, models, { postsOf }]) => {
+  Promise.all([import("../placed/rows.json"), import("../placed/feet-1.json"), import("../placed/rows")])
+    .then(([rows, feet, { postsOf }]) => {
       stalled = marketStreets(
         ways,
         (rows.default as Row[])
           .filter(isStall)
-          .map((r) => postsOf(r, (models.default as unknown as Record<string, Model>)[r.model])),
+          .map((r) => postsOf(r, (feet.default as Record<string, number[][]>)[r.model])),
       );
       emptyMarket();
     })

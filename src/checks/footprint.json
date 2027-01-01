@@ -3,5 +3,13 @@
   "furniture": {
     "play_way": "Its rim is 0.30 m high, no more than the step he takes without a jump, so he walks into the sand.",
     "sandbox": "Its rim is 0.30 m high, no more than the step he takes without a jump, so he walks into the sand."
+  },
+  "placed": {
+    "ribs_beaver": "Part of its base is a plate no more than 0.31 m high, which he steps over.",
+    "ribs_goalie": "Part of its base is a plate no more than 0.31 m high, which he steps over.",
+    "ribs_goose": "Part of its base is a plate no more than 0.31 m high, which he steps over.",
+    "ribs_loon": "Part of its base is a plate no more than 0.31 m high, which he steps over.",
+    "ribs_moose": "Part of its base is a plate no more than 0.31 m high, which he steps over.",
+    "ribs_raccoon": "Part of its base is a plate no more than 0.31 m high, which he steps over."
   }
 }

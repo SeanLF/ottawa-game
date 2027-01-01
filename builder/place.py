@@ -496,29 +496,16 @@ def doors():
 @functools.lru_cache(1)
 def others():
     home = HERE.parent / "src/placed"
-    models = json.loads((home / "models.json").read_text())
+    feet = json.loads((home / "feet-1.json").read_text())
     out = []
     for r in json.loads((home / "rows.json").read_text()):
-        m = models[r["model"]]
         wide, _, deep = r["size"] if isinstance(r["size"], list) else [r["size"]] * 3
         city = {"both": 0, "today": 1, "solarpunk": 2}[r["world"]]
-        if "solid" in m:
-            c, s = math.cos(r["turn"]), math.sin(r["turn"])
-            out.extend(
-                (r["x"] + c * a * deep - s * b * wide, r["y"] + s * a * deep + c * b * wide, q * max(wide, deep), city)
-                for a, b, q in m["solid"]
-            )
-            continue
-        if m.get("wide"):
-            out.append((r["x"], r["y"], m["wide"] * max(wide, deep), city))
-            continue
-        if not m.get("long"):
-            continue
-        long, q = m["long"][0] * wide, m["long"][1] * deep / 2
-        n = max(1, math.ceil((long - 2 * q) / (q + 0.25)))
-        for k in range(n + 1):
-            u = (k / n - 0.5) * (long - 2 * q)
-            out.append((r["x"] - math.sin(r["turn"]) * u, r["y"] + math.cos(r["turn"]) * u, q, city))
+        c, s = math.cos(r["turn"]), math.sin(r["turn"])
+        out.extend(
+            (r["x"] + c * a * deep - s * b * wide, r["y"] + s * a * deep + c * b * wide, q * max(wide, deep), city)
+            for a, b, q in feet[r["model"]]
+        )
     return out
 
 

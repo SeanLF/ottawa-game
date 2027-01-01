@@ -6,7 +6,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { type Circle, sight } from "../city/sight";
 import { me, uni } from "../core/core";
 import { past } from "../core/past";
-import type { Post, Topped } from "../core/room.ts";
+import { type Placing, reachOf } from "../core/outline.ts";
+import { outlined, type Outlined } from "../core/outlined.ts";
+import { outliner } from "../core/outliner.ts";
 import { roofHeight } from "../design/roofs";
 import { live } from "../shell/live";
 import { fire } from "./fire";
@@ -16,21 +18,7 @@ import models from "./models.json";
 import type { Model } from "./models.ts";
 import { type Bed, addSlot, bedOf, setSlot, shapeIn } from "./batches.ts";
 import { LOANED, loan } from "./loan";
-import {
-  dressed,
-  FARTHEST,
-  here,
-  LEVELS,
-  type Level,
-  levelAt,
-  type PostCache,
-  postKey,
-  postsFor,
-  type Row,
-  spread,
-  unfold,
-  type World,
-} from "./rows";
+import { dressed, FARTHEST, here, LEVELS, type Level, levelAt, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
 import { maskOf } from "./event-paint.ts";
 
@@ -45,9 +33,8 @@ interface Standing {
   bed: Bed;
   instance: number;
   z: number | null;
-  cache: PostCache | null;
+  firm: Outlined | null;
   shown: string;
-  level: Level | null;
   extra: ReturnType<typeof fire> | null;
   keys: Record<Level, string>;
   wide: number;
@@ -57,6 +44,7 @@ interface Field {
   rows: Set<Standing>;
   ball: THREE.Sphere | null;
 }
+const AS_MADE: Placing = { out: 0, side: 0, up: 0, turn: 0, size: 1 };
 const KIND = models as unknown as Record<string, Model>,
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   shapes = new Map<string, THREE.BufferGeometry | null>(),
@@ -115,11 +103,9 @@ const want = (key: string) => {
   );
 };
 const beds = new Map<World, Bed>(),
-  grid = new Map<number, Set<Topped<Post>>>(),
-  owners = new WeakMap<Topped<Post>, Standing>(),
-  marked = new WeakMap<Post, number>(),
-  CELLS = 4,
+  firm = outlined(),
   TURNS = 31,
+  SOON = 24,
   cellOf = (a: number, b: number) => (a + 32768) * 65536 + b + 32768;
 const bedAt = (scene: THREE.Scene, world: World): Bed => {
   const had = beds.get(world);
@@ -146,38 +132,34 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     return { wears, keys: { close: `${of}-close`, near: `${of}-near`, far: `${of}-far` } };
   };
   let shown = 0;
-  const cells = ({ x, y, r }: Post): number[] => {
-    const out: number[] = [];
-    for (let a = Math.floor((x - r) / CELLS); a <= Math.floor((x + r) / CELLS); a += 1)
-      for (let b = Math.floor((y - r) / CELLS); b <= Math.floor((y + r) / CELLS); b += 1) out.push(cellOf(a, b));
-    return out;
+  const firmed = outliner();
+  const loosens = (s: Standing): void => {
+    if (s.firm) firm.drop(s.firm);
+    s.firm = null;
   };
-  const ungrid = (s: Standing): void => {
-    if (!s.cache) return;
-    for (const p of s.cache.posts) for (const c of cells(p)) grid.get(c)?.delete(p);
-    s.cache = null;
-  };
-  const syncPosts = (s: Standing): void => {
-    const box = s.shown ? (shapes.get(s.shown)?.boundingBox ?? null) : null,
-      bounds = box ? { min: box.min, max: box.max, shape: s.shown } : null,
-      key = postKey(s.row, s.wears, s.level, bounds, s.z),
-      next = postsFor(s.cache, key, {
-        row: s.row,
-        model: s.wears ? KIND[s.wears] : null,
-        base: s.z,
-        bounds,
-      });
-    if (next === s.cache) return;
-    ungrid(s);
-    s.cache = next;
-    for (const p of next.posts) {
-      owners.set(p, s);
-      for (const c of cells(p)) {
-        const cell = grid.get(c) ?? new Set();
-        cell.add(p);
-        grid.set(c, cell);
-      }
-    }
+  const firms = (s: Standing): void => {
+    loosens(s);
+    const { row, shown: key, z } = s,
+      shape = shapes.get(key),
+      size = spread(row.size),
+      [wide, tall, deep] = size;
+    if (!shape?.boundingBox || z === null) return;
+    const reach = reachOf(shape.boundingBox, size);
+    if (!reach) return;
+    s.firm = {
+      x: row.x,
+      y: row.y,
+      turn: row.turn,
+      base: z,
+      wide,
+      deep,
+      tall,
+      reach,
+      hulls: () =>
+        firmed.hulls(key, tall, () => [[{ at: shape.attributes.position.array, index: shape.index?.array }, AS_MADE]]),
+      live: () => !Object.hasOwn(live.get().thing, row.id) && here(row, !!me.dream, past(row.x, row.y)),
+    };
+    firm.add(s.firm);
   };
   const foot = ({ row }: Standing): number | null => {
     if (!land.settled(row.x, row.y)) return null;
@@ -188,7 +170,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
   const drop = (id: string) => {
     const s = rows.get(id);
     if (!s) return;
-    ungrid(s);
+    loosens(s);
     if (s.instance >= 0) s.bed.mesh.deleteInstance(s.instance);
     if (s.extra) scene.remove(s.extra.all);
     s.field.rows.delete(s);
@@ -206,15 +188,14 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       bed: bedAt(scene, row.world),
       instance: -1,
       z: null,
-      cache: null,
+      firm: null,
       shown: "",
-      level: null,
       extra: null,
       wide: Math.max(...spread(row.size)),
       field: fieldAt(row.x, row.y),
     };
     one.z = foot(one);
-    syncPosts(one);
+    firms(one);
     rows.set(row.id, one);
   };
   const at = new THREE.Object3D(),
@@ -241,9 +222,11 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
         const look = worn(s.row);
         if (look.wears === s.wears) continue;
         Object.assign(s, look);
-        syncPosts(s);
+        firms(s);
       }
     }
+    firmed.step();
+    if (turn === 0) firm.asks(x, y, SOON);
     warm.length = 0;
     turn = (turn + 1) % TURNS;
     let k = 0;
@@ -255,7 +238,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
         const ground = foot(s);
         if (ground !== null) {
           s.z = ground;
-          syncPosts(s);
+          firms(s);
         }
       }
       if (away >= FARTHEST && !s.shown && !s.extra) continue;
@@ -271,12 +254,9 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       }
       const mark = now ? keys[now] : "",
         replaced = mark !== s.shown;
-      if (s.level !== level || replaced) {
-        s.level = level;
-        s.shown = mark;
-        syncPosts(s);
-      }
       if (replaced) {
+        s.shown = mark;
+        firms(s);
         changed += 1;
         const id = mark ? shapeIn(bed, mark, shapes) : null;
         if (id === null) {
@@ -345,31 +325,11 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       console.warn("no placed things", String(e));
     },
   );
-  let sweep = 0;
-  const posts = (x: number, y: number, wide: number): Topped<Post>[] => {
-    const out: Topped<Post>[] = [],
-      { thing } = live.get();
-    sweep += 1;
-    for (let a = Math.floor((x - wide) / CELLS); a <= Math.floor((x + wide) / CELLS); a += 1)
-      for (let b = Math.floor((y - wide) / CELLS); b <= Math.floor((y + wide) / CELLS); b += 1) {
-        const cell = grid.get(cellOf(a, b));
-        if (!cell) continue;
-        for (const p of cell) {
-          if (marked.get(p) === sweep) continue;
-          marked.set(p, sweep);
-          const s = owners.get(p);
-          if (!s || !s.wears || Object.hasOwn(thing, s.row.id)) continue;
-          if (!here(s.row, !!me.dream, past(s.row.x, s.row.y))) continue;
-          out.push(p);
-        }
-      }
-    return out;
-  };
   return {
     put,
     drop,
     show,
-    posts,
+    posts: firm.posts,
     changed: () => shown,
     look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => {
       seen.step(fields.values(), eye, cast, stood);

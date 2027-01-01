@@ -177,7 +177,7 @@ const formed = ({ at, up, tone, index }: Pick<Form, "at" | "up" | "tone" | "inde
 const finish = async (name: string, tag: Level, g: BufferGeometry, list: Uint32Array) => {
   if (tag === "close") {
     g.computeBoundingSphere();
-    itemKinds.parse([placedKind(name, models[name], g.boundingSphere?.radius ?? 0)]);
+    itemKinds.parse([placedKind(name, g.boundingSphere?.radius ?? 0)]);
   }
   return write(`${out}/placed-${name}-${tag}.glb`, g, list);
 };

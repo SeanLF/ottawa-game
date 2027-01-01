@@ -7,7 +7,7 @@ import { fountainShapes } from "../fountains/shape.ts";
 import { meshesOf } from "../furniture/solid.ts";
 import { type Stock, stockLists } from "../furniture/stock.ts";
 import { forms } from "../furniture/works.ts";
-import { io } from "../people/source.ts";
+import { io, shellOf } from "../people/source.ts";
 import { siteShapes } from "../sites/index.ts";
 
 export type Drawn = [Mesh, Placing][];
@@ -16,6 +16,7 @@ export const stocked = (): Stock | null => {
   const list = stockLists.map((name) => new URL(name, KIT)).find((file) => existsSync(file));
   return list ? JSON.parse(readFileSync(list, "utf8")) : null;
 };
+const AS_MADE: Placing = { out: 0, side: 0, up: 0, turn: 0, size: 1 };
 const packed = async (file: URL): Promise<[string, BufferGeometry][]> =>
   (await io.read(fileURLToPath(file)))
     .getRoot()
@@ -61,3 +62,9 @@ export const looksOf = ({ looks }: Pick<Kind, "looks">, shapes: ReadonlyMap<stri
       (name) => shapes.get(name),
     ),
   );
+export const placedIn = async (name: string, level: string): Promise<Drawn | null> => {
+  const file = new URL(`placed-${name}-${level}.glb`, KIT);
+  if (!existsSync(file)) return null;
+  const { at, index } = await shellOf(fileURLToPath(file));
+  return [[{ at, index }, AS_MADE]];
+};

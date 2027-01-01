@@ -1,6 +1,6 @@
 import { dice } from "../core/chance.ts";
 import { readFileSync, writeFileSync } from "node:fs";
-import models from "../placed/models.json" with { type: "json" };
+import placedFeet from "../placed/feet-1.json" with { type: "json" };
 import { CELL, cityAt, type Cell } from "./city.ts";
 import type { Laid } from "./laid.ts";
 import type { Place } from "./party.ts";
@@ -55,7 +55,7 @@ const SORTS = ["stall", "stand", "ribs", "stage", "tulips"],
 const LENGTHS: Record<string, number[]> = Object.fromEntries(
   HUNG.map((n) => [
     n,
-    Object.keys(models)
+    Object.keys(placedFeet)
       .filter((k) => new RegExp(`^${n}_\\d+$`).test(k))
       .map((k) => Number(k.split("_").at(-1)))
       .sort((a, b) => a - b),
@@ -417,7 +417,7 @@ const laid = async (event: EventRow): Promise<Laid> => {
         room = ROOM[kind],
         ribs = kind === "ribs" || kind in LINES,
         gate = model === "lit_gate",
-        feet = kind in LINES ? LINES[kind][0] : ribs ? RIBS : models.lit_gate.solid,
+        feet = kind in LINES ? LINES[kind][0] : ribs ? RIBS : placedFeet.lit_gate,
         moves = span(-12, 12.1, 0.5)
           .flatMap((a) => span(-3, 3.1, 0.5).map((b) => [a, b]))
           .sort((a, b) => Math.hypot(a[0], 2 * a[1]) - Math.hypot(b[0], 2 * b[1]));

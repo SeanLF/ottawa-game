@@ -13,9 +13,6 @@ const model = z.strictObject({
   dry: number.nonnegative().optional(),
   skip: z.array(z.string()).optional(),
   sizes: z.strictObject({ close: count, near: count, far: count }),
-  wide: positive.optional(),
-  long: z.tuple([positive, positive]).optional(),
-  solid: z.array(z.tuple([number, number, positive])).optional(),
   wet: z.boolean().optional(),
   unlit: z.boolean().optional(),
   cold: z

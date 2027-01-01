@@ -4,9 +4,9 @@ import { footed } from "../checks/feet.ts";
 import type { Tile } from "../contracts/answers.ts";
 import type { Fences } from "../furniture/fences.ts";
 import { withWorks } from "../furniture/works.ts";
-import models from "../placed/models.json" with { type: "json" };
+import feet from "../placed/feet-1.json" with { type: "json" };
 import placed from "../placed/rows.json" with { type: "json" };
-import { type Model, postsOf, type Row } from "../placed/rows.ts";
+import { postsOf, type Row } from "../placed/rows.ts";
 
 export const CELL = 128;
 const floats = (text: string) => {
@@ -95,9 +95,7 @@ export const cityAt = (kit: string, address: string) => {
       return had;
     },
     placed: (placed as Row[]).flatMap((row) =>
-      postsOf(row, (models as unknown as Record<string, Pick<Model, "wide" | "long" | "solid">>)[row.model]).map(
-        ({ x, y, r }) => [x, y, r + 0.1],
-      ),
+      postsOf(row, (feet as Record<string, number[][]>)[row.model]).map(({ x, y, r }) => [x, y, r + 0.1]),
     ),
   };
 };

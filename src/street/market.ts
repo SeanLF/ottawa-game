@@ -7,7 +7,7 @@ interface Road {
   lanes: [forth: number, back: number];
   wide: number;
 }
-const BESIDE = 1.5,
+const BESIDE = 1.1,
   FEW = 3;
 const gap = ({ x, y }: Post, [ax, ay, bx, by]: number[]): number => {
   const dx = bx - ax,

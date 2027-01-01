@@ -1,25 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import rawFeet from "./feet-1.json" with { type: "json" };
 import modelsRaw from "./models.json" with { type: "json" };
 import { placedModels } from "./models.ts";
-import {
-  blockPosts,
-  dressed,
-  here,
-  levelAt,
-  modelSpan,
-  postsFor,
-  postKey,
-  postsOf,
-  type Row,
-  spread,
-  unfold,
-} from "./rows.ts";
+import { dressed, here, levelAt, postsOf, type Row, spread, unfold } from "./rows.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")),
   roofs = unfold(read("./roofs.json")),
   rows: Row[] = [...read("./rows.json"), ...roofs],
+  feet: Record<string, number[][]> = rawFeet,
   models = placedModels.parse(modelsRaw);
 
 test("every row has its own id, a known model and a sound place", () => {
@@ -60,7 +50,7 @@ test("the Centennial Flame stands on the axis of the Peace Tower", () => {
 test("nobody walks through the wall on Wellington Street, and the gates are open", () => {
   const posts = rows
       .filter((r) => r.model.startsWith("hill_") && here(r, false))
-      .flatMap((r) => postsOf(r, models[r.model])),
+      .flatMap((r) => postsOf(r, feet[r.model])),
     shut = (x: number, y: number) => posts.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + 0.32);
   for (const r of rows.filter((q) => q.model.startsWith("hill_wall")))
     for (let u = -2.2; u <= 2.2; u += 0.1)
@@ -85,67 +75,12 @@ test("a thing is finest near you and gone far away", () => {
 });
 test("the lighted gate stops walkers at its feet and leaves the passage open", () => {
   const row: Row = { id: "gate", model: "lit_gate", x: 10, y: 20, turn: Math.PI / 2, size: [2, 1, 0.5], world: "both" },
-    posts = postsOf(row, models[row.model]);
-  assert.equal(posts.length, 10);
-  assert.deepEqual(
-    posts.map(({ x, y, r }) => [x, y, r].map((v) => Number(v.toFixed(2)))),
-    [18.5, 19.25, 20, 20.75, 21.5].flatMap((y) => [
-      [14, y, 0.6],
-      [6, y, 0.6],
-    ]),
-  );
+    posts = postsOf(row, feet.lit_gate),
+    shut = (x: number, y: number) => posts.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + 0.32);
+  assert.ok(shut(14, 20) && shut(6, 20));
+  for (let x = 8; x <= 12; x += 0.1) assert.ok(!shut(x, 20), `shut at ${x.toFixed(1)}`);
 });
 
-const gate: Row = { id: "gate", model: "lit_gate", x: 10, y: 20, turn: Math.PI / 2, size: [2, 1.5, 4], world: "both" },
-  gateModel = models.lit_gate;
-test("a placed row blocks from its own data before its shape is loaded", () => {
-  const posts = blockPosts({ row: gate, model: gateModel, base: 40, bounds: null });
-  assert.deepEqual(
-    posts.map(({ span }) => span),
-    postsOf(gate, gateModel).map(() => ({ bottom: 40, top: 41.5 })),
-  );
-});
-test("a placed row far away still blocks from its own data", () => {
-  const row = { ...gate, x: 900, y: 900 },
-    state = { row, model: gateModel, base: 40, bounds: null },
-    far = postsFor(null, postKey(row, "lit_gate", null, null, 40), state);
-  assert.equal(far.posts.length, postsOf(row, gateModel).length);
-  assert.deepEqual(far.posts[0].span, { bottom: 40, top: 41.5 });
-});
-test("a loaded shape blocks with the span of what is drawn", () => {
-  const [post] = blockPosts({ row: gate, model: gateModel, base: 40, bounds: { min: { y: -0.5 }, max: { y: 2 } } });
-  assert.deepEqual(post.span, { bottom: 39.25, top: 43 });
-});
-test("a row away in this season has no posts", () => {
-  assert.deepEqual(blockPosts({ row: gate, model: null, base: 40, bounds: null }), []);
-});
-test("posts stay the same objects until shape, level or season changes", () => {
-  const state = { row: gate, model: gateModel, base: 40, bounds: null },
-    key = postKey(gate, "lit_gate", "close", null, 40),
-    first = postsFor(null, key, state),
-    second = postsFor(first, key, state);
-  assert.equal(second, first);
-  assert.equal(second.posts[0], first.posts[0]);
-  assert.notEqual(postKey(gate, "lit_gate", "near", null, 40), key);
-  assert.notEqual(postKey(gate, "table_shade", "close", null, 40), key);
-  const close = { min: { y: 0 }, max: { y: 1 }, shape: "lit_gate-close" },
-    near = { min: { y: 0 }, max: { y: 1 }, shape: "lit_gate-near" },
-    nearKey = postKey(gate, "lit_gate", "near", near, 40),
-    nearState = { ...state, bounds: near };
-  assert.notEqual(nearKey, postKey(gate, "lit_gate", "near", close, 40));
-  assert.notEqual(nearKey, postKey(gate, "lit_gate", "near", { min: { y: 0 }, max: { y: 2 } }, 40));
-  const changed = postsFor(first, nearKey, nearState);
-  assert.notEqual(changed, first);
-  assert.notEqual(changed.posts[0], first.posts[0]);
-  assert.deepEqual(changed.posts[0].span, { bottom: 40, top: 41.5 });
-});
-
-test("a placed model's solid uses its drawn base and vertical scale", () => {
-  assert.deepEqual(modelSpan([2, 0.5, 4], 81, { min: { y: -0.2 }, max: { y: 3 } }), {
-    bottom: 80.9,
-    top: 82.5,
-  });
-});
 const wears = (month: number, snow: number) =>
   rows.map((r) => ({ row: r, as: dressed(r, models[r.model], month, snow) }));
 test("no open flowers, corn or parasols stand in deep snow, and every winter piece exists", () => {

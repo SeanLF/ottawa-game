@@ -7,6 +7,3 @@ export const kindTop = ({ looks, size }: Pick<Kind, "looks" | "size">, top: (nam
   }
   return high * (size?.[1] ?? 1);
 };
-
-export const missingSolid = ({ solid }: { solid?: readonly unknown[] }, top: number, limit: number): boolean =>
-  !solid?.length && top > limit;

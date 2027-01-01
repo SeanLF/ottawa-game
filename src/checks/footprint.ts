@@ -1,4 +1,4 @@
-import { hullsOf, type Mesh, type Placing } from "../core/outline.ts";
+import { type Hull, hullsOf, type Mesh, type Placing } from "../core/outline.ts";
 import settings from "../core/outline.json" with { type: "json" };
 import { nearestIn, type Outlined } from "../core/outlined.ts";
 
@@ -61,11 +61,11 @@ const placed = ({ at, index }: Mesh, { out, side, up, turn, size }: Placing): Tr
     return [spot(a), spot(b), spot(d)];
   });
 };
-export const fitOf = (parts: readonly (readonly [Mesh, Placing])[]): Fit | null => {
+type Parts = readonly (readonly [Mesh, Placing])[];
+export const fitOf = (parts: Parts, hulls: readonly Hull[] = hullsOf(parts)): Fit | null => {
   const drawn = drawnPoints(parts.flatMap(([mesh, placing]) => placed(mesh, placing)));
   if (!drawn.length) return null;
-  const hulls = hullsOf(parts),
-    one: Outlined = {
+  const one: Outlined = {
       x: 0,
       y: 0,
       turn: 0,

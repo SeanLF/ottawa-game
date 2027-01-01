@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import modelsRaw from "../placed/models.json" with { type: "json" };
-import { placedModels } from "../placed/models.ts";
+import feet from "../placed/feet-1.json" with { type: "json" };
 import { postsOf, type Row } from "../placed/rows.ts";
 import { isStall, marketStreets, reaches } from "./market.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../placed/${name}.json`, import.meta.url), "utf8"));
 const rows: Row[] = read("rows"),
-  models = placedModels.parse(modelsRaw),
-  stalls = rows.filter(isStall).map((r) => postsOf(r, models[r.model]));
+  stalls = rows.filter(isStall).map((r) => postsOf(r, (feet as Record<string, number[][]>)[r.model]));
 const road = (forth: number, back: number, wide: number, ...at: number[]) => ({
   lanes: [forth, back] as [number, number],
   wide,
