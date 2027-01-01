@@ -31,6 +31,18 @@ Fix the lowest layer that can carry it: rules and data, then surfaces and light,
 
 Look for it in the issues, in `src/`, in the three.js `webgpu_*` examples and addons, then in free libraries and models. Name the hit on the card. The old way goes in the same change.
 
+## Lenses
+
+Every card names the one lens it improves; the whole code is held to them.
+
+- **Kind:** data is a json row, a rule is a pure function, a decision returns what to do, state has one owner, effects sit at the rim.
+- **Contract:** an area gives small typed ports; others import the port, never the maker. Json is read through its schema.
+- **Property:** say what holds for every input, order or walk, and test that, not one example.
+- **Guardrail:** a mistake we made becomes a check that refuses it. A count that is bad today may only fall.
+- **Monitoring:** an error that is caught is also told. A number we steer by comes from the running game.
+- **Module:** one area, one layer, one owner; the list of known violations only shrinks.
+- **Setup as code:** what ships, serves or checks the game is in git and can be rebuilt from there.
+
 ## Judging
 
 - One card is one visible change or one check, about ten minutes. DeepSeek and Codex build; Claude writes cards, looks once and ships.
