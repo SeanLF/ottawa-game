@@ -9,6 +9,8 @@ import { comes, gait, share } from "./coming";
 import { december } from "./december";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
+import { broughtBy } from "./plants";
+import { leaveOnly, release } from "./release.ts";
 import { eats, full } from "./hours";
 import { house } from "./house";
 import { type Ceiling, ceilingOf } from "./lamps";
@@ -28,7 +30,7 @@ import { dreamed } from "./dreamed";
 import { paned } from "./panes.ts";
 import { spare, tablet } from "../detail/settings.ts";
 import places from "./places.json";
-import { garden, type Goods, type Green, things } from "./things";
+import { garden, type Goods, type Green, type Kept, things } from "./things";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
 import { way } from "../core/ways.ts";
@@ -59,6 +61,15 @@ interface Dress {
   open: Set<number>;
   whole: boolean;
 }
+const emptied = (): Omit<Dress, "plan" | "all" | "shell" | "rest"> => ({
+  map: null,
+  made: { roll: () => {}, day: () => {} },
+  goods: null,
+  standers: null,
+  feast: null,
+  open: new Set(),
+  whole: false,
+});
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 export const inside = async (
   outdoors: THREE.Scene,
@@ -70,7 +81,19 @@ export const inside = async (
     scene = new THREE.Scene(),
     view = portal(renderer),
     shine = glow(plan),
-    prep = ready(renderer, scene, camera, shine.dress);
+    worn = new Set<THREE.Material>(),
+    brought = new Set<{ dispose: () => void }>(),
+    models: Kept = {
+      shapes: new Map(),
+      brings: (file) => {
+        for (const one of broughtBy(file)) brought.add(one);
+      },
+    },
+    prep = ready(renderer, scene, camera, (m, o) => {
+      const seen = shine.dress(m, o);
+      worn.add(m).add(seen);
+      return seen;
+    });
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
   const dress = (own: Plan): Dress => {
       const shell = new THREE.Group(),
@@ -80,13 +103,7 @@ export const inside = async (
         all: new THREE.Group().add(shell, rest),
         shell,
         rest,
-        map: null,
-        made: { roll: () => {}, day: () => {} },
-        goods: null,
-        standers: null,
-        feast: null,
-        open: new Set(),
-        whole: false,
+        ...emptied(),
       };
     },
     sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) },
@@ -131,6 +148,7 @@ export const inside = async (
       return r && me.dream ? (renamed.get(r) ?? r) : r;
     };
   scene.add(sets.today.all, sets.dream.all);
+  const stays = new Set(scene.children);
   const settle = function* (all: Promise<unknown>[]): Work {
     let left = all.length;
     for (const p of all)
@@ -156,6 +174,27 @@ export const inside = async (
   let stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const all: Promise<unknown>[] = [],
     came: Crowd[] = [];
+  const leave = (): void => {
+    if (!begun.size || prep.busy() || clock - called < ASKED) return;
+    const both = Object.values(sets);
+    release(
+      both.flatMap((one) => [one.shell, one.rest]),
+      worn,
+    );
+    for (const one of brought) one.dispose();
+    for (const one of both) {
+      one.map?.dispose();
+      Object.assign(one, emptied());
+    }
+    leaveOnly(scene, stays);
+    shine.show(null);
+    models.shapes.clear();
+    for (const list of [worn, brought, begun]) list.clear();
+    for (const list of [crowds, came, all]) list.length = 0;
+    stands = null;
+    seats = { of: null, all: [] };
+    stirred = false;
+  };
   const people = function* (): Work {
     all.push(
       visitors(scene).then(
@@ -247,9 +286,17 @@ export const inside = async (
       const put = prep.into(own.rest);
       for (const more of later) yield* more(put);
       yield* settle([wait]);
-      yield* things(found.pieces, near, green, put, (g) => {
-        own.goods = found.goods = g;
-      });
+      yield* things(
+        found.pieces,
+        near,
+        green,
+        put,
+        (g) => {
+          own.goods = found.goods = g;
+        },
+        undefined,
+        models,
+      );
       mark("goods");
       for (const s of near.stories) yield* ceiled(s);
       yield* shine.paint(own.plan, style, ceilings, (map) => {
@@ -304,6 +351,7 @@ export const inside = async (
   return {
     ...base,
     hall: "mall",
+    leave,
     wants: (): boolean => {
       called = clock;
       return sets[city()].whole;
@@ -423,5 +471,5 @@ export const inside = async (
   };
 };
 type Mall = Awaited<ReturnType<typeof inside>>;
-type Extra = "afterHours" | "hall" | "wants";
+type Extra = "afterHours" | "hall" | "leave" | "wants";
 export type Inside = Omit<Mall, Extra> & Partial<Pick<Mall, Extra>> & { shop?: string };

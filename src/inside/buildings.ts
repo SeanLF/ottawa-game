@@ -7,7 +7,7 @@ import { porched } from "../through";
 import { cheeksOf, floorsOf, standsOf } from "./approach";
 import { apart, type Blueprint, planOf, type Style, staged, useIn } from "./blueprint";
 import { canopyOf } from "./canopies";
-import { gait, slow } from "./coming";
+import { gait, left, slow } from "./coming";
 import type { Street } from "./forecourt";
 import { hall } from "./hall";
 import { HALLS } from "./halls";
@@ -25,7 +25,6 @@ import { street } from "./street";
 import type { Block } from "../city/block";
 
 const NEAR = 120,
-  FAR = 190,
   WITHIN = 3,
   ASKED = 4;
 type Hall = ReturnType<typeof hall> & { style: Style; use: string | undefined };
@@ -145,8 +144,8 @@ export const buildings = ({
     if (floor) stand(here.h.street + floor.z);
     else me.indoors = null;
   }
-  const tend = (s: Site, near: boolean, far: boolean): void => {
-    if (!stood(s) || (far && !near)) {
+  const tend = (s: Site, near: boolean, gone: boolean): void => {
+    if (!stood(s) || gone) {
       for (const one of [s.now, s.next]) one?.drop();
       s.now = s.next = null;
       return;
@@ -217,14 +216,16 @@ export const buildings = ({
       for (const s of sites) {
         const far = apart(s.outline, me.x, me.y),
           called = calls.id === s.h.id;
-        tend(s, (far < NEAR && (calm || s.now !== null)) || called, far > FAR);
+        tend(s, (far < NEAR && (calm || s.now !== null)) || called, left("hall", far, called));
         if (called) s.now?.begin(ASKED);
         if (s.now?.holds()) s.next?.begin(ASKED);
         s.now?.stands(true);
         s.next?.stands(false);
         s.next?.step(dt, z, pace, []);
       }
-      mall()?.stands(!past());
+      const shops = mall();
+      shops?.stands(!past());
+      if (shops && left("mall", apart(shops.outline, me.x, me.y), shops.holds())) shops.leave?.();
       row.step(dt, z, pace);
       for (const one of knocks) one();
       const h = at();

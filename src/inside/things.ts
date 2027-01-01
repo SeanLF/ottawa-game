@@ -44,7 +44,11 @@ export interface Goods {
   posts: (x: number, y: number, z: number) => readonly Put[];
 }
 const NONE: readonly Put[] = [];
-const shapes = new Map<string, Promise<THREE.Group>>();
+export interface Kept {
+  shapes: Map<string, Promise<THREE.Group>>;
+  brings?: (file: THREE.Object3D) => void;
+}
+const common: Kept = { shapes: new Map() };
 const levelOf = (o: THREE.Object3D, root: THREE.Group, goods: boolean): "all" | "near" | "far" => {
   if (!goods) return "all";
   let node: THREE.Object3D | null = o,
@@ -62,6 +66,7 @@ export const things = function* (
   bring: Lay,
   ready: (g: Goods) => void,
   skin: (m: THREE.Material) => THREE.Material = (m) => m,
+  { shapes, brings }: Kept = common,
 ): Work {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     kinds = new Map<string, Put[]>(),
@@ -222,7 +227,10 @@ export const things = function* (
         shapes.get(url) ??
         (piece.file.startsWith(MADE)
           ? Promise.resolve(made(piece.id))
-          : loader.loadAsync(url).then((g) => planted(piece.id, g.scene)));
+          : loader.loadAsync(url).then((g) => {
+              brings?.(g.scene);
+              return planted(piece.id, g.scene);
+            }));
     const goods = piece.file.startsWith("/models/goods/");
     shapes.set(url, had);
     had.then(

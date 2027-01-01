@@ -13,6 +13,7 @@
  "around": 90,
  "close": 40,
  "ahead": 14,
+ "left": { "hall": 190, "mall": 220 },
  "fast": 13,
  "low": 4,
  "calm": 0.9,

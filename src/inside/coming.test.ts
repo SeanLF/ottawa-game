@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALM, comes, type Gait, gait, HASTE, share } from "./coming.ts";
+import { CALM, comes, type Gait, gait, HASTE, left, share } from "./coming.ts";
 
 const FRAME = 1 / 60,
+  GAP = 30,
   stands = (far: number, more: Partial<Gait> = {}): Gait => ({ far, nears: 0, speed: 0, lift: 0, ...more });
 const goes = (speed: number, from: number, work: number): { left: number; most: number } => {
   const step = gait();
@@ -50,4 +51,14 @@ test("nothing begins while he flies low and fast past a door", () => {
   let begun = false;
   for (let x = -300; x < 300; x += 1) begun ||= comes(step(FRAME, x, 0, 1, Math.hypot(x, 15)));
   assert.equal(begun, false);
+});
+test("a place is let go beyond where it begins to be built, and never while it is asked for", () => {
+  const began = [...Array(400).keys()].filter((far) => comes(stands(far, { speed: 12.9, nears: 12.9 }))).at(-1) ?? 0;
+  assert.ok(began > 90);
+  assert.equal(left("mall", began + GAP, false), false);
+  for (const place of ["hall", "mall"] as const) {
+    assert.equal(left(place, 0, false), false);
+    assert.equal(left(place, 250, false), true);
+    assert.equal(left(place, 250, true), false);
+  }
 });
