@@ -17,6 +17,13 @@ export const cardsIn = (index: ArrayLike<number>, count: number): number[][] => 
   }
   return [...cards.values()];
 };
+export const firstCards = (leaves: THREE.BufferGeometry, share: number): THREE.BufferGeometry => {
+  const { index } = leaves;
+  if (share >= 1 || !index) return leaves;
+  const out = new THREE.BufferGeometry();
+  Object.assign(out.attributes, leaves.attributes);
+  return out.setIndex(new THREE.BufferAttribute(index.array.slice(0, Math.round((index.count / 6) * share) * 6), 1));
+};
 export const sparser = (leaves: THREE.BufferGeometry, one: number, wider: number): THREE.BufferGeometry => {
   const { position: from } = leaves.attributes,
     at = new Float32Array(from.count * 3),

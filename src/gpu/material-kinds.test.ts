@@ -41,7 +41,7 @@ const rows = {
   roof: ["roofAir2"],
   thing: ["furniture"],
   placed: ["placed today", "placed solarpunk", "placed both"],
-  leaf: ["leaf-grown"],
+  leaf: ["leaf-grown", "leaf-maple"],
   bark: ["wood-grown"],
   shrub: ["shrub", "shrub near", "shrub far", "shrub middle", "shrub speck", "shrub-shade"],
   glass: ["houseglass", "partglass", "pane", "clearpane"],

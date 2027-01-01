@@ -1,0 +1,11 @@
+{
+  "most": { "gaps": 0.06, "apart": 0.01, "jump": 0.05 },
+  "known": {
+    "broad": { "gaps": 0.132, "apart": 0.088, "jump": 0.129 },
+    "tall": { "gaps": 0.113, "apart": 0.048, "jump": 0.119 },
+    "cone": { "gaps": 0.073, "jump": 0.113 },
+    "small": { "gaps": 0.157, "apart": 0.075, "jump": 0.12 }
+  },
+  "pictures": 250000,
+  "model": 600000
+}

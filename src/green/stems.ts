@@ -3,7 +3,7 @@ import type { Grove } from "./trees.ts";
 import { ROW } from "./common.ts";
 import { crownOf, KINDS, type Kind, skirtOf } from "./kinds.ts";
 import { forms, slotOf } from "./stand.ts";
-import baked from "./stems-1.json" with { type: "json" };
+import baked from "./stems-2.json" with { type: "json" };
 import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import { liftOf } from "./trim.ts";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { cardsIn, sparser } from "./sparse.ts";
+import { cardsIn, firstCards, sparser } from "./sparse.ts";
 
 const crown = (cards: number): THREE.BufferGeometry => {
   const g = new THREE.BufferGeometry(),
@@ -21,4 +21,11 @@ test("a far crown keeps one card of four, whole, wider and in its own place", ()
   assert.equal(index.length, 2 * 6);
   assert.deepEqual([...new Set(index)], [0, 1, 2, 3, 16, 17, 18, 19]);
   assert.deepEqual(corner.toArray(), [4 * 9 - 0.5, -0.5, 0]);
+});
+test("a crown throws its shadow with the first of its cards, whole, and with all when nothing is left out", () => {
+  const all = crown(10),
+    some = firstCards(all, 0.3);
+  assert.equal(firstCards(all, 1), all);
+  assert.deepEqual([...(some.index?.array ?? [])], [...(all.index?.array ?? [])].slice(0, 3 * 6));
+  assert.equal(some.attributes.position, all.attributes.position);
 });
