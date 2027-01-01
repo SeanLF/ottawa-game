@@ -27,7 +27,7 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 
 const SIDE = 768,
-  BLANK = 1,
+  BLANK = 32,
   ROWS = 96,
   FULL = 2.4,
   GRID = 3,
