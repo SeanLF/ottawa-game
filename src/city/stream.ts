@@ -2,6 +2,7 @@ import { shown } from "../draw/blocks/moves.ts";
 import * as THREE from "three";
 import { appear, type Held } from "../draw/batch";
 import { CELL, me, name, sentAt, upload } from "../core/core";
+import { Marked } from "../core/marked.ts";
 import type { Phase } from "../page/curtain";
 import { eager, edge, MOST, NEAR, order, paced, PHOTO, ring, slow, stalled, stuck } from "./arrival";
 import { type Circle, shadesHim, sightOf } from "./sight";
@@ -63,7 +64,7 @@ export const gate = (
   const waiting: Arrival[] = [],
     known = new WeakSet<THREE.Object3D>(),
     sent = new WeakSet<THREE.Texture>(),
-    up = new Map<string, Block>(),
+    up = new Marked<string, Block>(),
     unseen = new WeakSet<Held>(),
     centre = new THREE.Vector3();
   let opened: number | null = null,
@@ -296,6 +297,7 @@ export const gate = (
     room,
     time: (rests: boolean) => (phase() !== "open" ? Infinity : hasty ? BRISK : rests ? 2 : 0),
     shaded: () => shaded,
+    mark: () => up.mark,
     look: (eye: THREE.PerspectiveCamera | null, cast: Circle): void => {
       sunny = cast;
       seen.step(up.values(), eye, cast, tide);

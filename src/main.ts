@@ -34,6 +34,7 @@ import { terrain } from "./city/terrain";
 import { input } from "./core/controls";
 import { probing } from "./draw/probe";
 import { ask, CELL, drain, fresh, HALF, lean, lifts, me, name, sunWay, still, uni } from "./core/core";
+import { Marked, whileMarked } from "./core/marked.ts";
 import { crashes } from "./crash";
 import { cursor, type Hit } from "./page/cursor";
 import { daylight } from "./sky/daylight";
@@ -296,7 +297,7 @@ const joined = <T>(all: T[], ...more: (Iterable<T> | undefined)[]): T[] => {
   return all;
 };
 const decks: Deck[] = [],
-  blocks = new Map<string, Block>();
+  blocks = new Marked<string, Block>();
 const put = shell(scene, blocks),
   aged: {
     now: Town | null;
@@ -450,7 +451,10 @@ void sprout(scene).then(() => {
 });
 const halls = (): Inside | null => (past() ? null : mall.now);
 const inDoors = () => me.indoors !== null && me.indoors !== undefined,
-  shown = () => [...blocks.values()].filter(doors.shown),
+  shown = whileMarked(
+    () => blocks.mark + doors.mark(),
+    (): readonly Block[] => [...blocks.values()].filter(doors.shown),
+  ),
   started = async () => {
     while (blocks.size < 9 && performance.now() < 6000) await wait(60);
     open = true;
