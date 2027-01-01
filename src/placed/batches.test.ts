@@ -207,16 +207,15 @@ test("a copied shape leaves no cached source and a later bed gets the same geome
   }
 });
 
-test("a failed fetch leaves the bed free to request the missing shape again", async () => {
+test("a model that cannot be fetched is asked for once, not again in every frame", async () => {
   const pending = new Map<string, readonly Bed[]>(),
     bed = smallBed("today");
-  await assert.rejects(
-    want(pending, bed, "box", async () => {
-      throw new Error("offline");
-    })!,
-    /offline/,
-  );
-  assert.equal(pending.size, 0);
-  await want(pending, bed, "box", async () => geometryOf(1, 0));
-  assert.equal(bed.ids.get("box"), 0);
+  let asked = 0;
+  const gone = () => {
+    asked += 1;
+    return Promise.reject(new Error("404"));
+  };
+  await assert.rejects(want(pending, bed, "gone-near", gone)!, /404/);
+  for (let frame = 0; frame < 60; frame += 1) assert.equal(want(pending, bed, "gone-near", gone), undefined);
+  assert.equal(asked, 1);
 });

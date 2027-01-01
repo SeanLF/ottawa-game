@@ -50,12 +50,9 @@ export const want = (
   pending.set(key, next);
   if (before) return;
   const fill = async () => {
-    try {
-      const g = await fetchShape(key);
-      for (const target of pending.get(key)!) shapeIn(target, key, g);
-    } finally {
-      pending.delete(key);
-    }
+    const g = await fetchShape(key);
+    for (const target of pending.get(key)!) shapeIn(target, key, g);
+    pending.delete(key);
   };
   return fill();
 };
