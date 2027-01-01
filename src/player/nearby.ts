@@ -55,19 +55,34 @@ const surroundingWalls = (
   return [...walls.street(at.x, at.y, (eye ?? 0) + at.lift), sides, ...walls.details(at.x, at.y), walls.outer()];
 };
 
+const sharedEdges = (walls: Walls, sides: Edges): (() => void) => {
+  let counted = 0,
+    along: readonly number[] = [],
+    laid = Number.NaN;
+  return () => {
+    const walled = walls.shared(),
+      past = walls.past(),
+      decks = walls.deckCount();
+    let total = 0;
+    for (const edges of walled) total += edges.length;
+    const now = (decks + total) * (past ? -1 : 1),
+      under = past ? -1 - decks : decks;
+    if (laid !== under) {
+      laid = under;
+      along = walls.rails(past);
+    }
+    if (counted === now) return;
+    counted = now;
+    sides.edges = Float32Array.from([...along, ...walled.flat()]);
+  };
+};
+
 export const nearbyScene = (walls: Walls, bodies: Bodies) => {
   const sides: Edges = {},
     current: Nearby = { walls: [], posts: [], boxes: [], people: [] };
-  let counted = 0;
+  const joined = sharedEdges(walls, sides);
   const gather = (at: Position, m: Pick<Motion, "vx" | "vy">, level: Level, dt: number): Readonly<Nearby> => {
-    const walled = walls.shared();
-    let total = 0;
-    for (const edges of walled) total += edges.length;
-    const now = (walls.deckCount() + total) * (walls.past() ? -1 : 1);
-    if (counted !== now) {
-      counted = now;
-      sides.edges = Float32Array.from([...walls.rails(walls.past()), ...walled.flat()]);
-    }
+    joined();
     current.walls = surroundingWalls(walls, sides, at, level);
     const { room, eye, hop } = level,
       his = eye === null ? null : eye + at.lift,

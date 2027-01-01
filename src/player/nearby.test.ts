@@ -116,3 +116,33 @@ test("the parked truck blocks past the old lift cutoff and a lower car clears un
   const scene = gather({ ...at, lift: 2 }, m, { ...level, hop: 0, bodyHeight: 1.7 }, 0.1);
   assert.deepEqual(scene.boxes, [truck]);
 });
+
+test("rails are worked out once for the same decks and time, however often other walls arrive", () => {
+  let asked = 0,
+    decks = 2,
+    past = false;
+  const more = [[1]],
+    { gather } = nearbyScene(
+      {
+        ...walls,
+        shared: () => more,
+        deckCount: () => decks,
+        past: () => past,
+        rails: (old) => {
+          asked += 1;
+          return [old ? 30 : 20, decks];
+        },
+      },
+      empty,
+    ),
+    edges = () => [...(gather(at, m, level, 0.1).walls[0]?.edges ?? [])];
+  assert.deepEqual(edges(), [20, 2, 1]);
+  more.push([4, 5]);
+  assert.deepEqual(edges(), [20, 2, 1, 4, 5]);
+  assert.equal(asked, 1);
+  decks = 3;
+  assert.deepEqual(edges(), [20, 3, 1, 4, 5]);
+  past = true;
+  assert.deepEqual(edges(), [30, 3, 1, 4, 5]);
+  assert.equal(asked, 3);
+});
