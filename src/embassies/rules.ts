@@ -23,16 +23,12 @@ export interface Ground {
   track: (x: number, y: number, r: number) => boolean;
   posts: (x: number, y: number, r: number) => readonly { x: number; y: number; r: number }[];
 }
-export const clear = (
-  x: number,
-  y: number,
-  land: Ground,
-  kerb: (x: number, y: number) => Kerb | null,
-  room = 0.7,
-): number | null => {
-  const k = kerb(x, y),
-    z = land.height(x, y);
-  if ((k && k.off < 3) || z === null || land.wet(x, y) !== null || land.track(x, y, room)) return null;
+type Kerbs = (x: number, y: number) => Kerb | null;
+const ROOM = 0.7;
+const onRoad = (x: number, y: number, kerb: Kerbs): boolean => (kerb(x, y)?.off ?? Infinity) < 3;
+const free = (x: number, y: number, land: Ground, room: number): number | null => {
+  const z = land.height(x, y);
+  if (z === null || land.wet(x, y) !== null || land.track(x, y, room)) return null;
   for (const [dx, dy] of [
     [0, 0],
     [room, 0],
@@ -45,22 +41,19 @@ export const clear = (
   }
   return land.posts(x, y, room + 3).some((p) => Math.hypot(p.x - x, p.y - y) < p.r + room) ? null : z;
 };
-const place = (
-  e: Embassy,
-  entrance: readonly [number, number],
-  land: Ground,
-  kerb: (x: number, y: number) => Kerb | null,
-) => {
-  const [x, y] = entrance,
-    z = clear(x, y, land, kerb);
-  return z === null ? null : { x, y, z, country: e.country };
-};
+export const clear = (x: number, y: number, land: Ground, kerb: Kerbs, room = ROOM): number | null =>
+  onRoad(x, y, kerb) ? null : free(x, y, land, room);
 const REMOTE = 100;
-export const frontage = (e: Embassy, land: Ground, kerb: (x: number, y: number) => Kerb | null) => {
-  const candidates: { x: number; y: number; z: number; country: string; off: number }[] = [];
-  for (let i = 1; i < e.ring.length; i++) {
-    const a = e.ring[i - 1],
-      b = e.ring[i],
+interface Spot {
+  x: number;
+  y: number;
+  off: number;
+}
+export const spotsOf = ({ ring }: Pick<Embassy, "ring">, kerb: Kerbs): Spot[] => {
+  const spots: Spot[] = [];
+  for (let i = 1; i < ring.length; i++) {
+    const a = ring[i - 1],
+      b = ring[i],
       length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (length < 3) continue;
     for (const t of [0.35, 0.65, 0.5])
@@ -77,12 +70,19 @@ export const frontage = (e: Embassy, land: Ground, kerb: (x: number, y: number) 
               [nx, ny],
               [-nx, -ny],
             ]) {
-          const p = place(e, [x + ox * gap, y + oy * gap], land, kerb);
-          if (p) candidates.push({ ...p, off: k?.off ?? REMOTE });
+          const spot = { x: x + ox * gap, y: y + oy * gap, off: k?.off ?? REMOTE };
+          if (!onRoad(spot.x, spot.y, kerb)) spots.push(spot);
         }
       }
   }
-  return candidates.sort((a, b) => a.off - b.off)[0] ?? null;
+  return spots.sort((a, b) => a.off - b.off);
+};
+export const firstClear = (spots: readonly Spot[], land: Ground): { x: number; y: number; z: number } | null => {
+  for (const { x, y } of spots) {
+    const z = free(x, y, land, ROOM);
+    if (z !== null) return { x, y, z };
+  }
+  return null;
 };
 
 export const guarded = (

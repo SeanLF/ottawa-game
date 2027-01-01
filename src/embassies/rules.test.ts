@@ -42,7 +42,7 @@ test("embassies with a building or grounds of their own fly a flag, offices on o
     );
 });
 test("the pole stays beside the embassy on the street side", async () => {
-  const { frontage } = await import("./rules.ts");
+  const { firstClear, spotsOf } = await import("./rules.ts");
   const e = {
     name: "Test embassy",
     country: "gr",
@@ -60,15 +60,34 @@ test("the pole stays beside the embassy on the street side", async () => {
     decision: "building tags",
   };
   const land = { ...ground, solid: (x: number, y: number) => Math.abs(x) <= 5 && Math.abs(y) <= 5 };
-  const p = frontage(e, land, (x, y) => ({ ...kerb(), off: 15 - y, nx: 0, ny: 1 }));
+  const spots = spotsOf(e, (x, y) => ({ ...kerb(), off: 15 - y, nx: 0, ny: 1 })),
+    p = firstClear(spots, land);
   assert.ok(p);
   assert.ok(p.y > 5);
   assert.ok(p.y <= 10);
-  assert.equal(frontage(e, { ...ground, solid: () => true }, kerb), null);
+  assert.equal(firstClear(spots, { ...ground, solid: () => true }), null);
   assert.ok(
-    frontage(e, land, () => null),
+    firstClear(
+      spotsOf(e, () => null),
+      land,
+    ),
     "far from a road it stands beside the building",
   );
+});
+test("the clear place nearest to the road wins, and places behind it are not looked at", async () => {
+  const { firstClear } = await import("./rules.ts"),
+    spots = Array.from({ length: 40 }, (_, k) => ({ x: k * 10, y: 0, off: k }));
+  let looked = 0;
+  const land = {
+    ...ground,
+    height: () => {
+      looked += 1;
+      return 10;
+    },
+    solid: (x: number) => x < 15,
+  };
+  assert.deepEqual(firstClear(spots, land), { x: 20, y: 0, z: 10 });
+  assert.ok(looked <= 15, `${looked} heights`);
 });
 test("security bollards leave the road and obstacles clear", async () => {
   const { guarded } = await import("./rules.ts");
