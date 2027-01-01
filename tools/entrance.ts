@@ -3,7 +3,7 @@ import { planOf } from "../src/inside/blueprint.ts";
 import { HALLS } from "../src/inside/halls.ts";
 import { frontOf } from "../src/inside/lanes.ts";
 import type { Door } from "../src/inside/plan.ts";
-import { type Entered, readEntered, wrongEntered } from "./entrance-read.ts";
+import { type Entered, readEntered, wrongVisits } from "./entrance-read.ts";
 import { EARLY, WATCH } from "./entrance-watch.ts";
 import plan from "./entrance.json" with { type: "json" };
 
@@ -30,6 +30,10 @@ export const enter = async (page: Page, door: Door): Promise<ReturnType<typeof r
   await page.keyboard.up("w");
   return readEntered(await page.evaluate(() => (window as unknown as { entered: Entered }).entered));
 };
+export const enterTwice = async (open: () => Promise<Page>, door: Door) => {
+  const first = await enter(await open(), door);
+  return { first, again: await enter(await open(), door) };
+};
 const visit = async (base: string, door: Door, how: string, set: string) => {
   const phone = set === "phone",
     { defaultBrowserType: _, ...device } = devices[plan.phone],
@@ -45,12 +49,14 @@ const visit = async (base: string, door: Door, how: string, set: string) => {
     await page.addInitScript(
       `${EARLY}${phone ? 'Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => 5 });' : ""}`,
     );
-    await page.goto(placeOf(base, how === "fresh" ? door : null), { waitUntil: "commit" });
-    await page.waitForFunction(() => document.documentElement.dataset.open !== undefined, undefined, {
-      timeout: plan.wait * 1000,
-    });
-    if (how !== "fresh") await page.waitForTimeout(plan.settle * 1000);
-    return await enter(page, door);
+    return await enterTwice(async () => {
+      await page.goto(placeOf(base, how === "fresh" ? door : null), { waitUntil: "commit" });
+      await page.waitForFunction(() => document.documentElement.dataset.open !== undefined, undefined, {
+        timeout: plan.wait * 1000,
+      });
+      if (how !== "fresh") await page.waitForTimeout(plan.settle * 1000);
+      return page;
+    }, door);
   } finally {
     await browser.close();
   }
@@ -63,9 +69,9 @@ if (import.meta.main) {
       if (process.env.DOOR && !process.env.DOOR.split(",").includes(String(k))) continue;
       for (const set of list("SET", "computer,phone"))
         for (const how of list("HOW", "fresh,jump")) {
-          const read = await visit(base, door, how, set),
-            wrong = wrongEntered(read, plan.most);
-          console.log(JSON.stringify({ hall, door: k, to: door.to, set, how, ...read, wrong }));
+          const { first, again } = await visit(base, door, how, set),
+            wrong = wrongVisits(first, again, plan.most);
+          console.log(JSON.stringify({ hall, door: k, to: door.to, set, how, ...again, first: first.way, wrong }));
           if (wrong.length) process.exitCode = 1;
         }
     }

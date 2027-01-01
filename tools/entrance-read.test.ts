@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Entered, readEntered, wrongEntered } from "./entrance-read.ts";
+import { type Entered, readEntered, wrongEntered, wrongVisits } from "./entrance-read.ts";
 import plan from "./entrance.json" with { type: "json" };
 
 const good: Entered = {
@@ -25,4 +25,16 @@ test("a door that looks open before he can go in, a late floor and a door that n
   const never = readEntered({ ...good, way: null, floor: null, inside: null });
   assert.equal(never.way, 5000);
   assert.ok(wrongEntered(never, plan.most).some((line) => line.includes("did not get in")));
+});
+test("the time of the way in is judged once the computer has the shaders, whatever else is wrong also before", () => {
+  const quick = readEntered(good),
+    cold = readEntered({ ...good, drawn: 1700, clear: 8150, way: 8154, floor: 8290, inside: 9500, end: 11_200 });
+  assert.deepEqual(wrongEntered(cold, plan.most), ["the way in opened 7154 ms after he came"]);
+  assert.deepEqual(wrongVisits(cold, quick, plan.most), []);
+  assert.deepEqual(wrongVisits(quick, cold, plan.most), ["the way in opened 7154 ms after he came"]);
+  assert.deepEqual(wrongVisits(readEntered({ ...good, bright: 300 }), quick, plan.most), [
+    "with new shaders: a bright sheet stood behind the door for 300 ms",
+  ]);
+  const never = readEntered({ ...good, way: null, floor: null, inside: null });
+  assert.ok(wrongVisits(never, quick, plan.most).some((line) => line.includes("did not get in")));
 });
