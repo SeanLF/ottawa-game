@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { cityOf } from "../cities/city";
 import { note } from "../core/view.ts";
 import { me, uni } from "../core/core";
@@ -25,8 +26,7 @@ const ID = -7101,
     warned: "They are shooting. Follow them and land.",
     lost: "They have lost you.",
   };
-const { play, rush, tone } = sounds(),
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const { play, rush, tone } = sounds();
 const radio = (): void =>
   play((c) => {
     rush(c, 0.16, 0.12, 2600, 2200, undefined, 0, "bandpass");

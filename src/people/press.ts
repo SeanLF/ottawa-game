@@ -1,4 +1,5 @@
-import { wrap } from "./gaze.ts";
+import { wrap } from "../core/angle.ts";
+
 import type { Hold } from "./holds.ts";
 
 const arms: Hold["arms"] = {

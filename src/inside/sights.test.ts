@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { placed } from "./blueprint.ts";
@@ -35,7 +36,7 @@ test("who stands before a plate and looks out sees what it says, not something b
       [sx, sy] = own(...(sights.find((s) => s.en === p.en)?.at ?? [0, 0])),
       a = Math.atan2(at[1] - my, at[0] - mx),
       b = Math.atan2(sy - my, sx - mx),
-      off = (Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180) / Math.PI;
+      off = (Math.abs(wrap(a - b)) * 180) / Math.PI;
     assert.ok(off < 14, `${p.en}: ${off.toFixed(0)} degrees`);
   }
 });

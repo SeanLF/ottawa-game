@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import * as THREE from "three";
 import { me as body, uni } from "../core/core";
 import { MINE } from "../people/mine";
@@ -93,7 +94,7 @@ export const balloon = async (scene: THREE.Scene, row: Flyer): Promise<Drawer> =
     burns += (Number(sky.burns) - burns) * eased(sky.burns ? 14 : 7, dt);
     sky.heat = burns > LIT ? burns : 0;
     full += (1 - full) * eased(FILLS, dt);
-    turned += Math.atan2(Math.sin(look - turned), Math.cos(look - turned)) * eased(5, dt);
+    turned += wrap(look - turned) * eased(5, dt);
     roars(Number(sky.burns));
     aloft(all, p, Math.sin(t * 0.7) * SWINGS, p.lean + Math.sin(t * 0.53 + 1) * SWINGS, Math.sin(t * 0.8) * row.hover);
     high.scale.set(0.45 + 0.55 * full, 0.55 + 0.45 * full, 0.45 + 0.55 * full);

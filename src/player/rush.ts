@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import type { Spot } from "./route.ts";
 
@@ -97,7 +98,7 @@ export const ride = (at: Spot[], z: readonly number[]): Ride => {
       to = Math.atan2(dy, dx),
       was = way[k - 1];
     far[k] = far[k - 1] + Math.hypot(dx, dy);
-    way[k] = k === 1 ? to : was + Math.atan2(Math.sin(to - was), Math.cos(to - was));
+    way[k] = k === 1 ? to : was + wrap(to - was);
     if (k === 1) way[0] = to;
   }
   const face = Float64Array.from(levelled(way, BEHIND, AHEAD)),
@@ -151,7 +152,7 @@ export const seat = (
   };
 };
 export const follow = (now: number, want: number, dt: number): number => {
-  const off = Math.atan2(Math.sin(want - now), Math.cos(want - now));
+  const off = wrap(want - now);
   return now + MathUtils.clamp(off, -SPIN * dt, SPIN * dt);
 };
 export const clock = (

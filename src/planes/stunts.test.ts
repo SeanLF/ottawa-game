@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aloft, crafts, type Helm, type Run } from "./run.ts";
@@ -6,8 +7,7 @@ import { type Act, aerobatic, type Asks, type Clear, fits, over, stunts, tapped,
 const DT = 1 / 60,
   helm: Helm = { ahead: 1, side: 0, hurry: false, up: 0, tilt: 0, look: 0 },
   idle: Asks = { pull: 0, roll: 0, brake: false },
-  ground: Clear = (_, lift) => lift > stunts.loop.clear,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  ground: Clear = (_, lift) => lift > stunts.loop.clear;
 const up = (lift: number, v = 200, pitch = 0): Run => ({ ...aloft(0, lift, "fighter"), v, pitch });
 interface Seen {
   t: number;

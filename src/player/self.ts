@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { bytesOf } from "../packed/binary";
 import * as THREE from "three";
 import { AGAIN } from "../people/bodies";
@@ -22,7 +23,7 @@ import { icy } from "./glide.ts";
 import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
 import { spring } from "../fly/limbs.ts";
 import { eyes, sways } from "./eyes.ts";
-import { footing, wrap } from "../games/zombies/stance.ts";
+import { footing } from "../games/zombies/stance.ts";
 import { type Aged, aged } from "./aged.ts";
 import { chosen, tiny, years, young } from "../you/who";
 import { loadSmall, loadTiny, type SmallBody, type TinyBody } from "./small-body.ts";
@@ -468,7 +469,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       1 + (crouch.loud.steps - 1) * squat.much,
     );
     const aside = body.look - faces;
-    bears?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
+    bears?.turns?.(wrap(aside), body.tilt);
     const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
     went = p.goes;
     const walk = { a, x: goes.x, b, y: goes.y, k: goes.k };
@@ -504,7 +505,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const moved =
       does && share && mixes && leaps
         ? mixes(low ?? leaps.walks(walk), does, {
-            aside: Math.atan2(Math.sin(aside), Math.cos(aside)),
+            aside: wrap(aside),
             tilt: body.tilt,
             own: own !== null,
           })

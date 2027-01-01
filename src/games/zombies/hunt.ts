@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 export interface Spot {
   x: number;
   y: number;
@@ -11,7 +12,6 @@ const PASSES = 2.5,
   DEEP = 1.6,
   SIDE = 3.4,
   PAST = 0.75;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const tempts = (far: number, his: boolean): number => (his ? Math.min(far, PASSES) : far * 0.9);
 export const fanned = (way: number, straight: number, far: number, lot: number): number =>
   way + (lot * 2 - 1) * Math.min(1, far / OPENS) * (Math.abs(wrap(way - straight)) < ALONG ? FANS : NARROW);

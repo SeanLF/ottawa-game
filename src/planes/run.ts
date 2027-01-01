@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import { hovers, lands as drops, rotor, turning } from "./rotor.ts";
@@ -103,8 +104,7 @@ const G = 9.81,
   LEVELS = 0.0015,
   SETTLES = 0.12,
   LEVEL = 0.12,
-  PULLS = 0.26,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  PULLS = 0.26;
 const toward = (v: number, to: number, step: number): number =>
   v < to ? Math.min(to, v + step) : Math.max(to, v - step);
 const wanted = (h: Helm, { steep }: { steep: number }): number =>

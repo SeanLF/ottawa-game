@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import * as THREE from "three";
 import { z } from "zod";
 import raw from "./art.json" with { type: "json" };
@@ -82,7 +83,7 @@ export const looked = (things: readonly Laid[], him: { x: number; y: number; loo
     const dx = t.at[0] - him.x,
       dy = t.at[1] - him.y,
       far = Math.hypot(dx, dy),
-      off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - him.look), Math.cos(Math.atan2(dy, dx) - him.look)));
+      off = Math.abs(wrap(Math.atan2(dy, dx) - him.look));
     if (far < READS && off < least && dx * Math.cos(t.turn) + dy * Math.sin(t.turn) < 0) {
       best = t;
       least = off;

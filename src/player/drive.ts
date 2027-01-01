@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Lie, Motion, Wish } from "./move.ts";
 
 export interface Engine {
@@ -79,7 +80,7 @@ export const drive = (e: Engine, m: Motion, w: Wish, { slope }: Lie, dt: number)
     rear = (-turn * e.base) / 2,
     hold = ((held0 * e.grip * HOLDS) / 2) * dt,
     held = slip + within(rear - slip, hold);
-  m.face = Math.atan2(Math.sin(m.face + turned), Math.cos(m.face + turned));
+  m.face = wrap(m.face + turned);
   m.drift = Math.min(1, Math.abs(held - rear) / 5);
   const ahead =
       Math.abs(on) < CRAWL * dt && gas <= 0 && stop <= 0

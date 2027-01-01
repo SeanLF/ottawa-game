@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
@@ -155,9 +156,7 @@ test("whoever follows the pin stands in front of the event and looks at it", () 
         ])
         .map(([a, b]) => ({
           far: Math.hypot(a - x, b - y),
-          off: Math.abs(
-            Math.atan2(Math.sin(Math.atan2(b - y, a - x) - look), Math.cos(Math.atan2(b - y, a - x) - look)),
-          ),
+          off: Math.abs(wrap(Math.atan2(b - y, a - x) - look)),
         }));
     assert.ok(
       ahead.every((p) => p.far >= 4),

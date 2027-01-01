@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 export interface Stance {
   out: number;
   aim: number;
@@ -61,7 +62,6 @@ export const fired = (s: Stance, much: number, t: number): Stance => {
 };
 export const pulled = (s: Stance, t: number): Stance => ({ ...s, last: t });
 export const ready = (s: Stance): boolean => s.out > 0.85 && s.aim > UP;
-export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const footing = (
   { look, way, speed }: { look: number; way: number; speed: number },
   aims: boolean,

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { note, show } from "../core/view.ts";
 import type { Duelling } from "../contracts/view.ts";
 import { input } from "../core/controls";
@@ -185,7 +186,7 @@ export const fighting = (site: Site, shots: () => ReturnType<typeof tracers> | n
   return {
     step: (dt: number, { up, obeys, him: his }: { up: boolean; obeys: boolean; him: Omit<Him, "yaw"> }): Air => {
       if (dt > 0) {
-        const by = Math.atan2(Math.sin(his.face - faced), Math.cos(his.face - faced)) / dt;
+        const by = wrap(his.face - faced) / dt;
         yaw += ((Math.abs(by) < 3 ? by : 0) - yaw) * (1 - Math.exp(-6 * dt));
         faced = his.face;
       }

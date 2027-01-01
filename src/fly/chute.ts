@@ -1,6 +1,7 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
-import { G, wrap } from "../player/move.ts";
+import { G } from "../player/move.ts";
 import type { Fly } from "./flight.ts";
 import raw from "./chute.json" with { type: "json" };
 

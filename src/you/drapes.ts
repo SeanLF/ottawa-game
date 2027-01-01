@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { Vector2, Vector3 } from "three";
@@ -54,8 +55,7 @@ const TURN = Math.PI * 2,
     const t = held((v - a) / (b - a), 0, 1);
     return t * t * (3 - 2 * t);
   },
-  bump = (v: number, at: number, wide: number): number => Math.exp(-(((v - at) / wide) ** 2)),
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  bump = (v: number, at: number, wide: number): number => Math.exp(-(((v - at) / wide) ** 2));
 const at = (name: string) => frame.bones.indexOf(name),
   PELVIS: [number, number, number] = [at("pelvis"), at("thigh_l"), at("thigh_r")],
   SHINS: [number, number] = [at("calf_l"), at("calf_r")],

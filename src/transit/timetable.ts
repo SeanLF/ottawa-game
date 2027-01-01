@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { sunk } from "./cover.ts";
 import rules from "./rules.json" with { type: "json" };
 
@@ -145,7 +146,7 @@ const pathOf = (raw: Raw["paths"][number], { ride, stand, bend: reach, grain }: 
       b = seek(far, far[k] + r),
       h = (p: number, q: number) => Math.atan2(at[q * 2 + 1] - at[p * 2 + 1], at[q * 2] - at[p * 2]),
       d = h(k, b) - h(a, k);
-    return k > a && b > k ? Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) / ((far[b] - far[a]) / 2) : 0;
+    return k > a && b > k ? Math.abs(wrap(d)) / ((far[b] - far[a]) / 2) : 0;
   };
   for (let k = 0; k < n; k += 1) bend[k] = turn(k, reach);
   for (let k = 0; k < n; k += 1)

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { attribute, int, ivec2, instanceIndex, texture, textureLoad, uniform, vec2 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { bonesIn } from "../draw/blocks/pose.ts";
@@ -35,7 +36,7 @@ import {
   wearOf,
   WORN,
 } from "./clothes";
-import { packedLook, wrap } from "./gaze";
+import { packedLook } from "./gaze";
 import { talking, uttered } from "./tongue.ts";
 import type { Rows } from "./motion";
 import { past } from "../core/past";

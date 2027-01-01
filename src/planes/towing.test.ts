@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import rules from "./cart.json" with { type: "json" };
@@ -37,7 +38,7 @@ test("on a corner the carts cut inside and never fold past the limit", () => {
   assert.ok(apart(carts[2], centre) < apart(at, centre));
   let lead = at.face;
   for (const c of carts) {
-    assert.ok(Math.abs(Math.atan2(Math.sin(c.face - lead), Math.cos(c.face - lead))) <= rules.fold + 1e-9);
+    assert.ok(Math.abs(wrap(c.face - lead)) <= rules.fold + 1e-9);
     lead = c.face;
   }
 });

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Spot } from "./chase.ts";
 
 export interface Middle extends Spot {
@@ -104,7 +105,7 @@ export const settled = <T extends Spot>(
 export const roundTo = (p: Spot, mid: Spot, at: Place): Spot => {
   const from = Math.atan2(p.y - mid.y, p.x - mid.x),
     to = Math.atan2(at.y - mid.y, at.x - mid.x),
-    left = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    left = wrap(to - from);
   if (Math.abs(left) < STRAIGHT) return at;
   const a = from + Math.sign(left) * STRAIGHT,
     far = at.holds ? INNER : OUTER;

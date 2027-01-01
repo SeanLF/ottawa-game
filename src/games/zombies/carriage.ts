@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../../people/pose.ts";
 import type { Jumped } from "../../player/jumper.ts";
@@ -360,7 +361,7 @@ export const carriage = (sheet: Sheet, moves: Uint16Array, walks: Uint16Array) =
     dir.set(0, 0, 1).applyQuaternion(all.turns[chest]);
     const ahead = Math.atan2(dir.x, dir.z),
       aside = Math.atan2(look.x, look.z) - ahead,
-      wrapped = Math.atan2(Math.sin(aside), Math.cos(aside)),
+      wrapped = wrap(aside),
       twist = Math.max(-LEANS, Math.min(LEANS, wrapped * 0.5)) * raised * (1 - loading * 0.5);
     for (let k = 0; k < n; k += 1)
       if (!isLeg[k] && k !== pelvis)

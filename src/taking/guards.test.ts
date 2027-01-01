@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import wardrobe from "../people/wardrobe.json" with { type: "json" };
@@ -53,7 +54,7 @@ test("a guard who was away goes back to his post, turns, and then does not move"
     const { step } = beat(p, post, false, table.numbers);
     if (!step.to) continue;
     const way = Math.atan2(step.to[1], step.to[0]);
-    p.face += Math.max(-0.28, Math.min(0.28, Math.atan2(Math.sin(way - p.face), Math.cos(way - p.face))));
+    p.face += Math.max(-0.28, Math.min(0.28, wrap(way - p.face)));
     p.x += Math.cos(p.face) * step.pace * 0.1;
     p.y += Math.sin(p.face) * step.pace * 0.1;
   }

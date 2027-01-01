@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { type Aboard, type Seat, SITS } from "./places.ts";
 
 export interface Car {
@@ -22,7 +23,7 @@ export interface Berth {
 const TURNS = 2.6;
 export const placed = (seat: Seat, on: Aboard, { x, y, z, dx, dy, rise, v }: Car, at: Berth, dt: number): void => {
   const way = Math.atan2(dy, dx) + (at.turn * Math.PI) / 2,
-    turn = Math.atan2(Math.sin(way - seat.face), Math.cos(way - seat.face));
+    turn = wrap(way - seat.face);
   seat.x = x + dx * at.z - dy * at.x;
   seat.y = y + dy * at.z + dx * at.x;
   seat.face += Math.abs(turn) < TURNS * dt ? turn : Math.sign(turn) * TURNS * dt;

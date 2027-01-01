@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { hallowed } from "../planes/alone.ts";
@@ -173,7 +174,7 @@ export const hoist = ({ street, yard, free, ground, people, may, stays }: Yard) 
         lands(to);
         return;
       }
-      const turn = Math.atan2(Math.sin(b.face - a.face), Math.cos(b.face - a.face)),
+      const turn = wrap(b.face - a.face),
         rocks = to ? 1 - k : k,
         arch = Math.sin(Math.PI * k) * 0.35;
       way

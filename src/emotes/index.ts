@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { note, see, show } from "../core/view.ts";
 import { input } from "../core/controls";
 import { me } from "../core/core";
@@ -69,8 +70,7 @@ export const emotes = {
     last = id;
     if (then) danced[id] = then as Move;
     if (see("hand") !== "empty") show("hand", "empty");
-    if (whole || (speed < STICK && Math.abs(Math.atan2(Math.sin(me.look - face), Math.cos(me.look - face))) > BEHIND))
-      site.turn(me.look);
+    if (whole || (speed < STICK && Math.abs(wrap(me.look - face)) > BEHIND)) site.turn(me.look);
     now = begun(own, whole && world.get().camera === "eyes" ? LEAD : 0);
     waits = 0;
     if (rows[own].says) answers.ready(site.crowd() ?? null);

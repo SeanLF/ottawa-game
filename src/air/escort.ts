@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { z } from "zod";
 import raw from "./escort.json" with { type: "json" };
 
@@ -116,8 +117,7 @@ export interface Body extends Spot {
   vy: number;
   up: number;
 }
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  G = 9.81,
+const G = 9.81,
   EASES = 0.55,
   LEANS = 1.25;
 export const arrive = (him: Body): Wing[] => {

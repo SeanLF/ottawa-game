@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { chance } from "../core/chance.ts";
 export interface Airport {
   runways: [ax: number, ay: number, dx: number, dy: number, leave: number][];
@@ -65,8 +66,7 @@ const along = (w: readonly number[], s: number): { x: number; y: number; way: nu
     [bx, by] = spot(w, s + h);
   return { x: (ax + bx) / 2, y: (ay + by) / 2, way: Math.atan2(by - ay, bx - ax) };
 };
-export const between = (a: number, b: number, k: number): number =>
-  a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.min(1, Math.max(0, k));
+export const between = (a: number, b: number, k: number): number => a + wrap(b - a) * Math.min(1, Math.max(0, k));
 const gone = (v0: number, v1: number, long: number, t: number): number => {
   const all = (2 * long) / (v0 + v1);
   return v0 * t + (((v1 - v0) / all) * t * t) / 2;

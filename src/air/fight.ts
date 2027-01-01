@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import type { Aero } from "../planes/stunts.ts";
@@ -90,7 +91,6 @@ export interface Point extends Spot {
 }
 const G = 9.81,
   PASSED = 180,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   toward = (v: number, to: number, step: number): number => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
 export const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 export const open = (at: Spot): boolean =>

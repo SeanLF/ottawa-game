@@ -1,11 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hallowed } from "./alone.ts";
 import { back, CLOSED, LAND, turned } from "./closed.ts";
 import { aloft, crafts, type Craft, type Helm, next, parked } from "./run.ts";
 
-const DT = 1 / 60,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const DT = 1 / 60;
 const flown = (
   craft: Craft,
   from: number,

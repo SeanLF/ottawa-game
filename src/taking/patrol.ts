@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./patrol.json" with { type: "json" };
@@ -90,7 +91,6 @@ export interface Out {
   push: { x: number; y: number; spin: number } | null;
 }
 const SIZE: Size = { front: patrol.boat.long / 2, rear: -patrol.boat.long / 2, wide: patrol.boat.wide },
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   off = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
 export const allowed =
   (water: Water): Water =>

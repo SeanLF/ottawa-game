@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { uni } from "../core/core";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -10,7 +11,7 @@ import { mixture, who } from "../you/who";
 import type { Drawer } from "../player/cycle";
 import { type Figure, figure } from "../player/figure";
 import { hold } from "../player/hold";
-import { type Wheels, wrap } from "../player/move.ts";
+import { type Wheels } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
 import { garage, packed, type Vehicle } from "../traffic/wheels";
 import { nodded } from "./knock.ts";

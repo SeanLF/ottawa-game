@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import { GRAVE } from "../taking/grave.ts";
@@ -32,7 +33,6 @@ const HILL = { x: -200, y: 400 },
   TRIES = 14,
   LONGEST = 420,
   G = 9.81;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const hallowed = ({ x, y }: { x: number; y: number }, far = KEEPS): boolean =>
   Math.hypot(x - HILL.x, y - HILL.y) < far || Math.hypot(x - GRAVE.x, y - GRAVE.y) < far;
 export const onward = (a: Alone, dt: number): Alone => {

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Part } from "../games/zombies/gun.ts";
 import { health, odds, where } from "./health.ts";
 import { drones as rules } from "./law.ts";
@@ -128,7 +129,7 @@ const flown = (d: Flyer, him: Him, last: At, top: Top, dt: number): Flyer => {
     vy,
     vz,
     ring: (d.ring + TURNS * dt) % ROUND,
-    face: d.face + Math.atan2(Math.sin(looks - d.face), Math.cos(looks - d.face)) * (1 - Math.exp(-6 * dt)),
+    face: d.face + wrap(looks - d.face) * (1 - Math.exp(-6 * dt)),
   };
 };
 const fallen = (d: Flyer, top: Top, t: number, dt: number): Flyer => {

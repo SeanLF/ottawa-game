@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { joint } from "../people/pose.ts";
@@ -12,7 +13,6 @@ const UP = new Vector3(0, 1, 0),
   SWINGS = 0.6,
   MOST = 0.95,
   GLANCE = 0.9;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const astride = ({ bones, above, rest: flat }: Frame) => {
   const n = bones.length,
     of = (name: string): number => bones.indexOf(name),

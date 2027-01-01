@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Side } from "./gait.ts";
 
 interface Turn {
@@ -23,7 +24,6 @@ const SECONDS = 0.8,
   HASTE = 2,
   LEAST = 0.2,
   MOST = 2.6;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const along = (curve: readonly number[], t: number): number => {
   const x = t * (curve.length - 1),
     low = Math.min(curve.length - 2, Math.floor(x));

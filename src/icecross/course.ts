@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import raw from "./course.json" with { type: "json" };
 
@@ -86,7 +87,7 @@ const walked = (line: Knots): { x: number; y: number; way: number }[] => {
       way = head,
       next = line[k + 1],
       out = next ? Math.atan2(next[1] - qy, next[0] - qx) : way,
-      turn = Math.atan2(Math.sin(out - way), Math.cos(out - way)),
+      turn = wrap(out - way),
       cut = r * Math.tan(Math.abs(turn) / 2),
       long = Math.hypot(qx - x, qy - y) - cut;
     if (long > 0) pieces.push({ from: [x, y], way, long, bend: 0 });

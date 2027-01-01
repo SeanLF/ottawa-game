@@ -1,9 +1,10 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { smoothed } from "./route.ts";
 import { clock, follow, heights, lasting, ride, seat, standing } from "./rush.ts";
 
-const turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+const turn = (a: number, b: number) => Math.abs(wrap(a - b));
 const made = (way: number[]) => {
   const at = smoothed(way);
   return ride(

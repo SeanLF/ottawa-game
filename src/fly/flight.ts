@@ -1,5 +1,6 @@
+import { wrap } from "../core/angle.ts";
 import { z } from "zod";
-import { G, type Motion, type Wish, wrap } from "../player/move.ts";
+import { G, type Motion, type Wish } from "../player/move.ts";
 import table from "./flyers.json" with { type: "json" };
 
 export type Fly = keyof typeof table;

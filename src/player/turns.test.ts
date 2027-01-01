@@ -1,11 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 
 const even = Array.from({ length: 25 }, (_, k) => k / 24),
   curves: Curves = { left: even, right: even },
-  DT = 1 / 120,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  DT = 1 / 120;
 const stood = (goal: (t: number) => number, seconds: number, loose = LOOSE): Feet[] => {
   const all: Feet[] = [];
   let now: Feet = { faces: 0, turn: null };

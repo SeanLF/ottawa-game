@@ -1,7 +1,8 @@
+import { wrap } from "../core/angle.ts";
 import type * as THREE from "three";
 import { me, uni } from "../core/core";
 import { day } from "../day";
-import { type Motion, wrap } from "../player/move.ts";
+import { type Motion } from "../player/move.ts";
 import { input } from "../core/controls";
 import { past } from "../core/past";
 import { boxOf, kept } from "../rinks/ice";

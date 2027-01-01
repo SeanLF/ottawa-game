@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Skid } from "../physics/skids.ts";
@@ -149,8 +150,7 @@ test("the spot of a blow lies on the skin of the car", () => {
   assert.deepEqual(spotOf(box(0, 0), { x: 0, y: 1, at: 1 }), { x: 1, y: 0.925 });
   assert.deepEqual(spotOf(box(0, 0), { x: 1, y: 0, at: 9 }), { x: 2.3, y: 0 });
 });
-const east = (s: number) => ({ x: s, y: 0, dx: 1, dy: 0 }),
-  wrapped = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const east = (s: number) => ({ x: s, y: 0, dx: 1, dy: 0 });
 test("from wherever a crash leaves it a car drives back onto its line as a car can: never sideways, never tighter than its wheel", () => {
   for (let turn = -3.1; turn <= 3.1; turn += 0.31)
     for (const y of [-7, -3, 0, 2, 6]) {
@@ -162,21 +162,21 @@ test("from wherever a crash leaves it a car drives back onto its line as a car c
           end &&
           way.length > 2 &&
           Math.abs(end.y) < 0.2 &&
-          Math.abs(wrapped(end.face)) < 0.1 &&
+          Math.abs(wrap(end.face)) < 0.1 &&
           Math.abs(home.s - end.x) < 0.3,
         `${turn} ${y}`,
       );
       for (let k = 1; k < way.length; k += 1) {
         const a = way[k - 1],
           b = way[k],
-          mid = a.face + wrapped(b.face - a.face) / 2,
+          mid = a.face + wrap(b.face - a.face) / 2,
           dx = b.x - a.x,
           dy = b.y - a.y,
           long = Math.hypot(dx, dy);
         assert.ok(
           Math.abs(dy * Math.cos(mid) - dx * Math.sin(mid)) < 0.01 &&
             Math.sign(dx * Math.cos(mid) + dy * Math.sin(mid)) === b.way &&
-            Math.abs(wrapped(b.face - a.face)) < long / 5,
+            Math.abs(wrap(b.face - a.face)) < long / 5,
           `${turn} ${y} ${k}`,
         );
       }

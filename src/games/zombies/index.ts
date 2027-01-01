@@ -10,7 +10,7 @@ import { z } from "zod";
 import type { Board, End } from "../../contracts/board.ts";
 import type { Module, Spot } from "..";
 import { input } from "../../core/controls";
-import { me, uni } from "../../core/core";
+import { me, uni, wrap } from "../../core/core";
 import type { Dog, Order, Person, PetOrder } from "../../people/folk";
 import { happen } from "../../core/happens.ts";
 import { rumble } from "../../player/feel";
@@ -798,7 +798,7 @@ export const start: Module["start"] = async (stage, row) => {
         m.sank = -9;
       }
       if (state === "down" && !isDog(b) && t - m.soul.since < TOPPLES)
-        b.face += Math.atan2(Math.sin(m.turns - b.face), Math.cos(m.turns - b.face)) * Math.min(1, dt * 12);
+        b.face += wrap(m.turns - b.face) * Math.min(1, dt * 12);
       if (Math.abs(m.kick.x) + Math.abs(m.kick.y) > 0.05) {
         const x = b.x + m.kick.x * dt,
           y = b.y + m.kick.y * dt,

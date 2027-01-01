@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import * as THREE from "three";
 import type { Post } from "../core/room.ts";
 import { reach, swings } from "./reach.ts";
@@ -49,8 +50,7 @@ const STAYS = 1.5,
   SWINGS = 7,
   SLIDES = 5,
   ZOOMS = 12,
-  STEPS = 7,
-  turned = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  STEPS = 7;
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 export const rig = (camera: THREE.PerspectiveCamera) => {
   const off = new THREE.Vector3(),
@@ -97,12 +97,10 @@ export const rig = (camera: THREE.PerspectiveCamera) => {
           oz = row.up - Math.sin(p.tilt) * back;
         return reach(p.x, p.y, p.z, ox, oy, oz, walls, ground, posts, lid, sides) * Math.hypot(ox, oy, oz);
       });
-    const more = turned(goes - swing),
+    const more = wrap(goes - swing),
       quick = Math.max(Math.abs(more) * (1 - Math.exp(-SWINGS * dt)), SLIDES * dt);
     swing =
-      Math.abs(more) <= quick || (p.shot === "down" && shot !== "down")
-        ? goes
-        : turned(swing + Math.sign(more) * quick);
+      Math.abs(more) <= quick || (p.shot === "down" && shot !== "down") ? goes : wrap(swing + Math.sign(more) * quick);
     const c = Math.cos(p.look + swing),
       s = Math.sin(p.look + swing);
     head.set(p.x, p.z, -p.y);

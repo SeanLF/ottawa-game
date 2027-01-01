@@ -1,11 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import type { Run } from "../planes/run.ts";
 import { over } from "../planes/stunts.ts";
 
 const FADES = 6,
   TAKES = 0.35,
   MOST = 1.4,
-  CALM = 0.08,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  CALM = 0.08;
 export interface Gaze {
   ahead: number;
   right: number;

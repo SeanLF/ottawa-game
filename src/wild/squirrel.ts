@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Shown } from "./draw";
 import { between, type Him, lookOf, type Look } from "./flock.ts";
 import { shapes } from "./loft.ts";
@@ -45,7 +46,6 @@ const TAU = Math.PI * 2,
   HOP = 0.05,
   WOBBLE = 0.2,
   ROUND = 2.2;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0, tail: [0, 0, 0] };
 const STANCES: Record<Does, Stance> = {
   hop: "walk",

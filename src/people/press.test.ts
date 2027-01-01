@@ -1,7 +1,8 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { beside, heads, keeps, keepsPace, narrower } from "./beside.ts";
-import { wrap } from "./gaze.ts";
+
 import { ROWS } from "./habits.ts";
 import { kindAt, type When } from "./kinds.ts";
 import { type Asks, backwards, facesHim, HURRY, retreats } from "./press.ts";

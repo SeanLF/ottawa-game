@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 export interface Loose {
   kind: number;
   x: number;
@@ -31,7 +32,7 @@ export const bolt = (b: Loose, t: number, dt: number, open: (x: number, y: numbe
     b.bolts.way += Math.PI / 2;
     return true;
   }
-  const off = Math.atan2(Math.sin(way + go - b.face), Math.cos(way + go - b.face)),
+  const off = wrap(way + go - b.face),
     pace = PACE * Math.min(1, 0.25 + (t - b.bolts.since) * 1.2) * (Math.abs(off) > 1 ? 0.3 : 1),
     x = b.x + Math.cos(b.face) * pace * dt,
     y = b.y + Math.sin(b.face) * pace * dt;
@@ -76,7 +77,7 @@ export const grazes = (
   }
   const { way } = b.idles;
   if (way === null) return false;
-  const off = Math.atan2(Math.sin(way - b.face), Math.cos(way - b.face)),
+  const off = wrap(way - b.face),
     x = b.x + Math.cos(b.face) * AMBLES * dt,
     y = b.y + Math.sin(b.face) * AMBLES * dt;
   b.face += Math.max(-dt, Math.min(dt, off));

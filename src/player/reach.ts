@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 const GAP = 0.28,
   TALL = 3.4,
   NEAR = 18;
@@ -102,8 +103,7 @@ const TIGHT = 1.2,
   LOOSE = 1.6,
   ROOMY = 2.2,
   FINE = 0.05,
-  BESIDE = 0.3,
-  wrapped = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  BESIDE = 0.3;
 export const swings = (look: number, now: number, free: (look: number) => number): number => {
   if (free(look) >= (now ? LOOSE : TIGHT)) return 0;
   const wide = (a: number): number => Math.min(free(look + a), free(look + a - BESIDE), free(look + a + BESIDE));
@@ -114,10 +114,10 @@ export const swings = (look: number, now: number, free: (look: number) => number
     for (let by = FINE; by < Math.PI; by += FINE)
       for (const a of [now + by, now - by]) {
         const has = room(a);
-        if (has >= ROOMY) return wrapped(a);
+        if (has >= ROOMY) return wrap(a);
         if (has > most + 0.05) {
           most = has;
-          best = wrapped(a);
+          best = wrap(a);
         }
       }
   return best;

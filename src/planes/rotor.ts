@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./rotor.json" with { type: "json" };
@@ -37,7 +38,6 @@ export const rotor = z
   })
   .refine((r) => r.speed < r.hurry && r.soft < r.hard && r.sink < r.drops, "the speeds are out of order")
   .parse(raw);
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const turning = (v: number): number => rotor.turns * Math.min(1, Math.max(0, v) / rotor.speed);
 export const hovers = (r: Run, h: Helm, dt: number): Run => {
   const share = (rate: number): number => 1 - Math.exp(-rate * dt),

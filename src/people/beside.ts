@@ -1,4 +1,4 @@
-import { wrap } from "./gaze.ts";
+import { wrap } from "../core/angle.ts";
 
 export interface Shy {
   x: number;
@@ -52,7 +52,7 @@ export const keepUp = (
     far = Math.hypot(dx, dy),
     share = Math.min(1, dt * CATCH),
     turned = far > 0.6 ? Math.atan2(dy, dx) : lead.face,
-    left = Math.atan2(Math.sin(turned - me.face), Math.cos(turned - me.face)),
+    left = wrap(turned - me.face),
     most = Math.min(1, (4 * dt) / Math.max(1e-6, far * share)),
     c = Math.cos(me.face),
     s = Math.sin(me.face),

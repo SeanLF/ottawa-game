@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import * as THREE from "three";
 import { turningOf } from "../contracts/vehicles.ts";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -253,7 +254,7 @@ export const rounds = async (
     for (const p of people()) seen(p.x, p.y, 0.25);
     for (const o of out2) if (o !== m) seen(o.x, o.y, o.wide / 2);
     if (me.lift < 3) seen(me.x, me.y, 0.5);
-    const turn = Math.atan2(Math.sin(Math.atan2(gy, gx) - m.face), Math.cos(Math.atan2(gy, gx) - m.face)),
+    const turn = wrap(Math.atan2(gy, gx) - m.face),
       goal = speed(m.row, gap) * Math.max(0.12, 1 - Math.abs(turn) * 0.9);
     m.v += Math.max(-3 * dt, Math.min(0.9 * dt, goal - m.v));
     m.wait = m.v < 0.1 ? m.wait + dt : 0;
@@ -279,7 +280,7 @@ export const rounds = async (
       sweep(m, m.x + m.dx * m.row.reachOut, m.y + m.dy * m.row.reachOut, m.dx, m.dy, m.row.blade, uni.uT.value);
   };
   const driven = (m: Small, now: Visit, dt: number): void => {
-    const turn = Math.atan2(Math.sin(now.face - m.face), Math.cos(now.face - m.face)),
+    const turn = wrap(now.face - m.face),
       works = now.v > 0.2;
     if (turns(yard.list[m.kind].id) && uni.uT.value - m.looked > 0.4)
       Object.assign(m, throwTo([landing(m, 0), landing(m, 1)], m.aim), { looked: uni.uT.value });
@@ -339,7 +340,7 @@ export const rounds = async (
       return;
     }
     const was = Math.atan2(m.dy, m.dx),
-      turn = m.here ? Math.atan2(Math.sin(now.face - was), Math.cos(now.face - was)) : 0,
+      turn = m.here ? wrap(now.face - was) : 0,
       works = now.works && now.v > 0.2;
     m.gear = geared(m.gear, {
       ahead: now.v * dt,

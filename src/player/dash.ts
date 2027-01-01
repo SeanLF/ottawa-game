@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { roomy } from "../bridge/landing.ts";
 import { empty, net, type Net, route, smoothed, type Spot } from "./route.ts";
@@ -60,7 +61,6 @@ const BESIDE = 2,
   TILT = 0.02,
   FULL = 700,
   STICK = 0.3;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const dash = (walks: Promise<number[][]>, later: boolean, land: Ground) => {
   let streets: Net | null = null,
     held: number[][] | null = null;

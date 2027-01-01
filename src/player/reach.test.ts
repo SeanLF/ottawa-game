@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flanks, reach, swings } from "./reach.ts";
@@ -146,14 +147,13 @@ test("he looks round and the camera does not jump from side to side", () => {
     worst = 0;
   for (let look = -1.2; look < 1.2; look += 0.02) {
     const next = swings(look, now, against(0.2));
-    worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(next - now), Math.cos(next - now))));
+    worst = Math.max(worst, Math.abs(wrap(next - now)));
     now = next;
   }
   assert.ok(worst < 0.7, `${worst.toFixed(2)}`);
 });
 test("in a corner with little room the camera takes the widest way", () => {
-  const free = (look: number): number =>
-    Math.abs(Math.atan2(Math.sin(look - 2), Math.cos(look - 2))) < 0.2 ? 1.1 : 0.2;
+  const free = (look: number): number => (Math.abs(wrap(look - 2)) < 0.2 ? 1.1 : 0.2);
   assert.ok(Math.abs(swings(0, 0, free) - 2) < 0.25);
 });
 test("the camera comes closer before a tram that follows, and stays out of it", () => {

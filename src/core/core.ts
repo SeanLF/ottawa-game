@@ -1,3 +1,5 @@
+import { wrap } from "./angle.ts";
+export { wrap };
 import { dice } from "./chance.ts";
 import { holder } from "./holder.ts";
 import * as THREE from "three";

@@ -7,7 +7,7 @@ import { squeezes } from "./squeeze.ts";
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import type { Terrain } from "../city/terrain";
-import { CELL, me, still, uni } from "../core/core";
+import { CELL, me, still, uni, wrap } from "../core/core";
 import { input } from "../core/controls";
 import type { Hit } from "../page/cursor";
 import { bellyAt, type Deck, deckAt, younger } from "../bridge/decks";
@@ -74,7 +74,6 @@ import {
   type Vehicle,
   type Wheels,
   type Wish,
-  wrap,
 } from "./move.ts";
 import { raised } from "../bridge/raised";
 import { chute } from "../icecross/chute.ts";

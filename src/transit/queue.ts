@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Kind } from "../people/bodies";
 import { lots, me, uni } from "../core/core";
 import { past } from "../core/past";
@@ -198,7 +199,7 @@ export const queue = async (book: Timetable, fleet: Map<Trip, Ride>, land: Land,
       }
       const go = Math.min(far, wait.pace * dt),
         turn = Math.atan2(dy, dx),
-        left = Math.atan2(Math.sin(turn - w.body.face), Math.cos(turn - w.body.face));
+        left = wrap(turn - w.body.face);
       act(w, "walk", wait.pace);
       w.body.face += Math.max(-6 * dt, Math.min(6 * dt, left));
       w.body.x += (dx / far) * go;

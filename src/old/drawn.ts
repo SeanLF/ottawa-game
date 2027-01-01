@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { z } from "zod";
 import raw from "./teams.json" with { type: "json" };
 
@@ -26,7 +27,6 @@ export const rules = z
     crown: z.number().positive(),
   })
   .parse(raw);
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const hitch = (had: number, face: number, x: number, y: number, dt: number): number => {
   const want = Math.max(-rules.turns, Math.min(rules.turns, wrap(Math.atan2(y, x) - face)));
   return had + (want - had) * Math.min(1, dt * rules.eases);
