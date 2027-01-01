@@ -9,7 +9,7 @@ import { packed, type Packed } from "../../src/chrome/corner/squares.ts";
 import { agedLook, dress, type Look, quiet } from "../../src/chrome/look.ts";
 import { markLayer, marksOf } from "../../src/chrome/marklayer.ts";
 import { then } from "../../src/chrome/then.ts";
-import { missing } from "../../src/old/stock.ts";
+import { missing } from "../../src/old/stood.ts";
 
 export interface Shot {
   look: Look;

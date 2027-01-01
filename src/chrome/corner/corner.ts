@@ -1,7 +1,7 @@
 import { toLngLat } from "../../core/frame";
 import { past } from "../../core/past";
 import { show } from "../../core/view.ts";
-import { missing } from "../../old/stock";
+import { missing } from "../../old/stood.ts";
 import type { World } from "../../page/chrome";
 import type { Hands } from "../chart";
 import { following } from "../following.ts";
