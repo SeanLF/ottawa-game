@@ -8,7 +8,7 @@ import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
 import { folderOf, pageOf, wrongIn } from "./licences.ts";
 import { leaks } from "./private.ts";
-import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
+import { absent, callsOf, type Listed, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 import icons from "../src/chrome/icons.json" with { type: "json" };
 
 const asks = (code: string, file: string): boolean => {
@@ -43,6 +43,20 @@ test("an address that is put together from parts asks for every file of its shap
   assert.equal(asks(code, "models/folk/dog-2-husky-far.glb"), true);
   assert.equal(asks(code, "models/folk/dog-husky-far.glb"), false);
   assert.equal(shapesIn(code).length, 2);
+});
+test("every size of a building that the list names has to be there, whatever number its file carries", () => {
+  const rows = [
+    { file: "kit/parts41-old", levels: ["close", "near"] },
+    { file: "kit/parts42-new", levels: ["close", "near", "far"], flock: 1 },
+  ] as unknown as Listed[];
+  assert.deepEqual(
+    absent(rows, (f) => f.includes("parts42")),
+    ["kit/parts41-old-close.glb", "kit/parts41-old-near.glb"],
+  );
+  assert.deepEqual(
+    absent(rows, () => true),
+    [],
+  );
 });
 test("the land asks for the edition its list names", () => {
   assert.deepEqual(

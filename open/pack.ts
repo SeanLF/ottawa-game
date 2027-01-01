@@ -22,7 +22,7 @@ import { HOME as PACKED } from "../src/packed/home.ts";
 import { unpacked } from "../src/pistes/lines.ts";
 import { type TrailCells, trailCells } from "../src/pistes/where.ts";
 import { leaks, secrets } from "./private.ts";
-import { callsOf, namesIn, piecesOf, shapesIn } from "./wanted.ts";
+import { absent, callsOf, type Listed, namesIn, piecesOf, shapesIn } from "./wanted.ts";
 
 const [grow = "", out = "dist-public"] = process.argv.slice(2),
   here = join(import.meta.dirname, "..");
@@ -117,7 +117,7 @@ const wanted = (f: string): boolean =>
   f.startsWith("menus/") ||
   f.startsWith(`${PACKED}/`) ||
   (PARTS.test(f)
-    ? Number(PARTS.exec(f)?.[1]) === looks.version
+    ? Number(PARTS.exec(f)?.[1]) === looks.version || (f.endsWith(".glb") && spoken(`models/${f}`))
     : f.endsWith(".bin") && /^far\/(?:near|wide|square|yard)_/.test(f)
       ? pieces.has(basename(f)) || /^yard_.*-1\.bin$/.test(basename(f))
       : spoken(`models/${f}`));
@@ -131,6 +131,13 @@ for (let more = true; more; ) {
       if (f.endsWith(".json")) learn(read(join(models, f)));
     }
 }
+const gone = absent(json<Listed[]>(join(models, `kit/parts-${looks.version}.json`)), (f) =>
+  existsSync(join(out, "models", f)),
+);
+if (gone.length)
+  throw new Error(
+    `the list of buildings names ${gone.length} files that are not packed, as ${gone.slice(0, 3).join(", ")}`,
+  );
 const unmade = [...left].filter((f) => f.startsWith(`folk/${own.files}-`));
 if (unmade.length)
   throw new Error(`he could not be put together without ${unmade.slice(0, 3).join(", ")} and ${unmade.length} in all`);
