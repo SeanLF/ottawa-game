@@ -25,17 +25,25 @@ export const alike = async (file: GLTF, had: Pictures): Promise<void> => {
       for (const [slot, t] of Object.entries(m))
         if (t instanceof THREE.Texture) worn.set(t, [...(worn.get(t) ?? []), [m, slot]]);
   });
+  const shown = new Set<object>(),
+    spare: THREE.Texture[] = [];
   for (const [t, places] of worn) {
     const bytes = await bytesOf(t, file);
-    if (!bytes) continue;
+    if (!bytes) {
+      shown.add(t.source);
+      continue;
+    }
     const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
       key = `${sum.join()} ${lookOf(t)}`,
       first = had.get(key);
     if (!first) had.set(key, t);
-    else if (first !== t) {
-      for (const [m, slot] of places) Object.assign(m, { [slot]: first });
-      (t.image as Partial<ImageBitmap> | null)?.close?.();
-      t.dispose();
-    }
+    shown.add((first ?? t).source);
+    if (!first || first === t) continue;
+    for (const [m, slot] of places) Object.assign(m, { [slot]: first });
+    spare.push(t);
+  }
+  for (const t of spare) {
+    if (!shown.has(t.source)) (t.image as Partial<ImageBitmap> | null)?.close?.();
+    t.dispose();
   }
 };

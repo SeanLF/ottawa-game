@@ -30,6 +30,31 @@ test("the same picture in two files is one picture, in every place it is worn", 
   assert.equal(gone, 1);
 });
 
+test("a picture that another texture of its file still shows stays open", async () => {
+  const had: Pictures = new Map(),
+    image = () => {
+      const one = { open: true, close: () => void (one.open = false) };
+      return one;
+    },
+    [one, two, three] = [file([1, 2]), file([1, 2]), file([1, 2])];
+  one.map.image = image();
+  for (const { map, material, gltf } of [two, three]) {
+    map.image = image();
+    const sibling = map.clone();
+    if (map === two.map) sibling.wrapS = THREE.RepeatWrapping;
+    material.normalMap = sibling;
+    gltf.parser.associations.set(sibling, { textures: 0 });
+  }
+  for (const { gltf } of [one, two, three]) await alike(gltf, had);
+  const open = (t: THREE.Texture | null) => (t?.image as { open: boolean } | undefined)?.open;
+  assert.equal(two.material.map, one.map);
+  assert.notEqual(two.material.normalMap, one.map);
+  assert.equal(open(two.material.normalMap), true);
+  assert.equal(three.material.normalMap, one.map);
+  assert.equal(open(one.map), true);
+  assert.equal(open(three.map), false);
+});
+
 test("the same picture worn in another way stays its own", async () => {
   const had: Pictures = new Map(),
     [one, two] = [file([1, 2]), file([1, 2], { colorSpace: THREE.SRGBColorSpace })];
