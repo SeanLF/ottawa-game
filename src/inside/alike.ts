@@ -1,0 +1,41 @@
+import * as THREE from "three";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+
+interface Json {
+  textures?: { source?: number; extensions?: Record<string, { source?: number }> }[];
+  images?: { bufferView?: number }[];
+}
+const bytesOf = async (t: THREE.Texture, { parser }: GLTF): Promise<ArrayBuffer | null> => {
+  const { textures, images } = parser.json as Json,
+    made = textures?.[parser.associations.get(t)?.textures ?? -1],
+    source = Object.values(made?.extensions ?? {}).find((one) => one.source !== undefined)?.source ?? made?.source,
+    view = images?.[source ?? -1]?.bufferView;
+  return view === undefined ? null : ((await parser.getDependency("bufferView", view)) as ArrayBuffer);
+};
+const lookOf = (t: THREE.Texture): string =>
+  [t.colorSpace, t.channel, t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.flipY, t.rotation]
+    .concat(t.offset.toArray(), t.repeat.toArray())
+    .join();
+export type Pictures = Map<string, THREE.Texture>;
+export const alike = async (file: GLTF, had: Pictures): Promise<void> => {
+  const worn = new Map<THREE.Texture, [m: THREE.Material, slot: string][]>();
+  file.scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    for (const m of [o.material].flat() as THREE.Material[])
+      for (const [slot, t] of Object.entries(m))
+        if (t instanceof THREE.Texture) worn.set(t, [...(worn.get(t) ?? []), [m, slot]]);
+  });
+  for (const [t, places] of worn) {
+    const bytes = await bytesOf(t, file);
+    if (!bytes) continue;
+    const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+      key = `${sum.join()} ${lookOf(t)}`,
+      first = had.get(key);
+    if (!first) had.set(key, t);
+    else if (first !== t) {
+      for (const [m, slot] of places) Object.assign(m, { [slot]: first });
+      (t.image as Partial<ImageBitmap> | null)?.close?.();
+      t.dispose();
+    }
+  }
+};

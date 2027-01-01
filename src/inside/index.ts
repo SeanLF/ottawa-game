@@ -85,6 +85,7 @@ export const inside = async (
     brought = new Set<{ dispose: () => void }>(),
     models: Kept = {
       shapes: new Map(),
+      pictures: new Map(),
       brings: (file) => {
         for (const one of broughtBy(file)) brought.add(one);
       },
@@ -182,20 +183,23 @@ export const inside = async (
     const both = Object.values(sets),
       maps = both.flatMap(({ map }) => map ?? []);
     prep.stop();
+    const old = taken(
+      scene,
+      stays,
+      both.flatMap((one) => [one.shell, one.rest]),
+    );
+    const wear = [...worn],
+      others = [...brought, ...maps];
     prep.add(
-      release(
-        taken(
-          scene,
-          stays,
-          both.flatMap((one) => [one.shell, one.rest]),
-        ),
-        [...worn],
-        [...brought, ...maps],
-      ),
+      (function* (): Work {
+        yield* release(old, wear, others);
+        performance.mark("hall let go");
+      })(),
     );
     for (const one of both) Object.assign(one, emptied());
     shine.show(null);
     models.shapes.clear();
+    models.pictures.clear();
     for (const list of [worn, brought, begun]) list.clear();
     for (const list of [crowds, came, all]) list.length = 0;
     visit += 1;

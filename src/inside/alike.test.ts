@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as THREE from "three";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { alike, type Pictures } from "./alike.ts";
+
+const file = (bytes: number[], look: Partial<THREE.Texture> = {}) => {
+  const map = Object.assign(new THREE.Texture(), look),
+    material = new THREE.MeshStandardMaterial({ map, roughnessMap: map }),
+    scene = new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(), material)),
+    parser = {
+      json: { textures: [{ extensions: { EXT_texture_webp: { source: 0 } } }], images: [{ bufferView: 4 }] },
+      associations: new Map([[map, { textures: 0 }]]),
+      getDependency: async (_: string, view: number) => (view === 4 ? new Uint8Array(bytes).buffer : null),
+    };
+  return { material, map, gltf: { scene, parser } as unknown as GLTF };
+};
+
+test("the same picture in two files is one picture, in every place it is worn", async () => {
+  const had: Pictures = new Map(),
+    [one, two, other] = [file([1, 2]), file([1, 2]), file([1, 3])];
+  let gone = 0;
+  two.map.addEventListener("dispose", () => {
+    gone += 1;
+  });
+  for (const { gltf } of [one, two, other]) await alike(gltf, had);
+  assert.equal(two.material.map, one.map);
+  assert.equal(two.material.roughnessMap, one.map);
+  assert.equal(other.material.map, other.map);
+  assert.equal(gone, 1);
+});
+
+test("the same picture worn in another way stays its own", async () => {
+  const had: Pictures = new Map(),
+    [one, two] = [file([1, 2]), file([1, 2], { colorSpace: THREE.SRGBColorSpace })];
+  for (const { gltf } of [one, two]) await alike(gltf, had);
+  assert.equal(one.material.map, one.map);
+  assert.equal(two.material.map, two.map);
+});
