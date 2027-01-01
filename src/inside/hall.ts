@@ -11,7 +11,7 @@ import { layers, world } from "../core/world";
 import type { Stood } from "../core/outlined.ts";
 import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
 import { calledIn } from "./coats";
-import { comes, gait, leaving, share } from "./coming";
+import { comes, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
 import { countersOf, servedAt } from "./counters";
 import { departures } from "./departures";
 import { elevator } from "./elevator";
@@ -487,7 +487,13 @@ export const hall = (
   });
   const around = spare ? tablet.hallAround : undefined,
     coming = gait(),
-    goes = leaving(around);
+    goes = leaving(around),
+    nearing: Nearing = {
+      far: () => Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
+      comes: false,
+      stands: false,
+    };
+  nearings.add(nearing);
   let begun = false,
     away = false,
     asked = 0;
@@ -495,7 +501,7 @@ export const hall = (
   const begin = (ms = 0): void => {
     asked = ms;
     if (begun) return;
-    begun = true;
+    begun = nearing.stands = true;
     performance.mark(`hall ${h.id} start`);
     prep.first(open());
   };
@@ -555,10 +561,11 @@ export const hall = (
     },
     step: (dt, z, pace, outer) => {
       const inn = within(),
-        far = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
+        far = nearing.far(),
         g = coming(dt, me.x, me.y, me.lift, far);
       away = goes(dt, g) && !inn;
-      if (!begun && (inn || comes(g, around))) begin();
+      nearing.comes = comes(g, around);
+      if (!begun && (inn || (nearing.comes && (!spare || takes(nearing, nearings, tablet.hallAround))))) begin();
       if (prep.busy()) {
         const { ms, hurry } = inn
           ? { ms: whole ? BITE : opened.size ? SOON : FIRST, hurry: !whole }
@@ -600,6 +607,7 @@ export const hall = (
     drop: () => {
       if (gone) return;
       gone = true;
+      nearings.delete(nearing);
       if (begun) performance.mark(`hall ${h.id} left`);
       dropScene(scene);
       companies.end(scene);

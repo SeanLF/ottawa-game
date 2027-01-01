@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALM, comes, type Gait, gait, HASTE, leaving, left, share } from "./coming.ts";
+import { CALM, comes, type Gait, gait, HASTE, leaving, left, type Nearing, share, takes } from "./coming.ts";
 
 const FRAME = 1 / 60,
   stands = (far: number, more: Partial<Gait> = {}): Gait => ({ far, nears: 0, speed: 0, lift: 0, ...more });
@@ -78,4 +78,63 @@ test("a hall is let go far away, and never while it is asked for", () => {
   assert.equal(left(120, false), false);
   assert.equal(left(250, false), true);
   assert.equal(left(250, true), false);
+});
+
+const AWAY: [x: number, y: number][] = [
+    [0, 0],
+    [-2, 9],
+    [-12, 20],
+    [-28, 9],
+    [-48, -3],
+    [-96, -33],
+    [-176, -83],
+  ],
+  DOORS: Record<string, [x: number, y: number]> = { mall: [0, 0], senate: [-131, -26], chateau: [-165, -40] };
+const passes = (speed: number): { most: number; begun: string[] } => {
+  let x = 0,
+    y = 0;
+  const halls = Object.entries(DOORS).map(([id, door]) => ({
+      id,
+      step: gait(),
+      gone: leaving(12),
+      near: { far: () => Math.hypot(door[0] - x, door[1] - y), comes: false, stands: id === "mall" },
+    })),
+    begun: string[] = [];
+  let most = 0;
+  for (const [k, to] of AWAY.slice(1).entries()) {
+    const from = AWAY[k],
+      long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    for (let at = 0; at < long; at += speed * FRAME) {
+      x = from[0] + ((to[0] - from[0]) * at) / long;
+      y = from[1] + ((to[1] - from[1]) * at) / long;
+      for (const { id, step, gone, near } of halls) {
+        const g = step(FRAME, x, y, 0, near.far());
+        near.comes = comes(g, 12);
+        if (gone(FRAME, g)) near.stands = false;
+        if (near.stands || !near.comes) continue;
+        if (!takes(near, new Set(halls.map((one) => one.near)), 12)) continue;
+        near.stands = true;
+        begun.push(id);
+      }
+      most = Math.max(most, halls.filter((one) => one.near.stands).length);
+    }
+  }
+  return { most, begun };
+};
+test("on a phone the halls he runs to after the mall come one by one, the nearest first", () => {
+  const { most, begun } = passes(8);
+  assert.equal(begun[0], "senate");
+  assert.equal(most, 1);
+  const mall: Nearing = { far: () => 45, comes: false, stands: true },
+    senate: Nearing = { far: () => 80, comes: true, stands: false },
+    chateau: Nearing = { far: () => 92, comes: true, stands: false };
+  assert.equal(takes(senate, [mall, senate, chateau], 12), false);
+  mall.stands = false;
+  assert.equal(takes(senate, [mall, senate, chateau], 12), true);
+  assert.equal(takes(chateau, [mall, senate, chateau], 12), false);
+  senate.stands = true;
+  assert.equal(takes({ ...chateau, far: () => 40 }, [mall, senate], 12), false);
+  assert.equal(takes({ ...chateau, far: () => 11 }, [mall, senate], 12), true);
+  Object.assign(senate, { comes: false, stands: false });
+  assert.equal(takes(chateau, [mall, senate, chateau], 12), true);
 });

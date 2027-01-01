@@ -6,7 +6,7 @@ import { type Folk, folk } from "../people/folk";
 import { banks, type Seat } from "../seats/places.ts";
 import { layers, world } from "../core/world";
 import { build, type Built } from "./build";
-import { comes, gait, leaving, share } from "./coming";
+import { comes, gait, leaving, type Nearing, nearings, share, takes } from "./coming";
 import { december } from "./december";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
@@ -113,7 +113,13 @@ export const inside = async (
   const begun = new Set<City>(),
     around = spare ? tablet.hallAround : undefined,
     coming = gait(),
-    gone = leaving(around);
+    gone = leaving(around),
+    nearing: Nearing = {
+      far: () => Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y))),
+      comes: false,
+      stands: false,
+    };
+  nearings.add(nearing);
   let called = -Infinity;
   let afterHours = false,
     stirred = false,
@@ -423,11 +429,13 @@ export const inside = async (
     step: (dt: number, z: number, pace: number, outer: Iterable<{ x: number; y: number }>) => {
       clock += dt;
       const inn = within(),
-        near = Math.min(...plan.doors.map((d) => Math.hypot(d.at[0] - me.x, d.at[1] - me.y)));
+        near = nearing.far();
       const g = coming(dt, me.x, me.y, me.lift, near),
         next = city();
       if (gone(dt, g) && !inn) leave();
-      if (!begun.has(next) && (inn || clock - called < ASKED || comes(g, around))) begin(next);
+      Object.assign(nearing, { comes: comes(g, around), stands: begun.size > 0 });
+      const wanted = nearing.comes && (!spare || takes(nearing, nearings, tablet.hallAround));
+      if (!begun.has(next) && (inn || clock - called < ASKED || wanted)) begin(next);
       else if (!spare && inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
         const { whole, open } = sets[next],

@@ -47,6 +47,18 @@ export const leaving = (around = AROUND) => {
 export const down = ({ lift }: Pick<Gait, "lift">): boolean => lift < LOW;
 const secs = ({ far, nears }: Gait): number => (nears > STILL ? far / nears : Infinity);
 export const comes = (g: Gait, around = AROUND): boolean => slow(g) && down(g) && (g.far < around || secs(g) < AHEAD);
+export interface Nearing {
+  far: () => number;
+  comes: boolean;
+  stands: boolean;
+}
+export const nearings = new Set<Nearing>();
+export const takes = (own: Nearing, all: Iterable<Nearing>, around: number): boolean => {
+  const far = own.far();
+  if (far < around) return true;
+  for (const one of all) if (one !== own && (one.stands || (one.comes && one.far() <= far))) return false;
+  return true;
+};
 export const share = (g: Gait, left: number): { ms: number; hurry: boolean } => {
   if (g.far < WAKE && down(g)) return { ms: FIRST, hurry: true };
   const time = secs(g);
