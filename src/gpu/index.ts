@@ -17,6 +17,8 @@ import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { goneFrom } from "./gone.ts";
 import { LampLighting } from "./lamplight";
+import { keepsShaders } from "./kept.ts";
+import most from "./kept.json" with { type: "json" };
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
 import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
@@ -140,9 +142,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
         forget = lists.delete.bind(lists),
-        make = line.getForRender.bind(line),
+        make = keepsShaders(line.getForRender.bind(line), nodes.nodeBuilderCache, most),
         quiet = resting(nodes),
-        had = new WeakMap<object, unknown>();
+        had = new WeakMap<object, ReturnType<typeof make>>();
       lists.delete = (list) => {
         gone(list);
         return forget(list);

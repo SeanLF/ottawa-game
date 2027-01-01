@@ -1,4 +1,5 @@
 import * as THREE from "three/webgpu";
+import type { Pipeline, Used } from "./kept.ts";
 
 interface Monitor {
   renderId: number;
@@ -8,15 +9,17 @@ interface Item {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   camera: THREE.Camera;
+  initialCacheKey: unknown;
   getMonitor: () => Monitor;
 }
 interface Nodes {
+  nodeBuilderCache: ReadonlyMap<unknown, Used>;
   nodeFrame: { renderId: number; frameId: number };
   needsRefresh: (item: Item) => number;
 }
 export type Making = Promise<unknown>[];
 interface Pipelines {
-  getForRender: (item: Item, promises?: Making | null) => unknown;
+  getForRender: (item: Item, promises?: Making | null) => Pipeline;
 }
 export interface Inner {
   _attributes: { delete: (attribute: object) => unknown };

@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
+import { keepsShaders } from "./kept.ts";
+import type { Inner } from "./rest.ts";
 
 test("a drawn thing whose shape is released is forgotten, though its material lives on", async () => {
   const renderer = new THREE.WebGPURenderer({ antialias: false }),
@@ -38,4 +40,32 @@ test("a shape released and drawn again is still drawn", async () => {
     expect(seen[0]).toBeGreaterThan(200);
     box.geometry.dispose();
   }
+});
+test("a pipeline is built once and its source twice, though the last user goes each time", async () => {
+  const renderer = new THREE.WebGPURenderer({ antialias: false }),
+    scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(50, 1, 0.1, 10),
+    material = new THREE.MeshBasicMaterial();
+  await renderer.init();
+  renderer.setRenderTarget(new THREE.RenderTarget(16, 16));
+  camera.position.z = 3;
+  const { _pipelines: line, _nodes: nodes } = renderer as unknown as Inner,
+    { device } = renderer.backend as unknown as { device: GPUDevice },
+    build = device.createRenderPipeline.bind(device),
+    states = new Set<unknown>();
+  let built = 0;
+  device.createRenderPipeline = (how) => {
+    built += 1;
+    return build(how);
+  };
+  line.getForRender = keepsShaders(line.getForRender.bind(line), nodes.nodeBuilderCache, { pipelines: 8, shaders: 8 });
+  for (let k = 0; k < 5; k += 1) {
+    const block = new THREE.Mesh(new THREE.BoxGeometry(), material);
+    scene.add(block);
+    renderer.render(scene, camera);
+    for (const state of nodes.nodeBuilderCache.values()) states.add(state);
+    scene.remove(block);
+    block.geometry.dispose();
+  }
+  expect([built, states.size]).toEqual([1, 2]);
 });
