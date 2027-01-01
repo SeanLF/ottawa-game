@@ -145,7 +145,7 @@ import {
 import { awake as staysOn } from "./detail/awake.ts";
 import { heldSystems } from "./detail/hold.ts";
 import { blinded, endings, falling, renewed, small as shrinks } from "./detail/fell.ts";
-import { type Frames, history as frameHistory, needsOffer, spikeAt, typical } from "./detail/rules";
+import { measuring } from "./detail/measure.ts";
 import { quietWork } from "./visit/idle";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
@@ -1381,9 +1381,7 @@ let rest = true,
   before = 0,
   frame = 0,
   surveyed: Sight | null = null,
-  clock = 0,
-  count = 0,
-  slow = 0;
+  clock = 0;
 const townAt = (x: number, y: number): boolean =>
   readyAt(cellsWithin(x, y, NEAR, CELL), sourced, (i, j) => city.failed(i, j), doors.ready);
 const LONG = 500,
@@ -1716,63 +1714,43 @@ const find = (now: number): void => {
     street = (past() ? formerlyAt : streetAt)(ways(), me.x, me.y);
   }
 };
-const lately: number[] = [];
-let recent: Frames[] = [],
-  offered = false,
-  spikes = 0,
-  sampled = detailChoice();
-const resetFrames = (): void => {
-  recent = [];
-  count = slow = spikes = 0;
-  lately.length = 0;
-};
-document.addEventListener("visibilitychange", resetFrames);
+const meter = measuring({
+  choice: detailChoice,
+  still,
+  beat,
+  fair,
+  judged: (fps, seconds) => {
+    watching(fps, seconds);
+    eyes = judge(eyes, fps, seconds, most, least);
+  },
+  offer: () => {
+    note(
+      {
+        symbol: "",
+        says: "The game is running slowly. Lower the detail?",
+        accept: () => ease.set({ detail: "automatic" }),
+      },
+      15_000,
+    );
+  },
+  tell: (fps) => {
+    Object.assign(document.body.dataset, {
+      fps: fps.toFixed(0),
+      detail: detailLevel(),
+      tiles: shown().length,
+      calls: renderer.info.render.calls,
+      tris: renderer.info.render.triangles,
+      shapes: renderer.info.memory.geometries,
+      pictures: renderer.info.memory.textures,
+    });
+  },
+});
+document.addEventListener("visibilitychange", meter.reset);
 const measure = (raw: number): void => {
-  const choice = detailChoice(),
-    running = !document.hidden && !see("sizing") && see("sheet") === "none" && !see("wheel") && clock - lifted > 6;
-  if (choice !== sampled || !running) {
-    sampled = choice;
-    resetFrames();
-  }
-  if (running) {
-    count += 1;
-    slow += raw;
-    lately.push(raw);
-    if (raw > spikeAt(beat.rate())) spikes += 1;
-    if (count === 45) {
-      const fps = 45000 / slow,
-        rate = fair(fps, beat.rate(), beat.held());
-      if (!still && choice === "automatic") {
-        const usual = fair(typical(lately), beat.rate(), beat.held());
-        watching(usual, slow / 1000);
-        eyes = judge(eyes, usual, slow / 1000, most, least);
-      } else if (!still && !offered && (choice === "medium" || choice === "high")) {
-        recent = frameHistory(recent, { fps: rate, seconds: slow / 1000, spikes });
-        if (needsOffer(recent)) {
-          offered = true;
-          note(
-            {
-              symbol: "",
-              says: "The game is running slowly. Lower the detail?",
-              accept: () => ease.set({ detail: "automatic" }),
-            },
-            15_000,
-          );
-        }
-      }
-      Object.assign(document.body.dataset, {
-        fps: fps.toFixed(0),
-        detail: detailLevel(),
-        tiles: shown().length,
-        calls: renderer.info.render.calls,
-        tris: renderer.info.render.triangles,
-        shapes: renderer.info.memory.geometries,
-        pictures: renderer.info.memory.textures,
-      });
-      count = slow = spikes = 0;
-      lately.length = 0;
-    }
-  }
+  meter.frame(
+    raw,
+    !document.hidden && !see("sizing") && see("sheet") === "none" && !see("wheel") && clock - lifted > 6,
+  );
   const next = pixels();
   if (next !== sharp) {
     sharp = next;
@@ -1800,7 +1778,7 @@ const reveal = (raw: number, now: number): void => {
   if (phase === "work" && curtain.phase !== "work") ahead += SETTLED;
   if (curtain.phase !== "open") return;
   lifted = clock;
-  resetFrames();
+  meter.reset();
   performance.mark("open");
   pictureAt = now;
   if (!handheld) hears();
@@ -2065,7 +2043,7 @@ beat.start((now) => {
   if (!(paged && dusk.wants()) && backdrop.rests(now, paged, dusk.pictured())) {
     before = now;
     input.read(still);
-    if (count || recent.length) resetFrames();
+    meter.reset();
     return;
   }
   const began = performance.now();
