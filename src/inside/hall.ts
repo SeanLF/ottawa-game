@@ -28,11 +28,11 @@ import { refusal } from "./knock";
 import { Mason } from "./mason";
 import type { Segment } from "./plan";
 import { type Souls, panic } from "./panic.ts";
-import { planted } from "./plants";
+import { broughtBy, planted } from "./plants";
 import type { Portal } from "./portal";
 import { type Public, visitors } from "./public";
 import { fitted, raise, seams } from "./raise";
-import { ready, tries, type Work } from "./ready";
+import { type Put, ready, tries, type Work } from "./ready";
 import { revolving } from "./revolving";
 import { signs } from "./signs";
 import { dressed } from "./surfaces.ts";
@@ -114,7 +114,15 @@ export const hall = (
     high = new THREE.Group(),
     green = new THREE.Group(),
     m = dressed(h.clad, h.look, h.leaves),
-    prep = ready(renderer, scene, camera, () => {});
+    prep = ready(renderer, scene, camera, () => {}),
+    inHand = new Set<THREE.Object3D>(),
+    brought: { dispose: () => void }[] = [];
+  const into = (home: THREE.Object3D): Put =>
+    function* (o) {
+      inHand.add(o);
+      yield* prep.into(home)(o);
+      inHand.delete(o);
+    };
   const plan = {
     ...bare,
     stories: bare.stories.map((s) => {
@@ -260,7 +268,10 @@ export const hall = (
       yield* wait([
         loader
           .loadAsync(piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`)
-          .then((g) => planted(id, g.scene))
+          .then((g) => {
+            brought.push(...broughtBy(g.scene));
+            return planted(id, g.scene);
+          })
           .then(
             (root) => {
               got.root = root;
@@ -294,7 +305,7 @@ export const hall = (
       });
       const group = new THREE.Group();
       group.add(...meshes);
-      yield* prep.into(green)(group);
+      yield* into(green)(group);
     }
   };
   const kitted = (): Kit => Object.fromEntries(ORDER.map((k) => [k, new Mason()])) as Kit,
@@ -314,7 +325,7 @@ export const hall = (
   const built = function* (part: Stage, home: THREE.Group): Work {
     const kit = kitted();
     yield* raise(kit, part);
-    yield* prep.into(home)(yield* solid(kit));
+    yield* into(home)(yield* solid(kit));
   };
   const furnished = function* (part: Stage, home: THREE.Group): Work {
     const kit = kitted(),
@@ -358,7 +369,7 @@ export const hall = (
     const sat = seats.meshes();
     if (sat.length) inner.add(...sat);
     if (next && part.levels.some((l) => l.level === h.departures[0].level)) inner.add(next.group);
-    yield* prep.into(home)(inner);
+    yield* into(home)(inner);
   };
   const before = function* (): Work {
     yield* wait([
@@ -406,7 +417,7 @@ export const hall = (
     yield* tries(shell, function* () {
       opened.clear();
       yield* built(first, shell);
-      for (const one of [lift, turns]) if (one) yield* prep.into(shell)(one.group);
+      for (const one of [lift, turns]) if (one) yield* into(shell)(one.group);
       yield* prep.shaders();
       if (gone) return;
       for (const l of first.levels) opened.add(l.level);
@@ -604,7 +615,8 @@ export const hall = (
       next?.drop();
       banks.delete(bank);
       outdoors.remove(doors.own);
-      for (const one of [scene, doors.own])
+      for (const one of brought) one.dispose();
+      for (const one of [scene, doors.own, ...inHand])
         one.traverse((o) => {
           if (o instanceof THREE.InstancedMesh) o.dispose();
           else if (o instanceof THREE.Mesh) {

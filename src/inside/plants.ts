@@ -89,6 +89,18 @@ const make: Record<Grown["from"], () => Promise<THREE.Mesh[]>> = {
     return [part(scene, "near", leafy(page, 0xffffff), true)];
   },
 };
+export const broughtBy = (file: THREE.Object3D): Set<{ dispose: () => void }> => {
+  const all = new Set<{ dispose: () => void }>();
+  file.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    all.add(o.geometry as THREE.BufferGeometry);
+    for (const m of [o.material].flat() as THREE.Material[]) {
+      all.add(m);
+      for (const t of Object.values(m)) if (t instanceof THREE.Texture) all.add(t);
+    }
+  });
+  return all;
+};
 export const planted = async (id: string, root: THREE.Group): Promise<THREE.Group> => {
   const how = GROWN[id],
     cloth = CANVAS[id];

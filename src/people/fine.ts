@@ -65,11 +65,17 @@ export const fineOf = (id: string): Promise<Fine> =>
     goes.needsUpdate = spans.needsUpdate = true;
     return { geometry, goes, spans, balls: own.balls.map((b) => new THREE.Vector4(...b)) };
   });
-const none = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
-none.needsUpdate = true;
+const empty = (filter: THREE.MagnificationTextureFilter): THREE.Texture => {
+  const one = new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
+  one.magFilter = one.minFilter = filter;
+  one.needsUpdate = true;
+  return one;
+};
+const noGoes = empty(THREE.NearestFilter),
+  noSpan = empty(THREE.LinearFilter);
 export const fineUniforms = () => ({
-  uGoes: { value: none as THREE.Texture },
-  uSpan: { value: none as THREE.Texture },
+  uGoes: { value: noGoes },
+  uSpan: { value: noSpan },
   uFrom: { value: 0 },
   uBalls: { value: [new THREE.Vector4(), new THREE.Vector4()] },
   uBrow: {
