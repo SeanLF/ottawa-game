@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { sightOf } from "./sight.ts";
+import { sightOf, shadesHim } from "./sight.ts";
 
 const bed = () => {
   const on: boolean[] = [];
@@ -122,4 +122,12 @@ test("a block without batch pieces hides and returns as a group, including for s
   assert.equal(group.visible, false);
   s.step([block], null, cast, 3);
   assert.equal(group.visible, true);
+});
+
+test("a block far from the shadows does not ask for them again, because each one redrew them eight times a second", () => {
+  const cast = { x: 0, y: 0, r: 170 };
+  assert.equal(shadesHim(400, cast), false);
+  assert.equal(shadesHim(0, cast), true);
+  assert.equal(shadesHim(180, cast), true);
+  assert.equal(shadesHim(400, null), true);
 });

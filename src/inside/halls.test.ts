@@ -7,7 +7,7 @@ import { customerAt } from "./stalls.ts";
 import { lanes } from "./lanes.ts";
 import { Mason } from "./mason.ts";
 import { type Plan, type Point, rules, type Segment } from "./plan.ts";
-import { raise } from "./raise.ts";
+import { fitted, raise } from "./raise.ts";
 import { risesTo } from "./vault.ts";
 
 const STEP = 0.4,
@@ -298,7 +298,8 @@ for (const h of HALLS.flatMap((one) =>
   test(`${h.name}: it is light enough to draw`, () => {
     for (const part of partsOf(h)) {
       const kit = Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;
-      for (const _ of raise(
+      for (const _ of raise(kit, part)) void _;
+      for (const _ of fitted(
         kit,
         part,
         things.filter((t) => part.levels.some((l) => l.level === t.level)),

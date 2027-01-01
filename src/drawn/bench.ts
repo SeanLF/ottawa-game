@@ -196,6 +196,7 @@ export const benches = (scene: THREE.Scene) => {
     ]),
     luck = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1);
   shape.setAttribute("luck", luck);
+  shape.computeBoundingBox();
   const stuff = benchSurface();
   const all = new THREE.InstancedMesh(shape, stuff, MOST),
     place = new THREE.Matrix4();
@@ -207,7 +208,7 @@ export const benches = (scene: THREE.Scene) => {
     visible: false,
   });
   scene.add(all);
-  return (list: readonly (Bench & { z: number })[], on: boolean): void => {
+  const show = (list: readonly (Bench & { z: number })[], on: boolean): void => {
     all.count = Math.min(MOST, list.length);
     all.visible = on && all.count > 0;
     for (let k = 0; k < all.count; k += 1) {
@@ -218,4 +219,5 @@ export const benches = (scene: THREE.Scene) => {
     all.instanceMatrix.needsUpdate = luck.needsUpdate = true;
     all.boundingSphere = null;
   };
+  return { show, top: shape.boundingBox?.max.y ?? 0 };
 };

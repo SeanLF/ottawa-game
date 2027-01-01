@@ -4,7 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { laidAt } from "../city/laid";
 import * as THREE from "three";
-import { keepOut } from "../core/around";
+import { type Crown, keepOut } from "../core/around";
+import { drawnShape } from "./drawn-shape.ts";
 import { me, stands, uni } from "../core/core";
 import { phone, spare, tablet } from "../detail/settings";
 import { boxOf, holds as inRing } from "../rinks/ice";
@@ -19,8 +20,9 @@ import { missing } from "../old/stock";
 import { past } from "../core/past";
 import { surface as planks } from "../bridge/decks";
 import { firm } from "./firm";
-import { type Shape, shapeOf } from "./modelled";
+import type { Shape } from "./modelled";
 import { raise } from "../bridge/raised";
+import { railOfFile, seated } from "../bridge/rails.ts";
 import { climb } from "../steps";
 import { pierceMore } from "../through";
 import halls from "../transit/halls.json" with { type: "json" };
@@ -39,6 +41,7 @@ interface Placed extends Mark {
   asked: Set<Level>;
   body: number;
 }
+const FINEST = LEVELS.map(([level]) => level);
 const SHAPED = /^(art|statue|bust|fountain)/;
 const both = ({ cities }: Pick<Mark, "cities">) => !cities || cities.length === 2;
 const goneAt = (mark: Mark): number => {
@@ -67,12 +70,22 @@ const through = (thing: THREE.Object3D) => thing.children.every((o) => o.layers.
 export const landmarks = async (scene: THREE.Scene) => {
   const list: Placed[] = (await marks()).map((m) => ({ ...m, made: {}, asked: new Set(), body: 0 })),
     loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const held = new Map<Placed, { crown: Crown | null; by: Level | null }>();
+  const crown = (mark: Placed, tag: Level, drawn: () => Shape | null): void => {
+    const own = held.get(mark);
+    if (!own?.crown || (own.by && FINEST.indexOf(own.by) <= FINEST.indexOf(tag))) return;
+    const shape = drawn();
+    if (!shape) return;
+    own.by = tag;
+    void own.crown(shape);
+  };
   const load = async (mark: Placed, tag: Level) => {
     const { group: thing, meshes: ready } = await loadLevel(mark.file, tag);
     if (tag === "far") mark.body = middle(ready);
     thing.position.set(mark.x, mark.z, -mark.y);
     thing.rotation.y = mark.turn;
     thing.visible = false;
+    crown(mark, tag, () => drawnShape(thing));
     scene.add(stands(thing));
     mark.made[tag] = thing;
   };
@@ -87,25 +100,16 @@ export const landmarks = async (scene: THREE.Scene) => {
       const stand = new THREE.Group();
       stand.visible = false;
       mark.made.far = stand;
+      const { flock: name } = mark;
+      if (name) crown(mark, "far", () => herd?.shape(name) ?? null);
     }
   };
   const shape = async (mark: Placed): Promise<Shape | null> => {
     if (mark.flock) return herd?.shape(mark.flock) ?? null;
-    const { scene: whole } = await modelOf(loader, `/models/${fileOf(mark.file, "far")}.glb`),
-      parts: THREE.Mesh[] = [];
+    const { scene: whole } = await modelOf(loader, `/models/${fileOf(mark.file, "far")}.glb`);
     whole.position.set(mark.x, mark.z, -mark.y);
     whole.rotation.y = mark.turn;
-    whole.updateMatrixWorld(true);
-    whole.traverse((o) => {
-      if (o instanceof THREE.Mesh) parts.push(o);
-    });
-    return shapeOf(
-      parts.map(({ geometry: { index, attributes }, matrixWorld }) => ({
-        position: attributes.position as THREE.BufferAttribute,
-        index: index?.array ?? Uint32Array.from({ length: attributes.position.count }, (_, k) => k),
-        matrix: matrixWorld,
-      })),
-    );
+    return drawnShape(whole);
   };
   const fires = list.flatMap((mark) => {
     if (!mark.fire) return [];
@@ -240,7 +244,7 @@ export const landmarks = async (scene: THREE.Scene) => {
     const later = !m.only && missing(m),
       stands = m.only ? () => goneAt(m) < 0.5 : later ? () => !past(m.mx, m.my) : () => true;
     const { walls, through } = climb(m.file, m.walls ?? [], stands);
-    keepOut(walls, stands);
+    held.set(m, { crown: walls.length ? keepOut(walls, stands) : null, by: null });
     ways.push(...through);
     if (m.name)
       works.push({
@@ -251,7 +255,12 @@ export const landmarks = async (scene: THREE.Scene) => {
         r: m.r,
         stands,
       });
-    raise(m.decks ?? [], m.edges ?? [], { later, stands, alone: m.only !== undefined });
+    raise(m.decks ?? [], seated(m.file, m.edges ?? []), {
+      later,
+      stands,
+      alone: m.only !== undefined,
+      rail: railOfFile(m.file),
+    });
   }
   pierceMore([...ways, ...list.flatMap((m) => m.through ?? [])]);
   quieten(list);

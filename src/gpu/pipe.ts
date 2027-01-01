@@ -21,6 +21,7 @@ import {
 import { uni } from "../core/core";
 import { finished } from "../look/colours.ts";
 import { guest } from "./guest";
+import { after, inside } from "./after.ts";
 import { overlay } from "./overlay.ts";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
@@ -79,7 +80,7 @@ export const once = (
     steady = taau(shaded, depth, main.getTextureNode("velocity"), eye),
     glow = bloom(steady, 0.06, 0.5, 1.6),
     crisp = sharpen(steady, CRISP),
-    picture = crisp.add(glow) as THREE.Node<"vec4">;
+    picture = after(crisp.getTextureNode(), depth, scene, eye).add(glow) as THREE.Node<"vec4">;
   steady.currentFrameWeight = FRESH;
   line.outputColorTransform = false;
   line.outputNode = finished(picture, tone);
@@ -290,7 +291,9 @@ export const doorways = (roomPass: (room: Room) => RoomPass) => {
     layer.use(room, lens.eye, lens.share);
     over.follow(room.camera, lens.eye);
     group.add(over.mesh);
-    guest(scene, group, show);
+    inside(room, () => {
+      guest(scene, group, show);
+    });
   };
   const shaders = (room: Room): THREE.Mesh[] => {
     const kept = scenes.get(room.scene, () => make(room));

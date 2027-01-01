@@ -13,7 +13,7 @@ import { awning, carpet, lanterns, parapet, roof, rug, stream } from "./garden";
 import { beams } from "./grove";
 import { BAND, type Ceiling, FIELD, lie } from "./lamps";
 import { beneath, type Lanes, spotOf } from "./lanes";
-import { closing, on, type Plan, type Point, type Room, type Segment } from "./plan";
+import { closing, on, type Plan, type Point, type Room, type Segment, type Story } from "./plan";
 import { escalator } from "./escalators";
 import { railing, storyRails } from "./railings";
 import type { Put, Work } from "./ready";
@@ -369,12 +369,13 @@ export const build = function* (
   plan: Plan,
   lanes: Lanes,
   style: Style,
-  ceilings: Map<number, Ceiling>,
+  ceiled: (s: Story) => Generator<"more", Ceiling>,
   made: Built,
   put: Put,
   green: Green | null,
-  furnish: () => Work,
-): Work {
+  drawn: (level: number) => Work,
+): Generator<"more" | "frame" | "wait", ((put: Put) => Work)[]> {
+  const later: ((put: Put) => Work)[] = [];
   const m = yield* materials(plan, style),
     white: Tint = [1, 1, 1],
     lay = lie(plan),
@@ -454,9 +455,9 @@ export const build = function* (
       }
     } else for (const r of storyRails(s)) railing(shells, r, style.hall.rail);
     yield "more";
-    const above = ceilings.get(s.level),
+    const above = garden ? yield* ceiled(s) : undefined,
       { hall } = style;
-    for (const [k, { x, y, ux, uy }] of (garden ? (above?.slats ?? []) : []).entries()) {
+    for (const [k, { x, y, ux, uy }] of (above?.slats ?? []).entries()) {
       if (k % MANY === MANY - 1) yield "more";
       const at = (side: number, on1 = 0): Point => [x + uy * side + ux * on1, y - ux * side + uy * on1];
       frame.box([...at(-BAND.half), ...at(BAND.half)], s.ceiling - 0.3, s.ceiling - 0.1, 0.075, hall.wood);
@@ -763,29 +764,32 @@ export const build = function* (
         yield "more";
       }
     yield* put(whole);
-    if (grown.length) {
-      let came: THREE.InstancedMesh[] | null = null;
-      leaves(grown).then(
-        (l) => {
-          came = l;
-        },
-        (e) => {
-          console.warn("no leaves", String(e));
-          came = [];
-        },
-      );
-      while (!came) yield "wait";
-      for (const l of came as THREE.InstancedMesh[]) {
-        yield* put(l);
-        yield "frame";
+    yield* drawn(s.level);
+    later.push(function* (put) {
+      if (grown.length) {
+        let came: THREE.InstancedMesh[] | null = null;
+        leaves(grown).then(
+          (l) => {
+            came = l;
+          },
+          (e) => {
+            console.warn("no leaves", String(e));
+            came = [];
+          },
+        );
+        while (!came) yield "wait";
+        for (const l of came as THREE.InstancedMesh[]) {
+          yield* put(l);
+          yield "frame";
+        }
       }
-    }
-    for (let k = 0; k < signs.length; k += NAMES) {
-      const names = letters(signs.slice(k, k + NAMES));
+      for (let k = 0; k < signs.length; k += NAMES) {
+        const names = letters(signs.slice(k, k + NAMES));
+        yield "frame";
+        yield* put(names);
+      }
       yield "frame";
-      yield* put(names);
-    }
-    yield "frame";
-    if (s === plan.stories[0]) yield* furnish();
+    });
   }
+  return later;
 };

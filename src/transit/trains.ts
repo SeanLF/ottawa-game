@@ -352,7 +352,8 @@ export const trains = async (
           const m = models.get(f.id);
           if (!m || (f.hidden && !mine)) continue;
           const far = Math.hypot(f.x - me.x, f.y - me.y);
-          t.boxes[many] = Object.assign(t.boxes[many] ?? { model: "train", tall: 3.6, flush: true }, {
+          t.boxes[many] = Object.assign(t.boxes[many] ?? { model: "train", flush: true }, {
+            tall: m.top,
             id: f.id,
             x: f.x,
             y: f.y,

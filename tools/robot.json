@@ -46,7 +46,8 @@
     "alive",
     "menu",
     "map",
-    "doors"
+    "doors",
+    "entrance"
   ],
   "inside": {
     "x": 145.3,

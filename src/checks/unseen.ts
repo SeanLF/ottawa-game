@@ -1,6 +1,8 @@
 import { DEPTH } from "../gpu/depth.ts";
 import * as THREE from "three";
-import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { ivec2, screenCoordinate, texture, vec3 } from "three/tsl";
+import { MeshBasicNodeMaterial, QuadMesh, type WebGPURenderer } from "three/webgpu";
+import { nodesOf } from "../gpu/standin.ts";
 import { CELL, me } from "../core/core";
 import { deckAt } from "../bridge/decks";
 import { toLocal } from "../core/frame";
@@ -13,7 +15,7 @@ import { type Fault, patches, verdict } from "./verdict";
 import { way } from "../core/ways.ts";
 
 interface Lab {
-  renderer: THREE.WebGLRenderer;
+  renderer: Parameters<typeof nodesOf>[0];
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   land: Terrain;
@@ -56,50 +58,69 @@ export const prepare = async (): Promise<void> => {
     roads = formerly(toLocal);
   } else roads = (await (await fetch(way("/names"))).json()) as Named[];
 };
-const target = new THREE.WebGLRenderTarget(PX, PX, {
+const target = new THREE.RenderTarget(PX, PX, {
     type: THREE.HalfFloatType,
     depthTexture: new THREE.DepthTexture(PX, PX, THREE.FloatType),
   }),
-  plain = new THREE.WebGLRenderTarget(PX, PX, { type: THREE.FloatType, depthBuffer: false });
-const copy = new FullScreenQuad(
-  new THREE.MeshBasicMaterial({ map: target.depthTexture, depthTest: false, depthWrite: false, toneMapped: false }),
-);
+  plain = new THREE.RenderTarget(PX, PX, { type: THREE.FloatType, depthBuffer: false }),
+  flat = new MeshBasicNodeMaterial();
+flat.colorNode = vec3(texture(target.depthTexture as THREE.DepthTexture).load(ivec2(screenCoordinate.xy)).x, 0, 0);
+flat.toneMapped = flat.depthTest = flat.depthWrite = false;
+const copy = new QuadMesh(flat),
+  PASSES = 3;
+type Drawing = WebGPURenderer & { dress: unknown; playing: boolean };
 const isFar = (o: THREE.Object3D): boolean => {
   const m = (o as THREE.Mesh).material as THREE.Material | undefined;
   return !!m && !Array.isArray(m) && /^far[A-Z]/.test(m.customProgramCacheKey());
 };
-export const heights = (x0: number, y0: number): Float32Array => {
-  const { renderer, scene, camera } = lab,
-    eye = new THREE.OrthographicCamera(-SIDE / 2, SIDE / 2, SIDE / 2, -SIDE / 2, 1, DEEP),
-    was = renderer.getRenderTarget(),
-    auto = renderer.shadowMap.autoUpdate,
-    out = new Float32Array(PX * PX * 4),
-    z = new Float32Array(PX * PX),
+export const heights = async (x0: number, y0: number): Promise<Float32Array> => {
+  const { scene, camera } = lab,
+    renderer = nodesOf(lab.renderer) as Drawing | undefined;
+  if (!renderer) throw new Error("no renderer to read heights with");
+  const eye = new THREE.OrthographicCamera(-SIDE / 2, SIDE / 2, SIDE / 2, -SIDE / 2, 1, DEEP),
+    was = {
+      to: renderer.getRenderTarget(),
+      mrt: renderer.getMRT(),
+      dress: renderer.dress,
+      playing: renderer.playing,
+    },
     away: [THREE.Object3D, number][] = [];
-  scene.traverse((o) => {
-    if (isFar(o)) {
-      away.push([o, o.layers.mask]);
-      o.layers.mask = 0;
-    }
-  });
   eye.up.set(0, 0, -1);
   eye.position.set(x0 + SIDE / 2, TOP, -(y0 + SIDE / 2));
   eye.lookAt(x0 + SIDE / 2, 0, -(y0 + SIDE / 2));
   eye.layers.mask = camera.layers.mask;
   eye.updateMatrixWorld();
-  renderer.shadowMap.autoUpdate = false;
-  renderer.setRenderTarget(target);
-  renderer.clear();
-  renderer.render(scene, eye);
-  for (const [o, mask] of away) o.layers.mask = mask;
-  renderer.setRenderTarget(plain);
-  copy.render(renderer);
-  renderer.readRenderTargetPixels(plain, 0, 0, PX, PX, out);
-  renderer.setRenderTarget(was);
-  renderer.shadowMap.autoUpdate = auto;
-  for (let k = 0; k < z.length; k += 1)
-    z[k] = TOP - 1 - (DEPTH.reversedDepthBuffer ? 1 - out[k * 4] : out[k * 4]) * (DEEP - 1);
-  return z;
+  const pass = (to: THREE.RenderTarget, draw: () => void, dress: typeof was.dress): void => {
+    renderer.playing = false;
+    renderer.dress = dress;
+    renderer.setMRT(null);
+    renderer.setRenderTarget(to);
+    try {
+      draw();
+    } finally {
+      renderer.setRenderTarget(was.to);
+      renderer.setMRT(was.mrt);
+      renderer.dress = was.dress;
+      renderer.playing = was.playing;
+    }
+  };
+  for (let k = 0; k < PASSES; k += 1) {
+    scene.traverse((o) => {
+      if (!isFar(o)) return;
+      away.push([o, o.layers.mask]);
+      o.layers.mask = 0;
+    });
+    pass(target, () => renderer.render(scene, eye), was.dress);
+    for (const [o, mask] of away.splice(0)) o.layers.mask = mask;
+    pass(plain, () => copy.render(renderer), null);
+    await wait(150);
+  }
+  const out = await renderer.readRenderTargetPixelsAsync(plain, 0, 0, PX, PX);
+  return Float32Array.from({ length: PX * PX }, (_, k) => {
+    const row = PX - 1 - Math.floor(k / PX),
+      far = out[(row * PX + (k % PX)) * 4];
+    return TOP - 1 - (DEPTH.reversedDepthBuffer ? 1 - far : far) * (DEEP - 1);
+  });
 };
 const paved = (x0: number, y0: number): Uint8Array => {
   const on = new Uint8Array(SIDE * SIDE);
@@ -204,7 +225,7 @@ export const scan = async (
   const ms = await settled(i, j),
     t0 = performance.now(),
     { land } = lab,
-    z = heights(x0, y0),
+    z = await heights(x0, y0),
     t1 = performance.now(),
     most = new Float32Array(SIDE * SIDE),
     least = new Float32Array(SIDE * SIDE),

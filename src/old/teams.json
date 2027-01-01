@@ -11,5 +11,6 @@
   "turns": 0.75,
   "eases": 5,
   "blend": 0.5,
-  "snow": 0.35
+  "snow": 0.35,
+  "crown": 1.42
 }

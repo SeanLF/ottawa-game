@@ -9,7 +9,7 @@ import { guests, type Plot, plotOf, type Spot } from "../green/shrubs";
 import { type Grove, sow } from "../green/trees";
 import type { Board, furniture, Lent } from "../furniture";
 import type { Harm } from "../harm/harm.ts";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import rules from "../traffic/traffic.json" with { type: "json" };
 import { mixed } from "../contracts/vehicle-mix.ts";
 import { world } from "../core/world.ts";
@@ -61,7 +61,7 @@ interface Cell {
     harm?: Harm;
     rings?: number;
   }[];
-  posts: Post[];
+  posts: Topped<Post>[];
   share: number;
 }
 const chosen = (list: Record<string, number>, at: number): string => {
@@ -138,14 +138,14 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       rows: number[] = [],
       sort: number[] = [],
       bushes: Spot[] = garden.bushes.map((b) => ({ ...b, z: z(b.x, b.y) })),
-      posts: Post[] = [],
+      posts: Topped<Post>[] = [],
       list: Lent[] = [],
       fences: Board[] = [];
     const tree = (x: number, y: number, high: number, wide: number, kind: number, dream: boolean): void => {
       if (era && !keeps(x, y)) return;
       rows.push(x, y, z(x, y), high, wide, dream ? 1 : 0);
       sort.push(kind + 1);
-      if (!dream) posts.push({ x, y, r: 0.28 });
+      if (!dream) posts.push({ x, y, r: 0.28, tall: high });
     };
     const alone = (x: number, y: number): boolean => {
       for (let k = 0; k < rows.length; k += 6) if (Math.hypot(rows[k] - x, rows[k + 1] - y) < GAP) return false;
@@ -176,7 +176,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
               x = t.x + ux * u,
               y = t.y + uy * u;
             bushes.push({ kind: "cedar", x, y, z: z(x, y), high, wide: long / n + 0.15, deep: 0.9, turn: t.turn });
-            posts.push({ x, y, r: 0.5 });
+            posts.push({ x, y, r: 0.5, tall: high });
           }
       } else list.push([t.name, t.x, t.y, t.turn, t.a * 39]);
     }
@@ -352,18 +352,23 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
   const groves = function* (): Iterable<Grove> {
     for (const c of cells.values()) yield c.grove;
   };
-  const posts = (x: number, y: number, room: number): Post[] => {
-    const out: Post[] = [];
+  const posts = (x: number, y: number, room: number): Topped<Post>[] => {
+    const out: Topped<Post>[] = [];
     for (let i = Math.floor((x - 4) / CELL); i <= Math.floor((x + 4) / CELL); i += 1)
       for (let j = Math.floor((y - 4) / CELL); j <= Math.floor((y + 4) / CELL); j += 1) {
         const c = cells.get(name(i, j));
         if (!c) continue;
         for (const p of c.posts) if (Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r) out.push(p);
-        if (!carless())
+        if (lot && !carless())
           for (const p of c.cars)
             if (Math.abs(p.x - x) + Math.abs(p.y - y) < 6)
               for (const u of [-1.6, 0, 1.6])
-                out.push({ x: p.x + Math.cos(p.face) * u, y: p.y + Math.sin(p.face) * u, r: 0.95 });
+                out.push({
+                  x: p.x + Math.cos(p.face) * u,
+                  y: p.y + Math.sin(p.face) * u,
+                  r: 0.95,
+                  tall: lot.list[p.kind].tall,
+                });
       }
     return out;
   };

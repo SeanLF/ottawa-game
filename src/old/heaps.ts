@@ -20,7 +20,7 @@ import { box as shapeBox, join } from "../draw/shape.ts";
 import { CELL, HALF, me } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
 import { barrier } from "../furniture/fences";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { world } from "../core/world";
 import type { Shape, Thing } from "./yards";
 import set from "./yards.json";
@@ -30,8 +30,8 @@ type Height = (x: number, y: number) => number | null;
 export interface Yard {
   no: number;
   rows: Map<Shape, { at: Float32Array; tone: Float32Array }>;
-  posts: (Post & { dream: boolean; live: () => boolean })[];
-  fenced: (x: number, y: number, room: number) => Post[];
+  posts: (Topped<Post> & { dream: boolean; live: () => boolean })[];
+  fenced: (x: number, y: number, room: number) => Topped<Post>[];
 }
 const SHAPES = Object.keys(set.most) as Shape[],
   PAUSE = 250,

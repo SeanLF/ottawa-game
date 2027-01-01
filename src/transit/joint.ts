@@ -43,7 +43,7 @@ export const follows = (from: Pose, to: Pose, angle: number): number => {
 };
 export const rearOf = (front: Pose, joint: number) => {
   const face = front.face + joint;
-  return { ...pin(front), ...rear, wide: coach.wide, tall: coach.tall, face, dx: Math.cos(face), dy: Math.sin(face) };
+  return { ...pin(front), ...rear, wide: coach.wide, face, dx: Math.cos(face), dy: Math.sin(face) };
 };
 export const jointInk = (angle: number, brake = false, parked = false): number =>
   13.2 + jointLimit(angle) + (parked ? 6 : brake ? 3 : 0);

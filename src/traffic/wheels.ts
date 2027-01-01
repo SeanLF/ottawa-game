@@ -23,6 +23,7 @@ import { aboutY, geared } from "./gear.ts";
 import { depthsOf, lensed } from "./lenses.ts";
 import { placed } from "./placed.ts";
 import { moves } from "../draw/blocks/moves.ts";
+import { drawnTall } from "../draw/top.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -347,6 +348,7 @@ export const garage = async (
         paintwork(lit, table, all.length === 1 && all[0].id === bendy.id),
       ),
     ),
+    list = drawnTall(all, plain, farOnly ? 1 : 2),
     ids = plain.map((g) => cars.addGeometry(g)),
     shapeAt = farOnly ? ids.flatMap((id) => [id, id]) : ids,
     slots: number[] = [];
@@ -360,5 +362,5 @@ export const garage = async (
     cars.setColorAt(k, resting() as unknown as THREE.Color);
     slots.push(k);
   }
-  return { list: all, cars, shapeAt, slots, harm: battered(scene, cars, table, most, nearOf(shapeAt)) };
+  return { list, cars, shapeAt, slots, harm: battered(scene, cars, table, most, nearOf(shapeAt)) };
 };

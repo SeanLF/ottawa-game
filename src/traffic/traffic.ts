@@ -81,7 +81,7 @@ import { kerbs } from "../street/kerb.ts";
 import { HELD, housed, stood as standsOn } from "../street/parking";
 import { signals } from "../street/signals";
 import { type Rider, riders as crowd } from "./riders";
-import { footed } from "../old/drawn.ts";
+import { footed, rules as teamRules } from "../old/drawn.ts";
 import { heeds, rounds } from "../street/heed.ts";
 import { type Team, teams } from "../old/teams";
 import { unbuilt } from "../bridge/decks";
@@ -1197,7 +1197,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
           front: car?.front ?? 1,
           rear: car?.rear ?? -1,
           wide: car ? roadWidth(car) : 0.6,
-          tall: car?.tall ?? 1.8,
+          tall: Math.max(car?.tall ?? 0, car?.drawn ? car.drawn.floor + teamRules.crown : 0),
           model: car?.id ?? "bike",
           ...(id === "garbage-truck" && { collection: { left: works.garbage.spacing } }),
           gap: 99,
@@ -1261,7 +1261,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         patrols(made[0], w, forth, rule);
       for (const one of made) {
         if (yard) one.draw = yard.slots.pop() ?? -1;
-        if (bike) riders.mount(one, rides, chance);
+        if (bike) one.tall = Math.max(one.tall, riders.mount(one, rides, chance));
         rides.push(one);
         lay(one.x, one.y, one.z, 2, one);
         if (crew)

@@ -1,5 +1,6 @@
 import { band, boulder, penOf } from "./bands.ts";
 import { lathe } from "./old.ts";
+import { RAILS, SEAT_TOP } from "../bridge/rails.ts";
 import data from "./kiweki.json" with { type: "json" };
 import type { sheet } from "./sheet.ts";
 
@@ -58,7 +59,8 @@ const MIDDLE = [-375.9, 993.3],
   SILL = 0.46,
   INNER = 9.1,
   TOP = top + 0.06,
-  TURN = 72;
+  TURN = 72,
+  GUARD = RAILS.kiweki;
 const angle = (k: number): number => (k / TURN) * Math.PI * 2,
   spot = ([x, y]: Point, r: number, a: number, z = 0): Point => [x + Math.cos(a) * r, y + Math.sin(a) * r, z],
   between = (list: number[], a: number): number => {
@@ -105,10 +107,10 @@ const chord = (r: number, to: number): number[] =>
     );
 export const EDGES: number[] = [
   ...chord(FOOT - 0.1, 3),
-  ...chord(FOOT + 0.85, 0.25),
-  ...sides(south, 0.25),
-  ...sides(north, 0.25),
-  ...sides(back, 0.25),
+  ...chord(FOOT + 0.85, SEAT_TOP),
+  ...sides(south, SEAT_TOP),
+  ...sides(north, SEAT_TOP),
+  ...sides(back, SEAT_TOP),
 ];
 const along = (line: Point[], each: number): Point[] =>
   line.filter((_, k) => k % each === 0).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]);
@@ -234,12 +236,12 @@ const lookout = (s: Sheet, detail: boolean) => {
     );
     strip(RIM - 0.3, TOP - 0.62, 16.6, TOP - 0.6, [0, 0, -1]);
     s.bar(
-      spot(MIDDLE, RIM - 0.12, a, TOP + 1.12),
-      spot(MIDDLE, RIM - 0.12, b, TOP + 1.12),
+      spot(MIDDLE, RIM - 0.12, a, TOP + GUARD.top - GUARD.thick / 2),
+      spot(MIDDLE, RIM - 0.12, b, TOP + GUARD.top - GUARD.thick / 2),
       0.07,
       "bronze",
       [0, 0, 1],
-      0.03,
+      GUARD.thick,
       RAIL,
     );
     for (let q = 0; q < (detail ? 9 : 2); q += 1) {

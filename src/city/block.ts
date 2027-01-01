@@ -19,7 +19,7 @@ import { unpack } from "../road/marks";
 import { paint } from "../draw/paint";
 import { skirtOf, trunkRadius } from "../green/kinds";
 import { plants, showPlants } from "../green/plants";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { fitted, packed, type Fitted } from "../design/shops";
 import { type Fronts, type Sign, signs } from "../buildings/signs";
 import { dropFronts, type Fronted, showFronts } from "../design/fronts";
@@ -82,7 +82,7 @@ export interface Block {
   solid: Uint8Array;
   tops: Uint8Array;
   edges: Float32Array;
-  posts: (Post & { dream: boolean; live?: () => boolean })[];
+  posts: (Topped<Post> & { dream: boolean; live?: () => boolean })[];
   tracks?: Float32Array;
   wet?: Wet;
   waterKind?: (x: number, y: number) => WaterKind | null;
@@ -112,7 +112,7 @@ export interface Block {
 }
 export type Older = Block & {
   felled: (x: number, y: number) => boolean;
-  fenced: (x: number, y: number, room: number) => Post[];
+  fenced: (x: number, y: number, room: number) => Topped<Post>[];
 };
 export const SHARED: ReadonlySet<string> = new Set([
   "wall",
@@ -656,6 +656,7 @@ export const raise = async (
       z: T[k + 2],
       r: trunkRadius(T[k + 3]),
       dream: T[k + 5] > 0.5,
+      tall: T[k + 3],
       skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]),
     });
   posts.push(...columns(x0, y0, CELL));

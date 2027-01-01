@@ -1,3 +1,6 @@
+import { RAILS } from "../bridge/rails.ts";
+import { railEdges } from "../core/rail.ts";
+
 export interface Spiral {
   id: number;
   x: number;
@@ -20,8 +23,8 @@ export interface Skin {
 const ROUND = Math.PI * 2,
   LIP = 0.55,
   SLACK = 0.06,
-  RAIL = 1.08,
-  TALL = 2.4,
+  THICK = RAILS.spiral.thick,
+  RAIL = RAILS.spiral.top - THICK / 2,
   DEEP = 0.26,
   STEEL: Spot = [0.42, 0.45, 0.42],
   TREAD: Spot = [0.5, 0.49, 0.46],
@@ -77,14 +80,19 @@ const cuts = (s: Spiral, each: number): number[] => {
 };
 export const railings = (s: Spiral): number[] => {
   const out: number[] = [],
-    wall = (a: readonly number[], b: readonly number[], z: number) => {
-      out.push(a[0], a[1], b[0], b[1], 0.01, TALL, z, -1);
+    wall = ([ax, ay]: readonly number[], [bx, by]: readonly number[], foot: number, rise = 0) => {
+      out.push(...railEdges({ line: [ax, ay, bx, by], foot, rise }, RAILS.spiral.top));
     },
     at = cuts(s, 2);
   for (const r of [s.inner, s.outer])
     for (let k = 1; k < at.length; k += 1)
       if (guarded(s, (at[k - 1] + at[k]) / 2, r))
-        wall(pointAt(s, r, at[k - 1]), pointAt(s, r, at[k]), slopeAt(s, at[k - 1]));
+        wall(
+          pointAt(s, r, at[k - 1]),
+          pointAt(s, r, at[k]),
+          slopeAt(s, at[k - 1]),
+          slopeAt(s, at[k]) - slopeAt(s, at[k - 1]),
+        );
   wall(pointAt(s, s.inner, s.turn + s.flat), pointAt(s, s.outer, s.turn + s.flat), s.high);
   return out;
 };
@@ -141,7 +149,8 @@ export const wound = (s: Spiral): Skin => {
     for (const r of [s.inner, s.outer]) {
       quad(h, p(r, a, lo - DEEP), p(r, b, hi - DEEP), p(r, b, hi + 0.14), p(r, a, lo + 0.14), STEEL);
       if (!guarded(s, mid, r)) continue;
-      for (const up of [RAIL, 0.96, 0.22]) bar(h, p(r, a, lo + up), p(r, b, hi + up), up === RAIL ? 0.06 : 0.03, STEEL);
+      for (const up of [RAIL, 0.96, 0.22])
+        bar(h, p(r, a, lo + up), p(r, b, hi + up), up === RAIL ? THICK : 0.03, STEEL);
       const n = r === s.inner ? 1 : 3;
       for (let q = 0; q < n; q += 1) {
         const t = (q + 0.5) / n,

@@ -26,7 +26,7 @@ export const barsOf = (bars: readonly Bar[]): SolidSource =>
           s = (Math.sin(turn) * LONG) / 2;
         return [x - c, y - s, x + c, y + s];
       }),
-      HIGH - 0.4,
+      HIGH,
       (k) => bars[k][2],
     ),
     () => false,

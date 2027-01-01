@@ -20,7 +20,7 @@ const walls = {
   outer: () => undefined,
 };
 const at = { x: 1, y: 2, lift: 0.5 },
-  level = { room: null, roofed: false, eye: 10, hop: 0.3 },
+  level = { room: null, roofed: false, eye: 10, hop: 0.3, bodyHeight: 1.7 },
   m = { vx: 3, vy: 4 };
 
 test("street, deck, detail and outer walls keep their order, and deck edges refresh on entering the past", () => {
@@ -72,13 +72,13 @@ test("shared walls keep their edges object until the count changes and flatten a
 test("nearby posts use the player's speed, floor and hop, and bodies on other floors are skipped", () => {
   const onFloor = { x: 2, y: 2, z: 11 },
     below = { x: 0, y: 2, z: 7 },
-    trunk = { x: 1, y: 2, r: 0.3 },
-    hopOver = { x: 1, y: 2, r: 0.3, tall: 0.7, z: 11 },
-    box = { dx: 1, dy: 0, front: 1, rear: -1, wide: 1 };
+    trunk = { x: 1, y: 2, r: 0.3, tall: 3 },
+    hopOver = { x: 1, y: 2, r: 0.3, tall: 0.7, z: 10 },
+    box = { dx: 1, dy: 0, front: 1, rear: -1, wide: 1, tall: 1.5 };
   const { gather } = nearbyScene(walls, {
     posts: (x, y, radius) => {
       assert.deepEqual([x, y, radius], [1, 2, 7.5]);
-      return [trunk, hopOver, { ...below, r: 0.3 }];
+      return [trunk, hopOver, { ...below, r: 0.3, tall: 3 }];
     },
     foots: () => 11,
     rides: () => [
@@ -97,8 +97,19 @@ test("nearby posts use the player's speed, floor and hop, and bodies on other fl
   assert.deepEqual(flying.boxes, []);
 });
 
+test("a jump clears a post of 0.6 m and lands against one of 1.9 m", () => {
+  const post = { x: 1, y: 2, r: 0.3 },
+    low = { ...post, span: { bottom: 9, top: 10.6 } },
+    high = { ...post, span: { bottom: 9, top: 11.9 } },
+    { gather } = nearbyScene(walls, { ...empty, posts: () => [low, high] }),
+    held = (hop: number) => gather({ ...at, lift: 0 }, m, { ...level, hop, bodyHeight: 1.7 }, 0.1).posts;
+  assert.deepEqual(held(0), [low, high]);
+  assert.deepEqual(held(1.22), [high]);
+  assert.deepEqual(held(2.16), []);
+});
+
 test("the parked truck blocks past the old lift cutoff and a lower car clears underfoot", () => {
-  const box = { x: 1, y: 2, z: 10, dx: 1, dy: 0, front: 2.2, rear: -2.2, wide: 1.8 },
+  const box = { x: 1, y: 2, z: 10, tall: 1.5, dx: 1, dy: 0, front: 2.2, rear: -2.2, wide: 1.8 },
     truck = { ...box, span: { bottom: 10, top: 13 } },
     car = { ...box, span: { bottom: 10, top: 11.3 } },
     { gather } = nearbyScene(walls, { ...empty, rides: () => [car, truck, box] });

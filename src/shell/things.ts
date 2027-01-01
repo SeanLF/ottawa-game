@@ -2,7 +2,7 @@ import { SOLAR } from "../cities/city.ts";
 import * as THREE from "three";
 import { me, uni } from "../core/core";
 import { stands } from "../core/core";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { fuse, loader, paint } from "../road/street";
 import type { About } from "./shelf.ts";
 import { live } from "./live";
@@ -70,7 +70,7 @@ export const things = (scene: THREE.Scene) => {
   const group = new THREE.Group(),
     models = new Map<string, Promise<Model>>(),
     racks = new Map<string, Rack>(),
-    solid = new Map<string, { thing: Thing; posts: Post[] }>(),
+    solid = new Map<string, { thing: Thing; posts: Topped<Post>[] }>(),
     at = new THREE.Object3D(),
     full = new THREE.Matrix4();
   let shelf: Promise<About["shelf"]> | null = null,
@@ -137,6 +137,7 @@ export const things = (scene: THREE.Scene) => {
         solid.set(id, {
           thing,
           posts: footing(rack.model.foot, {
+            tall: rack.model.tall * stance(thing.model).tall * thing.size,
             x: thing.x,
             y: thing.y,
             angle: spin(thing.model, thing.turn),
@@ -179,8 +180,8 @@ export const things = (scene: THREE.Scene) => {
   return {
     step,
     mark: () => version,
-    posts: (x: number, y: number, room: number): Post[] => {
-      const out: Post[] = [];
+    posts: (x: number, y: number, room: number): Topped<Post>[] => {
+      const out: Topped<Post>[] = [];
       for (const { thing, posts } of solid.values())
         for (const p of posts)
           if (Math.abs(p.x - x) < room + p.r && Math.abs(p.y - y) < room + p.r && shown(thing)) out.push(p);

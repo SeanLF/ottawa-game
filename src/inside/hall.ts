@@ -16,7 +16,7 @@ import { elevator } from "./elevator";
 import type { Inside } from "./index";
 import { paned } from "./panes.ts";
 import { filesFor, modelsOf, seating } from "./seating.ts";
-import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, vacant, wallsOf } from "./fittings";
+import { type Kit, laidOf, roundsOf, seatsIn, type Stuff, tallOf, vacant, wallsOf } from "./fittings";
 import type { Piece } from "./furnish";
 import { hung, looked, plateOf } from "./pictures";
 import type { Guest } from "./guests";
@@ -31,8 +31,8 @@ import { type Souls, panic } from "./panic.ts";
 import { planted } from "./plants";
 import type { Portal } from "./portal";
 import { type Public, visitors } from "./public";
-import { raise, seams } from "./raise";
-import { ready, type Work } from "./ready";
+import { fitted, raise, seams } from "./raise";
+import { ready, tries, type Work } from "./ready";
 import { revolving } from "./revolving";
 import { signs } from "./signs";
 import { dressed } from "./surfaces.ts";
@@ -45,6 +45,7 @@ import { inRobe } from "./who.ts";
 const HERE = [[0, 0]],
   ROUND = [...HERE, [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]];
 const BITE = 3,
+  SOON = 4,
   FIRST = 22,
   WORK = 700,
   PATIENCE = 600,
@@ -108,22 +109,27 @@ export const hall = (
     counters = countersOf(h),
     scene = new THREE.Scene(),
     all = new THREE.Group(),
+    shell = new THREE.Group(),
+    rest = new THREE.Group(),
     high = new THREE.Group(),
     green = new THREE.Group(),
     m = dressed(h.clad, h.look, h.leaves),
     prep = ready(renderer, scene, camera, () => {});
   const plan = {
     ...bare,
-    stories: bare.stories.map((s) => ({
-      ...s,
-      walls: [
-        ...s.walls,
-        ...wallsOf(things, s.level).map(([ax, ay, bx, by]): Segment => [...page([ax, ay]), ...page([bx, by])]),
-      ],
-    })),
+    stories: bare.stories.map((s) => {
+      const held = things.flatMap((t) =>
+        wallsOf([t], s.level).map(([ax, ay, bx, by]): [Segment, number] => [
+          [...page([ax, ay]), ...page([bx, by])],
+          tallOf(t) ?? s.ceiling - s.floor,
+        ]),
+      );
+      return { ...s, walls: [...s.walls, ...held.map(([line]) => line)], low: new Map(held) };
+    }),
   };
+  const opened = new Set<number>();
   let entered = "",
-    shown = false,
+    whole = false,
     gone = false,
     stirred = false,
     standers: Public | null = null,
@@ -144,7 +150,8 @@ export const hall = (
       plan,
       view,
       holds,
-      shown: () => shown,
+      shown: (level) => opened.has(level),
+      whole: () => whole,
       welcome: () => refusal(h) === null,
       leaves: swings(outdoors, scene, { ...h, glass: views.map((v) => v.o) }),
       views,
@@ -158,13 +165,13 @@ export const hall = (
       ...h.columns.flatMap((c) => c.at.map((at) => ({ level: c.level, at, turn: 0, r: c.thick * 0.68 }))),
     ].map((p) => {
       const [x, y] = page(p.at as [number, number]);
-      return { x, y, z: h.street + heightOf(h, p.level), r: p.r };
+      return { x, y, z: h.street + heightOf(h, p.level), r: p.r, ...("tall" in p && { tall: p.tall }) };
     }),
     pots = h.plants.map((p) => {
       const [x, y] = page(p.at);
       return { x, y, z: h.street + heightOf(h, p.level), r: p.r };
     });
-  const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number }[] =>
+  const kept = (x: number, y: number, z: number): { x: number; y: number; z: number; r: number; tall?: number }[] =>
     [...rounds, ...pots].filter((p) => Math.abs(p.z - z) < 1.5 && Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 4);
   const places = seatsIn(things),
     seat = (s: (typeof places)[number]): Seat => {
@@ -219,6 +226,7 @@ export const hall = (
     turns = revolving(h, things, m.wood),
     next = departures(h),
     court = forecourt(h, outdoors, street);
+  all.add(shell, rest);
   scene.add(all, high, green);
   const plants = function* (): Work {
     if (!h.plants.length) return;
@@ -289,11 +297,28 @@ export const hall = (
       yield* prep.into(green)(group);
     }
   };
-  const built = function* (part: Stage): Work {
-    const kit = Object.fromEntries(ORDER.map((k) => [k, new Mason()])) as Kit,
+  const kitted = (): Kit => Object.fromEntries(ORDER.map((k) => [k, new Mason()])) as Kit,
+    solid = function* (kit: Kit): Generator<"more" | "frame", THREE.Group> {
+      const inner = new THREE.Group(),
+        [x, y] = page([0, 0]);
+      inner.position.set(x, h.street, -y);
+      inner.rotation.y = turn(0);
+      for (const k of ORDER) {
+        if (kit[k].empty) continue;
+        inner.add(yield* kit[k].solid(m[k]));
+        yield "frame";
+      }
+      return inner;
+    };
+  const [first, ...upper] = partsOf(h);
+  const built = function* (part: Stage, home: THREE.Group): Work {
+    const kit = kitted();
+    yield* raise(kit, part);
+    yield* prep.into(home)(yield* solid(kit));
+  };
+  const furnished = function* (part: Stage, home: THREE.Group): Work {
+    const kit = kitted(),
       own = things.filter((t) => part.levels.some((l) => l.level === t.level)),
-      inner = new THREE.Group(),
-      [x, y] = page([0, 0]),
       dark = new THREE.BufferGeometry(),
       low = seams(part, own);
     yield "more";
@@ -307,14 +332,8 @@ export const hall = (
     ]);
     const seats = seating(models.now);
     kit.paint.seats = seats.put;
-    yield* raise(kit, part, own);
-    inner.position.set(x, h.street, -y);
-    inner.rotation.y = turn(0);
-    for (const k of ORDER) {
-      if (kit[k].empty) continue;
-      inner.add(yield* kit[k].solid(m[k]));
-      yield "frame";
-    }
+    yield* fitted(kit, part, own);
+    const inner = yield* solid(kit);
     dark.setAttribute("position", new THREE.Float32BufferAttribute(low.at, 3));
     dark.setAttribute("color", new THREE.Float32BufferAttribute(low.ink, 4));
     dark.setIndex(low.index);
@@ -339,7 +358,7 @@ export const hall = (
     const sat = seats.meshes();
     if (sat.length) inner.add(...sat);
     if (next && part.levels.some((l) => l.level === h.departures[0].level)) inner.add(next.group);
-    yield* prep.into(part.levels.some((l) => l.clear !== undefined) ? high : all)(inner);
+    yield* prep.into(home)(inner);
   };
   const before = function* (): Work {
     yield* wait([
@@ -383,6 +402,15 @@ export const hall = (
     yield* surroundings(renderer, scene);
     prep.light(sky);
     prep.light(sun);
+    dye();
+    yield* tries(shell, function* () {
+      opened.clear();
+      yield* built(first, shell);
+      for (const one of [lift, turns]) if (one) yield* prep.into(shell)(one.group);
+      yield* prep.shaders();
+      if (gone) return;
+      for (const l of first.levels) opened.add(l.level);
+    });
     const loads: Promise<unknown>[] = [
       visitors(scene).then(
         (v) => {
@@ -424,9 +452,15 @@ export const hall = (
         ),
     ];
     yield "frame";
-    for (const part of partsOf(h)) yield* built(part);
-    for (const one of [lift, turns]) if (one) yield* prep.into(scene)(one.group);
-    dye();
+    yield* tries(rest, () => furnished(first, rest));
+    yield* tries(high, function* () {
+      for (const part of upper) {
+        yield* built(part, high);
+        yield* furnished(part, high);
+        yield* prep.shaders();
+        for (const l of part.levels) opened.add(l.level);
+      }
+    });
     yield* wait(loads);
     crowds.push(...came);
     if (stands)
@@ -441,9 +475,9 @@ export const hall = (
       );
     yield* prep.shaders();
     if (gone) return;
-    shown = true;
+    whole = true;
     document.body.dataset[`hall_${h.id}`] = `${Math.round(performance.now())}`;
-    yield* plants();
+    yield* tries(green, plants);
   };
   const dye = (): void => {
     const { look } = h;
@@ -463,7 +497,7 @@ export const hall = (
     asked = ms;
     if (begun) return;
     begun = true;
-    prep.add(open());
+    prep.first(open());
   };
   const day = new THREE.Color(),
     story = (z: number) => walk.near(z),
@@ -485,7 +519,7 @@ export const hall = (
     look: (z) => {
       const out = base.look(z),
         up = base.aloft();
-      if (shown) {
+      if (opened.size) {
         all.visible = !up;
         high.visible = up;
       }
@@ -526,19 +560,19 @@ export const hall = (
       if (!begun && (inn || comes(g, spare ? tablet.hallAround : undefined))) begin();
       if (prep.busy()) {
         const { ms, hurry } = inn
-          ? { ms: shown ? BITE : FIRST, hurry: !shown }
-          : share(g, shown ? 0 : WORK - prep.spent());
-        prep.run(Math.max(ms, asked), hurry || asked > 0);
+          ? { ms: whole ? BITE : opened.size ? SOON : FIRST, hurry: !whole }
+          : share(g, whole ? 0 : WORK - prep.spent());
+        prep.run(Math.max(opened.size ? Math.min(ms, SOON) : ms, asked), hurry || asked > 0);
       }
       asked = 0;
-      doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens());
+      doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens);
       if (inn) me.indoors = story(z).level;
       const room = inn ? named(me.x, me.y, z) : "";
       if (room && room !== entered) happen("room", `${room}, ${h.name}`);
       entered = room;
       if (!inn && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
       court?.step(dt, inn, pace);
-      if (shown) turns?.step(dt);
+      if (opened.size) turns?.step(dt);
       if (!inn && !peeked()) return;
       const night = uni.uNight.value,
         { look } = h;
@@ -548,10 +582,8 @@ export const hall = (
       sky.intensity = SKY * (1 - dim * night);
       sun.intensity = SUN * (1 - 0.8 * night);
       (m.glow as THREE.MeshBasicMaterial).color.set(look.lamp).multiplyScalar(1.05 + 0.5 * night);
-      if (shown) {
-        lift?.step(dt, z, inn);
-        next?.step(world.get().hour);
-      }
+      if (h.levels.every((l) => opened.has(l.level))) lift?.step(dt, z, inn);
+      if (opened.size) next?.step(world.get().hour);
       const lively = inn || away < STIR;
       if (!lively) {
         if (stirred) for (const c of crowds) c.folk.rest();

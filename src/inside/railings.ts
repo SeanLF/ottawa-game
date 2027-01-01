@@ -1,3 +1,4 @@
+import { pieces } from "../core/rail.ts";
 import { openOf, spotOf, walledAt } from "./doorline.ts";
 import type { Door, Plan, Point, Ramp, Segment } from "./plan.ts";
 import rows from "./rails.json" with { type: "json" };
@@ -48,15 +49,6 @@ export const railingsOf = (plan: Plan): Rail[] => [
   }),
 ];
 
-export const pieces = ({ line: [ax, ay, bx, by], foot, rise }: Rail, many: number): { line: Segment; foot: number }[] =>
-  Array.from({ length: many }, (_, k) => {
-    const [u, v] = [k / many, (k + 1) / many];
-    return {
-      line: [ax + (bx - ax) * u, ay + (by - ay) * u, ax + (bx - ax) * v, ay + (by - ay) * v],
-      foot: foot + (rise * (u + v)) / 2,
-    };
-  });
-export const drawnSteps = ({ rise }: Rail): number => Math.max(1, Math.ceil(Math.abs(rise) / rows.step));
 export const guardsOf = (all: readonly Rail[]): { line: Segment; foot: number; tall: number }[] =>
   all.flatMap((r) => pieces(r, r.rise ? rows.bodies.steps : 1).map((p) => ({ ...p, tall: rows.bodies.tall })));
 

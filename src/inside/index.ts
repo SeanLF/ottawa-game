@@ -15,11 +15,11 @@ import { type Ceiling, ceilingOf } from "./lamps";
 import { spotOf } from "./lanes";
 import { planned } from "./mall-worker.ts";
 import { type Souls, panic } from "./panic.ts";
-import type { Plan, Room } from "./plan";
+import type { Plan, Room, Story } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
 import { type Public, visitors } from "./public";
-import { ready, type Work } from "./ready";
+import { type Put, ready, tries, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
@@ -28,7 +28,7 @@ import { dreamed } from "./dreamed";
 import { paned } from "./panes.ts";
 import { spare, tablet } from "../detail/settings.ts";
 import places from "./places.json";
-import { garden, type Goods, things } from "./things";
+import { garden, type Goods, type Green, things } from "./things";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
 import { way } from "../core/ways.ts";
@@ -49,12 +49,15 @@ interface Crowd {
 interface Dress {
   plan: Plan;
   all: THREE.Group;
+  shell: THREE.Group;
+  rest: THREE.Group;
   map: THREE.DataArrayTexture | null;
   made: Built;
   goods: Goods | null;
   standers: Public | null;
   feast: { all: THREE.Group; posts: { x: number; y: number; r: number }[] } | null;
-  shown: boolean;
+  open: Set<number>;
+  whole: boolean;
 }
 const nameOf = (r: Room | null): string => r?.name || (r?.fitted ? WASHROOMS : "");
 export const inside = async (
@@ -69,16 +72,23 @@ export const inside = async (
     shine = glow(plan),
     prep = ready(renderer, scene, camera, shine.dress);
   plan.doors.forEach((d, k) => uni.uDoors.value[k]?.set(...spotOf(d, 0, 1.5), d.street, d.half));
-  const dress = (own: Plan): Dress => ({
-      plan: own,
-      all: new THREE.Group(),
-      map: null,
-      made: { roll: () => {}, day: () => {} },
-      goods: null,
-      standers: null,
-      feast: null,
-      shown: false,
-    }),
+  const dress = (own: Plan): Dress => {
+      const shell = new THREE.Group(),
+        rest = new THREE.Group();
+      return {
+        plan: own,
+        all: new THREE.Group().add(shell, rest),
+        shell,
+        rest,
+        map: null,
+        made: { roll: () => {}, day: () => {} },
+        goods: null,
+        standers: null,
+        feast: null,
+        open: new Set(),
+        whole: false,
+      };
+    },
     sets: Record<City, Dress> = { today: dress(plan), dream: dress(dreamed(plan)) },
     crowds: Crowd[] = [];
   const begun = new Set<City>(),
@@ -92,7 +102,7 @@ export const inside = async (
     now = (): Dress => {
       const own = sets[city()],
         other = sets[me.dream ? "today" : "dream"];
-      return own.shown || !other.shown ? own : other;
+      return own.whole || !other.whole ? own : other;
     };
   const {
       gates,
@@ -108,7 +118,8 @@ export const inside = async (
       plan,
       view,
       holds,
-      shown: () => now().shown,
+      shown: (level) => now().open.has(level),
+      whole: () => now().whole,
       leaves: (g) => entrances(outdoors, scene, plan, g),
     }),
     { walk } = base;
@@ -146,10 +157,6 @@ export const inside = async (
   const all: Promise<unknown>[] = [],
     came: Crowd[] = [];
   const people = function* (): Work {
-    const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55);
-    lamp.position.set(0.4, 1, 0.3);
-    prep.light(new THREE.HemisphereLight(0xfff6ea, 0xf2ebe1, 1.12));
-    prep.light(lamp);
     all.push(
       visitors(scene).then(
         (v) => {
@@ -208,8 +215,6 @@ export const inside = async (
       },
       style = styleOf(which),
       ceilings = new Map<number, Ceiling>(),
-      put = prep.into(own.all),
-      green = style.hall.garden ? yield* garden(own.plan) : null,
       found: { pieces: Piece[]; goods: Goods | null } = { pieces: [], goods: null },
       wait = list().then(
         (l) => {
@@ -219,57 +224,67 @@ export const inside = async (
           console.warn("empty shops", String(e));
         },
       );
-    own.all.visible = false;
+    const ceiled = function* (s: Story): Generator<"more", Ceiling> {
+      const had = ceilings.get(s.level) ?? (yield* ceilingOf(s, own.plan));
+      ceilings.set(s.level, had);
+      return had;
+    };
+    let green: Green | null = null,
+      later: ((put: Put) => Work)[] = [];
     mark("start");
-    if (first) yield* people();
-    yield "frame";
-    for (const s of own.plan.stories) {
-      ceilings.set(s.level, yield* ceilingOf(s, own.plan));
-      yield "frame";
-    }
-    yield* shine.paint(own.plan, style, ceilings, (map) => {
-      renderer.initTexture(map);
-      own.map = map;
+    yield* tries(own.shell, function* () {
+      own.open.clear();
+      green ??= style.hall.garden ? yield* garden(own.plan) : null;
+      later = yield* build(near, gates, style, ceiled, own.made, prep.into(own.shell), green, function* (level) {
+        yield* prep.shaders();
+        own.open.add(level);
+        mark(`open ${level}`);
+        if (first) document.body.dataset.hall ??= `${Math.round(performance.now())}`;
+      });
     });
-    mark("light");
-    yield* build(near, gates, style, ceilings, own.made, put, green, function* (): Work {
-      mark("floor");
+    if (first) yield* people();
+    yield* tries(own.rest, function* () {
+      const put = prep.into(own.rest);
+      for (const more of later) yield* more(put);
       yield* settle([wait]);
       yield* things(found.pieces, near, green, put, (g) => {
         own.goods = found.goods = g;
       });
       mark("goods");
+      for (const s of near.stories) yield* ceiled(s);
+      yield* shine.paint(own.plan, style, ceilings, (map) => {
+        renderer.initTexture(map);
+        own.map = map;
+      });
+      mark("light");
       if (first) {
         yield* settle(all);
-        crowds.push(...came);
+        crowds.push(...came.splice(0));
       }
       if (found.goods && stands)
         yield* stands(near, found.goods.puts, [...(green?.islands.values() ?? [])].flat(), (p) => {
           own.standers = p;
         });
       mark("people");
+      yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => {
+        own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] };
+      });
       yield* prep.shaders();
-      own.shown = true;
-      if (first) document.body.dataset.hall = `${Math.round(performance.now())}`;
-      mark("open");
     });
-    yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => {
-      own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] };
-    });
-    mark("all");
+    own.whole = true;
+    mark("whole");
     document.body.dataset[first ? "hallFull" : "hallBoth"] = `${Math.round(performance.now())}`;
   };
   const begin = (which: City) => {
     const first = !begun.size;
     begun.add(which);
     if (first) {
+      const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55);
+      lamp.position.set(0.4, 1, 0.3);
+      prep.light(new THREE.HemisphereLight(0xfff6ea, 0xf2ebe1, 1.12));
+      prep.light(lamp);
       document.body.dataset.hallFrom = `${Math.round(performance.now())}`;
-      prep.add(
-        surroundings(renderer, scene),
-        (function* (): Work {
-          yield "frame";
-        })(),
-      );
+      prep.add(surroundings(renderer, scene));
     }
     paid = prep.spent();
     prep.add(open(which, first));
@@ -291,7 +306,7 @@ export const inside = async (
     hall: "mall",
     wants: (): boolean => {
       called = clock;
-      return sets[city()].shown;
+      return sets[city()].whole;
     },
     souls: (z: number): Souls => ({
       folk: afterHours ? null : (crowds.find((c) => c.level === walk.near(z).level)?.folk ?? null),
@@ -351,18 +366,18 @@ export const inside = async (
         begin(next);
       else if (!spare && inn && begun.size === 1 && !prep.busy()) begin(next === TODAY ? "dream" : TODAY);
       if (begun.size) {
-        const own = sets[next].shown,
-          hold = clock - called < ASKED && !own,
+        const { whole, open } = sets[next],
+          hold = clock - called < ASKED && !whole,
           { ms, hurry } = hold
             ? { ms: FIRST, hurry: true }
-            : !inn
-              ? share(g, own ? 0 : WORK + paid - prep.spent())
-              : own
-                ? { ms: document.body.dataset.hallFull ? BITE : SOON, hurry: false }
-                : { ms: now().shown ? SOON : FIRST, hurry: true };
-        prep.run(ms, hurry);
+            : inn
+              ? whole
+                ? { ms: BITE, hurry: false }
+                : { ms: open.size || now().whole ? SOON : FIRST, hurry: true }
+              : share(g, whole ? 0 : WORK + paid - prep.spent());
+        prep.run(open.size && !hold ? Math.min(ms, SOON) : ms, hurry);
       }
-      doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens());
+      doors.step(dt, [outer, ...crowds.map((c) => c.people), panic.runs({ scene })], me.x, me.y, pace, opens);
       if (inn) me.indoors = walk.near(z).level;
       if (!inn && !peeked()) return;
       const own = now(),

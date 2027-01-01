@@ -102,21 +102,16 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
       }),
     glassOut = clear(),
     glassIn = clear();
-  const glow = new THREE.MeshStandardMaterial({
-      color: 0xbfb09a,
-      emissive: 0xffe2b8,
-      emissiveIntensity: 0.4,
-      side: THREE.DoubleSide,
-    }),
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0b0e10, roughness: 0.15 }),
     day = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
-    lit = new Shell(),
+    shut = new Shell(),
     bright = new Shell(),
     signs: Sign[] = [],
     fronts: { lane: Lane; looks: THREE.Mesh[] }[] = [];
   for (const l of lanes.all) {
     const { door, high } = l,
-      whole = (o: number): Segment => [...spotOf(door, -door.half, o), ...spotOf(door, door.half, o)];
-    lit.wall(whole(front - SKIN), door.street, door.street + high, [1, 1, 1], false);
+      whole = (o: number, from = -door.half): Segment => [...spotOf(door, from, o), ...spotOf(door, -from, o)];
+    shut.wall(whole(front - SKIN, door.half), door.street, door.street + high, [1, 1, 1], false);
     bright.wall(whole(front + SKIN), door.street, door.street + high, [1, 1, 1], false);
     const looks = STYLES.map((style) => {
       const m = outside(l, style).mesh(metal);
@@ -138,7 +133,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
       kind: "door",
     });
   }
-  city.add(lit.mesh(glow), letters(signs));
+  city.add(shut.mesh(dark), letters(signs));
   const street = bright.mesh(day);
   hall.add(street);
   const count = lanes.all.length * 2,
@@ -182,7 +177,14 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
     day,
     street,
     own: city,
-    step: (dt: number, who: Iterable<{ x: number; y: number }>[], x: number, y: number, pace: number, may: boolean) => {
+    step: (
+      dt: number,
+      who: Iterable<{ x: number; y: number }>[],
+      x: number,
+      y: number,
+      pace: number,
+      may: (l: Lane) => boolean,
+    ) => {
       lanes.all.forEach((l, k) => {
         const { door } = l,
           near = (px: number, py: number, room: number) =>
@@ -192,7 +194,7 @@ export const entrances = (outdoors: THREE.Scene, hall: THREE.Scene, plan: Plan, 
         let goal = near(x, y, Math.max(sizes.wake, pace * 1.1)) ? 1 : 0;
         if (!goal && Math.hypot(x - door.at[0], y - door.at[1]) < 60)
           for (const list of who) for (const p of list) if (near(p.x, p.y, 1.8)) goal = 1;
-        if (!may) goal = 0;
+        if (!may(l)) goal = 0;
         const next = Math.max(
             0,
             Math.min(1, wide[k] + Math.sign(goal - wide[k]) * Math.min(Math.abs(goal - wide[k]), dt / sizes.slide)),

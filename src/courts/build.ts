@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { hash } from "../core/chance.ts";
 import { guests, plotOf, type Spot as Plant } from "../green/shrubs";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { boxOf } from "../rinks/ice";
 import { post } from "../rinks/build";
-import { bench, type Place } from "../water/ice";
+import { bench, BENCH, type Place } from "../water/ice";
 import { CANVAS, IRON, LAMP, OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, BOTH, DREAM, face, heap, type Heap, type Spot, TODAY, WARM } from "../water/sweep";
@@ -31,21 +31,22 @@ export interface Gate {
 export interface Made {
   group: THREE.Group;
   box: [number, number, number, number];
-  posts: Post[];
-  nets: Post[];
-  wall: Post[];
+  posts: Topped<Post>[];
+  nets: Topped<Post>[];
+  wall: Topped<Post>[];
   seats: Seat[];
   gates: Gate[];
   lamps: Fixture[];
   level: (x: number, y: number) => number;
 }
 const KNOT = [0.045, 0.004, 0];
-export const dots = (a: Point, b: Point, every: number, r: number): Post[] => {
+export const dots = (a: Point, b: Point, every: number, r: number, tall: (share: number) => number): Topped<Post>[] => {
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / every));
   return Array.from({ length: n + 1 }, (_, k) => ({
     x: a[0] + ((b[0] - a[0]) * k) / n,
     y: a[1] + ((b[1] - a[1]) * k) / n,
     r,
+    tall: tall(k / n),
   }));
 };
 export const net = (
@@ -53,17 +54,17 @@ export const net = (
   n: Netting,
   court: Court,
   z: (x: number, y: number) => number,
-): { ends: Post[]; line: Post[] } => {
+): { ends: Topped<Post>[]; line: Topped<Post>[] } => {
   const {
       size: [, w],
       net: { out, post: tall, middle },
     } = rules.sports[court.sport],
     half = w / 2 + out,
     many = 10,
+    top = (v: number): number => middle + (tall - middle) * (Math.abs(v) / half) ** 1.5,
     at = (v: number): Spot => {
-      const [x, y] = spot(court, 0, v),
-        t = Math.abs(v) / half;
-      return [x, y, z(x, y) + middle + (tall - middle) * t ** 1.5];
+      const [x, y] = spot(court, 0, v);
+      return [x, y, z(x, y) + top(v)];
     },
     foot = (v: number): Spot => {
       const [x, y] = spot(court, 0, v);
@@ -96,15 +97,15 @@ export const net = (
   }
   const mid = foot(0);
   post(h, [mid[0], mid[1], mid[2]], 0.05, middle - 0.05, WHITE, WARM);
-  const ends = [-half, half].map((v): Post => {
+  const ends = [-half, half].map((v): Topped<Post> => {
     const [x, y] = spot(court, 0, v);
     return { x, y, r: 0.1, tall };
   });
-  return { ends, line: dots(spot(court, 0, -half), spot(court, 0, half), 0.35, 0.12) };
+  return { ends, line: dots(spot(court, 0, -half), spot(court, 0, half), 0.35, 0.12, (u) => top(half * (2 * u - 1))) };
 };
-const frame = (h: Heap, green: Plant[], yard: Yard, z: (x: number, y: number) => number): Post[] => {
+const frame = (h: Heap, green: Plant[], yard: Yard, z: (x: number, y: number) => number): Topped<Post>[] => {
   const { tall, from, to, bay } = rules.canvas,
-    wall: Post[] = [],
+    wall: Topped<Post>[] = [],
     half = rules.gate.wide / 2;
   yard.ring.forEach((a, side) => {
     const b = yard.ring[(side + 1) % 4],
@@ -133,7 +134,7 @@ const frame = (h: Heap, green: Plant[], yard: Yard, z: (x: number, y: number) =>
       if (q - p < 0.3) continue;
       const n = Math.max(1, Math.round((q - p) / bay)),
         step = (q - p) / n;
-      wall.push(...dots([a[0] + ux * p, a[1] + uy * p], [a[0] + ux * q, a[1] + uy * q], 0.5, 0.14));
+      wall.push(...dots([a[0] + ux * p, a[1] + uy * p], [a[0] + ux * q, a[1] + uy * q], 0.5, 0.14, () => tall));
       for (let k = 0; k <= n; k += 1) post(h, at(p + step * k, -0.3), 0.13, tall + 0.3, OAK, DREAM);
       for (let k = 0; k < n; k += 1) {
         const s = p + step * k,
@@ -198,8 +199,8 @@ export const build = (yard: Yard, height: Height): Made | null => {
     mid: Point = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2],
     spots: Point[] = [],
     lamps: Fixture[] = [],
-    posts: Post[] = [],
-    nets: Post[] = [],
+    posts: Topped<Post>[] = [],
+    nets: Topped<Post>[] = [],
     seats: Seat[] = [],
     h = heap(),
     n = netting();
@@ -246,7 +247,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
         ...(rules.lamp.aim === "down" && { aim: "down" as const }),
       });
     }
-    posts.push({ x, y, r: 0.14 });
+    posts.push({ x, y, r: 0.14, tall: rules.lamp.tall + 0.1 });
   }
   const [long, inward] = rules.bench,
     sides = [
@@ -268,7 +269,7 @@ export const build = (yard: Yard, height: Height): Made | null => {
     bench(h, place, BOTH);
     for (const u of [-1, 0, 1]) {
       const [x, y] = place(u, 0, 0);
-      posts.push({ x, y, r: 0.28, low: true });
+      posts.push({ x, y, r: 0.28, low: true, tall: BENCH });
     }
     for (const u of [-0.75, 0.05, 0.8]) {
       const [x, y, up] = place(u, 0, 0);

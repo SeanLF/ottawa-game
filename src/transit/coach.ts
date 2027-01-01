@@ -1,4 +1,5 @@
 import { moves } from "../draw/blocks/moves.ts";
+import { topOf } from "../draw/top.ts";
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -144,6 +145,7 @@ export const coach = async (
   };
   return {
     section,
+    top: topOf(near),
     nose,
     passengers: (l: Pick<Look, "seed" | "load" | "kept">): string[] =>
       occupied(l).flatMap(({ s, k }) => folk?.name(poseOf(s, l.seed), tripOf(l.seed) + k + 1) ?? []),

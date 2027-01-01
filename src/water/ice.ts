@@ -1,10 +1,13 @@
 import { ASHLAR, BOARD, CANVAS, LAMP, OAK, PAINT } from "./kinds.ts";
 import { placed, type Stop, wide } from "./lane.ts";
-import type { Post } from "../core/room.ts";
+import type { Post, Topped } from "../core/room.ts";
 import rules from "./life.json" with { type: "json" };
 import { beam, BOTH, face, FROST, type Heap, ICE, ICE_TODAY, type Spot } from "./sweep.ts";
 
-const LEGS = 1.6;
+const LEGS = 1.6,
+  RIDGE = 0.89,
+  RIM = 0.4,
+  LOG = { foot: 0.24, thick: 0.2 };
 
 export type Place = (along: number, over: number, high: number) => Spot;
 export const facing = (stop: Stop, side: 1 | -1, back: number): { put: Place; from: number } => {
@@ -34,7 +37,7 @@ const hut = (h: Heap, put: Place, tone: number, open: boolean) => {
   const [long, deep, high] = rules.winter.hut,
     l = long / 2,
     d = deep / 2,
-    top = high + 0.85,
+    top = high + RIDGE - 0.04,
     over = 0.32;
   for (const s of [-1, 1]) beam(h, put(-l, s * d * 0.7, 0), put(l, s * d * 0.7, 0), 0.2, 0.16, OAK, -9, BOTH);
   for (const s of [-1, 1])
@@ -155,7 +158,7 @@ const hearth = (h: Heap, put: Place) => {
   ])
     beam(h, corner(a, round * 0.7, z), corner(b, round * 0.7, z), 0.13, 0.12, OAK, -9, ICE);
   for (const s of [-1, 1]) {
-    beam(h, put(s * seat, -0.9, 0.24), put(s * seat, 0.9, 0.24), 0.36, 0.2, OAK, -9, ICE);
+    beam(h, put(s * seat, -0.9, LOG.foot), put(s * seat, 0.9, LOG.foot), 0.36, LOG.thick, OAK, -9, ICE);
     for (const o of [-0.6, 0.6]) beam(h, put(s * seat, o - 0.1, 0), put(s * seat, o + 0.1, 0), 0.3, 0.26, OAK, -9, ICE);
   }
 };
@@ -163,36 +166,36 @@ const pole = (h: Heap, put: Place) => {
   const { along, high } = rules.winter.flag;
   beam(h, put(along - 0.05, 0, 0), put(along + 0.05, 0, 0), 0.1, high, OAK, -9, FROST);
 };
-export const wallsAt = (n: Stop): Post[] => {
+export const wallsAt = (n: Stop): Topped<Post>[] => {
   const {
       huts,
-      hut: [long, deep],
+      hut: [long, deep, high],
     } = rules.winter,
     p = placed(n);
   if (!wide(n) || p.hut < 0) return [];
   const { put } = facing(n, p.side, huts.back);
   return [-1, 1].map((s) => {
     const [x, y] = put((s * (long - deep)) / 2, 0, 0);
-    return { x, y, r: deep / 2 };
+    return { x, y, r: deep / 2, tall: high + RIDGE };
   });
 };
-export const postsAt = (n: Stop): Post[] => {
+export const postsAt = (n: Stop): Topped<Post>[] => {
   const { benches, fire } = rules.winter,
     p = placed(n),
-    out: Post[] = [];
+    out: Topped<Post>[] = [];
   if (!wide(n)) return out;
-  const add = (back: number, spots: readonly number[], r: number): void => {
+  const add = (back: number, spots: readonly number[], r: number, tall: number): void => {
     const { put } = facing(n, p.side, back);
     for (const a of spots) {
       const [x, y] = put(a, 0, 0);
-      out.push({ x, y, r });
+      out.push({ x, y, r, tall });
     }
   };
   if (p.fire) {
-    add(fire.back, [0], fire.round);
-    add(fire.back, [-fire.seat, fire.seat], 0.3);
+    add(fire.back, [0], fire.round, RIM);
+    add(fire.back, [-fire.seat, fire.seat], 0.3, LOG.foot + LOG.thick);
   }
-  if (p.bench) add(benches.back, [-1, 0, 1], 0.3);
+  if (p.bench) add(benches.back, [-1, 0, 1], 0.3, BENCH);
   return out;
 };
 export const onIce = (h: Heap, stops: Stop[]) => {

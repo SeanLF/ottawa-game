@@ -8,7 +8,7 @@ import { type Grove, sow } from "../green/trees";
 import { type Lot as House, standing } from "../houses/lot";
 import type { Spot } from "../houses/outline";
 import type { Row } from "../houses/shape";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import type { Sign } from "../buildings/signs";
 import { farmsIn, keeps, wild } from "./country";
 import { inTown, townly } from "./limits";
@@ -277,7 +277,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
         ? []
         : [{ ...t, z }];
     });
-  const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, dream: false }));
+  const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, tall: high, dream: false }));
   const lay = (): Yard =>
       raised(
         yardsOf(
@@ -291,7 +291,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
         ),
         height,
       ),
-    fenced = (x: number, y: number, room: number): Post[] => mine.yard?.fenced(x, y, room) ?? [];
+    fenced = (x: number, y: number, room: number): Topped<Post>[] => mine.yard?.fenced(x, y, room) ?? [];
   const mine = {
     ...(block.unlaid && { ground: block.unlaid, levels: null }),
     ...(flat && { ground: sampled(block.unlaid ? { ...block, ground: block.unlaid } : block, flat), levels: null }),

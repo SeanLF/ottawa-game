@@ -22,6 +22,7 @@ export interface Span {
   top: number;
   bottom: number;
 }
+export const NOTHING: Span = { bottom: Infinity, top: -Infinity };
 interface Traits {
   blocks: boolean;
   stand: boolean;

@@ -10,7 +10,9 @@ type Pieces = { group?: THREE.Object3D; held: readonly Pick<Held, "bed" | "insta
 const TURN = Math.cos((4 * Math.PI) / 180),
   MOVE = 8,
   WIDER = 0.12,
-  ROOM = 12;
+  ROOM = 12,
+  ASIDE = 20;
+export const shadesHim = (gap: number, cast: Circle | null): boolean => !cast || gap < cast.r + ROOM + ASIDE;
 const casts = ({ center: c, radius }: THREE.Sphere, cast: Circle): boolean =>
   Math.hypot(c.x - cast.x, c.z + cast.y) < cast.r + radius + ROOM;
 const pictured = ({ center: c, radius }: THREE.Sphere, planes: readonly THREE.Plane[], eye: THREE.Vector3): boolean => {

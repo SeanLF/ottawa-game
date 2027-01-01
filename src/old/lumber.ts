@@ -18,6 +18,7 @@ import {
 } from "three/tsl";
 import { keepOut, type Outline } from "../core/around";
 import { me, uni } from "../core/core";
+import { drawnShape } from "../buildings/drawn-shape.ts";
 import { vapour } from "../parts/vapour";
 import { oldWave, past } from "../core/past";
 import { now } from "../draw/blocks/now.ts";
@@ -255,7 +256,7 @@ export const lumber = (scene: THREE.Scene) => {
     todo = [...data.piles];
   land.visible = river.visible = false;
   scene.add(land, river);
-  keepOut(
+  const crown = keepOut(
     data.blocks.map((b): Outline => rows(b, 2).map(([x, y]): [number, number] => [x, y])),
     past,
   );
@@ -317,6 +318,7 @@ export const lumber = (scene: THREE.Scene) => {
       }),
     );
     scene.add(smoke);
+    void crown(drawnShape(...yards.map(({ mesh }) => mesh)));
     ready = true;
   };
   return {

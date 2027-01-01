@@ -1,4 +1,4 @@
-import { type Edges, type Post, wallsNear } from "../core/room.ts";
+import { bodyAt, type Edges, type Post, wallsNear } from "../core/room.ts";
 import { met, over, STOREY } from "../player/storey.ts";
 
 export interface City {
@@ -91,7 +91,7 @@ export const driven = (city: City, line: readonly number[], from: number | null)
       continue;
     }
     if (Math.abs(now - z) > STEP) stop("step", `${(now - z).toFixed(2)} m in ${EACH} m`);
-    wallsNear(city.walls(x, y), x, y, now + EYES, near);
+    wallsNear(city.walls(x, y), x, y, bodyAt(now, 0, EYES), near);
     for (let k = 0; k < near.length; k += 4)
       if (far(x, y, near[k], near[k + 1], near[k + 2], near[k + 3]) < HALF) {
         stop(

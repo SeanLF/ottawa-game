@@ -3,7 +3,7 @@ import { alarm } from "../traffic/alarm.ts";
 import { note } from "../core/view.ts";
 import { happen } from "../core/happens.ts";
 import { world } from "../core/world";
-import type { Box } from "../core/room";
+import type { Box, Standing } from "../core/room";
 import type { Fly } from "../fly/flight.ts";
 import { type Alone, alone } from "./alone.ts";
 import { type Blast, type Flames, type Into, sizeOf, type Soot } from "./blast.ts";
@@ -79,7 +79,8 @@ export const jet: {
   flames: Flames[];
   guests: Guest[];
   works: number;
-  ramp: readonly Box[];
+  ramp: readonly Standing<Box>[];
+  tops: readonly (readonly number[])[];
   spots: readonly Spot[];
 } = {
   now: null,
@@ -96,6 +97,7 @@ export const jet: {
   guests: [],
   works: 0,
   ramp: [],
+  tops: [],
   spots: [],
 };
 let had: Fly = "arms",
@@ -143,23 +145,27 @@ const lets = (): void => {
   if (world.get().fly === "jet") world.set({ fly: had });
 };
 export const jets = {
-  solid: (): Box[] =>
-    [...jet.near, ...jet.left]
-      .filter((p) => Math.abs(p.x - me.x) < NEAR && Math.abs(p.y - me.y) < NEAR)
-      .flatMap((p) => {
+  solid: (): Standing<Box>[] => {
+    const near = (b: { x: number; y: number }): boolean => Math.abs(b.x - me.x) < NEAR && Math.abs(b.y - me.y) < NEAR;
+    return [
+      ...[...jet.near, ...jet.left].filter(near).flatMap((p) => {
         const c = Math.cos(p.way),
           s = Math.sin(p.way);
-        return KINDS[p.kind].low.map(([a, b, half, wide]) => ({
+        return KINDS[p.kind].low.map(([a, b, half, wide], k) => ({
           x: p.x + c * a - s * b,
           y: p.y + s * a + c * b,
+          z: p.z,
+          tall: jet.tops[p.kind]?.[k] ?? Infinity,
           dx: c,
           dy: s,
           front: half,
           rear: -half,
           wide,
         }));
-      })
-      .concat(jet.ramp.filter((b) => Math.abs(b.x - me.x) < NEAR && Math.abs(b.y - me.y) < NEAR)),
+      }),
+      ...jet.ramp.filter(near),
+    ];
+  },
   blocks: (walls: Solid): Solid => {
     const own = jet.now,
       others = [...jet.near, ...jet.left]

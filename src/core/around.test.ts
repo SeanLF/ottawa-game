@@ -57,3 +57,24 @@ test("model edges reach across cell seams and keep their registration order", ()
     [63.5],
   );
 });
+
+test("each metre of an outline ends where the model drawn there ends, and a gap overhead is not part of it", async () => {
+  const wall = (x0: number, x1: number, low: number, high: number): number[] => [
+      ...[x0, 200, low, x1, 200, low, x1, 200, high],
+      ...[x0, 200, low, x1, 200, high, x0, 200, high],
+    ],
+    at = (x: number) => around(x, 200, 0.1)[0].span?.top;
+  const crown = keepOut([
+    [
+      [200, 200],
+      [210, 200],
+      [210, 212],
+      [200, 212],
+    ],
+  ]);
+  assert.equal(at(202.5), Infinity);
+  await crown(Float32Array.from([...wall(200, 205, 50, 50.5), ...wall(205, 210, 50, 52), ...wall(200, 210, 54, 55)]));
+  assert.equal(at(202.5), 50.5);
+  assert.equal(at(207.5), 52);
+  assert.equal(around(210, 206, 0.1)[0].span?.top, 52);
+});

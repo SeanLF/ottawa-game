@@ -1,5 +1,6 @@
+import { drawnSteps, pieces } from "../core/rail.ts";
 import type { Plan, Point, Ramp, Segment } from "./plan.ts";
-import { drawnSteps, pieces, RAILS, railingsOf } from "./railings.ts";
+import { RAILS, railingsOf } from "./railings.ts";
 
 export interface Solid {
   kind: string;
@@ -61,7 +62,7 @@ const rampSolids = (plan: Plan, r: Ramp): Solid[] => {
 export const solidsOf = (plan: Plan, jambs: Record<number, Segment[]> = {}): Solid[] => [
   ...plan.stories.flatMap((s): Solid[] => {
     const upTo = (kind: string, lines: readonly Segment[], tall = s.ceiling - s.floor): Solid[] =>
-      lines.map((line) => ({ kind, line, foot: s.floor, tall }));
+      lines.map((line) => ({ kind, line, foot: s.floor, tall: s.low?.get(line) ?? tall }));
     return [
       ...upTo("wall", s.walls),
       ...upTo("door jamb", jambs[s.level] ?? [], JAMB),

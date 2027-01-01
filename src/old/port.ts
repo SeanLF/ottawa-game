@@ -7,6 +7,7 @@ import type { Node } from "three/webgpu";
 import { attribute, float } from "three/tsl";
 import { me, uni } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
+import { drawnShape } from "../buildings/drawn-shape.ts";
 import { vapour } from "../parts/vapour";
 import { past } from "../core/past";
 import { raise } from "../bridge/raised";
@@ -134,7 +135,7 @@ const crew = async (scene: THREE.Scene) => {
   };
 };
 export const harbour = (scene: THREE.Scene): ((now: number) => void) => {
-  keepOut(
+  const crown = keepOut(
     solids.map((ring) => [...ring]),
     past,
   );
@@ -178,6 +179,7 @@ export const harbour = (scene: THREE.Scene): ((now: number) => void) => {
           0.55,
         ]),
     );
+    void crown(drawnShape(g));
     scene.add(g, smoke);
     return Object.assign(g, { name: "harbour" });
   };

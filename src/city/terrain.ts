@@ -1,7 +1,7 @@
 import { CELL, me, name } from "../core/core";
 import { roofHeight } from "../design/roofs";
 import { landing } from "../bridge/landing";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
 import { past } from "../core/past";
 import { tall } from "../core/solids";
 import { stairAt } from "../stairs";
@@ -15,7 +15,7 @@ import { liftOf } from "../paving/height";
 
 export type Terrain = ReturnType<typeof terrain>;
 export interface Put {
-  posts: (x: number, y: number, room: number) => Post[];
+  posts: (x: number, y: number, room: number) => Topped<Post>[];
   gone: (x: number, y: number) => boolean;
   far: (x: number, y: number) => number | null;
   pond: (x: number, y: number) => number | null;
@@ -111,7 +111,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
     return most;
   };
   const near: Block[] = [],
-    posts = (x: number, y: number, room: number): Post[] => {
+    posts = (x: number, y: number, room: number): Topped<Post>[] => {
       const out = put.posts(x, y, room);
       near.length = 0;
       for (let k = 0; k < 4; k += 1) {

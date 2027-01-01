@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { CELL, me, name, uni } from "../core/core";
 import { drives } from "../road/roads";
-import type { Post } from "../core/room";
+import type { Post, Topped } from "../core/room";
+import { NOTHING } from "../core/solid.ts";
 import { world } from "../core/world";
 import { oldWave, past } from "../core/past";
 import { dreamed } from "../draw/wave.ts";
@@ -28,7 +29,7 @@ import { fixtureGroup } from "./fixtures.ts";
 interface Block {
   i: number;
   j: number;
-  posts: (Post & { dream: boolean; live?: () => boolean })[];
+  posts: (Topped<Post> & { dream: boolean; live?: () => boolean })[];
   pools?: Float32Array;
   lamps?: Pick<Group, "city" | "places" | "tones">[];
   things?: Float32Array;
@@ -36,7 +37,7 @@ interface Block {
 export type Lent = [kind: string | number, x: number, y: number, face: number, seed: number, ...words: string[]];
 export type Board = [ax: number, ay: number, bx: number, by: number, high: number];
 export interface Laid {
-  posts: Post[];
+  posts: Topped<Post>[];
   clear: () => void;
 }
 const BARE: readonly {
@@ -57,6 +58,7 @@ const there = ({ city, months, old }: Pick<Group, "city" | "months" | "old">, x:
   return (city === 2) === dreamed(uni.uWave.value, x, y);
 };
 const cell = (x: number, y: number) => name(Math.floor(x / CELL), Math.floor(y / CELL));
+const topped = (s: Stand): s is Topped<Stand> => s.span !== undefined;
 export const furniture = async (
   scene: THREE.Scene,
   blocks: Map<string, Block>,
@@ -144,7 +146,7 @@ export const furniture = async (
   const bounds = (shape: string) => shapes.get(shape)?.near.boundingBox ?? null;
   const solidOf = (parts: readonly Part[], stands: readonly Stand[]) => {
     const spans = standSpans(parts, ground, (shape) => bounds(front.as[shape] ?? shape));
-    for (const s of stands) if (s.foot) s.span = spans.get(s.foot);
+    for (const s of stands) s.span = spans.get(String(s.foot ?? [s.x, s.y])) ?? NOTHING;
     return panelBarrier(parts, ground, bounds, (p) => there(p, p.x, p.y));
   };
   const lend = (key: string, things: readonly Lent[], boards: readonly Board[], display = false): void => {
@@ -229,7 +231,7 @@ export const furniture = async (
           r: s.r,
           low: s.low,
           get span() {
-            return s.span;
+            return s.span ?? NOTHING;
           },
           dream: false,
           live: () => there(s, s.x, s.y) && !gone.post(s),
@@ -287,7 +289,7 @@ export const furniture = async (
     const b = blocks.get(name(i, j));
     return b !== undefined && up.has(b);
   };
-  const posts = (x: number, y: number, room: number): Post[] => {
+  const posts = (x: number, y: number, room: number): Topped<Post>[] => {
     const near = (key: string) => {
         const block = blocks.get(key);
         return [block && walls.get(block), guests.get(key)?.wall];
@@ -296,7 +298,13 @@ export const furniture = async (
       lent = guests.size ? guests.get(cell(x, y)) : undefined;
     if (!lent) return out;
     for (const s of lent.stands)
-      if (Math.abs(s.x - x) < room + s.r && Math.abs(s.y - y) < room + s.r && there(s, s.x, s.y) && !gone.post(s))
+      if (
+        topped(s) &&
+        Math.abs(s.x - x) < room + s.r &&
+        Math.abs(s.y - y) < room + s.r &&
+        there(s, s.x, s.y) &&
+        !gone.post(s)
+      )
         out.push(s);
     return out;
   };

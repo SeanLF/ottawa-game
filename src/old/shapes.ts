@@ -54,7 +54,7 @@ export const gasLamp = (): THREE.BufferGeometry => {
   ]);
 };
 export const pole = (arms: boolean): THREE.BufferGeometry => {
-  const tall = arms ? look.poles.tall : 6.6,
+  const tall = arms ? look.poles.tall : look.poles.short,
     parts = [rod(0.17, 0.105, -0.4, tall, 7, WOOD), rod(0.105, 0.02, tall, tall + 0.09, 7, WOOD)];
   for (const down of arms ? [0.55, 1.35] : []) {
     parts.push(box(0, tall - down, 0.13, 2.3, 0.11, 0.09, ARM));

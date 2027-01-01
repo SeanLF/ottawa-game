@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { bodyAt } from "../core/room.ts";
 import { articulatedAngle } from "./articulation.ts";
 
 const from = { x: 0, y: 0, face: 0 };
-const clear = { walls: [], boxes: [], top: 1.7, solid: () => false };
+const clear = { walls: [], boxes: [], body: bodyAt(0, 0, 1.7), solid: () => false };
 
 test("the back of the bus can roll straight or keep a turn when the street is open", () => {
   assert.equal(articulatedAngle(from, { ...from, x: 1 }, 0, clear), 0);

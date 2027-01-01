@@ -1,9 +1,8 @@
-import { farFromWalls, wallsNear } from "../core/room.ts";
+import { bodyAt, farFromWalls, wallsNear } from "../core/room.ts";
 import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../inside/blueprint.ts";
 import { escalator } from "../inside/escalators.ts";
-import { fit, type Kit, laidOf, roundsOf, type Stuff, wallsOf } from "../inside/fittings.ts";
+import { fit, type Kit, kitOf, laidOf, roundsOf, tallOf, wallsOf } from "../inside/fittings.ts";
 import { lanes } from "../inside/lanes.ts";
-import { Mason } from "../inside/mason.ts";
 import { type Plan, rules, type Segment } from "../inside/plan.ts";
 import { railing, railingsOf } from "../inside/railings.ts";
 import { raise } from "../inside/raise.ts";
@@ -29,23 +28,7 @@ const STEP = 0.4,
     [-GRAIN, 0],
     [0, GRAIN],
     [0, -GRAIN],
-  ],
-  STUFFS = [
-    "stone",
-    "vault",
-    "trim",
-    "marble",
-    "carpet",
-    "wood",
-    "metal",
-    "cloth",
-    "moss",
-    "ruby",
-    "paint",
-    "glow",
-    "glass",
-    "frost",
-  ] satisfies Stuff[];
+  ];
 type Ground = (x: number, y: number, z: number) => number | null;
 type Free = (x: number, y: number, z: number) => boolean;
 const flood = (seeds: readonly Spot[], ground: Ground, free: Free): Set<number> => {
@@ -65,7 +48,6 @@ const flood = (seeds: readonly Spot[], ground: Ground, free: Free): Set<number> 
     }
   return seen;
 };
-const kitOf = (): Kit => Object.fromEntries(STUFFS.map((k) => [k, new Mason()])) as Kit;
 const drawnIn = (kit: Kit): Triangle[] => Object.values(kit).flatMap(trianglesOf);
 
 const jambsOf = (plan: Plan): Record<number, Segment[]> =>
@@ -89,7 +71,12 @@ const solidsIn = (h: Stage, plan: Plan, things: ReturnType<typeof laidOf>): Plac
     fitted = plan.stories.flatMap((s) =>
       things.flatMap((t) =>
         wallsOf([t], s.level).map(
-          (line): Solid => ({ kind: t.kind, line, foot: s.floor - h.street, tall: s.ceiling - s.floor }),
+          (line): Solid => ({
+            kind: t.kind,
+            line,
+            foot: s.floor - h.street,
+            tall: tallOf(t) ?? s.ceiling - s.floor,
+          }),
         ),
       ),
     );
@@ -97,7 +84,7 @@ const solidsIn = (h: Stage, plan: Plan, things: ReturnType<typeof laidOf>): Plac
 };
 const madeIn = (h: Stage, things: ReturnType<typeof laidOf>): Made[] => {
   const house = kitOf();
-  for (const part of partsOf(h)) Array.from(raise(house, part, []));
+  for (const part of partsOf(h)) Array.from(raise(house, part));
   return [
     { what: "house", drawn: drawnIn(house) },
     ...things.map((t): Made => {
@@ -128,7 +115,8 @@ const reachedIn = (h: Stage, solids: Place["solids"], rounds: readonly Round[], 
       ...(lift?.stops ?? []).map((s): Spot => [s.at[0] + (lift?.half ?? 0) + 1, s.at[1], heightOf(h, s.level)]),
     ],
     ground,
-    (x, y, z) => !filled.has(cellOf(x, y, z)) && farFromWalls(wallsNear([walls], x, y, z + BROW, around), x, y) > BODY,
+    (x, y, z) =>
+      !filled.has(cellOf(x, y, z)) && farFromWalls(wallsNear([walls], x, y, bodyAt(z, 0, BROW), around), x, y) > BODY,
   );
 };
 export const hallPlace = (h: Stage): Place => {
