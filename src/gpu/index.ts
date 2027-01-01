@@ -117,11 +117,13 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       roomPasses.get(room.scene, () => new RoomPass(room)),
     portals = doorways(roomPass),
     dropped = new WeakSet<THREE.Scene>();
+  let preparing: Promise<unknown> = Promise.resolve();
   const drop = (scene: THREE.Scene): void => {
     dropped.add(scene);
     portals.drop(scene);
     roomPasses.drop(scene);
     streets.drop(scene);
+    void preparing.then(() => real.lighting.getNode(scene).dispose());
   };
   const pipelines = real._pipelines,
     asks = pipelines.isReady.bind(pipelines);
@@ -221,7 +223,6 @@ export const begin = async (canvas: HTMLCanvasElement) => {
       nowhere = new THREE.Scene();
       return { kind: "city", scene: nowhere, camera };
     };
-  let preparing: Promise<unknown> = Promise.resolve();
   preparesRoomsWith((scene, camera, meshes) => {
     const room = { kind: "room" as const, scene, camera: camera as THREE.PerspectiveCamera };
     const left = (): boolean => dropped.has(scene);
