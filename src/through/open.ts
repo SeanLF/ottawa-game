@@ -25,26 +25,32 @@ const INSIDE = 0.15,
   CELL = 8,
   AIR = -99;
 
-const crossings = (rings: number[][], ax: number, ay: number, dx: number, dy: number): number[] =>
-  rings.flatMap((r) => {
-    const out: number[] = [];
-    for (let k = 0; k < r.length - 2; k += 2) {
-      const ex = r[k + 2] - r[k],
-        ey = r[k + 3] - r[k + 1],
+const crossings = (rings: number[][], ax: number, ay: number, dx: number, dy: number): number[] => {
+  const out: number[] = [];
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    for (let k = 0; k < ring.length - 2; k += 2) {
+      const ex = ring[k + 2] - ring[k],
+        ey = ring[k + 3] - ring[k + 1],
         across = dx * ey - dy * ex;
       if (Math.abs(across) < 1e-9) continue;
-      const t = ((r[k] - ax) * ey - (r[k + 1] - ay) * ex) / across,
-        u = ((r[k] - ax) * dy - (r[k + 1] - ay) * dx) / across;
+      const t = ((ring[k] - ax) * ey - (ring[k + 1] - ay) * ex) / across,
+        u = ((ring[k] - ax) * dy - (ring[k + 1] - ay) * dx) / across;
       if (t > 0 && t < 1 && u >= 0 && u <= 1) out.push(t);
     }
-    return out;
-  });
+  }
+  return out;
+};
 export const within = (rings: number[][], x: number, y: number): boolean => {
   let odd = false;
-  for (const r of rings)
-    for (let k = 0; k < r.length - 2; k += 2)
-      if (r[k + 1] > y !== r[k + 3] > y && x < r[k] + ((y - r[k + 1]) * (r[k + 2] - r[k])) / (r[k + 3] - r[k + 1]))
-        odd = !odd;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    for (let k = 0; k < ring.length - 2; k += 2) {
+      const y1 = ring[k + 1],
+        y2 = ring[k + 3];
+      if (y1 > y !== y2 > y && x < ring[k] + ((y - y1) * (ring[k + 2] - ring[k])) / (y2 - y1)) odd = !odd;
+    }
+  }
   return odd;
 };
 export const stretches = (rings: number[][], ax: number, ay: number, bx: number, by: number): [number, number][] => {
@@ -53,10 +59,13 @@ export const stretches = (rings: number[][], ax: number, ay: number, bx: number,
     long = Math.hypot(dx, dy) || 1,
     x = ax - (dy / long) * INSIDE,
     y = ay + (dx / long) * INSIDE,
-    at = [0, ...crossings(rings, x, y, dx, dy).sort((a, b) => a - b), 1],
+    cross = crossings(rings, x, y, dx, dy),
     out: [number, number][] = [];
-  for (let k = 1; k < at.length; k += 1) {
-    const [a, b] = [at[k - 1], at[k]],
+  cross.sort((a, b) => a - b);
+  const count = cross.length + 2;
+  for (let k = 1; k < count; k += 1) {
+    const a = k === 1 ? 0 : cross[k - 2],
+      b = k === count - 1 ? 1 : cross[k - 1],
       last = out[out.length - 1];
     if ((b - a) * long < LEAST || !within(rings, x + (dx * (a + b)) / 2, y + (dy * (a + b)) / 2)) continue;
     if (last && (a - last[1]) * long < LEAST) last[1] = b;
@@ -64,69 +73,176 @@ export const stretches = (rings: number[][], ax: number, ay: number, bx: number,
   }
   return out;
 };
-export const opened = (given: Walls, own: readonly number[], list: readonly Through[]): Walls => {
-  const mine = new Map<number, Through[]>();
-  for (const t of list) {
-    const b = own.indexOf(t.house);
-    if (b >= 0) mine.set(b, [...(mine.get(b) ?? []), t]);
+const roomBox = (rings: number[][]): number[] => {
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    for (let k = 0; k < ring.length; k += 2) {
+      const x = ring[k],
+        y = ring[k + 1];
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
   }
+  return [x0, y0, x1, y1];
+};
+const throughsBy = (own: readonly number[], list: readonly Through[]): Map<number, Through[]> => {
+  const mine = new Map<number, Through[]>();
+  for (let k = 0; k < list.length; k += 1) {
+    const t = list[k],
+      b = own.indexOf(t.house);
+    if (b < 0) continue;
+    const had = mine.get(b);
+    if (had) had.push(t);
+    else mine.set(b, [t]);
+  }
+  return mine;
+};
+const boxesOf = (mine: Map<number, Through[]>): Map<Through, number[]> => {
+  const boxes = new Map<Through, number[]>();
+  for (const group of mine.values())
+    for (let k = 0; k < group.length; k += 1) if (!boxes.has(group[k])) boxes.set(group[k], roomBox(group[k].room));
+  return boxes;
+};
+const cutsInto = (cuts: number[], group: Through[] | undefined, boxes: Map<Through, number[]>, row: number[]): void => {
+  if (!group) return;
+  const ax = row[0],
+    ay = row[1],
+    bx = row[2],
+    by = row[3],
+    from = row[4],
+    base = row[6],
+    minX = Math.min(ax, bx) - INSIDE,
+    maxX = Math.max(ax, bx) + INSIDE,
+    minY = Math.min(ay, by) - INSIDE,
+    maxY = Math.max(ay, by) + INSIDE;
+  for (let g = 0; g < group.length; g += 1) {
+    const t = group[g];
+    if (t.z - base <= from) continue;
+    if (t.whole) {
+      cuts.push(0, 1, t.z);
+      continue;
+    }
+    const box = boxes.get(t)!;
+    if (maxX < box[0] || minX > box[2] || maxY < box[1] || minY > box[3]) continue;
+    const found = stretches(t.room, ax, ay, bx, by);
+    for (let s = 0; s < found.length; s += 1) cuts.push(found[s][0], found[s][1], t.z);
+  }
+};
+const sortCuts = (cuts: number[]): void => {
+  for (let j = 3; j < cuts.length; j += 3) {
+    const p = cuts[j],
+      q = cuts[j + 1],
+      z = cuts[j + 2];
+    let i = j - 3;
+    while (i >= 0 && cuts[i] > p) {
+      cuts[i + 3] = cuts[i];
+      cuts[i + 4] = cuts[i + 1];
+      cuts[i + 5] = cuts[i + 2];
+      i -= 3;
+    }
+    cuts[i + 3] = p;
+    cuts[i + 4] = q;
+    cuts[i + 5] = z;
+  }
+};
+interface Lists {
+  walls: number[];
+  feet: number[];
+  low: number[];
+}
+const emit = (out: Lists, row: number[], p: number, q: number, z: number | null): void => {
+  const ax = row[0],
+    ay = row[1],
+    bx = row[2],
+    by = row[3],
+    from = row[4],
+    to = row[5],
+    base = row[6],
+    b = row[7];
+  if (q - p < 1e-4 || (z !== null && z - base >= to)) return;
+  out.walls.push(
+    ax + (bx - ax) * p,
+    ay + (by - ay) * p,
+    ax + (bx - ax) * q,
+    ay + (by - ay) * q,
+    z === null ? from : z - base,
+    to,
+    base,
+    b,
+  );
+  if (z === null) out.feet.push(row[8], row[9]);
+  else out.feet.push(AIR, 0);
+  out.low.push(z === null ? row[10] : z - base);
+};
+export const opened = (given: Walls, own: readonly number[], list: readonly Through[]): Walls => {
+  const mine = throughsBy(own, list);
   if (!mine.size) return given;
-  const walls: number[] = [],
-    feet: number[] = [],
-    low: number[] = [];
+  const boxes = boxesOf(mine),
+    out: Lists = { walls: [], feet: [], low: [] },
+    cuts: number[] = [],
+    row: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (let k = 0; k < given.walls.length; k += 8) {
-    const [ax, ay, bx, by, from, to, base, b] = given.walls.subarray(k, k + 8),
-      foot = given.feet.subarray(k / 4, k / 4 + 2),
-      least = given.low?.[k / 8] ?? 0,
-      cuts = (mine.get(b) ?? [])
-        .flatMap((t) =>
-          t.z - base <= from
-            ? []
-            : t.whole
-              ? [[0, 1, t.z] as const]
-              : stretches(t.room, ax, ay, bx, by).map(([p, q]) => [p, q, t.z] as const),
-        )
-        .sort((p, q) => p[0] - q[0]);
-    const put = (p: number, q: number, z: number | null) => {
-      if (q - p < 1e-4 || (z !== null && z - base >= to)) return;
-      walls.push(
-        ax + (bx - ax) * p,
-        ay + (by - ay) * p,
-        ax + (bx - ax) * q,
-        ay + (by - ay) * q,
-        z === null ? from : z - base,
-        to,
-        base,
-        b,
-      );
-      feet.push(...(z === null ? foot : [AIR, 0]));
-      low.push(z === null ? least : z - base);
-    };
+    for (let c = 0; c < 8; c += 1) row[c] = given.walls[k + c];
+    row[8] = given.feet[k / 4];
+    row[9] = given.feet[k / 4 + 1];
+    row[10] = given.low ? (given.low[k / 8] ?? 0) : 0;
+    cuts.length = 0;
+    cutsInto(cuts, mine.get(row[7]), boxes, row);
+    sortCuts(cuts);
     let done = 0;
-    for (const [p, q, z] of cuts) {
+    for (let j = 0; j < cuts.length; j += 3) {
+      const p = cuts[j],
+        q = cuts[j + 1],
+        z = cuts[j + 2];
       if (q <= done) continue;
-      put(done, Math.max(done, p), null);
-      put(Math.max(done, p), q, z);
+      emit(out, row, done, Math.max(done, p), null);
+      emit(out, row, Math.max(done, p), q, z);
       done = q;
     }
-    put(done, 1, null);
+    emit(out, row, done, 1, null);
   }
-  return { walls: Float32Array.from(walls), feet: Float32Array.from(feet), low: given.low && Float32Array.from(low) };
+  return {
+    walls: Float32Array.from(out.walls),
+    feet: Float32Array.from(out.feet),
+    low: given.low && Float32Array.from(out.low),
+  };
 };
 export const below = (lid: number | null, foot: number | null, up: number): boolean =>
   lid !== null && (foot === null || foot + up < lid);
+const boundsOf = (rings: number[][]): number[] => {
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (let r = 0; r < rings.length; r += 1) {
+    const ring = rings[r];
+    for (let k = 0; k < ring.length; k += 2) {
+      x0 = Math.min(x0, ring[k]);
+      x1 = Math.max(x1, ring[k]);
+      y0 = Math.min(y0, ring[k + 1]);
+      y1 = Math.max(y1, ring[k + 1]);
+    }
+  }
+  return [x0, y0, x1, y1];
+};
 export const finder = <T>(list: readonly T[], shape: (one: T) => number[][]) => {
   const cells = new Map<number, T[]>(),
     cell = (v: number) => Math.floor(v / CELL);
-  for (const one of list) {
-    const all = shape(one).flat(),
-      xs = all.filter((_, k) => k % 2 === 0),
-      ys = all.filter((_, k) => k % 2 === 1);
-    for (let a = cell(Math.min(...xs)); a <= cell(Math.max(...xs)); a += 1)
-      for (let b = cell(Math.min(...ys)); b <= cell(Math.max(...ys)); b += 1) {
-        const had = cells.get(cellOf(a, b));
+  for (let li = 0; li < list.length; li += 1) {
+    const one = list[li],
+      [x0, y0, x1, y1] = boundsOf(shape(one));
+    for (let a = cell(x0); a <= cell(x1); a += 1)
+      for (let b = cell(y0); b <= cell(y1); b += 1) {
+        const key = cellOf(a, b),
+          had = cells.get(key);
         if (had) had.push(one);
-        else cells.set(cellOf(a, b), [one]);
+        else cells.set(key, [one]);
       }
   }
   return (x: number, y: number): T | null => {
