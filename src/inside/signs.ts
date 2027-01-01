@@ -169,5 +169,6 @@ export const plates = (list: readonly Sign[]): THREE.Mesh | null => {
   sheet.setIndex(index);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
+  sheet.addEventListener("dispose", () => map.dispose());
   return new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }));
 };

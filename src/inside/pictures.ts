@@ -42,10 +42,18 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
     m.position.set(t.at[0] + Math.cos(t.turn) * OUT, foot(t) + high / 2, -(t.at[1] + Math.sin(t.turn) * OUT));
     m.rotation.y = t.turn + Math.PI / 2;
     all.add(m);
+    let gone = false;
+    look.addEventListener("dispose", () => {
+      gone = true;
+    });
     loader
       .loadAsync(`/models/art/${t.picture}.webp`)
       .then((got) => smaller(got, "painting"))
       .then((picture) => {
+        if (gone) {
+          picture.close();
+          return;
+        }
         const map = Object.assign(new THREE.Texture(picture), {
           colorSpace: THREE.SRGBColorSpace,
           anisotropy: 8,
@@ -56,6 +64,7 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
           picture.close();
           map.onUpdate = null;
         };
+        look.addEventListener("dispose", () => map.dispose());
         look.map = map;
         look.color.set("#ffffff");
       })
