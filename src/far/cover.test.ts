@@ -1,6 +1,8 @@
 import { dice } from "../core/chance.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { shareOf } from "../draw/drawn.ts";
+import rules from "../draw/drawn.json" with { type: "json" };
 import { CELL, covering, type Loaded, WORLD } from "./cover.ts";
 
 const FORGET = 1150;
@@ -104,4 +106,18 @@ test("while the wave runs, a ready block is handed over at once and the wave alo
   const after = owners(cover.nodes(eye));
   assert.equal(after.get("1,0"), undefined, "the wave is over: only the block draws this spot");
   assert.equal(after.get("2,0"), 1);
+});
+
+test("the far city comes in larger squares on a phone, still without a gap, and a computer keeps its squares", () => {
+  const cover = covering(FORGET),
+    eye = { x: 100, y: -300, up: 2 },
+    on = (lines: number) => cover.nodes(eye, shareOf(rules.far, lines)),
+    computer = on(Number.POSITIVE_INFINITY);
+  assert.deepEqual(computer, cover.nodes(eye));
+  for (const lines of [257, 343]) {
+    const phone = on(lines);
+    assert.ok(phone.length < computer.length / 2, `${phone.length} of ${computer.length}`);
+    assert.equal(owners(phone).size, ((2 * WORLD) / CELL) ** 2);
+    assert.ok([...owners(phone).values()].every((n) => n === 1));
+  }
 });

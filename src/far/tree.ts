@@ -34,7 +34,7 @@ import { uni } from "../core/core.ts";
 import type { Files } from "./files.ts";
 import type { plan } from "./plan.ts";
 import { goneOf, heightOf, holeOf, ownerAt, season } from "./land.ts";
-import { uSprout } from "./look.ts";
+import { uNearer, uSprout } from "./look.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -46,6 +46,9 @@ const ROW = 16,
 const me = uniform(new THREE.Vector3()).onRenderUpdate((_, self) => self.value.copy(uni.uMe.value));
 const sprout = uniform(0).onRenderUpdate((_, self) => {
   self.value = uSprout.value;
+});
+const nearer = uniform(1).onRenderUpdate((_, self) => {
+  self.value = uNearer.value;
 });
 const sproutAt = (p: V2): F => {
   const t = clamp(sprout.sub(p.distance(me.xy)).div(sprout.mul(0.25).add(60)), 0, 1) as F;
@@ -183,7 +186,7 @@ const treeParts =
       up = heightOf(high, files.heights[0].map),
       foot = vec3(place.at.x, up(place.at), place.at.y.negate()) as V3,
       eye = cameraPosition.sub(foot) as V3,
-      grow = smoothstep(4.4, 6.0, eye.length().div(rawNode.z)) as F,
+      grow = smoothstep(4.4, 6.0, eye.length().div(rawNode.z.mul(nearer))) as F,
       dream = dreamAt(place.at),
       tall = place.tall
         .mul(place.tone.x.mul(0.6).add(0.75))
