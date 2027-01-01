@@ -12,7 +12,7 @@ import { oldWave, past } from "../core/past";
 import { drives as ways, kerbs } from "../road/roads";
 import { keep, type Pace } from "../transit/pace";
 import { type Person, type Plan, queue } from "../transit/queue";
-import { type Box, sight } from "../transit/sight";
+import { type Box, sight, type Solid } from "../transit/sight";
 import { type Moment, spot, type Spot, type Trip } from "../transit/timetable";
 import { garage, packed, type Vehicle } from "../traffic/wheels";
 import { type Berth, placed } from "../seats/aboard.ts";
@@ -41,7 +41,7 @@ interface Pair extends Guided {
   teams: [Team, Team];
   slot: number;
 }
-type Coach = Box & { team?: Team };
+type Coach = Solid & { team?: Team };
 interface Tram extends Car {
   by: "electric" | "horse";
   rule: Rule;
@@ -162,7 +162,8 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
             crew: k + (by === "horse" ? 40 : 0),
             boxes: [
               {
-                ...(by === "electric" && { model: "tram", tall: 3.5 }),
+                model: by === "horse" ? "horsecar" : "tram",
+                tall: by === "horse" ? body.tall : 3.5,
                 id: by === "horse" ? "horsecar" : "tram",
                 x: 1e9,
                 y: 0,

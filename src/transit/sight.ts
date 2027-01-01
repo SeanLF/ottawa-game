@@ -1,8 +1,6 @@
 import { apart } from "../road/junction.ts";
 import { type Path, spot } from "./timetable.ts";
 
-export const coaches = (all: readonly Box[]): (Box & { model: string; tall: number })[] =>
-  all.filter((b): b is Box & { model: string; tall: number } => b.model !== undefined && b.tall !== undefined);
 export interface Box {
   id?: string;
   own?: number;
@@ -20,6 +18,7 @@ export interface Box {
   v: number;
   door?: number;
 }
+export type Solid = Box & { tall: number; model: string };
 export interface Lights {
   at: (x: number, y: number) => number[];
   green: (light: number, dx: number, dy: number) => boolean;
