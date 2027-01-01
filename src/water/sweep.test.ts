@@ -224,8 +224,8 @@ test("old and new face, sweep and beam agree bit for bit on random inputs", () =
         s: k * rnd() * 3,
       })),
       edges = Array.from({ length: Math.floor(rnd() * 3) }, (_, k) => ({
-        a: [rnd() * 3, rnd() < 0.5 ? "top" : "level", rnd() * 2] as Point,
-        b: [rnd() * 3, rnd() < 0.5 ? "top" : "level", rnd() * 2] as Point,
+        a: [rnd() * 3, rnd() < 0.5 ? "top" : "level", rnd() * 4 - 2] as Point,
+        b: [rnd() * 3, rnd() < 0.5 ? "top" : "level", rnd() * 4 - 2] as Point,
         kind: 10 + k,
       })),
       show = Math.floor(rnd() * 4),

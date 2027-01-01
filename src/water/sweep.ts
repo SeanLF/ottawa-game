@@ -201,8 +201,9 @@ export const sweep = (
 ) => {
   stripSides(h, nodes, edges, show, scale);
   if (!edges.length) return;
-  const outline: Point[] = [edges[0].a];
-  let deepest = 0;
+  const first = edges[0].a,
+    outline: Point[] = [first];
+  let deepest = first[1] === "level" ? Math.min(0, first[2]) : 0;
   for (let e = 0; e < edges.length; e += 1) {
     outline.push(edges[e].b);
     const p = edges[e].b;

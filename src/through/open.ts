@@ -73,7 +73,7 @@ export const stretches = (rings: number[][], ax: number, ay: number, bx: number,
   }
   return out;
 };
-const roomBox = (rings: number[][]): number[] => {
+const boundsOf = (rings: number[][]): number[] => {
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
@@ -81,12 +81,10 @@ const roomBox = (rings: number[][]): number[] => {
   for (let r = 0; r < rings.length; r += 1) {
     const ring = rings[r];
     for (let k = 0; k < ring.length; k += 2) {
-      const x = ring[k],
-        y = ring[k + 1];
-      if (x < x0) x0 = x;
-      if (x > x1) x1 = x;
-      if (y < y0) y0 = y;
-      if (y > y1) y1 = y;
+      x0 = Math.min(x0, ring[k]);
+      x1 = Math.max(x1, ring[k]);
+      y0 = Math.min(y0, ring[k + 1]);
+      y1 = Math.max(y1, ring[k + 1]);
     }
   }
   return [x0, y0, x1, y1];
@@ -106,7 +104,7 @@ const throughsBy = (own: readonly number[], list: readonly Through[]): Map<numbe
 const boxesOf = (mine: Map<number, Through[]>): Map<Through, number[]> => {
   const boxes = new Map<Through, number[]>();
   for (const group of mine.values())
-    for (let k = 0; k < group.length; k += 1) if (!boxes.has(group[k])) boxes.set(group[k], roomBox(group[k].room));
+    for (let k = 0; k < group.length; k += 1) if (!boxes.has(group[k])) boxes.set(group[k], boundsOf(group[k].room));
   return boxes;
 };
 const cutsInto = (cuts: number[], group: Through[] | undefined, boxes: Map<Through, number[]>, row: number[]): void => {
@@ -215,22 +213,6 @@ export const opened = (given: Walls, own: readonly number[], list: readonly Thro
 };
 export const below = (lid: number | null, foot: number | null, up: number): boolean =>
   lid !== null && (foot === null || foot + up < lid);
-const boundsOf = (rings: number[][]): number[] => {
-  let x0 = Infinity,
-    y0 = Infinity,
-    x1 = -Infinity,
-    y1 = -Infinity;
-  for (let r = 0; r < rings.length; r += 1) {
-    const ring = rings[r];
-    for (let k = 0; k < ring.length; k += 2) {
-      x0 = Math.min(x0, ring[k]);
-      x1 = Math.max(x1, ring[k]);
-      y0 = Math.min(y0, ring[k + 1]);
-      y1 = Math.max(y1, ring[k + 1]);
-    }
-  }
-  return [x0, y0, x1, y1];
-};
 export const finder = <T>(list: readonly T[], shape: (one: T) => number[][]) => {
   const cells = new Map<number, T[]>(),
     cell = (v: number) => Math.floor(v / CELL);

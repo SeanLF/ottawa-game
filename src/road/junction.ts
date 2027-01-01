@@ -266,6 +266,7 @@ export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][
 };
 const narrows = (roads: Road[], trim: number[]): Set<number> => {
   const out = new Set<number>(),
+    met: number[] = [],
     first = new Int32Array(trim.length).fill(-1),
     second = new Int32Array(trim.length).fill(-1),
     count = new Uint8Array(trim.length);
@@ -275,12 +276,14 @@ const narrows = (roads: Road[], trim: number[]): Set<number> => {
     for (let end = 0; end < 2; end += 1) {
       const n = w.ends[end],
         arm = k * 2 + end;
-      if (count[n] === 0) first[n] = arm;
-      else if (count[n] === 1) second[n] = arm;
+      if (count[n] === 0) {
+        first[n] = arm;
+        met.push(n);
+      } else if (count[n] === 1) second[n] = arm;
       if (count[n] < 3) count[n] += 1;
     }
   }
-  for (let n = 0; n < trim.length; n += 1) {
+  for (const n of met) {
     if (trim[n] || count[n] !== 2) continue;
     const a = roads[first[n] >> 1],
       x = first[n] & 1,

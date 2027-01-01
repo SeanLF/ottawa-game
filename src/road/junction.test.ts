@@ -604,6 +604,7 @@ test("seek and boxes find the same crossings in the same order as before on rand
   const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   for (let n = 0; n < 2000; n += 1) {
     const count = 2 + Math.floor(next() * 5),
+      names = Array.from({ length: count + 1 }, (_, k) => [next(), k]).sort((a, b) => a[0] - b[0]),
       roads: Road[] = [];
     for (let k = 0; k < count; k += 1) {
       const x = -60 + next() * 120,
@@ -616,7 +617,7 @@ test("seek and boxes find the same crossings in the same order as before on rand
       if (next() < 0.4) at.push(x + (next() - 0.5) * 20, y + (next() - 0.5) * 20);
       at.push(x + dx / 2, y + dy / 2);
       roads.push(
-        road(k, k + 1, at, {
+        road(names[k][1], names[k + 1][1], at, {
           lanes: [1 + Math.floor(next() * 2), next() < 0.5 ? 1 : 0],
           wide: 2 + next() * 4,
           rank: Math.floor(next() * 4) - 1,
