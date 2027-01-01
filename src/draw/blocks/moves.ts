@@ -3,6 +3,9 @@ import type * as THREE from "three";
 export const MOVING = 4;
 const all = new Set<THREE.Object3D>();
 export const moves = <O extends THREE.Object3D>(o: O): O => {
+  (o as THREE.EventDispatcher<{ dispose: object }>).addEventListener("dispose", () => {
+    all.delete(o);
+  });
   o.castShadow = true;
   o.layers.enable(MOVING);
   all.add(o);

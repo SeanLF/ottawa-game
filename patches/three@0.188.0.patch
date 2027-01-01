@@ -35,7 +35,7 @@ index bcedf5d02069be1169fd6f9a6fbf01f845954ce3..ab3464920c0c3ee36cfedbda78ccadeb
  		scene.matrixWorldAutoUpdate = currentMatrixWorldAutoUpdate;
  
 diff --git a/build/three.webgpu.js b/build/three.webgpu.js
-index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27918ff69f 100644
+index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..a2b46d181d12d2fe28f6d6ac504798d37dcdf618 100644
 --- a/build/three.webgpu.js
 +++ b/build/three.webgpu.js
 @@ -5912,7 +5912,9 @@ class RenderObject {
@@ -49,7 +49,16 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  			this._geometries.deleteVertexState( this );
  
  			// clear geometry cache attributes
-@@ -5947,6 +5949,8 @@ class RenderObject {
+@@ -5920,6 +5922,8 @@ class RenderObject {
+ 			this.attributes = null;
+ 			this.attributesId = null;
+ 
++			this.dispose();
++
+ 		};
+ 
+ 		/**
+@@ -5947,6 +5951,8 @@ class RenderObject {
  
  		};
  
@@ -58,7 +67,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  		this.object.addEventListener( 'dispose', this.onObjectDispose );
  		this.material.addEventListener( 'dispose', this.onMaterialDispose );
  		this.geometry.addEventListener( 'dispose', this.onGeometryDispose );
-@@ -9177,9 +9181,7 @@ class Bindings extends DataMap {
+@@ -9177,9 +9183,7 @@ class Bindings extends DataMap {
  	 */
  	deleteForRender( renderObject ) {
  
@@ -69,7 +78,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  		this.delete( renderObject );
  
-@@ -17110,6 +17112,89 @@ class NodeBuilder {
+@@ -17110,6 +17114,89 @@ class NodeBuilder {
  
  	}
  
@@ -159,7 +168,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  	/**
  	 * Returns a uniform representation which is later used for UBO generation and rendering.
  	 *
-@@ -18802,13 +18887,43 @@ class NodeManager extends DataMap {
+@@ -18802,13 +18889,43 @@ class NodeManager extends DataMap {
  
  	}
  
@@ -205,7 +214,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  		const renderObjectData = this.get( renderObject );
  
-@@ -18824,34 +18939,90 @@ class NodeManager extends DataMap {
+@@ -18824,34 +18941,90 @@ class NodeManager extends DataMap {
  
  			if ( nodeBuilderState === undefined ) {
  
@@ -214,19 +223,21 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
 -				try {
 +					let nodeBuilder = run( () => this._createNodeBuilder( renderObject, renderObject.material ) );
-+
-+					try {
  
 -					nodeBuilder.build();
-+						if ( yieldFn !== null ) {
++					try {
  
 -				} catch ( e ) {
++						if ( yieldFn !== null ) {
++
 +							await nodeBuilder.buildAsync( yieldFn, run );
 +
 +						} else {
 +
 +							nodeBuilder.build();
-+
+ 
+-					nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
+-					nodeBuilder.build();
 +						}
 +
 +					} catch ( e ) {
@@ -235,19 +246,17 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
 +
 +						nodeBuilder = run( () => this._createNodeBuilder( renderObject, new NodeMaterial() ) );
  
--					nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
--					nodeBuilder.build();
+-					let stackTrace = e.stackTrace;
 +						if ( yieldFn !== null ) {
  
--					let stackTrace = e.stackTrace;
+-					if ( ! stackTrace && e.stack ) {
 +							await nodeBuilder.buildAsync( yieldFn, run );
  
--					if ( ! stackTrace && e.stack ) {
+-						// Capture stack trace for JavaScript errors
 +						} else {
 +
 +							nodeBuilder.build();
- 
--						// Capture stack trace for JavaScript errors
++
 +						}
  
 -						stackTrace = new StackTrace( e.stack );
@@ -288,16 +297,16 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
 +					let nodeBuilder = this._createNodeBuilder( renderObject, renderObject.material );
 +
 +					try {
++
++						nodeBuilder.build();
++
++					} catch ( e ) {
  
 -				nodeBuilderState = this._createNodeBuilderState( nodeBuilder );
++						nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
 +						nodeBuilder.build();
  
 -				if ( nodeBuilder.objectSpecific === false ) nodeBuilderCache.set( cacheKey, nodeBuilderState );
-+					} catch ( e ) {
-+
-+						nodeBuilder = this._createNodeBuilder( renderObject, new NodeMaterial() );
-+						nodeBuilder.build();
-+
 +						this._reportBuildError( e );
 +
 +					}
@@ -310,7 +319,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  			}
  
-@@ -18865,6 +19036,29 @@ class NodeManager extends DataMap {
+@@ -18865,6 +19038,29 @@ class NodeManager extends DataMap {
  
  	}
  
@@ -340,7 +349,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  	/**
  	 * Deletes the given object from the internal data map
  	 *
-@@ -24105,7 +24299,9 @@ const _maxCompilingPipelines = 16;
+@@ -24105,7 +24301,9 @@ const _maxCompilingPipelines = 16;
   */
  class CompileScheduler {
  
@@ -351,7 +360,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  		this.lastYieldTime = performance.now();
  
-@@ -24118,7 +24314,7 @@ class CompileScheduler {
+@@ -24118,7 +24316,7 @@ class CompileScheduler {
  	 */
  	needsYield() {
  
@@ -360,7 +369,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  	}
  
-@@ -24846,6 +25042,13 @@ class Renderer {
+@@ -24846,6 +25044,13 @@ class Renderer {
  		 */
  		this._precompilationState = null;
  
@@ -374,7 +383,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  		/**
  		 * The compute nodes being compiled by `compileComputeAsync()`, mapped to the node
  		 * version being compiled and its compilation, so later calls can wait on it.
-@@ -25292,32 +25495,7 @@ class Renderer {
+@@ -25292,32 +25497,7 @@ class Renderer {
  			}
  
  			const pipelinePromises = [];
@@ -408,7 +417,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  			if ( pipelinePromises.length > 0 ) {
  
-@@ -25346,6 +25524,163 @@ class Renderer {
+@@ -25346,6 +25526,163 @@ class Renderer {
  
  	}
  
@@ -572,7 +581,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  	/**
  	 * Returns the renderer state a precompilation depends on.
  	 *
-@@ -28282,6 +28617,14 @@ class Renderer {
+@@ -28282,6 +28619,14 @@ class Renderer {
  	_renderObjectDirect( object, material, scene, camera, lightsNode, group, clippingContext, passId ) {
  
  		const renderObject = this._objects.get( object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId );
@@ -587,7 +596,7 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  		renderObject.drawRange = object.geometry.drawRange;
  		renderObject.group = group;
  
-@@ -28327,9 +28670,11 @@ class Renderer {
+@@ -28327,9 +28672,11 @@ class Renderer {
  
  			if ( refreshType !== RenderObjectRefreshType.NONE ) this._nodes.updateAfter( renderObject );
  
@@ -601,3 +610,16 @@ index 56cd17d29de6ab47a00c89b4fbdbfd5ff40dc561..e082de85a64db68a6243f7d0ac27cd27
  
  		}
  
+diff --git a/src/renderers/common/RenderObject.js b/src/renderers/common/RenderObject.js
+index 27277ae09d13829825f1fe874a6e7bfd1ef7e8b2..59df38893c88387092e674f8860b5b3c19c92097 100644
+--- a/src/renderers/common/RenderObject.js
++++ b/src/renderers/common/RenderObject.js
+@@ -383,6 +383,8 @@ class RenderObject {
+ 			this.attributes = null;
+ 			this.attributesId = null;
+ 
++			this.dispose();
++
+ 		};
+ 
+ 		/**

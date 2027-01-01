@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf } from "../core/room.ts";
+import { bodyAt, clearOf } from "../core/room.ts";
 import { walled } from "../player/cover.ts";
 import { closing, on, opened, type Plan, type Point, type Room, rules, type Segment } from "./plan.ts";
 
@@ -166,7 +166,7 @@ test("a look at 0.8 m meets the glass of the railing", () => {
   assert.ok(Math.abs((met?.t ?? 0) - 2) < 1e-6);
 });
 test("a shot over a railing passes, one at the glass does not", () => {
-  const list = [{ edges: above.edges, bodies: above.bodies }];
+  const list = [{ edges: above.edges }];
   assert.equal(walled(list, [5, 0, 15.9], [11, 0, 15.9]), false);
   assert.equal(walled(list, [5, 0, 15.4], [11, 0, 15.4]), true);
 });
@@ -177,14 +177,14 @@ test("walking into a railing stops him, on a floor and at the head of an escalat
     [14, 6, -0.08],
   ]) {
     let at: [number, number] = [x, y];
-    for (let k = 0; k < 60; k += 1) at = clearOf([above], at[0] + dx, at[1], 14.6 + 1.7, 0.42);
+    for (let k = 0; k < 60; k += 1) at = clearOf([above], at[0] + dx, at[1], bodyAt(14.6, 0, 1.7), 0.42);
     assert.ok(dx > 0 ? at[0] < 5.6 : at[0] > 12.4, `ended at ${at.map((v) => v.toFixed(2))}`);
   }
 });
-test("a standing body is held by the height for bodies, the glass alone would let it over", () => {
-  const head = 14.6 + 1.7;
-  assert.notDeepEqual(clearOf([above], 5.9, 0, head, 0.42), [5.9, 0]);
-  assert.deepEqual(clearOf([{ edges: above.edges }], 5.9, 0, head, 0.42), [5.9, 0]);
+test("a railing holds his body as high as it is drawn and no higher", () => {
+  const at = (up: number): [number, number] => clearOf([above], 5.9, 0, bodyAt(14.6, up, 1.7), 0.42);
+  assert.notDeepEqual(at(1.05), [5.9, 0]);
+  assert.deepEqual(at(1.15), [5.9, 0]);
 });
 test("a click on another floor is refused when a railing stands between, and goes down the escalator", () => {
   assert.equal(above.straight([5, 0, 14.6], [11, 0], 10), false);

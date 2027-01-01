@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
-import { MOVING, moves, shown, without } from "./moves.ts";
+import { MOVING, movingBranches, moves, shown, without } from "./moves.ts";
 
 test("a moving thing casts into its own map and is left out of the one for things that stand still", () => {
   const dog = moves(new THREE.Object3D()),
@@ -17,6 +17,18 @@ test("a moving thing casts into its own map and is left out of the one for thing
     }),
   );
   assert.equal(dog.castShadow, true);
+});
+
+test("a moving thing that is disposed is let go, so a hall left behind keeps nobody", () => {
+  const scene = new THREE.Scene(),
+    layers = new THREE.Layers(),
+    folk = Array.from({ length: 3 }, () =>
+      moves(new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), 1)),
+    );
+  scene.add(...folk);
+  assert.equal(movingBranches(scene, layers, 0)?.length, 3);
+  for (const one of folk) one.dispose();
+  assert.equal(movingBranches(scene, layers, 0)?.length, 0);
 });
 
 test("showing a streamed thing again keeps it in the map for moving things", () => {

@@ -17,6 +17,9 @@ import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { goneFrom } from "./gone.ts";
 import { LampLighting } from "./lamplight";
+import { keepsShaders } from "./kept.ts";
+import most from "./kept.json" with { type: "json" };
+import { unlessLeft } from "./left.ts";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
 import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
@@ -140,9 +143,9 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const behind = (): void => {
       const { _nodes: nodes, _pipelines: line, _attributes: lists } = real as unknown as Inner,
         forget = lists.delete.bind(lists),
-        make = line.getForRender.bind(line),
+        make = keepsShaders(line.getForRender.bind(line), nodes.nodeBuilderCache, most),
         quiet = resting(nodes),
-        had = new WeakMap<object, unknown>();
+        had = new WeakMap<object, ReturnType<typeof make>>();
       lists.delete = (list) => {
         gone(list);
         return forget(list);
@@ -221,13 +224,15 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   let preparing: Promise<unknown> = Promise.resolve();
   preparesRoomsWith((scene, camera, meshes) => {
     const room = { kind: "room" as const, scene, camera: camera as THREE.PerspectiveCamera };
+    const left = (): boolean => dropped.has(scene);
     const job = preparing.then(async () => {
-      if (dropped.has(scene)) return;
-      await compilePassObjects(real, roomPass(room), scene, camera, meshes);
-      if (street && !dropped.has(scene)) {
+      if (left()) return;
+      await unlessLeft(compilePassObjects(real, roomPass(room), scene, camera, meshes), meshes, left);
+      if (street && !left()) {
         const { scene: outside, camera: eye } = street;
         const { pass } = streets.get(outside, () => once(real, outside, eye, TONE));
-        await compilePassObjects(real, pass, outside, eye, portals.shaders(room));
+        const doors = portals.shaders(room);
+        await unlessLeft(compilePassObjects(real, pass, outside, eye, doors), doors, left);
       }
     });
     preparing = job.catch(() => {});

@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  three@0.188.0: 3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248
+  three@0.188.0: e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695
 
 importers:
 
@@ -265,19 +265,19 @@ importers:
         version: 3.0.2
       stats-gl:
         specifier: ^4.2.3
-        version: 4.2.3(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248))
+        version: 4.2.3(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695))
       suncalc:
         specifier: ^2.1.4
         version: 2.1.4
       three:
         specifier: ^0.188.0
-        version: 0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)
+        version: 0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)
       three-mesh-bvh:
         specifier: ^0.10.1
-        version: 0.10.1(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248))
+        version: 0.10.1(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695))
       three.quarks:
         specifier: ^0.18.0
-        version: 0.18.0(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248))
+        version: 0.18.0(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695))
       tinyqueue:
         specifier: ^3.0.0
         version: 3.0.0
@@ -296,7 +296,7 @@ importers:
         version: 2.6.12
       '@dgreenheck/ez-tree':
         specifier: 1.1.0
-        version: 1.1.0(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248))
+        version: 1.1.0(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695))
       '@swc/core':
         specifier: 1.16.32
         version: 1.16.32
@@ -3350,9 +3350,9 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@dgreenheck/ez-tree@1.1.0(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248))':
+  '@dgreenheck/ez-tree@1.1.0(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695))':
     dependencies:
-      three: 0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)
+      three: 0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)
 
   '@dimforge/rapier3d-compat@0.12.0': {}
 
@@ -5686,9 +5686,9 @@ snapshots:
 
   source-map-js@1.3.0: {}
 
-  stats-gl@4.2.3(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)):
+  stats-gl@4.2.3(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)):
     optionalDependencies:
-      three: 0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)
+      three: 0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)
 
   std-env@4.3.0: {}
 
@@ -5710,16 +5710,16 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  three-mesh-bvh@0.10.1(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)):
+  three-mesh-bvh@0.10.1(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)):
     dependencies:
-      three: 0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)
+      three: 0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)
 
-  three.quarks@0.18.0(three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)):
+  three.quarks@0.18.0(three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)):
     dependencies:
       quarks.core: 0.18.0
-      three: 0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248)
+      three: 0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695)
 
-  three@0.188.0(patch_hash=3899527bda840addce29d86466467ff0be9e4cb0e244019241f212cebe686248): {}
+  three@0.188.0(patch_hash=e6a6a5346b45b60b58a8ebb7333ebe12917d5405931e1a94804d418412b78695): {}
 
   tinybench@6.2.6: {}
 
