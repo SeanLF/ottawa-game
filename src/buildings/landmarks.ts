@@ -21,6 +21,7 @@ import { surface as planks } from "../bridge/decks";
 import { firm } from "./firm";
 import { type Shape, shapeOf } from "./modelled";
 import { raise } from "../bridge/raised";
+import { railOfFile } from "../bridge/rails.ts";
 import { climb } from "../steps";
 import { pierceMore } from "../through";
 import halls from "../transit/halls.json" with { type: "json" };
@@ -251,7 +252,12 @@ export const landmarks = async (scene: THREE.Scene) => {
         r: m.r,
         stands,
       });
-    raise(m.decks ?? [], m.edges ?? [], { later, stands, alone: m.only !== undefined });
+    raise(m.decks ?? [], m.edges ?? [], {
+      later,
+      stands,
+      alone: m.only !== undefined,
+      rail: railOfFile(m.file),
+    });
   }
   pierceMore([...ways, ...list.flatMap((m) => m.through ?? [])]);
   quieten(list);

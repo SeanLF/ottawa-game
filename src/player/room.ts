@@ -1,4 +1,4 @@
-import { type Body, bodyAt, clearOf, type Edges, farFromWalls, STRIDE, wallsNear } from "../core/room.ts";
+import { type Body, bodyAt, clearOf, type Edges, farFromWalls, rideAt, STRIDE, wallsNear } from "../core/room.ts";
 
 const ROOM = 0.5,
   SIDES = [
@@ -29,9 +29,10 @@ interface Stands {
   hop: number;
   high: number;
   climb?: number;
+  rides?: boolean;
 }
-export const stature = ({ eye, roof, lift, hop, high, climb = 0 }: Stands): Body =>
-  bodyAt(eye + roof + climb, lift - roof + hop, high - climb, roof ? STRIDE.roof : STRIDE.ground);
+export const stature = ({ eye, roof, lift, hop, high, climb = 0, rides = false }: Stands): Body =>
+  (rides ? rideAt : bodyAt)(eye + roof + climb, lift - roof + hop, high - climb, roof ? STRIDE.roof : STRIDE.ground);
 
 const WIDE = 0.7,
   SLIM = 0.42;

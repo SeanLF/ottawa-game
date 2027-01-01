@@ -43,6 +43,11 @@ export const bodyAt = (floor: number, up: number, brow: number, stride = STRIDE.
   feet: floor + Math.max(up, stride),
   head: floor + up + brow,
 });
+const HOPS = 1.5;
+export const rideAt = (floor: number, up: number, brow: number, stride = STRIDE.ground): Body => ({
+  ...bodyAt(floor, up, brow, stride),
+  ...(up < HOPS && { feet: floor + stride }),
+});
 export const beside = (e: Float32Array, k: number, z: number | Body): boolean => {
   const from = e[k + 4],
     base = e[k + 6],

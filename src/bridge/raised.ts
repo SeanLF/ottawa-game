@@ -1,5 +1,6 @@
 import { type Deck, lay } from "./decks";
 import { railsOf } from "../player/rails";
+import type { RailKind } from "./rails.ts";
 
 export interface Raised {
   rings: Deck["rings"];
@@ -16,10 +17,12 @@ export const raise = (
     later = false,
     alone = false,
     stands = () => true,
+    rail,
   }: {
     later?: boolean;
     alone?: boolean;
     stands?: () => boolean;
+    rail?: RailKind;
   } = {},
 ): void => {
   if (!floors.length && !walls.length) return;
@@ -38,7 +41,10 @@ export const raise = (
       },
       later,
     );
-  all.push({ edges: [...railsOf(floors.map(({ rings }) => ({ rings, truss: [], roads: [] }))), ...walls], stands });
+  all.push({
+    edges: [...railsOf(floors.map(({ rings }) => ({ rings, truss: [], roads: [], rail }))), ...walls],
+    stands,
+  });
 };
 export const raised = (): readonly (readonly number[])[] =>
   all.flatMap(({ edges, stands }) => (stands() ? [edges] : []));

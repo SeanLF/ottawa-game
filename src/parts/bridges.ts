@@ -2,6 +2,7 @@ import { MathUtils } from "three";
 import { readFileSync } from "node:fs";
 import { ShapeUtils, Vector2 } from "three";
 import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old/quay.ts";
+import { RAILS } from "../bridge/rails.ts";
 import { penOf } from "./bands.ts";
 import { frameOf, pen, type sidesOf } from "./classic.ts";
 import type { sheet } from "./sheet.ts";
@@ -454,7 +455,7 @@ const railing = (
   left: number,
   a: number,
   b: number,
-  { crossed, high = 1.12, tone = IRON }: { crossed: boolean; high?: number; tone?: number[] },
+  { crossed, high, tone = IRON }: { crossed: boolean; high: number; tone?: number[] },
   detail: boolean,
 ) => {
   slab(d, frame, level, [a, b], [left - 0.05, left + 0.05], [high - 0.07, high], "bronze", tone);
@@ -638,8 +639,17 @@ export const sappers = (s: Sheet, _x: number, _y: number, detail: boolean) => {
       );
     }
   }
-  railing(d, SAPPERS, lower, -RAIL, 0.6, L - 0.6, { crossed: false }, detail);
-  railing(d, SAPPERS, lower, RAIL, GATE + 0.5, CORNER[1] - 0.6, { crossed: false }, detail);
+  railing(d, SAPPERS, lower, -RAIL, 0.6, L - 0.6, { crossed: false, high: RAILS["sappers-bridge"].top }, detail);
+  railing(
+    d,
+    SAPPERS,
+    lower,
+    RAIL,
+    GATE + 0.5,
+    CORNER[1] - 0.6,
+    { crossed: false, high: RAILS["sappers-bridge"].top },
+    detail,
+  );
   for (const v of [0.4, ARCH.to + 0.4, L - 0.4]) {
     const z = lower(v, -RAIL);
     post(
@@ -799,10 +809,28 @@ export const dufferin = (s: Sheet, _x: number, _y: number, detail: boolean) => {
         "bronze",
         PAINT.map((v) => v * 1.12),
       );
-      railing(d, D, upper, RAIL * e, a, b, { crossed: true, tone: PAINT.map((v) => v * 0.8) }, detail);
+      railing(
+        d,
+        D,
+        upper,
+        RAIL * e,
+        a,
+        b,
+        { crossed: true, high: RAILS["dufferin-bridge"].top, tone: PAINT.map((v) => v * 0.8) },
+        detail,
+      );
     }
   });
-  railing(d, D, upper, RAIL, 3, PIERS[0] - 0.7, { crossed: true, tone: PAINT.map((v) => v * 0.8) }, detail);
+  railing(
+    d,
+    D,
+    upper,
+    RAIL,
+    3,
+    PIERS[0] - 0.7,
+    { crossed: true, high: RAILS["dufferin-bridge"].top, tone: PAINT.map((v) => v * 0.8) },
+    detail,
+  );
   for (const v of [2.6, 12.8]) post(d, D, v, RAIL, upper(v, RAIL) - 1.5, upper(v, RAIL) + 1.4, 0.9, detail);
   parapet(d, D, upper, RAIL, PIERS[3] + 0.7, L);
   parapet(d, D, upper, -RAIL, PIERS[3] + 0.7, CORNER[0]);
@@ -928,5 +956,5 @@ export const wallOf = (s: Sheet, detail: boolean) => {
   const up = (v: number): number => level(v);
   slab(d, frame, up, [0, L], [-0.6, 0.3], [-0.52, 0.03], CUT, DRESSED);
   const rail = (v: number): number => up(v) + 0.03;
-  railing(d, frame, rail, 0.02, 0.6, L - 0.6, { crossed: false, high: 1.05 }, detail);
+  railing(d, frame, rail, 0.02, 0.6, L - 0.6, { crossed: false, high: RAILS["post-office"].top }, detail);
 };

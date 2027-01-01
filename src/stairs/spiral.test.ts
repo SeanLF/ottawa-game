@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf } from "../core/room.ts";
+import { bodyAt, clearOf } from "../core/room.ts";
 import { pointAt, railings, type Spiral, stepOn, tightAt } from "./spiral.ts";
 
 const s: Spiral = {
@@ -76,7 +76,7 @@ const goes = (
       walls,
       x + ((gx - x) / l) * step,
       y + ((gy - y) / l) * step,
-      z + EYES,
+      bodyAt(z, 0, EYES),
       tightAt(s, x, y) ? 0.42 : 0.7,
     );
     z = stepOn(s, x, y, z) ?? (z > 7.4 && (x - s.door[0]) * s.x + (y - s.door[1]) * s.y >= 0 ? 8 : 0);

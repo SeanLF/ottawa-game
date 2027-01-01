@@ -1,0 +1,13 @@
+{
+  "kinds": {
+    "road": { "top": 0.9, "thick": 0.36 },
+    "path": { "top": 0.55, "thick": 0.36 },
+    "spiral": { "top": 1.11, "thick": 0.06 },
+    "kiweki": { "top": 1.135, "thick": 0.03 },
+    "pidaban": { "top": 1.415, "thick": 0.03 },
+    "sappers-bridge": { "top": 1.12, "thick": 0.07 },
+    "dufferin-bridge": { "top": 1.12, "thick": 0.07 },
+    "post-office": { "top": 1.05, "thick": 0.07 }
+  },
+  "sunk": 0.05
+}

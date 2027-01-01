@@ -34,6 +34,12 @@ test("a jump counts the same before and after it becomes a fall", () => {
   assert.deepEqual(heldOff(rail(0.9), { x: 0, y: -0.1 }, stature({ ...him, hop: 1 }), false), [0, -0.1]);
   assert.ok(heldOff(rail(0.9), { x: 0, y: -0.1 }, stature({ ...him, hop: 0.8 }), false)[1] < -0.69);
 });
+test("only on foot does a jump carry him over a rail, on a board he stays on the bridge", () => {
+  const jumps = { ...him, hop: 1 },
+    before = { x: 0, y: -0.1 };
+  assert.deepEqual(heldOff(rail(0.9), before, stature(jumps), true), [0, -0.1]);
+  assert.ok(heldOff(rail(0.9), before, stature({ ...jumps, rides: true }), true)[1] < -0.41);
+});
 test("once his feet are over the side he falls past the rail, and the ground below is his floor", () => {
   const over = stature({ ...him, eye: 60, lift: 11 });
   assert.equal(over.feet, 71);

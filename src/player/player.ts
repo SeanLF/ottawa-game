@@ -740,7 +740,7 @@ export const player = ({
     carries(aloft ? roof(me.x, me.y) : underfoot(roof, me.x, me.y, me.lift, takes), me.lift, takes);
   const upright = (): number => brow() - photo.low - bows();
   const frame = (climb = 0): Body =>
-    stature({ eye: eye ?? 0, roof: rest(), lift: me.lift, hop, high: upright(), climb });
+    stature({ eye: eye ?? 0, roof: rest(), lift: me.lift, hop, high: upright(), climb, rides: riding() !== null });
   const falls = (dt: number, base: number): void => {
     fall = Math.max(-SINK, fall - (jumped ? PULL : G) * dt);
     me.lift += fall * dt;

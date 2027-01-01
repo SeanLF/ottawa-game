@@ -1,3 +1,4 @@
+import { RAILS } from "../bridge/rails.ts";
 import { readFileSync } from "node:fs";
 import { band, lengths, penOf, sideways } from "./bands.ts";
 import type { sheet } from "./sheet.ts";
@@ -17,6 +18,8 @@ const DECK = [0.33, 0.325, 0.31],
   KERB = [0.6, 0.59, 0.55],
   STEEL = [0.47, 0.48, 0.47],
   RAIL = [0.43, 0.44, 0.44],
+  { top, thick: THICK } = RAILS.pidaban,
+  TOP = top - THICK / 2,
   HALF = 2.75,
   LEGS = [
     [-244.0, 899.0],
@@ -130,10 +133,10 @@ export const pidaban = (s: Sheet, x: number, y: number, detail: boolean) => {
     for (let u = 0; u < long - 2; u += 2)
       for (const [z, w] of detail
         ? [
-            [1.4, 0.07],
+            [TOP, 0.07],
             [0.98, 0.045],
           ]
-        : [[1.4, 0.08]]) {
+        : [[TOP, 0.08]]) {
         const inner = z < 1.2 ? 0.1 : 0,
           p = rail(u, z),
           q = rail(Math.min(long - 0.01, u + 2), z),
@@ -144,7 +147,7 @@ export const pidaban = (s: Sheet, x: number, y: number, detail: boolean) => {
           w,
           "bronze",
           [0, 0, 1],
-          0.03,
+          THICK,
           RAIL,
         );
       }

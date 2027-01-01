@@ -15,7 +15,8 @@ import { DASH, GAP, painted } from "../road/dashes.ts";
 import { BELLY, block, face, heap, raise, sheet } from "./masonry.ts";
 import { appear, type Held } from "../draw/batch.ts";
 import bridges from "../old/bridges.json" with { type: "json" };
-import { across, type Open, parapets, within } from "./parapet.ts";
+import { type Open, within } from "./parapet.ts";
+import { RAILS, railOn, railsAlong, SUNK } from "./rails.ts";
 import { past } from "../core/past.ts";
 import { type Solid, solidAt } from "../core/solid.ts";
 import { onBridge } from "../old/quay.ts";
@@ -286,8 +287,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
     walls = heap(),
     marks: number[] = [],
     order: number[] = [],
-    kind = d.dry ? 1 : 0,
-    road = d.roads.some((r) => r.lanes > 0);
+    kind = d.dry ? 1 : 0;
   group.add(paved(walkless(d), d.t, d.rings, d.edge));
   if (d.aprons?.length) {
     const ramp = ramps(d.aprons);
@@ -325,11 +325,9 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
   belly.geometry.dispose();
   const low = raise(dark);
   group.add(low);
-  d.rings.forEach((r, n) => {
-    for (const [a, b] of parapets(r, n ? [] : d.open))
-      if (!across(d.roads, a, b))
-        block(walls, [a[0], a[1], a[2] - 0.05], [b[0], b[1], b[2] - 0.05], 0.36, road ? 0.95 : 0.6, kind, -99);
-  });
+  const { top: high, thick } = RAILS[railOn(d)];
+  for (const [a, b] of railsAlong(d))
+    block(walls, [a[0], a[1], a[2] - SUNK], [b[0], b[1], b[2] - SUNK], thick, high + SUNK, kind, -99);
   for (const r of d.rings) {
     let far = 0;
     for (let k = 1; k < r.length; k += 1) {
@@ -403,7 +401,7 @@ export const deck = (scene: THREE.Object3D, d: Deck) => {
           ends.out,
           a[2] -
             low +
-            (r === d.rings[0] && [a, b].some((p) => within(r, d.open ?? [], p)) ? -ends.below : road ? 1.02 : 0.67),
+            (r === d.rings[0] && [a, b].some((p) => within(r, d.open ?? [], p)) ? -ends.below : high + ends.above),
           kind,
           -99,
         );

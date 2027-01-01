@@ -1,5 +1,6 @@
+import { drawnSteps, pieces } from "../core/rail.ts";
 import type { Plan, Point, Ramp, Segment } from "./plan.ts";
-import { drawnSteps, pieces, RAILS, railingsOf } from "./railings.ts";
+import { RAILS, railingsOf } from "./railings.ts";
 
 export interface Solid {
   kind: string;

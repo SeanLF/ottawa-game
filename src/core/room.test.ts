@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { beside, bodyAt, clearOf, offBoxes, offPosts, overPost, postStops, STRIDE } from "./room.ts";
+import { beside, bodyAt, clearOf, offBoxes, offPosts, overPost, postStops, rideAt, STRIDE } from "./room.ts";
 
 const wall = (ax: number, ay: number, bx: number, by: number) => [ax, ay, bx, by, 0, 12, 70, 0];
 test("nobody ends up with their eye in a wall, corner or narrow gap", () => {
@@ -101,6 +101,18 @@ test("a jump clears a rail that his feet clear, and no higher one", () => {
   assert.ok(crosses(0.9, leaps(1.22), 12));
   assert.ok(crosses(1.6, leaps(2.16), 12));
   assert.ok(!crosses(1.3, leaps(1.22), 12));
+});
+test("a ride stays on the deck: no hop, trick or speed takes it over a rail, and what falls from a roof is free", () => {
+  for (const top of [0.55, 0.9])
+    for (const hop of [0, 0.3, 0.9, 1.3])
+      for (const speed of [4, 14, 25, 48]) {
+        let y = -8;
+        for (let k = 0; k < 90; k += 1)
+          for (let part = 0; part < Math.ceil(speed / 60 / 0.3); part += 1)
+            [, y] = clearOf([rail(top)], 0, y + Math.min(0.3, speed / 60), rideAt(70, hop, 1.7), 0.42);
+        assert.ok(y < 0, `${speed} m/s, ${hop} m up, rail ${top}`);
+      }
+  assert.equal(beside(rail(0.9).edges, 0, rideAt(70, 3, 1.7)), false);
 });
 test("his head stops at what hangs over the street, also when only the jump brings it there", () => {
   const hangs = new Float32Array([0, 0, 10, 0, 2.6, 12, 70, 0]);
