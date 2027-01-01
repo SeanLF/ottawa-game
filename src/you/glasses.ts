@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
-import { frame } from "./fit.ts";
+import { frame } from "../people/frame.ts";
 import { merged, type Shape } from "./join.ts";
 import rows from "./parts.json" with { type: "json" };
 

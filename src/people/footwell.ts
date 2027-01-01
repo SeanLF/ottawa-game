@@ -1,5 +1,5 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import { frame, isHers } from "../you/fit.ts";
+import { frame, isHers } from "./frame.ts";
 import { joint } from "./pose.ts";
 import rules from "./riding.json" with { type: "json" };
 

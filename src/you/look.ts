@@ -10,7 +10,7 @@ import { blended, type Fine, fineOf } from "../people/fine.ts";
 import { once } from "../people/once";
 import { bonnetRim, helmetRim } from "../people/period.ts";
 import table from "../people/wardrobe.json";
-import { isHers } from "./fit.ts";
+import { isHers } from "../people/frame.ts";
 import { glasses } from "./glasses.ts";
 import { headOf } from "./heads.ts";
 import { beardOf, inksOf, irisOf, type Table } from "./inks.ts";

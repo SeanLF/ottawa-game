@@ -1,22 +1,7 @@
 import { MathUtils } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import raw from "./frame.json" with { type: "json" };
+import type { Frame } from "../people/frame.ts";
 
-type Three = [number, number, number];
-interface Side {
-  rest: Three[];
-  palm: Three[];
-  eye: Three;
-}
-export interface Frame {
-  bones: string[];
-  above: number[];
-  turn: [number, number, number, number][];
-  his: Side;
-  hers: Side;
-}
-export const frame = raw as unknown as Frame & Record<"girl" | "boy", Side & Pick<Frame, "turn">>;
-export const isHers = (person: string): boolean => person.startsWith("Female");
 const LEANS = 0.46,
   SHRUGS = 0.3,
   STRAIGHT = 0.995,

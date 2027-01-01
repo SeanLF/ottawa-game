@@ -56,4 +56,4 @@ const lines = JSON.stringify({
 })
   .replaceAll('],"', '],\n"')
   .replaceAll('},"', '},\n"');
-writeFileSync(new URL("./frame.json", import.meta.url), `${lines}\n`);
+writeFileSync(new URL("../people/frame.json", import.meta.url), `${lines}\n`);

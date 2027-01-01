@@ -9,7 +9,7 @@ import aboard from "./aboard.json" with { type: "json" };
 import { BODY_SPECS, buildCarGeometry, carSeats, CAR_PARTS } from "../../vendor/slop-newyork/cars.js";
 import { cabin, cushionOf, floorOf } from "../traffic/cabin.ts";
 import fine from "../traffic/fine.json" with { type: "json" };
-import { frame, isHers } from "../you/fit.ts";
+import { frame, isHers } from "./frame.ts";
 import { backOf } from "./aboard.ts";
 import { footwells } from "./footwell.ts";
 import raw from "./riding.json" with { type: "json" };
