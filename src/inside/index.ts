@@ -19,7 +19,7 @@ import type { Plan, Room, Story } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
 import { type Public, visitors } from "./public";
-import { type Put, ready, tries, type Work } from "./ready";
+import { patient, type Put, ready, tries, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
@@ -215,15 +215,8 @@ export const inside = async (
       },
       style = styleOf(which),
       ceilings = new Map<number, Ceiling>(),
-      found: { pieces: Piece[]; goods: Goods | null } = { pieces: [], goods: null },
-      wait = list().then(
-        (l) => {
-          found.pieces = l;
-        },
-        (e) => {
-          console.warn("empty shops", String(e));
-        },
-      );
+      found: { goods: Goods | null } = { goods: null },
+      listed = patient(list);
     const ceiled = function* (s: Story): Generator<"more", Ceiling> {
       const had = ceilings.get(s.level) ?? (yield* ceilingOf(s, own.plan));
       ceilings.set(s.level, had);
@@ -246,8 +239,7 @@ export const inside = async (
     yield* tries(own.rest, function* () {
       const put = prep.into(own.rest);
       for (const more of later) yield* more(put);
-      yield* settle([wait]);
-      yield* things(found.pieces, near, green, put, (g) => {
+      yield* things(yield* listed(), near, green, put, (g) => {
         own.goods = found.goods = g;
       });
       mark("goods");
