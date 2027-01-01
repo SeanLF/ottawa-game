@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { linesOf, shareOf } from "./drawn.ts";
+import { edgeOn, linesOf, shareOf, thinnest } from "./drawn.ts";
 import { initial } from "./sharp.ts";
 
 const PHONES = [
@@ -33,4 +33,11 @@ test("the sharpness of a phone has one step, so no level can go back and forth w
     const { most, low } = initial(wide, high, 3, true, false);
     assert.equal(most, low, `${wide} x ${high}`);
   }
+});
+
+test("a far house smaller than most of a drawn line is left out on a phone, and a computer keeps its own limit", () => {
+  assert.equal(thinnest(0.0022, 0.8, Number.POSITIVE_INFINITY), 0.0022);
+  const phone = thinnest(0.0022, 0.8, 368);
+  assert.ok(phone > 0.0022);
+  assert.ok(Math.abs(edgeOn(phone * 500, 500, 368) - 0.8) < 1e-9);
 });

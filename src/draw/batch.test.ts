@@ -26,34 +26,48 @@ test("a piece of a block that is gone can neither stop the frame nor hide the pi
   release(next);
 });
 
+const drawn = (bed: THREE.BatchedMesh, skinned: THREE.Material) => {
+  const lists = bed as unknown as {
+    _mergedDrawCount: number;
+    _mergedDrawStarts: Int32Array;
+    _indirectTexture: THREE.DataTexture;
+    _updateDrawParameters: (...with_: unknown[]) => void;
+  };
+  return {
+    lists,
+    draw: (eye: THREE.Camera) => {
+      lists._updateDrawParameters(eye, bed.geometry, skinned, "merged", lists._indirectTexture);
+      return [...(lists._indirectTexture.image.data as Uint32Array).slice(0, lists._mergedDrawCount)];
+    },
+  };
+};
+
+test("what is nowhere to be seen today is sent to neither the picture nor the shadow, and comes back with its day", () => {
+  const day = { gone: true },
+    paint = Object.assign(new THREE.MeshBasicMaterial(), { userData: { absent: () => day.gone } }),
+    { bed, instance } = hold(scene, new THREE.Mesh(new THREE.BoxGeometry(), paint)),
+    { draw } = drawn(bed, paint);
+  bed.perObjectFrustumCulled = bed.sortObjects = false;
+  for (const eye of [new THREE.PerspectiveCamera(), new THREE.OrthographicCamera()]) assert.deepEqual(draw(eye), []);
+  day.gone = false;
+  assert.deepEqual(draw(new THREE.PerspectiveCamera()), [instance]);
+});
+
 test("the picture leaves out what only the shadow needs, the shadow draws everything, and both name the right pieces", () => {
   const paint = new THREE.MeshBasicMaterial(),
     [a, b, c] = [0, 1, 2].map(() => hold(scene, new THREE.Mesh(new THREE.BoxGeometry(), paint))),
     { bed } = a;
   bed.perObjectFrustumCulled = bed.sortObjects = false;
-  const eye = new THREE.PerspectiveCamera(),
-    lists = bed as unknown as {
-      _multiDrawCount: number;
-      _multiDrawStarts: Int32Array;
-      _indirectTexture: { image: { data: Uint32Array } };
-    },
-    ids = () => [...lists._indirectTexture.image.data.slice(0, lists._multiDrawCount)],
-    none = {} as never;
-  const picture = () => {
-      bed.onBeforeRender(none, scene, eye, bed.geometry, paint, none);
-      return ids();
-    },
-    shadow = () => {
-      bed.onBeforeShadow(none, scene, eye, eye, bed.geometry, paint, none);
-      return ids();
-    };
+  const { lists, draw } = drawn(bed, paint),
+    picture = () => draw(new THREE.PerspectiveCamera()),
+    shadow = () => draw(new THREE.OrthographicCamera());
   shades(a, true);
   assert.deepEqual(picture().sort(), [b.instance, c.instance]);
   assert.deepEqual(shadow().sort(), [a.instance, b.instance, c.instance]);
   assert.deepEqual(picture().sort(), [b.instance, c.instance]);
   shadow().forEach((id, k) =>
     assert.equal(
-      lists._multiDrawStarts[k],
+      lists._mergedDrawStarts[k],
       bed.getGeometryRangeAt([a, b, c].find((h) => h.instance === id)!.geometry)!.start *
         bed.geometry.index!.array.BYTES_PER_ELEMENT,
     ),

@@ -20,7 +20,7 @@ const NARROW = 2.4,
 
 const key = (x: number, y: number): string => `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
 
-const joined = ({ x, index }: Flat): ((v: number) => number) => {
+export const joined = ({ x, index }: Pick<Flat, "x" | "index">): ((v: number) => number) => {
   const up = x.map((_, k) => k),
     root = (v: number): number => {
       let at = v;

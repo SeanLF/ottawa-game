@@ -100,9 +100,12 @@ test("while the wave runs, a ready block is handed over at once and the wave alo
     [1, 2].map((i) => cover.share(i, 0)),
     [1, 0],
   );
+  assert.equal(cover.hides(200, 50), false);
   const during = owners(cover.nodes(eye));
   for (const i of [1, 2]) assert.equal(during.get(`${i},0`), 1, "the patch stays until the wave has passed");
   cover.step(0.016, 0.048, eye, away, blocks, false);
+  assert.equal(cover.hides(200, 50), true, "the houses of a block that stands are not sent a second time");
+  assert.equal(cover.hides(300, 50), false);
   const after = owners(cover.nodes(eye));
   assert.equal(after.get("1,0"), undefined, "the wave is over: only the block draws this spot");
   assert.equal(after.get("2,0"), 1);

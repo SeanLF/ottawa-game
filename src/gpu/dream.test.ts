@@ -8,6 +8,7 @@ const withoutReads = (text: string): string =>
   text
     .replace(/\bdream(?:At|ed)\(\s*uni\.uWave\.value\s*,/g, "")
     .replace(/\bedgeParts\(uni\.uWave\.value\)/g, "")
+    .replace(/\bdreamless\(uni\.uWave\.value\)/g, "")
     .replace(/uni\.uWave\.value\.z\b/g, "")
     .replace(/uni\.uWave\.value\.set\(/g, "");
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { beforeFront, blend, dreamAt, dreamed, front, mayStart } from "./wave.ts";
+import { beforeFront, blend, dreamAt, dreamed, dreamless, front, mayStart } from "./wave.ts";
 
 test("the front covers the height-adjusted reach in three seconds", () => {
   for (const [lift, reach] of [
@@ -68,4 +68,10 @@ test("a pending front releases when its destination is ready or its deadline exp
   assert.equal(mayStart(false, 1499, 1500), false);
   assert.equal(mayStart(true, 100, 1500), true);
   assert.equal(mayStart(false, 1500, 1500), true);
+});
+
+test("the dream is nowhere only while its front has not left and it is not on its way back", () => {
+  assert.equal(dreamless({ z: 0, w: 1 }), true);
+  assert.equal(dreamless({ z: 5, w: 1 }), false);
+  assert.equal(dreamless({ z: 0, w: 0 }), false);
 });

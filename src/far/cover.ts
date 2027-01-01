@@ -89,12 +89,13 @@ export const covering = (forget: number) => {
     return true;
   };
   const share = (i: number, j: number): number => cells.get(cellOf(i, j))?.share ?? 0;
+  const hides = (x: number, y: number): boolean => !wave && share(Math.floor(x / CELL), Math.floor(y / CELL)) === 1;
   const nodes = (eye: Eye, near = 1): Node[] => {
     const out: Node[] = [];
     const visit = (x: number, y: number, size: number): void => {
       const has = touched.has(home(size, x + size / 2, y + size / 2));
       if (size === CELL) {
-        if (wave || share(Math.floor(x / CELL), Math.floor(y / CELL)) < 1) out.push({ x, y, size });
+        if (!hides(x, y)) out.push({ x, y, size });
         return;
       }
       const dx = Math.max(x - eye.x, 0, eye.x - x - size),
@@ -115,5 +116,5 @@ export const covering = (forget: number) => {
     for (let x = -WORLD; x < WORLD; x += ROOT) for (let y = -WORLD; y < WORLD; y += ROOT) visit(x, y, ROOT);
     return out;
   };
-  return { cells, step, share, nodes };
+  return { cells, step, share, hides, nodes };
 };
