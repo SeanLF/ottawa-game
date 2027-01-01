@@ -41,6 +41,7 @@ main() {
   for lane in "$@"; do git merge -q --no-edit "$lane"; done
   pnpm install --offline --frozen-lockfile >/dev/null
   npx depcruise src open live functions --config .dependency-cruiser.cjs --baseline --baseline-mode shrink-only >/dev/null 2>&1 || true
+  node tools/ratchet.ts --shrink >/dev/null 2>&1 || true
   git diff --quiet || git commit -qam "chore(imports): shrink the list of known violations, because some are gone
 
   Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" >/dev/null 2>&1
@@ -99,7 +100,7 @@ main() {
   }
   wait $opens || bad=1
   done_at "browser and all"
-  for one in format lint unused mistakes decisions ci secrets; do
+  for one in format lint unused mistakes decisions ci secrets ratchet; do
     timed "check:$one" mise run "check:$one" >"${TMPDIR:-/tmp}/ship-$one.log" 2>&1 &
     rest="${rest:-} $one:$!"
   done

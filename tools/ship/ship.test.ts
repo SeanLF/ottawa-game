@@ -84,6 +84,7 @@ const STEPS = [
   "tools/memory.ts",
   "tools/robot.ts",
   "check:secrets",
+  "check:ratchet",
 ];
 
 for (const step of STEPS)

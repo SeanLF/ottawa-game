@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 #MISE description="What GitHub cannot check: every check at once, and the tests that need the data of the city"
-#MISE depends=["check:types", "check:format", "check:lint", "check:comments", "check:secrets", "check:imports", "check:unused", "check:mistakes", "check:decisions", "check:ci", "test:city", "test:builder", "test:gpu"]
+#MISE depends=["check:types", "check:format", "check:lint", "check:comments", "check:secrets", "check:imports", "check:unused", "check:mistakes", "check:decisions", "check:ratchet", "check:ci", "test:city", "test:builder", "test:gpu"]
 set -euo pipefail
