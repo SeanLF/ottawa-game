@@ -108,5 +108,12 @@
   "station, made:duo: drawn and not solid": [0.12, 2],
   "airport, partition: solid below what is drawn": [0.12, 4],
   "aberdeen, made:duo: drawn and not solid": [0.12, 8],
-  "airport, arch: drawn and not solid": [0.11, 3]
+  "airport, arch: drawn and not solid": [0.11, 3],
+  "mall, wall: drawn above what is solid": [4.58, 7],
+  "mall, glass: solid above what is drawn": [3.5, 41],
+  "mall, fitted: solid above what is drawn": [3.5, 109],
+  "mall, door jamb: solid above what is drawn": [2.55, 10],
+  "mall, under escalator: solid above what is drawn": [1.9, 7],
+  "mall, wall: solid above what is drawn": [0.35, 73],
+  "mall, glass: solid below what is drawn": [0.11, 10]
 }

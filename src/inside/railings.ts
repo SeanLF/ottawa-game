@@ -1,4 +1,3 @@
-import { pieces } from "../core/rail.ts";
 import { openOf, spotOf, walledAt } from "./doorline.ts";
 import type { Door, Plan, Point, Ramp, Segment } from "./plan.ts";
 import rows from "./rails.json" with { type: "json" };
@@ -42,15 +41,16 @@ export const storyRails = ({ rails, railed, floor }: Pick<Plan["stories"][number
   rails.map((line, k): Rail => ({ kind: railed?.[k] ?? "glass", line, foot: floor, rise: 0 }));
 export const railingsOf = (plan: Plan): Rail[] => [
   ...plan.stories.flatMap(storyRails),
-  ...plan.ramps.flatMap((r) => [-1, 1].flatMap((s) => rampRail(plan, r, s * (r.half ?? plan.half)) ?? [])),
+  ...plan.ramps.flatMap((r) =>
+    (kindOf(r) === "escalator" ? [-1, 0, 1] : [-1, 1]).flatMap(
+      (s) => rampRail(plan, r, s * (r.half ?? plan.half)) ?? [],
+    ),
+  ),
   ...plan.doors.flatMap((d) => {
     const floor = floorOf(plan, d.level);
     return walledAt(d, floor) ? [doorRail(d, floor, -1), doorRail(d, floor, 1)] : [];
   }),
 ];
-
-export const guardsOf = (all: readonly Rail[]): { line: Segment; foot: number; tall: number }[] =>
-  all.flatMap((r) => pieces(r, r.rise ? rows.bodies.steps : 1).map((p) => ({ ...p, tall: rows.bodies.tall })));
 
 const crossing = ([ax, ay, bx, by]: Segment, [cx, cy, dx, dy]: Segment): number | null => {
   const vx = bx - ax,
@@ -72,14 +72,14 @@ export const unrailed = (
   end: number | null,
 ): boolean => {
   const [ax, ay] = from,
-    many = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / rows.bodies.stride));
+    many = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / rows.shortcut.stride));
   let [x, y, z] = from;
   for (let k = 1; k <= many; k += 1) {
     const p = ax + ((bx - ax) * k) / many,
       q = ay + ((by - ay) * k) / many;
     for (const { line, foot, rise } of all) {
       const u = crossing([x, y, p, q], line);
-      if (u !== null && Math.abs(foot + rise * u - z) < rows.bodies.reach) return false;
+      if (u !== null && Math.abs(foot + rise * u - z) < rows.shortcut.reach) return false;
     }
     [x, y] = [p, q];
     z = ground(x, y, z) ?? z;
