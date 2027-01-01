@@ -2,7 +2,7 @@ import { existsSync, realpathSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin, type ProxyOptions } from "vite";
-import { fewer } from "./vite.chunks.ts";
+import { fewer, oneThree } from "./vite.chunks.ts";
 import open from "./vite.open.ts";
 const back = process.env.BACK ?? "http://127.0.0.1:8318",
   door = process.env.DOOR ?? "http://127.0.0.1:8319",
@@ -74,7 +74,7 @@ const always: Plugin = {
 export default process.env.PUBLIC
   ? open
   : defineConfig({
-      plugins: [react({ jsxImportSource: "@/jsx" }), tailwindcss(), always],
+      plugins: [react({ jsxImportSource: "@/jsx" }), tailwindcss(), always, oneThree],
       resolve: { tsconfigPaths: true },
       cacheDir: ".vite",
       server: {
