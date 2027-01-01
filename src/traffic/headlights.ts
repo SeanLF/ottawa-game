@@ -291,12 +291,12 @@ const stepRig = (
   night: number,
   eye: { x: number; y: number },
   his: Lamped | null,
-  others: readonly Lamped[],
+  others: () => readonly Lamped[],
 ): void => {
   const lit = night > 0.05,
     mine = his && lowEnough(his) ? his : null,
     cars = lit
-      ? [...(mine ? [mine] : []), ...nearest(others, eye.x, eye.y, Math.max(0, rules.most - (mine ? 1 : 0)))]
+      ? [...(mine ? [mine] : []), ...nearest(others(), eye.x, eye.y, Math.max(0, rules.most - (mine ? 1 : 0)))]
       : [];
   resetLights(rig);
   for (const car of cars) if (!updateCar(rig, car, night)) break;
@@ -307,7 +307,7 @@ export const headlights = (scene: THREE.Object3D) => {
   return {
     spots: rig.spots,
     tails: rig.tails,
-    step: (night: number, eye: { x: number; y: number }, his: Lamped | null, others: readonly Lamped[]): void =>
+    step: (night: number, eye: { x: number; y: number }, his: Lamped | null, others: () => readonly Lamped[]): void =>
       stepRig(rig, night, eye, his, others),
   };
 };

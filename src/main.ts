@@ -2413,7 +2413,7 @@ beat.start((now) => {
                 above: 0,
               }
             : null);
-      heads.step(uni.uNight.value, me, his, [
+      heads.step(uni.uNight.value, me, his, () => [
         ...(wheels.now?.rides ?? [])
           .filter((r) => r.fleet !== "carts")
           .map((r) => {
