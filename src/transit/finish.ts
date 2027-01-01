@@ -17,10 +17,13 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { DoubleSide, type Texture, type Vector2 } from "three";
+import { type BufferGeometry, DoubleSide, InstancedMesh, type Texture, Vector2 } from "three";
 import type { Node } from "three/webgpu";
+import { holder } from "../core/holder.ts";
+import { eachObject } from "../draw/blocks/each-object.ts";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
+import { DOTS } from "./blinds.ts";
 import { cabinWindow } from "./cabin-window.ts";
 import { aboutX, aboutY } from "../traffic/gear.ts";
 import { livery } from "./livery.ts";
@@ -29,6 +32,14 @@ import { AMBER_MARK, BRAKE, LAMP_MARK } from "../traffic/lamps.ts";
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 type F = Node<"float">;
+export interface Coachwork {
+  map: Texture;
+  cells: Vector2;
+  span: Vector2;
+  room: Vector2;
+}
+const each = eachObject<Coachwork>("coach"),
+  NO_SIGNS = holder(0, 0, 0, 255);
 export const leaf = { value: 0 };
 const lowerRoof = uniform(0).onRenderUpdate(() => leaf.value);
 const tagged = (kind: F, mark: number) => step(kind.sub(mark / 255).abs(), 0.03);
@@ -55,19 +66,23 @@ const oldPaint = (c: V3, p: V3) => {
     white.select(ivory, c),
   );
 };
-const blind = (map: Texture, cells: Vector2, dots: readonly [number, number], sign: V3, route: F): V3 => {
-  const cell = vec2(route.mod(cells.x), route.div(cells.x).floor()),
+const blind = (sign: V3, route: F): V3 => {
+  const cells = each(uniform(new Vector2(1, 1)), (own) => own.cells),
+    cell = vec2(route.mod(cells.x), route.div(cells.x).floor()),
     uv = vec2(sign.x.mul(mix(float(1), float(0.36), step(0.5, sign.z))), sign.y),
-    dot = uv.mul(vec2(...dots)),
+    dot = uv.mul(vec2(...DOTS)),
     at = dot
       .floor()
       .add(0.5)
-      .div(vec2(...dots)),
+      .div(vec2(...DOTS)),
     fine = smoothstep(0.25, 0.7, dot.x.fwidth().max(dot.y.fwidth())).oneMinus(),
     inside = mix(uv, at, fine).clamp(vec2(0.004, 0.02), vec2(0.996, 0.98)),
-    on = texture(
-      map,
-      vec2(cell.x.add(inside.x).div(cells.x), cell.y.add(inside.y.oneMinus()).div(cells.y).oneMinus()),
+    on = each(
+      texture(
+        NO_SIGNS,
+        vec2(cell.x.add(inside.x).div(cells.x), cell.y.add(inside.y.oneMinus()).div(cells.y).oneMinus()),
+      ),
+      (own) => own.map,
     ).r,
     circle = smoothstep(0.3, 0.46, dot.fract().sub(0.5).length()).oneMinus();
   return vec3(1, 0.46, 0.05)
@@ -115,11 +130,7 @@ const headlights = (kind: F, lamp: V4, x: F): V3 => {
   return rear.add(front).add(signal);
 };
 
-export const dress = (
-  { map, cells, dots }: { map: Texture; cells: Vector2; dots: readonly [number, number] },
-  span: readonly [number, number],
-  room: readonly [number, number],
-): Surface => {
+const coachwork = (): Surface => {
   const surface = new Surface(
     "transit coachwork",
     () => {
@@ -130,6 +141,8 @@ export const dress = (
         facing = attribute<"vec3">("ahead", "vec3"),
         ink = varying(attribute<"vec4">("color", "vec4")),
         kind = ink.a,
+        span = each(uniform(new Vector2()), (own) => own.span),
+        room = each(uniform(new Vector2()), (own) => own.room),
         at = varyingProperty("vec3", "coachAt"),
         up = varyingProperty("vec3", "coachUp"),
         sign = varying(vec4(part.yzw, riders.y)),
@@ -140,11 +153,11 @@ export const dress = (
         window = glass.max(inner).mul(step(at.x.abs(), 1.32)),
         panel = step(at.x.abs(), 1.16)
           .mul(step(at.y, 1.3))
-          .mul(step(at.z, span[0] - 0.6))
-          .mul(step(span[1] + 0.6, at.z)),
+          .mul(step(at.z, span.x.sub(0.6)))
+          .mul(step(span.y.add(0.6), at.z)),
         trim = mix(ink.rgb, oldPaint(ink.rgb, at), lowerRoof.mul(tagged(kind, 0))),
-        skin = mix(trim, mix(livery(at, vec2(...span)), vec3(0.06, 0.062, 0.066), panel), body),
-        letters = blind(map, cells, dots, sign.xyz, lamp.y).mul(board),
+        skin = mix(trim, mix(livery(at, span), vec3(0.06, 0.062, 0.066), panel), body),
+        letters = blind(sign.xyz, lamp.y).mul(board),
         lamps = headlights(kind, lamp, at.x),
         roomGlow = cabinWindow({ at, ahead: facing, room, window, inner });
       return {
@@ -170,4 +183,10 @@ export const dress = (
   );
   surface.transparent = true;
   return surface;
+};
+const shared = coachwork();
+export const coachMesh = (shape: BufferGeometry, own: Coachwork, most: number): InstancedMesh => {
+  const mesh = new InstancedMesh(shape, shared, most);
+  mesh.userData.coach = own;
+  return mesh;
 };

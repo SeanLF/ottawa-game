@@ -40,17 +40,18 @@ export class Bed {
   constructor(
     scene: THREE.Scene,
     room: number,
-    parts: [THREE.BufferGeometry, THREE.Material, THREE.Material | null][],
+    parts: [THREE.BufferGeometry, THREE.Material, THREE.Material | null, told?: Record<string, unknown>][],
     how: "seen" | "shadow",
     receive: boolean,
   ) {
     this.room = room;
     this.data = new Float32Array(room * ROW);
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, ROW, 1);
-    for (const [shape, material, depth] of parts) {
+    for (const [shape, material, depth, told] of parts) {
       const g = new THREE.InstancedBufferGeometry(),
         m = new THREE.Mesh(g, material);
       m.name = "plant";
+      Object.assign(m.userData, told);
       m.matrixAutoUpdate = false;
       g.index = shape.index;
       Object.assign(g.attributes, shape.attributes);
