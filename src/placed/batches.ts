@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { room } from "../draw/batch.ts";
+import { together } from "../draw/together.ts";
 import type { World } from "./rows.ts";
 
 export interface Bed {
@@ -21,6 +22,7 @@ export const bedOf = (scene: THREE.Scene, world: World, material: THREE.Material
     matrixAutoUpdate: false,
     matrixWorldAutoUpdate: false,
   });
+  together(mesh);
   scene.add(mesh);
   return bed;
 };
