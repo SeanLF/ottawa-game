@@ -62,3 +62,47 @@ const listed = (text = between(source("main.ts"), "const lively", "\n];")): stri
 test("the steps of the people phase keep their order and which of them need the outdoors", () => {
   assert.deepEqual(listed(), TODAY);
 });
+
+const PHASES = ["load", "sky", "air", "move", "world", "survey", "city", "people", "gate", "draw", "after"];
+const FRAME = [
+  "load: probe probed calmly drain",
+  "sky: heaven day",
+  "air: flakes drops lightning frost",
+  "move: pointer wheel-pages knocks walker drift eyes honours touched person",
+  "world: point wave neon old shadows fit",
+  "survey: due advance",
+  "city: forest look beyond gardens beaches",
+  "gate: gate",
+  "draw: paint dusk cutting tell keep meet",
+  "after: sweep reveal measure find",
+];
+const PARTS: Record<string, () => string> = {
+  airSteps: () => source("sky/weather.ts"),
+  "drifting(": () => between(source("rides/drift.ts"), "export const drifting", "\n  });"),
+  "sight.step": () => source("sky/cast.ts"),
+  scenery: () => source("city/scenery.ts"),
+  lively: () => "",
+};
+const STEP =
+  /stepIn\(\s*"(\w+)",\s*"([^"]+)"|name: "([^"]+)",\s*phase: "(\w+)"|\.\.\.(airSteps|scenery|lively)\b|\b(drifting\(|sight\.step)/g;
+const framed = (text: string): [phase: string, name: string][] =>
+  [...text.matchAll(STEP)].flatMap(([, phase, name, own, at, spread, part]) => {
+    const inside = PARTS[spread ?? part];
+    if (inside) return framed(inside());
+    return [[phase ?? at, name ?? own] as [string, string]];
+  });
+test("the frame keeps its order, and no two of its steps share a name", () => {
+  const steps = framed(between(source("main.ts"), "  { run, times } = stepping(", "{ safe, now"));
+  assert.deepEqual(
+    PHASES.flatMap((phase) => {
+      const names = steps.filter(([at]) => at === phase).map(([, name]) => name.replaceAll(" ", "-"));
+      return names.length ? [`${phase}: ${names.join(" ")}`] : [];
+    }),
+    FRAME,
+  );
+  const all = [...steps.map(([, name]) => name), ...listed().map((one) => one.replace(" outdoors", ""))];
+  assert.deepEqual(
+    all.filter((name, k) => all.indexOf(name) !== k),
+    [],
+  );
+});
