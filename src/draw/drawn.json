@@ -3,5 +3,7 @@
   "plain": { "lines": 1762, "least": 0.446 },
   "far": { "lines": 1762, "least": 0.5 },
   "plants": { "lines": 1762, "least": 0.5 },
+  "placed": { "lines": 1762, "least": 0.5 },
+  "house": { "edge": 0.8 },
   "crude": ["chateau-laurier"]
 }
