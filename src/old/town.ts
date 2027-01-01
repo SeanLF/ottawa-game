@@ -4,6 +4,7 @@ import type { Block, Older } from "../city/block";
 import { CELL, HALF, me, name } from "../core/core";
 import { ROW } from "../green/common";
 import { SHRUBS } from "../green/shrubs";
+import { trunksOf } from "../green/stems";
 import { type Grove, sow } from "../green/trees";
 import { type Lot as House, standing } from "../houses/lot";
 import type { Spot } from "../houses/outline";
@@ -277,7 +278,15 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
         ? []
         : [{ ...t, z }];
     });
-  const posts = trees.map(({ x, y, high }) => ({ x, y, r: 0.12 + high * 0.013, tall: high, dream: false }));
+  const grove = wooded(block.grove, trees, felled),
+    posts = trunksOf(grove, grove.count - trees.length).map(({ x, y, z, r, tall }) => ({
+      x,
+      y,
+      z,
+      r,
+      tall,
+      dream: false,
+    }));
   const lay = (): Yard =>
       raised(
         yardsOf(
@@ -298,7 +307,7 @@ export const aged = (block: Known, stands: Height, lots: readonly Lot[], around:
     edges: Float32Array.from(walls),
     posts,
     felled,
-    grove: wooded(block.grove, trees, felled),
+    grove,
     own: all,
     whole: Float32Array.from(walls),
     feet: Float32Array.from(feet),

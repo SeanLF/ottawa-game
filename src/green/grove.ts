@@ -7,6 +7,7 @@ import { modelOf } from "../packed/binary";
 import { AGAIN, packed } from "../packed/packed";
 import { Bed, plain, range } from "./common";
 import { KINDS, type Kind } from "./kinds";
+import { firstStem } from "./stems";
 import { type Detail, details, forms, table } from "./stand";
 
 export const NEAR = [30, 32, 34],
@@ -123,7 +124,7 @@ export const treeOf = async (kind: Kind, high: number, wide: number): Promise<TH
   leafMaterial.defines = woodMaterial.defines = range(null, null);
   const slot = KINDS.indexOf(kind),
     group = new THREE.Group();
-  group.userData.solidTrunk = high;
+  group.userData.solidTrunk = { high, rounds: firstStem(kind, high, wide) };
   group.add(
     new THREE.Mesh(withRow(leaves, high, wide, slot), leafMaterial),
     new THREE.Mesh(withRow(wood, high, wide, slot), woodMaterial),

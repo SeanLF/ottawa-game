@@ -17,7 +17,7 @@ import type { Tile } from "../contracts/answers";
 import type { Grove } from "../green/trees";
 import { unpack } from "../road/marks";
 import { paint } from "../draw/paint";
-import { skirtOf, trunkRadius } from "../green/kinds";
+import { trunksOf } from "../green/stems";
 import { plants, showPlants } from "../green/plants";
 import type { Post, Topped } from "../core/room";
 import { fitted, packed, type Fitted } from "../design/shops";
@@ -82,7 +82,7 @@ export interface Block {
   solid: Uint8Array;
   tops: Uint8Array;
   edges: Float32Array;
-  posts: (Topped<Post> & { dream: boolean; live?: () => boolean })[];
+  posts: (Topped<Post> & { dream: boolean; row?: number; live?: () => boolean })[];
   tracks?: Float32Array;
   wet?: Wet;
   waterKind?: (x: number, y: number) => WaterKind | null;
@@ -649,17 +649,7 @@ export const raise = async (
   lap("plants");
   const posts: Block["posts"] = [],
     pond = pool(floats(d.pond ?? ""), floats(d.pondIndex ?? ""));
-  for (let k = 0; k < T.length; k += 6)
-    posts.push({
-      x: T[k],
-      y: T[k + 1],
-      z: T[k + 2],
-      r: trunkRadius(T[k + 3]),
-      dream: T[k + 5] > 0.5,
-      tall: T[k + 3],
-      skirt: skirtOf(grove.type[k / 6], T[k + 3], T[k + 4]),
-    });
-  posts.push(...columns(x0, y0, CELL));
+  posts.push(...trunksOf(grove), ...columns(x0, y0, CELL));
   const painted = unpack(d.marks ?? "");
   const tile: Block = {
     ...plot,

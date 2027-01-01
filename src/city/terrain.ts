@@ -1,3 +1,4 @@
+import { rootOf } from "../green/stems";
 import { CELL, me, name } from "../core/core";
 import { roofHeight } from "../design/roofs";
 import { landing } from "../bridge/landing";
@@ -124,7 +125,7 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
             Math.abs(p.x - x) < room &&
             Math.abs(p.y - y) < room &&
             (p.live?.() ?? (!p.dream || me.dream)) &&
-            !(old && !p.live && (p.skirt === undefined || old.felled(p.x, p.y)))
+            !(old && !p.live && (p.row === undefined || old.felled(...rootOf(t.grove, p.row))))
           )
             out.push(p);
         if (old) {

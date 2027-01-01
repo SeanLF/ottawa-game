@@ -3,7 +3,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { shapeOf } from "../buildings/modelled.ts";
 import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../core/solids.ts";
 import { CLOTH, FLOOD, GLOW } from "../furniture/forms.ts";
-import { trunkRadius } from "../green/kinds.ts";
+import type { Round } from "../green/stems.ts";
 import { SOLE, STEP } from "../player/treads.ts";
 import data from "./items.json" with { type: "json" };
 
@@ -61,11 +61,18 @@ function* meshParts(mesh: THREE.Mesh): Generator<Part> {
   } else yield { position, index, matrix: mesh.matrixWorld };
 }
 
+interface Stood {
+  high: number;
+  rounds: readonly Round[];
+}
+const trunkParts = (matrix: THREE.Matrix4, { high, rounds }: Stood): Part[] =>
+  rounds.map(({ x, y, r }) => post(matrix.clone().multiply(new THREE.Matrix4().makeTranslation(x, 0, -y)), r, high));
+
 function* partsOf(object: THREE.Object3D): Generator<Part> {
   if (soft.test(object.name) || object.userData.stand) return;
-  const high = object.userData.solidTrunk as number | undefined;
-  if (high !== undefined) {
-    yield post(object.matrixWorld, trunkRadius(high), high);
+  const trunk = object.userData.solidTrunk as Stood | undefined;
+  if (trunk) {
+    yield* trunkParts(object.matrixWorld, trunk);
     return;
   }
   if (object instanceof THREE.Mesh && object.geometry.hasAttribute("position")) yield* meshParts(object);

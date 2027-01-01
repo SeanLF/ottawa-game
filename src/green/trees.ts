@@ -7,15 +7,15 @@ import { once } from "../people/once";
 import type { Pixels } from "../draw/pixels";
 import { ROW } from "./common";
 import { liftOf, MARK, underOf } from "./trim";
-import { KINDS, type Kind, type Shape } from "./kinds";
+import { crownOf, KINDS, type Kind } from "./kinds";
 import { lows, underfoot, type Drift } from "./low";
 import { slotOf } from "./stand";
 import { NEAR, FAR, type Beds, stand } from "./grove";
 import { bushes, tend, type Plot } from "./shrubs";
+import shapes from "../../public/trees/shapes.json" with { type: "json" };
 
 const HANDY = 0.8,
   SPRUCE = KINDS.indexOf("spruce");
-const shapes = new Map<Kind, Shape>();
 export interface Grove {
   rows: Float32Array;
   type: Uint8Array;
@@ -125,12 +125,8 @@ export const sow = (
 };
 
 let beds: Beds | null = null;
-const sizesOf = () =>
-  once("tree sizes", async () => (await (await fetch("/trees/shapes.json")).json()) as Record<Kind, Shape>);
 const build = async (scene: THREE.Scene): Promise<void> => {
-  const [sizes, all] = await Promise.all([sizesOf(), stand(scene)]);
-  for (const kind of KINDS) shapes.set(kind, sizes[kind]);
-  beds = all;
+  beds = await stand(scene);
 };
 export const fineTrees = (scene: THREE.Scene): Promise<void> => once("tree models", () => build(scene));
 export const sprout = (scene: THREE.Scene): Promise<unknown> => Promise.all([lows(scene), bushes(scene)]);
@@ -169,7 +165,7 @@ export const forest = (
     { near, middle, light, shade } = beds,
     every = [...near, ...middle, ...light, ...shade].filter(Boolean),
     eye = uni.uMe.value,
-    sizes = KINDS.map((k) => shapes.get(k)!),
+    sizes = KINDS.map((k) => shapes[k]),
     low = eye.z;
   for (const b of every) b.count = 0;
   close.length = 0;
@@ -189,10 +185,9 @@ export const forest = (
       const kind = type[k],
         slot = slotOf(KINDS[kind], x, y),
         away = Math.hypot(x - eye.x, y - eye.y, rows[s + 2] + high * 0.5 - low),
-        wide = Math.min(high * 1.3, Math.max(high / 1.3, rows[s + 4] / sizes[kind].wide)),
         base = sizes[kind].low,
         lift = liftOf(rows[s + 6] % 1, high, base),
-        crown = wide * sizes[kind].wide;
+        crown = crownOf(sizes[kind].wide, high, rows[s + 4]);
       if (seen) {
         ball.center.set(x, rows[s + 2] + high * 0.5, -y);
         ball.radius = high * 0.95;

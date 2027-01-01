@@ -6,6 +6,7 @@ import { sourced } from "../city/sourced";
 import type { Piece } from "../far/pieces";
 import { KINDS } from "../green/kinds";
 import { guests, type Plot, plotOf, type Spot } from "../green/shrubs";
+import { trunksOf } from "../green/stems";
 import { type Grove, sow } from "../green/trees";
 import type { Board, furniture, Lent } from "../furniture";
 import type { Harm } from "../harm/harm.ts";
@@ -145,7 +146,6 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
       if (era && !keeps(x, y)) return;
       rows.push(x, y, z(x, y), high, wide, dream ? 1 : 0);
       sort.push(kind + 1);
-      if (!dream) posts.push({ x, y, r: 0.28, tall: high });
     };
     const alone = (x: number, y: number): boolean => {
       for (let k = 0; k < rows.length; k += 6) if (Math.hypot(rows[k] - x, rows[k + 1] - y) < GAP) return false;
@@ -200,6 +200,7 @@ export const yards = async (scene: THREE.Scene, { height, near, hide, stuff, clo
         () => LAWN,
       ),
       plot = plotOf(x0 + CELL / 2, y0 + CELL / 2, bushes, born);
+    for (const { x, y, z, r, tall, dream } of trunksOf(grove)) if (!dream) posts.push({ x, y, z, r, tall });
     const cars = garden.cars.map((c: Car) => ({
       tint: chosen(rules.cars.paints, (c.seed % 101) / 101),
       x: c.x,

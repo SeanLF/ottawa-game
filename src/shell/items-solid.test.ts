@@ -33,7 +33,7 @@ test("soft parts and the canopy stay clear, but a trunk and the person stand", (
   group.add(canopy);
   canopy.name = "tree-leaves";
   assert.equal(finish(shellOf(group)), null);
-  group.userData.solidTrunk = 10;
+  group.userData.solidTrunk = { high: 10, rounds: [{ x: 0, y: 0, r: 0.3 }] };
   const tree = finish(shellOf(group));
   assert.ok(tree);
   assert.ok(Math.abs(tree.box[2] - 0.3) < 0.001);

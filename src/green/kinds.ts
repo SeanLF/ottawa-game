@@ -1,11 +1,12 @@
 export const KINDS = ["maple", "oak", "linden", "locust", "elm", "birch", "spruce", "willow", "bloom"] as const;
 export type Kind = (typeof KINDS)[number];
+export const crownOf = (share: number, high: number, wide: number): number =>
+  share * Math.min(high * 1.3, Math.max(high / 1.3, wide / share));
 const SKIRT: Partial<Record<Kind, number>> = { spruce: 0.264 };
 export const skirtOf = (type: number, high: number, wide: number) => {
   const s = SKIRT[KINDS[type]];
-  return s ? Math.min(high * 1.3 * s, Math.max((high / 1.3) * s, wide)) : 0;
+  return s ? crownOf(s, high, wide) : 0;
 };
-export const trunkRadius = (high: number): number => Math.min(0.45, 0.1 + high * 0.02);
 export const FRAMES = 8;
 export interface Shape {
   high: number;

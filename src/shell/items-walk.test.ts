@@ -89,7 +89,7 @@ test("walking straight at a bench, car, person, tree trunk and wall stops at its
   stopBefore(person, -data.collision.person, { source: "person", height: 1.8 });
   const trunk = group();
   trunk.position.set(0, FLOOR, 0);
-  trunk.userData.solidTrunk = 10;
+  trunk.userData.solidTrunk = { high: 10, rounds: [{ x: 0, y: 0, r: 0.3 }] };
   stopBefore(trunk, -0.3);
   stopBefore(group(box(4, 3, 0.4)), -0.2);
 });
