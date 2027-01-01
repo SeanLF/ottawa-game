@@ -1,1 +1,5 @@
-{"most": 12, "more": 24, "eyes": 14, "own": 14, "stays": 0.6, "driver": 6, "a frame": 1, "far cut": 14, "back": {"phone": 0.05}}
+{
+  "grip": { "radius": 0.215, "up": 0.27, "ahead": 0.42 },
+  "sway": { "across": 0.012, "along": 0.007 },
+  "most": 12, "more": 24, "eyes": 14, "own": 14, "stays": 0.6, "driver": 6, "a frame": 1, "far cut": 14, "back": {"phone": 0.05}
+}

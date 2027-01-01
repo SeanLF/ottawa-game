@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { detailLevel } from "../detail/settings";
 import { CELL, HALF, uni } from "../core/core";
 import { sameAsBefore } from "../core/same.ts";
-import { dreamed } from "../draw/wave.ts";
+import { dreamed, edgeParts } from "../draw/wave.ts";
 import { once } from "../people/once";
 import type { Pixels } from "../draw/pixels";
 import { ROW } from "./common";
@@ -165,7 +165,7 @@ export const forest = (
   if (!beds) return;
   const level = detailLevel(),
     { x, y, z } = uni.uMe.value,
-    place = [x, y, z, shadow.x, shadow.y, shadow.r, ...uni.uWave.value.toArray(), ...both.elements];
+    place = [x, y, z, shadow.x, shadow.y, shadow.r, ...edgeParts(uni.uWave.value), ...both.elements];
   if (still([beds, level, ...place, ...all])) return;
   const nigh = level === "low" ? HANDY : 1,
     { near, middle, light, shade } = beds,

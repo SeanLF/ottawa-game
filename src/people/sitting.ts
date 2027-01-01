@@ -1,5 +1,6 @@
 import { chance } from "../core/chance.ts";
 import { Quaternion, Vector3 } from "three";
+import aboard from "./aboard.json" with { type: "json" };
 import frame from "./bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";
 
@@ -69,7 +70,7 @@ export const sitter = (body: Body, seat = SEAT, sinks = 0) => {
     return grip(s, sign, spot, f, sign > 0 ? p.cross(f) : f.clone().cross(p));
   };
   const wheel = (sign: number): Hold => ({
-    spot: v(sign * 0.215, 0.27, 0.42),
+    spot: v(sign * aboard.grip.radius, aboard.grip.up, aboard.grip.ahead),
     fingers: v(-sign * 0.45, 0.35, 0.85),
     palm: v(-sign * 0.35, -0.55, 0.6),
   });

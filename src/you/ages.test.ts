@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { DataUtils, Matrix4, Vector3 } from "three";
 import { rows } from "../player/move.ts";
 import { AGES, ages, facesAt } from "./ages.ts";
-import { frame } from "./fit.ts";
+import { frame } from "../people/frame.ts";
 import { type Bones, buildFor } from "./fitted.ts";
 import { choices, grown, pure, ready, recipe, settled } from "./recipe.ts";
 

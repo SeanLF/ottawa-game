@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chillOf, coated, oldWear, rowOf, wearOf, WORN } from "../../people/clothes";
 import { MINE } from "../../people/mine";
 import { past } from "../../core/past";
-import { frame, isHers } from "../../you/fit.ts";
+import { frame, isHers } from "../../people/frame.ts";
 import { shiftOf } from "../../you/fitted.ts";
 import { worn } from "../../you/recipe.ts";
 import { chosen, who } from "../../you/who";

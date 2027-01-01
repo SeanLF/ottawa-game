@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { me, uni } from "../../core/core";
 import { figure, MINE } from "../../player/figure";
-import { frame } from "../../you/fit.ts";
+import { frame } from "../../people/frame.ts";
 import { refit, shiftOf } from "../../you/fitted.ts";
 import { type Look, lookOf } from "../../you/look.ts";
 import { chosen, chosenKey } from "../../you/who";

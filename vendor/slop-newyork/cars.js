@@ -1516,12 +1516,16 @@ function cabinInterior(spec, o, d, hash, clear) {
   });
   // Steering wheel (on the left: driver's side): a rim and spokes on a plane tilted towards the driver
   {
-    const c = vec3(seatX, beltY + 0.0, seats[0] + 0.62);
+    const grip = spec.interior.wheel;
+    const seat = carSeats(spec)[0];
+    const original = vec3(seatX, beltY, seats[0] + 0.62);
+    const c = grip ? mix(original, vec3(seatX, seat.y + grip.up, seat.z + grip.ahead), clear) : original;
+    const radius = grip ? mix(float(0.17), float(grip.radius), clear) : float(0.17);
     const nW = vec3(0.0, 0.45, -0.893);
     const den = dot(d, nW);
     const t = ahead(dot(c.sub(o), nW).div(select(abs(den).greaterThan(1e-4), den, float(1e-4))));
     const r = length(o.add(d.mul(t)).sub(c));
-    const wheel = step(abs(r.sub(0.17)), 0.018).add(step(r, 0.06)).add(step(abs(o.add(d.mul(t)).y.sub(c.y)), 0.018).mul(step(r, 0.17)));
+    const wheel = step(abs(r.sub(radius)), 0.018).add(step(r, 0.06)).add(step(abs(o.add(d.mul(t)).y.sub(c.y)), 0.018).mul(step(r, radius)));
     hit(select(wheel.greaterThan(0.5), t, far), vec3(0.012));
   }
   const ellipsoid = (center, radii) => {
@@ -2817,7 +2821,7 @@ function carSeats(spec) {
   const beltY = (L.belt.cowl.y + (spec.cargo ? L.belt.cowl.y : L.belt.deck.y)) / 2;
   const seatX = xi * 0.5, benchX = xi * 0.58, y = beltY - 0.41;
   return spec.interior.seats.map((zs, row) => ({
-    y,
+    y: y - (spec.interior.drop ?? 0),
     z: zs + 0.42,
     left: (row === 0 ? seatX : benchX),
     right: -((row === 0 ? seatX : benchX)),

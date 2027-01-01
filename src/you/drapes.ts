@@ -4,7 +4,7 @@ import { Vector2, Vector3 } from "three";
 import { gown } from "../people/period.ts";
 import { band, caster, type Shares } from "../people/tailor.ts";
 import { type RawShape } from "./packed.ts";
-import frame from "./frame.json" with { type: "json" };
+import frame from "../people/frame.json" with { type: "json" };
 import { bone, clipped, joined, onArm, type Round, shirt, weigher } from "./sewn.ts";
 
 type Shapes = Record<string, RawShape>;

@@ -15,6 +15,7 @@ import { cityUniforms } from "../../vendor/slop-newyork/tsl-materials.js";
 import { moves } from "../draw/blocks/moves.ts";
 import { now } from "../draw/blocks/now.ts";
 import { reflecting } from "../gpu/mirror.ts";
+import { seatedBody } from "../people/riding.ts";
 import { cabin } from "./cabin.ts";
 import { fineBrake, fineLamps, finePaint, fineSlot } from "./fine-rules.ts";
 import kinds from "./fine.json" with { type: "json" };
@@ -161,7 +162,7 @@ export const fineCars = (scene: THREE.Scene, yard: Yard, wears: Wears) => {
       shapeAt[kind * 2],
       make(
         scene,
-        body,
+        seatedBody(id, body),
         new THREE.Vector3().fromArray(row.scale ?? [1, 1, 1]),
         size,
         row.beacons && { beacons: row.beacons as unknown as Beacons, coat: coatOf(wears) },

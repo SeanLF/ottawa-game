@@ -1,3 +1,5 @@
+import { levelsOf, type Mark } from "../src/buildings/marks.ts";
+
 const WORD = /[A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*/g,
   LEVEL = /(?:-coat)?-(?:close|near|mid|far)$/,
   PERSON = /^(?:Fem|M)ale_(?:Adult|Child)_\d\d(?:-|$)/,
@@ -33,3 +35,6 @@ export const piecesOf = (index: { wide: Entry[]; near: Entry[] }): Set<string> =
       index[kind].map((e) => `${kind}_${e[0]}_${e[1]}${e[11] ? `-${e[11]}` : ""}.bin`),
     ),
   );
+export type Listed = Pick<Mark, "file" | "levels" | "mid" | "flock">;
+export const absent = (rows: readonly Listed[], has: (file: string) => boolean): string[] =>
+  rows.flatMap((row) => levelsOf(row).map((level) => `${row.file}-${level}.glb`)).filter((file) => !has(file));
