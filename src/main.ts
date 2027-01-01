@@ -40,7 +40,6 @@ import { daylight } from "./sky/daylight";
 import { bridging, type Deck, deck, deckAt, goes, lay, younger } from "./bridge/decks";
 import { parted } from "./bridge/reach.ts";
 import { footing } from "./people/footing";
-import { roofsUp } from "./design/roofs";
 import { faces } from "./people/faces";
 import { far } from "./far";
 import type { Sands } from "./beach/shore";
@@ -1374,7 +1373,6 @@ let rest = true,
   street = "",
   ahead = 0,
   lifted = Infinity,
-  nearby = 0,
   placed = false,
   awake = 0,
   told = 0,
@@ -1678,7 +1676,6 @@ function* survey(): Generator<void> {
   city.forget();
   yield;
   const budget = { left: curtain.phase === "open" ? 1 : 4 };
-  nearby = 0;
   let airTile: Block | undefined,
     best = quality().reach;
   const dx = Math.cos(me.look),
@@ -1703,7 +1700,6 @@ function* survey(): Generator<void> {
       budget,
       airAhead: t === airTile || (!constrained() && look(t.i * CELL + HALF, t.j * CELL + HALF) < limits.airAhead),
     });
-    nearby += t.group.children.length;
   }
   yield;
   scheduleDetail();
@@ -2462,7 +2458,7 @@ beat.start((now) => {
     cast = shadows.step(
       now,
       walker.eye() ?? 0,
-      `${bare.toFixed(1)} ${doors.tide()} ${blocks.size} ${nearby} ${roofsUp()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${loads.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`,
+      `${bare.toFixed(1)} ${doors.shaded()} ${put.mark()} ${props.changed()} ${knocks.mark()} ${loads.mark()} ${gardens.now?.cells.size ?? 0} ${sands.now?.changed() ?? ""}`,
       up,
     ),
     out = indoor?.look(walker.eye() ?? 0) ?? true;

@@ -118,7 +118,6 @@ const roofSkin = new Surface(
 );
 
 const plans = new Map<string, Roof>();
-let count = 0;
 const ask = inLine<Ask, Plan>({
   silent: 10_000,
   tries: 2,
@@ -143,7 +142,6 @@ const ask = inLine<Ask, Plan>({
     };
   },
 });
-export const roofsUp = () => count;
 export const roofs = async (
   scene: THREE.Scene,
   tile: Roofed,
@@ -167,7 +165,6 @@ export const roofs = async (
   const { at, normal, face, kind, mid, index, ...roof } = made;
   tile.roof = roof;
   plans.set(key, roof);
-  count += 1;
   if (roof.links.length) tile.held?.push(...links(scene, roof.links, uni.uT.value));
   if (!index.length) return;
   for (let k = 3; k < kind.length; k += 4) kind[k] = uni.uT.value;
