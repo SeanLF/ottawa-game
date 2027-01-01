@@ -4,7 +4,7 @@ set -u
 T=${TMPDIR:-/tmp}
 tests="$T/ottawa-tests.lock" one="$T/ottawa-heavy.lock" two="$T/ottawa-heavy-2.lock"
 BUSY=75
-[ "${SOLO:-}" ] && exec /usr/bin/lockf -k "$tests" /usr/bin/lockf -k "$one" /usr/bin/lockf -k "$two" "$@"
+[ "${SOLO:-}" ] && exec /usr/bin/lockf -k "$one" /usr/bin/lockf -k "$two" /usr/bin/lockf -k "$tests" "$@"
 case " $* " in *" node --test "*) exec /usr/bin/lockf -k "$tests" "$@" ;; esac
 mark=$(mktemp)
 trap 'rm -f "$mark"' EXIT
