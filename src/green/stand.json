@@ -5,8 +5,6 @@
     "cone": { "preset": "Pine Medium", "leaf": "pine", "bark": "pine", "evergreen": 1, "size": 1.25 },
     "small": { "preset": "Ash Small", "leaf": "ash", "bark": "willow", "evergreen": 0, "size": 1.2 }
   },
-  "packed": ["bunch-ash", "sprig-oak", "bunch-oak", "bunch-pine"],
-  "cuts": { "seen": 0.42, "shadow": 0.4 },
   "kinds": {
     "maple": "broad",
     "oak": "broad",

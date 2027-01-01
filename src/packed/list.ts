@@ -1,5 +1,5 @@
 import kinds from "../stone/kinds.json" with { type: "json" };
-import stand from "../green/stand.json" with { type: "json" };
+import { cards } from "./cards.ts";
 import { BARK, KINDS, LOW, TILES, TWIGS } from "../green/kinds.ts";
 
 interface PackedPage {
@@ -75,10 +75,9 @@ export const LIST: PackedRow[] = [
     one(`trees/bark-${k}-normal`, false),
   ]),
   ...LOW.map((k) => one(`low/${k}-page`, true, false, true)),
-  ...stand.packed.map((card) => ({
+  ...cards.packed.map((card) => ({
     ...one(`trees/${card}`, true, false),
-    edges: true,
-    cuts: Object.values(stand.cuts),
+    cuts: Object.values(cards.cuts),
   })),
   one("stone/wall-color", true),
   one("stone/wall-form", false),

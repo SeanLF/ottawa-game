@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { holds, nudged } from "./held.ts";
+import { filtered, holds, nudged } from "./held.ts";
 
 const sheet = (...alphas: number[]) => new Uint8ClampedArray(alphas.flatMap((a) => [9, 9, 9, a]));
 const many = (high: number, all = 400) => sheet(...Array.from({ length: all }, (_, k) => (k < high ? 200 : 20)));
@@ -27,4 +27,15 @@ test("only a point that changed sides is nudged, and towards the side it came fr
     [...nudged(from, from, back, [0.42])].filter((_, k) => k % 4 === 3),
     [117, 90, 30],
   );
+});
+
+test("a new colour under the holes is seen, because the filter mixes it into the edge of a leaf", () => {
+  const leaf = (under: number) =>
+      Uint8ClampedArray.from({ length: 8 * 8 * 4 }, (_, q) => {
+        const open = (q >> 2) % 8 > 3;
+        return q % 4 === 3 ? (open ? 0 : 255) : open ? under : 90;
+      }),
+    dark = leaf(0);
+  assert.equal(filtered(dark, dark, 8, 0.42).off, 0);
+  assert.ok(filtered(dark, leaf(90), 8, 0.42).off > 1);
 });

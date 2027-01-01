@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
+import { cards } from "../packed/cards.ts";
 import { LIST } from "../packed/list.ts";
 import { foliage } from "./cards.ts";
 import { forms, table } from "./stand.ts";
@@ -14,8 +15,10 @@ test("forms with the same leaf share one picture, because each copy fills the gr
 });
 test("a card that is packed for phones belongs to a form, and was baked with the cut-offs that the game uses", () => {
   const leaves = new Set(forms.map((form) => table.forms[form].leaf));
-  for (const name of table.packed) {
+  for (const name of cards.packed) {
     assert.ok(leaves.has(name.split("-")[1]), name);
-    assert.deepEqual(LIST.find(({ id }) => id === `trees-${name}`)?.cuts, Object.values(table.cuts));
+    const row = LIST.find(({ id }) => id === `trees-${name}`);
+    assert.deepEqual(row?.cuts, Object.values(cards.cuts));
+    assert.equal(row?.edges, undefined, "a new colour under the holes takes the dark seams from between the leaves");
   }
 });

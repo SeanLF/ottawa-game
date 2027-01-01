@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { CELL, HALF, uni } from "../core/core";
 import { sameAsBefore } from "../core/same.ts";
 import { dreamed, edgeParts } from "../draw/wave.ts";
-import { once } from "../people/once";
+import { once } from "../core/once";
 import type { Pixels } from "../draw/pixels";
 import { type Bed, ROW } from "./common";
 import { liftOf, MARK, underOf } from "./trim";

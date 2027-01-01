@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
 import { bleed, masked } from "../green/pixels.ts";
-import { holds, nudged } from "./held.ts";
+import { filtered, holds, nudged } from "./held.ts";
 import { DIRECT, HOME } from "./home.ts";
 import { LIST, type PackedRow } from "./list.ts";
 
@@ -12,6 +12,9 @@ const [ktx, models, ...only] = process.argv.slice(2),
   SHARE = 0.01,
   ROUNDS = 40,
   STRONGER = 5,
+  SMALLEST = 16,
+  NEAR = 32.8,
+  OFF = 1,
   WHOLE = 255;
 const home = `${models}/${HOME}`;
 const pathOf = (file: string) =>
@@ -94,7 +97,16 @@ const direct = async (page: string, wide: number, cuts: number[], out: string, w
     ]);
     const back = await Promise.all(levels.map((k) => levelOf(out, k, `${work}/back-${k}.png`))),
       loose = levels.filter((k) => !holds(from[k], back[k], cuts, SHARE));
-    if (!loose.length) return;
+    if (!loose.length) {
+      const tinted = levels.filter((k) => {
+        if (wide >> k < SMALLEST) return false;
+        const { db, off } = filtered(from[k], back[k], wide >> k, cuts[0]);
+        return db < NEAR || Math.abs(off) > OFF;
+      });
+      if (!tinted.length) return;
+      rmSync(out);
+      throw new Error(`${page}: the colour is not kept on levels ${tinted.join()}`);
+    }
     if (round === ROUNDS) {
       rmSync(out);
       throw new Error(`${page}: the cut-off does not hold on levels ${loose.join()}`);

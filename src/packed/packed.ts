@@ -5,7 +5,7 @@ import wasm from "three/examples/jsm/libs/basis/basis_transcoder.wasm?url";
 import { chipped, onChip, upload } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { free } from "../draw/onecopy";
-import { once } from "../people/once";
+import { once } from "../core/once";
 import { HOME } from "./home";
 import { leanOf } from "./lean";
 

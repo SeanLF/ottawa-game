@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import rules from "./fine.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./fine-layout.ts";
-import { once } from "./once.ts";
+import { once } from "../core/once.ts";
 
 export interface Fine {
   geometry: THREE.BufferGeometry;

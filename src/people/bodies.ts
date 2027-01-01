@@ -15,7 +15,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core/core";
 import { sheet } from "./closet";
 import { share } from "./columns.ts";
-import { once } from "./once";
+import { once } from "../core/once";
 import {
   BARE,
   chillOf,
