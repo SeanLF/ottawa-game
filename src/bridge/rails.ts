@@ -5,6 +5,9 @@ import rows from "./rails.json" with { type: "json" };
 export type RailKind = keyof typeof rows.kinds;
 export const RAILS: Record<RailKind, { top: number; thick: number }> = rows.kinds;
 export const SUNK = rows.sunk;
+export const SEAT_TOP = rows.seat.top;
+const ROW = 8,
+  HIGH = 5;
 export interface Railed {
   rings: readonly (readonly Edge[])[];
   roads: Parameters<typeof across>[0];
@@ -25,3 +28,7 @@ export const railOfFile = (file: string): RailKind | undefined => {
   const name = file.replace(/^kit\/parts\d+-/, "");
   return isKind(name) ? name : undefined;
 };
+export const seated = (file: string, edges: readonly number[]): readonly number[] =>
+  railOfFile(file) === rows.seat.on
+    ? edges.map((v, k) => (k % ROW === HIGH && v === rows.seat.baked ? SEAT_TOP : v))
+    : edges;

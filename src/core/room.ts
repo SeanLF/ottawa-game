@@ -51,11 +51,8 @@ export const rideAt = (floor: number, up: number, brow: number, stride = STRIDE.
 export const beside = (e: Float32Array, k: number, z: number | Body): boolean => {
   const from = e[k + 4],
     base = e[k + 6],
-    high = base + e[k + 5],
-    bottom = base + from - (from ? 0.3 : 9);
-  return typeof z === "number"
-    ? overlapsHeight({ bottom, top: high + 0.4 }, z)
-    : overlapsHeight({ bottom, top: high }, z.feet, z.head);
+    { feet, head } = typeof z === "number" ? { feet: z, head: z } : z;
+  return overlapsHeight({ bottom: base + from - (from ? 0.3 : 9), top: base + e[k + 5] }, feet, head);
 };
 export const wallsNear = (
   list: Iterable<Edges | undefined>,

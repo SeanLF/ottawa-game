@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, farFromWalls, wallsNear } from "../core/room.ts";
+import { bodyAt, clearOf, farFromWalls, wallsNear } from "../core/room.ts";
 import { bars, footway, gateOf, slim, stones, walk, WINCH } from "./crossing.ts";
 import type { Row } from "./locks.ts";
 import rules from "./shore.json" with { type: "json" };
 import { heap } from "./sweep.ts";
 
+const EYES = 1.7;
 const GATES: Row[] = (
   [
     [-148.55, 666.59, -142.51, 674.19, 43.88, 41.55, 46.63, 46.63],
@@ -69,7 +70,7 @@ test("over every gate he walks from the stone on one side to the stone on the ot
       const z = under(row, x, y);
       assert.ok(z !== null && Math.abs(z - last) < STEP, `${row[0]}: ${z} at ${x.toFixed(2)},${y.toFixed(2)}`);
       assert.ok(slim(row, x, y));
-      const [u, v] = clearOf(walls(row), x, y, z, NARROW);
+      const [u, v] = clearOf(walls(row), x, y, bodyAt(z, 0, EYES), NARROW);
       assert.ok(Math.hypot(u - x, v - y) < 0.02, `${row[0]}: pushed by ${Math.hypot(u - x, v - y)}`);
       last = z;
     }
@@ -91,7 +92,7 @@ test("whoever comes from the stone at a slant is led onto the planks and over", 
             my = Math.sin(look) * 0.03;
           if (under(row, x + mx, y) !== null) x += mx;
           if (under(row, x, y + my) !== null) y += my;
-          [x, y] = clearOf(walls(row), x, y, stone, slim(row, x, y) ? NARROW : WIDE);
+          [x, y] = clearOf(walls(row), x, y, bodyAt(stone, 0, EYES), slim(row, x, y) ? NARROW : WIDE);
         }
         assert.ok(
           Math.hypot(x - bx, y - by) <= 0.6,
@@ -113,7 +114,7 @@ test("from the lower ground steps lead up to that stone", () => {
       for (const [x, y] of [...line(land(foot, 2.35), land(-2.2, 2.35)), ...line(land(-2.2, 2.35), land(-1.9, 0.8))]) {
         const z = under(row, x, y);
         assert.ok(z !== null && Math.abs(z - last) < STEP, `${row[0]}: ${last} to ${z}`);
-        const [u, v] = clearOf(walls(row), x, y, z, WIDE);
+        const [u, v] = clearOf(walls(row), x, y, bodyAt(z, 0, EYES), WIDE);
         assert.ok(
           Math.hypot(u - x, v - y) < 0.02,
           `${row[0]}: pushed ${Math.hypot(u - x, v - y).toFixed(2)} off the steps at ${z}`,
@@ -128,13 +129,15 @@ test("the balance beam and the winch stop him at their height, and he can go rou
   for (const row of GATES)
     for (const { leaf, land, long } of gateOf(row).leaves) {
       const { stone, top } = gateOf(row),
-        near = (p: Flat, z: number): number => farFromWalls(wallsNear(walls(row), ...p, z), ...p),
+        near = (p: Flat, z: number): number => farFromWalls(wallsNear(walls(row), ...p, bodyAt(z, 0, EYES)), ...p),
         beam = leaf(long + 3, 0),
         winch = land(WINCH[0], WINCH[1] + 0.55);
       assert.ok(near(beam, stone) < 0.01 && near(beam, stone - 1) < 0.01, "at his waist and at his head");
       assert.ok(
-        wallsNear([{ edges: Float32Array.from(bars(row).slice(0, 8)) }], ...beam, top + 0.42 + bar).length +
-          wallsNear([{ edges: Float32Array.from(bars(row).slice(0, 8)) }], ...beam, top + 0.42 - 2.5).length ===
+        wallsNear([{ edges: Float32Array.from(bars(row).slice(0, 8)) }], ...beam, bodyAt(top + 0.42 + bar, 0, EYES))
+          .length +
+          wallsNear([{ edges: Float32Array.from(bars(row).slice(0, 8)) }], ...beam, bodyAt(top + 0.42 - 2.5, 0, EYES))
+            .length ===
           0,
         "not over it and not deep under it",
       );
@@ -153,7 +156,7 @@ test("whoever stands on the low side of the stone does not pop up through it", (
           [-1, 3.2],
         ])
           assert.ok(
-            farFromWalls(wallsNear(walls(row), ...land(d, o), stone - 2.6), ...land(d, o)) < 0.1,
+            farFromWalls(wallsNear(walls(row), ...land(d, o), bodyAt(stone - 2.6, 0, EYES)), ...land(d, o)) < 0.1,
             `${row[0]} at ${d},${o}`,
           );
   }

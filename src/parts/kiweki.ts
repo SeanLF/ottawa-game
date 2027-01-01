@@ -1,6 +1,6 @@
 import { band, boulder, penOf } from "./bands.ts";
 import { lathe } from "./old.ts";
-import { RAILS } from "../bridge/rails.ts";
+import { RAILS, SEAT_TOP } from "../bridge/rails.ts";
 import data from "./kiweki.json" with { type: "json" };
 import type { sheet } from "./sheet.ts";
 
@@ -107,10 +107,10 @@ const chord = (r: number, to: number): number[] =>
     );
 export const EDGES: number[] = [
   ...chord(FOOT - 0.1, 3),
-  ...chord(FOOT + 0.85, 0.25),
-  ...sides(south, 0.25),
-  ...sides(north, 0.25),
-  ...sides(back, 0.25),
+  ...chord(FOOT + 0.85, SEAT_TOP),
+  ...sides(south, SEAT_TOP),
+  ...sides(north, SEAT_TOP),
+  ...sides(back, SEAT_TOP),
 ];
 const along = (line: Point[], each: number): Point[] =>
   line.filter((_, k) => k % each === 0).map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]);

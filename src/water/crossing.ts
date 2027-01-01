@@ -19,9 +19,7 @@ const {
   RISE = 0.19,
   STONE = 0.02,
   UP = 0.42,
-  BODY = 1.8,
   LIP = 0.015,
-  OVER = 0.4,
   KNEE = 0.35,
   FEW = -0.2,
   EDGE = 0.3,
@@ -130,13 +128,14 @@ export const walk = (row: Row): Raised => {
 export const bars = (row: Row): number[] => {
   const g = gateOf(row),
     { leaves, corner, top, stone, rungs, below } = g,
-    parts = Math.ceil(rungs / 2);
+    parts = Math.ceil(rungs / 2),
+    guard = stone + LIP + rail;
   return leaves.flatMap(({ land, leaf, long }) => {
     const wall = (a: Flat, b: Flat, foot: number, high: number, lifted = 0): number[] => [
         ...a,
         ...b,
         lifted,
-        high - foot - OVER,
+        high - foot,
         foot,
         -1,
       ],
@@ -152,9 +151,9 @@ export const bars = (row: Row): number[] => {
       }).flat(),
     );
     return [
-      ...wall(leaf(0.1, 0), leaf(long + out, 0), top + UP - BODY, top + UP + bar - 0.1, 0.3),
-      ...wall(corner(RAIL), leaf(long - 0.15, RAIL), stone - 1, stone + rail - 0.1),
-      ...wall(leaf(long - 0.15, RAIL), land(FAR[0], LEADS), stone - KNEE, stone + rail - 0.1),
+      ...wall(leaf(0.1, 0), leaf(long + out, 0), top + UP, top + UP + bar, 0.3),
+      ...wall(corner(RAIL), leaf(long - 0.15, RAIL), stone - 1, guard),
+      ...wall(leaf(long - 0.15, RAIL), land(FAR[0], LEADS), stone - KNEE, guard),
       ...round(d - 0.36, d + 0.36, o - 0.55, o + 0.55, stone - 1, stone + 0.6),
       ...round(...FAR, ...SIDES, stone - 6, stone - KNEE),
       ...flank,

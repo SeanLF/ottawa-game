@@ -270,7 +270,7 @@ const along = (frame: Frame, level: Level, left: number, a: number, b: number, l
   return at
     .slice(1)
     .flatMap((s, k) =>
-      stop(frame.at(at[k], left), frame.at(s, left), low, Math.min(level(at[k], left), level(s, left)) - 0.4),
+      stop(frame.at(at[k], left), frame.at(s, left), low, Math.min(level(at[k], left), level(s, left))),
     );
 };
 export const UPPER_EDGES = [

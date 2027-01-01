@@ -1,4 +1,4 @@
-import { farFromWalls, wallsNear } from "../core/room.ts";
+import { bodyAt, farFromWalls, wallsNear } from "../core/room.ts";
 import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../inside/blueprint.ts";
 import { escalator } from "../inside/escalators.ts";
 import { fit, type Kit, laidOf, roundsOf, type Stuff, wallsOf } from "../inside/fittings.ts";
@@ -128,7 +128,8 @@ const reachedIn = (h: Stage, solids: Place["solids"], rounds: readonly Round[], 
       ...(lift?.stops ?? []).map((s): Spot => [s.at[0] + (lift?.half ?? 0) + 1, s.at[1], heightOf(h, s.level)]),
     ],
     ground,
-    (x, y, z) => !filled.has(cellOf(x, y, z)) && farFromWalls(wallsNear([walls], x, y, z + BROW, around), x, y) > BODY,
+    (x, y, z) =>
+      !filled.has(cellOf(x, y, z)) && farFromWalls(wallsNear([walls], x, y, bodyAt(z, 0, BROW), around), x, y) > BODY,
   );
 };
 export const hallPlace = (h: Stage): Place => {
