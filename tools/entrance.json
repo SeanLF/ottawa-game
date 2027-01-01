@@ -14,5 +14,5 @@
   "steps": [0.6, -0.1, -0.5, -1.1],
   "bright": 0.1,
   "robot": { "hall": "mall", "door": 2, "settle": 1 },
-  "most": { "bright": 0, "clear": 100, "floor": 250, "bare": 0, "way": 4000, "frame": 350 }
+  "most": { "bright": 0, "clear": 100, "floor": 250, "bare": 0, "way": 4000, "first": 8000, "frame": 350 }
 }

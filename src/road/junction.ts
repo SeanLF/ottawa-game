@@ -97,70 +97,164 @@ export const spotOn = ({ at, far }: Line, s: number, to: [x: number, y: number] 
   to[1] = at[k * 2 - 1] + (at[k * 2 + 1] - at[k * 2 - 1]) * t;
   return to;
 };
-const lanesOf = ({ ends, lanes: [f, b], wide, at }: Road, trim: number[]): number[][] =>
-  Array.from({ length: f + b }, (_, k) =>
-    trimmed(beside(at, (k + 0.5 - (f + b) / 2) * wide), trim[ends[0]], trim[ends[1]]),
-  );
-export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
-  const cells = new Map<number, [x: number, y: number, way: number, dx: number, dy: number][]>(),
-    out: [number, number][] = [],
-    at = (x: number, y: number) => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
-  const joined = (a: Road, b: Road) => a.ends.some((n) => !trim[n] && b.ends.includes(n));
+const cellAt = (x: number, y: number): number => (Math.floor(x / BODY) + 8192) * 16384 + Math.floor(y / BODY) + 8192;
+const slotOf = (key: number, bits: number): number => Math.imul(key, 0x9e3779b1) >>> (32 - bits);
+interface Samples {
+  xs: Float64Array;
+  ys: Float64Array;
+  dxs: Float64Array;
+  dys: Float64Array;
+  ways: Int32Array;
+  prev: Int32Array;
+  keys: Float64Array;
+  last: Int32Array;
+  order: Int32Array;
+  bits: number;
+  mask: number;
+  count: number;
+  unique: number;
+}
+const rehash = (s: Samples, bits: number): void => {
+  const size = 1 << bits,
+    keys = new Float64Array(size).fill(Number.NaN),
+    last = new Int32Array(size),
+    mask = size - 1;
+  for (let oi = 0; oi < s.unique; oi += 1) {
+    const p = s.last[s.order[oi]],
+      key = cellAt(s.xs[p], s.ys[p]);
+    let slot = slotOf(key, bits);
+    while (!Number.isNaN(keys[slot]) && keys[slot] !== key) slot = (slot + 1) & mask;
+    keys[slot] = key;
+    last[slot] = p;
+    s.order[oi] = slot;
+  }
+  s.keys = keys;
+  s.last = last;
+  s.bits = bits;
+  s.mask = mask;
+};
+const growSamples = (s: Samples): void => {
+  const cap = s.xs.length * 2,
+    xs = new Float64Array(cap),
+    ys = new Float64Array(cap),
+    dxs = new Float64Array(cap),
+    dys = new Float64Array(cap),
+    ways = new Int32Array(cap),
+    prev = new Int32Array(cap),
+    order = new Int32Array(cap);
+  xs.set(s.xs);
+  ys.set(s.ys);
+  dxs.set(s.dxs);
+  dys.set(s.dys);
+  ways.set(s.ways);
+  prev.set(s.prev);
+  order.set(s.order);
+  Object.assign(s, { xs, ys, dxs, dys, ways, prev, order });
+  if (s.unique * 2 >= s.keys.length) rehash(s, s.bits + 1);
+};
+function* collectSamples(roads: Road[], trim: number[]): Generator<void, Samples> {
+  const cap = Math.max(64, Math.ceil(roads.reduce((sum, w) => sum + ((w.lanes[0] + w.lanes[1]) * w.long) / 2, 0)));
+  let bits = 1;
+  while (1 << bits < cap * 1.3 + 8) bits += 1;
+  const size = 1 << bits,
+    s: Samples = {
+      xs: new Float64Array(cap),
+      ys: new Float64Array(cap),
+      dxs: new Float64Array(cap),
+      dys: new Float64Array(cap),
+      ways: new Int32Array(cap),
+      prev: new Int32Array(cap),
+      keys: new Float64Array(size).fill(Number.NaN),
+      last: new Int32Array(size),
+      order: new Int32Array(cap),
+      bits,
+      mask: size - 1,
+      count: 0,
+      unique: 0,
+    };
   for (const [k, w] of roads.entries()) {
     if (k % 40 === 39) yield;
-    for (const line of lanesOf(w, trim))
+    const lanes = w.lanes[0] + w.lanes[1];
+    for (let lane = 0; lane < lanes; lane += 1) {
+      const line = trimmed(beside(w.at, (lane + 0.5 - lanes / 2) * w.wide), trim[w.ends[0]], trim[w.ends[1]]);
       for (let q = 2; q < line.length; q += 2) {
         const ux = line[q] - line[q - 2],
           uy = line[q + 1] - line[q - 1],
-          n = Math.max(1, Math.ceil(Math.hypot(ux, uy) / 2));
+          len = Math.hypot(ux, uy),
+          l = len || 1,
+          n = Math.max(1, Math.ceil(len / 2));
         for (let p = 0; p < n; p += 1) {
-          const l = Math.hypot(ux, uy) || 1,
-            x = line[q - 2] + (ux * p) / n,
+          const x = line[q - 2] + (ux * p) / n,
             y = line[q - 1] + (uy * p) / n,
-            c = at(x, y),
-            had = cells.get(c),
-            one: [number, number, number, number, number] = [x, y, k, ux / l, uy / l];
-          if (had) had.push(one);
-          else cells.set(c, [one]);
+            c = cellAt(x, y);
+          if (s.count === s.xs.length) growSamples(s);
+          const i = s.count;
+          s.xs[i] = x;
+          s.ys[i] = y;
+          s.dxs[i] = ux / l;
+          s.dys[i] = uy / l;
+          s.ways[i] = k;
+          let slot = slotOf(c, s.bits);
+          while (!Number.isNaN(s.keys[slot]) && s.keys[slot] !== c) slot = (slot + 1) & s.mask;
+          if (s.keys[slot] !== c) {
+            s.keys[slot] = c;
+            s.last[slot] = -1;
+            s.order[s.unique] = slot;
+            s.unique += 1;
+          }
+          s.prev[i] = s.last[slot];
+          s.last[slot] = i;
+          s.count = i + 1;
         }
       }
+    }
   }
+  return s;
+}
+export function* seek(roads: Road[], trim: number[]): Generator<void, [x: number, y: number][]> {
+  const s = yield* collectSamples(roads, trim),
+    out: [number, number][] = [],
+    stack: number[] = [];
   let done = 0;
-  for (const list of cells.values())
-    for (let p = 0; p < list.length; p += 1) {
-      const own = list[p],
-        x = own[0],
-        y = own[1],
-        k = own[2],
-        dx = own[3],
-        dy = own[4],
+  for (let oi = 0; oi < s.unique; oi += 1) {
+    stack.length = 0;
+    for (let p = s.last[s.order[oi]]; p !== -1; p = s.prev[p]) stack.push(p);
+    for (let h = stack.length - 1; h >= 0; h -= 1) {
+      const own = stack[h],
+        x = s.xs[own],
+        y = s.ys[own],
+        k = s.ways[own],
+        dx = s.dxs[own],
+        dy = s.dys[own],
         rk = roads[k];
       if ((done += 1) % 2000 === 0) yield;
       let hit = false;
       for (let i = -1; i < 2 && !hit; i += 1)
         for (let j = -1; j < 2 && !hit; j += 1) {
-          const near = cells.get(at(x + i * BODY, y + j * BODY));
-          if (!near) continue;
-          for (let q = 0; q < near.length && !hit; q += 1) {
-            const c = near[q],
-              u = c[0],
-              v = c[1],
-              o = c[2],
-              ex = c[3],
-              ey = c[4],
+          const nearKey = cellAt(x + i * BODY, y + j * BODY);
+          let slot = slotOf(nearKey, s.bits);
+          while (!Number.isNaN(s.keys[slot]) && s.keys[slot] !== nearKey) slot = (slot + 1) & s.mask;
+          if (s.keys[slot] !== nearKey) continue;
+          for (let q = s.last[slot]; q !== -1 && !hit; q = s.prev[q]) {
+            const u = s.xs[q],
+              v = s.ys[q],
+              o = s.ways[q],
+              ex = s.dxs[q],
+              ey = s.dys[q],
               ro = roads[o];
             if (
               o !== k &&
               ro.up === rk.up &&
               Math.hypot(u - x, v - y) < BODY &&
               (Math.min(ro.rank, rk.rank) >= 0 || (ro.rank !== rk.rank && Math.abs(dx * ex + dy * ey) < ACROSS)) &&
-              !joined(ro, rk)
+              !ro.ends.some((n) => !trim[n] && rk.ends.includes(n))
             )
               hit = true;
           }
         }
       if (hit) out.push([x, y]);
     }
+  }
   return out;
 }
 export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][] => {
@@ -171,24 +265,39 @@ export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][
   }
 };
 const narrows = (roads: Road[], trim: number[]): Set<number> => {
-  const arms = new Map<number, [road: Road, end: 0 | 1][]>(),
-    out = new Set<number>(),
-    put = (n: number, w: Road, end: 0 | 1) => {
-      const had = arms.get(n);
-      if (had) had.push([w, end]);
-      else arms.set(n, [[w, end]]);
-    };
-  for (const w of roads)
-    if (w.rank >= 0) {
-      put(w.ends[0], w, 0);
-      put(w.ends[1], w, 1);
+  const out = new Set<number>(),
+    met: number[] = [],
+    first = new Int32Array(trim.length).fill(-1),
+    second = new Int32Array(trim.length).fill(-1),
+    count = new Uint8Array(trim.length);
+  for (let k = 0; k < roads.length; k += 1) {
+    const w = roads[k];
+    if (w.rank < 0) continue;
+    for (let end = 0; end < 2; end += 1) {
+      const n = w.ends[end],
+        arm = k * 2 + end;
+      if (count[n] === 0) {
+        first[n] = arm;
+        met.push(n);
+      } else if (count[n] === 1) second[n] = arm;
+      if (count[n] < 3) count[n] += 1;
     }
-  for (const [n, list] of arms)
-    if (!trim[n] && list.length === 2)
-      for (const [[a, x], [b, y]] of [list, [list[1], list[0]]])
-        if (a.lanes[x ? 0 : 1] > b.lanes[y ? 1 : 0] && b.lanes[y ? 1 : 0] > 0) out.add(n);
+  }
+  for (const n of met) {
+    if (trim[n] || count[n] !== 2) continue;
+    const a = roads[first[n] >> 1],
+      x = first[n] & 1,
+      b = roads[second[n] >> 1],
+      y = second[n] & 1;
+    if (
+      (a.lanes[x ? 0 : 1] > b.lanes[y ? 1 : 0] && b.lanes[y ? 1 : 0] > 0) ||
+      (b.lanes[y ? 0 : 1] > a.lanes[x ? 1 : 0] && a.lanes[x ? 1 : 0] > 0)
+    )
+      out.add(n);
+  }
   return out;
 };
+const cellKey = (i: number, j: number): number => (i + 32768) * 65536 + (j + 32768);
 export const boxes = (
   roads: Road[],
   trim: number[],
@@ -201,84 +310,83 @@ export const boxes = (
       while (boss[q] !== q) q = boss[q];
       return q;
     },
-    spots = new Map<number, [number, number]>(),
-    lit = new Map<number, number>(),
+    px = new Float64Array(trim.length),
+    py = new Float64Array(trim.length),
+    seen = new Uint8Array(trim.length),
+    spotOrder: number[] = [],
+    lit = new Int32Array(trim.length).fill(-1),
     all: Box[] = [],
-    grid = new Map<string, Box[]>(),
-    top = new Map<number, number>();
+    grid = new Map<number, Box[]>(),
+    top = new Map<number, number>(),
+    put = (n: number, x: number, y: number) => {
+      px[n] = x;
+      py[n] = y;
+      if (!seen[n]) {
+        seen[n] = 1;
+        spotOrder.push(n);
+      }
+    };
   for (const { ends, at, rank } of roads)
     if (rank >= 0) {
-      spots.set(ends[0], [at[0], at[1]]);
-      spots.set(ends[1], [at[at.length - 2], at[at.length - 1]]);
+      put(ends[0], at[0], at[1]);
+      put(ends[1], at[at.length - 2], at[at.length - 1]);
     }
   lights.forEach(([x, y, r], k) => {
     let first = -1;
-    for (const [n, [px, py]] of spots)
-      if (trim[n] > 0 && Math.hypot(px - x, py - y) < r) {
-        lit.set(n, k);
+    for (const n of spotOrder)
+      if (trim[n] > 0 && Math.hypot(px[n] - x, py[n] - y) < r) {
+        lit[n] = k;
         if (first < 0) first = n;
         else boss[root(n)] = root(first);
       }
     if (first >= 0) all.push({ x, y, r, knot: first, light: k });
   });
-  const link = () => {
-    for (const w of roads)
-      if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE + JOIN)
-        boss[root(w.ends[0])] = root(w.ends[1]);
-  };
-  link();
-  for (const [n, [x, y]] of spots) if (trim[n] > 0) all.push({ x, y, r: trim[n], knot: n, light: lit.get(n) ?? -1 });
-  const taper = new Set(
-    [...narrows(roads, trim)].map((n): Box => {
-      const [x, y] = spots.get(n) ?? [0, 0];
-      return { x, y, r: TAPER, knot: n, light: -1 };
-    }),
-  );
-  all.push(...taper);
+  for (const w of roads)
+    if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE + JOIN)
+      boss[root(w.ends[0])] = root(w.ends[1]);
+  for (const n of spotOrder) if (trim[n] > 0) all.push({ x: px[n], y: py[n], r: trim[n], knot: n, light: lit[n] });
+  const taper = new Set<Box>();
+  for (const n of narrows(roads, trim)) {
+    const b: Box = { x: px[n], y: py[n], r: TAPER, knot: n, light: -1 };
+    taper.add(b);
+    all.push(b);
+  }
   for (const [x, y] of shared) {
     boss.push(boss.length);
     all.push({ x, y, r: SPOT, knot: boss.length - 1, light: -1 });
   }
-  const near = new Map<string, Box[]>();
   for (const b of all)
     for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1)
       for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) {
-        const c = `${i},${j}`,
-          had = near.get(c);
+        const c = cellKey(i, j),
+          had = grid.get(c);
         if (had) had.push(b);
-        else near.set(c, [b]);
+        else grid.set(c, [b]);
       }
-  for (const list of near.values())
+  for (const list of grid.values())
     for (const a of list)
       if (a.r === SPOT)
         for (const b of list)
           if (root(a.knot) !== root(b.knot) && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r)
             boss[root(a.knot)] = root(b.knot);
-  for (const b of all) {
-    b.knot = root(b.knot);
-    for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1)
-      for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) {
-        const c = `${i},${j}`,
-          had = grid.get(c);
-        if (had) had.push(b);
-        else grid.set(c, [b]);
-      }
-  }
+  for (const b of all) b.knot = root(b.knot);
   for (const { ends, rank } of roads) for (const e of ends) top.set(root(e), Math.max(top.get(root(e)) ?? 0, rank));
-  const tight = new Set(
-    roads.flatMap((w, k) =>
-      w.rank >= 0 && root(w.ends[0]) === root(w.ends[1]) && usable(w, trim) < STORE + JOIN ? [k] : [],
-    ),
-  );
-  const busy = new Set(all.flatMap((b) => (taper.has(b) ? [] : [b.knot]))),
-    merges = new Set([...taper].map((b) => b.knot).filter((n) => !busy.has(n)));
+  const tight = new Set<number>();
+  for (let k = 0; k < roads.length; k += 1) {
+    const w = roads[k];
+    if (w.rank >= 0 && root(w.ends[0]) === root(w.ends[1]) && usable(w, trim) < STORE + JOIN) tight.add(k);
+  }
+  const busy = new Set<number>(),
+    merges = new Set<number>();
+  for (const b of all) if (!taper.has(b)) busy.add(b.knot);
+  for (const b of taper) if (!busy.has(b.knot)) merges.add(b.knot);
   return {
     top,
     tight,
     merges,
     at: (x, y) => {
       let best: Box | null = null;
-      for (const b of grid.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? [])
+      for (const b of grid.get(cellKey(Math.floor(x / GRID), Math.floor(y / GRID))) ?? [])
         if (Math.hypot(b.x - x, b.y - y) < b.r && (!best || b.light > best.light)) best = b;
       return best;
     },

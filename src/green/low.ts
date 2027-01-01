@@ -1,6 +1,7 @@
 import { plantCover, plantSnow, plantVisible } from "../draw/blocks/weather.ts";
 import { family, identified, optionsOf, type MaterialLook } from "../contracts/material-looks.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
+import { eachObject } from "../draw/blocks/each-object.ts";
 import { named } from "../draw/blocks/named.ts";
 import { modelOf } from "../packed/binary";
 import * as THREE from "three";
@@ -254,10 +255,11 @@ const lowShape = (v: LowVars) => (): { at: V3; up: V3 } => {
       .add(vec3(v.tree.x, v.tree.z.sub(0.03), v.tree.y.negate())) as V3;
   return { at, up: turned(v.norm, v.cs, v.sn) };
 };
+const eachPage = eachObject<THREE.Texture>("page");
 const lowPaintOf = (v: LowVars, source: THREE.Texture, card: boolean) => {
   const tex = (card
       ? texture(source, vec2(v.uvAt.x, v.uvAt.y.oneMinus())).depth(v.k.add(0.5).floor())
-      : texture(source, v.uvAt)) as unknown as V4,
+      : eachPage(texture(source, v.uvAt), (page) => page)) as unknown as V4,
     tx = v.uvAt.mul(vec2(1024, 512)),
     ddx = dFdx(tx),
     ddy = dFdy(tx),
@@ -359,6 +361,10 @@ export const free = (m: THREE.Mesh) => {
   geometry.dispose();
 };
 
+export const nearBeds = (scene: THREE.Scene, plants: { page: THREE.Texture; shape: THREE.BufferGeometry }[]): Bed[] => {
+  const look = lowSurface(identified(family("low", "near")), plants[0].page, false);
+  return plants.map(({ page, shape }) => new Bed(scene, 700, [[shape, look, null, { page }]], "seen", true));
+};
 let beds: Bed[] | null = null;
 const build = async (scene: THREE.Scene) => {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
@@ -373,25 +379,23 @@ const build = async (scene: THREE.Scene) => {
   cardLook = lowSurface(identified(family("low", "card")), all, true);
   for (const m of waiting) m.material = cardLook;
   waiting.clear();
-  return kinds.map((kind, k) => {
-    const thing = things[k],
-      turf = kind === "turf" || kind === "core",
-      m: THREE.Material = turf
-        ? new THREE.MeshStandardMaterial({
-            map: pages[LOW.indexOf("meadow")],
-            side: THREE.DoubleSide,
-            alphaTest: 0.4,
-          })
-        : lowSurface(identified(family("low", "near")), pages[k], false);
-    if (turf) named(family("low", kind === "turf" ? "turf" : "core"), m);
-    return new Bed(
+  const shapeOf = (k: number) => plain(things[k].scene.getObjectByName("near") as THREE.Mesh),
+    turf = (["turf", "core"] as const).map((kind, k) => {
+      const m = new THREE.MeshStandardMaterial({
+        map: pages[LOW.indexOf("meadow")],
+        side: THREE.DoubleSide,
+        alphaTest: 0.4,
+      });
+      named(family("low", kind), m);
+      return new Bed(scene, 2600, [[shapeOf(LOW.length + k), m, null]], "seen", true);
+    });
+  return [
+    ...nearBeds(
       scene,
-      turf ? 2600 : 700,
-      [[plain(thing.scene.getObjectByName("near") as THREE.Mesh), m, null]],
-      "seen",
-      true,
-    );
-  });
+      pages.map((page, k) => ({ page, shape: shapeOf(k) })),
+    ),
+    ...turf,
+  ];
 };
 const sward = new Float32Array(9000 * ROW);
 let mown = { x: 1e9, y: 1e9, near: "", count: 0 };

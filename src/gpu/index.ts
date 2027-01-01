@@ -25,6 +25,7 @@ import { alone } from "./overlay.ts";
 import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
+import { inTurn, together } from "./room-shaders.ts";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
 import { spare } from "../detail/settings.ts";
@@ -116,14 +117,16 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     roomPass = (room: RoomView<THREE.Scene, THREE.PerspectiveCamera>): RoomPass =>
       roomPasses.get(room.scene, () => new RoomPass(room)),
     portals = doorways(roomPass),
-    dropped = new WeakSet<THREE.Scene>();
-  let preparing: Promise<unknown> = Promise.resolve();
+    dropped = new WeakSet<THREE.Scene>(),
+    preparing = inTurn();
   const drop = (scene: THREE.Scene): void => {
     dropped.add(scene);
-    portals.drop(scene);
-    roomPasses.drop(scene);
-    streets.drop(scene);
-    void preparing.then(() => real.lighting.getNode(scene).dispose());
+    preparing.after(() => {
+      portals.drop(scene);
+      roomPasses.drop(scene);
+      streets.drop(scene);
+      real.lighting.getNode(scene).dispose();
+    });
   };
   const pipelines = real._pipelines,
     asks = pipelines.isReady.bind(pipelines);
@@ -216,7 +219,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   const outdoors = (city: City): void => {
       const empty = nowhere;
       nowhere = null;
-      if (empty) void preparing.then(() => drop(empty));
+      if (empty) drop(empty);
       street = city;
     },
     blank = (camera: THREE.PerspectiveCamera): City => {
@@ -226,18 +229,20 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   preparesRoomsWith((scene, camera, meshes) => {
     const room = { kind: "room" as const, scene, camera: camera as THREE.PerspectiveCamera };
     const left = (): boolean => dropped.has(scene);
-    const job = preparing.then(async () => {
+    const build = (pass: THREE.PassNode, home: THREE.Scene, eye: THREE.Camera, parts: THREE.Mesh[]) =>
+      unlessLeft(compilePassObjects(real, pass, home, eye, parts), parts, left);
+    return preparing.next(async () => {
       if (left()) return;
-      await unlessLeft(compilePassObjects(real, roomPass(room), scene, camera, meshes), meshes, left);
-      if (street && !left()) {
-        const { scene: outside, camera: eye } = street;
-        const { pass } = streets.get(outside, () => once(real, outside, eye, TONE));
-        const doors = portals.shaders(room);
-        await unlessLeft(compilePassObjects(real, pass, outside, eye, doors), doors, left);
-      }
+      await together(
+        () => build(roomPass(room), scene, camera, meshes),
+        async () => {
+          if (!street) return;
+          const { scene: outside, camera: eye } = street;
+          const { pass } = streets.get(outside, () => once(real, outside, eye, TONE));
+          await build(pass, outside, eye, portals.shaders(room));
+        },
+      );
     });
-    preparing = job.catch(() => {});
-    return job;
   });
   const paint = (views: Frame): void => {
     fit();

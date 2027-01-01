@@ -1,7 +1,7 @@
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import sharp from "sharp";
-import { doorsOf, enter, placeOf } from "./entrance.ts";
-import { wrongEntered } from "./entrance-read.ts";
+import { doorsOf, enterTwice, placeOf } from "./entrance.ts";
+import { wrongVisits } from "./entrance-read.ts";
 import { EARLY } from "./entrance-watch.ts";
 import entrance from "./entrance.json" with { type: "json" };
 import { blackIn, consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
@@ -246,10 +246,14 @@ const steps: Record<string, (session: Session) => Promise<void>> = {
   entrance: async (session) => {
     const mark = session.errors.length,
       doors = await doorsOf(base, entrance.robot.hall),
-      page = session.page ?? (await openPage(session, placeOf(base, null)));
-    await page.waitForTimeout(entrance.robot.settle * 1000);
-    const wrong = wrongEntered(await enter(page, doors[entrance.robot.door]), entrance.most),
+      { first, again } = await enterTwice(async () => {
+        const page = await openPage(session, placeOf(base, null));
+        await page.waitForTimeout(entrance.robot.settle * 1000);
+        return page;
+      }, doors[entrance.robot.door]),
+      wrong = wrongVisits(first, again, entrance.most),
       problem = errorsSince(session, mark);
+    console.log(JSON.stringify({ step: "ways in", newShaders: first.way, again: again.way }));
     if (problem) wrong.push(problem);
     if (wrong.length) throw new Error(wrong.join("; "));
   },

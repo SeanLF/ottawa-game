@@ -1,3 +1,5 @@
+export { draws } from "./drawn.ts";
+
 const STEP = 0.25,
   LOW = 1,
   REST = 8,

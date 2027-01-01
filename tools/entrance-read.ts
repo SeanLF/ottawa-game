@@ -16,6 +16,7 @@ export interface Limits {
   floor: number;
   bare: number;
   way: number;
+  first: number;
   frame: number;
 }
 export const readEntered = (seen: Entered) => {
@@ -34,7 +35,8 @@ export const readEntered = (seen: Entered) => {
     inside: seen.inside !== null,
   };
 };
-export const wrongEntered = (read: ReturnType<typeof readEntered>, most: Limits): string[] =>
+type Read = ReturnType<typeof readEntered>;
+export const wrongEntered = (read: Read, most: Limits): string[] =>
   [
     read.bright > most.bright && `a bright sheet stood behind the door for ${read.bright} ms`,
     read.waits > most.clear && `the door looked open for ${read.waits} ms before he could go in`,
@@ -44,3 +46,7 @@ export const wrongEntered = (read: ReturnType<typeof readEntered>, most: Limits)
     read.frame > most.frame && `one picture took ${read.frame} ms`,
     !read.inside && "he walked at the door and did not get in",
   ].filter((line) => typeof line === "string");
+export const wrongVisits = (first: Read, again: Read, most: Limits): string[] => [
+  ...wrongEntered(first, { ...most, way: most.first }).map((line) => `with new shaders: ${line}`),
+  ...wrongEntered(again, most),
+];
