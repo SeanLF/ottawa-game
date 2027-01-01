@@ -20,3 +20,21 @@ export const runs = (index: ArrayLike<number>, most: number): Run[] => {
   }
   return out;
 };
+export const joined = (list: readonly Run[], most: number): Run[][] => {
+  const out: Run[][] = [];
+  let low = 0,
+    high = 0;
+  for (const run of list) {
+    const from = Math.min(low, run.low),
+      to = Math.max(high, run.high),
+      last = out.at(-1);
+    if (last && to - from <= most) {
+      last.push(run);
+      [low, high] = [from, to];
+    } else {
+      out.push([run]);
+      ({ low, high } = run);
+    }
+  }
+  return out;
+};
