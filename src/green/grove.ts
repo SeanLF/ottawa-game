@@ -5,6 +5,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../packed/binary";
 import { AGAIN, packed } from "../packed/packed";
+import { foliage } from "./cards.ts";
 import { Bed, plain, range } from "./common";
 import { KINDS, type Kind } from "./kinds";
 import { firstStem } from "./stems";
@@ -26,13 +27,6 @@ export type Beds = Record<keyof typeof reach | "shade", Bed[]>;
 
 const hidden = (map: THREE.Texture | null, alphaTest: number) =>
   new THREE.MeshBasicMaterial({ map, alphaTest, side: THREE.DoubleSide, colorWrite: false, depthWrite: false });
-const loader = new THREE.TextureLoader();
-const foliage = async (name: string): Promise<THREE.Texture> =>
-  Object.assign(await loader.loadAsync(`/trees/${name}.webp`), {
-    flipY: false,
-    anisotropy: 4,
-    colorSpace: THREE.SRGBColorSpace,
-  });
 const shaped = (scene: THREE.Object3D, name: string): THREE.BufferGeometry => {
   const mesh = scene.getObjectByName(name) as THREE.Mesh,
     ink = mesh.geometry.getAttribute("_ink");
