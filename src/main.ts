@@ -17,6 +17,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { gather } from "./draw/batch";
 import { chrome } from "./page/chrome";
 import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
+import { type Job, nextJob, wanted } from "./page/wanted.ts";
 import { note, see, show } from "./core/view.ts";
 import { ease } from "./core/ease.ts";
 import { outdoorStep, peopleStep, type Step, stepping } from "./core/steps.ts";
@@ -88,11 +89,9 @@ import type { Placement } from "./player/arrival";
 import { passes } from "./player/room";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
-import { type TrailCells, trailsNear } from "./pistes/where";
-import animalsAt from "./wild/wild.json";
+import type { TrailCells } from "./pistes/where";
 import { FIELD, jet } from "./planes/jet";
-import fighters from "./planes/fighters.json";
-import { helis, KINDS as AIRCRAFT } from "./planes/hull";
+import { helis } from "./planes/hull";
 import { pages as wheelPages } from "./wheel/slots";
 import { driving, sliding } from "./rides/drift.ts";
 import { flightLamp } from "./traffic/flight-lamp.ts";
@@ -202,7 +201,7 @@ import { winter } from "./winter/winter";
 import { end as waveEnd, front, mayStart, warmLimit } from "./draw/wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { among, cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
+import { cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
 import { missing } from "./old/stock";
 import { signs } from "./buildings/signs";
 import type { Town } from "./old/town";
@@ -1555,7 +1554,6 @@ const quiet = (): boolean => settled() && rest && !constrained();
 const background = quietWork(quiet),
   urgent = quietWork(settled);
 const helipads = helis.flatMap(({ places, cities }) => places.map(([lng, lat]) => ({ at: toLocal(lng, lat), cities })));
-const aircraft = new Set(AIRCRAFT.map((row) => row.says));
 const trails = demand("trail cells", () =>
   json<TrailCells>("/data/trail-cells.json").then(({ pistes, rolls }) => ({
     pistes: new Set(pistes),
@@ -1564,76 +1562,71 @@ const trails = demand("trail cells", () =>
 );
 const coast = demand("beach locations", () => json<Sands>("/models/far/beaches-1.json"));
 
+const askable = { flights, animals, trails, groomed, coast, sands, gardens };
 const optional = (ahead: { x: number; y: number }, look: (x: number, y: number) => number): void => {
-  const { style, game, ride } = world.get(),
+  const { style, game, ride, month } = world.get(),
     wheelPage = see("wheel")?.page;
-  const slots = wheelPage === undefined ? [] : wheelPages[wheelPage].slots;
-  const flying = slots.some(({ set, found }) => set?.fly === "jet" || found?.some((make) => aircraft.has(make)));
-  const skating = slots.some(({ set }) => set?.ride === "skis" || set?.ride === "inline");
-  const nearbyAir =
-    look(...FIELD) < limits.airfieldNear ||
-    fighters.some(([x, y]) => look(x, y) < limits.helipadNear) ||
-    helipads.some(({ at: [x, y], cities }) => among(cities, style) && look(x, y) < limits.helipadNear);
-  if (!past() && (jet.now || nearbyAir || me.lift > limits.cabinHeight || flying)) void flights.ask();
-  if (gameOf(game).needs.includes("animals")) void animals.ask();
-  if (ride === "skis" || ride === "inline" || skating) void groomed.ask();
-  if (inDoors() || curtain.phase !== "open" || (spare && !tablet.eagerOptional)) return;
-  const byWater = [me, ahead].some(({ x, y }) =>
-    [
-      [0, 0],
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ].some(([a, b]) => land.wet(x + a * limits.wildNear, y + b * limits.wildNear) !== null),
-  );
-  if (!animals.asked && (byWater || animalsAt.homes.some(({ at: [x, y], r }) => look(x, y) < r + limits.wildNear)))
-    void animals.ask();
-  if (!coast.asked) void coast.ask();
-  if (
-    !sands.asked &&
-    (coast.now?.beaches.some(({ x, y }) => look(x, y) < limits.beachNear) ||
-      coast.now?.nets.some(([x, y]) => look(x, y) < limits.pistesNear))
-  )
-    void sands.ask();
-  if (!land.at(me.x, me.y) && !land.coming(me.x, me.y)) void gardens.ask();
-  if (me.tilt > 0.55 && !past() && !flights.asked) background(flights.ask);
-  if (!groomed.asked) {
-    if (PUBLIC && !trails.asked) void trails.ask();
-    const { month } = world.get(),
-      snowy = day.air().snow > 0.35;
-    const cells = trails.now && (snowy ? trails.now.pistes : month >= 5 && month <= 10 ? trails.now.rolls : null);
-    if (cells && [me, ahead].some(({ x, y }) => trailsNear(cells, x, y, limits.pistesNear))) void groomed.ask();
-    else if (!PUBLIC && (snowy || (month >= 5 && month <= 10))) background(groomed.ask);
-  }
+  for (const [name, when] of wanted({
+    asked: (one) => askable[one].asked,
+    here: me,
+    ahead,
+    look,
+    wet: (x, y) => land.wet(x, y) !== null,
+    ground: () => Boolean(land.at(me.x, me.y) || land.coming(me.x, me.y)),
+    style,
+    needs: gameOf(game).needs,
+    ride,
+    wheel: wheelPage === undefined ? [] : wheelPages[wheelPage].slots,
+    month,
+    snow: () => day.air().snow,
+    lift: me.lift,
+    tilt: me.tilt,
+    past: past(),
+    jet: Boolean(jet.now),
+    indoors: inDoors(),
+    open: curtain.phase === "open",
+    small: spare && !tablet.eagerOptional,
+    published: PUBLIC,
+    field: FIELD,
+    pads: helipads,
+    coast: coast.now,
+    trails: trails.now,
+  }))
+    if (when === "now") void askable[name].ask();
+    else background(askable[name].ask);
+};
+const jobs: Record<Job, () => undefined | Promise<unknown>> = {
+  trees: () => {
+    treesAsked = true;
+    return fineTrees(scene).catch((e) => {
+      setTimeout(() => {
+        treesAsked = false;
+      }, limits.askAgainMs);
+      throw e;
+    });
+  },
+  paving: () => {
+    pavedAsked = true;
+    return stonework();
+  },
+  physics: () => {
+    physicsAsked = true;
+    tumbling.warm();
+    return undefined;
+  },
+  city: () => {
+    city.grow(rest, true);
+    return undefined;
+  },
 };
 const scheduleDetail = (): void => {
   if (past()) aged.now?.up.forEach(hang);
-  if (!treesAsked && standingTrees()) {
-    urgent(() => {
-      treesAsked = true;
-      return fineTrees(scene).catch((e) => {
-        setTimeout(() => {
-          treesAsked = false;
-        }, limits.askAgainMs);
-        throw e;
-      });
-    });
-  } else if (!pavedAsked) {
-    background(() => {
-      pavedAsked = true;
-      return stonework();
-    });
-  } else if (!physicsAsked && (!spare || tablet.warmPhysics)) {
-    background(() => {
-      physicsAsked = true;
-      tumbling.warm();
-    });
-  } else {
-    background(() => {
-      city.grow(rest, true);
-    });
-  }
+  const [job, when] = nextJob({
+    asked: (one) => ({ trees: treesAsked, paving: pavedAsked, physics: physicsAsked })[one],
+    trees: standingTrees,
+    physics: !spare || tablet.warmPhysics,
+  });
+  (when === "urgent" ? urgent : background)(jobs[job]);
 };
 function* survey(): Generator<void> {
   city.grow(rest);
