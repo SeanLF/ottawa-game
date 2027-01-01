@@ -91,6 +91,8 @@ const ring = (at: readonly Spot[], top: number, from = 0): Ring => ({
   learned = Array.from({ length: 60 }, (_, k) =>
     siteAt(k, -1 - k, k % 4 ? {} : { stacks: [[2, 3, 12]], row: list[k % list.length] }),
   ),
+  flat = { ...list[0], roof: { ...list[0].roof, form: "flat" as const } },
+  winged = { ...siteAt(1, -99), row: { ...flat, roof: { ...flat.roof, form: "hip" as const, tall: 3 } } },
   shops: Shop[] = learned
     .filter((_, k) => k % 3 === 0)
     .map(({ at: [x, y], top }) => [x + 1, y, x + 5, y, 70, 70 + top, "Chez Test", "cafe"]);
@@ -103,6 +105,18 @@ const print = ({ form, packs, boards, tops }: Made): string => {
   return hash.digest("hex").slice(0, 16);
 };
 
+test("houses without a winged pitched roof are made without the roof library", async (t) => {
+  const started = t.mock.method(WebAssembly, "instantiate"),
+    box = learned.filter((_, k) => k % 3 === 0).map((s) => ({ ...s, row: flat }));
+  await tell({ key: "flat", turn: 1, sites: box, shops, aged: false });
+  await tell({ key: "flat", turn: 1, form: "deep" });
+  assert.ok(made.at(-1)?.packs.length);
+  assert.equal(started.mock.callCount(), 0);
+  await tell({ key: "winged", turn: 1, sites: [winged], shops, aged: false });
+  await tell({ key: "winged", turn: 1, form: "deep" });
+  assert.ok(made.at(-1)?.packs.length);
+  assert.equal(started.mock.callCount(), 1);
+});
 test("the worker makes the same bytes for the same houses", async (t) => {
   const prints: Record<string, string> = {},
     warned = t.mock.method(console, "warn", () => undefined);

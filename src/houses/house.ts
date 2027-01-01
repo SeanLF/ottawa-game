@@ -500,6 +500,17 @@ const ends = (
       r = role[k];
     return r === "blank" || (r === "plain") === (ridge === "along") || ridge === "across";
   });
+const roofed = ({ row, ring, shut, crown }: Pick<Ask, "row" | "ring" | "shut" | "crown">) => {
+  const role = roles({ row, ring, shut }),
+    on = Math.max(
+      0,
+      role.findIndex((r) => typeof r !== "string"),
+    ),
+    ridge = crown !== false && (row.roof.form === "gable" || row.roof.form === "hip"),
+    boxed = ridge && filled(ring.sides, ring.sides[on]) > BOXED;
+  return { role, on, boxed, boned: ridge && !boxed };
+};
+export const needsBones = (ask: Parameters<typeof roofed>[0]): boolean => roofed(ask).boned;
 export const house = (ask: Ask): Sink => {
   const {
       row,
@@ -508,16 +519,10 @@ export const house = (ask: Ask): Sink => {
       fine,
     } = ask,
     s = sink(),
-    role = roles(ask),
+    { role, on, boxed, boned } = roofed(ask),
     roof = row.roof,
-    on = Math.max(
-      0,
-      role.findIndex((r) => typeof r !== "string"),
-    ),
     crown = ask.crown !== false,
-    ridge = crown && (roof.form === "gable" || roof.form === "hip"),
-    boxed = ridge && filled(sides, sides[on]) > BOXED,
-    bones = ridge && !boxed ? bonesOf(sides) : null;
+    bones = boned ? bonesOf(sides) : null;
   const steep = bones ? Math.min(row.faces[0].aged ? SPIRE : STEEP, roof.tall / bones.most) : 0,
     sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0,
     eave = top - sloped;

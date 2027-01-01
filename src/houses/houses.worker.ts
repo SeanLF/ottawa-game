@@ -1,5 +1,5 @@
 import { init } from "@matthewjacobson/str8";
-import { house } from "./house.ts";
+import { house, needsBones } from "./house.ts";
 import { elderly, learn, teachersOf } from "./learn.ts";
 import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
 import type { Board } from "../buildings/signboard.ts";
@@ -55,6 +55,10 @@ const smoking = (
   if (list) stacks(h, a, b, base, list, form !== "bare");
   return h;
 };
+const crowned = ({ rings }: Site, { top }: Site["rings"][number]): boolean =>
+    top >= Math.max(...rings.map((r) => r.top)),
+  skeletal = ({ site, row }: Known["list"][number]): boolean =>
+    site.rings.some((ring, k) => needsBones({ row, ring, shut: site.shut[k], crown: crowned(site, ring) }));
 const build = (
   { site, site: { rings, shut, seed, at, kind, top }, row, rooms }: Known["list"][number],
   form: Form,
@@ -66,7 +70,7 @@ const build = (
         house({
           row,
           ring,
-          crown: ring.top >= Math.max(...rings.map((r) => r.top)),
+          crown: crowned(site, ring),
           shut: shut[k],
           seed,
           room: aged ? codeOf(0, seed * 7) : (Math.floor(seed) % 12) + 12,
@@ -89,19 +93,19 @@ const kept = <T, R>(all: T[], own: (t: T) => number, make: (t: T, k: number) => 
       return [];
     }
   });
-const ready = init().then(
-  () => true,
-  (e) => {
-    console.warn("no photo houses", String(e));
-    return false;
-  },
-);
+const ready = () =>
+  init().then(
+    () => true,
+    (e) => {
+      console.warn("no photo houses", String(e));
+      return false;
+    },
+  );
 self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
   if ("rows" in told) {
     taught.now = taughtBy(told.rows);
     return;
   }
-  const able = await ready;
   const { key, turn } = told;
   if ("gone" in told) {
     blocks.delete(key);
@@ -130,13 +134,9 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
   }
   const known = blocks.get(key);
   if (known?.turn !== turn) return;
-  const built = able
-      ? kept(
-          known.list,
-          (h) => h.site.own,
-          (h) => build(h, told.form, known.aged),
-        )
-      : [],
+  const own = (h: Known["list"][number]) => h.site.own,
+    able = !kept(known.list, own, (h) => (skeletal(h) ? [h] : [])).length || (await ready()),
+    built = able ? kept(known.list, own, (h) => build(h, told.form, known.aged)) : [],
     made: Made = {
       key,
       turn,
