@@ -27,6 +27,7 @@ type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 
 const SIDE = 768,
+  BLANK = 1,
   ROWS = 96,
   FULL = 2.4,
   GRID = 3,
@@ -50,11 +51,11 @@ export const glow = (plan: Plan) => {
     wide = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0) + 6,
     px = SIDE / wide,
     floors = plan.stories.map((s) => s.floor);
-  const fresh = () => {
+  const fresh = (side: number) => {
       const t = new THREE.DataArrayTexture(
-        new Uint8Array(SIDE * SIDE * 4 * plan.stories.length).fill(110),
-        SIDE,
-        SIDE,
+        new Uint8Array(side * side * 4 * plan.stories.length).fill(110),
+        side,
+        side,
         plan.stories.length,
       );
       Object.assign(t, {
@@ -65,7 +66,7 @@ export const glow = (plan: Plan) => {
       });
       return t;
     },
-    blank = fresh();
+    blank = fresh(BLANK);
   const uniforms = {
     uAfterHours: { value: 0 },
     uGlow: { value: blank },
@@ -124,7 +125,7 @@ export const glow = (plan: Plan) => {
     ceilings: Map<number, Ceiling>,
     ready: (map: THREE.DataArrayTexture) => void,
   ): Work {
-    const map = fresh(),
+    const map = fresh(SIDE),
       data = map.image.data as Uint8Array;
     const lit = canvas(),
       sun = canvas(),
@@ -233,6 +234,10 @@ export const glow = (plan: Plan) => {
       yield "frame";
     }
     map.needsUpdate = true;
+    map.onUpdate = () => {
+      map.image.data = null;
+      map.onUpdate = null;
+    };
     ready(map);
     yield "frame";
   };
