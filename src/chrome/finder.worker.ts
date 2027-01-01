@@ -5,6 +5,7 @@ import { alone, finder, type Found, type From, type Row } from "./finder.ts";
 import { known } from "./known.ts";
 import { atStalls, withShops } from "./shops.ts";
 import { PUBLIC, way } from "../core/ways.ts";
+import { json } from "../core/fetch.ts";
 
 export interface Ask extends From {
   text: string;
@@ -26,11 +27,6 @@ interface Mark {
   r: number;
 }
 const HILL = /^(Centre|East|West) Block$|^Peace Tower$/;
-const get = async <T>(path: string): Promise<T> => {
-  const r = await fetch(path);
-  if (!r.ok) throw new Error(`${path} ${r.status}`);
-  return r.json() as Promise<T>;
-};
 const once = <T>(make: () => Promise<T>) => {
   let made: Promise<T> | null = null;
   return () =>
@@ -43,9 +39,9 @@ const more = Promise.withResolvers<More>();
 const names = once(async () => {
   const [{ rooms, stalled, book }, given, marks, plan] = await Promise.all([
       more.promise,
-      get<Row[]>("/models/finds-names-2.json"),
-      get<Mark[]>("/models/index.json"),
-      get<Inside["plan"]>(way("/indoor")).catch((e: unknown) => {
+      json<Row[]>("/models/finds-names-2.json"),
+      json<Mark[]>("/models/index.json"),
+      json<Inside["plan"]>(way("/indoor")).catch((e: unknown) => {
         console.warn("no shops of the shopping centre to search", String(e));
         return null;
       }),
@@ -83,7 +79,7 @@ const names = once(async () => {
   ]);
 });
 const HALL = 3;
-const streets = once(async () => (PUBLIC ? null : homes(await get<Street[]>("/models/finds-homes-1.json"))));
+const streets = once(async () => (PUBLIC ? null : homes(await json<Street[]>("/models/finds-homes-1.json"))));
 self.addEventListener("message", async ({ data }: MessageEvent<Ask | More>) => {
   if ("rooms" in data) {
     more.resolve(data);

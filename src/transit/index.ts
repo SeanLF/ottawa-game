@@ -7,6 +7,7 @@ import { headbeams } from "../draw/blocks/headbeam.ts";
 import { addBeam } from "./beam.ts";
 import { alarm } from "../traffic/alarm.ts";
 import { me, still, uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { apart } from "../road/junction";
 import { past } from "../core/past";
 import { now as skyNow } from "../draw/blocks/now.ts";
@@ -122,11 +123,6 @@ const NOSE = 1,
   TYRE = 0.485,
   { ride } = rules,
   fleetKinds = kinds as unknown as { bus: Kind; bendy: Kind; routes: { bendy: string[] } };
-const json = <T>(url: string): Promise<T> =>
-  fetch(url).then((r) => {
-    if (!r.ok) throw new Error(`${url} ${r.status}`);
-    return r.json() as Promise<T>;
-  });
 const angle = (ax: number, ay: number, bx: number, by: number) => Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
 
 export const transit = async (scene: THREE.Scene, land: Ground) => {

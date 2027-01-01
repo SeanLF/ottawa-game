@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
 import { type Act as Clip, figure } from "../player/figure";
@@ -24,10 +25,7 @@ const FADE = 0.22,
 export const skates = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { stroke } = row;
   if (!stroke) throw new Error(`${row.label} has no stroke`);
-  const { id, poses, bones, frames, acts, feet }: About = await fetch("/models/folk/me-skate.json").then((r) => {
-    if (!r.ok) throw new Error(`me-skate.json ${r.status}`);
-    return r.json();
-  });
+  const { id, poses, bones, frames, acts, feet }: About = await json("/models/folk/me-skate.json");
   const me = await figure(id, bones, frames, poses, false, true, false, "ride");
   const all = new THREE.Group(),
     ice = row.ground === "ice",

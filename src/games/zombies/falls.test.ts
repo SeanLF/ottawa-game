@@ -1,10 +1,10 @@
+import { wrap } from "../../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fallen, lamed, type Shot } from "./falls.ts";
 
 const shot: Shot = { way: Math.PI, face: 0, push: 1, far: 12, head: false, heavy: false, room: true, lot: 0 },
   lots = Array.from({ length: 40 }, (_, k) => k / 40),
-  wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)),
   ways = Array.from({ length: 24 }, (_, k) => (k / 24) * Math.PI * 2);
 const over = ({ act, face }: ReturnType<typeof fallen>) =>
   ["backs", "whirls", "flung"].includes(act) ? face + Math.PI : face;

@@ -1,4 +1,5 @@
 import { atOnce } from "./bites.ts";
+import { offSegment } from "../core/solid.ts";
 import { away } from "./court.ts";
 import { on, type Plan, type Plate, type Point, type Segment, type Story } from "./plan.ts";
 
@@ -32,12 +33,7 @@ const TALL = 9.6,
   ENTRY = 14;
 export const WATER = 0.68,
   KERB = 0.28;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const ring = (r: readonly Point[]): Segment[] => r.map((p, k) => [...p, ...r[(k + 1) % r.length]]);
 const hard = (s: Story): Segment[] => [...s.walls, ...s.rails, ...s.rooms.flatMap((r) => r.front)];
 const stairs = (plan: Plan, s: Story, x: number, y: number) =>

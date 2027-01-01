@@ -1,4 +1,5 @@
 import { sineNode } from "../core/chance.ts";
+import { response } from "../core/fetch.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import {
@@ -109,11 +110,6 @@ const furry = (bones: THREE.Texture): Surface =>
       shape: formed(bones),
     }),
   );
-const got = async <T>(url: string, as: (r: Response) => Promise<T>): Promise<T> => {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url} ${r.status}`);
-  return as(r);
-};
 const loose = ({ scene }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh,
     out = new THREE.BufferGeometry(),
@@ -138,8 +134,8 @@ export const sledDogs = async (coats: readonly number[]) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     many = coats.length,
     [about, raw, near] = await Promise.all([
-      got("/models/folk/sled-dog.json", (r) => r.json() as Promise<About>),
-      got("/models/folk/sled-dog.bones", (r) => r.arrayBuffer()),
+      response("/models/folk/sled-dog.json").then((r) => r.json() as Promise<About>),
+      response("/models/folk/sled-dog.bones").then((r) => r.arrayBuffer()),
       loader.loadAsync("/models/folk/sled-dog-near.glb").then(loose),
     ]);
   const bones = new THREE.DataTexture(

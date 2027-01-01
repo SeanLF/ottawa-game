@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 import { z } from "zod";
 import data from "./watch.json" with { type: "json" };
 
@@ -94,7 +95,7 @@ export const watches = (
     far = away(g, goal),
     there = far < 0.28;
   const turn = to(g, mind ?? goal) - g.face,
-    face = g.face + Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 5);
+    face = g.face + wrap(turn) * Math.min(1, dt * 5);
   const pace = there ? 0 : looks ? senses.hurries : senses.patrol,
     share = far ? Math.min(1, (dt * pace) / far) : 0;
   const x = g.x + (goal.x - g.x) * share,

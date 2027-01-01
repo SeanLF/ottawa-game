@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
@@ -73,10 +74,7 @@ const wheel = () =>
     ),
   ]);
 export const scooter = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
-  const { id, poses, bones, frames, leans, kick }: About = await fetch("/models/folk/me-scooter.json").then((r) => {
-    if (!r.ok) throw new Error(`me-scooter.json ${r.status}`);
-    return r.json();
-  });
+  const { id, poses, bones, frames, leans, kick }: About = await json("/models/folk/me-scooter.json");
   const me = await figure(id, bones, frames, poses, false, true, false, "ride"),
     knees = bent(poses, bones),
     all = new THREE.Group(),

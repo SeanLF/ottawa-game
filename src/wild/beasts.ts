@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Shown } from "./draw";
 import { between, type Him, type Home, type Look, lookOf, next, type Passer } from "./flock.ts";
 import { shapes } from "./loft.ts";
@@ -95,8 +96,7 @@ const STANCES: Record<Act, Stance> = {
   huff: "warn",
   leave: "walk",
 };
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  afar = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
+const afar = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.y - b.y);
 export const awake = ([from, to]: Pair, hour: number): boolean =>
   from <= to ? hour >= from && hour < to : hour >= from || hour < to;
 export const shyOf = ({ shy }: Habits, him: Him): number =>

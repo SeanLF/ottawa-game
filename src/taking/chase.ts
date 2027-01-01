@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 export interface Spot {
   x: number;
   y: number;
@@ -125,6 +126,6 @@ export const post = <T extends Spot>(
 };
 export const aside = (me: Spot, look: number, at: Spot, half: number): number | null => {
   const turn = Math.atan2(at.y - me.y, at.x - me.x) - look,
-    off = -Math.atan2(Math.sin(turn), Math.cos(turn));
+    off = -wrap(turn);
   return Math.abs(off) < half ? null : off;
 };

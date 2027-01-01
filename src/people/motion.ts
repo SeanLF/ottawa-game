@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 export interface Motion {
   roll: number;
@@ -15,7 +16,6 @@ const G = 9.81,
   STEP = 2.4,
   COAST = -0.35,
   MOVING = 0.45;
-const swing = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const start = (face: number, toss: number): Motion => ({
   roll: toss * 2,
   face,
@@ -27,7 +27,7 @@ export const start = (face: number, toss: number): Motion => ({
 export const travel = (m: Motion, face: number, v: number, pull: number, dt: number): Motion => {
   const way = v * dt,
     soft = Math.min(1, dt * QUICK),
-    bend = way > 1e-3 ? m.bend + (MathUtils.clamp(swing(face - m.face) / way, -TIGHT, TIGHT) - m.bend) * soft : m.bend;
+    bend = way > 1e-3 ? m.bend + (MathUtils.clamp(wrap(face - m.face) / way, -TIGHT, TIGHT) - m.bend) * soft : m.bend;
   return { ...m, roll: m.roll + way, face, bend, dip: m.dip + (MathUtils.clamp(pull, -4, 4) - m.dip) * soft };
 };
 export const steer = (m: Motion, base: number): number => Math.atan(base * m.bend);

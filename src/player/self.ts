@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { bytesOf } from "../packed/binary";
 import * as THREE from "three";
 import { AGAIN } from "../people/bodies";
@@ -17,12 +18,13 @@ import { type Act, type Figure, figure } from "./figure";
 import { gait, MOVES, type Name, pace, shown as steps, STEPS } from "./gait.ts";
 import { rows, type Vehicle } from "./move.ts";
 import { me as body } from "../core/core";
+import { response } from "../core/fetch.ts";
 import { crouch, crouched, slopes } from "./crouch.ts";
 import { icy } from "./glide.ts";
 import { type Croucher, croucher, type Sheet as Bent } from "./croucher.ts";
 import { spring } from "../fly/limbs.ts";
 import { eyes, sways } from "./eyes.ts";
-import { footing, wrap } from "../games/zombies/stance.ts";
+import { footing } from "../games/zombies/stance.ts";
 import { type Aged, aged } from "./aged.ts";
 import { chosen, tiny, years, young } from "../you/who";
 import { loadSmall, loadTiny, type SmallBody, type TinyBody } from "./small-body.ts";
@@ -59,11 +61,7 @@ const EMOTES = "me-emotes-1",
   PUT = 3,
   PRONE = 0.3,
   TIPPED = [Math.PI / 2, 0.6] as const;
-const get = async (file: string): Promise<Response> => {
-  const r = await fetch(`/models/folk/${file}`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  return r;
-};
+const get = (file: string): Promise<Response> => response(`/models/folk/${file}`);
 const half = (file: string): Promise<Uint16Array> => bytesOf(`/models/folk/${file}`).then((b) => new Uint16Array(b));
 const jumps = async (): Promise<{ made: Jumper; bones: string[] }> => {
   const [about, own, walks] = await Promise.all([
@@ -468,7 +466,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
       1 + (crouch.loud.steps - 1) * squat.much,
     );
     const aside = body.look - faces;
-    bears?.turns?.(Math.atan2(Math.sin(aside), Math.cos(aside)), body.tilt);
+    bears?.turns?.(wrap(aside), body.tilt);
     const tip = bears?.aims() ? { x: 0, y: 0 } : leant(went, p.goes, dt);
     went = p.goes;
     const walk = { a, x: goes.x, b, y: goes.y, k: goes.k };
@@ -504,7 +502,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
     const moved =
       does && share && mixes && leaps
         ? mixes(low ?? leaps.walks(walk), does, {
-            aside: Math.atan2(Math.sin(aside), Math.cos(aside)),
+            aside: wrap(aside),
             tilt: body.tilt,
             own: own !== null,
           })

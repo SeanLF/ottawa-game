@@ -1,10 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { Vector2, Vector3 } from "three";
 import { gown } from "../people/period.ts";
 import { band, caster, type Shares } from "../people/tailor.ts";
 import { type RawShape } from "./packed.ts";
-import frame from "./frame.json" with { type: "json" };
+import frame from "../people/frame.json" with { type: "json" };
 import { bone, clipped, joined, onArm, type Round, shirt, weigher } from "./sewn.ts";
 
 type Shapes = Record<string, RawShape>;
@@ -54,8 +55,7 @@ const TURN = Math.PI * 2,
     const t = held((v - a) / (b - a), 0, 1);
     return t * t * (3 - 2 * t);
   },
-  bump = (v: number, at: number, wide: number): number => Math.exp(-(((v - at) / wide) ** 2)),
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  bump = (v: number, at: number, wide: number): number => Math.exp(-(((v - at) / wide) ** 2));
 const at = (name: string) => frame.bones.indexOf(name),
   PELVIS: [number, number, number] = [at("pelvis"), at("thigh_l"), at("thigh_r")],
   SHINS: [number, number] = [at("calf_l"), at("calf_r")],

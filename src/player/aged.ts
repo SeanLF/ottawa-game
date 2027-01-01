@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, Mesh, MeshStandardMaterial, type Object3D, Quaternion, TubeGeometry, Vector3 } from "three";
 import { CANE, STRIDE, tipAt } from "../people/elder.ts";
-import { frame } from "../you/fit.ts";
+import { frame } from "../people/frame.ts";
 import { type Croucher, croucher, type Sheet } from "./croucher.ts";
 import type { Figure } from "./figure.ts";
 import type { Jumped, Moved } from "./jumper.ts";

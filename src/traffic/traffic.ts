@@ -1,4 +1,5 @@
 import { roadWidth, trafficModels } from "./fine-rules.ts";
+import { offSegment } from "../core/solid.ts";
 import { contacts } from "./contact.ts";
 import { fineCars } from "./fine.ts";
 import { type Passengers, passengers } from "../people/passengers";
@@ -20,7 +21,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { alarm } from "./alarm.ts";
 import { beacons } from "../sky/beacons";
 import { cellOf, cells } from "../core/cells";
-import { lots, me, uni } from "../core/core";
+import { json, lots, me, uni } from "../core/core";
 import { type Motion, pitch, start, steer as wheelTurn, sway, travel } from "../people/motion";
 import { beat, lamp, side } from "../furniture/phases";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
@@ -455,11 +456,6 @@ const spread = async <T>(work: Generator<void, T>): Promise<T> => {
   }
 };
 export const traffic = async (scene: THREE.Scene, world: Ground) => {
-  const json = <T>(url: string) =>
-    fetch(url).then((r) => {
-      if (!r.ok) throw new Error(`${url} ${r.status}`);
-      return r.json() as Promise<T>;
-    });
   const [net, riders, ...lists] = await Promise.all([
       drives(),
       crowd(scene),
@@ -525,7 +521,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     glows = decoratedGlow(scene),
     throws = spray(scene, 24);
   let folk: Passengers | null = null;
-  passengers(scene)
+  passengers(scene, true)
     .then((made) => {
       folk = made;
     })
@@ -2439,7 +2435,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
         if (seats.length) {
           for (const s of seats) {
             seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
-            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false);
+            folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false, s.feet);
           }
           fine.clear(slot);
         }
@@ -2983,12 +2979,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       const w = ways[k];
       if (w.rank < 0) continue;
       for (let q = 2; q < w.at.length; q += 2) {
-        const ax = w.at[q - 2],
-          ay = w.at[q - 1],
-          dx = w.at[q] - ax,
-          dy = w.at[q + 1] - ay,
-          t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))),
-          d = Math.hypot(x - ax - dx * t, y - ay - dy * t);
+        const d = offSegment(w.at, x, y, q - 2);
         if (d < best) {
           best = d;
           pace = w.pace;

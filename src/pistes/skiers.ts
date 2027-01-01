@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { company } from "../people/bodies";
 import { uni } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { DECK, pole, ski } from "../rides/planks";
 import { goers, type Habit } from "./goers";
 import type { Piste } from "./lines.ts";
@@ -17,10 +18,7 @@ export const skiers = async (
 ) => {
   const [folk, gear] = await Promise.all([
     company(scene),
-    fetch(`/models/folk/${LESSON}-gear.json`).then((r) => {
-      if (!r.ok) throw new Error(`${LESSON}-gear ${r.status}`);
-      return r.json() as Promise<Record<string, [Held, Held][]>>;
-    }),
+    json<Record<string, [Held, Held][]>>(`/models/folk/${LESSON}-gear.json`),
   ]);
   await folk.learn(LESSON);
   const look = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),

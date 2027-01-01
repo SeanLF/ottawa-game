@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { me, uni } from "../core/core";
 import type { Folk, Order, Person } from "../people/folk";
 import { staying } from "../core/outlined.ts";
@@ -165,7 +166,7 @@ const moves = (p: Plight, dt: number): void => {
     x = p.x + (dx / long) * p.pace * dt,
     y = p.y + (dy / long) * p.pace * dt,
     free = p.through || !p.way || !p.way.open(p.x, p.y) || p.way.open(x, y),
-    turn = Math.atan2(Math.sin(way - p.face), Math.cos(way - p.face));
+    turn = wrap(way - p.face);
   p.x = free ? x : p.x + Math.cos(way) * p.pace * dt;
   p.y = free ? y : p.y + Math.sin(way) * p.pace * dt;
   p.face += Math.max(-TURNS * dt, Math.min(TURNS * dt, turn));

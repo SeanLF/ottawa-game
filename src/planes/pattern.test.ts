@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Airport, pattern, SOLARPUNK, TODAY, visit } from "./pattern.ts";
@@ -33,7 +34,7 @@ test("a plane never jumps and never turns on the spot faster than it can", () =>
         const p = visit(port, dir, 0, sweep, t);
         if (p && old) {
           const far = Math.hypot(p.x - old.x, p.y - old.y),
-            turn = Math.abs(Math.atan2(Math.sin(p.way - old.way), Math.cos(p.way - old.way)));
+            turn = Math.abs(wrap(p.way - old.way));
           assert.ok(far <= Math.max(p.speed, old.speed) * 0.25 * 1.6 + 0.6, `${far} m at ${t}, direction ${dir}`);
           assert.ok(turn < 0.35, `${turn} at ${t}, direction ${dir}`);
           assert.ok(Math.abs((p.up ?? 0) - (old.up ?? 0)) < 4, `height at ${t}`);

@@ -1,9 +1,10 @@
+import { wrap } from "../core/angle.ts";
 import { z } from "zod";
 import { guns } from "../games/zombies/guns.ts";
 import type { Hand } from "../contracts/hand.ts";
 import { blades, isBlade } from "../melee/blades.ts";
 import raw from "./arms.json" with { type: "json" };
-import { type Ride, rows, wrap } from "./move.ts";
+import { type Ride, rows } from "./move.ts";
 
 export type Arms = "hand" | "window";
 export type Bar = "Both hands" | "Room to swing" | "A free hand";

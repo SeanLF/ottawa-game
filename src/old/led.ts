@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
 import { type Moment, type Path, spot, type Spot } from "../transit/timetable.ts";
 import rules from "./trams.json" with { type: "json" };
@@ -72,7 +73,7 @@ const goes = (p: Guided, x: number, y: number, face: number, fresh: boolean, dt:
       off = p.face - face;
     p.ex = near ? p.x - x : 0;
     p.ey = near ? p.y - y : 0;
-    p.off = near ? Math.atan2(Math.sin(off), Math.cos(off)) : 0;
+    p.off = near ? wrap(off) : 0;
   }
   const fades = Math.exp(-EASES * dt);
   p.ex *= fades;

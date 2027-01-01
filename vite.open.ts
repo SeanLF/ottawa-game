@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type ProxyOptions } from "vite";
-import { fewer } from "./vite.chunks.ts";
+import { fewer, oneThree } from "./vite.chunks.ts";
 import { licences } from "./open/licences.ts";
 
 const jsxImportSource = (
@@ -20,7 +20,7 @@ const CITY = ["/air/", "/data/", "/face/", "/models/", "/privacy", "/tile/", "^/
     configure: (proxy) => proxy.on("proxyReq", (request) => request.removeHeader("cookie")),
   };
 export default defineConfig({
-  plugins: [react({ jsxImportSource }), tailwindcss(), page],
+  plugins: [react({ jsxImportSource }), tailwindcss(), page, oneThree],
   worker: { plugins: worker },
   resolve: { tsconfigPaths: true },
   define: {

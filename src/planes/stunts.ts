@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import { type Helm, next, paced, type Run } from "./run.ts";
@@ -81,8 +82,7 @@ export type Clear = (ahead: number, lift: number) => boolean;
 const G = 9.81,
   PULLS = 0.3,
   ROUND = Math.PI * 2,
-  TOP = Math.PI,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  TOP = Math.PI;
 const toward = (v: number, to: number, step: number): number =>
   v < to ? Math.min(to, v + step) : Math.max(to, v - step);
 const looped = (r: Run, h: Helm, pull: number, dt: number): Run => {

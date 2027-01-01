@@ -1,4 +1,5 @@
 import table from "./apron.json" with { type: "json" };
+import { offSegment } from "../core/solid.ts";
 
 export type Kind = "stairs" | "belt" | "truck" | "power" | "train" | "chock" | "cone";
 export interface Berth {
@@ -39,12 +40,7 @@ const BODY = 2.2,
   LINE = 0.4,
   FINE = 0.6,
   DOCKS = 6;
-const offLine = (x: number, y: number, [ax, ay, bx, by]: readonly number[]): number => {
-  const dx = bx - ax,
-    dy = by - ay,
-    k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - k * dx, y - ay - k * dy);
-};
+const offLine = (x: number, y: number, seg: readonly number[]): number => offSegment(seg, x, y);
 const inside = (x: number, y: number, rim: readonly (readonly number[])[]): boolean =>
   rim.reduce((in_, [ax, ay], k) => {
     const [bx, by] = rim[(k + 1) % rim.length];

@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 import { glide } from "../../player/glide.ts";
 import { HILL, type Hill, near } from "./hill.ts";
 
@@ -97,7 +98,7 @@ export const goes = (
         climbs = r.u < 11.5 && r.u > 0 && Math.abs(r.v - HILL.steps.mid) < HILL.steps.half,
         go = r.pace * (climbs ? STAIRS : 1) * dt,
         want = Math.atan2(dv, du),
-        turn = Math.atan2(Math.sin(want - r.face), Math.cos(want - r.face));
+        turn = wrap(want - r.face);
       if (far <= go) {
         [r.u, r.v] = to;
         r.way.shift();

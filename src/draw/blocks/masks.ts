@@ -1,4 +1,4 @@
-import { grain } from "../../core/chance.ts";
+import { smoothGrain as noise } from "../../core/chance.ts";
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { floor, hash, instanceIndex, mx_noise_float, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
@@ -11,18 +11,6 @@ export const clouds = (): THREE.DataTexture => {
   if (made) return made;
   const side = CELL * 2,
     data = new Uint8Array(side * side);
-  const noise = (x: number, y: number) => {
-    const a = Math.floor(x),
-      b = Math.floor(y),
-      u = x - a,
-      v = y - b,
-      f = u * u * (3 - 2 * u),
-      g = v * v * (3 - 2 * v);
-    return (
-      (grain(a, b) * (1 - f) + grain(a + 1, b) * f) * (1 - g) +
-      (grain(a, b + 1) * (1 - f) + grain(a + 1, b + 1) * f) * g
-    );
-  };
   for (let y = 0; y < side; y += 1)
     for (let x = 0; x < side; x += 1) {
       const u = (((x % CELL) + 0.5) / CELL) * 2 - 1,

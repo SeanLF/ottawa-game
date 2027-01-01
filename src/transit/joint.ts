@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { z } from "zod";
 import kinds from "./kinds.json" with { type: "json" };
 import raw from "./joint.json" with { type: "json" };
@@ -29,7 +30,6 @@ export interface Pose {
   y: number;
   face: number;
 }
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const pin = ({ x, y, face }: Pose) => ({ x: x + Math.cos(face) * hinge, y: y + Math.sin(face) * hinge });
 export const jointLimit = (angle: number): number => Math.max(-max, Math.min(max, wrap(angle)));
 export const follows = (from: Pose, to: Pose, angle: number): number => {

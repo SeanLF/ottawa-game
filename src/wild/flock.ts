@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { pick } from "../cities/city.ts";
 import type { Coat, Shown } from "./draw";
 import { type Kind, shapes } from "./loft.ts";
@@ -312,7 +313,6 @@ const TAU = Math.PI * 2,
   AHEAD = 0.3,
   FIRST = 4,
   HELD: Held = { turns: [0, 0, 0], yaw: 0, pitch: 0, sit: 0, open: 0, tail: [0, 0, 0] };
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const hatch = (kind: Kind, coat: Coat, size: number, x: number, y: number, z: number, luck: Luck): Bird => ({
   ...HELD,
   ...poseOf(kind, "stand"),

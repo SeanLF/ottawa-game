@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -15,7 +16,7 @@ import {
   TURNS,
   walks,
 } from "./gait.ts";
-import { wrap } from "./gaze.ts";
+
 import { orca } from "./orca.ts";
 
 const DT = 1 / 30,

@@ -1,4 +1,5 @@
 import type { Put } from "./furnish.ts";
+import { offSegment } from "../core/solid.ts";
 import table from "./court.json" with { type: "json" };
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";
 
@@ -42,12 +43,7 @@ const {
 const SERVES = new Set(["fast_food", "kitchen", "cafe", "restaurant", "food_court"]),
   WIDE: Record<string, number> = { counter_hot: 2.2, counter_till: 1.8 },
   ORDER = ["counter_hot", "counter_till", "counter_hot"];
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const least = (list: readonly number[]) => list.reduce((a, b) => Math.min(a, b), 99);
 const middle = ([ax, ay, bx, by]: Segment): Point => [(ax + bx) / 2, (ay + by) / 2];
 export const serves = (r: Room): boolean => r.group === "food" && !r.shut && SERVES.has(r.kind);

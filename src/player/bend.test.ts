@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -12,7 +13,6 @@ import {
   steered,
   type Vehicle,
   type Wish,
-  wrap,
 } from "./move.ts";
 
 const flat: Lie = { slope: 0, most: Infinity },

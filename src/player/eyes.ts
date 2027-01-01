@@ -1,3 +1,4 @@
+import { smooth } from "../core/curve.ts";
 import { Vector3 } from "three";
 import { spring } from "../fly/limbs.ts";
 import type { Gait } from "./gait.ts";
@@ -11,7 +12,6 @@ const HEAD = [
 ] as const;
 const SEEN = 0.45,
   TURN = 2 * Math.PI;
-const smooth = (t: number): number => t * t * (3 - 2 * t);
 export interface Sway {
   up: number;
   left: number;

@@ -1,6 +1,6 @@
+import { wrap } from "../core/angle.ts";
 const TURNS = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.3, -2.3],
   STICKS = 0.35;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const headingTo = (
   x: number,
   y: number,

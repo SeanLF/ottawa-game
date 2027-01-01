@@ -1,10 +1,11 @@
+import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
 import type { Riding } from "../player/cycle";
 import { tinted } from "../rides/parts";
 import { spread } from "./chute.ts";
-import { eased, solid } from "./parts";
+import { solid } from "./parts";
 
 const CELLS = 9,
   SPAN = 7.6,
@@ -146,7 +147,7 @@ export const canopy = (scene: THREE.Scene) => {
       t = uni.uT.value;
     all.visible = lines.visible = true;
     his.cast = open ? 0 : -1;
-    bumps += ((open > 0 && open < 1 ? 1 : 0) - bumps) * eased(open < 1 ? 20 : 3, dt);
+    bumps += ((open > 0 && open < 1 ? 1 : 0) - bumps) * share(open < 1 ? 20 : 3, dt);
     all.position.set(p.x, p.z - (open ? 0 : DEEP), -p.y);
     all.quaternion
       .setFromAxisAngle(up, p.face)

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./band.json" with { type: "json" };
@@ -72,7 +73,7 @@ export interface Place {
 }
 const turnOf = (a: number, b: number): number => {
   const d = b - a;
-  return Math.atan2(Math.sin(d), Math.cos(d));
+  return wrap(d);
 };
 export const wayOf = (points: readonly (readonly [number, number])[], round: number): Way => {
   const parts: Part[] = [];

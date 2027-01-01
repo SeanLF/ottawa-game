@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { drive, locked } from "./drive.ts";
@@ -17,7 +18,7 @@ const drove = (
       const face = m.face;
       drive(rows[id].engine!, m, { ...idle, ...wish }, { slope: 0, most: Infinity }, STEP);
       way += Math.hypot(m.vx, m.vy) * STEP;
-      turned += Math.atan2(Math.sin(m.face - face), Math.cos(m.face - face));
+      turned += wrap(m.face - face);
     }
     return { m, way, turned };
   },
@@ -81,9 +82,7 @@ test("a drift goes on without the hand brake while he keeps the gas down and ste
     least = 1;
   for (let k = 0; k < 24; k += 1) {
     drove("car", { side: 1, go: 1 }, 0.125, m);
-    const nose = Math.abs(
-      Math.atan2(Math.sin(m.face - Math.atan2(m.vy, m.vx)), Math.cos(m.face - Math.atan2(m.vy, m.vx))),
-    );
+    const nose = Math.abs(wrap(m.face - Math.atan2(m.vy, m.vx)));
     deepest = Math.max(deepest, nose);
     if (k > 2) least = Math.min(least, m.drift);
   }

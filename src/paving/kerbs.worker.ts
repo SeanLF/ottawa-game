@@ -1,4 +1,5 @@
 import { laid, rounded } from "./lay.ts";
+import { offSegment } from "../core/solid.ts";
 import type { Plan } from "../contracts/paving.ts";
 import { type Plate, plateAt, plateOf } from "./lift.ts";
 import { facet } from "../bridge/drape.ts";
@@ -65,14 +66,7 @@ const sample = (map: Lens | null, { x0, y0, span }: Asked, x: number, y: number)
 const distanceTo = (segments: Float32Array, x: number, y: number): number => {
   let least = Infinity;
   for (let k = 0; k < segments.length; k += 5) {
-    const ax = segments[k],
-      ay = segments[k + 1],
-      bx = segments[k + 2],
-      by = segments[k + 3],
-      ex = bx - ax,
-      ey = by - ay,
-      t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1))),
-      d = Math.hypot(x - ax - ex * t, y - ay - ey * t) - segments[k + 4];
+    const d = offSegment(segments, x, y, k) - segments[k + 4];
     if (d < least) least = d;
   }
   return least;

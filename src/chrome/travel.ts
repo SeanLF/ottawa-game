@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { World } from "../page/chrome";
 import { away, type Room } from "./beside.ts";
 import { type Stand, together } from "../inside/rooms.ts";
@@ -122,7 +123,7 @@ export const travel = (world: World) => {
       }
     }
     if (face === null) return;
-    const left = Math.atan2(Math.sin(face - me.look), Math.cos(face - me.look)),
+    const left = wrap(face - me.look),
       part = calm.matches ? 1 : 1 - Math.exp(-dt * 4);
     if (Math.abs(me.look - wrote) > 1e-4) {
       face = null;

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { Vector3 } from "three";
 import type { Spot } from "./tailor.ts";
@@ -26,7 +27,7 @@ export const kiltRadius =
   (y, a) => {
     if (y >= edge) return radius(y, a) - TUCKED;
     const t = (edge - y) / (edge - hem),
-      turned = Math.atan2(Math.sin(a), Math.cos(a)),
+      turned = wrap(a),
       back = MathUtils.smoothstep((Math.abs(turned) - FLAT) / 0.3, 0, 1);
     return (
       radius(edge, a) -

@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 export type Fall = "kneels" | "spins" | "backs" | "whirls" | "flung" | "slumps";
 export interface Shot {
   way: number;
@@ -15,7 +16,6 @@ const AHEAD = 1,
   NEAR = 9,
   TURNS = 0.8,
   BACKWARD: readonly Fall[] = ["backs", "whirls", "flung"];
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const actOf = ({ way, face, push, far, head, heavy, room, lot }: Shot): Fall => {
   const from = Math.abs(wrap(way - face));
   if (from < AHEAD) return heavy || lot < 0.65 ? "kneels" : "spins";

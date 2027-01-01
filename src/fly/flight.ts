@@ -1,5 +1,7 @@
+import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import { z } from "zod";
-import { G, type Motion, type Wish, wrap } from "../player/move.ts";
+import { G, type Motion, type Wish } from "../player/move.ts";
 import table from "./flyers.json" with { type: "json" };
 
 export type Fly = keyof typeof table;
@@ -48,8 +50,7 @@ export const flown = (
   }: { lift: number; tilt: number; pace: number; wind?: readonly [number, number] },
   dt: number,
 ): { turned: number; climbed: number } => {
-  const share = (rate: number) => 1 - Math.exp(-rate * dt),
-    turned = -w.side * f.turns * dt,
+  const turned = -w.side * f.turns * dt,
     look = w.look + turned,
     side = f.turns ? 0 : w.side,
     long = Math.hypot(w.ahead, side),
@@ -58,15 +59,15 @@ export const flown = (
   const ahead = Math.max(f.least || -Infinity, w.ahead * top) * (w.ahead > 0 || f.least ? Math.cos(up) : 1),
     c = Math.cos(look),
     s = Math.sin(look),
-    k = share(long > 0.01 || f.least ? f.gain : f.ease);
+    k = share(long > 0.01 || f.least ? f.gain : f.ease, dt);
   m.vx += (c * ahead + s * side * top + east - m.vx) * k;
   m.vy += (s * ahead - c * side * top + north - m.vy) * k;
   const speed = Math.hypot(m.vx, m.vy),
-    yaw = wrap(look - m.face) * share(f.swing),
+    yaw = wrap(look - m.face) * share(f.swing, dt),
     along = m.vx * c + m.vy * s;
   m.face = wrap(m.face + yaw);
   const roll = f.turns ? Math.atan(((-yaw / dt) * speed) / G) : side * Math.min(1, speed / 8) * f.bank;
-  m.lean += (Math.max(-f.bank, Math.min(f.bank, roll)) - m.lean) * share(ROLLS);
+  m.lean += (Math.max(-f.bank, Math.min(f.bank, roll)) - m.lean) * share(ROLLS, dt);
   const climb = Math.max(0, along) * Math.tan(up);
   return {
     turned,

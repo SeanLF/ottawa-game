@@ -1,11 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import { bends, type Craft, type Helm, type Run } from "./run.ts";
 
 export const CLOSED = { x: -52, y: 387, far: 1050, high: 600 };
 const ROOM = 110,
   FALLS = 1.7,
   OVER = 70,
-  CLIMBS = 0.6,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  CLIMBS = 0.6;
 interface Spot {
   x: number;
   y: number;

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./hunter.json" with { type: "json" };
@@ -66,8 +67,7 @@ export interface City {
   top: (x: number, y: number) => number;
   open: (x: number, y: number) => boolean;
 }
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
-  TALL = 1.4,
+const TALL = 1.4,
   NEAR = 6;
 export const clear = (h: Spot & { z: number }, him: Spot & { z: number }, top: City["top"]): boolean => {
   const far = Math.hypot(h.x - him.x, h.y - him.y),

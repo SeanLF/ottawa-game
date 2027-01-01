@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Pose } from "../street/round.ts";
 import raw from "./cars.json" with { type: "json" };
 
@@ -21,7 +22,7 @@ const STEP = 0.25,
   { radius, looks, shunts, change, longest, off, askew } = raw.returns;
 const turnOf = (face: number, on: OnLine): number => {
   const a = face - Math.atan2(on.dy, on.dx);
-  return Math.atan2(Math.sin(a), Math.cos(a));
+  return wrap(a);
 };
 const alongOf = (p: Spot, on: OnLine): number => (p.x - on.x) * on.dx + (p.y - on.y) * on.dy,
   offOf = (p: Spot, on: OnLine): number => (p.y - on.y) * on.dx - (p.x - on.x) * on.dy;

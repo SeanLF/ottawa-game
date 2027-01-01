@@ -1,4 +1,5 @@
 export type Named = [name: string, line: number[]];
+import { offSegment } from "../core/solid.ts";
 let then: Named[] | null = null;
 const waters: Named[] = [];
 export const formerly = (toLocal: (lng: number, lat: number) => readonly [number, number]): Named[] => {
@@ -39,12 +40,7 @@ export const streetAt = (roads: Named[], x: number, y: number): string => {
     text = "";
   for (const [name, c] of roads)
     for (let k = 2; k < c.length; k += 2) {
-      const ax = c[k - 2],
-        ay = c[k - 1],
-        dx = c[k] - ax,
-        dy = c[k + 1] - ay,
-        u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))),
-        q = Math.hypot(x - ax - dx * u, y - ay - dy * u);
+      const q = offSegment(c, x, y, k - 2);
       if (q < best) {
         best = q;
         text = name;

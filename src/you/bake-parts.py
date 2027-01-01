@@ -13,7 +13,7 @@ SOURCE, OUT, *ONLY = sys.argv[1:]
 RULES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parts.json")))
 NAME = RULES["files"]
 IDS = [f[:-5] for f in sorted(os.listdir(f"{SOURCE}/bound")) if "_Adult_" in f and f[:-5] not in RULES["left"]]
-KEPT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "frame.json")))["bones"]
+KEPT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../people/frame.json")))["bones"]
 T, FINE, GRID, NEAR = 768, 1024, RULES["grid"], 256
 FRINGE, BEARD, DONOR = (
     set(RULES["fringe"]),

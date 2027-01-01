@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import type { Drawer } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { EYE, headless } from "../player/headless.ts";
@@ -17,10 +18,7 @@ interface About {
 }
 const SHUT = 0.9;
 export const paddler = async (scene: THREE.Scene): Promise<Drawer> => {
-  const { id, poses, bones, frames, hands, acts }: About = await fetch("/models/folk/me-paddle-2.json").then((r) => {
-      if (!r.ok) throw new Error(`me-paddle-2.json ${r.status}`);
-      return r.json();
-    }),
+  const { id, poses, bones, frames, hands, acts }: About = await json("/models/folk/me-paddle-2.json"),
     me = await figure(id, bones.length, frames, poses, false, false, false, "ride");
   const all = new THREE.Group(),
     up = new THREE.Vector3(0, 1, 0),

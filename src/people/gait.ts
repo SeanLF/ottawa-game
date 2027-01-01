@@ -1,4 +1,5 @@
-import { wrap } from "./gaze.ts";
+import { wrap } from "../core/angle.ts";
+
 import { headingTo } from "./steer.ts";
 
 export interface Gait {

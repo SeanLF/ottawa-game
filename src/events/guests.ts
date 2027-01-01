@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { chance } from "../core/chance.ts";
 import type { Wear } from "../people/clothes.ts";
 import { tee } from "../people/clothes.ts";
@@ -35,6 +36,6 @@ export const doing = (own: string, seed: number, t: number, flag: boolean, up: n
   return flag && luck < WAVES ? "waves" : own;
 };
 export const turned = (from: number, to: number, seconds: number): number => {
-  const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  const d = wrap(to - from);
   return from + Math.max(-2.4 * seconds, Math.min(2.4 * seconds, d));
 };

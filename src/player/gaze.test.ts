@@ -1,11 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aloft, type Helm } from "../planes/run.ts";
 import { aerobatic, over } from "../planes/stunts.ts";
 import { gaze } from "./gaze.ts";
 
-const DT = 1 / 60,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const DT = 1 / 60;
 type V = [number, number, number];
 const mix = (a: V, b: V, x: number, y: number): V => [a[0] * x + b[0] * y, a[1] * x + b[1] * y, a[2] * x + b[2] * y],
   unit = (a: V): V => {

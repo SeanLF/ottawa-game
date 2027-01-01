@@ -1,3 +1,4 @@
+import { offSegment } from "../core/solid.ts";
 import { offsetPolygon, type Point, type Rings } from "@matthewjacobson/str8";
 
 export type { Point, Rings };
@@ -20,16 +21,16 @@ export const within = (rings: Rings, x: number, y: number) => {
 };
 export const gap = (rings: Rings, x: number, y: number) => {
   let least = Infinity;
+  const seg = [0, 0, 0, 0];
   for (const ring of rings)
     for (let k = 0; k < ring.length; k += 1) {
       const a = ring[k],
-        b = ring[(k + 1) % ring.length],
-        ax = a[0],
-        ay = a[1],
-        dx = b[0] - ax,
-        dy = b[1] - ay,
-        u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-      least = Math.min(least, Math.hypot(x - ax - dx * u, y - ay - dy * u));
+        b = ring[(k + 1) % ring.length];
+      seg[0] = a[0];
+      seg[1] = a[1];
+      seg[2] = b[0];
+      seg[3] = b[1];
+      least = Math.min(least, offSegment(seg, x, y));
     }
   return least;
 };

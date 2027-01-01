@@ -1,7 +1,8 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { type Aboard, offered, type Seat } from "../seats/places.ts";
 import { alights, landing, leaves, onWay, WALKS, type Way } from "../seats/rest.ts";
-import { type Motion, parked, wrap } from "./move.ts";
+import { type Motion, parked } from "./move.ts";
 import rows from "./seating.json" with { type: "json" };
 
 interface Rest {

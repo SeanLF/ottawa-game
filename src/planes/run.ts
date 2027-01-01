@@ -1,3 +1,5 @@
+import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import { hovers, lands as drops, rotor, turning } from "./rotor.ts";
@@ -103,8 +105,7 @@ const G = 9.81,
   LEVELS = 0.0015,
   SETTLES = 0.12,
   LEVEL = 0.12,
-  PULLS = 0.26,
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+  PULLS = 0.26;
 const toward = (v: number, to: number, step: number): number =>
   v < to ? Math.min(to, v + step) : Math.max(to, v - step);
 const wanted = (h: Helm, { steep }: { steep: number }): number =>
@@ -158,8 +159,7 @@ export const paced = (r: Run, h: Helm, dt: number): number => {
 const flies = (r: Run, h: Helm, dt: number): Run => {
   const { air, landing } = winged(r.craft),
     most = bends(r);
-  const share = (rate: number): number => 1 - Math.exp(-rate * dt),
-    v = paced(r, h, dt);
+  const v = paced(r, h, dt);
   const turn = MathUtils.clamp(-h.side * most + wrap(h.look - r.face) * air.chases, -most, most),
     want = wanted(h, air),
     fresh = r.fresh && r.lift < air.climbs && want > -LEVEL;
@@ -170,7 +170,7 @@ const flies = (r: Run, h: Helm, dt: number): Run => {
         Math.max(-SETTLES, (air.ceiling - r.lift) * LEVELS),
       ) -
         r.pitch) *
-        share(air.noses),
+        share(air.noses, dt),
     sinks = v * Math.sin(pitch),
     catches = pitch > -landing.dives && r.lift < landing.flare;
   const up = catches ? Math.max(sinks, -(landing.soft + r.lift * landing.each)) : sinks;
@@ -181,7 +181,7 @@ const flies = (r: Run, h: Helm, dt: number): Run => {
     v,
     face: wrap(r.face + turn * dt),
     pitch,
-    bank: r.bank + (MathUtils.clamp(Math.atan((-turn * v) / G), -air.bank, air.bank) - r.bank) * share(air.banks),
+    bank: r.bank + (MathUtils.clamp(Math.atan((-turn * v) / G), -air.bank, air.bank) - r.bank) * share(air.banks, dt),
     lift: Math.max(0, r.lift + up * dt),
     up,
     down: false,

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { me } from "../core/core";
+import { response } from "../core/fetch.ts";
 import { MINE } from "../people/mine.ts";
 import { type Act, figure } from "../player/figure";
 import { masked } from "../player/headless.ts";
@@ -30,11 +31,7 @@ const NAME = "me-swings-2",
   SOFT = 0.1,
   LIFTS = new THREE.Vector3(0, 0.2, 0.06),
   none = new THREE.Vector3();
-const get = async (file: string): Promise<Response> => {
-  const r = await fetch(`/models/folk/${file}`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  return r;
-};
+const get = (file: string): Promise<Response> => response(`/models/folk/${file}`);
 const floats = (half: ArrayBuffer): Float32Array =>
   Float32Array.from(new Uint16Array(half), (v) => THREE.DataUtils.fromHalfFloat(v));
 export const body = async (

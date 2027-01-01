@@ -1,3 +1,5 @@
+import { wrap } from "../core/angle.ts";
+import { json } from "../core/fetch.ts";
 import { attribute, int, ivec2, instanceIndex, texture, textureLoad, uniform, vec2 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { bonesIn } from "../draw/blocks/pose.ts";
@@ -35,7 +37,7 @@ import {
   wearOf,
   WORN,
 } from "./clothes";
-import { packedLook, wrap } from "./gaze";
+import { packedLook } from "./gaze";
 import { talking, uttered } from "./tongue.ts";
 import type { Rows } from "./motion";
 import { past } from "../core/past";
@@ -859,11 +861,6 @@ const bodies = (
 };
 export type Company = ReturnType<typeof bodies>;
 export const AGAIN = 8000;
-const json = <T>(url: string): Promise<T> =>
-  fetch(url).then((r) => {
-    if (!r.ok) throw new Error(`${url} ${r.status}`);
-    return r.json() as Promise<T>;
-  });
 export const company = (scene: THREE.Scene, roofed = false, bygone = past): Promise<Company> =>
   crowds.of(scene, "people", () =>
     Promise.all([

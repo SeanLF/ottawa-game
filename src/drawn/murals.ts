@@ -20,6 +20,7 @@ import {
 } from "three/tsl";
 import type { Block } from "../city/block";
 import { me } from "../core/core";
+import { json } from "../core/fetch.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import { packed } from "../packed/packed";
@@ -109,13 +110,7 @@ export const murals = async (
   blocks: ReadonlyMap<string, Block>,
   height: (x: number, y: number) => number | null,
 ) => {
-  const [sheet, pictures] = await Promise.all([
-    packed(PACKED, true),
-    fetch(`${SHEET}.json`).then((r) => {
-      if (!r.ok) throw new Error(`${SHEET} ${r.status}`);
-      return r.json() as Promise<Picture[]>;
-    }),
-  ]);
+  const [sheet, pictures] = await Promise.all([packed(PACKED, true), json<Picture[]>(`${SHEET}.json`)]);
   const quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
     cells = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4),
     sizes = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3),

@@ -1,10 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import * as THREE from "three";
 import { me } from "../core/core";
 import type { Pane } from "../harm/harm.ts";
 import { type Figure, figure, MINE } from "../player/figure";
 import { headless } from "../player/headless.ts";
 import { hold } from "../player/hold";
-import { wrap } from "../player/move.ts";
+
 import { mirrored, shoulderAt } from "./window.ts";
 
 const SHOULDER = new THREE.Vector3(-0.21, 1.428, -0.025),

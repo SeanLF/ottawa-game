@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import type { Riding } from "../player/cycle";
 import { type Act, figure } from "../player/figure";
 import { moves } from "../draw/blocks/moves.ts";
@@ -12,10 +13,7 @@ interface About {
   acts: Record<"broom", Act>;
 }
 export const flying = async () => {
-  const { id, poses, bones, frames, acts }: About = await fetch("/models/folk/me-fly-1.json").then((r) => {
-      if (!r.ok) throw new Error(`me-fly-1.json ${r.status}`);
-      return r.json();
-    }),
+  const { id, poses, bones, frames, acts }: About = await json("/models/folk/me-fly-1.json"),
     me = await figure(id, bones, frames, poses, false, false, false, "ride");
   me.whole.rotation.y = Math.PI / 2;
   return { me, acts };
@@ -47,4 +45,3 @@ export const aloft = (all: THREE.Object3D, p: Riding, tip: number, lean: number,
 };
 export const slope = ({ rise = 0, ahead: v }: Riding, least: number): number =>
   Math.atan2(rise, Math.max(least, Math.abs(v)));
-export const eased = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);

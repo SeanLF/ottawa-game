@@ -1,4 +1,5 @@
 import table from "./departments.json" with { type: "json" };
+import { offSegment } from "../core/solid.ts";
 import type { Piece, Put } from "./furnish.ts";
 import { on, type Plate, type Point, type Room, type Segment } from "./plan.ts";
 import type { Tint } from "./shell.ts";
@@ -40,12 +41,7 @@ const CELL = 2.1,
   STREET = 3.4,
   COLUMN = 0.56,
   EVEN = Math.PI / 2;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number): number => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const middle = ([ax, ay, bx, by]: Segment): Point => [(ax + bx) / 2, (ay + by) / 2];
 const tiled = (r: Room, [x, y]: Point, turn: number): Pick<Block, "plates" | "edges"> => {
   const n = Math.round(SIZE / CELL),

@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Folk, Person } from "../people/folk";
 import { WORN } from "../people/clothes.ts";
 import type { Part } from "../games/zombies/gun.ts";
@@ -34,6 +35,6 @@ const HALF = 1.05;
 export const armoured = (p: Person, name: string, part: Part, from: { x: number; y: number }): number => {
   if (!tactical(name)) return 1;
   const way = Math.atan2(from.y - p.y, from.x - p.x) - p.face;
-  if (part !== "leg" && shielded(p) && Math.abs(Math.atan2(Math.sin(way), Math.cos(way))) < HALF) return 0;
+  if (part !== "leg" && shielded(p) && Math.abs(wrap(way)) < HALF) return 0;
   return part === "leg" ? 1 : rules.tactical.vest;
 };

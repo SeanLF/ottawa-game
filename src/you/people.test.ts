@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { rowOf } from "../people/clothes.ts";
 import { restored } from "../core/state.ts";
-import { isHers } from "./fit.ts";
+import { isHers } from "../people/frame.ts";
 import { FIRST, ids, ones } from "./people.ts";
 import { pure } from "./recipe.ts";
 

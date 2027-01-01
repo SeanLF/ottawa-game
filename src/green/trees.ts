@@ -2,7 +2,8 @@ import { hash, smooth } from "../core/chance.ts";
 import * as THREE from "three";
 import { detailLevel } from "../detail/settings";
 import { CELL, HALF, uni } from "../core/core";
-import { dreamed } from "../draw/wave.ts";
+import { sameAsBefore } from "../core/same.ts";
+import { dreamed, edgeParts } from "../draw/wave.ts";
 import { once } from "../people/once";
 import type { Pixels } from "../draw/pixels";
 import { ROW } from "./common";
@@ -141,7 +142,8 @@ interface Close {
 const close: Close[] = [],
   spare: Close[] = [],
   nearer = (a: Close, b: Close) => a.d - b.d;
-const view = new THREE.Frustum(),
+const still = sameAsBefore(),
+  view = new THREE.Frustum(),
   both = new THREE.Matrix4(),
   ball = new THREE.Sphere();
 export const forest = (
@@ -161,7 +163,11 @@ export const forest = (
     shadow,
   );
   if (!beds) return;
-  const nigh = detailLevel() === "low" ? HANDY : 1,
+  const level = detailLevel(),
+    { x, y, z } = uni.uMe.value,
+    place = [x, y, z, shadow.x, shadow.y, shadow.r, ...edgeParts(uni.uWave.value), ...both.elements];
+  if (still([beds, level, ...place, ...all])) return;
+  const nigh = level === "low" ? HANDY : 1,
     { near, middle, light, shade } = beds,
     every = [...near, ...middle, ...light, ...shade].filter(Boolean),
     eye = uni.uMe.value,

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -62,10 +63,7 @@ BEAM.colorNode = vec3(1, 0.9, 0.74).mul(now.night).mul(a).mul(0.75);
 export const motorcycle = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);
-  const { id, poses, bones, frames, head, acts }: About = await fetch("/models/folk/me-motorcycle-1.json").then((r) => {
-      if (!r.ok) throw new Error(`me-motorcycle-1.json ${r.status}`);
-      return r.json();
-    }),
+  const { id, poses, bones, frames, head, acts }: About = await json("/models/folk/me-motorcycle-1.json"),
     me = await figure(id, bones, frames, poses, true, false, false, "real");
   const skin = (roughness: number, metalness: number) =>
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide }),

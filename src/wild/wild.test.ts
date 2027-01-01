@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -1017,7 +1018,7 @@ test("whoever comes by the search sees them 25 to 35 m before him, with no tree 
           far >= 25 &&
             far <= 35 &&
             far > h.shy.flees &&
-            Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < 0.9 &&
+            Math.abs(wrap(off)) < 0.9 &&
             clearTo(field, place.at, s) >= 2.2,
           `${of} at ${far.toFixed(1)}`,
         );

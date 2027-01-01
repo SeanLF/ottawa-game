@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 export interface Eye {
   x: number;
   y: number;
@@ -21,7 +22,7 @@ export const addressOf = ({ x, y, look, tilt, lift, indoors }: Eye, { dream, mon
     hour: round(hour, 100),
     x: round(x, 100),
     y: round(y, 100),
-    look: round(Math.atan2(Math.sin(look), Math.cos(look)), 1000),
+    look: round(wrap(look), 1000),
     lift: round(lift, 100),
     tilt: round(tilt, 1000),
     ...(indoors !== null && { indoors }),

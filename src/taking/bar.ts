@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import type { Spot } from "./lanes.ts";
 
 export type Pose = Spot & { face: number };
@@ -50,7 +51,7 @@ export const pops = (
 };
 export const swings = (p: Pose, to: Pose, dt: number): { pose: Pose; there: boolean } => {
   const far = Math.hypot(to.x - p.x, to.y - p.y),
-    turn = Math.atan2(Math.sin(to.face - p.face), Math.cos(to.face - p.face)),
+    turn = wrap(to.face - p.face),
     step = Math.min(1, ((1.5 + far * 1.6) * dt) / Math.max(far, 1e-6));
   return {
     pose: {

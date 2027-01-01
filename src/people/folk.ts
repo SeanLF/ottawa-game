@@ -11,7 +11,7 @@ import { timeJump } from "./jump.ts";
 import { company } from "./bodies";
 import { quality } from "../detail/settings";
 import limits from "../visit/limits.json";
-import { lots, me, uni } from "../core/core";
+import { lots, me, uni, wrap } from "../core/core";
 import { berth, WIDEST } from "./berth";
 import { dry, feet, footfall, type Shore } from "./afoot";
 import { grades, may } from "./level";
@@ -50,7 +50,7 @@ import { chillOf, rowOf } from "./clothes";
 import { type DogAct, type Dogs, dogs } from "./dogs";
 import { AMBLES, bolt, grazes, type Loose } from "./bolt.ts";
 import { type Fear, frighten, type Nerves, posture } from "./fright";
-import { gaze, sight, wrap } from "./gaze";
+import { gaze, sight } from "./gaze";
 import {
   type Air,
   COLOURS,
@@ -983,7 +983,7 @@ export const folk = async (
     }
     if (scare?.act === "fist" && part.seen) {
       const turn = Math.atan2(part.seen.y - p.y, part.seen.x - p.x) - p.face;
-      p.face += Math.max(-4 * dt, Math.min(4 * dt, Math.atan2(Math.sin(turn), Math.cos(turn))));
+      p.face += Math.max(-4 * dt, Math.min(4 * dt, wrap(turn)));
     }
     return scare !== null && plays === scare.act;
   };
@@ -1200,7 +1200,7 @@ export const folk = async (
         !world.solid(d.x + Math.cos(q), d.y + Math.sin(q)) && may(world, d.x + Math.cos(q), d.y + Math.sin(q), d.z, d),
       turned = order ? goal : [0, 0.6, -0.6, 1.3, -1.3].map((q) => goal + q).find(open);
     if (pace && turned !== undefined) {
-      const off = Math.atan2(Math.sin(turned - d.face), Math.cos(turned - d.face)),
+      const off = wrap(turned - d.face),
         most = 6 * dt;
       d.face += Math.max(-most, Math.min(most, off));
       const go = pace * dt * (Math.abs(off) > 1.2 ? 0.35 : 1),
@@ -1698,7 +1698,7 @@ export const folk = async (
         if (runs && closed(runs, uni.uT.value) && !order?.to) back(p);
         const want = Math.atan2(gy, gx) + (runs ? veer(runs, uni.uT.value) : 0),
           goal = runs ? (headingTo(p.x, p.y, want, p.face, open) ?? want) : want,
-          left = Math.atan2(Math.sin(goal - p.face), Math.cos(goal - p.face));
+          left = wrap(goal - p.face);
         if (walks) {
           const g = walks.gait,
             t = uni.uT.value,

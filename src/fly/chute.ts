@@ -1,6 +1,8 @@
+import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
-import { G, wrap } from "../player/move.ts";
+import { G } from "../player/move.ts";
 import type { Fly } from "./flight.ts";
 import raw from "./chute.json" with { type: "json" };
 
@@ -73,15 +75,14 @@ export const spread = (d: Drop): number =>
   d.act === "falls" ? 0 : d.act === "glides" ? 1 : Math.min(1, d.t / opens.lasts);
 
 const falling = (d: Drop, { ahead, side, look }: Pull, dt: number): Drop => {
-  const share = (rate: number): number => 1 - Math.exp(-rate * dt),
-    pitch = MathUtils.lerp(d.pitch, ahead, share(3)),
-    bank = MathUtils.lerp(d.bank, side * fall.bank, share(4)),
+  const pitch = MathUtils.lerp(d.pitch, ahead, share(3, dt)),
+    bank = MathUtils.lerp(d.bank, side * fall.bank, share(4, dt)),
     top = pitch > 0 ? MathUtils.lerp(fall.flat, fall.down, pitch) : MathUtils.lerp(fall.flat, fall.up, -pitch);
-  const face = wrap(d.face + wrap(look - d.face) * share(fall.looks) - side * fall.turn * dt),
+  const face = wrap(d.face + wrap(look - d.face) * share(fall.looks, dt) - side * fall.turn * dt),
     to = pitch * (pitch > 0 ? fall.drift : fall.back),
     ex = d.vx - Math.cos(face) * to,
     ey = d.vy - Math.sin(face) * to,
-    slows = share((G / fall.flat ** 2) * Math.hypot(ex, ey) + 0.12);
+    slows = share((G / fall.flat ** 2) * Math.hypot(ex, ey) + 0.12, dt);
   return {
     ...d,
     t: d.t + dt,
@@ -95,24 +96,23 @@ const falling = (d: Drop, { ahead, side, look }: Pull, dt: number): Drop => {
 };
 export const next = (d: Drop, pull: Pull, dt: number): Drop => {
   if (d.act === "falls") return falling(d, pull, dt);
-  const share = (rate: number): number => 1 - Math.exp(-rate * dt),
-    { ahead, side } = pull,
+  const { ahead, side } = pull,
     t = d.t + dt,
     opening = d.act === "opens",
-    bank = MathUtils.lerp(d.bank, side * glide.bank, share(3)),
+    bank = MathUtils.lerp(d.bank, side * glide.bank, share(3, dt)),
     turn = (bank / glide.bank) * glide.turn,
     face = wrap(d.face - turn * dt),
     c = Math.cos(face),
     s = Math.sin(face);
   const fast = d.vx * c + d.vy * s,
-    aside = (d.vy * c - d.vx * s) * (1 - share(opening ? opens.pulls : 2)),
-    pitch = MathUtils.lerp(d.pitch, opening ? 0 : ahead, share(6)),
+    aside = (d.vy * c - d.vx * s) * (1 - share(opening ? opens.pulls : 2, dt)),
+    pitch = MathUtils.lerp(d.pitch, opening ? 0 : ahead, share(6, dt)),
     to = opening
       ? glide.ahead
       : ahead > 0
         ? MathUtils.lerp(glide.ahead, glide.fast, ahead)
         : MathUtils.lerp(glide.ahead, glide.slow, -ahead),
-    now = MathUtils.lerp(fast, to, share(opening ? opens.pulls : glide.eases));
+    now = MathUtils.lerp(fast, to, share(opening ? opens.pulls : glide.eases, dt));
   const sinks =
       (ahead > 0 ? MathUtils.lerp(glide.sink, glide.steep, ahead) : MathUtils.lerp(glide.sink, glide.stall, -ahead)) +
       (Math.abs(turn) / glide.turn) * glide.dips,
@@ -122,7 +122,7 @@ export const next = (d: Drop, pull: Pull, dt: number): Drop => {
     t: opening && t >= opens.lasts ? 0 : t,
     vx: c * now - s * aside,
     vy: s * now + c * aside,
-    vz: MathUtils.lerp(d.vz, -Math.max(glide.least, sinks - lift), share(opening ? opens.pulls : 7)),
+    vz: MathUtils.lerp(d.vz, -Math.max(glide.least, sinks - lift), share(opening ? opens.pulls : 7, dt)),
     face,
     bank,
     pitch,

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { me as self, uni } from "../core/core";
 import { tremble } from "../traffic/crawler.ts";
@@ -165,10 +166,7 @@ const band = (): THREE.BufferGeometry => {
   return tinted(g, RUBBER);
 };
 export const snowmobile = async (scene: THREE.Scene, row: Wheels): Promise<Drawer> => {
-  const { id, poses, bones, frames, acts, head }: About = await fetch("/models/folk/me-snowmobile.json").then((r) => {
-    if (!r.ok) throw new Error(`me-snowmobile.json ${r.status}`);
-    return r.json();
-  });
+  const { id, poses, bones, frames, acts, head }: About = await json("/models/folk/me-snowmobile.json");
   const me = await figure(id, bones, frames, poses, true, false, false, "real"),
     all = new THREE.Group(),
     body = new THREE.Group(),

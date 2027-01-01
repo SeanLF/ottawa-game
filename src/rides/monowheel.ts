@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { json } from "../core/fetch.ts";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
@@ -100,10 +101,7 @@ export const monowheel = async (scene: THREE.Scene, row: Wheels): Promise<Drawer
   const { limit } = row;
   if (!limit) throw new Error(`${row.label} has no limit`);
   const get = (): Promise<About & { poses: string; fall: readonly [number, number, number, number] }> =>
-    fetch("/models/folk/me-monowheel.json").then((r) => {
-      if (!r.ok) throw new Error(`me-monowheel.json ${r.status}`);
-      return r.json();
-    });
+    json("/models/folk/me-monowheel.json");
   const {
       id,
       poses,

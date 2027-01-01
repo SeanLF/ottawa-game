@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { onto, type RecordedPose } from "../games/zombies/onto.ts";
@@ -230,7 +231,6 @@ const TURNS = {
   PICTURES = 25,
   turns: Record<string, number[]> = {},
   spot = library(spots),
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   heading = (q: Quaternion): number => {
     const v = new Vector3(0, 0, 1).applyQuaternion(q);
     return Math.atan2(v.x, v.z);

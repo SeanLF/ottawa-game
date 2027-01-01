@@ -15,6 +15,7 @@ export const dreamAt = (edge: Edge, x: number, y: number): number => {
     smooth = w * w * (3 - 2 * w);
   return edge.w > 0.5 ? smooth : 1 - smooth;
 };
+export const edgeParts = ({ x, y, z, w }: Edge): number[] => [x, y, z, w];
 export const dreamed = (edge: Edge, x: number, y: number): boolean => dreamAt(edge, x, y) > 0.5;
 
 export const warmLimit = rules.warm;

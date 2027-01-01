@@ -1,3 +1,5 @@
+import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import type { Lie, Motion, Wish } from "./move.ts";
 
 export interface Engine {
@@ -28,8 +30,7 @@ const G = 9.81,
 const SLIDE = { from: 0.16, gas: 0.4, speed: 6, side: 0.12, hold: 2.7, turns: 2.3 },
   SLICK = { from: 0.35, speed: 9, side: 0.6 },
   ANGLE = 0.85;
-const share = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt),
-  within = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
+const within = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
 const calm = (top: number, v: number): number => 1 - STEADY * Math.min(1, Math.abs(v) / top) ** 2;
 export const locked = ({ lock, base, grip, top }: Engine, v: number): number =>
   Math.min(lock, Math.atan((base * grip * OVER * calm(top, v)) / Math.max(v * v, 0.01)));
@@ -79,7 +80,7 @@ export const drive = (e: Engine, m: Motion, w: Wish, { slope }: Lie, dt: number)
     rear = (-turn * e.base) / 2,
     hold = ((held0 * e.grip * HOLDS) / 2) * dt,
     held = slip + within(rear - slip, hold);
-  m.face = Math.atan2(Math.sin(m.face + turned), Math.cos(m.face + turned));
+  m.face = wrap(m.face + turned);
   m.drift = Math.min(1, Math.abs(held - rear) / 5);
   const ahead =
       Math.abs(on) < CRAWL * dt && gas <= 0 && stop <= 0

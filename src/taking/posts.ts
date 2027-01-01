@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { z } from "zod";
 import { CUTS } from "../people/clothes.ts";
 import raw from "./guards.json" with { type: "json" };
@@ -111,7 +112,7 @@ export const beat = (
     far = Math.hypot(dx, dy);
   if (far > HERE) return { step: { act: "walk", pace: post.to ? walks : back, to: [dx, dy] }, away };
   if (post.to) return { step: { act: "stand", pace: 0 }, away: !away };
-  const turn = Math.atan2(Math.sin(post.face - p.face), Math.cos(post.face - p.face));
+  const turn = wrap(post.face - p.face);
   return {
     step:
       Math.abs(turn) > TURNED

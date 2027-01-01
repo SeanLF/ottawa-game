@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import raw from "./powers.json" with { type: "json" };
@@ -65,10 +66,7 @@ export const blown = <T extends Spot>(
       far: Math.hypot(thing.x - from.x, thing.y - from.y),
       way: Math.atan2(thing.y - from.y, thing.x - from.x),
     }))
-    .filter(
-      ({ far, way }) =>
-        far < reach && (far < 0.6 || Math.abs(Math.atan2(Math.sin(way - look), Math.cos(way - look))) < wide),
-    )
+    .filter(({ far, way }) => far < reach && (far < 0.6 || Math.abs(wrap(way - look)) < wide))
     .sort((a, b) => a.far - b.far)
     .map((o) => ({ ...o, speed: speed * (1 - (0.6 * o.far) / reach) }));
 };

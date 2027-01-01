@@ -1,10 +1,11 @@
+import { wrap } from "../core/angle.ts";
 import * as THREE from "three/webgpu";
 import { onChip, uni } from "../core/core";
 import { now } from "../draw/blocks/now.ts";
 import { mirror } from "../gpu/mirror.ts";
 import { nodesOf } from "../gpu/standin.ts";
 import { caped } from "../fly/caped.ts";
-import { wrap } from "../people/gaze.ts";
+
 import { MINE } from "../people/mine.ts";
 import type { Met } from "../people/mood.ts";
 import { type Act, figure, HEAD } from "../player/figure";

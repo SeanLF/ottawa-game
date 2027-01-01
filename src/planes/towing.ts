@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import rules from "./cart.json" with { type: "json" };
 
 export interface Pose {
@@ -5,7 +6,6 @@ export interface Pose {
   y: number;
   face: number;
 }
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const behind = ({ x, y, face }: Pose, far: number): Pose => ({
   x: x - Math.cos(face) * far,
   y: y - Math.sin(face) * far,

@@ -1,3 +1,5 @@
+import { wrap } from "../core/angle.ts";
+import { share } from "../core/curve.ts";
 import { MathUtils } from "three";
 import { z } from "zod";
 import { GRAVE } from "../taking/grave.ts";
@@ -32,12 +34,10 @@ const HILL = { x: -200, y: 400 },
   TRIES = 14,
   LONGEST = 420,
   G = 9.81;
-const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const hallowed = ({ x, y }: { x: number; y: number }, far = KEEPS): boolean =>
   Math.hypot(x - HILL.x, y - HILL.y) < far || Math.hypot(x - GRAVE.x, y - GRAVE.y) < far;
 export const onward = (a: Alone, dt: number): Alone => {
-  const share = (rate: number): number => 1 - Math.exp(-rate * dt),
-    [gx, gy, gz] = a.goal,
+  const [gx, gy, gz] = a.goal,
     far = Math.hypot(gx - a.x, gy - a.y),
     off = wrap(Math.atan2(gy - a.y, gx - a.x) - a.face),
     high = a.z - gz;
@@ -50,7 +50,7 @@ export const onward = (a: Alone, dt: number): Alone => {
       a.pitch +
       ((dives ? -Math.atan2(high, Math.max(1, far)) : MathUtils.clamp((gz + LOFTY - a.z) * 0.004, -0.14, CLIMBS)) -
         a.pitch) *
-        share(dives ? 2.2 : 1),
+        share(dives ? 2.2 : 1, dt),
     flat = v * Math.cos(pitch) * dt;
   return {
     ...a,
@@ -61,7 +61,7 @@ export const onward = (a: Alone, dt: number): Alone => {
     x: a.x + Math.cos(a.face) * flat,
     y: a.y + Math.sin(a.face) * flat,
     z: a.z + v * Math.sin(pitch) * dt,
-    bank: a.bank + (Math.atan((-turn * v) / G) - a.bank) * share(1.2),
+    bank: a.bank + (Math.atan((-turn * v) / G) - a.bank) * share(1.2, dt),
   };
 };
 export const down = (a: Alone): boolean => a.z <= a.goal[2];

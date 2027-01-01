@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { known } from "../chrome/known.ts";
 import { awake, beasts, birth, type Beast, type Habits, type Pack, type Range } from "./beasts.ts";
 import type { Home, Passer } from "./flock.ts";
@@ -82,12 +83,7 @@ export const inView = ({ all }: Pick<Pack, "all">, { at, see }: Lookout, view: V
   all.filter((s) => {
     const far = afar(s, at),
       off = way(at, s) - way(at, see);
-    return (
-      far > DEEP[0] - 5 &&
-      far < DEEP[1] + 7 &&
-      Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < ASIDE &&
-      clearTo(view, at, s) >= LEAST / 2
-    );
+    return far > DEEP[0] - 5 && far < DEEP[1] + 7 && Math.abs(wrap(off)) < ASIDE && clearTo(view, at, s) >= LEAST / 2;
   }).length *
     2 >
   all.length;

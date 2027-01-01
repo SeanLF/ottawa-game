@@ -1,3 +1,4 @@
+import { share } from "../core/curve.ts";
 import * as THREE from "three";
 import { me, uni } from "../core/core";
 import type { Drawer } from "../player/cycle";
@@ -11,7 +12,7 @@ import { jet as his } from "../planes/jet";
 import { clear, paint } from "../planes/look";
 import { kinds, shared } from "../planes/shapes";
 import type { Flyer } from "./flight.ts";
-import { aloft, eased } from "./parts";
+import { aloft } from "./parts";
 
 const WHEELS = 45,
   NOSE = 0.045,
@@ -120,7 +121,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
       }
     });
     nose += ((down || kind >= HELI ? 0 : NOSE) - nose) * (1 - Math.exp(-2 * dt));
-    burns += (Number(his.run.burns) - burns) * eased(his.run.burns ? 9 : 5, dt);
+    burns += (Number(his.run.burns) - burns) * share(his.run.burns ? 9 : 5, dt);
     if (kind === FIGHTER) him.play(STILL, 0);
     plates.forEach((m, k) => {
       const { opens, slides } = PLATES[k];
@@ -139,7 +140,7 @@ export const jet = async (scene: THREE.Scene, _row: Flyer): Promise<Drawer> => {
       );
     });
     const { sits = [0, 0] } = shapes[kind];
-    sat += (Number(down) - sat) * eased(3, dt);
+    sat += (Number(down) - sat) * share(3, dt);
     aloft(all, p, pitch + nose + (aero?.nose ?? 0) + sits[0] * sat, p.lean + (aero?.roll ?? 0), -sits[1] * sat);
   };
 };

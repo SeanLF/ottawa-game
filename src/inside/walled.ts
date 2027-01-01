@@ -1,3 +1,4 @@
+import { offSegment } from "../core/solid.ts";
 import type { Segment } from "./plan.ts";
 
 const CELL = 2;
@@ -13,11 +14,5 @@ export const walled = (walls: readonly Segment[], reach: number): ((x: number, y
         else near.set(`${i},${j}`, [w]);
       }
   }
-  return (x, y) =>
-    (near.get(`${cell(x)},${cell(y)}`) ?? []).every(([ax, ay, bx, y1]) => {
-      const dx = bx - ax,
-        dy = y1 - ay,
-        u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(x - ax - dx * u, y - ay - dy * u) > reach;
-    });
+  return (x, y) => (near.get(`${cell(x)},${cell(y)}`) ?? []).every((w) => offSegment(w, x, y) > reach);
 };

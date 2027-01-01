@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import { MathUtils } from "three";
 import type { Kit, Laid, Stuff } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
@@ -34,7 +35,7 @@ const FOLDS = 9,
   CREASE = 0.3;
 const deepens = (up: number): number => Math.max(0, Math.min(1, (YOKE - up) / (YOKE - FULL))),
   crest = (turn: number): number => {
-    const a = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    const a = Math.abs(wrap(turn));
     return Math.min(1, Math.abs(a - ARM) / CREASE) * (0.72 - 0.28 * Math.cos(FOLDS * turn));
   },
   fold = (turn: number, up: number): number => PLEAT * deepens(up) * crest(turn);

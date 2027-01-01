@@ -1,3 +1,4 @@
+import { wrap } from "../../core/angle.ts";
 import type { Body, Triple } from "./gun.ts";
 
 const DEG = Math.PI / 180,
@@ -53,7 +54,7 @@ export const nearest = (
       dy = y - from[1],
       flat = Math.hypot(dx, dy);
     if (flat > reach || flat < 0.5) continue;
-    const left = Math.atan2(Math.sin(Math.atan2(dy, dx) - look), Math.cos(Math.atan2(dy, dx) - look)),
+    const left = wrap(Math.atan2(dy, dx) - look),
       up = Math.atan2(z + HIGH * size - from[2], flat) - tilt,
       half = Math.atan2(WIDE * size * wide, flat),
       off = Math.max(0, Math.hypot(left, up * 0.55) - half),

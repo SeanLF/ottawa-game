@@ -1,3 +1,4 @@
+import { wrap } from "../core/angle.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { crafts } from "../planes/run.ts";
@@ -7,7 +8,6 @@ import { apart, beside, fight, free, type Him, nose, quiet } from "./fight.ts";
 const DT = 1 / 60,
   TURN = crafts.fighter.air.turn,
   NOTHING: Presses = { cannon: false, missile: false, flares: false },
-  wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a)),
   clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 interface Seen {
   t: number;

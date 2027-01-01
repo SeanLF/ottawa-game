@@ -1,7 +1,8 @@
 import { grainMod } from "../core/chance.ts";
+import { offSegment } from "../core/solid.ts";
 import * as THREE from "three";
 import { BAND, type Ceiling } from "./lamps";
-import { on, type Plan, type Point, type Segment } from "./plan";
+import { on, type Plan, type Point } from "./plan";
 import type { Put, Work } from "./ready";
 
 const TIERS = 11,
@@ -11,12 +12,7 @@ const TIERS = 11,
   BULBS = 260,
   HANG = 0.5,
   SWAG = 5;
-const near = ([ax, ay, bx, by]: Segment, x: number, y: number) => {
-  const dx = bx - ax,
-    dy = by - ay,
-    u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - dx * u, y - ay - dy * u);
-};
+const near = offSegment;
 const court = function* (plan: Plan): Generator<"more", Point | null> {
   const s = plan.stories[0],
     up = plan.stories[1],
