@@ -11,6 +11,7 @@ export interface Pose {
   grip?: Record<string, number>;
   most?: number;
   cut?: number;
+  street?: true;
 }
 interface MeshData {
   v: number[];
@@ -111,6 +112,7 @@ export const POSES: Record<string, Pose> = {
     grip: { R: 34, L: 44 },
   },
   standing_man: {
+    street: true,
     body: "Business_Male_04",
     ways: {
       R_UpperArm: [-0.16, -0.98, 0.02],
@@ -129,6 +131,7 @@ export const POSES: Record<string, Pose> = {
     most: 1500,
   },
   standing_woman: {
+    street: true,
     body: "Business_Female_03",
     ways: {
       R_UpperArm: [-0.14, -0.99, 0.02],
@@ -147,6 +150,7 @@ export const POSES: Record<string, Pose> = {
     most: 1500,
   },
   lapel: {
+    street: true,
     body: "Business_Male_05",
     ways: {
       R_UpperArm: [-0.34, -0.78, 0.52],
@@ -165,6 +169,7 @@ export const POSES: Record<string, Pose> = {
     most: 1500,
   },
   book: {
+    street: true,
     body: "Business_Female_02",
     ways: {
       R_UpperArm: [-0.2, -0.9, 0.38],
@@ -183,6 +188,7 @@ export const POSES: Record<string, Pose> = {
     most: 1500,
   },
   bust: {
+    street: true,
     body: "Business_Male_06",
     ways: {
       R_UpperArm: [-0.16, -0.98, 0.02],
@@ -196,8 +202,14 @@ export const POSES: Record<string, Pose> = {
     cut: 1.1,
   },
 };
-const file = new URL("./statues.json", import.meta.url),
-  shapes = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+export const FILES = {
+  street: new URL("./figures.json", import.meta.url),
+  hill: new URL("./statues.json", import.meta.url),
+};
+const shapes = Object.assign(
+  {},
+  ...Object.values(FILES).map((file) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {})),
+);
 export const cast = (
   s: Sheet,
   { v, n, t }: MeshData,

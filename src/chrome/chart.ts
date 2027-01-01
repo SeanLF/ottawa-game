@@ -6,7 +6,7 @@ import { input } from "../core/controls";
 import { spare, tablet } from "../detail/settings";
 import { northOffset, toLngLat, toLocal } from "../core/frame";
 import { covers } from "../inside/drawing";
-import { missing } from "../old/stock";
+import { missing } from "../old/stood";
 import { past } from "../core/past";
 import { beacons } from "./beacons";
 import { floors } from "./floors";

@@ -89,3 +89,17 @@ export const readyAt = (
   failed: (i: number, j: number) => boolean,
   ready: (i: number, j: number) => number,
 ): boolean => cells.every(([i, j]) => !sourced(i, j) || failed(i, j) || ready(i, j) > 0);
+export const awaited = (
+  systems: Iterable<readonly [name: string, done: boolean]>,
+  held: ReadonlySet<string>,
+  indoors: boolean,
+  elsewhere: boolean,
+): Part[] =>
+  [...systems]
+    .filter(([name]) => held.has(name) || (name === "mall" && indoors && !elsewhere))
+    .map(([name, done]) => ({
+      name,
+      all: 1,
+      done: Number(done),
+      essential: name === "crowd" || (name === "mall" && indoors),
+    }));

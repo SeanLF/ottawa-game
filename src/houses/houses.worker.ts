@@ -1,24 +1,25 @@
 import { init } from "@matthewjacobson/str8";
-import { house } from "./house";
-import { elderly, learn, teachersOf } from "./learn";
-import { offices, roomsOf, type Shop, type Site } from "./lot";
-import type { Board } from "../buildings/signboard";
-import { stacks } from "../old/stack";
-import { stood } from "../old/stock";
-import { codeOf } from "../old/trades";
-import { buffers, type Built, type Pack, packs } from "./pack";
-import { told } from "./known.ts";
-import { type Row, rows, SURE } from "./shape";
+import { house, needsBones } from "./house.ts";
+import { elderly, learn, teachersOf } from "./learn.ts";
+import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
+import type { Board } from "../buildings/signboard.ts";
+import { stacks } from "../old/stack.ts";
+import { stood } from "../old/stood.ts";
+import { codeOf } from "../old/trades.ts";
+import { buffers, type Built, type Pack, packs } from "./pack.ts";
+import type { Row } from "./shape.ts";
 import type { Field } from "../design/field.ts";
 import type { Form } from "./state.ts";
 import { topsOf } from "./tops.ts";
-import { type Sink, worked } from "./sink";
+import { type Sink, worked } from "./sink.ts";
 
-export type Told = { key: string; turn: number } & (
-  | { sites: Site[]; shops: Shop[]; aged: boolean }
-  | { form: Form }
-  | { gone: true }
-);
+export type Told =
+  | { rows: readonly Row[] }
+  | ({ key: string; turn: number } & (
+      | { sites: Site[]; shops: Shop[]; aged: boolean }
+      | { form: Form }
+      | { gone: true }
+    ));
 export interface Made {
   key: string;
   turn: number;
@@ -32,10 +33,11 @@ interface Known {
   aged: boolean;
   list: { site: Site; row: Row; rooms: ReturnType<typeof roomsOf>[number] }[];
 }
-const list = rows.parse(told).filter((r) => r.sure >= SURE),
-  byOwn = new Map(list.map((r) => [r.own, r])),
-  teachers = teachersOf(list),
-  old = teachers.filter(elderly),
+const taughtBy = (list: readonly Row[]) => {
+  const teachers = teachersOf(list);
+  return { byOwn: new Map(list.map((r) => [r.own, r])), teachers, old: teachers.filter(elderly) };
+};
+const taught = { now: taughtBy([]) },
   blocks = new Map<string, Known>();
 const smoking = (
   h: Sink,
@@ -53,6 +55,10 @@ const smoking = (
   if (list) stacks(h, a, b, base, list, form !== "bare");
   return h;
 };
+const crowned = ({ rings }: Site, { top }: Site["rings"][number]): boolean =>
+    top >= Math.max(...rings.map((r) => r.top)),
+  skeletal = ({ site, row }: Known["list"][number]): boolean =>
+    site.rings.some((ring, k) => needsBones({ row, ring, shut: site.shut[k], crown: crowned(site, ring) }));
 const build = (
   { site, site: { rings, shut, seed, at, kind, top }, row, rooms }: Known["list"][number],
   form: Form,
@@ -64,7 +70,7 @@ const build = (
         house({
           row,
           ring,
-          crown: ring.top >= Math.max(...rings.map((r) => r.top)),
+          crown: crowned(site, ring),
           shut: shut[k],
           seed,
           room: aged ? codeOf(0, seed * 7) : (Math.floor(seed) % 12) + 12,
@@ -87,22 +93,27 @@ const kept = <T, R>(all: T[], own: (t: T) => number, make: (t: T, k: number) => 
       return [];
     }
   });
-const ready = init().then(
-  () => true,
-  (e) => {
-    console.warn("no photo houses", String(e));
-    return false;
-  },
-);
+const ready = () =>
+  init().then(
+    () => true,
+    (e) => {
+      console.warn("no photo houses", String(e));
+      return false;
+    },
+  );
 self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
-  const able = await ready;
+  if ("rows" in told) {
+    taught.now = taughtBy(told.rows);
+    return;
+  }
   const { key, turn } = told;
   if ("gone" in told) {
     blocks.delete(key);
     return;
   }
   if ("sites" in told) {
-    const all = roomsOf(told.sites, told.shops, told.aged),
+    const { byOwn, teachers, old } = taught.now,
+      all = roomsOf(told.sites, told.shops, told.aged),
       worn = (row: Row): Row => (told.aged ? { ...row, faces: row.faces.map((f) => ({ ...f, aged: true })) } : row);
     blocks.set(key, {
       turn,
@@ -123,13 +134,9 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
   }
   const known = blocks.get(key);
   if (known?.turn !== turn) return;
-  const built = able
-      ? kept(
-          known.list,
-          (h) => h.site.own,
-          (h) => build(h, told.form, known.aged),
-        )
-      : [],
+  const own = (h: Known["list"][number]) => h.site.own,
+    able = !kept(known.list, own, (h) => (skeletal(h) ? [h] : [])).length || (await ready()),
+    built = able ? kept(known.list, own, (h) => build(h, told.form, known.aged)) : [],
     made: Made = {
       key,
       turn,

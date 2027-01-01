@@ -7,10 +7,9 @@ import { oneCopy } from "../draw/onecopy";
 import { drives, type Kerb, kerbs } from "../road/roads";
 import { stationOf } from "../stations/stations.ts";
 import type { Board } from "../buildings/signboard";
-import { shutBy } from "./house";
 import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, type Site, whose } from "./lot";
-import { away, type Box, covered, outlines, type Side } from "./outline";
+import { away, type Box, covered, outlines, shutBy, type Side } from "./outline";
 import type { Packed } from "./pack";
 import { told } from "./known.ts";
 import { rows, SURE } from "./shape";
@@ -86,6 +85,7 @@ export const houses = (
   const up = new Map<string, Stood>(),
     worker = new Worker(new URL("./houses.worker.ts", import.meta.url), { type: "module" }),
     tell = (say: Told) => worker.postMessage(say);
+  tell({ rows: list });
   let near: ((x: number, y: number) => Kerb | null) | null = null,
     turn = 0,
     broken = false;

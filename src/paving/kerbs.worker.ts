@@ -3,8 +3,10 @@ import { offSegment } from "../core/solid.ts";
 import type { Plan } from "../contracts/paving.ts";
 import { type Plate, plateAt, plateOf } from "./lift.ts";
 import { facet } from "../bridge/drape.ts";
+import { addTri, emptyMesh, type Mesh, meshOf, vertex } from "./mesh.ts";
 import { stoneShape } from "./stone.ts";
 import { coordinates } from "./along.ts";
+import { quarters, type Slim, slimmed, slimReady } from "./slim.ts";
 
 interface Lens {
   data: Uint8Array;
@@ -28,6 +30,7 @@ export interface Asked {
 }
 
 export interface Shape {
+  index: Uint32Array;
   positions: Float32Array;
   uvs: Float32Array;
 }
@@ -36,7 +39,7 @@ export interface Made {
   key: string;
   turn: number;
   plate: Plate;
-  walk: Shape | null;
+  walks: Shape[];
   stone: Shape | null;
   walkTris: number;
   stoneTris: number;
@@ -119,41 +122,6 @@ const refine = (tri: number[], height: (x: number, y: number) => number, depth =
   ];
 };
 
-export interface Mesh {
-  x: number[];
-  y: number[];
-  key: Map<string, number>;
-  tris: Set<string>;
-  index: number[];
-  edges: Map<string, { a: number; b: number; count: number; other: number }>;
-}
-
-const addTri = (mesh: Mesh, a: number, b: number, c: number): void => {
-  mesh.index.push(a, b, c);
-  for (const [u, v, w] of [
-    [a, b, c],
-    [b, c, a],
-    [c, a, b],
-  ]) {
-    const key = u < v ? `${u},${v}` : `${v},${u}`,
-      had = mesh.edges.get(key);
-    if (had) had.count += 1;
-    else mesh.edges.set(key, { a: u, b: v, count: 1, other: w });
-    mesh.tris.add(key);
-  }
-};
-
-const vertex = (mesh: Mesh, x: number, y: number): number => {
-  const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`,
-    had = mesh.key.get(key);
-  if (had !== undefined) return had;
-  const id = mesh.x.length;
-  mesh.x.push(x);
-  mesh.y.push(y);
-  mesh.key.set(key, id);
-  return id;
-};
-
 const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] => {
   const { x0, y0, span } = ask,
     { road, walk } = fields(ask),
@@ -183,19 +151,28 @@ const pieces = (ask: Asked, corners: ReturnType<typeof cornerGrids>): number[] =
 const walkMesh = (ask: Asked, height: (x: number, y: number) => number): Mesh => {
   const corners = cornerGrids(ask),
     flat = pieces(ask, corners),
-    mesh: Mesh = { x: [], y: [], key: new Map(), tris: new Set(), index: [], edges: new Map() };
+    mesh = emptyMesh();
   for (let k = 0; k + 5 < flat.length; k += 6)
     for (const tri of refine(flat.slice(k, k + 6), height))
       addTri(mesh, vertex(mesh, tri[0], tri[1]), vertex(mesh, tri[2], tri[3]), vertex(mesh, tri[4], tri[5]));
   return mesh;
 };
 
-const walkShape = (mesh: Mesh, uvs: Float32Array, height: (x: number, y: number) => number): Shape | null => {
-  const positions = new Float32Array(mesh.index.length * 3);
-  mesh.index.forEach((v, k) => {
-    positions.set([mesh.x[v], height(mesh.x[v], mesh.y[v]), -mesh.y[v]], k * 3);
+const walkShape = (
+  mesh: Mesh,
+  uvs: Float32Array,
+  height: (x: number, y: number) => number,
+  place: readonly [number, number, number],
+): Slim | null => {
+  const positions = new Float32Array(mesh.x.length * 3),
+    own = new Float32Array(mesh.x.length * 2);
+  mesh.x.forEach((x, v) => {
+    positions.set([x, height(x, mesh.y[v]), -mesh.y[v]], v * 3);
   });
-  return mesh.index.length ? { positions, uvs } : null;
+  mesh.index.forEach((v, k) => {
+    own.set(uvs.subarray(k * 2, k * 2 + 2), v * 2);
+  });
+  return mesh.index.length ? slimmed({ index: mesh.index, positions, uvs: own }, place) : null;
 };
 
 const made = (ask: Asked): Made => {
@@ -205,25 +182,27 @@ const made = (ask: Asked): Made => {
     base = (x: number, y: number) => facet(ask.ground, ask.n, x - x0, y - y0),
     top = (x: number, y: number) => base(x, y) + plateAt(plate, plate.lift, x, y) + OVER,
     mesh = walkMesh(ask, top),
-    { shape: stone, kerbs } = stoneShape(mesh, fields(ask), { base, top }),
-    walk = walkShape(mesh, coordinates(mesh, kerbs, fields(ask).road), top);
+    { kerbs } = stoneShape(mesh, fields(ask), { base, top }),
+    walk = walkShape(mesh, coordinates(mesh, kerbs, fields(ask).road), top, [x0, y0, span]),
+    stone = walk && stoneShape(meshOf(walk), fields(ask), { base, top }).shape;
   return {
     key: ask.key,
     turn: ask.turn,
     plate,
-    walk,
+    walks: walk ? quarters(walk, [x0, y0, span]) : [],
     stone,
-    walkTris: mesh.index.length / 3,
-    stoneTris: (stone?.positions.length ?? 0) / 9,
+    walkTris: (walk?.index.length ?? 0) / 3,
+    stoneTris: (stone?.index.length ?? 0) / 3,
     ms: performance.now() - t0,
   };
 };
 
-self.addEventListener("message", ({ data: ask }: MessageEvent<Asked>) => {
+self.addEventListener("message", async ({ data: ask }: MessageEvent<Asked>) => {
+  await slimReady;
   const out = made(ask),
-    { walk, stone } = out;
+    { walks, stone } = out;
   const transfer: Transferable[] = [out.plate.lift.buffer, out.plate.road.buffer];
-  if (walk) transfer.push(walk.positions.buffer, walk.uvs.buffer);
-  if (stone) transfer.push(stone.positions.buffer, stone.uvs.buffer);
+  for (const walk of walks) transfer.push(walk.positions.buffer, walk.uvs.buffer, walk.index.buffer);
+  if (stone) transfer.push(stone.positions.buffer, stone.uvs.buffer, stone.index.buffer);
   postMessage(out, { transfer });
 });

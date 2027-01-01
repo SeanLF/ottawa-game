@@ -3,7 +3,7 @@ import { MeshoptSimplifier } from "meshoptimizer";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { Object3D, SkinnedMesh } from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
-import { type Pose, POSES } from "./statues.ts";
+import { FILES, type Pose, POSES } from "./statues.ts";
 
 interface Whole {
   v: Float32Array;
@@ -201,4 +201,7 @@ for (const [name, pose] of Object.entries(POSES)) {
   out[name] = { near: thinned(whole, pose.most ?? 4500, 0.01), far: thinned(whole, 300, 0.2) };
   console.log(name, whole.index.length / 3, out[name].near.t.length / 3, out[name].far.t.length / 3);
 }
-writeFileSync(new URL("./statues.json", import.meta.url), JSON.stringify(out));
+const written = (street: boolean): string =>
+  JSON.stringify(Object.fromEntries(Object.entries(out).filter(([name]) => Boolean(POSES[name].street) === street)));
+writeFileSync(FILES.street, written(true));
+writeFileSync(FILES.hill, written(false));

@@ -20,7 +20,8 @@ import { long, parts, type Place, places, wide } from "./cars";
 import kinds from "./kinds.json" with { type: "json" };
 import rules from "./rules.json" with { type: "json" };
 import { type Plan, queue } from "./queue";
-import { clash, type Box } from "./sight";
+import { clash, type Box, type Solid } from "./sight";
+import { coachBox } from "./coach-box.ts";
 import { at, type Moment, open, type Path, type Raw, running, spot, TRAIN, type Trip, TUNNEL } from "./timetable";
 import { type Station, track } from "./track";
 import { tubes } from "./tube.ts";
@@ -48,7 +49,7 @@ interface Train {
   seen: number;
   seed: number;
   load: number;
-  boxes: Box[];
+  boxes: Solid[];
   moved: boolean;
 }
 const { train: how } = rules,
@@ -100,7 +101,7 @@ export const trains = async (
     way = track(scene, book, raw.stations, raw.edges, { deck: land.deck, ground: land.height }),
     models = new Map<string, Coach>(),
     fleet = new Map<Trip, Train>(),
-    rides: Box[] = [];
+    rides: Solid[] = [];
   await Promise.all(
     [...new Set(parts.map(([id]) => id))].map(async (id) => {
       const section = sections.find((s) => s.id === id);
@@ -352,7 +353,7 @@ export const trains = async (
           const m = models.get(f.id);
           if (!m || (f.hidden && !mine)) continue;
           const far = Math.hypot(f.x - me.x, f.y - me.y);
-          t.boxes[many] = Object.assign(t.boxes[many] ?? { model: "train", flush: true }, {
+          t.boxes[many] = coachBox(t.boxes[many], "train", {
             tall: m.top,
             id: f.id,
             x: f.x,

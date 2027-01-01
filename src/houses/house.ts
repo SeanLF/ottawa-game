@@ -1,8 +1,9 @@
-import { ShapeUtils, Vector2 } from "three";
+import { ShapeUtils } from "three/src/extras/ShapeUtils.js";
+import { Vector2 } from "three/src/math/Vector2.js";
 import { afar } from "./afar.ts";
 import { front } from "./front.ts";
 import { type Room, TOWER } from "./lot.ts";
-import { filled, inset, type Ring, type Side, sideOf } from "./outline.ts";
+import { filled, inset, length, type Ring, type Side, sideOf } from "./outline.ts";
 import { type Bones, bonesOf, gabled, ridged } from "./ridge.ts";
 import { pierced, window } from "./opening.ts";
 import type { Face, Row } from "./shape.ts";
@@ -19,7 +20,6 @@ export interface Ask {
   far?: boolean;
   crown?: boolean;
 }
-const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (side: Side, base: number, top: number): Frame => {
   const long = length(side);
   return {
@@ -68,16 +68,6 @@ const around = (face: Face): Face => ({
   escape: undefined,
 });
 const lifted = (face: Face): Face => ({ ...around(face), ground: { tall: 0, units: [] } });
-export const shutBy = (side: Side, beside: (x: number, y: number) => boolean): boolean => {
-  const long = length(side),
-    nx = (side.b[1] - side.a[1]) / long,
-    ny = -(side.b[0] - side.a[0]) / long;
-  return (
-    [0.2, 0.5, 0.8].filter((t) =>
-      beside(side.a[0] + (side.b[0] - side.a[0]) * t + nx * 0.9, side.a[1] + (side.b[1] - side.a[1]) * t + ny * 0.9),
-    ).length >= 2
-  );
-};
 export const signed = (face: Face, rooms: readonly Room[]): Face => {
   if (face.porch || !rooms.some((r) => r.signed) || face.ground.units.some((u) => u.kind !== "wall")) return face;
   return {
@@ -510,6 +500,17 @@ const ends = (
       r = role[k];
     return r === "blank" || (r === "plain") === (ridge === "along") || ridge === "across";
   });
+const roofed = ({ row, ring, shut, crown }: Pick<Ask, "row" | "ring" | "shut" | "crown">) => {
+  const role = roles({ row, ring, shut }),
+    on = Math.max(
+      0,
+      role.findIndex((r) => typeof r !== "string"),
+    ),
+    ridge = crown !== false && (row.roof.form === "gable" || row.roof.form === "hip"),
+    boxed = ridge && filled(ring.sides, ring.sides[on]) > BOXED;
+  return { role, on, boxed, boned: ridge && !boxed };
+};
+export const needsBones = (ask: Parameters<typeof roofed>[0]): boolean => roofed(ask).boned;
 export const house = (ask: Ask): Sink => {
   const {
       row,
@@ -518,16 +519,10 @@ export const house = (ask: Ask): Sink => {
       fine,
     } = ask,
     s = sink(),
-    role = roles(ask),
+    { role, on, boxed, boned } = roofed(ask),
     roof = row.roof,
-    on = Math.max(
-      0,
-      role.findIndex((r) => typeof r !== "string"),
-    ),
     crown = ask.crown !== false,
-    ridge = crown && (roof.form === "gable" || roof.form === "hip"),
-    boxed = ridge && filled(sides, sides[on]) > BOXED,
-    bones = ridge && !boxed ? bonesOf(sides) : null;
+    bones = boned ? bonesOf(sides) : null;
   const steep = bones ? Math.min(row.faces[0].aged ? SPIRE : STEEP, roof.tall / bones.most) : 0,
     sloped = bones ? bones.most * steep : boxed || (roof.form === "mansard" && crown) ? roof.tall : 0,
     eave = top - sloped;

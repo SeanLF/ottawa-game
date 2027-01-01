@@ -1,4 +1,4 @@
-import { MathUtils } from "three";
+import { MathUtils } from "three/src/math/MathUtils.js";
 import kerb from "./kerb.json" with { type: "json" };
 
 export const liftRule = kerb;

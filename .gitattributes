@@ -25,6 +25,7 @@ src/old/drift.json linguist-generated -diff
 src/old/lumber.json linguist-generated -diff
 src/old/map.json linguist-generated -diff
 src/parts/holocaust.json linguist-generated -diff
+src/parts/figures.json linguist-generated -diff
 src/parts/kiweki.json linguist-generated -diff
 src/parts/letters.json linguist-generated -diff
 src/parts/statues.json linguist-generated -diff

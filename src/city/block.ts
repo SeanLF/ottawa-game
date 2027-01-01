@@ -28,7 +28,7 @@ import { type Lot, lotsOf, wallKind } from "../houses/lot";
 import { shopAt, used } from "../houses/uses";
 import { bends } from "../old/relief";
 import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
-import { stood } from "../old/stock";
+import { stood } from "../old/stood";
 import { oneCopy } from "../draw/onecopy";
 import { photo } from "../packed/photo";
 import { past } from "../core/past";

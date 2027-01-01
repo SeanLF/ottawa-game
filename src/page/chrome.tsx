@@ -8,7 +8,7 @@ import type { Inside } from "../inside";
 import type { Stand } from "../inside/rooms";
 import type { Sign } from "../buildings/signs";
 import { northOffset } from "../core/frame";
-import { missing } from "../old/stock";
+import { missing } from "../old/stood";
 import { past } from "../core/past";
 import { creditAt, works } from "../buildings/works";
 import { world as record } from "../core/world";

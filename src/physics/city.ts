@@ -1,4 +1,5 @@
 import { me, uni } from "../core/core";
+import { outdoorStep, type Step } from "../core/steps.ts";
 import type { Folk, Person } from "../people/folk";
 import { heft } from "../traffic/weight.ts";
 import { his as takesOfHis, learns, takesOf } from "../getup/takes.ts";
@@ -185,3 +186,22 @@ export const tumbling = (() => {
     }),
   };
 })();
+export const falls = ({
+  crowd,
+  crashed,
+  loads,
+  ripples,
+}: {
+  crowd: { readonly now: Folk | null };
+  crashed: { step: () => void };
+  loads: { step: (dt: number) => void };
+  ripples: { step: (at: typeof me) => void };
+}): Step[] => [
+  outdoorStep("falls", ({ calm }) => {
+    if (crowd.now) tumbling.joins(crowd.now);
+    crashed.step();
+    tumbling.step(calm);
+    loads.step(calm);
+    ripples.step(me);
+  }),
+];

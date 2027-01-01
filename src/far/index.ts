@@ -15,7 +15,7 @@ import { house as houseOf } from "./house";
 import { tree as treeOf } from "./tree";
 import { land as landOf } from "./land";
 import { ROW, uNearer, uSprout, uThin } from "./look";
-import { drawnHigh, shareOf } from "../draw/drawn";
+import { drawnHigh, shareOf, thinnest } from "../draw/drawn";
 import rules from "../draw/drawn.json" with { type: "json" };
 import { GROUND, type Index, type Piece, pieces, standing } from "./pieces";
 import { plan, REGION } from "./plan";
@@ -315,11 +315,11 @@ export const far = async (scene: THREE.Scene, camera: THREE.PerspectiveCamera, r
       yield* wide.all.values();
     };
   const thin = (moved: boolean): void => {
-    uThin.value = PIXEL * (2 - Math.min(1, me.lift / STREET));
+    uThin.value = thinnest(PIXEL * (2 - Math.min(1, me.lift / STREET)), rules.house.edge, drawnHigh());
     camera.getWorldDirection(gaze);
     if (!moved && thinned && !oldWave() && old === past() && gaze.distanceTo(held) < TURN) return;
     old = past();
-    town.list(all(), me.x, me.y, uThin.value, camera, past);
+    town.list(all(), me.x, me.y, uThin.value, camera, { old: past, hid: cover.hides });
     held.copy(gaze);
     thinned = true;
   };

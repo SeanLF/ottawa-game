@@ -1,0 +1,56 @@
+import { ground } from "../city/port.ts";
+import { joined } from "../core/joined.ts";
+import { outdoorStep } from "../core/steps.ts";
+import type { System } from "../core/system.ts";
+import { lure, nooks } from "../day";
+import { inPool } from "../rinks/pools";
+import { street } from "../traffic/port.ts";
+import { line } from "../transit/port.ts";
+import { bulk } from "./bolt.ts";
+import type { Folk } from "./folk";
+import { chill, loads, riding, signed, still, uncovered, type Walkers, walkers } from "./port.ts";
+
+const needs = { ground, street, line, still, loads, riding, signed, chill, uncovered };
+const NONE: never[] = [];
+
+export const peopling = (
+  folk: typeof import("./folk").folk,
+  life: Parameters<typeof import("./folk").folk>[0],
+): System<typeof needs, Folk, Walkers> => {
+  let made: { readonly now: Folk | null } = { now: null };
+  return {
+    name: "crowd",
+    after: 0,
+    kept: "the city is never without its people",
+    needs,
+    gives: walkers,
+    offer: (here) => {
+      made = here;
+      return {
+        here: () => here.now !== null,
+        people: () => here.now?.people ?? NONE,
+        herd: () => here.now?.herd ?? NONE,
+        alight: (...to) => here.now?.alight(...to) ?? null,
+        step: (dt) => here.now?.step(dt),
+      };
+    },
+    make: (got) =>
+      folk(life, {
+        ...got.ground,
+        variety: got.uncovered,
+        at: (x: number, y: number) => (inPool(x, y) ? { wet: () => 0 } : got.ground.at(x, y)),
+        posts: (x, y) =>
+          joined(
+            got.still(x, y),
+            got.street.posts(x, y),
+            got.line.posts(x, y),
+            got.loads(x, y),
+            made.now?.herd.flatMap(bulk),
+          ),
+        lure: lure(got.signed, got.chill),
+        nooks: nooks(got.signed),
+        rush: got.riding,
+      }),
+    steps: (people) => [outdoorStep("crowd", ({ calm }) => people.step(calm))],
+  };
+};

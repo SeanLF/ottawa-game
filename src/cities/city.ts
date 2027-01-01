@@ -118,3 +118,7 @@ export const clockFor = (
   if (into === undefined) kept = null;
   return back;
 };
+export const openingStyle = (dream: number, style: Id): Id => {
+  if (dream) return SOLAR;
+  return cityOf(style).streets === SOLAR ? TODAY : style;
+};

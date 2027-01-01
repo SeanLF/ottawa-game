@@ -1,0 +1,185 @@
+{
+  "tiles": "t35",
+  "grown": "trees",
+  "blocks": {
+    "tall offices": "-1,0",
+    "water and shore": "4,2",
+    "shop signs": "1,6",
+    "landmark": "0,4",
+    "houses": "6,-4",
+    "trees": "-6,-1"
+  },
+  "cities": {
+    "today": {
+      "tall offices": {
+        "roof caps": "1605 points, 535 triangles, from -142.57 69.52 -141.43 to 19.87 70.89 11.08, sum 8cb0241e",
+        "ground": "4225 points, 8192 triangles, from -128 69.2 -128 to 0 72.91 0, sum 2d16e37b",
+        "other": "12 points, 6 triangles, from -0.74 -0.02 -0.64 to 0.74 0.72 0.64, sum 73825944",
+        "wall": "1724 points, 862 triangles, from -142.57 69.52 -141.43 to 19.87 70.89 11.08, sum d62da006",
+        "mark": "148 points, 124 triangles, from -129.5 69.25 -128.12 to 0.07 72.78 0.12, sum eb922117",
+        "pitched roof": "4908 points, 2314 triangles, from -143.43 69.52 -142.12 to 20.56 70.89 11.6, sum 8d032f48",
+        "trees": "56 trees, from -127.82 -0.5 70.18 to -0.47 127.39 72.73, sum 503810bb",
+        "shrubs": "183 shrubs, from -127.55 0.17 69.23 to -0.67 127.97 72.82, sum 4a278f38",
+        "bank plants": "0 plants, sum 0",
+        "low plants": "227 plants, from -127.03 0.37 69.9 to -0.53 127.58 72.6, sum 62db00b",
+        "signs": "31 signs, from -140.42 3.18 -137.74 to 13.59 134.63 19.78, sum 40e46ce7",
+        "posts": "56 posts, from -127.83 -0.5 70.18 to -0.48 127.39 72.73, sum 9030f391",
+        "shop fronts": "406 walls, from -142.57 -11.08 69.52 to 19.87 141.43 70.89, sum b00dade7",
+        "lots": "4 lots, from -84.9 19.85 39.91 to -7.03 89.06 81.41, sum f8e19d68"
+      },
+      "water and shore": {
+        "roof caps": "309 points, 103 triangles, from 517.89 66.35 -378.98 to 657.22 67.21 -237.23, sum 3dd9f41e",
+        "ground": "4225 points, 8192 triangles, from 512 60.82 -384 to 640 73.47 -256, sum df6812da",
+        "other": "12 points, 6 triangles, from -0.74 -0.02 -0.64 to 0.74 0.72 0.64, sum 73825944",
+        "wall": "964 points, 482 triangles, from 517.89 66.35 -378.98 to 657.22 67.21 -237.23, sum 39eaa22c",
+        "lane": "750 points, 350 triangles, from 511.09 64.48 -384.69 to 565.52 73.39 -254.48, sum 57cfe368",
+        "mark": "40 points, 36 triangles, from 511.92 64.93 -287.71 to 562.64 65.35 -255.88, sum 9ec6c3d9",
+        "water": "48 points, 58 triangles, from 512 63.75 -267.45 to 531.13 63.77 -256, sum e5fd891a",
+        "shore": "1180 points, 1656 triangles, from 507.35 62.15 -269.11 to 522.24 65.79 -257.37, sum 17d2f154",
+        "pitched roof": "2741 points, 1301 triangles, from 517.16 66.35 -379.58 to 658.02 67.21 -236.63, sum cfc3bd6e",
+        "trees": "53 trees, from 512.11 256.74 62.43 to 636.46 381.24 70.87, sum e0a1f9cd",
+        "shrubs": "439 shrubs, from 512.44 256.02 63.5 to 639.73 383.68 73.22, sum 3cfb1c1f",
+        "bank plants": "13 plants, from 514.44 328.47 62.86 to 607.58 377.49 70.9, sum e5138f99",
+        "low plants": "1760 plants, from 512.16 256.09 62.82 to 639.71 384 69.98, sum 627779e0",
+        "signs": "1 signs, from 557.21 366.7 549.3 to 557.21 366.7 549.3, sum fd6bd457",
+        "posts": "57 posts, from 512.11 256.74 62.43 to 636.46 381.23 70.87, sum 50c88ee2",
+        "shop fronts": "239 walls, from 517.89 237.23 66.35 to 657.22 378.98 67.21, sum 8e06c754",
+        "lots": "3 lots, from 540.55 280.75 50.44 to 633.92 324.97 81.92, sum d4ef0689"
+      },
+      "shop signs": {
+        "roof caps": "924 points, 308 triangles, from 108.46 62.67 -914.06 to 268.96 63.45 -760, sum 528c3b72",
+        "ground": "4225 points, 8192 triangles, from 128 62.36 -896 to 256 63.82 -768, sum 938ef7b7",
+        "other": "12 points, 6 triangles, from -0.74 -0.02 -0.64 to 0.74 0.72 0.64, sum 73825944",
+        "wall": "1384 points, 692 triangles, from 108.46 62.67 -914.06 to 268.96 63.45 -760, sum 23be452",
+        "lane": "156 points, 74 triangles, from 127.27 63.45 -780.28 to 135.75 63.49 -767.42, sum 22fce0d2",
+        "mark": "38 points, 26 triangles, from 127.88 62.41 -897.37 to 247.06 63.49 -767.93, sum 78cb3ed1",
+        "pitched roof": "5243 points, 2435 triangles, from 107.94 62.67 -914.58 to 269.59 63.45 -759.41, sum c648a6ff",
+        "trees": "51 trees, from 130.98 768.55 62.38 to 255.51 894.5 63.65, sum 18b4a2f5",
+        "shrubs": "281 shrubs, from 128.22 768.15 62.41 to 255.3 895.99 63.79, sum e2e9788",
+        "bank plants": "0 plants, sum 0",
+        "low plants": "250 plants, from 128.62 769.86 62.43 to 255.81 895.34 63.67, sum 51a2e1f1",
+        "signs": "47 signs, from 113.81 762.14 108.46 to 260.68 905.49 268.96, sum 38ce048e",
+        "posts": "51 posts, from 130.98 768.55 62.38 to 255.51 894.5 63.65, sum 745e426",
+        "shop fronts": "298 walls, from 108.46 760 62.67 to 268.96 914.06 63.45, sum dbb259dc",
+        "lots": "14 lots, from 136.66 784.3 3.59 to 252.5 891.53 16.57, sum b05cb9b2"
+      },
+      "landmark": {
+        "ground": "4225 points, 8192 triangles, from 0 52.51 -640 to 128 72.71 -512, sum 8603efbf",
+        "other": "12 points, 6 triangles, from -0.74 -0.02 -0.64 to 0.74 0.72 0.64, sum 73825944",
+        "water": "68 points, 99 triangles, from 0 54.26 -561.46 to 62.29 60.25 -512, sum 3d17c0f1",
+        "shore": "5518 points, 2744 triangles, from -15.54 51.86 -574.33 to 52.3 61.69 -510.91, sum 60052955",
+        "trees": "61 trees, from 1.92 512.17 55.57 to 107.5 637.53 72.53, sum 73ac245a",
+        "shrubs": "666 shrubs, from 0.01 512.09 54.83 to 91.85 639.86 72.56, sum a1d678b9",
+        "bank plants": "18 plants, from 9.58 524.7 58.28 to 56.91 602.25 70.1, sum 73fea319",
+        "low plants": "1980 plants, from 0.01 512.16 54.68 to 118.54 639.9 72.69, sum 80ea6927",
+        "signs": "1 signs, from 148.5 588.96 141.4 to 148.5 588.96 141.4, sum dd559a35",
+        "posts": "62 posts, from 1.91 512.17 55.57 to 107.5 637.53 72.53, sum 4431a3f2",
+        "shop fronts": "0 walls, sum 0",
+        "lots": "0 lots, sum 0"
+      },
+      "houses": {
+        "roof caps": "1083 points, 361 triangles, from 764.15 68.52 376.6 to 902.89 69.36 517.7, sum 1918d5fe",
+        "ground": "4225 points, 8192 triangles, from 768 68.23 384 to 896 70.09 512, sum c132ae14",
+        "other": "12 points, 6 triangles, from -0.74 -0.02 -0.64 to 0.74 0.72 0.64, sum 73825944",
+        "wall": "1676 points, 838 triangles, from 764.15 68.52 376.6 to 902.89 69.36 517.7, sum d8c345ec",
+        "mark": "48 points, 36 triangles, from 766.96 68.35 404.31 to 806.79 68.57 485.37, sum 5de4c86c",
+        "pitched roof": "11727 points, 4885 triangles, from 763.47 68.52 375.9 to 903.46 69.36 518.26, sum 74a14e14",
+        "trees": "66 trees, from 769.51 -508.5 68.26 to 895.5 -384.71 69.49, sum f88350ff",
+        "shrubs": "605 shrubs, from 768.02 -511.94 68.24 to 895.86 -384.05 69.97, sum 5ba6b152",
+        "bank plants": "0 plants, sum 0",
+        "low plants": "958 plants, from 768.09 -511.05 68.23 to 894.65 -384.1 69.39, sum 2151745f",
+        "signs": "0 signs, sum 0",
+        "posts": "67 posts, from 769.51 -508.5 68.26 to 895.5 -384.72 69.49, sum 64674933",
+        "shop fronts": "403 walls, from 764.15 -517.7 68.52 to 902.89 -376.6 69.36, sum fe59dec2",
+        "lots": "42 lots, from 772.16 -508.79 6.3 to 896.7 -384.6 18.59, sum 6cb9c7e9"
+      },
+      "trees": {
+        "roof caps": "18 points, 6 triangles, from -724.78 71.93 104.09 to -677.87 71.93 136.43, sum 58ef89dd",
+        "ground": "4225 points, 8192 triangles, from -768 67.66 0 to -640 72.46 128, sum a04fc9c",
+        "other": "12 points, 6 triangles, from -0.74 -0.02 -0.64 to 0.74 0.72 0.64, sum 73825944",
+        "wall": "52 points, 26 triangles, from -724.78 71.93 104.09 to -677.87 71.93 136.43, sum 102e99a0",
+        "lane": "1330 points, 624 triangles, from -731.38 70.06 19.4 to -639.63 71 75.68, sum c5d0bef6",
+        "mark": "462 points, 392 triangles, from -768.07 69.03 8.98 to -639.91 72.04 128.98, sum 43b71330",
+        "pitched roof": "723 points, 335 triangles, from -725.44 71.93 103.38 to -677.21 71.93 137.14, sum 63fe0e4e",
+        "trees": "122 trees, from -768.5 -126.5 68.05 to -642.88 -0.08 72.33, sum 4a250260",
+        "shrubs": "527 shrubs, from -767.84 -127.83 67.94 to -640.21 -0.04 72.35, sum f971427f",
+        "bank plants": "0 plants, sum 0",
+        "low plants": "2124 plants, from -767.95 -127.39 67.66 to -640.35 -0.06 72.37, sum 8db92e5b",
+        "signs": "2 signs, from -687.86 -100.55 -695.95 to -646.72 -61.69 -638.58, sum 9fe456a9",
+        "posts": "129 posts, from -768.5 -126.5 68.05 to -642.88 -0.07 72.33, sum 4addfcef",
+        "shop fronts": "13 walls, from -724.78 -136.43 71.93 to -677.87 -104.09 71.93, sum 4fe98d41",
+        "lots": "1 lots, from -702.65 -121.77 13 to -702.65 -121.77 13, sum 8d885fe7"
+      }
+    },
+    "solarpunk": {},
+    "cyberpunk": {},
+    "old": {
+      "tall offices": {
+        "old walls": "100 walls, from -124.71 2.68 -124.71 to -1.44 123.28 -1.44, sum d1bf5718",
+        "old trees": "58 trees, from -127.82 -0.5 70.06 to -0.47 127.39 72.73, sum dc8f81c6",
+        "old signs": "0 signs, sum 0",
+        "old homes": "25 homes, from -121.19 2.73 69.44 to -3.58 123.28 72.47, sum 71a6ae9f",
+        "old ground tops": "1106 cells, from 4 3 5 to 125 122 9, sum 4eef379c"
+      },
+      "water and shore": {
+        "old walls": "8 walls, from 624.17 333.28 624.17 to 635.66 358.1 635.66, sum d326403f",
+        "old trees": "52 trees, from 512.67 256.74 62.43 to 636.46 381.24 70.87, sum f2f791cc",
+        "old signs": "0 signs, sum 0",
+        "old homes": "2 homes, from 626.37 333.28 66.77 to 629.88 352.68 66.98, sum 53fd8ff2",
+        "old ground tops": "63 cells, from 113 78 5 to 122 101 9, sum 83d2dcd4"
+      },
+      "shop signs": {
+        "old walls": "131 walls, from 128 768.05 128 to 258.57 906.36 258.57, sum 8f53934d",
+        "old trees": "50 trees, from 130.98 768.55 62.38 to 255.51 894.5 63.65, sum 4416a49",
+        "old signs": "28 signs, from 129.81 774.7 128 to 252.33 895.7 252.12, sum f7131ca8",
+        "old homes": "26 homes, from 129.81 774.7 62.39 to 252.33 895.7 63.53, sum c9ea7416",
+        "old ground tops": "2947 cells, from 0 0 3 to 127 127 17, sum 5c543bd0"
+      },
+      "landmark": {
+        "old walls": "0 walls, sum 0",
+        "old trees": "290 trees, from 0.73 512.17 54.74 to 107.5 639.93 72.53, sum 7c584f55",
+        "old signs": "0 signs, sum 0",
+        "old homes": "0 homes, sum 0",
+        "old ground tops": "0 cells, sum 0"
+      },
+      "houses": {
+        "old walls": "76 walls, from 763.45 -500.72 763.45 to 892.25 -388.39 892.25, sum e5337b73",
+        "old trees": "66 trees, from 769.51 -508.5 68.26 to 895.5 -384.71 69.49, sum f88350ff",
+        "old signs": "0 signs, sum 0",
+        "old homes": "19 homes, from 773.24 -495.77 68.46 to 885.86 -393.36 69.62, sum 25f22748",
+        "old ground tops": "734 cells, from 0 11 5 to 123 122 9, sum 22939777"
+      },
+      "trees": {
+        "old walls": "76 walls, from -770.05 -137.89 -770.05 to -630.47 9.84 -630.47, sum 9a8fcb54",
+        "old trees": "123 trees, from -768.5 -126.5 68.05 to -642.88 -0.08 72.33, sum e6c1ded8",
+        "old signs": "0 signs, sum 0",
+        "old homes": "19 homes, from -759.16 -128.9 68.47 to -634.02 3.85 72.21, sum 5e6f16ce",
+        "old ground tops": "599 cells, from 0 0 5 to 124 127 9, sum 1b394ea1"
+      }
+    },
+    "nordic": {
+      "shop signs": {
+        "roof caps": "6 points, 2 triangles, from 230.56 63.03 -819.81 to 236.35 63.03 -813.49, sum b02a40a6",
+        "wall": "16 points, 8 triangles, from 230.56 63.03 -819.81 to 236.35 63.03 -813.49, sum b33e8ddc",
+        "pitched roof": "126 points, 46 triangles, from 229.88 63.03 -820.45 to 237.03 63.03 -812.85, sum 6685ef86",
+        "shop fronts": "4 walls, from 230.56 813.49 63.03 to 236.35 819.81 63.03, sum 474b96",
+        "lots": "1 lots, from 233.46 816.65 3.59 to 233.46 816.65 3.59, sum dc1ad85b"
+      },
+      "houses": {
+        "shop fronts": "0 walls, sum 0",
+        "lots": "0 lots, sum 0",
+        "roof caps": null,
+        "wall": null,
+        "pitched roof": null
+      },
+      "trees": {
+        "shop fronts": "0 walls, sum 0",
+        "lots": "0 lots, sum 0",
+        "nordic houses": "283170 points, 94390 triangles, from 0.74 70.93 -87.91 to 90.13 90.64 5.6, sum 271d847",
+        "roof caps": null,
+        "wall": null,
+        "pitched roof": null
+      }
+    }
+  }
+}

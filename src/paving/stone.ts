@@ -1,6 +1,7 @@
 import { liftRule } from "./lift.ts";
 import type { Edge } from "./along.ts";
-import type { Mesh, Shape } from "./kerbs.worker.ts";
+import type { Shape } from "./kerbs.worker.ts";
+import type { Mesh } from "./mesh.ts";
 
 type Height = (x: number, y: number) => number;
 type Spot = [x: number, y: number];
@@ -40,7 +41,12 @@ export const stoneShape = (mesh: Mesh, { road }: Fields, { base, top }: Heights)
         uv.push((x * cos + y * sin) / 1.5, (y * cos - x * sin) / 1.5);
       }
     },
-    quad = (a: [Spot, number], b: [Spot, number], c: [Spot, number], d: [Spot, number]) => push(a, b, c, a, c, d);
+    index: number[] = [],
+    quad = (...corners: [[Spot, number], [Spot, number], [Spot, number], [Spot, number]]) => {
+      const first = at.length / 3;
+      push(...corners);
+      index.push(...[0, 1, 2, 0, 2, 3].map((k) => first + k));
+    };
   for (const edge of mesh.edges.values()) {
     if (edge.count !== 1) continue;
     const { from, to, long, inward } = facing(mesh, edge.a, edge.b, edge.other);
@@ -55,6 +61,8 @@ export const stoneShape = (mesh: Mesh, { road }: Fields, { base, top }: Heights)
       quad(down(from), down(to), up(to), up(from));
     }
   }
-  const shape: Shape | null = at.length ? { positions: new Float32Array(at), uvs: new Float32Array(uv) } : null;
+  const shape: Shape | null = at.length
+    ? { positions: new Float32Array(at), uvs: new Float32Array(uv), index: new Uint32Array(index) }
+    : null;
   return { shape, kerbs };
 };
