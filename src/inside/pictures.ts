@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { z } from "zod";
 import raw from "./art.json" with { type: "json" };
 import { smaller } from "../detail/sheet.ts";
+import { lighter } from "../packed/holding.ts";
 import type { Laid } from "./fittings.ts";
 
 const amount = z.number().positive();
@@ -65,6 +66,7 @@ export const hung = (things: readonly Laid[], foot: (t: Laid) => number): THREE.
           picture.close();
           map.onUpdate = null;
         };
+        lighter(map);
         look.addEventListener("dispose", () => map.dispose());
         look.map = map;
         look.color.set("#ffffff");

@@ -8,7 +8,7 @@ import { tall } from "../core/solids";
 import type { Frame } from "../core/steps.ts";
 import { constrained, detailLevel, quality } from "../detail/settings";
 import type { houses } from "../houses";
-import { missing } from "../old/stock";
+import { missing } from "../old/stood";
 import type { faces } from "../people/faces";
 import type { landmarks } from "../buildings/landmarks";
 import { askAgain, type Sight } from "../player/again.ts";

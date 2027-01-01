@@ -3,7 +3,6 @@ import type { growth } from "../city/growth";
 import { tumbling } from "../physics/city.ts";
 import { constrained, spare, tablet } from "../detail/settings";
 import { fineTrees } from "../green/plants";
-import { stonework } from "../stone/stone";
 import { quietWork } from "../visit/idle";
 import limits from "../visit/limits.json" with { type: "json" };
 import { type Job, nextJob } from "./wanted.ts";
@@ -24,7 +23,6 @@ export const warming = ({
   hangs: () => void;
 }) => {
   let pictureAt = Infinity,
-    pavedAsked = false,
     treesAsked = false,
     physicsAsked = false;
   const settled = (): boolean => open() && performance.now() - pictureAt > limits.afterPictureMs && !document.hidden;
@@ -40,10 +38,6 @@ export const warming = ({
         }, limits.askAgainMs);
         throw e;
       });
-    },
-    paving: () => {
-      pavedAsked = true;
-      return stonework();
     },
     physics: () => {
       physicsAsked = true;
@@ -64,7 +58,7 @@ export const warming = ({
     next: (): void => {
       hangs();
       const [job, when] = nextJob({
-        asked: (one) => ({ trees: treesAsked, paving: pavedAsked, physics: physicsAsked })[one],
+        asked: (one) => ({ trees: treesAsked, physics: physicsAsked })[one],
         trees,
         physics: !spare || tablet.warmPhysics,
       });

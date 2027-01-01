@@ -5,7 +5,7 @@ import type { World } from "../page/chrome";
 import { spare, tablet } from "../detail/settings";
 import { toLngLat, toLocal } from "../core/frame";
 import { covers } from "../inside/drawing";
-import { missing } from "../old/stock";
+import { missing } from "../old/stood";
 import { past } from "../core/past";
 import { floors } from "./floors";
 import { dress, type Laid, type Look, lookOf, PLAIN, quiet, stages, styleUrl } from "./look";

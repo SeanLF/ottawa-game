@@ -28,7 +28,7 @@ import { type Lot, lotsOf, wallKind } from "../houses/lot";
 import { shopAt, used } from "../houses/uses";
 import { bends } from "../old/relief";
 import { rowOf, stationOf, titleOf } from "../stations/stations.ts";
-import { stood } from "../old/stock";
+import { stood } from "../old/stood";
 import { oneCopy } from "../draw/onecopy";
 import { photo } from "../packed/photo";
 import { past } from "../core/past";
@@ -54,6 +54,7 @@ import { built } from "../water/stone";
 import { BOTH, face, heap } from "../water/sweep";
 import { pieces, SIDES } from "./cut";
 import { bankOf } from "./bank";
+import { halved, hasBlue } from "./channels.ts";
 import { groundMaterial } from "./look";
 import { shelter } from "./shelter";
 import { drops } from "./slope";
@@ -533,6 +534,8 @@ export const raise = async (
     ]),
     edge = { ...maskMap.image },
     stone = paveMap && { pave: paveMap.image.data, drive: driveMap.image.data, kerb: plot.kerb };
+  halved(driveMap);
+  if (!hasBlue(edge.data)) halved(maskMap);
   await turn();
   const laid = pavingOf(x0, y0, n, 2),
     hard = sideOf(await mainRoads().catch(() => []), x0, y0, n, 2),
@@ -691,13 +694,7 @@ export const raise = async (
   };
   edged(tile, today, keep);
   lanes(tile, tracks, { ground: G, n, x0, y0, under: beneath });
-  const lines = paint(
-    painted,
-    x0,
-    y0,
-    (x, y) => facet(G, n, x - x0, y - y0),
-    maskMap.image as { data: Uint8Array; width: number; height: number },
-  );
+  const lines = paint(painted, x0, y0, (x, y) => facet(G, n, x - x0, y - y0), edge);
   if (lines) group.add(lines);
   water(group, d);
   lap("streets");

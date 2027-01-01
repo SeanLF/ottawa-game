@@ -1,23 +1,9 @@
 import { chance } from "../core/chance.ts";
-import { buildFromPolygon } from "@matthewjacobson/str8";
 import earcut from "earcut";
 import { low, plots, styleAt } from "./compose.ts";
 import { type Field, field, heightIn } from "./field.ts";
-import {
-  snapped,
-  area,
-  boxed,
-  gap,
-  keep,
-  largest,
-  outlines,
-  type Point,
-  type Rings,
-  tidy,
-  within,
-  runs,
-  shut,
-} from "./polygon.ts";
+import { snapped, area, boxed, gap, keep, largest, outlines, type Point, type Rings, within, runs } from "./polygon.ts";
+import { buildFromPolygon, shut, tidy } from "./skeleton.ts";
 
 export const LOOK = { shingle: 0, deck: 1, board: 2, trim: 3, panel: 4 } as const;
 export interface Ask {

@@ -17,7 +17,7 @@ import { flock } from "../parts/flock";
 import { solid } from "../parts/skin";
 import { vapour } from "../parts/vapour";
 import { fire } from "../placed/fire";
-import { missing } from "../old/stock";
+import { missing } from "../old/stood";
 import { past } from "../core/past";
 import { surface as planks } from "../bridge/decks";
 import { firm } from "./firm";

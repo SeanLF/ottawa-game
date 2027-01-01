@@ -19,7 +19,7 @@ import type { Plan, Room, Story } from "./plan";
 import { portal } from "./portal";
 import { seatsOf } from "./guests.ts";
 import { type Public, visitors } from "./public";
-import { type Put, ready, tries, type Work } from "./ready";
+import { patient, type Put, ready, tries, type Work } from "./ready";
 import { type City, styleOf } from "./style";
 import { surroundings } from "./surroundings";
 import type { Piece } from "./furnish";
@@ -29,6 +29,7 @@ import { paned } from "./panes.ts";
 import { spare, tablet } from "../detail/settings.ts";
 import places from "./places.json";
 import { garden, type Goods, type Green, things } from "./things";
+import { stock } from "./stock.ts";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
 import { way } from "../core/ways.ts";
@@ -139,20 +140,14 @@ export const inside = async (
       });
     for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";
   };
-  const list: () => Promise<Piece[]> = () =>
-    Promise.all([
-      ...["index", "winter", "court"].map((f) =>
-        fetch(`/models/shop/${f}.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>),
-      ),
-      fetch("/models/goods/goods.json", { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>),
-    ]).then((all) => {
-      const shop = all.flat(),
-        tree = shop.find((p) => p.id === "tree");
-      return [
-        ...shop.map((p) => (p.id === "planter" && tree ? { ...p, file: tree.file, size: tree.size } : p)),
-        ...(places.kit as unknown as Piece[]),
-      ];
-    });
+  const list = async (): Promise<Piece[]> => {
+    const shop = await stock(),
+      tree = shop.find((p) => p.id === "tree");
+    return [
+      ...shop.map((p) => (p.id === "planter" && tree ? { ...p, file: tree.file, size: tree.size } : p)),
+      ...(places.kit as unknown as Piece[]),
+    ];
+  };
   let stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const all: Promise<unknown>[] = [],
     came: Crowd[] = [];
@@ -215,15 +210,8 @@ export const inside = async (
       },
       style = styleOf(which),
       ceilings = new Map<number, Ceiling>(),
-      found: { pieces: Piece[]; goods: Goods | null } = { pieces: [], goods: null },
-      wait = list().then(
-        (l) => {
-          found.pieces = l;
-        },
-        (e) => {
-          console.warn("empty shops", String(e));
-        },
-      );
+      found: { goods: Goods | null } = { goods: null },
+      listed = patient(list);
     const ceiled = function* (s: Story): Generator<"more", Ceiling> {
       const had = ceilings.get(s.level) ?? (yield* ceilingOf(s, own.plan));
       ceilings.set(s.level, had);
@@ -246,8 +234,7 @@ export const inside = async (
     yield* tries(own.rest, function* () {
       const put = prep.into(own.rest);
       for (const more of later) yield* more(put);
-      yield* settle([wait]);
-      yield* things(found.pieces, near, green, put, (g) => {
+      yield* things(yield* listed(), near, green, put, (g) => {
         own.goods = found.goods = g;
       });
       mark("goods");

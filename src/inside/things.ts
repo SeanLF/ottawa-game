@@ -231,6 +231,7 @@ export const things = function* (
       },
       (e) => {
         left -= 1;
+        shapes.delete(url);
         console.warn("no", piece.id, String(e));
       },
     );

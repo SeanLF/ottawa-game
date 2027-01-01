@@ -21,6 +21,16 @@ export const emptyLayers = (
   );
 export const pack = async (t: THREE.CompressedTexture, from: string | Drawn, how: Packing = {}): Promise<void> =>
   (await import("./fill.ts")).fill(t, from, how);
+export const lighter = <T extends THREE.Texture>(t: T): T => {
+  const image: unknown = t.image;
+  if (packs() && (image instanceof HTMLCanvasElement || image instanceof ImageBitmap))
+    Promise.all([import("./swap.ts"), createImageBitmap(image)])
+      .then(([{ swap }, from]) => swap(t, from))
+      .catch((e: unknown) => {
+        console.warn("a picture stays unpacked", t.name, String(e));
+      });
+  return t;
+};
 export const drawnOnce = (canvas: Drawn, look: Partial<THREE.Texture>): THREE.Texture => {
   if (!packs()) return Object.assign(oneDrawing(new THREE.CanvasTexture(canvas)), look);
   const t = empty(look);

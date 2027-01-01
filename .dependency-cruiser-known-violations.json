@@ -702,20 +702,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/packed.ts",
-    "to": "src/people/once.ts",
-    "unresolvedTo": "../people/once",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "base-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/sound/listens.ts",
     "to": "src/feats/index.ts",
     "unresolvedTo": "../feats",
@@ -2736,20 +2722,6 @@
     "from": "src/furniture/phases.ts",
     "to": "src/traffic/traffic.json",
     "unresolvedTo": "../traffic/traffic.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/green/trees.ts",
-    "to": "src/people/once.ts",
-    "unresolvedTo": "../people/once",
     "dependencyTypes": [
       "local",
       "import"

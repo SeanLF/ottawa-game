@@ -3,7 +3,8 @@ import { roomShaders } from "../draw/room-shaders.ts";
 import { sizesLamps } from "./lamp-grid.ts";
 export type Work = Generator<"more" | "frame" | "wait", void>;
 export type Put = (o: THREE.Object3D) => Work;
-const AGAIN = 500;
+const AGAIN = 500,
+  SELDOM = 16_000;
 const emptied = (home: THREE.Object3D): void => {
   home.traverse((o) => {
     if (o instanceof THREE.InstancedMesh) o.dispose();
@@ -22,6 +23,25 @@ export const tries = function* (home: THREE.Object3D, make: () => Work, now = ()
     }
     for (const from = now(); now() - from < pause; ) yield "wait";
   }
+};
+export const patient = <T>(ask: () => Promise<T>, now = () => performance.now()): (() => Generator<"wait", T>) => {
+  const answer: { is?: PromiseSettledResult<T> } = {},
+    send = (): void => {
+      void Promise.allSettled([ask()]).then(([is]) => {
+        answer.is = is;
+      });
+    };
+  send();
+  return function* () {
+    for (let pause = AGAIN; ; pause = Math.min(SELDOM, pause * 2)) {
+      while (!answer.is) yield "wait";
+      if (answer.is.status === "fulfilled") return answer.is.value;
+      reportError(answer.is.reason);
+      for (const from = now(); now() - from < pause; ) yield "wait";
+      answer.is = undefined;
+      send();
+    }
+  };
 };
 export const ready = (
   renderer: Pick<THREE.WebGLRenderer, "initTexture">,
