@@ -16,9 +16,11 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
+import { uncovered } from "../draw/blocks/signs.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
+const GHOST = 0.3;
 export const pointer = () => ({ frame: uniform(0), pulse: uniform(1), fade: uniform(0) });
 const stroke = (d: F, wide: number): F => {
     const soft = fwidth(d).mul(0.8).add(0.001);
@@ -69,27 +71,30 @@ const marked = (r: F, wave: F): { tone: F; rim: F; dark: F } => {
 };
 export const ringSkin = (
   { frame, pulse, fade }: ReturnType<typeof pointer>,
-  { wide, ghost, marks, depthTest }: { wide: number; ghost: number; marks: boolean; depthTest: boolean },
+  { wide, marks }: { wide: number; marks: boolean },
 ): THREE.MeshBasicNodeMaterial => {
   const m = new THREE.MeshBasicNodeMaterial({
       transparent: true,
       depthWrite: false,
-      depthTest,
+      depthTest: false,
       side: THREE.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -6,
-      polygonOffsetUnits: -12,
+      forceSinglePass: true,
       fog: false,
     }),
     p = uv().mul(2).sub(1).mul(wide) as unknown as V2,
     r = length(p) as unknown as F,
-    wave = stroke(r.sub(0.35).sub(pulse.mul(0.9)) as unknown as F, 0.03).mul(pulse.oneMinus()) as unknown as F;
+    wave = stroke(r.sub(0.35).sub(pulse.mul(0.9)) as unknown as F, 0.03).mul(pulse.oneMinus()) as unknown as F,
+    shown = (all: F): F => {
+      const ghost = all.mul(fade).mul(GHOST),
+        whole = ghost.oneMinus().mul(all.mul(fade).oneMinus()).oneMinus();
+      return mix(ghost, whole, uncovered()) as unknown as F;
+    };
   m.name = "pointer ring";
   if (marks) {
     const { tone, rim, dark } = marked(r, wave),
       all = max(rim, dark);
     m.colorNode = mix(vec3(rim.div(max(all, 0.001))), color(0xff9500), tone);
-    m.opacityNode = max(all, tone).mul(fade).mul(ghost);
+    m.opacityNode = shown(max(all, tone) as unknown as F);
     return m;
   }
   const ground = onGround(p, r),
@@ -97,6 +102,6 @@ export const ringSkin = (
     light = max(mix(ground.light, wall.light, frame), wave),
     all = light.add(mix(ground.dark, wall.dark, frame).mul(light.oneMinus()));
   m.colorNode = vec3(light.div(max(all, 0.001)));
-  m.opacityNode = all.mul(fade).mul(ghost);
+  m.opacityNode = shown(all as unknown as F);
   return m;
 };

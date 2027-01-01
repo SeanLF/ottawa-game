@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sizes from "./doors.json" with { type: "json" };
-import { beneath, facing, inFront, lanes, outOf, sideOf, sights, spotOf } from "./lanes.ts";
+import { barred, beneath, facing, frontOf, inFront, lanes, opensWith, outOf, sideOf, sights, spotOf } from "./lanes.ts";
 import type { Door, Plan, Room, Story } from "./plan.ts";
 
 const door = (more: Partial<Door>): Door => ({
@@ -203,4 +203,21 @@ test("straight in front of an open door nothing of the street holds him off, and
   assert.equal(facing(d, ...at(0, 1.74)), true);
   assert.equal(facing(d, ...at(d.half, 1.74)), false);
   assert.equal(facing(d, ...at(0, -0.1)), false);
+});
+
+test("each door lets him in once its own storey is drawn, whatever the other storeys do", () => {
+  const up = door({}),
+    low = door({ at: [300, 200], level: -1 }),
+    { all } = lanes(plan([up, low], [story(0, 64), story(-1, 60)])),
+    letsIn = (drawn: number[]): boolean[] => {
+      const open = opensWith((level) => drawn.includes(level));
+      return all.map((l) => {
+        const [x, y] = (open(l) ? l : barred(l)).hold(...spotOf(l.door, 0, frontOf(l.door) - 0.1));
+        return outOf(l.door, x, y) < frontOf(l.door);
+      });
+    };
+  assert.deepEqual(letsIn([]), [false, false]);
+  assert.deepEqual(letsIn([0]), [true, false]);
+  assert.deepEqual(letsIn([-1]), [false, true]);
+  assert.deepEqual(letsIn([0, -1]), [true, true]);
 });

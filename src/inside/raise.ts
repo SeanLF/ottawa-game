@@ -1009,7 +1009,7 @@ const dressed = (kit: Kit, r: Room | undefined): Kit =>
   r?.dress ? { ...kit, cloth: kit[r.dress], carpet: kit[r.dress] } : kit;
 const holding = (h: Shape, { level, at: [x, y] }: Laid): Room | undefined =>
   h.rooms.find(({ level: own, box: [x0, y0, x1, y1] }) => own === level && x >= x0 && x <= x1 && y >= y0 && y <= y1);
-export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Generator<"more" | "frame", void> {
+export const raise = function* (kit: Kit, h: Shape): Generator<"more" | "frame", void> {
   for (const r of h.rooms) {
     const own = dressed(kit, r);
     const z = heightOf(h, r.level),
@@ -1071,9 +1071,9 @@ export const raise = function* (kit: Kit, h: Shape, things: readonly Laid[]): Ge
   decksUp(kit, h);
   yield "more";
   flightsUp(kit, h);
-  yield "more";
   lightsUp(kit, h);
-  yield "frame";
+};
+export const fitted = function* (kit: Kit, h: Shape, things: readonly Laid[]): Generator<"more" | "frame", void> {
   for (const [k, t] of things.entries()) {
     fit(dressed(kit, holding(h, t)), t, heightOf(h, t.level) + t.up + (t.kind === "lantern" ? (t.size[2] ?? 4) : 0));
     yield k % 12 === 11 ? "frame" : "more";

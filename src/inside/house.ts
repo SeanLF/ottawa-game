@@ -4,7 +4,7 @@ import type { CityView, Doorway, Picture, RoomView } from "../contracts/picture"
 import { me } from "../core/core";
 import { cursor, type Hit } from "../page/cursor";
 import sizes from "./doors.json";
-import { frontOf, facing, inFront, type Lane, lanes, outOf, sideOf, sights, spotOf } from "./lanes";
+import { barred, frontOf, facing, inFront, type Lane, lanes, opensWith, outOf, sights, spotOf } from "./lanes";
 import { type Plan, type Point, rules, type Segment } from "./plan";
 import { beyond, type Opening, type Portal } from "./portal";
 import { pictureOf } from "./picture";
@@ -28,7 +28,7 @@ export interface Leaves {
     x: number,
     y: number,
     pace: number,
-    open: boolean,
+    open: (l: Lane) => boolean,
   ) => void;
   sees?: (open: ReadonlySet<Lane>) => void;
 }
@@ -45,14 +45,14 @@ interface Walls {
   plan: Plan;
   view: Portal;
   leaves: (gates: ReturnType<typeof lanes>) => Leaves;
-  shown: () => boolean;
+  shown: (level: number) => boolean;
+  whole?: () => boolean;
   welcome?: () => boolean;
   holds: () => boolean;
   views?: readonly View[];
   over?: ReadonlyMap<number, number>;
 }
-const BEFORE = 0.7,
-  HOLD = 4,
+const HOLD = 4,
   SETTLE = 900;
 const NONE: ReadonlySet<Lane> = new Set();
 const inLine = (a: Opening, b: Opening): boolean =>
@@ -68,6 +68,7 @@ export const house = ({
   view,
   leaves,
   shown,
+  whole = () => plan.stories.every((s) => shown(s.level)),
   welcome = () => true,
   holds,
   over,
@@ -107,19 +108,11 @@ export const house = ({
     }
     return { ...city, camera: above };
   };
-  const open = (): boolean => within() || (shown() && welcome());
+  const drawn = opensWith(shown),
+    open = (l: Lane): boolean => within() || (drawn(l) && welcome());
   const lane: typeof gates.lane = (x, y, z) => {
     const l = gates.lane(x, y, z);
-    if (!l || open()) return l;
-    return {
-      ...l,
-      hold: (a, b) => {
-        const [p, q] = l.hold(a, b);
-        return outOf(l.door, p, q) - frontOf(l.door) >= BEFORE
-          ? [p, q]
-          : spotOf(l.door, sideOf(l.door, p, q), frontOf(l.door) + BEFORE);
-      },
-    };
+    return !l || open(l) ? l : barred(l);
   };
   const base = {
     scene,
@@ -136,7 +129,7 @@ export const house = ({
       const now = gates.within(me.x, me.y, z);
       if (now !== undefined && now !== (me.indoors ?? null)) me.indoors = now;
     },
-    ready: shown,
+    ready: whole,
     close: (x: number, y: number): boolean => plan.doors.some((d) => Math.hypot(d.at[0] - x, d.at[1] - y) < sizes.eyes),
     mouth: (x: number, y: number): boolean => plan.doors.some((d) => inFront(d, x, y)),
     faces: (x: number, y: number): boolean => plan.doors.some((d) => facing(d, x, y)),
@@ -196,14 +189,14 @@ export const house = ({
       for (const [l, { from, into }] of openings) {
         const far = Math.hypot(me.x - l.door.at[0], me.y - l.door.at[1]),
           out = outOf(l.door, me.x, me.y) - frontOf(l.door);
-        if (far < CARVED && (inn || shown())) carve(l, from);
+        if (far < CARVED && (inn || drawn(l))) carve(l, from);
         else fill(l);
         if (
           far > (inn ? sizes.seen : sizes.live) ||
           doors.closed?.(l) ||
           (inn
             ? out >= 0 || Math.abs(z - l.door.street) > HOLD || !sight(l, me.x, me.y)
-            : past(l, eye()) < -THROUGH || !shown())
+            : past(l, eye()) < -THROUGH || !drawn(l))
         )
           continue;
         const o = inn ? from : into,

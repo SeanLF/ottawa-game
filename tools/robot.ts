@@ -1,5 +1,9 @@
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import sharp from "sharp";
+import { doorsOf, enter, placeOf } from "./entrance.ts";
+import { wrongEntered } from "./entrance-read.ts";
+import { EARLY } from "./entrance-watch.ts";
+import entrance from "./entrance.json" with { type: "json" };
 import { blackIn, consoleError, isPictureEmpty, samePixels, shareOfOneColour, tabsWrong } from "./robot-read.ts";
 import plan from "./robot.json" with { type: "json" };
 
@@ -30,7 +34,7 @@ const openPage = async (session: Session, url: string): Promise<Page> => {
   if (!session.page) {
     const context = await session.browser.newContext({ viewport: plan.viewport }),
       page = await context.newPage();
-    await page.addInitScript(() => localStorage.setItem("welcomed", "1"));
+    await page.addInitScript(EARLY);
     page.on("console", (message) => {
       const wrong = consoleError({ type: message.type(), text: message.text(), url: message.location().url });
       if (wrong) session.errors.push(wrong);
@@ -236,6 +240,16 @@ const steps: Record<string, (session: Session) => Promise<void>> = {
     await tools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await tools.detach();
     const problem = errorsSince(session, mark);
+    if (problem) wrong.push(problem);
+    if (wrong.length) throw new Error(wrong.join("; "));
+  },
+  entrance: async (session) => {
+    const mark = session.errors.length,
+      doors = await doorsOf(base, entrance.robot.hall),
+      page = session.page ?? (await openPage(session, placeOf(base, null)));
+    await page.waitForTimeout(entrance.robot.settle * 1000);
+    const wrong = wrongEntered(await enter(page, doors[entrance.robot.door]), entrance.most),
+      problem = errorsSince(session, mark);
     if (problem) wrong.push(problem);
     if (wrong.length) throw new Error(wrong.join("; "));
   },

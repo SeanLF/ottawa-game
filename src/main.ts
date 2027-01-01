@@ -799,12 +799,7 @@ feet.now = treads(() => {
 });
 mall = late(
   "mall",
-  (inDoors()
-    ? Promise.resolve()
-    : opened()
-        .then(() => wait(2500))
-        .then(() => comes(HALLS))
-  )
+  (inDoors() ? Promise.resolve() : opened().then(() => comes(HALLS)))
     .then(() => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now))
     .then((m) => {
       if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor);
@@ -1491,6 +1486,7 @@ if (still)
       renderer,
       scene,
       mall: halls,
+      indoor: () => indoor?.at() ?? null,
       homes,
       tiles: blocks,
       camera,

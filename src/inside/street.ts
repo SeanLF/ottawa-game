@@ -278,7 +278,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       label: () => premise.name,
       step: (dt, z, pace) => {
         if (!built) return;
-        doors.step(dt, [panic.runs({ scene })], me.x, me.y, pace, true);
+        doors.step(dt, [panic.runs({ scene })], me.x, me.y, pace, () => true);
         if (within()) me.indoors = LEVEL;
         if (within() || peeked()) goods?.step(me.x, me.y, story.floor);
       },
