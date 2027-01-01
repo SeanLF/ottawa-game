@@ -26,6 +26,7 @@ import type { Portal } from "./portal";
 import { before, type House, type Premise, premisesOf } from "./premises";
 import table from "./premises.json";
 import { type Public, visitors } from "./public";
+import { stock } from "./stock.ts";
 import { patient, ready, type Work } from "./ready";
 import { glassOf, storefront, timberOf } from "./shopfront";
 import { lampsAt, shell } from "./shoproom";
@@ -120,14 +121,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
     yield "frame";
     prep.light(sky);
     prep.light(sun);
-    const listed = patient(() =>
-      Promise.all([
-        ...["index", "winter", "court"].map((f) =>
-          fetch(`/models/shop/${f}.json`).then((r) => r.json() as Promise<Piece[]>),
-        ),
-        fetch("/models/goods/goods.json").then((r) => r.json() as Promise<Piece[]>),
-      ]),
-    );
+    const listed = patient(stock);
     yield* wait(
       visitors(scene)
         .then((v) => {
@@ -138,7 +132,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
           console.warn("no shops along the street", String(e));
         }),
     );
-    pieces.push(...(yield* listed()).flat(), ...(places.kit as unknown as Piece[]));
+    pieces.push(...(yield* listed()), ...(places.kit as unknown as Piece[]));
   };
   const gather = (): void => {
     if (!stands) return;

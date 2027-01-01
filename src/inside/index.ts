@@ -29,6 +29,7 @@ import { paned } from "./panes.ts";
 import { spare, tablet } from "../detail/settings.ts";
 import places from "./places.json";
 import { garden, type Goods, type Green, things } from "./things";
+import { stock } from "./stock.ts";
 import { tillAt } from "./till.ts";
 import { walkersNear } from "./walkers";
 import { way } from "../core/ways.ts";
@@ -139,20 +140,14 @@ export const inside = async (
       });
     for (let k = 0; k < PATIENCE && left; k += 1) yield "wait";
   };
-  const list: () => Promise<Piece[]> = () =>
-    Promise.all([
-      ...["index", "winter", "court"].map((f) =>
-        fetch(`/models/shop/${f}.json`, { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>),
-      ),
-      fetch("/models/goods/goods.json", { cache: "no-cache" }).then((r) => r.json() as Promise<Piece[]>),
-    ]).then((all) => {
-      const shop = all.flat(),
-        tree = shop.find((p) => p.id === "tree");
-      return [
-        ...shop.map((p) => (p.id === "planter" && tree ? { ...p, file: tree.file, size: tree.size } : p)),
-        ...(places.kit as unknown as Piece[]),
-      ];
-    });
+  const list = async (): Promise<Piece[]> => {
+    const shop = await stock(),
+      tree = shop.find((p) => p.id === "tree");
+    return [
+      ...shop.map((p) => (p.id === "planter" && tree ? { ...p, file: tree.file, size: tree.size } : p)),
+      ...(places.kit as unknown as Piece[]),
+    ];
+  };
   let stands: Awaited<ReturnType<typeof visitors>> | null = null;
   const all: Promise<unknown>[] = [],
     came: Crowd[] = [];
