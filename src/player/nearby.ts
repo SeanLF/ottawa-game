@@ -7,7 +7,7 @@ interface Walls {
   shared: () => readonly (readonly number[])[];
   deckCount: () => number;
   past: () => boolean;
-  rails: (past: boolean) => number[];
+  rails: (past: boolean) => number[] | Float32Array;
   street: (x: number, y: number, z: number) => (Edges | undefined)[];
   details: (x: number, y: number) => (Edges | undefined)[];
   outer: () => Edges | undefined;
@@ -57,7 +57,7 @@ const surroundingWalls = (
 
 const sharedEdges = (walls: Walls, sides: Edges): (() => void) => {
   let counted = 0,
-    along: readonly number[] = [],
+    along: readonly number[] | Float32Array = [],
     laid = Number.NaN;
   return () => {
     const walled = walls.shared(),

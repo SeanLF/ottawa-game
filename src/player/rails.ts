@@ -35,3 +35,5 @@ export const railsOf = (decks: readonly Part[]): Float32Array =>
     ...runsOf(decks).flatMap(({ kind, runs }) => runs.flatMap((run) => railEdges(slopeOf(run), RAILS[kind].top))),
     ...postsOf(decks),
   ]);
+
+export const barriersOf = (decks: readonly Deck[]) => Float32Array.from([...railsOf(decks), ...endsOf(decks)]);

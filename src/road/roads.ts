@@ -110,7 +110,7 @@ export interface Kerb {
   nx: number;
   ny: number;
 }
-export const kerbs = (ways: number[][], cell = 32) => {
+const indexed = (ways: number[][], cell: number) => {
   const grid = new Map<string, number[][]>();
   for (const [, , f, back, wide, , rank, , , ...at] of ways)
     if (rank >= 0)
@@ -151,6 +151,13 @@ export const kerbs = (ways: number[][], cell = 32) => {
       far = Math.hypot(ox, oy) || 1;
     return { off: least, dx: ex / l, dy: ey / l, nx: ox / far, ny: oy / far };
   };
+};
+const lookups = new WeakMap<number[][], Map<number, ReturnType<typeof indexed>>>();
+export const kerbs = (ways: number[][], cell = 32) => {
+  const cells = lookups.get(ways) ?? new Map<number, ReturnType<typeof indexed>>(),
+    made = cells.get(cell) ?? indexed(ways, cell);
+  lookups.set(ways, cells.set(cell, made));
+  return made;
 };
 export const roadway = (ways: number[][], cell = 32) => {
   const near = kerbs(ways, cell);

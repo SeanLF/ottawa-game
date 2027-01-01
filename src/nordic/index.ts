@@ -6,6 +6,8 @@ import { floats, stands, uni } from "../core/core";
 import { whose } from "../houses/lot";
 import { outlines, shutBy, type Side } from "../houses/outline";
 import { drives, type Kerb, kerbs } from "../road/roads";
+import { resting } from "../draw/resting.ts";
+import { workerRest } from "../detail/settings.ts";
 import { way } from "../core/ways";
 import { world } from "../core/world";
 import { heightAt, type Box, type Grid } from "./heights.ts";
@@ -67,7 +69,12 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
     up = new Map<string, Stood>(),
     seen = new Map<string, number>(),
     grids = new Map<string, Set<Grid>>(),
-    worker = new Worker(new URL("./nordic.worker.ts", import.meta.url), { type: "module" });
+    work = resting(
+      1,
+      () => new Worker(new URL("./nordic.worker.ts", import.meta.url), { type: "module" }),
+      workerRest,
+      (message) => message ?? "the house generator did not load",
+    );
   let near: ((x: number, y: number) => Kerb | null) | null = null,
     turn = 0;
   drives().then(
@@ -162,62 +169,63 @@ export const nordic = (scene: THREE.Scene, blockAt: (i: number, j: number) => Bl
       }
     s.grids = [];
   };
-  worker.addEventListener(
-    "message",
-    ({ data: { key, turn: of, parts, grids: found, houses, ms } }: MessageEvent<Built>) => {
-      const s = up.get(key);
-      if (s?.turn !== of) return;
-      const chunks = new Map<string, Chunk>();
-      let heavy = 0;
-      for (const { chunk, near: fine, skin, at, tint, uv, normal } of parts) {
-        const [i, j] = chunk.split(",").map(Number),
-          had = chunks.get(chunk) ?? {
-            near: new THREE.Group(),
-            far: new THREE.Group(),
-            x: (i + 0.5) * place.chunk,
-            y: (j + 0.5) * place.chunk,
-          },
-          g = new THREE.BufferGeometry();
-        if (!chunks.has(chunk)) {
-          chunks.set(chunk, had);
-          for (const o of [had.near, had.far]) {
-            o.position.set(i * place.chunk, 0, -j * place.chunk);
-            s.group.add(o);
-          }
-        }
-        g.setAttribute("position", new THREE.BufferAttribute(at, 3));
-        g.setAttribute("color", new THREE.BufferAttribute(tint, 3, true));
-        g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-        g.setAttribute("normal", new THREE.BufferAttribute(normal, 4, true));
-        g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, skins[skin]);
-        m.castShadow = !CLEAR.has(skin);
-        m.receiveShadow = true;
-        (fine ? had.near : had.far).add(m);
-        if (fine) heavy += at.length / 9;
-      }
-      s.chunks = [...chunks.values()];
-      for (const g of found) {
-        s.grids.push(g);
-        for (const key of chunksOf(g.box)) {
-          const set = grids.get(key) ?? new Set<Grid>();
-          grids.set(key, set);
-          set.add(g);
+  const built = ({ key, turn: of, parts, grids: found, houses, ms }: Built): void => {
+    const s = up.get(key);
+    if (s?.turn !== of) return;
+    const chunks = new Map<string, Chunk>();
+    let heavy = 0;
+    for (const { chunk, near: fine, skin, at, tint, uv, normal } of parts) {
+      const [i, j] = chunk.split(",").map(Number),
+        had = chunks.get(chunk) ?? {
+          near: new THREE.Group(),
+          far: new THREE.Group(),
+          x: (i + 0.5) * place.chunk,
+          y: (j + 0.5) * place.chunk,
+        },
+        g = new THREE.BufferGeometry();
+      if (!chunks.has(chunk)) {
+        chunks.set(chunk, had);
+        for (const o of [had.near, had.far]) {
+          o.position.set(i * place.chunk, 0, -j * place.chunk);
+          s.group.add(o);
         }
       }
-      stands(s.group, true);
-      console.info(`nordic ${key}: ${houses} houses, ${heavy} triangles, ${Math.round(ms)} ms`);
-    },
-  );
-  worker.addEventListener("error", (e) => {
-    console.warn("no generated houses", e.message);
-  });
+      g.setAttribute("position", new THREE.BufferAttribute(at, 3));
+      g.setAttribute("color", new THREE.BufferAttribute(tint, 3, true));
+      g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      g.setAttribute("normal", new THREE.BufferAttribute(normal, 4, true));
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, skins[skin]);
+      m.castShadow = !CLEAR.has(skin);
+      m.receiveShadow = true;
+      (fine ? had.near : had.far).add(m);
+      if (fine) heavy += at.length / 9;
+    }
+    s.chunks = [...chunks.values()];
+    for (const g of found) {
+      s.grids.push(g);
+      for (const key of chunksOf(g.box)) {
+        const set = grids.get(key) ?? new Set<Grid>();
+        grids.set(key, set);
+        set.add(g);
+      }
+    }
+    stands(s.group, true);
+    console.info(`nordic ${key}: ${houses} houses, ${heavy} triangles, ${Math.round(ms)} ms`);
+  };
   const begin = (key: string, block: Block, mine: ReadonlySet<number>): void => {
     const s: Stood = { block, turn: (turn += 1), group: new THREE.Group(), chunks: [], grids: [] };
     s.group.name = "nordic";
     up.set(key, s);
     scene.add(s.group);
-    worker.postMessage({ key, turn: s.turn, sites: sitesOf(block, mine) } satisfies Asked);
+    void work<Built | string>({ key, turn: s.turn, sites: sitesOf(block, mine) } satisfies Asked).then((said) => {
+      if (typeof said === "string") console.warn("no generated houses", said);
+      else if (said) built(said);
+      else if (up.get(key) === s) {
+        drop(s);
+        up.delete(key);
+      }
+    });
   };
   const show = (x: number, y: number, lift: number): void => {
     if (!near) return;

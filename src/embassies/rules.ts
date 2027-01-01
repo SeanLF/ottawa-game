@@ -85,10 +85,9 @@ export const firstClear = (spots: readonly Spot[], land: Ground): { x: number; y
   return null;
 };
 
-export const guarded = (
+const posted = (
   row: { start: readonly number[]; stride: readonly number[]; count: number; setback: number },
-  land: Ground,
-  kerb: (x: number, y: number) => Kerb | null,
+  kerb: Kerbs,
 ) =>
   Array.from({ length: row.count }, (_, i) => {
     const x = row.start[0] + i * row.stride[0],
@@ -96,7 +95,15 @@ export const guarded = (
       k = kerb(x, y);
     if (!k) return null;
     const bx = x + k.nx * (k.off - row.setback),
-      by = y + k.ny * (k.off - row.setback),
-      z = clear(bx, by, land, kerb, 0.3);
-    return z === null ? null : { id: i, x: bx, y: by, z };
+      by = y + k.ny * (k.off - row.setback);
+    return onRoad(bx, by, kerb) ? null : { id: i, x: bx, y: by };
   }).filter((p) => p !== null);
+export const placed = (records: readonly Pick<Embassy, "ring">[], row: Parameters<typeof posted>[0], kerb: Kerbs) => ({
+  spots: records.map((e) => spotsOf(e, kerb)),
+  posts: posted(row, kerb),
+});
+export const guarded = (posts: ReturnType<typeof posted>, land: Ground) =>
+  posts.flatMap((p) => {
+    const z = free(p.x, p.y, land, 0.3);
+    return z === null ? [] : [{ ...p, z }];
+  });
