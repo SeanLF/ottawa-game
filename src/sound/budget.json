@@ -1,0 +1,7 @@
+{
+  "budgets": [
+    { "kind": "phone", "bytes": 25165824 },
+    { "kind": "other", "bytes": 100663296 }
+  ],
+  "keepMs": 20000
+}

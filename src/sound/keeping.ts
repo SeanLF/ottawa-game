@@ -1,0 +1,27 @@
+import table from "./budget.json" with { type: "json" };
+
+export interface Held {
+  id: string;
+  bytes: number;
+  used: number;
+  loading: boolean;
+}
+export const budgetFor = (small: boolean): number => {
+  const kind = small ? "phone" : "other";
+  const row = table.budgets.find((one) => one.kind === kind);
+  if (!row) throw new Error(`no budget for ${kind}`);
+  return row.bytes;
+};
+export const KEEP_MS = table.keepMs;
+export const evict = (held: readonly Held[], budget: number, now: number, keep = KEEP_MS): readonly string[] => {
+  let total = held.reduce((sum, one) => sum + one.bytes, 0);
+  if (total <= budget) return [];
+  const go = held.filter((one) => !one.loading && now - one.used >= keep).sort((a, b) => a.used - b.used);
+  const gone: string[] = [];
+  for (const one of go) {
+    if (total <= budget) break;
+    gone.push(one.id);
+    total -= one.bytes;
+  }
+  return gone;
+};

@@ -1,4 +1,5 @@
-import { spare, tablet } from "../detail/settings.ts";
+import { phone, spare, tablet } from "../detail/settings.ts";
+import { budgetFor, evict, type Held, KEEP_MS } from "./keeping.ts";
 import { silent } from "./sounds.ts";
 import bank from "./bank.json" with { type: "json" };
 import shouts from "./shouts.json" with { type: "json" };
@@ -28,7 +29,11 @@ const clips = new Map<string, Clip>(
       }).map(([id, loudness]) => ({ id, file: `${id}.m4a`, loudness, loop: false })),
     ].map((c) => [c.id, c]),
   ),
-  waves = new Map<string, Wave | null>();
+  waves = new Map<string, Wave | null>(),
+  used = new Map<string, number>(),
+  sizes = new Map<string, number>(),
+  BUDGET = budgetFor(phone),
+  nowMs = (): number => performance.now();
 let first: Promise<void> | null = null;
 const begun = (): Promise<void> =>
   (first ??= new Promise((done) => {
@@ -47,26 +52,59 @@ const opens = (wave: AudioBuffer): number => {
   for (let k = 0; k < last; k += 1) if (Math.abs(data[k]) > OPENS) return Math.max(0, k / wave.sampleRate - 0.002);
   return 0;
 };
+const trim = (): void => {
+  const now = nowMs(),
+    held: Held[] = [...waves].map(([id, entry]) => ({
+      id,
+      bytes: entry ? (sizes.get(id) ?? 0) : 0,
+      used: used.get(id) ?? 0,
+      loading: entry === null,
+    }));
+  for (const id of evict(held, BUDGET, now, KEEP_MS)) {
+    waves.delete(id);
+    used.delete(id);
+    sizes.delete(id);
+  }
+};
 const load = async ({ id, file, loudness }: Clip): Promise<void> => {
   if (waves.has(id)) return;
   waves.set(id, null);
-  const r = await fetch(`/sounds/${file}?${loudness}`);
-  if (!r.ok) throw new Error(`${file} ${r.status}`);
-  const wave = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
-  waves.set(id, { wave, from: opens(wave) });
+  used.set(id, nowMs());
+  try {
+    const r = await fetch(`/sounds/${file}?${loudness}`);
+    if (!r.ok) throw new Error(`${file} ${r.status}`);
+    const wave = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
+    sizes.set(id, wave.length * wave.numberOfChannels * 4);
+    waves.set(id, { wave, from: opens(wave) });
+    used.set(id, nowMs());
+    trim();
+  } catch (e) {
+    waves.delete(id);
+    used.delete(id);
+    sizes.delete(id);
+    throw e;
+  }
 };
 export const clipOf = (id: string): Clip | undefined => clips.get(id);
-export const waveOf = (id: string): Wave | null => waves.get(id) ?? null;
+export const waveOf = (id: string): Wave | null => {
+  const found = waves.get(id) ?? null;
+  if (found) used.set(id, nowMs());
+  return found;
+};
 export const bring = (ids: readonly string[]): void => {
+  const now = nowMs();
   for (const id of ids) {
     const clip = clips.get(id);
-    if (clip)
-      load(clip).catch((e: unknown) => {
-        console.warn("no recording", String(e));
-      });
+    if (!clip) continue;
+    used.set(id, now);
+    load(clip).catch((e: unknown) => {
+      console.warn("no recording", String(e));
+    });
   }
 };
 export const want = (ids: readonly string[]): void => {
+  const now = nowMs();
+  for (const id of ids) if (clips.has(id)) used.set(id, now);
   if (!silent())
     void begun().then(() => {
       bring(ids);
