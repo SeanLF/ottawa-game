@@ -5,9 +5,8 @@ import * as THREE from "three";
 import { day as date, days, lure, nooks } from "./day";
 import { aftermath } from "./people/aftermath.ts";
 import { falls, tumbling } from "./physics/city.ts";
-import { bangs } from "./crash/bangs";
-import { bodyOf, crashing, type Other } from "./crash/cars";
-import { type Car, dents, wronged } from "./harm/harm";
+import { colliding } from "./crash/city.ts";
+import type { Other } from "./crash/cars";
 import { terrace } from "./day/terrace";
 import { benches as sitters } from "./people/benches";
 import { bulk } from "./people/bolt.ts";
@@ -70,7 +69,7 @@ import { screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { around as shelter, boxesOf } from "./player/cover.ts";
-import { jolted, standing as halted } from "./harm/standing";
+import { standing as halted } from "./harm/standing";
 import { pace } from "./player/pace";
 import { casting } from "./sky/cast.ts";
 import { sharpening } from "./detail/sharpness.ts";
@@ -806,63 +805,17 @@ const sitting = resting(walker),
     free: (x, y) => !land.solid(x, y) && dry(floor, x, y),
     brings: (w) => takes.his(w),
   });
-const crashed = (() => {
-  const heavy = (box: object): number => {
-    const { fleet = "cars", model = fleet } = box as { fleet?: string; model?: string };
-    return heft({ fleet, model });
-  };
-  const bang = (all: readonly object[], hit: object, at: { x: number; y: number }, into: number): void => {
-    for (const one of all) if ("model" in one) dents(one as Car, at, into);
-    jolted(hit, uni.uT.value);
-    bangs(
-      { left: Math.sin(Math.atan2(at.y - me.y, at.x - me.x) - me.look), far: Math.hypot(at.x - me.x, at.y - me.y) },
-      into,
-    );
-  };
-  const cars = crashing({
-    slides: (box) => wheels.now?.slides(box) ?? null,
-    heavy,
-    speed: (box) => {
-      const v = (box as { v?: number }).v ?? 0;
-      return { vx: box.dx * v, vy: box.dy * v };
-    },
-    others: () =>
-      [...(wheels.now?.rides ?? []), ...(wheels.now?.stands() ?? []), ...(buses.now?.rides ?? [])] as Other[],
-    world: tumbling,
-    people: () => (crowd.now?.people ?? []).filter((p) => !crowd.now?.parts.get(p)?.told),
-    free: (x, y) => !land.solid(x, y),
-    met: (a, b, at, into) => {
-      bang([a, b], b, at, into);
-    },
-    now: () => uni.uT.value,
-    wet: openWater,
-    leaves: (box, at) => {
-      const { model = "", own } = box as { model?: string; own?: number },
-        face = Math.atan2(at.y - (box as Other).y, at.x - (box as Other).x),
-        p = own === undefined ? null : crowd.now?.alight(driverOf(model, own, false).body, { ...at, face });
-      if (p) tumbling.soaks(p);
-    },
-  });
-  const met = (
-    box: object,
-    him: { vx: number; vy: number; face: number; spin: number },
-    at: { x: number; y: number },
-    n: { x: number; y: number },
-  ): ReturnType<typeof cars.met> => {
-    const { ride } = walker.pose(),
-      body = ride ? takes.body(ride) : null,
-      mine = weightOf(ride),
-      got = body?.steel
-        ? cars.met(box as Other, bodyOf({ x: me.x, y: me.y, ...him, ...body }, mine, him.spin), at, n)
-        : null;
-    if (got && share(mine, heavy(box)) === 0) {
-      bang([box], box, at, Math.hypot(him.vx, him.vy));
-      if ("model" in box) wronged.push({ car: box as Car, by: "crash" });
-    }
-    return got;
-  };
-  return { ...cars, met };
-})();
+const crashed = colliding({
+  wheels,
+  buses,
+  crowd,
+  solid: (x, y) => land.solid(x, y),
+  wet: openWater,
+  driver: (model, own) => driverOf(model, own, false).body,
+  ride: () => walker.pose().ride,
+  body: (ride) => takes.body(ride),
+  weight: weightOf,
+});
 const site = staging({
     land,
     floor,
