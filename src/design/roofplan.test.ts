@@ -7,7 +7,8 @@ import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, R
 import { low } from "./compose.ts";
 import { field, heightIn } from "./field.ts";
 import { lid, PLANNER } from "./lid.ts";
-import { area, gap, outlines, type Point, tidy, within } from "./polygon.ts";
+import { area, gap, outlines, type Point, within } from "./polygon.ts";
+import { tidy } from "./skeleton.ts";
 import { type Ask, LOOK, plan, type Plan } from "./roofplan.ts";
 
 const refused = lid(PLANNER);

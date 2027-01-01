@@ -10,6 +10,17 @@ export interface Ring {
   from: number;
   top: number;
 }
+export const length = ({ a, b }: Side) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+export const shutBy = (side: Side, beside: (x: number, y: number) => boolean): boolean => {
+  const long = length(side),
+    nx = (side.b[1] - side.a[1]) / long,
+    ny = -(side.b[0] - side.a[0]) / long;
+  return (
+    [0.2, 0.5, 0.8].filter((t) =>
+      beside(side.a[0] + (side.b[0] - side.a[0]) * t + nx * 0.9, side.a[1] + (side.b[1] - side.a[1]) * t + ny * 0.9),
+    ).length >= 2
+  );
+};
 const near = (a: Spot, b: Spot) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05;
 export const outlines = (walls: Float32Array, feet: Float32Array | null, house: number): Ring[] => {
   const rings: Ring[] = [];

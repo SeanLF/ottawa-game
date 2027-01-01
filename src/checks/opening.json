@@ -1,0 +1,20 @@
+{
+  "slack": 50000,
+  "most": 9280000,
+  "asked": [
+    "index.html",
+    "src/chrome/start.ts",
+    "src/main.ts",
+    "src/gpu/index.ts",
+    "src/courts/index.ts",
+    "src/pitches/index.ts",
+    "src/placed/rows.json",
+    "src/placed/roofs.json",
+    "src/placed/feet-1.json",
+    "src/water/skateway-1.json",
+    "src/buildings/shade-mesh.ts",
+    "src/design/parts.json",
+    "src/design/pieces.ts",
+    "node_modules/meshoptimizer/index.js"
+  ]
+}

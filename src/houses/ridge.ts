@@ -1,6 +1,6 @@
-import { buildFromPolygon } from "@matthewjacobson/str8";
 import { ShapeUtils, Vector2 } from "three";
 import { type Point, snapped } from "../design/polygon.ts";
+import { buildFromPolygon } from "../design/skeleton.ts";
 import { window } from "./opening.ts";
 import { inset, type Side } from "./outline.ts";
 import { dim, flat, type Frame, rect, type Sink, type Tone } from "./sink.ts";

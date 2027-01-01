@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry } from "three";
-import raw from "../parts/statues.json" with { type: "json" };
+import raw from "../parts/figures.json" with { type: "json" };
 import { block, painted } from "./forms.ts";
 import { join as joined } from "../draw/shape.ts";
 
