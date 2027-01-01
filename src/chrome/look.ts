@@ -131,7 +131,7 @@ const wear: [RegExp, Tone, Tone?][] = [
   [/^(label_(city|city_capital|town)|landmarks)$/, "place", "halo"],
   [/^rooms$/, "room", "halo"],
 ];
-const colours = (layer: { id: string; type: string }, tones: typeof today): Record<string, string> => {
+export const colours = (layer: { id: string; type: string }, tones: typeof today): Record<string, string> => {
   const found = wear.find(([name]) => name.test(layer.id));
   if (!found) return {};
   const [, one, two] = found,
@@ -201,25 +201,35 @@ const FACES = {
   },
   SANS = { landmarks: ["Noto Sans Bold"], water: ["Noto Sans Italic"] };
 const NAMES = ["landmarks", "rooms"];
+export const agedLook = (look: Look): boolean => look.startsWith("old");
+export const seenIn = (id: string, then: boolean): boolean => {
+  const aged = id.startsWith("then-");
+  return aged || younger.test(id) ? aged === then : true;
+};
+export const facesOf = (id: string, then: boolean): string[] | null => {
+  const kind = id.startsWith("water") ? "water" : NAMES.includes(id) ? "landmarks" : null;
+  return kind && (then ? FACES : SANS)[kind];
+};
+export const shouted = (id: string, then: boolean): boolean => then && NAMES.includes(id);
 let glyphs: string | null = null;
 export const dress = (map: Chart, look: Look) => {
-  const then = look.startsWith("old"),
+  const then = agedLook(look),
     from = map.getGlyphs();
   glyphs ??= from;
   if ((from === null) !== then) {
     map.setGlyphs(then ? null : glyphs);
     for (const { id, type } of map.getStyle().layers)
       if (type === "symbol") {
-        const kind = id.startsWith("water") ? "water" : NAMES.includes(id) ? "landmarks" : null;
-        if (kind) map.setLayoutProperty(id, "text-font", (then ? FACES : SANS)[kind]);
+        const faces = facesOf(id, then);
+        if (faces) map.setLayoutProperty(id, "text-font", faces);
       }
     for (const id of NAMES)
-      if (map.getLayer(id)) map.setLayoutProperty(id, "text-transform", then ? "uppercase" : "none");
+      if (map.getLayer(id)) map.setLayoutProperty(id, "text-transform", shouted(id, then) ? "uppercase" : "none");
   }
   if (then && map.hasImage("hatch")) map.updateImage("hatch", hatched(looks[look].building, looks[look].rim));
   for (const { id } of map.getStyle().layers)
     if (younger.test(id) || id.startsWith("then-"))
-      map.setLayoutProperty(id, "visibility", id.startsWith("then-") === then ? "visible" : "none");
+      map.setLayoutProperty(id, "visibility", seenIn(id, then) ? "visible" : "none");
   for (const layer of map.getStyle().layers)
     for (const [key, value] of Object.entries(colours(layer, looks[look])))
       map.setPaintProperty(layer.id, key as never, value as never);
