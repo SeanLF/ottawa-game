@@ -1,14 +1,11 @@
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
 import { roomShaders } from "../draw/room-shaders.ts";
 import { begin } from "./index.ts";
 
 const SCENES = 4;
-let picture: Awaited<ReturnType<typeof begin>>;
-beforeAll(async () => {
-  picture = await begin(document.createElement("canvas"));
-  picture.real.setSize(64, 64, false);
-});
+const picture = await begin(document.createElement("canvas"));
+picture.real.setSize(64, 64, false);
 afterAll(() => picture.real.dispose());
 
 const lit = () => {

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { alike, type Pictures } from "./alike.ts";
+import { alike, type File, type Pictures } from "./alike.ts";
 
-const file = (bytes: number[], look: Partial<THREE.Texture> = {}) => {
+const file = (
+  bytes: number[],
+  look: Partial<THREE.Texture> = {},
+): { material: THREE.MeshStandardMaterial; map: THREE.Texture; gltf: File } => {
   const map = Object.assign(new THREE.Texture(), look),
     material = new THREE.MeshStandardMaterial({ map, roughnessMap: map }),
     scene = new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(), material)),
@@ -13,7 +15,7 @@ const file = (bytes: number[], look: Partial<THREE.Texture> = {}) => {
       associations: new Map([[map, { textures: 0 }]]),
       getDependency: async (_: string, view: number) => (view === 4 ? new Uint8Array(bytes).buffer : null),
     };
-  return { material, map, gltf: { scene, parser } as unknown as GLTF };
+  return { material, map, gltf: { scene, parser } };
 };
 
 test("the same picture in two files is one picture, in every place it is worn", async () => {

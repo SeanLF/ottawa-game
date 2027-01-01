@@ -6,6 +6,17 @@ const view = {} as GPUTextureView,
   colour = { view, loadOp: "clear", storeOp: "store" } as const,
   depth = { view, depthLoadOp: "clear", depthStoreOp: "store" } as const,
   city: GPURenderPassDescriptor = { colorAttachments: [colour, colour], depthStencilAttachment: depth };
+const list = (label: string): GPUBuffer => ({
+    label,
+    mapState: "unmapped",
+    size: 0,
+    usage: 0,
+    destroy: () => {},
+    getMappedRange: () => new ArrayBuffer(0),
+    mapAsync: () => Promise.resolve(),
+    unmap: () => {},
+  }),
+  labelled = (one: unknown): unknown => (one instanceof Object && "label" in one ? one.label : one);
 const told = (how: GPURenderPassDescriptor, most: number) => {
   const log: string[] = [];
   let passes = 0;
@@ -17,10 +28,10 @@ const told = (how: GPURenderPassDescriptor, most: number) => {
       get:
         (_, name) =>
         (...args: unknown[]) =>
-          log.push([own, String(name), ...args].join(" ")),
+          log.push([own, String(name), ...args.map(labelled)].join(" ")),
     });
   };
-  const device = { createCommandEncoder: () => ({ beginRenderPass }) } as unknown as GPUDevice;
+  const device: Parameters<typeof inPortions>[0] = { createCommandEncoder: () => ({ beginRenderPass }) };
   inPortions(device, most);
   return { log, pass: device.createCommandEncoder().beginRenderPass(how) };
 };
@@ -28,11 +39,11 @@ const told = (how: GPURenderPassDescriptor, most: number) => {
 test("a pass with more corners than the chip should store at once goes on in a second one over the same picture", () => {
   const { log, pass } = told(city, 100);
   pass.setViewport(0, 0, 4, 4, 0, 1);
-  pass.setPipeline("wall" as unknown as GPURenderPipeline);
-  pass.setBindGroup(0, "eye" as unknown as GPUBindGroup);
-  pass.setBindGroup(1, "brick" as unknown as GPUBindGroup);
-  pass.setVertexBuffer(0, "old" as unknown as GPUBuffer);
-  pass.setVertexBuffer(0, "new" as unknown as GPUBuffer);
+  pass.setPipeline({ label: "wall", getBindGroupLayout: () => ({ label: "" }) });
+  pass.setBindGroup(0, { label: "eye" });
+  pass.setBindGroup(1, { label: "brick" });
+  pass.setVertexBuffer(0, list("old"));
+  pass.setVertexBuffer(0, list("new"));
   pass.drawIndexed(30, 2);
   pass.draw(60);
   pass.end();

@@ -15,7 +15,7 @@ const room = (): Shell => {
         [-4, 4],
       ],
       holes: [],
-    } as unknown as Parameters<Shell["plate"]>[0],
+    },
     0,
     true,
     [0.9, 0.3, 0.2],

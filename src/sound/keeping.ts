@@ -1,4 +1,15 @@
-import table from "./budget.json" with { type: "json" };
+import { z } from "zod";
+import raw from "./budget.json" with { type: "json" };
+
+const size = z.int().positive(),
+  table = z
+    .strictObject({
+      budgets: z.array(z.strictObject({ kind: z.enum(["phone", "other"]), bytes: size })),
+      keepMs: size,
+      light: size,
+      single: z.number().positive(),
+    })
+    .parse(raw);
 
 export interface Held {
   id: string;

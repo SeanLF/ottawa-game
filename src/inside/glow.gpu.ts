@@ -2,9 +2,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { now } from "../draw/blocks/now.ts";
 import type { Surface } from "../draw/blocks/surface.ts";
+import { deviceOf } from "../gpu/device.ts";
 import { surfaced } from "../gpu/surfaces.ts";
 import { glow } from "./glow.ts";
-import type { Plan } from "./plan.ts";
 
 const MOMENTS = 14,
   SIZE = 8,
@@ -13,7 +13,7 @@ const MOMENTS = 14,
 afterEach(() => {
   vi.restoreAllMocks();
 });
-const plan = {
+const plan: Parameters<typeof glow>[0] = {
   outline: [
     [
       [-9, -9],
@@ -22,8 +22,8 @@ const plan = {
       [-9, 9],
     ],
   ],
-  stories: [{ floor: 0 }, { floor: 5 }, { floor: 10 }],
-} as unknown as Plan;
+  stories: [0, 5, 10].map((floor, level) => ({ floor, level })),
+};
 const noise = Object.assign(new THREE.DataTexture(new Uint8Array(4).fill(128), 1, 1), { needsUpdate: true }),
   world = { noise, land: null, night: now.night };
 const painted = (): THREE.DataArrayTexture => {
@@ -51,8 +51,7 @@ test.each([
       target = new THREE.RenderTarget(SIZE, SIZE),
       camera = new THREE.PerspectiveCamera(60, 1, 0.1, 20);
     await renderer.init();
-    const { device } = renderer.backend as unknown as { device: GPUDevice };
-    device.addEventListener("uncapturederror", ({ error }) => faults.push(error.message));
+    deviceOf(renderer).addEventListener("uncapturederror", ({ error }) => faults.push(error.message));
     camera.position.y = tilt < 0 ? 2 : -2;
     camera.rotation.x = tilt;
     const red = async (scene: THREE.Scene): Promise<number> => {
@@ -63,10 +62,12 @@ test.each([
     for (let moment = 0; moment < MOMENTS; moment += 1) {
       const shine = glow(plan),
         scene = new THREE.Scene().add(new THREE.AmbientLight(0xffffff, 1)),
-        ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x404040 }));
+        ground = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(
+          new THREE.PlaneGeometry(40, 40),
+          new THREE.MeshStandardMaterial({ color: 0x404040 }),
+        );
       ground.rotation.x = tilt;
-      ground.material = surfaced(world, shine.dress(ground.material, ground) as Surface)
-        .made as unknown as THREE.MeshStandardMaterial;
+      ground.material = surfaced(world, shine.dress(ground.material, ground) as Surface).made;
       scene.add(ground);
       renderer.setRenderTarget(target);
       const work = renderer.compileAsync(scene, camera);

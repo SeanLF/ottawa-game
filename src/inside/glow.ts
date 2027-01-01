@@ -22,6 +22,10 @@ import { blocks } from "./department.ts";
 import { lookOf, type Style } from "./style.ts";
 import type { Tint } from "./shell.ts";
 
+interface Lit {
+  outline: Plan["outline"];
+  stories: readonly Pick<Plan["stories"][number], "floor" | "level">[];
+}
 type F = Node<"float">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
@@ -43,7 +47,7 @@ export const pictureOf = (first: THREE.Texture, now: () => THREE.Texture | null)
   });
   return seen as unknown as V4;
 };
-export const glow = (plan: Plan) => {
+export const glow = (plan: Lit) => {
   const xs = plan.outline.flat().map((p) => p[0]),
     ys = plan.outline.flat().map((p) => p[1]),
     x0 = Math.min(...xs) - 6,

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
 import { DEPTH } from "./depth.ts";
+import { deviceOf } from "./device.ts";
 import { inPortions } from "./portions.ts";
 
 const SIDE = 64;
@@ -10,7 +11,7 @@ const drawn = async (most: number | null) => {
     camera = new THREE.PerspectiveCamera(50, 1, 0.1, 50),
     target = new THREE.RenderTarget(SIDE, SIDE);
   await renderer.init();
-  const { device } = renderer.backend as unknown as { device: GPUDevice },
+  const device = deviceOf(renderer),
     begin = GPUCommandEncoder.prototype.beginRenderPass;
   let passes = 0;
   GPUCommandEncoder.prototype.beginRenderPass = function (how) {

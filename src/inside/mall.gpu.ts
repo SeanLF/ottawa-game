@@ -1,5 +1,4 @@
-import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
-import type { WebGLRenderer } from "three";
+import { afterAll, afterEach, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { drain, lifts, me, uni } from "../core/core.ts";
 import { world } from "../core/world.ts";
@@ -14,12 +13,9 @@ const FRAME = 1 / 60,
   OUT = 3000,
   VISITS = 4,
   VISIT = 120_000;
-let real: THREE.WebGPURenderer, renderer: WebGLRenderer;
-beforeAll(async () => {
-  ({ real, renderer } = await begin(document.createElement("canvas")));
-  real.setSize(64, 64, false);
-  lifts(renderer);
-});
+const { real, renderer } = await begin(document.createElement("canvas"));
+real.setSize(64, 64, false);
+lifts(renderer);
 afterAll(() => real.dispose());
 afterEach(() => {
   vi.restoreAllMocks();

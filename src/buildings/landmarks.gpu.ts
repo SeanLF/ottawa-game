@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { me } from "../core/core.ts";
+import { deviceOf } from "../gpu/device.ts";
 import { landmarks } from "./landmarks.ts";
 
 const MODELS = "/models/",
@@ -13,9 +14,9 @@ const MODELS = "/models/",
   FACES = { far: 1, mid: 6, near: 12, close: 20 } as const,
   MARK = { name: "", file: FILE, x: 0, y: 0, z: 0, turn: 0, own: [], r: 5, mx: 0, my: 0, mid: true };
 type Level = keyof typeof FACES;
-const real = window.fetch.bind(window),
+const renderer = new THREE.WebGPURenderer({ antialias: false }),
+  real = window.fetch.bind(window),
   served: string[] = [];
-let renderer: THREE.WebGPURenderer;
 const model = async (level: Level): Promise<ArrayBuffer> => {
   const whole = new THREE.Group();
   for (const [k, name] of ["stone", "iron", "glass_window"].entries()) {
@@ -39,7 +40,6 @@ beforeAll(async () => {
     if (pathname === `${MODELS}index.json`) return Response.json([MARK]);
     return pathname.startsWith(MODELS) ? Response.json([]) : real(from, how);
   };
-  renderer = new THREE.WebGPURenderer({ antialias: false });
   await renderer.init();
   renderer.setRenderTarget(new THREE.RenderTarget(64, 64));
 });
@@ -79,7 +79,7 @@ const IN = "close,mid, close shown",
 
 test("a near version he left takes its shapes along, and comes back whole", async () => {
   const faults: string[] = [],
-    { device } = renderer.backend as unknown as { device: GPUDevice },
+    device = deviceOf(renderer),
     { comes } = await stage();
   device.addEventListener("uncapturederror", ({ error }) => faults.push(error.message));
   await comes(OFF.out, OUT);

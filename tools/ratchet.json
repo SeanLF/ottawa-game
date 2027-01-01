@@ -1,5 +1,5 @@
 {
-  "casts": 1420,
+  "casts": 1419,
   "moduleLets": 379,
   "swallowed": 49,
   "jsonUnread": 347,
@@ -12,7 +12,7 @@
     "src/main.ts": 1444,
     "src/parts/make.ts": 1282,
     "src/people/coats.ts": 1247,
-    "src/people/folk.ts": 1900,
+    "src/people/folk.ts": 1891,
     "src/player/player.ts": 2392,
     "src/taking/index.ts": 2136,
     "src/traffic/traffic.ts": 3145

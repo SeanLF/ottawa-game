@@ -93,13 +93,13 @@ test("a face that comes back before it was put down is not freed under the one w
 });
 test("a face that did not load leaves its place", async () => {
   const one = lender(() => Promise.reject(new Error("502")), assert.fail, { most: 1, rests: 2000 });
-  one
-    .borrow(
-      "a",
-      0,
-      user(() => assert.fail()),
-    )
-    ?.catch(() => {});
+  const first = one.borrow(
+    "a",
+    0,
+    user(() => assert.fail()),
+  );
+  assert.ok(first);
+  await assert.rejects(first, /502/);
   await settled();
   const next = one.borrow(
     "b",
@@ -107,7 +107,7 @@ test("a face that did not load leaves its place", async () => {
     user(() => assert.fail()),
   );
   assert.ok(next);
-  next.catch(() => {});
+  await assert.rejects(next, /502/);
   await settled();
 });
 test("a face whose shader is being built keeps its place, however long nobody wants it", async () => {

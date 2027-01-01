@@ -1,11 +1,15 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
+export interface File {
+  scene: GLTF["scene"];
+  parser: Pick<GLTF["parser"], "associations" | "getDependency" | "json">;
+}
 interface Json {
   textures?: { source?: number; extensions?: Record<string, { source?: number }> }[];
   images?: { bufferView?: number }[];
 }
-const bytesOf = async (t: THREE.Texture, { parser }: GLTF): Promise<ArrayBuffer | null> => {
+const bytesOf = async (t: THREE.Texture, { parser }: File): Promise<ArrayBuffer | null> => {
   const { textures, images } = parser.json as Json,
     made = textures?.[parser.associations.get(t)?.textures ?? -1],
     source = Object.values(made?.extensions ?? {}).find((one) => one.source !== undefined)?.source ?? made?.source,
@@ -17,7 +21,7 @@ const lookOf = (t: THREE.Texture): string =>
     .concat(t.offset.toArray(), t.repeat.toArray())
     .join();
 export type Pictures = Map<string, THREE.Texture>;
-export const alike = async (file: GLTF, had: Pictures): Promise<void> => {
+export const alike = async (file: File, had: Pictures): Promise<void> => {
   const worn = new Map<THREE.Texture, [m: THREE.Material, slot: string][]>();
   file.scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;

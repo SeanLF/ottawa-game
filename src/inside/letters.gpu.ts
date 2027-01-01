@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import * as THREE from "three/webgpu";
-import type { Surface } from "../draw/blocks/surface.ts";
+import { Surface } from "../draw/blocks/surface.ts";
 import { now } from "../draw/blocks/now.ts";
 import { surfaced } from "../gpu/surfaces.ts";
 import { letters, type Sign } from "./build.ts";
@@ -31,11 +31,12 @@ test("the names over the shops can be read, and their sheet leaves the chip with
   gpu.camera.position.set(0, 1, 2);
   for (let visit = 0; visit < VISITS; visit += 1) {
     const mesh = letters([sign]),
-      ink = mesh.material as THREE.Material,
-      made = surfaced(world, ink as unknown as Surface).made as unknown as THREE.Material,
+      ink = mesh.material;
+    if (!(ink instanceof Surface)) throw new Error("the letters have no surface");
+    const { made } = surfaced(world, ink),
       bare = await gpu.drawn(new THREE.Scene());
     mesh.material = made;
-    expect(await gpu.drawn(new THREE.Scene().add(mesh as unknown as THREE.Object3D))).not.toEqual(bare);
+    expect(await gpu.drawn(new THREE.Scene().add(mesh))).not.toEqual(bare);
     for (const one of [mesh.geometry, ink, made]) one.dispose();
     await gpu.drawn(new THREE.Scene());
     left.push(gpu.renderer.info.memory.textures);

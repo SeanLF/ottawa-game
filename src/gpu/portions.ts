@@ -1,3 +1,7 @@
+import { z } from "zod";
+import raw from "./portions.json" with { type: "json" };
+
+const { corners: MOST } = z.strictObject({ corners: z.int().positive() }).parse(raw);
 type Index = [buffer: GPUBuffer, format: GPUIndexFormat, offset?: number, size?: number];
 type Box = [x: number, y: number, width: number, height: number];
 
@@ -13,7 +17,8 @@ export const again = (how: GPURenderPassDescriptor): GPURenderPassDescriptor | n
     depthStencilAttachment: { ...deep, depthLoadOp: "load", ...(deep.stencilLoadOp && { stencilLoadOp: "load" }) },
   };
 };
-class Portions {
+class Portions implements GPURenderPassEncoder {
+  label = "";
   private now: GPURenderPassEncoder;
   private readonly begin: () => GPURenderPassEncoder;
   private readonly most: number;
@@ -25,7 +30,7 @@ class Portions {
   private view: [...Box, near: number, far: number] | null = null;
   private scissor: Box | null = null;
   private stencil: number | null = null;
-  private blend: GPUColorDict | null = null;
+  private blend: GPUColorDict | number[] | null = null;
 
   constructor(now: GPURenderPassEncoder, begin: () => GPURenderPassEncoder, most: number) {
     this.now = now;
@@ -60,9 +65,9 @@ class Portions {
     this.stencil = value;
     this.now.setStencilReference(value);
   }
-  setBlendConstant(colour: GPUColorDict): void {
-    this.blend = { ...colour };
-    this.now.setBlendConstant(colour);
+  setBlendConstant(colour: GPUColorDict | Iterable<number>): void {
+    this.blend = "r" in colour ? { ...colour } : [...colour];
+    this.now.setBlendConstant(this.blend);
   }
   draw(count: number, many = 1, first = 0, from = 0): void {
     this.room(count * many);
@@ -81,6 +86,15 @@ class Portions {
   executeBundles(bundles: Iterable<GPURenderBundle>): void {
     this.now.executeBundles(bundles);
   }
+  beginOcclusionQuery(index: number): void {
+    this.now.beginOcclusionQuery(index);
+  }
+  endOcclusionQuery(): void {
+    this.now.endOcclusionQuery();
+  }
+  insertDebugMarker(): void {}
+  pushDebugGroup(): void {}
+  popDebugGroup(): void {}
   end(): void {
     this.now.end();
   }
@@ -105,7 +119,10 @@ class Portions {
     if (index) now.setIndexBuffer(...index);
   }
 }
-export const inPortions = (device: GPUDevice, most: number): void => {
+interface Maker {
+  createCommandEncoder: (how?: GPUCommandEncoderDescriptor) => Pick<GPUCommandEncoder, "beginRenderPass">;
+}
+export const inPortions = (device: Maker, most = MOST): void => {
   const make = device.createCommandEncoder.bind(device);
   device.createCommandEncoder = (how) => {
     const encoder = make(how),
@@ -113,7 +130,7 @@ export const inPortions = (device: GPUDevice, most: number): void => {
     encoder.beginRenderPass = (pass) => {
       const next = again(pass),
         first = begin(pass);
-      return next ? (new Portions(first, () => begin(next), most) as unknown as GPURenderPassEncoder) : first;
+      return next ? new Portions(first, () => begin(next), most) : first;
     };
     return encoder;
   };

@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { texture, uv } from "three/tsl";
+import { deviceOf } from "../gpu/device.ts";
 import { fineUniforms } from "./fine.ts";
 
 const MOMENTS = 14,
@@ -63,7 +64,7 @@ test("a face given back as soon as it was sent, while its shader may still be bu
     faults.push(said.join(" "));
   });
   await renderer.init();
-  (renderer.backend as unknown as { device: GPUDevice }).device.addEventListener("uncapturederror", ({ error }) => {
+  deviceOf(renderer).addEventListener("uncapturederror", ({ error }) => {
     faults.push(error.message);
   });
   camera.position.z = 2;

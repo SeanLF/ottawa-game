@@ -38,8 +38,7 @@ test("a model that wears the picture of another file looks as with its own, and 
       await packed(new THREE.ConeGeometry(1.3, 2), "#224488"),
     ],
     open = () => Promise.all(files.map((f) => new GLTFLoader().parseAsync(f.slice(0), ""))),
-    lit = ({ scene }: GLTF) =>
-      new THREE.Scene().add(new THREE.HemisphereLight(0xffffff, 0x888888, 3), scene as unknown as THREE.Object3D);
+    lit = ({ scene }: GLTF) => new THREE.Scene().add(new THREE.HemisphereLight(0xffffff, 0x888888, 3), scene);
   gpu.camera.position.set(1, 1, 4);
   gpu.camera.lookAt(0, 0, 0);
   const own = await open(),
