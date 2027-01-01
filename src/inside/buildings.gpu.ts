@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import * as THREE from "three";
-import { drain, lifts, uni } from "../core/core.ts";
+import { drain, lifts, me, uni } from "../core/core.ts";
 import { preparesRoomsWith } from "../draw/room-shaders.ts";
 import { begin } from "../gpu/index.ts";
+import { banks } from "../seats/places.ts";
 import { type Blueprint, placed } from "./blueprint.ts";
 import { type Buildings, buildings } from "./buildings.ts";
 import type { Street } from "./forecourt.ts";
@@ -10,6 +11,7 @@ import { HALLS } from "./halls.ts";
 import type { Inside } from "./index.ts";
 
 const FRAME = 1 / 60,
+  OFF = 60,
   SETTLES = 90,
   WAITS = { timeout: 40_000, interval: 1 };
 vi.mock("./doors.json", async (whole) => {
@@ -85,7 +87,34 @@ const of = (id: string): Blueprint => HALLS.find((h) => h.id === id) as Blueprin
         { level } = h.levels[0];
       all.admit({ hall: h.id, level, x, y, z: h.street } as Parameters<Buildings["admit"]>[0]);
     },
+  seats = (): number => [...banks.values()].flatMap((b) => [...b.near(me.x, me.y)]).length,
   left = (): number => performance.getEntriesByName(`hall ${hotel.id} left`).length;
+
+test("while a new copy of the hotel stands in for the old one there is one parked car, and the seats of the new one are there", async () => {
+  const all = await built,
+    [step, goesIn] = [stepping(all), entering(all)];
+  goesIn(hotel, [0, 10]);
+  for (let k = 0; k < SETTLES; k += 1) step();
+  const before = seats();
+  expect(before).toBeGreaterThan(0);
+  expect(parked.size).toBe(1);
+  const [x, y] = placed(hotel).page([0, -OFF]);
+  Object.assign(me, { x, y, indoors: null });
+  let most = 0;
+  await expect
+    .poll(() => {
+      step();
+      most = Math.max(most, parked.size);
+      return left();
+    }, WAITS)
+    .toBe(1);
+  for (let k = 0; k < SETTLES; k += 1) step();
+  expect.soft(most).toBe(1);
+  expect.soft(parked.size).toBe(1);
+  goesIn(hotel, [0, 10]);
+  step();
+  expect.soft(seats()).toBe(before);
+}, 90_000);
 
 test("a hall he left is let go while he is in another one, and the mall counts on too", async () => {
   const all = await built,

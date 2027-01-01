@@ -6,7 +6,7 @@ import { me, uni } from "../core/core";
 import { crowds as companies } from "../people/crowds.ts";
 import { type Folk, folk } from "../people/folk";
 import { happen } from "../core/happens";
-import { banks, type Seat, SITS } from "../seats/places.ts";
+import { lends, type Seat, SITS } from "../seats/places.ts";
 import { layers, world } from "../core/world";
 import type { Stood } from "../core/outlined.ts";
 import { heightOf, partsOf, placed, planOf, type Stage } from "./blueprint";
@@ -217,8 +217,9 @@ export const hall = (
   sun.position.set(0.5, 0.9, 0.35);
   const lift = elevator(h, base.edges, m.wood, stand),
     turns = revolving(h, things, m.wood),
-    next = departures(h),
-    court = forecourt(h, outdoors, street);
+    next = departures(h);
+  let court: ReturnType<typeof forecourt> = null,
+    fore = false;
   all.add(shell, rest);
   scene.add(all, high, green);
   const plants = function* (): Work {
@@ -480,8 +481,7 @@ export const hall = (
     sky.color.set(0xfffaf0).lerp(new THREE.Color(0xffdfae), look.warm);
     sun.color.set(0xfff1dc).lerp(new THREE.Color(0xffc985), look.warm);
   };
-  const bank = `${h.id} ${h.style}`;
-  banks.set(bank, {
+  const freesSeats = lends(`${h.id} ${h.style}`, {
     near: () => (within() ? seats : []),
     sat: () => (within() && layers().people ? (standers?.here() ?? []).filter((g) => g.act === "sit") : []),
   });
@@ -520,6 +520,11 @@ export const hall = (
     hall: h.id,
     begin,
     ages,
+    stands: (yes) => {
+      base.stands(yes);
+      fore = yes;
+      if (yes) court ??= forecourt(h, outdoors, street);
+    },
     gone: () => gone,
     souls: (z): Souls => ({ folk: crowds.find((c) => c.level === story(z).level)?.folk ?? null, standers }),
     lane: (x, y, z) => {
@@ -585,7 +590,7 @@ export const hall = (
       const room = inn ? named(me.x, me.y, z) : "";
       if (room && room !== entered) happen("room", `${room}, ${h.name}`);
       entered = room;
-      if (!inn && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
+      if (!inn && fore && layers().people) fronts?.step(dt, me.x, me.y, z, 1);
       court?.step(dt, inn, pace);
       if (opened.size) turns?.step(dt);
       if (!inn && !peeked()) return;
@@ -622,7 +627,7 @@ export const hall = (
       turns?.drop();
       court?.drop();
       next?.drop();
-      banks.delete(bank);
+      freesSeats();
       outdoors.remove(doors.own);
       for (const one of brought) one.dispose();
       const mine = [all, high, green, doors.street];
