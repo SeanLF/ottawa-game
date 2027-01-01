@@ -1763,7 +1763,15 @@ const measure = (raw: number): void => {
           );
         }
       }
-      document.body.dataset.fps = fps.toFixed(0);
+      Object.assign(document.body.dataset, {
+        fps: fps.toFixed(0),
+        detail: detailLevel(),
+        tiles: shown().length,
+        calls: renderer.info.render.calls,
+        tris: renderer.info.render.triangles,
+        shapes: renderer.info.memory.geometries,
+        pictures: renderer.info.memory.textures,
+      });
       count = slow = spikes = 0;
       lately.length = 0;
     }
@@ -1773,14 +1781,6 @@ const measure = (raw: number): void => {
     sharp = next;
     renderer.setPixelRatio(halved ? sharp / 2 : sharp);
   }
-  Object.assign(document.body.dataset, {
-    detail: detailLevel(),
-    tiles: shown().length,
-    calls: renderer.info.render.calls,
-    tris: renderer.info.render.triangles,
-    shapes: renderer.info.memory.geometries,
-    pictures: renderer.info.memory.textures,
-  });
 };
 MeshoptDecoder.useWorkers(spare ? tablet.workers : 2);
 const rounds = new URLSearchParams(location.search).get("sweep"),
