@@ -365,6 +365,166 @@ test("painted arrows win over the guess, and an arrow without a street is ignore
   assert.deepEqual(allowed(2, [{ turn: "on", many: 2 }], [1, 2]), [["on"], ["on"]]);
 });
 
+interface OldBox {
+  x: number;
+  y: number;
+  r: number;
+  knot: number;
+  light: number;
+}
+const OLD_STORE = 14,
+  OLD_JOIN = 4,
+  OLD_TAPER = 14,
+  OLD_SPOT = 2.5,
+  OLD_GRID = 32,
+  oldUsable = (w: Road, trim: number[]): number => w.long - trim[w.ends[0]] - trim[w.ends[1]];
+const oldNarrows = (roads: Road[], trim: number[]): Set<number> => {
+  const arms = new Map<number, [road: Road, end: 0 | 1][]>(),
+    out = new Set<number>(),
+    put = (n: number, w: Road, end: 0 | 1) => {
+      const had = arms.get(n);
+      if (had) had.push([w, end]);
+      else arms.set(n, [[w, end]]);
+    };
+  for (const w of roads)
+    if (w.rank >= 0) {
+      put(w.ends[0], w, 0);
+      put(w.ends[1], w, 1);
+    }
+  for (const [n, list] of arms)
+    if (!trim[n] && list.length === 2)
+      for (const [[a, x], [b, y]] of [list, [list[1], list[0]]])
+        if (a.lanes[x ? 0 : 1] > b.lanes[y ? 1 : 0] && b.lanes[y ? 1 : 0] > 0) out.add(n);
+  return out;
+};
+const oldBoxes = (
+  roads: Road[],
+  trim: number[],
+  lights: [x: number, y: number, r: number, axis: number][],
+  shared: [x: number, y: number][] = drain(oldSeek(roads, trim)),
+): {
+  at: (x: number, y: number) => OldBox | null;
+  top: Map<number, number>;
+  tight: Set<number>;
+  merges: Set<number>;
+} => {
+  const boss = trim.map((_, k) => k),
+    root = (k: number): number => {
+      let q = k;
+      while (boss[q] !== q) q = boss[q];
+      return q;
+    },
+    spots = new Map<number, [number, number]>(),
+    lit = new Map<number, number>(),
+    all: OldBox[] = [],
+    grid = new Map<string, OldBox[]>(),
+    top = new Map<number, number>();
+  for (const { ends, at, rank } of roads)
+    if (rank >= 0) {
+      spots.set(ends[0], [at[0], at[1]]);
+      spots.set(ends[1], [at[at.length - 2], at[at.length - 1]]);
+    }
+  lights.forEach(([x, y, r], k) => {
+    let first = -1;
+    for (const [n, [px, py]] of spots)
+      if (trim[n] > 0 && Math.hypot(px - x, py - y) < r) {
+        lit.set(n, k);
+        if (first < 0) first = n;
+        else boss[root(n)] = root(first);
+      }
+    if (first >= 0) all.push({ x, y, r, knot: first, light: k });
+  });
+  const link = () => {
+    for (const w of roads)
+      if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && oldUsable(w, trim) < OLD_STORE + OLD_JOIN)
+        boss[root(w.ends[0])] = root(w.ends[1]);
+  };
+  link();
+  for (const [n, [x, y]] of spots) if (trim[n] > 0) all.push({ x, y, r: trim[n], knot: n, light: lit.get(n) ?? -1 });
+  const taper = new Set<OldBox>(
+    [...oldNarrows(roads, trim)].map((n): OldBox => {
+      const [x, y] = spots.get(n) ?? [0, 0];
+      return { x, y, r: OLD_TAPER, knot: n, light: -1 };
+    }),
+  );
+  all.push(...taper);
+  for (const [x, y] of shared) {
+    boss.push(boss.length);
+    all.push({ x, y, r: OLD_SPOT, knot: boss.length - 1, light: -1 });
+  }
+  const near = new Map<string, OldBox[]>();
+  for (const b of all)
+    for (let i = Math.floor((b.x - b.r) / OLD_GRID); i <= Math.floor((b.x + b.r) / OLD_GRID); i += 1)
+      for (let j = Math.floor((b.y - b.r) / OLD_GRID); j <= Math.floor((b.y + b.r) / OLD_GRID); j += 1) {
+        const c = `${i},${j}`,
+          had = near.get(c);
+        if (had) had.push(b);
+        else near.set(c, [b]);
+      }
+  for (const list of near.values())
+    for (const a of list)
+      if (a.r === OLD_SPOT)
+        for (const b of list)
+          if (root(a.knot) !== root(b.knot) && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r)
+            boss[root(a.knot)] = root(b.knot);
+  for (const b of all) {
+    b.knot = root(b.knot);
+    for (let i = Math.floor((b.x - b.r) / OLD_GRID); i <= Math.floor((b.x + b.r) / OLD_GRID); i += 1)
+      for (let j = Math.floor((b.y - b.r) / OLD_GRID); j <= Math.floor((b.y + b.r) / OLD_GRID); j += 1) {
+        const c = `${i},${j}`,
+          had = grid.get(c);
+        if (had) had.push(b);
+        else grid.set(c, [b]);
+      }
+  }
+  for (const { ends, rank } of roads) for (const e of ends) top.set(root(e), Math.max(top.get(root(e)) ?? 0, rank));
+  const tight = new Set(
+    roads.flatMap((w, k) =>
+      w.rank >= 0 && root(w.ends[0]) === root(w.ends[1]) && oldUsable(w, trim) < OLD_STORE + OLD_JOIN ? [k] : [],
+    ),
+  );
+  const busy = new Set(all.flatMap((b) => (taper.has(b) ? [] : [b.knot]))),
+    merges = new Set([...taper].map((b) => b.knot).filter((n) => !busy.has(n)));
+  return {
+    top,
+    tight,
+    merges,
+    at: (x, y) => {
+      let best: OldBox | null = null;
+      for (const b of grid.get(`${Math.floor(x / OLD_GRID)},${Math.floor(y / OLD_GRID)}`) ?? [])
+        if (Math.hypot(b.x - x, b.y - y) < b.r && (!best || b.light > best.light)) best = b;
+      return best;
+    },
+  };
+};
+const sameBoxes = (
+  roads: Road[],
+  trim: number[],
+  lights: [number, number, number, number][],
+  shared: [number, number][],
+  queries: [number, number][],
+  label: string,
+): void => {
+  const before = oldBoxes(roads, trim, lights, shared),
+    after = boxes(roads, trim, lights, shared);
+  assert.deepEqual([...after.top], [...before.top], `${label} top`);
+  assert.deepEqual([...after.tight], [...before.tight], `${label} tight`);
+  assert.deepEqual([...after.merges], [...before.merges], `${label} merges`);
+  for (const [x, y] of queries) assert.deepEqual(after.at(x, y), before.at(x, y), `${label} at ${x},${y}`);
+};
+const around = (
+  roads: Road[],
+  lights: [number, number, number, number][],
+  shared: [number, number][],
+): [number, number][] => {
+  const out: [number, number][] = [];
+  for (const w of roads) {
+    out.push([w.at[0], w.at[1]], [w.at[w.at.length - 2], w.at[w.at.length - 1]]);
+    for (let k = 2; k < w.at.length; k += 2) out.push([(w.at[k - 2] + w.at[k]) / 2, (w.at[k - 1] + w.at[k + 1]) / 2]);
+  }
+  out.push(...shared, ...lights.map(([x, y]): [number, number] => [x, y]));
+  return out;
+};
 const drain = <T>(work: Generator<void, T>): T => {
   for (;;) {
     const step = work.next();
@@ -439,7 +599,7 @@ function* oldSeek(roads: Road[], trim: number[]): Generator<void, [x: number, y:
     }
   return out;
 }
-test("seek finds the same crossings in the same order as before on random and real junctions", () => {
+test("seek and boxes find the same crossings in the same order as before on random and real junctions", () => {
   let seed = 20260305;
   const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   for (let n = 0; n < 2000; n += 1) {
@@ -464,14 +624,25 @@ test("seek finds the same crossings in the same order as before on random and re
         }),
       );
     }
-    const trim = Array.from({ length: count + 1 }, () => (next() < 0.3 ? 0 : next() * 8));
-    assert.deepEqual(drain(seek(roads, trim)), drain(oldSeek(roads, trim)), `junction ${n}`);
+    const trim = Array.from({ length: count + 1 }, () => (next() < 0.3 ? 0 : next() * 8)),
+      lights = Array.from({ length: Math.floor(next() * 3) }, (): [number, number, number, number] => [
+        -60 + next() * 120,
+        -60 + next() * 120,
+        5 + next() * 30,
+        0,
+      ]),
+      shared = drain(seek(roads, trim));
+    assert.deepEqual(shared, drain(oldSeek(roads, trim)), `junction ${n}`);
+    const queries = around(roads, lights, shared);
+    for (let q = 0; q < 8; q += 1) queries.push([-80 + next() * 160, -80 + next() * 160]);
+    sameBoxes(roads, trim, lights, shared, queries, `junction ${n}`);
   }
   const file = "builder/cache/city/drives.json";
   if (!existsSync(file)) return;
   const net = JSON.parse(readFileSync(file, "utf8")) as {
     ways: [number, number, number, number, number, number, number, number, number, ...number[]][];
     trim: number[];
+    lights: [number, number, number, number][];
   };
   const roads: Road[] = net.ways.map(([a, b, f, back, wide, , rank, up, , ...at]) => {
     const far = [0];
@@ -487,5 +658,7 @@ test("seek finds the same crossings in the same order as before on random and re
       long: far[far.length - 1],
     };
   });
-  assert.deepEqual(drain(seek(roads, net.trim)), drain(oldSeek(roads, net.trim)));
+  const shared = drain(seek(roads, net.trim));
+  assert.deepEqual(shared, drain(oldSeek(roads, net.trim)));
+  sameBoxes(roads, net.trim, net.lights, shared, around(roads, net.lights, shared), "real roads");
 });

@@ -265,24 +265,36 @@ export const overlaps = (roads: Road[], trim: number[]): [x: number, y: number][
   }
 };
 const narrows = (roads: Road[], trim: number[]): Set<number> => {
-  const arms = new Map<number, [road: Road, end: 0 | 1][]>(),
-    out = new Set<number>(),
-    put = (n: number, w: Road, end: 0 | 1) => {
-      const had = arms.get(n);
-      if (had) had.push([w, end]);
-      else arms.set(n, [[w, end]]);
-    };
-  for (const w of roads)
-    if (w.rank >= 0) {
-      put(w.ends[0], w, 0);
-      put(w.ends[1], w, 1);
+  const out = new Set<number>(),
+    first = new Int32Array(trim.length).fill(-1),
+    second = new Int32Array(trim.length).fill(-1),
+    count = new Uint8Array(trim.length);
+  for (let k = 0; k < roads.length; k += 1) {
+    const w = roads[k];
+    if (w.rank < 0) continue;
+    for (let end = 0; end < 2; end += 1) {
+      const n = w.ends[end],
+        arm = k * 2 + end;
+      if (count[n] === 0) first[n] = arm;
+      else if (count[n] === 1) second[n] = arm;
+      if (count[n] < 3) count[n] += 1;
     }
-  for (const [n, list] of arms)
-    if (!trim[n] && list.length === 2)
-      for (const [[a, x], [b, y]] of [list, [list[1], list[0]]])
-        if (a.lanes[x ? 0 : 1] > b.lanes[y ? 1 : 0] && b.lanes[y ? 1 : 0] > 0) out.add(n);
+  }
+  for (let n = 0; n < trim.length; n += 1) {
+    if (trim[n] || count[n] !== 2) continue;
+    const a = roads[first[n] >> 1],
+      x = first[n] & 1,
+      b = roads[second[n] >> 1],
+      y = second[n] & 1;
+    if (
+      (a.lanes[x ? 0 : 1] > b.lanes[y ? 1 : 0] && b.lanes[y ? 1 : 0] > 0) ||
+      (b.lanes[y ? 0 : 1] > a.lanes[x ? 1 : 0] && a.lanes[x ? 1 : 0] > 0)
+    )
+      out.add(n);
+  }
   return out;
 };
+const cellKey = (i: number, j: number): number => (i + 32768) * 65536 + (j + 32768);
 export const boxes = (
   roads: Road[],
   trim: number[],
@@ -295,84 +307,83 @@ export const boxes = (
       while (boss[q] !== q) q = boss[q];
       return q;
     },
-    spots = new Map<number, [number, number]>(),
-    lit = new Map<number, number>(),
+    px = new Float64Array(trim.length),
+    py = new Float64Array(trim.length),
+    seen = new Uint8Array(trim.length),
+    spotOrder: number[] = [],
+    lit = new Int32Array(trim.length).fill(-1),
     all: Box[] = [],
-    grid = new Map<string, Box[]>(),
-    top = new Map<number, number>();
+    grid = new Map<number, Box[]>(),
+    top = new Map<number, number>(),
+    put = (n: number, x: number, y: number) => {
+      px[n] = x;
+      py[n] = y;
+      if (!seen[n]) {
+        seen[n] = 1;
+        spotOrder.push(n);
+      }
+    };
   for (const { ends, at, rank } of roads)
     if (rank >= 0) {
-      spots.set(ends[0], [at[0], at[1]]);
-      spots.set(ends[1], [at[at.length - 2], at[at.length - 1]]);
+      put(ends[0], at[0], at[1]);
+      put(ends[1], at[at.length - 2], at[at.length - 1]);
     }
   lights.forEach(([x, y, r], k) => {
     let first = -1;
-    for (const [n, [px, py]] of spots)
-      if (trim[n] > 0 && Math.hypot(px - x, py - y) < r) {
-        lit.set(n, k);
+    for (const n of spotOrder)
+      if (trim[n] > 0 && Math.hypot(px[n] - x, py[n] - y) < r) {
+        lit[n] = k;
         if (first < 0) first = n;
         else boss[root(n)] = root(first);
       }
     if (first >= 0) all.push({ x, y, r, knot: first, light: k });
   });
-  const link = () => {
-    for (const w of roads)
-      if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE + JOIN)
-        boss[root(w.ends[0])] = root(w.ends[1]);
-  };
-  link();
-  for (const [n, [x, y]] of spots) if (trim[n] > 0) all.push({ x, y, r: trim[n], knot: n, light: lit.get(n) ?? -1 });
-  const taper = new Set(
-    [...narrows(roads, trim)].map((n): Box => {
-      const [x, y] = spots.get(n) ?? [0, 0];
-      return { x, y, r: TAPER, knot: n, light: -1 };
-    }),
-  );
-  all.push(...taper);
+  for (const w of roads)
+    if (w.rank >= 0 && trim[w.ends[0]] > 0 && trim[w.ends[1]] > 0 && usable(w, trim) < STORE + JOIN)
+      boss[root(w.ends[0])] = root(w.ends[1]);
+  for (const n of spotOrder) if (trim[n] > 0) all.push({ x: px[n], y: py[n], r: trim[n], knot: n, light: lit[n] });
+  const taper = new Set<Box>();
+  for (const n of narrows(roads, trim)) {
+    const b: Box = { x: px[n], y: py[n], r: TAPER, knot: n, light: -1 };
+    taper.add(b);
+    all.push(b);
+  }
   for (const [x, y] of shared) {
     boss.push(boss.length);
     all.push({ x, y, r: SPOT, knot: boss.length - 1, light: -1 });
   }
-  const near = new Map<string, Box[]>();
   for (const b of all)
     for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1)
       for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) {
-        const c = `${i},${j}`,
-          had = near.get(c);
+        const c = cellKey(i, j),
+          had = grid.get(c);
         if (had) had.push(b);
-        else near.set(c, [b]);
+        else grid.set(c, [b]);
       }
-  for (const list of near.values())
+  for (const list of grid.values())
     for (const a of list)
       if (a.r === SPOT)
         for (const b of list)
           if (root(a.knot) !== root(b.knot) && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r)
             boss[root(a.knot)] = root(b.knot);
-  for (const b of all) {
-    b.knot = root(b.knot);
-    for (let i = Math.floor((b.x - b.r) / GRID); i <= Math.floor((b.x + b.r) / GRID); i += 1)
-      for (let j = Math.floor((b.y - b.r) / GRID); j <= Math.floor((b.y + b.r) / GRID); j += 1) {
-        const c = `${i},${j}`,
-          had = grid.get(c);
-        if (had) had.push(b);
-        else grid.set(c, [b]);
-      }
-  }
+  for (const b of all) b.knot = root(b.knot);
   for (const { ends, rank } of roads) for (const e of ends) top.set(root(e), Math.max(top.get(root(e)) ?? 0, rank));
-  const tight = new Set(
-    roads.flatMap((w, k) =>
-      w.rank >= 0 && root(w.ends[0]) === root(w.ends[1]) && usable(w, trim) < STORE + JOIN ? [k] : [],
-    ),
-  );
-  const busy = new Set(all.flatMap((b) => (taper.has(b) ? [] : [b.knot]))),
-    merges = new Set([...taper].map((b) => b.knot).filter((n) => !busy.has(n)));
+  const tight = new Set<number>();
+  for (let k = 0; k < roads.length; k += 1) {
+    const w = roads[k];
+    if (w.rank >= 0 && root(w.ends[0]) === root(w.ends[1]) && usable(w, trim) < STORE + JOIN) tight.add(k);
+  }
+  const busy = new Set<number>(),
+    merges = new Set<number>();
+  for (const b of all) if (!taper.has(b)) busy.add(b.knot);
+  for (const b of taper) if (!busy.has(b.knot)) merges.add(b.knot);
   return {
     top,
     tight,
     merges,
     at: (x, y) => {
       let best: Box | null = null;
-      for (const b of grid.get(`${Math.floor(x / GRID)},${Math.floor(y / GRID)}`) ?? [])
+      for (const b of grid.get(cellKey(Math.floor(x / GRID), Math.floor(y / GRID))) ?? [])
         if (Math.hypot(b.x - x, b.y - y) < b.r && (!best || b.light > best.light)) best = b;
       return best;
     },
