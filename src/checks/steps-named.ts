@@ -34,7 +34,7 @@ const PARTS: Record<string, () => string> = {
 const STEP =
   /stepIn\(\s*"(\w+)",\s*"([^"]+)"|name: "([^"]+)",\s*phase: "(\w+)"|\.\.\.(airSteps|scenery|lively)\b|\b(drifting\(|sight\.step)/g;
 export const framed = (
-  text = between(source("main.ts"), "  { run, times } = stepping(", "{ safe, now"),
+  text = between(source("main.ts"), "{ run, times } = stepping(", "{ safe, now"),
 ): [phase: string, name: string][] =>
   [...text.matchAll(STEP)].flatMap(([, phase, name, own, at, spread, part]) => {
     const inside = PARTS[spread ?? part];

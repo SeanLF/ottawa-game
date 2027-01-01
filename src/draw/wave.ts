@@ -21,3 +21,13 @@ export const dreamed = (edge: Edge, x: number, y: number): boolean => dreamAt(ed
 
 export const warmLimit = rules.warm;
 export const mayStart = (ready: boolean, now: number, deadline: number): boolean => ready || now >= deadline;
+
+const LAID = 1e5,
+  PACE = 55,
+  GATHERS = 0.25;
+export const edgeSide = (z: number, last: number, still: boolean, reach: number): number => {
+  if (z === last) return 0;
+  return still || z > reach ? -1 : 1;
+};
+export const drifted = (z: number, dt: number, moving: boolean): number =>
+  z < LAID && moving ? z + dt * (PACE + z * GATHERS) : z;

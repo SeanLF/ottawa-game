@@ -23,11 +23,10 @@ import { growth } from "./city/growth";
 import { turns } from "./city/turns";
 import { sourced } from "./city/sourced";
 import { cover } from "./cover";
-import { cellsWithin, NEAR, type Part, readyAt } from "./page/curtain";
+import { cellsWithin, NEAR, readyAt } from "./page/curtain";
 import { curtaining } from "./page/curtaining.ts";
 import { travelling } from "./page/travel.ts";
 import { opening } from "./page/opening.ts";
-import { lacksFronts } from "./design/fronts";
 import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./core/controls";
@@ -35,7 +34,6 @@ import { probing } from "./draw/probe";
 import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./core/core";
 import { Marked, whileMarked } from "./core/marked.ts";
 import { crashes } from "./crash";
-import { cursor, type Hit } from "./page/cursor";
 import { daylight } from "./sky/daylight";
 import { bridging, type Deck, deck, deckAt, goes, lay, younger } from "./bridge/decks";
 import { parted } from "./bridge/reach.ts";
@@ -63,7 +61,11 @@ import { pageFiles, touching, updating } from "./shell/updates.ts";
 import { opensLab } from "./checks/lab.ts";
 import { placed as standing } from "./placed";
 import { sprout } from "./green/plants";
-import { aimer, flooring } from "./player/aim";
+import { aimer } from "./player/aim";
+import { pointing } from "./page/pointing.ts";
+import { restyling } from "./draw/restyle.ts";
+import { needing } from "./page/needed.ts";
+import { preparing } from "./page/prepare.ts";
 import { screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
@@ -78,7 +80,7 @@ import { warming } from "./page/warming.ts";
 import { asking } from "./page/asking.ts";
 import { framing } from "./page/frame.ts";
 import { straying } from "./inside/stray.ts";
-import { AT_ONCE, scenery } from "./city/scenery.ts";
+import { scenery } from "./city/scenery.ts";
 import { gifts } from "./you/gifts.ts";
 import { meet } from "./you/meeting.ts";
 import * as dusk from "./chrome/dusk";
@@ -115,7 +117,6 @@ import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./sky/shade";
 import { detailChoice, handheld, phone, spare, tablet } from "./detail/settings";
-import { heldSystems } from "./detail/hold.ts";
 import { blinded, endings, falling, small as shrinks } from "./detail/fell.ts";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
@@ -171,10 +172,9 @@ import { parade } from "./parade";
 import { barred, frozen, iceAt } from "./rinks/ice";
 import { rinks } from "./rinks";
 import { winter } from "./winter/winter";
-import { end as waveEnd, front, mayStart, warmLimit } from "./draw/wave";
 import type { Neon } from "./neon";
 import type { Old } from "./old";
-import { cityOf, clockFor, LISTED, shows, SOLAR, TODAY, type Scene } from "./cities/city";
+import { cityOf, LISTED, type Scene } from "./cities/city";
 import { signs } from "./buildings/signs";
 import type { Town } from "./old/town";
 import { oldWave, past } from "./core/past";
@@ -864,35 +864,16 @@ world.on((now, old) => {
   for (const b of blocks.values()) if (nordics?.covers(b.i, b.j)) city.again(b);
 });
 
-const { hit, ray, wall: wallAt } = aimer(blocks, land, camera),
-  pin = cursor(scene, camera, flooring(land)),
-  flag = cursor(scene, camera, flooring(land), true);
-let flagged: Hit | null = null;
-let aim: Hit | null = null;
-const pointer = hands(canvas, {
-  glide: false,
-  zoom: walker.closer,
-  tap: (x, y) => {
-    if (tell.tap(x, y) || world.get().camera === "photo" || world.get().game !== "none") return;
-    const room = walker.indoors(),
-      h = room ? room.hit(x, y) : hit(x, y);
-    if (h) {
-      walker.visit(h);
-      aim = h;
-      (room?.pin ?? pin).press();
-    }
-  },
-});
+const { hit, ray, wall: wallAt } = aimer(blocks, land, camera);
+const aimed = pointing({ scene, camera, land, walker: () => walker, hit, at: () => pointer.at() });
+const pointer = hands(canvas, { glide: false, zoom: walker.closer, tap: aimed.tap });
 tell.start({
   canvas: canvas,
   chip: gpu.chip,
   camera,
   things: put,
   pointer: pointer.at,
-  hit: (x, y) => {
-    const room = walker.indoors();
-    return room ? room.hit(x, y) : hit(x, y);
-  },
+  hit: aimed.under,
   around: () => blocks.values(),
   street: (x, y) => streetAt(ways(), x, y),
   called: (own) => put.books.called(own) || (sights.now?.[0].list.find((m) => m.own.includes(own))?.name ?? ""),
@@ -908,77 +889,13 @@ tell.start({
       (x, y) => levelAt(floor, x, y) ?? 0,
     ),
 });
-const point = (dt: number): void => {
-  const room = walker.indoors(),
-    trip = walker.trip(),
-    mark = room?.pin ?? pin,
-    at = pointer.at(),
-    told = room ? null : tell.foot();
-  if (told && told !== flagged) flag.press();
-  flagged = told;
-  flag.show(dt, told);
-  if (trip && aim) {
-    mark.show(dt, aim, Math.min(1, (1 - trip.t) * 3));
-    return;
-  }
-  aim = null;
-  const h =
-    at && !trip && !told && input.device() === "mouse" && world.get().camera !== "photo"
-      ? room
-        ? room.hit(...at)
-        : hit(...at)
-      : null;
-  mark.show(dt, h && h.far > 1.6 ? h : null);
-};
-
-world.set({ style: me.dream ? SOLAR : cityOf(world.get().style).streets === SOLAR ? TODAY : world.get().style });
-let spring: {
-  at: number | null;
-  lift: number;
-  solar: boolean;
-  until: number;
-  root: () => THREE.Object3D | null;
-  begin: () => void;
-} | null = null;
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-world.on((now, old) => {
-  if (now.style === old.style) return;
-  const city = cityOf(now.style),
-    left = cityOf(old.style),
-    dream = Number(city.streets === SOLAR),
-    was = Number(left.streets === SOLAR),
-    clocked = clockFor(now, old);
-  if (spring?.solar) uni.uWave.value.set(me.x, me.y, waveEnd, was);
-  me.dream = was;
-  uni.uNeonEnds.value.set(Number(shows(old.style, "neon")), Number(shows(now.style, "neon")));
-  uni.uOld.value.y = Number(shows(old.style, "old"));
-  uni.uOld.value.z = Number(shows(now.style, "old"));
-  const extra = city.scene,
-    root = extra ? () => extras[extra]?.now?.group ?? null : () => scene;
-  const begin = (): void => {
-    if (spring !== next) return;
-    const edge = uni.uFront.value;
-    if (next.solar) uni.uWave.value.set(edge.x, edge.y, 0, dream);
-    me.dream = dream;
-    edge.z = 0;
-    edge.w = reduce.matches ? -1 : 1;
-    next.at = performance.now();
-    if (clocked)
-      queueMicrotask(() => {
-        if (world.get().style === now.style) world.set(clocked);
-      });
-  };
-  const next: NonNullable<typeof spring> = {
-    at: null,
-    lift: me.lift,
-    solar: dream !== was,
-    until: performance.now() + warmLimit,
-    root,
-    begin,
-  };
-  spring = next;
-  uni.uFront.value.set(me.x, me.y, -1, -1);
-  if (curtain.phase !== "open") begin();
+const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
+const restyle = restyling({
+  scene,
+  camera,
+  extras,
+  admitted: (root) => doors.admitted(root),
+  covered: () => curtain.phase !== "open",
 });
 type Extras = { neon: Neon; old: Old };
 const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
@@ -992,7 +909,6 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
       : null;
   },
 };
-const extras: { [K in Scene]?: { now: Extras[K] | null } } = {};
 const lampsLit = vehicleLamps(scene, {
   engined,
   long: (ride: keyof typeof rows) => rows[ride].long,
@@ -1018,31 +934,6 @@ const layered = <K extends Scene>(id: K, now: number): void => {
 const turn = () => {
   world.set({ style: next(LISTED, world.get().style) });
 };
-if (!me.dream) uni.uWave.value.set(me.x, me.y, 0, 1);
-const wave = (dt: number, clock: number, now: number): void => {
-  const w = uni.uWave.value,
-    edge = uni.uFront.value;
-  if (spring?.at === null) {
-    const root = spring.root();
-    if (mayStart(root !== null && (root === scene || doors.admitted(root)), now, spring.until)) spring.begin();
-    return;
-  }
-  if (spring && clock > 0.1) {
-    edge.z = front((now - spring.at) / 1000, spring.lift);
-    if (spring.solar) w.z = edge.z;
-    edge.w =
-      edge.z === waveEnd
-        ? 0
-        : reduce.matches || edge.z > camera.far * 2 + Math.hypot(me.x - edge.x, me.y - edge.y)
-          ? -1
-          : 1;
-    if (edge.w === 0) spring = null;
-    return;
-  }
-  if (w.z < 1e5) w.z += dt * (me.dream || clock > 0.1 ? 55 + w.z * 0.25 : 0);
-  if (!me.dream && w.w === 1) w.z = 0;
-};
-
 const later = (by: 1 | -1) => {
   const { hour } = world.get();
   world.set({ hour: nextHour(hour, by) });
@@ -1191,43 +1082,19 @@ if (still)
     seen,
   });
 
-const HOLD: ReadonlySet<string> = new Set(heldSystems(lean, me.dream));
-const needed = (): Part[] => {
-  const comes = ([i, j]: [number, number]) => sourced(i, j) && !city.failed(i, j),
-    near = cellsWithin(me.x, me.y, NEAR, CELL),
-    cells = near.filter(comes),
-    all = cells.length,
-    standing = cells.map(([i, j]) => blocks.get(`${i},${j}`)).filter((b) => b !== undefined);
-  const count = (name: string, good: (b: Block) => boolean): Part => ({
-    name,
-    all,
-    done: standing.filter(good).length,
-  });
-  const i = Math.floor(me.x / CELL),
-    j = Math.floor(me.y / CELL);
-  const underfoot =
-    sourced(i, j) && !city.failed(i, j) ? doors.ready(i, j) === 1 : (beyond.now?.there(me.x, me.y) ?? false);
-  return [
-    { name: "street underfoot", all: 1, done: Number(underfoot), essential: true },
-    { name: "blocks", all, done: standing.length },
-    count("shown", (b) => doors.ready(b.i, b.j) > 0),
-    count("houses", (b) => homes.state(b.i, b.j) !== "making"),
-    count("paving", (b) => paved?.ready(b.i, b.j) ?? !cityOf(world.get().style).paving),
-    count("shop fronts", (b) => !lacksFronts(b, me.x, me.y)),
-    ...[...systems]
-      .filter(([name]) => HOLD.has(name) || (name === "mall" && inDoors() && !indoor?.elsewhere()))
-      .map(([name, done]) => ({
-        name,
-        all: 1,
-        done: Number(done),
-        essential: name === "crowd" || (name === "mall" && inDoors()),
-      })),
-    ...(indoor?.elsewhere() ? [{ name: "hall", all: 1, done: Number(indoor.at()?.ready() ?? false) }] : []),
-    { name: "plants", all: 1, done: Number(grown) },
-    ...(inDoors() ? [] : [gpu.shaders(scene, camera)]),
-    { name: "last pieces", all: 1, done: Number(doors.coming(NEAR) === 0) },
-  ];
-};
+const needed = needing({
+  blocks,
+  failed: (i, j) => city.failed(i, j),
+  doors,
+  beyond,
+  homes,
+  paved: () => paved,
+  systems,
+  inDoors,
+  indoor: () => indoor,
+  grown: () => grown,
+  shaders: () => gpu.shaders(scene, camera),
+});
 const standingTrees = (): boolean =>
   shown().some(({ grove }) => grove.count > 0 && Math.hypot(grove.x - me.x, grove.y - me.y) < limits.airNear);
 const warm = warming({
@@ -1291,8 +1158,7 @@ const rounds = new URLSearchParams(location.search).get("sweep"),
   broom = rounds === "off" ? null : sweep(Number(rounds) * 1000 || undefined);
 if (broom) Object.assign(window, { broom });
 city.grow();
-const SETTLED = 4,
-  UPLOAD = 18;
+const SETTLED = 4;
 const unveiled = opening({
   curtain,
   sharpness,
@@ -1306,32 +1172,26 @@ const reveal = (raw: number, now: number, clock: number): void => {
   if (rehearses) frames.leap(SETTLED);
   if (opens) unveiled(now, clock, opens);
 };
-const prepare = (raw: number, dt: number, now: number, clock: number): void => {
-  const from = performance.now();
-  while (drain(1, Infinity) && performance.now() - from < UPLOAD);
-  log.part("load");
-  heaven.tick();
-  day.shift(dt, now);
-  input.read(still);
-  walker.step(dt);
-  sharpness.fit();
-  find(now);
-  surveys.whole();
-  log.part("city");
-  if (inDoors())
-    safe(
-      "mall",
-      () => {
-        indoor?.step(dt, walker.eye() ?? 0, 0, []);
-      },
-      undefined,
-    );
-  beyond.now?.step(AT_ONCE, shown(), null, doors.ready, true);
-  log.part("beyond");
-  doors.step(raw, city.busy.keys(), grown, homes.state);
-  log.part("gate");
-  reveal(raw, now, clock);
-};
+const safe = fuses(reportError);
+const prepare = preparing({
+  log: () => log,
+  heaven,
+  day,
+  walker,
+  sharpness,
+  find,
+  surveys,
+  inDoors,
+  safe,
+  indoor: () => indoor,
+  beyond,
+  shown,
+  doors,
+  busy: city.busy,
+  grown: () => grown,
+  homes,
+  reveal,
+});
 emotes.begin({
   pose: walker.pose,
   turn: walker.turn,
@@ -1541,105 +1401,104 @@ const sight = casting({
   look: (eye) => indoor?.look(eye) ?? true,
   unshaded: () => probe.lacks("shade"),
 });
-const safe = fuses(reportError),
-  { run, times } = stepping(
-    [
-      stepIn("load", "probe", ({ now, raw }) => probe.step(now / 1000, raw, curtain.phase === "open")),
-      stepIn("load", "probed", () => sharpness.probed(probe.lacks("half"), probe.lacks("tiny"), probe.lacks("flat"))),
-      stepIn("load", "calmly", ({ now }) => {
-        rest = calmly(now, me.look);
-      }),
-      stepIn("load", "drain", () => drain(24, doors.room(), doors.time(rest))),
-      stepIn("sky", "heaven", () => heaven.tick()),
-      stepIn("sky", "day", ({ dt, now }) => day.shift(dt, now)),
-      ...airSteps,
-      { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
-      stepIn("move", "pointer", ({ dt }) => pointer.glide(dt)),
-      stepIn("move", "wheel pages", () => wheel.step()),
-      { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
-      stepIn("move", "walker", ({ dt }) => walker.step(dt)),
-      drifting({
-        still,
-        open: () => curtain.phase === "open",
-        pose: walker.pose,
-        seated: walker.seated,
-        engined: (ride) => rows[ride].engine,
-      }),
-      stepIn("move", "eyes", () => play.eyes(camera)),
-      stepIn("move", "honours", ({ now, snowing }) => honours.step(now / 1000, { out: !walker.indoors(), snowing })),
-      stepIn("move", "touched", () => touched.felt(input.down, input.stick("look"), walker.speed() > 0.2)),
-      stepIn("move", "person", ({ dt }) => person.now?.(dt, !walker.indoors())),
-      stepIn("world", "point", ({ raw }) => point(Math.min(0.05, raw / 1000))),
-      stepIn("world", "wave", ({ dt, clock, now }) => wave(dt, clock, now)),
-      {
-        name: "neon",
-        phase: "world",
-        step: ({ now }) => {
-          layered("neon", now);
-          const pose = walker.pose(),
-            { ride, x, y } = pose;
-          screened(!ride && within(beds(x, y), x, y));
-          lampsLit(uni.uNight.value, me, {
-            pose,
-            taken: taken.now?.model,
-            flight: jet.now ? jet.now.kind : null,
-            heat: sky.heat,
-          });
-        },
+const { run, times } = stepping(
+  [
+    stepIn("load", "probe", ({ now, raw }) => probe.step(now / 1000, raw, curtain.phase === "open")),
+    stepIn("load", "probed", () => sharpness.probed(probe.lacks("half"), probe.lacks("tiny"), probe.lacks("flat"))),
+    stepIn("load", "calmly", ({ now }) => {
+      rest = calmly(now, me.look);
+    }),
+    stepIn("load", "drain", () => drain(24, doors.room(), doors.time(rest))),
+    stepIn("sky", "heaven", () => heaven.tick()),
+    stepIn("sky", "day", ({ dt, now }) => day.shift(dt, now)),
+    ...airSteps,
+    { name: "frost", phase: "air", step: (f) => f.open && frost.step(f.snow, f.calm) },
+    stepIn("move", "pointer", ({ dt }) => pointer.glide(dt)),
+    stepIn("move", "wheel pages", () => wheel.step()),
+    { name: "knocks", phase: "move", step: (f) => knocks.step(f.dt) },
+    stepIn("move", "walker", ({ dt }) => walker.step(dt)),
+    drifting({
+      still,
+      open: () => curtain.phase === "open",
+      pose: walker.pose,
+      seated: walker.seated,
+      engined: (ride) => rows[ride].engine,
+    }),
+    stepIn("move", "eyes", () => play.eyes(camera)),
+    stepIn("move", "honours", ({ now, snowing }) => honours.step(now / 1000, { out: !walker.indoors(), snowing })),
+    stepIn("move", "touched", () => touched.felt(input.down, input.stick("look"), walker.speed() > 0.2)),
+    stepIn("move", "person", ({ dt }) => person.now?.(dt, !walker.indoors())),
+    stepIn("world", "point", ({ raw }) => aimed.point(Math.min(0.05, raw / 1000))),
+    stepIn("world", "wave", ({ dt, clock, now }) => restyle.wave(dt, clock, now)),
+    {
+      name: "neon",
+      phase: "world",
+      step: ({ now }) => {
+        layered("neon", now);
+        const pose = walker.pose(),
+          { ride, x, y } = pose;
+        screened(!ride && within(beds(x, y), x, y));
+        lampsLit(uni.uNight.value, me, {
+          pose,
+          taken: taken.now?.model,
+          flight: jet.now ? jet.now.kind : null,
+          heat: sky.heat,
+        });
       },
-      { name: "old", phase: "world", step: ({ now }) => layered("old", now) },
-      sight.step,
-      stepIn("world", "fit", () => sharpness.fit()),
-      stepIn("survey", "due", surveys.due),
-      stepIn("survey", "advance", surveys.advance),
-      ...scenery({
-        camera,
-        doors,
-        props,
-        beyond,
-        gardens,
-        sands,
-        shown,
-        groves: () =>
-          joined(
-            shown().map((t) => (t.older ?? t).grove),
-            gardens.now?.groves(),
-          ),
-        view: sight.view,
-        indoors: () => walker.indoors(),
-        whole: () => Boolean(lab.whole),
-        trip: walker.trip,
-        ready: () => curtain.phase === "open",
-      }),
-      ...lively,
-      stepIn("gate", "gate", ({ raw }) => {
-        clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
-      }),
-      stepIn("draw", "paint", () => clear && !probe.lacks("paint") && picture.draw()),
-      stepIn("draw", "dusk", ({ paged }) => paged && dusk.wants() && dusk.takes(renderer.domElement)),
-      stepIn("draw", "cutting", ({ now }) => cutting.drawn(now)),
-      stepIn("draw", "tell", () => tell.drawn()),
-      stepIn("draw", "keep", ({ now }) => picture.keep(now)),
-      stepIn("draw", "meet", ({ now, paged }) => {
-        if (still) return;
-        const free =
-          clear &&
-          curtain.phase === "open" &&
-          !paged &&
-          !walker.indoors() &&
-          !walker.trip() &&
-          !probe.lacks("life") &&
-          !probe.lacks("paint") &&
-          !probe.lacks("crowd");
-        meet(now / 1000, free, camera, walker.speed(), walker.walls(), crowd.now?.people, pipers.now?.rounds());
-      }),
-      stepIn("after", "sweep", ({ now }) => doors.open() && broom?.step(now)),
-      stepIn("after", "reveal", ({ raw, now, clock }) => reveal(raw, now, clock)),
-      stepIn("after", "measure", ({ raw, clock }) => curtain.phase === "open" && sharpness.measure(raw, clock)),
-      stepIn("after", "find", ({ now }) => find(now)),
-    ],
-    { safe, now: () => performance.now() },
-  );
+    },
+    { name: "old", phase: "world", step: ({ now }) => layered("old", now) },
+    sight.step,
+    stepIn("world", "fit", () => sharpness.fit()),
+    stepIn("survey", "due", surveys.due),
+    stepIn("survey", "advance", surveys.advance),
+    ...scenery({
+      camera,
+      doors,
+      props,
+      beyond,
+      gardens,
+      sands,
+      shown,
+      groves: () =>
+        joined(
+          shown().map((t) => (t.older ?? t).grove),
+          gardens.now?.groves(),
+        ),
+      view: sight.view,
+      indoors: () => walker.indoors(),
+      whole: () => Boolean(lab.whole),
+      trip: walker.trip,
+      ready: () => curtain.phase === "open",
+    }),
+    ...lively,
+    stepIn("gate", "gate", ({ raw }) => {
+      clear = doors.step(raw, city.busy.keys(), grown, homes.state, rest);
+    }),
+    stepIn("draw", "paint", () => clear && !probe.lacks("paint") && picture.draw()),
+    stepIn("draw", "dusk", ({ paged }) => paged && dusk.wants() && dusk.takes(renderer.domElement)),
+    stepIn("draw", "cutting", ({ now }) => cutting.drawn(now)),
+    stepIn("draw", "tell", () => tell.drawn()),
+    stepIn("draw", "keep", ({ now }) => picture.keep(now)),
+    stepIn("draw", "meet", ({ now, paged }) => {
+      if (still) return;
+      const free =
+        clear &&
+        curtain.phase === "open" &&
+        !paged &&
+        !walker.indoors() &&
+        !walker.trip() &&
+        !probe.lacks("life") &&
+        !probe.lacks("paint") &&
+        !probe.lacks("crowd");
+      meet(now / 1000, free, camera, walker.speed(), walker.walls(), crowd.now?.people, pipers.now?.rounds());
+    }),
+    stepIn("after", "sweep", ({ now }) => doors.open() && broom?.step(now)),
+    stepIn("after", "reveal", ({ raw, now, clock }) => reveal(raw, now, clock)),
+    stepIn("after", "measure", ({ raw, clock }) => curtain.phase === "open" && sharpness.measure(raw, clock)),
+    stepIn("after", "find", ({ now }) => find(now)),
+  ],
+  { safe, now: () => performance.now() },
+);
 gifts();
 const frames = framing({
   start,
