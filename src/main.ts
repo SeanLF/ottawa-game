@@ -44,11 +44,12 @@ import { faces } from "./people/faces";
 import { far } from "./far";
 import type { Sands } from "./beach/shore";
 import { folk } from "./people/folk";
-import { games, type Stage } from "./games";
+import { games } from "./games";
 import { wheel } from "./wheel";
 import { dry } from "./people/afoot";
 import { stands as levelAt } from "./people/level";
 import { during, shutAt } from "./road/shut";
+import { staging } from "./games/site.ts";
 import { bushes, within } from "./people/bushes";
 import { furniture } from "./furniture";
 import { houses } from "./houses";
@@ -66,7 +67,7 @@ import { placed as standing } from "./placed";
 import { fineTrees, sprout } from "./green/plants";
 import { aimer, flooring } from "./player/aim";
 import { hands } from "./player/hands";
-import { crouched, screened } from "./player/crouch.ts";
+import { screened } from "./player/crouch.ts";
 import { fair } from "./player/beat.ts";
 import { fade } from "./player/fade";
 import { around as shelter, boxesOf } from "./player/cover.ts";
@@ -87,7 +88,6 @@ import { sirens } from "./player/calls";
 import { rows } from "./player/move";
 import { player } from "./player/player";
 import type { Placement } from "./player/arrival";
-import { passes } from "./player/room";
 import { icecross } from "./icecross";
 import { self } from "./player/self";
 import type { TrailCells } from "./pistes/where";
@@ -114,7 +114,6 @@ import { left } from "./saves/left.ts";
 import { discover } from "./discover";
 import { happen, onHappen } from "./core/happens.ts";
 import { resting } from "./seats";
-import { away } from "./player/trip.ts";
 import { drinking } from "./drink";
 import { serves, shopping } from "./shops";
 import { tall } from "./core/solids";
@@ -153,7 +152,6 @@ import { toLocal } from "./core/frame";
 import { formerly, formerlyAt, type Named, streetAt } from "./road/streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
-import { stands } from "./taking/around";
 import { alarm } from "./traffic/alarm.ts";
 import { runaway } from "./street/runaway";
 import { emotes } from "./emotes";
@@ -167,11 +165,10 @@ import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concou
 import { portals } from "./transit/portals";
 import type { Stair } from "./stairs/flight";
 import { spiralAt, spirals } from "./stairs/spirals";
-import { overAt, pierce, rooming } from "./through";
-import { below } from "./through/open";
+import { pierce, rooming } from "./through";
 import { coaches } from "./transit/sight";
 import type { Through } from "./through/open";
-import { dig, part, passages, roofAt } from "./under";
+import { dig, part, passages } from "./under";
 import type { Dug } from "./under/dig";
 import { waterside } from "./water/life";
 import { marks as onWater } from "./water/marks.ts";
@@ -823,14 +820,6 @@ const sitting = resting(walker),
     free: (x, y) => !land.solid(x, y) && dry(floor, x, y),
     brings: (w) => takes.his(w),
   });
-const wall = (x: number, y: number): boolean => land.roof(x, y) > me.lift || !dry(floor, x, y);
-let gameWalks: number[][] = [];
-void walks().then(
-  (all) => {
-    gameWalks = all;
-  },
-  () => {},
-);
 const crashed = (() => {
   const heavy = (box: object): number => {
     const { fleet = "cars", model = fleet } = box as { fleet?: string; model?: string };
@@ -888,86 +877,35 @@ const crashed = (() => {
   };
   return { ...cars, met };
 })();
-const site: Stage = {
-    yard: (x, y, far) => gardens.now?.car(x, y, far) ?? null,
-    under: (x, y) => soil.under(x, y),
-    mall: halls,
-    house: () => walker.indoors(),
-    howLow: () => crouched().much,
-    floorLevel: () => (mall.now?.holds() ? (me.indoors ?? null) : null),
-    walks: () => gameWalks,
-    roads: ways,
-    water: (x, y) => land.wet(x, y) !== null,
-    highway: (x, y) => shutAt(x, y, floor.height(x, y) ?? 0),
-    crowd: () => crowd.now,
-    built: (x, y) => land.at(x, y) !== undefined,
-    player: () =>
-      away(walker.pose().trips, inDoors(), me.lift)
-        ? null
-        : { x: me.x, y: me.y, still: walker.speed() < 0.2, rides: walker.pose().ride !== null },
-    free: (x, y) => !land.solid(x, y) && dry(floor, x, y),
-    shops: (x, y) => blocks.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)?.signs ?? [],
-    view: {
-      scene,
-      camera,
-      breaks: {
-        struck: (from, to, reach) => (inDoors() ? null : knocks.struck(from, to, reach)),
-        pane: (at, to, much) => (inDoors() ? null : knocks.pane(at, to, much)),
-        warms: () => {
-          knocks.warms();
-        },
-      },
-      hit: (px, py) => hit(px, py),
-      ray: (from, way, far) => ray(from, way, far),
-      seize: (to) => pointer.seize(to),
-      wall,
-      push: (dx, dy) => {
-        if (passes(wall, me.x, me.y, me.x + dx, me.y + dy)) {
-          me.x += dx;
-          me.y += dy;
-        }
-      },
-    },
-    street: () => wheels.now,
+const site = staging({
+    land,
+    floor,
+    soil,
+    blocks,
+    walker,
+    frost,
+    scene,
+    camera,
+    gpu,
+    gardens,
+    crowd,
+    wheels,
+    buses,
+    stuff,
     vehicles,
-    pose: walker.pose,
-    turn: walker.turn,
-    throws: walker.throws,
-    thrownOut: walker.thrownOut,
-    pushes: walker.pushed,
-    rises: walker.rises,
-    machines: frost.small,
-    lends: frost.lends,
-    above: {
-      top: (x, y) => (land.height(x, y) ?? 0) + Math.max(0, land.roof(x, y)),
-      covered: () => {
-        const { z } = walker.pose(),
-          over = [deckAt(me.x, me.y), past() ? null : overAt(me.x, me.y)];
-        return inDoors() || roofAt(me.x, me.y, z) !== null || over.some((lid) => below(lid, z, 2));
-      },
-      buses: () => coaches(buses.now?.rides ?? []),
-    },
-    brings: (x, y, cut) => leave(x, y, true, {}, cut),
+    mall: () => mall.now,
+    halls,
+    indoor: () => indoor,
+    inDoors,
+    ways,
+    knocks: () => knocks,
+    hit: (px, py) => hit(px, py),
+    ray: (from, way, far) => ray(from, way, far),
+    seize: (to) => pointer.seize(to),
+    leave: (x, y, cut) => leave(x, y, true, {}, cut),
     open: () => curtain.phase === "open",
-    loaded: (x, y, hall) => {
-      if (hall) return justice.calls.ready(hall) && indoor?.at()?.ready() === true && gpu.drawn();
-      if (me.indoors !== null && me.indoors !== undefined) return indoor?.at()?.ready() === true;
-      return townAt(x, y);
-    },
-    docks: (to) => {
-      walker.binds(to !== null);
-      gpu.arrives();
-      if (to) {
-        Object.assign(me, { x: to.x, y: to.y, lift: 0, indoors: to.level, tilt: 0 });
-        walker.stand(to.z);
-        walker.turn(to.look);
-      }
-    },
-    rolling: () => [...(wheels.now?.rides ?? []), ...(buses.now?.rides ?? []), ...frost.small()],
-    stands: stands(() => stuff.now?.list),
-    ground: (x, y) => land.height(x, y) ?? me.lift,
-    posts: land.posts,
-  },
+    townAt: (x, y) => townAt(x, y),
+  }),
   play = games(site),
   takes = taking(site, (x, y) => buses.now?.offers(x, y) ?? [], { canal: () => canal.now, board: walker.sit });
 const bars = drinking({
