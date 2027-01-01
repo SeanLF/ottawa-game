@@ -16,7 +16,7 @@ import { type Hearth, hearths } from "./hearths";
 import { LOOKS } from "./looks.ts";
 import models from "./models.json";
 import type { Model } from "./models.ts";
-import { type Bed, addSlot, bedOf, setSlot, shapeIn } from "./batches.ts";
+import { type Bed, addSlot, bedOf, outlineOf, setSlot, shapeIn } from "./batches.ts";
 import { LOANED, loan } from "./loan";
 import { dressed, FARTHEST, here, LEVELS, type Level, levelAt, type Row, spread, unfold, type World } from "./rows";
 import { skin } from "./skin";
@@ -132,19 +132,20 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     return { wears, keys: { close: `${of}-close`, near: `${of}-near`, far: `${of}-far` } };
   };
   let shown = 0;
-  const firmed = outliner();
+  const firmed = outliner(),
+    bounds = new THREE.Box3();
   const loosens = (s: Standing): void => {
     if (s.firm) firm.drop(s.firm);
     s.firm = null;
   };
   const firms = (s: Standing): void => {
     loosens(s);
-    const { row, shown: key, z } = s,
-      shape = shapes.get(key),
+    const { row, shown: key, z, bed } = s,
+      id = bed.ids.get(key),
       size = spread(row.size),
       [wide, tall, deep] = size;
-    if (!shape?.boundingBox || z === null) return;
-    const reach = reachOf(shape.boundingBox, size);
+    if (id === undefined || z === null || !bed.mesh.getBoundingBoxAt(id, bounds)) return;
+    const reach = reachOf(bounds, size);
     if (!reach) return;
     s.firm = {
       x: row.x,
@@ -155,8 +156,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       deep,
       tall,
       reach,
-      hulls: () =>
-        firmed.hulls(key, tall, () => [[{ at: shape.attributes.position.array, index: shape.index?.array }, AS_MADE]]),
+      hulls: () => firmed.hulls(key, tall, () => [[outlineOf(bed.mesh, id), AS_MADE]]),
       live: () => !Object.hasOwn(live.get().thing, row.id) && here(row, !!me.dream, past(row.x, row.y)),
     };
     firm.add(s.firm);
@@ -255,10 +255,10 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
       const mark = now ? keys[now] : "",
         replaced = mark !== s.shown;
       if (replaced) {
+        const id = mark ? shapeIn(bed, mark, shapes) : null;
         s.shown = mark;
         firms(s);
         changed += 1;
-        const id = mark ? shapeIn(bed, mark, shapes) : null;
         if (id === null) {
           if (s.instance >= 0) bed.mesh.setVisibleAt(s.instance, false);
         } else {

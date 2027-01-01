@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Mesh } from "../core/outline.ts";
 import { room } from "../draw/batch.ts";
 import type { World } from "./rows.ts";
 
@@ -37,6 +38,11 @@ export const shapeIn = (
   const id = bed.mesh.addGeometry(g);
   bed.ids.set(key, id);
   return id;
+};
+export const outlineOf = (mesh: THREE.BatchedMesh, id: number): Mesh => {
+  const { indexStart, indexCount } = mesh.getGeometryRangeAt(id),
+    { attributes, index } = mesh.geometry;
+  return { at: attributes.position.array, index: index!.array.subarray(indexStart, indexStart + indexCount) };
 };
 export const addSlot = (bed: Bed, id: number, matrix: THREE.Matrix4): number => {
   const instance = bed.mesh.addInstance(id);

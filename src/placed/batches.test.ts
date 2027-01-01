@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { type Bed, addSlot, setSlot, shapeIn } from "./batches.ts";
+import { hullsOf } from "../core/outline.ts";
+import { type Bed, addSlot, outlineOf, setSlot, shapeIn } from "./batches.ts";
 import { type Level, LEVELS } from "./rows.ts";
 
 const MODELS = 40,
@@ -130,4 +131,16 @@ test("every visible slot keeps the range of its own model and size through arriv
       check(bed, rows, geoms);
     }
   }
+});
+
+test("a late collision query sees only the requested box after the batch grows", () => {
+  const mesh = new THREE.BatchedMesh(2, 48, 72),
+    box = new THREE.BoxGeometry(2, 2, 1).translate(0, 1, 0),
+    pose = { out: 0, side: 0, up: 0, turn: 0, size: 1 },
+    expected = hullsOf([[{ at: box.attributes.position.array, index: box.index!.array }, pose]]);
+  assert.ok(expected.length);
+  mesh.addGeometry(new THREE.BoxGeometry().translate(9, 1, 0));
+  const id = mesh.addGeometry(box);
+  mesh.setGeometrySize(70000, 100000);
+  assert.deepEqual(hullsOf([[outlineOf(mesh, id), pose]]), expected);
 });
