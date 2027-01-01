@@ -6,12 +6,10 @@ import { ASHLAR, BOARD, OAK, WHITE } from "../water/kinds";
 import { built } from "../water/stone";
 import { beam, BOTH, DREAM, heap, sweep, TODAY } from "../water/sweep";
 import { finder, opened, type Through, type Walls } from "./open";
-import { type Lamp, near } from "./lamps.ts";
 import rules from "./through.json";
 
 type Porch = Omit<Through, "ways" | "kind" | "whole" | "roof">;
-const at = new THREE.Matrix4(),
-  GLASS = 2,
+const GLASS = 2,
   none = () => null;
 const arched = (t: Through): boolean => rules.arched.includes(t.house),
   bare = (t: Through): boolean => rules.bare.includes(t.house) || arched(t);
@@ -84,18 +82,18 @@ export const rooming = (scene: THREE.Object3D, list: Through[]): THREE.Group => 
         beam(h, [x - rules.post / 2, y, foot], [x + rules.post / 2, y, foot], rules.post, top - foot, kind, foot, show);
   }
   if (h.index.length) group.add(built(h));
-  const lamp = new THREE.CylinderGeometry(wide / 2, wide / 2, tall, 20),
-    light = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(glow as [number, number, number])) });
-  for (const spots of near(
-    plain.flatMap((t) => t.lamps.map(([x, y]): Lamp => [x, y, t.z - tall / 2])),
-    rules.lamp.apart,
-  )) {
-    const m = new THREE.InstancedMesh(lamp, light, spots.length);
-    spots.forEach(([x, y, z], k) => {
-      m.setMatrixAt(k, at.makeTranslation(x, z, -y));
-    });
-    m.computeBoundingSphere();
-    group.add(m);
-  }
+  const spots = plain.flatMap((t) =>
+      t.lamps.map(([x, y]) => new THREE.Matrix4().makeTranslation(x, t.z - tall / 2, -y)),
+    ),
+    m = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(wide / 2, wide / 2, tall, 20),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(...(glow as [number, number, number])) }),
+      spots.length,
+    );
+  spots.forEach((o, k) => {
+    m.setMatrixAt(k, o);
+  });
+  m.computeBoundingSphere();
+  group.add(m);
   return group;
 };

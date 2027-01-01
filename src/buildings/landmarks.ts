@@ -30,7 +30,6 @@ import halls from "../transit/halls.json" with { type: "json" };
 import looks from "../parts/looks.json" with { type: "json" };
 import { fileOf } from "../stone/coursed";
 import { loadLevel, type Level as ModelLevel } from "./landmark-model";
-import { thinnedFor } from "./thin.ts";
 import { works } from "./works";
 import { quieten } from "../neon/quiet";
 import { world } from "../core/world";
@@ -227,7 +226,6 @@ export const landmarks = async (scene: THREE.Scene) => {
           thing.updateMatrix();
           thing.updateMatrixWorld(true);
         }
-        if (thing.visible) thinnedFor(thing, uni.uMe.value, high);
       }
     }
     for (const { mark, tag, rank } of wants.sort((a, b) => a.rank - b.rank)) {
