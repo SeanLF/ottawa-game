@@ -1,4 +1,4 @@
-import { MeshoptSimplifier } from "meshoptimizer";
+import { MeshoptSimplifier } from "meshoptimizer/simplifier";
 import { joined } from "./along.ts";
 import rules from "./kerb.json" with { type: "json" };
 
