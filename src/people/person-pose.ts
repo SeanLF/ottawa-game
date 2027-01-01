@@ -1,4 +1,5 @@
 import type { Node } from "three/webgpu";
+import aboard from "./aboard.json" with { type: "json" };
 import { attribute, float, If, int, ivec2, mix, smoothstep, vec2, vec3, vec4 } from "three/tsl";
 import type { Bones } from "../draw/blocks/pose.ts";
 import { MOST } from "./gaze.ts";
@@ -138,6 +139,9 @@ export const crowdPose = ({
 export const seatedPose = (bones: Bones, row: F, { p, n, phase, time }: { p: V3; n: V3; phase: F; time: F }) => {
   const pose = posed(bones, row),
     at = pose(vec4(p, 1)).toVar(),
-    sway = vec2(time.mul(1.1), time.mul(1.7)).add(phase).sin().mul(vec2(0.012, 0.007), at.y.max(0).pow(2));
+    sway = vec2(time.mul(1.1), time.mul(1.7))
+      .add(phase)
+      .sin()
+      .mul(vec2(aboard.sway.across, aboard.sway.along), at.y.max(0).pow(2));
   return { at: at.add(vec3(sway.x, 0, sway.y)), up: pose(vec4(n, 0)) };
 };

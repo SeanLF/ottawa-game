@@ -1,7 +1,7 @@
 import type { BufferGeometry, MeshStandardNodeMaterial, Node } from "three/webgpu";
 
 type BodySpec = {
-  interior: { seats: number[]; bulkhead?: number };
+  interior: { seats: number[]; bulkhead?: number; drop?: number; wheel?: { radius: number; up: number; ahead: number } };
   cabin: { cowl: number; deck: number; rail: number[]; inset: number };
   cargo?: unknown;
   wheelRadius: number;

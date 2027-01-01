@@ -1,10 +1,10 @@
 {
   "smooth": {
-    "sedan": { "spec": "sedan", "along": 0.25, "rear": 0.25 },
-    "suv": { "spec": "suv", "along": 0.25, "rear": 0.25 },
-    "hatch": { "spec": "suv", "scale": [0.89, 0.85, 0.93], "along": 0.25, "rear": 0.25 },
-    "taxi": { "spec": "taxi", "along": 0.04, "rear": 0.78 },
-    "police-suv": { "spec": "suv", "along": 0, "rear": 0 },
+    "sedan": { "drop": 0.13, "spec": "sedan", "along": 0.25, "rear": 0.25 },
+    "suv": { "drop": 0.07, "spec": "suv", "along": 0.25, "rear": 0.25 },
+    "hatch": { "drop": 0.245, "spec": "suv", "scale": [0.89, 0.85, 0.93], "along": 0.25, "rear": 0.25 },
+    "taxi": { "drop": 0.135, "spec": "taxi", "along": 0.04, "rear": 0.78 },
+    "police-suv": { "drop": 0.07, "spec": "suv", "along": 0, "rear": 0 },
     "pickup": { "spec": "pickup", "along": 0.25, "rear": 0 },
     "van": { "spec": "van", "along": 0.25, "rear": 0 }
   }
