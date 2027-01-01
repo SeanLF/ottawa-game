@@ -1,0 +1,76 @@
+import * as THREE from "three";
+import { me, sunWay, uni } from "../core/core";
+import { happen, onHappen } from "../core/happens.ts";
+import { world } from "../core/world";
+import * as justice from "../inside/justice";
+import { alarm } from "../traffic/alarm.ts";
+import type { buildings } from "../inside/buildings";
+
+interface Late {
+  readonly now: unknown;
+}
+
+export const opensLab = (
+  lab: Record<string, unknown>,
+  {
+    indoor,
+    knocks,
+    stuff,
+    wheels,
+    crowd,
+    loads,
+    gpu,
+    scene,
+    walker,
+    land,
+    frost,
+    shadows,
+    ...more
+  }: {
+    indoor: () => ReturnType<typeof buildings> | null;
+    knocks: () => unknown;
+    stuff: Late;
+    wheels: Late;
+    crowd: Late;
+    loads: () => unknown;
+    gpu: { census: (scene: THREE.Scene) => unknown };
+    scene: THREE.Scene;
+    walker: { trip: unknown; turn: unknown; drowned: unknown };
+    land: { solid: unknown };
+    frost: { swept: unknown };
+    shadows: { drawn: unknown };
+  } & Record<string, unknown>,
+): void => {
+  Object.assign(window, {
+    lab: Object.assign(lab, {
+      alarm,
+      justice,
+      shops: () => indoor()?.shops() ?? [],
+      now: () => uni.uT.value,
+      happen,
+      onHappen,
+      knocks,
+      street: () => stuff.now,
+      loads,
+      traffic: () => wheels.now,
+      people: () => crowd.now,
+      census: () => gpu.census(scene),
+      swept: frost.swept,
+      scene,
+      indoor: () => indoor()?.at() ?? null,
+      THREE,
+      me,
+      land,
+      solid: land.solid,
+      trip: walker.trip,
+      walker,
+      turn: walker.turn,
+      drowned: walker.drowned,
+      world,
+      cast: shadows.drawn,
+      sunWay,
+      frost,
+      ...more,
+    }),
+  });
+};

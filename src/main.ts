@@ -31,7 +31,7 @@ import { gate } from "./city/stream";
 import { terrain } from "./city/terrain";
 import { input } from "./core/controls";
 import { probing } from "./draw/probe";
-import { ask, CELL, drain, HALF, lean, lifts, me, name, sunWay, still, uni } from "./core/core";
+import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./core/core";
 import { Marked, whileMarked } from "./core/marked.ts";
 import { crashes } from "./crash";
 import { cursor, type Hit } from "./page/cursor";
@@ -58,8 +58,10 @@ import type { Stand } from "./inside/rooms";
 import { around } from "./core/around";
 import { landmarks } from "./buildings/landmarks";
 import { lights as projections } from "./lights";
-import { empty } from "./core/leave";
-import { aside, buildOf, upToDate } from "./page/news";
+import { buildOf } from "./page/news";
+import { leaving } from "./page/leaving.ts";
+import { pageFiles, touching, updating } from "./shell/updates.ts";
+import { opensLab } from "./checks/lab.ts";
 import { placed as standing } from "./placed";
 import { sprout } from "./green/plants";
 import { aimer, flooring } from "./player/aim";
@@ -106,16 +108,10 @@ import { honours } from "./feats";
 import { purse } from "./purse";
 import { money } from "./purse/rules.ts";
 import { saves } from "./saves";
-import { left } from "./saves/left.ts";
 import { discover } from "./discover";
-import { happen, onHappen } from "./core/happens.ts";
 import { resting } from "./seats";
 import { drinking } from "./drink";
 import { serves, shopping } from "./shops";
-import { arrived } from "./shell/link.ts";
-import { moveOn } from "./shell/move";
-import { onRelease } from "./shell/here.ts";
-import { newer, seldom, touches, unseen } from "./shell/newer.ts";
 import { sweep } from "./shell/sweep";
 import { fuses } from "./draw/fuse";
 import { faultOf } from "./shell/faults";
@@ -125,9 +121,8 @@ import { bodiesOf } from "./shell/named";
 import { tell } from "./shell/tell.ts";
 import { shade } from "./sky/shade";
 import { detailChoice, handheld, phone, spare, tablet } from "./detail/settings";
-import { awake as staysOn } from "./detail/awake.ts";
 import { heldSystems } from "./detail/hold.ts";
-import { blinded, endings, falling, renewed, small as shrinks } from "./detail/fell.ts";
+import { blinded, endings, falling, small as shrinks } from "./detail/fell.ts";
 import limits from "./visit/limits.json";
 import { nextHour } from "./sky/hours.ts";
 import { clockwork } from "./sky/skies";
@@ -145,7 +140,6 @@ import { toLocal } from "./core/frame";
 import { formerly, formerlyAt, type Named, streetAt } from "./road/streets";
 import { alarms } from "./harm/alarm";
 import { taking } from "./taking";
-import { alarm } from "./traffic/alarm.ts";
 import { runaway } from "./street/runaway";
 import { emotes } from "./emotes";
 import { witness } from "./street/witness";
@@ -190,7 +184,7 @@ import { powers } from "./player/powers";
 import { tells } from "./player/told";
 import { yards } from "./yards";
 import { beaches } from "./beach";
-import { PUBLIC, way } from "./core/ways.ts";
+import { way } from "./core/ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
@@ -1156,106 +1150,16 @@ input.on("crouch", walker.crouches);
 input.on("bail", walker.bail);
 clockwork();
 
-const touched = touches(),
-  SELDOM = 600_000;
-for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"])
-  addEventListener(kind, touched.touch, { capture: true, passive: true });
-addEventListener(
-  "pointermove",
-  (e) => {
-    if (e.movementX || e.movementY) touched.touch();
-  },
-  true,
-);
-if (handheld) staysOn(touched.quiet);
-const mine = new Set(
-  [...document.querySelectorAll("script[src], link[href]")].map(
-    (e) => e.getAttribute("src") ?? e.getAttribute("href") ?? "",
-  ),
-);
-if (!still) {
-  const address = arrived(location.search);
-  if (address !== null) history.replaceState(null, "", location.pathname + address);
-  let line: EventSource | null = null;
-  const listen = () => {
-    if (PUBLIC) return;
-    line?.close();
-    line = new EventSource(aside("/news", location));
-    for (const name of ["fresh", "build"]) line.addEventListener(name, () => check());
-  };
-  const playing = (): boolean =>
-    world.get().game !== "none" || walker.pose().ride !== null || !!walker.trip() || takes.law.leaves() > 0;
-  setInterval(() => {
-    newer.calm(!playing());
-  }, 1000);
-  const newest = upToDate({
+const touched = touching(),
+  mine = pageFiles();
+if (!still)
+  updating({
     mine,
-    ask: async () => {
-      const r = await fetch("/", { cache: "no-store", signal: AbortSignal.timeout(4000) });
-      return r.ok ? r.text() : "";
-    },
-    may: () =>
-      unseen({
-        hidden: document.hidden,
-        quiet: touched.quiet(),
-        playing: playing(),
-        later: newer.get().later,
-        held: handheld && curtain.phase === "open",
-      }),
-    waits: newer.wait,
-    asked: () => newer.get().asked,
-    reload: () => {
-      if (handheld) renewed();
-      moveOn(
-        () => !newer.get().asked && tell.writing(),
-        (step) => {
-          console.warn("update:", step);
-          void live.send(faultOf(`update: ${step}`, buildOf(mine)));
-        },
-      );
-    },
-    stillHere: () => {
-      window.stop();
-      listen();
-      live.follow();
-    },
+    touched,
+    walker,
+    leaves: () => takes.law.leaves(),
+    open: () => curtain.phase === "open",
   });
-  const check = (): void => {
-    if (newer.get().asked || !tell.writing()) void newest();
-  };
-  newer.on(() => {
-    if (newer.get().asked) check();
-  });
-  listen();
-  setInterval(check, PUBLIC ? SELDOM : 5000);
-  onRelease(() => {
-    setTimeout(check, 5000 + Math.random() * 25000);
-  });
-  for (const back of ["focus", "pageshow", "visibilitychange"])
-    addEventListener(back, PUBLIC ? seldom(check, SELDOM) : check);
-  addEventListener("pagehide", () => {
-    if (!left.now) sessionStorage.setItem("me", JSON.stringify(me));
-  });
-}
-addEventListener(
-  "pagehide",
-  () => {
-    beat.stop();
-    if (!still && !left.now && curtain.phase === "open") {
-      picture.paint();
-      cover.keep(picture.shot());
-    }
-    empty([blocks, [...scene.children]], (o) => ("isMaterial" in o ? renderer.properties.get(o) : null));
-    scene.clear();
-    renderer.dispose();
-    canvas.width = canvas.height = 1;
-  },
-  { once: true },
-);
-addEventListener("pageshow", ({ persisted }) => {
-  if (persisted) location.reload();
-});
-
 const picture = pictures({
   canvas,
   scene,
@@ -1266,6 +1170,15 @@ const picture = pictures({
   sorts: () => sorts,
   log: () => log,
   shown: () => curtain.phase === "open",
+});
+leaving({
+  beat,
+  picture,
+  open: () => curtain.phase === "open",
+  blocks,
+  scene,
+  renderer,
+  canvas,
 });
 saves.sees({
   picture: () => {
@@ -1363,49 +1276,32 @@ const nerd = stats(renderer, gpu.real, () => ({
   start = performance.now();
 input.on("stats", nerd.cycle);
 if (still)
-  Object.assign(window, {
-    lab: Object.assign(lab, {
-      alarm,
-      justice,
-      shops: () => indoor?.shops() ?? [],
-      now: () => uni.uT.value,
-      happen,
-      onHappen,
-      knocks: () => knocks,
-      street: () => stuff.now,
-      crashed,
-      loads: () => loads,
-      traffic: () => wheels.now,
-      people: () => crowd.now,
-      takes,
-      census: () => gpu.census(scene),
-      swept: frost.swept,
-      renderer,
-      scene,
-      mall: halls,
-      indoor: () => indoor?.at() ?? null,
-      homes,
-      tiles: blocks,
-      camera,
-      THREE,
-      hit,
-      pointer,
-      beat,
-      me,
-      land,
-      floor,
-      solid: land.solid,
-      wallAt,
-      trip: walker.trip,
-      walker,
-      turn: walker.turn,
-      drowned: walker.drowned,
-      world,
-      cast: shadows.drawn,
-      sunWay,
-      frost,
-      seen,
-    }),
+  opensLab(lab, {
+    indoor: () => indoor,
+    knocks: () => knocks,
+    stuff,
+    crashed,
+    loads: () => loads,
+    wheels,
+    crowd,
+    takes,
+    gpu,
+    renderer,
+    scene,
+    mall: halls,
+    homes,
+    tiles: blocks,
+    camera,
+    hit,
+    pointer,
+    beat,
+    land,
+    floor,
+    wallAt,
+    walker,
+    frost,
+    shadows,
+    seen,
   });
 
 const HOLD: ReadonlySet<string> = new Set(heldSystems(lean, me.dream));
