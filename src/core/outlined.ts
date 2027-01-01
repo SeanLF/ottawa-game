@@ -203,19 +203,19 @@ export const nearestIn = (one: Outlined, x: number, y: number): { x: number; y: 
 export const outlined = () => {
   const cells = new Map<number, Set<Outlined>>(),
     slot = (v: number): number => Math.floor(v / GRID);
-  const over = (x: number, y: number, room: number): Set<Outlined>[] => {
-    const out: Set<Outlined>[] = [];
+  const over = (x: number, y: number, room: number): [key: number, cell: Set<Outlined>][] => {
+    const out: [number, Set<Outlined>][] = [];
     for (let i = slot(x - room); i <= slot(x + room); i += 1)
       for (let j = slot(y - room); j <= slot(y + room); j += 1) {
         const key = (i + 32768) * 65536 + j + 32768,
           had = cells.get(key);
-        if (had) out.push(had);
+        if (had) out.push([key, had]);
       }
     return out;
   };
   const around = (x: number, y: number, room: number): Set<Outlined> => {
     const found = new Set<Outlined>();
-    for (const cell of over(x, y, room))
+    for (const [, cell] of over(x, y, room))
       for (const one of cell)
         if (Math.max(Math.abs(one.x - x), Math.abs(one.y - y)) < one.reach + room && one.live()) found.add(one);
     return found;
@@ -231,7 +231,7 @@ export const outlined = () => {
         }
     },
     drop: (one: Outlined): void => {
-      for (const cell of over(one.x, one.y, one.reach)) cell.delete(one);
+      for (const [key, cell] of over(one.x, one.y, one.reach)) if (cell.delete(one) && !cell.size) cells.delete(key);
     },
     asks: (x: number, y: number, room: number): void => {
       for (const one of around(x, y, room)) ringsOf(one);
