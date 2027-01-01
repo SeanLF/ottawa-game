@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { patient, ready, tries } from "./ready.ts";
+import { alongside, patient, ready, tries } from "./ready.ts";
 
 test("room pieces are dressed and their textures initialized before attachment", () => {
   const scene = new THREE.Scene(),
@@ -216,4 +216,55 @@ test("a hall left while its shops wait for the list stays empty when the list co
   await answers();
   shop.frames(10);
   assert.deepEqual(shop.got, []);
+});
+
+test("work side by side goes on while the other waits, and the one that matters now goes first", () => {
+  const done: string[] = [];
+  let open = false,
+    matters = 0;
+  const works = [
+      (function* () {
+        while (!open) yield "wait" as const;
+        done.push("walls");
+        matters = 1;
+        yield "more" as const;
+        done.push("upper floor");
+      })(),
+      (function* () {
+        for (const one of ["shelves", "goods", "light"]) {
+          done.push(one);
+          yield "more" as const;
+        }
+      })(),
+    ],
+    all = alongside(works, () => matters);
+  all.next();
+  assert.deepEqual(done, ["shelves"]);
+  open = true;
+  while (!all.next().done);
+  assert.deepEqual(done, ["shelves", "walls", "goods", "light", "upper floor"]);
+});
+
+test("two lines of work compile only what is their own", async () => {
+  const compiled: THREE.Mesh[][] = [],
+    scene = new THREE.Scene(),
+    [wall, shelf] = [new THREE.Mesh(), new THREE.Mesh()],
+    prep = ready(
+      { initTexture: () => {} },
+      scene,
+      new THREE.Camera(),
+      () => undefined,
+      (_, __, batch) => {
+        compiled.push(batch);
+        return Promise.resolve();
+      },
+    ),
+    [walls, wares] = [prep.line(), prep.line()];
+  prep.add(walls.into(scene)(wall), wares.into(scene)(shelf), wares.shaders(), walls.shaders());
+  for (let k = 0; k < 4; k += 1) {
+    prep.run(20, true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  assert.deepEqual(compiled, [[shelf], [wall]]);
+  assert.equal(prep.compiling(), false);
 });
