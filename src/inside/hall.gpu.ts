@@ -116,7 +116,13 @@ const visit = async (id: string) => {
     )
     .toEqual({ pots: stage.plants.length, bare: 0 });
   const { signs, plants, seats, pots } = stood() as ReturnType<typeof shown>;
-  return { leave: one.drop, pictures: [...signs, ...plants], seats, counts: { signs: signs.length, pots } };
+  return {
+    leave: one.drop,
+    room: seen.room,
+    pictures: [...signs, ...plants],
+    seats,
+    counts: { signs: signs.length, pots },
+  };
 };
 test("three halls left behind hold no picture, and each comes back whole", async () => {
   const counts = new Map<string, unknown>();
@@ -146,4 +152,15 @@ test("a hall left behind takes no picture from one that still stands", async () 
   expect(gone).toEqual(new Set(goes.pictures));
   stays.leave();
   expect(gone).toEqual(new Set([...stays.pictures, ...goes.pictures]));
+}, 60000);
+test("a gun somebody drew in a hall is his, and the hall does not end it", async () => {
+  const { leave, room } = await visit(VISITED[0]),
+    gone = vi.fn(),
+    gun = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+  gun.geometry.addEventListener("dispose", gone);
+  gun.material.addEventListener("dispose", gone);
+  room?.add(gun);
+  expect(gun.parent).not.toBe(null);
+  leave();
+  expect(gone).not.toHaveBeenCalled();
 }, 60000);

@@ -157,8 +157,8 @@ export const inside = async (
       const r = walk.room(x, y, z);
       return r && me.dream ? (renamed.get(r) ?? r) : r;
     };
-  scene.add(sets.today.all, sets.dream.all);
-  const stays = new Set(scene.children);
+  const lamps = new THREE.Group();
+  scene.add(sets.today.all, sets.dream.all, lamps);
   const settle = function* (all: Promise<unknown>[]): Work {
     let left = all.length;
     for (const p of all)
@@ -191,11 +191,7 @@ export const inside = async (
       maps = both.flatMap(({ map }) => map ?? []);
     prep.stop();
     companies.end(scene);
-    const old = taken(
-      scene,
-      stays,
-      both.flatMap((one) => [one.shell, one.rest]),
-    );
+    const old = taken([lamps, ...both.flatMap((one) => [one.shell, one.rest])]);
     const wear = [...worn],
       others = [...brought, ...maps];
     prep.add(
@@ -350,8 +346,7 @@ export const inside = async (
     if (first) {
       const lamp = new THREE.DirectionalLight(0xfff3e0, 0.55);
       lamp.position.set(0.4, 1, 0.3);
-      prep.light(new THREE.HemisphereLight(0xfff6ea, 0xf2ebe1, 1.12));
-      prep.light(lamp);
+      lamps.add(new THREE.HemisphereLight(0xfff6ea, 0xf2ebe1, 1.12), lamp);
       document.body.dataset.hallFrom = `${Math.round(performance.now())}`;
       prep.add(surroundings(renderer, scene));
     }
@@ -496,4 +491,4 @@ export const inside = async (
 };
 type Mall = Awaited<ReturnType<typeof inside>>;
 type Extra = "afterHours" | "hall" | "leave" | "wants";
-export type Inside = Omit<Mall, Extra> & Partial<Pick<Mall, Extra>> & { shop?: string };
+export type Inside = Omit<Mall, Extra> & Partial<Pick<Mall, Extra>> & { shop?: string; gone?: () => boolean };

@@ -25,23 +25,23 @@ test("what a place made is let go, what other places use stays", () => {
     many = sees(new THREE.InstancedMesh(leaf, wood, 3)),
     home = new THREE.Group().add(new THREE.Mesh(own, plain), new THREE.Group().add(many));
   lasting.add(leaf).add(bark);
-  for (const _ of release(taken(new THREE.Scene(), new Set(), [home]), [plain, wood], []))
-    assert.equal(home.children.length, 0);
+  for (const _ of release(taken([home]), [plain, wood], [])) assert.equal(home.children.length, 0);
   assert.deepEqual(gone, new Set([own, many, picture, plain, wood]));
   assert.equal(home.children.length, 0);
 });
 
-test("the doors stay in an emptied place, the people do not", () => {
+test("what others put into the room stays there whole", () => {
   const { gone, sees } = watched(),
     scene = new THREE.Scene(),
-    door = new THREE.Mesh(),
-    shape = sees(new THREE.BoxGeometry()),
-    crowd = sees(new THREE.InstancedMesh(shape, new THREE.MeshBasicMaterial(), 2));
-  scene.add(door);
-  const stays = new Set<THREE.Object3D>(scene.children);
-  scene.add(crowd, new THREE.HemisphereLight());
-  const out = taken(scene, stays, []);
-  assert.deepEqual(scene.children, [door]);
-  for (const _ of release(out, [], []));
-  assert.deepEqual(gone, new Set([crowd]));
+    home = new THREE.Group(),
+    skin = new THREE.MeshBasicMaterial(),
+    goose = new THREE.Mesh(sees(new THREE.BoxGeometry()), skin),
+    guards = sees(new THREE.InstancedMesh(goose.geometry, skin, 2));
+  scene.add(home);
+  scene.add(goose, guards);
+  home.add(new THREE.Mesh());
+  for (const _ of release(taken([home]), [], []));
+  assert.deepEqual(scene.children, [home, goose, guards]);
+  assert.equal(home.children.length, 0);
+  assert.equal(gone.size, 0);
 });

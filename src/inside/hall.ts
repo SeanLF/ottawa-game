@@ -513,6 +513,7 @@ export const hall = (
     plan,
     hall: h.id,
     begin,
+    gone: () => gone,
     souls: (z): Souls => ({ folk: crowds.find((c) => c.level === story(z).level)?.folk ?? null, standers }),
     lane: (x, y, z) => {
       const l = base.lane(x, y, z);
@@ -618,7 +619,8 @@ export const hall = (
       banks.delete(bank);
       outdoors.remove(doors.own);
       for (const one of brought) one.dispose();
-      for (const one of [scene, doors.own, ...inHand])
+      const mine = [all, high, green, doors.street];
+      for (const one of [...mine, doors.own, ...inHand])
         one.traverse((o) => {
           if (o instanceof THREE.InstancedMesh) o.dispose();
           else if (o instanceof THREE.Mesh) {
@@ -626,7 +628,7 @@ export const hall = (
             (o.material as THREE.Material).dispose();
           }
         });
-      scene.clear();
+      scene.remove(...mine, base.pin.own, sky, sun);
     },
   };
 };

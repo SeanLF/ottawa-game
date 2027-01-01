@@ -37,3 +37,32 @@ test("a crowd that did not come is asked for again", async () => {
   await settled();
   assert.equal((await all.of(scene, "people", crowd([], "next"))).name, "next");
 });
+test("a crowd whose guards still walk their round ends with the round, and not with the hall", async () => {
+  const log: string[] = [],
+    all = crowdsIn(),
+    hall = {};
+  const people = all.of(hall, "people", crowd(log, "people")),
+    round = all.holds(hall, "people");
+  await all.of(hall, "props", crowd(log, "props"));
+  all.end(hall);
+  assert.deepEqual(log, ["props"]);
+  round();
+  await people;
+  await settled();
+  assert.deepEqual(log, ["props", "people"]);
+  round();
+  assert.equal(log.length, 2);
+});
+test("a hall that comes back while guards hold its crowd takes the same one and keeps it", async () => {
+  const log: string[] = [],
+    all = crowdsIn(),
+    hall = {};
+  const first = await all.of(hall, "people", crowd(log, "first")),
+    round = all.holds(hall, "people");
+  all.end(hall);
+  assert.equal(await all.of(hall, "people", crowd(log, "second")), first);
+  round();
+  assert.deepEqual(log, []);
+  all.end(hall);
+  assert.deepEqual(log, ["first"]);
+});

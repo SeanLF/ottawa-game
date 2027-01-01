@@ -8,16 +8,10 @@ interface Gone {
 const lets = (one: Gone): void => {
   if (!lasting.has(one)) one.dispose();
 };
-export const taken = (
-  scene: THREE.Scene,
-  stays: ReadonlySet<THREE.Object3D>,
-  homes: readonly THREE.Object3D[],
-): { own: THREE.Object3D[]; guests: THREE.Object3D[] } => {
-  const own = homes.flatMap((home) => [...home.children]),
-    guests = scene.children.filter((o) => !stays.has(o));
+export const taken = (homes: readonly THREE.Object3D[]): THREE.Object3D[] => {
+  const own = homes.flatMap((home) => [...home.children]);
   for (const home of homes) home.clear();
-  for (const o of guests) scene.remove(o);
-  return { own, guests };
+  return own;
 };
 const meshes = (all: readonly THREE.Object3D[]): THREE.Mesh[] => {
   const out: THREE.Mesh[] = [];
@@ -28,11 +22,10 @@ const meshes = (all: readonly THREE.Object3D[]): THREE.Mesh[] => {
   return out;
 };
 export const release = function* (
-  { own, guests }: ReturnType<typeof taken>,
+  own: readonly THREE.Object3D[],
   worn: Iterable<THREE.Material>,
   others: Iterable<Gone>,
 ): Work {
-  for (const o of meshes(guests)) if (o instanceof THREE.InstancedMesh) o.dispose();
   for (const o of meshes(own)) {
     if (o instanceof THREE.InstancedMesh) o.dispose();
     lets(o.geometry as THREE.BufferGeometry);

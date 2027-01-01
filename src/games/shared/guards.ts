@@ -1,5 +1,6 @@
 import * as T from "three";
 import { company } from "../../people/bodies";
+import { crowds } from "../../people/crowds.ts";
 import { me } from "../../core/core";
 import { WORN } from "../../people/clothes";
 import uniforms from "../../taking/drivers.json";
@@ -29,7 +30,9 @@ const CALM = "#e08600",
 const hex = (v: string): number => Number.parseInt(v.slice(1), 16);
 
 export const guards = async (scene: T.Scene, ground: Ground, rounds: readonly Round[]) => {
-  const draw = await company(scene, true),
+  const coming = company(scene, true),
+    leaves = crowds.holds(scene, "people"),
+    draw = await coming,
     { bodies, coat, second, leather } = uniforms.clothes.guard,
     matrix = new T.Matrix4();
   const kinds = bodies.slice(0, 2).map((id) => draw.all.findIndex((body) => body.id === id)),
@@ -91,6 +94,7 @@ export const guards = async (scene: T.Scene, ground: Ground, rounds: readonly Ro
       list.filter((g) => g.sure > TELLS).map((g) => me.look - Math.atan2(g.y - y, g.x - x)),
     stop: (): void => {
       draw.begin();
+      leaves();
       for (const lamp of lamps) {
         lamp.removeFromParent();
         lamp.geometry.dispose();
