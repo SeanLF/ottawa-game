@@ -34,7 +34,7 @@ import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./cor
 import { Marked, whileMarked } from "./core/marked.ts";
 import { crashes } from "./crash";
 import { daylight } from "./sky/daylight";
-import { type Deck, deckAt, lay, younger } from "./bridge/decks";
+import { type Deck, deckAt } from "./bridge/decks";
 import { footing } from "./people/footing";
 import { faces } from "./people/faces";
 import { far } from "./far";
@@ -140,7 +140,8 @@ import { remarks } from "./you/notices.ts";
 import { traffic } from "./traffic/traffic";
 import { assembly } from "./core/system.ts";
 import { ageing } from "./old/ageing.ts";
-import { buildBridges } from "./bridge/building.ts";
+import { barriersOf } from "./player/rails.ts";
+import { bridgeIndex, buildBridges } from "./bridge/building.ts";
 import { raising } from "./city/raising.ts";
 import { surroundings } from "./wild/around.ts";
 import { around as physical } from "./physics/around.ts";
@@ -255,7 +256,7 @@ const afterwards = <T>(name: string, make: () => Promise<T>): { now: T | null } 
 const centred = afterwards("centred", () =>
   json<{ outline: [x: number, y: number][][] }>(way("/indoor")).then((plan) => plan.outline),
 );
-const decks: Deck[] = [],
+const decks = bridgeIndex(barriersOf),
   blocks = new Marked<string, Block>();
 const put = shell(scene, blocks);
 const old = ageing({
@@ -305,38 +306,37 @@ if (ask.has("corner"))
   (await import("./shell/corner")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
 const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.port.people() });
 const seen = gpu.look(day.light, heaven.sun);
-const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) => {
-  decks.push(...l.decks);
-  for (const d of decks) lay(d, younger(d));
-});
+const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) =>
+  buildBridges(decks, l.decks, { scene, stands: (held) => doors.stands(held), land: outskirts, wait }),
+);
 const sunk: THREE.Group[] = [];
-const steps = json<Stair[]>(way("/stairs")),
-  dug = Promise.all([
-    json<Dug>(way("/under"))
-      .then(
-        (d) => {
-          dig(withHalls(d));
-        },
-        () => {},
-      )
-      .then(() => steps)
-      .then(
-        (l) => {
-          sunk.push(stairs(scene, settle([...l, ...stations.flatMap(stairsOf)])), portals(scene));
-        },
-        () => {},
-      )
-      .then(() => {
-        sunk.push(passages(scene, part(stairAt, doorAt)));
-      }),
-    json<Through[]>(way("/through")).then(
-      (l) => {
-        sunk.push(rooming(scene, pierce(l)));
+const underground = (steps: Promise<Stair[]>) =>
+  json<Dug>(way("/under"))
+    .then(
+      (d) => {
+        dig(withHalls(d));
       },
       () => {},
-    ),
-  ]);
-void laid.then(() => buildBridges({ scene, stands: (held) => doors.stands(held), land: outskirts, decks, wait }));
+    )
+    .then(() => steps)
+    .then(
+      (l) => {
+        sunk.push(stairs(scene, settle([...l, ...stations.flatMap(stairsOf)])), portals(scene));
+      },
+      () => {},
+    )
+    .then(() => {
+      sunk.push(passages(scene, part(stairAt, doorAt)));
+    });
+const dug = Promise.all([
+  underground(json<Stair[]>(way("/stairs"))),
+  json<Through[]>(way("/through")).then(
+    (l) => {
+      sunk.push(rooming(scene, pierce(l)));
+    },
+    () => {},
+  ),
+]);
 let roads: Named[] = [];
 const ways = (): Named[] => (past() ? formerly(toLocal) : roads);
 void json<Named[]>(way("/names")).then((l) => {
@@ -947,7 +947,7 @@ const ui = chrome({
   still,
   tiles: blocks,
   busy: city.busy,
-  decks,
+  decks: decks.names,
   go: leave,
   enter: walker.enter,
   arrive,
