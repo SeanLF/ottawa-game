@@ -14,7 +14,8 @@ let listens: ((heard: (yes: boolean) => void) => void) | null = null,
   players: Player[] = [],
   air: HTMLAudioElement | null = null,
   band: (Player & { side: StereoPannerNode }) | null = null;
-export const silent = (): boolean => new URLSearchParams(location.search).has("still");
+export const silent = (search = location.search, driven = navigator.webdriver): boolean =>
+  driven || new URLSearchParams(search).has("still");
 export const ear = (): AudioContext | null => (c?.state === "running" ? c : null);
 export const player = (): Player | null => (ear() && players.find(({ free }) => free)) || null;
 export const aerial = (): HTMLAudioElement | null => (ear() ? air : null);
