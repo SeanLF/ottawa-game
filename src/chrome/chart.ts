@@ -2,7 +2,8 @@ import { Map as Chart, Marker, setWorkerCount, setWorkerUrl, type LngLat, type M
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { World } from "../page/chrome";
-import { spare, tablet } from "../detail/settings";
+import { lighter } from "../detail/mapped.ts";
+import { phone, phoneMax, spare, tablet } from "../detail/settings";
 import { toLngLat, toLocal } from "../core/frame";
 import { covers } from "../inside/drawing";
 import { missing } from "../old/stood";
@@ -51,6 +52,7 @@ export const chart = (
     pitchWithRotate: false,
     touchPitch: false,
     scrollZoom: { around: "center" },
+    ...lighter(phone, phoneMax.chart, devicePixelRatio),
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -194,6 +196,7 @@ export const chart = (
       gone = true;
       names?.end();
       map.remove();
+      if (world.still) Reflect.deleteProperty(element, "map");
       delete element.dataset.drawn;
     },
   };
