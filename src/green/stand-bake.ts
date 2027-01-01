@@ -1,9 +1,12 @@
 import { Accessor, Document, NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { meshopt } from "@gltf-transform/functions";
+import { existsSync } from "node:fs";
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from "@gltf-transform/extensions";
+import { quantize } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
-import type { BufferGeometry, Vector3 } from "three";
-import { hash } from "../core/chance.ts";
+import { type BufferGeometry, Vector3 } from "three";
+import { z } from "zod";
+import { crownOf, fitting, flared, frameOf, inside, shapeRow, type Soup, spraysOf } from "./crowns.ts";
+import raw from "./shape.json" with { type: "json" };
 import stand from "./stand.json" with { type: "json" };
 
 const still = { addEventListener: () => undefined, removeEventListener: () => undefined, style: {} };
@@ -12,53 +15,6 @@ const { Tree } = await import("@dgreenheck/ez-tree");
 await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 
-interface Soup {
-  at: number[];
-  up: number[];
-  uv: number[];
-  ink: number[];
-  index: number[];
-}
-interface Leafy {
-  leaves: BufferGeometry;
-  middle: Vector3;
-  keep: number;
-  grown: number;
-  evergreen: number;
-}
-const CARD = 4;
-const crown = ({ leaves, middle, keep, grown, evergreen }: Leafy): Soup => {
-  const from = leaves.attributes.position,
-    seen = leaves.attributes.uv,
-    out: Soup = { at: [], up: [], uv: [], ink: [], index: [] },
-    size = grown * Math.sqrt(1 / keep) ** 0.8;
-  for (let k = 0; k < from.count / CARD; k += 1) {
-    if (hash(k * 1.7 + 3, k * 0.9) > keep) continue;
-    const spots = Array.from({ length: CARD }, (_, q) => [0, 1, 2].map((c) => from.getComponent(k * CARD + q, c))),
-      centre = [0, 1, 2].map((c) => spots.reduce((sum, s) => sum + s[c], 0) / CARD),
-      tone = hash(k * 0.37 + 5, k * 2.3),
-      first = out.at.length / 3,
-      depth = Math.hypot(centre[0] - middle.x, centre[1] - middle.y, centre[2] - middle.z) / (middle.y * 0.8);
-    const tilt = [1, 2, 3].map((c) => (hash(k * 0.71 + c * 9, k * 1.3 + c) - 0.5) * 1.5);
-    spots.forEach((s, q) => {
-      const p = s.map((v, c) => centre[c] + (v - centre[c]) * size),
-        away = [p[0] - middle.x, (p[1] - middle.y) * 0.8 + middle.y * 0.35, p[2] - middle.z],
-        round = Math.hypot(...away) || 1,
-        lean = away.map((v, c) => v / round + tilt[c]),
-        long = Math.hypot(...lean) || 1;
-      out.at.push(...p);
-      out.up.push(...lean.map((v) => v / long));
-      out.uv.push(seen.getX(k * CARD + q), 1 - seen.getY(k * CARD + q));
-      out.ink.push(
-        Math.min(1, 0.12 + 0.88 * Math.min(1, depth) ** 1.8),
-        seen.getY(k * CARD + q),
-        tone + evergreen * 1.2,
-      );
-    });
-    out.index.push(first, first + 1, first + 2, first, first + 2, first + 3);
-  }
-  return out;
-};
 const REPEATS = 2;
 const grain = (wood: BufferGeometry): number[] => {
   const { position: at, uv } = wood.attributes,
@@ -119,28 +75,60 @@ const put = (doc: Document, name: string, soup: Soup, { wide, high }: { wide: nu
   const mesh = doc.createMesh(name).addPrimitive(primitive);
   doc.getRoot().listScenes()[0].addChild(doc.createNode(name).setMesh(mesh));
 };
-for (const [form, { preset, evergreen, size }] of Object.entries(stand.forms)) {
+type Row = z.infer<typeof shapeRow>;
+const shape = z.record(z.string(), shapeRow).parse(raw);
+const levels = (row: readonly (number | null)[]): Record<string, number> =>
+  Object.fromEntries(row.flatMap((v, k) => (v === null ? [] : [[k, v]])));
+const grow = ({ preset, type, branch, force, leaves }: Row, seed: number) => {
+  const tree = new Tree();
+  tree.loadPreset(preset);
+  const { options } = tree;
+  Object.assign(options, { type, seed: options.seed + seed });
+  for (const [name, value] of Object.entries(branch))
+    Object.assign(options.branch, { [name]: Array.isArray(value) ? levels(value) : value });
+  options.branch.force.strength = force;
+  Object.assign(options.leaves, leaves);
+  tree.generate();
+  return { leaves: tree.leavesMesh.geometry, wood: tree.branchesMesh.geometry };
+};
+const most = 65535;
+for (const [form, row] of Object.entries(shape)) {
+  const file = `public/trees/stand-${form}.glb`;
+  if (existsSync(file)) {
+    console.log(file, "is there already");
+    continue;
+  }
   const doc = new Document();
   doc.createScene();
-  for (const [variant, seed] of stand.seeds.entries()) {
-    const tree = new Tree();
-    tree.loadPreset(preset);
-    tree.options.seed += seed;
-    tree.generate();
-    const leaves = tree.leavesMesh.geometry,
-      wood = tree.branchesMesh.geometry;
-    leaves.computeBoundingBox();
-    const box = leaves.boundingBox!,
-      span = { wide: (box.max.x - box.min.x + box.max.z - box.min.z) / 4, high: box.max.y },
-      middle = box.getCenter(box.max.clone());
-    for (const [level, { leaves: keep, wood: most }] of Object.entries(stand.levels)) {
-      const crowned = crown({ leaves, middle, keep, grown: size, evergreen }),
-        stem = packed(trunk(wood, most));
-      put(doc, `${variant}-${level}-leaf`, crowned, span);
+  for (const [variant, seed] of row.seeds.entries()) {
+    const { leaves, wood } = grow(row, seed),
+      at = wood.attributes.position,
+      spot = new Vector3();
+    if (Math.max(leaves.attributes.position.count, at.count) > most) throw new Error(`${form} has too many corners`);
+    const grown = spraysOf(leaves),
+      frame = frameOf(grown, row),
+      fit = fitting(grown, frame),
+      { high } = frame;
+    for (const spray of grown) fit(spray.at, false);
+    const kept = grown.filter((spray) => inside(spray, frame));
+    for (let k = 0; k < at.count; k += 1) {
+      spot.fromBufferAttribute(at, k);
+      if (spot.y > high * 0.1) fit(spot, true);
+      at.setXYZ(k, ...flared(spot, high, row.branch.radius[0], row.foot, seed).toArray());
+    }
+    const span = { wide: row.wide * high, high };
+    for (const [level, { wood: triangles }] of Object.entries(stand.levels)) {
+      const leaf = crownOf(kept, frame, row, level, seed),
+        stem = packed(trunk(wood, triangles));
+      put(doc, `${variant}-${level}-leaf`, leaf, span);
       put(doc, `${variant}-${level}-wood`, stem, span);
-      console.log(form, variant, level, "leaf", crowned.index.length / 3, "wood", stem.index.length / 3);
+      console.log(form, variant, level, "leaf", leaf.index.length / 3, "wood", stem.index.length / 3);
     }
   }
-  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "medium" }));
-  await io.write(`public/trees/stand-${form}.glb`, doc);
+  await doc.transform(quantize());
+  doc
+    .createExtension(EXTMeshoptCompression)
+    .setRequired(true)
+    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  await io.write(file, doc);
 }

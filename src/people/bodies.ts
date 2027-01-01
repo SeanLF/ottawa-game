@@ -14,7 +14,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { me, uni } from "../core/core";
 import { sheet } from "./closet";
-import { share } from "./columns.ts";
+import { pedestrian, share } from "./columns.ts";
 import { once } from "../core/once";
 import {
   BARE,
@@ -207,32 +207,6 @@ const suitOf = (first: Person, of: { beast: boolean; faced: boolean; glow: boole
   suits.set(name, had);
   return had;
 };
-export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
-  const out = new THREE.BufferGeometry();
-  root.updateMatrixWorld(true);
-  root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
-    const g: THREE.BufferGeometry = o.geometry,
-      count = g.getAttribute("position").count;
-    for (const [name, from, size] of [
-      ["position", "position", 3],
-      ["normal", "normal", 3],
-      ["uv", "uv", 2],
-      ["joints", "skinIndex", 4],
-      ["shares", "skinWeight", 4],
-      ["garb", "_garb", 1],
-      ["puff", "_puff", 1],
-    ] as const) {
-      const a = g.getAttribute(from),
-        data = new Float32Array(count * size);
-      if (a)
-        for (let k = 0; k < count; k += 1) for (let q = 0; q < size; q += 1) data[k * size + q] = a.getComponent(k, q);
-      out.setAttribute(name, new THREE.BufferAttribute(data, size));
-    }
-    out.setIndex(g.getIndex()).applyMatrix4(o.matrixWorld);
-  });
-  return out;
-};
 const still = new Map<string, Uint16Array>();
 const ROWS = ["act", "wear", "prior"];
 const ends = (mesh: THREE.InstancedMesh): void => {
@@ -283,7 +257,7 @@ const bodies = (
     const file = kind.beast
       ? `/models/folk/${kind.id}-${kind.far ? level : "near"}.glb`
       : `/models/folk/${own(kind)}${kind.suit ? `-${kind.suit}` : worn}-${level}.glb`;
-    return once(file, () => modelOf(loader, file).then(plain));
+    return pedestrian(file, () => modelOf(loader, file));
   };
   const raw = bytesOf,
     sort = (id: string) => id.replace(/_\d+$/, "");

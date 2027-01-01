@@ -91,7 +91,8 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer),
     retired = retiring(KEPT);
-  able.packs = spare && renderer.extensions.has("WEBGL_compressed_texture_astc");
+  able.reads = renderer.extensions.has("WEBGL_compressed_texture_astc");
+  able.packs = spare && able.reads;
   if (device) {
     if (spare) inPortions(device);
     tellsUploads(real.info);

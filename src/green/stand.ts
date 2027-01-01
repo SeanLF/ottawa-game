@@ -1,5 +1,6 @@
 import { hash } from "../core/chance.ts";
 import type { Kind } from "./kinds.ts";
+import type { LeafName } from "../contracts/leaf-looks.ts";
 import rows from "./stand.json" with { type: "json" };
 
 export type Form = keyof typeof rows.forms;
@@ -8,5 +9,6 @@ export const forms = Object.keys(rows.forms) as Form[];
 export const details = Object.keys(rows.levels) as Detail[];
 const formOf = (kind: Kind): Form => rows.kinds[kind] as Form;
 export const slotOf = (kind: Kind, x: number, y: number): number =>
-  forms.indexOf(formOf(kind)) + forms.length * Math.floor(hash(x * 2.7, y * 1.9) * rows.seeds.length);
+  forms.indexOf(formOf(kind)) + forms.length * Math.floor(hash(x * 2.7, y * 1.9) * rows.variants.length);
 export const table = rows;
+export const lookOf = (form: Form): "grown" | LeafName => rows.forms[form].look as "grown" | LeafName;

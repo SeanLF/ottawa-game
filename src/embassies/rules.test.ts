@@ -90,13 +90,15 @@ test("the clear place nearest to the road wins, and places behind it are not loo
   assert.ok(looked <= 15, `${looked} heights`);
 });
 test("security bollards leave the road and obstacles clear", async () => {
-  const { guarded } = await import("./rules.ts");
+  const { guarded, placed } = await import("./rules.ts");
   const row = { start: [0, 0], stride: [3, 0], count: 5, setback: 3.5 };
   const near = (x: number, y: number) => ({ ...kerb(), off: 10 - y, nx: 0, ny: 1 });
-  const posts = guarded(row, ground, near);
+  const { posts: laid } = placed([], row, near),
+    posts = guarded(laid, ground);
   assert.equal(posts.length, 5);
   assert.ok(posts.every((p) => p.y === 6.5));
-  assert.equal(guarded(row, { ...ground, track: () => true }, near).length, 0);
+  assert.equal(guarded(laid, { ...ground, track: () => true }).length, 0);
+  assert.equal(placed([], row, () => ({ ...kerb(), off: 2 })).posts.length, 0);
 });
 test("one embassy drawn twice on the map flies one flag", () => {
   const { included } = catalogue.parse(JSON.parse(readFileSync(new URL("embassies.json", import.meta.url), "utf8")));

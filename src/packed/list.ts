@@ -17,6 +17,7 @@ export interface PackedRow {
   tall?: number;
   squeeze?: number;
   cuts?: number[];
+  beside?: boolean;
   pages: PackedPage[];
 }
 const TILE = 512,
@@ -75,9 +76,10 @@ export const LIST: PackedRow[] = [
     one(`trees/bark-${k}-normal`, false),
   ]),
   ...LOW.map((k) => one(`low/${k}-page`, true, false, true)),
-  ...cards.packed.map((card) => ({
+  ...[...cards.packed, ...cards.beside].map((card) => ({
     ...one(`trees/${card}`, true, false),
     cuts: Object.values(cards.cuts),
+    beside: cards.beside.includes(card),
   })),
   one("stone/wall-color", true),
   one("stone/wall-form", false),

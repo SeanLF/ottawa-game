@@ -385,9 +385,12 @@
       "src/gpu/dress.ts": [
         "const facing = side ?? (look.side === \"front\" ? THREE.FrontSide : THREE.DoubleSide),",
         "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });",
-        "m = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: 0.42 });",
         "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.8, alphaTest: 0.4 });",
         "m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.25 });"
+      ],
+      "src/gpu/leaf.ts": [
+        "skin = new Leaf({ side: THREE.DoubleSide, roughness: 1, specularIntensity: 0.15, alphaTest: CUT });",
+        "skin = new ThinLeaf({ side: THREE.DoubleSide, alphaTest: CUT });"
       ],
       "src/gpu/skins.ts": [
         "const bare = new Stuff({ side: THREE.DoubleSide, roughness: 0.85 });",

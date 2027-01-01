@@ -1,0 +1,27 @@
+{
+  "maple": {
+    "preset": "Ash Medium",
+    "type": "evergreen",
+    "seeds": [37, 27],
+    "branch": {
+      "levels": 3,
+      "children": [52, 7, 3],
+      "angle": [null, 74, 50, 48],
+      "start": [null, 0.195, 0.2, 0.1],
+      "length": [40, 24, 11, 4],
+      "radius": [0.95, 0.34, 0.55, 0.6],
+      "sections": [26, 5, 3, 2],
+      "segments": [10, 5, 3, 3],
+      "gnarliness": [0.025, 0.13, 0.2, 0.12],
+      "twist": [0.05, 0, 0, 0]
+    },
+    "force": 0.012,
+    "leaves": { "billboard": "single", "count": 11, "size": 2.6, "sizeVariance": 0.35, "angle": 50, "start": 0.15 },
+    "hull": [[0, 0.5], [0.08, 0.8], [0.2, 0.98], [0.32, 1], [0.5, 0.9], [0.68, 0.68], [0.84, 0.43], [0.95, 0.2], [1, 0.07]],
+    "wide": 0.36,
+    "clear": 0.2,
+    "foot": 0.24,
+    "hang": 0.25,
+    "cards": { "near": [2800, 0.066], "middle": [702, 0.112], "light": [261, 0.19] }
+  }
+}

@@ -6,20 +6,46 @@ interface Grid {
   x: number;
   y: number;
   n: number;
-  z: number[];
+  z: number[] | Float64Array;
 }
 export interface Floor {
   rings: Rings;
   grid: Grid;
   closed?: number;
 }
+export const outline = (rings: Rings) => {
+  const offsets = new Uint32Array(rings.length + 1);
+  for (let i = 0; i < rings.length; i++) offsets[i + 1] = offsets[i] + 2 * rings[i].length;
+  const xy = new Float64Array(offsets[rings.length]);
+  let k = 0;
+  for (const ring of rings)
+    for (const p of ring) {
+      xy[k++] = p[0];
+      xy[k++] = p[1];
+    }
+  const xs = rings[0].map((p) => p[0]),
+    ys = rings[0].map((p) => p[1]);
+  return { xy, offsets, box: new Float64Array([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]) };
+};
+export type Outline = ReturnType<typeof outline>;
+const crosses = (ax: number, ay: number, bx: number, by: number, { x, y }: { x: number; y: number }) =>
+  ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax;
+export const contains = ({ xy, offsets }: Outline, x: number, y: number) => {
+  const point = { x, y };
+  let inside = false;
+  for (let i = 1; i < offsets.length; i++)
+    for (let k = offsets[i - 1] + 2; k < offsets[i]; k += 2)
+      if (crosses(xy[k - 2], xy[k - 1], xy[k], xy[k + 1], point)) inside = !inside;
+  return inside;
+};
 export const holds = (rings: Rings, x: number, y: number): boolean => {
+  const point = { x, y };
   let inside = false;
   for (const r of rings)
     for (let k = 1; k < r.length; k += 1) {
       const a = r[k - 1],
         b = r[k];
-      if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+      if (crosses(a[0], a[1], b[0], b[1], point)) inside = !inside;
     }
   return inside;
 };
