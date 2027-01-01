@@ -1,9 +1,9 @@
 import { spare, tablet } from "./settings.ts";
-import { shrunk } from "./shrunk.ts";
+import { inFours, shrunk } from "./shrunk.ts";
 
 type Kind = keyof typeof tablet.hallPictures;
 const kept = (wide: number, high: number, kind: Kind): [wide: number, high: number] =>
-  spare ? shrunk(wide, high, kind, tablet.hallPictures) : [wide, high];
+  spare ? inFours(...shrunk(wide, high, kind, tablet.hallPictures)) : [wide, high];
 
 export const penFor = (canvas: HTMLCanvasElement, wide: number, high: number, kind: Kind): CanvasRenderingContext2D => {
   [canvas.width, canvas.height] = kept(wide, high, kind);
@@ -15,7 +15,7 @@ export const penFor = (canvas: HTMLCanvasElement, wide: number, high: number, ki
 
 export const smaller = async (picture: ImageBitmap, kind: Kind): Promise<ImageBitmap> => {
   const [wide, high] = kept(picture.width, picture.height, kind);
-  if (wide === picture.width) return picture;
+  if (wide === picture.width && high === picture.height) return picture;
   const small = await createImageBitmap(picture, {
     resizeWidth: wide,
     resizeHeight: high,

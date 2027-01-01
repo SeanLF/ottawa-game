@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { lighter } from "../packed/holding.ts";
 import data from "./seating.json" with { type: "json" };
 import type { Setting } from "./seats.ts";
 
@@ -74,6 +75,13 @@ export const seating = (models: Partial<Record<Seated, Model>>) => {
   };
 };
 
+export const coloured = (meshes: readonly THREE.Mesh[]): Set<THREE.Texture> =>
+  new Set(
+    meshes
+      .flatMap(({ material }) => material)
+      .flatMap((m) => (m instanceof THREE.MeshStandardMaterial ? [m.map, m.roughnessMap, m.metalnessMap, m.aoMap] : []))
+      .filter((t) => t !== null),
+  );
 const loaded = new Map<string, Promise<Model>>();
 const load = (file: string): Promise<Model> => {
   let found = loaded.get(file);
@@ -81,9 +89,11 @@ const load = (file: string): Promise<Model> => {
     found = Promise.all([
       import("three/addons/libs/meshopt_decoder.module.js"),
       import("three/addons/loaders/GLTFLoader.js"),
-    ]).then(async ([{ MeshoptDecoder }, { GLTFLoader }]) =>
-      measured((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file)).scene),
-    );
+    ]).then(async ([{ MeshoptDecoder }, { GLTFLoader }]) => {
+      const model = measured((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file)).scene);
+      coloured(model.meshes).forEach(lighter);
+      return model;
+    });
     loaded.set(file, found);
   }
   return found;
