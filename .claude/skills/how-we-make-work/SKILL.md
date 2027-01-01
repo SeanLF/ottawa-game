@@ -25,6 +25,7 @@ Fix the lowest layer that can carry it: rules and data, then surfaces and light,
 
 - **Board:** one open issue per area, #229 to #241. #253 look and speed, #252 cities, #240 code, #242 ideas (one line each). The body is the state, comments are the diary. Write decisions and measurements there before the next step. It is public.
 - **Repository:** the game in `src/`, the city builder in `builder/`. City data, lanes and source models are in `~/Developer/ottawa-workshop`.
+- **Shipping:** `tools/ship/`, run from the main checkout; its settings are in the workshop's `ship.env`.
 - **Commands:** `mise tasks`.
 
 ## Before building

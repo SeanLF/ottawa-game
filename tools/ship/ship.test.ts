@@ -59,6 +59,16 @@ function workshop(settings: string) {
     live: () => git(link, "rev-parse", "HEAD") !== first,
     lane: () => existsSync(join(root, "lanes/feature")),
     ran: () => existsSync(join(root, "run/ship-times.jsonl")),
+    script: (name: string) => readFileSync(join(root, "ship", name), "utf8"),
+    rewriteOnMerge: (...names: string[]) => {
+      const real = execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
+        writes = names.map((name) => `yes 'echo rewritten >>"$CALLS"' | head -400 >"${join(root, "ship", name)}"`);
+      writeFileSync(
+        join(root, "bin/git"),
+        `#!/bin/sh\ncase " $* " in *" merge "*) ${writes.join("; ")} ;; esac\nexec ${real} "$@"\n`,
+      );
+      chmodSync(join(root, "bin/git"), 0o755);
+    },
     remove: () => rmSync(root, { recursive: true, force: true }),
   };
 }
@@ -97,6 +107,17 @@ test("the live lane takes the work when every step passes", () => {
   assert.equal(shop.lane(), false);
   assert.match(shop.calls(), /^local$/m);
   for (const step of STEPS) assert.ok(shop.calls().includes(step), step);
+  shop.remove();
+});
+
+test("a merge that rewrites the scripts does not change the run that is going", () => {
+  const shop = workshop(SETTINGS);
+  shop.rewriteOnMerge("ship.sh", "local.sh");
+  const said = shop.run("ship.sh", undefined, "feature");
+  assert.equal(said.status, 0, said.stdout + said.stderr);
+  assert.match(shop.calls(), /^local$/m);
+  assert.doesNotMatch(shop.calls(), /rewritten/);
+  assert.match(shop.script("ship.sh"), /rewritten/);
   shop.remove();
 });
 

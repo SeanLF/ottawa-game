@@ -1,18 +1,19 @@
 #!/bin/sh
 set -e
-here=$(cd "$(dirname "$0")" && pwd)
-W=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}
-cd "$W/lanes/link"
-[ $# -eq 0 ] || git checkout -q --detach "$1"
-npx vite build --logLevel error &
-game=$!
-npx vite build --config bare/vite.config.ts --logLevel error --emptyOutDir &
-bare=$!
-wait $game
-wait $bare
-rm -rf dist/bare && cp -R dist-bare/bare dist/
-rsync -a --ignore-existing dist-bare/ dist/
-python3 - "$W/trials" <<'P'
+main() {
+  here=$(cd "$(dirname "$0")" && pwd)
+  W=${OTTAWA_WORKSHOP:-$HOME/Developer/ottawa-workshop}
+  cd "$W/lanes/link"
+  [ $# -eq 0 ] || git checkout -q --detach "$1"
+  npx vite build --logLevel error &
+  game=$!
+  npx vite build --config bare/vite.config.ts --logLevel error --emptyOutDir &
+  bare=$!
+  wait $game
+  wait $bare
+  rm -rf dist/bare && cp -R dist-bare/bare dist/
+  rsync -a --ignore-existing dist-bare/ dist/
+  python3 - "$W/trials" <<'P'
 import sys
 def put(path, tag):
     tag = "<style>#trials,#trials a{color:#fff}</style>" + tag
@@ -28,5 +29,10 @@ page = sys.argv[1] + "/nordic/page/index.html"
 t = open(page).read().replace('src="app.js"', 'src="/houses/app.js"'); open(page, "w").write(t)
 put(page, f'<a id="trials" href="/" {look}>Back to the game</a>')
 P
-python3 "$here/prune.py" dist --go
-rsync -a --delete dist/ ../edges/dist/
+  python3 "$here/prune.py" dist --go
+  rsync -a --delete dist/ ../edges/dist/
+}
+{
+  main "$@"
+  exit
+}
