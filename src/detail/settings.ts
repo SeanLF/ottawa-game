@@ -39,6 +39,7 @@ ease.on(() => {
 export const detailChoice = () => choice;
 export const detailLevel = () => detail.level;
 export const quality = () => levels[fell && detail.level === "low" ? "least" : detail.level];
+export const still = (): string => (spare ? "alone" : quality().still);
 export const watching = (fps: number, seconds: number): void => {
   if (choice === "automatic" && !query.has("still")) {
     detail = sample(detail, fps, seconds, bounds(signals()));

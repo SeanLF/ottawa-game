@@ -3,7 +3,8 @@ import { family, type Variant } from "../contracts/material-looks.ts";
 import { named } from "../draw/blocks/named.ts";
 import { cityOf } from "../cities/city";
 import type { Block } from "../city/block";
-import { CELL, me } from "../core/core";
+import { CELL, me, stands } from "../core/core";
+import { meshesIn } from "../draw/bundled.ts";
 import { world } from "../core/world";
 import { pixels } from "../draw/pixels";
 import { dropLift, putLift, setLiftActive } from "./height";
@@ -16,7 +17,7 @@ import { workerRest } from "../detail/settings.ts";
 interface Held {
   block: Block;
   turn: number;
-  meshes: THREE.Mesh[];
+  group: THREE.Group;
 }
 
 const CROSSINGS = new Set([5, 6]),
@@ -127,10 +128,8 @@ const keeping = (group: THREE.Group) => {
     stone = concrete("stone", 0xb0ada5);
   let walk: THREE.Material = slab;
   const drop = (key: string, s: Held): void => {
-    for (const m of s.meshes) {
-      group.remove(m);
-      m.geometry.dispose();
-    }
+    s.group.removeFromParent();
+    for (const m of meshesIn(s.group)) m.geometry.dispose();
     dropLift(s.block);
     held.delete(key);
   };
@@ -141,14 +140,14 @@ const keeping = (group: THREE.Group) => {
       drop(data.key, s);
       return;
     }
-    for (const part of data.walks) s.meshes.push(buildMesh(part, walk));
-    if (data.stone) s.meshes.push(buildMesh(data.stone, stone));
-    if (s.meshes.length) group.add(...s.meshes);
+    for (const part of data.walks) s.group.add(buildMesh(part, walk));
+    if (data.stone) s.group.add(buildMesh(data.stone, stone));
+    group.add(stands(s.group, true));
     putLift(s.block, data.plate);
   };
   const wear = (own: THREE.Material): void => {
     if (own === walk) return;
-    for (const mesh of group.children as THREE.Mesh[]) if (mesh.material === walk) mesh.material = own;
+    for (const mesh of meshesIn(group)) if (mesh.material === walk) mesh.material = own;
     walk = own;
   };
   const dress = (flagged: boolean): void => {
@@ -185,7 +184,7 @@ export const kerbing = (scene: THREE.Scene, blocks: Map<string, Block>) => {
   const ask = async ([key, block]: [string, Block]): Promise<void> => {
     busy = true;
     turn += 1;
-    held.set(key, { block, turn, meshes: [] });
+    held.set(key, { block, turn, group: new THREE.Group() });
     try {
       const { asked, transfer } = await asking(block, blocks, key, turn);
       answered(await work<Made | string>(asked, transfer), key);

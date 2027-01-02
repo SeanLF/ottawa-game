@@ -3,6 +3,7 @@ import { alarm } from "../traffic/alarm";
 import { wallMaterial } from "../buildings/buildings";
 import type { Block } from "../city/block";
 import { CELL, me, name, uni } from "../core/core";
+import { meshesIn } from "../draw/bundled.ts";
 import type { Triple } from "../furniture/aimed.ts";
 import { sounds } from "../sound/sounds.ts";
 import { happen } from "../core/happens";
@@ -97,7 +98,7 @@ export const panes = (site: Site) => {
       near = DEEP;
     for (const { over, now } of site.homes().values()) {
       if (!now || away(over, at[0], at[1]) > OFF) continue;
-      for (const { userData } of now.children) {
+      for (const { userData } of meshesIn(now)) {
         const all = userData.panes as Float32Array | undefined;
         for (let k = 0; all && k < all.length; k += SIZE) {
           if (
@@ -134,7 +135,7 @@ export const panes = (site: Site) => {
       blocks = site.blocks();
     for (const a of ROUND)
       for (const b of ROUND)
-        for (const m of (blocks.get(name(i + a, j + b))?.group.children ?? []) as THREE.Mesh[]) {
+        for (const m of meshesIn(blocks.get(name(i + a, j + b))?.group)) {
           if (m.material !== wallMaterial) continue;
           const [p, how, who, foot, n] = ["position", "how", "who", "foot", "normal"].map(
             (k) => m.geometry.getAttribute(k).array,

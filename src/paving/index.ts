@@ -3,7 +3,8 @@ import { named } from "../draw/blocks/named.ts";
 import * as THREE from "three";
 import { cityOf, shows } from "../cities/city";
 import type { Block } from "../city/block";
-import { CELL, me, opaque, uni } from "../core/core";
+import { CELL, me, opaque, stands, uni } from "../core/core";
+import { meshesIn } from "../draw/bundled.ts";
 import { facet } from "../bridge/drape";
 import { within } from "../stone/zones";
 import { world } from "../core/world";
@@ -129,14 +130,14 @@ export const paving = (scene: THREE.Scene, blocks: Map<string, Block>) => {
       Object.assign(mesh, { receiveShadow: true, renderOrder: 3, name: `paving ${pattern}` });
       own.add(mesh);
     }
-    group.add(own);
+    group.add(stands(own, true));
     return own;
   };
   const drop = (block: Block): void => {
     const own = made.get(block);
     made.delete(block);
     own?.removeFromParent();
-    for (const mesh of own?.children ?? []) (mesh as THREE.Mesh).geometry.dispose();
+    for (const mesh of meshesIn(own)) mesh.geometry.dispose();
   };
   const away = (b: Block): number => Math.hypot((b.i + 0.5) * CELL - me.x, (b.j + 0.5) * CELL - me.y);
   const show = (): void => {

@@ -100,7 +100,7 @@ export const broughtBy = (file: THREE.Object3D): Set<{ dispose: () => void }> =>
     all.add(o.geometry as THREE.BufferGeometry);
     for (const m of [o.material].flat() as THREE.Material[]) {
       all.add(m);
-      for (const t of Object.values(m)) if (t instanceof THREE.Texture) all.add(t);
+      for (const t of Object.values(m)) if (t instanceof THREE.Texture && !lasting.has(t)) all.add(t);
     }
   });
   return all;

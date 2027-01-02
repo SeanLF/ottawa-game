@@ -64,7 +64,6 @@ export const area = async (
         marks: (await more?.marks(i, j, marks)) ?? marks,
         kinds,
         books,
-        at: (x, y) => blocks.get(name(x, y)),
         read: (lot) => homes.draws(lot) && !books.redone(lot.own),
         turn: () => Promise.resolve(),
       });

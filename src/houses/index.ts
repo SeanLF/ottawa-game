@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
 import { CELL, me, name, stands } from "../core/core";
+import { meshesIn } from "../draw/bundled.ts";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "../design/field.ts";
 import { oneCopy } from "../draw/onecopy";
@@ -100,7 +101,7 @@ export const houses = (
   const drop = (g: THREE.Group | null) => {
     if (!g) return;
     scene.remove(g);
-    for (const m of g.children) (m as THREE.Mesh).geometry.dispose();
+    for (const m of meshesIn(g)) m.geometry.dispose();
   };
   worker.addEventListener("message", ({ data: { key, turn: of, form, packs, boards, tops } }: MessageEvent<Made>) => {
     const s = up.get(key);

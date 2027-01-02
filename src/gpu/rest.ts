@@ -10,6 +10,7 @@ interface Item {
   material: THREE.Material;
   camera: THREE.Camera;
   initialCacheKey: unknown;
+  bundle?: { version: number } | null;
   getMonitor: () => Monitor;
 }
 interface Nodes {
@@ -33,11 +34,14 @@ interface Seen {
   sum: number;
   still: number;
   drawn: number;
+  recorded: number;
 }
 const NONE = 0,
   SHARED = 1,
   SETTLED = 3,
-  AGAIN = 24;
+  AGAIN = 24,
+  SPREAD = 8,
+  NEVER = -1;
 export const alive = new WeakSet<THREE.Material>();
 const numbers = new WeakMap<object, number>();
 let given = 0;
@@ -63,17 +67,29 @@ export const versions = (o: THREE.Object3D, g: THREE.BufferGeometry): number => 
     sum = mixed(mixed(mixed(sum, o.count), o.instanceMatrix.version), o.instanceColor?.version ?? 0);
   return sum;
 };
+const lively = ({ object, material, camera, bundle }: Item): boolean =>
+  object instanceof THREE.BatchedMesh || alive.has(material) || !(camera instanceof THREE.PerspectiveCamera || bundle);
+const inBundle = (had: Seen | undefined, { bundle, object }: Item, frame: number): boolean | null => {
+  if (!had || !bundle) return null;
+  const again = had.recorded !== bundle.version;
+  if (!again && had.still < SETTLED) return null;
+  if (!again && frame - had.drawn < AGAIN - (object.id % SPREAD)) return false;
+  had.recorded = bundle.version;
+  had.drawn = frame;
+  return true;
+};
 export const resting = (nodes: Nodes): ((item: Item) => boolean) => {
   const all = new WeakMap<Item, Seen>(),
     full = nodes.needsRefresh.bind(nodes);
   let quiet: Item | null = null;
   const moved = (item: Item): boolean => {
     const { object, geometry } = item;
-    if (object instanceof THREE.BatchedMesh || alive.has(item.material)) return true;
-    if (!(item.camera instanceof THREE.PerspectiveCamera)) return true;
+    if (lively(item)) return true;
+    const had = all.get(item),
+      bundled = inBundle(had, item, nodes.nodeFrame.frameId);
+    if (bundled !== null) return bundled;
     const sum = versions(object, geometry),
-      own: unknown = object.userData.gpu,
-      had = all.get(item);
+      own: unknown = object.userData.gpu;
     if (!had) {
       all.set(item, {
         matrix: object.matrixWorld.clone(),
@@ -82,10 +98,11 @@ export const resting = (nodes: Nodes): ((item: Item) => boolean) => {
         sum,
         still: -(object.id % AGAIN),
         drawn: nodes.nodeFrame.frameId,
+        recorded: NEVER,
       });
       return true;
     }
-    const away = nodes.nodeFrame.frameId - had.drawn > 1;
+    const away = !item.bundle && nodes.nodeFrame.frameId - had.drawn > 1;
     had.drawn = nodes.nodeFrame.frameId;
     if (
       away ||

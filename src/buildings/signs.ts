@@ -297,7 +297,7 @@ export const signs = (tile: Holder, x: number, y: number, covers: At, fronts: Fr
     tile.sign = build(list, fronts, boards);
     tile.group.add(tile.sign);
   } else if (tile.sign && far > NEAR + 40) {
-    tile.group.remove(tile.sign);
+    tile.sign.removeFromParent();
     tile.sign.userData.done();
     tile.sign = null;
   }

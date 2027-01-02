@@ -51,8 +51,20 @@ export const ownOf = (m: Coloured): Own => {
 };
 type State = { object: THREE.Object3D };
 const own = ({ object }: State): Own => object.userData.gpu as Own;
-const each = <T>(node: T, get: (o: Own) => unknown): T =>
-  (node as unknown as { onObjectUpdate: (f: (s: State) => unknown) => T }).onObjectUpdate((s) => get(own(s)));
+const readers = new WeakSet<object>();
+const each = <T extends object>(node: T, get: (o: Own) => unknown): T => {
+  readers.add(node);
+  return (node as unknown as { onObjectUpdate: (f: (s: State) => unknown) => T }).onObjectUpdate((s) => get(own(s)));
+};
+export const readsOwn = (m: THREE.NodeMaterial): boolean => {
+  let reads = false;
+  for (const node of Object.values(m))
+    if (node instanceof THREE.Node)
+      node.traverse((n) => {
+        reads ||= readers.has(n);
+      });
+  return reads;
+};
 const value =
   <T>(name: string, or: T) =>
   (o: Own): T =>
