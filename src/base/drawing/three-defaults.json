@@ -483,7 +483,7 @@
         "THREE.DoubleSide,"
       ],
       "src/place/rendering/effects/burst.ts": [
-        "m = clear({ side: THREE.DoubleSide });"
+        "m = clear({ side: THREE.DoubleSide, forceSinglePass: true });"
       ],
       "src/place/rendering/fountain.ts": [
         "const m = new Stuff({ side: THREE.DoubleSide, roughness: 0.06, transparent: true, depthWrite: false }),",

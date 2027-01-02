@@ -295,6 +295,7 @@ const makers = (world: World) => {
       }
       m.colorNode = roadLines(world, m.colorNode as V3);
       m.transparent = true;
+      m.forceSinglePass = true;
       m.depthWrite = false;
       return m;
     },

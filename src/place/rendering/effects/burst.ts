@@ -19,7 +19,7 @@ export const burst: Effect = (told) => {
       .add(a.mul(23).sin().mul(0.12))
       .add(0.5),
     ring = smoothstep(edge.sub(band), edge, r).mul(smoothstep(edge, edge.add(0.13), r).oneMinus()),
-    m = clear({ side: THREE.DoubleSide });
+    m = clear({ side: THREE.DoubleSide, forceSinglePass: true });
   m.colorNode = vec3(0.97, 0.985, 1).mul(mix(float(1), float(0.4), night));
   m.opacityNode = ring
     .mul(lump)

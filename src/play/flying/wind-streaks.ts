@@ -99,6 +99,7 @@ const mist = () => {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     fog: false,
     colorNode: vec3(0.97, 0.985, 1).mul(mix(float(1), float(0.4), now.night)),
     opacityNode: k
