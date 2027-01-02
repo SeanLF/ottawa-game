@@ -25,11 +25,10 @@ import { sheet as sheetOf } from "../../people/closet.ts";
 import plan from "./crowd-areas.json" with { type: "json" };
 import { type Bar, barriers } from "./crowd-barriers.ts";
 import { asideAt, type CrowdOwn, crowdOf } from "./distant-crowd.ts";
-import { aside, BODIES, type Guest, LOW, muchAt, STEP, stepOf, unpacked } from "./look.ts";
+import { aside, BODIES, type Guest, LOW, muchAt, PLACES, STEP, stepOf, unpacked } from "./look.ts";
 
 const HOME = "/models/feasts",
   FIGURES = "figures-3",
-  PLACES = "places-2",
   STRIDE = 4;
 const PLAINER = spare ? tablet.crowdPlainer : [5, 24, 66],
   WHOLE = spare ? tablet.crowdWhole : 1e9,

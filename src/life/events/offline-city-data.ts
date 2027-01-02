@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import type { Tile } from "../../base/contracts/answers.ts";
 import { footed } from "../../checks/feet.ts";
+import { layGrid } from "../../place/ground/city-blocks/paving-areas.ts";
+import { terraceAt } from "../../place/ground/terraces/index.ts";
+import { edgesOf, rows as terraces } from "../../place/ground/terraces/terrace-heights.ts";
 import { withWorks } from "../../place/street/furniture/construction-works.ts";
 import type { Fences } from "../../place/street/furniture/fences.ts";
 import feet from "../../place/street/props/feet-1.json" with { type: "json" };
@@ -9,6 +12,17 @@ import placed from "../../place/street/props/prop-rows.json" with { type: "json"
 import { postsOf, type Row } from "../../place/street/props/prop-rows.ts";
 
 export const CELL = 128;
+const EDGE = 8,
+  BESIDE = 0.4;
+const terraceWalls = terraces
+  .flatMap(({ file }) => {
+    const e = edgesOf(file);
+    return Array.from({ length: e.length / EDGE }, (_, k) => e.slice(k * EDGE, k * EDGE + 4));
+  })
+  .flatMap(([ax, ay, bx, by]) => [
+    [ax, ay, BESIDE],
+    [bx, by, BESIDE],
+  ]);
 const floats = (text: string) => {
   const b = Buffer.from(text, "base64"),
     a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
@@ -43,8 +57,8 @@ export const cityAt = (kit: string, address: string) => {
       d: Tile = await (await fetch(`${address}/tile/${i}/${j}`)).json(),
       posts: number[][] = [],
       solid = Buffer.from(d.solid, "base64"),
-      ground = floats(d.ground)(1).flat(),
-      n = d.n;
+      n = d.n,
+      ground = layGrid(Float32Array.from(floats(d.ground)(1).flat()), n, i * CELL, j * CELL, "today");
     for (const [, , , ...cm] of fences.rows[cell] ?? []) {
       let [x, y] = [i * CELL, j * CELL];
       const line: number[][] = [];
@@ -62,6 +76,7 @@ export const cityAt = (kit: string, address: string) => {
     }
     posts.push(...floats(d.trees)(6).map((t) => [t[0], t[1], 0.7]));
     posts.push(...footed(stock.kinds, stock.rows[cell] ?? []).map(({ x, y, r }) => [x, y, r + 0.1]));
+    posts.push(...terraceWalls.filter(([x, y]) => Math.floor(x / CELL) === i && Math.floor(y / CELL) === j));
     return {
       walls: floats(d.walls)(8)
         .filter((w) => w[4] < 4 && w[5] > 3)
@@ -74,6 +89,8 @@ export const cityAt = (kit: string, address: string) => {
         return ((solid[k >> 3] >> (7 - (k & 7))) & 1) === 1;
       },
       height: (x: number, y: number) => {
+        const step = terraceAt(x, y);
+        if (step !== null) return step;
         const u = (x - i * CELL) / 2,
           v = (y - j * CELL) / 2,
           a = Math.min(n - 2, Math.floor(u)),

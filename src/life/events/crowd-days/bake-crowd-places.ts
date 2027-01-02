@@ -10,10 +10,9 @@ import type { Laid } from "../layout-type.ts";
 import { CELL, type Cell, cityAt } from "../offline-city-data.ts";
 import plan from "./crowd-areas.json" with { type: "json" };
 import { areas, offCrowd, rim } from "./crowd-areas.ts";
-import { LOW, packed, STEP, wornBy } from "./look.ts";
+import { LOW, PLACES, packed, STEP, wornBy } from "./look.ts";
 
 const [kit, address, out] = process.argv.slice(2),
-  NAME = "places-2",
   SIDE = 16,
   NEAR = 0.8,
   TRIES = 9,
@@ -230,5 +229,5 @@ const head = Buffer.from(JSON.stringify({ from, cells: list, bars })),
   size = Buffer.alloc(4);
 size.writeUInt32LE(head.length + pad);
 mkdirSync(out, { recursive: true });
-writeFileSync(`${out}/${NAME}.bin`, Buffer.concat([size, head, Buffer.alloc(pad, " "), Buffer.from(rows.buffer)]));
+writeFileSync(`${out}/${PLACES}.bin`, Buffer.concat([size, head, Buffer.alloc(pad, " "), Buffer.from(rows.buffer)]));
 console.log(people.length, "people in", list.length, "squares");

@@ -12,7 +12,8 @@ export const DYES = [
   0xc4141c, 0xc4141c, 0xc4141c, 0xb81219, 0xb81219, 0xd01a22, 0xd01a22, 0xa81018, 0xc91c20, 0xbc161e, 0xeceae4,
   0xe6e4dc, 0xf0eee9, 0x2a3a5c, 0x8fa3b0, 0x3b3b3d,
 ] as const;
-export const STEP = 0.04,
+export const PLACES = "places-3",
+  STEP = 0.04,
   LOW = 40,
   MILLI = 0.001,
   WAYS = 64;
