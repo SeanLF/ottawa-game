@@ -525,7 +525,6 @@
         "src/play/police/guards.ts",
         "src/play/police/escort-rules.ts",
         "src/play/police/aerial-pursuit.ts",
-        "src/play/police/index.ts",
         "src/play/police/indoor-shooting.ts",
         "src/play/police/lanes.ts",
         "src/play/police/police-boat.ts",
@@ -939,7 +938,6 @@
         "src/play/police/drones.ts",
         "src/play/police/guards.ts",
         "src/play/police/tow-lift.ts",
-        "src/play/police/index.ts",
         "src/play/police/indoor-shooting.ts",
         "src/play/police/police-boat.ts",
         "src/play/police/medics.ts",
@@ -1006,7 +1004,8 @@
         "src/life/people/carried-goods-and-dogs.ts",
         "src/life/people/keeping-distance.ts",
         "src/life/people/orders-to-people.ts",
-        "src/life/people/people-arriving.ts"
+        "src/life/people/people-arriving.ts",
+        "src/play/police/index.ts"
       ],
       "linter": {
         "rules": {
@@ -1396,7 +1395,6 @@
         "src/play/player/player-body.ts",
         "src/place/ground/roads/junctions.ts",
         "src/base/sound/radio.ts",
-        "src/play/police/index.ts",
         "src/play/police/officers.ts",
         "src/play/police/pursuit.ts",
         "src/play/police/law-enforcement.ts",
