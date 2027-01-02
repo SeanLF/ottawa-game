@@ -1,5 +1,6 @@
 import path from "node:path";
 import { digest } from "../../base/replay/digest.ts";
+import { tells } from "../../base/replay/processes.ts";
 import { asked, CITY, PAGE } from "../../life/traffic/replay-page.ts";
 import { page } from "./replay-page.ts";
 
@@ -15,5 +16,4 @@ await replay(scene, (fields) => {
 const data = [...asked]
   .filter(([file]) => file === CITY || /rides[\\/][^\\/]+\.json$/.test(file))
   .map(([file, bytes]) => `${path.relative(PAGE, file)} ${digest(bytes.toString("base64"), 16)}`);
-const told = { name: scene.name, scenes: SCENES.length, data, fields: [...names], seconds };
-process.stdout.write(`\n${JSON.stringify(told)}\n`, () => process.exit(0));
+tells({ name: scene.name, scenes: SCENES.length, data, fields: [...names], seconds });
