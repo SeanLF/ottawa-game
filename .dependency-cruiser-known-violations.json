@@ -4383,7 +4383,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/play/player/player.ts",
+    "from": "src/play/player/going-places.ts",
     "to": "src/interface/browser-page/ground-cursor.ts",
     "unresolvedTo": "../../interface/browser-page/ground-cursor.ts",
     "dependencyTypes": [
