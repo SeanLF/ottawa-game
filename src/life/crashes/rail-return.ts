@@ -20,6 +20,10 @@ export interface Home {
 const STEP = 0.25,
   LEAST = 4,
   { radius, looks, shunts, change, longest, off, askew } = raw.returns;
+export const sitsFor = (own: number): number => {
+  const [least, most] = raw.returns.sits;
+  return least + (most - least) * ((own * 0.6180339887) % 1);
+};
 const turnOf = (face: number, on: OnLine): number => {
   const a = face - Math.atan2(on.dy, on.dx);
   return wrap(a);

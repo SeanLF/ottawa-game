@@ -1,4 +1,5 @@
-import { inside, type Point, toWater } from "../beach/sand-areas.ts";
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
+import { type Point, toWater } from "../beach/sand-areas.ts";
 import { STEP, type Stop } from "./skating-lanes.ts";
 
 export type Row = [x: number, y: number, left: number, right: number];
@@ -39,7 +40,7 @@ export const iceIn = ({ ice }: Pick<Course, "ice">): ((x: number, y: number) => 
     x1: Math.max(...ring.map((p) => p[0])),
     y1: Math.max(...ring.map((p) => p[1])),
   }));
-  return (x, y) => all.some((o) => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1 && inside(o.ring, x, y));
+  return (x, y) => all.some((o) => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1 && insidePolygon(o.ring, x, y));
 };
 export const curve = (points: readonly Point[], step: number, round = false, whole = 1): Point[] => {
   const many = points.length,

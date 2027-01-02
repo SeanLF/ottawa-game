@@ -1,6 +1,7 @@
 import { hash } from "../../../base/core/hash-noise.ts";
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
 import rules from "./beach.json" with { type: "json" };
-import { type Beach, inside, type Point, toWater } from "./sand-areas.ts";
+import { type Beach, type Point, toWater } from "./sand-areas.ts";
 
 interface Towel {
   x: number;
@@ -79,7 +80,7 @@ export const planOf = (beach: Beach, taken: readonly { x: number; y: number; r: 
       const lot = (n: number): number => hash(i * 7.13 + n * 3.7, j * 5.31 + n * 1.9),
         x = (i + 0.25 + 0.5 * lot(0)) * GRID,
         y = (j + 0.25 + 0.5 * lot(1)) * GRID;
-      if (!inside(beach.sand, x, y) || taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 2.5)) continue;
+      if (!insidePolygon(beach.sand, x, y) || taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 2.5)) continue;
       const wet = -toWater(beach.shore, x, y);
       if (wet < 5) continue;
       const step = 0.5,
@@ -123,7 +124,7 @@ export const planOf = (beach: Beach, taken: readonly { x: number; y: number; r: 
         x = at.x - at.uy * off,
         y = at.y + at.ux * off,
         wet = toWater(beach.shore, x, y);
-      if (wet > 1 && !inside(beach.sand, x, y))
+      if (wet > 1 && !insidePolygon(beach.sand, x, y))
         swimmers.push({
           x,
           y,

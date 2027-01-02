@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { type Beach, edges, inside, REACH, type Sands, toWater } from "./sand-areas.ts";
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
+import { type Beach, edges, REACH, type Sands, toWater } from "./sand-areas.ts";
 import { busy, planOf, rally, strolling } from "./sunbather-layout.ts";
 
 const beach: Beach = {
@@ -49,7 +50,9 @@ test("towels lie on the sand, swimmers stand in the water, and nobody lies under
   assert.ok(groups.length > 25 && swimmers.length > 10 && strolls.length > 2);
   for (const g of groups) {
     assert.ok(
-      inside(beach.sand, g.x, g.y) && toWater(beach.shore, g.x, g.y) <= -5 && Math.hypot(g.x - 60, g.y - 35.5) > 5,
+      insidePolygon(beach.sand, g.x, g.y) &&
+        toWater(beach.shore, g.x, g.y) <= -5 &&
+        Math.hypot(g.x - 60, g.y - 35.5) > 5,
     );
     assert.ok(Math.sin(g.face) > 0.9);
   }

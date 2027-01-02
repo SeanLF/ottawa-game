@@ -1,6 +1,7 @@
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
 import { frameOf, type Point, pen, type Sheet } from "./classical-parts.ts";
 import { word } from "./extruded-text.ts";
-import { inside } from "./footprint-shapes.ts";
+
 import { letters } from "./roof-details.ts";
 import { standing } from "./wall-panels.ts";
 
@@ -73,7 +74,7 @@ export const FREE = Array.from({ length: 17 }, (_, i) =>
   Array.from({ length: 24 }, (_, j) => [-337 + i * 4, 348 + j * 2, 2.7]),
 )
   .flat()
-  .filter(([x, y]) => inside(court, x, y));
+  .filter(([x, y]) => insidePolygon(court, x, y));
 export const welcome = (s: Sheet, _x: number, _y: number, fine: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     stone = [0.46, 0.44, 0.37],

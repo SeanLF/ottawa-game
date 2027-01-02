@@ -86,7 +86,7 @@ import { ram } from "../../play/police/ram.ts";
 import { jet } from "../aircraft/parked-aircraft.ts";
 import crashes from "../crashes/car-collisions.json" with { type: "json" };
 import type { Slides } from "../crashes/car-collisions.ts";
-import { homeward } from "../crashes/rail-return.ts";
+import { homeward, sitsFor } from "../crashes/rail-return.ts";
 import type { Harm } from "../damage/dents-and-panes.ts";
 import { parkedSpan, type Standing, standsIn } from "../damage/parked-damage.ts";
 import { crowdDay, shutToday } from "../events/crowd-days/crowd-areas.ts";
@@ -2788,8 +2788,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   };
   const settles = (r: Ride): void => {
     if (!r.free) return;
-    const [least, most] = crashes.returns.sits,
-      until = clock + least + (most - least) * r.own;
+    const until = clock + sitsFor(r.own);
     Object.assign(r, {
       v: 0,
       wait: 0,

@@ -1,6 +1,6 @@
-import { area } from "../../../base/design/polygon-math.ts";
+import { area, insidePolygon } from "../../../base/design/polygon-math.ts";
 import { keep } from "../../ground/city-blocks/cut.ts";
-import { inside, type Point } from "../beach/sand-areas.ts";
+import type { Point } from "../beach/sand-areas.ts";
 
 export type Shape = Point[][];
 type Edge = [a: Point, b: Point];
@@ -91,7 +91,7 @@ const knit = (rings: Point[][], lines: readonly number[]): Shape[] => {
     .sort((p, q) => area(p) - area(q))
     .map((r): Shape => [r]);
   for (const hole of out.filter((r) => area(r) < 0))
-    shapes.find(([r]) => hole.filter(([x, y]) => inside(r, x, y)).length * 2 > hole.length)?.push(hole);
+    shapes.find(([r]) => hole.filter(([x, y]) => insidePolygon(r, x, y)).length * 2 > hole.length)?.push(hole);
   return shapes;
 };
 export const joined = (shapes: readonly Shape[], lines: readonly number[]): Shape[] =>

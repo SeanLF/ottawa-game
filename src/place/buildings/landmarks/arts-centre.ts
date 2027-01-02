@@ -1,7 +1,8 @@
 import { ShapeUtils, Vector2 } from "three";
+import { insidePolygon } from "../../../base/design/polygon-math.ts";
 import data from "./arts-centre.json" with { type: "json" };
 import { body, level, upright } from "./building-shell.ts";
-import { covers, inside, type Part, type Wall, wallsOf } from "./footprint-shapes.ts";
+import { covers, type Part, type Wall, wallsOf } from "./footprint-shapes.ts";
 import type { sheet } from "./mesh-sheet.ts";
 
 type Sheet = ReturnType<typeof sheet>;
@@ -156,7 +157,7 @@ const square = (x: number, y: number, wide: number, deep: number) => [
   [x - wide / 2, y + deep / 2],
 ];
 const open = (b: Built, x: number, y: number) =>
-  inside(b.ring, x, y) && !BLOCKS.some((o) => o !== b && o.top > b.top && covers(o, x, y));
+  insidePolygon(b.ring, x, y) && !BLOCKS.some((o) => o !== b && o.top > b.top && covers(o, x, y));
 const planters = (s: Sheet, w: Wall, b: Built) => {
   const { every, long, wide, high, inset } = data.planter,
     run = along(w);
@@ -208,7 +209,7 @@ const beams = (s: Sheet, b: Built, z: number) => {
       let from: Point | null = null;
       for (let u = -reach; u <= reach + 0.5; u += 0.5) {
         const p = [mid[0] + c * u - d * off, mid[1] + d * u + c * off];
-        if (u <= reach && inside(b.ring, p[0], p[1])) from ??= p;
+        if (u <= reach && insidePolygon(b.ring, p[0], p[1])) from ??= p;
         else if (from) {
           s.bar(
             [from[0], from[1], z - 0.15],

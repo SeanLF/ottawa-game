@@ -1,7 +1,5 @@
 import { insidePolygon } from "../../../base/design/polygon-math.ts";
 
-export { insidePolygon as inside };
-
 const NEAR = 0.15,
   OUT = 0.25,
   WELD = 100;

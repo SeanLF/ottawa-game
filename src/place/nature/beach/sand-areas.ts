@@ -1,7 +1,5 @@
 import { insidePolygon } from "../../../base/design/polygon-math.ts";
 
-export { insidePolygon as inside };
-
 export type Point = [x: number, y: number];
 export interface Beach {
   name: string;
