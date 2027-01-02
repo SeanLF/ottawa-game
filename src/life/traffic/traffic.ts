@@ -15,7 +15,7 @@ import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts
 import { headbeams } from "../../base/drawing/shader-nodes/headlight-beams.ts";
 import { quality } from "../../base/quality/settings.ts";
 import { emptied } from "../../interface/carried-loads/truck-bed.ts";
-import { type Team, teams } from "../../place/buildings/old-town/horse-teams.ts";
+import { teams } from "../../place/buildings/old-town/horse-teams.ts";
 import { footed, rules as teamRules } from "../../place/buildings/old-town/horse-vehicle-rules.ts";
 import { bygone } from "../../place/buildings/old-town/old-town-state.ts";
 import { unbuilt } from "../../place/ground/bridges/bridge-decks.ts";
@@ -49,7 +49,6 @@ import {
   type Can,
   next as feels,
   halts,
-  type Nerve,
   type Fleet as Scared,
   drives as shaken,
   calm as unshaken,
@@ -67,7 +66,6 @@ import { type Pose, paceAt, round } from "../../place/street/street-life/u-turn-
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { barred } from "../../place/street/street-life/vehicle-obstacles.ts";
 import {
-  type Collection,
   collection,
   collectionHour,
   collectionPace,
@@ -80,24 +78,22 @@ import {
 } from "../../place/street/street-life/works.ts";
 import { heeds, rounds } from "../../place/street/street-life/yield-rules.ts";
 import { young } from "../../play/character/current-character.ts";
-import { type Motion as Driven, parked as standing } from "../../play/player/move.ts";
+import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
 import { ram } from "../../play/police/ram.ts";
 import { jet } from "../aircraft/parked-aircraft.ts";
 import crashes from "../crashes/car-collisions.json" with { type: "json" };
 import type { Slides } from "../crashes/car-collisions.ts";
 import { homeward, sitsFor } from "../crashes/rail-return.ts";
-import type { Harm } from "../damage/dents-and-panes.ts";
 import { parkedSpan, type Standing, standsIn } from "../damage/parked-damage.ts";
 import { crowdDay, shutToday } from "../events/crowd-days/crowd-areas.ts";
 import { CUT } from "../people/aboard.ts";
 import { footing } from "../people/footing.ts";
-import { type Motion, pitch, start, sway, travel, steer as wheelTurn } from "../people/motion.ts";
+import { pitch, start, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
 import { alongOf, type Round } from "../people/personal-space.ts";
 import { seatsFor } from "../people/riding.ts";
 import type { Loose } from "../people/runaway-horses.ts";
-import type { Shy } from "../people/walking-together.ts";
 import { bendy, jointInk, rearOf } from "../public-transport/articulation.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import { busModels } from "../public-transport/bus-takeover.ts";
@@ -112,7 +108,23 @@ import { fineCars } from "./detailed-cars.ts";
 import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
 import { blank, join, lane, long, onward, type Path, shorten, spot, track } from "./lane-paths.ts";
 import * as steer from "./lane-steering.ts";
-import { type Gear, geared, lever, still, tremble } from "./snow-blower.ts";
+import type {
+  Counts,
+  Crew,
+  Disc,
+  Free,
+  Ground,
+  Parked,
+  Post,
+  Ride,
+  Rule,
+  Sunk,
+  Taken,
+  Turning,
+  Walker,
+  Way,
+} from "./ride.ts";
+import { geared, lever, still, tremble } from "./snow-blower.ts";
 import { berth, due, hold } from "./snow-plough.ts";
 import { spray } from "./snow-spray.ts";
 import rules from "./traffic.json" with { type: "json" };
@@ -120,151 +132,8 @@ import { drive, garage, packed, type Vehicle, type Yard } from "./vehicle-render
 import { heft } from "./vehicle-weight.ts";
 import { stateOf } from "./wheel-parts.ts";
 
-interface Way {
-  ends: [number, number];
-  lanes: [forth: number, back: number];
-  wide: number;
-  pace: number;
-  rank: number;
-  up: boolean;
-  bike: number;
-  at: number[];
-  far: number[];
-  long: number;
-  later: boolean | null;
-  unbuilt: boolean | null;
-  shut?: boolean;
-}
-type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
-interface Rule {
-  accelerate: number;
-  brake: number;
-  gap: number;
-  headway: number;
-  pace?: number;
-  turn?: number;
-}
-interface Crew {
-  route: [way: number, forth: boolean][];
-  gang: Ride[];
-}
-interface Sunk {
-  at: THREE.Vector3;
-  turn: THREE.Quaternion;
-  gone: boolean;
-}
-export interface Ride {
-  collection?: Collection;
-  sunk?: Sunk;
-  kept?: boolean;
-  harm?: Harm;
-  calls?: number;
-  waited?: number;
-  nods?: boolean;
-  blinks?: number;
-  urged?: number;
-  halt?: {
-    until: number;
-    as: "stopped" | "patrol" | "bumped" | "aside" | "called";
-  };
-  call?: {
-    route: readonly Leg[];
-    x: number;
-    y: number;
-    stops: number;
-    rest: number | null;
-    held: number;
-    there: boolean;
-  };
-  after?: Ride;
-  free?: Free;
-  wails?: number;
-  meek?: boolean;
-  blind?: number;
-  rise?: number;
-  fleet: Fleet;
-  kind: number;
-  path: Path;
-  s: number;
-  v: number;
-  way: number;
-  forth: boolean;
-  lane: number;
-  paint: THREE.Color;
-  front: number;
-  rear: number;
-  wide: number;
-  tall: number;
-  model: string;
-  gap: number;
-  lead: number;
-  wait: number;
-  x: number;
-  y: number;
-  z: number;
-  dx: number;
-  dy: number;
-  move: Motion;
-  rider: Rider | null;
-  team?: Team;
-  draw: number;
-  look: number;
-  yard: Yard | null;
-  crew: Crew | null;
-  gear?: Gear;
-  leg: number;
-  file: number;
-  off: number;
-  slide: number;
-  goal: number;
-  calm: number;
-  peek: number;
-  turned: number;
-  rang: number;
-  gates: Gate[];
-  seen: number;
-  by: unknown;
-  legs: { key: number; lane: number; end: number }[];
-  own: number;
-  nerve: Nerve;
-  escape?: boolean;
-  turn: Turning | null;
-  over: number;
-  left: boolean;
-  open: number;
-  eyes?: { since: number; last: number; slow: number; honks: boolean };
-  him?: boolean;
-  stuck?: boolean;
-  hit?: {
-    until: number;
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-  };
-  lost?: boolean;
-  braking?: boolean;
-}
-export interface Free {
-  x: number;
-  y: number;
-  m: Driven;
-}
-interface Turning {
-  way: Pose[];
-  k: number;
-  to: number;
-  forth: boolean;
-  line: number[];
-  home?: number;
-}
-interface Post {
-  x: number;
-  y: number;
-  r: number;
-  vx?: number;
-  vy?: number;
-}
+export type { Parked, Ride } from "./ride.ts";
+
 const NOWHERE: readonly Post[] = [],
   GIVES = 1.2;
 const WAITED = 6,
@@ -273,87 +142,6 @@ const WAITED = 6,
   FORGETS = 32,
   EASY = 1.3,
   HALTS = 0.5;
-export interface Taken {
-  own: number;
-  harm?: Harm;
-  model: string;
-  paint: string;
-  x: number;
-  y: number;
-  z: number;
-  face: number;
-  rider: string;
-  people: string[];
-  wagon?: Ride;
-}
-export interface Parked {
-  joint?: number;
-  tail?: Standing;
-  driver?: number;
-  harm?: Harm;
-  model: string;
-  paint: string;
-  x: number;
-  y: number;
-  z: number;
-  face: number;
-  kind: number;
-  draw: number;
-  yard: Yard;
-  lies?: boolean;
-  bare?: boolean;
-  car?: Standing;
-}
-interface Disc {
-  x: number;
-  y: number;
-  z: number;
-  r: number;
-  who: Ride | Box | null;
-  walks: Walker | null;
-  stuck: boolean;
-  him: boolean;
-}
-interface His {
-  joint?: number;
-  face: number;
-  front: number;
-  rear: number;
-  wide: number;
-  serves: boolean;
-  halts?: number;
-}
-interface Walker {
-  x: number;
-  y: number;
-  z: number;
-  kind?: number;
-  shy?: Shy;
-}
-interface Ground {
-  solid: (x: number, y: number) => boolean;
-  posts: (x: number, y: number, room: number) => { x: number; y: number; r: number }[];
-  height: (x: number, y: number) => number | null;
-  deck: (x: number, y: number) => number | null;
-  people: () => Walker[];
-  buses?: () => Box[];
-  his?: () => His | null;
-  loose?: () => readonly {
-    x: number;
-    y: number;
-    z: number;
-    r: number;
-    stuck: boolean;
-  }[];
-  drives?: (r: Ride) => string | null;
-  alight?: (
-    id: string,
-    at: { x: number; y: number; z: number; face: number },
-    from: { x: number; y: number },
-    model: string,
-  ) => void;
-  swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void;
-}
 const RAMP_PAINT = "#e8e9e4";
 const STAYS = 90,
   TOUCHES = 0.85,
@@ -1355,7 +1143,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       for (const g of who.gates) if (g.held && g.knot === knot && (!exit || g.exit === exit)) return true;
     return false;
   };
-  type Counts = (who: Ride | Box, g: Gate, left: number) => boolean;
   const stays: Counts = (who, g, left) => !holds(who, g.knot, g.exit) && (who.v * who.v) / 5 < left,
     bars: Counts = (who, g) => !("gates" in who) || stops(who) || (who.v < 0.25 && !holds(who, g.knot)),
     point: [number, number] = [0, 0];
