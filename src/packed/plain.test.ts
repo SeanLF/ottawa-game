@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { matchesGlob } from "node:path";
 import { test } from "node:test";
@@ -46,16 +47,16 @@ test("large mesh pictures ship packed, including those inside models", async () 
   };
   for (const file of globSync("**/*.{png,jpg,jpeg,webp,glb}", { cwd: "public" })) {
     if (sources.has(file) && !uses.includes(`/${file}`)) continue;
-    const bytes = readFileSync(`public/${file}`);
+
     if (!file.endsWith(".glb")) {
-      await check(file, bytes);
+      await check(file, readFileSync(`public/${file}`));
       continue;
     }
-    const { json, resources } = await io.binaryToJSON(bytes);
+    const { json, resources } = await io.readAsJSON(`public/${file}`);
     for (const [index, image] of (json.images ?? []).entries()) {
-      const view = json.bufferViews![image.bufferView!],
-        start = view.byteOffset ?? 0;
-      const data = resources["@glb.bin"].subarray(start, start + view.byteLength);
+      const view = image.bufferView === undefined ? undefined : json.bufferViews![image.bufferView],
+        start = view?.byteOffset ?? 0,
+        data = view ? resources["@glb.bin"].subarray(start, start + view.byteLength) : resources[image.uri!];
       if (image.mimeType !== "image/ktx2") {
         await check(`${file}#${index}`, data);
         continue;
@@ -102,5 +103,27 @@ test("every textured shop and seat has a packed model", async () => {
   for (const file of files) {
     const { json } = await io.binaryToJSON(readFileSync(`builder/page${file}`));
     if (json.images?.length) assert.ok(packed.has(file), file);
+  }
+});
+
+test("no two fittings embed the same picture", async () => {
+  const io = new NodeIO(),
+    owners = new Map<string, string>();
+  for (const file of globSync("public/fittings-1/*.glb")) {
+    const { json, resources } = await io.readAsJSON(file);
+    for (const image of json.images ?? []) {
+      if (image.name === "oak") {
+        assert.equal(image.uri, "oak-1.ktx2", file);
+        assert.equal(image.bufferView, undefined, file);
+      }
+      if (image.bufferView === undefined) continue;
+      const view = json.bufferViews![image.bufferView],
+        start = view.byteOffset ?? 0,
+        bytes = resources["@glb.bin"].subarray(start, start + view.byteLength),
+        key = createHash("sha256").update(bytes).digest("hex"),
+        owner = owners.get(key);
+      assert.ok(!owner || owner === file, `${owner} and ${file} embed ${image.name}`);
+      owners.set(key, file);
+    }
   }
 });
