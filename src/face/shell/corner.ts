@@ -118,7 +118,10 @@ export const corner = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<
       seed = Number(ask.get("seed") ?? 1) || 1;
     void (async () => {
       const [stock, catalogue, tiles] = await Promise.all([
-        furnishing.catch(() => null),
+        furnishing.catch((e: unknown) => {
+          console.warn("the furniture did not arrive", String(e));
+          return null;
+        }),
         loadCatalogue(),
         buildTiles(),
       ]);

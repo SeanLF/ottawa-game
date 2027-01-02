@@ -32,7 +32,11 @@ export const bridgeIndex = (barriers: Barriers): DeckWalls & { names: NamedDeck[
   old: new Float32Array(),
 });
 
-const ready = (building: Building) => building.land.catch(() => null);
+const ready = (building: Building) =>
+  building.land.catch((e: unknown) => {
+    console.warn("the far side of the city did not arrive", String(e));
+    return null;
+  });
 
 const place = ({ scene, stands }: Building, all: THREE.Group, d: Deck) => {
   const g = all.children[all.children.length - 1],

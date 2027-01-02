@@ -196,7 +196,10 @@ const mail = async (at: Spot, text: string): Promise<Fate> => {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(note),
     signal: AbortSignal.timeout(PATIENT),
-  }).catch(() => null);
+  }).catch((e: unknown) => {
+    console.warn("the answer from the server did not arrive", String(e));
+    return null;
+  });
   if (r?.status === FULL) return "refused";
   if (r?.status !== 201) return "away";
   sent.add({ id: note.id, at: Date.now(), text, place: note.place, way: `/${new URL(note.link).search}` });
@@ -404,7 +407,16 @@ export const tell = {
       return;
     }
     const jpeg = await picture(),
-      fate = await unsent.post({ id, value, jpeg: jpeg && (await written(jpeg).catch(() => null)) });
+      fate = await unsent.post({
+        id,
+        value,
+        jpeg:
+          jpeg &&
+          (await written(jpeg).catch((e: unknown) => {
+            console.warn("the picture did not arrive", String(e));
+            return null;
+          })),
+      });
     set({ busy: false, again: fate === "refused", ...(fate !== "refused" && { draft: "" }) });
     keep();
     if (fate !== "refused") happen("asked");

@@ -52,7 +52,10 @@ export const live = {
   },
   send: async (asked: Asked): Promise<Fate> => {
     if (PUBLIC) return "refused";
-    const r = await post("/city", "application/json", JSON.stringify(asked)).catch(() => null);
+    const r = await post("/city", "application/json", JSON.stringify(asked)).catch((e: unknown) => {
+      console.warn("the answer from the city did not arrive", String(e));
+      return null;
+    });
     if (r?.status === REFUSED) console.warn("refused", await r.text());
     return r?.ok ? "sent" : r?.status === REFUSED ? "refused" : "away";
   },

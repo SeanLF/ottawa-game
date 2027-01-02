@@ -72,10 +72,10 @@ export const furniture = async (
 ) => {
   const [{ data, shapes }, fences, doors] = await Promise.all([
       stock(),
-      lines().catch(() => null),
+      lines().catch((e: unknown) => console.warn("the fences did not arrive", String(e)) ?? null),
       hallDoors(),
       drives(),
-      skateway.catch(() => null),
+      skateway.catch((e: unknown) => console.warn("the skateway did not arrive", String(e)) ?? null),
     ]),
     drawn = fences?.names.every((n) => shapes.has(n)) ?? false,
     { kinds = [], rows = {} } = data,

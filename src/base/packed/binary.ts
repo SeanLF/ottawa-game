@@ -25,7 +25,9 @@ export const bytesOf = async (url: string): Promise<ArrayBuffer> => {
   if (gzip) {
     try {
       return await expanded(gzip);
-    } catch {}
+    } catch (e) {
+      console.warn("the compressed file did not arrive", String(e));
+    }
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} ${response.status}`);
@@ -40,7 +42,9 @@ export const modelOf = async <T>(
   if (gzip) {
     try {
       return await loader.parseAsync(await expanded(gzip), new URL(".", gzip).href);
-    } catch {}
+    } catch (e) {
+      console.warn("the compressed model did not arrive", String(e));
+    }
   }
   return loader.loadAsync(url);
 };

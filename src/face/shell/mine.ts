@@ -57,7 +57,10 @@ export const sent = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id }),
       signal: AbortSignal.timeout(10_000),
-    }).catch(() => null);
+    }).catch((e: unknown) => {
+      console.warn("the answer from the server did not arrive", String(e));
+      return null;
+    });
     if (!r?.ok) return false;
     write(get().filter((n) => n.id !== id));
     return true;

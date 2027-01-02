@@ -230,7 +230,9 @@ const mixed = async (r: Recipe): Promise<Look> => {
   const summer = drawn(joined(parts, more, covered)),
     fine = Promise.all([fineOf(r.face), fineOf(beneath(r.hair))]).then(([one, other]) => blended(one, other, faced)),
     coats = new Map<string, Promise<THREE.BufferGeometry>>();
-  fine.catch(() => undefined);
+  fine.catch((e: unknown) => {
+    console.warn("the fine face did not arrive", String(e));
+  });
   paints();
   performance.measure("he is put together", { start: started });
   clearTimeout(rests);

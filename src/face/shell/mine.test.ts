@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { kept, listed, type Mine } from "./mine.ts";
+import { kept, listed, type Mine, sent } from "./mine.ts";
 
 const DAY = 86400e3,
   NOW = 400 * DAY,
@@ -19,4 +19,14 @@ test("a list that does not read gives none, and a wrong row costs only itself", 
       .length,
     1,
   );
+});
+
+test("a note whose removal the server does not answer stays and says so", async (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("refused");
+  });
+  assert.equal(await sent.drop(id(1)), false);
+  assert.equal(warn.mock.callCount(), 1);
+  assert.deepEqual(warn.mock.calls[0].arguments, ["the answer from the server did not arrive", "Error: refused"]);
 });

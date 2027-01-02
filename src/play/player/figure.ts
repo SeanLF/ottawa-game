@@ -277,7 +277,18 @@ export const figure = async (
     dressed(recipe)
       .then(async (look) => {
         const model = wears(look);
-        await Promise.all([model ? look.in(model).catch(() => null) : null, look.fine?.().catch(() => null)]);
+        await Promise.all([
+          model
+            ? look.in(model).catch((e: unknown) => {
+                console.warn("the clothes did not arrive", String(e));
+                return null;
+              })
+            : null,
+          look.fine?.().catch((e: unknown) => {
+            console.warn("the fine face did not arrive", String(e));
+            return null;
+          }),
+        ]);
         return look;
       })
       .then((look) => {

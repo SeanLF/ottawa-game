@@ -36,5 +36,8 @@ let doors: Promise<Door[]> | null = null;
 export const hallDoors = (): Promise<Door[]> =>
   (doors ??= fetch(way("/indoor"), { cache: "no-cache" })
     .then((r) => (r.ok ? (r.json() as Promise<Plan>) : null))
-    .catch(() => null)
+    .catch((e: unknown) => {
+      console.warn("the hall doors did not arrive", String(e));
+      return null;
+    })
     .then((plan) => [...(plan?.doors ?? []), ...HALLS.flatMap((h) => planOf(h).doors)]));
