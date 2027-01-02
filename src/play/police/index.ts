@@ -1,97 +1,70 @@
-import { cityOf } from "../../base/city-styles/city.ts";
-import type { Board } from "../../base/contracts/board.ts";
 import { input } from "../../base/core/controls.ts";
-import { happen, onHappen } from "../../base/core/game-events.ts";
+import { onHappen } from "../../base/core/game-events.ts";
 import { heard } from "../../base/core/hearing.ts";
-import { past } from "../../base/core/old-city-check.ts";
-import { me, uni } from "../../base/core/runtime-globals.ts";
-import { hush, note, show } from "../../base/core/ui-store.ts";
+import { me } from "../../base/core/runtime-globals.ts";
+import { note } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import { lights } from "../../interface/hud/beacon-state.ts";
 import { learning } from "../../interface/hud/tutorial-state.ts";
-import { HELI } from "../../life/aircraft/helicopter-kinds.ts";
 import { jet, jets } from "../../life/aircraft/parked-aircraft.ts";
 import type { Person } from "../../life/people/person.ts";
-import { type BusOffer, busTake, helmed } from "../../life/public-transport/bus-takeover.ts";
+import type { BusOffer } from "../../life/public-transport/bus-takeover.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
 import type { Parked, Ride } from "../../life/traffic/ride.ts";
-import { weightOf } from "../../life/traffic/vehicle-weight.ts";
-import { clops } from "../../place/buildings/old-town/hoof-sounds.ts";
-import { fare } from "../../place/buildings/old-town/tram-boarding.ts";
-import { boatRow, boatRules } from "../../place/nature/water/boat-rules.ts";
 import type { waterside } from "../../place/nature/water/boaters.ts";
-import { costs } from "../../place/nature/water/dock.ts";
 import type { Seat } from "../../place/street/sitting/seat-registry.ts";
 import { offered } from "../../place/street/sitting/seat-registry.ts";
-import { manners } from "../../place/street/street-life/manners.ts";
-import { workModel } from "../../place/street/street-life/works.ts";
 import { escorting } from "../air-combat/escort-mission.ts";
 import { hunting } from "../air-combat/helicopter-chase.ts";
-import { tiny, years, young } from "../character/current-character.ts";
+import { young } from "../character/current-character.ts";
 import { glass } from "../drinking/drink-state.ts";
-import { register } from "../games/game-table.ts";
-import { purse } from "../money/index.ts";
-import { money } from "../money/rules.ts";
-import { aces } from "../player/aerobatics.ts";
-import { crouched } from "../player/crouch.ts";
-import { taken, worn } from "../player/current-vehicle.ts";
-import { leaving } from "../player/dismount-request.ts";
-import { SLOW } from "../player/getout.ts";
+import { taken } from "../player/current-vehicle.ts";
 import { rows, type Vehicle } from "../player/move.ts";
-import { small } from "../player/shrink-state.ts";
-import { hum, voiceOf } from "../rides/engine-sound.ts";
-import { signal } from "../rides/horn-signals.ts";
-import { skid } from "../rides/skid-marks.ts";
-import { kit } from "../shops/owned-items.ts";
+import { hum } from "../rides/engine-sound.ts";
 import { armedCrowd } from "./armed-crowd.ts";
 import { blastVictims } from "./blast-victims.ts";
 import { burningVehicles, fires } from "./burning-vehicles.ts";
 import { bystanderHits } from "./bystander-hits.ts";
-import { makeOf } from "./car-makes.ts";
 import { cruiserHooks } from "./cruiser-hooks.ts";
 import { cruisers } from "./cruisers.ts";
 import { damage } from "./damage.ts";
-import { whoOf } from "./drivers.ts";
 import { drones } from "./drones.ts";
+import { fireRound } from "./fire-round.ts";
 import { shelf } from "./garage-storage.ts";
 import { guards } from "./guards.ts";
-import { health } from "./health.ts";
 import { horseFreeing } from "./horse-freeing.ts";
-import { drones as fleet, rules } from "./law.ts";
 import { wanted } from "./law-enforcement.ts";
 import { leavingVehicles } from "./leaving-vehicles.ts";
 import { medics } from "./medics.ts";
 import { nearestTo } from "./nearest.ts";
 import { oath } from "./officer-costume.ts";
 import { parkedStock } from "./parked-stock.ts";
+import { policeBoard } from "./police-board.ts";
 import { launches } from "./police-boat.ts";
 import { policeDeeds } from "./police-deeds.ts";
-import { nothingStolen } from "./protected-places.ts";
-import { type Body, WRECK } from "./ram.ts";
-import { build } from "./ride-build.ts";
-import { kept, keeps as notes, read as readUnder, write as writeUnder } from "./saved-ride.ts";
+import { beginTurn, startTurn } from "./police-frame.ts";
+import { pursuitRound } from "./pursuit-round.ts";
+import type { Body } from "./ram.ts";
+import { rideSounds } from "./ride-sounds.ts";
+import { rideUpkeep } from "./ride-upkeep.ts";
+import { roadConduct } from "./road-conduct.ts";
 import { stealableOffers } from "./stealable-offers.ts";
-import { empty, minded, modelOf, mountOf, thing } from "./stealable-things.ts";
+import { minded } from "./stealable-things.ts";
+import { streetRound } from "./street-round.ts";
+import { takeHints } from "./take-hints.ts";
+import { takeTargets } from "./take-targets.ts";
 import { takingVehicles } from "./taking-vehicles.ts";
 import { theftEvents } from "./theft-events.ts";
 import { SHOW } from "./theft-limits.ts";
 import { startState } from "./theft-state.ts";
-import type { Prize, Site } from "./theft-types.ts";
+import type { Site } from "./theft-types.ts";
 import { hoist } from "./tow-lift.ts";
 import { trafficOffences } from "./traffic-offences.ts";
 import { vehicleImpacts } from "./vehicle-impacts.ts";
-import { meant, rides, type Spot } from "./vehicle-theft.ts";
-import { byGrave, GRAVE } from "./war-memorial.ts";
+import { rides } from "./vehicle-theft.ts";
 
-const REMINDS = 7,
-  SIGNALS = 8,
-  STANDS = 0.4,
-  TELLS = 1.2,
-  GUIDES = 7,
-  EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const PUT_OUT = 0.4,
-  NOSED = 0.5,
-  ROOMS = new Set(["riding", "fighter", "dogfight", "armed", "wheel", "thumb", ...Object.keys(register)]);
+const NOSED = 0.5;
+
 export const taking = (
   site: Site,
   buses: (x: number, y: number) => Iterable<BusOffer> = () => [],
@@ -99,14 +72,7 @@ export const taking = (
 ) => {
   const state = startState(site);
 
-  let took = -99,
-    added: string | null = null,
-    aboard: string | null = null,
-    told = "null",
-    drawn = -99;
-
   const engine = hum();
-  let tyres: ReturnType<typeof skid> | null = null;
   const posts = guards(site, (p) => state.gun?.fallen(p) ?? false);
   const air = drones(site.view, site.above?.top ?? (() => 0), state.sound),
     chopper = hunting(site),
@@ -154,7 +120,6 @@ export const taking = (
       officer: (p) => law.is(p),
       crew: state.robbed.crew,
     });
-  const roams = (): boolean => world.get().game === "none";
 
   const { did, broken } = policeDeeds({ law, lesson: learning });
   const dented = damage(site, {
@@ -175,14 +140,9 @@ export const taking = (
     },
   });
 
-  const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
   const motorOf = (model: string) =>
     rows[rides.takes[model]?.ride as Vehicle]?.found ? (site.street()?.make(model) ?? null) : null;
   const offers = stealableOffers(state, { site, buses, motorOf });
-  const robs = (p: Prize): boolean =>
-    me.dream <= 0 && !empty(p) && !p.loose && known(thing(p)) === undefined && (nothingStolen(me) || oath());
-  let noted: string | null | undefined;
-  const STILL = new URLSearchParams(location.search).has("still");
   const { stay, parks, clears, known, parkedOwn, leave, rollEmpty } = leavingVehicles(state, {
     site,
     law,
@@ -190,8 +150,6 @@ export const taking = (
   });
 
   const stock = parkedStock(state, { site, clears });
-
-  const hoofs: Ride[] = [];
 
   const frees = horseFreeing(state, { site });
 
@@ -228,8 +186,6 @@ export const taking = (
     dented,
   });
 
-  let lifted: string | null = null;
-
   input.on("take", take);
   shelf.sees = (models) => {
     const street = site.street();
@@ -238,21 +194,6 @@ export const taking = (
       ...(street?.parked ?? []),
       ...site.machines().map(({ fleet, x, y }) => ({ model: fleet, x, y })),
     ]);
-  };
-
-  const spotted = (): void => {
-    const own = taken.now,
-      t = uni.uT.value,
-      deed =
-        own && state.sort === "own" ? (whoOf(own.model).officer ? "cruiser" : rides.takes[own.model].deed) : undefined;
-    if (
-      !deed ||
-      t - noticed < manners.radar.again ||
-      !(posts.watched().seen || site.street()?.patrol(me, manners.radar.sees))
-    )
-      return;
-    noticed = t;
-    did(deed, true);
   };
 
   const { bodyOf, unhorsed, falls, rams, runsOver } = vehicleImpacts(state, {
@@ -270,86 +211,19 @@ export const taking = (
 
   alarm.on(blastVictims(state, { site, law }));
 
-  let flown: readonly Spot[] = [],
-    noticed = -99,
-    singed = -99;
   const { minds, tested } = trafficOffences(state, { site, law, leave, posts, did });
 
   const arm = armedCrowd(state, { site, law, posts, help, dented, did, air, chopper, river, frees, stay });
-  const by = (): string =>
-    input.device() === "pad" &&
-    (state.gun?.state()?.up || !input.active.some((c) => c.action === "arms" && c.gamepad.length))
-      ? "board"
-      : "arms";
-  const hint = (p: Prize, swaps: boolean): string =>
-    p.bus ? busTake.says : `${swaps ? "Swap for" : "Take"} the ${rides.takes[modelOf(p)].says}`;
-  const shows = (): void => {
-    const now = state.gun?.state(),
-      up = now?.up ?? false,
-      t = uni.uT.value;
-    if (!up) drawn = t;
-    if (!jet.now) took = t;
-    const leaves = law.board(),
-      hurt = Math.round(jet.now ? (jet.now.harm ?? 0) * WRECK : worn.now),
-      aerial = force.hint() ?? aces.hint(t, me.lift),
-      rings =
-        aerial ??
-        (jet.now
-          ? t - took < SIGNALS
-            ? jet.now.kind >= HELI
-              ? [
-                  { action: "rise", says: "Climb" },
-                  { action: "sink", says: "Come down" },
-                ]
-              : input.device() === "pad"
-                ? [
-                    { action: "rise", says: "Faster" },
-                    { action: "look", says: "Climb" },
-                  ]
-                : [
-                    { action: "walk", says: "Faster" },
-                    { action: "rise", says: "Climb" },
-                  ]
-            : []
-          : signal.says && (signal.siren || t - signal.since < SIGNALS)
-            ? [{ action: "signal", says: signal.says }]
-            : []),
-      board =
-        leaves || up || hurt || rings.length
-          ? {
-              ...(leaves ?? EMPTY),
-              ...(now &&
-                up && {
-                  counts: now.rounds === null ? [] : [{ says: now.loads ? "Loading" : now.says, value: now.rounds }],
-                  ...(t - drawn < GUIDES && {
-                    keys: [
-                      now.rounds === null
-                        ? { action: "fire", says: now.id === "fingergun" ? "Pew" : "Swing" }
-                        : { action: input.device() === "pad" ? "arms" : "board", says: "Load" },
-                      { action: "wheel", says: "Put away" },
-                    ],
-                  }),
-                }),
-              ...(hurt && { steel: Math.round(((WRECK - hurt) / WRECK) * 100) }),
-              ...(rings.length && !(up && t - drawn < GUIDES) && { keys: rings }),
-              sight:
-                !now || !up || !now.free
-                  ? ("off" as const)
-                  : now.scope && now.aim > 0.85
-                    ? ("scope" as const)
-                    : now.aim > 0.5
-                      ? ("aim" as const)
-                      : ("hip" as const),
-              hits: now?.hits ?? 0,
-            }
-          : null,
-      next = JSON.stringify(board);
-    if (next !== told) {
-      told = next;
-      show("game", board);
-    }
-  };
-  const beat = (at: Spot, lasts: number): void => state.sound.hooves(heard(at, me), lasts);
+  const upkeep = rideUpkeep(state, { site, leave, did, strong, take, brings, bodyOf, rams }),
+    burns = fireRound(state, { site, lesson: learning, help, dented, smokes }),
+    conducts = roadConduct(state, { site, lesson: learning, posts, did, runsOver, minds, tested }),
+    sounds = rideSounds({ site, engine, bodyOf }),
+    street = streetRound(state, { site, stock, posts, did }),
+    pursues = pursuitRound(state, { site, law, air, chopper, force, river, cops, bodyOf, beacons: lights }),
+    boards = policeBoard(state, { site, law, force }),
+    finds = takeTargets(state, { site, law, boats, offers }),
+    hints = takeHints(state, { strong, mighty, known }),
+    turn = startTurn(state);
 
   return {
     ...bystanderHits(state, { site, falls, unhorsed }),
@@ -386,371 +260,24 @@ export const taking = (
       return parks({ ...w, z }, "own") !== null;
     },
     step: (dt: number, out: boolean): void => {
-      if (!STILL && site.street()) {
-        if (noted === undefined) {
-          noted = kept();
-          const was = taken.now ? null : readUnder(noted, world.get().ride, (model) => rides.takes[model]?.ride);
-          if (was) {
-            taken.now = was.mount;
-            state.sort = was.own ? "own" : "took";
-          }
-        }
-        const text = writeUnder(taken.now, state.sort === "own");
-        if (text !== noted) {
-          noted = text;
-          notes(text);
-        }
-      }
-      const crowd = site.crowd(),
-        pose = site.pose(),
-        own = taken.now,
-        here = site.player();
+      upkeep.remembers();
+      beginTurn(turn, site, dt, out);
       rollEmpty(dt);
-      if (leaving.brake && leaving.brake !== pose.ride) {
-        leaving.brake = null;
-        leaving.then = null;
-      }
-      if (leaving.brake && pose.ride === leaving.brake && Math.abs(pose.speed) <= SLOW) {
-        const then = leaving.then;
-        leaving.brake = null;
-        leaving.then = null;
-        if (taken.now) leave();
-        world.set({ ride: "walk" });
-        then?.();
-      }
-      if (strong.holds())
-        strong.step(
-          dt,
-          pose,
-          years().size,
-          tiny() &&
-            !pose.ride &&
-            !pose.sits &&
-            !small.led &&
-            !me.indoors &&
-            world.get().game === "none" &&
-            !past() &&
-            !me.dream,
-          uni.uT.value,
-        );
-      if (crowd) arm(crowd);
-      if (own && workModel(own.model) && !cityOf(world.get().style).works) world.set({ ride: "walk" });
-      if (own && world.get().ride !== own.ride) leave();
-      state.last = pose;
-      if (shelf.asks !== null || shelf.lends) brings(out);
-      if (offered.carried) site.street()?.ready(busTake.coach.id);
-      if (helmed.asks && !pose.sits && site.street()?.ready(busTake.coach.id)) {
-        const bus = helmed.asks;
-        helmed.asks = null;
-        state.near = { x: me.x, y: me.y, bus };
-        take();
-      }
-      const { pulls, calls } = state.robbed.step(
-        dt,
-        own && pose.ride
-          ? { x: me.x, y: me.y, wide: bodyOf(pose.ride as Vehicle).wide, speed: Math.abs(pose.speed) }
-          : null,
-      );
-      if (calls) did("cruiser", true);
-      if (pulls && taken.now) {
-        const { says } = rides.takes[taken.now.model];
-        leave();
-        world.set({ ride: "walk" });
-        note({ symbol: "", says: `They pulled you out of the ${says}` }, SHOW * 2);
-      }
-      if (pose.ride !== state.rode) {
-        state.rode = pose.ride;
-        worn.now = 0;
-      }
-      if (pose.ride && roams() && crowd) {
-        state.gun?.teach();
-        rams(crowd, pose.ride as Vehicle, pose.speed, dt);
-      }
-      if (jet.now) state.gun?.teach();
-      for (const [one] of state.wrecks) if (!site.street()?.parked.includes(one)) state.wrecks.delete(one);
-      help.step(roams() && !learning.on);
-      if (jet.flames.length) {
-        jet.flames = jet.flames.filter((f) => state.wrecks.has(f.of as Parked) && help.burns(f.of) > PUT_OUT);
-        for (const f of jet.flames) f.left = help.burns(f.of);
-      }
-      if (
-        out &&
-        !pose.ride &&
-        me.lift < 1 &&
-        uni.uT.value - singed > health.flames.every &&
-        jet.flames.some((f) => Math.hypot(f.x - me.x, f.y - me.y) < health.flames.near * f.size)
-      ) {
-        singed = uni.uT.value;
-        happen("singed", undefined, health.flames.takes);
-      }
-      dented.step(roams());
-      for (const p of jet.left) if (p.wreck) p.burns = help.burns(p);
-      smokes();
-      if (out && here && roams() && !learning.on) runsOver(pose);
-      if (out && here && minded() && !learning.on) {
-        minds(pose);
-        tested(pose);
-        spotted();
-      }
-      const row = pose.ride ? rows[pose.ride as Vehicle] : null,
-        kind = row?.motor ? "bike" : row?.engine ? build(pose.ride as Vehicle) : null;
-      engine.step(
-        dt,
-        kind && kind !== "light"
-          ? voiceOf(kind, kind === "motor" && own ? makeOf(own.model, own.paint) : undefined)
-          : null,
-        pose.speed,
-        Math.max(input.hold("rise"), input.stick("walk")[1]),
-        kind ? pose.drift : 0,
-        { ahead: pose.ahead, hand: kind !== null && input.hold("jump") > 0.5, scrape: pose.grinds },
-      );
-      if (kind && site.view) tyres ??= skid(site.view.scene);
-      if (tyres) {
-        const body = kind ? bodyOf(pose.ride as Vehicle) : null;
-        tyres(body && pose, body?.rear ?? 0, body?.wide ?? 0);
-      }
-      if (out) {
-        stock();
-        posts.step(did);
-        if (past()) clops(site.rolling(), beat);
-      }
-      if (pose.ride === "carriage" && !past()) {
-        state.wagon = null;
-        taken.now = null;
-        worn.now = 0;
-        world.set({ ride: "walk" });
-      }
-      if (state.wagon) {
-        state.wagon.v = Math.abs(pose.ahead);
-        hoofs[0] = state.wagon;
-        clops(hoofs, beat);
-      }
-      const steel = pose.ride !== null && rows[pose.ride as Vehicle].engine !== undefined,
-        looks = {
-          ride: own ? `${own.model} ${own.paint}` : (pose.ride ?? ""),
-          suit: steel || jet.now ? null : kit.lent() ? "lent" : (kit.worn() ?? "own"),
-        },
-        noticed = crouched().seen * law.known(looks);
-      const over = air.step(dt, {
-        seen: noticed,
-        z: pose.z,
-        leaves: minded() && !past() && !law.held() && !byGrave(me, GRAVE.far + fleet.shy) ? law.leaves() : 0,
-        covered: !out || (site.above?.covered() ?? false),
-      });
-      const above = chopper.step(dt, {
-          z: pose.z,
-          seen: noticed,
-          covered: !out || (site.above?.covered() ?? false),
-          leaves:
-            minded() && !past() && !law.held() && !(jet.now && jet.now.kind < HELI && !jet.run.down) ? law.leaves() : 0,
-        }),
-        wing = force.step(dt, {
-          on: minded() && !past() && !young() && !law.held(),
-          z: pose.z,
-          leaves: law.leaves(),
-          vx: pose.goes?.x ?? 0,
-          vy: pose.goes?.y ?? 0,
-        });
-      const sails = river.step(dt, {
-        leaves: !minded() || past() || law.held() || !out ? 0 : young() ? Number(law.tried()) : law.leaves(),
-        z: pose.z,
-        face: pose.face,
-        child: young(),
-      });
-      const motor = steel,
-        hides = !out || me.lift > 6 || (offered.carried && !sails.his) || jet.now !== null;
-      const road = cops.step(dt, {
-          leaves: minded() && !past() && cityOf(world.get().style).police.car && !law.held() ? law.leaves() : 0,
-          also: over.seen || above.seen || sails.seen || law.sees(),
-          z: pose.z,
-          sits: motor ? "car" : pose.ride ? "light" : "foot",
-          heavy: weightOf(pose.ride),
-          body: bodyOf((pose.ride ?? "walk") as Vehicle),
-          face: pose.face,
-          vx: pose.goes?.x ?? 0,
-          vy: pose.goes?.y ?? 0,
-          gone: hides,
-          seen: noticed,
-        }),
-        all = {
-          seen:
-            over.seen ||
-            above.seen ||
-            wing.seen ||
-            sails.seen ||
-            road.seen ||
-            road.told ||
-            (state.gun?.known() ?? false),
-          knows: road.knows,
-          hits: over.hits,
-          arrows: [...over.arrows, ...above.arrows, ...wing.arrows, ...sails.arrows, ...road.arrows],
-          held: sails.held ?? road.held,
-        };
-      if (minded())
-        law.step(dt, {
-          looks,
-          above: all,
-          siege: state.gun?.siege() ?? null,
-          here: here !== null,
-          speed: pose.speed,
-          riding: pose.ride !== null,
-          carried: offered.carried || !!pose.sits,
-          inside: jet.now !== null || (own !== null && rows[own.ride].engine !== undefined),
-          robbed: state.robbed.angry(),
-        });
-      else law.drop(dt);
-      const spots = [...over.spots, ...above.spots, ...wing.spots, ...sails.spots, ...road.spots];
-      if (spots.length || flown.length) {
-        lights.now = [...lights.now.filter((l) => !flown.includes(l)), ...spots];
-        flown = spots;
-      }
-      const roofed = out && !jet.now && !pose.ride && site.above !== undefined && me.lift > 1 && pose.stands;
-      const { game } = world.get(),
-        ready = out && input.layers.every((l) => ROOMS.has(l));
-      state.gun?.rest(game !== "none", true);
-      const house = game === "none" ? (site.house?.() ?? null) : null;
-      if (game === "none") {
-        state.gun?.step(dt, ready && (here !== null || roofed) && !law.held(), {
-          house,
-          may: house !== null && input.layers.every((l) => ROOMS.has(l)) && !law.held() && !pose.sits,
-          stands: pose.stands,
-        });
-        shows();
-      } else told = "";
-      const was = state.near,
-        eye = { x: me.x, y: me.y, look: me.look },
-        riders = law.riders(),
-        known = (all: Prize[]): Prize[] =>
-          all.map((p) => (was && same(was, p) ? Object.assign(was, { x: p.x, y: p.y }) : p));
-      state.near =
-        ready &&
-        here &&
-        !offered.carried &&
-        !state.wagon &&
-        !jet.now &&
-        !pose.sits &&
-        !law.held() &&
-        pose.speed < rules.swift
-          ? (meant(eye, known(offers()), rides.reach, was) ??
-            meant(eye, known(riders.map((rider): Prize => ({ x: rider.x, y: rider.y, rider }))), rides.leaps, was))
-          : null;
-      taken.near = state.near
-        ? mountOf(state.near)
-        : riders.length || crowd?.herd.length
-          ? { ride: "horse", model: "horse", paint: "" }
-          : null;
-      const wasBoat = state.nearBoat;
-      state.nearBoat =
-        ready && here && !state.near && !pose.ride && !pose.sits && !offered.carried && !law.held()
-          ? meant(eye, boats?.canal()?.offers(me.x, me.y) ?? [], boatRules.reach, wasBoat)
-          : null;
-      const plane =
-        ready &&
-        (here || jet.now || roofed) &&
-        !state.near &&
-        !state.nearBoat &&
-        !offered.carried &&
-        !pose.ride &&
-        !pose.sits &&
-        !law.held()
-          ? jets.hint()
-          : null;
-      if (!plane && aboard && !offered.ride) hush();
-      const other = plane !== aboard;
-      aboard = plane;
-      offered.prize = state.near !== null || state.nearBoat !== null;
-      if (state.near) state.lately = { prize: state.near, t: uni.uT.value };
-      const cab = state.near?.ride,
-        place = cab?.team && !pose.ride && !empty(state.near as Prize) ? rides.takes[cab.model].seat : undefined;
-      offered.fare =
-        cab && place && (place.x === 0 || (cab.team?.sits.length ?? 0) < 2)
-          ? () =>
-              fare(
-                cab,
-                place,
-                me,
-                () =>
-                  site.street()?.rides.includes(cab) === true && cab.team?.gone === false && cab.team.sits.length > 0,
-              )
-          : null;
-      if (offered.ride) {
-        state.said = 0;
-        return;
-      }
-      if (state.wagon && ready) {
-        if (
-          (uni.uT.value - state.began < REMINDS || Math.abs(pose.ahead) < STANDS) &&
-          uni.uT.value - state.said > TELLS
-        ) {
-          state.said = uni.uT.value;
-          note({ symbol: "", says: "Get off", action: by() }, SHOW);
-        }
-        return;
-      }
-      if (plane) {
-        if (other || uni.uT.value - state.said > TELLS) {
-          state.said = uni.uT.value;
-          note({ symbol: "", says: plane, action: by() }, SHOW);
-        }
-        return;
-      }
-      if (tiny()) {
-        const lifts = mighty(pose) ? (strong.holds() ? "Put it down" : strong.near(me)) : null,
-          says = typeof lifts === "string" ? lifts : lifts ? `Lift the ${rides.takes[lifts.says].says}` : null;
-        if (says) {
-          if (uni.uT.value - state.said > TELLS || says !== lifted) {
-            state.said = uni.uT.value;
-            note({ symbol: "", says, action: by() }, SHOW);
-          }
-          lifted = says;
-          return;
-        }
-        if (lifted) {
-          lifted = null;
-          hush();
-        }
-      }
-      if (state.nearBoat) {
-        if (state.nearBoat.key !== wasBoat?.key || uni.uT.value - state.said > TELLS) {
-          state.said = uni.uT.value;
-          note(
-            {
-              symbol: "",
-              says:
-                state.nearBoat.model === "police-boat"
-                  ? "Steal the police boat"
-                  : ((pays) =>
-                      pays
-                        ? `Rent the ${boatRow[state.nearBoat.model].says}, ${money(pays, past())}`
-                        : `Take the ${boatRow[state.nearBoat.model].says}`)(
-                      costs({ rent: state.nearBoat.rent ?? null }, purse.get().money),
-                    ),
-              action: by(),
-            },
-            SHOW,
-          );
-        }
-        return;
-      }
-      if (!state.near || robs(state.near)) {
-        if (was || wasBoat) hush();
-        state.said = 0;
-        return;
-      }
-      const more = offered.second ?? (offered.fare ? "Ride along" : null);
-      if (state.near !== was || more !== added || uni.uT.value - state.said > TELLS) {
-        added = more;
-        state.said = uni.uT.value;
-        note(
-          {
-            symbol: "",
-            says: hint(state.near, pose.ride !== null),
-            action: by(),
-            ...(more && { other: { says: more, action: "board" } }),
-          },
-          SHOW,
-        );
-      }
+      upkeep.stopsToLeave(turn);
+      upkeep.hoists(turn);
+      if (turn.crowd) arm(turn.crowd);
+      upkeep.fitsRide(turn);
+      upkeep.answersCalls(turn);
+      upkeep.pullsOut(turn);
+      upkeep.rams(turn);
+      burns(turn);
+      conducts(turn);
+      sounds(turn);
+      street.tends(turn);
+      street.drivesWagon(turn);
+      pursues(turn);
+      boards(turn);
+      hints(turn, finds(turn));
     },
   };
 };
