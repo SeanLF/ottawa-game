@@ -1,5 +1,6 @@
 import looks from "../parts/looks.json" with { type: "json" };
 import type { Board, Tint } from "../buildings/signboard.ts";
+import type { Block } from "../core/blocks.ts";
 import type { Hole } from "./opening.ts";
 import type { Face } from "./shape.ts";
 
@@ -27,11 +28,15 @@ export interface Glass {
   room: number[];
   index: number[];
 }
+export interface Firm extends Block {
+  kind: "post" | "rail" | "floor" | "step";
+}
 export interface Sink {
   solid: Heap;
   glass: Glass;
   cuts: Hole[];
   boards: Board[];
+  firm: Firm[];
 }
 
 const steps = (looks as { steps?: number }).steps ?? 20,
@@ -70,6 +75,7 @@ export const sink = (): Sink => ({
   glass: { at: [], up: [], room: [], index: [] },
   cuts: [],
   boards: [],
+  firm: [],
 });
 
 const place = (f: Frame, [u, v, d]: Spot) =>
@@ -185,6 +191,26 @@ export const box = (
     ],
     tone,
   );
+};
+export const held = (
+  s: Sink,
+  f: Frame,
+  kind: Firm["kind"],
+  [u0, u1, v0, v1, d0, d1]: readonly [number, number, number, number, number, number],
+): void => {
+  const u = (u0 + u1) / 2,
+    d = (d0 + d1) / 2;
+  s.firm.push({
+    kind,
+    x: f.ax + f.dx * u + f.dy * d,
+    y: f.ay + f.dy * u - f.dx * d,
+    z: f.base + v0,
+    turn: Math.atan2(f.dy, f.dx),
+    w: u1 - u0,
+    d: d1 - d0,
+    h: v1 - v0,
+    cut: 0,
+  });
 };
 export const pane = (
   { glass: g }: Sink,

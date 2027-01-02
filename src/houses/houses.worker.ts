@@ -7,14 +7,14 @@ import { stacks } from "../old/stack.ts";
 import { stood } from "../old/stood.ts";
 import { codeOf } from "../old/trades.ts";
 import { buffers, type Built, type Pack, packs } from "./pack.ts";
-import type { Row } from "./shape.ts";
+import type { Kinds, Row } from "./shape.ts";
 import type { Field } from "../design/field.ts";
 import type { Form } from "./state.ts";
 import { topsOf } from "./tops.ts";
-import { type Sink, worked } from "./sink.ts";
+import { type Firm, type Sink, worked } from "./sink.ts";
 
 export type Told =
-  | { rows: readonly Row[] }
+  | { rows: readonly Row[]; kinds: Kinds | null }
   | ({ key: string; turn: number } & (
       | { sites: Site[]; shops: Shop[]; aged: boolean }
       | { form: Form }
@@ -27,17 +27,18 @@ export interface Made {
   packs: Pack[];
   boards: Board[];
   tops: Field;
+  firm: Firm[];
 }
 interface Known {
   turn: number;
   aged: boolean;
   list: { site: Site; row: Row; rooms: ReturnType<typeof roomsOf>[number] }[];
 }
-const taughtBy = (list: readonly Row[]) => {
+const taughtBy = (list: readonly Row[], kinds: Kinds | null) => {
   const teachers = teachersOf(list);
-  return { byOwn: new Map(list.map((r) => [r.own, r])), teachers, old: teachers.filter(elderly) };
+  return { byOwn: new Map(list.map((r) => [r.own, r])), teachers, old: teachers.filter(elderly), kinds };
 };
-const taught = { now: taughtBy([]) },
+const taught = { now: taughtBy([], null) },
   blocks = new Map<string, Known>();
 const smoking = (
   h: Sink,
@@ -103,7 +104,7 @@ const ready = () =>
   );
 self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
   if ("rows" in told) {
-    taught.now = taughtBy(told.rows);
+    taught.now = taughtBy(told.rows, told.kinds);
     return;
   }
   const { key, turn } = told;
@@ -112,7 +113,7 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
     return;
   }
   if ("sites" in told) {
-    const { byOwn, teachers, old } = taught.now,
+    const { byOwn, teachers, old, kinds } = taught.now,
       all = roomsOf(told.sites, told.shops, told.aged),
       worn = (row: Row): Row => (told.aged ? { ...row, faces: row.faces.map((f) => ({ ...f, aged: true })) } : row);
     blocks.set(key, {
@@ -124,7 +125,11 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
         (site, k) => [
           {
             site,
-            row: worn(site.row ?? byOwn.get(site.own) ?? learn(site, stood(site.own) ? old : teachers, all[k])),
+            row: worn(
+              site.row ??
+                byOwn.get(site.own) ??
+                (stood(site.own) ? learn(site, old, all[k]) : learn(site, teachers, all[k], told.aged ? null : kinds)),
+            ),
             rooms: all[k],
           },
         ],
@@ -144,6 +149,7 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
       packs: packs(built),
       boards: built.flatMap((b) => b.sink.boards),
       tops: topsOf(built),
+      firm: told.form === "bare" ? [] : built.flatMap((b) => b.sink.firm),
     };
   postMessage(made, {
     transfer: [...buffers(made.packs), made.tops.triangles.buffer, made.tops.start.buffer, made.tops.items.buffer],

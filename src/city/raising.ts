@@ -1,6 +1,5 @@
 import type * as THREE from "three";
 import type { houses } from "../houses";
-import type { Marked } from "../core/marked.ts";
 import { type Block, raise } from "./block";
 import type { gate } from "./stream";
 
@@ -13,7 +12,6 @@ interface Market {
 export const raising =
   ({
     scene,
-    blocks,
     known,
     laid,
     block,
@@ -23,7 +21,6 @@ export const raising =
     turn,
   }: {
     scene: THREE.Scene;
-    blocks: Marked<string, Block>;
     known: Promise<readonly [Marks, Ways["kinds"], ...unknown[]]>;
     laid: Promise<unknown>;
     block: ReturnType<typeof gate>["block"];
@@ -44,7 +41,6 @@ export const raising =
           marks: (await (await market())?.marksFor(i, j, marks)) ?? marks,
           kinds,
           books,
-          at: (x, y) => blocks.get(`${x},${y}`),
           read: (lot) => homes.draws(lot) && !books.redone(lot.own),
           turn,
         },

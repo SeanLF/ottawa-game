@@ -1,12 +1,12 @@
 type Spot = [x: number, y: number];
-export const SIDES = [
-    [0, 0],
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-  ] as const,
-  BEYOND = SIDES.length;
+const SIDES = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+] as const;
+export const BEYOND = SIDES.length;
 
 export const keep = (ring: Spot[], axis: 0 | 1, line: number, sign: 1 | -1): Spot[] =>
   ring.flatMap((a, k) => {

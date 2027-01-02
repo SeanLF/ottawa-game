@@ -119,13 +119,13 @@ export const coat = (
   const s: Scan = scan(set),
     m = new Stuff({ side: THREE.DoubleSide }),
     at = from ? uv().mul(uniform(new THREE.Vector2(from[0] / wide, from[1] / high))) : null,
-    size = uniform(new THREE.Vector2(wide, high)) as unknown as V2,
-    much = uniform(bump) as unknown as F,
+    size = uniform(new THREE.Vector2(wide, high)),
+    much = uniform(bump),
     seen = (map: THREE.Texture) => (at ? texture(map, at) : around(map, size));
   const cloth = seen(s.c).rgb.div(uniform(new THREE.Vector3(...(s.mean as [number, number, number])))),
     form = seen(s.s),
-    tinted = mix(vec3(evenly(cloth)), cloth, uniform(hue)) as unknown as V3,
-    grime = typeof dirt === "number" ? (uniform(dirt) as unknown as F) : dirt,
+    tinted = mix(vec3(evenly(cloth)), cloth, uniform(hue)),
+    grime = typeof dirt === "number" ? uniform(dirt) : dirt,
     { colour, rough } = weathered(world, calm(base).mul(tinted), grime);
   m.name = `scan ${set}`;
   const top = lying(world, {

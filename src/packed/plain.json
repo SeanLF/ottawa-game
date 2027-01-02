@@ -1,0 +1,14 @@
+{
+  "side": 256,
+  "except": [
+    { "file": "{covers,pad}/*", "why": "Loading screens and controller diagrams" },
+    { "file": "{icon-512.png,icon-maskable.png,og.jpg}", "why": "Install icons and link preview" },
+    { "file": "{low/lawn,stone/parts,embassy-flags,wild/coats-3,wild/coats-4}.webp", "why": "Unused by mesh loaders" },
+    { "file": "{road-signs,embassy-flags-2}.webp", "why": "Packed at upload on ASTC phones, plain fallback elsewhere" },
+    { "file": "nordic/{ashlar,boards,brick,render,rubble,seam,slate}{,-n}.webp", "why": "Surface previews and fallback, phone seam normals pack at upload" },
+    { "file": "paving/{concrete,slab,stone,corduroy,cotton,denim,galvanised,knit,leather,metal,paintedmetal,weathered,wood}{,-n,-r}.webp", "why": "Surface previews and fallback, phone materials pack at upload" },
+    { "file": "paving/{calcada,cobbles,fans,flags,herringbone}.webp", "why": "Paving fallback and previews, phone surfaces pack at upload" },
+    { "file": "low/sedge-cards.webp", "why": "31.63 dB on visible pixels" },
+    { "file": "low/pink-cards.webp", "why": "32.00 dB on visible pixels" }
+  ]
+}

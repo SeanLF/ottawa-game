@@ -89,8 +89,9 @@ const load = (file: string): Promise<Model> => {
     found = Promise.all([
       import("three/addons/libs/meshopt_decoder.module.js"),
       import("three/addons/loaders/GLTFLoader.js"),
-    ]).then(async ([{ MeshoptDecoder }, { GLTFLoader }]) => {
-      const model = measured((await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file)).scene);
+      import("./model.ts"),
+    ]).then(async ([{ MeshoptDecoder }, { GLTFLoader }, { furnishing }]) => {
+      const model = measured((await furnishing(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), file)).scene);
       coloured(model.meshes).forEach(lighter);
       return model;
     });

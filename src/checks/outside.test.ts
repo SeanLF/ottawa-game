@@ -15,10 +15,16 @@ import {
   type Landmark,
   LANDMARKS,
   landmarkSolids,
+  porchSolids,
   stairSolids,
 } from "./outside.ts";
+import { house } from "../houses/house.ts";
+import rules from "../houses/kinds.json" with { type: "json" };
+import { porchSolid } from "../houses/porch.ts";
+import { type Kind, kindTable } from "../houses/shape.ts";
+import type { Firm } from "../houses/sink.ts";
 import rows from "./outside.json" with { type: "json" };
-import { against, type Difference, grouped, type Known, type Triangle, trianglesOf } from "./solids.ts";
+import { against, type Difference, grouped, type Known, type Spot, type Triangle, trianglesOf } from "./solids.ts";
 
 Object.assign(globalThis, {
   location: { search: "" },
@@ -27,6 +33,7 @@ Object.assign(globalThis, {
   addEventListener: () => {},
   removeEventListener: () => {},
 });
+const houseKinds = kindTable.parse(rules);
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318",
   known = rows as unknown as Known,
   LEVEL = /^(road|path) rail$/,
@@ -87,11 +94,46 @@ const landmark = ({ name, x, y, draw, ...built }: Landmark): Difference[] => {
   );
   return compared(name, landmarkSolids(built), drawn);
 };
+const PORCHES = houseKinds.kinds.filter((k) => k.face.porch?.posts),
+  porchOf = (k: Kind): { firm: Firm[]; drawn: Triangle[] } => {
+    const at = [
+        [0, 0],
+        [11, 2],
+        [9, 12],
+        [-2, 10],
+      ] as const,
+      { firm, solid } = house({
+        row: {
+          own: 1,
+          sure: 1,
+          faces: [k.face],
+          roof: k.roof,
+          pictures: [{ on: 0, file: "", credit: "", line: [0, 0, 11, 2] }],
+        },
+        ring: { base: 70, from: 0, top: 10.5, sides: at.map((a, n) => ({ a, b: at[(n + 1) % 4], foot: 0 })) },
+        shut: [],
+        seed: 3,
+        room: 1,
+        rooms: [],
+        fine: true,
+      });
+    return { firm, drawn: trianglesOf(solid) };
+  },
+  porch = (k: Kind): Difference[] => {
+    const { firm, drawn } = porchOf(k),
+      lid = Math.max(...firm.map(({ z, h }) => z + h));
+    return compared(
+      k.id,
+      porchSolids(firm),
+      drawn.filter((t) => t.low < lid - 1e-6),
+    );
+  };
 const atBridges = decks.flatMap(bridge),
   found = grouped([
     ...atBridges,
     ...decks.flatMap((d) => d.spirals ?? []).flatMap(stair),
     ...LANDMARKS.flatMap(landmark),
+    ...PORCHES.flatMap(porch),
   ]);
 test("every level bridge rail is as high to him as it is drawn, within 2 cm", { skip: away }, () => {
   const rails = decks.flatMap((d) => bridgeSolids(d, decks)).filter((s) => LEVEL.test(s.kind));
@@ -105,6 +147,32 @@ test("outdoors what is drawn and what is solid differ only where the list says, 
   skip: away,
 }, () => {
   assert.deepEqual(against(found, known), []);
+});
+test("posts and rails of every kind of porch hold him as high as they are drawn, and its floors and step carry him there", () => {
+  assert.ok(PORCHES.length > 4);
+  for (const k of PORCHES) {
+    const { firm, drawn } = porchOf(k),
+      solid = porchSolid(firm);
+    assert.deepEqual(
+      porch(k).filter((d) => d.fault !== "solid below what is drawn" || d.off > 0.1),
+      [],
+      k.id,
+    );
+    assert.deepEqual(new Set(firm.map((f) => f.kind)), new Set(["floor", "rail", "step", "post"]), k.id);
+    for (const { kind, x, y, z, h } of firm) {
+      if (kind !== "floor" && kind !== "step") continue;
+      const tops = drawn.flatMap(({ at: [a, b, c], low, high }) => {
+        const over = (p: Spot, q: Spot) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]),
+          all = [over(a, b), over(b, c), over(c, a)];
+        return high - low < 1e-6 && (all.every((v) => v >= -1e-9) || all.every((v) => v <= 1e-9)) ? [high] : [];
+      });
+      assert.ok(
+        tops.some((t) => Math.abs(t - z - h) < 1e-6),
+        `${k.id}: no ${kind} is drawn at ${z + h}`,
+      );
+      assert.ok(Math.abs(solid.top(x, y, z + h) - z - h) < 1e-6, `${k.id}: ${kind}`);
+    }
+  }
 });
 const BY = 1.2,
   PACE = 0.08,
