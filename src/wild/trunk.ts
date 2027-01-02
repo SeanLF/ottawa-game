@@ -11,9 +11,9 @@ export interface Stem {
 interface Trunk {
   wide: number;
   low: number;
-  rows: readonly (readonly [y: number, x: number, z: number, r: number])[];
+  rows: readonly (readonly number[])[];
 }
-const trunks = table as unknown as Readonly<Record<Kind, Trunk>>,
+const trunks: Readonly<Record<Kind, Trunk>> = table,
   CLEAR = 2.7;
 export const stemOf = (rows: ArrayLike<number>, from: number, kind: number): Stem => {
   const { wide, low } = trunks[KINDS[kind]],

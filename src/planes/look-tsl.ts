@@ -50,13 +50,13 @@ const rgb = (hex: string): V3 => {
 export class Aloft extends MeshStandardNodeMaterial {
   override setupPositionView(builder: NodeBuilder): Node {
     const view = super.setupPositionView(builder) as V3;
-    return view.mul(float(REACH).div(view.length().max(1e-6)).min(1)) as unknown as Node;
+    return view.mul(float(REACH).div(view.length().max(1e-6)).min(1));
   }
   override setupFog(builder: NodeBuilder, outputNode: Node): Node {
-    const scene = (builder as unknown as { scene?: THREE.Scene }).scene,
+    const scene = builder.scene,
       fog = scene?.fog;
     if (!fog) return outputNode;
-    const color = reference("color", "color", fog) as unknown as V3,
+    const color = reference("color", "color", fog),
       to = positionWorld.sub(cameraPosition),
       far = to.length(),
       hazed = far.mul(
@@ -65,16 +65,12 @@ export class Aloft extends MeshStandardNodeMaterial {
           .oneMinus(),
       ),
       exp2 = "isFogExp2" in fog && Boolean(fog.isFogExp2),
-      density = reference("density", "float", fog) as unknown as F,
+      density = reference("density", "float", fog),
       factor = exp2
         ? density.mul(density).mul(hazed).mul(hazed).negate().exp().oneMinus()
-        : smoothstep(
-            reference("near", "float", fog) as unknown as F,
-            reference("far", "float", fog) as unknown as F,
-            hazed,
-          ),
+        : smoothstep(reference("near", "float", fog), reference("far", "float", fog), hazed),
       out = outputNode as V4;
-    return vec4(mix(out.rgb, color, factor), out.a) as unknown as Node;
+    return vec4(mix(out.rgb, color, factor), out.a);
   }
 }
 
@@ -172,18 +168,14 @@ const baseColors = (part: F, coat: V3): V3 => {
                 ),
             ),
         ),
-    ) as unknown as V3;
+    );
 };
 const skinPaint = (kind: Kind, map: V3, values: { at: V3; part: F; coat: V3; tint: V3; w: F }): { c: V3; lit: F } => {
   const { row, tail, heli, fin = 100 } = kind,
     { at: vIn, part, coat, tint, w } = values,
     shade = map.dot(vec3(0.3, 0.59, 0.11)),
     own = map.mul(tint);
-  let c = mix(
-    own,
-    coat.mul(shade.add(0.2)),
-    smoothstep(w.negate(), w, vIn.y.sub(fin)).mul(step(vIn.x, tail)),
-  ) as unknown as V3;
+  let c = mix(own, coat.mul(shade.add(0.2)), smoothstep(w.negate(), w, vIn.y.sub(fin)).mul(step(vIn.x, tail)));
   let lit = smoothstep(0.03, 0.12, shade)
     .oneMinus()
     .mul(step(vIn.y.sub(row[0]).abs(), row[1]))
@@ -199,7 +191,7 @@ const skinPaint = (kind: Kind, map: V3, values: { at: V3; part: F; coat: V3; tin
     c = first.select(
       mix(own1, vec3(0.86), tint.x),
       middle.select(hull, last.select(mix(vec3(0.9), own1, smoothstep(0.25, 0.75, shade)), c)),
-    ) as unknown as V3;
+    );
     lit = lit.mul(first.or(middle).or(last).select(float(0), float(1)));
   }
   return { c, lit };
@@ -219,7 +211,7 @@ const hullPaint = (
       float(1)
         .sub(smoothstep(w.negate(), w, sweep))
         .max(line.mul(0.9)),
-    ) as unknown as V3,
+    ),
     grey = mix(swept, vec3(0.55, 0.57, 0.6), smoothstep(0, 0.3, float(row[0] - row[1] * 7).sub(vIn.y))),
     along = vIn.x.div(pitch).fract().sub(0.5).abs().mul(2),
     share = mix(float(1).sub(smoothstep(float(0.42).sub(w), float(0.58).add(w), along)), 0.5, smoothstep(0.25, 0.7, w)),
@@ -230,11 +222,11 @@ const hullPaint = (
     glass = smoothstep(float(nose[0]).sub(w), float(nose[0]).add(w), vIn.x)
       .mul(smoothstep(nose[1] - row[1] * 1.2, nose[1] - row[1], vIn.y))
       .mul(float(1).sub(smoothstep(nose[1] + row[1] * 1.6, nose[1] + row[1] * 1.9, vIn.y))),
-    final = mix(grey, dark, pane.max(glass)) as unknown as V3,
+    final = mix(grey, dark, pane.max(glass)),
     shown = hull.greaterThan(0.5);
   return {
-    c: shown.select(final, c) as unknown as V3,
-    lit: shown.select(pane, lit) as unknown as F,
+    c: shown.select(final, c),
+    lit: shown.select(pane, lit),
   };
 };
 const scraped = (c: V3, at: V3, dent: F): V3 => {
@@ -248,7 +240,7 @@ const scraped = (c: V3, at: V3, dent: F): V3 => {
       ),
     ),
     amount = smoothstep(0.35, 0.9, dent.mul(scrape.mul(0.75).add(0.45))).mul(0.8);
-  return mix(c, vec3(0.2, 0.2, 0.21), amount) as unknown as V3;
+  return mix(c, vec3(0.2, 0.2, 0.21), amount);
 };
 const paintColor = (
   kind: Kind,
@@ -260,7 +252,7 @@ const paintColor = (
   let c = base,
     lit: F = float(0);
   if (kind.skin && vTint) {
-    const map = texture(kind.skin, uv()).rgb as unknown as V3,
+    const map = texture(kind.skin, uv()).rgb,
       skin = skinPaint(kind, map, { at: vIn, part: vPart, coat: vCoat, tint: vTint, w });
     c = skin.c;
     lit = skin.lit;
@@ -274,11 +266,11 @@ export const paint = (kind: Kind, name: string): MeshStandardNodeMaterial => {
     coat = attribute<"vec4">("coat", "vec4"),
     at = positionGeometry,
     dents = dentsOf(kind, at, coat.w),
-    vIn = varying(at) as unknown as V3,
-    vPart = varying(part) as unknown as F,
-    vCoat = varying(coat.rgb) as unknown as V3,
-    vDent = varying(dents.ends.max(dents.tips)) as unknown as F,
-    vTint = kind.skin ? (varying(attribute<"vec3">("tint", "vec3")) as unknown as V3) : null,
+    vIn = varying(at),
+    vPart = varying(part),
+    vCoat = varying(coat.rgb),
+    vDent = varying(dents.ends.max(dents.tips)),
+    vTint = kind.skin ? varying(attribute<"vec3">("tint", "vec3")) : null,
     color = paintColor(kind, { vIn, vPart, vCoat, vDent, vTint, w: fwidth(vIn.x).max(0.0001) }),
     material = new Aloft({ roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide });
   material.name = `plane-${name}`;
@@ -289,7 +281,7 @@ export const paint = (kind: Kind, name: string): MeshStandardNodeMaterial => {
 };
 export const lamps = (all: readonly Kind[]): MeshBasicNodeMaterial => {
   const spots = all.flatMap((kind) => kind.lamps.map(([x, y, z]) => new THREE.Vector3(x, y, z))),
-    at = uniformArray(spots, "vec3"),
+    at = uniformArray<"vec3">(spots, "vec3"),
     material = new MeshBasicNodeMaterial({
       transparent: true,
       depthWrite: false,
@@ -303,12 +295,12 @@ export const lamps = (all: readonly Kind[]): MeshBasicNodeMaterial => {
       instance = referenceAttribute("instanceMatrix", "mat4") as unknown as Node<"mat4">,
       kf = lamp.add(0.5).floor(),
       k = int(kf),
-      spot = at.element(int(who.x.add(0.5)).mul(LAMPS).add(k)) as unknown as V3,
-      spotAt = modelWorldMatrix.mul(instance.mul(vec4(spot, 1))) as unknown as V4,
+      spot = at.element(int(who.x.add(0.5)).mul(LAMPS).add(k)),
+      spotAt = modelWorldMatrix.mul(instance.mul(vec4(spot, 1))),
       eye = cameraPosition.sub(spotAt.xyz),
       far = eye.length(),
       beat = now.time.mul(0.85).add(who.w).fract(),
-      ahead = (instance.mul(vec4(1, 0, 0, 0)) as unknown as V4).xyz.normalize(),
+      ahead = instance.mul(vec4(1, 0, 0, 0)).xyz.normalize(),
       face = ahead.dot(eye.div(far.max(0.1))),
       wide = float(0.5).toVar(),
       much = float(0).toVar(),

@@ -18,7 +18,7 @@ const skins = (): Material[] =>
   rules.skins.map(({ wall, strip, glow }) => {
     const skin = createSkyscraperMaterial(color(wall), { weathering: false, relief: false }),
       ledge = attribute<"float">("partId", "float").sub(LEDGE).abs().lessThan(0.5),
-      own = skin.emissiveNode as unknown as ReturnType<typeof color>;
+      own = skin.emissiveNode as ReturnType<typeof color>;
     skin.emissiveNode = own.mul(now.night.mul(1 - BY_DAY).add(BY_DAY)).add(
       color(strip)
         .mul(select(ledge, float(glow), float(0)))
@@ -37,7 +37,7 @@ const meshOf = (p: Piece, skin: Material): THREE.Mesh => {
       acChance: 0.04,
     },
     skin,
-  ).build() as unknown as THREE.Mesh;
+  ).build();
   mesh.position.set(p.x, p.z, -p.y);
   mesh.rotation.y = p.turn;
   mesh.castShadow = mesh.receiveShadow = false;

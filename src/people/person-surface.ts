@@ -32,7 +32,7 @@ import { face, type HeadOf } from "./face.ts";
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const HAIR = [0.2, 0.4] as const;
-const hearths = uniformArray(lamps.value, "vec4");
+const hearths = uniformArray<"vec4">(lamps.value, "vec4");
 
 export const dull = (way: V3) => {
   const dark = now.night.mul(1.6).clamp(0.12, 1),
@@ -161,7 +161,7 @@ const lighting = (printed: V4, faced: V3, aboard: F, glow: boolean) => {
   const lit = Fn(() => {
     const sum = vec3(0).toVar();
     for (const k of lamps.value.keys()) {
-      const lamp = hearths.element(k) as unknown as V4,
+      const lamp = hearths.element(k),
         d = cameraViewMatrix.mul(vec4(lamp.xyz, 1)).xyz.sub(positionView),
         q = d.dot(d),
         facing = faced.dot(d).div(q.add(0.0001).sqrt()).max(0);

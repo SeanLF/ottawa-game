@@ -51,8 +51,8 @@ const REACH = 360,
 const placed = (x: number, y: number, z: number, turn: number) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, z, -y), new THREE.Quaternion().setFromAxisAngle(UP, turn), ONE);
 const iron = new Surface("old iron", () => {
-  const ink = varying(attribute<"vec3">("color", "vec3")) as unknown as ReturnType<typeof vec3>,
-    shine = varying(attribute<"float">("shine", "float")) as unknown as ReturnType<typeof float>,
+  const ink = varying(attribute<"vec3">("color", "vec3")),
+    shine = varying(attribute<"float">("shine", "float")),
     flicker = sin(now.time.mul(7).add(positionWorld.x.mul(3.7)).add(positionWorld.z))
       .mul(0.12)
       .add(0.88),
@@ -61,25 +61,25 @@ const iron = new Surface("old iron", () => {
       .mul(now.night)
       .mul(shine.greaterThan(0.9).select(float(3.2), float(1.1)))
       .mul(vec3(1, 0.74, 0.42))
-      .mul(flicker) as unknown as ReturnType<typeof vec3>;
+      .mul(flicker);
   return { look: "iron", tone: ink, glow };
 });
 const railInk = new THREE.Color(0x6d655c),
   rail = Object.assign(
     new Surface("old rails", () => ({
       look: "metal",
-      tone: vec3(railInk.r, railInk.g, railInk.b) as unknown as ReturnType<typeof vec3>,
+      tone: vec3(railInk.r, railInk.g, railInk.b),
     })),
     { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 },
   );
 const wire = Object.assign(
   new Surface("wires", () => {
     const far = cameraPosition.sub(positionWorld).length(),
-      fade = min(float(1), float(13).div(far.max(0.001))) as unknown as ReturnType<typeof float>;
+      fade = min(float(1), float(13).div(far.max(0.001)));
     return {
       look: "mark",
       unlit: true,
-      pixel: vec3(0.004, 0.0035, 0.003) as unknown as ReturnType<typeof vec3>,
+      pixel: vec3(0.004, 0.0035, 0.003),
       hole: fade,
     };
   }),

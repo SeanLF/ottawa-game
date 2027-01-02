@@ -12,9 +12,9 @@ type V2 = Node<"vec2">;
 const fadeOf = (broken: string, run: F, spot: V2): F => {
   const constant = Number(broken);
   if (Number.isFinite(constant)) return float(constant) as F;
-  if (broken.includes("vRun")) return float(0.55).add(step(0.5, run.mul(7).fract()).mul(0.45)) as unknown as F;
+  if (broken.includes("vRun")) return float(0.55).add(step(0.5, run.mul(7).fract()).mul(0.45));
   if (broken.includes("vSpot"))
-    return float(0.75).mul(smoothstep(0.5, 0.62, mx_noise_float(spot.mul(8)).mul(0.5).add(0.5))) as unknown as F;
+    return float(0.75).mul(smoothstep(0.5, 0.62, mx_noise_float(spot.mul(8)).mul(0.5).add(0.5)));
   return float(1) as F;
 };
 export const trail = (
@@ -57,10 +57,10 @@ export const trail = (
     .setIndex(index);
   const look = Object.assign(
       new Surface(`trail ${name}`, () => {
-        const ageV = varying(attribute<"float">("age", "float")) as unknown as F,
-          runV = varying(attribute<"float">("run", "float")) as unknown as F,
-          spot = varying(positionGeometry.xz) as unknown as V2,
-          alpha = ageV.mul(0.62).mul(fadeOf(broken, runV, spot)) as unknown as F;
+        const ageV = varying(attribute<"float">("age", "float")),
+          runV = varying(attribute<"float">("run", "float")),
+          spot = varying(positionGeometry.xz),
+          alpha = ageV.mul(0.62).mul(fadeOf(broken, runV, spot));
         return {
           look: "mark",
           tone: vec3(colour.r, colour.g, colour.b),

@@ -39,9 +39,7 @@ export const strip = (blend: boolean): THREE.NodeMaterial => {
 export const cleared = (): { bare: F; fresh: F } => {
   const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(middle.xy).mul(middle.z),
     within = step(at.x.abs().max(at.y.abs()), 0.49).mul(step(1e-6, middle.z)),
-    said = texture(uRoads.value, vec2(at.x.add(0.5), at.y.oneMinus().sub(0.5))).onRenderUpdate(
-      () => uRoads.value,
-    ) as unknown as Node<"vec4">,
+    said = texture(uRoads.value, vec2(at.x.add(0.5), at.y.oneMinus().sub(0.5))).onRenderUpdate(() => uRoads.value),
     age = now.time.sub(middle.w).sub(said.b).add(LATE).max(0),
     fresh = exp(age.div(-greys)).mul(1.04).min(1).mul(step(1.5, said.b)).mul(within),
     heated = smoothstep(1, 2, said.g),
@@ -52,7 +50,7 @@ export const cleared = (): { bare: F; fresh: F } => {
       .mul(worn)
       .mul(0.6);
   return {
-    bare: heated.max(wheels).mul(within).max(fresh) as unknown as F,
-    fresh: float(fresh) as unknown as F,
+    bare: heated.max(wheels).mul(within).max(fresh),
+    fresh: float(fresh),
   };
 };

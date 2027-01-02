@@ -399,7 +399,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     up.crossVectors(ahead, left).normalize();
     bar.makeBasis(left, up, ahead).setPosition(p.x, z + 0.02, -p.y);
     yard.cars.setGeometryIdAt(p.slot, yard.shapeAt[shape]).setMatrixAt(p.slot, bar).setVisibleAt(p.slot, true);
-    yard.cars.setColorAt(p.slot, tint.set(t.paint, 0, 0, 0) as unknown as THREE.Color);
+    yard.cars.setColorAt(p.slot, tint.set(t.paint, 0, 0, 0));
     p.teams.forEach((team, k) => {
       drives.show(team, HORSES[k], bar, Math.abs(p.v), p.face, c, s, z, dt);
     });
@@ -459,7 +459,7 @@ export const trams = async (scene: THREE.Scene, land: Land, soon: (dt: number) =
     place.makeBasis(left, up, ahead).setPosition(b.x, b.z + 0.02, -b.y);
     t.roll += b.v * dt;
     yard.cars.setGeometryIdAt(t.slot, yard.shapeAt[shape]).setMatrixAt(t.slot, place).setVisibleAt(t.slot, true);
-    yard.cars.setColorAt(t.slot, tint.set(t.paint, t.roll, 0, 0) as unknown as THREE.Color);
+    yard.cars.setColorAt(t.slot, tint.set(t.paint, t.roll, 0, 0));
     if (t.pair) draws(t, t.pair, far + me.lift * 0.6, dt);
     if (far + me.lift < rules.people) aboard(t, kind === first.electric);
     if (far < rules.watch) rides.push(b);
