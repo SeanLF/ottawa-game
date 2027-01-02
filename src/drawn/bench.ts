@@ -112,61 +112,54 @@ const pot = (k: F): V3 =>
                 ),
             ),
         ),
-    ) as unknown as V3;
+    );
 const benchSurface = (): Surface =>
   new Surface("paintedbench", () => {
-    const slat = varying(attribute<"float">("slat", "float")) as unknown as F,
-      lucky = varying(attribute<"float">("luck", "float")) as unknown as F,
-      p = positionGeometry as unknown as V3,
+    const slat = varying(attribute<"float">("slat", "float")),
+      lucky = varying(attribute<"float">("luck", "float")),
+      p = positionGeometry,
       im = referenceAttribute("instanceMatrix", "mat4") as unknown as { mul: (v: V4) => V4 },
-      here = im.mul(vec4(0, 0, 0, 1)) as unknown as V4,
-      spot = vec2(here.x, here.z.negate()) as unknown as V2,
+      here = im.mul(vec4(0, 0, 0, 1)),
+      spot = vec2(here.x, here.z.negate()),
       flat = vec2(
         p.x,
         slat
           .lessThan(3.5)
           .select(p.z.sub(float(0.2).sub(slat.mul(0.106))), p.y.sub(float(0.6).add(slat.sub(4).mul(0.125)))),
-      ).add(vec2(lucky.mul(7), 0)) as unknown as V2,
-      one = slat.add(0.5).floor() as unknown as F,
-      seed = one.mul(3.7).add(spot.floor().dot(vec2(0.31, 0.17))) as unknown as F,
+      ).add(vec2(lucky.mul(7), 0)),
+      one = slat.add(0.5).floor(),
+      seed = one.mul(3.7).add(spot.floor().dot(vec2(0.31, 0.17))),
       hand = hash1(seed),
-      first = one.add(hash1(spot.x.floor().add(3)).mul(7).floor()) as unknown as F,
+      first = one.add(hash1(spot.x.floor().add(3)).mul(7).floor()),
       under = pot(first),
       overRaw = pot(first.add(2).add(hand.mul(3).floor())),
-      qDot = vec2(flat.x.mod(0.14).sub(0.07), flat.y) as unknown as V2,
-      dotMark = float(1).sub(smoothstep(0.021, 0.024, qDot.length())) as unknown as F,
-      lineMark = float(1).sub(
-        smoothstep(0.009, 0.012, flat.y.sub(flat.x.mul(34).sin().mul(0.022)).abs()),
-      ) as unknown as F,
-      qCircle = vec2(flat.x.mod(0.2).sub(0.1), flat.y) as unknown as V2,
-      radius = qCircle.length() as unknown as F,
-      angle = atan(qCircle.y, qCircle.x) as unknown as F,
-      circleMark = float(1).sub(
-        smoothstep(0, 0.003, radius.sub(0.022).sub(angle.mul(5).cos().mul(0.014))),
-      ) as unknown as F,
-      overCircle = mix(vec3(0.9, 0.55, 0.05), overRaw, smoothstep(0.01, 0.013, radius)) as unknown as V3,
-      over = hand.greaterThan(0.55).and(hand.lessThan(0.8)).select(overCircle, overRaw) as unknown as V3,
-      checkMark = step(0.5, flat.x.div(0.12).add(flat.y.mul(4)).fract()) as unknown as F,
+      qDot = vec2(flat.x.mod(0.14).sub(0.07), flat.y),
+      dotMark = float(1).sub(smoothstep(0.021, 0.024, qDot.length())),
+      lineMark = float(1).sub(smoothstep(0.009, 0.012, flat.y.sub(flat.x.mul(34).sin().mul(0.022)).abs())),
+      qCircle = vec2(flat.x.mod(0.2).sub(0.1), flat.y),
+      radius = qCircle.length(),
+      angle = atan(qCircle.y, qCircle.x),
+      circleMark = float(1).sub(smoothstep(0, 0.003, radius.sub(0.022).sub(angle.mul(5).cos().mul(0.014)))),
+      overCircle = mix(vec3(0.9, 0.55, 0.05), overRaw, smoothstep(0.01, 0.013, radius)),
+      over = hand.greaterThan(0.55).and(hand.lessThan(0.8)).select(overCircle, overRaw),
+      checkMark = step(0.5, flat.x.div(0.12).add(flat.y.mul(4)).fract()),
       mark = hand
         .lessThan(0.3)
-        .select(
-          dotMark,
-          hand.lessThan(0.55).select(lineMark, hand.lessThan(0.8).select(circleMark, checkMark)),
-        ) as unknown as F,
-      noise = (at: V2): F => mx_noise_float(at).mul(0.5).add(0.5) as unknown as F,
-      worn = smoothstep(0.7, 0.86, noise(vec2(p.x, p.z).mul(vec2(6, 40)).add(seed))) as unknown as F,
-      paint = mix(mix(under, over, mark), vec3(0.34, 0.22, 0.13), worn.mul(0.7)) as unknown as V3,
-      snow = vec3(0.8, 0.85, 0.92).mul(float(0.93).add(noise(vec2(p.x, p.z).mul(9)).mul(0.09))) as unknown as V3,
-      leg = vec3(0.23, 0.13, 0.07) as unknown as V3,
-      pixel = slat.lessThan(-1.5).select(snow, slat.lessThan(-0.5).select(leg, paint)) as unknown as V3;
+        .select(dotMark, hand.lessThan(0.55).select(lineMark, hand.lessThan(0.8).select(circleMark, checkMark))),
+      noise = (at: V2): F => mx_noise_float(at).mul(0.5).add(0.5),
+      worn = smoothstep(0.7, 0.86, noise(vec2(p.x, p.z).mul(vec2(6, 40)).add(seed))),
+      paint = mix(mix(under, over, mark), vec3(0.34, 0.22, 0.13), worn.mul(0.7)),
+      snow = vec3(0.8, 0.85, 0.92).mul(float(0.93).add(noise(vec2(p.x, p.z).mul(9)).mul(0.09))),
+      leg = vec3(0.23, 0.13, 0.07),
+      pixel = slat.lessThan(-1.5).select(snow, slat.lessThan(-0.5).select(leg, paint));
     return {
       look: "piece",
       pixel,
       rough: slat.lessThan(-1.5).select(float(0.82), float(0.62)),
       hole: step(0.6, dreamAt(spot)),
       shape: () => {
-        const own = positionGeometry as unknown as V3,
-          raw = attribute<"float">("slat", "float") as unknown as F,
+        const own = positionGeometry,
+          raw = attribute<"float">("slat", "float"),
           whiteNow = snowCover("bench", season.x),
           underSnow = own.z.lessThan(-0.2).select(float(0.9), float(0.468)),
           lifted = underSnow.add(own.y.sub(underSnow).mul(whiteNow)),
@@ -174,8 +167,8 @@ const benchSurface = (): Surface =>
           at = raw
             .lessThan(-1.5)
             .and(whiteNow.lessThan(0.02))
-            .select(vec3(0), vec3(own.x, y, own.z)) as unknown as V3;
-        return { at, up: normalGeometry as unknown as V3 };
+            .select(vec3(0), vec3(own.x, y, own.z));
+        return { at, up: normalGeometry };
       },
     };
   });

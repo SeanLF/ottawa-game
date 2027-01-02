@@ -2,6 +2,7 @@ import { dice } from "../core/chance.ts";
 import * as THREE from "three";
 import type { Node } from "three/webgpu";
 import { attribute, texture, uv } from "three/tsl";
+import { stand as blank } from "../gpu/blank.ts";
 import { Surface } from "../draw/blocks/surface.ts";
 import { penFor } from "../detail/sheet.ts";
 import { oneDrawing } from "../draw/onecopy";
@@ -320,23 +321,25 @@ export const letters = (signs: Sign[]) => {
       bright as Tint,
     );
   });
-  const ink = Object.assign(
+  const mesh = shell.mesh(INK, 4);
+  mesh.userData.letters = t;
+  mesh.geometry.addEventListener("dispose", () => t.dispose());
+  return mesh;
+};
+const NONE = blank(0),
+  atlasHere = () =>
+    (
+      texture(NONE, uv()) as unknown as { onObjectUpdate: (f: (s: { object: THREE.Object3D }) => unknown) => unknown }
+    ).onObjectUpdate(({ object }) => object.userData.letters ?? NONE) as { r: Node<"float"> },
+  INK = Object.assign(
     new Surface("sign letters", () => ({
       look: "neon",
       unlit: true,
       pixel: attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">,
-      hole: texture(t, uv()).r as unknown as Node<"float">,
+      hole: atlasHere().r,
     })),
-    {
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-      alphaTest: 0.002,
-    },
+    { transparent: true, depthWrite: false, toneMapped: false, alphaTest: 0.002 },
   );
-  ink.addEventListener("dispose", () => t.dispose());
-  return shell.mesh(ink, 4);
-};
 
 const PARTS = [
     "tile",

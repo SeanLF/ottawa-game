@@ -11,6 +11,10 @@
     "drawn": 2400,
     "shaded": 1000
   },
+  "shaders": {
+    "programs": 360,
+    "alike": 10
+  },
   "growth": {
     "page": 25,
     "graphics": 10
