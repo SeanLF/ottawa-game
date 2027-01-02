@@ -143,6 +143,7 @@ export const vehicleDrawing = (state: TrafficState, needs: Needs) => {
     contact.begin();
     effects.opens();
     riders.begin();
+    effects.opensCabins();
   };
   const shadesParked = (): void => {
     for (const { yard, kind, draw, joint, x, y, z, face } of parked) {

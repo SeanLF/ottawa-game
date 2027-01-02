@@ -161,10 +161,10 @@ export const vehicleNerves = (needs: Needs) => {
     honks(turn, moment);
     return false;
   };
-  const queuesImpatiently = (turn: Turn, { now, impatientHorns, serves }: Moment): number => {
+  const queuesImpatiently = (turn: Turn, { now, impatientHorns, hisServes }: Moment): number => {
     const { ride: r, bike, team, far } = turn,
       place3 = !bike && !team && !r.left && !r.turn && !r.free && r.wait > 1 && far < 110 ? behind(r) : 0;
-    if (!place3 || serves) return 0;
+    if (!place3 || hisServes) return 0;
     const does = frets(r.wait, now - r.rang, r.own, place3 > 1);
     if (does === "flash") {
       r.rang = now;

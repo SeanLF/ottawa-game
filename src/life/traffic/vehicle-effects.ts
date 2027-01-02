@@ -139,8 +139,10 @@ export const vehicleEffects = (state: TrafficState, needs: Needs) => {
     flashes.begin();
     glows.begin();
     throws.begin();
-    inside.folk?.begin();
     beams = 0;
+  };
+  const opensCabins = (): void => {
+    inside.folk?.begin();
   };
   const closes = (jam: number, now: number): void => {
     flashes.end();
@@ -160,5 +162,5 @@ export const vehicleEffects = (state: TrafficState, needs: Needs) => {
   const leavesCabins = (): void => {
     inside.folk?.end();
   };
-  return { opens, lights, sirens, seats, headlights, leavesCabins, closes };
+  return { opens, opensCabins, lights, sirens, seats, headlights, leavesCabins, closes };
 };

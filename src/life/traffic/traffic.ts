@@ -394,7 +394,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     settle(rides, state.clock, may, back);
     const now = uni.uT.value,
       awake = quiet() < NEWS;
-    const moment = { dt, tick: frame, now, awake, impatientHorns, serves: Boolean(his?.serves), demand };
+    const moment = { dt, tick: frame, now, awake, impatientHorns, hisServes: Boolean(his?.serves), demand };
     warns.begin();
     let jam = 0;
     sweepLitter(now);

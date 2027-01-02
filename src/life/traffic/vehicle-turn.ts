@@ -49,7 +49,7 @@ export interface Moment {
   now: number;
   awake: boolean;
   impatientHorns: boolean;
-  serves: boolean;
+  hisServes: boolean;
   demand: Demand;
 }
 
