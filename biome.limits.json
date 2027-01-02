@@ -609,7 +609,8 @@
         "src/play/player/going-places.ts",
         "src/play/player/jet-flight.ts",
         "src/play/player/jumping-and-crouching.ts",
-        "src/play/player/player-collisions.ts"
+        "src/play/player/player-collisions.ts",
+        "src/play/police/traffic-offences.ts"
       ],
       "linter": {
         "rules": {
@@ -956,7 +957,8 @@
         "src/play/player/balloon-and-parachute.ts",
         "src/play/player/going-places.ts",
         "src/play/player/jet-flight.ts",
-        "src/play/player/player-collisions.ts"
+        "src/play/player/player-collisions.ts",
+        "src/play/police/traffic-offences.ts"
       ],
       "linter": {
         "rules": {
