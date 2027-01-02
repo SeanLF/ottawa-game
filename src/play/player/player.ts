@@ -26,7 +26,6 @@ import { inner, lidAt } from "../../place/buildings/passages/index.ts";
 import { bellyAt, deckAt } from "../../place/ground/bridges/bridge-decks.ts";
 import { raised } from "../../place/ground/bridges/raised-surfaces.ts";
 import { cheeks } from "../../place/ground/house-steps/index.ts";
-import { stairAt } from "../../place/ground/stairs/index.ts";
 import { spiralAt } from "../../place/ground/stairs/spiral-stairs.ts";
 import { down, held, roofAt } from "../../place/ground/underground/index.ts";
 import { chute } from "../../place/sport/ice-cross/track-lane.ts";
@@ -64,7 +63,7 @@ import { batter, taken, wears, worn } from "./current-vehicle.ts";
 import { eased, limps } from "./damaged-handling.ts";
 import { leaving } from "./dismount-request.ts";
 import { dogTeam } from "./dog-team.ts";
-import { type Footing as FallFooting, fell as fallFrom } from "./fall-detection.ts";
+import { fell as fallFrom } from "./fall-detection.ts";
 import { dash, wake } from "./fast-travel.ts";
 import { flightRow, flightSeat, flightView } from "./flight-view.ts";
 import { gaze } from "./gaze.ts";
@@ -96,6 +95,7 @@ import {
 import { nearbyScene } from "./nearby.ts";
 import { photography } from "./photo.ts";
 import { playerCollisions } from "./player-collisions.ts";
+import { playerFooting } from "./player-footing.ts";
 import { ABOVE, AGAIN, brow, calm, HARSH, HIGH, HUSH, KNOCKS, LOW, RECOIL, ROOM, SAYS } from "./player-limits.ts";
 import { playerPose } from "./player-pose.ts";
 import { startState } from "./player-state.ts";
@@ -717,24 +717,6 @@ export const player = (ways: Ways) => {
       };
     } else if (was) state.squat = gotUp({ ...state.squat, slide: null }, { room: headroom() });
   };
-  const footingAt = (): FallFooting | null => {
-    if (state.eye === null || photo.left || state.trip || jet.now || indoors() || offered.carried || floats())
-      return null;
-    const { x, y, lift } = me,
-      z = state.eye + lift,
-      pond = barred() ? wet(x, y) : null,
-      roof = rest(),
-      overWater = pond !== null && roof === 0 && drowned(x, y);
-    if (overWater && z <= pond + ABOVE + 0.1) {
-      const kind = land.waterKind(x, y);
-      return kind ? { z: pond, on: kind } : null;
-    }
-    if (state.aloft || state.fall !== 0 || lift > roof + STEP.down) return { z, on: null, overWater };
-    const ground = floor(null);
-    if (z > ground + roof + STEP.down) return { z, on: null, overWater };
-    const step = roof ? null : (spiralAt(x, y, z) ?? (past(x, y) ? null : stairAt(x, y)));
-    return { z, on: roof ? "roof" : step !== null && step === ground ? "stairs" : "ground" };
-  };
   const once = (dt: number, wish: Wish, up: number, most: number): void => {
     state.skated = null;
     const pace0 = jet.now ? jet.run.v : Math.hypot(m.vx, m.vy),
@@ -1040,6 +1022,7 @@ export const player = (ways: Ways) => {
     rest,
     balloon: () => balloon(),
   });
+  const footingAt = playerFooting(state, { ways, photo, indoors, floats, barred, drowned, rest, floor });
   const lensed = (): void => {
     const on = world.get().camera === "photo";
     if (on === (photo.left !== null) || state.eye === null) return;
