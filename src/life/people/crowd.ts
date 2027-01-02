@@ -4,6 +4,7 @@ import { lots, me, uni } from "../../base/core/runtime-globals.ts";
 import { layers, world as town } from "../../base/core/world-settings.ts";
 import { drives, roadway, walks } from "../../place/ground/roads/road-network.ts";
 import { skies } from "../../place/nature/sky/live-sky.ts";
+import { aside as dodge } from "../../play/rides/dodge-rules.ts";
 import type { Lent } from "../physics/fallen-bodies.ts";
 import type { Sort as Skeleton } from "../physics/ragdoll-pieces.ts";
 import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
@@ -172,6 +173,7 @@ export const folk = async (
   });
   const { hearsOrders, goesHome, followsOrders, getsOutOfTheWay, changesPose, takesStand } = personOrders(state, {
     chance,
+    dodge,
     orders: { child, clasps, obey, scared },
     parts,
     pushed,

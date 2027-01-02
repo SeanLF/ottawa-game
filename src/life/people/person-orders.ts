@@ -1,12 +1,11 @@
 import { world as town } from "../../base/core/world-settings.ts";
 import { runaway } from "../../place/street/street-life/runaway.ts";
 import { witness } from "../../place/street/street-life/witness.ts";
-import { aside as dodge } from "../../play/rides/dodge-rules.ts";
 import { aftermath } from "./aftermath.ts";
 import type { CrowdState } from "./crowd-state.ts";
 import { doing, over } from "./habits.ts";
 import type { ordersToPeople } from "./orders-to-people.ts";
-import type { Order, Part, Person, World } from "./person.ts";
+import type { Order, Part, Person, Rush, World } from "./person.ts";
 import type { Turn } from "./person-turn.ts";
 import { backwards } from "./reporter-animations.ts";
 import { heeds, isHeld, isLow } from "./unhoused.ts";
@@ -18,6 +17,7 @@ type Orders = ReturnType<typeof ordersToPeople>;
 
 interface Needs {
   chance: () => number;
+  dodge: (x: number, y: number, rush: Rush) => [x: number, y: number] | null;
   orders: Pick<Orders, "child" | "clasps" | "obey" | "scared">;
   parts: WeakMap<Person, Part>;
   pushed: (p: Person) => boolean;
@@ -27,7 +27,7 @@ interface Needs {
 }
 
 export const personOrders = (state: CrowdState, needs: Needs) => {
-  const { chance, orders, parts, pushed, spared, stroll, world } = needs;
+  const { chance, dodge, orders, parts, pushed, spared, stroll, world } = needs;
   const { child, clasps, obey, scared } = orders;
   const toldTo = (p: Person, part: Part): Order | null =>
     state.rule?.of(p) ??

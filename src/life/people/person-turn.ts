@@ -1,4 +1,3 @@
-import type { aside } from "../../play/rides/dodge-rules.ts";
 import type { Order, Part, Person, Rush } from "./person.ts";
 
 export interface Turn {
@@ -15,7 +14,7 @@ export interface Turn {
   low: boolean;
   tied: boolean;
   lead: Person | undefined;
-  flee: false | null | ReturnType<typeof aside>;
+  flee: false | null | [x: number, y: number];
   holds: boolean;
 }
 
