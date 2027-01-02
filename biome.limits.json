@@ -611,6 +611,7 @@
         "src/play/player/jumping-and-crouching.ts",
         "src/play/player/player-collisions.ts",
         "src/play/police/leaving-vehicles.ts",
+        "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts"
       ],
@@ -961,6 +962,7 @@
         "src/play/player/jet-flight.ts",
         "src/play/player/player-collisions.ts",
         "src/play/police/leaving-vehicles.ts",
+        "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts"
       ],
