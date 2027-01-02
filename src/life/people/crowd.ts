@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { past } from "../../base/core/old-city-check.ts";
-import { lots, me, uni, wrap } from "../../base/core/runtime-globals.ts";
+import { lots, me, uni } from "../../base/core/runtime-globals.ts";
 import { layers, world as town } from "../../base/core/world-settings.ts";
 import { drives, roadway, walks } from "../../place/ground/roads/road-network.ts";
 import { skies } from "../../place/nature/sky/live-sky.ts";
@@ -10,38 +10,35 @@ import { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { chillOf, rowOf } from "./clothes.ts";
 import { crowdFilling } from "./crowd-filling.ts";
 import { crowdFrame } from "./crowd-frame.ts";
-import { ALONG, ENDS } from "./crowd-limits.ts";
+import { ALONG } from "./crowd-limits.ts";
 import { startState } from "./crowd-state.ts";
 import { crowdTimes } from "./crowd-times.ts";
 import { dogs } from "./dogs.ts";
-import { canters, gives, halts, walks as paces, picks, skirts, slips } from "./gait.ts";
+import { halts } from "./gait.ts";
 import { gaze, sight } from "./gaze.ts";
 import { type Air, QUIET, SLOWED } from "./habits.ts";
 import { company } from "./instanced-people.ts";
-import { HEEDS, HIM, keepingDistance, NOWAY } from "./keeping-distance.ts";
+import { keepingDistance } from "./keeping-distance.ts";
 import { pushed as pushedAt } from "./obstacles.ts";
 import { ordersToPeople } from "./orders-to-people.ts";
 import { peopleArriving } from "./people-arriving.ts";
 import type { Dog, Order, Part, Person, Rule, World } from "./person.ts";
+import { personFollowing } from "./person-following.ts";
+import { personHeading } from "./person-heading.ts";
+import { personMounted } from "./person-mounted.ts";
 import { personOrders } from "./person-orders.ts";
+import { personPace } from "./person-pace.ts";
 import { blankTurn } from "./person-turn.ts";
 import { personWaking } from "./person-waking.ts";
-import { berth, WIDEST } from "./personal-space.ts";
 import { props } from "./props.ts";
-import { backwards, facesHim, retreats } from "./reporter-animations.ts";
 import type { Loose } from "./runaway-horses.ts";
-import { headingTo } from "./steer.ts";
-import { isHeld, isLow } from "./unhoused.ts";
-import { closed, passing, track, veer } from "./veer.ts";
-import { grades, may } from "./walkability.ts";
+import { isLow } from "./unhoused.ts";
+import { grades } from "./walkability.ts";
 import { walkingAnimations } from "./walking-animations.ts";
 import { footfall } from "./walking-ground.ts";
-import { beside, clears, keeps, keepUp, slides, tarries, tucks } from "./walking-together.ts";
 import { GRID, makeWays, spot } from "./ways.ts";
 
-const HORSE = 2.1,
-  LEADS = 0.6,
-  SHARED = [1, 2, 3, 5, 6, 7] as const;
+const SHARED = [1, 2, 3, 5, 6, 7] as const;
 const outside = (): Air => {
     const { hour, month } = town.get(),
       { snow, rain } = skies();
@@ -152,7 +149,6 @@ export const folk = async (
   const pets = (): Dog[] => [...people.flatMap((p) => parts.get(p)?.dog ?? []), ...state.strays];
   const { afresh, followTimes } = crowdTimes(state, { air, high, parts, people, ways });
   const { fillStreets } = crowdFilling(state, { air, arrive, outworn, parts, people, wardrobe, ways });
-  const goalAt: [number, number, number, number] = [0, 0, 0, 0];
 
   const him = { x: me.x, y: me.y, vx: 0, vy: 0 };
   const { about, among, clearOf, follows, leads, moves, open, push, side } = keepingDistance(state, {
@@ -164,27 +160,6 @@ export const folk = async (
     world,
   });
   const pushed = (p: Person): boolean => pushedAt(p, about(p));
-
-  const reports = (p: Person, part: Part, lead: Person, dt: number): void => {
-    const s = (part.asks ??= { ahead: true, goes: wrap(p.face + Math.PI) }),
-      { face } = p;
-    p.face = s.goes;
-    follows(p, part, lead, dt);
-    s.goes = p.face;
-    const way = part.keeps?.course ?? lead.face;
-    p.face = facesHim(
-      s,
-      face,
-      (p.x - lead.x) * Math.cos(way) + (p.y - lead.y) * Math.sin(way),
-      Math.atan2(lead.y - p.y, lead.x - p.x),
-      dt,
-    );
-    const shown = retreats(s, p.face) ? part.does.act : "umbrella";
-    if (shown !== part.shown) {
-      part.shown = shown;
-      part.plays = "";
-    }
-  };
 
   const herd: Loose[] = [];
   const { beginFrame } = crowdFrame(state, { chance, draw, herd, him, people, world });
@@ -206,6 +181,17 @@ export const folk = async (
     pushed,
     spared,
     stroll,
+    world,
+  });
+  const { keepsCompany } = personFollowing({ follows, planted, settle, world });
+  const heading = personHeading(state, { back, distance: { about, open, push }, next, parts, people, ways });
+  const mounted = personMounted(state, { distance: { among, clearOf, open }, settle });
+  const { goesOwnWay } = personPace(state, {
+    back,
+    distance: { among, leads, moves, side },
+    heading,
+    mounted,
+    settle,
     world,
   });
   const turn = blankTurn();
@@ -232,159 +218,8 @@ export const folk = async (
       getsOutOfTheWay(turn);
       changesPose(turn);
       takesStand(turn);
-      const { told, order, tied, lead, flee, holds } = turn;
-      if (part && lead && !tied) {
-        if (backwards(part.does.act)) reports(p, part, lead, dt);
-        else follows(p, part, lead, dt);
-      } else if (part && lead) {
-        const k = (part.keeps ??= keeps()),
-          [a, b] = beside(lead, part.does.side, part.does.back);
-        tucks(
-          k,
-          !world.solid(a, b) && !planted(a, b) && !world.track?.(a, b, 0.25) && may(world, a, b, p.z, p),
-          uni.uT.value,
-          dt,
-        );
-        const [side, back] = isHeld(part.does.act)
-            ? [part.does.side, part.does.back]
-            : slides(k, part.does.side, part.does.back, dt),
-          { x, y, face } = keepUp(p, lead, side, back, dt, () => true);
-        p.x = x;
-        p.y = y;
-        p.face = face;
-        settle(p, dt);
-      } else if (p.pace && !holds) {
-        state.self = p;
-        let w = ways[p.way];
-        state.gx = state.gy = 0;
-        for (let tries = 0; tries < 12 && !order?.to; tries += 1) {
-          const [x, y, dx, dy] = spot(w, p.forth ? p.s : w.long - p.s, goalAt),
-            sign = p.forth ? 1 : -1;
-          state.gx = x + dy * sign * p.side - p.x;
-          state.gy = y - dx * sign * p.side - p.y;
-          state.headed = Math.atan2(dy * sign, dx * sign);
-          if ((state.gx * dx + state.gy * dy) * sign > Math.max(1, 0.9 * Math.abs(state.gx * dy - state.gy * dx)))
-            break;
-          p.s += 0.35;
-          if (p.s > w.long) {
-            next(p, order?.from);
-            w = ways[p.way];
-          }
-        }
-        if (order?.to) [state.gx, state.gy] = order.to;
-        const far = Math.hypot(state.gx, state.gy) || 1;
-        state.gx /= far;
-        state.gy /= far;
-        const walks = part && !order?.mount && !order?.backs && order?.ill === undefined ? part : null;
-        if (flee) {
-          state.gx += flee[0];
-          state.gy += flee[1];
-        }
-        if (order?.from)
-          push(p.x - order.from.x, p.y - order.from.y, passing(part?.track, uni.uT.value) ? 2.5 : 7, 1.6);
-        if (!walks && !order?.mount) for (const q of about(p)) push(p.x - q.x, p.y - q.y, q.r + 0.75, 2.6);
-        if (!walks && !order?.mount)
-          for (const o of people)
-            if (o !== p && Math.abs(o.x - p.x) < WIDEST && Math.abs(o.y - p.y) < WIDEST) {
-              const other = parts.get(o);
-              if (other?.lead !== p)
-                push(
-                  p.x - o.x,
-                  p.y - o.y,
-                  berth(
-                    { walks: o.pace > 0, lies: other?.told?.lies === true || isLow(other?.shown ?? "") },
-                    order?.ill !== undefined,
-                  ),
-                  1.3,
-                );
-            }
-        if (p.shy) [state.gx, state.gy] = clears(state.gx, state.gy, p, p.shy);
-        const runs =
-          part && order && told?.act === "jog" && !order.into
-            ? (part.track = track(part.track, p.x, p.y, uni.uT.value, p.own))
-            : null;
-        if (runs && closed(runs, uni.uT.value) && !order?.to) back(p);
-        const want = Math.atan2(state.gy, state.gx) + (runs ? veer(runs, uni.uT.value) : 0),
-          goal = runs ? (headingTo(p.x, p.y, want, p.face, open) ?? want) : want,
-          left = wrap(goal - p.face);
-        if (walks) {
-          const g = walks.gait,
-            t = uni.uT.value,
-            own = Math.min(
-              SLOWED[walks.shown] ?? Infinity,
-              order?.pace ?? (p.shy ? Math.max(HEEDS, p.pace) : p.pace * (flee ? 1.7 : 1)),
-            ),
-            pace = own * (order || p.shy ? 1 : tarries(walks.lag)),
-            toHim =
-              order?.to !== undefined &&
-              (me.x - p.x) * state.gx + (me.y - p.y) * state.gy > 0.7 * Math.hypot(me.x - p.x, me.y - p.y);
-          state.self = p;
-          if (!order && !flee) {
-            if (gives(g, t, p.own, side) === "back") {
-              back(p);
-              state.headed += Math.PI;
-            }
-          } else g.round = 0;
-          const way = g.round ? skirts(g, state.headed, dt, leads) : goal,
-            walls = !order?.into,
-            free = pace > ENDS ? among(p, walks, way, pace, me.lift < 3 && !toHim ? HIM : 0, walls) : NOWAY;
-          p.face = paces(
-            g,
-            p.face,
-            way,
-            pace,
-            free.x,
-            free.y,
-            t,
-            dt,
-            !order && walks.does.act === "lead" ? LEADS : Math.max(order ? 1.5 : 1, pace / 1.5),
-            order?.to !== undefined || p.shy !== undefined,
-          );
-          walks.lag = 0;
-          moves(p, g, g.v, dt, walls, !order || order.into === true);
-        } else if (part && order?.mount) {
-          const g = part.gait,
-            pace = order.pace ?? 0,
-            was = p.face;
-          state.self = p;
-          state.headed = Math.atan2(state.gy, state.gx);
-          if (pace > ENDS) state.headed = picks(p.x, p.y, state.headed, p.face, g.v, clearOf);
-          const free = pace > ENDS ? among(p, part, state.headed, pace, me.lift < 3 ? HORSE : 0, true) : NOWAY,
-            along = Math.hypot(free.x, free.y);
-          p.face = canters(g, p.face, along > ENDS ? Math.atan2(free.y, free.x) : state.headed, along, dt);
-          (part.hoofs ??= { now: "stand", was: "stand", turns: 0 }).turns = dt > 0 ? (p.face - was) / dt : 0;
-          const to = g.v
-            ? slips(
-                p.x,
-                p.y,
-                Math.cos(p.face) * g.v * dt,
-                Math.sin(p.face) * g.v * dt,
-                clearOf(p.x, p.y) ? clearOf : open,
-              )
-            : null;
-          if (to) {
-            p.x = to[0];
-            p.y = to[1];
-            if (!to[2]) g.v *= 1 - Math.min(1, dt * 5);
-          } else g.v = 0;
-          settle(p, dt);
-        } else {
-          const nimble = (order?.from ? 7 : 2.8) * dt;
-          p.face += Math.max(-nimble, Math.min(nimble, left));
-          const go =
-            (order?.backs ? -1 : 1) *
-            (order?.pace ?? p.pace * (flee ? 1.7 : 1)) *
-            dt *
-            (Math.abs(left) > 1.2 ? 0.35 : 1);
-          const nx = p.x + Math.cos(p.face) * go,
-            ny = p.y + Math.sin(p.face) * go;
-          if (may(world, nx, ny, p.z, p) && !(order && !order.into && world.solid(nx, ny) && !world.solid(p.x, p.y))) {
-            p.x = nx;
-            p.y = ny;
-          } else p.side *= 0.5;
-          settle(p, dt);
-        }
-      }
+      const { order, tied, lead, holds } = turn;
+      if (!keepsCompany(turn) && p.pace && !holds) goesOwnWay(turn);
       if (part) {
         const g = part.gait,
           far = dt > 0 ? Math.hypot(p.x - wasX, p.y - wasY) / dt : 0;
