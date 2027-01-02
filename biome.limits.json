@@ -619,7 +619,8 @@
         "src/life/traffic/traffic-season.ts",
         "src/life/traffic/traffic-arrivals.ts",
         "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts"
+        "src/life/traffic/vehicle-turn.ts",
+        "src/life/traffic/traffic-obstacles.ts"
       ],
       "linter": {
         "rules": {
@@ -978,7 +979,8 @@
         "src/life/traffic/traffic-season.ts",
         "src/life/traffic/traffic-arrivals.ts",
         "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts"
+        "src/life/traffic/vehicle-turn.ts",
+        "src/life/traffic/traffic-obstacles.ts"
       ],
       "linter": {
         "rules": {
@@ -1289,7 +1291,8 @@
         "src/life/traffic/traffic-season.ts",
         "src/life/traffic/traffic-arrivals.ts",
         "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts"
+        "src/life/traffic/vehicle-turn.ts",
+        "src/life/traffic/traffic-obstacles.ts"
       ],
       "linter": {
         "rules": {
@@ -1388,7 +1391,8 @@
         "src/life/traffic/traffic-season.ts",
         "src/life/traffic/traffic-arrivals.ts",
         "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts"
+        "src/life/traffic/vehicle-turn.ts",
+        "src/life/traffic/traffic-obstacles.ts"
       ],
       "linter": {
         "rules": {

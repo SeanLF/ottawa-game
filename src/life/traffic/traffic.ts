@@ -26,7 +26,6 @@ import { beacons } from "../../place/nature/sky/beacons.ts";
 import { beat, lamp, side } from "../../place/street/furniture/traffic-light-phases.ts";
 import type { Row } from "../../place/street/props/prop-rows.ts";
 import { hailed, hails, NODS } from "../../place/street/sitting/greetings.ts";
-import { offered } from "../../place/street/sitting/seat-registry.ts";
 import { mood, nearDanger } from "../../place/street/street-life/danger-state.ts";
 import {
   type Can,
@@ -44,7 +43,6 @@ import { lampsOf, rescue } from "../../place/street/street-life/rescue.ts";
 import { queued as behind, frets } from "../../place/street/street-life/temper.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
-import { barred } from "../../place/street/street-life/vehicle-obstacles.ts";
 import {
   collection,
   collectionPace,
@@ -79,7 +77,7 @@ import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
 import { knockedVehicles } from "./knocked-vehicles.ts";
 import { blank, spot } from "./lane-paths.ts";
 import * as steer from "./lane-steering.ts";
-import { parkedRounds, parkedVehicles, rowOf } from "./parked-vehicles.ts";
+import { parkedVehicles } from "./parked-vehicles.ts";
 import { bikeOf, passing, quiet } from "./passing.ts";
 import { patrolDispatch } from "./patrol-dispatch.ts";
 import {
@@ -102,8 +100,9 @@ import { spray } from "./snow-spray.ts";
 import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { trafficArrivals } from "./traffic-arrivals.ts";
-import { one, trafficDemand } from "./traffic-demand.ts";
+import { trafficDemand } from "./traffic-demand.ts";
 import { CELL, GRID, NEWS, ONE } from "./traffic-limits.ts";
+import { trafficObstacles } from "./traffic-obstacles.ts";
 import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
@@ -697,6 +696,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const { measure, leaves: departs } = trafficDemand(state, { season, lanesHere, extend, gone });
   const { enterStreets } = trafficArrivals(state, { season, parked, world, free, park, apronParks, arrive });
   const turnOf = vehicleTurns();
+  const { layObstacles } = trafficObstacles({ rides, parked, discs, world, lay, count, clearLoads });
   const step = (dt: number) => {
     fine.restore();
     state.clock += dt;
@@ -708,40 +708,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     fetchPloughs(want.ploughs);
     fetchHorses();
     const { serves, shift } = dismissWorks();
-    discs.clear();
-    clearLoads();
-    for (const r of rides) {
-      while (r.legs.length > 1 && r.legs[0].end < r.s + r.rear) r.legs.shift();
-      if (r.fleet !== "bikes") for (const { key: k, lane: n } of r.legs) count(k, n, r.front - r.rear + 2);
-    }
-    for (const r of rides) {
-      if (!r.kept && !r.call && !r.free) have[r.fleet] += one(r);
-      for (let d = r.rear + 1; d <= r.front - 0.6; d += 1.9) lay(r.x + r.dx * d, r.y + r.dy * d, r.z, r.wide / 2, r);
-      if (r.fleet === "bikes") lay(r.x, r.y, r.z, 0.45, r);
-    }
-    for (const b of world.buses?.() ?? [])
-      for (let d = b.rear + 1.1; d < b.front - 0.6; d += 1.9) lay(b.x + b.dx * d, b.y + b.dy * d, b.z, b.wide / 2, b);
-    for (const p of world.people()) lay(p.x, p.y, p.z, 0.35, null, p);
-    for (const l of world.loose?.() ?? []) lay(l.x, l.y, l.z, l.r, null, null, false, l.stuck);
-    const his = world.his?.() ?? null;
-    if (me.lift < 2.5 && !offered.carried) {
-      if (his) {
-        const front = rowOf(me.x, me.y, his.face, his),
-          back = his.joint === undefined ? null : rearOf({ x: me.x, y: me.y, face: his.face }, his.joint);
-        for (const { x, y, r } of front) lay(x, y, NaN, r, null, null, true);
-        if (back) for (const { x, y, r } of rowOf(back.x, back.y, back.face, back)) lay(x, y, NaN, r, null, null, true);
-        if (his.halts)
-          for (const { x, y, r } of barred(me, { ...his, halts: his.halts })) lay(x, y, NaN, r, null, null, true);
-      } else lay(me.x, me.y, NaN, 0.8, null, null, true);
-    }
-    for (const p of parked) {
-      const { x, y, z, kind, draw, yard } = p,
-        far = Math.hypot(x - me.x, y - me.y);
-      for (const c of parkedRounds(p)) lay(c.x, c.y, z, c.r + 0.1, null, null, false, true);
-      yard.cars
-        .setGeometryIdAt(draw, yard.shapeAt[kind * 2 + (far + me.lift * 0.6 < NEAR ? 0 : 1)])
-        .setVisibleAt(draw, far < 220);
-    }
+    const his = layObstacles(demand);
     enterStreets(demand, serves, shift);
     const { impatientHorns, notice } = mood();
     for (const r of rides) r.escape = notice > 0 && nearDanger(r, (at) => views(r, at));
