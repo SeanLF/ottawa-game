@@ -10,6 +10,7 @@ import {
   positionGeometry,
   smoothstep,
   step,
+  uniform,
   uniformArray,
   vec3,
 } from "three/tsl";
@@ -61,7 +62,7 @@ export const skin = (world: World) =>
         pigment = colours.element(int(palette.mul(paints[0].length).add(slot))) as unknown as V3,
         base = mask.x.greaterThan(0.5).select(pigment.mul(mask.y), ink.rgb) as unknown as V3,
         seed = base.x.mul(1.7).add(base.z.mul(2.3)).fract(),
-        stripe = world === TODAY ? float(0) : step(0.5, p.x.div(0.62).add(0.25).fract()).mul(0.95),
+        stripe = step(0.5, p.x.div(0.62).add(0.25).fract()).mul(uniform(world === TODAY ? 0 : 0.95)),
         pale = smoothstep(0.3, 0.55, base.dot(vec3(1 / 3, 1 / 3, 1 / 3))),
         cloth = mix(base, base.mul(clothP(seed)).mul(1.5), pale.mul(stripe)),
         wood = base.mul(n.mul(0.3).add(0.84)),

@@ -7,10 +7,12 @@ import {
   positionWorld,
   smoothstep,
   texture,
+  uniform,
   vec2,
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import * as THREE from "three/webgpu";
 import { sineNode } from "../../base/core/hash-noise.ts";
 import type { World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import rows from "./copper.json" with { type: "json" };
@@ -27,7 +29,7 @@ interface Patina {
 const triple = (colour: readonly number[]): V3 => vec3(...(colour as [number, number, number])) as V3;
 export const aged = (age: number): Patina => {
   const { colour, green } = copperOf(age);
-  return { bare: triple(colour), green: float(green) as F };
+  return { bare: uniform(new THREE.Vector3(...colour)), green: uniform(green) };
 };
 export const patinaOf = (tone: V3): Patina => ({
   bare: tone,
