@@ -5,7 +5,7 @@ import { quantize } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import { type BufferGeometry, Vector3 } from "three";
 import { z } from "zod";
-import { crownOf, fitting, flared, frameOf, inside, shapeRow, type Soup, spraysOf } from "./crowns.ts";
+import { crownOf, fitting, flared, frameOf, inside, joined, shapeRow, type Soup, spraysOf } from "./crowns.ts";
 import raw from "./shape.json" with { type: "json" };
 import stand from "./stand.json" with { type: "json" };
 
@@ -123,7 +123,8 @@ for (const [form, row] of Object.entries(shape)) {
           seed,
           evergreen: stand.forms[form as keyof typeof stand.forms].evergreen,
         }),
-        stem = packed(trunk(wood, triangles));
+        whole = trunk(wood, triangles),
+        stem = packed(row.joined ? { ...whole, index: joined(whole.at, whole.index, row.joined * high) } : whole);
       put(doc, `${variant}-${level}-leaf`, leaf, span);
       put(doc, `${variant}-${level}-wood`, stem, span);
       console.log(form, variant, level, "leaf", leaf.index.length / 3, "wood", stem.index.length / 3);
