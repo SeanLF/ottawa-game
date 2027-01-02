@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Counts, countAll, countsIn, judge, shrunk } from "./ratchet.ts";
 
-const kept: Counts = { casts: 2, moduleLets: 2, swallowed: 2, jsonUnread: 2, decisions: 2, long: { "src/a.ts": 1300 } };
+const kept: Counts = {
+  casts: 2,
+  moduleLets: 2,
+  swallowed: 2,
+  jsonUnread: 2,
+  decisions: 2,
+  twins: 2,
+  long: { "src/a.ts": 1300 },
+};
 
 test("double casts, module lets and swallowed errors are counted where they are", () => {
   const found = countsIn(
@@ -83,4 +91,35 @@ test("a lower number asks to be written down, and shrinking never raises one", (
     "src/a.ts: no longer over 1200 lines, remove it",
   ]);
   assert.deepEqual(shrunk(kept, now), { ...kept, casts: 1, long: {} });
+});
+
+test("two functions whose variables have other names are one twin group, but a number or method breaks it", () => {
+  const withMethod = (method: string, variable: string) =>
+    `export function ${variable}Call(values: number[], ${variable}: number, other: number) {
+  const sum = ${variable} + other;
+  values.${method}(sum);
+  if (sum > 2) return sum * 3;
+  return sum - other;
+}`;
+  assert.equal(
+    countAll([
+      ["src/a/a.ts", withMethod("push", "alpha")],
+      ["src/b/b.ts", withMethod("push", "beta")],
+    ]).twins,
+    1,
+  );
+  assert.equal(
+    countAll([
+      ["src/a/a.ts", withMethod("push", "alpha")],
+      ["src/b/b.ts", withMethod("push", "beta").replace("sum > 2", "sum > 3")],
+    ]).twins,
+    0,
+  );
+  assert.equal(
+    countAll([
+      ["src/a/a.ts", withMethod("push", "alpha")],
+      ["src/b/b.ts", withMethod("includes", "beta")],
+    ]).twins,
+    0,
+  );
 });
