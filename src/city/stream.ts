@@ -1,4 +1,6 @@
 import { shown } from "../draw/blocks/moves.ts";
+import { still } from "../detail/settings.ts";
+import { settle } from "../draw/bundled.ts";
 import * as THREE from "three";
 import { appear, type Held } from "../draw/batch";
 import { CELL, me, name, sentAt, upload } from "../core/core";
@@ -193,7 +195,10 @@ export const gate = (
     fixed = sightOf(),
     always: { held: Held[] }[] = [];
   const show = (a: Arrival): void => {
-    for (const o of a.list) shown(o);
+    for (const o of a.list) {
+      shown(o);
+      if (still() !== "alone") settle(o);
+    }
     if (a.block) {
       a.block.plain = !a.block.haveAir.value;
       hide(a.block);

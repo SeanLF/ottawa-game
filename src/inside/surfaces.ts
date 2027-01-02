@@ -48,8 +48,8 @@ const pictureOf = (role: Role, sample: SurfaceRow, tint: string, kind: Drawn, gr
     fine = texture(sheet, uv().div(0.35)).a;
   m.name = `inside ${role}`;
   m.colorNode = base.mul(seen.rgb);
-  m.roughnessNode = float(sample.rough);
-  m.metalnessNode = float(sample.metal);
+  m.roughnessNode = uniform(sample.rough);
+  m.metalnessNode = uniform(sample.metal);
   if (sample.strength > 0)
     m.normalNode = bumpMap(fine, float(sample.strength * 0.004)) as unknown as THREE.Node<"vec3">;
   return m;
@@ -88,8 +88,8 @@ const pictureFor = ({ role, sample, tint, clad, look, leaves }: Choice): THREE.M
     const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
     m.name = "inside vault";
     m.colorNode = baseOf(tint);
-    m.roughnessNode = float(sample.rough);
-    m.metalnessNode = float(sample.metal);
+    m.roughnessNode = uniform(sample.rough);
+    m.metalnessNode = uniform(sample.metal);
     return m;
   }
   let kind = sample.picture as Drawn,

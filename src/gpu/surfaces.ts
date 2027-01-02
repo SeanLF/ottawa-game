@@ -1,6 +1,16 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { diffuseColor, Discard, float, materialAlphaTest, materialOpacity, varying, vec3, vec4 } from "three/tsl";
+import {
+  diffuseColor,
+  Discard,
+  float,
+  materialAlphaTest,
+  materialOpacity,
+  uniform,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { rowOf } from "../contracts/surfaces.ts";
 import type { Parts, Placed, Surface } from "../draw/blocks/surface.ts";
 import { coachwork } from "./coachwork.ts";
@@ -26,7 +36,7 @@ const bare = (world: World, look: Parts["look"], base: V3): THREE.MeshStandardNo
   const Coated = look === "coachwork" ? Paint : Glazing;
   const m = row.coat ? new Coated({ clearcoat: row.coat, clearcoatRoughness: 0.06 }) : new Stuff();
   m.colorNode = base;
-  m.roughnessNode = float(row.rough);
+  m.roughnessNode = uniform(row.rough);
   m.metalnessNode = float(0);
   return m;
 };

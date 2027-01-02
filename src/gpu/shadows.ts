@@ -56,7 +56,7 @@ const moving = (sun: THREE.DirectionalLight, near: THREE.DirectionalLight["shado
   drawing.updateShadow = (frame) => {
     const renderer = frame.renderer,
       pipeline = renderer?.drawingPipeline;
-    if (!renderer || pipeline?.constructor !== THREE.StandardDrawingPipeline || !renderer.sortObjects) {
+    if (!renderer || !(pipeline instanceof THREE.StandardDrawingPipeline) || !renderer.sortObjects) {
       every(frame);
       return;
     }

@@ -709,9 +709,11 @@
   }
   [data-open]:not([data-lost]) #cover {
     --hole: 100%;
+    display: none;
     visibility: hidden;
     transition:
       --hole 1.1s ease-in,
+      display 1.1s allow-discrete,
       visibility 0s 1.1s;
   }
   [data-open]:not([data-lost]) #cover img {
@@ -730,6 +732,7 @@
       opacity: 0;
       transition:
         opacity 0.4s,
+        display 0.4s allow-discrete,
         visibility 0s 0.4s;
     }
   }
