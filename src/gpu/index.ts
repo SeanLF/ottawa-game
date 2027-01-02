@@ -29,7 +29,7 @@ import { gone, resting, type Inner, type Making } from "./rest";
 import { inTurn, together } from "./room-shaders.ts";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
-import { spare } from "../detail/settings.ts";
+import { meshlets, spare, still } from "../detail/settings.ts";
 import { able } from "../packed/holding.ts";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
@@ -58,7 +58,7 @@ class Renderer extends THREE.WebGPURenderer {
   declare _renderObjects: Ordered;
   declare _currentRenderContext: object;
   declare _bindings: Insides["_bindings"];
-  declare backend: THREE.WebGPURenderer["backend"] & Insides["backend"];
+  declare backend: THREE.WebGPURenderer["backend"] & Insides["backend"] & { device?: GPUDevice };
   dress: ReturnType<typeof dresser> | null = null;
   playing = false;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
@@ -113,12 +113,15 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     Object.assign(window, { inspector: real.inspector });
   }
   await real.init();
-  real.drawingPipeline = new CityDrawing();
+  const { CityMeshlets } = still() === "meshlets" ? await import("./meshlets.ts") : { CityMeshlets: null };
+  real.drawingPipeline = CityMeshlets
+    ? new CityMeshlets((m, o, casting) => real.dress?.(m, o, casting) ?? null, meshlets.msEach)
+    : new CityDrawing();
   recordsAgain(real);
   Object.assign((viewportDepthTexture() as unknown as { defaultFramebuffer: THREE.DepthTexture }).defaultFramebuffer, {
     type: THREE.FloatType,
   });
-  const device = (real.backend as unknown as { device?: GPUDevice }).device,
+  const device = real.backend.device,
     queue = device?.queue,
     pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer),

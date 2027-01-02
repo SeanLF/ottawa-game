@@ -1,4 +1,5 @@
 import { shown } from "../draw/blocks/moves.ts";
+import { still } from "../detail/settings.ts";
 import { settle } from "../draw/bundled.ts";
 import * as THREE from "three";
 import { appear, type Held } from "../draw/batch";
@@ -196,7 +197,7 @@ export const gate = (
   const show = (a: Arrival): void => {
     for (const o of a.list) {
       shown(o);
-      settle(o);
+      if (still() !== "alone") settle(o);
     }
     if (a.block) {
       a.block.plain = !a.block.haveAir.value;

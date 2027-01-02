@@ -16,6 +16,7 @@ export const fell = watched(handheld);
 export const spare = query.has("lean") || (!query.has("whole") && handheld);
 export const phoneMax = levels.phone;
 export const tablet = levels.tablet;
+export const meshlets = levels.meshlets;
 export const workerRest = spare ? tablet.workerRestMs : 8000;
 export const constrained = (): boolean => {
   const connection = device.connection;
@@ -39,6 +40,7 @@ ease.on(() => {
 export const detailChoice = () => choice;
 export const detailLevel = () => detail.level;
 export const quality = () => levels[fell && detail.level === "low" ? "least" : detail.level];
+export const still = (): string => (spare ? "alone" : quality().still);
 export const watching = (fps: number, seconds: number): void => {
   if (choice === "automatic" && !query.has("still")) {
     detail = sample(detail, fps, seconds, bounds(signals()));

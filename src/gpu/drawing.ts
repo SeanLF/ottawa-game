@@ -1,13 +1,13 @@
 import * as THREE from "three/webgpu";
 
-type Project = Parameters<THREE.StandardDrawingPipeline["project"]>;
+export type Project = Parameters<THREE.StandardDrawingPipeline["project"]>;
 interface Seen {
   look: { visible: boolean; mask: number; count: number };
   geometry: THREE.BufferGeometry;
   index: THREE.BufferAttribute | null;
   material: THREE.Material | THREE.Material[];
 }
-interface Known {
+export interface Known {
   seen: Seen[];
   slow: string;
   place: THREE.Matrix4;
@@ -34,7 +34,7 @@ export interface Insides {
 const known = new WeakMap<THREE.Object3D, Known>(),
   one = new THREE.Sphere();
 const AGAIN = 24;
-const inside = (bundle: THREE.BundleGroup): THREE.Mesh[] =>
+export const inside = (bundle: THREE.BundleGroup): THREE.Mesh[] =>
   bundle.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh);
 const changed = ({ seen, place }: Known, bundle: THREE.BundleGroup): boolean => {
   const all = bundle.children;
@@ -124,7 +124,7 @@ export const comesBack = (bundle: THREE.BundleGroup, camera: THREE.Camera, frame
   if (frame - (by.get(bundle) ?? frame) > AWAY) bundle.needsUpdate = true;
   by.set(bundle, frame);
 };
-const nearFirst = (list: unknown, eye: THREE.Vector3): void => {
+export const nearFirst = (list: unknown, eye: THREE.Vector3): void => {
   const { bundles, opaque } = list as Listed;
   over.delete(opaque);
   if (!bundles.length) return;
