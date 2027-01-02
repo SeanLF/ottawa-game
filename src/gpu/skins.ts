@@ -78,16 +78,16 @@ const CALM = 0.88,
   room = uniform(1).setGroup(renderGroup);
 export const calm = (c: V3, much = CALM): V3 => mix(vec3(evenly(c)), c, much);
 const MORTAR = vec3(0.4, 0.36, 0.31),
-  fired = (c: V3): V3 => mix(calm(c, 0.74), MORTAR, 0.16) as unknown as V3;
+  fired = (c: V3): V3 => mix(calm(c, 0.74), MORTAR, 0.16);
 const sides = () => {
   const n = normalWorldGeometry,
     x = n.x.mul(n.x),
     z = n.z.mul(n.z);
   return { east: x.div(max(x.add(z), 0.0001)), flat: smoothstep(0.72, 0.8, abs(n.y)) };
 };
-const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => {
+const around = (map: THREE.Texture, wide: number | V2, high = wide): Node<"vec4"> => {
   const { east, flat } = sides(),
-    size = vec2(wide, high),
+    size = typeof wide === "number" ? vec2(wide, high as number) : wide,
     p = positionWorld;
   return mix(
     mix(texture(map, p.xy.div(size)), texture(map, p.zy.div(size)), east),
@@ -95,13 +95,11 @@ const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => 
     flat,
   ) as Node<"vec4">;
 };
-const leaning = (map: THREE.Texture, wide: number, high: number, much: number): V3 => {
+const leaning = (map: THREE.Texture, size: V2, much: F): V3 => {
   const { east, flat } = sides(),
-    t = around(map, wide, high).xy.mul(2).sub(1).mul(much),
+    t = around(map, size).xy.mul(2).sub(1).mul(much),
     wall = vec3(t.x.mul(east.oneMinus()), t.y, t.x.mul(east));
-  return normalView
-    .add(cameraViewMatrix.mul(vec4(mix(wall, vec3(t.x, 0, t.y), flat), 0)).xyz)
-    .normalize() as unknown as V3;
+  return normalView.add(cameraViewMatrix.mul(vec4(mix(wall, vec3(t.x, 0, t.y), flat), 0)).xyz).normalize();
 };
 const own = (): V3 => attribute<"vec3">("color", "vec3").rgb;
 
@@ -119,18 +117,22 @@ export const coat = (
   }
   const s: Scan = scan(set),
     m = new Stuff({ side: THREE.DoubleSide }),
-    at = from ? uv().mul(vec2(from[0] / wide, from[1] / high)) : null,
-    seen = (map: THREE.Texture) => (at ? texture(map, at) : around(map, wide, high));
-  const cloth = seen(s.c).rgb.div(vec3(...(s.mean as [number, number, number]))),
+    at = from ? uv().mul(uniform(new THREE.Vector2(from[0] / wide, from[1] / high))) : null,
+    size = uniform(new THREE.Vector2(wide, high)),
+    much = uniform(bump),
+    seen = (map: THREE.Texture) => (at ? texture(map, at) : around(map, size));
+  const cloth = seen(s.c).rgb.div(uniform(new THREE.Vector3(...(s.mean as [number, number, number])))),
     form = seen(s.s),
-    { colour, rough } = weathered(world, calm(base).mul(calm(cloth, hue)), dirt, true, ledges);
+    tinted = mix(vec3(evenly(cloth)), cloth, uniform(hue)),
+    grime = typeof dirt === "number" ? uniform(dirt) : dirt,
+    { colour, rough } = weathered(world, calm(base).mul(tinted), grime, true, ledges);
   m.name = `scan ${set}`;
   const top = lying(world, {
     as,
     colour: colour.mul(mix(0.55, 1, form.r)),
-    rough: form.g.add(rough).sub(gloss).clamp(0.2, 1),
+    rough: form.g.add(rough).sub(uniform(gloss)).clamp(0.2, 1),
     high: form.b,
-    normal: (at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8)) as unknown as V3,
+    normal: at ? normalMap(texture(s.n, at), vec2(much)) : leaning(s.n, size, much.mul(0.8)),
   });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
@@ -149,7 +151,7 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42, as: Lies):
   const top = lying(world, {
     as,
     colour: mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
-    rough: float(rough).add(fine.sub(0.5).mul(0.16)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
+    rough: uniform(rough).add(fine.sub(0.5).mul(0.16)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
     normal: bumpMap(fine, float(0.003)) as unknown as V3,
   });
   m.colorNode = top.colour;
@@ -165,8 +167,8 @@ export const metal = (world: World, base: V3 = own(), rough = 0.38, share = 0.85
     { colour, rough: more } = weathered(world, calm(base), 0.3);
   m.name = "metal";
   m.colorNode = colour.mul(sheet.mul(0.12).add(1));
-  m.roughnessNode = float(rough).add(sheet.mul(0.22)).add(grain.mul(0.12)).add(more).clamp(0.2, 0.9);
-  m.metalnessNode = float(share);
+  m.roughnessNode = uniform(rough).add(sheet.mul(0.22)).add(grain.mul(0.12)).add(more).clamp(0.2, 0.9);
+  m.metalnessNode = uniform(share);
   return m;
 };
 
@@ -188,12 +190,12 @@ const behind = (interior?: RoomView): V3 => {
     at = along.add(look.xz.dot(side).mul(far)),
     depth = far.mul(ahead);
   const oldWall = vec3(0.3, 0.26, 0.2).mul(at.mul(1.3).sin().mul(0.25).add(0.8)),
-    finish = interior ? roomFinish(interior, at as unknown as F, depth as unknown as F) : undefined,
+    finish = interior ? roomFinish(interior, at, depth) : undefined,
     backWall = finish && interior ? mix(finish.wall, oldWall, interior.shop) : oldWall,
     ceiling = finish?.ceiling ?? vec3(0.42, 0.4, 0.36),
     wall = far.equal(toBack).select(backWall, far.equal(toCeiling).select(ceiling, vec3(0.2, 0.13, 0.08)));
   const colour = wall.mul(float(1).div(depth.mul(depth).mul(0.55).add(1)));
-  return interior ? (mix(roomAverage, colour, interior.detail) as unknown as V3) : colour;
+  return interior ? mix(roomAverage, colour, interior.detail) : colour;
 };
 const roomHere = (): F => {
   const side = vec2(normalWorldGeometry.z, normalWorldGeometry.x.negate()).normalize();
@@ -204,21 +206,21 @@ const OFFICE = -1.5;
 const SOLD = 2,
   STORE = 10;
 const litRoom = (): F => {
-  const code = attribute<"vec4">("room", "vec4").z as unknown as F,
+  const code = attribute<"vec4">("room", "vec4").z,
     sort = code
       .greaterThan(THEN - 0.5)
       .select(STORE, code.add(0.5).div(PLANS).floor().clamp(0, 11))
       .toInt(),
-    open = smoothstep(-0.04, 0.04, shut.element(sort) as unknown as F),
-    kept = lights.element(step(OFFICE, code).toInt()) as unknown as F,
-    told = varying(code.greaterThan(-0.5).select(mix(LEFT_ON, 1, open).add(SOLD), kept)) as unknown as F;
-  return told.greaterThan(SOLD - 0.5).select(told.sub(SOLD), step(roomHere(), told)) as unknown as F;
+    open = smoothstep(-0.04, 0.04, shut.element(sort)),
+    kept = lights.element(step(OFFICE, code).toInt()),
+    told = varying(code.greaterThan(-0.5).select(mix(LEFT_ON, 1, open).add(SOLD), kept));
+  return told.greaterThan(SOLD - 0.5).select(told.sub(SOLD), step(roomHere(), told));
 };
 const litShare = (world: World, when: Lit): F => {
-  if (when === "never") return float(0) as unknown as F;
-  if (when === "always") return world.night as unknown as F;
-  const on = when === "room" ? litRoom() : step(roomHere(), lights.element(0) as unknown as F);
-  return on.mul(world.night) as unknown as F;
+  if (when === "never") return float(0);
+  if (when === "always") return world.night;
+  const on = when === "room" ? litRoom() : step(roomHere(), lights.element(0));
+  return on.mul(world.night);
 };
 const glass = (world: World, lit: Lit, open: boolean): Glazing => {
   const m = new Glazing({ side: THREE.DoubleSide, roughness: 0.03, metalness: 0, ior: open ? 1.6 : 1.85 }),
@@ -240,13 +242,13 @@ const glass = (world: World, lit: Lit, open: boolean): Glazing => {
     });
     m.opacityNode = float(0.16);
   } else {
-    const at = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
-      strength = neonHere(at).x as unknown as F,
+    const at = vec2(positionWorld.x, positionWorld.z.negate()),
+      strength = neonHere(at).x,
       glassGlow = mix(
         behind().mul(room).mul(0.16),
         vec3(1, 0.62, 0.28).mul(behind().mul(2.4)),
         litShare(world, lit),
-      ).mul(top.oneMinus()) as unknown as V3;
+      ).mul(top.oneMinus());
     m.emissiveNode = flameHere(neonPane(glassGlow, roomHere(), strength));
   }
   return m;
@@ -291,12 +293,12 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
     dirt = surfaceValue(from.id, "wear"),
     { ledges } = seen,
     dressed = mix(calm(seen.tone).mul(1.3), DRESSED, 0.3),
-    slope = pitched(seen.tone as unknown as V3),
+    slope = pitched(seen.tone),
     tone = mix(
       mix(mix(seen.tone, dressed, seen.trim), PANEL, seen.panel),
       slope.colour,
       slope.roof.mul(seen.hole.oneMinus()),
-    ) as unknown as V3,
+    ),
     sources: Record<Finish, Stuff> = {
       paint: painted(world, tone, 0.72, "thing"),
       metal: metal(world, tone),
@@ -330,11 +332,11 @@ export const wallSkin = (world: World, from: Wall, side: THREE.Side = THREE.Doub
   );
   part.aoNode = mix(look.get("ao"), float(1), pane);
   part.metalnessNode = look.get("metal").mul(max(pane, stone.face).oneMinus());
-  const paneGlow = windowLight(behind(interior), world.night as unknown as F, room, lit, interior)
+  const paneGlow = windowLight(behind(interior), world.night, room, lit, interior)
       .mul(clear)
-      .mul(mix(1, window.room.coverTransmission, cover.mask)) as unknown as V3,
-    neonAt = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2;
-  const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x as unknown as F, interior.detail));
+      .mul(mix(1, window.room.coverTransmission, cover.mask)),
+    neonAt = vec2(positionWorld.x, positionWorld.z.negate());
+  const paneTint = flameHere(neonPane(paneGlow, seen.own, neonHere(neonAt).x, interior.detail));
   part.emissiveNode = seen.shop.greaterThan(0.5).select(paneGlow, paneTint);
   return carved(flatRoof(world, part, surfaceValue(from.id, "roofLight")));
 };
@@ -464,7 +466,7 @@ export const stallSkin = (world: World): Stuff => {
 const DEEPEST = 0.4;
 const quarried = (c: V3): V3 => {
   const lum = evenly(c).max(0.004);
-  return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum)) as unknown as V3;
+  return calm(c, 0.8).mul(lum.div(-0.3).exp().oneMinus().mul(DEEPEST).add(0.035).div(lum));
 };
 const sheeted = (world: World, key: string, base: V3, age?: number): Stuff => {
   if (age !== undefined) return copperSkin(world, aged(age));

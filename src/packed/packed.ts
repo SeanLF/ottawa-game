@@ -50,24 +50,28 @@ const leave = (): void => {
     loader = null;
   }
 };
-const load = async (url: string, look: Partial<THREE.Texture>, lean: boolean): Promise<THREE.CompressedTexture> => {
+export const withKTX2 = async <T>(use: (reader: KTX2Loader) => Promise<T>): Promise<T> => {
   await chipped();
   loader ??= make();
   clearTimeout(rest);
   busy += 1;
   try {
-    const wanted = lean && spare && tablet.dropTopMip ? leanOf(url) : url,
-      t = (await loader.loadAsync(wanted)) as THREE.CompressedTexture;
-    if (lean && wanted === url && spare && tablet.dropTopMip) halve(t);
-    Object.assign(t, { anisotropy: spare ? tablet.anisotropy : 8, ...look });
-    if (spare && lean) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
-    return t;
+    return await use(loader);
   } finally {
     busy -= 1;
     clearTimeout(rest);
     rest = window.setTimeout(leave, REST);
   }
 };
+const load = (url: string, look: Partial<THREE.Texture>, lean: boolean): Promise<THREE.CompressedTexture> =>
+  withKTX2(async (reader) => {
+    const wanted = lean && spare && tablet.dropTopMip ? leanOf(url) : url,
+      t = (await reader.loadAsync(wanted)) as THREE.CompressedTexture;
+    if (lean && wanted === url && spare && tablet.dropTopMip) halve(t);
+    Object.assign(t, { anisotropy: spare ? tablet.anisotropy : 8, ...look });
+    if (spare && lean) t.anisotropy = Math.min(t.anisotropy, tablet.anisotropy);
+    return t;
+  });
 export const unpack = async (url: string, look: Partial<THREE.Texture> = {}, lean = true): Promise<THREE.Texture> => {
   const t = await load(url, look, lean);
   t.onUpdate = () => {

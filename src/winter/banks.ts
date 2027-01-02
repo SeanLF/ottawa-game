@@ -2,7 +2,6 @@ import { smoothGrain as noise } from "../core/chance.ts";
 import { offSegment } from "../core/solid.ts";
 import { dreamAt } from "../draw/blocks/dream.ts";
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import {
   attribute,
   float,
@@ -36,7 +35,6 @@ const { rank, reach, step: PACE, look, open, broad } = rules.banks,
     [0.42, 0.62],
     [0.72, 0],
   ];
-type V3 = Node<"vec3">;
 const material = new Surface("snow bank", () => {
   const heap = attribute<"vec2">("heap", "vec2"),
     p = positionGeometry,
@@ -51,8 +49,8 @@ const material = new Surface("snow bank", () => {
     sink = dreamAt(vec2(p.x, p.z.negate())).mul(3).add(float(1).sub(bankSnow()).mul(2));
   return {
     look: "snow",
-    pixel: mix(snowy, grime, dirt) as unknown as V3,
-    shape: () => ({ at: vec3(p.x, p.y.sub(sink), p.z) as unknown as V3, up: normalGeometry }),
+    pixel: mix(snowy, grime, dirt),
+    shape: () => ({ at: vec3(p.x, p.y.sub(sink), p.z), up: normalGeometry }),
   };
 });
 interface Side {

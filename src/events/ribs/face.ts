@@ -62,8 +62,8 @@ export const cloths = (plan: Plan): Cloth[] => {
   ];
   const x = LEFT + SIDE + GAP,
     half = (MID - GAP) / 2,
-    add = (sort: Sort, ...at: number[]): void => {
-      all.push({ sort, at: at as unknown as Box });
+    add = (sort: Sort, ...at: Box): void => {
+      all.push({ sort, at: at });
     };
   COLUMNS[plan].forEach((list, side) =>
     rows(

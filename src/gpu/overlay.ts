@@ -12,14 +12,13 @@ import {
 import { OVER } from "./covering.ts";
 import type { RoomPass } from "./pipe.ts";
 
-type V4 = THREE.Node<"vec4">;
 const LAST = 1e6;
 export const overlay = (room: RoomPass, exposure: THREE.Node<"float">) => {
   const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: true }),
     inner = uniform(new THREE.Vector2(0.1, 1000)),
     outer = uniform(new THREE.Vector2(0.1, 1000)),
     at = vec2(uv().x, uv().y.oneMinus()),
-    of = (name: string) => room.getTextureNode(name).sample(at) as unknown as V4,
+    of = (name: string) => room.getTextureNode(name).sample(at),
     seen = of("output"),
     far = perspectiveDepthToViewZ(of("depth").r, inner.x, inner.y);
   material.name = OVER;

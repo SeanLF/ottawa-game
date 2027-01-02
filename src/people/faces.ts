@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { float, positionGeometry, step, texture, uv, vec2 } from "three/tsl";
 import { image } from "../core/core";
 import { way } from "../core/ways.ts";
@@ -18,9 +17,6 @@ export interface Face {
   credit: string;
   own: string;
 }
-type V2 = Node<"vec2">;
-type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
 const NEAR = 240,
   FAR = 300;
 export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean) => {
@@ -54,13 +50,13 @@ export const faces = async (scene: THREE.Scene, redone: (own: number) => boolean
       new Surface(
         "face",
         () => {
-          const pic = texture(map, uv()) as unknown as V4,
-            dream = dreamAt(vec2(positionGeometry.x, positionGeometry.z.negate()) as unknown as V2);
+          const pic = texture(map, uv()),
+            dream = dreamAt(vec2(positionGeometry.x, positionGeometry.z.negate()));
           return {
             look: "cloth",
-            pixel: pic.rgb.mul(0.62) as unknown as V3,
-            glow: pic.rgb.mul(float(0.42).sub(now.night.mul(0.36))) as unknown as V3,
-            hole: pic.a.mul(step(dream, 0.45)) as unknown as Node<"float">,
+            pixel: pic.rgb.mul(0.62),
+            glow: pic.rgb.mul(float(0.42).sub(now.night.mul(0.36))),
+            hole: pic.a.mul(step(dream, 0.45)),
           };
         },
         THREE.DoubleSide,

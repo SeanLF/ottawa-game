@@ -51,8 +51,20 @@ export const ownOf = (m: Coloured): Own => {
 };
 type State = { object: THREE.Object3D };
 const own = ({ object }: State): Own => object.userData.gpu as Own;
-const each = <T>(node: T, get: (o: Own) => unknown): T =>
-  (node as unknown as { onObjectUpdate: (f: (s: State) => unknown) => T }).onObjectUpdate((s) => get(own(s)));
+const readers = new WeakSet<object>();
+const each = <T extends object>(node: T, get: (o: Own) => unknown): T => {
+  readers.add(node);
+  return (node as unknown as { onObjectUpdate: (f: (s: State) => unknown) => T }).onObjectUpdate((s) => get(own(s)));
+};
+export const readsOwn = (m: THREE.NodeMaterial): boolean => {
+  let reads = false;
+  for (const node of Object.values(m))
+    if (node instanceof THREE.Node)
+      node.traverse((n) => {
+        reads ||= readers.has(n);
+      });
+  return reads;
+};
 const value =
   <T>(name: string, or: T) =>
   (o: Own): T =>
@@ -65,10 +77,9 @@ export const ofObject = {
   shines: () =>
     each(uniform(new THREE.Vector3()), ({ of: { emissive, emissiveIntensity = 1 }, light }) =>
       light.set(emissive?.r ?? 0, emissive?.g ?? 0, emissive?.b ?? 0).multiplyScalar(emissiveIntensity),
-    ) as unknown as Node<"vec3">,
+    ),
   picture: (name: string, at: Node<"vec2">) => each(texture(blank(name), at), value(name, DARK)),
   color: () => each(uniform(new THREE.Color()), (o) => o.color) as unknown as Node<"vec3">,
-  pair: (name: string) =>
-    each(uniform(new THREE.Vector2()), (o) => o.pairs[name] ?? value(name, NOWHERE)(o)) as unknown as Node<"vec2">,
-  number: (name: string) => each(uniform(0), value(name, 0)) as unknown as Node<"float">,
+  pair: (name: string) => each(uniform(new THREE.Vector2()), (o) => o.pairs[name] ?? value(name, NOWHERE)(o)),
+  number: (name: string) => each(uniform(0), value(name, 0)),
 };

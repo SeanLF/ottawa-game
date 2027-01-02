@@ -84,7 +84,7 @@
       "src/city/stream.ts": [
         "o.perObjectFrustumCulled = o.sortObjects = false;"
       ],
-      "src/gpu/pipe.ts": [
+      "src/gpu/ahead.ts": [
         "for (const mesh of meshes) mesh.frustumCulled = false;",
         "for (const [i, mesh] of meshes.entries()) mesh.frustumCulled = culled[i];"
       ]

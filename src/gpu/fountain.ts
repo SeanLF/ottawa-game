@@ -63,7 +63,7 @@ const rings = (at: Node<"vec2">, time: Node<"float">): { slope: Node<"vec2">; fo
     far = off.length().max(0.001),
     fade = far.mul(-7).exp(),
     wave = far.mul(55).sub(time.mul(11)).cos();
-  return { slope: off.div(far).mul(wave.mul(fade).mul(0.28)), foam: smoothstep(0.13, 0.03, far) as unknown as F };
+  return { slope: off.div(far).mul(wave.mul(fade).mul(0.28)), foam: smoothstep(0.13, 0.03, far) };
 };
 
 const water = (world: World): THREE.NodeMaterial => {

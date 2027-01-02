@@ -286,7 +286,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 const hash = (p: V2): F => grainNode(p),
-  noise = (p: V2): F => (mx_noise_float(p) as unknown as F).mul(0.5).add(0.5);
+  noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5);
 const endTone = (q: V2, ownX: F, face: V3): V3 => {
   const nearY = smoothstep(0.25, 0.8, fwidth(q.x).max(fwidth(q.y))).oneMinus(),
     qx = q.x.add(q.y.floor().mod(2).mul(0.5)).add(ownX.mul(31)),
@@ -318,20 +318,20 @@ const endTone = (q: V2, ownX: F, face: V3): V3 => {
         .mul(smoothstep(0.32, 0.5, barkY).mul(0.8).oneMinus()),
       nearY,
     );
-  return mix(mix(vec3(0.225, 0.17, 0.11), cutCol, nearY), barkCol, step(0.5, face.z.abs())) as unknown as V3;
+  return mix(mix(vec3(0.225, 0.17, 0.11), cutCol, nearY), barkCol, step(0.5, face.z.abs()));
 };
 const material = () =>
   new Surface(
     "old yard",
     () => {
-      const made = varying(attribute<"float">("made", "float")) as unknown as F,
-        ink = varying(attribute<"vec3">("color", "vec3").mul(attribute<"vec3">("tone", "vec3"))) as unknown as V3,
-        size = varying(attribute<"vec4">("size", "vec4")) as unknown as Node<"vec4">,
-        scale = size.xyz as unknown as V3,
-        ownX = size.w as unknown as F,
+      const made = varying(attribute<"float">("made", "float")),
+        ink = varying(attribute<"vec3">("color", "vec3").mul(attribute<"vec3">("tone", "vec3"))),
+        size = varying(attribute<"vec4">("size", "vec4")),
+        scale = size.xyz,
+        ownX = size.w,
         scaleY = scale.y,
-        span = varying(positionGeometry.mul(scale)) as unknown as V3,
-        face = varying(normalGeometry) as unknown as V3,
+        span = varying(positionGeometry.mul(scale)),
+        face = varying(normalGeometry),
         grainY = noise(vec2(span.x.mul(17).add(ownX.mul(90)), span.y.mul(1.7))),
         rowY = span.x.div(made.greaterThan(3.5).select(float(0.21), float(0.18))).add(ownX.mul(61)),
         softY = fwidth(rowY),
@@ -363,7 +363,7 @@ const material = () =>
             .lessThan(1.5)
             .or(made.greaterThan(3.5))
             .select(ink.mul(planked), made.lessThan(2.5).select(ink.mul(mixedEnd), ink.mul(hay))),
-        ) as unknown as V3;
+        );
       return {
         look: "piece",
         pixel: colour,

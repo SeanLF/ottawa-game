@@ -28,7 +28,7 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
-const hearths = uniformArray(lamps.value, "vec4");
+const hearths = uniformArray<"vec4">(lamps.value, "vec4");
 
 const turned = (x: F, y: F, angle: F): V2 => {
   const c = angle.cos(),
@@ -140,8 +140,8 @@ const shapeOf = (one: {
           ),
           q = turned(p.z.sub(c.z.mul(joint.z)), p.y.sub(joint.y), swing),
           m = turned(n.z, n.y, swing);
-        p.assign(mix(p, d.xyz, open) as unknown as V3);
-        n.assign(mix(n, e.xyz, open) as unknown as V3);
+        p.assign(mix(p, d.xyz, open));
+        n.assign(mix(n, e.xyz, open));
         p.assign(vec3(p.x, q.y.add(joint.y), q.x.add(c.z.mul(joint.z))));
         n.assign(vec3(n.x, m.y, m.x));
       })
@@ -196,9 +196,9 @@ export const moved = (forms: THREE.Texture, cells: number) => {
     who = attribute<"vec4">("who", "vec4"),
     id = positionGeometry.x,
     cellAt = (k: F, row: number): V4 =>
-      textureLoad(forms, ivec2(int(k.add(0.5)), int(who.x.mul(ROWS).add(row).add(0.5)))) as unknown as V4,
-    coat = varying(vec3(cellAt(id, 2).xy, who.y)) as unknown as V3,
-    tint = varying(who.w) as unknown as F,
+      textureLoad(forms, ivec2(int(k.add(0.5)), int(who.x.mul(ROWS).add(row).add(0.5)))),
+    coat = varying(vec3(cellAt(id, 2).xy, who.y)),
+    tint = varying(who.w),
     shape = shapeOf({ spot, neck, gait, wing, who, id, cellAt, cells });
 
   return { coat, tint, shape };
@@ -207,7 +207,7 @@ export const lit = (coat: V3): V3 =>
   Fn(() => {
     const sum = vec3(0).toVar();
     for (const k of lamps.value.keys()) {
-      const lamp = hearths.element(k) as unknown as V4,
+      const lamp = hearths.element(k),
         d = cameraViewMatrix.mul(vec4(lamp.xyz, 1)).xyz.sub(positionView),
         q = d.dot(d),
         facing = normalView.dot(d).div(q.add(0.0001).sqrt()).max(0);

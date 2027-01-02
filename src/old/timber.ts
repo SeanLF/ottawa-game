@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { box, join, rod } from "../draw/shape.ts";
 
-type Tone = readonly [number, number, number];
+type Tone = readonly number[];
 type Size = readonly [x: number, y: number, z: number];
 const BARK: Tone = [0.12, 0.085, 0.055],
   HEWN: Tone = [0.36, 0.27, 0.16],
@@ -95,7 +95,11 @@ export const car = (): THREE.BufferGeometry =>
       ...[-0.45, 0.45].map((z) => stick(0.07, 0.24, [x, 0.3, z], IRON, "z", 10)),
     ]),
     block([4.4, 0.5, 0.95], [0, 0.95, 0], FRESH),
-    block([4.7, 0.16, 0.7], [0.1, 1.28, 0.05], FRESH.map((v) => v * 0.86) as unknown as Tone),
+    block(
+      [4.7, 0.16, 0.7],
+      [0.1, 1.28, 0.05],
+      FRESH.map((v) => v * 0.86),
+    ),
   ]);
 export const log = (): THREE.BufferGeometry =>
   rod(1, 1, 1, { turn: [0, 0, Math.PI / 2], sides: 6 }).deleteAttribute("uv");

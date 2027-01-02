@@ -1,6 +1,16 @@
 import * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { diffuseColor, Discard, float, materialAlphaTest, materialOpacity, varying, vec3, vec4 } from "three/tsl";
+import {
+  diffuseColor,
+  Discard,
+  float,
+  materialAlphaTest,
+  materialOpacity,
+  uniform,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
 import { rowOf } from "../contracts/surfaces.ts";
 import type { Parts, Placed, Surface } from "../draw/blocks/surface.ts";
 import { coachwork } from "./coachwork.ts";
@@ -26,7 +36,7 @@ const bare = (world: World, look: Parts["look"], base: V3): THREE.MeshStandardNo
   const Coated = look === "coachwork" ? Paint : Glazing;
   const m = row.coat ? new Coated({ clearcoat: row.coat, clearcoatRoughness: 0.06 }) : new Stuff();
   m.colorNode = base;
-  m.roughnessNode = float(row.rough);
+  m.roughnessNode = uniform(row.rough);
   m.metalnessNode = float(0);
   return m;
 };
@@ -40,7 +50,7 @@ const finished = (
   if (shine && "clearcoatNode" in made) made.clearcoatNode = shine;
 };
 const worn = (world: World, made: Paint, colour: V3, shine: F | undefined, panel: Placed): void => {
-  const body = shine ?? (float(1) as unknown as F),
+  const body = shine ?? float(1),
     seen = coachwork(world, { colour, rough: made.roughnessNode as unknown as F, body, panel });
   made.colorNode = seen.colour;
   made.roughnessNode = seen.rough;
@@ -65,11 +75,11 @@ export const surfaced = (world: World, surface: Surface): { made: THREE.NodeMate
       panel,
     } = surface.parts(),
     base = pixel ?? (tone ? (varying(tone) as V3) : vec3(1)),
-    made = unlit ? new Unlit() : bare(world, look, base as unknown as V3);
+    made = unlit ? new Unlit() : bare(world, look, base);
   if (unlit) made.colorNode = base;
   if (normal) made.normalNode = normal;
   if (made instanceof THREE.MeshStandardNodeMaterial) finished(made, { rough, metal: steel, glow, shine });
-  if (panel && made instanceof Paint) worn(world, made, base as unknown as V3, shine, panel);
+  if (panel && made instanceof Paint) worn(world, made, base, shine, panel);
   if (hole) {
     made.opacityNode = hole;
     if (!surface.transparent) made.alphaTest = surface.alphaTest || 0.5;

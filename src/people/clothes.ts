@@ -8,6 +8,7 @@ export interface Row {
   hat?: boolean;
   scarf?: boolean;
   boots?: boolean;
+  gloves?: boolean;
   bare?: boolean;
   spared?: boolean;
 }
@@ -88,7 +89,7 @@ export const wearOf = (row: Row, cold: number, seed: number): Wear => {
   const on = (piece: keyof typeof WORN, k: number) => {
     const [from, to] = pieces[piece];
     return coated(row, cold) &&
-      (row as unknown as Record<string, boolean | undefined>)[piece] !== false &&
+      row[piece] !== false &&
       ((piece === "boots" && row.bare) || chance(seed, k) < (cold - from) / (to - from))
       ? WORN[piece]
       : 0;

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { furnishing } from "./model.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { alike, type Pictures } from "./alike.ts";
 import { contact } from "./contact.ts";
@@ -154,7 +155,7 @@ export const things = function* (
           shapes.get(url) ??
           (piece.file.startsWith(MADE)
             ? Promise.resolve(made(piece.id))
-            : loader.loadAsync(url).then(async (g) => {
+            : furnishing(loader, url).then(async (g) => {
                 await alike(g, pictures);
                 brings?.(g.scene);
                 return planted(piece.id, g.scene);

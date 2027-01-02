@@ -46,17 +46,17 @@ const WIDE = 3.7,
   WAY = 1.15,
   UP = new THREE.Vector3(0, 1, 0);
 const boards = new Surface("lumber piles", () => {
-  const own = varying(attribute<"vec2">("own", "vec2")) as unknown as Node<"vec2">,
-    lid = varying(attribute<"float">("lid", "float")) as unknown as Node<"float">,
+  const own = varying(attribute<"vec2">("own", "vec2")),
+    lid = varying(attribute<"float">("lid", "float")),
     im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
       mul: (v: Node<"vec4">) => Node<"vec4">;
     },
     scaleY = im.mul(vec4(0, 1, 0, 0)).xyz.length(),
     p = positionGeometry,
     n = normalGeometry,
-    across = varying(n.x.abs().greaterThan(0.5).select(p.z, p.x)) as unknown as Node<"float">,
-    high = varying(p.y.mul(scaleY)) as unknown as Node<"float">,
-    face = varying(n.z.abs().greaterThan(0.5).select(float(1), float(0))) as unknown as Node<"float">,
+    across = varying(n.x.abs().greaterThan(0.5).select(p.z, p.x)),
+    high = varying(p.y.mul(scaleY)),
+    face = varying(n.z.abs().greaterThan(0.5).select(float(1), float(0))),
     close = smoothstep(0.01, 0.04, fwidth(high)).oneMinus(),
     grain = sineNode(high.mul(91).add(across.mul(37)).add(own.y.mul(741))),
     row = high.div(0.056).floor(),
@@ -74,20 +74,20 @@ const boards = new Surface("lumber piles", () => {
     ),
     side = base.mul(gap.mul(-0.86).add(1)).mul(joint.mul(-0.7).add(1)).mul(foot),
     top = base.mul(lidGap.mul(-0.5).add(1)),
-    pixel = mix(side, top, lid) as unknown as ReturnType<typeof vec3>;
+    pixel = mix(side, top, lid);
   return { look: "wood", pixel };
 });
 const wood = new THREE.MeshStandardMaterial({ name: "old-wood", vertexColors: true, roughness: 0.9 }),
   track = Object.assign(
     new Surface("old track", () => ({
       look: "piece",
-      pixel: attribute<"vec3">("color", "vec3") as unknown as ReturnType<typeof vec3>,
-      rough: float(0.75) as unknown as ReturnType<typeof float>,
+      pixel: attribute<"vec3">("color", "vec3"),
+      rough: float(0.75),
     })),
     { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
   );
 const afloat = new Surface("floating logs", () => {
-  const high = varying(positionGeometry.y) as unknown as ReturnType<typeof float>,
+  const high = varying(positionGeometry.y),
     shade = mix(float(0.35), float(1), smoothstep(-0.1, 0.45, high)),
     im = referenceAttribute("instanceMatrix", "mat4") as unknown as {
       mul: (v: Node<"vec4">) => Node<"vec4">;
@@ -100,7 +100,7 @@ const afloat = new Surface("floating logs", () => {
       .div(scaleY.max(0.01));
   return {
     look: "wood",
-    pixel: vec3(shade, shade, shade) as unknown as ReturnType<typeof vec3>,
+    pixel: vec3(shade, shade, shade),
     shape: () => ({ at: positionGeometry.add(vec3(0, bob, 0)), up: normalGeometry }),
   };
 });

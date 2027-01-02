@@ -4,7 +4,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { keepOut } from "../core/around";
 import { company } from "../people/bodies";
-import type { Node } from "three/webgpu";
 import { attribute, float } from "three/tsl";
 import { me, uni } from "../core/core";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -44,8 +43,8 @@ const wood = new Surface(
   "harbour",
   () => ({
     look: "piece",
-    pixel: attribute<"vec3">("color", "vec3") as unknown as Node<"vec3">,
-    rough: float(0.88) as unknown as Node<"float">,
+    pixel: attribute<"vec3">("color", "vec3"),
+    rough: float(0.88),
   }),
   THREE.DoubleSide,
 );
@@ -108,7 +107,7 @@ const crew = async (scene: THREE.Scene) => {
     carts.forEach(({ x, y, z, face, kind: dry, place, team }, k) => {
       const kind = footed(dry, uni.uSeason.value.x);
       cars.setGeometryIdAt(k, shapeAt[kind * 2]).setMatrixAt(k, place);
-      cars.setColorAt(k, tone as unknown as THREE.Color);
+      cars.setColorAt(k, tone);
       if (Math.hypot(x - me.x, y - me.y) < NEAR)
         drives.show(team, all[kind].drawn, place, 0, face, Math.cos(face), Math.sin(face), z, dt);
     });

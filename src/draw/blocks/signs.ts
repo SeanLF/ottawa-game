@@ -19,7 +19,6 @@ import {
 } from "three/tsl";
 
 type F = THREE.Node<"float">;
-type V2 = THREE.Node<"vec2">;
 const SLACK = 6,
   scenes = new WeakMap<THREE.Object3D, THREE.Scene>(),
   city = {
@@ -54,7 +53,7 @@ export const against = (
   city.shift.value.set(...shift);
 };
 export const uncovered = Fn(() => {
-  const size = vec2(textureSize(city.depth) as never) as unknown as V2,
+  const size = vec2(textureSize(city.depth) as never),
     at = screenUV.add(city.shift).mul(size).sub(0.5),
     corner = at.floor(),
     part = at.fract(),
@@ -65,7 +64,7 @@ export const uncovered = Fn(() => {
     open = (x: number, y: number): F => {
       const texelAt = ivec2(corner.add(vec2(x, y)).clamp(vec2(0), size.sub(1)) as never),
         depth = float(city.depth.load(texelAt as never).r as never);
-      return step(front, perspectiveDepthToViewZ(depth, city.range.x, city.range.y).negate()) as unknown as F;
+      return step(front, perspectiveDepthToViewZ(depth, city.range.x, city.range.y).negate());
     };
   return mix(mix(open(0, 0), open(1, 0), part.x), mix(open(0, 1), open(1, 1), part.x), part.y);
-}) as unknown as () => F;
+});

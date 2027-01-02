@@ -34,12 +34,12 @@ type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 const { uFront, uNeon, uNeonEnds, uNeonFull } = neonWaveUniforms,
-  frontEdge = uniform(uFront.value) as unknown as V4,
+  frontEdge = uniform(uFront.value),
   flat = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
     self.value.set(uNeon.value.x, uNeon.value.y, uNeon.value.z, uNeon.value.w);
-  }) as unknown as V4,
-  ends = uniform(uNeonEnds.value) as unknown as V2,
-  full = uniform(uNeonFull.value) as unknown as V4,
+  }),
+  ends = uniform(uNeonEnds.value),
+  full = uniform(uNeonFull.value),
   snowH = chanceNode,
   snowN = (p: V2): F => {
     const i = p.floor() as V2,
@@ -188,7 +188,7 @@ const projectOf = (says: THREE.Texture, vCell: V4, vCut: V4, vAir: V3): NodeMate
       .max(0) as V3,
     shine = neonHere(vec2(vAir.x, vAir.z.negate())) as V4,
     color = aired.mul(1.05).mul(shine.x) as V3,
-    clip = cameraProjectionMatrix.mul(modelViewMatrix.mul(vec4(positionGeometry, 1))) as unknown as V4;
+    clip = cameraProjectionMatrix.mul(modelViewMatrix.mul(vec4(positionGeometry, 1)));
   return Object.assign(new NodeMaterial(), {
     transparent: true,
     depthWrite: false,
@@ -202,9 +202,9 @@ const projectOf = (says: THREE.Texture, vCell: V4, vCut: V4, vAir: V3): NodeMate
 const material = (says: THREE.Texture) => {
   const cell = attribute<"vec4">("cell", "vec4"),
     cut = attribute<"vec4">("cut", "vec4"),
-    vCell = varying(cell) as unknown as V4,
-    vCut = varying(cut) as unknown as V4,
-    vAir = varying(positionGeometry) as unknown as V3;
+    vCell = varying(cell),
+    vCut = varying(cut),
+    vAir = varying(positionGeometry);
   return projectOf(says, vCell, vCut, vAir);
 };
 export const projections = (

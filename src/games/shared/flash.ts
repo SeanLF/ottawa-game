@@ -18,7 +18,7 @@ export const flash = (reach: number, angle: number) => {
       depthWrite: false,
       fog: false,
     }),
-    along = varying(positionGeometry.z) as unknown as Parameters<typeof smoothstep>[2],
+    along = varying(positionGeometry.z),
     soft = normalViewGeometry.normalize().dot(positionViewDirection).abs(),
     glow = smoothstep(0, 1.3, along).mul(smoothstep(reach * 0.6, reach, along).oneMinus());
   material.colorNode = vec3(1, 0.84, 0.57);

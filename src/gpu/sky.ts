@@ -99,26 +99,26 @@ const deck = (d: V3, under: V3): V3 => {
       .mul(mix(1.6, 0.95, thick))
       .add(now.flash.mul(thick).mul(vec3(0.5, 0.6, 0.85))),
     cover = smoothstep(0, 0.3, thick.sub(1).add(air.cloud.mul(1.3)));
-  return mix(under, grey, cover) as unknown as V3;
+  return mix(under, grey, cover);
 };
 const band = (at: F, from: number, to: number, turned: boolean): V3 => {
   const t = at.sub(from).div(to - from),
     hue = turned ? t.oneMinus() : t,
     near = (middle: number) => smoothstep(0, 0.42, hue.sub(middle).abs()).oneMinus(),
     edge = smoothstep(0, 0.25, t).mul(smoothstep(0.75, 1, t).oneMinus());
-  return vec3(near(0.8).add(near(0.05).mul(0.35)), near(0.5), near(0.18)).mul(edge) as unknown as V3;
+  return vec3(near(0.8).add(near(0.05).mul(0.35)), near(0.5), near(0.18)).mul(edge);
 };
 const bow = (d: V3): V3 => {
   const off = d
     .dot(air.way.negate())
     .clamp(-1, 1)
     .acos()
-    .mul(180 / Math.PI) as unknown as F;
+    .mul(180 / Math.PI);
   return band(off, 40, 42.6, false)
     .add(band(off, 50, 54, true).mul(0.35))
     .mul(air.bow)
     .mul(smoothstep(-0.02, 0.06, d.y))
-    .mul(evenly(air.haze).mul(0.5).add(0.05)) as unknown as V3;
+    .mul(evenly(air.haze).mul(0.5).add(0.05));
 };
 const above = (d: V3, more: V3 = vec3(0)): V3 => {
   const glow = d.dot(air.way).max(0),
@@ -130,9 +130,9 @@ const above = (d: V3, more: V3 = vec3(0)): V3 => {
     pale = mix(seen, vec3(evenly(seen)), 0.26)
       .mul(d.y.max(0).mul(0.75).add(1.25))
       .mul(mix(vec3(1), NOON, blue));
-  const open = dusk(d, mix(clear, pale, air.day) as unknown as V3).add(more) as unknown as V3,
+  const open = dusk(d, mix(clear, pale, air.day)).add(more),
     murk = air.mist.mul(1.35).sub(d.y.max(0).mul(0.4)).clamp(0, 1);
-  return mix(deck(d, open).add(bow(d)), air.haze.mul(FOGGED), murk) as unknown as V3;
+  return mix(deck(d, open).add(bow(d)), air.haze.mul(FOGGED), murk);
 };
 const discs = (d: V3): V3 => {
   const across = vec3(0, 1, 0).cross(air.moon).normalize(),
@@ -161,7 +161,7 @@ const discs = (d: V3): V3 => {
       )
       .mul(air.night.oneMinus())
       .mul(air.day.oneMinus());
-  return moon.add(sun).mul(smoothstep(-0.004, 0.012, d.y)) as unknown as V3;
+  return moon.add(sun).mul(smoothstep(-0.004, 0.012, d.y));
 };
 const dusk = (d: V3, open: V3): V3 => {
   const low = smoothstep(-0.13, 0.02, air.disc.y).mul(smoothstep(0.06, 0.34, air.disc.y).oneMinus()),
@@ -169,7 +169,7 @@ const dusk = (d: V3, open: V3): V3 => {
     flat = d.y.max(0).mul(-3.2).exp(),
     colour = mix(vec3(0.62, 0.2, 0.27), vec3(1.25, 0.46, 0.13), toward.pow(6).mul(flat)),
     much = low.mul(flat).mul(mix(0.3, 0.85, toward.pow(3)));
-  return mix(open, colour.mul(evenly(open).mul(0.9).add(0.12)), much) as unknown as V3;
+  return mix(open, colour.mul(evenly(open).mul(0.9).add(0.12)), much);
 };
 const MOVED = 0.02,
   WAIT = 3000,
@@ -178,7 +178,7 @@ export const sky = (real: THREE.WebGPURenderer, noise: THREE.Texture) => {
   const ready = loaded(),
     maker = new THREE.PMREMGenerator(real),
     ball = new THREE.Scene(),
-    way = positionLocal.normalize() as unknown as V3,
+    way = positionLocal.normalize(),
     seen = above(way),
     shown = above(way, discs(way));
   (ball as unknown as { backgroundNode: unknown }).backgroundNode = seen;

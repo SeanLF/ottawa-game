@@ -1,11 +1,9 @@
 import * as THREE from "three";
-import type { Node } from "three/webgpu";
 import { texture, uniform } from "three/tsl";
 import type { Floor } from "../contracts/paving.ts";
 import { LAID } from "./paving-look.ts";
 import { type Scan, scan } from "./sets.ts";
 
-type F = Node<"float">;
 const TAR = { wide: 2, tint: [0.083, 0.084, 0.085] },
   tar = scan("tar"),
   flags = scan("flags"),
@@ -34,7 +32,7 @@ const TAR = { wide: 2, tint: [0.083, 0.084, 0.085] },
     mean: uniform(new THREE.Vector3(...flags.mean)),
   },
   lined = uniform(1);
-export const floors = { road, walk, cycle, share: share as unknown as F, lined: lined as unknown as F };
+export const floors = { road, walk, cycle, share: share, lined: lined };
 const put = (at: { c: { value: THREE.Texture }; n: { value: THREE.Texture } }, skin: Scan): void => {
   at.c.value = skin.c;
   at.n.value = skin.n;

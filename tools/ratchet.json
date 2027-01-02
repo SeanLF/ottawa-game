@@ -1,5 +1,5 @@
 {
-  "casts": 1416,
+  "casts": 416,
   "moduleLets": 377,
   "swallowed": 48,
   "jsonUnread": 347,
@@ -9,7 +9,7 @@
     "src/events/ice/carvings.ts": 1328,
     "src/games/zombies/index.ts": 1222,
     "src/green/shop/pieces.ts": 1427,
-    "src/main.ts": 1444,
+    "src/main.ts": 1443,
     "src/parts/make.ts": 1282,
     "src/people/coats.ts": 1247,
     "src/people/folk.ts": 1891,

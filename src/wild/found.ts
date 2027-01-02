@@ -29,7 +29,7 @@ export interface Found {
     tail?: number[];
   };
 }
-export const found = table as unknown as Partial<Record<Kind, Found>>;
+export const found: Partial<Record<Kind, Found>> = table;
 export const FOUND = Object.keys(found) as Kind[];
 const COATS = [...new Set(FOUND.map((kind) => found[kind]!.coat))],
   FILE = "/wild/found-1",

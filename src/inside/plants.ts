@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MeshStandardNodeMaterial } from "three/webgpu";
-import { dFdx, dFdy, log2, texture, uv, vec2, vec3, vec4 } from "three/tsl";
+import { dFdx, dFdy, log2, texture, uniform, uv, vec3, vec4 } from "three/tsl";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { picture } from "../green/sheets";
@@ -32,7 +32,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   kept = new Map<string, Promise<THREE.Mesh[]>>();
 const leafy = (map: THREE.Texture, tone: number): MeshStandardNodeMaterial => {
   const { width, height } = map.source.data as { width: number; height: number },
-    size = vec2(width || 1024, height || 512),
+    size = uniform(new THREE.Vector2(width || 1024, height || 512)),
     at = uv(),
     seen = texture(map, at),
     texel = at.mul(size),
@@ -100,7 +100,7 @@ export const broughtBy = (file: THREE.Object3D): Set<{ dispose: () => void }> =>
     all.add(o.geometry as THREE.BufferGeometry);
     for (const m of [o.material].flat() as THREE.Material[]) {
       all.add(m);
-      for (const t of Object.values(m)) if (t instanceof THREE.Texture) all.add(t);
+      for (const t of Object.values(m)) if (t instanceof THREE.Texture && !lasting.has(t)) all.add(t);
     }
   });
   return all;
