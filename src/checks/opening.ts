@@ -4,7 +4,20 @@ export interface Chunk {
   holds: readonly string[];
   imports: readonly string[];
 }
-export const before = (chunks: readonly Chunk[], asked: readonly string[]): { bytes: number; missing: string[] } => {
+export const reached = (from: readonly string[], importsOf: (id: string) => readonly string[]): Set<string> => {
+  const seen = new Set<string>(),
+    waiting = [...from];
+  for (let id = waiting.pop(); id !== undefined; id = waiting.pop()) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    waiting.push(...importsOf(id));
+  }
+  return seen;
+};
+export const before = (
+  chunks: readonly Chunk[],
+  asked: readonly string[],
+): { bytes: number; missing: string[]; holds: string[] } => {
   const named = new Map(chunks.map((c) => [c.file, c])),
     seen = new Set<Chunk>(),
     missing: string[] = [],
@@ -22,7 +35,11 @@ export const before = (chunks: readonly Chunk[], asked: readonly string[]): { by
       else missing.push(file);
     }
   }
-  return { bytes: [...seen].reduce((sum, { bytes }) => sum + bytes, 0), missing };
+  return {
+    bytes: [...seen].reduce((sum, { bytes }) => sum + bytes, 0),
+    missing,
+    holds: [...seen].flatMap(({ holds }) => holds),
+  };
 };
 export const judged = (name: string, is: number, most: number, slack: number): string[] =>
   is > most
