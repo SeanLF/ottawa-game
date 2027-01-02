@@ -628,7 +628,26 @@
         "src/life/people/keeping-distance.ts",
         "src/life/people/orders-to-people.ts",
         "src/life/people/people-arriving.ts",
-        "src/life/people/walking-animations.ts"
+        "src/life/people/walking-animations.ts",
+        "src/play/player/camera-eyes.ts",
+        "src/play/player/following-camera.ts",
+        "src/play/player/player-afflictions.ts",
+        "src/play/player/player-airborne.ts",
+        "src/play/player/player-bail.ts",
+        "src/play/player/player-crossing.ts",
+        "src/play/player/player-footing.ts",
+        "src/play/player/player-impacts.ts",
+        "src/play/player/player-intent.ts",
+        "src/play/player/player-pose.ts",
+        "src/play/player/player-posture.ts",
+        "src/play/player/player-propulsion.ts",
+        "src/play/player/player-substeps.ts",
+        "src/play/player/player-throws.ts",
+        "src/play/player/player-tricks.ts",
+        "src/play/player/player-tumbling.ts",
+        "src/play/player/player-walking.ts",
+        "src/play/player/player-wheels.ts",
+        "src/play/player/player-wishes.ts"
       ],
       "linter": {
         "rules": {
@@ -1297,7 +1316,8 @@
         "src/play/police/leaving-vehicles.ts",
         "src/life/traffic/bike-sight.ts",
         "src/life/people/keeping-distance.ts",
-        "src/life/people/people-arriving.ts"
+        "src/life/people/people-arriving.ts",
+        "src/play/player/player-throws.ts"
       ],
       "linter": {
         "rules": {

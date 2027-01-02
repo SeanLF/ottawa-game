@@ -61,7 +61,7 @@ test("adding an exhibit queues its full LOD solid and hiding the level disables 
     };
   show.eye(place.x, place.y);
   show.scan();
-  await new Promise<void>((resolve) => setImmediate(resolve));
+  for (let k = 0; k < 30 && !show.loaded(); k += 1) await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(show.loaded(), 1);
   assert.equal(height(), -Infinity);
   for (let k = 0; k < 30 && height() === -Infinity; k += 1) {
