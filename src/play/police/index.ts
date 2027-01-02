@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import { cityOf } from "../../base/city-styles/city.ts";
 import type { Board } from "../../base/contracts/board.ts";
 import { input } from "../../base/core/controls.ts";
@@ -10,8 +9,6 @@ import { hush, note, show } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import { lights } from "../../interface/hud/beacon-state.ts";
 import { learning } from "../../interface/hud/tutorial-state.ts";
-import { hallowed } from "../../life/aircraft/abandoned-aircraft.ts";
-import { row as blast, ignites } from "../../life/aircraft/crash-explosions.ts";
 import { HELI } from "../../life/aircraft/helicopter-kinds.ts";
 import { jet, jets } from "../../life/aircraft/parked-aircraft.ts";
 import { dents, wronged } from "../../life/damage/dents-and-panes.ts";
@@ -25,7 +22,6 @@ import { type BusOffer, busTake, helmed } from "../../life/public-transport/bus-
 import { alarm } from "../../life/traffic/alarm.ts";
 import type { Parked, Ride } from "../../life/traffic/ride.ts";
 import { weightOf } from "../../life/traffic/vehicle-weight.ts";
-import { plume } from "../../life/traffic/water-spray.ts";
 import { clops } from "../../place/buildings/old-town/hoof-sounds.ts";
 import { fare } from "../../place/buildings/old-town/tram-boarding.ts";
 import { boatRow, boatRules, isBoat } from "../../place/nature/water/boat-rules.ts";
@@ -40,7 +36,7 @@ import { workModel } from "../../place/street/street-life/works.ts";
 import { escorting } from "../air-combat/escort-mission.ts";
 import { hunting } from "../air-combat/helicopter-chase.ts";
 import { tiny, years, young } from "../character/current-character.ts";
-import { engined, glass } from "../drinking/drink-state.ts";
+import { glass } from "../drinking/drink-state.ts";
 import { register } from "../games/game-table.ts";
 import { purse } from "../money/index.ts";
 import { money } from "../money/rules.ts";
@@ -56,6 +52,7 @@ import { hum, voiceOf } from "../rides/engine-sound.ts";
 import { signal } from "../rides/horn-signals.ts";
 import { skid } from "../rides/skid-marks.ts";
 import { kit } from "../shops/owned-items.ts";
+import { burningVehicles, fires } from "./burning-vehicles.ts";
 import { makeOf } from "./car-makes.ts";
 import { wreckOf } from "./charges.ts";
 import { cruisers } from "./cruisers.ts";
@@ -70,7 +67,7 @@ import { keeps } from "./jail-timer.ts";
 import { drones as fleet, rules } from "./law.ts";
 import { wanted } from "./law-enforcement.ts";
 import { leavingVehicles } from "./leaving-vehicles.ts";
-import { type Fire, medics } from "./medics.ts";
+import { medics } from "./medics.ts";
 import { nearestTo } from "./nearest.ts";
 import { oath } from "./officer-costume.ts";
 import { launches } from "./police-boat.ts";
@@ -96,15 +93,12 @@ const CURB = 3.4,
   TELLS = 1.2,
   STOCKS = 2,
   BESIDE = 0.6,
-  ROOM = 5,
   SHOW = 1600,
   GONE = 120,
   GUIDES = 7,
   EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
-const BLACK = "#303133",
-  PUT_OUT = 0.4,
+const PUT_OUT = 0.4,
   BROKE = 30,
-  HUSH = 250,
   NOSED = 0.5,
   ACCIDENTS = new Set(["ran", "knocked", "killed", "bump", "crowd"]),
   CITY = new Set(["sign", "lamp", "signal", "fence", "thing", "mailbox"]),
@@ -124,14 +118,8 @@ export const taking = (
     told = "null",
     drawn = -99;
 
-  const place = new THREE.Matrix4(),
-    turned = new THREE.Quaternion(),
-    up = new THREE.Vector3(0, 1, 0),
-    whole = new THREE.Vector3(1, 1, 1),
-    spot3 = new THREE.Vector3();
   const engine = hum();
-  let tyres: ReturnType<typeof skid> | null = null,
-    smoke: ReturnType<typeof plume> | null = null;
+  let tyres: ReturnType<typeof skid> | null = null;
   const posts = guards(site, (p) => state.gun?.fallen(p) ?? false);
   const air = drones(site.view, site.above?.top ?? (() => 0), state.sound),
     chopper = hunting(site),
@@ -167,24 +155,11 @@ export const taking = (
       wears: (p) => state.robbed.police.has(p),
     },
   );
-  const fires = (): Fire[] => [
-    ...[...state.wrecks.keys()].map((one) => {
-      const front = (motorOf(one.model)?.front ?? 2) * 0.62;
-      return {
-        of: one,
-        x: one.x + Math.cos(one.face) * front,
-        y: one.y + Math.sin(one.face) * front,
-        z: one.z,
-        room: ROOM,
-      };
-    }),
-    ...jet.left.filter((p) => p.wreck).map((p) => ({ of: p, x: p.x, y: p.y, z: p.z, room: ROOM * 2 })),
-    ...jet.blasts.filter((b) => b.into !== "water").map((b) => ({ of: b, x: b.x, y: b.y, z: b.floor, room: ROOM * 2 })),
-  ];
+
   const NOBODY: ReadonlyMap<Person, number> = new Map(),
     help = medics(site, {
       hurt: () => state.gun?.lying() ?? NOBODY,
-      fires,
+      fires: () => fires(state, motorOf),
       heals: (p) => {
         state.gun?.rises(p);
       },
@@ -327,6 +302,18 @@ export const taking = (
 
   const hoofs: Ride[] = [];
 
+  const frees = (horse: object, way: number): boolean => {
+    const street = site.street(),
+      r = street?.rides.find(({ team }) => team === horse),
+      b = r ? street?.unhitch(r, way) : null;
+    if (!b) return false;
+    site.crowd()?.herd.push(b);
+    state.sound.whinny(heard(b, me));
+    for (let k = 0; k < 6; k += 1)
+      state.sound.hooves(heard({ x: b.x + Math.cos(way) * k * 5, y: b.y + Math.sin(way) * k * 5 }, me), 0.4 + k * 0.4);
+    return true;
+  };
+
   const strong = hoist({
     street: () => site.street() ?? null,
     yard: (x, y, d) => site.yard?.(x, y, d) ?? null,
@@ -346,6 +333,7 @@ export const taking = (
       );
     },
   });
+  const { suffers, smokes } = burningVehicles(state, { site, leave, motorOf, help, parks, frees, SHOW });
   const { mighty, take, brings } = takingVehicles(state, {
     site,
     law,
@@ -393,53 +381,7 @@ export const taking = (
       : rows[ride].engine || rows[ride].motor
         ? "motor"
         : "light";
-  const burns = (one: Parked | null | undefined): void => {
-    if (!one) return;
-    const ahead = (motorOf(one.model)?.front ?? 0) * 0.62;
-    state.wrecks.set(one, uni.uT.value);
-    jet.flames = [
-      ...jet.flames,
-      {
-        of: one,
-        x: one.x + Math.cos(one.face) * ahead,
-        y: one.y + Math.sin(one.face) * ahead,
-        z: one.z + (ahead ? 0.7 : 0.35),
-        t: uni.uT.value,
-        size: blast.rides.size * (ahead ? 1 : 0.7),
-      },
-    ];
-  };
-  const breaks = (ride: Vehicle, into: number): void => {
-    const own = taken.now,
-      team = state.wagon?.team,
-      says = own ? rides.takes[own.model].says : rows[ride].label.toLowerCase();
-    const hot = ignites(into) && engined(ride) && !past() && !hallowed(me, HUSH),
-      { x, y, z, face } = state.last,
-      had = new Set(state.wrecks.keys());
-    if (own) leave();
-    else worn.now = 0;
-    if (hot)
-      burns(
-        own
-          ? [...state.wrecks.keys()].find((w) => !had.has(w))
-          : ride in rides.takes
-            ? parks({ model: ride, paint: rows[ride].paint ?? BLACK, harm: worn.harm, x, y, z, face }, "took")
-            : null,
-      );
-    if (team) frees(team, state.last.face);
-    world.set({ ride: "walk" });
-    note(
-      { symbol: "", says: own ? `The ${says} is a wreck` : `The ${says} is broken. There is a new one on the wheel` },
-      SHOW * 2,
-    );
-  };
-  const suffers = (much: number, into = 0): void => {
-    const { ride } = site.pose();
-    if (ride && much > 0) {
-      worn.now = Math.min(WRECK, worn.now + much);
-      if (worn.now >= WRECK) breaks(ride as Vehicle, into);
-    }
-  };
+
   const { bodyOf, unhorsed, falls, rams, runsOver } = vehicleImpacts(state, {
     site,
     law,
@@ -578,33 +520,6 @@ export const taking = (
     broke = -99;
   const { minds, tested } = trafficOffences(state, { site, law, leave, posts, did, SHOW });
 
-  const smokes = (): void => {
-    const all: (Omit<Parked, "yard" | "kind" | "draw"> & { much: number })[] = [...state.wrecks]
-        .filter(([one]) => !jet.flames.some((f) => f.of === one))
-        .map(([one]) => ({ ...one, much: help.burns(one) }))
-        .filter(({ much }) => much > 0),
-      own = taken.now;
-    if (own && rows[own.ride].engine && worn.now > ram.smokes)
-      all.push({ ...state.last, model: own.model, paint: "", much: (worn.now - ram.smokes) / (WRECK - ram.smokes) });
-    if (!smoke) {
-      if (!all.length || !site.view) return;
-      smoke = plume(site.view.scene, 6);
-    }
-    smoke.begin();
-    for (const { x, y, z, face, model, much } of all) {
-      const body = motorOf(model);
-      if (body)
-        smoke.put(
-          place.compose(spot3.set(x, z, -y), turned.setFromAxisAngle(up, face + Math.PI / 2), whole),
-          { at: [0, 0.95, body.front * 0.62], to: [0, 1, 0], fume: true },
-          0.35 + 0.65 * much,
-          z,
-          0,
-          0,
-        );
-    }
-    smoke.end();
-  };
   const of = (p: Person): Order | null => {
     const helps = help.order(p);
     if (helps) return helps;
@@ -689,17 +604,7 @@ export const taking = (
   };
   const beat = (at: Spot, lasts: number): void => state.sound.hooves(heard(at, me), lasts);
   const pulled = (): Loose[] => (site.street()?.rides ?? []).flatMap(({ team }) => (team && !team.gone ? [team] : []));
-  const frees = (horse: object, way: number): boolean => {
-    const street = site.street(),
-      r = street?.rides.find(({ team }) => team === horse),
-      b = r ? street?.unhitch(r, way) : null;
-    if (!b) return false;
-    site.crowd()?.herd.push(b);
-    state.sound.whinny(heard(b, me));
-    for (let k = 0; k < 6; k += 1)
-      state.sound.hooves(heard({ x: b.x + Math.cos(way) * k * 5, y: b.y + Math.sin(way) * k * 5 }, me), 0.4 + k * 0.4);
-    return true;
-  };
+
   return {
     rolled: (p: Person, from: Spot, wide: number, vx: number, vy: number): boolean => {
       const crowd = site.crowd();
