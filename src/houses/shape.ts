@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-const tone = z.string().regex(/^#[0-9a-f]{6}$/),
-  share = z.number().min(0).max(1);
+const tone = z.string().regex(/^#[0-9a-f]{6}$/);
+const share = z.number().min(0).max(1);
 const MADE = ["brick", "stone", "block", "boards", "plaster", "metal", "concrete"] as const;
 
 const storey = z.strictObject({
@@ -132,6 +132,31 @@ export const row = z.strictObject({
   pictures: z.array(picture).min(1),
 });
 export const rows = z.array(row);
+const range = z.tuple([z.number(), z.number()]),
+  tones = z.array(tone).min(1);
+const kind = z.strictObject({
+  id: z.string(),
+  says: z.string(),
+  source: z.array(z.string()).min(1),
+  share: z.record(z.string(), z.number().positive()),
+  top: range,
+  wide: range,
+  corners: z.int(),
+  least: z.int().min(0),
+  walls: tones,
+  roofs: tones,
+  porches: tones.optional(),
+  face,
+  roof,
+});
+export const kindTable = z.strictObject({
+  why: z.string(),
+  else: z.string(),
+  places: z.array(z.strictObject({ name: z.string(), at: range, reach: z.number(), mix: z.string() })),
+  kinds: z.array(kind).min(1),
+});
+export type Kind = z.infer<typeof kind>;
+export type Kinds = z.infer<typeof kindTable>;
 export const SURE = 0.4;
 export type Row = z.infer<typeof row>;
 export type Face = z.infer<typeof face>;

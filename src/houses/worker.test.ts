@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import type { Made, Told } from "./houses.worker.ts";
+import rules from "./kinds.json" with { type: "json" };
 import { told } from "./known.ts";
 import expected from "./prints.json" with { type: "json" };
 import type { Shop, Site } from "./lot.ts";
 import type { Ring, Spot } from "./outline.ts";
-import { rows, SURE } from "./shape.ts";
+import { kindTable, rows, SURE } from "./shape.ts";
 import { buffers } from "./pack.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE),
@@ -91,6 +92,10 @@ const ring = (at: readonly Spot[], top: number, from = 0): Ring => ({
   learned = Array.from({ length: 60 }, (_, k) =>
     siteAt(k, -1 - k, k % 4 ? {} : { stacks: [[2, 3, 12]], row: list[k % list.length] }),
   ),
+  homes = learned.map((s, k) => {
+    const top = 7 + (k % 5);
+    return { ...s, kind: 1, row: undefined, top, rings: [{ ...s.rings[0], top }] };
+  }),
   flat = { ...list[0], roof: { ...list[0].roof, form: "flat" as const } },
   winged = { ...siteAt(1, -99), row: { ...flat, roof: { ...flat.roof, form: "hip" as const, tall: 3 } } },
   shops: Shop[] = learned
@@ -120,12 +125,13 @@ test("houses without a winged pitched roof are made without the roof library", a
 test("the worker makes the same bytes for the same houses", async (t) => {
   const prints: Record<string, string> = {},
     warned = t.mock.method(console, "warn", () => undefined);
-  await tell({ rows: structuredClone(list) });
-  for (const [name, sites, aged] of [
-    ["photographed", photographed, false],
-    ["learned", learned, false],
-    ["aged", learned, true],
-  ] as const)
+  for (const [name, sites, aged, kinds] of [
+    ["photographed", photographed, false, null],
+    ["learned", learned, false, null],
+    ["aged", learned, true, null],
+    ["homes", homes, false, kindTable.parse(rules)],
+  ] as const) {
+    await tell({ rows: structuredClone(list), kinds });
     for (const form of ["deep", "plain", "bare"] as const) {
       await tell({ key: name, turn: 1, sites, shops, aged });
       await tell({ key: name, turn: 1, form });
@@ -133,6 +139,7 @@ test("the worker makes the same bytes for the same houses", async (t) => {
       assert.ok(last?.packs.length, name);
       prints[`${name} ${form}`] = print(last);
     }
+  }
   assert.deepEqual(
     warned.mock.calls.map((c) => c.arguments),
     [],

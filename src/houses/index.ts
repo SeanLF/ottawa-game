@@ -9,10 +9,12 @@ import { stationOf } from "../stations/stations.ts";
 import type { Board } from "../buildings/signboard";
 import type { Made, Told } from "./houses.worker";
 import { learns, type Lot, type Site, whose } from "./lot";
-import { away, type Box, covered, outlines, shutBy, type Side } from "./outline";
+import { away, type Box, covered } from "./outline";
 import type { Packed } from "./pack";
+import kinds from "./kinds.json" with { type: "json" };
 import { told } from "./known.ts";
-import { rows, SURE } from "./shape";
+import { kindTable, rows, SURE } from "./shape";
+import { siteFrom } from "./site.ts";
 import { skins } from "./skin";
 import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
@@ -43,23 +45,6 @@ const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: bool
   m.receiveShadow = true;
   return m;
 };
-const streetAt = (
-  { a, b }: Side,
-  near: (x: number, y: number) => Kerb | null,
-  solid: (x: number, y: number) => boolean,
-): number | null => {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-    nx = (b[1] - a[1]) / l,
-    ny = -(b[0] - a[0]) / l,
-    x = (a[0] + b[0]) / 2,
-    y = (a[1] + b[1]) / 2;
-  for (let d = 1.5; d < 26; d += 3) {
-    if (solid(x + nx * d, y + ny * d)) return null;
-    if ((near(x + nx * d, y + ny * d)?.off ?? 99) < 1) return d;
-  }
-  return null;
-};
-
 const ROUND = [
   [0, 0],
   [1, 0],
@@ -85,7 +70,7 @@ export const houses = (
   const up = new Map<string, Stood>(),
     worker = new Worker(new URL("./houses.worker.ts", import.meta.url), { type: "module" }),
     tell = (say: Told) => worker.postMessage(say);
-  tell({ rows: list });
+  tell({ rows: list, kinds: kindTable.parse(kinds) });
   let near: ((x: number, y: number) => Kerb | null) | null = null,
     turn = 0,
     broken = false;
@@ -141,19 +126,8 @@ export const houses = (
         if (!other) lacks.set(name(i, j), [i, j]);
         return crowd(block)(x, y, k) >= 0 || (other !== undefined && other !== block && crowd(other)(x, y, -1) >= 0);
       };
-    const rings = outlines(block.whole, block.feet, k),
-      sides = rings[0]?.sides ?? [];
-    return rings.length
-      ? [
-          {
-            ...lot,
-            rings,
-            shut: rings.map((r) => r.sides.map((s) => shutBy(s, solid))),
-            street: sides.map((s) => near && streetAt(s, near, solid)),
-            seed: (Math.abs(lot.own * 0.61803) % 1) * 97,
-          },
-        ]
-      : [];
+    const site = siteFrom(lot, k, block, near, solid);
+    return site ? [site] : [];
   };
   const learn = (
     key: string,
