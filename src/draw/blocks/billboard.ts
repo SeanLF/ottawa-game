@@ -88,7 +88,7 @@ export const flock = (most: number, drawn: (spot: Node<"vec4">) => ReturnType<ty
 };
 export const sources = (most: number, many: number) => {
   const rows = Array.from({ length: most }, () => new THREE.Vector4());
-  return { rows, at: uniformArray(rows, "vec4").element(instanceIndex.div(many)) as unknown as Node<"vec4"> };
+  return { rows, at: uniformArray<"vec4">(rows, "vec4").element(instanceIndex.div(many)) };
 };
 export const pinned = (mesh: THREE.InstancedMesh): (() => void) => {
   const held = new THREE.InstancedInterleavedBuffer(mesh.instanceMatrix.array as Float32Array, 16);
