@@ -64,3 +64,13 @@ test("the same picture worn in another way stays its own", async () => {
   assert.equal(one.material.map, one.map);
   assert.equal(two.material.map, two.map);
 });
+
+test("two files that bring the same material wear one", async () => {
+  const had: Pictures = new Map(),
+    [one, two, other] = [file([1, 2]), file([1, 2]), file([1, 2])];
+  other.material.roughness = 0.2;
+  const worn = ({ gltf }: { gltf: File }) => (gltf.scene.children[0] as THREE.Mesh).material;
+  for (const { gltf } of [one, two, other]) await alike(gltf, had);
+  assert.equal(worn(two), worn(one));
+  assert.notEqual(worn(other), worn(one));
+});
