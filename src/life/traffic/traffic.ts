@@ -14,7 +14,6 @@ import { layers, world as settings } from "../../base/core/world-settings.ts";
 import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 import { headbeams } from "../../base/drawing/shader-nodes/headlight-beams.ts";
 import { quality } from "../../base/quality/settings.ts";
-import { emptied } from "../../interface/carried-loads/truck-bed.ts";
 import { teams } from "../../place/buildings/old-town/horse-teams.ts";
 import { footed, rules as teamRules } from "../../place/buildings/old-town/horse-vehicle-rules.ts";
 import {
@@ -76,16 +75,15 @@ import { jet } from "../aircraft/parked-aircraft.ts";
 import crashes from "../crashes/car-collisions.json" with { type: "json" };
 import type { Slides } from "../crashes/car-collisions.ts";
 import { sitsFor } from "../crashes/rail-return.ts";
-import { parkedSpan, type Standing, standsIn } from "../damage/parked-damage.ts";
+import { parkedSpan } from "../damage/parked-damage.ts";
 import { crowdDay, shutToday } from "../events/crowd-days/crowd-areas.ts";
 import { CUT } from "../people/aboard.ts";
 import { footing } from "../people/footing.ts";
 import { pitch, start, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
-import { alongOf, type Round } from "../people/personal-space.ts";
 import { seatsFor } from "../people/riding.ts";
 import type { Loose } from "../people/runaway-horses.ts";
-import { bendy, jointInk, rearOf } from "../public-transport/articulation.ts";
+import { rearOf } from "../public-transport/articulation.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import { busModels } from "../public-transport/bus-takeover.ts";
 import { alarm } from "./alarm.ts";
@@ -99,6 +97,7 @@ import { fineCars } from "./detailed-cars.ts";
 import { lampColour, lampFault, lampOfModel } from "./headlights.ts";
 import { blank, join, type Path, spot, track } from "./lane-paths.ts";
 import * as steer from "./lane-steering.ts";
+import { parkedRounds, parkedVehicles, rowOf } from "./parked-vehicles.ts";
 import { bikeOf, passing, quiet } from "./passing.ts";
 import type {
   Counts,
@@ -107,7 +106,6 @@ import type {
   Free,
   Ground,
   Parked,
-  Post,
   Ride,
   Rule,
   Sunk,
@@ -123,14 +121,13 @@ import { berth, due, hold } from "./snow-plough.ts";
 import { spray } from "./snow-spray.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { AHEAD, CELL, NEWS, REACH } from "./traffic-limits.ts";
-import { drive, garage, packed, type Vehicle, type Yard } from "./vehicle-renderer.ts";
+import { garage, packed, type Vehicle, type Yard } from "./vehicle-renderer.ts";
 import { heft } from "./vehicle-weight.ts";
 import { stateOf } from "./wheel-parts.ts";
 
 export type { Parked, Ride } from "./ride.ts";
 
-const NOWHERE: readonly Post[] = [],
-  GIVES = 1.2;
+const GIVES = 1.2;
 const WAITED = 6,
   SEES = 0.9,
   KERB = 9,
@@ -146,13 +143,9 @@ const STAYS = 90,
   SPARE = 2.4,
   THICK = 0.3,
   WEARY = 60,
-  LEANS = 0.1,
-  STEERED = 0.35,
-  LIES = 1.36,
   CREEPS = 1.8,
   NOSES = 0.7,
   EDGES = 0.9,
-  DARK = 2,
   SHY = 2.2,
   SLAMS = 7.5,
   LITTER = 60,
@@ -165,21 +158,6 @@ const STAYS = 90,
   TRIED = 8;
 const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty,
   onDuty = () => Object.fromEntries(Object.entries(rules.cars.duty).map(([id, { share }]) => [id, share]));
-const isMotor = (v: Vehicle): boolean => !v.id.startsWith("bike-"),
-  HANDLE = 0.45;
-const roundsOf = (x: number, y: number, face: number, v: Vehicle): Post[] =>
-  isMotor(v) ? rowOf(x, y, face, v) : [{ x, y, r: HANDLE }];
-const rowOf = (x: number, y: number, face: number, v: { front: number; rear: number; wide: number }): Post[] => {
-  const r = v.wide / 2,
-    out: Post[] = [];
-  for (
-    let d = v.rear + r;
-    d <= v.front - r + 0.01;
-    d += (v.front - v.rear - 2 * r) / Math.max(1, Math.ceil((v.front - v.rear - 2 * r) / r))
-  )
-    out.push({ x: x + Math.cos(face) * d, y: y + Math.sin(face) * d, r });
-  return out;
-};
 const ONE = new THREE.Vector3(1, 1, 1),
   ALONG = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
 const chosen = <T extends string>(table: Record<T, number>, toss: number): T => {
@@ -1954,76 +1932,17 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     r.x += dx - r.dx * gives;
     r.y += dy - r.dy * gives;
   };
-  const parkedRounds = ({ x, y, face, joint, yard, kind }: Parked): Post[] => {
-    const base = roundsOf(x, y, face, yard.list[kind]);
-    if (joint === undefined) return base;
-    const tail = rearOf({ x, y, face }, joint);
-    return [...base, ...rowOf(tail.x, tail.y, tail.face, tail)];
-  };
-  const stand = (): void => standsIn("street", stands());
-  const lays = (one: Parked): boolean => {
-    const { kind, draw, yard } = one,
-      deck = world.deck(one.x, one.y),
-      bridge = deck !== null && Math.abs(deck - one.z) < 1,
-      on = standsOn(bridge ? world.deck : world.height, one, yard.list[kind]),
-      motor = isMotor(yard.list[kind]);
-    place
-      .makeBasis(stood.set(...on.left), upright.set(...on.up), axis.set(...on.ahead))
-      .setPosition(one.x, on.z + (one.lies ? 0.16 : 0.02), -one.y);
-    if (one.lies || !motor) place.multiply(ray.makeRotationZ(one.lies ? LIES : LEANS));
-    yard.cars.setMatrixAt(draw, place);
-    if (one.car && one.joint === undefined) one.car.span = parkedSpan(one.car, place);
-    return motor;
-  };
-  const sets = (one: Parked): void => {
-    const { kind, draw, yard } = one,
-      motor = lays(one);
-    if (one.model === bendy.id) {
-      one.joint ??= 0;
-    }
-    yard.cars.setColorAt(
-      draw,
-      stateOf(
-        yard.harm.stain(draw, kind, packed(new THREE.Color(one.paint)), one.harm, place),
-        0,
-        motor ? (one.bare ? emptied(one.model) : 0) : STEERED,
-        one.joint !== undefined
-          ? jointInk(one.joint, false, true)
-          : !motor
-            ? drive(0.5, 0.1)
-            : yard === depot
-              ? lever(false, 0.5) + DARK
-              : -1,
-      ) as unknown as THREE.Color,
-    );
-    if (motor) {
-      const { front, rear, wide, tall } = yard.list[kind],
-        { model, x, y, z, face, harm } = one;
-      one.car = {
-        model,
-        bare: one.bare,
-        x,
-        y,
-        z,
-        face,
-        harm,
-        kind,
-        draw,
-        front,
-        rear,
-        wide,
-        tall,
-        dx: Math.cos(face),
-        dy: Math.sin(face),
-        paint: packed(new THREE.Color(one.paint)),
-        span: one.joint === undefined ? parkedSpan({ kind, yard }, place) : undefined,
-        yard,
-      };
-    }
-    if (one.car && one.joint !== undefined) one.tail = { ...one.car, ...rearOf(one, one.joint) };
-    parked.push(one);
-    stand();
-  };
+  const { lays, sets, posts, stand, stands } = parkedVehicles({
+    world,
+    place,
+    ray,
+    stood,
+    upright,
+    axis,
+    parked,
+    depot: () => depot,
+    rides,
+  });
   const park = (at: Omit<Parked, "kind" | "draw" | "yard">, his = false): Parked | null => {
     const home = housed([street, depot, stable?.yard], at.model),
       draw = home && (his || home.yard.slots.length > HELD) ? home.yard.slots.pop() : undefined;
@@ -2291,22 +2210,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (one) one.wails = clock + 9;
     return one;
   };
-  const posts = (x: number, y: number): readonly Post[] => {
-    let out: Post[] | null = null;
-    for (const p of parked)
-      if (Math.hypot(p.x - x, p.y - y) < 9 + (p.joint === undefined ? 0 : bendy.long / 2))
-        (out ??= []).push(
-          ...parkedRounds(p).map((c) => ({
-            ...c,
-            what: isMotor(p.yard.list[p.kind]) ? (past() ? "parked cart" : "parked car") : "parked bike",
-          })),
-        );
-    for (const r of rides) {
-      if (r.fleet === "bikes" || r.rider || Math.abs(r.x - x) > 9 || Math.abs(r.y - y) > 9) continue;
-      alongOf(r, (out ??= []) as Round[]);
-    }
-    return out ?? NOWHERE;
-  };
   const unhitch = (r: Ride, way: number): Loose | null => {
     if (!r.team || r.team.gone || !stable) return null;
     const { horse, people } = stable.drives.loosen(r.team, way);
@@ -2322,7 +2225,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     Object.assign(r, { left: true, gates: [], nerve: { ...r.nerve, does: "left", since: uni.uT.value } });
     return horse;
   };
-  const stands = (): Standing[] => parked.flatMap((p) => (p.tail && p.car ? [p.car, p.tail] : (p.car ?? [])));
   const named = (box: object): string | null => {
     const r = rides.find((one) => one === box);
     return !r
