@@ -21,7 +21,9 @@ let on = false,
   at = 0;
 try {
   on = localStorage.getItem(KEEP) === "1";
-} catch {}
+} catch (e) {
+  console.warn("the saved cheat could not be read", String(e));
+}
 export const cheat = {
   get on(): boolean {
     return on;

@@ -1,3 +1,4 @@
+import { missing } from "../../base/core/missing.ts";
 import { way } from "../../base/core/ways.ts";
 import { type Blueprint, blueprint, planOf } from "./blueprint.ts";
 import aberdeen from "./halls/aberdeen.json" with { type: "json" };
@@ -36,5 +37,5 @@ let doors: Promise<Door[]> | null = null;
 export const hallDoors = (): Promise<Door[]> =>
   (doors ??= fetch(way("/indoor"), { cache: "no-cache" })
     .then((r) => (r.ok ? (r.json() as Promise<Plan>) : null))
-    .catch(() => null)
+    .catch(missing("the hall doors"))
     .then((plan) => [...(plan?.doors ?? []), ...HALLS.flatMap((h) => planOf(h).doors)]));

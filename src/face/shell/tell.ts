@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { input } from "../../base/core/controls.ts";
 import { me } from "../../base/core/core.ts";
 import { happen } from "../../base/core/happens.ts";
+import { missing } from "../../base/core/missing.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
 import { world } from "../../base/core/world.ts";
 import type { Sign } from "../../place/buildings/signs.ts";
@@ -196,7 +197,7 @@ const mail = async (at: Spot, text: string): Promise<Fate> => {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(note),
     signal: AbortSignal.timeout(PATIENT),
-  }).catch(() => null);
+  }).catch(missing("the answer from the server"));
   if (r?.status === FULL) return "refused";
   if (r?.status !== 201) return "away";
   sent.add({ id: note.id, at: Date.now(), text, place: note.place, way: `/${new URL(note.link).search}` });
@@ -404,7 +405,11 @@ export const tell = {
       return;
     }
     const jpeg = await picture(),
-      fate = await unsent.post({ id, value, jpeg: jpeg && (await written(jpeg).catch(() => null)) });
+      fate = await unsent.post({
+        id,
+        value,
+        jpeg: jpeg && (await written(jpeg).catch(missing("the picture"))),
+      });
     set({ busy: false, again: fate === "refused", ...(fate !== "refused" && { draft: "" }) });
     keep();
     if (fate !== "refused") happen("asked");

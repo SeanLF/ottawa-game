@@ -7,6 +7,7 @@ import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./bas
 import { toLocal } from "./base/core/frame.ts";
 import { joined } from "./base/core/joined.ts";
 import { Marked, whileMarked } from "./base/core/marked.ts";
+import { missing } from "./base/core/missing.ts";
 import { past } from "./base/core/past.ts";
 import { gameOf } from "./base/core/state.ts";
 import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./base/core/steps.ts";
@@ -352,12 +353,9 @@ const marked = landmarks(scene),
     dug,
   ]),
   sights = late("sights", known);
-marked.then(
-  (m) => {
-    aged.models = m;
-  },
-  () => {},
-);
+marked.then((m) => {
+  aged.models = m;
+}, missing("the landmarks"));
 
 let mall: { now: import("./place/inside").Inside | null } = { now: null },
   indoor: Buildings | null = null,
@@ -384,7 +382,7 @@ const floor = {
   shut: shutAt,
   height: (x: number, y: number) => footing(land.height(x, y), deckAt(x, y)),
 };
-const furnishing = Promise.all([marked, laid.catch(() => null)]).then(([marks]) =>
+const furnishing = Promise.all([marked, laid.catch(missing("the bridges"))]).then(([marks]) =>
     furniture(scene, blocks, (x, y) => levelAt(floor, x, y), marks.holds),
   ),
   stuff = late("stuff", furnishing);
@@ -537,7 +535,7 @@ const feasts = late(
 frozen.canal = land.wet;
 const rink = late(
   "rinks",
-  started().then(async () => rinks(life, land.height, (await furnishing.catch(() => null))?.light)),
+  started().then(async () => rinks(life, land.height, (await furnishing.catch(missing("the furniture")))?.light)),
 );
 const sport = late(
   "courts",
@@ -553,7 +551,7 @@ const sport = late(
           seize: (to) => pointer.seize(to),
           speed: () => walker.speed(),
         },
-        (await furnishing.catch(() => null))?.light,
+        (await furnishing.catch(missing("the furniture")))?.light,
       ),
     ),
 );
@@ -844,8 +842,8 @@ const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
   old: () => {
     const { list } = stuff.now ?? {};
     return list
-      ? Promise.all([import("./place/old-town/index.ts"), drives(), marked.catch(() => null)]).then(([m, { ways }]) =>
-          m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways),
+      ? Promise.all([import("./place/old-town/index.ts"), drives(), marked.catch(missing("the landmarks"))]).then(
+          ([m, { ways }]) => m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways),
         )
       : null;
   },

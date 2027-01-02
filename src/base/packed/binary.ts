@@ -1,3 +1,4 @@
+import { missing } from "../core/missing.ts";
 import { PUBLIC } from "../core/ways.ts";
 
 let manifest: Promise<ReadonlySet<string>> | undefined;
@@ -25,7 +26,9 @@ export const bytesOf = async (url: string): Promise<ArrayBuffer> => {
   if (gzip) {
     try {
       return await expanded(gzip);
-    } catch {}
+    } catch (e) {
+      missing(gzip.pathname)(e);
+    }
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} ${response.status}`);
@@ -40,7 +43,9 @@ export const modelOf = async <T>(
   if (gzip) {
     try {
       return await loader.parseAsync(await expanded(gzip), new URL(".", gzip).href);
-    } catch {}
+    } catch (e) {
+      missing(gzip.pathname)(e);
+    }
   }
   return loader.loadAsync(url);
 };

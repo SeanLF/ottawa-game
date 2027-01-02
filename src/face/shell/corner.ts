@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ask, me, uni } from "../../base/core/core.ts";
+import { missing } from "../../base/core/missing.ts";
 import { world } from "../../base/core/world.ts";
 import type { Terrain } from "../../place/city/terrain.ts";
 import type { far } from "../../place/far/index.ts";
@@ -118,7 +119,7 @@ export const corner = (scene: THREE.Scene, land: Terrain, outskirts: ReturnType<
       seed = Number(ask.get("seed") ?? 1) || 1;
     void (async () => {
       const [stock, catalogue, tiles] = await Promise.all([
-        furnishing.catch(() => null),
+        furnishing.catch(missing("the furniture")),
         loadCatalogue(),
         buildTiles(),
       ]);

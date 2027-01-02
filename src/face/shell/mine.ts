@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { missing } from "../../base/core/missing.ts";
 
 const KEY = "sent notes",
   MOST = 50,
@@ -57,7 +58,7 @@ export const sent = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id }),
       signal: AbortSignal.timeout(10_000),
-    }).catch(() => null);
+    }).catch(missing("the answer from the server"));
     if (!r?.ok) return false;
     write(get().filter((n) => n.id !== id));
     return true;

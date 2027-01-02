@@ -1,3 +1,4 @@
+import { missing } from "../../base/core/missing.ts";
 import { PUBLIC } from "../../base/core/ways.ts";
 import { aside } from "../page/news.ts";
 import type { Fate } from "./outbox.ts";
@@ -52,7 +53,7 @@ export const live = {
   },
   send: async (asked: Asked): Promise<Fate> => {
     if (PUBLIC) return "refused";
-    const r = await post("/city", "application/json", JSON.stringify(asked)).catch(() => null);
+    const r = await post("/city", "application/json", JSON.stringify(asked)).catch(missing("the answer from the city"));
     if (r?.status === REFUSED) console.warn("refused", await r.text());
     return r?.ok ? "sent" : r?.status === REFUSED ? "refused" : "away";
   },
