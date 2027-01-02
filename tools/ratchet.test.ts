@@ -9,6 +9,7 @@ const kept: Counts = {
   jsonUnread: 2,
   decisions: 2,
   twins: 2,
+  privates: 2,
   long: { "src/a.ts": 1300 },
 };
 
@@ -25,7 +26,24 @@ go().catch((why) => console.error(why));
 try { f(); } catch {}
 try { f(); } catch { two = 0; }`,
   );
-  assert.deepEqual(found, { casts: 2, moduleLets: 3, swallowed: 3, decisions: 0, unread: [] });
+  assert.deepEqual(found, { casts: 2, moduleLets: 3, swallowed: 3, decisions: 0, privates: 0, unread: [] });
+});
+
+test("every reach into a private field of a library counts, in the game and not in its tests", () => {
+  const source = `interface Inner { _nodes: object; _draw(): void; open: number }
+class City extends Renderer { declare _queue: Map<string, string>; override _render() { return this._queue.size; } }
+const { _pipelines: line, scene } = real;
+real._version = 1;
+const tile = geometry.attributes._tile, other = geometry.attributes["_seed"], skip = (_left: number, right: number) => right;`;
+  assert.equal(countsIn("src/a/a.ts", source).privates, 7);
+  assert.equal(
+    countAll([
+      ["src/a.ts", source],
+      ["src/b.test.ts", source],
+      ["tools/c.ts", source],
+    ]).privates,
+    7,
+  );
 });
 
 test("a json file counts when a page module reads it past no schema", () => {

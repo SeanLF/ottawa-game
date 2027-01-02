@@ -10,7 +10,8 @@ const LONG = 1200,
   SOURCE = /[.](ts|tsx|js|mjs|cjs|py|sh|css)$/,
   PAGE = /^(src|open|functions|live)\//,
   TEST = /[.](test|gpu)[.]tsx?$/,
-  KEPT = "tools/ratchet.json";
+  KEPT = "tools/ratchet.json",
+  PRIVATE = /^_[a-z]/;
 
 const counts = z.strictObject({
   casts: z.number(),
@@ -19,16 +20,19 @@ const counts = z.strictObject({
   jsonUnread: z.number(),
   decisions: z.number(),
   twins: z.number(),
+  privates: z.number(),
   long: z.record(z.string(), z.number()),
 });
 export type Counts = z.infer<typeof counts>;
-const SINGLE = ["casts", "moduleLets", "swallowed", "jsonUnread", "decisions", "twins"] as const,
+const SINGLE = ["casts", "moduleLets", "swallowed", "jsonUnread", "decisions", "twins", "privates"] as const,
   WIRING = "src/main.ts";
 
 type Node = { start: number; end: number };
 const checks = (object: { type: string }, name: string): boolean =>
   (name === "parse" || name === "safeParse") &&
   !["JSON", "Date"].includes("name" in object && typeof object.name === "string" ? object.name : "");
+const isPrivate = ({ computed, key }: { computed: boolean; key: { type: string } }): boolean =>
+  !computed && "name" in key && typeof key.name === "string" && PRIVATE.test(key.name);
 const says = (node: unknown): boolean => {
   const body = node as { type: string; body?: unknown[]; name?: string; value?: unknown; operator?: string };
   if (body.type === "BlockStatement") return body.body?.length !== 0;
@@ -38,7 +42,7 @@ const says = (node: unknown): boolean => {
 };
 
 export function countsIn(path: string, source: string, program = parseSync(path, source).program) {
-  const found = { casts: 0, moduleLets: 0, swallowed: 0, decisions: 0, unread: [] as string[] },
+  const found = { casts: 0, moduleLets: 0, swallowed: 0, decisions: 0, privates: 0, unread: [] as string[] },
     imported = new Map<string, string>(),
     checked: Node[] = [],
     names: (Node & { name: string })[] = [],
@@ -51,6 +55,9 @@ export function countsIn(path: string, source: string, program = parseSync(path,
     const held = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
     if (held?.type === "VariableDeclaration" && held.kind === "let") found.moduleLets += held.declarations.length;
   }
+  const reaches = (one: Parameters<typeof isPrivate>[0]) => {
+    if (isPrivate(one)) found.privates++;
+  };
   const decides = () => {
     found.decisions++;
   };
@@ -74,6 +81,19 @@ export function countsIn(path: string, source: string, program = parseSync(path,
     },
     CatchClause(node) {
       if (!node.body.body.length) found.swallowed++;
+    },
+    MemberExpression(node) {
+      const { object, computed, property } = node,
+        drawn =
+          object.type === "MemberExpression" && "name" in object.property && object.property.name === "attributes";
+      if (!drawn) reaches({ computed, key: property });
+    },
+    MethodDefinition: reaches,
+    PropertyDefinition: reaches,
+    TSPropertySignature: reaches,
+    TSMethodSignature: reaches,
+    ObjectPattern(node) {
+      for (const one of node.properties) if (one.type === "Property") reaches(one);
     },
     CallExpression(node) {
       const { callee } = node;
@@ -110,8 +130,11 @@ export function countsIn(path: string, source: string, program = parseSync(path,
 
 export type TwinGroup = { shape: string; places: Place[] };
 
+const linesIn = (source: string): number => source.split("\n").length - (source.endsWith("\n") ? 1 : 0);
+const readsUnchecked = (path: string, unread: readonly string[]): readonly string[] =>
+  PAGE.test(path) && !TEST.test(path) ? unread : [];
+const inGame = (path: string): boolean => path.startsWith("src/") && !TEST.test(path);
 const addTwinPlaces = (path: string, source: string, body: readonly unknown[], shapes: Map<string, Place[]>): void => {
-  if (!path.startsWith("src/") || TEST.test(path)) return;
   for (const [shape, place] of functionsOf(path, source, body)) {
     const places = shapes.get(shape);
     if (places) places.push(place);
@@ -130,11 +153,20 @@ const twinGroupsOf = (shapes: Map<string, Place[]>): TwinGroup[] =>
     );
 
 function scan(files: Iterable<readonly [path: string, source: string]>): { counts: Counts; twins: TwinGroup[] } {
-  const all: Counts = { casts: 0, moduleLets: 0, swallowed: 0, jsonUnread: 0, decisions: 0, twins: 0, long: {} },
+  const all: Counts = {
+      casts: 0,
+      moduleLets: 0,
+      swallowed: 0,
+      jsonUnread: 0,
+      decisions: 0,
+      twins: 0,
+      privates: 0,
+      long: {},
+    },
     unread = new Set<string>(),
     shapes = new Map<string, Place[]>();
   for (const [path, source] of files) {
-    const lines = source.split("\n").length - (source.endsWith("\n") ? 1 : 0);
+    const lines = linesIn(source);
     if (lines > LONG) all.long[path] = lines;
     if (!SCRIPT.test(path)) continue;
     const program = parseSync(path, source).program,
@@ -143,7 +175,9 @@ function scan(files: Iterable<readonly [path: string, source: string]>): { count
     all.moduleLets += found.moduleLets;
     all.swallowed += found.swallowed;
     if (path === WIRING) all.decisions += found.decisions;
-    if (PAGE.test(path) && !TEST.test(path)) for (const file of found.unread) unread.add(file);
+    for (const file of readsUnchecked(path, found.unread)) unread.add(file);
+    if (!inGame(path)) continue;
+    all.privates += found.privates;
     addTwinPlaces(path, source, program.body, shapes);
   }
   all.jsonUnread = unread.size;
