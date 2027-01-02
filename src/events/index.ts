@@ -72,8 +72,8 @@ type V4 = Node<"vec4">;
 const glow = (): NodeMaterial => {
   const spot = attribute<"vec4">("spot", "vec4"),
     hue = attribute<"vec3">("hue", "vec3"),
-    p = varying(spot) as unknown as V4,
-    seed = hashNode(hue.xy.mul(3).floor() as unknown as V2),
+    p = varying(spot),
+    seed = hashNode(hue.xy.mul(3).floor()),
     lit = lampAt(now.time.mul(SLOW).add(seed.mul(6)).add(0.4)).mul(0.75) as V3,
     warm = vec3(1.0, 0.6, 0.27) as V3,
     tint = hue.z.greaterThan(0.5).select(lit, warm) as V3,

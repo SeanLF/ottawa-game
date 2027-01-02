@@ -24,7 +24,7 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
     const paint = new Surface(
         name,
         () => {
-          const rest = varying(attribute<"vec2">("rest", "vec2")) as unknown as V2;
+          const rest = varying(attribute<"vec2">("rest", "vec2"));
           return { look: "cloth", pixel: colour(rest) };
         },
         THREE.DoubleSide,
@@ -32,26 +32,20 @@ export const worn = async (scene: THREE.Object3D, folk: Company) => {
       mesh = new THREE.InstancedMesh(geometry, paint, MOST);
     return Object.assign(mesh, { count: 0, visible: false, receiveShadow: true, name });
   };
-  const capLeaf = (rest: V2): Node<"bool"> =>
-      leaf(vec2(rest.x.mul(330), float(11.5).sub(rest.y.sub(0.052).mul(330))) as unknown as V2),
+  const capLeaf = (rest: V2): Node<"bool"> => leaf(vec2(rest.x.mul(330), float(11.5).sub(rest.y.sub(0.052).mul(330)))),
     capeLeaf = (rest: V2): Node<"bool"> =>
-      leaf(vec2(rest.x.sub(0.5).mul(27), float(11.5).sub(rest.y.sub(0.5).mul(37))) as unknown as V2),
+      leaf(vec2(rest.x.sub(0.5).mul(27), float(11.5).sub(rest.y.sub(0.5).mul(37)))),
     caps = [
-      cloth(cap(16), "worn red cap", (rest) => capLeaf(rest).select(WHITE1, vec3(0.5, 0.01, 0.016)) as unknown as V3),
-      cloth(cap(16), "worn white cap", (rest) => capLeaf(rest).select(RED1, WHITE1) as unknown as V3),
+      cloth(cap(16), "worn red cap", (rest) => capLeaf(rest).select(WHITE1, vec3(0.5, 0.01, 0.016))),
+      cloth(cap(16), "worn white cap", (rest) => capLeaf(rest).select(RED1, WHITE1)),
     ];
   const all = {
     caps,
-    foam: cloth(
-      foam(14),
-      "worn foam hat",
-      (rest) =>
-        rest.y.greaterThan(0).and(rest.y.mul(2.5).fract().greaterThan(0.5)).select(WHITE1, RED1) as unknown as V3,
+    foam: cloth(foam(14), "worn foam hat", (rest) =>
+      rest.y.greaterThan(0).and(rest.y.mul(2.5).fract().greaterThan(0.5)).select(WHITE1, RED1),
     ),
-    cape: cloth(
-      cape(8, 8),
-      "worn flag over the shoulders",
-      (rest) => rest.x.sub(0.5).abs().greaterThan(0.36).or(capeLeaf(rest)).select(RED1, WHITE1) as unknown as V3,
+    cape: cloth(cape(8, 8), "worn flag over the shoulders", (rest) =>
+      rest.x.sub(0.5).abs().greaterThan(0.36).or(capeLeaf(rest)).select(RED1, WHITE1),
     ),
   };
   const list = [...caps, all.foam, all.cape],
