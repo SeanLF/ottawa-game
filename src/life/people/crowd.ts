@@ -21,12 +21,14 @@ import { pushed as pushedAt } from "./obstacles.ts";
 import { ordersToPeople } from "./orders-to-people.ts";
 import { peopleArriving } from "./people-arriving.ts";
 import type { Dog, Order, Part, Person, Rule, World } from "./person.ts";
+import { personAnimating } from "./person-animating.ts";
 import { personDrawing } from "./person-drawing.ts";
 import { personFollowing } from "./person-following.ts";
 import { personHeading } from "./person-heading.ts";
 import { personMounted } from "./person-mounted.ts";
 import { personOrders } from "./person-orders.ts";
 import { personPace } from "./person-pace.ts";
+import { personReactions } from "./person-reactions.ts";
 import { blankTurn } from "./person-turn.ts";
 import { personWaking } from "./person-waking.ts";
 import { props } from "./props.ts";
@@ -171,16 +173,21 @@ export const folk = async (
     perches,
     spared,
   });
-  const { hearsOrders, goesHome, followsOrders, getsOutOfTheWay, changesPose, takesStand } = personOrders(state, {
+  const { hearsOrders, goesHome, followsOrders } = personOrders(state, {
+    orders: { child, clasps, obey },
+    parts,
+    spared,
+    stroll,
+  });
+  const { getsOutOfTheWay, changesPose, takesStand } = personReactions(state, {
     chance,
     dodge,
-    orders: { child, clasps, obey, scared },
-    parts,
     pushed,
-    spared,
+    scared,
     stroll,
     world,
   });
+  const { animates } = personAnimating({ legs, rides });
   const { keepsCompany } = personFollowing({ follows, planted, settle, world });
   const heading = personHeading(state, { back, distance: { about, open, push }, next, parts, people, ways });
   const mounted = personMounted(state, { distance: { among, clearOf, open }, settle });
@@ -192,11 +199,10 @@ export const folk = async (
     settle,
     world,
   });
-  const { animates, carries, draws } = personDrawing(state, {
+  const { carries, draws } = personDrawing(state, {
     draw,
     goods: { carry, hangs, hears, heel },
     loose,
-    walking: { legs, rides },
   });
   const turn = blankTurn();
 

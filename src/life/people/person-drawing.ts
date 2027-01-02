@@ -2,7 +2,6 @@ import { me, uni } from "../../base/core/runtime-globals.ts";
 import type { carriedGoodsAndDogs } from "./carried-goods-and-dogs.ts";
 import { ALONG } from "./crowd-limits.ts";
 import type { CrowdState } from "./crowd-state.ts";
-import { halts } from "./gait.ts";
 import { gaze, sight } from "./gaze.ts";
 import { SLOWED } from "./habits.ts";
 import type { Company } from "./instanced-people.ts";
@@ -10,41 +9,20 @@ import type { ordersToPeople } from "./orders-to-people.ts";
 import type { Order, Part, Person } from "./person.ts";
 import type { Turn } from "./person-turn.ts";
 import { isLow } from "./unhoused.ts";
-import type { walkingAnimations } from "./walking-animations.ts";
 
 const SHARED = [1, 2, 3, 5, 6, 7] as const;
-
-type Walking = ReturnType<typeof walkingAnimations>;
 
 interface Needs {
   draw: Company;
   goods: Pick<ReturnType<typeof carriedGoodsAndDogs>, "carry" | "hangs" | "hears" | "heel">;
   loose: ReturnType<typeof ordersToPeople>["loose"];
-  walking: Pick<Walking, "legs" | "rides">;
 }
 
 export const personDrawing = (state: CrowdState, needs: Needs) => {
-  const { draw, goods, loose, walking } = needs;
+  const { draw, goods, loose } = needs;
   const { all } = draw;
   const { carry, hangs, hears, heel } = goods;
-  const { legs, rides } = walking;
   const trod = [0, 1, 0, 0, 0, 1, 0, 0] as Person["act"];
-  const feelsPace = ({ p, order, tied, wasX, wasY, dt }: Turn, g: Part["gait"]): number => {
-    const far = dt > 0 ? Math.hypot(p.x - wasX, p.y - wasY) / dt : 0;
-    g.vx = dt > 0 ? (p.x - wasX) / dt : 0;
-    g.vy = dt > 0 ? (p.y - wasY) / dt : 0;
-    if (order?.ill !== undefined || order?.backs || tied) g.v += (far - g.v) * Math.min(1, dt * 9);
-    return far;
-  };
-  const animates = (turn: Turn): void => {
-    const { p, part, order, lead, holds } = turn;
-    if (!part) return;
-    const g = part.gait;
-    if (!lead && (holds || (!order && !p.pace))) halts(g);
-    const far = feelsPace(turn, g);
-    if (order?.mount) rides(p, part, far < g.v ? far : g.v);
-    else if (order?.since === undefined) legs(p, part, g.v);
-  };
   const noticed = (p: Person, part: Part): ReturnType<typeof sight> | null => {
     if (part.seen) return sight(p, part.seen);
     return p.shy ? sight(p, p.shy) : null;
@@ -106,5 +84,5 @@ export const personDrawing = (state: CrowdState, needs: Needs) => {
     );
     if (part) addsGear(p, part, order, face);
   };
-  return { animates, carries, draws };
+  return { carries, draws };
 };

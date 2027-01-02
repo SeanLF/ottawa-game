@@ -25,6 +25,11 @@ interface Needs {
   world: World;
 }
 
+const swings = (order: Turn["order"], walks: Part, pace: number): number =>
+  !order && walks.does.act === "lead" ? LEADS : Math.max(order ? 1.5 : 1, pace / 1.5);
+const shufflePace = ({ p, order, flee }: Turn): number =>
+  (order?.backs ? -1 : 1) * (order?.pace ?? p.pace * (flee ? 1.7 : 1));
+
 export const personPace = (state: CrowdState, needs: Needs) => {
   const { back, distance, heading, mounted, settle, world } = needs;
   const { among, leads, moves, side } = distance;
@@ -47,8 +52,6 @@ export const personPace = (state: CrowdState, needs: Needs) => {
       }
     } else g.round = 0;
   };
-  const swings = (order: Turn["order"], walks: Part, pace: number): number =>
-    !order && walks.does.act === "lead" ? LEADS : Math.max(order ? 1.5 : 1, pace / 1.5);
   const strolls = (turn: Turn, walks: Part, goal: number): void => {
     const { p, order, dt } = turn,
       g = walks.gait,
@@ -75,8 +78,6 @@ export const personPace = (state: CrowdState, needs: Needs) => {
     walks.lag = 0;
     moves(p, g, g.v, dt, walls, !order || order.into === true);
   };
-  const shufflePace = ({ p, order, flee }: Turn): number =>
-    (order?.backs ? -1 : 1) * (order?.pace ?? p.pace * (flee ? 1.7 : 1));
   const walledOff = ({ p, order }: Turn, x: number, y: number): unknown =>
     order && !order.into && world.solid(x, y) && !world.solid(p.x, p.y);
   const shuffles = (turn: Turn, goal: number): void => {
