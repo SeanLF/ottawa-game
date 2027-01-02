@@ -11,20 +11,17 @@ import { lights } from "../../interface/hud/beacon-state.ts";
 import { learning } from "../../interface/hud/tutorial-state.ts";
 import { HELI } from "../../life/aircraft/helicopter-kinds.ts";
 import { jet, jets } from "../../life/aircraft/parked-aircraft.ts";
-import { dents, wronged } from "../../life/damage/dents-and-panes.ts";
-import { jolted, standing } from "../../life/damage/parked-damage.ts";
+import { dents } from "../../life/damage/dents-and-panes.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
 import { rowOf } from "../../life/people/clothes.ts";
 import type { Folk, Order, Person } from "../../life/people/person.ts";
-import { tumbling } from "../../life/physics/city-physics-bridge.ts";
-import { hurls } from "../../life/physics/hit-detection.ts";
 import { type BusOffer, busTake, helmed } from "../../life/public-transport/bus-takeover.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
 import type { Parked, Ride } from "../../life/traffic/ride.ts";
 import { weightOf } from "../../life/traffic/vehicle-weight.ts";
 import { clops } from "../../place/buildings/old-town/hoof-sounds.ts";
 import { fare } from "../../place/buildings/old-town/tram-boarding.ts";
-import { boatRow, boatRules, isBoat } from "../../place/nature/water/boat-rules.ts";
+import { boatRow, boatRules } from "../../place/nature/water/boat-rules.ts";
 import type { waterside } from "../../place/nature/water/boaters.ts";
 import { costs } from "../../place/nature/water/dock.ts";
 import { loan } from "../../place/street/props/loaned-props.ts";
@@ -41,7 +38,6 @@ import { register } from "../games/game-table.ts";
 import { purse } from "../money/index.ts";
 import { money } from "../money/rules.ts";
 import { aces } from "../player/aerobatics.ts";
-import { met as onHis } from "../player/bridge-levels.ts";
 import { crouched } from "../player/crouch.ts";
 import { taken, worn } from "../player/current-vehicle.ts";
 import { leaving } from "../player/dismount-request.ts";
@@ -52,9 +48,9 @@ import { hum, voiceOf } from "../rides/engine-sound.ts";
 import { signal } from "../rides/horn-signals.ts";
 import { skid } from "../rides/skid-marks.ts";
 import { kit } from "../shops/owned-items.ts";
+import { blastVictims } from "./blast-victims.ts";
 import { burningVehicles, fires } from "./burning-vehicles.ts";
 import { makeOf } from "./car-makes.ts";
-import { wreckOf } from "./charges.ts";
 import { cruisers } from "./cruisers.ts";
 import { damage } from "./damage.ts";
 import { behindIt, mayGo, table as stays } from "./despawn-rules.ts";
@@ -72,11 +68,13 @@ import { nearestTo } from "./nearest.ts";
 import { oath } from "./officer-costume.ts";
 import { launches } from "./police-boat.ts";
 import { nothingStolen } from "./protected-places.ts";
-import { type Body, type Build, leapt, ram, under, WRECK, wears } from "./ram.ts";
+import { type Body, leapt, ram, WRECK, wears } from "./ram.ts";
+import { build } from "./ride-build.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./ride-stands.ts";
 import { kept, keeps as notes, read as readUnder, write as writeUnder } from "./saved-ride.ts";
 import { empty, minded, modelOf, mountOf, thing } from "./stealable-things.ts";
 import { takingVehicles } from "./taking-vehicles.ts";
+import { theftEvents } from "./theft-events.ts";
 import { SHOW } from "./theft-limits.ts";
 import { startState } from "./theft-state.ts";
 import type { Left, Loose, Prize, Site } from "./theft-types.ts";
@@ -88,8 +86,7 @@ import { byGrave, GRAVE } from "./war-memorial.ts";
 import { armed } from "./weapon-reactions.ts";
 
 const cargo = (): Stand[] => loan.map(({ x, y, turn }, seed) => ({ kind: "cargo", x, y, face: turn, seed }));
-const CURB = 3.4,
-  REMINDS = 7,
+const REMINDS = 7,
   SIGNALS = 8,
   STANDS = 0.4,
   TELLS = 1.2,
@@ -101,7 +98,6 @@ const PUT_OUT = 0.4,
   BROKE = 30,
   NOSED = 0.5,
   ACCIDENTS = new Set(["ran", "knocked", "killed", "bump", "crowd"]),
-  CITY = new Set(["sign", "lamp", "signal", "fence", "thing", "mailbox"]),
   ROOMS = new Set(["riding", "fighter", "dogfight", "armed", "wheel", "thumb", ...Object.keys(register)]);
 export const taking = (
   site: Site,
@@ -372,12 +368,6 @@ export const taking = (
     noticed = t;
     did(deed, true);
   };
-  const build = (ride: Vehicle): Build =>
-    ride === "truck" || ride === "bus" || ride === "carriage"
-      ? "heavy"
-      : rows[ride].engine || rows[ride].motor
-        ? "motor"
-        : "light";
 
   const { bodyOf, unhorsed, falls, rams, runsOver } = vehicleImpacts(state, {
     site,
@@ -388,84 +378,8 @@ export const taking = (
     did,
     suffers,
   });
-  onHappen(({ what, kind, much }) => {
-    const { ride } = state.last,
-      street = site.street();
-    if (what === "took" && isBoat(kind)) return;
-    if (what === "took" && kind === "train") {
-      did("ride", true, kind);
-      return;
-    }
-    if (what === "took" && offered.carried && !(kind in rides.takes)) {
-      const crowd = site.crowd(),
-        z = site.ground(me.x, me.y),
-        way = me.look - Math.PI / 2,
-        to = { x: me.x + Math.cos(way) * CURB, y: me.y + Math.sin(way) * CURB },
-        [id] = state.robbed.crew(kind, Math.floor(uni.uT.value)),
-        who = crowd?.alight(id, { ...to, z, face: way + Math.PI }) ?? null;
-      if (who) {
-        state.robbed.lost(who, kind, who.own, kind);
-        state.sound.shout(heard(who, me), id.startsWith("Female"));
-      }
-      did("ride", who !== null, kind);
-      return;
-    }
-    if (what === "felled" && CITY.has(kind) && minded() && !learning.on) {
-      broken(kind as Parameters<typeof broken>[0]);
-      return;
-    }
-    if (what === "dropped") {
-      did("load", true);
-      return;
-    }
-    if (what === "broke" && minded() && !learning.on) {
-      broken(kind === "window" ? "window" : "thing");
-      return;
-    }
-    if (what === "burst") {
-      if (minded()) law.notes(wreckOf(jet.blasts.at(-1)?.kind));
-      return;
-    }
-    if (what === "honked" && kind === "too much") {
-      did("noise", true);
-      return;
-    }
-    if (what !== "hurt" || !ride) return;
-    if (kind === "shot") {
-      suffers(ram.bullet);
-      return;
-    }
-    if (kind === "crash" && (rows[ride as Vehicle].engine || rows[ride as Vehicle].motor) && street) {
-      const body = bodyOf(ride as Vehicle),
-        c = Math.cos(state.last.face) * state.last.speed * ram.shove,
-        s = Math.sin(state.last.face) * state.last.speed * ram.shove,
-        met = street.rides.find(
-          (r) =>
-            !r.rider &&
-            onHis(state.last.z, r.z) &&
-            under({ ...me, face: state.last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6),
-        );
-      if (met) {
-        street.shove(met, c, s, ram.stands);
-        dents(met, me, much);
-        wronged.push({ car: met, by: "crash" });
-      }
-      const still = met
-        ? null
-        : standing().find(
-            (r) =>
-              onHis(state.last.z, r.z) &&
-              under({ ...me, face: state.last.face }, { ...body, front: body.front + r.front }, 0, r, r.wide / 2 + 0.6),
-          );
-      if (still) {
-        dents(still, me, much);
-        wronged.push({ car: still, by: "crash" });
-        jolted(still, uni.uT.value);
-      }
-    }
-    state.sound.crash(Math.min(1, much / 16));
-    suffers(wears(build(ride as Vehicle), much), much);
-  });
+  const events = theftEvents(state, { site, law, lesson: learning, did, broken, suffers, bodyOf });
+  onHappen(events);
   const SHOVED = 0.6;
   const cops = cruisers(site, {
     pops: () => {
@@ -485,31 +399,7 @@ export const taking = (
     },
   });
 
-  alarm.on(({ kind, x, y }) => {
-    const crowd = site.crowd(),
-      size = jet.blasts.at(-1)?.size ?? 1,
-      z = site.ground(x, y) ?? me.lift;
-    if (kind !== "blast" || !crowd || !state.gun?.taught()) return;
-    const riders = law.riders();
-    for (const p of crowd.people) {
-      const push = hurls(Math.hypot(p.x - x, p.y - y), size);
-      if (
-        !push ||
-        !onHis(z, p.z) ||
-        state.gun.fallen(p) ||
-        aftermath.suffers(p) ||
-        riders.includes(p) ||
-        !hittable(crowd, p, byGrave(p))
-      )
-        continue;
-      const harm = law.is(p) ? "hurt" : aftermath.ran(p, "car", push),
-        far = Math.hypot(p.x - x, p.y - y) || 1;
-      if (harm !== "stumbles")
-        state.gun.knock(p, ((p.x - x) / far) * push, ((p.y - y) / far) * push, harm === "dead", () =>
-          tumbling.burst(p, { x, y, z }, push),
-        );
-    }
-  });
+  alarm.on(blastVictims(state, { site, law }));
 
   let flown: readonly Spot[] = [],
     noticed = -99,
