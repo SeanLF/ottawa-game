@@ -611,7 +611,8 @@
         "src/play/player/jumping-and-crouching.ts",
         "src/play/player/player-collisions.ts",
         "src/life/traffic/patrol-dispatch.ts",
-        "src/life/traffic/vehicles-entering.ts"
+        "src/life/traffic/vehicles-entering.ts",
+        "src/life/people/walking-animations.ts"
       ],
       "linter": {
         "rules": {

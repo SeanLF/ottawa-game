@@ -12,12 +12,10 @@ import { runaway } from "../../place/street/street-life/runaway.ts";
 import { witness } from "../../place/street/street-life/witness.ts";
 import { alarm } from "../../play/rides/bystander-fright.ts";
 import { aside as dodge, type Rush } from "../../play/rides/dodge-rules.ts";
-import { gait as treads } from "../../play/rides/gaits.ts";
 import { thronged } from "../events/crowd-days/crowd-areas.ts";
 import type { Lent } from "../physics/fallen-bodies.ts";
 import type { Sort as Skeleton } from "../physics/ragdoll-pieces.ts";
 import { aftermath } from "./aftermath.ts";
-import { beatAt, movingOf, shifted, stillOf } from "./animation-frames.ts";
 import { table as attire, attired, passes } from "./attire.ts";
 import { carried } from "./carried.ts";
 import { chillOf, rowOf } from "./clothes.ts";
@@ -66,6 +64,7 @@ import { thinks } from "./update-throttle.ts";
 import { closed, passing, track, veer } from "./veer.ts";
 import { standingShare, unseen } from "./visibility.ts";
 import { grades, may } from "./walkability.ts";
+import { ENDS, walkingAnimations } from "./walking-animations.ts";
 import { dry, feet, footfall } from "./walking-ground.ts";
 import {
   beside,
@@ -99,18 +98,14 @@ const LONG = 0.65,
   CLOSEST = 10,
   SOON = 1.3,
   ELBOW = 0.5,
-  RUNS = 1.7,
   FADES = 4,
   NOWAY = { x: 0, y: 0 },
-  STARTS = 0.2,
-  ENDS = 0.12,
   LEADS = 0.6,
   APART = 1.6,
   CATCHES = 1.15,
   HEEDS = 1.7,
   NONE: readonly Near[] = [],
-  SHARED = [1, 2, 3, 5, 6, 7] as const,
-  CADENCE = 2.7;
+  SHARED = [1, 2, 3, 5, 6, 7] as const;
 const outside = (): Air => {
     const { hour, month } = town.get(),
       { snow, rain } = skies();
@@ -170,19 +165,8 @@ export const folk = async (
   if (layers().people) await draw.first();
   let street: Rule | null = null,
     lays = (_: Person, order: Order | null): Order | null => order;
-  const missing = new Set<string>(),
-    untaught = (name: string, acts: Record<string, number[]>): number[] => {
-      if (!missing.has(name)) {
-        missing.add(name);
-        console.warn("nobody taught this model to", name);
-      }
-      return acts.stand;
-    };
-  const people: Person[] = [],
-    act = (kind: number, name: string, pace = 0): number[] => {
-      const [first, count, fps, speed] = all[kind].acts[name] ?? untaught(name, all[kind].acts);
-      return [first, count, speed ? (fps * pace) / speed : fps * (0.9 + chance() * 0.2), chance() * count];
-    };
+
+  const people: Person[] = [];
   const parts = new WeakMap<Person, Part>();
   const enter = (
     does: Member,
@@ -219,74 +203,7 @@ export const folk = async (
     });
     return one;
   };
-  const beat = (a: readonly number[]): number => beatAt(a, uni.uT.value);
-  const shift = (p: Person, next: readonly number[]): void => {
-    p.act = shifted(p.act, next, uni.uT.value);
-  };
-  const rides = (p: Person, part: Part, v: number): void => {
-    const h = (part.hoofs ??= { now: "stand", was: "stand", turns: 0 }),
-      { acts } = all[p.kind],
-      goes = Math.max(v, Math.min(1.2, Math.abs(h.turns) * 0.9)),
-      now = (p.act[7] ?? 0) > 0 ? h.now : treads(h.now, goes),
-      row = acts[`horse-${now}`],
-      old = acts[`horse-${h.now}`],
-      fps = row[3] ? Math.min(CADENCE * row[1], (row[2] * goes) / p.size / row[3]) : row[2],
-      t = uni.uT.value;
-    if (part.plays !== "horse") {
-      part.plays = "horse";
-      h.now = h.was = "stand";
-      h.turns = 0;
-      const [first, count, rate] = acts["horse-stand"];
-      p.act = [first, count, rate, chance() * count, 0, 1, 0, 0];
-      return;
-    }
-    if (now !== h.now) {
-      const f = (beat(p.act) / old[1]) * row[1] - t * fps;
-      h.was = h.now;
-      h.now = now;
-      shift(p, [row[0], row[1], fps, ((f % row[1]) + row[1]) % row[1]]);
-    } else if (Math.abs(p.act[2] - fps) > 0.01 * Math.abs(fps)) {
-      const f = beat(p.act) - t * fps;
-      p.act[2] = fps;
-      p.act[3] = ((f % row[1]) + row[1]) % row[1];
-    }
-  };
-  const legs = (p: Person, part: Part, v: number): void => {
-    const { acts } = all[p.kind],
-      name = acts[part.plays] ? part.plays : part.shown,
-      row = acts[name];
-    if (!row?.[3]) return;
-    if (v < (p.act[0] === row[0] && p.act[2] ? ENDS : STARTS)) {
-      const rest = name === "pram" ? null : acts[stillOf(name)];
-      if (!rest) {
-        if (p.act[2]) {
-          p.act[3] = beat(p.act);
-          p.act[2] = 0;
-        }
-      } else if (p.act[0] !== rest[0]) shift(p, [rest[0], rest[1], rest[2], p.own % rest[1]]);
-      return;
-    }
-    const slow = name === "jog" && v < RUNS ? acts.walk : row,
-      fps = (slow[2] * v) / p.size / slow[3];
-    if (p.act[0] !== slow[0]) shift(p, [slow[0], slow[1], fps, chance() * slow[1]]);
-    else if (Math.abs(p.act[2] - fps) > 0.01 * Math.abs(fps)) {
-      const f = beat(p.act) - uni.uT.value * fps;
-      p.act[2] = fps;
-      p.act[3] = ((f % slow[1]) + slow[1]) % slow[1];
-    }
-  };
-  const stroll = (p: Person, rain: number): void => {
-    const part = parts.get(p);
-    p.pace = 1.15 * p.size;
-    if (part) {
-      part.does = {
-        ...part.does,
-        act: movingOf(part.does.act),
-      };
-      part.shown = part.plays = doing(part.does, part.does.carry, rain).act;
-    }
-    shift(p, act(p.kind, part?.shown ?? "walk", 1.15));
-  };
+
   const everyday = (m: Member, taken: ReadonlySet<number>): number | null => {
     if (roofed || past() || !passes(m) || world.variety?.() === false || chance() >= attire.share) return null;
     const ids = dress.of(air().chill);
@@ -649,6 +566,7 @@ export const folk = async (
     p.side = aside(ways[to], p.s, forth, margin(ways[to]));
   };
   const state = startState();
+  const { act, shift, rides, legs, stroll } = walkingAnimations(state, { all, chance, parts });
   if (!roofed)
     dogs(scene).then(
       (d) => {
