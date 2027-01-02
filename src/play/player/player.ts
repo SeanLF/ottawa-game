@@ -14,8 +14,8 @@ import { input } from "../../base/core/controls.ts";
 import { happen, WHAT } from "../../base/core/game-events.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { CELL, me, still, uni, wrap } from "../../base/core/runtime-globals.ts";
-import { HEAD, tall } from "../../base/core/solid-registry.ts";
-import { hush, note, see } from "../../base/core/ui-store.ts";
+import { tall } from "../../base/core/solid-registry.ts";
+import { note, see } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import { borrows, flight, passing } from "../../base/drawing/view-distance.ts";
 import { spare } from "../../base/quality/settings.ts";
@@ -44,7 +44,7 @@ import { stairAt } from "../../place/ground/stairs/index.ts";
 import { spiralAt } from "../../place/ground/stairs/spiral-stairs.ts";
 import { down, held, roofAt } from "../../place/ground/underground/index.ts";
 import { chute } from "../../place/sport/ice-cross/track-lane.ts";
-import { offered, type Seat } from "../../place/street/sitting/seat-registry.ts";
+import { offered } from "../../place/street/sitting/seat-registry.ts";
 import { strides, tiny, years, young } from "../character/current-character.ts";
 import { glass } from "../drinking/drink-state.ts";
 import { aims, drifts, leans, softens } from "../drinking/rules.ts";
@@ -58,7 +58,6 @@ import {
   dropped,
   next as fallen,
   jumps,
-  opened,
   opens,
   packed,
   softly,
@@ -71,7 +70,7 @@ import { type Footing, waits } from "../rides/surface-needs.ts";
 import { feet, ridden, trained } from "../skills/index.ts";
 import { lost as loses, slides } from "../tricks/bail-slide.ts";
 import { tricks } from "../tricks/index.ts";
-import { type Now, stops, type Trick, thrownBy } from "../tricks/rules.ts";
+import { stops, type Trick, thrownBy } from "../tricks/rules.ts";
 import { deeds as stunts } from "../tricks/trick-rewards.ts";
 import { aces, NONE as RESTS } from "./aerobatics.ts";
 import { arrivals, type Placement } from "./arrival.ts";
@@ -89,12 +88,10 @@ import {
   crouched,
   dip,
   rises as gotUp,
-  next as lowered,
   lying,
   settles,
   slid,
   slopes,
-  tapped,
   UPRIGHT,
 } from "./crouch.ts";
 import { batter, taken, wears, worn } from "./current-vehicle.ts";
@@ -112,6 +109,7 @@ import { groundChecks } from "./ground.ts";
 import { rumble } from "./haptics.ts";
 import { eyes, knees } from "./head-bob.ts";
 import { hold } from "./held-item.ts";
+import { playerJumpingAndCrouching } from "./jumping-and-crouching.ts";
 import { type Air, PULL } from "./leaps.ts";
 import {
   build,
@@ -132,7 +130,7 @@ import {
 import { nearbyScene } from "./nearby.ts";
 import { photography } from "./photo.ts";
 import { playerCollisions } from "./player-collisions.ts";
-import { brow, calm, KNOCKS } from "./player-limits.ts";
+import { brow, calm, KNOCKS, SAYS } from "./player-limits.ts";
 import { startState } from "./player-state.ts";
 import { rules as able, floated, powers, sneezed, sneezing, through, still as unpowered } from "./powers.ts";
 import { rideFooting } from "./ride-footing.ts";
@@ -180,7 +178,6 @@ const steady = (): boolean => calm.matches,
   LEVEL = { up: 0, left: 0 },
   SURE: readonly [number, number] = [0, 0];
 const GIVEN = 90,
-  SAYS = 4200,
   SAGS = -0.2,
   COMES = { soon: 3, most: 1.8, after: 0.4 },
   HEADS = {
@@ -198,7 +195,6 @@ const GIVEN = 90,
   OFF = 2,
   CABIN = 1.5,
   STEP_UP = 0.35,
-  LEAP = Math.sqrt(2 * PULL * 1.2),
   HIGH = 260,
   ROOM = 0.3,
   LOW = 2.5,
@@ -377,23 +373,8 @@ export const player = (ways: Ways) => {
   };
   const sitting = seating(me, m, ground, steady),
     photo = photography(me, m, ground, brow);
-  const sit = (to: Seat | null): boolean => {
-    if (
-      to &&
-      (sitting.now || photo.left || state.trip || state.fling || riding() || state.eye === null || me.lift > 0.5)
-    )
-      return false;
-    const sat = sitting.sit(to);
-    if (to && sat) state.hop = 0;
-    return sat;
-  };
   const stopFalling = (): void => {
     state.fall = 0;
-  };
-  const headroom = (): number => {
-    const z = (state.eye ?? 0) + me.lift,
-      lids = indoors() ? [] : [lidAt(me.x, me.y, z), roofAt(me.x, me.y, z)];
-    return Math.min(tall.under(me.x, me.y, z) + HEAD - z, ...lids.map((lid) => (lid === null ? Infinity : lid - z)));
   };
   const level = (): boolean =>
     indoors() !== null || lying(slopes((x, y) => surface(x, y, (state.eye ?? 0) + me.lift + 1), me.x, me.y, m.face));
@@ -421,45 +402,6 @@ export const player = (ways: Ways) => {
     holds: input.pushed("crouch") || input.pushed("close"),
   });
   const bows = (): number => (photo.left ? 0 : dip(state.squat, crouched().slides, brow()));
-  const crouches = (): boolean => {
-    const was = state.squat;
-    state.squat = tapped(state.squat, afoot(), m);
-    if (state.squat.down && !was.down) input.walks();
-    if (state.squat.slide) rumble("landing", 0.25, 0.35, crouch.slide.lasts * 600);
-    return was.down || state.squat.down;
-  };
-  const lowers = (dt: number, runs: boolean): void => {
-    const was = state.squat,
-      facts = afoot(runs);
-    state.squat = lowered(state.squat, facts, dt);
-    if (!was.press || state.squat.press || !state.squat.down || state.squat.flat) return;
-    if (!facts.holds && was.press.up) note({ symbol: "", says: "Too low to stand up here" }, SAYS);
-    if (facts.holds && emotes.now() === null && !facts.lies)
-      note({ symbol: "", says: "Too steep to lie down here" }, SAYS);
-  };
-  const stunt = (ride: Vehicle): Now => {
-    const [ax, ay] = input.stick("look"),
-      [bx, by] = input.stick("walk"),
-      pad = input.device() === "pad",
-      brakes = pad ? input.hold("sink") > 0.5 : by < -0.3,
-      way: [number, number] = Math.hypot(ax, ay) > 0.3 ? [ax, ay] : [bx, brakes ? 1 : pad ? Math.min(0, by) : 0];
-    return { ride, speed: Math.hypot(m.vx, m.vy), air: me.lift > rest() + 0.03, hop: input.hold("jump") > 0.5, way };
-  };
-  const hops = (): void => {
-    if (!state.hop && !state.trip) {
-      state.hop = 0.001;
-      state.jumped = true;
-      if (state.stage?.act === "crouch") state.stage = null;
-      state.leap = LEAP * Math.sqrt(trained("running", "jump") * years().hop);
-      happen("jumped");
-    }
-  };
-  const bounds = (high: number): void => {
-    if (me.lift > rest() + 0.02 || m.down) return;
-    state.fall = Math.sqrt(2 * G * high);
-    me.lift += 0.01;
-    rumble("jump", 0.1, 0.25, 60);
-  };
   const spills = (row: Trick, ride: Vehicle): void => {
     const [keeps, up] = thrownBy(row),
       { vx: sx, vy: sy } = m;
@@ -469,46 +411,6 @@ export const player = (ways: Ways) => {
       m.lean < 0 ? -1 : 1,
     );
     if (!throws(sx * keeps, sy * keeps, up, undefined, false, true)) state.spilt = null;
-  };
-  const jump = () => {
-    if (state.blown !== null) return true;
-    const ride = riding();
-    if (jet.now && !photo.left) return aces.hops(input.stick("walk")[0]);
-    if (photo.left) return false;
-    if (state.drop) {
-      if (state.drop.act === "falls") {
-        state.drop = opened(state.drop);
-        hush();
-        rumble("wind", 1, 1, 420);
-      }
-      return true;
-    }
-    if (sitting.now?.seat.on?.rings && offered.within) {
-      sitting.now.seat.on.rings();
-      return true;
-    }
-    if (sitting.now) {
-      if (sitting.now.seat.on?.open === false && offered.within) sitting.now.seat.on.tries = true;
-      else sit(null);
-      return true;
-    }
-    if (ride && !m.down && tricks.press(stunt(ride))) return true;
-    if (ride && (own(ride).engine || own(ride).motor)) {
-      state.taps = own(ride).motor ? uni.uT.value : null;
-      return true;
-    }
-    if (ride) {
-      bounds(own(ride).hop);
-      return true;
-    }
-    if (me.lift > rest() + NEAR) return false;
-    if (state.squat.flat) {
-      state.squat = gotUp(state.squat, { room: headroom() });
-      return true;
-    }
-    if (state.squat.down && headroom() < crouch.stands) return true;
-    hops();
-    return true;
   };
   const plunges = (): void => {
     state.drop = dropped(m.vx, m.vy, state.fall, m.face);
@@ -1548,6 +1450,16 @@ export const player = (ways: Ways) => {
     drowned,
     dry,
     rest,
+  });
+  const { headroom, crouches, lowers, sit, stunt, hops, bounds, jump } = playerJumpingAndCrouching(state, {
+    m,
+    riding,
+    own,
+    photo,
+    sitting,
+    afoot,
+    rest,
+    indoors,
   });
   const { meets, meetsWall, struck, bump, rams } = playerCollisions(state, {
     m,
