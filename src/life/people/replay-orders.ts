@@ -1,5 +1,5 @@
 import { me, uni } from "../../base/core/runtime-globals.ts";
-import type { Order, Person } from "./crowd.ts";
+import type { Order, Person } from "./person.ts";
 import { type Act, all, near, type Scene, walks } from "./replay-script.ts";
 import type { Stage } from "./replay-stage.ts";
 

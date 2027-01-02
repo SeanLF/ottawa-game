@@ -9,7 +9,7 @@ import { peaceful } from "../../interface/command-wheel/index.ts";
 import { armOf } from "../../interface/command-wheel/slots.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
 import { again, rests as sitting } from "../../life/people/brush-off-animations.ts";
-import type { Folk, Order, Person } from "../../life/people/crowd.ts";
+import type { Folk, Order, Person } from "../../life/people/person.ts";
 import { LESSONS, pretends } from "../../life/people/pretend.ts";
 import type { Loose } from "../../life/people/runaway-horses.ts";
 import { tumbling } from "../../life/physics/city-physics-bridge.ts";

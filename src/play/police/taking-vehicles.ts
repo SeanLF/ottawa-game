@@ -9,7 +9,7 @@ import { world } from "../../base/core/world-settings.ts";
 import { CLOSED } from "../../life/aircraft/airspace-limits.ts";
 import { FIGHTER, HELI, heliOf, KINDS as PLANES } from "../../life/aircraft/helicopter-kinds.ts";
 import { jet, jets } from "../../life/aircraft/parked-aircraft.ts";
-import type { Folk, Person } from "../../life/people/crowd.ts";
+import type { Folk, Person } from "../../life/people/person.ts";
 import { busTake } from "../../life/public-transport/bus-takeover.ts";
 import type { Ride } from "../../life/traffic/ride.ts";
 import type { Small } from "../../life/traffic/rounds.ts";

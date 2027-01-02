@@ -1,6 +1,6 @@
 import { heard } from "../../base/core/hearing.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
-import type { Person } from "../../life/people/crowd.ts";
+import type { Person } from "../../life/people/person.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { panic } from "../../place/buildings/interiors/panic.ts";

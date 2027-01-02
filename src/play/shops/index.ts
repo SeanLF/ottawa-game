@@ -4,7 +4,7 @@ import { past } from "../../base/core/old-city-check.ts";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { hush, note, see, show } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
-import type { Folk, Person } from "../../life/people/crowd.ts";
+import type { Folk, Person } from "../../life/people/person.ts";
 import { utters } from "../../life/people/speech.ts";
 import type { Sign } from "../../place/buildings/building-models/shop-signs.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";

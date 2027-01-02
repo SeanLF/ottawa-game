@@ -10,7 +10,7 @@ import { world } from "../../base/core/world-settings.ts";
 import { gameOf } from "../../base/core/world-state-schema.ts";
 import type { Hit } from "../../interface/browser-page/ground-cursor.ts";
 import type { Struck } from "../../life/crashes/index.ts";
-import type { Folk } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/person.ts";
 import type { Small } from "../../life/traffic/rounds.ts";
 import type { Traffic } from "../../life/traffic/traffic.ts";
 import doorSize from "../../place/buildings/interiors/doors.json" with { type: "json" };

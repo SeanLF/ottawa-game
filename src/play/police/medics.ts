@@ -4,7 +4,7 @@ import { me, uni } from "../../base/core/runtime-globals.ts";
 import { recorded } from "../../base/sound/sample-events.ts";
 import { sounds } from "../../base/sound/synth.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
-import type { Order, Person } from "../../life/people/crowd.ts";
+import type { Order, Person } from "../../life/people/person.ts";
 import { tumbling } from "../../life/physics/city-physics-bridge.ts";
 import type { Ride } from "../../life/traffic/ride.ts";
 import { type Jet, plume } from "../../life/traffic/water-spray.ts";

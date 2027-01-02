@@ -3,7 +3,7 @@ import { me, uni } from "../../base/core/runtime-globals.ts";
 import { note } from "../../base/core/ui-store.ts";
 import { recorded } from "../../base/sound/sample-events.ts";
 import { sounds } from "../../base/sound/synth.ts";
-import type { Folk } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/person.ts";
 import type { Ride } from "../../life/traffic/ride.ts";
 import { young } from "../character/current-character.ts";
 import { sirens } from "../player/horn-and-siren.ts";

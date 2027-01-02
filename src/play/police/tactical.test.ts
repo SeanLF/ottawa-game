@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CUTS } from "../../life/people/clothes.ts";
-import type { Person } from "../../life/people/crowd.ts";
+import type { Person } from "../../life/people/person.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import { sees } from "./foot-pursuit.ts";
 import { town } from "./getaway-simulation.ts";

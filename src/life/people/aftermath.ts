@@ -6,8 +6,8 @@ import { solemn } from "../../play/emotes/crowd-replies.ts";
 import { long } from "../../play/games/zombies/infection-state.ts";
 import { isBlade } from "../../play/melee/blades.ts";
 import { bygone, cast, type Danger, type Deed, type Does, dangerOf, lastOf, table } from "./bystanders.ts";
-import type { Folk, Order, Person } from "./crowd.ts";
 import { type Harm, harmOf, mild, rises, suffers } from "./harm.ts";
+import type { Folk, Order, Person } from "./person.ts";
 import { utters } from "./speech.ts";
 import { isHeld, isLow } from "./unhoused.ts";
 

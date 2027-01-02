@@ -1,7 +1,7 @@
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { type Car, dents, wronged } from "../damage/dents-and-panes.ts";
 import { jolted } from "../damage/parked-damage.ts";
-import type { Person } from "../people/crowd.ts";
+import type { Person } from "../people/person.ts";
 import { tumbling } from "../physics/city-physics-bridge.ts";
 import { heft, share } from "../traffic/vehicle-weight.ts";
 import { bodyOf, crashing, type Other } from "./car-collisions.ts";

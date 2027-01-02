@@ -3,7 +3,7 @@ import type { Post } from "../../../base/core/body-collision.ts";
 import { json } from "../../../base/core/fetch.ts";
 import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { instancedMesh } from "../../../base/drawing/instanced-mesh.ts";
-import type { Order, Person } from "../../../life/people/crowd.ts";
+import type { Order, Person } from "../../../life/people/person.ts";
 import { headingTo } from "../../../life/people/steer.ts";
 import { crouched } from "../../player/crouch.ts";
 import type { Module } from "..";

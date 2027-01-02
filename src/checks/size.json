@@ -46,8 +46,8 @@
       "imports": 13
     },
     "src/life/people/crowd.ts": {
-      "lines": 1903,
-      "imports": 54
+      "lines": 686,
+      "imports": 44
     },
     "src/play/player/player.ts": {
       "lines": 723,

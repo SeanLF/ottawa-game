@@ -9,7 +9,8 @@ import { witness } from "../../place/street/street-life/witness.ts";
 import { today } from "../events/crowd-days/crowd-areas.ts";
 import { heard } from "../traffic/replay-page.ts";
 import { aftermath } from "./aftermath.ts";
-import { type Dog, folk, type Order, type Person, type PetOrder } from "./crowd.ts";
+import { folk } from "./crowd.ts";
+import type { Dog, Order, Person, PetOrder } from "./person.ts";
 import { drawn, season } from "./replay-company.ts";
 import { signsBy } from "./replay-streets.ts";
 

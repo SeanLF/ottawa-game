@@ -15,7 +15,7 @@ import { dents, wronged } from "../../life/damage/dents-and-panes.ts";
 import { jolted, standing } from "../../life/damage/parked-damage.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
 import { rowOf } from "../../life/people/clothes.ts";
-import type { Folk, Order, Person } from "../../life/people/crowd.ts";
+import type { Folk, Order, Person } from "../../life/people/person.ts";
 import { tumbling } from "../../life/physics/city-physics-bridge.ts";
 import { hurls } from "../../life/physics/hit-detection.ts";
 import { type BusOffer, busTake, helmed } from "../../life/public-transport/bus-takeover.ts";

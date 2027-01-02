@@ -1,7 +1,7 @@
 import { me } from "../../base/core/runtime-globals.ts";
 import { post } from "../../base/core/toast-queue.ts";
 import { note } from "../../base/core/ui-store.ts";
-import type { Folk } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/person.ts";
 import { utters } from "../../life/people/speech.ts";
 import words from "./scold.json" with { type: "json" };
 

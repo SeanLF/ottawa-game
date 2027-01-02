@@ -10,7 +10,7 @@ import { iceAt } from "../../place/sport/rinks/ice-sheets.ts";
 import { comesOut } from "../../place/street/daily-schedule/door-waiting.ts";
 import { runaway } from "../../place/street/street-life/runaway.ts";
 import { byGrave } from "../../play/police/war-memorial.ts";
-import type { Person } from "../people/crowd.ts";
+import type { Person } from "../people/person.ts";
 import { alarm } from "../traffic/alarm.ts";
 import { type Bite, mountOf, type Told } from "./animal-aggression.ts";
 import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./animal-habits.ts";

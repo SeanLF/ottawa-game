@@ -1,6 +1,6 @@
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { note, see } from "../../base/core/ui-store.ts";
-import type { Folk, Person } from "../../life/people/crowd.ts";
+import type { Folk, Person } from "../../life/people/person.ts";
 import { utters } from "../../life/people/speech.ts";
 import { CELL, heads } from "../../place/buildings/interiors/escape-routes.ts";
 import { panic } from "../../place/buildings/interiors/panic.ts";

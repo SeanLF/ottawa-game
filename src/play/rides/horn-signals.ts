@@ -7,7 +7,7 @@ import { note } from "../../base/core/ui-store.ts";
 import { world } from "../../base/core/world-settings.ts";
 import { recorded } from "../../base/sound/sample-events.ts";
 import { sounds } from "../../base/sound/synth.ts";
-import type { Folk } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/person.ts";
 import type { Traffic } from "../../life/traffic/traffic.ts";
 import { DEEP, LAMPS } from "../../place/nature/water/police-boat-model.ts";
 import { lampsOf } from "../../place/street/street-life/rescue.ts";

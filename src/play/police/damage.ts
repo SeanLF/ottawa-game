@@ -1,7 +1,7 @@
 import { Color } from "three";
 import { me, uni } from "../../base/core/runtime-globals.ts";
 import { costOf, wronged } from "../../life/damage/dents-and-panes.ts";
-import type { Order, Person } from "../../life/people/crowd.ts";
+import type { Order, Person } from "../../life/people/person.ts";
 import type { Ride } from "../../life/traffic/ride.ts";
 import { dear } from "./car-makes.ts";
 import type { Site } from "./theft-types.ts";

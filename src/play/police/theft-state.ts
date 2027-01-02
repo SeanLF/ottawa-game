@@ -1,4 +1,4 @@
-import type { Person } from "../../life/people/crowd.ts";
+import type { Person } from "../../life/people/person.ts";
 import type { Parked, Ride } from "../../life/traffic/ride.ts";
 import type { Small } from "../../life/traffic/rounds.ts";
 import type { BoatOffer } from "../../place/nature/water/boaters.ts";
