@@ -5,11 +5,12 @@ import { heeds } from "../../place/street/street-life/yield-rules.ts";
 import { spot } from "./lane-paths.ts";
 import type { Discs, Ride, Spot, Way } from "./ride.ts";
 import { AHEAD, BESIDE, CELL } from "./traffic-limits.ts";
+import type { TrafficState } from "./traffic-state.ts";
 
 interface Needs {
   rides: Ride[];
   ways: Way[];
-  clock: () => number;
+  state: TrafficState;
   chance: () => number;
   at: Spot;
   discs: Discs;
@@ -17,7 +18,7 @@ interface Needs {
   young: () => boolean;
 }
 const ROOMY = 2;
-export const rightOfWay = ({ rides, ways, clock, chance, at, discs, nose, young }: Needs) => {
+export const rightOfWay = ({ rides, ways, state, chance, at, discs, nose, young }: Needs) => {
   const yields = (
     from: {
       x: number;
@@ -58,21 +59,21 @@ export const rightOfWay = ({ rides, ways, clock, chance, at, discs, nose, young 
           r.over = 0;
         }
         r.urged = uni.uT.value + rescue.stuck;
-      } else if (uni.uT.value > (r.urged ?? 0)) r.halt = { until: clock() + rescue.stands, as: "aside" };
+      } else if (uni.uT.value > (r.urged ?? 0)) r.halt = { until: state.clock + rescue.stands, as: "aside" };
     }
   };
   const notices = (r: Ride): boolean => {
     const e = (r.eyes ??= {
-        since: clock(),
-        last: clock(),
+        since: state.clock,
+        last: state.clock,
         slow: heeds(Boolean(r.team), chance(), chance()),
         honks: false,
       }),
-      was = clock() - e.since > e.slow;
-    if (clock() - e.last > 3) e.since = clock();
-    e.last = clock();
-    const is = clock() - e.since > e.slow;
-    if (is && (!was || e.since === clock()) && r.v > 3 && !r.team) e.honks = true;
+      was = state.clock - e.since > e.slow;
+    if (state.clock - e.last > 3) e.since = state.clock;
+    e.last = state.clock;
+    const is = state.clock - e.since > e.slow;
+    if (is && (!was || e.since === state.clock) && r.v > 3 && !r.team) e.honks = true;
     return is;
   };
   const see = (r: Ride) => {

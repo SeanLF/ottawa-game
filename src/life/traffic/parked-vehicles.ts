@@ -7,7 +7,8 @@ import { alongOf, type Round } from "../people/personal-space.ts";
 import { bendy, jointInk, rearOf } from "../public-transport/articulation.ts";
 import type { Ground, Parked, Post, Ride } from "./ride.ts";
 import { lever } from "./snow-blower.ts";
-import { drive, packed, type Vehicle, type Yard } from "./vehicle-renderer.ts";
+import type { TrafficState } from "./traffic-state.ts";
+import { drive, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { stateOf } from "./wheel-parts.ts";
 
 const LEANS = 0.1,
@@ -47,10 +48,10 @@ interface Needs {
   upright: THREE.Vector3;
   axis: THREE.Vector3;
   parked: Parked[];
-  depot: () => Yard | null;
+  state: TrafficState;
   rides: Ride[];
 }
-export const parkedVehicles = ({ world, place, ray, stood, upright, axis, parked, depot, rides }: Needs) => {
+export const parkedVehicles = ({ world, place, ray, stood, upright, axis, parked, state, rides }: Needs) => {
   const stand = (): void => standsIn("street", stands());
   const lays = (one: Parked): boolean => {
     const { kind, draw, yard } = one,
@@ -82,7 +83,7 @@ export const parkedVehicles = ({ world, place, ray, stood, upright, axis, parked
           ? jointInk(one.joint, false, true)
           : !motor
             ? drive(0.5, 0.1)
-            : yard === depot()
+            : yard === state.depot
               ? lever(false, 0.5) + DARK
               : -1,
       ) as unknown as THREE.Color,
