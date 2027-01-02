@@ -11,7 +11,7 @@ import { projections } from "./projections";
 import { piecesOf, skyline } from "./skyline";
 import { towersNear } from "./towers-near.ts";
 import { tall } from "../core/solids";
-import { solidOf } from "./solid";
+import { solidOf } from "../core/blocks.ts";
 import { bannersOf, type Tower } from "./stack";
 import symbols from "./symbols.json";
 import rows from "./towers.json";

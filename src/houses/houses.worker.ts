@@ -11,7 +11,7 @@ import type { Kinds, Row } from "./shape.ts";
 import type { Field } from "../design/field.ts";
 import type { Form } from "./state.ts";
 import { topsOf } from "./tops.ts";
-import { type Sink, worked } from "./sink.ts";
+import { type Firm, type Sink, worked } from "./sink.ts";
 
 export type Told =
   | { rows: readonly Row[]; kinds: Kinds | null }
@@ -27,6 +27,7 @@ export interface Made {
   packs: Pack[];
   boards: Board[];
   tops: Field;
+  firm: Firm[];
 }
 interface Known {
   turn: number;
@@ -148,6 +149,7 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
       packs: packs(built),
       boards: built.flatMap((b) => b.sink.boards),
       tops: topsOf(built),
+      firm: told.form === "bare" ? [] : built.flatMap((b) => b.sink.firm),
     };
   postMessage(made, {
     transfer: [...buffers(made.packs), made.tops.triangles.buffer, made.tops.start.buffer, made.tops.items.buffer],

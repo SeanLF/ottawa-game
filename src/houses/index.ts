@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Block } from "../city/block";
+import { tall } from "../core/solids.ts";
 import { CELL, me, name, stands } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { type Field, heightIn } from "../design/field.ts";
@@ -15,6 +16,8 @@ import kinds from "./kinds.json" with { type: "json" };
 import { told } from "./known.ts";
 import { kindTable, rows, SURE } from "./shape";
 import { siteFrom } from "./site.ts";
+import type { Firm } from "./sink.ts";
+import { porchSolid } from "./porch.ts";
 import { skins } from "./skin";
 import { emptied, fits, type Form, type State, stateOf } from "./state.ts";
 
@@ -28,6 +31,7 @@ interface Stood {
   asked: boolean;
   boards: Board[] | null;
   tops: Field | null;
+  free: (() => void) | null;
   over: Box;
   now: THREE.Group | null;
   next: THREE.Group | null;
@@ -45,6 +49,9 @@ const meshed = ({ index, parts }: Packed, material: THREE.Material, shadow: bool
   m.receiveShadow = true;
   return m;
 };
+const BESIDE = 4,
+  standing = (firm: readonly Firm[], [x0, y0, x1, y1]: Box) =>
+    tall.add(porchSolid(firm), () => true, [x0 - BESIDE, y0 - BESIDE, x1 + BESIDE, y1 + BESIDE]);
 const ROUND = [
   [0, 0],
   [1, 0],
@@ -87,26 +94,31 @@ export const houses = (
     scene.remove(g);
     for (const m of g.children) (m as THREE.Mesh).geometry.dispose();
   };
-  worker.addEventListener("message", ({ data: { key, turn: of, form, packs, boards, tops } }: MessageEvent<Made>) => {
-    const s = up.get(key);
-    if (s?.turn !== of) return;
-    s.next = together(new THREE.Group());
-    s.next.name = "houses";
-    s.next.userData.block = key;
-    s.form = form;
-    s.boards = boards;
-    s.tops = tops;
-    s.asked = false;
-    scene.add(stands(s.next, true));
-    for (const { solid: walls, glass, panes } of packs) {
-      if (walls) s.next.add(meshed(walls, skins.walls, true));
-      if (glass) {
-        const m = meshed(glass, skins.glass, false);
-        m.userData.panes = panes;
-        s.next.add(m);
+  worker.addEventListener(
+    "message",
+    ({ data: { key, turn: of, form, packs, boards, tops, firm } }: MessageEvent<Made>) => {
+      const s = up.get(key);
+      if (s?.turn !== of) return;
+      s.next = together(new THREE.Group());
+      s.next.name = "houses";
+      s.next.userData.block = key;
+      s.form = form;
+      s.boards = boards;
+      s.tops = tops;
+      s.free?.();
+      s.free = firm.length ? standing(firm, s.over) : null;
+      s.asked = false;
+      scene.add(stands(s.next, true));
+      for (const { solid: walls, glass, panes } of packs) {
+        if (walls) s.next.add(meshed(walls, skins.walls, true));
+        if (glass) {
+          const m = meshed(glass, skins.glass, false);
+          m.userData.panes = panes;
+          s.next.add(m);
+        }
       }
-    }
-  });
+    },
+  );
   worker.addEventListener("error", (e) => {
     broken = true;
     console.warn("no photo houses", e.message);
@@ -145,6 +157,7 @@ export const houses = (
       asked: false,
       boards: null,
       tops: was?.tops ?? null,
+      free: was?.free ?? null,
       now: was?.now ?? null,
       next: null,
       lacks,
@@ -172,6 +185,7 @@ export const houses = (
       if (emptied(s.block, blocks.get(key))) {
         drop(s.now);
         drop(s.next);
+        s.free?.();
         up.delete(key);
         tell({ key, turn: s.turn, gone: true });
       }

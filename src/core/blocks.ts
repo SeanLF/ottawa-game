@@ -1,8 +1,18 @@
-import { cellOf } from "../core/cells.ts";
-import type { Edges } from "../core/room.ts";
-import { solidAt, type SolidVolume } from "../core/solid.ts";
-import { GAP, HEAD, type SolidSource, WAIST } from "../core/solids.ts";
-import type { Piece } from "./stack.ts";
+import { cellOf } from "./cells.ts";
+import type { Edges } from "./room.ts";
+import { solidAt, type SolidVolume } from "./solid.ts";
+import { GAP, HEAD, type SolidSource, WAIST } from "./solids.ts";
+
+export interface Block {
+  x: number;
+  y: number;
+  z: number;
+  turn: number;
+  w: number;
+  d: number;
+  h: number;
+  cut: number;
+}
 
 const CELL = 16,
   AREA = 128,
@@ -18,8 +28,8 @@ const CELL = 16,
     [-1, -1, 1, 0],
     [1, -1, -1, 0],
   ];
-interface Shape {
-  p: Piece;
+interface Shape<P extends Block = Block> {
+  p: P;
   c: number;
   s: number;
   volume: SolidVolume;
@@ -43,11 +53,12 @@ const sidesOf = ({ p, c, s, volume }: Shape): number[] => {
     return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.1 ? [] : [a[0], a[1], b[0], b[1], volume.bottom, volume.top, 0, 0];
   });
 };
-export const solidOf = (
-  pieces: readonly Piece[],
-  stands: (piece: Piece) => boolean = () => true,
+export const solidOf = <P extends Block>(
+  pieces: readonly P[],
+  stands: (piece: P) => boolean = () => true,
+  holds: (piece: P) => boolean = () => true,
 ): SolidSource & { refresh: (moving: boolean) => void } => {
-  const all = pieces.map((p): Shape => {
+  const all = pieces.map((p): Shape<P> => {
       const pose = { p, c: Math.cos(p.turn), s: Math.sin(p.turn) };
       return {
         ...pose,
@@ -61,9 +72,9 @@ export const solidOf = (
         },
       };
     }),
-    cells = new Map<number, Shape[]>(),
+    cells = new Map<number, Shape<P>[]>(),
     areas = new Map<number, Edges>(),
-    none: Shape[] = [],
+    none: Shape<P>[] = [],
     cell = (v: number) => Math.floor(v / CELL);
   for (const one of all) {
     const { p, c, s } = one,
@@ -78,14 +89,17 @@ export const solidOf = (
       }
   }
   let changes = false;
-  const here = (x: number, y: number): readonly Shape[] => cells.get(cellOf(cell(x), cell(y))) ?? none;
+  const here = (x: number, y: number): readonly Shape<P>[] => cells.get(cellOf(cell(x), cell(y))) ?? none;
   const area = (i: number, j: number): Edges => {
     const x = (i + 0.5) * AREA,
       y = (j + 0.5) * AREA;
     return {
       edges: Float32Array.from(
         all
-          .filter(({ p, r }) => stands(p) && Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) < AREA / 2 + REACH + r)
+          .filter(
+            ({ p, r }) =>
+              stands(p) && holds(p) && Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) < AREA / 2 + REACH + r,
+          )
           .flatMap(sidesOf),
       ),
     };

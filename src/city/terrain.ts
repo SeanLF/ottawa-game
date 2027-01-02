@@ -103,7 +103,9 @@ export const terrain = (blocks: Map<string, Block>, put: Put) => {
       foot = tall.here(x, y) ? height(x, y) : null;
     if (foot === null) return own;
     const top = tall.top(x, y, foot + up, own > 0) - foot;
-    return up > HIGH && own > 0 && put.stands(x, y) === "model" ? Math.max(0, top) : Math.max(own, top);
+    return up > HIGH && own > 0 && put.stands(x, y) === "model" && tall.building(x, y)
+      ? Math.max(0, top)
+      : Math.max(own, top);
   };
   const above = (x0: number, y0: number, x1: number, y1: number): number => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4) + 1;

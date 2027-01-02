@@ -179,6 +179,7 @@ const firmed = (
   return {
     box: [min.x, min.y, max.x, max.y],
     solid: {
+      whole: true,
       top: (x, y, z, housed) => {
         const k = cell(x, y);
         return k >= 0 && (housed || z > from[k]) ? (solidAt(surface, { x, y })?.standing ?? -Infinity) : -Infinity;

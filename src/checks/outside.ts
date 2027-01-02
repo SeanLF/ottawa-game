@@ -25,6 +25,7 @@ import { abutments } from "../bridge/abutment.ts";
 import type { Edge } from "../bridge/parapet.ts";
 import { nearestPoint } from "../core/solid.ts";
 import { railEdges } from "../core/rail.ts";
+import type { Firm } from "../houses/sink.ts";
 import { differences, type Difference, type Triangle } from "./solids.ts";
 
 const ROW = 8,
@@ -36,7 +37,11 @@ const solidsIn = (kind: string, edges: ArrayLike<number>): Solid[] =>
     return { kind, line: [ax, ay, bx, by], foot: base + lifted, tall: high - lifted };
   });
 const BROAD = new Set(["abutment", "edge", "landmark rail"]);
-export const compared = (place: string, solids: readonly Solid[], drawn: Triangle[]): Difference[] =>
+export const compared = (
+  place: string,
+  solids: readonly (Solid & { elsewhere?: boolean })[],
+  drawn: Triangle[],
+): Difference[] =>
   [...Map.groupBy(solids, ({ kind }) => kind)].flatMap(([what, own]) =>
     differences({
       hall: place,
@@ -83,6 +88,18 @@ export const bridgeSolids = (d: Built, all: readonly Built[] = [d]): Solid[] => 
   ...solidsIn("truss", railsOf([{ ...d, rings: [] }])),
   ...solidsIn("abutment", endsOf([d])),
 ];
+export const porchSolids = (firm: readonly Firm[]): (Solid & { elsewhere?: boolean })[] =>
+  firm
+    .filter(({ kind }) => kind !== "step")
+    .map(({ kind, x, y, z, turn, w, d, h }) => {
+      const slab = kind === "floor",
+        way = w >= d ? turn : turn + Math.PI / 2,
+        half = Math.max(w, d) / 2,
+        out = slab ? d / 2 : 0,
+        [mx, my] = [x + Math.sin(turn) * out, y - Math.cos(turn) * out],
+        [c, s] = [Math.cos(way) * half, Math.sin(way) * half];
+      return { kind: "porch", line: [mx - c, my - s, mx + c, my + s], foot: z, tall: h, elsewhere: slab };
+    });
 export const stairSolids = (s: Spiral): Solid[] => solidsIn("rail", railings(s));
 interface Level {
   rings: readonly (readonly (readonly number[])[])[];

@@ -5,6 +5,7 @@ export interface SolidSource {
   under: (x: number, y: number, z: number) => number;
   near: (x: number, y: number) => Edges;
   holds: (x: number, y: number, z: number) => boolean;
+  whole?: true;
 }
 export type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 interface Source {
@@ -49,10 +50,20 @@ export const solids = () => {
       }
   };
   return {
-    add: (solid: SolidSource, stands: () => boolean, box: Box = [-Infinity, -Infinity, Infinity, Infinity]): void => {
+    add: (
+      solid: SolidSource,
+      stands: () => boolean,
+      box: Box = [-Infinity, -Infinity, Infinity, Infinity],
+    ): (() => void) => {
       const source = { solid, box, stands, active: false };
       all.push(source);
       index(source);
+      return () => {
+        for (const list of [all, broad, ...grid.values()]) {
+          const k = list.indexOf(source);
+          if (k >= 0) list.splice(k, 1);
+        }
+      };
     },
     settle: (x: number, y: number, z: number): void => {
       for (const source of all) source.active = source.stands();
@@ -60,6 +71,8 @@ export const solids = () => {
         if (source.active && within(source.box, x, y, 0) && source.solid.holds(x, y, z)) source.active = false;
     },
     here: (x: number, y: number): boolean => nearby(x, y).some(({ active, box }) => active && within(box, x, y, 0)),
+    building: (x: number, y: number): boolean =>
+      nearby(x, y).some(({ active, solid, box }) => active && solid.whole === true && within(box, x, y, 0)),
     top: (x: number, y: number, z: number, housed = false): number => {
       let best = -Infinity;
       for (const { active, solid, box } of nearby(x, y))

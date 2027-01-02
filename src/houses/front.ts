@@ -6,7 +6,7 @@ import { type Hole, hood, outline, pierced, reveal, topAt, window } from "./open
 import type { Room } from "./lot.ts";
 import type { Face, Storey, Unit } from "./shape.ts";
 import { pillar, shopfront } from "../old/shopfront.ts";
-import { box, dim, dyed, flat, type Frame, named, pane, rect, type Sink, type Tone } from "./sink.ts";
+import { box, dim, dyed, type Firm, flat, type Frame, held, named, pane, rect, type Sink, type Tone } from "./sink.ts";
 import { MARGIN } from "../core/openings.ts";
 
 export interface Stand {
@@ -607,7 +607,18 @@ const swags = (s: Sink, f: Frame, { tall, each, tone: hex }: NonNullable<Face["s
       box(s, f, u - 0.1, u + 0.1, v + tall * 0.3, v + tall * 0.86, 0, 0.08, tone);
   }
 };
-const RAIL = { high: 0.9, thick: 0.08, in: 0.17, each: 0.17, bar: 0.05, gap: 0.75, step: 0.16, tread: 0.34 };
+const RAIL = {
+  high: 0.9,
+  thick: 0.08,
+  in: 0.17,
+  each: 0.17,
+  bar: 0.05,
+  gap: 0.75,
+  post: 0.2,
+  foot: [0.06, 0.13],
+  step: 0.16,
+  tread: 0.34,
+};
 const doorOf = ({ ground: { units }, each }: Face, u0: number, u1: number, a: number, b: number): number => {
   let u = u0;
   for (const { unit, wide } of along(units, u1 - u0, each)) {
@@ -616,6 +627,10 @@ const doorOf = ({ ground: { units }, each }: Face, u0: number, u1: number, a: nu
     u += wide;
   }
   return (a + b) / 2;
+};
+const bars = (from: number, to: number, each: number): number[] => {
+  const n = Math.max(2, Math.round((to - from) / each));
+  return Array.from({ length: n - 1 }, (_, k) => from + ((to - from) * (k + 1)) / n);
 };
 const porch = (
   s: Sink,
@@ -634,37 +649,46 @@ const porch = (
     b = at.u0 + long * p.span[1] - 0.05,
     d = p.deep,
     n = Math.max(1, Math.round((b - a) / 2.6)),
-    low = at.ground + 0.32;
-  if (p.posts) box(s, f, a, b, at.ground - 0.4, low, 0, d, floor);
-  const rail = (u0: number, u1: number, v: number) => {
+    low = at.ground + 0.32,
+    door = Math.min(b - RAIL.gap, Math.max(a + RAIL.gap, entry(a, b)));
+  const firm = (kind: Firm["kind"], at: Parameters<typeof held>[3], colour = tone) => {
+      box(s, f, ...at, colour);
+      held(s, f, kind, at);
+    },
+    rail = (u0: number, u1: number, v: number) => {
       if (u1 - u0 < 0.3) return;
-      box(s, f, u0, u1, v + RAIL.high - 0.07, v + RAIL.high, d - RAIL.in, d - RAIL.in + RAIL.thick, tone);
-      if (at.fine)
-        for (let u = u0 + RAIL.each; u < u1 - 0.1; u += RAIL.each)
-          rect(s, f, u, u + RAIL.bar, v, v + RAIL.high - 0.06, d - 0.12, tone);
+      const [d0, d1] = [d - RAIL.in, d - RAIL.in + RAIL.thick];
+      box(s, f, u0, u1, v + RAIL.high - 0.07, v + RAIL.high, d0, d1, tone);
+      held(s, f, "rail", [u0, u1, v, v + RAIL.high, d0, d1]);
+      if (!at.fine) return;
+      box(s, f, u0, u1, v + RAIL.foot[0], v + RAIL.foot[1], d0, d1, tone);
+      for (const u of bars(u0, u1 - RAIL.bar, RAIL.each))
+        rect(s, f, u, u + RAIL.bar, v, v + RAIL.high - 0.06, d - 0.12, tone);
     },
     ends = (v: number) => {
       for (const u of [a + 0.06, b - 0.06 - RAIL.thick]) {
         box(s, f, u, u + RAIL.thick, v + RAIL.high - 0.07, v + RAIL.high, 0, d - RAIL.in, tone);
-        if (at.fine)
-          for (let q = 0.2; q < d - 0.25; q += RAIL.each * 2)
-            box(s, f, u, u + RAIL.bar, v, v + RAIL.high - 0.06, q, q + RAIL.bar, tone);
+        held(s, f, "rail", [u, u + RAIL.thick, v, v + RAIL.high, 0, d - RAIL.in]);
+        if (!at.fine) continue;
+        box(s, f, u, u + RAIL.thick, v + RAIL.foot[0], v + RAIL.foot[1], 0, d - RAIL.in, tone);
+        for (const q of bars(0, d - RAIL.in, RAIL.each * 2))
+          box(s, f, u, u + RAIL.bar, v, v + RAIL.high - 0.06, q, q + RAIL.bar, tone);
       }
-    };
+    },
+    clear = (u: number): number =>
+      p.rail && u + RAIL.post > door - RAIL.gap && u < door + RAIL.gap
+        ? u + RAIL.post / 2 < door
+          ? Math.max(a, door - RAIL.gap - RAIL.post)
+          : Math.min(b - RAIL.post, door + RAIL.gap)
+        : u;
+  if (p.posts) firm("floor", [a, b, at.ground - 0.4, low, 0, d], floor);
   if (p.posts && p.rail) {
-    const door = Math.min(b - RAIL.gap, Math.max(a + RAIL.gap, entry(a, b)));
     rail(a + 0.1, door - RAIL.gap, low);
     rail(door + RAIL.gap, b - 0.1, low);
     ends(low);
-    box(
-      s,
-      f,
-      door - RAIL.gap,
-      door + RAIL.gap,
-      at.ground - 0.4,
-      at.ground + RAIL.step,
-      d,
-      d + RAIL.tread,
+    firm(
+      "step",
+      [door - RAIL.gap, door + RAIL.gap, at.ground - 0.4, at.ground + RAIL.step, d, d + RAIL.tread],
       dim(floor, 0.9),
     );
   }
@@ -672,18 +696,13 @@ const porch = (
     const v0 = k ? first + (k - 1) * each + 0.1 : low,
       v1 = p.posts ? first + k * each - 0.12 : at.ground + 2.85;
     if (p.posts)
-      for (let j = 0; j <= n; j += 1) {
-        const u = a + ((b - a - 0.2) * j) / n;
-        box(s, f, u, u + 0.2, v0, v1, d - 0.24, d - 0.04, tone);
-      }
-    if (k && p.rail) {
+      for (const u of new Set(Array.from({ length: n + 1 }, (_, j) => clear(a + ((b - a - RAIL.post) * j) / n))))
+        firm("post", [u, u + RAIL.post, v0, v1, d - 0.24, d - 0.04]);
+    if (k) {
       rail(a + 0.1, b - 0.1, v0);
       ends(v0);
-    } else if (k) {
-      box(s, f, a, b, v0 + 0.85, v0 + 0.93, d - 0.17, d - 0.09, tone);
-      if (at.fine) for (let u = a + 0.2; u < b - 0.1; u += 0.17) rect(s, f, u, u + 0.05, v0, v0 + 0.86, d - 0.12, tone);
     }
-    box(s, f, a - 0.05, b + 0.05, v1, v1 + 0.22, 0, d + 0.05, tone);
+    firm("floor", [a - 0.05, b + 0.05, v1, v1 + 0.22, 0, d + 0.05]);
   }
   const v = p.posts ? first + (p.up - 1) * each + 0.1 : at.ground + 3.05;
   flat(
