@@ -22,9 +22,9 @@ const root = join(import.meta.dirname, "..", ".."),
     const rest = map.slice(start + heading.length),
       end = rest.search(/\n## /),
       body = end < 0 ? rest : rest.slice(0, end);
-    return body.split("\n").filter((line) => /^\| `[^`]+` \|/.test(line));
+    return body.split("\n").filter((line) => /^\| `[^`]+` *\|/.test(line));
   },
-  first = (row: string): string => /^\| `([^`]+)` \|/.exec(row)?.[1] ?? "";
+  first = (row: string): string => /^\| `([^`]+)` *\|/.exec(row)?.[1] ?? "";
 
 test("every folder has exactly one row under its layer", () => {
   const seen = new Map<string, string>();
