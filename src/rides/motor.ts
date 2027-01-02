@@ -145,7 +145,7 @@ export const motor = async (scene: THREE.Scene, { model, paint = "#8d9499", knoc
         roll,
         hauls(make.id, steer(move, base)),
         plough ? lever(stops, 1) : stops ? 1 : 0,
-      ) as unknown as THREE.Color,
+      ),
     );
     body.end();
   };

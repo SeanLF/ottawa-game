@@ -128,6 +128,6 @@ export const carriage = async (
       dt,
     );
     cars.setGeometryIdAt(0, shapeAt[kind * 2]).setMatrixAt(0, place);
-    cars.setColorAt(0, tone.set(packed(colour.set(p.paint ?? paint)), roll, team.turn, 0) as unknown as THREE.Color);
+    cars.setColorAt(0, tone.set(packed(colour.set(p.paint ?? paint)), roll, team.turn, 0));
   };
 };
