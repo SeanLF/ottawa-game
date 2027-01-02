@@ -781,7 +781,6 @@ const paces = turns(requestAnimationFrame, () => curtain.phase !== "open");
 const city = growth(blocks, {
   raise: raising({
     scene,
-    blocks,
     known,
     laid,
     block: doors.block,

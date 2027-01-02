@@ -6,7 +6,7 @@ import { world } from "../core/world";
 import { corrected, huts } from "./shops.ts";
 import * as THREE from "three";
 import { gather, release } from "../draw/batch";
-import { type Beside, roofOf, wallDepth, wallMaterial } from "../buildings/buildings";
+import { roofOf, wallDepth, wallMaterial } from "../buildings/buildings";
 import { blank, CELL, floats, HALF, me, mesh, opaque, stands, uni } from "../core/core";
 import { spare, tablet } from "../detail/settings";
 import { overhead, spanned } from "../bridge/decks";
@@ -52,7 +52,7 @@ import { water } from "../water/water";
 import { ASHLAR } from "../water/kinds";
 import { built } from "../water/stone";
 import { BOTH, face, heap } from "../water/sweep";
-import { pieces, SIDES } from "./cut";
+import { pieces } from "./cut";
 import { bankOf } from "./bank";
 import { halved, hasBlue } from "./channels.ts";
 import { groundMaterial } from "./look";
@@ -188,7 +188,6 @@ interface Ways {
   };
   kinds: Record<string, number>;
   books: Buildings;
-  at: (i: number, j: number) => Pick<Block, "air" | "haveAir"> | undefined;
   turn: () => Promise<void>;
 }
 let mainWays: Lane[] | null = null;
@@ -218,13 +217,6 @@ const wetIn =
   (pond: Wet): Wet =>
   (x, y) =>
     pond(x, y) ?? pondAt(x, y);
-const seesBeside = (round: Beside, i: number, j: number, at: Ways["at"]) => (): void => {
-  for (let k = 1; k < SIDES.length; k += 1) {
-    const t = at(i + SIDES[k][0], j + SIDES[k][1]);
-    round.photos.value[k - 1] = t?.air.value ?? blank;
-    round.have.value[k - 1] = t?.haveAir.value ?? 0;
-  }
-};
 const wallsIn =
   ({
     W,
@@ -293,7 +285,7 @@ const laps = () => {
 export const raise = async (
   i: number,
   j: number,
-  { scene, marks, kinds, books, read, at: beside, turn }: Ways,
+  { scene, marks, kinds, books, read, turn }: Ways,
   was?: Block,
 ): Promise<Block> => {
   const lap = laps();
@@ -493,22 +485,10 @@ export const raise = async (
         rn.push(0, 1, 0);
       }
   }
-  const round: Beside = {
-    photos: { value: SIDES.slice(1).map(() => blank) },
-    have: { value: SIDES.slice(1).map(() => 0) },
-  };
   await turn();
   const cap = ra.length
-    ? mesh(
-        ra,
-        null,
-        { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] },
-        roofOf(plot, round),
-        wallDepth,
-        true,
-      )
+    ? mesh(ra, null, { how: [rh, 4], who: [rw, 4], mid: [rm, 2], normal: [rn, 3] }, roofOf(plot), wallDepth, true)
     : null;
-  if (cap) cap.onBeforeRender = seesBeside(round, i, j, beside);
   if (cap) group.add(cap);
   const ga: number[] = [],
     gi: number[] = [],
@@ -715,7 +695,7 @@ export const raze = (tile: Block, scene: THREE.Scene) => {
   scene.remove(tile.group);
   for (const h of tile.held) release(h);
   if (tile.sign) {
-    tile.group.remove(tile.sign);
+    tile.sign.removeFromParent();
     tile.sign.userData.done();
     tile.sign = null;
   }
