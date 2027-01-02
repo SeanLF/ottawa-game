@@ -13,6 +13,7 @@ import { uni } from "../core/core";
 import { cleared } from "../winter/cleared.ts";
 import { now } from "../draw/blocks/now.ts";
 import type { Light } from "../sky/light";
+import { CityDrawing, drawsNow, type Insides, inOrder, recordsAgain } from "./drawing.ts";
 import { dresser, missing } from "./dress";
 import { atMost, flight } from "./flight";
 import { goneFrom } from "./gone.ts";
@@ -22,14 +23,15 @@ import most from "./kept.json" with { type: "json" };
 import { unlessLeft } from "./left.ts";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
-import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
+import { compilePassObjects } from "./ahead.ts";
+import { doorways, once, RoomPass, TONE } from "./pipe";
 import { inPortions } from "./portions.ts";
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { inTurn, together } from "./room-shaders.ts";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
-import { spare } from "../detail/settings.ts";
+import { spare, still } from "../detail/settings.ts";
 import { able } from "../packed/holding.ts";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
@@ -43,10 +45,22 @@ import { oldHere } from "./years";
 type Frame = Picture<THREE.Scene, THREE.PerspectiveCamera>;
 type City = CityView<THREE.Scene, THREE.PerspectiveCamera>;
 type Draw = Parameters<THREE.WebGPURenderer["renderObject"]>;
+type Ordered = (
+  opaque: { material: THREE.Material }[],
+  camera: THREE.Camera,
+  scene: THREE.Scene,
+  lights: unknown,
+  pass?: string,
+) => void;
 class Renderer extends THREE.WebGPURenderer {
   declare deferShaderBuilds: boolean;
   declare _shaderBuildQueue: ReadonlyMap<unknown, unknown>;
   declare _pipelines: { isReady: (object: unknown) => boolean };
+  declare _renderBundles: (bundles: object[], scene: THREE.Scene, lights: unknown) => void;
+  declare _renderObjects: Ordered;
+  declare _currentRenderContext: object;
+  declare _bindings: Insides["_bindings"];
+  declare backend: THREE.WebGPURenderer["backend"] & Insides["backend"] & { device?: GPUDevice };
   dress: ReturnType<typeof dresser> | null = null;
   playing = false;
   override renderObject(...[object, scene, camera, geometry, material, ...rest]: Draw): void {
@@ -61,6 +75,24 @@ class Renderer extends THREE.WebGPURenderer {
     });
   }
 }
+const { _renderObjects: objects, _renderBundles: bundles } = Renderer.prototype;
+Object.assign(Renderer.prototype, {
+  _renderBundles(this: Renderer, ...args: Parameters<Renderer["_renderBundles"]>): void {
+    bundles.apply(this, args);
+    drawsNow(this.backend.get(this._currentRenderContext));
+  },
+  _renderObjects(this: Renderer, ...[opaque, camera, scene, lights, pass]: Parameters<Ordered>): void {
+    inOrder(
+      opaque,
+      (some) => {
+        objects.call(this, some, camera, scene, lights, pass);
+      },
+      (some) => {
+        this._renderBundles(some, scene, lights);
+      },
+    );
+  },
+});
 const DEEP = 2,
   STEADY = 8,
   TELLS = 8000,
@@ -83,16 +115,22 @@ export const begin = async (canvas: HTMLCanvasElement) => {
     Object.assign(window, { inspector: real.inspector });
   }
   await real.init();
+  const { CityMeshlets } = still() === "meshlets" ? await import("./meshlets.ts") : { CityMeshlets: null };
+  real.drawingPipeline = CityMeshlets
+    ? new CityMeshlets((m, o, casting) => real.dress?.(m, o, casting) ?? null)
+    : new CityDrawing();
+  recordsAgain(real);
   Object.assign((viewportDepthTexture() as unknown as { defaultFramebuffer: THREE.DepthTexture }).defaultFramebuffer, {
     type: THREE.FloatType,
   });
-  const device = (real.backend as unknown as { device?: GPUDevice }).device,
+  const device = real.backend.device,
     queue = device?.queue,
     pictures = flight(DEEP, PATIENCE),
     renderer = standIn(real as THREE.WebGPURenderer),
     retired = retiring(KEPT);
   able.reads = renderer.extensions.has("WEBGL_compressed_texture_astc");
   able.packs = spare && able.reads;
+  able.basis = able.reads || real.hasFeature("texture-compression-etc2") || real.hasFeature("texture-compression-bc");
   if (device) {
     if (spare) inPortions(device);
     tellsUploads(real.info);

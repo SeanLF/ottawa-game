@@ -85,9 +85,9 @@ const sides = () => {
     z = n.z.mul(n.z);
   return { east: x.div(max(x.add(z), 0.0001)), flat: smoothstep(0.72, 0.8, abs(n.y)) };
 };
-const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => {
+const around = (map: THREE.Texture, wide: number | V2, high = wide): Node<"vec4"> => {
   const { east, flat } = sides(),
-    size = vec2(wide, high),
+    size = typeof wide === "number" ? vec2(wide, high as number) : wide,
     p = positionWorld;
   return mix(
     mix(texture(map, p.xy.div(size)), texture(map, p.zy.div(size)), east),
@@ -95,9 +95,9 @@ const around = (map: THREE.Texture, wide: number, high = wide): Node<"vec4"> => 
     flat,
   ) as Node<"vec4">;
 };
-const leaning = (map: THREE.Texture, wide: number, high: number, much: number): V3 => {
+const leaning = (map: THREE.Texture, size: V2, much: F): V3 => {
   const { east, flat } = sides(),
-    t = around(map, wide, high).xy.mul(2).sub(1).mul(much),
+    t = around(map, size).xy.mul(2).sub(1).mul(much),
     wall = vec3(t.x.mul(east.oneMinus()), t.y, t.x.mul(east));
   return normalView
     .add(cameraViewMatrix.mul(vec4(mix(wall, vec3(t.x, 0, t.y), flat), 0)).xyz)
@@ -119,18 +119,22 @@ export const coat = (
   }
   const s: Scan = scan(set),
     m = new Stuff({ side: THREE.DoubleSide }),
-    at = from ? uv().mul(vec2(from[0] / wide, from[1] / high)) : null,
-    seen = (map: THREE.Texture) => (at ? texture(map, at) : around(map, wide, high));
-  const cloth = seen(s.c).rgb.div(vec3(...(s.mean as [number, number, number]))),
+    at = from ? uv().mul(uniform(new THREE.Vector2(from[0] / wide, from[1] / high))) : null,
+    size = uniform(new THREE.Vector2(wide, high)),
+    much = uniform(bump),
+    seen = (map: THREE.Texture) => (at ? texture(map, at) : around(map, size));
+  const cloth = seen(s.c).rgb.div(uniform(new THREE.Vector3(...(s.mean as [number, number, number])))),
     form = seen(s.s),
-    { colour, rough } = weathered(world, calm(base).mul(calm(cloth, hue)), dirt, true, ledges);
+    tinted = mix(vec3(evenly(cloth)), cloth, uniform(hue)),
+    grime = typeof dirt === "number" ? uniform(dirt) : dirt,
+    { colour, rough } = weathered(world, calm(base).mul(tinted), grime, true, ledges);
   m.name = `scan ${set}`;
   const top = lying(world, {
     as,
     colour: colour.mul(mix(0.55, 1, form.r)),
-    rough: form.g.add(rough).sub(gloss).clamp(0.2, 1),
+    rough: form.g.add(rough).sub(uniform(gloss)).clamp(0.2, 1),
     high: form.b,
-    normal: (at ? normalMap(texture(s.n, at), vec2(bump)) : leaning(s.n, wide, high, bump * 0.8)) as unknown as V3,
+    normal: (at ? normalMap(texture(s.n, at), vec2(much)) : leaning(s.n, size, much.mul(0.8))) as unknown as V3,
   });
   m.colorNode = top.colour;
   m.roughnessNode = top.rough;
@@ -149,7 +153,7 @@ export const painted = (world: World, base: V3 = own(), rough = 0.42, as: Lies):
   const top = lying(world, {
     as,
     colour: mix(colour, mix(colour.mul(0.55), vec3(0.2, 0.16, 0.12), 0.25), chips.mul(0.3)),
-    rough: float(rough).add(fine.sub(0.5).mul(0.16)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
+    rough: uniform(rough).add(fine.sub(0.5).mul(0.16)).add(more).add(chips.mul(0.3)).clamp(0.18, 0.95),
     normal: bumpMap(fine, float(0.003)) as unknown as V3,
   });
   m.colorNode = top.colour;
@@ -165,8 +169,8 @@ export const metal = (world: World, base: V3 = own(), rough = 0.38, share = 0.85
     { colour, rough: more } = weathered(world, calm(base), 0.3);
   m.name = "metal";
   m.colorNode = colour.mul(sheet.mul(0.12).add(1));
-  m.roughnessNode = float(rough).add(sheet.mul(0.22)).add(grain.mul(0.12)).add(more).clamp(0.2, 0.9);
-  m.metalnessNode = float(share);
+  m.roughnessNode = uniform(rough).add(sheet.mul(0.22)).add(grain.mul(0.12)).add(more).clamp(0.2, 0.9);
+  m.metalnessNode = uniform(share);
   return m;
 };
 

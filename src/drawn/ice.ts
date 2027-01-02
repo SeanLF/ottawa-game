@@ -41,52 +41,42 @@ const dyeOf = (k: F): V3 =>
             .lessThan(2.5)
             .select(vec3(0.48, 0.76, 0.52), k.lessThan(3.5).select(vec3(0.36, 0.6, 0.92), vec3(0.74, 0.84, 0.92))),
         ),
-    ) as unknown as V3;
+    );
 const iceSurface = (): Surface =>
   Object.assign(
     new Surface("icelantern", () => {
-      const kind = varying(attribute<"vec2">("kind", "vec2")) as unknown as V2,
-        pos = positionGeometry as unknown as V3,
+      const kind = varying(attribute<"vec2">("kind", "vec2")),
+        pos = positionGeometry,
         im = referenceAttribute("instanceMatrix", "mat4") as unknown as { mul: (v: V4) => V4 },
-        here = im.mul(vec4(0, 0, 0, 1)) as unknown as V4,
-        spot = vec2(here.x, here.z.negate()) as unknown as V2,
+        here = im.mul(vec4(0, 0, 0, 1)),
+        spot = vec2(here.x, here.z.negate()),
         hue = kind.x,
         luck = kind.y,
-        noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5) as unknown as F,
-        r1 = pos.xz.length() as unknown as F,
-        candle = step(r1, float(0.0208)).mul(step(0.056, pos.y)) as unknown as F,
-        flame = candle.mul(step(0.0915, pos.y)) as unknown as F,
-        rim = smoothstep(0.178, 0.198, pos.y) as unknown as F,
-        cloud = noise(vec2(pos.x, pos.z).mul(21).add(vec2(9, 6).mul(pos.y)).add(luck.mul(31))) as unknown as F,
+        noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5),
+        r1 = pos.xz.length(),
+        candle = step(r1, float(0.0208)).mul(step(0.056, pos.y)),
+        flame = candle.mul(step(0.0915, pos.y)),
+        rim = smoothstep(0.178, 0.198, pos.y),
+        cloud = noise(vec2(pos.x, pos.z).mul(21).add(vec2(9, 6).mul(pos.y)).add(luck.mul(31))),
         veil = smoothstep(0.35, 0.95, cloud)
           .mul(0.6)
-          .add(
-            smoothstep(0.8, 0.92, noise(vec2(pos.x, pos.z).mul(130).add(vec2(90, 150).mul(pos.y)))).mul(0.4),
-          ) as unknown as F,
+          .add(smoothstep(0.8, 0.92, noise(vec2(pos.x, pos.z).mul(130).add(vec2(90, 150).mul(pos.y)))).mul(0.4)),
         tint = dyeOf(hue),
-        base = mix(
-          tint.mul(tint).mul(0.62),
-          vec3(0.8, 0.87, 0.93),
-          float(0.06).add(veil.mul(0.3)).add(rim.mul(0.45)),
-        ) as unknown as V3,
-        pixel = candle.greaterThan(0.5).select(vec3(0.86, 0.8, 0.68), base) as unknown as V3,
-        facing = normalView.dot(positionViewDirection).clamp(0, 1) as unknown as F,
-        inside = step(r1, float(0.0785)).mul(step(0.05, pos.y)) as unknown as F,
-        low = exp(pos.y.sub(0.085).div(0.062).pow(2).negate()) as unknown as F,
-        glass = mix(
-          float(0.9),
-          float(0.44),
-          facing.mul(float(1).sub(veil.mul(0.5))).mul(float(1).sub(rim)),
-        ) as unknown as F,
-        alpha = candle.greaterThan(0.5).select(float(1), glass) as unknown as F,
+        base = mix(tint.mul(tint).mul(0.62), vec3(0.8, 0.87, 0.93), float(0.06).add(veil.mul(0.3)).add(rim.mul(0.45))),
+        pixel = candle.greaterThan(0.5).select(vec3(0.86, 0.8, 0.68), base),
+        facing = normalView.dot(positionViewDirection).clamp(0, 1),
+        inside = step(r1, float(0.0785)).mul(step(0.05, pos.y)),
+        low = exp(pos.y.sub(0.085).div(0.062).pow(2).negate()),
+        glass = mix(float(0.9), float(0.44), facing.mul(float(1).sub(veil.mul(0.5))).mul(float(1).sub(rim))),
+        alpha = candle.greaterThan(0.5).select(float(1), glass),
         flick = float(0.92).add(
           now.time
             .mul(7)
             .add(luck.mul(40))
             .sin()
             .mul(now.time.mul(3.1).add(luck.mul(17)).sin().mul(0.08)),
-        ) as unknown as F,
-        warm = vec3(1, 0.56, 0.2) as unknown as V3,
+        ),
+        warm = vec3(1, 0.56, 0.2),
         candleGlow = warm
           .mul(mix(vec3(1), tint, 0.65))
           .mul(
@@ -94,19 +84,19 @@ const iceSurface = (): Surface =>
               .add(low.mul(mix(float(0.16), float(0.62), facing.mul(facing))).mul(float(1).sub(veil.mul(0.35))))
               .add(inside.mul(0.22).mul(exp(pos.y.sub(0.05).mul(-9)))),
           )
-          .mul(float(1).sub(rim.mul(0.75))) as unknown as V3,
+          .mul(float(1).sub(rim.mul(0.75))),
         glow = flame
           .greaterThan(0.5)
           .select(
             mix(vec3(0.25, 0.16, 0.07), vec3(2.2, 1.35, 0.55), now.night),
             now.night.mul(flick).mul(candle.greaterThan(0.5).select(warm.mul(0.7), candleGlow)),
-          ) as unknown as V3,
-        hidden = step(0.6, dreamAt(spot)) as unknown as F;
+          ),
+        hidden = step(0.6, dreamAt(spot));
       return {
         look: "ice",
         pixel,
         glow,
-        hole: hidden.mul(alpha) as unknown as F,
+        hole: hidden.mul(alpha),
       };
     }),
     {

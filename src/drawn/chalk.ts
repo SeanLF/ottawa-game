@@ -101,7 +101,6 @@ const paving = async (tile: Block): Promise<(x: number, y: number) => number> =>
 type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
 const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const { x, y, z, w } = uSeason.value;
   self.value.set(x, y, z, w);
@@ -122,29 +121,29 @@ const dyeOf = (k: F): V3 =>
             .lessThan(2.5)
             .select(vec3(0.48, 0.76, 0.52), k.lessThan(3.5).select(vec3(0.36, 0.6, 0.92), vec3(0.74, 0.84, 0.92))),
         ),
-    ) as unknown as V3;
+    );
 const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface => {
   const fade = uniform(0).onRenderUpdate((_, self) => {
     self.value = wash.value;
   });
   return Object.assign(
     new Surface("chalk", () => {
-      const cell = varying(attribute<"vec4">("cell", "vec4")) as unknown as V4,
-        fresh = varying(attribute<"vec2">("fresh", "vec2")) as unknown as V2,
-        at = uv() as unknown as V2,
-        local = at.mul(2).sub(1) as unknown as V2,
-        mapAt = cell.xy.add(at.mul(cell.zw)) as unknown as V2,
-        seen = texture(sheet, mapAt) as unknown as V4,
-        mapRgb = seen.rgb as unknown as V3,
-        spot = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+      const cell = varying(attribute<"vec4">("cell", "vec4")),
+        fresh = varying(attribute<"vec2">("fresh", "vec2")),
+        at = uv(),
+        local = at.mul(2).sub(1),
+        mapAt = cell.xy.add(at.mul(cell.zw)),
+        seen = texture(sheet, mapAt),
+        mapRgb = seen.rgb,
+        spot = vec2(positionWorld.x, positionWorld.z.negate()),
         ink = fresh.y,
         paint = ink.greaterThan(9.5),
         pressed = ink.greaterThan(8.5).and(paint.not()),
         light = ink.greaterThan(2.5).and(ink.lessThan(8.5)),
         deep = light.select(float(1).sub(local.length()).max(0).pow(2.2), seen.a),
         cold = frostCover("chalk", season.x),
-        flick = float(0.9).add(now.time.mul(5).add(fresh.x.mul(40)).sin().mul(0.1)) as unknown as F,
-        noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5) as unknown as F,
+        flick = float(0.9).add(now.time.mul(5).add(fresh.x.mul(40)).sin().mul(0.1)),
+        noise = (p: V2): F => mx_noise_float(p).mul(0.5).add(0.5),
         thawed = smoothstep(
           0.46,
           0.66,
@@ -152,8 +151,8 @@ const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface =>
             .mul(0.36)
             .add(noise(spot.mul(3.7)).mul(0.16))
             .add(0.5),
-        ) as unknown as F,
-        far = spot.distance(eye.xy) as unknown as F,
+        ),
+        far = spot.distance(eye.xy),
         laid = paint
           .select(
             deep.mul(0.94).mul(mix(float(1), thawed.mul(0.6), cold)),
@@ -166,41 +165,37 @@ const chalkSurface = (sheet: THREE.Texture, wash: { value: number }): Surface =>
             ),
           )
           .mul(smoothstep(0.35, 0.65, dreamAt(spot)))
-          .mul(smoothstep(FAR * 0.75, FAR, far).oneMinus()) as unknown as F,
-        most = mapRgb.r.max(mapRgb.g).max(mapRgb.b) as unknown as F,
-        least = mapRgb.r.min(mapRgb.g).min(mapRgb.b) as unknown as F,
+          .mul(smoothstep(FAR * 0.75, FAR, far).oneMinus()),
+        most = mapRgb.r.max(mapRgb.g).max(mapRgb.b),
+        least = mapRgb.r.min(mapRgb.g).min(mapRgb.b),
         white = step(0.5, ink)
           .mul(smoothstep(0.15, 0.4, most.sub(least).div(most.max(0.01))).oneMinus())
-          .mul(smoothstep(0.45, 0.7, most)) as unknown as F,
-        chalk = mix(mapRgb, ink.lessThan(1.5).select(vec3(0.17, 0.08, 0.46), vec3(0.86, 0.5, 0.03)), white).mul(
-          0.86,
-        ) as unknown as V3,
-        lain = smoothstep(0.12, 0.6, seen.r).oneMinus() as unknown as F,
-        wall = mix(smoothstep(0.15, 0.9, deep), deep.mul(4).mul(float(1).sub(deep)).add(0.28), lain).min(
-          1,
-        ) as unknown as F,
-        pressedColor = mix(vec3(0.7, 0.76, 0.85), vec3(0.27, 0.35, 0.51), wall) as unknown as V3,
-        painted = mapRgb.mul(mix(float(0.82), float(0.55), cold)) as unknown as V3,
-        pixel = light.select(vec3(0), pressed.select(pressedColor, paint.select(painted, chalk))) as unknown as V3,
+          .mul(smoothstep(0.45, 0.7, most)),
+        chalk = mix(mapRgb, ink.lessThan(1.5).select(vec3(0.17, 0.08, 0.46), vec3(0.86, 0.5, 0.03)), white).mul(0.86),
+        lain = smoothstep(0.12, 0.6, seen.r).oneMinus(),
+        wall = mix(smoothstep(0.15, 0.9, deep), deep.mul(4).mul(float(1).sub(deep)).add(0.28), lain).min(1),
+        pressedColor = mix(vec3(0.7, 0.76, 0.85), vec3(0.27, 0.35, 0.51), wall),
+        painted = mapRgb.mul(mix(float(0.82), float(0.55), cold)),
+        pixel = light.select(vec3(0), pressed.select(pressedColor, paint.select(painted, chalk))),
         glow = light.select(
           vec3(1, 0.56, 0.22)
             .mul(mix(vec3(1), dyeOf(ink.sub(3)), 0.35))
             .mul(0.8),
           vec3(0),
-        ) as unknown as V3;
+        );
       return {
         look: "piece",
         pixel,
         rough: float(0.95),
         glow,
-        hole: laid as unknown as F,
+        hole: laid,
         shape: () => {
-          const lifts = attribute<"vec4">("lifts", "vec4") as unknown as V4,
-            uvA = uv() as unknown as V2,
+          const lifts = attribute<"vec4">("lifts", "vec4"),
+            uvA = uv(),
             lift = mix(mix(lifts.x, lifts.y, uvA.x), mix(lifts.z, lifts.w, uvA.x), uvA.y).add(LIFT);
           return {
-            at: vec3(positionGeometry.x, lift, positionGeometry.z) as unknown as V3,
-            up: normalGeometry as unknown as V3,
+            at: vec3(positionGeometry.x, lift, positionGeometry.z),
+            up: normalGeometry,
           };
         },
       };
