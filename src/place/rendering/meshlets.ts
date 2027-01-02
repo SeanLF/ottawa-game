@@ -5,7 +5,7 @@ import { workerRest } from "../../base/quality/settings.ts";
 import { type Clusters, revived, shapeOf } from "./clusters.ts";
 import { readsOwn } from "./object-colour.ts";
 import { alive } from "./refresh-skipping.ts";
-import { comesBack, inside, type Known, lookOf, nearFirst, type Project } from "./render-bundles.ts";
+import { inside, isInView, type Known, lookOf, nearFirst, type Project } from "./render-bundles.ts";
 
 type Dress = (m: THREE.Material, o: THREE.Object3D, casts: boolean) => THREE.NodeMaterial | null;
 interface Batch {
@@ -84,8 +84,8 @@ export class CityMeshlets extends Meshlets {
     return mine !== null && super._isMeshlet(o, o.geometry, mine, null);
   }
 
-  private hold(bundle: THREE.BundleGroup): void {
-    const look = lookOf(bundle);
+  private hold(bundle: THREE.BundleGroup, frame: number): void {
+    const look = lookOf(bundle, frame);
     if (this.looks.has(look)) return;
     this.looks.add(look);
     for (const o of inside(bundle)) {
@@ -175,9 +175,9 @@ export class CityMeshlets extends Meshlets {
       return;
     }
     if (!object.visible) return;
-    this.hold(object);
-    if (!this._frustum.intersectsSphere(lookOf(object).ball)) return;
-    comesBack(object, camera, this.renderer?.info.frame ?? 0);
+    const frame = this.renderer?.info.frame ?? 0;
+    this.hold(object, frame);
+    if (!isInView(object, this._frustum, camera, frame)) return;
     this.taken = this.city ? this.take(object, this.city) : NONE;
     plainly.project.call(this, ...args);
     this.taken = NONE;

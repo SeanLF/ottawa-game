@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three/webgpu";
-import { comesBack, drawsNow, inOrder, lookOf } from "./render-bundles.ts";
+import { comesBack, drawsNow, inOrder, isInView, lookOf, recordAgain } from "./render-bundles.ts";
 
 const made = (): { bundle: THREE.BundleGroup; one: THREE.Mesh } => {
   const bundle = new THREE.BundleGroup(),
@@ -47,6 +47,23 @@ test("a smaller change, such as another shadow, is seen within a second", () => 
   one.castShadow = true;
   for (let k = 0; k < 24; k += 1) lookOf(bundle);
   assert.equal(bundle.version, version + 1);
+});
+
+test("a bundle already in the picture waits with its new recording until the next frame", () => {
+  const { bundle } = made(),
+    eye = new THREE.PerspectiveCamera(),
+    all = new THREE.Frustum(...Array.from({ length: 6 }, () => new THREE.Plane(new THREE.Vector3(1, 0, 0), 1000))),
+    { version } = bundle;
+  assert.equal(isInView(bundle, all, eye, 1), true);
+  recordAgain(bundle, 1);
+  assert.equal(isInView(bundle, all, eye, 1), true);
+  assert.equal(bundle.version, version);
+  isInView(bundle, all, eye, 2);
+  assert.equal(bundle.version, version + 1);
+  isInView(bundle, all, eye, 3);
+  assert.equal(bundle.version, version + 1);
+  recordAgain(bundle, 9);
+  assert.equal(bundle.version, version + 2);
 });
 
 test("the ball of a bundle holds all its things", () => {

@@ -30,6 +30,7 @@ interface Kept {
 export interface Insides {
   _bindings: { updateForRender: (item: Bundled) => void };
   backend: { get: (one: object) => Kept };
+  info: { frame: number };
 }
 const known = new WeakMap<THREE.Object3D, Known>(),
   one = new THREE.Sphere();
@@ -81,13 +82,19 @@ const learn = (bundle: THREE.BundleGroup): Known => {
     asked: bundle.id % AGAIN,
   };
 };
-export const lookOf = (bundle: THREE.BundleGroup): Known => {
+const drawnIn = new WeakMap<THREE.BundleGroup, number>(),
+  stale = new WeakSet<THREE.BundleGroup>();
+export const recordAgain = (bundle: THREE.BundleGroup, frame: number): void => {
+  if (drawnIn.get(bundle) === frame) stale.add(bundle);
+  else bundle.needsUpdate = true;
+};
+export const lookOf = (bundle: THREE.BundleGroup, frame = NaN): Known => {
   const had = known.get(bundle);
   if (had) had.asked += 1;
   if (had && !changed(had, bundle) && (had.asked % AGAIN !== 0 || had.slow === slow(bundle))) return had;
   const made = learn(bundle);
   known.set(bundle, made);
-  if (had) bundle.needsUpdate = true;
+  if (had) recordAgain(bundle, frame);
   return made;
 };
 type Bundle = { bundleGroup: THREE.BundleGroup };
@@ -121,8 +128,20 @@ const met = new WeakMap<THREE.Camera, WeakMap<THREE.BundleGroup, number>>();
 export const comesBack = (bundle: THREE.BundleGroup, camera: THREE.Camera, frame: number): void => {
   const by = met.get(camera) ?? new WeakMap<THREE.BundleGroup, number>();
   met.set(camera, by);
-  if (frame - (by.get(bundle) ?? frame) > AWAY) bundle.needsUpdate = true;
+  if (frame - (by.get(bundle) ?? frame) > AWAY) recordAgain(bundle, frame);
   by.set(bundle, frame);
+};
+export const isInView = (
+  bundle: THREE.BundleGroup,
+  view: THREE.Frustum,
+  camera: THREE.Camera,
+  frame: number,
+): boolean => {
+  if (drawnIn.get(bundle) !== frame && stale.delete(bundle)) bundle.needsUpdate = true;
+  if (!view.intersectsSphere(lookOf(bundle, frame).ball)) return false;
+  comesBack(bundle, camera, frame);
+  drawnIn.set(bundle, frame);
+  return true;
 };
 export const nearFirst = (list: unknown, eye: THREE.Vector3): void => {
   const { bundles, opaque } = list as Listed;
@@ -148,10 +167,12 @@ export class CityDrawing extends THREE.StandardDrawingPipeline {
 
   override project(...args: Project): void {
     const [object, camera] = args;
-    if (object.visible && object instanceof THREE.BundleGroup) {
-      if (!this._frustum.intersectsSphere(lookOf(object).ball)) return;
-      comesBack(object, camera, this.renderer?.info.frame ?? 0);
-    }
+    if (
+      object.visible &&
+      object instanceof THREE.BundleGroup &&
+      !isInView(object, this._frustum, camera, this.renderer?.info.frame ?? 0)
+    )
+      return;
     super.project(...args);
   }
 
@@ -168,7 +189,7 @@ export const drawsNow = (pass: Kept): void => {
   pass.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null };
 };
 export const recordsAgain = (renderer: Insides): void => {
-  const { _bindings: bindings, backend } = renderer,
+  const { _bindings: bindings, backend, info } = renderer,
     update = bindings.updateForRender.bind(bindings),
     recorded = new WeakMap<object, unknown[]>();
   bindings.updateForRender = (item) => {
@@ -178,6 +199,6 @@ export const recordsAgain = (renderer: Insides): void => {
       had = recorded.get(item);
     recorded.set(item, now);
     if ((had && now.some((group, k) => group !== had[k])) || item.version !== item.material.version || item.needsUpdate)
-      item.bundle.needsUpdate = true;
+      recordAgain(item.bundle, info.frame);
   };
 };
