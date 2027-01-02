@@ -683,4 +683,3 @@ export const folk = async (
     },
   };
 };
-export type Folk = Awaited<ReturnType<typeof folk>>;

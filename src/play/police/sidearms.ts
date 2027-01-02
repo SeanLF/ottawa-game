@@ -4,8 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { json } from "../../base/core/fetch.ts";
 import { uni } from "../../base/core/runtime-globals.ts";
 import { instancedMesh } from "../../base/drawing/instanced-mesh.ts";
-import type { Folk } from "../../life/people/crowd.ts";
-import type { Person } from "../../life/people/person.ts";
+import type { Folk, Person } from "../../life/people/person.ts";
 
 type Row = [x: number, y: number, z: number, a: number, b: number, c: number, d: number];
 const MOST = 10,

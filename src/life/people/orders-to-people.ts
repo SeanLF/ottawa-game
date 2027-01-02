@@ -1,14 +1,13 @@
 import { uni, wrap } from "../../base/core/runtime-globals.ts";
 import { inHand, trail } from "../../place/street/street-life/hand-holding.ts";
 import { alarm } from "../../play/rides/bystander-fright.ts";
-import type { Rush } from "../../play/rides/dodge-rules.ts";
 import type { CrowdState } from "./crowd-state.ts";
 import { type Fear, frighten, posture } from "./fright.ts";
 import { gait } from "./gait.ts";
 import { type Air, type Member, SLOWED } from "./habits.ts";
 import type { Company } from "./instanced-people.ts";
 import type { peopleArriving } from "./people-arriving.ts";
-import type { Order, Part, Person } from "./person.ts";
+import type { Order, Part, Person, Rush } from "./person.ts";
 import { letDown } from "./putdown.ts";
 import { waiters } from "./queue-waiters.ts";
 import { HELD_AT, isHeld } from "./unhoused.ts";

@@ -1,6 +1,5 @@
 import { me, uni } from "../../base/core/runtime-globals.ts";
-import type { Folk } from "../../life/people/crowd.ts";
-import type { Order, Person } from "../../life/people/person.ts";
+import type { Folk, Order, Person } from "../../life/people/person.ts";
 import { type Watches, watches } from "./rules.ts";
 
 const LESSON = "cheers-1",

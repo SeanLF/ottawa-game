@@ -4,7 +4,7 @@ import { way } from "../../../base/core/public-paths.ts";
 import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { layers, world } from "../../../base/core/world-settings.ts";
 import { spare, tablet } from "../../../base/quality/settings.ts";
-import { type Folk, folk } from "../../../life/people/crowd.ts";
+import { folk } from "../../../life/people/crowd.ts";
 import { crowds as companies } from "../../../life/people/scene-cache.ts";
 import { banks, type Seat } from "../../street/sitting/seat-registry.ts";
 import { comes, type Gait, gait, leaving, type Nearing, nearings, share, takes } from "./approach-prediction.ts";
@@ -41,6 +41,7 @@ import { tillAt } from "./till.ts";
 import { visitors } from "./visitors.ts";
 import { walkersNear } from "./walkers.ts";
 
+type Folk = Awaited<ReturnType<typeof folk>>;
 const BITE = 3,
   FIRST = 22,
   SOON = 4,

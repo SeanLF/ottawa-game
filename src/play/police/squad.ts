@@ -1,7 +1,6 @@
 import { wrap } from "../../base/core/angle-wrap.ts";
 import { WORN } from "../../life/people/clothes.ts";
-import type { Folk } from "../../life/people/crowd.ts";
-import type { Person } from "../../life/people/person.ts";
+import type { Folk, Person } from "../../life/people/person.ts";
 import type { Part } from "../games/zombies/gun-state.ts";
 import { rules } from "./pursuit.ts";
 

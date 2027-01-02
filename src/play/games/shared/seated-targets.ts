@@ -1,6 +1,5 @@
 import { rowOf } from "../../../life/people/clothes.ts";
-import type { Folk } from "../../../life/people/crowd.ts";
-import type { Person } from "../../../life/people/person.ts";
+import type { Folk, Person } from "../../../life/people/person.ts";
 import { hideSitter, seatKey, sitterGone } from "../../../place/street/sitting/hidden-sitters.ts";
 import { banks } from "../../../place/street/sitting/seat-registry.ts";
 import { shielded, solemn } from "../protected-places.ts";

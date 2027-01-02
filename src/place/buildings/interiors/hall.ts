@@ -6,7 +6,7 @@ import type { Stood } from "../../../base/core/outline-collision.ts";
 import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { layers, world } from "../../../base/core/world-settings.ts";
 import { spare, tablet } from "../../../base/quality/settings.ts";
-import { type Folk, folk } from "../../../life/people/crowd.ts";
+import { folk } from "../../../life/people/crowd.ts";
 import { crowds as companies } from "../../../life/people/scene-cache.ts";
 import { lends, type Seat, SITS } from "../../street/sitting/seat-registry.ts";
 import { comes, type Gait, gait, leaving, type Nearing, nearings, share, takes } from "./approach-prediction.ts";
@@ -45,6 +45,7 @@ import { type Public, visitors } from "./visitors.ts";
 import { walkersNear } from "./walkers.ts";
 import { fitted, raise, seams } from "./wall-geometry.ts";
 
+type Folk = Awaited<ReturnType<typeof folk>>;
 const HERE = [[0, 0]],
   ROUND = [...HERE, [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]];
 const BITE = 3,

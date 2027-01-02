@@ -1,6 +1,6 @@
 import { port } from "../../base/core/system.ts";
 import type { Sign } from "../../place/buildings/building-models/shop-signs.ts";
-import type { Folk } from "./crowd.ts";
+import type { Folk } from "./person.ts";
 
 type World = Parameters<typeof import("./crowd").folk>[1];
 type Posts = ReturnType<NonNullable<World["posts"]>>;

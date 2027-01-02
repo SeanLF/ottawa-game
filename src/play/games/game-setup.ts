@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { past } from "../../base/core/old-city-check.ts";
 import { CELL, me } from "../../base/core/runtime-globals.ts";
 import type { crashes } from "../../life/crashes/index.ts";
-import type { Folk } from "../../life/people/crowd.ts";
+import type { Folk } from "../../life/people/person.ts";
 import { dry } from "../../life/people/walking-ground.ts";
 import type { Transit } from "../../life/public-transport/index.ts";
 import type { Traffic } from "../../life/traffic/traffic.ts";

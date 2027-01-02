@@ -1,9 +1,7 @@
 import type { Shut } from "../../place/ground/roads/road-closures.ts";
-import type { Shy as Alarm } from "../../play/rides/bystander-fright.ts";
-import type { Rush } from "../../play/rides/dodge-rules.ts";
-import type { Gait as Hooves } from "../../play/rides/gaits.ts";
+import type { folk } from "./crowd.ts";
 import type { DogAct } from "./dogs.ts";
-import type { Nerves } from "./fright.ts";
+import type { Fear, Nerves } from "./fright.ts";
 import type { Gait } from "./gait.ts";
 import type { Member } from "./habits.ts";
 import type { Nook, Sort } from "./nooks.ts";
@@ -11,6 +9,25 @@ import type { Asks } from "./reporter-animations.ts";
 import type { Track } from "./veer.ts";
 import type { Shore } from "./walking-ground.ts";
 import type { Keeps, Shy } from "./walking-together.ts";
+
+interface Seen {
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  left: number;
+  act?: Fear;
+}
+export interface Rush {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  berth?: { from: number; wide: number; ahead: number };
+  dread?: number;
+  down?: boolean;
+}
+type Hooves = "stand" | "walk" | "trot" | "gallop";
 
 export interface Person {
   drawn?: string;
@@ -50,7 +67,7 @@ export interface Part {
   dog?: Dog;
   kid: boolean;
   nerves: Nerves;
-  seen?: Alarm;
+  seen?: Seen;
   plays: string;
   told?: Order;
   stood?: { at: Person; what: string };
@@ -127,3 +144,5 @@ export interface World extends Shore {
     fit: (x: number, y: number) => boolean,
   ) => { x: number; y: number } | null;
 }
+
+export type Folk = Awaited<ReturnType<typeof folk>>;

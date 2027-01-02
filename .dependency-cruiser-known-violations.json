@@ -2012,36 +2012,8 @@
   {
     "type": "dependency",
     "from": "src/life/people/crowd.ts",
-    "to": "src/play/rides/bystander-fright.ts",
-    "unresolvedTo": "../../play/rides/bystander-fright.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/life/people/crowd.ts",
     "to": "src/play/rides/dodge-rules.ts",
     "unresolvedTo": "../../play/rides/dodge-rules.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "life-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/life/people/crowd.ts",
-    "to": "src/play/rides/gaits.ts",
-    "unresolvedTo": "../../play/rides/gaits.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2113,6 +2085,34 @@
     "from": "src/life/people/model-viewer.ts",
     "to": "src/play/player/figure.ts",
     "unresolvedTo": "../../play/player/figure.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "life-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/life/people/orders-to-people.ts",
+    "to": "src/play/rides/bystander-fright.ts",
+    "unresolvedTo": "../../play/rides/bystander-fright.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "life-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/life/people/walking-animations.ts",
+    "to": "src/play/rides/gaits.ts",
+    "unresolvedTo": "../../play/rides/gaits.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2649,8 +2649,8 @@
   {
     "type": "dependency",
     "from": "src/place/buildings/interiors/panic.ts",
-    "to": "src/life/people/crowd.ts",
-    "unresolvedTo": "../../../life/people/crowd.ts",
+    "to": "src/life/people/person.ts",
+    "unresolvedTo": "../../../life/people/person.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3387,8 +3387,8 @@
   {
     "type": "dependency",
     "from": "src/place/nature/water/swimming.ts",
-    "to": "src/life/people/crowd.ts",
-    "unresolvedTo": "../../../life/people/crowd.ts",
+    "to": "src/life/people/person.ts",
+    "unresolvedTo": "../../../life/people/person.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3968,8 +3968,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/hand-holding.ts",
-    "to": "src/life/people/crowd.ts",
-    "unresolvedTo": "../../../life/people/crowd.ts",
+    "to": "src/life/people/person.ts",
+    "unresolvedTo": "../../../life/people/person.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3983,8 +3983,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/runaway.ts",
-    "to": "src/life/people/crowd.ts",
-    "unresolvedTo": "../../../life/people/crowd.ts",
+    "to": "src/life/people/person.ts",
+    "unresolvedTo": "../../../life/people/person.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4012,8 +4012,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/unseated.ts",
-    "to": "src/life/people/crowd.ts",
-    "unresolvedTo": "../../../life/people/crowd.ts",
+    "to": "src/life/people/person.ts",
+    "unresolvedTo": "../../../life/people/person.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4071,8 +4071,8 @@
   {
     "type": "dependency",
     "from": "src/place/street/street-life/witness.ts",
-    "to": "src/life/people/crowd.ts",
-    "unresolvedTo": "../../../life/people/crowd.ts",
+    "to": "src/life/people/person.ts",
+    "unresolvedTo": "../../../life/people/person.ts",
     "dependencyTypes": [
       "local",
       "import",

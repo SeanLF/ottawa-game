@@ -6,7 +6,7 @@ import { inPool } from "../../place/sport/rinks/pool-layouts.ts";
 import { lure, nooks } from "../../place/street/daily-schedule/index.ts";
 import { line } from "../public-transport/bus-port.ts";
 import { street } from "../traffic/system-ports.ts";
-import type { Folk } from "./crowd.ts";
+import type { Folk } from "./person.ts";
 import { chill, loads, riding, signed, still, uncovered, type Walkers, walkers } from "./port.ts";
 import { bulk } from "./runaway-horses.ts";
 
