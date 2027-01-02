@@ -39,7 +39,6 @@ import type { Over } from "./drones.ts";
 import { fetches } from "./escort-helper.ts";
 import { patience } from "./foot-pursuit.ts";
 import { ate, harm, healed, health, hearts, nipped, struck, WHOLE } from "./health.ts";
-import type { Site } from "./index.ts";
 import { custody, keeps } from "./jail-timer.ts";
 import { again, comes, gives, insurance, rules } from "./law.ts";
 import type { officers } from "./officers.ts";
@@ -51,6 +50,7 @@ import { changed, follows, type Looks, NONE, notices, pace, type Search } from "
 import { type Answer, asks, leaves as dark, dims, type End, ended, says, termOf, titled } from "./sentencing.ts";
 import type { Siege } from "./siege.ts";
 import type { whistle } from "./sounds.ts";
+import type { Site } from "./theft-types.ts";
 import { ahead, CLEAN, did, eased, fades, pass, reason, tally, waits, witnessed } from "./wanted-level.ts";
 
 const SCRAPES = 0.2;

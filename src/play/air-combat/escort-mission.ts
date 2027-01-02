@@ -8,7 +8,7 @@ import { crafts } from "../../life/aircraft/flying-physics.ts";
 import { FIGHTER } from "../../life/aircraft/helicopter-kinds.ts";
 import { FIELD, type Guest, jet, jets } from "../../life/aircraft/parked-aircraft.ts";
 import { aside } from "../police/foot-pursuit.ts";
-import type { Site } from "../police/index.ts";
+import type { Site } from "../police/theft-types.ts";
 import { fighting } from "./combat-controls.ts";
 import { arrive, type Body, type Escort, escort, escorts, flown, NONE, type Says, slot, type Wing } from "./escort.ts";
 import { playedRadio } from "./radio-signal.ts";

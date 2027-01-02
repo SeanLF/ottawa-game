@@ -31,7 +31,6 @@ import {
   waitsRound,
 } from "./foot-pursuit.ts";
 import { health, odds, where } from "./health.ts";
-import type { Site } from "./index.ts";
 import { tackle } from "./law.ts";
 import { atPeace } from "./protected-places.ts";
 import { shields } from "./shields.ts";
@@ -40,6 +39,7 @@ import { mayShoot, type Post, place, siege } from "./siege.ts";
 import type { whistle } from "./sounds.ts";
 import { armoured, shielded, tactical } from "./squad.ts";
 import { type Dive, grabs, jumps, lying, meets, type Riding, rein, rider, SADDLE, tasks } from "./tackle.ts";
+import type { Site } from "./theft-types.ts";
 import { byGrave } from "./war-memorial.ts";
 
 interface Beat {

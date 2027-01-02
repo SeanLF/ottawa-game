@@ -32,7 +32,6 @@ import type { Rack } from "../games/zombies/weapon-rack.ts";
 import { type ArmId, isArm, isBlade } from "../melee/blades.ts";
 import { barOn } from "../player/arms.ts";
 import { sneezes } from "../player/powers.ts";
-import type { Site } from "./index.ts";
 import { type Guard, indoors } from "./indoor-shooting.ts";
 import { waits } from "./jail-timer.ts";
 import { fair } from "./officer-costume.ts";
@@ -40,6 +39,7 @@ import { atPeace, noJoke, peaceAt, refusal } from "./protected-places.ts";
 import { CHILD, scold } from "./scold.ts";
 import { type Fright, PEACE, plight } from "./shots.ts";
 import type { Siege } from "./siege.ts";
+import type { Site } from "./theft-types.ts";
 import { byGrave } from "./war-memorial.ts";
 
 const REFUSES = 4000,

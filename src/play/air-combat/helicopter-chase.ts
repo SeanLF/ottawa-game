@@ -8,7 +8,7 @@ import { type Guest, jet } from "../../life/aircraft/parked-aircraft.ts";
 import type { Body } from "../games/zombies/gun-state.ts";
 import { glow, type Over } from "../police/drones.ts";
 import { aside } from "../police/foot-pursuit.ts";
-import type { Site } from "../police/index.ts";
+import type { Site } from "../police/theft-types.ts";
 import { type Him, type Hunt, hit, hunts, NONE } from "./helicopter-ai.ts";
 
 const ID = -7001,

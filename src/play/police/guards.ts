@@ -11,9 +11,9 @@ import { remarks } from "../character/costume-remarks.ts";
 import { answers } from "../emotes/crowd-replies.ts";
 import { crouched } from "../player/crouch.ts";
 import { inView } from "./despawn-rules.ts";
-import type { Site } from "./index.ts";
 import { dressed } from "./livery.ts";
 import { beat, manned, POSTS, type Post, table } from "./posts.ts";
+import type { Site } from "./theft-types.ts";
 import { rides } from "./vehicle-theft.ts";
 import { witnessed } from "./wanted-level.ts";
 

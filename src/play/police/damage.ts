@@ -4,7 +4,7 @@ import { costOf, wronged } from "../../life/damage/dents-and-panes.ts";
 import type { Order, Person } from "../../life/people/crowd.ts";
 import type { Ride } from "../../life/traffic/ride.ts";
 import { dear } from "./car-makes.ts";
-import type { Site } from "./index.ts";
+import type { Site } from "./theft-types.ts";
 import type { owners } from "./theft-victims.ts";
 import { landing, rides } from "./vehicle-theft.ts";
 

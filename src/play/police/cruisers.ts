@@ -10,13 +10,13 @@ import { sirens } from "../player/horn-and-siren.ts";
 import type { Net } from "../player/route.ts";
 import { type Hull, paceOf } from "./car-steering.ts";
 import { aside, sees } from "./foot-pursuit.ts";
-import type { Site } from "./index.ts";
 import { byLane, lanesOf } from "./lanes.ts";
 import { table } from "./posts.ts";
 import { begun, type Car, type City, drops, type Him, pursued, rules } from "./pursuit.ts";
 import type { Body } from "./ram.ts";
 import { spikes } from "./spikes.ts";
 import { carries, kits, member } from "./squad.ts";
+import type { Site } from "./theft-types.ts";
 import { byGrave } from "./war-memorial.ts";
 
 export interface Road {
