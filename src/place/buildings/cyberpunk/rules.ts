@@ -1,6 +1,6 @@
 import { MathUtils } from "three/src/math/MathUtils.js";
-import { offSegment } from "../../../base/core/solid.ts";
-import type { Light, Rgb } from "../../nature/sky/light.ts";
+import { offSegment } from "../../../base/core/solid-volume.ts";
+import type { Light, Rgb } from "../../nature/sky/sun-light.ts";
 
 export interface Zone {
   x: number;

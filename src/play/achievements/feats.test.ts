@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { restoredAs } from "../../base/core/state.ts";
+import { restoredAs } from "../../base/core/world-state-schema.ts";
 import { isDrawn } from "../../interface/hud/icon-svg.ts";
 import events from "../../life/events/events.json" with { type: "json" };
-import shows from "../../life/events/shows.json" with { type: "json" };
+import shows from "../../life/events/firework-shows.json" with { type: "json" };
 import { HALLS } from "../../place/buildings/interiors/halls.ts";
 import rides from "../player/rides.json" with { type: "json" };
 import table from "./feats.json" with { type: "json" };

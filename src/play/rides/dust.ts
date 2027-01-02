@@ -14,8 +14,8 @@ import {
   vec4,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { pieces } from "../../base/drawing/blocks/billboard.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
+import { pieces } from "../../base/drawing/shader-nodes/billboard.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 
 const MOST = 320,
   FALL = 5.2;

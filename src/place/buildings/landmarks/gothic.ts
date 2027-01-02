@@ -1,5 +1,5 @@
 import { ShapeUtils, Vector2 } from "three";
-import type { pen } from "./classic.ts";
+import type { pen } from "./classical-parts.ts";
 
 type Draw = ReturnType<typeof pen>;
 type Point = number[];

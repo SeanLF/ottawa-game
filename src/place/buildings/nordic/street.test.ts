@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Side } from "../houses/outline.ts";
-import { plotsOf } from "./plots.ts";
+import type { Side } from "../houses/footprint-sides.ts";
+import { plotsOf } from "./house-plots.ts";
 import { dress } from "./street.ts";
 
 const box = (w: number, d: number): Side[] =>

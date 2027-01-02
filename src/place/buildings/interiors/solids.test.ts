@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolved } from "../../../base/core/outlined.ts";
-import { offPosts } from "../../../base/core/room.ts";
+import { offPosts } from "../../../base/core/body-collision.ts";
+import { resolved } from "../../../base/core/outline-collision.ts";
 import { hallPlace, mallPlace, railedPlace } from "../../../checks/places.ts";
 import rows from "../../../checks/solids.json" with { type: "json" };
 import { against, type Difference, differences, grouped, type Known } from "../../../checks/solids.ts";

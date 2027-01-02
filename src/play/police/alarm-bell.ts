@@ -1,4 +1,4 @@
-import { sounds } from "../../base/sound/sounds.ts";
+import { sounds } from "../../base/sound/synth.ts";
 
 const BEEPS = 3,
   ROUND = 4,

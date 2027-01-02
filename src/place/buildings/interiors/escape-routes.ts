@@ -1,4 +1,4 @@
-import { type Field, field } from "../../../play/games/zombies/field.ts";
+import { type Field, field } from "../../../play/games/zombies/pathfinding-field.ts";
 import type { Point, Segment } from "./plan.ts";
 
 export const CELL = 0.5;

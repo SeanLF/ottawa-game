@@ -5,7 +5,7 @@ import { courtFor } from "../../place/buildings/interiors/justice.ts";
 import homes from "../../play/police/escort-rules.json" with { type: "json" };
 import { callOf } from "../../play/police/escort-rules.ts";
 import { titled } from "../../play/police/sentencing.ts";
-import { wanted } from "../sound/songs.ts";
+import { wanted } from "../sound/song-picker.ts";
 import { CITIES, LISTED } from "./city.ts";
 
 const OWN = LISTED.filter((id) => !CITIES[id].like);

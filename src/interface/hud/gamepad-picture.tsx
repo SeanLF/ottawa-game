@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useId, useRef } from "react";
 import type { Family, PadKey } from "../../base/contracts/controls.ts";
 import type { Way } from "../../base/contracts/hint.ts";
-import { isPadKey } from "../../base/controls/family.ts";
+import { isPadKey } from "../../base/controls/gamepad-types.ts";
 import { input } from "../../base/core/controls.ts";
 import { type Part, padOf, partOf, RISE } from "./gamepad-layout.ts";
 import { useFrame, useView } from "./view.ts";

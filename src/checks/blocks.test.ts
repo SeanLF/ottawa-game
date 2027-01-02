@@ -137,10 +137,14 @@ const built = async (): Promise<Record<string, Record<string, Parts>>> => {
       "pixels.worker.ts": decoded,
       "roof.worker.ts": async (what: never) => {
         const str8 = await load<{ init: () => Promise<void> }>("@matthewjacobson/str8"),
-          { lid, PLANNER } = await load<typeof import("../base/design/lid.ts")>("/src/base/design/lid.ts");
+          { lid, PLANNER } = await load<typeof import("../base/design/wasm-memory-cap.ts")>(
+            "/src/base/design/wasm-memory-cap.ts",
+          );
         await str8.init();
         lid(PLANNER);
-        return (await load<typeof import("../base/design/roofplan.ts")>("/src/base/design/roofplan.ts")).plan(what);
+        return (await load<typeof import("../base/design/roof-planner.ts")>("/src/base/design/roof-planner.ts")).plan(
+          what,
+        );
       },
       "nordic.worker.ts": async (what: never) =>
         (
@@ -155,26 +159,32 @@ const built = async (): Promise<Record<string, Record<string, Parts>>> => {
     { raise } = await load<typeof import("../place/ground/city-blocks/block.ts")>(
       "/src/place/ground/city-blocks/block.ts",
     ),
-    { buildings } = await load<typeof import("../interface/app/buildings.ts")>("/src/interface/app/buildings.ts"),
-    { landmarks } = await load<typeof import("../place/buildings/shells/landmarks.ts")>(
-      "/src/place/buildings/shells/landmarks.ts",
+    { buildings } = await load<typeof import("../interface/app/building-lookup.ts")>(
+      "/src/interface/app/building-lookup.ts",
     ),
-    { world } = await load<typeof import("../base/core/world.ts")>("/src/base/core/world.ts"),
-    { me } = await load<typeof import("../base/core/core.ts")>("/src/base/core/core.ts"),
+    { landmarks } = await load<typeof import("../place/buildings/building-models/landmarks.ts")>(
+      "/src/place/buildings/building-models/landmarks.ts",
+    ),
+    { world } = await load<typeof import("../base/core/world-settings.ts")>("/src/base/core/world-settings.ts"),
+    { me } = await load<typeof import("../base/core/runtime-globals.ts")>("/src/base/core/runtime-globals.ts"),
     { cityOf } = await load<typeof import("../base/city-styles/city.ts")>("/src/base/city-styles/city.ts"),
     { nordic } = await load<typeof import("../place/buildings/nordic/index.ts")>(
       "/src/place/buildings/nordic/index.ts",
     ),
-    { drives } = await load<typeof import("../place/ground/roads/roads.ts")>("/src/place/ground/roads/roads.ts"),
-    { aged } = await load<typeof import("../place/buildings/old-town/town.ts")>(
-      "/src/place/buildings/old-town/town.ts",
+    { drives } = await load<typeof import("../place/ground/roads/road-network.ts")>(
+      "/src/place/ground/roads/road-network.ts",
     ),
-    { netOf } = await load<typeof import("../place/buildings/old-town/net.ts")>("/src/place/buildings/old-town/net.ts"),
-    { laidOut } = await load<typeof import("../place/buildings/old-town/lots.ts")>(
-      "/src/place/buildings/old-town/lots.ts",
+    { aged } = await load<typeof import("../place/buildings/old-town/old-houses.ts")>(
+      "/src/place/buildings/old-town/old-houses.ts",
     ),
-    { groundOf } = await load<typeof import("../place/buildings/old-town/relief.ts")>(
-      "/src/place/buildings/old-town/relief.ts",
+    { netOf } = await load<typeof import("../place/buildings/old-town/street-net.ts")>(
+      "/src/place/buildings/old-town/street-net.ts",
+    ),
+    { laidOut } = await load<typeof import("../place/buildings/old-town/old-lots.ts")>(
+      "/src/place/buildings/old-town/old-lots.ts",
+    ),
+    { groundOf } = await load<typeof import("../place/buildings/old-town/old-terrain.ts")>(
+      "/src/place/buildings/old-town/old-terrain.ts",
     );
   const scene = new THREE.Scene(),
     marks = await landmarks(scene),

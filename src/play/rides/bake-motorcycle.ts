@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { MathUtils, Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { cell, type Pose, rig } from "../../life/people/pose.ts";
-import { GRIP, PEG, SEAT } from "./astride.ts";
+import { GRIP, PEG, SEAT } from "./seat-positions.ts";
 
 const [folk] = process.argv.slice(2),
   TAKE = 1,

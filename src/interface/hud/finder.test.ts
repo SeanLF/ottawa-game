@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { named } from "../../life/events/on.ts";
-import { WORLD } from "../../place/nature/distance/cover.ts";
+import { named } from "../../life/events/event-schedule.ts";
+import { WORLD } from "../../place/nature/distance/quadtree.ts";
 import type { Row as Street } from "./address.ts";
 import { alone, finder, type Row } from "./finder.ts";
 import { known } from "./known-places.ts";

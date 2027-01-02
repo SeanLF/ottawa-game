@@ -1,13 +1,13 @@
-import { me, uni } from "../../base/core/core.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
 import type { Person } from "../../life/people/crowd.ts";
 import { alarm } from "../../life/traffic/alarm.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { panic } from "../../place/buildings/interiors/panic.ts";
-import { grazed, through } from "../games/zombies/bystander.ts";
-import type { Blow, Body, Part } from "../games/zombies/gun.ts";
-import { marks } from "../games/zombies/marks.ts";
-import type { noise } from "../games/zombies/noise.ts";
-import type { Rack } from "../games/zombies/rack.ts";
+import type { Blow, Body, Part } from "../games/zombies/gun-state.ts";
+import { marks } from "../games/zombies/laser-dots.ts";
+import type { noise } from "../games/zombies/melee-sounds.ts";
+import { grazed, through } from "../games/zombies/shot-bystanders.ts";
+import type { Rack } from "../games/zombies/weapon-rack.ts";
 import type { ArmId } from "../melee/blades.ts";
 import { bell } from "./alarm-bell.ts";
 import type { Site } from "./index.ts";
@@ -132,7 +132,7 @@ export const indoors = (
   const loads = async (own: Range): Promise<void> => {
     const { scene } = own.home,
       [{ rack }] = await Promise.all([
-        import("../games/zombies/rack.ts"),
+        import("../games/zombies/weapon-rack.ts"),
         house?.souls(height()).folk?.learn("undead-4"),
         house?.souls(height()).standers?.learn("undead-4"),
       ]),

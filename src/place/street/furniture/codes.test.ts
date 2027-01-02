@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CLOTH, FLOOD, GLOW, PAINT, WOOD } from "./forms.ts";
+import { CLOTH, FLOOD, GLOW, PAINT, WOOD } from "./shape-primitives.ts";
 
 const text = (file: string): string => readFileSync(new URL(file, import.meta.url), "utf8");
 test("a flood lamp's code belongs to no other look, because the letters turned into walk signals", () => {

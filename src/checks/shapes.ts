@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Mesh as Three } from "three";
-import settings from "../base/core/outline.json" with { type: "json" };
-import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
+import settings from "../base/core/hull-slicing.json" with { type: "json" };
+import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/hull-slicing.ts";
 import { shellOf } from "../life/people/gltf-source.ts";
 import { monthsOf, type Stage, staged } from "../place/buildings/interiors/blueprint.ts";
 import {

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { stood } from "../old-town/stood.ts";
+import { stood } from "../old-town/surviving-buildings.ts";
+import type { Ring, Spot } from "./footprint-sides.ts";
+import rules from "./house-kinds.json" with { type: "json" };
+import type { Shop, Site } from "./house-lots.ts";
+import { kindTable, rows, SURE } from "./house-schema.ts";
 import type { Made, Told } from "./houses.worker.ts";
-import rules from "./kinds.json" with { type: "json" };
-import { told } from "./known.ts";
-import type { Shop, Site } from "./lot.ts";
-import type { Ring, Spot } from "./outline.ts";
-import { buffers } from "./pack.ts";
+import { buffers } from "./mesh-packing.ts";
 import expected from "./prints.json" with { type: "json" };
-import { kindTable, rows, SURE } from "./shape.ts";
+import { told } from "./taught-houses.ts";
 
 const list = rows.parse(told).filter((r) => r.sure >= SURE),
   made: Made[] = [],

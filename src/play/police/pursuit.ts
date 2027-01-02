@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { share } from "../../life/traffic/weight.ts";
+import { share } from "../../life/traffic/vehicle-weight.ts";
 import { type Motion, parked } from "../player/move.ts";
 import { type Net, smoothed } from "../player/route.ts";
 import {

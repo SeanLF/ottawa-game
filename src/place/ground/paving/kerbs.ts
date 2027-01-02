@@ -1,18 +1,18 @@
 import * as THREE from "three";
 import { cityOf } from "../../../base/city-styles/city.ts";
 import { family, type Variant } from "../../../base/contracts/material-looks.ts";
-import { CELL, me, stands } from "../../../base/core/core.ts";
-import { world } from "../../../base/core/world.ts";
-import { named } from "../../../base/drawing/blocks/named.ts";
+import { CELL, me, stands } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { meshesIn } from "../../../base/drawing/bundle-eligibility.ts";
 import { oneCopy } from "../../../base/drawing/free-after-upload.ts";
 import { resting } from "../../../base/drawing/idle-worker-pool.ts";
 import { pixels } from "../../../base/drawing/pixels.ts";
+import { named } from "../../../base/drawing/shader-nodes/material-names.ts";
 import { workerRest } from "../../../base/quality/settings.ts";
 import type { Block } from "../city-blocks/block.ts";
-import { dropLift, putLift, setLiftActive } from "./height.ts";
+import { liftRule } from "./kerb-height.ts";
 import type { Asked, Made, Shape } from "./kerbs.worker.ts";
-import { liftRule } from "./lift.ts";
+import { dropLift, putLift, setLiftActive } from "./lift-plates.ts";
 
 interface Held {
   block: Block;

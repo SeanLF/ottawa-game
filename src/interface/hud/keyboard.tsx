@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { layered, mouse } from "../../base/core/controls.ts";
-import { say } from "../../base/core/words.ts";
+import { say } from "../../base/core/translation.ts";
 import { Sf } from "./glyphs.tsx";
 import { boardOf, type KeyCap } from "./keycaps.ts";
 

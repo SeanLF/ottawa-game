@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { cityOf } from "../../base/city-styles/city.ts";
-import type { State } from "../../base/core/world.ts";
+import type { State } from "../../base/core/world-settings.ts";
 import raw from "./escort-rules.json" with { type: "json" };
 
 const n = z.number().positive(),

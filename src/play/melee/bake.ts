@@ -13,7 +13,7 @@ const [out] = process.argv.slice(2),
   round = (list: number[]): number[] => list.map((q) => +q.toFixed(4));
 if (existsSync(`${out}/${NAME}.json`))
   throw new Error(
-    `${NAME} is there already and the page may read it: choose a new name here and in src/play/melee/body.ts`,
+    `${NAME} is there already and the page may read it: choose a new name here and in src/play/melee/swing-animation.ts`,
   );
 const legs = new Set(["pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"]),
   upper = kept.flatMap((b, k) => (legs.has(body.names[b]) ? [] : [k])),

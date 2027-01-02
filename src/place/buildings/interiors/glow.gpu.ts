@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import { afterEach, expect, test, vi } from "vitest";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import type { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import type { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { deviceOf } from "../../rendering/device.ts";
 import { surfaced } from "../../rendering/surfaces.ts";
 import { glow } from "./glow.ts";

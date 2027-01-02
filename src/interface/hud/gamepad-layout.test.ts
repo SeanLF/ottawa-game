@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Family } from "../../base/contracts/controls.ts";
 import { type PadKey, padButtons, padSticks } from "../../base/contracts/controls.ts";
-import { glyphs, isPadKey } from "../../base/controls/family.ts";
+import { glyphs, isPadKey } from "../../base/controls/gamepad-types.ts";
 import { outlineOf, type Point, padOf, partOf, rim } from "./gamepad-layout.ts";
 
 const families: Family[] = ["playstation", "xbox", "nintendo", "plain"],

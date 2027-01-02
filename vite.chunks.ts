@@ -17,7 +17,7 @@ const SMALLEST = 40_000,
     harbour: [
       "src/place/buildings/old-town/harbour.json",
       "src/place/buildings/old-town/harbour.ts",
-      "src/place/buildings/old-town/lots.ts",
+      "src/place/buildings/old-town/old-lots.ts",
     ],
   },
   modules = (files: readonly string[]): Set<string> =>

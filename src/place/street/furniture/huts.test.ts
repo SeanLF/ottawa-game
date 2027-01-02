@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { meetsPart } from "./aimed.ts";
+import { meetsPart } from "./aimed-surface.ts";
+import { forms, works } from "./construction-works.ts";
 import { huts } from "./huts.ts";
-import { forms, works } from "./works.ts";
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
   SIZES = {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { type Box, solids } from "../../base/core/solids.ts";
+import { type Box, solids } from "../../base/core/solid-registry.ts";
 import { carries, SOLE, STEP, underfoot } from "../../play/player/treads.ts";
 import { passes } from "../../play/player/wall-clearance.ts";
 import data from "./items.json" with { type: "json" };

@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as THREE from "three/webgpu";
 import { expect, test } from "vitest";
 import { able } from "../../../base/asset-loading/compressed-textures.ts";
-import { lifts } from "../../../base/core/core.ts";
+import { lifts } from "../../../base/core/runtime-globals.ts";
 import { standIn } from "../../rendering/standin.ts";
 import { furnishing } from "./furnishing-loader.ts";
 import { onGpu } from "./gpu-test-setup.ts";

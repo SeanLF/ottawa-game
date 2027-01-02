@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestIn } from "../../../base/core/outlined.ts";
+import { nearestIn } from "../../../base/core/outline-collision.ts";
 import { ground as standsOf } from "./collision-posts.ts";
 import { drawing } from "./drawing.ts";
 import { guests } from "./guests.ts";

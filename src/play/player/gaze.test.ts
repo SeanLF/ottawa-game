@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrap } from "../../base/core/angle.ts";
-import { aloft, type Helm } from "../../life/aircraft/run.ts";
-import { aerobatic, over } from "../../life/aircraft/stunts.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { aerobatic, over } from "../../life/aircraft/aerobatics.ts";
+import { aloft, type Helm } from "../../life/aircraft/flying-physics.ts";
 import { gaze } from "./gaze.ts";
 
 const DT = 1 / 60;

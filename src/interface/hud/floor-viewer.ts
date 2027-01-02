@@ -1,5 +1,5 @@
-import { toLngLat, toLocal } from "../../base/core/frame.ts";
-import { see, show } from "../../base/core/view.ts";
+import { toLngLat, toLocal } from "../../base/core/map-frame.ts";
+import { see, show } from "../../base/core/ui-store.ts";
 import { aside, covers } from "../../place/buildings/interiors/drawing.ts";
 import type { Plan } from "../../place/buildings/interiors/plan.ts";
 import type { Pane, Seen } from "./map-interface.ts";

@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { cityOf, clockFor, openingStyle, type Scene, SOLAR, shows } from "../city-styles/city.ts";
-import { me, uni } from "../core/core.ts";
-import { world } from "../core/world.ts";
+import { me, uni } from "../core/runtime-globals.ts";
+import { world } from "../core/world-settings.ts";
 import { drifted, edgeSide, end, front, mayStart, warmLimit } from "./wave.ts";
 
 type Settings = Parameters<Parameters<typeof world.on>[0]>[0];

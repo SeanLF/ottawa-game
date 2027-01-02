@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { cameraPosition, dot, float, instanceIndex, normalize, vec2 } from "three/tsl";
-import { me } from "../../../base/core/core.ts";
-import { billboard, flock } from "../../../base/drawing/blocks/billboard.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { type Lit, sweeping } from "./sweeps.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { billboard, flock } from "../../../base/drawing/shader-nodes/billboard.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { type Lit, sweeping } from "./searchlights.ts";
 
 const MOST = 48;
 const flares = () =>

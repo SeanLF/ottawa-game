@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { me, uni } from "../../../base/core/core.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { twin } from "../../../base/drawing/material-clone.ts";
 import { dreamed } from "../../../base/drawing/wave.ts";
-import { recorded } from "../../../base/sound/recorded.ts";
-import { sounds } from "../../../base/sound/sounds.ts";
+import { recorded } from "../../../base/sound/sample-events.ts";
+import { sounds } from "../../../base/sound/synth.ts";
 import { letters, type Sign } from "./build.ts";
 import sizes from "./doors.json" with { type: "json" };
 import { type Lane, type Lanes, outOf, spotOf } from "./doorway-lanes.ts";

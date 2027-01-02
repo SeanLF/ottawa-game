@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import table from "./basin.json" with { type: "json" };
-import { docked, holds, QUAY, sides, toRing, wharfAt, yardAt } from "./dock.ts";
+import table from "./canal-basin.json" with { type: "json" };
+import { docked, holds, QUAY, sides, toRing, wharfAt, yardAt } from "./canal-dock.ts";
 import {
   barrelsAt,
   cartsAt,
@@ -15,9 +15,9 @@ import {
   solids,
   stacksOfWood,
 } from "./harbour.ts";
-import { laidOut, settled } from "./lots.ts";
-import { netOf } from "./net.ts";
-import { on as onPlot, wallsOf } from "./stock.ts";
+import { on as onPlot, wallsOf } from "./house-types.ts";
+import { laidOut, settled } from "./old-lots.ts";
+import { netOf } from "./street-net.ts";
 
 type Spot = readonly number[];
 const inside = (ring: readonly Spot[], x: number, y: number): boolean =>

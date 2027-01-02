@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Part } from "../games/zombies/gun.ts";
+import type { Part } from "../games/zombies/gun-state.ts";
 import raw from "./health.json" with { type: "json" };
 
 const amount = z.number().positive(),

@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
 import { frame } from "../../life/people/frame.ts";
-import { merged, type Shape } from "./join.ts";
+import { merged, type Shape } from "./mesh-joining.ts";
 import rows from "./parts.json" with { type: "json" };
 
 const ASIDE = 0.0325,

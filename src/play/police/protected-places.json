@@ -1,5 +1,5 @@
 {
-  "why": "Where no weapon is drawn, nobody is hit from farther off and no officer shoots: round the War Memorial and on the whole of Parliament Hill, because of what happened there in October 2014; and on 1 July everywhere in the crowd of src/life/events/mass/areas.json. `memorial`: metres round it. `hill`: its outline from the fence on Wellington Street to the river, with West Block. `crowd`: metres round the crowd of that day; nothing is stolen there either. `event`: metres round whatever is on at that hour, from Ribfest to the skating.",
+  "why": "Where no weapon is drawn, nobody is hit from farther off and no officer shoots: round the War Memorial and on the whole of Parliament Hill, because of what happened there in October 2014; and on 1 July everywhere in the crowd of src/life/events/crowd-days/crowd-areas.json. `memorial`: metres round it. `hill`: its outline from the fence on Wellington Street to the river, with West Block. `crowd`: metres round the crowd of that day; nothing is stolen there either. `event`: metres round whatever is on at that hour, from Ribfest to the skating.",
   "memorial": 70,
   "crowd": 80,
   "event": 20,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Answer } from "../life/public-transport/live.ts";
+import type { Answer } from "../life/public-transport/live-positions.ts";
 import { type Placed, to } from "./place.ts";
 
 export const FEED = "https://yowbus.ca/api/vehicles";

@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { unpack } from "../../base/asset-loading/ktx2-loader.ts";
-import { holder } from "../../base/core/holder.ts";
+import { holder } from "../../base/core/placeholder-texture.ts";
 import { phone } from "../../base/quality/settings.ts";
 import { type FineUniforms, fineUniforms } from "./face-detail.ts";
 import rows from "./heads.json" with { type: "json" };

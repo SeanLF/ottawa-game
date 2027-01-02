@@ -1,4 +1,4 @@
-import type { pen } from "./classic.ts";
+import type { pen } from "./classical-parts.ts";
 
 type Point = number[];
 export type Skin = [number, string, number[], number?];

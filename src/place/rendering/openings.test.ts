@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lights, shut } from "../../base/drawing/blocks/now.ts";
+import { lights, shut } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 import { openings, partWall } from "./openings.ts";
 
 const nodes = (root: unknown): unknown[] => {

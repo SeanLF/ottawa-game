@@ -1,5 +1,5 @@
 import { abs, attribute, float, varying, vec3 } from "three/tsl";
-import { spots, type World } from "../../base/drawing/blocks/weather.ts";
+import { spots, type World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { MARKS } from "../street/furniture/finish.ts";
 import { calm, painted } from "./city-materials.ts";
 import type { Stuff } from "./light.ts";

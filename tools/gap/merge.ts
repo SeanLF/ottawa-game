@@ -3,8 +3,8 @@ import { type Accessor, NodeIO, type Primitive } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { compactPrimitive, meshopt } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
-import { named } from "../../src/base/design/panes.ts";
-import parts from "../../src/base/design/parts.json" with { type: "json" };
+import parts from "../../src/base/design/module-geometry.json" with { type: "json" };
+import { named } from "../../src/base/design/window-grouping.ts";
 import { inSlot, type Slots } from "./cut.ts";
 import { placed, type Triple } from "./placed.ts";
 

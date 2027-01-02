@@ -1,5 +1,5 @@
-import type { Post } from "../../base/core/room.ts";
-import { roundClearance } from "../../base/core/solid.ts";
+import type { Post } from "../../base/core/body-collision.ts";
+import { roundClearance } from "../../base/core/solid-volume.ts";
 
 export type Tree = Post & { skirt?: number };
 const PUSH = 11,

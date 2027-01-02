@@ -18,8 +18,8 @@ import {
   litAt,
   nearest,
 } from "./lamps.ts";
-import { POOL } from "./parts.ts";
-import { standing } from "./pieces.ts";
+import { POOL } from "./part-layout.ts";
+import { standing } from "./random-picks.ts";
 
 const groundLight = ({ at, power, reach }: Pick<Lamp, "at" | "power" | "reach">): number =>
   (power / at[1] ** 2) * Math.max(0, 1 - (at[1] / reach) ** 4) ** 2;

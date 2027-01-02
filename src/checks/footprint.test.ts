@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { withSites } from "../place/buildings/petrol-stations/index.ts";
-import { withWorks } from "../place/street/furniture/works.ts";
-import models from "../place/street/props/models.json" with { type: "json" };
+import { withWorks } from "../place/street/furniture/construction-works.ts";
+import models from "../place/street/props/prop-schema.json" with { type: "json" };
 import { looksOf, placedIn, shapesIn, stocked } from "./drawn.ts";
 import known from "./footprint.json" with { type: "json" };
 import { type Fit, fitOf } from "./footprint.ts";

@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { uni } from "../../base/core/core.ts";
-import { share } from "../../base/core/curve.ts";
+import { share } from "../../base/core/easing.ts";
+import { uni } from "../../base/core/runtime-globals.ts";
 import { rodBetween } from "../../base/drawing/shape.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { figure } from "../player/figure.ts";
-import { about } from "../rides/board.ts";
-import { tinted } from "../rides/parts.ts";
-import type { Flyer } from "./flight.ts";
-import { aloft, solid } from "./parts.ts";
+import { tinted } from "../rides/mesh-helpers.ts";
+import { about } from "../rides/skateboard.ts";
+import type { Flyer } from "./flight-physics.ts";
+import { aloft, solid } from "./model-helpers.ts";
 
 const R = 0.6,
   PLANK = 0.1,

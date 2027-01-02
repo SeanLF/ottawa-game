@@ -17,8 +17,8 @@ import {
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { family } from "../../base/contracts/material-looks.ts";
-import { named } from "../../base/drawing/blocks/named.ts";
-import { fountainWet, spots } from "../../base/drawing/blocks/weather.ts";
+import { named } from "../../base/drawing/shader-nodes/material-names.ts";
+import { fountainWet, spots } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import told from "../street/fountains/fountain.json" with { type: "json" };
 import { stoneSkin, type World } from "./city-materials.ts";
 import { Stuff } from "./light.ts";

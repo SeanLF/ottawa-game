@@ -1,5 +1,5 @@
-import { bodyAt, type Edges, type Post, wallsNear } from "../base/core/room.ts";
-import { offSegment } from "../base/core/solid.ts";
+import { bodyAt, type Edges, type Post, wallsNear } from "../base/core/body-collision.ts";
+import { offSegment } from "../base/core/solid-volume.ts";
 import { met, over, STOREY } from "../play/player/bridge-levels.ts";
 
 export interface City {

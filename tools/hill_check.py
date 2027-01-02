@@ -90,7 +90,7 @@ def main(grow, originals, out, src):
                 trees.append(t[:2])
     things += [
         [r["x"], r["y"]]
-        for r in json.loads((src / "place/street/props/rows.json").read_text())
+        for r in json.loads((src / "place/street/props/prop-rows.json").read_text())
         if r["world"] in ("today", "both")
     ]
     lanes = []

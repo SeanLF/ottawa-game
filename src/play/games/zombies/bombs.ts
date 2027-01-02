@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { me, uni } from "../../../base/core/core.ts";
-import { toned } from "../../melee/shapes.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { toned } from "../../melee/blade-geometry.ts";
 import type { View } from "..";
-import { glare } from "./glare.ts";
 import { type Flight, flown, grenades, thrown } from "./grenades.ts";
-import type { noise } from "./noise.ts";
-import { sparks } from "./sparks.ts";
+import { sparks } from "./impact-particles.ts";
+import type { noise } from "./melee-sounds.ts";
+import { glare } from "./muzzle-glare.ts";
 
 const MOST = 4,
   OLIVE = 0x4d5236,

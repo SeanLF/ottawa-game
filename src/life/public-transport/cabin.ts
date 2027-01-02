@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { uni } from "../../base/core/core.ts";
+import { uni } from "../../base/core/runtime-globals.ts";
 import { box, join, paint, rod } from "../../base/drawing/shape.ts";
-import { dry } from "../../place/nature/winter/snowfall.ts";
-import { offered } from "../../place/street/sitting/places.ts";
+import { dry } from "../../place/nature/winter/precipitation.ts";
+import { offered } from "../../place/street/sitting/seat-registry.ts";
 import type { Section } from "./coach.ts";
-import { type Block, type Ends, INSIDE, JOINT, LID, lining, NOSE, type Paint } from "./lining.ts";
+import { type Block, type Ends, INSIDE, JOINT, LID, lining, NOSE, type Paint } from "./coach-interior.ts";
 import { CAB, FLOOR, polesOf, TOP } from "./seats.ts";
 
 const dyed = (g: THREE.BufferGeometry, tone: Paint): THREE.BufferGeometry => {

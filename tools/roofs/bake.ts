@@ -4,11 +4,11 @@ import { type Document, NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import { z } from "zod";
-import { glbCount } from "../../src/place/buildings/landmarks/lost.ts";
-import slots from "../../src/place/buildings/nordic/gen/data/slots.json" with { type: "json" };
-import type { Mesh } from "../../src/place/buildings/nordic/gen/mesh.ts";
-import { roofFinish } from "../../src/place/buildings/nordic/gen/roof-finish.ts";
-import { colour, type Slot } from "../../src/place/buildings/nordic/gen/slots.ts";
+import { glbCount } from "../../src/place/buildings/landmarks/missing-nodes.ts";
+import slots from "../../src/place/buildings/nordic/generator/data/slots.json" with { type: "json" };
+import { colour, type Slot } from "../../src/place/buildings/nordic/generator/material-slots.ts";
+import type { Mesh } from "../../src/place/buildings/nordic/generator/mesh-writer.ts";
+import { roofFinish } from "../../src/place/buildings/nordic/generator/roof-finish.ts";
 import chateau from "./chateau-laurier.json" with { type: "json" };
 import east from "./east-block.json" with { type: "json" };
 

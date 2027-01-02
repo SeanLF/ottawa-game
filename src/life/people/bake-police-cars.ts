@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { writer } from "../../../tools/models/glb.ts";
-import type { Vehicle } from "../traffic/wheels.ts";
+import type { Vehicle } from "../traffic/vehicle-renderer.ts";
 import { io, shellOf } from "./gltf-source.ts";
 import { builder, p3 } from "./shapes.ts";
 

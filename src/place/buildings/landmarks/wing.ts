@@ -1,4 +1,4 @@
-import { frameOf, type Point, pen, type Sheet, type Side, sidesOf } from "./classic.ts";
+import { frameOf, type Point, pen, type Sheet, type Side, sidesOf } from "./classical-parts.ts";
 
 const BASE = 61.4,
   TOP = 77.4,

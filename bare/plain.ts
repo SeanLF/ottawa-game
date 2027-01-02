@@ -5,10 +5,10 @@ import { attribute, cross, dFdx, dFdy, normalize, positionView, vec3 } from "thr
 import { InstancedMesh, MeshStandardNodeMaterial } from "three/webgpu";
 import { modelOf } from "../src/base/asset-loading/binary.ts";
 import { AGAIN, packed } from "../src/base/asset-loading/ktx2-loader.ts";
-import { CELL } from "../src/base/core/core.ts";
+import { CELL } from "../src/base/core/runtime-globals.ts";
 import type { Block } from "../src/place/ground/city-blocks/block.ts";
-import { plain } from "../src/place/nature/plants/common.ts";
-import { BARK, KINDS, type Kind, type Shape } from "../src/place/nature/plants/kinds.ts";
+import { plain } from "../src/place/nature/plants/plant-beds.ts";
+import { BARK, KINDS, type Kind, type Shape } from "../src/place/nature/plants/tree-kinds.ts";
 import { type Lists, lifted, shown, twoSided, wallTint } from "./shape.ts";
 
 export type Mode = "gl" | "gpu" | "clusters";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { banks, type Seat } from "../sitting/places.ts";
-import type { Group } from "./stage.ts";
+import { banks, type Seat } from "../sitting/seat-registry.ts";
+import type { Group } from "./instanced-items.ts";
 
 type Spots = Record<string, [x: number, y: number, z: number, face: number][]>;
 const LIST = "/models/kit/seats-3.json",

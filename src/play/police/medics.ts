@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { me, uni } from "../../base/core/core.ts";
-import { past } from "../../base/core/past.ts";
-import { recorded } from "../../base/sound/recorded.ts";
-import { sounds } from "../../base/sound/sounds.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { recorded } from "../../base/sound/sample-events.ts";
+import { sounds } from "../../base/sound/synth.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
 import type { Order, Person } from "../../life/people/crowd.ts";
-import { tumbling } from "../../life/physics/city.ts";
-import { type Jet, plume } from "../../life/traffic/plume.ts";
+import { tumbling } from "../../life/physics/city-physics-bridge.ts";
 import type { Ride } from "../../life/traffic/traffic.ts";
+import { type Jet, plume } from "../../life/traffic/water-spray.ts";
 import { sentFrom } from "../../place/buildings/emergency-stations/stations.ts";
 import {
   calledFor,

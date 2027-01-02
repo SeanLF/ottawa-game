@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { forecourt, TOP, treadAt } from "./forecourt.ts";
-import { sheet } from "./sheet.ts";
+import { sheet } from "./mesh-sheet.ts";
 
 test("the terrace before the Supreme Court is level within 5 cm, from the door to the head of the steps", () => {
   for (let u = -16; u <= 16; u += 0.5)

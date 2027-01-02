@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Large } from "./large.ts";
+import type { Large } from "./large-signs.ts";
 import look from "./look.json" with { type: "json" };
-import { spansOf } from "./overhead.ts";
+import { frontsOf, HUES, lampsOf, tubesOf } from "./neon-tubes.ts";
+import { spansOf } from "./overhead-cables.ts";
 import { dressed, facing, hush, mayGlow, next, zonesOf } from "./rules.ts";
 import symbols from "./symbols.json" with { type: "json" };
-import { frontsOf, HUES, lampsOf, tubesOf } from "./tubes.ts";
 
 const all = () => true,
   much = { panel: 1, blade: 0, crown: 1, corner: 1 };

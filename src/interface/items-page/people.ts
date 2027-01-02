@@ -233,7 +233,7 @@ const drawProp = async ({ scene, crew, kind, row, act, acts, x, y }: PropWork): 
 const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
   const [{ company }, { me }] = await Promise.all([
       import("../../life/people/instanced-people.ts"),
-      import("../../base/core/core.ts"),
+      import("../../base/core/runtime-globals.ts"),
     ]),
     scene = new THREE.Scene(),
     crew = await company(scene, false, () => false);
@@ -256,7 +256,7 @@ const makePerson = async (row: PersonRow): Promise<THREE.Object3D> => {
   crew.begin();
   crew.put(kind, x, y, 0, 0, 1, act, row.seed ?? 1, 0, row.ill ?? 0);
   if (row.suit === "captain-2") {
-    const { caped } = await import("../../play/flying/caped.ts"),
+    const { caped } = await import("../../play/flying/cape-wearing.ts"),
       whole = new THREE.Group();
     whole.position.set(x, 0, -y);
     whole.rotation.y = Math.PI / 2;

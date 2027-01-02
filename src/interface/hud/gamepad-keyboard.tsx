@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { glyphs } from "../../base/controls/family.ts";
+import { glyphs } from "../../base/controls/gamepad-types.ts";
 import { input } from "../../base/core/controls.ts";
 import { board, type Key, keyAt, push, rest, type Side, spotOf, step, wide } from "./gamepad-keyboard-layout.ts";
 import { Hint, Sf } from "./glyphs.tsx";

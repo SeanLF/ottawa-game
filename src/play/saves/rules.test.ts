@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { restored } from "../../base/core/state.ts";
-import { ready, settled } from "../character/recipe.ts";
+import { restored } from "../../base/core/world-state-schema.ts";
+import { ready, settled } from "../character/appearance-recipe.ts";
 import {
   AUTO,
   added,
@@ -19,7 +19,7 @@ import {
   type Save,
   unpacked,
 } from "./rules.ts";
-import { character, commit, fitted } from "./store.ts";
+import { character, commit, fitted } from "./save-storage.ts";
 
 const cupboard = (has: Record<string, string>) => {
   const all = new Map(Object.entries(has));

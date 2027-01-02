@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flooding } from "../../place/nature/water/flood.ts";
-import { boatRow, fits, type Helm, paddle, type Water } from "../../place/nature/water/helm.ts";
+import { boatRow, fits, type Helm, paddle, type Water } from "../../place/nature/water/boat-rules.ts";
+import { flooding } from "../../place/nature/water/flood-fill.ts";
 import { allowed, gap, type Him, NONE, type Out, type Patrol, patrol, patrols, struck } from "./boat-patrol.ts";
 import { GRAVE } from "./war-memorial.ts";
 

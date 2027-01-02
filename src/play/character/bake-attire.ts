@@ -6,10 +6,10 @@ import { type Extra, writer } from "../../../tools/models/glb.ts";
 import attire from "../../life/people/attire.json" with { type: "json" };
 import { lighter } from "../../life/people/coats.ts";
 import { io } from "../../life/people/gltf-source.ts";
-import { bleed } from "../../place/nature/plants/pixels.ts";
-import { type Joined, joined, type Person, type Shape, type Skull, wrapped } from "./join.ts";
+import { bleed } from "../../place/nature/plants/alpha-pixels.ts";
+import { asked, coverOf, fileOf, ready, settled, shodAs, tailor } from "./appearance-recipe.ts";
+import { type Joined, joined, type Person, type Shape, type Skull, wrapped } from "./mesh-joining.ts";
 import rows from "./parts.json" with { type: "json" };
-import { asked, coverOf, fileOf, ready, settled, shodAs, tailor } from "./recipe.ts";
 
 const [ktx, folk, sheets, to] = process.argv.slice(2),
   WIDE = 2048,

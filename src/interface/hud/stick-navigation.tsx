@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { PadKey } from "../../base/contracts/controls.ts";
-import { cap } from "../../base/controls/caps.ts";
-import { native } from "../../base/controls/console.ts";
-import { keyOn } from "../../base/controls/family.ts";
+import { native } from "../../base/controls/gamepad-button-mapping.ts";
+import { keyOn } from "../../base/controls/gamepad-types.ts";
+import { cap } from "../../base/controls/key-labels.ts";
 import { input, layered } from "../../base/core/controls.ts";
 import { rove } from "./focus-navigation.ts";
 import { push, rest, type Way } from "./gamepad-keyboard-layout.ts";

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { restored } from "../../base/core/state.ts";
+import { restored } from "../../base/core/world-state-schema.ts";
 import { rowOf } from "../../life/people/clothes.ts";
 import { isHers } from "../../life/people/frame.ts";
+import { pure } from "./appearance-recipe.ts";
 import { FIRST, ids, ones } from "./people.ts";
-import { pure } from "./recipe.ts";
 
 test("half of them are women, nobody is there twice, and nobody is in religious dress", () => {
   assert.equal(ids.filter(isHers).length * 2, ids.length);

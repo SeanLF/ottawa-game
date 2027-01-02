@@ -1,6 +1,6 @@
 import { atan, float, mix, positionGeometry, smoothstep, vec3 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { clear, type Effect, number } from "./told.ts";
+import { clear, type Effect, number } from "./effect-inputs.ts";
 
 export const burst: Effect = (told) => {
   const age = number(told, "age"),

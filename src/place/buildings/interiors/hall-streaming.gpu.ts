@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { drain, lifts, me, uni } from "../../../base/core/core.ts";
+import { drain, lifts, me, uni } from "../../../base/core/runtime-globals.ts";
 import { preparesRoomsWith } from "../../../base/drawing/room-shaders.ts";
 import { begin } from "../../rendering/index.ts";
-import { banks } from "../../street/sitting/places.ts";
+import { banks } from "../../street/sitting/seat-registry.ts";
 import { type Blueprint, placed } from "./blueprint.ts";
 import type { Street } from "./forecourt.ts";
 import { type Buildings, buildings } from "./hall-streaming.ts";

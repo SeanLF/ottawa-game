@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { flashOf } from "../../base/contracts/vehicles.ts";
-import { me, uni } from "../../base/core/core.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
 import { headlights, type Lamped } from "../../life/traffic/headlights.ts";
 import { beacons } from "../../place/nature/sky/beacons.ts";
 import { type GlowLight, type Lit, lamps, litAt } from "../../place/street/furniture/lamps.ts";

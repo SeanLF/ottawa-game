@@ -1,4 +1,4 @@
-import { chance } from "../../../base/core/chance.ts";
+import { chance } from "../../../base/core/hash-noise.ts";
 export interface Card {
   u0: number;
   u1: number;

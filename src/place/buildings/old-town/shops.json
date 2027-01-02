@@ -1,5 +1,5 @@
 {
-  "why": "What stood in a shop of the 1890s, by its trade, read by src/place/buildings/old-town/trades.ts. A plan is the back wall, what stands in the middle, the goods on the sill behind the pane and what hangs over them. The recorded `for` words name the trade on a board and `is` are what our invented boards say. The recorded `now` list maps each kind of room of today (src/base/design/rooms.json) to a trade, for a building that has stood since then.",
+  "why": "What stood in a shop of the 1890s, by its trade, read by src/place/buildings/old-town/shop-trades.ts. A plan is the back wall, what stands in the middle, the goods on the sill behind the pane and what hangs over them. The recorded `for` words name the trade on a board and `is` are what our invented boards say. The recorded `now` list maps each kind of room of today (src/base/design/rooms.json) to a trade, for a building that has stood since then.",
   "backs": ["bolts", "boxes", "jars", "tins", "meat", "loaves", "tools", "straps", "books", "clocks", "bottles", "pictures", "papers"],
   "middles": ["counter", "scales", "sweets", "cloth", "tables", "stove", "block", "desk"],
   "sills": ["drapes", "hats", "boots", "tins", "globes", "loaves", "lamps", "books", "joints", "collars", "clocks", "curtain"],

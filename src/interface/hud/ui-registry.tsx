@@ -11,15 +11,15 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Board, End } from "../../base/contracts/board.ts";
-import { isPadKey } from "../../base/controls/family.ts";
+import { isPadKey } from "../../base/controls/gamepad-types.ts";
+import { ease } from "../../base/core/accessibility-settings.ts";
 import { type Climate, months } from "../../base/core/calendar.ts";
 import { input } from "../../base/core/controls.ts";
-import { ease } from "../../base/core/ease.ts";
-import { note, show } from "../../base/core/view.ts";
-import { say } from "../../base/core/words.ts";
-import { world as record } from "../../base/core/world.ts";
-import { weatherNow } from "../browser-page/feeds.ts";
-import { brief } from "../browser-page/stats.ts";
+import { say } from "../../base/core/translation.ts";
+import { note, show } from "../../base/core/ui-store.ts";
+import { world as record } from "../../base/core/world-settings.ts";
+import { weatherNow } from "../browser-page/live-weather.ts";
+import { brief } from "../browser-page/performance-stats.ts";
 import { Act } from "./action-prompt.tsx";
 import { catalog, type How } from "./catalog.ts";
 import { marks } from "./crosshair.ts";
@@ -32,12 +32,12 @@ import { Receipt } from "./receipt.tsx";
 import { Fingers } from "./touch-help.tsx";
 import { Button } from "./ui/button.tsx";
 import { Card } from "./ui/card.tsx";
-import { Glide } from "./ui/glide.tsx";
 import { Kbd } from "./ui/kbd.tsx";
 import { Segments } from "./ui/segments.tsx";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "./ui/select.tsx";
 import { Skeleton } from "./ui/skeleton.tsx";
 import { Slider } from "./ui/slider.tsx";
+import { Glide } from "./ui/sliding-highlight.tsx";
 import { Switch } from "./ui/switch.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.tsx";
 import { Toggle } from "./ui/toggle.tsx";
@@ -105,7 +105,7 @@ const Ending = ({ title, facts, note, extra, done }: End) => (
     )}
   </Card>
 );
-const Portrait = lazy(() => import("../../play/character/himself.tsx").then((m) => ({ default: m.Portrait })));
+const Portrait = lazy(() => import("../../play/character/portrait-viewer.tsx").then((m) => ({ default: m.Portrait })));
 const Verdict = ({
   title,
   words,

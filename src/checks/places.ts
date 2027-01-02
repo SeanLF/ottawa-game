@@ -1,5 +1,5 @@
-import { nearestIn, type Outlined } from "../base/core/outlined.ts";
-import { bodyAt, farFromWalls, wallsNear } from "../base/core/room.ts";
+import { bodyAt, farFromWalls, wallsNear } from "../base/core/body-collision.ts";
+import { nearestIn, type Outlined } from "../base/core/outline-collision.ts";
 import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../place/buildings/interiors/blueprint.ts";
 import { stall } from "../place/buildings/interiors/court.ts";
 import { doorway } from "../place/buildings/interiors/doorway.ts";

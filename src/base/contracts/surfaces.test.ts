@@ -27,7 +27,7 @@ test("every surface row is used and every look exists", () => {
     used = new Set<string>();
   for (const file of files) {
     const text = readFileSync(file, "utf8");
-    if (!text.includes("drawing/blocks/surface")) continue;
+    if (!text.includes("drawing/shader-nodes/surface-material")) continue;
     for (const [, look] of text.matchAll(/\blook:\s*["']([\w-]+)["']/g)) used.add(look);
   }
   assert.deepEqual(
@@ -46,7 +46,7 @@ test("every lie row is used, and a plough takes the snow off what people drive a
     const text = readFileSync(file, "utf8");
     for (const [, name] of text.matchAll(/\b(?:lieOf|snowCover|frostCover|plantCover)\(\s*["']([\w-]+)["']/g))
       named.add(name);
-    if (!/weather\.ts|contracts\/surfaces\.ts/.test(text)) continue;
+    if (!/weather-shader\.ts|contracts\/surfaces\.ts/.test(text)) continue;
     for (const [, expr] of text.matchAll(/\bas:\s*([^,\n}]+)/g))
       for (const [, name] of expr.matchAll(/["']([\w-]+)["']/g)) named.add(name);
   }

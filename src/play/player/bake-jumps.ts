@@ -2,8 +2,8 @@ import { existsSync, writeFileSync } from "node:fs";
 import type { Quaternion, Vector3 } from "three";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { MINE } from "../../life/people/player-model.ts";
-import { onto, type RecordedPose } from "../games/zombies/onto.ts";
-import { facing, library, type Take, yaw } from "../games/zombies/recorded.ts";
+import { facing, library, type Take, yaw } from "../games/zombies/motion-capture.ts";
+import { onto, type RecordedPose } from "../games/zombies/pose-retargeting.ts";
 import takes from "./bake-jumps.json" with { type: "json" };
 
 const [out, from] = process.argv.slice(2),

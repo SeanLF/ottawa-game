@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import kinds from "../../../builder/kinds.json" with { type: "json" };
-import { withWorks } from "../../place/street/furniture/works.ts";
+import { withWorks } from "../../place/street/furniture/construction-works.ts";
 import { catalog } from "./catalog.ts";
 
 const all = withWorks({ kinds, rows: {} } as unknown as Parameters<typeof withWorks>[0]),

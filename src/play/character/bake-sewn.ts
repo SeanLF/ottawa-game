@@ -1,13 +1,12 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { stipple } from "../../base/core/chance.ts";
+import { stipple } from "../../base/core/hash-noise.ts";
+import { fileOf } from "./appearance-recipe.ts";
+import { packs, type RawBody, type RawShape } from "./body-packing.ts";
+import rows from "./cloth-sewing.json" with { type: "json" };
 import { kameez, kurta, sari, turban } from "./drapes.ts";
-import type { Table } from "./inks.ts";
-import { packs, type RawBody, type RawShape } from "./packed.ts";
 import rules from "./parts.json" with { type: "json" };
-import { fileOf } from "./recipe.ts";
-
-import rows from "./sewn.json" with { type: "json" };
+import type { Table } from "./skin-tones.ts";
 
 interface ClothRow {
   on: string;

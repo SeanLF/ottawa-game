@@ -1,12 +1,12 @@
 import * as THREE from "three/webgpu";
-import { wrap } from "../../base/core/angle.ts";
-import { onChip, uni } from "../../base/core/core.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { onChip, uni } from "../../base/core/runtime-globals.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 import type { Met } from "../../life/people/mood.ts";
 import { MINE } from "../../life/people/player-model.ts";
 import { mirror } from "../../place/rendering/mirror.ts";
 import { nodesOf } from "../../place/rendering/standin.ts";
-import { caped } from "../flying/caped.ts";
+import { caped } from "../flying/cape-wearing.ts";
 import { type Act, figure, HEAD } from "../player/figure.ts";
 import { MOVES } from "../player/gait.ts";
 

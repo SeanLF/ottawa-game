@@ -8,13 +8,13 @@ import {
   padButtons,
   padSticks,
 } from "../contracts/controls.ts";
-import { fitted } from "../controls/console.ts";
-import { padOf } from "../controls/family.ts";
-import { type Spot, stirred, taken } from "../controls/hand.ts";
-import { holderOf } from "../controls/holder.ts";
-import { latch, loose } from "../controls/latch.ts";
-import { controlSets, pressOf, type Remapping, remapping, resolve } from "../controls/resolve.ts";
+import { holderOf } from "../controls/active-gamepad.ts";
+import { controlSets, pressOf, type Remapping, remapping, resolve } from "../controls/bindings.ts";
+import { fitted } from "../controls/gamepad-button-mapping.ts";
+import { padOf } from "../controls/gamepad-types.ts";
 import raw from "../controls/sets.json" with { type: "json" };
+import { type Spot, stirred, taken } from "../controls/stick-input.ts";
+import { latch, loose } from "../controls/toggle-or-hold.ts";
 import glass from "../controls/touch.json" with { type: "json" };
 
 export const mouse = [

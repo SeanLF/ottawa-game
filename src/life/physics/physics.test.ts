@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as R from "@dimforge/rapier3d-compat";
-import { segmentPost, segmentSolid } from "../../base/core/solid.ts";
-import { LIMBS, type Sort } from "./body.ts";
-import type { Start } from "./dolls.ts";
-import { struckAt } from "./dolls.ts";
-import { SIDE, tileOf } from "./floor.ts";
-import type { Engine } from "./groups.ts";
+import { segmentPost, segmentSolid } from "../../base/core/solid-volume.ts";
+import type { Engine } from "./collision-groups.ts";
+import { SIDE, tileOf } from "./floor-colliders.ts";
 import { type Lands, type Pose, physics, type Rolling, type Site } from "./index.ts";
-import { corners, formOf, type Hull } from "./rides.ts";
-import { rising } from "./rising.ts";
-import { FLOATS, type Tells, type Told } from "./wire.ts";
-import { stage } from "./world.ts";
+import { LIMBS, type Sort } from "./ragdoll-pieces.ts";
+import type { Start } from "./ragdolls.ts";
+import { struckAt } from "./ragdolls.ts";
+import { stage } from "./simulation-setup.ts";
+import { rising } from "./standing-up.ts";
+import { corners, formOf, type Hull } from "./vehicle-bodies.ts";
+import { FLOATS, type Tells, type Told } from "./worker-messages.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine,
   DIPS = -0.06;

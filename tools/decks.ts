@@ -3,10 +3,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createServer } from "vite";
 import { halls, stairsOf, withHalls } from "../src/life/public-transport/concourse.ts";
-import { plates } from "../src/place/ground/bridges/deckfloor.ts";
-import type { Deck } from "../src/place/ground/bridges/decks.ts";
-import type { Stair } from "../src/place/ground/stairs/flight.ts";
-import { flight, footed } from "../src/place/ground/stairs/flight.ts";
+import type { Deck } from "../src/place/ground/bridges/bridge-decks.ts";
+import { plates } from "../src/place/ground/bridges/deck-floor.ts";
+import type { Stair } from "../src/place/ground/stairs/stair-flight.ts";
+import { flight, footed } from "../src/place/ground/stairs/stair-flight.ts";
 import { barriersOf } from "../src/play/player/rails.ts";
 
 Object.assign(globalThis, {
@@ -33,8 +33,8 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 });
 const bridge = (await server.ssrLoadModule(
-    "/src/place/ground/bridges/decks.ts",
-  )) as typeof import("../src/place/ground/bridges/decks.ts"),
+    "/src/place/ground/bridges/bridge-decks.ts",
+  )) as typeof import("../src/place/ground/bridges/bridge-decks.ts"),
   steps = (await server.ssrLoadModule(
     "/src/place/ground/stairs/index.ts",
   )) as typeof import("../src/place/ground/stairs/index.ts"),

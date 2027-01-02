@@ -1,8 +1,8 @@
 import { versionOf } from "../../../base/city-styles/city.ts";
-import { me } from "../../../base/core/core.ts";
-import { world } from "../../../base/core/world.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { waits } from "../../street/daily-schedule/door-waiting.ts";
 import { day } from "../../street/daily-schedule/index.ts";
-import { waits } from "../../street/daily-schedule/wait.ts";
 import { type Blueprint, placed } from "./blueprint.ts";
 import { opensFor, turnedAway, type When } from "./visits.ts";
 

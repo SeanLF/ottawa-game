@@ -1,9 +1,9 @@
-import { frameOf, pen, sidesOf } from "./classic.ts";
-import { mason } from "./county.ts";
-import { letters } from "./extras.ts";
-import type { sheet } from "./sheet.ts";
+import { frameOf, pen, sidesOf } from "./classical-parts.ts";
+import { mason } from "./county-courthouse.ts";
+import { word } from "./extruded-text.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
 import { hood, pierced, spot } from "./walls.ts";
-import { word } from "./word.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

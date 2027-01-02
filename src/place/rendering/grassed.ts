@@ -1,7 +1,7 @@
 import { attribute, mix, positionWorld, step, vec4 } from "three/tsl";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import { partGrassBare } from "../../base/drawing/blocks/weather.ts";
+import { partGrassBare } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import type { World } from "./city-materials.ts";
 import { LOOKS, STEPS, STYLES } from "./facade-table.ts";
 import { sodOf, tufted } from "./ground.ts";

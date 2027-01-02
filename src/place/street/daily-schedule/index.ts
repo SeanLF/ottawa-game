@@ -1,21 +1,21 @@
 import { cityOf, type Id, versionOf } from "../../../base/city-styles/city.ts";
 import { climate, ottawaNow } from "../../../base/core/calendar.ts";
-import { ask, lean } from "../../../base/core/core.ts";
-import { past } from "../../../base/core/past.ts";
-import { uLit, uShut } from "../../../base/core/values.ts";
-import { world } from "../../../base/core/world.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { ask, lean } from "../../../base/core/runtime-globals.ts";
+import { uLit, uShut } from "../../../base/core/shared-uniforms.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { drawsAt, eveningOf, kindAt, type When } from "../../../life/people/crowd-types.ts";
 import { type Nook, nooksOf, type Sort } from "../../../life/people/nooks.ts";
 import flows from "../../../life/traffic/flow.json" with { type: "json" };
-import type { Sign } from "../../buildings/shells/signs.ts";
+import type { Sign } from "../../buildings/building-models/shop-signs.ts";
 import { hatches } from "../../ground/city-blocks/shops.ts";
-import { HOMES, type Mix, wheels } from "./busy.ts";
-import { onCampus, pull, students } from "./campus.ts";
-import { about, type Date3, type Day, move, ordinary, schoolbus } from "./date.ts";
-import { type Door, doorsOf, lingers } from "./doors.ts";
-import { hereNow } from "./here.ts";
-import type { Grid } from "./shape.ts";
-import { lit, margins } from "./shut.ts";
+import { about, type Date3, type Day, move, ordinary, schoolbus } from "./calendar.ts";
+import { onCampus, pull, students } from "./campus-hours.ts";
+import { lit, margins } from "./closing-times.ts";
+import { HOMES, type Mix, wheels } from "./crowd-levels.ts";
+import { type Door, doorsOf, lingers } from "./door-traffic.ts";
+import { hereNow } from "./headcounts.ts";
+import type { Grid } from "./schedule-schema.ts";
 
 export type Who = "people" | "cars" | "bikes";
 const NEAR = [0.25, 0.5, 0.25],

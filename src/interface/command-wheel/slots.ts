@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { among, cityOf, LISTING } from "../../base/city-styles/city.ts";
 import type { Hand } from "../../base/contracts/hand.ts";
-import { gameOf, type State, shape } from "../../base/core/state.ts";
+import { gameOf, type State, shape } from "../../base/core/world-state-schema.ts";
+import { isYoung } from "../../play/character/age-limits.ts";
 import type { Age } from "../../play/character/ages.ts";
-import { isYoung } from "../../play/character/young.ts";
-import { MOVES } from "../../play/emotes/rows.ts";
+import { MOVES } from "../../play/emotes/emote-table.ts";
 import flyers from "../../play/flying/flyers.json" with { type: "json" };
-import { register } from "../../play/games/register.ts";
+import { register } from "../../play/games/game-table.ts";
 import { GUNS, isGun } from "../../play/games/zombies/guns.ts";
 import { type ArmId, BLADES, isArm } from "../../play/melee/blades.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };

@@ -1,4 +1,4 @@
-import { me } from "../../../base/core/core.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
 import { apart } from "./blueprint.ts";
 import type { Inside } from "./index.ts";
 

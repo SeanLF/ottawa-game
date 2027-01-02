@@ -1,7 +1,7 @@
 import type * as THREE from "three";
-import { me } from "../../../base/core/core.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
 import { company } from "../../../life/people/instanced-people.ts";
-import type { Hand } from "./crew.ts";
+import type { Hand } from "./drawing-hands.ts";
 
 const NEAR = 75,
   SLIP = "Female_Child_02";

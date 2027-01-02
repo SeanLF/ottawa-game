@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { rows as contract, packRows, resolve } from "./model-part-schema.ts";
 import { station, stationKinds, table, variantOf } from "./stations.ts";
-import { rows as contract, packRows, resolve } from "./things.ts";
 
 test("every station kind fills the site with glass bays and all the shared fittings", () => {
   for (const kind of stationKinds) {

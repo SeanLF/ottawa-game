@@ -1,10 +1,10 @@
-import { outdoorStep } from "../../base/core/steps.ts";
+import { outdoorStep } from "../../base/core/frame-phases.ts";
 import type { System } from "../../base/core/system.ts";
 import { ground } from "../../place/ground/city-blocks/port.ts";
 import { walkers } from "../people/port.ts";
-import { street } from "../traffic/port.ts";
+import { street } from "../traffic/system-ports.ts";
+import { type Line, line } from "./bus-port.ts";
 import type { Transit } from "./index.ts";
-import { type Line, line } from "./port.ts";
 
 const needs = { ground, walkers, street };
 const NONE: never[] = [];

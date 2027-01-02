@@ -1,8 +1,8 @@
-import type { Side } from "../houses/outline.ts";
-import { type Grid, gridOf } from "./heights.ts";
+import type { Side } from "../houses/footprint-sides.ts";
+import { type Grid, gridOf } from "./height-grid.ts";
+import { coveredBy, plotsOf, type Stretch } from "./house-plots.ts";
+import { core, type Like, likeOf, pour, type Skin, type Soup } from "./mesh-buffers.ts";
 import place from "./place.json" with { type: "json" };
-import { coveredBy, plotsOf, type Stretch } from "./plots.ts";
-import { core, type Like, likeOf, pour, type Skin, type Soup } from "./soup.ts";
 import { dress, type Lot } from "./street.ts";
 
 export interface Site {

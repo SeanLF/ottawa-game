@@ -17,12 +17,12 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { me, uni } from "../../base/core/core.ts";
-import { world } from "../../base/core/world.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { bonesIn } from "../../base/drawing/blocks/pose.ts";
-import { Surface } from "../../base/drawing/blocks/surface.ts";
-import { skies } from "../../place/nature/sky/skies.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { bonesIn } from "../../base/drawing/shader-nodes/bone-texture-skinning.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
+import { skies } from "../../place/nature/sky/live-sky.ts";
 import { backOf, CUT, MOST as FULL, MORE, type Near, nigh, picked } from "./aboard.ts";
 import { sheet } from "./closet.ts";
 import { fitted, flat } from "./cloth.ts";

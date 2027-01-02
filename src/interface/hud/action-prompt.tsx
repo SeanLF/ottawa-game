@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
-import { cap } from "../../base/controls/caps.ts";
-import { keyOn } from "../../base/controls/family.ts";
+import { keyOn } from "../../base/controls/gamepad-types.ts";
+import { cap } from "../../base/controls/key-labels.ts";
 import { PadGlyph, Shown } from "./glyphs.tsx";
 import { Button } from "./ui/button.tsx";
 import { Kbd } from "./ui/kbd.tsx";

@@ -1,5 +1,5 @@
 import { passes } from "../../buildings/passages/index.ts";
-import { onWork } from "../../street/furniture/works.ts";
+import { onWork } from "../../street/furniture/construction-works.ts";
 import { stairAt } from "../stairs/index.ts";
 import { rampAt } from "../underground/index.ts";
 

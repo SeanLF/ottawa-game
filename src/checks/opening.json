@@ -14,14 +14,14 @@
     "src/place/rendering/index.ts",
     "src/place/sport/courts/index.ts",
     "src/place/sport/pitches/index.ts",
-    "src/place/street/props/rows.json",
-    "src/place/street/props/roofs.json",
+    "src/place/street/props/prop-rows.json",
+    "src/place/street/props/bake-roof-props.json",
     "src/place/street/props/feet-1.json",
     "src/place/nature/water/skateway-1.json",
-    "src/place/buildings/shells/shade-mesh.ts",
-    "src/base/design/parts.json",
-    "src/place/buildings/shells/cut.ts",
-    "src/base/design/pieces.ts",
+    "src/place/buildings/building-models/shadow-proxy.ts",
+    "src/base/design/module-geometry.json",
+    "src/place/buildings/building-models/mesh-cutting.ts",
+    "src/base/design/index-runs.ts",
     "node_modules/meshoptimizer/index.js"
   ]
 }

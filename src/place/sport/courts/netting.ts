@@ -11,10 +11,10 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { shown } from "../../../base/drawing/blocks/shown.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import type { Spot } from "../../nature/water/sweep.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { shown } from "../../../base/drawing/shader-nodes/season-visibility.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import type { Spot } from "../../nature/water/extruded-banks.ts";
 
 export interface Netting {
   at: number[];

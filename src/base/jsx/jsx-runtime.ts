@@ -1,5 +1,5 @@
 import { Fragment, jsx as make, jsxs as makes } from "react/jsx-runtime";
-import { told } from "./told.ts";
+import { told } from "./translate-props.ts";
 
 export type { JSX } from "react/jsx-runtime";
 export { Fragment };

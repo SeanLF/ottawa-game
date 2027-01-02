@@ -3,26 +3,37 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../../../base/asset-loading/binary.ts";
 import { SOLAR } from "../../../base/city-styles/city.ts";
-import { me, uni } from "../../../base/core/core.ts";
-import { type Placing, reachOf } from "../../../base/core/outline.ts";
-import { type Outlined, outlined } from "../../../base/core/outlined.ts";
-import { outliner } from "../../../base/core/outliner.ts";
-import { past } from "../../../base/core/past.ts";
-import { roofHeight } from "../../../base/design/roofs.ts";
+import { type Placing, reachOf } from "../../../base/core/hull-slicing.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { type Outlined, outlined } from "../../../base/core/outline-collision.ts";
+import { outliner } from "../../../base/core/outline-worker-budget.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { roofHeight } from "../../../base/design/roof-meshes.ts";
 import drawn from "../../../base/drawing/screen-size-limits.json" with { type: "json" };
 import { drawnHigh, shareOf } from "../../../base/drawing/screen-size-limits.ts";
-import { live } from "../../../interface/app/live.ts";
+import { live } from "../../../interface/app/live-city-updates.ts";
 import { type Circle, sight } from "../../ground/city-blocks/visibility-culling.ts";
-import { addSlot, type Bed, bedOf, outlineOf, setSlot, want } from "./batches.ts";
 import { maskOf } from "./event-paint.ts";
-import { fire } from "./fire.ts";
-import { type Hearth, hearths } from "./hearths.ts";
-import { LOANED, loan } from "./loan.ts";
-import { LOOKS } from "./looks.ts";
-import models from "./models.json" with { type: "json" };
-import type { Model } from "./models.ts";
-import { dressed, FARTHEST, here, LEVELS, type Level, levelAt, type Row, spread, unfold, type World } from "./rows.ts";
-import { skin } from "./skin.ts";
+import { type Hearth, hearths } from "./fire-sources.ts";
+import { fire } from "./flames.ts";
+import { addSlot, type Bed, bedOf, outlineOf, setSlot, want } from "./instance-batches.ts";
+import { LOANED, loan } from "./loaned-props.ts";
+import { skin } from "./prop-material.ts";
+import {
+  dressed,
+  FARTHEST,
+  here,
+  LEVELS,
+  type Level,
+  levelAt,
+  type Row,
+  spread,
+  unfold,
+  type World,
+} from "./prop-rows.ts";
+import models from "./prop-schema.json" with { type: "json" };
+import type { Model } from "./prop-schema.ts";
+import { LOOKS } from "./surface-looks.ts";
 
 interface Land {
   height: (x: number, y: number) => number | null;
@@ -311,7 +322,7 @@ export const placed = (scene: THREE.Scene, land: Land, month: () => number) => {
     for (const bed of beds.values())
       bed.mesh.visible = bed.ids.size > 0 && (bed.world === "both" || moving || (bed.world === SOLAR) === !!me.dream);
   };
-  Promise.all([import("./rows.json"), import("./roofs.json")]).then(
+  Promise.all([import("./prop-rows.json"), import("./bake-roof-props.json")]).then(
     ([street, roofs]) => {
       for (const row of [...(street.default as Row[]), ...unfold(roofs.default)])
         if (row.model === LOANED) loan.push(row);

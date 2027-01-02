@@ -1,16 +1,16 @@
 import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Leaf } from "../../base/contracts/view.ts";
+import { since } from "../../base/core/chat-messages.ts";
 import { input } from "../../base/core/controls.ts";
-import { since } from "../../base/core/said.ts";
-import { see, show } from "../../base/core/view.ts";
+import { see, show } from "../../base/core/ui-store.ts";
 import { Faces } from "../../play/character/faces.tsx";
 import names from "../../play/character/names.json" with { type: "json" };
 import { saves } from "../../play/saves/index.ts";
 import { grouped, NAME, type Save } from "../../play/saves/rules.ts";
-import { crowd } from "../app/here.ts";
-import { newer } from "../app/newer.ts";
-import { running } from "../browser-page/news.ts";
+import { crowd } from "../app/player-count.ts";
+import { newer } from "../app/update-prompt.ts";
+import { running } from "../browser-page/new-build-check.ts";
 import { Maker, roll } from "./character-creator.tsx";
 import groups from "./credits.json" with { type: "json" };
 import {

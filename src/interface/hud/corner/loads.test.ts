@@ -24,7 +24,7 @@ const chrome = join(import.meta.dirname, ".."),
     return seen;
   };
 test("the corner map of a phone loads nothing of MapLibre, and the large map does", () => {
-  for (const file of ["map.ts", "corner/corner.ts"]) {
+  for (const file of ["map.ts", "corner/minimap.ts"]) {
     const all = [...loads(join(chrome, file))];
     assert.ok(all.length > 20, `${file} ${all.length}`);
     assert.deepEqual(

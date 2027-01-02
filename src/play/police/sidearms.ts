@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { uni } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
+import { uni } from "../../base/core/runtime-globals.ts";
 import type { Folk, Person } from "../../life/people/crowd.ts";
 
 type Row = [x: number, y: number, z: number, a: number, b: number, c: number, d: number];

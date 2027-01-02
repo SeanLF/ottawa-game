@@ -78,10 +78,10 @@ THREE.ImageBitmapLoader.prototype.load = function load(_, done) {
 const rules = await server.ssrLoadModule("/src/life/traffic/traffic.json");
 const given = JSON.parse(process.env.RULES ?? "{}") as Record<string, Record<string, unknown>>;
 for (const [k, v] of Object.entries(given)) Object.assign(rules.default[k], v);
-const core = await server.ssrLoadModule("/src/base/core/core.ts"),
+const core = await server.ssrLoadModule("/src/base/core/runtime-globals.ts"),
   me: { x: number; y: number; lift: number } = core.me,
   { traffic } = await server.ssrLoadModule("/src/life/traffic/traffic.ts");
-const { deckAt, lay } = await server.ssrLoadModule("/src/place/ground/bridges/decks.ts"),
+const { deckAt, lay } = await server.ssrLoadModule("/src/place/ground/bridges/bridge-decks.ts"),
   { footing } = await server.ssrLoadModule("/src/life/people/footing.ts"),
   { terrain } = await server.ssrLoadModule("/src/place/ground/city-blocks/terrain.ts"),
   { CELL, floats, name } = core;

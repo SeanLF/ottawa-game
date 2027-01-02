@@ -25,16 +25,16 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import { uni } from "../../base/core/core.ts";
-import { uSky } from "../../base/core/values.ts";
-import { dreamAt, settled } from "../../base/drawing/blocks/dream.ts";
-import { shown } from "../../base/drawing/blocks/shown.ts";
-import type { Placed } from "../../base/drawing/blocks/surface.ts";
-import { hideSnowProp } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { uni } from "../../base/core/runtime-globals.ts";
+import { uSky } from "../../base/core/shared-uniforms.ts";
 import rules from "../../base/drawing/screen-size-limits.json" with { type: "json" };
 import { drawnHigh, shareOf } from "../../base/drawing/screen-size-limits.ts";
-import { bare as bareness, shrubs } from "../nature/plants/unseen.ts";
+import { dreamAt, settled } from "../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { shown } from "../../base/drawing/shader-nodes/season-visibility.ts";
+import type { Placed } from "../../base/drawing/shader-nodes/surface-material.ts";
+import { hideSnowProp } from "../../base/drawing/shader-nodes/weather-shader.ts";
+import { bare as bareness, shrubs } from "../nature/plants/bare-trees.ts";
 import { oldAt } from "./era-blend.ts";
 import { ofObject } from "./object-colour.ts";
 

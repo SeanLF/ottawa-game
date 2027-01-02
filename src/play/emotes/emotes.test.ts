@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pages } from "../../interface/command-wheel/slots.ts";
 import feats from "../achievements/feats.json" with { type: "json" };
-import { answer, honker, type Other } from "./answer.ts";
-import { begun, goneAt, LEAD, LEAVE, type Move, much, next, type Playing, pictureAt, rows } from "./rows.ts";
+import { begun, goneAt, LEAD, LEAVE, type Move, much, next, type Playing, pictureAt, rows } from "./emote-table.ts";
+import { answer, honker, type Other } from "./reply-rules.ts";
 
 const DT = 1 / 60,
   calm = { stops: false, off: false };

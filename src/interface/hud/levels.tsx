@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useEffect } from "react";
 import { input } from "../../base/core/controls.ts";
-import { show } from "../../base/core/view.ts";
+import { show } from "../../base/core/ui-store.ts";
 import { Cue } from "./glyphs.tsx";
 import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group.tsx";
 import { useView } from "./view.ts";

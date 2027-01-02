@@ -2,7 +2,6 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../../../life/people/body.ts";
 import { lesson } from "../../../life/people/held-pose-baker.ts";
 import { cell } from "../../../life/people/pose.ts";
-import { paddler, sizeOf } from "./paddling.ts";
 import {
   type Act,
   boats,
@@ -14,7 +13,8 @@ import {
   sizes,
   strokeAt,
   tools,
-} from "./stroke.ts";
+} from "./paddle-rules.ts";
+import { paddler, sizeOf } from "./paddling-poses.ts";
 
 const [folk, out] = process.argv.slice(2),
   HIS = "me-paddle-2",

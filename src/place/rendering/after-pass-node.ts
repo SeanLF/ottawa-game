@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { against, shiftOf, signsOf } from "../../base/drawing/blocks/signs.ts";
+import { against, shiftOf, signsOf } from "../../base/drawing/shader-nodes/sign-scene.ts";
 import { alive } from "./refresh-skipping.ts";
 
 interface Eyes {

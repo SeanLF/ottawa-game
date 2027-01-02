@@ -6,7 +6,7 @@
     },
     {
       "category": "works",
-      "path": "src/place/street/furniture/works.json"
+      "path": "src/place/street/furniture/construction-works.json"
     },
     {
       "category": "works",
@@ -70,7 +70,7 @@
     },
     {
       "category": "huts",
-      "path": "src/place/nature/water/life.json"
+      "path": "src/place/nature/water/boaters.json"
     },
     {
       "category": "parts",
@@ -90,7 +90,7 @@
     },
     {
       "category": "houses",
-      "path": "src/place/buildings/old-town/stock.json"
+      "path": "src/place/buildings/old-town/house-types.json"
     },
     {
       "category": "houses",
@@ -98,35 +98,35 @@
     },
     {
       "category": "houses",
-      "path": "src/place/buildings/nordic/gen/data/chain.json"
+      "path": "src/place/buildings/nordic/generator/data/chain.json"
     },
     {
       "category": "houses",
-      "path": "src/place/buildings/nordic/gen/data/changes.json"
+      "path": "src/place/buildings/nordic/generator/data/changes.json"
     },
     {
       "category": "houses",
-      "path": "src/place/buildings/nordic/gen/data/slots.json"
+      "path": "src/place/buildings/nordic/generator/data/slots.json"
     },
     {
       "category": "houses",
-      "path": "src/place/buildings/nordic/gen/data/timber.json"
+      "path": "src/place/buildings/nordic/generator/data/timber.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/nature/plants/small.json"
+      "path": "src/place/nature/plants/planters.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/nature/plants/bank.json"
+      "path": "src/place/nature/plants/thickets.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/nature/plants/turf.json"
+      "path": "src/place/nature/plants/grass-coverage.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/nature/plants/stand.json"
+      "path": "src/place/nature/plants/tree-forms.json"
     }
   ],
   "exceptions": [
@@ -186,17 +186,17 @@
       "reason": "light on the decorated car"
     },
     {
-      "table": "src/place/buildings/nordic/gen/data/slots.json",
+      "table": "src/place/buildings/nordic/generator/data/slots.json",
       "colour": "#ffffff",
       "reason": "white here means no tint: the shader multiplies the picture by it"
     },
     {
-      "table": "src/place/buildings/nordic/gen/data/slots.json",
+      "table": "src/place/buildings/nordic/generator/data/slots.json",
       "colour": "#fff5ea",
       "reason": "a tint that multiplies a picture, never the seen colour"
     },
     {
-      "table": "src/place/buildings/nordic/gen/data/slots.json",
+      "table": "src/place/buildings/nordic/generator/data/slots.json",
       "colour": "#eef1f5",
       "reason": "a tint that multiplies a picture, never the seen colour"
     }
@@ -244,16 +244,16 @@
     "src/place/buildings/houses/street.json#3d2b2d",
     "src/place/buildings/houses/street.json#4a2226",
     "src/place/buildings/interiors/styles.json#262b4c",
-    "src/place/buildings/nordic/gen/data/chain.json#1c2d47",
-    "src/place/buildings/nordic/gen/data/chain.json#2a211c",
-    "src/place/buildings/nordic/gen/data/chain.json#2a2c30",
-    "src/place/buildings/nordic/gen/data/slots.json#2e261d",
+    "src/place/buildings/nordic/generator/data/chain.json#1c2d47",
+    "src/place/buildings/nordic/generator/data/chain.json#2a211c",
+    "src/place/buildings/nordic/generator/data/chain.json#2a2c30",
+    "src/place/buildings/nordic/generator/data/slots.json#2e261d",
     "src/place/buildings/nordic/rules.json#3b2c26",
-    "src/place/buildings/old-town/stock.json#1c2620",
-    "src/place/buildings/old-town/stock.json#1d2536",
-    "src/place/buildings/old-town/stock.json#3a2416",
-    "src/place/buildings/old-town/stock.json#3d2a1c",
-    "src/place/buildings/old-town/stock.json#4a1a17",
+    "src/place/buildings/old-town/house-types.json#1c2620",
+    "src/place/buildings/old-town/house-types.json#1d2536",
+    "src/place/buildings/old-town/house-types.json#3a2416",
+    "src/place/buildings/old-town/house-types.json#3d2a1c",
+    "src/place/buildings/old-town/house-types.json#4a1a17",
     "src/place/buildings/old-town/trams.json#22312a",
     "src/place/buildings/old-town/trams.json#3f1a16",
     "src/life/people/decorated-car.json#2a2d31",

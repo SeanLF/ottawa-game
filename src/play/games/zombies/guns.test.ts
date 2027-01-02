@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { clips } from "./clips.ts";
+import { strayed } from "./gun-spread.ts";
 import { GUNS, guns, rolled, slid, sprung } from "./guns.ts";
-import { strayed } from "./steady.ts";
 
 const PICTURES = new URL("../../../interface/command-wheel/pictures/", import.meta.url),
   here = existsSync(PICTURES);

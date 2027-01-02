@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as R from "@dimforge/rapier3d-compat";
 import { Matrix4 } from "three";
-import { tileOf } from "../physics/floor.ts";
-import type { Engine } from "../physics/groups.ts";
-import { stage } from "../physics/world.ts";
-import type { Slab } from "./slabs.ts";
-import { bodiesOf, kilosOf } from "./thrown.ts";
+import type { Engine } from "../physics/collision-groups.ts";
+import { tileOf } from "../physics/floor-colliders.ts";
+import { stage } from "../physics/simulation-setup.ts";
+import { bodiesOf, kilosOf } from "./thrown-pieces.ts";
+import type { Slab } from "./wall-chunks.ts";
 
 const E = ((R as unknown as { default?: Engine }).default ?? R) as Engine;
 await E.init();

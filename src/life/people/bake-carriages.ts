@@ -8,7 +8,7 @@ import {
   Vector2,
 } from "three";
 import { writer } from "../../../tools/models/glb.ts";
-import { chanceMod } from "../../base/core/chance.ts";
+import { chanceMod } from "../../base/core/hash-noise.ts";
 import { REINS } from "./coachman-animations.ts";
 import { io } from "./gltf-source.ts";
 import { type AddOptions, type Builder, builder, IRON, KIND, LEATHER, p3, prism, runners, shell } from "./shapes.ts";

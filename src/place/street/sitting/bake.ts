@@ -3,7 +3,7 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
-import { spotsOf } from "./find.ts";
+import { spotsOf } from "./seat-finder.ts";
 
 const [kit, list, out] = process.argv.slice(2),
   TABLES = /^(picnic|table_|chess)/,

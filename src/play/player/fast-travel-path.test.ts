@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { clock, follow, heights, lasting, ride, seat, standing } from "./fast-travel-path.ts";
 import { smoothed } from "./route.ts";
 

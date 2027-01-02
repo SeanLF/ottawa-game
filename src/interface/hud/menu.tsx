@@ -12,19 +12,19 @@ import {
 } from "react";
 import type { PadKey } from "../../base/contracts/controls.ts";
 import { TABS, type Tab } from "../../base/contracts/tabs.ts";
-import { logos } from "../../base/controls/family.ts";
-import { cheat } from "../../base/core/cheat.ts";
-import { said, since } from "../../base/core/said.ts";
-import { post } from "../../base/core/toasts.ts";
-import { show } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
+import { logos } from "../../base/controls/gamepad-types.ts";
+import { said, since } from "../../base/core/chat-messages.ts";
+import { cheat } from "../../base/core/cheat-code.ts";
+import { post } from "../../base/core/toast-queue.ts";
+import { show } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { handheld } from "../../base/quality/settings.ts";
 import { shelf } from "../../play/police/garage-storage.ts";
 import { owned, type Ware } from "../../play/shops/rules.ts";
-import { Bag, Balance, Mine, usePurse } from "../../play/shops/tile.tsx";
+import { Bag, Balance, Mine, usePurse } from "../../play/shops/ware-tile.tsx";
 import { skills } from "../../play/skills/index.ts";
 import { given } from "../../play/skills/rules.ts";
-import { Tricks } from "../../play/tricks/list.tsx";
+import { Tricks } from "../../play/tricks/trick-list.tsx";
 import {
   aboutOf,
   barred,
@@ -41,7 +41,7 @@ import {
   unmet,
   wheel,
 } from "../command-wheel/index.ts";
-import { wayTo } from "../command-wheel/seek.ts";
+import { wayTo } from "../command-wheel/slot-waypoint.ts";
 import { pages, type Slot } from "../command-wheel/slots.ts";
 import { reads, up } from "./credits.ts";
 import { rove, wayOf } from "./focus-navigation.ts";
@@ -59,9 +59,9 @@ import { Cap, Hint, useThumbs } from "./stick-navigation.tsx";
 import { NAMES } from "./tabs.ts";
 import { Button } from "./ui/button.tsx";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog.tsx";
-import { Glide } from "./ui/glide.tsx";
 import { Kbd } from "./ui/kbd.tsx";
 import { Progress } from "./ui/progress.tsx";
+import { Glide } from "./ui/sliding-highlight.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.tsx";
 import { registry, sceneOf } from "./ui-registry.tsx";
 import { makeSpec } from "./ui-spec.ts";

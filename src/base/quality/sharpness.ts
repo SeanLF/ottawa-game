@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { ease } from "../core/ease.ts";
-import { note, see } from "../core/view.ts";
+import { ease } from "../core/accessibility-settings.ts";
+import { note, see } from "../core/ui-store.ts";
 import { begin, draws, initial, judge } from "../drawing/resolution-steps.ts";
 import { hides } from "./full-screen-map.ts";
 import { measuring } from "./measure.ts";

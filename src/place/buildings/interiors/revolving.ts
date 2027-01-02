@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { me } from "../../../base/core/core.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
 import { heightOf, placed, type Stage } from "./blueprint.ts";
 import type { Laid } from "./fittings.ts";
 import { Mason } from "./geometry-builder.ts";

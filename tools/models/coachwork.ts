@@ -20,7 +20,7 @@ const [rides] = process.argv.slice(2),
   io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder }),
   write = writer(io, true);
 
-export { KIND } from "../../src/life/traffic/lamps.ts";
+export { KIND } from "../../src/life/traffic/lamp-roles.ts";
 export const PART = { still: 0, wheel: 1, steer: 2, leaf: 3, sign: 4, fold: 5 };
 export const heap = () => {
   const at: number[] = [],

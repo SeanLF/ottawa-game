@@ -3,7 +3,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const SRC = new URL("../../", import.meta.url),
-  SKIP = ["base/city-styles/", "base/drawing/blocks/dream.ts", "base/drawing/wave.ts", "place/rendering/era-blend.ts"],
+  SKIP = [
+    "base/city-styles/",
+    "base/drawing/shader-nodes/dream-height-shader.ts",
+    "base/drawing/wave.ts",
+    "place/rendering/era-blend.ts",
+  ],
   CALL = /\b(?:oldHere|oldAt|dreamAt|dreamed)\(/g;
 
 test("each file calls the old city or dream test fewer times than before", () => {

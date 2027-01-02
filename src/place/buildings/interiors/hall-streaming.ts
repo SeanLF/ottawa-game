@@ -1,10 +1,10 @@
 import type * as THREE from "three";
 import { among, atPoint } from "../../../base/city-styles/city.ts";
-import { me } from "../../../base/core/core.ts";
-import { oldWave } from "../../../base/core/past.ts";
-import { sameAsBefore } from "../../../base/core/same.ts";
-import { world } from "../../../base/core/world.ts";
-import { raise } from "../../ground/bridges/raised.ts";
+import { oldWave } from "../../../base/core/old-city-check.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { sameAsBefore } from "../../../base/core/unchanged-check.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { raise } from "../../ground/bridges/raised-surfaces.ts";
 import type { Block } from "../../ground/city-blocks/block.ts";
 import { porched } from "../passages/index.ts";
 import { gait, left, slow } from "./approach-prediction.ts";

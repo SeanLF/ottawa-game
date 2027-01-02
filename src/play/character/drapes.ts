@@ -1,11 +1,11 @@
 import { MeshoptSimplifier } from "meshoptimizer";
 import { MathUtils, Vector2, Vector3 } from "three";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import frame from "../../life/people/frame.json" with { type: "json" };
 import { gown } from "../../life/people/period.ts";
 import { band, caster, type Shares } from "../../life/people/tailor.ts";
-import type { RawShape } from "./packed.ts";
-import { bone, clipped, joined, onArm, type Round, shirt, weigher } from "./sewn.ts";
+import type { RawShape } from "./body-packing.ts";
+import { bone, clipped, joined, onArm, type Round, shirt, weigher } from "./cloth-sewing.ts";
 
 type Shapes = Record<string, RawShape>;
 interface PaintSpec {

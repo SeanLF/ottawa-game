@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { extname, join } from "node:path";
 import { type BrowserType, chromium, type Page } from "playwright";
 import { rolldown } from "rolldown";
-import { addressOf } from "../../src/interface/hud/corner/place.ts";
+import { addressOf } from "../../src/interface/hud/corner/map-coordinates.ts";
 import type { Paced, Shot } from "./page.ts";
 
 export const WORKSHOP = process.env.OTTAWA_WORKSHOP ?? join(homedir(), "Developer/ottawa-workshop"),

@@ -2,10 +2,10 @@ import { bool, mix, positionWorld, renderGroup, smoothstep, step, uniform, vec2,
 import type { Node } from "three/webgpu";
 import { Vector4 } from "three/webgpu";
 import { CITIES } from "../../base/city-styles/city.ts";
-import type { Layer } from "../../base/city-styles/sets.ts";
-import { uFront, uOld } from "../../base/core/values.ts";
-import { dreamAt } from "../../base/drawing/blocks/dream.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
+import type { Layer } from "../../base/city-styles/layer-variants.ts";
+import { uFront, uOld } from "../../base/core/shared-uniforms.ts";
+import { dreamAt } from "../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 import { blend } from "../../base/drawing/wave.ts";
 
 type F = Node<"float">;

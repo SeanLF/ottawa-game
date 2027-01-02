@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { type Stand, together } from "../../place/buildings/interiors/rooms.ts";
-import type { World } from "../browser-page/chrome.tsx";
+import type { World } from "../browser-page/hud-mount.tsx";
 import type { Plan, Spot } from "./places.ts";
 import { away, type Room } from "./proximity.ts";
 

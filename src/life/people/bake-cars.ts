@@ -3,7 +3,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import type { Root } from "@gltf-transform/core";
 import { Vector3 } from "three";
 import { type Extra, writer } from "../../../tools/models/glb.ts";
-import { KIND } from "../traffic/lamps.ts";
+import { KIND } from "../traffic/lamp-roles.ts";
 import { heap, io, linear, type Shell, shellOf } from "./gltf-source.ts";
 import { islands, wheelAt, wheelsOf } from "./mesh-islands.ts";
 import { looksOf, plainer } from "./mesh-simplify.ts";

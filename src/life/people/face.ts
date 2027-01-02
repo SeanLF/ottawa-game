@@ -14,8 +14,8 @@ import {
   vec4,
 } from "three/tsl";
 import type { Node, Object3D, TextureNode } from "three/webgpu";
-import { sineNode } from "../../base/core/chance.ts";
-import { holder } from "../../base/core/holder.ts";
+import { sineNode } from "../../base/core/hash-noise.ts";
+import { holder } from "../../base/core/placeholder-texture.ts";
 import { flat } from "./cloth.ts";
 import type { Features } from "./expression.ts";
 import rows from "./heads.json" with { type: "json" };

@@ -4,9 +4,9 @@ import type { Drawer } from "../../../play/player/bike-rider.ts";
 import { type Act, figure } from "../../../play/player/figure.ts";
 import { EYE, headless } from "../../../play/player/headless.ts";
 import { coat } from "./boats.ts";
-import { rowed } from "./rowed.ts";
-import { boats, heldAt, holds, inHands, type Tool } from "./stroke.ts";
-import { forTools, toolAt, toolOf } from "./tools.ts";
+import { forTools, toolAt, toolOf } from "./paddle-models.ts";
+import { boats, heldAt, holds, inHands, type Tool } from "./paddle-rules.ts";
+import { rowed } from "./rowing-state.ts";
 
 interface About {
   id: string;

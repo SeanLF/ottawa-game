@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../../base/asset-loading/binary.ts";
-import { forget, once } from "../../base/core/once.ts";
+import { forget, once } from "../../base/core/load-once.ts";
 import { phone } from "../../base/quality/settings.ts";
 import rules from "./face-detail.json" with { type: "json" };
 import { EACH, MOVES, WIDE } from "./face-detail-layout.ts";

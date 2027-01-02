@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { outlineOf as doorOutline, type Opening } from "../../../base/contracts/arch.ts";
-import type { Emitter } from "../../street/furniture/glows.ts";
+import type { Emitter } from "../../street/furniture/light-emitters.ts";
 import { pointed } from "./gothic.ts";
 import type { Point, Segment } from "./plan.ts";
 import type { Setting } from "./seats.ts";

@@ -1,4 +1,4 @@
-import itemRules from "../../base/design/item-rules.json" with { type: "json" };
+import itemRules from "../../base/design/item-height.json" with { type: "json" };
 
 type High = (x: number, y: number) => number;
 

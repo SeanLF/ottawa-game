@@ -1,5 +1,5 @@
-import { type Harm, models, splinters, struck } from "../../life/damage/harm.ts";
-import type { Team } from "../../place/buildings/old-town/teams.ts";
+import { type Harm, models, splinters, struck } from "../../life/damage/dents-and-panes.ts";
+import type { Team } from "../../place/buildings/old-town/horse-teams.ts";
 import type { Contact } from "./contact.ts";
 import type { Vehicle } from "./move.ts";
 

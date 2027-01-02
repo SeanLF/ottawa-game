@@ -1,7 +1,7 @@
-import { note } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
-import { crowdDay } from "../../life/events/mass/areas.ts";
-import { dressed } from "../character/feast.ts";
+import { note } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { crowdDay } from "../../life/events/crowd-days/crowd-areas.ts";
+import { dressed } from "../character/costume-days.ts";
 import { refusal, sworn } from "./protected-places.ts";
 
 export const oath = (): boolean => {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { busModels } from "../../life/public-transport/take.ts";
-import { fallbackModel } from "../../life/traffic/fine-rules.ts";
-import { isBoat } from "../../place/nature/water/helm.ts";
+import { busModels } from "../../life/public-transport/bus-takeover.ts";
+import { fallbackModel } from "../../life/traffic/detailed-car-rules.ts";
+import { isBoat } from "../../place/nature/water/boat-rules.ts";
 import { housed, stood } from "../../place/street/street-life/parking.ts";
 import { WORKS_LIST } from "../../place/street/street-life/works.ts";
 import { behindIt, inView, mayGo, type Sort, type Stay, table } from "./despawn-rules.ts";

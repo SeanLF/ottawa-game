@@ -20,7 +20,7 @@ bad = []
 
 def put(*a):
     r = subprocess.run(
-        ["node", "src/interface/app/put.ts", "--door", DOOR, *a], cwd=HERE, capture_output=True, text=True
+        ["node", "src/interface/app/city-edit-cli.ts", "--door", DOOR, *a], cwd=HERE, capture_output=True, text=True
     )
     return (r.stdout or r.stderr).strip()
 

@@ -26,8 +26,8 @@ test("no material asks for alpha to coverage, because rooms draw one sample and 
 test("no shader text remains outside tests and the WebGL bake pages", () => {
   const bake = new Set([
     "src/place/nature/plants/bake.ts",
-    "src/place/nature/plants/low-bake.ts",
-    "src/place/nature/plants/shop/look.ts",
+    "src/place/nature/plants/bake-ground-cover.ts",
+    "src/place/nature/plants/goods-models/look.ts",
     "src/life/people/model-viewer.ts",
   ]);
   const found = sources
@@ -72,7 +72,11 @@ const HELPERS = ["named", "keyed", "identified", "family"];
 const lookImports = (nodes: Any[]): Map<string, string> =>
   new Map(
     nodes
-      .filter((n) => n.type === "ImportDeclaration" && /\/(material-looks|blocks\/named)\.ts$/.test(nameOf(n.source)))
+      .filter(
+        (n) =>
+          n.type === "ImportDeclaration" &&
+          /\/(material-looks|shader-nodes\/material-names)\.ts$/.test(nameOf(n.source)),
+      )
       .flatMap((n) =>
         (n.specifiers as Any[]).flatMap((s) => {
           const local = String(isNode(s.local) ? s.local.name : ""),
@@ -152,7 +156,7 @@ test("shared material names in src use the material look contract", () => {
 });
 
 test("the material look scan catches an unknown declaration and a raw shared name", () => {
-  const code = `import { named } from "../../base/drawing/blocks/named.ts";
+  const code = `import { named } from "../../base/drawing/shader-nodes/material-names.ts";
     named("shwa", new THREE.MeshStandardMaterial({ name: "shore" }));
     new THREE.MeshStandardMaterial({ name: "paving unknown" });
     new THREE.MeshStandardMaterial({ name: "shrub-foo" });

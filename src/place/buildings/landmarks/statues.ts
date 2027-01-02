@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { cross, type sheet, unit } from "./sheet.ts";
+import { cross, type sheet, unit } from "./mesh-sheet.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

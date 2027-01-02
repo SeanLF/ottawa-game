@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, type Edges } from "../../../base/core/room.ts";
+import { clearOf, type Edges } from "../../../base/core/body-collision.ts";
 import rules from "./rules.json" with { type: "json" };
+import { laid, type Row, type Spot, under } from "./step-layout.ts";
 import found from "./steps.json" with { type: "json" };
-import { laid, type Row, type Spot, under } from "./tread.ts";
 
 const rows = found.rows as Row[],
   EYES = 1.7,

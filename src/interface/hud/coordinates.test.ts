@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bent } from "../../base/core/bent.ts";
-import { WORLD } from "../../place/nature/distance/cover.ts";
+import { bent } from "../../base/core/geo-projection.ts";
+import { WORLD } from "../../place/nature/distance/quadtree.ts";
 import { codeOf, degreesOf, pointOf } from "./coordinates.ts";
 
 const grid = bent({

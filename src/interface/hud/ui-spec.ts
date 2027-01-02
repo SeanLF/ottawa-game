@@ -1,10 +1,10 @@
 import type { Spec } from "@json-render/core";
 import type { Control, Family } from "../../base/contracts/controls.ts";
 import { PARTS } from "../../base/contracts/controls.ts";
-import { cap } from "../../base/controls/caps.ts";
-import { conflicts } from "../../base/controls/resolve.ts";
+import { conflicts } from "../../base/controls/bindings.ts";
+import { cap } from "../../base/controls/key-labels.ts";
 import { input, layered, mouse } from "../../base/core/controls.ts";
-import { readings } from "../browser-page/stats.ts";
+import { readings } from "../browser-page/performance-stats.ts";
 import { catalog, type How } from "./catalog.ts";
 import { outlineOf, padOf } from "./gamepad-layout.ts";
 

@@ -1,6 +1,6 @@
-import type { Post, Topped } from "../../../base/core/room.ts";
-import { type SolidSegment, segmentPost, segmentSolid } from "../../../base/core/solid.ts";
-import { ALWAYS, foundation, PANEL, type Part } from "./parts.ts";
+import type { Post, Topped } from "../../../base/core/body-collision.ts";
+import { type SolidSegment, segmentPost, segmentSolid } from "../../../base/core/solid-volume.ts";
+import { ALWAYS, foundation, PANEL, type Part } from "./part-layout.ts";
 
 export type Line = [shape: number, tall: number, seed: number, ...cm: number[]];
 export interface Fences {

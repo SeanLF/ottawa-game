@@ -1,6 +1,6 @@
 import { init } from "@matthewjacobson/str8";
-import { lid, PLANNER } from "./lid.ts";
-import { type Ask, type Broken, plan } from "./roofplan.ts";
+import { type Ask, type Broken, plan } from "./roof-planner.ts";
+import { lid, PLANNER } from "./wasm-memory-cap.ts";
 
 lid(PLANNER);
 const ready = init();

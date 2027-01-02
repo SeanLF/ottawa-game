@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
+import { rows as contractRows, leaves, packRows, resolve } from "../../base/design/model-part-schema.ts";
 import { type StationInput, station, stationKinds, table, variantOf } from "../../base/design/stations.ts";
-import { rows as contractRows, leaves, packRows, resolve } from "../../base/design/things.ts";
-import { stationShapes } from "../../place/buildings/landmarks/station-kit.ts";
+import { stationShapes } from "../../place/buildings/landmarks/station-parts.ts";
 import { visibleBox } from "./source.ts";
 import { stationSize, stationSource } from "./stations.ts";
 

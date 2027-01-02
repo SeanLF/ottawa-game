@@ -1,12 +1,12 @@
-import { dressed } from "./gen/dress.ts";
-import { fittingsOf } from "./gen/fittings.ts";
-import { CORNER, dressLots, LEFT, RIGHT, useRules } from "./gen/fronts.ts";
-import { buildHouse } from "./gen/house.ts";
-import { layoutOf, USES } from "./gen/js/facade.js";
-import { Kit } from "./gen/kit.ts";
-import { sideFrame } from "./gen/side.ts";
-import { settled } from "./gen/slots.ts";
-import type { Plot } from "./plots.ts";
+import { dressed } from "./generator/dressed-lots.ts";
+import { CORNER, dressLots, LEFT, RIGHT, useRules } from "./generator/facades.ts";
+import { fittingsOf } from "./generator/fittings.ts";
+import { buildHouse } from "./generator/house.ts";
+import { Kit } from "./generator/instanced-kit.ts";
+import { layoutOf, USES } from "./generator/js/facade.js";
+import { settled } from "./generator/material-slots.ts";
+import { sideFrame } from "./generator/side-frame.ts";
+import type { Plot } from "./house-plots.ts";
 import rules from "./rules.json" with { type: "json" };
 
 export interface Lot extends Plot {

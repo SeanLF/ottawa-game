@@ -1,5 +1,5 @@
 import shapes from "../../../public/trees/shapes.json" with { type: "json" };
-import { KINDS, type Kind } from "../../place/nature/plants/kinds.ts";
+import { KINDS, type Kind } from "../../place/nature/plants/tree-kinds.ts";
 import type { Exhibit } from "./layout.ts";
 import type { Source } from "./source.ts";
 
@@ -22,7 +22,7 @@ export const treeSource: Source = {
   make: async (id) => {
     const kind = id.slice("tree:".length) as Kind;
     if (!KINDS.includes(kind)) throw new Error(`no tree ${id}`);
-    const { treeOf } = await import("../../place/nature/plants/grove.ts");
+    const { treeOf } = await import("../../place/nature/plants/tree-beds.ts");
     return treeOf(kind, HIGH, HIGH * shapes[kind].wide);
   },
 };

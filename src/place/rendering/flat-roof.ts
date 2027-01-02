@@ -1,6 +1,6 @@
 import { float, mix, normalWorldGeometry, positionWorld, smoothstep, step } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { spots, type World } from "../../base/drawing/blocks/weather.ts";
+import { spots, type World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { SURFACE_DEFAULT } from "./facade-table.ts";
 import type { Stuff } from "./light.ts";
 import { evenly } from "./texture-sets.ts";

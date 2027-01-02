@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Box3, Sphere } from "three";
 import { itemKinds } from "../../../base/design/item-kind.ts";
-import { builders } from "./builders.ts";
-import raw from "./models.json" with { type: "json" };
-import { placedModels } from "./models.ts";
-import { placedKind } from "./rows.ts";
-import { goods } from "./winter.ts";
+import { builders } from "./prop-builders.ts";
+import { placedKind } from "./prop-rows.ts";
+import raw from "./prop-schema.json" with { type: "json" };
+import { placedModels } from "./prop-schema.ts";
+import { goods } from "./winter-goods.ts";
 
 const models = placedModels.parse(raw),
   made = new Map(Object.entries(builders)),

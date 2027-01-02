@@ -1,4 +1,4 @@
-import type { Slim } from "./slim.ts";
+import type { Slim } from "./mesh-simplify.ts";
 
 export interface Mesh {
   x: number[];

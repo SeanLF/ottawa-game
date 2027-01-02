@@ -22,7 +22,7 @@ Example: "It's five in the morning" could be won from 4 to 8, and played at 7.
 
 ## One cause, one kind
 
-An achievement listens to an event and its kind. Two causes never share a kind: a bullet that counted as a bite gave the zombie one in prison. If the kind is missing, add it to `src/base/core/happens.ts` first.
+An achievement listens to an event and its kind. Two causes never share a kind: a bullet that counted as a bite gave the zombie one in prison. If the kind is missing, add it to `src/base/core/game-events.ts` first.
 
 ## Who hears it
 

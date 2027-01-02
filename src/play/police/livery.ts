@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mix, step, texture, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { empty, pack, packs } from "../../base/asset-loading/compressed-textures.ts";
-import { holder } from "../../base/core/holder.ts";
+import { holder } from "../../base/core/placeholder-texture.ts";
 import { oneDrawing } from "../../base/drawing/free-after-upload.ts";
 import leaf from "../../base/drawing/leaf.json" with { type: "json" };
 import raw from "./guards.json" with { type: "json" };

@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { CELL } from "../../../base/core/core.ts";
-import { named } from "../../../base/drawing/blocks/named.ts";
-import type { Roads } from "../../buildings/old-town/ground.ts";
-import { townly } from "../../buildings/old-town/limits.ts";
+import { CELL } from "../../../base/core/runtime-globals.ts";
+import { named } from "../../../base/drawing/shader-nodes/material-names.ts";
+import type { Roads } from "../../buildings/old-town/dirt-roads.ts";
+import { townly } from "../../buildings/old-town/town-limits.ts";
 import type { Block } from "./block.ts";
 
 const BARE = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);

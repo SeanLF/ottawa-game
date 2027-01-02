@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Box, Part, Triple } from "../games/zombies/gun.ts";
+import type { Box, Part, Triple } from "../games/zombies/gun-state.ts";
 import { type Between, hides, partAt, walled } from "./cover.ts";
 import { crouch } from "./crouch.ts";
 

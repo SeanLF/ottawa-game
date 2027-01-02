@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
-import { drain, lifts, me, uni } from "../../../base/core/core.ts";
-import { world } from "../../../base/core/world.ts";
+import { drain, lifts, me, uni } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { faces } from "../../../life/people/face-detail.ts";
 import { begin } from "../../rendering/index.ts";
 import { inside } from "./index.ts";

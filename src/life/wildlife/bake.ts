@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { COATS, painted, SIZE } from "./coats.ts";
+import { COATS, painted, SIZE } from "./coat-painting.ts";
 
 const [out] = process.argv.slice(2);
 if (!out) throw new Error("say where to");

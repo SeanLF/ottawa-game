@@ -1,19 +1,12 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { past } from "../../base/core/past.ts";
-import { world } from "../../base/core/world.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { chillOf, coated, rowOf } from "../../life/people/clothes.ts";
-import { skies } from "../../place/nature/sky/skies.ts";
+import { skies } from "../../place/nature/sky/live-sky.ts";
 import { honours } from "../../play/achievements/index.ts";
+import { isYoung } from "../../play/character/age-limits.ts";
 import { AGES, type Age, ages, facesAt } from "../../play/character/ages.ts";
-import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "../../play/character/costumes.ts";
-import { Portrait } from "../../play/character/himself.tsx";
-import { beardOf, type Table } from "../../play/character/inks.ts";
-import { measured } from "../../play/character/look.ts";
-import names from "../../play/character/names.json" with { type: "json" };
-import rows from "../../play/character/parts.json" with { type: "json" };
-import { pictureOf } from "../../play/character/pictures.ts";
-import type { Sight } from "../../play/character/portrait.ts";
 import {
   type Body,
   bodied,
@@ -27,9 +20,16 @@ import {
   settled,
   surprise,
   tailor,
-} from "../../play/character/recipe.ts";
-import { PARTS, partOf } from "../../play/character/sections.ts";
-import { isYoung } from "../../play/character/young.ts";
+} from "../../play/character/appearance-recipe.ts";
+import { COSTUMES, earns, nameOf, OUTFITS, outfits } from "../../play/character/costumes.ts";
+import { PARTS, partOf } from "../../play/character/creator-tabs.ts";
+import { measured } from "../../play/character/look.ts";
+import names from "../../play/character/names.json" with { type: "json" };
+import rows from "../../play/character/parts.json" with { type: "json" };
+import { pictureOf } from "../../play/character/pictures.ts";
+import type { Sight } from "../../play/character/portrait.ts";
+import { Portrait } from "../../play/character/portrait-viewer.tsx";
+import { beardOf, type Table } from "../../play/character/skin-tones.ts";
 import { Sf } from "./glyphs.tsx";
 import type { Inside } from "./page.tsx";
 import { Sections } from "./sections.tsx";

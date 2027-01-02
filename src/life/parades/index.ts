@@ -1,23 +1,23 @@
 import { InstancedMesh, Matrix4, Quaternion, type Scene, Vector3 } from "three";
-import { me } from "../../base/core/core.ts";
-import { past } from "../../base/core/past.ts";
-import { layers, world } from "../../base/core/world.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me } from "../../base/core/runtime-globals.ts";
+import { layers, world } from "../../base/core/world-settings.ts";
 import { sendRows } from "../../base/drawing/buffer-updates.ts";
-import { plays, share } from "../../base/sound/stage.ts";
-import { skies } from "../../place/nature/sky/skies.ts";
+import { plays, share } from "../../base/sound/stage-music.ts";
+import { skies } from "../../place/nature/sky/live-sky.ts";
 import { day } from "../../place/street/daily-schedule/index.ts";
 import { inView } from "../../play/police/despawn-rules.ts";
 import type { Wear } from "../people/clothes.ts";
 import type { Folk } from "../people/crowd.ts";
 import { company } from "../people/instanced-people.ts";
 import fits from "./fits.json" with { type: "json" };
-import { GEAR, type Gear, look, shapeOf } from "./gear.ts";
-import { handAt } from "./hold.ts";
-import { type Does, meets, type Now, now0, nowOf, type Place, table } from "./ranks.ts";
-import { type One, placeOf, type Show, showOf, type Unit } from "./shows.ts";
-import { tunes } from "./tune.ts";
-import { watching } from "./watching.ts";
-import { dueOf, idle, turned } from "./when.ts";
+import { handAt } from "./hand-grips.ts";
+import { GEAR, type Gear, look, shapeOf } from "./instruments.ts";
+import { type Does, meets, type Now, now0, nowOf, type Place, table } from "./marcher-roles.ts";
+import { tunes } from "./parade-music.ts";
+import { type One, placeOf, type Show, showOf, type Unit } from "./parade-schema.ts";
+import { dueOf, idle, turned } from "./parade-timing.ts";
+import { watching } from "./spectators.ts";
 
 const LESSONS = ["march-1", "march-guard-1"],
   ROUND = 24,

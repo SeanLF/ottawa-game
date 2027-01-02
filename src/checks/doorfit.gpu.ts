@@ -1,8 +1,8 @@
 import * as THREE from "three/webgpu";
 import { expect, test } from "vitest";
 import { carve, fill } from "../base/contracts/cuts.ts";
-import { holder } from "../base/core/holder.ts";
-import { now } from "../base/drawing/blocks/now.ts";
+import { holder } from "../base/core/placeholder-texture.ts";
+import { now } from "../base/drawing/shader-nodes/frame-uniforms.ts";
 import { planOf } from "../place/buildings/interiors/blueprint.ts";
 import { opening } from "../place/buildings/interiors/door-side.ts";
 import { lanes } from "../place/buildings/interiors/doorway-lanes.ts";

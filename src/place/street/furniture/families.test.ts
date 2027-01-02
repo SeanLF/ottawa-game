@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import kinds from "../../../../builder/kinds.json" with { type: "json" };
+import { forms } from "./construction-works.ts";
 import { families, family, familyOf, settingsOf } from "./families.ts";
-import { forms } from "./works.ts";
 
 test("every variant in the table exists as a shape", () => {
   const shapes = new Set<string>(forms().keys());

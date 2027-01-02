@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { world } from "../../../base/core/world.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { ground } from "./collision-posts.ts";
 import { contact } from "./contact-shadows.ts";
 import { type Eye, inOrder } from "./draw-order.ts";

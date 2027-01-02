@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gameOf } from "../../../base/core/state.ts";
+import { gameOf } from "../../../base/core/world-state-schema.ts";
 import games from "../../../play/games/games.json" with { type: "json" };
 import { moodOf, seesDanger } from "./danger-notice.ts";
 

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { carve, fill } from "../../../base/contracts/cuts.ts";
 import type { CityView, Doorway, Picture, RoomView } from "../../../base/contracts/picture.ts";
-import { me } from "../../../base/core/core.ts";
-import { cursor, type Hit } from "../../../interface/browser-page/cursor.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { cursor, type Hit } from "../../../interface/browser-page/ground-cursor.ts";
 import { type Eye, eyeOutside, opening, past, THROUGH } from "./door-side.ts";
 import sizes from "./doors.json" with { type: "json" };
 import {

@@ -1,7 +1,7 @@
-import { HEIGHTS } from "./nordic.ts";
-import { ALWAYS, FLARE, type Part, type Stand } from "./parts.ts";
-import { shift } from "./phases.ts";
-import type { Signals } from "./stock.ts";
+import { HEIGHTS } from "./nordic-lamps.ts";
+import { ALWAYS, FLARE, type Part, type Stand } from "./part-layout.ts";
+import type { Signals } from "./shape-catalogue.ts";
+import { shift } from "./traffic-light-phases.ts";
 
 const POLES = [
     ["signal_pole", 0.2],

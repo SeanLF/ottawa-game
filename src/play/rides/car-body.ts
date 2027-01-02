@@ -1,8 +1,8 @@
 import type * as THREE from "three";
 import { float } from "three/tsl";
-import { contacts } from "../../life/traffic/contact.ts";
-import { fineCars } from "../../life/traffic/fine.ts";
-import { packed, type Vehicle, type Yard } from "../../life/traffic/wheels.ts";
+import { contacts } from "../../life/traffic/contact-shadows.ts";
+import { fineCars } from "../../life/traffic/detailed-cars.ts";
+import { packed, type Vehicle, type Yard } from "../../life/traffic/vehicle-renderer.ts";
 import { coated, coatRow } from "../police/livery.ts";
 
 export const carBody = (scene: THREE.Scene, yard: Yard, make: Vehicle) => {

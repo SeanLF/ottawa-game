@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { uni } from "../../../base/core/core.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
 import { type Blueprint, placed } from "./blueprint.ts";
 import type { Leaves } from "./door-view.ts";
 import sizes from "./doors.json" with { type: "json" };

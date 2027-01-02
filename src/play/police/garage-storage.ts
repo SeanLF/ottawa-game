@@ -1,4 +1,4 @@
-import { left } from "../saves/left.ts";
+import { left } from "../saves/game-left.ts";
 import { gained, keptAt, lost, type Own, opened, type Shelf } from "./garage.ts";
 
 const KEY = "garage";

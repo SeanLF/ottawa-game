@@ -1,6 +1,6 @@
-import { diceOpen } from "../../../base/core/chance.ts";
-import { offSegment } from "../../../base/core/solid.ts";
-import { type Seat, SITS } from "../../street/sitting/places.ts";
+import { diceOpen } from "../../../base/core/hash-noise.ts";
+import { offSegment } from "../../../base/core/solid-volume.ts";
+import { type Seat, SITS } from "../../street/sitting/seat-registry.ts";
 import { away } from "./court.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Story } from "./plan.ts";

@@ -1,12 +1,12 @@
 import * as THREE from "three";
-import { past } from "../../../base/core/past.ts";
-import { ASHLAR, BOARD, SLAB, WHITE } from "../../nature/water/kinds.ts";
-import { built } from "../../nature/water/stone.ts";
-import { BOTH, DREAM, type Edge, heap, type Node, sweep, TODAY } from "../../nature/water/sweep.ts";
-import type { Spot } from "../bridges/drape.ts";
-import { type Dug, follows, lookup, type Opening, type Passage, parted } from "./dig.ts";
-import { barriers, lay, nodesOf } from "./lay.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { BOTH, DREAM, type Edge, heap, type Node, sweep, TODAY } from "../../nature/water/extruded-banks.ts";
+import { built } from "../../nature/water/shore-meshes.ts";
+import { ASHLAR, BOARD, SLAB, WHITE } from "../../nature/water/surface-codes.ts";
+import type { Spot } from "../bridges/ribbon-geometry.ts";
+import { type Dug, follows, lookup, type Opening, type Passage, parted } from "./passages.ts";
 import rules from "./under.json" with { type: "json" };
+import { barriers, lay, nodesOf } from "./wall-faces.ts";
 
 const none = () => null,
   all: Passage[] = [],

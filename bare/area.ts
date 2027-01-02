@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { CELL, drain, HALF, me, name, uni } from "../src/base/core/core.ts";
-import { way } from "../src/base/core/ways.ts";
-import { shell } from "../src/interface/app/shell.ts";
+import { way } from "../src/base/core/public-paths.ts";
+import { CELL, drain, HALF, me, name, uni } from "../src/base/core/runtime-globals.ts";
+import { shell } from "../src/interface/app/city-editing-setup.ts";
+import { landmarks } from "../src/place/buildings/building-models/landmarks.ts";
 import { houses } from "../src/place/buildings/houses/index.ts";
-import { landmarks } from "../src/place/buildings/shells/landmarks.ts";
-import { facet } from "../src/place/ground/bridges/drape.ts";
+import { facet } from "../src/place/ground/bridges/ribbon-geometry.ts";
 import { aerial, type Block, raise, SHARED } from "../src/place/ground/city-blocks/block.ts";
 
 const MIDDLE = { x: -160, y: 348 },

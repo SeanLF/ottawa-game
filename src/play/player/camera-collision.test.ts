@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { flanks, reach, swings } from "./camera-collision.ts";
 import { endsOf, railsOf } from "./rails.ts";
 import { pool } from "./water-lookup.ts";

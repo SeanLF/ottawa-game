@@ -1,16 +1,16 @@
 import * as THREE from "three";
 import { attribute } from "three/tsl";
-import { cellOf } from "../../../base/core/cells.ts";
-import { hash } from "../../../base/core/chance.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { hash } from "../../../base/core/hash-noise.ts";
+import { cellOf } from "../../../base/core/spatial-hash-cells.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { guests, type Spot as Plant, plotOf } from "../../nature/plants/shrubs.ts";
-import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../../nature/water/kinds.ts";
-import { built } from "../../nature/water/stone.ts";
-import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../../nature/water/sweep.ts";
+import { BOTH, DREAM, face, type Heap, heap, type Spot, TODAY } from "../../nature/water/extruded-banks.ts";
+import { built } from "../../nature/water/shore-meshes.ts";
+import { ASHLAR, BOARD, MOSSY, OAK, SLAB } from "../../nature/water/surface-codes.ts";
 import { rampAt } from "../underground/index.ts";
-import { beds } from "./beds.ts";
-import { type Cut, type Flight, flatAt, flight, footed, type Stair, standing, stepsOf } from "./flight.ts";
-import { bandsOf } from "./painted.ts";
+import { type Cut, type Flight, flatAt, flight, footed, type Stair, standing, stepsOf } from "./stair-flight.ts";
+import { bandsOf } from "./stair-paint.ts";
+import { beds } from "./stair-planters.ts";
 import rules from "./stairs.json" with { type: "json" };
 
 const all = new Map<number, ReturnType<typeof stepsOf>[]>(),

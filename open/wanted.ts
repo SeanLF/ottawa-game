@@ -1,4 +1,4 @@
-import { levelsOf, type Mark } from "../src/place/buildings/shells/marks.ts";
+import { levelsOf, type Mark } from "../src/place/buildings/building-models/landmark-marks.ts";
 
 const WORD = /[A-Za-z0-9_]+(?:[-.][A-Za-z0-9_]+)*/g,
   LEVEL = /(?:-coat)?-(?:close|near|mid|far)$/,

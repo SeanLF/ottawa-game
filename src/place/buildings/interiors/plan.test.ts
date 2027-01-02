@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyAt, clearOf } from "../../../base/core/room.ts";
+import { bodyAt, clearOf } from "../../../base/core/body-collision.ts";
 import { walled } from "../../../play/player/cover.ts";
 import { closing, on, opened, type Plan, type Point, type Room, rules, type Segment } from "./plan.ts";
 

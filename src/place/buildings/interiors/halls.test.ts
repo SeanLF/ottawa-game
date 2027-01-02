@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestIn, type Outlined, type Stood } from "../../../base/core/outlined.ts";
-import { bodyAt, clearOf, farFromWalls, wallsNear } from "../../../base/core/room.ts";
+import { bodyAt, clearOf, farFromWalls, wallsNear } from "../../../base/core/body-collision.ts";
+import { nearestIn, type Outlined, type Stood } from "../../../base/core/outline-collision.ts";
 import { offStands, type Room } from "../../../play/player/wall-clearance.ts";
 import { apart, doorsOf, gateOf, heightOf, monthsOf, partsOf, placed, planOf, staged, useIn } from "./blueprint.ts";
 import { lanes } from "./doorway-lanes.ts";

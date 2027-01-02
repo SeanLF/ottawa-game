@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { since } from "../../base/core/said.ts";
-import { words } from "../../base/core/words.ts";
-import { again, recorded } from "../../base/sound/told.ts";
+import { since } from "../../base/core/chat-messages.ts";
+import { words } from "../../base/core/translation.ts";
+import { again, recorded } from "../../base/sound/spoken-lines.ts";
 import { feats, honours } from "../../play/achievements/index.ts";
 import type { Feat } from "../../play/achievements/rules.ts";
 import { Sf } from "./glyphs.tsx";

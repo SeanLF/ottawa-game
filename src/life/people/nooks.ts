@@ -1,5 +1,5 @@
-import type { Sign } from "../../place/buildings/shells/signs.ts";
-import { fameOf, useOf } from "../../place/street/daily-schedule/doors.ts";
+import type { Sign } from "../../place/buildings/building-models/shop-signs.ts";
+import { fameOf, useOf } from "../../place/street/daily-schedule/door-traffic.ts";
 
 export interface Nook {
   x: number;

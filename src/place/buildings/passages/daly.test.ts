@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Through, within } from "./open.ts";
+import { type Through, within } from "./passage-openings.ts";
 
 const LINE = [
     [382.9, 429],

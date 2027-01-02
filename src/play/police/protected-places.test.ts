@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { today } from "../../life/events/mass/areas.ts";
-import { all, moment } from "../../life/events/on.ts";
+import { today } from "../../life/events/crowd-days/crowd-areas.ts";
+import { all, moment } from "../../life/events/event-schedule.ts";
 import { atPeace, noJoke, nothingStolen, peaceAt, sworn } from "./protected-places.ts";
 import { GRAVE } from "./war-memorial.ts";
 import { quiet } from "./weapon-free-rooms.ts";

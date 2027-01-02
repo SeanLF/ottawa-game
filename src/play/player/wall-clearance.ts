@@ -1,4 +1,3 @@
-import { cored, resolved, type Stood } from "../../base/core/outlined.ts";
 import {
   type Body,
   bodyAt,
@@ -11,7 +10,8 @@ import {
   STRIDE,
   type Stance,
   wallsNear,
-} from "../../base/core/room.ts";
+} from "../../base/core/body-collision.ts";
+import { cored, resolved, type Stood } from "../../base/core/outline-collision.ts";
 import rows from "./indoors.json" with { type: "json" };
 
 const ROOM = 0.5,

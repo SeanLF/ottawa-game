@@ -1,5 +1,5 @@
 import { OpenLocationCode } from "open-location-code";
-import { WORLD } from "../../place/nature/distance/cover.ts";
+import { WORLD } from "../../place/nature/distance/quadtree.ts";
 
 type Pair = [number, number];
 export interface Grid {

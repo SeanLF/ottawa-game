@@ -1,4 +1,4 @@
-import { uni } from "../../../base/core/core.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
 import { admires } from "./onlooker-rules.ts";
 import rules from "./onlookers.json" with { type: "json" };
 

@@ -1,20 +1,20 @@
 import * as THREE from "three";
-import { wrap } from "../../base/core/angle.ts";
-import { me as body, uni } from "../../base/core/core.ts";
-import { share } from "../../base/core/curve.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { share } from "../../base/core/easing.ts";
 import { json } from "../../base/core/fetch.ts";
-import { MOVING } from "../../base/drawing/blocks/moves.ts";
+import { me as body, uni } from "../../base/core/runtime-globals.ts";
+import { MOVING } from "../../base/drawing/shader-nodes/moving-objects.ts";
 import { MINE } from "../../life/people/player-model.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 import { headless } from "../player/headless.ts";
-import { burner } from "./burner.ts";
-import { basket, cloth, FIRE, flame, MOUTH, net, rig } from "./envelope.ts";
-import type { Flyer } from "./flight.ts";
-import { type Held, type Limbs, limbs } from "./limbs.ts";
-import { aloft, solid } from "./parts.ts";
-import { sky } from "./sky.ts";
-import { STANCES, type Stance } from "./stage.ts";
+import { sky } from "./balloon-controls.ts";
+import { basket, cloth, FIRE, flame, MOUTH, net, rig } from "./balloon-model.ts";
+import { burner } from "./burner-sound.ts";
+import { type Held, type Limbs, limbs } from "./flight-limbs.ts";
+import type { Flyer } from "./flight-physics.ts";
+import { STANCES, type Stance } from "./landing-stages.ts";
+import { aloft, solid } from "./model-helpers.ts";
 
 const ONLY: Act = [0, 1, 0, 0],
   BOARDS = 0.07,

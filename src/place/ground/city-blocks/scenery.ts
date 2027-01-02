@@ -1,6 +1,6 @@
 import type * as THREE from "three";
-import { uni } from "../../../base/core/core.ts";
-import { type Step, stepIn } from "../../../base/core/steps.ts";
+import { type Step, stepIn } from "../../../base/core/frame-phases.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
 import type { beaches } from "../../nature/beach/index.ts";
 import type { far } from "../../nature/distance/index.ts";
 import { forest } from "../../nature/plants/plants.ts";

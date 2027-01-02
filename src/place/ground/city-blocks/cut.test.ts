@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { grain } from "../../../base/core/chance.ts";
+import { grain } from "../../../base/core/hash-noise.ts";
 import { BEYOND, pieces } from "./cut.ts";
 
 type Spot = [x: number, y: number];

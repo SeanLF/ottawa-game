@@ -1,8 +1,8 @@
 import { texture, uniform, vec3 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { now } from "../base/drawing/blocks/now.ts";
-import type { World } from "../base/drawing/blocks/weather.ts";
+import { now } from "../base/drawing/shader-nodes/frame-uniforms.ts";
+import type { World } from "../base/drawing/shader-nodes/weather-shader.ts";
 import { SERGE } from "../life/people/clothes.ts";
 import { personSurface } from "../life/people/person-surface.ts";
 import { houseSkins, painted, pavingSkin } from "../place/rendering/city-materials.ts";

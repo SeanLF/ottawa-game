@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { attribute, cameraPosition, dot, float, mix, mod, normalize, smoothstep, step, uniform, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { billboard } from "../../../base/drawing/blocks/billboard.ts";
-import { named } from "../../../base/drawing/blocks/named.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { page } from "./ink.ts";
-import { clocks } from "./phases.ts";
+import { billboard } from "../../../base/drawing/shader-nodes/billboard.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { named } from "../../../base/drawing/shader-nodes/material-names.ts";
+import { page } from "./lettering.ts";
 import { signTexture } from "./signs/index.ts";
+import { clocks } from "./traffic-light-phases.ts";
 
 const RGB = {
   red: [1, 0.012, 0.01],

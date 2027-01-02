@@ -19,7 +19,7 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { io, shellOf } from "../../src/life/people/gltf-source.ts";
 import { looksOf, plainer } from "../../src/life/people/mesh-simplify.ts";
 import { holes, smears, worst } from "../../src/life/people/silhouette-check.ts";
-import { KIND } from "../../src/life/traffic/lamps.ts";
+import { KIND } from "../../src/life/traffic/lamp-roles.ts";
 import { type Extra, writer } from "./glb.ts";
 
 const [rides, set = "machines"] = process.argv.slice(2);

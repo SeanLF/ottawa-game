@@ -1,18 +1,18 @@
 import * as THREE from "three";
-import { me, uni } from "../../base/core/core.ts";
-import { share } from "../../base/core/curve.ts";
-import { moves } from "../../base/drawing/blocks/moves.ts";
-import { colourOf } from "../../life/aircraft/coats.ts";
-import { FIGHTER, HELI, KINDS, NAMES } from "../../life/aircraft/hull.ts";
-import { jet as his } from "../../life/aircraft/jet.ts";
+import { share } from "../../base/core/easing.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import { kinds, shared } from "../../life/aircraft/airframe-geometry.ts";
+import { FIGHTER, HELI, KINDS, NAMES } from "../../life/aircraft/helicopter-kinds.ts";
 import { clear, paint } from "../../life/aircraft/look.ts";
-import { kinds, shared } from "../../life/aircraft/shapes.ts";
-import { ROWS } from "../../place/street/sitting/rest.ts";
+import { colourOf } from "../../life/aircraft/paint-colours.ts";
+import { jet as his } from "../../life/aircraft/parked-aircraft.ts";
+import { ROWS } from "../../place/street/sitting/sit-poses.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
-import { about } from "../rides/board.ts";
-import type { Flyer } from "./flight.ts";
-import { aloft } from "./parts.ts";
+import { about } from "../rides/skateboard.ts";
+import type { Flyer } from "./flight-physics.ts";
+import { aloft } from "./model-helpers.ts";
 
 const WHEELS = 45,
   NOSE = 0.045,

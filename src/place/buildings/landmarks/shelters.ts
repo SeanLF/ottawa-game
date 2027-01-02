@@ -1,7 +1,7 @@
 import { ShapeUtils, Vector2 } from "three";
-import { penOf } from "./bands.ts";
-import type { Point, Sheet } from "./classic.ts";
+import type { Point, Sheet } from "./classical-parts.ts";
 import list from "./shelters.json" with { type: "json" };
+import { penOf } from "./wall-bands.ts";
 
 interface Own {
   dome?: number;

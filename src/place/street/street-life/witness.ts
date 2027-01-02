@@ -1,15 +1,15 @@
 import { input } from "../../../base/core/controls.ts";
-import { me, uni } from "../../../base/core/core.ts";
-import { see } from "../../../base/core/view.ts";
-import { world } from "../../../base/core/world.ts";
-import { watching } from "../../../life/parades/watching.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { see } from "../../../base/core/ui-store.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { watching } from "../../../life/parades/spectators.ts";
 import type { Folk, Order, Person } from "../../../life/people/crowd.ts";
 import { alarm } from "../../../life/traffic/alarm.ts";
-import { remarks } from "../../../play/character/notices.ts";
-import { answers } from "../../../play/emotes/answers.ts";
+import { remarks } from "../../../play/character/costume-remarks.ts";
+import { answers } from "../../../play/emotes/crowd-replies.ts";
 import { isBlade } from "../../../play/melee/blades.ts";
 import { oath } from "../../../play/police/officer-costume.ts";
-import { watchers } from "../../../play/tricks/watchers.ts";
+import { watchers } from "../../../play/tricks/trick-watchers.ts";
 import { admired } from "./onlookers.ts";
 import { next, paces, points, type Stare, unaware } from "./weapon-reaction.ts";
 

@@ -1,6 +1,6 @@
 import type * as THREE from "three";
-import { uni } from "../../../base/core/core.ts";
-import { world } from "../../../base/core/world.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { rowOf } from "../../../life/people/clothes.ts";
 import { company } from "../../../life/people/instanced-people.ts";
 import { type Coat, coats, wearOf } from "./coats.ts";

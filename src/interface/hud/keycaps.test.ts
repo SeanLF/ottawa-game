@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { controlSets, resolve } from "../../base/controls/resolve.ts";
+import { controlSets, resolve } from "../../base/controls/bindings.ts";
 import raw from "../../base/controls/sets.json" with { type: "json" };
 import { boardOf, codeOf } from "./keycaps.ts";
 

@@ -1,5 +1,5 @@
-import { lathe } from "./old.ts";
-import type { sheet } from "./sheet.ts";
+import { lathe } from "./masonry-parts.ts";
+import type { sheet } from "./mesh-sheet.ts";
 import { statue } from "./statues.ts";
 
 type Sheet = ReturnType<typeof sheet>;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import { LIMBS, type Limb, piecesOf, placed } from "../../life/physics/body.ts";
+import { LIMBS, type Limb, piecesOf, placed } from "../../life/physics/ragdoll-pieces.ts";
 import { MOVES } from "./gait.ts";
 import { type Jumps, jumper, type Steps } from "./jumper.ts";
 

@@ -1,4 +1,4 @@
-import { offSegment } from "../../../base/core/solid.ts";
+import { offSegment } from "../../../base/core/solid-volume.ts";
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Segment, type Story } from "./plan.ts";
 

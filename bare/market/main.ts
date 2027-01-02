@@ -1,9 +1,9 @@
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 import { fog, mix, positionLocal, uniform, vec3 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { lifts, me, sunWay, uni } from "../../src/base/core/core.ts";
-import { world as clock } from "../../src/base/core/world.ts";
-import { light } from "../../src/place/nature/sky/light.ts";
+import { lifts, me, sunWay, uni } from "../../src/base/core/runtime-globals.ts";
+import { world as clock } from "../../src/base/core/world-settings.ts";
+import { light } from "../../src/place/nature/sky/sun-light.ts";
 import { lightsUp, scans, type World } from "../../src/place/rendering/city-materials.ts";
 import { bounced, caught, hazy, hourOf, kept, sky, sunlight } from "../../src/place/rendering/light.ts";
 import { mirror } from "../../src/place/rendering/mirror.ts";

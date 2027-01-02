@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import type { Point } from "./marks.ts";
+import type { Point } from "./court-lines.ts";
 
 export type Three = [u: number, v: number, h: number];
 export type Swing = "forehand" | "backhand";

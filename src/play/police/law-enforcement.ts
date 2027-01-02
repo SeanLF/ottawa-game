@@ -1,25 +1,25 @@
 import type { Board } from "../../base/contracts/board.ts";
+import { said } from "../../base/core/chat-messages.ts";
 import { input } from "../../base/core/controls.ts";
-import { me, uni } from "../../base/core/core.ts";
-import { happen, onHappen } from "../../base/core/happens.ts";
-import { past } from "../../base/core/past.ts";
-import { said } from "../../base/core/said.ts";
-import { note, see, show } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
+import { happen, onHappen } from "../../base/core/game-events.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { note, see, show } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { lights } from "../../interface/hud/beacon-state.ts";
 import { life as lives } from "../../life/ageing/index.ts";
 import { table as aging, type Ending, sentenced } from "../../life/ageing/rules.ts";
-import { jet } from "../../life/aircraft/jet.ts";
+import { jet } from "../../life/aircraft/parked-aircraft.ts";
 import type { Order, Person } from "../../life/people/crowd.ts";
 import { courtFor, type Dock, dockOf, ready, sits, stepsOf } from "../../place/buildings/interiors/justice.ts";
-import { young } from "../character/who.ts";
-import { tempo } from "../games/tempo.ts";
-import type { Part } from "../games/zombies/gun.ts";
+import { young } from "../character/current-character.ts";
+import { tempo } from "../games/slow-motion.ts";
+import type { Part } from "../games/zombies/gun-state.ts";
 import { purse } from "../money/index.ts";
 import { crouched } from "../player/crouch.ts";
 import { rumble } from "../player/haptics.ts";
 import { saves } from "../saves/index.ts";
-import { kit } from "../shops/kit.ts";
+import { kit } from "../shops/owned-items.ts";
 import { trained } from "../skills/index.ts";
 import {
   BLANK,

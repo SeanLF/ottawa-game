@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
-import { wrap } from "../../base/core/angle.ts";
-import { roomy } from "../../place/ground/bridges/landing.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { roomy } from "../../place/ground/bridges/ramp-landings.ts";
 import { clock, follow, gentle, heights, type Ride, ride, seat, standing } from "./fast-travel-path.ts";
 import { empty, type Net, net, route, type Spot, smoothed } from "./route.ts";
 

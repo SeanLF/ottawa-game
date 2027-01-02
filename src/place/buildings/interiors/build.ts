@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { attribute, texture, uv } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { dice } from "../../../base/core/chance.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
 import { oneDrawing } from "../../../base/drawing/free-after-upload.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { penFor } from "../../../base/quality/picture-canvas.ts";
 import { stand as blank } from "../../rendering/blank.ts";
-import { type Sign as Drawn, draw, styleOf } from "../shells/signs.ts";
+import { type Sign as Drawn, draw, styleOf } from "../building-models/shop-signs.ts";
 import { greens, stall } from "./court.ts";
 import { blocks, columns, STORE } from "./department.ts";
 import { doorway } from "./doorway.ts";

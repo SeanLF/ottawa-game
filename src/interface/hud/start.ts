@@ -1,6 +1,6 @@
 import "../../base/contracts/watch.ts";
-import { see, show } from "../../base/core/view.ts";
-import { mount } from "../browser-page/chrome.tsx";
+import { see, show } from "../../base/core/ui-store.ts";
+import { mount } from "../browser-page/hud-mount.tsx";
 import { cover } from "../loading-screen/index.ts";
 
 mount();

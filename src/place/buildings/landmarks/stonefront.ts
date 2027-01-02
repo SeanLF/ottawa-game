@@ -1,6 +1,6 @@
-import { bays } from "./extras.ts";
-import type { Wall } from "./shape.ts";
-import type { sheet } from "./sheet.ts";
+import type { Wall } from "./footprint-shapes.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { bays } from "./roof-details.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 export interface Front {

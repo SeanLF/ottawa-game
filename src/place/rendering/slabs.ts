@@ -1,7 +1,7 @@
 import { float, max, min, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import { spots, type World } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { spots, type World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { evenly } from "./texture-sets.ts";
 
 type F = Node<"float">;

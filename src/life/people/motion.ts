@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 export interface Motion {
   roll: number;
   face: number;

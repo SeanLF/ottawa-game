@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { secondOf } from "./clock.ts";
+import { SLOTS } from "./firework-limits.ts";
+import rows from "./firework-shows.json" with { type: "json" };
 import table from "./fireworks.json" with { type: "json" };
 import { burns, inAir, LASTS, score, shines, WATER } from "./fireworks.ts";
-import rows from "./shows.json" with { type: "json" };
-import { SLOTS } from "./slots.ts";
+import { secondOf } from "./show-timing.ts";
 
 const MEMORIAL = [95.5, 375.5],
   LAND = { stage: [-1671, -533], island: [-1314, -7] };

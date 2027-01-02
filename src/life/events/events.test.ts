@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
-import { wrap } from "../../base/core/angle.ts";
-import models from "../../place/street/props/models.json" with { type: "json" };
+import { wrap } from "../../base/core/angle-wrap.ts";
+import models from "../../place/street/props/prop-schema.json" with { type: "json" };
+import { all, attends, awaits, covers, named, on, soon, when } from "./event-schedule.ts";
 import rows from "./events.json" with { type: "json" };
-import { carvings } from "./ice/carvings.ts";
-import laid from "./laid.json" with { type: "json" };
-import { all, attends, awaits, covers, named, on, soon, when } from "./on.ts";
-import kitchens from "./ribs/crews.json" with { type: "json" };
-import { cloths, FACE, type Plan } from "./ribs/face.ts";
-import sky from "./shows.json" with { type: "json" };
-import { isHill } from "./slides/hill.ts";
-import { TEAMS } from "./teams.ts";
-import { isTug } from "./tug/match.ts";
+import sky from "./firework-shows.json" with { type: "json" };
+import { carvings } from "./ice/carving-designs.ts";
+import laid from "./layout-type.json" with { type: "json" };
+import kitchens from "./rib-fest/crews.json" with { type: "json" };
+import { cloths, FACE, type Plan } from "./rib-fest/sign-sheet-layout.ts";
+import { isHill } from "./snow-slides/slide-hill.ts";
+import { TEAMS } from "./team-colours.ts";
+import { isTug } from "./tug-of-war/match-rules.ts";
 
 const { crews } = kitchens;
 const metres = z.number(),

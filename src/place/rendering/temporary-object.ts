@@ -1,5 +1,5 @@
 import type { Object3D } from "three";
-import { shown } from "../../base/drawing/blocks/moves.ts";
+import { shown } from "../../base/drawing/shader-nodes/moving-objects.ts";
 
 export const guest = (scene: Object3D, group: Object3D, show: () => void): void => {
   scene.add(group);

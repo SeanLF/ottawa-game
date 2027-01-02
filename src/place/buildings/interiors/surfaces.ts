@@ -1,7 +1,7 @@
 import { attribute, bumpMap, float, texture, uniform, uv } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import type { World } from "../../../base/drawing/blocks/weather.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import type { World } from "../../../base/drawing/shader-nodes/weather-shader.ts";
 import { coat, metal, painted, stoneSkin } from "../../rendering/city-materials.ts";
 import type { Look, Stage } from "./blueprint.ts";
 import type { Stuff } from "./fittings.ts";

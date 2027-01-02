@@ -3,14 +3,13 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { json } from "../../base/core/fetch.ts";
-import { moves } from "../../base/drawing/blocks/moves.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
 import type { Drawer } from "../player/bike-rider.ts";
 import { type Act, figure } from "../player/figure.ts";
 import { helmet } from "../player/helmet.ts";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";
-import { nodded } from "./knock.ts";
 import {
   CREAM,
   coat,
@@ -28,8 +27,9 @@ import {
   steered,
   tail,
   wheel,
-} from "./roadster.ts";
-import { away, type Loose, loose } from "./runaway.ts";
+} from "./bicycle-model.ts";
+import { nodded } from "./collision-bounce.ts";
+import { away, type Loose, loose } from "./loose-vehicle.ts";
 
 interface About {
   id: string;

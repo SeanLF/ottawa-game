@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
-import type { Part } from "../games/zombies/gun.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import type { Part } from "../games/zombies/gun-state.ts";
 import { health, odds, where } from "./health.ts";
 import { drones as rules } from "./law.ts";
 

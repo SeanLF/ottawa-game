@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { AnimationMixer, Quaternion, Vector3 } from "three";
 import { BVHLoader } from "three/examples/jsm/loaders/BVHLoader.js";
-import { onto, type RecordedPose } from "../../play/games/zombies/onto.ts";
-import { facing, library, yaw } from "../../play/games/zombies/recorded.ts";
+import { facing, library, yaw } from "../../play/games/zombies/motion-capture.ts";
+import { onto, type RecordedPose } from "../../play/games/zombies/pose-retargeting.ts";
 import { bodyOf, half, keptOf } from "../people/body.ts";
 import { type Body, cell, type Pose, rig } from "../people/pose.ts";
 import { ease, STILL, stances } from "../people/stance.ts";
-import { lowest } from "./ground.ts";
+import { lowest } from "./lowest-point.ts";
 import table from "./recorded.json" with { type: "json" };
 
 const NAMES = { takes: "getup-1", quick: "me-getup-1" },
@@ -178,7 +178,7 @@ interface TakeRow {
 const bake = async (rows: Record<string, TakeRow>, name: string, only: string[]): Promise<void> => {
   if (existsSync(`${out}/${name}.json`)) {
     console.log(
-      `${name} is there already and the page may read it: a changed one needs a new name here and in takes.ts`,
+      `${name} is there already and the page may read it: a changed one needs a new name here and in getup-clips.ts`,
     );
     return;
   }

@@ -3,9 +3,9 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const OWN_PICTURE = [
-  "src/base/drawing/blocks/brush.ts",
-  "src/place/nature/distance/strokes.ts",
-  "src/place/nature/winter/cleared.ts",
+  "src/base/drawing/shader-nodes/texture-painter.ts",
+  "src/place/nature/distance/map-strokes.ts",
+  "src/place/nature/winter/cleared-roads.ts",
   "src/place/street/festive-lights/index.ts",
 ];
 test("a material in the street gives its colour with colorNode, because fragmentNode skips the second output and the draw is refused", () => {

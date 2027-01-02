@@ -1,8 +1,8 @@
-import { boulder } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
 import { curve, tube } from "./maman.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
 import { type StatueParts, statue } from "./statues.ts";
+import { boulder } from "./wall-bands.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

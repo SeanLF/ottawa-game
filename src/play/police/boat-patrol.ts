@@ -1,8 +1,8 @@
 import { MathUtils } from "three";
 import { z } from "zod";
-import { wrap } from "../../base/core/angle.ts";
-import type { Flooded } from "../../place/nature/water/flood.ts";
-import { fits, type Helm, paddle, type Water } from "../../place/nature/water/helm.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { fits, type Helm, paddle, type Water } from "../../place/nature/water/boat-rules.ts";
+import type { Flooded } from "../../place/nature/water/flood-fill.ts";
 import raw from "./boat-patrol.json" with { type: "json" };
 import { type Hull, meets, type Size } from "./car-steering.ts";
 import { byGrave, GRAVE } from "./war-memorial.ts";

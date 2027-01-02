@@ -1,5 +1,5 @@
 import kinds from "../../place/ground/stone-paving/kinds.json" with { type: "json" };
-import { BARK, KINDS, LOW, TILES, TWIGS } from "../../place/nature/plants/kinds.ts";
+import { BARK, KINDS, LOW, TILES, TWIGS } from "../../place/nature/plants/tree-kinds.ts";
 import { cards } from "./cards.ts";
 
 interface PackedPage {

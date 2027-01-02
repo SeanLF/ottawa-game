@@ -101,7 +101,7 @@ def run(i):
 
 with P(6) as p:
     got = [a for a in p.map(run, L) if a]
-q = S + "base/sound/told.json"
+q = S + "base/sound/spoken-lines.json"
 t = json.load(open(q))
 t["clips"] = {i: lu for i, lu, _ in got}
 t["lasts"] = {i: s for i, _, s in got}

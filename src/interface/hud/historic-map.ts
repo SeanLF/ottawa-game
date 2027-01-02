@@ -88,7 +88,7 @@ export const thenLayers = (lake?: LayerSpecification): Record<"ground" | "called
 };
 
 export const then = async (map: Chart): Promise<void> => {
-  const parts = (await import("../../place/buildings/old-town/map.json")).default as unknown as Record<
+  const parts = (await import("../../place/buildings/old-town/bake-old-map.json")).default as unknown as Record<
     "street" | "rail" | "house" | "water",
     GeoJSON.FeatureCollection
   >;

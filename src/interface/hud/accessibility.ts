@@ -1,6 +1,6 @@
 import type { Ease } from "../../base/contracts/ease.ts";
-import { ease } from "../../base/core/ease.ts";
-import { words } from "../../base/core/words.ts";
+import { ease } from "../../base/core/accessibility-settings.ts";
+import { words } from "../../base/core/translation.ts";
 
 const page = document.documentElement;
 const PHONE = 0.9,

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { type Node, NodeFrame } from "three/webgpu";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { twin } from "../../../base/drawing/material-clone.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { glow, pictureOf } from "./glow.ts";
 
 const plan = {

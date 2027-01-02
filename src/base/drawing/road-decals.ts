@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import type { Mark } from "../../place/ground/roads/marks.ts";
-import { CELL } from "../core/core.ts";
-import { named } from "./blocks/named.ts";
+import type { Mark } from "../../place/ground/roads/road-markings.ts";
+import { CELL } from "../core/runtime-globals.ts";
 import { oneCopy } from "./free-after-upload.ts";
+import { named } from "./shader-nodes/material-names.ts";
 
 const SOFT = 0.08,
   KINDS = 16;

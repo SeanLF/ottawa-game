@@ -3,7 +3,7 @@ import { registerHooks } from "node:module";
 import { test } from "node:test";
 import { float, uniform, vec3 } from "three/tsl";
 import { MathNode, type Node, Texture, TextureLoader, TextureNode } from "three/webgpu";
-import { cleared } from "../nature/winter/cleared.ts";
+import { cleared } from "../nature/winter/cleared-roads.ts";
 import type { Stuff } from "./light.ts";
 import { cityWall, openings, partWall } from "./openings.ts";
 import window from "./window.json" with { type: "json" };

@@ -1,21 +1,22 @@
 import * as THREE from "three";
-import { hash } from "../../../base/core/chance.ts";
 import { input } from "../../../base/core/controls.ts";
-import { lots, me, uni } from "../../../base/core/core.ts";
 import { json } from "../../../base/core/fetch.ts";
-import { happen } from "../../../base/core/happens.ts";
-import { offer, see, show } from "../../../base/core/view.ts";
-import { layers, world as settings } from "../../../base/core/world.ts";
+import { happen } from "../../../base/core/game-events.ts";
+import { hash } from "../../../base/core/hash-noise.ts";
+import { lots, me, uni } from "../../../base/core/runtime-globals.ts";
+import { offer, see, show } from "../../../base/core/ui-store.ts";
+import { layers, world as settings } from "../../../base/core/world-settings.ts";
 import { company } from "../../../life/people/instanced-people.ts";
 import type { Grab } from "../../../play/player/hands.ts";
-import { BENCH } from "../../nature/water/ice.ts";
-import { banks, offered } from "../../street/sitting/places.ts";
-import type { Made } from "./build.ts";
+import { BENCH } from "../../nature/water/skate-facilities.ts";
+import { banks, offered } from "../../street/sitting/seat-registry.ts";
+import { pock } from "./ball-sounds.ts";
+import { aimOf, frameOf, onto, spot, type Yard } from "./court-layouts.ts";
+import type { Sport } from "./court-lines.ts";
+import type { Made } from "./court-meshes.ts";
 import rules from "./courts.json" with { type: "json" };
-import { paddle, racket } from "./gear.ts";
-import { hand } from "./hand.ts";
-import type { Sport } from "./marks.ts";
-import { pock } from "./pock.ts";
+import { hand } from "./first-person-hand.ts";
+import { paddle, racket } from "./rackets.ts";
 import {
   advance,
   ballAt,
@@ -29,7 +30,6 @@ import {
   swings,
   type Three,
 } from "./rally.ts";
-import { aimOf, frameOf, onto, spot, type Yard } from "./yards.ts";
 
 type Held = [x: number, y: number, z: number, qx: number, qy: number, qz: number, qw: number];
 type Table = Record<

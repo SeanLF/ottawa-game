@@ -4,10 +4,10 @@ import { bake } from "../../life/people/bakes.ts";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { MINE } from "../../life/people/player-model.ts";
 import type { Pose } from "../../life/people/pose.ts";
-import { onto } from "../games/zombies/onto.ts";
-import { library } from "../games/zombies/recorded.ts";
-import { MADE, type Made, poser, REPLIES } from "./poses.ts";
-import { type Move, type Row, rows as table } from "./rows.ts";
+import { library } from "../games/zombies/motion-capture.ts";
+import { onto } from "../games/zombies/pose-retargeting.ts";
+import { MADE, type Made, poser, REPLIES } from "./emote-poses.ts";
+import { type Move, type Row, rows as table } from "./emote-table.ts";
 
 const [folk, from, out] = process.argv.slice(2),
   NAME = "me-emotes-1",

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { told } from "../houses/known.ts";
-import { elderly, teachersOf } from "../houses/learn.ts";
-import { rows, SURE } from "../houses/shape.ts";
-import lasting from "./lasting.json" with { type: "json" };
-import { taken } from "./lots.ts";
-import stock from "./stock.json" with { type: "json" };
-import { stood } from "./stood.ts";
+import { rows, SURE } from "../houses/house-schema.ts";
+import { elderly, teachersOf } from "../houses/style-inference.ts";
+import { told } from "../houses/taught-houses.ts";
+import lasting from "./bake-surviving-buildings.json" with { type: "json" };
+import stock from "./house-types.json" with { type: "json" };
+import { taken } from "./old-lots.ts";
+import { stood } from "./surviving-buildings.ts";
 import years from "./years.json" with { type: "json" };
 
 const proven = Object.entries(lasting.stood).map(([own, [year, name, by, high, drawn]]) => ({

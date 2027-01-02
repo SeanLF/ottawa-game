@@ -1,6 +1,6 @@
 import { abs, float, fwidth, max, mix, normalWorldGeometry, positionWorld, smoothstep, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { sineNode } from "../../base/core/chance.ts";
+import { sineNode } from "../../base/core/hash-noise.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

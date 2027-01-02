@@ -1,6 +1,6 @@
 import { json } from "../../base/core/fetch.ts";
-import { PUBLIC, way } from "../../base/core/ways.ts";
-import { named as feasts } from "../../life/events/on.ts";
+import { PUBLIC, way } from "../../base/core/public-paths.ts";
+import { named as feasts } from "../../life/events/event-schedule.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { homes, numbered, type Row as Street } from "./address.ts";
 import { alone, type Found, type From, finder, type Row } from "./finder.ts";

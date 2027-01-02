@@ -4,7 +4,7 @@ import type { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { z } from "zod";
 import { able } from "../../../base/asset-loading/compressed-textures.ts";
 import { withKTX2 } from "../../../base/asset-loading/ktx2-loader.ts";
-import { once } from "../../../base/core/once.ts";
+import { once } from "../../../base/core/load-once.ts";
 import files from "./fittings-packed.json" with { type: "json" };
 import { lasting } from "./release.ts";
 

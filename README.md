@@ -72,7 +72,7 @@ A mode is a game inside the city, such as the zombies.
 
 A city is another look on the same ground.
 
-1. Add its name to `STYLES` in `src/base/core/state.ts`.
+1. Add its name to `STYLES` in `src/base/core/world-state-schema.ts`.
 2. Run `mise run check:types`. It names every table that needs a row for the new city: music, voices, receipts, rooms and more.
 3. Add it to the wheel in `src/interface/command-wheel/wheel.json`.
 4. Give it its own look. `src/place/buildings/cyberpunk` is an example: its folder is loaded only when somebody goes there.

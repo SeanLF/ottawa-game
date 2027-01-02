@@ -1,5 +1,5 @@
 import { TABS, type Tab } from "../../base/contracts/tabs.ts";
-import { say } from "../../base/core/words.ts";
+import { say } from "../../base/core/translation.ts";
 import { plain } from "./finder.ts";
 import { NAMES } from "./tabs.ts";
 

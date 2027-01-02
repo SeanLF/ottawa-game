@@ -1,4 +1,4 @@
-import { footprint, inside, offWall, type Row } from "../../../interface/app/owner.ts";
+import { footprint, inside, offWall, type Row } from "../../../interface/app/building-footprint.ts";
 import halls from "../../../life/public-transport/halls.json" with { type: "json" };
 import steps from "../../buildings/interiors/steps.json" with { type: "json" };
 import { roofsTaken } from "../../buildings/petrol-stations/index.ts";

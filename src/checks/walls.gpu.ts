@@ -1,8 +1,8 @@
 import { mrt, output, roughness, vec3, velocity } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import { holder } from "../base/core/holder.ts";
-import { now } from "../base/drawing/blocks/now.ts";
+import { holder } from "../base/core/placeholder-texture.ts";
+import { now } from "../base/drawing/shader-nodes/frame-uniforms.ts";
 import { type World, wallSkin } from "../place/rendering/city-materials.ts";
 import { grassed } from "../place/rendering/grassed.ts";
 import { LampLighting } from "../place/rendering/lamplight.ts";

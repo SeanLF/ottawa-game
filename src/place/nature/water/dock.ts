@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { type BoatKind, boatRow, type Helm } from "./boat-rules.ts";
 import raw from "./docks.json" with { type: "json" };
-import { type BoatKind, boatRow, type Helm } from "./helm.ts";
 
 const n = z.number().positive(),
   kind = z.enum(["canoe", "kayak", "rowing", "tour", "police-boat"]),

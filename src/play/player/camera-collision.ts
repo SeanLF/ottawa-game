@@ -1,4 +1,4 @@
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 
 const GAP = 0.28,
   TALL = 3.4,

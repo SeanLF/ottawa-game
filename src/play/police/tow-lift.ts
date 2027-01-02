@@ -1,6 +1,6 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
-import { wrap } from "../../base/core/angle.ts";
-import { hallowed } from "../../life/aircraft/alone.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { hallowed } from "../../life/aircraft/abandoned-aircraft.ts";
 import type { Parked } from "../../life/traffic/traffic.ts";
 import { powers, rules } from "../player/powers.ts";
 import { beside, type Spot } from "./vehicle-theft.ts";

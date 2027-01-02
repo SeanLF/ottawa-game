@@ -1,16 +1,16 @@
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { input } from "../../base/core/controls.ts";
-import { me } from "../../base/core/core.ts";
-import { happen } from "../../base/core/happens.ts";
-import { note, see, show } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
+import { happen } from "../../base/core/game-events.ts";
+import { me } from "../../base/core/runtime-globals.ts";
+import { note, see, show } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
 import type { Folk } from "../../life/people/crowd.ts";
 import type { Ride } from "../../life/traffic/traffic.ts";
 import places from "../achievements/places.json" with { type: "json" };
 import { hold } from "../player/held-item.ts";
 import type { Player } from "../player/player.ts";
-import { answers, solemn } from "./answers.ts";
-import { begun, goneAt, LEAD, type Move, next, type Playing, pictureAt, rows } from "./rows.ts";
+import { answers, solemn } from "./crowd-replies.ts";
+import { begun, goneAt, LEAD, type Move, next, type Playing, pictureAt, rows } from "./emote-table.ts";
 
 interface Site {
   pose: Player["pose"];

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { idles, ROWS } from "../../place/street/sitting/rest.ts";
+import { idles, ROWS } from "../../place/street/sitting/sit-poses.ts";
 import type { Drawer } from "./bike-rider.ts";
 import { type Act, figure } from "./figure.ts";
 

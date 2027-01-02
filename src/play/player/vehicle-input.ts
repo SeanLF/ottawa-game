@@ -1,5 +1,5 @@
-import { meant } from "../../base/controls/latch.ts";
-import { idle, whipped } from "../rides/whip.ts";
+import { meant } from "../../base/controls/toggle-or-hold.ts";
+import { idle, whipped } from "../rides/dogsled-urging.ts";
 import type { Trick } from "../tricks/rules.ts";
 import type { Wish } from "./move.ts";
 import { geared, type Steers } from "./throttle-mapping.ts";

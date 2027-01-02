@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../../base/core/solids.ts";
-import { shapeOf } from "../../place/buildings/shells/modelled.ts";
-import type { Round } from "../../place/nature/plants/stems.ts";
-import { CLOTH, FLOOD, GLOW } from "../../place/street/furniture/forms.ts";
+import { type Box, GAP, HEAD, type SolidSource, WAIST } from "../../base/core/solid-registry.ts";
+import { shapeOf } from "../../place/buildings/building-models/model-collision.ts";
+import type { Round } from "../../place/nature/plants/trunks.ts";
+import { CLOTH, FLOOD, GLOW } from "../../place/street/furniture/shape-primitives.ts";
 import { SOLE, STEP } from "../../play/player/treads.ts";
 import data from "./items.json" with { type: "json" };
 

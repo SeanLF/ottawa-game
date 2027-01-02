@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { bodyOf, half, keptOf } from "../../life/people/body.ts";
 import { MINE } from "../../life/people/player-model.ts";
-import { onto, type RecordedPose } from "../games/zombies/onto.ts";
-import { facing, library, yaw } from "../games/zombies/recorded.ts";
+import { facing, library, yaw } from "../games/zombies/motion-capture.ts";
+import { onto, type RecordedPose } from "../games/zombies/pose-retargeting.ts";
 import { MOVES as NAME } from "./gait.ts";
 
 interface Rigging {

@@ -1,5 +1,5 @@
-import { type Hole, reveal } from "../houses/opening.ts";
-import { box, dim, dyed, type Frame, flat, pane, rect, type Sink, type Tone } from "../houses/sink.ts";
+import { box, dim, dyed, type Frame, flat, pane, rect, type Sink, type Tone } from "../houses/mesh-builder.ts";
+import { type Hole, reveal } from "../houses/wall-openings.ts";
 
 export interface Front {
   u0: number;

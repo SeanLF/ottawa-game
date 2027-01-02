@@ -3,7 +3,7 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { able } from "../../../base/asset-loading/compressed-textures.ts";
-import { drain, lifts } from "../../../base/core/core.ts";
+import { drain, lifts } from "../../../base/core/runtime-globals.ts";
 import { preparesRoomsWith } from "../../../base/drawing/room-shaders.ts";
 import { type Blueprint, staged } from "./blueprint.ts";
 import { hall } from "./hall.ts";

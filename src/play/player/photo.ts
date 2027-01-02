@@ -1,5 +1,5 @@
 import { MathUtils, type Vector3Like } from "three";
-import type { Me } from "../../base/core/core.ts";
+import type { Me } from "../../base/core/runtime-globals.ts";
 import { lens } from "./camera-rig.ts";
 import type { Motion } from "./move.ts";
 import shots from "./shots.json" with { type: "json" };

@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { iceForms } from "../../../base/contracts/surfaces.ts";
-import { me } from "../../../base/core/core.ts";
-import { past } from "../../../base/core/past.ts";
-import { uSeason } from "../../../base/core/values.ts";
-import { world } from "../../../base/core/world.ts";
-import { kept } from "../rinks/ice.ts";
-import { build, type Made } from "./build.ts";
-import type { Place } from "./marks.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { uSeason } from "../../../base/core/shared-uniforms.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { kept } from "../rinks/ice-sheets.ts";
+import type { Place } from "./pitch-lines.ts";
+import { build, type Made } from "./pitch-meshes.ts";
 import rules from "./pitches.json" with { type: "json" };
 import table from "./places.json" with { type: "json" };
 

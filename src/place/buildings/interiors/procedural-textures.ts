@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MathUtils } from "three";
 import { lighter } from "../../../base/asset-loading/compressed-textures.ts";
-import { dice } from "../../../base/core/chance.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
 import { oneDrawing } from "../../../base/drawing/free-after-upload.ts";
 import { penFor } from "../../../base/quality/picture-canvas.ts";
 import { atOnce } from "./run-generator.ts";

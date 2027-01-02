@@ -13,11 +13,11 @@ import {
 import { basename, dirname, extname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 import { HOME as PACKED } from "../src/base/asset-loading/packed-folders.ts";
-import songs from "../src/base/sound/music.json" with { type: "json" };
+import songs from "../src/base/sound/radio.json" with { type: "json" };
 import rows from "../src/place/buildings/houses/rows.json" with { type: "json" };
 import looks from "../src/place/buildings/landmarks/looks.json" with { type: "json" };
-import { unpacked } from "../src/place/sport/ski-slopes/lines.ts";
-import { type TrailCells, trailCells } from "../src/place/sport/ski-slopes/where.ts";
+import { unpacked } from "../src/place/sport/ski-slopes/piste-data.ts";
+import { type TrailCells, trailCells } from "../src/place/sport/ski-slopes/trail-cells.ts";
 import own from "../src/play/character/parts.json" with { type: "json" };
 import { creditsOf, open, type Photo } from "./credits.ts";
 import { privacyPage } from "./privacy.ts";

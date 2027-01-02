@@ -5,7 +5,7 @@ import * as old from "three";
 import * as now from "three/webgpu";
 
 const BAKES =
-    /^src\/(?:place\/nature\/plants\/(?:low-)?bake|place\/nature\/plants\/shop\/look|life\/people\/look)\.ts$/,
+    /^src\/(?:place\/nature\/plants\/bake(?:-ground-cover)?|place\/nature\/plants\/goods-models\/look|life\/people\/model-viewer)\.ts$/,
   gone = Object.keys(old).filter((name) => !(name in now)),
   used = (text: string): string[] =>
     gone.filter((name) => new RegExp(`(?:new THREE\\.|extends THREE\\.|THREE\\.(?=\\w+\\.))${name}\\b`).test(text));

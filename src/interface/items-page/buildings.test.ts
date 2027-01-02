@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DoubleSide, FrontSide, MeshStandardMaterial } from "three";
-import { dress, isDressed } from "../../place/buildings/shells/landmark-model.ts";
+import { dress, isDressed } from "../../place/buildings/building-models/landmark-model.ts";
 import { buildingRows, buildingSource, levelOf, looseGas, sizeOf, standsOn } from "./buildings.ts";
 
 test("every building has one id, a real width and one of the five starting exhibits", async () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import names from "../../base/design/parts.json" with { type: "json" };
+import names from "../../base/design/module-geometry.json" with { type: "json" };
 import { kindOf } from "./material-classes.ts";
 import { knownOf } from "./material-names.ts";
 

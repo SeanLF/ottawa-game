@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { pick } from "../../base/city-styles/city.ts";
-import type { State } from "../../base/core/world.ts";
+import type { State } from "../../base/core/world-settings.ts";
 import raw from "./dialogue.json" with { type: "json" };
 
 const all = z.array(z.string().min(1).max(84)).min(1),

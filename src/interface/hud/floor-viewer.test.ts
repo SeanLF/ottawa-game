@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
-import { bent } from "../../base/core/bent.ts";
+import { bent } from "../../base/core/geo-projection.ts";
 import type { Plan } from "../../place/buildings/interiors/plan.ts";
-import { lens } from "./corner/lens.ts";
-import { spotOf } from "./corner/place.ts";
+import { spotOf } from "./corner/map-coordinates.ts";
+import { lens } from "./corner/map-view.ts";
 
 const FRAME = {
     lng: -75.69670088033003,
@@ -14,11 +14,11 @@ const FRAME = {
   } satisfies Parameters<typeof bent>[0],
   STUBS: [RegExp, string][] = [
     [
-      /core\/frame\.ts$/,
-      `import { bent } from "${new URL("../../base/core/bent.ts", import.meta.url)}"; export const { toLngLat, toLocal } = bent(${JSON.stringify(FRAME)});`,
+      /core\/map-frame\.ts$/,
+      `import { bent } from "${new URL("../../base/core/geo-projection.ts", import.meta.url)}"; export const { toLngLat, toLocal } = bent(${JSON.stringify(FRAME)});`,
     ],
     [
-      /core\/view\.ts$/,
+      /core\/ui-store\.ts$/,
       "const kept = {}; export const see = (k) => kept[k]; export const show = (k, v) => { kept[k] = v; };",
     ],
   ],
@@ -32,7 +32,7 @@ const FRAME = {
     },
   }),
   { storeys } = await import("./floor-viewer.ts"),
-  { show } = await import("../../base/core/view.ts");
+  { show } = await import("../../base/core/ui-store.ts");
 hooks.deregister();
 const ring: [number, number][] = [
     [-40, -40],

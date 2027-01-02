@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from "three";
-import type { Mesh, Placing } from "../base/core/outline.ts";
+import type { Mesh, Placing } from "../base/core/hull-slicing.ts";
 import type { Kind } from "../base/design/item-kind.ts";
 import { io, shellOf } from "../life/people/gltf-source.ts";
 import { siteShapes } from "../place/buildings/petrol-stations/index.ts";
-import { fountainShapes } from "../place/street/fountains/shape.ts";
-import { meshesOf } from "../place/street/furniture/solid.ts";
-import { type Stock, stockLists } from "../place/street/furniture/stock.ts";
-import { forms } from "../place/street/furniture/works.ts";
+import { fountainShapes } from "../place/street/fountains/fountain-shapes.ts";
+import { forms } from "../place/street/furniture/construction-works.ts";
+import { meshesOf } from "../place/street/furniture/item-meshes.ts";
+import { type Stock, stockLists } from "../place/street/furniture/shape-catalogue.ts";
 
 export type Drawn = [Mesh, Placing][];
 const KIT = new URL("../../builder/page/models/kit/", import.meta.url);

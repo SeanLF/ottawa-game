@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { wrap } from "../../base/core/angle.ts";
-import { smooth } from "../../base/core/curve.ts";
-import type { Post } from "../../base/core/room.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import type { Post } from "../../base/core/body-collision.ts";
+import { smooth } from "../../base/core/easing.ts";
 import { reach, swings } from "./camera-collision.ts";
 import shots from "./shots.json" with { type: "json" };
 

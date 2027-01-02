@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MathUtils } from "three";
-import { grain } from "../../../base/core/chance.ts";
+import { grain } from "../../../base/core/hash-noise.ts";
 import table from "./bones.json" with { type: "json" };
 import type { Mason } from "./geometry-builder.ts";
 import type { Tools } from "./joinery.ts";

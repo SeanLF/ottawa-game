@@ -1,4 +1,4 @@
-import { offBoxes } from "../../base/core/room.ts";
+import { offBoxes } from "../../base/core/body-collision.ts";
 import { drive, type Engine, locked } from "../player/drive.ts";
 import type { Motion } from "../player/move.ts";
 import type { Spot } from "./lanes.ts";

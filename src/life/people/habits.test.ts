@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diceWide } from "../../base/core/chance.ts";
+import { diceWide } from "../../base/core/hash-noise.ts";
 import { HOLDS } from "./arm-poses.ts";
 import { ACTS } from "./elder.ts";
 import { doing, fits, kindFor, LEARNT, party, ROWS, SLOWED } from "./habits.ts";

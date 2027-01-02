@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
-import { bleed, masked } from "../../place/nature/plants/pixels.ts";
+import { bleed, masked } from "../../place/nature/plants/alpha-pixels.ts";
 import { filtered, holds, nudged } from "./alpha-coverage.ts";
 import { DIRECT, HOME } from "./packed-folders.ts";
 import { LIST, type PackedRow } from "./texture-list.ts";

@@ -1,7 +1,7 @@
 import { cameraPosition, Fn, float, If, mix, positionWorld, step, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { HEAD, INSIDE, LID, NOSE, SILL } from "./lining.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { HEAD, INSIDE, LID, NOSE, SILL } from "./coach-interior.ts";
 import { DEEP, FLOOR, PITCH, TOP } from "./seats.ts";
 
 type F = Node<"float">;

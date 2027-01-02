@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { MOVING } from "./blocks/moves.ts";
+import { MOVING } from "./shader-nodes/moving-objects.ts";
 
 interface Facts {
   plain: boolean;

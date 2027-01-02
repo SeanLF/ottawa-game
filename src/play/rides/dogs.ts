@@ -17,12 +17,12 @@ import {
   vec4,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { sineNode } from "../../base/core/chance.ts";
 import { response } from "../../base/core/fetch.ts";
-import { moves } from "../../base/drawing/blocks/moves.ts";
-import { type Bones, bonesIn } from "../../base/drawing/blocks/pose.ts";
-import type { Parts, Placed } from "../../base/drawing/blocks/surface.ts";
-import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { sineNode } from "../../base/core/hash-noise.ts";
+import { type Bones, bonesIn } from "../../base/drawing/shader-nodes/bone-texture-skinning.ts";
+import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import type { Parts, Placed } from "../../base/drawing/shader-nodes/surface-material.ts";
+import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
 import type { Act } from "../player/figure.ts";
 import type { Doing } from "./gangline.ts";
 

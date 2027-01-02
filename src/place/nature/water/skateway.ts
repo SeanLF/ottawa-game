@@ -1,20 +1,20 @@
 import type * as THREE from "three";
 import { openIce } from "../../../base/contracts/surfaces.ts";
-import { me } from "../../../base/core/core.ts";
-import type { Post } from "../../../base/core/room.ts";
-import { uSeason } from "../../../base/core/values.ts";
+import type { Post } from "../../../base/core/body-collision.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { uSeason } from "../../../base/core/shared-uniforms.ts";
 import { type Held, release } from "../../../base/drawing/batch.ts";
-import { kept } from "../../sport/rinks/ice.ts";
+import { kept } from "../../sport/rinks/ice-sheets.ts";
 import { uSheet } from "../distance/look.ts";
-import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./course.ts";
-import { stand } from "./huts.ts";
-import { cabins, onIce, postsAt, wallsAt } from "./ice.ts";
-import { keep, type Stop } from "./lane.ts";
-import { byBlock, SIZE, sheet } from "./sheet.ts";
-import { placed } from "./stone.ts";
-import { CANAL, RIVER, surface } from "./surface.ts";
-import type { Heap } from "./sweep.ts";
-import { heap } from "./sweep.ts";
+import type { Heap } from "./extruded-banks.ts";
+import { heap } from "./extruded-banks.ts";
+import { byBlock, SIZE, sheet } from "./shallow-grid.ts";
+import { placed } from "./shore-meshes.ts";
+import { cabins, onIce, postsAt, wallsAt } from "./skate-facilities.ts";
+import { stand } from "./skate-huts.ts";
+import { banks, beside, type Course, iceIn, stopsOf, sweptBy } from "./skating-course.ts";
+import { keep, type Stop } from "./skating-lanes.ts";
+import { CANAL, RIVER, surface } from "./surface-material.ts";
 
 const BESIDE = 8,
   FAR = 1500,

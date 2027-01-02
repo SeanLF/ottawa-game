@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three/webgpu";
-import { moves } from "./blocks/moves.ts";
 import { mayRest, meshesIn, settle } from "./bundle-eligibility.ts";
+import { moves } from "./shader-nodes/moving-objects.ts";
 
 const stood = <T extends THREE.Object3D>(root: T): T => {
   root.traverse((o) => {

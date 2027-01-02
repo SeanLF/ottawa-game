@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from "three";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import aboard from "./aboard.json" with { type: "json" };
 import frame from "./bake-bikes.json" with { type: "json" };
 import { type Body, type Pose, rig } from "./pose.ts";

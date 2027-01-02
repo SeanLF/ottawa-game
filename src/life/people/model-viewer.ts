@@ -5,11 +5,11 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { attribute, float, uniform } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { drain, lifts, me, uni } from "../../base/core/core.ts";
-import { holder } from "../../base/core/holder.ts";
-import { world } from "../../base/core/world.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { holder } from "../../base/core/placeholder-texture.ts";
+import { drain, lifts, me, uni } from "../../base/core/runtime-globals.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
 import { frameOf, standIn } from "../../place/rendering/standin.ts";
 import { surfaced } from "../../place/rendering/surfaces.ts";
 import type { GunId } from "../../play/games/zombies/guns.ts";
@@ -17,8 +17,8 @@ import { type Act, figure } from "../../play/player/figure.ts";
 import { coach, type Section } from "../public-transport/coach.ts";
 import kinds from "../public-transport/kinds.json" with { type: "json" };
 import rules from "../public-transport/rules.json" with { type: "json" };
-import { type Cyclist, riders } from "../traffic/riders.ts";
-import { garage, packed, type Vehicle } from "../traffic/wheels.ts";
+import { type Cyclist, riders } from "../traffic/cyclists.ts";
+import { garage, packed, type Vehicle } from "../traffic/vehicle-renderer.ts";
 import { folk as walkers } from "./crowd.ts";
 import { type DogAct, dogs } from "./dogs.ts";
 import { COLOURS } from "./habits.ts";
@@ -601,7 +601,7 @@ const plague = async (seconds: number, every: number, busy = 90, player = true, 
       rain: 0,
     })),
     { start } = await import("../../play/games/zombies/index.ts"),
-    { register } = await import("../../play/games/register.ts"),
+    { register } = await import("../../play/games/game-table.ts"),
     row = register.zombies;
   const round = await start(
       {
@@ -715,7 +715,7 @@ const held = async (
 ) => {
   await lightNodes();
   const scene = stage(true),
-    { weapon } = await import("../../play/games/zombies/weapon.ts"),
+    { weapon } = await import("../../play/games/zombies/weapon-models.ts"),
     own = await weapon(scene, id),
     floor = new THREE.Mesh(
       new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2),

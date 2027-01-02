@@ -1,4 +1,4 @@
-import { KINDS } from "../aircraft/hull.ts";
+import { KINDS } from "../aircraft/helicopter-kinds.ts";
 import type { Lamped } from "./headlights.ts";
 
 export interface FlightPose {

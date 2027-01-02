@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { within } from "../../../base/design/polygon.ts";
+import { within } from "../../../base/design/polygon-math.ts";
 import yards from "../courts/places.json" with { type: "json" };
-import { taken } from "../rinks/clear.ts";
 import rinks from "../rinks/places.json" with { type: "json" };
-import { fit, type Place, type Point } from "./marks.ts";
+import { taken } from "../rinks/rink-clearance.ts";
+import { fit, type Place, type Point } from "./pitch-lines.ts";
 import rules from "./pitches.json" with { type: "json" };
 import table from "./places.json" with { type: "json" };
 

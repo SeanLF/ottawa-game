@@ -1,4 +1,4 @@
-import { CELL, HALF, me, name } from "../../../base/core/core.ts";
+import { CELL, HALF, me, name } from "../../../base/core/runtime-globals.ts";
 import {
   drops,
   type Eye,
@@ -11,7 +11,7 @@ import {
 } from "../../../base/drawing/view-distance.ts";
 import limits from "../../../base/idle-work/limits.json" with { type: "json" };
 import { constrained, quality } from "../../../base/quality/settings.ts";
-import { cellsWithin, NEAR, withNeighbours } from "../../../interface/browser-page/curtain.ts";
+import { cellsWithin, NEAR, withNeighbours } from "../../../interface/browser-page/loading-curtain.ts";
 import type { Block } from "./block.ts";
 import { nearest, sourced } from "./data-coverage.ts";
 

@@ -1,8 +1,8 @@
 import * as THREE from "three/webgpu";
 import { expect, test } from "vitest";
 import { leafLooks, leafNames } from "../../base/contracts/leaf-looks.ts";
-import { uSeason } from "../../base/core/values.ts";
-import { ROW } from "../nature/plants/common.ts";
+import { uSeason } from "../../base/core/shared-uniforms.ts";
+import { ROW } from "../nature/plants/plant-beds.ts";
 import { LampLighting } from "./lamplight.ts";
 import { thinLeaf } from "./leaf.ts";
 import { ownOf } from "./object-colour.ts";

@@ -1,5 +1,5 @@
-import { column, cornices, frameOf, front, pen, type Style, sidesOf } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
+import { column, cornices, frameOf, front, pen, type Style, sidesOf } from "./classical-parts.ts";
+import type { sheet } from "./mesh-sheet.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

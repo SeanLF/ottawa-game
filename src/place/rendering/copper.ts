@@ -11,8 +11,8 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { sineNode } from "../../base/core/chance.ts";
-import type { World } from "../../base/drawing/blocks/weather.ts";
+import { sineNode } from "../../base/core/hash-noise.ts";
+import type { World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import rows from "./copper.json" with { type: "json" };
 import { copperOf } from "./copper-rows.ts";
 import { Stuff } from "./light.ts";

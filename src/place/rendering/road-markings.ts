@@ -14,8 +14,8 @@ import {
   vec4,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { dreamAt } from "../../base/drawing/blocks/dream.ts";
-import { markingBare, spots } from "../../base/drawing/blocks/weather.ts";
+import { dreamAt } from "../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { markingBare, spots } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import type { World } from "./city-materials.ts";
 import { oldHere } from "./era-blend.ts";
 import { floors } from "./road-textures.ts";

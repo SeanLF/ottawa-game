@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { cameraPosition } from "three/tsl";
-import { me, uni } from "../../../base/core/core.ts";
-import { billboard, flock } from "../../../base/drawing/blocks/billboard.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { billboard, flock } from "../../../base/drawing/shader-nodes/billboard.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
 import { box, join, paint } from "../../../base/drawing/shape.ts";
-import { bursting, type Lit } from "../../nature/sky/sweeps.ts";
+import { bursting, type Lit } from "../../nature/sky/searchlights.ts";
 
 const MOST = 48,
   LONG = 1.08,

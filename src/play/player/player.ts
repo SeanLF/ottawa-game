@@ -1,10 +1,5 @@
 import * as THREE from "three";
 import { cityOf } from "../../base/city-styles/city.ts";
-import { cheat } from "../../base/core/cheat.ts";
-import { input } from "../../base/core/controls.ts";
-import { CELL, me, still, uni, wrap } from "../../base/core/core.ts";
-import { happen, WHAT } from "../../base/core/happens.ts";
-import { past } from "../../base/core/past.ts";
 import {
   around,
   type Body,
@@ -14,46 +9,54 @@ import {
   postStops,
   type Standing,
   wallsNear,
-} from "../../base/core/room.ts";
-import { HEAD, tall } from "../../base/core/solids.ts";
-import { hush, note, see } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
+} from "../../base/core/body-collision.ts";
+import { cheat } from "../../base/core/cheat-code.ts";
+import { input } from "../../base/core/controls.ts";
+import { happen, WHAT } from "../../base/core/game-events.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { CELL, me, still, uni, wrap } from "../../base/core/runtime-globals.ts";
+import { HEAD, tall } from "../../base/core/solid-registry.ts";
+import { hush, note, see } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { borrows, flight, passing } from "../../base/drawing/view-distance.ts";
 import { spare } from "../../base/quality/settings.ts";
-import type { Hit } from "../../interface/browser-page/cursor.ts";
-import { hallowed } from "../../life/aircraft/alone.ts";
-import { row as blast, bursts, type Into, quakes, sizeOf, sooted } from "../../life/aircraft/blast.ts";
-import { open as airy, back as home, turned as kept } from "../../life/aircraft/closed.ts";
-import { HELI, KINDS as JETS } from "../../life/aircraft/hull.ts";
-import { jet, jets } from "../../life/aircraft/jet.ts";
-import { breaks, crafts, type Helm, type Run, next as rolled } from "../../life/aircraft/run.ts";
-import { stunts as aerial, aerobatic, over as follows } from "../../life/aircraft/stunts.ts";
-import { taxied } from "../../life/aircraft/taxi.ts";
-import { thronged } from "../../life/events/mass/areas.ts";
-import { tumbling } from "../../life/physics/city.ts";
-import { scene } from "../../life/physics/fallen.ts";
-import type { Lying } from "../../life/physics/himself.ts";
-import { lost, seat, weightOf } from "../../life/traffic/weight.ts";
+import type { Hit } from "../../interface/browser-page/ground-cursor.ts";
+import { hallowed } from "../../life/aircraft/abandoned-aircraft.ts";
+import { stunts as aerial, aerobatic, over as follows } from "../../life/aircraft/aerobatics.ts";
+import { open as airy, back as home, turned as kept } from "../../life/aircraft/airspace-limits.ts";
+import { row as blast, bursts, type Into, quakes, sizeOf, sooted } from "../../life/aircraft/crash-explosions.ts";
+import { breaks, crafts, type Helm, type Run, next as rolled } from "../../life/aircraft/flying-physics.ts";
+import { HELI, KINDS as JETS } from "../../life/aircraft/helicopter-kinds.ts";
+import { jet, jets } from "../../life/aircraft/parked-aircraft.ts";
+import { taxied } from "../../life/aircraft/taxi-collision.ts";
+import { thronged } from "../../life/events/crowd-days/crowd-areas.ts";
+import { tumbling } from "../../life/physics/city-physics-bridge.ts";
+import { scene } from "../../life/physics/fallen-bodies.ts";
+import type { Lying } from "../../life/physics/player-ragdoll.ts";
+import { lost, seat, weightOf } from "../../life/traffic/vehicle-weight.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { inner, lidAt } from "../../place/buildings/passages/index.ts";
-import type { DeckWalls } from "../../place/ground/bridges/building.ts";
-import { bellyAt, deckAt } from "../../place/ground/bridges/decks.ts";
-import { beside } from "../../place/ground/bridges/landing.ts";
-import { raised } from "../../place/ground/bridges/raised.ts";
+import type { DeckWalls } from "../../place/ground/bridges/bridge-builder.ts";
+import { bellyAt, deckAt } from "../../place/ground/bridges/bridge-decks.ts";
+import { raised } from "../../place/ground/bridges/raised-surfaces.ts";
+import { beside } from "../../place/ground/bridges/ramp-landings.ts";
 import type { Block } from "../../place/ground/city-blocks/block.ts";
 import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
 import { cheeks, climbing } from "../../place/ground/house-steps/index.ts";
 import { stairAt } from "../../place/ground/stairs/index.ts";
-import { spiralAt, tight } from "../../place/ground/stairs/spirals.ts";
+import { spiralAt, tight } from "../../place/ground/stairs/spiral-stairs.ts";
 import { down, held, roofAt } from "../../place/ground/underground/index.ts";
-import { narrows } from "../../place/nature/water/gates.ts";
-import { chute } from "../../place/sport/ice-cross/chute.ts";
-import { offered, type Seat } from "../../place/street/sitting/places.ts";
-import { strides, tiny, years, young } from "../character/who.ts";
+import { narrows } from "../../place/nature/water/lock-gates.ts";
+import { chute } from "../../place/sport/ice-cross/track-lane.ts";
+import { offered, type Seat } from "../../place/street/sitting/seat-registry.ts";
+import { strides, tiny, years, young } from "../character/current-character.ts";
+import { glass } from "../drinking/drink-state.ts";
 import { aims, drifts, leans, softens } from "../drinking/rules.ts";
-import { glass } from "../drinking/state.ts";
 import { emotes, onHill } from "../emotes/index.ts";
-import { type Buoy, warmed, windAt } from "../flying/buoy.ts";
+import { sky } from "../flying/balloon-controls.ts";
+import { type Buoy, warmed, windAt } from "../flying/balloon-physics.ts";
+import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../flying/flight-physics.ts";
+import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../flying/landing-stages.ts";
 import {
   type Drop,
   dropped,
@@ -65,19 +68,16 @@ import {
   softly,
   spot,
   warns,
-} from "../flying/chute.ts";
-import { CRASH, type Fly, flown, flyers, glides, hurts, paceAt } from "../flying/flight.ts";
-import { sky } from "../flying/sky.ts";
-import { CROUCH, dips, FADES, kneels, lands, later, PUSH, type Stage, TAPS } from "../flying/stage.ts";
+} from "../flying/parachute-rules.ts";
 import { made } from "../police/car-makes.ts";
 import { health } from "../police/health.ts";
-import { knocked } from "../rides/knock.ts";
-import { type Footing, waits } from "../rides/needs.ts";
+import { knocked } from "../rides/collision-bounce.ts";
+import { type Footing, waits } from "../rides/surface-needs.ts";
 import { feet, ridden, trained } from "../skills/index.ts";
-import { deeds as stunts } from "../tricks/deeds.ts";
+import { type Lost, lost as loses, slides } from "../tricks/bail-slide.ts";
 import { tricks } from "../tricks/index.ts";
-import { type Lost, lost as loses, slides } from "../tricks/lost.ts";
 import { type Now, stops, type Trick, thrownBy } from "../tricks/rules.ts";
+import { deeds as stunts } from "../tricks/trick-rewards.ts";
 import { aces, type Hands, NONE as RESTS } from "./aerobatics.ts";
 import { arrivals, type Placement } from "./arrival.ts";
 import { articulatedAngle } from "./articulation.ts";

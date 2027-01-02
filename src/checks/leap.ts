@@ -1,4 +1,4 @@
-import { bodyAt, clearOf, farFromWalls, wallsNear } from "../base/core/room.ts";
+import { bodyAt, clearOf, farFromWalls, wallsNear } from "../base/core/body-collision.ts";
 import { lanes } from "../place/buildings/interiors/doorway-lanes.ts";
 import { type Plan, type Point, rules, type Segment } from "../place/buildings/interiors/plan.ts";
 import { RAILS, type Rail, railingsOf } from "../place/buildings/interiors/railings.ts";

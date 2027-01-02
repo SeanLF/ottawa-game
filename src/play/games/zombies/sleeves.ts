@@ -2,17 +2,17 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { attribute, fwidth, mix, positionGeometry, smoothstep, step, texture, uniform, varying, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { past } from "../../../base/core/past.ts";
-import { world } from "../../../base/core/world.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { chillOf, coated, oldWear, rowOf, WORN, wearOf } from "../../../life/people/clothes.ts";
 import { frame, isHers } from "../../../life/people/frame.ts";
 import { MINE } from "../../../life/people/player-model.ts";
-import { skies } from "../../../place/nature/sky/skies.ts";
-import { shiftOf } from "../../character/fitted.ts";
-import { worn } from "../../character/recipe.ts";
-import { chosen, who } from "../../character/who.ts";
-import { along, ring } from "./cloth.ts";
+import { skies } from "../../../place/nature/sky/live-sky.ts";
+import { worn } from "../../character/appearance-recipe.ts";
+import { shiftOf } from "../../character/body-builds.ts";
+import { chosen, who } from "../../character/current-character.ts";
+import { along, ring } from "./sleeve-shape.ts";
 
 export const WRIST = [0.575, 1.055, 0.076] as const;
 const SHOULDER = [0.215, 1.378, 0.012] as const,

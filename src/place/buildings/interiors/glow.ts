@@ -14,7 +14,7 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { frameOf, type Lit, SIDE } from "./lightmap.ts";
 
 type F = Node<"float">;

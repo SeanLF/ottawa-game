@@ -1,6 +1,6 @@
-import { cored, type Outlined } from "../../base/core/outlined.ts";
+import { cored, type Outlined } from "../../base/core/outline-collision.ts";
 
-export { staying } from "../../base/core/outlined.ts";
+export { staying } from "../../base/core/outline-collision.ts";
 
 export interface Obstacle {
   x: number;

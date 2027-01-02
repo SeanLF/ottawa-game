@@ -19,8 +19,8 @@ import {
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import type { LeafLook } from "../../base/contracts/leaf-looks.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import { plantSnow, treeCover } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { plantSnow, treeCover } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { crowned } from "./crown.ts";
 import { Leaf } from "./light.ts";
 import { ofObject } from "./object-colour.ts";

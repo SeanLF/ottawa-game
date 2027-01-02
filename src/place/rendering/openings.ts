@@ -1,10 +1,10 @@
 import { attribute, float, max, min, mix, smoothstep, step, uniformArray, varying, vec2, vec3, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import { dreamAt, settled } from "../../base/drawing/blocks/dream.ts";
-import { lights, shut } from "../../base/drawing/blocks/now.ts";
-import { FLATS, LIVED_TOWERS, LUCK } from "../buildings/houses/lot.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { dreamAt, settled } from "../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { lights, shut } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { FLATS, LIVED_TOWERS, LUCK } from "../buildings/houses/house-lots.ts";
 import { CHOICE, CITY, FINISHES, finishOf, ROWS_IN_ALL, rowOf, STEPS, STYLES, single, TONES } from "./facade-table.ts";
 import type { Ledges } from "./wear.ts";
 import window from "./window.json" with { type: "json" };

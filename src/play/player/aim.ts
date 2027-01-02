@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { CELL, name } from "../../base/core/core.ts";
-import { beside } from "../../base/core/room.ts";
-import type { Hit } from "../../interface/browser-page/cursor.ts";
-import { deckAt } from "../../place/ground/bridges/decks.ts";
+import { beside } from "../../base/core/body-collision.ts";
+import { CELL, name } from "../../base/core/runtime-globals.ts";
+import type { Hit } from "../../interface/browser-page/ground-cursor.ts";
+import { deckAt } from "../../place/ground/bridges/bridge-decks.ts";
 import type { Block } from "../../place/ground/city-blocks/block.ts";
 import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
 import { type Ground, upright } from "./disc.ts";

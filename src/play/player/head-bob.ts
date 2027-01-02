@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
-import { smooth } from "../../base/core/curve.ts";
-import { spring } from "../flying/limbs.ts";
+import { smooth } from "../../base/core/easing.ts";
+import { spring } from "../flying/flight-limbs.ts";
 import type { Gait } from "./gait.ts";
 import type { Air } from "./leaps.ts";
 

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { chipped } from "../core/core.ts";
+import { chipped } from "../core/runtime-globals.ts";
 import { free } from "../drawing/free-after-upload.ts";
 import { type Packing, packedLevels } from "../drawing/pixels.ts";
 

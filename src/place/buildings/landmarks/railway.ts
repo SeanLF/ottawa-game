@@ -1,8 +1,8 @@
-import { penOf } from "./bands.ts";
-import type { Pen, Point, Sheet } from "./classic.ts";
-import { letters } from "./extras.ts";
+import type { Pen, Point, Sheet } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
 import place from "./railway.json" with { type: "json" };
-import { word } from "./word.ts";
+import { letters } from "./roof-details.ts";
+import { penOf } from "./wall-bands.ts";
 
 const {
     middle: [mx, my],

@@ -1,7 +1,7 @@
 import type { Board } from "../../base/contracts/board.ts";
-import { me, uni } from "../../base/core/core.ts";
-import { note } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { note } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
 import type { Order, Person } from "../../life/people/crowd.ts";
 import { small } from "../player/shrink-state.ts";
 import { callOf, homes, type Walk, type Why, walked } from "./escort-rules.ts";

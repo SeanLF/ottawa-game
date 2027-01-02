@@ -1,18 +1,18 @@
 import type * as THREE from "three";
-import { CELL, uni } from "../../../base/core/core.ts";
+import { CELL, uni } from "../../../base/core/runtime-globals.ts";
 import type { Pixels } from "../../../base/drawing/pixels.ts";
-import { thicket } from "./bank.ts";
-import { ROW, year } from "./common.ts";
-import { seat } from "./ground.ts";
-import { cardsOf, drift, free, roomAt, unpack } from "./low.ts";
+import { turfOf } from "./grass-coverage.ts";
+import { cardsOf, drift, free, roomAt, unpack } from "./ground-cover.ts";
+import { seat } from "./ground-sampling.ts";
+import { ROW, year } from "./plant-beds.ts";
+import type { Wall } from "./plant-collision-walls.ts";
 import { parse, plotOf } from "./shrubs.ts";
+import { thicket } from "./thickets.ts";
 import { edgesOf, type Grove, sow } from "./trees.ts";
-import { turfOf } from "./turf.ts";
-import type { Wall } from "./wall.ts";
 
 export { fineTrees, forest, sprout } from "./trees.ts";
 
-import { covered, type Taken, without } from "../../sport/rinks/clear.ts";
+import { covered, type Taken, without } from "../../sport/rinks/rink-clearance.ts";
 
 interface Plot {
   i: number;

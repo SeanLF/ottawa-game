@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellsWithin } from "../../interface/browser-page/curtain.ts";
+import { cellsWithin } from "../../interface/browser-page/loading-curtain.ts";
 import limits from "../idle-work/limits.json" with { type: "json" };
 import levels from "../quality/levels.json" with { type: "json" };
 import { borrows, drops, farFrom, MOST, passing, takes, worth } from "./view-distance.ts";

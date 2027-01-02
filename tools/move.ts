@@ -7,11 +7,10 @@ const folders: Record<string, string> = JSON.parse(readFileSync(new URL("moved.j
 const ends = ["", ".ts", ".tsx", ".js", ".json", "/index.ts", "/index.tsx"];
 const listed = new Set<string>(git("ls-files").split("\n"));
 
-const places = new Set(Object.values(folders));
-const prefixes = [...new Set([...Object.keys(folders), ...places])].sort((a, b) => b.length - a.length);
+const prefixes = [...new Set(Object.entries(folders).flat())].sort((a, b) => b.length - a.length);
 const moveOf = (path: string): string => {
   const prefix = prefixes.find((start) => path.startsWith(start));
-  if (!prefix || places.has(prefix)) return path;
+  if (!prefix || !(prefix in folders)) return path;
   return moveOf(folders[prefix] + path.slice(prefix.length));
 };
 const moves = Object.fromEntries(

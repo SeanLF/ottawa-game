@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../../base/asset-loading/binary.ts";
-import { image } from "../../base/core/core.ts";
 import { json } from "../../base/core/fetch.ts";
-import { missing } from "../../base/core/missing.ts";
-import { once } from "../../base/core/once.ts";
+import { missing } from "../../base/core/load-failure.ts";
+import { once } from "../../base/core/load-once.ts";
+import { image } from "../../base/core/runtime-globals.ts";
 import { sheet } from "../../life/people/closet.ts";
 import { type Row, rowOf, WORN } from "../../life/people/clothes.ts";
 import { blended, type Fine, fineOf } from "../../life/people/face-detail.ts";
@@ -13,12 +13,24 @@ import { isHers } from "../../life/people/frame.ts";
 import { plain } from "../../life/people/geometry-packing.ts";
 import { bonnetRim, helmetRim } from "../../life/people/period.ts";
 import table from "../../life/people/wardrobe.json" with { type: "json" };
+import { childOf } from "./age-limits.ts";
 import { ages } from "./ages.ts";
+import {
+  armsIn,
+  beneath,
+  coverOf,
+  fileOf,
+  keyOf,
+  pure,
+  type Recipe,
+  shodAs,
+  tailor,
+  worn,
+} from "./appearance-recipe.ts";
+import type { Bones, Limbs } from "./body-builds.ts";
 import type { Costume } from "./costumes.ts";
-import type { Bones, Limbs } from "./fitted.ts";
 import { glasses } from "./glasses.ts";
 import { headOf } from "./heads.ts";
-import { beardOf, inksOf, irisOf, type Table } from "./inks.ts";
 import {
   bridgeOf,
   type Coat,
@@ -30,11 +42,10 @@ import {
   type Shape,
   type Skull,
   wrapped,
-} from "./join.ts";
-import { FILES, type Pictures, painter } from "./paint.ts";
+} from "./mesh-joining.ts";
 import rows from "./parts.json" with { type: "json" };
-import { armsIn, beneath, coverOf, fileOf, keyOf, pure, type Recipe, shodAs, tailor, worn } from "./recipe.ts";
-import { childOf } from "./young.ts";
+import { beardOf, inksOf, irisOf, type Table } from "./skin-tones.ts";
+import { FILES, type Pictures, painter } from "./texture-painting.ts";
 
 export interface Look {
   person: string;

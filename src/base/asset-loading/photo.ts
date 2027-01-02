@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { onChip, opaque, upload } from "../core/core.ts";
+import { onChip, opaque, upload } from "../core/runtime-globals.ts";
 import { spare, tablet } from "../quality/settings.ts";
 import { empty } from "./compressed-textures.ts";
 import { fill } from "./fill.ts";

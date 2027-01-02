@@ -1,7 +1,7 @@
 import { input } from "../../base/core/controls.ts";
-import { northOffset, toLngLat } from "../../base/core/frame.ts";
-import { see, show } from "../../base/core/view.ts";
-import type { World } from "../browser-page/chrome.tsx";
+import { northOffset, toLngLat } from "../../base/core/map-frame.ts";
+import { see, show } from "../../base/core/ui-store.ts";
+import type { World } from "../browser-page/hud-mount.tsx";
 import { lights } from "./beacon-state.ts";
 import { beacons } from "./beacons.ts";
 import type { Mode, Pane, Pin, Pins, Seen } from "./map-interface.ts";

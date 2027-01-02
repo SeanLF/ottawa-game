@@ -3,17 +3,17 @@ import { cityOf, shows } from "../../../base/city-styles/city.ts";
 import { family } from "../../../base/contracts/material-looks.ts";
 import type { Pattern, Plan } from "../../../base/contracts/paving.ts";
 import patterns from "../../../base/contracts/paving-patterns.json" with { type: "json" };
-import { CELL, me, opaque, stands, uni } from "../../../base/core/core.ts";
-import { world } from "../../../base/core/world.ts";
-import { named } from "../../../base/drawing/blocks/named.ts";
+import { CELL, me, opaque, stands, uni } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { meshesIn } from "../../../base/drawing/bundle-eligibility.ts";
 import { oneCopy } from "../../../base/drawing/free-after-upload.ts";
+import { named } from "../../../base/drawing/shader-nodes/material-names.ts";
 import { setFloor } from "../../rendering/road-textures.ts";
-import { facet } from "../bridges/drape.ts";
+import { facet } from "../bridges/ribbon-geometry.ts";
 import type { Block } from "../city-blocks/block.ts";
-import { within } from "../stone-paving/zones.ts";
+import { within } from "../stone-paving/paving-patterns.ts";
+import { laid, rounded } from "./kerb-contours.ts";
 import { kerbing } from "./kerbs.ts";
-import { laid, rounded } from "./lay.ts";
 
 const OVER = 0.03,
   SNOW = 0.3,

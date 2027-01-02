@@ -1,9 +1,9 @@
-import { me, uni } from "../../base/core/core.ts";
-import { past } from "../../base/core/past.ts";
-import { note } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
-import { solemn } from "../../play/emotes/answers.ts";
-import { long } from "../../play/games/zombies/soul.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { note } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { solemn } from "../../play/emotes/crowd-replies.ts";
+import { long } from "../../play/games/zombies/infection-state.ts";
 import { isBlade } from "../../play/melee/blades.ts";
 import { bygone, cast, type Danger, type Deed, type Does, dangerOf, lastOf, table } from "./bystanders.ts";
 import type { Folk, Order, Person } from "./crowd.ts";

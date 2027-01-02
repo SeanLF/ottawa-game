@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { sections } from "../../play/character/sections.ts";
+import { sections } from "../../play/character/creator-tabs.ts";
 import { Sf } from "./glyphs.tsx";
 import { type Entry, pages, seek } from "./menu-search.ts";
 import { english } from "./places.ts";

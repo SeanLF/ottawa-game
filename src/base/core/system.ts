@@ -1,4 +1,4 @@
-import type { Step } from "./steps.ts";
+import type { Step } from "./frame-phases.ts";
 
 export interface Port<T> {
   readonly port: string;

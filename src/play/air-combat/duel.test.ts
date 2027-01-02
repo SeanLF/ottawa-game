@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrap } from "../../base/core/angle.ts";
-import { crafts } from "../../life/aircraft/run.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { crafts } from "../../life/aircraft/flying-physics.ts";
+import { apart, beside, fight, free, type Him, nose, quiet } from "./combat-rules.ts";
 import { begun, type Duel, fights, type Presses, type Told, warns } from "./duel.ts";
-import { apart, beside, fight, free, type Him, nose, quiet } from "./fight.ts";
 
 const DT = 1 / 60,
   TURN = crafts.fighter.air.turn,

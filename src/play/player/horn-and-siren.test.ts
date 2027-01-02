@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { controlSets, resolve } from "../../base/controls/resolve.ts";
+import { controlSets, resolve } from "../../base/controls/bindings.ts";
 import sets from "../../base/controls/sets.json" with { type: "json" };
 import { ahead, calls, complains, numbers, type Press, pressed } from "./horn-and-siren.ts";
 import rides from "./rides.json" with { type: "json" };

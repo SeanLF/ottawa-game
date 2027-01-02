@@ -1,12 +1,12 @@
-import { me, uni } from "../../base/core/core.ts";
-import { note, see } from "../../base/core/view.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { note, see } from "../../base/core/ui-store.ts";
 import type { Folk, Person } from "../../life/people/crowd.ts";
 import { utters } from "../../life/people/speech.ts";
 import { CELL, heads } from "../../place/buildings/interiors/escape-routes.ts";
 import { panic } from "../../place/buildings/interiors/panic.ts";
 import type { Door } from "../../place/buildings/interiors/plan.ts";
-import { type Field, field } from "../games/zombies/field.ts";
-import type { Part } from "../games/zombies/gun.ts";
+import type { Part } from "../games/zombies/gun-state.ts";
+import { type Field, field } from "../games/zombies/pathfinding-field.ts";
 import { isArm } from "../melee/blades.ts";
 import type { Chase, Force } from "./foot-pursuit.ts";
 import type { Site } from "./index.ts";

@@ -1,8 +1,8 @@
 import { newId } from "../../base/core/id.ts";
-import { type Store, spot } from "../../interface/app/hand.ts";
-import { applyGame, type Game } from "../../interface/app/transfer.ts";
+import { type Store, spot } from "../../interface/app/save-handover.ts";
+import { applyGame, type Game } from "../../interface/app/save-transfer.ts";
 import { type Ending, passed } from "../../life/ageing/rules.ts";
-import { left } from "./left.ts";
+import { left } from "./game-left.ts";
 import {
   added,
   begun,
@@ -21,7 +21,7 @@ import {
   type Shelf,
   unpacked,
 } from "./rules.ts";
-import { character, commit, fitted, staged } from "./store.ts";
+import { character, commit, fitted, staged } from "./save-storage.ts";
 
 export const TITLE = "title";
 interface Sight {

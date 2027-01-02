@@ -1,4 +1,4 @@
-import { hash2 } from "../../base/core/chance.ts";
+import { hash2 } from "../../base/core/hash-noise.ts";
 import type { Section } from "./coach.ts";
 
 export const FLOOR = 0.4,

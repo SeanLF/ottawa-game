@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { say } from "../../base/core/words.ts";
+import { say } from "../../base/core/translation.ts";
 import { shelf } from "../../play/police/garage-storage.ts";
 import { Keys, Sf } from "../hud/glyphs.tsx";
 import { Badge } from "../hud/ui/badge.tsx";
@@ -31,9 +31,9 @@ import {
   wants as wanted,
   wheel,
 } from "./index.ts";
-import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
-import { begins, moves, RESTS, type Touch } from "./thumb.ts";
+import { begins, moves, RESTS, type Touch } from "./touch-gesture.ts";
+import { partOf } from "./wheel-sectors.ts";
 
 const ACROSS = 474,
   RIM = ACROSS / 2 - 6,

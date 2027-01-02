@@ -1,4 +1,4 @@
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import rows from "./mood.json" with { type: "json" };
 
 const { phrases, speaks, letters, slips, walks } = rows.talk;

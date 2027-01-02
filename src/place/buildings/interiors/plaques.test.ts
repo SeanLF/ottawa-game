@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrap } from "../../../base/core/angle.ts";
+import { wrap } from "../../../base/core/angle-wrap.ts";
 import { placed } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 import { PLATE, type Plate, platesOf, ROOM, sights } from "./plaques.ts";

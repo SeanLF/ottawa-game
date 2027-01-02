@@ -1,6 +1,6 @@
-import { railEdges } from "../../base/core/rail.ts";
+import { railEdges } from "../../base/core/stair-rails.ts";
 import { abutments } from "../../place/ground/bridges/abutment.ts";
-import type { Deck } from "../../place/ground/bridges/decks.ts";
+import type { Deck } from "../../place/ground/bridges/bridge-decks.ts";
 import { RAILS, type Railed, runsOf, slopeOf } from "../../place/ground/bridges/rails.ts";
 
 type Part = Railed & Pick<Deck, "rings" | "truss" | "roads" | "open">;

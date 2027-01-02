@@ -1,5 +1,5 @@
-import { grown, type Point, type Sheet } from "./classic.ts";
-import { against, draped, facing, level, pieces, range, rounded, upright } from "./shell.ts";
+import { against, draped, facing, level, pieces, range, rounded, upright } from "./building-shell.ts";
+import { grown, type Point, type Sheet } from "./classical-parts.ts";
 
 interface Run {
   what: string;

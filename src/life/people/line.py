@@ -13,7 +13,7 @@ held = slot(SPLAT)
 signal.alarm(110)
 name, query, away, *rest = sys.argv[1:]
 LINE = """async ([away, seed, plain]) => {
-  const { me, wheels, crowd, scene, uni } = lab, mod = await import("/src/life/traffic/riders.ts"), { company } = await import("/src/life/people/instanced-people.ts"), motion = await import("/src/life/people/motion.ts"), core = await import("/src/base/core/core.ts");
+  const { me, wheels, crowd, scene, uni } = lab, mod = await import("/src/life/traffic/cyclists.ts"), { company } = await import("/src/life/people/instanced-people.ts"), motion = await import("/src/life/people/motion.ts"), core = await import("/src/base/core/runtime-globals.ts");
   const own = await mod.riders(scene), folk = await company(scene), T = lab.THREE, place = new T.Matrix4(), yard = wheels.rides.find((r) => r.fleet === "bikes" || r.fleet === "cars").yard, bikes = yard.list.map((v, k) => [v.id, k]).filter(([id]) => id.startsWith("bike-"));
   window.base ??= { ...me };
   const { x, y, look } = window.base, fx = Math.cos(look), fy = Math.sin(look), sx = Math.sin(look), sy = -Math.cos(look), made = [], paints = ["#2f6f5e", "#23518c", "#b8322a", "#e6e4dc", "#1d1f22", "#d9a21c"], used = new Set();
@@ -30,7 +30,7 @@ LINE = """async ([away, seed, plain]) => {
     if (plain) { if (r.rider.slot >= 0) yard.slots.push(r.rider.slot); r.rider.slot = -1; }
     place.makeRotationY(turn + Math.PI / 2).setPosition(px, z + 0.02, -py);
     yard.cars.setGeometryIdAt(slot, yard.shapeAt[kind * 2]).setMatrixAt(slot, place);
-    yard.cars.setColorAt(slot, new T.Vector4((await import("/src/life/traffic/wheels.ts")).packed(r.paint), 0, 0, own.wind(r)));
+    yard.cars.setColorAt(slot, new T.Vector4((await import("/src/life/traffic/vehicle-renderer.ts")).packed(r.paint), 0, 0, own.wind(r)));
     yard.cars.setVisibleAt(slot, true); yard.shade.setGeometryIdAt(slot, yard.shadeAt[kind * 2 + 1]).setMatrixAt(slot, place); yard.shade.setVisibleAt(slot, true);
     own.show(r, place);
   }

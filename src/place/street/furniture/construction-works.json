@@ -1,0 +1,249 @@
+[
+  {
+    "name": "Ottawa Sign",
+    "at": [178.0, 756.5],
+    "face": 0.566,
+    "see": 420,
+    "near": 90,
+    "parts": [["letter_o", 0, -5.25], ["letter_t", 0, -3.13], ["letter_t", 0, -1.46], ["letter_a", 0, 0.44], ["letter_w", 0, 2.96], ["letter_a", 0, 5.48]],
+    "instead": [[178.5, 757.0, 3]],
+    "from": "Place and line: OpenStreetMap node 9333156279 and the 2020 laser scan, a ridge of 13 m across York Street. Form: photos of 10 November 2017 on Wikimedia Commons, CC BY-SA 2.0, only looked at. Put up in 2017, replaced in December 2019 by letters of the same size: capitalcurrent.ca/new-ottawa-sign-will-light-up-for-community-tributes. The height of 2.4 m is an estimate from the photos; no source gives it."
+  },
+  {
+    "name": "The Totem Pole of Canada",
+    "at": [296.4, 678.6],
+    "face": -1.05,
+    "see": 420,
+    "near": 70,
+    "clears": [[296.4, 678.6, 2.2]],
+    "parts": [["totem"]],
+    "credit": {"at": [1.2, 1.6], "lines": ["The Totem Pole of Canada", "Ken Mowatt, Vernon Stephens, Gitxsan", "Red cedar, 1991"]},
+    "from": "Place: OpenStreetMap node 4494580712 and the 2020 laser scan, in which the pole was misread as a tree. Carvers, 1991, red cedar, 32 feet: baladodiscovery.com/circuits/1240/poi/14154/the-symbolism-of-the-totem-of-canada and waymarking.com/waymarks/WMA292. Two master carvers of the Gitanmaax School with students, and symbols of cultural groups by Guy Pierre and Denis Charette with the Ottawa School of Art. Form after photos on Wikimedia Commons that were only looked at (24 September 2016, CC BY-SA 2.0). The figures on it are left out on purpose: we know only that a raven is at the foot, and none is made up here."
+  },
+  {
+    "name": "Dancing Bear",
+    "at": [156.11, 803.74],
+    "face": -0.622,
+    "see": 220,
+    "near": 45,
+    "parts": [["dancing_bear"]],
+    "credit": {"at": [0.5, 1.25], "lines": ["Dancing Bear", "Pauta Saila, Inuk", "Bronze, 1999"]},
+    "from": "Place: OpenStreetMap node 1790665381, Jeanne d'Arc Court. Artist, bronze, 1999: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/dancing-bear.html. Form after photos on Wikimedia Commons that were only looked at (21 June 2006, CC BY 2.0). No source gives its size; 1.9 m is an estimate from the photo and the 2020 laser scan."
+  },
+  {
+    "name": "Tin House",
+    "at": [94.33, 878.64],
+    "face": -1.053,
+    "see": 260,
+    "near": 60,
+    "clears": [[95.3, 874.7, 1]],
+    "parts": [["tin_house"]],
+    "credit": {"at": [0.45, 2.35], "lines": ["Tin House", "Honoré Foisy, set up by Art Price", "Sheet metal, here since 1973"]},
+    "from": "Place: OpenStreetMap node 7292205410, on the wall behind it. The front of a tinsmith's house that was pulled down in 1961, set up again by Art Price in 1973: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/tin-house.html. Form after photos on Wikimedia Commons that were only looked at (29 December 2019, CC BY-SA 2.0). Its size is an estimate from the photo. The tree that hid it is only in the laser scan and not in the City's tree list, so it is left out."
+  },
+  {
+    "name": "Angel",
+    "at": [50.23, 947.81],
+    "face": 1.714,
+    "see": 200,
+    "near": 45,
+    "parts": [["angel"]],
+    "credit": {"at": [0.35, 0.95], "lines": ["Angel", "Artist unknown", "Cast iron"]},
+    "from": "Place: OpenStreetMap node 5933580840, Beaux-Arts Court. Cast iron, with a trumpet, once over the door of a cemetery chapel; the artist is not named: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/angel.html. Form after the photo on that page, which was only looked at. Size and stone foot are estimates: the photo shows neither."
+  },
+  {
+    "name": "Our Shepherds",
+    "at": [106.0, 871.8],
+    "face": -0.927,
+    "see": 260,
+    "near": 55,
+    "parts": [["shepherds"]],
+    "credit": {"at": [1.0, 0], "lines": ["Our Shepherds", "Patrick Bérubé"]},
+    "from": "Artist: OpenStreetMap node 6977484647 and its plaque, quoted with a photo on Wikimedia Commons (14 August 2019, CC BY 2.0): two shepherds face to face on two sheep, joined by a long stick between their noses. Place moved 2.7 m from the node to where the 2020 laser scan has them. Form after photos on Wikimedia Commons that were only looked at. Heights are estimates."
+  },
+  {
+    "name": "Samothrace",
+    "at": [206.12, 608.35],
+    "face": 0.511,
+    "see": 220,
+    "near": 45,
+    "parts": [["samothrace"]],
+    "credit": {"at": [0.8, 1.35], "lines": ["Samothrace", "Armand Vaillancourt", "Cast iron, 1966"]},
+    "from": "Artist, 1966, cast iron, Sussex Drive between the York Steps and the Connaught Building: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/samothrace.html. Place: OpenStreetMap node 14404501503, which has no name there; that it is this work is our reading of the place and of a photo from Sussex and George on Wikimedia Commons (1 August 2011, CC BY 3.0). Form after photos on Wikimedia Commons that were only looked at."
+  },
+  {
+    "name": "Kindness Cascade",
+    "at": [132.06, 730.22],
+    "face": 0.538,
+    "see": 90,
+    "near": 16,
+    "parts": [],
+    "credit": {"at": [0.4, 3.7], "lines": ["Kindness Cascade", "Rich Loen, York Steps", "September 2026, here as plain bands"]},
+    "from": "Drawn on the steps by src/place/ground/stairs/stair-paint.json. Place: OpenStreetMap way 785360075, the lowest flight. Artist and date: https://www.loen.art/arts-corridor."
+  },
+  {
+    "name": "BeaverTails",
+    "at": [399.73, 741.12],
+    "face": -1.07,
+    "see": 320,
+    "near": 60,
+    "parts": [["hut_red"]],
+    "back": ["door", "vent", "electric", "gas"],
+    "walls": [5, 5],
+    "names": [{"part": ["hut_name", 0.03, 0, 2.86], "says": "BeaverTails"}],
+    "from": "Its own small hut, not a storefront: his note w-my3vxfpk, 25 Dec 2026. Place: the two sheds before the brick house 275798923 of OpenStreetMap, in the 2020 laser scan. Red after photos on Wikimedia Commons that were only looked at; its size is an estimate. No logo."
+  },
+  {
+    "name": "Lois 'N' Frima's Ice Cream",
+    "at": [404.38, 743.66],
+    "face": -1.07,
+    "see": 320,
+    "near": 60,
+    "parts": [["hut_blue"]],
+    "back": ["door", "vent", "electric", "crates"],
+    "walls": [4.6, 5],
+    "names": [{"part": ["hut_name", 0.03, 0, 2.86], "says": "Lois 'N' Frima's"}],
+    "from": "The hut beside BeaverTails. Place: OpenStreetMap and the 2020 laser scan. Pink and blue after photos on Wikimedia Commons that were only looked at; its size is an estimate."
+  },
+  {
+    "name": "Burned front on William Street",
+    "at": [354.64, 806.31],
+    "face": -2.6,
+    "city": 1,
+    "see": 420,
+    "near": 60,
+    "parts": [["stone_front"]],
+    "walls": [13.4, 9.8],
+    "from": "The Vittoria Trattoria burned on 12 April 2019; its stone front of the 1870s was to be kept: https://globalnews.ca/news/6535718/. The rebuild began in 2025 and was \"not progressing very fast\" on 16 September 2026: https://randomactsofurbanism.substack.com/p/a-simple-vision-for-the-byward-market. No source shows the front as it is now; the boards are a guess. Place and height: the 2020 laser scan, a shell along the street. Sources give the number as 35 and as 55 to 57."
+  },
+  {
+    "name": "Conjunction",
+    "at": [106.1, 741.2],
+    "face": 0.312,
+    "see": 600,
+    "near": 120,
+    "clears": [[107.5, 736.5, 1.2], [106.4, 741.2, 2]],
+    "parts": [["conjunction"]],
+    "credit": {"at": [2.4, 1.6], "lines": ["Conjunction", "Joel Shapiro", "Bronze, 1999"]},
+    "from": "Eight bronze beams, 40 by 27 by 16 feet, given to the embassy: https://fapeculturaldiplomacy.org/embassies/ottawa and https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/conjunction.html. Place: OpenStreetMap node 5629071433. It leans south as in the 2020 laser scan, which took it for a tree. Form after the photo on the second page, which was only looked at; how the beams lie in depth is an estimate."
+  },
+  {
+    "name": "Twist 1.5",
+    "at": [76.16, 663.7],
+    "face": 3.4,
+    "see": 260,
+    "near": 60,
+    "clears": [[76.16, 663.7, 3.4]],
+    "parts": [["twist"]],
+    "credit": {"at": [2.9, 1.6], "lines": ["Twist 1.5", "Alex Wyse and Ken Guild", "Douglas fir, 1978"]},
+    "from": "Built here in five weeks of summer 1978, Douglas fir: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/twist.html and twist/video-twist.html. Place: OpenStreetMap node 4441214800. Form after the photo on that page, which was only looked at. Its size and the way it faces are estimates; the 2020 laser scan has something at least 2.2 m high here."
+  },
+  {
+    "name": "Lord Stanley's Gift",
+    "at": [55.8, 311.3],
+    "face": -2.61,
+    "see": 420,
+    "near": 70,
+    "parts": [["stanley_bowl"]],
+    "credit": {"at": [2.4, 2.3], "lines": ["Lord Stanley's Gift", "Covit, Nguyen and NORR", "Opened 28 October 2017"]},
+    "from": "Artists and date: https://en.wikipedia.org/wiki/Lord_Stanley%27s_Gift_Monument; a bowl 3.5 m high of silvered aluminium: https://obj.ca/?p=63078. Place: the 2020 laser scan, a round thing of 5 m, 3 m east of OpenStreetMap node 5609692959. Form after photos of 18 May 2019 and 17 December 2017 (CC BY-SA 4.0) on Wikimedia Commons that were only looked at."
+  },
+  {
+    "name": "Territorial Prerogative",
+    "at": [-44.29, 244.96],
+    "face": -0.83,
+    "see": 300,
+    "near": 55,
+    "parts": [["sparks_bear"]],
+    "instead": [[-44.29, 244.96, 2]],
+    "credit": {"at": [0.5, 1.7], "lines": ["Territorial Prerogative", "Bruce Garner", "Bronze, 1980"]},
+    "from": "Artist and 1980: https://publications.gc.ca/collections/collection_2016/pch/CH4-160-2016-eng.pdf. Place: OpenStreetMap node 4427105392, Sparks and Metcalfe. Form, cub and direction after photos of 3 September 2016, 18 May and 23 June 2019 (CC BY-SA 4.0) on Wikimedia Commons that were only looked at. The size is an estimate from the people beside it."
+  },
+  {
+    "name": "Oscar Peterson",
+    "at": [217.14, 220.09],
+    "face": -2.61,
+    "see": 220,
+    "near": 45,
+    "parts": [["peterson"]],
+    "instead": [[217.14, 220.09, 2]],
+    "credit": {"at": [0.6, 2.1], "lines": ["Oscar Peterson", "Ruth Abernethy", "Bronze, 2010"]},
+    "from": "Artist and 30 June 2010 from its plaque. Place: OpenStreetMap node 2379648379, before the National Arts Centre. Form after photos of September 2010 and 1 September 2019 (CC BY-SA 3.0 and 4.0) on Wikimedia Commons that were only looked at. The face is left plain on purpose."
+  },
+  {
+    "name": "Rideau Canal Celtic Cross",
+    "at": [-96.3, 676.1],
+    "face": 0.3,
+    "see": 220,
+    "near": 45,
+    "parts": [["celtic_cross"]],
+    "credit": {"at": [0.7, 1.4], "lines": ["Celtic Cross", "For those who died building this canal", "1826 to 1832"]},
+    "from": "For the workers who died building the canal, 1826 to 1832, unveiled in June 2004: https://www.veterans.gc.ca/en/node/154435 and https://en.wikipedia.org/wiki/Rideau_Canal_Celtic_Cross. Place: OpenStreetMap node 4851854582, beside the locks. Form after photos of 2006 and 1 June 2015 (free use, CC BY 2.0) on Wikimedia Commons that were only looked at. Knots and pictures are left out; size and the way it faces are estimates."
+  },
+  {
+    "name": "Canadian Tribute to Human Rights",
+    "at": [405.4, -128.1],
+    "face": -2.61,
+    "see": 520,
+    "near": 110,
+    "clears": [[407.2, -127.2, 1.8], [409.6, -126, 1.8], [412, -124.6, 1.8]],
+    "parts": [["rights_arch"]],
+    "walls": [4.7, 11.6],
+    "credit": {"at": [0.7, 3.1], "lines": ["Canadian Tribute to Human Rights", "Melvin Charney", "1989, unveiled by the Dalai Lama"]},
+    "from": "Artist, 1989, unveiled in 1990 by the Dalai Lama: https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/canadian-tribute-human-rights.html. OpenStreetMap node 4850935487 is 5 m beside it; place, direction and 7 m of height are from the 2020 laser scan. Form after a photo of 7 June 2006 (public domain) on Wikimedia Commons that was only looked at. The frames behind the gate are simplified and their plaques left out."
+  },
+  {
+    "name": "Joy",
+    "at": [18.8, 288.4],
+    "face": -1.04,
+    "see": 220,
+    "near": 45,
+    "parts": [["joy"]],
+    "credit": {"at": [0.9, 1.6], "lines": ["Joy", "Bruce Garner", "Welded copper, 1970"]},
+    "from": "A family in a moment of joy, welded copper: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/joy.html; artist and 1970 from its plaque. Place: OpenStreetMap node 7387699811 and the 2020 laser scan. Form and direction after photos of 3 September 2016 and 18 May 2019 (CC BY-SA 4.0) on Wikimedia Commons that were only looked at. The size is an estimate."
+  },
+  {
+    "name": "Terry Fox",
+    "at": [-308.33, 96.34],
+    "face": -2.3,
+    "see": 220,
+    "near": 45,
+    "parts": [["terry_fox"]],
+    "instead": [[-310.49, 95.08, 2]],
+    "credit": {"at": [-1.3, 1.35], "lines": ["Terry Fox", "John Hooper", "Bronze, 1983"]},
+    "from": "Artist and 1983: https://ottawa.ca/en/arts-heritage-and-events/public-art/art-search/terry-fox-memorial-statue; on Sparks Street since June 2024: https://ca.news.yahoo.com/terry-fox-statue-moves-sparks-183924602.html. Place: 2.5 m along the street from OpenStreetMap node 5772131688, so that no lamp stands before him. Form after the photo of the new place at https://www.ctvnews.ca/ottawa/article/terry-fox-statue-relocated-in-downtown-ottawa/, which was only looked at. The artificial leg follows a photo of 3 September 2016 (CC BY-SA 4.0) on Wikimedia Commons, also only looked at. Size and the way he faces are estimates; the face is left plain on purpose."
+  },
+  {
+    "name": "The Secret Bench of Knowledge",
+    "at": [-870.74, -110.1],
+    "face": -1.03,
+    "see": 200,
+    "near": 45,
+    "parts": [["secret_bench"]],
+    "credit": {"at": [0.4, 1.6], "lines": ["The Secret Bench of Knowledge", "Lea Vivot", "1993"]},
+    "from": "Artist, 1993 and place before Library and Archives Canada: https://www.canada.ca/en/canadian-heritage/services/art-monuments/public-art/secret-bench-knowledge.html (OpenStreetMap node 7037352310 says 1994). Form after the small photo on that page, which was only looked at. It turns its back to the building as on the photo; the size is that of a bench."
+  },
+  {
+    "name": "Women Are Persons!",
+    "at": [179.8, 437.4],
+    "face": -0.7,
+    "see": 260,
+    "near": 50,
+    "parts": [["five_reads", -2.3, -1.35], ["five_points", -2.2, 0.85], ["five_seat", -1.35, -0.1], ["five_chair", 0.9, -2.7], ["five_tea", 0.6, 2.1]],
+    "instead": [[179.79, 437.38, 3]],
+    "credit": {"at": [2.7, -3.6], "lines": ["Women Are Persons!", "Barbara Paterson", "2000"]},
+    "from": "Irene Parlby, Louise McKinney, Nellie McClung, Emily Murphy and Henrietta Muir Edwards, 2000, now beside the Senate: https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/women-are-persons.html; artist: https://sencanada.ca/en/sencaplus/how-why/exclusive-meet-the-sculptor-who-immortalized-canadas-famous-five. Place: OpenStreetMap way 309495040. Form and the way they stand after photos of 3, 17 and 29 September 2016 on Parliament Hill (CC BY-SA 4.0 and 2.0) on Wikimedia Commons that were only looked at; how they stand at the new place is not known to us. Size and direction are estimates; the faces are left plain on purpose.",
+    "apart": true
+  },
+  {
+    "name": "National Aboriginal Veterans Monument",
+    "at": [292.8, 110.26],
+    "face": -2.588,
+    "see": 260,
+    "near": 60,
+    "parts": [],
+    "instead": [[292.8, 110.26, 4]],
+    "credit": {"at": [0, 1.7], "lines": ["National Aboriginal Veterans Monument", "Confederation Park", "Bronze"]},
+    "from": "Place and name: OpenStreetMap node 1449007333, Confederation Park. Its own small composition, not a copy of the real sculpture: four standing men and women facing the four directions back to back on one plinth, and a bird with spread wings above, in ordinary coats. Size and faces are estimates."
+  }
+]

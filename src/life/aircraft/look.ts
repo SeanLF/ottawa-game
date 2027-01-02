@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export { LAMPS, lamps, paint, trail } from "./look-tsl.ts";
+export { LAMPS, lamps, paint, trail } from "./distant-flight-shader.ts";
 
 const REACH = 24000;
 export const pulled = `vec3 pulled(vec3 seen) { return seen * min(1.0, ${REACH.toFixed(1)} / length(seen)); }`;

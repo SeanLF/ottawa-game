@@ -1,5 +1,5 @@
-import { gameOf } from "../../../base/core/state.ts";
-import { world } from "../../../base/core/world.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { gameOf } from "../../../base/core/world-state-schema.ts";
 import { moodOf, seesDanger } from "./danger-notice.ts";
 
 interface Spot {

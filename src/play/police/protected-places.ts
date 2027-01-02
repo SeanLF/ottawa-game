@@ -1,6 +1,6 @@
-import { within } from "../../base/design/polygon.ts";
-import { inCrowd } from "../../life/events/mass/areas.ts";
-import { goesOn } from "../../life/events/on.ts";
+import { within } from "../../base/design/polygon-math.ts";
+import { inCrowd } from "../../life/events/crowd-days/crowd-areas.ts";
+import { goesOn } from "../../life/events/event-schedule.ts";
 import table from "./protected-places.json" with { type: "json" };
 import { byGrave } from "./war-memorial.ts";
 

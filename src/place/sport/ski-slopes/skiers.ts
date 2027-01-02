@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { uni } from "../../../base/core/core.ts";
 import { json } from "../../../base/core/fetch.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
 import { company } from "../../../life/people/instanced-people.ts";
-import { DECK, pole, ski } from "../../../play/rides/planks.ts";
-import { goers, type Habit } from "./goers.ts";
-import type { Piste } from "./lines.ts";
-import type { Held } from "./poses.ts";
+import { DECK, pole, ski } from "../../../play/rides/ski-models.ts";
+import type { Piste } from "./piste-data.ts";
+import type { Held } from "./skier-poses.ts";
+import { goers, type Habit } from "./trail-users.ts";
 
 const LESSON = "skiing-1",
   SPARE = 1.28,

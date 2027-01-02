@@ -4,7 +4,6 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 import { slim, writer } from "../../../tools/models/glb.ts";
 import { io } from "../../life/people/gltf-source.ts";
 import { KIND } from "../../life/people/shapes.ts";
-import { tinted } from "./parts.ts";
 import {
   coat,
   engine,
@@ -22,7 +21,8 @@ import {
   steered,
   tail,
   wheel,
-} from "./roadster.ts";
+} from "./bicycle-model.ts";
+import { tinted } from "./mesh-helpers.ts";
 
 const [to] = process.argv.slice(2),
   write = writer(io, true),

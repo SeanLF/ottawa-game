@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearOf, rideAt } from "../../../base/core/room.ts";
+import { clearOf, rideAt } from "../../../base/core/body-collision.ts";
 import { type Him, jumped, leapsIn, moved, stood, type Try, walkOf } from "../../../checks/leap.ts";
 import { planOf } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";

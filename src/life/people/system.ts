@@ -1,11 +1,11 @@
-import { joined } from "../../base/core/joined.ts";
-import { outdoorStep } from "../../base/core/steps.ts";
+import { joined } from "../../base/core/append-all.ts";
+import { outdoorStep } from "../../base/core/frame-phases.ts";
 import type { System } from "../../base/core/system.ts";
 import { ground } from "../../place/ground/city-blocks/port.ts";
-import { inPool } from "../../place/sport/rinks/pools.ts";
+import { inPool } from "../../place/sport/rinks/pool-layouts.ts";
 import { lure, nooks } from "../../place/street/daily-schedule/index.ts";
-import { line } from "../public-transport/port.ts";
-import { street } from "../traffic/port.ts";
+import { line } from "../public-transport/bus-port.ts";
+import { street } from "../traffic/system-ports.ts";
 import type { Folk } from "./crowd.ts";
 import { chill, loads, riding, signed, still, uncovered, type Walkers, walkers } from "./port.ts";
 import { bulk } from "./runaway-horses.ts";

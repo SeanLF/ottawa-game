@@ -4,18 +4,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { attribute, instanceIndex, int, ivec2, texture, textureLoad, uniform, vec2 } from "three/tsl";
 import type { TextureNode } from "three/webgpu";
 import { bytesOf, modelOf } from "../../base/asset-loading/binary.ts";
-import { wrap } from "../../base/core/angle.ts";
-import { me, uni } from "../../base/core/core.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { json } from "../../base/core/fetch.ts";
-import { once } from "../../base/core/once.ts";
-import { past } from "../../base/core/past.ts";
-import { world } from "../../base/core/world.ts";
-import { moves as casting } from "../../base/drawing/blocks/moves.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { bonesIn } from "../../base/drawing/blocks/pose.ts";
+import { once } from "../../base/core/load-once.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { sendRows } from "../../base/drawing/buffer-updates.ts";
+import { bonesIn } from "../../base/drawing/shader-nodes/bone-texture-skinning.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { moves as casting } from "../../base/drawing/shader-nodes/moving-objects.ts";
 import limits from "../../base/idle-work/limits.json" with { type: "json" };
-import { skies } from "../../place/nature/sky/skies.ts";
+import { skies } from "../../place/nature/sky/live-sky.ts";
 import { sheet } from "./closet.ts";
 import {
   BARE,

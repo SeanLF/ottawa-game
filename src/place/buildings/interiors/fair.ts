@@ -1,4 +1,4 @@
-import { grain } from "../../../base/core/chance.ts";
+import { grain } from "../../../base/core/hash-noise.ts";
 import type { Stuff } from "./fittings.ts";
 import type { Side } from "./geometry-builder.ts";
 import type { Tools } from "./joinery.ts";

@@ -20,7 +20,7 @@ import {
 } from "three";
 import leaf from "../../base/drawing/leaf.json" with { type: "json" };
 import { rodBetween } from "../../base/drawing/shape.ts";
-import { toolOf } from "../../place/nature/water/tools.ts";
+import { toolOf } from "../../place/nature/water/paddle-models.ts";
 import courts from "../../place/sport/courts/courts.json" with { type: "json" };
 import glyphs from "./glyphs.json" with { type: "json" };
 import { KIND, p3 } from "./shapes.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isDrawn } from "../../interface/hud/icon-svg.ts";
-import { choices, haircuts, ready } from "../character/recipe.ts";
+import { choices, haircuts, ready } from "../character/appearance-recipe.ts";
 import { type Book, balance, fined, goodsOf, may, opened, table as purse } from "../money/rules.ts";
 import { makeOf } from "../police/car-makes.ts";
 import rides from "../police/rides.json" with { type: "json" };

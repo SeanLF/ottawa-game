@@ -1,4 +1,4 @@
-import { boxed, gap, type Point, type Rings, within } from "../../../base/design/polygon.ts";
+import { boxed, gap, type Point, type Rings, within } from "../../../base/design/polygon-math.ts";
 
 export type { Point, Rings };
 export interface Ground {

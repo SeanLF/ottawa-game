@@ -3,7 +3,7 @@ import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferAttribute, BufferGeometry, Vector2, Vector3 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { type Extra, writer } from "../../../tools/models/glb.ts";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import { bodyOf, keptOf, skullOf } from "./body.ts";
 import { gearOf } from "./gear.ts";
 import { io } from "./gltf-source.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { given, outfitOf, ready } from "./appearance-recipe.ts";
 import { ones } from "./people.ts";
-import { given, outfitOf, ready } from "./recipe.ts";
 
 const me = ready(ones[0].id);
 for (const [feat, costume] of [

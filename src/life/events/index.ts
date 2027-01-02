@@ -15,35 +15,35 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { NodeMaterial } from "three/webgpu";
-import { hashNode } from "../../base/core/chance.ts";
-import { me, uni } from "../../base/core/core.ts";
-import { happen } from "../../base/core/happens.ts";
-import { past } from "../../base/core/past.ts";
-import { tall } from "../../base/core/solids.ts";
-import { layers, world } from "../../base/core/world.ts";
+import { happen } from "../../base/core/game-events.ts";
+import { hashNode } from "../../base/core/hash-noise.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { tall } from "../../base/core/solid-registry.ts";
+import { layers, world } from "../../base/core/world-settings.ts";
 import { pieceOf } from "../../base/design/festival.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { awaited } from "../../place/street/daily-schedule/door-waiting.ts";
 import { day } from "../../place/street/daily-schedule/index.ts";
-import { awaited } from "../../place/street/daily-schedule/wait.ts";
 import { paintOf } from "../../place/street/props/event-paint.ts";
-import type { Row } from "../../place/street/props/rows.ts";
+import type { Row } from "../../place/street/props/prop-rows.ts";
 import { icy } from "../../play/player/glide.ts";
 import { company } from "../people/instanced-people.ts";
+import { crowdDay, rim, thronged, today } from "./crowd-days/crowd-areas.ts";
+import { barsOf, edgeOf } from "./crowd-days/crowd-barriers.ts";
+import type { mass } from "./crowd-days/index.ts";
+import { all, attends, awaits, type Event, moment, open, type Style, stands } from "./event-schedule.ts";
+import { shows } from "./firework-shows.ts";
 import type { carvings } from "./ice/index.ts";
-import { lampAt, SLOW } from "./ice/lamps.ts";
-import { isCarved, plinthOf, SNOW } from "./ice/plinths.ts";
-import type { Laid } from "./laid.ts";
-import { crowdDay, rim, thronged, today } from "./mass/areas.ts";
-import { barsOf, edgeOf } from "./mass/bars.ts";
-import type { mass } from "./mass/index.ts";
-import { all, attends, awaits, type Event, moment, open, type Style, stands } from "./on.ts";
-import { type Person, party } from "./party.ts";
-import type { cloths, Hung } from "./ribs/cloths.ts";
-import { counterOf, counters, crewOf } from "./ribs/counter.ts";
-import { shows } from "./shows.ts";
-import { isHill } from "./slides/hill.ts";
-import type { slides } from "./slides/index.ts";
-import { isTug } from "./tug/match.ts";
+import { lampAt, SLOW } from "./ice/lamp-colours.ts";
+import { isCarved, plinthOf, SNOW } from "./ice/snow-plinths.ts";
+import type { Laid } from "./layout-type.ts";
+import { type Person, party } from "./party-guests.ts";
+import type { cloths, Hung } from "./rib-fest/banners.ts";
+import { counterOf, counters, crewOf } from "./rib-fest/stall-counters.ts";
+import type { slides } from "./snow-slides/index.ts";
+import { isHill } from "./snow-slides/slide-hill.ts";
+import { isTug } from "./tug-of-war/match-rules.ts";
 
 interface Placed {
   put: (row: Row) => void;
@@ -158,14 +158,14 @@ export const events = async (
     red = false,
     fronts: Awaited<ReturnType<typeof cloths>> | null = null,
     asks = false,
-    ribbed: typeof import("./ribs/cloths") | null = null,
+    ribbed: typeof import("./rib-fest/banners") | null = null,
     hung = "",
     ice: Awaited<ReturnType<typeof carvings>> | null = null,
     cut = false,
     froze = "",
     hill: Awaited<ReturnType<typeof slides>> = null,
     heaps = false,
-    tugs: typeof import("./tug") | null = null,
+    tugs: typeof import("./tug-of-war") | null = null,
     ropes = false,
     last = 0,
     tops: [x: number, y: number, z: number][] = [];
@@ -204,7 +204,7 @@ export const events = async (
     red = crowdDay() && Math.hypot(me.x - TOWN[0], me.y - TOWN[1]) < TOWN[2];
     if (red && !called) {
       called = true;
-      import("./mass/index.ts")
+      import("./crowd-days/index.ts")
         .then((m) => m.mass(scene, camera))
         .then(
           (made) => {
@@ -230,7 +230,7 @@ export const events = async (
       );
     if (ribs.length && !asks) {
       asks = true;
-      import("./ribs/cloths.ts")
+      import("./rib-fest/banners.ts")
         .then(async (m) => {
           ribbed = m;
           fronts = await m.cloths(scene);
@@ -306,7 +306,7 @@ export const events = async (
     heaps = true;
     const [, x, y, turn] = piece,
       there = (): boolean => [...up.values()].some(({ laid }) => laid.pieces.includes(piece));
-    import("./slides/index.ts")
+    import("./snow-slides/index.ts")
       .then((m) => m.slides(scene, { x, y, turn }, height, folk, guests, there))
       .then(
         (made) => {
@@ -317,7 +317,7 @@ export const events = async (
         },
       );
   };
-  const played = new Map<string, ReturnType<typeof import("./tug").tug>>(),
+  const played = new Map<string, ReturnType<typeof import("./tug-of-war").tug>>(),
     plays = (dt: number, people: boolean): void => {
       const now = [...up.values()].flatMap(({ event, laid }) =>
         laid.pieces
@@ -326,7 +326,7 @@ export const events = async (
       );
       if (now.length && !ropes) {
         ropes = true;
-        import("./tug/index.ts").then(
+        import("./tug-of-war/index.ts").then(
           (m) => {
             tugs = m;
           },
@@ -359,7 +359,7 @@ export const events = async (
     for (const u of [...up.values()]) if (!due.includes(u.event)) clear(u);
     if (due.length && !plans && !asked) {
       asked = true;
-      import("./laid.json").then(
+      import("./layout-type.json").then(
         (got) => {
           plans = got.default as unknown as Record<string, Laid>;
         },

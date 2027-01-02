@@ -1,4 +1,4 @@
-import { offSegment } from "../../../base/core/solid.ts";
+import { offSegment } from "../../../base/core/solid-volume.ts";
 import type { Segment } from "./plan.ts";
 
 const CELL = 2;

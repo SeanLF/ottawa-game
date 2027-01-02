@@ -1,12 +1,12 @@
-import { me, uni } from "../../base/core/core.ts";
-import { happen } from "../../base/core/happens.ts";
-import { past } from "../../base/core/past.ts";
+import { happen } from "../../base/core/game-events.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
 import { lights } from "../../interface/hud/beacon-state.ts";
 import type { Folk, Order, Person } from "../../life/people/crowd.ts";
 import { REINED } from "../../life/people/gait.ts";
 import { headingTo } from "../../life/people/steer.ts";
 import table from "../../life/people/wardrobe.json" with { type: "json" };
-import type { Part } from "../games/zombies/gun.ts";
+import type { Part } from "../games/zombies/gun-state.ts";
 import { covered } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
 import { centre, type Middle, type Place, places, roundTo, settled } from "./arrest-circle.ts";

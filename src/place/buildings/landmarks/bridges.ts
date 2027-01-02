@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { MathUtils, ShapeUtils, Vector2 } from "three";
 import { RAILS } from "../../ground/bridges/rails.ts";
 import { DUFFERIN, dug, HALF, SAPPERS, WALL } from "../old-town/quay.ts";
-import { penOf } from "./bands.ts";
-import { frameOf, pen, type sidesOf } from "./classic.ts";
+import { frameOf, pen, type sidesOf } from "./classical-parts.ts";
 import { spot, storey } from "./gothic.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { penOf } from "./wall-bands.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;
@@ -14,7 +14,7 @@ type Frame = typeof DUFFERIN;
 type Level = (s: number, left: number) => number;
 type Side = ReturnType<typeof sidesOf>[number];
 const gorge: { x: number; y: number; n: number; z: number[] } = JSON.parse(
-  readFileSync(new URL("./gorge.json", import.meta.url), "utf8"),
+  readFileSync(new URL("./bake-gorge.json", import.meta.url), "utf8"),
 );
 const { x: GX, y: GY, n: GN, z: GZ } = gorge;
 const today = (x: number, y: number): number => {

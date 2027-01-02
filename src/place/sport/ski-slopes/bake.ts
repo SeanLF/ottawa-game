@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { bodyOf, half, keptOf } from "../../../life/people/body.ts";
 import { cell } from "../../../life/people/pose.ts";
-import { FPS, FRAMES, type Held, SPEED, skier } from "./poses.ts";
+import { FPS, FRAMES, type Held, SPEED, skier } from "./skier-poses.ts";
 
 const [folk, out = folk] = process.argv.slice(2),
   NAME = "skiing-1",

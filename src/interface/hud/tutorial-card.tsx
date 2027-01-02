@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import type { Hint } from "../../base/contracts/hint.ts";
 import { input } from "../../base/core/controls.ts";
-import { ask } from "../../base/core/core.ts";
-import { hush } from "../../base/core/view.ts";
-import { say } from "../../base/core/words.ts";
+import { ask } from "../../base/core/runtime-globals.ts";
+import { say } from "../../base/core/translation.ts";
+import { hush } from "../../base/core/ui-store.ts";
 import { Act } from "./action-prompt.tsx";
 import { Drawing } from "./drawings.tsx";
 import { Sf, Slot } from "./glyphs.tsx";

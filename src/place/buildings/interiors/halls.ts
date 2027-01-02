@@ -1,5 +1,5 @@
-import { missing } from "../../../base/core/missing.ts";
-import { way } from "../../../base/core/ways.ts";
+import { missing } from "../../../base/core/load-failure.ts";
+import { way } from "../../../base/core/public-paths.ts";
 import { type Blueprint, blueprint, planOf } from "./blueprint.ts";
 import aberdeen from "./halls/aberdeen.json" with { type: "json" };
 import airport from "./halls/airport.json" with { type: "json" };

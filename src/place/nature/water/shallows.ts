@@ -1,5 +1,5 @@
-import rules from "./shore.json" with { type: "json" };
-import { type Run, spotOn, taperOf, treads } from "./shore.ts";
+import rules from "./shore-edges.json" with { type: "json" };
+import { type Run, spotOn, taperOf, treads } from "./shore-edges.ts";
 
 export const STRIDE = 9,
   STEPS = 4,

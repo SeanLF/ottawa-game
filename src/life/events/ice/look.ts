@@ -14,9 +14,9 @@ import {
   vec3,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { lampAt, SLOW } from "./lamps.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import { lampAt, SLOW } from "./lamp-colours.ts";
 
 export const ice = () => {
   const deep = attribute<"float">("_deep", "float"),

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { glyphs, logos } from "../../base/controls/family.ts";
+import { glyphs, logos } from "../../base/controls/gamepad-types.ts";
 import { buttonOf, isDrawn, pictureOf } from "./icon-svg.ts";
 import icons from "./icons.json" with { type: "json" };
 

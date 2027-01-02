@@ -1,4 +1,4 @@
-import { me } from "../../base/core/core.ts";
+import { me } from "../../base/core/runtime-globals.ts";
 import { rows } from "./move.ts";
 import type { player } from "./player.ts";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { round } from "../shared/watch.ts";
+import { round } from "../shared/police-senses.ts";
 import data from "./trial.json" with { type: "json" };
 
 const n = z.number().positive();

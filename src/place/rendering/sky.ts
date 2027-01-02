@@ -15,11 +15,11 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { sunWay } from "../../base/core/core.ts";
-import { uSky } from "../../base/core/values.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
+import { sunWay } from "../../base/core/runtime-globals.ts";
+import { uSky } from "../../base/core/shared-uniforms.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 import { phone, phoneMax, quality } from "../../base/quality/settings.ts";
-import { type Light, strip } from "../nature/sky/light.ts";
+import { type Light, strip } from "../nature/sky/sun-light.ts";
 import { mirror } from "./mirror.ts";
 import { mist } from "./mist.ts";
 import told from "./scans/told.json" with { type: "json" };

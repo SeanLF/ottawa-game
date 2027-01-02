@@ -1,7 +1,6 @@
 import { BufferAttribute, BufferGeometry } from "three";
 import { join as joined } from "../../../base/drawing/shape.ts";
-import { GLASS } from "./aimed.ts";
-import { GLOW, painted, WOOD } from "./forms.ts";
+import { GLASS } from "./aimed-surface.ts";
 import {
   ASH,
   type Bead,
@@ -22,6 +21,7 @@ import {
   sidesOf,
   turned,
 } from "./nordic-street-parts.ts";
+import { GLOW, painted, WOOD } from "./shape-primitives.ts";
 
 const benchRibPlain = (): BufferGeometry =>
   grounded(

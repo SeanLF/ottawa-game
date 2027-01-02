@@ -1,4 +1,4 @@
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import table from "./wardrobe.json" with { type: "json" };
 
 export interface Row {

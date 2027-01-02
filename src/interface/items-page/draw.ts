@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { tall } from "../../base/core/solids.ts";
-import { firmSlice } from "../../place/buildings/shells/firm-slice.ts";
-import { glowsOf } from "../../place/street/furniture/glows.ts";
+import { tall } from "../../base/core/solid-registry.ts";
+import { firmSlice } from "../../place/buildings/building-models/time-slice.ts";
 import type { GlowLight } from "../../place/street/furniture/lamps.ts";
+import { glowsOf } from "../../place/street/furniture/light-emitters.ts";
 import data from "./items.json" with { type: "json" };
 import type { ItemRow, Place } from "./layout.ts";
 import { EMPTY, type Firm, firm, planted, shellOf } from "./solid.ts";

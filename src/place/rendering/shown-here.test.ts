@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { positionWorld, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { CITIES } from "../../base/city-styles/city.ts";
-import { LAYERS } from "../../base/city-styles/sets.ts";
-import { dreamAt } from "../../base/drawing/blocks/dream.ts";
+import { LAYERS } from "../../base/city-styles/layer-variants.ts";
+import { dreamAt } from "../../base/drawing/shader-nodes/dream-height-shader.ts";
 import { oldHere, shownHere } from "./era-blend.ts";
 
 const uniforms = (root: Node): Set<Node> => {

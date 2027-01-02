@@ -1,4 +1,4 @@
-import { northOffset, toLngLat } from "../../base/core/frame.ts";
+import { northOffset, toLngLat } from "../../base/core/map-frame.ts";
 import { lights } from "./beacon-state.ts";
 import type { Pane, Pin, Pins } from "./map-interface.ts";
 

@@ -1,4 +1,4 @@
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import type { Spot } from "./foot-pursuit.ts";
 
 export interface Middle extends Spot {

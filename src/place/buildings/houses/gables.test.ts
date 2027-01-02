@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { between, type Gable, gables, gablesOn, type Slope } from "./gables.ts";
-import raw from "./kinds.json" with { type: "json" };
-import { kindTable } from "./shape.ts";
-import { dyed, sink } from "./sink.ts";
+import raw from "./house-kinds.json" with { type: "json" };
+import { kindTable } from "./house-schema.ts";
+import { dyed, sink } from "./mesh-builder.ts";
 
 const kinds = kindTable.parse(raw),
   ALONG: Slope = { from: 0, to: 13, low: 6, pitch: 0.9, far: 4.5 },

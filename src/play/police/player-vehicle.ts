@@ -3,7 +3,7 @@ import type { runaway } from "../../place/street/street-life/runaway.ts";
 import { taken } from "../player/current-vehicle.ts";
 import { sirens } from "../player/horn-and-siren.ts";
 import type { player } from "../player/player.ts";
-import { signal } from "../rides/call.ts";
+import { signal } from "../rides/horn-signals.ts";
 import type { taking } from "./index.ts";
 
 type Takes = ReturnType<typeof taking>;

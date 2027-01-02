@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { FIGHTER } from "./hull.ts";
-import { jet } from "./jet.ts";
+import { FIGHTER } from "./helicopter-kinds.ts";
+import { jet } from "./parked-aircraft.ts";
 
 const PARTS: readonly {
   at: readonly [number, number, number];

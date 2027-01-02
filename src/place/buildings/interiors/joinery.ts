@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { wrap } from "../../../base/core/angle.ts";
+import { wrap } from "../../../base/core/angle-wrap.ts";
 import type { Kit, Laid, Stuff } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
 import { putSeat } from "./seats.ts";

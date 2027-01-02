@@ -1,4 +1,4 @@
-import { ease } from "../core/ease.ts";
+import { ease } from "../core/accessibility-settings.ts";
 import { watched } from "./crash-history.ts";
 import levels from "./levels.json" with { type: "json" };
 import { bounds, type Choice, first, sample } from "./rules.ts";

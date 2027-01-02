@@ -3,15 +3,15 @@ import { test } from "node:test";
 import { all, armOf, known } from "../../interface/command-wheel/slots.ts";
 import { courtFor } from "../../place/buildings/interiors/justice.ts";
 import { table as drinks } from "../../play/drinking/rules.ts";
-import { word } from "../../play/emotes/answer.ts";
+import { word } from "../../play/emotes/reply-rules.ts";
 import lines from "../../play/police/dialogue.json" with { type: "json" };
 import { lineOf, type Moment } from "../../play/police/dialogue.ts";
 import { callOf } from "../../play/police/escort-rules.ts";
 import { titled } from "../../play/police/sentencing.ts";
 import { STYLES } from "../contracts/city.ts";
-import songs from "../sound/music.json" with { type: "json" };
-import { type Call, callsOf } from "../sound/shouts.ts";
-import { wanted } from "../sound/songs.ts";
+import { type Call, callsOf } from "../sound/announcer-lines.ts";
+import songs from "../sound/radio.json" with { type: "json" };
+import { wanted } from "../sound/song-picker.ts";
 import {
   among,
   atPoint,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ROOMS } from "../../place/buildings/interiors/rooms.ts";
-import type { World } from "../browser-page/chrome.tsx";
+import type { World } from "../browser-page/hud-mount.tsx";
 import type { Plan } from "./places.ts";
 
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });

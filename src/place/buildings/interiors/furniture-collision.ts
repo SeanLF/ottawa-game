@@ -1,5 +1,5 @@
-import type { Hull } from "../../../base/core/outline.ts";
-import type { Outlined, Stood } from "../../../base/core/outlined.ts";
+import type { Hull } from "../../../base/core/hull-slicing.ts";
+import type { Outlined, Stood } from "../../../base/core/outline-collision.ts";
 import type { Laid } from "./fittings.ts";
 import baked from "./outlines-1.json" with { type: "json" };
 import type { Point } from "./plan.ts";

@@ -1,4 +1,4 @@
-import { chance } from "../../../base/core/chance.ts";
+import { chance } from "../../../base/core/hash-noise.ts";
 import look from "./look.json" with { type: "json" };
 import tram from "./tram.json" with { type: "json" };
 

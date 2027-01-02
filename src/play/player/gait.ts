@@ -1,4 +1,4 @@
-import { smooth } from "../../base/core/curve.ts";
+import { smooth } from "../../base/core/easing.ts";
 export const MOVES = "me-4";
 export const STEPS = ["walk", "run", "swift", "sprint"] as const;
 type Step = (typeof STEPS)[number];

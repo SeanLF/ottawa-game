@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { MINE } from "../../life/people/player-model.ts";
-import { bare } from "../games/zombies/bare.ts";
-import { armsIn, choices } from "./recipe.ts";
+import { bare } from "../games/zombies/bake-bare-arms.ts";
+import { armsIn, choices } from "./appearance-recipe.ts";
 
 const [out] = process.argv.slice(2);
 for (const [name, id] of [

@@ -1,17 +1,17 @@
 import type * as THREE from "three";
 import { openIce } from "../../../base/contracts/surfaces.ts";
-import { wrap } from "../../../base/core/angle.ts";
+import { wrap } from "../../../base/core/angle-wrap.ts";
 import { input } from "../../../base/core/controls.ts";
-import { me, uni } from "../../../base/core/core.ts";
-import { past } from "../../../base/core/past.ts";
-import { world } from "../../../base/core/world.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import type { Motion } from "../../../play/player/move.ts";
 import { day } from "../../street/daily-schedule/index.ts";
-import { boxOf, kept } from "../rinks/ice.ts";
-import { chute, type Lane } from "./chute.ts";
-import { track } from "./course.ts";
-import { type Racer, racer, skates } from "./skate.ts";
-import { stands } from "./when.ts";
+import { boxOf, kept } from "../rinks/ice-sheets.ts";
+import { track } from "./course-geometry.ts";
+import { stands } from "./race-dates.ts";
+import { type Racer, racer, skates } from "./racing-physics.ts";
+import { chute, type Lane } from "./track-lane.ts";
 
 const REACH = 620,
   GONE = 720,
@@ -140,7 +140,7 @@ export const icecross = async (scene: THREE.Scene) => {
         }
         next = null;
         Object.assign(chute, { lane: within, skates: carries });
-        void import("./build.ts").then(({ bars }) => {
+        void import("./track-structure.ts").then(({ bars }) => {
           const posts = bars(track);
           if (up.length) kept.set("icecross", { box: boxOf(posts.map(({ x, y }) => [x, y])), posts });
         });
@@ -154,7 +154,7 @@ export const icecross = async (scene: THREE.Scene) => {
       }
       if (asked || !due(REACH)) return;
       asked = true;
-      void import("./build.ts").then(({ pieces }) => {
+      void import("./track-structure.ts").then(({ pieces }) => {
         if (asked) next = pieces(track);
       });
     },

@@ -3,8 +3,8 @@ import raw from "../builder/kinds.json" with { type: "json" };
 import type { Kind } from "../src/base/design/item-kind.ts";
 import { looksOf, placedIn, shapesIn, stocked } from "../src/checks/drawn.ts";
 import { type Foot, feetOf } from "../src/checks/feet.ts";
-import { madeOf, works } from "../src/place/street/furniture/works.ts";
-import models from "../src/place/street/props/models.json" with { type: "json" };
+import { madeOf, works } from "../src/place/street/furniture/construction-works.ts";
+import models from "../src/place/street/props/prop-schema.json" with { type: "json" };
 
 const stock = stocked();
 if (!stock) throw new Error("needs the city data");

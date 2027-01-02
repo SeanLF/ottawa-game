@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import feet from "../props/feet-1.json" with { type: "json" };
-import { postsOf, type Row } from "../props/rows.ts";
+import { postsOf, type Row } from "../props/prop-rows.ts";
 import { isStall, marketStreets, reaches } from "./market.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../props/${name}.json`, import.meta.url), "utf8"));
-const rows: Row[] = read("rows"),
+const rows: Row[] = read("prop-rows"),
   stalls = rows.filter(isStall).map((r) => postsOf(r, (feet as Record<string, number[][]>)[r.model]));
 const road = (forth: number, back: number, wide: number, ...at: number[]) => ({
   lanes: [forth, back] as [number, number],

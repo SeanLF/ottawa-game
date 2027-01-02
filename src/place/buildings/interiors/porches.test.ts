@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { barriers } from "../../ground/underground/barriers.ts";
-import { within } from "../passages/open.ts";
+import { within } from "../passages/passage-openings.ts";
 import { placed } from "./blueprint.ts";
 import { HALLS } from "./halls.ts";
 import type { Point } from "./plan.ts";

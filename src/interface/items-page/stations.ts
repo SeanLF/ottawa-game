@@ -1,8 +1,15 @@
 import * as THREE from "three";
+import {
+  rows as contractRows,
+  leaves,
+  packRows,
+  type Row,
+  resolve,
+  type Thing,
+} from "../../base/design/model-part-schema.ts";
 import { type StationInput, station, stationKinds, table, variantOf } from "../../base/design/stations.ts";
-import { rows as contractRows, leaves, packRows, type Row, resolve, type Thing } from "../../base/design/things.ts";
 import { oneDrawing } from "../../base/drawing/free-after-upload.ts";
-import { stationShapes } from "../../place/buildings/landmarks/station-kit.ts";
+import { stationShapes } from "../../place/buildings/landmarks/station-parts.ts";
 import { dyedMesh } from "./buildings.ts";
 import type { Exhibit } from "./layout.ts";
 import { centred, type Source, visibleBox } from "./source.ts";

@@ -1,4 +1,4 @@
-import { uni } from "../../../base/core/core.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
 import type { Order, Person } from "../../../life/people/crowd.ts";
 import { alarm } from "../../../life/traffic/alarm.ts";
 

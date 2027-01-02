@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
 import { faceOf } from "./face-share.ts";
 
 test("two different people's faces share one material", () => {

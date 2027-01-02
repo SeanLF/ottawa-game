@@ -5,7 +5,7 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/interface/browser-page/chrome.css",
+    "css": "src/interface/browser-page/hud-mount.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""

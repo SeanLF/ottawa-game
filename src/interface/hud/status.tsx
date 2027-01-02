@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Way } from "../../base/contracts/ease.ts";
-import { ease } from "../../base/core/ease.ts";
-import { past } from "../../base/core/past.ts";
+import { ease } from "../../base/core/accessibility-settings.ts";
+import { past } from "../../base/core/old-city-check.ts";
 import { purse } from "../../play/money/index.ts";
 import { money } from "../../play/money/rules.ts";
 import { Cue, Keys, Sf } from "./glyphs.tsx";

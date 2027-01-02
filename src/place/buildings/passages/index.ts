@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { me } from "../../../base/core/core.ts";
-import { past } from "../../../base/core/past.ts";
-import { barriers, lay, nodesOf } from "../../ground/underground/lay.ts";
-import { ASHLAR, BOARD, OAK, WHITE } from "../../nature/water/kinds.ts";
-import { built } from "../../nature/water/stone.ts";
-import { BOTH, beam, DREAM, heap, sweep, TODAY } from "../../nature/water/sweep.ts";
-import { finder, opened, type Through, type Walls } from "./open.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { barriers, lay, nodesOf } from "../../ground/underground/wall-faces.ts";
+import { BOTH, beam, DREAM, heap, sweep, TODAY } from "../../nature/water/extruded-banks.ts";
+import { built } from "../../nature/water/shore-meshes.ts";
+import { ASHLAR, BOARD, OAK, WHITE } from "../../nature/water/surface-codes.ts";
+import { finder, opened, type Through, type Walls } from "./passage-openings.ts";
 import rules from "./through.json" with { type: "json" };
 
 type Porch = Omit<Through, "ways" | "kind" | "whole" | "roof">;

@@ -1,32 +1,32 @@
 import * as THREE from "three";
 import { bytesOf } from "../../base/asset-loading/binary.ts";
-import { wrap } from "../../base/core/angle.ts";
-import { me as body } from "../../base/core/core.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { response } from "../../base/core/fetch.ts";
-import { feet as soles } from "../../base/sound/steps.ts";
-import { jet } from "../../life/aircraft/jet.ts";
-import { hauls } from "../../life/events/tug/hauls.ts";
+import { me as body } from "../../base/core/runtime-globals.ts";
+import { feet as soles } from "../../base/sound/footsteps.ts";
+import { jet } from "../../life/aircraft/parked-aircraft.ts";
+import { hauls } from "../../life/events/tug-of-war/pull-state.ts";
 import { AGAIN } from "../../life/people/instanced-people.ts";
-import { tumbling } from "../../life/physics/city.ts";
-import type { Thrown } from "../../life/physics/fallen.ts";
+import { tumbling } from "../../life/physics/city-physics-bridge.ts";
+import type { Thrown } from "../../life/physics/fallen-bodies.ts";
 import { paddler } from "../../place/nature/water/paddler.ts";
-import { rowed } from "../../place/nature/water/rowed.ts";
-import { offered } from "../../place/street/sitting/places.ts";
-import { chosen, tiny, years, young } from "../character/who.ts";
+import { rowed } from "../../place/nature/water/rowing-state.ts";
+import { offered } from "../../place/street/sitting/seat-registry.ts";
+import { chosen, tiny, years, young } from "../character/current-character.ts";
+import { type Mixer, mixer, type Sheet } from "../emotes/animation-mixer.ts";
+import { rows as moves, much } from "../emotes/emote-table.ts";
 import { emotes } from "../emotes/index.ts";
-import { type Mixer, mixer, type Sheet } from "../emotes/mixer.ts";
-import { rows as moves, much } from "../emotes/rows.ts";
-import { air } from "../flying/air.ts";
-import { canopy } from "../flying/canopy.ts";
-import { caped } from "../flying/caped.ts";
-import { type Fly, flyers } from "../flying/flight.ts";
+import { caped } from "../flying/cape-wearing.ts";
+import { spring } from "../flying/flight-limbs.ts";
+import { type Fly, flyers } from "../flying/flight-physics.ts";
 import { drawers as flights } from "../flying/index.ts";
-import { spring } from "../flying/limbs.ts";
-import { footing } from "../games/zombies/stance.ts";
-import type { About } from "../rides/board.ts";
-import { HIGH } from "../rides/boot.ts";
+import { canopy } from "../flying/parachute-canopy.ts";
+import { air } from "../flying/wind-streaks.ts";
+import { footing } from "../games/zombies/aiming-state.ts";
+import { type Feet as Pair, type Shoes, shoes } from "../rides/footwear.ts";
 import { drawers } from "../rides/index.ts";
-import { type Feet as Pair, type Shoes, shoes } from "../rides/shoes.ts";
+import { HIGH } from "../rides/skate-boots.ts";
+import type { About } from "../rides/skateboard.ts";
 import type { Drawer } from "./bike-rider.ts";
 import { crouch, crouched, slopes } from "./crouch.ts";
 import { type Sheet as Bent, type Croucher, croucher } from "./croucher.ts";
@@ -261,7 +261,7 @@ export const self = async (scene: THREE.Scene, player: Player) => {
   const hauling = (): Drawer | null => {
     if (!made.has("hauls")) {
       made.set("hauls", null);
-      import("../../life/events/tug/himself.ts")
+      import("../../life/events/tug-of-war/player-puller.ts")
         .then((m) => m.hauler(scene))
         .then(keep("hauls"))
         .catch((e) => {

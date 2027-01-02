@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { Load } from "../../life/aircraft/cart.ts";
-import type { Fly } from "../../play/flying/flight.ts";
+import type { Load } from "../../life/aircraft/baggage-cart-model.ts";
+import type { Fly } from "../../play/flying/flight-physics.ts";
 import type { Exhibit } from "./layout.ts";
 import { sized } from "./sized.ts";
 import { centred, type Source } from "./source.ts";
@@ -8,8 +8,8 @@ import { centred, type Source } from "./source.ts";
 const MOMENT = 10;
 const snowbird = async (many: number): Promise<THREE.Object3D> => {
   const [{ attitude }, { tutor, livery }, { placeOf }] = await Promise.all([
-      import("../../life/events/flock.ts"),
-      import("../../life/events/tutor.ts"),
+      import("../../life/events/snowbird-smoke.ts"),
+      import("../../life/events/trainer-jet-model.ts"),
       import("../../life/events/snowbirds.ts"),
     ]),
     planes = new THREE.InstancedMesh(tutor(), livery(), many),
@@ -24,10 +24,10 @@ const snowbird = async (many: number): Promise<THREE.Object3D> => {
 };
 const hull = async (kind: number): Promise<THREE.Object3D> => {
   const [{ kinds, shared }, { paint, clear }, { NAMES }, { colourOf }] = await Promise.all([
-      import("../../life/aircraft/shapes.ts"),
+      import("../../life/aircraft/airframe-geometry.ts"),
       import("../../life/aircraft/look.ts"),
-      import("../../life/aircraft/hull.ts"),
-      import("../../life/aircraft/coats.ts"),
+      import("../../life/aircraft/helicopter-kinds.ts"),
+      import("../../life/aircraft/paint-colours.ts"),
     ]),
     made = (await kinds())[kind],
     shape = shared(made.body),
@@ -43,7 +43,7 @@ const hull = async (kind: number): Promise<THREE.Object3D> => {
 const flown = async (fly: Fly): Promise<THREE.Object3D> => {
   const [{ drawers }, { flyers }] = await Promise.all([
       import("../../play/flying/index.ts"),
-      import("../../play/flying/flight.ts"),
+      import("../../play/flying/flight-physics.ts"),
     ]),
     group = new THREE.Group(),
     draw = await drawers[fly](group as unknown as THREE.Scene, flyers[fly]);
@@ -52,8 +52,8 @@ const flown = async (fly: Fly): Promise<THREE.Object3D> => {
 };
 const parachute = async (): Promise<THREE.Object3D> => {
   const [{ canopy }, { dropped }] = await Promise.all([
-      import("../../play/flying/canopy.ts"),
-      import("../../play/flying/chute.ts"),
+      import("../../play/flying/parachute-canopy.ts"),
+      import("../../play/flying/parachute-rules.ts"),
     ]),
     group = new THREE.Group();
   canopy(group as unknown as THREE.Scene)(0, {
@@ -69,8 +69,8 @@ const parachute = async (): Promise<THREE.Object3D> => {
 };
 const cartOf = async (load: Load): Promise<THREE.Object3D> => {
   const [{ cart }, { apronSkin }] = await Promise.all([
-    import("../../life/aircraft/cart.ts"),
-    import("../../life/aircraft/apron-view.ts"),
+    import("../../life/aircraft/baggage-cart-model.ts"),
+    import("../../life/aircraft/apron-vehicle-models.ts"),
   ]);
   return centred(new THREE.Mesh(cart(load), apronSkin()));
 };

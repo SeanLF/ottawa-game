@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
-import { share } from "../../base/core/curve.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { share } from "../../base/core/easing.ts";
 import type { Lie, Motion, Wish } from "./move.ts";
 
 export interface Engine {

@@ -1,4 +1,4 @@
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import type { Spot } from "./lanes.ts";
 
 export type Pose = Spot & { face: number };

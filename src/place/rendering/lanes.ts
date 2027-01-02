@@ -13,9 +13,9 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import { named } from "../../base/drawing/blocks/named.ts";
-import { lying, spots, type World } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { named } from "../../base/drawing/shader-nodes/material-names.ts";
+import { lying, spots, type World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { shownHere } from "./era-blend.ts";
 import { Stuff } from "./light.ts";
 import { floors } from "./road-textures.ts";

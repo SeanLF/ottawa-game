@@ -1,6 +1,6 @@
 import { attribute, mix, positionGeometry, smoothstep, varying, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
 
 export const crowned = (): Node<"vec3"> => {
   const inside = positionGeometry

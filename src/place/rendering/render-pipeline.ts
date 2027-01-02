@@ -26,8 +26,8 @@ import {
 import * as THREE from "three/webgpu";
 import { outlineOf } from "../../base/contracts/arch.ts";
 import type { Aperture, CityView, RoomView } from "../../base/contracts/picture.ts";
-import { uni } from "../../base/core/core.ts";
-import { finished } from "../colour-vision/colours.ts";
+import { uni } from "../../base/core/runtime-globals.ts";
+import { finished } from "../colour-vision/colour-pass.ts";
 import { after, inside } from "./after-pass-node.ts";
 import { overlay } from "./overlay.ts";
 import { owned } from "./resource-cache.ts";

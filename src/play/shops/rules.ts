@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { hashText } from "../../base/core/chance.ts";
-import { say } from "../../base/core/words.ts";
+import { hashText } from "../../base/core/hash-noise.ts";
+import { say } from "../../base/core/translation.ts";
 import { CUTS, type Wear, WORN } from "../../life/people/clothes.ts";
-import { table as hours } from "../../place/street/daily-schedule/shape.ts";
+import { table as hours } from "../../place/street/daily-schedule/schedule-schema.ts";
+import { keptFrom } from "../character/age-limits.ts";
+import { coverOf, haircuts, keyOf, type Recipe, settled } from "../character/appearance-recipe.ts";
 import parts from "../character/parts.json" with { type: "json" };
-import { coverOf, haircuts, keyOf, type Recipe, settled } from "../character/recipe.ts";
-import { keptFrom } from "../character/young.ts";
 import { type Line, money, stands } from "../money/rules.ts";
 import skills from "../skills/skills.json" with { type: "json" };
 import raw from "./wares.json" with { type: "json" };

@@ -16,13 +16,13 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { chanceNode } from "../../../base/core/chance.ts";
-import { sunWay } from "../../../base/core/core.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { bridgesOf, type Piece, stackOf, type Tower } from "./stack.ts";
-import towers from "./towers.json" with { type: "json" };
-import { neonAir, neonHere, type V3 } from "./tsl.ts";
+import { chanceNode } from "../../../base/core/hash-noise.ts";
+import { sunWay } from "../../../base/core/runtime-globals.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import towers from "./bake-towers.json" with { type: "json" };
+import { neonAir, neonHere, type V3 } from "./neon-shader.ts";
+import { bridgesOf, type Piece, stackOf, type Tower } from "./tower-geometry.ts";
 
 const block = () => {
   const at: number[] = [],

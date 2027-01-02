@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import rows from "./mood.json" with { type: "json" };
 
 export interface Mood {

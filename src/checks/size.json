@@ -5,11 +5,11 @@
     "imports": 3
   },
   "known": {
-    "src/base/design/roofplan.ts": {
+    "src/base/design/roof-planner.ts": {
       "lines": 1165,
       "imports": 6
     },
-    "src/life/events/ice/carvings.ts": {
+    "src/life/events/ice/carving-designs.ts": {
       "lines": 1328,
       "imports": 1
     },
@@ -17,7 +17,7 @@
       "lines": 1222,
       "imports": 46
     },
-    "src/place/nature/plants/shop/pieces.ts": {
+    "src/place/nature/plants/goods-models/goods-pieces.ts": {
       "lines": 1428,
       "imports": 3
     },
@@ -30,14 +30,14 @@
       "imports": 18
     },
     "src/main.ts": {
-      "lines": 1449,
+      "lines": 1453,
       "imports": 190
     },
-    "src/place/buildings/landmarks/make.ts": {
+    "src/place/buildings/landmarks/bake-landmarks.ts": {
       "lines": 1282,
       "imports": 60
     },
-    "src/place/buildings/landmarks/old.ts": {
+    "src/place/buildings/landmarks/masonry-parts.ts": {
       "lines": 1011,
       "imports": 6
     },

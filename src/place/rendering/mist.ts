@@ -12,7 +12,7 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { now } from "../../base/drawing/blocks/now.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 
 const DEEP = 3,
   LAYER = 70,

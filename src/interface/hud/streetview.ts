@@ -1,4 +1,4 @@
-import { toLngLat } from "../../base/core/frame.ts";
+import { toLngLat } from "../../base/core/map-frame.ts";
 import { bearing } from "./bearing.ts";
 
 const AHEAD = 20;

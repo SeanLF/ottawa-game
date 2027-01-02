@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { RAILS } from "../../ground/bridges/rails.ts";
-import { band, lengths, penOf, sideways } from "./bands.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { band, lengths, penOf, sideways } from "./wall-bands.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

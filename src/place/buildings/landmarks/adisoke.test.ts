@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ADISOKE_WALLS, adisoke, along, FLOOR, roofAt, SOFFIT, TOP } from "./adisoke.ts";
-import { sheet } from "./sheet.ts";
+import { sheet } from "./mesh-sheet.ts";
 
 const drawn = (fine: boolean): { at: number[]; index: number[] } => {
   const s = sheet(0, 0);

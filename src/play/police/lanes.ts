@@ -1,4 +1,4 @@
-import { beside, trimmed } from "../../place/ground/roads/roads.ts";
+import { beside, trimmed } from "../../place/ground/roads/road-network.ts";
 import { empty, type Net, net, route, type Spot, smoothed } from "../player/route.ts";
 
 export type { Spot };

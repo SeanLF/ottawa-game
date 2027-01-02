@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roadway } from "../place/ground/roads/roads.ts";
+import { roadway } from "../place/ground/roads/road-network.ts";
 import { POSTS } from "../play/police/posts.ts";
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318";

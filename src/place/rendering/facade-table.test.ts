@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dyed } from "../buildings/houses/sink.ts";
+import { dyed } from "../buildings/houses/mesh-builder.ts";
 import buildings from "../buildings/landmarks/buildings.json" with { type: "json" };
 import styles from "../buildings/landmarks/styles.json" with { type: "json" };
 import { CHOICE, CITY, finishAt, LOOKS, ROWS_IN_ALL, rowOf, single, surfaceOf } from "./facade-table.ts";

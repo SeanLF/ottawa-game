@@ -1,5 +1,5 @@
 import { cityOf } from "../../base/city-styles/city.ts";
-import type { State } from "../../base/core/world.ts";
+import type { State } from "../../base/core/world-settings.ts";
 import { type Ending, type Term, table } from "../../life/ageing/rules.ts";
 
 export type Answer = "sorry" | "jail" | "up";

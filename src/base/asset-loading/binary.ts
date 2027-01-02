@@ -1,5 +1,5 @@
-import { missing } from "../core/missing.ts";
-import { PUBLIC } from "../core/ways.ts";
+import { missing } from "../core/load-failure.ts";
+import { PUBLIC } from "../core/public-paths.ts";
 
 let manifest: Promise<ReadonlySet<string>> | undefined;
 const variants = (): Promise<ReadonlySet<string>> =>

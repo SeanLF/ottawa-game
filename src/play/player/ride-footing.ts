@@ -1,4 +1,4 @@
-import { type Footing, footingOn } from "../rides/needs.ts";
+import { type Footing, footingOn } from "../rides/surface-needs.ts";
 import ground from "./ground.json" with { type: "json" };
 import { type Ride, rows } from "./move.ts";
 

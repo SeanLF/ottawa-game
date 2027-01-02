@@ -1,5 +1,5 @@
 import raw from "../contracts/stations.json" with { type: "json" };
-import type { Part, Thing } from "./things.ts";
+import type { Part, Thing } from "./model-part-schema.ts";
 
 export const stationKinds = ["pavilion", "trackside", "facade"] as const;
 type StationKind = (typeof stationKinds)[number];

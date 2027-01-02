@@ -1,12 +1,12 @@
 import type { Plan } from "../../../base/contracts/paving.ts";
-import { offSegment } from "../../../base/core/solid.ts";
-import { facet } from "../bridges/drape.ts";
-import { coordinates } from "./along.ts";
-import { laid, rounded } from "./lay.ts";
-import { liftRule, type Plate, plateAt, plateOf } from "./lift.ts";
+import { offSegment } from "../../../base/core/solid-volume.ts";
+import { facet } from "../bridges/ribbon-geometry.ts";
+import { laid, rounded } from "./kerb-contours.ts";
+import { liftRule, type Plate, plateAt, plateOf } from "./kerb-height.ts";
+import { kerbEdges, stoneShape } from "./kerb-stones.ts";
 import { emptyMesh, type Mesh, meshOf, vertex } from "./mesh.ts";
-import { quarters, type Slim, slimmed, slimReady } from "./slim.ts";
-import { kerbEdges, stoneShape } from "./stone.ts";
+import { quarters, type Slim, slimmed, slimReady } from "./mesh-simplify.ts";
+import { coordinates } from "./path-coordinates.ts";
 
 interface Lens {
   data: Uint8Array;

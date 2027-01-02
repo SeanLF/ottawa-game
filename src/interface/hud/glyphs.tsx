@@ -1,9 +1,9 @@
 import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import type { Family, PadKey } from "../../base/contracts/controls.ts";
-import { cap } from "../../base/controls/caps.ts";
-import { fitted } from "../../base/controls/console.ts";
-import { glyphs, keyOn } from "../../base/controls/family.ts";
+import { fitted } from "../../base/controls/gamepad-button-mapping.ts";
+import { glyphs, keyOn } from "../../base/controls/gamepad-types.ts";
+import { cap } from "../../base/controls/key-labels.ts";
 import { layered } from "../../base/core/controls.ts";
 import type { Side } from "./guide.ts";
 import { buttonPicture, pictureOf } from "./icon-svg.ts";

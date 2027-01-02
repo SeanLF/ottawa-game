@@ -1,8 +1,8 @@
-import type { Raised } from "../../ground/bridges/raised.ts";
-import { BOARD, OAK } from "../../nature/water/kinds.ts";
-import { BOTH, beam, type Edge, type Heap, type Node, sweep } from "../../nature/water/sweep.ts";
-import table from "./basin.json" with { type: "json" };
-import { holds, LEVEL, QUAY, ring, sides, toRing, wharfAt, yardAt } from "./dock.ts";
+import type { Raised } from "../../ground/bridges/raised-surfaces.ts";
+import { BOTH, beam, type Edge, type Heap, type Node, sweep } from "../../nature/water/extruded-banks.ts";
+import { BOARD, OAK } from "../../nature/water/surface-codes.ts";
+import table from "./canal-basin.json" with { type: "json" };
+import { holds, LEVEL, QUAY, ring, sides, toRing, wharfAt, yardAt } from "./canal-dock.ts";
 
 export interface Run {
   wide: number;
