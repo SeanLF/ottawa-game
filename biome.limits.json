@@ -616,7 +616,10 @@
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts",
-        "src/life/traffic/traffic-season.ts"
+        "src/life/traffic/traffic-season.ts",
+        "src/life/traffic/traffic-arrivals.ts",
+        "src/life/traffic/traffic-demand.ts",
+        "src/life/traffic/vehicle-turn.ts"
       ],
       "linter": {
         "rules": {
@@ -972,7 +975,10 @@
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts",
-        "src/life/traffic/traffic-season.ts"
+        "src/life/traffic/traffic-season.ts",
+        "src/life/traffic/traffic-arrivals.ts",
+        "src/life/traffic/traffic-demand.ts",
+        "src/life/traffic/vehicle-turn.ts"
       ],
       "linter": {
         "rules": {
@@ -1280,7 +1286,10 @@
         "tools/models/trains.ts",
         "src/life/traffic/vehicles-entering.ts",
         "src/play/police/leaving-vehicles.ts",
-        "src/life/traffic/traffic-season.ts"
+        "src/life/traffic/traffic-season.ts",
+        "src/life/traffic/traffic-arrivals.ts",
+        "src/life/traffic/traffic-demand.ts",
+        "src/life/traffic/vehicle-turn.ts"
       ],
       "linter": {
         "rules": {
@@ -1376,7 +1385,10 @@
         "src/interface/hud/character-creator.tsx",
         "tools/models/buses.ts",
         "tools/models/ploughs.ts",
-        "src/life/traffic/traffic-season.ts"
+        "src/life/traffic/traffic-season.ts",
+        "src/life/traffic/traffic-arrivals.ts",
+        "src/life/traffic/traffic-demand.ts",
+        "src/life/traffic/vehicle-turn.ts"
       ],
       "linter": {
         "rules": {
