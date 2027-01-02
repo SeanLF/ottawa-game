@@ -273,7 +273,6 @@ const built = async (): Promise<Record<string, Record<string, Parts>>> => {
           marks: await houses.marksFor(i, j, marks),
           kinds,
           books: buildings(new Map()),
-          at: () => undefined,
           read: () => true,
           turn: async () => {},
         });

@@ -9,20 +9,11 @@ export const wallDepth = new THREE.MeshDepthMaterial({
   side: THREE.DoubleSide,
 });
 wallDepth.name = "wallDepth";
-export interface Beside {
-  photos: { value: THREE.Texture[] };
-  have: { value: number[] };
-}
-export const roofOf = (
-  { i, j, air, haveAir }: Pick<Block, "i" | "j" | "air" | "haveAir">,
-  { photos, have }: Beside,
-) => {
+export const roofOf = ({ i, j, air, haveAir }: Pick<Block, "i" | "j" | "air" | "haveAir">) => {
   const m = named("roofAir2", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95 }));
   m.userData.told = {
     air,
     haveAir,
-    beside: photos,
-    haveBeside: have,
     corner: { value: new THREE.Vector2(i * CELL, j * CELL) },
   };
   return m;

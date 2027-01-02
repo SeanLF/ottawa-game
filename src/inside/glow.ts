@@ -294,8 +294,8 @@ export const glow = (plan: Lit) => {
           look: "plastic",
           pixel: base.mul(glowAt()),
           ...(seen && cut && { hole: seen.a.mul(m.opacity) as unknown as F }),
-          rough: float(m.roughness),
-          metal: float(m.metalness),
+          rough: uniform(m.roughness),
+          metal: uniform(m.metalness),
           glow: emissive as unknown as V3,
         };
       });

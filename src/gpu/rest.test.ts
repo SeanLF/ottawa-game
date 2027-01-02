@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three/webgpu";
-import { gone, versions } from "./rest.ts";
+import { gone, resting, versions } from "./rest.ts";
 
 test("a shape that swaps its index or a list of points for another one is new, even at the same version", () => {
   const g = new THREE.PlaneGeometry(),
@@ -22,4 +22,39 @@ test("a shape whose points left the graphics card is new, because it shared them
   assert.ok(g.index);
   gone(g.index);
   assert.notEqual(versions(o, g), was);
+});
+
+test("a thing in a bundle is read in full when the bundle is recorded again and at least every 24 frames, and rests between", () => {
+  const full = 2,
+    nodeFrame = { frameId: 0, renderId: 0 },
+    nodes = { needsRefresh: () => full, nodeFrame },
+    object = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial()),
+    bundle = { version: 0 },
+    monitor = { renderId: -1 },
+    item = {
+      object,
+      geometry: object.geometry,
+      material: object.material,
+      camera: new THREE.OrthographicCamera(),
+      bundle,
+      initialCacheKey: 0,
+      getMonitor: () => monitor,
+    };
+  resting(nodes as never);
+  const reads = (frames: number): number => {
+    let all = 0;
+    for (let k = 0; k < frames; k += 1) {
+      nodeFrame.frameId += 1;
+      nodeFrame.renderId += 1;
+      if ((nodes.needsRefresh as (one: unknown) => number)(item) === full) all += 1;
+    }
+    return all;
+  };
+  reads(60);
+  const calm = reads(48);
+  assert.ok(calm >= 2 && calm <= 3, `${calm} reads in 48 frames`);
+  bundle.version += 1;
+  nodeFrame.frameId += 100;
+  assert.equal(reads(1), 1);
+  assert.equal(reads(5), 0);
 });
