@@ -2,17 +2,15 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { float } from "three/tsl";
-import { cityOf } from "../../base/city-styles/city.ts";
 import { flashOf } from "../../base/contracts/vehicles.ts";
 import { happen } from "../../base/core/game-events.ts";
 import { past } from "../../base/core/old-city-check.ts";
 import { json, lots, me, uni } from "../../base/core/runtime-globals.ts";
 import { cellOf, cells } from "../../base/core/spatial-hash-cells.ts";
-import { layers, world as settings } from "../../base/core/world-settings.ts";
+import { layers } from "../../base/core/world-settings.ts";
 import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
 import { headbeams } from "../../base/drawing/shader-nodes/headlight-beams.ts";
 import { quality } from "../../base/quality/settings.ts";
-import { teams } from "../../place/buildings/old-town/horse-teams.ts";
 import { footed } from "../../place/buildings/old-town/horse-vehicle-rules.ts";
 import {
   apart,
@@ -27,7 +25,7 @@ import {
 } from "../../place/ground/roads/junctions.ts";
 import { drives } from "../../place/ground/roads/road-network.ts";
 import { beacons } from "../../place/nature/sky/beacons.ts";
-import { day, much } from "../../place/street/daily-schedule/index.ts";
+import { much } from "../../place/street/daily-schedule/index.ts";
 import { beat, lamp, side } from "../../place/street/furniture/traffic-light-phases.ts";
 import type { Row } from "../../place/street/props/prop-rows.ts";
 import { hailed, hails, NODS } from "../../place/street/sitting/greetings.ts";
@@ -52,7 +50,6 @@ import { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { barred } from "../../place/street/street-life/vehicle-obstacles.ts";
 import {
   collection,
-  collectionHour,
   collectionPace,
   WORKS_LIST,
   type WorkModel,
@@ -65,7 +62,6 @@ import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
 import { ram } from "../../play/police/ram.ts";
 import crashes from "../crashes/car-collisions.json" with { type: "json" };
-import { crowdDay, shutToday } from "../events/crowd-days/crowd-areas.ts";
 import { CUT } from "../people/aboard.ts";
 import { pitch, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
@@ -104,13 +100,14 @@ import {
   type Way,
 } from "./ride.ts";
 import { rightOfWay } from "./right-of-way.ts";
-import { closed, routePlanning } from "./route-planning.ts";
+import { routePlanning } from "./route-planning.ts";
 import { geared, lever, still, tremble } from "./snow-blower.ts";
 import { due, hold } from "./snow-plough.ts";
 import { spray } from "./snow-spray.ts";
 import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { CELL, GRID, NEWS, ONE, peak, REACH } from "./traffic-limits.ts";
+import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { vehiclesEntering } from "./vehicles-entering.ts";
@@ -224,10 +221,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     .catch((e: unknown) => {
       console.warn("no car passengers", String(e));
     });
-  let jammed = -99,
-    asked = false,
-    fresh = 160,
-    harnessed = false;
+  let jammed = -99;
   const beam = headbeams(scene, MOST),
     beamTint = new THREE.Color();
   const rides: Ride[] = [],
@@ -612,9 +606,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     seatPlace = new THREE.Matrix4(),
     seatLocal = new THREE.Matrix4();
   let frame = 0,
-    dream = me.dream,
-    era = past(),
-    eager = 160,
     worksAgain = 0;
   const gone = (k: number) => {
     const r = rides[k];
@@ -654,93 +645,103 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     if (file > 0) return hold(Math.min(...gang.slice(0, file).map((o) => lead(r, o))), stagger, apart);
     return gang.length > 1 && Math.hypot(gang[1].x - r.x, gang[1].y - r.y) > stagger * 3 ? 0.5 : 1;
   };
+  const stood = new THREE.Vector3(),
+    upright = new THREE.Vector3(),
+    axis = new THREE.Vector3();
+  const take = (r: Ride): Taken | null => {
+    const k = rides.indexOf(r);
+    if (k < 0 || !r.yard) return null;
+    const { model, harm, x, y, z, dx, dy } = r,
+      out = {
+        own: r.own,
+        model,
+        harm,
+        paint: `#${r.paint.getHexString()}`,
+        x,
+        y,
+        z,
+        face: Math.atan2(dy, dx),
+        rider: r.rider ? riders.nameOf(r.rider) : "",
+        people: (r.team?.sits ?? []).map(({ who }) => riders.nameOf({ who } as Rider)),
+        ...(r.team && { wagon: r }),
+      };
+    if (r.team) r.team.sits = [];
+    r.kept = false;
+    gone(k);
+    return out;
+  };
+  const clears = (r: Ride): void => {
+    const k = rides.indexOf(r);
+    if (k >= 0) gone(k);
+  };
+  const { lays, posts, stands, park, apronParks, lifts, unpark } = parkedVehicles({
+    world,
+    place,
+    ray,
+    stood,
+    upright,
+    axis,
+    parked,
+    state,
+    rides,
+    street,
+  });
+  const { slides, moves, shove, nudge, astray } = knockedVehicles(state, {
+    standing,
+    rides,
+    parked,
+    lays,
+    unpark,
+    place,
+    world,
+  });
+  const season = startSeason();
+  const { turnSeason, fetchPloughs, fetchHorses, dismissWorks } = trafficSeason(state, {
+    scene,
+    loader,
+    ways,
+    rides,
+    parked,
+    season,
+    gone,
+    emptyMarket,
+    unpark,
+  });
   const step = (dt: number) => {
     fine.restore();
     state.clock += dt;
     beat.value = state.clock;
     frame += 1;
-    if (dream !== me.dream) {
-      dream = me.dream;
-      eager = fresh = 160;
-    }
-    if (era !== past()) {
-      era = past();
-      eager = 160;
-      for (let k = rides.length - 1; k >= 0; k -= 1) if (rides[k].fleet === "bikes") gone(k);
-      emptyMarket();
-    }
-    if (state.feast !== crowdDay()) {
-      state.feast = !state.feast;
-      eager = 160;
-      if (state.feast) {
-        for (let k = rides.length - 1; k >= 0; k -= 1) if (closed(ways[rides[k].way])) gone(k);
-        for (const p of parked.slice()) if (p !== state.tractor && shutToday(p.x, p.y)) unpark(p);
-      }
-    }
+    turnSeason();
     const on = layers(),
       high = me.lift > 150,
       full = on.cars && !high,
       want = {
         carts:
-          era && state.stable && full
+          season.era && state.stable && full
             ? Math.round(
                 Math.min(rules.carts.most, (lanesHere() / rules.carts.room) * (0.3 + rushed(much("cars", me.x, me.y)))),
               )
             : 0,
         cars:
-          full && !era
+          full && !season.era
             ? Math.round(Math.min(rules.cars.most, (lanesHere() / rules.cars.room) * rushed(much("cars", me.x, me.y))))
             : 0,
         bikes:
           on.bikes && me.lift < 90
             ? Math.round(
-                rules.bikes.most * much("bikes", me.x, me.y) * (me.dream ? 1.6 : era ? rules.bikes.old.share : 1),
+                rules.bikes.most *
+                  much("bikes", me.x, me.y) *
+                  (me.dream ? 1.6 : season.era ? rules.bikes.old.share : 1),
               )
             : 0,
         buses: 0,
-        ploughs: due(rules.ploughs, uni.uSeason.value.x, full && !era && !me.dream),
+        ploughs: due(rules.ploughs, uni.uSeason.value.x, full && !season.era && !me.dream),
       },
       have = { carts: 0, cars: 0, bikes: 0, buses: 0, ploughs: 0 };
-    if ((want.ploughs || state.wished) && !asked) {
-      asked = true;
-      json<Vehicle[]>("/models/rides/machines-4.json")
-        .then((l) => garage(scene, loader, l, rules.ploughs.gangs * 6 + HELD, true))
-        .then((y) => {
-          state.depot = y;
-        })
-        .catch((e) => {
-          console.warn("no ploughs", String(e));
-        });
-    }
-    if (era && !harnessed) {
-      harnessed = true;
-      Promise.all([
-        json<Vehicle[]>("/models/rides/drawn-1.json").then((l) =>
-          garage(scene, loader, l, rules.carts.most + 4 + HELD, false),
-        ),
-        teams(scene),
-      ])
-        .then(([yard, drives]) => {
-          state.stable = { yard, drives };
-          eager = 160;
-        })
-        .catch((e) => {
-          harnessed = false;
-          console.warn("no horses in the street", String(e));
-        });
-    }
-    if (state.stable) state.stable.yard.cars.visible = era;
-    const { works: serves } = cityOf(settings.get().style),
-      d = day(),
-      shift = serves && collectionHour(d.weekday, settings.get().hour);
-    if (!serves) {
-      state.tractor = null;
-      for (const p of parked.slice()) if (workModel(p.model)) unpark(p);
-    }
-    for (let k = rides.length - 1; k >= 0; k -= 1) {
-      const { model } = rides[k];
-      if (workModel(model) && (!serves || (model === "garbage-truck" && !shift))) gone(k);
-    }
+    fetchPloughs(want.ploughs);
+    fetchHorses();
+    const { serves, shift } = dismissWorks();
     discs.clear();
     clearLoads();
     for (const r of rides) {
@@ -788,12 +789,12 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     }
     for (const f of ["cars", "bikes", "carts"] as const) want[f] = Math.round(want[f] * quality().traffic);
     for (const f of ["cars", "bikes", "carts"] as const)
-      for (let k = 0; k < (eager > 0 ? 5 : 1) && have[f] + k < want[f]; k += 1) arrive(f, eager > 0);
-    if (eager > 0) eager -= 1;
+      for (let k = 0; k < (season.eager > 0 ? 5 : 1) && have[f] + k < want[f]; k += 1) arrive(f, season.eager > 0);
+    if (season.eager > 0) season.eager -= 1;
     if (state.depot) {
       state.depot.cars.visible = have.ploughs > 0 || parked.some((p) => p.yard === state.depot);
-      if (have.ploughs < want.ploughs) arrive("ploughs", fresh > 0 && !have.ploughs);
-      if (fresh > 0) fresh -= 1;
+      if (have.ploughs < want.ploughs) arrive("ploughs", season.fresh > 0 && !have.ploughs);
+      if (season.fresh > 0) season.fresh -= 1;
     }
     const { impatientHorns, notice } = mood();
     for (const r of rides) r.escape = notice > 0 && nearDanger(r, (at) => views(r, at));
@@ -840,7 +841,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
             : r.free
               ? false
               : r.call
-                ? era || !on.cars || (!r.turn && left2 < r.front + 0.5)
+                ? season.era || !on.cars || (!r.turn && left2 < r.front + 0.5)
                 : !r.kept &&
                   (far > (bike ? 220 : REACH * 1.12) ||
                     (!r.turn && left2 < r.front + 0.5) ||
@@ -1311,56 +1312,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
     }
   };
-  const stood = new THREE.Vector3(),
-    upright = new THREE.Vector3(),
-    axis = new THREE.Vector3();
-  const take = (r: Ride): Taken | null => {
-    const k = rides.indexOf(r);
-    if (k < 0 || !r.yard) return null;
-    const { model, harm, x, y, z, dx, dy } = r,
-      out = {
-        own: r.own,
-        model,
-        harm,
-        paint: `#${r.paint.getHexString()}`,
-        x,
-        y,
-        z,
-        face: Math.atan2(dy, dx),
-        rider: r.rider ? riders.nameOf(r.rider) : "",
-        people: (r.team?.sits ?? []).map(({ who }) => riders.nameOf({ who } as Rider)),
-        ...(r.team && { wagon: r }),
-      };
-    if (r.team) r.team.sits = [];
-    r.kept = false;
-    gone(k);
-    return out;
-  };
-  const clears = (r: Ride): void => {
-    const k = rides.indexOf(r);
-    if (k >= 0) gone(k);
-  };
-  const { lays, posts, stands, park, apronParks, lifts, unpark } = parkedVehicles({
-    world,
-    place,
-    ray,
-    stood,
-    upright,
-    axis,
-    parked,
-    state,
-    rides,
-    street,
-  });
-  const { slides, moves, shove, nudge, astray } = knockedVehicles(state, {
-    standing,
-    rides,
-    parked,
-    lays,
-    unpark,
-    place,
-    world,
-  });
   const lights = {
     at: (x: number, y: number) =>
       (past() ? [] : (signs.get(cellOf(Math.floor(x / GRID), Math.floor(y / GRID))) ?? [])).filter(
