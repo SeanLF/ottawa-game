@@ -1,4 +1,4 @@
-import { attribute, bumpMap, float, texture, uniform, uv } from "three/tsl";
+import { attribute, bumpMap, texture, uniform, uv } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
 import type { World } from "../../../base/drawing/shader-nodes/weather-shader.ts";
@@ -44,14 +44,14 @@ const baseOf = (tone: string) => attribute<"vec3">("color", "vec3").mul(uniform(
 const pictureOf = (role: Role, sample: SurfaceRow, tint: string, kind: Drawn, ground: string): THREE.NodeMaterial => {
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide }),
     base = baseOf(tint),
-    seen = texture(drawn(kind, ground), uv().div(sample.size)),
+    seen = texture(drawn(kind, ground), uv().div(uniform(sample.size))),
     fine = texture(sheet, uv().div(0.35)).a;
   m.name = `inside ${role}`;
   m.colorNode = base.mul(seen.rgb);
   m.roughnessNode = uniform(sample.rough);
   m.metalnessNode = uniform(sample.metal);
   if (sample.strength > 0)
-    m.normalNode = bumpMap(fine, float(sample.strength * 0.004)) as unknown as THREE.Node<"vec3">;
+    m.normalNode = bumpMap(fine, uniform(sample.strength * 0.004)) as unknown as THREE.Node<"vec3">;
   return m;
 };
 
