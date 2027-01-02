@@ -11,6 +11,7 @@ import { type Dress, dress, emptied } from "./dress.ts";
 import { december } from "./december";
 import { entrances } from "./entrances";
 import { glow } from "./glow";
+import { lit, placed } from "./fill-worker.ts";
 import { broughtBy } from "./plants";
 import { release, taken } from "./release.ts";
 import { eats, full } from "./hours";
@@ -242,7 +243,8 @@ export const inside = async (
       ceilings = new Map<number, Ceiling>(),
       found: { goods: Goods | null } = { goods: null },
       [walls, wares] = [prep.line(), prep.line()],
-      listed = patient(list);
+      listed = patient(list),
+      light = patient(() => lit(own.plan, style));
     const ceiled = function* (s: Story): Generator<"more", Ceiling> {
       const had = ceilings.get(s.level) ?? (yield* ceilingOf(s, own.plan));
       ceilings.set(s.level, had);
@@ -301,22 +303,31 @@ export const inside = async (
           },
         );
         mark("goods");
-        for (const s of sorted.stories) yield* ceiled(s);
-        yield* shine.paint(own.plan, style, ceilings, (map) => {
-          renderer.initTexture(map);
-          own.map = map;
-        });
+        const map = shine.map(yield* light());
+        renderer.initTexture(map);
+        own.map = map;
         mark("light");
         while (!asked) yield "wait";
         if (first) {
           yield* settle(all);
           crowds.push(...came.splice(0));
         }
-        if (found.goods && stands)
-          yield* stands(sorted, found.goods.puts, [...(green?.islands.values() ?? [])].flat(), (p) => {
-            own.standers = p;
-          });
+        if (found.goods && stands) {
+          const { puts } = found.goods,
+            had = yield* patient(() => placed(sorted, puts))();
+          yield* stands(
+            sorted,
+            puts,
+            [...(green?.islands.values() ?? [])].flat(),
+            (p) => {
+              own.standers = p;
+            },
+            [],
+            had,
+          );
+        }
         mark("people");
+        for (const s of sorted.stories) yield* ceiled(s);
         yield* december(own.plan, ceilings, put, style.hall.garden, (all, at) => {
           own.feast = { all, posts: at ? [{ x: at[0], y: at[1], r: 1.5 }] : [] };
         });
