@@ -1,9 +1,9 @@
 import { WebGPURenderer } from "three/webgpu";
 import { expect, test } from "vitest";
 import { drain, lifts } from "../base/core/core.ts";
-import type { Exhibit } from "../interface/app/items-layout.ts";
-import { type Source, visibleBox } from "../interface/app/items-source.ts";
-import { sources } from "../interface/app/items-sources.ts";
+import type { Exhibit } from "../interface/items-page/layout.ts";
+import { type Source, visibleBox } from "../interface/items-page/source.ts";
+import { sources } from "../interface/items-page/sources.ts";
 import known from "./items-fit.json" with { type: "json" };
 
 const SLACK = 0.5,

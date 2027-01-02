@@ -88,7 +88,8 @@ const MAKERS: readonly Row[] = [
   { name: "people cloth", make: () => surfaced(world, person()).made },
   {
     name: "items field",
-    reason: "inline MeshStandardMaterial in ground() in src/interface/app/items.ts beside the terrain, not exported",
+    reason:
+      "inline MeshStandardMaterial in ground() in src/interface/items-page/items.ts beside the terrain, not exported",
   },
 ];
 

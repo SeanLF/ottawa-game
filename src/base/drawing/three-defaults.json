@@ -342,10 +342,10 @@
       "src/interface/app/corner-old.ts": [
         "material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }),"
       ],
-      "src/interface/app/items-buildings.ts": [
+      "src/interface/items-page/buildings.ts": [
         "SHELL = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide }),"
       ],
-      "src/interface/app/items-surfaces-boards.ts": [
+      "src/interface/items-page/surfaces-boards.ts": [
         "new THREE.MeshBasicMaterial({ color: 0x999999, side: THREE.DoubleSide }),",
         "new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),",
         "new THREE.MeshBasicMaterial({ color: colourOf(\"\", role).colour, map: texture, side: THREE.DoubleSide }),"
@@ -418,7 +418,7 @@
       "src/place/nature/plants/shop/kit.ts": [
         "const hit = tree.raycastFirst(ray, THREE.DoubleSide);"
       ],
-      "src/interface/app/items-solid.ts": [
+      "src/interface/items-page/solid.ts": [
         "return tree.raycastFirst(ray, THREE.DoubleSide)?.point.z;"
       ],
       "src/life/people/bake-fine.ts": [
@@ -580,7 +580,7 @@
       "src/place/nature/winter/cleared.ts": [
         "side: THREE.DoubleSide,"
       ],
-      "src/interface/app/items-festival.ts": [
+      "src/interface/items-page/festival.ts": [
         "return centred(new THREE.Mesh(sheet(), new THREE.MeshStandardMaterial({ color: SHEETS[0], side: THREE.DoubleSide })));"
       ],
       "src/base/drawing/blocks/flag.ts": [

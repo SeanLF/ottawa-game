@@ -18,7 +18,7 @@ const MESH = /new (THREE\.)?(Mesh|InstancedMesh|SkinnedMesh|BatchedMesh|Points|L
       .flatMap(areaOf),
   ),
   listed = new Set(
-    files("src/interface/app/items*.{ts,tsx}").flatMap((file) =>
+    files("src/interface/items-page/*.{ts,tsx}").flatMap((file) =>
       [...read(file).replace(TYPES, "").matchAll(IMPORT)].flatMap((m) => areaOf(join(dirname(file), m[1]))),
     ),
   );

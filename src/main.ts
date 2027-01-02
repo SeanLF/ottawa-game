@@ -302,7 +302,7 @@ const land = terrain(blocks, {
   }),
   props = standing(scene, land, () => world.get().month);
 if (ask.has("items"))
-  (await import("./interface/app/items.ts")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
+  (await import("./interface/items-page/items.ts")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
 if (ask.has("corner"))
   (await import("./interface/app/corner.ts")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
 const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.port.people() });
