@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import rules from "./traffic.json" with { type: "json" };
 
 export const REACH = 300,
@@ -10,3 +11,5 @@ export const REACH = 300,
 
 export const duty: Record<string, { share: number; paint: string } | undefined> = rules.cars.duty;
 export const peak = (level: number): number => Math.max(0, Math.min(1, (level - 0.7) / 0.25));
+
+export const ONE = new THREE.Vector3(1, 1, 1);

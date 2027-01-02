@@ -959,6 +959,7 @@
         "src/play/player/going-places.ts",
         "src/play/player/jet-flight.ts",
         "src/play/player/player-collisions.ts",
+        "src/life/traffic/knocked-vehicles.ts",
         "src/life/traffic/parked-vehicles.ts",
         "src/life/traffic/patrol-dispatch.ts",
         "src/life/traffic/vehicles-entering.ts"
