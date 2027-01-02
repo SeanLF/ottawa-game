@@ -4,7 +4,7 @@ import { join } from "node:path";
 import compression from "compression";
 import sirv, { type RequestHandler } from "sirv";
 import type { Live } from "../base/core/calendar.ts";
-import type { Frame } from "../base/core/frame.ts";
+import type { Frame } from "../base/core/map-frame.ts";
 import { afar } from "./afar.ts";
 import { FEED as BUSES, buses } from "./buses.ts";
 import { dayFor } from "./days.ts";

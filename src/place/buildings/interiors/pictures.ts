@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { z } from "zod";
-import { lighter } from "../../../base/asset-loading/holding.ts";
-import { wrap } from "../../../base/core/angle.ts";
-import { smaller } from "../../../base/quality/sheet.ts";
+import { lighter } from "../../../base/asset-loading/compressed-textures.ts";
+import { wrap } from "../../../base/core/angle-wrap.ts";
+import { smaller } from "../../../base/quality/picture-canvas.ts";
 import raw from "./art.json" with { type: "json" };
 import type { Laid } from "./fittings.ts";
 

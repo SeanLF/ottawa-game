@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import laid from "../../life/events/laid.json" with { type: "json" };
+import laid from "../../life/events/layout-type.json" with { type: "json" };
 import { eventSource } from "./events.ts";
 
 const named = [...new Set(Object.values(laid).flatMap((plan) => plan.pieces.map(([model]) => String(model))))].sort();

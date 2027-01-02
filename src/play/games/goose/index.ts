@@ -1,21 +1,21 @@
 import * as T from "three";
 import type { Board } from "../../../base/contracts/board.ts";
-import { ask, still } from "../../../base/core/core.ts";
-import { happen } from "../../../base/core/happens.ts";
-import { hush, offer } from "../../../base/core/view.ts";
-import { world } from "../../../base/core/world.ts";
-import { sounds } from "../../../base/sound/sounds.ts";
-import { lights } from "../../../interface/hud/lights.ts";
+import { happen } from "../../../base/core/game-events.ts";
+import { ask, still } from "../../../base/core/runtime-globals.ts";
+import { hush, offer } from "../../../base/core/ui-store.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { sounds } from "../../../base/sound/synth.ts";
+import { lights } from "../../../interface/hud/beacon-state.ts";
 import doorSize from "../../../place/buildings/interiors/doors.json" with { type: "json" };
-import { openOf, outOf, sideOf, spotOf } from "../../../place/buildings/interiors/lanes.ts";
+import { openOf, outOf, sideOf, spotOf } from "../../../place/buildings/interiors/doorway-lanes.ts";
 import { purse } from "../../money/index.ts";
 import { money } from "../../money/rules.ts";
 import type { Module } from "../index.ts";
-import { type Goal, goals } from "../shared/goal.ts";
-import { guards as watch } from "../shared/guards.ts";
-import { scan } from "../shared/scan.ts";
-import type { Spot as Place } from "../shared/watch.ts";
-import { birdModel, dispose, tray } from "./props.ts";
+import { type Goal, goals } from "../shared/goal-markers.ts";
+import { guards as watch } from "../shared/guard-sight.ts";
+import type { Spot as Place } from "../shared/police-senses.ts";
+import { scan } from "../shared/wall-scan.ts";
+import { birdModel, dispose, tray } from "./bird-and-tray.ts";
 import { type Bird, finished, nextBird, objective, type Step, trial } from "./rules.ts";
 
 const KEY = "goose best",

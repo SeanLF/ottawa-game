@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from "three";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import type { Spot } from "./tailor.ts";
 
 interface Hat {

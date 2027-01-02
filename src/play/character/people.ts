@@ -1,4 +1,4 @@
-import { MINE } from "../../life/people/mine.ts";
+import { MINE } from "../../life/people/player-model.ts";
 import rows from "./people.json" with { type: "json" };
 
 export interface One {

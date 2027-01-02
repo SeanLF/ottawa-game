@@ -4,7 +4,7 @@ import { FRONT_EAST, type Source } from "./source.ts";
 
 const FOUND = new Set(["elk", "buck", "deer", "moose", "moose cow"]);
 const kindsOf = async () => {
-  const { KINDS } = await import("../../life/wildlife/loft.ts");
+  const { KINDS } = await import("../../life/wildlife/animal-shapes.ts");
   return KINDS.filter((kind) => !FOUND.has(kind));
 };
 type AnimalKind = Awaited<ReturnType<typeof kindsOf>>[number];
@@ -29,8 +29,8 @@ export const animalSource: Source = {
       kinds = await kindsOf();
     if (!kinds.includes(kind)) throw new Error(`no animal ${id}`);
     const [{ fauna }, { poseOf }] = await Promise.all([
-        import("../../life/wildlife/draw.ts"),
-        import("../../life/wildlife/pose.ts"),
+        import("../../life/wildlife/animal-renderer.ts"),
+        import("../../life/wildlife/animal-poses.ts"),
       ]),
       group = new THREE.Group(),
       draws = await fauna(group),

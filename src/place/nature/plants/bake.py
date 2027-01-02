@@ -37,7 +37,7 @@ with sync_playwright() as p:
     elif mode == "bush":
         d = g.evaluate("() => bush()")
         (raw := pathlib.Path(sys.argv[4]) / "bush.glb").write_bytes(base64.b64decode(d["glb"]))
-        subprocess.run(["node", here / "pack.ts", raw, out / "bush.glb"], check=True)
+        subprocess.run(["node", here / "bake-packed-model.ts", raw, out / "bush.glb"], check=True)
         print(d["shape"], d["tris"])
     else:
         raw = pathlib.Path(sys.argv[5])
@@ -110,7 +110,9 @@ with sync_playwright() as p:
                 ["cwebp", "-quiet", "-q", "80", raw / f"{kind}.winter.png", "-o", out / f"{kind}-winter.webp"],
                 check=True,
             )
-            subprocess.run(["node", here / "pack.ts", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True)
+            subprocess.run(
+                ["node", here / "bake-packed-model.ts", raw / f"{kind}.glb", out / f"{kind}.glb"], check=True
+            )
             shapes[kind] = d["shape"]
             print(kind, d["shape"], d["tris"])
         (out / "shapes.json").write_text(json.dumps(shapes))

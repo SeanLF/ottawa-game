@@ -1,4 +1,4 @@
-import type { Slope } from "../../../base/core/rail.ts";
+import type { Slope } from "../../../base/core/stair-rails.ts";
 import { across, type Edge, type Open, parapets } from "./parapet.ts";
 import rows from "./rails.json" with { type: "json" };
 

@@ -1,4 +1,4 @@
-import { diceOpen } from "../../../base/core/chance.ts";
+import { diceOpen } from "../../../base/core/hash-noise.ts";
 import sizes from "./doors.json" with { type: "json" };
 import type { Piece, Put } from "./furnish.ts";
 import type { Plan, Point, Segment } from "./plan.ts";

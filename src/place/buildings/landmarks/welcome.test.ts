@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inside } from "./shape.ts";
-import { sheet } from "./sheet.ts";
+import { inside } from "./footprint-shapes.ts";
+import { sheet } from "./mesh-sheet.ts";
 import { DECKS, DOORS, FREE, floor, WALLS, welcome } from "./welcome.ts";
 
 test("the visitor reaches the closed glazed doors across a paved forecourt", () => {

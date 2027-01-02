@@ -19,18 +19,18 @@ import {
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { shows } from "../../../base/city-styles/city.ts";
-import { me } from "../../../base/core/core.ts";
-import { past } from "../../../base/core/past.ts";
-import { world } from "../../../base/core/world.ts";
-import { billboard, each, pieces } from "../../../base/drawing/blocks/billboard.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { into } from "../../../base/drawing/blocks/offscreen.ts";
-import { named, open } from "../../../life/events/on.ts";
-import { neonStrength, neonWave } from "../../buildings/cyberpunk/values.ts";
-import { grown, hung, type Standing } from "./bulbs.ts";
-import { reel, type Season, seen } from "./film.ts";
+import { past } from "../../../base/core/old-city-check.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { billboard, each, pieces } from "../../../base/drawing/shader-nodes/billboard.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { into } from "../../../base/drawing/shader-nodes/offscreen-render.ts";
+import { named, open } from "../../../life/events/event-schedule.ts";
+import { neonStrength, neonWave } from "../../buildings/cyberpunk/neon-uniforms.ts";
+import { grown, hung, type Standing } from "./bulb-strings.ts";
 import table from "./hill.json" with { type: "json" };
-import { sceneOf } from "./show.ts";
+import { reel, type Season, seen } from "./projection-shows.ts";
+import { sceneOf } from "./summer-show.ts";
 import trees from "./trees.json" with { type: "json" };
 
 const TRIES = new URLSearchParams(location.search).has("beam"),

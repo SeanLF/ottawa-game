@@ -3,22 +3,21 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { cityOf } from "../../base/city-styles/city.ts";
 import { type Link, TABS, type Tab } from "../../base/contracts/tabs.ts";
 import { input } from "../../base/core/controls.ts";
-import { toLngLat, toLocal } from "../../base/core/frame.ts";
-import { happen } from "../../base/core/happens.ts";
-import { see, show } from "../../base/core/view.ts";
-import { local, say } from "../../base/core/words.ts";
-import { world as city } from "../../base/core/world.ts";
-import { named as feasts, soon, when } from "../../life/events/on.ts";
-import { visits } from "../../place/street/daily-schedule/wait.ts";
-import type { World } from "../browser-page/chrome.tsx";
-import { Board } from "./board.tsx";
-import { pages as menu, seek } from "./entries.ts";
+import { happen } from "../../base/core/game-events.ts";
+import { toLngLat, toLocal } from "../../base/core/map-frame.ts";
+import { local, say } from "../../base/core/translation.ts";
+import { see, show } from "../../base/core/ui-store.ts";
+import { world as city } from "../../base/core/world-settings.ts";
+import { named as feasts, soon, when } from "../../life/events/event-schedule.ts";
+import { visits } from "../../place/street/daily-schedule/door-waiting.ts";
+import type { World } from "../browser-page/hud-mount.tsx";
+import { pointOf } from "./coordinates.ts";
 import { type Kind, type Found as Place, plain } from "./finder.ts";
-import { finding } from "./finding.ts";
+import { Board } from "./gamepad-keyboard.tsx";
 import { Cue, Sf } from "./glyphs.tsx";
+import { pages as menu, seek } from "./menu-search.ts";
 import { away, english, landmarks, type Plan, planOf, rough, spotOn } from "./places.ts";
-import { pointOf } from "./point.ts";
-import { useSeen } from "./seen.ts";
+import { finding } from "./search-client.ts";
 import { settings } from "./settings.tsx";
 import { NAMES } from "./tabs.ts";
 import { Button } from "./ui/button.tsx";
@@ -33,6 +32,7 @@ import {
 } from "./ui/command.tsx";
 import { Skeleton } from "./ui/skeleton.tsx";
 import { useView } from "./view.ts";
+import { useSeen } from "./visible-height.ts";
 
 const metres = local((locale) => new Intl.NumberFormat(locale, { style: "unit", unit: "meter" })),
   kilometres = local(

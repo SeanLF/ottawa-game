@@ -42,7 +42,7 @@ module.exports = {
       severity: "error",
       from: { path: "^src/.*/rules[.]ts$" },
       to: {
-        path: "^node_modules/|^src/(base/(core/(core|world|controls|past)|drawing|sound)|interface/(hud|app|browser-page)|place/rendering)",
+        path: "^node_modules/|^src/(base/(core/(runtime-globals|world-settings|controls|old-city-check)|drawing|sound)|interface/(hud|app|browser-page)|place/rendering)",
         pathNot: "/zod|/three/src/math/MathUtils[.]js$",
       },
     },

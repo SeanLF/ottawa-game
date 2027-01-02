@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
-import { busy, onRing, post } from "../../base/core/toasts.ts";
+import { busy, onRing, post } from "../../base/core/toast-queue.ts";
 import { toasts } from "./toasts.ts";
 
 let clock = 0;

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { hold } from "./batch.ts";
+import { oneCopy } from "./free-after-upload.ts";
 import { shortNormals } from "./normals.ts";
-import { oneCopy } from "./onecopy.ts";
 
 const bytes = (g: THREE.BufferGeometry): number => {
     const { normal } = g.attributes;

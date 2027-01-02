@@ -1,9 +1,9 @@
-import type { Outline } from "../../../base/core/around.ts";
-import type { Edges } from "../../../base/core/room.ts";
-import type { Through } from "../../buildings/passages/open.ts";
-import { lay } from "../bridges/decks.ts";
+import type { Edges } from "../../../base/core/body-collision.ts";
+import type { Outline } from "../../../base/core/nearby-outlines.ts";
+import type { Through } from "../../buildings/passages/passage-openings.ts";
+import { lay } from "../bridges/bridge-decks.ts";
+import { laid, type Row, type Steps, under } from "./step-layout.ts";
 import found from "./steps.json" with { type: "json" };
-import { laid, type Row, type Steps, under } from "./tread.ts";
 
 const all: (Steps & Edges & { stands: () => boolean })[] = [],
   NEAR = 12,

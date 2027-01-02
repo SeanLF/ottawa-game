@@ -1,9 +1,9 @@
 import type { Sign } from "./build.ts";
 import sizes from "./doors.json" with { type: "json" };
-import { type Lane, spotOf } from "./lanes.ts";
+import { type Lane, spotOf } from "./doorway-lanes.ts";
 import type { Plate, Segment, Story } from "./plan.ts";
 import { doorRail, railing } from "./railings.ts";
-import type { Shell, Spot, Tint } from "./shell.ts";
+import type { Shell, Spot, Tint } from "./triangle-buffer.ts";
 
 const RISER = 0.155,
   UNDER = 0.2;

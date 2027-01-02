@@ -1,5 +1,5 @@
-import { fraction } from "../../../base/core/chance.ts";
-import type { Group, Paving } from "./places.ts";
+import { fraction } from "../../../base/core/hash-noise.ts";
+import type { Group, Paving } from "./art-spots.ts";
 
 export interface Lantern {
   x: number;

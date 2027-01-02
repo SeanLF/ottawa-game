@@ -1,13 +1,13 @@
 import type * as THREE from "three";
-import { floats } from "../../../base/core/core.ts";
-import { benched, places, plant } from "./garden.ts";
-import { meet } from "./gates.ts";
+import { floats } from "../../../base/core/runtime-globals.ts";
+import { heap } from "./extruded-banks.ts";
+import { meet } from "./lock-gates.ts";
 import { lock, type Row } from "./locks.ts";
-import { settle } from "./settle.ts";
-import { parse, raise } from "./shore.ts";
-import { built } from "./stone.ts";
-import { surface } from "./surface.ts";
-import { heap } from "./sweep.ts";
+import { settle } from "./seated-people.ts";
+import { parse, raise } from "./shore-edges.ts";
+import { built } from "./shore-meshes.ts";
+import { benched, places, plant } from "./shore-plants.ts";
+import { surface } from "./surface-material.ts";
 
 interface Data {
   pond?: string;

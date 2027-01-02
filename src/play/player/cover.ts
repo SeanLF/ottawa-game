@@ -1,5 +1,5 @@
-import type { Edges } from "../../base/core/room.ts";
-import { type Box, boxed, boxOf, type Part, type Triple } from "../games/zombies/gun.ts";
+import type { Edges } from "../../base/core/body-collision.ts";
+import { type Box, boxed, boxOf, type Part, type Triple } from "../games/zombies/gun-state.ts";
 import { crouched } from "./crouch.ts";
 
 const AT: Record<Part, number> = { head: 1.6, chest: 1.3, belly: 1, leg: 0.5 },

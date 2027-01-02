@@ -1,16 +1,16 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Way } from "../../base/contracts/ease.ts";
-import { ease } from "../../base/core/ease.ts";
-import { past } from "../../base/core/past.ts";
+import { ease } from "../../base/core/accessibility-settings.ts";
+import { past } from "../../base/core/old-city-check.ts";
 import { purse } from "../../play/money/index.ts";
 import { money } from "../../play/money/rules.ts";
 import { Cue, Keys, Sf } from "./glyphs.tsx";
-import { STAYS, seenNow, toneOf } from "./hud.ts";
 import { sized } from "./map.ts";
 import { Card } from "./ui/card.tsx";
 import { Progress } from "./ui/progress.tsx";
 import { useView } from "./view.ts";
+import { STAYS, seenNow, toneOf } from "./visibility.ts";
 
 const useWay = (part: "status" | "radio"): Way => useSyncExternalStore(ease.on, () => ease.get()[part]);
 export const useShown = (part: "status" | "radio", mark: unknown, stays: number, rests: boolean): boolean => {

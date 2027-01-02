@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { float, mix, texture, uv, vec3 } from "three/tsl";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { bars, hands, RINGS } from "./dial.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import { bars, hands, RINGS } from "./clock-dial.ts";
 
 export interface Dial {
   up: number;

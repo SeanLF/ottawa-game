@@ -12,9 +12,9 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import type { Placed } from "../../base/drawing/blocks/surface.ts";
-import type { World } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import type { Placed } from "../../base/drawing/shader-nodes/surface-material.ts";
+import type { World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import RULES from "./coachwork.json" with { type: "json" };
 
 type F = Node<"float">;

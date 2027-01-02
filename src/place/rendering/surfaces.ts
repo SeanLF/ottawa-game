@@ -12,11 +12,11 @@ import {
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import { rowOf } from "../../base/contracts/surfaces.ts";
-import type { Parts, Placed, Surface } from "../../base/drawing/blocks/surface.ts";
+import type { Parts, Placed, Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
+import { metal, painted, stoneSkin, type World } from "./city-materials.ts";
 import { coachwork } from "./coachwork.ts";
 import { Glazing, Paint, Stuff } from "./light.ts";
-import { place, placed } from "./shapes.ts";
-import { metal, painted, stoneSkin, type World } from "./skins.ts";
+import { place, placed } from "./vertex-animation.ts";
 
 type V3 = Node<"vec3">;
 type F = Node<"float">;

@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { CUTS } from "../../life/people/clothes.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import feats from "../achievements/feats.json" with { type: "json" };
+import { keyOf, outfitOf, outfitted, ready, recipe, settled, tailor, worn } from "./appearance-recipe.ts";
 import { COSTUMES, costumeOf, earns, nameOf, notice, notices, OUTFITS, rests } from "./costumes.ts";
-import { keyOf, outfitOf, outfitted, ready, recipe, settled, tailor, worn } from "./recipe.ts";
 
 const near = { x: 2, y: 0, face: Math.PI, own: 0, child: false, spared: false, mountie: false, officer: false },
   him = { x: 0, y: 0 };

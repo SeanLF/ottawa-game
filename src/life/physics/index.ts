@@ -1,14 +1,14 @@
-import { type Line, linePieces } from "../../base/core/solid.ts";
+import { type Line, linePieces } from "../../base/core/solid-volume.ts";
 import type { Splash } from "../../place/nature/water/splash.ts";
-import type { Start } from "./dolls.ts";
-import { STATES } from "./dolls.ts";
-import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";
-import { PEOPLE, THINGS } from "./groups.ts";
+import { PEOPLE, THINGS } from "./collision-groups.ts";
+import { filling, reached, SIDE, type Tile, tileKey } from "./floor-colliders.ts";
+import { longOf, type Thrown, under } from "./loose-objects.ts";
 import numbers from "./numbers.json" with { type: "json" };
-import { formOf } from "./rides.ts";
-import type { Kick, Skid } from "./skids.ts";
-import { longOf, type Thrown, under } from "./things.ts";
-import { FLOATS, HEAD, ROW, type Tells, THING_ROW, THINGS_AT, type Told } from "./wire.ts";
+import type { Start } from "./ragdolls.ts";
+import { STATES } from "./ragdolls.ts";
+import type { Kick, Skid } from "./skid-marks.ts";
+import { formOf } from "./vehicle-bodies.ts";
+import { FLOATS, HEAD, ROW, type Tells, THING_ROW, THINGS_AT, type Told } from "./worker-messages.ts";
 
 interface Spot {
   x: number;

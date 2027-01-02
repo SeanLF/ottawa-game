@@ -1,5 +1,5 @@
-import { frameOf, pen, sidesOf } from "./classic.ts";
-import type { sheet } from "./sheet.ts";
+import { frameOf, pen, sidesOf } from "./classical-parts.ts";
+import type { sheet } from "./mesh-sheet.ts";
 import { pierced } from "./walls.ts";
 
 type Sheet = ReturnType<typeof sheet>;

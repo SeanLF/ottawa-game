@@ -2,10 +2,10 @@ import type * as THREE from "three";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineSegments2 } from "three/addons/lines/webgpu/LineSegments2.js";
 import { Line2NodeMaterial } from "three/webgpu";
-import { me } from "../../../base/core/core.ts";
-import { uSky } from "../../../base/core/values.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { bolt, glowAt, LASTS } from "./bolt.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { uSky } from "../../../base/core/shared-uniforms.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { bolt, glowAt, LASTS } from "./lightning.ts";
 
 const APART = [6, 16],
   AWAY = [350, 1100],

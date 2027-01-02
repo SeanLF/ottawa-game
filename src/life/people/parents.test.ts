@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
-import { holder } from "./holds.ts";
+import { holder } from "./arm-poses.ts";
 import { ABOVE, BELOW, rider, SEAT, SMALL } from "./parents.ts";
 import { person } from "./person.fixture.ts";
 

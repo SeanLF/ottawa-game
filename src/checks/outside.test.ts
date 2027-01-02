@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { type Body, bodyAt, clearOf, farFromWalls, rideAt, wallsNear } from "../base/core/room.ts";
-import { house } from "../place/buildings/houses/house.ts";
-import rules from "../place/buildings/houses/kinds.json" with { type: "json" };
-import { painted } from "../place/buildings/houses/kinds.ts";
-import { porchSolid } from "../place/buildings/houses/porch.ts";
-import { type Kind, kindTable } from "../place/buildings/houses/shape.ts";
-import type { Firm } from "../place/buildings/houses/sink.ts";
-import { sheet } from "../place/buildings/landmarks/sheet.ts";
-import { holds, level } from "../place/ground/bridges/deckfloor.ts";
-import type { Deck } from "../place/ground/bridges/decks.ts";
-import { type Spiral, wound } from "../place/ground/stairs/spiral.ts";
+import { type Body, bodyAt, clearOf, farFromWalls, rideAt, wallsNear } from "../base/core/body-collision.ts";
+import { house } from "../place/buildings/houses/house-builder.ts";
+import rules from "../place/buildings/houses/house-kinds.json" with { type: "json" };
+import { painted } from "../place/buildings/houses/house-kinds.ts";
+import { type Kind, kindTable } from "../place/buildings/houses/house-schema.ts";
+import type { Firm } from "../place/buildings/houses/mesh-builder.ts";
+import { porchSolid } from "../place/buildings/houses/porch-collision.ts";
+import { sheet } from "../place/buildings/landmarks/mesh-sheet.ts";
+import type { Deck } from "../place/ground/bridges/bridge-decks.ts";
+import { holds, level } from "../place/ground/bridges/deck-floor.ts";
+import { type Spiral, wound } from "../place/ground/stairs/spiral-geometry.ts";
 import { railsOf } from "../play/player/rails.ts";
 import rows from "./outside.json" with { type: "json" };
 import {
@@ -73,7 +73,7 @@ const drawnIn = (thing: THREE.Object3D): Triangle[] => {
   });
   return all;
 };
-const { deck } = await import("../place/ground/bridges/decks.ts");
+const { deck } = await import("../place/ground/bridges/bridge-decks.ts");
 const bridge = (d: Deck): Difference[] => {
   const scene = new THREE.Scene();
   deck(scene, d, decks);

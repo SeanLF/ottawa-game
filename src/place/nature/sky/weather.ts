@@ -1,6 +1,6 @@
 import type * as THREE from "three/webgpu";
-import type { Step } from "../../../base/core/steps.ts";
-import { rainfall, snowfall } from "../winter/snowfall.ts";
+import type { Step } from "../../../base/core/frame-phases.ts";
+import { rainfall, snowfall } from "../winter/precipitation.ts";
 import { storm } from "./storm.ts";
 
 export const weather = (scene: THREE.Scene, ground: (x: number, y: number) => number): Step[] => {

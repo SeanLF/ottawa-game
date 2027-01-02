@@ -18,12 +18,12 @@ test("each surface weather kind declares snow, wetting, freezing, clearing and g
 
 const privateSnow: Record<string, number> = {
   "src/life/events/index.ts": 1,
-  "src/place/buildings/landmarks/vapour.ts": 1,
-  "src/place/street/props/fire.ts": 1,
-  "src/place/nature/winter/warmth.ts": 1,
+  "src/place/buildings/landmarks/chimney-steam.ts": 1,
+  "src/place/street/props/flames.ts": 1,
+  "src/place/nature/winter/warm-air-vents.ts": 1,
 };
 
-const sharedWeather = /\/(?:drawing\/blocks\/(?:weather|shown)|contracts\/surfaces)\.ts$/;
+const sharedWeather = /\/(?:drawing\/shader-nodes\/(?:weather-shader|season-visibility)|contracts\/surfaces)\.ts$/;
 const rawSnow = /^(?:(?:now|world)\.snow|(?:[\w]+\.)*(?:season|uSeason)\.x)$/;
 const cpuSnow = /^(?:[\w]+\.)*uSeason\.value\.x$/;
 const rawSeasonInShader = /\buSeason\.x\b/g;
@@ -80,7 +80,9 @@ const snowReads = (file: string, code: string): number => {
 
 test("new shaders get their snow from the shared blocks", () => {
   const offenders: Record<string, number> = {};
-  for (const file of globSync("src/**/*.{ts,tsx}", { exclude: ["src/base/drawing/blocks/**", "src/**/*.test.ts"] })) {
+  for (const file of globSync("src/**/*.{ts,tsx}", {
+    exclude: ["src/base/drawing/shader-nodes/**", "src/**/*.test.ts"],
+  })) {
     const code = readFileSync(file, "utf8");
     if (
       !/three\/tsl|[Vv]ertexShader|[Ff]ragmentShader|ShaderChunk|ShaderMaterial|ShaderLib|onBeforeRender|(?:color|roughness|normal|opacity)Node/.test(
@@ -105,7 +107,7 @@ test("shared ice thresholds cover frost and full skating", () => {
 });
 
 test("the snow guard catches raw weather hidden in a binding or a material expression", () => {
-  const own = 'import { snowCover } from "../drawing/blocks/weather.ts";';
+  const own = 'import { snowCover } from "../drawing/shader-nodes/weather-shader.ts";';
   assert.equal(snowReads("sample.ts", own + 'const a = snowCover("bench", season.x);'), 0);
   assert.equal(snowReads("sample.ts", own + 'const a = snowCover("bench", season.x.mul(0.5));'), 1);
   assert.equal(snowReads("sample.ts", "const { snow: depth } = world; paint.colorNode = bare.mul(depth);"), 1);

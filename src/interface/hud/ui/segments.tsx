@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Glide } from "./glide.tsx";
+import { Glide } from "./sliding-highlight.tsx";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.tsx";
 
 export const Segments = <T extends string>({

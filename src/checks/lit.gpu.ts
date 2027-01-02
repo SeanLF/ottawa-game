@@ -1,15 +1,15 @@
 import { texture, uniform, vec3 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { now } from "../base/drawing/blocks/now.ts";
-import type { World } from "../base/drawing/blocks/weather.ts";
+import { now } from "../base/drawing/shader-nodes/frame-uniforms.ts";
+import type { World } from "../base/drawing/shader-nodes/weather-shader.ts";
 import { SERGE } from "../life/people/clothes.ts";
 import { personSurface } from "../life/people/person-surface.ts";
+import { houseSkins, painted, pavingSkin } from "../place/rendering/city-materials.ts";
 import { groundSkin } from "../place/rendering/ground.ts";
-import { loaded } from "../place/rendering/sets.ts";
-import { houseSkins, painted, pavingSkin } from "../place/rendering/skins.ts";
+import { thingSkin } from "../place/rendering/prop-material.ts";
 import { surfaced } from "../place/rendering/surfaces.ts";
-import { thingSkin } from "../place/rendering/thing.ts";
+import { loaded } from "../place/rendering/texture-sets.ts";
 
 const SIZE = 64;
 const noiseData = new Uint8Array(64 * 64 * 4);
@@ -69,7 +69,7 @@ const MAKERS: readonly Row[] = [
   {
     name: "trees",
     reason:
-      "leaf and bark are private closures in makers() in src/place/rendering/dress.ts and need tree, kind and real tree geometry",
+      "leaf and bark are private closures in makers() in src/place/rendering/material-assignment.ts and need tree, kind and real tree geometry",
   },
   {
     name: "grass",
@@ -83,7 +83,10 @@ const MAKERS: readonly Row[] = [
       }),
   },
   { name: "paving", make: () => pavingSkin(world, "flags") },
-  { name: "cars", reason: "vehicle meshes use private plain() in src/place/rendering/dress.ts and need the GLB mesh" },
+  {
+    name: "cars",
+    reason: "vehicle meshes use private plain() in src/place/rendering/material-assignment.ts and need the GLB mesh",
+  },
   { name: "houses", make: () => houseSkins(world).brick },
   { name: "people cloth", make: () => surfaced(world, person()).made },
   {

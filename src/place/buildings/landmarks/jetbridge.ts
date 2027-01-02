@@ -1,6 +1,6 @@
-import { letters } from "./extras.ts";
-import { cross, dot, type sheet, unit } from "./sheet.ts";
-import { word } from "./word.ts";
+import { word } from "./extruded-text.ts";
+import { cross, dot, type sheet, unit } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

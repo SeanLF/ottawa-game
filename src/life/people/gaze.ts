@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
-import { chance } from "../../base/core/chance.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 export interface Sight {
   far: number;
   turn: number;

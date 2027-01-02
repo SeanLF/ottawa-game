@@ -1,16 +1,16 @@
 import { init } from "@matthewjacobson/str8";
-import type { Field } from "../../../base/design/field.ts";
-import { stacks } from "../old-town/stack.ts";
-import { codeOf } from "../old-town/trades.ts";
-import type { Board } from "../shells/signboard.ts";
-import { house, needsBones } from "./house.ts";
-import { elderly, learn, parted, teachersOf } from "./learn.ts";
-import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
-import { type Built, buffers, type Pack, packs } from "./pack.ts";
-import type { Kinds, Row } from "./shape.ts";
-import { type Firm, type Sink, worked } from "./sink.ts";
-import type { Form } from "./state.ts";
-import { topsOf } from "./tops.ts";
+import type { Field } from "../../../base/design/height-grid.ts";
+import type { Board } from "../building-models/signboard.ts";
+import { stacks } from "../old-town/chimney-stacks.ts";
+import { codeOf } from "../old-town/shop-trades.ts";
+import type { Form } from "./detail-level.ts";
+import { house, needsBones } from "./house-builder.ts";
+import { offices, roomsOf, type Shop, type Site } from "./house-lots.ts";
+import type { Kinds, Row } from "./house-schema.ts";
+import { type Firm, type Sink, worked } from "./mesh-builder.ts";
+import { type Built, buffers, type Pack, packs } from "./mesh-packing.ts";
+import { topsOf } from "./roof-heights.ts";
+import { elderly, learn, parted, teachersOf } from "./style-inference.ts";
 
 export type Told =
   | { rows: readonly Row[]; kinds: Kinds | null }

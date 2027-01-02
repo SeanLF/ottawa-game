@@ -1,5 +1,5 @@
 import { MathUtils } from "three/src/math/MathUtils.js";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import table from "./tricks.json" with { type: "json" };
 
 export interface Trick {

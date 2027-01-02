@@ -1,8 +1,8 @@
-import { frameOf, type Point, pen, type Sheet } from "./classic.ts";
-import { letters } from "./extras.ts";
-import { inside } from "./shape.ts";
-import { standing } from "./standing.ts";
-import { word } from "./word.ts";
+import { frameOf, type Point, pen, type Sheet } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
+import { inside } from "./footprint-shapes.ts";
+import { letters } from "./roof-details.ts";
+import { standing } from "./wall-panels.ts";
 
 const WEST: Point[] = [
   [-335.9, 359.7, 82.1],

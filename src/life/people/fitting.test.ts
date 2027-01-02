@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import { bent, fitted } from "./fitting.ts";
 import { SHAPES } from "./ict.ts";
 

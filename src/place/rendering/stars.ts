@@ -13,12 +13,12 @@ import {
   vec4,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { me } from "../../base/core/core.ts";
-import { uOld, uSky } from "../../base/core/values.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { uNeon } from "../buildings/cyberpunk/values.ts";
-import { type Light, litOf } from "../nature/sky/light.ts";
-import { faintest, onSphere, rowsOf } from "../nature/sky/turn.ts";
+import { me } from "../../base/core/runtime-globals.ts";
+import { uOld, uSky } from "../../base/core/shared-uniforms.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { uNeon } from "../buildings/cyberpunk/neon-uniforms.ts";
+import { faintest, onSphere, rowsOf } from "../nature/sky/star-rotation.ts";
+import { type Light, litOf } from "../nature/sky/sun-light.ts";
 
 const DARK = 0.5,
   tint = new THREE.Color();

@@ -1,8 +1,7 @@
 import type { BufferGeometry } from "three";
 import { join as joined } from "../../../base/drawing/shape.ts";
-import { GLASS } from "./aimed.ts";
+import { GLASS } from "./aimed-surface.ts";
 import { type HutSettings, settingsOf } from "./families.ts";
-import { block, disc, GLOW, plate, sheet, WOOD } from "./forms.ts";
 import {
   BOXES,
   CHALK,
@@ -19,7 +18,7 @@ import {
   SHELVES,
   shell,
   WARM,
-} from "./huts-parts.ts";
+} from "./hut-parts.ts";
 import {
   type BackPart,
   boardedDoor,
@@ -29,6 +28,7 @@ import {
   type ServiceTone,
   stackedCrates,
 } from "./service-parts.ts";
+import { block, disc, GLOW, plate, sheet, WOOD } from "./shape-primitives.ts";
 
 const NAME = 5.12,
   STONE = "#a7a294",

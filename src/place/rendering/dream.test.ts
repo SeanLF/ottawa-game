@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const HOME = "src/base/drawing/blocks/dream.ts";
-const WIRING = new Set(["src/base/drawing/restyle.ts", "src/base/core/core.ts"]);
+const HOME = "src/base/drawing/shader-nodes/dream-height-shader.ts";
+const WIRING = new Set(["src/base/drawing/restyle.ts", "src/base/core/runtime-globals.ts"]);
 const withoutReads = (text: string): string =>
   text
     .replace(/\bdream(?:At|ed)\(\s*uni\.uWave\.value\s*,/g, "")

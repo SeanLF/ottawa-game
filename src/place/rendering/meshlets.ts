@@ -1,11 +1,11 @@
 import { MeshletDrawingPipeline } from "three/addons/pipelines/MeshletDrawingPipeline.js";
 import * as THREE from "three/webgpu";
-import { resting } from "../../base/drawing/resting.ts";
+import { resting } from "../../base/drawing/idle-worker-pool.ts";
 import { workerRest } from "../../base/quality/settings.ts";
 import { type Clusters, revived, shapeOf } from "./clusters.ts";
-import { comesBack, inside, type Known, lookOf, nearFirst, type Project } from "./drawing.ts";
-import { readsOwn } from "./own.ts";
-import { alive } from "./rest.ts";
+import { readsOwn } from "./object-colour.ts";
+import { alive } from "./refresh-skipping.ts";
+import { comesBack, inside, type Known, lookOf, nearFirst, type Project } from "./render-bundles.ts";
 
 type Dress = (m: THREE.Material, o: THREE.Object3D, casts: boolean) => THREE.NodeMaterial | null;
 interface Batch {

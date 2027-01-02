@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import ClippingContext from "three/src/renderers/common/ClippingContext.js";
 import * as THREE from "three/webgpu";
-import { MOVING, moves, shown } from "../../base/drawing/blocks/moves.ts";
+import { MOVING, moves, shown } from "../../base/drawing/shader-nodes/moving-objects.ts";
 import { MovingShadows, shadowSize } from "./shadows.ts";
 
 test("a phone keeps both shadow maps at most its cap while other machines keep the detail level", () => {

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { type Event, WHAT, type What } from "../../base/core/happens.ts";
-import { restoredAs } from "../../base/core/state.ts";
-import { local } from "../../base/core/words.ts";
+import { type Event, WHAT, type What } from "../../base/core/game-events.ts";
+import { local } from "../../base/core/translation.ts";
+import { restoredAs } from "../../base/core/world-state-schema.ts";
 import raw from "./pays.json" with { type: "json" };
 
 const whole = z.number().int(),

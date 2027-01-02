@@ -12,7 +12,7 @@ import {
   vec3,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { now } from "../../../base/drawing/blocks/now.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
 
 const FAR = 0.4,
   LASTS = 4,

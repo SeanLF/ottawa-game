@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Edges } from "../../base/core/room.ts";
+import type { Edges } from "../../base/core/body-collision.ts";
 import { nearbyScene } from "./nearby.ts";
 
 const empty = {

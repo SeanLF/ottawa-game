@@ -24,14 +24,14 @@ export const shrubPiece = async (key: string): Promise<THREE.Object3D> => {
   return group;
 };
 export const treePiece = async (key: string, kind: "maple" | "spruce"): Promise<THREE.Object3D> => {
-  const { treeOf } = await import("../../place/nature/plants/grove.ts"),
+  const { treeOf } = await import("../../place/nature/plants/tree-beds.ts"),
     wide = (shapes as Record<string, { wide: number }>)[kind].wide,
     group = await treeOf(kind, 5, 5 * wide);
   group.name = key;
   return group;
 };
 export const flagPiece = async (key: string): Promise<THREE.Object3D> => {
-  const { flagCloth, flagMaterial, flagRows } = await import("../../base/drawing/blocks/flag.ts"),
+  const { flagCloth, flagMaterial, flagRows } = await import("../../base/drawing/shader-nodes/flag.ts"),
     mesh = new THREE.Mesh(flagCloth(true, flagRows.furniture), flagMaterial()),
     group = new THREE.Group();
   mesh.position.set(-1.3, 0.9, 0);
@@ -41,7 +41,7 @@ export const flagPiece = async (key: string): Promise<THREE.Object3D> => {
 };
 export const coverPiece = async (key: string): Promise<THREE.Object3D> => {
   const [{ coverMaterial }, { FIRST }] = await Promise.all([
-      import("../../place/street/furniture/covers.ts"),
+      import("../../place/street/furniture/ground-covers.ts"),
       import("../../base/drawing/covers-art.ts"),
     ]),
     geometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),

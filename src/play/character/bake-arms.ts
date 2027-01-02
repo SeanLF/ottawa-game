@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-import { bare } from "../games/zombies/bare.ts";
-import { armsIn, choices } from "./recipe.ts";
+import { bare } from "../games/zombies/bake-bare-arms.ts";
+import { armsIn, choices } from "./appearance-recipe.ts";
 
 const [out, only] = process.argv.slice(2);
 for (const id of new Set(choices.tops.woman.map(armsIn).filter((id) => !only || id === only)))

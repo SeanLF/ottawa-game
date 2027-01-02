@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import frame from "./bikes.json" with { type: "json" };
+import frame from "./bake-bikes.json" with { type: "json" };
 import { treads } from "./elder.ts";
 import { holdsWith, type Side } from "./little.ts";
 import { type Body, type Pose, rig } from "./pose.ts";

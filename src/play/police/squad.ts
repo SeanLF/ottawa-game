@@ -1,7 +1,7 @@
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { WORN } from "../../life/people/clothes.ts";
-import type { Folk, Person } from "../../life/people/folk.ts";
-import type { Part } from "../games/zombies/gun.ts";
+import type { Folk, Person } from "../../life/people/crowd.ts";
+import type { Part } from "../games/zombies/gun-state.ts";
 import { rules } from "./pursuit.ts";
 
 const { bodies, suit, cut, cloth } = rules.tactical.dress,

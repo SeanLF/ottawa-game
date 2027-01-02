@@ -3,12 +3,12 @@ import { test } from "node:test";
 import type { Kind } from "../../../base/design/item-kind.ts";
 import { footed } from "../../../checks/feet.ts";
 import { table as posts } from "../../../play/police/posts.ts";
-import { rides } from "../../../play/police/taking.ts";
+import { rides } from "../../../play/police/vehicle-theft.ts";
 import { type Line, run } from "../../street/furniture/fences.ts";
-import type { Row } from "../../street/furniture/stock.ts";
-import { roles } from "../houses/house.ts";
-import { outlines } from "../houses/outline.ts";
-import looks from "../shells/signs.json" with { type: "json" };
+import type { Row } from "../../street/furniture/shape-catalogue.ts";
+import looks from "../building-models/shop-signs.json" with { type: "json" };
+import { outlines } from "../houses/footprint-sides.ts";
+import { roles } from "../houses/house-builder.ts";
 import { BERTHS, berthsOf, poleOf, rowOf, sentFrom, stationOf, table, titleOf } from "./stations.ts";
 
 const inFront = ({ front: [ax, ay, bx, by] }: (typeof table.list)[number], { x, y }: { x: number; y: number }) => {

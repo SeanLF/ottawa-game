@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { Store } from "../../interface/app/hand.ts";
+import type { Store } from "../../interface/app/save-handover.ts";
 import { type Age, ages } from "../../play/character/ages.ts";
-import { grown, type Recipe, recipe, surprise } from "../../play/character/recipe.ts";
+import { grown, type Recipe, recipe, surprise } from "../../play/character/appearance-recipe.ts";
 import { balance, closed, opened, table as purse } from "../../play/money/rules.ts";
 import type { Sheet } from "../../play/police/charges.ts";
 import raw from "./life.json" with { type: "json" };

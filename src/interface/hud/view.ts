@@ -1,8 +1,8 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Notice, View } from "../../base/contracts/view.ts";
-import { logos } from "../../base/controls/family.ts";
+import { logos } from "../../base/controls/gamepad-types.ts";
 import { input } from "../../base/core/controls.ts";
-import { onSay, see, show, store, tellDevice } from "../../base/core/view.ts";
+import { onSay, see, show, store, tellDevice } from "../../base/core/ui-store.ts";
 import { presses } from "./pressed.ts";
 
 export const useView = <K extends keyof View>(k: K) => useSyncExternalStore(store.subscribe, () => see(k));

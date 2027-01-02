@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import artData from "../../../builder/art.json" with { type: "json" };
+import { works } from "../../place/street/furniture/construction-works.ts";
 import { sculptures } from "../../place/street/furniture/sculptures.ts";
 import { statues } from "../../place/street/furniture/statues.ts";
-import { works } from "../../place/street/furniture/works.ts";
 import { artPlainCounts, artPlan, artSource } from "./art.ts";
 
 test("every named work and monument is listed with its real title and a maker", async () => {

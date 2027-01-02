@@ -1,15 +1,15 @@
 import * as THREE from "three";
-import { me, uni } from "../../../base/core/core.ts";
-import { uSeason } from "../../../base/core/values.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { uSeason } from "../../../base/core/shared-uniforms.ts";
 import { dreamed } from "../../../base/drawing/wave.ts";
 import type { Laid } from "../../street/furniture/index.ts";
 import type { Fixture } from "../../street/furniture/lamps.ts";
-import { kept } from "../rinks/ice.ts";
-import { build, type Made } from "./build.ts";
+import { kept } from "../rinks/ice-sheets.ts";
+import { gates } from "./court-gates.ts";
+import { bounds, type Yard, yards } from "./court-layouts.ts";
+import { build, type Made } from "./court-meshes.ts";
 import rules from "./courts.json" with { type: "json" };
-import { gates } from "./gate.ts";
 import { players, type Stage } from "./players.ts";
-import { bounds, type Yard, yards } from "./yards.ts";
 
 interface Known {
   yard: Yard;

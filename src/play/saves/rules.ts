@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Store, spot } from "../../interface/app/hand.ts";
+import { type Store, spot } from "../../interface/app/save-handover.ts";
 
 export const MOST = 12,
   AUTO = "auto",

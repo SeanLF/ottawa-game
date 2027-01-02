@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { idsIn, listsOf } from "../../../base/drawing/batch.ts";
-import { addSlot, bedOf, setSlot } from "./batches.ts";
-import rows from "./rows.json" with { type: "json" };
+import { addSlot, bedOf, setSlot } from "./instance-batches.ts";
+import rows from "./prop-rows.json" with { type: "json" };
 
 const SHAPES = 12,
   MIXED = Array.from({ length: SHAPES * 20 }, (_, k) => k % SHAPES),

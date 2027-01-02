@@ -3,8 +3,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { dFdx, dFdy, log2, texture, uniform, uv, vec3, vec4 } from "three/tsl";
 import { MeshStandardNodeMaterial } from "three/webgpu";
-import { AGAIN, packed } from "../../../base/asset-loading/packed.ts";
-import { picture } from "../../nature/plants/sheets.ts";
+import { AGAIN, packed } from "../../../base/asset-loading/ktx2-loader.ts";
+import { picture } from "../../nature/plants/image-loading.ts";
 import { lasting } from "./release.ts";
 
 interface Grown {

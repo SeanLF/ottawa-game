@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import raw from "./resting.json" with { type: "json" };
 
 const share = z.number().min(0).max(1),

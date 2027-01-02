@@ -2,8 +2,8 @@ import { cn } from "cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { input } from "../../base/core/controls.ts";
-import { world } from "../../base/core/world.ts";
-import { Act } from "./act.tsx";
+import { world } from "../../base/core/world-settings.ts";
+import { Act } from "./action-prompt.tsx";
 import { useFrame, useView } from "./view.ts";
 
 const STAYS = 5000;

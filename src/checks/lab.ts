@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { me, sunWay, uni } from "../base/core/core.ts";
-import { happen, onHappen } from "../base/core/happens.ts";
-import { world } from "../base/core/world.ts";
+import { happen, onHappen } from "../base/core/game-events.ts";
+import { me, sunWay, uni } from "../base/core/runtime-globals.ts";
+import { world } from "../base/core/world-settings.ts";
 import { alarm } from "../life/traffic/alarm.ts";
-import type { buildings } from "../place/buildings/interiors/buildings.ts";
+import type { buildings } from "../place/buildings/interiors/hall-streaming.ts";
 import * as justice from "../place/buildings/interiors/justice.ts";
 
 interface Late {

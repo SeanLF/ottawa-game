@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Work } from "./ready.ts";
+import type { Work } from "./incremental-loading.ts";
 
 export const lasting = new WeakSet<object>();
 interface Gone {

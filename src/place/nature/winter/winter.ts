@@ -1,10 +1,10 @@
 import type * as THREE from "three";
-import { me, uni } from "../../../base/core/core.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
 import { type Around, rounds, type Visit } from "../../../life/traffic/rounds.ts";
 import type { Terrain } from "../../ground/city-blocks/terrain.ts";
-import { banks } from "./banks.ts";
-import { streets } from "./slush.ts";
-import { warmth } from "./warmth.ts";
+import { banks } from "./snow-banks.ts";
+import { streets } from "./street-slush.ts";
+import { warmth } from "./warm-air-vents.ts";
 import rules from "./winter.json" with { type: "json" };
 
 type Streets = Awaited<ReturnType<typeof streets>>;

@@ -1,13 +1,13 @@
-import { wrap } from "../../../base/core/angle.ts";
-import { me, uni } from "../../../base/core/core.ts";
-import { staying } from "../../../base/core/outlined.ts";
-import type { Folk, Order, Person } from "../../../life/people/folk.ts";
-import { long } from "../../../play/games/zombies/soul.ts";
-import { cover, type Exit, heads, type Map as Known, mapped, nearest, reacts, type Way } from "./flight.ts";
+import { wrap } from "../../../base/core/angle-wrap.ts";
+import { staying } from "../../../base/core/outline-collision.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import type { Folk, Order, Person } from "../../../life/people/crowd.ts";
+import { long } from "../../../play/games/zombies/infection-state.ts";
+import { spotOf } from "./doorway-lanes.ts";
+import { cover, type Exit, heads, type Map as Known, mapped, nearest, reacts, type Way } from "./escape-routes.ts";
 import type { Inside } from "./index.ts";
-import { spotOf } from "./lanes.ts";
 import type { Ramp } from "./plan.ts";
-import type { Public } from "./public.ts";
+import type { Public } from "./visitors.ts";
 
 export interface Plight {
   does: "hears" | "runs" | "ducks" | "hit";

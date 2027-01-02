@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { tall } from "../../base/core/solids.ts";
+import { tall } from "../../base/core/solid-registry.ts";
 import { facing, gallery, grounded, rooted, simplified, still } from "./draw.ts";
 import data from "./items.json" with { type: "json" };
 import { type Exhibit, layout } from "./layout.ts";

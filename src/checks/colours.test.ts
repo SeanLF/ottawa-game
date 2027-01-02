@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { real } from "../place/colour-vision/real.ts";
+import { real } from "../place/colour-vision/colour-repair.ts";
 import config from "./colours.json" with { type: "json" };
 
 const root = join(import.meta.dirname, "..", ".."),

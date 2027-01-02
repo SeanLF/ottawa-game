@@ -1,11 +1,11 @@
-import type { Outline } from "../../../base/core/around.ts";
-import { chanceAbs } from "../../../base/core/chance.ts";
-import type { Raised } from "../../ground/bridges/raised.ts";
-import { BOARD, OAK } from "../../nature/water/kinds.ts";
-import { beam, type Heap } from "../../nature/water/sweep.ts";
-import { LEVEL, QUAY, sides, wharfAt } from "./dock.ts";
+import { chanceAbs } from "../../../base/core/hash-noise.ts";
+import type { Outline } from "../../../base/core/nearby-outlines.ts";
+import type { Raised } from "../../ground/bridges/raised-surfaces.ts";
+import { beam, type Heap } from "../../nature/water/extruded-banks.ts";
+import { BOARD, OAK } from "../../nature/water/surface-codes.ts";
+import { LEVEL, QUAY, sides, wharfAt } from "./canal-dock.ts";
 import table from "./harbour.json" with { type: "json" };
-import type { Plot } from "./stock.ts";
+import type { Plot } from "./house-types.ts";
 
 type Spot = [x: number, y: number];
 export interface Stands {

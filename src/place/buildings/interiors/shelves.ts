@@ -4,7 +4,7 @@ import { goodsFor } from "./goods.ts";
 import { brookOf, groveOf, KERB, type Reach, type Tree, WATER } from "./grove.ts";
 import { type Island, laid, search } from "./islands.ts";
 import type { Plan, Story } from "./plan.ts";
-import { beside, panels } from "./sides.ts";
+import { beside, panels } from "./wall-panels.ts";
 
 export interface Green {
   trees: Tree[];

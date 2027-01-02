@@ -1,5 +1,5 @@
-import type { Tools } from "./made.ts";
-import type { Tint } from "./shell.ts";
+import type { Tools } from "./procedural-pieces.ts";
+import type { Tint } from "./triangle-buffer.ts";
 
 const OAK: Tint = [0.5, 0.33, 0.19],
   WOOD: Tint = [0.33, 0.2, 0.11],

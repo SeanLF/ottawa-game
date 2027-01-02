@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import { type Curves, type Feet, FIRM, LOOSE, planted } from "./turns.ts";
 
 const even = Array.from({ length: 25 }, (_, k) => k / 24),

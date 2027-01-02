@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { courted } from "./court.ts";
 import { blocks } from "./department.ts";
 import table from "./departments.json" with { type: "json" };
-import { dreamed } from "./dreamed.ts";
 import { fill, type Piece, type Put } from "./furnish.ts";
-import { names, shapeOf } from "./made.ts";
 import places from "./places.json" with { type: "json" };
 import { on, opened, type Plan, type Point, type Room, type Segment } from "./plan.ts";
+import { names, shapeOf } from "./procedural-pieces.ts";
+import { dreamed } from "./solarpunk-plan.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
   up = await fetch(`${CITY}/frame`).then(

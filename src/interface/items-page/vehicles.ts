@@ -3,11 +3,11 @@ import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
 import { beaconsOf } from "../../base/contracts/vehicles.ts";
 import type { Section } from "../../life/public-transport/coach.ts";
 import cityKinds from "../../life/public-transport/kinds.json" with { type: "json" };
-import { fallbackModel } from "../../life/traffic/fine-rules.ts";
+import { fallbackModel } from "../../life/traffic/detailed-car-rules.ts";
 import { lampOfModel } from "../../life/traffic/headlights.ts";
 import traffic from "../../life/traffic/traffic.json" with { type: "json" };
+import type { Vehicle } from "../../life/traffic/vehicle-renderer.ts";
 import { resting } from "../../life/traffic/wheel-parts.ts";
-import type { Vehicle } from "../../life/traffic/wheels.ts";
 import type { Exhibit } from "./layout.ts";
 import { centred, type Source } from "./source.ts";
 
@@ -104,11 +104,11 @@ const rowOf = async (kind: string): Promise<Vehicle> => {
   if (!had) {
     had = (async () => {
       if (kind === "bendy") {
-        const { bendy } = await import("../../life/public-transport/joint.ts");
+        const { bendy } = await import("../../life/public-transport/articulation.ts");
         return bendy;
       }
       if (kind === "bus" || kind === "citybus") {
-        const { busTake } = await import("../../life/public-transport/take.ts");
+        const { busTake } = await import("../../life/public-transport/bus-takeover.ts");
         return busTake.coach;
       }
       if ((TRAIN as readonly string[]).includes(kind)) return trainRow(kind);
@@ -135,7 +135,7 @@ const makeTrainSection = async (id: string): Promise<THREE.Object3D> => {
   const [sections, { coach }, { blinds }] = await Promise.all([
       fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
       import("../../life/public-transport/coach.ts"),
-      import("../../life/public-transport/blinds.ts"),
+      import("../../life/public-transport/destination-signs.ts"),
     ]),
     section = sections.find((s) => s.id === id);
   if (!section) throw new Error(`no train section ${id}`);
@@ -185,8 +185,8 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
       await Promise.all([
         import("three/addons/libs/meshopt_decoder.module.js"),
         import("three/addons/loaders/GLTFLoader.js"),
-        import("../../life/traffic/wheels.ts"),
-        import("../../life/traffic/fine.ts"),
+        import("../../life/traffic/vehicle-renderer.ts"),
+        import("../../life/traffic/detailed-cars.ts"),
         import("../../play/police/livery.ts"),
         import("three/tsl"),
       ]),

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Way } from "../../base/contracts/hint.ts";
-import { controlSets, resolve } from "../../base/controls/resolve.ts";
+import { controlSets, resolve } from "../../base/controls/bindings.ts";
 import sets from "../../base/controls/sets.json" with { type: "json" };
-import { type Told, tell } from "../../base/core/device-notice.ts";
+import { type Told, tell } from "../../base/core/input-device-notice.ts";
 import {
   all,
   type Counts,

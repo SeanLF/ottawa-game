@@ -1,10 +1,10 @@
 import type * as THREE from "three";
-import { unpack } from "../../base/asset-loading/packed.ts";
-import { holder } from "../../base/core/holder.ts";
+import { unpack } from "../../base/asset-loading/ktx2-loader.ts";
+import { holder } from "../../base/core/placeholder-texture.ts";
 import { phone } from "../../base/quality/settings.ts";
-import { type FineUniforms, fineUniforms } from "./fine.ts";
+import { type FineUniforms, fineUniforms } from "./face-detail.ts";
 import rows from "./heads.json" with { type: "json" };
-import { roomIn } from "./lent.ts";
+import { roomIn } from "./lending-pool.ts";
 
 export interface Head {
   uHead: THREE.IUniform<THREE.Texture | null>;

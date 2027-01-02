@@ -1,6 +1,6 @@
-import { atOnce } from "./bites.ts";
 import { boxOf } from "./grove.ts";
 import { on, type Plan, type Point, type Story } from "./plan.ts";
+import { atOnce } from "./run-generator.ts";
 
 interface Slat {
   x: number;

@@ -1,8 +1,8 @@
 import { ShapeUtils, Vector2 } from "three";
-import { letters } from "./extras.ts";
-import type { sheet } from "./sheet.ts";
-import { cross, unit } from "./sheet.ts";
-import { word } from "./word.ts";
+import { word } from "./extruded-text.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { cross, unit } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 

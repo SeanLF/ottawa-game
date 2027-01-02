@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { meetsPart, stuffOf } from "../../place/street/furniture/aimed.ts";
+import { meetsPart, stuffOf } from "../../place/street/furniture/aimed-surface.ts";
 import { guns } from "../../play/games/zombies/guns.ts";
 import { blades } from "../../play/melee/blades.ts";
-import { bitAt, ends, type Spill } from "./bits.ts";
-import { type Broken, broken, isSame, type Pane, packed, plainPane } from "./panes.ts";
-import { shots, things, type Worn, wears, windows } from "./rule.ts";
+import { shots, things, type Worn, wears, windows } from "./damage-rules.ts";
+import { bitAt, ends, type Spill } from "./debris-motion.ts";
+import { type Broken, broken, isSame, type Pane, packed, plainPane } from "./pane-breaking.ts";
 
 const strikes = (name: string, much: number, times: number, apart = 1): number | null => {
   let was: Worn | undefined;

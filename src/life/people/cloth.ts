@@ -1,7 +1,7 @@
 import { array, attribute, float, positionGeometry, uv, varying, vec2, vec3, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { ABOARD, BARE, FACEPAINT, GREY, ILL, WORN } from "./clothes.ts";
-import { hiddenCloth, wears } from "./garments.ts";
+import { hiddenCloth, wears } from "./clothing-masks.ts";
 import rows from "./wardrobe.json" with { type: "json" };
 
 type F = Node<"float">;

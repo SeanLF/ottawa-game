@@ -3,10 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DataUtils, Matrix4, Vector3 } from "three";
 import { frame } from "../../life/people/frame.ts";
-import { carriage, type Sheet } from "../games/zombies/carriage.ts";
+import { carriage, type Sheet } from "../games/zombies/gun-animations.ts";
 import { MOVES } from "../player/gait.ts";
+import { handsOf, rewrite, shiftOf } from "./body-builds.ts";
 import { fitting } from "./fit.ts";
-import { handsOf, rewrite, shiftOf } from "./fitted.ts";
 
 const FOLK = new URL("../../../builder/page/models/folk/", import.meta.url),
   here = existsSync(new URL(`${MOVES}.bones`, FOLK)),

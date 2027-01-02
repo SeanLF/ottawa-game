@@ -1,8 +1,8 @@
 import type { Map as Chart, GeoJSONSource, PointLike, SymbolLayerSpecification } from "maplibre-gl";
 import { among } from "../../base/city-styles/city.ts";
-import { toLngLat } from "../../base/core/frame.ts";
-import { say, words } from "../../base/core/words.ts";
-import { world } from "../../base/core/world.ts";
+import { toLngLat } from "../../base/core/map-frame.ts";
+import { say, words } from "../../base/core/translation.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { type Named, ROOMS } from "../../place/buildings/interiors/rooms.ts";
 
 const FROM = 14.8,

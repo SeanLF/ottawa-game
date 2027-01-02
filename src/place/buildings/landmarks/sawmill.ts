@@ -1,6 +1,6 @@
-import { frameOf, pen, sidesOf } from "./classic.ts";
+import { frameOf, pen, sidesOf } from "./classical-parts.ts";
 import { panel, spot, storey } from "./gothic.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

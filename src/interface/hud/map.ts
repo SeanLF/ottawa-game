@@ -1,12 +1,12 @@
 import type { MapSize } from "../../base/contracts/view.ts";
 import { input } from "../../base/core/controls.ts";
-import { northOffset } from "../../base/core/frame.ts";
-import { note, see, show } from "../../base/core/view.ts";
-import { world as playing } from "../../base/core/world.ts";
+import { northOffset } from "../../base/core/map-frame.ts";
+import { note, see, show } from "../../base/core/ui-store.ts";
+import { world as playing } from "../../base/core/world-settings.ts";
 import { phone } from "../../base/quality/settings.ts";
-import type { World } from "../browser-page/chrome.tsx";
-import type { chart, Hands } from "./chart.ts";
-import type { corner } from "./corner/corner.ts";
+import type { World } from "../browser-page/hud-mount.tsx";
+import type { corner } from "./corner/minimap.ts";
+import type { chart, Hands } from "./map-view.ts";
 import type { Plan } from "./places.ts";
 import type { Travel } from "./travel.ts";
 
@@ -145,20 +145,20 @@ export const miniMap = (world: World, travel: Travel) => {
     if (asked) return;
     asked = true;
     if (phone) {
-      const made = await import("./corner/corner.ts");
+      const made = await import("./corner/minimap.ts");
       attach();
       small = made.corner(world, element, pin, hands);
       if (see("map") === "large") bring();
       return;
     }
-    const made = await import("./chart.ts");
+    const made = await import("./map-view.ts");
     attach();
     drawn = made.chart(world, element, pin, hands);
   };
   const bring = (): void => {
     if (drawn || fetching || !small) return;
     fetching = true;
-    import("./chart.ts")
+    import("./map-view.ts")
       .then((made) => {
         if (!small || see("map") !== "large") return;
         glass = document.createElement("div");

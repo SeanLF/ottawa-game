@@ -17,23 +17,23 @@ import {
   vec3,
   vec4,
 } from "three/tsl";
-import { me, uni } from "../../base/core/core.ts";
-import { world } from "../../base/core/world.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { bonesIn } from "../../base/drawing/blocks/pose.ts";
-import { Surface } from "../../base/drawing/blocks/surface.ts";
-import { skies } from "../../place/nature/sky/skies.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { bonesIn } from "../../base/drawing/shader-nodes/bone-texture-skinning.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
+import { skies } from "../../place/nature/sky/live-sky.ts";
 import { backOf, CUT, MOST as FULL, MORE, type Near, nigh, picked } from "./aboard.ts";
-import { type Company, company } from "./bodies.ts";
 import { sheet } from "./closet.ts";
 import { fitted, flat } from "./cloth.ts";
 import { clothAt } from "./cloth-pattern.ts";
 import { ABOARD, chillOf, coated, rowOf, type Wear, wearOf } from "./clothes.ts";
+import { wears } from "./clothing-masks.ts";
 import { footwells } from "./footwell.ts";
-import { wears } from "./garments.ts";
-import { phones } from "./handy.ts";
+import { type Company, company } from "./instanced-people.ts";
 import { seatedPose } from "./person-pose.ts";
 import { dull } from "./person-surface.ts";
+import { phones } from "./phones.ts";
 import { chosen, headed, type Place } from "./sitting.ts";
 import { PIECE } from "./tailor.ts";
 

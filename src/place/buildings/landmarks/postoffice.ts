@@ -1,8 +1,8 @@
 import { WALL } from "../old-town/quay.ts";
 import { wallOf } from "./bridges.ts";
-import { frameOf, pen, sidesOf } from "./classic.ts";
+import { frameOf, pen, sidesOf } from "./classical-parts.ts";
 import { spot, storey } from "./gothic.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
 import { crest, hip } from "./wings.ts";
 
 type Point = number[];

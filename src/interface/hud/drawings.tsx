@@ -1,11 +1,11 @@
 import { cn } from "cn";
 import { type CSSProperties, type ReactNode, useId } from "react";
 import type { Way } from "../../base/contracts/hint.ts";
-import { cap } from "../../base/controls/caps.ts";
-import { isPadKey, keyOn } from "../../base/controls/family.ts";
-import { keyName } from "../../base/controls/resolve.ts";
+import { keyName } from "../../base/controls/bindings.ts";
+import { isPadKey, keyOn } from "../../base/controls/gamepad-types.ts";
+import { cap } from "../../base/controls/key-labels.ts";
 import { input } from "../../base/core/controls.ts";
-import { PadPicture } from "./pad.tsx";
+import { PadPicture } from "./gamepad-picture.tsx";
 import { useView } from "./view.ts";
 
 type Moves = Way["moves"];

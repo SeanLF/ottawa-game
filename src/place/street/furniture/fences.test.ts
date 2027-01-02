@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { overPost } from "../../../base/core/room.ts";
+import { overPost } from "../../../base/core/body-collision.ts";
 import { barrier, type Line, panels, run, without } from "./fences.ts";
 
 const bent: Line = [0, 150, 40, 11000, 100, 1000, 0, 0, 500];

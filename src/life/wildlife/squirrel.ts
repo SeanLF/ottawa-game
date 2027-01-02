@@ -1,9 +1,9 @@
-import { wrap } from "../../base/core/angle.ts";
-import type { Shown } from "./draw.ts";
-import { between, type Him, type Look, lookOf } from "./flock.ts";
-import { shapes } from "./loft.ts";
-import { eased, type Held, poseOf, type Stance } from "./pose.ts";
-import { type Stem, stemAt } from "./trunk.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { eased, type Held, poseOf, type Stance } from "./animal-poses.ts";
+import type { Shown } from "./animal-renderer.ts";
+import { shapes } from "./animal-shapes.ts";
+import { between, type Him, type Look, lookOf } from "./birds.ts";
+import { type Stem, stemAt } from "./tree-trunks.ts";
 import table from "./wild.json" with { type: "json" };
 
 type Pair = readonly number[];

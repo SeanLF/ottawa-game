@@ -16,10 +16,10 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { holes, smears, worst } from "../../src/life/people/hull.ts";
-import { looksOf, plainer } from "../../src/life/people/plainer.ts";
-import { io, shellOf } from "../../src/life/people/source.ts";
-import { KIND } from "../../src/life/traffic/lamps.ts";
+import { io, shellOf } from "../../src/life/people/gltf-source.ts";
+import { looksOf, plainer } from "../../src/life/people/mesh-simplify.ts";
+import { holes, smears, worst } from "../../src/life/people/silhouette-check.ts";
+import { KIND } from "../../src/life/traffic/lamp-roles.ts";
 import { type Extra, writer } from "./glb.ts";
 
 const [rides, set = "machines"] = process.argv.slice(2);

@@ -10,13 +10,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { say } from "../../base/core/words.ts";
-import { shelf } from "../../play/police/shelf.ts";
-import { factsOf } from "../hud/facts.ts";
+import { say } from "../../base/core/translation.ts";
+import { shelf } from "../../play/police/garage-storage.ts";
 import { Keys, Sf } from "../hud/glyphs.tsx";
-import { sceneOf } from "../hud/parts.tsx";
 import { Badge } from "../hud/ui/badge.tsx";
 import { Kbd } from "../hud/ui/kbd.tsx";
+import { sceneOf } from "../hud/ui-registry.tsx";
+import { factsOf } from "../hud/vehicle-stats.ts";
 import { useView } from "../hud/view.ts";
 import {
   aboutOf,
@@ -31,9 +31,9 @@ import {
   wants as wanted,
   wheel,
 } from "./index.ts";
-import { partOf } from "./quarters.ts";
 import { pages, type Slot } from "./slots.ts";
-import { begins, moves, RESTS, type Touch } from "./thumb.ts";
+import { begins, moves, RESTS, type Touch } from "./touch-gesture.ts";
+import { partOf } from "./wheel-sectors.ts";
 
 const ACROSS = 474,
   RIM = ACROSS / 2 - 6,

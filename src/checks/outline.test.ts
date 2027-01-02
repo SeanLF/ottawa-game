@@ -3,12 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { BufferAttribute, BufferGeometry, DoubleSide, Matrix4, Quaternion, Ray, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import settings from "../base/core/around.json" with { type: "json" };
-import { around, keepOut, type Outline } from "../base/core/around.ts";
-import { crestOf, nearRings } from "../base/core/crest.ts";
-import { shellOf } from "../life/people/source.ts";
+import settings from "../base/core/nearby-outlines.json" with { type: "json" };
+import { around, keepOut, type Outline } from "../base/core/nearby-outlines.ts";
+import { crestOf, nearRings } from "../base/core/roof-crest.ts";
+import { shellOf } from "../life/people/gltf-source.ts";
+import type { Mark } from "../place/buildings/building-models/landmark-marks.ts";
 import looks from "../place/buildings/landmarks/looks.json" with { type: "json" };
-import type { Mark } from "../place/buildings/shells/marks.ts";
 
 const MODELS = new URL("../../builder/page/models/", import.meta.url),
   LIST = new URL(`kit/parts-${looks.version}.json`, MODELS),

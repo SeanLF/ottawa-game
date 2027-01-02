@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import traffic from "../../../life/traffic/traffic.json" with { type: "json" };
-import { sirens } from "../../../play/player/calls.ts";
+import { sirens } from "../../../play/player/horn-and-siren.ts";
 import { table, whoOf } from "../../../play/police/drivers.ts";
 import { gives } from "../../../play/police/law.ts";
-import { rides } from "../../../play/police/taking.ts";
+import { rides } from "../../../play/police/vehicle-theft.ts";
 import { calledFor, lampsOf, leads, type Need, nearest, placeOf, rescue, truckFor, walksOff } from "./rescue.ts";
 
 const HIM = { x: 0, y: 0 },

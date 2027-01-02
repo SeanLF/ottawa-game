@@ -1,21 +1,22 @@
 import type * as THREE from "three";
 import { cityOf } from "../../../base/city-styles/city.ts";
-import { CELL, me, name, uni } from "../../../base/core/core.ts";
-import { missing } from "../../../base/core/missing.ts";
-import { oldWave, past } from "../../../base/core/past.ts";
-import type { Post, Topped } from "../../../base/core/room.ts";
-import { NOTHING } from "../../../base/core/solid.ts";
-import { world } from "../../../base/core/world.ts";
+import type { Post, Topped } from "../../../base/core/body-collision.ts";
+import { missing } from "../../../base/core/load-failure.ts";
+import { oldWave, past } from "../../../base/core/old-city-check.ts";
+import { CELL, me, name, uni } from "../../../base/core/runtime-globals.ts";
+import { NOTHING } from "../../../base/core/solid-volume.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { dreamed } from "../../../base/drawing/wave.ts";
 import { hallDoors } from "../../buildings/interiors/halls.ts";
 import { keeps } from "../../buildings/old-town/look.json";
-import { drives } from "../../ground/roads/roads.ts";
-import { potted } from "../../nature/plants/small.ts";
+import { drives } from "../../ground/roads/road-network.ts";
+import { potted } from "../../nature/plants/planters.ts";
 import { atWater, skateway } from "../../nature/water/skateway.ts";
-import { fenced } from "../../sport/courts/yards.ts";
-import { GLASS, type Met, meetsPart, type Triple } from "./aimed.ts";
+import { fenced } from "../../sport/courts/court-layouts.ts";
+import { GLASS, type Met, meetsPart, type Triple } from "./aimed-surface.ts";
 import bare from "./bare.json" with { type: "json" };
-import { covers } from "./covers.ts";
+import { type barrier, fencePosts, type Line, panelBarrier, panels, without } from "./fences.ts";
+import { covers } from "./ground-covers.ts";
 import {
   absent,
   bared,
@@ -27,18 +28,17 @@ import {
   takenOut,
   thingsOf,
   WAY,
-} from "./down.ts";
-import { type barrier, fencePosts, type Line, panelBarrier, panels, without } from "./fences.ts";
-import { fixtureGroup } from "./fixtures.ts";
+} from "./ground-obstacles.ts";
+import { type Group, stage } from "./instanced-items.ts";
+import { type Item, solids } from "./item-meshes.ts";
 import type { Fixture } from "./lamps.ts";
-import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./parts.ts";
-import { clearOf, inMonth, monthsOf, standing, under } from "./pieces.ts";
+import { fixtureGroup } from "./light-fixtures.ts";
+import { ALWAYS, displayAt, grouped, type Part, POOL, type Stand, standSpans } from "./part-layout.ts";
+import { clearOf, inMonth, monthsOf, standing, under } from "./random-picks.ts";
 import { benched } from "./seats.ts";
+import { lines, type Row, stock } from "./shape-catalogue.ts";
 import { FRONTS, signalStands } from "./signals.ts";
-import { single } from "./single.ts";
-import { type Item, solids } from "./solid.ts";
-import { type Group, stage } from "./stage.ts";
-import { lines, type Row, stock } from "./stock.ts";
+import { single } from "./single-object.ts";
 
 interface Block {
   i: number;

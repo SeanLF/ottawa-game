@@ -4,13 +4,13 @@ import { Mesh, MeshBasicMaterial, Vector3 } from "three";
 import { outlineOf } from "../../../base/contracts/arch.ts";
 import { arches, carve, fill, places, sizes } from "../../../base/contracts/cuts.ts";
 import { type Blueprint, doorsOf, placed, planOf } from "./blueprint.ts";
+import { opening } from "./door-side.ts";
+import { type Lane, lanes, outOf, sideOf } from "./doorway-lanes.ts";
+import { Mason, outlineOf as reveal } from "./geometry-builder.ts";
 import { HALLS } from "./halls.ts";
 import { hingeOf, jambsOf, turnOf } from "./hinge.ts";
-import { type Lane, lanes, outOf, sideOf } from "./lanes.ts";
-import { Mason, outlineOf as reveal } from "./mason.ts";
 import type { Point } from "./plan.ts";
-import { wings } from "./rotor.ts";
-import { opening } from "./side.ts";
+import { wings } from "./revolving-wings.ts";
 
 const MILLIMETRE = 0.001,
   SEAM = 0.011,

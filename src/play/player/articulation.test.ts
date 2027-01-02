@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyAt } from "../../base/core/room.ts";
+import { bodyAt } from "../../base/core/body-collision.ts";
 import { articulatedAngle } from "./articulation.ts";
 
 const from = { x: 0, y: 0, face: 0 };

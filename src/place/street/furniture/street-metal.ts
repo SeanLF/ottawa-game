@@ -1,9 +1,9 @@
 import type { BufferGeometry } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { join as joined } from "../../../base/drawing/shape.ts";
-import { GLASS } from "./aimed.ts";
-import { block, disc, GLOW, limb, PAINT, painted } from "./forms.ts";
+import { GLASS } from "./aimed-surface.ts";
 import { grounded, turned } from "./nordic-street-parts.ts";
+import { block, disc, GLOW, limb, PAINT, painted } from "./shape-primitives.ts";
 
 const RED = "#9c3a32",
   DARK_RED = "#7d2e28",

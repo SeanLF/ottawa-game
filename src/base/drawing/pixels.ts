@@ -1,6 +1,6 @@
 import type { Level } from "../asset-loading/astc.ts";
 import { spare, tablet, workerRest } from "../quality/settings.ts";
-import { resting } from "./resting.ts";
+import { resting } from "./idle-worker-pool.ts";
 
 export interface Pixels {
   data: Uint8Array<ArrayBuffer>;

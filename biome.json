@@ -80,7 +80,7 @@
       }
     },
     {
-      "includes": ["src/place/buildings/interiors/relief.ts"],
+      "includes": ["src/place/buildings/interiors/procedural-textures.ts"],
       "linter": {
         "rules": {
           "correctness": {

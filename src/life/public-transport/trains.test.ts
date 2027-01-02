@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { long, parts, places } from "./cars.ts";
 import { at, open, type Raw, rail, running, spot, TRAIN, TUNNEL } from "./timetable.ts";
+import { long, parts, places } from "./train-cars.ts";
 
 interface Rails extends Raw {
   edges: number[];

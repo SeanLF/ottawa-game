@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
-import type { Run } from "../../life/aircraft/run.ts";
-import { over } from "../../life/aircraft/stunts.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { over } from "../../life/aircraft/aerobatics.ts";
+import type { Run } from "../../life/aircraft/flying-physics.ts";
 
 const FADES = 6,
   TAKES = 0.35,

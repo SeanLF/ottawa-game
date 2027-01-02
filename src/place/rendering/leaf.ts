@@ -19,14 +19,14 @@ import {
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import type { LeafLook } from "../../base/contracts/leaf-looks.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import { plantSnow, treeCover } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { plantSnow, treeCover } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { crowned } from "./crown.ts";
 import { Leaf } from "./light.ts";
-import { ofObject } from "./own.ts";
-import { evenly } from "./sets.ts";
-import * as shapes from "./shapes.ts";
+import { ofObject } from "./object-colour.ts";
 import { air } from "./sky.ts";
+import { evenly } from "./texture-sets.ts";
+import * as shapes from "./vertex-animation.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

@@ -37,7 +37,7 @@ const ride = async (id: keyof typeof rides): Promise<THREE.Object3D> => {
   return centred(group);
 };
 const logs = async (): Promise<THREE.Object3D> => {
-  const { pile } = await import("../carried-loads/drawn.ts"),
+  const { pile } = await import("../carried-loads/load-piles.ts"),
     group = new THREE.Group(),
     row = loads.loads["timber-truck"] as never,
     places = [5, 4, 3].flatMap((many, high) =>
@@ -55,7 +55,7 @@ const logs = async (): Promise<THREE.Object3D> => {
 const painted = (geometry: THREE.BufferGeometry): THREE.Mesh =>
   new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }));
 const gun = async (id: GunId): Promise<THREE.Object3D> => {
-  const { gunShape } = await import("../../play/games/zombies/weapon.ts");
+  const { gunShape } = await import("../../play/games/zombies/weapon-models.ts");
   return centred(
     new THREE.Mesh(
       await gunShape(id),
@@ -64,17 +64,17 @@ const gun = async (id: GunId): Promise<THREE.Object3D> => {
   );
 };
 const tin = async (which: "aid" | "rounds" | "crate"): Promise<THREE.Object3D> => {
-  const shapes = await import("../../play/games/zombies/tins.ts");
+  const shapes = await import("../../play/games/zombies/supply-crates.ts");
   return centred(painted(shapes[which]()));
 };
 const bloom = async (): Promise<THREE.Object3D> => {
-  const { stalk, heart, petals } = await import("../../play/games/zombies/blooms.ts"),
+  const { stalk, heart, petals } = await import("../../play/games/zombies/flower-burst.ts"),
     group = new THREE.Group();
   group.add(painted(stalk()), painted(heart()), painted(petals()));
   return centred(group);
 };
 const marker = async (): Promise<THREE.Object3D> => {
-  const { marker: make } = await import("../../play/games/marker.ts"),
+  const { marker: make } = await import("../../play/games/objective-marker.ts"),
     group = new THREE.Group();
   make(group as unknown as THREE.Scene, "#c8202c").show({ x: 0, y: 0, name: "Flag" } as never, () => 0);
   return centred(group, true);
@@ -82,7 +82,7 @@ const marker = async (): Promise<THREE.Object3D> => {
 const embassy = async (): Promise<THREE.Object3D> => {
   const [{ flagpoles }, { flagCountries, flagRows, setFlagRow }] = await Promise.all([
       import("../../place/buildings/embassies/index.ts"),
-      import("../../base/drawing/blocks/flag.ts"),
+      import("../../base/drawing/shader-nodes/flag.ts"),
     ]),
     many = 5,
     { cloth, poles, flags } = flagpoles(many),
@@ -102,7 +102,7 @@ const embassy = async (): Promise<THREE.Object3D> => {
 const stair = async (): Promise<THREE.Object3D> => {
   const [{ stairs }, { flight }] = await Promise.all([
       import("../../place/ground/stairs/index.ts"),
-      import("../../place/ground/stairs/flight.ts"),
+      import("../../place/ground/stairs/stair-flight.ts"),
     ]),
     group = new THREE.Group(),
     far = -90000;
@@ -112,7 +112,7 @@ const stair = async (): Promise<THREE.Object3D> => {
 const hill = async (): Promise<THREE.Object3D> => {
   const [{ strung }, { treeOf }] = await Promise.all([
       import("../../place/street/festive-lights/index.ts"),
-      import("../../place/nature/plants/grove.ts"),
+      import("../../place/nature/plants/tree-beds.ts"),
     ]),
     tall = 8,
     wide = tall * shapes.maple.wide,

@@ -1,5 +1,5 @@
 import type { BufferGeometry } from "three";
-import { block, disc, WOOD } from "./forms.ts";
+import { block, disc, WOOD } from "./shape-primitives.ts";
 
 export interface ServiceTone {
   wood: string;

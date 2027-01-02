@@ -1,23 +1,23 @@
 import * as THREE from "three";
 import { input } from "../../../base/core/controls.ts";
-import { me, uni } from "../../../base/core/core.ts";
-import { sighted, strays } from "../../../interface/hud/sight.ts";
-import { breaks, type Harm, wronged } from "../../../life/damage/harm.ts";
-import { jolted, standing, stands } from "../../../life/damage/standing.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { sighted, strays } from "../../../interface/hud/crosshair.ts";
+import { breaks, type Harm, wronged } from "../../../life/damage/dents-and-panes.ts";
+import { jolted, standing, stands } from "../../../life/damage/parked-damage.ts";
 import type { Ride, Traffic } from "../../../life/traffic/traffic.ts";
-import { skies } from "../../../place/nature/sky/skies.ts";
+import { skies } from "../../../place/nature/sky/live-sky.ts";
 import { outOfReach, shaken } from "../../player/arms.ts";
-import { rumble } from "../../player/feel.ts";
-import { hold } from "../../player/hold.ts";
+import { rumble } from "../../player/haptics.ts";
+import { hold } from "../../player/held-item.ts";
 import { trained } from "../../skills/index.ts";
 import type { View } from "..";
-import { type Mover, splats } from "../paintball/splats.ts";
-import { firstMet } from "../shared/met.ts";
-import type { Hull } from "../shared/vehicles.ts";
-import { tempo } from "../tempo.ts";
-import { echoes } from "./bank.ts";
-import { blooms, PETALS } from "./blooms.ts";
-import { glare } from "./glare.ts";
+import { type Mover, splats } from "../paintball/paint-splats.ts";
+import { firstMet } from "../shared/first-hit.ts";
+import type { Hull } from "../shared/vehicle-list.ts";
+import { tempo } from "../slow-motion.ts";
+import { blooms, PETALS } from "./flower-burst.ts";
+import { echoes } from "./gun-sounds.ts";
+import { bloomed, dragged, nearest, pulled, spread, strayed } from "./gun-spread.ts";
 import {
   type Blow,
   type Body,
@@ -38,14 +38,14 @@ import {
   sprung,
   stepped,
   type Triple,
-} from "./gun.ts";
+} from "./gun-state.ts";
 import type { GunId, Piece } from "./guns.ts";
-import { type Bearer, marks } from "./marks.ts";
-import type { noise } from "./noise.ts";
-import { sparks } from "./sparks.ts";
-import { bloomed, dragged, nearest, pulled, spread, strayed } from "./steady.ts";
-import { type Stuff, strikes } from "./strikes.ts";
-import { weapon } from "./weapon.ts";
+import { type Stuff, strikes } from "./impact-effects.ts";
+import { sparks } from "./impact-particles.ts";
+import { type Bearer, marks } from "./laser-dots.ts";
+import type { noise } from "./melee-sounds.ts";
+import { glare } from "./muzzle-glare.ts";
+import { weapon } from "./weapon-models.ts";
 
 export interface Coach {
   x: number;

@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { onChip, opaque, upload } from "../core/core.ts";
+import { onChip, opaque, upload } from "../core/runtime-globals.ts";
 import { spare, tablet } from "../quality/settings.ts";
+import { empty } from "./compressed-textures.ts";
 import { fill } from "./fill.ts";
-import { empty } from "./holding.ts";
 
 export const photo = async (src: string, size = 0): Promise<THREE.Texture> => {
   if (!onChip()?.extensions.has("WEBGL_compressed_texture_astc")) return opaque(src, true, { size });

@@ -1,5 +1,5 @@
-import { uni } from "../../../base/core/core.ts";
-import type { Order, Person } from "../../../life/people/folk.ts";
+import { uni } from "../../../base/core/runtime-globals.ts";
+import type { Order, Person } from "../../../life/people/crowd.ts";
 import { alarm } from "../../../life/traffic/alarm.ts";
 
 const RUNS = 3.4,

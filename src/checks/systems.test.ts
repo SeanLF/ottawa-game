@@ -5,7 +5,7 @@ import { assembly, type Port } from "../base/core/system.ts";
 
 const STUBS: Record<string, string> = {
   "../../place/street/daily-schedule/index.ts": "export const lure = () => null, nooks = () => null;",
-  "../../place/sport/rinks/pools.ts": "export const inPool = () => false;",
+  "../../place/sport/rinks/pool-layouts.ts": "export const inPool = () => false;",
 };
 registerHooks({
   resolve: (specifier, context, next) =>
@@ -18,7 +18,7 @@ const [{ peopling }, { motoring }, { bussing }, people, traffic, city] = await P
   import("../life/traffic/system.ts"),
   import("../life/public-transport/system.ts"),
   import("../life/people/port.ts"),
-  import("../life/traffic/port.ts"),
+  import("../life/traffic/system-ports.ts"),
   import("../place/ground/city-blocks/port.ts"),
 ]);
 

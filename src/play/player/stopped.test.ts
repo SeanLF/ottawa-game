@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { boxClearances } from "../../base/core/solid.ts";
+import { boxClearances } from "../../base/core/solid-volume.ts";
 import { away, RIDES, rideRows } from "../../checks/ride-rows.ts";
+import type { Box } from "../../life/public-transport/bus-sightlines.ts";
 import type { Section } from "../../life/public-transport/coach.ts";
-import { coachBox } from "../../life/public-transport/coach-box.ts";
+import { coachBox } from "../../life/public-transport/coach-collider.ts";
 import kinds from "../../life/public-transport/kinds.json" with { type: "json" };
-import type { Box } from "../../life/public-transport/sight.ts";
 import traffic from "../../life/traffic/traffic.json" with { type: "json" };
-import { everyVehicle, type Hull } from "../games/shared/vehicles.ts";
+import { everyVehicle, type Hull } from "../games/shared/vehicle-list.ts";
 import { againstBoxes } from "./box-contact.ts";
 import { ON_FOOT } from "./hull.ts";
 import { nearbyScene } from "./nearby.ts";

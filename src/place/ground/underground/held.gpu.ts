@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { world } from "../../../base/core/world.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import { dig, held, part } from "./index.ts";
 
 test("tunnel wall rows stay shared until builders add a tunnel or cut a doorway", () => {

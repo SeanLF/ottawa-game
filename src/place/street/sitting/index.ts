@@ -1,12 +1,12 @@
 import { input } from "../../../base/core/controls.ts";
-import { me } from "../../../base/core/core.ts";
-import { happen } from "../../../base/core/happens.ts";
-import { hush, note, see } from "../../../base/core/view.ts";
-import { world } from "../../../base/core/world.ts";
+import { happen } from "../../../base/core/game-events.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { hush, note, see } from "../../../base/core/ui-store.ts";
+import { world } from "../../../base/core/world-settings.ts";
 import type { Player } from "../../../play/player/player.ts";
-import { hails } from "./hail.ts";
-import { type Aboard, banks, offered, type Seat } from "./places.ts";
-import { meant, twice, AGAIN as WAITS } from "./rest.ts";
+import { hails } from "./greetings.ts";
+import { type Aboard, banks, offered, type Seat } from "./seat-registry.ts";
+import { meant, twice, AGAIN as WAITS } from "./sit-poses.ts";
 
 const LATELY = 0.7,
   RUNS = 7,

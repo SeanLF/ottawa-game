@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { holes, standing, storeys } from "./front.ts";
-import { told } from "./known.ts";
-import { rows } from "./shape.ts";
+import { holes, standing, storeys } from "./facade.ts";
+import { rows } from "./house-schema.ts";
+import { told } from "./taught-houses.ts";
 
 test("no pier stands across a window, whatever the width of the wall", () => {
   let seen = 0;

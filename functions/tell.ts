@@ -1,4 +1,4 @@
-import { type Told, told } from "../src/interface/app/told.ts";
+import { type Told, told } from "../src/interface/app/note-schema.ts";
 
 interface Rows {
   bind: (...values: (string | number)[]) => Rows;

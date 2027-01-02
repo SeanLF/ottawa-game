@@ -1,9 +1,9 @@
 import place from "./airport.json" with { type: "json" };
-import type { Point, Sheet } from "./classic.ts";
-import { letters } from "./extras.ts";
+import type { Point, Sheet } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
 import { jetbridge } from "./jetbridge.ts";
-import { unit } from "./sheet.ts";
-import { word } from "./word.ts";
+import { unit } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
 
 const [ax, ay] = place.axis,
   [mx, my] = place.middle,

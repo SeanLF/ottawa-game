@@ -1,9 +1,9 @@
 import { MathUtils } from "three";
-import { wrap } from "../../../base/core/angle.ts";
+import { wrap } from "../../../base/core/angle-wrap.ts";
 import type { Kit, Laid, Stuff } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
 import { putSeat } from "./seats.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 export interface Tools {
   kit: Kit;

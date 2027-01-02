@@ -6,7 +6,7 @@ import { driverNameOf } from "../../base/contracts/vehicles.ts";
 import { rowOf } from "../../life/people/clothes.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import { alongOf, driverOf, lineOf, people, table, temperOf, whoOf } from "./drivers.ts";
-import { rides } from "./taking.ts";
+import { rides } from "./vehicle-theft.ts";
 
 const all = Array.from({ length: 4096 }, (_, own) => own),
   share = (of: (own: number) => boolean): number => all.filter(of).length / all.length,

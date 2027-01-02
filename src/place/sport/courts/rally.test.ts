@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dice } from "../../../base/core/chance.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
 import rules from "./courts.json" with { type: "json" };
 import { advance, ballAt, type Contact, joins, match, placeOf, type Swing, share, stanceOf, swings } from "./rally.ts";
 

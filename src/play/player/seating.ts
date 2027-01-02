@@ -1,7 +1,7 @@
 import { MathUtils } from "three";
-import { wrap } from "../../base/core/angle.ts";
-import { type Aboard, offered, type Seat } from "../../place/street/sitting/places.ts";
-import { alights, landing, leaves, onWay, WALKS, type Way } from "../../place/street/sitting/rest.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { type Aboard, offered, type Seat } from "../../place/street/sitting/seat-registry.ts";
+import { alights, landing, leaves, onWay, WALKS, type Way } from "../../place/street/sitting/sit-poses.ts";
 import { type Motion, parked } from "./move.ts";
 import rows from "./seating.json" with { type: "json" };
 

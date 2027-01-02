@@ -17,16 +17,16 @@ import {
   vec4,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { packed } from "../../../base/asset-loading/packed.ts";
-import { sineNode } from "../../../base/core/chance.ts";
-import { me } from "../../../base/core/core.ts";
+import { packed } from "../../../base/asset-loading/ktx2-loader.ts";
 import { json } from "../../../base/core/fetch.ts";
-import { low, styleAt } from "../../../base/design/compose.ts";
-import { styles } from "../../../base/design/styles.ts";
-import { dreamAt } from "../../../base/drawing/blocks/dream.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { sineNode } from "../../../base/core/hash-noise.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { styles } from "../../../base/design/building-styles.ts";
+import { low, styleAt } from "../../../base/design/facade-layout.ts";
+import { dreamAt } from "../../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import type { Block } from "../../ground/city-blocks/block.ts";
-import { type Mural, muralOn, type Picture, paintingOn } from "./gables.ts";
+import { type Mural, muralOn, type Picture, paintingOn } from "./gable-murals.ts";
 
 const woodOf = (k: Node<"float">): Node<"vec3"> =>
   k

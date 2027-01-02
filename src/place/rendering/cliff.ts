@@ -11,8 +11,8 @@ import {
   vec4,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import { spots, type World } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { spots, type World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import rules from "../ground/city-blocks/slope.json" with { type: "json" };
 
 type F = Node<"float">;

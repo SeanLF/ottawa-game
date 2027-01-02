@@ -1,7 +1,7 @@
-import { beneath, type Lanes, spotOf } from "./lanes.ts";
+import { beneath, type Lanes, spotOf } from "./doorway-lanes.ts";
 import { closing, on, type Point, type Room, type Segment, type Story } from "./plan.ts";
-import type { Shell, Tint } from "./shell.ts";
 import type { Look } from "./style.ts";
+import type { Shell, Tint } from "./triangle-buffer.ts";
 
 export const HEAD = 2.85;
 type Front = Look["front"];

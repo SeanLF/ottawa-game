@@ -10,20 +10,20 @@ import {
   vec3,
 } from "three/tsl";
 import { MeshBasicNodeMaterial, type Node } from "three/webgpu";
-import { me, uni } from "../../base/core/core.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { recorded } from "../../base/sound/recorded.ts";
-import { sounds } from "../../base/sound/sounds.ts";
-import { signals } from "../../place/street/street-life/signals.ts";
-import { solid } from "../flying/parts.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { recorded } from "../../base/sound/sample-events.ts";
+import { sounds } from "../../base/sound/synth.ts";
+import { signals } from "../../place/street/street-life/vehicle-lights.ts";
+import { solid } from "../flying/model-helpers.ts";
 import type { View } from "../games/index.ts";
-import type { Body, Part } from "../games/zombies/gun.ts";
-import { sirens } from "../player/calls.ts";
+import type { Body, Part } from "../games/zombies/gun-state.ts";
 import { covered as covers } from "../player/cover.ts";
 import { crouched } from "../player/crouch.ts";
-import { rod, soft, tinted } from "../rides/parts.ts";
-import { aside } from "./chase.ts";
-import { downed, type Flyer, type Him, hunted, NONE, type Top } from "./hunt.ts";
+import { sirens } from "../player/horn-and-siren.ts";
+import { rod, soft, tinted } from "../rides/mesh-helpers.ts";
+import { downed, type Flyer, type Him, hunted, NONE, type Top } from "./aerial-pursuit.ts";
+import { aside } from "./foot-pursuit.ts";
 import { LEAF } from "./livery.ts";
 
 const WHITE = 0xe9ebec,

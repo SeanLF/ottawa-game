@@ -1,5 +1,5 @@
 import type { Control } from "../../base/contracts/controls.ts";
-import { keyName } from "../../base/controls/resolve.ts";
+import { keyName } from "../../base/controls/bindings.ts";
 import raw from "./keycaps.json" with { type: "json" };
 
 interface Told {

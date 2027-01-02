@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { Shape as Outline, ShapeGeometry } from "three";
-import { empty, pack, packs } from "../../../../base/asset-loading/holding.ts";
+import { empty, pack, packs } from "../../../../base/asset-loading/compressed-textures.ts";
 import { join as joined, rod } from "../../../../base/drawing/shape.ts";
-import { painted, sheet } from "../forms.ts";
-import { PRINT } from "../print.ts";
+import { PRINT } from "../printed-faces.ts";
+import { painted, sheet } from "../shape-primitives.ts";
 import atlas from "./atlas.json" with { type: "json" };
 
 type SignOutline = "octagon" | "triangle" | "diamond" | "pentagon" | "disc" | "rectangle";

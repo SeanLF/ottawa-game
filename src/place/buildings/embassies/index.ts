@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { z } from "zod";
 import { modern } from "../../../base/city-styles/city.ts";
-import { keepOut } from "../../../base/core/around.ts";
-import { me, uni } from "../../../base/core/core.ts";
-import { world } from "../../../base/core/world.ts";
-import { flagField, flagMaterial, flagRows, setFlagRow } from "../../../base/drawing/blocks/flag.ts";
-import { drives, kerbs } from "../../ground/roads/roads.ts";
-import { drawnShape } from "../shells/drawn-shape.ts";
+import { keepOut } from "../../../base/core/nearby-outlines.ts";
+import { me, uni } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { flagField, flagMaterial, flagRows, setFlagRow } from "../../../base/drawing/shader-nodes/flag.ts";
+import { drives, kerbs } from "../../ground/roads/road-network.ts";
+import { drawnShape } from "../building-models/instance-shapes.ts";
 import data from "./embassies.json" with { type: "json" };
 import { catalogue, firstClear, type Ground, guarded, placed } from "./rules.ts";
 import guard from "./security.json" with { type: "json" };

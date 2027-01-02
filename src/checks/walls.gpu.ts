@@ -1,18 +1,18 @@
 import { mrt, output, roughness, vec3, velocity } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import { holder } from "../base/core/holder.ts";
-import { now } from "../base/drawing/blocks/now.ts";
+import { holder } from "../base/core/placeholder-texture.ts";
+import { now } from "../base/drawing/shader-nodes/frame-uniforms.ts";
+import { type World, wallSkin } from "../place/rendering/city-materials.ts";
 import { grassed } from "../place/rendering/grassed.ts";
 import { LampLighting } from "../place/rendering/lamplight.ts";
 import lights from "../place/rendering/lights.json" with { type: "json" };
-import { withRough } from "../place/rendering/mirrored.ts";
 import { mist } from "../place/rendering/mist.ts";
 import { cityWall, partWall } from "../place/rendering/openings.ts";
-import { loaded } from "../place/rendering/sets.ts";
+import { withRough } from "../place/rendering/screen-reflections.ts";
 import { twoShadows } from "../place/rendering/shadows.ts";
-import { lifted, place } from "../place/rendering/shapes.ts";
-import { type World, wallSkin } from "../place/rendering/skins.ts";
+import { loaded } from "../place/rendering/texture-sets.ts";
+import { lifted, place } from "../place/rendering/vertex-animation.ts";
 
 const size = 64;
 let renderer: THREE.WebGPURenderer;

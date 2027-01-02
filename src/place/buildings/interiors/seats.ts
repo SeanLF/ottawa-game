@@ -1,7 +1,7 @@
 import type { BufferGeometry } from "three";
-import { Mason } from "./mason.ts";
+import { Mason } from "./geometry-builder.ts";
 import data from "./seats.json" with { type: "json" };
-import type { Tint } from "./shell.ts";
+import type { Tint } from "./triangle-buffer.ts";
 
 export type SeatKind = "chair" | "stool" | "booth" | "pew" | "sofa" | "bench-back" | "bench-flat";
 type Range = readonly [number, number];

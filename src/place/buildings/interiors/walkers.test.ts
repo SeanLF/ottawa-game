@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { offPosts } from "../../../base/core/room.ts";
+import { offPosts } from "../../../base/core/body-collision.ts";
 import { walkersNear } from "./walkers.ts";
 
 const crowds = [

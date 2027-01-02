@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { attribute, mix, vec3 } from "three/tsl";
-import { me, uni } from "../../base/core/core.ts";
 import { response } from "../../base/core/fetch.ts";
-import { moves } from "../../base/drawing/blocks/moves.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import { acted, bonesIn } from "../../base/drawing/blocks/pose.ts";
-import { Surface } from "../../base/drawing/blocks/surface.ts";
-import { sendRows } from "../../base/drawing/rows.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { sendRows } from "../../base/drawing/buffer-updates.ts";
+import { acted, bonesIn } from "../../base/drawing/shader-nodes/bone-texture-skinning.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import { Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
 
 export type DogAct = "walk" | "run" | "stand" | "sniff" | "bite" | "jolt" | "fall";
 export interface Move {

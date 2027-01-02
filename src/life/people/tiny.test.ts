@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { DataUtils, type Matrix4, Quaternion, Vector3 } from "three";
 import { ages } from "../../play/character/ages.ts";
 import { croucher } from "../../play/player/croucher.ts";
-import { homes } from "../../play/police/home.ts";
-import { holder } from "./holds.ts";
+import { homes } from "../../play/police/escort-rules.ts";
+import { holder } from "./arm-poses.ts";
 import { person } from "./person.fixture.ts";
 import { TINY, tiny } from "./tiny.ts";
 

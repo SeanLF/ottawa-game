@@ -6,7 +6,7 @@ import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/exte
 import { MeshoptDecoder } from "meshoptimizer";
 import { LISTED } from "../../../base/city-styles/city.ts";
 import { all, known } from "../../../interface/command-wheel/slots.ts";
-import { heft, weightOf } from "../../../life/traffic/weight.ts";
+import { heft, weightOf } from "../../../life/traffic/vehicle-weight.ts";
 import { slotOf } from "../../../play/police/garage.ts";
 import {
   collection,

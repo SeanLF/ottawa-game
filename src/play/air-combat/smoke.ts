@@ -1,10 +1,10 @@
 import { attribute, mix, modelViewMatrix, smoothstep, step, texture, uv, varying, vec2, vec3, vec4 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { sineNode } from "../../base/core/chance.ts";
-import { pieces } from "../../base/drawing/blocks/billboard.ts";
-import { clouds } from "../../base/drawing/blocks/masks.ts";
-import { now } from "../../base/drawing/blocks/now.ts";
-import type { Point } from "./fight.ts";
+import { sineNode } from "../../base/core/hash-noise.ts";
+import { pieces } from "../../base/drawing/shader-nodes/billboard.ts";
+import { now } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { clouds } from "../../base/drawing/shader-nodes/masks.ts";
+import type { Point } from "./combat-rules.ts";
 
 export interface Puff {
   size: number;

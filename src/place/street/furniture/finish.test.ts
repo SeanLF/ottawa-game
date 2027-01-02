@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { box } from "../../../base/drawing/shape.ts";
 import { alphaOf, finished, finishOf, MARKS } from "./finish.ts";
-import { painted, WOOD } from "./forms.ts";
+import { painted, WOOD } from "./shape-primitives.ts";
 
 const lookOf = (alpha: number): number => Math.floor((alpha * 255) / 16 + 0.02),
   markOf = (alpha: number): number => Math.round(alpha * 255) % 16;

@@ -38,7 +38,7 @@ const entry =
     .map((l) => l.split(":"))
     .map(([from, names]) => `export { ${names} } from "./src/interface/hud/${from}";`)
     .join("\n") +
-  '\nexport { default as known } from "./src/interface/hud/known.json";\nexport { default as sizes } from "./src/place/buildings/interiors/doors.json";';
+  '\nexport { default as known } from "./src/interface/hud/known-places.json";\nexport { default as sizes } from "./src/place/buildings/interiors/doors.json";';
 const root = new URL("..", import.meta.url).pathname,
   looks = /\.(css|glsl|webp|png|woff2)(\?.*)?$|\?(worker|url)/;
 const bundle = await rolldown({

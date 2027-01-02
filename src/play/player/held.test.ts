@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { knocked } from "../rides/knock.ts";
+import { knocked } from "../rides/collision-bounce.ts";
 import { atWall, bumped, type Held } from "./contact.ts";
 import { parked, roll, rows, STEP, vehicles } from "./move.ts";
 

@@ -1,4 +1,4 @@
-import { farFromWalls } from "../../base/core/room.ts";
+import { farFromWalls } from "../../base/core/body-collision.ts";
 
 type Point = readonly [number, number];
 

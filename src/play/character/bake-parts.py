@@ -1,6 +1,6 @@
 """The parts that he is put together from: a head, its face alone, a top and trousers of each person of the library.
 Run: uv run --with pillow --with numpy python src/play/character/bake-parts.py <folder of the people> <folder for the pictures and raw shapes> [person ...]
-Afterwards src/play/character/bake-parts.ts packs the shapes. The rules of putting them together are in recipe.ts, join.ts, inks.ts and paint.ts."""
+Afterwards src/play/character/bake-parts.ts packs the shapes. The rules of putting them together are in appearance-recipe.ts, mesh-joining.ts, skin-tones.ts and texture-painting.ts."""
 
 import json
 import os
@@ -44,7 +44,7 @@ LABEL = {"Male_Adult_17": (0.518, 0.564, 0.497, 0.522)}
 VEST = "Male_Adult_07"
 """Whose hair is under cloth: all of it, or the crown. Their clothes are one piece from the neck to the feet, and they came after the middle of all heads was taken."""
 COVERS = RULES["covers"]
-"""Her dress is open down to the breast, for her scarf lies over it: sewn.ts closes it, and the neck above it is the one of this body."""
+"""Her dress is open down to the breast, for her scarf lies over it: cloth-sewing.ts closes it, and the neck above it is the one of this body."""
 THROAT = {"Female_Adult_06": "Female_Adult_08"}
 LUM = np.array([0.3, 0.59, 0.11])
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -589,7 +589,7 @@ def cloth(i):
             * (1 - np.maximum(top, low))
         )
     if i in THROAT:
-        """The opening of her dress has cloth too, for what sewn.ts closes it with."""
+        """The opening of her dress has cloth too, for what cloth-sewing.ts closes it with."""
         hole = (np.abs(u - 0.5) < 0.2) & (v > 0.36) & (v < 0.76) & ~area(label == 0, -3)
         p, top = (
             np.where(hole[..., None], filled(p, area(label == 0, -3).astype(float), (3, 8, 20, 50)), p),

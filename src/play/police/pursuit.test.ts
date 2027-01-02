@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { net, route } from "../player/route.ts";
-import { sees } from "./chase.ts";
-import { flees, town } from "./chased.ts";
+import { paceOf } from "./car-steering.ts";
+import { sees } from "./foot-pursuit.ts";
+import { flees, town } from "./getaway-simulation.ts";
 import { onward, wayTo } from "./lanes.ts";
-import { paceOf } from "./pilot.ts";
 import { begun, blow, type City, due, type Facts, type Him, nearest, next, open, pursued, rules } from "./pursuit.ts";
 
 const seeded = (n: number): (() => number) => {

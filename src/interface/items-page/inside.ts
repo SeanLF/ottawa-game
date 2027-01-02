@@ -128,7 +128,7 @@ export const insidePlan = (id: string): InsidePlan | null => {
 const makeFitting = async (kind: string): Promise<THREE.Object3D> => {
   const [{ fit }, { Mason }, { dressed }] = await Promise.all([
       import("../../place/buildings/interiors/fittings.ts"),
-      import("../../place/buildings/interiors/mason.ts"),
+      import("../../place/buildings/interiors/geometry-builder.ts"),
       import("../../place/buildings/interiors/surfaces.ts"),
     ]),
     size = FIT[kind]?.size ?? [1, 1],
@@ -178,7 +178,7 @@ const makeModel = async (file: string): Promise<THREE.Object3D> => (await loadMo
 
 const makePiece = async (piece: Piece): Promise<THREE.Object3D> => {
   if (piece.file.startsWith(MADE)) {
-    const { made } = await import("../../place/buildings/interiors/made.ts");
+    const { made } = await import("../../place/buildings/interiors/procedural-pieces.ts");
     return made(piece.id);
   }
   return makeModel(piece.file.startsWith("/") ? piece.file : `/models/shop/${piece.file}`);
@@ -193,7 +193,7 @@ const makeShop = async (id: string): Promise<THREE.Object3D> => {
 const makePlan = async (plan: Exclude<InsidePlan, { kind: "set" }>): Promise<THREE.Object3D> => {
   if (plan.kind === "fitting") return makeFitting(plan.id);
   if (plan.kind === "made") {
-    const { made } = await import("../../place/buildings/interiors/made.ts");
+    const { made } = await import("../../place/buildings/interiors/procedural-pieces.ts");
     return made(plan.id);
   }
   if (plan.kind === "model") return makeModel(plan.file);

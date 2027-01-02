@@ -1,8 +1,8 @@
-import { attribute, float, mix, smoothstep, step, vec2, vec3 } from "three/tsl";
+import { attribute, float, mix, smoothstep, step, vec3 } from "three/tsl";
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
-import type { World } from "../../base/drawing/blocks/weather.ts";
-import { pavingSkin } from "./skins.ts";
+import type { World } from "../../base/drawing/shader-nodes/weather-shader.ts";
+import { pavingSkin } from "./city-materials.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;
@@ -15,7 +15,7 @@ export const walked = (world: World, road: THREE.NodeMaterial, old: F): THREE.No
   const m = road as THREE.MeshStandardNodeMaterial,
     rim = attribute<"float">("rim", "float"),
     across = float(WALK).sub(rim).max(0),
-    walk = pavingSkin(world, "slab", vec2(attribute<"float">("along", "float"), across.add(1).negate())),
+    walk = pavingSkin(world, "slab"),
     on = step(rim, WALK).mul(old.oneMinus()),
     kerb = smoothstep(KERB, KERB + 0.01, across)
       .oneMinus()

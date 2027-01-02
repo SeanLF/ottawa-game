@@ -1,18 +1,18 @@
-import { CELL, name, sunWay } from "../../base/core/core.ts";
-import { world as city } from "../../base/core/world.ts";
-import { named as feasts } from "../../life/events/on.ts";
+import { CELL, name, sunWay } from "../../base/core/runtime-globals.ts";
+import { world as city } from "../../base/core/world-settings.ts";
+import { named as feasts } from "../../life/events/event-schedule.ts";
+import type { Sign } from "../../place/buildings/building-models/shop-signs.ts";
 import { HALLS } from "../../place/buildings/interiors/halls.ts";
 import { stepsOf } from "../../place/buildings/interiors/justice.ts";
 import { refusal } from "../../place/buildings/interiors/knock.ts";
 import { type Named, pointed, ROOMS, STALLS, type Stand } from "../../place/buildings/interiors/rooms.ts";
-import type { Sign } from "../../place/buildings/shells/signs.ts";
-import { contains, holds } from "../../place/ground/bridges/deckfloor.ts";
-import type { Deck, NamedDeck } from "../../place/ground/bridges/decks.ts";
-import { front, roomy, shut } from "../../place/ground/bridges/landing.ts";
-import type { World } from "../browser-page/chrome.tsx";
-import { away, beside, type Room, roomAt } from "./beside.ts";
+import type { Deck, NamedDeck } from "../../place/ground/bridges/bridge-decks.ts";
+import { contains, holds } from "../../place/ground/bridges/deck-floor.ts";
+import { front, roomy, shut } from "../../place/ground/bridges/ramp-landings.ts";
+import type { World } from "../browser-page/hud-mount.tsx";
 import { type Found, plain } from "./finder.ts";
-import { known } from "./known.ts";
+import { known } from "./known-places.ts";
+import { away, beside, type Room, roomAt } from "./proximity.ts";
 
 export interface Spot {
   x: number;

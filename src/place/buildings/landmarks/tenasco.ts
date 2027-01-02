@@ -1,8 +1,8 @@
 import { ShapeUtils, Vector2 } from "three";
-import { band, boulder, penOf } from "./bands.ts";
 import { PLACES } from "./kiweki.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
 import shapes from "./tenasco.json" with { type: "json" };
+import { band, boulder, penOf } from "./wall-bands.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

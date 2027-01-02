@@ -1,5 +1,5 @@
 import type { LayerSpecification } from "maplibre-gl";
-import type { Look } from "./look.ts";
+import type { Look } from "./map-style.ts";
 
 const today = {
   base: "#d9d2c5",

@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { useSyncExternalStore } from "react";
-import { world } from "../../base/core/world.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { Sf } from "../../interface/hud/glyphs.tsx";
+import { pure, ready } from "./appearance-recipe.ts";
 import { ones } from "./people.ts";
 import { pictureOf } from "./pictures.ts";
-import { pure, ready } from "./recipe.ts";
 
 export const Faces = ({ className, chosen }: { className?: string; chosen?: () => void }) => {
   const now = useSyncExternalStore(world.on, () => pure(world.get().who));

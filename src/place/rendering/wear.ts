@@ -12,7 +12,7 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import type { World } from "../../base/drawing/blocks/weather.ts";
+import type { World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import WEAR from "./wear.json" with { type: "json" };
 
 type V2 = Node<"vec2">;

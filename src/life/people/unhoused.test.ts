@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Sign } from "../../place/buildings/shells/signs.ts";
-import type { Order } from "./folk.ts";
+import type { Sign } from "../../place/buildings/building-models/shop-signs.ts";
+import type { Order } from "./crowd.ts";
+import { kindAt } from "./crowd-types.ts";
 import { fits, QUIET, ROWS } from "./habits.ts";
-import { kindAt } from "./kinds.ts";
 import { nooksOf } from "./nooks.ts";
 import { person } from "./person.fixture.ts";
 import { heeds, isHeld, isLow, LOW, resting, upright } from "./unhoused.ts";

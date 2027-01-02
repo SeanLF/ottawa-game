@@ -1,8 +1,8 @@
 import * as THREE from "three/webgpu";
 import { expect, test } from "vitest";
-import { keepsShaders } from "./kept.ts";
-import { unlessLeft } from "./left.ts";
-import type { Inner } from "./rest.ts";
+import { unlessLeft } from "./dispose-abandoned.ts";
+import type { Inner } from "./refresh-skipping.ts";
+import { keepsShaders } from "./shader-cache.ts";
 
 test("a drawn thing whose shape is released is forgotten, though its material lives on", async () => {
   const renderer = new THREE.WebGPURenderer({ antialias: false }),

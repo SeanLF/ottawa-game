@@ -1,10 +1,10 @@
 import type { BufferGeometry } from "three";
 import type { Kind } from "../../../base/design/item-kind.ts";
-import type { Row, Shape, Stock } from "../../street/furniture/stock.ts";
-import * as gas from "./gas.ts";
+import type { Row, Shape, Stock } from "../../street/furniture/shape-catalogue.ts";
 import kinds from "./kinds.json" with { type: "json" };
-import type { Site, Stand } from "./site.ts";
 import raw from "./sites.json" with { type: "json" };
+import * as gas from "./station-layout.ts";
+import type { Site, Stand } from "./station-sites.ts";
 
 const CELL = 128,
   MADE = { gas: { layout: gas.layout, shape: gas.shape, row: kinds.gas as unknown as gas.Row } };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { solidAt } from "../../../base/core/solid.ts";
+import { solidAt } from "../../../base/core/solid-volume.ts";
 import { gatePose } from "./gate-pose.ts";
 
 test("the court gate blocks across the entrance when shut and along the leaf when open", () => {

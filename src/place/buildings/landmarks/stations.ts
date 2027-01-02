@@ -1,7 +1,7 @@
-import { penOf } from "./bands.ts";
-import type { Point, Sheet } from "./classic.ts";
-import { letters } from "./extras.ts";
-import { word } from "./word.ts";
+import type { Point, Sheet } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
+import { letters } from "./roof-details.ts";
+import { penOf } from "./wall-bands.ts";
 
 const BOARD = [0.022, 0.028, 0.042],
   FRAME = [0.5, 0.51, 0.52],

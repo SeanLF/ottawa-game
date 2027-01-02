@@ -1,25 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestIn } from "../../../base/core/outlined.ts";
-import { clearOf } from "../../../base/core/room.ts";
+import { clearOf } from "../../../base/core/body-collision.ts";
+import { nearestIn } from "../../../base/core/outline-collision.ts";
 import { footed } from "../../../checks/feet.ts";
-import { passes } from "../../../play/player/room.ts";
+import { passes } from "../../../play/player/wall-clearance.ts";
 import { tradeOf } from "../../../play/shops/rules.ts";
-import { facet } from "../../ground/bridges/drape.ts";
+import { facet } from "../../ground/bridges/ribbon-geometry.ts";
 import { corrected } from "../../ground/city-blocks/shops.ts";
-import { table as day } from "../../street/daily-schedule/shape.ts";
-import { inTheWay } from "../../street/furniture/down.ts";
+import { table as day } from "../../street/daily-schedule/schedule-schema.ts";
 import { type Fences, run } from "../../street/furniture/fences.ts";
-import type { Stock } from "../../street/furniture/stock.ts";
-import { standing } from "../houses/lot.ts";
-import { outlines } from "../houses/outline.ts";
-import type { Sign } from "../shells/signs.ts";
+import { inTheWay } from "../../street/furniture/ground-obstacles.ts";
+import type { Stock } from "../../street/furniture/shape-catalogue.ts";
+import type { Sign } from "../building-models/shop-signs.ts";
+import { outlines } from "../houses/footprint-sides.ts";
+import { standing } from "../houses/house-lots.ts";
 import { apart, planOf as hallPlan } from "./blueprint.ts";
+import { ground as standsOf } from "./collision-posts.ts";
 import { courted } from "./court.ts";
+import { lanes } from "./doorway-lanes.ts";
 import type { Piece, Put } from "./furnish.ts";
 import { guests } from "./guests.ts";
 import { HALLS } from "./halls.ts";
-import { lanes } from "./lanes.ts";
 import { layout, planOf, sillAt } from "./layout.ts";
 import places from "./places.json" with { type: "json" };
 import { on, type Plan, type Point, type Segment } from "./plan.ts";
@@ -38,7 +39,6 @@ import {
   paged,
   premises,
 } from "./premises.ts";
-import { ground as standsOf } from "./rounds.ts";
 import { greets, tillAt } from "./till.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",

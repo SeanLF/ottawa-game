@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MARGIN, UNIT, WORDS } from "../distance/pieces.ts";
-import { beside, driveOf, gardenOf, type Home, lotsOf, outside, type Way } from "./garden.ts";
-import { crownsIn, square, squareOf, thingsIn } from "./things.ts";
+import { MARGIN, UNIT, WORDS } from "../distance/far-tiles.ts";
+import { crownsIn, square, squareOf, thingsIn } from "./yard-data.ts";
+import { beside, driveOf, gardenOf, type Home, lotsOf, outside, type Way } from "./yard-layout.ts";
 
 const file = (
   rows: [cell: number, x: number, y: number, kind: number, turn: number][],

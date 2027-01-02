@@ -1,6 +1,6 @@
-import { railEdges } from "../base/core/rail.ts";
-import { nearestPoint } from "../base/core/solid.ts";
-import type { Firm } from "../place/buildings/houses/sink.ts";
+import { nearestPoint } from "../base/core/solid-volume.ts";
+import { railEdges } from "../base/core/stair-rails.ts";
+import type { Firm } from "../place/buildings/houses/mesh-builder.ts";
 import type { Solid } from "../place/buildings/interiors/solids.ts";
 import { ADISOKE_EDGES, adisoke } from "../place/buildings/landmarks/adisoke.ts";
 import {
@@ -14,17 +14,17 @@ import {
   UPPER,
   UPPER_EDGES,
 } from "../place/buildings/landmarks/bridges.ts";
-import { CLIFF_DECKS, CLIFF_EDGES, cliff } from "../place/buildings/landmarks/cliff.ts";
+import { CLIFF_DECKS, CLIFF_EDGES, cliff } from "../place/buildings/landmarks/cliff-wall.ts";
 import { COLLEGE, COLLEGE_EDGES, college } from "../place/buildings/landmarks/college.ts";
 import { EDGES, DECKS as KIWEKI, kiweki } from "../place/buildings/landmarks/kiweki.ts";
+import type { sheet } from "../place/buildings/landmarks/mesh-sheet.ts";
 import { DECKS as PIDABAN, pidaban } from "../place/buildings/landmarks/pidaban.ts";
 import { office, PLACE } from "../place/buildings/landmarks/postoffice.ts";
-import type { sheet } from "../place/buildings/landmarks/sheet.ts";
 import { abutments } from "../place/ground/bridges/abutment.ts";
-import type { Deck } from "../place/ground/bridges/decks.ts";
+import type { Deck } from "../place/ground/bridges/bridge-decks.ts";
 import type { Edge } from "../place/ground/bridges/parapet.ts";
 import { RAILS, type RailKind, railOn, railsAlong, railsAmong, slopeOf } from "../place/ground/bridges/rails.ts";
-import { railings, type Spiral } from "../place/ground/stairs/spiral.ts";
+import { railings, type Spiral } from "../place/ground/stairs/spiral-geometry.ts";
 import { endsOf, railsOf } from "../play/player/rails.ts";
 import { type Difference, differences, type Triangle } from "./solids.ts";
 

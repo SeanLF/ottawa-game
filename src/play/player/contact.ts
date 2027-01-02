@@ -1,4 +1,4 @@
-import { overPost, type Post } from "../../base/core/room.ts";
+import { overPost, type Post } from "../../base/core/body-collision.ts";
 
 export interface Contact {
   cause: "wall" | "post" | "tree" | "car";

@@ -5,8 +5,8 @@ import { DataUtils, Matrix4, Vector3 } from "three";
 import { frame } from "../../life/people/frame.ts";
 import { rows } from "../player/move.ts";
 import { AGES, ages, facesAt } from "./ages.ts";
-import { type Bones, buildFor } from "./fitted.ts";
-import { choices, grown, pure, ready, recipe, settled } from "./recipe.ts";
+import { choices, grown, pure, ready, recipe, settled } from "./appearance-recipe.ts";
+import { type Bones, buildFor } from "./body-builds.ts";
 
 const WIDE = frame.bones.length * 12,
   FOLK = new URL("../../../builder/page/models/folk/", import.meta.url),

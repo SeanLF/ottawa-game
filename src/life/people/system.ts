@@ -1,21 +1,21 @@
-import { joined } from "../../base/core/joined.ts";
-import { outdoorStep } from "../../base/core/steps.ts";
+import { joined } from "../../base/core/append-all.ts";
+import { outdoorStep } from "../../base/core/frame-phases.ts";
 import type { System } from "../../base/core/system.ts";
 import { ground } from "../../place/ground/city-blocks/port.ts";
-import { inPool } from "../../place/sport/rinks/pools.ts";
+import { inPool } from "../../place/sport/rinks/pool-layouts.ts";
 import { lure, nooks } from "../../place/street/daily-schedule/index.ts";
-import { line } from "../public-transport/port.ts";
-import { street } from "../traffic/port.ts";
-import { bulk } from "./bolt.ts";
-import type { Folk } from "./folk.ts";
+import { line } from "../public-transport/bus-port.ts";
+import { street } from "../traffic/system-ports.ts";
+import type { Folk } from "./crowd.ts";
 import { chill, loads, riding, signed, still, uncovered, type Walkers, walkers } from "./port.ts";
+import { bulk } from "./runaway-horses.ts";
 
 const needs = { ground, street, line, still, loads, riding, signed, chill, uncovered };
 const NONE: never[] = [];
 
 export const peopling = (
-  folk: typeof import("./folk").folk,
-  life: Parameters<typeof import("./folk").folk>[0],
+  folk: typeof import("./crowd").folk,
+  life: Parameters<typeof import("./crowd").folk>[0],
 ): System<typeof needs, Folk, Walkers> => {
   let made: { readonly now: Folk | null } = { now: null };
   return {

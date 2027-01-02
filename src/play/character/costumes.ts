@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import { CUTS, FACEPAINT, type Wear, WORN } from "../../life/people/clothes.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import raw from "./costumes.json" with { type: "json" };

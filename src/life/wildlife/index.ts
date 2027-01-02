@@ -1,19 +1,22 @@
 import type * as THREE from "three";
 import { pick } from "../../base/city-styles/city.ts";
-import { me, uni } from "../../base/core/core.ts";
-import { happen } from "../../base/core/happens.ts";
-import { world } from "../../base/core/world.ts";
-import { recorded } from "../../base/sound/recorded.ts";
-import { sounds } from "../../base/sound/sounds.ts";
-import type { Under } from "../../base/sound/steps.ts";
-import { iceAt } from "../../place/sport/rinks/ice.ts";
-import { comesOut } from "../../place/street/daily-schedule/wait.ts";
+import { happen } from "../../base/core/game-events.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { world } from "../../base/core/world-settings.ts";
+import type { Under } from "../../base/sound/footsteps.ts";
+import { recorded } from "../../base/sound/sample-events.ts";
+import { sounds } from "../../base/sound/synth.ts";
+import { iceAt } from "../../place/sport/rinks/ice-sheets.ts";
+import { comesOut } from "../../place/street/daily-schedule/door-waiting.ts";
 import { runaway } from "../../place/street/street-life/runaway.ts";
-import { byGrave } from "../../play/police/grave.ts";
-import type { Person } from "../people/folk.ts";
+import { byGrave } from "../../play/police/war-memorial.ts";
+import type { Person } from "../people/crowd.ts";
 import { alarm } from "../traffic/alarm.ts";
-import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./beasts.ts";
-import { fauna, type Shown } from "./draw.ts";
+import { type Bite, mountOf, type Told } from "./animal-aggression.ts";
+import { awake, beasts, type Pack, prowls, type Range, settles, type Tells } from "./animal-habits.ts";
+import { poseOf } from "./animal-poses.ts";
+import { fauna, type Shown } from "./animal-renderer.ts";
+import { shapes } from "./animal-shapes.ts";
 import {
   between,
   birds,
@@ -30,13 +33,10 @@ import {
   settle,
   slot,
   steps,
-} from "./flock.ts";
-import { shapes } from "./loft.ts";
-import { poseOf } from "./pose.ts";
+} from "./birds.ts";
+import { comesAt, inView, meets, STAYS, type View, type Visit, visiting } from "./lookouts.ts";
 import { drey, habits, type Squirrel, scurry, type Tree, type Woods } from "./squirrel.ts";
-import { type Bite, mountOf, type Told } from "./temper.ts";
-import { stemOf } from "./trunk.ts";
-import { comesAt, inView, meets, STAYS, type View, type Visit, visiting } from "./visit.ts";
+import { stemOf } from "./tree-trunks.ts";
 import table from "./wild.json" with { type: "json" };
 
 interface Post extends Tree {

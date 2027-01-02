@@ -16,18 +16,18 @@ import {
 import type * as THREE from "three/webgpu";
 import type { Node } from "three/webgpu";
 import { lieOf } from "../../base/contracts/surfaces.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import { CELL } from "../../base/core/core.ts";
-import { dreamAt } from "../../base/drawing/blocks/dream.ts";
-import { named } from "../../base/drawing/blocks/named.ts";
-import { lying, spots, type World } from "../../base/drawing/blocks/weather.ts";
-import { ROUNDED } from "../ground/paving/lay.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { CELL } from "../../base/core/runtime-globals.ts";
+import { dreamAt } from "../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { named } from "../../base/drawing/shader-nodes/material-names.ts";
+import { lying, spots, type World } from "../../base/drawing/shader-nodes/weather-shader.ts";
+import { ROUNDED } from "../ground/paving/kerb-contours.ts";
+import { trodden } from "./city-materials.ts";
 import { cliff } from "./cliff.ts";
-import { floors } from "./floors.ts";
 import { Stuff } from "./light.ts";
-import { mended } from "./mended.ts";
-import { evenly, picture } from "./sets.ts";
-import { trodden } from "./skins.ts";
+import { mended } from "./road-repairs.ts";
+import { floors } from "./road-textures.ts";
+import { evenly, picture } from "./texture-sets.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

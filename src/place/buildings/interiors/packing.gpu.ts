@@ -1,8 +1,8 @@
 import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { able } from "../../../base/asset-loading/holding.ts";
+import { able } from "../../../base/asset-loading/compressed-textures.ts";
 import type { Laid } from "./fittings.ts";
-import { onGpu } from "./ongpu.ts";
+import { onGpu } from "./gpu-test-setup.ts";
 import { hung } from "./pictures.ts";
 import { plates, type Sign } from "./signs.ts";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { flyers } from "../flying/flight.ts";
+import { flyers } from "../flying/flight-physics.ts";
 import { flightRow, flightSeat, flightView } from "./flight-view.ts";
 
 test("the flight camera starts at its initial shot and samples speed even when time stands still", () => {

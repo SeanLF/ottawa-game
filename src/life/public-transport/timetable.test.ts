@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fits, fresh, keep, type Pace } from "./pace.ts";
 import rules from "./rules.json" with { type: "json" };
+import { fits, fresh, keep, type Pace } from "./schedule-keeping.ts";
 import { at, nearest, open, type Raw, running, spot, stay, type Timetable, when } from "./timetable.ts";
 
 const corner: Raw = {

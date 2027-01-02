@@ -13,9 +13,9 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { type Course, track } from "./course.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import { type Course, track } from "./course-geometry.ts";
 
 const ACROSS = 10,
   flood = uniform(0);

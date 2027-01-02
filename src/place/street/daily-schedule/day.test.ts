@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { crowd, draws, HOMES, wheels } from "./busy.ts";
-import { about, type Date3, easter, falls, ordinary, schoolbus } from "./date.ts";
-import { doorsOf, lingers, useOf } from "./doors.ts";
-import { seated } from "./seated.ts";
-import { table, USES, type Use } from "./shape.ts";
-import { lit, margins, next } from "./shut.ts";
+import { about, type Date3, easter, falls, ordinary, schoolbus } from "./calendar.ts";
+import { lit, margins, next } from "./closing-times.ts";
+import { crowd, draws, HOMES, wheels } from "./crowd-levels.ts";
+import { doorsOf, lingers, useOf } from "./door-traffic.ts";
+import { table, USES, type Use } from "./schedule-schema.ts";
+import { seated } from "./seating.ts";
 
 const on = (s: string): Date3 => {
     const [year, month, day] = s.split("-").map(Number);

@@ -20,14 +20,14 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { me, uni } from "../../base/core/core.ts";
-import { once } from "../../base/core/once.ts";
-import { moves as casting } from "../../base/drawing/blocks/moves.ts";
-import { type Placed, Surface } from "../../base/drawing/blocks/surface.ts";
-import { sendRows } from "../../base/drawing/rows.ts";
+import { once } from "../../base/core/load-once.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { sendRows } from "../../base/drawing/buffer-updates.ts";
+import { moves as casting } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import { type Placed, Surface } from "../../base/drawing/shader-nodes/surface-material.ts";
 import { brolly } from "./brolly-skin.ts";
-import { crowds } from "./crowds.ts";
 import FILES from "./prop-files.json" with { type: "json" };
+import { crowds } from "./scene-cache.ts";
 
 const PROPS = [
   "umbrella",

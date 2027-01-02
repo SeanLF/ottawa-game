@@ -1,4 +1,4 @@
-import type { Post } from "../../../base/core/room.ts";
+import type { Post } from "../../../base/core/body-collision.ts";
 
 export interface Crowd {
   level: number;

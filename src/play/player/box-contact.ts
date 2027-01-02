@@ -1,4 +1,4 @@
-import { type Box, offBoxes } from "../../base/core/room.ts";
+import { type Box, offBoxes } from "../../base/core/body-collision.ts";
 import type { Round } from "./hull.ts";
 import type { Motion } from "./move.ts";
 

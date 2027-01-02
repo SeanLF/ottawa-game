@@ -1,6 +1,6 @@
-import { frameOf, pen, type Sheet, sidesOf } from "./classic.ts";
+import { frameOf, pen, type Sheet, sidesOf } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
 import { arch, hood, pierced, type Skin, spot } from "./walls.ts";
-import { word } from "./word.ts";
 
 export const FRAME = frameOf(30.9, [581.7, 492.2]),
   FOOT = 66.05;

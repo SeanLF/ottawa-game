@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parts } from "./catalog.ts";
-import { shape } from "./parts.ts";
+import { shape } from "./module-geometry.ts";
 
 const all = [...Object.keys(parts), "Eave", "Gable"].flatMap((part) =>
   [true, false].map((plants) => {

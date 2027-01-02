@@ -1,21 +1,21 @@
 import { input } from "../../base/core/controls.ts";
-import { me, uni } from "../../base/core/core.ts";
-import { past } from "../../base/core/past.ts";
-import { see } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { see } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { WORN } from "../../life/people/clothes.ts";
-import type { Folk, Order, Person } from "../../life/people/folk.ts";
+import type { Folk, Order, Person } from "../../life/people/crowd.ts";
 import type { Parked } from "../../life/traffic/traffic.ts";
 import { BERTHS, type Berth } from "../../place/buildings/emergency-stations/stations.ts";
-import { remarks } from "../character/notices.ts";
-import { answers } from "../emotes/answers.ts";
+import { remarks } from "../character/costume-remarks.ts";
+import { answers } from "../emotes/crowd-replies.ts";
 import { crouched } from "../player/crouch.ts";
+import { inView } from "./despawn-rules.ts";
 import type { Site } from "./index.ts";
-import { witnessed } from "./leaves.ts";
-import { inView } from "./left.ts";
 import { dressed } from "./livery.ts";
 import { beat, manned, POSTS, type Post, table } from "./posts.ts";
-import { rides } from "./taking.ts";
+import { rides } from "./vehicle-theft.ts";
+import { witnessed } from "./wanted-level.ts";
 
 const carOf = (post: Post | Berth) => ("car" in post ? post.car : table.cars[post.dress]),
   ALL: readonly (Post | Berth)[] = [...POSTS, ...BERTHS];

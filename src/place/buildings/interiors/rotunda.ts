@@ -2,7 +2,7 @@ import type { Blueprint } from "./blueprint.ts";
 import type { Kit } from "./fittings.ts";
 import { type Arch, boss, facet, lancets, onArches, pointed, rib, soffits } from "./gothic.ts";
 import type { Point } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 type Room = Blueprint["rooms"][number];
 export type Fan = Extract<Room["ceiling"], { kind: "fan" }>;

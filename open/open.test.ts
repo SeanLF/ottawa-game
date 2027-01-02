@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import icons from "../src/interface/hud/icons.json" with { type: "json" };
-import { HOLDS } from "../src/play/games/zombies/grip.ts";
+import { HOLDS } from "../src/play/games/zombies/hand-grips.ts";
 import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
 import { headersFor, rulesOf } from "./headers.ts";
@@ -123,13 +123,13 @@ test("the public code follows every way in which a file names another, and holds
     all = closure(root, ["src/arrive.ts"]);
   for (const f of [
     "src/main.ts",
-    "src/base/drawing/blocks/garden.ts",
+    "src/base/drawing/shader-nodes/garden-shader.ts",
     "src/place/buildings/old-town/shopfront.ts",
-    "src/place/buildings/old-town/trades.ts",
+    "src/place/buildings/old-town/shop-trades.ts",
     "src/place/buildings/old-town/shops.json",
     "src/play/games/paintball/index.ts",
     "src/interface/hud/finder.worker.ts",
-    "src/interface/app/newer.ts",
+    "src/interface/app/update-prompt.ts",
   ])
     assert.ok(all.has(f), f);
   assert.deepEqual(
@@ -144,7 +144,9 @@ test("the pictures of a face, of hair and of clothes go with the edition that th
     assert.ok(callsOf(`folk/you-2-Male_Adult_08${part}`).includes("you-2"), part);
 });
 test("his arms go out for every way to hold something, whoever he is", () => {
-  const known = new Set(namesIn(readFileSync(new URL("../src/play/games/zombies/bearer.ts", import.meta.url), "utf8")));
+  const known = new Set(
+    namesIn(readFileSync(new URL("../src/play/games/zombies/npc-gunner.ts", import.meta.url), "utf8")),
+  );
   for (const holds of Object.keys(HOLDS))
     for (const name of [`arms-5-${holds}.glb`, `arms-6-${holds}-Female_Adult_01.glb`])
       assert.ok(

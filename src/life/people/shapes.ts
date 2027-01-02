@@ -15,8 +15,8 @@ import {
   Vector3,
 } from "three";
 import { rodBetween } from "../../base/drawing/shape.ts";
-import { KIND } from "../traffic/lamps.ts";
-import { heap } from "./source.ts";
+import { KIND } from "../traffic/lamp-roles.ts";
+import { heap } from "./gltf-source.ts";
 
 export interface AddOptions {
   kind?: number;

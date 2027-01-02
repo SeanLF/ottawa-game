@@ -1,4 +1,4 @@
-import type { Through } from "../passages/open.ts";
+import type { Through } from "../passages/passage-openings.ts";
 import { type Blueprint, type Box, cornersOf, doorsOf, placed } from "./blueprint.ts";
 import type { Point } from "./plan.ts";
 import type { Porch } from "./porches.ts";

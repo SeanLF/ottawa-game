@@ -1,7 +1,7 @@
 import { openOf, spotOf, walledAt } from "./doorline.ts";
 import type { Door, Plan, Point, Ramp, Segment } from "./plan.ts";
 import rows from "./rails.json" with { type: "json" };
-import type { Shell, Tint } from "./shell.ts";
+import type { Shell, Tint } from "./triangle-buffer.ts";
 
 export type RailKind = keyof typeof rows.kinds;
 export interface Rail {

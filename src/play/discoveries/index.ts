@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { cityOf } from "../../base/city-styles/city.ts";
-import { cap } from "../../base/controls/caps.ts";
-import { glyphs, keyOn } from "../../base/controls/family.ts";
-import { onHappen } from "../../base/core/happens.ts";
-import { post } from "../../base/core/toasts.ts";
-import { see } from "../../base/core/view.ts";
-import { say } from "../../base/core/words.ts";
-import { world } from "../../base/core/world.ts";
-import { on } from "../../life/events/on.ts";
-import { driftHint, driving } from "../rides/drift.ts";
+import { glyphs, keyOn } from "../../base/controls/gamepad-types.ts";
+import { cap } from "../../base/controls/key-labels.ts";
+import { onHappen } from "../../base/core/game-events.ts";
+import { post } from "../../base/core/toast-queue.ts";
+import { say } from "../../base/core/translation.ts";
+import { see } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { on } from "../../life/events/event-schedule.ts";
+import { driftHint, driving } from "../rides/drifting.ts";
 import hints from "./hints.json" with { type: "json" };
 import { line } from "./rules.ts";
 

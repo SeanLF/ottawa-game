@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ivec2, texture } from "three/tsl";
 import { DataTexture } from "three/webgpu";
-import { bonesIn } from "../../base/drawing/blocks/pose.ts";
+import { bonesIn } from "../../base/drawing/shader-nodes/bone-texture-skinning.ts";
 
 test("a body reads the longer table once a new move is taught, not the one it was made with", () => {
   const short = new DataTexture(new Uint8Array(4), 1, 1),

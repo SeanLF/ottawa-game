@@ -1,14 +1,14 @@
 import * as THREE from "three";
-import { me } from "../../../base/core/core.ts";
-import { happen } from "../../../base/core/happens.ts";
-import { see } from "../../../base/core/view.ts";
-import { world } from "../../../base/core/world.ts";
-import { offered } from "../../street/sitting/places.ts";
-import { asking } from "./asks.ts";
+import { happen } from "../../../base/core/game-events.ts";
+import { me } from "../../../base/core/runtime-globals.ts";
+import { see } from "../../../base/core/ui-store.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { offered } from "../../street/sitting/seat-registry.ts";
 import { gateOf, heightOf, placed, type Stage } from "./blueprint.ts";
-import { Mason } from "./mason.ts";
+import { barred, height, step as next, rests } from "./elevator-state.ts";
+import { Mason } from "./geometry-builder.ts";
+import { asking } from "./interact-prompt.ts";
 import type { Segment } from "./plan.ts";
-import { barred, height, step as next, rests } from "./ride.ts";
 import { faceOf, LEAF, leafUp, PROUD } from "./shaft.ts";
 
 const NEAR = 3.2,

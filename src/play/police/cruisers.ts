@@ -1,22 +1,22 @@
-import { me, uni } from "../../base/core/core.ts";
-import { note } from "../../base/core/view.ts";
-import { recorded } from "../../base/sound/recorded.ts";
-import { sounds } from "../../base/sound/sounds.ts";
-import type { Folk } from "../../life/people/folk.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { note } from "../../base/core/ui-store.ts";
+import { recorded } from "../../base/sound/sample-events.ts";
+import { sounds } from "../../base/sound/synth.ts";
+import type { Folk } from "../../life/people/crowd.ts";
 import type { Ride } from "../../life/traffic/traffic.ts";
-import { young } from "../character/who.ts";
-import { sirens } from "../player/calls.ts";
+import { young } from "../character/current-character.ts";
+import { sirens } from "../player/horn-and-siren.ts";
 import type { Net } from "../player/route.ts";
-import { aside, sees } from "./chase.ts";
-import { byGrave } from "./grave.ts";
+import { type Hull, paceOf } from "./car-steering.ts";
+import { aside, sees } from "./foot-pursuit.ts";
 import type { Site } from "./index.ts";
 import { byLane, lanesOf } from "./lanes.ts";
-import { type Hull, paceOf } from "./pilot.ts";
 import { table } from "./posts.ts";
 import { begun, type Car, type City, drops, type Him, pursued, rules } from "./pursuit.ts";
 import type { Body } from "./ram.ts";
 import { spikes } from "./spikes.ts";
 import { carries, kits, member } from "./squad.ts";
+import { byGrave } from "./war-memorial.ts";
 
 export interface Road {
   seen: boolean;

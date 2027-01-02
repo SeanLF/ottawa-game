@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { sections } from "../../play/character/sections.ts";
-import { type Entry, pages, seek } from "./entries.ts";
+import { sections } from "../../play/character/creator-tabs.ts";
 import { Sf } from "./glyphs.tsx";
+import { type Entry, pages, seek } from "./menu-search.ts";
 import { english } from "./places.ts";
-import { useSeen } from "./seen.ts";
 import { settings } from "./settings.tsx";
 import { NAMES } from "./tabs.ts";
 import { Button } from "./ui/button.tsx";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, CommandShortcut } from "./ui/command.tsx";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog.tsx";
 import { Kbd } from "./ui/kbd.tsx";
+import { useSeen } from "./visible-height.ts";
 
 export const Palette = ({ go }: { go: (to: Entry) => void }) => {
   const [open, setOpen] = useState(false),

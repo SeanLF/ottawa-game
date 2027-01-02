@@ -1,9 +1,9 @@
-import { way } from "../../base/core/ways.ts";
-import { say, words } from "../../base/core/words.ts";
+import { way } from "../../base/core/public-paths.ts";
+import { say, words } from "../../base/core/translation.ts";
 import doing from "./doing.json" with { type: "json" };
-import { filled, lineFor } from "./line.ts";
 import lines from "./lines.json" with { type: "json" };
-import { guess, keeps, kindOf, pastOf, read, recorder, seconds, stepOf, told } from "./pace.ts";
+import { guess, keeps, kindOf, pastOf, read, recorder, seconds, stepOf, told } from "./load-time-curve.ts";
+import { filled, lineFor } from "./progress-lines.ts";
 
 const PACE = "load times",
   LOOK = 250,

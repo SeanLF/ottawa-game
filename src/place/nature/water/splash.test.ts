@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ringAt, ringsOf, riseOf, wakeOf } from "./splash.ts";
-import { deepAt, swims } from "./swims.ts";
+import { deepAt, swims } from "./swimming.ts";
 
 const falls = (speed: number, size: number) => ({ x: 0, y: 0, z: 5, speed, size });
 test("a splash is larger the faster and the larger what falls in is, and slipping in makes none", () => {

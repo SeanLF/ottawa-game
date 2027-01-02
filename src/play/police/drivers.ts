@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { driverNameOf } from "../../base/contracts/vehicles.ts";
-import { chance } from "../../base/core/chance.ts";
+import { chance } from "../../base/core/hash-noise.ts";
 import { CUTS, rowOf } from "../../life/people/clothes.ts";
 import wardrobe from "../../life/people/wardrobe.json" with { type: "json" };
 import raw from "./drivers.json" with { type: "json" };

@@ -1,4 +1,4 @@
-import raw from "./marks.json" with { type: "json" };
+import raw from "./splash-render.json" with { type: "json" };
 
 export interface Splash {
   x: number;

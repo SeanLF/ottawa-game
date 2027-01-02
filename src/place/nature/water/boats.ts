@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { attribute } from "three/tsl";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
 import { type Hull, hulls, ribs } from "./hulls.ts";
-import { cutter } from "./police.ts";
-import { boats as strokes } from "./stroke.ts";
+import { boats as strokes } from "./paddle-rules.ts";
+import { cutter } from "./police-boat-model.ts";
 
 export type { Hull };
 

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { lathe } from "./old.ts";
-import type { sheet } from "./sheet.ts";
+import { lathe } from "./masonry-parts.ts";
+import type { sheet } from "./mesh-sheet.ts";
 import { cast } from "./statues.ts";
 
 const shapes = JSON.parse(readFileSync(new URL("./watchmen.json", import.meta.url), "utf8")),

@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stemIn } from "../src/checks/stem.ts";
-import { forms, table } from "../src/place/nature/plants/stand.ts";
+import { forms, table } from "../src/place/nature/plants/tree-forms.ts";
 
 const STEP = 0.04,
   TOP = 0.52,

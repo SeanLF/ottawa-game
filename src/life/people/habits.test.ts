@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { diceWide } from "../../base/core/chance.ts";
+import { diceWide } from "../../base/core/hash-noise.ts";
+import { HOLDS } from "./arm-poses.ts";
 import { ACTS } from "./elder.ts";
 import { doing, fits, kindFor, LEARNT, party, ROWS, SLOWED } from "./habits.ts";
-import { HOLDS } from "./holds.ts";
 import { MOVES } from "./moves.ts";
-import { MADE, WALKS as NIGHTS } from "./nightly.ts";
+import { MADE, WALKS as NIGHTS } from "./nightlife-animations.ts";
 import { ABOVE, BELOW } from "./parents.ts";
-import { ASKS } from "./press.ts";
+import { ASKS } from "./reporter-animations.ts";
 import { LOW, WALKS } from "./unhoused.ts";
 
 const many = (stand: boolean, hour: number, chill = 0, rain = 0) => {

@@ -2,10 +2,10 @@ import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 import { type City, cityOf, yearOf } from "../../base/city-styles/city.ts";
 import type { Receipt as Rows } from "../../base/contracts/board.ts";
-import { world } from "../../base/core/world.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { day } from "../../place/street/daily-schedule/index.ts";
-import { LEAF } from "./leaves.tsx";
 import papers from "./papers.json" with { type: "json" };
+import { LEAF } from "./wanted-leaves.tsx";
 
 interface Sheet {
   rows: Rows["rows"];

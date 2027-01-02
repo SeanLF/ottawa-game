@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestIn } from "../../../base/core/outlined.ts";
+import { nearestIn } from "../../../base/core/outline-collision.ts";
+import { ground as standsOf } from "./collision-posts.ts";
 import { drawing } from "./drawing.ts";
-import { dreamed } from "./dreamed.ts";
 import { guests } from "./guests.ts";
-import { shapeOf } from "./made.ts";
 import { on, type Plan, type Point, type Room, rules, type Segment, type Story } from "./plan.ts";
-import { ground as standsOf } from "./rounds.ts";
+import { shapeOf } from "./procedural-pieces.ts";
+import { dreamed } from "./solarpunk-plan.ts";
 import { walled } from "./walled.ts";
 import table from "./washrooms.json" with { type: "json" };
 import { washed } from "./washrooms.ts";

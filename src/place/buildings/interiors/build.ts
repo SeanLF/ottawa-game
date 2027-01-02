@@ -1,32 +1,32 @@
 import * as THREE from "three";
 import { attribute, texture, uv } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { dice } from "../../../base/core/chance.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { oneDrawing } from "../../../base/drawing/onecopy.ts";
-import { penFor } from "../../../base/quality/sheet.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
+import { oneDrawing } from "../../../base/drawing/free-after-upload.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import { penFor } from "../../../base/quality/picture-canvas.ts";
 import { stand as blank } from "../../rendering/blank.ts";
-import { type Sign as Drawn, draw, styleOf } from "../shells/signs.ts";
+import { type Sign as Drawn, draw, styleOf } from "../building-models/shop-signs.ts";
 import { greens, stall } from "./court.ts";
 import { blocks, columns, STORE } from "./department.ts";
 import { doorway } from "./doorway.ts";
+import type { Lanes } from "./doorway-lanes.ts";
 import { WASHROOMS } from "./drawing.ts";
 import { escalator } from "./escalators.ts";
 import { glazed, HEAD, headed, joined, outward, standing } from "./fronts.ts";
 import { awning, carpet, lanterns, parapet, roof, rug, stream } from "./garden.ts";
 import { beams } from "./grove.ts";
+import type { Put, Work } from "./incremental-loading.ts";
 import { BAND, type Ceiling, FIELD, lie } from "./lamps.ts";
-import type { Lanes } from "./lanes.ts";
+import { store } from "./mall-shops.ts";
 import { on, type Plan, type Point, type Segment, type Story } from "./plan.ts";
 import { type Leaf, leaves } from "./plants.ts";
 import { railing, storyRails } from "./railings.ts";
-import type { Put, Work } from "./ready.ts";
-import { Shell, type Spot, type Tint } from "./shell.ts";
 import type { Green } from "./shelves.ts";
-import { panels } from "./sides.ts";
-import { store } from "./store.ts";
 import { lookOf, type Style } from "./style.ts";
 import { board, tiled } from "./tiles.ts";
+import { Shell, type Spot, type Tint } from "./triangle-buffer.ts";
+import { panels } from "./wall-panels.ts";
 
 const SKY = 2.6,
   NAMES = 12,

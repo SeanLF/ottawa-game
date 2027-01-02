@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Signals } from "./shape-catalogue.ts";
 import { FRONTS, signalParts } from "./signals.ts";
-import type { Signals } from "./stock.ts";
 
 const EAST = 0,
   NORTH = Math.PI / 2,

@@ -3,8 +3,8 @@ import looks from "../../base/contracts/material-looks.json" with { type: "json"
 import rows from "../../place/buildings/houses/rows.json" with { type: "json" };
 import airport from "../../place/buildings/interiors/halls/airport.json" with { type: "json" };
 import type { Role } from "../../place/buildings/interiors/surface-rows.ts";
-import chain from "../../place/buildings/nordic/gen/data/chain.json" with { type: "json" };
-import slots from "../../place/buildings/nordic/gen/data/slots.json" with { type: "json" };
+import chain from "../../place/buildings/nordic/generator/data/chain.json" with { type: "json" };
+import slots from "../../place/buildings/nordic/generator/data/slots.json" with { type: "json" };
 
 type Face = { wall?: { made?: string; tone?: string }; frame?: string; ground?: { units?: { tone?: string }[] } };
 type HouseRow = { faces?: Face[] };

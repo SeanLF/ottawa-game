@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { wrap } from "../../base/core/angle.ts";
-import { known } from "../../interface/hud/known.ts";
-import { KINDS as TREES } from "../../place/nature/plants/kinds.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { known } from "../../interface/hud/known-places.ts";
+import { KINDS as TREES } from "../../place/nature/plants/tree-kinds.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
-import { away as absent } from "./away.ts";
-import type { Beast as Animal } from "./beasts.ts";
-import { awake, type Beast, beasts, escape, type Pack, prowls, type Range, settles, shyOf } from "./beasts.ts";
+import { biteOf, charge, mountOf } from "./animal-aggression.ts";
+import { FOUND, found, PELTS, pack as packed, unpack } from "./animal-finds.ts";
+import type { Beast as Animal } from "./animal-habits.ts";
+import { awake, type Beast, beasts, escape, type Pack, prowls, type Range, settles, shyOf } from "./animal-habits.ts";
+import { poseOf } from "./animal-poses.ts";
+import { curl, FAR, KINDS, LOFTED, loft, NEAR, PART, shapes, through, tipOf } from "./animal-shapes.ts";
 import {
   along,
   birds,
@@ -27,14 +30,11 @@ import {
   settle,
   slot,
   steps,
-} from "./flock.ts";
-import { FOUND, found, PELTS, pack as packed, unpack } from "./found.ts";
-import { curl, FAR, KINDS, LOFTED, loft, NEAR, PART, shapes, through, tipOf } from "./loft.ts";
-import { poseOf } from "./pose.ts";
+} from "./birds.ts";
+import { away as absent } from "./disabled-species.ts";
+import { clearTo, comesAt, inView, lookouts, meets, type View, type Visit, visiting } from "./lookouts.ts";
 import { drey, habits, refuge, scurry, type Woods } from "./squirrel.ts";
-import { biteOf, charge, mountOf } from "./temper.ts";
-import { stemAt, stemOf } from "./trunk.ts";
-import { clearTo, comesAt, inView, lookouts, meets, type View, type Visit, visiting } from "./visit.ts";
+import { stemAt, stemOf } from "./tree-trunks.ts";
 import table from "./wild.json" with { type: "json" };
 
 const DT = 1 / 30,

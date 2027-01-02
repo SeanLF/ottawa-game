@@ -1,6 +1,6 @@
 import * as THREE from "three";
+import { twin } from "./material-clone.ts";
 import { shortNormals } from "./normals.ts";
-import { twin } from "./twin.ts";
 
 export interface Held {
   bed: THREE.BatchedMesh;

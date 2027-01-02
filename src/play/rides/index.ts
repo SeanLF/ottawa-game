@@ -1,14 +1,14 @@
 import type * as THREE from "three";
-import { cycle, type Drawer } from "../player/cycle.ts";
+import { cycle, type Drawer } from "../player/bike-rider.ts";
 import type { Wheels } from "../player/move.ts";
-import { board } from "./board.ts";
-import { carriage } from "./carriage.ts";
+import { motor } from "./car-ride.ts";
+import { carriage } from "./cart-ride.ts";
 import { dogsled } from "./dogsled.ts";
 import { horse } from "./horse.ts";
 import { monowheel } from "./monowheel.ts";
-import { motor } from "./motor.ts";
 import { motorcycle } from "./motorcycle.ts";
 import { scooter } from "./scooter.ts";
+import { board } from "./skateboard.ts";
 import { skates } from "./skates.ts";
 import { skis } from "./skis.ts";
 import { snowmobile } from "./snowmobile.ts";

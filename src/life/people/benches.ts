@@ -1,14 +1,14 @@
 import type * as THREE from "three";
-import { me, uni } from "../../base/core/core.ts";
-import { past } from "../../base/core/past.ts";
-import { layers, world } from "../../base/core/world.ts";
-import { skies } from "../../place/nature/sky/skies.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { layers, world } from "../../base/core/world-settings.ts";
+import { skies } from "../../place/nature/sky/live-sky.ts";
 import { day } from "../../place/street/daily-schedule/index.ts";
-import { seatKey, sitterGone } from "../../place/street/sitting/gone.ts";
-import { banks, type Seat, SITS } from "../../place/street/sitting/places.ts";
-import { company } from "./bodies.ts";
+import { seatKey, sitterGone } from "../../place/street/sitting/hidden-sitters.ts";
+import { banks, type Seat, SITS } from "../../place/street/sitting/seat-registry.ts";
 import { chillOf } from "./clothes.ts";
 import { kindFor } from "./habits.ts";
+import { company } from "./instanced-people.ts";
 import { benchesOf, type Rester, resting } from "./resting.ts";
 
 const FAR = 60,

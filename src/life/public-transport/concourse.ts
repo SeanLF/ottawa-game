@@ -1,6 +1,6 @@
-import type { Stair } from "../../place/ground/stairs/flight.ts";
-import { carve } from "../../place/ground/underground/carve.ts";
-import type { Dug, Passage } from "../../place/ground/underground/dig.ts";
+import type { Stair } from "../../place/ground/stairs/stair-flight.ts";
+import { carve } from "../../place/ground/underground/cut-openings.ts";
+import type { Dug, Passage } from "../../place/ground/underground/passages.ts";
 import plan from "./concourse.json" with { type: "json" };
 
 export type Hall = (typeof plan.halls)[number];

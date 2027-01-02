@@ -1,6 +1,6 @@
 import { float, If, int, ivec2, Loop, normalGeometry, positionGeometry, vec3, vertexIndex } from "three/tsl";
 import type { Node, TextureNode } from "three/webgpu";
-import { EACH, MOVES, WIDE } from "./fine-layout.ts";
+import { EACH, MOVES, WIDE } from "./face-detail-layout.ts";
 
 type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;

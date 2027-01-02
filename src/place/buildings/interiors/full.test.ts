@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { serves } from "./court.ts";
-import { dreamed } from "./dreamed.ts";
 import { fill, type Piece } from "./furnish.ts";
 import { whole } from "./mall.ts";
 import { on, type Plan, type Segment } from "./plan.ts";
-import { beside, panels } from "./sides.ts";
+import { dreamed } from "./solarpunk-plan.ts";
+import { beside, panels } from "./wall-panels.ts";
 
 const CITY = process.env.CITY ?? "http://127.0.0.1:8318",
   up = await fetch(`${CITY}/frame`).then(

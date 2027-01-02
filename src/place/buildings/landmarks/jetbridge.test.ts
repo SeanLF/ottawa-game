@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import place from "./airport.json" with { type: "json" };
 import { jetbridge } from "./jetbridge.ts";
-import { sheet } from "./sheet.ts";
+import { sheet } from "./mesh-sheet.ts";
 
 const made = (row: number[], gate: number, fine: boolean) => {
   const s = sheet(row[0], row[1]);

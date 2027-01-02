@@ -1,15 +1,15 @@
 import { Map as Chart, type StyleSpecification, setWorkerUrl } from "maplibre-gl";
-import { bent } from "../../src/base/core/bent.ts";
-import type { Frame } from "../../src/base/core/frame.ts";
-import { lens } from "../../src/interface/hud/corner/lens.ts";
-import { type Mark, paint } from "../../src/interface/hud/corner/paint.ts";
-import { cornerOf, spotOf, squaresIn, THEN, type View } from "../../src/interface/hud/corner/place.ts";
-import type { Square } from "../../src/interface/hud/corner/rows.ts";
-import { type Packed, packed } from "../../src/interface/hud/corner/squares.ts";
-import { agedLook, dress, type Look, quiet } from "../../src/interface/hud/look.ts";
-import { markLayer, marksOf } from "../../src/interface/hud/marklayer.ts";
-import { then } from "../../src/interface/hud/then.ts";
-import { missing } from "../../src/place/buildings/old-town/stood.ts";
+import { bent } from "../../src/base/core/geo-projection.ts";
+import type { Frame } from "../../src/base/core/map-frame.ts";
+import { cornerOf, spotOf, squaresIn, THEN, type View } from "../../src/interface/hud/corner/map-coordinates.ts";
+import type { Square } from "../../src/interface/hud/corner/map-data-schema.ts";
+import { type Mark, paint } from "../../src/interface/hud/corner/map-painter.ts";
+import { type Packed, packed } from "../../src/interface/hud/corner/map-tiles.ts";
+import { lens } from "../../src/interface/hud/corner/map-view.ts";
+import { then } from "../../src/interface/hud/historic-map.ts";
+import { markLayer, marksOf } from "../../src/interface/hud/landmark-layer.ts";
+import { agedLook, dress, type Look, quiet } from "../../src/interface/hud/map-style.ts";
+import { missing } from "../../src/place/buildings/old-town/surviving-buildings.ts";
 
 export interface Shot {
   look: Look;

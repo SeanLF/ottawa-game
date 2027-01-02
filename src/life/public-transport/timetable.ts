@@ -1,6 +1,6 @@
-import { wrap } from "../../base/core/angle.ts";
-import { sunk } from "./cover.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import rules from "./rules.json" with { type: "json" };
+import { sunk } from "./tunnel-cover.ts";
 
 export interface Raw {
   day: string;

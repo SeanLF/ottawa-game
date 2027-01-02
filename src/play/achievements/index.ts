@@ -1,19 +1,19 @@
 import { climate } from "../../base/core/calendar.ts";
-import { me } from "../../base/core/core.ts";
-import { type Event, happen, onHappen } from "../../base/core/happens.ts";
-import { restoredAs } from "../../base/core/state.ts";
-import { post } from "../../base/core/toasts.ts";
-import { world } from "../../base/core/world.ts";
-import { lasts } from "../../base/sound/told.ts";
-import { metBefore } from "../character/meets.ts";
-import { glass } from "../drinking/state.ts";
-import { left } from "../saves/left.ts";
+import { type Event, happen, onHappen } from "../../base/core/game-events.ts";
+import { me } from "../../base/core/runtime-globals.ts";
+import { post } from "../../base/core/toast-queue.ts";
+import { world } from "../../base/core/world-settings.ts";
+import { restoredAs } from "../../base/core/world-state-schema.ts";
+import { lasts } from "../../base/sound/spoken-lines.ts";
+import { metBefore } from "../character/meeting-rules.ts";
+import { glass } from "../drinking/drink-state.ts";
+import { left } from "../saves/game-left.ts";
+import { begun, type Memory, watch } from "./event-detection.ts";
 import table from "./feats.json" with { type: "json" };
-import { type Heckle, heckled, QUIET } from "./heckle.ts";
 import remarks from "./heckles.json" with { type: "json" };
 import places from "./places.json" with { type: "json" };
 import { both, type Feat, far, type Going, raise, row, shape } from "./rules.ts";
-import { begun, type Memory, watch } from "./watch.ts";
+import { type Heckle, heckled, QUIET } from "./taunts.ts";
 
 const KEY = "feats",
   EVERY = 0.1,

@@ -6,12 +6,12 @@ import { basename, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { z } from "zod";
-import { addressOf, place, spotOf } from "../../src/interface/hud/corner/place.ts";
-import type { Row, Square } from "../../src/interface/hud/corner/rows.ts";
-import { quiet } from "../../src/interface/hud/look.ts";
-import { markLayer } from "../../src/interface/hud/marklayer.ts";
-import { thenLayers } from "../../src/interface/hud/then.ts";
-import old from "../../src/place/buildings/old-town/map.json" with { type: "json" };
+import { addressOf, place, spotOf } from "../../src/interface/hud/corner/map-coordinates.ts";
+import type { Row, Square } from "../../src/interface/hud/corner/map-data-schema.ts";
+import { thenLayers } from "../../src/interface/hud/historic-map.ts";
+import { markLayer } from "../../src/interface/hud/landmark-layer.ts";
+import { quiet } from "../../src/interface/hud/map-style.ts";
+import old from "../../src/place/buildings/old-town/bake-old-map.json" with { type: "json" };
 
 interface Point {
   x: number;
@@ -239,8 +239,8 @@ for (let y = y0; y <= y1; y += 1)
     }
   }
 writeFileSync(
-  join(here, "src/interface/hud/corner/rows.json"),
-  `${JSON.stringify({ why: "The layers of look.ts and then.ts as the corner map draws them, with the width of each line at every zoom step of place.json. `split` are the crowded squares that come in four quarters. Written by tools/corner/make.ts.", rows, groups, split })}\n`,
+  join(here, "src/interface/hud/corner/map-data-schema.json"),
+  `${JSON.stringify({ why: "The layers of map-style.ts and historic-map.ts as the corner map draws them, with the width of each line at every zoom step of place.json. `split` are the crowded squares that come in four quarters. Written by tools/corner/make.ts.", rows, groups, split })}\n`,
 );
 console.log(
   `${sizes.length} files, ${(sizes.reduce((a, b) => a + b, 0) / 1e6).toFixed(2)} MB, largest ${(Math.max(...sizes) / 1e3).toFixed(0)} KB, then ${(sizes[0] / 1e3).toFixed(0)} KB, ${groups.length} groups`,

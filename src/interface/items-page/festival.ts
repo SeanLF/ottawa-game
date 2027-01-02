@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import crews from "../../life/events/ribs/crews.json" with { type: "json" };
+import crews from "../../life/events/rib-fest/crews.json" with { type: "json" };
 import { centred } from "./source.ts";
 
 const nothing = (): number => 0;
 const barrier = async (many: number): Promise<THREE.Object3D> => {
-  const { barriers } = await import("../../life/events/mass/bars.ts");
+  const { barriers } = await import("../../life/events/crowd-days/crowd-barriers.ts");
   return centred(barriers(Array.from({ length: many }, (_, k) => [k * 2.5, 0, 0, 0] as const)), true);
 };
 const carving = async (name: string): Promise<THREE.Object3D> => {
   const [{ carvings }, { SNOW }] = await Promise.all([
       import("../../life/events/ice/index.ts"),
-      import("../../life/events/ice/plinths.ts"),
+      import("../../life/events/ice/snow-plinths.ts"),
     ]),
     group = new THREE.Group(),
     all = await carvings(group);
@@ -28,13 +28,13 @@ const flag = async (): Promise<THREE.Object3D> => {
   return centred(group, true);
 };
 const cloth = async (crew: number): Promise<THREE.Object3D> => {
-  const { cloths } = await import("../../life/events/ribs/cloths.ts"),
+  const { cloths } = await import("../../life/events/rib-fest/banners.ts"),
     group = new THREE.Group();
   (await cloths(group)).show([{ x: 0, y: 0, z: 0, turn: 0, crew }]);
   return centred(group);
 };
 const worn = async (row: number): Promise<THREE.Object3D> => {
-  const { worn: wearing } = await import("../../life/events/worn.ts"),
+  const { worn: wearing } = await import("../../life/events/worn-flags.ts"),
     group = new THREE.Group(),
     all = await wearing(group, {
       neck: () => [0, 1.5, 0],
@@ -48,17 +48,17 @@ const worn = async (row: number): Promise<THREE.Object3D> => {
   return centred(group);
 };
 const chisel = async (): Promise<THREE.Object3D> => {
-  const { tools } = await import("../../life/events/ice/tools.ts"),
+  const { tools } = await import("../../life/events/ice/carving-tools.ts"),
     group = new THREE.Group();
   tools(group).put(new THREE.Vector3(-0.15, 0, 0), new THREE.Vector3(0.15, 0, 0), 0, 0);
   return centred(group);
 };
 const sledge = async (): Promise<THREE.Object3D> => {
-  const { sheet, SHEETS } = await import("../../life/events/slides/look.ts");
+  const { sheet, SHEETS } = await import("../../life/events/snow-slides/look.ts");
   return centred(new THREE.Mesh(sheet(), new THREE.MeshStandardMaterial({ color: SHEETS[0], side: THREE.DoubleSide })));
 };
 const chalk = async (): Promise<THREE.Object3D> => {
-  const { marks } = await import("../../life/events/tug/index.ts");
+  const { marks } = await import("../../life/events/tug-of-war/index.ts");
   return centred(new THREE.Mesh(marks(nothing), new THREE.MeshStandardMaterial({ vertexColors: true })), true);
 };
 

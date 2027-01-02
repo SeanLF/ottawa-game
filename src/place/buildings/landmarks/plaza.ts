@@ -1,8 +1,8 @@
-import { dice } from "../../../base/core/chance.ts";
-import { frameOf, type Point, pen, type Sheet } from "./classic.ts";
-import { letters } from "./extras.ts";
-import { cross, unit } from "./sheet.ts";
-import { word } from "./word.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
+import { frameOf, type Point, pen, type Sheet } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
+import { cross, unit } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
 
 const GRANITE = [0.19, 0.19, 0.195],
   BLACK = [0.045, 0.045, 0.05],

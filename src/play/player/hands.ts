@@ -1,6 +1,6 @@
 import { input } from "../../base/core/controls.ts";
-import { me } from "../../base/core/core.ts";
-import { fingers } from "../../life/traffic/fingers.ts";
+import { me } from "../../base/core/runtime-globals.ts";
+import { fingers } from "../../life/traffic/pinch-gesture.ts";
 
 const EASE = 90;
 const SPREADS = 0.006,

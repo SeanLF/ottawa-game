@@ -1,23 +1,34 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { lots, me } from "../../../base/core/core.ts";
-import { uSeason } from "../../../base/core/values.ts";
-import { layers, world as settings } from "../../../base/core/world.ts";
-import { company } from "../../../life/people/bodies.ts";
-import { lay } from "../../ground/bridges/decks.ts";
-import { type Act, strideOf } from "../../nature/water/stride.ts";
+import { lots, me } from "../../../base/core/runtime-globals.ts";
+import { uSeason } from "../../../base/core/shared-uniforms.ts";
+import { layers, world as settings } from "../../../base/core/world-settings.ts";
+import { company } from "../../../life/people/instanced-people.ts";
+import { lay } from "../../ground/bridges/bridge-decks.ts";
+import { type Act, strideOf } from "../../nature/water/skate-stride.ts";
 import type { Laid } from "../../street/furniture/index.ts";
 import type { Fixture } from "../../street/furniture/lamps.ts";
-import { banks, SITS } from "../../street/sitting/places.ts";
-import { shod } from "../ski-slopes/shod.ts";
-import { type Built, build, type Rink } from "./build.ts";
-import { type Game, kickOff, play } from "./game.ts";
-import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice.ts";
+import { banks, SITS } from "../../street/sitting/seat-registry.ts";
+import { shod } from "../ski-slopes/footwear.ts";
+import { type Game, kickOff, play } from "./hockey-simulation.ts";
+import { boxOf, frostOf, kept, type Sheet, sheets } from "./ice-sheets.ts";
+import {
+  circle,
+  type Frame,
+  frameOf,
+  type Loop,
+  loopOf,
+  spotOf,
+  type Turner,
+  topOf,
+  widest,
+  world,
+} from "./loop-paths.ts";
 import places from "./places.json" with { type: "json" };
-import { raised } from "./pool.ts";
-import { pools, rimShows } from "./pools.ts";
+import { pools, rimShows } from "./pool-layouts.ts";
+import { type Built, build, type Rink } from "./rink-meshes.ts";
 import rules from "./rinks.json" with { type: "json" };
-import { circle, type Frame, frameOf, type Loop, loopOf, spotOf, type Turner, topOf, widest, world } from "./turn.ts";
+import { raised } from "./splash-pad.ts";
 
 interface Body {
   calm: boolean;

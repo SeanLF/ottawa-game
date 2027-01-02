@@ -1,27 +1,27 @@
 import { among, cityOf } from "../../base/city-styles/city.ts";
 import { input } from "../../base/core/controls.ts";
-import { me, uni } from "../../base/core/core.ts";
-import { past } from "../../base/core/past.ts";
-import { hush, note, see, show } from "../../base/core/view.ts";
-import { world } from "../../base/core/world.ts";
-import type { Folk, Person } from "../../life/people/folk.ts";
-import { utters } from "../../life/people/tongue.ts";
+import { past } from "../../base/core/old-city-check.ts";
+import { me, uni } from "../../base/core/runtime-globals.ts";
+import { hush, note, see, show } from "../../base/core/ui-store.ts";
+import { world } from "../../base/core/world-settings.ts";
+import type { Folk, Person } from "../../life/people/crowd.ts";
+import { utters } from "../../life/people/speech.ts";
+import type { Sign } from "../../place/buildings/building-models/shop-signs.ts";
 import type { Inside } from "../../place/buildings/interiors/index.ts";
 import { cities, kindOf } from "../../place/buildings/interiors/premises.ts";
-import { opens } from "../../place/buildings/interiors/street.ts";
-import type { Sign } from "../../place/buildings/shells/signs.ts";
-import { table as hours } from "../../place/street/daily-schedule/shape.ts";
-import { offered } from "../../place/street/sitting/places.ts";
-import { answers } from "../emotes/answers.ts";
+import { opens } from "../../place/buildings/interiors/street-shops.ts";
+import { table as hours } from "../../place/street/daily-schedule/schedule-schema.ts";
+import { offered } from "../../place/street/sitting/seat-registry.ts";
+import { answers } from "../emotes/crowd-replies.ts";
 import { purse } from "../money/index.ts";
 import { slotOf } from "../police/garage.ts";
-import { shelf } from "../police/shelf.ts";
-import { counter, type Pour, type Shop } from "./counter.ts";
-import { doorAt, wayOut } from "./doors.ts";
-import { kit } from "./kit.ts";
+import { shelf } from "../police/garage-storage.ts";
+import { counter, type Pour, type Shop } from "./checkout.ts";
 import { menuOf, never } from "./menus.ts";
-import { type Place, porch, type Spot } from "./porch.ts";
+import { kit } from "./owned-items.ts";
 import { clerkSays, deskAt, doorTrade, owned, table, tradeOf, used, type Ware } from "./rules.ts";
+import { doorAt, wayOut } from "./shop-doors.ts";
+import { type Place, porch, type Spot } from "./shopfront-spot.ts";
 
 const ARM = 4,
   LINE = 4000,

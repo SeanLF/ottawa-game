@@ -1,8 +1,8 @@
 import { RAILS, SEAT_TOP } from "../../ground/bridges/rails.ts";
-import { band, boulder, penOf } from "./bands.ts";
 import data from "./kiweki.json" with { type: "json" };
-import { lathe } from "./old.ts";
-import type { sheet } from "./sheet.ts";
+import { lathe } from "./masonry-parts.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { band, boulder, penOf } from "./wall-bands.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

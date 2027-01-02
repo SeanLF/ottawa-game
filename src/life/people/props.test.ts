@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MOVING } from "../../base/drawing/blocks/moves.ts";
+import { MOVING } from "../../base/drawing/shader-nodes/moving-objects.ts";
 
 const triangle = (): THREE.Group => {
   const g = new THREE.BufferGeometry();
@@ -22,7 +22,7 @@ test("a carried or pushed thing is drawn once and casts the real moving shadow a
   t.mock.method(GLTFLoader.prototype, "loadAsync", async () => ({ scene: triangle() }));
   t.mock.method(globalThis, "fetch", async () => Response.json({ bone: 0, people: { one: [[0], [0]] } }));
   const { props } = await import("./props.ts"),
-    { me, uni } = await import("../../base/core/core.ts"),
+    { me, uni } = await import("../../base/core/runtime-globals.ts"),
     scene = new THREE.Scene(),
     things = await props(scene),
     meshes = scene.children as THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>[];

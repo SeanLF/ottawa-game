@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import events from "../events.json" with { type: "json" };
-import laid from "../laid.json" with { type: "json" };
-import { CARVER, swung } from "./carver.ts";
-import { carvings } from "./carvings.ts";
-import { isCarved, plinthOf } from "./plinths.ts";
-import { whole } from "./solid.ts";
+import laid from "../layout-type.json" with { type: "json" };
+import { CARVER, swung } from "./carver-motion.ts";
+import { carvings } from "./carving-designs.ts";
+import { whole } from "./distance-shapes.ts";
+import { isCarved, plinthOf } from "./snow-plinths.ts";
 
 const named = (events as { pieces: { model?: string }[] }[])
   .flatMap((e) => e.pieces)

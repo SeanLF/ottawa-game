@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three/webgpu";
-import { compilePassObjects } from "./ahead.ts";
 import { CityMeshlets } from "./meshlets.ts";
+import { compilePassObjects } from "./shader-precompile.ts";
 
 test("shaders asked for ahead are those of every part, also of parts the eye does not see yet", async () => {
   const drawing = new CityMeshlets(() => null),

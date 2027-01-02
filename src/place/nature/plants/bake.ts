@@ -6,8 +6,8 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 import { attribute, dot, float, mix, texture as sampleTexture, uniform, uv, vec4 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from "three/webgpu";
-import { dice } from "../../../base/core/chance.ts";
-import { FRAMES, KINDS, type Kind, type Shape } from "./kinds.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
+import { FRAMES, KINDS, type Kind, type Shape } from "./tree-kinds.ts";
 
 type Leaf = [number, number, number, number, number, number];
 type Options = Tree["options"];

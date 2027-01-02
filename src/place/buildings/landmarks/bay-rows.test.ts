@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bays } from "./extras.ts";
+import { bays } from "./roof-details.ts";
 
 test("paired windows repeat on each storey and stop at the wall top", () => {
   const panes: number[][][] = [];

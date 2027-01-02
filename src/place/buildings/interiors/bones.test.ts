@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import table from "./bones.json" with { type: "json" };
 import { ANIMALS, curve, evenly, skeleton, skin } from "./bones.ts";
-import { Mason } from "./mason.ts";
+import { Mason } from "./geometry-builder.ts";
 
 const modes = table.modes as Record<string, string>;
 for (const [id, animal] of Object.entries(ANIMALS))

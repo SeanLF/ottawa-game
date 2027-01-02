@@ -1,4 +1,4 @@
-import { offSegment } from "../../../base/core/solid.ts";
+import { offSegment } from "../../../base/core/solid-volume.ts";
 import table from "./court.json" with { type: "json" };
 import type { Put } from "./furnish.ts";
 import { on, type Plan, type Point, type Room, type Segment, type Story } from "./plan.ts";

@@ -1,11 +1,11 @@
 import place from "./aberdeen.json" with { type: "json" };
-import { frameOf, pen, sidesOf } from "./classic.ts";
+import { frameOf, pen, sidesOf } from "./classical-parts.ts";
 import { cupola } from "./college.ts";
-import { letters } from "./extras.ts";
+import { word } from "./extruded-text.ts";
 import { pane, panel, pointed, reveal } from "./gothic.ts";
-import type { sheet } from "./sheet.ts";
+import type { sheet } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
 import { hood, pierced, spot } from "./walls.ts";
-import { word } from "./word.ts";
 
 type Point = number[];
 type Sheet = ReturnType<typeof sheet>;

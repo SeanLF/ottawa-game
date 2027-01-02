@@ -17,8 +17,8 @@ import {
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
 import type { Lies } from "../../base/contracts/surfaces.ts";
-import { chanceNode } from "../../base/core/chance.ts";
-import type { World } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import type { World } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { Stuff } from "./light.ts";
 import rows from "./stone.json" with { type: "json" };
 

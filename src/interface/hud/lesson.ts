@@ -1,11 +1,11 @@
 import { input } from "../../base/core/controls.ts";
-import { onHappen } from "../../base/core/happens.ts";
-import { see, show } from "../../base/core/view.ts";
-import { world as record } from "../../base/core/world.ts";
-import { jet } from "../../life/aircraft/jet.ts";
-import { sky } from "../../play/flying/sky.ts";
+import { onHappen } from "../../base/core/game-events.ts";
+import { see, show } from "../../base/core/ui-store.ts";
+import { world as record } from "../../base/core/world-settings.ts";
+import { jet } from "../../life/aircraft/parked-aircraft.ts";
+import { sky } from "../../play/flying/balloon-controls.ts";
 import { doable } from "../../play/tricks/rules.ts";
-import type { World } from "../browser-page/chrome.tsx";
+import type { World } from "../browser-page/hud-mount.tsx";
 import {
   type Counts,
   calm,
@@ -19,8 +19,8 @@ import {
   saved,
   skipped,
 } from "./guide.ts";
-import { learning } from "./learning.ts";
 import { away } from "./places.ts";
+import { learning } from "./tutorial-state.ts";
 
 const KEY = "guide",
   TRIP = 5,

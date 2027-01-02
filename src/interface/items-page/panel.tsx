@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { world } from "../../base/core/world.ts";
+import { world } from "../../base/core/world-settings.ts";
 import { Sf } from "../hud/glyphs.tsx";
 import { Button } from "../hud/ui/button.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../hud/ui/select.tsx";

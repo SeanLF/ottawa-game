@@ -18,10 +18,10 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { chanceNode } from "../../base/core/chance.ts";
-import { plantCover, plantSnow } from "../../base/drawing/blocks/weather.ts";
+import { chanceNode } from "../../base/core/hash-noise.ts";
+import { plantCover, plantSnow } from "../../base/drawing/shader-nodes/weather-shader.ts";
 import { Leaf } from "./light.ts";
-import * as shapes from "./shapes.ts";
+import * as shapes from "./vertex-animation.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

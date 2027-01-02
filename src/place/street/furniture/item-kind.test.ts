@@ -10,12 +10,12 @@ import { z } from "zod";
 import builderRaw from "../../../../builder/kinds.json" with { type: "json" };
 import { itemKind, itemKinds, type Kind, kindReaches } from "../../../base/design/item-kind.ts";
 import { siteShapes, withSites } from "../../buildings/petrol-stations/index.ts";
-import { fountainShapes } from "../fountains/shape.ts";
-import { FLOOD, GLOW } from "./forms.ts";
+import { fountainShapes } from "../fountains/fountain-shapes.ts";
+import { forms, madeOf, withWorks, works } from "./construction-works.ts";
 import { kindLight } from "./lamps.ts";
-import { codeOf, PRINT } from "./print.ts";
-import { type Row, type Shape, type Stock, stockLists, updateLights } from "./stock.ts";
-import { forms, madeOf, withWorks, works } from "./works.ts";
+import { codeOf, PRINT } from "./printed-faces.ts";
+import { type Row, type Shape, type Stock, stockLists, updateLights } from "./shape-catalogue.ts";
+import { FLOOD, GLOW } from "./shape-primitives.ts";
 
 const named = (kind: Kind) => kind.looks.flatMap(({ parts }) => parts.map(([name]) => name));
 const topOf = (shape: BufferGeometry): number => {

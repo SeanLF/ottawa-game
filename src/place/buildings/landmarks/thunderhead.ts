@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { lathe } from "./old.ts";
-import type { sheet } from "./sheet.ts";
+import { lathe } from "./masonry-parts.ts";
+import type { sheet } from "./mesh-sheet.ts";
 
 type Sheet = Omit<ReturnType<typeof sheet>, "put" | "bar"> & {
   put: (

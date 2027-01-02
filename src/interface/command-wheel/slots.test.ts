@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LISTED } from "../../base/city-styles/city.ts";
 import { STYLES } from "../../base/contracts/city.ts";
-import { latch, loose } from "../../base/controls/latch.ts";
 import sets from "../../base/controls/sets.json" with { type: "json" };
-import { gameOf } from "../../base/core/state.ts";
+import { latch, loose } from "../../base/controls/toggle-or-hold.ts";
+import { gameOf } from "../../base/core/world-state-schema.ts";
 import flyers from "../../play/flying/flyers.json" with { type: "json" };
+import { mayUse, roundHand } from "../../play/games/game-table.ts";
 import games from "../../play/games/games.json" with { type: "json" };
-import { mayUse, roundHand } from "../../play/games/register.ts";
 import rides from "../../play/player/rides.json" with { type: "json" };
-import { isDrawn } from "../hud/open.ts";
+import { isDrawn } from "../hud/icon-svg.ts";
 import {
   aimed,
   all,

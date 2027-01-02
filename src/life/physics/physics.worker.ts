@@ -1,6 +1,6 @@
 import * as R from "@dimforge/rapier3d-compat";
-import type { Tells, Told } from "./wire.ts";
-import { stage, warmed } from "./world.ts";
+import { stage, warmed } from "./simulation-setup.ts";
+import type { Tells, Told } from "./worker-messages.ts";
 
 const scope = self as unknown as {
   onmessage: ((e: MessageEvent<Told>) => void) | null;

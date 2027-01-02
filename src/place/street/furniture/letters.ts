@@ -1,5 +1,5 @@
 import { Shape as Outline, Path } from "three";
-import { cut, outline } from "./forms.ts";
+import { cut, outline } from "./shape-primitives.ts";
 
 const HIGH = 2.4,
   DEEP = 0.5,

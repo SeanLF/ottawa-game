@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { boatRow, type Helm } from "./boat-rules.ts";
 import { costs, dockAt, docks } from "./dock.ts";
-import { boatRow, type Helm } from "./helm.ts";
 
 const corners = ({ x, y, face }: Helm, long: number, wide: number): [number, number][] =>
   [

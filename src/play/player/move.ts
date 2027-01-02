@@ -1,10 +1,10 @@
-import { wrap } from "../../base/core/angle.ts";
-import { share } from "../../base/core/curve.ts";
-import type { Berth } from "../rides/aside.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import { share } from "../../base/core/easing.ts";
+import type { Knock } from "../rides/collision-bounce.ts";
+import type { Berth } from "../rides/dodge-rules.ts";
 import type { Team } from "../rides/gangline.ts";
-import type { Knock } from "../rides/knock.ts";
-import type { Footing, Ground, Need } from "../rides/needs.ts";
-import { rate, type Stroke, shaky, shove } from "../rides/stroke.ts";
+import { rate, type Stroke, shaky, shove } from "../rides/push-stroke.ts";
+import type { Footing, Ground, Need } from "../rides/surface-needs.ts";
 import type { Arms } from "./arms.ts";
 import { drive, type Engine } from "./drive.ts";
 import table from "./rides.json" with { type: "json" };

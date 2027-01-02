@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import artData from "../../../builder/art.json" with { type: "json" };
-import { hashText } from "../../base/core/chance.ts";
+import { hashText } from "../../base/core/hash-noise.ts";
+import { forms, works } from "../../place/street/furniture/construction-works.ts";
 import { sculptures } from "../../place/street/furniture/sculptures.ts";
 import { statues } from "../../place/street/furniture/statues.ts";
-import { forms, works } from "../../place/street/furniture/works.ts";
 import { buildingRows, buildingSource, dyedMesh, load } from "./buildings.ts";
 import type { Exhibit } from "./layout.ts";
 import type { Source } from "./source.ts";
@@ -184,7 +184,7 @@ const shapeOf = async (name: string): Promise<THREE.BufferGeometry> => {
   }
   let stock = SHAPES.get(name);
   if (!stock) {
-    stock = import("../../place/street/furniture/stock.ts")
+    stock = import("../../place/street/furniture/shape-catalogue.ts")
       .then(({ stock: loadStock }) => loadStock())
       .then(({ shapes }) => {
         const shape = shapes.get(name);

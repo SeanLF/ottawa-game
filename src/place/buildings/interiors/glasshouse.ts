@@ -1,6 +1,6 @@
 import type { Kit } from "./fittings.ts";
 import type { Point, Segment } from "./plan.ts";
-import type { Spot, Tint } from "./shell.ts";
+import type { Spot, Tint } from "./triangle-buffer.ts";
 
 const ROWS = 3,
   THICK = 0.07,

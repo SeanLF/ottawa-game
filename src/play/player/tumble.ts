@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import type { Thrown } from "../../life/physics/fallen.ts";
+import type { Thrown } from "../../life/physics/fallen-bodies.ts";
 
 export interface Tumble {
   thrown?: Thrown;

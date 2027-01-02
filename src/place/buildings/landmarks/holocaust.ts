@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { dice } from "../../../base/core/chance.ts";
-import { frameOf, pen } from "./classic.ts";
-import { letters } from "./extras.ts";
-import { cross, type sheet, unit } from "./sheet.ts";
-import { standing } from "./standing.ts";
-import { word } from "./word.ts";
+import { dice } from "../../../base/core/hash-noise.ts";
+import { frameOf, pen } from "./classical-parts.ts";
+import { word } from "./extruded-text.ts";
+import { cross, type sheet, unit } from "./mesh-sheet.ts";
+import { letters } from "./roof-details.ts";
+import { standing } from "./wall-panels.ts";
 
 type Sheet = ReturnType<typeof sheet>;
 type Point = number[];

@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
 import { z } from "zod";
-import { wrap } from "../../base/core/angle.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
 import raw from "./powers.json" with { type: "json" };
 
 const much = z.number().positive(),

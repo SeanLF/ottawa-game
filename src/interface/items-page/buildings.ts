@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { modelOf } from "../../base/asset-loading/binary.ts";
-import { layout, shape } from "../../place/buildings/petrol-stations/gas.ts";
+import { levelsOf, marks, startsOf } from "../../place/buildings/building-models/landmark-marks.ts";
+import { type Level, loadLevel } from "../../place/buildings/building-models/landmark-model.ts";
 import kinds from "../../place/buildings/petrol-stations/kinds.json" with { type: "json" };
-import type { Site } from "../../place/buildings/petrol-stations/site.ts";
 import sitesData from "../../place/buildings/petrol-stations/sites.json" with { type: "json" };
-import { type Level, loadLevel } from "../../place/buildings/shells/landmark-model.ts";
-import { levelsOf, marks, startsOf } from "../../place/buildings/shells/marks.ts";
-import rows from "../app/buildings.json" with { type: "json" };
+import { layout, shape } from "../../place/buildings/petrol-stations/station-layout.ts";
+import type { Site } from "../../place/buildings/petrol-stations/station-sites.ts";
+import rows from "../app/building-lookup.json" with { type: "json" };
 import type { Exhibit } from "./layout.ts";
 import type { Source } from "./source.ts";
 

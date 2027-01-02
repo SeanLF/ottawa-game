@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import type { Shape } from "../../place/nature/beach/things.ts";
+import type { Shape } from "../../place/nature/beach/net-and-towels.ts";
+import type { Sport as CourtSport } from "../../place/sport/courts/court-lines.ts";
 import courts from "../../place/sport/courts/courts.json" with { type: "json" };
-import type { Sport as CourtSport } from "../../place/sport/courts/marks.ts";
-import type { Sport as PitchSport, Place } from "../../place/sport/pitches/marks.ts";
+import type { Sport as PitchSport, Place } from "../../place/sport/pitches/pitch-lines.ts";
 import pitches from "../../place/sport/pitches/pitches.json" with { type: "json" };
-import type { Rink } from "../../place/sport/rinks/build.ts";
-import pools from "../../place/sport/rinks/pools.json" with { type: "json" };
+import pools from "../../place/sport/rinks/pool-layouts.json" with { type: "json" };
+import type { Rink } from "../../place/sport/rinks/rink-meshes.ts";
 import rinks from "../../place/sport/rinks/rinks.json" with { type: "json" };
 import type { Exhibit } from "./layout.ts";
 import { sized } from "./sized.ts";
@@ -54,7 +54,7 @@ const yardOf = (sport: CourtSport) => {
   };
 };
 const court = async (sport: CourtSport): Promise<THREE.Object3D> => {
-  const [{ build }] = await Promise.all([import("../../place/sport/courts/build.ts")]),
+  const [{ build }] = await Promise.all([import("../../place/sport/courts/court-meshes.ts")]),
     yard = yardOf(sport),
     made = build(yard, flat);
   if (!made) throw new Error(`no ${sport} court`);
@@ -63,10 +63,10 @@ const court = async (sport: CourtSport): Promise<THREE.Object3D> => {
 };
 const netOf = async (sport: CourtSport): Promise<THREE.Object3D> => {
   const [{ net }, netting, { heap }, { built }] = await Promise.all([
-      import("../../place/sport/courts/build.ts"),
+      import("../../place/sport/courts/court-meshes.ts"),
       import("../../place/sport/courts/netting.ts"),
-      import("../../place/nature/water/sweep.ts"),
-      import("../../place/nature/water/stone.ts"),
+      import("../../place/nature/water/extruded-banks.ts"),
+      import("../../place/nature/water/shore-meshes.ts"),
     ]),
     h = heap(),
     n = netting.netting();
@@ -78,11 +78,11 @@ const netOf = async (sport: CourtSport): Promise<THREE.Object3D> => {
   return centred(group, true);
 };
 const gate = async (): Promise<THREE.Object3D> => {
-  const { leaf, look } = await import("../../place/sport/courts/gate.ts");
+  const { leaf, look } = await import("../../place/sport/courts/court-gates.ts");
   return centred(new THREE.Mesh(leaf(false), look));
 };
 const pitch = async (sport: PitchSport): Promise<THREE.Object3D> => {
-  const { build } = await import("../../place/sport/pitches/build.ts"),
+  const { build } = await import("../../place/sport/pitches/pitch-meshes.ts"),
     place: Place = {
       sport,
       at: [0, 0],
@@ -97,8 +97,8 @@ const pitch = async (sport: PitchSport): Promise<THREE.Object3D> => {
 };
 const rink = async (kind: Rink["kind"]): Promise<THREE.Object3D> => {
   const [{ build }, { loopOf }] = await Promise.all([
-      import("../../place/sport/rinks/build.ts"),
-      import("../../place/sport/rinks/turn.ts"),
+      import("../../place/sport/rinks/rink-meshes.ts"),
+      import("../../place/sport/rinks/loop-paths.ts"),
     ]),
     ring = rectangle(30, 15),
     made = build(
@@ -111,8 +111,8 @@ const rink = async (kind: Rink["kind"]): Promise<THREE.Object3D> => {
 };
 const pool = async (name: string): Promise<THREE.Object3D> => {
   const [{ pools: all }, { raised }] = await Promise.all([
-      import("../../place/sport/rinks/pools.ts"),
-      import("../../place/sport/rinks/pool.ts"),
+      import("../../place/sport/rinks/pool-layouts.ts"),
+      import("../../place/sport/rinks/splash-pad.ts"),
     ]),
     found = all.find((one) => one.name === name);
   if (!found) throw new Error(`no pool ${name}`);
@@ -120,8 +120,8 @@ const pool = async (name: string): Promise<THREE.Object3D> => {
 };
 const icecross = async (): Promise<THREE.Object3D> => {
   const [{ pieces }, { track }] = await Promise.all([
-      import("../../place/sport/ice-cross/build.ts"),
-      import("../../place/sport/ice-cross/course.ts"),
+      import("../../place/sport/ice-cross/track-structure.ts"),
+      import("../../place/sport/ice-cross/course-geometry.ts"),
     ]),
     group = new THREE.Group();
   for (const piece of pieces(track)) group.add(piece);
@@ -130,7 +130,7 @@ const icecross = async (): Promise<THREE.Object3D> => {
 const trail = async (): Promise<THREE.Object3D> => {
   const [{ ribbon, pisteSkin }, { covered }] = await Promise.all([
       import("../../place/sport/ski-slopes/index.ts"),
-      import("../../place/sport/ski-slopes/lines.ts"),
+      import("../../place/sport/ski-slopes/piste-data.ts"),
     ]),
     at: [number, number][] = [
       [-10, 0],
@@ -146,7 +146,7 @@ const trail = async (): Promise<THREE.Object3D> => {
   return centred(new THREE.Mesh(geometry, pisteSkin()), true);
 };
 const beach = async (shape: Shape): Promise<THREE.Object3D> => {
-  const things = await import("../../place/nature/beach/things.ts"),
+  const things = await import("../../place/nature/beach/net-and-towels.ts"),
     cloth = things.canvas(),
     group = new THREE.Group();
   for (const geometry of things.shapes()[shape]) group.add(new THREE.Mesh(geometry, cloth));

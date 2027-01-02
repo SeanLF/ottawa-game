@@ -1,4 +1,4 @@
-import { drawnSteps, pieces } from "../../../base/core/rail.ts";
+import { drawnSteps, pieces } from "../../../base/core/stair-rails.ts";
 import type { Plan, Point, Ramp, Segment } from "./plan.ts";
 import { RAILS, railingsOf } from "./railings.ts";
 

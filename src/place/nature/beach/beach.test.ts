@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { busy, planOf, rally, strolling } from "./plan.ts";
-import { type Beach, edges, inside, REACH, type Sands, toWater } from "./shore.ts";
+import { type Beach, edges, inside, REACH, type Sands, toWater } from "./sand-areas.ts";
+import { busy, planOf, rally, strolling } from "./sunbather-layout.ts";
 
 const beach: Beach = {
   name: "Test",

@@ -17,25 +17,21 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { packed } from "../../../base/asset-loading/packed.ts";
-import { CELL, me, uni } from "../../../base/core/core.ts";
+import { packed } from "../../../base/asset-loading/ktx2-loader.ts";
+import type { Post, Topped } from "../../../base/core/body-collision.ts";
 import { json } from "../../../base/core/fetch.ts";
-import type { Post, Topped } from "../../../base/core/room.ts";
-import { uSeason } from "../../../base/core/values.ts";
-import { world } from "../../../base/core/world.ts";
-import { dreamAt } from "../../../base/drawing/blocks/dream.ts";
-import { now } from "../../../base/drawing/blocks/now.ts";
-import { Surface } from "../../../base/drawing/blocks/surface.ts";
-import { chalkFade, frostCover } from "../../../base/drawing/blocks/weather.ts";
+import { CELL, me, uni } from "../../../base/core/runtime-globals.ts";
+import { uSeason } from "../../../base/core/shared-uniforms.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { dreamAt } from "../../../base/drawing/shader-nodes/dream-height-shader.ts";
+import { now } from "../../../base/drawing/shader-nodes/frame-uniforms.ts";
+import { Surface } from "../../../base/drawing/shader-nodes/surface-material.ts";
+import { chalkFade, frostCover } from "../../../base/drawing/shader-nodes/weather-shader.ts";
 import { type Block, maskOf } from "../../ground/city-blocks/block.ts";
-import { skies } from "../../nature/sky/skies.ts";
-import { banks } from "../sitting/places.ts";
-import { benches } from "./bench.ts";
-import { children } from "./children.ts";
-import { crewOf, type Hand } from "./crew.ts";
-import { BENCH, type Bench, type Fixtures, fixturesIn } from "./fixtures.ts";
-import { ice } from "./ice.ts";
-import { type Lantern, lanternsOf } from "./lanterns.ts";
+import { skies } from "../../nature/sky/live-sky.ts";
+import { banks } from "../sitting/seat-registry.ts";
+import { benches } from "./art-benches.ts";
+import { BENCH, type Bench, type Fixtures, fixturesIn } from "./art-fixtures.ts";
 import {
   apart,
   beside,
@@ -48,9 +44,13 @@ import {
   NEAR,
   type Spot,
   spaced,
-} from "./places.ts";
+} from "./art-spots.ts";
+import { children } from "./children.ts";
+import { crewOf, type Hand } from "./drawing-hands.ts";
+import { ice } from "./ice-sculptures.ts";
+import { type Lantern, lanternsOf } from "./lanterns.ts";
 import spots from "./spots.json" with { type: "json" };
-import { begin, weathered } from "./weather.ts";
+import { begin, weathered } from "./wash-away.ts";
 
 interface Land {
   height: (x: number, y: number) => number | null;

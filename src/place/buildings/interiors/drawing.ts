@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
-import { frontOf, openOf, spotOf } from "./lanes.ts";
+import { frontOf, openOf, spotOf } from "./doorway-lanes.ts";
 import type { Plan, Plate, Point } from "./plan.ts";
 
 type Part = "hall" | "room" | "stairs" | "door" | "name";

@@ -1,5 +1,5 @@
-import { wrap } from "../../base/core/angle.ts";
-import type { Rush } from "./dash.ts";
+import { wrap } from "../../base/core/angle-wrap.ts";
+import type { Rush } from "./fast-travel.ts";
 
 import rows from "./trip.json" with { type: "json" };
 

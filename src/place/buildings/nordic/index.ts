@@ -1,20 +1,20 @@
 import * as THREE from "three";
 import { cityOf, shows } from "../../../base/city-styles/city.ts";
 import type { Tile } from "../../../base/contracts/answers.ts";
-import { floats, stands, uni } from "../../../base/core/core.ts";
-import { way } from "../../../base/core/ways.ts";
-import { world } from "../../../base/core/world.ts";
-import { resting } from "../../../base/drawing/resting.ts";
+import { way } from "../../../base/core/public-paths.ts";
+import { floats, stands, uni } from "../../../base/core/runtime-globals.ts";
+import { world } from "../../../base/core/world-settings.ts";
+import { resting } from "../../../base/drawing/idle-worker-pool.ts";
 import { workerRest } from "../../../base/quality/settings.ts";
 import type { Block } from "../../ground/city-blocks/block.ts";
-import { drives, type Kerb, kerbs } from "../../ground/roads/roads.ts";
-import { whose } from "../houses/lot.ts";
-import { outlines, type Side, shutBy } from "../houses/outline.ts";
-import { type Box, type Grid, heightAt } from "./heights.ts";
+import { drives, type Kerb, kerbs } from "../../ground/roads/road-network.ts";
+import { outlines, type Side, shutBy } from "../houses/footprint-sides.ts";
+import { whose } from "../houses/house-lots.ts";
+import { skins } from "./facade-materials.ts";
+import { type Box, type Grid, heightAt } from "./height-grid.ts";
+import { freeCorners, seedAt } from "./house-plots.ts";
 import type { Asked, Built, Site } from "./nordic.worker.ts";
 import place from "./place.json" with { type: "json" };
-import { freeCorners, seedAt } from "./plots.ts";
-import { skins } from "./skins.ts";
 
 const LEAST = 28,
   LONG = 12,

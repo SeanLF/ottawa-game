@@ -1,7 +1,7 @@
 import type { Sign } from "./build.ts";
 import type { Label, Room, Story } from "./plan.ts";
-import type { Shell, Tint } from "./shell.ts";
 import type { Look } from "./style.ts";
+import type { Shell, Tint } from "./triangle-buffer.ts";
 import type { Fitted } from "./washrooms.ts";
 
 const UNDER = 0.35,

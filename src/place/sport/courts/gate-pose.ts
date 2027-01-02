@@ -1,5 +1,5 @@
-import { segmentSolid } from "../../../base/core/solid.ts";
-import type { Gate } from "./build.ts";
+import { segmentSolid } from "../../../base/core/solid-volume.ts";
+import type { Gate } from "./court-meshes.ts";
 import rules from "./courts.json" with { type: "json" };
 
 const gate = rules.gate;

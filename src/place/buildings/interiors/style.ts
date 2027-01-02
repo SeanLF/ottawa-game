@@ -1,6 +1,6 @@
 import type { Room } from "./plan.ts";
-import type { Tint } from "./shell.ts";
 import styles from "./styles.json" with { type: "json" };
+import type { Tint } from "./triangle-buffer.ts";
 
 interface Front {
   frame: Tint;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { beside, type Drawing, groupsIn, inSnow, type Paving, type Sort } from "./art-spots.ts";
 import { lanternsOf } from "./lanterns.ts";
-import { beside, type Drawing, groupsIn, inSnow, type Paving, type Sort } from "./places.ts";
 
 const one = (sort: Sort, id: string): Drawing => ({ id, sort, metres: [1.2, 1.2], at: [0, 0, 1, 1] });
 const drawings = [

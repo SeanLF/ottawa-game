@@ -1,4 +1,4 @@
-import { type Box, offBoxes, offPosts, type Post } from "../../base/core/room.ts";
+import { type Box, offBoxes, offPosts, type Post } from "../../base/core/body-collision.ts";
 import { allowed, along, around, closed, longOf, pairs, room, type Team } from "../rides/gangline.ts";
 import rows from "./dog-team.json" with { type: "json" };
 import type { Motion, Wheels, Wish } from "./move.ts";

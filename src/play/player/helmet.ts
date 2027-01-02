@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { moves } from "../../base/drawing/blocks/moves.ts";
-import { flat } from "../../life/traffic/wheels.ts";
+import { moves } from "../../base/drawing/shader-nodes/moving-objects.ts";
+import { flat } from "../../life/traffic/vehicle-renderer.ts";
 import type { Figure } from "./figure.ts";
 
 type Style = "town" | "bowl" | "vent";

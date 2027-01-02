@@ -1,5 +1,5 @@
 import { DataUtils, Matrix4, Quaternion, Vector3 } from "three";
-import { smooth } from "../../base/core/curve.ts";
+import { smooth } from "../../base/core/easing.ts";
 import type { Jumped, Moved } from "./jumper.ts";
 
 export interface Sheet {

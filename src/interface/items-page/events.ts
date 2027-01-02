@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import shapes from "../../../public/trees/shapes.json" with { type: "json" };
-import laid from "../../life/events/laid.json" with { type: "json" };
-import { hullAt, shapeRow } from "../../place/nature/plants/crowns.ts";
+import laid from "../../life/events/layout-type.json" with { type: "json" };
+import { hullAt, shapeRow } from "../../place/nature/plants/crown-shapes.ts";
 import grown from "../../place/nature/plants/shape.json" with { type: "json" };
 import { load } from "./buildings.ts";
 import { carved, FESTIVAL } from "./festival.ts";
@@ -24,8 +24,8 @@ const EXTRAS: Extra[] = [
 ];
 const xmas = async (): Promise<THREE.Object3D> => {
   const [{ resolve }, { treeOf }] = await Promise.all([
-      import("../../base/design/things.ts"),
-      import("../../place/nature/plants/grove.ts"),
+      import("../../base/design/model-part-schema.ts"),
+      import("../../place/nature/plants/tree-beds.ts"),
     ]),
     flat = resolve("event:xmas_tree"),
     fir = flat.find((one) => one.leaf === "event:xmas_fir"),
@@ -90,9 +90,9 @@ const stop = (k: number) => ({ line: 0, k, x: 0, y: 0, ux: 1, uy: 0, left: 12, r
 const extraOf = async (name: string): Promise<THREE.Object3D> => {
   if (name === "xmas_tree") return xmas();
   const [{ heap }, { built }, ice] = await Promise.all([
-      import("../../place/nature/water/sweep.ts"),
-      import("../../place/nature/water/stone.ts"),
-      import("../../place/nature/water/ice.ts"),
+      import("../../place/nature/water/extruded-banks.ts"),
+      import("../../place/nature/water/shore-meshes.ts"),
+      import("../../place/nature/water/skate-facilities.ts"),
     ]),
     h = heap();
   if (name === "hut") ice.cabins(h, [stop(9)], false);
@@ -123,8 +123,8 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
   if (name === "tug_rope") return rope();
   if (name === "snow_slides") {
     const [{ hillAt }, look] = await Promise.all([
-        import("../../life/events/slides/hill.ts"),
-        import("../../life/events/slides/look.ts"),
+        import("../../life/events/snow-slides/slide-hill.ts"),
+        import("../../life/events/snow-slides/look.ts"),
       ]),
       hill = hillAt({ x: 0, y: 0, turn: 0 }, () => 0);
     if (!hill) throw new Error("no snow slides");
@@ -138,8 +138,8 @@ const makeOf = async (name: string): Promise<THREE.Object3D> => {
   const object = (await load(`kit/placed-${name}-close`)).clone(true);
   if (name.startsWith("lights_")) {
     const [{ stringBulbs }, { skin }] = await Promise.all([
-      import("../../place/street/props/events.ts"),
-      import("../../place/street/props/skin.ts"),
+      import("../../place/street/props/event-prop-shapes.ts"),
+      import("../../place/street/props/prop-material.ts"),
     ]);
     const material = skin("both");
     object.traverse((one) => {

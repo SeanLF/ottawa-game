@@ -1,6 +1,6 @@
 import { WebGPURenderer } from "three/webgpu";
 import { expect, test } from "vitest";
-import { drain, lifts } from "../base/core/core.ts";
+import { drain, lifts } from "../base/core/runtime-globals.ts";
 import type { Exhibit } from "../interface/items-page/layout.ts";
 import { type Source, visibleBox } from "../interface/items-page/source.ts";
 import { sources } from "../interface/items-page/sources.ts";

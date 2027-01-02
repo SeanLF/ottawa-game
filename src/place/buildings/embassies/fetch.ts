@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
-import { bent } from "../../../base/core/bent.ts";
-import { ownerAt, partsOf, type Row } from "../../../interface/app/owner.ts";
+import { bent } from "../../../base/core/geo-projection.ts";
+import { ownerAt, partsOf, type Row } from "../../../interface/app/building-footprint.ts";
 import type { Embassy } from "./rules.ts";
 
 const base = new URL(".//", import.meta.url),

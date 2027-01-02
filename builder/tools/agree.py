@@ -10,7 +10,7 @@ fcntl.flock(L, fcntl.LOCK_EX)
 from playwright.sync_api import sync_playwright
 
 JS = """async (tune) => {
-  const { live } = await import('/src/interface/app/tables.ts'), P = await import('/src/place/street/furniture/phases.ts'), { wheels, stuff, renderer } = lab, rules = live.traffic.lights;
+  const { live } = await import('/src/interface/app/tuning-tables.ts'), P = await import('/src/place/street/furniture/traffic-light-phases.ts'), { wheels, stuff, renderer } = lab, rules = live.traffic.lights;
   if (tune) Object.assign(rules, tune);
   await new Promise((r) => setTimeout(r, 500));
   const net = wheels.net, near = net.lights.map((l, k) => [Math.hypot(l[0] - lab.me.x, l[1] - lab.me.y), k]).sort((a, b) => a[0] - b[0]).slice(0, 12).map((q) => q[1]), seen = {}, wrong = [], sheet = (name) => renderer.properties.get([...stuff.beds.values()].find((b) => b.mesh.name === name)?.mesh.material)?.uniforms;

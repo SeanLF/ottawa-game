@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { hard } from "../crashes/rule.ts";
-import { weightOf } from "../traffic/weight.ts";
+import { hard } from "../crashes/damage-rules.ts";
+import { weightOf } from "../traffic/vehicle-weight.ts";
 import raw from "./harm.json" with { type: "json" };
 
 const amount = z.number().positive(),

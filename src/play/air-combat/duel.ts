@@ -1,6 +1,6 @@
-import { chanceAbs } from "../../base/core/chance.ts";
-import { FREE, full, type Lock, locks, refills, type Stock, uses } from "../games/shared/lock.ts";
-import { first, type Waves, waves } from "../games/shared/waves.ts";
+import { chanceAbs } from "../../base/core/hash-noise.ts";
+import { FREE, full, type Lock, locks, refills, type Stock, uses } from "../games/shared/aim-lock.ts";
+import { first, type Waves, waves } from "../games/shared/wave-timer.ts";
 import {
   apart,
   beside,
@@ -22,7 +22,7 @@ import {
   shaken,
   struck,
   thrown,
-} from "./fight.ts";
+} from "./combat-rules.ts";
 
 export interface Duel {
   waves: Waves;

@@ -3,7 +3,7 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 
 const code = stripTypeScriptTypes(
-  readFileSync(new URL("../src/interface/browser-page/news.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/interface/browser-page/new-build-check.ts", import.meta.url), "utf8"),
 );
 let port = 0,
   mode = "ok",
