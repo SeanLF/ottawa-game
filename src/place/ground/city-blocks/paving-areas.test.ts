@@ -13,6 +13,7 @@ test("the visitor stands at door level inside the forecourt while other ground s
   assert.equal(g[0], 86);
   assert.equal(source[64 * 65 + 37], 86);
   assert.equal(layGrid(source, 65, 0, 0, "today"), source);
-  assert.equal(layGrid(source, 65, -384, 256, "old"), source);
+  assert.equal(layGrid(source, 65, 0, 0, "old"), source);
+  assert.equal(layGrid(source, 65, -384, 256, "old")[64 * 65 + 37], 86, "the forecourt is not there in the old city");
   assert.equal(layGrid(source, 65, -384, 256, "solarpunk")[64 * 65 + 37], 86);
 });

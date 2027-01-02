@@ -11,6 +11,7 @@ import { rootOf } from "../../nature/plants/trunks.ts";
 import { landing } from "../bridges/ramp-landings.ts";
 import { liftOf } from "../paving/lift-plates.ts";
 import { stairAt } from "../stairs/index.ts";
+import { terraceAt } from "../terraces/index.ts";
 import { lowAt, rampAt } from "../underground/index.ts";
 import type { Block } from "./block.ts";
 import { sourced } from "./data-coverage.ts";
@@ -30,7 +31,8 @@ const HIGH = 1.5;
 export const terrain = (blocks: Map<string, Block>, put: Put) => {
   const waits = (x: number, y: number) => !flight.far && sourced(Math.floor(x / CELL), Math.floor(y / CELL)),
     at = (x: number, y: number) => blocks.get(name(Math.floor(x / CELL), Math.floor(y / CELL)));
-  const sunk = (x: number, y: number): number | null => (past(x, y) ? null : (stairAt(x, y) ?? rampAt(x, y))),
+  const sunk = (x: number, y: number): number | null =>
+      terraceAt(x, y) ?? (past(x, y) ? null : (stairAt(x, y) ?? rampAt(x, y))),
     low = (x: number, y: number): number | null => (past(x, y) ? null : lowAt(x, y));
   const ground = (x: number, y: number): number | null => {
     const t = at(x, y),

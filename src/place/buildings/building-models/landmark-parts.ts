@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { insidePolygon } from "../../../base/design/polygon-math.ts";
+import { edgesOf } from "../../ground/terraces/terrace-heights.ts";
 import type { Mark } from "./landmark-marks.ts";
 import data from "./landmark-parts.json" with { type: "json" };
 
@@ -44,6 +45,7 @@ export const parted = (marks: readonly Mark[]): Mark[] =>
           mid,
           levels,
           walls: part.walls,
+          edges: edgesOf(part.file),
           part,
         };
       }),

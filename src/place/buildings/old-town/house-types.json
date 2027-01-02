@@ -7,7 +7,7 @@
   },
   "lost": [{ "why": "A market hall of 1876 stood here until it burned in 1926. The map of 1893 does not have it, so its size is a guess on the ground of the hall of today.", "name": "ByWard Market hall", "use": "hall", "year": 1876, "plot": [318.2, 799.5, 353.4, 739, 18] }],
   "grounds": [{ "why": "No house of a rule stands in the yard of the college.", "name": "College of Ottawa", "plot": [867.0, 516.0, 769.4, 459.4, 60] }],
-  "stands": ["registry"],
+  "stands": ["registry", "peace-tower_terrace"],
   "lots": { "why": "Metres. Shops stand wall to wall at the walk, houses in a yard of their own; `walk` is from the kerb to the front line.", "shop": 7.8, "home": 15.5, "walk": 3.1, "yard": 25, "deep": [12.5, 10.5, 8.5, 6.5] },
   "boards": ["#1c2620", "#4a1a17", "#1d2536", "#e2d6b8", "#c9a24b", "#442b1b", "#6b2f1c", "#dcdccf"],
   "kinds": {

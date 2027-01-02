@@ -604,7 +604,7 @@ export const raise = async (
   }
   land.renderOrder = 2;
   land.geometry.setIndex(null);
-  const unlaid = G !== G0 ? G0 : undefined;
+  const unlaid = G !== G0 ? layGrid(G0, n, x0, y0, "old") : undefined;
   if (!bends({ i, j, unlaid })) oneCopy(land.geometry);
   land.geometry.setIndex(own ?? whole);
   group.add(land);

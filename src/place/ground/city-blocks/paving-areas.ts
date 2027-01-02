@@ -1,6 +1,10 @@
 import { ShapeUtils, Vector2 } from "three";
 import { among } from "../../../base/city-styles/city.ts";
-import rows from "./paving-areas.json" with { type: "json" };
+import { rows as held, terraced } from "../terraces/terrace-heights.ts";
+import areas from "./paving-areas.json" with { type: "json" };
+
+const rows = [...areas, ...held],
+  heights = new Map<object, ReturnType<typeof terraced>>(held.map((row) => [row, terraced(row)]));
 
 const bounds = rows.map((r) => [
   Math.min(...r.polygon.map((p) => p[0])),
@@ -51,6 +55,29 @@ const contains = (ring: number[][], x: number, y: number, i: number, inner = fal
   }
   return false;
 };
+const levelled = (
+  r: (typeof areas)[number],
+  was: number,
+  x: number,
+  y: number,
+  sample: (x: number, y: number) => number,
+): number | undefined => {
+  const within = contains(r.inner, x, y, areas.indexOf(r), true);
+  if (r.keep && !within) return undefined;
+  const near = r.polygon
+      .map((a, i) => segment(x, y, a, r.polygon[(i + 1) % r.polygon.length]))
+      .sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0],
+    edge = Math.hypot(near[0] - x, near[1] - y),
+    distance = Math.min(
+      ...r.inner.map((a, i) => {
+        const p = segment(x, y, a, r.inner[(i + 1) % r.inner.length]);
+        return Math.hypot(p[0] - x, p[1] - y);
+      }),
+    ),
+    base = r.floor + (was - r.floor) * Math.max(0, Math.min(1, (r.gradeNorth - y) / (r.gradeNorth - r.gradeSouth))),
+    blend = within ? 0 : distance / (distance + edge || 1);
+  return base + ((near[2] ?? sample(...(near as [number, number]))) - base) * blend;
+};
 export const layGrid = (source: Float32Array, n: number, x0: number, y0: number, style: string): Float32Array => {
   if (
     !rows.some(
@@ -83,24 +110,10 @@ export const layGrid = (source: Float32Array, n: number, x0: number, y0: number,
       y = y0 + Math.floor(k / n) * 2,
       r = laidAt(x, y, style);
     if (!r) continue;
-    const row = rows.indexOf(r),
-      within = contains(r.inner, x, y, row, true);
-    if (r.keep && !within) continue;
-    const near = r.polygon
-        .map((a, i) => segment(x, y, a, r.polygon[(i + 1) % r.polygon.length]))
-        .sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0],
-      edge = Math.hypot(near[0] - x, near[1] - y),
-      distance = Math.min(
-        ...r.inner.map((a, i) => {
-          const p = segment(x, y, a, r.inner[(i + 1) % r.inner.length]);
-          return Math.hypot(p[0] - x, p[1] - y);
-        }),
-      ),
-      base =
-        r.floor + (source[k] - r.floor) * Math.max(0, Math.min(1, (r.gradeNorth - y) / (r.gradeNorth - r.gradeSouth))),
-      blend = within ? 0 : distance / (distance + edge || 1);
+    const z = "gradeNorth" in r ? levelled(r, source[k], x, y, sample) : heights.get(r)?.laid(x, y);
+    if (z === undefined) continue;
     if (out === source) out = source.slice();
-    out[k] = base + ((near[2] ?? sample(...(near as [number, number]))) - base) * blend;
+    out[k] = z;
   }
   return out;
 };

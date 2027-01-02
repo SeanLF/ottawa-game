@@ -14,7 +14,7 @@ const SERVED = new URL("../../builder/page/models/", import.meta.url),
   MODELS = process.env.MODELS ? pathToFileURL(`${process.env.MODELS}/`) : SERVED,
   LIST = new URL("index.json", SERVED),
   yards = rows.filter((row) => row.opens),
-  files = rows.flatMap(({ of, file }) =>
+  files = yards.flatMap(({ of, file }) =>
     ["near", "mid", "far"].flatMap((level) => [fileOf(of, level), fileOf(file, level)]),
   ),
   away =
