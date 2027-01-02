@@ -232,7 +232,8 @@ const raised = (free: number, tall: number, step: number): { storeys: number; ro
   const storeys = Math.max(0, Math.floor((free - tall) / step + 0.3));
   return { storeys, roofed: tall && Math.min(STEEP, Math.max(1.7, free - storeys * step)) };
 };
-const NEIGHBOUR = 120;
+const NEIGHBOUR = 120,
+  MOST = 41;
 export const learn = (
   site: Site,
   teachers: readonly Teacher[],
@@ -268,7 +269,7 @@ export const learn = (
     model = drawn?.face ?? like.face,
     cover = drawn?.roof ?? like.row.roof,
     face = chance(seed, 1) < 0.5 ? mirrored(model) : model;
-  const pitch = cover.form !== "flat" && top < 13 && sides.length < (cover.form === "mansard" ? 9 : 25),
+  const pitch = cover.form !== "flat" && top < 13 && sides.length < (cover.form === "mansard" ? 9 : kind ? MOST : 25),
     low = Math.min(4.6, Math.max(want === "shop" ? 4 : 3, face.ground.tall)),
     cap = Math.min(1.2, face.top);
   const free = top - low - cap,

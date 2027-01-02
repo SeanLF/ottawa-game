@@ -100,6 +100,7 @@ export const face = z.strictObject({
       deep: z.number().min(0.8).max(3.5).default(1.8),
       posts: z.boolean().default(true),
       up: z.int().min(1).max(3).default(1),
+      rail: z.boolean().optional(),
       roof: tone.default("#4a4744"),
     })
     .optional(),
@@ -109,6 +110,7 @@ const roof = z.strictObject({
   ridge: z.enum(["across", "along"]).default("along"),
   tone: tone.default("#4a4744"),
   tall: z.number().min(0).default(0),
+  chimney: z.boolean().optional(),
   dormers: z
     .strictObject({
       shape: z.enum(["round", "arch", "gable", "flat"]),

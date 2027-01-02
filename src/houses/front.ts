@@ -607,7 +607,25 @@ const swags = (s: Sink, f: Frame, { tall, each, tone: hex }: NonNullable<Face["s
       box(s, f, u - 0.1, u + 0.1, v + tall * 0.3, v + tall * 0.86, 0, 0.08, tone);
   }
 };
-const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, first: number, each: number) => {
+const RAIL = { high: 0.9, thick: 0.08, in: 0.17, each: 0.17, bar: 0.05, gap: 0.75, step: 0.16, tread: 0.34 };
+const doorOf = ({ ground: { units }, each }: Face, u0: number, u1: number, a: number, b: number): number => {
+  let u = u0;
+  for (const { unit, wide } of along(units, u1 - u0, each)) {
+    const mid = u + wide / 2;
+    if (unit.kind === "door" && mid > a && mid < b) return mid;
+    u += wide;
+  }
+  return (a + b) / 2;
+};
+const porch = (
+  s: Sink,
+  f: Frame,
+  p: NonNullable<Face["porch"]>,
+  at: Stand,
+  first: number,
+  each: number,
+  entry: (a: number, b: number) => number,
+) => {
   const tone = dyed(p.tone, "plaster"),
     floor = dim(dyed(p.tone, "boards"), 0.8),
     roof = dyed(p.roof, "metal"),
@@ -618,6 +636,38 @@ const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, firs
     n = Math.max(1, Math.round((b - a) / 2.6)),
     low = at.ground + 0.32;
   if (p.posts) box(s, f, a, b, at.ground - 0.4, low, 0, d, floor);
+  const rail = (u0: number, u1: number, v: number) => {
+      if (u1 - u0 < 0.3) return;
+      box(s, f, u0, u1, v + RAIL.high - 0.07, v + RAIL.high, d - RAIL.in, d - RAIL.in + RAIL.thick, tone);
+      if (at.fine)
+        for (let u = u0 + RAIL.each; u < u1 - 0.1; u += RAIL.each)
+          rect(s, f, u, u + RAIL.bar, v, v + RAIL.high - 0.06, d - 0.12, tone);
+    },
+    ends = (v: number) => {
+      for (const u of [a + 0.06, b - 0.06 - RAIL.thick]) {
+        box(s, f, u, u + RAIL.thick, v + RAIL.high - 0.07, v + RAIL.high, 0, d - RAIL.in, tone);
+        if (at.fine)
+          for (let q = 0.2; q < d - 0.25; q += RAIL.each * 2)
+            box(s, f, u, u + RAIL.bar, v, v + RAIL.high - 0.06, q, q + RAIL.bar, tone);
+      }
+    };
+  if (p.posts && p.rail) {
+    const door = Math.min(b - RAIL.gap, Math.max(a + RAIL.gap, entry(a, b)));
+    rail(a + 0.1, door - RAIL.gap, low);
+    rail(door + RAIL.gap, b - 0.1, low);
+    ends(low);
+    box(
+      s,
+      f,
+      door - RAIL.gap,
+      door + RAIL.gap,
+      at.ground - 0.4,
+      at.ground + RAIL.step,
+      d,
+      d + RAIL.tread,
+      dim(floor, 0.9),
+    );
+  }
   for (let k = 0; k < p.up; k += 1) {
     const v0 = k ? first + (k - 1) * each + 0.1 : low,
       v1 = p.posts ? first + k * each - 0.12 : at.ground + 2.85;
@@ -626,7 +676,10 @@ const porch = (s: Sink, f: Frame, p: NonNullable<Face["porch"]>, at: Stand, firs
         const u = a + ((b - a - 0.2) * j) / n;
         box(s, f, u, u + 0.2, v0, v1, d - 0.24, d - 0.04, tone);
       }
-    if (k) {
+    if (k && p.rail) {
+      rail(a + 0.1, b - 0.1, v0);
+      ends(v0);
+    } else if (k) {
       box(s, f, a, b, v0 + 0.85, v0 + 0.93, d - 0.17, d - 0.09, tone);
       if (at.fine) for (let u = a + 0.2; u < b - 0.1; u += 0.17) rect(s, f, u, u + 0.05, v0, v0 + 0.86, d - 0.12, tone);
     }
@@ -762,5 +815,8 @@ export const front = (s: Sink, f: Frame, whole: Face, at: Stand) => {
         ? plan[Math.min(plan.length, face.escape.from) - 2].v0 + 0.3
         : at.ground + HANG,
     );
-  if (face.porch) porch(s, f, face.porch, at, first, plan.length ? plan[0].v1 - plan[0].v0 : 3);
+  if (face.porch)
+    porch(s, f, face.porch, at, first, plan.length ? plan[0].v1 - plan[0].v0 : 3, (a, b) =>
+      doorOf(face, at.u0, at.u1, a, b),
+    );
 };
