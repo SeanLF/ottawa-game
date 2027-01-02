@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import feats from "../../play/feats/feats.json" with { type: "json" };
+import feats from "../../play/achievements/feats.json" with { type: "json" };
 import { added, reads, since, type Word } from "./said.ts";
 
 test("every achievement stays long enough to read it at a calm 200 words a minute", () => {

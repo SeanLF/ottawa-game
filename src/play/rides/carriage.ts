@@ -7,14 +7,14 @@ import { json } from "../../base/core/fetch.ts";
 import { company } from "../../life/people/bodies.ts";
 import { MINE } from "../../life/people/mine.ts";
 import { garage, packed, type Vehicle } from "../../life/traffic/wheels.ts";
-import { footed, rules } from "../../place/old-town/drawn.ts";
-import { type Team, teams } from "../../place/old-town/teams.ts";
+import { footed, rules } from "../../place/buildings/old-town/drawn.ts";
+import { type Team, teams } from "../../place/buildings/old-town/teams.ts";
+import { mixture, who } from "../character/who.ts";
 import type { Drawer } from "../player/cycle.ts";
 import { type Figure, figure } from "../player/figure.ts";
 import { hold } from "../player/hold.ts";
 import type { Wheels } from "../player/move.ts";
 import { taken } from "../player/taken.ts";
-import { mixture, who } from "../you/who.ts";
 import { nodded } from "./knock.ts";
 
 const SMOOTH = 8,

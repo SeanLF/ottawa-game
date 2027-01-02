@@ -1,5 +1,5 @@
-import intro from "../src/face/chrome/intro.json" with { type: "json" };
-import book from "../src/face/shell/fr.json" with { type: "json" };
+import book from "../src/interface/app/fr.json" with { type: "json" };
+import intro from "../src/interface/hud/intro.json" with { type: "json" };
 
 const french = (says: string): string => (book as Record<string, string>)[says] ?? says;
 const safe = (says: string): string => says.replace(/&/g, "&amp;").replace(/</g, "&lt;"),

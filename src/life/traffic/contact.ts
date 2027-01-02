@@ -1,6 +1,6 @@
 import { smoothstep, uv } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { patchOf } from "../../base/draw/blocks/patch.ts";
+import { patchOf } from "../../base/drawing/blocks/patch.ts";
 import rules from "./contact.json" with { type: "json" };
 
 type Foot = { front: number; rear: number; wide: number };

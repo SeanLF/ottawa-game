@@ -19,10 +19,10 @@ import {
 import type { Node } from "three/webgpu";
 import { sineNode } from "../../base/core/chance.ts";
 import { response } from "../../base/core/fetch.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
-import { type Bones, bonesIn } from "../../base/draw/blocks/pose.ts";
-import type { Parts, Placed } from "../../base/draw/blocks/surface.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
+import { type Bones, bonesIn } from "../../base/drawing/blocks/pose.ts";
+import type { Parts, Placed } from "../../base/drawing/blocks/surface.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
 import type { Act } from "../player/figure.ts";
 import type { Doing } from "./gangline.ts";
 

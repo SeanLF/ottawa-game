@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hideSitter, seatKey, sitterGone } from "../../../place/sitting/gone.ts";
+import { hideSitter, seatKey, sitterGone } from "../../../place/street/sitting/gone.ts";
 import { struck } from "../zombies/gun.ts";
 import { sitterBody, staysSpared } from "./seated.ts";
 

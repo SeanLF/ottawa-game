@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { once } from "../../base/core/once.ts";
-import { short } from "../../base/draw/normals.ts";
+import { short } from "../../base/drawing/normals.ts";
 
 export const plain = ({ scene: root }: { scene: THREE.Group }): THREE.BufferGeometry => {
   const out = new THREE.BufferGeometry();

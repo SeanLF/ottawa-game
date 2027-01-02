@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { float, positionGeometry, step, texture, uv, vec2 } from "three/tsl";
 import { image } from "../../base/core/core.ts";
 import { way } from "../../base/core/ways.ts";
-import { dreamAt } from "../../base/draw/blocks/dream.ts";
-import { now } from "../../base/draw/blocks/now.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
+import { dreamAt } from "../../base/drawing/blocks/dream.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
 
 export interface Face {
   ax: number;

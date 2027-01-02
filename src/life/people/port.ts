@@ -1,5 +1,5 @@
 import { port } from "../../base/core/system.ts";
-import type { Sign } from "../../place/buildings/signs.ts";
+import type { Sign } from "../../place/buildings/shells/signs.ts";
 import type { Folk } from "./folk.ts";
 
 type World = Parameters<typeof import("./folk").folk>[1];

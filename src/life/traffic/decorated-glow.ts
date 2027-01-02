@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { now } from "../../base/draw/blocks/now.ts";
-import { patchOf } from "../../base/draw/blocks/patch.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
+import { patchOf } from "../../base/drawing/blocks/patch.ts";
 import car from "../people/decorated-car.json" with { type: "json" };
 import { mirrored, type Row } from "../people/decorated-rows.ts";
 

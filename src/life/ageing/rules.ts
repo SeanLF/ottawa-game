@@ -1,9 +1,9 @@
 import { z } from "zod";
-import type { Store } from "../../face/shell/hand.ts";
-import { balance, closed, opened, table as purse } from "../../play/purse/rules.ts";
-import type { Sheet } from "../../play/taking/charges.ts";
-import { type Age, ages } from "../../play/you/ages.ts";
-import { grown, type Recipe, recipe, surprise } from "../../play/you/recipe.ts";
+import type { Store } from "../../interface/app/hand.ts";
+import { type Age, ages } from "../../play/character/ages.ts";
+import { grown, type Recipe, recipe, surprise } from "../../play/character/recipe.ts";
+import { balance, closed, opened, table as purse } from "../../play/money/rules.ts";
+import type { Sheet } from "../../play/police/charges.ts";
 import raw from "./life.json" with { type: "json" };
 
 const n = z.number().positive(),

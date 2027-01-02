@@ -38,6 +38,6 @@ Say what to do and what it is for: the button, then the result ("[R1] to update"
 
 Recording is the last step, since it costs money and fixes the words.
 
-- English and French both final in `src/face/shell/fr.json`, checked by the same list. French is written, not translated word by word.
-- A claim that can be read out of the words gets a test beside `src/play/feats/feats.test.ts`, as the hour has.
+- English and French both final in `src/interface/app/fr.json`, checked by the same list. French is written, not translated word by word.
+- A claim that can be read out of the words gets a test beside `src/play/achievements/feats.test.ts`, as the hour has.
 - A recorded line that is wrong and cannot be saved by its rule goes on the list of the next recording, in the issue.

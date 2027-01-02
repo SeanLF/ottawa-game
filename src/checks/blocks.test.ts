@@ -6,7 +6,7 @@ import sharp from "sharp";
 import type { BufferAttribute, InterleavedBufferAttribute, Mesh } from "three";
 import { createServer } from "vite";
 import { STYLES } from "../base/contracts/city.ts";
-import type { Block } from "../place/city/block.ts";
+import type { Block } from "../place/ground/city-blocks/block.ts";
 import locked from "./blocks.json" with { type: "json" };
 
 type Parts = Record<string, string>;
@@ -143,25 +143,39 @@ const built = async (): Promise<Record<string, Record<string, Parts>>> => {
         return (await load<typeof import("../base/design/roofplan.ts")>("/src/base/design/roofplan.ts")).plan(what);
       },
       "nordic.worker.ts": async (what: never) =>
-        (await load<typeof import("../place/nordic/nordic.worker.ts")>("/src/place/nordic/nordic.worker.ts")).generate(
-          what,
-        ),
+        (
+          await load<typeof import("../place/buildings/nordic/nordic.worker.ts")>(
+            "/src/place/buildings/nordic/nordic.worker.ts",
+          )
+        ).generate(what),
     },
     asked,
   );
   const THREE = await load<typeof import("three/webgpu")>("three/webgpu"),
-    { raise } = await load<typeof import("../place/city/block.ts")>("/src/place/city/block.ts"),
-    { buildings } = await load<typeof import("../face/shell/buildings.ts")>("/src/face/shell/buildings.ts"),
-    { landmarks } = await load<typeof import("../place/buildings/landmarks.ts")>("/src/place/buildings/landmarks.ts"),
+    { raise } = await load<typeof import("../place/ground/city-blocks/block.ts")>(
+      "/src/place/ground/city-blocks/block.ts",
+    ),
+    { buildings } = await load<typeof import("../interface/app/buildings.ts")>("/src/interface/app/buildings.ts"),
+    { landmarks } = await load<typeof import("../place/buildings/shells/landmarks.ts")>(
+      "/src/place/buildings/shells/landmarks.ts",
+    ),
     { world } = await load<typeof import("../base/core/world.ts")>("/src/base/core/world.ts"),
     { me } = await load<typeof import("../base/core/core.ts")>("/src/base/core/core.ts"),
-    { cityOf } = await load<typeof import("../base/cities/city.ts")>("/src/base/cities/city.ts"),
-    { nordic } = await load<typeof import("../place/nordic/index.ts")>("/src/place/nordic/index.ts"),
-    { drives } = await load<typeof import("../place/road/roads.ts")>("/src/place/road/roads.ts"),
-    { aged } = await load<typeof import("../place/old-town/town.ts")>("/src/place/old-town/town.ts"),
-    { netOf } = await load<typeof import("../place/old-town/net.ts")>("/src/place/old-town/net.ts"),
-    { laidOut } = await load<typeof import("../place/old-town/lots.ts")>("/src/place/old-town/lots.ts"),
-    { groundOf } = await load<typeof import("../place/old-town/relief.ts")>("/src/place/old-town/relief.ts");
+    { cityOf } = await load<typeof import("../base/city-styles/city.ts")>("/src/base/city-styles/city.ts"),
+    { nordic } = await load<typeof import("../place/buildings/nordic/index.ts")>(
+      "/src/place/buildings/nordic/index.ts",
+    ),
+    { drives } = await load<typeof import("../place/ground/roads/roads.ts")>("/src/place/ground/roads/roads.ts"),
+    { aged } = await load<typeof import("../place/buildings/old-town/town.ts")>(
+      "/src/place/buildings/old-town/town.ts",
+    ),
+    { netOf } = await load<typeof import("../place/buildings/old-town/net.ts")>("/src/place/buildings/old-town/net.ts"),
+    { laidOut } = await load<typeof import("../place/buildings/old-town/lots.ts")>(
+      "/src/place/buildings/old-town/lots.ts",
+    ),
+    { groundOf } = await load<typeof import("../place/buildings/old-town/relief.ts")>(
+      "/src/place/buildings/old-town/relief.ts",
+    );
   const scene = new THREE.Scene(),
     marks = await landmarks(scene),
     kinds = (await (await fetch("/kinds")).json()) as Record<string, number>,

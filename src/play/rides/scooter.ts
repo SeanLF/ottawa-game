@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { json } from "../../base/core/fetch.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
+import { years } from "../character/who.ts";
 import type { Drawer } from "../player/cycle.ts";
 import { type Act, figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";
 import { tipped } from "../tricks/rules.ts";
 import { bent } from "../tricks/tuck.ts";
-import { years } from "../you/who.ts";
 import { nodded } from "./knock.ts";
 import { soft, tinted } from "./parts.ts";
 

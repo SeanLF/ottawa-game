@@ -5,7 +5,7 @@ import { clips } from "./clips.ts";
 import { GUNS, guns, rolled, slid, sprung } from "./guns.ts";
 import { strayed } from "./steady.ts";
 
-const PICTURES = new URL("../../../face/wheel/pictures/", import.meta.url),
+const PICTURES = new URL("../../../interface/command-wheel/pictures/", import.meta.url),
   here = existsSync(PICTURES);
 test("every weapon has its recordings and its picture on the wheel", () => {
   for (const id of GUNS) {

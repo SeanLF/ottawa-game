@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { forms } from "../../place/furniture/works.ts";
+import { forms } from "../../place/street/furniture/works.ts";
 import { surface } from "../contracts/surfaces.ts";
 import { leaf, leaves, packRows, type Row, resolve, row, rows, thing, things } from "./things.ts";
 

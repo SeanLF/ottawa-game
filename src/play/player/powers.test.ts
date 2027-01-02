@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import raw from "../../life/crash/things.json" with { type: "json" };
+import raw from "../../life/crashes/things.json" with { type: "json" };
 import { blown, floated, powers, rules, sneezed, sneezing, still, through } from "./powers.ts";
 
 const flat = () => 0,

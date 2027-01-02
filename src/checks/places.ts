@@ -1,20 +1,20 @@
 import { nearestIn, type Outlined } from "../base/core/outlined.ts";
 import { bodyAt, farFromWalls, wallsNear } from "../base/core/room.ts";
-import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../place/inside/blueprint.ts";
-import { stall } from "../place/inside/court.ts";
-import { doorway } from "../place/inside/doorway.ts";
-import { escalator } from "../place/inside/escalators.ts";
-import { fit, footOf, type Kit, kitOf, laidOf } from "../place/inside/fittings.ts";
-import { glazed, headed, joined, outward, standing } from "../place/inside/fronts.ts";
-import { lanes, spotOf } from "../place/inside/lanes.ts";
-import { hallStands } from "../place/inside/outlines.ts";
-import { type Plan, type Point, rules, type Segment } from "../place/inside/plan.ts";
-import { railing, railingsOf } from "../place/inside/railings.ts";
-import { raise } from "../place/inside/raise.ts";
-import { Shell, type Tint } from "../place/inside/shell.ts";
-import { rowsOf, type Solid, solidsOf } from "../place/inside/solids.ts";
-import { lookOf, styleOf } from "../place/inside/style.ts";
-import { tiled } from "../place/inside/tiles.ts";
+import { gateOf, heightOf, partsOf, placed, planOf, type Stage } from "../place/buildings/interiors/blueprint.ts";
+import { stall } from "../place/buildings/interiors/court.ts";
+import { doorway } from "../place/buildings/interiors/doorway.ts";
+import { escalator } from "../place/buildings/interiors/escalators.ts";
+import { fit, footOf, type Kit, kitOf, laidOf } from "../place/buildings/interiors/fittings.ts";
+import { glazed, headed, joined, outward, standing } from "../place/buildings/interiors/fronts.ts";
+import { lanes, spotOf } from "../place/buildings/interiors/lanes.ts";
+import { hallStands } from "../place/buildings/interiors/outlines.ts";
+import { type Plan, type Point, rules, type Segment } from "../place/buildings/interiors/plan.ts";
+import { railing, railingsOf } from "../place/buildings/interiors/railings.ts";
+import { raise } from "../place/buildings/interiors/raise.ts";
+import { Shell, type Tint } from "../place/buildings/interiors/shell.ts";
+import { rowsOf, type Solid, solidsOf } from "../place/buildings/interiors/solids.ts";
+import { lookOf, styleOf } from "../place/buildings/interiors/style.ts";
+import { tiled } from "../place/buildings/interiors/tiles.ts";
 import { BODY, BROW, cellOf, GRAIN, type Made, type Place, type Spot, type Triangle, trianglesOf } from "./solids.ts";
 
 const STEP = 0.4,

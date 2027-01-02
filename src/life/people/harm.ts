@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hard } from "../crash/rule.ts";
+import { hard } from "../crashes/rule.ts";
 import { weightOf } from "../traffic/weight.ts";
 import raw from "./harm.json" with { type: "json" };
 

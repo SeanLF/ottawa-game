@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { float } from "three/tsl";
-import { cityOf } from "../../base/cities/city.ts";
+import { cityOf } from "../../base/city-styles/city.ts";
 import { mixed } from "../../base/contracts/vehicle-mix.ts";
 import { flashOf } from "../../base/contracts/vehicles.ts";
 import { cellOf, cells } from "../../base/core/cells.ts";
@@ -11,17 +11,14 @@ import { happen } from "../../base/core/happens.ts";
 import { past } from "../../base/core/past.ts";
 import { offSegment } from "../../base/core/solid.ts";
 import { layers, world as settings } from "../../base/core/world.ts";
-import { quality } from "../../base/detail/settings.ts";
-import { headbeams } from "../../base/draw/blocks/headbeam.ts";
-import { now as skyNow } from "../../base/draw/blocks/now.ts";
-import { emptied } from "../../face/carried-loads/bed.ts";
-import { unbuilt } from "../../place/bridge/decks.ts";
-import { cabs, day, much, buses as school } from "../../place/day/index.ts";
-import { beat, lamp, side } from "../../place/furniture/phases.ts";
-import { bygone } from "../../place/old-town/bygone.ts";
-import { footed, rules as teamRules } from "../../place/old-town/drawn.ts";
-import { type Team, teams } from "../../place/old-town/teams.ts";
-import type { Row } from "../../place/placed/rows.ts";
+import { headbeams } from "../../base/drawing/blocks/headbeam.ts";
+import { now as skyNow } from "../../base/drawing/blocks/now.ts";
+import { quality } from "../../base/quality/settings.ts";
+import { emptied } from "../../interface/carried-loads/bed.ts";
+import { bygone } from "../../place/buildings/old-town/bygone.ts";
+import { footed, rules as teamRules } from "../../place/buildings/old-town/drawn.ts";
+import { type Team, teams } from "../../place/buildings/old-town/teams.ts";
+import { unbuilt } from "../../place/ground/bridges/decks.ts";
 import {
   allowed,
   apart,
@@ -39,19 +36,22 @@ import {
   type Turn,
   traced,
   turning,
-} from "../../place/road/junction.ts";
-import { drives, trimmed } from "../../place/road/roads.ts";
-import { hailed, hails, NODS } from "../../place/sitting/hail.ts";
-import { offered } from "../../place/sitting/places.ts";
-import { beacons } from "../../place/sky/beacons.ts";
-import { admired } from "../../place/street/admired.ts";
-import { barred } from "../../place/street/barred.ts";
-import { heeds, rounds } from "../../place/street/heed.ts";
-import { horns } from "../../place/street/horns.ts";
-import { kerbs } from "../../place/street/kerb.ts";
-import { fault, follows, hurry, late, manners } from "../../place/street/manners.ts";
-import { isStall, marketStreets } from "../../place/street/market.ts";
-import { mood, nearDanger } from "../../place/street/mood-live.ts";
+} from "../../place/ground/roads/junction.ts";
+import { drives, trimmed } from "../../place/ground/roads/roads.ts";
+import { beacons } from "../../place/nature/sky/beacons.ts";
+import { cabs, day, much, buses as school } from "../../place/street/daily-schedule/index.ts";
+import { beat, lamp, side } from "../../place/street/furniture/phases.ts";
+import type { Row } from "../../place/street/props/rows.ts";
+import { hailed, hails, NODS } from "../../place/street/sitting/hail.ts";
+import { offered } from "../../place/street/sitting/places.ts";
+import { admired } from "../../place/street/street-life/admired.ts";
+import { barred } from "../../place/street/street-life/barred.ts";
+import { heeds, rounds } from "../../place/street/street-life/heed.ts";
+import { horns } from "../../place/street/street-life/horns.ts";
+import { kerbs } from "../../place/street/street-life/kerb.ts";
+import { fault, follows, hurry, late, manners } from "../../place/street/street-life/manners.ts";
+import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
+import { mood, nearDanger } from "../../place/street/street-life/mood-live.ts";
 import {
   type Can,
   next as feels,
@@ -60,13 +60,13 @@ import {
   type Fleet as Scared,
   drives as shaken,
   calm as unshaken,
-} from "../../place/street/nerve.ts";
-import { HELD, housed, stood as standsOn } from "../../place/street/parking.ts";
-import { type Leg, lampsOf, leads, nearest, rescue } from "../../place/street/rescue.ts";
-import { type Pose, paceAt, round } from "../../place/street/round.ts";
-import { signals } from "../../place/street/signals.ts";
-import { ASIDES, queued as behind, besides, frets, hurries, tired } from "../../place/street/temper.ts";
-import type { On } from "../../place/street/tickets.ts";
+} from "../../place/street/street-life/nerve.ts";
+import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
+import { type Leg, lampsOf, leads, nearest, rescue } from "../../place/street/street-life/rescue.ts";
+import { type Pose, paceAt, round } from "../../place/street/street-life/round.ts";
+import { signals } from "../../place/street/street-life/signals.ts";
+import { ASIDES, queued as behind, besides, frets, hurries, tired } from "../../place/street/street-life/temper.ts";
+import type { On } from "../../place/street/street-life/tickets.ts";
 import {
   type Collection,
   collection,
@@ -78,17 +78,18 @@ import {
   workModel,
   works,
   workWay,
-} from "../../place/street/works.ts";
+} from "../../place/street/street-life/works.ts";
+import { young } from "../../play/character/who.ts";
 import { type Motion as Driven, parked as standing } from "../../play/player/move.ts";
-import { coated, coatRow, dressed } from "../../play/taking/livery.ts";
-import { ram } from "../../play/taking/ram.ts";
-import { young } from "../../play/you/who.ts";
-import crashes from "../crash/cars.json" with { type: "json" };
-import type { Slides } from "../crash/cars.ts";
-import { homeward } from "../crash/line.ts";
+import { coated, coatRow, dressed } from "../../play/police/livery.ts";
+import { ram } from "../../play/police/ram.ts";
+import { jet } from "../aircraft/jet.ts";
+import crashes from "../crashes/cars.json" with { type: "json" };
+import type { Slides } from "../crashes/cars.ts";
+import { homeward } from "../crashes/line.ts";
+import type { Harm } from "../damage/harm.ts";
+import { parkedSpan, type Standing, standsIn } from "../damage/standing.ts";
 import { crowdDay, shutToday } from "../events/mass/areas.ts";
-import type { Harm } from "../harm/harm.ts";
-import { parkedSpan, type Standing, standsIn } from "../harm/standing.ts";
 import { CUT } from "../people/aboard.ts";
 import { alongOf, type Round } from "../people/berth.ts";
 import type { Shy } from "../people/beside.ts";
@@ -97,10 +98,9 @@ import { footing } from "../people/footing.ts";
 import { type Motion, pitch, start, sway, travel, steer as wheelTurn } from "../people/motion.ts";
 import { type Passengers, passengers } from "../people/passengers.ts";
 import { seatsFor } from "../people/riding.ts";
-import { jet } from "../planes/jet.ts";
-import { bendy, jointInk, rearOf } from "../transit/joint.ts";
-import type { Box } from "../transit/sight.ts";
-import { busModels } from "../transit/take.ts";
+import { bendy, jointInk, rearOf } from "../public-transport/joint.ts";
+import type { Box } from "../public-transport/sight.ts";
+import { busModels } from "../public-transport/take.ts";
 import { alarm } from "./alarm.ts";
 import { contacts } from "./contact.ts";
 import { type Gear, geared, lever, still, tremble } from "./crawler.ts";
@@ -572,9 +572,9 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       for (let k = rides.length - 1; k >= 0; k -= 1) if (stalled.has(rides[k].way) && !rides[k].call) gone(k);
   };
   Promise.all([
-    import("../../place/placed/rows.json"),
-    import("../../place/placed/feet-1.json"),
-    import("../../place/placed/rows.ts"),
+    import("../../place/street/props/rows.json"),
+    import("../../place/street/props/feet-1.json"),
+    import("../../place/street/props/rows.ts"),
   ])
     .then(([rows, feet, { postsOf }]) => {
       stalled = marketStreets(

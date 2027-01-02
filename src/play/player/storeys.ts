@@ -1,5 +1,5 @@
-import type { Stands } from "../../place/inside/fall.ts";
-import type { Inside } from "../../place/inside/index.ts";
+import type { Stands } from "../../place/buildings/interiors/fall.ts";
+import type { Inside } from "../../place/buildings/interiors/index.ts";
 import type { Trip } from "./trip.ts";
 
 interface His extends Omit<Stands, "eye" | "lift"> {

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { flagField, flagRows, flagSurface, setFlagRow, smallFlag } from "../../base/draw/blocks/flag.ts";
-import { sendRows } from "../../base/draw/rows.ts";
+import { flagField, flagRows, flagSurface, setFlagRow, smallFlag } from "../../base/drawing/blocks/flag.ts";
+import { sendRows } from "../../base/drawing/rows.ts";
 
 const MOST = 240;
 export const flags = async (scene: THREE.Object3D) => {

@@ -4,11 +4,11 @@ import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from "three";
 import type { Mesh, Placing } from "../base/core/outline.ts";
 import type { Kind } from "../base/design/item-kind.ts";
 import { io, shellOf } from "../life/people/source.ts";
-import { fountainShapes } from "../place/fountains/shape.ts";
-import { meshesOf } from "../place/furniture/solid.ts";
-import { type Stock, stockLists } from "../place/furniture/stock.ts";
-import { forms } from "../place/furniture/works.ts";
-import { siteShapes } from "../place/sites/index.ts";
+import { siteShapes } from "../place/buildings/petrol-stations/index.ts";
+import { fountainShapes } from "../place/street/fountains/shape.ts";
+import { meshesOf } from "../place/street/furniture/solid.ts";
+import { type Stock, stockLists } from "../place/street/furniture/stock.ts";
+import { forms } from "../place/street/furniture/works.ts";
 
 export type Drawn = [Mesh, Placing][];
 const KIT = new URL("../../builder/page/models/kit/", import.meta.url);

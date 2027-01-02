@@ -1,7 +1,7 @@
 import type * as THREE from "three";
+import { unpack } from "../../base/asset-loading/packed.ts";
 import { holder } from "../../base/core/holder.ts";
-import { phone } from "../../base/detail/settings.ts";
-import { unpack } from "../../base/packed/packed.ts";
+import { phone } from "../../base/quality/settings.ts";
 import { type FineUniforms, fineUniforms } from "./fine.ts";
 import rows from "./heads.json" with { type: "json" };
 import { roomIn } from "./lent.ts";

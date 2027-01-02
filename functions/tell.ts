@@ -1,4 +1,4 @@
-import { type Told, told } from "../src/face/shell/told.ts";
+import { type Told, told } from "../src/interface/app/told.ts";
 
 interface Rows {
   bind: (...values: (string | number)[]) => Rows;

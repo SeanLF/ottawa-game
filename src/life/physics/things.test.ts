@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as R from "@dimforge/rapier3d-compat";
-import crash from "../crash/things.json" with { type: "json" };
+import crash from "../crashes/things.json" with { type: "json" };
 import { tileOf } from "./floor.ts";
 import { type Engine, THINGS } from "./groups.ts";
 import numbers from "./numbers.json" with { type: "json" };

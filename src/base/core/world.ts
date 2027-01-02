@@ -1,6 +1,6 @@
 import flows from "../../life/traffic/flow.json" with { type: "json" };
-import { allowed } from "../../play/you/young.ts";
-import { cityOf, versionOf } from "../cities/city.ts";
+import { allowed } from "../../play/character/young.ts";
+import { cityOf, versionOf } from "../city-styles/city.ts";
 import { climate, monthOf, type Season } from "./calendar.ts";
 import { me } from "./core.ts";
 import { gameOf, restored, type State, shape } from "./state.ts";

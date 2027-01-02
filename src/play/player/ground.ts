@@ -1,4 +1,4 @@
-import type { Terrain } from "../../place/city/terrain.ts";
+import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
 import { iced } from "../rides/needs.ts";
 import rows from "./ground.json" with { type: "json" };
 import { STOREY } from "./storey.ts";

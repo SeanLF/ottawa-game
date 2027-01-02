@@ -4,11 +4,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { attribute, mix, vec3 } from "three/tsl";
 import { me, uni } from "../../base/core/core.ts";
 import { response } from "../../base/core/fetch.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
-import { now } from "../../base/draw/blocks/now.ts";
-import { acted, bonesIn } from "../../base/draw/blocks/pose.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { sendRows } from "../../base/draw/rows.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
+import { acted, bonesIn } from "../../base/drawing/blocks/pose.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { sendRows } from "../../base/drawing/rows.ts";
 
 export type DogAct = "walk" | "run" | "stand" | "sniff" | "bite" | "jolt" | "fall";
 export interface Move {

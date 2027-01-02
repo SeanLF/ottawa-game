@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { attribute, float, mix, mx_noise_float, smoothstep, varying, vec3 } from "three/tsl";
-import { now } from "../../../base/draw/blocks/now.ts";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
+import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { HILL, type Hill } from "./hill.ts";
 
 const LAMPS = [-2.7, 4, 11, 18, 25].flatMap((u): [number, number][] => [

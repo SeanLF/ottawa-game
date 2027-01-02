@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { input } from "../../base/core/controls.ts";
 import { me, uni } from "../../base/core/core.ts";
-import { breaks, dents, wronged } from "../../life/harm/harm.ts";
-import { jolted, type Standing, standing } from "../../life/harm/standing.ts";
+import { breaks, dents, wronged } from "../../life/damage/harm.ts";
+import { jolted, type Standing, standing } from "../../life/damage/standing.ts";
 import type { Ride } from "../../life/traffic/traffic.ts";
 import type { View } from "../games/index.ts";
 import { tempo } from "../games/tempo.ts";

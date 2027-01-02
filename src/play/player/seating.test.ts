@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Aboard, Seat } from "../../place/sitting/places.ts";
-import { WALKS } from "../../place/sitting/rest.ts";
+import type { Aboard, Seat } from "../../place/street/sitting/places.ts";
+import { WALKS } from "../../place/street/sitting/rest.ts";
 import { parked } from "./move.ts";
 import { seating, sunk } from "./seating.ts";
 

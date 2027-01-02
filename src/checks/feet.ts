@@ -2,8 +2,8 @@ import feet from "../../builder/feet-1.json" with { type: "json" };
 import { type Hull, hullsOf, roundsOf } from "../base/core/outline.ts";
 import type { Post } from "../base/core/room.ts";
 import type { Kind } from "../base/design/item-kind.ts";
-import { standing } from "../place/furniture/pieces.ts";
-import type { Row } from "../place/furniture/stock.ts";
+import { standing } from "../place/street/furniture/pieces.ts";
+import type { Row } from "../place/street/furniture/stock.ts";
 import type { Drawn } from "./drawn.ts";
 
 export type Foot = [out: number, side: number, r: number];

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
-import { fieldsOf } from "../../face/chrome/fields.ts";
+import { fieldsOf } from "../../interface/hud/fields.ts";
+import { ready } from "../../play/character/recipe.ts";
 import table from "../../play/games/games.json" with { type: "json" };
-import { ready } from "../../play/you/recipe.ts";
 import { gameOf, restored, shape } from "./state.ts";
 
 const left = {

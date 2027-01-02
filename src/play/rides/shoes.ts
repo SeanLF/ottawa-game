@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { past } from "../../base/core/past.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
 import type { figure } from "../player/figure.ts";
 import { boot, HIGH } from "./boot.ts";
 

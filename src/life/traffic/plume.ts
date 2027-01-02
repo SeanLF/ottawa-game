@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { float, hash, instanceIndex, mix, smoothstep, step, vec3 } from "three/tsl";
-import { billboard, pieces, sources } from "../../base/draw/blocks/billboard.ts";
-import { now } from "../../base/draw/blocks/now.ts";
+import { billboard, pieces, sources } from "../../base/drawing/blocks/billboard.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
 import { type Jet, lifeOf, REST } from "./jet.ts";
 
 export type { Jet } from "./jet.ts";

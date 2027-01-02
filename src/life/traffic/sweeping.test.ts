@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import rules from "../../place/winter/winter.json" with { type: "json" };
+import rules from "../../place/nature/winter/winter.json" with { type: "json" };
 import { heated, longest, out, room, speed, worth } from "./sweeping.ts";
 
 const row = (id: string) => rules.rounds.find((r) => r.id === id) ?? assert.fail(id);

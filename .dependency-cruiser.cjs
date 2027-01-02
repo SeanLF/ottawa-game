@@ -1,4 +1,4 @@
-const LAYERS = ["base", "place", "life", "play", "face"],
+const LAYERS = ["base", "place", "life", "play", "interface"],
   layersPointDown = LAYERS.slice(0, -1).map((name, k) => ({
     name: `${name}-knows-nothing-above`,
     comment: `the layers, lowest first: ${LAYERS.join(", ")}. An area imports its own layer and those below. What two layers need moves down; what a lower one must cause above, it says as an event`,
@@ -42,7 +42,7 @@ module.exports = {
       severity: "error",
       from: { path: "^src/.*/rules[.]ts$" },
       to: {
-        path: "^node_modules/|^src/(base/(core/(core|world|controls|past)|draw|sound)|face/(chrome|shell|page)|place/gpu)",
+        path: "^node_modules/|^src/(base/(core/(core|world|controls|past)|drawing|sound)|interface/(hud|app|browser-page)|place/rendering)",
         pathNot: "/zod|/three/src/math/MathUtils[.]js$",
       },
     },

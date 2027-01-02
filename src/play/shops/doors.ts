@@ -1,5 +1,5 @@
-import { offWall } from "../../face/shell/owner.ts";
-import type { Sign } from "../../place/buildings/signs.ts";
+import { offWall } from "../../interface/app/owner.ts";
+import type { Sign } from "../../place/buildings/shells/signs.ts";
 
 const REACH = 2.5;
 export const doorAt = (fronts: Iterable<Sign>, x: number, y: number): Sign | null => {

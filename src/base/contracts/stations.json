@@ -1,5 +1,5 @@
 {
-  "source": "OpenStreetMap station nodes, platform and building outlines (Overpass, 2026-12-28), and the entrance frames in src/place/landmarks/stations.ts.",
+  "source": "OpenStreetMap station nodes, platform and building outlines (Overpass, 2026-12-28), and the entrance frames in src/place/buildings/landmarks/stations.ts.",
   "why": "One row per station or entrance. width and depth are the site or building frontage in metres. bays repeat the same glass bay across width. kind picks pavilion, trackside or facade. seed chooses the stair or escalator side and variant.",
   "kinds": {
     "pavilion": {

@@ -1,4 +1,4 @@
-import { phone, spare, tablet } from "../detail/settings.ts";
+import { phone, spare, tablet } from "../quality/settings.ts";
 import bank from "./bank.json" with { type: "json" };
 import { budgetFor, evict, type Held, KEEP_MS, single } from "./keeping.ts";
 import shouts from "./shouts.json" with { type: "json" };

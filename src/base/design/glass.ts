@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { named } from "../draw/blocks/named.ts";
+import { named } from "../drawing/blocks/named.ts";
 import { grouped } from "./panes.ts";
 
 export const glass = (): THREE.MeshStandardMaterial =>

@@ -3,7 +3,7 @@ import { uni } from "../../base/core/core.ts";
 import { offer, see, show as tell } from "../../base/core/view.ts";
 import { type State, world } from "../../base/core/world.ts";
 import { emotes } from "../emotes/index.ts";
-import { sky } from "../fly/sky.ts";
+import { sky } from "../flying/sky.ts";
 import { fits } from "../rides/needs.ts";
 import { owned, rows } from "./move.ts";
 import { leaving } from "./out.ts";

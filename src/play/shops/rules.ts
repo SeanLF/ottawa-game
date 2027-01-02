@@ -2,12 +2,12 @@ import { z } from "zod";
 import { hashText } from "../../base/core/chance.ts";
 import { say } from "../../base/core/words.ts";
 import { CUTS, type Wear, WORN } from "../../life/people/clothes.ts";
-import { table as hours } from "../../place/day/shape.ts";
-import { type Line, money, stands } from "../purse/rules.ts";
+import { table as hours } from "../../place/street/daily-schedule/shape.ts";
+import parts from "../character/parts.json" with { type: "json" };
+import { coverOf, haircuts, keyOf, type Recipe, settled } from "../character/recipe.ts";
+import { keptFrom } from "../character/young.ts";
+import { type Line, money, stands } from "../money/rules.ts";
 import skills from "../skills/skills.json" with { type: "json" };
-import parts from "../you/parts.json" with { type: "json" };
-import { coverOf, haircuts, keyOf, type Recipe, settled } from "../you/recipe.ts";
-import { keptFrom } from "../you/young.ts";
 import raw from "./wares.json" with { type: "json" };
 
 const few = z.number().int().positive(),

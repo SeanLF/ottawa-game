@@ -1,4 +1,4 @@
-import { type Bulk, bulks } from "../../place/green/bulk.ts";
+import { type Bulk, bulks } from "../../place/nature/plants/bulk.ts";
 
 export interface Bed {
   plot?: { rows: Float32Array; count: number } | null;

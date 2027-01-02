@@ -1,7 +1,7 @@
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape } from "three";
 import { writer } from "../../../tools/models/glb.ts";
-import rules from "../../place/old-town/trams.json" with { type: "json" };
+import rules from "../../place/buildings/old-town/trams.json" with { type: "json" };
 import { type Builder, builder, IRON, KIND, LEATHER, p3, runners, shell } from "./shapes.ts";
 import { SEAT } from "./sitting.ts";
 import { io } from "./source.ts";

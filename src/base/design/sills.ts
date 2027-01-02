@@ -1,4 +1,4 @@
-import type { Seat } from "../../place/sitting/places.ts";
+import type { Seat } from "../../place/street/sitting/places.ts";
 
 const PLACES = [-1.02, -0.23, 0.56],
   TOP = 0.52,

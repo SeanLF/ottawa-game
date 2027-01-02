@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Store, spot } from "../../face/shell/hand.ts";
+import { type Store, spot } from "../../interface/app/hand.ts";
 
 export const MOST = 12,
   AUTO = "auto",

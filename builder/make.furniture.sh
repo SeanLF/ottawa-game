@@ -3,7 +3,7 @@ cd "$(dirname "$0")" || exit 1
 sh py.sh kit.py >out/kit.log 2>&1 || {
   tail -5 out/kit.log; exit 1
 }
-node ../src/place/furniture/pack.ts out/raw out/models/kit >out/pack.log 2>&1 || {
+node ../src/place/street/furniture/pack.ts out/raw out/models/kit >out/pack.log 2>&1 || {
   tail -5 out/pack.log; exit 1
 }
 tail -1 out/pack.log

@@ -1,7 +1,7 @@
 import { attribute, float, length, mix, uv, varying, vec2 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { pieces } from "../../../base/draw/blocks/billboard.ts";
-import { now } from "../../../base/draw/blocks/now.ts";
+import { pieces } from "../../../base/drawing/blocks/billboard.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
 
 const COUNT = 96,
   LASTS = 0.55;

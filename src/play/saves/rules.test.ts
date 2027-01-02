@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restored } from "../../base/core/state.ts";
-import { ready, settled } from "../you/recipe.ts";
+import { ready, settled } from "../character/recipe.ts";
 import {
   AUTO,
   added,

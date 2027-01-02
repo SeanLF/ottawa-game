@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { attribute, float, varying, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { sendRows } from "../../base/draw/rows.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { sendRows } from "../../base/drawing/rows.ts";
 import type { Company } from "../people/bodies.ts";
 import { leafAt } from "../people/cloth-stitch.ts";
 import { WORN } from "./mass/look.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { kindOf } from "../../../place/inside/premises.ts";
-import models from "../../../place/placed/models.json" with { type: "json" };
+import { kindOf } from "../../../place/buildings/interiors/premises.ts";
+import models from "../../../place/street/props/models.json" with { type: "json" };
 import { doorAt } from "../../../play/shops/doors.ts";
 import { dishOf, menuOf } from "../../../play/shops/menus.ts";
 import stalls from "../stalls.json" with { type: "json" };

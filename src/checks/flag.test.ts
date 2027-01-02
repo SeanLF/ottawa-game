@@ -11,14 +11,14 @@ const root = join(import.meta.dirname, "..", ".."),
 
 test("only the flag module samples the flag atlas", () => {
   const sampling = files.filter((file) => read(file).includes("embassy-flags-2.webp")).sort();
-  assert.deepEqual(sampling, ["src/base/draw/blocks/flag.ts", "src/place/embassies/atlas.ts"]);
+  assert.deepEqual(sampling, ["src/base/drawing/blocks/flag.ts", "src/place/buildings/embassies/atlas.ts"]);
 });
 
 test("only the flag module owns the flag wave and cloth artwork", () => {
-  assert.equal(existsSync(join(root, "src/place/furniture/flag.ts")), false);
+  assert.equal(existsSync(join(root, "src/place/street/furniture/flag.ts")), false);
   for (const file of [
-    "src/place/embassies/index.ts",
-    "src/place/furniture/stage.ts",
+    "src/place/buildings/embassies/index.ts",
+    "src/place/street/furniture/stage.ts",
     "src/life/events/flags.ts",
     "src/play/games/marker.ts",
     "src/life/events/worn.ts",
@@ -26,7 +26,7 @@ test("only the flag module owns the flag wave and cloth artwork", () => {
     const text = read(file);
     assert.ok(!/\.sin\(|Math\.sin\(/.test(text), file);
   }
-  assert.ok(!read("src/place/gpu/shapes.ts").includes("export const flying"));
+  assert.ok(!read("src/place/rendering/shapes.ts").includes("export const flying"));
   assert.ok(!read("src/life/events/flags.ts").includes("leafAt"));
   assert.ok(!read("src/life/events/flags.ts").includes("PlaneGeometry"));
 });

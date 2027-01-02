@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import type { Tile } from "../../base/contracts/answers.ts";
 import { footed } from "../../checks/feet.ts";
-import type { Fences } from "../../place/furniture/fences.ts";
-import { withWorks } from "../../place/furniture/works.ts";
-import feet from "../../place/placed/feet-1.json" with { type: "json" };
-import placed from "../../place/placed/rows.json" with { type: "json" };
-import { postsOf, type Row } from "../../place/placed/rows.ts";
+import type { Fences } from "../../place/street/furniture/fences.ts";
+import { withWorks } from "../../place/street/furniture/works.ts";
+import feet from "../../place/street/props/feet-1.json" with { type: "json" };
+import placed from "../../place/street/props/rows.json" with { type: "json" };
+import { postsOf, type Row } from "../../place/street/props/rows.ts";
 
 export const CELL = 128;
 const floats = (text: string) => {

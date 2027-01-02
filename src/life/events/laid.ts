@@ -1,4 +1,4 @@
-import type { Row } from "../../place/placed/rows.ts";
+import type { Row } from "../../place/street/props/rows.ts";
 import type { Place } from "./party.ts";
 
 export interface Laid {

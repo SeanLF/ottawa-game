@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
-import law from "../../play/taking/law.json" with { type: "json" };
-import { hard } from "../crash/rule.ts";
+import law from "../../play/police/law.json" with { type: "json" };
+import { hard } from "../crashes/rule.ts";
 import { deeds, energyOf, type Harm, harmOf, mild, rises, suffers, times } from "./harm.ts";
 
 const ORDER: readonly Harm[] = ["stumbles", "falls", "hurt", "dead"],

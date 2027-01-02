@@ -1,4 +1,4 @@
-import { type Getup, getup, type Takes } from "../getup/getup.ts";
+import { type Getup, getup, type Takes } from "../getting-up/getup.ts";
 import { hipsOf, type Root, type Sort } from "./body.ts";
 import type { Start } from "./dolls.ts";
 import type { Physics, Pose } from "./index.ts";

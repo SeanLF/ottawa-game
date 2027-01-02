@@ -6,15 +6,15 @@
     },
     {
       "category": "works",
-      "path": "src/place/furniture/works.json"
+      "path": "src/place/street/furniture/works.json"
     },
     {
       "category": "works",
-      "path": "src/place/street/works.json"
+      "path": "src/place/street/street-life/works.json"
     },
     {
       "category": "sites",
-      "path": "src/place/sites/kinds.json"
+      "path": "src/place/buildings/petrol-stations/kinds.json"
     },
     {
       "category": "vehicles",
@@ -22,19 +22,19 @@
     },
     {
       "category": "vehicles",
-      "path": "src/play/taking/makes.json"
+      "path": "src/play/police/makes.json"
     },
     {
       "category": "vehicles",
-      "path": "src/play/taking/rides.json"
+      "path": "src/play/police/rides.json"
     },
     {
       "category": "vehicles",
-      "path": "src/play/taking/guards.json"
+      "path": "src/play/police/guards.json"
     },
     {
       "category": "vehicles",
-      "path": "src/play/taking/pursuit.json"
+      "path": "src/play/police/pursuit.json"
     },
     {
       "category": "vehicles",
@@ -46,19 +46,19 @@
     },
     {
       "category": "vehicles",
-      "path": "src/place/old-town/trams.json"
+      "path": "src/place/buildings/old-town/trams.json"
     },
     {
       "category": "vehicles",
-      "path": "src/life/planes/helis.json"
+      "path": "src/life/aircraft/helis.json"
     },
     {
       "category": "vehicles",
-      "path": "src/place/winter/winter.json"
+      "path": "src/place/nature/winter/winter.json"
     },
     {
       "category": "stalls",
-      "path": "src/place/inside/stalls.json"
+      "path": "src/place/buildings/interiors/stalls.json"
     },
     {
       "category": "stalls",
@@ -66,15 +66,15 @@
     },
     {
       "category": "stalls",
-      "path": "src/place/inside/styles.json"
+      "path": "src/place/buildings/interiors/styles.json"
     },
     {
       "category": "huts",
-      "path": "src/place/water/life.json"
+      "path": "src/place/nature/water/life.json"
     },
     {
       "category": "parts",
-      "path": "src/place/landmarks/styles.json"
+      "path": "src/place/buildings/landmarks/styles.json"
     },
     {
       "category": "parts",
@@ -82,51 +82,51 @@
     },
     {
       "category": "houses",
-      "path": "src/place/houses/rows.json"
+      "path": "src/place/buildings/houses/rows.json"
     },
     {
       "category": "houses",
-      "path": "src/place/houses/street.json"
+      "path": "src/place/buildings/houses/street.json"
     },
     {
       "category": "houses",
-      "path": "src/place/old-town/stock.json"
+      "path": "src/place/buildings/old-town/stock.json"
     },
     {
       "category": "houses",
-      "path": "src/place/nordic/rules.json"
+      "path": "src/place/buildings/nordic/rules.json"
     },
     {
       "category": "houses",
-      "path": "src/place/nordic/gen/data/chain.json"
+      "path": "src/place/buildings/nordic/gen/data/chain.json"
     },
     {
       "category": "houses",
-      "path": "src/place/nordic/gen/data/changes.json"
+      "path": "src/place/buildings/nordic/gen/data/changes.json"
     },
     {
       "category": "houses",
-      "path": "src/place/nordic/gen/data/slots.json"
+      "path": "src/place/buildings/nordic/gen/data/slots.json"
     },
     {
       "category": "houses",
-      "path": "src/place/nordic/gen/data/timber.json"
+      "path": "src/place/buildings/nordic/gen/data/timber.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/green/small.json"
+      "path": "src/place/nature/plants/small.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/green/bank.json"
+      "path": "src/place/nature/plants/bank.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/green/turf.json"
+      "path": "src/place/nature/plants/turf.json"
     },
     {
       "category": "shrubs",
-      "path": "src/place/green/stand.json"
+      "path": "src/place/nature/plants/stand.json"
     }
   ],
   "exceptions": [
@@ -141,22 +141,22 @@
       "reason": "police livery dark"
     },
     {
-      "table": "src/play/taking/makes.json",
+      "table": "src/play/police/makes.json",
       "colour": "#f3f5f7",
       "reason": "police livery white"
     },
     {
-      "table": "src/play/taking/guards.json",
+      "table": "src/play/police/guards.json",
       "colour": "#f3f5f7",
       "reason": "police livery white"
     },
     {
-      "table": "src/play/taking/guards.json",
+      "table": "src/play/police/guards.json",
       "colour": "#101214",
       "reason": "police livery dark"
     },
     {
-      "table": "src/life/planes/helis.json",
+      "table": "src/life/aircraft/helis.json",
       "colour": "#e8b52a",
       "reason": "air ambulance safety yellow"
     },
@@ -186,83 +186,83 @@
       "reason": "light on the decorated car"
     },
     {
-      "table": "src/place/nordic/gen/data/slots.json",
+      "table": "src/place/buildings/nordic/gen/data/slots.json",
       "colour": "#ffffff",
       "reason": "white here means no tint: the shader multiplies the picture by it"
     },
     {
-      "table": "src/place/nordic/gen/data/slots.json",
+      "table": "src/place/buildings/nordic/gen/data/slots.json",
       "colour": "#fff5ea",
       "reason": "a tint that multiplies a picture, never the seen colour"
     },
     {
-      "table": "src/place/nordic/gen/data/slots.json",
+      "table": "src/place/buildings/nordic/gen/data/slots.json",
       "colour": "#eef1f5",
       "reason": "a tint that multiplies a picture, never the seen colour"
     }
   ],
   "known": [
-    "src/place/houses/rows.json#22262a",
-    "src/place/houses/rows.json#23211f",
-    "src/place/houses/rows.json#23242e",
-    "src/place/houses/rows.json#23282a",
-    "src/place/houses/rows.json#23282c",
-    "src/place/houses/rows.json#26272a",
-    "src/place/houses/rows.json#2a2420",
-    "src/place/houses/rows.json#2a2624",
-    "src/place/houses/rows.json#2a2826",
-    "src/place/houses/rows.json#2a2c2e",
-    "src/place/houses/rows.json#2a3138",
-    "src/place/houses/rows.json#2b2c2e",
-    "src/place/houses/rows.json#2b2d2e",
-    "src/place/houses/rows.json#2c2e30",
-    "src/place/houses/rows.json#2d2926",
-    "src/place/houses/rows.json#2e2d2b",
-    "src/place/houses/rows.json#2e2d2f",
-    "src/place/houses/rows.json#2f2a28",
-    "src/place/houses/rows.json#2f2d2c",
-    "src/place/houses/rows.json#33201d",
-    "src/place/houses/rows.json#3a2a26",
-    "src/place/houses/rows.json#3a2c22",
-    "src/place/houses/rows.json#4a2027",
-    "src/place/houses/rows.json#4a2320",
-    "src/place/houses/rows.json#4b2430",
-    "src/place/houses/rows.json#eeeeea",
-    "src/place/houses/street.json#1f2123",
-    "src/place/houses/street.json#23252a",
-    "src/place/houses/street.json#23262a",
-    "src/place/houses/street.json#23262c",
-    "src/place/houses/street.json#23283a",
-    "src/place/houses/street.json#26272a",
-    "src/place/houses/street.json#2a2828",
-    "src/place/houses/street.json#2a2c2d",
-    "src/place/houses/street.json#2a2c2e",
-    "src/place/houses/street.json#2c2d30",
-    "src/place/houses/street.json#2d2a2b",
-    "src/place/houses/street.json#2d2e31",
-    "src/place/houses/street.json#2f3032",
-    "src/place/houses/street.json#3d2b2d",
-    "src/place/houses/street.json#4a2226",
-    "src/place/inside/styles.json#262b4c",
-    "src/place/nordic/gen/data/chain.json#1c2d47",
-    "src/place/nordic/gen/data/chain.json#2a211c",
-    "src/place/nordic/gen/data/chain.json#2a2c30",
-    "src/place/nordic/gen/data/slots.json#2e261d",
-    "src/place/nordic/rules.json#3b2c26",
-    "src/place/old-town/stock.json#1c2620",
-    "src/place/old-town/stock.json#1d2536",
-    "src/place/old-town/stock.json#3a2416",
-    "src/place/old-town/stock.json#3d2a1c",
-    "src/place/old-town/stock.json#4a1a17",
-    "src/place/old-town/trams.json#22312a",
-    "src/place/old-town/trams.json#3f1a16",
+    "src/place/buildings/houses/rows.json#22262a",
+    "src/place/buildings/houses/rows.json#23211f",
+    "src/place/buildings/houses/rows.json#23242e",
+    "src/place/buildings/houses/rows.json#23282a",
+    "src/place/buildings/houses/rows.json#23282c",
+    "src/place/buildings/houses/rows.json#26272a",
+    "src/place/buildings/houses/rows.json#2a2420",
+    "src/place/buildings/houses/rows.json#2a2624",
+    "src/place/buildings/houses/rows.json#2a2826",
+    "src/place/buildings/houses/rows.json#2a2c2e",
+    "src/place/buildings/houses/rows.json#2a3138",
+    "src/place/buildings/houses/rows.json#2b2c2e",
+    "src/place/buildings/houses/rows.json#2b2d2e",
+    "src/place/buildings/houses/rows.json#2c2e30",
+    "src/place/buildings/houses/rows.json#2d2926",
+    "src/place/buildings/houses/rows.json#2e2d2b",
+    "src/place/buildings/houses/rows.json#2e2d2f",
+    "src/place/buildings/houses/rows.json#2f2a28",
+    "src/place/buildings/houses/rows.json#2f2d2c",
+    "src/place/buildings/houses/rows.json#33201d",
+    "src/place/buildings/houses/rows.json#3a2a26",
+    "src/place/buildings/houses/rows.json#3a2c22",
+    "src/place/buildings/houses/rows.json#4a2027",
+    "src/place/buildings/houses/rows.json#4a2320",
+    "src/place/buildings/houses/rows.json#4b2430",
+    "src/place/buildings/houses/rows.json#eeeeea",
+    "src/place/buildings/houses/street.json#1f2123",
+    "src/place/buildings/houses/street.json#23252a",
+    "src/place/buildings/houses/street.json#23262a",
+    "src/place/buildings/houses/street.json#23262c",
+    "src/place/buildings/houses/street.json#23283a",
+    "src/place/buildings/houses/street.json#26272a",
+    "src/place/buildings/houses/street.json#2a2828",
+    "src/place/buildings/houses/street.json#2a2c2d",
+    "src/place/buildings/houses/street.json#2a2c2e",
+    "src/place/buildings/houses/street.json#2c2d30",
+    "src/place/buildings/houses/street.json#2d2a2b",
+    "src/place/buildings/houses/street.json#2d2e31",
+    "src/place/buildings/houses/street.json#2f3032",
+    "src/place/buildings/houses/street.json#3d2b2d",
+    "src/place/buildings/houses/street.json#4a2226",
+    "src/place/buildings/interiors/styles.json#262b4c",
+    "src/place/buildings/nordic/gen/data/chain.json#1c2d47",
+    "src/place/buildings/nordic/gen/data/chain.json#2a211c",
+    "src/place/buildings/nordic/gen/data/chain.json#2a2c30",
+    "src/place/buildings/nordic/gen/data/slots.json#2e261d",
+    "src/place/buildings/nordic/rules.json#3b2c26",
+    "src/place/buildings/old-town/stock.json#1c2620",
+    "src/place/buildings/old-town/stock.json#1d2536",
+    "src/place/buildings/old-town/stock.json#3a2416",
+    "src/place/buildings/old-town/stock.json#3d2a1c",
+    "src/place/buildings/old-town/stock.json#4a1a17",
+    "src/place/buildings/old-town/trams.json#22312a",
+    "src/place/buildings/old-town/trams.json#3f1a16",
     "src/life/people/decorated-car.json#2a2d31",
-    "src/life/planes/helis.json#16284a",
-    "src/life/planes/helis.json#f1efe8",
+    "src/life/aircraft/helis.json#16284a",
+    "src/life/aircraft/helis.json#f1efe8",
     "src/play/player/rides.json#3a2a1c",
-    "src/play/taking/guards.json#1f2c24",
-    "src/play/taking/guards.json#20263a",
-    "src/play/taking/pursuit.json#2b3034",
+    "src/play/police/guards.json#1f2c24",
+    "src/play/police/guards.json#20263a",
+    "src/play/police/pursuit.json#2b3034",
     "src/life/traffic/traffic.json#1d2f4a",
     "src/life/traffic/traffic.json#1e3326",
     "src/life/traffic/traffic.json#3a1614"

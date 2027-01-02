@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { json } from "../../base/core/fetch.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
+import { years } from "../character/who.ts";
 import type { Drawer } from "../player/cycle.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
 import { hold } from "../player/hold.ts";
 import type { Wheels } from "../player/move.ts";
-import { years } from "../you/who.ts";
 import { dust } from "./dust.ts";
 import { nodded } from "./knock.ts";
 import { DECK, pole, ski } from "./planks.ts";

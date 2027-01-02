@@ -1,7 +1,7 @@
 import { input } from "../../base/core/controls.ts";
-import { FIGHTER } from "../../life/planes/hull.ts";
-import { jet } from "../../life/planes/jet.ts";
-import { type Asks, over, type Taps, tapped } from "../../life/planes/stunts.ts";
+import { FIGHTER } from "../../life/aircraft/hull.ts";
+import { jet } from "../../life/aircraft/jet.ts";
+import { type Asks, over, type Taps, tapped } from "../../life/aircraft/stunts.ts";
 
 const BESIDE = new Set(["riding", "newer", "dogfight"]),
   KEY = "aerobatics",

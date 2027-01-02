@@ -36,9 +36,9 @@ def things(d):
 
 def laid(src):
     """The outlines the game lays over the city today: laid.json and the Welcome Centre's own walls."""
-    rows = [r for r in json.loads((src / "place/city/laid.json").read_text()) if "today" in r["styles"]]
+    rows = [r for r in json.loads((src / "place/ground/city-blocks/laid.json").read_text()) if "today" in r["styles"]]
     out = [np.array([p[:2] for p in r["polygon"]], float) for r in rows]
-    text = (src / "place/landmarks/welcome.ts").read_text()
+    text = (src / "place/buildings/landmarks/welcome.ts").read_text()
     walls = [json.loads(re.search(rf"const {side}=(\[\[.*?\]\]);", text).group(1)) for side in ("WEST", "EAST")]
     return out + [np.array([p[:2] for side in walls for p in side], float)]
 
@@ -86,7 +86,7 @@ class Ground:
             self.paved[cut] = painted(b["d"])
             self.built[cut] = b["solid"].repeat(2, 0).repeat(2, 1) > 0
             stuff += things(b["d"])[:, :2].tolist()
-        rows = json.loads((src / "place/placed/rows.json").read_text())
+        rows = json.loads((src / "place/street/props/rows.json").read_text())
         stuff += [[r["x"], r["y"]] for r in rows if r["world"] in ("today", "both")]
         self.stuff = cKDTree(np.array(stuff))
         self.outline = outlines(laid(src), 0.5)

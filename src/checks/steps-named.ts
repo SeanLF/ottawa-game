@@ -11,7 +11,7 @@ const between = (text: string, from: string, to: string): string => {
 const GROUPS: Record<string, () => string> = {
   "crowd.steps": () => between(source("life/people/system.ts"), "steps: (", "\n"),
   "wheels.steps": () => between(source("life/traffic/system.ts"), "steps: (", "\n"),
-  "buses.steps": () => between(source("life/transit/system.ts"), "steps: (", "\n"),
+  "buses.steps": () => between(source("life/public-transport/system.ts"), "steps: (", "\n"),
   falls: () => between(source("life/physics/city.ts"), "export const falls", "\n];"),
   "sounds.talking": () => between(source("base/sound/hears.ts"), "talking: [", "his: ["),
   "sounds.his": () => between(source("base/sound/hears.ts"), "    his: [", "\n  };"),
@@ -25,10 +25,10 @@ export const listed = (text = between(source("main.ts"), "const lively", "\n];")
     return [kind === "outdoorStep" ? `${name} outdoors` : name];
   });
 const PARTS: Record<string, () => string> = {
-  airSteps: () => source("place/sky/weather.ts"),
+  airSteps: () => source("place/nature/sky/weather.ts"),
   "drifting(": () => between(source("play/rides/drift.ts"), "export const drifting", "\n  });"),
-  "sight.step": () => source("place/sky/cast.ts"),
-  scenery: () => source("place/city/scenery.ts"),
+  "sight.step": () => source("place/nature/sky/cast.ts"),
+  scenery: () => source("place/ground/city-blocks/scenery.ts"),
   lively: () => "",
 };
 const STEP =

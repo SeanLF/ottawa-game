@@ -19,9 +19,9 @@ import {
   vec4,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { now } from "../../base/draw/blocks/now.ts";
-import { type Parts, type Placed, Surface } from "../../base/draw/blocks/surface.ts";
-import { lamps } from "../../place/placed/lamps.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
+import { type Parts, type Placed, Surface } from "../../base/drawing/blocks/surface.ts";
+import { lamps } from "../../place/street/props/lamps.ts";
 import { fitted, flat, type Marks } from "./cloth.ts";
 import { agedAt, athleticAt, cheekAt, deadAt, mottle } from "./cloth-effects.ts";
 import { clothAt, paler } from "./cloth-pattern.ts";

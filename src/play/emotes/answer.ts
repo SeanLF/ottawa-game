@@ -1,4 +1,4 @@
-import { pick } from "../../base/cities/city.ts";
+import { pick } from "../../base/city-styles/city.ts";
 import { fraction } from "../../base/core/chance.ts";
 import rules from "./answers.json" with { type: "json" };
 

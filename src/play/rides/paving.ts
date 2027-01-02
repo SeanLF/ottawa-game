@@ -1,7 +1,7 @@
 import { CELL, me } from "../../base/core/core.ts";
 import type { Under } from "../../base/sound/steps.ts";
-import { type Block, maskOf } from "../../place/city/block.ts";
-import type { Terrain } from "../../place/city/terrain.ts";
+import { type Block, maskOf } from "../../place/ground/city-blocks/block.ts";
+import type { Terrain } from "../../place/ground/city-blocks/terrain.ts";
 import { type Footing, pavedAt } from "./needs.ts";
 
 type Pixels = Uint8ClampedArray;

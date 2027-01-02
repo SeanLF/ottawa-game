@@ -1,6 +1,6 @@
 import { Fn, float, If, mix, rotate, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import type { Placed } from "../../base/draw/blocks/surface.ts";
+import type { Placed } from "../../base/drawing/blocks/surface.ts";
 import frame from "../people/bikes.json" with { type: "json" };
 
 type F = Node<"float">;

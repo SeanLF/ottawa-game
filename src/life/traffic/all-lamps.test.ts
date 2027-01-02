@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import transitKinds from "../transit/kinds.json" with { type: "json" };
+import transitKinds from "../public-transport/kinds.json" with { type: "json" };
 import { ownLamp, shiftOf } from "./all-lamps.ts";
 
 const engined = (ride: string): boolean => ride !== "walk",

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { input } from "../../../base/core/controls.ts";
 import { me, uni } from "../../../base/core/core.ts";
-import { sighted, strays } from "../../../face/chrome/sight.ts";
-import { breaks, type Harm, wronged } from "../../../life/harm/harm.ts";
-import { jolted, standing, stands } from "../../../life/harm/standing.ts";
+import { sighted, strays } from "../../../interface/hud/sight.ts";
+import { breaks, type Harm, wronged } from "../../../life/damage/harm.ts";
+import { jolted, standing, stands } from "../../../life/damage/standing.ts";
 import type { Ride, Traffic } from "../../../life/traffic/traffic.ts";
-import { skies } from "../../../place/sky/skies.ts";
+import { skies } from "../../../place/nature/sky/skies.ts";
 import { outOfReach, shaken } from "../../player/arms.ts";
 import { rumble } from "../../player/feel.ts";
 import { hold } from "../../player/hold.ts";

@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { float, mix, positionWorld, smoothstep, step, texture, uniform, uv, vec2, vec3, vertexColor } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { FULL, glow as neonGlow, uNeonBox } from "../../place/cyberpunk/values.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { FULL, glow as neonGlow, uNeonBox } from "../../place/buildings/cyberpunk/values.ts";
 import type { BladeId } from "./blades.ts";
 import { EDGE } from "./edge.ts";
 

@@ -1,4 +1,4 @@
-import { atPoint, cityOf, SOLAR, TODAY } from "../cities/city.ts";
+import { atPoint, cityOf, SOLAR, TODAY } from "../city-styles/city.ts";
 import { input } from "../core/controls.ts";
 import { me, uni } from "../core/core.ts";
 import { past } from "../core/past.ts";

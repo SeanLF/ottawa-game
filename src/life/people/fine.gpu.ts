@@ -1,7 +1,7 @@
 import { texture, uv } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { afterEach, expect, test, vi } from "vitest";
-import { deviceOf } from "../../place/gpu/device.ts";
+import { deviceOf } from "../../place/rendering/device.ts";
 import { fineUniforms } from "./fine.ts";
 
 const MOMENTS = 14,

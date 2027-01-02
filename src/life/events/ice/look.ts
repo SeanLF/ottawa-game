@@ -14,8 +14,8 @@ import {
   vec3,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { now } from "../../../base/draw/blocks/now.ts";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
+import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { lampAt, SLOW } from "./lamps.ts";
 
 export const ice = () => {

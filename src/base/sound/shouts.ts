@@ -1,4 +1,4 @@
-import { pick } from "../cities/city.ts";
+import { pick } from "../city-styles/city.ts";
 import type { State } from "../core/state.ts";
 import table from "./shouts.json" with { type: "json" };
 

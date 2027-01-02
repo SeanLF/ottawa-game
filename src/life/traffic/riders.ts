@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { pick } from "../../base/cities/city.ts";
+import { pick } from "../../base/city-styles/city.ts";
 import { chance as chanceOf } from "../../base/core/chance.ts";
 import { me } from "../../base/core/core.ts";
 import { past } from "../../base/core/past.ts";
 import { world as town } from "../../base/core/world.ts";
-import { HELD } from "../../place/street/parking.ts";
+import { HELD } from "../../place/street/street-life/parking.ts";
 import { company, type Seat } from "../people/bodies.ts";
 import { chosen } from "../people/chosen.ts";
 import { actOf, lean, type Motion, pedal, pickOther, type Rows } from "../people/motion.ts";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shutBy } from "../../place/road/shut.ts";
+import { shutBy } from "../../place/ground/roads/shut.ts";
 import { grades, may, stands } from "./level.ts";
 
 const bank = (x: number): number => (Math.abs(x) < 12 ? 66 : 71.5),

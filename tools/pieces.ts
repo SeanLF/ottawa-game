@@ -8,7 +8,7 @@ const section = (name: string, all: readonly Shape[]): string => {
   return `  "${name}": {\n    ${lines.join(",\n    ")}\n  }`;
 };
 writeFileSync(
-  new URL("../src/place/inside/outlines-1.json", import.meta.url),
+  new URL("../src/place/buildings/interiors/outlines-1.json", import.meta.url),
   `{\n${[
     section("goods", pieces.goods),
     section("pots", pieces.pots),

@@ -8,7 +8,7 @@ const [to, NAME] = process.argv.slice(2),
   out = `${to}/folk/${NAME}`;
 if (existsSync(`${out}.json`))
   throw new Error(
-    `${NAME} is there already and the page may read it: choose a new name here and in src/place/courts/players.ts`,
+    `${NAME} is there already and the page may read it: choose a new name here and in src/place/sport/courts/players.ts`,
   );
 const SWINGS: ("forehand" | "backhand")[] = ["forehand", "backhand"];
 const sorts: Record<string, Record<string, number[]>> = {},

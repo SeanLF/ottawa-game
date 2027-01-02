@@ -18,9 +18,9 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import leaf from "../../base/draw/leaf.json" with { type: "json" };
-import courts from "../../place/courts/courts.json" with { type: "json" };
-import { toolOf } from "../../place/water/tools.ts";
+import leaf from "../../base/drawing/leaf.json" with { type: "json" };
+import { toolOf } from "../../place/nature/water/tools.ts";
+import courts from "../../place/sport/courts/courts.json" with { type: "json" };
 import glyphs from "./glyphs.json" with { type: "json" };
 import { KIND, p3 } from "./shapes.ts";
 import table from "./sports.json" with { type: "json" };

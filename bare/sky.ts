@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { sunWay } from "../src/base/core/core.ts";
-import { quality, spare, tablet } from "../src/base/detail/settings.ts";
-import { type Light, strip } from "../src/place/sky/light.ts";
+import { quality, spare, tablet } from "../src/base/quality/settings.ts";
+import { type Light, strip } from "../src/place/nature/sky/light.ts";
 
 const uniforms = {
   sun: { value: sunWay },

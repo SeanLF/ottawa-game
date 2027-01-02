@@ -18,9 +18,9 @@ import {
 import type { Node } from "three/webgpu";
 import { NodeMaterial } from "three/webgpu";
 import { me } from "../../../base/core/core.ts";
-import { spare, tablet } from "../../../base/detail/settings.ts";
-import { now } from "../../../base/draw/blocks/now.ts";
-import { sendRows } from "../../../base/draw/rows.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
+import { sendRows } from "../../../base/drawing/rows.ts";
+import { spare, tablet } from "../../../base/quality/settings.ts";
 import { sheet as sheetOf } from "../../people/closet.ts";
 import plan from "./areas.json" with { type: "json" };
 import { type Bar, barriers } from "./bars.ts";

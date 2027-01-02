@@ -1,6 +1,6 @@
 import { newId } from "../../base/core/id.ts";
-import { type Store, spot } from "../../face/shell/hand.ts";
-import { applyGame, type Game } from "../../face/shell/transfer.ts";
+import { type Store, spot } from "../../interface/app/hand.ts";
+import { applyGame, type Game } from "../../interface/app/transfer.ts";
 import { type Ending, passed } from "../../life/ageing/rules.ts";
 import { left } from "./left.ts";
 import {

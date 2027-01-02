@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { type Body, bodyAt, clearOf, farFromWalls, rideAt, wallsNear } from "../base/core/room.ts";
-import { holds, level } from "../place/bridge/deckfloor.ts";
-import type { Deck } from "../place/bridge/decks.ts";
-import { house } from "../place/houses/house.ts";
-import rules from "../place/houses/kinds.json" with { type: "json" };
-import { painted } from "../place/houses/kinds.ts";
-import { porchSolid } from "../place/houses/porch.ts";
-import { type Kind, kindTable } from "../place/houses/shape.ts";
-import type { Firm } from "../place/houses/sink.ts";
-import { sheet } from "../place/landmarks/sheet.ts";
-import { type Spiral, wound } from "../place/stairs/spiral.ts";
+import { house } from "../place/buildings/houses/house.ts";
+import rules from "../place/buildings/houses/kinds.json" with { type: "json" };
+import { painted } from "../place/buildings/houses/kinds.ts";
+import { porchSolid } from "../place/buildings/houses/porch.ts";
+import { type Kind, kindTable } from "../place/buildings/houses/shape.ts";
+import type { Firm } from "../place/buildings/houses/sink.ts";
+import { sheet } from "../place/buildings/landmarks/sheet.ts";
+import { holds, level } from "../place/ground/bridges/deckfloor.ts";
+import type { Deck } from "../place/ground/bridges/decks.ts";
+import { type Spiral, wound } from "../place/ground/stairs/spiral.ts";
 import { railsOf } from "../play/player/rails.ts";
 import rows from "./outside.json" with { type: "json" };
 import {
@@ -73,7 +73,7 @@ const drawnIn = (thing: THREE.Object3D): Triangle[] => {
   });
   return all;
 };
-const { deck } = await import("../place/bridge/decks.ts");
+const { deck } = await import("../place/ground/bridges/decks.ts");
 const bridge = (d: Deck): Difference[] => {
   const scene = new THREE.Scene();
   deck(scene, d, decks);

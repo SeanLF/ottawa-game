@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MOVING } from "../../base/draw/blocks/moves.ts";
+import { MOVING } from "../../base/drawing/blocks/moves.ts";
 
 const triangle = (): THREE.Group => {
   const g = new THREE.BufferGeometry();

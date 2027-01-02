@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isDrawn } from "../../face/chrome/open.ts";
-import { type Book, balance, fined, goodsOf, may, opened, table as purse } from "../purse/rules.ts";
-import { makeOf } from "../taking/makes.ts";
-import rides from "../taking/rides.json" with { type: "json" };
-import { choices, haircuts, ready } from "../you/recipe.ts";
+import { isDrawn } from "../../interface/hud/open.ts";
+import { choices, haircuts, ready } from "../character/recipe.ts";
+import { type Book, balance, fined, goodsOf, may, opened, table as purse } from "../money/rules.ts";
+import { makeOf } from "../police/makes.ts";
+import rides from "../police/rides.json" with { type: "json" };
 import {
   armourOf,
   atOnce,

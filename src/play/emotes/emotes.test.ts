@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pages } from "../../face/wheel/slots.ts";
-import feats from "../feats/feats.json" with { type: "json" };
+import { pages } from "../../interface/command-wheel/slots.ts";
+import feats from "../achievements/feats.json" with { type: "json" };
 import { answer, honker, type Other } from "./answer.ts";
 import { begun, goneAt, LEAD, LEAVE, type Move, much, next, type Playing, pictureAt, rows } from "./rows.ts";
 

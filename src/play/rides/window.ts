@@ -1,6 +1,6 @@
 import { Matrix4, type Vector3 } from "three";
-import type { Harm, Pane } from "../../life/harm/harm.ts";
-import { WHOLE } from "../../life/harm/harm.ts";
+import type { Harm, Pane } from "../../life/damage/harm.ts";
+import { WHOLE } from "../../life/damage/harm.ts";
 
 const ASIDE = 0.3,
   LONG = 0.35,

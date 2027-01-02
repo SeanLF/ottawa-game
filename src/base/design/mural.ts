@@ -1,6 +1,6 @@
 import { float, mix, sin, smoothstep, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { hash1, noise2 } from "../draw/blocks/garden.ts";
+import { hash1, noise2 } from "../drawing/blocks/garden.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;

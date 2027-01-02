@@ -43,8 +43,8 @@ test("a loop nobody hears lets its recording go, one that is heard keeps it", as
   t.mock.method(globalThis, "fetch", async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
   const clips = await import("./clips.ts"),
     { recorded } = await import("./recorded.ts"),
-    { tunes } = await import("../../life/parade/tune.ts"),
-    { pieces } = await import("../../life/parade/ranks.ts"),
+    { tunes } = await import("../../life/parades/tune.ts"),
+    { pieces } = await import("../../life/parades/ranks.ts"),
     band = tunes(),
     real = recorded({ play: (job) => job(context), into: () => door }),
     [hushed, heard] = [real.runs("crickets"), real.runs("rain")],

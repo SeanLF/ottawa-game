@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { Color, Scene } from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import vehicles from "../../base/contracts/vehicles.json" with { type: "json" };
-import lamps from "../../place/furniture/lamps.json" with { type: "json" };
-import clustered from "../../place/gpu/lights.json" with { type: "json" };
+import clustered from "../../place/rendering/lights.json" with { type: "json" };
+import lamps from "../../place/street/furniture/lamps.json" with { type: "json" };
 import rules from "./headlights.json" with { type: "json" };
 import {
   endsOf,

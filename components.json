@@ -5,7 +5,7 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/face/page/chrome.css",
+    "css": "src/interface/browser-page/chrome.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""

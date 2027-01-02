@@ -12,8 +12,8 @@ import {
   varying,
   vec3,
 } from "three/tsl";
-import { Aloft } from "../planes/look-tsl.ts";
-import { both, joined, leaf, PART, tube, wing } from "../planes/shapes.ts";
+import { Aloft } from "../aircraft/look-tsl.ts";
+import { both, joined, leaf, PART, tube, wing } from "../aircraft/shapes.ts";
 
 export const TAIL = 4.85;
 export const tutor = (): THREE.BufferGeometry =>

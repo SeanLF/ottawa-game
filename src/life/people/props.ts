@@ -22,9 +22,9 @@ import {
 import type { Node } from "three/webgpu";
 import { me, uni } from "../../base/core/core.ts";
 import { once } from "../../base/core/once.ts";
-import { moves as casting } from "../../base/draw/blocks/moves.ts";
-import { type Placed, Surface } from "../../base/draw/blocks/surface.ts";
-import { sendRows } from "../../base/draw/rows.ts";
+import { moves as casting } from "../../base/drawing/blocks/moves.ts";
+import { type Placed, Surface } from "../../base/drawing/blocks/surface.ts";
+import { sendRows } from "../../base/drawing/rows.ts";
 import { brolly } from "./brolly-skin.ts";
 import { crowds } from "./crowds.ts";
 import FILES from "./prop-files.json" with { type: "json" };

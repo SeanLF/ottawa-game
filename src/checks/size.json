@@ -17,27 +17,27 @@
       "lines": 1222,
       "imports": 46
     },
-    "src/place/green/shop/pieces.ts": {
+    "src/place/nature/plants/shop/pieces.ts": {
       "lines": 1428,
       "imports": 3
     },
-    "src/place/inside/market.ts": {
+    "src/place/buildings/interiors/market.ts": {
       "lines": 1053,
       "imports": 4
     },
-    "src/place/inside/raise.ts": {
+    "src/place/buildings/interiors/raise.ts": {
       "lines": 1151,
       "imports": 18
     },
     "src/main.ts": {
-      "lines": 1445,
+      "lines": 1449,
       "imports": 190
     },
-    "src/place/landmarks/make.ts": {
+    "src/place/buildings/landmarks/make.ts": {
       "lines": 1282,
       "imports": 60
     },
-    "src/place/landmarks/old.ts": {
+    "src/place/buildings/landmarks/old.ts": {
       "lines": 1011,
       "imports": 6
     },
@@ -53,7 +53,7 @@
       "lines": 2409,
       "imports": 110
     },
-    "src/play/taking/index.ts": {
+    "src/play/police/index.ts": {
       "lines": 2136,
       "imports": 98
     },

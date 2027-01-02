@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import { wrap } from "../../base/core/angle.ts";
-import models from "../../place/placed/models.json" with { type: "json" };
+import models from "../../place/street/props/models.json" with { type: "json" };
 import rows from "./events.json" with { type: "json" };
 import { carvings } from "./ice/carvings.ts";
 import laid from "./laid.json" with { type: "json" };

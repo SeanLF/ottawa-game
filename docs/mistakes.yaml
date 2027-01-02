@@ -9,7 +9,7 @@
 - mistake: a wall material passed 16 inputs, WebGPU refused it and the walls vanished without an error
   check: src/checks/walls.gpu.ts draws the walls on the real graphics card
 - mistake: levelling to the laser scan flattened the walls of four buildings that were drawn by hand and never scanned
-  check: src/place/landmarks/scan.test.ts keeps a hand-drawn height
+  check: src/place/buildings/landmarks/scan.test.ts keeps a hand-drawn height
 - mistake: the format check was red for days because shipping to the private link ran only some of the checks
   check: the gate runs every check task, and so does the script that ships to the private link
 - mistake: the page grew until the phone closed it, and hand-made measurements disagreed by hundreds of MB

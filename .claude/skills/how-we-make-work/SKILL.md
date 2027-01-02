@@ -24,7 +24,7 @@ Fix the lowest layer that can carry it: rules and data, then surfaces and light,
 ## Where things are
 
 - **Board:** one open issue per area, #229 to #241. #253 look and speed, #252 cities, #240 code, #242 ideas (one line each). The body is the state, comments are the diary. Write decisions and measurements there before the next step. It is public.
-- **Repository:** the game in `src/` (map: `src/README.md`), the city builder in `builder/`. City data, lanes and source models are in `~/Developer/ottawa-workshop`.
+- **Repository:** the game in `src/` (five layers: base, place, life, play, interface), the city builder in `builder/`. City data, lanes and source models are in `~/Developer/ottawa-workshop`.
 - **Shipping:** `tools/ship/`, run from the main checkout; its settings are in the workshop's `ship.env`.
 - **Commands:** `mise tasks`.
 
@@ -66,4 +66,4 @@ Every card names the one lens it improves; the whole code is held to them.
 - `BatchedMesh` on WebGPU sends one draw per piece; instancing or merging saves draws.
 - Most stalls while moving are three.js building shaders. Share materials, build them while loading.
 
-One run at a time in `src/main.ts`, `src/place/city/`, `src/place/buildings/`, `src/place/green/` and `builder/`.
+One run at a time in `src/main.ts`, `src/place/ground/city-blocks/`, `src/place/buildings/shells/`, `src/place/nature/plants/` and `builder/`.

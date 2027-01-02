@@ -12,7 +12,7 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import * as THREE from "three/webgpu";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
+import { Surface } from "../../../base/drawing/blocks/surface.ts";
 
 type F = Node<"float">;
 type V3 = Node<"vec3">;

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { json } from "../../base/core/fetch.ts";
-import { moves } from "../../base/draw/blocks/moves.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
 import type { Drawer } from "../player/cycle.ts";
 import { type Act as Clip, figure } from "../player/figure.ts";
 import type { Wheels } from "../player/move.ts";

@@ -45,8 +45,6 @@ Some tests, `mise run dev`, `mise run gate` and `builder` need the city data its
 
 ## Where things are
 
-A map of every folder and shared helper in `src` is in [src/README.md](src/README.md).
-
 | Folder                            | What is in it                                       |
 | --------------------------------- | --------------------------------------------------- |
 | `src`, `public`                   | the page, one folder for each thing in the city     |
@@ -56,7 +54,7 @@ A map of every folder and shared helper in `src` is in [src/README.md](src/READM
 | `tools`, `checks`                 | scripts for data, pictures, sounds and measuring    |
 | `mise-tasks`                      | every command, one file each                        |
 
-English is the source of all text. French is in `src/face/shell/fr.json`, and a line that is missing there shows in English.
+English is the source of all text. French is in `src/interface/app/fr.json`, and a line that is missing there shows in English.
 
 One metre in the world is one unit. `x` points east and `y` points north.
 
@@ -67,7 +65,7 @@ A mode is a game inside the city, such as the zombies.
 1. Add a row to `src/play/games/games.json`. The key is the name of the mode, `says` is what people read, and `numbers` holds everything you may want to tune.
 2. Make `src/play/games/<name>/index.ts` and export `start(stage, row)`. It returns `step(dt, out)`, which runs in every frame, and `stop()`, which takes everything away again. `src/play/games/paintball/index.ts` is an example.
 3. Add its buttons to `src/base/controls/sets.json` under the same name.
-4. Add it to the wheel in `src/face/wheel/wheel.json`.
+4. Add it to the wheel in `src/interface/command-wheel/wheel.json`.
 5. Run `mise run test:game`. The tests say what is still missing.
 
 ## Add a city
@@ -76,8 +74,8 @@ A city is another look on the same ground.
 
 1. Add its name to `STYLES` in `src/base/core/state.ts`.
 2. Run `mise run check:types`. It names every table that needs a row for the new city: music, voices, receipts, rooms and more.
-3. Add it to the wheel in `src/face/wheel/wheel.json`.
-4. Give it its own look. `src/place/cyberpunk` is an example: its folder is loaded only when somebody goes there.
+3. Add it to the wheel in `src/interface/command-wheel/wheel.json`.
+4. Give it its own look. `src/place/buildings/cyberpunk` is an example: its folder is loaded only when somebody goes there.
 5. Run `mise run test:game`.
 
 ## Releases

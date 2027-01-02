@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Matrix4, Vector3 } from "three";
-import { homes } from "../../play/taking/home.ts";
-import { ages } from "../../play/you/ages.ts";
+import { ages } from "../../play/character/ages.ts";
+import { homes } from "../../play/police/home.ts";
 import { holder } from "./holds.ts";
 import { LITTLE, little } from "./little.ts";
 import { person } from "./person.fixture.ts";

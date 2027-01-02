@@ -3,7 +3,7 @@ import { float } from "three/tsl";
 import { contacts } from "../../life/traffic/contact.ts";
 import { fineCars } from "../../life/traffic/fine.ts";
 import { packed, type Vehicle, type Yard } from "../../life/traffic/wheels.ts";
-import { coated, coatRow } from "../taking/livery.ts";
+import { coated, coatRow } from "../police/livery.ts";
 
 export const carBody = (scene: THREE.Scene, yard: Yard, make: Vehicle) => {
   const fine = fineCars(scene, yard, (code, plain, p, n, tone) =>

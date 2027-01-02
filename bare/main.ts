@@ -3,12 +3,12 @@ import { MeshletDrawingPipeline } from "three/addons/pipelines/MeshletDrawingPip
 import { GPUTimer, PMREMGenerator as NodePMREM, WebGPURenderer } from "three/webgpu";
 import { lifts, me, sunWay, uni } from "../src/base/core/core.ts";
 import { world } from "../src/base/core/world.ts";
-import { held } from "../src/base/draw/sharp.ts";
-import { sightOf } from "../src/place/city/sight.ts";
-import { fineTrees, forest, sprout } from "../src/place/green/plants.ts";
-import { daylight } from "../src/place/sky/daylight.ts";
-import { light } from "../src/place/sky/light.ts";
-import { shade } from "../src/place/sky/shade.ts";
+import { held } from "../src/base/drawing/sharp.ts";
+import { sightOf } from "../src/place/ground/city-blocks/sight.ts";
+import { fineTrees, forest, sprout } from "../src/place/nature/plants/plants.ts";
+import { daylight } from "../src/place/nature/sky/daylight.ts";
+import { light } from "../src/place/nature/sky/light.ts";
+import { shade } from "../src/place/nature/sky/shade.ts";
 import { area } from "./area.ts";
 import { dressed, dresser, type Mode, piecesOf, woods } from "./plain.ts";
 import { sky } from "./sky.ts";

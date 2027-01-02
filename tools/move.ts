@@ -59,10 +59,9 @@ const relinked = (file: string, whole: string) => {
 };
 
 const named = (text: string) =>
-  text.replace(/(?<![\w.-])src\/[\w-]+(?:\/[\w-]+)?(?![\w-])/g, (path) => {
-    if (tops.some(([, to]) => to === `${path}/`)) return path;
-    return moveOf(`${path}/`).slice(0, -1);
-  });
+  text.replace(/(?<![\w.-])src\/[\w-]+(?:\/[\w-]+)*(?:\.\w+)*(?![\w-])/g, (path) =>
+    path.includes(".") ? moveOf(path) : moveOf(`${path}/`).slice(0, -1),
+  );
 
 let changed = 0;
 for (const file of git("ls-files").split("\n")) {

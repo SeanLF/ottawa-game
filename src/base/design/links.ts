@@ -1,6 +1,15 @@
 import * as THREE from "three";
-import { bar, beam, finish, house, quad, shell, wallDepth, wallMaterial } from "../../place/buildings/buildings.ts";
-import { gather, type Held } from "../draw/batch.ts";
+import {
+  bar,
+  beam,
+  finish,
+  house,
+  quad,
+  shell,
+  wallDepth,
+  wallMaterial,
+} from "../../place/buildings/shells/buildings.ts";
+import { gather, type Held } from "../drawing/batch.ts";
 import type { Link } from "./roofplan.ts";
 
 const KEYS: ReadonlySet<string> = new Set(["wall", "beam"]);

@@ -7,8 +7,8 @@ import settings from "../base/core/around.json" with { type: "json" };
 import { around, keepOut, type Outline } from "../base/core/around.ts";
 import { crestOf, nearRings } from "../base/core/crest.ts";
 import { shellOf } from "../life/people/source.ts";
-import type { Mark } from "../place/buildings/marks.ts";
-import looks from "../place/landmarks/looks.json" with { type: "json" };
+import looks from "../place/buildings/landmarks/looks.json" with { type: "json" };
+import type { Mark } from "../place/buildings/shells/marks.ts";
 
 const MODELS = new URL("../../builder/page/models/", import.meta.url),
   LIST = new URL(`kit/parts-${looks.version}.json`, MODELS),

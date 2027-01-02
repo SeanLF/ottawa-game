@@ -17,8 +17,8 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { chanceNode } from "../../../base/core/chance.ts";
-import { now } from "../../../base/draw/blocks/now.ts";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
+import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import { cheekAt } from "../../people/cloth-effects.ts";
 import { paler } from "../../people/cloth-pattern.ts";
 import { leafAt } from "../../people/cloth-stitch.ts";

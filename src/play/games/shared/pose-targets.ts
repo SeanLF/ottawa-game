@@ -2,7 +2,7 @@ import type { Loose } from "../../../life/people/bolt.ts";
 import { rowOf } from "../../../life/people/clothes.ts";
 import type { Person } from "../../../life/people/folk.ts";
 import type { Ride } from "../../../life/traffic/traffic.ts";
-import { mayFall, onSaddle } from "../../../place/street/unseated.ts";
+import { mayFall, onSaddle } from "../../../place/street/street-life/unseated.ts";
 import { shielded, solemn } from "../places.ts";
 import type { Body } from "../zombies/gun.ts";
 import { type Sitter, sitterBody, sitters } from "./seated.ts";

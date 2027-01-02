@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { attribute, float, normalGeometry, positionGeometry, smoothstep, texture, uv, varying, vec2 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import { drawnOnce } from "../../../base/asset-loading/holding.ts";
 import { lots, uni } from "../../../base/core/core.ts";
-import { now } from "../../../base/draw/blocks/now.ts";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
-import { drawnOnce } from "../../../base/packed/holding.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
+import { Surface } from "../../../base/drawing/blocks/surface.ts";
 
 const ROOM = 400,
   ACROSS = 4,

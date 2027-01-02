@@ -7,11 +7,11 @@ import { past } from "../base/core/past.ts";
 import { beside, farFromWalls, wallsNear } from "../base/core/room.ts";
 import { way } from "../base/core/ways.ts";
 import { world } from "../base/core/world.ts";
-import { deckAt } from "../place/bridge/decks.ts";
-import type { Terrain } from "../place/city/terrain.ts";
-import { DEPTH } from "../place/gpu/depth.ts";
-import { nodesOf } from "../place/gpu/standin.ts";
-import { formerly, type Named } from "../place/road/streets.ts";
+import { deckAt } from "../place/ground/bridges/decks.ts";
+import type { Terrain } from "../place/ground/city-blocks/terrain.ts";
+import { formerly, type Named } from "../place/ground/roads/streets.ts";
+import { DEPTH } from "../place/rendering/depth.ts";
+import { nodesOf } from "../place/rendering/standin.ts";
 import { type Fault, patches, verdict } from "./verdict.ts";
 
 interface Lab {

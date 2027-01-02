@@ -1,6 +1,6 @@
 import { CircleGeometry } from "three";
-import hauled from "../../face/carried-loads/loads.json" with { type: "json" };
-import spec from "../../place/street/works.json" with { type: "json" };
+import hauled from "../../interface/carried-loads/loads.json" with { type: "json" };
+import spec from "../../place/street/street-life/works.json" with { type: "json" };
 import { type Builder, DARK, KIND, p3, prism } from "./shapes.ts";
 import { rounded } from "./works-tractor-block.ts";
 

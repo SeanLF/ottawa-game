@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { type Road, TAPER } from "../../place/road/junction.ts";
-import { beside, trimmed } from "../../place/road/roads.ts";
+import { type Road, TAPER } from "../../place/ground/roads/junction.ts";
+import { beside, trimmed } from "../../place/ground/roads/roads.ts";
 import raw from "./path.json" with { type: "json" };
 
 const distance = z.number().positive();

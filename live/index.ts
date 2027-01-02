@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { DAY, KEPT } from "../functions/tell.ts";
 import type { Live } from "../src/base/core/calendar.ts";
-import { assets, buildOf } from "../src/face/page/news.ts";
+import { assets, buildOf } from "../src/interface/browser-page/news.ts";
 import { placed } from "../src/server/place.ts";
 import { Away, FEED, type Kept, planes } from "../src/server/planes.ts";
 import { weather } from "../src/server/weather.ts";

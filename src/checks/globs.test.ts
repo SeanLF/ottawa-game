@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import choices from "../play/you/parts.json" with { type: "json" };
+import choices from "../play/character/parts.json" with { type: "json" };
 
 const root = join(import.meta.dirname, "..");
 test("a table of files is asked with the folder it was made with, because a moved page lost all its pictures", () => {
@@ -16,7 +16,7 @@ test("a table of files is asked with the folder it was made with, because a move
   }
 });
 test("every face, hair and piece of clothing has its picture", () => {
-  const has = (name: string) => assert.ok(existsSync(join(root, `play/you/pictures/${name}.webp`)), name);
+  const has = (name: string) => assert.ok(existsSync(join(root, `play/character/pictures/${name}.webp`)), name);
   for (const kind of ["faces", "hairs", "tops", "trousers", "costumes-2", "outfits"])
     for (const body of ["man", "woman"]) has(`${kind}-${body}`);
   for (const body of ["man", "woman"] as const) has(choices.faces[body][0]);

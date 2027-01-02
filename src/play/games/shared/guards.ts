@@ -3,7 +3,7 @@ import { me } from "../../../base/core/core.ts";
 import { company } from "../../../life/people/bodies.ts";
 import { WORN } from "../../../life/people/clothes.ts";
 import { crowds } from "../../../life/people/crowds.ts";
-import uniforms from "../../taking/drivers.json" with { type: "json" };
+import uniforms from "../../police/drivers.json" with { type: "json" };
 import { flash } from "./flash.ts";
 import { called, type Guard, type Him, posted, type Round, type Spot, senses, watches } from "./watch.ts";
 

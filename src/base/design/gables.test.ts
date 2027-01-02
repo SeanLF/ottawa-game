@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gablesOn } from "../../place/houses/gables.ts";
-import { gableLine } from "../../place/nordic/gen/gable.ts";
-import type { House } from "../../place/nordic/gen/style.ts";
+import { gablesOn } from "../../place/buildings/houses/gables.ts";
+import { gableLine } from "../../place/buildings/nordic/gen/gable.ts";
+import type { House } from "../../place/buildings/nordic/gen/style.ts";
 import sample from "./gables.sample.json" with { type: "json" };
 import { outline, row } from "./gables.ts";
 

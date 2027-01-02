@@ -1,6 +1,6 @@
 import * as T from "three";
-import { fauna } from "../../../life/wild/draw.ts";
-import { eased, type Held, poseOf, type Stance } from "../../../life/wild/pose.ts";
+import { fauna } from "../../../life/wildlife/draw.ts";
+import { eased, type Held, poseOf, type Stance } from "../../../life/wildlife/pose.ts";
 import type { Mood } from "./rules.ts";
 
 const STANCE: Record<Mood, Stance> = {

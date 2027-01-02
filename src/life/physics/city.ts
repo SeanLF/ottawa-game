@@ -1,7 +1,7 @@
 import { me, uni } from "../../base/core/core.ts";
 import { outdoorStep, type Step } from "../../base/core/steps.ts";
-import { type Swims, swims } from "../../place/water/swims.ts";
-import { learns, takesOf, his as takesOfHis } from "../getup/takes.ts";
+import { type Swims, swims } from "../../place/nature/water/swims.ts";
+import { learns, takesOf, his as takesOfHis } from "../getting-up/takes.ts";
 import type { Folk, Person } from "../people/folk.ts";
 import { heft } from "../traffic/weight.ts";
 import { type Fallen, fallen, scene, type Thrown } from "./fallen.ts";

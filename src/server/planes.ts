@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { Heard } from "../life/planes/index.ts";
+import type { Heard } from "../life/aircraft/index.ts";
 import { type Placed, to } from "./place.ts";
 import rules from "./planes.json" with { type: "json" };
 

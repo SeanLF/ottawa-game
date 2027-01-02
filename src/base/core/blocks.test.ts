@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bridgesOf, type Piece, stackOf, type Tower } from "../../place/cyberpunk/stack.ts";
-import towers from "../../place/cyberpunk/towers.json" with { type: "json" };
+import { bridgesOf, type Piece, stackOf, type Tower } from "../../place/buildings/cyberpunk/stack.ts";
+import towers from "../../place/buildings/cyberpunk/towers.json" with { type: "json" };
 import { solidOf } from "./blocks.ts";
 import { clearOf, wallsNear } from "./room.ts";
 

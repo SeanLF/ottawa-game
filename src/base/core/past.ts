@@ -1,5 +1,5 @@
-import { shows } from "../cities/city.ts";
-import { beforeFront } from "../draw/wave.ts";
+import { shows } from "../city-styles/city.ts";
+import { beforeFront } from "../drawing/wave.ts";
 import { me, uni } from "./core.ts";
 import { world } from "./world.ts";
 

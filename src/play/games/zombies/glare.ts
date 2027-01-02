@@ -1,6 +1,6 @@
 import { uniform, vec3 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { now } from "../../../base/draw/blocks/now.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
 
 const REACHES = [1, 1.5, 2.2, 3.1, 4.4, 6.2, 9],
   FADES = 26,

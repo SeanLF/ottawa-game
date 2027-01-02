@@ -1,10 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dice, grain } from "../../../base/core/chance.ts";
 import { type Point, within } from "../../../base/design/polygon.ts";
-import { floorsOf } from "../../../place/bridge/deckfloor.ts";
-import type { Deck } from "../../../place/bridge/decks.ts";
-import { GRAVE } from "../../../play/taking/grave.ts";
-import band from "../../parade/band.json" with { type: "json" };
+import { floorsOf } from "../../../place/ground/bridges/deckfloor.ts";
+import type { Deck } from "../../../place/ground/bridges/decks.ts";
+import { GRAVE } from "../../../play/police/grave.ts";
+import band from "../../parades/band.json" with { type: "json" };
 import { CELL, type Cell, cityAt } from "../city.ts";
 import events from "../events.json" with { type: "json" };
 import type { Laid } from "../laid.ts";

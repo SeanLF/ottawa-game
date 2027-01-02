@@ -5,7 +5,7 @@ import * as THREE from "three/webgpu";
 import type { Kind } from "../../src/life/people/bodies.ts";
 import { sheet } from "../../src/life/people/closet.ts";
 import { plain } from "../../src/life/people/columns.ts";
-import { Stuff } from "../../src/place/gpu/light.ts";
+import { Stuff } from "../../src/place/rendering/light.ts";
 import spots from "./people.json" with { type: "json" };
 import { posed } from "./pose.ts";
 

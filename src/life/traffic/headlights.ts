@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { setKelvin } from "three/addons/utils/ColorUtils.js";
 import { z } from "zod";
 import { lensOf } from "../../base/contracts/vehicles.ts";
-import { headbeams } from "../../base/draw/blocks/headbeam.ts";
+import { headbeams } from "../../base/drawing/blocks/headbeam.ts";
 import raw from "./headlights.json" with { type: "json" };
 
 export interface Lamped {

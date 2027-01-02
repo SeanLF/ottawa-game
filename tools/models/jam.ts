@@ -81,9 +81,9 @@ for (const [k, v] of Object.entries(given)) Object.assign(rules.default[k], v);
 const core = await server.ssrLoadModule("/src/base/core/core.ts"),
   me: { x: number; y: number; lift: number } = core.me,
   { traffic } = await server.ssrLoadModule("/src/life/traffic/traffic.ts");
-const { deckAt, lay } = await server.ssrLoadModule("/src/place/bridge/decks.ts"),
+const { deckAt, lay } = await server.ssrLoadModule("/src/place/ground/bridges/decks.ts"),
   { footing } = await server.ssrLoadModule("/src/life/people/footing.ts"),
-  { terrain } = await server.ssrLoadModule("/src/place/city/terrain.ts"),
+  { terrain } = await server.ssrLoadModule("/src/place/ground/city-blocks/terrain.ts"),
   { CELL, floats, name } = core;
 const read = async <T>(path: string): Promise<T> => (await fetch(path)).json(),
   blocks = new Map<string, Tile>(),

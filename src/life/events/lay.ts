@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dice } from "../../base/core/chance.ts";
 import { pieceOf } from "../../base/design/festival.ts";
-import placedFeet from "../../place/placed/feet-1.json" with { type: "json" };
+import placedFeet from "../../place/street/props/feet-1.json" with { type: "json" };
 import { CELL, type Cell, cityAt } from "./city.ts";
 import events from "./events.json" with { type: "json" };
 import plinths from "./ice/plinths.json" with { type: "json" };

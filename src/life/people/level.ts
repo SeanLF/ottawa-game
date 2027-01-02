@@ -1,4 +1,4 @@
-import type { Shut } from "../../place/road/shut.ts";
+import type { Shut } from "../../place/ground/roads/shut.ts";
 import { dry, feet, type Land } from "./afoot.ts";
 
 export interface Ground extends Land {

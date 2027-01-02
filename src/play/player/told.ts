@@ -1,5 +1,5 @@
 import { note } from "../../base/core/view.ts";
-import { tiny } from "../you/who.ts";
+import { tiny } from "../character/who.ts";
 import { rules } from "./powers.ts";
 import { small } from "./small.ts";
 

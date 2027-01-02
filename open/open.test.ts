@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import icons from "../src/face/chrome/icons.json" with { type: "json" };
+import icons from "../src/interface/hud/icons.json" with { type: "json" };
 import { HOLDS } from "../src/play/games/zombies/grip.ts";
 import { creditsOf, open } from "./credits.ts";
 import { closure } from "./graph.ts";
@@ -123,13 +123,13 @@ test("the public code follows every way in which a file names another, and holds
     all = closure(root, ["src/arrive.ts"]);
   for (const f of [
     "src/main.ts",
-    "src/base/draw/blocks/garden.ts",
-    "src/place/old-town/shopfront.ts",
-    "src/place/old-town/trades.ts",
-    "src/place/old-town/shops.json",
+    "src/base/drawing/blocks/garden.ts",
+    "src/place/buildings/old-town/shopfront.ts",
+    "src/place/buildings/old-town/trades.ts",
+    "src/place/buildings/old-town/shops.json",
     "src/play/games/paintball/index.ts",
-    "src/face/chrome/finder.worker.ts",
-    "src/face/shell/newer.ts",
+    "src/interface/hud/finder.worker.ts",
+    "src/interface/app/newer.ts",
   ])
     assert.ok(all.has(f), f);
   assert.deepEqual(

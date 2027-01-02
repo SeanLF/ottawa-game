@@ -24,7 +24,7 @@ test("tag 96 is a turn signal on buses and a beacon on winter machines", () => {
 });
 
 test("the drawers use the shared row lookup and keep no list of their own", () => {
-  for (const file of ["src/life/traffic/wheels.ts", "src/life/transit/finish.ts"]) {
+  for (const file of ["src/life/traffic/wheels.ts", "src/life/public-transport/finish.ts"]) {
     const text = readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
     assert.match(text, /from "\.\.?\/(traffic\/)?lamps\.ts"/, file);
     assert.doesNotMatch(text, /step\(0\.95|0\.376|tagged\(kind,\s*96\)|tagged\(kind,\s*191\)/, file);

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { lots, me } from "../../../base/core/core.ts";
-import { lay } from "../../../place/bridge/decks.ts";
-import { raise } from "../../../place/bridge/raised.ts";
+import { lay } from "../../../place/ground/bridges/decks.ts";
+import { raise } from "../../../place/ground/bridges/raised.ts";
 import { icy } from "../../../play/player/glide.ts";
 import type { Company } from "../../people/bodies.ts";
 import type { Person } from "../party.ts";

@@ -9,10 +9,10 @@ import { recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
 import type { Folk } from "../../life/people/folk.ts";
 import type { Traffic } from "../../life/traffic/traffic.ts";
-import { lampsOf } from "../../place/street/rescue.ts";
-import { type Signals, signals } from "../../place/street/signals.ts";
-import { workModel, works } from "../../place/street/works.ts";
-import { DEEP, LAMPS } from "../../place/water/police.ts";
+import { DEEP, LAMPS } from "../../place/nature/water/police.ts";
+import { lampsOf } from "../../place/street/street-life/rescue.ts";
+import { type Signals, signals } from "../../place/street/street-life/signals.ts";
+import { workModel, works } from "../../place/street/street-life/works.ts";
 import {
   ahead,
   boards,

@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { still, uni } from "../../base/core/core.ts";
 import { past } from "../../base/core/past.ts";
 import { world } from "../../base/core/world.ts";
-import { day } from "../../place/day/index.ts";
+import { day } from "../../place/street/daily-schedule/index.ts";
 import { pastHour, type Show, secondOf } from "./clock.ts";
 import rows from "./shows.json" with { type: "json" };
 

@@ -1,5 +1,5 @@
 import { type Body, type Box, clearOf, type Edges, offBoxes } from "../../base/core/room.ts";
-import { follows, type Pose, rearOf } from "../../life/transit/joint.ts";
+import { follows, type Pose, rearOf } from "../../life/public-transport/joint.ts";
 import rows from "./articulation.json" with { type: "json" };
 
 interface Road {

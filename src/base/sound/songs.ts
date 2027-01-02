@@ -1,4 +1,4 @@
-import { cityOf } from "../cities/city.ts";
+import { cityOf } from "../city-styles/city.ts";
 import { type List, type Mode, STATIONS, type Station } from "../contracts/radio.ts";
 import type { State } from "../core/world.ts";
 

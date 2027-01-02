@@ -1,6 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import { type BODY_SPECS, CAR_PARTS, type CabinRim, carCabin, carSeats } from "../../../vendor/slop-newyork/cars.js";
-import { box, join } from "../../base/draw/shape.ts";
+import { box, join } from "../../base/drawing/shape.ts";
 import fit from "./cabin.json" with { type: "json" };
 
 type Spec = (typeof BODY_SPECS)[keyof typeof BODY_SPECS];

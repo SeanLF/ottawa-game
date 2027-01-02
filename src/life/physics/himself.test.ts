@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Quaternion, Vector3 } from "three";
-import { takesFrom, WIDE } from "../getup/getup.ts";
+import { takesFrom, WIDE } from "../getting-up/getup.ts";
 import { cellsOf, frame, LIMBS, placed, strung } from "./body.ts";
 import type { Thrown } from "./fallen.ts";
 import { himself } from "./himself.ts";

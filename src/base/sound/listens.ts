@@ -1,4 +1,4 @@
-import { feats, honours } from "../../play/feats/index.ts";
+import { feats, honours } from "../../play/achievements/index.ts";
 import { cheat } from "../core/cheat.ts";
 import { ease } from "../core/ease.ts";
 import { onHappen } from "../core/happens.ts";

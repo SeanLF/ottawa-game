@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { balance, opened } from "../../play/purse/rules.ts";
-import type { Sheet } from "../../play/taking/charges.ts";
-import { asks, dims, type End, ended, termOf, titled } from "../../play/taking/end.ts";
-import { ready, recipe } from "../../play/you/recipe.ts";
+import { ready, recipe } from "../../play/character/recipe.ts";
+import { balance, opened } from "../../play/money/rules.ts";
+import type { Sheet } from "../../play/police/charges.ts";
+import { asks, dims, type End, ended, termOf, titled } from "../../play/police/end.ts";
 import { aged, lived, passed, sentenced, served, table } from "./rules.ts";
 
 const sheet = (...rows: [string, number][]): Sheet => new Map(rows) as Sheet,

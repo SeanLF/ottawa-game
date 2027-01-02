@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { takesFrom } from "../getup/getup.ts";
+import { takesFrom } from "../getting-up/getup.ts";
 import { fallen, type Lent } from "./fallen.ts";
 import { hurls, mayBeHit } from "./hit.ts";
 import type { Physics, Pose } from "./index.ts";

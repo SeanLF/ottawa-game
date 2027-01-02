@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { people as drivers } from "../../play/taking/drivers.ts";
+import { people as drivers } from "../../play/police/drivers.ts";
 import { attired, passes, table } from "./attire.ts";
 import { rowOf } from "./clothes.ts";
 import type { Member } from "./habits.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { roadway } from "../place/road/roads.ts";
-import { POSTS } from "../play/taking/posts.ts";
+import { roadway } from "../place/ground/roads/roads.ts";
+import { POSTS } from "../play/police/posts.ts";
 
 const HOME = process.env.CITY ?? "http://127.0.0.1:8318";
 test("nobody on guard stands in the road", async () => {

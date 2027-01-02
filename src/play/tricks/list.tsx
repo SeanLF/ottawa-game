@@ -4,9 +4,9 @@ import { keyOn } from "../../base/controls/family.ts";
 import { layered } from "../../base/core/controls.ts";
 import { say } from "../../base/core/words.ts";
 import { world } from "../../base/core/world.ts";
-import { PadGlyph } from "../../face/chrome/glyphs.tsx";
-import { Kbd } from "../../face/chrome/ui/kbd.tsx";
-import { useView } from "../../face/chrome/view.ts";
+import { PadGlyph } from "../../interface/hud/glyphs.tsx";
+import { Kbd } from "../../interface/hud/ui/kbd.tsx";
+import { useView } from "../../interface/hud/view.ts";
 import { rows } from "../player/move.ts";
 import { doable, type Trick } from "./rules.ts";
 

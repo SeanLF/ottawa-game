@@ -19,10 +19,10 @@ import {
 } from "three/tsl";
 import { me, uni } from "../../base/core/core.ts";
 import { world } from "../../base/core/world.ts";
-import { now } from "../../base/draw/blocks/now.ts";
-import { bonesIn } from "../../base/draw/blocks/pose.ts";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { skies } from "../../place/sky/skies.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
+import { bonesIn } from "../../base/drawing/blocks/pose.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { skies } from "../../place/nature/sky/skies.ts";
 import { backOf, CUT, MOST as FULL, MORE, type Near, nigh, picked } from "./aboard.ts";
 import { type Company, company } from "./bodies.ts";
 import { sheet } from "./closet.ts";

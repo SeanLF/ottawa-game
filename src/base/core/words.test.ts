@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import book from "../../face/shell/fr.json" with { type: "json" };
+import book from "../../interface/app/fr.json" with { type: "json" };
 import { frenchFrom, reader, say, words } from "./words.ts";
 
 const read = reader({

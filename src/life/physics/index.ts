@@ -1,5 +1,5 @@
 import { type Line, linePieces } from "../../base/core/solid.ts";
-import type { Splash } from "../../place/water/splash.ts";
+import type { Splash } from "../../place/nature/water/splash.ts";
 import type { Start } from "./dolls.ts";
 import { STATES } from "./dolls.ts";
 import { filling, reached, SIDE, type Tile, tileKey } from "./floor.ts";

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { float, mix, normalWorld, positionWorld, reference, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { Surface } from "../../base/draw/blocks/surface.ts";
-import { FULL, glow as neonGlow, uNeonBox } from "../../place/cyberpunk/values.ts";
+import { Surface } from "../../base/drawing/blocks/surface.ts";
+import { FULL, glow as neonGlow, uNeonBox } from "../../place/buildings/cyberpunk/values.ts";
 
 type V3 = Node<"vec3">;
 export const EDGE = 2;

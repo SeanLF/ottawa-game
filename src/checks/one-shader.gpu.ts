@@ -2,13 +2,13 @@ import * as THREE from "three/webgpu";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { holder } from "../base/core/holder.ts";
 import { uWave } from "../base/core/values.ts";
-import { now } from "../base/draw/blocks/now.ts";
-import type { Surface } from "../base/draw/blocks/surface.ts";
-import { DOTS } from "../life/transit/blinds.ts";
-import { coachMesh } from "../life/transit/finish.ts";
-import { surfaced } from "../place/gpu/surfaces.ts";
-import { ROW } from "../place/green/common.ts";
-import { nearBeds } from "../place/green/low.ts";
+import { now } from "../base/drawing/blocks/now.ts";
+import type { Surface } from "../base/drawing/blocks/surface.ts";
+import { DOTS } from "../life/public-transport/blinds.ts";
+import { coachMesh } from "../life/public-transport/finish.ts";
+import { ROW } from "../place/nature/plants/common.ts";
+import { nearBeds } from "../place/nature/plants/low.ts";
+import { surfaced } from "../place/rendering/surfaces.ts";
 
 const SIZE = 32,
   BOARD = 32 / 255,

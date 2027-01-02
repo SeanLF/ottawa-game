@@ -58,7 +58,7 @@ NEW = {
         {"event": "took", "kinds": ["horse tram", "tram"], "cities": ["old"]},
     ),
 }
-p = S + "play/feats/feats.json"
+p = S + "play/achievements/feats.json"
 feats = json.load(open(p))
 by = {f["id"]: f for f in feats}
 for i, (v, s, t, l, r) in L.items():

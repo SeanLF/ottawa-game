@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createServer } from "vite";
-import { halls, stairsOf, withHalls } from "../src/life/transit/concourse.ts";
-import { plates } from "../src/place/bridge/deckfloor.ts";
-import type { Deck } from "../src/place/bridge/decks.ts";
-import type { Stair } from "../src/place/stairs/flight.ts";
-import { flight, footed } from "../src/place/stairs/flight.ts";
+import { halls, stairsOf, withHalls } from "../src/life/public-transport/concourse.ts";
+import { plates } from "../src/place/ground/bridges/deckfloor.ts";
+import type { Deck } from "../src/place/ground/bridges/decks.ts";
+import type { Stair } from "../src/place/ground/stairs/flight.ts";
+import { flight, footed } from "../src/place/ground/stairs/flight.ts";
 import { barriersOf } from "../src/play/player/rails.ts";
 
 Object.assign(globalThis, {
@@ -33,13 +33,17 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 });
 const bridge = (await server.ssrLoadModule(
-    "/src/place/bridge/decks.ts",
-  )) as typeof import("../src/place/bridge/decks.ts"),
-  steps = (await server.ssrLoadModule("/src/place/stairs/index.ts")) as typeof import("../src/place/stairs/index.ts"),
-  under = (await server.ssrLoadModule("/src/place/under/index.ts")) as typeof import("../src/place/under/index.ts");
+    "/src/place/ground/bridges/decks.ts",
+  )) as typeof import("../src/place/ground/bridges/decks.ts"),
+  steps = (await server.ssrLoadModule(
+    "/src/place/ground/stairs/index.ts",
+  )) as typeof import("../src/place/ground/stairs/index.ts"),
+  under = (await server.ssrLoadModule(
+    "/src/place/ground/underground/index.ts",
+  )) as typeof import("../src/place/ground/underground/index.ts");
 const places = (await server.ssrLoadModule(
-  "/src/face/chrome/places.ts",
-)) as typeof import("../src/face/chrome/places.ts");
+  "/src/interface/hud/places.ts",
+)) as typeof import("../src/interface/hud/places.ts");
 await places.landmarks;
 await server.close();
 const read = (name: string) =>

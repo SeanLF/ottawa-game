@@ -4,10 +4,10 @@ export { json } from "./fetch.ts";
 export { wrap };
 
 import * as THREE from "three";
-import { windows } from "../../life/crash/rule.ts";
-import { spare, tablet } from "../detail/settings.ts";
-import { uNear } from "../draw/nearby.ts";
-import { type Pixels, pixels } from "../draw/pixels.ts";
+import { windows } from "../../life/crashes/rule.ts";
+import { uNear } from "../drawing/nearby.ts";
+import { type Pixels, pixels } from "../drawing/pixels.ts";
+import { spare, tablet } from "../quality/settings.ts";
 import { dice } from "./chance.ts";
 import { holder } from "./holder.ts";
 import { uRoads, uRoadsAt } from "./swept.ts";

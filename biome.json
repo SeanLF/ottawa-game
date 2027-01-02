@@ -80,7 +80,7 @@
       }
     },
     {
-      "includes": ["src/place/inside/relief.ts"],
+      "includes": ["src/place/buildings/interiors/relief.ts"],
       "linter": {
         "rules": {
           "correctness": {

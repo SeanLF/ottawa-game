@@ -1,4 +1,4 @@
-import type { Ramp } from "../../place/inside/plan.ts";
+import type { Ramp } from "../../place/buildings/interiors/plan.ts";
 import { worn } from "./mix.ts";
 import rows from "./own.json" with { type: "json" };
 import { type Heard, recorded } from "./recorded.ts";

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { written } from "../src/face/shell/details.ts";
+import { written } from "../src/interface/app/details.ts";
 import { EACH, MOST, netOf, onRequestDelete, onRequestPost } from "./tell.ts";
 
 const HOME = "https://bytown.example",

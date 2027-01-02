@@ -1,6 +1,6 @@
 import type * as THREE from "three/webgpu";
-import transitKinds from "../transit/kinds.json" with { type: "json" };
-import type { Box } from "../transit/sight.ts";
+import transitKinds from "../public-transport/kinds.json" with { type: "json" };
+import type { Box } from "../public-transport/sight.ts";
 import { type FlightPose, flightLamp } from "./flight-lamp.ts";
 import { headlights, type Lamped, lampFault, lampOf, lampOfModel, lampTaken } from "./headlights.ts";
 import type { Ride } from "./traffic.ts";

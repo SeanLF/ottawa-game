@@ -495,7 +495,7 @@ def doors():
 
 @functools.lru_cache(1)
 def others():
-    home = HERE.parent / "src/place/placed"
+    home = HERE.parent / "src/place/street/props"
     feet = json.loads((home / "feet-1.json").read_text())
     out = []
     for r in json.loads((home / "rows.json").read_text()):

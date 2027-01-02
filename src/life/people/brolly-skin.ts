@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { attribute, dot, float, mod, normalGeometry, reference, screenCoordinate, step, vec3 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { uni } from "../../base/core/core.ts";
-import { type Placed, Surface } from "../../base/draw/blocks/surface.ts";
-import { brollySheen } from "../../base/draw/blocks/weather.ts";
+import { type Placed, Surface } from "../../base/drawing/blocks/surface.ts";
+import { brollySheen } from "../../base/drawing/blocks/weather.ts";
 
 type V3 = Node<"vec3">;
 const CLEAR = 0.4,

@@ -1,8 +1,8 @@
 import { z } from "zod";
-import flyers from "../../play/fly/flyers.json" with { type: "json" };
+import { recipe } from "../../play/character/recipe.ts";
+import flyers from "../../play/flying/flyers.json" with { type: "json" };
 import table from "../../play/games/games.json" with { type: "json" };
 import rides from "../../play/player/rides.json" with { type: "json" };
-import { recipe } from "../../play/you/recipe.ts";
 import { STYLES } from "../contracts/city.ts";
 import { BLADE_IDS, GUN_IDS } from "../contracts/hand.ts";
 import moods from "./moods.json" with { type: "json" };

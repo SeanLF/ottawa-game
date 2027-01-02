@@ -6,7 +6,7 @@ import { note, see, show } from "../../base/core/view.ts";
 import { world } from "../../base/core/world.ts";
 import type { Folk } from "../../life/people/folk.ts";
 import type { Ride } from "../../life/traffic/traffic.ts";
-import places from "../feats/places.json" with { type: "json" };
+import places from "../achievements/places.json" with { type: "json" };
 import { hold } from "../player/hold.ts";
 import type { Player } from "../player/player.ts";
 import { answers, solemn } from "./answers.ts";

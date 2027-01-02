@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseSync, Visitor } from "oxc-parser";
 import { WHAT, type What } from "./happens.ts";
 
-const DIR = new URL("../../play/feats/", import.meta.url);
+const DIR = new URL("../../play/achievements/", import.meta.url);
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const known = (name: string): name is What => Object.hasOwn(WHAT, name);
 const allows = (name: What, kind: string): boolean => {
@@ -58,7 +58,7 @@ test("every event in WHAT has a sender, except those still waiting for gameplay"
     const visitor = new Visitor({
       CallExpression({ callee, arguments: [what] }) {
         if (callee.type !== "Identifier") return;
-        if (callee.name !== "happen" && !(path === "play/feats/watch.ts" && callee.name === "add")) return;
+        if (callee.name !== "happen" && !(path === "play/achievements/watch.ts" && callee.name === "add")) return;
         const choices = what?.type === "ConditionalExpression" ? [what.consequent, what.alternate] : [what];
         for (const choice of choices)
           if (choice?.type === "Literal" && typeof choice.value === "string") sent.add(choice.value);

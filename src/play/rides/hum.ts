@@ -1,7 +1,7 @@
 import { onHappen } from "../../base/core/happens.ts";
 import { type Heard, type Manner, recorded } from "../../base/sound/recorded.ts";
 import { sounds } from "../../base/sound/sounds.ts";
-import type { Make } from "../taking/makes.ts";
+import type { Make } from "../police/makes.ts";
 
 export interface Voice {
   is: "petrol" | "diesel" | "electric" | "bike";

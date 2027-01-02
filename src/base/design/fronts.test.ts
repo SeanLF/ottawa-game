@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { about } from "../../place/day/date.ts";
-import { table } from "../../place/day/shape.ts";
-import { margin } from "../../place/day/shut.ts";
+import { about } from "../../place/street/daily-schedule/date.ts";
+import { table } from "../../place/street/daily-schedule/shape.ts";
+import { margin } from "../../place/street/daily-schedule/shut.ts";
 import type { Style } from "./catalog.ts";
 import { street } from "./compose.ts";
 import { packed } from "./shops.ts";

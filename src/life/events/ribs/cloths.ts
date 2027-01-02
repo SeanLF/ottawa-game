@@ -11,9 +11,9 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { now } from "../../../base/draw/blocks/now.ts";
-import { Surface } from "../../../base/draw/blocks/surface.ts";
-import { unpack } from "../../../base/packed/packed.ts";
+import { unpack } from "../../../base/asset-loading/packed.ts";
+import { now } from "../../../base/drawing/blocks/now.ts";
+import { Surface } from "../../../base/drawing/blocks/surface.ts";
 import table from "./crews.json" with { type: "json" };
 import { CLOTH, cornerOf, FACE, sheetOf } from "./face.ts";
 

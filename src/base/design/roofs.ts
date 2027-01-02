@@ -13,12 +13,12 @@ import {
 } from "three/tsl";
 import type { Node } from "three/webgpu";
 import { CELL, me, name, uni } from "../core/core.ts";
-import { spare, tablet } from "../detail/settings.ts";
-import { type Held, hold } from "../draw/batch.ts";
-import { dreamAt, settled } from "../draw/blocks/dream.ts";
-import { now } from "../draw/blocks/now.ts";
-import { Surface } from "../draw/blocks/surface.ts";
-import { dreamless } from "../draw/wave.ts";
+import { type Held, hold } from "../drawing/batch.ts";
+import { dreamAt, settled } from "../drawing/blocks/dream.ts";
+import { now } from "../drawing/blocks/now.ts";
+import { Surface } from "../drawing/blocks/surface.ts";
+import { dreamless } from "../drawing/wave.ts";
+import { spare, tablet } from "../quality/settings.ts";
 import { type Field, heightIn } from "./field.ts";
 import { inLine } from "./line.ts";
 import { links } from "./links.ts";

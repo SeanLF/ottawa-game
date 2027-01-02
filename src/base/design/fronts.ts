@@ -19,15 +19,15 @@ import {
   vec3,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
-import { paintingOn } from "../../place/drawn/gables.ts";
-import { banks, type Seat } from "../../place/sitting/places.ts";
+import { banks, type Seat } from "../../place/street/sitting/places.ts";
+import { paintingOn } from "../../place/street/street-art/gables.ts";
+import { drawnOnce } from "../asset-loading/holding.ts";
 import { hashNode } from "../core/chance.ts";
 import { CELL, HALF, lots, me, uni } from "../core/core.ts";
-import { dreamAt } from "../draw/blocks/dream.ts";
-import { boxed, hash1, noise2, stems, vineBare, vined } from "../draw/blocks/garden.ts";
-import { lights, now, shut } from "../draw/blocks/now.ts";
-import { Surface } from "../draw/blocks/surface.ts";
-import { drawnOnce } from "../packed/holding.ts";
+import { dreamAt } from "../drawing/blocks/dream.ts";
+import { boxed, hash1, noise2, stems, vineBare, vined } from "../drawing/blocks/garden.ts";
+import { lights, now, shut } from "../drawing/blocks/now.ts";
+import { Surface } from "../drawing/blocks/surface.ts";
 import { low, type Placed, street, type Wall } from "./compose.ts";
 import { box1, mural } from "./mural.ts";
 import { H, shape, W } from "./parts.ts";

@@ -13,9 +13,9 @@ import {
   withCarSeed,
 } from "../../../vendor/slop-newyork/cars.js";
 import { cityUniforms } from "../../../vendor/slop-newyork/tsl-materials.js";
-import { moves } from "../../base/draw/blocks/moves.ts";
-import { now } from "../../base/draw/blocks/now.ts";
-import { reflecting } from "../../place/gpu/mirror.ts";
+import { moves } from "../../base/drawing/blocks/moves.ts";
+import { now } from "../../base/drawing/blocks/now.ts";
+import { reflecting } from "../../place/rendering/mirror.ts";
 import { seatedBody } from "../people/riding.ts";
 import { cabin } from "./cabin.ts";
 import kinds from "./fine.json" with { type: "json" };
