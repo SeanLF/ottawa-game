@@ -21,10 +21,10 @@ export type Bones = (at: Node<"ivec2">) => V4;
 export const bonesIn =
   (poses: THREE.Texture | THREE.TextureNode): Bones =>
   (at) =>
-    textureLoad(poses as THREE.TextureNode, at) as unknown as V4;
+    textureLoad(poses as THREE.TextureNode, at);
 const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
   const o = ivec2(int(bone.add(0.5)).mul(3), int(line.add(0.5))),
-    at = (k: number) => bones(o.add(ivec2(k, 0)) as unknown as Node<"ivec2">).dot(v);
+    at = (k: number) => bones(o.add(ivec2(k, 0))).dot(v);
   return vec3(at(0), at(1), at(2));
 };
 const posedBy = (bones: Bones, line: F, v: V4): V3 => {
@@ -33,7 +33,7 @@ const posedBy = (bones: Bones, line: F, v: V4): V3 => {
   return boned(bones, joints.x, line, v)
     .mul(shares.x)
     .add(boned(bones, joints.y, line, v).mul(shares.y))
-    .add(boned(bones, joints.z, line, v).mul(shares.z)) as unknown as V3;
+    .add(boned(bones, joints.z, line, v).mul(shares.z));
 };
 export const acted = (
   bones: Bones,
@@ -43,6 +43,6 @@ export const acted = (
     part = frame.sub(i),
     one = first.add(i.mod(count)).toVar(),
     two = first.add(i.add(1).mod(count)).toVar(),
-    of = (v: V4) => mix(posedBy(bones, one, v), posedBy(bones, two, v), part) as unknown as V3;
+    of = (v: V4) => mix(posedBy(bones, one, v), posedBy(bones, two, v), part);
   return { at: of(vec4(rest, 1)), up: of(vec4(normalGeometry, float(0))) };
 };

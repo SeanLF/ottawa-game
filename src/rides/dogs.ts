@@ -37,8 +37,8 @@ type V4 = Node<"vec4">;
 const FADE = 0.28;
 const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
   const o = ivec2(bone.add(0.5).floor().toInt().mul(3), line.add(0.5).floor().toInt()),
-    at = (k: number) => bones(o.add(ivec2(k, 0)) as unknown as Node<"ivec2">).dot(v);
-  return vec3(at(0), at(1), at(2)) as unknown as V3;
+    at = (k: number) => bones(o.add(ivec2(k, 0))).dot(v);
+  return vec3(at(0), at(1), at(2));
 };
 const posedBy = (bones: Bones, line: F, v: V4): V3 => {
   const joints = attribute<"vec4">("joints", "vec4") as V4,
@@ -46,13 +46,13 @@ const posedBy = (bones: Bones, line: F, v: V4): V3 => {
   return boned(bones, joints.x, line, v)
     .mul(shares.x)
     .add(boned(bones, joints.y, line, v).mul(shares.y))
-    .add(boned(bones, joints.z, line, v).mul(shares.z)) as unknown as V3;
+    .add(boned(bones, joints.z, line, v).mul(shares.z));
 };
 const hash = (s: F, offset: number): F => sineNode(s.add(offset));
 const grain = (p: V3): F => {
-  const i = p.floor() as unknown as V3,
-    f0 = p.fract() as unknown as V3,
-    f = f0.mul(f0).mul(f0.mul(-2).add(3)) as unknown as V3,
+  const i = p.floor(),
+    f0 = p.fract(),
+    f = f0.mul(f0).mul(f0.mul(-2).add(3)),
     s = i.dot(vec3(1, 57, 113)) as F,
     low = mix(mix(hash(s, 0), hash(s, 1), f.x), mix(hash(s, 57), hash(s, 58), f.x), f.y) as F,
     high = mix(mix(hash(s, 113), hash(s, 114), f.x), mix(hash(s, 170), hash(s, 171), f.x), f.y) as F;
@@ -76,30 +76,30 @@ const formed = (bones: THREE.Texture) => {
           next = which.x.add(i.add(1).mod(which.y)) as F;
         return mix(posedBy(sampled, first, v), posedBy(sampled, next, v), part) as V3;
       },
-      pos = vec4(positionGeometry, 1) as unknown as V4,
-      nor = vec4(normalGeometry, 0) as unknown as V4,
-      at = mix(pose(one, pos), pose(two, pos), coat.a) as unknown as V3,
-      up = mix(pose(one, nor), pose(two, nor), coat.a) as unknown as V3;
+      pos = vec4(positionGeometry, 1),
+      nor = vec4(normalGeometry, 0),
+      at = mix(pose(one, pos), pose(two, pos), coat.a),
+      up = mix(pose(one, nor), pose(two, nor), coat.a);
     return { at, up };
   };
 };
 const dressed = (): V3 => {
-  const ink = varying(attribute<"vec4">("color", "vec4")) as unknown as V4,
-    coat = varying(attribute<"vec4">("coat", "vec4")) as unknown as V4,
-    rest = varying(positionGeometry) as unknown as V3,
-    own = mix(ink.rgb, coat.rgb, ink.a) as unknown as V3,
+  const ink = varying(attribute<"vec4">("color", "vec4")),
+    coat = varying(attribute<"vec4">("coat", "vec4")),
+    rest = varying(positionGeometry),
+    own = mix(ink.rgb, coat.rgb, ink.a),
     hair = grain(rest.mul(vec3(150, 90, 34)))
       .mul(0.6)
       .add(grain(rest.mul(vec3(330, 210, 80))).mul(0.4)),
-    soft = float(1).sub(smoothstep(0.002, 0.012, fwidth(rest.z).add(fwidth(rest.y)))) as unknown as F,
-    coat1 = own.mul(mix(float(1), hair.mul(0.5).add(0.72), soft.mul(step(0.05, ink.r.add(ink.a))))) as unknown as V3,
+    soft = float(1).sub(smoothstep(0.002, 0.012, fwidth(rest.z).add(fwidth(rest.y)))),
+    coat1 = own.mul(mix(float(1), hair.mul(0.5).add(0.72), soft.mul(step(0.05, ink.r.add(ink.a))))),
     flank = step(-0.2, rest.z).mul(step(rest.z, 0.33)) as F,
     along = rest.sub(vec3(0, 0.5, 0.335)).dot(vec3(0, 0.5, 0.866)) as F;
   const first = strap(along, 0.013).mul(step(0.24, rest.y)).mul(step(rest.z, 0.44)).mul(step(0.2, rest.z)),
     second = strap(rest.z.sub(0.175), 0.011).mul(step(0.3, rest.y)).mul(step(rest.y, 0.62)),
     third = strap(rest.y.sub(0.455).sub(max(float(0), rest.z.sub(0.1)).mul(0.12)), 0.011).mul(flank),
     mark = max(max(first, second), third);
-  return mix(coat1, vec3(0.5, 0.055, 0.045).mul(grain(rest.mul(420)).mul(0.3).add(0.8)), mark) as unknown as V3;
+  return mix(coat1, vec3(0.5, 0.055, 0.045).mul(grain(rest.mul(420)).mul(0.3).add(0.8)), mark);
 };
 const furry = (bones: THREE.Texture): Surface =>
   new Surface(

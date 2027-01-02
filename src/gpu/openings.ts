@@ -25,11 +25,11 @@ const NEVER = 99,
   SHOP = { every: 4.6, half: 2.05, sill: 0.35, under: 1 },
   TOSSES = 5;
 const table = (pick: (id: number) => readonly [number, number, number, number], many = ROWS_IN_ALL) =>
-  uniformArray(
+  uniformArray<"vec4">(
     Array.from({ length: many }, (_, id) => new THREE.Vector4(...pick(id))),
     "vec4",
   );
-const rowAt = (from: Table, id: Node<"int">): V4 => from.element(id) as unknown as V4;
+const rowAt = (from: Table, id: Node<"int">): V4 => from.element(id);
 const spans = table((id) => {
   const row = rowOf(id);
   return row ? [row.every, row.storey ?? TALLEST, row.half, row.share] : [1, 1, 0, 0];
@@ -48,9 +48,7 @@ const reliefs = table((id) => {
 });
 const tones = table((k) => [...(TONES[k] as [number, number, number]), 1], TONES.length);
 const box = (from: F, to: F, x: F, soft: F): F =>
-  smoothstep(from.sub(soft), from.add(soft), x).mul(
-    smoothstep(to.sub(soft), to.add(soft), x).oneMinus(),
-  ) as unknown as F;
+  smoothstep(from.sub(soft), from.add(soft), x).mul(smoothstep(to.sub(soft), to.add(soft), x).oneMinus());
 
 export interface Wall {
   id: Node<"int">;
@@ -91,7 +89,7 @@ export const partWall = (): Wall => {
       .toInt(),
     at: vec4(x, y, 0, w),
     long: z,
-    tone: ink.rgb as unknown as V3,
+    tone: ink.rgb,
     dwelt: float(1),
     sort: float(0),
     home: float(1),
@@ -115,24 +113,25 @@ export const cityWall = (unpacked: (packed: F, power: number) => V3): Wall => {
       )
       .toInt(),
     dye = tones.element(
-      (extras.element(id) as unknown as V4).x
-        .mul(TOSSES)
+      extras
+        .element(id)
+        .x.mul(TOSSES)
         .add(
           toss(3)
             .mul(TOSSES - 0.01)
             .floor(),
         )
         .toInt(),
-    ) as unknown as V4;
+    );
   return {
     id,
-    at: vec4(how.x, settled(how.w as unknown as F, dream), foot.x, settled(how.z as unknown as F, dream)),
+    at: vec4(how.x, settled(how.w, dream), foot.x, settled(how.z, dream)),
     long: how.y,
-    tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0) as unknown as F, 2.2), step(who.w, -0.5)) as unknown as V3,
-    dwelt: step(0.1, own.sub(code)) as unknown as F,
-    sort: foot.y.add(0.005).fract().mul(16).floor() as unknown as F,
-    seed: who.x as unknown as F,
-    home: livedIn(code, how.z.abs() as unknown as F, who.x.mul(LUCK).fract() as unknown as F),
+    tone: mix(dye.rgb, unpacked(who.w.negate().sub(1).max(0), 2.2), step(who.w, -0.5)),
+    dwelt: step(0.1, own.sub(code)),
+    sort: foot.y.add(0.005).fract().mul(16).floor(),
+    seed: who.x,
+    home: livedIn(code, how.z.abs(), who.x.mul(LUCK).fract()),
   };
 };
 const HOUSE = 1,
@@ -142,14 +141,14 @@ const livedIn = (code: F, high: F, luck: F): F => {
   const low = step(high, FLATS).max(step(luck, LIVED_TOWERS)),
     glass = step(code.sub(GLASS).abs(), 0.5),
     flats = step(code, ROWS + 0.5).mul(glass.oneMinus());
-  return step(code.sub(HOUSE).abs(), 0.5).max(flats.mul(low)) as unknown as F;
+  return step(code.sub(HOUSE).abs(), 0.5).max(flats.mul(low));
 };
 export const LEFT_ON = 0.12;
 const STEPS_OPEN = 63,
   hours = ({ sort, home }: Wall): F => {
-    const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt()) as unknown as F),
-      share = lights.element(home.clamp(0, 1).toInt()) as unknown as F;
-    return open.mul(STEPS_OPEN).round().add(share.clamp(0.01, 0.99)) as unknown as F;
+    const open = smoothstep(-0.04, 0.04, shut.element(sort.clamp(0, 11).toInt())),
+      share = lights.element(home.clamp(0, 1).toInt());
+    return open.mul(STEPS_OPEN).round().add(share.clamp(0.01, 0.99));
   };
 const plan = (wall: Wall) => {
   const { id, at, long, tone, dwelt, seed } = wall;
@@ -163,8 +162,8 @@ const plan = (wall: Wall) => {
     shop = step(99.5, relief.w).mul(dwelt.oneMinus()),
     first = min(relief.w.mod(100), top.sub(0.5).max(0)),
     crown = step(0.1, relief.w).mul(CROWN).add(glass.oneMinus().mul(0.4)),
-    split = (every: F | number): F => long.div(max(1, long.div(every).add(0.4).floor())) as unknown as F,
-    wide = split(span.x as unknown as F),
+    split = (every: F | number): F => long.div(max(1, long.div(every).add(0.4).floor())),
+    wide = split(span.x),
     room = top.sub(first).sub(crown).max(0.1),
     counted = max(1, room.div(span.y).add(0.4).floor()),
     floors = told.greaterThan(0.5).select(told, counted),
@@ -196,7 +195,7 @@ const shapeOf = (x: F, y: F, half: F, head: F, top: F): F => {
     arc = vec2(x.abs().add(steep.mul(half)), y.sub(spring).max(0))
       .length()
       .sub(rise.mul(half));
-  return mix(max(x.abs().sub(half), y.sub(head)), arc, step(0.5, top)) as unknown as F;
+  return mix(max(x.abs().sub(half), y.sub(head)), arc, step(0.5, top));
 };
 const gridOf = ({ at, size, gap, more, raised, low }: ReturnType<typeof plan>) => {
   const first = low.x,
@@ -206,18 +205,18 @@ const gridOf = ({ at, size, gap, more, raised, low }: ReturnType<typeof plan>) =
     each = mix(size.y, first.max(1), ground),
     wide = mix(size.x, low.y, sells),
     bay = at.x.div(wide).floor(),
-    x = at.x.sub(bay.add(0.5).mul(wide)) as unknown as F,
+    x = at.x.sub(bay.add(0.5).mul(wide)),
     up = at.y.sub(first),
     level = mix(up.div(size.y).floor(), float(-1), ground),
-    y = mix(up.sub(level.mul(size.y)), at.y.sub(at.z), ground) as unknown as F,
-    half = mix(size.z, min(SHOP.half, wide.mul(0.44)), sells) as unknown as F,
-    sill = mix(mix(gap.x, first.mul(0.28), ground), float(SHOP.sill), sells) as unknown as F,
-    head = mix(mix(gap.y, first.mul(0.78), ground), first.sub(SHOP.under), sells) as unknown as F,
+    y = mix(up.sub(level.mul(size.y)), at.y.sub(at.z), ground),
+    half = mix(size.z, min(SHOP.half, wide.mul(0.44)), sells),
+    sill = mix(mix(gap.x, first.mul(0.28), ground), float(SHOP.sill), sells),
+    head = mix(mix(gap.y, first.mul(0.78), ground), first.sub(SHOP.under), sells),
     above = max(ground, step(line.sub(0.8), first.add(level.mul(size.y)))),
     shown = more.w
       .mul(max(ground, step(0, up)))
       .mul(step(level.add(0.5), size.w))
-      .mul(above) as unknown as F;
+      .mul(above);
   return {
     x,
     y,
@@ -230,9 +229,9 @@ const gridOf = ({ at, size, gap, more, raised, low }: ReturnType<typeof plan>) =
     each,
     wide,
     sells,
-    top: gap.z.mul(sells.oneMinus()) as unknown as F,
-    cells: mix(gap.w, float(3), sells) as unknown as F,
-    under: low.w.sub(at.y) as unknown as F,
+    top: gap.z.mul(sells.oneMinus()),
+    cells: mix(gap.w, float(3), sells),
+    under: low.w.sub(at.y),
     raised,
   };
 };
@@ -242,16 +241,16 @@ const reliefOf = ({ x, y, half, each, wide, sells, under, raised, shown }: Grid,
     beside = wide.mul(0.5).sub(x.abs()),
     lifted = each.sub(y),
     edge = (size: F, away: F, blur: F): F =>
-      step(0.01, size).mul(smoothstep(size.sub(blur), size.add(blur), away).oneMinus()) as unknown as F,
-    post = edge(fin as unknown as F, beside as unknown as F, soft.x as unknown as F).mul(sells.oneMinus()),
-    ledge = edge(band as unknown as F, lifted as unknown as F, soft.y as unknown as F),
-    cornice = edge(crown.mul(step(0.5, crown)) as unknown as F, under, soft.y as unknown as F),
+      step(0.01, size).mul(smoothstep(size.sub(blur), size.add(blur), away).oneMinus()),
+    post = edge(fin, beside, soft.x).mul(sells.oneMinus()),
+    ledge = edge(band, lifted, soft.y),
+    cornice = edge(crown.mul(step(0.5, crown)), under, soft.y),
     dark = (size: F, away: F, reach: number): F =>
-      step(0.01, size).mul(smoothstep(0, reach, away.sub(size)).oneMinus()) as unknown as F,
+      step(0.01, size).mul(smoothstep(0, reach, away.sub(size)).oneMinus()),
     shade = float(1)
-      .sub(dark(band as unknown as F, lifted as unknown as F, 0.45).mul(0.4))
-      .sub(dark(fin as unknown as F, beside as unknown as F, 0.3).mul(0.3))
-      .sub(dark(crown.mul(step(0.5, crown)) as unknown as F, under, 0.6).mul(0.35))
+      .sub(dark(band, lifted, 0.45).mul(0.4))
+      .sub(dark(fin, beside, 0.3).mul(0.3))
+      .sub(dark(crown.mul(step(0.5, crown)), under, 0.6).mul(0.35))
       .max(0.35),
     proud = max(max(post, ledge), cornice),
     panel = spandrel
@@ -263,37 +262,37 @@ const reliefOf = ({ x, y, half, each, wide, sells, under, raised, shown }: Grid,
 export const openings = (wall: Wall): Openings => {
   const laid = plan(wall),
     { at, more, tone } = laid,
-    glass = more.z as unknown as F,
+    glass = more.z,
     grid = gridOf(laid),
     { x, y, half, sill, head, top, cells, shown, bay, level, each, wide, sells } = grid,
     foot = vec2(at.x.fwidth(), at.y.fwidth()),
     soft = foot.add(window.footprint.edgeFloor),
-    wider = max(soft.x, soft.y) as unknown as F,
-    slip = viewSlip(at.x as unknown as F, glass),
+    wider = max(soft.x, soft.y),
+    slip = viewSlip(at.x, glass),
     { proud, panel, shade } = reliefOf(grid, soft),
     sash = sashOf(grid, slip, soft, glass),
     detail = detailOf(grid, foot),
     mean = meanOf(grid, slip, sash, glass),
-    stone = stoneOf(grid, soft, sash.fitted.mul(shown).mul(proud.oneMinus()) as unknown as F);
+    stone = stoneOf(grid, soft, sash.fitted.mul(shown).mul(proud.oneMinus()));
   const inside = (u: F, v: F, grown: F | number): F =>
       smoothstep(wider.negate(), wider, shapeOf(u, v, half, head, top).sub(grown))
         .oneMinus()
-        .mul(smoothstep(sill.sub(grown).sub(soft.y), sill.sub(grown).add(soft.y), v)) as unknown as F,
+        .mul(smoothstep(sill.sub(grown).sub(soft.y), sill.sub(grown).add(soft.y), v)),
     cut = inside(x, y, 0).mul(shown),
-    hole = mix(mean.hole, cut, detail.bay).mul(proud.oneMinus()) as unknown as F,
-    gx = sash.pane.x as unknown as F,
-    gy = sash.pane.y as unknown as F,
+    hole = mix(mean.hole, cut, detail.bay).mul(proud.oneMinus()),
+    gx = sash.pane.x,
+    gy = sash.pane.y,
     panes = cut.mul(inside(gx, gy, 0)),
-    pane = mix(mean.pane, panes, detail.bay).mul(proud.oneMinus()) as unknown as F,
+    pane = mix(mean.pane, panes, detail.bay).mul(proud.oneMinus()),
     cell = half.mul(2).div(cells),
-    cx = gx.add(half).div(cell).fract().mul(cell) as unknown as F,
-    clear = box(sash.muntin, cell.sub(sash.muntin) as unknown as F, cx, soft.x as unknown as F)
-      .mul(inside(gx, gy, sash.frame.negate() as unknown as F))
+    cx = gx.add(half).div(cell).fract().mul(cell),
+    clear = box(sash.muntin, cell.sub(sash.muntin), cx, soft.x)
+      .mul(inside(gx, gy, sash.frame.negate()))
       .mul(sash.bar.oneMinus()),
     luck = chanceNode(vec2(bay.add(wide.mul(37)).add(at.w.mul(window.room.salt.building)), level.add(half.mul(11)))),
     interior = {
-      high: each as unknown as F,
-      up: gy.clamp(0, each) as unknown as F,
+      high: each,
+      up: gy.clamp(0, each),
       luck,
       shop: sells as F,
       detail: detail.room,
@@ -310,29 +309,29 @@ export const openings = (wall: Wall): Openings => {
     ),
     trim = inside(x, y, window.footprint.trim).mul(shown).sub(cut).clamp(0, 1).mul(more.y).mul(sells.oneMinus());
   return {
-    finish: more.x as unknown as F,
-    tone: tone.xyz as unknown as V3,
+    finish: more.x,
+    tone: tone.xyz,
     hole,
     pane,
-    bar: pane.mul(mix(mean.bars, clear.oneMinus(), detail.thin.mul(detail.bay))) as unknown as F,
-    trim: max(trim.mul(detail.thin), proud).mul(hole.oneMinus()) as unknown as F,
-    panel: panel as unknown as F,
+    bar: pane.mul(mix(mean.bars, clear.oneMinus(), detail.thin.mul(detail.bay))),
+    trim: max(trim.mul(detail.thin), proud).mul(hole.oneMinus()),
+    panel: panel,
     reveal: revealShade(sash.pane, slip, half, sells as F, detail.room),
     stone: {
-      face: mix(mean.stone, stone.face, detail.room).mul(proud.oneMinus()) as unknown as F,
+      face: mix(mean.stone, stone.face, detail.room).mul(proud.oneMinus()),
       shadow: mix(mean.shadow, stone.shadow, detail.room).mul(proud.oneMinus()),
-      height: stone.height.mul(detail.thin) as unknown as F,
+      height: stone.height.mul(detail.thin),
     },
-    shade: shade as unknown as F,
+    shade: shade,
     cover,
     interior,
-    frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)) as unknown as V3,
-    lit: mix(mix(share, shopShare, sells), on, detail.room) as unknown as F,
+    frame: mix(vec3(0.27, 0.255, 0.22), vec3(0.09, 0.11, 0.115), max(glass, sells)),
+    lit: mix(mix(share, shopShare, sells), on, detail.room),
     shop: sells as F,
     ledges: {
       eave: mix(NEVER, grid.under, step(0.5, laid.low.w)),
       sill: mix(NEVER, sill.sub(y), shown.mul(step(x.abs(), half.add(SIDE)))),
     },
-    own: luck.mul(13.7).fract() as unknown as F,
+    own: luck.mul(13.7).fract(),
   };
 };

@@ -15,18 +15,18 @@ interface Named {
 }
 export const dressed = (l: Light, worn: Partial<Omit<Light, "way">>, least: number): Light => {
   const t = MathUtils.lerp(least, 1, l.night),
-    out = { ...l } as unknown as Record<string, number | number[]>;
+    out: Light & Record<string, number | number[]> = { ...l };
   for (const [n, v] of Object.entries(worn)) {
     const was = out[n];
     out[n] = Array.isArray(v)
       ? (v as Rgb).map((q, k) => MathUtils.lerp((was as number[])[k], q, t))
       : MathUtils.lerp(was as number, v, t);
   }
-  return { ...(out as unknown as Light), night: l.night };
+  return { ...out, night: l.night };
 };
 export type Factors = Partial<Record<Exclude<keyof Light, "way" | "night" | "exposure">, number | readonly number[]>>;
 export const tinted = (l: Light, day: Factors, night: Factors): Light => {
-  const out = { ...l } as unknown as Record<string, number | number[]>,
+  const out: Light & Record<string, number | number[]> = { ...l },
     by = (f: Factors, n: string, k: number): number => {
       const v = (f as Record<string, number | readonly number[] | undefined>)[n];
       return typeof v === "object" ? v[k] : (v ?? 1);
@@ -36,7 +36,7 @@ export const tinted = (l: Light, day: Factors, night: Factors): Light => {
       f = (k: number): number => MathUtils.lerp(by(day, n, k), by(night, n, k), l.night);
     out[n] = Array.isArray(was) ? was.map((v, k) => v * f(k)) : was * f(0);
   }
-  return out as unknown as Light;
+  return out;
 };
 export const next = <T>(all: readonly T[], now: T): T => all[(all.indexOf(now) + 1) % all.length];
 export const zonesOf = (marks: readonly Named[], names: string): Zone[] =>

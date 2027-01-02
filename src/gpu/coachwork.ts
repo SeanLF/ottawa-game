@@ -21,12 +21,10 @@ type F = Node<"float">;
 type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
 const DUST = vec3(0.19, 0.17, 0.145);
-const near = ([from, to]: number[]): F => smoothstep(from, to, positionView.z.negate()).oneMinus() as unknown as F;
+const near = ([from, to]: number[]): F => smoothstep(from, to, positionView.z.negate()).oneMinus();
 const flatOn = ({ at, up }: Placed): V2 => {
   const way = abs(up);
-  return way.y
-    .greaterThan(way.x.max(way.z))
-    .select(at.xz, way.x.greaterThan(way.z).select(at.zy, at.xy)) as unknown as V2;
+  return way.y.greaterThan(way.x.max(way.z)).select(at.xz, way.x.greaterThan(way.z).select(at.zy, at.xy));
 };
 const beads = (on: V2): F => {
   const cell = on.div(RULES.drops.wide),
@@ -34,7 +32,7 @@ const beads = (on: V2): F => {
     size = chance.mul(0.3).add(0.08),
     spot = vec2(chance.mul(13.7).fract(), chance.mul(29.3).fract()).mul(0.4).add(0.3),
     off = cell.fract().sub(spot).length().div(size);
-  return off.mul(off).oneMinus().max(0).sqrt().mul(size) as unknown as F;
+  return off.mul(off).oneMinus().max(0).sqrt().mul(size);
 };
 export const coachwork = (
   world: World,
@@ -59,12 +57,12 @@ export const coachwork = (
     splash = texture(world.noise, on.div(vec2(1.9, 1.1))).g,
     low = smoothstep(dirt.foot, dirt.top, panel.at.y.add(splash.sub(0.5).mul(0.7))).oneMinus(),
     soiled = low.mul(dirt.much).mul(body),
-    wet = world.wet ?? (float(0) as unknown as F),
+    wet = world.wet ?? float(0),
     bead = beads(on).mul(near(drops.fades)).mul(wet);
   return {
-    colour: mix(mix(colour, painted, body), DUST, soiled) as unknown as V3,
-    rough: rough.add(soiled.mul(dirt.rough)) as unknown as F,
-    coat: soiled.mul(wet.mul(0.7).oneMinus()).oneMinus() as unknown as F,
+    colour: mix(mix(colour, painted, body), DUST, soiled),
+    rough: rough.add(soiled.mul(dirt.rough)),
+    coat: soiled.mul(wet.mul(0.7).oneMinus()).oneMinus(),
     coatNormal: bumpMap(bead, float(drops.high)) as unknown as V3,
   };
 };

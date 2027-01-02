@@ -64,12 +64,12 @@ const nameOf = (m: THREE.Material, o: THREE.Object3D): string => {
 export const missing = (): Record<string, number> => Object.fromEntries(absent);
 const four = (name: string) => attribute<"vec4">(name, "vec4"),
   three = (name: string) => attribute<"vec3">(name, "vec3"),
-  is = (code: F, k: number): F => step(code.sub(k).abs(), 0.5) as unknown as F;
+  is = (code: F, k: number): F => step(code.sub(k).abs(), 0.5);
 const unpacked = (packed: F, power: number): V3 =>
   vec3(packed.div(65536).floor().mod(256), packed.mod(65536).div(256).floor(), packed.mod(256)).div(255).pow(power);
 type Rgb = readonly [number, number, number];
 const among = (code: F, colours: readonly Rgb[]): V3 =>
-  colours.reduce<V3>((all, c, k) => mix(all, vec3(...c), is(code, k)) as unknown as V3, vec3(...colours[0]));
+  colours.reduce<V3>((all, c, k) => mix(all, vec3(...c), is(code, k)), vec3(...colours[0]));
 const STATES = [
   "side",
   "shadowSide",
@@ -164,13 +164,7 @@ const makers = (world: World) => {
       if (road === "lane") return laneSkin(world);
       const tar = vec3(0.15, 0.147, 0.142),
         base = road === "track" ? among(three("way").z, TRACK) : tar,
-        skin = stoneSkin(
-          world,
-          "asphalt",
-          mix(base, vec3(0.215, 0.176, 0.13), oldHere()) as unknown as V3,
-          0.9,
-          "road",
-        );
+        skin = stoneSkin(world, "asphalt", mix(base, vec3(0.215, 0.176, 0.13), oldHere()), 0.9, "road");
       return road === "deck" ? walked(world, skin, oldHere()) : skin;
     },
     paving: (key: string) => pavingSkin(world, optionsOf(key, "paving").pattern),
@@ -193,13 +187,13 @@ const makers = (world: World) => {
       const { shore } = optionsOf(key, "masonry"),
         works = shore ? SHORE : WORKS,
         sort = four("look").z,
-        base = varying(among(sort.floor(), works.tones)) as unknown as V3,
+        base = varying(among(sort.floor(), works.tones)),
         skin = (name: string, tone: V3) => stoneSkin(world, name, tone, 0.9, "thing") as THREE.MeshStandardNodeMaterial,
         m = skin("masonry", base),
         made = (kinds: readonly number[]) =>
-          varying(kinds.reduce<F>((sum, k) => sum.add(is(sort.floor(), k)) as unknown as F, float(0))),
-        dye = varying(among(sort.fract().mul(10).round(), PAINTS)) as unknown as V3,
-        tone = mix(base, dye, made(works.dyed)) as unknown as V3,
+          varying(kinds.reduce<F>((sum, k) => sum.add(is(sort.floor(), k)), float(0))),
+        dye = varying(among(sort.fract().mul(10).round(), PAINTS)),
+        tone = mix(base, dye, made(works.dyed)),
         wood = skin("wood", tone),
         even = painted(world, tone, 0.85, "thing"),
         plain = made(works.plain),
@@ -224,16 +218,13 @@ const makers = (world: World) => {
     },
     roof: () => {
       const at = vec2(positionWorld.x, positionWorld.z.negate()).sub(ofObject.pair("corner")).div(CELL),
-        seen = ofObject.picture("air", at.clamp(0.002, 0.998)) as unknown as V4,
-        m = flatRoof(
-          world,
-          painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.45) as unknown as V3, 0.9, "thing"),
-        );
+        seen = ofObject.picture("air", at.clamp(0.002, 0.998)),
+        m = flatRoof(world, painted(world, mix(vec3(0.2, 0.195, 0.19), seen.rgb.mul(0.65), 0.45), 0.9, "thing"));
       shapes.place(m, shapes.lifted());
       return m;
     },
     flag: () => {
-      const seen = ofObject.map(uv()) as unknown as V4,
+      const seen = ofObject.map(uv()),
         m = new Stuff({ side: THREE.DoubleSide, roughness: 0.85, alphaTest: 0.5 });
       m.colorNode = seen;
       holes.set(m, seen.a);
@@ -243,7 +234,7 @@ const makers = (world: World) => {
     placed: () => {
       const ink = varying(four("color")),
         code = ink.a.mul(10).add(0.5).floor(),
-        m = painted(world, ink.rgb as unknown as V3, 0.75, "thing");
+        m = painted(world, ink.rgb, 0.75, "thing");
       m.emissiveNode = ink.rgb
         .mul(is(code, 5))
         .mul(vec3(1, 0.78, 0.48))
@@ -259,13 +250,13 @@ const makers = (world: World) => {
     },
     bark: () => {
       const m = new Stuff({ roughness: 0.95 });
-      m.colorNode = (ofObject.map(uv()) as unknown as V4).rgb.mul(0.7);
+      m.colorNode = ofObject.map(uv()).rgb.mul(0.7);
       shapes.place(m, shapes.tree(false));
       return m;
     },
     blade: (key: string) => {
       const open = varying(attribute<"vec3">("color", "vec3").r),
-        seen = ofObject.map(uv()) as unknown as V4,
+        seen = ofObject.map(uv()),
         m = new Stuff({ side: THREE.DoubleSide, roughness: 0.8, alphaTest: 0.4 });
       m.colorNode = vec4(
         sodOf(world, positionWorld.xz).mul(evenly(seen.rgb).mul(4).add(0.5)).mul(open.add(0.35)),
@@ -308,7 +299,7 @@ const makers = (world: World) => {
     },
     cover: () => {
       const row = varying(four("mark")),
-        dreamt = step(0.5, dreamAt(vec2(positionWorld.x, positionWorld.z.negate()) as unknown as Node<"vec2">)),
+        dreamt = step(0.5, dreamAt(vec2(positionWorld.x, positionWorld.z.negate()))),
         stud = step(3.5, row.z),
         drain = step(0.5, row.z.mod(2)).mul(stud.oneMinus()),
         on = uv()
@@ -321,7 +312,7 @@ const makers = (world: World) => {
           .floor(),
         spot = flat.mul(0.5).add(0.5).clamp(0.004, 0.996),
         at = vec2(slot.mod(ACROSS), slot.div(ACROSS).floor()).add(vec2(spot.x, spot.y.oneMinus())),
-        seen = ofObject.picture("uCovers", vec2(at.x.div(ACROSS), at.y.div(DOWN).oneMinus())) as unknown as V4,
+        seen = ofObject.picture("uCovers", vec2(at.x.div(ACROSS), at.y.div(DOWN).oneMinus())),
         from = mix(mix(on.length(), max(on.x.abs(), on.y.abs().mul(1.32)), drain), float(0), stud),
         m = new Stuff({ roughness: 0.6, alphaTest: 0.5 });
       m.colorNode = vec4(seen.rgb, step(from, 1).mul(step(oldHere(), 0.5)));
@@ -331,7 +322,7 @@ const makers = (world: World) => {
     sign: () => {
       const cell = varying(three("cell")),
         face = step(0.5, cell.z),
-        ink = (ofObject.picture("names", cell.xy) as unknown as V4).r.mul(face),
+        ink = ofObject.picture("names", cell.xy).r.mul(face),
         shown = mix(varying(three("board")), varying(three("ink")), ink),
         m = new Stuff({ side: THREE.DoubleSide, roughness: 0.55, alphaTest: 0.25 });
       m.colorNode = vec4(shown, mix(float(1), ink, face));
@@ -351,9 +342,7 @@ const plain = (m: Coloured, inked: boolean): THREE.NodeMaterial => {
   next.colorNode = m.map ? vec4(base.mul(seen.rgb), seen.a) : base;
   if (m.map && m.alphaTest > 0) holes.set(next, seen.a);
   next.roughnessNode = ofObject.number("rough");
-  next.emissiveNode = m.emissiveMap
-    ? (ofObject.shine(uv()) as unknown as V4).rgb.mul(ofObject.shines())
-    : ofObject.shines();
+  next.emissiveNode = m.emissiveMap ? ofObject.shine(uv()).rgb.mul(ofObject.shines()) : ofObject.shines();
   return next;
 };
 const SHARED = new Set<Kind>(["piece", "glass"]);

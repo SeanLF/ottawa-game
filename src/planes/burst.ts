@@ -304,7 +304,7 @@ const MOST = 4,
         fireCol.mul(1.25),
         smoothstep(0.03, 0.2, h),
       );
-    material.vertexNode = clip as unknown as Node<"vec4">;
+    material.vertexNode = clip;
     material.colorNode = col.mul(alpha).mul(keep);
     material.opacityNode = alpha.mul(float(1).sub(vHot.y.mul(0.75))).mul(keep);
     return material;

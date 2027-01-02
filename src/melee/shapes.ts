@@ -6,23 +6,20 @@ import { Surface } from "../draw/blocks/surface.ts";
 import { FULL, glow as neonGlow, uNeonBox } from "../neon/values.ts";
 import type { BladeId } from "./blades.ts";
 import { EDGE } from "./edge.ts";
-type F = Node<"float">;
-type V2 = Node<"vec2">;
 type V3 = Node<"vec3">;
-type V4 = Node<"vec4">;
 const box = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   const b = uNeonBox.value;
   self.value.set(b.x, b.y, b.z, 0);
 });
 const edgeHue = (): V3 => {
-  const at = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
-    q = at.sub(box.xy).mul(box.z) as unknown as V2,
-    edge = float(1).sub(smoothstep(0.42, 0.49, q.sub(0.5).abs().x.max(q.sub(0.5).abs().y))) as unknown as F,
-    g = (texture(neonGlow, q).level(float(3)) as unknown as V4).rgb as unknown as V3,
-    c = g.mul(g).mul(FULL).mul(edge) as unknown as V3,
-    cut = c.sub(c.r.min(c.g).min(c.b).mul(0.7)).max(0) as unknown as V3,
-    most = cut.r.max(cut.g).max(cut.b) as unknown as F;
-  return mix(vec3(0.08, 0.72, 1), cut.div(most.max(1e-4)), smoothstep(0.004, 0.05, most)) as unknown as V3;
+  const at = vec2(positionWorld.x, positionWorld.z.negate()),
+    q = at.sub(box.xy).mul(box.z),
+    edge = float(1).sub(smoothstep(0.42, 0.49, q.sub(0.5).abs().x.max(q.sub(0.5).abs().y))),
+    g = texture(neonGlow, q).level(float(3)).rgb,
+    c = g.mul(g).mul(FULL).mul(edge),
+    cut = c.sub(c.r.min(c.g).min(c.b).mul(0.7)).max(0),
+    most = cut.r.max(cut.g).max(cut.b);
+  return mix(vec3(0.08, 0.72, 1), cut.div(most.max(1e-4)), smoothstep(0.004, 0.05, most));
 };
 
 export const toned = (g: THREE.BufferGeometry, tone: number, shine = 0): THREE.BufferGeometry => {
@@ -557,13 +554,13 @@ export const stuff = (): Surface =>
     "blade",
     () => {
       const steel = uv().y,
-        shine = steel.min(1) as unknown as F;
+        shine = steel.min(1);
       return {
         look: "piece",
-        pixel: vertexColor().rgb as unknown as V3,
-        rough: mix(0.5, 0.24, shine) as unknown as F,
-        metal: shine.mul(0.75) as unknown as F,
-        glow: step(1.5, steel).mul(edgeHue()).mul(2.4) as unknown as V3,
+        pixel: vertexColor().rgb,
+        rough: mix(0.5, 0.24, shine),
+        metal: shine.mul(0.75),
+        glow: step(1.5, steel).mul(edgeHue()).mul(2.4),
       };
     },
     THREE.DoubleSide,

@@ -16,4 +16,4 @@ export const shown = (when: F, snow: F): F =>
       step(4.5, when)
         .mul(step(when, 5.5))
         .mul(step(lieOf("frost").freezeAt, snow)),
-    ) as unknown as F;
+    );

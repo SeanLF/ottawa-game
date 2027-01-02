@@ -106,11 +106,11 @@ const rowOf = async (kind: string): Promise<Vehicle> => {
     had = (async () => {
       if (kind === "bendy") {
         const { bendy } = await import("../transit/joint.ts");
-        return bendy as unknown as Vehicle;
+        return bendy;
       }
       if (kind === "bus" || kind === "citybus") {
         const { busTake } = await import("../transit/take.ts");
-        return busTake.coach as unknown as Vehicle;
+        return busTake.coach;
       }
       if ((TRAIN as readonly string[]).includes(kind)) return trainRow(kind);
       const found = fallbackModel(await listed(), kind);
@@ -194,7 +194,7 @@ const makeOf = async (id: string): Promise<THREE.Object3D> => {
     loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     yard = await garage(scene, loader, [row], 1, false),
     car = yard.cars;
-  car.setColorAt(0, resting() as unknown as THREE.Color);
+  car.setColorAt(0, resting());
   car.setVisibleAt(0, true);
   car.visible = true;
   if (!row.fallback) {

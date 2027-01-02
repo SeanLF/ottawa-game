@@ -20,7 +20,7 @@ import {
   vec2,
   vec3,
 } from "three/tsl";
-import { neonAir, neonHere, type F, type V2, type V3, type V4 } from "./tsl.ts";
+import { neonAir, neonHere, type V3 } from "./tsl.ts";
 import { bridgesOf, type Piece, stackOf, type Tower } from "./stack";
 import towers from "./towers.json";
 
@@ -80,31 +80,21 @@ const block = () => {
 
 const sun = uniform(sunWay);
 const towerNodes = () => {
-  const spot = attribute<"vec4">("spot", "vec4") as unknown as V4,
-    anchors = attribute<"vec4">("anchors", "vec4") as unknown as V4,
-    size = attribute<"vec4">("size", "vec4") as unknown as V4,
-    kindA = attribute<"vec4">("kind", "vec4") as unknown as V4,
-    inward = attribute<"vec2">("inward", "vec2") as unknown as V2,
-    normal = normalGeometry as unknown as V3,
-    pos = positionGeometry as unknown as V3,
+  const spot = attribute<"vec4">("spot", "vec4"),
+    anchors = attribute<"vec4">("anchors", "vec4"),
+    size = attribute<"vec4">("size", "vec4"),
+    kindA = attribute<"vec4">("kind", "vec4"),
+    inward = attribute<"vec2">("inward", "vec2"),
+    normal = normalGeometry,
+    pos = positionGeometry,
     cs = spot.w.cos(),
     sn = spot.w.sin(),
-    flat = vec2(
-      pos.x.mul(size.x).add(inward.x.mul(size.w)),
-      pos.z.mul(size.y).add(inward.y.mul(size.w)),
-    ) as unknown as V2,
+    flat = vec2(pos.x.mul(size.x).add(inward.x.mul(size.w)), pos.z.mul(size.y).add(inward.y.mul(size.w))),
     wallT = abs(normal.y)
       .greaterThan(0.5)
-      .select(
-        flat,
-        vec2(flat.x.mul(normal.z.negate()).add(flat.y.mul(normal.x)).add(400), pos.y.mul(size.z)),
-      ) as unknown as V2,
-    outT = vec3(
-      normal.x.mul(cs).sub(normal.z.mul(sn)),
-      normal.y,
-      normal.x.mul(sn).add(normal.z.mul(cs)).negate(),
-    ) as unknown as V3,
-    strength = min(neonHere(anchors.xy as unknown as V2).w, neonHere(anchors.zw as unknown as V2).w) as unknown as F,
+      .select(flat, vec2(flat.x.mul(normal.z.negate()).add(flat.y.mul(normal.x)).add(400), pos.y.mul(size.z))),
+    outT = vec3(normal.x.mul(cs).sub(normal.z.mul(sn)), normal.y, normal.x.mul(sn).add(normal.z.mul(cs)).negate()),
+    strength = min(neonHere(anchors.xy).w, neonHere(anchors.zw).w),
     grow = strength.mul(strength).mul(strength.mul(-2).add(3)),
     street = float(62),
     rawUp = spot.z.add(pos.y.mul(size.z)),
@@ -112,16 +102,16 @@ const towerNodes = () => {
       spot.x.add(flat.x.mul(cs)).sub(flat.y.mul(sn)),
       street.add(rawUp.sub(street).mul(grow)),
       spot.y.add(flat.x.mul(sn)).add(flat.y.mul(cs)).negate(),
-    ) as unknown as V3,
+    ),
     hidden = step(strength, 0.004);
   return {
-    at: mix(world, vec3(0, -900, 0), hidden) as unknown as V3,
+    at: mix(world, vec3(0, -900, 0), hidden),
     up: outT,
-    kind: varying(kindA) as unknown as V4,
-    wall: varying(wallT) as unknown as V2,
-    out: varying(outT) as unknown as V3,
-    air: varying(world) as unknown as V3,
-    high: varying(size.z) as unknown as F,
+    kind: varying(kindA),
+    wall: varying(wallT),
+    out: varying(outT),
+    air: varying(world),
+    high: varying(size.z),
   };
 };
 const towerColour = ({ kind, wall, out, air, high }: ReturnType<typeof towerNodes>): V3 => {
@@ -129,7 +119,7 @@ const towerColour = ({ kind, wall, out, air, high }: ReturnType<typeof towerNode
     front = kind.y,
     lit = kind.z,
     tone = kind.w,
-    day = now.night.oneMinus() as unknown as F,
+    day = now.night.oneMinus(),
     side = step(abs(out.y), 0.5),
     span = step(5.5, front),
     frontT = mix(front, 1, span),
@@ -140,22 +130,16 @@ const towerColour = ({ kind, wall, out, air, high }: ReturnType<typeof towerNode
       mix(vec3(0.03, 0.085, 0.1), vec3(0.75, 0.85, 0.95), day)
         .mul(out.y.mul(0.35).add(0.75))
         .add(vec3(1, 0.95, 0.85).mul(2.2).mul(day).mul(sunLight)),
-    ) as unknown as V3,
+    ),
     stripCol = mix(vec3(1, 0.5, 0.16), vec3(0.25, 0.95, 0.9), step(0.5, seed)),
     bars = wall.x.div(3).fract(),
     stripe = smoothstep(0.07, 0, abs(bars.sub(0.5))).oneMinus(),
-    moving = wall.x.div(60).sub(now.time.mul(0.1)).add(seed).fract().pow(3) as unknown as F,
-    bridge = span
-      .mul(step(out.y, -0.5))
-      .mul(stripCol.mul(moving.mul(1.6).add(0.12)).mul(stripe.mul(0.8).add(0.2))) as unknown as V3,
-    cellSize = frontT
-      .lessThan(0.5)
-      .select(vec2(2.3, 3.2), frontT.lessThan(1.5).select(vec2(7, 3.2), vec2(1.9, 6.4))) as unknown as V2,
+    moving = wall.x.div(60).sub(now.time.mul(0.1)).add(seed).fract().pow(3),
+    bridge = span.mul(step(out.y, -0.5)).mul(stripCol.mul(moving.mul(1.6).add(0.12)).mul(stripe.mul(0.8).add(0.2))),
+    cellSize = frontT.lessThan(0.5).select(vec2(2.3, 3.2), frontT.lessThan(1.5).select(vec2(7, 3.2), vec2(1.9, 6.4))),
     cell = wall.div(cellSize),
     mid = cell.fract().sub(0.5),
-    gap = frontT
-      .lessThan(0.5)
-      .select(vec2(0.31, 0.27), frontT.lessThan(1.5).select(vec2(0.47, 0.2), vec2(0.27, 0.44))) as unknown as V2,
+    gap = frontT.lessThan(0.5).select(vec2(0.31, 0.27), frontT.lessThan(1.5).select(vec2(0.47, 0.2), vec2(0.27, 0.44))),
     cover = step(abs(mid.x), gap.x).mul(step(abs(mid.y), gap.y)),
     id = cell.floor(),
     big = cell.div(vec2(5, 4)).floor(),
@@ -181,7 +165,7 @@ const towerColour = ({ kind, wall, out, air, high }: ReturnType<typeof towerNode
     beacon = vec3(1.6, 0.05, 0.03).mul(smoothstep(0.1, 0.6, now.time.mul(1.7).add(seed.mul(40)).sin())),
     crown = stripCol.mul(0.85).mul(side),
     picked = frontT.greaterThan(4.5).select(beacon, frontT.greaterThan(3.5).select(crown, colour));
-  return neonAir(picked, air) as unknown as V3;
+  return neonAir(picked, air);
 };
 const material = (): Surface => {
   const skin = new Surface(

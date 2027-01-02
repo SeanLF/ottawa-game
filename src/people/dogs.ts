@@ -1,5 +1,4 @@
 import { moves } from "../draw/blocks/moves.ts";
-import type { Node } from "three/webgpu";
 import { attribute, mix, vec3 } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { acted, bonesIn } from "../draw/blocks/pose.ts";
@@ -40,7 +39,7 @@ const furry = (poses: THREE.Texture): Surface =>
       ill = vec3(0.5, 0.56, 0.44).mul(own.dot(vec3(0.8)).add(0.25));
     return {
       look: "fur",
-      tone: mix(own, ill, coat.a.mul(0.75)) as unknown as Node<"vec3">,
+      tone: mix(own, ill, coat.a.mul(0.75)),
       shape: () => acted(bonesIn(poses), { first: act.x, count: act.y, frame: now.time.mul(act.z).add(act.w) }),
     };
   });

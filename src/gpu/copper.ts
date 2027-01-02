@@ -75,6 +75,6 @@ export const copperSkin = (world: World, { bare, green }: Patina): Stuff => {
     .add(seam.mul(-0.08))
     .clamp(0.25, 0.95) as F;
   m.metalnessNode = float(rows.metal);
-  m.normalNode = bumpMap(seam.mul(0.6).add(crease.mul(0.4)), float(0.008)) as unknown as V3;
+  m.normalNode = bumpMap(seam.mul(0.6).add(crease.mul(0.4)), float(0.008));
   return m;
 };

@@ -159,15 +159,15 @@ const dress = (
               ],
               uBrow: each(uniform(new THREE.Vector4()), (own) => (own.head ?? EMPTY).fine.uBrow.value),
               kind: vec2(attribute<"vec4">("joints", "vec4").w, attribute<"vec4">("shares", "vec4").w),
-            } as unknown as Parameters<typeof features>[0],
+            },
             textureLoad(
               each(texture(first.faceMood), (own) => own.faceMood ?? (first.faceMood as THREE.DataTexture)),
               ivec2(int(instanceIndex), 0),
-            ) as unknown as Parameters<typeof features>[1],
+            ),
             textureLoad(
               each(texture(first.faceMood), (own) => own.faceMood ?? (first.faceMood as THREE.DataTexture)),
               ivec2(int(instanceIndex), 1),
-            ) as unknown as Parameters<typeof features>[2],
+            ),
           )
         : undefined;
   return personSurface(name, {

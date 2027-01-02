@@ -33,7 +33,6 @@ import type { Files } from "./files.ts";
 import { type Plans, tilled } from "./tilled.ts";
 
 type V2 = Node<"vec2">;
-type V3 = Node<"vec3">;
 type V4 = Node<"vec4">;
 type F = Node<"float">;
 const CELL = 128,
@@ -45,12 +44,10 @@ export const season = uniform(new THREE.Vector4()).onRenderUpdate((_, self) => {
   self.value.set(x, y, z, w);
 });
 const wet = uniform(0).onRenderUpdate(() => uWet.value);
-const square = (p: V2, half: number): V2 => p.div(2 * half).add(0.5) as unknown as V2;
-export const ownerAt = (cells: Texture, at: V2): V4 =>
-  textureLoad(cells, ivec2(at.div(CELL).floor().mod(CELLS))) as unknown as V4;
-export const goneOf = (owner: V4, close: F): F => varying(owner.r.mul(close)) as unknown as F;
-export const holeOf = (gone: F): F =>
-  step(gone, interleavedGradientNoise(screenCoordinate.xy).mul(0.998).add(0.001)) as unknown as F;
+const square = (p: V2, half: number): V2 => p.div(2 * half).add(0.5);
+export const ownerAt = (cells: Texture, at: V2): V4 => textureLoad(cells, ivec2(at.div(CELL).floor().mod(CELLS)));
+export const goneOf = (owner: V4, close: F): F => varying(owner.r.mul(close));
+export const holeOf = (gone: F): F => step(gone, interleavedGradientNoise(screenCoordinate.xy).mul(0.998).add(0.001));
 export const heightOf =
   (high: Texture, wide: Texture) =>
   (p: V2): F => {
@@ -58,9 +55,9 @@ export const heightOf =
       q = p.sub(vec2(REGION.x, REGION.y)).div(size),
       rim = q.min(q.oneMinus()).mul(size),
       inner = smoothstep(200, 1200, rim.x.min(rim.y)),
-      fine = (texture(high, vec2(q)).level(float(0)) as unknown as V4).r.add(LEVEL),
-      coarse = (texture(wide, square(p, WIDE)).level(float(0)) as unknown as V4).r;
-    return mix(coarse, fine, inner) as unknown as F;
+      fine = texture(high, vec2(q)).level(float(0)).r.add(LEVEL),
+      coarse = texture(wide, square(p, WIDE)).level(float(0)).r;
+    return mix(coarse, fine, inner);
   };
 export const land = (
   { photos, heights }: Files,
@@ -68,7 +65,7 @@ export const land = (
   cells: Texture,
 ): Surface =>
   new Surface("far land", () => {
-    const origin = modelWorldMatrix.mul(vec4(0, 0, 0, 1)) as unknown as V4,
+    const origin = modelWorldMatrix.mul(vec4(0, 0, 0, 1)),
       node = attribute<"vec3">("node", "vec3"),
       home = origin.xz.mul(vec2(1, -1)),
       rel = node.xy.add(positionGeometry.xy.mul(node.z)),
@@ -79,14 +76,14 @@ export const land = (
       apart = middle.sub(eye).abs(),
       close = step(node.z, CELL + 1).mul(step(apart.x.max(apart.y), 3000)),
       gone = goneOf(owner, close),
-      p = vec2(positionWorld.x, positionWorld.z.negate()) as unknown as V2,
+      p = vec2(positionWorld.x, positionWorld.z.negate()),
       off = p.sub(eye).length(),
       far = p.abs(),
       shot = mix(
-        texture(photos[0].map, square(p, NEAR)) as unknown as V4,
-        texture(photos[1].map, square(p, WIDE)) as unknown as V4,
+        texture(photos[0].map, square(p, NEAR)),
+        texture(photos[1].map, square(p, WIDE)),
         smoothstep(2760, 3000, far.x.max(far.y)),
-      ) as unknown as V4,
+      ),
       seen = shot.rgb,
       grey = seen.dot(vec3(0.3, 0.6, 0.1)),
       plan = tilled(drawn, p),
@@ -117,20 +114,16 @@ export const land = (
           y = vec2(0, e),
           h = (at: unknown): F => up(at as V2);
         return vec3(h(p.sub(x)).sub(h(p.add(x))), e.mul(2), h(p.add(y)).sub(h(p.sub(y)))).normalize();
-      })() as unknown as V3;
+      })();
     return {
       look: "cloth",
-      pixel: mix(ground.mul(damp.mul(0.4).oneMinus()), deep, water) as unknown as V3,
-      rough: mix(mix(0.95, 0.3, damp), mix(0.14, 0.5, ice), water) as unknown as F,
-      normal: transformNormalToView(mix(slope, vec3(0, 1, 0), water) as unknown as V3) as unknown as V3,
+      pixel: mix(ground.mul(damp.mul(0.4).oneMinus()), deep, water),
+      rough: mix(mix(0.95, 0.3, damp), mix(0.14, 0.5, ice), water),
+      normal: transformNormalToView(mix(slope, vec3(0, 1, 0), water)),
       hole: holeOf(gone),
       shape: () => ({
-        at: vec3(
-          rel.x,
-          up(home.add(rel) as unknown as V2).sub(positionGeometry.z.mul(node.z.mul(0.05).add(3))),
-          rel.y.negate(),
-        ) as unknown as V3,
-        up: vec3(0, 1, 0) as unknown as V3,
+        at: vec3(rel.x, up(home.add(rel)).sub(positionGeometry.z.mul(node.z.mul(0.05).add(3))), rel.y.negate()),
+        up: vec3(0, 1, 0),
       }),
     };
   });

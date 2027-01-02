@@ -23,6 +23,6 @@ export const mossy = (world: World, stone: V3, high: F, pattern: Pattern): V3 =>
   if (!row.moss) return stone;
   const joint = smoothstep(0.3, 0.66, high).oneMinus(),
     patch = smoothstep(0.45, 0.75, spots(world.noise, 2.3, positionWorld.xz).a),
-    grow = joint.mul(patch).mul(row.moss).clamp(0, 1) as unknown as F;
-  return mix(stone, vec3(0.085, 0.115, 0.035), grow) as unknown as V3;
+    grow = joint.mul(patch).mul(row.moss).clamp(0, 1);
+  return mix(stone, vec3(0.085, 0.115, 0.035), grow);
 };

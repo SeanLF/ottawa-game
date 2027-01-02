@@ -14,4 +14,4 @@ export const dreamAt = (p: Node<"vec2">): F => {
   return wave.w.greaterThan(0.5).select(smooth, smooth.oneMinus()) as F;
 };
 const low = (h: F): F => h.lessThan(13.2).select(h, h.sub(13.2).mul(0.2).add(13.2)) as F;
-export const settled = (h: F, dream: F): F => mix(h, low(h), dream) as unknown as F;
+export const settled = (h: F, dream: F): F => mix(h, low(h), dream);
