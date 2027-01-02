@@ -1,5 +1,3 @@
-export type Edge = [ax: number, ay: number, bx: number, by: number];
-
 export interface Flat {
   x: readonly number[];
   y: readonly number[];
@@ -9,7 +7,7 @@ export interface Flat {
 interface Area {
   size: number;
   long: number;
-  kerbs: Edge[];
+  kerbs: number[];
 }
 
 const NARROW = 2.4,
@@ -18,10 +16,8 @@ const NARROW = 2.4,
   STEP = Math.PI / 36,
   POSITIVE = 10000;
 
-const key = (x: number, y: number): string => `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
-
-export const joined = ({ x, index }: Pick<Flat, "x" | "index">): ((v: number) => number) => {
-  const up = x.map((_, k) => k),
+export const joined = (count: number, index: readonly number[]): ((v: number) => number) => {
+  const up = new Uint32Array(count),
     root = (v: number): number => {
       let at = v;
       while (up[at] !== at) {
@@ -30,6 +26,7 @@ export const joined = ({ x, index }: Pick<Flat, "x" | "index">): ((v: number) =>
       }
       return at;
     };
+  for (let i = 0; i < count; i++) up[i] = i;
   for (let k = 0; k < index.length; k += 3) {
     up[root(index[k + 1])] = root(index[k]);
     up[root(index[k + 2])] = root(index[k]);
@@ -37,7 +34,7 @@ export const joined = ({ x, index }: Pick<Flat, "x" | "index">): ((v: number) =>
   return root;
 };
 
-const surveyed = (mesh: Flat, kerbs: readonly Edge[], root: (v: number) => number): Map<number, Area> => {
+const surveyed = (mesh: Flat, kerbs: readonly number[], root: (v: number) => number): Map<number, Area> => {
   const { x, y, index } = mesh,
     areas = new Map<number, Area>(),
     of = (v: number): Area => {
@@ -45,26 +42,33 @@ const surveyed = (mesh: Flat, kerbs: readonly Edge[], root: (v: number) => numbe
         area = areas.get(r) ?? { size: 0, long: 0, kerbs: [] };
       areas.set(r, area);
       return area;
-    },
-    named = new Map(x.map((px, k) => [key(px, y[k]), k]));
+    };
   for (let k = 0; k < index.length; k += 3) {
-    const [a, b, c] = [index[k], index[k + 1], index[k + 2]];
+    const a = index[k],
+      b = index[k + 1],
+      c = index[k + 2];
     of(a).size += Math.abs((x[b] - x[a]) * (y[c] - y[a]) - (x[c] - x[a]) * (y[b] - y[a])) / 2;
   }
-  for (const edge of kerbs) {
-    const v = named.get(key(edge[0], edge[1]));
-    if (v === undefined) continue;
-    const area = of(v);
-    area.kerbs.push(edge);
-    area.long += Math.hypot(edge[2] - edge[0], edge[3] - edge[1]);
+  for (let k = 0; k < kerbs.length; k += 2) {
+    const a = kerbs[k],
+      b = kerbs[k + 1],
+      area = of(a);
+    area.kerbs.push(a, b);
+    area.long += Math.hypot(x[b] - x[a], y[b] - y[a]);
   }
   return areas;
 };
 
-const heading = (edges: readonly Edge[], folds: number): number | null => {
+const heading = (mesh: Flat, edges: readonly number[], folds: number): number | null => {
   let x = 0,
     y = 0;
-  for (const [ax, ay, bx, by] of edges) {
+  for (let i = 0; i < edges.length; i += 2) {
+    const a = edges[i],
+      b = edges[i + 1],
+      ax = mesh.x[a],
+      ay = mesh.y[a],
+      bx = mesh.x[b],
+      by = mesh.y[b];
     const long = Math.hypot(bx - ax, by - ay),
       turned = Math.atan2(by - ay, bx - ax) * folds;
     x += Math.cos(turned) * long;
@@ -81,67 +85,83 @@ const squared = (turn: number | null): number => {
   return Math.abs(rest) < NEAR ? CITY : Math.round(turn / STEP) * STEP;
 };
 
-type Measured = [edge: Edge, from: number];
-
-const measured = (edges: readonly Edge[]): Measured[] => {
-  const starts = new Map(edges.map((e) => [key(e[0], e[1]), e])),
-    ends = new Set(edges.map((e) => key(e[2], e[3]))),
-    used = new Set<Edge>(),
-    out: Measured[] = [];
-  for (const head of [...edges.filter((e) => !ends.has(key(e[0], e[1]))), ...edges]) {
-    const [ax, ay, bx, by] = head;
-    let from = (ax * (bx - ax) + ay * (by - ay)) / (Math.hypot(bx - ax, by - ay) || 1);
-    for (let e: Edge | undefined = head; e && !used.has(e); e = starts.get(key(e[2], e[3]))) {
-      used.add(e);
-      out.push([e, from]);
-      from += Math.hypot(e[2] - e[0], e[3] - e[1]);
-    }
+const measured = ({ x, y }: Flat, edges: readonly number[]): Float64Array => {
+  const starts = new Map<number, number>(),
+    ends = new Set<number>(),
+    used = new Uint8Array(edges.length / 2),
+    out = new Float64Array(edges.length * 3);
+  for (let i = 0; i < edges.length; i += 2) {
+    starts.set(edges[i], i);
+    ends.add(edges[i + 1]);
   }
+  let k = 0;
+  const follow = (head: number) => {
+    let from = 0;
+    for (let i: number | undefined = head; i !== undefined && !used[i / 2]; i = starts.get(edges[i + 1])) {
+      used[i / 2] = 1;
+      const a = edges[i],
+        b = edges[i + 1],
+        dx = x[b] - x[a],
+        dy = y[b] - y[a],
+        long = Math.hypot(dx, dy);
+      if (i === head) from = (x[a] * dx + y[a] * dy) / (long || 1);
+      out[k++] = x[a];
+      out[k++] = y[a];
+      out[k++] = dx;
+      out[k++] = dy;
+      out[k++] = long || 1;
+      out[k++] = from;
+      from += long;
+    }
+  };
+  for (let i = 0; i < edges.length; i += 2) if (!ends.has(edges[i])) follow(i);
+  for (let i = 0; i < edges.length; i += 2) follow(i);
   return out;
 };
 
-const travelled = (line: readonly Measured[], x: number, y: number): number => {
+const travelled = (line: Float64Array, x: number, y: number): number => {
   let least = Infinity,
     found = 0;
-  for (const [[ax, ay, bx, by], from] of line) {
-    const long = Math.hypot(bx - ax, by - ay) || 1,
-      t = Math.max(0, Math.min(long, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long)),
-      far = Math.hypot(x - ax - ((bx - ax) * t) / long, y - ay - ((by - ay) * t) / long);
+  for (let k = 0; k < line.length; k += 6) {
+    const px = x - line[k],
+      py = y - line[k + 1],
+      dx = line[k + 2],
+      dy = line[k + 3],
+      long = line[k + 4],
+      t = Math.max(0, Math.min(long, (px * dx + py * dy) / long)),
+      far = Math.hypot(px - (dx * t) / long, py - (dy * t) / long);
     if (far < least) {
       least = far;
-      found = from + t;
+      found = line[k + 5] + t;
     }
   }
   return found;
 };
 
-type Lay = (x: number, y: number) => [number, number];
+type Lay = (out: Float32Array, v: number) => void;
 
-const laying = (area: Area, all: readonly Edge[], road: (x: number, y: number) => number): Lay => {
+const laying = (mesh: Flat, area: Area, all: readonly number[], road: (x: number, y: number) => number): Lay => {
   const narrow = area.long > 0 && area.size / area.long <= NARROW,
-    line = narrow ? measured(area.kerbs) : null,
-    turn = squared(heading(area.kerbs.length ? area.kerbs : all, 4)),
+    line = narrow ? measured(mesh, area.kerbs) : null,
+    turn = squared(heading(mesh, area.kerbs.length ? area.kerbs : all, 4)),
     cos = Math.cos(turn),
     sin = Math.sin(turn);
-  return (x, y) => [
-    line ? travelled(line, x, y) : x * cos + y * sin,
-    narrow ? -1 - Math.max(0, -road(x, y)) : y * cos - x * sin + POSITIVE,
-  ];
+  return (out, v) => {
+    const x = mesh.x[v],
+      y = mesh.y[v];
+    out[v * 2] = line ? travelled(line, x, y) : x * cos + y * sin;
+    out[v * 2 + 1] = narrow ? -1 - Math.max(0, -road(x, y)) : y * cos - x * sin + POSITIVE;
+  };
 };
 
 export const coordinates = (
   mesh: Flat,
-  kerbs: readonly Edge[],
+  kerbs: readonly number[],
   road: (x: number, y: number) => number,
 ): Float32Array => {
-  const root = joined(mesh),
-    lays = new Map([...surveyed(mesh, kerbs, root)].map(([r, area]) => [r, laying(area, kerbs, road)])),
-    known = new Map<number, [number, number]>(),
-    out = new Float32Array(mesh.index.length * 2);
-  mesh.index.forEach((v, k) => {
-    const uv = known.get(v) ?? lays.get(root(v))?.(mesh.x[v], mesh.y[v]) ?? [0, 0];
-    known.set(v, uv);
-    out.set(uv, k * 2);
-  });
+  const root = joined(mesh.x.length, mesh.index),
+    lays = new Map([...surveyed(mesh, kerbs, root)].map(([r, area]) => [r, laying(mesh, area, kerbs, road)])),
+    out = new Float32Array(mesh.x.length * 2);
+  for (let v = 0; v < mesh.x.length; v++) lays.get(root(v))?.(out, v);
   return out;
 };

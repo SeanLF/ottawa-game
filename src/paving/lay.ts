@@ -2,7 +2,6 @@ import { within } from "../stone/zones.ts";
 import type { Pattern, Plan, Surface } from "../contracts/paving.ts";
 
 export type Ground = (x: number, y: number) => [road: number, walk: number, hard: number];
-type Corner = [x: number, y: number, road: number, walk: number, hard: number];
 export const GUTTER = 0.45,
   ROUNDED = 0.8;
 export const rounded = (far: (x: number, y: number) => number, x: number, y: number): number =>
@@ -11,25 +10,21 @@ export const rounded = (far: (x: number, y: number) => number, x: number, y: num
     far(x - ROUNDED, y + ROUNDED) +
     far(x + ROUNDED, y + ROUNDED)) /
   4;
-const CELL = 2;
-const keep = (poly: Corner[], far: (c: Corner) => number): Corner[] =>
-  poly.flatMap((a, k) => {
-    const b = poly[(k + 1) % poly.length],
-      from = far(a),
-      to = far(b),
-      out: Corner[] = from >= 0 ? [a] : [];
-    if (from >= 0 !== to >= 0) {
-      const t = from / (from - to);
-      out.push(a.map((v, i) => v + (b[i] - v) * t) as Corner);
-    }
-    return out;
-  });
-const CUTS: Record<Surface, ((c: Corner) => number)[]> = {
-  road: [(c) => c[2] - GUTTER],
-  gutter: [(c) => c[2], (c) => GUTTER - c[2]],
-  walk: [(c) => -c[2], (c) => c[3]],
-  square: [(c) => -c[2], (c) => -c[3], (c) => c[4]],
-  verge: [(c) => -c[2], (c) => -c[3], (c) => -c[4]],
+const CELL = 2,
+  STRIDE = 5;
+type Cut = (points: number[], i: number) => number;
+const road: Cut = (p, i) => p[i + 2],
+  walk: Cut = (p, i) => p[i + 3],
+  hard: Cut = (p, i) => p[i + 4],
+  gutter: Cut = (p, i) => road(p, i) - GUTTER,
+  borders = [road, gutter, walk, hard],
+  plain = [road];
+const CUTS: Record<Surface, Cut[]> = {
+  road: [gutter],
+  gutter: [road, (p, i) => -gutter(p, i)],
+  walk: [(p, i) => -road(p, i), walk],
+  square: [(p, i) => -road(p, i), (p, i) => -walk(p, i), hard],
+  verge: [(p, i) => -road(p, i), (p, i) => -walk(p, i), (p, i) => -hard(p, i)],
 };
 export const laid = (
   { districts, rows, edge }: Plan,
@@ -39,101 +34,126 @@ export const laid = (
   ground: Ground,
 ): Map<Pattern, number[]> => {
   const out = new Map<Pattern, number[]>(),
-    gutters = rows.some((r) => r.surface === "gutter"),
-    corner = (x: number, y: number): Corner => [x, y, ...ground(x, y)];
+    surfaces = (Object.keys(CUTS) as Surface[])
+      .map((surface) => ({ surface, matching: rows.filter((r) => r.surface === surface) }))
+      .filter(({ matching }) => matching.length),
+    points: number[] = [],
+    tri: number[] = [],
+    left: number[] = [],
+    right: number[] = [];
+  const keep = (poly: number[], far: Cut, result: number[] = []): number[] => {
+    result.length = 0;
+    for (let k = 0; k < poly.length; k++) {
+      const a = poly[k],
+        b = poly[(k + 1) % poly.length],
+        from = far(points, a),
+        to = far(points, b);
+      if (from >= 0) result.push(a);
+      if (from >= 0 !== to >= 0) {
+        const t = from / (from - to);
+        result.push(points.length);
+        for (let i = 0; i < STRIDE; i++) points.push(points[a + i] + (points[b + i] - points[a + i]) * t);
+      }
+    }
+    return result;
+  };
   const rowAt = (surface: Surface, x: number, y: number) =>
     rows.find((r) => r.surface === surface && within(districts[r.district], x, y) >= 0);
-  const put = (pattern: Pattern, poly: Corner[]): void => {
+  const put = (pattern: Pattern, poly: number[]): void => {
     if (poly.length < 3) return;
     const list = out.get(pattern) ?? [];
     out.set(pattern, list);
     for (let k = 1; k < poly.length - 1; k += 1)
-      list.push(poly[0][0], poly[0][1], poly[k][0], poly[k][1], poly[k + 1][0], poly[k + 1][1]);
+      list.push(
+        points[poly[0]],
+        points[poly[0] + 1],
+        points[poly[k]],
+        points[poly[k] + 1],
+        points[poly[k + 1]],
+        points[poly[k + 1] + 1],
+      );
   };
-  const share = (poly: Corner[], [row, ...others]: Plan["rows"], mx: number, my: number, size: number): void => {
+  const share = (poly: number[], matching: Plan["rows"], mx: number, my: number, size: number): void => {
+    const row = matching[0];
     if (!row || poly.length < 3) return;
-    const depth = (c: readonly number[]) => within(districts[row.district], c[0], c[1]),
-      middle = depth([mx, my]),
+    const middle = within(districts[row.district], mx, my),
       near = size * Math.SQRT2;
     if (middle < -near) {
-      share(poly, others, mx, my, size);
+      share(poly, matching.slice(1), mx, my, size);
       return;
     }
-    const wide = edge?.wide ?? 0,
+    if (middle > near + (edge?.wide ?? 0)) {
+      put(row.pattern, poly);
+      return;
+    }
+    const others = matching.slice(1),
+      depth: Cut = (p, i) => within(districts[row.district], p[i], p[i + 1]),
+      wide = edge?.wide ?? 0,
       meets =
         edge !== undefined &&
         middle < near + wide &&
         others.some((r) => r.pattern !== row.pattern && within(districts[r.district], mx, my) > -near);
-    if (middle > near + wide) {
-      put(row.pattern, poly);
-      return;
-    }
     const mine = keep(poly, depth);
     if (edge && meets) {
       put(
         row.pattern,
-        keep(mine, (c) => depth(c) - wide),
+        keep(mine, (p, i) => depth(p, i) - wide),
       );
       put(
         edge.pattern,
-        keep(mine, (c) => wide - depth(c)),
+        keep(mine, (p, i) => wide - depth(p, i)),
       );
     } else put(row.pattern, mine);
     share(
-      keep(poly, (c) => -depth(c)),
+      keep(poly, (p, i) => -depth(p, i)),
       others,
       mx,
       my,
       size,
     );
   };
-  const cell = (x: number, y: number, size: number): void => {
-    const [a, b, c, d] = [corner(x, y), corner(x + size, y), corner(x, y + size), corner(x + size, y + size)];
-    if (size === CELL) {
-      const all = [
-        a,
-        b,
-        c,
-        d,
-        corner(x + 1, y),
-        corner(x, y + 1),
-        corner(x + 1, y + 1),
-        corner(x + 2, y + 1),
-        corner(x + 1, y + 2),
-      ];
-      const mixed = [(q: Corner) => q[2], (q: Corner) => q[2] - GUTTER, (q: Corner) => q[3], (q: Corner) => q[4]].some(
-        (far) => all.some((q) => far(q) >= 0 !== far(all[0]) >= 0),
-      );
-      if (mixed) {
-        for (const [p, q] of [
-          [0, 0],
-          [1, 0],
-          [0, 1],
-          [1, 1],
-        ])
-          cell(x + p, y + q, 1);
-        return;
-      }
-    }
-    for (const tri of [
-      [a, b, c],
-      [b, d, c],
-    ]) {
-      const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3,
-        my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
-      for (const surface of Object.keys(CUTS) as Surface[]) {
-        const cuts =
-          surface === "road" && !(gutters && rowAt("gutter", mx, my)) ? [(q: Corner) => q[2]] : CUTS[surface];
-        share(
-          cuts.reduce(keep, tri),
-          rows.filter((r) => r.surface === surface),
-          mx,
-          my,
-          size,
-        );
-      }
+  const triangle = (a: number, b: number, c: number, size: number) => {
+    tri.length = 0;
+    tri.push(a * STRIDE, b * STRIDE, c * STRIDE);
+    const mx = (points[tri[0]] + points[tri[1]] + points[tri[2]]) / 3,
+      my = (points[tri[0] + 1] + points[tri[1] + 1] + points[tri[2] + 1]) / 3;
+    for (const { surface, matching } of surfaces) {
+      const cuts = surface === "road" && !rowAt("gutter", mx, my) ? plain : CUTS[surface];
+      let poly = tri;
+      for (const cut of cuts) poly = keep(poly, cut, poly === left ? right : left);
+      share(poly, matching, mx, my, size);
     }
   };
-  for (let y = 0; y < wide; y += CELL) for (let x = 0; x < wide; x += CELL) cell(x0 + x, y0 + y, CELL);
+  const cell = (a: number, size: number) => {
+    const b = a + size,
+      c = a + 3 * size,
+      d = c + size;
+    triangle(a, b, c, size);
+    triangle(b, d, c, size);
+  };
+  const mixed = () => {
+    for (const far of borders) {
+      const side = far(points, 0) >= 0;
+      for (let i = STRIDE; i < points.length; i += STRIDE) if (far(points, i) >= 0 !== side) return true;
+    }
+    return false;
+  };
+  for (let y = 0; y < wide; y += CELL)
+    for (let x = 0; x < wide; x += CELL) {
+      points.length = 0;
+      for (let j = 0; j <= CELL; j++)
+        for (let i = 0; i <= CELL; i++) {
+          const px = x0 + x + i,
+            py = y0 + y + j,
+            values = ground(px, py);
+          points.push(px, py, values[0], values[1], values[2]);
+        }
+      if (mixed()) {
+        cell(0, 1);
+        cell(1, 1);
+        cell(3, 1);
+        cell(4, 1);
+      } else cell(0, CELL);
+    }
   return out;
 };
