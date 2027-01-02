@@ -2222,9 +2222,38 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/traffic/traffic.ts",
+    "from": "src/life/traffic/parked-vehicles.ts",
     "to": "src/interface/carried-loads/truck-bed.ts",
     "unresolvedTo": "../../interface/carried-loads/truck-bed.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "life-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/life/traffic/ride.ts",
+    "to": "src/play/player/move.ts",
+    "unresolvedTo": "../../play/player/move.ts",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "life-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/life/traffic/right-of-way.ts",
+    "to": "src/play/character/current-character.ts",
+    "unresolvedTo": "../../play/character/current-character.ts",
     "dependencyTypes": [
       "local",
       "import"

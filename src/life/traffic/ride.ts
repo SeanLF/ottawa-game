@@ -32,7 +32,7 @@ export interface Way {
   unbuilt: boolean | null;
   shut?: boolean;
 }
-export type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
+type Fleet = "cars" | "bikes" | "buses" | "ploughs" | "carts";
 export interface Rule {
   accelerate: number;
   brake: number;
@@ -203,7 +203,7 @@ export interface Disc {
   stuck: boolean;
   him: boolean;
 }
-export interface His {
+interface His {
   joint?: number;
   face: number;
   front: number;
