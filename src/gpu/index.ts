@@ -23,14 +23,15 @@ import most from "./kept.json" with { type: "json" };
 import { unlessLeft } from "./left.ts";
 import lights from "./lights.json" with { type: "json" };
 import { alone } from "./overlay.ts";
-import { compilePassObjects, doorways, once, RoomPass, TONE } from "./pipe";
+import { compilePassObjects } from "./ahead.ts";
+import { doorways, once, RoomPass, TONE } from "./pipe";
 import { inPortions } from "./portions.ts";
 import { retiring } from "./retire";
 import { gone, resting, type Inner, type Making } from "./rest";
 import { inTurn, together } from "./room-shaders.ts";
 import { owned } from "./scene-pipes";
 import { blotches } from "./sets";
-import { meshlets, spare, still } from "../detail/settings.ts";
+import { spare, still } from "../detail/settings.ts";
 import { able } from "../packed/holding.ts";
 import { live } from "./shapes";
 import { air, moodOf, sky } from "./sky";
@@ -116,7 +117,7 @@ export const begin = async (canvas: HTMLCanvasElement) => {
   await real.init();
   const { CityMeshlets } = still() === "meshlets" ? await import("./meshlets.ts") : { CityMeshlets: null };
   real.drawingPipeline = CityMeshlets
-    ? new CityMeshlets((m, o, casting) => real.dress?.(m, o, casting) ?? null, meshlets.msEach)
+    ? new CityMeshlets((m, o, casting) => real.dress?.(m, o, casting) ?? null)
     : new CityDrawing();
   recordsAgain(real);
   Object.assign((viewportDepthTexture() as unknown as { defaultFramebuffer: THREE.DepthTexture }).defaultFramebuffer, {

@@ -1,6 +1,8 @@
 import * as THREE from "three/webgpu";
 import { MeshletDrawingPipeline } from "three/addons/pipelines/MeshletDrawingPipeline.js";
-import { createMeshlets } from "three/addons/utils/MeshletGeometryUtils.js";
+import { workerRest } from "../detail/settings.ts";
+import { resting } from "../draw/resting.ts";
+import { type Clusters, revived, shapeOf } from "./clusters.ts";
 import { comesBack, inside, type Known, lookOf, nearFirst, type Project } from "./drawing.ts";
 import { readsOwn } from "./own.ts";
 import { alive } from "./rest.ts";
@@ -34,6 +36,7 @@ interface Block {
 interface City {
   group: THREE.BundleGroup;
   blocks: Map<THREE.BundleGroup, Block>;
+  late: WeakMap<THREE.BundleGroup, { look: Known; arrived: number }>;
   met: Set<THREE.BundleGroup>;
   changed: boolean;
 }
@@ -43,37 +46,27 @@ const standsIn = (o: THREE.Object3D, scene: THREE.Object3D): boolean => {
   while (top.parent) top = top.parent;
   return top === scene;
 };
-const held = (shape: THREE.BufferGeometry): THREE.BufferGeometry | null => {
-  const { position, normal } = shape.attributes,
-    all = Object.entries(shape.attributes);
-  if (!position || !normal || shape.index?.array.length === 0) return null;
-  if (!all.every(([, a]) => a instanceof THREE.BufferAttribute && a.array.length)) return null;
-  const same = ({ array, itemSize, normalized }: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) =>
-      new THREE.BufferAttribute(array, itemSize, normalized),
-    copy = new THREE.BufferGeometry();
-  for (const [name, a] of all) copy.setAttribute(name, same(a));
-  if (shape.index) copy.setIndex(same(shape.index));
-  copy.boundingSphere = shape.boundingSphere;
-  return copy;
-};
 export class CityMeshlets extends Meshlets {
   private readonly eye = new THREE.Vector3();
   private readonly cities = new WeakMap<object, City>();
   private pass: object = this;
-  private readonly waiting = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+  private readonly waiting = new Set<THREE.BufferGeometry>();
+  private readonly work = resting(
+    1,
+    () => new Worker(new URL("./clusters.worker.ts", import.meta.url), { type: "module" }),
+    workerRest,
+    (message) => message ?? "the meshlet worker did not load",
+  );
   private readonly looks = new WeakSet<Known>();
   private readonly reads = new WeakMap<THREE.Material, boolean>();
   private city: City | null = null;
   private taken = NONE;
-  private until = 0;
-
+  private arrived = 0;
   private readonly dress: Dress;
-  private readonly msEach: number;
 
-  constructor(dress: Dress, msEach: number) {
+  constructor(dress: Dress) {
     super();
     this.dress = dress;
-    this.msEach = msEach;
   }
 
   private dressFor(o: THREE.Object3D): THREE.NodeMaterial | null {
@@ -99,32 +92,39 @@ export class CityMeshlets extends Meshlets {
       const { geometry } = o;
       if (this._clusters.has(geometry) || this.waiting.has(geometry) || o.userData.casts) continue;
       const mine = this.dressFor(o),
-        shape = mine && this._isSupportedMaterial(mine) ? held(geometry) : null;
+        shape = mine && this._isSupportedMaterial(mine) ? shapeOf(geometry) : null;
       if (!shape) continue;
-      this.waiting.set(geometry, shape);
+      this.waiting.add(geometry);
       geometry.addEventListener("dispose", () => this.waiting.delete(geometry));
       geometry.addEventListener("dispose", this._onGeometryDispose);
+      void this.work<Clusters | string>(shape)
+        .catch(String)
+        .then((made) => {
+          if (typeof made === "string") console.warn("no meshlets", made);
+          else if (made && this.waiting.has(geometry)) this._clusters.set(geometry, revived(made, geometry));
+          this.waiting.delete(geometry);
+          this.arrived += 1;
+        });
     }
   }
 
   override _updateGeometry(): void {}
+
+  override prepareAsync(): undefined {}
 
   private take(bundle: THREE.BundleGroup, city: City): ReadonlySet<THREE.Object3D> {
     const look = lookOf(bundle),
       had = city.blocks.get(bundle);
     city.met.add(bundle);
     if (had?.look === look) return had.taken;
+    const late = city.late.get(bundle);
+    if (late?.look === look && late.arrived === this.arrived) return NONE;
     const fit = inside(bundle).filter((o) => o.visible && this.fits(o));
-    for (const { geometry } of fit) {
-      const shape = this.waiting.get(geometry);
-      if (!shape) continue;
-      if (performance.now() > this.until) {
-        if (had) bundle.needsUpdate = city.changed = true;
-        city.blocks.delete(bundle);
-        return NONE;
-      }
-      this.waiting.delete(geometry);
-      this._clusters.set(geometry, Object.assign(createMeshlets(shape), { geometry }));
+    if (fit.some(({ geometry }) => this.waiting.has(geometry))) {
+      if (had) bundle.needsUpdate = city.changed = true;
+      city.blocks.delete(bundle);
+      city.late.set(bundle, { look, arrived: this.arrived });
+      return NONE;
     }
     const taken = new Set<THREE.Object3D>(fit);
     city.blocks.set(bundle, { look, taken });
@@ -150,7 +150,6 @@ export class CityMeshlets extends Meshlets {
     const [camera, pass] = args;
     this.eye.setFromMatrixPosition(camera.matrixWorld);
     this.pass = pass as object;
-    this.until = performance.now() + this.msEach;
   }
 
   override project(...args: Project): void {
@@ -159,6 +158,7 @@ export class CityMeshlets extends Meshlets {
       const city = this.cities.get(this.pass) ?? {
         group: new THREE.BundleGroup(),
         blocks: new Map(),
+        late: new WeakMap(),
         met: new Set(),
         changed: false,
       };

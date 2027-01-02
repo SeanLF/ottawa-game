@@ -16,7 +16,6 @@ export const fell = watched(handheld);
 export const spare = query.has("lean") || (!query.has("whole") && handheld);
 export const phoneMax = levels.phone;
 export const tablet = levels.tablet;
-export const meshlets = levels.meshlets;
 export const workerRest = spare ? tablet.workerRestMs : 8000;
 export const constrained = (): boolean => {
   const connection = device.connection;
