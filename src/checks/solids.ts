@@ -1,8 +1,8 @@
-import { nearestIn, type Outlined } from "../core/outlined.ts";
-import { nearestPoint } from "../core/solid.ts";
-import type { Point, Segment } from "../inside/plan.ts";
-import type { Shell } from "../inside/shell.ts";
-import type { Solid } from "../inside/solids.ts";
+import { nearestIn, type Outlined } from "../base/core/outlined.ts";
+import { nearestPoint } from "../base/core/solid.ts";
+import type { Point, Segment } from "../place/inside/plan.ts";
+import type { Shell } from "../place/inside/shell.ts";
+import type { Solid } from "../place/inside/solids.ts";
 
 export type Spot = readonly [x: number, y: number, z: number];
 export interface Triangle {

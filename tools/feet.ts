@@ -2,9 +2,9 @@ import { writeFileSync } from "node:fs";
 import raw from "../builder/kinds.json" with { type: "json" };
 import { looksOf, placedIn, shapesIn, stocked } from "../src/checks/drawn.ts";
 import { type Foot, feetOf } from "../src/checks/feet.ts";
-import type { Kind } from "../src/design/item-kind.ts";
-import { madeOf, works } from "../src/furniture/works.ts";
-import models from "../src/placed/models.json" with { type: "json" };
+import type { Kind } from "../src/base/design/item-kind.ts";
+import { madeOf, works } from "../src/place/furniture/works.ts";
+import models from "../src/place/placed/models.json" with { type: "json" };
 
 const stock = stocked();
 if (!stock) throw new Error("needs the city data");
@@ -24,7 +24,7 @@ const write = (file: string, all: readonly (readonly [string, Foot[]])[]): void 
 };
 write("../builder/feet-1.json", rows);
 write(
-  "../src/placed/feet-1.json",
+  "../src/place/placed/feet-1.json",
   await Promise.all(
     Object.keys(models).map(async (name) => {
       const drawn = await placedIn(name, "near");

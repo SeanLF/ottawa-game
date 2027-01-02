@@ -4,7 +4,7 @@ import { test } from "node:test";
 import * as old from "three";
 import * as now from "three/webgpu";
 
-const BAKES = /^src\/(?:green\/(?:low-)?bake|green\/shop\/look|people\/look)\.ts$/,
+const BAKES = /^src\/(?:place\/green\/(?:low-)?bake|place\/green\/shop\/look|life\/people\/look)\.ts$/,
   gone = Object.keys(old).filter((name) => !(name in now)),
   used = (text: string): string[] =>
     gone.filter((name) => new RegExp(`(?:new THREE\\.|extends THREE\\.|THREE\\.(?=\\w+\\.))${name}\\b`).test(text));

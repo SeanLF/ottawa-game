@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
-import { assembly, type Port } from "../core/system.ts";
+import { assembly, type Port } from "../base/core/system.ts";
 
 const STUBS: Record<string, string> = {
-  "../day": "export const lure = () => null, nooks = () => null;",
-  "../rinks/pools": "export const inPool = () => false;",
+  "../../place/day": "export const lure = () => null, nooks = () => null;",
+  "../../place/rinks/pools": "export const inPool = () => false;",
 };
 registerHooks({
   resolve: (specifier, context, next) =>
@@ -14,12 +14,12 @@ registerHooks({
       : next(specifier, context),
 });
 const [{ peopling }, { motoring }, { bussing }, people, traffic, city] = await Promise.all([
-  import("../people/system.ts"),
-  import("../traffic/system.ts"),
-  import("../transit/system.ts"),
-  import("../people/port.ts"),
-  import("../traffic/port.ts"),
-  import("../city/port.ts"),
+  import("../life/people/system.ts"),
+  import("../life/traffic/system.ts"),
+  import("../life/transit/system.ts"),
+  import("../life/people/port.ts"),
+  import("../life/traffic/port.ts"),
+  import("../place/city/port.ts"),
 ]);
 
 type World = Record<string, (...to: unknown[]) => unknown>;

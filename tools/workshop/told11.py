@@ -58,7 +58,7 @@ NEW = {
         {"event": "took", "kinds": ["horse tram", "tram"], "cities": ["old"]},
     ),
 }
-p = S + "feats/feats.json"
+p = S + "play/feats/feats.json"
 feats = json.load(open(p))
 by = {f["id"]: f for f in feats}
 for i, (v, s, t, l, r) in L.items():
@@ -101,7 +101,7 @@ def run(i):
 
 with P(6) as p:
     got = [a for a in p.map(run, L) if a]
-q = S + "sound/told.json"
+q = S + "base/sound/told.json"
 t = json.load(open(q))
 t["clips"] = {i: lu for i, lu, _ in got}
 t["lasts"] = {i: s for i, _, s in got}

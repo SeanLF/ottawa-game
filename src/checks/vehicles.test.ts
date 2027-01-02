@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { BufferAttribute, BufferGeometry } from "three";
-import { boxStops, offBoxes } from "../core/room.ts";
-import { drawnTall } from "../draw/top.ts";
-import { shellOf } from "../people/source.ts";
-import type { Vehicle } from "../traffic/wheels.ts";
+import { boxStops, offBoxes } from "../base/core/room.ts";
+import { drawnTall } from "../base/draw/top.ts";
+import { shellOf } from "../life/people/source.ts";
+import type { Vehicle } from "../life/traffic/wheels.ts";
 import { away, RIDES, rideRows } from "./ride-rows.ts";
 
 const CLOSE = 0.1,

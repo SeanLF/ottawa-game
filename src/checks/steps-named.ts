@@ -9,12 +9,12 @@ const between = (text: string, from: string, to: string): string => {
   return text.slice(at, text.indexOf(to, at));
 };
 const GROUPS: Record<string, () => string> = {
-  "crowd.steps": () => between(source("people/system.ts"), "steps: (", "\n"),
-  "wheels.steps": () => between(source("traffic/system.ts"), "steps: (", "\n"),
-  "buses.steps": () => between(source("transit/system.ts"), "steps: (", "\n"),
-  falls: () => between(source("physics/city.ts"), "export const falls", "\n];"),
-  "sounds.talking": () => between(source("sound/hears.ts"), "talking: [", "his: ["),
-  "sounds.his": () => between(source("sound/hears.ts"), "    his: [", "\n  };"),
+  "crowd.steps": () => between(source("life/people/system.ts"), "steps: (", "\n"),
+  "wheels.steps": () => between(source("life/traffic/system.ts"), "steps: (", "\n"),
+  "buses.steps": () => between(source("life/transit/system.ts"), "steps: (", "\n"),
+  falls: () => between(source("life/physics/city.ts"), "export const falls", "\n];"),
+  "sounds.talking": () => between(source("base/sound/hears.ts"), "talking: [", "his: ["),
+  "sounds.his": () => between(source("base/sound/hears.ts"), "    his: [", "\n  };"),
 };
 export const listed = (text = between(source("main.ts"), "const lively", "\n];")): string[] =>
   [...text.matchAll(/(peopleStep|outdoorStep)\(\s*"([^"]+)"|\.\.\.([\w.]+)/g)].flatMap(([, kind, name, group]) => {
@@ -25,10 +25,10 @@ export const listed = (text = between(source("main.ts"), "const lively", "\n];")
     return [kind === "outdoorStep" ? `${name} outdoors` : name];
   });
 const PARTS: Record<string, () => string> = {
-  airSteps: () => source("sky/weather.ts"),
-  "drifting(": () => between(source("rides/drift.ts"), "export const drifting", "\n  });"),
-  "sight.step": () => source("sky/cast.ts"),
-  scenery: () => source("city/scenery.ts"),
+  airSteps: () => source("place/sky/weather.ts"),
+  "drifting(": () => between(source("play/rides/drift.ts"), "export const drifting", "\n  });"),
+  "sight.step": () => source("place/sky/cast.ts"),
+  scenery: () => source("place/city/scenery.ts"),
   lively: () => "",
 };
 const STEP =

@@ -1,9 +1,9 @@
 [
   {
     "type": "dependency",
-    "from": "src/cities/city.ts",
-    "to": "src/neon/look.json",
-    "unresolvedTo": "../neon/look.json",
+    "from": "src/base/cities/city.ts",
+    "to": "src/place/cyberpunk/look.json",
+    "unresolvedTo": "../../place/cyberpunk/look.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -15,9 +15,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/cities/city.ts",
-    "to": "src/neon/rules.ts",
-    "unresolvedTo": "../neon/rules.ts",
+    "from": "src/base/cities/city.ts",
+    "to": "src/place/cyberpunk/rules.ts",
+    "unresolvedTo": "../../place/cyberpunk/rules.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -30,9 +30,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/cities/city.ts",
-    "to": "src/old/look.json",
-    "unresolvedTo": "../old/look.json",
+    "from": "src/base/cities/city.ts",
+    "to": "src/place/old-town/look.json",
+    "unresolvedTo": "../../place/old-town/look.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -44,9 +44,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/cities/city.ts",
-    "to": "src/sky/light.ts",
-    "unresolvedTo": "../sky/light.ts",
+    "from": "src/base/cities/city.ts",
+    "to": "src/place/sky/light.ts",
+    "unresolvedTo": "../../place/sky/light.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -59,9 +59,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/beach/shore.ts",
-    "unresolvedTo": "../beach/shore",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/beach/shore.ts",
+    "unresolvedTo": "../../place/beach/shore",
     "dependencyTypes": [
       "local",
       "import",
@@ -74,9 +74,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/bridge/decks.ts",
-    "unresolvedTo": "../bridge/decks",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/bridge/decks.ts",
+    "unresolvedTo": "../../place/bridge/decks",
     "dependencyTypes": [
       "local",
       "import",
@@ -89,9 +89,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/buildings/landmarks.ts",
-    "unresolvedTo": "../buildings/landmarks",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/buildings/landmarks.ts",
+    "unresolvedTo": "../../place/buildings/landmarks",
     "dependencyTypes": [
       "local",
       "import",
@@ -104,9 +104,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/buildings/signs.ts",
-    "unresolvedTo": "../buildings/signs",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/buildings/signs.ts",
+    "unresolvedTo": "../../place/buildings/signs",
     "dependencyTypes": [
       "local",
       "import",
@@ -119,9 +119,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/chrome/finder.ts",
-    "unresolvedTo": "../chrome/finder.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/face/chrome/finder.ts",
+    "unresolvedTo": "../../face/chrome/finder.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -133,9 +133,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/chrome/places.ts",
-    "unresolvedTo": "../chrome/places",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/face/chrome/places.ts",
+    "unresolvedTo": "../../face/chrome/places",
     "dependencyTypes": [
       "local",
       "import",
@@ -148,9 +148,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/day/shape.ts",
-    "unresolvedTo": "../day/shape.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/day/shape.ts",
+    "unresolvedTo": "../../place/day/shape.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -162,9 +162,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/far/files.ts",
-    "unresolvedTo": "../far/files",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/far/files.ts",
+    "unresolvedTo": "../../place/far/files",
     "dependencyTypes": [
       "local",
       "import",
@@ -177,9 +177,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/far/pieces.ts",
-    "unresolvedTo": "../far/pieces",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/far/pieces.ts",
+    "unresolvedTo": "../../place/far/pieces",
     "dependencyTypes": [
       "local",
       "import",
@@ -192,9 +192,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/furniture/fences.ts",
-    "unresolvedTo": "../furniture/fences",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/furniture/fences.ts",
+    "unresolvedTo": "../../place/furniture/fences",
     "dependencyTypes": [
       "local",
       "import",
@@ -207,9 +207,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/furniture/stock.ts",
-    "unresolvedTo": "../furniture/stock",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/furniture/stock.ts",
+    "unresolvedTo": "../../place/furniture/stock",
     "dependencyTypes": [
       "local",
       "import",
@@ -222,9 +222,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/inside/furnish.ts",
-    "unresolvedTo": "../inside/furnish",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/inside/furnish.ts",
+    "unresolvedTo": "../../place/inside/furnish",
     "dependencyTypes": [
       "local",
       "import",
@@ -237,9 +237,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/inside/plan.ts",
-    "unresolvedTo": "../inside/plan",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/inside/plan.ts",
+    "unresolvedTo": "../../place/inside/plan",
     "dependencyTypes": [
       "local",
       "import",
@@ -252,9 +252,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import",
@@ -267,9 +267,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/people/faces.ts",
-    "unresolvedTo": "../people/faces",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/people/faces.ts",
+    "unresolvedTo": "../../life/people/faces",
     "dependencyTypes": [
       "local",
       "import",
@@ -282,9 +282,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/planes/index.ts",
-    "unresolvedTo": "../planes",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/planes/index.ts",
+    "unresolvedTo": "../../life/planes",
     "dependencyTypes": [
       "local",
       "import",
@@ -297,9 +297,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/planes/pattern.ts",
-    "unresolvedTo": "../planes/pattern",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/planes/pattern.ts",
+    "unresolvedTo": "../../life/planes/pattern",
     "dependencyTypes": [
       "local",
       "import",
@@ -312,9 +312,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/road/marks.ts",
-    "unresolvedTo": "../road/marks.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/road/marks.ts",
+    "unresolvedTo": "../../place/road/marks.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -326,9 +326,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/road/roads.ts",
-    "unresolvedTo": "../road/roads",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/road/roads.ts",
+    "unresolvedTo": "../../place/road/roads",
     "dependencyTypes": [
       "local",
       "import",
@@ -341,9 +341,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/road/streets.ts",
-    "unresolvedTo": "../road/streets",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/road/streets.ts",
+    "unresolvedTo": "../../place/road/streets",
     "dependencyTypes": [
       "local",
       "import",
@@ -356,9 +356,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/stairs/flight.ts",
-    "unresolvedTo": "../stairs/flight",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/stairs/flight.ts",
+    "unresolvedTo": "../../place/stairs/flight",
     "dependencyTypes": [
       "local",
       "import",
@@ -371,9 +371,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/through/open.ts",
-    "unresolvedTo": "../through/open",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/through/open.ts",
+    "unresolvedTo": "../../place/through/open",
     "dependencyTypes": [
       "local",
       "import",
@@ -386,9 +386,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/traffic/plough.ts",
-    "unresolvedTo": "../traffic/plough",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/traffic/plough.ts",
+    "unresolvedTo": "../../life/traffic/plough",
     "dependencyTypes": [
       "local",
       "import",
@@ -401,9 +401,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/transit/coach.ts",
-    "unresolvedTo": "../transit/coach",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/transit/coach.ts",
+    "unresolvedTo": "../../life/transit/coach",
     "dependencyTypes": [
       "local",
       "import",
@@ -416,9 +416,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/transit/live.ts",
-    "unresolvedTo": "../transit/live",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/transit/live.ts",
+    "unresolvedTo": "../../life/transit/live",
     "dependencyTypes": [
       "local",
       "import",
@@ -431,9 +431,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/transit/timetable.ts",
-    "unresolvedTo": "../transit/timetable",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/transit/timetable.ts",
+    "unresolvedTo": "../../life/transit/timetable",
     "dependencyTypes": [
       "local",
       "import",
@@ -446,9 +446,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/under/dig.ts",
-    "unresolvedTo": "../under/dig",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/under/dig.ts",
+    "unresolvedTo": "../../place/under/dig",
     "dependencyTypes": [
       "local",
       "import",
@@ -461,9 +461,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/yards/things.ts",
-    "unresolvedTo": "../yards/things",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/yards/things.ts",
+    "unresolvedTo": "../../place/yards/things",
     "dependencyTypes": [
       "local",
       "import",
@@ -476,9 +476,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/games/games.json",
-    "unresolvedTo": "../games/games.json",
+    "from": "src/base/core/controls.ts",
+    "to": "src/play/games/games.json",
+    "unresolvedTo": "../../play/games/games.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -490,9 +490,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/crash/rule.ts",
-    "unresolvedTo": "../crash/rule.ts",
+    "from": "src/base/core/core.ts",
+    "to": "src/life/crash/rule.ts",
+    "unresolvedTo": "../../life/crash/rule.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -504,9 +504,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/fly/flyers.json",
-    "unresolvedTo": "../fly/flyers.json",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/fly/flyers.json",
+    "unresolvedTo": "../../play/fly/flyers.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -518,9 +518,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/games/games.json",
-    "unresolvedTo": "../games/games.json",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/games/games.json",
+    "unresolvedTo": "../../play/games/games.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -532,9 +532,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/player/rides.json",
-    "unresolvedTo": "../player/rides.json",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/player/rides.json",
+    "unresolvedTo": "../../play/player/rides.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -546,9 +546,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/you/recipe.ts",
-    "unresolvedTo": "../you/recipe.ts",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/you/recipe.ts",
+    "unresolvedTo": "../../play/you/recipe.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -560,9 +560,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/world.ts",
-    "to": "src/traffic/flow.json",
-    "unresolvedTo": "../traffic/flow.json",
+    "from": "src/base/core/world.ts",
+    "to": "src/life/traffic/flow.json",
+    "unresolvedTo": "../../life/traffic/flow.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -574,9 +574,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/world.ts",
-    "to": "src/you/young.ts",
-    "unresolvedTo": "../you/young.ts",
+    "from": "src/base/core/world.ts",
+    "to": "src/play/you/young.ts",
+    "unresolvedTo": "../../play/you/young.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -588,9 +588,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/design/fronts.ts",
-    "to": "src/drawn/gables.ts",
-    "unresolvedTo": "../drawn/gables",
+    "from": "src/base/design/fronts.ts",
+    "to": "src/place/drawn/gables.ts",
+    "unresolvedTo": "../../place/drawn/gables",
     "dependencyTypes": [
       "local",
       "import"
@@ -602,9 +602,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/design/fronts.ts",
-    "to": "src/seats/places.ts",
-    "unresolvedTo": "../seats/places.ts",
+    "from": "src/base/design/fronts.ts",
+    "to": "src/place/sitting/places.ts",
+    "unresolvedTo": "../../place/sitting/places.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -616,9 +616,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/design/links.ts",
-    "to": "src/buildings/buildings.ts",
-    "unresolvedTo": "../buildings/buildings",
+    "from": "src/base/design/links.ts",
+    "to": "src/place/buildings/buildings.ts",
+    "unresolvedTo": "../../place/buildings/buildings",
     "dependencyTypes": [
       "local",
       "import"
@@ -630,9 +630,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/design/sills.ts",
-    "to": "src/seats/places.ts",
-    "unresolvedTo": "../seats/places.ts",
+    "from": "src/base/design/sills.ts",
+    "to": "src/place/sitting/places.ts",
+    "unresolvedTo": "../../place/sitting/places.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -645,9 +645,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/draw/paint.ts",
-    "to": "src/road/marks.ts",
-    "unresolvedTo": "../road/marks",
+    "from": "src/base/draw/paint.ts",
+    "to": "src/place/road/marks.ts",
+    "unresolvedTo": "../../place/road/marks",
     "dependencyTypes": [
       "local",
       "import",
@@ -660,9 +660,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/bake.ts",
-    "to": "src/green/pixels.ts",
-    "unresolvedTo": "../green/pixels.ts",
+    "from": "src/base/packed/bake.ts",
+    "to": "src/place/green/pixels.ts",
+    "unresolvedTo": "../../place/green/pixels.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -674,9 +674,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/list.ts",
-    "to": "src/green/kinds.ts",
-    "unresolvedTo": "../green/kinds.ts",
+    "from": "src/base/packed/list.ts",
+    "to": "src/place/green/kinds.ts",
+    "unresolvedTo": "../../place/green/kinds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -688,9 +688,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/packed/list.ts",
-    "to": "src/stone/kinds.json",
-    "unresolvedTo": "../stone/kinds.json",
+    "from": "src/base/packed/list.ts",
+    "to": "src/place/stone/kinds.json",
+    "unresolvedTo": "../../place/stone/kinds.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -702,9 +702,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/listens.ts",
-    "to": "src/feats/index.ts",
-    "unresolvedTo": "../feats",
+    "from": "src/base/sound/listens.ts",
+    "to": "src/play/feats/index.ts",
+    "unresolvedTo": "../../play/feats",
     "dependencyTypes": [
       "local",
       "import"
@@ -716,9 +716,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/murmur.ts",
-    "to": "src/traffic/alarm.ts",
-    "unresolvedTo": "../traffic/alarm.ts",
+    "from": "src/base/sound/murmur.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../life/traffic/alarm.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -730,9 +730,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/music.ts",
-    "to": "src/chrome/split.ts",
-    "unresolvedTo": "../chrome/split.ts",
+    "from": "src/base/sound/music.ts",
+    "to": "src/face/chrome/split.ts",
+    "unresolvedTo": "../../face/chrome/split.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -744,9 +744,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/music.ts",
-    "to": "src/wheel/slots.ts",
-    "unresolvedTo": "../wheel/slots.ts",
+    "from": "src/base/sound/music.ts",
+    "to": "src/face/wheel/slots.ts",
+    "unresolvedTo": "../../face/wheel/slots.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -758,9 +758,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/own.ts",
-    "to": "src/inside/plan.ts",
-    "unresolvedTo": "../inside/plan.ts",
+    "from": "src/base/sound/own.ts",
+    "to": "src/place/inside/plan.ts",
+    "unresolvedTo": "../../place/inside/plan.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -773,9 +773,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/stage.ts",
-    "to": "src/events/on.ts",
-    "unresolvedTo": "../events/on.ts",
+    "from": "src/base/sound/stage.ts",
+    "to": "src/life/events/on.ts",
+    "unresolvedTo": "../../life/events/on.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -787,9 +787,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sound/steps.ts",
-    "to": "src/player/leaps.ts",
-    "unresolvedTo": "../player/leaps.ts",
+    "from": "src/base/sound/steps.ts",
+    "to": "src/play/player/leaps.ts",
+    "unresolvedTo": "../../play/player/leaps.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -802,9 +802,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/beach/shore.ts",
-    "unresolvedTo": "../beach/shore",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/beach/shore.ts",
+    "unresolvedTo": "../../place/beach/shore",
     "dependencyTypes": [
       "local",
       "import",
@@ -817,9 +817,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/bridge/decks.ts",
-    "unresolvedTo": "../bridge/decks",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/bridge/decks.ts",
+    "unresolvedTo": "../../place/bridge/decks",
     "dependencyTypes": [
       "local",
       "import",
@@ -832,9 +832,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/buildings/landmarks.ts",
-    "unresolvedTo": "../buildings/landmarks",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/buildings/landmarks.ts",
+    "unresolvedTo": "../../place/buildings/landmarks",
     "dependencyTypes": [
       "local",
       "import",
@@ -847,9 +847,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/buildings/signs.ts",
-    "unresolvedTo": "../buildings/signs",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/buildings/signs.ts",
+    "unresolvedTo": "../../place/buildings/signs",
     "dependencyTypes": [
       "local",
       "import",
@@ -862,9 +862,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/chrome/finder.ts",
-    "unresolvedTo": "../chrome/finder.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/face/chrome/finder.ts",
+    "unresolvedTo": "../../face/chrome/finder.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -876,9 +876,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/chrome/places.ts",
-    "unresolvedTo": "../chrome/places",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/face/chrome/places.ts",
+    "unresolvedTo": "../../face/chrome/places",
     "dependencyTypes": [
       "local",
       "import",
@@ -891,8 +891,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/core/calendar.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/base/core/calendar.ts",
     "unresolvedTo": "../core/calendar",
     "dependencyTypes": [
       "local",
@@ -906,8 +906,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/core/frame.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/base/core/frame.ts",
     "unresolvedTo": "../core/frame",
     "dependencyTypes": [
       "local",
@@ -921,9 +921,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/day/shape.ts",
-    "unresolvedTo": "../day/shape.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/day/shape.ts",
+    "unresolvedTo": "../../place/day/shape.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -935,9 +935,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/far/files.ts",
-    "unresolvedTo": "../far/files",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/far/files.ts",
+    "unresolvedTo": "../../place/far/files",
     "dependencyTypes": [
       "local",
       "import",
@@ -950,9 +950,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/far/pieces.ts",
-    "unresolvedTo": "../far/pieces",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/far/pieces.ts",
+    "unresolvedTo": "../../place/far/pieces",
     "dependencyTypes": [
       "local",
       "import",
@@ -965,9 +965,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/furniture/fences.ts",
-    "unresolvedTo": "../furniture/fences",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/furniture/fences.ts",
+    "unresolvedTo": "../../place/furniture/fences",
     "dependencyTypes": [
       "local",
       "import",
@@ -980,9 +980,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/furniture/stock.ts",
-    "unresolvedTo": "../furniture/stock",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/furniture/stock.ts",
+    "unresolvedTo": "../../place/furniture/stock",
     "dependencyTypes": [
       "local",
       "import",
@@ -995,9 +995,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/inside/furnish.ts",
-    "unresolvedTo": "../inside/furnish",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/inside/furnish.ts",
+    "unresolvedTo": "../../place/inside/furnish",
     "dependencyTypes": [
       "local",
       "import",
@@ -1010,9 +1010,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/inside/plan.ts",
-    "unresolvedTo": "../inside/plan",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/inside/plan.ts",
+    "unresolvedTo": "../../place/inside/plan",
     "dependencyTypes": [
       "local",
       "import",
@@ -1025,9 +1025,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import",
@@ -1040,9 +1040,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/people/faces.ts",
-    "unresolvedTo": "../people/faces",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/people/faces.ts",
+    "unresolvedTo": "../../life/people/faces",
     "dependencyTypes": [
       "local",
       "import",
@@ -1055,9 +1055,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/planes/index.ts",
-    "unresolvedTo": "../planes",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/planes/index.ts",
+    "unresolvedTo": "../../life/planes",
     "dependencyTypes": [
       "local",
       "import",
@@ -1070,9 +1070,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/planes/pattern.ts",
-    "unresolvedTo": "../planes/pattern",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/planes/pattern.ts",
+    "unresolvedTo": "../../life/planes/pattern",
     "dependencyTypes": [
       "local",
       "import",
@@ -1085,9 +1085,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/road/marks.ts",
-    "unresolvedTo": "../road/marks.ts",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/road/marks.ts",
+    "unresolvedTo": "../../place/road/marks.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1099,9 +1099,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/road/roads.ts",
-    "unresolvedTo": "../road/roads",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/road/roads.ts",
+    "unresolvedTo": "../../place/road/roads",
     "dependencyTypes": [
       "local",
       "import",
@@ -1114,9 +1114,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/road/streets.ts",
-    "unresolvedTo": "../road/streets",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/road/streets.ts",
+    "unresolvedTo": "../../place/road/streets",
     "dependencyTypes": [
       "local",
       "import",
@@ -1129,9 +1129,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/stairs/flight.ts",
-    "unresolvedTo": "../stairs/flight",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/stairs/flight.ts",
+    "unresolvedTo": "../../place/stairs/flight",
     "dependencyTypes": [
       "local",
       "import",
@@ -1144,9 +1144,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/through/open.ts",
-    "unresolvedTo": "../through/open",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/through/open.ts",
+    "unresolvedTo": "../../place/through/open",
     "dependencyTypes": [
       "local",
       "import",
@@ -1159,9 +1159,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/traffic/plough.ts",
-    "unresolvedTo": "../traffic/plough",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/traffic/plough.ts",
+    "unresolvedTo": "../../life/traffic/plough",
     "dependencyTypes": [
       "local",
       "import",
@@ -1174,9 +1174,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/transit/coach.ts",
-    "unresolvedTo": "../transit/coach",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/transit/coach.ts",
+    "unresolvedTo": "../../life/transit/coach",
     "dependencyTypes": [
       "local",
       "import",
@@ -1189,9 +1189,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/transit/live.ts",
-    "unresolvedTo": "../transit/live",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/transit/live.ts",
+    "unresolvedTo": "../../life/transit/live",
     "dependencyTypes": [
       "local",
       "import",
@@ -1204,9 +1204,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/transit/timetable.ts",
-    "unresolvedTo": "../transit/timetable",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/life/transit/timetable.ts",
+    "unresolvedTo": "../../life/transit/timetable",
     "dependencyTypes": [
       "local",
       "import",
@@ -1219,9 +1219,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/under/dig.ts",
-    "unresolvedTo": "../under/dig",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/under/dig.ts",
+    "unresolvedTo": "../../place/under/dig",
     "dependencyTypes": [
       "local",
       "import",
@@ -1234,9 +1234,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/contracts/answers.ts",
-    "to": "src/yards/things.ts",
-    "unresolvedTo": "../yards/things",
+    "from": "src/base/contracts/answers.ts",
+    "to": "src/place/yards/things.ts",
+    "unresolvedTo": "../../place/yards/things",
     "dependencyTypes": [
       "local",
       "import",
@@ -1249,8 +1249,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/console.ts",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/console.ts",
     "unresolvedTo": "../controls/console.ts",
     "dependencyTypes": [
       "local",
@@ -1263,8 +1263,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/family.ts",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/family.ts",
     "unresolvedTo": "../controls/family.ts",
     "dependencyTypes": [
       "local",
@@ -1277,8 +1277,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/hand.ts",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/hand.ts",
     "unresolvedTo": "../controls/hand.ts",
     "dependencyTypes": [
       "local",
@@ -1291,8 +1291,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/holder.ts",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/holder.ts",
     "unresolvedTo": "../controls/holder.ts",
     "dependencyTypes": [
       "local",
@@ -1305,8 +1305,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/latch.ts",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/latch.ts",
     "unresolvedTo": "../controls/latch.ts",
     "dependencyTypes": [
       "local",
@@ -1319,8 +1319,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/resolve.ts",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/resolve.ts",
     "unresolvedTo": "../controls/resolve.ts",
     "dependencyTypes": [
       "local",
@@ -1333,8 +1333,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/sets.json",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/sets.json",
     "unresolvedTo": "../controls/sets.json",
     "dependencyTypes": [
       "local",
@@ -1347,8 +1347,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/controls/touch.json",
+    "from": "src/base/core/controls.ts",
+    "to": "src/base/controls/touch.json",
     "unresolvedTo": "../controls/touch.json",
     "dependencyTypes": [
       "local",
@@ -1361,9 +1361,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/controls.ts",
-    "to": "src/games/games.json",
-    "unresolvedTo": "../games/games.json",
+    "from": "src/base/core/controls.ts",
+    "to": "src/play/games/games.json",
+    "unresolvedTo": "../../play/games/games.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -1375,9 +1375,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/crash/rule.ts",
-    "unresolvedTo": "../crash/rule.ts",
+    "from": "src/base/core/core.ts",
+    "to": "src/life/crash/rule.ts",
+    "unresolvedTo": "../../life/crash/rule.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1389,8 +1389,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/detail/settings.ts",
+    "from": "src/base/core/core.ts",
+    "to": "src/base/detail/settings.ts",
     "unresolvedTo": "../detail/settings.ts",
     "dependencyTypes": [
       "local",
@@ -1403,8 +1403,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/draw/nearby.ts",
+    "from": "src/base/core/core.ts",
+    "to": "src/base/draw/nearby.ts",
     "unresolvedTo": "../draw/nearby.ts",
     "dependencyTypes": [
       "local",
@@ -1417,8 +1417,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/core.ts",
-    "to": "src/draw/pixels.ts",
+    "from": "src/base/core/core.ts",
+    "to": "src/base/draw/pixels.ts",
     "unresolvedTo": "../draw/pixels.ts",
     "dependencyTypes": [
       "local",
@@ -1431,8 +1431,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/past.ts",
-    "to": "src/cities/city.ts",
+    "from": "src/base/core/past.ts",
+    "to": "src/base/cities/city.ts",
     "unresolvedTo": "../cities/city.ts",
     "dependencyTypes": [
       "local",
@@ -1445,8 +1445,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/past.ts",
-    "to": "src/draw/wave.ts",
+    "from": "src/base/core/past.ts",
+    "to": "src/base/draw/wave.ts",
     "unresolvedTo": "../draw/wave.ts",
     "dependencyTypes": [
       "local",
@@ -1459,9 +1459,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/fly/flyers.json",
-    "unresolvedTo": "../fly/flyers.json",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/fly/flyers.json",
+    "unresolvedTo": "../../play/fly/flyers.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -1473,9 +1473,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/games/games.json",
-    "unresolvedTo": "../games/games.json",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/games/games.json",
+    "unresolvedTo": "../../play/games/games.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -1487,9 +1487,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/player/rides.json",
-    "unresolvedTo": "../player/rides.json",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/player/rides.json",
+    "unresolvedTo": "../../play/player/rides.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -1501,9 +1501,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/state.ts",
-    "to": "src/you/recipe.ts",
-    "unresolvedTo": "../you/recipe.ts",
+    "from": "src/base/core/state.ts",
+    "to": "src/play/you/recipe.ts",
+    "unresolvedTo": "../../play/you/recipe.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1515,8 +1515,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/world.ts",
-    "to": "src/cities/city.ts",
+    "from": "src/base/core/world.ts",
+    "to": "src/base/cities/city.ts",
     "unresolvedTo": "../cities/city.ts",
     "dependencyTypes": [
       "local",
@@ -1529,9 +1529,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/world.ts",
-    "to": "src/traffic/flow.json",
-    "unresolvedTo": "../traffic/flow.json",
+    "from": "src/base/core/world.ts",
+    "to": "src/life/traffic/flow.json",
+    "unresolvedTo": "../../life/traffic/flow.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -1543,9 +1543,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/core/world.ts",
-    "to": "src/you/young.ts",
-    "unresolvedTo": "../you/young.ts",
+    "from": "src/base/core/world.ts",
+    "to": "src/play/you/young.ts",
+    "unresolvedTo": "../../play/you/young.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1557,9 +1557,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/crash/cars.ts",
-    "to": "src/taking/pilot.ts",
-    "unresolvedTo": "../taking/pilot.ts",
+    "from": "src/life/crash/cars.ts",
+    "to": "src/play/taking/pilot.ts",
+    "unresolvedTo": "../../play/taking/pilot.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1571,9 +1571,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/crash/cars.ts",
-    "to": "src/taking/ram.ts",
-    "unresolvedTo": "../taking/ram.ts",
+    "from": "src/life/crash/cars.ts",
+    "to": "src/play/taking/ram.ts",
+    "unresolvedTo": "../../play/taking/ram.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1585,9 +1585,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/crash/index.ts",
-    "to": "src/games/zombies/marks.ts",
-    "unresolvedTo": "../games/zombies/marks",
+    "from": "src/life/crash/index.ts",
+    "to": "src/play/games/zombies/marks.ts",
+    "unresolvedTo": "../../play/games/zombies/marks",
     "dependencyTypes": [
       "local",
       "import",
@@ -1600,9 +1600,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/crash/index.ts",
-    "to": "src/player/powers.ts",
-    "unresolvedTo": "../player/powers",
+    "from": "src/life/crash/index.ts",
+    "to": "src/play/player/powers.ts",
+    "unresolvedTo": "../../play/player/powers",
     "dependencyTypes": [
       "local",
       "import"
@@ -1614,9 +1614,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/crash/index.ts",
-    "to": "src/taking/ram.ts",
-    "unresolvedTo": "../taking/ram",
+    "from": "src/life/crash/index.ts",
+    "to": "src/play/taking/ram.ts",
+    "unresolvedTo": "../../play/taking/ram",
     "dependencyTypes": [
       "local",
       "import"
@@ -1628,9 +1628,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/index.ts",
-    "to": "src/player/glide.ts",
-    "unresolvedTo": "../player/glide.ts",
+    "from": "src/life/events/index.ts",
+    "to": "src/play/player/glide.ts",
+    "unresolvedTo": "../../play/player/glide.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1642,9 +1642,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/mass/places.ts",
-    "to": "src/taking/grave.ts",
-    "unresolvedTo": "../../taking/grave.ts",
+    "from": "src/life/events/mass/places.ts",
+    "to": "src/play/taking/grave.ts",
+    "unresolvedTo": "../../../play/taking/grave.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1656,9 +1656,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves-bake.ts",
-    "to": "src/games/zombies/onto.ts",
-    "unresolvedTo": "../games/zombies/onto.ts",
+    "from": "src/life/events/moves-bake.ts",
+    "to": "src/play/games/zombies/onto.ts",
+    "unresolvedTo": "../../play/games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1670,9 +1670,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/moves-bake.ts",
-    "to": "src/games/zombies/recorded.ts",
-    "unresolvedTo": "../games/zombies/recorded.ts",
+    "from": "src/life/events/moves-bake.ts",
+    "to": "src/play/games/zombies/recorded.ts",
+    "unresolvedTo": "../../play/games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1684,9 +1684,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/slides/hill.ts",
-    "to": "src/player/glide.ts",
-    "unresolvedTo": "../../player/glide.ts",
+    "from": "src/life/events/slides/hill.ts",
+    "to": "src/play/player/glide.ts",
+    "unresolvedTo": "../../../play/player/glide.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -1699,9 +1699,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/slides/index.ts",
-    "to": "src/player/glide.ts",
-    "unresolvedTo": "../../player/glide.ts",
+    "from": "src/life/events/slides/index.ts",
+    "to": "src/play/player/glide.ts",
+    "unresolvedTo": "../../../play/player/glide.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1713,9 +1713,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/slides/riders.ts",
-    "to": "src/player/glide.ts",
-    "unresolvedTo": "../../player/glide.ts",
+    "from": "src/life/events/slides/riders.ts",
+    "to": "src/play/player/glide.ts",
+    "unresolvedTo": "../../../play/player/glide.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1727,9 +1727,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/himself.ts",
-    "to": "src/player/cycle.ts",
-    "unresolvedTo": "../../player/cycle",
+    "from": "src/life/events/tug/himself.ts",
+    "to": "src/play/player/cycle.ts",
+    "unresolvedTo": "../../../play/player/cycle",
     "dependencyTypes": [
       "local",
       "import",
@@ -1742,9 +1742,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/himself.ts",
-    "to": "src/player/figure.ts",
-    "unresolvedTo": "../../player/figure",
+    "from": "src/life/events/tug/himself.ts",
+    "to": "src/play/player/figure.ts",
+    "unresolvedTo": "../../../play/player/figure",
     "dependencyTypes": [
       "local",
       "import"
@@ -1756,9 +1756,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/events/tug/himself.ts",
-    "to": "src/player/headless.ts",
-    "unresolvedTo": "../../player/headless.ts",
+    "from": "src/life/events/tug/himself.ts",
+    "to": "src/play/player/headless.ts",
+    "unresolvedTo": "../../../play/player/headless.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1770,9 +1770,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.ts",
-    "to": "src/games/zombies/onto.ts",
-    "unresolvedTo": "../games/zombies/onto.ts",
+    "from": "src/life/getup/bake.ts",
+    "to": "src/play/games/zombies/onto.ts",
+    "unresolvedTo": "../../play/games/zombies/onto.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1784,9 +1784,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/getup/bake.ts",
-    "to": "src/games/zombies/recorded.ts",
-    "unresolvedTo": "../games/zombies/recorded.ts",
+    "from": "src/life/getup/bake.ts",
+    "to": "src/play/games/zombies/recorded.ts",
+    "unresolvedTo": "../../play/games/zombies/recorded.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1798,9 +1798,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/index.ts",
-    "to": "src/saves/left.ts",
-    "unresolvedTo": "../saves/left.ts",
+    "from": "src/life/ageing/index.ts",
+    "to": "src/play/saves/left.ts",
+    "unresolvedTo": "../../play/saves/left.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1812,9 +1812,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/rules.ts",
-    "to": "src/purse/rules.ts",
-    "unresolvedTo": "../purse/rules.ts",
+    "from": "src/life/ageing/rules.ts",
+    "to": "src/play/purse/rules.ts",
+    "unresolvedTo": "../../play/purse/rules.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1826,9 +1826,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/rules.ts",
-    "to": "src/shell/hand.ts",
-    "unresolvedTo": "../shell/hand.ts",
+    "from": "src/life/ageing/rules.ts",
+    "to": "src/face/shell/hand.ts",
+    "unresolvedTo": "../../face/shell/hand.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -1841,9 +1841,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/rules.ts",
-    "to": "src/taking/charges.ts",
-    "unresolvedTo": "../taking/charges.ts",
+    "from": "src/life/ageing/rules.ts",
+    "to": "src/play/taking/charges.ts",
+    "unresolvedTo": "../../play/taking/charges.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -1856,9 +1856,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/rules.ts",
-    "to": "src/you/ages.ts",
-    "unresolvedTo": "../you/ages.ts",
+    "from": "src/life/ageing/rules.ts",
+    "to": "src/play/you/ages.ts",
+    "unresolvedTo": "../../play/you/ages.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1870,9 +1870,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/rules.ts",
-    "to": "src/you/recipe.ts",
-    "unresolvedTo": "../you/recipe.ts",
+    "from": "src/life/ageing/rules.ts",
+    "to": "src/play/you/recipe.ts",
+    "unresolvedTo": "../../play/you/recipe.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1884,9 +1884,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/parade/index.ts",
-    "to": "src/taking/left.ts",
-    "unresolvedTo": "../taking/left.ts",
+    "from": "src/life/parade/index.ts",
+    "to": "src/play/taking/left.ts",
+    "unresolvedTo": "../../play/taking/left.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1898,9 +1898,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/aftermath.ts",
-    "to": "src/emotes/answers.ts",
-    "unresolvedTo": "../emotes/answers",
+    "from": "src/life/people/aftermath.ts",
+    "to": "src/play/emotes/answers.ts",
+    "unresolvedTo": "../../play/emotes/answers",
     "dependencyTypes": [
       "local",
       "import"
@@ -1912,9 +1912,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/aftermath.ts",
-    "to": "src/games/zombies/soul.ts",
-    "unresolvedTo": "../games/zombies/soul.ts",
+    "from": "src/life/people/aftermath.ts",
+    "to": "src/play/games/zombies/soul.ts",
+    "unresolvedTo": "../../play/games/zombies/soul.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1926,9 +1926,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/aftermath.ts",
-    "to": "src/melee/blades.ts",
-    "unresolvedTo": "../melee/blades.ts",
+    "from": "src/life/people/aftermath.ts",
+    "to": "src/play/melee/blades.ts",
+    "unresolvedTo": "../../play/melee/blades.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1940,9 +1940,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/folk.ts",
-    "to": "src/rides/alarm.ts",
-    "unresolvedTo": "../rides/alarm",
+    "from": "src/life/people/folk.ts",
+    "to": "src/play/rides/alarm.ts",
+    "unresolvedTo": "../../play/rides/alarm",
     "dependencyTypes": [
       "local",
       "import"
@@ -1954,9 +1954,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/folk.ts",
-    "to": "src/rides/aside.ts",
-    "unresolvedTo": "../rides/aside",
+    "from": "src/life/people/folk.ts",
+    "to": "src/play/rides/aside.ts",
+    "unresolvedTo": "../../play/rides/aside",
     "dependencyTypes": [
       "local",
       "import"
@@ -1968,9 +1968,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/folk.ts",
-    "to": "src/rides/gaits.ts",
-    "unresolvedTo": "../rides/gaits.ts",
+    "from": "src/life/people/folk.ts",
+    "to": "src/play/rides/gaits.ts",
+    "unresolvedTo": "../../play/rides/gaits.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -1982,9 +1982,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/look.ts",
-    "to": "src/games/register.ts",
-    "unresolvedTo": "../games/register",
+    "from": "src/life/people/look.ts",
+    "to": "src/play/games/register.ts",
+    "unresolvedTo": "../../play/games/register",
     "dependencyTypes": [
       "local",
       "dynamic-import"
@@ -1996,9 +1996,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/look.ts",
-    "to": "src/games/zombies/guns.ts",
-    "unresolvedTo": "../games/zombies/guns.ts",
+    "from": "src/life/people/look.ts",
+    "to": "src/play/games/zombies/guns.ts",
+    "unresolvedTo": "../../play/games/zombies/guns.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -2011,9 +2011,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/look.ts",
-    "to": "src/games/zombies/index.ts",
-    "unresolvedTo": "../games/zombies",
+    "from": "src/life/people/look.ts",
+    "to": "src/play/games/zombies/index.ts",
+    "unresolvedTo": "../../play/games/zombies",
     "dependencyTypes": [
       "local",
       "dynamic-import"
@@ -2025,9 +2025,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/look.ts",
-    "to": "src/games/zombies/weapon.ts",
-    "unresolvedTo": "../games/zombies/weapon",
+    "from": "src/life/people/look.ts",
+    "to": "src/play/games/zombies/weapon.ts",
+    "unresolvedTo": "../../play/games/zombies/weapon",
     "dependencyTypes": [
       "local",
       "dynamic-import"
@@ -2039,9 +2039,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/look.ts",
-    "to": "src/player/figure.ts",
-    "unresolvedTo": "../player/figure",
+    "from": "src/life/people/look.ts",
+    "to": "src/play/player/figure.ts",
+    "unresolvedTo": "../../play/player/figure",
     "dependencyTypes": [
       "local",
       "import"
@@ -2053,9 +2053,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/people/works-loads.ts",
-    "to": "src/loads/loads.json",
-    "unresolvedTo": "../loads/loads.json",
+    "from": "src/life/people/works-loads.ts",
+    "to": "src/face/carried-loads/loads.json",
+    "unresolvedTo": "../../face/carried-loads/loads.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -2067,9 +2067,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/physics/himself.ts",
-    "to": "src/player/headless.ts",
-    "unresolvedTo": "../player/headless.ts",
+    "from": "src/life/physics/himself.ts",
+    "to": "src/play/player/headless.ts",
+    "unresolvedTo": "../../play/player/headless.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2081,9 +2081,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/planes/alone.ts",
-    "to": "src/taking/grave.ts",
-    "unresolvedTo": "../taking/grave.ts",
+    "from": "src/life/planes/alone.ts",
+    "to": "src/play/taking/grave.ts",
+    "unresolvedTo": "../../play/taking/grave.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2095,9 +2095,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/planes/index.ts",
-    "to": "src/drink/state.ts",
-    "unresolvedTo": "../drink/state.ts",
+    "from": "src/life/planes/index.ts",
+    "to": "src/play/drink/state.ts",
+    "unresolvedTo": "../../play/drink/state.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2109,9 +2109,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/planes/index.ts",
-    "to": "src/player/hold.ts",
-    "unresolvedTo": "../player/hold.ts",
+    "from": "src/life/planes/index.ts",
+    "to": "src/play/player/hold.ts",
+    "unresolvedTo": "../../play/player/hold.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2123,9 +2123,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/planes/jet.ts",
-    "to": "src/fly/flight.ts",
-    "unresolvedTo": "../fly/flight.ts",
+    "from": "src/life/planes/jet.ts",
+    "to": "src/play/fly/flight.ts",
+    "unresolvedTo": "../../play/fly/flight.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -2138,9 +2138,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/planes/taxi.ts",
-    "to": "src/fly/flight.ts",
-    "unresolvedTo": "../fly/flight.ts",
+    "from": "src/life/planes/taxi.ts",
+    "to": "src/play/fly/flight.ts",
+    "unresolvedTo": "../../play/fly/flight.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2152,9 +2152,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/traffic.ts",
-    "to": "src/loads/bed.ts",
-    "unresolvedTo": "../loads/bed.ts",
+    "from": "src/life/traffic/traffic.ts",
+    "to": "src/face/carried-loads/bed.ts",
+    "unresolvedTo": "../../face/carried-loads/bed.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2166,9 +2166,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/traffic.ts",
-    "to": "src/player/move.ts",
-    "unresolvedTo": "../player/move.ts",
+    "from": "src/life/traffic/traffic.ts",
+    "to": "src/play/player/move.ts",
+    "unresolvedTo": "../../play/player/move.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2180,9 +2180,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/traffic.ts",
-    "to": "src/taking/livery.ts",
-    "unresolvedTo": "../taking/livery.ts",
+    "from": "src/life/traffic/traffic.ts",
+    "to": "src/play/taking/livery.ts",
+    "unresolvedTo": "../../play/taking/livery.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2194,9 +2194,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/traffic.ts",
-    "to": "src/taking/ram.ts",
-    "unresolvedTo": "../taking/ram.ts",
+    "from": "src/life/traffic/traffic.ts",
+    "to": "src/play/taking/ram.ts",
+    "unresolvedTo": "../../play/taking/ram.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2208,9 +2208,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/traffic.ts",
-    "to": "src/you/who.ts",
-    "unresolvedTo": "../you/who",
+    "from": "src/life/traffic/traffic.ts",
+    "to": "src/play/you/who.ts",
+    "unresolvedTo": "../../play/you/who",
     "dependencyTypes": [
       "local",
       "import"
@@ -2222,9 +2222,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/wheels.ts",
-    "to": "src/player/taken.ts",
-    "unresolvedTo": "../player/taken",
+    "from": "src/life/traffic/wheels.ts",
+    "to": "src/play/player/taken.ts",
+    "unresolvedTo": "../../play/player/taken",
     "dependencyTypes": [
       "local",
       "import"
@@ -2236,9 +2236,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/traffic/wheels.ts",
-    "to": "src/taking/livery.ts",
-    "unresolvedTo": "../taking/livery.ts",
+    "from": "src/life/traffic/wheels.ts",
+    "to": "src/play/taking/livery.ts",
+    "unresolvedTo": "../../play/taking/livery.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2250,9 +2250,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/transit/index.ts",
-    "to": "src/taking/oath.ts",
-    "unresolvedTo": "../taking/oath",
+    "from": "src/life/transit/index.ts",
+    "to": "src/play/taking/oath.ts",
+    "unresolvedTo": "../../play/taking/oath",
     "dependencyTypes": [
       "local",
       "import"
@@ -2264,9 +2264,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/transit/index.ts",
-    "to": "src/you/who.ts",
-    "unresolvedTo": "../you/who",
+    "from": "src/life/transit/index.ts",
+    "to": "src/play/you/who.ts",
+    "unresolvedTo": "../../play/you/who",
     "dependencyTypes": [
       "local",
       "import"
@@ -2278,9 +2278,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/transit/trains.ts",
-    "to": "src/taking/oath.ts",
-    "unresolvedTo": "../taking/oath",
+    "from": "src/life/transit/trains.ts",
+    "to": "src/play/taking/oath.ts",
+    "unresolvedTo": "../../play/taking/oath",
     "dependencyTypes": [
       "local",
       "import"
@@ -2292,9 +2292,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/transit/trains.ts",
-    "to": "src/you/who.ts",
-    "unresolvedTo": "../you/who",
+    "from": "src/life/transit/trains.ts",
+    "to": "src/play/you/who.ts",
+    "unresolvedTo": "../../play/you/who",
     "dependencyTypes": [
       "local",
       "import"
@@ -2306,9 +2306,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/transit/trains.ts",
-    "to": "src/you/young.ts",
-    "unresolvedTo": "../you/young",
+    "from": "src/life/transit/trains.ts",
+    "to": "src/play/you/young.ts",
+    "unresolvedTo": "../../play/you/young",
     "dependencyTypes": [
       "local",
       "import"
@@ -2320,9 +2320,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/wild/index.ts",
-    "to": "src/taking/grave.ts",
-    "unresolvedTo": "../taking/grave.ts",
+    "from": "src/life/wild/index.ts",
+    "to": "src/play/taking/grave.ts",
+    "unresolvedTo": "../../play/taking/grave.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2334,9 +2334,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/wild/visit.ts",
-    "to": "src/chrome/known.ts",
-    "unresolvedTo": "../chrome/known.ts",
+    "from": "src/life/wild/visit.ts",
+    "to": "src/face/chrome/known.ts",
+    "unresolvedTo": "../../face/chrome/known.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2348,8 +2348,8 @@
   },
   {
     "type": "cycle",
-    "from": "src/chrome/music.tsx",
-    "to": "src/chrome/radio.tsx",
+    "from": "src/face/chrome/music.tsx",
+    "to": "src/face/chrome/radio.tsx",
     "unresolvedTo": "./radio",
     "dependencyTypes": [
       "local",
@@ -2361,14 +2361,14 @@
     },
     "cycle": [
       {
-        "name": "src/chrome/radio.tsx",
+        "name": "src/face/chrome/radio.tsx",
         "dependencyTypes": [
           "local",
           "import"
         ]
       },
       {
-        "name": "src/chrome/music.tsx",
+        "name": "src/face/chrome/music.tsx",
         "dependencyTypes": [
           "local",
           "import"
@@ -2378,8 +2378,8 @@
   },
   {
     "type": "cycle",
-    "from": "src/water/boats.ts",
-    "to": "src/water/police.ts",
+    "from": "src/place/water/boats.ts",
+    "to": "src/place/water/police.ts",
     "unresolvedTo": "./police.ts",
     "dependencyTypes": [
       "local",
@@ -2391,14 +2391,14 @@
     },
     "cycle": [
       {
-        "name": "src/water/police.ts",
+        "name": "src/place/water/police.ts",
         "dependencyTypes": [
           "local",
           "import"
         ]
       },
       {
-        "name": "src/water/boats.ts",
+        "name": "src/place/water/boats.ts",
         "dependencyTypes": [
           "local",
           "import"
@@ -2408,9 +2408,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/chrome/start.ts",
+    "from": "src/face/chrome/start.ts",
     "to": "src/main.ts",
-    "unresolvedTo": "../main",
+    "unresolvedTo": "../../main",
     "dependencyTypes": [
       "local",
       "dynamic-import"
@@ -2422,9 +2422,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/transit/day.ts",
+    "from": "src/life/transit/day.ts",
     "to": "src/server/days.ts",
-    "unresolvedTo": "../server/days.ts",
+    "unresolvedTo": "../../server/days.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2436,9 +2436,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/beach/index.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/place/beach/index.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import"
@@ -2450,9 +2450,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/bridge/raised.ts",
-    "to": "src/player/rails.ts",
-    "unresolvedTo": "../player/rails",
+    "from": "src/place/bridge/raised.ts",
+    "to": "src/play/player/rails.ts",
+    "unresolvedTo": "../../play/player/rails",
     "dependencyTypes": [
       "local",
       "import"
@@ -2464,9 +2464,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/buildings/landmarks.ts",
-    "to": "src/transit/halls.json",
-    "unresolvedTo": "../transit/halls.json",
+    "from": "src/place/buildings/landmarks.ts",
+    "to": "src/life/transit/halls.json",
+    "unresolvedTo": "../../life/transit/halls.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -2478,9 +2478,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/city/block.ts",
-    "to": "src/player/wet.ts",
-    "unresolvedTo": "../player/wet.ts",
+    "from": "src/place/city/block.ts",
+    "to": "src/play/player/wet.ts",
+    "unresolvedTo": "../../play/player/wet.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2492,94 +2492,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/city/block.ts",
-    "to": "src/shell/buildings.ts",
-    "unresolvedTo": "../shell/buildings",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/city/block.ts",
-    "to": "src/shell/owner.ts",
-    "unresolvedTo": "../shell/owner",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/city/block.ts",
-    "to": "src/shops/doors.ts",
-    "unresolvedTo": "../shops/doors",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/city/emptied.ts",
-    "to": "src/shell/owner.ts",
-    "unresolvedTo": "../shell/owner.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/city/emptied.ts",
-    "to": "src/transit/halls.json",
-    "unresolvedTo": "../transit/halls.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/city/growth.ts",
-    "to": "src/page/curtain.ts",
-    "unresolvedTo": "../page/curtain",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/city/stream.ts",
-    "to": "src/page/curtain.ts",
-    "unresolvedTo": "../page/curtain",
+    "from": "src/place/city/block.ts",
+    "to": "src/face/shell/buildings.ts",
+    "unresolvedTo": "../../face/shell/buildings",
     "dependencyTypes": [
       "local",
       "import",
@@ -2592,9 +2507,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/courts/players.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/place/city/block.ts",
+    "to": "src/face/shell/owner.ts",
+    "unresolvedTo": "../../face/shell/owner",
     "dependencyTypes": [
       "local",
       "import"
@@ -2606,24 +2521,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/courts/players.ts",
-    "to": "src/player/hands.ts",
-    "unresolvedTo": "../player/hands",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/day/index.ts",
-    "to": "src/people/kinds.ts",
-    "unresolvedTo": "../people/kinds.ts",
+    "from": "src/place/city/block.ts",
+    "to": "src/play/shops/doors.ts",
+    "unresolvedTo": "../../play/shops/doors",
     "dependencyTypes": [
       "local",
       "import"
@@ -2635,9 +2535,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/day/index.ts",
-    "to": "src/people/nooks.ts",
-    "unresolvedTo": "../people/nooks.ts",
+    "from": "src/place/city/emptied.ts",
+    "to": "src/face/shell/owner.ts",
+    "unresolvedTo": "../../face/shell/owner.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2649,9 +2549,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/day/index.ts",
-    "to": "src/traffic/flow.json",
-    "unresolvedTo": "../traffic/flow.json",
+    "from": "src/place/city/emptied.ts",
+    "to": "src/life/transit/halls.json",
+    "unresolvedTo": "../../life/transit/halls.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -2663,9 +2563,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/day/terrace.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/place/city/growth.ts",
+    "to": "src/face/page/curtain.ts",
+    "unresolvedTo": "../../face/page/curtain",
     "dependencyTypes": [
       "local",
       "import"
@@ -2677,65 +2577,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/drawn/children.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/embassies/fetch.ts",
-    "to": "src/shell/owner.ts",
-    "unresolvedTo": "../shell/owner.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/far/index.ts",
-    "to": "src/fly/stage.ts",
-    "unresolvedTo": "../fly/stage.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/furniture/phases.ts",
-    "to": "src/traffic/traffic.json",
-    "unresolvedTo": "../traffic/traffic.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/icecross/chute.ts",
-    "to": "src/player/move.ts",
-    "unresolvedTo": "../player/move.ts",
+    "from": "src/place/city/stream.ts",
+    "to": "src/face/page/curtain.ts",
+    "unresolvedTo": "../../face/page/curtain",
     "dependencyTypes": [
       "local",
       "import",
@@ -2748,9 +2592,23 @@
   },
   {
     "type": "dependency",
-    "from": "src/icecross/index.ts",
-    "to": "src/player/move.ts",
-    "unresolvedTo": "../player/move.ts",
+    "from": "src/place/courts/players.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/courts/players.ts",
+    "to": "src/play/player/hands.ts",
+    "unresolvedTo": "../../play/player/hands",
     "dependencyTypes": [
       "local",
       "import",
@@ -2763,9 +2621,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/coats.ts",
-    "to": "src/people/clothes.ts",
-    "unresolvedTo": "../people/clothes.ts",
+    "from": "src/place/day/index.ts",
+    "to": "src/life/people/kinds.ts",
+    "unresolvedTo": "../../life/people/kinds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2777,9 +2635,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/flight.ts",
-    "to": "src/games/zombies/field.ts",
-    "unresolvedTo": "../games/zombies/field.ts",
+    "from": "src/place/day/index.ts",
+    "to": "src/life/people/nooks.ts",
+    "unresolvedTo": "../../life/people/nooks.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2791,9 +2649,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/forecourt.ts",
-    "to": "src/player/move.ts",
-    "unresolvedTo": "../player/move.ts",
+    "from": "src/place/day/index.ts",
+    "to": "src/life/traffic/flow.json",
+    "unresolvedTo": "../../life/traffic/flow.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -2805,9 +2663,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/forecourt.ts",
-    "to": "src/player/taken.ts",
-    "unresolvedTo": "../player/taken.ts",
+    "from": "src/place/day/terrace.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import"
@@ -2819,9 +2677,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/forecourt.ts",
-    "to": "src/taking/shelf.ts",
-    "unresolvedTo": "../taking/shelf.ts",
+    "from": "src/place/drawn/children.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import"
@@ -2833,24 +2691,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/forecourt.ts",
-    "to": "src/traffic/traffic.ts",
-    "unresolvedTo": "../traffic/traffic",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/hall.ts",
-    "to": "src/people/crowds.ts",
-    "unresolvedTo": "../people/crowds.ts",
+    "from": "src/place/embassies/fetch.ts",
+    "to": "src/face/shell/owner.ts",
+    "unresolvedTo": "../../face/shell/owner.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2862,9 +2705,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/hall.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/far/index.ts",
+    "to": "src/play/fly/stage.ts",
+    "unresolvedTo": "../../play/fly/stage.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -2876,9 +2719,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/house.ts",
-    "to": "src/page/cursor.ts",
-    "unresolvedTo": "../page/cursor",
+    "from": "src/place/furniture/phases.ts",
+    "to": "src/life/traffic/traffic.json",
+    "unresolvedTo": "../../life/traffic/traffic.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -2890,65 +2733,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/index.ts",
-    "to": "src/people/crowds.ts",
-    "unresolvedTo": "../people/crowds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/index.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/mall.gpu.ts",
-    "to": "src/people/fine.ts",
-    "unresolvedTo": "../people/fine.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/panic.ts",
-    "to": "src/games/zombies/soul.ts",
-    "unresolvedTo": "../games/zombies/soul.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/panic.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/icecross/chute.ts",
+    "to": "src/play/player/move.ts",
+    "unresolvedTo": "../../play/player/move.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -2961,37 +2748,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/public.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/public.ts",
-    "to": "src/people/clothes.ts",
-    "unresolvedTo": "../people/clothes.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/inside/shopfront.ts",
-    "to": "src/crash/panes.ts",
-    "unresolvedTo": "../crash/panes.ts",
+    "from": "src/place/icecross/index.ts",
+    "to": "src/play/player/move.ts",
+    "unresolvedTo": "../../play/player/move.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3004,9 +2763,79 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/shopfront.ts",
-    "to": "src/crash/windows.ts",
-    "unresolvedTo": "../crash/windows",
+    "from": "src/place/inside/coats.ts",
+    "to": "src/life/people/clothes.ts",
+    "unresolvedTo": "../../life/people/clothes.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/inside/flight.ts",
+    "to": "src/play/games/zombies/field.ts",
+    "unresolvedTo": "../../play/games/zombies/field.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/inside/forecourt.ts",
+    "to": "src/play/player/move.ts",
+    "unresolvedTo": "../../play/player/move.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/inside/forecourt.ts",
+    "to": "src/play/player/taken.ts",
+    "unresolvedTo": "../../play/player/taken.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/inside/forecourt.ts",
+    "to": "src/play/taking/shelf.ts",
+    "unresolvedTo": "../../play/taking/shelf.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/inside/forecourt.ts",
+    "to": "src/life/traffic/traffic.ts",
+    "unresolvedTo": "../../life/traffic/traffic",
     "dependencyTypes": [
       "local",
       "import",
@@ -3019,9 +2848,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/inside/street.ts",
-    "to": "src/drink/rules.ts",
-    "unresolvedTo": "../drink/rules.ts",
+    "from": "src/place/inside/hall.ts",
+    "to": "src/life/people/crowds.ts",
+    "unresolvedTo": "../../life/people/crowds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3033,9 +2862,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/lights/index.ts",
-    "to": "src/events/on.ts",
-    "unresolvedTo": "../events/on.ts",
+    "from": "src/place/inside/hall.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
     "dependencyTypes": [
       "local",
       "import"
@@ -3047,39 +2876,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/clops.ts",
-    "to": "src/rides/gaits.ts",
-    "unresolvedTo": "../rides/gaits.ts",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/fare.ts",
-    "to": "src/traffic/traffic.ts",
-    "unresolvedTo": "../traffic/traffic",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/led.ts",
-    "to": "src/transit/timetable.ts",
-    "unresolvedTo": "../transit/timetable.ts",
+    "from": "src/place/inside/house.ts",
+    "to": "src/face/page/cursor.ts",
+    "unresolvedTo": "../../face/page/cursor",
     "dependencyTypes": [
       "local",
       "import"
@@ -3091,9 +2890,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/line.ts",
-    "to": "src/transit/timetable.ts",
-    "unresolvedTo": "../transit/timetable.ts",
+    "from": "src/place/inside/index.ts",
+    "to": "src/life/people/crowds.ts",
+    "unresolvedTo": "../../life/people/crowds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3105,9 +2904,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/ohm.ts",
-    "to": "src/player/wet.ts",
-    "unresolvedTo": "../player/wet.ts",
+    "from": "src/place/inside/index.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
     "dependencyTypes": [
       "local",
       "import"
@@ -3119,9 +2918,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/port.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/place/inside/mall.gpu.ts",
+    "to": "src/life/people/fine.ts",
+    "unresolvedTo": "../../life/people/fine.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3133,9 +2932,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/port.ts",
-    "to": "src/traffic/wheels.ts",
-    "unresolvedTo": "../traffic/wheels",
+    "from": "src/place/inside/panic.ts",
+    "to": "src/play/games/zombies/soul.ts",
+    "unresolvedTo": "../../play/games/zombies/soul.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3147,23 +2946,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/teams.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/teams.ts",
-    "to": "src/people/bolt.ts",
-    "unresolvedTo": "../people/bolt.ts",
+    "from": "src/place/inside/panic.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
     "dependencyTypes": [
       "local",
       "import",
@@ -3176,9 +2961,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/teams.ts",
-    "to": "src/people/clothes.ts",
-    "unresolvedTo": "../people/clothes",
+    "from": "src/place/inside/public.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import"
@@ -3190,9 +2975,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/teams.ts",
-    "to": "src/rides/gaits.ts",
-    "unresolvedTo": "../rides/gaits.ts",
+    "from": "src/place/inside/public.ts",
+    "to": "src/life/people/clothes.ts",
+    "unresolvedTo": "../../life/people/clothes.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3204,206 +2989,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/people/beside.ts",
-    "unresolvedTo": "../people/beside.ts",
-    "dependencyTypes": [
-      "local",
-      "import",
-      "type-only"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/taking/oath.ts",
-    "unresolvedTo": "../taking/oath",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/traffic/wheels.ts",
-    "unresolvedTo": "../traffic/wheels",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/transit/along.ts",
-    "unresolvedTo": "../transit/along.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/transit/pace.ts",
-    "unresolvedTo": "../transit/pace",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/transit/queue.ts",
-    "unresolvedTo": "../transit/queue",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/transit/sight.ts",
-    "unresolvedTo": "../transit/sight",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/old/trams.ts",
-    "to": "src/transit/timetable.ts",
-    "unresolvedTo": "../transit/timetable",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/bake.ts",
-    "to": "src/people/body.ts",
-    "unresolvedTo": "../people/body.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/bake.ts",
-    "to": "src/people/pose.ts",
-    "unresolvedTo": "../people/pose.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/feet.ts",
-    "to": "src/people/bikes.json",
-    "unresolvedTo": "../people/bikes.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/feet.ts",
-    "to": "src/people/body.ts",
-    "unresolvedTo": "../people/body.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/feet.ts",
-    "to": "src/people/moves.ts",
-    "unresolvedTo": "../people/moves.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/goers.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/place/inside/shopfront.ts",
+    "to": "src/life/crash/panes.ts",
+    "unresolvedTo": "../../life/crash/panes.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3416,51 +3004,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/poses.ts",
-    "to": "src/people/bikes.json",
-    "unresolvedTo": "../people/bikes.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/poses.ts",
-    "to": "src/people/pose.ts",
-    "unresolvedTo": "../people/pose.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/rollers.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/shod.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
+    "from": "src/place/inside/shopfront.ts",
+    "to": "src/life/crash/windows.ts",
+    "unresolvedTo": "../../life/crash/windows",
     "dependencyTypes": [
       "local",
       "import",
@@ -3473,9 +3019,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/shod.ts",
-    "to": "src/people/riders.json",
-    "unresolvedTo": "../people/riders.json",
+    "from": "src/place/inside/street.ts",
+    "to": "src/play/drink/rules.ts",
+    "unresolvedTo": "../../play/drink/rules.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3487,9 +3033,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/shod.ts",
-    "to": "src/player/helmet.ts",
-    "unresolvedTo": "../player/helmet",
+    "from": "src/place/lights/index.ts",
+    "to": "src/life/events/on.ts",
+    "unresolvedTo": "../../life/events/on.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3501,135 +3047,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/pistes/shod.ts",
-    "to": "src/rides/boot.ts",
-    "unresolvedTo": "../rides/boot",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/shod.ts",
-    "to": "src/traffic/riders.ts",
-    "unresolvedTo": "../traffic/riders",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/skiers.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/skiers.ts",
-    "to": "src/rides/planks.ts",
-    "unresolvedTo": "../rides/planks",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/pistes/where.ts",
-    "to": "src/page/curtain.ts",
-    "unresolvedTo": "../page/curtain.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/placed/index.ts",
-    "to": "src/shell/live.ts",
-    "unresolvedTo": "../shell/live",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/placed/ribwall.ts",
-    "to": "src/events/ribs/face.ts",
-    "unresolvedTo": "../events/ribs/face.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/rinks/index.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/seats/hail.ts",
-    "to": "src/transit/rules.json",
-    "unresolvedTo": "../transit/rules.json",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/seats/index.ts",
-    "to": "src/player/player.ts",
-    "unresolvedTo": "../player/player",
+    "from": "src/place/old-town/clops.ts",
+    "to": "src/play/rides/gaits.ts",
+    "unresolvedTo": "../../play/rides/gaits.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3642,37 +3062,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/sky/daylight.ts",
-    "to": "src/shell/tables.ts",
-    "unresolvedTo": "../shell/tables",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/sky/skies.ts",
-    "to": "src/page/feeds.ts",
-    "unresolvedTo": "../page/feeds.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/stations/stations.ts",
-    "to": "src/taking/posts.ts",
-    "unresolvedTo": "../taking/posts.ts",
+    "from": "src/place/old-town/fare.ts",
+    "to": "src/life/traffic/traffic.ts",
+    "unresolvedTo": "../../life/traffic/traffic",
     "dependencyTypes": [
       "local",
       "import",
@@ -3685,9 +3077,93 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/clasp.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/old-town/led.ts",
+    "to": "src/life/transit/timetable.ts",
+    "unresolvedTo": "../../life/transit/timetable.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/line.ts",
+    "to": "src/life/transit/timetable.ts",
+    "unresolvedTo": "../../life/transit/timetable.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/ohm.ts",
+    "to": "src/play/player/wet.ts",
+    "unresolvedTo": "../../play/player/wet.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/port.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/port.ts",
+    "to": "src/life/traffic/wheels.ts",
+    "unresolvedTo": "../../life/traffic/wheels",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/teams.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/teams.ts",
+    "to": "src/life/people/bolt.ts",
+    "unresolvedTo": "../../life/people/bolt.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3700,9 +3176,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/dread.ts",
-    "to": "src/traffic/alarm.ts",
-    "unresolvedTo": "../traffic/alarm.ts",
+    "from": "src/place/old-town/teams.ts",
+    "to": "src/life/people/clothes.ts",
+    "unresolvedTo": "../../life/people/clothes",
     "dependencyTypes": [
       "local",
       "import"
@@ -3714,9 +3190,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/nerve.ts",
-    "to": "src/traffic/alarm.ts",
-    "unresolvedTo": "../traffic/alarm.ts",
+    "from": "src/place/old-town/teams.ts",
+    "to": "src/play/rides/gaits.ts",
+    "unresolvedTo": "../../play/rides/gaits.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3728,9 +3204,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/runaway.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/people/beside.ts",
+    "unresolvedTo": "../../life/people/beside.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3743,9 +3219,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/runaway.ts",
-    "to": "src/traffic/alarm.ts",
-    "unresolvedTo": "../traffic/alarm.ts",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import"
@@ -3757,9 +3233,177 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/unseated.ts",
-    "to": "src/games/zombies/gun.ts",
-    "unresolvedTo": "../games/zombies/gun.ts",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/play/taking/oath.ts",
+    "unresolvedTo": "../../play/taking/oath",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/traffic/wheels.ts",
+    "unresolvedTo": "../../life/traffic/wheels",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/transit/along.ts",
+    "unresolvedTo": "../../life/transit/along.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/transit/pace.ts",
+    "unresolvedTo": "../../life/transit/pace",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/transit/queue.ts",
+    "unresolvedTo": "../../life/transit/queue",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/transit/sight.ts",
+    "unresolvedTo": "../../life/transit/sight",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/old-town/trams.ts",
+    "to": "src/life/transit/timetable.ts",
+    "unresolvedTo": "../../life/transit/timetable",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/bake.ts",
+    "to": "src/life/people/body.ts",
+    "unresolvedTo": "../../life/people/body.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/bake.ts",
+    "to": "src/life/people/pose.ts",
+    "unresolvedTo": "../../life/people/pose.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/feet.ts",
+    "to": "src/life/people/bikes.json",
+    "unresolvedTo": "../../life/people/bikes.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/feet.ts",
+    "to": "src/life/people/body.ts",
+    "unresolvedTo": "../../life/people/body.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/feet.ts",
+    "to": "src/life/people/moves.ts",
+    "unresolvedTo": "../../life/people/moves.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/goers.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import",
@@ -3772,9 +3416,51 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/unseated.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/pistes/poses.ts",
+    "to": "src/life/people/bikes.json",
+    "unresolvedTo": "../../life/people/bikes.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/poses.ts",
+    "to": "src/life/people/pose.ts",
+    "unresolvedTo": "../../life/people/pose.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/rollers.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/shod.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
     "dependencyTypes": [
       "local",
       "import",
@@ -3787,9 +3473,163 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/unseated.ts",
-    "to": "src/traffic/traffic.ts",
-    "unresolvedTo": "../traffic/traffic",
+    "from": "src/place/pistes/shod.ts",
+    "to": "src/life/people/riders.json",
+    "unresolvedTo": "../../life/people/riders.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/shod.ts",
+    "to": "src/play/player/helmet.ts",
+    "unresolvedTo": "../../play/player/helmet",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/shod.ts",
+    "to": "src/play/rides/boot.ts",
+    "unresolvedTo": "../../play/rides/boot",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/shod.ts",
+    "to": "src/life/traffic/riders.ts",
+    "unresolvedTo": "../../life/traffic/riders",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/skiers.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/skiers.ts",
+    "to": "src/play/rides/planks.ts",
+    "unresolvedTo": "../../play/rides/planks",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/pistes/where.ts",
+    "to": "src/face/page/curtain.ts",
+    "unresolvedTo": "../../face/page/curtain.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/placed/index.ts",
+    "to": "src/face/shell/live.ts",
+    "unresolvedTo": "../../face/shell/live",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/placed/ribwall.ts",
+    "to": "src/life/events/ribs/face.ts",
+    "unresolvedTo": "../../life/events/ribs/face.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/rinks/index.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/sitting/hail.ts",
+    "to": "src/life/transit/rules.json",
+    "unresolvedTo": "../../life/transit/rules.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/sitting/index.ts",
+    "to": "src/play/player/player.ts",
+    "unresolvedTo": "../../play/player/player",
     "dependencyTypes": [
       "local",
       "import",
@@ -3802,9 +3642,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/emotes/answers.ts",
-    "unresolvedTo": "../emotes/answers",
+    "from": "src/place/sky/daylight.ts",
+    "to": "src/face/shell/tables.ts",
+    "unresolvedTo": "../../face/shell/tables",
     "dependencyTypes": [
       "local",
       "import"
@@ -3816,9 +3656,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/melee/blades.ts",
-    "unresolvedTo": "../melee/blades.ts",
+    "from": "src/place/sky/skies.ts",
+    "to": "src/face/page/feeds.ts",
+    "unresolvedTo": "../../face/page/feeds.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -3830,23 +3670,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/parade/watching.ts",
-    "unresolvedTo": "../parade/watching.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/emergency-stations/stations.ts",
+    "to": "src/play/taking/posts.ts",
+    "unresolvedTo": "../../play/taking/posts.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -3859,149 +3685,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/taking/oath.ts",
-    "unresolvedTo": "../taking/oath",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/traffic/alarm.ts",
-    "unresolvedTo": "../traffic/alarm.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/tricks/watchers.ts",
-    "unresolvedTo": "../tricks/watchers.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/street/witness.ts",
-    "to": "src/you/notices.ts",
-    "unresolvedTo": "../you/notices.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/bake-paddling.ts",
-    "to": "src/people/body.ts",
-    "unresolvedTo": "../people/body.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/bake-paddling.ts",
-    "to": "src/people/lesson.ts",
-    "unresolvedTo": "../people/lesson.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/bake-paddling.ts",
-    "to": "src/people/pose.ts",
-    "unresolvedTo": "../people/pose.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/life.ts",
-    "to": "src/people/bodies.ts",
-    "unresolvedTo": "../people/bodies",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/life.ts",
-    "to": "src/player/shore.ts",
-    "unresolvedTo": "../player/shore",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/marks.ts",
-    "to": "src/traffic/plume.ts",
-    "unresolvedTo": "../traffic/plume",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/paddler.ts",
-    "to": "src/player/cycle.ts",
-    "unresolvedTo": "../player/cycle",
+    "from": "src/place/street/clasp.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
     "dependencyTypes": [
       "local",
       "import",
@@ -4014,9 +3700,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/paddler.ts",
-    "to": "src/player/figure.ts",
-    "unresolvedTo": "../player/figure",
+    "from": "src/place/street/dread.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../life/traffic/alarm.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4028,9 +3714,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/paddler.ts",
-    "to": "src/player/headless.ts",
-    "unresolvedTo": "../player/headless.ts",
+    "from": "src/place/street/nerve.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../life/traffic/alarm.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4042,37 +3728,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/paddling.ts",
-    "to": "src/people/pose.ts",
-    "unresolvedTo": "../people/pose.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/police.ts",
-    "to": "src/taking/livery.ts",
-    "unresolvedTo": "../taking/livery.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/water/swims.ts",
-    "to": "src/people/folk.ts",
-    "unresolvedTo": "../people/folk",
+    "from": "src/place/street/runaway.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
     "dependencyTypes": [
       "local",
       "import",
@@ -4085,9 +3743,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/swims.ts",
-    "to": "src/player/shore.ts",
-    "unresolvedTo": "../player/shore.ts",
+    "from": "src/place/street/runaway.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../life/traffic/alarm.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4099,51 +3757,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/water/tools.ts",
-    "to": "src/rides/parts.ts",
-    "unresolvedTo": "../rides/parts.ts",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/winter/slush.ts",
-    "to": "src/traffic/sweeping.ts",
-    "unresolvedTo": "../traffic/sweeping",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/winter/winter.ts",
-    "to": "src/traffic/rounds.ts",
-    "unresolvedTo": "../traffic/rounds",
-    "dependencyTypes": [
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "place-knows-nothing-above"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/yards/index.ts",
-    "to": "src/harm/harm.ts",
-    "unresolvedTo": "../harm/harm.ts",
+    "from": "src/place/street/unseated.ts",
+    "to": "src/play/games/zombies/gun.ts",
+    "unresolvedTo": "../../play/games/zombies/gun.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4156,9 +3772,39 @@
   },
   {
     "type": "dependency",
-    "from": "src/yards/index.ts",
-    "to": "src/harm/standing.ts",
-    "unresolvedTo": "../harm/standing",
+    "from": "src/place/street/unseated.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/unseated.ts",
+    "to": "src/life/traffic/traffic.ts",
+    "unresolvedTo": "../../life/traffic/traffic",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/witness.ts",
+    "to": "src/play/emotes/answers.ts",
+    "unresolvedTo": "../../play/emotes/answers",
     "dependencyTypes": [
       "local",
       "import"
@@ -4170,9 +3816,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/yards/index.ts",
-    "to": "src/traffic/traffic.json",
-    "unresolvedTo": "../traffic/traffic.json",
+    "from": "src/place/street/witness.ts",
+    "to": "src/play/melee/blades.ts",
+    "unresolvedTo": "../../play/melee/blades.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4184,9 +3830,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/yards/index.ts",
-    "to": "src/traffic/wheels.ts",
-    "unresolvedTo": "../traffic/wheels",
+    "from": "src/place/street/witness.ts",
+    "to": "src/life/parade/watching.ts",
+    "unresolvedTo": "../../life/parade/watching.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4198,9 +3844,363 @@
   },
   {
     "type": "dependency",
-    "from": "src/air/marks.ts",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
+    "from": "src/place/street/witness.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/witness.ts",
+    "to": "src/play/taking/oath.ts",
+    "unresolvedTo": "../../play/taking/oath",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/witness.ts",
+    "to": "src/life/traffic/alarm.ts",
+    "unresolvedTo": "../../life/traffic/alarm.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/witness.ts",
+    "to": "src/play/tricks/watchers.ts",
+    "unresolvedTo": "../../play/tricks/watchers.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/street/witness.ts",
+    "to": "src/play/you/notices.ts",
+    "unresolvedTo": "../../play/you/notices.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/bake-paddling.ts",
+    "to": "src/life/people/body.ts",
+    "unresolvedTo": "../../life/people/body.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/bake-paddling.ts",
+    "to": "src/life/people/lesson.ts",
+    "unresolvedTo": "../../life/people/lesson.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/bake-paddling.ts",
+    "to": "src/life/people/pose.ts",
+    "unresolvedTo": "../../life/people/pose.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/life.ts",
+    "to": "src/life/people/bodies.ts",
+    "unresolvedTo": "../../life/people/bodies",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/life.ts",
+    "to": "src/play/player/shore.ts",
+    "unresolvedTo": "../../play/player/shore",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/marks.ts",
+    "to": "src/life/traffic/plume.ts",
+    "unresolvedTo": "../../life/traffic/plume",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/paddler.ts",
+    "to": "src/play/player/cycle.ts",
+    "unresolvedTo": "../../play/player/cycle",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/paddler.ts",
+    "to": "src/play/player/figure.ts",
+    "unresolvedTo": "../../play/player/figure",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/paddler.ts",
+    "to": "src/play/player/headless.ts",
+    "unresolvedTo": "../../play/player/headless.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/paddling.ts",
+    "to": "src/life/people/pose.ts",
+    "unresolvedTo": "../../life/people/pose.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/police.ts",
+    "to": "src/play/taking/livery.ts",
+    "unresolvedTo": "../../play/taking/livery.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/swims.ts",
+    "to": "src/life/people/folk.ts",
+    "unresolvedTo": "../../life/people/folk",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/swims.ts",
+    "to": "src/play/player/shore.ts",
+    "unresolvedTo": "../../play/player/shore.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/water/tools.ts",
+    "to": "src/play/rides/parts.ts",
+    "unresolvedTo": "../../play/rides/parts.ts",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/winter/slush.ts",
+    "to": "src/life/traffic/sweeping.ts",
+    "unresolvedTo": "../../life/traffic/sweeping",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/winter/winter.ts",
+    "to": "src/life/traffic/rounds.ts",
+    "unresolvedTo": "../../life/traffic/rounds",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/yards/index.ts",
+    "to": "src/life/harm/harm.ts",
+    "unresolvedTo": "../../life/harm/harm.ts",
+    "dependencyTypes": [
+      "local",
+      "import",
+      "type-only"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/yards/index.ts",
+    "to": "src/life/harm/standing.ts",
+    "unresolvedTo": "../../life/harm/standing",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/yards/index.ts",
+    "to": "src/life/traffic/traffic.json",
+    "unresolvedTo": "../../life/traffic/traffic.json",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/place/yards/index.ts",
+    "to": "src/life/traffic/wheels.ts",
+    "unresolvedTo": "../../life/traffic/wheels",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "place-knows-nothing-above"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/play/air/marks.ts",
+    "to": "src/face/chrome/view.ts",
+    "unresolvedTo": "../../face/chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -4212,9 +4212,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/goose/index.ts",
-    "to": "src/chrome/lights.ts",
-    "unresolvedTo": "../../chrome/lights",
+    "from": "src/play/games/goose/index.ts",
+    "to": "src/face/chrome/lights.ts",
+    "unresolvedTo": "../../../face/chrome/lights",
     "dependencyTypes": [
       "local",
       "import"
@@ -4226,9 +4226,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/index.ts",
-    "to": "src/page/cursor.ts",
-    "unresolvedTo": "../page/cursor",
+    "from": "src/play/games/index.ts",
+    "to": "src/face/page/cursor.ts",
+    "unresolvedTo": "../../face/page/cursor",
     "dependencyTypes": [
       "local",
       "import",
@@ -4241,9 +4241,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/paintball/index.ts",
-    "to": "src/chrome/lights.ts",
-    "unresolvedTo": "../../chrome/lights",
+    "from": "src/play/games/paintball/index.ts",
+    "to": "src/face/chrome/lights.ts",
+    "unresolvedTo": "../../../face/chrome/lights",
     "dependencyTypes": [
       "local",
       "import"
@@ -4255,9 +4255,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/index.ts",
-    "to": "src/chrome/lights.ts",
-    "unresolvedTo": "../../chrome/lights",
+    "from": "src/play/games/zombies/index.ts",
+    "to": "src/face/chrome/lights.ts",
+    "unresolvedTo": "../../../face/chrome/lights",
     "dependencyTypes": [
       "local",
       "import"
@@ -4269,9 +4269,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/index.ts",
-    "to": "src/wheel/slots.ts",
-    "unresolvedTo": "../../wheel/slots.ts",
+    "from": "src/play/games/zombies/index.ts",
+    "to": "src/face/wheel/slots.ts",
+    "unresolvedTo": "../../../face/wheel/slots.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4283,9 +4283,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/games/zombies/shooter.ts",
-    "to": "src/chrome/sight.ts",
-    "unresolvedTo": "../../chrome/sight.ts",
+    "from": "src/play/games/zombies/shooter.ts",
+    "to": "src/face/chrome/sight.ts",
+    "unresolvedTo": "../../../face/chrome/sight.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4297,9 +4297,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/aim.ts",
-    "to": "src/page/cursor.ts",
-    "unresolvedTo": "../page/cursor",
+    "from": "src/play/player/aim.ts",
+    "to": "src/face/page/cursor.ts",
+    "unresolvedTo": "../../face/page/cursor",
     "dependencyTypes": [
       "local",
       "import",
@@ -4312,9 +4312,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/player/player.ts",
-    "to": "src/page/cursor.ts",
-    "unresolvedTo": "../page/cursor",
+    "from": "src/play/player/player.ts",
+    "to": "src/face/page/cursor.ts",
+    "unresolvedTo": "../../face/page/cursor",
     "dependencyTypes": [
       "local",
       "import",
@@ -4327,9 +4327,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/rides/motor.ts",
-    "to": "src/loads/bed.ts",
-    "unresolvedTo": "../loads/bed.ts",
+    "from": "src/play/rides/motor.ts",
+    "to": "src/face/carried-loads/bed.ts",
+    "unresolvedTo": "../../face/carried-loads/bed.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4341,9 +4341,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/saves/index.ts",
-    "to": "src/shell/hand.ts",
-    "unresolvedTo": "../shell/hand.ts",
+    "from": "src/play/saves/index.ts",
+    "to": "src/face/shell/hand.ts",
+    "unresolvedTo": "../../face/shell/hand.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4355,9 +4355,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/saves/index.ts",
-    "to": "src/shell/transfer.ts",
-    "unresolvedTo": "../shell/transfer.ts",
+    "from": "src/play/saves/index.ts",
+    "to": "src/face/shell/transfer.ts",
+    "unresolvedTo": "../../face/shell/transfer.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4369,9 +4369,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/saves/rules.ts",
-    "to": "src/shell/hand.ts",
-    "unresolvedTo": "../shell/hand.ts",
+    "from": "src/play/saves/rules.ts",
+    "to": "src/face/shell/hand.ts",
+    "unresolvedTo": "../../face/shell/hand.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4383,9 +4383,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/saves/store.ts",
-    "to": "src/shell/hand.ts",
-    "unresolvedTo": "../shell/hand.ts",
+    "from": "src/play/saves/store.ts",
+    "to": "src/face/shell/hand.ts",
+    "unresolvedTo": "../../face/shell/hand.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4398,9 +4398,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/doors.ts",
-    "to": "src/shell/owner.ts",
-    "unresolvedTo": "../shell/owner.ts",
+    "from": "src/play/shops/doors.ts",
+    "to": "src/face/shell/owner.ts",
+    "unresolvedTo": "../../face/shell/owner.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4412,9 +4412,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/glyphs.tsx",
+    "unresolvedTo": "../../face/chrome/glyphs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4426,9 +4426,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/hud.ts",
-    "unresolvedTo": "../chrome/hud.ts",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/hud.ts",
+    "unresolvedTo": "../../face/chrome/hud.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4440,9 +4440,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/page.tsx",
-    "unresolvedTo": "../chrome/page",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/page.tsx",
+    "unresolvedTo": "../../face/chrome/page",
     "dependencyTypes": [
       "local",
       "import"
@@ -4454,9 +4454,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/thumbs.tsx",
-    "unresolvedTo": "../chrome/thumbs",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/thumbs.tsx",
+    "unresolvedTo": "../../face/chrome/thumbs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4468,9 +4468,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/ui/badge.tsx",
-    "unresolvedTo": "../chrome/ui/badge",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/ui/badge.tsx",
+    "unresolvedTo": "../../face/chrome/ui/badge",
     "dependencyTypes": [
       "local",
       "import"
@@ -4482,9 +4482,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/ui/button.tsx",
-    "unresolvedTo": "../chrome/ui/button",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/ui/button.tsx",
+    "unresolvedTo": "../../face/chrome/ui/button",
     "dependencyTypes": [
       "local",
       "import"
@@ -4496,9 +4496,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/ui/dialog.tsx",
-    "unresolvedTo": "../chrome/ui/dialog",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/ui/dialog.tsx",
+    "unresolvedTo": "../../face/chrome/ui/dialog",
     "dependencyTypes": [
       "local",
       "import"
@@ -4510,9 +4510,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/order.tsx",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
+    "from": "src/play/shops/order.tsx",
+    "to": "src/face/chrome/view.ts",
+    "unresolvedTo": "../../face/chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -4524,9 +4524,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/pictures.ts",
-    "to": "src/wheel/pictures.ts",
-    "unresolvedTo": "../wheel/pictures.ts",
+    "from": "src/play/shops/pictures.ts",
+    "to": "src/face/wheel/pictures.ts",
+    "unresolvedTo": "../../face/wheel/pictures.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4538,9 +4538,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/tile.tsx",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
+    "from": "src/play/shops/tile.tsx",
+    "to": "src/face/chrome/glyphs.tsx",
+    "unresolvedTo": "../../face/chrome/glyphs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4552,9 +4552,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/tile.tsx",
-    "to": "src/chrome/page.tsx",
-    "unresolvedTo": "../chrome/page",
+    "from": "src/play/shops/tile.tsx",
+    "to": "src/face/chrome/page.tsx",
+    "unresolvedTo": "../../face/chrome/page",
     "dependencyTypes": [
       "local",
       "import"
@@ -4566,9 +4566,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/tile.tsx",
-    "to": "src/chrome/thumbs.tsx",
-    "unresolvedTo": "../chrome/thumbs",
+    "from": "src/play/shops/tile.tsx",
+    "to": "src/face/chrome/thumbs.tsx",
+    "unresolvedTo": "../../face/chrome/thumbs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4580,9 +4580,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/tile.tsx",
-    "to": "src/chrome/ui/button.tsx",
-    "unresolvedTo": "../chrome/ui/button",
+    "from": "src/play/shops/tile.tsx",
+    "to": "src/face/chrome/ui/button.tsx",
+    "unresolvedTo": "../../face/chrome/ui/button",
     "dependencyTypes": [
       "local",
       "import"
@@ -4594,9 +4594,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/tile.tsx",
-    "to": "src/chrome/ui/kbd.tsx",
-    "unresolvedTo": "../chrome/ui/kbd",
+    "from": "src/play/shops/tile.tsx",
+    "to": "src/face/chrome/ui/kbd.tsx",
+    "unresolvedTo": "../../face/chrome/ui/kbd",
     "dependencyTypes": [
       "local",
       "import"
@@ -4608,9 +4608,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/glyphs.tsx",
+    "unresolvedTo": "../../face/chrome/glyphs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4622,9 +4622,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/page.tsx",
-    "unresolvedTo": "../chrome/page",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/page.tsx",
+    "unresolvedTo": "../../face/chrome/page",
     "dependencyTypes": [
       "local",
       "import"
@@ -4636,9 +4636,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/rove.ts",
-    "unresolvedTo": "../chrome/rove.ts",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/rove.ts",
+    "unresolvedTo": "../../face/chrome/rove.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4650,9 +4650,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/thumbs.tsx",
-    "unresolvedTo": "../chrome/thumbs",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/thumbs.tsx",
+    "unresolvedTo": "../../face/chrome/thumbs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4664,9 +4664,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/ui/button.tsx",
-    "unresolvedTo": "../chrome/ui/button",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/ui/button.tsx",
+    "unresolvedTo": "../../face/chrome/ui/button",
     "dependencyTypes": [
       "local",
       "import"
@@ -4678,9 +4678,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/ui/dialog.tsx",
-    "unresolvedTo": "../chrome/ui/dialog",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/ui/dialog.tsx",
+    "unresolvedTo": "../../face/chrome/ui/dialog",
     "dependencyTypes": [
       "local",
       "import"
@@ -4692,9 +4692,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/ui/glide.tsx",
-    "unresolvedTo": "../chrome/ui/glide",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/ui/glide.tsx",
+    "unresolvedTo": "../../face/chrome/ui/glide",
     "dependencyTypes": [
       "local",
       "import"
@@ -4706,9 +4706,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/ui/tabs.tsx",
-    "unresolvedTo": "../chrome/ui/tabs",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/ui/tabs.tsx",
+    "unresolvedTo": "../../face/chrome/ui/tabs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4720,9 +4720,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/shops/till.tsx",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
+    "from": "src/play/shops/till.tsx",
+    "to": "src/face/chrome/view.ts",
+    "unresolvedTo": "../../face/chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -4734,9 +4734,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/armed.ts",
-    "to": "src/wheel/index.ts",
-    "unresolvedTo": "../wheel",
+    "from": "src/play/taking/armed.ts",
+    "to": "src/face/wheel/index.ts",
+    "unresolvedTo": "../../face/wheel",
     "dependencyTypes": [
       "local",
       "import"
@@ -4748,9 +4748,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/armed.ts",
-    "to": "src/wheel/slots.ts",
-    "unresolvedTo": "../wheel/slots.ts",
+    "from": "src/play/taking/armed.ts",
+    "to": "src/face/wheel/slots.ts",
+    "unresolvedTo": "../../face/wheel/slots.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4762,9 +4762,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/garage.ts",
-    "to": "src/wheel/slots.ts",
-    "unresolvedTo": "../wheel/slots.ts",
+    "from": "src/play/taking/garage.ts",
+    "to": "src/face/wheel/slots.ts",
+    "unresolvedTo": "../../face/wheel/slots.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4776,9 +4776,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/index.ts",
-    "to": "src/chrome/learning.ts",
-    "unresolvedTo": "../chrome/learning.ts",
+    "from": "src/play/taking/index.ts",
+    "to": "src/face/chrome/learning.ts",
+    "unresolvedTo": "../../face/chrome/learning.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4790,9 +4790,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/index.ts",
-    "to": "src/chrome/lights.ts",
-    "unresolvedTo": "../chrome/lights",
+    "from": "src/play/taking/index.ts",
+    "to": "src/face/chrome/lights.ts",
+    "unresolvedTo": "../../face/chrome/lights",
     "dependencyTypes": [
       "local",
       "import"
@@ -4804,9 +4804,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/officers.ts",
-    "to": "src/chrome/lights.ts",
-    "unresolvedTo": "../chrome/lights",
+    "from": "src/play/taking/officers.ts",
+    "to": "src/face/chrome/lights.ts",
+    "unresolvedTo": "../../face/chrome/lights",
     "dependencyTypes": [
       "local",
       "import"
@@ -4818,9 +4818,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/taking/wanted.ts",
-    "to": "src/chrome/lights.ts",
-    "unresolvedTo": "../chrome/lights",
+    "from": "src/play/taking/wanted.ts",
+    "to": "src/face/chrome/lights.ts",
+    "unresolvedTo": "../../face/chrome/lights",
     "dependencyTypes": [
       "local",
       "import"
@@ -4832,9 +4832,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/tricks/list.tsx",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
+    "from": "src/play/tricks/list.tsx",
+    "to": "src/face/chrome/glyphs.tsx",
+    "unresolvedTo": "../../face/chrome/glyphs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4846,9 +4846,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/tricks/list.tsx",
-    "to": "src/chrome/ui/kbd.tsx",
-    "unresolvedTo": "../chrome/ui/kbd",
+    "from": "src/play/tricks/list.tsx",
+    "to": "src/face/chrome/ui/kbd.tsx",
+    "unresolvedTo": "../../face/chrome/ui/kbd",
     "dependencyTypes": [
       "local",
       "import"
@@ -4860,9 +4860,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/tricks/list.tsx",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
+    "from": "src/play/tricks/list.tsx",
+    "to": "src/face/chrome/view.ts",
+    "unresolvedTo": "../../face/chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -4874,9 +4874,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/faces.tsx",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
+    "from": "src/play/you/faces.tsx",
+    "to": "src/face/chrome/glyphs.tsx",
+    "unresolvedTo": "../../face/chrome/glyphs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4888,9 +4888,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/himself.tsx",
-    "to": "src/chrome/glyphs.tsx",
-    "unresolvedTo": "../chrome/glyphs",
+    "from": "src/play/you/himself.tsx",
+    "to": "src/face/chrome/glyphs.tsx",
+    "unresolvedTo": "../../face/chrome/glyphs",
     "dependencyTypes": [
       "local",
       "import"
@@ -4902,9 +4902,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/himself.tsx",
-    "to": "src/chrome/ui/button.tsx",
-    "unresolvedTo": "../chrome/ui/button",
+    "from": "src/play/you/himself.tsx",
+    "to": "src/face/chrome/ui/button.tsx",
+    "unresolvedTo": "../../face/chrome/ui/button",
     "dependencyTypes": [
       "local",
       "import"
@@ -4916,9 +4916,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/himself.tsx",
-    "to": "src/chrome/view.ts",
-    "unresolvedTo": "../chrome/view",
+    "from": "src/play/you/himself.tsx",
+    "to": "src/face/chrome/view.ts",
+    "unresolvedTo": "../../face/chrome/view",
     "dependencyTypes": [
       "local",
       "import"
@@ -4930,9 +4930,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/you/sections.ts",
-    "to": "src/chrome/entries.ts",
-    "unresolvedTo": "../chrome/entries.ts",
+    "from": "src/play/you/sections.ts",
+    "to": "src/face/chrome/entries.ts",
+    "unresolvedTo": "../../face/chrome/entries.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4945,9 +4945,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/life/rules.ts",
-    "to": "src/shell/hand.ts",
-    "unresolvedTo": "../shell/hand.ts",
+    "from": "src/life/ageing/rules.ts",
+    "to": "src/face/shell/hand.ts",
+    "unresolvedTo": "../../face/shell/hand.ts",
     "dependencyTypes": [
       "local",
       "import",
@@ -4960,9 +4960,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/saves/rules.ts",
-    "to": "src/shell/hand.ts",
-    "unresolvedTo": "../shell/hand.ts",
+    "from": "src/play/saves/rules.ts",
+    "to": "src/face/shell/hand.ts",
+    "unresolvedTo": "../../face/shell/hand.ts",
     "dependencyTypes": [
       "local",
       "import"
@@ -4975,8 +4975,8 @@
   {
     "type": "dependency",
     "from": "src/server/buses.ts",
-    "to": "src/transit/live.ts",
-    "unresolvedTo": "../transit/live",
+    "to": "src/life/transit/live.ts",
+    "unresolvedTo": "../life/transit/live",
     "dependencyTypes": [
       "local",
       "import",
@@ -4990,8 +4990,8 @@
   {
     "type": "dependency",
     "from": "src/server/onair.ts",
-    "to": "src/sound/live.json",
-    "unresolvedTo": "../sound/live.json",
+    "to": "src/base/sound/live.json",
+    "unresolvedTo": "../base/sound/live.json",
     "dependencyTypes": [
       "local",
       "import"
@@ -5004,8 +5004,8 @@
   {
     "type": "dependency",
     "from": "src/server/planes.ts",
-    "to": "src/planes/index.ts",
-    "unresolvedTo": "../planes",
+    "to": "src/life/planes/index.ts",
+    "unresolvedTo": "../life/planes",
     "dependencyTypes": [
       "local",
       "import",

@@ -89,7 +89,9 @@ def main(grow, originals, out, src):
             if t[5] < 0.5 and (t.tobytes() not in old or area.contains(shapely.Point(t[:2]))):
                 trees.append(t[:2])
     things += [
-        [r["x"], r["y"]] for r in json.loads((src / "placed/rows.json").read_text()) if r["world"] in ("today", "both")
+        [r["x"], r["y"]]
+        for r in json.loads((src / "place/placed/rows.json").read_text())
+        if r["world"] in ("today", "both")
     ]
     lanes = []
     for w in json.loads((grow / "cache/city/drives.json").read_text())["ways"]:

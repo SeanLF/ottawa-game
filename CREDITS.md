@@ -8,49 +8,49 @@ The tables that say where something stands in Ottawa come from OpenStreetMap. Th
 
 These are above all:
 
-| Table                                                                                      | Also from                                                                          |
-| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `src/embassies/embassies.json`                                                             |                                                                                    |
-| `src/courts/places.json`                                                                   | City of Ottawa open data: tennis and pickleball courts                             |
-| `src/pitches/places.json`                                                                  | City of Ottawa open data: sports fields, ball diamonds, basketball courts          |
-| `src/rinks/places.json`, `src/rinks/pools.json`                                            | City of Ottawa open data: outdoor rinks                                            |
-| `src/water/skateway-1.json`, `src/stone/zones.json`, `src/steps/steps.json`                |                                                                                    |
-| `src/placed`, `src/events`, `src/drawn`                                                    | places chosen by hand on the map                                                   |
-| `src/neon/towers.json`, `src/neon/busy.json`, `src/planes/bridges.json`                    |                                                                                    |
-| `src/old/map.json`, `src/old/bank.json`, `src/old/fields.json`                             |                                                                                    |
-| `src/old/lumber.json`, `src/old/drift.json`, `src/old/limits.json`, `src/old/harbour.json` | Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain)                 |
-| `src/houses/rows.json`                                                                     | read off photos on Wikimedia Commons; each row names its photo, author and licence |
-| `src/inside/halls`                                                                         | drawn after photos; each file names them                                           |
+| Table                                                                                                                                  | Also from                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `src/place/embassies/embassies.json`                                                                                                   |                                                                                    |
+| `src/place/courts/places.json`                                                                                                         | City of Ottawa open data: tennis and pickleball courts                             |
+| `src/place/pitches/places.json`                                                                                                        | City of Ottawa open data: sports fields, ball diamonds, basketball courts          |
+| `src/place/rinks/places.json`, `src/place/rinks/pools.json`                                                                            | City of Ottawa open data: outdoor rinks                                            |
+| `src/place/water/skateway-1.json`, `src/place/stone/zones.json`, `src/place/kit-steps/steps.json`                                      |                                                                                    |
+| `src/place/placed`, `src/life/events`, `src/place/drawn`                                                                               | places chosen by hand on the map                                                   |
+| `src/place/cyberpunk/towers.json`, `src/place/cyberpunk/busy.json`, `src/life/planes/bridges.json`                                     |                                                                                    |
+| `src/place/old-town/map.json`, `src/place/old-town/bank.json`, `src/place/old-town/fields.json`                                        |                                                                                    |
+| `src/place/old-town/lumber.json`, `src/place/old-town/drift.json`, `src/place/old-town/limits.json`, `src/place/old-town/harbour.json` | Ottawa, Wagner & Debes, in Baedeker's Canada, 1894 (public domain)                 |
+| `src/place/houses/rows.json`                                                                                                           | read off photos on Wikimedia Commons; each row names its photo, author and licence |
+| `src/place/inside/halls`                                                                                                               | drawn after photos; each file names them                                           |
 
 Heights in these tables come from the High Resolution Digital Elevation Model, Natural Resources Canada, under the [Open Government Licence, Canada](https://open.canada.ca/en/open-government-licence-canada).
 
-| Table                                         | Source                                                                                                                                            | Licence             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `src/old/ohm.json`, `src/old/lasting.json`    | OpenHistoricalMap contributors, Wikidata                                                                                                          | CC0                 |
-| `src/buildings/years.json`                    | Wikidata                                                                                                                                          | CC0                 |
-| `src/sound/music.json`, `src/sound/bank.json` | names of works by others, see `public/credits.txt`                                                                                                | each its own        |
-| `src/sky/stars.json`                          | Hipparcos stars through [d3-celestial](https://github.com/ofrohn/d3-celestial), Copyright (c) 2015, Olaf Frohn, see `LICENSES/d3-celestial.txt`   | BSD-3-Clause        |
-| `src/chrome/words.txt`                        | SUBTLEXus word counts, Brysbaert and New, Ghent University, through [subtlex-word-frequencies](https://github.com/words/subtlex-word-frequencies) | ISC for the package |
+| Table                                                            | Source                                                                                                                                            | Licence             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `src/place/old-town/ohm.json`, `src/place/old-town/lasting.json` | OpenHistoricalMap contributors, Wikidata                                                                                                          | CC0                 |
+| `src/place/buildings/years.json`                                 | Wikidata                                                                                                                                          | CC0                 |
+| `src/base/sound/music.json`, `src/base/sound/bank.json`          | names of works by others, see `public/credits.txt`                                                                                                | each its own        |
+| `src/place/sky/stars.json`                                       | Hipparcos stars through [d3-celestial](https://github.com/ofrohn/d3-celestial), Copyright (c) 2015, Olaf Frohn, see `LICENSES/d3-celestial.txt`   | BSD-3-Clause        |
+| `src/face/chrome/words.txt`                                      | SUBTLEXus word counts, Brysbaert and New, Ghent University, through [subtlex-word-frequencies](https://github.com/words/subtlex-word-frequencies) | ISC for the package |
 
 The other tables hold our own numbers and texts and are under the licence of this repository.
 
 ## Textures
 
-`public/paving` holds Poly Haven textures under CC0, https://polyhaven.com: concrete_floor_worn_001, tiger_rock, concrete_wall_004, brown_planks_05, weathered_planks, metal_plate, painted_metal_shutter, corrugated_iron_02, cotton_jersey, knitted_fleece, denim_fabric_03, brown_leather and ribbed_corduroy; `src/gpu/scans/tar-*` is asphalt_pit_lane from the same place. Changed: colour pictures neutral grey and divided by their mean, normal maps as delivered, size 512 or 1024 px, webp.
+`public/paving` holds Poly Haven textures under CC0, https://polyhaven.com: concrete_floor_worn_001, tiger_rock, concrete_wall_004, brown_planks_05, weathered_planks, metal_plate, painted_metal_shutter, corrugated_iron_02, cotton_jersey, knitted_fleece, denim_fabric_03, brown_leather and ribbed_corduroy; `src/place/gpu/scans/tar-*` is asphalt_pit_lane from the same place. Changed: colour pictures neutral grey and divided by their mean, normal maps as delivered, size 512 or 1024 px, webp.
 
 ## Symbols of Apple
 
-The pictures in `src/chrome/symbols` are SF Symbols, Copyright (c) Apple Inc., https://developer.apple.com/sf-symbols/. They are not under the licence of this repository, and Apple's own terms say where they may be used. If you build something else from this code, replace them.
+The pictures in `src/face/chrome/symbols` are SF Symbols, Copyright (c) Apple Inc., https://developer.apple.com/sf-symbols/. They are not under the licence of this repository, and Apple's own terms say where they may be used. If you build something else from this code, replace them.
 
 ## Code and drawings of others
 
 The text of [LICENSES/MIT.txt](LICENSES/MIT.txt) goes with these, with their own copyright lines:
 
-- Icons in `src/chrome/icons.json` name their source set and glyph. Selected, combined where needed, and scaled to a common optical size:
+- Icons in `src/face/chrome/icons.json` name their source set and glyph. Selected, combined where needed, and scaled to a common optical size:
   - Framework7 Icons 5.0.5 (MIT), https://framework7.io/icons/. Copyright (c) 2016 Vladimir Kharlampidi
   - Fluent System Icons (MIT), https://github.com/microsoft/fluentui-system-icons. Copyright (c) 2020 Microsoft Corporation
   - Tabler Icons (MIT), https://github.com/tabler/tabler-icons. Copyright (c) 2020-2026 Paweł Kuna
   - Simple Icons 11.0.0 (CC0), https://simpleicons.org: the logos of PlayStation, Xbox and Nintendo Switch, which belong to their owners
-- Flags in `src/embassies/flags`: country-flags (public domain), https://github.com/hampusborgos/country-flags
-- Parts in `src/chrome/ui`: shadcn/ui, https://github.com/shadcn-ui/ui. Copyright (c) 2023 shadcn
+- Flags in `src/place/embassies/flags`: country-flags (public domain), https://github.com/hampusborgos/country-flags
+- Parts in `src/face/chrome/ui`: shadcn/ui, https://github.com/shadcn-ui/ui. Copyright (c) 2023 shadcn
 - Near traffic cars in `vendor/slop-newyork`: [mrdoob/slop-newyork](https://github.com/mrdoob/slop-newyork), MIT, see [its licence](vendor/slop-newyork/LICENSE).

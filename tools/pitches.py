@@ -30,10 +30,9 @@ BACKWARDS = [(2837.52, 891.75)]
 
 def main(pitch, grow, out):
     sys.path.insert(0, str(grow))
-    from land import local, rings
-
     import rinks
     from courts import photo
+    from land import local, rings
 
     rinks.TILE = json.loads((grow / "cache/city/tiles.json").read_text())["prefix"]
     look = rinks.look
@@ -59,7 +58,7 @@ def main(pitch, grow, out):
     )
     shapely.prepare(water)
     yards = shapely.unary_union(
-        [shapely.Polygon(y["ring"]) for y in json.loads((HERE / "src/courts/places.json").read_text())["yards"]]
+        [shapely.Polygon(y["ring"]) for y in json.loads((HERE / "src/place/courts/places.json").read_text())["yards"]]
     )
 
     def near(rows, at, reach=60):
@@ -193,7 +192,7 @@ def main(pitch, grow, out):
             said = ["skateboard"]
         if {"tennis", "pickleball"} & set(said):
             found["tennis/pickleball"] += 1
-            skipped["tennis/pickleball", "drawn by src/courts"] += 1
+            skipped["tennis/pickleball", "drawn by src/place/courts"] += 1
             continue
         if said == ["volleyball"] and t.get("surface") == "sand":
             said = ["beachvolleyball"]
@@ -222,7 +221,7 @@ def main(pitch, grow, out):
         rows.append((sport, t, q, at, said))
     places = []
     rinks_ = shapely.unary_union(
-        [shapely.Polygon(r["ring"]) for r in json.loads((HERE / "src/rinks/places.json").read_text())]
+        [shapely.Polygon(r["ring"]) for r in json.loads((HERE / "src/place/rinks/places.json").read_text())]
     )
     drives = {
         "motorway",

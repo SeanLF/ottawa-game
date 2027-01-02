@@ -5,8 +5,8 @@ import { hides } from "./changed.ts";
 test("imports show a change of code, json or a page of text, and nothing else", () => {
   assert.ok(
     !hides([
-      ["M", "src/core/room.ts"],
-      ["A", "src/inside/washrooms.json"],
+      ["M", "src/base/core/room.ts"],
+      ["A", "src/place/inside/washrooms.json"],
       ["M", "CREDITS.md"],
     ]),
   );
@@ -15,11 +15,11 @@ test("imports show a change of code, json or a page of text, and nothing else", 
     "pnpm-lock.yaml",
     "tsconfig.json",
     "patches/three.patch",
-    "src/gpu/scans/a.webp",
+    "src/place/gpu/scans/a.webp",
     "builder/kinds.json",
   ])
     assert.ok(hides([["M", path]]), path);
 });
 test("a file that is gone hides who needed it", () => {
-  assert.ok(hides([["D", "src/core/room.ts"]]));
+  assert.ok(hides([["D", "src/base/core/room.ts"]]));
 });

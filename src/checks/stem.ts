@@ -1,5 +1,5 @@
 import { Matrix4, Vector3 } from "three";
-import { io } from "../people/source.ts";
+import { io } from "../life/people/source.ts";
 
 export interface Loop {
   x: number;

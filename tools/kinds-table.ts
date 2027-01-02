@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { expandKinds } from "../src/design/item-kind.ts";
+import { expandKinds } from "../src/base/design/item-kind.ts";
 
 const inline = (value: unknown): string => {
   if (Array.isArray(value)) return `[${value.map(inline).join(", ")}]`;

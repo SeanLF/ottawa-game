@@ -6,14 +6,12 @@ import { test } from "node:test";
 const root = join(import.meta.dirname, "..", ".."),
   src = join(root, "src"),
   read = (file: string) => readFileSync(join(root, file), "utf8"),
-  config = read(".dependency-cruiser.cjs"),
-  found = /const LAYERS = (\{[\s\S]*?\n\});/.exec(config),
-  layers = Function(`return ${found?.[1]}`)() as Record<string, string[]>,
-  folders = readdirSync(src, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort(),
-  outside = folders.filter((name) => !Object.values(layers).flat().includes(name)),
+  layers = ["base", "place", "life", "play", "face"],
+  foldersIn = (at: string) =>
+    readdirSync(at, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort(),
   map = read("src/README.md"),
   rowsIn = (section: string): string[] => {
     const heading = `## ${section}\n`,
@@ -27,25 +25,11 @@ const root = join(import.meta.dirname, "..", ".."),
   first = (row: string): string => /^\| `([^`]+)` *\|/.exec(row)?.[1] ?? "";
 
 test("every folder has exactly one row under its layer", () => {
-  const seen = new Map<string, string>();
-  for (const name of Object.keys(layers))
-    for (const row of rowsIn(name)) {
-      const folder = first(row);
-      assert.ok(!seen.has(folder), `${folder} appears twice`);
-      seen.set(folder, name);
-    }
-  for (const row of rowsIn("Outside the page")) {
-    const folder = first(row);
-    assert.ok(!seen.has(folder), `${folder} appears twice`);
-    seen.set(folder, "Outside the page");
-  }
-  for (const folder of folders) {
-    const expected = outside.includes(folder)
-      ? "Outside the page"
-      : Object.keys(layers).find((name) => layers[name].includes(folder));
-    assert.equal(seen.get(folder), expected, `${folder} is under ${seen.get(folder)} instead of ${expected}`);
-  }
-  for (const folder of seen.keys()) assert.ok(folders.includes(folder), `${folder} has a row but no folder`);
+  for (const layer of layers) assert.deepEqual(rowsIn(layer).map(first).sort(), foldersIn(join(src, layer)), layer);
+  assert.deepEqual(
+    rowsIn("Outside the page").map(first).sort(),
+    foldersIn(src).filter((name) => !layers.includes(name)),
+  );
 });
 
 test("every linked file exists", () => {

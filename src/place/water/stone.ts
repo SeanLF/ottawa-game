@@ -1,0 +1,29 @@
+import { named } from "../../base/draw/blocks/named.ts";
+import * as THREE from "three";
+import { oneCopy } from "../../base/draw/onecopy.ts";
+import { hold, type Held } from "../../base/draw/batch.ts";
+import type { Heap } from "./sweep";
+
+const material = named("shore", new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.9 }));
+
+export const built = (h: Heap) => {
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, n] of [
+    ["position", h.at, 3],
+    ["normal", h.up, 3],
+    ["look", h.look, 4],
+    ["tell", h.tell, 2],
+  ] as const)
+    g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+  g.setIndex(h.index);
+  const m = new THREE.Mesh(oneCopy(g), material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
+
+export const placed = (scene: THREE.Scene, h: Heap): Held => {
+  const m = built(h),
+    held = hold(scene, m);
+  m.geometry.dispose();
+  return held;
+};

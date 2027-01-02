@@ -1,5 +1,5 @@
-import { courted, eating } from "../src/inside/court.ts";
-import { on, opened, type Plan, type Segment } from "../src/inside/plan.ts";
+import { courted, eating } from "../src/place/inside/court.ts";
+import { on, opened, type Plan, type Segment } from "../src/place/inside/plan.ts";
 
 const seed = Number(process.argv[2] ?? 1),
   many = Number(process.argv[3] ?? 12),

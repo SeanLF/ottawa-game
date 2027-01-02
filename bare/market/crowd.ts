@@ -2,10 +2,10 @@ import * as THREE from "three/webgpu";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { texture, uv } from "three/tsl";
-import type { Kind } from "../../src/people/bodies";
-import { plain } from "../../src/people/columns.ts";
-import { sheet } from "../../src/people/closet";
-import { Stuff } from "../../src/gpu/light.ts";
+import type { Kind } from "../../src/life/people/bodies";
+import { plain } from "../../src/life/people/columns.ts";
+import { sheet } from "../../src/life/people/closet";
+import { Stuff } from "../../src/place/gpu/light.ts";
 import { posed } from "./pose.ts";
 import spots from "./people.json";
 

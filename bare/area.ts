@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { aerial, type Block, raise, SHARED } from "../src/city/block";
-import { CELL, drain, HALF, me, name, uni } from "../src/core/core";
-import { facet } from "../src/bridge/drape";
-import { houses } from "../src/houses";
-import { landmarks } from "../src/buildings/landmarks";
-import { shell } from "../src/shell/shell";
-import { way } from "../src/core/ways.ts";
+import { aerial, type Block, raise, SHARED } from "../src/place/city/block";
+import { CELL, drain, HALF, me, name, uni } from "../src/base/core/core";
+import { facet } from "../src/place/bridge/drape";
+import { houses } from "../src/place/houses";
+import { landmarks } from "../src/place/buildings/landmarks";
+import { shell } from "../src/face/shell/shell";
+import { way } from "../src/base/core/ways.ts";
 
 const MIDDLE = { x: -160, y: 348 },
   REACH = 2,

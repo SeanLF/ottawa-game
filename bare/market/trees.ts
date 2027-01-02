@@ -1,9 +1,9 @@
 import * as THREE from "three/webgpu";
 import { float, instanceIndex, mix, texture, uv, vec3 } from "three/tsl";
-import type { Block } from "../../src/city/block";
+import type { Block } from "../../src/place/city/block";
 import { dresser, woods } from "../plain.ts";
-import { Leaf, Stuff } from "../../src/gpu/light.ts";
-import { evenly } from "../../src/gpu/sets.ts";
+import { Leaf, Stuff } from "../../src/place/gpu/light.ts";
+import { evenly } from "../../src/place/gpu/sets.ts";
 export const grown = (
   blocks: Iterable<Block>,
   close: (x: number, y: number) => boolean,

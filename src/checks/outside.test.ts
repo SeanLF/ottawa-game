@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { Deck } from "../bridge/decks.ts";
-import { holds, level } from "../bridge/deckfloor.ts";
-import { type Body, bodyAt, clearOf, farFromWalls, rideAt, wallsNear } from "../core/room.ts";
-import { railsOf } from "../player/rails.ts";
-import { sheet } from "../parts/sheet.ts";
-import { type Spiral, wound } from "../stairs/spiral.ts";
+import type { Deck } from "../place/bridge/decks.ts";
+import { holds, level } from "../place/bridge/deckfloor.ts";
+import { type Body, bodyAt, clearOf, farFromWalls, rideAt, wallsNear } from "../base/core/room.ts";
+import { railsOf } from "../play/player/rails.ts";
+import { sheet } from "../place/landmarks/sheet.ts";
+import { type Spiral, wound } from "../place/stairs/spiral.ts";
 import {
   alongRails,
   bridgeSolids,
@@ -18,12 +18,12 @@ import {
   porchSolids,
   stairSolids,
 } from "./outside.ts";
-import { house } from "../houses/house.ts";
-import rules from "../houses/kinds.json" with { type: "json" };
-import { painted } from "../houses/kinds.ts";
-import { porchSolid } from "../houses/porch.ts";
-import { type Kind, kindTable } from "../houses/shape.ts";
-import type { Firm } from "../houses/sink.ts";
+import { house } from "../place/houses/house.ts";
+import rules from "../place/houses/kinds.json" with { type: "json" };
+import { painted } from "../place/houses/kinds.ts";
+import { porchSolid } from "../place/houses/porch.ts";
+import { type Kind, kindTable } from "../place/houses/shape.ts";
+import type { Firm } from "../place/houses/sink.ts";
 import rows from "./outside.json" with { type: "json" };
 import { against, type Difference, grouped, type Known, type Spot, type Triangle, trianglesOf } from "./solids.ts";
 
@@ -73,7 +73,7 @@ const drawnIn = (thing: THREE.Object3D): Triangle[] => {
   });
   return all;
 };
-const { deck } = await import("../bridge/decks.ts");
+const { deck } = await import("../place/bridge/decks.ts");
 const bridge = (d: Deck): Difference[] => {
   const scene = new THREE.Scene();
   deck(scene, d, decks);

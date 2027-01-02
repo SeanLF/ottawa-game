@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stemIn } from "../src/checks/stem.ts";
-import { forms, table } from "../src/green/stand.ts";
+import { forms, table } from "../src/place/green/stand.ts";
 
 const STEP = 0.04,
   TOP = 0.52,
@@ -18,6 +18,6 @@ const STEP = 0.04,
     ),
   );
 writeFileSync(
-  new URL("../src/green/stems-2.json", import.meta.url),
+  new URL("../src/place/green/stems-2.json", import.meta.url),
   `{\n  "step": ${STEP},\n  "stems": [\n    ${rows.map((row) => JSON.stringify(row)).join(",\n    ")}\n  ]\n}\n`,
 );

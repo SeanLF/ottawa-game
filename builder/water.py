@@ -222,7 +222,7 @@ def make():
 def water():
     if not (HERE / FILE).exists():
         raise SystemExit(
-            f"{FILE} is missing: water.make() writes {INNER}, then node src/water/reach-bake.ts in the page carries it on past the last block"
+            f"{FILE} is missing: water.make() writes {INNER}, then node src/place/water/reach-bake.ts in the page carries it on past the last block"
         )
     d = json.loads((HERE / FILE).read_text())
     Q = [shapely.from_wkt(p) for p, _ in d["pieces"]]

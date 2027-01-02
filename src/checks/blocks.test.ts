@@ -5,8 +5,8 @@ import { test } from "node:test";
 import sharp from "sharp";
 import type { BufferAttribute, InterleavedBufferAttribute, Mesh } from "three";
 import { createServer } from "vite";
-import type { Block } from "../city/block.ts";
-import { STYLES } from "../contracts/city.ts";
+import type { Block } from "../place/city/block.ts";
+import { STYLES } from "../base/contracts/city.ts";
 import locked from "./blocks.json" with { type: "json" };
 
 type Parts = Record<string, string>;
@@ -137,29 +137,31 @@ const built = async (): Promise<Record<string, Record<string, Parts>>> => {
       "pixels.worker.ts": decoded,
       "roof.worker.ts": async (what: never) => {
         const str8 = await load<{ init: () => Promise<void> }>("@matthewjacobson/str8"),
-          { lid, PLANNER } = await load<typeof import("../design/lid.ts")>("/src/design/lid.ts");
+          { lid, PLANNER } = await load<typeof import("../base/design/lid.ts")>("/src/base/design/lid.ts");
         await str8.init();
         lid(PLANNER);
-        return (await load<typeof import("../design/roofplan.ts")>("/src/design/roofplan.ts")).plan(what);
+        return (await load<typeof import("../base/design/roofplan.ts")>("/src/base/design/roofplan.ts")).plan(what);
       },
       "nordic.worker.ts": async (what: never) =>
-        (await load<typeof import("../nordic/nordic.worker.ts")>("/src/nordic/nordic.worker.ts")).generate(what),
+        (await load<typeof import("../place/nordic/nordic.worker.ts")>("/src/place/nordic/nordic.worker.ts")).generate(
+          what,
+        ),
     },
     asked,
   );
   const THREE = await load<typeof import("three/webgpu")>("three/webgpu"),
-    { raise } = await load<typeof import("../city/block.ts")>("/src/city/block.ts"),
-    { buildings } = await load<typeof import("../shell/buildings.ts")>("/src/shell/buildings.ts"),
-    { landmarks } = await load<typeof import("../buildings/landmarks.ts")>("/src/buildings/landmarks.ts"),
-    { world } = await load<typeof import("../core/world.ts")>("/src/core/world.ts"),
-    { me } = await load<typeof import("../core/core.ts")>("/src/core/core.ts"),
-    { cityOf } = await load<typeof import("../cities/city.ts")>("/src/cities/city.ts"),
-    { nordic } = await load<typeof import("../nordic/index.ts")>("/src/nordic/index.ts"),
-    { drives } = await load<typeof import("../road/roads.ts")>("/src/road/roads.ts"),
-    { aged } = await load<typeof import("../old/town.ts")>("/src/old/town.ts"),
-    { netOf } = await load<typeof import("../old/net.ts")>("/src/old/net.ts"),
-    { laidOut } = await load<typeof import("../old/lots.ts")>("/src/old/lots.ts"),
-    { groundOf } = await load<typeof import("../old/relief.ts")>("/src/old/relief.ts");
+    { raise } = await load<typeof import("../place/city/block.ts")>("/src/place/city/block.ts"),
+    { buildings } = await load<typeof import("../face/shell/buildings.ts")>("/src/face/shell/buildings.ts"),
+    { landmarks } = await load<typeof import("../place/buildings/landmarks.ts")>("/src/place/buildings/landmarks.ts"),
+    { world } = await load<typeof import("../base/core/world.ts")>("/src/base/core/world.ts"),
+    { me } = await load<typeof import("../base/core/core.ts")>("/src/base/core/core.ts"),
+    { cityOf } = await load<typeof import("../base/cities/city.ts")>("/src/base/cities/city.ts"),
+    { nordic } = await load<typeof import("../place/nordic/index.ts")>("/src/place/nordic/index.ts"),
+    { drives } = await load<typeof import("../place/road/roads.ts")>("/src/place/road/roads.ts"),
+    { aged } = await load<typeof import("../place/old-town/town.ts")>("/src/place/old-town/town.ts"),
+    { netOf } = await load<typeof import("../place/old-town/net.ts")>("/src/place/old-town/net.ts"),
+    { laidOut } = await load<typeof import("../place/old-town/lots.ts")>("/src/place/old-town/lots.ts"),
+    { groundOf } = await load<typeof import("../place/old-town/relief.ts")>("/src/place/old-town/relief.ts");
   const scene = new THREE.Scene(),
     marks = await landmarks(scene),
     kinds = (await (await fetch("/kinds")).json()) as Record<string, number>,

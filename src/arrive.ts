@@ -1,11 +1,11 @@
-import "./page/words.ts";
-import "./cover";
-import "./chrome/ease.ts";
-import { handheld } from "./detail/settings";
-import { TITLE } from "./saves";
-import { arrive } from "./shell/move";
-import { wakes } from "./sound/ear";
+import "./face/page/words.ts";
+import "./face/loading-cover";
+import "./face/chrome/ease.ts";
+import { handheld } from "./base/detail/settings";
+import { TITLE } from "./play/saves";
+import { arrive } from "./face/shell/move";
+import { wakes } from "./base/sound/ear";
 
 if (handheld) wakes(() => undefined);
 
-if (await arrive()) await (sessionStorage.getItem(TITLE) ? import("./page/title") : import("./chrome/start"));
+if (await arrive()) await (sessionStorage.getItem(TITLE) ? import("./face/page/title") : import("./face/chrome/start"));

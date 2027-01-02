@@ -17,10 +17,10 @@ import {
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { type Extra, writer } from "./glb.ts";
-import { holes, smears, worst } from "../../src/people/hull.ts";
-import { looksOf, plainer } from "../../src/people/plainer.ts";
-import { io, shellOf } from "../../src/people/source.ts";
-import { KIND } from "../../src/traffic/lamps.ts";
+import { holes, smears, worst } from "../../src/life/people/hull.ts";
+import { looksOf, plainer } from "../../src/life/people/plainer.ts";
+import { io, shellOf } from "../../src/life/people/source.ts";
+import { KIND } from "../../src/life/traffic/lamps.ts";
 const [rides, set = "machines"] = process.argv.slice(2);
 const VERSION = 4;
 const GEAR = {

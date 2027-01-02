@@ -10,7 +10,7 @@ if [ "${1:-}" ]; then
       cd "$W/web"
       OWNER="$(tailscale status --json | jq -r '.User[(.Self.UserID|tostring)].LoginName')"
       export ALSO="$N" OWNER
-      exec node --watch --watch-preserve-output src/shell/door.ts "$W/grow/city" "$W/grow/page/models" 8319
+      exec node --watch --watch-preserve-output src/face/shell/door.ts "$W/grow/city" "$W/grow/page/models" 8319
       ;;
     page)
       cd "$W/web"

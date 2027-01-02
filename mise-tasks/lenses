@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-#MISE description="Fit the vehicle lamps to the models into src/traffic/lens-depths.json (needs the city data)"
+#MISE description="Fit the vehicle lamps to the models into src/life/traffic/lens-depths.json (needs the city data)"
 set -euo pipefail
 node tools/models/lenses.ts

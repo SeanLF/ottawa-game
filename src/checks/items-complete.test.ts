@@ -5,17 +5,17 @@ import reasons from "./items-complete.json" with { type: "json" };
 
 const MESH = /new (THREE\.)?(Mesh|InstancedMesh|SkinnedMesh|BatchedMesh|Points|LineSegments2?|Line2)\(/,
   TYPES = /\b(import|export) type\b[^;]*;|\bimport \{(\s*type [^,}]+,?)+\s*\} from [^;]*;/g,
-  IMPORT = /(?:from |import\()\s*"\.\.\/([\w-]+)\/(?![^"]*\.json")/g,
+  IMPORT = /(?:from |import\()\s*"\.\.\/(?:\.\.\/\w+\/)?([\w-]+)\/(?![^"]*\.json")/g,
   PORT = "port, other branch",
   files = (pattern: string): string[] => globSync(pattern).filter((file) => !/\.test\.tsx?$/.test(file)),
   read = (file: string): string => readFileSync(file, "utf8"),
   drawing = new Set(
-    files("src/*/**/*.{ts,tsx}")
+    files("src/{base,place,life,play,face}/*/**/*.{ts,tsx}")
       .filter((file) => MESH.test(read(file)))
-      .map((file) => file.split(/[\\/]/)[1]),
+      .map((file) => file.split(/[\\/]/)[2]),
   ),
   listed = new Set(
-    files("src/shell/items*.{ts,tsx}").flatMap((file) =>
+    files("src/face/shell/items*.{ts,tsx}").flatMap((file) =>
       [...read(file).replace(TYPES, "").matchAll(IMPORT)].map((m) => m[1]),
     ),
   );

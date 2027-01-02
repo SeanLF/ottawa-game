@@ -1,10 +1,10 @@
-"""Joins a merge conflict in src/shell/fr.json key by key: python3 -I tools/french.py <lane folder>"""
+"""Joins a merge conflict in src/face/shell/fr.json key by key: python3 -I tools/french.py <lane folder>"""
 
 import json
 import subprocess
 import sys
 
-lane, path = sys.argv[1], "src/shell/fr.json"
+lane, path = sys.argv[1], "src/face/shell/fr.json"
 base, ours, theirs = (
     json.loads(
         subprocess.run(["git", "-C", lane, "show", f":{n}:{path}"], capture_output=True, text=True, check=True).stdout

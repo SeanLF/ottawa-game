@@ -1,196 +1,196 @@
-import { kinds } from "./draw/kinds";
-import { engined } from "./drink/state.ts";
-import { embassies } from "./embassies";
+import { kinds } from "./base/draw/kinds";
+import { engined } from "./play/drink/state.ts";
+import { embassies } from "./place/embassies";
 import * as THREE from "three";
-import { day as date, days } from "./day";
-import { aftermath } from "./people/aftermath.ts";
-import { falls, tumbling } from "./physics/city.ts";
-import { colliding } from "./crash/city.ts";
-import type { Other } from "./crash/cars";
-import { terrace } from "./day/terrace";
-import { benches as sitters } from "./people/benches";
-import { chillOf } from "./people/clothes";
+import { day as date, days } from "./place/day";
+import { aftermath } from "./life/people/aftermath.ts";
+import { falls, tumbling } from "./life/physics/city.ts";
+import { colliding } from "./life/crash/city.ts";
+import type { Other } from "./life/crash/cars";
+import { terrace } from "./place/day/terrace";
+import { benches as sitters } from "./life/people/benches";
+import { chillOf } from "./life/people/clothes";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { chrome } from "./page/chrome";
-import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./page/loading.ts";
-import { see } from "./core/view.ts";
-import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./core/steps.ts";
-import { type Block, raze } from "./city/block";
-import { emptied } from "./city/emptied";
-import { rests } from "./city/arrival";
-import { growth } from "./city/growth";
-import { turns } from "./city/turns";
-import { sourced } from "./city/sourced";
-import { cover } from "./cover";
-import { cellsWithin, NEAR, readyAt } from "./page/curtain";
-import { curtaining } from "./page/curtaining.ts";
-import { travelling } from "./page/travel.ts";
-import { opening } from "./page/opening.ts";
-import { gate } from "./city/stream";
-import { terrain } from "./city/terrain";
-import { input } from "./core/controls";
-import { probing } from "./draw/probe";
-import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./core/core";
-import { Marked, whileMarked } from "./core/marked.ts";
-import { crashes } from "./crash";
-import { daylight } from "./sky/daylight";
-import { type Deck, deckAt } from "./bridge/decks";
-import { footing } from "./people/footing";
-import { faces } from "./people/faces";
-import { far } from "./far";
-import { folk } from "./people/folk";
-import { games } from "./games";
-import { wheel } from "./wheel";
-import { dry } from "./people/afoot";
-import { stands as levelAt } from "./people/level";
-import { during, shutAt } from "./road/shut";
-import { staging } from "./games/site.ts";
-import { bushes, within } from "./people/bushes";
-import { furniture } from "./furniture";
-import { houses } from "./houses";
-import { type Buildings, buildings } from "./inside/buildings";
-import { around } from "./core/around";
-import { landmarks } from "./buildings/landmarks";
-import { lights as projections } from "./lights";
-import { buildOf } from "./page/news";
-import { leaving } from "./page/leaving.ts";
-import { pageFiles, touching, updating } from "./shell/updates.ts";
+import { chrome } from "./face/page/chrome";
+import { afterwards as afterwardsAt, demand as demandOf, late as lateOf } from "./face/page/loading.ts";
+import { see } from "./base/core/view.ts";
+import { outdoorStep, peopleStep, type Step, stepIn, stepping } from "./base/core/steps.ts";
+import { type Block, raze } from "./place/city/block";
+import { emptied } from "./place/city/emptied";
+import { rests } from "./place/city/arrival";
+import { growth } from "./place/city/growth";
+import { turns } from "./place/city/turns";
+import { sourced } from "./place/city/sourced";
+import { cover } from "./face/loading-cover";
+import { cellsWithin, NEAR, readyAt } from "./face/page/curtain";
+import { curtaining } from "./face/page/curtaining.ts";
+import { travelling } from "./face/page/travel.ts";
+import { opening } from "./face/page/opening.ts";
+import { gate } from "./place/city/stream";
+import { terrain } from "./place/city/terrain";
+import { input } from "./base/core/controls";
+import { probing } from "./base/draw/probe";
+import { ask, CELL, drain, HALF, lean, lifts, me, name, still, uni } from "./base/core/core";
+import { Marked, whileMarked } from "./base/core/marked.ts";
+import { crashes } from "./life/crash";
+import { daylight } from "./place/sky/daylight";
+import { type Deck, deckAt } from "./place/bridge/decks";
+import { footing } from "./life/people/footing";
+import { faces } from "./life/people/faces";
+import { far } from "./place/far";
+import { folk } from "./life/people/folk";
+import { games } from "./play/games";
+import { wheel } from "./face/wheel";
+import { dry } from "./life/people/afoot";
+import { stands as levelAt } from "./life/people/level";
+import { during, shutAt } from "./place/road/shut";
+import { staging } from "./play/games/site.ts";
+import { bushes, within } from "./life/people/bushes";
+import { furniture } from "./place/furniture";
+import { houses } from "./place/houses";
+import { type Buildings, buildings } from "./place/inside/buildings";
+import { around } from "./base/core/around";
+import { landmarks } from "./place/buildings/landmarks";
+import { lights as projections } from "./place/lights";
+import { buildOf } from "./face/page/news";
+import { leaving } from "./face/page/leaving.ts";
+import { pageFiles, touching, updating } from "./face/shell/updates.ts";
 import { opensLab } from "./checks/lab.ts";
-import { placed as standing } from "./placed";
-import { sprout } from "./green/plants";
-import { aimer } from "./player/aim";
-import { pointing } from "./page/pointing.ts";
-import { restyling } from "./draw/restyle.ts";
-import { needing } from "./page/needed.ts";
-import { preparing } from "./page/prepare.ts";
-import { screened } from "./player/crouch.ts";
-import { fair } from "./player/beat.ts";
-import { fade } from "./player/fade";
-import { around as shelter, boxesOf } from "./player/cover.ts";
-import { standing as halted } from "./harm/standing";
-import { pace } from "./player/pace";
-import { casting } from "./sky/cast.ts";
-import { sharpening } from "./detail/sharpness.ts";
-import { pictures } from "./page/picture.ts";
-import { surveying, surveyor } from "./page/survey.ts";
-import { warming } from "./page/warming.ts";
-import { asking } from "./page/asking.ts";
-import { framing } from "./page/frame.ts";
-import { straying } from "./inside/stray.ts";
-import { scenery } from "./city/scenery.ts";
-import { gifts } from "./you/gifts.ts";
-import { meet } from "./you/meeting.ts";
-import * as dusk from "./chrome/dusk";
-import { taken } from "./player/taken";
-import { rows } from "./player/move";
-import { player } from "./player/player";
-import { icecross } from "./icecross";
-import { self } from "./player/self";
-import { jet } from "./planes/jet";
-import { drifting } from "./rides/drift.ts";
-import { vehicleLamps } from "./traffic/all-lamps.ts";
-import { sky } from "./fly/sky.ts";
-import { calling } from "./rides/call";
-import { loading } from "./loads";
-import { atPeace } from "./taking/peace.ts";
-import { paving } from "./rides/paving";
-import { views } from "./player/views";
-import { chalk } from "./drawn/chalk";
-import { murals } from "./drawn/murals";
-import { drives, walks } from "./road/roads";
-import { report } from "./page/report";
-import { honours } from "./feats";
-import { purse } from "./purse";
-import { money } from "./purse/rules.ts";
-import { saves } from "./saves";
-import { discover } from "./discover";
-import { resting } from "./seats";
-import { drinking } from "./drink";
-import { serves, shopping } from "./shops";
-import { sweep } from "./shell/sweep";
-import { fuses } from "./draw/fuse";
-import { shell } from "./shell/shell";
-import { bodiesOf } from "./shell/named";
-import { tell } from "./shell/tell.ts";
-import { shade } from "./sky/shade";
-import { detailChoice, handheld, phone, spare, tablet } from "./detail/settings";
-import { blinded, endings, falling, small as shrinks } from "./detail/fell.ts";
-import limits from "./visit/limits.json";
-import { nextHour } from "./sky/hours.ts";
-import { clockwork } from "./sky/skies";
-import { weather } from "./sky/weather.ts";
-import { stats } from "./page/stats";
-import { listens } from "./sound/listens";
-import { hearing } from "./sound/hears.ts";
-import { heard } from "./events/mass/areas";
-import { counters } from "./events/ribs/counter";
-import { feet, steps as treads } from "./sound/steps";
-import { POLES } from "./stations/stations.ts";
-import { everyVehicle } from "./games/shared/vehicles.ts";
-import { toLocal } from "./core/frame";
-import { formerly, formerlyAt, type Named, streetAt } from "./road/streets";
-import { alarms } from "./harm/alarm";
-import { taking } from "./taking";
-import { runaway } from "./street/runaway";
-import { emotes } from "./emotes";
-import { witness } from "./street/witness";
-import { watchers } from "./tricks/watchers.ts";
-import { remarks } from "./you/notices.ts";
-import { traffic } from "./traffic/traffic";
-import { assembly } from "./core/system.ts";
-import { ageing } from "./old/ageing.ts";
-import { barriersOf } from "./player/rails.ts";
-import { bridgeIndex, buildBridges } from "./bridge/building.ts";
-import { raising } from "./city/raising.ts";
-import { surroundings } from "./wild/around.ts";
-import { around as physical } from "./physics/around.ts";
-import { joined } from "./core/joined.ts";
-import { ground } from "./city/port.ts";
-import { peopling } from "./people/system.ts";
-import { motoring } from "./traffic/system.ts";
-import { bussing } from "./transit/system.ts";
-import { chill, loads as loads_, riding, signed, still as still_, uncovered } from "./people/port.ts";
-import { birds, driven, loose, others, swept, takers } from "./traffic/port.ts";
-import { rushing } from "./player/rushing.ts";
-import { driven as driving, handing } from "./taking/driven.ts";
-import { hands } from "./player/hands";
-import { transit } from "./transit";
-import { settle, stairAt, stairs } from "./stairs";
-import { doorAt, halls as stations, stairsOf, withHalls } from "./transit/concourse";
-import { portals } from "./transit/portals";
-import type { Stair } from "./stairs/flight";
-import { spiralAt } from "./stairs/spirals";
-import { pierce, rooming } from "./through";
-import type { Through } from "./through/open";
-import { dig, part, passages } from "./under";
-import type { Dug } from "./under/dig";
-import { waterside } from "./water/life";
-import { marks as onWater } from "./water/marks.ts";
-import { driverOf } from "./taking/drivers.ts";
-import { openWater as openWaterAt } from "./water/open.ts";
-import { pondAt } from "./water/skateway";
-import { events } from "./events";
-import { parade } from "./parade";
-import { barred, frozen, iceAt } from "./rinks/ice";
-import { rinks } from "./rinks";
-import { winter } from "./winter/winter";
-import type { Neon } from "./neon";
-import type { Old } from "./old";
-import { cityOf, LISTED, type Scene } from "./cities/city";
-import { past } from "./core/past";
-import { next } from "./neon/rules";
-import { heft, share, weightOf } from "./traffic/weight";
-import { world } from "./core/world";
-import { gameOf } from "./core/state";
-import { powers } from "./player/powers";
-import { tells } from "./player/told";
-import { yards } from "./yards";
-import { beaches } from "./beach";
-import { way } from "./core/ways.ts";
+import { placed as standing } from "./place/placed";
+import { sprout } from "./place/green/plants";
+import { aimer } from "./play/player/aim";
+import { pointing } from "./face/page/pointing.ts";
+import { restyling } from "./base/draw/restyle.ts";
+import { needing } from "./face/page/needed.ts";
+import { preparing } from "./face/page/prepare.ts";
+import { screened } from "./play/player/crouch.ts";
+import { fair } from "./play/player/beat.ts";
+import { fade } from "./play/player/fade";
+import { around as shelter, boxesOf } from "./play/player/cover.ts";
+import { standing as halted } from "./life/harm/standing";
+import { pace } from "./play/player/pace";
+import { casting } from "./place/sky/cast.ts";
+import { sharpening } from "./base/detail/sharpness.ts";
+import { pictures } from "./face/page/picture.ts";
+import { surveying, surveyor } from "./face/page/survey.ts";
+import { warming } from "./face/page/warming.ts";
+import { asking } from "./face/page/asking.ts";
+import { framing } from "./face/page/frame.ts";
+import { straying } from "./place/inside/stray.ts";
+import { scenery } from "./place/city/scenery.ts";
+import { gifts } from "./play/you/gifts.ts";
+import { meet } from "./play/you/meeting.ts";
+import * as dusk from "./face/chrome/dusk";
+import { taken } from "./play/player/taken";
+import { rows } from "./play/player/move";
+import { player } from "./play/player/player";
+import { icecross } from "./place/icecross";
+import { self } from "./play/player/self";
+import { jet } from "./life/planes/jet";
+import { drifting } from "./play/rides/drift.ts";
+import { vehicleLamps } from "./life/traffic/all-lamps.ts";
+import { sky } from "./play/fly/sky.ts";
+import { calling } from "./play/rides/call";
+import { loading } from "./face/carried-loads";
+import { atPeace } from "./play/taking/peace.ts";
+import { paving } from "./play/rides/paving";
+import { views } from "./play/player/views";
+import { chalk } from "./place/drawn/chalk";
+import { murals } from "./place/drawn/murals";
+import { drives, walks } from "./place/road/roads";
+import { report } from "./face/page/report";
+import { honours } from "./play/feats";
+import { purse } from "./play/purse";
+import { money } from "./play/purse/rules.ts";
+import { saves } from "./play/saves";
+import { discover } from "./play/discover";
+import { resting } from "./place/sitting";
+import { drinking } from "./play/drink";
+import { serves, shopping } from "./play/shops";
+import { sweep } from "./face/shell/sweep";
+import { fuses } from "./base/draw/fuse";
+import { shell } from "./face/shell/shell";
+import { bodiesOf } from "./face/shell/named";
+import { tell } from "./face/shell/tell.ts";
+import { shade } from "./place/sky/shade";
+import { detailChoice, handheld, phone, spare, tablet } from "./base/detail/settings";
+import { blinded, endings, falling, small as shrinks } from "./base/detail/fell.ts";
+import limits from "./base/visit/limits.json";
+import { nextHour } from "./place/sky/hours.ts";
+import { clockwork } from "./place/sky/skies";
+import { weather } from "./place/sky/weather.ts";
+import { stats } from "./face/page/stats";
+import { listens } from "./base/sound/listens";
+import { hearing } from "./base/sound/hears.ts";
+import { heard } from "./life/events/mass/areas";
+import { counters } from "./life/events/ribs/counter";
+import { feet, steps as treads } from "./base/sound/steps";
+import { POLES } from "./place/emergency-stations/stations.ts";
+import { everyVehicle } from "./play/games/shared/vehicles.ts";
+import { toLocal } from "./base/core/frame";
+import { formerly, formerlyAt, type Named, streetAt } from "./place/road/streets";
+import { alarms } from "./life/harm/alarm";
+import { taking } from "./play/taking";
+import { runaway } from "./place/street/runaway";
+import { emotes } from "./play/emotes";
+import { witness } from "./place/street/witness";
+import { watchers } from "./play/tricks/watchers.ts";
+import { remarks } from "./play/you/notices.ts";
+import { traffic } from "./life/traffic/traffic";
+import { assembly } from "./base/core/system.ts";
+import { ageing } from "./place/old-town/ageing.ts";
+import { barriersOf } from "./play/player/rails.ts";
+import { bridgeIndex, buildBridges } from "./place/bridge/building.ts";
+import { raising } from "./place/city/raising.ts";
+import { surroundings } from "./life/wild/around.ts";
+import { around as physical } from "./life/physics/around.ts";
+import { joined } from "./base/core/joined.ts";
+import { ground } from "./place/city/port.ts";
+import { peopling } from "./life/people/system.ts";
+import { motoring } from "./life/traffic/system.ts";
+import { bussing } from "./life/transit/system.ts";
+import { chill, loads as loads_, riding, signed, still as still_, uncovered } from "./life/people/port.ts";
+import { birds, driven, loose, others, swept, takers } from "./life/traffic/port.ts";
+import { rushing } from "./play/player/rushing.ts";
+import { driven as driving, handing } from "./play/taking/driven.ts";
+import { hands } from "./play/player/hands";
+import { transit } from "./life/transit";
+import { settle, stairAt, stairs } from "./place/stairs";
+import { doorAt, halls as stations, stairsOf, withHalls } from "./life/transit/concourse";
+import { portals } from "./life/transit/portals";
+import type { Stair } from "./place/stairs/flight";
+import { spiralAt } from "./place/stairs/spirals";
+import { pierce, rooming } from "./place/through";
+import type { Through } from "./place/through/open";
+import { dig, part, passages } from "./place/under";
+import type { Dug } from "./place/under/dig";
+import { waterside } from "./place/water/life";
+import { marks as onWater } from "./place/water/marks.ts";
+import { driverOf } from "./play/taking/drivers.ts";
+import { openWater as openWaterAt } from "./place/water/open.ts";
+import { pondAt } from "./place/water/skateway";
+import { events } from "./life/events";
+import { parade } from "./life/parade";
+import { barred, frozen, iceAt } from "./place/rinks/ice";
+import { rinks } from "./place/rinks";
+import { winter } from "./place/winter/winter";
+import type { Neon } from "./place/cyberpunk";
+import type { Old } from "./place/old-town";
+import { cityOf, LISTED, type Scene } from "./base/cities/city";
+import { past } from "./base/core/past";
+import { next } from "./place/cyberpunk/rules";
+import { heft, share, weightOf } from "./life/traffic/weight";
+import { world } from "./base/core/world";
+import { gameOf } from "./base/core/state";
+import { powers } from "./play/player/powers";
+import { tells } from "./play/player/told";
+import { yards } from "./place/yards";
+import { beaches } from "./place/beach";
+import { way } from "./base/core/ways.ts";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#view");
 if (!canvas) throw new Error("no #view");
-const gpu = await import("./gpu").then((m) => m.begin(canvas));
+const gpu = await import("./place/gpu").then((m) => m.begin(canvas));
 const LOST = 700,
   again = (): void => {
     if (document.hidden) document.addEventListener("visibilitychange", () => location.reload(), { once: true });
@@ -268,7 +268,7 @@ const old = ageing({
   { aged, stand } = old;
 const outskirts = far(scene, camera, renderer),
   beyond = late("beyond", outskirts);
-let nordics: ReturnType<typeof import("./nordic").nordic> | null = null;
+let nordics: ReturnType<typeof import("./place/nordic").nordic> | null = null;
 const land = terrain(blocks, {
     ...put,
     gone: (x, y) => put.gone(x, y) || (!past(x, y) && emptied(x, y)) || (indoor?.before(x, y) ?? false),
@@ -300,9 +300,10 @@ const land = terrain(blocks, {
       ),
   }),
   props = standing(scene, land, () => world.get().month);
-if (ask.has("items")) (await import("./shell/items")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
+if (ask.has("items"))
+  (await import("./face/shell/items")).items(scene, land, outskirts, () => [walker, furnishing, opened]);
 if (ask.has("corner"))
-  (await import("./shell/corner")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
+  (await import("./face/shell/corner")).corner(scene, land, outskirts, () => [walker, furnishing, opened]);
 const frost = winter(scene, land, { deck: (x, y) => deckAt(x, y), people: () => crowd.port.people() });
 const seen = gpu.look(day.light, heaven.sun);
 const laid = json<{ decks: Deck[] }>(way("/bridges")).then((l) =>
@@ -358,7 +359,7 @@ marked.then(
   () => {},
 );
 
-let mall: { now: import("./inside").Inside | null } = { now: null },
+let mall: { now: import("./place/inside").Inside | null } = { now: null },
   indoor: Buildings | null = null,
   open = false,
   grown = false;
@@ -389,7 +390,7 @@ const furnishing = Promise.all([marked, laid.catch(() => null)]).then(([marks]) 
   stuff = late("stuff", furnishing);
 late("day", days());
 const animals = demand("wild", () =>
-  import("./wild").then(({ wild }) =>
+  import("./life/wild").then(({ wild }) =>
     wild(
       life,
       camera,
@@ -541,7 +542,7 @@ const rink = late(
 const sport = late(
   "courts",
   started()
-    .then(() => import("./courts"))
+    .then(() => import("./place/courts"))
     .then(async ({ courts }) =>
       courts(
         life,
@@ -559,7 +560,7 @@ const sport = late(
 const field = late(
   "pitches",
   started()
-    .then(() => import("./pitches"))
+    .then(() => import("./place/pitches"))
     .then(({ pitches }) => pitches(life, land.height)),
 );
 const wheels = systemsOf.add(motoring(traffic, life));
@@ -569,9 +570,9 @@ const crossed = late(
   "icecross",
   started().then(() => icecross(scene)),
 );
-const groomed = demand("pistes", () => import("./pistes").then(({ pistes }) => pistes(scene, land.height)));
+const groomed = demand("pistes", () => import("./place/pistes").then(({ pistes }) => pistes(scene, land.height)));
 const flights = demand("planes", () =>
-  import("./planes").then(({ planes }) =>
+  import("./life/planes").then(({ planes }) =>
     planes(
       scene,
       camera,
@@ -662,7 +663,7 @@ feet.now = treads(() => {
 mall = late(
   "mall",
   (inDoors() ? Promise.resolve() : opened().then(() => comes(HALLS)))
-    .then(() => import("./inside"))
+    .then(() => import("./place/inside"))
     .then(({ inside }) => inside(scene, renderer, camera, () => (indoor?.at() ?? null) === mall.now))
     .then((m) => {
       if (me.indoors !== null && !indoor?.elsewhere()) walker.stand(m.walk.story(me.indoors).floor);
@@ -763,16 +764,16 @@ const bars = drinking({
   leaves: () => takes.law.leaves(),
 });
 const HOUSES = {
-  nordic: () => import("./nordic").then((m) => (nordics = m.nordic(scene, (i, j) => blocks.get(name(i, j))))),
+  nordic: () => import("./place/nordic").then((m) => (nordics = m.nordic(scene, (i, j) => blocks.get(name(i, j))))),
 };
 let market: ReturnType<(typeof HOUSES)["nordic"]> | null = null;
-let paved: ReturnType<typeof import("./paving").paving> | null = null,
+let paved: ReturnType<typeof import("./place/paving").paving> | null = null,
   paver: Promise<unknown> | null = null;
 const rehouse = (): void => {
   const { houses, paving, sets } = cityOf(world.get().style);
   if (houses) market ??= HOUSES[houses]();
   if ((paving || sets.kerbs !== "none") && !paver)
-    paver = import("./paving").then((m) => {
+    paver = import("./place/paving").then((m) => {
       paved = m.paving(scene, blocks);
     });
 };
@@ -836,11 +837,11 @@ const restyle = restyling({
 });
 type Extras = { neon: Neon; old: Old };
 const SCENES: { [K in Scene]: () => Promise<Extras[K]> | null } = {
-  neon: () => import("./neon").then((m) => m.neon(scene, blocks)),
+  neon: () => import("./place/cyberpunk").then((m) => m.neon(scene, blocks)),
   old: () => {
     const { list } = stuff.now ?? {};
     return list
-      ? Promise.all([import("./old"), drives(), marked.catch(() => null)]).then(([m, { ways }]) =>
+      ? Promise.all([import("./place/old-town"), drives(), marked.catch(() => null)]).then(([m, { ways }]) =>
           m.old(scene, blocks, (x, y) => deckAt(x, y) ?? land.height(x, y), list, ways),
         )
       : null;

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { trafficModels } from "../traffic/fine-rules.ts";
-import type { Vehicle } from "../traffic/wheels.ts";
+import { trafficModels } from "../life/traffic/fine-rules.ts";
+import type { Vehicle } from "../life/traffic/wheels.ts";
 
 export const RIDES = new URL("../../builder/page/models/rides/", import.meta.url);
 export const away = existsSync(new URL("index.json", RIDES)) ? false : "needs the city data";

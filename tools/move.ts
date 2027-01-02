@@ -1,33 +1,54 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 
 const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1e8 });
-const moves: Record<string, string> = JSON.parse(readFileSync(new URL("moved.json", import.meta.url), "utf8"));
-const back: Record<string, string> = Object.fromEntries(Object.entries(moves).map(([from, to]) => [to, from]));
+const folders: Record<string, string> = JSON.parse(readFileSync(new URL("moved.json", import.meta.url), "utf8"));
 const ends = ["", ".ts", ".tsx", ".js", ".json", "/index.ts", "/index.tsx"];
 const listed = new Set<string>(git("ls-files").split("\n"));
 
-const before = new Set([...listed].map((path) => back[path] ?? path));
+const tops = Object.entries(folders);
+const moveOf = (path: string) => {
+  if (tops.some(([, to]) => path.startsWith(to))) return path;
+  const row = tops.find(([from]) => path.startsWith(from));
+  return row ? row[1] + path.slice(row[0].length) : path;
+};
+const moves = Object.fromEntries(
+  [...listed].filter((path) => moveOf(path) !== path).map((path) => [path, moveOf(path)]),
+);
+const back = Object.fromEntries(Object.entries(moves).map(([from, to]) => [to, from]));
+const before = new Set(listed);
+const dirs = new Set([...listed].flatMap((path) => path.split("/").map((_, k, all) => all.slice(0, k).join("/"))));
 for (const [from, to] of Object.entries(moves)) {
   if (!existsSync(from)) continue;
   if (existsSync(to)) throw new Error(`${to} is taken`);
   mkdirSync(dirname(to), { recursive: true });
-  git("mv", from, to);
+  renameSync(from, to);
 }
+git("add", "--all");
 
 const found = (path: string) => ends.find((end) => before.has(path + end));
 const dotted = (path: string) => (path.startsWith(".") ? path : `./${path}`);
 
-const relinked = (file: string, text: string) => {
+const folder = (file: string, old: string, spec: string) => {
+  const was = normalize(join(dirname(old), spec)).replace(/\/$/, "");
+  if (!was || was.startsWith("..") || (!dirs.has(was) && (was.startsWith("src/") || !existsSync(was)))) return spec;
+  return dotted(relative(dirname(file), moveOf(`${was}/`))) + (spec.endsWith("/") ? "/" : "");
+};
+
+const relinked = (file: string, whole: string) => {
   const old = back[file] ?? file;
+  const text =
+    old === file && !whole.includes("../")
+      ? whole
+      : whole.replace(/`(\.{1,2}\/[^`$\s]*\/)(?=\$\{)/g, (_, spec) => `\`${folder(file, old, spec)}`);
   return text.replace(
-    /(["'`])(\.{1,2}\/[^"'`\s?$]+|@\/[^"'`\s?$]+)(\?[^"'`\s]*)?\1/g,
+    /(["'`])(\.{1,2}\/[^"'`\s?$]*|@\/[^"'`\s?$]+)(\?[^"'`\s]*)?\1/g,
     (all, quote, spec, query = "") => {
       const alias = spec.startsWith("@/");
       const was = alias ? join("src", spec.slice(2)) : normalize(join(dirname(old), spec));
       const end = found(was);
-      if (end === undefined) return all;
+      if (end === undefined) return alias ? all : `${quote}${folder(file, old, spec)}${query}${quote}`;
       const now = moves[was + end] ?? was + end;
       if (now === was + end && old === file) return all;
       const bare = end ? now.slice(0, -end.length) : now;
@@ -38,15 +59,20 @@ const relinked = (file: string, text: string) => {
 };
 
 const named = (text: string) =>
-  text.replace(
-    /(?<![\w.-])(\/?)((?:src|tools|checks|open|mirror)\/[\w./-]*\.(?:worker\.ts|test\.ts|glsl\.js|tsx?|mjs|js|json|css))(?![\w-])/g,
-    (all, slash, path) => (moves[path] ? slash + moves[path] : all),
-  );
+  text.replace(/(?<![\w.-])src\/[\w-]+(?:\/[\w-]+)?(?![\w-])/g, (path) => {
+    if (tops.some(([, to]) => to === `${path}/`)) return path;
+    return moveOf(`${path}/`).slice(0, -1);
+  });
 
 let changed = 0;
 for (const file of git("ls-files").split("\n")) {
-  if (!/\.(tsx?|mjs|cjs|js|css|html|py|sh|md|json|jsonc)$/.test(file)) continue;
-  if (/^(package-lock|pnpm-lock|\.dependency-cruiser-known|tools\/moved)/.test(file) || !existsSync(file)) continue;
+  if (
+    !/(\.(tsx?|mjs|cjs|js|css|html|py|sh|md|json|jsonc|ya?ml|toml)|^\.gitattributes|^\.gitignore|^mise-tasks\/.*)$/.test(
+      file,
+    )
+  )
+    continue;
+  if (/^(package-lock|pnpm-lock|tools\/moved)/.test(file) || !existsSync(file)) continue;
   const text = readFileSync(file, "utf8");
   const next = named(/\.(tsx?|mjs|js|css|html)$/.test(file) ? relinked(file, text) : text);
   if (next === text) continue;

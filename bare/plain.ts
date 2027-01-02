@@ -3,12 +3,12 @@ import { InstancedMesh, MeshStandardNodeMaterial } from "three/webgpu";
 import { attribute, cross, dFdx, dFdy, normalize, positionView, vec3 } from "three/tsl";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { CELL } from "../src/core/core";
-import type { Block } from "../src/city/block";
-import { plain } from "../src/green/common";
-import { BARK, type Kind, KINDS, type Shape } from "../src/green/kinds";
-import { modelOf } from "../src/packed/binary";
-import { AGAIN, packed } from "../src/packed/packed";
+import { CELL } from "../src/base/core/core";
+import type { Block } from "../src/place/city/block";
+import { plain } from "../src/place/green/common";
+import { BARK, type Kind, KINDS, type Shape } from "../src/place/green/kinds";
+import { modelOf } from "../src/base/packed/binary";
+import { AGAIN, packed } from "../src/base/packed/packed";
 import { lifted, type Lists, shown, twoSided, wallTint } from "./shape.ts";
 
 export type Mode = "gl" | "gpu" | "clusters";

@@ -1,0 +1,232 @@
+import { sineNode } from "../../base/core/chance.ts";
+import { response } from "../../base/core/fetch.ts";
+import * as THREE from "three";
+import type { Node } from "three/webgpu";
+import {
+  attribute,
+  float,
+  fwidth,
+  ivec2,
+  max,
+  mix,
+  normalGeometry,
+  positionGeometry,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+  vec4,
+} from "three/tsl";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { moves } from "../../base/draw/blocks/moves.ts";
+import { type Bones, bonesIn } from "../../base/draw/blocks/pose.ts";
+import type { Placed, Parts } from "../../base/draw/blocks/surface.ts";
+import { Surface } from "../../base/draw/blocks/surface.ts";
+import type { Act } from "../player/figure";
+import type { Doing } from "./gangline.ts";
+
+interface About {
+  bones: number;
+  frames: number;
+  acts: Record<Doing, Act>;
+}
+type F = Node<"float">;
+type V3 = Node<"vec3">;
+type V4 = Node<"vec4">;
+const FADE = 0.28;
+const boned = (bones: Bones, bone: F, line: F, v: V4): V3 => {
+  const o = ivec2(bone.add(0.5).floor().toInt().mul(3), line.add(0.5).floor().toInt()),
+    at = (k: number) => bones(o.add(ivec2(k, 0))).dot(v);
+  return vec3(at(0), at(1), at(2));
+};
+const posedBy = (bones: Bones, line: F, v: V4): V3 => {
+  const joints = attribute<"vec4">("joints", "vec4") as V4,
+    shares = attribute<"vec4">("shares", "vec4") as V4;
+  return boned(bones, joints.x, line, v)
+    .mul(shares.x)
+    .add(boned(bones, joints.y, line, v).mul(shares.y))
+    .add(boned(bones, joints.z, line, v).mul(shares.z));
+};
+const hash = (s: F, offset: number): F => sineNode(s.add(offset));
+const grain = (p: V3): F => {
+  const i = p.floor(),
+    f0 = p.fract(),
+    f = f0.mul(f0).mul(f0.mul(-2).add(3)),
+    s = i.dot(vec3(1, 57, 113)) as F,
+    low = mix(mix(hash(s, 0), hash(s, 1), f.x), mix(hash(s, 57), hash(s, 58), f.x), f.y) as F,
+    high = mix(mix(hash(s, 113), hash(s, 114), f.x), mix(hash(s, 170), hash(s, 171), f.x), f.y) as F;
+  return mix(low, high, f.z) as F;
+};
+const strap = (d: F, wide: number): F => {
+  const e = fwidth(d).add(0.0006),
+    w = float(wide);
+  return float(1).sub(smoothstep(w.sub(e), w.add(e), d.abs())) as F;
+};
+const formed = (bones: THREE.Texture) => {
+  const sampled = bonesIn(bones);
+  return (): Placed => {
+    const one = attribute<"vec3">("one", "vec3") as V3,
+      two = attribute<"vec3">("two", "vec3") as V3,
+      coat = attribute<"vec4">("coat", "vec4") as V4,
+      pose = (which: V3, v: V4): V3 => {
+        const i = which.z.floor() as F,
+          part = which.z.sub(i) as F,
+          first = which.x.add(i.mod(which.y)) as F,
+          next = which.x.add(i.add(1).mod(which.y)) as F;
+        return mix(posedBy(sampled, first, v), posedBy(sampled, next, v), part) as V3;
+      },
+      pos = vec4(positionGeometry, 1),
+      nor = vec4(normalGeometry, 0),
+      at = mix(pose(one, pos), pose(two, pos), coat.a),
+      up = mix(pose(one, nor), pose(two, nor), coat.a);
+    return { at, up };
+  };
+};
+const dressed = (): V3 => {
+  const ink = varying(attribute<"vec4">("color", "vec4")),
+    coat = varying(attribute<"vec4">("coat", "vec4")),
+    rest = varying(positionGeometry),
+    own = mix(ink.rgb, coat.rgb, ink.a),
+    hair = grain(rest.mul(vec3(150, 90, 34)))
+      .mul(0.6)
+      .add(grain(rest.mul(vec3(330, 210, 80))).mul(0.4)),
+    soft = float(1).sub(smoothstep(0.002, 0.012, fwidth(rest.z).add(fwidth(rest.y)))),
+    coat1 = own.mul(mix(float(1), hair.mul(0.5).add(0.72), soft.mul(step(0.05, ink.r.add(ink.a))))),
+    flank = step(-0.2, rest.z).mul(step(rest.z, 0.33)) as F,
+    along = rest.sub(vec3(0, 0.5, 0.335)).dot(vec3(0, 0.5, 0.866)) as F;
+  const first = strap(along, 0.013).mul(step(0.24, rest.y)).mul(step(rest.z, 0.44)).mul(step(0.2, rest.z)),
+    second = strap(rest.z.sub(0.175), 0.011).mul(step(0.3, rest.y)).mul(step(rest.y, 0.62)),
+    third = strap(rest.y.sub(0.455).sub(max(float(0), rest.z.sub(0.1)).mul(0.12)), 0.011).mul(flank),
+    mark = max(max(first, second), third);
+  return mix(coat1, vec3(0.5, 0.055, 0.045).mul(grain(rest.mul(420)).mul(0.3).add(0.8)), mark);
+};
+const furry = (bones: THREE.Texture): Surface =>
+  new Surface(
+    "sled dog",
+    (): Parts => ({
+      look: "fur",
+      pixel: dressed(),
+      shape: formed(bones),
+    }),
+  );
+const loose = ({ scene }: { scene: THREE.Group }): THREE.BufferGeometry => {
+  const mesh = scene.getObjectByProperty("isMesh", true) as THREE.Mesh,
+    out = new THREE.BufferGeometry(),
+    from = mesh.geometry;
+  mesh.updateWorldMatrix(true, false);
+  for (const [name, was, size] of [
+    ["position", "position", 3],
+    ["normal", "normal", 3],
+    ["color", "color", 4],
+    ["joints", "skinIndex", 4],
+    ["shares", "skinWeight", 4],
+  ] as const) {
+    const a = from.getAttribute(was),
+      data = new Float32Array(a.count * size);
+    for (let k = 0; k < a.count; k += 1) for (let q = 0; q < size; q += 1) data[k * size + q] = a.getComponent(k, q);
+    out.setAttribute(name, new THREE.BufferAttribute(data, size));
+  }
+  out.getAttribute("position").applyMatrix4(mesh.matrixWorld);
+  return out.setIndex(from.index);
+};
+export const sledDogs = async (coats: readonly number[]) => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
+    many = coats.length,
+    [about, raw, near] = await Promise.all([
+      response("/models/folk/sled-dog.json").then((r) => r.json() as Promise<About>),
+      response("/models/folk/sled-dog.bones").then((r) => r.arrayBuffer()),
+      loader.loadAsync("/models/folk/sled-dog-near.glb").then(loose),
+    ]);
+  const bones = new THREE.DataTexture(
+      new Uint16Array(raw),
+      about.bones * 3,
+      about.frames,
+      THREE.RGBAFormat,
+      THREE.HalfFloatType,
+    ),
+    one = new THREE.InstancedBufferAttribute(new Float32Array(many * 3), 3),
+    two = one.clone(),
+    coat = new THREE.InstancedBufferAttribute(new Float32Array(many * 4), 4),
+    whole = new THREE.Group();
+  bones.needsUpdate = true;
+  const nearSkin = furry(bones),
+    drawn = ([[near, nearSkin]] as const).map(([g, m]) => {
+      const mesh = moves(new THREE.InstancedMesh(g, m, many));
+      for (const [name, a] of [
+        ["one", one],
+        ["two", two],
+        ["coat", coat],
+      ] as const)
+        g.setAttribute(name, a);
+      Object.assign(mesh, { frustumCulled: false, receiveShadow: true });
+      whole.add(mesh);
+      return mesh;
+    }),
+    tone = new THREE.Color(),
+    was = coats.map((c, k) => {
+      tone.set(c);
+      coat.setXYZW(k, tone.r, tone.g, tone.b, 0);
+      return { now: "stand" as Doing, old: "stand" as Doing, mix: 0, at: k * 7.3, oldAt: 0 };
+    }),
+    m = new THREE.Matrix4(),
+    up = new THREE.Vector3(0, 1, 0),
+    turn = new THREE.Quaternion(),
+    tip = new THREE.Quaternion(),
+    side = new THREE.Vector3(1, 0, 0),
+    at = new THREE.Vector3(),
+    size = new THREE.Vector3();
+  return {
+    whole,
+    put: (
+      dog: number,
+      x: number,
+      y: number,
+      z: number,
+      face: number,
+      slope: number,
+      big: number,
+      act: Doing,
+      speed: number,
+      dt: number,
+    ): void => {
+      const own = was[dog],
+        fps = (a: Doing) => {
+          const [, count, usual, stride] = about.acts[a];
+          return stride
+            ? Math.min(
+                usual * 1.5,
+                Math.max(usual * 0.5, (count * speed) / (stride * (a === "run" ? 1.35 : 1.25) * big)),
+              )
+            : usual;
+        };
+      if (act !== own.now) {
+        Object.assign(own, {
+          old: own.now,
+          oldAt: own.at,
+          now: act,
+          at: act === "run" || act === "walk" ? dog * 3.7 : 0,
+          mix: 1,
+        });
+      }
+      own.at += fps(own.now) * dt;
+      own.oldAt += fps(own.old) * dt;
+      own.mix = Math.max(0, own.mix - dt / (own.now === "lie" || own.old === "lie" ? FADE * 3 : FADE));
+      const a = about.acts[own.now],
+        b = about.acts[own.old];
+      one.setXYZ(dog, a[0], a[1], own.at % a[1]);
+      two.setXYZ(dog, b[0], b[1], own.oldAt % b[1]);
+      coat.setW(dog, own.mix * own.mix * (3 - 2 * own.mix));
+      m.compose(
+        at.set(x, z, -y),
+        turn.setFromAxisAngle(up, face + Math.PI / 2).multiply(tip.setFromAxisAngle(side, -Math.atan(slope))),
+        size.setScalar(big),
+      );
+      for (const mesh of drawn) mesh.setMatrixAt(dog, m);
+    },
+    done: (): void => {
+      one.needsUpdate = two.needsUpdate = coat.needsUpdate = true;
+      for (const mesh of drawn) mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+};

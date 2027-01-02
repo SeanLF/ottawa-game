@@ -66,4 +66,4 @@ Every card names the one lens it improves; the whole code is held to them.
 - `BatchedMesh` on WebGPU sends one draw per piece; instancing or merging saves draws.
 - Most stalls while moving are three.js building shaders. Share materials, build them while loading.
 
-One run at a time in `src/main.ts`, `src/city/`, `src/buildings/`, `src/green/` and `builder/`.
+One run at a time in `src/main.ts`, `src/place/city/`, `src/place/buildings/`, `src/place/green/` and `builder/`.

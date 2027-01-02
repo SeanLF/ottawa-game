@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vitest";
 import * as THREE from "three/webgpu";
 import { color } from "three/tsl";
-import { holder } from "../core/holder.ts";
-import { now } from "../draw/blocks/now.ts";
-import { mist } from "../gpu/mist.ts";
-import { LampLighting } from "../gpu/lamplight.ts";
+import { holder } from "../base/core/holder.ts";
+import { now } from "../base/draw/blocks/now.ts";
+import { mist } from "../place/gpu/mist.ts";
+import { LampLighting } from "../place/gpu/lamplight.ts";
 
 const size = 64;
 

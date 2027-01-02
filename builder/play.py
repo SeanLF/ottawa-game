@@ -38,7 +38,7 @@ def main(out):
             kept.append((kind, float(x), float(y), float(r)))
     stalls = [
         (r["x"], r["y"])
-        for r in json.loads((HERE.parent / "src/placed/rows.json").read_text())
+        for r in json.loads((HERE.parent / "src/place/placed/rows.json").read_text())
         if r["model"].startswith("stall_")
     ]
     for x, y in stalls:

@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
-import { uWave } from "../core/values.ts";
-import { holder } from "../core/holder.ts";
-import { now } from "../draw/blocks/now.ts";
-import { Surface } from "../draw/blocks/surface.ts";
-import { surfaced } from "../gpu/surfaces.ts";
-import { ROW } from "../green/common.ts";
-import { nearBeds } from "../green/low.ts";
-import { DOTS } from "../transit/blinds.ts";
-import { coachMesh } from "../transit/finish.ts";
+import { uWave } from "../base/core/values.ts";
+import { holder } from "../base/core/holder.ts";
+import { now } from "../base/draw/blocks/now.ts";
+import { Surface } from "../base/draw/blocks/surface.ts";
+import { surfaced } from "../place/gpu/surfaces.ts";
+import { ROW } from "../place/green/common.ts";
+import { nearBeds } from "../place/green/low.ts";
+import { DOTS } from "../life/transit/blinds.ts";
+import { coachMesh } from "../life/transit/finish.ts";
 
 const SIZE = 32,
   BOARD = 32 / 255,

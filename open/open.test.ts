@@ -1,4 +1,4 @@
-import { HOLDS } from "../src/games/zombies/grip.ts";
+import { HOLDS } from "../src/play/games/zombies/grip.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -9,7 +9,7 @@ import { headersFor, rulesOf } from "./headers.ts";
 import { folderOf, pageOf, wrongIn } from "./licences.ts";
 import { leaks } from "./private.ts";
 import { absent, callsOf, type Listed, namesIn, piecesOf, shapesIn } from "./wanted.ts";
-import icons from "../src/chrome/icons.json" with { type: "json" };
+import icons from "../src/face/chrome/icons.json" with { type: "json" };
 
 const asks = (code: string, file: string): boolean => {
   const known = new Set(namesIn(code));
@@ -123,13 +123,13 @@ test("the public code follows every way in which a file names another, and holds
     all = closure(root, ["src/arrive.ts"]);
   for (const f of [
     "src/main.ts",
-    "src/draw/blocks/garden.ts",
-    "src/old/shopfront.ts",
-    "src/old/trades.ts",
-    "src/old/shops.json",
-    "src/games/paintball/index.ts",
-    "src/chrome/finder.worker.ts",
-    "src/shell/newer.ts",
+    "src/base/draw/blocks/garden.ts",
+    "src/place/old-town/shopfront.ts",
+    "src/place/old-town/trades.ts",
+    "src/place/old-town/shops.json",
+    "src/play/games/paintball/index.ts",
+    "src/face/chrome/finder.worker.ts",
+    "src/face/shell/newer.ts",
   ])
     assert.ok(all.has(f), f);
   assert.deepEqual(
@@ -144,7 +144,7 @@ test("the pictures of a face, of hair and of clothes go with the edition that th
     assert.ok(callsOf(`folk/you-2-Male_Adult_08${part}`).includes("you-2"), part);
 });
 test("his arms go out for every way to hold something, whoever he is", () => {
-  const known = new Set(namesIn(readFileSync(new URL("../src/games/zombies/bearer.ts", import.meta.url), "utf8")));
+  const known = new Set(namesIn(readFileSync(new URL("../src/play/games/zombies/bearer.ts", import.meta.url), "utf8")));
   for (const holds of Object.keys(HOLDS))
     for (const name of [`arms-5-${holds}.glb`, `arms-6-${holds}-Female_Adult_01.glb`])
       assert.ok(

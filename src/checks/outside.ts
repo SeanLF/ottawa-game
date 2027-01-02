@@ -1,4 +1,4 @@
-import { adisoke, ADISOKE_EDGES } from "../parts/adisoke.ts";
+import { adisoke, ADISOKE_EDGES } from "../place/landmarks/adisoke.ts";
 import {
   CORNERS,
   dufferin,
@@ -9,23 +9,23 @@ import {
   TERRACE_EDGES,
   UPPER,
   UPPER_EDGES,
-} from "../parts/bridges.ts";
-import { cliff, CLIFF_DECKS, CLIFF_EDGES } from "../parts/cliff.ts";
-import { COLLEGE, college, COLLEGE_EDGES } from "../parts/college.ts";
-import { DECKS as KIWEKI, EDGES, kiweki } from "../parts/kiweki.ts";
-import { DECKS as PIDABAN, pidaban } from "../parts/pidaban.ts";
-import { office, PLACE } from "../parts/postoffice.ts";
-import type { sheet } from "../parts/sheet.ts";
-import { railings, type Spiral } from "../stairs/spiral.ts";
-import type { Deck } from "../bridge/decks.ts";
-import { type RailKind, RAILS, railOn, railsAlong, railsAmong, slopeOf } from "../bridge/rails.ts";
-import type { Solid } from "../inside/solids.ts";
-import { endsOf, railsOf } from "../player/rails.ts";
-import { abutments } from "../bridge/abutment.ts";
-import type { Edge } from "../bridge/parapet.ts";
-import { nearestPoint } from "../core/solid.ts";
-import { railEdges } from "../core/rail.ts";
-import type { Firm } from "../houses/sink.ts";
+} from "../place/landmarks/bridges.ts";
+import { cliff, CLIFF_DECKS, CLIFF_EDGES } from "../place/landmarks/cliff.ts";
+import { COLLEGE, college, COLLEGE_EDGES } from "../place/landmarks/college.ts";
+import { DECKS as KIWEKI, EDGES, kiweki } from "../place/landmarks/kiweki.ts";
+import { DECKS as PIDABAN, pidaban } from "../place/landmarks/pidaban.ts";
+import { office, PLACE } from "../place/landmarks/postoffice.ts";
+import type { sheet } from "../place/landmarks/sheet.ts";
+import { railings, type Spiral } from "../place/stairs/spiral.ts";
+import type { Deck } from "../place/bridge/decks.ts";
+import { type RailKind, RAILS, railOn, railsAlong, railsAmong, slopeOf } from "../place/bridge/rails.ts";
+import type { Solid } from "../place/inside/solids.ts";
+import { endsOf, railsOf } from "../play/player/rails.ts";
+import { abutments } from "../place/bridge/abutment.ts";
+import type { Edge } from "../place/bridge/parapet.ts";
+import { nearestPoint } from "../base/core/solid.ts";
+import { railEdges } from "../base/core/rail.ts";
+import type { Firm } from "../place/houses/sink.ts";
 import { differences, type Difference, type Triangle } from "./solids.ts";
 
 const ROW = 8,

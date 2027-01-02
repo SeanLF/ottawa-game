@@ -71,7 +71,7 @@
       }
     },
     {
-      "includes": ["src/inside/relief.ts"],
+      "includes": ["src/place/inside/relief.ts"],
       "linter": {
         "rules": {
           "correctness": {

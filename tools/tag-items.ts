@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { choice, image, noul, TypeSafeClient, withAssets } from "@typesafe-ai/sdk";
-import { type Item, type Tag, tagOf, words } from "../src/contracts/tags.ts";
+import { type Item, type Tag, tagOf, words } from "../src/base/contracts/tags.ts";
 
 const [from, photos] = process.argv.slice(2),
-  to = "src/contracts/tags.json";
+  to = "src/base/contracts/tags.json";
 if (!from) throw new Error("usage: tag-items.ts <items.json> [folder of photos]");
 const items: Item[] = JSON.parse(readFileSync(from, "utf8")),
   had: Record<string, Tag> = JSON.parse(readFileSync(to, "utf8")),

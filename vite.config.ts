@@ -74,7 +74,7 @@ const always: Plugin = {
 export default process.env.PUBLIC
   ? open
   : defineConfig({
-      plugins: [react({ jsxImportSource: "@/jsx" }), tailwindcss(), always, oneThree],
+      plugins: [react({ jsxImportSource: "@/base/jsx" }), tailwindcss(), always, oneThree],
       resolve: { tsconfigPaths: true },
       cacheDir: ".vite",
       server: {
@@ -88,7 +88,7 @@ export default process.env.PUBLIC
       preview: { host: "127.0.0.1", port, strictPort: true, allowedHosts: also ? [also] : [], headers: {}, proxy },
       build: { target: "esnext", rolldownOptions: fewer, sourcemap: "hidden", emptyOutDir: false },
       optimizeDeps: {
-        exclude: ["maplibre-gl", "@/jsx/jsx-runtime", "@/jsx/jsx-dev-runtime"],
+        exclude: ["maplibre-gl", "@/base/jsx/jsx-runtime", "@/base/jsx/jsx-dev-runtime"],
         include: ["react/jsx-runtime", "react/jsx-dev-runtime", "earcut"],
       },
     });

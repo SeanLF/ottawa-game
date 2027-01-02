@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from "three";
-import { cardsIn } from "../green/sparse.ts";
-import { io } from "../people/source.ts";
+import { cardsIn } from "../place/green/sparse.ts";
+import { io } from "../life/people/source.ts";
 
 type Corner = readonly [x: number, y: number, z: number];
 export type Card = readonly Corner[];

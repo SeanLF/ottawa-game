@@ -7,12 +7,11 @@ import time
 import zlib
 
 import bridges
+import drawn
 import numpy as np
 import shapely
 import walks
 from land import HERE, local, rings, world
-
-import drawn
 
 MORE = {
     "highway": ("stop", "give_way", "speed_display"),
@@ -495,7 +494,7 @@ def doors():
 
 @functools.lru_cache(1)
 def others():
-    home = HERE.parent / "src/placed"
+    home = HERE.parent / "src/place/placed"
     feet = json.loads((home / "feet-1.json").read_text())
     out = []
     for r in json.loads((home / "rows.json").read_text()):

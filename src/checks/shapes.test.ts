@@ -24,6 +24,6 @@ test("objects that build their own solids are only the known ones, which may onl
   assert.deepEqual(
     found,
     config.known,
-    "compose a new object from rows in src/contracts/things.json; after a removal, lower its number in shapes.json",
+    "compose a new object from rows in src/base/contracts/things.json; after a removal, lower its number in shapes.json",
   );
 });

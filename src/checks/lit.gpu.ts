@@ -1,15 +1,15 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import * as THREE from "three/webgpu";
 import { texture, uniform, vec3 } from "three/tsl";
-import { groundSkin } from "../gpu/ground.ts";
-import { houseSkins, painted, pavingSkin } from "../gpu/skins.ts";
-import { loaded } from "../gpu/sets.ts";
-import { personSurface } from "../people/person-surface.ts";
-import { SERGE } from "../people/clothes.ts";
-import { surfaced } from "../gpu/surfaces.ts";
-import { thingSkin } from "../gpu/thing.ts";
-import { now } from "../draw/blocks/now.ts";
-import type { World } from "../draw/blocks/weather.ts";
+import { groundSkin } from "../place/gpu/ground.ts";
+import { houseSkins, painted, pavingSkin } from "../place/gpu/skins.ts";
+import { loaded } from "../place/gpu/sets.ts";
+import { personSurface } from "../life/people/person-surface.ts";
+import { SERGE } from "../life/people/clothes.ts";
+import { surfaced } from "../place/gpu/surfaces.ts";
+import { thingSkin } from "../place/gpu/thing.ts";
+import { now } from "../base/draw/blocks/now.ts";
+import type { World } from "../base/draw/blocks/weather.ts";
 
 const SIZE = 64;
 const noiseData = new Uint8Array(64 * 64 * 4);
@@ -69,7 +69,7 @@ const MAKERS: readonly Row[] = [
   {
     name: "trees",
     reason:
-      "leaf and bark are private closures in makers() in src/gpu/dress.ts and need tree, kind and real tree geometry",
+      "leaf and bark are private closures in makers() in src/place/gpu/dress.ts and need tree, kind and real tree geometry",
   },
   {
     name: "grass",
@@ -83,12 +83,12 @@ const MAKERS: readonly Row[] = [
       }),
   },
   { name: "paving", make: () => pavingSkin(world, "flags") },
-  { name: "cars", reason: "vehicle meshes use private plain() in src/gpu/dress.ts and need the GLB mesh" },
+  { name: "cars", reason: "vehicle meshes use private plain() in src/place/gpu/dress.ts and need the GLB mesh" },
   { name: "houses", make: () => houseSkins(world).brick },
   { name: "people cloth", make: () => surfaced(world, person()).made },
   {
     name: "items field",
-    reason: "inline MeshStandardMaterial in ground() in src/shell/items.ts beside the terrain, not exported",
+    reason: "inline MeshStandardMaterial in ground() in src/face/shell/items.ts beside the terrain, not exported",
   },
 ];
 

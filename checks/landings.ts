@@ -36,9 +36,9 @@ const entry =
     "../inside/lanes:spotOf",
   ]
     .map((l) => l.split(":"))
-    .map(([from, names]) => `export { ${names} } from "./src/chrome/${from}";`)
+    .map(([from, names]) => `export { ${names} } from "./src/face/chrome/${from}";`)
     .join("\n") +
-  '\nexport { default as known } from "./src/chrome/known.json";\nexport { default as sizes } from "./src/inside/doors.json";';
+  '\nexport { default as known } from "./src/face/chrome/known.json";\nexport { default as sizes } from "./src/place/inside/doors.json";';
 const root = new URL("..", import.meta.url).pathname,
   looks = /\.(css|glsl|webp|png|woff2)(\?.*)?$|\?(worker|url)/;
 const bundle = await rolldown({

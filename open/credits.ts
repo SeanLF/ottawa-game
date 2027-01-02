@@ -1,4 +1,4 @@
-import songs from "../src/sound/music.json" with { type: "json" };
+import songs from "../src/base/sound/music.json" with { type: "json" };
 
 export interface Photo {
   credit: string;

@@ -1,7 +1,7 @@
 import type { ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import list from "../sound/live.json" with { type: "json" };
+import list from "../base/sound/live.json" with { type: "json" };
 
 const WAIT = 8000,
   MOST = 4;

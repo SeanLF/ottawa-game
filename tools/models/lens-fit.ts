@@ -2,11 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { lensOf } from "../../src/contracts/vehicles.ts";
-import bikes from "../../src/people/bikes.json" with { type: "json" };
-import { type Depths, discOf, ENDS } from "../../src/traffic/lenses.ts";
-import { placed } from "../../src/traffic/placed.ts";
-import take from "../../src/transit/take.json" with { type: "json" };
+import { lensOf } from "../../src/base/contracts/vehicles.ts";
+import bikes from "../../src/life/people/bikes.json" with { type: "json" };
+import { type Depths, discOf, ENDS } from "../../src/life/traffic/lenses.ts";
+import { placed } from "../../src/life/traffic/placed.ts";
+import take from "../../src/life/transit/take.json" with { type: "json" };
 
 export const BASE = new URL("../../builder/page/models/rides/", import.meta.url);
 export const PRESENT = existsSync(BASE);

@@ -6,15 +6,15 @@
   "decisions": 189,
   "long": {
     "builder/streets.py": 1328,
-    "src/events/ice/carvings.ts": 1328,
-    "src/games/zombies/index.ts": 1222,
-    "src/green/shop/pieces.ts": 1427,
-    "src/main.ts": 1443,
-    "src/parts/make.ts": 1282,
-    "src/people/coats.ts": 1247,
-    "src/people/folk.ts": 1891,
-    "src/player/player.ts": 2389,
-    "src/taking/index.ts": 2136,
-    "src/traffic/traffic.ts": 3145
+    "src/life/events/ice/carvings.ts": 1328,
+    "src/play/games/zombies/index.ts": 1222,
+    "src/place/green/shop/pieces.ts": 1427,
+    "src/main.ts": 1444,
+    "src/place/landmarks/make.ts": 1282,
+    "src/life/people/coats.ts": 1247,
+    "src/life/people/folk.ts": 1891,
+    "src/play/player/player.ts": 2398,
+    "src/play/taking/index.ts": 2136,
+    "src/life/traffic/traffic.ts": 3149
   }
 }

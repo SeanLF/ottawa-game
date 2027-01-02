@@ -1,6 +1,6 @@
-import { bodyAt, type Edges, type Post, wallsNear } from "../core/room.ts";
-import { offSegment } from "../core/solid.ts";
-import { met, over, STOREY } from "../player/storey.ts";
+import { bodyAt, type Edges, type Post, wallsNear } from "../base/core/room.ts";
+import { offSegment } from "../base/core/solid.ts";
+import { met, over, STOREY } from "../play/player/storey.ts";
 
 export interface City {
   ground: (x: number, y: number) => number | null;

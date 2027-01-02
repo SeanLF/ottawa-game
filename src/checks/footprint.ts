@@ -1,6 +1,6 @@
-import { type Hull, hullsOf, type Mesh, type Placing } from "../core/outline.ts";
-import settings from "../core/outline.json" with { type: "json" };
-import { nearestIn, type Outlined } from "../core/outlined.ts";
+import { type Hull, hullsOf, type Mesh, type Placing } from "../base/core/outline.ts";
+import settings from "../base/core/outline.json" with { type: "json" };
+import { nearestIn, type Outlined } from "../base/core/outlined.ts";
 
 type Spot = readonly [out: number, side: number, up: number];
 type Triangle = readonly [Spot, Spot, Spot];

@@ -1,5 +1,5 @@
 - mistake: a format pass was kept on a branch until 1,413 commits made it useless
-  no_matcher: it is a habit; the catch-up task now lets lanes merge across a format commit
+  no_matcher: it is a habit; an older lane runs tools/move.ts and merges then
 - mistake: paths two folders up broke when the project folder was renamed
   check: builder/home.py is the only place with folders, and test:builder loads it
 - mistake: test data was made in a cache folder and lost, so five place tests could not run
@@ -9,7 +9,7 @@
 - mistake: a wall material passed 16 inputs, WebGPU refused it and the walls vanished without an error
   check: src/checks/walls.gpu.ts draws the walls on the real graphics card
 - mistake: levelling to the laser scan flattened the walls of four buildings that were drawn by hand and never scanned
-  check: src/parts/scan.test.ts keeps a hand-drawn height
+  check: src/place/landmarks/scan.test.ts keeps a hand-drawn height
 - mistake: the format check was red for days because shipping to the private link ran only some of the checks
   check: the gate runs every check task, and so does the script that ships to the private link
 - mistake: the page grew until the phone closed it, and hand-made measurements disagreed by hundreds of MB

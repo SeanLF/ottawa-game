@@ -6,12 +6,12 @@ import { basename, join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { LayerSpecification, StyleSpecification } from "maplibre-gl";
 import { z } from "zod";
-import { markLayer } from "../../src/chrome/marklayer.ts";
-import { quiet } from "../../src/chrome/look.ts";
-import { thenLayers } from "../../src/chrome/then.ts";
-import { addressOf, place, spotOf } from "../../src/chrome/corner/place.ts";
-import type { Row, Square } from "../../src/chrome/corner/rows.ts";
-import old from "../../src/old/map.json" with { type: "json" };
+import { markLayer } from "../../src/face/chrome/marklayer.ts";
+import { quiet } from "../../src/face/chrome/look.ts";
+import { thenLayers } from "../../src/face/chrome/then.ts";
+import { addressOf, place, spotOf } from "../../src/face/chrome/corner/place.ts";
+import type { Row, Square } from "../../src/face/chrome/corner/rows.ts";
+import old from "../../src/place/old-town/map.json" with { type: "json" };
 
 interface Point {
   x: number;
@@ -239,7 +239,7 @@ for (let y = y0; y <= y1; y += 1)
     }
   }
 writeFileSync(
-  join(here, "src/chrome/corner/rows.json"),
+  join(here, "src/face/chrome/corner/rows.json"),
   `${JSON.stringify({ why: "The layers of look.ts and then.ts as the corner map draws them, with the width of each line at every zoom step of place.json. `split` are the crowded squares that come in four quarters. Written by tools/corner/make.ts.", rows, groups, split })}\n`,
 );
 console.log(

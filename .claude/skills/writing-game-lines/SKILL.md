@@ -22,7 +22,7 @@ Example: "It's five in the morning" could be won from 4 to 8, and played at 7.
 
 ## One cause, one kind
 
-An achievement listens to an event and its kind. Two causes never share a kind: a bullet that counted as a bite gave the zombie one in prison. If the kind is missing, add it to `src/core/happens.ts` first.
+An achievement listens to an event and its kind. Two causes never share a kind: a bullet that counted as a bite gave the zombie one in prison. If the kind is missing, add it to `src/base/core/happens.ts` first.
 
 ## Who hears it
 
@@ -38,6 +38,6 @@ Say what to do and what it is for: the button, then the result ("[R1] to update"
 
 Recording is the last step, since it costs money and fixes the words.
 
-- English and French both final in `src/shell/fr.json`, checked by the same list. French is written, not translated word by word.
-- A claim that can be read out of the words gets a test beside `src/feats/feats.test.ts`, as the hour has.
+- English and French both final in `src/face/shell/fr.json`, checked by the same list. French is written, not translated word by word.
+- A claim that can be read out of the words gets a test beside `src/play/feats/feats.test.ts`, as the hour has.
 - A recorded line that is wrong and cannot be saved by its rule goes on the list of the next recording, in the issue.

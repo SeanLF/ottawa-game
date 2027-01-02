@@ -1,5 +1,5 @@
 import proj4 from "proj4";
-import type { Frame } from "../core/frame";
+import type { Frame } from "../base/core/frame";
 
 const flat = proj4("+proj=utm +zone=18 +ellps=GRS80 +units=m +no_defs");
 export const placed = ({ lng, lat }: Pick<Frame, "lng" | "lat">) => {
