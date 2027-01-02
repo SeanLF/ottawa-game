@@ -3,15 +3,11 @@ import { flashOf } from "../../base/contracts/vehicles.ts";
 import { happen } from "../../base/core/game-events.ts";
 import { uni } from "../../base/core/runtime-globals.ts";
 import { now as skyNow } from "../../base/drawing/shader-nodes/frame-uniforms.ts";
-import { headbeams } from "../../base/drawing/shader-nodes/headlight-beams.ts";
 import type { beacons } from "../../place/nature/sky/beacons.ts";
 import { admired } from "../../place/street/street-life/onlookers.ts";
 import { lampsOf } from "../../place/street/street-life/rescue.ts";
 import type { signals } from "../../place/street/street-life/vehicle-lights.ts";
 import { workLights, works } from "../../place/street/street-life/works.ts";
-import { CUT } from "../people/aboard.ts";
-import { type Passengers, passengers } from "../people/passengers.ts";
-import { seatsFor } from "../people/riding.ts";
 import type { decoratedGlow } from "./decorated-lights.ts";
 import type { fineCars } from "./detailed-cars.ts";
 import { lampColour, lampOfModel } from "./headlights.ts";
@@ -19,6 +15,7 @@ import { tremble } from "./snow-blower.ts";
 import type { spray } from "./snow-spray.ts";
 import rules from "./traffic.json" with { type: "json" };
 import type { TrafficState } from "./traffic-state.ts";
+import type { startCabins } from "./vehicle-cabins.ts";
 import type { Vehicle, Yard } from "./vehicle-renderer.ts";
 import type { Turn } from "./vehicle-turn.ts";
 
@@ -30,18 +27,6 @@ export interface Axes {
   up: THREE.Vector3;
   left: THREE.Vector3;
 }
-
-export const startCabins = (scene: THREE.Scene, most: number) => {
-  const inside: { folk: Passengers | null } = { folk: null };
-  passengers(scene, true)
-    .then((made) => {
-      inside.folk = made;
-    })
-    .catch((e: unknown) => {
-      console.warn("no car passengers", String(e));
-    });
-  return { inside, beam: headbeams(scene, most) };
-};
 
 interface Needs {
   cabins: ReturnType<typeof startCabins>;
@@ -57,11 +42,9 @@ interface Needs {
 
 export const vehicleEffects = (state: TrafficState, needs: Needs) => {
   const { cabins, warns, flashes, glows, throws, fine, street, place, ray } = needs;
-  const { inside, beam } = cabins,
+  const { beam } = cabins,
     beamTint = new THREE.Color(),
-    lean = new THREE.Euler(),
-    seatPlace = new THREE.Matrix4(),
-    seatLocal = new THREE.Matrix4();
+    lean = new THREE.Euler();
   let jammed = -99,
     beams = 0;
   const throwsSnow = ({ ride: r, far }: Turn, make: Vehicle): void => {
@@ -104,19 +87,6 @@ export const vehicleEffects = (state: TrafficState, needs: Needs) => {
     if (!bike && !team && !r.sunk && far < 160 && (r.halt?.as === "patrol" || (r.wails ?? 0) > state.clock || r.call))
       warns.siren(place, (r.yard === street ? fine.beacons(shell, paint) : undefined) ?? lampsOf(r.model));
   };
-  const seats = ({ ride: r, bike, team, far }: Turn, make: Vehicle, slot: number): void => {
-    const { folk } = inside;
-    if (folk && !bike && !team && !r.sunk && far < CUT && fine.smooth(r.kind)) {
-      const taken = seatsFor(make.id, r.own);
-      if (taken.length) {
-        for (const s of taken) {
-          seatLocal.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z);
-          folk.put(seatPlace.multiplyMatrices(place, seatLocal), s.pose, s.seed, false, s.feet);
-        }
-        fine.clear(slot);
-      }
-    }
-  };
   const headlights = ({ ride: r, team, far, lx, ly, za, zb }: Turn, { ahead, up, left }: Axes): void => {
     if (!team && skyNow.night.value > 0.05 && far < 200) {
       const l = Math.hypot(lx, ly) || 1;
@@ -141,9 +111,6 @@ export const vehicleEffects = (state: TrafficState, needs: Needs) => {
     throws.begin();
     beams = 0;
   };
-  const opensCabins = (): void => {
-    inside.folk?.begin();
-  };
   const closes = (jam: number, now: number): void => {
     flashes.end();
     warns.end();
@@ -159,8 +126,5 @@ export const vehicleEffects = (state: TrafficState, needs: Needs) => {
       if (beam.instanceColor) beam.instanceColor.needsUpdate = true;
     }
   };
-  const leavesCabins = (): void => {
-    inside.folk?.end();
-  };
-  return { opens, opensCabins, lights, sirens, seats, headlights, leavesCabins, closes };
+  return { opens, lights, sirens, headlights, closes };
 };

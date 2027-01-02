@@ -43,16 +43,18 @@ export const trafficObstacles = (needs: Needs) => {
     for (const p of world.people()) lay(p.x, p.y, p.z, 0.35, null, p);
     for (const l of world.loose?.() ?? []) lay(l.x, l.y, l.z, l.r, null, null, false, l.stuck);
   };
+  const laysCar = (his: NonNullable<His>): void => {
+    const front = rowOf(me.x, me.y, his.face, his),
+      back = his.joint === undefined ? null : rearOf({ x: me.x, y: me.y, face: his.face }, his.joint);
+    for (const { x, y, r } of front) lay(x, y, NaN, r, null, null, true);
+    if (back) for (const { x, y, r } of rowOf(back.x, back.y, back.face, back)) lay(x, y, NaN, r, null, null, true);
+    if (his.halts)
+      for (const { x, y, r } of barred(me, { ...his, halts: his.halts })) lay(x, y, NaN, r, null, null, true);
+  };
   const laysHis = (his: His): void => {
     if (me.lift < 2.5 && !offered.carried) {
-      if (his) {
-        const front = rowOf(me.x, me.y, his.face, his),
-          back = his.joint === undefined ? null : rearOf({ x: me.x, y: me.y, face: his.face }, his.joint);
-        for (const { x, y, r } of front) lay(x, y, NaN, r, null, null, true);
-        if (back) for (const { x, y, r } of rowOf(back.x, back.y, back.face, back)) lay(x, y, NaN, r, null, null, true);
-        if (his.halts)
-          for (const { x, y, r } of barred(me, { ...his, halts: his.halts })) lay(x, y, NaN, r, null, null, true);
-      } else lay(me.x, me.y, NaN, 0.8, null, null, true);
+      if (his) laysCar(his);
+      else lay(me.x, me.y, NaN, 0.8, null, null, true);
     }
   };
   const laysParked = (): void => {

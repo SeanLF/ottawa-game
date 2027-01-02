@@ -30,15 +30,18 @@ import { WORKS_LIST, type WorkModel, workModel } from "../../place/street/street
 import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
+import { ram } from "../../play/police/ram.ts";
 import type { Loose } from "../people/runaway-horses.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import { busModels } from "../public-transport/bus-takeover.ts";
+import { bikeSight } from "./bike-sight.ts";
 import { bikeWeaving } from "./bike-weaving.ts";
 import { contacts } from "./contact-shadows.ts";
 import { riders as crowd, type Rider } from "./cyclists.ts";
 import { decoratedGlow } from "./decorated-lights.ts";
 import { trafficModels } from "./detailed-car-rules.ts";
 import { fineCars } from "./detailed-cars.ts";
+import { driversLeaving } from "./drivers-leaving.ts";
 import { knockedVehicles } from "./knocked-vehicles.ts";
 import { blank } from "./lane-paths.ts";
 import { parkedVehicles } from "./parked-vehicles.ts";
@@ -57,12 +60,15 @@ import { CELL, GRID, NEWS } from "./traffic-limits.ts";
 import { trafficObstacles } from "./traffic-obstacles.ts";
 import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
+import { vehicleAdvance } from "./vehicle-advance.ts";
+import { startCabins, vehicleCabins } from "./vehicle-cabins.ts";
 import { vehicleCourse } from "./vehicle-course.ts";
 import { vehicleDrawing } from "./vehicle-drawing.ts";
-import { startCabins, vehicleEffects } from "./vehicle-effects.ts";
+import { vehicleEffects } from "./vehicle-effects.ts";
 import { vehicleErrands } from "./vehicle-errands.ts";
 import { vehicleMotion } from "./vehicle-motion.ts";
 import { vehicleNerves } from "./vehicle-nerves.ts";
+import { vehiclePose } from "./vehicle-pose.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { vehicleSpeed } from "./vehicle-speed.ts";
 import { vehicleTurns } from "./vehicle-turn.ts";
@@ -271,7 +277,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
       return true;
     },
   };
-  const { weave } = bikeWeaving({ signs, net, lit, green, world, discs, at, nose, riders, noise });
+  const sight = bikeSight({ world, discs, at, riders });
+  const { weave } = bikeWeaving({ signs, net, lit, green, sight, at, nose, noise });
   const { planUTurn, turned, passes, leaves, views } = passing({
     ways,
     net,
@@ -358,24 +365,28 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const { measure, leaves: departs } = trafficDemand(state, { season, lanesHere, extend, gone });
   const { enterStreets } = trafficArrivals(state, { season, parked, world, free, park, apronParks, arrive });
   const turnOf = vehicleTurns();
-  const { beside2, sweepLitter, reactsAndQuits, queuesImpatiently, takesNerve } = vehicleNerves({
-    riders,
-    world,
-    parked,
-    park,
-    unpark,
-    noise,
-    planUTurn,
-    views,
-    gone,
-  });
+  const { beside2, quits, sweepLitter } = driversLeaving({ riders, world, parked, park, unpark, gone });
+  const { reactsAndQuits, queuesImpatiently, takesNerve } = vehicleNerves({ noise, planUTurn, views, quits });
   const { strict } = patrolStops(state, { chance, rides, ways, noise, shove });
   const { released, runsErrands } = vehicleErrands(state, { yields, strict });
   const { followsCourse } = vehicleCourse(state, { leaves, turned, passes, rejoin, astray, see, weave });
   const { picksPull } = vehicleSpeed(state);
-  const { moves: movesVehicle } = vehicleMotion(state, { world, ways, gone, plough });
+  const { advances } = vehicleAdvance(state, { young, ram });
+  const { moves: movesVehicle } = vehicleMotion(state, { world, ways, gone, plough, advances });
   const effects = vehicleEffects(state, { cabins, warns, flashes, glows, throws, fine, street, place, ray });
-  const painter = vehicleDrawing(state, { riders, contact, effects, fine, world, parked, place, ray, at });
+  const pose = vehiclePose(state, { riders, contact, world, place, ray, at });
+  const seating = vehicleCabins({ cabins, fine, place });
+  const painter = vehicleDrawing(state, {
+    riders,
+    contact,
+    pose,
+    effects,
+    fine,
+    cabins: seating,
+    world,
+    parked,
+    place,
+  });
   const { layObstacles } = trafficObstacles({ rides, parked, discs, world, lay, count, clearLoads });
   const step = (dt: number) => {
     fine.restore();

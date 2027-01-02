@@ -1,12 +1,10 @@
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
-import { young } from "../../play/character/current-character.ts";
-import { ram } from "../../play/police/ram.ts";
 import { spot } from "./lane-paths.ts";
 import * as steer from "./lane-steering.ts";
-import { type Ground, heightOf, type Ride, type Turning, type Way } from "./ride.ts";
+import { type Ground, heightOf, type Turning, type Way } from "./ride.ts";
 import { geared, still } from "./snow-blower.ts";
-import { EASY } from "./traffic-limits.ts";
 import type { TrafficState } from "./traffic-state.ts";
+import type { vehicleAdvance } from "./vehicle-advance.ts";
 import type { Moment, Turn } from "./vehicle-turn.ts";
 import type { vehiclesEntering } from "./vehicles-entering.ts";
 
@@ -25,59 +23,12 @@ interface Needs {
   ways: Way[];
   gone: (k: number) => void;
   plough: ReturnType<typeof vehiclesEntering>["plough"];
+  advances: ReturnType<typeof vehicleAdvance>["advances"];
 }
 
 export const vehicleMotion = (state: TrafficState, needs: Needs) => {
-  const { world, ways, gone, plough } = needs;
+  const { world, ways, gone, plough, advances } = needs;
   const height = (x: number, y: number, up: boolean) => heightOf(world, x, y, up);
-  const recovers = (r: Ride, hit: NonNullable<Ride["hit"]>, dt: number): void => {
-    const stops = Math.exp(-3.2 * dt);
-    hit.x += hit.vx * dt;
-    hit.y += hit.vy * dt;
-    hit.vx *= stops;
-    hit.vy *= stops;
-    if (state.clock < hit.until) {
-      r.v = 0;
-      r.wait = 0;
-    } else {
-      const eases = Math.exp(-0.9 * dt);
-      hit.x *= eases;
-      hit.y *= eases;
-      if (Math.hypot(hit.x, hit.y) < 0.03) r.hit = undefined;
-    }
-  };
-  const changesSpeed = ({ ride: r, rule, stops, eased, pull }: Turn, dt: number): void => {
-    r.v = Math.max(0, r.v + (stops ? Math.min(pull, r.v > eased ? -EASY * 1.25 : pull) : pull) * dt);
-    if (stops && eased < 1 && r.v < 0.3) r.v = 0;
-    if (
-      r.gap < rule.gap * 0.8 &&
-      r.lead < 0.3 &&
-      !((r.blind ?? 0) > state.clock) &&
-      (!r.him || young() || r.v < ram.struck.least)
-    )
-      r.v = Math.min(r.v, r.gap * 0.5);
-    r.gap -= Math.max(0, r.v - r.lead) * dt;
-    r.wait = r.v < 0.25 && !stops ? r.wait + dt : 0;
-  };
-  const advances = ({ ride: r, clear }: Turn, dt: number): void => {
-    const travel = r.collection?.left !== undefined && clear ? Math.min(r.v * dt, r.collection.left) : r.v * dt;
-    r.s += travel;
-    if (r.collection?.left !== undefined) {
-      r.collection.left = Math.max(0, r.collection.left - travel);
-      if (clear && r.collection.left === 0) r.v = 0;
-    }
-  };
-  const drives = (turn: Turn, { dt }: Moment): void => {
-    const { ride: r } = turn,
-      { hit } = r;
-    turn.hit = hit;
-    if (r.free) r.v = Math.max(0, r.free.m.vx * Math.cos(r.free.m.face) + r.free.m.vy * Math.sin(r.free.m.face));
-    else if (!r.turn) {
-      changesSpeed(turn, dt);
-      if (hit) recovers(r, hit, dt);
-      advances(turn, dt);
-    }
-  };
   const swerves = ({ ride: r, bike, a, b }: Turn, dt: number): void => {
     if (bike) {
       const looking = state.clock - r.turned < (r.peek > 0 ? 0.55 : 0.25);
@@ -153,7 +104,7 @@ export const vehicleMotion = (state: TrafficState, needs: Needs) => {
   };
   const moves = (turn: Turn, moment: Moment): boolean => {
     const { ride: r, drawn, path: p, tail, head } = turn;
-    drives(turn, moment);
+    advances(turn, moment);
     turn.a = spot(p, Math.max(0, r.s + (drawn ? 0 : r.rear * 0.62)), 1, tail);
     turn.b = spot(p, r.s + (drawn ? (drawn.pin ?? drawn.horse) : r.front * 0.62), 1, head);
     swerves(turn, moment.dt);

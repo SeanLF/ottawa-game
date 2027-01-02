@@ -58,8 +58,8 @@
       "imports": 88
     },
     "src/life/traffic/traffic.ts": {
-      "lines": 1470,
-      "imports": 79
+      "lines": 533,
+      "imports": 66
     }
   }
 }

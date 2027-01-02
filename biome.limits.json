@@ -616,20 +616,14 @@
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
         "src/play/police/vehicle-impacts.ts",
-        "src/life/traffic/traffic-season.ts",
-        "src/life/traffic/traffic-arrivals.ts",
+        "src/life/traffic/bike-sight.ts",
         "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts",
-        "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts",
-        "src/life/traffic/bike-weaving.ts",
-        "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts",
+        "src/life/traffic/vehicle-advance.ts",
         "src/life/traffic/vehicle-course.ts",
+        "src/life/traffic/vehicle-errands.ts",
         "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts",
-        "src/life/traffic/vehicle-drawing.ts",
-        "src/life/traffic/vehicle-effects.ts"
+        "src/life/traffic/vehicle-nerves.ts",
+        "src/life/traffic/vehicle-speed.ts"
       ],
       "linter": {
         "rules": {
@@ -984,21 +978,7 @@
         "src/play/police/leaving-vehicles.ts",
         "src/play/police/taking-vehicles.ts",
         "src/play/police/traffic-offences.ts",
-        "src/play/police/vehicle-impacts.ts",
-        "src/life/traffic/traffic-season.ts",
-        "src/life/traffic/traffic-arrivals.ts",
-        "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts",
-        "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts",
-        "src/life/traffic/bike-weaving.ts",
-        "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts",
-        "src/life/traffic/vehicle-course.ts",
-        "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts",
-        "src/life/traffic/vehicle-drawing.ts",
-        "src/life/traffic/vehicle-effects.ts"
+        "src/play/police/vehicle-impacts.ts"
       ],
       "linter": {
         "rules": {
@@ -1306,20 +1286,7 @@
         "tools/models/trains.ts",
         "src/life/traffic/vehicles-entering.ts",
         "src/play/police/leaving-vehicles.ts",
-        "src/life/traffic/traffic-season.ts",
-        "src/life/traffic/traffic-arrivals.ts",
-        "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts",
-        "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts",
-        "src/life/traffic/bike-weaving.ts",
-        "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts",
-        "src/life/traffic/vehicle-course.ts",
-        "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts",
-        "src/life/traffic/vehicle-drawing.ts",
-        "src/life/traffic/vehicle-effects.ts"
+        "src/life/traffic/bike-sight.ts"
       ],
       "linter": {
         "rules": {
@@ -1414,21 +1381,7 @@
         "src/play/character/mesh-joining.ts",
         "src/interface/hud/character-creator.tsx",
         "tools/models/buses.ts",
-        "tools/models/ploughs.ts",
-        "src/life/traffic/traffic-season.ts",
-        "src/life/traffic/traffic-arrivals.ts",
-        "src/life/traffic/traffic-demand.ts",
-        "src/life/traffic/vehicle-turn.ts",
-        "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts",
-        "src/life/traffic/bike-weaving.ts",
-        "src/life/traffic/patrol-stops.ts",
-        "src/life/traffic/vehicle-errands.ts",
-        "src/life/traffic/vehicle-course.ts",
-        "src/life/traffic/vehicle-motion.ts",
-        "src/life/traffic/vehicle-speed.ts",
-        "src/life/traffic/vehicle-drawing.ts",
-        "src/life/traffic/vehicle-effects.ts"
+        "tools/models/ploughs.ts"
       ],
       "linter": {
         "rules": {
