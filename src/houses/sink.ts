@@ -55,13 +55,13 @@ const look = (names: string[]) => {
   return k / steps;
 };
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth"): Tone => {
+export const dyed = (hex: string, made: Face["wall"]["made"] | "cloth" | "slate"): Tone => {
   const n = Number.parseInt(hex.slice(1), 16);
   return [
     linear((n >> 16) / 255),
     linear(((n >> 8) & 255) / 255),
     linear((n & 255) / 255),
-    look(made === "cloth" ? ["cloth"] : NAMES[made]),
+    look(made === "cloth" || made === "slate" ? [made] : NAMES[made]),
   ];
 };
 export const dim = ([r, g, b, l]: Tone, by: number): Tone => [r * by, g * by, b * by, l];

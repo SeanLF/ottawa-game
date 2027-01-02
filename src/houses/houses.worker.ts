@@ -1,6 +1,6 @@
 import { init } from "@matthewjacobson/str8";
 import { house, needsBones } from "./house.ts";
-import { elderly, learn, teachersOf } from "./learn.ts";
+import { elderly, learn, teachersOf, parted } from "./learn.ts";
 import { offices, roomsOf, type Shop, type Site } from "./lot.ts";
 import type { Board } from "../buildings/signboard.ts";
 import { stacks } from "../old/stack.ts";
@@ -32,7 +32,7 @@ export interface Made {
 interface Known {
   turn: number;
   aged: boolean;
-  list: { site: Site; row: Row; rooms: ReturnType<typeof roomsOf>[number] }[];
+  list: { site: Site; row: Row; learned: boolean; rooms: ReturnType<typeof roomsOf>[number] }[];
 }
 const taughtBy = (list: readonly Row[], kinds: Kinds | null) => {
   const teachers = teachersOf(list);
@@ -61,7 +61,7 @@ const crowned = ({ rings }: Site, { top }: Site["rings"][number]): boolean =>
   skeletal = ({ site, row }: Known["list"][number]): boolean =>
     site.rings.some((ring, k) => needsBones({ row, ring, shut: site.shut[k], crown: crowned(site, ring) }));
 const build = (
-  { site, site: { rings, shut, seed, at, kind, top }, row, rooms }: Known["list"][number],
+  { site, site: { rings, shut, seed, at, kind, top }, row, learned, rooms }: Known["list"][number],
   form: Form,
   aged: boolean,
 ): Built[] =>
@@ -69,7 +69,7 @@ const build = (
     sink: (offices({ kind, top, seed }) ? worked : (h: Sink) => h)(
       smoking(
         house({
-          row,
+          row: learned ? parted(row, ring, rings) : row,
           ring,
           crown: crowned(site, ring),
           shut: shut[k],
@@ -130,6 +130,7 @@ self.addEventListener("message", async ({ data: told }: MessageEvent<Told>) => {
                 byOwn.get(site.own) ??
                 (stood(site.own) ? learn(site, old, all[k]) : learn(site, teachers, all[k], told.aged ? null : kinds)),
             ),
+            learned: !site.row && !byOwn.has(site.own),
             rooms: all[k],
           },
         ],
