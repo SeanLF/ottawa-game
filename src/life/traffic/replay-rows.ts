@@ -1,12 +1,9 @@
-import { createHash } from "node:crypto";
 import * as THREE from "three";
+import { textOf as text } from "../../base/replay/digest.ts";
 import type { Ride, Traffic } from "./traffic.ts";
 
 export type Row = [who: string, fields: string[]];
 export const FIELDS = ["x", "y", "z", "heading", "speed", "along", "state", "drawn"] as const;
-const text = (v: unknown): string =>
-  JSON.stringify(v, (_, n) => (typeof n === "number" && Number.isFinite(n) ? Math.round(n * 1e6) / 1e6 + 0 : n)) ?? "";
-
 const matrix = new THREE.Matrix4(),
   colour = new THREE.Color();
 const drawn = (r: Ride): unknown => {
@@ -58,5 +55,3 @@ export const rowsOf = (t: Traffic, out: unknown): Row[] => [
   only("sounds and calls out", out),
 ];
 const only = (who: string, what: unknown): Row => [who, FIELDS.map((_, k) => (k === 0 ? text(what) : ""))];
-export const digest = (what: string, long: number): string =>
-  createHash("sha256").update(what).digest("base64url").slice(0, long);
