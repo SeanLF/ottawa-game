@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Release a lane to the private link once every check passes: mise run land <lane>"
+set -euo pipefail
+bash tools/ship/land.sh "$@"
