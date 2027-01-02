@@ -11,7 +11,6 @@ import { lights } from "../../interface/hud/beacon-state.ts";
 import { learning } from "../../interface/hud/tutorial-state.ts";
 import { HELI } from "../../life/aircraft/helicopter-kinds.ts";
 import { jet, jets } from "../../life/aircraft/parked-aircraft.ts";
-import { dents } from "../../life/damage/dents-and-panes.ts";
 import { aftermath } from "../../life/people/aftermath.ts";
 import { rowOf } from "../../life/people/clothes.ts";
 import type { Folk, Order, Person } from "../../life/people/person.ts";
@@ -51,6 +50,7 @@ import { kit } from "../shops/owned-items.ts";
 import { blastVictims } from "./blast-victims.ts";
 import { burningVehicles, fires } from "./burning-vehicles.ts";
 import { makeOf } from "./car-makes.ts";
+import { cruiserHooks } from "./cruiser-hooks.ts";
 import { cruisers } from "./cruisers.ts";
 import { damage } from "./damage.ts";
 import { behindIt, mayGo, table as stays } from "./despawn-rules.ts";
@@ -59,6 +59,7 @@ import { drones } from "./drones.ts";
 import { shelf } from "./garage-storage.ts";
 import { guards } from "./guards.ts";
 import { health } from "./health.ts";
+import { horseFreeing } from "./horse-freeing.ts";
 import { keeps } from "./jail-timer.ts";
 import { drones as fleet, rules } from "./law.ts";
 import { wanted } from "./law-enforcement.ts";
@@ -67,11 +68,13 @@ import { medics } from "./medics.ts";
 import { nearestTo } from "./nearest.ts";
 import { oath } from "./officer-costume.ts";
 import { launches } from "./police-boat.ts";
+import { policeDeeds } from "./police-deeds.ts";
 import { nothingStolen } from "./protected-places.ts";
-import { type Body, leapt, ram, WRECK, wears } from "./ram.ts";
+import { type Body, leapt, ram, WRECK } from "./ram.ts";
 import { build } from "./ride-build.ts";
 import { changes, fits, KINDS, type Stand, waiting } from "./ride-stands.ts";
 import { kept, keeps as notes, read as readUnder, write as writeUnder } from "./saved-ride.ts";
+import { stealableOffers } from "./stealable-offers.ts";
 import { empty, minded, modelOf, mountOf, thing } from "./stealable-things.ts";
 import { takingVehicles } from "./taking-vehicles.ts";
 import { theftEvents } from "./theft-events.ts";
@@ -81,7 +84,7 @@ import type { Left, Loose, Prize, Site } from "./theft-types.ts";
 import { hoist } from "./tow-lift.ts";
 import { trafficOffences } from "./traffic-offences.ts";
 import { hittable, vehicleImpacts } from "./vehicle-impacts.ts";
-import { beside, meant, rides, type Spot } from "./vehicle-theft.ts";
+import { meant, rides, type Spot } from "./vehicle-theft.ts";
 import { byGrave, GRAVE } from "./war-memorial.ts";
 import { armed } from "./weapon-reactions.ts";
 
@@ -95,9 +98,7 @@ const REMINDS = 7,
   GUIDES = 7,
   EMPTY: Board = { counts: [], sight: "off", hits: 0, hurts: 0, line: "", again: false };
 const PUT_OUT = 0.4,
-  BROKE = 30,
   NOSED = 0.5,
-  ACCIDENTS = new Set(["ran", "knocked", "killed", "bump", "crowd"]),
   ROOMS = new Set(["riding", "fighter", "dogfight", "armed", "wheel", "thumb", ...Object.keys(register)]);
 export const taking = (
   site: Site,
@@ -165,18 +166,7 @@ export const taking = (
     });
   const roams = (): boolean => world.get().game === "none";
 
-  const did = (...deed: Parameters<typeof law.did>): void => {
-    if (minded() && !(learning.on && ACCIDENTS.has(deed[0])) && (deed[0] === "memorial" || !oath())) law.did(...deed);
-  };
-
-  const broken = (deed: "sign" | "lamp" | "signal" | "fence" | "thing" | "mailbox" | "window" | "vehicle"): void => {
-    const t = uni.uT.value;
-    if (oath()) return;
-    if (t - broke > BROKE) {
-      broke = t;
-      law.did(deed, false);
-    } else law.notes(deed);
-  };
+  const { did, broken } = policeDeeds({ law, lesson: learning });
   const dented = damage(site, {
     robbed: state.robbed,
     bills: (car, cost, meant) => {
@@ -198,41 +188,7 @@ export const taking = (
   const same = (a: Prize | null, b: Prize): boolean => a !== null && thing(a) === thing(b);
   const motorOf = (model: string) =>
     rows[rides.takes[model]?.ride as Vehicle]?.found ? (site.street()?.make(model) ?? null) : null;
-  const side = (at: Spot, dx: number, dy: number, body: { front: number; rear: number; wide: number } | null): Spot =>
-    body ? beside(at, dx, dy, body, me) : { x: at.x, y: at.y };
-  const offers = (): Prize[] => {
-    const street = site.street(),
-      open = (model: string): boolean => model in rides.takes && (!workModel(model) || cityOf(world.get().style).works);
-    return [
-      ...(street?.ready(busTake.coach.id) ? Array.from(buses(me.x, me.y), (bus) => ({ x: bus.x, y: bus.y, bus })) : []),
-      ...(street
-        ? [
-            ...street.rides
-              .filter(
-                (r) =>
-                  open(r.model) &&
-                  (r.rider ? !r.rider.child && !rowOf(street.who(r)).spared : r.yard !== null && !r.team?.gone),
-              )
-              .map((ride) => ({
-                ...side(ride, ride.dx, ride.dy, ride.rider ? null : ride),
-                ride,
-                ...(ride.team && { reach: rides.kerb }),
-              })),
-            ...street.parked
-              .filter((s) => open(s.model) && !state.wrecks.has(s))
-              .map((stands) => ({
-                ...side(stands, Math.cos(stands.face), Math.sin(stands.face), motorOf(stands.model)),
-                stands,
-              })),
-          ]
-        : []),
-      ...site
-        .machines()
-        .filter((m) => typeof m.his !== "function" && open(m.fleet))
-        .map((small) => ({ ...side(small, small.dx, small.dy, small), small })),
-      ...(site.crowd()?.herd ?? []).map((loose) => ({ x: loose.x, y: loose.y, loose })),
-    ];
-  };
+  const offers = stealableOffers(state, { site, buses, motorOf });
   const robs = (p: Prize): boolean =>
     me.dream <= 0 && !empty(p) && !p.loose && known(thing(p)) === undefined && (nothingStolen(me) || oath());
   const far = (p: Spot): boolean => Math.hypot(p.x - me.x, p.y - me.y) > GONE;
@@ -297,17 +253,7 @@ export const taking = (
 
   const hoofs: Ride[] = [];
 
-  const frees = (horse: object, way: number): boolean => {
-    const street = site.street(),
-      r = street?.rides.find(({ team }) => team === horse),
-      b = r ? street?.unhitch(r, way) : null;
-    if (!b) return false;
-    site.crowd()?.herd.push(b);
-    state.sound.whinny(heard(b, me));
-    for (let k = 0; k < 6; k += 1)
-      state.sound.hooves(heard({ x: b.x + Math.cos(way) * k * 5, y: b.y + Math.sin(way) * k * 5 }, me), 0.4 + k * 0.4);
-    return true;
-  };
+  const frees = horseFreeing(state, { site });
 
   const strong = hoist({
     street: () => site.street() ?? null,
@@ -380,31 +326,13 @@ export const taking = (
   });
   const events = theftEvents(state, { site, law, lesson: learning, did, broken, suffers, bodyOf });
   onHappen(events);
-  const SHOVED = 0.6;
-  const cops = cruisers(site, {
-    pops: () => {
-      if (worn.flat) return;
-      worn.flat = true;
-      if (taken.now) taken.now.flat = true;
-      note({ symbol: "", says: "Flat tires. Find another car" }, SHOW * 2);
-    },
-    driver: state.robbed.driver,
-    enlist: state.robbed.enlist,
-    dents: (ride, into) => {
-      dents(ride, me, into);
-    },
-    hurts: (into) => {
-      const { ride } = state.last;
-      if (ride) suffers(wears(build(ride as Vehicle), into) * SHOVED, into);
-    },
-  });
+  const cops = cruisers(site, cruiserHooks(state, { suffers }));
 
   alarm.on(blastVictims(state, { site, law }));
 
   let flown: readonly Spot[] = [],
     noticed = -99,
-    singed = -99,
-    broke = -99;
+    singed = -99;
   const { minds, tested } = trafficOffences(state, { site, law, leave, posts, did });
 
   const of = (p: Person): Order | null => {
