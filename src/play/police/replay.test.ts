@@ -11,16 +11,18 @@ import { here } from "../../life/traffic/replay-page.ts";
 const KEPT = new URL("replay.json", import.meta.url),
   RUN = fileURLToPath(new URL("replay-run.ts", import.meta.url)),
   RENEW = "RENEW=1 node --test src/play/police/replay.test.ts",
-  SHARES = Math.max(1, Math.min(6, availableParallelism() - 2));
+  AT_ONCE = Math.max(1, Math.min(6, availableParallelism() - 2));
 
 interface Kept {
   data: string;
   scenes: Record<string, string[]>;
 }
-interface Share {
+interface Played {
+  name: string;
+  scenes: number;
   data: string[];
   fields: string[];
-  scenes: Record<string, string[]>;
+  seconds: string[];
 }
 
 const differs = (fields: readonly string[], was: string[] | undefined, now: string[], name: string): string | null => {
@@ -29,20 +31,28 @@ const differs = (fields: readonly string[], was: string[] | undefined, now: stri
   const wrong = fields.filter((_, f) => was?.[second]?.[f] !== now[second][f]).join(", ");
   return `${name}, second ${second + 1}: differs in ${wrong}`;
 };
-const runs = async (share: number): Promise<Share> => {
-  const { stdout } = await promisify(execFile)(process.execPath, [RUN, String(share), String(SHARES)], {
-    maxBuffer: 1 << 26,
-  });
+const plays = async (scene: number): Promise<Played> => {
+  const { stdout } = await promisify(execFile)(process.execPath, [RUN, String(scene)], { maxBuffer: 1 << 26 });
   return JSON.parse(stdout.trimEnd().split("\n").at(-1) ?? "");
+};
+const playsAll = async (): Promise<Played[]> => {
+  const first = await plays(0),
+    played = [first],
+    waiting = Array.from({ length: first.scenes - 1 }, (_, k) => k + 1),
+    worker = async (): Promise<void> => {
+      for (let scene = waiting.shift(); scene !== undefined; scene = waiting.shift()) played.push(await plays(scene));
+    };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  return played;
 };
 
 test("theft and pursuit happen as they did before", { skip: !here }, async () => {
   const renew = process.env.RENEW === "1",
     kept: Kept = renew ? { data: "", scenes: {} } : JSON.parse(readFileSync(KEPT, "utf8")),
-    shares = await Promise.all(Array.from({ length: SHARES }, (_, k) => runs(k))),
-    scenes = shares.flatMap((s) => Object.entries(s.scenes)).sort(([a], [b]) => a.localeCompare(b)),
+    played = await playsAll(),
+    scenes = played.map(({ name, seconds }) => [name, seconds] as const).sort(([a], [b]) => a.localeCompare(b)),
     made: Kept = {
-      data: digest([...new Set(shares.flatMap((s) => s.data))].sort().join("\n"), 16),
+      data: digest([...new Set(played.flatMap((one) => one.data))].sort().join("\n"), 16),
       scenes: Object.fromEntries(scenes),
     };
   if (renew) {
@@ -51,7 +61,7 @@ test("theft and pursuit happen as they did before", { skip: !here }, async () =>
   }
   assert.equal(made.data, kept.data, `the city data or vehicle models in the workshop changed; renew: ${RENEW}`);
   assert.deepEqual(Object.keys(made.scenes), Object.keys(kept.scenes), `other scenes; renew: ${RENEW}`);
-  const faults = scenes.map(([name, now]) => differs(shares[0].fields, kept.scenes[name], now, name)).filter(Boolean);
+  const faults = scenes.map(([name, now]) => differs(played[0].fields, kept.scenes[name], now, name)).filter(Boolean);
   assert.deepEqual(
     faults.slice(0, 8),
     [],

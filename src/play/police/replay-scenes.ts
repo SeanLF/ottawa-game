@@ -19,5 +19,4 @@ export const replay = async (scene: Scene, tell: (fields: [name: string, state: 
     await stage.loads();
     tell(rows[0].map((_, f) => [fieldOf(f), rows.map((r) => r[f]).join()]));
   }
-  stage.close();
 };
