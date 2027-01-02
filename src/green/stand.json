@@ -2,7 +2,7 @@
   "forms": {
     "broad": { "leaf": "oak", "bark": "oak", "evergreen": 0, "look": "grown", "shade": 1 },
     "tall": { "leaf": "ash", "bark": "oak", "evergreen": 0, "look": "grown", "shade": 1 },
-    "cone": { "leaf": "pine", "bark": "pine", "evergreen": 1, "look": "grown", "shade": 1 },
+    "spruce": { "leaf": "pine", "bark": "pine", "evergreen": 1, "look": "spruce", "shade": 0.3 },
     "small": { "leaf": "ash", "bark": "willow", "evergreen": 0, "look": "grown", "shade": 1 },
     "maple": { "leaf": "maple", "bark": "oak", "evergreen": 0, "look": "maple", "shade": 0.3 }
   },
@@ -15,7 +15,7 @@
     "locust": "tall",
     "birch": "small",
     "bloom": "small",
-    "spruce": "cone"
+    "spruce": "spruce"
   },
   "variants": [0, 1],
   "levels": {

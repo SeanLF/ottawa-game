@@ -7,6 +7,7 @@ import shapes from "../../public/trees/shapes.json" with { type: "json" };
 import { KINDS } from "../green/kinds.ts";
 import { details, type Form, forms, table } from "../green/stand.ts";
 import { cards } from "../packed/cards.ts";
+import grown from "../green/shape.json" with { type: "json" };
 import rules from "./crown.json" with { type: "json" };
 import { type Card, cardsOf, trianglesIn, type Seen, seenCrown } from "./crown.ts";
 
@@ -55,21 +56,37 @@ for (const form of forms)
     for (const key of ["gaps", "apart", "jump"] as const)
       assert.ok(worst[key] <= limit[key], `${form} ${key} ${worst[key].toFixed(3)}, at most ${limit[key]}`);
   });
-test("the maple draws no more triangles at any distance than the oak form that it took the place of", async () => {
-  for (const variant of table.variants)
-    for (const level of details)
-      for (const part of ["leaf", "wood"]) {
-        const [now, was] = await Promise.all(
-          ["maple", "broad"].map((form) => trianglesIn(fileOf(`stand-${form}.glb`), `${variant}-${level}-${part}`)),
-        );
-        assert.ok(now <= was, `${variant} ${level} ${part}: ${now}, before ${was}`);
-      }
+test("a crown that grows to a tip still has it far away", async () => {
+  for (const [form, row] of Object.entries(grown))
+    if ("tip" in row)
+      for (const variant of table.variants)
+        for (const level of details) {
+          const { point } = seenCrown(
+            await cardsOf(fileOf(`stand-${form}.glb`), `${variant}-${level}-leaf`, wideOf(form as Form)),
+          );
+          assert.ok(point <= rules.tip, `${form} ${variant} ${level} ${point.toFixed(3)}, at most ${rules.tip}`);
+        }
 });
-test("the maple brings little to load and little to hold", () => {
+for (const [form, former] of Object.entries(rules.was))
+  test(`the ${form} draws no more triangles at any distance than the form that it took the place of`, async () => {
+    for (const variant of table.variants)
+      for (const level of details) {
+        const [now, was] = await Promise.all(
+          [form, former].map(async (name) => {
+            const [leaf, wood] = await Promise.all(
+              ["leaf", "wood"].map((part) => trianglesIn(fileOf(`stand-${name}.glb`), `${variant}-${level}-${part}`)),
+            );
+            return { leaf, all: leaf + wood };
+          }),
+        );
+        assert.ok(now.leaf <= was.leaf && now.all <= was.all, `${variant} ${level}: ${now.all}, before ${was.all}`);
+      }
+  });
+test("a grown form brings little to load, and the maple little to hold", () => {
   const held = cards.beside
     .map((name) => read(new Uint8Array(readFileSync(fileOf(`${name}.ktx2`)))))
     .flatMap(({ levels, pixelWidth }) => levels.map((_, k) => Math.ceil(Math.max(1, pixelWidth >> k) / 4) ** 2 * 16))
     .reduce((a, b) => a + b, 0);
   assert.ok(held <= rules.pictures, `${held}`);
-  assert.ok(statSync(fileOf("stand-maple.glb")).size <= rules.model);
+  for (const form of Object.keys(grown)) assert.ok(statSync(fileOf(`stand-${form}.glb`)).size <= rules.model, form);
 });

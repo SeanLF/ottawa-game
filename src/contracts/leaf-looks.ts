@@ -24,11 +24,13 @@ const number = z.number(),
       tree: number,
     }),
     under: z.strictObject({ from: number, to: number, tint: rgb }),
-    autumn: z.strictObject({
-      light: z.tuple([number, number]),
-      turn: z.strictObject({ sky: number, high: number, tone: number, tree: number, late: number }),
-      ramp: z.array(z.tuple([number, rgb])).min(2),
-    }),
+    autumn: z
+      .strictObject({
+        light: z.tuple([number, number]),
+        turn: z.strictObject({ sky: number, high: number, tone: number, tree: number, late: number }),
+        ramp: z.array(z.tuple([number, rgb])).min(2),
+      })
+      .optional(),
   });
 export type LeafLook = z.infer<typeof schema>;
 export type LeafName = keyof typeof raw;
