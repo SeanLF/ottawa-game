@@ -17,7 +17,7 @@ export const brolly = (tone: () => V3, shape: () => Placed): Surface =>
         own = attribute<"vec4">("own", "vec4"),
         cloth = step(ink.a.sub(0.502).abs(), 0.03),
         under = cloth.mul(step(normalGeometry.y, 0)),
-        night = reference("value", "float", uni.uNight) as unknown as Node<"float">,
+        night = reference("value", "float", uni.uNight),
         pale = step(CLEAR, dot(own.rgb, vec3(0.3, 0.6, 0.1))),
         weave = mod(screenCoordinate.x.floor().add(screenCoordinate.y.floor()), 2);
       return {
@@ -25,8 +25,8 @@ export const brolly = (tone: () => V3, shape: () => Placed): Surface =>
         tone: tone(),
         shape,
         shine: brollySheen(cloth.sub(under), uni.uWet),
-        glow: tone().mul(under).mul(night.oneMinus()).mul(THROUGH) as unknown as V3,
-        hole: float(1).sub(pale.mul(cloth).mul(weave)) as unknown as Node<"float">,
+        glow: tone().mul(under).mul(night.oneMinus()).mul(THROUGH),
+        hole: float(1).sub(pale.mul(cloth).mul(weave)),
       };
     },
     THREE.DoubleSide,

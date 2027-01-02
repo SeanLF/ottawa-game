@@ -2,7 +2,6 @@ import { holder } from "../core/holder.ts";
 import type { GunId } from "../games/zombies/guns.ts";
 import { PMREMGenerator, WebGLRenderer } from "three";
 import * as THREE from "three/webgpu";
-import type { Node } from "three/webgpu";
 import { attribute, float, uniform } from "three/tsl";
 import { now } from "../draw/blocks/now.ts";
 import { Surface } from "../draw/blocks/surface.ts";
@@ -127,7 +126,7 @@ const painted = async (ids: string[], paints: string[], turns: [turn: number, ti
   await lightNodes();
   return sheet(
     models.flatMap(({ scene }, k) => {
-      const paint = uniform(new THREE.Color(paints[k % paints.length])) as unknown as Node<"vec3">;
+      const paint = uniform(new THREE.Color(paints[k % paints.length]));
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         o.material = new Surface("painted", () => {
@@ -137,13 +136,10 @@ const painted = async (ids: string[], paints: string[], turns: [turn: number, ti
               .sub(0.25)
               .abs()
               .lessThan(0.1)
-              .select(
-                float(0.06),
-                ink.a.sub(0.5).abs().lessThan(0.1).select(float(0.3), float(0.7)),
-              ) as unknown as Node<"float">;
+              .select(float(0.06), ink.a.sub(0.5).abs().lessThan(0.1).select(float(0.3), float(0.7)));
           return {
             look: "plastic",
-            pixel: tinted.select(ink.rgb.mul(paint), ink.rgb) as unknown as Node<"vec3">,
+            pixel: tinted.select(ink.rgb.mul(paint), ink.rgb),
             rough,
             metal: float(0.05),
           };
@@ -227,10 +223,7 @@ const riding = async (
     me.y = 0;
     crowd.tip(r, place.makeTranslation(r.x, 0, 0));
     yard.cars.setGeometryIdAt(slot, yard.shapeAt[r.kind * 2 + (lift > 30 ? 1 : 0)]).setMatrixAt(slot, place);
-    yard.cars.setColorAt(
-      slot,
-      new THREE.Vector4(packed(r.paint), 0.3, Math.atan(bend), crowd.wind(r)) as unknown as THREE.Color,
-    );
+    yard.cars.setColorAt(slot, new THREE.Vector4(packed(r.paint), 0.3, Math.atan(bend), crowd.wind(r)));
     yard.cars.setVisibleAt(slot, true);
     crowd.show(r, place);
   });
@@ -333,7 +326,7 @@ const bus = async (
       coach(
         scene,
         sections.find((s) => s.id === id) as Section,
-        { map: dots, cells: new THREE.Vector2(1, 1) } as unknown as Parameters<typeof coach>[2],
+        { map: dots, cells: new THREE.Vector2(1, 1) },
         [kind.front + kind.pivots[k][0], kind.long],
         12,
       ),
@@ -381,13 +374,7 @@ const fleet = async (load = 0.6, month = 1, away = rules.folk) => {
     sections = await fetch("/models/rides/transit.json").then((r) => r.json() as Promise<Section[]>),
     place = new THREE.Matrix4(),
     dots = holder(0, 0, 0, 255),
-    own = await coach(
-      scene,
-      sections[0],
-      { map: dots, cells: new THREE.Vector2(1, 1) } as unknown as Parameters<typeof coach>[2],
-      [kind.front, kind.long],
-      12,
-    ),
+    own = await coach(scene, sections[0], { map: dots, cells: new THREE.Vector2(1, 1) }, [kind.front, kind.long], 12),
     camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 400),
     gl = legacy.getContext(),
     px = new Uint8Array(4);
