@@ -71,7 +71,7 @@ WALLS.push(
   ),
   footprint({ a: [-3, -2.7], b: [-1.3, -2.7] }, 0.4),
 );
-export const folly = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const folly = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, FRAME),
     pale = [0.58, 0.58, 0.53],
     mortar = [0.32, 0.33, 0.29];

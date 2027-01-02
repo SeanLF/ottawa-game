@@ -63,7 +63,7 @@ const front = (long: number, back: boolean) =>
   }).flat();
 const rows = (long: number, bays: number) =>
   Array.from({ length: bays }, (_, k) => above(((k + 0.5) * long) / bays)).flat();
-export const stewart = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const stewart = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(-59.5, [725.5, 542.4])),
     sides = sidesOf(RING),
     wall = (k: number, skins: Skin[], holes: ReturnType<typeof pane>[] = []) =>

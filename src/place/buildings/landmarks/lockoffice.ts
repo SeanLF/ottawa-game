@@ -92,7 +92,7 @@ const round = (
   rise: more.rise ?? rise,
 });
 
-export const lockoffice = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const lockoffice = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, {
       ...FRAME,
       place: (p: Point): Point => {

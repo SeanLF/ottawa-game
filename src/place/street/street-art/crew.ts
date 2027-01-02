@@ -12,7 +12,7 @@ const REACH = 0.2,
   BODY = { w: 0.25, h: 0.36 },
   ELBOW = 0.95,
   BUSY = 0.55;
-export const crewOf = ({ x, y, rank, marks }: Group, drawings: readonly Drawing[], { stone, free }: Paving): Hand[] => {
+export const crewOf = ({ rank, marks }: Group, drawings: readonly Drawing[], { stone, free }: Paving): Hand[] => {
   if (rank > BUSY) return [];
   const luck = (k: number) => fraction(rank * 7919, k + 1),
     boxes = marks.map((m) => boxOf(m, drawings)),

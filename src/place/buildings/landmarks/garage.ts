@@ -27,7 +27,7 @@ const PALE = [0.4, 0.39, 0.36],
   none = [0, 0, 1e6, 0];
 export const garage = (s: Sheet, fine: boolean) => {
   const way = [...OPEN, ...DEEP],
-    left = way.map((p, k) => {
+    left = way.map((_p, k) => {
       const [a, b] = [way[Math.max(0, k - 1)], way[Math.min(way.length - 1, k + 1)]],
         d = unit([b[0] - a[0], b[1] - a[1], 0]);
       return [-d[1], d[0]];

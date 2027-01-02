@@ -29,7 +29,7 @@ export const WALLS = [
     [-0.2, 0.6],
   ].map(([u, v]) => at(u, v, 0).slice(0, 2)),
 ];
-export const navy = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const navy = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     low = 4.05,
     high = 6.45,

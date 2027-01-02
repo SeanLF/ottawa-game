@@ -282,7 +282,7 @@ for (const [name, take] of Object.entries(takes as Record<string, CrouchTake>)) 
     (passes * seconds).toFixed(2),
     "foot down",
     z
-      .map(([l, r], k) =>
+      .map(([l, r]) =>
         l.y <= sole + 0.012 && r.y > sole + 0.012 ? "l" : r.y <= sole + 0.012 && l.y > sole + 0.012 ? "r" : "-",
       )
       .join(""),

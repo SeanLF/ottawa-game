@@ -41,7 +41,7 @@ test("a high bank halfway along one edge is no bridge end, so nothing is walled 
   assert.equal(abutments(ring).filter((m) => m.front).length, 2);
 });
 test("the wall under a bridge end never stands out of the road, also where the road dips between its edges", () => {
-  const dip = (x: number, y: number) => 10 - 0.6 * Math.sin((Math.PI * y) / 12),
+  const dip = (_x: number, y: number) => 10 - 0.6 * Math.sin((Math.PI * y) / 12),
     wall = hidden(
       [
         [20, 0, 10, 2],

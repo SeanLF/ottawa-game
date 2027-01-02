@@ -198,7 +198,7 @@ export const kit = (built: Built) => {
   return { material, stretch, box, flat, tube, lamp, tileOf };
 };
 
-const fallback = (built: Built, tools: ReturnType<typeof kit>, id: string): THREE.Group => {
+const fallback = (tools: ReturnType<typeof kit>, id: string): THREE.Group => {
   const group = new THREE.Group(),
     row = cfg.shapes[id] ?? { size: [0.6, 0.6, 0.6], surface: "wood-planks" },
     [w, h, d] = row.size;
@@ -243,7 +243,7 @@ const template = (built: Built, id: string): Promise<THREE.Group> | null => {
 
 const model = async (built: Built, tools: ReturnType<typeof kit>, id: string): Promise<THREE.Group> => {
   const loading = template(built, id);
-  if (!loading) return fallback(built, tools, id);
+  if (!loading) return fallback(tools, id);
   try {
     const group = (await loading).clone(true);
     group.traverse((object) => {
@@ -255,7 +255,7 @@ const model = async (built: Built, tools: ReturnType<typeof kit>, id: string): P
     group.name = id;
     return group;
   } catch {
-    return fallback(built, tools, id);
+    return fallback(tools, id);
   }
 };
 
@@ -272,7 +272,7 @@ const settle = async (built: Built, tools: ReturnType<typeof kit>, root: THREE.G
     }
     const loading = template(built, list[0].id);
     if (!loading) {
-      for (const item of list) item.group.add(fallback(built, tools, item.id));
+      for (const item of list) item.group.add(fallback(tools, item.id));
       continue;
     }
     const scene = (await loading).clone(true),
@@ -300,7 +300,7 @@ const settle = async (built: Built, tools: ReturnType<typeof kit>, root: THREE.G
   }
 };
 
-const ground = (built: Built, tools: ReturnType<typeof kit>): THREE.Group => {
+const ground = (tools: ReturnType<typeof kit>): THREE.Group => {
   const group = new THREE.Group(),
     { flat, box } = tools;
   group.name = "corner ground";
@@ -320,12 +320,12 @@ const ownBuilders: Record<
   string,
   (built: Built, tools: ReturnType<typeof kit>, place: Placement) => THREE.Object3D | Promise<THREE.Object3D>
 > = {
-  ground: (built, tools) => ground(built, tools),
-  house: (built, tools) => house(built, tools),
-  hut: (built, tools) => hut(built, tools),
+  ground: (_built, tools) => ground(tools),
+  house: (_built, tools) => house(tools),
+  hut: (_built, tools) => hut(tools),
   counter: (_built, tools) => counter(tools),
   sign: (_built, tools) => sign(tools, "ByWard Market Square"),
-  flagpole: (built, tools) => flagpole(built, tools),
+  flagpole: (_built, tools) => flagpole(tools),
 };
 
 const stockFor = async (built: Built, tools: ReturnType<typeof kit>, id: string): Promise<THREE.Group> => {
@@ -344,10 +344,10 @@ const stockFor = async (built: Built, tools: ReturnType<typeof kit>, id: string)
       object.name = id;
       return object as THREE.Group;
     } catch {
-      return fallback(built, tools, id);
+      return fallback(tools, id);
     }
   }
-  return fallback(built, tools, id);
+  return fallback(tools, id);
 };
 
 const addPart = async (

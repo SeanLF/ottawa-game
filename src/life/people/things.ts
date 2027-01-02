@@ -62,7 +62,6 @@ const pramWheel = (b: Builder, x: number, r: number, z: number, part: number) =>
 };
 export const PRAM = { handle: [1.0, 0], rear: [0.15, 0.3], front: [0.11, 0.98] };
 const strap = (
-  b: Builder,
   [t0, t1]: readonly [number, number],
   [wide0, wide1]: readonly [number, number],
   thick: number,
@@ -117,7 +116,7 @@ const BUILD: Record<string, (b: Builder) => void> = {
     put(soft(0.27, 0.05, 0.12, 0.022), "#8c8c8c", 0, -0.413, -0.062, PAINT);
     if (!b.fine)
       return void [1, -1].forEach((side) => {
-        b.add(strap(b, [0, 1], [0.03, 0.022], 0.012, side, 7), "#5a5a5a", { ...PAINT, part: side > 0 ? 4 : 5 });
+        b.add(strap([0, 1], [0.03, 0.022], 0.012, side, 7), "#5a5a5a", { ...PAINT, part: side > 0 ? 4 : 5 });
       });
     put(soft(0.236, 0.007, 0.054, 0.003), DARK, 0, -0.207, -0.136);
     b.tube(
@@ -137,8 +136,8 @@ const BUILD: Record<string, (b: Builder) => void> = {
     );
     for (const side of [1, -1]) {
       put(soft(0.02, 0.15, 0.085, 0.009), "#707070", side * 0.147, -0.33, -0.06, PAINT);
-      b.add(strap(b, [0, 1], [0.031, 0.024], 0.013, side, 26), "#5a5a5a", { ...PAINT, part: side > 0 ? 4 : 5 });
-      b.add(strap(b, [1, 2], [0.011, 0.011], 0.005, side, 12), DARK, { part: side > 0 ? 4 : 5 });
+      b.add(strap([0, 1], [0.031, 0.024], 0.013, side, 26), "#5a5a5a", { ...PAINT, part: side > 0 ? 4 : 5 });
+      b.add(strap([1, 2], [0.011, 0.011], 0.005, side, 12), DARK, { part: side > 0 ? 4 : 5 });
     }
   },
   cup: (b) => {

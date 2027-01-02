@@ -80,7 +80,6 @@ const hairAt = ({ map, place, far, lock, scalp }: { map: TextureNode; place: V2;
   return strand;
 };
 const skinAt = ({
-  map,
   place,
   closeFace,
   far,

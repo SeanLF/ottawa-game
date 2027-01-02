@@ -415,7 +415,7 @@ const TOPS: Record<string, (spec: TopSpec) => void> = {
       }
     }
   },
-  piers: ({ s, at, h, z, rise, turn, roof, plain, trim, tone, detail }) => {
+  piers: ({ s, at, h, z, rise, turn, roof, plain, trim: _trim, tone, detail }) => {
     lid(s, ringOf(at, h, 4, turn), z, "flat");
     const rim = ringOf(at, h, 4, turn),
       w = h * 0.23;
@@ -787,7 +787,6 @@ const chimneys = (
   s: Sheet,
   { ring, high, peak }: { ring: Point[]; high: number; peak: number },
   count: number,
-  turn: number,
   { tone, trim, plain }: { tone?: number[]; trim: number[]; plain: string },
 ) => {
   const edges = pairs(ring).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 6);
@@ -972,7 +971,6 @@ export const finish = (s: Sheet, { old, kit, parts, stacks }: Made, detail: bool
       s,
       { ring: parts[0].ring, high: parts[0].eaves, peak: Math.min(parts[0].peak, parts[0].eaves + 5) },
       stacks,
-      old.turn,
       kit,
     );
 };

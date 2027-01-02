@@ -198,9 +198,9 @@ export const ground = (yard: Yard, height: Height): THREE.Mesh[] | null => {
     outer = clean(yard.apron);
   const V = (p: Point[]) => p.map(([x, y]) => new THREE.Vector2(x, y)),
     all = [...yard.ring, ...holes.flat()];
-  const lay = (part: Spot[], tone: THREE.Color, later: THREE.Color, court: Court | null) => {
+  const lay = (part: Spot[], tone: THREE.Color, later: THREE.Color) => {
     for (const piece of along(part))
-      put(piece, S, LIFT, (x, y) => {
+      put(piece, S, LIFT, () => {
         S.tone.push(...tone.toArray());
         S.later.push(...later.toArray());
       });
@@ -210,9 +210,8 @@ export const ground = (yard: Yard, height: Height): THREE.Mesh[] | null => {
       t.map((k) => all[k]),
       outer,
       sand,
-      null,
     );
-  yard.courts.forEach((court, k) => lay(holes[k], inner, clay, court));
+  yard.courts.forEach((_court, k) => lay(holes[k], inner, clay));
   for (const court of yard.courts)
     for (const { at, wide, second } of marks(court.sport, court.also))
       whole =

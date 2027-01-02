@@ -189,7 +189,7 @@ const owl = () => {
         k: 0.012,
       }),
     ),
-    ...fan(6, (u: number, k: number) =>
+    ...fan(6, (u: number) =>
       plate(blade(0.62 - 0.2 * u, 0.2, 0.4), {
         at: [0.2, 1.72 - 0.2 * u, -0.03],
         u: [Math.cos(((58 - 92 * u) * Math.PI) / 180), Math.sin(((58 - 92 * u) * Math.PI) / 180), -0.05],
@@ -534,7 +534,7 @@ const dragon = () => {
     [0.1, 2.32, 0.07, 0.12],
     [0.3, 2.4, 0.08, 0.12],
   ];
-  const ridge = fan(15, (u: number, k: number) => {
+  const ridge = fan(15, (u: number) => {
     const at = u * (spine.length - 2.3) + 0.8,
       i = Math.floor(at),
       t = at - i,
@@ -882,7 +882,7 @@ const loon = () => [
         0.006,
       ),
     ),
-    ...fan(4, (v: number) => v).flatMap((v, r) =>
+    ...fan(4, (v: number) => v).flatMap((v) =>
       fan(5, (u: number) =>
         cut(ball([0.22 - u * 0.62, 0.8 - v * 0.2 - 0.07 * u, s * (0.2 + 0.16 * v)], [0.034, 0.028, 0.034]), 0.01),
       ),
@@ -1083,7 +1083,7 @@ const castle = () => {
     ),
     ...[-0.38, 0.38].map((x) => cut(box([x, 0.78, 0.4], [0.035, 0.1, 0.06], { round: 0.03 }), 0.008)),
     ...[-0.16, 0.16].map((x) => cut(box([x, 1.36, 0.1], [0.035, 0.1, 0.06], { round: 0.03 }), 0.008)),
-    ...fan(5, (u: number, k: number) =>
+    ...fan(5, (_u: number, k: number) =>
       box([0, 0.225 + 0.035 * (4 - k), 0.44 + 0.05 * k], [0.2 + 0.018 * k, 0.018, 0.05], { round: 0.006, k: 0.006 }),
     ),
   ];
@@ -1166,7 +1166,7 @@ const bear = () => {
 };
 const gate = () => {
   const flake = (y: number, r: number) =>
-    fan(7, (u: number, k: number) => k)
+    fan(7, (_u: number, k: number) => k)
       .slice(0, 6)
       .flatMap((k) => {
         const a = (k * Math.PI) / 3 + Math.PI / 6,
@@ -1203,7 +1203,7 @@ const gate = () => {
         ],
         { k: 0.05 },
       ),
-      ...fan(4, (u: number, k: number) => k).map((k) =>
+      ...fan(4, (_u: number, k: number) => k).map((k) =>
         limb(
           fan(10, (t: number) => {
             const a = t * 5.5 + (k * Math.PI) / 2;
@@ -1291,7 +1291,7 @@ const begun = () => [
     cut(ball([0.47, 2.0, s * 0.098], 0.024), 0.012),
     cut(ball([0.79, 1.66, s * 0.05], 0.02), 0.01),
   ]),
-  ...fan(7, (u: number, k: number) =>
+  ...fan(7, (u: number) =>
     plate(blade(0.3, 0.12), {
       at: [0.2 - 0.26 * u, 2.18 - 0.62 * u, 0],
       u: way(170 + 22 * u),

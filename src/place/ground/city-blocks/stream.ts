@@ -56,13 +56,7 @@ const within = (o: THREE.Object3D, scene: THREE.Scene) => {
 };
 
 const ALONE: ReadonlySet<string> = new Set(["sending", "partners", "roofs", "batches"]);
-export const gate = (
-  renderer: THREE.WebGLRenderer,
-  scene: THREE.Scene,
-  camera: THREE.Camera,
-  hurry: boolean,
-  phase: () => Phase,
-) => {
+export const gate = (scene: THREE.Scene, hurry: boolean, phase: () => Phase) => {
   const waiting: Arrival[] = [],
     known = new WeakSet<THREE.Object3D>(),
     sent = new WeakSet<THREE.Texture>(),

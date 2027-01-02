@@ -233,7 +233,7 @@ test("he stands with a police car beside him: an arrest after some seconds, and 
     (_, __, out) => {
       ever ||= out.held !== null;
     },
-    (t, dt) => {
+    (_t, dt) => {
       const v = 12;
       if (on.x > 1100) return;
       Object.assign(on, { vx: v, v, speed: v });

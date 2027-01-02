@@ -44,7 +44,7 @@ export const WALLS = [
     [-963.6, -240.4],
   ],
 ];
-export const refuge = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const refuge = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     parts = detail ? 26 : 5;
   for (const { line, z, high, wave } of ARCS) {

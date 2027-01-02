@@ -399,7 +399,7 @@ const flights = (
     d.face(arc, n, "flat", IRON);
   }
 };
-export const tabaret = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const tabaret = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d: Draw = { ...pen(s, frameOf(30, [828.64, 432.86])), s },
     ring = PLAN.map(([p]) => p),
     sides = sidesOf(ring),

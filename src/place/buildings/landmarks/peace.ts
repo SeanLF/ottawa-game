@@ -34,7 +34,7 @@ export const WALLS = {
   stairs: along([15.1, 899.5], [32.7, 899.5], 0.45),
   low: along([10.5, 894.1], [34.9, 886.6], 0.45),
 };
-export const peace = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const peace = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0]));
   const wall = (from: Point, to: Point, half: number, tops: Point[], open: Point | undefined = undefined) => {
     const w = standing(d, from, to, half, tops, { open, tone: STONE });

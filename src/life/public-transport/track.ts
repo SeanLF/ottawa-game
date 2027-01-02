@@ -201,7 +201,6 @@ const wire = (to: number[], a: number[], b: number[]): void => {
   for (let k = 0; k < 6; k += 1) to.push(...at(k / 6, hang(k / 6)), ...at((k + 1) / 6, hang((k + 1) / 6)));
 };
 const mouth = (
-  w: Way,
   h: Heap,
   path: Path,
   other: Path,
@@ -668,7 +667,6 @@ export const track = (scene: THREE.Scene, book: Timetable, stations: Station[], 
         h = heap(),
         p = spot(a, s);
       mouth(
-        w,
         h,
         a,
         lines[1],

@@ -33,7 +33,7 @@ const SOUTH: Point[] = [
     [-390.8, 97.6, 2.3],
   ];
 export const FORMS = { north: NORTH, south: SOUTH, east: EAST };
-export const plaza = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const plaza = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     up = [0, 0, 1];
   const sheet1 = (p: Point[], n: Point, look: string | number, tone: number[] | undefined, pane = false) => {

@@ -319,7 +319,7 @@ export const shirt = ({
   }
   const radius = table(
       evened(
-        heights.map((y, k) => reach[k] ?? []),
+        heights.map((_y, k) => reach[k] ?? []),
         3,
       ),
       bottom,

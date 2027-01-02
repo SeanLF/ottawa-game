@@ -114,8 +114,8 @@ test("a trip is ready when every sourced cell around it is built or has failed",
       [1, 0],
     ],
     sourced = (i: number, j: number) => i === 0 || j === 0,
-    failed = (i: number, j: number) => i === 1,
-    ready = (i: number, j: number) => (i === 0 ? 1 : 0);
+    failed = (i: number) => i === 1,
+    ready = (i: number) => (i === 0 ? 1 : 0);
   assert.equal(readyAt(cells, sourced, failed, ready), true);
   assert.equal(
     readyAt(cells, sourced, () => false, ready),

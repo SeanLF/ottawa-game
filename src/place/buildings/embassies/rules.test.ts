@@ -61,7 +61,7 @@ test("the pole stays beside the embassy on the street side", async () => {
     decision: "building tags",
   };
   const land = { ...ground, solid: (x: number, y: number) => Math.abs(x) <= 5 && Math.abs(y) <= 5 };
-  const spots = spotsOf(e, (x, y) => ({ ...kerb(), off: 15 - y, nx: 0, ny: 1 })),
+  const spots = spotsOf(e, (_x, y) => ({ ...kerb(), off: 15 - y, nx: 0, ny: 1 })),
     p = firstClear(spots, land);
   assert.ok(p);
   assert.ok(p.y > 5);
@@ -93,7 +93,7 @@ test("the clear place nearest to the road wins, and places behind it are not loo
 test("security bollards leave the road and obstacles clear", async () => {
   const { guarded, placed } = await import("./rules.ts");
   const row = { start: [0, 0], stride: [3, 0], count: 5, setback: 3.5 };
-  const near = (x: number, y: number) => ({ ...kerb(), off: 10 - y, nx: 0, ny: 1 });
+  const near = (_x: number, y: number) => ({ ...kerb(), off: 10 - y, nx: 0, ny: 1 });
   const { posts: laid } = placed([], row, near),
     posts = guarded(laid, ground);
   assert.equal(posts.length, 5);

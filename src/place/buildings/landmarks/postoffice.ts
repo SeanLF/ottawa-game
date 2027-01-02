@@ -322,7 +322,7 @@ const pavilion = (d: Draw, [u, v]: [number, number], detail: boolean) => {
   sidesOf(top).forEach((w) => crest(d, w.a, w.b, 19.8, 0.7, 0.45, detail));
 };
 
-export const office = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const office = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   wallOf(s, detail);
   const base = pen(s, FRAME),
     up = (p: Point): Point => [p[0], p[1], (p[2] ?? 0) + FLOOR],

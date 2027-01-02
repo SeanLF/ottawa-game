@@ -8,8 +8,7 @@ const sweep = (): Promise<unknown> =>
 
 test("houses taken down are forgotten, though they were shown as one group", async () => {
   const scene = new THREE.Scene(),
-    camera = new THREE.PerspectiveCamera(),
-    doors = gate({} as THREE.WebGLRenderer, scene, camera, false, () => "open"),
+    doors = gate(scene, false, () => "open"),
     visit = (): WeakRef<THREE.Group> => {
       const group = doors.together(new THREE.Group());
       scene.add(group);

@@ -83,7 +83,7 @@ export const tiny = (body: Body) => {
   const led = (u: number, walks: boolean): Pose => {
     const now = goes(walks ? "led" : "led-stand", u);
     now.head(facing([-16, -16, 0]));
-    arms(now, (s, sign, at) =>
+    arms(now, (s, _sign, at) =>
       s === "r"
         ? [v(HELD[0], at.y + HELD[1], at.z + HELD[2]), v(-0.2, 0.97, 0.1), v(0.3, 0, 0.95), v(-0.7, -0.4, -0.4)]
         : [at.clone().add(v(0.32, -0.26, 0.12)), v(0.6, -0.4, 0.5), v(0, -1, 0.1), v(0.4, -0.7, -0.5)],

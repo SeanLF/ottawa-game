@@ -413,7 +413,7 @@ const pastry = (f: Form, level: Level, { w, d }: Shop): void => {
     }
   }
 };
-const lemonade = (f: Form, level: Level, { w, d }: Shop): void => {
+const lemonade = (f: Form, level: Level, { w: _w, d }: Shop): void => {
   const z = d / 2 - 0.34,
     n = pick(level, 16, 9, 5);
   for (const x of [-1.6, -0.9, 0.9, 1.6]) {
@@ -836,7 +836,7 @@ export const shown = {
     }
     return f;
   },
-  lit_star: (level: Level): Form => {
+  lit_star: (_level: Level): Form => {
     const f = new Form(),
       mid = [0, 2.1, 0],
       base = 0.5,

@@ -205,7 +205,7 @@ const childFor = (walk: Walk, own: Part, key: string, path: string): Row => {
   if (!candidates.length) throw new Error(`no thing with tag ${own.use}`);
   return pick(candidates, walk.options.seed ?? 0, path, key);
 };
-const socketBase = (walk: Walk, item: Thing, own: Part, where: Where): THREE.Matrix4 => {
+const socketBase = (item: Thing, own: Part, where: Where): THREE.Matrix4 => {
   if (!own.socket) return where.parent.clone();
   const spot = item.sockets?.[own.socket];
   if (!spot) throw new Error(`unknown socket ${own.socket} on ${item.id}`);
@@ -214,7 +214,7 @@ const socketBase = (walk: Walk, item: Thing, own: Part, where: Where): THREE.Mat
 const placePart = (walk: Walk, item: Thing, own: Part, where: Where, key: string): void => {
   const child = childFor(walk, own, key, where.path);
   const scale = own.scale === undefined ? new THREE.Vector3(1, 1, 1) : vector(own.scale);
-  const base = socketBase(walk, item, own, where).multiply(matrixOf(own.at, own.turn, scale));
+  const base = socketBase(item, own, where).multiply(matrixOf(own.at, own.turn, scale));
   if (isThing(child)) {
     atThing(walk, child, own.variant, { parent: base, depth: where.depth + 1, path: `${where.path}/${key}` });
     return;

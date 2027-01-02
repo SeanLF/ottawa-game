@@ -270,7 +270,7 @@ export const street = ({ outdoors, renderer, camera, view, blocks, height, taken
       seen: () => guests.map((g): [number, number, number] => [g.x, g.y, g.z]),
       called: () => premise.name,
       label: () => premise.name,
-      step: (dt, z, pace) => {
+      step: (dt, _z, pace) => {
         if (!built) return;
         doors.step(dt, [panic.runs({ scene })], me.x, me.y, pace, () => true);
         if (within()) me.indoors = LEVEL;

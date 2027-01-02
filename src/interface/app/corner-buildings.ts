@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { flagCloth, flagMaterial, flagRows } from "../../base/drawing/blocks/flag.ts";
 import { oneDrawing } from "../../base/drawing/onecopy.ts";
-import type { Built, kit } from "./corner-build.ts";
+import type { kit } from "./corner-build.ts";
 
-export const house = (built: Built, tools: ReturnType<typeof kit>): THREE.Group => {
+export const house = (tools: ReturnType<typeof kit>): THREE.Group => {
   const group = new THREE.Group(),
     { box, flat, lamp, tube } = tools,
     add = (...meshes: THREE.Object3D[]) => {
@@ -146,7 +146,7 @@ const awning = (): THREE.Mesh => {
   return awning;
 };
 
-export const hut = (built: Built, tools: ReturnType<typeof kit>): THREE.Group => {
+export const hut = (tools: ReturnType<typeof kit>): THREE.Group => {
   const group = new THREE.Group(),
     { box, flat, lamp } = tools,
     add = (...meshes: THREE.Object3D[]) => {
@@ -227,7 +227,7 @@ export const sign = (tools: ReturnType<typeof kit>, text: string): THREE.Group =
   return group;
 };
 
-export const flagpole = async (built: Built, tools: ReturnType<typeof kit>): Promise<THREE.Group> => {
+export const flagpole = async (tools: ReturnType<typeof kit>): Promise<THREE.Group> => {
   const group = new THREE.Group(),
     { tube, material } = tools,
     width = 1.6;

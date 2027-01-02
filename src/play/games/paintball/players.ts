@@ -80,7 +80,7 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
   await crowd.learn(LESSON);
   const on = new Map<Person, Player>(),
     most = rules.each * 2,
-    plain = (key: string, rough: number) =>
+    plain = (rough: number) =>
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide });
   const many = (g: THREE.BufferGeometry, m: THREE.Material, name: string) => {
     const mesh = new THREE.InstancedMesh(g, m, most);
@@ -88,8 +88,8 @@ export const players = async (stage: Stage, scene: THREE.Scene, rules: Rules) =>
     scene.add(mesh);
     return mesh;
   };
-  const guns = many(marker(), plain("paint-marker", 0.45), "paint-markers"),
-    masks = many(mask(), plain("paint-mask", 0.3), "paint-masks");
+  const guns = many(marker(), plain(0.45), "paint-markers"),
+    masks = many(mask(), plain(0.3), "paint-masks");
   const root = new THREE.Matrix4(),
     one = new THREE.Matrix4(),
     at = new THREE.Vector3(),

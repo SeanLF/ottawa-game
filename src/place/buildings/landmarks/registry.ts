@@ -34,7 +34,7 @@ const opening = (mid: number, wide: number, z0: number, z1: number) => ({
 });
 const DOOR = opening(H, 1.06, FLOOR, 4.25),
   FRONT = [DOOR, opening(H - 2.72, 1.12, 1.58, 4.3), opening(H + 2.72, 1.12, 1.58, 4.3)];
-export const registry = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const registry = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, FRAME),
     sides = sidesOf(RING),
     [w] = sides,

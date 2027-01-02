@@ -383,7 +383,7 @@ const flat = (name: string, colour: boolean): THREE.Texture =>
     colorSpace: colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
   });
 const SETTS = 10;
-export const pavingSkin = (world: World, pattern: Pattern, from?: V2): Stuff => {
+export const pavingSkin = (world: World, pattern: Pattern, _from?: V2): Stuff => {
   const m = named(family("paving", pattern), new Stuff());
   let stone: V3, form: { r: F; g: F; b: F }, way: Node;
   if (pattern === "calcada") {

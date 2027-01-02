@@ -16,7 +16,7 @@ const EAST: Point[] = [
   [-285.9, 373.4, 83.4],
   [-277.3, 356.5, 82.5],
 ];
-export const floor = (x: number, y: number) =>
+export const floor = (y: number) =>
   y < 364 ? 82.5 - (Math.max(0, y - 348) * 0.5) / 16 : Math.max(81.15, 82 - ((y - 364) * 0.85) / 6);
 const rect = (a: Point, b: Point, half: number): Point[] => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -74,7 +74,7 @@ export const FREE = Array.from({ length: 17 }, (_, i) =>
 )
   .flat()
   .filter(([x, y]) => inside(court, x, y));
-export const welcome = (s: Sheet, x: number, y: number, fine: boolean) => {
+export const welcome = (s: Sheet, _x: number, _y: number, fine: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     stone = [0.46, 0.44, 0.37],
     trim = [0.59, 0.57, 0.5],

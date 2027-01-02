@@ -839,7 +839,7 @@ export const dufferin = (s: Sheet, _x: number, _y: number, detail: boolean) => {
 const corner = (d: Draw, detail: boolean) => {
   const line = detail ? BEND : BEND.filter((_, k) => k % 3 === 0),
     foot = Math.min(...BEND.map((p) => ground(...p))) - 1.4,
-    out = line.map((p, k) => {
+    out = line.map((_p, k) => {
       const [a, b] = [line[Math.max(0, k - 1)], line[Math.min(line.length - 1, k + 1)]],
         l = Math.hypot(b[0] - a[0], b[1] - a[1]);
       return [(b[1] - a[1]) / l, (a[0] - b[0]) / l];

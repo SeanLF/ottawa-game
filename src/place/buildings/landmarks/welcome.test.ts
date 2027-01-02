@@ -12,8 +12,8 @@ test("the visitor reaches the closed glazed doors across a paved forecourt", () 
     assert.ok(Number.isFinite(door.facing));
   }
   assert.deepEqual(DECKS, []);
-  assert.ok(Math.abs(floor(-300, 364) - 82) < 0.01);
-  assert.ok(Math.abs(floor(-300, 370) - 81.15) < 0.01);
+  assert.ok(Math.abs(floor(364) - 82) < 0.01);
+  assert.ok(Math.abs(floor(370) - 81.15) < 0.01);
   assert.ok(FREE.every(([x, y]) => Number.isFinite(x + y)));
   for (const fine of [true, false]) {
     const s = sheet(-305, 380);

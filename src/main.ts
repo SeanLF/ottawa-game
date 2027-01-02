@@ -215,7 +215,7 @@ const curtain = curtaining(performance.now());
 const camera = new THREE.PerspectiveCamera(68, 1, 0.12, 2600),
   scene = new THREE.Scene(),
   json = <T>(path: string): Promise<T> => fetch(path).then((r) => r.json()),
-  doors = gate(renderer, scene, camera, still, () => curtain.phase),
+  doors = gate(scene, still, () => curtain.phase),
   life = doors.together(new THREE.Scene());
 lifts(renderer);
 scene.add(life);

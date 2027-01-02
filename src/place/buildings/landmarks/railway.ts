@@ -113,7 +113,7 @@ const canopy = (
     }
   }
 };
-const cars = (s: Sheet, d: Pen, fine: boolean) => {
+const cars = (d: Pen, fine: boolean) => {
   const { at, from, cars: many, long, gap } = train,
     half = 1.52;
   for (const k of range(many + 1)) {
@@ -320,7 +320,7 @@ export const railway = (s: Sheet, _x: number, _y: number, fine: boolean) => {
     for (const e of along) truss(s, [e, n0 + 0.3], [e, n1 - 0.3], 8, 0.34);
   }
   for (const row of canopies) canopy(s, d, row, fine);
-  cars(s, d, fine);
+  cars(d, fine);
 };
 export const RAILWAY_WALLS = (() => {
   const { from, to, north, south } = wings,

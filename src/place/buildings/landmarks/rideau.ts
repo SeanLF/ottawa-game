@@ -64,7 +64,7 @@ export const RINGS = [
     [-28.6, -11.3],
   ],
 ];
-export const rideau = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const rideau = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, FRAME);
   const glass = (w: Side, u0: number, u1: number, z0: number, z1: number, look: Look, seed = 0, out = 0) => {
     const at = (u: number, z: number) => [

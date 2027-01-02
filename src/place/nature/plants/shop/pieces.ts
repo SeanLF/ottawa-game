@@ -694,7 +694,7 @@ export const pieces = {
         p = bay(ys, { d: 0.32, back: "#f6e9e0", frame: "paint", tint: "#f4efe8" }),
         dice = lots(44);
       p.add("wood", slab(1.14, 0.36, 0.02, "ZxXY"), "#ffffff", [0, 0.28, 0.14]);
-      ys.forEach((y, i) => {
+      ys.forEach((y) => {
         for (let x = -0.52; x < 0.52; ) {
           const kind = Math.floor(dice() * 3),
             c = pick(dice, PALE),
@@ -766,7 +766,7 @@ export const pieces = {
       const ys = [0.12, 0.47, 0.82, 1.17, 1.52, 1.87],
         p = bay(ys, { d: 0.3, back: "#b99a72" }),
         dice = lots(66);
-      ys.forEach((y, i) => {
+      ys.forEach((y) => {
         for (let x = -0.555; x < 0.5; ) {
           if (dice() < 0.09 && x < 0.34) {
             const w = 0.15;

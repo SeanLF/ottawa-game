@@ -75,7 +75,7 @@ export const WALLS = [
     [-1365.8, -380.8],
   ],
 ];
-export const holocaust = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const holocaust = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = pen(s, frameOf(0, [0, 0])),
     mesh = ({ v, t }: MeshData, look: Look, tone: number[]) => {
       for (let k = 0; k < t.length; k += 3) {

@@ -285,7 +285,7 @@ const stack = (d: Draw, u: number, v: number, z0: number, z1: number) => {
   d.s.bar(p(z1 - 0.25), p(z1 + 0.2), 1.15, "masonry:3", way, 1.85, PALE);
 };
 
-export const college = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const college = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const base = pen(s, FRAME),
     d: Draw = Object.assign(
       pen(s, {

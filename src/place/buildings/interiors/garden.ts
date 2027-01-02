@@ -190,7 +190,7 @@ export const stream = (all: readonly Reach[], z: number, hall: Hall, { wood, wat
   const leaves: Leaf[] = [];
   let run = 0;
   for (const { line } of all) {
-    const side = line.map((p, k): Point => {
+    const side = line.map((_p, k): Point => {
         const a = line[Math.max(0, k - 1)],
           b = line[Math.min(line.length - 1, k + 1)],
           l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;

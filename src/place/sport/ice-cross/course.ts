@@ -126,7 +126,7 @@ const course = (plan: Plan): Course => {
     last = way.length - 1,
     high = flowing(plan.high),
     { eases } = plan.bank;
-  const raws = way.map((p, k) => {
+  const raws = way.map((_p, k) => {
       const a = way[Math.max(0, k - 1)],
         b = way[Math.min(last, k + 1)];
       return (b.way - a.way) / (k && k < last ? 2 : 1);

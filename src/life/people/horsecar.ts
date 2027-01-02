@@ -32,7 +32,7 @@ const WHEEL = 0.38,
 if (existsSync(`${to}/rides/${NAME}.json`))
   throw new Error(`${NAME} is there already and the page may read it: choose a new name here and in trams.ts`);
 
-const sides = (b: Builder, make: (s: number) => void) => {
+const sides = (make: (s: number) => void) => {
   for (const s of [1, -1]) make(s);
 };
 const gear = (b: Builder) => {
@@ -40,7 +40,7 @@ const gear = (b: Builder) => {
     [BASE, 1],
     [-BASE, 2],
   ]) {
-    sides(b, (s) => {
+    sides((s) => {
       b.add(new CylinderGeometry(WHEEL, WHEEL, 0.08, b.fine ? 22 : 10), "#4a4a4c", {
         part,
         m: b.at(s * 0.72, WHEEL, z, 0, 0, Math.PI / 2),
@@ -54,7 +54,7 @@ const gear = (b: Builder) => {
     });
     b.box(1.5, 0.08, 0.08, IRON, 0, WHEEL, z);
   }
-  sides(b, (s) => {
+  sides((s) => {
     b.box(0.07, 0.1, 2.6, IRON, s * 0.82, 0.6, 0);
     b.box(1.5, 0.08, 0.08, OAK, 0, 0.26, s * 1.42);
   });
@@ -64,7 +64,7 @@ const sled = (b: Builder) => {
   runners(b, 0.62, 0.35, 2.15, FLOOR - 0.12, 0, OAK, 0.4);
 };
 const wall = (b: Builder) =>
-  sides(b, (s) => {
+  sides((s) => {
     const line = [
         [0.86, FLOOR - 0.1],
         [0.93, FLOOR + 0.16],
@@ -113,8 +113,8 @@ const wall = (b: Builder) =>
     b.box(0.03, 0.28, BODY * 2 - 0.1, OAK, s * (WIDE - 0.08), FLOOR + SEAT + 0.17, 0);
   });
 const ends = (b: Builder) =>
-  sides(b, (s) => {
-    sides(b, (x) => {
+  sides((s) => {
+    sides((x) => {
       b.box(0.6, SILL - FLOOR, 0.05, "#ffffff", x * 0.66, (SILL + FLOOR) / 2, s * BODY, PAINT);
       b.box(0.09, EAVE - SILL, 0.05, "#ffffff", x * 0.4, (EAVE + SILL) / 2, s * BODY, PAINT);
       b.box(0.09, EAVE - SILL, 0.05, "#ffffff", x * 0.93, (EAVE + SILL) / 2, s * BODY, PAINT);
@@ -123,7 +123,7 @@ const ends = (b: Builder) =>
         sides: 6,
       });
       b.box(0.34, 0.035, 0.52, OAK, x * 0.98, 0.42, s * (BODY + 0.36));
-      sides(b, (z) => b.box(0.03, 0.4, 0.03, IRON, x * 0.9, 0.6, s * (BODY + 0.36) + z * 0.22));
+      sides((z) => b.box(0.03, 0.4, 0.03, IRON, x * 0.9, 0.6, s * (BODY + 0.36) + z * 0.22));
       b.tube(
         [
           p3(x * 0.9, FLOOR + 0.1, s * (BODY + 0.06)),
@@ -177,7 +177,7 @@ const above = (b: Builder) => {
     {},
     0.035,
   );
-  sides(b, (s) => {
+  sides((s) => {
     b.box(0.03, 0.22, 3.5, "#ffffff", s * 0.44, EAVE + 0.25, 0, PAINT);
     for (let k = 0; k < 6; k += 1)
       b.box(0.012, 0.11, 0.46, BULB, s * 0.457, EAVE + 0.26, (k - 2.5) * 0.57, { kind: KIND.lamp });
@@ -205,10 +205,10 @@ const yoke = (hand: [number, number]) => (b: Builder) => {
   b.tube([p3(0, 0.62, HALF - TEAM - 0.02), p3(0, 0.8, -0.6), p3(0, 1.02, 0.98)], 0.036, ASH);
   b.box(1.16, 0.07, 0.06, ASH, 0, 0.66, back - 0.16);
   b.tube([p3(-0.56, 1.0, 0.96), p3(0.56, 1.0, 0.96)], 0.026, ASH, { sides: 7 });
-  sides(b, (s) => {
+  sides((s) => {
     b.box(0.66, 0.05, 0.05, ASH, s * APART, 0.68, back);
     b.tube([p3(s * APART, 1.0, 0.96), p3(s * APART, 1.14, 0.72)], 0.012, HIDE, { sides: 5 });
-    sides(b, (x) => {
+    sides((x) => {
       b.tube(
         [
           p3(s * APART + x * 0.32, 0.69, back),

@@ -253,7 +253,7 @@ const slides = (d: Draw, w: Side, { run, down }: NonNullable<Mill["slide"]>, det
       });
   }
 };
-const sawmill = (mill: Mill) => (s: Sheet, x: number, y: number, detail: boolean) => {
+const sawmill = (mill: Mill) => (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const { at, turn, long, wide, tone, slide, yard, turret } = mill,
     d: Draw = { ...pen(s, frameOf(turn, at)), s },
     { turned, face, place } = d,

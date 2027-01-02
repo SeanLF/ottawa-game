@@ -90,7 +90,7 @@ export const WALLS = LEGS.map(([x, y]) => [
   [x - 1.5, y + 1.5],
 ]);
 
-export const pidaban = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const pidaban = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d = penOf(s),
     last = line.length - 1,
     at = (k: number, e: number, z: number) => {

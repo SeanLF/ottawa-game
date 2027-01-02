@@ -383,7 +383,7 @@ const crown = (d: Draw, detail: boolean) => {
 };
 export const DIAL = { up: 37.4, out: HALF - 0.24, r: 1, turn: ((90 - 30.457) * Math.PI) / 180 },
   TOWER = FRAME.place([0, DEEP / 2]).slice(0, 2);
-export const victoria = (s: Sheet, x: number, y: number, detail: boolean) => {
+export const victoria = (s: Sheet, _x: number, _y: number, detail: boolean) => {
   const d: Draw = { ...pen(s, FRAME), s },
     ring = square(HALF, 0, DEEP),
     sides = sidesOf(ring),
