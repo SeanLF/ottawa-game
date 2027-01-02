@@ -31,8 +31,6 @@ import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
 import { ram } from "../../play/police/ram.ts";
-import { passengers } from "../people/passengers.ts";
-import { seatsFor } from "../people/riding.ts";
 import type { Loose } from "../people/runaway-horses.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import { busModels } from "../public-transport/bus-takeover.ts";
@@ -157,7 +155,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     flashes = beacons(scene),
     glows = decoratedGlow(scene),
     throws = spray(scene, 24);
-  const cabins = startCabins(scene, MOST, passengers);
+  const cabins = startCabins(scene, MOST);
   const rides: Ride[] = [],
     parked: Parked[] = [],
     discs = cells(CELL, (): Disc => ({ x: 0, y: 0, z: 0, r: 0, who: null, walks: null, him: false, stuck: false }));
@@ -377,7 +375,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const { moves: movesVehicle } = vehicleMotion(state, { world, ways, gone, plough, advances });
   const effects = vehicleEffects(state, { cabins, warns, flashes, glows, throws, fine, street, place, ray });
   const pose = vehiclePose(state, { riders, contact, world, place, ray, at });
-  const seating = vehicleCabins({ cabins, fine, place, seatsIn: seatsFor });
+  const seating = vehicleCabins({ cabins, fine, place });
   const painter = vehicleDrawing(state, {
     riders,
     contact,

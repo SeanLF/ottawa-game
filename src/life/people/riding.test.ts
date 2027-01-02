@@ -16,10 +16,10 @@ import raw from "./riding.json" with { type: "json" };
 import { type Seat, seatedBody, seatsFor } from "./riding.ts";
 import type { Place } from "./sitting.ts";
 
-const traffic = readFileSync(new URL("../traffic/traffic.ts", import.meta.url), "utf8");
+const cabins = readFileSync(new URL("../traffic/vehicle-cabins.ts", import.meta.url), "utf8");
 test("every smooth vehicle that shows people uses the shared passengers", () => {
-  assert.match(traffic, /passengers/);
-  assert.match(traffic, /seatsFor/);
+  assert.match(cabins, /passengers/);
+  assert.match(cabins, /seatsFor/);
   for (const model of Object.keys(raw.smooth)) {
     const seats = seatsFor(model, 7);
     assert.ok(
