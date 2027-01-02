@@ -13,7 +13,7 @@ import type { Motion } from "../people/motion.ts";
 import type { Shy } from "../people/walking-together.ts";
 import type { Box } from "../public-transport/bus-sightlines.ts";
 import type { Rider } from "./cyclists.ts";
-import type { Path } from "./lane-paths.ts";
+import type { blank, Path } from "./lane-paths.ts";
 import type { Gear } from "./snow-blower.ts";
 import type { Yard } from "./vehicle-renderer.ts";
 
@@ -244,4 +244,5 @@ export interface Ground {
   swept?: (who: object, x: number, y: number, dx: number, dy: number, wide: number, when: number) => void;
 }
 export type Discs = ReturnType<typeof cells<Disc>>;
+export type Spot = ReturnType<typeof blank>;
 export type Counts = (who: Ride | Box, g: Gate, left: number) => boolean;
