@@ -24,26 +24,17 @@ import { drives } from "../../place/ground/roads/road-network.ts";
 import { beacons } from "../../place/nature/sky/beacons.ts";
 import { beat, lamp, side } from "../../place/street/furniture/traffic-light-phases.ts";
 import type { Row } from "../../place/street/props/prop-rows.ts";
-import { hailed, hails, NODS } from "../../place/street/sitting/greetings.ts";
 import { mood, nearDanger } from "../../place/street/street-life/danger-state.ts";
 import { halts } from "../../place/street/street-life/driver-panic.ts";
 import { horns } from "../../place/street/street-life/horns.ts";
-import { fault, hurry, late, manners } from "../../place/street/street-life/manners.ts";
+import { hurry, late, manners } from "../../place/street/street-life/manners.ts";
 import { isStall, marketStreets } from "../../place/street/street-life/market.ts";
 import { admired } from "../../place/street/street-life/onlookers.ts";
 import { HELD, housed, stood as standsOn } from "../../place/street/street-life/parking.ts";
 import { lampsOf, rescue } from "../../place/street/street-life/rescue.ts";
 import type { Pose } from "../../place/street/street-life/u-turn-path.ts";
 import { signals } from "../../place/street/street-life/vehicle-lights.ts";
-import {
-  collection,
-  collectionPace,
-  WORKS_LIST,
-  type WorkModel,
-  workLights,
-  workModel,
-  works,
-} from "../../place/street/street-life/works.ts";
+import { WORKS_LIST, type WorkModel, workLights, workModel, works } from "../../place/street/street-life/works.ts";
 import { young } from "../../play/character/current-character.ts";
 import { parked as standing } from "../../play/player/move.ts";
 import { coated, coatRow, dressed } from "../../play/police/livery.ts";
@@ -72,6 +63,7 @@ import * as steer from "./lane-steering.ts";
 import { parkedVehicles } from "./parked-vehicles.ts";
 import { passing, quiet } from "./passing.ts";
 import { patrolDispatch } from "./patrol-dispatch.ts";
+import { patrolStops } from "./patrol-stops.ts";
 import {
   type Counts,
   type Disc,
@@ -92,22 +84,17 @@ import { streetQueries } from "./street-queries.ts";
 import rules from "./traffic.json" with { type: "json" };
 import { trafficArrivals } from "./traffic-arrivals.ts";
 import { trafficDemand } from "./traffic-demand.ts";
-import { CELL, GRID, NEWS, ONE } from "./traffic-limits.ts";
+import { CELL, EASY, GRID, NEWS, ONE } from "./traffic-limits.ts";
 import { trafficObstacles } from "./traffic-obstacles.ts";
 import { startSeason, trafficSeason } from "./traffic-season.ts";
 import { startState } from "./traffic-state.ts";
+import { vehicleErrands } from "./vehicle-errands.ts";
 import { vehicleNerves } from "./vehicle-nerves.ts";
 import { garage, packed, type Vehicle } from "./vehicle-renderer.ts";
 import { vehicleTurns } from "./vehicle-turn.ts";
 import { vehiclesEntering } from "./vehicles-entering.ts";
 import { stateOf } from "./wheel-parts.ts";
 
-const WAITED = 6,
-  SEES = 0.9,
-  KERB = 9,
-  FORGETS = 32,
-  EASY = 1.3,
-  HALTS = 0.5;
 const NEAR = 55,
   MOST = 220,
   SPARE = 2.4,
@@ -118,8 +105,7 @@ const NEAR = 55,
   SLAMS = 7.5,
   FALLS = 1.5,
   BLINKS = 0.9,
-  JAM = 5,
-  SLOWS = 48;
+  JAM = 5;
 
 const spread = async <T>(work: Generator<void, T>): Promise<T> => {
   for (let t = performance.now(); ; ) {
@@ -277,97 +263,6 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
   const nose = blank(),
     at = blank();
   const height = (x: number, y: number, up: boolean) => heightOf(world, x, y, up);
-  const strict = (r: Ride, far: number): void => {
-    const { patrol, bump } = manners,
-      o = r.after,
-      calm = (q: Ride): boolean => q.nerve.does === "rides" && !q.turn && !q.over && !q.left,
-      some = ([a, b]: number[]): number => a + chance() * (b - a);
-    if (r.halt && state.clock > r.halt.until) {
-      r.meek ||= r.halt.as !== "aside";
-      r.halt = undefined;
-      r.over = 0;
-      r.after = undefined;
-    }
-    if (r.halt) {
-      r.over = r.v > 0.1 && r.halt.as !== "bumped" ? -patrol.aside : r.over;
-      return;
-    }
-    if (o && !rides.includes(o)) r.after = undefined;
-    else if (
-      o &&
-      !o.halt &&
-      far < patrol.sees &&
-      o.v > 3 &&
-      calm(r) &&
-      calm(o) &&
-      Math.hypot(o.x - r.x, o.y - r.y) < patrol.near &&
-      r.legs[0].key === o.legs[0].key &&
-      ways[o.legs[0].key >> 1].pace < 20 &&
-      o.gates.every((g) => g.b < o.s + o.rear || g.a - o.s > patrol.free) &&
-      r.gates.every((g) => g.b < r.s + r.rear || g.a - r.s > patrol.free)
-    ) {
-      const until = state.clock + some(patrol.lasts);
-      o.halt = { until, as: "stopped" };
-      r.halt = { until: until + 2.5, as: "patrol" };
-      noise.horn(r, uni.uT.value, 0.9, false);
-    }
-    const by = r.by as Ride | null;
-    if ((r.blind ?? 0) > state.clock) {
-      if (r.gap > 0.3 || !by?.yard) {
-        if (!by) r.blind = undefined;
-        return;
-      }
-      const until = state.clock + some(bump.lasts);
-      r.blind = undefined;
-      shove(by, r.dx * bump.push, r.dy * bump.push, 0.6);
-      r.v = 0;
-      by.halt = { until, as: "bumped" };
-      r.halt = { until: until + 3, as: "bumped" };
-      noise.bump(r);
-    } else if (
-      state.clock - state.bumped > bump.again &&
-      fault(r.own) === "dreams" &&
-      by?.yard &&
-      by.fleet === "cars" &&
-      !by.halt &&
-      !r.meek &&
-      far < bump.sees &&
-      r.v > 2 &&
-      by.v < 1 &&
-      r.gap < bump.from &&
-      r.gap > 2 &&
-      calm(r) &&
-      calm(by)
-    ) {
-      state.bumped = state.clock;
-      r.blind = state.clock + 6;
-    }
-  };
-  const until = (r: Ride): number => {
-    const { call } = r,
-      [way, forth] = call!.route[call!.route.length - 1],
-      key = way * 2 + Number(forth),
-      k = r.legs.findIndex((l) => l.key === key),
-      leg = r.legs[k];
-    if (r.leg < call!.route.length - 1) return Infinity;
-    if (!leg) return 0;
-    if (call!.rest === null) {
-      let least = Infinity;
-      for (let s = k ? r.legs[k - 1].end : 0; s < leg.end; s += 1) {
-        const q = spot(r.path, s),
-          e = Math.hypot(q.x - call!.x, q.y - call!.y);
-        if (e < least) {
-          least = e;
-          call!.rest = leg.end - s + call!.stops;
-        }
-      }
-    }
-    return leg.end - (call!.rest ?? 0) - r.s;
-  };
-  const released = (r: Ride): void => {
-    r.call = r.halt = undefined;
-    r.over = 0;
-  };
   const { yields, see } = rightOfWay({
     rides,
     ways,
@@ -558,6 +453,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     views,
     gone,
   });
+  const { strict } = patrolStops(state, { chance, rides, ways, noise, shove });
+  const { released, runsErrands } = vehicleErrands(state, { yields, strict });
   const { layObstacles } = trafficObstacles({ rides, parked, discs, world, lay, count, clearLoads });
   const step = (dt: number) => {
     fine.restore();
@@ -576,7 +473,7 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
     settle(rides, state.clock, may, back);
     const now = uni.uT.value,
       awake = quiet() < NEWS;
-    const moment = { dt, now, awake, impatientHorns, serves: Boolean(his?.serves), demand };
+    const moment = { dt, tick: frame, now, awake, impatientHorns, serves: Boolean(his?.serves), demand };
     warns.begin();
     let jam = 0;
     sweepLitter(now);
@@ -635,54 +532,8 @@ export const traffic = async (scene: THREE.Scene, world: Ground) => {
             passes(r);
         }
       }
-      const leg = r.legs[0],
-        clear =
-          !!r.collection &&
-          !r.left &&
-          !r.halt &&
-          !nerve &&
-          !r.hit &&
-          !r.turn &&
-          !r.over &&
-          leg.end - r.s - r.front > works.garbage.clearance &&
-          r.gates.every(
-            (g) => g.b < r.s + r.rear - works.garbage.clearance || g.a > r.s + r.front + works.garbage.clearance,
-          );
-      if (r.left && r.collection) r.collection = undefined;
-      if (r.collection)
-        r.collection = collection(r.collection, {
-          clock: state.clock,
-          speed: r.v,
-          clear,
-          luck: (r.own * 0.6180339887) % 1,
-        });
-      const workPace = r.collection ? collectionPace(r.collection, clear) : Infinity;
-      const rest = r.call && !r.call.there ? until(r) : Infinity;
-      if (r.call && !r.call.there) {
-        r.call.held = r.v < 0.3 ? r.call.held + dt : 0;
-        if ((frame + r.look) % 12 === 0) yields(r, r.call.held);
-        if (rest < SLOWS / 2 && r.gap > rest && !r.halt && !r.over) r.halt = { until: Infinity, as: "called" };
-        if (
-          rest < 1 ||
-          (r.call.held > rescue.stuck &&
-            Math.hypot(r.call.x - r.x, r.call.y - r.y) < rescue.near * Math.min(2, r.call.held / rescue.stuck))
-        ) {
-          r.call.there = true;
-          r.halt = { until: Infinity, as: "called" };
-        }
-      }
-      const asks = uni.uT.value - (r.calls ?? -9) < 0.3,
-        left3 =
-          team && !r.left && !asks && far < 60 && (r.waited ?? 0) < WAITED
-            ? hailed(hails.him, r, HALTS, KERB, undefined, r.nods ? NODS : SEES)
-            : rest < SLOWS
-              ? Math.max(0, rest)
-              : null,
-        stops = asks || left3 !== null || r.halt !== undefined || r.collection?.until !== undefined,
-        eased = Math.sqrt(2 * EASY * Math.max(0, left3 ?? 0));
-      r.nods = left3 !== null;
-      if (team) r.waited = far > FORGETS ? 0 : (r.waited ?? 0) + (left3 !== null && r.v < 0.3 ? dt : 0);
-      if (!r.escape && r.fleet === "cars" && !team && !r.free && !past()) strict(r, far);
+      runsErrands(turn, moment);
+      const { clear, workPace, stops, eased } = turn;
       const wish = Math.max(
           0.01,
           Math.min(

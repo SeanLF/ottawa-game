@@ -27,7 +27,6 @@ export interface Turn {
   clear: boolean;
   workPace: number;
   rest: number;
-  asked: number | null;
   stops: boolean;
   eased: number;
   pull: number;
@@ -46,6 +45,7 @@ export interface Demand {
 
 export interface Moment {
   dt: number;
+  tick: number;
   now: number;
   awake: boolean;
   impatientHorns: boolean;
@@ -77,7 +77,6 @@ const blankTurn = (ride: Ride): Turn => {
     clear: false,
     workPace: Infinity,
     rest: Infinity,
-    asked: null,
     stops: false,
     eased: 0,
     pull: 0,
