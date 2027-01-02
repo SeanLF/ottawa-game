@@ -2,11 +2,15 @@
   "most": { "gaps": 0.06, "apart": 0.01, "jump": 0.05 },
   "known": {
     "broad": { "gaps": 0.132, "apart": 0.088, "jump": 0.129 },
-    "tall": { "gaps": 0.113, "apart": 0.048, "jump": 0.119 },
     "small": { "gaps": 0.157, "apart": 0.075, "jump": 0.12 }
   },
   "tip": 0.1,
-  "was": { "maple": "broad", "spruce": "cone", "elm": "tall" },
+  "triangles": {
+    "maple": { "near": { "leaf": 6274, "all": 8872 }, "middle": { "leaf": 1404, "all": 1797 }, "light": { "leaf": 522, "all": 608 } },
+    "spruce": { "near": { "leaf": 5800, "all": 8228 }, "middle": { "leaf": 1310, "all": 1721 }, "light": { "leaf": 480, "all": 554 } },
+    "elm": { "near": { "leaf": 6406, "all": 8969 }, "middle": { "leaf": 1438, "all": 1822 }, "light": { "leaf": 538, "all": 622 } },
+    "locust": { "near": { "leaf": 6406, "all": 8969 }, "middle": { "leaf": 1438, "all": 1822 }, "light": { "leaf": 538, "all": 622 } }
+  },
   "pictures": 250000,
   "model": 600000
 }
