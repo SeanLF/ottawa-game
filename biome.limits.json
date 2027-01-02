@@ -621,7 +621,8 @@
         "src/life/traffic/traffic-demand.ts",
         "src/life/traffic/vehicle-turn.ts",
         "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts"
+        "src/life/traffic/vehicle-nerves.ts",
+        "src/life/traffic/bike-weaving.ts"
       ],
       "linter": {
         "rules": {
@@ -982,7 +983,8 @@
         "src/life/traffic/traffic-demand.ts",
         "src/life/traffic/vehicle-turn.ts",
         "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts"
+        "src/life/traffic/vehicle-nerves.ts",
+        "src/life/traffic/bike-weaving.ts"
       ],
       "linter": {
         "rules": {
@@ -1295,7 +1297,8 @@
         "src/life/traffic/traffic-demand.ts",
         "src/life/traffic/vehicle-turn.ts",
         "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts"
+        "src/life/traffic/vehicle-nerves.ts",
+        "src/life/traffic/bike-weaving.ts"
       ],
       "linter": {
         "rules": {
@@ -1396,7 +1399,8 @@
         "src/life/traffic/traffic-demand.ts",
         "src/life/traffic/vehicle-turn.ts",
         "src/life/traffic/traffic-obstacles.ts",
-        "src/life/traffic/vehicle-nerves.ts"
+        "src/life/traffic/vehicle-nerves.ts",
+        "src/life/traffic/bike-weaving.ts"
       ],
       "linter": {
         "rules": {
