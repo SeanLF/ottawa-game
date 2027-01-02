@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { expect, test } from "vitest";
 import { leafLooks, leafNames } from "../../base/contracts/leaf-looks.ts";
 import { uSeason } from "../../base/core/shared-uniforms.ts";
+import { drawnAlone } from "../../checks/shader-text.ts";
 import { ROW } from "../nature/plants/plant-beds.ts";
 import { LampLighting } from "./lamplight.ts";
 import { thinLeaf } from "./leaf.ts";
@@ -59,6 +60,26 @@ const lit = async (look: keyof typeof leafLooks, { autumn = 0, snow = 0, lamp = 
     await renderer.dispose();
   }
 };
+test("elm and locust share one shader, each with its own leaves", async () => {
+  const geometry = wall(0),
+    map = new THREE.MeshLambertMaterial({ map: grey }),
+    meshes = (["elm", "locust"] as const).map((look) => {
+      const mesh = new THREE.Mesh(geometry, thinLeaf(leafLooks[look]).skin);
+      mesh.userData.gpu = ownOf(map);
+      mesh.position.y = -HIGH / 8;
+      mesh.scale.setScalar(2 / HIGH);
+      mesh.frustumCulled = false;
+      return mesh;
+    }),
+    {
+      texts,
+      seen: [elm, locust],
+    } = await drawnAlone(meshes);
+  expect(texts[0]).toBe(texts[1]);
+  expect(elm).not.toEqual(locust);
+  geometry.dispose();
+  map.dispose();
+});
 const redness = ([r, g]: number[]) => r / g;
 const turnsRed = (look: keyof typeof leafLooks): boolean =>
   redness(leafLooks[look].autumn?.ramp.at(-1)?.[1] ?? [0, 1]) > 3;

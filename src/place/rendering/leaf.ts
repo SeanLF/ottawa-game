@@ -11,6 +11,7 @@ import {
   smoothstep,
   specularColorBlended,
   step,
+  uniform,
   uv,
   varying,
   vec3,
@@ -67,11 +68,14 @@ export const grownLeaf = (): Skin => {
 };
 
 type Ripe = NonNullable<LeafLook["autumn"]>;
+const held = (value: number): F => uniform(value),
+  tint = (rgb: readonly [number, number, number]): V3 => uniform(new THREE.Vector3(...rgb));
 type Direct = Parameters<THREE.PhongLightingModel["direct"]>;
+type Glow = Record<"through" | "ambient" | "glow" | "bent", F>;
 class ThinLight extends THREE.PhongLightingModel {
   readonly through: V3;
-  readonly look: LeafLook["light"];
-  constructor(through: V3, look: LeafLook["light"]) {
+  readonly look: Glow;
+  constructor(through: V3, look: Glow) {
     super(false);
     this.through = through;
     this.look = look;
@@ -109,8 +113,8 @@ const ramped = (ramp: Ripe["ramp"], turn: F): V3 =>
   ramp
     .slice(1)
     .reduce<V3>(
-      (all, [at, colour], k) => vec3(mix(all, vec3(...colour), smoothstep(ramp[k][0], at, turn))),
-      vec3(...ramp[0][1]),
+      (all, [at, colour], k) => vec3(mix(all, tint(colour), smoothstep(held(ramp[k][0]), held(at), turn))),
+      tint(ramp[0][1]),
     );
 export const thinLeaf = ({ light, shadow, far, green, under, autumn }: LeafLook): Skin => {
   const ink = inkHere(),
@@ -119,35 +123,51 @@ export const thinLeaf = ({ light, shadow, far, green, under, autumn }: LeafLook)
     tree = varying(chanceNode(attribute<"vec4">("tree", "vec4").yx.add(5))),
     { x: sky, y: high } = varying(ink),
     each = ink.b.sub(ever.mul(1.2)),
-    calm = mix(float(1), float(far.tone), smoothstep(far.from, far.to, shapes.treeAway())),
+    calm = mix(float(1), held(far.tone), smoothstep(held(far.from), held(far.to), shapes.treeAway())),
     tone = varying(each.sub(0.5).mul(calm).add(0.5)),
     lum = float(evenly(seen.rgb)),
-    young = sky.mul(green.sky).add(tone.mul(green.tone)).add(tree.sub(0.5).mul(green.tree)).saturate(),
-    summer = mix(vec3(lum), seen.rgb, green.vivid)
-      .mul(mix(vec3(...green.old), vec3(...green.young), young))
+    young = sky
+      .mul(held(green.sky))
+      .add(tone.mul(held(green.tone)))
+      .add(tree.sub(0.5).mul(held(green.tree)))
+      .saturate(),
+    summer = mix(vec3(lum), seen.rgb, held(green.vivid))
+      .mul(mix(tint(green.old), tint(green.young), young))
       .mul(tone.mul(0.5).add(0.75))
-      .mul(green.bright),
+      .mul(held(green.bright)),
     fall = shapes.live.season.y
       .mul(1.6)
       .sub(varying(shapes.treeTone()).mul(0.5))
       .clamp(0, 1)
       .mul(varying(ever).oneMinus()),
     ripened = ({ turn: by, light: [much, least], ramp }: Ripe): V3 => {
-      const ripe = sky.mul(by.sky).add(high.mul(by.high)).add(tone.mul(by.tone)).add(tree.mul(by.tree)).sub(by.late),
-        red = vec3(lum.mul(much).add(least)).mul(ramped(ramp, float(ripe.saturate().mul(fall))));
+      const ripe = sky
+          .mul(held(by.sky))
+          .add(high.mul(held(by.high)))
+          .add(tone.mul(held(by.tone)))
+          .add(tree.mul(held(by.tree)))
+          .sub(held(by.late)),
+        red = vec3(lum.mul(held(much)).add(held(least))).mul(ramped(ramp, float(ripe.saturate().mul(fall))));
       return vec3(mix(summer, red, fall));
     },
-    below = smoothstep(under.from, under.to, positionWorld.sub(cameraPosition).normalize().y),
+    below = smoothstep(held(under.from), held(under.to), positionWorld.sub(cameraPosition).normalize().y),
     coat = autumn
       ? ripened(autumn)
       : plantSnow(summer, treeCover(shapes.live.season.x, sky.mul(0.6).add(tone.mul(0.5)), ever.greaterThan(0.5))),
-    shown = vec3(coat.mul(mix(vec3(1), vec3(...under.tint), below))),
+    shown = vec3(coat.mul(mix(vec3(1), tint(under.tint), below))),
     skin = new ThinLeaf({ side: THREE.DoubleSide, alphaTest: CUT });
   skin.colorNode = vec4(shown, seen.a);
   skin.normalNode = normalView.mul(faceDirection);
-  skin.aoNode = mix(float(light.inside), float(1), sky);
-  skin.receivedShadowPositionNode = positionWorld.add(air.way.mul(tone.mul(shadow[1]).add(shadow[0])));
-  skin.model = () => new ThinLight(vec3(shown.mul(vec3(...light.tint))), light);
+  skin.aoNode = mix(held(light.inside), float(1), sky);
+  skin.receivedShadowPositionNode = positionWorld.add(air.way.mul(tone.mul(held(shadow[1])).add(held(shadow[0]))));
+  const glows: Glow = {
+      through: held(light.through),
+      ambient: held(light.ambient),
+      glow: held(light.glow),
+      bent: held(light.bent),
+    },
+    passed = tint(light.tint);
+  skin.model = () => new ThinLight(vec3(shown.mul(passed)), glows);
   shapes.place(skin, shapes.tree(true, true));
   return { skin, alpha: seen.a };
 };
